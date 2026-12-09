@@ -39,9 +39,11 @@ const PERMISSION_OFF_TOAST_RX = harness.PERMISSION_OFF_TOAST_RX as RegExp;
 
 const repoRoot = resolve(__dirname, "../..");
 const panelSrc = readFileSync(resolve(repoRoot, "src/components/NotificationPanel.tsx"), "utf8");
+// FTU-0502 (fix queue Q3-16): the panel prints these through t(); the English words live in enNotifications.ts.
+const enSrc = readFileSync(resolve(repoRoot, "src/lib/i18n/enNotifications.ts"), "utf8");
 
-/** The app's OWN copy, read from the file that prints it. */
-const appCopy = [...panelSrc.matchAll(/"(Notifications are off\.[^"]*)"/g)].map((m) => m[1]);
+/** The app's OWN copy, read from the file that holds it. */
+const appCopy = [...enSrc.matchAll(/"(Notifications are off\.[^"]*)"/g)].map((m) => m[1]);
 
 /** The chain press-every-control builds for the two buttons inside the prompt. */
 const NOT_NOW_CHAIN = ["Notifications", "Turn on push notifications", "Not now"];
@@ -53,6 +55,8 @@ describe("press-every-control: a truthful permission refusal is not a failed pre
     // Floor: NotificationPanel prints one for native and one for web. If this
     // drops to zero the regex below is being checked against nothing.
     expect(appCopy.length).toBe(2);
+    expect(panelSrc).toContain('t("notif.pushOffDevice")');
+    expect(panelSrc).toContain('t("notif.pushOffBrowser")');
     for (const copy of appCopy) expect(PERMISSION_OFF_TOAST_RX.test(copy)).toBe(true);
   });
 

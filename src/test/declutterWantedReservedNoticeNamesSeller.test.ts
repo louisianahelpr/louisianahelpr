@@ -8,9 +8,9 @@
  * Reads the EFFECTIVE definition. Backend proof: src/test/pglite/declutterWantedReservedNoticeNamesSeller.pglite.mjs
  * (3x; 1 FAIL without the migration; 3 mutants each FAIL).
  */
-// @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql |                CASE WHEN v_seller_anon THEN 'The seller'\n | CASE WHEN false THEN 'The seller'\n
-// @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql |     v_seller_anon := public.declutter_names_hidden(p_buyer, v_seller);\n |     v_seller_anon := false;\n
-// @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql |        AND NOT public.declutter_names_hidden(p_buyer, v_seller) THEN\n |        THEN\n
+// @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |                CASE WHEN v_seller_anon THEN 'The seller'\n | CASE WHEN false THEN 'The seller'\n
+// @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |     v_seller_anon := public.declutter_names_hidden(p_buyer, v_seller);\n |     v_seller_anon := false;\n
+// @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |        AND NOT public.declutter_names_hidden(p_buyer, v_seller) THEN\n |        THEN\n
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -23,7 +23,8 @@ describe("take_item: the buyer's reserved notice names the seller unless a block
   it("reads the newest definition (floor)", () => {
     expect(take.length).toBeGreaterThan(3000);
     // Fix queue 1203 Q1-05 (DEC-124) restated it with the buyer price.
-    expect(defs.get("declutter_take_item")?.file).toMatch(/20261204001900_declutter_free_pick_fallback_notices\.sql$/);
+    // Fix queue 1203 Q4-10 (DEC-127) restated it verbatim, adding only the test-vs-real refusal.
+    expect(defs.get("declutter_take_item")?.file).toMatch(/20261208001000_declutter_test_accounts_off_real_items\.sql$/);
   });
 
   it("only a block or a ban -> 'The seller' (a Wanted thread is named, as My Wanted shows it)", () => {

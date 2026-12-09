@@ -245,7 +245,7 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
               letterSpacing: "-0.015em",
             }}
           >
-            {offline ? "You're offline." : wl("core.routeErr.title", "We couldn’t load this page.")}
+            {offline ? wl("crash.offlineTitle", "You're offline.") : wl("core.routeErr.title", "We couldn’t load this page.")}
           </h1>
           <p
             className="font-sans leading-relaxed text-ds-15"
@@ -254,7 +254,7 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
             }}
           >
             {offline
-              ? "Reconnect and try again."
+              ? wl("crash.offlineBody", "Reconnect and try again.")
               : wl("core.routeErr.body", "We’ve logged it. Try again, or go home.")}
           </p>
         </div>
@@ -271,7 +271,7 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
             disabled={offline}
           >
             <RefreshCw className="h-4 w-4 mr-2" />
-            Try again
+            {wl("crash.tryAgain", "Try again")}
           </BarkPillButton>
         </div>
         {offline && (

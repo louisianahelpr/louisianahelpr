@@ -84,7 +84,7 @@ describe("mounted: each Shops picker is a radio group with every word shown", ()
 
 // S022 (Shops audit 11-12): the shop's own settings speak to the SHOP. The cancel-rule picker showed the buyer's
 // words ("you can cancel ... until your order is ready", "the shop accepts"), so "you" pointed at the wrong person.
-// @mutate src/components/shops/ShopCancelPolicyPicker.tsx | label: CANCEL_POLICY_TEXT[p].shop.label, sub: CANCEL_POLICY_TEXT[p].shop.hint | label: CANCEL_POLICY_TEXT[p].label, sub: CANCEL_POLICY_TEXT[p].detail
+// @mutate src/components/shops/ShopCancelPolicyPicker.tsx | label: shopWords(CANCEL_POLICY_TEXT[p].shop.label), sub: shopWords(CANCEL_POLICY_TEXT[p].shop.hint) | label: CANCEL_POLICY_TEXT[p].label, sub: CANCEL_POLICY_TEXT[p].detail
 describe("S022: the shop's cancel-rule settings use shop-side words", () => {
   const BUYER_WORDS = /\byour (order|ready date)\b|\byou can cancel\b|\bthe shop (accepts|marks)\b/i;
   for (const p of PICKERS.filter((x) => x.name === "Cancel rule" || x.name === "If you mark an order ready early")) {

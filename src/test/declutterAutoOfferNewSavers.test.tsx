@@ -105,7 +105,7 @@ afterEach(() => { cleanup(); calls.length = 0; });
 describe("Auto-offer new savers (Manage sheet row)", () => {
   it("shows on a live priced listing nobody saved yet, and Turn on sends the chosen percent", async () => {
     wrap(<AutoLikerOfferRow item={ITEM} pct={null} />);
-    expect(screen.getByText("Auto-offer new savers: off.")).toBeTruthy();
+    expect(screen.getByText("Send a lower offer to people who save it: off.")).toBeTruthy();
     // Inventory floor: the row and its button rendered.
     expect(document.querySelectorAll("[data-auto-liker-offer]").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
@@ -121,7 +121,7 @@ describe("Auto-offer new savers (Manage sheet row)", () => {
 
   it("says the percent while on, and Turn off sends NULL", async () => {
     wrap(<><AutoLikerOfferRow item={ITEM} pct={15} /><SaverOfferLine item={ITEM} saves={2} lastSend={undefined} /></>);
-    expect(screen.getByText("Auto-offer new savers: 15% off.")).toBeTruthy();
+    expect(screen.getByText("Send a lower offer to people who save it: 15% off.")).toBeTruthy();
     expect(screen.getByText("2 people saved this.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Change" }));
     const sheet = (await waitFor(() => { const el = document.querySelector("[data-confirm-sheet='declutter-auto-liker-offer']"); expect(el).not.toBeNull(); return el as HTMLElement; }));

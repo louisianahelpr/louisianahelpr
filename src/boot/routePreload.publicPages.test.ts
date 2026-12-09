@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * them, so the page waited for App.tsx to run and render the route: on prod (cwv-lab, Slow 4G + 4x, 375, guest)
  * /sponsor's first words drew at 8.0-8.6 s and the landing's covers at 7.3 s.
  *
- * @mutate src/boot/routePreload.ts | \|gift-guides(?:\/[^/]+)?\|sponsor\|25days\|holidays)$/i; | )$/i;
- * @mutate src/boot/routePreload.ts | \|25days\|holidays)$/i; | \|25days)$/i;
+ * @mutate src/boot/routePreload.ts | \|gift-guides(?:\/[^/]+)?\|sponsor\|25days\|holidays\|fees | \|fees
+ * @mutate src/boot/routePreload.ts | \|25days\|holidays\|fees | \|25days\|fees
  * @mutate src/boot/pathPageRoute.ts | } else if (path === "/holidays") { | } else if (path === "/holidaysx") {
  * @mutate src/boot/pathPageRoute.ts | if (path === "/gift-guides/cyber-monday") { | if (path === "/gift-guides/cm-x") {
  * @mutate src/boot/coldPatternPages.ts | ?.[1].preload(); | ?.[1];

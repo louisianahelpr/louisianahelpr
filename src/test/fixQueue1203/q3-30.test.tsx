@@ -16,6 +16,13 @@
  * @mutate src/components/job-card/ActivityEmptyState.tsx | wordInLang("jw.quotesEmptyNoneTitle", "No quote requests yet") | wordInLang("jw.emptyQuotesTitle", "Nothing here yet")
  * @mutate src/components/job-card/ActivityEmptyState.tsx |           ) : quotesEmpty ? ( |           ) : false ? (
  * @mutate src/components/job-card/ActivityEmptyState.tsx | wordInLang("jw.emptyWorkingTitle", "You haven't applied to any jobs yet") | "No jobs yet"
+ * @mutate src/components/tracker/JobProgress.tsx | {s === "you" \|\| s === "them" ? problemWord ?? stepDrawn(i) : stepDrawn(i)} | {problemWord ?? stepDrawn(i)}
+ * @mutate src/components/tracker/JobProgress.tsx | <AlertTriangle data-step-problem-icon="" className="job-step-cur-icon h-3 w-3 shrink-0" /> | <AlertTriangle className="job-step-wide h-3 w-3 shrink-0" />
+ * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | tone: "secondary", note: t("jp.noShowNote") } | tone: "secondary" }
+ * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | , note: t("jp.shareMyJobNote") } | }
+ * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | shareLabel: opensSheet ? t("jp.shareJob") : t("jp.shareMyJob"), | shareLabel: opensSheet ? t("jp.shareJob") : t("jp.copyJobLink"),
+ * @mutate src/components/job-card/jobStatusLine.ts | const runningLate = id === "overdue_no_show" && !!job.helper_on_the_way_at && !job.helper_arrived_at; | const runningLate = false;
+ * @mutate src/components/job-card/jobStatusLine.ts | : lateNamed ? lateNamed : helperName ? | : helperName ?
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -26,6 +33,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankComments } from "../helpers/blankNonCode";
 
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_: string, fn: () => void) => fn, gatedProps: () => ({}) }) }));
+vi.mock("@/hooks/useHelprTakesTips", () => ({ useHelprTakesTips: () => true }));
+vi.mock("@/integrations/supabase/client", async () => (await import("@/test/helpers/emptySupabaseClient")).emptySupabaseModule());
 vi.mock("@/lib/quotes/api", () => ({ fetchMyQuoteRequests: async () => [], fetchMyJobQuotes: async () => [] }));
 
 import { CREW_SLOT_COLUMNS, withCrewSlotStamps, type CrewSlot } from "@/lib/crewLifecycle";
@@ -37,6 +46,16 @@ import { enJobWorking } from "@/lib/i18n/enJobWorking";
 import { esJobWorking } from "@/lib/i18n/esJobWorking";
 import type { Job } from "@/components/job-card/activityConstants";
 import { NOTIFICATION_TEMPLATES } from "../../../supabase/functions/_shared/notification-templates";
+import { JobProgress } from "@/components/tracker/JobProgress";
+import { MineFaceNote } from "@/components/job-card/MineJobFace";
+import { posterFaceAction, usePosterFaceAction, type PosterFaceHandlers } from "@/pages/posts/postedJobCard/posterFaceAction";
+import { enJobPoster } from "@/lib/i18n/enJobPoster";
+import { esJobPoster } from "@/lib/i18n/esJobPoster";
+import { renderHook } from "@testing-library/react";
+import { posterStatusLine } from "@/components/job-card/jobStatusLine";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { enCardLines } from "@/lib/i18n/enCardLines";
+import { esCardLines } from "@/lib/i18n/esCardLines";
 
 const ROOT = resolve(__dirname, "../../..");
 const navigateSpy = vi.fn();
@@ -82,7 +101,9 @@ describe("fix queue 12-03 Q3-30", () => {
     expect(src("src/hooks/useActivityData.ts")).toMatch(/\.from\("group_job_helpers"\)\s*\.select\("[^"]*\bresponse_deadline\b[^"]*"\)\s*\.in\("job_id", groupIds\)/);
 
     // The collapsed strip: "Accept your spot" gets its clock from the member's row.
-    const deadline = "2026-12-10T21:30:00Z";
+    // A fixed Thu/Sat pair more than a year past, with `now` passed in: the job day never meets the real clock
+    // (jobDayFixtureTimezone's time-bomb guard).
+    const deadline = "2020-12-10T21:30:00Z";
     const job = withCrewSlotStamps({ id: "j1", is_group_job: true, response_deadline: null } as unknown as Job, slot({ response_deadline: deadline }));
     expect(job.response_deadline).toBe(deadline);
     expect(helperDeadline("confirm_spot", job)).toMatchObject({ at: deadline, consequenceText: "left to accept", expiredText: "Spot expired" });
@@ -90,17 +111,17 @@ describe("fix queue 12-03 Q3-30", () => {
     expect(withCrewSlotStamps({ response_deadline: null } as unknown as Job, slot()).response_deadline).toBeNull();
 
     // The poster's next step names the member's answer-by, not the job's start.
-    const now = Date.parse("2026-12-10T12:00:00Z");
+    const now = Date.parse("2020-12-10T12:00:00Z");
     const step = crewPosterStep(
       [{ helper_id: "h1", status: "accepted", helper_confirmed_at: null, response_deadline: deadline }],
       { h1: "Marcus Lee" },
-      { date_needed: "2026-12-12", start_time: "09:00" },
+      { date_needed: "2020-12-12", start_time: "09:00" },
       now,
     );
     expect(step?.text).toBe("Waiting on Marcus to confirm their spot");
     expect(step?.by).toMatch(/^by Thu 3:30\sPM$/);
     // No answer-by on the row: the job's start, as before.
-    const fallback = crewPosterStep([{ helper_id: "h1", status: "accepted", helper_confirmed_at: null }], { h1: "Marcus" }, { date_needed: "2026-12-12", start_time: "09:00" }, now);
+    const fallback = crewPosterStep([{ helper_id: "h1", status: "accepted", helper_confirmed_at: null }], { h1: "Marcus" }, { date_needed: "2020-12-12", start_time: "09:00" }, now);
     expect(fallback?.by).toMatch(/^by Sat 9:00\sAM$/);
 
     // The expanded card's confirm step draws the two-clock panel with the answer-by and the no-strike note.
@@ -205,6 +226,122 @@ describe("fix queue 12-03 Q3-30", () => {
       expect(es[k], k).toBeTruthy();
       expect(es[k], k).not.toBe(en[k]);
       expect(en[k], k).not.toMatch(/—|seamless|effortless|elevate|unlock|empower|journey|Whether you/i);
+    }
+  });
+  const faceHandlers = (): PosterFaceHandlers => {
+    const noop = () => {};
+    return {
+      pendingApplicants: 0, helperName: "Hallie", confirmingArrival: false, completing: false,
+      openApplicants: noop, confirmArrival: noop, approve: noop, review: noop, tip: noop, postAgain: noop, message: noop,
+      manage: noop, confirm: noop, noShow: noop, cancel: noop, viewDispute: noop, share: noop, shareLabel: "Share my job",
+    };
+  };
+  const drawn = (el: Element | null) => (el?.textContent ?? "").replace(/\u00ad/g, "");
+
+  it("V-122: a late or no-show card keeps the same step names on its bar and marks the stuck step with the warning icon", () => {
+    // Running late (set out, never arrived): Arrived, not "Late"; No-show (never confirmed): Confirmed, not "No-show".
+    const cases = [
+      { stage: 5 as const, label: "Running late", name: "Arrived" },
+      { stage: 3 as const, label: "No-show?", name: "Confirmed" },
+      { stage: 6 as const, label: "Overdue", name: "Working" },
+    ];
+    expect(cases.length).toBeGreaterThan(2);
+    for (const c of cases) {
+      const { container, unmount } = render(<JobProgress barOnly progress={{ stage: c.stage, waitingOnYou: false, tone: "problem", label: c.label, word: "", next: "", held: false }} />);
+      const steps = [...container.querySelectorAll("[data-step-state]")].map(drawn);
+      // The same six names as an on-time card's bar.
+      expect(steps, c.label).toEqual(["Hired", "Confirmed", "On the way", "Arrived", "Working", "Done"]);
+      const stuck = container.querySelector("[data-step-state='problem']");
+      expect(drawn(stuck), c.label).toBe(c.name);
+      // The warning icon is drawn at every width (only a tracker under 260px drops it, with the current-step icons).
+      const icon = stuck?.querySelector("[data-step-problem-icon]");
+      expect(icon, c.label).not.toBeNull();
+      expect(icon?.getAttribute("class")).toContain("job-step-cur-icon");
+      expect(icon?.getAttribute("class")).not.toContain("job-step-wide");
+      // The problem is still said aloud.
+      expect(container.querySelector("[role='img']")?.getAttribute("aria-label"), c.label).toContain("needs attention");
+      unmount();
+    }
+  });
+
+  it("V-122: a Helpr on the way who hasn't arrived past the start is running late on the card line, never a no-show", async () => {
+    const NOW = new Date("2026-10-29T15:50:00Z");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    try {
+      const job = {
+        id: "job-late", customer_id: "poster-1", helper_id: "eli-1", title: "Mow", status: "in_progress",
+        payment_status: "held", date_needed: "2026-10-26", start_time: "10:15:00", is_flexible_schedule: false,
+        helper_confirmed_at: "2026-10-24T12:00:00Z", helper_dayof_confirmed_at: "2026-10-26T13:00:00Z", poster_confirmed_at: "2026-10-26T13:00:00Z",
+        helper_on_the_way_at: "2026-10-26T15:00:00Z", helper_arrived_at: null, poster_confirmed_arrival_at: null,
+        poster_confirmed_working_at: null, helper_completed_at: null, is_group_job: false,
+      } as unknown as Job;
+      const named = posterStatusLine(job, 0, NOW, undefined, false, "Eli Broussard");
+      const plain = posterStatusLine(job, 0, NOW, undefined, false, null);
+      // Still the no-show wait (Report no-show stays on the face); only the words say late.
+      expect(named.id).toBe("overdue_no_show");
+      expect(named.detail).toBe("Eli is running late");
+      expect(plain.detail).toBe("Your Helpr is running late");
+      for (const l of [named, plain]) expect(l.detail).not.toMatch(/didn't show up/);
+      // A Helpr who never set out is still a no-show.
+      const never = { ...job, helper_on_the_way_at: null } as unknown as Job;
+      expect(posterStatusLine(never, 0, NOW, undefined, false, "Eli Broussard").detail).toBe("Eli didn't show up");
+      expect(posterStatusLine(never, 0, NOW, undefined, false, null).detail).toBe("Your Helpr didn't show up");
+      // Spanish.
+      setLang("es");
+      await ensureLangLoaded();
+      expect(posterStatusLine(job, 0, NOW, undefined, false, "Eli Broussard").detail).toBe("Eli va tarde");
+      expect(posterStatusLine(job, 0, NOW, undefined, false, null).detail).toBe("Su Helpr va tarde");
+      const keys = ["cl.p.overdue_running_late", "cl.pn.overdue_running_late"] as const;
+      expect(keys.length).toBeGreaterThan(1);
+      for (const k of keys) {
+        expect(esCardLines[k], k).toBeTruthy();
+        expect(esCardLines[k], k).not.toBe(enCardLines[k]);
+        expect(enCardLines[k], k).not.toMatch(/—|!/);
+      }
+    } finally {
+      __resetLangForTests();
+      vi.useRealTimers();
+    }
+  });
+
+  it("V-127: a job with no applicants offers Share my job, with a line saying what to do with the link", () => {
+    const a = posterFaceAction("no_applicants", { is_group_job: false, helper_id: null }, faceHandlers());
+    expect(a).toMatchObject({ label: "Share my job", note: "Post the link on Facebook or send it by text to reach more people." });
+    // Where the device only copies the link (no share sheet in jsdom), the hook's own words are Share my job too.
+    const noop = () => {};
+    const { result } = renderHook(() => usePosterFaceAction({
+      job: { id: "j1", title: "SEED Mow", status: "open", helper_id: null }, wait: "no_applicants", isExpanded: false, helperName: "",
+      pendingApplicants: 0, confirmingArrival: false, completing: false, toggle: noop, navigate: noop, onLoadApplications: noop,
+      onConfirmArrival: noop, onReview: noop, onTip: noop, onNoShow: noop, onCancel: noop, onViewDispute: noop,
+    } as unknown as Parameters<typeof usePosterFaceAction>[0]));
+    expect(result.current.faceAction?.label).toBe("Share my job");
+    expect(result.current.faceAction?.label).not.toBe("Copy job link");
+    // The face draws the note as the grey line under the button.
+    render(<MineFaceNote note={a.note} />);
+    expect(screen.getByText("Post the link on Facebook or send it by text to reach more people.").hasAttribute("data-mine-face-note")).toBe(true);
+  });
+
+  it("V-129: Report no-show says what reporting does, the same outcome the No-show sheet gives", () => {
+    for (const wait of ["overdue_no_show", "started_no_checkin"] as const) {
+      const a = posterFaceAction(wait, { is_group_job: false, helper_id: "h1" }, faceHandlers());
+      expect(a.label, wait).toBe("Report no-show");
+      expect(a.note, wait).toBe("Report it and you can pick a new date or get a full refund.");
+    }
+    // The sheet's own outcome line (NoShowDialog) is the source of that promise.
+    expect(src("src/components/job-card/NoShowDialog.tsx")).toContain("If you don't pick a new date, you get a full refund");
+  });
+
+  it("V-127 V-129: the new face words are in English and Spanish and read like a person wrote them", () => {
+    const keys = ["jp.shareMyJob", "jp.shareMyJobNote", "jp.noShowNote"] as const;
+    expect(keys.length).toBeGreaterThan(2);
+    const en = enJobPoster as Record<string, string>;
+    const es = esJobPoster as Record<string, string>;
+    for (const k of keys) {
+      expect(en[k], k).toBeTruthy();
+      expect(es[k], k).toBeTruthy();
+      expect(es[k], k).not.toBe(en[k]);
+      expect(en[k], k).not.toMatch(/—|seamless|effortless|elevate|unlock|empower|journey|Whether you|!/i);
     }
   });
 });

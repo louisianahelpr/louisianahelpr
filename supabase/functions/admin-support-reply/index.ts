@@ -1,3 +1,4 @@
+import { isLockedOut } from '../_shared/banStatus.ts'
 import * as React from 'npm:react@18.3.1'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { getAppUrl } from '../_shared/appUrl.ts'
@@ -133,13 +134,13 @@ serve(async (req) => {
       return json({ error: 'This member deleted their account, so there is no one to reply to. Nothing was sent.' }, 409)
     }
 
-    let member: { full_name: string | null; email: string | null } | null = null
+    let member: { full_name: string | null; email: string | null; ban_status?: string | null; auto_suspended_until?: string | null } | null = null
     let emailConfirmed = false
     let mailTo: string | null = guest?.email ?? null
     if (memberId) {
       const { data: memberRow, error: memberError } = await admin
         .from('profiles')
-        .select('full_name, email')
+        .select('full_name, email, ban_status, auto_suspended_until')
         .eq('user_id', memberId)
         .maybeSingle()
       if (memberError) {
@@ -175,6 +176,12 @@ serve(async (req) => {
       return json({ error: "Couldn't save the reply. Nothing was sent; try again." }, 500)
     }
     const replyId: string = insertedId
+
+    // FTU-1542: a banned or suspended member can't open the app (every route
+    // sends them to /account-banned), so "Reply in the app" was a loop. They get
+    // the guest's way back instead: the form, with the ticket already noted.
+    const lockedOut = !!member && isLockedOut(member.ban_status ?? null, member.auto_suspended_until ?? null)
+    const formReply = !!guest || lockedOut
 
     // A guest's reason is fixed text, and what they typed never goes in this mail.
     const subject = guest ? '' : subjectOf(ticket.reason)
@@ -281,13 +288,13 @@ serve(async (req) => {
             ],
             // Nobody is told to answer by email (owner 10-30): a member goes to the
             // team thread, a guest to the form with their ticket already noted.
-            ctaUrl: guest
+            ctaUrl: formReply
               ? `${appUrl}/support?topic=message&subject=${encodeURIComponent(`Follow-up on ticket ${supportTicketRef(reportId)}`)}`
               : threadMessageId
                 ? `${appUrl}/messages?teamThread=${memberId}&userId=${adminId}`
                 : `${appUrl}/support`,
-            ctaLabel: guest ? 'Write back to us' : 'Reply in the app',
-            footerNote: guest
+            ctaLabel: formReply ? 'Write back to us' : 'Reply in the app',
+            footerNote: formReply
               ? 'Questions? Use the button above to write back. It notes your ticket for us.'
               : 'Questions? Use the button above to reply in the app.',
             signOff: '— Louisiana Helpr Team',

@@ -105,7 +105,11 @@ describe("the cards' one-line meta tells place, day and time apart (polish 11-27
       );
       const row = container.querySelector("[data-mine-face-meta] [data-job-face-meta]") as HTMLElement;
       expect(row, "the face prints only the bare date").not.toBeNull();
-      expect(row.className).toContain("flex-nowrap");
+      // V-123: the row is one line tall and clips (only a category that does not fit wraps away, out of sight); the
+      // town, day and time sit in a box that never wraps.
+      expect(row.className).toContain("max-h-[1lh]");
+      expect(row.className).toContain("overflow-hidden");
+      expect(row.querySelector("[data-meta-where]")?.className).toContain("flex-nowrap");
       expect(row.querySelector(".job-cat-label")?.textContent).toBe(job.category === "moving" ? "Moving" : "Cleaning");
       expect(row.querySelector("[data-meta-place]")?.textContent).toBe(job.location.split(",")[0]);
       expect(row.querySelector("[data-meta-day]")?.textContent).toBe("Fri 11/27");

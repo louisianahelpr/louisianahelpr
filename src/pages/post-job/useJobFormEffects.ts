@@ -19,6 +19,7 @@ import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { recordBookingSourceFor } from "@/lib/bookMe";
 import { readMatchmakerLink } from "@/lib/matchmakerLink";
 import { loadModule, untilReload } from "@/lib/loadModule";
+import { finishSchedule, isFinishLink, prefillJobId, type FinishScheduleRow } from "./finishPostLink";
 import { rebookExtras, type DraftExtras, type PostTaxKind, type RebookRow } from "./draftExtras";
 
 // Loaded alone, then called: work chained straight onto import() runs inside Vite's preload wrapper, where a
@@ -83,6 +84,11 @@ export interface UseJobFormEffectsParams {
   setRecurrenceInterval: (v: string) => void;
   /** Q768: an imported STR turnover pre-fills the checkout date. */
   setDateNeeded?: (v: string) => void;
+  /** FTU-0292: a finish link (finishPostLink.ts) keeps the unpaid job's time and window, then says it loaded. */
+  setStartTime?: (v: string) => void;
+  setIsFlexibleSchedule?: (v: boolean) => void;
+  setDateWindowEnd?: (v: string | null) => void;
+  onFinishLoaded?: () => void;
   setParish: (v: string | null) => void;
   setOfferToHelperId: (v: string | null) => void;
   setOfferToHelperName: (v: string) => void;
@@ -163,6 +169,10 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     setIsRecurring,
     setRecurrenceInterval,
     setDateNeeded,
+    setStartTime,
+    setIsFlexibleSchedule,
+    setDateWindowEnd,
+    onFinishLoaded,
     setParish,
     setOfferToHelperId,
     setOfferToHelperName,
@@ -294,14 +304,17 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
 
   // One-tap rebook: load from query params
   useEffect(() => {
-    const rebookId = searchParams.get("rebook");
+    // FTU-0292: a finish link loads the same row, plus its day and time (finishPostLink.ts).
+    const rebookId = prefillJobId(searchParams);
+    const finishing = isFinishLink(searchParams);
     if (rebookId) {
       // Named columns, not `*`: jobs.offered_to_helper_id is not selectable
       // (20260915045110), and a rebook never copies an offer anyway.
       // Q1461: + the materials note, through readJobsAheadOfDb (42703 on a
       // database behind this build: asked again without it).
       // JOB-046: + tax_kind (ahead of the database too), so a taxed repost keeps its answer.
-      void readJobsAheadOfDb(`${JOB_READABLE_COLUMNS}, materials_note, tax_kind`, (columns) =>
+      // FTU-0292: a finish link also reads the day window (ahead of the database too, so the retry drops it).
+      void readJobsAheadOfDb(`${finishing ? "date_window_end, " : ""}${JOB_READABLE_COLUMNS}, materials_note, tax_kind`, (columns) =>
         supabase.from("jobs").select(columns).eq("id", rebookId).single(),
       ).then(({ data: raw, error }) => {
         if (error || !raw) {
@@ -347,6 +360,14 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
           // The rebook still works without them; the poster can retype.
           (err) => report(err, { severity: "warning", tags: { source: "useJobFormEffects.rebookAccessNote" } }),
         );
+        if (finishing) {
+          // FTU-0292: the post they started keeps its day, time and window (set before the repeat, which reads the day).
+          const when = finishSchedule(data as unknown as FinishScheduleRow);
+          setDateNeeded?.(when.dateNeeded);
+          setStartTime?.(when.startTime);
+          setIsFlexibleSchedule?.(when.isFlexibleSchedule);
+          setDateWindowEnd?.(when.dateWindowEnd);
+        }
         setIsRecurring(data.is_recurring || false);
         setRecurrenceInterval(data.recurrence_interval || "weekly");
         // JOB-046: "Licensed only", the taxed-work answer, photo proof, the crew, urgent and the repeat days. Set
@@ -362,6 +383,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
         if (data.is_recurring && extra.recurrenceDays) setRecurrenceDays?.(extra.recurrenceDays);
         if (data.is_recurring && extra.recurrenceWeeks !== undefined) setRecurrenceWeeks?.(extra.recurrenceWeeks);
         setSeriesSplitOk?.(extra.seriesSplitOk);
+        if (finishing) onFinishLoaded?.();
       });
       return;
     }
@@ -563,7 +585,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
   // anything the user already typed or a loaded draft/rebook value.
   useEffect(() => {
     if (!profile) return;
-    if (searchParams.get("rebook")) return; // rebook fills its own location
+    if (prefillJobId(searchParams)) return; // rebook (and a finish link) fills its own location
     setAddrState((prev) => prev || "LA");
     const loc = (profile.location || "").trim();
     if (loc) setCity((prev) => prev || loc.split(",")[0].trim());

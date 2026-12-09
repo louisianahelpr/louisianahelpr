@@ -30,20 +30,22 @@ vi.mock("./errorLogger", () => ({
   report: (...a: unknown[]) => reportMock(...a),
 }));
 
-// THE PLUGIN, MOCKED. `@capacitor-community/in-app-review` is added at native
-// build time and is genuinely absent from node_modules, so every test in this
-// file used to run against a dynamic import that ALWAYS failed — which meant
-// `requestReview()` and the `safeStorage.setItem` that records the ask were
-// unreachable, and every "did the cooldown let it through?" test could only
-// assert `getItem` was called. Deleting the whole cooldown branch left the
-// file green. vitest resolves a mocked specifier without touching the disk, so
-// the real behaviour is observable after all.
+// THE PLUGIN, MOCKED. The plugin is the app's own (ios/App/App/InAppReviewPlugin.swift, JOB-380) and the web side
+// reaches it through registerPlugin("InAppReview"), so the mock stands in for @capacitor/core's registerPlugin.
+// Mocking the plugin is what makes `requestReview()` and the `safeStorage.setItem` that records the ask observable;
+// before 2026-09-21 every test here ran against an import that ALWAYS failed and the cooldown branch could be deleted
+// with the file green. A build without the native side (Android) answers UNIMPLEMENTED, which is `pluginInstalled = false`.
 const requestReviewMock = vi.fn(async () => {});
 let pluginInstalled = true;
-vi.mock("@capacitor-community/in-app-review", () => ({
-  get InAppReview() {
-    return pluginInstalled ? { requestReview: requestReviewMock } : undefined;
-  },
+vi.mock("@capacitor/core", () => ({
+  registerPlugin: (name: string) => ({
+    requestReview: () => {
+      if (name !== "InAppReview" || !pluginInstalled) {
+        return Promise.reject(Object.assign(new Error(`"${name}" plugin is not implemented on ios`), { code: "UNIMPLEMENTED" }));
+      }
+      return requestReviewMock();
+    },
+  }),
 }));
 
 beforeEach(() => {

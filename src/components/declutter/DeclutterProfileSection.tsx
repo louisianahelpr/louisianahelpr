@@ -15,29 +15,32 @@ import { useFeature } from "@/hooks/useFeature";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchProfileReviews, fetchSellerSoldCount, reviewSummary, type ProfileReview } from "@/lib/declutter/profile";
 import { topReviewTags } from "@/lib/declutter/reviewTags";
+import { getLang, t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclReview";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
-const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
+// DEC-503 (Q4-34): every word here in the reader's language, the month too.
+const monthYear = (iso: string) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", year: "numeric", timeZone: "America/Chicago" });
 
-function ReviewGroup({ title, reviews }: { title: string; reviews: ProfileReview[] }) {
+function ReviewGroup({ title, mark, reviews }: { title: string; mark: string; reviews: ProfileReview[] }) {
   const [reporting, setReporting] = useState<string | null>(null);
   const sum = reviewSummary(reviews);
   if (!sum) return null;
   const tags = topReviewTags(reviews.map((r) => r.tags));
   const words = reviews.filter((r) => r.comment && r.comment.trim()).slice(0, 3);
   return (
-    <div className="space-y-2" data-profile-reviews={title}>
+    <div className="space-y-2" data-profile-reviews={mark}>
       <p className="flex flex-wrap items-center gap-x-1.5 text-ds-14">
         <span className="font-semibold text-foreground">{title}</span>
         <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />
         <span className="font-semibold tabular-nums">{sum.avg.toFixed(1)}</span>
         <span className="text-muted-foreground">
-          <span className="sr-only"> stars from </span>
-          <span aria-hidden>·</span> {sum.count} review{sum.count === 1 ? "" : "s"}
+          <span className="sr-only"> {t("dcr.profile.starsFrom")} </span>
+          <span aria-hidden>·</span> {sum.count === 1 ? t("dcr.profile.review1") : t("dcr.profile.reviews", { n: sum.count })}
         </span>
       </p>
-      {tags.length > 0 && <p className="text-ds-13 text-foreground">{tags.map((t) => `${t.label} (${t.count})`).join(" · ")}</p>}
+      {tags.length > 0 && <p className="text-ds-13 text-foreground">{tags.map((x) => `${x.label} (${x.count})`).join(" · ")}</p>}
       {words.length > 0 && (
         <ul className="space-y-2">
           {words.map((r) => (
@@ -45,10 +48,10 @@ function ReviewGroup({ title, reviews }: { title: string; reviews: ProfileReview
               <p className="[overflow-wrap:anywhere]">{r.comment!.trim()}</p>
               <div className="flex items-center justify-between gap-3">
                 <p className="text-ds-12 text-muted-foreground">
-                  {r.stars} star{r.stars === 1 ? "" : "s"} · {monthYear(r.created_at)}
+                  {r.stars === 1 ? t("dcr.profile.star1") : t("dcr.profile.stars", { n: r.stars })} · {monthYear(r.created_at)}
                 </p>
                 <Button type="button" variant="ghost" size="sm" className="shrink-0 pl-4 pr-0 text-ds-13 font-normal text-muted-foreground" onClick={() => setReporting(r.id)} data-report="declutter_review">
-                  Report
+                  {t("dcr.profile.report")}
                 </Button>
               </div>
             </li>
@@ -65,6 +68,7 @@ function ReviewGroup({ title, reviews }: { title: string; reviews: ProfileReview
 }
 
 export function DeclutterProfileSection({ userId }: { userId: string }) {
+  useLanguage();
   const on = useFeature("declutter");
   const reviews = useQuery({ queryKey: ["declutter", "profile-reviews", userId], queryFn: () => fetchProfileReviews(userId), enabled: on });
   // Lead 2026-10-28: "N sold" in the heading area, from builder 1's one-number read (hidden at 0).
@@ -76,7 +80,7 @@ export function DeclutterProfileSection({ userId }: { userId: string }) {
       <section aria-label="Declutter reviews" className="rounded-2xl border border-border bg-card p-4" data-profile-declutter="error">
         <ErrorState
           variant="inline"
-          title="We couldn't load their Declutter sales and reviews."
+          title={t("dcr.profile.loadFailed")}
           body={declutterErrorMessage(reviews.error ?? sold.error)}
           onRetry={() => { void reviews.refetch(); void sold.refetch(); }}
         />
@@ -91,22 +95,22 @@ export function DeclutterProfileSection({ userId }: { userId: string }) {
     <section aria-labelledby={`profile-declutter-${userId}`} className="space-y-2" data-profile-declutter="">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={`profile-declutter-${userId}`} className="font-sans uppercase tracking-wider text-ds-11 font-semibold" style={{ color: "hsl(var(--olivewood) / 0.75)", letterSpacing: "0.14em" }}>
-          {all.length > 0 ? `Declutter reviews · ${all.length}` : "Declutter"}
+          {all.length > 0 ? t("dcr.profile.title", { n: all.length }) : "Declutter"}
         </h2>
-        {soldCount > 0 && all.length > 0 && <p className="shrink-0 text-ds-13 font-semibold text-foreground" data-profile-sold="">{soldCount} sold</p>}
+        {soldCount > 0 && all.length > 0 && <p className="shrink-0 text-ds-13 font-semibold text-foreground" data-profile-sold="">{t("dcr.profile.sold", { n: soldCount })}</p>}
       </div>
       {/* Audit 11-21 (P21): with no reviews, "DECLUTTER · 6 sold" was a heading with nothing under it. The sold count is
           the section's content then, in the same glass card the reviews use. */}
       {all.length === 0 && (
         <p className="rounded-2xl liquid-glass p-card text-ds-14 text-foreground" data-profile-sold="">
-          <span className="font-semibold">{soldCount} sold</span>
-          <span className="text-muted-foreground"> · No Declutter reviews yet</span>
+          <span className="font-semibold">{t("dcr.profile.sold", { n: soldCount })}</span>
+          <span className="text-muted-foreground"> · {t("dcr.profile.noneYet")}</span>
         </p>
       )}
       {all.length > 0 && (
         <div className="space-y-4 rounded-2xl liquid-glass p-card">
-          <ReviewGroup title="From buyers" reviews={all.filter((r) => r.reviewer_side === "buyer")} />
-          <ReviewGroup title="From sellers" reviews={all.filter((r) => r.reviewer_side === "seller")} />
+          <ReviewGroup title={t("dcr.profile.fromBuyers")} mark="From buyers" reviews={all.filter((r) => r.reviewer_side === "buyer")} />
+          <ReviewGroup title={t("dcr.profile.fromSellers")} mark="From sellers" reviews={all.filter((r) => r.reviewer_side === "seller")} />
         </div>
       )}
     </section>

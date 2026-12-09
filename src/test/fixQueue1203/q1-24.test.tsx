@@ -12,15 +12,22 @@
  *            6 FAIL with NEW_MIGRATION=skip; 5 FAIL with MUTANT=noCheck).
  *
  * @mutate src/lib/shops/digitalFiles.ts |     await openExternalUrl(url); |     window.open(url, "_blank", "noopener");
- * @mutate src/components/shops/ShopDigitalOrder.tsx |       {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !handover.isLoading && ( |       {order.status === "accepted" && hoursLeft > 0 && !reporting && (
- * @mutate src/components/shops/ShopDigitalOrder.tsx |     void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] }); |     void qc.invalidateQueries({ queryKey: ["shops", "orders"] });
- * @mutate src/components/shops/ShopDigitalOrder.tsx |       {reported ? `. ${t("sho.dl.reportedShop")}` |       {false ? `. ${t("sho.dl.reportedShop")}`
- * @mutate supabase/migrations/20261206165330_shops_digital_report_once.sql |     RAISE EXCEPTION 'already_reported' USING ERRCODE = '55000', |     RAISE NOTICE 'already_reported' USING ERRCODE = '55000',
+ * @mutate src/components/shops/ShopDigitalOrder.tsx |       {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !withdrawn && !handover.isLoading && ( |       {order.status === "accepted" && hoursLeft > 0 && !reporting && (
+ * @mutate src/components/shops/ShopDigitalOrder.tsx |     void qc.invalidateQueries({ queryKey: ["shops", side === "shop" ? "shop-orders" : "my-orders"] }); |     void qc.invalidateQueries({ queryKey: ["shops", "orders"] });
+ * @mutate src/components/shops/ShopDigitalOrder.tsx |       {reported && order.seller_id && <ShopProblemSide | {false && order.seller_id && <ShopProblemSide
+ *
+ * SHO-255 review (Q1-25): once reported, each side reads ONE notice, the shared problem card (ShopProblemSides.tsx):
+ * the buyer's "You reported a problem" with "Take back my report", the shop's "The buyer reported a problem" with
+ * "Tell us your side". It replaced the sho.dl.reportedBuyer / reportedShop lines (both keys stay, append-only).
+ * @mutate supabase/migrations/20261209091011_shops_no_report_after_withdraw.sql |     RAISE EXCEPTION 'already_reported' USING ERRCODE = '55000', |     RAISE NOTICE 'already_reported' USING ERRCODE = '55000',
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
@@ -41,7 +48,6 @@ import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
 import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
 import { SHOPS_RPC_ERROR_COPY } from "@/lib/shops/rpcErrorCopy";
-import { formatShortDate } from "@/lib/format";
 import type { ShopOrder } from "@/lib/shops/orders";
 
 const URL_SIGNED = "https://fncmgoasalhdgfwzhsqa.supabase.co/storage/v1/object/sign/shop-digital/u/book.pdf?token=t&download=book.pdf";
@@ -49,13 +55,15 @@ const REPORTED_AT = "2026-12-04T15:00:00Z";
 const order = (over: Partial<ShopOrder> = {}) => ({
   id: "o1", buyer_id: "b1", seller_id: "s1", shop_id: "shop1", status: "accepted", items_cents: 1200, tax_cents: 0,
   setup_fee_cents: 0, setup_fee_state: null, captured_at: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+  is_digital: true, shop_order_lines: [],
   ...over,
 }) as unknown as ShopOrder;
 
 function draw(side: "buyer" | "shop", o = order()) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const spy = vi.spyOn(qc, "invalidateQueries");
-  render(<QueryClientProvider client={qc}><ShopDigitalOrder order={o} side={side} /></QueryClientProvider>);
+  // The shop's problem card links to Support, so it draws inside a router.
+  render(<QueryClientProvider client={qc}><MemoryRouter><ShopDigitalOrder order={o} side={side} /></MemoryRouter></QueryClientProvider>);
   return spy;
 }
 const noProblem = () => new Map([["o1", { order_id: "o1", problem_at: null }]]);
@@ -116,7 +124,8 @@ describe("SHO-354: a download's problem is reported once", () => {
     handover.fetchHandovers.mockResolvedValue(problem());
     draw("buyer");
     const line = await screen.findByTestId("shop-digital-reported");
-    expect(line.textContent).toBe(enShopOrders["sho.dl.reportedBuyer"].replace("{date}", formatShortDate(REPORTED_AT)));
+    expect(line.textContent).toContain(enShopOrders["sho.withdraw.title"]);
+    expect(line.textContent).toContain(enShopOrders["sho.withdraw.body"]);
     expect(screen.queryByRole("button", { name: "Report a problem with the file" })).toBeNull();
   });
 
@@ -151,7 +160,7 @@ describe("SHO-354: a download's problem is reported once", () => {
   it("SHO-354: the shop sees the buyer's report instead of the 72-hour promise", async () => {
     handover.fetchHandovers.mockResolvedValue(problem());
     draw("shop");
-    await waitFor(() => expect(screen.getByTestId("shop-digital-order-shop").textContent).toContain(enShopOrders["sho.dl.reportedShop"]));
+    expect((await screen.findByTestId("shop-handover-problem")).textContent).toContain(enShopOrders["sho.side.titleBuyer"]);
     expect(screen.getByTestId("shop-digital-order-shop").textContent).not.toMatch(/72 hours after the sale/);
   });
 
@@ -162,7 +171,8 @@ describe("SHO-354: a download's problem is reported once", () => {
   });
 
   it("SHO-354: the newest shops_report_digital_problem refuses a second report before any notice", () => {
-    const sql = blankSqlComments(readFileSync("supabase/migrations/20261206165330_shops_digital_report_once.sql", "utf8"));
+    // The newest definition, wherever it lives (Q4-20 restated it in 20261208005306 for its admin link).
+    const sql = blankSqlComments(effectiveDefs(resolve(__dirname, "../../../supabase/migrations")).get("shops_report_digital_problem")?.stmt ?? "");
     const at = sql.lastIndexOf("CREATE OR REPLACE FUNCTION public.shops_report_digital_problem(");
     expect(at).toBeGreaterThan(-1);
     const fn = sql.slice(at);

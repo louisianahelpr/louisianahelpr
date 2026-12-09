@@ -166,6 +166,10 @@ const CONVERTED = [
   "src/components/shops/shopSettingsUi.tsx",
   // SHO-511 (fix queue 12-03, buy-path slice): the cancel dialogs, buyer and shop (sho.cx.* in enShopOrders.ts).
   "src/components/shops/ShopOrderCancel.tsx",
+  // SHO-511 (fix queue 12-03, buy path, 12-08): the handover step on an order card (sho.ho.* in enShopOrders.ts) and the
+  // shop chat (msg.shop.* in enMessages.ts).
+  "src/components/shops/ShopHandoverActions.tsx",
+  "src/components/shops/ShopTalk.tsx",
   // Audit 11-30 High #8: You › Money (enMoneyPages.ts), Account and security's cards (sec.* in enAccount.ts) and the
   // Notifications rows (np.* in enNotifPrefs.ts). homeAccountInSpanish1130.test.tsx renders them in Spanish.
   "src/components/profile/earningsTab/MoneyViewSwitcher.tsx",
@@ -180,6 +184,57 @@ const CONVERTED = [
   "src/components/notificationPreferences/SavedHelprNudgeCard.tsx",
   "src/components/notificationPreferences/QuoteRemindersRow.tsx",
   "src/components/notificationPreferences/DeclutterNotificationGroup.tsx",
+  // FTU-1130 / FTU-1610 (fix queue Q3-34): the shared error, loading, offline and scroll-to-top pieces. They draw on
+  // boot, before enScreens loads, so they read the dictionary through wordInLang("key", "English") (inLang.ts); the
+  // detector accepts that only when the key has its Spanish and the English matches the dictionary word for word.
+  "src/components/RouteErrorBoundary.tsx",
+  "src/components/ErrorBoundary.tsx",
+  "src/components/SectionBoundary.tsx",
+  "src/components/ChunkRecoveringState.tsx",
+  "src/components/RouteSuspenseFallback.tsx",
+  "src/components/ScrollToTop.tsx",
+  "src/components/OfflineBanner.tsx",
+  // SHO-511 (fix queue 12-03, Q2-08): the rest of Shops a buyer reads (a shop's page, its policies, Report, a visitor's
+  // item sheet, Ask for a custom order, Downloads) and the open-a-shop / Edit my shop form with its sections and settings.
+  // Still English and so not listed: the item editor (ShopItemEditor, ShopItemOptionsEditor, ShopItemPreorderEditor,
+  // ShopItemPhotosSection, ShopItemStartPhotos, ShopItemHeldNotice), the custom-order inbox and forms and the download
+  // files and orders (ShopCustomRequestsList, ShopCustomOrderForm, ShopCustomQuoteForm, ShopDigitalFiles, ShopDigitalOrder).
+  "src/components/shops/OptionalMark.tsx",
+  "src/components/shops/PublicShopGuestSoon.tsx",
+  "src/components/shops/PublicShopItemSheet.tsx",
+  "src/components/shops/ShopCategoryQuickPick.tsx",
+  "src/components/shops/ShopCustomRequestSheet.tsx",
+  "src/components/shops/ShopDailyCap.tsx",
+  "src/components/shops/ShopDigitalBuy.tsx",
+  "src/components/shops/shopEditForm.tsx",
+  "src/components/shops/ShopEditNotices.tsx",
+  "src/components/shops/ShopEditPhotos.tsx",
+  "src/components/shops/ShopEditView.tsx",
+  "src/components/shops/ShopFaqs.tsx",
+  "src/components/shops/ShopFaqsEditor.tsx",
+  "src/components/shops/ShopHandoverModePicker.tsx",
+  "src/components/shops/ShopHoursFields.tsx",
+  "src/components/shops/ShopItemsList.tsx",
+  "src/components/shops/ShopItemsSection.tsx",
+  "src/components/shops/ShopItemWhere.tsx",
+  "src/components/shops/ShopNotificationsRow.tsx",
+  "src/components/shops/ShopOffersFields.tsx",
+  "src/components/shops/ShopOpenIntro.tsx",
+  "src/components/shops/ShopOrderRefundLine.tsx",
+  "src/components/shops/ShopPageLoading.tsx",
+  "src/components/shops/ShopPausedBanner.tsx",
+  "src/components/shops/ShopPauseRow.tsx",
+  "src/components/shops/ShopPermitSection.tsx",
+  "src/components/shops/ShopPickupAddressSection.tsx",
+  "src/components/shops/ShopPolicies.tsx",
+  "src/components/shops/ShopPreorderBits.tsx",
+  "src/components/shops/ShopProfile.tsx",
+  "src/components/shops/ShopReadyTapCancelPicker.tsx",
+  "src/components/shops/ShopReport.tsx",
+  "src/components/shops/ShopSetupCard.tsx",
+  "src/components/shops/shopsUi.tsx",
+  "src/pages/shops/ShopEditPage.tsx",
+  "src/pages/shops/ShopsPage.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
@@ -225,13 +280,48 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/declutter/FreeAskSheet.tsx": ["America/Chicago"],
   "src/components/shops/ShopOrderCard.tsx": ["America/Chicago"],
   "src/components/shops/ShopOrderCancel.tsx": ["America/Chicago"],
+  "src/components/shops/ShopHandoverActions.tsx": ["America/Chicago"],
   // SHO-192: the server's English hints, compared, never shown (the member reads tr()).
   "src/components/shops/ShopOrderSheet.tsx": ["The shop has closed for today. Pick another day."],
   "src/components/declutter/ItemPickupBlock.tsx": ["Pickup times", "Pickup and meetup times", "Meetup times", "Pickup and meetup times"],
+  // Q3-34: the error report's source tag, never shown.
+  "src/components/RouteErrorBoundary.tsx": ["RouteErrorBoundary"],
+  "src/components/ErrorBoundary.tsx": ["ErrorBoundary"],
+  "src/components/SectionBoundary.tsx": ["SectionBoundary"],
+  // SHO-511: the brand name links home on a visitor's shop page; it reads the same in both languages.
+  "src/components/shops/PublicShopGuestSoon.tsx": ["Louisiana Helpr"],
+  // The time zone the refund date is read in (Intl), not words.
+  "src/components/shops/ShopOrderRefundLine.tsx": ["America/Chicago"],
+  // SHO-511: WEEKDAYS are list keys and indexes (each day shows as t("shb.day.N")); SHOPS_OPENS_SOON_BODY is the English
+  // the tests compare (the screen shows t("shb.soonBody")).
+  "src/components/shops/shopsUi.tsx": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+    "Local shops open here soon. Until then, hire help in Jobs or buy and sell in Declutter."],
 };
 
+/**
+ * FTU-1130 / FTU-1610 (fix queue Q3-34): a boot piece reads the dictionary as wordInLang("key", "English") (or its
+ * alias wl), because enScreens has not loaded yet when it draws. Its English is the dictionary's own word, not written-in
+ * words, ONLY when the key has its Spanish in es.ts and the English matches en.ts word for word (a `${...}` stands for
+ * a {var}). A made-up key, a key with no Spanish, or English that drifted from the dictionary stays flagged.
+ */
+const EN_WORDS = en as Record<string, string>;
+const ES_WORDS = es as Record<string, string>;
+const sameWords = (literal: string, word: string) =>
+  literal.replace(/\$\{[^}]*\}/g, "{}") === word.replace(/\{\w+\}/g, "{}");
+function blankDictionaryFallbacks(code: string): string {
+  return code.replace(
+    /\b(wl|wordInLang)\(\s*"([\w.]+)"\s*,\s*(?:"([^"\n]*)"|'([^'\n]*)'|`([^`\n]*)`)/g,
+    (whole, fn: string, key: string, dq?: string, sq?: string, bq?: string) => {
+      const literal = dq ?? sq ?? bq ?? "";
+      const word = EN_WORDS[key];
+      const ok = typeof word === "string" && !!ES_WORDS[key]?.trim() && sameWords(literal, word);
+      return ok ? `${fn}("${key}", ""` : whole;
+    },
+  );
+}
+
 function findRawStrings(src: string): string[] {
-  const code = blankComments(src)
+  const code = blankDictionaryFallbacks(blankComments(src))
     .split("\n")
     .filter((l) => !/^\s*import\s/.test(l))
     .join("\n");
@@ -264,7 +354,7 @@ describe("converted screens take every word from the dictionary", () => {
       expect(allowed.filter((s) => !found.includes(s)), `${file} stale ALLOWED`).toEqual([]);
     });
     it(`${file} reads the dictionary`, () => {
-      expect(readFileSync(join(ROOT, file), "utf8")).toMatch(/\bt\(\s*["'`]|useLanguage\(/);
+      expect(readFileSync(join(ROOT, file), "utf8")).toMatch(/\bt\(\s*["'`]|useLanguage\(|\b(?:wl|wordInLang)\(\s*"[\w.]+"/);
     });
   }
   it("ALLOWED names only converted files", () => {
@@ -279,6 +369,14 @@ describe("the detector itself", () => {
     expect(findRawStrings(`toast.error("That code didn't match.")`)).toEqual(["That code didn't match."]);
     expect(findRawStrings(`<p>{t("login.passwordMissing")}</p>`)).toEqual([]);
     expect(findRawStrings(`const f = (e) => set(a);\nconst x: Array<Foo> = [];`)).toEqual([]);
+  });
+  it("passes wordInLang only for a real key with its Spanish and the dictionary's exact English (Q3-34)", () => {
+    expect(findRawStrings(`<b>{wordInLang("crash.tryAgain", "Try again")}</b>`)).toEqual([]);
+    expect(findRawStrings(`<b>{wl("crash.tryAgain", "Try again")}</b>`)).toEqual([]);
+    expect(findRawStrings(`<b>{wordInLang("sys.sect.couldntLoad", \`Couldn't load \${label}.\`, { label })}</b>`)).toEqual([]);
+    // English that drifted from the dictionary, or a key that does not exist, is still written-in words.
+    expect(findRawStrings(`<b>{wordInLang("crash.tryAgain", "Try it again")}</b>`)).toEqual(["Try it again"]);
+    expect(findRawStrings(`<b>{wordInLang("crash.noSuchKey", "Try again")}</b>`)).toEqual(["Try again"]);
   });
 });
 

@@ -20,7 +20,7 @@
  *
  * @mutate supabase/functions/expiring-jobs-push/index.ts |       .in("payment_status", LISTED_FOR_FINAL) |       .eq("payment_status", "escrow")
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | (job.payment_status === "escrow" \|\| job.payment_status === "held") | job.payment_status === "escrow"
- * @mutate supabase/migrations/20261120221545_browse_and_detail_change_address_after_accept.sql | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text, 'held'::text])) AND (offered_to_helper_id | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text])) AND (offered_to_helper_id
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text, 'held'::text])) AND (offered_to_helper_id | AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text])) AND (offered_to_helper_id
  * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql | IF NOT public.job_payment_is_listed(v_payment_status) THEN | IF NOT public.job_payment_is_funded(v_payment_status) THEN
  * @mutate supabase/functions/_shared/accountPurge.ts |   "payment_status.in.(escrow,payout_pending,held)"; |   "payment_status.in.(escrow,payout_pending)";
  * @mutate supabase/functions/instant-job-match/index.ts |     const FUNDED_PAYMENT_STATUSES = [...LISTED_PAYMENT_STATUSES]; |     const FUNDED_PAYMENT_STATUSES = ["escrow", "payout_pending", "released"];
@@ -74,6 +74,9 @@ const LISTED = [
   // JOB-054 (20261203200000): an open job's edit also tells the Helpr holding a pending direct offer, on a listed job
   // (its job_payment_is_listed, a held card included: an offer runs on a held card as on a funded one); no money moves.
   "jobs_open_edit_tells_applicants",
+  // FTU-0270 (20261207143951): the abandoned-checkout nudge is refused when the poster's newer re-post of the job is
+  // listed or paid, a held card included (a held re-post IS the finished posting); no money moves.
+  "claim_checkout_nudge",
   // the predicates themselves
   "job_payment_is_listed",
 ] as const;

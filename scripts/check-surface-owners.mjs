@@ -116,6 +116,12 @@ const OWNERS = {
   // its defect is landing somewhere closed or forgotten (the switcher's memory).
   "/explore": ["lh-design-holes"],
   "/post-job": ["lh-input-boundary", "lh-money-escrow"],
+  // Exec review E1 (12-7): guessed post-a-job URLs, redirects onto /post-job (App.tsx Navigate + vercel.json).
+  "/jobs/new": ["lh-input-boundary"],
+  "/jobs/post": ["lh-input-boundary"],
+  "/job/new": ["lh-input-boundary"],
+  "/new-job": ["lh-input-boundary"],
+  "/post-a-job": ["lh-input-boundary"],
   "/messages": ["lh-trust-safety"],
   // The Stripe checkout RETURN. Was owned only by lh-native-bridge, which
   // covers the native handoff and not what this page asserts about the money.

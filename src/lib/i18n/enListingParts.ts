@@ -26,7 +26,7 @@ export const enListingParts = {
   "lp.afNever": "It won't become free on its own.",
   "lp.afExplainer": "If it hasn't sold by day {n}, it becomes free: people nearby ask for it, you pick who gets it, and they pick it up from your porch. Already past day {n}? It becomes free tonight.",
   "lp.afSaved": "If it hasn't sold by day {n}, it becomes free.",
-  "lp.afWins": "This wins over a stopped price: on day {n} it's free.",
+  "lp.afWins": "This happens even if you turned price drops off: on day {n} it's free.",
   "lp.life": "30 days. If it hasn't sold, it goes back up by itself up to 3 more times (about 4 months). We'll remind you before each round ends.",
   "lp.lifeKeepUp": "Until it sells. We put it back up every 30 days, so you don't have to.",
   "lp.dropsSwitch": "Lower the price over time",
@@ -82,7 +82,7 @@ export const enListingParts = {
   "lp.f.cancel": "Cancel",
   "lp.f.saving": "Saving…",
   "lp.f.loading": "Loading…",
-  "lp.pp.title": "Pickup places",
+  "lp.pp.title": "Porch pickup places",
   "lp.pp.daysRule": "Buyers come on each place's own days and hours.",
   "lp.pp.bothKinds": "Buyers pick one and get its address after paying, or once you confirm on a free item.",
   "lp.pp.allListings": "This applies to all your listings.",
@@ -129,10 +129,10 @@ export const enListingParts = {
   "lp.ms.addrNote": "Use a busy public place. Buyers see this address before they pay.",
   "lp.ms.hoursHead": "Days and times you'll meet here",
   "lp.ms.save": "Save spot",
-  "lp.ms.title": "Meet spots",
+  "lp.ms.title": "Safe meeting spots",
   "lp.ms.body": "Public places where you'll meet a buyer, with the days and times. Buyers choosing a safe meeting spot pick one and a time.",
   "lp.ms.loadFail": "We couldn't load your meet spots.",
-  "lp.ms.add": "Add a meet spot",
+  "lp.ms.add": "Add a safe meeting spot",
   "lp.ms.police": "Or start from a police safe exchange spot",
   "lp.sr.from": "From your settings",
   "lp.sr.changeAria": "Change your selling settings",
@@ -198,7 +198,7 @@ export const enListingParts = {
   "lp.ld.saved": "Listing defaults saved.",
   "lp.ld.savedStop1": "Listing defaults saved. 1 listing no longer offers your delivery. If that was its only way, buyers pick it up instead.",
   "lp.ld.savedStopN": "Listing defaults saved. {n} listings no longer offer your delivery. Any with no other way are now pickup.",
-  "lp.ld.intro": "These are filled in for you on each new item. You can change them any time. Items already posted won't change.",
+  "lp.ld.intro": "These are filled in for you on each new item. Items already posted keep what they have, unless a choice below says it changes all your listings.",
   "lp.ld.waysHead": "How buyers can get it",
   "lp.ld.deliverOff": "Your listings stop offering delivery; orders already placed are kept.",
   "lp.ld.save": "Save",
@@ -602,6 +602,11 @@ export const enListingParts = {
   "lp.sr.dropsFloorDollars": "{step} less each evening, lowest {floor}",
   // Fix queue 12-03 Q3-38 (V-239): the hours show before a day is picked
   "lp.pt.firstHours": "Hours for the days you pick:",
+  // FTU-0853 / FTU-1776 (fix queue 12-03 Q3-43): Manage listing regrouped, the less-used rows under Selling extras.
+  "lp.m.gOffers": "Offers and trades",
+  "lp.m.gUnsold": "If it doesn't sell",
+  "lp.m.extras": "Selling extras",
+  "lp.m.extrasBody": "Offers, trades, what happens if it doesn't sell, and delivery.",
 } as const;
 
 addEnglish(enListingParts);

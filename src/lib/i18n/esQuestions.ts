@@ -28,7 +28,7 @@ export const esQuestions: Record<keyof typeof enQuestions, string> = {
   "dq.askLabel": "Hacer una pregunta",
   "dq.placeholder": "Pregunte por el tamaño, el estado…",
   "dq.ask": "Preguntar",
-  "dq.rules": "Todos pueden ver las preguntas y respuestas. No se permiten datos de contacto.",
+  "dq.rules": "Todos pueden ver las preguntas y respuestas. No se permiten datos de contacto. Después de comprar, puede enviarle un mensaje privado al vendedor.",
   "dq.wantDeal": " ¿Quiere hacer un trato? ",
   "dq.makeOffer": "Hacer oferta",
   "dq.wantDealPlain": " ¿Quiere hacer un trato? Haga una oferta.",
@@ -37,4 +37,5 @@ export const esQuestions: Record<keyof typeof enQuestions, string> = {
   "dq.ai.yes": "Sí",
   "dq.ai.no": "No",
   "dq.ai.fromChoice": "Escrita con su respuesta. Revísela antes de enviarla.",
+  "dq.questionPostedTold": "Pregunta publicada. Le avisaremos cuando el vendedor responda.",
 };

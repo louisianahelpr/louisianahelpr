@@ -5,7 +5,7 @@
  * back at the top; its name stays on aria-label, and it still goes to the same place.
  *
  * @mutate src/components/sections/SectionCreateFab.tsx |       else if (top - before > 4) setFolded(true); |       else if (top - before > 4) setFolded(false);
- * @mutate src/components/sections/SectionCreateFab.tsx |       {!folded && text} |       {text}
+ * @mutate src/components/sections/SectionCreateFab.tsx |  : !folded && text} |  : text}
  * @mutate src/components/sections/SectionCreateFab.tsx |   return { folded: folded \|\| atEnd, away: folded, lift }; |   return { folded, away: folded, lift };
  * @mutate src/components/sections/SectionCreateFab.tsx |   const folded = scroll.folded \|\| round; |   const folded = scroll.folded;
  *
@@ -203,7 +203,7 @@ describe("the create pill folds at the end of the list (phone audit 11-25 #1)", 
 });
 
 describe("lead 11-25 (phone audit #1): Declutter Browse's pill is round from the start; none on Selling", () => {
-  it("round: the + alone at rest, still named", () => {
+  it("round: the + at rest with only its small word under it (FTU-1061), still named", () => {
     render(
       <MemoryRouter>
         <SectionCreateFab section="declutter" text="Sell" round />
@@ -211,13 +211,15 @@ describe("lead 11-25 (phone audit #1): Declutter Browse's pill is round from the
     );
     const fab = screen.getByTestId("section-create-fab");
     expect(fab.hasAttribute("data-folded")).toBe(true);
-    expect(fab.textContent).not.toContain("Sell");
+    // FTU-1061 (fix queue 12-03): the round button wears its word under the + and nothing else.
+    expect(fab.textContent).toBe(fab.querySelector("[data-fab-word]")?.textContent);
     expect(fab.getAttribute("aria-label")).toBeTruthy();
   });
 
   it("Declutter's home view: no pill on Selling, round on Browse", () => {
     const src = blankComments(readFileSync("src/components/declutter/DeclutterHomeView.tsx", "utf8"));
     expect(src).toContain('const ownMainButton = view === "wanted" || view === "deliver" || view === "buying" || view === "selling";');
-    expect(src).toContain('<SectionCreateFab section="declutter" text={t("decl.hv.sell")} round={view === "browse"} />');
+    // Q3-37 DEC-391: Browse still reads Sell on a round pill; Free swaps in "Give something away" to the free sell path.
+    expect(src).toContain('<SectionCreateFab section="declutter" text={view === "free" ? undefined : t("decl.hv.sell")} add={view === "free" ? { label: t("decl.fv.giveAwayFab"), path: SELL_FREE_PATH } : undefined} round={view === "browse"} />');
   });
 });

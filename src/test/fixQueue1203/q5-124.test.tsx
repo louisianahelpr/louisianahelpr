@@ -66,7 +66,8 @@ import { sponsorPage as C } from "@/content/sponsorPage";
 import { ClaimSection } from "@/components/sponsor/ClaimSection";
 import type { SponsorPublicState, SponsorSubmitResult } from "@/lib/sponsor/types";
 import SponsorPage from "@/pages/sponsor/SponsorPage";
-import { DESIGN_SETS, PRINTABLES_WORDS as PRINTABLE_WORDS } from "@/content/printables";
+import { DESIGN_SETS } from "@/content/printables";
+import { PRINTABLES_WORDS as PRINTABLE_WORDS } from "@/content/printablesMaker";
 import ResetPassword from "@/pages/auth/ResetPassword";
 import Unsubscribe from "@/pages/auth/Unsubscribe";
 import { ReferralCodeField } from "@/pages/auth/signup/ReferralCodeField";
@@ -259,7 +260,7 @@ describe("Q5-121 front door", () => {
       window.history.replaceState(null, "", "/unsubscribe");
       const bad = render(<MemoryRouter initialEntries={[`/unsubscribe?e=${E}`]}><Unsubscribe /></MemoryRouter>);
       expect(screen.getByRole("heading", { name: "Stop emails from Louisiana Helpr" })).toBeTruthy();
-      expect(bad.container.textContent).toContain("This unsubscribe link isn’t working.");
+      expect(bad.container.textContent).toContain("This unsubscribe link isn’t working, but you can still stop emails below.");
       const foot = bad.container.querySelector("[data-unsub-profile-link]")!.parentElement!;
       expect(foot.className.split(/\s+/)).toContain("text-ds-14");
       expect(foot.textContent).toBe("Have an account? Pick which emails you get in You › Notifications.");

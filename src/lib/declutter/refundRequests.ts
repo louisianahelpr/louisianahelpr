@@ -13,6 +13,10 @@ import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { orderCardPart } from "@/lib/declutter/orderCards";
+import { t } from "@/lib/i18n/language";
+// REFUNDED_IN_FULL's two lines only: in enDeclPanels, not the whole refund set (enDeclRefund), which put ~3 KB gz on
+// Buying's first load through BuyingOrders (Q178).
+import "@/lib/i18n/enDeclPanels";
 
 export type RefundReason = "not_as_described" | "damaged" | "not_received";
 type RefundRequestStatus = "open" | "offered" | "returning" | "agreed" | "declined" | "to_admin" | "withdrawn";
@@ -105,10 +109,11 @@ export function refundHoldsTheItem(status: string | null | undefined): boolean {
 }
 
 /** NIGHT-SELL-soldstates-7: what a sale refunded in full says on each side's card, in place of "Handed over". */
+// DEC-230: read at render, so each side's line follows the member's language (drf.inFull.*).
 export const REFUNDED_IN_FULL = {
-  buyer: "Refunded in full to your card.",
-  seller: "Refunded in full to the buyer. You get no payout for this sale.",
-} as const;
+  get buyer(): string { return t("drf.inFull.buyer"); },
+  get seller(): string { return t("drf.inFull.seller"); },
+};
 
 /**
  * NIGHT-SELL-soldstates-7: the request settled with everything back (a full refund, or "never got it" in full, both at

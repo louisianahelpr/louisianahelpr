@@ -23,6 +23,8 @@ import { dollarsToCents } from "@/lib/rentals/copy";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { SectionSearchRow } from "@/components/sections/SectionSearchRow";
 import { useSectionPreview } from "@/components/sections/ExploreSwitcher";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enRentalsGate";
 
 /**
  * Homes -> Rent: homes for rent (RL1a). Live listings, filtered by FACTS about
@@ -358,15 +360,21 @@ function ListingsBrowse({ kind, onKind, intro }: { kind: BrowseKind; onKind: (k:
         <BrowseEmptyState
           icon={Home}
           title={preview ? "Coming soon" : `No ${kind.noun} here yet`}
+          // V-479 (fix queue 12-03 Q3-08): with no search, the line says WHY it is empty (a tester's Homes is not open to
+          // everyone yet; otherwise nobody has listed one), never "match", which read as a search that found nothing.
           body={
             city || narrowing
               ? `No ${kind.noun} match yet. Try another city or fewer filters.`
-              : `No ${kind.noun} match yet. New homes show up here as owners list them.`
+              : t(preview ? (buy ? "homes.empty.previewSale" : "homes.empty.previewRent") : buy ? "homes.empty.newSale" : "homes.empty.newRent")
           }
           action={
             narrowing > 0 ? (
               <Button type="button" variant="outline" size="sm" onClick={() => { setMinBeds(null); setMaxRent(""); }}>
                 Clear filters
+              </Button>
+            ) : preview && !buy && !city ? (
+              <Button asChild variant="outline" size="sm">
+                <Link to="/rentals?tab=own&add=1" data-homes-empty-add="">{t("homes.empty.addProperty")}</Link>
               </Button>
             ) : undefined
           }

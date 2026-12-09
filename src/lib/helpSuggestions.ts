@@ -21,7 +21,7 @@ export function helpQuestionAnchor(topic: string, index: number): string {
 
 /**
  * FTU-0510 (fix queue 12-03 Q3-23 review): the confirmed card's "How the day works" opens the answer itself, not only
- * its topic. "Your first job as a Helpr" is the 2nd Finding Work question in both languages (q3-23.test.tsx checks it).
+ * its topic. "Your first job: how the day works" is the 2nd Finding Work question in both languages (q3-23.test.tsx checks it).
  */
 export const FIRST_JOB_DAY_HELP_HREF = `/help#${helpQuestionAnchor("Finding Work", 1)}`;
 

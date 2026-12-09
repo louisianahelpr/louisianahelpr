@@ -240,6 +240,47 @@ export const enJobsHelpr = {
   // Q3-23 review (FTU-1131): the empty feed's two buttons (EmptyFeedActions.tsx).
   "jh.empty.postJob": "Post a job",
   "jh.empty.notifyWhenLands": "Notify me when one lands",
+  // FTU-0654 / FTU-1401 (fix queue Q3-34): availability says what the hours do and holds unsaved edits.
+  "jh.a.heading": "Your weekly hours",
+  "jh.a.purpose": "Used by the “During my hours” filter when you browse jobs.",
+  "jh.a.unsavedEdits": "Unsaved changes",
+  "jh.a.leaveTitle": "Leave without saving your hours?",
+  "jh.a.leaveBody": "Your changes to your weekly hours aren't saved yet.",
+  "jh.a.leave": "Leave",
+  "jh.a.stay": "Keep editing",
+  // FTU-1401 review (fix queue Q3-34): the rest of the weekly-hours block, so a Spanish reader gets no English in it.
+  "jh.a.day.0": "Sunday",
+  "jh.a.day.1": "Monday",
+  "jh.a.day.2": "Tuesday",
+  "jh.a.day.3": "Wednesday",
+  "jh.a.day.4": "Thursday",
+  "jh.a.day.5": "Friday",
+  "jh.a.day.6": "Saturday",
+  "jh.a.dayShort.0": "Sun",
+  "jh.a.dayShort.1": "Mon",
+  "jh.a.dayShort.2": "Tue",
+  "jh.a.dayShort.3": "Wed",
+  "jh.a.dayShort.4": "Thu",
+  "jh.a.dayShort.5": "Fri",
+  "jh.a.dayShort.6": "Sat",
+  "jh.a.toggleDay": "Toggle {day}",
+  "jh.a.presetWeekdays": "Set weekdays 9–5",
+  "jh.a.presetWeekendsOff": "Turn weekends off",
+  "jh.a.presetCopyMon": "Copy Mon to all",
+  "jh.a.dayOff": "Day off",
+  "jh.a.unavailable": "Unavailable",
+  "jh.a.saving": "Saving…",
+  "jh.a.savedToast": "Weekly hours saved",
+  "jh.a.endAfterStart": "{day}: the end time has to be after the start time.",
+  "jh.a.loadFailedTitle": "We couldn't load your hours.",
+  "jh.a.loadFailedBody": "Your saved schedule is still safe. We just couldn't read it right now.",
+  "jh.a.partialSave": "Only part of your week was saved. Please try again.",
+  "jh.r.findJob": "Find a job near you",
+  "jh.a.saveHint": "Tap Save availability to keep your weekly hours. Available right now and Show me in Helprs near you save as soon as you flip them.",
+  // Fix queue 12-03 Q3-24 (FTU-0366): the apply step's payout line is about jobs, not sales.
+  "jh.ap.payoutLater": "When you accept your first job, you'll set up where to get paid.",
+  // Fix queue 1203 V-338: what the Available right now switch does before today's hours start.
+  "jh.a.startsAtTurnOn": "Turn on to say you can take a job today. It turns off on its own at {time}.",
 } as const;
 
 addEnglish(enJobsHelpr);

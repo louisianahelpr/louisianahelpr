@@ -180,7 +180,7 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
     needs: ["tracking", "senderName"],
     build: (f) => f.job.status !== "in_progress" || f.trackingStatus !== "working" ? null : ({
       title: `${sender(f, "Your Helpr")} started work`,
-      message: `${sender(f, "Your Helpr")} started work on "${jobTitle(f)}". Next: check it and confirm it's done once they mark it done.`,
+      message: `${sender(f, "Your Helpr")} started work on "${jobTitle(f)}". Next: when they mark it done, check the work and tap Approve and release.`,
       type: "info",
       link: jobPage(f),
     }),
@@ -222,7 +222,7 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
     build: (f) =>
       f.revisionStatus !== "accepted" || !f.job.customer_id || f.revisionRequestedBy !== f.job.customer_id ? null : ({
       title: `${sender(f, "Your Helpr")} will fix it`,
-      message: `${sender(f, "Your Helpr")} saw your fix request on "${jobTitle(f)}" and will fix it. Payment stays held until you confirm. Next: confirm it's done once it's fixed.`,
+      message: `${sender(f, "Your Helpr")} saw what needs fixing on "${jobTitle(f)}" and will fix it. Payment stays held until you approve. Next: tap Approve and release once it's fixed.`,
       type: "info",
       link: jobPage(f),
     }),

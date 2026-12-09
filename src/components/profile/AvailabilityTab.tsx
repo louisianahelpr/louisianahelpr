@@ -221,7 +221,8 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
     switch (todaysHours.kind) {
       case "grid":
         return todaysHours.startLabel
-          ? wordInLang("jh.a.startsAt", `Your hours today start at ${todaysHours.startLabel}`, { time: todaysHours.startLabel })
+          // Fix queue 1203 V-338: before today's hours start, also say what the switch does and when it turns off.
+          ? `${wordInLang("jh.a.startsAt", `Your hours today start at ${todaysHours.startLabel}`, { time: todaysHours.startLabel })}. ${wordInLang("jh.a.startsAtTurnOn", `Turn on to say you can take a job today. It turns off on its own at ${todaysHours.endLabel}.`, { time: todaysHours.endLabel })}`
           : wordInLang("jh.a.freeUntil", `Turn on to show you're free until ${todaysHours.endLabel}`, { time: todaysHours.endLabel });
       case "off":
         // design audit 11-17 #29: "Turn on for", not "· signal".

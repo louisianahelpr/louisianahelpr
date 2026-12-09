@@ -12,7 +12,7 @@
  * @mutate src/components/admin/AdminApprovalEscalations.tsx | onClick={() => setConfirmingReview(row)} | onClick={() => void run(row, "review")}
  * @mutate src/components/admin/AdminApprovalEscalations.tsx |   const shown = includeResolved ? data.rows : open; |   const shown = open;
  * @mutate supabase/migrations/20261207101551_admin_removed_waiver_kept_with_helpr_blocked.sql | 'helpr_blocked', 'admin_removed')); | 'helpr_blocked'));
- * @mutate src/components/admin/adminStalledJobs/stalledQueue.ts | "Marking one reviewed only records that a person looked."; | "Marking one reviewed only records that a person looked. Release or refund goes through the job's own dispute path.";
+ * @mutate src/components/admin/adminStalledJobs/stalledQueue.ts | "You can still pay the Helpr from Jobs after that."; | "You can still pay the Helpr from Jobs after that. Release or refund goes through the job's own dispute path.";
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";

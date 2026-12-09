@@ -71,7 +71,7 @@ describe("design audit r2 #2: the price field is a big bare number, not a pill",
  * #31 (High): the You page was English in Spanish ("View my public profile", "Your activity", "Money", "Settings",
  * "Talk to a real person", "Log out", "Delete account"). The rows, captions, card and activity tiles now draw t().
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | title={t(ROW_KEY[row.key])}>{t(ROW_KEY[row.key])}</span> | title={row.label}>{row.label}</span>
- * @mutate src/components/profile/profileLanding/YouCard.tsx |           {t("yp.you.publicProfile")}\n |           View my public profile\n
+ * @mutate src/components/profile/profileLanding/YouCard.tsx |           {pageHidden ? t("yp.you.yourProfile") : t("yp.you.publicProfile")}\n |           {pageHidden ? t("yp.you.yourProfile") : "View my public profile"}\n
  */
 describe("design audit r2 #31: the You page follows the member's language", () => {
   it("Spanish: the menu rows, captions and the card's link are Spanish", async () => {
@@ -89,8 +89,8 @@ describe("design audit r2 #31: the You page follows the member's language", () =
       expect(profilePageTitle()).toBe("Perfil");
       const menu = render(createElement(YouMenuList, { captions: youStaticCaptions(), showAdmin: true }));
       const text = menu.container.textContent ?? "";
-      for (const es of ["Dinero", "Notificaciones", "Ajustes", "Hable con una persona", "Avisos y correo", "Ayuda"]) expect(text).toContain(es);
-      for (const en of ["Money", "Notifications", "Settings", "Talk to a real person", "Alerts and email"]) expect(text).not.toContain(en);
+      for (const es of ["Dinero", "Notificaciones", "Ajustes", "Ayuda", "Avisos y correo", "Preguntas, recorrido, una persona"]) expect(text).toContain(es);
+      for (const en of ["Money", "Notifications", "Settings", "Questions, the tour, a real person", "Alerts and email"]) expect(text).not.toContain(en);
       cleanup();
       const card = render(createElement(MemoryRouter, null, createElement(YouCard, { profile: null, userId: "u1", displayName: "", avgRating: null, reviewCount: 0 })));
       // Owner 11-18 (train): the link reads "Public profile" / "Perfil público" (area 09), through t().

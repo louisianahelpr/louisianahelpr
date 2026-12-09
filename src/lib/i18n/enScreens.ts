@@ -83,7 +83,7 @@ export const enScreens = {
   "login.differentAccount": "Use a different account",
   "login.confirmEmailFirst": "Confirm your email first. The link is in your inbox.",
   "login.mfaCheckFailed": "Couldn’t verify your security settings — try again?",
-  "login.tooManyAttempts": "Too many tries. Wait {minutes} min, or reset your password now.", // FTU-0007: the reset link sits under it
+  "login.tooManyAttempts": "Too many attempts \u2014 try again in {minutes} min.",
   "login.mfaWrongCode": "That code didn’t match. Check your app and try again.",
   // Signup-confusion 11-19: the failed-login words (same for an unknown email and a wrong password, so they never say
   // which one), the way across to sign-up, and the switch at the top of both cards (AuthModeTabs).
@@ -154,6 +154,8 @@ export const enScreens = {
   "signup.about": "About you",
   "signup.creating": "Creating account…",
   "signup.create": "Create account",
+  // Exec review 12-07 E11: what happens after Create account, shown under the button.
+  "signup.nextStep": "Next, we’ll email you a link to confirm your address.",
   "signup.referralAsk": "Have a referral code?",
   "signup.referral": "Referral code",
   "signup.referralExample": "e.g. FUHNW3",
@@ -165,7 +167,7 @@ export const enScreens = {
   "signup.emailToast": "Add your email address.",
   "signup.termsToast": "Check the box to agree to the terms and platform rules.",
   "signup.ageToast": "Check the box to confirm you’re 18 or older.",
-  "signup.tooManyAttempts": "Please wait {seconds}s, then try again.", // FTU-0009: a wait, not a count
+  "signup.tooManyAttempts": "Too many attempts — try again in {seconds}s.",
   "signup.passwordPwned": "This password has appeared in {count} known data breaches. Please choose a different password.",
   "signup.finishFailed": "We couldn’t finish setting up your profile.",
   "signup.accountCreatedConfirm": "Your account is created: confirm your email, then log in to finish.",
@@ -213,7 +215,7 @@ export const enScreens = {
   "profileGate.contactSupport": "Contact support",
   "profileGate.intro": "We need a few details before you can use Helpr. This keeps the community safe.",
   "profileGate.consentTitle": "One quick step.",
-  "profileGate.consentIntro": "Agree to the rules and confirm your age, then you’re in.",
+  "profileGate.consentIntro": "One account to hire help, find work, and buy or sell nearby. Agree to the rules and confirm your age, then you’re in.", // FTU-0134 (Q3-39)
   "profileGate.consentTitleTwo": "Two quick steps.", // walk 12-1 #222: the details form comes next
   "profileGate.consentIntroTwo": "First, agree to the rules and confirm your age. Then a few details and you’re in.",
   "profileGate.continue": "Continue",
@@ -357,6 +359,14 @@ export const enScreens = {
   "profileGate.introName": "Neighbors see your name on your posts, listings and messages. Everything else here is optional.",
   "profileGate.introRest": "One quick step and you're done.",
   "profileGate.addMore": "Add more (optional)",
+  // FTU-0111 (audit 12-3): the wait card speaks to a brand-new account, and says when it is slow.
+  "profileGate.settingUp": "Setting up your account",
+  "profileGate.settingUpBody": "This takes a few seconds.",
+  "profileGate.slow": "This is taking longer than usual.",
+  "profileGate.tryAgain": "Try again",
+  // Fix queue 12-03 Q4-14 review: appended, never reworded (login.tooManyAttempts and signup.tooManyAttempts keep their words).
+  "login.tooManyTries": "Too many tries. Wait {minutes} min, or reset your password now.", // FTU-0007: the reset link sits under it
+  "signup.pleaseWait": "Please wait {seconds}s, then try again.", // FTU-0009: a wait, not a count
 } as const;
 
 addEnglish(enScreens);

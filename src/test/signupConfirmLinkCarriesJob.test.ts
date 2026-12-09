@@ -12,7 +12,7 @@
  * @mutate supabase/functions/auth-email-hook/index.ts | confirmLinkUrl(getAppUrl(), emailData.token_hash, 'signup', confirmLinkJobFromRedirect(emailData.redirect_to), | confirmLinkUrl(getAppUrl(), emailData.token_hash, 'signup', null,
  * @mutate src/lib/jobIntent.ts |  const job = id ?? linkJobId; |  const job = id;
  * @mutate src/pages/auth/Signup.tsx | emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob(), peekSignupRedirectItem(), peekSignupResume()), | emailRedirectTo: getSignupConfirmRedirect(null, peekSignupRedirectItem()),
- * @mutate src/pages/auth/SignupPending.tsx | onConfirmed={() => { clearPendingSignup(); navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }} | onConfirmed={() => { clearPendingSignup(); navigate(postAuthDestination(), { replace: true }); }}
+ * @mutate src/pages/auth/SignupPending.tsx | onConfirmed={() => { clearPendingSignup(); sayConfirmedHere(); navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }} | onConfirmed={() => { clearPendingSignup(); sayConfirmedHere(); navigate(postAuthDestination(), { replace: true }); }}
  */
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -61,7 +61,7 @@ describe("a sign-up finished in another browser keeps the shared job (Q2496)", (
     // 11-07: each now also passes the Declutter item (signupConfirmLinkCarriesItem.test.ts); the job is unchanged.
     expect(code("src/pages/auth/Signup.tsx")).toContain("emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob(), peekSignupRedirectItem(), peekSignupResume()),");
     expect(code("src/pages/auth/SignupPending.tsx")).toContain("emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob() ?? confirmLinkJob(location.search),");
-    expect(code("src/pages/auth/SignupPending.tsx")).toContain('onConfirmed={() => { clearPendingSignup(); navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }}');
+    expect(code("src/pages/auth/SignupPending.tsx")).toContain('onConfirmed={() => { clearPendingSignup(); sayConfirmedHere(); navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }}');
     expect(code("supabase/functions/auth-email-hook/index.ts")).toContain("confirmLinkUrl(getAppUrl(), emailData.token_hash, 'signup', confirmLinkJobFromRedirect(emailData.redirect_to),");
   });
 });

@@ -187,7 +187,7 @@ const Login = () => {
       const msLeft = attemptState.lockedUntil - Date.now();
       const minutesLeft = Math.ceil(msLeft / 60000);
       hapticError();
-      setCredError(t("login.tooManyAttempts", { minutes: minutesLeft })); // inline, never a toast gone in seconds (audit 11-23)
+      setCredError(t("login.tooManyTries", { minutes: minutesLeft })); // inline, never a toast gone in seconds (audit 11-23)
       setCredLocked(true);
       return;
     }
@@ -230,7 +230,7 @@ const Login = () => {
       hapticError();
       if (next.lockedUntil && next.lockedUntil > now) {
         const minutesLeft = Math.ceil((next.lockedUntil - now) / 60000);
-        setCredError(t("login.tooManyAttempts", { minutes: minutesLeft }));
+        setCredError(t("login.tooManyTries", { minutes: minutesLeft }));
         setCredLocked(true);
       } else if (isInvalidCredentials(error)) {
         setCredMismatch(true);

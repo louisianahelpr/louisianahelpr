@@ -2100,6 +2100,9 @@ export const RPC_ERROR_COPY = {
     feature_disabled: DC.feature_disabled,
     not_authenticated: DC.not_authenticated,
     not_away: DC.not_away,
+    // DEC-348 (20261209235500): I'm back keeps away mode on and says why.
+    pickup_windows_required: DC.pickup_windows_required,
+    away_seller_out: DC.away_seller_out,
   },
   // Declutter top 5 #2 (20261120012050): the Selling home's read, members only.
   declutter_selling_home: {

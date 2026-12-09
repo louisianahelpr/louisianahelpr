@@ -4,7 +4,7 @@
  * planted return that puts back every paused listing, not only the ones the away paused, 3 FAIL). Here: the newest
  * definitions keep the rules, and the bar, the away card and the public banner behave.
  *
- * @mutate supabase/migrations/20261120015456_declutter_bulk_and_away.sql |         WHERE id = v_id AND seller_id = p_seller AND status = 'paused'; |         WHERE seller_id = p_seller AND status = 'paused';
+ * @mutate supabase/migrations/20261209235500_declutter_away_back_notice_and_paused_clock.sql |         WHERE id = v_id AND seller_id = p_seller AND status = 'paused'; |         WHERE seller_id = p_seller AND status = 'paused';
  * @mutate supabase/migrations/20261120015456_declutter_bulk_and_away.sql |     v_cents := greatest(100, COALESCE(r.floor_price_cents, 100),\n                        round(r.current_price_cents * (100 - p_percent_off) / 100.0)::integer); |     v_cents := greatest(100,\n                        round(r.current_price_cents * (100 - p_percent_off) / 100.0)::integer);
  * @mutate supabase/migrations/20261120015456_declutter_bulk_and_away.sql |     ELSE v_uid <> p_seller_id\n         AND p_seller_id = ANY | ELSE false\n         AND p_seller_id = ANY
  * Post-merge check 11-20 (~/.lh-shots/declutter-top5-1120): #7 bulk Pause asks first; #4 the floating "+ Sell" steps
@@ -50,7 +50,8 @@ describe("Declutter top 5 #5: bulk actions and away mode", () => {
     const go = flat(newestFunction("declutter_go_away").body);
     expect(go).toContain("PERFORM public.declutter_pause_listing(r.id);");
     const ret = flat(newestFunction("declutter_away_return").body);
-    expect(ret).toContain("v_ok := EXISTS (SELECT 1 FROM public.declutter_pickup_windows w WHERE w.seller_id = p_seller) AND NOT public.declutter_seller_out(p_seller);");
+    // DEC-348 (20261209235500): the same check, kept in two parts so the notice can say which one failed.
+    expect(ret).toContain("v_has_times := EXISTS (SELECT 1 FROM public.declutter_pickup_windows w WHERE w.seller_id = p_seller); v_ok := v_has_times AND NOT public.declutter_seller_out(p_seller);");
     expect(ret).toContain("WHERE id = v_id AND seller_id = p_seller AND status = 'paused';");
   });
 

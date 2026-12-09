@@ -104,6 +104,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   // Declutter top 5 #5 (20261120015456): away mode.
   invalid_away_date: "Pick a day from tomorrow to 90 days out.",
   not_away: "Your listings aren't paused.",
+  // DEC-348 (fix queue 1203 Q4-80): I'm back refuses, keeping away mode, while the seller can't sell.
+  away_seller_out: "You can't sell on Declutter right now, so your listings stay paused.",
   // Review 11-19 #3: no price cut on top of a running shop sale.
   sale_running: "End your sale to change prices.",
   invalid_action: "That can't be done to this offer.",

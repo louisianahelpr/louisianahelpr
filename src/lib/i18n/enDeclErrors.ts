@@ -322,6 +322,8 @@ export const enDeclErrors = {
   "de.card_page_unavailable": "The card page isn't available right now. Try again in a minute. Nothing was charged.",
   "de.review_window_closed": "Reviews close 14 days after the handover.",
   "de.sale_refunded": "This sale was refunded in full, so it can't be reviewed.",
+  // DEC-348 (fix queue 1203 Q4-80).
+  "de.away_seller_out": "You can't sell on Declutter right now, so your listings stay paused.",
 } as const;
 
 addEnglish(enDeclErrors);

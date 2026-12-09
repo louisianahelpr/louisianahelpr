@@ -18,6 +18,9 @@
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |     v_review_asks := public.declutter_review_reminders(); |     v_review_asks := 0;
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block_off
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |         IF public.declutter_end_line_across_block(r.id) THEN |         IF false THEN
+ * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |       ELSIF v_line.swap_id IS NULL AND EXISTS (SELECT 1 FROM public.user_blocks b |       ELSIF EXISTS (SELECT 1 FROM public.user_blocks b
+ * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CASE WHEN r.side = 'buyer' THEN 'the seller' ELSE 'the buyer' END); | 'A neighbor');
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ['Leave the seller a review for "{q}". Reviews close 14 days after the handover.', 'Déjele una reseña al vendedor por "{q}". Las reseñas se cierran 14 días después de la entrega.'],\n |
  * @mutate src/components/BlockUserDialog.tsx |                 <BlockWaitingSales open={open} otherId={blockedUserId} otherName={blockedUserName} /> | {null}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -370,6 +373,24 @@ describe("Q4-34 part 2: the seller is asked for a review, and a block ends a wai
     const prev = body("declutter_block_preview");
     expect(prev).toContain("RAISE EXCEPTION 'not_authenticated'");
     expect(prev).toContain("((c.buyer_id = v_uid AND c.seller_id = p_other) OR (c.buyer_id = p_other AND c.seller_id = v_uid))");
+  });
+
+  it("DEC-501 review: a trade line where the buyer blocked the seller is not taken by the block branch; it falls to the $0 / end_swap branch", () => {
+    const sweep = body("declutter_deadline_sweep");
+    const branch = sweep.indexOf("ELSIF v_line.swap_id IS NULL AND EXISTS (SELECT 1 FROM public.user_blocks b WHERE b.blocker_id = v_line.buyer_id AND b.blocked_id = v_line.seller_id) THEN IF public.declutter_end_line_across_block(r.id) THEN");
+    expect(branch).toBeGreaterThan(0);
+    const swapEnd = sweep.indexOf("IF v_line.swap_id IS NOT NULL THEN PERFORM public.declutter_end_swap(v_line.swap_id, NULL);");
+    expect(swapEnd).toBeGreaterThan(branch);
+    // Behaviour (missed, item back up, declutter_end_swap called): q434ReviewAsksAndBlockSales.pglite.mjs.
+  });
+
+  it("DEC-496 review: the day-7 ask with no name on file says 'the seller' or 'the buyer', in English and Spanish", () => {
+    expect(body("declutter_review_reminders"))
+      .toContain("WHERE p.user_id = CASE WHEN r.side = 'buyer' THEN r.seller_id ELSE r.buyer_id END), CASE WHEN r.side = 'buyer' THEN 'the seller' ELSE 'the buyer' END);");
+    expect(noticeInSpanish('Leave the seller a review for "Oak desk". Reviews close 14 days after the handover.'))
+      .toBe('Déjele una reseña al vendedor por "Oak desk". Las reseñas se cierran 14 días después de la entrega.');
+    expect(noticeInSpanish('Leave the buyer a review for "Oak desk". Reviews close 14 days after the handover.'))
+      .toBe('Déjele una reseña al comprador por "Oak desk". Las reseñas se cierran 14 días después de la entrega.');
   });
 
   it("DEC-501: the block sheet says what the block does to each waiting sale, in English and Spanish", async () => {

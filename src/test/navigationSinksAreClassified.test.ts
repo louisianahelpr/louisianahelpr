@@ -109,6 +109,7 @@ const CLASSIFIED: Record<string, string> = {
   "components/RouteErrorBoundary.tsx::target": "FTU-1607: Go home's target is one of two literal in-app paths set the line above (signedIn ? \"/home\" : \"/\")",
   "components/admin/AdminStagePreviews.tsx::p.href": "STAGE_PREVIEWS: a fixed list of in-app /admin/preview/... paths in the same file",
   "pages/info/giftGuides/fun/SwipeGifts.tsx::card.href": "GiftOut's prop (a swipe card is a guide pick, our content file); GiftOut forces the https:// scheme",
+  "pages/info/giftGuides/fun/SwipeSavedGrid.tsx::p.href": "PickLink's prop (FTU-1501: a saved swipe card is a guide pick, our content file); PickLink hands it only to GiftOut, which forces the https:// scheme",
   "pages/info/giftGuides/fun/SecretSantaReveal.tsx::i.href": "GiftOut's prop (a gift idea saved on this device for a Secret Santa match, from a swipe card = a guide pick); santaIdeasOnDevice keeps only https:// links on every read, and GiftOut forces the https:// scheme",
   "pages/info/giftGuides/fun/GiftPlanner.tsx::i.href": "a planner idea's link, copied from a wish-list gift; cleanPlan (src/content/giftGuideFun1120.ts) keeps an idea's href only when it starts with https://, on every read from storage or the account",
   "pages/info/giftGuides/ManageList.tsx::i.href": "a list gift's link: looked up against the guides' own picks to find its photo, and (FTU-1029) ItemOut's prop, drawn only through GiftOut, which forces the https:// scheme; cleanPlan keeps an idea's href only when it starts with https://",

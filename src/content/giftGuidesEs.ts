@@ -64,7 +64,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
     "/gift-guides/draw-names": { lead: "hágalo divertido", title: "Sorteo del amigo secreto" },
     "/gift-guides/planner": { lead: "hágalo divertido", title: "Planificador de regalos" },
     reveal: { lead: "shh, es un secreto", title: "Su amigo secreto" },
-    "/holidays": { lead: "luces y eventos", title: "Centro navideño de Luisiana" },
+    "/holidays": { lead: "Centro navideño de Luisiana", title: "Luces de Navidad y eventos navideños" },
     myList: { lead: "sus regalos guardados", title: "Mi lista de deseos" },
     shared: { lead: "compartida con usted", title: "Lista de deseos" },
   },

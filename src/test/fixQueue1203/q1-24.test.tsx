@@ -55,6 +55,7 @@ const REPORTED_AT = "2026-12-04T15:00:00Z";
 const order = (over: Partial<ShopOrder> = {}) => ({
   id: "o1", buyer_id: "b1", seller_id: "s1", shop_id: "shop1", status: "accepted", items_cents: 1200, tax_cents: 0,
   setup_fee_cents: 0, setup_fee_state: null, captured_at: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+  is_digital: true, shop_order_lines: [],
   ...over,
 }) as unknown as ShopOrder;
 

@@ -68,8 +68,8 @@ describe("Declutter shipping copy (S8), only where shipping is on", () => {
     // Audit 11-30 High #1: the Spanish answers read the same switch.
     expect(help).toContain("es.withSetupFeeAmountEs(shippingOn ? es.withDeclutterShippingEs(es.FAQ_SECTIONS_ES) : es.FAQ_SECTIONS_ES, setupFeeLabel)");
     // V-640 (Q3-10): Getting started renders first, above Common problems; both halves come from the gated `sections`.
-    expect(help).toContain("{!searching && sections.slice(0, 1).map(renderTopic)}");
-    expect(help).toContain("{(searching ? sections : sections.slice(1)).map(renderTopic)}");
+    expect(help).toContain("{!searching && sections.slice(0, 1).map((s) => renderTopic(s, guest))}");
+    expect(help).toContain("{(searching ? sections : sections.slice(1)).map((s) => renderTopic(s))}");
     expect(help).not.toContain("{FAQ_SECTIONS.filter(");
     const terms = src("src/pages/info/legal/TermsSection.tsx");
     expect(terms).toContain('const shippingOn = useFeature("declutter_shipping");');

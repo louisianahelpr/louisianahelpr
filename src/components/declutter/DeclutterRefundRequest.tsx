@@ -7,7 +7,7 @@
  * A full refund the seller agreed waits for the item (owner 2026-10-23, #3558 answer 2): the buyer gives it
  * back, the seller taps "I got it back", and only then is the refund sent.
  */
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { orderWhen } from "@/lib/declutter/timeLeft";
 import { Button } from "@/components/ui/button";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -47,6 +47,7 @@ import {
   sellerReturnPhotoPath,
 } from "./DeclutterRefundReturn";
 import { SellerSideFields, SellerSideShown } from "./DeclutterRefundSellerSide";
+import { DeclutterRefundAskUs } from "./DeclutterRefundAskUs";
 import { decidesBy } from "@/lib/declutter/decideBy";
 import { Textarea } from "@/components/ui/textarea";
 import { t, useLanguage } from "@/lib/i18n/language";
@@ -78,12 +79,10 @@ const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "
 // Audit 11-10 F367/F381/F395: every refund deadline with its date ("Sat, Nov 14, 12:31 PM", Central), never "Sat 12:31 PM".
 const at = orderWhen;
 
-export function DeclutterRefundPanel({ orderId, who, problemForm }: {
+export function DeclutterRefundPanel({ orderId, who }: {
   orderId: string;
   /** The other person by first name, or "the buyer" / "the seller". */
   who: string;
-  /** "Report a problem", shown to the buyer after the seller says no. */
-  problemForm: ReactNode;
 }) {
   useLanguage(); // DEC-230: redraws in the member's language
   const view = useQuery({ queryKey: ["declutter", "refund-request", orderId], queryFn: () => fetchRefundRequestView(orderId) });
@@ -95,7 +94,7 @@ export function DeclutterRefundPanel({ orderId, who, problemForm }: {
   if (!v.handed_over) return null;
   return (
     <div className="space-y-2" data-refund-request="">
-      {v.side === "buyer" ? <DeclutterRefundBuyer v={v} who={who} problemForm={problemForm} /> : <DeclutterRefundSeller v={v} who={who} />}
+      {v.side === "buyer" ? <DeclutterRefundBuyer v={v} who={who} /> : <DeclutterRefundSeller v={v} who={who} />}
     </div>
   );
 }
@@ -134,7 +133,7 @@ function DeclutterRefundSettled({ v }: { v: RefundRequestView }) {
   return <p className="text-sm" data-refund-settled="">{settledRefundWords(v.side, { ...r, refund_cents: r.refund_cents })}</p>;
 }
 
-function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; who: string; problemForm: ReactNode }) {
+function DeclutterRefundBuyer({ v, who }: { v: RefundRequestView; who: string }) {
   const refresh = useRefresh(v.order_id);
   const [open, setOpen] = useState(false);
   // DEC-504 (Q4-34): the review sheet's "Ask for a refund" opens this ask and brings it into view.
@@ -302,7 +301,8 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
             {t("drf.saidNo", { who: cap(who) })}{v.can_report && r.report_until ? ` ${t("drf.reportBy", { when: at(r.report_until) })}` : ""}
           </p>
           <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} />
-          {v.can_report && problemForm}
+          {/* DEC-250: one tap asks us to decide, with the request's own reason, words and photos. */}
+          {v.can_report && <DeclutterRefundAskUs requestId={r.id} who={who} onDone={refresh} />}
         </div>
       );
     case "to_admin":

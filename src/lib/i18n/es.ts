@@ -410,8 +410,8 @@ export const es: Record<MsgKey, string> = {
   "signup.notifySubtitle": "Regístrese para recibir un aviso cuando llegue trabajo pagado.",
   "signup.itemSubtitle": "Regístrese y le llevaremos directamente de vuelta a este artículo.",
   "signup.jobSubtitle": "Regístrese para postularse y le llevaremos directamente de vuelta a este trabajo.",
-  "signup.postSubtitle": "Su trabajo quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
-  "signup.sellSubtitle": "Su anuncio quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
+  "signup.postSubtitle": "Su trabajo quedó guardado en este navegador. Después de confirmar su correo, vuelva aquí e inicie sesión para publicarlo.",
+  "signup.sellSubtitle": "Su anuncio quedó guardado en este navegador. Después de confirmar su correo, vuelva aquí e inicie sesión para publicarlo.",
   "signup.saveItemSubtitle": "Regístrese y se lo guardamos. Le llevaremos directamente de vuelta a donde estaba.",
   "zip.unknown": "No reconocemos ese código postal como de Louisiana. Lo que ve cerca de usted depende de la parroquia, así que revíselo; si no, lo publicado cerca no le llegará.",
 
@@ -1033,4 +1033,6 @@ export const es: Record<MsgKey, string> = {
   "offline.banner": "Sin conexión. Lo que envíe o publique no se mandará hasta que se reconecte.",
   "safety.inDanger": "¿Está en peligro ahora mismo?",
   "safety.call911First": "Llame al 911 primero.",
+  // FTU-1450.
+  "jobPage.streetAfterAccept": "La dirección, después de aceptar",
 };

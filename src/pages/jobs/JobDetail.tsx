@@ -280,7 +280,7 @@ const JobDetail = () => {
                 variant="inline"
                 icon={Briefcase}
                 title={w("pub.job.unavailable", "This job isn't available")}
-                body={w("pub.job.unavailableBody", "It may have been filled, expired, or removed. New jobs are posted across Louisiana every day.")}
+                body={w("pub.job.unavailableBody", "It may have been filled, expired, or removed. See what’s open now.")}
                 action={
                   <div className="flex flex-col items-center gap-3 w-full">
                     <Button asChild variant="primary" size="lg" className="w-full max-w-[280px] rounded-full">

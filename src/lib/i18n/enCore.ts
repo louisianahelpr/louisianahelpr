@@ -54,9 +54,9 @@ export const enCore = {
   "signup.itemSubtitle": "Sign up and we'll take you straight back to this item.",
   "signup.jobSubtitle": "Sign up to apply, and we'll take you straight back to this job.",
   // Owner 11-20 (ease batch): a guest who started a job post (src/lib/guestPostDraft.ts).
-  "signup.postSubtitle": "Your job post is saved on this device. Sign up and verify your email, and we'll bring you right back to post it.",
+  "signup.postSubtitle": "Your job post is saved in this browser. After you confirm your email, come back here and log in to post it.",
   // Owner 11-21: a guest who filled a Declutter listing (src/lib/guestSellDraft.ts).
-  "signup.sellSubtitle": "Your listing is saved on this device. Sign up and verify your email, and we'll bring you right back to post it.",
+  "signup.sellSubtitle": "Your listing is saved in this browser. After you confirm your email, come back here and log in to post it.",
   "signup.saveItemSubtitle": "Sign up and we'll save it for you. We'll take you straight back to where you were.",
   "zip.unknown": "We don't recognize that as a Louisiana ZIP code. What shows near you goes by parish, so double-check it, or nearby posts won't reach you.",
   // Jobs browse (the section tabs)

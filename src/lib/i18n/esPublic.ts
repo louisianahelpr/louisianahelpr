@@ -36,9 +36,9 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
 
   "safety.title": "Seguridad",
   "safety.idChecked": "Se verifica la identidad de cada miembro que contrata o hace trabajos: una identificación con foto, una sola vez por cuenta, antes de enviar su primera oferta o ser contratado por primera vez.",
-  "safety.moneyHeld": "Su dinero se guarda de forma segura hasta que usted apruebe el trabajo.",
+  "safety.moneyHeld": "Cuando usted paga, Stripe, nuestra empresa de pagos, guarda su dinero hasta que usted apruebe el trabajo. Luego se le paga a su Helpr.",
   "safety.notCovered": "No hacemos verificaciones de antecedentes ni aseguramos los trabajos. En una emergencia, llame primero al 911.",
-  "safety.report": "Puede reportar un problema desde cualquier trabajo.",
+  "safety.report": "¿Algo anda mal en un trabajo? Mientras está en curso, toque Reportar un problema. Cuando lo marquen como terminado, toque Algo no está bien antes de aprobar.",
   "safety.declutter": "En Declutter usted paga en la app. Después de recoger el artículo tiene 24 horas para pedirle un reembolso al vendedor, y puede reportar un problema hasta que la venta sea final.",
 
   "legal.tab.terms": "Términos",
@@ -67,7 +67,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.job.seeOpen": "Ver trabajos abiertos",
   "pub.job.postedOrWorking": "¿Lo publicó o lo está haciendo? Inicie sesión",
   "pub.job.unavailable": "Este trabajo no está disponible",
-  "pub.job.unavailableBody": "Puede que ya se haya cubierto, vencido o quitado. Cada día se publican trabajos nuevos en todo Luisiana.",
+  "pub.job.unavailableBody": "Puede que ya se haya cubierto, vencido o quitado. Vea lo que hay abierto ahora.",
   "pub.fact.Category": "Categoría",
   "pub.fact.Town": "Pueblo",
   "pub.fact.Parish": "Parroquia",
@@ -107,7 +107,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.browse.filtersBody": "Pruebe otra categoría, un plazo más amplio, o quite un filtro.",
   "pub.browse.groupTitle": "Todavía no hay trabajos de “{group}” cerca de usted.",
   "pub.guest.emptyTitle": "Nada por hoy, vecino.",
-  "pub.guest.emptyBody": "Se publican trabajos nuevos durante todo el día: aparecen aquí en cuanto los vecinos los publican. Vuelva pronto.",
+  "pub.guest.emptyBody": "Los trabajos aparecen aquí en cuanto los vecinos los publican.",
   "pub.guest.offlineTitle": "No tiene conexión.",
   "pub.guest.offlineBody": "Los trabajos disponibles se cargarán aquí en cuanto vuelva a tener conexión.",
   "pub.guest.notifyCta": "Reciba un aviso cuando llegue un trabajo",
@@ -350,4 +350,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.hol.trustPick": "Usted elige quién le ayuda",
   "pub.hol.trustPaid": "Su pago se guarda hasta que usted apruebe el trabajo",
   "pub.hol.trustSafety": "Cómo cuidamos su seguridad",
+  // V-637 / FTU-0925.
+  "safety.intro": "Cómo le ayudamos a estar seguro cuando contrata a alguien o compra y vende cerca de usted.",
+  "safety.reportHelpLink": "Cómo funcionan los reportes",
 };

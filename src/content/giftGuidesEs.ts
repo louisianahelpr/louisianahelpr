@@ -292,4 +292,5 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   kidAgeLine: (min: number, max?: number) => (max === undefined ? `${min} años o más` : `De ${min} a ${max} años`),
   kidAgeMonths: (min: number, max?: number) => (max === undefined ? `Desde ${min} meses` : `De ${min} a ${max} meses`),
   kidAgeMonthsTo: (minMonths: number, maxYears: number) => `De ${minMonths} meses a ${maxYears} años`,
+  toolWords: { search: "Buscar", sort: "Ordenar", filter: "Filtrar", saved: "Guardado", share: "Compartir" },
 };

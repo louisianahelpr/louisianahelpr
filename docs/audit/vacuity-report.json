@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-08T07:14:05.869Z",
-  "guards": 5006,
-  "registered": 4995,
+  "generated": "2026-12-09T06:26:35.491Z",
+  "guards": 5022,
+  "registered": 5011,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -43,6 +43,7 @@
     "src/test/fixQueue1203/q4-17.test.tsx",
     "src/test/fixQueue1203/q4-19.test.tsx",
     "src/test/fixQueue1203/q4-23.test.tsx",
+    "src/test/fixQueue1203/q4-29-offline.test.tsx",
     "src/test/fixQueue1203/q4-31-home.test.tsx",
     "src/test/fixQueue1203/q5-128.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",

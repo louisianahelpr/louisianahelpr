@@ -6,7 +6,6 @@ import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { helperTakeHomeDollars, sumHelperTipDollars } from "@/lib/helperEarnings";
 import { tierFeePercent, profileHasPerk } from "@/lib/subscriptionTiers";
-import { EarningsExport } from "@/components/EarningsExport";
 import { use1099kBanner } from "@/components/profile/earningsTab/use1099kBanner";
 import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate";
 import { EarningsForecastCard } from "@/components/profile/EarningsForecastCard";
@@ -86,6 +85,10 @@ import "@/lib/i18n/enMoneyPages";
 const PayoutCelebration = lazy(() => import("@/components/wallet/PayoutCelebration").then(m => ({ default: m.PayoutCelebration })));
 const EarningsBreakdownCharts = lazy(() => import("@/components/profile/EarningsBreakdownCharts").then(m => ({ default: m.EarningsBreakdownCharts })));
 const PaymentTab = lazy(() => import("@/components/PaymentTab").then(m => ({ default: m.PaymentTab })));
+// The tax export dialog (Radix Select, its date pickers, the PDF and CSV writers) loads the first time it opens, then
+// stays mounted so it closes with its animation. Static, it put Radix Select on Money's first paint
+// for a dialog most visits never open (Q178 critical path, land #5209: /profile?tab=earnings 382 vs 381 KB).
+const EarningsExport = lazy(() => import("@/components/EarningsExport").then(m => ({ default: m.EarningsExport })));
 
 export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, helperName, onSettled, sectionError }: EarningsTabProps) {
   const navigate = useNavigate();
@@ -189,6 +192,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   });
 
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [exportMounted, setExportMounted] = useState(false);
+  if (exportDialogOpen && !exportMounted) setExportMounted(true);
   /* Which slice of time the summary's numbers cover. Opens on "lifetime" —
      the wallet balance is always lifetime; selecting "week" or "month" opts
      into the forward-looking cards those ranges fold in (see EarningsRangeToggle). */
@@ -243,14 +248,18 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         }
       />
       {sectionError}
-      {/* Hidden controlled export dialog (PDF + CSV by date range) */}
-      <EarningsExport
-        helperId={helperId}
-        helperName={helperName}
-        open={exportDialogOpen}
-        onOpenChange={setExportDialogOpen}
-        hideTrigger
-      />
+      {/* Hidden controlled export dialog (PDF + CSV by date range), loaded on its first open */}
+      {exportMounted && (
+        <Suspense fallback={null}>
+          <EarningsExport
+            helperId={helperId}
+            helperName={helperName}
+            open={exportDialogOpen}
+            onOpenChange={setExportDialogOpen}
+            hideTrigger
+          />
+        </Suspense>
+      )}
 
       {/* FTU-0670 / DEC-291: "back from Stripe", above the tiles so it is seen whether the bank card is at the top or the floor. */}
       <ConnectReturnBanner />

@@ -68,12 +68,10 @@ export async function fetchLatestRefundRequest(jobId: string): Promise<RefundReq
  * true, the behaviour before this read existed.
  */
 export async function fetchHelprCanReceiveRefund(jobId: string): Promise<boolean> {
-  const { data, error } = await supabase.rpc("refund_request_helpr_can_receive", { p_job_id: jobId });
-  if (error) {
-    if (isMissingRpcNamed(error, "refund_request_helpr_can_receive")) return true;
-    throw new Error(error.message);
-  }
-  return data === true;
+  const result = await supabase.rpc("refund_request_helpr_can_receive", { p_job_id: jobId });
+  if (result.error && isMissingRpcNamed(result.error, "refund_request_helpr_can_receive")) return true;
+  // unwrap() keeps the HTTP status the query retry policy reads (Q1182).
+  return unwrap(result) === true;
 }
 
 /** The job fields the client reads to decide what to offer. */

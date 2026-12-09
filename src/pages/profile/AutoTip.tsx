@@ -15,6 +15,8 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { centsLabel, tipQuoteForDollars } from "@/components/TipCostBreakdown";
 import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
+import { useWalletCard } from "@/hooks/useWalletCard";
+import { AutoTipCardNote } from "@/components/profile/AutoTipCardNote";
 
 type Mode = "off" | "percent" | "fixed";
 
@@ -88,6 +90,8 @@ function saveLabel(mode: Mode, amount: number | null): string {
  */
 const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const { user, profile, refresh } = useCurrentUser();
+  // JOB-393: auto-tip charges only the wallet default card; with none it cannot be turned on (turning it off still works).
+  const walletCard = useWalletCard(user?.id);
 
   const [mode, setMode] = useState<Mode>("off");
   const [autoRelease, setAutoRelease] = useState(false);
@@ -315,6 +319,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const toggleOn = async (next: boolean) => {
     void hapticLight();
     const nextMode: Mode = next ? lastOnMode.current : "off";
+    if (next && walletCard.status === "none") return;
     if (next) {
       // Turning on saves the amount shown. If it (or the cap) is not a valid
       // amount, the switch stays OFF and says why: never "on" over a database
@@ -372,11 +377,12 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                 {saved.mode !== "off" && savedTip.example != null && saved.value != null ? (saved.mode === "percent" ? `Tips ${saved.value}% ($${formatPriceExact(savedTip.example)} on a $150 job${savedTip.cappedByMax ? ", held to your max" : ""}). ` : `Tips $${formatPriceExact(saved.value)} per job. `) : ""}
                 Charged after the job is finished, never before.
               </p>
+              <AutoTipCardNote card={walletCard} />
             </div>
             <Switch
               checked={on}
               onCheckedChange={(v) => void toggleOn(v)}
-              disabled={tipBusy}
+              disabled={tipBusy || (!on && walletCard.status === "none")}
               aria-labelledby="auto-tip-heading"
               aria-describedby="auto-tip-desc"
               className="shrink-0"

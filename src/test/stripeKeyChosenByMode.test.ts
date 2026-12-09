@@ -92,6 +92,8 @@ const ROUTED = [
   "stripe-webhook/index.ts",
   "stuck-payment-check/index.ts",
   "void-cancelled-payments/index.ts",
+  // JOB-393 (Q3-06): read only, the caller's wallet default card in the caller's own mode ("read").
+  "wallet-card/index.ts",
 ];
 
 const PRO = "Pro sells fixed Price ids (PRO_PRICE_MAP, live); a test-mode Pro needs test Price ids first: filed as its own OPEN item";
@@ -158,6 +160,8 @@ const LENIENT_PARTY_CALLS = [
   'shop-checkout/index.ts: return stripeFor(await stripeModeForOrder(admin, o, kind));',
   'shop-checkout/index.ts: const mode = await stripeModeForOrder(admin, o, "read");',
   'stripe-payouts/index.ts: const stripe = new Stripe(stripeSecretKeyFor(await stripeModeForParties(supabaseAdmin, [user.id], { kind: "read" })), {',
+  // JOB-393 (Q3-06): wallet-card only reads the caller's own default card; nothing moves.
+  'wallet-card/index.ts: const mode = await stripeModeForParties(admin, [user.id], { kind: "read", caller: user.id });',
 ];
 const LENIENT_CALL = /\b(?:stripeModeForParties|modeForParties|clientForParties|stripeForOrder|stripeModeForOrder|shopClient)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g;
 const lenientCalls: string[] = [];

@@ -333,6 +333,8 @@ export const enMoneyPages = {
   "mny.at.toastAction": "Turn it on",
   "mny.csv.failTitle": "We couldn't get your payouts",
   "mny.csv.failBody": "Nothing was downloaded. Try again in a moment.",
+  "mny.at.cardOn": "Charged to {brand} •• {last4}",
+  "mny.at.cardNone": "Save a card at your next checkout to turn this on",
 } as const;
 
 addEnglish(enMoneyPages);

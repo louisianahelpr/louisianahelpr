@@ -89,6 +89,8 @@ const GATED = [
   "stripe-connect",
   "stripe-idv-start",
   "stripe-payouts",
+  // JOB-393 (Q3-06): wallet-card reads the caller's own wallet default card (brand + last 4) for After a job.
+  "wallet-card",
 ];
 
 /** Exempt from the gate, each with why. EXACT. */

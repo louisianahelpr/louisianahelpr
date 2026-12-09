@@ -968,6 +968,7 @@ export const STRIPE_WRITE_FUNCTIONS = new Set([
 export const STRIPE_WRITE_EXEMPT = {
   "calculate-tax": "stateless tax quote (stripe.tax.calculations.create: no account, customer or charge is created); fires on page load, so blocking it would fail unrelated presses",
   "export-my-data": "imports only listAllObjects (a storage read) from _shared/accountPurge.ts, never purgeAccount",
+  "wallet-card": "imports only storedStripeCustomer (a stripe_customers read) from _shared/stripeCustomer.ts, never withWalletCustomer; its one Stripe call is customers.retrieve (JOB-393)",
 };
 
 /** stripe-connect actions that only READ from Stripe. Every other action writes. */
@@ -1070,6 +1071,8 @@ export const PRESS_READ_FUNCTIONS = {
   // 39376366289 "Go to Earnings": accounts.retrieve, balance.retrieve and
   // payouts.list on the member's own account, and nothing else (no DB write).
   "stripe-payouts": "reads the member's payout account, balance and last 20 payouts; writes nothing",
+  // JOB-393 (Q3-06): customers.retrieve on the member's stored wallet customer, nothing else (no DB write).
+  "wallet-card": "reads the member's wallet default card (brand and last 4) for After a job; writes nothing",
 };
 
 /**

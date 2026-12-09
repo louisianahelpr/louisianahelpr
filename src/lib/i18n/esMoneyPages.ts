@@ -297,4 +297,6 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.at.toastAction": "Activarlo",
   "mny.csv.failTitle": "No pudimos obtener sus pagos",
   "mny.csv.failBody": "No se descargó nada. Intente de nuevo en un momento.",
+  "mny.at.cardOn": "Se cobra a {brand} •• {last4}",
+  "mny.at.cardNone": "Guarde una tarjeta en su próximo pago para activar esto",
 };

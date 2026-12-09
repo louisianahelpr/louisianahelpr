@@ -6,6 +6,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { applyHowSentence } from "@/components/dashboard/applyConfirmDialog/applyHowLine";
+import { helpTopicSlug } from "@/lib/helpSuggestions";
 
 /** Per-account key: hiding it on one account never hides it for another on the same phone. */
 const browseIntroHiddenKey = (userId: string | null | undefined) => `lh.browseIntroHidden.${userId ?? "guest"}`;
@@ -13,7 +14,7 @@ const browseIntroHiddenKey = (userId: string | null | undefined) => `lh.browseIn
 /**
  * V-099 + FTU-0349 (fix queue 1203): the Jobs Browse list opened straight into other people's jobs. Nothing said what
  * the page is for, that you can post your own, that applying is free, or what happens after you apply. One short
- * strip above the first card says both, with "How it works" (the Help page) and "Post a job", until the member hides
+ * strip above the first card says both, with "How it works" (the Help page's Finding Work topic, which covers applying) and "Post a job", until the member hides
  * it (stored per account). It never asks for an ID or a profile step.
  */
 export function BrowseIntroStrip({ userId }: { userId?: string | null }) {
@@ -31,7 +32,7 @@ export function BrowseIntroStrip({ userId }: { userId?: string | null }) {
         {applyHowSentence()}
       </p>
       <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-ds-13 font-semibold">
-        <Link to="/help" className="link-standard text-primary">
+        <Link to={`/help#faq-${helpTopicSlug("Finding Work")}`} className="link-standard text-primary">
           {wordInLang("jh.browseIntro.howLink", "How it works")}
         </Link>
         <InlineTextButton className="text-primary" onClick={gate("post", () => navigate("/post-job"))} {...gatedProps("post")}>

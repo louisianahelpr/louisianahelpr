@@ -7,12 +7,11 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
- * V-100 (fix queue 1203): at desktop web width Search, Filters and Map also say what they are, like the gear (V-034)
- * and Help in the top bar. useIsWebDesktop, not an lg: class, so the native WebView on a wide iPad keeps bare icons.
- * Search's width is FIXED so the slot held open while search is open (SearchTriggerSlot) matches it exactly.
+ * V-100 (fix queue 1203): at desktop web width Filters and Map also say what they are, like the gear (V-034) and Help
+ * in the top bar. useIsWebDesktop, not an lg: class, so the native WebView on a wide iPad keeps bare icons. Search stays
+ * a bare icon everywhere (owner 11-21, "search is an icon"), the same as Declutter's toolbar (V-201).
  */
 const WORDED_ICON_CLASS = "!w-auto gap-1.5 px-3";
-const SEARCH_WORDED_WIDTH = "104px";
 const WORD_CLASS = "text-ds-14 font-semibold";
 
 /**
@@ -83,7 +82,6 @@ export function BrowseTasksActions({
   onToggleSavedOnly,
   savedCount = 0,
 }: BrowseTasksActionsProps) {
-  const worded = useIsWebDesktop();
   return (
     <>
       {/* Saved moved into the filter sheet on EVERY surface (owner) — it is a
@@ -145,7 +143,7 @@ export function BrowseTasksActions({
           The phone brand row (DashboardTitleBar) unmounts this whole cluster
           instead, so nothing of it is near the ✕ there. */}
       {filters.searchOpen ? (
-        <SearchTriggerSlot width={worded ? SEARCH_WORDED_WIDTH : "40px"} />
+        <SearchTriggerSlot width="40px" />
       ) : (
       <Button
         variant="ghost"
@@ -157,14 +155,11 @@ export function BrowseTasksActions({
            Dashboard's desktop feed strip. */
         data-search-trigger
         onClick={() => { filters.setSearchOpen(!filters.searchOpen); if (filters.filtersOpen) filters.setFiltersOpen(false); }}
-        className={`btn-press focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${filters.searchOpen || filters.searchQuery ? HEADER_ICON_ON : HEADER_ICON_OFF}${worded ? " gap-1.5 px-3" : ""}`}
-        // V-100: the worded Search has the SAME width as its held-open slot, so the field's ✕ never lands on it.
-        style={worded ? { width: SEARCH_WORDED_WIDTH } : undefined}
+        className={`btn-press focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${filters.searchOpen || filters.searchQuery ? HEADER_ICON_ON : HEADER_ICON_OFF}`}
         aria-label="Search jobs"
         aria-expanded={filters.searchOpen}
       >
         <Search className="w-5 h-5" />
-        {worded && <span data-toolbar-word="search" className={WORD_CLASS}>{wordInLang("jh.toolbar.search", "Search")}</span>}
       </Button>
       )}
       <BrowseFiltersButton filters={filters} filtersButtonRef={filtersButtonRef} />

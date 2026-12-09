@@ -45,7 +45,7 @@ import { JobHelprsChip } from "@/components/job-card/JobHelprsChip";
 import JobCard from "@/components/dashboard/JobCard";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { seriesVisitsLine } from "@/pages/jobs/jobPage/jobFacts";
-import { BrowseFiltersButton } from "@/components/dashboard/browseTasksToolbar/BrowseTasksActions";
+import { BrowseFiltersButton, BrowseTasksActions } from "@/components/dashboard/browseTasksToolbar/BrowseTasksActions";
 import { MapToggleButton } from "@/components/dashboard/browseTasksToolbar/MapToggleButton";
 import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
 import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
@@ -64,7 +64,8 @@ describe("Q3-32", () => {
     const { unmount } = render(<MemoryRouter><BrowseIntroStrip userId="u1" /></MemoryRouter>);
     expect(screen.getByText("Get paid for odd jobs near you, or hire a local hand for yours.")).toBeTruthy();
     expect(screen.getByText(/^Apply free\. If you're picked, you accept the offer, do the job, and get paid 3 days after the job is approved\.$/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "How it works" }).getAttribute("href")).toBe("/help");
+    // Q3-32 review 12-9: the link opens the Finding Work topic (applying), not Getting Started at the top of /help.
+    expect(screen.getByRole("link", { name: "How it works" }).getAttribute("href")).toBe("/help#faq-finding-work");
     expect(screen.getByRole("button", { name: "Post a job" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Hide this" }));
     expect(document.querySelector("[data-browse-intro]")).toBeNull();
@@ -175,7 +176,7 @@ describe("Q3-32", () => {
     expect(chip.container.textContent).toContain("pay is per person");
   });
 
-  it("V-100: at desktop web width Search, Filters and Map say what they are; phone keeps bare icons", () => {
+  it("V-100: at desktop web width Filters and Map say what they are, Search stays an icon (owner 11-21); phone keeps bare icons", () => {
     const filters = { activeFilterCount: 0, searchQuery: "", filtersOpen: false, searchOpen: false, setFiltersOpen: vi.fn(), setSearchOpen: vi.fn() } as unknown as Parameters<typeof BrowseFiltersButton>[0]["filters"];
     webDesktop = true;
     const desk = render(<><BrowseFiltersButton filters={filters} /><MapToggleButton visible={false} onToggle={vi.fn()} /></>);
@@ -185,9 +186,21 @@ describe("Q3-32", () => {
     webDesktop = false;
     const phone = render(<><BrowseFiltersButton filters={filters} /><MapToggleButton visible={false} onToggle={vi.fn()} /></>);
     expect(phone.container.querySelector("[data-toolbar-word]")).toBeNull();
-    const actions = code("src/components/dashboard/browseTasksToolbar/BrowseTasksActions.tsx");
-    expect(actions).toContain('wordInLang("jh.toolbar.search", "Search")');
-    expect(actions).toContain('<SearchTriggerSlot width={worded ? SEARCH_WORDED_WIDTH : "40px"} />');
+    phone.unmount();
+    // Q3-32 review 12-9: search is always an icon that opens on click, as Declutter's toolbar (V-201). No word, no
+    // widened button, and the slot held open while search is open stays the icon's 40px.
+    webDesktop = true;
+    const closed = render(<BrowseTasksActions filters={filters} />);
+    expect(closed.container.querySelector('[data-toolbar-word="search"]')).toBeNull();
+    const searchBtn = closed.container.querySelector("[data-search-trigger]") as HTMLElement;
+    expect(searchBtn.textContent).toBe("");
+    expect(searchBtn.getAttribute("style")).toBeNull();
+    expect(closed.container.querySelector('[data-toolbar-word="filters"]')?.textContent).toBe("Filters");
+    closed.unmount();
+    const open = render(<BrowseTasksActions filters={{ ...filters, searchOpen: true }} />);
+    expect((open.container.querySelector("[data-search-trigger-slot]") as HTMLElement).style.width).toBe("40px");
+    open.unmount();
+    expect(code("src/components/dashboard/browseTasksToolbar/BrowseTasksActions.tsx")).not.toContain("SEARCH_WORDED_WIDTH");
   });
 
   it("V-099 FTU-0349 FTU-0360 V-100: every new string has Spanish, and none reads like AI copy", () => {

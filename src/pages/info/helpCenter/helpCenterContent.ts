@@ -132,7 +132,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
       // FTU-1533: the same clocks, in the same order, as the Rules short version (CommunitySection FixTimeline).
       `You have ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change, and the money stays on hold. Ask for a change and the Helpr has ${REVISION_AND_DISPUTE_WINDOW_HOURS} hours to fix it, then you have ${REVISION_AND_DISPUTE_WINDOW_HOURS} hours to accept the fix or open a dispute.`,
       // FTU-0922/FTU-1528: the step for a poster who already approved names the Guarantee (the Terms row's rules).
-      `If it still isn't right, open a dispute from the job's card and our team decides; the money stays held until then. Already approved it? A one-Helpr job is covered by the Helpr Guarantee for ${GUARANTEE_RULES.claimWindowHours} hours after it's done: open the job and tap Not done right.`,
+      `If it still isn't right, open a dispute from the job's card and Louisiana Helpr support decides; the money stays held until then. Already approved it? A one-Helpr job is covered by the Helpr Guarantee for ${GUARANTEE_RULES.claimWindowHours} hours after it's done: open the job and tap Not done right.`,
     ],
   },
   {
@@ -477,7 +477,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // refuses a dispute on a completed job too (job_already_completed,
         // 20260915025607), so the answer says done is final and sends no one
         // to Support about a finished job.
-        a: `Open a dispute from the job's card: Jobs > Working for a job you're doing, or Jobs > Posted for a job you posted. On a job you're doing, Report a Problem is there from On the way until the person who posted the job approves it, including during a revision. On a job you posted, ask for a change first and give the person doing it time to fix it; the dispute link appears once that time has run out. The person who posted the job has ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change. ${DONE_IS_FINAL} While a dispute is open, our team reviews both sides and can release the payment to either party or split it. Disputes have a 72-hour window: if it isn't settled or escalated in that time, our team decides it, and the payment stays on hold until we do.`,
+        a: `Open a dispute from the job's card: Jobs > Working for a job you're doing, or Jobs > Posted for a job you posted. On a job you're doing, Report a Problem is there from On the way until the person who posted the job approves it, including during a revision. On a job you posted, ask for a change first and give the person doing it time to fix it; the dispute link appears once that time has run out. The person who posted the job has ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change. ${DONE_IS_FINAL} While a dispute is open, Louisiana Helpr reviews both sides and can release the payment to either party or split it. Disputes have a 72-hour window: if it isn't settled or escalated in that time, Louisiana Helpr decides it, and the payment stays on hold until we do.`,
       },
       // FTU-1549: the Terms "Gift cards" row (termsGiftCards.tsx), in plain words.
       {
@@ -544,7 +544,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       // 48 hours to pick a day is the Terms row's own number, which GUARANTEE_RULES does not carry).
       {
         q: "What is the Helpr Guarantee?",
-        a: `If a one-Helpr job isn't done right, open the job and tap Not done right within ${GUARANTEE_RULES.claimWindowHours} hours of it being done, before the Helpr is paid. Add a note and up to ${GUARANTEE_RULES.maxPhotos} photos. Your Helpr has 48 hours to pick a day to fix it (within ${GUARANTEE_RULES.fixWithinDays} days), and their pay waits meanwhile. If they can't fix it, or the fix doesn't solve it, our team decides and may refund the job price. You can use it once per job.`,
+        a: `If a one-Helpr job isn't done right, open the job and tap Not done right within ${GUARANTEE_RULES.claimWindowHours} hours of it being done, before the Helpr is paid. Add a note and up to ${GUARANTEE_RULES.maxPhotos} photos. Your Helpr has 48 hours to pick a day to fix it (within ${GUARANTEE_RULES.fixWithinDays} days), and their pay waits meanwhile. If they can't fix it, or the fix doesn't solve it, Louisiana Helpr support decides and may refund the job price. You can use it once per job.`,
       },
     ],
   },

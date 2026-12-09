@@ -96,5 +96,12 @@ export const CANCELLATION_LADDER_RUNGS = [
  * deliberately no bullet-list sibling: with only two rungs, no surface needs
  * one, and an unused export is one more thing that can drift.
  */
-export const NO_SHOW_LADDER_SENTENCE =
-  "a first report is a final warning, and a second one from a different person who posted a job restricts their account for 7 days while an admin decides whether to ban it permanently";
+const NO_SHOW_LADDER_RUNGS =
+  "a first report is a final warning, and a second one from a different person who posted a job restricts their account for 7 days while";
+/** FTU-0391: the member's own sheet (NoShowDialog) names the decider the way every dispute screen does, Helpr support. */
+export const NO_SHOW_LADDER_SENTENCE = `${NO_SHOW_LADDER_RUNGS} Helpr support decides whether to ban it permanently`;
+/**
+ * The Community Guidelines' copy of the same rungs. Its wording is legal text (HOLD: Lexi changes it, not a builder),
+ * so it keeps "an admin decides" while sharing the rungs above, so the two cannot drift apart.
+ */
+export const NO_SHOW_LADDER_SENTENCE_GUIDELINES = `${NO_SHOW_LADDER_RUNGS} an admin decides whether to ban it permanently`;

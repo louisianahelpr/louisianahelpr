@@ -24,6 +24,7 @@ import type { ApplyConfirmDialogProps } from "./types";
 import { ApplyEarningsBreakdown } from "./ApplyEarningsBreakdown";
 import { suggestionProblem } from "./suggestionProblem";
 import { ApplyTimeQuestion, canSuggestATime } from "./ApplyTimeQuestion";
+import { ApplyFirstTimeHow } from "./applyHowLine";
 import {
   MAX_PITCH_LENGTH,
   pitchDraftKey,
@@ -531,6 +532,8 @@ export function ApplyBody({
       {/* JOB-141 (12-03): the street address comes after the Helpr accepts (owner 2026-11-20), said where they apply.
           It sits ABOVE the button, so nothing is stranded under the CTA on a sheet that fits
           (e2e/happy-path/apply-sticky-overlap.spec.ts: under it the gap measured 50.9px, over the 48px cap). */}
+      {/* FTU-0349: a first-time applicant reads that applying is free and what happens next, right above the button. */}
+      <ApplyFirstTimeHow userId={userId} />
       <p className="pt-2 font-sans text-ds-12 text-muted-foreground" data-apply-addr-when="">
         {wordInLang("jh.ap.addrAfterAccept", "You'll get the street address after you accept the job.")}
       </p>

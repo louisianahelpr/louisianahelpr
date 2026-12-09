@@ -19,13 +19,20 @@
  * @mutate supabase/functions/auto-resolve-disputes/index.ts |             title: "Helpr support will decide this dispute", |             title: "Our team will decide this dispute",
  * @mutate src/lib/guarantee/promiseCopy.ts | Helpr support reviews it and decides what's fair. | our team reviews it and decides what's fair.
  * @mutate src/components/profile/accountStanding.ts | rungKeys: ["acct.rungNoShow1", "acct.rungNoShow2Support"] | rungKeys: ["acct.rungNoShow1", "acct.rungNoShow2"]
+ * @mutate supabase/migrations/20261209111541_escalate_dispute_notice_helpr_support.sql |       _other,\n      'Helpr support will decide this dispute', |       _other,\n      'Our team will decide this dispute',
+ * @mutate src/lib/reliabilityLadder.ts | export const NO_SHOW_LADDER_SENTENCE = `${NO_SHOW_LADDER_RUNGS} Helpr support decides whether to ban it permanently`; | export const NO_SHOW_LADDER_SENTENCE = `${NO_SHOW_LADDER_RUNGS} an admin decides whether to ban it permanently`;
+ * @mutate src/lib/lifecycleErrorCopy.ts | job_disputed: "This job has a dispute, so Helpr support decides who is paid." | job_disputed: "This job has a dispute, so an admin decides who is paid."
+ * @mutate src/lib/refundRequests/errorCopy.ts | so Helpr support will decide this one. | so our team will decide this one.
+ * @mutate supabase/functions/_shared/posterFinish.ts | so Helpr support decides the payment. | so our team decides the payment.
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | escalated in that time, Louisiana Helpr decides it, | escalated in that time, our team decides it,
  * @mutate src/pages/jobs/jobPage/jobFacts.tsx | return series ? `${series} · ${wordInLang("jh.pay.perVisit", "pay is per visit")}` : null; | return series;
  */
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { blankComments } from "@/test/helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+import { NO_SHOW_LADDER_SENTENCE } from "@/lib/reliabilityLadder";
 
 let webDesktop = false;
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => webDesktop }));
@@ -201,6 +208,48 @@ describe("Q3-32", () => {
     expect(enAccount["acct.rungNoShow2Support"]).toBe("7-day restriction after a 2nd report from someone else, while Helpr support reviews it");
     // The Spanish bell reads the new title and message whole.
     expect(noticeInSpanish("Helpr support will decide this dispute")).toBe("El equipo de ayuda de Helpr decidirá esta disputa");
+    // Q3-32 review 12-9 (second pass): the rest of the member-facing places that named another decider.
+    // rpc_escalate_dispute's party notices (newest definition) match the 72-hour notice.
+    const esc = effectiveDefs(resolve("supabase/migrations")).get("rpc_escalate_dispute")?.stmt ?? "";
+    expect(esc.length).toBeGreaterThan(3000);
+    expect(esc.match(/'Helpr support will decide this dispute',/g)?.length).toBe(2);
+    expect(esc.match(/'" was escalated\. Helpr support will decide it\. The payment stays on hold until then\.',/g)?.length).toBe(2);
+    expect(blankSqlComments(esc)).not.toMatch(/our team|—/i);
+    expect(noticeInSpanish('The dispute on "Rake leaves" was escalated. Helpr support will decide it. The payment stays on hold until then.'))
+      .toBe('La disputa sobre "Rake leaves" se pasó al equipo de ayuda de Helpr, que la decidirá. El pago sigue retenido hasta entonces.');
+    // Copy modules and the Help Center's Jobs answers: no "our team"/"an admin" as the one who decides or reviews.
+    const decider = /(our team|an admin|nuestro equipo|un administrador) (will |is |has (already )?)?(decide|review|settl)/i;
+    const deciderFiles = [
+      "src/lib/reliabilityLadder.ts",
+      "src/lib/lifecycleErrorCopy.ts",
+      "src/lib/refundRequests/errorCopy.ts",
+      "supabase/functions/_shared/posterFinish.ts",
+      "src/pages/info/helpCenter/helpCenterContent.ts",
+      "src/pages/info/helpCenter/helpCenterContentEs.ts",
+    ];
+    expect(deciderFiles.map((f) => code(f).split("\n").length).reduce((a, b) => a + b, 0)).toBeGreaterThan(3000);
+    for (const f of deciderFiles) {
+      // The Community Guidelines' own no-show sentence (legal text, HOLD) keeps "an admin decides"; nothing else may.
+      const c = code(f).replace("`${NO_SHOW_LADDER_RUNGS} an admin decides whether to ban it permanently`", "");
+      // RELIABILITY_LADDER_SENTENCE / _RUNGS (the cancellation strike ladder, shown on the legal page too) are out of scope.
+      const scoped = f.endsWith("reliabilityLadder.ts") ? c.slice(c.indexOf("const NO_SHOW_LADDER_RUNGS")) : c;
+      expect(scoped.length, f).toBeGreaterThan(100);
+      expect(scoped, f).not.toMatch(decider);
+    }
+    expect(NO_SHOW_LADDER_SENTENCE).toMatch(/ while Helpr support decides whether to ban it permanently$/);
+    expect(code("src/lib/lifecycleErrorCopy.ts")).toContain(
+      '"Tell us what happened first. A dispute holds someone\'s payment, and Helpr support decides it from your description."');
+    expect(code("src/lib/lifecycleErrorCopy.ts")).toContain('job_disputed: "This job has a dispute, so Helpr support decides who is paid."');
+    expect(code("src/lib/refundRequests/errorCopy.ts")).toContain('"The 2 days to answer have passed, so Helpr support will decide this one."');
+    expect(code("supabase/functions/_shared/posterFinish.ts")).toContain('"This job has an open case, so Helpr support decides the payment."');
+    const help = code("src/pages/info/helpCenter/helpCenterContent.ts");
+    // The Help Center names the company "Louisiana Helpr" (FTU-1547, q3-10), and its dispute answer never says "support"
+    // (VN-28: done is final, no one is sent to Support), so that answer names Louisiana Helpr as the decider.
+    for (const p of ["card and Louisiana Helpr support decides;", "Louisiana Helpr reviews both sides", "escalated in that time, Louisiana Helpr decides it,", "doesn't solve it, Louisiana Helpr support decides and may refund"]) {
+      expect(help, p).toContain(p);
+    }
+    // The Community Guidelines (legal, HOLD) render their own unchanged sentence.
+    expect(code("src/pages/info/legal/CommunitySection.tsx")).toContain("{NO_SHOW_LADDER_SENTENCE_GUIDELINES}");
     expect(noticeInSpanish('The dispute on "Rake leaves" wasn\'t settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.'))
       .toBe('La disputa sobre "Rake leaves" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.');
   });
@@ -306,7 +355,7 @@ describe("Q3-32", () => {
 
   it("V-099 FTU-0349 FTU-0360 V-100: every new string has Spanish, and none reads like AI copy", () => {
     const keys = Object.keys(enJobsHelpr).filter((k) => /^jh\.(browseIntro\.|pay\.per|pay\.each$|toolbar\.)/.test(k));
-    expect(keys.length).toBe(11);
+    expect(keys.length).toBe(12);
     for (const k of keys) {
       const es = (esJobsHelpr as Record<string, string>)[k];
       expect(es, k).toBeTruthy();

@@ -71,7 +71,7 @@ export const LIFECYCLE_REASONS: Record<string, string> = {
   // somehow gets past the client gate should be told what is missing, not
   // handed raw Postgres prose.
   dispute_needs_description:
-    "Tell us what happened first — a dispute holds someone's payment, and an admin decides it from your description.",
+    "Tell us what happened first. A dispute holds someone's payment, and Helpr support decides it from your description.",
   // Arrival and completion, migration 20260919155016 (owner, 2026-09-19: a
   // Helpr may always record an arrival; the poster confirms it in EVERY case,
   // GPS-verified or not). `mark_helper_arrival` no longer refuses a far or
@@ -118,12 +118,12 @@ export const LIFECYCLE_REASONS: Record<string, string> = {
   // open_dispute_as refuses a re-file while a decided dispute's split has not
   // executed (20260915034822).
   dispute_already_decided:
-    "An admin has already decided this dispute and its payment is being settled, so it can't be reopened. Refresh to see the decision — if that looks wrong, contact support.",
+    "Helpr support has already decided this dispute and its payment is being settled, so it can't be reopened. Refresh to see the decision. If that looks wrong, contact support.",
   // rpc_withdraw_dispute / rpc_decide_dispute, 20260915034822: an admin
   // settlement holds this escrow for a few minutes. A designed refusal — see
   // EXPECTED_REFUSALS below.
   dispute_settlement_in_progress:
-    "An admin is settling this dispute's payment right now, so it can't be changed. Refresh in a few minutes to see the result.",
+    "Helpr support is settling this dispute's payment right now, so it can't be changed. Refresh in a few minutes to see the result.",
   // rpc_decide_dispute, 20260926034348 (Q342 review M1): the card holder's bank
   // holds this job's payment in a card dispute, so no split could move it.
   dispute_job_charged_back:
@@ -283,7 +283,7 @@ export const RPC_ERROR_COPY = {
     not_a_crew_job: "This job has one Helpr. Approve the job itself instead.",
     job_not_active: "This job isn't under way any more, so a Helpr's work can't be confirmed on its own.",
     job_not_funded: "The payment for this job isn't being held, so nobody can be paid from it.",
-    job_disputed: "This job has a dispute, so an admin decides who is paid.",
+    job_disputed: "This job has a dispute, so Helpr support decides who is paid.",
     not_on_this_crew: "That Helpr isn't on this crew any more. Refresh the page.",
     helper_not_done: "This Helpr hasn't marked their part done yet.",
     already_approved: "You already confirmed this Helpr's work.",
@@ -574,7 +574,7 @@ export const RPC_ERROR_COPY = {
     not_authorized: "You're no longer booked on this job, so it can't be cancelled from here.",
     // open_dispute_as (via the abort-dispute path), 20260915034822.
     dispute_job_not_disputable: "This job has already been resolved or closed, so it can't be disputed. Refresh to see where it stands — if that looks wrong, contact support.",
-    dispute_already_decided: "An admin has already decided this dispute and its payment is being settled, so it can't be reopened. Refresh to see the decision — if that looks wrong, contact support.",
+    dispute_already_decided: "Helpr support has already decided this dispute and its payment is being settled, so it can't be reopened. Refresh to see the decision. If that looks wrong, contact support.",
     dispute_payment_being_cancelled: "This job's payment is being cancelled and refunded, so it can't be disputed. Refresh to see where it stands — if that looks wrong, contact support.",
     dispute_evidence_invalid_url: "A photo couldn't be attached to this dispute. Remove it and try again.",
     // rpc_open_dispute's Q1244 cooldown (20261005062746): Cancel job files through it.
@@ -659,7 +659,7 @@ export const RPC_ERROR_COPY = {
     job_already_completed: LIFECYCLE_REASONS.job_already_completed,
     // open_dispute_as refusals, 20260915034822.
     dispute_job_not_disputable: "This job has already been resolved or closed, so it can't be disputed. Refresh to see where it stands — if that looks wrong, contact support.",
-    dispute_already_decided: "An admin has already decided this dispute and its payment is being settled, so it can't be reopened. Refresh to see the decision — if that looks wrong, contact support.",
+    dispute_already_decided: "Helpr support has already decided this dispute and its payment is being settled, so it can't be reopened. Refresh to see the decision. If that looks wrong, contact support.",
     dispute_payment_being_cancelled: "This job's payment is being cancelled and refunded, so it can't be disputed. Refresh to see where it stands — if that looks wrong, contact support.",
     dispute_evidence_invalid_url: "A photo couldn't be attached to this dispute. Remove it and try again.",
     // Q1244 (20261005062746): no open/withdraw loop on one job.

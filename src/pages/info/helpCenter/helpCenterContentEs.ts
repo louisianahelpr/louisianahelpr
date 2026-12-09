@@ -119,7 +119,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     steps: [
       `No toque ${RELEASE_ACTION_ES}. En el trabajo, toque ${NOT_RIGHT_LABEL_ES} y describa lo que hay que volver a hacer; puede agregar fotos.`,
       `Usted tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio, y el dinero sigue retenido. Si pide un cambio, el Helpr tiene ${REVISION_AND_DISPUTE_WINDOW_HOURS} horas para arreglarlo, y luego usted tiene ${REVISION_AND_DISPUTE_WINDOW_HOURS} horas para aceptar el arreglo o abrir una disputa.`,
-      `Si todavía no está bien, abra una disputa desde la tarjeta del trabajo y nuestro equipo decide; el dinero sigue retenido hasta entonces. ¿Ya lo aprobó? Un trabajo de un solo Helpr está cubierto por la Garantía Helpr durante ${GUARANTEE_RULES.claimWindowHours} horas después de terminado: abra el trabajo y toque ${NOT_DONE_RIGHT_ES}.`,
+      `Si todavía no está bien, abra una disputa desde la tarjeta del trabajo y el equipo de ayuda de Louisiana Helpr decide; el dinero sigue retenido hasta entonces. ¿Ya lo aprobó? Un trabajo de un solo Helpr está cubierto por la Garantía Helpr durante ${GUARANTEE_RULES.claimWindowHours} horas después de terminado: abra el trabajo y toque ${NOT_DONE_RIGHT_ES}.`,
     ],
   },
   {
@@ -338,7 +338,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Y si hay una disputa?",
-        a: `Abra una disputa desde la tarjeta del trabajo: Trabajos > Trabajando para un trabajo que usted está haciendo, o Trabajos > Publicados para un trabajo que usted publicó. En un trabajo que está haciendo, Reportar un problema está ahí desde En camino hasta que la persona que publicó el trabajo lo aprueba, incluso durante una revisión. En un trabajo que usted publicó, primero pida un cambio y dele tiempo a quien lo está haciendo para arreglarlo; el enlace para disputar aparece cuando se acaba ese tiempo. La persona que publicó el trabajo tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio. ${DONE_IS_FINAL_ES} Mientras una disputa está abierta, nuestro equipo revisa las dos partes y puede entregar el pago a cualquiera de los dos o dividirlo. Las disputas tienen un plazo de 72 horas: si no se resuelve ni se escala en ese tiempo, nuestro equipo decide, y el pago sigue retenido hasta que lo hagamos.`,
+        a: `Abra una disputa desde la tarjeta del trabajo: Trabajos > Trabajando para un trabajo que usted está haciendo, o Trabajos > Publicados para un trabajo que usted publicó. En un trabajo que está haciendo, Reportar un problema está ahí desde En camino hasta que la persona que publicó el trabajo lo aprueba, incluso durante una revisión. En un trabajo que usted publicó, primero pida un cambio y dele tiempo a quien lo está haciendo para arreglarlo; el enlace para disputar aparece cuando se acaba ese tiempo. La persona que publicó el trabajo tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio. ${DONE_IS_FINAL_ES} Mientras una disputa está abierta, Louisiana Helpr revisa las dos partes y puede entregar el pago a cualquiera de los dos o dividirlo. Las disputas tienen un plazo de 72 horas: si no se resuelve ni se escala en ese tiempo, Louisiana Helpr decide, y el pago sigue retenido hasta que lo hagamos.`,
       },
       {
         q: "¿Cómo uso una tarjeta de regalo?",
@@ -366,7 +366,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Qué es la Garantía Helpr?",
-        a: `Si un trabajo de un solo Helpr no quedó bien, abra el trabajo y toque ${NOT_DONE_RIGHT_ES} dentro de las ${GUARANTEE_RULES.claimWindowHours} horas después de terminado, antes de que se le pague al Helpr. Agregue una nota y hasta ${GUARANTEE_RULES.maxPhotos} fotos. Su Helpr tiene 48 horas para escoger un día para arreglarlo (dentro de ${GUARANTEE_RULES.fixWithinDays} días), y su pago espera mientras tanto. Si no lo puede arreglar, o el arreglo no lo resuelve, nuestro equipo decide y puede reembolsar el precio del trabajo. Se puede usar una vez por trabajo.`,
+        a: `Si un trabajo de un solo Helpr no quedó bien, abra el trabajo y toque ${NOT_DONE_RIGHT_ES} dentro de las ${GUARANTEE_RULES.claimWindowHours} horas después de terminado, antes de que se le pague al Helpr. Agregue una nota y hasta ${GUARANTEE_RULES.maxPhotos} fotos. Su Helpr tiene 48 horas para escoger un día para arreglarlo (dentro de ${GUARANTEE_RULES.fixWithinDays} días), y su pago espera mientras tanto. Si no lo puede arreglar, o el arreglo no lo resuelve, el equipo de ayuda de Louisiana Helpr decide y puede reembolsar el precio del trabajo. Se puede usar una vez por trabajo.`,
       },
     ],
   },

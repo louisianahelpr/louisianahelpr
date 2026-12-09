@@ -314,6 +314,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
   // FTU-0391: auto-resolve-disputes' party notice at the 72-hour deadline, in the dispute screens' words.
   ['The dispute on "{q}" wasn\'t settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
+  // FTU-0391: rpc_escalate_dispute's party notice (20261209111541), the same words as the 72-hour notice above.
+  ['The dispute on "{q}" was escalated. Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" se pasó al equipo de ayuda de Helpr, que la decidirá. El pago sigue retenido hasta entonces.'],
   // FTU-0391: open_dispute_as's revision-deadline notices (20261209104937), in the dispute screens' words.
   ["Revision deadline passed: dispute opened", "Pasó el plazo de la revisión: se abrió una disputa"],
   ['The revision you requested on "{q}" was not delivered before the deadline, so we opened a dispute for you. The payment stays on hold and Helpr support will decide it. Add your side.', 'La revisión que pidió en "{q}" no se entregó antes del plazo, así que abrimos una disputa por usted. El pago sigue retenido y el equipo de ayuda de Helpr lo decidirá. Agregue su versión.'],

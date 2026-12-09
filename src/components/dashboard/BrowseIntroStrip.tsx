@@ -5,6 +5,7 @@ import { safeStorage } from "@/lib/safeStorage";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { applyHowSentence } from "@/components/dashboard/applyConfirmDialog/applyHowLine";
 
 /** Per-account key: hiding it on one account never hides it for another on the same phone. */
 const browseIntroHiddenKey = (userId: string | null | undefined) => `lh.browseIntroHidden.${userId ?? "guest"}`;
@@ -27,7 +28,7 @@ export function BrowseIntroStrip({ userId }: { userId?: string | null }) {
         {wordInLang("jh.browseIntro.lead", "Get paid for odd jobs near you, or hire a local hand for yours.")}
       </p>
       <p className="mt-0.5 text-ds-13 text-muted-foreground">
-        {wordInLang("jh.browseIntro.how", "Apply free. If you're picked, you accept the offer, do the job, and get paid 3 days after the job is approved.")}
+        {applyHowSentence()}
       </p>
       <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-ds-13 font-semibold">
         <Link to="/help" className="link-standard text-primary">

@@ -35,7 +35,7 @@ export function posterFinishRefusalMessage(code: string): string {
     case "money_not_held":
       return "This job's payment isn't held right now, so it can't be released. Nothing was moved.";
     case "dispute_open":
-      return "This job has an open case, so our team decides the payment.";
+      return "This job has an open case, so Helpr support decides the payment.";
     case "not_started":
     case "day_not_reached":
       return "You can mark it done once the day it was set for has started.";

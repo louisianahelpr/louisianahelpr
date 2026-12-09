@@ -282,4 +282,5 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.q332.disputeTitle": "Abrir una disputa",
   "jh.q332.disputeLedeHeld": "El equipo de ayuda de Helpr lee las dos versiones y decide. Nada se mueve mientras esté abierta.",
   "jh.q332.disputeLede": "El equipo de ayuda de Helpr lee las dos versiones y decide. El pago sigue retenido hasta entonces.",
+  "jh.browseIntro.howDays": "Postularse es gratis. Si lo eligen, usted acepta la oferta, hace el trabajo y recibe el pago {days} días después de que se apruebe el trabajo.",
 };

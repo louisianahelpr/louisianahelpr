@@ -299,6 +299,8 @@ export const enJobsHelpr = {
   "jh.q332.disputeTitle": "Open a dispute",
   "jh.q332.disputeLedeHeld": "Helpr support reads both sides and decides. Nothing moves while this is open.",
   "jh.q332.disputeLede": "Helpr support reads both sides and decides. The payment stays on hold until then.",
+  // FTU-0349 (Q3-32 review 12-9): the same line with the payout days from STANDARD_PAYOUT_DAYS_AFTER_APPROVAL (escrowTiming).
+  "jh.browseIntro.howDays": "Apply free. If you're picked, you accept the offer, do the job, and get paid {days} days after the job is approved.",
 } as const;
 
 addEnglish(enJobsHelpr);

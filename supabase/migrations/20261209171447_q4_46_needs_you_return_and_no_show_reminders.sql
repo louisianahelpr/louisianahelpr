@@ -16,6 +16,8 @@
 -- only the lines marked CHANGED (DEC-242 / DEC-461) are new. Shops' arm and its last-call rules are untouched.
 -- MONEY: none. AUTHZ: none new (service_role only, grants kept; the trigger function is nobody's to call).
 -- REPLAY-SAFE: DROP CONSTRAINT IF EXISTS / CREATE OR REPLACE / DROP TRIGGER IF EXISTS.
+-- DEC-242 review: a new AFTER INSERT trigger on declutter_problems retires the order's no-show answer reminders once a
+-- problem opens on it (the answer), since the order's own retire trigger fires only on a status change.
 -- DEC-242 (texts): the new reminders are needs-you notices like the others, so sms_kind_for texts them and sms_claim_due
 -- drops a text whose step was done while it waited. Both RESTATED from 20261206172242_shops_accept_reminder_texts.sql
 -- (newest CREATE); only lines marked CHANGED are new. The rung of a title is now read as "ends in soon" (rung 2) instead
@@ -243,6 +245,35 @@ CREATE TRIGGER trg_declutter_refund_requests_retire_notices
                      OR OLD.return_dropped_off_at IS DISTINCT FROM NEW.return_dropped_off_at
                      OR OLD.return_address IS DISTINCT FROM NEW.return_address)
   EXECUTE FUNCTION public.declutter_retire_ref_notices();
+
+-- CHANGED (DEC-242 review): the no-show answer reminder carries the ORDER as its ref, and the order's retire trigger
+-- fires only on a status change. Answering the report opens a problem while the order stays 'paid', so the reminder
+-- stayed unread after the answer. An open problem on the order is what the sweep and sms_claim_due read as answered,
+-- so any path that opens one retires that order's no-show answer reminders (only those two titles; the order's other
+-- notices are about other steps). Written before this transaction only, like declutter_retire_ref_notices.
+CREATE OR REPLACE FUNCTION public.declutter_problem_retires_no_show_reminders()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  UPDATE public.notifications
+     SET read = true
+   WHERE declutter_ref = NEW.order_id
+     AND read = false
+     AND created_at < now()
+     AND title IN ('Answer the no-show report', 'No-show answer due soon');
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.declutter_problem_retires_no_show_reminders() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_declutter_problems_retire_no_show_reminders ON public.declutter_problems;
+CREATE TRIGGER trg_declutter_problems_retire_no_show_reminders
+  AFTER INSERT ON public.declutter_problems
+  FOR EACH ROW WHEN (NEW.status = 'open')
+  EXECUTE FUNCTION public.declutter_problem_retires_no_show_reminders();
 
 -- sms_kind_for
 CREATE OR REPLACE FUNCTION public.sms_kind_for(p_type text, p_title text, p_job_id uuid)

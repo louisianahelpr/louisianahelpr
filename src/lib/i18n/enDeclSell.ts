@@ -697,6 +697,18 @@ export const enDeclSell = {
   // DEC-250 review (Q4-63): the why the one-tap "ask us to decide" after the seller's no sends (declutter_refund_ask_admin).
   "dpr.why.declined": "the seller said no and the buyer asked us to decide",
   "dpr.why.declinedAdds": "the seller said no and the buyer asked us to decide. The buyer adds: {note}",
+  // Q4-81 DEC-542 / DEC-390 (fix queue 12-03): the Haul it away card says what it costs, and where it goes is one choice.
+  "dsl.haul.subJob": "Book a Helpr to pick up what didn't sell and take it away.",
+  "dsl.haul.jobOne": "It's a job you post: you pick the day and the pay (we suggest ${n}), and pay like any job. Any dump or drop-off fee comes out of that pay. Once it's booked, it comes off sale.",
+  "dsl.haul.jobMany": "It's a job you post: you pick the day and the pay (we suggest ${n}), and pay like any job. Any dump or drop-off fee comes out of that pay. Once it's booked, they come off sale.",
+  "dsl.don.choose": "Pick where it goes",
+  "dsl.don.helpr": "Helpr's choice",
+  "dsl.don.helprSub": "A donation center, or the dump if donation won't take it. No receipt.",
+  "dsl.don.receipt": "You get a receipt here",
+  // Q4-81 DEC-540: a haul-away checkout still open links to the job, where it is paid.
+  "dsl.haul.payingOpen": "Your haul-away checkout is still open. Finish paying on the job, or wait about an hour for it to close. Then you can book again or put it back on sale.",
+  "dsl.haul.payingWait": "Your haul-away checkout is still open. Wait about an hour for it to close, then you can book again or put it back on sale.",
+  "dsl.haul.finishPaying": "Finish paying",
 } as const;
 
 addEnglish(enDeclSell);

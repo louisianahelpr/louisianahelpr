@@ -87,6 +87,8 @@ describe("F260t: See Helprs in <town> is a secondary button", () => {
     vi.doMock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
     vi.doMock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, isLoading: false }) }));
     vi.doMock("@/components/marketing/PublicHeaderPage", () => ({ PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
+    // V-154 (fix queue Q3-17 review): the lazy Helprs block reads find_helprs; here it draws nothing and stays offline.
+    vi.doMock("@/pages/info/hireTown/TownHelprs", () => ({ default: () => null }));
     const { default: HireTownPage } = await import("@/pages/info/HireTownPage");
     render(
       <MemoryRouter initialEntries={["/hire/yard-work/new-iberia"]}>

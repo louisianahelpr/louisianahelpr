@@ -414,7 +414,7 @@ const HelpCenter = () => {
     // ("Quick answers.") is gone for the same reason: a second title next to
     // PageHeader's own "Help Center" repeated the page's own name).
     // FTU-0938 (12-3): the title sits in the 760px column's header (NARROW_HEADER_COLUMN), so their left edges meet.
-    <PublicHeaderPage phoneAppChrome title={wl("fd.help.title", "Help center")} width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
+    <PublicHeaderPage phoneAppChrome guestJoin title={wl("fd.help.title", "Help center")} width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
       headerWrapperClassName={NARROW_HEADER_COLUMN}
       titleActions={searchShown ? undefined : <SearchIconButton ref={searchIconRef} label={wl("fd.help.search", "Search help")} data-help-search-icon="" onClick={() => { searchFocus.current = "field"; setSearchOpen(true); }} />}>
       <section

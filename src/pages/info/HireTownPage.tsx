@@ -23,6 +23,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { NARROW_COLUMN, NARROW_HEADER_COLUMN } from "@/lib/publicContainer";
 import { optionalLazy } from "@/lib/optionalLazy";
+import { TownPhoto } from "@/pages/info/hireTown/TownPhoto";
 
 /** V-154: the town's Helprs for this service (count, three cards, See all), loaded after the page's own words. */
 const TownHelprs = optionalLazy(() => import("@/pages/info/hireTown/TownHelprs"), "TownHelprs");
@@ -103,6 +104,8 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
     <PublicHeaderPage title={serviceIn(service, town.name)} width="public" wrapTitle bottomPaddingClassName="pb-12 md:pb-16"
       headerWrapperClassName={TOWN_HEADER_COLUMN}>
       <div className={`mx-auto ${TOWN_COLUMN} space-y-section font-sans`} data-town-page={`${service.slug}/${town.slug}`}>
+        {/* V-154 (Q3-17 review): one real photo at the top, so a town with no Helprs yet is not only words. */}
+        <TownPhoto />
         <section className="space-y-4">
           <p className="text-ds-17" style={ink}>
             {wordInLang("pub.town.intro", `Need ${service.phrase} in ${town.name}? Post the job on Louisiana Helpr and a local Helpr can take it.`, {

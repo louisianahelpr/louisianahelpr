@@ -19,7 +19,7 @@ export default function Safety() {
   // F260q (owner 11-11): Spanish when chosen (enPublic.ts / esPublic.ts).
   const { t } = useLanguage();
   return (
-    <PublicHeaderPage phoneAppChrome title={t("safety.title")} backTo="/" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
+    <PublicHeaderPage phoneAppChrome guestJoin title={t("safety.title")} backTo="/" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
       <ul className={`${INFO_COLUMN} ${INFO_CARD_LIST}`} data-safety-body="">
         {idCheckOn && <li className={INFO_CARD_ROW}>{t("safety.idChecked")}</li>}
         <li className={INFO_CARD_ROW}>{t("safety.moneyHeld")}</li>

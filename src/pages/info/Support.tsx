@@ -92,6 +92,11 @@ interface Draft {
   message: string;
 }
 
+/** V-645 (Q3-17 review): a blank Subject sends the topic's English name ("Payments or payouts"), never a blank line. */
+function ticketSubject(draft: Pick<Draft, "topic" | "subject">): string {
+  return draft.subject.trim() || (findSupportTopic(draft.topic)?.label ?? "");
+}
+
 /**
  * Field-by-field validation. `identified` is true when the sender is signed in
  * — their name and email come from their profile server-side, so the form
@@ -112,10 +117,9 @@ function validate(draft: Draft, identified: boolean): Partial<Record<FieldKey, s
 
   if (!draft.topic) errors.topic = wl("fd.sup.err.topic", "Choose what your message is about.");
 
-  // Required (owner). It was optional, so most tickets arrived with a blank
-  // subject line and support had to open each one to know what it was about.
-  const subject = draft.subject.trim();
-  if (!subject) errors.subject = wl("fd.sup.err.subject", "Add a short subject so we know what it’s about.");
+  // V-645 (Q3-17 review): Subject is optional. "What's this about?" already asks that, so a second required box was
+  // the same question twice. The owner made it required because tickets arrived with a blank subject line; a blank one
+  // now sends the chosen topic's name instead (ticketSubject), so no ticket reaches the team without one.
 
   const message = draft.message.trim();
   if (!message) errors.message = wl("fd.sup.err.message", "Tell us what's going on.");
@@ -254,7 +258,7 @@ const Support = () => {
       setAskedKey(key);
       setSending(true);
       setChecking(true);
-      const answer = await askSupportAiWithin(draft.subject.trim(), draft.message.trim());
+      const answer = await askSupportAiWithin(ticketSubject(draft), draft.message.trim());
       setChecking(false);
       setSending(false);
       if (answer) {
@@ -275,7 +279,7 @@ const Support = () => {
       name: identified ? "" : draft.name.trim(),
       email: identified ? "" : draft.email.trim(),
       topic: draft.topic,
-      subject: draft.subject.trim(),
+      subject: ticketSubject(draft),
       // The server caps the message at MESSAGE_MAX; withBugReport keeps the block whole.
       message: bugContext ? withBugReport(draft.message.trim(), bugContext, MESSAGE_MAX) : draft.message.trim(),
     };
@@ -327,7 +331,7 @@ const Support = () => {
     // the header above it and stopped growing past `sm`, instead of filling
     // the same column. The shell fixes both the gutter and the double-gap
     // bug at once.
-    <PublicHeaderPage phoneAppChrome title={wl("fd.sup.title", "Contact support")} bottomPaddingClassName="pb-8" headerWrapperClassName={FORM_HEADER_COLUMN}>
+    <PublicHeaderPage phoneAppChrome guestJoin title={wl("fd.sup.title", "Contact support")} bottomPaddingClassName="pb-8" headerWrapperClassName={FORM_HEADER_COLUMN}>
       <section>
         <div className="page-measure mx-auto">
 
@@ -473,10 +477,10 @@ const Support = () => {
                   }}
                 />
 
-                {/* Subject — REQUIRED (owner). */}
+                {/* V-645: Subject is optional; a blank one sends the topic's name (ticketSubject). */}
                 <div>
                   <Label htmlFor="support-subject" className="text-ds-11">
-                    {wl("fd.sup.subject", "Subject")} *
+                    {wl("fd.sup.subjectOptional", "Subject (optional)")}
                   </Label>
                   <Input
                     id="support-subject"

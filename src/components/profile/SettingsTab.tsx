@@ -233,7 +233,7 @@ export function SettingsTab({
                 on ? (
                   <Switch
                     checked={!prefs.hidden.includes(s.key)}
-                    aria-label={`Show ${s.label}`}
+                    aria-label={wordInLang("acct.showSection", `Show ${s.label}`, { label: s.label })}
                     aria-describedby="settings-sections-note"
                     onCheckedChange={(next) => {
                       if (!setHidden(s.key, !next, openKeys)) toast(KEEP_ONE_OPEN_TOAST, { id: "customize-last" });
@@ -370,7 +370,7 @@ export function AppVersionLine() {
   const updated = typeof __OTA_BUNDLE__ === "string" ? bundleTimeLabel(__OTA_BUNDLE__) : null;
   return (
     <p data-settings-version="" className="px-4 pb-2 text-center text-ds-11 text-muted-foreground">
-      Version {native}{updated ? ` · Updated ${updated}` : ""}
+      {wordInLang("acct.appVersion", `Version ${native}`, { v: native })}{updated ? wordInLang("acct.appUpdated", ` · Updated ${updated}`, { when: updated }) : ""}
     </p>
   );
 }

@@ -42,14 +42,14 @@ export function avatarCaption(rejection: AvatarPhotoRejection | null, uploadedTh
       // it uploaded, so blaming the photo without saying what to do next
       // leaves them with no move. Naming the outcome ("came through blank")
       // and the fix ("pick another") is one short line that does both.
-      return "That photo came through blank — tap to pick another.";
+      return wordInLang("pef.photoBlank", "That photo came through blank — tap to pick another.");
     case "load-error":
       // Not the member's fault and not fixable by them, so this does not
       // scold; it offers the one thing that might work.
-      return "We couldn't load your photo — tap to try another.";
+      return wordInLang("pef.photoLoadError", "We couldn't load your photo — tap to try another.");
     default:
       // F099 (owner UI audit 11-09): the screen is used on a computer too, so it says click or tap.
-      return "Tap your photo to change it."; // design audit 11-17 #29
+      return wordInLang("pef.photoTap", "Tap your photo to change it."); // design audit 11-17 #29
   }
 }
 
@@ -83,6 +83,8 @@ export function PhotoNameSection({
   const [photoRejection, setPhotoRejection] = useState<AvatarPhotoRejection | null>(null);
   // Whether the member picked a file on this visit: only then is "came through blank" about something they did.
   const [uploadedThisVisit, setUploadedThisVisit] = useState(false);
+  // Board 41: what neighbors see of the name (First L.); FTU-0595 (Q3-28) says it in Spanish too.
+  const publicName = formatName(`${firstName} ${lastName}`);
   // A named handler, not an inline arrow: fileInputsKeyboardReachable reads the <input> tag up to its first ">".
   const handlePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUploadedThisVisit(true);
@@ -156,19 +158,19 @@ export function PhotoNameSection({
                 effectively unnamed — a screen reader announced only "button".
                 A <label> names the control it wraps, so an sr-only child names
                 the file input properly and works everywhere. */}
-            <span className="sr-only focus-within:ring-2 focus-within:ring-[hsl(var(--bark)/0.45)]">Change profile photo</span>
+            <span className="sr-only focus-within:ring-2 focus-within:ring-[hsl(var(--bark)/0.45)]">{wordInLang("pef.changePhoto", "Change profile photo")}</span>
             <HiddenFileInput accept="image/*" onChange={handlePick} disabled={avatarUploading} />
           </span>
         </label>
         <div className="min-w-0 w-full sm:w-auto sm:flex-1">
           <p className="font-display font-bold leading-tight truncate text-headline-section" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-            {`${firstName} ${lastName}`.trim() || "Your name"}
+            {`${firstName} ${lastName}`.trim() || wordInLang("pef.yourName", "Your name")}
           </p>
           {/* Board 41: what neighbors see of the name (First L., the same formatName every public
               surface uses). */}
           {`${firstName} ${lastName}`.trim() && (
             <p data-public-name="" className="font-sans mt-1 leading-snug text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Neighbors see &ldquo;{formatName(`${firstName} ${lastName}`)}&rdquo; Your full name stays private.
+              {wordInLang("pef.publicName", `Neighbors see “${publicName}” Your full name stays private.`, { name: publicName })}
             </p>
           )}
           {/* FTU-1388 / FTU-0598 (fix queue 12-3 Q3-03): the name can be added or fixed here. It locks only once the ID
@@ -224,7 +226,7 @@ export function PhotoNameSection({
           >
             <Globe className="w-3.5 h-3.5 shrink-0 mt-[3px]" aria-hidden />
             <span className="min-w-0">
-              Anyone can see this photo — never use a photo of an ID, license or document.
+              {wordInLang("pef.photoPublic", "Anyone can see this photo — never use a photo of an ID, license or document.")}
             </span>
           </p>
         </div>

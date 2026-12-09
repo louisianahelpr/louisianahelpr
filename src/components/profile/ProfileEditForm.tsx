@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Check, Lock, MapPin } from "lucide-react";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useParishForZip, UNKNOWN_ZIP_MESSAGE } from "@/hooks/useParishForZip";
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
 import { SKILL_GROUPS } from "@/lib/jobCategoryGroups";
 import { CategoryIcon } from "@/components/job/CategoryIcon";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
@@ -47,7 +47,7 @@ export const SHORT_FIELD_MEASURE = "max-w-[22rem]";
 export const AREA_FIELD_MEASURE = "max-w-[36rem]";
 
 /** Audit 11-10 F457: the words under a ZIP left with 1-4 digits. */
-const ZIP_FIELD_ERROR = "ZIP is 5 digits.";
+const zipFieldError = () => wordInLang("pef.zipError", "ZIP is 5 digits.");
 
 /**
  * FTU-0594 / FTU-1409 (fix queue 12-3 Q4-09): the About-you counter. It said "At least 20 characters (20 to go)",
@@ -84,6 +84,7 @@ export function ProfileEditForm({
   onBack,
   onPortfolioChange,
 }: ProfileEditFormProps) {
+  useLanguage(); // FTU-0595 (Q3-28): the form's words follow a language switch
   // Home's "Pick what you do" opens this form at the "I can help with" chips
   // (?focus=skills, SKILLS_FOCUS_PATH), not at the top with the chips below
   // the fold (app audit A3-C11, 2026-10-29). Once per arrival, after the
@@ -183,8 +184,8 @@ export function ProfileEditForm({
   // Audit 11-10 F457: "123" left in ZIP showed nothing (only the tick was gone). Said under the field once left,
   // and Save waits for it like the phone: a 1-4 digit ZIP is one the parish lookup can never resolve.
   const [zipLeft, setZipLeft] = useState(false);
-  const zipError = zipCode.length > 0 && zipCode.length < 5 ? ZIP_FIELD_ERROR : null;
-  const saveBlockedReason = phoneError ? `Fix the phone first: ${phoneError}` : zipError ? `Fix the ZIP first: ${zipError}` : null;
+  const zipError = zipCode.length > 0 && zipCode.length < 5 ? zipFieldError() : null;
+  const saveBlockedReason = phoneError ? wordInLang("pef.fixPhoneFirst", `Fix the phone first: ${phoneError}`, { why: phoneError }) : zipError ? wordInLang("pef.fixZipFirst", `Fix the ZIP first: ${zipError}`, { why: zipError }) : null;
 
   // "Other" skills free-text — kept as its own local buffer (not derived
   // fresh from `skills` on every render) so typing a comma doesn't
@@ -265,7 +266,7 @@ export function ProfileEditForm({
             className="px-2 text-ds-13 font-semibold tracking-normal"
             style={{ color: "hsl(var(--ink-deep))" }}
           >
-            Preview
+            {wordInLang("pef.preview", "Preview")}
           </Button>
         ) : undefined}
       />
@@ -290,7 +291,7 @@ export function ProfileEditForm({
                 2026-10-21, src/lib/pageColumn.ts), so these are unprefixed
                 caps on the fields, never a page measure. */}
             <div className={SHORT_FIELD_MEASURE}>
-              <Label htmlFor="phone" className="text-ds-11 mb-1.5 block">Phone</Label>
+              <Label htmlFor="phone" className="text-ds-11 mb-1.5 block">{wordInLang("pef.phone", "Phone")}</Label>
               <div className="relative">
                 <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" value={displayUsPhone(phone)} onChange={(e) => setPhone(e.target.value)} onBlur={() => setPhoneLeft(true)} aria-invalid={phoneLeft && !!phoneError} aria-describedby={phoneLeft && phoneError ? "phone-error phone-private" : "phone-private"} className={`h-12 ${phoneValid ? "pr-10" : ""}`} />
                 {phoneValid && (
@@ -316,7 +317,7 @@ export function ProfileEditForm({
             <div className={`grid grid-cols-1 min-[360px]:grid-cols-[minmax(0,1fr)_6.25rem] gap-3 ${AREA_FIELD_MEASURE}`}>
               <div>
                 {/* Board 41: "Area" (it is shown as an area, never an address). */}
-                <Label htmlFor="location" className="text-ds-11 mb-1.5 block">Area</Label>
+                <Label htmlFor="location" className="text-ds-11 mb-1.5 block">{wordInLang("pef.area", "Area")}</Label>
                 <div className="relative">
                   <Input id="location" autoComplete="address-level2" autoCapitalize="words" enterKeyHint="next" value={location} onChange={(e) => setLocation(e.target.value)} className={`h-12 px-3 ${locationValid ? "pr-9" : ""}`} />
                   {locationValid && (
@@ -325,7 +326,7 @@ export function ProfileEditForm({
                 </div>
               </div>
               <div>
-                <Label htmlFor="zipCode" className="text-ds-11 mb-1.5 block">ZIP</Label>
+                <Label htmlFor="zipCode" className="text-ds-11 mb-1.5 block">{wordInLang("pef.zip", "ZIP")}</Label>
                 <div className="relative">
                   <Input
                     id="zipCode"
@@ -352,7 +353,7 @@ export function ProfileEditForm({
                 mean both "still typing" and "you are about to be
                 unreachable". */}
             <p className="text-ds-11 leading-snug" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Shown as an area, never your address.
+              {wordInLang("pef.areaNote", "Shown as an area, never your address.")}
             </p>
             {unknownZip && (
               <p role="status" className="flex items-start gap-1 text-ds-11" style={{ color: "hsl(var(--burnt-sienna))" }}>
@@ -375,14 +376,14 @@ export function ProfileEditForm({
               see the name of. `<label htmlFor>` supersedes the aria-label, so
               the two can no longer say different things. */}
           <div className="flex items-baseline justify-between gap-3">
-            <Label htmlFor="bio" className="text-ds-11 block">About you</Label>
+            <Label htmlFor="bio" className="text-ds-11 block">{wordInLang("pef.aboutYou", "About you")}</Label>
             {/* Past 20 characters a "Looks good" tick; below it a plain count (FTU-0594: never a minimum, none is
                 enforced). Never "108/20", which reads like an over-limit error. */}
             {/* F098 (owner UI audit 11-09; lead: no new cap): a running count. The bio has no length limit anywhere
                 (profiles.bio is text with no CHECK, no validator), so the count is plain, never "n / max". */}
             {bioOk ? (
               <span className="text-ds-11 font-medium text-success inline-flex items-center gap-1" data-bio-count="">
-                <Check className="w-3 h-3" /> Looks good · {bio.trim().length} characters
+                <Check className="w-3 h-3" /> {wordInLang("pef.looksGood", `Looks good · ${bio.trim().length} characters`, { n: bio.trim().length })}
               </span>
             ) : bio.trim().length < 20 ? (
               <span className="text-ds-11 font-medium text-muted-foreground tabular-nums">
@@ -396,7 +397,7 @@ export function ProfileEditForm({
             id="bio"
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            placeholder="What you do, tools you bring, what makes you reliable…"
+            placeholder={wordInLang("pef.bioPlaceholder", "What you do, tools you bring, what makes you reliable…")}
             autoCapitalize="sentences"
             className="min-h-[112px] resize-none text-ds-13 leading-relaxed"
             aria-invalid={!!bioLeak || undefined}
@@ -405,7 +406,7 @@ export function ProfileEditForm({
           <FieldError id="bio-contact-leak">{bioLeak}</FieldError>
           <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {/* Design audit area 09 M10: role-neutral (a member may post, help, buy or sell). */}
-            Neighbors read this on your public profile. The more specific, the better.
+            {wordInLang("pef.bioNote", "Neighbors read this on your public profile. The more specific, the better.")}
           </p>
         </div>
 
@@ -425,13 +426,13 @@ export function ProfileEditForm({
         <div ref={skillsCardRef} data-skills-card className="rounded-2xl liquid-glass p-card space-y-3 scroll-mt-4">
           <div className="flex items-baseline justify-between gap-3">
             <div>
-              <Label htmlFor="skills" data-skills-heading="" className="text-ds-16 font-bold block">I can help with</Label>
+              <Label htmlFor="skills" data-skills-heading="" className="text-ds-16 font-bold block">{wordInLang("pef.canHelpWith", "I can help with")}</Label>
               {/* F458 (audit 11-10): a poster saw 30 chips with nothing saying they are for Helprs. */}
-              <p className="text-ds-11 text-muted-foreground" data-skills-hint="">Only if you want to work jobs.</p>
+              <p className="text-ds-11 text-muted-foreground" data-skills-hint="">{wordInLang("pef.onlyIfWork", "Only if you want to work jobs.")}</p>
             </div>
             {skillList.length > 0 && (
               <span className="text-ds-11 font-medium text-success inline-flex items-center gap-1">
-                <Check className="w-3 h-3" /> {skillList.length} listed
+                <Check className="w-3 h-3" /> {wordInLang("pef.nListed", `${skillList.length} listed`, { n: skillList.length })}
               </span>
             )}
           </div>
@@ -486,13 +487,13 @@ export function ProfileEditForm({
                     {/* Polish audit 11-27 #74: the group heading above already says "Something else"; a second visible
                         "Other (not listed above)" said it again. The field keeps its name for screen readers. */}
                     <Label htmlFor="skillsOther" className="sr-only">
-                      Something else you help with
+                      {wordInLang("pef.somethingElseLabel", "Something else you help with")}
                     </Label>
                     <Input
                       id="skillsOther"
                       value={customText}
                       onChange={(e) => handleCustomTextChange(e.target.value)}
-                      placeholder="Anything else you offer…"
+                      placeholder={wordInLang("pef.somethingElsePh", "Anything else you offer…")}
                       autoCapitalize="words"
                       enterKeyHint="done"
                       className="h-10"
@@ -503,7 +504,7 @@ export function ProfileEditForm({
             ))}
           </div>
           <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Tap what applies, or type your own. These show as tags on your public profile and decide which jobs get matched to you.
+            {wordInLang("pef.skillsNote", "Tap what applies, or type your own. These show as tags on your public profile and decide which jobs get matched to you.")}
           </p>
         </div>
 
@@ -549,10 +550,9 @@ export function ProfileEditForm({
           className="text-center font-sans px-6 leading-snug text-ds-12"
           style={{ color: "hsl(var(--olivewood) / 0.8)" }}
         >
-          {/* F099 (owner UI audit 11-09): the two save behaviours are said as plainly as possible, in one sentence. */}
-          {/* F261a: the Save changes bar shows only once something changed (VN-40), so the sentence says so. */}
-          Photos save as soon as you add them. Everything else saves when you press{" "}
-          <span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>Save changes</span>, which shows at the bottom once you change something.
+          {/* F099 (owner UI audit 11-09): the two save behaviours in one plain sentence. F261a: the Save changes bar shows only once something changed (VN-40), so it says so. */}
+          {wordInLang("pef.saveNoteStart", "Photos save as soon as you add them. Everything else saves when you press")}{" "}
+          <span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("pef.saveChanges", "Save changes")}</span>{wordInLang("pef.saveNoteEnd", ", which shows at the bottom once you change something.")}
         </p>
       </form>
 
@@ -572,13 +572,13 @@ export function ProfileEditForm({
       <BrandConfirmDialog
         open={confirmDiscard || leaveTo !== null}
         onOpenChange={(open) => { if (!open) { setConfirmDiscard(false); setLeaveTo(null); } }}
-        title="Discard your changes?"
-        description="Your edits haven't been saved. Discarding keeps your profile as it was."
-        primaryLabel="Discard"
+        title={wordInLang("pef.discardTitle", "Discard your changes?")}
+        description={wordInLang("pef.discardBody", "Your edits haven't been saved. Discarding keeps your profile as it was.")}
+        primaryLabel={wordInLang("pef.saveBar.discard", "Discard")}
         primaryTone="bark"
         primaryHaptic="warning"
         onPrimary={discard}
-        secondaryLabel="Keep editing"
+        secondaryLabel={wordInLang("pef.keepEditing", "Keep editing")}
       />
       <BrandConfirmDialog
         open={confirmPreview}

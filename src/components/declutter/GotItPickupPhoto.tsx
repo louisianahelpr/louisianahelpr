@@ -17,13 +17,15 @@ import { invalidate } from "./paidOrders";
  * through declutter_porch_photo, which finishes the handover the same way (BUY-5: a preview with Retake first).
  * Moved off the card's PorchPanel; the sheet opens only once the porch photo is in (porch_photo_not_in on the server).
  */
-export function GotItPickupPhoto({ orderId, userId, who, held, onDone }: {
+export function GotItPickupPhoto({ orderId, userId, who, held, free = false, onDone }: {
   orderId: string;
   userId: string;
   /** The seller's first name, or "the seller". */
   who: string;
   /** LEAD-PORCH-SR: while a problem holds the money, the photo pays nobody; its label and hint stop saying it does. */
   held: boolean;
+  /** FTU-1146 review: a free porch claim keeps its optional pickup photo too; nobody is paid, so no pay words. */
+  free?: boolean;
   /** Closes the "I got it" sheet once the photo is in. */
   onDone: () => void;
 }) {
@@ -39,16 +41,17 @@ export function GotItPickupPhoto({ orderId, userId, who, held, onDone }: {
     },
     onSuccess: (r) => {
       setShot(null);
-      toast(r.paid === false ? t("dho.pickedHeld") : t("dho.pickedRefund"));
+      toast(free ? t("dho.pickedFree") : r.paid === false ? t("dho.pickedHeld") : t("dho.pickedRefund"));
       invalidate(qc, orderId);
       onDone();
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const fileId = `dcl-porch-${orderId}`;
+  const payWords = !held && !free;
   return (
     <div className="mt-3 space-y-1" data-got-it-photo="">
-      <label htmlFor={fileId} className="sr-only">{t(held ? "dho.sr.buyer" : "dho.sr.buyerPay")}</label>
+      <label htmlFor={fileId} className="sr-only">{t(payWords ? "dho.sr.buyerPay" : "dho.sr.buyer")}</label>
       {/* The shops' handover pattern (ShopHandoverActions): a hidden camera input opened by a real button. */}
       <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1} disabled={photo.isPending}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) setShot(f); e.target.value = ""; }} />
@@ -56,8 +59,8 @@ export function GotItPickupPhoto({ orderId, userId, who, held, onDone }: {
         onClick={() => document.getElementById(fileId)?.click()} data-pickup-photo-button="">
         {photo.isPending ? t("dho.saving") : t("dho.addPickupPhoto")}
       </Button>
-      <p className="text-ds-12 text-muted-foreground">{t(held ? "dho.hint.buyer" : "dho.hint.buyerPay")}</p>
-      <PickedUpPhotoSheet file={shot} who={who} free={false} pending={photo.isPending}
+      <p className="text-ds-12 text-muted-foreground">{t(payWords ? "dho.hint.buyerPay" : "dho.hint.buyer")}</p>
+      <PickedUpPhotoSheet file={shot} who={who} free={free} pending={photo.isPending}
         onSend={(f) => photo.mutate(f)} onRetake={() => document.getElementById(fileId)?.click()} onClose={() => setShot(null)} />
     </div>
   );

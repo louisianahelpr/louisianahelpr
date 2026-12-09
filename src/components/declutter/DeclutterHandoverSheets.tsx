@@ -207,7 +207,7 @@ export function GotItSheet({
   onOpenChange: (open: boolean) => void;
   orderId: string;
   porch: boolean;
-  /** FTU-1146: a paid porch buyer's optional pickup photo (GotItPickupPhoto), sent in place of the plain confirm. */
+  /** FTU-1146: a porch buyer's optional pickup photo (GotItPickupPhoto), sent in place of the plain confirm. */
   photo?: ReactNode;
   /** #6: a free claim: no refund window, nobody is paid. */
   free?: boolean;

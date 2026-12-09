@@ -15,17 +15,21 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={!porchOutBuyer && pickupTimeOver( | trigger={pickupTimeOver(
  * @mutate src/components/declutter/ItemTotalPickupNote.tsx | {t("ip.totalPickup")} | {null}
  * @mutate src/components/declutter/ItemTotalPickupNote.tsx |   return ways.includes("porch") \|\| ways.includes("meetup"); |   return true;
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx |         photo={porchBuyer && !free ? <GotItPickupPhoto | photo={false ? <GotItPickupPhoto
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |         photo={porchBuyer ? <GotItPickupPhoto | photo={false ? <GotItPickupPhoto
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | held={anyProblem} free={free} onDone={() => setAsking(false)} | held={anyProblem} onDone={() => setAsking(false)}
+ * @mutate src/components/declutter/GotItPickupPhoto.tsx |       toast(free ? t("dho.pickedFree") : | toast(
+ * @mutate src/components/declutter/GotItPickupPhoto.tsx |   const payWords = !held && !free; |   const payWords = !held;
+ * @mutate src/components/declutter/GotItPickupPhoto.tsx | who={who} free={free} pending | who={who} free={false} pending
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx |         {photo}\n |
  * @mutate src/components/declutter/GotItPickupPhoto.tsx |       onDone();\n |
- * @mutate src/components/declutter/GotItPickupPhoto.tsx | {t(held ? "dho.hint.buyer" : "dho.hint.buyerPay")} | {t("dho.hint.buyerPay")}
+ * @mutate src/components/declutter/GotItPickupPhoto.tsx | {t(payWords ? "dho.hint.buyerPay" : "dho.hint.buyer")} | {t("dho.hint.buyerPay")}
  * @mutate src/lib/i18n/esDeclutter.ts | Configure sus pagos | Configura los pagos
  * @mutate src/lib/i18n/enDeclBuy.ts |   "dhs.wrongWithIt": "Something's wrong with it", |   "dnh.title": "No Helpr took your delivery.", "dhs.wrongWithIt": "Something's wrong with it",
  * @mutate src/components/declutter/ItemPickupBlock.tsx | {wayWords(r.way)}</p>} | {wayWords(r.way)}</p>}<p data-item-porch-how="">{wayWords(r.way)}</p>
  * @mutate src/components/declutter/BuyingOrders.tsx | && place && <div data-order-head-place=""> | && false && <div data-order-head-place="">
  * @mutate src/components/declutter/BuyingOrders.tsx | ? "dbuy.order.pickupDetails" : "dbuy.order.orderDetails" | ? "dbuy.order.details" : "dbuy.order.details"
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  place={<PickupAddresses lines={order.lines} />} |
- * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | {t("dhs.weLookTap")} | {t("dhs.weLook")}
+ * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | {t("dhs.weLookTap")} | {"We'll look at it before anyone is paid."}
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | porch ? t("dhs.nothingOnPorch") :  |
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |  porch={porchBuyer} |
  */
@@ -320,7 +324,8 @@ describe("Q3-18 the porch pickup moment", () => {
     expect(src).not.toContain("data-pickup-photo-button");
     expect(src).not.toContain("dho.addPickupPhoto");
     // The paid porch buyer's photo goes inside the "I got it" sheet.
-    expect(src).toContain("photo={porchBuyer && !free ? <GotItPickupPhoto orderId={order.orderId} userId={userId} who={who} held={anyProblem} onDone={() => setAsking(false)} /> : undefined}");
+    // FTU-1146 review: a free claim's porch buyer keeps the optional photo too (free words, no pay).
+    expect(src).toContain("photo={porchBuyer ? <GotItPickupPhoto orderId={order.orderId} userId={userId} who={who} held={anyProblem} free={free} onDone={() => setAsking(false)} /> : undefined}");
     expect(enDeclSell["dho.addPickupPhoto"]).toBe("Add a pickup photo (optional)");
     expect(esDeclSell["dho.addPickupPhoto"]).toBeTruthy();
   });
@@ -353,6 +358,26 @@ describe("Q3-18 the porch pickup moment", () => {
     const sheet = document.querySelector("[data-got-it-sheet]") as HTMLElement;
     expect(within(sheet).getByText(enDeclSell["dho.hint.buyer"])).toBeInTheDocument();
     expect(sheet.textContent).not.toContain(enDeclSell["dho.hint.buyerPay"]);
+  });
+  it("FTU-1146 review: a free porch claim keeps its optional pickup photo: no pay words, and it says Enjoy it", async () => {
+    hand.setOutAt = new Date().toISOString();
+    const done = vi.fn();
+    show(<GotItSheet open onOpenChange={() => {}} orderId="o1" porch free who="Dana" pending={false} onConfirm={() => {}} onProblem={() => {}}
+      photo={<GotItPickupPhoto orderId="o1" userId="u1" who="Dana" held={false} free onDone={done} />} />);
+    const sheet = document.querySelector("[data-got-it-sheet]") as HTMLElement;
+    expect(within(sheet).getByRole("button", { name: "Add a pickup photo (optional)" })).toBeInTheDocument();
+    expect(within(sheet).getByText(enDeclSell["dho.hint.buyer"])).toBeInTheDocument();
+    expect(sheet.textContent).not.toContain(enDeclSell["dho.hint.buyerPay"]);
+    const input = within(sheet).getByLabelText(enDeclSell["dho.sr.buyer"]) as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(["x"], "pick.jpg", { type: "image/jpeg" })] } });
+    const preview = await waitFor(() => { const el = document.querySelector("[data-picked-up-photo]"); expect(el).not.toBeNull(); return el as HTMLElement; });
+    // The free sheet's words: nobody is paid.
+    expect(preview.textContent).not.toMatch(/paid/i);
+    fireEvent.click(within(preview).getByRole("button", { name: "Send photo · I have it" }));
+    await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
+    expect(hand.calls).toEqual(["upload", "porch_photo"]);
+    const { toast } = await import("sonner");
+    expect(toast).toHaveBeenCalledWith(enDeclSell["dho.pickedFree"]);
   });
 });
 

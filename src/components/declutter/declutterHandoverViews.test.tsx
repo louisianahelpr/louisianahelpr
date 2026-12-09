@@ -606,6 +606,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // still promised "needed before you can be paid automatically" while the money was held. Both sides, label and hint.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const payWords = !free && !held; |   const payWords = !free;
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | order.side === "seller" && <PorchPanel order={order} userId={userId} booking={booking} who={who} held={!!problem} /> | order.side === "seller" && <PorchPanel order={order} userId={userId} booking={booking} who={who} held={false} />
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     return porchBuyer && handoverRow.data?.set_out_at\n |     return false\n
   it("LEAD-PORCH-SR: with a problem open, the porch photo's label and hint promise no pay, on either side", async () => {
     // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
     const day = jobLocalDateISO();
@@ -626,15 +627,22 @@ describe("Declutter slice 4: paid-order cards", () => {
       state.bookings = [slot(60)];
       // BUY-17: the buyer's pickup photo waits for the seller's porch photo; it is in.
       state.handover = { set_out_at: new Date().toISOString(), set_out_photo_path: "s1/declutter/handover/o1/out.jpg" };
-      // FTU-1146: the buyer's photo is inside the "I got it" sheet; a member's open problem hides "I got it" (problem_open),
-      // so the held case is a system hold, where "I got it" stays.
+      // FTU-1146: with nothing held, the buyer's photo is inside the "I got it" sheet. A member's open problem (here the
+      // seller's) hides "I got it" (problem_open), but the pickup photo stays on the card with no-pay words: the server
+      // takes it then and pays nobody (20261203232757), so a buyer who collects it is never stuck.
       for (const held of [false, true]) {
-        state.problems = held ? [{ id: "p9", order_id: "o1", reporter_side: "system", reason: "no_show" }] : [];
+        state.problems = held ? [{ id: "p9", order_id: "o1", reporter_side: "seller", reason: "no_show" }] : [];
         const v = show([line({ handover: "porch" })]);
-        await openGotIt();
+        if (!held) await openGotIt();
         await screen.findByLabelText(/^Photo when you pick it up/);
         await waitFor(() => expect(!!screen.queryByLabelText(/this pays the seller/)).toBe(!held));
         expect(!!screen.queryByText(/they're paid 24 hours later/)).toBe(!held);
+        if (held) {
+          expect(screen.getByText("Taken at the address. It tells the seller you have it.")).toBeInTheDocument();
+          expect(screen.getByRole("button", { name: "Add a pickup photo (optional)" })).toHaveAttribute("data-pickup-photo-button", "");
+          expect(screen.queryByRole("button", { name: "I got it" })).toBeNull();
+          expect(document.querySelector("[data-got-it-sheet]")).toBeNull();
+        }
         checked++;
         v.unmount();
       }
@@ -1748,7 +1756,7 @@ describe("D2-2: an open problem shows on both cards", () => {
 // failed (the server refuses it: problem_open). The card now offers no "I got it" while a problem is open, on a
 // pickup, a meetup, a porch pickup or a seller delivery (the panel is told). T9: nor the seller's "Picked up": the server
 // refuses that too on any open problem, the 60-day one included.
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx |   if (problemOpen) return null; |
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx |   if (problemOpen) {\n    return porchBuyer | if (false) {\n    return porchBuyer
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); | who={who} problemOpen={false} onProblem={() => { setAtHandover(true);
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | onProblem={() => setProblemOpen(true)} problemOpen={!!problem && problem.reporter_side !== "system"} /> | onProblem={() => setProblemOpen(true)} />
 describe("DB-2: no I got it while a problem is open", () => {

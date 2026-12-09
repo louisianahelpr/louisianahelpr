@@ -471,7 +471,13 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
     );
   }
   // Audit 1030 DB-2: no "I got it" while a problem is open (the server refuses it: problem_open); the card's note says why.
-  if (problemOpen) return null;
+  // FTU-1146 review: a porch buyer can still say they picked it up with the photo once it is on the porch. The server
+  // takes it then (declutter_porch_photo: picked_up, paid false, 20261203232757) and pays nobody, so the words say so.
+  if (problemOpen) {
+    return porchBuyer && handoverRow.data?.set_out_at
+      ? <GotItPickupPhoto orderId={order.orderId} userId={userId} who={who} held free={free} onDone={() => {}} />
+      : null;
+  }
   if (!porchReady) {
     return <GotItWaitsForPorchPhoto orderId={order.orderId} />;
   }
@@ -497,7 +503,7 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
         pending={confirm.isPending}
         onConfirm={() => confirm.mutate()}
         onProblem={() => { setAsking(false); onProblem(); }}
-        photo={porchBuyer && !free ? <GotItPickupPhoto orderId={order.orderId} userId={userId} who={who} held={anyProblem} onDone={() => setAsking(false)} /> : undefined}
+        photo={porchBuyer ? <GotItPickupPhoto orderId={order.orderId} userId={userId} who={who} held={anyProblem} free={free} onDone={() => setAsking(false)} /> : undefined}
       />
     </div>
   );

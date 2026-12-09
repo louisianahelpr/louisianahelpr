@@ -520,7 +520,6 @@ export const enDeclBuy = {
   // Fix queue 12-03 Q3-48. FTU-1145: the buyer's quiet "I didn't get it" once the seller says it changed hands.
   "dbuy.nx.notGot": "I didn't get it",
   "dhs.wrongWithIt": "Something's wrong with it",
-  "dhs.weLook": "We'll look at it before anyone is paid.",
   "dhs.gotItFree2": "Tap I got it once you have it. If something is wrong, tap Something's wrong with it first.",
   "dns.notPutOut": "It wasn't put out",
   // Fix queue Q3-18 review: FTU-1165 (the Details link says what it opens), FTU-1148 (the line names the button), FTU-1146 (porch title).

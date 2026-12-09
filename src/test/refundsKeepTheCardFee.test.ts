@@ -873,6 +873,17 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // referral credit back (referral_unsettle_for). Neither records a refund nor reads or changes its amount, fee or policy.
       referral_member_has_completed_job: "20261130030445_referral_bonus_reversed_on_refund.sql 3577de8948969047",
       referral_bonus_reverse_on_declutter_refund: "20261130030445_referral_bonus_reversed_on_refund.sql 8a0d959a79d8d4fd",
+      // Q4-34 (20261208040000, DEC-497 DEC-498 DEC-499; lander land5202 reviewed 12-07): read-only of refunds. Each one only
+      // asks whether an agreed refund request's refund reached declutter_full_refund_cents (a sale refunded in full), to
+      // leave that sale out of a review (leave_review raises sale_refunded), the visible reviews, the star rating, N sold and
+      // the On-time handovers badge, and /u's same numbers. None records a refund or reads or changes its amount, fee or
+      // policy; the only write is leave_review's INSERT into declutter_reviews.
+      declutter_leave_review: "20261208040000_declutter_reviews_badges_close_and_notify.sql bad4ae9ee471a74b",
+      declutter_visible_reviews: "20261208040000_declutter_reviews_badges_close_and_notify.sql 623fadc6a3ff6000",
+      declutter_seller_sold_count: "20261208040000_declutter_reviews_badges_close_and_notify.sql 348238a6475985b3",
+      declutter_seller_on_time_handovers: "20261208040000_declutter_reviews_badges_close_and_notify.sql f845c0ab236fd435",
+      get_public_profile_stats: "20261208040000_declutter_reviews_badges_close_and_notify.sql e27789b6b12346f3",
+      public_profile_by_handle: "20261208040000_declutter_reviews_badges_close_and_notify.sql 8f7c6316dfb07cc0",
       // B100 (20261030134109): take back a problem report. Records no refund: it only marks the problem and the buyer's own
       // to_admin refund request 'withdrawn'; no amount, fee or payout is read or written.
       // T9 (20261031004529): taking back the buyer's no-show report also clears it, so the sweep can't refund on it; verdict owed.

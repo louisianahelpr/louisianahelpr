@@ -10,6 +10,7 @@ import { isSingleHelprFeeTransfer, settleCancellationFeeTransfer } from "./_canc
 import { postSlackOpsAlert } from "../../_shared/slack-alerts.ts";
 import { clawbackForTransfer } from "../../_shared/chargebackClawback.ts";
 import { isHeldTipReversal } from "../../_shared/heldTipRepay.ts";
+import { holdDeclutterTransfer } from "./_declutterTransfer.ts";
 
 export async function handleTransferReversed(
   event: Stripe.Event,
@@ -41,6 +42,9 @@ export async function handleTransferReversed(
     }
     return;
   }
+
+  // DEC-283: a Declutter seller or manager payout has no payout_transfers row. Hold its own row for review.
+  if (await holdDeclutterTransfer(transfer, "reversed", { supabase, logStep })) return;
 
   // Q805 (3): HOW MUCH came back. transfer.reversed fires for a PARTIAL
   // reversal too (a pro-rata clawback takes a share of each crew member's

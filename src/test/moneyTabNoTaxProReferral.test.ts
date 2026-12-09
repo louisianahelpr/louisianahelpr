@@ -52,8 +52,9 @@ describe("the Money tab's tax note (JA-52)", () => {
     expect(note).toContain('</strong> {t("mny.taxBody2")}');
     expect(note).toMatch(/>\s*\{t\("mny\.learnMoreIrs"\)\}\s*</);
     expect(enMoneyPages["mny.learnMoreIrs"]).toBe("Learn more on IRS.gov");
-    // V-311: body size and a readable width, not an 11px line 1,050px long.
-    expect(file).toMatch(/className="text-ds-14 [^"]*max-w-\[700px\]/);
+    // V-311: body size and a readable width, not an 11px line 1,050px long. The width is a text measure
+    // (max-w-prose), never a page measure: a Profile tab sets none of its own (onePageColumn.test.ts).
+    expect(file).toMatch(/className="text-ds-14 [^"]*max-w-prose\b/);
     // Short sentences, no em dash, no dangling "(IRS)".
     for (const sentences of [enMoneyPages["mny.taxBody2"], esMoneyPages["mny.taxBody2"], enMoneyPages["mny.taxBody3"], esMoneyPages["mny.taxBody3"]]) {
       expect(sentences).not.toContain("—");

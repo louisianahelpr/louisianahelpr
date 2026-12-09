@@ -6,7 +6,7 @@
  * @mutate src/components/declutter/SellSummaryCard.tsx | ${sizePicked ? "" : t("sf.sizeGuess")} | ${""}
  * @mutate src/components/declutter/useSellFlowState.ts |     if (urlItemId \|\| sizeKnown) return; |     return;
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | title={t("dsc.bunch")} line={t("dsc.bunchLine")} | title="Several at once" line={t("dsc.bunchLine")}
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | <AppPage title={t("dsc.title")} backTo | <AppPage title="Sell something" backTo
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | aria-label={t("dsc.title")}> | aria-label="Sell something">
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |                 {t("sf.ph.makeCover")} |                 Make cover
  * @mutate src/components/declutter/SellProgress.tsx | {t(STEP_WORDS[r.step])} | {STEP_WORDS[r.step] === "sf.pg.photos" ? "Uploading photos" : t(STEP_WORDS[r.step])}
  * @mutate src/components/declutter/SellProgress.tsx | {t("sf.pg.readingNow")} | Reading your photos…

@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.pickup \|\| first.needs?.times)} | hidePickup={!!(first.needs?.pickup && first.needs?.times)}
  * @mutate src/components/declutter/SellOneScreen.tsx | hideHead={!!(first.needs && anyNeeded(first.needs))} | hideHead={false}
  * @mutate src/components/declutter/SellOneScreen.tsx |   const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored; |   const folded = false;
- * @mutate src/components/declutter/SellOneScreen.tsx |   // DEC-313: the size is not one of the owner's six, so it never blocks Post. |   if (!s.sizeKnown) out.push({ message: tr("sf.sizeProblem"), at: "size" });
+ * @mutate src/components/declutter/SellOneScreen.tsx |   // DEC-313: the size is not one of the owner's six, so it never blocks Post. Until it is answered it follows the |   if (!s.sizeKnown) out.push({ message: tr("sf.sizeProblem"), at: "size" }); //
  * @mutate src/components/declutter/SellOneScreen.tsx |         {s.isGuest && !askSignup && <p | {false && <p
  * @mutate src/components/declutter/SellOneScreen.tsx |     track("declutter_sell_post_tapped", { guest: s.isGuest }); |     void 0;
  * @mutate src/components/declutter/useSellFlowState.ts |           setHeld((h) => [...h, f]);\n        } catch | void 0;\n        } catch

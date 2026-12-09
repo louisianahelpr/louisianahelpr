@@ -924,7 +924,7 @@ describe("photo-first selling, one screen", () => {
 
   // A give-away is not held up by its size either (DEC-313, Q4-56; was a Size nudge naming the person picking it up,
   // audit 1110 F340). The class: no size nudge, in either wording.
-  // @mutate src/components/declutter/SellOneScreen.tsx |   // DEC-313: the size is not one of the owner's six, so it never blocks Post. |   if (!s.sizeKnown) out.push({ message: tr(s.form.free ? "sf.sizeProblemFree" : "sf.sizeProblem"), at: "size" });
+  // @mutate src/components/declutter/SellOneScreen.tsx |   // DEC-313: the size is not one of the owner's six, so it never blocks Post. Until it is answered it follows the |   if (!s.sizeKnown) out.push({ message: tr(s.form.free ? "sf.sizeProblemFree" : "sf.sizeProblem"), at: "size" }); //
   it("the photo tool failed on a give-away: no Size nudge holds it up (DEC-313)", async () => {
     aiAnswer.fails = true;
     open("/declutter/sell?free=1");

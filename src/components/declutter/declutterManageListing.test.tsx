@@ -166,7 +166,7 @@ describe("Manage a listing (board 158)", () => {
   it("shows only the rows the server can do, with the real price and lowest price", async () => {
     sheet();
     expect(await screen.findByText("Now $38 · lowest $30")).toBeTruthy();
-    for (const t of ["Change price or lowest price", "Lower the price over time", "Pause listing", "Mark sold elsewhere", "Delete listing"]) {
+    for (const t of ["Change price or lowest price", "Lower the price over time", "Pause listing", "Mark sold elsewhere", "Take down"]) {
       expect(screen.getByText(t)).toBeTruthy();
     }
     expect(screen.getByText("Hide it without losing it. Open offers close.")).toBeTruthy();
@@ -193,10 +193,10 @@ describe("Manage a listing (board 158)", () => {
     const price = screen.getByRole("region", { name: "Price" });
     const listing = screen.getByRole("region", { name: "Listing" });
     for (const t of ["Change price or lowest price", "Lower the price over time"]) expect(within(price).getByText(t)).toBeTruthy();
-    for (const t of ["Pause listing", "Mark sold elsewhere", "Delete listing"]) expect(within(listing).getByText(t)).toBeTruthy();
+    for (const t of ["Pause listing", "Mark sold elsewhere", "Take down"]) expect(within(listing).getByText(t)).toBeTruthy();
     const rows = listing.querySelectorAll("li");
     expect(rows.length).toBeGreaterThan(2);
-    expect(rows[rows.length - 1].textContent).toBe("Delete listing");
+    expect(rows[rows.length - 1].textContent).toBe("Take downOff Declutter now. It stays in your Selling history.");
   });
 
   it("D1-1: a live listing offers Edit listing, which opens the edit form; a paused one does not", async () => {
@@ -222,7 +222,7 @@ describe("Manage a listing (board 158)", () => {
     expect(screen.queryByText("Change price or lowest price")).toBeNull();
     expect(screen.queryByText("Lower the price over time")).toBeNull();
     expect(screen.queryByText("Pause listing")).toBeNull();
-    expect(screen.getByText("Delete listing")).toBeTruthy();
+    expect(screen.getByText("Take down")).toBeTruthy();
   });
 
   // Audit 2 SE2-3 (A2-10): with a day count chosen, the row says it wins over a stopped price; Never says nothing of it.
@@ -379,12 +379,12 @@ describe("Manage a listing (board 158)", () => {
 
   it("delete and sold-elsewhere ask first, then take it down", async () => {
     sheet();
-    fireEvent.click(await screen.findByText("Delete listing"));
+    fireEvent.click(await screen.findByText("Take down"));
     expect(calls).toEqual([]);
     // Sellinglist-1: Relist is in History, so never "can't be undone"; the photos are said to go.
     expect(screen.getByText("Its photos are removed and open offers close. Nothing is charged. You can relist it from History, but you'll need new photos.")).toBeTruthy();
     expect(screen.queryByText(/can't be undone/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Delete listing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Take down" }));
     await waitFor(() => expect(calls).toContainEqual(["withdraw", "i1"]));
   });
 

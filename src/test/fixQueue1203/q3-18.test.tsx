@@ -8,6 +8,7 @@
  * @mutate src/components/sections/SectionCreateFab.tsx | {round ? <span aria-hidden | {false ? <span aria-hidden
  * @mutate src/components/declutter/DeclutterHomeView.tsx |         {!returning && <SellingHowSteps />}\n |
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | const deliverLink = params.get("tab") === "deliver" \|\| params.get("view") === "deliver"; | const deliverLink = false;
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | loadModule(() => import("./guestDeliverIntroLoad")).then((m) => (m ? m.loadGuestDeliverIntro() : untilReload())) | import("./GuestDeliverIntro").then((m) => ({ default: m.GuestDeliverIntro }))
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | !(view && !cancelled) && <div data-order-talk-row=""> | <div data-order-talk-row="">
  * @mutate src/components/declutter/BuyingOrders.tsx |             {talk}{details} |             {details}
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | {t("dhs.wrongWithIt")} | {t("dhs.notRight")}
@@ -203,9 +204,15 @@ describe("Q3-18 Selling and the guest Deliver link", () => {
     const guest = code("src/components/declutter/DeclutterGuestHome.tsx");
     expect(guest).toContain('const deliverLink = params.get("tab") === "deliver" || params.get("view") === "deliver";');
     expect(guest).toContain("{deliverLink && <Suspense fallback={null}><GuestDeliverIntroLazy /></Suspense>}");
-    // Off plain guest Browse's first paint: loaded only for that link.
-    expect(guest).toContain('import("./GuestDeliverIntro")');
-    expect(guest).not.toMatch(/^import .*GuestDeliverIntro/m);
+    // Off plain guest Browse's first paint: loaded only for that link, through its own tiny loader chunk (land #5221:
+    // the explainer's preload list sat in DeclutterGuestHome, on every member's Selling first screen).
+    expect(guest).toContain('import("./guestDeliverIntroLoad")');
+    expect(guest).not.toContain('import("./GuestDeliverIntro")');
+    expect(guest).not.toMatch(/^import .*(GuestDeliverIntro|guestDeliverIntroLoad)/m);
+    const loader = code("src/components/declutter/guestDeliverIntroLoad.ts");
+    expect(loader).toContain('import("./GuestDeliverIntro")');
+    // Boot code only (loadModule), so the first hop's preload list is the loader alone.
+    expect(loader.match(/^import .*$/gm)).toEqual(['import { loadModule, untilReload } from "@/lib/loadModule";']);
   });
 });
 

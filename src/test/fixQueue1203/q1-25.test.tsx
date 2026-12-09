@@ -392,7 +392,7 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
     expect(esShopsBrowse["shb.err.problemNotYours"]).toBe(es);
     const rpc = vi.fn(async () => ({ data: null, error: { message: "problem_not_yours", code: "55000", details: null, hint: "Louisiana Helpr opened this one, so our team decides it." } }));
     Object.assign(supabase, { rpc });
-    handover.withdrawProblem.mockImplementationOnce(() => real.withdrawProblem("o1"));
+    handover.withdrawProblem.mockImplementationOnce(() => real.withdrawProblem("o1").then(() => undefined));
     try {
       setLang("es");
       await ensureLangLoaded();

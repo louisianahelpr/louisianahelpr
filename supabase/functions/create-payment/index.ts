@@ -87,6 +87,7 @@ import { withWalletCustomer, StripeCustomerUnavailable } from "../_shared/stripe
 import { withSavedCardLimit, withoutSave, TooManySavedCards, isTooManySavedCardsError, TOO_MANY_SAVED_CARDS_COPY } from "../_shared/savedCardLimit.ts";
 import { clawBackReleasedPayout } from "../_shared/chargebackClawback.ts";
 import { loadBanReviewUsers } from "../_shared/banReview.ts";
+import { quoteJobPayRefusal } from "../_shared/quoteJobPayable.ts";
 import { paymentMethodFromCharge, refundNoticeProblem, sendRefundNotice, type RefundNoticeInput } from "../_shared/refundNotice.ts";
 import {
   giftCardStripeMode,
@@ -308,7 +309,7 @@ async function refuseQuoteJobPriceMismatch(
   budget: unknown,
   /** jobs.offered_to_helper_id: the quoter a quote-booked job is offered to. */
   offeredToHelperId?: string | null,
-): Promise<void> {
+): Promise<boolean> {
   const { data: links, error: linkErr } = await db
     .from("job_quote_requests").select("id").eq("job_id", jobId).limit(5);
   if (linkErr) {
@@ -316,7 +317,7 @@ async function refuseQuoteJobPriceMismatch(
     throw new PublicError("Could not check this job's agreed quote. Please try again in a moment.");
   }
   const ids = ((links ?? []) as Array<{ id: string }>).map((r) => r.id);
-  if (ids.length === 0) return;
+  if (ids.length === 0) return false;
   const { data: accepted, error: acceptedErr } = await db
     .from("job_quotes").select("price_cents").in("request_id", ids).eq("status", "accepted");
   if (acceptedErr) {
@@ -344,6 +345,8 @@ async function refuseQuoteJobPriceMismatch(
     console.error(`[create-payment] job ${jobId} budget ${budgetCents} != accepted quote price; refusing escrow`);
     throw new PublicError("This job's price doesn't match the quote you agreed, so it can't be paid for. Contact support.");
   }
+  // Q2116: true = a job linked to a quote request (the caller then checks the quoter's offer is still payable).
+  return true;
 }
 
 /**
@@ -643,7 +646,15 @@ serve(async (req) => {
       // future server path that writes jobs.budget: when an accepted quote is
       // linked to this job, round(budget * 100) must equal its price_cents.
       // FAIL CLOSED on an unreadable quote table, as the dispute read above.
-      await refuseQuoteJobPriceMismatch(supabaseAdmin, jobId, job.budget, job.offered_to_helper_id);
+      const quoteLinked = await refuseQuoteJobPriceMismatch(supabaseAdmin, jobId, job.budget, job.offered_to_helper_id);
+      // Q2116 (lh-money-escrow@28a5ed3d7#2): a job booked as a direct offer to its quoter is paid only while that
+      // offer can still be taken (job open, offer pending, start not passed). Paid after, nobody can be hired into it
+      // and the money would only come back by a cancel; refused here first, before any Stripe call.
+      const quotePayRefusal = quoteLinked ? quoteJobPayRefusal(job, Date.now()) : null;
+      if (quotePayRefusal) {
+        console.warn(`[create-payment] refusing escrow for quote job ${jobId}: status=${job.status} offer=${job.direct_offer_status}`);
+        throw new PublicError(quotePayRefusal);
+      }
 
       // ─── Where a cancelled checkout lands (Q1862) ───
       // Post a Job by default; the quote screens send their own request page.

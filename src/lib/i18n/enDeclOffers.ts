@@ -208,6 +208,8 @@ export const enDeclOffers = {
   "dof.card.opening": "Opening…",
   "dof.card.notNow": "Not now",
   "dof.card.notSaved": "No card was saved, so nothing happened yet.",
+  // DEC-077: Accept on a seller's offer or counter needs a card on file; the offer's card shows this step instead of a toast.
+  "dof.card.toAccept": "To accept, add a card first. It's charged only when you check out.",
   // DEC-051 (fix queue 1203, Q4-44): the price the buyer owes on a reserved item (an accepted offer, or Buy now).
   "dof.yo.yourPrice": "Your price: {amount}",
 } as const;

@@ -15,9 +15,14 @@ import { t } from "@/lib/i18n/language";
  * (with `itemId`, so the ask opens again after Stripe's page: afterCard.ts "bundle"), and on Buying for an open ask
  * with no card on file (no `itemId`: the member stays on Declutter). Nothing is charged by saving a card.
  */
-export function BundleCardStep({ body, itemId, bundleIds, note, onReturned, onCancel }: {
+export function BundleCardStep({ body, itemId, bundleIds, offerId, note, onReturned, onCancel }: {
   body: string;
   itemId?: string;
+  /**
+   * DEC-077: Accept on a seller's offer in Buying uses this same step. With `itemId` and `offerId`, the offer is
+   * remembered (afterCard.ts "answer") so Stripe's page brings the member back to that offer's card, Accept open again.
+   */
+  offerId?: string;
   /** The items ticked in the ask, remembered with it so they are ticked again after Stripe's page. */
   bundleIds?: string[];
   /** Said above the step's words (back from the card page with none saved). */
@@ -40,7 +45,8 @@ export function BundleCardStep({ body, itemId, bundleIds, note, onReturned, onCa
             setOpening(true);
             try {
               const url = await startCardSave();
-              if (itemId) rememberAfterCard(itemId, "bundle", undefined, undefined, bundleIds);
+              if (itemId && offerId) rememberAfterCard(itemId, "answer", undefined, undefined, undefined, offerId);
+              else if (itemId) rememberAfterCard(itemId, "bundle", undefined, undefined, bundleIds);
               await openExternalUrl(url, () => { setOpening(false); onReturned(); });
             } catch (err) {
               toast.error(declutterErrorMessage(err));

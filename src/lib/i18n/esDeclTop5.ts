@@ -15,6 +15,7 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.so.confirm": "Enviar oferta",
   "dt5.so.toast1": "Oferta enviada a 1 persona.",
   "dt5.so.toastN": "Oferta enviada a {n} personas.",
+  "dt5.so.noRoom": "Tu precio más bajo es {floor}, así que no queda espacio para un descuento. Para enviar una oferta, baja tu precio más bajo en Administrar anuncio.",
   "dt5.so.cardTag": "Oferta del vendedor",
   "dt5.so.cardWhy": "Usted guardó esto, así que el vendedor le envió un precio más bajo.",
   "dt5.ao.off": "Mandar una oferta más baja a quien lo guarde: apagado.",

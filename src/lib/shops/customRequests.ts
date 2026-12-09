@@ -45,6 +45,8 @@ export interface CustomRequest {
   quote_note: string | null;
   /** SHO-323 (20261206213618): the first day the shop can have it ready; null or missing on an older price. */
   ready_from?: string | null;
+  /** SHO-036 review (20261207112408): 'shop_closed' when the shop's close withdrew it; null or missing otherwise. */
+  closed_reason?: string | null;
   quoted_at: string | null;
   expires_at: string | null;
   created_at: string;

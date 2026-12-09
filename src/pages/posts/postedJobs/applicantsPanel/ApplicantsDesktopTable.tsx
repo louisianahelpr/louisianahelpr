@@ -1,6 +1,8 @@
 import { TopHelprChip } from "@/components/profile/TopHelprChip";
 import { ApplicantSuggestedTime } from "./ApplicantSuggestedTime";
+import { ApplicantNote } from "./ApplicantNote";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowUp, MapPin, Sparkles, Star } from "lucide-react";
 import { ApplicantMoreMenu } from "./ApplicantMoreMenu";
 import UserAvatar from "@/components/UserAvatar";
@@ -140,11 +142,11 @@ export function ApplicantsDesktopTable({
                       </span>
                     )}
                     <div className="flex items-start gap-2.5">
-                      <a href={memberProfilePath(app.helper_id)} aria-label={`View ${helperName}'s profile`} className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full">
+                      <Link to={memberProfilePath(app.helper_id)} aria-label={`View ${helperName}'s profile`} className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full">
                         <UserAvatar userId={app.helper_id} src={app.profiles?.avatar_url} name={helperName} initials={helperInitialsFrom(helperName)} pixelSize={44} aria-hidden className="h-full w-full" fallbackClassName="text-ds-14 ring-0" />
-                      </a>
+                      </Link>
                       <div className="min-w-0">
-                        <a href={memberProfilePath(app.helper_id)} title={helperName} className="block truncate text-ds-15 font-bold hover:text-primary">{helperName}</a>
+                        <Link to={memberProfilePath(app.helper_id)} title={helperName} className="block truncate text-ds-15 font-bold hover:text-primary">{helperName}</Link>
                         <span
                           className="flex items-center gap-1 text-ds-12 text-muted-foreground"
                           title={reviews > 0 ? `${(app.avgRating ?? 0).toFixed(1)} from ${reviews} public review${reviews === 1 ? "" : "s"}. A new review shows once both sides have reviewed, or after 14 days.` : undefined}
@@ -182,7 +184,7 @@ export function ApplicantsDesktopTable({
                         This note was hidden — it looked like contact or payment details. Keep the conversation on Helpr so your payment stays protected.
                       </p>
                     ) : app.message ? (
-                      <p className="line-clamp-3 text-ds-13 leading-snug">{app.message}</p>
+                      <ApplicantNote message={app.message} clampClass="line-clamp-3" className="text-ds-13 leading-snug" />
                     ) : (
                       <span className="text-muted-foreground">No note</span>
                     )}

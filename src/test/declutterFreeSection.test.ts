@@ -54,7 +54,8 @@ describe("the Declutter Free section", () => {
     // 11-11 (20261112023602, b1f): restated again so the reserved notice says who accepted; the free claim is kept.
     // 12-03 (20261203173255, fix queue 1203 Q1-05 DEC-124): restated with the buyer told the fee-included price; the free claim is kept.
     // 12-03 (20261204001900, fix queue 1203 Q5-143 FTU-1335): restated so the giver's own fallback pick sends the giver nothing; the free claim is kept.
-    expect(newestFunction("declutter_take_item").file).toContain("20261204001900_declutter_free_pick_fallback_notices.sql");
+    // 12-08 (20261208001000, fix queue 1203 Q4-10 DEC-127): restated so a test account never takes a real member's item; the free claim is kept.
+    expect(newestFunction("declutter_take_item").file).toContain("20261208001000_declutter_test_accounts_off_real_items.sql");
     // declutter_checkout_free: restated by #26 (20261028204431, its notice line), #37 (20261028223036, its seller link)
     // and the ways the giver ticked (20261028235247_declutter_handover_choices.sql: handover_not_offered).
     // Then D-NEW14 porch places (20261030164712: porch_place_needed and the frozen place, insertion only).

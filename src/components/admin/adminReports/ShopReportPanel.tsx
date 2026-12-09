@@ -88,7 +88,8 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
         <p className="font-semibold">{isItem ? "This item is already off the shop." : "This shop is already hidden."}</p>
       )}
       <div className="flex flex-wrap gap-2">
-        {shop && (
+        {/* SHO-444: a hidden shop's page is not found for an admin too (shop_visible_to has no admin branch). */}
+        {shop && !shop.shop_hidden && (
           <Button size="sm" variant="outline" asChild>
             <Link to={`/shops/${shop.shop_id}`}>View Shop</Link>
           </Button>

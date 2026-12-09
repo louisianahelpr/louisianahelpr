@@ -4,7 +4,7 @@
  * next-step line does: "... · by Mon 8:00 AM" (Louisiana time), or for the review window "... · 23h 0m left".
  * Inventory: the Helpr's confirm-due row and the poster's approve row, the two clocks the audit named.
  *
- * @mutate src/pages/home/homeDashboard/needsYouTodos.ts | ?? todoTask(j, "poster", line, now, { pendingApplicants: n }), | ?? line.detail,
+ * @mutate src/pages/home/homeDashboard/needsYouTodos.ts | ?? todoTask(j, "poster", line, now, { pendingApplicants: n }, i.helperNames), | ?? line.detail,
  * @mutate src/pages/home/homeDashboard/needsYouTodos.ts | tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })), | tr("todo.onTheWayTask") : line.detail),
  * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |   if (!step \|\| step.who !== "you") return withTodoBy(line.detail, line, now); |   if (!step) return withTodoBy(line.detail, line, now);
  * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |   return step.by ? `${step.text} · ${step.by}` : withTodoBy(step.text, { deadline: line.deadline }, now); |   return withTodoBy(line.detail, line, now);
@@ -46,9 +46,22 @@ describe("A3-17: Home's tasks say by when", () => {
   });
 
   // A3-17 rest (B137): the task is the job page's next step (jobNextStep), not the card's second wording of it.
-  it("the poster's approve task reads the job page's step: Approve your Helpr's work, with the window left", () => {
+  // V-077 (fix queue Q3-05 review): the job's name is in the bold line, so two approve rows never read the same.
+  it("the poster's approve task names the job: Approve your Helpr's work on <job>, with the window left", () => {
     const done = job({ customer_id: "me", status: "in_progress", helper_arrived_at: "2054-11-07T19:00:00Z", helper_completed_at: "2054-11-07T21:00:00Z" } as Partial<Job>);
-    expect(deriveNeedsYouTodos({ ...none, postedJobs: [done] }, NOW).map((t) => t.title)).toEqual(["Approve your Helpr's work · 23h 0m left"]);
+    expect(deriveNeedsYouTodos({ ...none, postedJobs: [done] }, NOW).map((t) => t.title)).toEqual(["Approve your Helpr's work on Haul off an old couch · 23h 0m left"]);
+  });
+
+  // V-077 moved the approve row onto its own words, so the job page's step words are pinned on another poster step here.
+  it("the poster's confirm-still-on task reads the job page's step with its own by-when", () => {
+    const due = job({ customer_id: "me", helper_id: "h", poster_confirmed_at: null } as Partial<Job>);
+    expect(deriveNeedsYouTodos({ ...none, postedJobs: [due] }, NOW).map((t) => t.title)).toEqual(["Confirm the job is still on · by Sun 10:00 AM"]);
+  });
+
+  it("todoTask reads the job page's step words, not the status line's, when the step is the member's own", () => {
+    const done = job({ customer_id: "me", status: "in_progress", helper_arrived_at: "2054-11-07T19:00:00Z", helper_completed_at: "2054-11-07T21:00:00Z" } as Partial<Job>);
+    const line = { id: "x", detail: "Approve & release pay", deadline: null } as unknown as Parameters<typeof todoTask>[2];
+    expect(todoTask(done, "poster", line, NOW)).toBe("Approve your Helpr's work");
   });
 
   it("a step that is not the member's own keeps the status line's words (todoTask)", () => {

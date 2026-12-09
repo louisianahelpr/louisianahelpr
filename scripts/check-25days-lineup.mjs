@@ -60,6 +60,18 @@ const NOTE_PARENS = [
   // (the page never says which day a brand is on), never the prize.
   // Tue 2026-12-01 4:56 PM (tab9-1201): ". ALL 12 placed: Days 3, 6, 7, ... (one bundle on each day)." is the same note.
   /\.\s*(?:all \d+ )?placed:.*$/gi,
+  // FTU-1477 (audit 12-3): winner counts and "per day" notes are planning notes, never the prize ("(one per winner;
+  // 6 winners)", "(one per day)", "(one each day)", "(one set each day)", "(ships to winner)").
+  /\s*\(one (?:per|each|set each) [^)]*\)/gi,
+  /\s*\(\d+ winners?\)/gi,
+  /;\s*\d+ winners/gi,
+  /\s*\(ships to winner[^)]*\)/gi,
+  /;\s*ships straight to the winner/gi,
+  // FTU-1469 sync 12-7: "(Day 13 set: PENDING, one set or two)" and "- Day 14" name a day or a pending count.
+  /\s*\(Day \d+ set:[^)]*\)/gi,
+  /\s*-\s*Day \d+$/gi,
+  // A handover note whose closing bracket the tracker lost ("certificate for 1 free pair (mailed to us").
+  /\s*\(mailed to us\)?$/gi,
   // A street address inside a parenthetical ("(New Orleans, 1152 Camp St)" -> "(New Orleans)"): the town is enough.
   /,\s*\d+ [A-Z][\w.]*(?: [A-Z][\w.]*)*(?=\))/g,
 ];

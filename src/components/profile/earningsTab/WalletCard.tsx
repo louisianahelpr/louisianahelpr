@@ -1,18 +1,14 @@
-import { Wallet, RefreshCw, Clock, Banknote, Zap } from "lucide-react";
+import { Wallet, RefreshCw, Clock, Banknote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { formatCents } from "./earningsTabHelpers";
-import { TIER_PERKS } from "@/lib/subscriptionTiers";
-import {
-  instantPayoutFeeLabel,
-  instantPayoutMinLabel,
-  INSTANT_PAYOUT_MIN_CENTS,
-} from "@/lib/instantPayoutFee";
 import type { StripePayoutData } from "./types";
 import type { PayoutAccountState } from "@/components/payouts/payoutAccountState";
 import { getLang } from "@/lib/i18n/currentLang";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
+import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../../supabase/functions/_shared/escrowTiming";
+import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
 
 /**
  * A3-89 (lead 11-01): with no instant cash-out the Wallet said "$40.00 ready to pay out" with no button and no date.
@@ -20,7 +16,8 @@ import "@/lib/i18n/enMoneyPages";
  * payouts.schedule.interval "daily"), so an available balance goes to the bank on its own. The line says when:
  *   - a payout already on its way (Stripe's own pending / in_transit payout): its arrival date, exactly;
  *   - otherwise: "usually by" two business days from today (Stripe's standard US arrival for a daily payout).
- * "ready to pay out" stays only where something can be tapped (the instant tile is drawn).
+ * FTU-1376: memberships are retired (owner 11-04), so the instant cash-out tile, its plan chip and its upgrade tap are
+ * gone; every payout goes on the standard schedule.
  */
 const dayWords = (d: Date) => d.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
 export function twoBusinessDaysFrom(now: Date): Date {
@@ -32,9 +29,10 @@ export function twoBusinessDaysFrom(now: Date): Date {
   }
   return d;
 }
-export function availableLine(stripeData: StripePayoutData, instantTileShown: boolean, now: Date = new Date()): string {
-  if (instantTileShown) return tr("mny.w.ready");
+export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false): string {
   if (!stripeData.payouts_enabled) return tr("mny.w.afterSetup");
+  // FTU-1344: a payout the bank refused is open, so nothing goes "on its own" until the bank is fixed.
+  if (openFailure) return tr("mny.w.heldBank");
   const onWay = stripeData.payouts
     .filter((p) => p.status === "pending" || p.status === "in_transit")
     .sort((a, b) => a.arrival_date - b.arrival_date)[0];
@@ -51,16 +49,7 @@ interface WalletCardProps {
   refreshing: boolean;
   availableTotal: number;
   pendingTotal: number;
-  canUseInstantPayout: boolean;
-  /**
-   * Roadmap F4a: false while memberships are off. The instant cash-out tile is
-   * then not rendered at all (no upgrade chip, no upgrade sheet): funds pay
-   * out on the standard schedule.
-   */
-  instantOffered: boolean;
   onRefresh: () => void;
-  onCashOut: () => void;
-  onUpgrade: () => void;
   /** FTU-0672: scrolls to the payout account so the not-enabled line can be acted on. */
   onFinishSetup?: () => void;
   /**
@@ -68,6 +57,8 @@ interface WalletCardProps {
    * says. Null while unknown: the line stays "One more step".
    */
   accountState?: PayoutAccountState | null;
+  /** FTU-1344: an open bank payout failure (useOpenPayoutFailures), so the Available line never promises a payout. */
+  openPayoutFailure?: boolean;
 }
 
 export function WalletCard({
@@ -75,18 +66,12 @@ export function WalletCard({
   refreshing,
   availableTotal,
   pendingTotal,
-  canUseInstantPayout,
-  instantOffered,
   onRefresh,
-  onCashOut,
-  onUpgrade,
   onFinishSetup,
   accountState,
+  openPayoutFailure = false,
 }: WalletCardProps) {
-  // The instant tile below draws only with memberships on and an instant balance; the Available line says what
-  // happens without it (A3-89).
   const { t } = useLanguage();
-  const instantTileShown = instantOffered && (stripeData.instant_available ?? []).reduce((t, b) => t + b.amount, 0) > 0;
   return (
     <div className="rounded-2xl liquid-glass p-card">
       <div className="flex items-center justify-between mb-3">
@@ -138,10 +123,19 @@ export function WalletCard({
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--burnt-sienna))" }}>
               {t("mny.w.owed", { amount: formatCents(Math.abs(availableTotal)) })}
             </p>
-          ) : availableTotal === 0 && !instantTileShown ? null : (
-            // Audit 11-30 #93: at $0 there is nothing to send, so no payout day is promised for it.
-            <p className="font-sans mt-1 text-ds-12" data-testid="wallet-available-line" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {availableLine(stripeData, instantTileShown)}
+          ) : availableTotal === 0 ? (
+            // Audit 11-30 #93: at $0 there is nothing to send, so no payout day is promised for it. FTU-0669: the
+            // caption still says what this figure is.
+            <p className="font-sans mt-1 text-ds-12" data-testid="wallet-available-zero" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+              {t("mny.w.nothingWaiting")}
+            </p>
+          ) : (
+            <p
+              className="font-sans mt-1 text-ds-12"
+              data-testid="wallet-available-line"
+              style={{ color: openPayoutFailure && stripeData.payouts_enabled ? "hsl(var(--burnt-sienna))" : "hsl(var(--olivewood) / 0.8)" }}
+            >
+              {availableLine(stripeData, new Date(), openPayoutFailure)}
             </p>
           )}
         </div>
@@ -163,6 +157,13 @@ export function WalletCard({
         )}
       </div>
 
+      {/* FTU-0669 / FTU-1359: one quiet line on how the three amounts relate, from the real payout timing. */}
+      {stripeData.payouts_enabled && (
+        <p className="mt-2 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-wallet-how-paid="">
+          {t("mny.w.howPaid", { n: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, bankDays: STANDARD_PAYOUT_WINDOW_DAYS })}
+        </p>
+      )}
+
       {/* THE "Released, on its way" ROW MOVED TO <EarningsSummaryCard /> on
           2026-09-06, and it is not coming back here. This card does not mount
           until Stripe is connected (see the note above the props), so stating
@@ -173,72 +174,6 @@ export function WalletCard({
           What stays here is Stripe's own two balances, and only those: a
           figure inside a card headed "Wallet · LIVE" must be one Stripe would
           agree with. */}
-
-      {(() => {
-        // Same reason as Available above: Stripe reports raw cents and this
-        // bucket can go negative too. `<= 0` already hides the card, but the
-        // clamp keeps the figure from ever being rendered as negative money if
-        // that guard is ever loosened.
-        const instantAvailable = Math.max(
-          0,
-          (stripeData.instant_available ?? []).reduce((s, b) => s + b.amount, 0),
-        );
-        if (!instantOffered || instantAvailable <= 0) return null;
-        // Subscribed helpers still can't cash out below the minimum — a flat 3%
-        // doesn't clear Stripe's per-instant-payout cost on tiny balances. Their
-        // funds pay out free on the standard schedule; instant unlocks at the
-        // threshold. Mirrors the server-side gate in instant-payout/index.ts.
-        const belowMin = canUseInstantPayout && instantAvailable < INSTANT_PAYOUT_MIN_CENTS;
-        const subCopy = !canUseInstantPayout
-          ? t("mny.w.subscribe")
-          : belowMin
-          ? t("mny.w.belowMin", { min: instantPayoutMinLabel() })
-          : `~30 min · ${instantPayoutFeeLabel()}`;
-        return (
-          <div className="mt-3 rounded-ds-md border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 p-3 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              {/* flex-wrap + nowrap on the label: at 320px "Instant cash out"
-                  was breaking across THREE lines ("Instant / cash / out") to
-                  make room for the BASIC chip beside it, which also dropped
-                  the Zap icon off the row. The words now stay intact and the
-                  chip moves to its own line instead. */}
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <Zap className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span className="text-ds-11 font-semibold text-foreground whitespace-nowrap">{t("mny.w.instant")}</span>
-                {!canUseInstantPayout && (
-                  <span
-                    className="text-ds-9 font-bold uppercase tracking-wider px-1 py-0.5 rounded-full"
-                    style={{
-                      background: "hsl(var(--burnt-sienna) / 0.14)",
-                      color: "hsl(var(--burnt-sienna))",
-                      letterSpacing: "0.06em",
-                    }}
-                  >
-                    {/* Basic is the cheapest tier that unlocks instant
-                        payouts (TIER_PERKS.basic) — the chip names the real
-                        gate, matching the paywall sheet. */}
-                    {TIER_PERKS.basic.name}
-                  </span>
-                )}
-              </div>
-              <p className="text-ds-15 font-bold text-foreground">{formatCents(instantAvailable)}</p>
-              <p className="text-muted-foreground text-ds-11">{subCopy}</p>
-            </div>
-            <Button
-              size="sm"
-              disabled={belowMin}
-              onClick={() => {
-                if (belowMin) return;
-                if (canUseInstantPayout) onCashOut();
-                else onUpgrade();
-              }}
-              className="h-8 text-ds-11 gap-1.5 shrink-0"
-            >
-              <Zap className="w-3.5 h-3.5" /> {t("mny.w.cashOut")}
-            </Button>
-          </div>
-        );
-      })()}
 
       {/* FTU-0672: the payout card's words ("One more step"), and a way to do it from here. FTU-1338 / JOB-324: while
           Stripe checks the bank or reviews the account there is nothing to do, so the line is quiet and has no button. */}

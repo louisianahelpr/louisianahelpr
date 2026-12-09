@@ -4,9 +4,9 @@
  * live; a job waiting on someone else names who.
  *
  * @mutate src/pages/home/homeDashboard/nextUpStates.ts | j.status === "in_progress" && !submissionAwaitingPoster(j) && !jobIsOverdue(j) && !continueDayAhead( | j.status === "in_progress" && !submissionAwaitingPoster(j) && !continueDayAhead(
- * @mutate src/pages/home/homeDashboard/nextUpStates.ts |       label: who ? `Waiting on ${who}` : "Waiting on a reply", |       label: "Waiting",
+ * @mutate src/pages/home/homeDashboard/nextUpStates.ts |       label: who ? t("home.wait.on", { name: who }) : t("home.wait.reply"), |       label: "Waiting",
  * @mutate src/pages/home/homeDashboard/nextUpStates.ts |   ].sort((x, y) => (y.sort > x.sort ? 1 : y.sort < x.sort ? -1 : 0)); |   ];
- * @mutate src/pages/home/homeDashboard/nextUpStates.ts |       label: j.helper_id ? `Waiting on ${firstOf(hiredName(j, helperNames)) ?? "your Helpr"}` : "Waiting on Helprs", |       label: j.helper_id ? "Waiting on your Helpr" : "Waiting on Helprs",
+ * @mutate src/pages/home/homeDashboard/nextUpStates.ts |       label: j.helper_id ? t("home.wait.on", { name: firstOf(hiredName(j, helperNames)) ?? t("home.wait.yourHelpr") }) : t("home.wait.helprs"), |       label: j.helper_id ? t("home.wait.on", { name: t("home.wait.yourHelpr") }) : t("home.wait.helprs"),
  * @mutate src/pages/home/homeDashboard/nextUpStates.ts |       detail: posterStatusLine(j, n, new Date(), undefined, false, hiredName(j, helperNames)).detail, |       detail: posterStatusLine(j, n).detail,
  * @mutate src/pages/home/homeDashboard/nextUpStates.ts |         ?? posterStatusLine(j, 0, new Date(), undefined, false, hiredName(j, helperNames)).detail, |         ?? posterStatusLine(j).detail,
  */
@@ -59,7 +59,7 @@ describe("Waiting (board 83)", () => {
     const w = deriveWaiting([], {}, [{ ...app({}, { id: "o1", status: "open" }), posterName: "Travis Boudreaux" }]);
     expect(w?.label).toBe("Waiting on Travis");
     expect(w?.title).toBe("You applied · Mow the lawn");
-    expect(w?.detail).toBe("Travis hasn't replied yet");
+    expect(w?.detail).toBe("Waiting for Travis to pick a Helpr");
   });
 
   it("an open job of mine with no applicants waits on Helprs, in the card's own words", () => {

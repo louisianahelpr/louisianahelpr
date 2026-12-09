@@ -101,7 +101,15 @@ describe("guide Q&A in the HTML a crawler reads", () => {
       const main = /<main id="seo-page"[\s\S]*?<\/main>/.exec(doc)?.[0] ?? "";
       expect(main).toContain('id="guide-qa"');
       const qa = pairs(sec);
-      expect(qa.length).toBeGreaterThanOrEqual(slug.endsWith("-friday") || slug === "cyber-monday" ? 2 : 3);
+      if (slug === "cyber-monday" && qa.length === 1) {
+        // Holiday Deals has no "When is" question; its "When do the store sales end?" asks only while a big store sale
+        // runs (dealsDayQa). From Dec 7 every one has ended (their own end days), so one question is left, and it must
+        // be the page's own and name no big store sale.
+        expect(qa[0].q).toBe("What holiday deals are on this page?");
+        expect(qa[0].a).not.toMatch(/big store sale/);
+      } else {
+        expect(qa.length).toBeGreaterThanOrEqual(slug.endsWith("-friday") || slug === "cyber-monday" ? 2 : 3);
+      }
       expect(qa.length).toBeLessThanOrEqual(5);
       const text = decode(sec);
       expect(text).toContain(`Updated ${shortDate(GUIDE_UPDATED[slug].day)}`);

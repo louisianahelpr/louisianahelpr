@@ -104,7 +104,7 @@ describe("ShopSocialPagesFields", () => {
         onChange={() => undefined}
       />,
     );
-    expect(screen.getByRole("group", { name: enShopsBrowse["shb.social.title"] })).toBeTruthy();
+    expect(screen.getByRole("group", { name: `${enShopsBrowse["shb.social.title"]} (optional)` })).toBeTruthy();
     const ig = screen.getByLabelText("Instagram") as HTMLInputElement;
     expect(ig.value).toBe("@yourshop");
     expect(ig.placeholder).toBe("@yourshop");
@@ -119,7 +119,7 @@ describe("ShopSocialPagesFields", () => {
     setLang("es");
     await ensureLangLoaded();
     render(<ShopSocialPagesFields values={{ instagram: "", facebook: "", tiktok: "" }} errors={{}} onChange={() => undefined} />);
-    expect(screen.getByRole("group", { name: "Redes sociales" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Redes sociales (opcional)" })).toBeTruthy();
     expect((screen.getByLabelText("Instagram") as HTMLInputElement).placeholder).toBe("@tutienda");
     expect((screen.getByLabelText("Facebook") as HTMLInputElement).placeholder).toBe("facebook.com/tutienda");
   });

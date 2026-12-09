@@ -1,5 +1,5 @@
 import { Apple } from "lucide-react";
-import { Suspense, useEffect } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import HelprMark from "@/components/HelprMark";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -13,6 +13,9 @@ import { useGuestSpanish } from "@/components/landing/useGuestSpanish";
 // F260q (owner 11-11): the English / Español switch for signed-out visitors, in its own chunk so the landing's first
 // paint carries none of the i18n modules (the footer is below the fold).
 const LanguageToggle = optionalLazy(() => import("@/components/LanguageToggle").then((m) => ({ default: m.LanguageToggle })), "LanguageToggle");
+
+// SHO-019: is Shops open to everyone? Its own chunk, asked only once the footer is near the screen (never first paint).
+const FooterShopsCheck = optionalLazy(() => import("@/components/FooterShopsCheck"), "FooterShopsCheck");
 
 // Inline Facebook glyph — lucide-react v1.x removed brand icons including
 // `Facebook`. Inlining the standard "f" mark keeps the social link working
@@ -105,6 +108,21 @@ const Footer = (_props: { landing?: boolean } = {}) => {
      module, so warming /legal leaves the other three free. */
   useEffect(() => prefetchRoutesWhenIdle(["/legal", "/help"]), []);
 
+  // SHO-019: the tagline and Explore name Shops once it is open to everyone; until that is known they read as before.
+  const footer = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+  const [shopsOpen, setShopsOpen] = useState(false);
+  const onShopsOpen = useCallback(() => setShopsOpen(true), []);
+  useEffect(() => {
+    const el = footer.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setNear(true);
+    }, { rootMargin: "400px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [user]);
+
   // NO footer on any signed-in screen (owner, 2026-10-06, a footer under the
   // signed-in /payment-success page). Decided here, in the one component, so
   // every shell that mounts it (AuthShell, PublicLayout) follows; the hooks
@@ -114,6 +132,7 @@ const Footer = (_props: { landing?: boolean } = {}) => {
   return (
   <footer
     data-site-footer=""
+    ref={footer}
     className="px-5 sm:px-8 lg:px-12 relative border-t border-[hsl(var(--olivewood))]/15"
     style={{
       backgroundColor: "rgba(255, 255, 255, 0.08)",
@@ -122,6 +141,11 @@ const Footer = (_props: { landing?: boolean } = {}) => {
       color: "hsl(var(--olivewood))",
     }}
   >
+    {near && (
+      <Suspense fallback={null}>
+        <FooterShopsCheck onOpen={onShopsOpen} />
+      </Suspense>
+    )}
     {/* Design audit 11-17 #16: every public page's footer sits on the same 72rem column as its content (it was the
         landing's only, so at 1440 the footer started at 48 px and the page at 144 px). */}
     <div className="page-measure max-w-6xl pt-6 md:pt-8 pb-2">
@@ -148,8 +172,8 @@ const Footer = (_props: { landing?: boolean } = {}) => {
               into two short lines instead of one long one that pushes the
               link columns around. */}
           <p className="text-ds-13 text-[hsl(var(--olivewood))]/80 max-w-xs leading-relaxed">
-            {/* L036 (landing audit 11-09): only the sections open today (Shops and Homes are Coming soon). */}
-            {w("footer.taglineLead", "Jobs and Declutter")}
+            {/* L036 (landing audit 11-09): only the sections open today. SHO-019: Shops joins once it is open to everyone. */}
+            {shopsOpen ? w("footer.taglineLeadShops", "Jobs, Declutter and Shops") : w("footer.taglineLead", "Jobs and Declutter")}
             <br />
             {w("footer.taglineTail", "for Louisiana.")}
           </p>
@@ -202,6 +226,13 @@ const Footer = (_props: { landing?: boolean } = {}) => {
                 Declutter
               </Link>
             </li>
+            {shopsOpen && (
+              <li>
+                <Link to="/shops" className={FOOTER_LINK}>
+                  {w("footer.shops", "Shops")}
+                </Link>
+              </li>
+            )}
             <li>
               {/* L035 (landing audit 11-09): the Helpr directory (open to guests, F071) had no link from the landing or
                   the footer. */}
@@ -291,9 +322,30 @@ const Footer = (_props: { landing?: boolean } = {}) => {
           </ul>
         </div>
 
-        {/* Follow — App Store icon (download) + Facebook + Instagram (socials).
-            Compact squircle chips, one row. */}
+        {/* FTU-0045 (fix queue Q3-34): the App Store link has its own group, "Get the app", with words on it (an
+            Apple glyph alone among the socials read as one more social icon). Follow keeps Facebook and Instagram. */}
         <div className="min-[620px]:col-span-3">
+          {APP_STORE_LISTING_LIVE && (
+            <>
+              <h2
+                className="text-ds-11 font-semibold mb-3 uppercase tracking-[0.18em]"
+                style={{ color: "hsl(var(--muted-foreground))" }}
+              >
+                {w("footer.getApp", "Get the app")}
+              </h2>
+              <a
+                href={APP_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-footer-app-store=""
+                className="mb-5 inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[hsl(var(--olivewood))] px-4 text-ds-13 font-semibold text-[hsl(var(--parchment))] shadow-sm transition-all duration-300 ease-out hover:brightness-110"
+              >
+                <Apple className="h-[18px] w-[18px] shrink-0" fill="currentColor" aria-hidden />
+                {w("footer.appStoreTitle", "Download on the App Store")}
+                <span className="sr-only">{w("footer.newTab", " (opens in a new tab)")}</span>
+              </a>
+            </>
+          )}
           <h2
             className="text-ds-11 font-semibold mb-3 uppercase tracking-[0.18em]"
             style={{ color: "hsl(var(--muted-foreground))" }}
@@ -309,22 +361,8 @@ const Footer = (_props: { landing?: boolean } = {}) => {
               the circles `rounded-full` implies. Height was never the problem —
               width was being taken away. */}
           <div className="flex items-center gap-2.5">
-            {/* The App Store chip was hidden while the listing 404'd (owner,
-                2026-10-04, Q1124); it is back since Apple released 1.0.4 on
-                2026-11-19 (Q1289). Facebook and Instagram are both real,
-                clickable accounts. */}
-            {APP_STORE_LISTING_LIVE && (
-              <a
-                href={APP_STORE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--olivewood))] text-[hsl(var(--parchment))] shadow-sm transition-all duration-300 ease-out hover:brightness-110"
-                aria-label={w("footer.appStore", "Download Helpr on the App Store (opens in a new tab)")}
-                title={w("footer.appStoreTitle", "Download on the App Store")}
-              >
-                <Apple className="h-[18px] w-[18px]" fill="currentColor" />
-              </a>
-            )}
+            {/* Facebook and Instagram are both real, clickable accounts. The App Store link (hidden while the listing
+                404'd, Q1124; back since 1.0.4, Q1289) is the "Get the app" group above. */}
             <a
               href={FACEBOOK_URL}
               target="_blank"

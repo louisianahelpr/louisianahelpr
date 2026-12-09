@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, DollarSign, History, Image, LifeBuoy, MessageSquare } from "lucide-react";
+import { AlertTriangle, Camera, CheckCircle2, DollarSign, History, Image, LifeBuoy, MessageSquare } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -50,6 +53,8 @@ export function DisputedStep(ctx: PosterStepCtx) {
   // they did not have. See posterDisputeControls.ts.
   const { disputeStatus, awaitingAdmin, showDeadline, canResolve, canEscalate, consequenceText, policyText } =
     posterDisputeControls(job, userId);
+  const isDisputer = !!job.disputed_by && job.disputed_by === userId;
+  const { t } = useLanguage();
   const hasProof = (job.proof_before_urls?.length ?? 0) > 0 || (job.proof_after_urls?.length ?? 0) > 0;
 
   const header = (
@@ -71,6 +76,12 @@ export function DisputedStep(ctx: PosterStepCtx) {
           </p>
         )}
         {job.dispute_reason && <p className="text-ds-11 text-muted-foreground mt-1">"{job.dispute_reason}"</p>}
+        {/* JOB-456: the poster who did not file adds their side and photos in the dispute itself. */}
+        {!isDisputer && disputeStatus !== "resolved" && (
+          <Button type="button" size="sm" variant="ghost" className="mt-1 -ml-3 gap-1.5" onClick={() => onViewDispute(job)}>
+            <Camera className="w-4 h-4" aria-hidden /> {t("jw.dispute.addSideAndPhotos")}
+          </Button>
+        )}
         {job.dispute_helper_response && (
           <div className="mt-2 p-2 rounded bg-muted/50">
             <p className="text-ds-10 text-muted-foreground font-medium">Helpr's response:</p>

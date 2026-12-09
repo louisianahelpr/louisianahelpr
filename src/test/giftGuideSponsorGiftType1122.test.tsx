@@ -2,7 +2,8 @@
  * Gift guides consistency audit 1122 (#7, #8, #9, #10), data and image fixes on the 25 Days sponsors guide and the
  * Small Business Saturday cards:
  *   - #9 (owner 2026-11-22, "Show the gift type"): every sponsors-guide row with no price shows ONE short gift-type label
- *     ("Gift card", "Experience", "Session", "Gift set", "Product") in the price slot, in the price's own style
+ *     ("Gift card", "Experience", "Photo session", "Classes", "Wellness sessions", "Gift set", "Product", shown through
+ *     G.sponsorPrizeType since fix queue 1203 Q3-11 V-544) in the price slot, in the price's own style
  *     (src/content/giftGuideSponsorGiftTypes.ts); a row with a price keeps its price; no grey gift line; no other guide
  *     shows a label; the map names exactly the rows with no price (both ways).
  *   - #10, superseded by walk 12-1 #170 (owner 11-24: the website does not link to /25days, Facebook only): a sponsor
@@ -65,7 +66,7 @@ describe("25 Days sponsors guide: the gift type in the price slot (owner 11-22)"
     expect(c.querySelector("[data-gift-sponsor-gift]")).toBeNull();
     // "The Fois" showed nothing at all before (audit #9); it gets its label too.
     const fois = [...c.querySelectorAll<HTMLAnchorElement>("a[data-gift-title-link]")].find((a) => a.querySelector(".gg-nm-name")?.textContent === "The Fois")!;
-    expect(fois.querySelector("[data-gift-type]")?.textContent).toBe("Product");
+    expect(fois.querySelector("[data-gift-type]")?.textContent).toBe("One of their products"); // V-544 (fix queue 1203 Q3-11): the type "Product" reads as words
   });
 
   it("shows no label on any other guide", () => {

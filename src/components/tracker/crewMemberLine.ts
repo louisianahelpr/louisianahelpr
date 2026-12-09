@@ -17,7 +17,7 @@ import { crewMemberStep, type CrewSlot } from "@/lib/crewLifecycle";
 export { withCrewSlotStamps } from "@/lib/crewLifecycle";
 
 export function crewMemberLine(
-  slot: Pick<CrewSlot, "helper_confirmed_at" | "helper_on_the_way_at" | "helper_arrived_at" | "poster_confirmed_arrival_at" | "helper_completed_at"> & { poster_confirmed_completion_at?: string | null } | null | undefined,
+  slot: Pick<CrewSlot, "helper_confirmed_at" | "helper_on_the_way_at" | "helper_arrived_at" | "poster_confirmed_arrival_at" | "helper_completed_at"> & { poster_confirmed_completion_at?: string | null; helper_arrival_verified_at?: string | null } | null | undefined,
   jobStatus: string | null | undefined,
   posterFirst: string | null | undefined,
   /** Walk 3 (12-01): the job's day has passed (jobIsOverdue). Before arriving, the tracker's own line then stands: it is

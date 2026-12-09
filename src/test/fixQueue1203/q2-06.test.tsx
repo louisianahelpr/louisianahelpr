@@ -148,7 +148,7 @@ describe("SHO-045: what buyers can do", () => {
     expect(screen.getByRole("checkbox", { name: /Buy from your price list/ })).toBeTruthy();
     expect(screen.getByText(enShopsBrowse["shb.edit.sellingHint"]).textContent).toMatch(/a service or rental at a set price/);
     expect(screen.getByRole("checkbox", { name: /Ask you for something custom/ })).toBeTruthy();
-    expect(screen.getByText(enShopsBrowse["shb.edit.quotesHint"]).textContent).toContain("on your Shop tab");
+    expect(screen.getByText(enShopsBrowse["shb.edit.quotesServicesHint"]).textContent).toContain("on your Shop tab");
     const { SHOPS_ERROR_COPY } = await import("@/lib/shops/errors");
     expect(Object.values(SHOPS_ERROR_COPY).filter((m) => m.includes("What your shop offers"))).toEqual([]);
     expect(SHOPS_ERROR_COPY.shop_not_selling).toBe("Turn on 'Buy from your price list' for your shop first (Edit my shop, What buyers can do).");
@@ -202,7 +202,7 @@ describe("SHO-041: Shops strikes and a hidden shop", () => {
     expect((await screen.findByTestId("shop-faqs-locked")).textContent).toBe(enShopsBrowse["shb.edit.lockedHidden"]);
     expect((screen.getByRole("button", { name: "Close my shop" }) as HTMLButtonElement).disabled).toBe(true);
     // Name, About, town and hours still save (the server lets them).
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and pies." } });
     await waitFor(() => expect((screen.getByRole("button", { name: "Save my shop" }) as HTMLButtonElement).disabled).toBe(false));
   });
 
@@ -221,7 +221,7 @@ describe("SHO-041: Shops strikes and a hidden shop", () => {
     await ready();
     expect(screen.queryByTestId("shop-social-locked")).toBeNull();
     fireEvent.change(document.getElementById("shop-instagram") as HTMLInputElement, { target: { value: "@bayoubakes" } });
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and pies." } });
     api.fetchShop.mockResolvedValue(page({ hidden: true, hidden_reason: "Selling alcohol." }));
     await act(async () => { await qc.invalidateQueries({ queryKey: ["shops", "page"] }); });
     await screen.findByTestId("shop-social-locked");
@@ -280,12 +280,12 @@ describe("SHO-046: a filled form asks before any way out", () => {
     renderEdit();
     await ready();
     expect(leaveIsGuarded("/home")).toBe(false);
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and pies." } });
     fireEvent.click(screen.getByRole("link", { name: "Messages link" }));
     expect(await screen.findByText("Leave without saving?")).toBeTruthy();
     expect(screen.queryByText("Messages page")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
-    await waitFor(() => expect(screen.queryByText("Leave without saving?")).toBeNull());
+    expect(screen.queryByText("Leave without saving?")).toBeNull(); // closes in the same tick as the tap (it was on screen just before)
     let guarded = false;
     act(() => { guarded = leaveIsGuarded("/messages"); });
     expect(guarded).toBe(true);
@@ -297,13 +297,13 @@ describe("SHO-046: a filled form asks before any way out", () => {
   it("SHO-046 the add-item screen keeps the question for the edits behind it: a link asks, Keep editing stays, Leave goes", async () => {
     renderEdit();
     await ready();
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and pies." } });
     fireEvent.click(screen.getByRole("button", { name: "Go add" }));
     expect(await screen.findByRole("heading", { name: "Add an item" })).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Messages link" }));
     expect(await screen.findByText("Leave without saving?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
-    await waitFor(() => expect(screen.queryByText("Leave without saving?")).toBeNull());
+    expect(screen.queryByText("Leave without saving?")).toBeNull(); // closes in the same tick as the tap (it was on screen just before)
     expect(screen.getByRole("heading", { name: "Add an item" })).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Messages link" }));
     fireEvent.click(await screen.findByRole("button", { name: "Leave" }));
@@ -313,13 +313,13 @@ describe("SHO-046: a filled form asks before any way out", () => {
   it("SHO-046 the add-item screen asks on a dock tap too", async () => {
     renderEdit();
     await ready();
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and pies." } });
     fireEvent.click(screen.getByRole("button", { name: "Go add" }));
     await screen.findByRole("heading", { name: "Add an item" });
     const tap = () => { let guarded = false; act(() => { guarded = leaveIsGuarded("/messages"); }); return guarded; };
     expect(tap()).toBe(true);
     fireEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
-    await waitFor(() => expect(screen.queryByText("Leave without saving?")).toBeNull());
+    expect(screen.queryByText("Leave without saving?")).toBeNull(); // closes in the same tick as the tap (it was on screen just before)
     expect(tap()).toBe(true);
     fireEvent.click(await screen.findByRole("button", { name: "Leave" }));
     expect(await screen.findByText("Messages page")).toBeTruthy();
@@ -328,7 +328,7 @@ describe("SHO-046: a filled form asks before any way out", () => {
   it("SHO-046 the couldn't-load screen asks too when a reload fails over unsaved edits", async () => {
     const qc = renderEdit();
     await ready();
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and pies." } });
     api.fetchShop.mockRejectedValue(new Error("offline"));
     await act(async () => { await qc.invalidateQueries({ queryKey: ["shops", "page"] }); });
     expect(await screen.findByText("We couldn't load your shop.")).toBeTruthy();
@@ -345,11 +345,11 @@ describe("SHO-046: a filled form asks before any way out", () => {
     window.history.pushState({}, "");
     renderEdit();
     await ready();
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and pies." } });
     await waitFor(() => expect((window.history.state as Record<string, unknown> | null)?.lhLeaveGuard).toBe(true));
     act(() => { window.history.back(); });
     expect(await screen.findByText("Leave without saving?")).toBeTruthy();
-    expect(screen.getByLabelText("About")).toBeTruthy();
+    expect(screen.getByLabelText("About (optional)")).toBeTruthy();
   });
 });
 
@@ -358,9 +358,9 @@ describe("SHO-048: one save call, and no save of nothing", () => {
     renderEdit();
     const save = await ready();
     expect((save as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and pies." } });
     expect((screen.getByRole("button", { name: "Save my shop" }) as HTMLButtonElement).disabled).toBe(false);
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches." } });
     expect((screen.getByRole("button", { name: "Save my shop" }) as HTMLButtonElement).disabled).toBe(true);
   });
 

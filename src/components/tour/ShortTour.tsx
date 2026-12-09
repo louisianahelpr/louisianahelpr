@@ -30,12 +30,13 @@ export const TARGETS = {
   home: ['[data-dock-tab="/home"]', '[data-sidebar-item="/home"]'],
   jobs: ['[data-dock-tab="/jobs"]', '[data-sidebar-item="/jobs"]'],
   declutter: ['[data-dock-tab="/declutter"]', '[data-sidebar-item="/declutter"]'],
+  shops: ['[data-dock-tab="/shops"]', '[data-sidebar-item="/shops"]'], // SHO-010
   create: ['[data-testid="section-create-fab"]', '[data-testid="sidebar-create"]'],
   messages: ['[data-testid="top-bar-inbox"]', '[data-sidebar-item="/messages"]'], // the Inbox icon (owner 11-15)
 } as const;
 type Target = keyof typeof TARGETS;
 
-export function tourSteps(picks: Pick[], declutterOpen: boolean, desktop = false): { target: Target; text: string }[] {
+export function tourSteps(picks: Pick[], declutterOpen: boolean, desktop = false, shopsOpen = false): { target: Target; text: string }[] {
   const sells = declutterOpen;
   const earn = picks.includes("earn");
   const hire = picks.includes("hire");
@@ -56,12 +57,14 @@ export function tourSteps(picks: Pick[], declutterOpen: boolean, desktop = false
   // picked hiring. With picks and none of them hire/sell, word it for themselves.
   const cameToPost = picks.length === 0 || hire || sell;
   const create = cameToPost
-    ? (sells ? t("home.tour.createPostSell") : t("home.tour.createPost"))
-    : (sells ? t("home.tour.createHandSell") : t("home.tour.createHand"));
+    ? (sells ? t(shopsOpen ? "home.tour.createPostSellShop" : "home.tour.createPostSell") : t("home.tour.createPost"))
+    : (sells ? t(shopsOpen ? "home.tour.createHandSellShop" : "home.tour.createHandSell") : t("home.tour.createHand"));
   // The step for the section they came for comes first (owner 11-14: point new members at Jobs or Declutter by their picks).
   const declutterFirst = sells && (sell || deal) && !earn && !hire;
   const sections: { target: Target; text: string }[] = [{ target: "jobs", text: jobs }];
   if (sells) sections[declutterFirst ? "unshift" : "push"]({ target: "declutter", text: declutter });
+  // SHO-010: Shops has a tab once it is listed for this member, so the tour points at it too.
+  if (shopsOpen) sections.push({ target: "shops", text: t("home.tour.shops") });
   return [
     { target: "home", text: t("home.tour.home") },
     ...sections,
@@ -98,7 +101,8 @@ export default function ShortTour({ onDone, userId, paused = false }: { onDone: 
   const desktop = useIsWebDesktop();
   const live = useSectionTabs();
   const declutterOpen = !!live.find((t) => t.path === "/declutter")?.on;
-  return <CoachMarks steps={tourSteps(picks, declutterOpen, desktop)} onDone={onDone} paused={paused} />;
+  const shopsOpen = live.some((t) => t.path === "/shops" && t.on && t.listed);
+  return <CoachMarks steps={tourSteps(picks, declutterOpen, desktop, shopsOpen)} onDone={onDone} paused={paused} />;
 }
 
 function CoachMarks({ steps, onDone, paused }: { steps: { target: Target; text: string }[]; onDone: () => void; paused: boolean }) {

@@ -10,7 +10,7 @@
  *
  * @mutate src/pages/home/HomeDashboard.tsx |             <PayoutFailedCard /> |             {null}
  * @mutate src/components/profile/EarningsTab.tsx |           <FeesOwedLine /> |           {null}
- * @mutate src/components/messages/ChatHeader.tsx |       {safetyJob && <SafetyShieldButton job={safetyJob} />} |       {null}
+ * @mutate src/components/messages/ChatHeader.tsx |       {safetyJob && <SafetyShieldButton job={safetyJob} crewSlot={safetyJob.crewSlot} />} |       {null}
  * @mutate src/components/messages/chatView/DealCard.tsx |   return convo.viewerIsPoster ? job.helper_id === convo.otherUserId : job.helper_id === uid; |   return true;
  */
 import { readFileSync } from "node:fs";
@@ -42,7 +42,7 @@ describe("money and safety components are mounted (boards 143, 156)", () => {
   });
 
   it("the chat header renders the shield for the hired pair's deal job", () => {
-    expect(src("src/components/messages/ChatHeader.tsx")).toContain("{safetyJob && <SafetyShieldButton job={safetyJob} />}");
+    expect(src("src/components/messages/ChatHeader.tsx")).toContain("{safetyJob && <SafetyShieldButton job={safetyJob} crewSlot={safetyJob.crewSlot} />}");
   });
 
   it("the shield's thread is the poster and the hired Helpr only", () => {

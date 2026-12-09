@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useHeaderSearchSlot } from "./headerSearchSlot";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { SearchIconButton } from "@/components/ui/SearchIconButton";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * THE ONE BROWSE SEARCH ROW (owner, 2026-10-19: "make layout consistent so the
@@ -94,7 +95,8 @@ export function SectionSearchRow({
       ref={filtersButtonRef}
       type="button"
       onClick={onFilters}
-      aria-label={filtersLabel ?? (active ? `Filters (${filterCount} active)` : "Filters")}
+      // SHO-014: "Filtros" in Español (shared by every section's search row).
+      aria-label={filtersLabel ?? (active ? wordInLang("section.filtersActive", `Filters (${filterCount} active)`, { n: filterCount }) : wordInLang("section.filters", "Filters"))}
       aria-expanded={filtersOpen}
       data-state={active ? "active" : "inactive"}
       className={`btn-press relative shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${active || filtersOpen ? "bg-[hsl(var(--bark)/0.12)] text-[hsl(var(--bark))]" : "text-muted-foreground"}`}

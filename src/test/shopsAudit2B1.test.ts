@@ -76,9 +76,12 @@ describe("Shops audit 2 (Builder 1)", () => {
   });
   it("S2-041: the parts that save on their own report unsaved edits", async () => {
     const { readFileSync } = await import("node:fs");
-    expect(readFileSync("src/components/shops/ShopFaqsEditor.tsx", "utf8")).toContain('useReportUnsaved("Questions buyers ask",');
-    expect(readFileSync("src/components/shops/ShopPickupAddressSection.tsx", "utf8")).toContain('useReportUnsaved("Pickup address",');
-    expect(readFileSync("src/components/shops/ShopDailyCap.tsx", "utf8")).toContain('useReportUnsaved("Daily order limit",');
+    // SHO-049: each part's name is in the member's language (enShopEdit.ts / esShopEdit.ts).
+    expect(readFileSync("src/components/shops/ShopFaqsEditor.tsx", "utf8")).toContain('useReportUnsaved(t("sed.faq.title"),');
+    expect(readFileSync("src/components/shops/ShopPickupAddressSection.tsx", "utf8")).toContain('useReportUnsaved(t("sed.pk.title"),');
+    expect(readFileSync("src/components/shops/ShopDailyCap.tsx", "utf8")).toContain('useReportUnsaved(t("sed.cap.unsaved"),');
+    const words = readFileSync("src/lib/i18n/enShopEdit.ts", "utf8");
+    for (const line of ['"sed.faq.title": "Questions buyers ask"', '"sed.pk.title": "Pickup address"', '"sed.cap.unsaved": "Daily order limit"']) expect(words).toContain(line);
   });
   it("S2-038: the effective public shop read says which items have options, and nothing more about them", () => {
     const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));

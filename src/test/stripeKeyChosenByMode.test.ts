@@ -153,10 +153,13 @@ const LENIENT_PARTY_CALLS = [
   'shop-checkout/index.ts: await releaseShopHold(await stripeForOrder(admin, o, "refund"), admin, {',
   'shop-checkout/index.ts: const outcome = await sendShopRefund(await stripeForOrder(admin, o, "refund"), admin, row);',
   'shop-checkout/index.ts: const refund = await retrieveRefund(await stripeForOrder(admin, o, "read"), refundId);',
-  'shop-checkout/index.ts: const refund = await retrieveRefund(await stripeForOrder(admin, o, "read"), refundId);',
+  // SHO-259 (14#14): stripeForOrder now asks stripeModeForOrder (the kind passes through), and the held-refund settle
+  // reads the order's mode first so a TEST-mode settle never pages the owner; the same read-only refund lookup as before.
+  'shop-checkout/index.ts: return stripeFor(await stripeModeForOrder(admin, o, kind));',
+  'shop-checkout/index.ts: const mode = await stripeModeForOrder(admin, o, "read");',
   'stripe-payouts/index.ts: const stripe = new Stripe(stripeSecretKeyFor(await stripeModeForParties(supabaseAdmin, [user.id], { kind: "read" })), {',
 ];
-const LENIENT_CALL = /\b(?:stripeModeForParties|modeForParties|clientForParties|stripeForOrder|shopClient)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g;
+const LENIENT_CALL = /\b(?:stripeModeForParties|modeForParties|clientForParties|stripeForOrder|stripeModeForOrder|shopClient)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g;
 const lenientCalls: string[] = [];
 for (const [file, s] of sources) {
   if (file === MODE_MODULE) continue;

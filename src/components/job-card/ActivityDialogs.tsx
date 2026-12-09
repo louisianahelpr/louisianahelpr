@@ -254,8 +254,9 @@ export function ActivityDialogs(props: ActivityDialogsProps) {
              dialog offers and whose consequence copy it prints. Derived from
              the job, not from the tab: `/posts` and `/jobs` both mount
              this one dialog, and a poster who also worked a job would get the
-             wrong list from a route check. */
-          side={props.disputeJob.helper_id === props.user.id ? "helper" : "poster"}
+             wrong list from a route check. FTU-0512: a crew has no
+             jobs.helper_id (Q407), so a crew member is the Helpr side. */
+          side={props.disputeJob.helper_id === props.user.id || (props.disputeJob.is_group_job && props.disputeJob.customer_id !== props.user.id) ? "helper" : "poster"}
           open={!!props.disputeJob}
           onClose={() => props.setDisputeJob(null)} onDisputed={props.onRefresh}
           jobTitle={props.disputeJob.title}

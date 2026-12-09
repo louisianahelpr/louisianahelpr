@@ -8,7 +8,7 @@
  * If the server's timing changes, this fails and the toast must change with it.
  *
  * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql | WHERE x.status = 'delivered' AND x.delivered_at + interval '24 hours' <= now() | WHERE x.status = 'delivered' AND x.delivered_at + interval '48 hours' <= now()
- * @mutate src/components/declutter/useTaskSteps.ts | You're paid when the buyer confirms, or after 24 hours. | You're paid when the buyer confirms, or after 48 hours.
+ * @mutate src/lib/i18n/enDeclDeliver.ts | You're paid when the buyer confirms, or after 24 hours. | You're paid when the buyer confirms, or after 48 hours.
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |           CASE WHEN v_amount = 0 THEN 'nothing_due' ELSE 'pending' END) | CASE WHEN v_amount = 0 THEN 'nothing_due' ELSE 'scheduled' END)
  */
 import { describe, expect, it } from "vitest";
@@ -19,10 +19,13 @@ import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 const flat = (s: string) => s.replace(/\s+/g, " ");
 
 describe("the Helpr's drop-off pay line matches the server (LEAD-HELPR-PAYLINE)", () => {
-  const toastSrc = blankComments(readFileSync("src/components/declutter/useTaskSteps.ts", "utf8"));
-  const hours = Number(/You're paid when the buyer confirms, or after (\d+) hours\./.exec(toastSrc)?.[1]);
+  // FTU-0990 (Q4-11): the toast's words live in the dictionary (enDeclDeliver ddw.step.*); the hook names their keys.
+  const hookSrc = blankComments(readFileSync("src/components/declutter/useTaskSteps.ts", "utf8"));
+  const toastSrc = blankComments(readFileSync("src/lib/i18n/enDeclDeliver.ts", "utf8"));
+  const hours = Number(/"ddw\.step\.left": "Left at the door\. You're paid when the buyer confirms, or after (\d+) hours\."/.exec(toastSrc)?.[1]);
 
   it("the sweep auto-confirms a delivered task after the same hours the toast says", () => {
+    expect(hookSrc).toContain('t("ddw.step.left")');
     expect(hours).toBeGreaterThan(0);
     const sweep = flat(blankSqlComments(newestFunction("helpr_task_sweep").body));
     const m = [...sweep.matchAll(/x\.status = 'delivered' AND x\.delivered_at \+ interval '(\d+) hours' <= now\(\)/g)];
@@ -40,6 +43,7 @@ describe("the Helpr's drop-off pay line matches the server (LEAD-HELPR-PAYLINE)"
     expect(due).not.toMatch(/sale_final|interval/);
     // The one hold is an open problem, which the toast's held branch names.
     expect(due).toContain("AND NOT public.helpr_task_source_held(t.source_kind, t.source_id)");
-    expect(toastSrc).toContain("A problem was reported on this sale, so your pay waits until Louisiana Helpr decides.");
+    expect(hookSrc).toContain('t("ddw.step.leftHeld")');
+    expect(toastSrc).toContain('"ddw.step.leftHeld": "Left at the door. A problem was reported on this sale, so your pay waits until Louisiana Helpr decides."');
   });
 });

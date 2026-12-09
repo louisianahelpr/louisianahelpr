@@ -19,7 +19,7 @@
  * step lists below include "skills", and the Hide button and the hidden counts use the JOB-201 rule.
  *
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (alertsOff === true && (picks.length === 0 \|\| picks.includes("earn"))) out.push("alerts"); |   if (picks.length === 0 \|\| picks.includes("earn")) out.push("alerts");
- * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (facts.isPending \|\| !alertsKnown) { |   if (!facts.data \|\| alertsOff === null) {
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (facts.isPending \|\| !alertsKnown \|\| (shop && declutterOpen && near.isPending)) { |   if (!facts.data \|\| alertsOff === null) {
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   const alertsKnown = alertsOff !== null \|\| firstJobFailed; |   const alertsKnown = alertsOff !== null;
  * @mutate supabase/functions/expiring-jobs-push/index.ts | yet, and it closes in less than 24 hours. Share the link so more Helprs see it.` | yet, and it closes in less than 24 hours. Boost it so more Helprs see it.`
  * @mutate supabase/functions/expiring-jobs-push/index.ts | message: `Nobody has applied to ${who} yet, and it closes | message: `${who} expires in less than 24 hours and nobody's been picked yet, and it closes
@@ -41,7 +41,7 @@
  * @mutate src/pages/posts/useBulkDismiss.ts |     localStorage.setItem(key, | sessionStorage.setItem(key,
  * @mutate src/pages/posts/postedJobCard/steps/OpenStep.tsx |   if (n > 0) return `Review ${n} applicant${n === 1 ? "" : "s"}`; |
  * @mutate src/components/job-card/useManageDeepLink.ts |   const [target, setTarget] = useState(() => idFromUrl ?? params.get(APPLICANTS_PANEL_PARAM)); |   const [target, setTarget] = useState(() => idFromUrl);
- * @mutate src/pages/posts/PostedJobsTab.tsx |   useApplicantsPanelInUrl(selectedJob?.id ?? null); |
+ * @mutate src/pages/posts/PostedJobsTab.tsx |   const closeApplicants = useApplicantsPanelInUrl(selectedJob?.id ?? null, setSelectedJob); |   const closeApplicants = () => setSelectedJob(null);
  * @mutate src/pages/posts/BulkDismissBar.tsx |             {t("jp.bulkHide")} |             Dismiss
  */
 import { readFileSync } from "node:fs";
@@ -371,6 +371,6 @@ describe("Q4-22", () => {
     expect(seen[seen.length - 1]).toBe("?tab=posted&panel=j1");
     back.rerender(at("?tab=posted&panel=j1", <Back jobs={[{ id: "j1" }]} />));
     expect(open).toHaveBeenCalledWith({ id: "j1" });
-    expect(code("src/pages/posts/PostedJobsTab.tsx")).toContain("useApplicantsPanelInUrl(selectedJob?.id ?? null);");
+    expect(code("src/pages/posts/PostedJobsTab.tsx")).toMatch(/useApplicantsPanelInUrl\(selectedJob\?\.id \?\? null[,)]/);
   });
 });

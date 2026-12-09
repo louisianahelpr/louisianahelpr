@@ -2,7 +2,7 @@
  * Edit my shop's form model (split out of ShopEditView.tsx for componentSizeRatchet, train 1112-j): the form shape, the
  * default hours, field ids, the server refusal -> field map, client validation and the field error line (audit 11-10 F2).
  */
-import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
+import { shopsErrorMessage } from "@/lib/shops/errors";
 import { SHOP_LINK_ERROR_COPY } from "@/lib/shops/rpcErrorCopy";
 import { normalizeShopLink, SHOP_LINK_KINDS, shopLinkForBox, type ShopLinkKind, type ShopLinks } from "@/lib/shops/links";
 import { setMyShopLinks } from "@/lib/shops/api";
@@ -125,15 +125,15 @@ export function withSavedLinks(form: Form, loaded: string): string {
 export function validate(form: Form): FieldErrors {
   const out: FieldErrors = {};
   const name = form.name.trim().length;
-  if (name < 2 || name > 60) out.name = SHOPS_ERROR_COPY.invalid_name;
-  if (!form.category) out.category = SHOPS_ERROR_COPY.invalid_category;
-  if (form.about.length > 2000) out.about = SHOPS_ERROR_COPY.about_too_long;
+  if (name < 2 || name > 60) out.name = shopsErrorMessage("invalid_name");
+  if (!form.category) out.category = shopsErrorMessage("invalid_category");
+  if (form.about.length > 2000) out.about = shopsErrorMessage("about_too_long");
   const area = form.areaLabel.trim().length;
-  if (area < 2 || area > 80) out.area = SHOPS_ERROR_COPY.invalid_area;
-  if (!form.offersSelling && !form.offersQuotes) out.offers = SHOPS_ERROR_COPY.offers_required;
+  if (area < 2 || area > 80) out.area = shopsErrorMessage("invalid_area");
+  if (!form.offersSelling && !form.offersQuotes) out.offers = shopsErrorMessage("offers_required");
   const sos = form.sosNumber.trim();
-  if (sos && !/^[A-Za-z0-9-]{3,20}$/.test(sos)) out.sos = SHOPS_ERROR_COPY.invalid_sos_number;
-  if (Object.values(form.hours).some((h) => h.open && !(h.opens && h.closes && h.opens < h.closes))) out.hours = SHOPS_ERROR_COPY.invalid_hours;
+  if (sos && !/^[A-Za-z0-9-]{3,20}$/.test(sos)) out.sos = shopsErrorMessage("invalid_sos_number");
+  if (Object.values(form.hours).some((h) => h.open && !(h.opens && h.closes && h.opens < h.closes))) out.hours = shopsErrorMessage("invalid_hours");
   // Social pages: the same checks the server runs (normalizeShopLink mirrors shop_link_normalize), at once.
   for (const kind of SHOP_LINK_KINDS) {
     const r = normalizeShopLink(kind, form[kind]);

@@ -4,7 +4,11 @@
  *             (the edge refusal's code is in src/test/fixQueue1203/q1-19.edge.test.ts).
  *   FTU-0560  a direct job offer's email button names the offer (the SQL email list is JOB-169, Q1-13; re-checked here).
  *   V-008     the Terms, Privacy and Rules panels no longer fade in from opacity 0.
- *   V-123     the card face's category gives way before the day and time, so the time is never clipped.
+ *   V-123     the card face's category gives way before the day and time, so the time is never clipped, and before
+ *             the town, so "Baton Rouge" stays whole while there is any room (owner 11-27: the row stays one line).
+ *   FTU-0237  the Applicants panel is a history step: Back closes it, the job page's link returns there, and the
+ *             profile links are router links (no full reload that lost the panel).
+ *   FTU-1729  is in src/test/fixQueue1203/q1-19-tracking.test.tsx (the real JobTracking beside the face).
  *   FTU-0513  is in src/test/fixQueue1203/q1-19-tracking.test.tsx (the real JobTracking).
  *
  * @mutate supabase/functions/_shared/email-templates/gift-card.tsx |           ? `New to Louisiana Helpr? Create your account with this email address (${recipientEmail}) and the gift card is added automatically. If you didn't expect this, you can ignore it.` |           ? `New to Louisiana Helpr? The link will help you create an account and add the gift card automatically. If you didn't expect this, you can ignore it.`
@@ -16,14 +20,23 @@
  * @mutate src/pages/info/legal/LegalPanels.tsx |         <div key="terms-panel"> |         <div key="terms-panel" className="motion-safe:animate-[fade-in_350ms_cubic-bezier(0.22,1,0.36,1)_both]">
  * @mutate src/components/policy/CollapsedPolicy.tsx | pt-2 text-ds-13 text-foreground space-y-1.5 | pt-2 text-ds-13 text-muted-foreground space-y-1.5
  * @mutate src/components/policy/CollapsedPolicy.tsx | px-3 pt-2 pb-3 text-ds-11 text-foreground space-y-1.5 | px-3 pt-2 pb-3 text-ds-11 text-muted-foreground space-y-1.5
- * @mutate src/components/job/JobFaceMeta.tsx | tinted className="shrink min-w-[2.75rem]" /> | tinted className="shrink-0" />
+ * @mutate src/components/job/JobFaceMeta.tsx | tinted className="shrink-[100] min-w-[2.75rem]" /> | tinted className="shrink-0" />
+ * @mutate src/components/job/JobFaceMeta.tsx | tinted className="shrink-[100] min-w-[2.75rem]" /> | tinted className="shrink min-w-[2.75rem]" />
+ * @mutate src/components/job-card/useManageDeepLink.ts |       else setParams(next, { state: { ...prev, [PANEL_BACK]: "tap" }, preventScrollReset: true }); |       else setParams(next, { replace: true, preventScrollReset: true });
+ * @mutate src/components/job-card/useManageDeepLink.ts |       if (openJobId && was.url === openJobId && was.url !== inUrl) closeRef.current?.(null); |
+ * @mutate src/components/job-card/useManageDeepLink.ts |     if (fromLink) panelOpenedByLink = target; |
+ * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantAvatarLink.tsx |       to={memberProfilePath(helperId)} |       href={memberProfilePath(helperId)}
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, renderHook, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useState } from "react";
+import { applicantsLinkJobId, useApplicantsPanelInUrl, useReviewApplicantsDeepLink } from "@/components/job-card/useManageDeepLink";
+import { ApplicantAvatarLink } from "@/pages/posts/postedJobs/applicantsPanel/ApplicantAvatarLink";
+import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
@@ -160,8 +173,8 @@ describe("V-008: the legal body text is the normal dark text colour", () => {
   });
 });
 
-describe("V-123: the card face's time is never clipped", () => {
-  it("V-123 the category is the part that gives (it truncates, floored), while the day and time stay whole", () => {
+describe("V-123: the card face's time is never clipped, and the town gives last", () => {
+  it("V-123 the category is the part that gives first (it truncates, floored), while the town, day and time stay whole", () => {
     const { meta } = jobFaceRow(
       { category: "furniture_assembly", date_needed: "2037-11-27", start_time: "11:00:00", status: "accepted" },
       "Baton Rouge",
@@ -173,12 +186,116 @@ describe("V-123: the card face's time is never clipped", () => {
     expect(cat).not.toBeNull();
     const catCls = cat.className.split(/\s+/);
     expect(catCls).not.toContain("shrink-0");
-    expect(catCls).toEqual(expect.arrayContaining(["shrink", "min-w-0", "min-w-[2.75rem]"]));
+    // It gives FIRST: a hundred times the town's weight, so the town keeps its letters until the category hits its floor.
+    expect(catCls).toEqual(expect.arrayContaining(["shrink-[100]", "min-w-0", "min-w-[2.75rem]"]));
+    expect(catCls).not.toContain("shrink");
+    const place = row.querySelector("[data-meta-place]") as HTMLElement;
+    expect(place.textContent).toBe("Baton Rouge");
+    expect(place.className).not.toMatch(/shrink-\[/);
+    expect(place.className).toContain("min-w-[3.25rem]");
     expect(cat.querySelector(".truncate")).not.toBeNull();
     const time = row.querySelector("[data-meta-time]") as HTMLElement;
     const day = row.querySelector("[data-meta-day]") as HTMLElement;
     expect(time.textContent).toBe("11 AM");
     expect(time.className).toContain("shrink-0");
     expect(day.className).toContain("shrink-0");
+  });
+});
+
+describe("FTU-0237: the Applicants panel is a page in the history", () => {
+  type J = { id: string };
+  const JOBS: J[] = [{ id: "j1" }];
+  /** Posted's two pieces of the panel: the deep link that opens it and the URL hook, with a tap, Back and the arrow. */
+  function Posted() {
+    const [params] = useSearchParams();
+    const [selected, setSelected] = useState<J | null>(null);
+    useReviewApplicantsDeepLink(applicantsLinkJobId(params, "posted"), JOBS, ((j: J) => setSelected(j)) as never, () => true);
+    const arrow = useApplicantsPanelInUrl(selected?.id ?? null, setSelected);
+    const navigate = useNavigate();
+    const loc = useLocation();
+    return (
+      <>
+        <p data-testid="where">{loc.pathname + loc.search}</p>
+        <p data-testid="panel">{selected ? `open ${selected.id}` : "closed"}</p>
+        <button onClick={() => setSelected(JOBS[0])}>tap Review</button>
+        <button onClick={() => navigate(-1)}>phone Back</button>
+        <button onClick={arrow}>panel back arrow</button>
+      </>
+    );
+  }
+  function JobPage() {
+    const loc = useLocation();
+    return <p data-testid="where">{loc.pathname}</p>;
+  }
+  const where = () => screen.getByTestId("where").textContent;
+  const panel = () => screen.getByTestId("panel").textContent;
+  const at = (entries: string[]) => (
+    <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
+      <Routes>
+        <Route path="/jobs" element={<Posted />} />
+        <Route path="/jobs/:id" element={<JobPage />} />
+      </Routes>
+    </MemoryRouter>
+  );
+
+  it("FTU-0237 the phone's Back closes a panel opened by a tap, and stays on the Posted list", async () => {
+    render(at(["/home", "/jobs?tab=posted"]));
+    fireEvent.click(screen.getByText("tap Review"));
+    await waitFor(() => expect(where()).toBe("/jobs?tab=posted&panel=j1"));
+    expect(panel()).toBe("open j1");
+    fireEvent.click(screen.getByText("phone Back"));
+    await waitFor(() => expect(panel()).toBe("closed"));
+    expect(where()).toBe("/jobs?tab=posted"); // Back closed the panel; it did not leave Jobs
+  });
+
+  it("FTU-0237 the panel's back arrow takes the same step off, so a second Back does not reopen it", async () => {
+    render(at(["/home", "/jobs?tab=posted"]));
+    fireEvent.click(screen.getByText("tap Review"));
+    await waitFor(() => expect(where()).toBe("/jobs?tab=posted&panel=j1"));
+    fireEvent.click(screen.getByText("panel back arrow"));
+    await waitFor(() => expect(panel()).toBe("closed"));
+    expect(where()).toBe("/jobs?tab=posted");
+    // The step came off history: the next Back leaves the list for the page before it, not a copy of the list.
+    // Wait on the panel that IS on screen leaving (a positive wait, waitForEmptyIsVacuous), then assert it is gone.
+    const shownPanel = screen.getByTestId("panel");
+    fireEvent.click(screen.getByText("phone Back"));
+    await waitFor(() => expect(shownPanel.isConnected).toBe(false));
+    expect(screen.queryByTestId("panel")).toBeNull();
+  });
+
+  it("FTU-0237 opened from the job page's \"See applicants\", the back arrow returns to that job page", async () => {
+    render(at(["/jobs/j1", "/jobs?tab=posted&highlight=j1&applicants=1"]));
+    await waitFor(() => expect(panel()).toBe("open j1"));
+    await waitFor(() => expect(where()).toContain("panel=j1"));
+    fireEvent.click(screen.getByText("panel back arrow"));
+    await waitFor(() => expect(where()).toBe("/jobs/j1"));
+  });
+
+  it("FTU-0237 a cold-opened link (nothing behind it) just closes the panel onto the list", async () => {
+    render(at(["/jobs?tab=posted&highlight=j1&applicants=1"]));
+    await waitFor(() => expect(panel()).toBe("open j1"));
+    fireEvent.click(screen.getByText("panel back arrow"));
+    await waitFor(() => expect(panel()).toBe("closed"));
+    expect(where()).not.toContain("panel=");
+  });
+
+  it("FTU-0237 the applicant's photo and name are router links (no reload), in the card and the desktop table", () => {
+    function Where() {
+      const loc = useLocation();
+      return <p data-testid="where">{loc.pathname}</p>;
+    }
+    render(
+      <MemoryRouter initialEntries={["/jobs?tab=posted"]}>
+        <ApplicantAvatarLink helperId="h1" avatarUrl={null} helperName="Yusef H." initials="YH" haloColor={null} />
+        <Where />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("link", { name: "View Yusef H.'s profile" }));
+    expect(where()).toBe(memberProfilePath("h1"));
+    for (const f of ["src/pages/posts/postedJobs/ApplicantsPanel.tsx", "src/pages/posts/postedJobs/applicantsPanel/ApplicantsDesktopTable.tsx", "src/pages/posts/postedJobs/applicantsPanel/ApplicantAvatarLink.tsx"]) {
+      const src = read(f);
+      expect(src, f).toContain("to={memberProfilePath(");
+      expect(src, f).not.toContain("href={memberProfilePath(");
+    }
   });
 });

@@ -25,7 +25,7 @@
  * (78 PASS; NEW_MIGRATION=skip and planted defects red; bbeb5d877's migration, which still had the shop's
  * "Picked up", fails 4, and a planted shop RPC finishing via 'auto' fails 4, measured 2026-10-18 ~21:40Z).
  */
-// @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |          OR (o.handover_mode = 'porch' AND h.ready_photo_path IS NOT NULL\n |          OR (o.handover_mode = 'porch'\n
+// @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |          OR (o.handover_mode = 'porch' AND h.ready_photo_path IS NOT NULL\n |          OR (o.handover_mode = 'porch'\n
 // @mutate supabase/migrations/20261018211820_shops_handover_payout.sql | REVOKE ALL ON FUNCTION public.shop_payouts_due(integer) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.shop_payouts_due(integer) FROM PUBLIC, anon;
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |   v_due := public.shop_order_shop_cents(o); |   v_due := o.items_cents;
 // @mutate supabase/migrations/20261106212437_shops_custom_deposit_split.sql |   VALUES (o.id, v_due, v_debt, |   VALUES (o.id, o.total_cents, v_debt,

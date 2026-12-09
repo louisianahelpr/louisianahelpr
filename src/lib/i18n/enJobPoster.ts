@@ -100,6 +100,31 @@ export const enJobPoster = {
   // JOB-562 review 2: Manual Override's money note (Cancel refunds through the hourly sweep), and a disputed job.
   "jp.adminOverrideRefundNote": "Cancel refunds a paid poster within the hour, with no cancellation fee. Don't also use Refund Poster.",
   "jp.adminCancelDispute": "This job is in a dispute. Decide it in Disputes.",
+  // Q4-38 (fix queue 12-03): the decline sheet (JOB-140 FTU-0250 FTU-0246), its note check (JOB-133), the applicant
+  // note's Read more (JOB-151) and the street hint on the description (JOB-154).
+  "jp.decline.thisApplicant": "this applicant",
+  "jp.decline.theHelpr": "the Helpr",
+  "jp.decline.title": "Decline {name}?",
+  "jp.decline.sub": "{first} gets a notice that you passed. The reason and note below are sent as written. You can't undo a decline.",
+  "jp.decline.reasonAria": "Decline reason",
+  "jp.decline.reasonLabel": "Choose a reason (optional)",
+  "jp.decline.rFound": "Found someone else",
+  "jp.decline.rHold": "Job is on hold",
+  "jp.decline.rFit": "Not the right fit",
+  "jp.decline.noteLabel": "Note to {first} (optional)",
+  "jp.decline.cancel": "Cancel",
+  "jp.decline.sending": "Declining…",
+  "jp.decline.confirm": "Decline {first}",
+  "jp.decline.vd.one": "Your decline wasn't sent. Here's the part of your note that stopped it:",
+  "jp.decline.vd.many": "Your decline wasn't sent. Here are the parts of your note that stopped it:",
+  "jp.decline.vd.manyWhy": "Contact details and payment outside Helpr can't go in a decline note.",
+  "jp.decline.vd.callout": "Take out or reword the quoted text, then decline again. Nothing was sent. Your note is still in the box as you typed it.",
+  "jp.decline.vd.edit": "Edit note",
+  "jp.decline.vd.whyPhone": "Phone numbers can't go in a decline note.",
+  "jp.decline.vd.whyEmail": "Email addresses can't go in a decline note.",
+  "jp.note.more": "Read more",
+  "jp.note.less": "Show less",
+  "jp.streetHint": "Leave your street address out. Helprs get it after they accept.",
 } as const;
 
 addEnglish(enJobPoster);

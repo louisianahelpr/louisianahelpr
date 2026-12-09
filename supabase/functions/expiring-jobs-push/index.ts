@@ -64,7 +64,8 @@ async function pendingApplicantCounts(supabase: Client, jobIds: string[]): Promi
   return { counts, error: null };
 }
 
-/** The same words by email (send-notification-email applies the poster's job-update email switch and suppression). */
+/** The same words by email (send-notification-email applies the poster's job-update email switch and suppression).
+ *  Only sent when someone applied, so it opens that job's applicants (FTU-0245, useManageDeepLink applicantsLinkJobId). */
 async function emailPoster(userId: string, jobId: string, copy: { title: string; message: string }, notes: string[]): Promise<void> {
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -76,7 +77,7 @@ async function emailPoster(userId: string, jobId: string, copy: { title: string;
     const res = await fetchFunction(`${url}/functions/v1/send-notification-email`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ user_id: userId, title: copy.title, message: copy.message, type: "job_update", link: `/posts?job=${jobId}`, job_id: jobId }),
+      body: JSON.stringify({ user_id: userId, title: copy.title, message: copy.message, type: "job_update", link: `/posts?job=${jobId}&applicants=1`, job_id: jobId }),
     });
     if (!res.ok) notes.push(`email ${jobId}: send-notification-email answered ${res.status}`);
   } catch (e) {
@@ -163,8 +164,8 @@ serve(async (req) => {
           type: "job_updates",
           // The expiring job itself. A job with no helpr yet and no pending
           // applications buckets to "Waiting", not the "Needs you" bucket a
-          // bare /posts opens on.
-          link: `/posts?job=${job.id}`,
+          // bare /posts opens on. FTU-0245 (fix queue 12-03 Q3-22): with people waiting, it opens their applicants.
+          link: `/posts?job=${job.id}${waiting > 0 ? "&applicants=1" : ""}`,
         });
 
         if (notifErr) {
@@ -234,7 +235,7 @@ serve(async (req) => {
       }
       if (!marked || marked.length === 0) continue; // another run took it
       const { error: notifErr } = await supabase.from("notifications").insert({
-        user_id: job.customer_id, job_id: job.id, title: copy.title, message: copy.message, type: "job_updates", link: `/posts?job=${job.id}`,
+        user_id: job.customer_id, job_id: job.id, title: copy.title, message: copy.message, type: "job_updates", link: `/posts?job=${job.id}&applicants=1`,
       });
       if (notifErr) {
         markFailures.push(`final notify ${job.id}: ${notifErr.message}`);

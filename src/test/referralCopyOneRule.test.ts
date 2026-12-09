@@ -3,7 +3,7 @@
  * people have finished a job or a Declutter sale or purchase. Every screen
  * states that one rule; none says "your first job" alone.
  *
- * @mutate src/components/ReferralSection.tsx | wordInLang("ref.step3", "You each get $5 once you have both finished a job or a Declutter sale or purchase") | wordInLang("ref.step3", "You each get $5 when their first job is done")
+ * @mutate src/components/ReferralSection.tsx | wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase. Up to $25 total, paid to your bank.") | wordInLang("ref.ruleC", " when their first job is done. Up to $25 total, paid to your bank.")
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

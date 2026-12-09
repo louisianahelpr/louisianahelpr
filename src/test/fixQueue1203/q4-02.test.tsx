@@ -8,7 +8,7 @@
  * @mutate supabase/migrations/20261203190109_declutter_deliver_off_falls_back_to_pickup.sql |       v_ways := CASE WHEN COALESCE(r.porch_ok, true) THEN ARRAY['porch'] ELSE ARRAY['pickup_home'] END::text[]; |       v_ways := ARRAY['delivery']::text[];
  * Behaviour: src/test/pglite/declutterDeliverOffFallsBackToPickup.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] checks red, measured 2026-12-03; DEC-208 review case porch_ok=false + saved place measured red before the porch_ok-only fallback, 2026-12-05).
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx |       {decideLine && <p className="text-muted-foreground" data-problem-decide-by="">{decideLine}</p>} |
- * @mutate src/lib/declutter/handover.ts | reporter_side, reason, buyer_wants, decide_by") | reporter_side, reason, buyer_wants")
+ * @mutate src/lib/declutter/handover.ts | reporter_side, reason, buyer_wants, decide_by, note") | reporter_side, reason, buyer_wants, note")
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx |   const noShowWaiting = noShowByBuyer && !answered; |   const noShowWaiting = false;
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx |   const noShowWaiting = noShowByBuyer && !answered; |   const noShowWaiting = problem.reason === "no_show" && !answered;
  * Behaviour (FTU-0820): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] check red, measured 2026-12-03).
@@ -320,7 +320,7 @@ describe("Q4-02 Declutter delivery", () => {
     // Every new problem gets decide_by 48 h after it opens (column default), and the cards read it.
     const mig = blankSqlComments(readFileSync(resolve(REPO, "supabase/migrations/20261203201500_declutter_problems_decide_by_on_every_problem.sql"), "utf8"));
     expect(mig).toMatch(/ALTER TABLE public\.declutter_problems ALTER COLUMN decide_by SET DEFAULT \(now\(\) \+ interval '48 hours'\);/);
-    expect(code("src/lib/declutter/handover.ts")).toContain('select("id, order_id, reporter_side, reason, buyer_wants, decide_by")');
+    expect(code("src/lib/declutter/handover.ts")).toContain('select("id, order_id, reporter_side, reason, buyer_wants, decide_by, note")');
     const soon = new Date(Date.now() + 24 * 3600_000).toISOString();
     const problem = { id: "p1", order_id: "o1", reporter_side: "buyer" as const, reason: "damaged" as const, decide_by: soon };
     // The side that reported it: the date only.

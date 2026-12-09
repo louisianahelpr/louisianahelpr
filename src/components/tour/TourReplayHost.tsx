@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router-dom";
+import { markTourSeen } from "./tourSeen";
 
 /**
  * HELP'S "Take the tour again" ON HOME (owner 2026-10-20). Home keeps only this: it watches for /home?tour=1 (the
@@ -53,7 +54,8 @@ export function TourReplayHost({ userId, onActiveChange }: { userId?: string; on
   // Paused (drawn as nothing, still mounted) while a modal holds the body, so it comes back on the same step.
   return (
     <Suspense fallback={null}>
-      <ShortTour key={replays} paused={modalOpen} onDone={() => setOpen(false)} userId={userId} />
+      {/* FTU-0106: finished or skipped ticks Get started's tour row. */}
+      <ShortTour key={replays} paused={modalOpen} onDone={() => { markTourSeen(userId); setOpen(false); }} userId={userId} />
     </Suspense>
   );
 }

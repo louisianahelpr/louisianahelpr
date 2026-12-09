@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -143,7 +143,9 @@ export const PostedJobsTab = ({
     distanceBandMap,
     signalsPending,
   } = useApplicantSignals(applications, selectedJob);
-  useApplicantsPanelInUrl(selectedJob?.id ?? null); // FTU-1710: Back from a profile reopens the panel
+  // FTU-1710: Back from a profile reopens the panel. FTU-0237: Back closes it; its back arrow takes the same step.
+  const closeApplicants = useApplicantsPanelInUrl(selectedJob?.id ?? null, setSelectedJob);
+  const panelSetSelectedJob = useCallback((job: Job | null) => (job ? setSelectedJob(job) : closeApplicants()), [setSelectedJob, closeApplicants]);
 
   // Per-job analytics (view counts + conversion + bid range) for the
   // PostedJobCard mini-panel.
@@ -329,7 +331,7 @@ export const PostedJobsTab = ({
       {selectedJob && (
         <ApplicantsPanel
           selectedJob={selectedJob}
-          setSelectedJob={setSelectedJob}
+          setSelectedJob={panelSetSelectedJob}
           applications={applications}
           // The skeleton stays up until the RANKING inputs are here too —
           // see `signalsPending` in useApplicantSignals for the swap it stops.

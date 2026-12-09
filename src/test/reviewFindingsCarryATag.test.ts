@@ -52,6 +52,7 @@ const num = (l: string) => Number(/\*\*Q(\d+)/.exec(l)![1]);
  */
 // @two-way src/test/reviewFindingsCarryATag.test.ts:NOT_FROM_A_REVIEW is exact: every entry is still untagged and review-worded
 const NOT_FROM_A_REVIEW: Record<string, string> = {
+  Q2883: "audit finding FTU-0910 (fix queue 1203 Q4-39, Holiday Hub events with no 2026 date); \"V-556 review\" (12-07) names the review of its own data fix, whose notes moved 21 cards to the undated list, not a filed review finding",
   Q2812: "Builder 2's own prod measurement of get_my_activity_cores for Home (11-15); \"lh-authz-rls review\" names the review its lean read will need, not a filed finding",
   Q2805: "Builder 2's own prod measurement of export_my_data (11-14); \"lh-authz-rls review\" names the review its rebuild needs, not a filed finding",
   Q2792: "check:changed a11y-prod sweep 11-10 (lead); \"Review\" is the completed job page's card button whose axe label mismatches, not a filed review finding",

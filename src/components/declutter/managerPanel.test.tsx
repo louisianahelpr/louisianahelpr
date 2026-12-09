@@ -207,9 +207,13 @@ describe("the manager's side", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Kaci's" }));
     expect(await screen.findByText("Ben offered $30 for Oak dresser")).toBeTruthy();
     expect(screen.queryByText(/Amy offered/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Decline" }));
+    // FTU-1181: each answer is asked first in a sheet; nothing is sent until the sheet's own button.
+    fireEvent.click(within(document.querySelector("[data-act-offer='f1']") as HTMLElement).getByRole("button", { name: "Say no" }));
+    expect(st.managed).toEqual([]);
+    fireEvent.click(within(await waitFor(() => { const el = document.querySelector("[data-confirm-sheet='manager-decline-offer']"); if (!el) throw new Error("no sheet"); return el as HTMLElement; })).getByRole("button", { name: "Say no" }));
     await waitFor(() => expect(st.managed).toEqual([["k1", "respond_offer", { offer_id: "f1", action: "decline" }]]));
-    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    fireEvent.click(within(document.querySelector("[data-act-offer='f1']") as HTMLElement).getByRole("button", { name: "Accept" }));
+    fireEvent.click(within(await waitFor(() => { const el = document.querySelector("[data-confirm-sheet='manager-accept-offer']"); if (!el) throw new Error("no sheet"); return el as HTMLElement; })).getByRole("button", { name: "Accept" }));
     await waitFor(() => expect(st.managed[1]).toEqual(["k1", "respond_offer", { offer_id: "f1", action: "accept" }]));
     fireEvent.change(screen.getByLabelText(/Still there\?/), { target: { value: "  Yes, until Sunday  " } });
     fireEvent.click(screen.getByRole("button", { name: "Send answer" }));

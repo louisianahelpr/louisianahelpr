@@ -44,6 +44,7 @@ const MIDNIGHT_READS_CLASSIFIED: Record<string, string> = {
   job_hours_until_start: "the cancellation-fee anchor (hours until start); fee policy, not a late / no-show reading",
   block_user_and_settle: "a block settles a crew whose start is ahead; not a late / no-show reading",
   helper_mark_on_the_way: "on_the_way_too_early: a no-start-time job's On my way opens at its day's 00:00 (start_time IS NULL branch), never earlier",
+  rpc_group_member_on_the_way: "the crew's on_the_way_too_early (JOB-498, 20261206175918), helper_mark_on_the_way's window: a no-start-time job's On my way opens at its day's 00:00 (start_time IS NULL branch), never earlier",
   series_give_up_strike: "recurring give-up late-cancel strike (hours before a visit); cancel policy, not a late notice",
   request_job_schedule_change: "a schedule change must be asked before the job's day starts / for a time ahead",
   respond_job_schedule_change: "an accepted new day must still be ahead",

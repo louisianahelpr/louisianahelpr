@@ -39,6 +39,27 @@ export const enSearch = {
   "srch.savedPill": "Search saved",
   "srch.seeAllDeclutter": "See all {n} in Declutter",
   "srch.onHold": "On hold",
+  // SHO-015: past 20 shops, the way on to Shops Browse with the same words.
+  "srch.seeAllShops": "See all {n} in Shops",
+  // FTU-0193 / FTU-1683 / FTU-0044 / V-089 / V-088 (fix queue 12-03): Helprs in search, the hire line, the start rows.
+  "srch.helprs": "Helprs you can hire",
+  "srch.helprsSeeAll": "See all Helprs for {skill}",
+  "srch.where": "Results from all over Louisiana.",
+  "srch.hireLead": "Need this done?",
+  "srch.postJob": "Post a job",
+  "srch.or": "or",
+  "srch.findHelpr": "Find a Helpr",
+  "srch.findHelprLower": "find a Helpr",
+  "srch.startJobs": "Jobs people posted",
+  "srch.startDeclutter": "Used items for sale",
+  "srch.startHire": "Hire a Helpr",
+  "srch.hireChipAria": "Hire a Helpr for {skill}",
+  // DEC-035 / FTU-0209: the save-search sheet's "In the app" line says what happens, and where to turn it off.
+  "srch.ss.appDecl": "A notice in the app when something new matches. Turn these off in Settings › Notifications › Wanted and saved searches.",
+  "srch.ss.appJobs": "A notice in the app when a new job matches. Turn these off in Settings › Notifications › New job alerts.",
+  // FTU-0209: when "Pause all alerts" is on, the sheet's In the app row says Paused and how to turn alerts back on.
+  "srch.ss.paused": "Paused",
+  "srch.ss.pausedLine": "Turn alerts back on in Saved searches.",
 } as const;
 
 addEnglish(enSearch);

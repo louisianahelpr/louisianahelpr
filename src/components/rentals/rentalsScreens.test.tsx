@@ -1,6 +1,6 @@
 /**
  * Rentals S1 screens: the states a member can reach (docs/specs/landlord-hub-prep.md).
- * @mutate src/components/rentals/rentalsUi.tsx |         title="Coming soon" |         title="Opens soon"
+ * @mutate src/components/rentals/rentalsUi.tsx |       title={t("soon.full")} |       title="Opens soon"
  * The Rentals API module and the account hooks are stubbed: these tests check
  * what each STATE renders; the backend proof is
  * src/test/pglite/rentalsMaintenance.pglite.mjs.
@@ -265,7 +265,9 @@ describe("Rentals screens", () => {
     expect(screen.queryByText("Opens soon")).toBeNull();
     expect(screen.getByRole("heading", { level: 1, name: "Homes" })).toBeTruthy();
     expect(screen.getByText(HOMES_OPENS_SOON_BODY)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/home");
+    // FTU-0897 (fix queue Q3-08): the two places the line names, not "Go to Home" under "Homes".
+    expect(screen.getByRole("link", { name: "Browse Jobs" }).getAttribute("href")).toBe("/jobs");
+    expect(screen.getByRole("link", { name: "Browse Declutter" }).getAttribute("href")).toBe("/declutter");
     expect(screen.queryByText("Page not found")).toBeNull();
   });
   it("the hidden switch off: a Homes sub-screen link (/rentals/requests/:id) says Coming soon under its own title, never the 404 (FTU-0899)", async () => {

@@ -1,4 +1,5 @@
 import type { PayoutLedgerRow, StripePayout } from "./types";
+import { SALES_TAX_NOTE } from "@/lib/taxWords";
 import { helperTakeHomeDollars, sumHelperTakeHomeDollars, type HelperEarningsJob } from "@/lib/helperEarnings";
 import { type FlatFeeStamp, isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
 
@@ -43,7 +44,8 @@ export const buildPayoutsCsv = (
   csvLines.push("");
   csvLines.push(`Total Net Payouts,${total.toFixed(2)}`);
   csvLines.push(`Tax Year,${year}`);
-  csvLines.push("Note,Net amounts paid to your bank (what you took home). Sales tax is the Helpr's responsibility.");
+  // FTU-1340: the same sales tax words as the earnings CSV, the PDF and Legal (src/lib/taxWords.ts).
+  csvLines.push(`Note,${escape(`Net amounts paid to your bank (what you took home). ${SALES_TAX_NOTE}`)}`);
 
   return { rows, csv: csvLines.join("\n") };
 };

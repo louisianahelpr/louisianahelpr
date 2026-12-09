@@ -28,6 +28,7 @@ import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { t } from "@/lib/i18n/language";
 import { orderWhen } from "@/lib/declutter/timeLeft";
 import "@/lib/i18n/enDeclPanels";
+import "@/lib/i18n/enDeclRefund";
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 
@@ -72,28 +73,28 @@ export function DeclutterReturnWayPicker({ id, who, canDropOff, value, onChange 
   const days = returnDayChoices();
   return (
     <fieldset className="space-y-2" data-return-way="">
-      <legend className="text-xs font-medium">{canDropOff ? "How does it come back? Both ways are free." : "How it comes back. It's free."}</legend>
+      <legend className="text-xs font-medium">{t(canDropOff ? "drt.legendBoth" : "drt.legendOne")}</legend>
       {/* The app's one "pick one" list (D2-15), not browser radios. */}
       <RadioCardList
-        label="How does it come back?"
+        label={t("drt.how")}
         required
         options={[
-          ...(canDropOff ? [{ value: "drop_off", label: `${cap(who)} brings it back`, sub: "To your pickup address, on the day you pick or after, with a photo taken there." }] : []),
-          { value: "collect", label: "I'll pick it up", sub: `You go to the address ${who} gives you, at the time you pick.` },
+          ...(canDropOff ? [{ value: "drop_off", label: t("drt.bringsBack", { who: cap(who) }), sub: t("drt.bringsSub") }] : []),
+          { value: "collect", label: t("drt.illPick"), sub: t("drt.illPickSub", { who }) },
         ]}
         value={value.way}
         onChange={(w, via) => { if (via === "click") hapticLight(); onChange({ ...value, way: w as ReturnWay }); }}
       />
       {value.way === "drop_off" ? (
         <div>
-          <label htmlFor={`${id}-day`} className="block text-xs font-medium">From which day?</label>
+          <label htmlFor={`${id}-day`} className="block text-xs font-medium">{t("drt.fromDay")}</label>
           <NativeSelect id={`${id}-day`} value={value.day} onChange={(e) => onChange({ ...value, day: e.target.value })}>
             {days.map((d) => <option key={d} value={d}>{returnDayWords(d)}</option>)}
           </NativeSelect>
         </div>
       ) : (
         <div>
-          <label htmlFor={`${id}-at`} className="block text-xs font-medium">When will you come? (within 7 days)</label>
+          <label htmlFor={`${id}-at`} className="block text-xs font-medium">{t("drt.whenCome")}</label>
           <input id={`${id}-at`} type="datetime-local" className={`${input} min-w-0`} value={value.local} onChange={(e) => onChange({ ...value, local: e.target.value })} />
         </div>
       )}
@@ -120,7 +121,7 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
       const path = await uploadReturnPhoto(user.id, v.order_id, file);
       return returnDroppedOff(r.id, path, where);
     },
-    onSuccess: () => { toast(`Dropped off. ${cap(who)} is told.`); refresh(); },
+    onSuccess: () => { toast(t("drt.droppedToast", { who: cap(who) })); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const addr = useMutation({
@@ -133,8 +134,8 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
     },
     onSuccess: ({ approximate }) => {
       toast(approximate
-        ? `Saved. ${cap(who)} is told where to pick it up. Their map may only show the area, but they'll read the address you typed.`
-        : `Saved. ${cap(who)} is told where to pick it up.`);
+        ? t("drt.savedApprox", { who: cap(who) })
+        : t("drt.saved", { who: cap(who) }));
       setAddress("");
       refresh();
     },
@@ -143,18 +144,18 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
   if (!r || r.status !== "returning" || !r.return_way) return null;
   if (r.return_way === "drop_off") {
     if (r.return_dropped_off_at) {
-      return <p className="text-sm" data-return-dropped="">You dropped it off {at(r.return_dropped_off_at)}. Your refund is sent once {who} confirms they have it.</p>;
+      return <p className="text-sm" data-return-dropped="">{t("drt.youDropped", { when: at(r.return_dropped_off_at), who })}</p>;
     }
     const fileId = `dcl-return-${v.order_id}`;
     return (
       <div className="space-y-2" data-return-drop-off="">
-        <p className="text-sm">Bring the item back to {who}'s pickup address{r.return_day ? ` on ${returnDayWords(r.return_day)} or after` : ""}, then take a photo there.</p>
-        {r.drop_off_address && <p className="text-sm" data-return-drop-address="">Address: <span className="font-medium">{r.drop_off_address}</span></p>}
-        <label htmlFor={fileId} className="sr-only">Photo of the item where you left it, taken at the pickup address</label>
+        <p className="text-sm">{r.return_day ? t("drt.bringToDay", { who, day: returnDayWords(r.return_day) }) : t("drt.bringTo", { who })}</p>
+        {r.drop_off_address && <p className="text-sm" data-return-drop-address="">{t("drt.address")} <span className="font-medium">{r.drop_off_address}</span></p>}
+        <label htmlFor={fileId} className="sr-only">{t("drt.photoLabel")}</label>
         <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1} disabled={drop.isPending}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) drop.mutate(f); e.target.value = ""; }} />
         <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={drop.isPending} onClick={() => document.getElementById(fileId)?.click()}>
-          {drop.isPending ? "Saving…" : "Take your drop-off photo"}
+          {drop.isPending ? t("drt.saving") : t("drt.takePhoto")}
         </Button>
       </div>
     );
@@ -162,17 +163,17 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
   const addrId = `dcl-return-addr-${v.order_id}`;
   return (
     <div className="space-y-2" data-return-collect="">
-      <p className="text-sm">{cap(who)} will come for it{r.return_at ? ` ${at(r.return_at)}` : ""}.</p>
+      <p className="text-sm">{r.return_at ? t("drt.willComeAt", { who: cap(who), when: at(r.return_at) }) : t("drt.willCome", { who: cap(who) })}</p>
       {r.return_address ? (
-        <p className="text-sm">Pickup address: <span className="font-medium">{r.return_address}</span></p>
+        <p className="text-sm">{t("drt.pickupAddr")} <span className="font-medium">{r.return_address}</span></p>
       ) : (
         <>
-          <label htmlFor={addrId} className="block text-xs font-medium">Where should they pick it up?</label>
+          <label htmlFor={addrId} className="block text-xs font-medium">{t("drt.wherePick")}</label>
           <input id={addrId} className={input} autoComplete="street-address" maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)} />
           {/* DEC-254: a dark Send the address says why. */}
           {address.trim().length < 5 && <p className="text-ds-12 text-muted-foreground" data-return-addr-why="">{t("drr.fullAddress")}</p>}
           <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={addr.isPending || address.trim().length < 5} onClick={() => addr.mutate()}>
-            {addr.isPending ? "Saving…" : "Send the address"}
+            {addr.isPending ? t("drt.saving") : t("drt.sendAddr")}
           </Button>
         </>
       )}
@@ -186,21 +187,21 @@ export function DeclutterReturnSellerInfo({ v, who }: { v: RefundRequestView; wh
   if (!r || r.status !== "returning" || !r.return_way) return null;
   if (r.return_way === "drop_off") {
     return r.return_dropped_off_at
-      ? <p className="text-sm" data-return-dropped="">{cap(who)} dropped it off at your pickup address {at(r.return_dropped_off_at)}, with a photo.</p>
-      : <p className="text-sm" data-return-drop-off="">{cap(who)} brings it to your pickup address{r.return_day ? ` on ${returnDayWords(r.return_day)} or after` : ""}.</p>;
+      ? <p className="text-sm" data-return-dropped="">{t("drt.sellerDropped", { who: cap(who), when: at(r.return_dropped_off_at) })}</p>
+      : <p className="text-sm" data-return-drop-off="">{r.return_day ? t("drt.sellerBringsDay", { who: cap(who), day: returnDayWords(r.return_day) }) : t("drt.sellerBrings", { who: cap(who) })}</p>;
   }
   return (
     <div className="space-y-1" data-return-collect="">
-      <p className="text-sm">You pick it up{r.return_at ? ` ${at(r.return_at)}` : ""}.</p>
+      <p className="text-sm">{r.return_at ? t("drt.youPickAt", { when: at(r.return_at) }) : t("drt.youPick")}</p>
       {r.return_address && r.return_lat != null && r.return_lng != null ? (
         <p className="text-sm">
-          At <span className="font-medium">{r.return_address}</span>.{" "}
+          {t("drt.at")} <span className="font-medium">{r.return_address}</span>.{" "}
           <a className="underline" href={meetupMapUrl({ spot_lat: r.return_lat, spot_lng: r.return_lng, spot_name: r.return_address })} target="_blank" rel="noreferrer">
-            Directions
+            {t("drt.directions")}
           </a>
         </p>
       ) : (
-        <p className="text-ds-12 text-muted-foreground">Waiting for {who} to add the address.</p>
+        <p className="text-ds-12 text-muted-foreground">{t("drt.waitAddr", { who })}</p>
       )}
     </div>
   );
@@ -211,13 +212,13 @@ export function DeclutterReturnPhotoPick({ orderId, file, onFile }: { orderId: s
   const fileId = `dcl-return-back-${orderId}`;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <label htmlFor={fileId} className="sr-only">Photo of the item you got back (optional)</label>
+      <label htmlFor={fileId} className="sr-only">{t("drt.backPhotoLabel")}</label>
       <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1}
         onChange={(e) => { onFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
       <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" onClick={() => document.getElementById(fileId)?.click()}>
-        {file ? "Retake the photo" : "Add a photo (optional)"}
+        {file ? t("drt.retake") : t("drt.addPhotoOpt")}
       </Button>
-      {file && <span className="text-ds-12 text-muted-foreground">Photo ready.</span>}
+      {file && <span className="text-ds-12 text-muted-foreground">{t("drt.photoReady")}</span>}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { addEnglish } from "./enRegistry";
 export const enNewMember = {
   "home.gs.title": "Get started",
   // First launch 12-03: one line under "Get started" (GetStartedGuide -> ChecklistProgress subtitle).
-  "home.gs.sub": "Start anywhere. It’s all one account.",
+  "home.gs.sub": "One account to hire help, find work, and buy or sell with neighbors. Start with what you came for.",
   "home.gs.apply": "Apply to your first job",
   "home.gs.post": "Post your first job",
   "home.gs.list": "List your first item",
@@ -53,6 +53,23 @@ export const enNewMember = {
   "home.gs.hiddenRow": "Hidden from your Home page",
   "home.gs.show": "Show",
   "home.gs.showAria": "Show Get started on Home",
+  // SHO-010: the tour's Shops step, and Create's words once the member can open a shop.
+  "home.tour.shops": "Order from local shops, or open your own, here",
+  "home.tour.createPostSellShop": "Post a job, sell an item or open a shop",
+  "home.tour.createHandSellShop": "Need a hand, selling something or opening a shop? Start here",
+  // Fix queue Q3-05: FTU-0106 the tour as the guide's first row; FTU-0068 / V-084 a plain line under each step;
+  // FTU-0070 a buying step; FTU-0069 the Declutter strip is not "near you" until Home knows where you are.
+  "home.gs.tour": "Take a quick tour",
+  "home.gs.tourSub": "See where Jobs, Declutter, Create and your messages are.",
+  "home.gs.applySub": "Earn money helping a neighbor with a task.",
+  "home.gs.listSub": "Sell something you don't need on Declutter.",
+  "home.gs.postSub": "Need a hand? Say what you need and your price. Pay by card and you're only charged when you hire.",
+  "home.gs.shop": "Find a deal on Declutter",
+  "home.gs.shopSub": "Used things your neighbors are selling.",
+  "home.ns.forSaleNew": "New on Declutter",
+  "home.ns.noJobs": "No open jobs near you yet. We'll let you know when one is posted.",
+  // FTU-0069 (Q3-05 review): Home knows no place for the member (no device fix, no position, ZIP or parish on file).
+  "home.ns.noJobsLa": "No open jobs in Louisiana yet. We'll let you know when one is posted.",
 } as const;
 
 addEnglish(enNewMember);

@@ -66,7 +66,9 @@ export function loginNotice(o: {
   // Audit 11-21 (P27): the notice wore a clock for every reason, which read as a time-out on a plain login wall. Only
   // the two signed-out lines are about time; the rest get an info mark (Login picks the icon from this).
   const timedOut = notice === SESSION_LOST_NOTICE || notice === INACTIVITY_NOTICE;
-  return { accountChoice, notice, timedOut };
+  // FTU-0005: a newcomer sent here by a members' page is pointed at Create account (unless the notice already does).
+  const newHere = o.bouncedFromGatedRoute && !o.hadSessionHere && !!notice?.startsWith("Log in to ") && !notice.includes("Create account");
+  return { accountChoice, notice, timedOut, newHere };
 }
 
 const SESSION_LOST_NOTICE = "You were signed out on this browser. Log back in and we’ll take you right back to where you were.";

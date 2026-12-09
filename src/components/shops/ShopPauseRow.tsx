@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { fetchShop, setShopPaused } from "@/lib/shops/api";
@@ -23,7 +24,9 @@ export default function ShopPauseRow({ shopId }: { shopId: string }) {
   const pause = useMutation({
     mutationFn: (next: boolean) => setShopPaused(next),
     onSuccess: (paused) => {
-      toast.success(paused ? t("shv.pausedToast") : t("shb.dash.openedAgain"));
+      // Pausing or reopening changes what every buyer can do (the Open my shop precedent, shopOpenConfirms): said
+      // through the one success channel the toast policy renders; toast.success alone renders nothing.
+      confirmConsequential(paused ? t("shv.pausedToast") : t("shb.dash.openedAgain"));
       setAsking(false);
       void qc.invalidateQueries({ queryKey: ["shops"] });
     },

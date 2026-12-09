@@ -8,13 +8,18 @@
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMyActiveStrikeReasons, fetchMyActiveStrikes, fetchMyCart, fetchMyOffers } from "@/lib/declutter/api";
+import { declutterReopensOn } from "@/lib/declutter/strikes";
 import { strikeReasonWords } from "@/lib/declutter/strikeReasons";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterTodo, type DeclutterTodo } from "@/lib/declutter/tabs";
 import { DeclutterNotice } from "./declutterUi";
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+
+/** DEC-506: a strike day in the reader's app language and Louisiana time, never the device's locale or zone. */
+const strikeDay = (iso: string) =>
+  new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric" });
 
 /**
  * What needs the member on each side (the Buying / Selling badges), from the
@@ -53,10 +58,15 @@ export function StrikeCount({ userId, full = true, pausedOnly = false }: { userI
   const [why, setWhy] = useState(false);
   const whyId = useId();
   const n = strikes.data ?? 0;
+  // DEC-506 (Q4-34): at 3 or more, the day Declutter opens again, from the reasons read the card already shows (same
+  // key as StrikeReasons), its end dates soonest first.
+  const rows = useQuery({ queryKey: ["declutter", "strikes", userId, "reasons"], queryFn: () => fetchMyActiveStrikeReasons(userId), enabled: n >= 3 });
+  const reopens = n >= 3 && rows.data?.length === n ? declutterReopensOn(rows.data.map((r) => r.expires_at).sort()) : null;
   if (n === 0) return null;
   if (pausedOnly && n < 3) return null;
   // Audit 12-1 #6: the strike line in the reader's language (#66 too; the same words as the full notice's title).
-  const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });
+  // DEC-506: "You have 4 of 3 strikes" can't be right, so past 3 it is "You have 4 strikes."
+  const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n });
   if (!full && n < 3) {
     return (
       <div data-strike-line="" className="rounded-xl border border-[hsl(var(--burnt-sienna)/0.3)] bg-[hsl(var(--burnt-sienna)/0.06)] px-3 py-2 text-ds-13 text-foreground">
@@ -72,9 +82,11 @@ export function StrikeCount({ userId, full = true, pausedOnly = false }: { userI
     );
   }
   return (
-    <DeclutterNotice tone="warn" title={t("dsl.sw.strikesNow", { n: Math.min(n, 3) })}>
+    <DeclutterNotice tone="warn" title={title}>
       <StrikeReasons userId={userId} />
-      {n >= 3 ? t("dsl.strike.paused") : t("dsl.strike.each")}
+      {n >= 3
+        ? (reopens ? t("dsl.strike.opensOn", { date: strikeDay(reopens) }) : t("dsl.strike.pausedUnder3"))
+        : t("dsl.strike.each")}
     </DeclutterNotice>
   );
 }
@@ -88,7 +100,7 @@ function StrikeReasons({ userId }: { userId: string }) {
     <ul className="my-1 list-disc space-y-0.5 pl-5" data-strike-reasons="">
       {rows.data.map((r, i) => (
         <li key={`${r.reason}-${i}`}>
-          {strikeReasonWords(r.reason)} {t("dsl.strike.goesAway", { day: new Date(r.expires_at).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) })}
+          {strikeReasonWords(r.reason)} {t("dsl.strike.goesAway", { day: strikeDay(r.expires_at) })}
         </li>
       ))}
     </ul>

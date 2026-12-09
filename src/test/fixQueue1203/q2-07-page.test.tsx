@@ -3,7 +3,7 @@
  * the Shops switch, then the shop and the category list, then the items, options, preorders and order terms.
  *
  * @mutate src/components/shops/ShopPageLoading.tsx |       {member && <ShopPageReads view="member" />} |       {null}
- * @mutate src/components/shops/ShopPageLoading.tsx |     ask("items", () => fetchShopItems(id)); |
+ * @mutate src/components/shops/ShopPageLoading.tsx |     askAhead({ qc, id, key: "items", queryFn: () => fetchShopItems(id) }); |
  * @mutate src/components/shops/ShopView.tsx |   if (shop.isPending \|\| (needsCategories && categories.isPending)) return <ShopSkeleton />; |   if (shop.isPending \|\| !categories.data) return <ShopSkeleton />;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

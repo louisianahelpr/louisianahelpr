@@ -228,7 +228,7 @@ describe("Jobs > Browse on a phone: the top bar's search field, with Filters ins
     // JobsSection draws what Browse hands it in the phone bar, and the desktop end controls BEFORE the gear
     // (profileIsAccountMoneyHelp renders the order).
     const jobs = read("pages/jobs/JobsSection.tsx");
-    expect(jobs).toContain('search={browse?.search ?? <SectionSearchBar noun="jobs" home="/jobs" />} mine={mine} />');
+    expect(jobs).toContain('search={browse?.search ?? <SectionSearchBar noun="jobs" home="/jobs" />} mine={mine} subtitle={newcomer} />');
     expect(jobs).toContain("end={<>{browse?.end}<SectionSettingsButton settings={JOBS_SETTINGS} /></>}");
   });
 

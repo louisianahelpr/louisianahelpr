@@ -19,7 +19,7 @@
 // @mutate src/pages/auth/Unsubscribe.tsx |     if (outcome.ok) setStage(outcome.status); |     setStage("unsubscribed");
 // @mutate src/pages/auth/Unsubscribe.tsx |     if (window.location.search) window.history.replaceState( |     if (false) window.history.replaceState(
 // @mutate src/lib/emailUnsubscribe.ts | /functions/v1/email-unsubscribe`, { | /functions/v1/email-unsubscribe?${form.toString()}`, {
-// @mutate src/pages/auth/Unsubscribe.tsx | It may be from an older email. Open the newest email from us and tap Unsubscribe again, or log in below." | It may be from an older email."
+// @mutate src/pages/auth/Unsubscribe.tsx | "This unsubscribe link isn’t working, but you can still stop emails below." | "This unsubscribe link isn’t working."
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -134,12 +134,14 @@ describe("the /unsubscribe page", () => {
     expect(screen.getByRole("heading", { name: "Stop emails from Louisiana Helpr" })).toBeTruthy(); // V-658 (audit 12-3)
     expect(screen.queryByRole("button", { name: /Unsubscribe|Turn Off/ })).toBeNull();
     expect(supabaseCalls()).toHaveLength(0);
-    // F249 (audit 11-10): never a dead end: log in to the email settings, or ask us to stop every email.
-    expect(screen.getByRole("link", { name: "Log in to manage emails" }).getAttribute("href")).toBe(`/login?redirect=${encodeURIComponent("/profile?tab=notifications")}`);
-    expect(screen.getByRole("link", { name: "Ask us to stop all emails" }).getAttribute("href")).toMatch(/^\/support\?topic=message&subject=/);
-    // F416 (audit 11-10): the body says what to do next, not only what went wrong.
-    expect(screen.getByText(/It may be from an older email\./).textContent).toBe(
-      "This unsubscribe link isn’t working. It may be from an older email. Open the newest email from us and tap Unsubscribe again, or log in below.",
+    // F249 (audit 11-10): never a dead end: stop every email, or log in to the email settings (V-657: stopping first).
+    expect(screen.getByRole("link", { name: "Log in to choose which emails you get" }).getAttribute("href")).toBe(`/login?redirect=${encodeURIComponent("/profile?tab=notifications")}`);
+    // V-657 (review 12-7): Stop all emails is a real button on this page (an email box and one tap), not a link away.
+    expect(screen.getByRole("button", { name: "Stop all emails" }).getAttribute("type")).toBe("submit");
+    expect(screen.getByLabelText("Email")).toBeTruthy();
+    // F416 (audit 11-10): the body says what to do next, not only what went wrong (and no false "expired").
+    expect(screen.getByText(/you can still stop emails below\./).textContent).toBe(
+      "This unsubscribe link isn’t working, but you can still stop emails below.",
     );
   });
 });

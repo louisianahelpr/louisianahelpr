@@ -307,7 +307,8 @@ export async function createSavedSearch(userId: string, d: SearchDraft, email: b
   if (origin && res.error?.code === "PGRST204") res = await supabase.from("saved_searches").insert(row).select("id");
   const id = unwrapMutation(res, { action: "save this search" })[0].id;
   // PUSH-REACH: a saved search exists to alert on new matches, so a push alert is the point; the website's push ask.
-  offerPushAfterAction();
+  // FTU-1573: a Declutter search names itself; a jobs search keeps the general (jobs) words.
+  offerPushAfterAction(d.section === "declutter" ? "search" : undefined);
   return id;
 }
 

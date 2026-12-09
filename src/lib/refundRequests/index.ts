@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { isNotDeployedYet } from "@/lib/seriesDates";
+import { isNotDeployedYet } from "@/lib/notDeployedYet";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { helperTakeHomeDollars, type HelperEarningsJob } from "@/lib/helperEarnings";
 import { rpcErrorMessage } from "./errorCopy";

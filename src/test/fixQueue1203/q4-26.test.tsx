@@ -90,11 +90,7 @@ describe("Q4-26", () => {
         refreshing={false}
         availableTotal={0}
         pendingTotal={0}
-        canUseInstantPayout={false}
-        instantOffered={false}
         onRefresh={() => {}}
-        onCashOut={() => {}}
-        onUpgrade={() => {}}
         onFinishSetup={onFinishSetup}
       />,
     );

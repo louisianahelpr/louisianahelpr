@@ -17,4 +17,6 @@ export interface DisputeRow {
   execution_refund_cents: number | null;
   /** Why a settlement closed without moving money (e.g. a lost card chargeback, Q342). */
   execution_error?: string | null;
+  /** JOB-456: the poster's side on a dispute they did not file (rpc_answer_dispute, server-owned). */
+  poster_answer?: string | null;
 }

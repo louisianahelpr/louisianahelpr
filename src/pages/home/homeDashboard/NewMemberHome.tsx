@@ -14,6 +14,7 @@ import { lazy, Suspense, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { JobsNearYouList, useJobsNearYou } from "./FirstJobHome";
+import { useHomePlace } from "./homePlace";
 import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
 import { useLanguage } from "@/lib/i18n/language";
@@ -57,18 +58,26 @@ export function NewMemberHome({ userId, sell, guide }: { userId: string | undefi
   const navigate = useNavigate();
   const { t } = useLanguage();
   const near = useJobsNearYou();
+  const jobs = near.data ?? [];
+  // FTU-0069 (Q3-05 review): with no place known at all, the empty line says Louisiana, never "near you".
+  const { onFile } = useHomePlace();
+  // FTU-0070 (fix queue Q3-05): with almost no open jobs, the items for sale lead; with none, one plain line instead.
+  const forSale = sell && <Suspense fallback={null}><ForSaleNearYou userId={userId} /></Suspense>;
+  const fewJobs = near.isSuccess && jobs.length < 3;
   return (
     <div data-testid="new-member-home" className="flex flex-col gap-section">
       {guide}
+      {fewJobs && forSale}
+      {near.isSuccess && jobs.length === 0 && <p data-home-no-jobs="" className="px-1 text-ds-14 text-muted-foreground">{t(onFile ? "home.ns.noJobs" : "home.ns.noJobsLa")}</p>}
       <JobsNearYouList
-        jobs={near.data ?? []}
+        jobs={jobs}
         seeAll={
           <InlineTextButton data-fab-clear="" onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
             {t("home.ns.seeAll")}
           </InlineTextButton>
         }
       />
-      {sell && <Suspense fallback={null}><ForSaleNearYou userId={userId} /></Suspense>}
+      {!fewJobs && forSale}
     </div>
   );
 }

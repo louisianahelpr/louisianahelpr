@@ -122,7 +122,7 @@ describe("Q1-09 checkout return", () => {
     jobsLookup = { data: { budget: 120, category: "cleaning", payment_status: "unpaid", customer_id: POSTER, status: "open", stripe_payment_intent_id: null }, error: null };
     renderPage();
     await act(async () => { await vi.advanceTimersByTimeAsync(8_000); });
-    await waitFor(() => expect(screen.getByText(/we couldn't confirm your payment/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/double-checking your payment/i)).toBeInTheDocument());
     expect(maybeSingle.mock.calls.length).toBeGreaterThan(1);
     expect(screen.queryByText(/bank payment is on its way/i)).toBeNull();
     // FTU-0268 (review 12-06): the unconfirmed screen's primary button opens plain Posts, never /posts?job=<id>,

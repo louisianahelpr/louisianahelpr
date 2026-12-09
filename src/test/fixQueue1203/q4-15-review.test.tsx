@@ -4,7 +4,7 @@
  *
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |       offerPushAfterAction("delivery"); |       void 0;
  * @mutate src/components/declutter/RouteSuggestions.tsx |       offerPushAfterAction("delivery"); |       void 0;
- * @mutate src/lib/pushAskWords.ts | "online", "delivery"]; | "online"];
+ * @mutate src/lib/pushAskWords.ts | "online", "delivery", "asked", | "online", "asked",
  * @mutate src/components/declutter/declutterMineItems.ts |     return l.value === "buying" && savedCount > 0 ? [row, | return false ? [row,
  * @mutate src/components/declutter/DeclutterHomeView.tsx | items: declutterMineItems(lists.map((l) => ({ ...l, label: tr(l.labelKey) })), savedCount, | items: declutterMineItems(lists.map((l) => ({ ...l, label: tr(l.labelKey) })), 0,
  * @mutate src/components/declutter/SellOneScreen.tsx | first.needs?.times ? [] : windows | windows

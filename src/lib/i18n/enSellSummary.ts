@@ -25,6 +25,8 @@ export const enSellSummary = {
   "sell.size": "Size",
   "sell.details": "Details",
   "sell.detailsPlaceholder": "Anything else buyers should know (optional)",
+  // V-230: Details is the one optional row, and says so.
+  "sell.detailsOptional": "Details (optional)",
 } as const;
 
 addEnglish(enSellSummary);

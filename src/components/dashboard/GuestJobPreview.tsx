@@ -158,6 +158,10 @@ export function GuestJobPreview({ job, onClose, onSignUp }: {
         <Button asChild variant="link" size="sm" className="self-start px-0 text-ds-13 font-semibold">
           <Link to={`/jobs/${encodeURIComponent(job.id)}`} data-guest-whole-job="">{wordInLang("pub.job.seeWhole", "See the whole job")}</Link>
         </Button>
+        {/* FTU-0142: what joining costs and how the pay works, before the one action. */}
+        <p data-guest-job-pay-note="" className="text-ds-13 text-muted-foreground">
+          {wordInLang("pub.job.payNote", "Joining is free. Their payment is held safely and released to you once the work is approved.")}
+        </p>
         {/* No "Not now": the sheet's X closes it (owner 10-31, every sheet has the X). */}
         <DialogFooter>
           <DialogPrimaryAction onClick={() => onSignUp(job.id)}>{wordInLang("pub.job.signUpApply", "Sign up to apply")}</DialogPrimaryAction>

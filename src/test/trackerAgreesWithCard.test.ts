@@ -76,7 +76,7 @@ const STATES: Record<string, State> = {
   // Confirmed lights on BOTH confirms (the old rail's rule, kept): the Helpr may already set out (their button is
   // "I'm on my way", helper_mark_on_the_way), but the Confirmed step itself waits on the poster.
   helpr_confirmed_only: { job: { ...conf, helper_dayof_confirmed_at: T }, poster: [3, "you"], helpr: [3, "them"] },
-  // A day out the Helpr's face offers no "I'm on my way" yet (3 hours before the start, owner 2026-10-23).
+  // A day out the Helpr's face offers no "I'm on my way" yet (2 hours before the start, the server's window, FTU-1729).
   both_confirmed: { job: { ...both }, poster: [4, "them"], helpr: [4, "them"] },
   both_confirmed_soon: { job: { ...both, date_needed: "2037-10-21", start_time: "12:00:00" }, poster: [4, "them"], helpr: [4, "you"] },
   on_the_way: { job: { ...both, status: "in_progress", helper_on_the_way_at: T }, poster: [4, "them"], helpr: [4, "you"] },

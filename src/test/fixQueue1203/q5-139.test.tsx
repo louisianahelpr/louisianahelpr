@@ -13,6 +13,7 @@ import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { STATUSES } from "@/components/job-card/trackerSteps";
 import { closedCardLabel } from "@/pages/jobs/appliedJobCard/appliedJobCardHelpers";
+import { crewLeaveDescription } from "@/pages/jobs/appliedJobCard/crewLeaveCopy";
 import { HELPER_WAIT } from "@/components/job-card/jobStatusLine";
 import { CartThumb } from "@/components/declutter/CartThumb";
 import { CheckoutPickupTime } from "@/components/declutter/CheckoutPickupTime";
@@ -57,7 +58,14 @@ afterEach(() => {
 describe("Q5-136 Jobs", () => {
   it("FTU-0344 FTU-0538: turning down a crew spot says it isn't a strike; leaving keeps 'Stay on crew' beside 'Leave crew'", () => {
     const src = code("src/pages/jobs/appliedJobCard/CrewMemberSection.tsx");
-    expect(src).toContain('step === "confirm" ? ` ${wordInLang("jw.crewDeclineNoStrike", "Turning it down isn\'t a strike.")}` : ""');
+    // Q1-29 review (JOB-498) moved the dialog sentence into crewLeaveCopy.ts (no hiring promise on an in_progress
+    // crew); the turn-down still adds the no-strike line, and leaving does not.
+    expect(src).toContain('description={crewLeaveDescription(job, step === "confirm")}');
+    expect(code("src/pages/jobs/appliedJobCard/crewLeaveCopy.ts")).toContain('turningDown ? `${base} ${wordInLang("jw.crewDeclineNoStrike", "Turning it down isn\'t a strike.")}` : base');
+    for (const status of ["open", "accepted", "in_progress"]) {
+      expect(crewLeaveDescription({ status, title: "Move" }, true)).toMatch(/ Turning it down isn't a strike\.$/);
+      expect(crewLeaveDescription({ status, title: "Move" }, false)).not.toContain("strike");
+    }
     expect(src).toContain('secondaryLabel={step === "confirm" ? "Cancel" : wordInLang("jw.crewStay", "Stay on crew")}');
     expect(src).not.toContain('secondaryLabel="Cancel"');
     expect(key("jw.crewDeclineNoStrike")).toBe("Turning it down isn't a strike.");
@@ -81,7 +89,8 @@ describe("Q5-136 Jobs", () => {
     expect(HELPER_WAIT.not_selected.detail).toBe("Not picked this time");
     expect(key("cl.h.not_selected")).toBe("Not picked this time");
     expect(esKey("cl.h.not_selected")).toBe(esKey("jl.notPicked"));
-    expect(code("src/pages/jobs/jobPage/viewerState.ts")).toContain('status: "Not picked this time" }');
+    // JOB-148 (Q4-38): the page reads the card's own words (closedCardLabel), whose fallback is this name.
+    expect(code("src/pages/jobs/jobPage/viewerState.ts")).toContain("status: closedCardLabel(app) }");
     expect(code("src/pages/jobs/AppliedJobCard.tsx")).toContain('wordInLang("jl.notPicked", "Not picked this time")');
   });
 

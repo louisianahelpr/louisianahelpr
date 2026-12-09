@@ -24,6 +24,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import type { MsgKey } from "@/lib/i18n/en";
+import { fetchMyRefundedCents } from "@/lib/declutter/refundedCents";
+import { formatPrice } from "@/lib/declutter/formatPrice";
 import { t as tNow, useLanguage } from "@/lib/i18n/language";
 // Audit 11-30 #7 (High): both sides' box, the decision, the toasts and the confirm in the reader's language ("dpr.*").
 import "@/lib/i18n/enDeclSell";
@@ -71,8 +73,19 @@ export function DeclutterProblemDecided({ orderId, side }: { orderId: string; si
   const problem = useQuery({ queryKey: ["declutter", "problem", orderId], queryFn: () => fetchOrderProblem(orderId) });
   const p = problem.data;
   const words = p?.status === "decided" && p.decision ? DECIDED_WORDS[p.decision]?.[side] : undefined;
+  // FTU-0819 / FTU-1178 (fix queue 12-03 Q3-43): a refund said "A separate notice says how much". The buyer's card now
+  // says the amount (declutter_my_refunded_cents: the buyer's own orders only, the same read as BuyingOrders). Until the
+  // refund is recorded (0 or no answer yet) it keeps the old words; the seller has no read of it and keeps theirs.
+  const refundDecision = p?.decision === "refund_buyer" || p?.decision === "refund_part";
+  const refunded = useQuery({
+    queryKey: ["declutter", "my-refunded-cents", orderId],
+    queryFn: () => fetchMyRefundedCents([orderId]),
+    enabled: side === "buyer" && p?.status === "decided" && refundDecision,
+  });
   if (!words) return null;
-  return <p className="text-sm" data-problem-decided=""><span className="font-semibold">{t("dpr.decidedLabel")}</span> {t(words)}</p>;
+  const back = refundDecision && side === "buyer" ? refunded.data?.get(orderId) ?? 0 : 0;
+  const line = back > 0 ? t("dpr.dec.refundAmt.buyer", { amount: formatPrice(back) }) : t(words);
+  return <p className="text-sm" data-problem-decided=""><span className="font-semibold">{t("dpr.decidedLabel")}</span> {line}</p>;
 }
 
 /**

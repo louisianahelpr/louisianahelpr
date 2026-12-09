@@ -38,13 +38,13 @@ const REASON_KEYS: Record<string, MsgKey> = {
   "Sounds like an inflatable (bounce houses need state inspection paperwork, coming later).": "shb.held.reason.inflatable",
 };
 
-export function wordCheckReason(serverText: string, tr: Tr): string {
+function wordCheckReason(serverText: string, tr: Tr): string {
   const key = REASON_KEYS[serverText];
   return key ? tr(key) : serverText;
 }
 
 /** Each reason the item waits, in plain words (the word check's sentence leads its line). */
-export function heldReasons(review: MyItemReview | null | undefined, tr: Tr): string[] {
+function heldReasons(review: MyItemReview | null | undefined, tr: Tr): string[] {
   if (!review) return [];
   const out: string[] = [];
   if (review.text_flag_reason) out.push(tr("shb.held.word", { reason: wordCheckReason(review.text_flag_reason, tr) }));

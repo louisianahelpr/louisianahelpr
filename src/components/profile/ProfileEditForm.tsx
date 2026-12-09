@@ -23,12 +23,12 @@ import { RecentWorkSection } from "@/components/profile/profileEditForm/RecentWo
 import { TrustMarksCard } from "@/components/profile/profileEditForm/TrustMarksCard";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { SaveBar } from "@/components/profile/profileEditForm/SaveBar";
-import { isProfileEditDirty } from "@/components/profile/profileEditForm/isProfileEditDirty";
+import { isProfileEditDirty, savedName } from "@/components/profile/profileEditForm/isProfileEditDirty";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { TAB_TITLES } from "@/pages/profile/types";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
-import { useInAppLinkGuard } from "@/components/profile/profileEditForm/useInAppLinkGuard";
+import { useInAppLinkGuard } from "@/hooks/useInAppLinkGuard";
 
 export type { ProfileEditFormProps } from "@/components/profile/profileEditForm/types";
 
@@ -64,7 +64,7 @@ export function bioCounterText(bio: string): string {
 export function ProfileEditForm({
   profile,
   firstName,
-  lastName,
+  lastName, setFirstName, setLastName,
   phone,
   setPhone,
   location,
@@ -143,7 +143,7 @@ export function ProfileEditForm({
   }
 
   // Dirty check against the saved profile — see isProfileEditDirty.
-  const dirty = isProfileEditDirty({ phone, location, zipCode, bio, skills }, profile);
+  const dirty = isProfileEditDirty({ phone, location, zipCode, bio, skills, ...(setFirstName ? { firstName, lastName } : {}) }, profile);
   // F261a (audit 11-10): leaving with unsaved edits asks first (the save bar shows only once something changed, VN-40).
   // Discard puts the five fields back to the saved profile, so the edits do not wait in the form for the next visit.
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -161,6 +161,8 @@ export function ProfileEditForm({
   const revert = () => {
     setPhone(profile?.phone ?? ""); setLocation(profile?.location ?? ""); setZipCode(profile?.zip_code ?? "");
     setBio(profile?.bio ?? ""); setSkills(profile?.skills ?? "");
+    // FTU-1388 (Q3-03 review): the name fields count as edits, so Discard puts them back too.
+    if (setFirstName && setLastName) { const saved = savedName(profile); setFirstName(saved.firstName); setLastName(saved.lastName); }
   };
   const discard = () => {
     setConfirmDiscard(false);
@@ -273,7 +275,7 @@ export function ProfileEditForm({
         <PhotoNameSection
           profile={profile}
           firstName={firstName}
-          lastName={lastName}
+          lastName={lastName} setFirstName={setFirstName} setLastName={setLastName}
           initials={initials}
           avatarUploading={avatarUploading}
           onAvatarUpload={onAvatarUpload}

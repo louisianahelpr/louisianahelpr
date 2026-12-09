@@ -1,4 +1,5 @@
 import { WifiOff } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -15,8 +16,8 @@ export function OfflineEmptyState({
   body,
   onRetry,
   variant = "inline",
-  title = "You're offline.",
-  retryLabel = "Try again",
+  title = wordInLang("crash.offlineTitle", "You're offline."),
+  retryLabel = wordInLang("crash.tryAgain", "Try again"),
 }: {
   /** What will appear here once the connection is back. */
   body: string;

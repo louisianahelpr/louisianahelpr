@@ -11,22 +11,25 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchShopFaqs } from "@/lib/shops/faqs";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopCard } from "./ShopProfile";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 export default function ShopFaqs({ shopId }: { shopId: string }) {
   // One heading id per instance (A0-L1): the error card and the list never share a literal.
   const headId = useId();
+  const { t } = useLanguage();
   const faqs = useQuery({ queryKey: ["shops", "faqs", shopId], queryFn: () => fetchShopFaqs(shopId) });
   if (faqs.isError && !faqs.data) {
     return (
-      <ShopCard id={headId} title="Questions">
-        <ErrorState variant="inline" title="We couldn't load this shop's questions." body={shopsErrorMessage(faqs.error)} onRetry={() => void faqs.refetch()} />
+      <ShopCard id={headId} title={t("shb.faqs.title")}>
+        <ErrorState variant="inline" title={t("shb.faqs.loadFailed")} body={shopsErrorMessage(faqs.error)} onRetry={() => void faqs.refetch()} />
       </ShopCard>
     );
   }
   const list = faqs.data ?? [];
   if (list.length === 0) return null;
   return (
-    <ShopCard id={headId} title="Questions">
+    <ShopCard id={headId} title={t("shb.faqs.title")}>
       <ul className="divide-y divide-border">
         {list.map((f, i) => (
           <li key={i}>

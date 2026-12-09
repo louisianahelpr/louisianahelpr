@@ -106,6 +106,8 @@ export interface ProfileTabPanelsProps {
   // Profile edit form
   firstName: string;
   lastName: string;
+  setFirstName?: (v: string) => void;
+  setLastName?: (v: string) => void;
   phone: string;
   setPhone: (v: string) => void;
   location: string;
@@ -162,6 +164,8 @@ export const ProfileTabPanels = ({
   setProfile,
   firstName,
   lastName,
+  setFirstName,
+  setLastName,
   phone,
   setPhone,
   location,
@@ -220,6 +224,8 @@ export const ProfileTabPanels = ({
             profile={profile}
             firstName={firstName}
             lastName={lastName}
+            setFirstName={setFirstName}
+            setLastName={setLastName}
             phone={phone}
             setPhone={setPhone}
             location={location}
@@ -259,11 +265,9 @@ export const ProfileTabPanels = ({
       {(tab === "earnings" || tab === "payment") && !user && <EarningsPageSkeleton />}
       {(tab === "earnings" || tab === "payment") && user && (
         <ProfileTabBody>
-          {earningsQuery.isError && (
-            <ProfileSectionError section="your earnings" onRetry={() => { earningsQuery.refetch(); }} />
-          )}
           <Suspense fallback={<EarningsPageSkeleton />}>
             <EarningsTab
+              sectionError={earningsQuery.isError ? <ProfileSectionError section="your earnings" onRetry={() => { earningsQuery.refetch(); }} /> : undefined}
               earningsJobs={earningsJobs}
               tips={tips}
               loading={earningsQuery.isPending}
@@ -458,14 +462,10 @@ export const ProfileTabPanels = ({
         // nobody has reviewed them when in truth the query died. Mirrors the
         // warnings tab below.
         <ProfileTabBody>
-          {reviewsQuery.isError && (
-            <ProfileSectionError
-              section="your reviews"
-              onRetry={() => { reviewsQuery.refetch(); }}
-            />
-          )}
           <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
-            <ReviewsTab reviews={reviews} loading={reviewsQuery.isPending} avgRating={avgRating} reviewCount={reviewCount} onBack={onBackFromTab} />
+            {/* FTU-0590 / FTU-1393 (Q3-03): the error sits under the tab's own title, in place of "No reviews yet". */}
+            <ReviewsTab reviews={reviews} loading={reviewsQuery.isPending} avgRating={avgRating} reviewCount={reviewCount} onBack={onBackFromTab}
+              sectionError={reviewsQuery.isError ? <ProfileSectionError section="your reviews" onRetry={() => { reviewsQuery.refetch(); }} /> : undefined} />
           </Suspense>
         </ProfileTabBody>
       )}
@@ -491,14 +491,10 @@ export const ProfileTabPanels = ({
 
       {tab === "warnings" && (
         <ProfileTabBody>
-          {violationsQuery.isError && (
-            <ProfileSectionError
-              section="your warnings & strikes"
-              onRetry={() => { violationsQuery.refetch(); }}
-            />
-          )}
           <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
-            <WarningsTab violations={violations} loading={violationsQuery.isPending} onBack={onBackFromTab} />
+            {/* FTU-1390 / FTU-0590 (Q3-03): a failed read shows only the error under the title, never "Good standing". */}
+            <WarningsTab violations={violations} loading={violationsQuery.isPending} onBack={onBackFromTab}
+              loadFailed={violationsQuery.isError} onRetry={() => { void violationsQuery.refetch(); }} />
           </Suspense>
         </ProfileTabBody>
       )}

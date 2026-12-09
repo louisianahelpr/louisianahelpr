@@ -112,7 +112,7 @@ describe("email copy, owner's message review 11-09", () => {
     const has: Array<[string, string[], string[]]> = [
       // F260q: the account emails' words moved to authEmailWords.ts (English + Spanish); the templates render them.
       ["signup.tsx", ["{w.heading}", "label={w.button}", "{w.idNote}"], ["mailto:", "<Link", "Verify My Email"]],
-      ["authEmailWords.ts", ["heading: 'Confirm your email'", "button: 'Confirm my email'", "finish setting up your Louisiana Helpr account.",
+      ["authEmailWords.ts", ["heading: 'Confirm your email'", "button: 'Confirm my email'", "then tap Confirm my email on the page that opens.",
         "first time you post a job, take a job, list an item or buy one.", "heading: 'Reset your password'",
         "Tap the button below to choose a new password.", "button: 'Choose a new password'", "heading: 'Your confirmation code'",
         "heading: 'Confirm your email change'", "button: 'Confirm the change'", "heading: 'Your Louisiana Helpr code'"],
@@ -146,9 +146,9 @@ describe("email copy, owner's message review 11-09", () => {
   it("F184, F185: strike and ID emails in plain words; the note box goes dark in dark mode; the button opens the ID step", () => {
     const src = blankComments(readFileSync(join(ROOT, "supabase/functions/admin-user-actions/index.ts"), "utf8"));
     for (const y of ["ctaLabel: 'Read the rules',", "We\\'re writing because something on your account broke our community rules:",
-      "{ b: 'Note from our team:' }", "ctaUrl: `${appUrl}/home?verify_id=1`,", "ctaLabel: 'Upload a clearer photo',",
+      "{ b: 'Note from our team:' }", "ctaUrl: `${appUrl}/home?verify_id=1`,", "ctaLabel: 'Retake my ID photos',",
       "Tap the button below to choose a new password.", "subject: 'Reset your Louisiana Helpr password',",
-      "subject: 'Louisiana Helpr: please upload a clearer ID photo',", "emailSubject = 'Louisiana Helpr: formal warning on your account'"]) {
+      "subject: 'Louisiana Helpr: please retake your ID photos',", "emailSubject = 'Louisiana Helpr: formal warning on your account'"]) {
       expect(src, y).toContain(y);
     }
     for (const n of ["Review Platform Rules", "platform policy violation", "Admin note:", "Re-upload ID", "Click the button", "'Go to Dashboard'", "Helpr —"]) {

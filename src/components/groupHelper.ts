@@ -11,6 +11,8 @@ export type GroupHelper = {
   helper_confirmed_at?: string | null;
   helper_on_the_way_at?: string | null;
   helper_arrived_at?: string | null;
+  /** JOB-494: GPS verified this member's arrival; no "Confirm they've arrived" is owed. */
+  helper_arrival_verified_at?: string | null;
   poster_confirmed_arrival_at?: string | null;
   helper_completed_at?: string | null;
   /** JOBS-3: the poster confirmed this member's work (rpc_poster_approve_member); they are paid on their own. */

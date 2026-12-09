@@ -26,6 +26,7 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { savePickupPoint } from "@/lib/shops/delivery";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import "@/lib/i18n/enShopEdit";
 import { useSavedNote } from "./useSavedNote";
 
 const KEY = ["shops", "my-pickup-address"] as const;
@@ -60,7 +61,7 @@ export default function ShopPickupAddressSection({ lockedNote = null }: { locked
   // S2-041: an unsaved address is named before the main save leaves the page. SHO-039: compared trimmed, as the
   // server keeps it (it btrims each part), so a trailing space from autocomplete never reads as unsaved.
   const saved = current.data;
-  useReportUnsaved("Pickup address", loaded && (
+  useReportUnsaved(t("sed.pk.title"), loaded && (
     line1.trim() !== (saved?.line1 ?? "").trim() || line2.trim() !== (saved?.line2 ?? "").trim()
     || city.trim() !== (saved?.city ?? "").trim() || zip.trim() !== (saved?.postal_code ?? "").trim()
   ));
@@ -86,7 +87,7 @@ export default function ShopPickupAddressSection({ lockedNote = null }: { locked
         await savePickupPoint();
       } catch (err) {
         // The address is saved; only the Helpr pickup point is missing (Helpr delivery stays off until it is found).
-        toast.error(`Saved, but we couldn't find it on the map for Helpr delivery. ${shopsErrorMessage(err)}`);
+        toast.error(t("sed.pk.mapFailed", { reason: shopsErrorMessage(err) }));
       }
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
@@ -95,11 +96,11 @@ export default function ShopPickupAddressSection({ lockedNote = null }: { locked
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (line1.trim().length < 3 || city.trim().length < 2) {
-      setProblem("Enter the street and city where buyers pick up.");
+      setProblem(shopsErrorMessage("invalid_pickup_address"));
       return;
     }
     if (!isLouisianaZip5(zip.trim())) {
-      setProblem("Enter a Louisiana ZIP code. Shops are for Louisiana pickups only.");
+      setProblem(shopsErrorMessage("pickup_address_not_in_louisiana"));
       return;
     }
     setProblem(null);
@@ -109,50 +110,50 @@ export default function ShopPickupAddressSection({ lockedNote = null }: { locked
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-labelledby="shop-pickup-heading" data-testid="shop-pickup-address">
       <div className="space-y-1">
-        <h2 id="shop-pickup-heading" className="text-base font-semibold">Pickup address</h2>
+        <h2 id="shop-pickup-heading" className="text-base font-semibold">{t("sed.pk.title")}</h2>
         <p className="text-ds-13 text-muted-foreground">
-          Private. It never shows on your shop page: a buyer who picks up sees it only after you accept their order, or once they pay for a preorder. You need one before you can take orders, and sales tax is worked out for this address.
+          {t("sed.pk.help")}
         </p>
       </div>
       {current.isError ? (
-        <ErrorState variant="inline" title="We couldn't load your pickup address." body={shopsErrorMessage(current.error)} onRetry={() => void current.refetch()} />
+        <ErrorState variant="inline" title={t("sed.pk.loadFailed")} body={shopsErrorMessage(current.error)} onRetry={() => void current.refetch()} />
       ) : current.isLoading ? (
-        <div className="space-y-2" role="status" aria-label="Loading your pickup address">
+        <div className="space-y-2" role="status" aria-label={t("sed.pk.loading")}>
           <Skeleton className="h-10 w-full rounded-xl" />
           <Skeleton className="h-10 w-full rounded-xl" />
         </div>
       ) : (
         <form className="space-y-3" onSubmit={onSubmit} noValidate>
           {!current.data && (
-            <p className="text-ds-13 font-medium">Add your pickup address to start taking orders.</p>
+            <p className="text-ds-13 font-medium">{t("sed.pk.addFirst")}</p>
           )}
           {current.data && refused.data && (
             <p className="rounded-lg bg-destructive/10 px-3 py-2 text-ds-13 text-destructive-ink" role="alert" data-testid="pickup-address-refused">
-              We couldn't work out sales tax for this address, so buyers can't order right now. Check the street, city and ZIP, then save it again.
+              {t("sed.pk.taxRefused")}
             </p>
           )}
           <div className="space-y-1.5">
-            <Label htmlFor="pickup-line1">Street address</Label>
+            <Label htmlFor="pickup-line1">{t("sed.pk.street")}</Label>
             <Input id="pickup-line1" autoComplete="address-line1" value={line1} maxLength={120} onChange={(e) => setLine1(e.target.value)} required />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="pickup-line2">Apt, suite or unit (optional)</Label>
+            <Label htmlFor="pickup-line2">{t("sed.pk.line2")}</Label>
             <Input id="pickup-line2" autoComplete="address-line2" value={line2} maxLength={120} onChange={(e) => setLine2(e.target.value)} />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_8rem]">
             <div className="space-y-1.5 min-w-0">
-              <Label htmlFor="pickup-city">City</Label>
+              <Label htmlFor="pickup-city">{t("sed.pk.city")}</Label>
               <Input id="pickup-city" autoComplete="address-level2" value={city} maxLength={60} onChange={(e) => setCity(e.target.value)} required />
             </div>
             <div className="space-y-1.5 min-w-0">
-              <Label htmlFor="pickup-zip">ZIP code</Label>
+              <Label htmlFor="pickup-zip">{t("sed.pk.zip")}</Label>
               <Input id="pickup-zip" autoComplete="postal-code" inputMode="numeric" value={zip} maxLength={5} onChange={(e) => setZip(e.target.value)} required />
             </div>
           </div>
-          <p className="text-ds-11 text-muted-foreground">State: Louisiana</p>
+          <p className="text-ds-11 text-muted-foreground">{t("sed.pk.state")}</p>
           {problem && <p className="text-ds-13 text-destructive-ink" role="alert">{problem}</p>}
           <Button type="submit" className="w-full" variant="outline" disabled={save.isPending || !!lockedNote}>
-            {save.isPending ? "Saving…" : current.data ? "Save pickup address" : "Add pickup address"}
+            {save.isPending ? t("sed.saving") : current.data ? t("sed.pk.save") : t("sed.pk.add")}
           </Button>
           {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-pickup-locked">{lockedNote}</p>}
           {savedNote && <p role="status" className="text-ds-13 text-muted-foreground" data-testid="shop-pickup-saved">{savedNote}</p>}

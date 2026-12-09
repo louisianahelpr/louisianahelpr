@@ -184,7 +184,7 @@ export const enNotifPrefs = {
   "np.d.job_applications": "When someone applies to a job you posted, or withdraws.",
   "np.d.job_updates": "New times, cancellations, expiring posts and other changes to jobs you posted or are booked on.",
   "np.d.reviews": "When someone reviews you, and reminders to leave yours.",
-  "np.d.system_alerts": "Warnings about payments and payouts, disputes, account holds and ID check results.",
+  "np.d.system_alerts": "Warnings about payments and payouts, disputes and account holds.",
   "np.d.promotions": "News and offers from Louisiana Helpr. Turning this off never stops job or sale updates.",
   // V-358 / FTU-0491 (fix queue Q3-16): the page's intro and one-line summary.
   "np.intro": "Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below.",

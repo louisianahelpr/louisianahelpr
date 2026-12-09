@@ -314,6 +314,6 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.sellerRevN": "{n} reseñas de compradores",
   "pub.pp.sellerNew": "todavía sin reseñas de compradores",
   "pub.pp.bioReach": "Para comunicarse con {first}, toque Hire me y envíe una oferta de trabajo. Ya enviada, pueden escribirse sobre el trabajo.",
-  "pub.pp.jobsFeeNote": "El pago que se ve es lo que le queda después de las tarifas, igual que en la lista de trabajos.",
+  "pub.pp.jobsFeeNote": "El pago que se ve es lo que le queda, igual que en la lista de trabajos.",
   "pub.pp.feesLink": "¿Cuáles son las tarifas?",
 };

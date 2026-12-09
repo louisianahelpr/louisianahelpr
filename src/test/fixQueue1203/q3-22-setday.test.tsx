@@ -21,6 +21,7 @@ import { readFileSync } from "node:fs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { blankComments } from "../helpers/blankNonCode";
+import { jobLocalDateISO } from "../helpers/jobLocalDate";
 import type { Job } from "@/components/job-card/activityConstants";
 import type { TrackingData } from "@/components/JobTracking";
 
@@ -59,7 +60,7 @@ const workingJob = (over: Partial<Job> = {}): Job =>
     helper_on_the_way_at: "2026-12-09T13:00:00Z",
     helper_arrived_at: "2026-12-09T13:30:00Z",
     helper_completed_at: null,
-    date_needed: "2026-12-09",
+    date_needed: jobLocalDateISO(0),
     ...over,
   }) as unknown as Job;
 

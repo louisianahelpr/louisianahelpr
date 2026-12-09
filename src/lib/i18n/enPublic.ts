@@ -350,7 +350,7 @@ export const enPublic = {
   "pub.pp.sellerRevN": "{n} reviews from buyers",
   "pub.pp.sellerNew": "new here, no reviews from buyers yet",
   "pub.pp.bioReach": "To reach {first}, tap Hire me and send a job offer. Once it’s sent, you can message each other about the job.",
-  "pub.pp.jobsFeeNote": "Pay shown is what you’d take home after fees, the same as on the Jobs list.",
+  "pub.pp.jobsFeeNote": "Pay shown is what you’d take home, the same as on the Jobs list.",
   "pub.pp.feesLink": "What are the fees?",
 } as const;
 

@@ -20123,6 +20123,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      declutter_notify_manager: {
+        Args: {
+          p_link: string
+          p_message: string
+          p_other?: string
+          p_part: string
+          p_seller: string
+          p_title: string
+        }
+        Returns: undefined
+      }
       declutter_notify_strict: {
         Args: {
           p_link: string

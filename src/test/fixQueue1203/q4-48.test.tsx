@@ -269,8 +269,7 @@ describe("DEC-459 / FTU-0495: the bell count follows the server", () => {
 
   it("DEC-459: the shared realtime channel binds notice UPDATEs for this member only", () => {
     const bus = src("src/lib/userRealtimeBus.ts");
-    expect(bus).toMatch(/const ownNotices = `user_id=eq\.\$\{userId\}`;/);
-    expect(bus).toMatch(/\{ event: "UPDATE", schema: "public", table: "notifications", filter: ownNotices \},\s*dispatch\("notifications:update"\)/);
+    expect(bus).toMatch(/\{ event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq\.\$\{userId\}` \},\s*dispatch\("notifications:update"\)/);
     expect(bus).not.toMatch(/event: "DELETE"/);
   });
 

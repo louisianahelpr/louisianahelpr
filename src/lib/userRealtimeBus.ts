@@ -25,7 +25,7 @@ import { subscribeWithRecovery, type RecoveringSubscription } from "@/lib/realti
  * `onRecovered` runs, so each consumer still re-reads what it owns.
  *
  * Guarded by src/test/realtimeChannelInventory.test.ts (the exact channel
- * inventory, and that no other file re-binds one of these four).
+ * inventory, and that no other file re-binds one of these five).
  */
 
 export type UserRealtimeTopic = "notifications:insert" | "notifications:update" | "jobs:customer" | "applications:helper" | "messages:inbound";
@@ -46,8 +46,6 @@ const buses = new Map<string, Bus>();
 
 function openBus(userId: string): Bus {
   const listeners = new Set<Listener>();
-  // DEC-459: the member's own notice rows, for the UPDATE binding below (server-side filter, CLAUDE.md Realtime).
-  const ownNotices = `user_id=eq.${userId}`;
   // Copied before iterating: a handler may unsubscribe (unmount) mid-dispatch.
   const dispatch = (topic: UserRealtimeTopic) => (payload: UserRealtimePayload) => {
     for (const l of [...listeners]) {
@@ -74,7 +72,7 @@ function openBus(userId: string): Bus {
     // to the user, so deleted rows are caught by the feed's re-read on return (notificationFeed.ts).
     .on(
       "postgres_changes",
-      { event: "UPDATE", schema: "public", table: "notifications", filter: ownNotices },
+      { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
       dispatch("notifications:update"),
     )
     .on(

@@ -14,6 +14,11 @@
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |     if (stars === 0) { toast(t("dcr.tapFirst")); return; } |     if (stars === 0) return;
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |   const low = stars > 0 && stars <= 2; |   const low = false;
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n }); |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });
+ * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |     \|\| ' Leave the buyer a review.'\n |     \|\| ''\n
+ * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |     v_review_asks := public.declutter_review_reminders(); |     v_review_asks := 0;
+ * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block_off
+ * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |         IF public.declutter_end_line_across_block(r.id) THEN |         IF false THEN
+ * @mutate src/components/BlockUserDialog.tsx |                 <BlockWaitingSales open={open} otherId={blockedUserId} otherName={blockedUserName} /> | {null}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -69,6 +74,8 @@ import { DECLUTTER_ERROR_COPY } from "@/lib/declutter/errors";
 import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
 import { pickupsLabel } from "@/lib/declutter/api";
 import { reviewTagLabel, topReviewTags } from "@/lib/declutter/reviewTags";
+import { BlockUserDialog } from "@/components/BlockUserDialog";
+import { supabase } from "@/integrations/supabase/client";
 
 const defs = effectiveDefs("supabase/migrations");
 const body = (fn: string) => blankSqlComments(defs.get(fn)?.stmt ?? "").replace(/\s+/g, " ");
@@ -314,5 +321,70 @@ describe("Q4-34 strike notice", () => {
     wrap(<StrikeCount userId="me" />);
     expect(await screen.findByText("You have 3 of 3 strikes.")).toBeTruthy();
     expect(await screen.findByText(/Declutter opens again for you on Jan 10, 2027/)).toBeTruthy();
+  });
+});
+
+describe("Q4-34 part 2: the seller is asked for a review, and a block ends a waiting sale", () => {
+  const NEWMIG = "supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql";
+
+  it("DEC-496 FTU-0426: the seller's Handover done asks for a review (paid and free), and the money lines stay", () => {
+    const now = body("declutter_complete_handover");
+    expect(defs.get("declutter_complete_handover")?.file ?? "").toContain("20261209150000");
+    expect(now).toContain("It has a new home. Leave them a review.");
+    expect(now).toContain("END || ' Leave the buyer a review.' , '/declutter?tab=selling', o.buyer_id);");
+    // The money lines it restates are unchanged (the payout row is proved in q434ReviewAsksAndBlockSales.pglite.mjs).
+    expect(now).toContain("v_debt := public.declutter_consume_fee_debt(o.seller_id, 'declutter_order_' || o.id::text, o.items_cents + v_rate - v_share);");
+    expect(now).toContain("VALUES (o.id, o.seller_id, o.items_cents, v_rate, v_share, v_debt, o.items_cents + v_rate - v_share - v_debt,");
+  });
+
+  it("DEC-496 FTU-0426: the deadline sweep sends one review ask 7 days after the handover to a side that hasn't reviewed", () => {
+    expect(body("declutter_deadline_sweep")).toContain("v_review_asks := public.declutter_review_reminders(); EXCEPTION WHEN OTHERS THEN");
+    const r = body("declutter_review_reminders");
+    for (const clause of ["o.handed_over_at <= now() - interval '7 days'", "o.handed_over_at > now() - interval '14 days'",
+      "NOT EXISTS (SELECT 1 FROM public.declutter_reviews rv WHERE rv.order_id = o.id AND rv.reviewer_side = s.side)",
+      "NOT public.is_test_member(o.buyer_id)", "NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)",
+      "rf.refund_cents >= public.declutter_full_refund_cents(o.id)", "'How did the handover go?'",
+      "format('/declutter?tab=%s&order=%s&review=1'"]) expect(r, clause).toContain(clause);
+    expect(noticeInSpanish('Leave Bea B. a review for "Oak desk". Reviews close 14 days after the handover.'))
+      .toBe('Déjele una reseña a Bea B. por "Oak desk". Las reseñas se cierran 14 días después de la entrega.');
+    expect(noticeInSpanish("How did the handover go?")).toBe("¿Cómo le fue con la entrega?");
+    expect(noticeInSpanish('The handover of "Oak desk" is done. $5.00 is on its way to your payout account. Leave the buyer a review.'))
+      .toBe('La entrega de "Oak desk" está hecha. $5.00 va en camino a su cuenta de pagos. Déjele una reseña al comprador.');
+    expect(noticeInSpanish('Thank you for giving away "Lamp". It has a new home. Leave them a review.'))
+      .toBe('Gracias por regalar "Lamp". Ya tiene un nuevo hogar. Déjele una reseña.');
+  });
+
+  it("DEC-501: a block ends the waiting sales between the two at once, and a buyer who blocked gets no missed_checkout strike", () => {
+    const sql = blankSqlComments(readFileSync(NEWMIG, "utf8")).replace(/\s+/g, " ");
+    expect(sql).toContain("CREATE TRIGGER trg_declutter_end_waiting_sales_across_block AFTER INSERT ON public.user_blocks FOR EACH ROW EXECUTE FUNCTION public.declutter_end_waiting_sales_across_block();");
+    const end = body("declutter_end_line_across_block");
+    expect(end).toMatch(/^CREATE OR REPLACE FUNCTION public\.declutter_end_line_across_block\(p_line_id uuid\) RETURNS boolean .* BEGIN IF p_line_id IS NULL THEN RETURN false; END IF;/);
+    expect(end).toContain("close_reason = 'seller_blocked'");
+    expect(end).toContain("public.declutter_give_strike(l.seller_id, 'seller', 'cancelled_after_offers'");
+    expect(end).toContain("SET status = 'removed'");
+    expect(end).not.toContain("missed_checkout");
+    const sweep = body("declutter_deadline_sweep");
+    const buyerBlocked = sweep.indexOf("WHERE b.blocker_id = v_line.buyer_id AND b.blocked_id = v_line.seller_id) THEN IF public.declutter_end_line_across_block(r.id) THEN");
+    expect(buyerBlocked).toBeGreaterThan(0);
+    expect(buyerBlocked).toBeLessThan(sweep.indexOf("'missed_checkout', v_line.item_id"));
+    const prev = body("declutter_block_preview");
+    expect(prev).toContain("RAISE EXCEPTION 'not_authenticated'");
+    expect(prev).toContain("((c.buyer_id = v_uid AND c.seller_id = p_other) OR (c.buyer_id = p_other AND c.seller_id = v_uid))");
+  });
+
+  it("DEC-501: the block sheet says what the block does to each waiting sale, in English and Spanish", async () => {
+    const rpc = vi.spyOn(supabase, "rpc").mockImplementation(((fn: string) =>
+      Promise.resolve(fn === "declutter_block_preview"
+        ? { data: [{ title: "Oak desk", my_side: "seller" }, { title: "Lamp", my_side: "buyer" }], error: null }
+        : { data: null, error: null })) as unknown as typeof supabase.rpc);
+    vi.spyOn(supabase.auth, "getUser").mockResolvedValue({ data: { user: null }, error: null } as unknown as Awaited<ReturnType<typeof supabase.auth.getUser>>);
+    render(<BlockUserDialog open onClose={() => {}} blockedUserId="u2" blockedUserName="Lexi L." />);
+    expect(await screen.findByText('"Oak desk" is waiting for Lexi L. to pay. Blocking cancels that sale, and it counts as a Declutter strike for you.')).toBeTruthy();
+    expect(screen.getByText('"Lamp" comes out of your cart. No strike.')).toBeTruthy();
+    expect(rpc).toHaveBeenCalledWith("declutter_block_preview", { p_other: "u2" });
+    const { esDeclReview } = await import("@/lib/i18n/esDeclReview");
+    expect(esDeclReview["dcr.block.sellerWaiting"]).toBe('"{title}" está esperando a que {name} pague. Bloquear cancela esa venta y cuenta como una falta de Declutter para usted.');
+    expect(esDeclReview["dcr.block.buyerWaiting"]).toBe('"{title}" sale de su carrito. Sin falta.');
+    vi.restoreAllMocks();
   });
 });

@@ -29,6 +29,7 @@ import { blockUser } from "@/lib/userBlocks";
 // charged, so it is read, never restated.
 import { computeCancellationFee } from "../../supabase/functions/_shared/cancellationFee";
 import { formatPriceExact } from "@/lib/format";
+import { BlockWaitingSales } from "@/components/declutter/BlockWaitingSales";
 
 /** Who the sheet is about. `muteInstead` is set where a thread exists to mute (the chat), see F428. */
 export type BlockTarget = { id: string; name: string; muteInstead?: () => void };
@@ -218,6 +219,8 @@ export function BlockUserDialog({
                 {/* Owner 11-11 (F359h): what a block does to Declutter, as the server does it (migration 20261111195156
                     closes the open offers and trade offers between you; a paid order is not touched). */}
                 <li data-block-declutter="">Open Declutter offers and trades between you close. Paid orders still finish.</li>
+                {/* DEC-501: each sale waiting at checkout between you, and what the block does to it. */}
+                <BlockWaitingSales open={open} otherId={blockedUserId} otherName={blockedUserName} />
                 {hasJobs && jobs.length > 0 && (
                   // F428: the titles are a nested list, never a run-on. F260i: three show, late ones first and marked.
                   <li>

@@ -7,6 +7,9 @@
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |   if (!job.lead) return | if (false) return
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | {!bookedOnly && <h3 className="text-sm font-semibold"> | {!bookedOnly && <p className="text-sm font-semibold">
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | open: "ddw.add.st.waiting", | open: "ddw.add.posted",
+ * @mutate src/components/declutter/DeclutterAddHelpr.tsx |   pending_approval: "ddw.add.st.check", |   pending_approval: "ddw.add.posted",
+ * @mutate src/components/declutter/DeclutterAddHelpr.tsx | disputed: "ddw.add.st.problem", | disputed: "ddw.add.posted",
+ * @mutate src/components/declutter/DeclutterHaulAway.tsx | job.n > 1 ? t("dsl.haul.putBackOne") | false ? t("dsl.haul.putBackOne")
  * @mutate src/lib/declutter/movingDayJob.ts |   { key: "truck", label: "Truck needed", placeholder: "[yes or no]" }, |   { key: "truck", label: "Truck needed", placeholder: "" },
  * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx |       } else if (createdId.current) { |       } else if (false) {
  * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx |                     onClick={() => setAsking(r)}>{t("lfs.delete")}</Button> |                     onClick={() => remove.mutate(r.item_id)}>{t("lfs.delete")}</Button>
@@ -111,6 +114,13 @@ describe("Q4-57", () => {
     expect(haulJobLead(rows[2], rows, new Set(["b", "c"]))).toEqual({ lead: false, n: 3 });
     expect(haulJobLead(rows[1], rows)).toEqual({ lead: false, n: 3 });
     expect(src("src/components/declutter/DeclutterHomeView.tsx")).toMatch(/<HaulAwayItemActions\s+row=\{haulById\.get\(item\.id\)\} rows=\{haul\.data\?\.rows\} shown=\{list\}/);
+    // Put back acts on one item, so a job with more items says "this one"; a single-item job keeps the plain words.
+    cleanup();
+    mount(<HaulAwayItemActions row={rows[0]} rows={rows} onFinishBooking={noop} onPutBack={noop} pending={false} />);
+    expect(screen.getByRole("button", { name: "Put this one back on sale" })).toBeTruthy();
+    cleanup();
+    mount(<HaulAwayItemActions row={rows[3]} rows={rows} onFinishBooking={noop} onPutBack={noop} pending={false} />);
+    expect(screen.getByRole("button", { name: "Put back on sale" })).toBeTruthy();
   });
 
   it("DEC-538: Add a Helpr has a real heading, says how paying works, and a paid open job waits for a Helpr", async () => {
@@ -130,6 +140,25 @@ describe("Q4-57", () => {
     expect(panel.textContent).toContain(en["ddw.add.moveBody2"]);
     expect(panel.textContent).not.toMatch(/like any job|· Open/);
     expect(en["ddw.add.moveBody2"]).toMatch(/name your price on the next screen/);
+  });
+
+  it("DEC-538: a paid job waiting on the buyer, being fixed, or in a dispute says so instead of Posted", async () => {
+    setup.fetchSetupHelpr.mockResolvedValue({
+      order_id: "o2", status: "paid", handover: "pickup_home", items: ["i1"], pickup_at: null,
+      item_details: [{ title: "Dresser", category: "furniture", delivery_size: "large" }],
+      jobs: [
+        { job_id: "j3", title: "Move Dresser", category: "moving", status: "pending_approval", payment_status: "escrow" },
+        { job_id: "j4", title: "Hang Mirror", category: "handyman", status: "revision_requested", payment_status: "escrow" },
+        { job_id: "j5", title: "Put together Dresser", category: "assembly", status: "disputed", payment_status: "escrow" },
+      ],
+    });
+    mount(<AddHelprPanel orderId="o2" />);
+    const panel = await screen.findByRole("region", { name: "Add a Helpr" });
+    await screen.findByText("Move Dresser");
+    expect(panel.textContent).toContain("Move Dresser · Helpr says it's done. Check it and approve");
+    expect(panel.textContent).toContain("Hang Mirror · Helpr is fixing something you asked for");
+    expect(panel.textContent).toContain("Put together Dresser · A problem was reported");
+    expect(panel.textContent).not.toContain("· Posted");
   });
 
   it("DEC-543: the moving-day job's three questions are [placeholders] that Post a Job refuses until answered", () => {

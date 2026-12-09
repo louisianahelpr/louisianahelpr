@@ -117,7 +117,8 @@ export function HaulAwayItemActions({
         {t("dsl.haul.finish")}
       </Button>
       <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => onPutBack(row)}>
-        {t("dsl.haul.putBack")}
+        {/* DEC-541: Put back acts on this item only, so a job with more items says so. */}
+        {job.n > 1 ? t("dsl.haul.putBackOne") : t("dsl.haul.putBack")}
       </Button>
     </>
   );

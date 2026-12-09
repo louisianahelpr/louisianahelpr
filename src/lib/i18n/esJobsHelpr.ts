@@ -265,4 +265,5 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.r.findJob": "Buscar un trabajo cerca",
   "jh.a.saveHint": "Toque Guardar disponibilidad para guardar su horario semanal. Disponible ahora y Mostrarme en Helprs cerca de usted se guardan en cuanto los cambia.",
   "jh.ap.payoutLater": "Cuando acepte su primer trabajo, va a configurar dónde recibir su pago.",
+  "jh.a.startsAtTurnOn": "Actívelo para decir que puede tomar un trabajo hoy. Se apaga solo a las {time}.",
 };

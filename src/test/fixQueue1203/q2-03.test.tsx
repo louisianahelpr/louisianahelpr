@@ -72,7 +72,6 @@ vi.mock("@/lib/shops/api", async (orig) => ({
     { slug: "bakery", group_slug: "food_to_order", group_label: "Food to order", label: "Bakery and cakes", position: 100 },
     { slug: "woodwork", group_slug: "crafts_gifts", group_label: "Crafts and gifts", label: "Woodwork", position: 200 },
   ]),
-  fetchShopCardExtras: () => Promise.resolve(new Map()),
   fetchShop: () => Promise.resolve({ id: "6f1c3a52-1d7e-4c1e-9d55-2f1f8f1b2a01", name: "Sweet Spot", category: "bakery", area_label: "Broussard" }),
 }));
 
@@ -137,7 +136,8 @@ describe("Q2-03 Shops Browse", () => {
     expect(screen.getByText(/Louisiana makers and local businesses take orders here/)).toBeTruthy();
     expect(screen.queryByText("No shops near you yet.")).toBeNull();
     expect(screen.getByRole("link", { name: "Open a free shop" }).getAttribute("href")).toBe("/shops/mine");
-    await waitFor(() => expect(screen.queryByTestId("section-create-fab")).toBeNull());
+    // The empty answer is on screen (findByText above), so the pill has already stepped aside: no wait needed.
+    expect(screen.queryByTestId("section-create-fab")).toBeNull();
   });
 
   it("SHO-003: a member who already has a shop gets no Open a free shop over it", async () => {

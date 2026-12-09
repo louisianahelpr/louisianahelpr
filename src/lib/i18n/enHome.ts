@@ -36,7 +36,7 @@ export const enHome = {
   "home.comingUpFailedBody": "Check your connection and try again.",
   "home.comingUp": "Coming up",
   "home.nothingElse": "Nothing else booked.",
-  "home.nothingYet": "Nothing booked yet.",
+  "home.nothingYet": "Nothing scheduled yet.", // FTU-0100: Coming up holds Declutter pickups too
   "home.cu.postJob": "Post a job",
   "home.cu.findWork": "Find work",
   "home.yourSections": "Your sections",
@@ -56,7 +56,7 @@ export const enHome = {
   "home.more": "{first} + {n} more",
   "home.yourItem": "your item",
   "home.cu.pickUp": "Pick up {what}",
-  "home.cu.putOut": "Put out {what}",
+  "home.cu.putOut": "Set out {what} for the buyer's pickup",
   "home.cu.handOver": "Hand over {what}",
   "home.cu.getReady": "Get {what} ready",
   "home.pf.title": "Your first job posted",
@@ -122,6 +122,25 @@ export const enHome = {
   "home.fj.moreSettings": "More settings",
   // SHO-228: a shop's "Answer an order" to-do shows what the shop gets, not the buyer's total.
   "home.yourPrice": "{amount} your price",
+  // Fix queue Q3-05 FTU-0081: Needs you's waiting words in the reader's language (nextUpStates.ts).
+  "home.wait.on": "Waiting on {name}",
+  "home.wait.reply": "Waiting on a reply",
+  "home.wait.helprs": "Waiting on Helprs",
+  "home.wait.yourHelpr": "your Helpr",
+  "home.wait.youApplied": "You applied · {title}",
+  "home.wait.continuing": "Continuing another day",
+  // FTU-0069: the Jobs card's count is every open job in the state, so it never says "near you".
+  "home.c.openJobs": "{n} open jobs",
+  // V-086 (Q3-05 review): a booked pickup's Needs you row carries its day and time (Coming up leaves that row out).
+  "home.cu.paidAt": "You paid · pick it up {day} at {time}",
+  "home.cu.soldAt": "Sold · hand it over {day} at {time}",
+  "home.cu.soldPorchAt": "Sold · set it out by {day} at {time}",
+  // FTU-0069 (review): one open job is singular ("1 open jobs" read broken).
+  "home.c.openJob": "1 open job",
+  "home.onWaySince": "On the way since {time}",
+  "home.arrivedAt": "Arrived {time}",
+  // FTU-0100: the empty Coming up offers Declutter too, when it's open.
+  "home.cu.sellItem": "Sell an item",
 } as const;
 
 addEnglish(enHome);

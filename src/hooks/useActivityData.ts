@@ -82,10 +82,14 @@ export interface GroupHelperLite {
       where each member is and offers "Confirm they've arrived" per member. */
   helper_on_the_way_at?: string | null;
   helper_arrived_at?: string | null;
+  /** JOB-494: GPS verified this member's arrival, so the poster's tap is not needed (the 10-08 rule). */
+  helper_arrival_verified_at?: string | null;
   poster_confirmed_arrival_at?: string | null;
   helper_completed_at?: string | null;
   /** JOBS-3: the poster confirmed this member's work; they are paid on their own (rpc_poster_approve_member). */
   poster_confirmed_completion_at?: string | null;
+  /** JOB-504: when this member's unanswered spot offer runs out (group_job_helpers.response_deadline). */
+  response_deadline?: string | null;
   /** Nullable per the generated DB types (has a server default but the
       column accepts NULL). Forwarded as-is to the legacy GroupJobHelpers
       shape, which never read this field. */
@@ -299,13 +303,18 @@ export async function fetchPostedActivity(userId: string, opts: { lean?: boolean
   const seriesState = await fetchJobSeriesState(
     rows.filter((j) => !j.parent_job_id && (j.recurrence_days?.length ?? 0) > 0).map((j) => j.id),
   );
-  const postedJobs: Job[] = rows.map((j) => ({
-    ...onContinueDay(j, continueDays),
-    series_ended_on: null,
-    series_split_ok: false,
-    ...seriesState.get(j.id),
-    offered_to_helper_id: offerTargets.get(j.id) ?? null,
-  }));
+  // JOB-502: crews where a member waits on my Confirm arrived / Confirm work (the cores payload; absent = none known).
+  const crewMoveDue = new Set(cores?.crew_poster_move_due ?? []);
+  const postedJobs: Job[] = rows.map((j) => {
+    const row: Job = {
+      ...onContinueDay(j, continueDays),
+      series_ended_on: null,
+      series_split_ok: false,
+      ...seriesState.get(j.id),
+      offered_to_helper_id: offerTargets.get(j.id) ?? null,
+    };
+    return crewMoveDue.has(j.id) ? Object.assign(row, { crew_poster_move_due: true }) : row;
+  });
 
   return {
     postedJobs,
@@ -377,7 +386,7 @@ export async function fetchPostedActivityDetail(
     groupIds.length
       ? supabase
           .from("group_job_helpers")
-          .select("id, job_id, helper_id, status, joined_at, helper_confirmed_at, share_cents, helper_on_the_way_at, helper_arrived_at, poster_confirmed_arrival_at, helper_completed_at, poster_confirmed_completion_at")
+          .select("id, job_id, helper_id, status, joined_at, helper_confirmed_at, share_cents, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, helper_completed_at, poster_confirmed_completion_at, response_deadline")
           .in("job_id", groupIds)
       : emptyResult<GroupHelperRow>(),
     completedGroupIds.length
@@ -748,8 +757,10 @@ type GroupHelperRow = {
   share_cents: number | null;
   helper_on_the_way_at: string | null;
   helper_arrived_at: string | null;
+  helper_arrival_verified_at: string | null;
   poster_confirmed_arrival_at: string | null;
   helper_completed_at: string | null;
+  response_deadline?: string | null;
 };
 
 type TrackingRow = {

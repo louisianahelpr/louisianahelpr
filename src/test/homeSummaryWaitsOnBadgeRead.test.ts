@@ -41,7 +41,7 @@ vi.mock("@/integrations/supabase/client", () => {
     const q: Record<string, unknown> = {};
     // The side a shop_orders read is on (seller = the shop's incoming orders; buyer = my orders, another key).
     let side = "";
-    for (const m of ["select", "is", "not", "order", "limit", "in"]) q[m] = () => q;
+    for (const m of ["select", "is", "not", "or", "order", "limit", "in"]) q[m] = () => q;
     q.eq = (col: string) => {
       if (col === "seller_id" || col === "buyer_id") side = `:${col}`;
       return q;

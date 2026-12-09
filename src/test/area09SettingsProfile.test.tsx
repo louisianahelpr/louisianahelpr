@@ -98,11 +98,13 @@ describe("design audit area 09: the account screens follow the member's language
   it("in English: the strikes line is a 13px sentence and Good standing has no trailing Keep it up (L13)", async () => {
     const { container } = renderAll();
     // Deep audit 1122 #136: the tab waits for Declutter's strikes read before it says where the account stands.
-    await screen.findByText("0 of 3 strikes");
-    const line = container.querySelector("[data-strikes-line]")!;
-    expect(line.textContent).toBe("0 of 3 strikes");
-    expect(line.className).toContain("text-ds-13");
-    expect(line.className).not.toContain("uppercase");
+    await screen.findByText("Good standing");
+    // FTU-1391 (fix queue 12-3 Q3-03): no "0 of 3 strikes" meter at good standing; the line, where it shows, stays 13px.
+    expect(container.querySelector("[data-strikes-line]")).toBeNull();
+    const tab = src("src/components/profile/WarningsTab.tsx");
+    const lineTag = tab.slice(tab.lastIndexOf("<p", tab.indexOf("data-strikes-line")), tab.indexOf("data-strikes-line"));
+    expect(lineTag).toContain("text-ds-13");
+    expect(lineTag).not.toContain("uppercase");
     expect(container.textContent).not.toContain("Keep it up");
   });
 

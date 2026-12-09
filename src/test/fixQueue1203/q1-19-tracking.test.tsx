@@ -8,6 +8,14 @@
  *
  * @mutate src/components/JobTrackingView.tsx | {gpsBenefitEl}{arrivalBlockReason && !isDoneStep && !updating && !isLocked ? <ArrivalWayOutNote posterName={posterName} /> : null} | {gpsBenefitEl}
  * @mutate src/components/JobTrackingView.tsx | {gpsBenefitEl}{arrivalBlockReason && !isDoneStep && | {gpsBenefitEl}{!isDoneStep &&
+ *
+ * FTU-1729 (first-time user audit, High): "I'm on my way" was the job page's main button from 3 hours before the start
+ * (helperFaceAction), but the tracker it opens and the server (helper_mark_on_the_way: on_the_way_too_early) only
+ * open it 2 hours before, so the tap landed on a greyed-out copy. One constant (src/lib/onMyWayWindow.ts) now feeds
+ * both, and it equals the server's interval. Proof below renders the real tracker beside the face at 2.5 h and 1.5 h.
+ * @mutate src/lib/onMyWayWindow.ts | export const ON_MY_WAY_LEAD_MS = 2 * 60 * 60 * 1000; | export const ON_MY_WAY_LEAD_MS = 3 * 60 * 60 * 1000;
+ * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts | import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow"; | const ON_MY_WAY_LEAD_MS = 3 * 60 * 60 * 1000;
+ * @mutate src/components/JobTrackingView.tsx | import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow"; // FTU-1729: the face reads the same 2 hours | const ON_MY_WAY_LEAD_MS = 3 * 3_600_000;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -48,6 +56,12 @@ import { JobTracking } from "@/components/JobTracking";
 import { enTracker } from "@/lib/i18n/enTracker";
 import { BEFORE_PHOTO_GATE_REASON } from "@/lib/lifecycleErrors";
 import { esTracker } from "@/lib/i18n/esTracker";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { helperFaceNextStep } from "@/pages/jobs/appliedJobCard/helperFaceAction";
+import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 
 const AGO = (h: number) => new Date(Date.now() - h * 3600e3).toISOString();
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -103,5 +117,73 @@ describe("Q1-19 JobTracking: the way out while waiting on the poster's arrival t
     cleanup();
     await renderArrived({ isHelper: false });
     expect(screen.queryByText(WAY_OUT)).toBeNull();
+  });
+});
+
+/** The job's Chicago date and HH:MM:00 start, `hours` from now (rounded down to the minute). */
+function startIn(hours: number): { date: string; time: string } {
+  const at = new Date(Date.now() + hours * 3600e3);
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(at).map((p) => [p.type, p.value]),
+  );
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}:00` };
+}
+
+async function renderConfirmed(start: { date: string; time: string }) {
+  render(
+    <JobTracking
+      jobId="job-2"
+      helperId="helper-1"
+      isHelper
+      isOwner={false}
+      posterName="Sam Poster"
+      helperName="Yusef Helpr"
+      jobDateNeeded={start.date}
+      jobStartTime={start.time}
+      jobStatus="accepted"
+      helperConfirmedAt={AGO(20)}
+      posterConfirmedAt={AGO(20)}
+      helperDayofConfirmedAt={AGO(10)}
+      helperOnTheWayAt={null}
+      helperArrivedAt={null}
+      initialTracking={null}
+    />,
+  );
+  await act(async () => { await Promise.resolve(); });
+}
+
+describe("Q1-19 the face and the tracker open \"I'm on my way\" at the same moment (FTU-1729)", () => {
+  const face = (start: { date: string; time: string }) =>
+    helperFaceNextStep({ id: "job-2", status: "accepted", date_needed: start.date, start_time: start.time, helper_dayof_confirmed_at: AGO(10) }, null);
+
+  it("FTU-1729: 2.5 hours out the face offers no \"I'm on my way\" because the tracker still has it locked", async () => {
+    const start = startIn(2.5);
+    await renderConfirmed(start);
+    // Floor: the tracker really is locked here (its "turns on at" line is drawn).
+    expect(await screen.findByText(/This button turns on at/)).toBeTruthy();
+    expect(face(start)).toBeNull();
+  });
+
+  it("FTU-1729: 1.5 hours out both offer it: the face's button and an open tracker step", async () => {
+    const start = startIn(1.5);
+    await renderConfirmed(start);
+    expect(screen.queryByText(/This button turns on at/)).toBeNull();
+    expect(face(start)?.label).toBe("I'm on my way");
+  });
+
+  it("FTU-1729: one constant, equal to the server's on_the_way_too_early interval, read by the face and the tracker", () => {
+    expect(ON_MY_WAY_LEAD_MS).toBe(2 * 3600e3);
+    const root = resolve(__dirname, "../../..");
+    const def = effectiveDefs(resolve(root, "supabase/migrations")).get("helper_mark_on_the_way");
+    const sql = blankSqlComments(def?.stmt ?? "");
+    expect(sql).toContain("on_the_way_too_early");
+    const hours = /v_now < v_start - interval '(\d+) hours'/.exec(sql)?.[1];
+    expect(Number(hours) * 3600e3).toBe(ON_MY_WAY_LEAD_MS);
+    const view = blankComments(readFileSync(resolve(root, "src/components/JobTrackingView.tsx"), "utf8"));
+    expect(view).toContain('import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow"');
+    expect(view).not.toMatch(/3_600_000|3600e3|60 \* 60 \* 1000/);
+    const faceSrc = blankComments(readFileSync(resolve(root, "src/pages/jobs/appliedJobCard/helperFaceAction.ts"), "utf8"));
+    expect(faceSrc).toContain('import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow"');
   });
 });

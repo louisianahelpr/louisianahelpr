@@ -3,8 +3,8 @@
  * Selling, porch handover, offer trade). One test per finding, each named with its id; copy-only and style-only
  * findings share a test named with all their ids.
  *
- * @mutate src/components/rentals/rentalsUi.tsx | <SectionScreen section="homes" title="Homes" globalSearch={false} search={null} showAdd={false}> | <SectionScreen section="homes" title="Homes" globalSearch={false} search={null}>
- * @mutate src/components/sections/SectionScreen.tsx | usePageTitle(`${title ?? "Home"} — Helpr`); | usePageTitle(`${title ?? "Dashboard"} — Helpr`);
+ * @mutate src/components/rentals/rentalsUi.tsx | <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null} showAdd={false}> | <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null}>
+ * @mutate src/components/sections/sectionPageTitle.ts | const noun = title ?? "Home"; | const noun = title ?? "Dashboard";
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |   usePageTitle("Declutter: used things for sale near you — Helpr");\n |
  * @mutate src/components/support/BugReportAttachments.tsx | : i.label === "App build" ? plainAppVersion(context.platform, BUILT_AT) : i.value}</dd> | : i.value}</dd>
  * @mutate src/components/tour/ShortTour.tsx |             onDone();\n            el?.click(); |             onDone();
@@ -39,6 +39,8 @@ import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
+import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enOfferTrade } from "@/lib/i18n/enOfferTrade";
 import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
@@ -75,8 +77,11 @@ describe("Q5-148", () => {
   });
 
   it("FTU-0178 + FTU-0737: Home's tab says Home, and Declutter Browse keeps the server head's description", () => {
-    expect(src("components/sections/SectionScreen.tsx")).toContain('usePageTitle(`${title ?? "Home"} — Helpr`);');
+    // Q3-34 (FTU-0176): the noun is worded in the reader's language by sectionPageTitle.ts; its English stays Home.
+    expect(src("components/sections/SectionScreen.tsx")).toContain('usePageTitle(`${pageTitleNoun(title)} — Helpr`);');
+    expect(src("components/sections/sectionPageTitle.ts")).toContain('const noun = title ?? "Home";');
     expect(src("components/sections/SectionScreen.tsx")).not.toContain('"Dashboard"');
+    expect(src("components/sections/sectionPageTitle.ts")).not.toContain('"Dashboard"');
     const head = readFileSync(resolve(__dirname, "../../lib/publicPageMeta.mjs"), "utf8").match(/"\/declutter": \{\s*title: "([^"]+)"/)?.[1];
     expect(head).toBe("Declutter: used things for sale near you — Helpr");
     expect(src("components/declutter/DeclutterBrowseView.tsx")).toContain(`usePageTitle("${head}");`);
@@ -241,8 +246,8 @@ describe("Q5-140", () => {
     expect(prompt).not.toContain(">Not now<");
     expect(prompt).toContain('{t("decl.tp.later")}');
     expect(enDeclSell["ddv.v.second"]).toBe("I can bring a second person for extra large items (you share the pay with them)");
-    expect(enDeclSell["ddv.cf.l.cant_finish"]).toBe("My vehicle broke down, or I can't finish it myself");
-    expect(esDeclSell["ddv.cf.l.cant_finish"]).not.toBe("Mi vehículo, o no puedo terminar");
+    expect(enDeclDeliver["ddv.cf.l.cant_finish"]).toBe("My vehicle broke down, or I can't finish it myself");
+    expect(esDeclDeliver["ddv.cf.l.cant_finish"]).not.toBe("Mi vehículo, o no puedo terminar");
   });
 
   it("FTU-1282: the online pill links ?tab=deliver, makes room at the page end, and steps aside on the Deliver tab", () => {

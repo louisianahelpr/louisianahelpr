@@ -201,7 +201,9 @@ describe("Q5-145", () => {
     const loweredKid = gift({ id: "child", amount: 20, parent_credit_id: "parent", split_for_job_id: "job-1" });
     render(<CreditCard credit={lowered} currentUserId="me" split={giftSplitSummary(lowered, [lowered, loweredKid])} />);
     expect(screen.getByText("$30 used · $20 left")).toBeTruthy();
-    const page = read("src/pages/profile/GiftCard.tsx");
+    // Q3-20 (FTU-1342): the received list moved into its own component, which GiftCard draws.
+    expect(read("src/pages/profile/GiftCard.tsx")).toContain("<ReceivedGiftsSection");
+    const page = read("src/pages/profile/giftCards/ReceivedGiftsSection.tsx");
     expect(page).toContain("split={giftSplitSummary(credit, myReceived)}");
     expect(esW["gc.leftOverFrom"]).toContain("{who}");
     expect(esW["gc.usedLeft"]).toContain("{left}");

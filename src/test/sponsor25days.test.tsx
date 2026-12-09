@@ -283,8 +283,9 @@ describe("no prize value question (owner 11-10: \"I don't like asking the approx
 describe("per-day cap", () => {
   it("labels", () => {
     expect(dayTileLabel(0, null).label).toBe("Open");
-    expect(dayTileLabel(1, null).label).toBe("1 brand joined");
-    expect(dayTileLabel(3, null).label).toBe("3 brands joined");
+    // V-586 (Q3-02): shortened so it fits on one line in a phone tile.
+    expect(dayTileLabel(1, null).label).toBe("1 brand");
+    expect(dayTileLabel(3, null).label).toBe("3 brands");
     expect(dayTileLabel(1, 1)).toEqual({ label: "Full", full: true });
     expect(dayTileLabel(0, 1).full).toBe(false);
   });

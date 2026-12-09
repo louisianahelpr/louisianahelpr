@@ -15,7 +15,7 @@
  * @mutate src/lib/browseEmptyCopy.ts |   const searchOnly = !!q && i.activeFilterCount <= 1; |   const searchOnly = false;
  * @mutate src/lib/browseEmptyCopy.ts |       clearLabel: wordInLang("pub.browse.clearSearch", "Clear search"), |       clearLabel: "Clear search",
  * @mutate src/lib/browseEmptyCopy.ts |   return wordInLang("pub.browse.groupTitle", `No ${i.groupLabel} jobs near you yet.`, { group }); |   return `No ${i.groupLabel} jobs near you yet.`;
- * @mutate src/components/dashboard/EmptyFeedActions.tsx | label: "Post a job" | label: "Post Your First Job"
+ * @mutate src/components/dashboard/EmptyFeedActions.tsx | label: wordInLang("jh.empty.postJob", "Post a job") | label: wordInLang("jh.empty.postJob", "Post Your First Job")
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
@@ -56,7 +56,7 @@ describe("J10: a search miss is named as a search", () => {
 describe("J8: the empty feed's buttons presume nothing", () => {
   it("'Post a job', sentence case, never 'your first'", () => {
     const src = blankComments(readFileSync(resolve(ROOT, "src/components/dashboard/EmptyFeedActions.tsx"), "utf8"));
-    expect(src).toMatch(/label: "Post a job"/);
+    expect(src).toMatch(/label: wordInLang\("jh\.empty\.postJob", "Post a job"\)/); // Q3-23 review: Spanish too
     expect(src).toMatch(/Notify me when one lands/);
     expect(src).not.toMatch(/[Yy]our [Ff]irst/);
   });

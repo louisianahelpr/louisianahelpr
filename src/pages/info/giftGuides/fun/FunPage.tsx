@@ -210,6 +210,10 @@ const FUN_CSS = `
 .gg-plan-add{gap:8px;margin:16px 0 0}
 .gg-plan-add input{height:44px;min-height:44px}
 .gg-plan-add .gg-plan-add-btn{flex:none;height:44px;min-height:44px;padding:0 18px;font-size:14px}
+.gg-plan-add .gg-plan-budget{width:96px}
+.gg-plan-steps{margin:8px 0 0;padding-left:22px;font-size:14px;line-height:1.5;color:var(--gg-ink)}
+.gg-plan-example{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--gg-line);border-radius:10px;font-size:14px;color:var(--gg-muted)}
+.gg-plan-example span{margin-right:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .gg-fun .gg-mylists-shareall{margin:16px 0 0}
 .gg-fun .gg-mylists-shareall .gg-price-note{margin:8px 0 0;font-size:12px}
 .gg-alerts{display:flex;flex-direction:column;gap:8px;margin:24px 0 0}

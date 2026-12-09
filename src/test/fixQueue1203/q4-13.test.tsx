@@ -10,6 +10,15 @@
  * @mutate src/pages/info/giftGuides/DupeLink.tsx |           if (!live) return;\n          setOpen(false); |           void live;
  * @mutate src/pages/info/GiftGuides.tsx |   if (mod === "failed") { |   if (mod === "never") {
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | {ini && <span className="gg-letter-ini" | {false && <span className="gg-letter-ini"
+ * @mutate src/pages/info/giftGuides/saveForPeople.ts |   tapped(toggleMe(), false, item); |   const r = toggleMe();\n  tapped(r, r === "added" && hosts > 0, item);\n  if (r === "added") requestSaveFor(item);
+ * @mutate src/pages/info/giftGuides/GiftGuideHints.tsx |       {forOther && ( |       {false && forOther && (
+ * @mutate src/pages/info/giftGuides/GiftGuideHints.tsx |     requestSaveFor(gift);\n  }; |     void gift;\n  };
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {!isThemeGuide(guide.slug) && isOwnerList(guide.slug) && <LazyGuideBackToTop />} |       {null}
+ * @mutate src/pages/info/giftGuides/GuideJumpNav.tsx |   if (sections.length < 2) return null; |   return null;
+ * @mutate src/pages/info/giftGuides/GuideJumpNav.tsx | className="gg-secnav gg-secnav-stick" data-gift-price-jump="" | className="gg-secnav" data-gift-price-jump=""
+ * @mutate src/pages/info/giftGuides/GiftGuideHints.tsx |           <span className="gg-toast-short">{G.saveForOtherShort} ›</span> |           <span className="gg-toast-short" aria-hidden="true">{G.saveForOtherShort} ›</span>
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | {G.sponsorPrizeNamed[pick.name] ?? G.sponsorPrizeType[giftType] ?? giftType} | {G.sponsorPrizeType[giftType] ?? giftType}
+ * @mutate src/pages/info/giftGuides/GiftGuideHints.tsx |         <span className="gg-toast-short">{HINTS.seeListShort} ›</span> |         <span className="gg-toast-short" aria-hidden="true">{HINTS.seeListShort} ›</span>
  */
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -55,10 +64,15 @@ import { GiftGuideMyList } from "@/pages/info/giftGuides/GiftGuideMyList";
 import { MyWishList, PersonList } from "@/pages/info/giftGuides/ManageList";
 import { GuidesMenuButton, openGuidesMenu } from "@/pages/info/giftGuides/GiftGuidesPhoneNav";
 import { DupeLink } from "@/pages/info/giftGuides/DupeLink";
-import { PickThumb, letterInitials } from "@/pages/info/giftGuides/GiftGuideView";
+import { PickRow, PickThumb, letterInitials } from "@/pages/info/giftGuides/GiftGuideView";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
-import { addToWishList, resetGiftListForTests } from "@/pages/info/giftGuides/giftList";
+import { GIFT_WISH_CSS } from "@/pages/info/giftGuides/giftWishStyles";
+import { HINTS } from "@/content/giftWishListCore";
+import { addToWishList, giftListNow, resetGiftListForTests, togglePick } from "@/pages/info/giftGuides/giftList";
+import { closeSaveFor, heartTap, useSaveForHost, useSaveForRequest } from "@/pages/info/giftGuides/saveForPeople";
+import { renderHook, within } from "@testing-library/react";
 import { resetHintsForTests } from "@/pages/info/giftGuides/GiftHint";
+import { FirstHeartHint, heartTapped, resetFirstHeartForTests } from "@/pages/info/giftGuides/GiftGuideHints";
 import { planActions, resetPlanStoreForTests, setPlanViewer } from "@/pages/info/giftGuides/fun/plannerStore";
 import { giftGuides as G } from "@/content/giftGuides";
 import { giftGuidesEs } from "@/content/giftGuidesEs";
@@ -286,5 +300,172 @@ describe("Q4-13: 25 Days sponsors page", () => {
     expect(spec.sponsorGroups["National Brands"].brands).toContain("Proof & Pour");
     const order = JSON.parse(read("scripts/gift-guide-sponsor-order-1121.json")) as { national: string[] };
     expect(order.national).toContain("Proof & Pour Wax Co.");
+  });
+
+  it("V-548: the alderman's row says the prize itself (a gift card to Shucks), not a bare 'Gift card'; other rows keep the type", () => {
+    const tevin = "Tevin Lewis, District 2 Alderman";
+    const row = (name: string) => render(<MemoryRouter><ul><PickRow pick={{ ...sponsor(name), giftType: "Gift card" }} guide="25-days-sponsors" /></ul></MemoryRouter>).container.querySelector<HTMLElement>("[data-gift-type]")!.textContent;
+    expect(row(tevin)).toBe("A gift card to Shucks");
+    cleanup();
+    expect(row("Bake & Brush")).toBe("Gift card");
+    // The words match his row's gift in the sponsors file (no made-up prize), in English and Spanish.
+    const page = JSON.parse(read("src/content/giftGuidePicks/25-days-sponsors.json")) as { picks: { name: string; gift?: string }[] };
+    expect(page.picks.find((p) => p.name === tevin)!.gift).toBe("Shucks gift card");
+    expect(giftGuidesEs.sponsorPrizeNamed?.[tevin]).toBe("Una tarjeta de regalo de Shucks");
+  });
+});
+
+describe("Q4-13: one heart, one job", () => {
+  const must = <T,>(x: T | null): T => { if (x === null) throw new Error("not there yet"); return x; };
+  const GIFT = { href: AMAZON, name: "Test mug", guide: "her" };
+  const tap = (filled: boolean, tapped = vi.fn()) => { heartTap(GIFT, filled, () => togglePick({ href: GIFT.href, name: GIFT.name, guide: GIFT.guide }), tapped); return tapped; };
+
+  it("FTU-0906 FTU-1499: with no picker on the page, a tap saves to My Wish List and a second takes it off", () => {
+    const t = tap(false);
+    expect(giftListNow().picks.map((p) => p.href)).toEqual([AMAZON]);
+    expect(t).toHaveBeenCalledWith("added", false, GIFT);
+    tap(true);
+    expect(giftListNow().picks).toHaveLength(0);
+  });
+
+  it("FTU-0906 FTU-1499: with the picker loaded, a tap still only saves and shows the note; no sheet opens by itself", () => {
+    resetFirstHeartForTests();
+    const host = renderHook(() => { useSaveForHost(); return useSaveForRequest(); });
+    const note = render(<MemoryRouter><FirstHeartHint /></MemoryRouter>);
+    act(() => { tap(false, vi.fn(heartTapped)); });
+    expect(giftListNow().picks.map((p) => p.href)).toEqual([AMAZON]);
+    expect(host.result.current).toBeNull();
+    expect(document.body.querySelector("[data-gift-hint='first-heart']")!.textContent).toContain("Saved to your wish list");
+    // The note's "Save for someone else" is the only way the sheet opens after a save, for the gift just saved.
+    const other = document.body.querySelector<HTMLButtonElement>("[data-gift-hint-save-for]")!;
+    expect(other.textContent).toContain(G.saveForOther);
+    act(() => { fireEvent.click(other); });
+    expect(host.result.current).toMatchObject({ href: AMAZON, name: "Test mug" });
+    expect(document.body.querySelector("[data-gift-hint='first-heart']")).toBeNull();
+    act(() => closeSaveFor());
+    expect(giftListNow().picks.map((p) => p.href)).toEqual([AMAZON]);
+    // A filled heart opens the sheet to change who has it, and takes nothing off by itself.
+    act(() => { tap(true); });
+    expect(host.result.current).toMatchObject({ href: AMAZON });
+    expect(giftListNow().picks).toHaveLength(1);
+    act(() => closeSaveFor());
+    // Every save while the picker is on the page shows the note again (not once ever), with the same link.
+    const second = { href: `${AMAZON}&x=2`, name: "Second mug", guide: "her" };
+    act(() => { heartTap(second, false, () => togglePick({ href: second.href, name: second.name, guide: second.guide }), heartTapped); });
+    expect(host.result.current).toBeNull();
+    act(() => { fireEvent.click(document.body.querySelector<HTMLButtonElement>("[data-gift-hint-save-for]")!); });
+    expect(host.result.current).toMatchObject({ href: second.href });
+    act(() => closeSaveFor());
+    note.unmount();
+    host.unmount();
+  });
+
+  it("FTU-0906 FTU-1499: with no picker on the page the note has no 'Save for someone else'", () => {
+    resetFirstHeartForTests();
+    render(<MemoryRouter><FirstHeartHint /></MemoryRouter>);
+    act(() => { tap(false, vi.fn(heartTapped)); });
+    expect(document.body.querySelector("[data-gift-hint='first-heart']")).not.toBeNull();
+    expect(document.body.querySelector("[data-gift-hint-save-for]")).toBeNull();
+  });
+
+  it("FTU-0906 FTU-1499: on a guide, after the picker loads a heart saves and the note opens the sheet with Me ticked", async () => {
+    resetFirstHeartForTests();
+    await loadAllGuidePicks();
+    const her = guideBySlug("her")!.picks;
+    const view = render(
+      <MemoryRouter initialEntries={["/gift-guides/her"]}>
+        <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(document.querySelector("[data-savefor-ready]")).not.toBeNull(), { timeout: 10_000 }); // the picker loads once the page settles (1 s quiet)
+    const heart = view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!;
+    fireEvent.click(heart);
+    expect(heart.getAttribute("aria-pressed")).toBe("true");
+    expect(giftListNow().picks.map((p) => p.href)).toEqual([her[0].href]);
+    expect(document.querySelector("[data-savefor-picker]")).toBeNull();
+    fireEvent.click(await waitFor(() => must(document.body.querySelector<HTMLButtonElement>("[data-gift-hint-save-for]"))));
+    const me = await waitFor(() => must(document.querySelector<HTMLButtonElement>("[data-savefor-picker] [data-savefor-me]")));
+    expect(me.getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector("[data-savefor-gift]")!.textContent).toBe(her[0].name);
+  });
+
+  it("FTU-0906: the new words are in English and Spanish", () => {
+    expect(G.saveForOther).toBe("Save for someone else");
+    expect(giftGuidesEs.saveForOther).toBe("Guardar para otra persona");
+    // Q4-13 review: the phone's short word says what it does ("Someone else" alone did not).
+    expect(G.saveForOtherShort).toBe("For someone else");
+    expect(giftGuidesEs.saveForOtherShort).toBe("Para otra persona");
+  });
+
+  it("FTU-0906 FTU-1499: on a phone (short words only) the note, its link and its button all have names", () => {
+    resetFirstHeartForTests();
+    renderHook(() => useSaveForHost());
+    render(<MemoryRouter><FirstHeartHint /></MemoryRouter>);
+    act(() => { tap(false, vi.fn(heartTapped)); });
+    const toast = document.body.querySelector<HTMLElement>("[data-gift-hint='first-heart']")!;
+    expect(toast.classList.contains("gg-toast-3")).toBe(true);
+    // Under 520px the stylesheet hides every long span in this note; do the same here, as a phone would.
+    expect(GIFT_WISH_CSS).toContain("@media (max-width:520px){.gg-toast-3 .gg-toast-long{display:none}.gg-toast-3 .gg-toast-short{display:inline}");
+    toast.querySelectorAll<HTMLElement>(".gg-toast-long").forEach((el) => { el.style.display = "none"; });
+    expect(toast.querySelector(".gg-toast-short[aria-hidden]")).toBeNull();
+    const view = within(toast);
+    expect(view.getByRole("button", { name: /someone else/i }).textContent).toContain("For someone else");
+    expect(view.getByRole("link", { name: /view list/i })).toBeTruthy();
+    expect(view.getByText(HINTS.firstHeartShort)).toBeTruthy();
+  });
+
+  it("FTU-1499: a guide card's heart says it saves to My Wish List, and a tap fills it at once", async () => {
+    await loadAllGuidePicks();
+    const her = guideBySlug("her")!.picks;
+    const view = render(
+      <MemoryRouter initialEntries={["/gift-guides/her"]}>
+        <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
+      </MemoryRouter>,
+    );
+    const heart = await waitFor(() => view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!);
+    const name = heart.getAttribute("aria-label")!.replace(/^Save (.*) to My Wish List$/, "$1");
+    expect(her.some((p) => p.name === name)).toBe(true);
+    fireEvent.click(heart);
+    expect(heart.getAttribute("aria-pressed")).toBe("true");
+    expect(giftListNow().picks).toHaveLength(1);
+  });
+});
+
+describe("Q4-13: long guides", () => {
+  it("V-030: a price-sorted guide lists its price sections at the top, each a tap away, and ends with Back to top", async () => {
+    await loadAllGuidePicks();
+    const view = render(
+      <MemoryRouter initialEntries={["/gift-guides/her"]}>
+        <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
+      </MemoryRouter>,
+    );
+    const nav = await waitFor(() => view.container.querySelector<HTMLElement>("[data-gift-price-jump]")!);
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>("[data-gift-price-jump-link]")];
+    // Inventory floor: For Her has at least four price sections today.
+    expect(links.length).toBeGreaterThan(3);
+    expect(links[0].textContent).toBe(G.priceSection["stocking-stuffers"]);
+    // Q4-13 review: the row stays pinned under the top bar all the way down the list (sticky, one sideways line).
+    expect(nav.classList.contains("gg-secnav-stick")).toBe(true);
+    const rule = GIFT_GUIDES_CSS.match(/\.gg-secnav\.gg-secnav-stick\{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toContain("position:sticky");
+    expect(rule).toContain("top:var(--gg-stick-top)");
+    expect(rule).toContain("--gg-stick-top:calc(max(var(--safe-area-top,0px),.25rem) + var(--public-nav-h,3.5rem))");
+    expect(rule).toContain("flex-wrap:nowrap;overflow-x:auto");
+    expect(GIFT_GUIDES_CSS).toContain(".gg-secnav .gg-chip{display:inline-flex;align-items:center;min-height:44px");
+    // A price section scrolls in below the pinned row, not under it.
+    expect(GIFT_GUIDES_CSS).toMatch(/\.gg-secnav-stick~\.gg-sec\{scroll-margin-top:calc\([^}]*\+ 72px\)\}/);
+    // Every chip points at a section that is on the page.
+    for (const a of links) expect(view.container.querySelector(`#gg-sec-${a.getAttribute("data-gift-price-jump-link")}`)).not.toBeNull();
+    // Back to top: the themed guides' lazy button (V-493, shows after about two screens) is on Her, Him and Kids too.
+    const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    Object.defineProperty(window, "scrollY", { configurable: true, value: window.innerHeight * 3 });
+    act(() => { document.dispatchEvent(new Event("scroll")); });
+    const top = await waitFor(() => { act(() => { document.dispatchEvent(new Event("scroll")); }); const b = document.body.querySelector<HTMLElement>("[data-gift-back-to-top]"); expect(b).not.toBeNull(); return b!; }, { timeout: 4000 });
+    fireEvent.click(top);
+    expect(scroll).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+    scroll.mockRestore();
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+    expect(G.backToTop).toBe("Back to top");
+    expect(giftGuidesEs.backToTop).toBe("Volver arriba");
   });
 });

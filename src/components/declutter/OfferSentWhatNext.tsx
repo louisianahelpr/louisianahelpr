@@ -54,7 +54,8 @@ export function OfferSentWhatNext({ cents, outcome = { kind: "sent" }, onClose, 
           // Audit 11-30 #6: the offer is said in the ONE price the buyer typed, fee included (owner 11-27), not the item price.
           { key: "offered", label: offered, detail: t("osw.48h"), state: "done" },
           { key: "answer", label: t("osw.answer"), detail: t("osw.letKnow"), state: "now" },
-          { key: "accepted", label: t("osw.ifAccepts"), detail: <>{t("osw.checkout")} <BuyerTotal priceCents={cents} className={MONEY} /> {forPhrase(way)}</>, state: "later" },
+          // FTU-1050 (fix queue Q3-05): said before it happens, Remove in the cart is the strike-free way out.
+          { key: "accepted", label: t("osw.ifAccepts"), detail: <>{t("osw.checkout")} <BuyerTotal priceCents={cents} className={MONEY} /> {forPhrase(way)} <span className="block">{t("osw.removeNoStrike")}</span></>, state: "later" },
           pickupStep,
         ]}
         primary={{ label: t("osw.gotIt"), acknowledge: true }}
@@ -70,7 +71,7 @@ export function OfferSentWhatNext({ cents, outcome = { kind: "sent" }, onClose, 
         lead={t("osw.acceptedLead", { when })}
         steps={[
           { key: "offered", label: offered, detail: t("osw.acceptedStep"), state: "done" },
-          { key: "checkout", label: t("osw.checkoutBy", { when }), detail: t("osw.checkoutHow"), state: "now" },
+          { key: "checkout", label: t("osw.checkoutBy", { when }), detail: <>{t("osw.checkoutHow")} <span className="block">{t("osw.removeNoStrike")}</span></>, state: "now" },
           pickupStep,
         ]}
         primary={onCheckout ? { label: t("osw.goCheckout"), onClick: onCheckout } : { label: t("osw.gotIt"), acknowledge: true }}

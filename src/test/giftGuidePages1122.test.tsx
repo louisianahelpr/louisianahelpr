@@ -275,7 +275,8 @@ describe("#15 the banner's downloads are plain links on one row with Print at Wa
     await waitFor(() => expect(container.querySelector('[data-printable-card="merry-christmas-red-stripe"]')).not.toBeNull());
     const row = container.querySelector('[data-printable-links="merry-christmas-red-stripe"]')!;
     const links = [...row.children];
-    expect(links.map((l) => l.textContent?.replace(" (opens in a new tab)", ""))).toEqual(["12x18 print\u00a0›", "Wide banner\u00a0›", "Print at Walgreens\u00a0›"]);
+    // FTU-1032 / V-540 (fix queue Q3-08): the file links say Download and the file type; the store link says it orders a print.
+    expect(links.map((l) => l.textContent?.replace(" (opens in a new tab)", ""))).toEqual(["Download 12x18 (JPG)\u00a0›", "Download wide (JPG)\u00a0›", "Order a print at Walgreens\u00a0›"]);
     for (const l of links) {
       expect(l.className).toMatch(/\blink-standard\b/);
       expect(l.className).toMatch(/\bpr-link\b/);

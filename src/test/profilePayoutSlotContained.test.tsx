@@ -12,7 +12,7 @@
  *      its SectionBoundary; the title, the You card, the menu and the rest of
  *      the landing still render.
  *
- * @mutate src/components/profile/ProfileLanding.tsx |       <SectionBoundary label="your payout status">\n        <PayoutSlot onSetUp={() => onSelectTab("payment")} />\n      </SectionBoundary> |       <PayoutSlot onSetUp={() => onSelectTab("payment")} />
+ * @mutate src/components/profile/ProfileLanding.tsx |       <SectionBoundary label={wordInLang("sys.sect.payoutStatus", "your payout status")}>\n        <PayoutSlot onSetUp={() => onSelectTab("payment")} />\n      </SectionBoundary> |       <PayoutSlot onSetUp={() => onSelectTab("payment")} />
  * @mutate src/hooks/useStripeConnectStatus.ts |     select: selectConnectStatus, |     select: (raw) => selectConnectStatus(raw),
  * @mutate src/hooks/useStripeConnectStatus.ts |     return MALFORMED_CONNECT_STATUS;\n  } |     throw new Error("unexpected shape");\n  }
  */

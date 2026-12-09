@@ -10,16 +10,23 @@
  * storage apart. Each reporting boundary now carries context.chunkRecovery.
  */
 // @mutate src/lib/chunkReload.ts | return declined("attempts_spent", state, now); | return false;
-// @mutate src/lib/chunkReload.ts | if (isOffline()) return declined("offline", { count: 0, last: 0 }, Date.now()); | if (isOffline()) return false;
+// @mutate src/lib/chunkReload.ts | if (isConfirmedOffline()) return declined("offline", { count: 0, last: 0 }, Date.now()); | if (isConfirmedOffline()) return false;
 // @mutate src/lib/chunkReload.ts | if (state.count > 0 \|\| landedFromRecentRecoveryReload()) return declined("storage_blocked_after_reload", state, now); | if (state.count > 0 \|\| landedFromRecentRecoveryReload()) return false;
 // @mutate src/lib/chunkReload.ts | export const getChunkRecoveryDecline = (): ChunkRecoveryDecline \| null => lastDecline; | export const getChunkRecoveryDecline = (): ChunkRecoveryDecline \| null => null;
 // @mutate src/components/RouteErrorBoundary.tsx | ...(isChunkLoadError(error) ? { chunkRecovery: getChunkRecoveryDecline() } : {}) | ...{}
 // @mutate src/components/SectionBoundary.tsx | ...(isChunkLoadError(error) ? { chunkRecovery: getChunkRecoveryDecline() } : {}) | ...{}
 // @mutate src/components/ErrorBoundary.tsx | ...(isChunkLoadError(error) ? { chunkRecovery: getChunkRecoveryDecline() } : {}) | ...{}
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { ReactElement, ReactNode } from "react";
+import { resetConnectivityForTests, setConnectivity } from "@/lib/connectivity";
+
+/** FTU-1125: offline as connectivity.ts confirms it, with a probe that answers what the browser says (no network). */
+const confirmOffline = () => {
+  resetConnectivityForTests(async () => navigator.onLine);
+  setConnectivity(false);
+};
 
 const report = vi.fn();
 vi.mock("@/lib/errorLogger", () => ({
@@ -75,6 +82,9 @@ beforeEach(() => {
   setHref("http://localhost/jobs");
 });
 afterEach(() => {
+  // Unmount first: a card still on screen would retry when the reset below flips the state back online.
+  cleanup();
+  resetConnectivityForTests();
   __resetChunkReloadForTests();
   vi.restoreAllMocks();
   Object.defineProperty(window, "location", { value: originalLocation, configurable: true, writable: true });
@@ -85,6 +95,7 @@ const lastContext = () => (report.mock.calls[report.mock.calls.length - 1]?.[1] 
 describe("recoverFromChunkError names each way it declines", () => {
   it("offline", () => {
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    confirmOffline(); // FTU-1125: recovery gives up only on a CONFIRMED offline
     expect(recoverFromChunkError()).toBe(false);
     expect(getChunkRecoveryDecline()).toMatchObject({ reason: "offline", onLine: false });
   });
@@ -109,8 +120,10 @@ describe("recoverFromChunkError names each way it declines", () => {
 
   it("a recovery that starts clears the previous reason", () => {
     vi.spyOn(navigator, "onLine", "get").mockReturnValueOnce(false);
+    confirmOffline(); // FTU-1125: recovery gives up only on a CONFIRMED offline
     expect(recoverFromChunkError()).toBe(false);
     expect(getChunkRecoveryDecline()).not.toBeNull();
+    setConnectivity(true);
     expect(recoverFromChunkError()).toBe(true);
     expect(getChunkRecoveryDecline()).toBeNull();
   });
@@ -127,6 +140,7 @@ describe.each(BOUNDARIES)("$name puts the decline reason on its report", (b) => 
 
   it("offline: context.chunkRecovery says offline", () => {
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    confirmOffline(); // FTU-1125: recovery gives up only on a CONFIRMED offline
     render(b.wrap(<ChunkFail />));
     expect(lastContext().chunkRecovery).toMatchObject({ reason: "offline" });
   });

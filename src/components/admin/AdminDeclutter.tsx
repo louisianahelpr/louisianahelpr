@@ -3,6 +3,8 @@ import { AdminViewShell } from "./AdminViewShell";
 import { DeclutterReviewCard } from "./settings/DeclutterReviewCard";
 import { DeclutterProblemsCard } from "./settings/DeclutterProblemsCard";
 import { DeclutterWaitingOrdersCard } from "./settings/DeclutterWaitingOrdersCard";
+import { DeclutterFlaggedSalesCard } from "./settings/DeclutterFlaggedSalesCard";
+import { DeclutterOrderLookupCard } from "./settings/DeclutterOrderLookupCard";
 import { MeetupSpotsCard } from "./settings/MeetupSpotsCard";
 import { DeclutterShippingClaimsCard } from "./settings/DeclutterShippingClaimsCard";
 import { DonationPartnersCard } from "./settings/DonationPartnersCard";
@@ -23,8 +25,12 @@ export default function AdminDeclutter() {
     <AdminViewShell>
       <DeclutterReviewCard showTest={showTest} onShowTestChange={setShowTest} />
       <DeclutterProblemsCard includeTest={showTest} />
+      {/* DEC-569 (12-03): sold listings that failed their check; pay the seller or send the refund to Problems. */}
+      <DeclutterFlaggedSalesCard includeTest={showTest} />
       {/* DEC-160 (12-03): paid pickups past their time with no tap; the quiet-porch staff alert opens here. */}
       <DeclutterWaitingOrdersCard includeTest={showTest} />
+      {/* DEC-570 (12-03): look up any order by name, email, item or id; the Problems card's order links here. */}
+      <DeclutterOrderLookupCard includeTest={showTest} />
       <MeetupSpotsCard />
       <DeclutterShippingClaimsCard />
       <DonationPartnersCard />

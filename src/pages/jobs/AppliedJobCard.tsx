@@ -14,7 +14,7 @@ import { helperFaceAction, helperFaceNextStep } from "./appliedJobCard/helperFac
 import { doneFloorStart, useDoneFloorMinutesLeft } from "@/components/job-card/useDoneFloor";
 import { PersonTile } from "@/components/PersonTile";
 import { JobCardPhotoStrip } from "../../components/job-card/JobCardPhotoStrip";
-import { formatPriceFloor } from "@/lib/format";
+import { formatPriceFloor, seriesSummary } from "@/lib/format";
 import type { AppliedJobCardProps, ApplicationViewFields } from "./appliedJobCard/types";
 import { useHighlightPulse } from "../../components/job-card/useHighlightPulse";
 import { closedCardLabel, deriveAppliedJobCardState, describeCancellation, posterFirstName } from "./appliedJobCard/appliedJobCardHelpers";
@@ -285,7 +285,7 @@ function AppliedJobCardInner({
             // FLOORED, matching JobPrice (owner, 2026-08-19): a take-home never
             // reads above the payout. What this Helpr takes home (board 21).
             // Owner 2026-11-27 (polish audit #1): the price stands alone, no "after fees". Guard: src/test/noAfterFeesAnywhere1127.test.ts.
-            money={`$${formatPriceFloor(payout)}`}
+            money={`$${formatPriceFloor(payout)}${seriesSummary(job) ? wordInLang("jh.offer.perVisitShort", "/visit") : ""}`} /* FTU-0332: a series price is per visit */
             // FTU-1750 (fix queue 12-03): a bold full price next to a cancellation read as money still owed. Struck
             // through; "Not paid" unless this Helpr's cancellation fee applies. Same rule as CancellationFeePill's
             // hasFee (fee above 0 AND a status) and its waived case ("No payment"), so the word drops only when that
@@ -467,7 +467,7 @@ function AppliedJobCardInner({
               surfaces the "you were picked" moment without shouting. */}
           {isOffered && isExpanded && (<OfferStepRail job={job} />)}
           {isOffered && (
-            <OfferedActions app={app} job={job} onHelperResponse={onHelperResponse} respondingHelperAppId={respondingHelperAppId} />
+            <OfferedActions app={app} job={job} onHelperResponse={onHelperResponse} respondingHelperAppId={respondingHelperAppId} payoutLabel={`$${formatPriceFloor(payout)}`} />
           )}
 
           {/* ── BEHIND THE EXPAND, AS ON MY POSTS (owner, 2026-09-19) ──────
@@ -532,7 +532,7 @@ function AppliedJobCardInner({
           )}
           {/* A crew member's live job (Q1382): their own roster row's steps. */}
           {isCrewLive && (
-            <CrewMemberSection app={app} job={job} userId={userId} isExpanded={isExpanded} navigate={navigate} />
+            <CrewMemberSection app={app} job={job} userId={userId} isExpanded={isExpanded} navigate={navigate} onOpenDispute={() => onDispute(job)} />
           )}
           {/* JOBS2-44: "Finish payout setup to get paid" (owner 10-25, payout_after_hire) sits under the step, never above it. */}
           {isExpanded && app.status !== "rejected" && <HelperMoneyNotices job={job} hired={app.status === "accepted"} amountLabel={`$${formatPriceFloor(payout)}`} only="setup" />}

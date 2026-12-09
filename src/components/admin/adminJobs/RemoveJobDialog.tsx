@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import type { Job } from "./types";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobPoster";
 
 interface RemoveJobDialogProps {
   open: boolean;
@@ -43,6 +45,9 @@ export const RemoveJobDialog = ({
               This will cancel the job and notify the poster{detailJob?.helper_id ? " and assigned Helpr" : ""}. Please provide a reason:
             </p>
           </DialogBody>
+          {/* JOB-562: what happens to the money (admin_cancel_job records no fee; the sweeps refund or let go). */}
+          {detailJob?.payment_status === "escrow" && <p className="text-ds-13 text-foreground">{t("jp.adminRemoveRefund")}</p>}
+          {detailJob?.payment_status === "held" && <p className="text-ds-13 text-foreground">{t("jp.adminRemoveHold")}</p>}
           <Textarea
             aria-label="Reason for cancelling job"
             placeholder="e.g. This listing violates our community guidelines…"

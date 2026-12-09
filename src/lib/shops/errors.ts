@@ -175,6 +175,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   payout_not_found: "This payout isn't available.",
   invalid_reason: "Keep the reason under 200 characters.",
   shop_has_open_orders: "Finish or decline your open orders before closing your shop.",
+  // SHO-036 (20261207103734): a soft close waits for an open problem report or payout.
+  shop_has_unsettled_orders: "A buyer's problem report or a payout is still open. You can close your shop once it is settled.",
   too_many_order_requests: "You've started a lot of orders in the last hour. Wait a while and try again.",
   // M1b part 2 (20261018210400): the private pickup address.
   invalid_pickup_address: "Enter the street and city where buyers pick up.",
@@ -186,7 +188,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_service_address: "Check the address: a street address, a city and a Louisiana ZIP code.",
   service_address_unusable: "We couldn't use that address for sales tax. Check it and try again.",
   service_at_buyer_alone: "Work done at your place is ordered on its own. Order the other items separately.",
-  at_buyer_not_allowed: "Only carpet or furniture cleaning can be done at the buyer's place.",
+  at_buyer_not_allowed: "Only a service can be done at the buyer's place.",
   // Delivery (20261106180902): the shop's own delivery.
   invalid_delivery: "Choose whether you deliver.",
   invalid_delivery_fee: "Make delivery free, or a whole-dollar fee from $5 to $150.",

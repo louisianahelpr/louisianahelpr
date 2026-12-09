@@ -13,7 +13,7 @@
  * @mutate src/pages/auth/signup/SignupStep1.tsx |             setAgeConfirmed(checked === true);\n |             void 0;\n
  * @mutate src/pages/auth/signup/SignupStep1.tsx |       {/* Polish audit 11-27 #4: no "Already have an account? Log in" line | <p>Already have an account? Log in</p>{/* x
  * @mutate src/pages/auth/signup/SignupStep1.tsx |         className="w-full rounded-full"\n        size="authMain"\n        onClick={handleContinue} |         className="w-full rounded-ds-md"\n        size="authMain"\n        onClick={handleContinue}
- * @mutate src/lib/i18n/enScreens.ts | "signup.subtitle": "One account to hire help, find work, and buy or sell nearby." | "signup.subtitle": "One account to hire help or find work."
+ * @mutate src/lib/i18n/enScreens.ts | "signup.subtitle": "Free to join. One account to hire help, find work, and buy or sell around Louisiana." | "signup.subtitle": "One account to hire help or find work."
  * @mutate src/pages/auth/Signup.tsx |       hideBack\n    > |       hideBack\n      title="Create Account"\n    >
  * @mutate src/pages/auth/Signup.tsx |             subtitle={subtitle} |             subtitle={undefined}
  */
@@ -62,7 +62,7 @@ describe("Create account matches board 55", () => {
     // A3-L6 (2026-10-29) kept buying and selling out while Declutter said "Coming soon". A3-93 (audit 11-01):
     // Declutter is open to everyone (10-30), so the subhead names it; Shops stay out ("nearby" buying and selling).
     expect(step1).toContain('{subtitle ?? t("signup.subtitle")}');
-    expect(en["signup.subtitle"]).toBe("One account to hire help, find work, and buy or sell nearby.");
+    expect(en["signup.subtitle"]).toBe("Free to join. One account to hire help, find work, and buy or sell around Louisiana.");
     expect(step1).not.toMatch(/buy and sell/);
     expect(signup).not.toMatch(/\btitle=/); // the heading is inside the card; the shell row above it has none
     expect(signup + step1).not.toMatch(/"Create Account"|"About You"|>Log in<|Did You Mean/);

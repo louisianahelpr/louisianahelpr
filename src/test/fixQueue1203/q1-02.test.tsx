@@ -109,7 +109,7 @@ describe("SHO-154: the item card's Order opens the item sheet at 1; downloads re
   it("SHO-154: card Order opens the item sheet with How many at 1 and Add to order live", async () => {
     items.fetchShopItems.mockResolvedValue([item("a", "Fig candle"), item("b", "Tea towel")]);
     shopPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Order Tea towel" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Tea towel to your order" }));
     const sheet = await screen.findByTestId("shop-item-sheet");
     expect(within(sheet).getByRole("group", { name: "How many Tea towel" }).textContent).toContain("1");
     expect((screen.getByRole("button", { name: "Add to order" }) as HTMLButtonElement).disabled).toBe(false);
@@ -118,8 +118,8 @@ describe("SHO-154: the item card's Order opens the item sheet at 1; downloads re
   it("SHO-154: a sold-out card shows no Order button", async () => {
     items.fetchShopItems.mockResolvedValue([item("a", "Fig candle"), item("b", "Tea towel", { stock_count: 0 })]);
     shopPage();
-    await screen.findByRole("button", { name: "Order Fig candle" });
-    expect(screen.queryByRole("button", { name: "Order Tea towel" })).toBeNull();
+    await screen.findByRole("button", { name: "Add Fig candle to your order" });
+    expect(screen.queryByRole("button", { name: "Add Tea towel to your order" })).toBeNull();
   });
 
   it("SHO-154: in a download-only shop the card reads Buy and opens that download's billing step", async () => {
@@ -128,7 +128,7 @@ describe("SHO-154: the item card's Order opens the item sheet at 1; downloads re
       item("d2", "Recipe cards", { kind: "digital", subtype: "digital" } as Partial<ShopItem>),
     ]);
     shopPage();
-    expect(screen.queryByRole("button", { name: /^Order / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Add .* to your order$/ })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "Buy Recipe cards" }));
     const billing = await screen.findByTestId("shop-digital-billing");
     expect(within(billing).getByRole("heading", { name: "Buy “Recipe cards”" })).toBeTruthy();
@@ -273,8 +273,10 @@ describe("SHO-068: a download's buyer never reads the shop's pickup address", ()
     expect(buyer).toBeGreaterThan(0);
     expect(b.indexOf("AND NOT o.is_digital", buyer)).toBeGreaterThan(buyer);
     expect(DEFS.get("shops_order_pickup_address")?.file).toBe("20261203154334_shops_pickup_address_not_for_downloads.sql");
+    // SHO-049: the sentence lives in enShopEdit.ts (and Spanish), drawn by the section through its key.
     const copy = readFileSync(join(process.cwd(), "src/components/shops/ShopPickupAddressSection.tsx"), "utf8");
-    expect(copy).toContain("or once they pay for a preorder");
+    expect(copy).toContain('{t("sed.pk.help")}');
+    expect(readFileSync(join(process.cwd(), "src/lib/i18n/enShopEdit.ts"), "utf8")).toMatch(/"sed\.pk\.help": "[^"]*or once they pay for a preorder/);
   });
 });
 

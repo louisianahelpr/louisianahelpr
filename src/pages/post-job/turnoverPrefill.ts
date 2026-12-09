@@ -69,7 +69,7 @@ export function turnoverTitle(checkoutDate: string, propertyName: string | null 
 /** The cleaning job a turnover pre-fills. Pure. */
 export function buildTurnoverPrefill(row: TurnoverRow): TurnoverPrefill {
   const conn = row.str_calendar_connections;
-  const notes = conn?.cleaning_notes ? conn.cleaning_notes : "Standard turnover clean — please message for door code.";
+  const notes = conn?.cleaning_notes ? conn.cleaning_notes : "Standard turnover clean." /* FTU-0625: no hint that codes go in the public text */;
   return {
     title: turnoverTitle(row.checkout_date, conn?.property_name),
     // formatJobDate: "Tue, Oct 20", the one job-date format.

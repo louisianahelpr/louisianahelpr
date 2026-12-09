@@ -332,6 +332,7 @@ describe("fixture-job visibility — one switch, every surface", () => {
     ["public.settle_one_off_jobs_for_banned_account", "server-only ban path over the banned account's own one-off jobs; 'open' is a status to settle"],
     ["public.report_helper_no_show", "single-job mutation; status is a precondition"],
     ["public.rpc_open_dispute", "single-job mutation; status is a precondition"],
+    ["public.rpc_answer_dispute", "JOB-456 (20261207105243): single-job mutation by the job's poster on its open dispute; the 'open' is the dispute's status, a precondition"],
     // The shared body rpc_open_dispute now delegates to, so the platform's own
     // filings (an undelivered revision past its deadline) take the identical
     // path a person's do. Same shape as its caller: one job by id.

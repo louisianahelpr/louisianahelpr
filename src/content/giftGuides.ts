@@ -23,6 +23,7 @@
 import { inGuideLang } from "./giftGuidesLang";
 import { checkedDays } from "@/lib/pickPriceShown.mjs";
 import codesFile from "@/content/giftGuideCodes.json";
+import type { SponsorGiftType } from "./giftGuideSponsorGiftTypes";
 
 export interface GiftLink {
   label: string;
@@ -253,6 +254,20 @@ export const BUNDLED_CODES_FILE = codesFile as DiscountCodesFile;
 /** The codes still good on `today` (YYYY-MM-DD, local): a code is shown through its `expires` day. */
 export const activeCodes = (codes: DiscountCode[], today: string) => codes.filter((c) => (!c.expires || c.expires >= today) && (!c.starts || c.starts <= today));
 
+/**
+ * V-028 (audit 12-3): a pick's code chip says what the code gives. `offer` is the short part of the codes file's offer
+ * for that code ("7% off", "25% off sitewide"), or null when the file has no row for it. `show` is false when the file
+ * lists the code but no row of it works on `today` (ended, or not started), so an old chip never shows.
+ */
+export const pickCodeOffer = (code: string, today: string, codes: DiscountCode[] = discountCodes): { show: boolean; offer: string | null } => {
+  const rows = codes.filter((c) => c.code === code);
+  if (rows.length === 0) return { show: true, offer: null };
+  const live = activeCodes(rows, today);
+  if (live.length === 0) return { show: false, offer: null };
+  const offer = live[0].offer.split(/[;,(]/)[0].trim();
+  return { show: true, offer: offer || null };
+};
+
 /** One box per store, by rank (owner 2026-11-18: a store with two codes shows both in one box). */
 export const codesByStore = (codes: DiscountCode[]) => {
   const stores = new Map<string, DiscountCode[]>();
@@ -440,7 +455,8 @@ const giftGuidesEnglish = {
   giveaways: {
     title: "25 Days of Louisiana Giveaways",
     // FTU-0907 (audit 12-3): free to enter, where to enter, and the one Facebook line (sponsorPage.ts entrant words).
-    body: "Free to enter: a new Louisiana giveaway every day, December 1 to 25. How to enter is on our Facebook post.",
+    // V-484 (audit 12-3): also says what you can win. Never HOW to enter (owner 11-21: that is on Facebook only).
+    body: "Free to enter. Win gifts from local businesses and brands, with a new giveaway every day from December 1 to 25. How to enter is on our Facebook post.",
     cta: "How to enter on Facebook",
     notFacebook: "This giveaway isn't sponsored or run by Facebook.",
     /** Audit 11-30 #107: the card says when it starts, then which day it is (GiftGuideLanding giveawayDayLine). */
@@ -453,7 +469,8 @@ const giftGuidesEnglish = {
   cyberMondayRow: (today: boolean) => (today ? "Cyber Monday deals and codes, today" : "Cyber Monday deals and codes"),
   helpr: {
     title: "No time to wrap?",
-    body: "Hire a local Helpr to wrap your gifts, assemble toys or hang the Christmas lights.",
+    // FTU-1505 (fix queue 1203 Q3-11): says what a Helpr is and what posting costs (the same claim as pub.town.free).
+    body: "Hire a local neighbor (a Helpr) to wrap gifts, put toys together or hang the lights. Posting is free and you name your price.",
     cta: "Post a job",
   },
   myListLabel: "My list",
@@ -511,6 +528,8 @@ const giftGuidesEnglish = {
   sectionNavLabel: "Jump to a section",
   /** A brand's discount code on its cards (1120: 21 Collective). */
   codeChip: (code: string) => `Code ${code}`,
+  /** V-028 (audit 12-3): the chip when the codes file says what the code gives (pickCodeOffer). */
+  codeChipOffer: (code: string, offer: string) => `${offer} with code ${code}`,
   /** A sold-out pick's restock day (owner 11-22: a short "back Dec 1" note on the row). */
   backOnChip: (day: string) => `Back ${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`,
   /** The budget filter inside every guide (owner-approved 11-19 9:05 PM). A pick with no checked price leaves a budget view. */
@@ -723,6 +742,68 @@ const giftGuidesEnglish = {
   themeRowHead: "Shop by favorite character",
   /** V-493 (audit 12-3): the themed guides' button back up a long page. */
   backToTop: "Back to top",
+  /**
+   * Fix queue 1203 Q3-11. FTU-0904 / FTU-1497: what Louisiana Helpr is, for a phone visitor who gets no site bar on the
+   * guides (the landing's greeting card, the phone menu sheet and the landing's back arrow). The line after "From
+   * Louisiana Helpr:" is the locked landing subhead word for word (hero.subhead).
+   */
+  greetAbout: "From Louisiana Helpr: Hire help, find work, or buy and sell. One account, real neighbors.",
+  sheetAbout: {
+    title: "Louisiana Helpr",
+    line: "Hire help, find work, or buy and sell. One account, real neighbors.",
+    home: "Home",
+    hire: "Hire help",
+    work: "Find work",
+    declutter: "Buy & sell on Declutter",
+    join: "Join free / Log in",
+    joinSub: "Keep your wish lists on every device",
+  },
+  headBackHome: "Louisiana Helpr home",
+  /** FTU-1505: the "No time to wrap?" card's quiet second link, to the Holiday Hub's jobs page. */
+  helprJobs: "See holiday jobs",
+  /** V-543 / FTU-1504 / FTU-0908: the 25 Days card at the top of the sponsors page says who these businesses are. */
+  sponsorsIntro: "These Louisiana businesses and brands make the 25 Days of Louisiana Giveaways happen. Thank them by shopping local this Christmas.",
+  /** FTU-0908 / V-545: the sponsors page counts sponsors, not gifts. */
+  sponsorCount: (n: number) => `${n} ${n === 1 ? "sponsor" : "sponsors"}`,
+  /** FTU-0908 / V-544: a sponsor row's prize type reads as a prize, not a price. */
+  sponsorPrizeLead: "Giving away: ",
+  /** FTU-0908: a sponsor row with no page of its own says so, so the row doesn't look broken. */
+  sponsorNoSite: "No website yet",
+  /** FTU-1508: under a list someone shared, how to make your own. */
+  sharedOwnHow: "Make your own: tap ♥ on any gift in our guides, then Share.",
+  sharedOwnStart: "Start with gifts for Her",
+  /** FTU-1012: My Wish List shows the gifts saved for other people too. */
+  othersTitle: "Saved for other people",
+  otherRow: (name: string, n: number) => `${name} · ${n} ${n === 1 ? "gift" : "gifts"}`,
+  openPlanner: "Open gift planner",
+  emptyMineOthers: "Nothing saved for you yet. Your gifts for other people are below.",
+  myListsCount: (n: number) => `My lists, ${n} saved`,
+  /** V-526: the gift planner's first screen shows how it works and what a filled-in person looks like. */
+  plannerSteps: ["Add a person", "Set a budget", "Save gifts from the guides and check them off"],
+  plannerExampleTag: "Example",
+  plannerExample: "Mia · budget $50 · 1 of 3 gifts bought",
+  /** V-544 (fix queue 1203 Q3-11): a sponsor row's prize type as the shopper reads it after "Giving away: ". The bare
+   *  "Product" said nothing, so it reads as one of the sponsor's own products. Keyed by the type (giftGuideSponsorGiftTypes.ts). */
+  sponsorPrizeType: {
+    "Gift card": "Gift card",
+    Experience: "Experience",
+    "Photo session": "Photo session",
+    Classes: "Classes",
+    "Wellness sessions": "Wellness sessions",
+    "Gift set": "Gift set",
+    Product: "One of their products",
+  } satisfies Record<SponsorGiftType, string> as Record<string, string>,
+  /** Q4-13 (FTU-0906, FTU-1499): on the heart's "Saved" note, opens Save for someone for the gift just saved. */
+  saveForOther: "Save for someone else",
+  saveForOtherShort: "For someone else",
+  /**
+   * Fix queue 1203 Q4-13 (V-548): a sponsor shown by a person's name (owner 11-19) says what the prize actually is, so
+   * "Giving away: Gift card" next to a name doesn't read like an ad. Keyed by the row's name in 25-days-sponsors.json;
+   * the words come from that row's gift and the lineup's prize (sponsorPage.ts).
+   */
+  sponsorPrizeNamed: {
+    "Tevin Lewis, District 2 Alderman": "A gift card to Shucks",
+  } as Record<string, string>,
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

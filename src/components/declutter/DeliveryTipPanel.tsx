@@ -19,12 +19,16 @@ import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { tipsNotReadyLine } from "@/hooks/useHelprTakesTips";
 import { TIP_MAX_CENTS, TIP_MIN_CENTS } from "../../../supabase/functions/_shared/tipFees";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclDeliver";
 
 /** declutter-checkout's tip_waits_on_identity, in the words errors.ts gives it. */
-const DELIVERY_TIP_WAITS_ON_ID = "This Helpr can receive tips once verified. Nothing was charged.";
+// FTU-0990: compared in the member's language (a Spanish member's message is Spanish), so by its code's words.
+const waitsOnIdWords = () => declutterErrorMessage({ message: "tip_waits_on_identity" });
 
 export function DeliveryTipPanel({ taskId, helprFirstName }: { taskId: string; helprFirstName: string | null }) {
   const qc = useQueryClient();
+  useLanguage();
   const { user } = useCurrentUser();
   const userId = user?.id ?? "";
   const tips = useQuery({ queryKey: ["declutter", "delivery-tips", taskId, userId], queryFn: () => fetchMyPaidDeliveryTips(taskId, userId), enabled: !!userId });
@@ -34,7 +38,7 @@ export function DeliveryTipPanel({ taskId, helprFirstName }: { taskId: string; h
   const [waitsOnId, setWaitsOnId] = useState(false);
   // One id per opening of the prompt (the job tip's rule, ME-007): a retry is one page, a new tip a new one.
   const attempt = useRef<string>(crypto.randomUUID());
-  const who = helprFirstName ?? "your Helpr";
+  const who = helprFirstName ?? tr("ddw.tip.yourHelprLow");
   // Phase W (owner 11-27): on the website, Stripe's form opens inside our own sheet (embedded_checkout switch).
   const embeddedOn = useFeature("embedded_checkout");
   const checkoutPage = useCheckoutPage();
@@ -57,25 +61,25 @@ export function DeliveryTipPanel({ taskId, helprFirstName }: { taskId: string; h
     onError: (err) => {
       // That attempt's page closed (expired, or closed as the other kind of page): the next Tip is a new attempt.
       if ((err as { message?: unknown } | null)?.message === "tip_page_closed") attempt.current = crypto.randomUUID();
-      if (declutterErrorMessage(err) === DELIVERY_TIP_WAITS_ON_ID) setWaitsOnId(true);
+      if (declutterErrorMessage(err) === waitsOnIdWords()) setWaitsOnId(true);
       else toast.error(declutterErrorMessage(err));
     },
   });
   if (tips.isError) {
-    return <ErrorState variant="inline" title="We couldn't load your tip." body={declutterErrorMessage(tips.error)} onRetry={() => void tips.refetch()} />;
+    return <ErrorState variant="inline" title={tr("ddw.tip.loadErr")} body={declutterErrorMessage(tips.error)} onRetry={() => void tips.refetch()} />;
   }
   if (!userId || tips.isLoading) return null;
   const paid = tips.data ?? [];
   if (paid.length > 0) {
     return (
-      <section className="space-y-1 border-t border-border pt-3" aria-label="Your tip">
-        {paid.map((t) => <p key={t.id} className="text-ds-13">You tipped {who} {centsLabel(t.tip_cents)}. Thank you.</p>)}
+      <section className="space-y-1 border-t border-border pt-3" aria-label={tr("ddw.tip.yours")}>
+        {paid.map((t) => <p key={t.id} className="text-ds-13">{tr("ddw.tip.thanks", { who, amount: centsLabel(t.tip_cents) })}</p>)}
       </section>
     );
   }
   if (waitsOnId) {
     return (
-      <section className="border-t border-border pt-3" aria-label="Add a tip">
+      <section className="border-t border-border pt-3" aria-label={tr("ddw.tip.add")}>
         <p className="text-ds-13 text-muted-foreground" data-testid="tips-not-ready">{tipsNotReadyLine(helprFirstName, true)}</p>
       </section>
     );
@@ -84,16 +88,16 @@ export function DeliveryTipPanel({ taskId, helprFirstName }: { taskId: string; h
   const valid = cents >= TIP_MIN_CENTS && cents <= TIP_MAX_CENTS;
   const busy = send.isPending || opening;
   return (
-    <section className="space-y-3 border-t border-border pt-3" aria-label="Add a tip">
+    <section className="space-y-3 border-t border-border pt-3" aria-label={tr("ddw.tip.add")}>
       <div className="space-y-1">
-        <h3 className="text-ds-15 font-semibold">Add a tip for {who}?</h3>
-        <p className="text-ds-13 text-muted-foreground">Optional. {helprFirstName ?? "Your Helpr"} receives the whole tip.</p>
+        <h3 className="text-ds-15 font-semibold">{tr("ddw.tip.q", { who })}</h3>
+        <p className="text-ds-13 text-muted-foreground">{tr("ddw.tip.optional", { who: helprFirstName ?? tr("ddw.yourHelpr") })}</p>
       </div>
       <TipPicker jobPriceDollars={null} valueDollars={dollars} onChange={setDollars} />
       {valid && <TipCostBreakdown tipDollars={dollars!} receiverName={helprFirstName ?? undefined} />}
       <Button type="button" size="sm" className="w-full"
         disabled={!valid || busy} onClick={() => send.mutate(cents)}>
-        {busy ? "Opening checkout…" : valid ? tipPayLabel(dollars) : "Tip"}
+        {busy ? tr("ddw.tip.opening") : valid ? tipPayLabel(dollars) : tr("ddw.tip.tip")}
       </Button>
       {checkoutPage.sheet}
     </section>

@@ -46,6 +46,8 @@ export interface MyBooking {
   pickup_day?: string | null;
   /** D-NEW11: when the buyer last said "I'm on my way". Absent before that migration reaches prod. */
   buyer_on_way_at?: string | null;
+  /** DEC-179: when the seller reported the buyer missed the pickup (declutter_report_no_show clears slot_start). */
+  buyer_missed_at?: string | null;
 }
 
 export type { MyPayout } from "@/lib/declutter/payoutReads";
@@ -405,6 +407,8 @@ export interface OpenProblem {
   buyer_wants?: ProblemWants | null;
   /** FTU-0820 (20261203201500): when we usually decide, 48 h after it opened; display only. Null on older problems. */
   decide_by?: string | null;
+  /** DEC-569 review: the report's words; a 'system' problem's note says which system problem it is (isCheckProblem, ./checkProblem). */
+  note?: string | null;
 }
 
 /**
@@ -413,13 +417,13 @@ export interface OpenProblem {
  */
 export async function fetchOpenProblems(orderIds: string[]): Promise<OpenProblem[]> {
   if (!orderIds.length) return [];
-  const res = await supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, buyer_wants, decide_by")
+  const res = await supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, buyer_wants, decide_by, note")
     .in("order_id", orderIds).eq("status", "open");
   // F360a: until 20261111204024 is live the column does not exist (42703 / PGRST204 naming buyer_wants); the problems
   // are read as before, without the buyer's choice. Not silent: said here. Any other error is thrown as before.
   if (res.error && /42703|PGRST204/.test(String(res.error.code ?? "")) && /buyer_wants/.test(res.error.message ?? "")) {
     console.warn("[declutter] the buyer's refund-or-swap choice is not readable yet; reading problems without it", res.error);
-    const q = supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, decide_by");
+    const q = supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, decide_by, note");
     return (unwrap(await q.in("order_id", orderIds).eq("status", "open")) ?? []) as OpenProblem[];
   }
   const rows = unwrap(res);
@@ -440,6 +444,17 @@ export async function fetchIReviewed(orderId: string): Promise<boolean | null> {
   const res = await supabase.rpc("declutter_i_reviewed", { p_order_id: orderId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_i_reviewed")) return null;
   return rpcData(res, (e) => rpcErrorMessage("declutter_i_reviewed", e)) === true;
+}
+
+/**
+ * Q4-34 DEC-505: once the caller has reviewed, has the other side reviewed this order too (declutter_both_reviewed,
+ * 20261208035019)? Both reviews then show at once, before the 14 days. False until the caller's own review is in, so it
+ * never tells anyone the other side reviewed first (the blind rule). Null while that migration has not reached prod.
+ */
+export async function fetchBothReviewed(orderId: string): Promise<boolean | null> {
+  const res = await supabase.rpc("declutter_both_reviewed", { p_order_id: orderId });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_both_reviewed")) return null;
+  return rpcData(res, (e) => rpcErrorMessage("declutter_both_reviewed", e)) === true;
 }
 
 export async function leaveReview(

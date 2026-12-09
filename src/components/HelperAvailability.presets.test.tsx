@@ -1,5 +1,5 @@
 // @mutate src/components/HelperAvailability.tsx | disabled={!changesWeek(preset.apply)} | disabled={false}
-// @mutate src/components/HelperAvailability.tsx | label: "Turn weekends off" | label: "Weekends off"
+// @mutate src/components/HelperAvailability.tsx | label: wordInLang("jh.a.presetWeekendsOff", "Turn weekends off") | label: "Weekends off"
 /**
  * Q34: A "QUICK SET" PRESET THAT WOULD CHANGE NOTHING IS DISABLED.
  *

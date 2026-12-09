@@ -6,6 +6,8 @@
  */
 import { useOnboardingFeeCents } from "@/hooks/useOnboardingFee";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopEdit";
 
 function dollars(cents: number): string {
   return `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
@@ -14,14 +16,12 @@ function dollars(cents: number): string {
 export default function ShopOpenIntro() {
   const feeCents = useOnboardingFeeCents();
   const { profile } = useCurrentUser();
+  const { t } = useLanguage();
   const feeOwed = profile?.onboarding_fee_paid !== true;
   return (
     <p className="text-ds-13 text-muted-foreground">
-      Opening a shop is free, and it is also your business profile. You need to be 18 or older.
-      {" "}Payouts come later, when you make your first sale
-      {feeOwed
-        ? `, and a one-time ${feeCents ? `${dollars(feeCents)} ` : ""}account setup fee comes out of your first payout.`
-        : "."}
+      {t("sed.intro")}
+      {" "}{!feeOwed ? t("sed.introPayouts") : feeCents ? t("sed.introPayoutsFee", { fee: dollars(feeCents) }) : t("sed.introPayoutsFeeNoAmount")}
     </p>
   );
 }

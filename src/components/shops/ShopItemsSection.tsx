@@ -31,28 +31,31 @@ import { fetchItemPreorders } from "@/lib/shops/preorders";
 import ShopDailyCap from "./ShopDailyCap";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import "@/lib/i18n/enShopEdit";
+import type { MsgKey } from "@/lib/i18n/en";
 
-const STATUS_LABEL: Record<ShopItemStatus, string> = {
-  draft: "Draft",
-  pending_review: "Waiting for a review",
-  live: "Listed",
-  withdrawn: "Taken down",
-  rejected: "Not approved",
+const STATUS_LABEL: Record<ShopItemStatus, MsgKey> = {
+  draft: "sed.it.status.draft",
+  pending_review: "sed.it.status.pending_review",
+  live: "sed.it.status.live",
+  withdrawn: "sed.it.status.withdrawn",
+  rejected: "sed.it.status.rejected",
 };
 
 function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopItem; onEdit: () => void; onTakeDown: () => void; busy: boolean; editLocked: boolean }) {
+  const { t } = useLanguage();
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
         <p className="font-semibold [overflow-wrap:anywhere]">{item.title}</p>
         <p className="text-ds-11 text-muted-foreground">
-          {STATUS_LABEL[item.status]} · {formatItemPrice(item.price_cents)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")} · {readinessLabel(item)}
+          {t(STATUS_LABEL[item.status])} · {formatItemPrice(item.price_cents)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")} · {readinessLabel(item)}
         </p>
       </div>
       <div className="flex shrink-0 gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={onEdit} disabled={busy || editLocked}>Edit</Button>
+        <Button type="button" size="sm" variant="outline" onClick={onEdit} disabled={busy || editLocked}>{t("sed.it.edit")}</Button>
         <Button type="button" size="sm" variant="outline" onClick={onTakeDown} disabled={busy}>
-          {item.status === "draft" ? "Delete" : "Take down"}
+          {item.status === "draft" ? t("sed.it.delete") : t("sed.it.takeDown")}
         </Button>
       </div>
     </li>
@@ -91,9 +94,10 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   // One gate (oneLoadingGatePerScreen): the rows and which of them have options paint together.
   const listLoading = items.isLoading || options.isLoading;
   const [editing, setEditing] = useState<string | "new" | null>(startAdding ? "new" : null);
+  const screenTitle = editing === "new" ? t("sed.it.add") : t("sed.it.editTitle");
   useEffect(() => {
-    if (startAdding) onTitle?.(editing === "new" ? "Add an item" : "Edit item");
-  }, [startAdding, editing, onTitle]);
+    if (startAdding) onTitle?.(screenTitle);
+  }, [startAdding, screenTitle, onTitle]);
   // Done on the "Add an item" screen: back to "Edit my shop" (its list shows the new item).
   const stopEditing = () => (startAdding && onLeave ? onLeave() : setEditing(null));
   // SHO-109 (12-03): typed options or preorder settings not saved yet hold Publish (the editor names them).
@@ -108,7 +112,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
     mutationFn: (itemId: string) => withdrawShopItem(itemId),
     onSuccess: () => {
       setTakeDown(null);
-      toast.success("Taken down.");
+      toast.success(t("sed.it.takenDown"));
       void qc.invalidateQueries({ queryKey: ["shops", "items"] });
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
@@ -117,11 +121,11 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   const open = editing === "new" ? null : list.find((i) => i.id === editing) ?? null;
 
   return (
-    <section className="space-y-4 pb-8" aria-labelledby={startAdding ? undefined : "shop-my-items"} aria-label={startAdding ? "Item" : undefined}>
-      {!startAdding && <h2 id="shop-my-items" className="text-base font-semibold">Items</h2>}
+    <section className="space-y-4 pb-8" aria-labelledby={startAdding ? undefined : "shop-my-items"} aria-label={startAdding ? t("sed.it.region") : undefined}>
+      {!startAdding && <h2 id="shop-my-items" className="text-base font-semibold">{t("shb.items.title")}</h2>}
       {!startAdding && <ShopDailyCap shopId={shopId} lockedNote={capLockedNote} />}
       {listLoading ? (
-        <div role="status" aria-label="Loading your items" className="space-y-2">
+        <div role="status" aria-label={t("sed.it.loading")} className="space-y-2">
           <Skeleton className="h-16 w-full rounded-xl" />
           <Skeleton className="h-16 w-full rounded-xl" />
         </div>
@@ -132,7 +136,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
         <div className="space-y-2" role="alert">
           <p className="text-ds-13">{shopsErrorMessage(items.error)}</p>
           <Button type="button" variant="outline" size="sm" onClick={() => void items.refetch()} disabled={items.isFetching}>
-            Try again
+            {t("sed.tryAgain")}
           </Button>
         </div>
       ) : editing && editing !== "new" && !open ? (
@@ -140,7 +144,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
         // not reload): say so with a way back, never a loader with no exit
         // (lh-silent-failure review should-fix 4).
         items.isFetching ? (
-          <Skeleton className="h-40 w-full rounded-2xl" role="status" aria-label="Loading the item" />
+          <Skeleton className="h-40 w-full rounded-2xl" role="status" aria-label={t("sed.it.loadingOne")} />
         ) : items.isError ? (
           // A reload that failed right after a save leaves a list without the
           // new item: say the list could not load, never "isn't available"
@@ -149,15 +153,15 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
             <p className="text-ds-13">{shopsErrorMessage(items.error)}</p>
             <div className="flex gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => void items.refetch()}>
-                Try again
+                {t("sed.tryAgain")}
               </Button>
-              <Button type="button" variant="outline" size="sm" onClick={stopEditing}>Back to your items</Button>
+              <Button type="button" variant="outline" size="sm" onClick={stopEditing}>{t("sed.it.back")}</Button>
             </div>
           </div>
         ) : (
           <div className="space-y-2" role="status">
-            <p className="text-ds-13">This item isn't available any more.</p>
-            <Button type="button" variant="outline" onClick={stopEditing}>Back to your items</Button>
+            <p className="text-ds-13">{t("sed.it.gone")}</p>
+            <Button type="button" variant="outline" onClick={stopEditing}>{t("sed.it.back")}</Button>
           </div>
         )
       ) : editing ? (
@@ -193,14 +197,14 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
             // The list on screen is the last one that loaded; a failed reload
             // says so (lh-silent-failure re-review, finding 2).
             <div className="flex items-center gap-2" role="alert">
-              <p className="text-ds-13 text-muted-foreground">Couldn't refresh your items.</p>
+              <p className="text-ds-13 text-muted-foreground">{t("sed.it.refreshFailed")}</p>
               <Button type="button" size="sm" variant="outline" onClick={() => void items.refetch()} disabled={items.isFetching}>
-                Try again
+                {t("sed.tryAgain")}
               </Button>
             </div>
           ) : null}
           {list.length === 0 ? (
-            <p className="text-ds-13 text-muted-foreground">No items yet. Add the things you make, bake or grow.</p>
+            <p className="text-ds-13 text-muted-foreground">{t("sed.it.none")}</p>
           ) : (
             <ul className="space-y-2">
               {list.map((i) => (
@@ -209,7 +213,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
             </ul>
           )}
           <Button type="button" className="btn-grad-primary w-full" disabled={!!lockedNote} onClick={onAdd ?? (() => navigate("/shops/mine#add-item"))}>
-            Add an item
+            {t("sed.it.add")}
           </Button>
           {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-items-locked">{lockedNote}</p>}
         </>
@@ -219,16 +223,16 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
         onOpenChange={(next) => {
           if (!next && !withdraw.isPending) setTakeDown(null);
         }}
-        title={takeDown?.status === "draft" ? "Delete this draft?" : "Take this item down?"}
-        description="It leaves your shop and its photos are removed."
-        primaryLabel={withdraw.isPending ? "Working…" : takeDown?.status === "draft" ? "Delete" : "Take down"}
+        title={takeDown?.status === "draft" ? t("sed.it.deleteTitle") : t("sed.it.takeDownTitle")}
+        description={t("sed.it.takeDownBody")}
+        primaryLabel={withdraw.isPending ? t("sed.it.working") : takeDown?.status === "draft" ? t("sed.it.delete") : t("sed.it.takeDown")}
         primaryTone="sienna"
         primaryDisabled={withdraw.isPending}
         onPrimary={(e) => {
           e.preventDefault();
           if (takeDown) withdraw.mutate(takeDown.id);
         }}
-        secondaryLabel="Keep it"
+        secondaryLabel={t("sed.it.keep")}
       />
     </section>
   );

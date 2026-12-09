@@ -3,7 +3,7 @@
  * test is one item; each reads the real card function or renders the real piece.
  *  1  a confirm is owed -> the face button IS the confirm (through the card's own dialog: faceActionRequest)
  *  2  past the day -> the line's own action (Report no-show / Cancel job)
- *  3  "I'm on my way" on the face from 3 hours before the start
+ *  3  "I'm on my way" on the face from 2 hours before the start (FTU-1729: the server's window)
  *  5  waiting lines say what is next and by when
  *  6  in the confirm window the clock is the confirm deadline
  *  7  one clock at a time; more than 2 days out a date, not a timer
@@ -95,8 +95,8 @@ describe("job card polish (owner 2026-10-23)", () => {
     expect(helperFaceAction({ isMinimalCard: false, isOffered: false, owesReview: false, review: noop, manage: noop, wait: "dispute", viewDispute: noop })?.label).toBe("Open the dispute");
   });
 
-  it("3: 'I'm on my way' on the face from 3 hours before the start, not a day early", () => {
-    expect(ON_MY_WAY_LEAD_MS).toBe(3 * 60 * 60 * 1000);
+  it("3: 'I'm on my way' on the face from 2 hours before the start (the server's window, FTU-1729), not a day early", () => {
+    expect(ON_MY_WAY_LEAD_MS).toBe(2 * 60 * 60 * 1000);
     const confirmed = { id: "j", status: "accepted", helper_dayof_confirmed_at: T, start_time: "15:00:00" };
     expect(helperFaceNextStep({ ...confirmed, date_needed: "2037-10-22" }, null)).toBeNull(); // 29h out
     expect(helperFaceNextStep({ ...confirmed, date_needed: "2037-10-21", start_time: "12:00:00" }, null)?.label).toBe("I'm on my way"); // 2h out

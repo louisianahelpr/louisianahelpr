@@ -20,7 +20,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { toast } from "sonner";
-import { BadgeCheck, Briefcase, Handshake, ImageIcon, MapPin, MessageSquare, Share2, ShoppingBag, Star, UserX, Search } from "lucide-react";
+import { BadgeCheck, Briefcase, Handshake, ImageIcon, MapPin, Share2, ShoppingBag, Star, UserX, Search } from "lucide-react";
 import { HelperWorkPhotos } from "@/components/profile/HelperWorkPhotos";
 import AppPage from "@/components/AppPage";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
@@ -63,6 +63,10 @@ import { MyJobPhotosPicker, PublicJobPhotos } from "@/components/profile/publicP
 import { PublicProfileBio } from "@/components/profile/publicProfile/PublicProfileBio";
 import { ProfileGoneActions } from "@/components/profile/publicProfile/ProfileGoneActions";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
+import { MessageSupportButton, Pane, SectionSub, isUnnamedProfile, skillChips } from "@/components/profile/publicProfile/profileBits";
+import { hireMeNote, paysLabel, postedJobsTitle, sectionSubtitle } from "@/components/profile/publicProfile/profileCopy";
+import { PublicProfileGuestIntro } from "@/components/profile/publicProfile/PublicProfileGuestIntro";
+import { PublicProfileEmptySections } from "@/components/profile/publicProfile/PublicProfileEmptySections";
 import { PublicProfileTabs, activeTab, preferredProfileTab, paneHiddenClass, profileTabs, type ProfileTabKey } from "@/components/profile/publicProfile/PublicProfileTabs";
 
 const ROBOTS = "noindex, follow";
@@ -120,18 +124,7 @@ function Section({ id, title, icon: Icon, children, headingOnPhone = false }: { 
  * "Hire me" (owner 2026-11-04): Post a job with a direct offer to this Helpr, free for everyone. A guest signs up (or
  * logs in) and comes back here with ?hire=1, which continues the tap once; never on your own page. See src/lib/hireMe.ts.
  */
-/** F067: the support account's one action: the support form (a person reads every message). Profiles have no Message button. */
-function MessageSupportButton() {
-  return (
-    <div className="mt-4 max-lg:contents" data-testid="pp-message-support">
-      <Button asChild size="phoneSm" className="btn-grad-primary w-full rounded-full max-lg:order-1 max-lg:w-auto max-lg:flex-1">
-        <Link to="/support?topic=message"><MessageSquare className="mr-2 h-4 w-4" aria-hidden />Message support</Link>
-      </Button>
-    </div>
-  );
-}
-
-function HireMeButton({ handle, signedIn }: { handle: string; signedIn: boolean }) {
+function HireMeButton({ handle, signedIn, note }: { handle: string; signedIn: boolean; note: string }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [busy, setBusy] = useState(false);
@@ -165,19 +158,13 @@ function HireMeButton({ handle, signedIn }: { handle: string; signedIn: boolean 
           <Link to={hireGuestHref(handle)}>{label}</Link>
         </Button>
       )}
-      {/* F231 (audit 11-10): a guest asked what Hire me costs: free to look, pay only when you hire. */}
-      <p className="mt-2 text-ds-13 text-muted-foreground max-lg:order-3 max-lg:mt-0 max-lg:w-full max-lg:text-ds-12">
-        {signedIn ? "Offer a job directly. Your payment is held safely until the work is done." : "Free to look. You pay only when you hire, and your payment is held safely until the work is done."}
-      </p>
+      {/* F231 (audit 11-10): free to look, pay only when you hire. FTU-0202 / FTU-0197 / V-175: the poster sets the price
+          and the member can say no; 14px in full ink (it was small grey text nobody read). */}
+      <p className="mt-2 text-ds-14 text-foreground max-lg:order-3 max-lg:mt-0 max-lg:w-full max-lg:text-ds-13" data-pp-hire-note="">{note}</p>
       {/* Polish audit 11-27 #5: no "New here? Join free · Have an account? Log in" line (it was F068's); Hire me is the
           one sign-up action and the header's Join / Log in covers the rest. */}
     </div>
   );
-}
-
-/** The skills line is free text ("Yard work, Handyman"); each comma-separated part is a chip. */
-function skillChips(skills: string | null | undefined): string[] {
-  return [...new Set((skills ?? "").split(/[,\n]/).map((s) => s.trim()).filter(Boolean))].slice(0, 20);
 }
 
 /** The profile's column from 900px (the shared public link column is a phone card, 448px). */
@@ -191,17 +178,6 @@ export const LISTINGS_FIRST = 24;
  *  (PublicLayout's spacer height), bleeding over PublicHeaderPage's body padding. */
 const TABS_STICKY_APP = "top-11 -mx-3 px-3";
 const TABS_STICKY_PUBLIC = "top-[calc(max(var(--safe-area-top,0px),0.25rem)+var(--public-nav-h))] -mx-5 px-5 sm:-mx-8 sm:px-8";
-
-/** One tab's part of the page: hidden on a phone while another tab shows; empty (an async part with nothing) takes no gap. */
-function Pane({ hidden, children }: { hidden: string; children: React.ReactNode }) {
-  return <div className={`empty:hidden ${hidden}`}>{children}</div>;
-}
-
-/** The server's stand-in name for a member with no public name (member_display_name's fallback), or no name at all. */
-function isUnnamedProfile(name: string | null | undefined): boolean {
-  const n = (name ?? "").trim();
-  return n === "" || /^a neighbor$/i.test(n);
-}
 
 function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell = false }: { p: PublicProfile; signedIn: boolean; isMe: boolean; ctaReady: boolean; viewerId?: string | null; guestShell?: boolean }) {
   // Audit 11-21 (P3): a member with no public name comes back as "A neighbor" (public_profile_by_handle's
@@ -221,6 +197,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const posterTotal = Math.max(p.poster?.review_total ?? 0, posterReviews.length);
   const jobPrice = useProfileJobPrice();
   const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.declutter?.review_total ?? 0) + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
+  const noReviews = p.helpr.reviews.length + posterReviews.length + (p.declutter?.review_total ?? 0) + (p.helpr.jobs_done ?? 0) === 0;
+  const desktopEmpty = ctaReady && !isMe && !team;
   const tabs = profileTabs(p, { isMe: ctaReady && isMe, skillCount: skills.length });
   const [chosen, setChosen] = useState<ProfileTabKey | null>(null);
   const [search] = useSearchParams();
@@ -287,7 +265,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         {/* Below lg: one row, the main action beside Share, its note under the row. */}
         <div className="max-lg:mt-3 max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-2 max-lg:gap-y-1.5" data-testid="pp-actions">
           {/* M3 (audit 11-05): your own page never flashes Hire me while your profile row loads. */}
-          {ctaReady && !isMe && (team ? <MessageSupportButton /> : <HireMeButton handle={p.handle} signedIn={signedIn} />)}
+          {ctaReady && !isMe && (team ? <MessageSupportButton /> : <HireMeButton handle={p.handle} signedIn={signedIn} note={hireMeNote({ first, signedIn, noSkills: skills.length === 0 && (p.helpr.jobs_done ?? 0) === 0 })} />)}
           {ctaReady && <div className={isMe ? "mt-4 max-lg:mt-0 max-lg:w-full" : "mt-2 max-lg:order-2 max-lg:mt-0"}>
             <Button type="button" size="phoneSm" variant={isMe ? "default" : "outline"} className={isMe ? "btn-grad-primary w-full rounded-full" : "w-full rounded-full max-lg:w-auto"}
               aria-label={isMe ? undefined : shareLabel}
@@ -347,7 +325,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           <Link to="/profile?tab=profile" className="font-semibold text-foreground underline">{wordInLang("pub.pp.addSkills", "add your skills")}</Link>.
         </p>
       ) : (
-        <p className="text-center text-ds-14 text-muted-foreground">{unnamed ? "This member" : first} hasn&apos;t posted anything yet.</p>
+        <p className={`text-center text-ds-14 text-muted-foreground${desktopEmpty ? " lg:hidden" : ""}`}>{unnamed ? "This member" : first} hasn&apos;t posted anything yet.</p>
       ))}
 
       {/* Profile leftovers 11-05: "See the whole sale" lands here now; the same moving-sale banner /user draws. */}
@@ -356,6 +334,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
       {p.listings.length > 0 && (
         <Pane hidden={hide("sale")}>
           <Section id="pp-listings" title={`For sale · ${listingTotal}`} icon={ShoppingBag}>
+            {!isMe && <SectionSub text={sectionSubtitle("sale", first)} />}
             {/* Owner 11-14 (Depop review item 10): below lg a 3-across grid of square photos, 2px apart, the price on
                 the photo; from lg the cards as before. */}
             <ul className="grid grid-cols-3 gap-0.5 lg:grid-cols-4 lg:gap-3" data-testid="pp-listings-grid">
@@ -399,7 +378,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       {p.jobs.length > 0 && (
         <Pane hidden={hide("jobs")}>
-          <Section id="pp-jobs" title="Open jobs" icon={Briefcase}>
+          <Section id="pp-jobs" title={postedJobsTitle(first, isMe)} icon={Briefcase}>
+            {signedIn && !isMe && <SectionSub text={sectionSubtitle("jobs", first)} />}
             {/* Fix queue 1203 V-185: under the heading, at 14px, saying what Apply is and where sign-up brings you back to. */}
             {!signedIn && <p className="mb-3 text-ds-14 text-muted-foreground" data-pp-jobs-help="">{wordInLang("pub.pp.applyHelp", "Get paid to do these jobs. Applying needs a free account. You’ll come right back to this job after signing up.")}</p>}
             <ul className="flex flex-col gap-2">
@@ -408,8 +388,9 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-ds-15 font-semibold text-foreground">{j.title}</p>
                     <p className="text-ds-13 text-muted-foreground">
-                      {/* FTU-0199: the same price Search and Browse show for this job (searchJobPrice), never the raw budget. */}
-                      {[jobCategoryLabel(j.category), j.town, jobPrice(j)].filter(Boolean).join(" · ")}
+                      {/* FTU-0199: the same price Search and Browse show for this job (searchJobPrice), never the raw budget. V-180: "Pays $40"
+                          to anyone but its poster (customer_id comes back only to the poster). */}
+                      {[jobCategoryLabel(j.category), j.town, paysLabel(jobPrice(j), isMe || j.customer_id != null)].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                   <Button asChild size="sm" className="rounded-full shrink-0">
@@ -425,6 +406,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
       {((p.helpr.jobs_done ?? 0) > 0 || p.helpr.reviews.length > 0) && (
         <Pane hidden={hide("work")}>
           <Section id="pp-helpr" title="Jobs done" icon={Star} headingOnPhone>
+            {!isMe && <SectionSub text={sectionSubtitle("done", first)} />}
             <p className="text-ds-14 text-foreground">
               {(p.helpr.jobs_done ?? 0)} job{p.helpr.jobs_done === 1 ? "" : "s"} done
             </p>
@@ -478,6 +460,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           </Section>
         </Pane>
       )}
+      {/* Fix queue 1203 V-189: from lg, someone else's empty sections still show as cards, so the page is never half blank. */}
+      {desktopEmpty && <PublicProfileEmptySections first={first} noListings={p.listings.length === 0} noJobs={p.jobs.length === 0} noReviews={noReviews} />}
     </div>
   );
 }
@@ -526,7 +510,7 @@ export default function PublicProfilePage() {
         <Button asChild className="btn-grad-primary rounded-full">
           {ownHiddenEmail
             ? <Link to="/profile?tab=security">{t("yp.hiddenEmailAction")}</Link>
-            : <Link to="/profile">{t("yp.goToProfile")}</Link>}
+            : <Link to="/profile">{t("yp.seeMyAccount")}</Link>}
         </Button>
       }
     />
@@ -545,7 +529,8 @@ export default function PublicProfilePage() {
   const memberActions = user && q.data && ctaReady && !isMe && !q.data.blocked_by_me
     ? <PublicProfileMemberActions handle={q.data.handle} name={q.data.name} currentUserId={user.id} />
     : null;
-  const title = q.data?.name ?? "Profile";
+  // V-192 (fix queue 12-3 Q3-28): your own hidden page is titled as your public page, not "Profile".
+  const title = q.data?.name ?? (ownHidden ? t("yp.yourPublicPage") : "Profile");
   // V-177: once the card paints the name under the photo (every width now), the title row paints none of its own.
   const desktopHidesTitle = !!q.data;
   const body = (
@@ -565,6 +550,7 @@ export default function PublicProfilePage() {
         <PublicProfileBlocked handle={q.data.handle} blockedUserId={q.data.blocked_user_id ?? null} currentUserId={user?.id ?? null} />
       ) : (
         <>
+          {guestShell && <PublicProfileGuestIntro className={`${PUBLIC_LINK_COLUMN} ${PROFILE_WIDE}`} />}
           <ProfileBody p={q.data} signedIn={!!user} isMe={isMe} ctaReady={ctaReady} viewerId={user?.id ?? null} guestShell={guestShell} />
           {/* FTU-0233 (fix queue 1203): a guest sent a scam profile had no way to flag it (the Report menu is for
               members). The support form opens on "Report someone" with the page's public handle as the subject. */}

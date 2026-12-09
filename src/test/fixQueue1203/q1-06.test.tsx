@@ -30,7 +30,7 @@
  * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |         '/admin?view=declutter&order=' \|\| q.id::text); |         '/admin');
  * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND h.seller_confirmed_at IS NULL AND h.no_show_reported_at IS NULL |        AND h.no_show_reported_at IS NULL
  * @mutate supabase/migrations/20261203201746_declutter_admin_problem_keeps_missed_porch_photo.sql |            h.missed_set_out_photo_path\n |            NULL::text\n
- * @mutate supabase/migrations/20261203201747_declutter_booked_notice_names_door_place.sql |            CASE WHEN v_place IS NULL THEN '' ELSE ', at ' \|\| v_place END), |            ''),
+ * @mutate supabase/migrations/20261207174354_declutter_booked_notice_names_the_item.sql |            CASE WHEN v_place IS NULL THEN '' ELSE ', at ' \|\| v_place END, |            '',
  * @mutate src/components/admin/settings/DeclutterProblemCase.tsx |   if (d.missed_set_out_photo_path) { |   if (false) {
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx | return frozen ? null : <SellerNoOpenTimes orderId={order.orderId} porch={porch} />; | return null;
  * @mutate src/components/admin/settings/DeclutterWaitingOrdersCard.tsx | linked={o.order_id === linked} | linked={false}

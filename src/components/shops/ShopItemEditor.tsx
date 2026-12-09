@@ -58,6 +58,7 @@ import { ShopsNotice } from "./shopsUi";
 import ShopDigitalFiles from "./ShopDigitalFiles";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { NativeSelect } from "@/components/ui/select";
+import { ShopItemWhere, defaultAtBuyer } from "./ShopItemWhere";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -202,6 +203,10 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         setHeld([]);
         if (failed > 0) toast.error(failed === 1 ? "1 photo didn't upload. Add it again under Photos." : `${failed} photos didn't upload. Add them again under Photos.`);
       }
+      // SHO-353: a new service's "Where do you do this work?" goes on the item now.
+      if (!id && sent.kind === "service" && (newAtBuyer ?? defaultAtBuyer(sent.subtype))) {
+        await setShopItemAtBuyer(savedId, true).catch((err: unknown) => toast.error(shopsErrorMessage(err)));
+      }
       // Wait for the list to hold the new item before the form switches to it.
       await qc.invalidateQueries({ queryKey: ["shops", "items"] });
       if (!id) onCreated(savedId);
@@ -222,7 +227,9 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     onError: errorUnderFieldOrToast,
   });
 
-  // H8 (b): carpet or furniture cleaning done at the buyer's place is taxed there; saved on its own, like stock.
+  // H8 (b), SHO-353: a service done at the buyer's place (any type) is taxed there; saved on its own, like stock.
+  // A NEW item holds the answer until its first save (null = the type's default).
+  const [newAtBuyer, setNewAtBuyer] = useState<boolean | null>(null);
   const atBuyer = useMutation({
     mutationFn: (v: boolean) => setShopItemAtBuyer(id as string, v),
     onSuccess: () => {
@@ -406,23 +413,11 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           </p>
         )}
       </div>
-      {id && item?.kind === "service" && item.subtype === "fabric_cleaning" && d.subtype === "fabric_cleaning" && (
-        <div className="space-y-1.5">
-          <Label htmlFor="item-where">Where do you do this work?</Label>
-          <NativeSelect
-            id="item-where"
-            value={item.at_buyer ? "buyer" : "shop"}
-            disabled={atBuyer.isPending}
-            onChange={(e) => atBuyer.mutate(e.target.value === "buyer")}
-          >
-            <option value="shop">At my place (they bring it to me)</option>
-            <option value="buyer">At the buyer's place</option>
-          </NativeSelect>
-          <p className="text-ds-11 text-muted-foreground">
-            At the buyer's place, they give the address when they order, and sales tax is figured there. It is ordered on its own.
-          </p>
-        </div>
+      {/* SHO-353: every service type, a new item too (its answer is saved right after the first save). */}
+      {id && item?.kind === "service" && d.kind === "service" && (
+        <ShopItemWhere value={item.at_buyer === true} disabled={atBuyer.isPending} onChange={(v) => atBuyer.mutate(v)} />
       )}
+      {!id && d.kind === "service" && <ShopItemWhere value={newAtBuyer ?? defaultAtBuyer(d.subtype)} onChange={setNewAtBuyer} />}
       <div className="space-y-1.5">
         <Label htmlFor="item-title">Title</Label>
         <Input id="item-title" value={d.title} maxLength={80} onChange={(e) => set("title", e.target.value)}

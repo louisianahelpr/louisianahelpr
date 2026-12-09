@@ -281,7 +281,7 @@ describe("the maker and the page", () => {
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-card-img{flex:none;width:96px;height:auto;align-self:flex-start;border-radius:6px;border:1px solid var(--gg-line)} | .pr-card-img{flex:none;width:96px;height:auto;align-self:flex-start;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
  * @mutate src/content/printables.ts | title: "Boys coloring book", preview: "/printables/coloring-book/preview-boys.webp" | title: "Boys coloring book", preview: "/printables/coloring-book/preview-girls.webp"
  * @mutate src/content/printables.ts | christmas-coloring-book-boys.pdf", title: "Boys coloring book" | christmas-coloring-book-boys.pdf", title: "Boys book (free)"
- * @mutate src/content/printables.ts | { label: "Wide banner", href: "/printables/merry-christmas-red-stripe/ | { label: "Original 2:1 (free)", href: "/printables/merry-christmas-red-stripe/
+ * @mutate src/content/printables.ts | { label: "Download wide (JPG)", href: "/printables/merry-christmas-red-stripe/ | { label: "Original 2:1 (free)", href: "/printables/merry-christmas-red-stripe/
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-card-wide{flex-direction:column;grid-column:1/-1} | .pr-card-wide{flex-direction:column;max-width:420px;grid-column:1/-1}
  */
 // Page counts measured 2026-11-21 from the PDFs' own page trees (the test below re-reads them).
@@ -313,7 +313,7 @@ describe("printables audit 1121 area 5: previews, covers, page counts", () => {
   it("the banner buttons use plain words and the wide card has room (guides polish 1122 #31; owner 11-22: full row)", () => {
     render(<MemoryRouter initialEntries={["/gift-guides/printables/banners"]}><Printables /></MemoryRouter>);
     const card = document.querySelector('[data-printable-card="merry-christmas-red-stripe"]')!;
-    expect([...card.querySelectorAll("[data-printable-download]")].map((b) => b.textContent)).toEqual(["12x18 print\u00a0›", "Wide banner\u00a0›"]);
+    expect([...card.querySelectorAll("[data-printable-download]")].map((b) => b.textContent)).toEqual(["Download 12x18 (JPG)\u00a0›", "Download wide (JPG)\u00a0›"]);
     const css = [...document.querySelectorAll("style")].map((s) => s.textContent ?? "").join("\n");
     // Owner 11-22 ("make it wider like the others"): the card spans the row, no width cap (it was 640px).
     expect(css).toMatch(/\.pr-card-wide\{flex-direction:column;grid-column:1\/-1\}/);

@@ -148,3 +148,45 @@ describe("SHO-355: shop-checkout refuses a delivery for a service that hands not
     expect(JSON.parse((m as RegExpExecArray)[1])).toEqual([...SHOP_HAND_BACK_SERVICE_TYPES]);
   });
 });
+
+/**
+ * SHO-353 (server half): shop-checkout counted a line as done at the buyer's place only for carpet or furniture
+ * cleaning, so lawn care the shop does at the buyer's place was ordered with no address. Now any service with at_buyer
+ * asks for the address before the order freezes, stores it for the order and figures the tax there.
+ * @mutate supabase/functions/shop-checkout/index.ts | .some((r) => r.at_buyer && r.kind === "service"); | .some((r) => r.at_buyer && r.kind === "fabric_cleaning");
+ */
+describe("SHO-353: lawn care at the buyer's place needs and keeps the buyer's address", () => {
+  const LAWN_AT_HOME_ITEM = { kind: "service", subtype: "outdoor_work", at_buyer: true };
+  const LAWN_AT_HOME_LINE = { ...LAWN_LINE, at_buyer: true };
+  const WORK = { line1: "12 Oak St", city: "Broussard", postal_code: "70518" };
+
+  it("SHO-353: no work address is refused before the order freezes (service_address_needed)", async () => {
+    const fn = await load();
+    frozen(LAWN_AT_HOME_LINE, "pickup", LAWN_AT_HOME_ITEM);
+    const res = await fn.fetch(ask(fn));
+    expect(res.status).toBe(400);
+    expect((await body(res)).error).toBe("service_address_needed");
+    expect(rpcs("shops_request_order")).toHaveLength(0);
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it("SHO-353: with it, the address is kept for the order and the tax is figured there", async () => {
+    const fn = await load();
+    frozen(LAWN_AT_HOME_LINE, "pickup", LAWN_AT_HOME_ITEM);
+    const res = await fn.fetch(ask(fn, { service_address: WORK }));
+    expect(res.status).toBe(200);
+    const saved = scenario.writes.filter((w) => w.table === "shop_order_service_addresses" && w.op === "insert");
+    expect(saved).toHaveLength(1);
+    expect(saved[0].payload).toMatchObject({ order_id: ORDER, buyer_id: BUYER, line1: "12 Oak St", city: "Broussard", postal_code: "70518" });
+    const calc = stripeMock.tax.calculations.create.mock.calls[0]?.[0] as { customer_details?: { address?: Record<string, string> } } | undefined;
+    expect(calc?.customer_details?.address).toMatchObject({ line1: "12 Oak St", postal_code: "70518", state: "LA" });
+  });
+
+  it("SHO-353: lawn care at the buyer's place still takes no delivery", async () => {
+    const fn = await load();
+    frozen(LAWN_AT_HOME_LINE, "shop_delivers", LAWN_AT_HOME_ITEM);
+    const res = await fn.fetch(ask(fn, { delivery: DROP, service_address: WORK }));
+    expect(res.status).toBe(409);
+    expect(rpcs("shops_request_order")).toHaveLength(0);
+  });
+});

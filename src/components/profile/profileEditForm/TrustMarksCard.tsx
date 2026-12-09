@@ -48,6 +48,8 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
   const insVerified = !!profile?.is_insured && profile.insurance_status === "verified";
   const credsPending = profile?.license_status === "pending" || profile?.insurance_status === "pending";
   const credsLabel = wordInLang("pef.trustCreds", "Licensed / Insured");
+  // V-375 (fix queue 12-3 Q3-28): "Payout bank" said nothing to a new member.
+  const bankLabel = wordInLang("pef.trustBank", "Bank for getting paid");
   const credsRow = licVerified || insVerified
     ? {
         key: "creds",
@@ -77,10 +79,10 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
       ? { key: "id", label: "Photo ID", done: true, state: "Verified" }
       : { key: "id", label: "Photo ID", done: false, state: "Checking" },
     profile?.stripe_payouts_enabled
-      ? { key: "bank", label: "Payout bank", done: true, state: "Added" }
+      ? { key: "bank", label: bankLabel, done: true, state: "Added" }
       : bankPaused
-        ? { key: "bank", label: "Payout bank", done: false, state: <PayoutLaterState /> }
-        : { key: "bank", label: "Payout bank", done: false, state: "Set up", onClick: () => navigate("/profile?tab=earnings") },
+        ? { key: "bank", label: bankLabel, done: false, state: <PayoutLaterState /> }
+        : { key: "bank", label: bankLabel, done: false, state: "Set up", onClick: () => navigate("/profile?tab=earnings") },
     credsRow,
   ];
   // Never an ask (owner 2026-10-30: asked once, when hired or at the first payout):
@@ -89,13 +91,17 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
   const rows = allRows.filter((r) => r.key !== "id" || r.done || idUnderWay);
   return (
     <div data-trust-marks="" className="rounded-2xl liquid-glass p-card">
-      <p className="font-sans uppercase tracking-wider text-ds-11 font-semibold mb-1" style={{ color: "hsl(var(--olivewood) / 0.75)", letterSpacing: "0.14em" }}>
-        Trust marks
-      </p>
+      {/* V-375 (fix queue 12-3 Q3-28): a plain name in the same sentence-case style as Recent work, not spaced caps. */}
+      <h2 data-trust-heading="" className="text-ds-13 font-semibold mb-1" style={{ color: "hsl(var(--ink-deep))" }}>
+        {wordInLang("pef.trustHeading", "Checks on your account")}
+      </h2>
       {/* FTU-1407 (fix queue 12-3 Q4-09): a new member read Phone and Payout bank as public badges. They aren't.
           A checked photo ID IS shown publicly ("ID verified", PublicProfilePage), so the line names only these two. */}
       <p data-trust-private="" className="text-ds-13 font-sans leading-snug mb-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
         {wordInLang("pef.trustPrivate", "Only the Louisiana Helpr team sees your phone and payout bank. They're never on your public profile.")}
+      </p>
+      <p data-trust-badges="" className="text-ds-13 font-sans leading-snug mb-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {wordInLang("pef.trustBadges", "A checked ID, license or insurance shows as a badge on your profile, so neighbors know you're real.")}
       </p>
       <ul className="divide-y" style={{ borderColor: "hsl(var(--border))" }}>
         {rows.map((r) => (

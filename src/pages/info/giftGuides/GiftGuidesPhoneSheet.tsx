@@ -18,7 +18,7 @@ export function GiftGuidesPhoneSheet({ open, onClose, active, myList, page, idPr
   myList: boolean;
   page?: string;
   idPrefix: string;
-  /** Polish audit 11-27 #7: for a signed-out visitor, the "Join / Log in" words (GuidesMenuButton), drawn as the first row. */
+  /** Polish audit 11-27 #7: set (any words) for a signed-out visitor: the first row is "Join free / Log in" (FTU-0904 wording) and the Louisiana Helpr block follows. */
   join?: string;
 }) {
   // FTU-0913: "Join / Log in" brings the new member back to this guide (Signup honours ?redirect=).
@@ -35,7 +35,23 @@ export function GiftGuidesPhoneSheet({ open, onClose, active, myList, page, idPr
         <SheetHero title={G.menuSheetTitle} />
         {/* Not a <nav>: the sheet IS the menu, a dialog opened from the head row's three-line button. */}
         <div className="gg-sheet-menu-body" onClick={closeOnLink} role="presentation">
-          {join && <Link to={`/signup?redirect=${encodeURIComponent(location.pathname + location.search)}`} className="gg-sheet-join" data-gift-menu-join="">{join}</Link>}
+          {join && <Link to={`/signup?redirect=${encodeURIComponent(location.pathname + location.search)}`} className="gg-sheet-join" data-gift-menu-join="">
+            {G.sheetAbout.join}<small data-gift-menu-join-sub="">{G.sheetAbout.joinSub}</small>
+          </Link>}
+          {/* FTU-0904 / FTU-1497 (fix queue 1203 Q3-11): a guest's phone has no site bar on the guides, so the menu says
+              what Louisiana Helpr is (the locked landing subhead) and gives the four ways into the rest of the app. */}
+          {join && (
+            <div className="gg-sheet-about" data-gift-menu-about="">
+              <p className="gg-side-h" id={`${idPrefix}-helpr`}>{G.sheetAbout.title}</p>
+              <p className="gg-sheet-about-line">{G.sheetAbout.line}</p>
+              <ul aria-labelledby={`${idPrefix}-helpr`}>
+                <li><Link to="/" data-gift-menu-about-link="/">{G.sheetAbout.home}</Link></li>
+                <li><Link to="/post-job" data-gift-menu-about-link="/post-job">{G.sheetAbout.hire}</Link></li>
+                <li><Link to="/browse" data-gift-menu-about-link="/browse">{G.sheetAbout.work}</Link></li>
+                <li><Link to="/declutter" data-gift-menu-about-link="/declutter">{G.sheetAbout.declutter}</Link></li>
+              </ul>
+            </div>
+          )}
           <GiftGuidesMenu active={active} myList={myList} page={page} idPrefix={idPrefix} wishList />
         </div>
       </SheetContent>

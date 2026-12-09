@@ -6,6 +6,8 @@
  *     useExactAddressPoint). A saved place or the last listing's address is used as before (useSavedPickup).
  *   - the pickup times: start at every day 5:00-8:00 PM, SHOWN as one line with Change (audit single-free #16 said a
  *     guessed time is a promise the seller never made, so it is never hidden: it is on screen, editable, before Post).
+ *     V-241: until the seller changes them the line reads "No pickup times yet. If you post now, buyers can come:", so
+ *     it says nothing is saved yet (as Declutter settings and Set up selling do) AND what Post will save.
  *   - the selling settings: SELLER_DEFAULTS, said in one line, as the setup screen said them (F124).
  * Post saves them first, with the setup screen's own saveSellerSetup, then posts as before. The server's rules are
  * unchanged: declutter_set_pickup_windows takes 1-21 windows (7 here), and declutter_publish_item still refuses a
@@ -14,8 +16,9 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { fetchMyPickupWindows } from "@/lib/declutter/api";
+import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
 import { FIRST_SALE_WINDOWS, PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
@@ -97,7 +100,10 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
   saved?: readonly string[];
 }) {
   const [changing, setChanging] = useState(false);
+  // V-241: until the seller changes them, the starting times are a suggestion, never "Buyers can come:" as if they chose it.
+  const [picked, setPicked] = useState(false);
   const { form, set, place, windows, setWindows } = s;
+  const pickTimes = (f: (ws: PickupWindow[]) => PickupWindow[]) => { setPicked(true); setWindows(f); };
   if (!anyNeeded(needs)) return null;
   return (
     <section className="space-y-3 rounded-[20px] border border-border bg-card p-4" data-sell-row="pickup" data-first-sale="" aria-labelledby="first-sale-head">
@@ -117,18 +123,32 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
           {saved.map((l, i) => <p key={i}>{l}</p>)}
         </div>
       )}
+      {/* FTU-1228 (fix queue 12-03): a first listing starts as porch pickup at this address, so what that means is said
+          here in normal text, with the way to a public meeting spot instead (Declutter settings, Back returns here). */}
+      {needs.defaults && !form.free && (
+        <div className="space-y-1" data-first-sale-porch="">
+          {/* The address box above already says only the buyer who pays sees it, so the short line is used there. */}
+          <p className="text-ds-14 text-foreground">{tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeans")}</p>
+          <p className="text-ds-14 text-foreground">
+            {tr("sf.fs.safeSpotAsk")}{" "}
+            <Link to="/declutter/settings?from=sell" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-first-sale-safe-spot="">
+              {tr("sf.fs.safeSpotLink")}
+            </Link>
+          </p>
+        </div>
+      )}
       {needs.times && (
         <div className="space-y-3" data-first-sale-times="">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p className="min-w-0 flex-1 text-ds-14 text-foreground">
-              <span className="font-semibold">{tr("sf.fs.times")}</span> <span data-first-sale-times-line="">{daysAndHours(windows)}</span>
+              <span className="font-semibold" data-first-sale-times-label="">{tr(picked ? "sf.fs.times" : "sf.fs.timesNone")}</span> <span data-first-sale-times-line="">{daysAndHours(windows)}</span>
             </p>
             <InlineTextButton className="text-ds-14 font-semibold text-[hsl(var(--sage-ink))]" aria-expanded={changing} data-first-sale-change=""
               onClick={() => setChanging((c) => !c)}>
               {changing ? tr("sf.fs.done") : tr("sf.fs.change")}
             </InlineTextButton>
           </div>
-          {changing && <PickupTimesEditor windows={windows} setWindows={setWindows} />}
+          {changing && <PickupTimesEditor windows={windows} setWindows={pickTimes} />}
         </div>
       )}
       {/* DEC-312: with only the address asked, the summary's Pickup row is left out too, so the saved times show here. */}
@@ -139,7 +159,16 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
       )}
       {/* DEC-312: the price drops, make-it-free and offers this listing posts with are its own rows above, so this line
           no longer promises "the price lowers 5% each evening" for a form whose drops are off. */}
-      {needs.defaults && <p className="text-ds-13 text-muted-foreground" data-first-sale-defaults="">{tr("sf.fs.defaultsPorch")}</p>}
+      {/* FTU-1228 review: the porch box above already says porch pickup, so this line only adds it for a free item (no
+          porch box), and "Declutter settings" is a link (Back returns here). */}
+      {needs.defaults && (
+        <p className="text-ds-13 text-muted-foreground" data-first-sale-defaults="">
+          {form.free && `${tr("sf.fs.porchShort")} `}{tr("sf.fs.settingsAsk")}{" "}
+          <Link to="/declutter/settings?from=sell" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-first-sale-settings="">
+            {tr("sf.fs.settingsLink")}
+          </Link>.
+        </p>
+      )}
       {problem}
     </section>
   );

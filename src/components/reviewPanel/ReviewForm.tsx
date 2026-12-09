@@ -299,6 +299,7 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
             tags={quickOptions}
             feedback={feedback}
             onFeedback={setFeedback}
+            otherName={firstNameOr(revieweeName, "") || undefined}
           >
           {/* Photo attachments — up to 3 photos */}
           <div className="space-y-2">

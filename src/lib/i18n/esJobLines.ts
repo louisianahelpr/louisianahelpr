@@ -103,4 +103,6 @@ export const esJobLines: Record<keyof typeof enJobLines, string> = {
   "jl.petVet": "Veterinario",
   "jl.petEmergency": "Emergencia",
   "jl.petCall": "Llamar al {phone}",
+  "jl.petCaringOne": "La mascota que cuida",
+  "jl.petCaringMany": "Las mascotas que cuida ({n})",
 };

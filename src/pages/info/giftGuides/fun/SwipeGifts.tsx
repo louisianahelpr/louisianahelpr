@@ -163,6 +163,8 @@ export default function SwipeGifts() {
   const budgetIdx = budgets.findIndex((b) => b.id === budget);
   const short = !santa && budgetIdx >= 0 && round.length > 0 && round.length < SWIPE_ROUND;
   const nextBudget = short ? budgets[budgetIdx + 1] ?? null : null;
+  // V-523: why Start swiping can't go yet (null once it can).
+  const startWaits = !who ? W.swipePickWho : who === "kids" && !age ? W.swipePickAge : !santa && budget === null ? W.swipePickBudget : null;
   const fewNote = short ? W.swipeFew(round.length, budgets[budgetIdx].label) : null;
   const tryNextBudget = () => {
     if (!nextBudget) return;
@@ -283,7 +285,7 @@ export default function SwipeGifts() {
           <h2 id="swipe-setup" className="sr-only">{W.swipeTitle}</h2>
           {santa && <p className="m-0 font-semibold" data-swipe-santa="">{W.santaFinding(santa.match)}</p>}
           {santa?.budget && <p className="gg-fun-note mt-1" data-swipe-santa-budget="">{W.santaWithin(santa.budget)}</p>}
-          <p className="gg-fun-lead">{W.swipeHelp}</p>
+          <p className="gg-fun-lead">{W.swipeHelp} {!santa && <span data-swipe-saved-where="">{W.swipeSavedWhere}</span>}</p>
           {/* FTU-1039 (fix queue 12-03): after "Finding a gift for Bob", never "Who's it for?". */}
           <div role="group" aria-label={santa ? W.santaWhichGuide(santa.match) : W.swipeWho} className="gg-finder-step">
             <p className="gg-finder-q" data-swipe-who-q="">{santa ? W.santaWhichGuide(santa.match) : W.swipeWho}</p>
@@ -314,7 +316,8 @@ export default function SwipeGifts() {
               ))}
             </span>
           </div>}
-          <Button type="button" className="btn-grad-primary mt-4 w-full" disabled={!who || (who === "kids" && !age) || (!santa && budget === null)} onClick={() => setStarted(true)} data-swipe-start="">{W.swipeStart}</Button>
+          <Button type="button" className="btn-grad-primary mt-4 w-full" disabled={!!startWaits} onClick={() => setStarted(true)} data-swipe-start="">{W.swipeStart}</Button>
+          {startWaits && <p className="gg-fun-note mt-2 text-center" role="status" data-swipe-start-hint="">{startWaits}</p>}
           {/* V-525 (fix queue 12-03): the desktop page was blank under the button; three short steps say how it goes. */}
           <ol className="gg-fun-note mt-4 list-decimal pl-5" aria-label={W.swipeStepsLabel} data-swipe-steps="">
             {W.swipeSteps.map((s) => <li key={s}>{s}</li>)}

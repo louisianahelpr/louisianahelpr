@@ -6,7 +6,7 @@
  * Talk to a real person. Log out stays a clear pill; Delete account stays quiet
  * text. Spec v2 §9.8, §1.5 (every fact real or hidden), §1.1 (money in rust).
  *
- * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Talk to a real person" }, |   { key: "support", label: "Help & Support" },
+ * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Help" }, |   { key: "support", label: "Help & Support" },
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   if (money.held) return t("yp.you.held", { amount: formatCents(money.held.cents) }); |   if (money.held) return t("yp.you.held", { amount: formatCents(money.held.cents) }); return "$0.00";
  * @mutate src/components/profile/profileLanding/YouCard.tsx |   if (reviewCount > 0 && avgRating != null) { |   if (avgRating != null) {
  * @mutate src/components/profile/ProfileLanding.tsx | <AppTopBar title={profilePageTitle()} showProfile={false} /> | <AppTopBar title={profilePageTitle()} />
@@ -25,12 +25,12 @@ afterEach(cleanup);
 
 describe("You tab, board 18", () => {
   it("one list of exactly four rows, in the board's order", () => {
-    expect(YOU_ROWS.map((r) => r.label)).toEqual(["Money", "Notifications", "Settings", "Talk to a real person"]);
+    expect(YOU_ROWS.map((r) => r.label)).toEqual(["Money", "Notifications", "Settings", "Help"]);
     const picked: string[] = [];
     render(<YouMenuList captions={{ earnings: "$96.55 coming", settings: "Account, look, sections" }} onSelect={(k) => picked.push(k)} />);
     const rows = screen.getAllByRole("button");
     expect(rows.map((r) => r.textContent)).toEqual([
-      "Money$96.55 coming", "Notifications", "SettingsAccount, look, sections", "Talk to a real person",
+      "Money$96.55 coming", "Notifications", "SettingsAccount, look, sections", "Help",
     ]);
     fireEvent.click(rows[2]);
     fireEvent.click(rows[3]);

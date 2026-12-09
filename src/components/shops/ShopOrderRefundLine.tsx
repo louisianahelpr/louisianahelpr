@@ -10,7 +10,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 
 /** The order's one app refund: PostgREST answers a one-to-one embed as an object, an older read as an array. */
-export function orderRefund(order: Pick<ShopOrder, "shop_refunds">): ShopOrderRefund | null {
+function orderRefund(order: Pick<ShopOrder, "shop_refunds">): ShopOrderRefund | null {
   const r = order.shop_refunds;
   if (!r) return null;
   return Array.isArray(r) ? r[0] ?? null : r;

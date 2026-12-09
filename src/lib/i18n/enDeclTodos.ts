@@ -25,7 +25,7 @@ export const enDeclTodos = {
   "dt.handOver": "Hand over {item}",
   "dt.pickUp": "Pick up {item}",
   "dt.handOverMeta": "Selling · sold, waiting for the handover",
-  "dt.pickUpMeta": "Buying · paid, waiting for the pickup",
+  "dt.pickUpMeta": "You paid · open the order for the pickup time and place",
   "dt.openSale": "Open sale",
   "dt.openOrder": "Open order",
   "dt.pickWho": "Pick who gets {item}",

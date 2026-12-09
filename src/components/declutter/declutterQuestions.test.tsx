@@ -138,7 +138,11 @@ describe("board 162: public questions", () => {
     expect(screen.getByText(/^Everyone can see questions and answers\./)).toBeInTheDocument();
     // D2-13: contact info is refused, not hidden.
     const note = screen.getByText(/Contact info is not allowed\./);
-    expect(note.textContent).not.toMatch(/message/i);
+    // FTU-0471 FTU-0771 FTU-1051 FTU-1764 (Q3-44): the note says private messages open only after buying, and nothing
+    // else in it offers messaging before a sale.
+    const after = "After you buy, you can message the seller privately.";
+    expect(note.textContent).toContain(after);
+    expect(note.textContent?.replace(after, "")).not.toMatch(/message/i);
     expect(screen.queryByRole("button", { name: "Answer" })).toBeNull();
   });
 

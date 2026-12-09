@@ -198,7 +198,7 @@ describe("4. Holiday Hub days with gaps (content #20, interactive I1, I7)", () =
 
   it("the calendar file has one entry per run of days and a readable name", () => {
     // A two-run item like the library's Santa days (Nov 23-24 and Dec 21); the card itself moved to the undated list 12-7
-    // (V-556, no 2026 page), so the shape is written out here.
+    // (V-556, its site has no page for this year yet), so the shape is written out here.
     const twoRuns = { id: "E007", name: "Santa Claus is Coming to Town (Lafayette Public Library)", start: "2026-11-23", end: "2026-12-21", days: ["2026-11-23", "2026-11-24", "2026-12-21"], tba: false, hours: "Varies", address: "Main, North, South, East and West Regional libraries", city: "Lafayette", url: null, note: null };
     const ics = holidayIcs(twoRuns, new Date("2026-11-23T18:00:00Z"))!;
     expect(ics.match(/BEGIN:VEVENT/g)?.length).toBe(2);

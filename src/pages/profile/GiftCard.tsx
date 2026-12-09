@@ -65,12 +65,13 @@ import { useGiftClaimAndReturn } from "./giftCards/useGiftClaimAndReturn";
 import { useGiftCardLists } from "./giftCards/useGiftCardLists";
 import { GiftCardPreview } from "./giftCards/GiftCardPreview";
 import { CreditCard } from "./giftCards/CreditCard";
-import { giftSplitSummary } from "./giftCards/giftSplit";
 import { useResendGiftEmail } from "./giftCards/useResendGiftEmail";
 import { EmptyState } from "./giftCards/EmptyState";
-import { ReceivedListSkeleton, SentListSkeleton } from "./giftCards/ListSkeleton";
+import { SentListSkeleton } from "./giftCards/ListSkeleton";
 import { RecipientPicker, type RecipientMatch } from "./giftCards/RecipientPicker";
-import { GIFT_RECEIVED_ID, useShowReceivedGifts } from "./giftCards/useShowReceivedGifts";
+import { useShowReceivedGifts } from "./giftCards/useShowReceivedGifts";
+import { ReceivedGiftsSection } from "./giftCards/ReceivedGiftsSection";
+import { ReceivedGiftHero, spendableGifts } from "./giftCards/ReceivedGiftHero";
 import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
 import { asksForEmbeddedCheckout } from "@/lib/payments/checkoutPage";
 import { giftCheckoutPage } from "./giftCards/giftCheckoutPage";
@@ -186,7 +187,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
   const listsLoading = loadingReceived || loadingDonated;
   // FTU-1382: a checkout that was never paid isn't a gift you sent.
   const sentShown = myDonated.filter((c) => c.payment_status !== "abandoned");
-  useShowReceivedGifts(!listsLoading); // ?show=received (Post a Job's gift banner): scroll to the cards (A2-C26)
+  const hasClaimLink = useShowReceivedGifts(!listsLoading); // ?show=received or ?claim= (FTU-1342): scroll to the cards (A2-C26)
   // Q571: offline with nothing loaded is not "no gift cards". Telling someone
   // offline that their unredeemed gift cards do not exist is the false empty
   // state the isError note above guards against, by another road.
@@ -258,6 +259,19 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
     !isNaN(effectiveAmount) &&
     hasValidRecipient;
 
+  // FTU-1342 (fix queue 12-03 Q3-20): someone with a gift to spend, or who just opened a claim link, sees their gift
+  // first (with what it is for), and the send form after it under its own heading.
+  const spendable = spendableGifts(myReceived, user?.id ?? null);
+  const receivedFirst = hasClaimLink || spendable.length > 0;
+  const receivedSection = (
+    <ReceivedGiftsSection
+      hero={spendable.length > 0 ? <ReceivedGiftHero cards={spendable} /> : null}
+      listsLoading={listsLoading} receivedOffline={receivedOffline} receivedFailed={receivedFailed} receivedFetching={receivedFetching}
+      myReceived={myReceived} currentUserId={user?.id ?? null} claiming={claiming}
+      onRetry={() => void refetchReceived()} onRedeem={handleUseGift} onShop={() => navigate("/declutter")} onClaim={(token) => void claimGift(token)}
+    />
+  );
+
   return (
     /* The canonical Profile-tab body: <ProfileTabBody> under a ProfileTabHeader.
        NOT AppPage — AppPage is AppShell + this header, and Profile.tsx already
@@ -283,7 +297,9 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
             card. Removed along with the dead col-span classes. */}
         <div className="space-y-section">
           {/* ── Left rail: context + primary action ─────────────────────────── */}
+          {receivedFirst && receivedSection}
           <aside className="space-y-section">
+            {receivedFirst && <h2 className="text-ds-17 font-sans font-bold text-foreground -mb-2">{wordInLang("gc.sendHeading", "Send a gift card")}</h2>}
             <WhatIsThis />
 
             {/* Give a gift form */}
@@ -465,7 +481,8 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     {wordInLang("gc.note", "Personal note — optional")}
                   </label>
                 }
-                placeholder={wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)}
+                /* V-347: the occasion's note is shown as an example (e.g.), so it never reads as a note already typed. */
+                placeholder={(() => { const text = wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder); return wordInLang("gc.noteExample", `e.g. ${text}`, { text }); })()}
               />
               {/* Submit.
 
@@ -478,6 +495,16 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                   primitive's own `disabled:opacity-50` rather than a hand-mixed
                   15%-tint, so it dims like every other disabled CTA in the app
                   instead of turning into a different-looking control. */}
+              {/* V-349: a grey Continue says what it is waiting for (a too-small or too-large amount says so above). */}
+              {!canDonate && !amountTooSmall && !amountTooLarge && (
+                <p className="font-sans text-ds-12 text-muted-foreground" data-gift-continue-needs="">
+                  {!hasValidRecipient && !effectiveAmount
+                    ? wordInLang("gc.needWhoAndAmount", "Choose who it's for and an amount to continue.")
+                    : !hasValidRecipient
+                      ? wordInLang("gc.needWho", "Choose who it's for to continue.")
+                      : wordInLang("gc.needAmount", "Pick an amount to continue.")}
+                </p>
+              )}
               <Button
                 onClick={handleDonate}
                 disabled={!canDonate || donateMutation.isPending}
@@ -496,51 +523,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
               it only adds dead space under the last card. */}
           <section className="space-y-section">
             {/* Gifts sent to you */}
-            <div id={GIFT_RECEIVED_ID} className="scroll-mt-4">
-              <p className="text-ds-13 font-sans font-semibold mb-3" style={{ color: "hsl(var(--ink-deep))" }}>
-                {wordInLang("gc.received", "Gift cards sent to you")}
-              </p>
-              {listsLoading ? (
-                <ReceivedListSkeleton />
-              ) : receivedOffline ? (
-                <div className="flex">
-                  <OfflineEmptyState
-                    title={wordInLang("gc.offlineTitle", "You're offline.")}
-                    retryLabel={wordInLang("core.tryAgain", "Try again")}
-                    body={wordInLang("gc.receivedOffline", "Gift cards sent to you will load here as soon as you're back online.")}
-                    onRetry={() => void refetchReceived()}
-                  />
-                </div>
-              ) : receivedFailed ? (
-                <div className="flex">
-                  <ErrorState
-                    variant="inline"
-                    title={wordInLang("gc.receivedFailedTitle", "We couldn't load your gift cards.")}
-                    body={wordInLang("gc.receivedFailedBody", "Any gift card sent to you is still yours — we just couldn't reach it right now. Tap Try again.")}
-                    onRetry={() => void refetchReceived()}
-                    retryLabel={wordInLang("core.tryAgain", "Try again")}
-                    retryDisabled={receivedFetching}
-                  />
-                </div>
-              ) : myReceived.length === 0 ? (
-                <EmptyState message={wordInLang("gc.receivedEmpty", "When someone sends you a Helpr gift card, it'll show up here.")} />
-              ) : (
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-                  {myReceived.map((credit) => (
-                    <CreditCard
-                      key={credit.id}
-                      credit={credit}
-                      split={giftSplitSummary(credit, myReceived)}
-                      perspective="received"
-                      currentUserId={user?.id ?? null}
-                      onRedeem={handleUseGift} onShop={() => navigate("/declutter")}
-                      onClaim={(token) => void claimGift(token)}
-                      claiming={claiming}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
+            {!receivedFirst && receivedSection}
 
             {/* Gifts you've sent */}
             <div>

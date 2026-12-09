@@ -74,7 +74,6 @@ export const enScreens = {
   "login.hidePassword": "Hide password",
   "login.submit": "Log in",
   "login.submitting": "Logging in…",
-  "login.newHere": "New to Helpr?",
   "login.createAccount": "Create an account",
   "login.mfaTitle": "Two-step verification",
   "login.mfaBody": "Enter the 6-digit code from your authenticator app to finish logging in.",
@@ -84,7 +83,7 @@ export const enScreens = {
   "login.differentAccount": "Use a different account",
   "login.confirmEmailFirst": "Confirm your email first. The link is in your inbox.",
   "login.mfaCheckFailed": "Couldn’t verify your security settings — try again?",
-  "login.tooManyAttempts": "Too many tries. Wait {minutes} min, or reset your password now.", // FTU-0007: the reset link sits under it
+  "login.tooManyAttempts": "Too many attempts \u2014 try again in {minutes} min.",
   "login.mfaWrongCode": "That code didn’t match. Check your app and try again.",
   // Signup-confusion 11-19: the failed-login words (same for an unknown email and a wrong password, so they never say
   // which one), the way across to sign-up, and the switch at the top of both cards (AuthModeTabs).
@@ -123,7 +122,7 @@ export const enScreens = {
 
   // Sign up, step 1
   "signup.title": "Create your account",
-  "signup.subtitle": "One account to hire help, find work, and buy or sell nearby.",
+  "signup.subtitle": "Free to join. One account to hire help, find work, and buy or sell around Louisiana.",
   "signup.firstName": "First name",
   "signup.firstNameMissing": "Add your first name",
   "signup.lastName": "Last name",
@@ -166,7 +165,7 @@ export const enScreens = {
   "signup.emailToast": "Add your email address.",
   "signup.termsToast": "Check the box to agree to the terms and platform rules.",
   "signup.ageToast": "Check the box to confirm you’re 18 or older.",
-  "signup.tooManyAttempts": "Please wait {seconds}s, then try again.", // FTU-0009: a wait, not a count
+  "signup.tooManyAttempts": "Too many attempts — try again in {seconds}s.",
   "signup.passwordPwned": "This password has appeared in {count} known data breaches. Please choose a different password.",
   "signup.finishFailed": "We couldn’t finish setting up your profile.",
   "signup.accountCreatedConfirm": "Your account is created: confirm your email, then log in to finish.",
@@ -214,7 +213,7 @@ export const enScreens = {
   "profileGate.contactSupport": "Contact support",
   "profileGate.intro": "We need a few details before you can use Helpr. This keeps the community safe.",
   "profileGate.consentTitle": "One quick step.",
-  "profileGate.consentIntro": "Agree to the rules and confirm your age, then you’re in.",
+  "profileGate.consentIntro": "One account to hire help, find work, and buy or sell nearby. Agree to the rules and confirm your age, then you’re in.", // FTU-0134 (Q3-39)
   "profileGate.consentTitleTwo": "Two quick steps.", // walk 12-1 #222: the details form comes next
   "profileGate.consentIntroTwo": "First, agree to the rules and confirm your age. Then a few details and you’re in.",
   "profileGate.continue": "Continue",
@@ -237,6 +236,13 @@ export const enScreens = {
   "pw.needUpper": "an uppercase letter",
   "pw.needNumber": "a number",
   "pw.needSymbol": "a symbol like ! ? # or $",
+  "pw.needsHeading": "Your password needs:",
+  "login.welcomeNew": "Welcome, neighbor.",
+  "login.newHere": "New here? Choose Create account below.",
+  "login.about": "Louisiana Helpr is where neighbors hire help, find work, and buy or sell. Joining is free.",
+  "login.aboutShops": "Shops are small Louisiana businesses and makers selling on Louisiana Helpr. Joining is free.",
+  "login.justLooking": "Just looking?",
+  "login.browseLink": "See what’s on here",
   "pw.and": "and",
   "upload.fileType": "{label}: that file type isn't supported — try JPG, PNG, or WEBP.",
   "upload.fileSize": "{label}: that file is over 5 MB — try a smaller one.",
@@ -338,6 +344,27 @@ export const enScreens = {
   // Q2-04 review: a shop still owed a payout, and a Declutter sale or delivery still running, get their own words.
   "deleteRefusal.shopPayout": "Your shop is still owed a payout for an order. You can delete your account once it's paid.",
   "deleteRefusal.declutter": "You have a Declutter sale or delivery still in progress. Let it finish, or cancel it from the order. Then you can delete your account.",
+  // FTU-0019: inside Facebook's or Instagram's browser, how to leave it (SocialAuthButtons InAppWayOut). The menu item is
+  // Facebook's, not ours, so it is named unquoted (controlReachability's quoted names must be labels this app renders).
+  "auth.inAppWayOut": "You’re in the Facebook or Instagram browser. For the smoothest sign-up, tap ••• and choose Open in external browser.",
+  "auth.inAppCopy": "Copy link",
+  "auth.inAppCopied": "Link copied",
+  "auth.inAppCopyFailed": "Couldn’t copy the link. Press and hold the address to copy it.",
+  // Fix queue 12-03 Q3-28 (FTU-1368): a referral link says a friend sent them and what this is
+  "signup.refSubtitle": "A friend invited you. Louisiana Helpr is where Louisiana neighbors hire help, find work, and buy and sell. You each get $5 once you have both finished a job or a Declutter sale or purchase.",
+  // Fix queue 12-03 Q3-35 (FTU-0114): the form shows when the member taps post, sell or message with no name on file
+  "profileGate.titleName": "Add your name",
+  "profileGate.introName": "Neighbors see your name on your posts, listings and messages. Everything else here is optional.",
+  "profileGate.introRest": "One quick step and you're done.",
+  "profileGate.addMore": "Add more (optional)",
+  // FTU-0111 (audit 12-3): the wait card speaks to a brand-new account, and says when it is slow.
+  "profileGate.settingUp": "Setting up your account",
+  "profileGate.settingUpBody": "This takes a few seconds.",
+  "profileGate.slow": "This is taking longer than usual.",
+  "profileGate.tryAgain": "Try again",
+  // Fix queue 12-03 Q4-14 review: appended, never reworded (login.tooManyAttempts and signup.tooManyAttempts keep their words).
+  "login.tooManyTries": "Too many tries. Wait {minutes} min, or reset your password now.", // FTU-0007: the reset link sits under it
+  "signup.pleaseWait": "Please wait {seconds}s, then try again.", // FTU-0009: a wait, not a count
 } as const;
 
 addEnglish(enScreens);

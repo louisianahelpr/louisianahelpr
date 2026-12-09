@@ -39,7 +39,7 @@
  * @mutate src/pages/posts/postedJobCard/PostedHelperTile.tsx |       eyebrow={offerUnanswered ? "Offered to" : "Helpr"} |       eyebrow="Helpr"
  * @mutate src/pages/posts/postedJobCard/posterOfferClocks.ts |   const answerDeadline = offerUnanswered ? posterDeadline("unconfirmed", job) : null; |   const answerDeadline = null;
  * @mutate src/pages/posts/postedJobCard/posterOfferClocks.ts |   const posterConfirmOpens = offerUnanswered ? null : confirmationOpensClock(job.date_needed, job.status, true, undefined, job.start_time ?? null); |   const posterConfirmOpens = confirmationOpensClock(job.date_needed, job.status, true, undefined, job.start_time ?? null);
- * @mutate src/components/job-card/jobStatusLine.ts | "left to accept" | "left to confirm"
+ * @mutate src/components/job-card/jobStatusLine.ts | "left to accept", "Accept window passed" | "left to confirm", "Accept window passed"
  * @mutate src/components/job-card/jobStatusLine.ts | unconfirmed: { detail: "Offer sent — they haven't accepted yet" }, | unconfirmed: { detail: "They haven't confirmed" },
  * @mutate src/components/job-card/JobStatusStrip.tsx |   const deadlineInline = line.id === "unconfirmed" && !!line.deadline; |   const deadlineInline = false;
  * @mutate src/pages/posts/postedJobCard/PosterStatusStrip.tsx | const clocks = showStartClock ? collapsedClocks(job, true) : []; | const clocks: never[] = [];

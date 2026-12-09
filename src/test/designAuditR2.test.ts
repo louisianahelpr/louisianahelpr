@@ -89,8 +89,8 @@ describe("design audit r2 #31: the You page follows the member's language", () =
       expect(profilePageTitle()).toBe("Perfil");
       const menu = render(createElement(YouMenuList, { captions: youStaticCaptions(), showAdmin: true }));
       const text = menu.container.textContent ?? "";
-      for (const es of ["Dinero", "Notificaciones", "Ajustes", "Hable con una persona", "Avisos y correo", "Ayuda"]) expect(text).toContain(es);
-      for (const en of ["Money", "Notifications", "Settings", "Talk to a real person", "Alerts and email"]) expect(text).not.toContain(en);
+      for (const es of ["Dinero", "Notificaciones", "Ajustes", "Ayuda", "Avisos y correo", "Preguntas, recorrido, una persona"]) expect(text).toContain(es);
+      for (const en of ["Money", "Notifications", "Settings", "Questions, the tour, a real person", "Alerts and email"]) expect(text).not.toContain(en);
       cleanup();
       const card = render(createElement(MemoryRouter, null, createElement(YouCard, { profile: null, userId: "u1", displayName: "", avgRating: null, reviewCount: 0 })));
       // Owner 11-18 (train): the link reads "Public profile" / "Perfil público" (area 09), through t().
@@ -500,12 +500,12 @@ describe("design audit r2 #37: the stragglers follow the reader's language", () 
     try {
       setLang("es");
       await ensureLangLoaded();
-      expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 cerca de usted", declutter: "241 en venta" });
+      expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 trabajos abiertos", declutter: "241 en venta" });
       expect(accountLines("a@b.co", [{ provider: "email" }])).toEqual(["a@b.co", "Contraseña"]);
     } finally {
       setLang("en");
     }
-    expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 near you", declutter: "241 for sale" });
+    expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 open jobs", declutter: "241 for sale" });
     const guest = blankComments(readFileSync("src/components/declutter/DeclutterGuest.tsx", "utf8"));
     expect(guest).not.toMatch(/>(Log in|Sign up|Make offer)</);
     expect(guest).not.toMatch(/"Log in to see your/);

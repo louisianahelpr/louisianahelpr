@@ -7,6 +7,9 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { doneFloorStart } from "@/lib/doneFloor";
 import type { AcceptMissing } from "@/lib/awardGate";
 import { applicationStatusLabel } from "@/lib/statusLabels";
+import { jobStartDateTime } from "@/lib/dateUtils";
+import { JOB_TIMEZONE } from "@/lib/jobDate";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * A CREW MEMBER'S OWN LIFECYCLE (Q1382, owner 2026-10-05: group jobs ON at
@@ -31,7 +34,7 @@ import { applicationStatusLabel } from "@/lib/statusLabels";
 
 /** The roster columns a member's card and the poster's roster both read. */
 export const CREW_SLOT_COLUMNS =
-  "id, job_id, helper_id, status, helper_confirmed_at, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, poster_confirmed_working_at, helper_completed_at, proof_before_urls, proof_after_urls, poster_confirmed_completion_at";
+  "id, job_id, helper_id, status, helper_confirmed_at, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, poster_confirmed_working_at, helper_completed_at, proof_before_urls, proof_after_urls, poster_confirmed_completion_at, response_deadline";
 
 export interface CrewSlot {
   id: string;
@@ -49,12 +52,25 @@ export interface CrewSlot {
   proof_after_urls: string[] | null;
   /** JOBS-3: the poster confirmed this member's work (A3-33: the member's page says so). Optional for older fixtures. */
   poster_confirmed_completion_at?: string | null;
+  /** JOB-504 (audit 12-03): when this member's spot offer runs out (accept_group_application stamps it here, never on
+   *  jobs.response_deadline; expire_unanswered_offers closes the spot at it). Optional for older fixtures. */
+  response_deadline?: string | null;
 }
 
 type StepStamps = Pick<
   CrewSlot,
   "helper_confirmed_at" | "helper_on_the_way_at" | "helper_arrived_at" | "poster_confirmed_arrival_at" | "helper_completed_at"
->;
+> & {
+  /** JOB-494: the server measured this member at the job (GPS skips the poster's tap, owner 2026-10-08). Optional so a
+   *  reader that did not select it falls back to the poster's tap, never past it. */
+  helper_arrival_verified_at?: string | null;
+};
+
+/** JOB-494: this member's arrival counts (the poster confirmed it, or GPS verified it), the same rule as
+ *  enforce_group_member_completion_gates: either one lets them finish their part. */
+export function crewArrivalEstablished(slot: Pick<StepStamps, "helper_arrived_at" | "poster_confirmed_arrival_at" | "helper_arrival_verified_at">): boolean {
+  return !!slot.helper_arrived_at && (!!slot.poster_confirmed_arrival_at || !!slot.helper_arrival_verified_at);
+}
 
 /**
  * Where ONE member is, read off their own row.
@@ -64,9 +80,10 @@ type StepStamps = Pick<
  *                    'open' and on-the-way / arrival refuse `job_not_active`
  *   set_out          confirmed, crew booked, not on the way yet
  *   arrive           on the way, not arrived
- *   awaiting_poster  arrived; the poster's per-member "Confirm they've arrived" is
- *                    the gate the server enforces before Done
- *   finish           arrival confirmed: photos, the 30-minute floor, then Done
+ *   awaiting_poster  arrived as a claim; the poster's per-member "Confirm they've arrived"
+ *                    is the gate the server enforces before Done
+ *   finish           arrival confirmed by the poster or verified by GPS (JOB-494):
+ *                    photos, the 30-minute floor, then Done
  *   done             this member's part is marked done
  */
 export type CrewMemberStep =
@@ -81,7 +98,7 @@ export type CrewMemberStep =
 export function crewMemberStep(slot: StepStamps, jobStatus: string | null | undefined): CrewMemberStep {
   if (slot.helper_completed_at) return "done";
   if (!slot.helper_confirmed_at) return "confirm";
-  if (slot.helper_arrived_at) return slot.poster_confirmed_arrival_at ? "finish" : "awaiting_poster";
+  if (slot.helper_arrived_at) return crewArrivalEstablished(slot) ? "finish" : "awaiting_poster";
   if (jobStatus === "open") return "waiting_for_crew";
   if (slot.helper_on_the_way_at) return "arrive";
   return "set_out";
@@ -118,6 +135,8 @@ export function withCrewSlotStamps<J extends object>(job: J, slot: CrewSlot | nu
     helper_arrival_verified_at: slot.helper_arrival_verified_at,
     poster_confirmed_arrival_at: slot.poster_confirmed_arrival_at,
     helper_completed_at: slot.helper_completed_at,
+    // JOB-504: the member's own answer-by, so the collapsed strip's "Accept your spot" carries its clock.
+    ...(slot.response_deadline ? { response_deadline: slot.response_deadline } : {}),
   };
 }
 
@@ -131,6 +150,7 @@ export function crewRosterPill(h: Partial<StepStamps> & { status: string; poster
       helper_arrived_at: h.helper_arrived_at ?? null,
       poster_confirmed_arrival_at: h.poster_confirmed_arrival_at ?? null,
       helper_completed_at: h.helper_completed_at ?? null,
+      helper_arrival_verified_at: h.helper_arrival_verified_at ?? null,
     });
   }
   return applicationStatusLabel(h.status);
@@ -139,7 +159,8 @@ export function crewRosterPill(h: Partial<StepStamps> & { status: string; poster
 /** What one roster member is doing, for the poster's roster. */
 export function crewMemberStatusLabel(slot: StepStamps): string {
   if (slot.helper_completed_at) return "Done";
-  if (slot.poster_confirmed_arrival_at) return "Working";
+  // JOB-494: a GPS-verified arrival is working too; "Arrived" is left for a claim still waiting on the poster.
+  if (slot.poster_confirmed_arrival_at || (slot.helper_arrived_at && slot.helper_arrival_verified_at)) return "Working";
   if (slot.helper_arrived_at) return "Arrived";
   if (slot.helper_on_the_way_at) return "On the way";
   if (slot.helper_confirmed_at) return "Confirmed";
@@ -340,6 +361,68 @@ export async function posterReportMemberNoShow(jobId: string, memberId: string):
   return { jobComplete: d.job_complete === true };
 }
 
+/**
+ * JOB-498: WHEN A CREW MEMBER'S "I'M ON MY WAY" TURNS ON, the single job's window (helper_mark_on_the_way, Q1570),
+ * which rpc_group_member_on_the_way now enforces too (20261206175918): 2 hours before the start, or the job's day
+ * when it has no start time. Null when the job has no date (nothing to measure, the server lets it through).
+ */
+export function crewOnTheWayOpensAt(job: { date_needed?: string | null; start_time?: string | null }): Date | null {
+  const start = jobStartDateTime(job.date_needed, job.start_time ?? null);
+  if (!start) return null;
+  return job.start_time ? new Date(start.getTime() - 2 * 3_600_000) : start;
+}
+
+/** The greyed button's note, "This button turns on at 1:00 PM" (in Louisiana time, with the day when it is not
+ *  today), or null once it is on. The same words as the single job's tracker (JobTrackingView). */
+export function crewOnTheWayLockNote(job: { date_needed?: string | null; start_time?: string | null }, nowMs = Date.now()): string | null {
+  const opens = crewOnTheWayOpensAt(job);
+  if (!opens || nowMs >= opens.getTime()) return null;
+  const zoned = { timeZone: JOB_TIMEZONE } as const;
+  const day = opens.toLocaleDateString("en-US", { month: "short", day: "numeric", ...zoned });
+  if (!job.start_time) return wordInLang("jw.crewTurnsOnDay", `This button turns on ${day}`, { day });
+  const time = opens.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", ...zoned });
+  const today = new Date(nowMs).toLocaleDateString("en-CA", zoned) === opens.toLocaleDateString("en-CA", zoned);
+  return today
+    ? wordInLang("jw.crewTurnsOnAt", `This button turns on at ${time}`, { time })
+    : wordInLang("jw.crewTurnsOnAtDay", `This button turns on at ${time} on ${day}`, { time, day });
+}
+
+/**
+ * JOB-495: the poster takes a member off a crew that is still staffing. rpc_poster_remove_crew_member
+ * (20261206175919) deletes the slot and tells the member in one transaction; the poster's browser could never write
+ * that notice (notifications INSERT is admin-only), so the member used to be dropped in silence.
+ */
+const CREW_REMOVE_NOT_READY = "Taking a Helpr off a crew isn't available yet. Please try again in a few minutes.";
+export async function posterRemoveCrewMember(jobId: string, slotId: string): Promise<void> {
+  const { data, error } = await supabase.rpc("rpc_poster_remove_crew_member", { _job_id: jobId, _slot_id: slotId });
+  if (error) {
+    if (isMissingRpcNamed(error, "rpc_poster_remove_crew_member")) {
+      throw new CrewActionError(CREW_REMOVE_NOT_READY, error, error.message);
+    }
+    throw new CrewActionError(rpcErrorMessage("rpc_poster_remove_crew_member", error), error, error.message);
+  }
+  // The body names the slot it removed; anything else is not proof the removal landed.
+  const d = (data ?? null) as Record<string, unknown> | null;
+  if (!d || d.removed !== true || d.slot_id !== slotId) {
+    throw new CrewActionError(null, data, "rpc_poster_remove_crew_member returned no removal");
+  }
+}
+
 // crewNobodyLeft lives in its own module so the first-screen card hooks (useLifecycleHandlers) can read it
 // without pulling this module into signed-in-shared (bootReach signedInSplit).
 export { crewNobodyLeft } from "@/lib/crewNobodyLeft";
+
+/**
+ * FTU-0512: when a crew member is offered "Report a problem", the single-Helpr rule read off their own row: from
+ * their "I'm on my way" (arrive, awaiting_poster, finish, and done until the poster confirms their work), never on a
+ * job already disputed, completed or approved.
+ */
+export function showCrewReport(
+  step: CrewMemberStep,
+  slot: { poster_confirmed_completion_at?: string | null },
+  job: { status?: string | null; poster_completed_at?: string | null; disputed_at?: string | null },
+): boolean {
+  if (job.disputed_at || job.status === "disputed" || job.status === "completed" || job.poster_completed_at) return false;
+  if (step === "done") return !slot.poster_confirmed_completion_at;
+  return step === "arrive" || step === "awaiting_poster" || step === "finish";
+}

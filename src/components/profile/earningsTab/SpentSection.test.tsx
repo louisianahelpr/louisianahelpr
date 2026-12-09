@@ -198,7 +198,8 @@ describe("the Spent half of the Money tab (Q1177)", () => {
     blockFeeResult = { data: [{ job_id: "c1", fee_cents: 2500 }], error: null };
     renderSpent();
     await waitFor(() => expect(text()).toMatch(/Total spent\s*\$55\.00\s*1 job(?!s)/));
-    expect(rpcCalls).toEqual(["poster_crew_block_fee_cents"]);
+    // FTU-0676 (fix queue Q4-24): Spent also reads the gift cards this member bought (get_my_sent_gift_cards).
+    expect([...rpcCalls].sort()).toEqual(["get_my_sent_gift_cards", "poster_crew_block_fee_cents"]);
   });
 
   it("Q1736: before the RPC is deployed (PGRST202) Spent still loads, with the cancellation fee alone", async () => {

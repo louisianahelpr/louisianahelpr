@@ -43,7 +43,7 @@ describe("Home's Coming up follows the member's language (F260q)", () => {
   it("English: the old words", () => {
     expect(rows()).toEqual([
       "Pick up Oak rocking chair + 1 more | Today | 3:00 PM",
-      "Put out Rug | Tomorrow | 9:00 AM",
+      "Set out Rug for the buyer's pickup | Tomorrow | 9:00 AM", // V-086 / V-082 (Q3-05)
       "Get Pecan pralines ready | Mon, Nov 2 | ",
     ]);
   });
@@ -53,9 +53,9 @@ describe("Home's Coming up follows the member's language (F260q)", () => {
     await ensureLangLoaded();
     const es = rows();
     expect(es[0]).toMatch(/^Recoger Oak rocking chair y 1 más \| Hoy \| 3:00\sp\.\s?m\.$/);
-    expect(es[1]).toMatch(/^Dejar afuera Rug \| Mañana \| 9:00\sa\.\s?m\.$/);
+    expect(es[1]).toMatch(/^Dejar afuera Rug para que el comprador lo recoja \| Mañana \| 9:00\sa\.\s?m\.$/);
     expect(es[2]).toMatch(/^Preparar Pecan pralines \| lun, 2 (de )?nov/);
-    expect(es.join(" ")).not.toMatch(/Pick up|Put out|Today|Tomorrow|more|Mon/);
+    expect(es.join(" ")).not.toMatch(/Pick up|Put out|Set out|Today|Tomorrow|more|Mon/);
   });
 
   it("the Home summary re-derives the rows when the words change", () => {

@@ -32,7 +32,7 @@ import { giftGuidesLandingBody } from "@/lib/seoBodies.mjs";
 import { SEARCH_SYNONYMS, guideBySlug, loadAllGuidePicks, searchGuides, searchItems, searchPages, type SearchItem } from "@/content/giftGuideCatalog";
 import INDEX from "@/content/giftGuideSearchIndex.json";
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 /** Words naming a retired guide family. */
 const RETIRED_WORDS = /\b(careers?|by store|store pages?|budget guides?|louisiana favorites|louisiana-made|grandma|fishermen)\b/i;
 
@@ -94,8 +94,16 @@ describe("heading order never skips a level (holiday audit 1121: h1 then h3 on t
   it("Her, a relationship view, the sponsors page and a deals day go h1, h2, h3 without a jump", async () => {
     await loadAllGuidePicks();
     for (const path of ["/gift-guides/her", "/gift-guides/wife", "/gift-guides/25-days-sponsors", "/gift-guides/cyber-monday"]) {
+      // The deals day is drawn on Dec 1 (noon in Louisiana), its first Holiday Deals day: from Dec 7 every store-sale
+      // card on it has ended (their own end days), so "today" would have no card section to read the headings of.
+      const dealsDay = path.endsWith("cyber-monday");
+      if (dealsDay) {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
+      }
       const { container } = renderAt(path);
-      if (path.endsWith("cyber-monday")) await waitFor(() => expect(document.querySelector("[data-gift-deal]")).not.toBeNull(), { timeout: 10_000 }); // the deals chunk is lazy; 1 s timed out on loaded CI shards (#4985, #4986)
+      if (dealsDay) await waitFor(() => expect(document.querySelector("[data-gift-deal]")).not.toBeNull(), { timeout: 10_000 }); // the deals chunk is lazy; 1 s timed out on loaded CI shards (#4985, #4986)
+      if (dealsDay) vi.useRealTimers();
       const levels = [...container.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) => Number(h.tagName[1]));
       expect(levels.length, path).toBeGreaterThan(1);
       expect(levels[0], path).toBe(1);

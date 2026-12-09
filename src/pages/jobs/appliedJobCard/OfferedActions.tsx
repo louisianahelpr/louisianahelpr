@@ -18,6 +18,7 @@ import { InstantBookingCard } from "@/components/jobs/InstantBookingCard";
 import { useFeature } from "@/hooks/useFeature";
 import { declineUntilClock } from "@/lib/instantBook";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
+import { OfferCommitNote, OfferHeadline } from "./OfferTermsLines";
 
 interface OfferedActionsProps {
   app: AppliedApp;
@@ -30,6 +31,8 @@ interface OfferedActionsProps {
   /** On the job page (owner pick 11-08, JP2): Decline | Accept are the page's sticky action bar (fixed on a phone's
    *  bottom edge, in the card wider), like every other stage's buttons. The Working card keeps them in the card. */
   sticky?: boolean;
+  /** FTU-0332: what this Helpr takes home per visit ("$48"), from the card's own payout; the page omits it. */
+  payoutLabel?: string;
 }
 
 /**
@@ -66,7 +69,7 @@ function InstantOfferedActions(props: OfferedActionsProps & { declineUntil: stri
   );
 }
 
-function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperAppId, flush, sticky = false }: OfferedActionsProps) {
+function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperAppId, flush, sticky = false, payoutLabel }: OfferedActionsProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const busy = respondingHelperAppId === app.id;
   // Which button was pressed: only that one says "Accepting…" / "Declining…" (audit 2026-10-28 F6:
@@ -126,7 +129,7 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
           "radial-gradient(80% 100% at 50% 0%, hsl(var(--amber-tint) / 0.10) 0%, transparent 60%)",
       }}
     >
-      {seriesLine && <p data-offer-series="" className="font-sans font-semibold text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>{seriesLine}</p>}
+      <OfferHeadline job={job} posterFirst={posterFirst} direct={direct} seriesLine={seriesLine} payoutLabel={payoutLabel} />
       {(app.offer_message || app.offer_message_flagged_hidden) && (
         <div
           className="rounded-ds-md p-3"
@@ -309,6 +312,7 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
           </Link>
         </Button>
       ) : null}
+      {!isExpired && !instantUntil && <OfferCommitNote job={job} />}
       {isExpired ? null : (() => {
         const pair = (
           <>

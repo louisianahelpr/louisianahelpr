@@ -3,7 +3,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 // Spanish (enFrontDoor.ts / esFrontDoor.ts), and useLanguage() re-renders the card when it arrives or changes.
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { LanguageToggle } from "@/components/LanguageToggle";
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ import {
   passwordProblem,
   unmetPasswordRules,
   PASSWORD_MIN_LENGTH,
+  NEW_PASSWORD_RULES,
 } from "./signup/signupHelpers";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 import { PasswordRuleList } from "@/components/auth/PasswordRuleList";
@@ -29,6 +30,10 @@ import { PasswordRuleList } from "@/components/auth/PasswordRuleList";
 // How long a recovery fragment may take to become a session before the link
 // is treated as dead (OA-014). Token exchange is one round trip.
 const LINK_VERIFY_TIMEOUT_MS = 8000;
+// FTU-0016: long enough to read that the app still needs the new password.
+const DONE_REDIRECT_MS = 4000;
+// V-075: someone who opened this page with no link gets the email box itself.
+const ForgotPassword = lazy(() => import("./ForgotPassword"));
 
 const ResetPassword = () => {
   // usePageMeta, not usePageTitle: this was the one funnel page shipping a
@@ -47,6 +52,8 @@ const ResetPassword = () => {
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  // V-075: no fragment and no code in the address, so no reset link was followed.
+  const [noLink] = useState(() => !window.location.hash && !new URLSearchParams(window.location.search).has("code"));
   // The success state is RENDERED, not implied.
   //
   // This screen used to do nothing at all on success: no toast, no copy, no
@@ -224,9 +231,13 @@ const ResetPassword = () => {
       // Walk 12-1 #223: the last try's red toast stayed up over "Password updated."
       toast.dismiss(ERROR_TOAST_ID);
       setDone(true);
-      redirectTidRef.current = window.setTimeout(() => navigate("/home", { replace: true }), 2200);
+      redirectTidRef.current = window.setTimeout(() => navigate("/home", { replace: true }), DONE_REDIRECT_MS);
     }
   };
+
+  if (noLink && !ready && !verifying && !linkError && !done) {
+    return <Suspense fallback={null}><ForgotPassword /></Suspense>;
+  }
 
   // Login's exact shell (owner, V4): `noWebChrome` drops the marketing Navbar
   // + Footer this screen used to carry, `centerColumn` centres the column and
@@ -251,7 +262,7 @@ const ResetPassword = () => {
              exactly the way the old no-op was. */
           <div className="text-center space-y-4">
             <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {wl("fd.reset.doneBody", "Your new password is active. You’re still signed in on this device. Taking you home.")}
+              {wl("fd.reset.doneBody", "Your new password is set, and you’re logged in on this website. Using the Louisiana Helpr app? Open it and log in with your new password.")}
             </p>
             <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {othersSignedOut
@@ -331,6 +342,7 @@ const ResetPassword = () => {
                   required
                   minLength={PASSWORD_MIN_LENGTH}
                   autoComplete="new-password"
+                  {...{ passwordrules: NEW_PASSWORD_RULES }}
                   aria-invalid={submitError ? true : undefined}
                   aria-describedby={submitError ? "reset-password-error" : undefined}
                   className={`${passwordValid ? "pr-20" : "pr-11"} rounded-ds-md bg-white/60 dark:bg-white/5 border-[hsl(var(--bark)/0.28)] dark:border-white/15 shadow-[inset_0_1px_2px_hsl(var(--ink-deep)/0.05)] placeholder:text-[hsl(var(--olivewood)/0.8)]`}
@@ -367,6 +379,7 @@ const ResetPassword = () => {
                   required
                   minLength={PASSWORD_MIN_LENGTH}
                   autoComplete="new-password"
+                  {...{ passwordrules: NEW_PASSWORD_RULES }}
                   className={`${confirmValid ? "pr-10" : ""} rounded-ds-md bg-white/60 dark:bg-white/5 border-[hsl(var(--bark)/0.28)] dark:border-white/15 shadow-[inset_0_1px_2px_hsl(var(--ink-deep)/0.05)] placeholder:text-[hsl(var(--olivewood)/0.8)]`}
                 />
                 {confirmValid && (

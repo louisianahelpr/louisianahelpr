@@ -53,15 +53,25 @@ export async function saveSellerSetup({ userId, needs, address, area, locate, wi
     if (!area.trim()) throw new Error("setup_area");
     pickup = { lat: found.lat, lng: found.lng, area: area.trim() };
   }
-  if (needs.defaults) {
-    const defaults: SellerDefaults = { ...SELLER_DEFAULTS, acceptsTrades: false };
-    await saveSellerDefaults(userId, defaults);
-    await qc.invalidateQueries({ queryKey: ["declutter", "seller-defaults", userId] });
-  }
-  if (needs.times) {
-    await setPickupWindows(windows);
-    await qc.invalidateQueries({ queryKey: ["declutter", "windows", userId] });
-  }
+  // DEC-319 (fix queue 1203 Q4-33): the settings and the times are saved side by side, not one after the other. Both are
+  // waited for before a failure is said, so one that went through is never asked again.
+  const saves = await Promise.allSettled([
+    needs.defaults
+      ? (async () => {
+          const defaults: SellerDefaults = { ...SELLER_DEFAULTS, acceptsTrades: false };
+          await saveSellerDefaults(userId, defaults);
+          await qc.invalidateQueries({ queryKey: ["declutter", "seller-defaults", userId] });
+        })()
+      : null,
+    needs.times
+      ? (async () => {
+          await setPickupWindows(windows);
+          await qc.invalidateQueries({ queryKey: ["declutter", "windows", userId] });
+        })()
+      : null,
+  ]);
+  const failed = saves.find((r): r is PromiseRejectedResult => r.status === "rejected");
+  if (failed) throw failed.reason;
   if (pickup) {
     const days = [...new Set((needs.times ? windows : savedWindows).map((w) => w.weekday))];
     await saveMyPorchPlace({ id: null, label: "Home", address: address.trim(), area: pickup.area, lat: pickup.lat, lng: pickup.lng, weekdays: days });

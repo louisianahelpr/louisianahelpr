@@ -6,7 +6,7 @@
  * Claude could not write it (or there are no photos yet), the empty rows say "Add …", so the screen never
  * dead-ends.
  */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DeliverySize } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { SuggestCategory } from "@/components/SuggestCategory";
@@ -15,8 +15,9 @@ import PriceHint from "./DeclutterPriceHint";
 import { AiPriceLine } from "./SellAiDraft";
 import { CATEGORY_GROUPS, CATEGORY_LABEL, CONDITION_LABEL, SIZE_LABEL } from "./declutterUi";
 import { CategoryDrillDown } from "./CategoryDrillDown";
-import { SELL_INPUT, SellPriceInput, SellYouGet } from "./SellFormParts";
+import { SELL_INPUT, SellHowPaid, SellPriceInput, SellYouGet } from "./SellFormParts";
 import { SellTradesRow } from "./SellTradesRow";
+import { SellGuestAiOffer } from "./SellGuestSignup";
 import { priceCanPost } from "./sellForm";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enSellSummary";
@@ -99,12 +100,15 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   priceExtras: ReactNode;
   problems?: Partial<Record<SummaryField, ReactNode>>;
 }) {
-  const { form, set, ai, hintAt, priceCents, sizeKnown, sizePicked, setSizePicked } = s;
+  const { form, set, ai, hintAt, priceCents, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown } = s;
   useLanguage();
   const busy = ai.state.status === "busy";
   const toggle = (f: SummaryField) => setOpen((o) => (o === f ? null : f));
   const row = (field: SummaryField) => ({ field, open: open === field, onToggle: () => toggle(field), busy, problem: problems?.[field] });
   const draft = ai.state.status === "done" ? ai.state.draft : null;
+  // FTU-0840: a guest with a photo and no title yet is offered the writer (an account) before typing anything.
+  const [selfFill, setSelfFill] = useState(false);
+  const offerWriter = s.isGuest && s.photoTotal > 0 && !form.title.trim() && !selfFill;
   // One heading for both the folded card and the open one (only one renders), so the id is written once.
   const heading = <h2 id="sell-summary-head" className="font-display font-moment text-ds-24 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>;
   if (fold) {
@@ -121,10 +125,13 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   return (
     <section className="space-y-2" aria-labelledby="sell-summary-head">
       {heading}
+      {offerWriter ? <SellGuestAiOffer onCreate={s.finishAsGuest} onSelf={() => { setSelfFill(true); setOpen(() => "title"); }} /> : (
       <p className="text-ds-14 text-muted-foreground">
-        {/* Owner 11-21: a guest's photos are never sent, so nothing is written for them until they have an account. */}
-        {s.isGuest ? t("sf.gu.aiNote") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
+        {/* Owner 11-21: a guest's photos are never sent, so nothing is written for them until they have an account.
+            Q4-33 DEC-322: the note says sign-up writes it (as the "Sign up and we'll write it" button does), not "fill it in yourself". */}
+        {s.isGuest ? t("sf.gu.aiNote2") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
       </p>
+      )}
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" aria-busy={busy} data-sell-summary={busy ? "busy" : draft ? "done" : "empty"}>
         <Row {...row("title")} title={t("sell.title")} value={form.title.trim()} empty={!form.title.trim()}>
           {/* Audit 11-10 F329: the row's own heading names the box (it read "Title" twice, a header and a label); a
@@ -145,19 +152,22 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
           extra={<>
             {draft && !form.free && <AiPriceLine draft={draft} />}
             {!form.free && priceCanPost(priceCents) && <SellYouGet priceCents={priceCents} />}
+            {/* FTU-0845 / V-226: every priced listing says it is free to list and how the money comes (worded true for sellers who already have a bank). */}
+            {!form.free && <SellHowPaid />}
             {!form.free && <PriceHint category={form.category} conditionStars={form.conditionStars} place="near_you" at={hintAt} />}
             {priceExtras}
           </>}
         >
           {!form.free && <SellPriceInput s={s} />}
         </Row>
-        <Row {...row("category")} title={t("sell.category")} value={CATEGORY_LABEL[form.category] ? t(`decl.cat.${form.category}` as MsgKey) : form.category} empty={false}>
-          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} labelHidden value={form.category} onChange={(v) => { set("category", v); setOpen(() => null); }} />
+        <Row {...row("category")} title={t("sell.category")} value={CATEGORY_LABEL[form.category] ? t(`decl.cat.${form.category}` as MsgKey) : form.category} empty={!categoryKnown}>
+          {/* FTU-0839 / V-230: "Other" is a starting value, so the row reads "Add a category" until the AI or the seller answers. */}
+          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} labelHidden value={form.category} onChange={(v) => { set("category", v); setCategoryKnown(true); setOpen(() => null); }} />
           {/* I1 (Q1836 a): "Other" always works; this sends a missing category to the admin queue (hidden switch suggest_category). */}
           <SuggestCategory area="declutter" />
         </Row>
-        <Row {...row("condition")} title={t("sell.condition")} value={CONDITION_LABEL[form.conditionStars] ? t(`decl.cond.${form.conditionStars}` as MsgKey) : ""} empty={false}>
-          <ChipGroup labelHidden label={t("sell.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: t(`decl.cond.${n}` as MsgKey) }))} value={String(form.conditionStars)} onChange={(v) => set("conditionStars", Number(v))} />
+        <Row {...row("condition")} title={t("sell.condition")} value={CONDITION_LABEL[form.conditionStars] ? t(`decl.cond.${form.conditionStars}` as MsgKey) : ""} empty={!conditionKnown}>
+          <ChipGroup labelHidden label={t("sell.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: t(`decl.cond.${n}` as MsgKey) }))} value={conditionKnown ? String(form.conditionStars) : ""} onChange={(v) => { set("conditionStars", Number(v)); setConditionKnown(true); }} />
         </Row>
         {/* Owner 11-08: "Open to trades?", one compact row below Condition (priced listings only). */}
         <SellTradesRow s={s} />
@@ -168,7 +178,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
             <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={sizePicked ? form.deliverySize : ""} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
           </Row>
         )}
-        <Row {...row("description")} title={t("sell.details")} value={form.description.trim()} empty={!form.description.trim()}>
+        <Row {...row("description")} title={t("sell.detailsOptional")} value={form.description.trim()} empty={!form.description.trim()}>
           {/* Polish audit 11-27 #121: no inner label under the row heading ("Details" then "Anything else? (optional)");
               the box is named by the row heading and says what goes in it. */}
           <Textarea id="sell-desc" aria-labelledby="sell-row-description-title" className={`${SELL_INPUT} h-auto py-3`} rows={4} maxLength={2000} value={form.description} onChange={(e) => set("description", e.target.value)} placeholder={t("sell.detailsPlaceholder")} />

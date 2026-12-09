@@ -35,6 +35,8 @@ import { fetchSeedUserIds, withoutTestRows } from "@/components/admin/seedRows";
 import { AdminApprovalEscalations } from "@/components/admin/AdminApprovalEscalations";
 import { StalledMissedReturn } from "@/components/admin/StalledMissedReturn";
 import { useFilterCounts, pillLabel } from "@/components/admin/useFilterCounts";
+import { stalledReviewNote } from "@/components/admin/stalledReviewNote";
+import { teamThreadLink } from "@/lib/teamThread";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 
 /**
@@ -153,6 +155,21 @@ const StalledJobsInner = () => {
   const inFlight = useRef<Set<string>>(new Set());
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  /** FTU-1657: a team-thread note to each party still on the job; returns how many sends failed. */
+  const tellBothSides = async (row: StalledQueueRow): Promise<number> => {
+    const content = stalledReviewNote(row.title);
+    const ids = [row.customer_id, row.helper_id].filter((id): id is string => !!id);
+    let failed = 0;
+    for (const id of ids) {
+      const { error } = await supabase.rpc("admin_send_team_message", { p_user_id: id, p_content: content });
+      if (error) {
+        failed += 1;
+        report(error, { severity: "warning", tags: { source: "AdminStalledJobs.tellBothSides" } });
+      }
+    }
+    return failed;
+  };
+
   const markReviewed = async (row: StalledQueueRow) => {
     if (inFlight.current.has(row.job_id)) return;
     inFlight.current.add(row.job_id);
@@ -178,7 +195,14 @@ const StalledJobsInner = () => {
       } else {
         // The audit row is written by the RPC itself, in the same transaction
         // as the resolve (20260923162243, Q76) — not from here.
-        toast.success("Marked reviewed. The escrow is untouched.");
+        // FTU-1657: both sides hear that a person is on it, in their team
+        // thread, where they can answer.
+        const notTold = await tellBothSides(row);
+        toast.success(
+          notTold === 0
+            ? "Marked reviewed. Both sides were messaged. The escrow is untouched."
+            : "Marked reviewed, but not everyone could be messaged. Message them from the links below.",
+        );
       }
       qc.invalidateQueries({ queryKey: ["admin-stalled-job-queue"] });
     } catch (err) {
@@ -367,9 +391,13 @@ const StalledJobRow = ({
         <span className="text-muted-foreground">
           Posted by{" "}
           {row.customer_id ? (
-            <Link to={memberProfilePath(row.customer_id)} className="font-semibold text-foreground underline underline-offset-2">
-              {poster}
-            </Link>
+            <>
+              <Link to={memberProfilePath(row.customer_id)} className="font-semibold text-foreground underline underline-offset-2">
+                {poster}
+              </Link>
+              {/* FTU-1657: reach them from here, in their team thread. */}
+              {" · "}<Link to={teamThreadLink(row.customer_id)} aria-label={`Message ${poster}`} className="font-semibold text-foreground underline underline-offset-2">Message</Link>
+            </>
           ) : (
             <span className="font-semibold text-foreground">{poster}</span>
           )}
@@ -377,9 +405,12 @@ const StalledJobRow = ({
         <span className="text-muted-foreground">
           Helpr{" "}
           {row.helper_id ? (
-            <Link to={memberProfilePath(row.helper_id)} className="font-semibold text-foreground underline underline-offset-2">
-              {helper}
-            </Link>
+            <>
+              <Link to={memberProfilePath(row.helper_id)} className="font-semibold text-foreground underline underline-offset-2">
+                {helper}
+              </Link>
+              {" · "}<Link to={teamThreadLink(row.helper_id)} aria-label={`Message ${helper}`} className="font-semibold text-foreground underline underline-offset-2">Message</Link>
+            </>
           ) : (
             <span className="font-semibold text-foreground">{helper}</span>
           )}

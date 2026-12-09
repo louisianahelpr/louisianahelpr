@@ -1,5 +1,6 @@
 import { AppTopBar } from "@/components/sections/AppTopBar";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { ProfileLandingProps } from "./profileLanding/types";
 import { YouCard } from "./profileLanding/YouCard";
 import { YouMenu } from "./profileLanding/YouMenu";
@@ -49,7 +50,7 @@ export function ProfileLanding({
           src/test/identityNeverGatesPostOrAward.test.ts. */}
       {/* Contained (#185): a payout-status failure, even a crash, stays in
           this slot; the rest of the page is still usable. */}
-      <SectionBoundary label="your payout status">
+      <SectionBoundary label={wordInLang("sys.sect.payoutStatus", "your payout status")}>
         <PayoutSlot onSetUp={() => onSelectTab("payment")} />
       </SectionBoundary>
 
@@ -71,7 +72,7 @@ export function ProfileLanding({
       {/* Board 18: both sides of every section, right under who you are. */}
       <YourActivity />
 
-      {/* Board 18: Money · Alerts · Settings · Talk to a real person, then Log out
+      {/* Board 18: Money · Alerts · Settings · Help, then Log out
           (clear) and Delete account (quiet). Every other row lives one level down
           in You › Money, You › Settings or Help (board 52, spec v2 §9.8). */}
       <YouMenu onSelectTab={onSelectTab} onRequestLogout={onRequestLogout} onRequestDelete={onRequestDelete} />

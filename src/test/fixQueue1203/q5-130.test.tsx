@@ -5,7 +5,7 @@
  *
  * @mutate src/pages/info/giftGuides/GiftGuideFinder.tsx |       <Step n={1} question={W.finderWho}> |       <Step n={1} of={3} question={W.finderWho}>
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | guide.slug !== SPONSORS_PAGE && <GuidesMenuHint />} | guide.slug !== SPONSORS_PAGE && guide.slug !== "monster-jam" && <GuidesMenuHint />}
- * @mutate src/pages/info/giftGuides/GiftGuideSharedList.tsx |       {list && <p className="gg-wish-lead" | {<p className="gg-wish-lead"
+ * @mutate src/pages/info/giftGuides/GiftGuideSharedList.tsx |       {list && many && <p className="gg-wish-lead" | {<p className="gg-wish-lead"
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |       {deletedNote && <p | {false && <p
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |     if (!navigator.clipboard) return setManual(true); |     if (!navigator.clipboard) return;
  * @mutate src/pages/info/giftGuides/DupeLink.tsx |           setFailed(true); |           setFailed(false);

@@ -27,7 +27,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.l.declutter_pickups": "Recogidas",
   "np.l.declutter_refunds": "Reembolsos",
   "np.l.declutter_price_drops": "Bajadas de precio",
-  "np.l.declutter_wanted": "Coincidencias de Busco",
+  "np.l.declutter_wanted": "Buscados y búsquedas guardadas",
   "np.l.admin_activity": "Actividad de miembros",
   "np.l.shops_orders": "Pedidos",
   "np.l.shops_messages": "Mensajes de tiendas",

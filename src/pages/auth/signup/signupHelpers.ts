@@ -173,6 +173,13 @@ const PASSWORD_SYMBOLS = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
 export const PASSWORD_MIN_LENGTH = 12;
 
 /**
+ * FTU-0018 (audit 12-3): the rule in the form iOS and Chrome read (`passwordrules` on a new-password field), so a
+ * suggested strong password always passes. Shortening the rule itself is the owner's call (a Supabase Auth setting);
+ * until then this mirrors it. Symbols: a subset of PASSWORD_SYMBOLS.
+ */
+export const NEW_PASSWORD_RULES = `minlength: ${PASSWORD_MIN_LENGTH}; required: lower; required: upper; required: digit; required: [-!@#$%^&*()_+=?];`;
+
+/**
  * The password rules, in ONE place, because they were in three and the three
  * disagreed.
  *

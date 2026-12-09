@@ -13,6 +13,7 @@ import { SEARCH_ITEM_ROWS, guideBySlug, loadSearchItems, searchGuides, searchIte
 import { MY_LIST_SLUG, useGiftList } from "./giftList";
 import { pickAnchor } from "@/content/giftGuidePickAnchor";
 import { openMyLists } from "./saveForPeople";
+import { usePlan } from "./fun/plannerStore";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 
 /** The share links for a gift-guides page (owner 2026-11-18): Facebook's sharer and Pinterest's pin builder, no SDK script. */
@@ -363,11 +364,15 @@ const menuItems = (menu: HTMLElement | null): HTMLElement[] => (menu ? [...menu.
  */
 export function MyListIcon({ current = false }: { current?: boolean }) {
   const list = useGiftList();
-  const n = list.guides.length + list.picks.length;
+  const mine = list.guides.length + list.picks.length;
+  // FTU-1012 (fix queue 1203 Q3-11): the badge counts the gifts saved for other people too (the planner's lists), so a
+  // save for Mom shows on the heart and its label says "My lists".
+  const forOthers = usePlan().people.reduce((t, p) => t + p.ideas.length, 0);
+  const n = mine + forOthers;
   return (
     // Owner 11-21: on a guide page the heart opens My lists (every person's list and My Wish List, each to manage);
     // with no sheet on the page it stays a link to My Wish List.
-    <Link to={`/gift-guides/${MY_LIST_SLUG}`} className="gg-icon gg-mylist-icon" aria-label={WISH.countLabel(n)}
+    <Link to={`/gift-guides/${MY_LIST_SLUG}`} className="gg-icon gg-mylist-icon" aria-label={forOthers > 0 ? G.myListsCount(n) : WISH.countLabel(n)}
       onClick={(e) => { if (!current && openMyLists(null)) e.preventDefault(); }}
       {...(current ? { "aria-current": "page" as const } : {})} data-gift-my-list-link="">
       <Icon d={HEART} fill={n > 0 ? "currentColor" : "none"} />

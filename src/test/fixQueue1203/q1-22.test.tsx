@@ -16,7 +16,7 @@
  * @mutate src/pages/messages/messagesData/loadConversations.ts |   if (blockedProblem) return { problem: blockedProblem }; |
  * @mutate src/pages/messages/useMessagesData.ts |       setDeepLinkPerson(await fetchDeepLinkPerson(deepLinkUserId)); |
  * @mutate src/pages/messages/messagesData/personOnlyLink.ts |     .filter((c) => c.otherUserId === userId && !c.teamThread) |     .filter((c) => !c.teamThread)
- * @mutate supabase/migrations/20261206162152_job_status_notice_only_people_on_the_job.sql |     AND NOT public.is_off_job(NEW.id, p.participant)\n |
+ * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |     AND NOT public.is_off_job(NEW.id, p.participant)\n |
  * @mutate supabase/migrations/20261206162525_block_stops_message_reminders.sql | WHERE (ub.blocker_id = m.receiver_id AND ub.blocked_id = m.sender_id) | WHERE (ub.blocker_id = m.receiver_id AND ub.blocked_id = m.receiver_id)
  * @mutate supabase/migrations/20261206162933_job_talk_not_objectionable.sql |   IF NEW.flag_reason = 'objectionable' THEN | IF false THEN
  */
@@ -246,11 +246,13 @@ describe("JOB-537: the chat's job chips run the job step, or are not there", () 
 describe("JOB-539: job-status rows reach only people on the job", () => {
   it("JOB-539: the newest insert_job_status_system_message skips anyone off the job, and hire/start/finish rows go to the hired Helpr or crew only", () => {
     const { file, body } = newest("insert_job_status_system_message");
-    expect(file).toBe(migration("_job_status_notice_only_people_on_the_job.sql"));
+    // Restated by Q3-22 (20261207173929: "✓ Hired", no row for on-the-way); the JOB-539 filters are verbatim.
+    expect(file).toBe(migration("_job_status_rows_hired_not_on_the_way.sql"));
     expect(body).toContain("AND NOT public.is_off_job(NEW.id, p.participant)");
     expect(body).toMatch(/NEW\.status::text NOT IN \('accepted', 'in_progress', 'completed', 'disputed'\)\s+OR p\.participant = NEW\.helper_id\s+OR EXISTS \(SELECT 1 FROM public\.group_job_helpers g WHERE g\.job_id = NEW\.id AND g\.helper_id = p\.participant\)/);
-    // The row text the client reads by regex is unchanged.
-    expect(body).toContain("WHEN 'accepted'    THEN '✓ Job awarded'");
+    // FTU-0451 (Q3-22): the hire row now says "✓ Hired"; the client reads it and older "✓ Job awarded" rows by regex
+    // (jobStatusAnnouncement.ts, SystemEventRow.tsx; checked in src/test/fixQueue1203/q3-22.test.tsx).
+    expect(body).toContain("WHEN 'accepted'    THEN '✓ Hired'");
   });
 });
 

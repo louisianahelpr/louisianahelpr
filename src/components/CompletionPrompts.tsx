@@ -34,7 +34,9 @@ import { userFacingError } from "@/lib/userFacingError";
 import { ReviewQuestionCard } from "@/components/reviewPanel/ReviewQuestionCard";
 import { quickTagsFor } from "@/components/reviewPanel/types";
 import { insertReviewWithTags } from "@/lib/reviewTags";
+import { sayReviewSent } from "@/components/reviewPanel/reviewLiveNow";
 import { trackReviewLeft } from "@/lib/reviewLeftEvent";
+import { maybeRequestInAppReview } from "@/lib/inAppReview";
 import { JobDoneSummary } from "@/components/jobDone/JobDoneSummary";
 import { usePosterTipState } from "@/hooks/usePosterTipState";
 import { useLanguage } from "@/lib/i18n/language";
@@ -236,8 +238,9 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
     // proven to exist may mark the job Reviewed in the cache below
     // (src/test/reviewWritesUpdateActivityCache.test.ts).
     let error: (Error & { code?: string }) | null = null;
+    let insertedId: string | undefined;
     try {
-      unwrapMutation(
+      insertedId = unwrapMutation(
         // Q1088: the picked tags go to reviews.tags, the prose to feedback (src/lib/reviewTags.ts).
         await insertReviewWithTags(feedback, (fields) =>
           supabase
@@ -253,7 +256,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
           rejectedMessage: "We couldn't post your review — this job may no longer be open for reviews. Refresh and try again.",
           context: { jobId },
         },
-      );
+      )[0]?.id;
     } catch (err) {
       // Not swallowed: every branch below toasts it, and unwrapMutation has
       // already report()ed a silent (zero-row) rejection.
@@ -279,6 +282,11 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       // 20261203184309; JOB-374). This prompt used to be the only caller of
       // apply_low_rating_flag, so reviews from the card or the job page never
       // counted.
+      // FTU-0421 (fix queue 12-03 Q3-23): this prompt confirmed nothing; say what ReviewForm says (live now or held).
+      if (insertedId) void sayReviewSent(insertedId);
+      // JOB-380: the usual review path asks for the App Store rating too, after ANY rating (Apple forbids
+      // pre-qualifying; the 90 day cooldown is inside). It used to be asked only from the card's Review.
+      void maybeRequestInAppReview();
       setSentRating(rating);
       setStep(offerTipAfterReview(rating) ? "tip" : "nps");
     }
@@ -382,6 +390,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
               tags={quickOptions}
               feedback={feedback}
               onFeedback={setFeedback}
+              otherName={firstNameOr(revieweeName, "") || undefined}
             />
             </JobDoneSummary>
           </div>

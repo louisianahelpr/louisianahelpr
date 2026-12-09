@@ -11,7 +11,7 @@
  * (order-1 vs order-2 in the same wrapping row), and carries no avatar-width
  * indent of its own.
  *
- * @mutate src/pages/posts/postedJobs/ApplicantsPanel.tsx | className="font-sans text-ds-13 leading-snug line-clamp-2 mt-1" | className="font-sans text-ds-13 leading-snug line-clamp-2 pl-14"
+ * @mutate src/pages/posts/postedJobs/ApplicantsPanel.tsx | className="font-sans text-ds-13 leading-snug mt-1" /> | className="font-sans text-ds-13 leading-snug mt-1 pl-14" />
  * @mutate src/pages/posts/postedJobs/ApplicantsPanel.tsx | <div className="basis-full min-w-0 order-1" data-applicant-details=""> | <div className="basis-full min-w-0 order-3" data-applicant-details="">
  */
 import { readFileSync } from "node:fs";
@@ -27,7 +27,8 @@ describe("an applicant's message sits with the details, above the Hire row", () 
   it("is inside the full-width details block, which is ordered before the Hire row", () => {
     const open = /<div className="([^"]*)" data-applicant-details="">/.exec(SRC);
     expect(open, "the details block exists").toBeTruthy();
-    const message = SRC.indexOf('"{app.message}"');
+    // JOB-151 (Q4-38): the note is drawn by ApplicantNote (quoted, clamped, with Read more).
+    const message = SRC.indexOf("<ApplicantNote message={app.message");
     expect(message).toBeGreaterThan(open!.index);
     const detailsCls = open![1];
     expect(detailsCls.split(/\s+/)).toContain("basis-full");
@@ -37,7 +38,7 @@ describe("an applicant's message sits with the details, above the Hire row", () 
     expect(orderOf(detailsCls), "details come after the name row (order 0)").toBeGreaterThan(0);
   });
   it("carries no avatar-width indent of its own", () => {
-    const quote = /<p\s+className="([^"]*)"[^>]*>\s*"\{app\.message\}"/.exec(SRC.replace(/style=\{\{[^}]*\}\}/g, ""));
+    const quote = /<ApplicantNote message=\{app\.message[^>]*className="([^"]*)"/.exec(SRC);
     expect(quote?.[1]).toBeDefined();
     expect(quote![1]).not.toMatch(/\bpl-14\b/);
   });

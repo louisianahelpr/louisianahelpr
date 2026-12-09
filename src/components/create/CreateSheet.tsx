@@ -165,6 +165,8 @@ export function CreateSheet({ open, onOpenChange }: { open: boolean; onOpenChang
                     </ListRow>
                   )}
                 </div>
+                {/* FTU-0167: the section's one plain line under its name, so "Declutter" never reads as a service to book. */}
+                <p className="-mt-1.5 pl-[30px] text-ds-13 text-muted-foreground" data-create-invite={s.key}>{t(`cz.inv.${s.key}` as MsgKey)}</p>
                 {on && (
                   <div className="flex flex-col items-start gap-1">
                   <div className="flex flex-wrap gap-2">

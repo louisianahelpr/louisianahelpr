@@ -41,9 +41,15 @@ import { join } from "node:path";
  * admin check, then one SELECT into jsonb, no INSERT/UPDATE/DELETE (read from the migration; re-check provolatile = 's' after deploy).
  * `admin_wish_link_requests` added 2026-11-21 (Santa wish links, 20261121221514): STABLE SECURITY DEFINER, an admin
  * check, then one SELECT, no INSERT/UPDATE/DELETE (read from the migration; re-check provolatile = 's' after deploy).
+ * `shops_admin_refund_preview` added 2026-12-07 (SHO-298, 20261206202338): plpgsql STABLE SECURITY DEFINER, an admin
+ * check, then one SELECT over shop_refund_amounts (LANGUAGE sql STABLE) for three reasons, no INSERT/UPDATE/DELETE
+ * (read from the migration; re-check provolatile = 's' after deploy).
+ * `shops_admin_directory` added 2026-12-07 (SHO-444, 20261207121604): plpgsql STABLE SECURITY DEFINER, an admin
+ * check, then one SELECT over shops, shop_orders, shop_order_lines and profiles, no INSERT/UPDATE/DELETE (read from the
+ * migration; re-check provolatile = 's' after deploy).
  */
 export const READ_RPC =
-  /\/rest\/v1\/rpc\/(get_|list_|count_|admin_get_|admin_list_|search_|admin_support_queue(\?|$)|admin_support_replies(\?|$)|admin_stalled_job_queue(\?|$)|admin_notification_crosses_seed_boundary(\?|$)|admin_last_activity(\?|$)|admin_payouts_held_for_review(\?|$)|shops_admin_queue(\?|$)|admin_last_logins(\?|$)|admin_ban_settlement_reviews(\?|$)|admin_gift_card_paid_job_ids(\?|$)|admin_section_funnel(\?|$)|admin_sms_status(\?|$)|admin_approval_escalation_queue(\?|$)|admin_booking_sources(\?|$)|admin_signup_source_report(\?|$)|declutter_admin_fee_debts(\?|$)|declutter_funnel_counts(\?|$)|admin_payout_batch_money_modes(\?|$)|declutter_admin_ship_claims_due(\?|$)|admin_sales_tax_adjustments(\?|$)|admin_app_signins_week(\?|$)|admin_wish_link_requests(\?|$))/;
+  /\/rest\/v1\/rpc\/(get_|list_|count_|admin_get_|admin_list_|search_|admin_support_queue(\?|$)|admin_support_replies(\?|$)|admin_stalled_job_queue(\?|$)|admin_notification_crosses_seed_boundary(\?|$)|admin_last_activity(\?|$)|admin_payouts_held_for_review(\?|$)|shops_admin_queue(\?|$)|admin_last_logins(\?|$)|admin_ban_settlement_reviews(\?|$)|admin_gift_card_paid_job_ids(\?|$)|admin_section_funnel(\?|$)|admin_sms_status(\?|$)|admin_approval_escalation_queue(\?|$)|admin_booking_sources(\?|$)|admin_signup_source_report(\?|$)|declutter_admin_fee_debts(\?|$)|declutter_funnel_counts(\?|$)|admin_payout_batch_money_modes(\?|$)|declutter_admin_ship_claims_due(\?|$)|admin_sales_tax_adjustments(\?|$)|admin_app_signins_week(\?|$)|admin_wish_link_requests(\?|$)|shops_admin_refund_preview(\?|$)|shops_admin_directory(\?|$))/;
 
 /**
  * Admin RPCs that WRITE. Not an allow-list — the opposite: naming one here is
@@ -51,6 +57,11 @@ export const READ_RPC =
  * this one". Each verified `provolatile = 'v'` on prod, 2026-09-20.
  */
 export const WRITE_RPC = new Set([
+  // 2026-12-07 (land #5169, JOB-562 fix queue 12-03 Q1-01; 20261206133653, restated 20261206143054): Admin > Jobs
+  // Remove Job / Manual Override > Cancel. plpgsql VOLATILE (no volatility keyword) SECURITY DEFINER, admin only
+  // (has_role admin first), cancels the job and writes job_fee_waivers + admin_audit_log (read from the migration;
+  // re-check provolatile = 'v' after deploy).
+  "admin_cancel_job",
   // 2026-11-21 (Santa wish links, 20261121221514): fill / dismiss one queued wish-link request; each plpgsql
   // VOLATILE SECURITY DEFINER, admin only, updating wish_link_requests. The list (admin_wish_link_requests) is
   // STABLE and sits in READ_RPC above.
@@ -79,6 +90,9 @@ export const WRITE_RPC = new Set([
   "shops_admin_refund_order",
   "shops_admin_remove_strike",
   "shops_admin_give_strike",
+  // 2026-12-07 (SHO-444): Hide shop… / Show again in Admin > Shops orders (newest 20261206204013). plpgsql VOLATILE,
+  // admin only, updating shops.hidden_*, closing open orders on a hide, and writing admin_audit_log.
+  "shops_admin_set_hidden",
   // 2026-10-17 (lander, section A train): admin "End series" (Q417 (c)) ends a
   // recurring series and refunds unbooked paid visits (20261012194707); "Close
   // as test" (Q1769) settles a test-mode dispute (20261015061949). Both plpgsql,

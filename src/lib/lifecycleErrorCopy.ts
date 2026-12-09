@@ -239,6 +239,8 @@ export const RPC_ERROR_COPY = {
     not_on_this_crew: NO_LONGER_BOOKED_STATUS,
     job_not_active: "You can head out once the job is booked. At the start time it goes ahead with whoever's on the crew.",
     helper_not_confirmed: "Accept your spot first, then mark yourself on the way.",
+    // JOB-498 (20261206175918): the single job's window, 2 hours before the start.
+    on_the_way_too_early: "I'm on my way turns on 2 hours before the job starts.",
   },
   rpc_group_member_mark_arrival: {
     not_authenticated: "Sign in again to check in.",
@@ -264,6 +266,14 @@ export const RPC_ERROR_COPY = {
     job_not_active: "This job isn't active any more, so arrivals can't be confirmed.",
     not_on_this_crew: "That Helpr isn't on this crew any more. Refresh the page.",
     arrival_confirm_before_arrival: "That Helpr hasn't checked in yet. You can confirm once they tap I've arrived.",
+  },
+  // GroupJobHelpers — the poster takes a member off a crew still staffing (JOB-495, 20261206175919).
+  rpc_poster_remove_crew_member: {
+    not_authenticated: "Sign in again to change your crew.",
+    job_not_found: "This job isn't available any more. Refresh the page.",
+    not_the_poster: "Only the person who posted this job can change its crew.",
+    crew_already_booked: "Your crew is booked now, so nobody can be taken off it here. Message them instead.",
+    not_on_this_crew: "That Helpr isn't on this crew any more. Refresh the page.",
   },
   // GroupJobHelpers — the poster's per-member "Confirm work" (JOBS-3, 20261101044659).
   rpc_poster_approve_member: {
@@ -441,6 +451,8 @@ export const RPC_ERROR_COPY = {
     suggestion_not_allowed: "This job keeps one time for everyone, so a different time can't be suggested. Choose \"Yes, that works\" to apply.",
     suggestion_date_invalid: "Pick a day from today to 90 days out for the time you suggest.",
     suggestion_same_as_job: "That's the job's own day and time. Choose \"Yes, that works\" instead.",
+    // JOB-135 (12-03, 20261208001500): the hire's own 2-hour floor, refused at apply.
+    suggestion_too_soon: "Pick a time at least 2 hours from now.",
   },
   // src/lib/phoneSave.ts — the one way a member saves their phone (Q1586(a)).
   save_my_phone: {
@@ -653,12 +665,18 @@ export const RPC_ERROR_COPY = {
     // Q1244 (20261005062746): no open/withdraw loop on one job.
     dispute_refile_cooldown: "You withdrew a dispute on this job recently. Wait before filing again: 10 minutes after your first withdrawal, an hour after the second, a full day after that. Or message the other party.",
   },
-  // DisputeTimelineDialog — adding evidence to a dispute an admin re-opened.
+  // DisputeTimelineDialog — adding evidence to an open dispute, from either side (JOB-456).
   rpc_add_dispute_evidence: {
     dispute_evidence_empty: "Attach between one and ten photos, then try again.",
     dispute_evidence_invalid_url: "Only photos you uploaded to this dispute can be attached. Remove that photo and try again.",
     dispute_evidence_limit: "This dispute already holds as much evidence as it can take, so no more photos can be added.",
     dispute_evidence_not_allowed: "This dispute isn't taking new evidence any more — it may already have been decided. Refresh to see where it stands.",
+  },
+  // DisputeAnswerBox (JOB-456, 20261207105243): the poster's side on a dispute they did not file.
+  rpc_answer_dispute: {
+    dispute_answer_length: "Write your side in 1000 characters or fewer.",
+    dispute_answer_not_open: "This dispute is no longer open. Refresh to see where it stands.",
+    dispute_answer_own_dispute: "You opened this dispute, so your words are already on it.",
   },
   // Shops (docs/specs/local-shops-prep.md): the shops_* RPCs keep their words in
   // src/lib/shops/rpcErrorCopy.ts (SHOPS_RPC_ERROR_COPY), loaded only with the
@@ -710,6 +728,10 @@ export const RPC_ERROR_COPY = {
   },
   // A3-76 (20261102015451): did the caller's own side already review this order.
   declutter_i_reviewed: {
+    not_authenticated: DC.not_authenticated,
+  },
+  // Q4-34 DEC-505 (20261208035019): did both sides of this order review it (the caller's own first).
+  declutter_both_reviewed: {
     not_authenticated: DC.not_authenticated,
   },
   // A1-B2 (20261029161237): what the buyer's card was charged, read for at most 200 of their own orders at once.
@@ -803,6 +825,8 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     not_handed_over: DC.not_handed_over,
     review_contact_info: DC.review_contact_info,
+    review_window_closed: DC.review_window_closed,
+    sale_refunded: DC.sale_refunded,
   },
   declutter_porch_photo: {
     account_restricted: DC.account_restricted,

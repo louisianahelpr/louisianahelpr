@@ -288,6 +288,22 @@ export const enJobWorking = {
   "jw.dispute.askSupportSent": "Sent to our team. They'll look at it and decide.",
   "jw.dispute.askSupportFailed": "We couldn't send that to our team. Try again.",
   "jw.dispute.posterPlatformOpened": "We opened this for you after your Helpr Guarantee request, or because the fix deadline passed. Our team decides. Add your side in What's been sent, or tap Ask support to decide now.",
+  "jw.dispute.titleHelpr": "Report a problem",
+  "jw.dispute.titlePoster": "Dispute this job",
+  "jw.dispute.posterLede": "Our team looks at what happened and decides who gets the money. Tell us what went wrong.",
+  "jw.dispute.helprOpensDispute": "This opens a dispute on the job.",
+  "jw.dispute.openDispute": "Open dispute",
+  "jw.dispute.posterRefundBullet": "Our team can refund some or all of the job price. The card cost, and a first job's one-time setup fee, aren't refunded.",
+  "jw.dispute.refunded": "Refunded",
+  "jw.dispute.refundedNote": "Everything except the card cost.",
+  "jw.dispute.refundedNoteSetupFee": "Everything except the card cost and the one-time setup fee.",
+  "jw.dispute.openTitle": "Dispute open",
+  "jw.dispute.decidingTitle": "Our team is deciding",
+  "jw.dispute.settleBy": "You both have until {time} to settle it. After that, our team decides.",
+  "jw.dispute.trackDecides": "Our team decides",
+  "jw.dispute.posterWithTeam": "With our team to decide",
+  "jw.dispute.openedFromGuarantee": "opened by our team from the Helpr Guarantee request",
+  "jw.cx.midJobDescription": "We tell the person who posted \"{title}\" right away.",
 } as const;
 
 addEnglish(enJobWorking);

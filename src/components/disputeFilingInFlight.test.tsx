@@ -75,7 +75,7 @@ describe("DisputeDialog — same-frame double submit files one dispute", () => {
       details.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
-    const submit = await screen.findByRole("button", { name: /send to helpr/i });
+    const submit = await screen.findByRole("button", { name: /^open dispute$/i });
     act(() => {
       submit.click();
       submit.click();
@@ -90,16 +90,17 @@ describe("DisputeDialog — same-frame double submit files one dispute", () => {
 // @mutate src/components/DisputeDialog.tsx | if (submittingRef.current) return; | if (false) return;
 
 // Board 54 (Something's not right): one radio card per reason for that side,
-// the job named on top, and the commit is the olive "Send to Helpr".
+// the job named on top, and the commit is the olive "Open dispute" (fix queue Q4-73 FTU-0527: was "Send to Helpr
+// support", but our team takes it only if nobody settles it).
 // @mutate src/components/DisputeDialog.tsx | {jobTitle && ( | {false && (
 describe("DisputeDialog — board 54 layout", () => {
-  it.each(["poster", "helper"] as const)("%s: a radio per reason, the job named, Send to Helpr", (side) => {
+  it.each(["poster", "helper"] as const)("%s: a radio per reason, the job named, Open dispute", (side) => {
     render(<DisputeDialog jobId="job-1" side={side} open onClose={() => {}} onDisputed={() => {}} jobTitle="Assemble a bookshelf" />);
     const radios = screen.getAllByRole("radio");
     expect(radios.length).toBe(disputeReasonsFor(side).length);
     expect(radios.length).toBeGreaterThan(3);
     expect(screen.getByText("Assemble a bookshelf")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Send to Helpr support" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Open dispute" })).toBeTruthy();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 });
@@ -127,7 +128,7 @@ describe("DisputeDialog — no close while filing", () => {
     render(<DisputeDialog jobId="job-1" side="poster" open onClose={onClose} onDisputed={() => {}} />);
     fireEvent.click(screen.getByRole("radio", { name: disputeReasonsFor("poster")[0].label }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "x".repeat(DISPUTE_DETAILS_MIN + 5) } });
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /send to helpr/i })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /^open dispute$/i })); });
     await waitFor(() => expect(screen.getByRole("button", { name: "Cancel" })).toHaveProperty("disabled", true));
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     expect(onClose).not.toHaveBeenCalled();

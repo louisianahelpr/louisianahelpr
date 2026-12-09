@@ -17,11 +17,15 @@
  * @mutate src/pages/posts/postedJobCard/posterDisputeControls.ts |   const platformFiled = !job.disputed_by; |   const platformFiled = false;
  * @mutate src/components/DisputeTimelineDialog.tsx |           if (claim) claimPhotos = claim.photo_paths ?? []; |           if (claim) claimPhotos = null;
  * @mutate src/components/disputeTimeline/DisputeDecisionCard.tsx | const TRACK = ["Filed", "Our team decides", "Decided"] as const; | const TRACK = ["Filed", "Reviewing", "Decided"] as const;
+ * @mutate src/components/disputeTimeline/DisputeDecisionCard.tsx |   return setupFeeKept\n    ? wordInLang | \n  return false\n    ? wordInLang
+ * @mutate src/components/DisputeTimelineDialog.tsx |                 setupFeeKept={setupFeeKept} |                 setupFeeKept={false}
+ * @mutate src/components/DisputeDialog.tsx | wordInLang("jw.dispute.openDispute", "Open dispute") | "Send to Helpr support"
+ * @mutate src/components/DisputeTimelineDialog.tsx | {t("jw.dispute.settleBy", { time: settleByTime(settleBy) })} | You both have until {settleByTime(settleBy)} to settle it. After that, our team decides.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
@@ -85,7 +89,8 @@ import { shouldShowDisputeLink } from "@/components/jobs/DisputeLink";
 import { cardShowsReportProblem } from "@/pages/jobs/jobPage/ReportJobControl";
 import { DisputeDialog } from "@/components/DisputeDialog";
 import { DisputeTimelineDialog } from "@/components/DisputeTimelineDialog";
-import { DisputeDecisionCard, DisputeTrack, REFUNDED_NOTE, outcomeHeadline } from "@/components/disputeTimeline/DisputeDecisionCard";
+import { DisputeDecisionCard, DisputeTrack, REFUNDED_NOTE, REFUNDED_NOTE_SETUP_FEE, outcomeHeadline } from "@/components/disputeTimeline/DisputeDecisionCard";
+import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { REFUND_RPC_ERROR_COPY } from "@/lib/refundRequests/errorCopy";
 import { NOTIFICATION_TEMPLATES, type TemplateFacts } from "../../../supabase/functions/_shared/notification-templates";
 import { noticeInSpanish } from "../../../supabase/functions/_shared/noticeEs";
@@ -165,6 +170,7 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+  __resetLangForTests();
   mocks.dispute = null;
   mocks.job = {};
   mocks.claim = null;
@@ -266,6 +272,10 @@ describe("fix queue 12-03 Q4-73", () => {
     wrap(<DisputeDialog jobId="job-1" side="helper" open onClose={vi.fn()} onDisputed={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Report a problem" })).toBeTruthy();
     expect(screen.queryByText("Something's not right")).toBeNull();
+    // FTU-0527: the Helpr's "Report a problem" says it becomes a dispute, and the button no longer claims support takes it now.
+    expect(screen.getByText(/^This opens a dispute on the job\./)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Open dispute" })).toBeTruthy();
+    expect(screen.queryByText("Send to Helpr support")).toBeNull();
     cleanup();
     wrap(<DisputeDialog jobId="job-1" side="customer" open onClose={vi.fn()} onDisputed={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Dispute this job" })).toBeTruthy();
@@ -291,14 +301,46 @@ describe("fix queue 12-03 Q4-73", () => {
 
   it("JOB-476 filing says what can come back, and a whole-price refund reads Refunded with the card-cost line", () => {
     wrap(<DisputeDialog jobId="job-1" side="customer" open onClose={vi.fn()} onDisputed={vi.fn()} />);
-    expect(screen.getByText("Our team can refund some or all of the job price. The card cost isn't refunded.")).toBeTruthy();
+    expect(screen.getByText("Our team can refund some or all of the job price. The card cost, and a first job's one-time setup fee, aren't refunded.")).toBeTruthy();
     cleanup();
     expect(outcomeHeadline("poster", { poster: 1, helper: 0 }, true)).toBe("Refunded");
     const dispute = { status: "decided", decided_by: "a", execution_status: "executed", execution_helper_cents: 0, execution_refund_cents: 7612 };
-    render(<DisputeDecisionCard dispute={dispute} side="poster" headline={outcomeHeadline("poster", { poster: 1 })} executed closeReason={null} decisionText="Not done" />);
+    const card = (setupFeeKept: boolean | null) =>
+      render(<DisputeDecisionCard dispute={dispute} side="poster" headline={outcomeHeadline("poster", { poster: 1 })} executed closeReason={null} decisionText="Not done" setupFeeKept={setupFeeKept} />);
+    card(false);
     expect(screen.getByText("Refunded")).toBeTruthy();
     expect(screen.getByText(REFUNDED_NOTE)).toBeTruthy();
     expect(screen.queryByText("Full refund")).toBeNull();
+    cleanup();
+    // A first job kept its one-time setup fee too (execute-dispute-split's setupFeeKeptCents): never "everything except the card cost".
+    card(true);
+    expect(screen.getByText(REFUNDED_NOTE_SETUP_FEE)).toBeTruthy();
+    expect(screen.queryByText(REFUNDED_NOTE)).toBeNull();
+    cleanup();
+    // Not known: no line, rather than a guess.
+    card(null);
+    expect(screen.getByText("Refunded")).toBeTruthy();
+    expect(screen.queryByText(REFUNDED_NOTE)).toBeNull();
+    expect(screen.queryByText(REFUNDED_NOTE_SETUP_FEE)).toBeNull();
+  });
+
+  it("JOB-476 the timeline reads the job's onboarding_fee_amount: a first job's refund names the kept setup fee", async () => {
+    const decided = {
+      id: "d1", job_id: "job-1", opener_id: "p", reason: "Not finished", evidence_urls: [], status: "decided", created_at: ago(80),
+      decided_at: ago(2), decided_by: "a", decision_text: "Not done", payout_split: { poster: 1, helper: 0 },
+      execution_status: "executed", execution_helper_cents: 0, execution_refund_cents: 9600,
+    };
+    mocks.dispute = decided;
+    mocks.job = { dispute_status: "resolved", onboarding_fee_amount: 2 };
+    wrap(<DisputeTimelineDialog jobId="job-1" jobTitle="Fix the fence" userId="p" open onClose={vi.fn()} onUpdated={vi.fn()} />);
+    expect(await screen.findByText(REFUNDED_NOTE_SETUP_FEE)).toBeTruthy();
+    expect(screen.queryByText(REFUNDED_NOTE)).toBeNull();
+    cleanup();
+    mocks.dispute = decided;
+    mocks.job = { dispute_status: "resolved", onboarding_fee_amount: null };
+    wrap(<DisputeTimelineDialog jobId="job-1" jobTitle="Fix the fence" userId="p" open onClose={vi.fn()} onUpdated={vi.fn()} />);
+    expect(await screen.findByText(REFUNDED_NOTE)).toBeTruthy();
+    expect(screen.queryByText(REFUNDED_NOTE_SETUP_FEE)).toBeNull();
   });
 
   it("JOB-471 an open dispute reads Dispute open with the settle-by line, an escalated one Our team is deciding, and the tracker says Our team decides", async () => {
@@ -321,7 +363,39 @@ describe("fix queue 12-03 Q4-73", () => {
     expect(screen.queryByText(/You both have until/)).toBeNull();
 
     const step = readFileSync(resolve(ROOT, "src/pages/posts/postedJobCard/steps/DisputedStep.tsx"), "utf8");
-    expect(step).toMatch(/\? "With our team to decide"[\s\S]{0,120}: "Dispute open"\}/);
+    expect(step).toMatch(/\? t\("jw\.dispute\.posterWithTeam"\)[\s\S]{0,120}: t\("jw\.dispute\.openTitle"\)\}/);
+    expect(enJobWorking["jw.dispute.posterWithTeam"]).toBe("With our team to decide");
+    expect(enJobWorking["jw.dispute.openTitle"]).toBe("Dispute open");
     expect(step).not.toContain("Dispute under review");
+  });
+
+  it("JOB-471 the new dispute words are in English and Spanish, and a Spanish reader gets them with a Spanish clock", async () => {
+    const keys = [
+      "jw.dispute.titleHelpr", "jw.dispute.titlePoster", "jw.dispute.posterLede", "jw.dispute.helprOpensDispute", "jw.dispute.openDispute",
+      "jw.dispute.posterRefundBullet", "jw.dispute.refunded", "jw.dispute.refundedNote", "jw.dispute.refundedNoteSetupFee",
+      "jw.dispute.openTitle", "jw.dispute.decidingTitle", "jw.dispute.settleBy", "jw.dispute.trackDecides", "jw.dispute.posterWithTeam",
+      "jw.dispute.openedFromGuarantee", "jw.cx.midJobDescription",
+    ] as const;
+    for (const k of keys) {
+      expect(enJobWorking[k], k).toBeTruthy();
+      expect(esJobWorking[k], k).toBeTruthy();
+      expect(esJobWorking[k], k).not.toBe(enJobWorking[k]);
+    }
+    expect(enJobWorking["jw.dispute.refundedNote"]).toBe(REFUNDED_NOTE);
+    expect(enJobWorking["jw.dispute.refundedNoteSetupFee"]).toBe(REFUNDED_NOTE_SETUP_FEE);
+
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    const deadline = new Date(NOW + 24 * 3_600_000).toISOString();
+    mocks.dispute = { id: "d1", job_id: "job-1", opener_id: "p", reason: "Not finished", evidence_urls: [], status: "open", created_at: ago(2), decided_at: null };
+    mocks.job = { dispute_status: "open", dispute_deadline: deadline };
+    wrap(<DisputeTimelineDialog jobId="job-1" jobTitle="Fix the fence" userId="p" open onClose={vi.fn()} onUpdated={vi.fn()} />);
+    expect(await screen.findByRole("heading", { name: esJobWorking["jw.dispute.openTitle"] })).toBeTruthy();
+    const esClock = new Date(deadline).toLocaleString("es-US", { weekday: "short", hour: "numeric", minute: "2-digit" });
+    expect(screen.getByText(esJobWorking["jw.dispute.settleBy"].replace("{time}", esClock))).toBeTruthy();
+    expect(screen.getByText(esJobWorking["jw.dispute.trackDecides"])).toBeTruthy();
+    cleanup();
+    wrap(<DisputeDialog jobId="job-1" side="helper" open onClose={vi.fn()} onDisputed={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: esJobWorking["jw.dispute.titleHelpr"] })).toBeTruthy();
+    expect(screen.getByRole("button", { name: esJobWorking["jw.dispute.openDispute"] })).toBeTruthy();
   });
 });

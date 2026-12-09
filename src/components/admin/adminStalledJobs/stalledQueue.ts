@@ -137,4 +137,6 @@ export const STALLED_NO_MONEY_NOTE =
   "so the poster can approve it, or you can from the approval list below if the poster doesn't answer. " +
   // JOB-563: the stuck job itself can now be paid, from its Jobs detail (never from this screen).
   "If the work was clearly done, open the job in Jobs and tap Pay the Helpr. " +
-  "Marking one reviewed only records that a person looked.";
+  "Marking one reviewed only records that a person looked. " +
+  // JOB-563 review: create-payment pays a reviewed flag too, so Mark reviewed never ends the way to pay the Helpr.
+  "You can still pay the Helpr from Jobs after that.";

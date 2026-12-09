@@ -3,13 +3,15 @@
  * (in progress, past its end, NEITHER side marked it done, escalated by the stalled-completion sweep) had no admin
  * path that paid the Helpr. release forPoster needed the Helpr's done and an approval escalation; admin_release_dispute
  * needs a dispute. create-payment release now takes forPoster + stalled: allowed only while the job's
- * job_completion_nudges row is escalated and unresolved, solo jobs, never an admin on the job, audited as
+ * job_completion_nudges row is escalated (open, or already closed with Mark reviewed: review follow-up), solo jobs, never an admin on the job, audited as
  * approve_for_poster_stalled, and the job comes off the Stuck Jobs list in the same request.
  *
  * Runs the REAL create-payment through the edge harness.
  *
  * @mutate supabase/functions/create-payment/index.ts | helperDone = isHelper \|\| posterFinishes \|\| stalledPay ? true : !!job.helper_completed_at; | helperDone = isHelper \|\| posterFinishes ? true : !!job.helper_completed_at;
- * @mutate supabase/functions/create-payment/index.ts | if (!nudge \|\| !nudge.escalated_at \|\| nudge.resolved_at != null) { | if (false) {
+ * @mutate supabase/functions/create-payment/index.ts | if (!nudge \|\| !nudge.escalated_at) { | if (false) {
+ * @mutate supabase/functions/create-payment/index.ts | if (!nudge \|\| !nudge.escalated_at) { | if (!nudge \|\| !nudge.escalated_at \|\| nudge.resolved_at != null) {
+ * @mutate supabase/functions/create-payment/index.ts | stalledFlagAlreadyReviewed = nudge.resolved_at != null; | stalledFlagAlreadyReviewed = false;
  * @mutate supabase/functions/create-payment/index.ts | if (job.is_group_job === true \|\| !job.helper_id) { | if (false) {
  * @mutate supabase/functions/create-payment/index.ts | action: "approve_for_poster_stalled", | action: "approve_for_poster",
  */
@@ -109,12 +111,47 @@ describe("Q1-01 JOB-563: an admin can pay the Helpr on a stuck job", () => {
     expect(jobWrites()).toHaveLength(0);
   });
 
-  it("JOB-563: refuses a job that is not on the Stuck Jobs list (no row, not escalated, or already reviewed)", async () => {
-    for (const flag of [null, { ...OPEN_FLAG, escalated_at: null }, { ...OPEN_FLAG, resolved_at: longAgo }]) {
+  it("JOB-563: refuses a job the sweep never put on the Stuck Jobs list (no row, or never escalated)", async () => {
+    for (const flag of [null, { ...OPEN_FLAG, escalated_at: null }, { ...OPEN_FLAG, escalated_at: null, resolved_at: longAgo }]) {
       resetSupabaseMock();
       asAdmin(stuckRow(), flag);
       const { out } = await pay();
       expect(String(out.error)).toMatch(/isn't waiting on the Stuck Jobs list/);
+      expect(jobWrites()).toHaveLength(0);
+    }
+  });
+
+  it("JOB-563 review: a flag an admin already marked reviewed still pays, keeps its reviewer, and pages nobody", async () => {
+    // resolve_stalled_job_flag (Mark reviewed) moves no money and the sweep escalates a job only once, so refusing a
+    // reviewed flag left the Helpr with no way to be paid while the money sat held.
+    const reviewedBy = "admin-2";
+    asAdmin(stuckRow(), { ...OPEN_FLAG, resolved_at: longAgo, resolved_by: reviewedBy });
+    const { res, out } = await pay();
+    expect(res.status).toBe(200);
+    expect(out.bothDone).toBe(true);
+    const update = jobWrites().find((w) => w.op === "update");
+    expect((update?.payload as Record<string, unknown>).payment_status).toBe("payout_pending");
+    // The double-pay pins are the release write's own, not resolved_at.
+    expect(update?.filters).toContainEqual({ op: "eq", column: "payment_status", value: "escrow" });
+    expect(update?.filters).toContainEqual({ op: "eq", column: "status", value: "in_progress" });
+    // Already off the list: no second resolve write (it would match nothing), so no false "stayed on the list" alert.
+    expect(scenario.writes.some((w) => w.table === "job_completion_nudges")).toBe(false);
+    expect(scenario.writes.some((w) => w.table === "job_approval_escalations")).toBe(false);
+    const audit = scenario.writes.find((w) => w.table === "admin_audit_log");
+    expect(audit?.payload).toMatchObject({ admin_id: ADMIN.id, action: "approve_for_poster_stalled", target_id: "job-1" });
+  });
+
+  it("JOB-563 review: a reviewed flag on a job someone already paid or marked done is still refused", async () => {
+    const reviewed = { ...OPEN_FLAG, resolved_at: longAgo };
+    const cases: [Record<string, unknown>, RegExp][] = [
+      [{ status: "completed", payment_status: "payout_pending", poster_completed_at: longAgo }, /isn't in progress anymore/],
+      [{ helper_completed_at: longAgo }, /already marked this job done/],
+    ];
+    for (const [over, msg] of cases) {
+      resetSupabaseMock();
+      asAdmin(stuckRow(over), reviewed);
+      const { out } = await pay();
+      expect(String(out.error), JSON.stringify(over)).toMatch(msg);
       expect(jobWrites()).toHaveLength(0);
     }
   });

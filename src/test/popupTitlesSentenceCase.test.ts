@@ -257,7 +257,9 @@ describe("every pop-up title is sentence case", () => {
     // this job", was "Something's not right"); the dispute timeline's "Under review" became "Dispute open" / "Our team
     // is deciding"; and the Helpr's new escalate confirm, "Ask Helpr support to decide?" (useHelperEscalateDispute's
     // BrandConfirmDialog, t("jw.dispute.askSupportTitle")).
-    expect(all.length).toBe(275);
+    // 276 (train integrate 12-9): train/ftux-1203 read 273 by the time Q4-73 landed (one more title added on the
+    // train without a bump), so Q4-73's +3 makes 276.
+    expect(all.length).toBe(276);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

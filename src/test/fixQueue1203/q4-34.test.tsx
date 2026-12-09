@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |         IF public.declutter_end_line_across_block(r.id) THEN |         IF false THEN
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |       ELSIF v_line.swap_id IS NULL AND EXISTS (SELECT 1 FROM public.user_blocks b |       ELSIF EXISTS (SELECT 1 FROM public.user_blocks b
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CASE WHEN r.side = 'buyer' THEN 'the seller' ELSE 'the buyer' END); | 'A neighbor');
- * @mutate supabase/functions/_shared/noticeEs.ts |   ['Leave the seller a review for "{q}". Reviews close 14 days after the handover.', 'Déjele una reseña al vendedor por "{q}". Las reseñas se cierran 14 días después de la entrega.'],\n |
+ * @mutate supabase/functions/_shared/noticeEs.ts | .replace(/\ba el (comprador\|vendedor)\b/g, "al $1") | .replace(/\ba el (comprador\|vendedor)\b/g, "a el $1")
  * @mutate src/components/BlockUserDialog.tsx |                 <BlockWaitingSales open={open} otherId={blockedUserId} otherName={blockedUserName} /> | {null}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -59,7 +59,7 @@ describe("Waiting (board 83)", () => {
     const w = deriveWaiting([], {}, [{ ...app({}, { id: "o1", status: "open" }), posterName: "Travis Boudreaux" }]);
     expect(w?.label).toBe("Waiting on Travis");
     expect(w?.title).toBe("You applied · Mow the lawn");
-    expect(w?.detail).toBe("Travis hasn't replied yet");
+    expect(w?.detail).toBe("Waiting for Travis to pick a Helpr");
   });
 
   it("an open job of mine with no applicants waits on Helprs, in the card's own words", () => {
@@ -95,7 +95,7 @@ describe("the poster's Home lines name their Helpr", () => {
 // A3-83 (audit 11-01): at "Yusef marked it done" Home showed the job in Live now AND Next up, both "Open job",
 // and neither said what to do. Live now steps aside once the work is submitted; Next up's button names the step.
 // @mutate src/pages/home/homeDashboard/nextUpStates.ts | j.status === "in_progress" && !submissionAwaitingPoster(j) && !jobIsOverdue(j) && !continueDayAhead( | j.status === "in_progress" && !jobIsOverdue(j) && !continueDayAhead(
-// @mutate src/pages/home/homeDashboard/needsYouTodos.ts | POSTER_REVIEW_STEPS.has(line.id) ? tr("todo.reviewWork") : tr("todo.openJob") | tr("todo.openJob")
+// @mutate src/pages/home/homeDashboard/needsYouTodos.ts | POSTER_REVIEW_STEPS.has(line.id) ? tr("todo.reviewWork") : line.id === "guarantee_check" | line.id === "guarantee_check"
 describe("done-approve: one row, and it says what to do (A3-83)", () => {
   const submitted = { id: "d1", status: "in_progress", helper_id: "h", helper_confirmed_at: "t", poster_confirmed_arrival_at: "t", helper_completed_at: "2026-11-01T15:00:00Z" } as const;
   it("a job the Helpr marked done is not Live now; one sent back for a fix still is", () => {

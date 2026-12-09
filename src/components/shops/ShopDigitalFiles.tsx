@@ -21,8 +21,12 @@ import {
   removeDigitalFile,
   uploadDigitalFile,
 } from "@/lib/shops/digitalFiles";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enShopEdit";
 
 export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
+  useLanguage(); // SHO-049: draws again in the member's language when it changes (sed.ie.*)
   const qc = useQueryClient();
   const key = ["shops", "digital-files", itemId];
   const files = useQuery({ queryKey: key, queryFn: () => fetchMyDigitalFiles(itemId) });
@@ -30,7 +34,7 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
 
   const add = useMutation({
     mutationFn: (f: File) => uploadDigitalFile(itemId, f),
-    onSuccess: () => toast("File added."),
+    onSuccess: () => toast(wordInLang("sed.ie.fileAdded", "File added.")),
     onError: (err) => toast.error(shopsErrorMessage(err)),
     onSettled: refresh,
   });
@@ -43,7 +47,7 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
   // "Try again" (check it again) and Remove, instead of hidden.
   const retry = useMutation({
     mutationFn: (fileId: string) => confirmDigitalFile(fileId),
-    onSuccess: () => toast("File added."),
+    onSuccess: () => toast(wordInLang("sed.ie.fileAdded", "File added.")),
     onError: (err) => toast.error(shopsErrorMessage(err)),
     onSettled: refresh,
   });
@@ -59,18 +63,18 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
 
   return (
     <section className="space-y-2" aria-labelledby="item-digital-files" data-testid="shop-digital-files">
-      <h4 id="item-digital-files" className="text-ds-13 font-medium">Files buyers download (1 to {DIGITAL_MAX_FILES})</h4>
+      <h4 id="item-digital-files" className="text-ds-13 font-medium">{wordInLang("sed.ie.filesTitle", `Files buyers download (1 to ${DIGITAL_MAX_FILES})`, { max: DIGITAL_MAX_FILES })}</h4>
       <p className="text-ds-11 text-muted-foreground">
-        PDF, ZIP, PNG or JPG, up to 100 MB each. A ZIP can't hold programs, web pages, SVG files or other ZIP files.
-        Buyers can download them as soon as they pay, for as long as they have
-        an account. Your photos above are the preview; the files stay private. You're paid 72 hours after each sale,
-        unless the buyer reports a problem with the file.
+        {wordInLang(
+          "sed.ie.filesBody",
+          "PDF, ZIP, PNG or JPG, up to 100 MB each. A ZIP can't hold programs, web pages, SVG files or other ZIP files. Buyers can download them as soon as they pay, for as long as they have an account. Your photos above are the preview; the files stay private. You're paid 72 hours after each sale, unless the buyer reports a problem with the file.",
+        )}
       </p>
       {files.isError && (
         <div role="alert" className="space-y-1">
           <ReportErrorScreen source="ShopDigitalFiles.list" title="We couldn't load your files." />
-          <p className="text-ds-13 text-destructive-ink">We couldn't load your files.</p>
-          <Button type="button" size="sm" variant="outline" onClick={() => void files.refetch()}>Try again</Button>
+          <p className="text-ds-13 text-destructive-ink">{wordInLang("sed.ie.filesLoadFailed", "We couldn't load your files.")}</p>
+          <Button type="button" size="sm" variant="outline" onClick={() => void files.refetch()}>{wordInLang("sed.tryAgain", "Try again")}</Button>
         </div>
       )}
       {list.length > 0 && (
@@ -83,19 +87,19 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
                 <>
                   <span className="text-ds-11 text-muted-foreground">{fileSizeLabel(f.byte_size)}</span>
                   <Button type="button" size="sm" variant="ghost" disabled={open.isPending} onClick={() => open.mutate(f.id)}>
-                    Open
+                    {wordInLang("sed.ie.openFile", "Open")}
                   </Button>
                 </>
               ) : (
                 <>
-                  <span className="text-ds-11 text-muted-foreground" data-testid="shop-digital-file-waiting">Not checked yet</span>
-                  <Button type="button" size="sm" variant="ghost" disabled={busy} aria-label={`Check ${f.file_name}`} onClick={() => retry.mutate(f.id)}>
-                    Check it
+                  <span className="text-ds-11 text-muted-foreground" data-testid="shop-digital-file-waiting">{wordInLang("sed.ie.notChecked", "Not checked yet")}</span>
+                  <Button type="button" size="sm" variant="ghost" disabled={busy} aria-label={wordInLang("sed.ie.checkName", `Check ${f.file_name}`, { name: f.file_name })} onClick={() => retry.mutate(f.id)}>
+                    {wordInLang("sed.ie.checkIt", "Check it")}
                   </Button>
                 </>
               )}
-              <Button type="button" size="sm" variant="outline" disabled={busy} aria-label={`Remove ${f.file_name}`} onClick={() => remove.mutate(f.id)}>
-                Remove
+              <Button type="button" size="sm" variant="outline" disabled={busy} aria-label={wordInLang("sed.parishRemove", `Remove ${f.file_name}`, { name: f.file_name })} onClick={() => remove.mutate(f.id)}>
+                {wordInLang("sed.remove", "Remove")}
               </Button>
             </li>
           ))}
@@ -103,7 +107,7 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
       )}
       {!full && (
         <label className="inline-flex">
-          <span className="sr-only">Add a file</span>
+          <span className="sr-only">{wordInLang("sed.ie.addFile", "Add a file")}</span>
           <HiddenFileInput
             peer
             accept={DIGITAL_FILE_ACCEPT}
@@ -116,14 +120,14 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
           />
           {/* S2-012: keyboard focus shows on the visible control (peer ring). */}
           <span className="inline-flex h-11 cursor-pointer items-center rounded-md border border-input bg-background px-3 text-ds-13 peer-focus-visible:ring-2 peer-focus-visible:ring-ring" aria-hidden>
-            {add.isPending ? "Uploading…" : "Add a file"}
+            {add.isPending ? wordInLang("sed.ie.uploading", "Uploading…") : wordInLang("sed.ie.addFile", "Add a file")}
           </span>
         </label>
       )}
       {/* SHO-379: a 100 MB upload on a phone takes a while; say which file and to keep the page open. */}
       {add.isPending && add.variables && (
         <p role="status" className="text-ds-11 text-muted-foreground" data-testid="shop-digital-uploading">
-          Uploading {add.variables.name}… keep this page open.
+          {wordInLang("sed.ie.uploadingName", `Uploading ${add.variables.name}… keep this page open.`, { name: add.variables.name })}
         </p>
       )}
     </section>

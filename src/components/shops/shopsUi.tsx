@@ -47,7 +47,7 @@ export function shopCategoryWord(slug: string, english: string): string {
 
 export function categoryLabel(categories: ShopCategory[] | undefined, slug: string): string {
   const found = categories?.find((c) => c.slug === slug);
-  return found ? shopCategoryWord(found.slug, found.label) : shopCategoryWord("other", "Other");
+  return found ? shopCategoryWord(found.slug, found.label) : wordInLang("shb.cat.other", "Other");
 }
 
 /**
@@ -156,6 +156,7 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
    */
   allowOpenOrders?: boolean;
 }) {
+  const { t: tr } = useLanguage(); // SHO-049: the screen reader's loading line in the member's language
   const enabled = useFeature("shops");
   // SHO-006: a switch read that failed (after its retry) is "couldn't check", never "Coming soon".
   const { failed, tryAgain } = useFeatureStatus("shops");
@@ -181,7 +182,7 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
   if (skeleton) return <>{skeleton}</>;
   return (
     <AppPage title={title} backTo={backTo}>
-      <p className="sr-only" role="status">Loading</p>
+      <p className="sr-only" role="status">{tr("shb.loadingMore")}</p>
     </AppPage>
   );
 }
@@ -312,18 +313,25 @@ export function ShopUnavailable({ body, title }: { body?: string; title?: string
   // visitor met a login wall. They get Browse Declutter and Go home; a member with Shops open keeps Browse shops.
   const { user } = useAuthReady();
   const shopsOpen = useFeature("shops");
+  const member = !!user && shopsOpen;
   return (
     <div className="flex" role="alert">
       <EmptyState
         variant="inline"
         icon={Store}
         title={title ?? tr("shb.un.title")}
-        body={sameAsTitle ? tr("shb.un.body") : body}
+        // Q3-47 (V-445): "Find another local shop" only where the button goes to Shops; a visitor's button can't.
+        body={sameAsTitle ? tr(member ? "shb.un.body" : "shb.un.bodyGuest") : body}
         action={
-          user && shopsOpen ? (
-            <Button asChild variant="primary" size="lg" className="rounded-full px-8">
-              <Link to="/shops">{tr("shb.un.browseShops")}</Link>
-            </Button>
+          member ? (
+            <div className="flex flex-col items-center gap-3 w-full" data-shop-unavailable-member="">
+              <Button asChild variant="primary" size="lg" className="w-full max-w-[280px] rounded-full">
+                <Link to="/shops">{tr("shb.un.browseShops")}</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm" className="rounded-full">
+                <Link to="/">{tr("shb.un.goHome")}</Link>
+              </Button>
+            </div>
           ) : (
             <div className="flex flex-col items-center gap-3 w-full" data-shop-unavailable-guest="">
               <Button asChild variant="primary" size="lg" className="w-full max-w-[280px] rounded-full">

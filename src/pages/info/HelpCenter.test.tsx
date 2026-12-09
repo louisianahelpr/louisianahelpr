@@ -23,8 +23,14 @@ vi.mock("@/integrations/supabase/client", () => ({
 const feature = vi.hoisted(() => ({ shipping: false }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter_shipping" && feature.shipping }));
 
+// V-640 (Q3-10): a guest sees Getting started open. These tests read the page as a member (every topic closed) unless
+// a test signs out; src/test/fixQueue1203/q3-10.test.tsx covers the guest.
+const auth = vi.hoisted(() => ({ user: { id: "member-1" } as { id: string } | null, isReady: true }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => auth }));
+
 // jsdom has no layout, so scrollIntoView is not implemented on the prototype.
 beforeEach(() => {
+  auth.user = { id: "member-1" };
   feature.shipping = false;
   Element.prototype.scrollIntoView = vi.fn();
   window.history.replaceState({}, "", "/help");
@@ -56,7 +62,7 @@ describe("/help answers keep a reading measure (F033)", () => {
 // F034 (owner UI audit 11-09; owner decided 11-09 to ADD the search back, reversing the 2026-08-22 removal):
 // "Search help" at the top filters the questions as you type.
 // @mutate src/pages/info/HelpCenter.tsx |         return terms.every((forms) => forms.some((w) => text.includes(w))); |         return true;
-// @mutate src/pages/info/HelpCenter.tsx |   const open = searching \|\| manualOpen \|\| (targeted && !dismissed); |   const open = manualOpen \|\| (targeted && !dismissed);
+// @mutate src/pages/info/HelpCenter.tsx |   const open = searching \|\| (manualOpen ?? defaultOpen) \|\| (targeted && !dismissed); |   const open = (manualOpen ?? defaultOpen) \|\| (targeted && !dismissed);
 // @mutate src/pages/info/HelpCenter.tsx |   const sections = filterFaqSections(allSections, query); |   const sections = allSections;
 describe("/help search (F034)", () => {
   it("filters questions by every word typed, across question, answer and topic; empty returns all", () => {
@@ -126,12 +132,18 @@ describe("/help offers one unambiguous way to reach a person", () => {
 });
 
 describe("/help FAQ anchors are real destinations", () => {
-  it("every section is collapsed on a plain visit", () => {
-    renderHelp();
+  it("every section is collapsed on a member's plain visit; a guest sees only Getting started open", () => {
+    const member = renderHelp();
     for (const b of screen.getAllByRole("button", { expanded: false })) {
       expect(b.getAttribute("aria-expanded")).toBe("false");
     }
     expect(screen.queryAllByRole("button", { expanded: true })).toHaveLength(0);
+    member.unmount();
+    auth.user = null;
+    renderHelp();
+    const open = screen.queryAllByRole("button", { expanded: true });
+    expect(open).toHaveLength(1);
+    expect(open[0].getAttribute("aria-controls")).toBe("faq-panel-getting-started");
   });
 
   it("stamps an id for every topic", () => {
@@ -289,7 +301,7 @@ describe("/help dispute answer matches the cards (VN-28)", () => {
 // Proof this guard can fail: /help#faq-<topic> is a real destination — the shape
 // a support reply pastes. Dropping the `targeted` term leaves the anchor inert:
 // the page loads with every section shut and nothing scrolled to.
-// @mutate src/pages/info/HelpCenter.tsx | const open = searching \|\| manualOpen \|\| (targeted && !dismissed); | const open = searching \|\| manualOpen;
+// @mutate src/pages/info/HelpCenter.tsx | const open = searching \|\| (manualOpen ?? defaultOpen) \|\| (targeted && !dismissed); | const open = searching \|\| (manualOpen ?? defaultOpen);
 
 // Q2259 S8: the shipping answers show only where declutter_shipping is on; elsewhere "Shipping isn't offered." stays.
 // @mutate src/pages/info/HelpCenter.tsx | : withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel); | : withSetupFeeAmount(FAQ_SECTIONS, setupFeeLabel);

@@ -80,6 +80,10 @@ function helprSide(job: Job, lineId: string): string {
 const HOUR = 3_600_000;
 /** A3-83: the poster's step when the Helpr marked it done (or fixed what was asked): its Next up button is todo.reviewWork. */
 const POSTER_REVIEW_STEPS = new Set(["approve", "revision_fixed"]);
+/** JOB-457 (fix queue 12-03 Q3-27): a Helpr Guarantee request's lines. The task is the card's own sentence (with its
+ *  answer-by), the button names the step, and it opens the job at its Guarantee panel. */
+const GUARANTEE_LINES = new Set(["guarantee_check", "guarantee_answer", "guarantee_fix"]);
+const guaranteeTo = (jobId: string) => `/jobs/${jobId}#guarantee`;
 
 /** Spec v2 §5.2 tier 2: someone is waiting on the member (applicants, an offer, an order, a finished job). */
 const POSTER_SOMEONE_WAITING = new Set(["applicants", "approve", "revision_fixed", "confirm_arrival"]);
@@ -123,6 +127,8 @@ export function withTodoBy(task: string, line: Pick<JobStatusLine, "deadline" | 
  */
 export function todoTask(job: Job, viewer: "poster" | "helpr", line: JobStatusLine, now: number, o: { pendingApplicants?: number; application?: string | null } = {}, helperNames: Readonly<Record<string, string>> = {}): string {
   // V-077: the poster's arrival and approve steps name the Helpr and the job (namedPosterTask below).
+  // JOB-457: a Guarantee request is no tracker step; the card's sentence already says what and by when.
+  if (GUARANTEE_LINES.has(line.id)) return line.detail;
   const named = viewer === "poster" ? namedPosterTask(job, line.id, helperNames, line.deadline, now) : null;
   if (named) return named;
   const progress = jobProgress(job, { viewer, now: new Date(now), pendingApplicants: o.pendingApplicants, application: o.application });
@@ -236,9 +242,9 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         meta: `${j.helper_id ? tr("todo.youHired") : tr("todo.youPosted")} · ${j.title}`,
         // "Open job" opens THE job (audit #12, 2026-10-21); the applicant
         // review still lands on the Posted list where applicants are handled.
-        to: n > 0 ? `/jobs?tab=posted&filter=needs_you` : `/jobs/${j.id}`,
+        to: n > 0 ? `/jobs?tab=posted&filter=needs_you` : GUARANTEE_LINES.has(line.id) ? guaranteeTo(j.id) : `/jobs/${j.id}`,
         // A3-83: the approve step is named on its button ("Review work", the job page's approve section).
-        action: n > 0 ? tr("todo.seeApplicants") : POSTER_REVIEW_STEPS.has(line.id) ? tr("todo.reviewWork") : tr("todo.openJob"),
+        action: n > 0 ? tr("todo.seeApplicants") : POSTER_REVIEW_STEPS.has(line.id) ? tr("todo.reviewWork") : line.id === "guarantee_check" ? tr("todo.guaranteeCheck") : tr("todo.openJob"),
       },
     });
   }
@@ -259,7 +265,9 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         // member's steps are on the roster), instead of "Open job" and a second tap on the page.
         ...(line.id === "on_the_way" && !a.job!.is_group_job && !cd[a.job!.id]
           ? { to: `/jobs?tab=working&job=${encodeURIComponent(a.job!.id)}&open=1`, action: tr("todo.arrived"), helperStep: { jobId: a.job!.id, key: "arrived" as const } }
-          : { to: `/jobs/${a.job!.id}`, action: tr("todo.openJob") }),
+          : GUARANTEE_LINES.has(line.id)
+            ? { to: guaranteeTo(a.job!.id), action: line.id === "guarantee_answer" ? tr("todo.guaranteeAnswer") : tr("todo.openJob") }
+            : { to: `/jobs/${a.job!.id}`, action: tr("todo.openJob") }),
       },
     });
   }

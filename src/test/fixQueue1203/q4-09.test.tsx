@@ -354,7 +354,7 @@ describe("fix queue 12-3 Q4-09", () => {
       </QueryClientProvider>,
     );
     expect(screen.getByRole("heading", { name: "Password" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Email me a password reset link" })).toHaveTextContent("Reset");
+    expect(screen.getByRole("button", { name: "Email me a password reset link" })).toHaveTextContent("Change password"); // V-402 (Q4-07): the pill says what it does.
     expect(screen.getByText("Reset via secure email link.")).toBeInTheDocument();
     const pwRow = screen.getByText("Email and password").closest("li")!;
     expect(pwRow.textContent).toContain("Connected");

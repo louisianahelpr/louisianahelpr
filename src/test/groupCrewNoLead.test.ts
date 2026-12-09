@@ -95,7 +95,6 @@ const SINGLE_HELPER_ONLY: Record<string, string> = {
   confirm_job_continue_day: "continue another day (20261101231015): only a day set on a one-Helpr job exists (propose refuses a crew), so helper_id is the one Helpr",
   confirm_job_still_on: "JOB-238 (20261206043000): the day-before confirm; a crew has no lead (Q407), so on a crew job helper_id is NULL, only the poster's side can be stamped and a crew member gets not_your_job, granted nothing",
   report_continue_day_missed: "owner #4 (20261108214605): refuses a group job outright (continue_day_missed_not_live on is_group_job), and a continue day exists only on a one-Helpr job, so helper_id is the one Helpr",
-  get_my_activity_cores: "Activity (20261103231310): applications.helper_id is the caller's OWN application; it returns only the caller's own open continue-another-day rows (SECURITY INVOKER, RLS still applies), so a crew member is granted nothing",
   accept_job_offer: "the single Helpr's Accept (Q1180); it refuses a group job outright (group_job_not_supported), a crew confirms through rpc_group_member_confirm",
   claim_series_dates: "a recurring series is never a group job (20260831200113 constraint); each date has one Helpr",
   can_review_job: "legacy, service_role only; the review gates are enforce_review_validity + the INSERT policy, both roster-aware",

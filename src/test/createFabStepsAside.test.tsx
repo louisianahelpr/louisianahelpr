@@ -67,7 +67,7 @@ describe("1. the floating create pill steps aside while an empty state shows its
 
   it("every empty state that offers the section's create mounts it (inventory)", () => {
     const sites: [string, RegExp][] = [
-      ["src/components/dashboard/EmptyFeedActions.tsx", /<HideSectionCreateFab \/>\s*<EmptyStateActions\s+primary=\{\{ label: "Post a job"/],
+      ["src/components/dashboard/EmptyFeedActions.tsx", /<HideSectionCreateFab \/>\s*<EmptyStateActions\s+primary=\{\{ label: wordInLang\("jh\.empty\.postJob", "Post a job"\)/],
       ["src/components/job-card/ActivityEmptyState.tsx", /\{isPosted && <HideSectionCreateFab \/>\}\{ctaButton\}/],
       ["src/components/declutter/DeclutterBrowseView.tsx", /<HideSectionCreateFab active=\{!guest\} \/>\s*<EmptyStateActions/],
       ["src/components/declutter/DeclutterHomeView.tsx", /action=\{<><HideSectionCreateFab \/><SectionActionPill[^\n]*sectionByKey\("declutter"\)\.add\.path/],
@@ -90,7 +90,7 @@ describe("2. My Jobs, My Shops and My Homes count their to-dos, as My Declutter 
     expect(todos).toContain("id: `a-${a.id}`,");
     const jobs = code("src/pages/jobs/JobsSection.tsx");
     expect(jobs).toContain("const todoFor = { posted: todo.jobsPosted, working: todo.jobsWorking } as const;");
-    expect(jobs).toContain("to: `/jobs?tab=${t.value}`, count: todoFor[t.value] })),");
+    expect(jobs).toContain("to: `/jobs?tab=${t.value}`, count: todoFor[t.value], caption: tr(JOBS_TAB_CAPTIONS[t.value]) })),");
   });
 
   it("Shops: Shop carries my shop's orders waiting for an answer", () => {

@@ -150,6 +150,9 @@ describe("Q341: applicant list and counters share ONE blocked filter", () => {
           // block-filtered poster policy. It only decides whether the category picker shows locked; the
           // server (category_locked_after_applications) refuses the change either way.
           "src/pages/posts/EditJobDialog.tsx",
+          // Fix queue 12-03 Q3-20: the payment return page's head-only count of the poster's applicants to the job just
+          // paid for, read under the same block-filtered poster policy. It only picks "View applicants" vs "See your job".
+          "src/pages/post-job/PaymentWhatsNext.tsx",
       ].sort(),
     );
   });

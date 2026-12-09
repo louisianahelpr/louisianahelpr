@@ -155,18 +155,19 @@ export function SignInMethodsCard() {
                     {removeLabel}
                   </Button>
                 ) : (
-                  // Polish audit 11-27 #70: Connect is a 15px text link like the email's Change, not two outline pills of
-                  // different widths ("Connect Apple" / "Connect Google") beside rows whose "Connected" has no control.
+                  // Fix queue 1203 V-402: the outline pill every row action on this page uses, labelled just "Connect"
+                  // (the Apple or Google name is on the left), so both pills are one width. The aria-label keeps the
+                  // name: "Connect Apple" is what the prod-audit harness never presses (NEVER_PRESS).
                   <Button
                     size="sm"
-                    variant="link"
-                    className="shrink-0 px-0 text-ds-15 font-semibold text-[hsl(var(--bark))]"
+                    variant="outline"
+                    className="shrink-0"
                     data-sign-in-connect={p}
                     disabled={busy !== null}
                     aria-label={t("sim.connectName", { name: NAME[p] })}
                     onClick={() => void connect(p)}
                   >
-                    {busy === p ? t("sim.connecting") : t("sim.connectName", { name: NAME[p] })}
+                    {busy === p ? t("sim.connecting") : t("sim.connect")}
                   </Button>
                 )
               }

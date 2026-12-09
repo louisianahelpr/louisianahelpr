@@ -44,7 +44,7 @@ import { hasExtras } from "@/lib/savedSearches";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { MapToggleButton } from "@/components/dashboard/browseTasksToolbar/MapToggleButton";
 import { ItemCard, firstPhotos } from "./DeclutterItemCard";
-import { DeclutterDeviceNote, DeclutterNearYou, DeclutterSavedNear } from "./DeclutterMilesFrom";
+import { DeclutterAddZip, DeclutterDeviceNote, DeclutterMilesOrigin, DeclutterNearYou, DeclutterSavedNear } from "./DeclutterMilesFrom";
 import { DeclutterActiveFilters } from "./DeclutterActiveFilters";
 import { declutterFilterSections, sortChoices } from "./DeclutterFilterPanel";
 import { DeclutterResultsBar, DeclutterResultsHead } from "./DeclutterResultsBar";
@@ -58,7 +58,7 @@ import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DeclutterBrowseBones, declutterAbo
 import { releaseDeclutterShellForCards } from "./declutterShell";
 import { fetchBundleSellers } from "@/lib/declutter/bundle";
 import { guestSaveHref } from "@/lib/declutter/guestSave";
-import { SELL_START_PATH, wantedAskHref } from "@/lib/declutter/sellChooser";
+import { SELL_FREE_PATH, SELL_START_PATH, wantedAskHref } from "@/lib/declutter/sellChooser";
 import { previewIsTopOfList, readFirstScreenPreview, type FirstScreenAnswer } from "@/lib/declutter/bootPrefetch";
 import { readGuestPreview } from "@/lib/declutter/guestBootPrefetch";
 import { useFirstRowPhotosSettled } from "./firstRowPhotoGate";
@@ -413,7 +413,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
             {/* Owner 11-21 (desktop header): the row keeps the count, then two plain icons: search (opens into the field,
                 and stays open while it holds words) and Filters, which now holds the categories and "Use my location". */}
             <InlineListSearch value={query} onChange={setQuery} label={t("decl.searchItems")} />
-            <FiltersIconButton plain open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
+            {/* V-201: on desktop the sliders carry the word "Filters" (search stays an icon, owner 11-21). */}
+            <FiltersIconButton plain word={t("decl.filters")} open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
             {member && <MapToggleButton visible={mapVisible} onToggle={toggleMap} disabled={items.isError} />}
           </div>
         ),
@@ -492,7 +493,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         )}
         {/* Owner 11-21: "Use my location" is in Filters at every width; here, what it did ("Near you") or, on a computer,
             why it could not (the device's note: denied, timed out). */}
-        {itemsPhase !== "offline-empty" && <><DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} /><DeclutterSavedNear ask={ask} maxMiles={maxMiles} /></>}
+        {itemsPhase !== "offline-empty" && <><DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} /><DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} /></>}
         {desktop && itemsPhase !== "offline-empty" && <DeclutterDeviceNote ask={ask} />}
         {/* Audit 1110 F311: an emoji alone is no search, so every item shows; say why instead of looking like a match. */}
         {wordlessSearch && rows.length > 0 && (
@@ -526,6 +527,10 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
                   <Button type="button" size="sm" className="rounded-full" data-near-search={nearSearch} onClick={() => setQuery(nearSearch!)}>
                     {t("decl.searchInstead", { word: nearSearch ?? "" })}
                   </Button>
+                )}
+                {/* FTU-0711: the free-only empty line says "give something away", so it carries the button for it. */}
+                {filters.freeOnly && filterCount === 1 && !q && !zipSearch && (
+                  <Button type="button" size="sm" className="rounded-full" data-free-give-away="" onClick={() => navigate(SELL_FREE_PATH)}>{t("decl.fv.giveAway")}</Button>
                 )}
                 {searched && (
                   <Button type="button" variant="outline" size="sm" className="rounded-full" data-testid="declutter-clear-search" onClick={() => { setQuery(""); clearAll(); }}>

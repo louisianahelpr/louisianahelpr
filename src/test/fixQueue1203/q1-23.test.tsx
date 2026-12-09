@@ -89,7 +89,7 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
       expect(quickActionFor(row, () => null), title).toBeNull();
     }
     // The panel passes the translated label; both languages have it.
-    expect(code("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"))');
+    expect(code("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"), t("notif.view"))');
     expect(enNotifications["notif.seeApplicants"]).toBe("See applicants");
     expect(esNotifications["notif.seeApplicants"]).toBe("Ver solicitantes");
     expect(code("src/components/notificationPanel/quickActions.ts")).not.toContain('includes("auto-cancel")');

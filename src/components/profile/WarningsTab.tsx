@@ -6,7 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatShortDate, formatTimestamp } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { fetchMyActiveStrikeEnds } from "@/lib/declutter/strikes";
+import { declutterReopensOn, fetchMyActiveStrikeEnds } from "@/lib/declutter/strikes";
+import { strikeNoteForMember } from "@/components/profile/strikeNote";
 
 type Violation = {
   id: string;
@@ -89,8 +90,7 @@ function typeLabel(type: string): string {
  */
 export function memberNote(v: Pick<Violation, "violation_type" | "description">): string | null {
   if (v.violation_type === "low_ratings") return t("acct.lowRatingsBody");
-  const note = (v.description ?? "").replace(/^\s*\[[^\]]*\]\s*/, "").replace(/\s*\(bypass:[^)]*\)\s*$/, "").trim();
-  return note || null;
+  return strikeNoteForMember(v.description);
 }
 
 export function WarningsTab({ violations, loading: violationsLoading, onBack, loadFailed = false, onRetry }: WarningsTabProps) {
@@ -219,7 +219,8 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
             // The rungs come from accountStanding (keys tied to reliabilityLadder.ts), not from here: three surfaces
             // used to hand-type a ladder, and "five strikes is a ban" shipped for weeks after the RPC moved.
             // `nowKey` is the rung the account is ON; `nextKey` is what the one after it costs.
-            if (standing.kind === "suspended") return renderHero(AlertTriangle, "orange", t("acct.suspended"), standing.type ? standingBody(standing) : "", true);
+            // FTU-1630 (Q3-03 review 4): a one-rung ladder (a ban from our team) is not a strike, so no "1 of 1" meter.
+            if (standing.kind === "suspended") return renderHero(AlertTriangle, "orange", t("acct.suspended"), standing.type ? standingBody(standing) : "", standing.of > 1);
             // FTU-0587 (Q3-03 review): ban_status final_warning reads "Final warning", as StrikeBanner does.
             if (standing.kind === "final") return renderHero(AlertTriangle, "amber", t("acct.actFinalWarning"), t("acct.finalBody"), false);
             if (standing.kind === "strike") return renderHero(
@@ -231,7 +232,10 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
             );
             // Design audit area 09 L13: no trailing "Keep it up." (it sat alone on its own line).
             // FTU-1391 (Q3-03): no "0 of 3 strikes" meter for a member in good standing.
-            return renderHero(CheckCircle2, "primary", t("acct.good"), declutterStrikeEnds.length > 0 ? t("acct.goodBodyDeclutter") : t("acct.goodBody"), false);
+            // FTU-0587 (Q3-03 review 2): a row no ladder counts (low ratings, a dismissed or forgiven case) still shows
+            // below, so "No warnings or violations on record" is only for an empty history.
+            return renderHero(CheckCircle2, "primary", t("acct.good"), violations.length > 0 && declutterStrikeEnds.length === 0 ? t("acct.goodBodyHasHistory")
+              : declutterStrikeEnds.length > 0 ? t("acct.goodBodyDeclutter") : t("acct.goodBody"), false);
           })()}
 
           {/* FTU-1389 (Q3-03): a strike or a suspension has a way to ask a person. */}
@@ -261,10 +265,13 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
           {declutterStrikeEnds.length > 0 && (
             <div className="rounded-ds-md liquid-glass p-card space-y-1" data-declutter-strikes={declutterStrikeEnds.length}>
               <p className="font-sans font-semibold text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>
-                {t("acct.declutterStrikes", { n: Math.min(declutterStrikeEnds.length, 3) })}
+                {declutterStrikeEnds.length > 3 ? t("acct.declutterStrikesMany", { n: declutterStrikeEnds.length }) : t("acct.declutterStrikes", { n: declutterStrikeEnds.length })}
               </p>
               <p className="font-sans leading-relaxed text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                {t("acct.declutterStrikeEnds", { day: formatShortDate(declutterStrikeEnds[0]) })}
+                {/* DEC-506 (Q4-34): at 3 or more, the day Declutter opens again, not the next strike's day. */}
+                {declutterStrikeEnds.length >= 3
+                  ? t("acct.declutterOpensOn", { day: formatShortDate(declutterReopensOn(declutterStrikeEnds) ?? declutterStrikeEnds[0]) })
+                  : t("acct.declutterStrikeEnds", { day: formatShortDate(declutterStrikeEnds[0]) })}
               </p>
             </div>
           )}

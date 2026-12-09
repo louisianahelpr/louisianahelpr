@@ -11,30 +11,35 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { READY_TAP_CANCELS, READY_TAP_CANCEL_TEXT, fetchReadyTapCancel, setReadyTapCancel, type ReadyTapCancel } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { shopWords } from "@/lib/shops/shopWords";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 export default function ReadyTapCancelPicker({ shopId }: { shopId: string }) {
   const qc = useQueryClient();
+  // SHO-511: the setting and its choices in the shop owner's language.
+  const { t } = useLanguage();
   const choice = useQuery({ queryKey: ["shops", "ready-tap-cancel", shopId], queryFn: () => fetchReadyTapCancel(shopId) });
   const save = useMutation({
     mutationFn: (c: ReadyTapCancel) => setReadyTapCancel(c),
     onSuccess: () => {
-      toast.success("Saved. New orders use it.");
+      toast.success(t("shb.set.tapSaved"));
       void qc.invalidateQueries({ queryKey: ["shops", "ready-tap-cancel", shopId] });
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
   return (
     <div className="space-y-2" aria-labelledby="shop-ready-tap-cancel">
-      <h3 id="shop-ready-tap-cancel" className="text-ds-13 font-semibold">If you mark an order ready early</h3>
-      <p className="text-ds-11 text-muted-foreground">What marking an order ready before its ready date does to the buyer's refund time. Buyers read it before they pay.</p>
+      <h3 id="shop-ready-tap-cancel" className="text-ds-13 font-semibold">{t("shb.set.tapTitle")}</h3>
+      <p className="text-ds-11 text-muted-foreground">{t("shb.set.tapSub")}</p>
       {choice.isLoading ? (
         <Skeleton className="h-20 w-full rounded-2xl" />
       ) : choice.isError ? (
-        <ErrorState variant="inline" title="We couldn't load this setting." body={shopsErrorMessage(choice.error)} onRetry={() => void choice.refetch()} />
+        <ErrorState variant="inline" title={t("shb.set.tapFailed")} body={shopsErrorMessage(choice.error)} onRetry={() => void choice.refetch()} />
       ) : (
         <RadioCardList
-          label="If you mark an order ready early"
-          options={READY_TAP_CANCELS.map((c) => ({ value: c, label: READY_TAP_CANCEL_TEXT[c].label, sub: READY_TAP_CANCEL_TEXT[c].hint }))}
+          label={t("shb.set.tapTitle")}
+          options={READY_TAP_CANCELS.map((c) => ({ value: c, label: shopWords(READY_TAP_CANCEL_TEXT[c].label), sub: shopWords(READY_TAP_CANCEL_TEXT[c].hint) }))}
           value={choice.data ?? ""}
           onChange={(c) => { if (c !== choice.data && !save.isPending) save.mutate(c as ReadyTapCancel); }}
         />

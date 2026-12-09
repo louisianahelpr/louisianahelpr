@@ -57,7 +57,7 @@ export const enCardLines = {
   "cl.h.helper_cancelled": "You cancelled this job",
   "cl.h.reported_no_show": "Reported as a no-show",
   "cl.h.cancelled": "Cancelled",
-  "cl.h.applied": "They haven't replied yet",
+  "cl.h.applied": "Waiting for them to pick a Helpr",
   "cl.h.offer": "Accept or decline it",
   "cl.h.offer_expired": "The offer expired",
   "cl.h.offer_withdrawn": "The offer was withdrawn",
@@ -129,7 +129,7 @@ export const enCardLines = {
   "cl.pn.overdue_no_show": "{name} didn't show up",
   "cl.pn.overdue_unfinished": "Waiting on {name} to finish",
   "cl.pn.started_no_checkin": "{name} hasn't said they're on the way",
-  "cl.hn.applied": "{name} hasn't replied yet",
+  "cl.hn.applied": "Waiting for {name} to pick a Helpr",
   "cl.hn.offer": "{name} offered you this job",
   "cl.hn.submitted": "With {name} for approval",
   "cl.hn.revision": "{name} asked for a fix",
@@ -141,6 +141,19 @@ export const enCardLines = {
   "cl.passedRepost": "Confirm window passed. It's being reposted to other Helprs",
   "cl.helprNoReply": "No reply, so support checks it",
   "cl.firstVisitDone": "First visit done",
+  // Fix queue 12-03 Q3-27 JOB-502
+  "cl.p.crew_confirm": "A crew member needs your OK",
+  // Fix queue 12-03 Q4-12 V-128
+  "cl.ageDays": "{n} days ago",
+  "cl.ageWeeks": "{n} weeks ago",
+  // Fix queue 12-03 Q3-27 JOB-457: an open Helpr Guarantee request
+  "cl.p.guarantee_check": "Check the fix",
+  "cl.h.guarantee_answer": "Needs a fix · answer them",
+  "cl.h.guarantee_fix": "Fix it, then tap Mark fixed",
+  "cl.gu.checkBy": "Check the fix · tell us by {when}",
+  "cl.gu.checkByName": "{name} says it's fixed · tell us by {when}",
+  "cl.gu.answerBy": "Needs a fix · answer by {when}",
+  "cl.gu.fixOn": "Fix it on {day} · then Mark fixed",
 } as const;
 
 addEnglish(enCardLines);

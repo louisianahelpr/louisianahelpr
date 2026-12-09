@@ -19,7 +19,7 @@
 // @mutate src/lib/seoBodies.mjs | links: [["/gift-guides/planner", "Gift planner"], ["/gift-guides/swipe", "Swipe to find gifts"], ["/gift-guides", "Holiday gift guides"]], | links: [["/gift-guides/secret-santa", "Secret Santa and White Elephant gift ideas"], ["/gift-guides", "Holiday gift guides"]],
 // @mutate src/content/giftGuideCatalog.ts |   "store-kaiya-baby", "store-lofree", "store-magic-story", "store-xplora"]; |   "store-kaiya-baby", "store-lofree", "store-xplora"];
 // @mutate src/lib/seoBodies.mjs | ${code ? ` (code <code>${escapeHtml(code)}</code>)` : ""} |  (code <code>${escapeHtml(code)}</code>)
-// @mutate api/share.ts | return withRootBody(head.replace(/<link rel="canonical" href="[^"]*">\s*/, ""), body); | return withRootBody(head, body);
+// @mutate api/share.ts | const page = withRootBody(head.replace(/<link rel="canonical" href="[^"]*">\s*/, ""), body); | const page = withRootBody(head, body);
 import { describe, it, expect, beforeAll, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

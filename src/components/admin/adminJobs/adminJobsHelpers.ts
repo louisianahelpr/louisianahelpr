@@ -227,3 +227,10 @@ export function withHeldJobCancelled(jobs: Job[], id: string): Job[] {
     ? { ...j, status: "cancelled" as Job["status"], payment_status: "cancelled" as Job["payment_status"] }
     : j);
 }
+
+/** JOB-563: after an admin pays a stuck job's Helpr: the row reads completed / payout pending without a reload. */
+export function withStuckHelprPaid(jobs: Job[], id: string): Job[] {
+  return jobs.map((j) => j.id === id
+    ? { ...j, status: "completed" as Job["status"], payment_status: "payout_pending" as Job["payment_status"] }
+    : j);
+}

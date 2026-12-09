@@ -1,4 +1,5 @@
 import { useEffect, useCallback, useMemo } from "react";
+import { guaranteeClaimMap, withGuaranteeClaim } from "@/lib/guarantee/cardClaim";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { subscribeWithRecovery } from "@/lib/realtimeRecovery";
@@ -88,6 +89,8 @@ export interface GroupHelperLite {
   helper_completed_at?: string | null;
   /** JOBS-3: the poster confirmed this member's work; they are paid on their own (rpc_poster_approve_member). */
   poster_confirmed_completion_at?: string | null;
+  /** JOB-504: when this member's unanswered spot offer runs out (group_job_helpers.response_deadline). */
+  response_deadline?: string | null;
   /** Nullable per the generated DB types (has a server default but the
       column accepts NULL). Forwarded as-is to the legacy GroupJobHelpers
       shape, which never read this field. */
@@ -301,13 +304,20 @@ export async function fetchPostedActivity(userId: string, opts: { lean?: boolean
   const seriesState = await fetchJobSeriesState(
     rows.filter((j) => !j.parent_job_id && (j.recurrence_days?.length ?? 0) > 0).map((j) => j.id),
   );
-  const postedJobs: Job[] = rows.map((j) => ({
-    ...onContinueDay(j, continueDays),
-    series_ended_on: null,
-    series_split_ok: false,
-    ...seriesState.get(j.id),
-    offered_to_helper_id: offerTargets.get(j.id) ?? null,
-  }));
+  // JOB-502: crews where a member waits on my Confirm arrived / Confirm work (the cores payload; absent = none known).
+  const crewMoveDue = new Set(cores?.crew_poster_move_due ?? []);
+  const posterClaims = guaranteeClaimMap(cores?.poster_guarantee_claims);
+  const postedJobs: Job[] = rows.map((j) => {
+    const row: Job = {
+      ...onContinueDay(j, continueDays),
+      series_ended_on: null,
+      series_split_ok: false,
+      ...seriesState.get(j.id),
+      offered_to_helper_id: offerTargets.get(j.id) ?? null,
+    };
+    // JOB-457: an open Helpr Guarantee request rides on its job (the buckets and the card's line read it).
+    return withGuaranteeClaim(crewMoveDue.has(j.id) ? Object.assign(row, { crew_poster_move_due: true }) : row, posterClaims);
+  });
 
   return {
     postedJobs,
@@ -379,7 +389,7 @@ export async function fetchPostedActivityDetail(
     groupIds.length
       ? supabase
           .from("group_job_helpers")
-          .select("id, job_id, helper_id, status, joined_at, helper_confirmed_at, share_cents, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, helper_completed_at, poster_confirmed_completion_at")
+          .select("id, job_id, helper_id, status, joined_at, helper_confirmed_at, share_cents, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, helper_completed_at, poster_confirmed_completion_at, response_deadline")
           .in("job_id", groupIds)
       : emptyResult<GroupHelperRow>(),
     completedGroupIds.length
@@ -617,10 +627,12 @@ export async function fetchAppliedActivity(userId: string): Promise<AppliedActiv
       [...jobMap.values()].filter((j) => !j.parent_job_id && (j.recurrence_days?.length ?? 0) > 0).map((j) => j.id),
     );
     // JOBS-12: a job closed to this Helpr has no row above; its title and date come from their own applications.
+    const helprClaims = guaranteeClaimMap(cores?.helpr_guarantee_claims);
     const closedLabels = await fetchClosedJobLabels(apps.some((a) => !jobMap.has(a.job_id)));
     appliedApps = apps.map((a) => {
       const job = jobMap.get(a.job_id);
-      return { ...a, job: job ? { ...onContinueDay(job, continueDays), ...appliedSeries.get(job.id) } : null, closed_job_label: job ? null : closedLabels.get(a.job_id) ?? null };
+      // JOB-457: an open Helpr Guarantee request on the job rides on it (the buckets and the card's line read it).
+      return { ...a, job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays), ...appliedSeries.get(job.id) }, helprClaims) : null, closed_job_label: job ? null : closedLabels.get(a.job_id) ?? null };
     });
   }
 
@@ -753,6 +765,7 @@ type GroupHelperRow = {
   helper_arrival_verified_at: string | null;
   poster_confirmed_arrival_at: string | null;
   helper_completed_at: string | null;
+  response_deadline?: string | null;
 };
 
 type TrackingRow = {

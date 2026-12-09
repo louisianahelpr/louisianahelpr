@@ -6,7 +6,7 @@
  * (src/lib/declutter/reviewPrompt.ts) and the review sheet opens by itself when the done card renders. Only
  * the buyer, only on this device, only for two minutes, and never once the review was sent.
  *
- * @mutate src/components/declutter/DeclutterReviewForm.tsx | side === "buyer" && !rememberedReviewed(orderId, side) && reviewPromptWaiting(orderId) | false
+ * @mutate src/components/declutter/DeclutterReviewForm.tsx | (side === "buyer" && reviewPromptWaiting(orderId)) \|\| linkedToReview(orderId) | linkedToReview(orderId)
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       markReviewPrompt(order.orderId); |       void 0;
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       markReviewPrompt(orderId); |       void 0;
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | const r = await confirmHandover(orderId); markReviewPrompt(orderId); return r; | return confirmHandover(orderId);

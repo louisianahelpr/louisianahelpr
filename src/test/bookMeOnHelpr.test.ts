@@ -16,7 +16,7 @@
  * @mutate src/pages/post-job/useJobFormEffects.ts |     void recordBookingSourceFor(offerTo); |
  * @mutate src/pages/post-job/CheckoutStepView.tsx |       <FirstPostGuarantee oneHelpr={!form.isGroupJob} firstPost={form.isFirstPost === true} /> |
  * @mutate src/components/guarantee/FirstPostGuarantee.tsx |   if (!oneHelpr \|\| !firstPost) return null; |   if (!oneHelpr) return null;
- * @mutate src/pages/user/BookMeShareButton.tsx |       {userId && <BookMeShareButton displayName={displayName} />} |
+ * @mutate src/pages/user/BookMeShareButton.tsx |       {userId && !pageHidden && <BookMeShareButton displayName={displayName} />} |
  * @mutate src/pages/user/BookMeShareButton.tsx | onClick={() => void shareMyPage(firstNameOf(displayName))} | onClick={() => void shareBookMe("", firstNameOf(displayName))}
  * @mutate src/components/profile/profileLanding/useProfileLandingDerived.tsx |           ? [{ key: "book-me", |           ? [{ key: "referral",
  * @mutate src/lib/guarantee/promiseCopy.ts |   "If it still isn't right, Helpr support reviews it and decides what's fair."; |   "If it still isn't right, you get your money back.";
@@ -66,9 +66,9 @@ describe("where the link and the guarantee show", () => {
   it("own profile has the share button and the profile menu has a Book me row to your /u page", () => {
     // B66: the pair lives in OwnProfileActions (BookMeShareButton.tsx) so UserProfile.tsx keeps its size baseline.
     const profile = blankComments(read("src/pages/user/UserProfile.tsx"));
-    expect(profile).toContain("<OwnProfileActions userId={userId} displayName={displayName} />");
+    expect(profile).toContain("<OwnProfileActions userId={userId} displayName={displayName} pageHidden={pageHidden} />");
     const actions = blankComments(read("src/pages/user/BookMeShareButton.tsx"));
-    expect(actions).toContain("{userId && <BookMeShareButton displayName={displayName} />}");
+    expect(actions).toContain("{userId && !pageHidden && <BookMeShareButton displayName={displayName} />}");
     // Share-profile audit H5 (owner 2026-11-05): the own-profile share button shares /u/<handle>, never /book.
     expect(actions).toContain("onClick={() => void shareMyPage(firstNameOf(displayName))}");
     expect(actions).not.toMatch(/shareBookMe/);

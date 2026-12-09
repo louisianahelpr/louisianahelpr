@@ -24,7 +24,7 @@ const applied = (posterName: string) =>
 describe("a poster's first name never prints a placeholder", () => {
   it("names a real poster by first name", () => {
     expect(posterFirstName("Sam Lee")).toBe("Sam");
-    expect(helperStatusLine(applied("Sam Lee")).detail).toBe("Sam hasn't replied yet");
+    expect(helperStatusLine(applied("Sam Lee")).detail).toBe("Waiting for Sam to pick a Helpr");
   });
 
   it("gives nothing for the 'a neighbor' fallback or a former member, and the line drops the name", () => {

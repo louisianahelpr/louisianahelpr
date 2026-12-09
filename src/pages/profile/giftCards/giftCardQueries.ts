@@ -25,8 +25,8 @@ const SENT_FALLBACK_COLUMNS =
  */
 async function readSentRows(userId: string): Promise<GiftCardRow[]> {
   const res = await supabase.rpc("get_my_sent_gift_cards");
-  if (!res.error) return ((res.data ?? []) as unknown) as GiftCardRow[];
-  if (!isMissingRpcNamed(res.error, "get_my_sent_gift_cards")) throw res.error;
+  // Q1182: any refusal but "not deployed yet" throws through unwrap(), which keeps the HTTP status the retry policy reads.
+  if (!res.error || !isMissingRpcNamed(res.error, "get_my_sent_gift_cards")) return ((unwrap(res) ?? []) as unknown) as GiftCardRow[];
   return unwrap(
     await supabase
       .from("gift_cards" as never)

@@ -27,6 +27,7 @@ import { DashboardDetailSheet, DashboardDialogs } from "./DashboardDialogs";
 import { DashboardMapColumn } from "./DashboardMapColumn";
 import { useDismissJob } from "./useDismissJob";
 import SectionBoundary from "@/components/SectionBoundary";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { usePendingSaveConsumer } from "@/hooks/usePendingSaveConsumer";
 import { usePrefetchUserData } from "@/hooks/usePrefetchUserData";
@@ -443,7 +444,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
                 the panel rather than blanking the entire route. The
                 page-level ErrorBoundary above still catches anything
                 that escapes this. */}
-            <SectionBoundary label="the job feed">
+            <SectionBoundary label={wordInLang("sys.sect.jobFeed", "the job feed")}>
               {/* The job feed fills the frame. The map is reached via the
                   toolbar list/map toggle (BrowseMap inside BrowseTasksFeed),
                   not a side panel — a fixed split-screen map clipped at the

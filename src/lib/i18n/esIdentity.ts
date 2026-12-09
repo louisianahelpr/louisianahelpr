@@ -39,4 +39,7 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.err.start": "No pudimos empezar la verificación de identidad. Intente de nuevo en un momento.",
   "idv.err.startShort": "No pudimos empezar la verificación de identidad",
   "idv.verified.bodyOffer": "Su verificación de identidad está lista. Envíe su oferta otra vez.",
+  // FTU-0755 (12-7).
+  "idv.retakeTitle": "Vuelva a tomar las fotos de su identificación",
+  "idv.retakeLead": "Nuestro equipo no pudo leer sus últimas fotos{note}. Stripe le pedirá una foto nueva de su identificación y una selfie.",
 };

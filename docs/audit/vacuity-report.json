@@ -1,11 +1,12 @@
 {
-  "generated": "2026-12-07T18:20:27.290Z",
-  "guards": 4962,
-  "registered": 4952,
+  "generated": "2026-12-09T08:56:02.146Z",
+  "guards": 5040,
+  "registered": 5029,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
     "src/lib/rentals/rentReceipt.test.ts",
+    "src/test/fixQueue1203/q3-49.test.ts",
     "src/test/fixQueue1203/q4-45.test.tsx",
     "src/test/fixQueue1203/q5-105.test.tsx",
     "src/test/fixQueue1203/q5-139.test.tsx",
@@ -28,6 +29,7 @@
     "src/test/declutterOgItemCard.test.ts",
     "src/test/disputeNamesOneReviewer1122.test.ts",
     "src/test/fixQueue1203/q1-05.checkProblemNote.test.tsx",
+    "src/test/fixQueue1203/q1-10-1208.test.tsx",
     "src/test/fixQueue1203/q1-11.test.ts",
     "src/test/fixQueue1203/q1-11.test.tsx",
     "src/test/fixQueue1203/q1-24-at-buyer.test.tsx",
@@ -35,12 +37,17 @@
     "src/test/fixQueue1203/q1-25-messages.test.tsx",
     "src/test/fixQueue1203/q1-26.test.tsx",
     "src/test/fixQueue1203/q2-06.test.tsx",
+    "src/test/fixQueue1203/q3-01.test.tsx",
+    "src/test/fixQueue1203/q3-15.test.tsx",
+    "src/test/fixQueue1203/q3-21.test.tsx",
+    "src/test/fixQueue1203/q3-22-setday.test.tsx",
+    "src/test/fixQueue1203/q3-45.test.tsx",
     "src/test/fixQueue1203/q4-03.test.tsx",
     "src/test/fixQueue1203/q4-06.test.tsx",
-    "src/test/fixQueue1203/q4-14.test.tsx",
     "src/test/fixQueue1203/q4-17.test.tsx",
     "src/test/fixQueue1203/q4-19.test.tsx",
     "src/test/fixQueue1203/q4-23.test.tsx",
+    "src/test/fixQueue1203/q4-29-offline.test.tsx",
     "src/test/fixQueue1203/q4-31-home.test.tsx",
     "src/test/fixQueue1203/q5-128.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
@@ -64,6 +71,12 @@
       "why": [
         "blocked (literal declared in this file) is both input and oracle",
         "all (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/fixQueue1203/q3-15.test.tsx",
+      "why": [
+        "lines (literal declared in this file) is both input and oracle"
       ]
     },
     {
@@ -140,6 +153,7 @@
     {
       "module": "src/pages/post-job/EntryChoice.tsx",
       "tests": [
+        "src/test/fixQueue1203/q3-12.test.tsx",
         "src/pages/post-job/draftPickupPostsFresh.test.tsx",
         "src/pages/post-job/entrySkeletonFollowsJobHistory.test.tsx",
         "src/pages/post-job/giftCardBanner.test.tsx",

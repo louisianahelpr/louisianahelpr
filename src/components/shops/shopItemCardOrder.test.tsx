@@ -43,14 +43,14 @@ describe("S026: an item card's Order goes to that item's row in the order sheet"
         </section>
       </>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Order Mug b" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Mug b to your order" }));
     expect(scroll).toHaveBeenCalledTimes(1);
     expect(document.activeElement?.textContent).toBe("More of Mug b");
   });
 
   it("no Order button without an order sheet (the public page, the owner)", () => {
     render(<ShopItemsGrid items={[item("a")]} />);
-    expect(screen.queryByRole("button", { name: /^Order / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Add .* to your order$/ })).toBeNull();
   });
 
   it("is wired only on a visitor's view of an open shop, to rows the order sheet marks", () => {

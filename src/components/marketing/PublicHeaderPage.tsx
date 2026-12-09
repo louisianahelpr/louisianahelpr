@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import PublicLayout from "@/components/marketing/PublicLayout";
 import PageHeader from "@/components/PageHeader";
 import { PUBLIC_CONTAINER } from "@/lib/publicContainer";
+import { GuestHeaderLogin, GuestJoinCard } from "@/components/marketing/GuestJoinCard";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 
 interface PublicHeaderPageProps {
   title: string;
@@ -53,6 +55,13 @@ interface PublicHeaderPageProps {
   hideHeader?: boolean;
   /** Forwarded to PublicLayout: the in-app look on phone web and in the app alike (Q2836: Legal, Help, Support). */
   phoneAppChrome?: boolean;
+  /** FTU-0939: a signed-out phone visitor gets "Log in" on the title row and the closing "New to Louisiana Helpr?"
+   *  card. Opt-in (Q3-17 review): only the help, legal and info pages (Help, Support, Safety, Fees, Legal, the full
+   *  legal texts, /sms-opt-in) set it; the guest job page (/jobs/:id) has its own sign-up and log-in actions. */
+  guestJoin?: boolean;
+  /** Leave off the closing "New to Louisiana Helpr?" card (FTU-0939) on a page that already offers Join in its body
+   *  (/sms-opt-in's "New here? Join free" by its log-in button), so the guest isn't asked twice. */
+  hideGuestJoinCard?: boolean;
   children: ReactNode;
 }
 
@@ -88,8 +97,15 @@ export function PublicHeaderPage({
   titleTag = "h1",
   hideHeader = false,
   phoneAppChrome = false,
+  guestJoin = false,
+  hideGuestJoinCard = false,
   children,
 }: PublicHeaderPageProps) {
+  // FTU-0939 (Q3-17 review): a signed-out phone visitor on the guestJoin pages gets "Log in" on the title row.
+  // Never on the desktop browser, whose marketing header already has Log in (and an empty actions box there would
+  // still take room in the top bar).
+  const isWebDesktop = useIsWebDesktop();
+  const actions = guestJoin && phoneAppChrome && !isWebDesktop ? <>{titleActions}<GuestHeaderLogin /></> : titleActions;
   const header = (
     <PageHeader
       title={title}
@@ -102,7 +118,7 @@ export function PublicHeaderPage({
       titleTag={titleTag}
       width={width}
       topInsetHandled
-      titleActions={titleActions}
+      titleActions={actions}
       wrapTitle={wrapTitle}
     />
   );
@@ -118,6 +134,8 @@ export function PublicHeaderPage({
         {hideHeader ? null : headerWrapperClassName ? <div className={headerWrapperClassName}>{header}</div> : header}
         <div className={`px-5 sm:px-8 lg:px-12 ${bottomPaddingClassName}`}>
           {children}
+          {/* FTU-0939: a signed-out phone visitor's way to log in or join on the in-app-look pages. */}
+          {guestJoin && phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />}
         </div>
       </div>
     </PublicLayout>

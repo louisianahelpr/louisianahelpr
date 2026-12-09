@@ -10,12 +10,13 @@
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobsHelpr";
 import "@/lib/i18n/enCardLines";
-import { formatJobDate } from "@/lib/dateUtils";
+import { jobDayLabel } from "@/lib/jobDateWindow";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { SeriesTermsLine } from "@/components/series/SeriesTermsLine";
 import type { Job } from "@/components/job-card/activityConstants";
 
 type OfferJob = Pick<Job, "id" | "date_needed" | "start_time" | "recurrence_days" | "recurrence_weeks"> & {
+  date_window_end?: string | null;
   series_split_ok?: boolean | null;
 };
 
@@ -34,7 +35,8 @@ function clock(hhmm: string): string {
 
 function whenLabel(job: OfferJob): string {
   if (!job.date_needed) return "";
-  const day = formatJobDate(job.date_needed);
+  // Q2408: a window job prints its window ("Any day Nov 4-10"), never its first day as if it were the one day.
+  const day = jobDayLabel(job);
   return job.start_time ? `${day}, ${clock(job.start_time)}` : day;
 }
 

@@ -11,7 +11,7 @@
  * @mutate src/pages/home/DashboardGuest.tsx |     <PublicHeaderPage\n      title={tr("nav.jobs")} |     <PublicHeaderPage\n      title="Browse jobs"
  * @mutate src/components/marketing/PublicHeaderPage.tsx |       onBack={onBack}\n | \n
  * @mutate src/components/PageHeader.tsx | <BackButton onClick={onBack} to={backTo} label={backLabel} /> | <BackButton onClick={onBack} to={backTo} />
- * @mutate src/components/BackButton.tsx | aria-label={label ?? "Go back"} | aria-label="Go back"
+ * @mutate src/components/BackButton.tsx | aria-label={label ?? wordInLang("pub.goBack", "Go back")} | aria-label="Go back"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

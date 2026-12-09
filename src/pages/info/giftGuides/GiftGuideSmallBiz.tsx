@@ -156,17 +156,3 @@ export function SmallBizFeature({ now }: { now?: Date }) {
     </>
   );
 }
-
-/** On the Shop Small Louisiana guide: the way to the sponsors' page. */
-export function SmallBizLink() {
-  const today = smallBizDay(new Date());
-  return (
-    <Link to={`/gift-guides/${SMALL_BIZ_SLUG}`} className="gg-sb-feature" data-gift-sb-link="">
-      <span>
-        <b>{smallBizTitle(today)}</b>
-        <span>{W.featuredLine}</span>
-        <i aria-hidden="true">{W.featuredCta} ›</i>
-      </span>
-    </Link>
-  );
-}

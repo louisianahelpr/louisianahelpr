@@ -13,7 +13,7 @@
  * @mutate src/components/dashboard/JobFilters.tsx |         {wordInLang(`jh.f.sort.${opt.value}`, opt.label)} |         {opt.label}
  * @mutate src/components/dashboard/jobDetailDialog/JobDetailFooter.tsx | <span className="truncate">{wordInLang("jh.s.applyNow", "Apply now")}</span> | <span className="truncate">Apply now</span>
  * @mutate src/components/dashboard/jobDetailDialog/JobDetailFooter.tsx | onClick={() => navigate("/profile?tab=credentials")} | onClick={() => navigate("/profile")}
- * @mutate src/components/profile/ReviewsTab.tsx | body={wordInLang("jh.r.noneBody", "People you work for can rate you after each job.")} | body="Complete a job and your first review will show up here."
+ * @mutate src/components/profile/ReviewsTab.tsx | body={wordInLang("jh.r.noneBody", "After a job or a Declutter sale, the other person can rate you. Reviews show here once you've both reviewed, or after 14 days.")} | body="Complete a job and your first review will show up here."
  * @mutate src/components/profile/AvailabilityTab.tsx |         return todaysHours.startLabel | return false
  */
 import { readFileSync } from "node:fs";
@@ -109,7 +109,7 @@ describe("Area 04: the Helpr's Jobs screens", () => {
 
   it("#3/#6/#7: Availability and Reviews draw their words through the dictionary, with the fixed copy", () => {
     const reviews = src("src/components/profile/ReviewsTab.tsx");
-    expect(reviews).toContain('body={wordInLang("jh.r.noneBody", "People you work for can rate you after each job.")}');
+    expect(reviews).toContain(`body={wordInLang("jh.r.noneBody", "After a job or a Declutter sale, the other person can rate you. Reviews show here once you've both reviewed, or after 14 days.")}`);
     expect(reviews).not.toContain("Complete a job and your first review");
     const avail = src("src/components/profile/AvailabilityTab.tsx");
     expect(avail).toContain("return todaysHours.startLabel");

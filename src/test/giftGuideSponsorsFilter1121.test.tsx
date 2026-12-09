@@ -15,7 +15,7 @@
  * @mutate src/pages/info/GiftGuides.tsx |   const countRow = phone && Boolean(guide) && !deals; |   const countRow = (phone && Boolean(guide) && !deals) \|\| guide?.slug === "25-days-sponsors";
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {!filter && nav.length > 1 && ( |       {nav.length > 1 && (
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |       {filter && <GiftGuideFilter filter={filter} />} |       {null}
- * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |         <Icon d={SLIDERS} />\n        {active > 0 |         <Icon d="M4 5h16l-6 7.5V19l-4 1.5v-8L4 5z" />\n        {active > 0
+ * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |         <Icon d={SLIDERS} />\n        <IconWord text={G.toolWords.filter} /> |         <Icon d="M4 5h16l-6 7.5V19l-4 1.5v-8L4 5z" />\n        <IconWord text={G.toolWords.filter} />
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <Link to={p.path} {...current(p.path)} data-gift-side-printables={p.key}> | <Link to={`/gift-guides/printables#pr-${p.key}`} {...current(p.path)} data-gift-side-printables={p.key}>
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -68,7 +68,7 @@ describe("the 25 Days sponsors page: its tools and Filter (owner 11-21), set up 
     expect(c.querySelector("[data-gift-countrow]")).toBeNull();
     const row = c.querySelector("[data-gift-headrow]")!;
     expect(c.querySelector("[data-gift-ship]")).toBeNull(); // owner 2026-11-24 ~8:30 PM: "Remove by Dec 15 everywhere"
-    expect(c.querySelector(".gg-main [data-gift-item-count]")?.textContent).toMatch(/^\d+ gifts$/);
+    expect(c.querySelector(".gg-main [data-gift-item-count]")?.textContent).toMatch(/^\d+ sponsors$/); // Q3-11 V-543: counts sponsors, not gifts
     const icons = [...row.querySelectorAll("[data-gift-quick] button, [data-gift-quick] a")].map((b) => b.getAttribute("aria-label"));
     expect(icons).toEqual(["Search gift guides", "Filter", "My Wish List, 0 saved", "Share"]);
     expect(c.querySelector("[data-gift-section-nav], .gg-secnav")).toBeNull();

@@ -42,9 +42,9 @@ export interface PosterDisputeControls {
   awaitingAdmin: boolean;
   /** Render the live countdown rather than the static policy paragraph. */
   showDeadline: boolean;
-  /** Show "Resolve & Pay" — withdraw the dispute and release escrow. */
+  /** Show "Close and release" (FTU-0392; was "Resolve & pay"): withdraw the dispute and release escrow. */
   canResolve: boolean;
-  /** Show "Escalate" — hand the decision to an admin. */
+  /** Show "Ask support to decide": hand the decision to Helpr support. */
   canEscalate: boolean;
   /** Caption under the live countdown. */
   consequenceText: string;
@@ -92,18 +92,18 @@ export function posterDisputeControls(
   const canEscalate = disputeLive;
 
   const consequenceText = canResolve
-    ? "Resolve & pay to close this out, or send it to Helpr support. If nobody settles it in time, Helpr support decides and the payment stays on hold until then."
+    ? "Tap Close and release if it's settled, or Ask support to decide. If nobody settles it in time, Helpr support decides and the payment stays on hold until then."
     : canEscalate
-      ? "Your Helpr opened this, so only they can withdraw it. Escalate to have Helpr support decide now; otherwise Helpr support takes it when the clock runs out, and the payment stays on hold."
+      ? "Your Helpr opened this, so only they can withdraw it. Tap Ask support to decide to have Helpr support decide now. Otherwise Helpr support takes it when the clock runs out, and the payment stays on hold."
       : "Payment stays on hold until this is decided. If nobody settles it in time, Helpr support decides.";
 
   // The clock is stated ONCE, in the trailing sentence, and the branch says
   // only what this poster can do inside it. Three copies of "72 hours" in one
   // paragraph is what escrowTiming.copyParity.test.ts exists to stop.
   const policyText = canResolve
-    ? "Resolve this and release the payment, or escalate it to Helpr support."
+    ? "Tap Close and release if it's settled, or Ask support to decide."
     : canEscalate
-      ? "Your Helpr opened this dispute, so only they can withdraw it. Escalate it if you want Helpr support to decide."
+      ? "Your Helpr opened this dispute, so only they can withdraw it. Tap Ask support to decide if you want Helpr support to decide."
       : "The payment stays on hold until this dispute is decided.";
 
   return {

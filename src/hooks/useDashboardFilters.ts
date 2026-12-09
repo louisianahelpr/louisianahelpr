@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { categoryFilterMatches } from "@/lib/jobCategoryGroups";
 import { categoriesMatchingSearch } from "@/lib/jobCategories";
+import { browseSearchMatches } from "@/lib/browseSearch";
 import { useSearchParams } from "react-router-dom";
 import { useSearchParamMirror } from "@/hooks/useSearchParamMirror";
 import type { EnrichedJob } from "@/components/dashboard/types";
@@ -353,11 +354,9 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       if (lastDay && lastDay.slice(0, 10) < todayLocalDate) return false;
       if (boostedOnly && !job.isBoosted) return false;
       if (urgentOnly && !job.is_urgent) return false;
-      if (searchQuery) {
-        const q = searchQuery.toLowerCase();
-        // The category it sits under counts too ("yard" finds "Yard work", A2-C22), the same set the count asks for.
-        if (!job.title.toLowerCase().includes(q) && !job.description.toLowerCase().includes(q) && !searchCategories.includes(job.category)) return false;
-      }
+      // The category it sits under counts too ("yard" finds "Yard work", A2-C22), and so does the town on the card
+      // (JOB-002: "Houma" finds Houma jobs), the same fields the count and the map ask for (browseSearchMatches).
+      if (searchQuery && !browseSearchMatches(job, searchQuery, searchCategories)) return false;
       // A group id (the filter sheet's 8 groups) or one legacy category value.
       if (!categoryFilterMatches(selectedCategory, job.category)) return false;
       // JOB-016 / FTU-0354: "Filter by what the job pays." compares the whole-dollar take-home the card prints, the same

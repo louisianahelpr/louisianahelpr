@@ -38,3 +38,14 @@ export function lastInboxTab(): InboxTab {
     return "messages";
   }
 }
+
+/**
+ * FTU-1705 (audit 12-3): the badge counted 5 unread notifications and the icon opened the Messages tab ("No messages
+ * yet"), so the 5 sat unseen behind the other tab. When only one side has unread, the icon opens that side; otherwise
+ * the last tab the member chose.
+ */
+export function inboxIconTab(last: InboxTab, unreadMessages: number, unreadNotifications: number): InboxTab {
+  if (unreadMessages === 0 && unreadNotifications > 0) return "notifications";
+  if (unreadMessages > 0 && unreadNotifications === 0) return "messages";
+  return last;
+}

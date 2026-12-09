@@ -43,3 +43,21 @@ export function mapsSearchUrl(address: string): string {
   }
   return `https://maps.apple.com/?q=${q}`;
 }
+
+/**
+ * Opens the address in Maps from a click handler (a menu row, not a link). FTU-0514 (fix queue 1203 Q3-33): in the
+ * native app `window.open` inside the WebView swallows `maps://` and `geo:` (DirectionsButton's reason for a real
+ * link), so this clicks a real anchor, the same as DirectionsButton's <a href target=_blank>, then removes it.
+ */
+export function openMapsLink(address: string): void {
+  const href = mapsSearchUrl(address);
+  if (!href) return;
+  const a = document.createElement("a");
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}

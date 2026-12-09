@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useAgeGate } from "@/hooks/useAgeGate";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
 import { getBlockedUserIds } from "@/lib/userBlocks";
@@ -29,6 +30,7 @@ import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { fetchPhotos, photoPublicUrl } from "@/lib/declutter/api";
 import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
 import { FallbackImg } from "@/components/declutter/FallbackImg";
+import { shopBrowsePhotoUrl } from "@/lib/shops/browsePhoto";
 import { matchesSearch, searchOrFilter, searchWordRank } from "@/lib/declutter/searchMatch";
 import { CategoryIcon } from "@/components/job/CategoryIcon";
 import { jobCategoryTint } from "@/lib/jobCategoryTint.mjs";
@@ -162,14 +164,19 @@ const GROUP_CARD_CLASS = "rounded-2xl overflow-hidden";
 
 /** The 44px square that leads every row: an item's cover photo, a job's category icon. The photo is the 160 px square
  * (Q2707 raw tiles: a live seller photo 407,886-573,453 B raw, 5,126-7,184 B as the square, 2026-11-05), the original
- * only if that fails, then the placeholder. */
-function Thumb({ photo, icon, seed }: { photo?: string | null; icon: LucideIcon; seed: string | null }) {
+ * only if that fails, then the placeholder. `src`: a ready image URL (a shop's signed photo, SHO-020) in place of a
+ * storage `photo` path. */
+function Thumb({ photo, src, icon, seed }: { photo?: string | null; src?: string | null; icon: LucideIcon; seed: string | null }) {
   return (
     <span className={`${THUMB_CLASS} overflow-hidden bg-photo-empty`} aria-hidden>
-      {photo ? <FallbackImg loading="lazy" decoding="async" src={squarePhotoUrl(photoPublicUrl(photo), THUMB_PHOTO_PX) ?? photoPublicUrl(photo)} retrySrc={photoPublicUrl(photo)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt="" className="w-full h-full object-cover" fallback={<PhotoPlaceholder icon={icon} seed={seed} className="w-full h-full" />} /> : <PhotoPlaceholder icon={icon} seed={seed} className="w-full h-full" />}
+      {src ? <FallbackImg loading="lazy" decoding="async" src={src} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt="" className="w-full h-full object-cover" fallback={<PhotoPlaceholder icon={icon} seed={seed} className="w-full h-full" />} />
+        : photo ? <FallbackImg loading="lazy" decoding="async" src={squarePhotoUrl(photoPublicUrl(photo), THUMB_PHOTO_PX) ?? photoPublicUrl(photo)} retrySrc={photoPublicUrl(photo)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt="" className="w-full h-full object-cover" fallback={<PhotoPlaceholder icon={icon} seed={seed} className="w-full h-full" />} /> : <PhotoPlaceholder icon={icon} seed={seed} className="w-full h-full" />}
     </span>
   );
 }
+
+/** SHO-020: a shop row's thumb, by the signed ref shops_browse answers (never a storage path). */
+const shopThumbSrc = (ref?: string | null) => (ref ? shopBrowsePhotoUrl(ref, THUMB_PHOTO_PX, "square") : null);
 
 /** Audit 11-21 (P15): a job's square is the Browse card's category tile (JobCardMedia's tint), not a seeded placeholder
  *  in another colour, so Cleaning is the same light blue here as on Browse. */
@@ -286,6 +293,8 @@ export default function SearchPage() {
   const [section, setSection] = useState<SearchSection>("all");
 
   const { user, profile } = useCurrentUser();
+  // Q1586(c): under 18, the empty state's Post a job is greyed and a tap says why instead of opening the form.
+  const ageGate = useAgeGate();
   // Job hits are priced like the Jobs browse card (Q2642): the viewer's tier
   // rate (as useDashboardData) and the one-time setup fee still owed.
   const viewerFee = tierFeePercent(profile?.subscription_tier, profile?.subscription_expires_at ?? null);
@@ -491,7 +500,7 @@ export default function SearchPage() {
             action={
               <span className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                 {/* FTU-0193 / FTU-1683: someone who wants the work done gets the way to hire first. */}
-                <Button asChild variant="primary" size="sm"><Link to="/post-job" data-search-empty-post="">{t("srch.postJob")}</Link></Button>
+                <Button asChild variant="primary" size="sm"><Link to="/post-job" data-search-empty-post="" onClick={(e) => { if (ageGate.underAge) { e.preventDefault(); ageGate.explain("post"); } }} {...ageGate.gatedProps("post")}>{t("srch.postJob")}</Link></Button>
                 <Link to={helprsHref} data-search-empty-helprs="" className="font-sans font-semibold text-ds-14 underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>{t("srch.findHelpr")}</Link>
                 {/* FTU-0043 / FTU-0157: /jobs is members only; a guest goes to the public board. */}
                 <Link to={browseDestinationFor(user)} className="font-sans font-semibold text-ds-14 underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>{t("srch.browseJobs")}</Link>
@@ -518,11 +527,14 @@ export default function SearchPage() {
             <SearchHelprsSeeAll category={helprs.category} href={helprsHref} />
           </div>
         )}
+        {q && section === "all" && helprs.refusal && (
+          <p className="font-sans text-ds-13 text-muted-foreground px-1" data-search-helprs-refusal="">{helprs.refusal}</p>
+        )}
 
         {q && shopsOn && shopCount > 0 && show("shops") && (
           <Group title={t("nav.shops")} count={shopCount} onSeeAll={section === "all" ? () => (shopCount > MAX_ROWS ? navigate(shopsHref) : setSection("shops")) : undefined}>
             {shopHits.data!.slice(0, section === "all" ? PER_SECTION : MAX_ROWS).map((s) => (
-              <Row key={s.id} to={`/shops/${s.id}`} title={s.name} sub={[s.category_label, s.area_label].filter(Boolean).join(" · ") || null} thumb={<Thumb photo={s.logo_path ?? s.cover_path} icon={shopGroupIcon(s.group_slug)} seed={s.group_slug ?? null} />} />
+              <Row key={s.id} to={`/shops/${s.id}`} title={s.name} sub={[s.category_label, s.area_label].filter(Boolean).join(" · ") || null} thumb={<Thumb src={shopThumbSrc(s.logo_ref ?? s.cover_ref)} icon={shopGroupIcon(s.group_slug)} seed={s.group_slug ?? null} />} />
             ))}
           </Group>
         )}

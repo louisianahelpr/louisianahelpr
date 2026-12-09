@@ -48,6 +48,11 @@ body[data-gg-toast] .gg-mylists-pill{bottom:calc(72px + env(safe-area-inset-bott
 @media (max-width:400px){.gg-toast{gap:6px;padding:4px 4px 4px 14px}.gg-toast-text,.gg-toast-link{white-space:nowrap}}
 @media (max-width:340px){.gg-toast .gg-toast-long{display:none}.gg-toast .gg-toast-short{display:inline}}
 .gg-toast .gg-toast-link{color:inherit;font-weight:700;text-decoration:underline;white-space:nowrap}
+/* Q4-13 (FTU-0906): the saved note with its save-for-someone-else link (G.saveForOther) has three parts; under 520 it
+   takes the short words (G.saveForOtherShort and the short list link), and up to 400 (most phones) it may take two
+   lines rather than run off. */
+@media (max-width:520px){.gg-toast-3 .gg-toast-long{display:none}.gg-toast-3 .gg-toast-short{display:inline}.gg-toast-3 .gg-toast-undo{padding:0 8px}}
+@media (max-width:400px){.gg-toast-3{flex-wrap:wrap;justify-content:flex-end;border-radius:18px}.gg-toast-3 .gg-toast-text{flex-basis:100%}}
 .gg-wish-title{margin:2px 0 4px;font-size:26px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
 .gg-wish-lead{margin:8px 0 0;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gg-muted)}
 .gg-wish-missing{margin:6px 0 0;font-size:13px;color:var(--gg-muted)}

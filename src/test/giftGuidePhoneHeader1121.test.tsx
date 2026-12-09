@@ -67,7 +67,7 @@ describe("phone guide page: the count and the icons on one row under the banner 
     const row = c.querySelector("[data-gift-countrow]")!;
     expect(row).not.toBeNull();
     expect(banner.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(row.querySelector("[data-gift-item-count]")?.textContent).toMatch(/^\d+ gifts$/);
+    expect(row.querySelector("[data-gift-item-count]")?.textContent).toMatch(slug === "25-days-sponsors" ? /^\d+ sponsors$/ : /^\d+ gifts$/); // Q3-11 V-543: the sponsors page counts sponsors
     expect(c.querySelector("[data-gift-ship]")).toBeNull();
     expect(row.querySelector("[data-gift-quick] [data-gift-search-button]")).not.toBeNull();
     expect(row.querySelector("[data-gift-quick] [data-gift-share]")).not.toBeNull();
@@ -111,7 +111,14 @@ describe("every card: price top-right; heart at a phone row's bottom-right, on a
     const c = await renderAt("/gift-guides/kids", 390);
     const li = c.querySelector("li[data-gift-pick]")!;
     const link = li.querySelector("a[data-gift-title-link]")!;
-    expect(link.querySelector(".gg-nm > .gg-nm-name + .sr-only + .gg-nm-meta [data-gift-price]")).not.toBeNull();
+    expect(link.querySelector(".gg-nm > .gg-nm-name:first-child ~ .sr-only + .gg-nm-meta [data-gift-price]")).not.toBeNull();
+    // Between the name and the store's sr-only words only the own-line notes may sit (V-517 needs, V-491 kids' ages:
+    // ".gg-list .gg-nm-needs{grid-column:1/-1;grid-row:2}"), so the price still shares the name's first line.
+    expect(GIFT_GUIDES_CSS).toContain(".gg-list .gg-nm-needs{grid-column:1/-1;grid-row:2}");
+    const nm = link.querySelector(".gg-nm")!;
+    const kids = [...nm.children];
+    const between = kids.slice(1, kids.findIndex((e) => e.classList.contains("sr-only")));
+    expect(between.every((e) => e.classList.contains("gg-nm-needs")), between.map((e) => e.outerHTML).join(" ")).toBe(true);
     expect(link.contains(li.querySelector("[data-gift-heart]"))).toBe(false);
   });
 });

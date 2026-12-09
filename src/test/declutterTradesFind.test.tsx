@@ -81,7 +81,7 @@ describe("Trades audit 11-08 #3: buyers can find trades", () => {
   it("a card says Trades OK only for a listing that takes trades", () => {
     // 11-20 #11: the photo wears one tag and porch pickup comes before trades, so this listing has no porch pickup.
     const { container, unmount } = wrap(<ItemCard item={item({ accepts_trades: true, porch_ok: false })} miles={null} approximate={false} />);
-    expect(container.querySelector("[data-card-trades]")?.textContent).toBe("Trades OK");
+    expect(container.querySelector("[data-card-trades]")?.textContent).toBe("Open to trades");
     unmount();
     const off = wrap(<ItemCard item={item({ accepts_trades: false })} miles={null} approximate={false} />);
     expect(off.container.querySelector("[data-card-trades]")).toBeNull();
@@ -98,7 +98,7 @@ describe("Trades audit 11-08 #3: buyers can find trades", () => {
   it("the item page shows Trades OK and the guest's trade line from the item read's accepts_trades", () => {
     const view = src("src/components/declutter/DeclutterItemView.tsx");
     expect(view).toMatch(/\{it\.accepts_trades === true && !free && \(\s*<span data-item-trades="" [^>]+>\{t\("decl\.card\.trades"\)\}<\/span>/);
-    expect(view).toMatch(/<DeclutterGuestJoin free=\{free\} offers=\{it\.accepts_offers !== false\} trades=\{!free && it\.accepts_trades === true\} footer=\{deliveredLine\} \/>/);
+    expect(view).toMatch(/<DeclutterGuestJoin free=\{free\} offers=\{it\.accepts_offers !== false\} reserved=\{it\.status === "reserved"\} trades=\{!free && it\.accepts_trades === true\} footer=\{deliveredLine\} \/>/);
   });
 });
 

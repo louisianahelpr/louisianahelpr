@@ -11,7 +11,7 @@ import { ShopBrowseCard } from "./ShopBrowseCard";
 
 const shop = {
   id: "s1", name: "TEST Boudin shop", category: "bakery", area_label: "Broussard", pin_lat: 30, pin_lng: -92, paused: true,
-  miles: 4.2, rating: 4.8, review_count: 12, logo_path: null,
+  miles: 4.2, rating: 4.8, review_count: 12, logo_ref: null,
   badges: { id_checked: true, licensed: false, insured: false, registered: false, permit: true },
 };
 

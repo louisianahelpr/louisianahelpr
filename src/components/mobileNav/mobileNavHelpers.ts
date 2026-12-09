@@ -109,6 +109,8 @@ export const authPages = ["/home", "/explore", "/posts", "/jobs", "/post-job", "
   "/declutter",
   // The shareable profile /u/<handle> (owner request 11-05): a member keeps the dock there, as the rail on desktop.
   "/u/",
+  // V-005 (audit 12-03): the old booking link /book/<id>, the same as /u/ (its rail entry is in desktopNavRoutes.ts).
+  "/book/",
   // Quotes on jobs (hidden switch 'quotes'): the same.
   "/quotes",
   "/tips",

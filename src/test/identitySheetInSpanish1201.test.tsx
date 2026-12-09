@@ -4,7 +4,7 @@
  * enIdentity/esIdentity through useLanguage(). This mounts the real sheet in Spanish for every idv_status view and the
  * start view, and fails on any English sentence left in it.
  *
- * @mutate src/components/identity/IdentityCheckSheet.tsx | title={view === "start" ? t("idv.startTitle") : t(copy!.title)} | title={view === "start" ? "Verify your ID" : t(copy!.title)}
+ * @mutate src/components/identity/IdentityCheckSheet.tsx | title={view === "start" ? t(retake ? "idv.retakeTitle" : "idv.startTitle") : t(copy!.title)} | title={view === "start" ? (retake ? "Retake your ID photos" : "Verify your ID") : t(copy!.title)}
  * @mutate src/components/identity/IdentityCheckSheet.tsx | {nothingToDo ? primary.label : t("idv.btn.notNow")} | {nothingToDo ? primary.label : "Not now"}
  * @mutate src/components/identity/IdentityCheckSheet.tsx | { label: t("idv.btn.continue"), onClick: start } | { label: "Continue with Stripe", onClick: start }
  */

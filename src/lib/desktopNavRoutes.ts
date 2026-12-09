@@ -83,6 +83,9 @@ const AUTH_PREFIXES = [
   // /u/<handle>, the shareable profile (owner request 11-05): a signed-in member keeps the rail and the top bar there,
   // as on every other app page; a guest's page is unchanged (the rail and bar need a user).
   "/u/",
+  // V-005 (first-time audit 12-03): the "This Helpr isn't available" booking page (/book/<id>) showed a member no rail,
+  // logo or menu at 1440, so it felt like leaving the site. A guest's page is unchanged (the rail needs a user).
+  "/book/",
   // /terms, /privacy and /rules render the SAME Legal page through the same
   // PublicLayout (real routes since 8570fdbef, 2026-09-11) but were never
   // named here, so signed in they got the app shell with NO rail, top bar or
@@ -130,4 +133,13 @@ export function isDesktopRailRoute(pathname: string) {
   if (APP_SCREENS_UNDER_EXCLUSIONS.includes(pathname)) return true;
   if (AUTH_PREFIX_EXCLUSIONS.some((p) => pathname.startsWith(p))) return false;
   return AUTH_PREFIXES.some((p) => pathname.startsWith(p));
+}
+
+/**
+ * V-005 (first-time audit 12-03): a signed-in member on the 404 at 1440 had no rail, top bar or logo, so the only way
+ * out was the page's own button. The phone already keeps the dock there (L8, routeHasDock); this is the desktop half.
+ * `notFound` is the pathname the catch-all reports (useNotFoundPathname / getNotFoundPathname).
+ */
+export function railShowsOn(pathname: string, notFound: string | null): boolean {
+  return notFound === pathname || isDesktopRailRoute(pathname);
 }

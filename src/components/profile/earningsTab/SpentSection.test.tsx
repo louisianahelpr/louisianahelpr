@@ -198,7 +198,8 @@ describe("the Spent half of the Money tab (Q1177)", () => {
     blockFeeResult = { data: [{ job_id: "c1", fee_cents: 2500 }], error: null };
     renderSpent();
     await waitFor(() => expect(text()).toMatch(/Total spent\s*\$55\.00\s*1 job(?!s)/));
-    expect(rpcCalls).toEqual(["poster_crew_block_fee_cents"]);
+    // FTU-0676 (fix queue Q4-24): Spent also reads the gift cards this member bought (get_my_sent_gift_cards).
+    expect([...rpcCalls].sort()).toEqual(["get_my_sent_gift_cards", "poster_crew_block_fee_cents"]);
   });
 
   it("Q1736: before the RPC is deployed (PGRST202) Spent still loads, with the cancellation fee alone", async () => {
@@ -284,7 +285,8 @@ describe("the Spent half of the Money tab (Q1177)", () => {
     renderSpent();
     await waitFor(() => expect(text()).toMatch(/Total spent\s*\$0\.00\s*no jobs yet/));
     expect(screen.queryByText("Jobs you paid for")).toBeNull();
-    expect(screen.getByText(/Payment methods are managed securely through Stripe at checkout\./)).toBeTruthy();
+    // Q3-24 (FTU-0667): the note says cards are kept for the next checkout and removal is a Help message.
+    expect(screen.getByText(/Cards you pay with are kept by Stripe, our payment company, for your next checkout\./)).toBeTruthy();
   });
 });
 
@@ -318,12 +320,12 @@ describe("A3-111: each Spent row opens its job and says where its money stands",
 
 // A3-112 (audit 8, 11-01): Spent left out Declutter purchases (Receipts' rule: paid / handed over / refunded, what the
 // card was charged, a refunded order $0 and "Refunded").
-// @mutate src/components/profile/earningsTab/SpentSection.tsx |   const totalSpent = (spentTotalCents(rows) + bought.reduce((s, p) => s + p.cents, 0)) / 100; |   const totalSpent = spentTotalCents(rows) / 100;
+// @mutate src/components/profile/earningsTab/SpentSection.tsx |   const totalSpent = (spentTotalCents(rows) + bought.reduce((s, p) => s + p.cents, 0) + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100; |   const totalSpent = (spentTotalCents(rows) + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100;
 // @mutate src/components/profile/earningsTab/SpentSection.tsx | ${boughtCount > 0 ? ` · ${boughtCount} purchase${boughtCount === 1 ? "" : "s"}` : ""} |
 // @mutate src/components/profile/earningsTab/SpentSection.tsx |       {!isLoading && !isError && bought.length > 0 && ( |       {false && (
 // @mutate src/lib/declutter/purchaseSpend.ts | netOfRefund(paid?.get(o.id) ?? o.total_cents, | netOfRefund(o.total_cents,
 // @mutate src/lib/declutter/purchaseSpend.ts | const COUNTED = ["paid", "handed_over", "refunded"]; | const COUNTED = ["paid", "handed_over", "refunded", "awaiting_payment"];
-// @mutate src/components/profile/earningsTab/SpentSection.tsx |   const isError = spend.isError \|\| purchases.isError; |   const isError = spend.isError;
+// @mutate src/components/profile/earningsTab/SpentSection.tsx |   const isError = spend.isError \|\| purchases.isError \|\| sentGifts.isError; |   const isError = spend.isError \|\| sentGifts.isError;
 describe("A3-112: Declutter purchases count in Spent", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });

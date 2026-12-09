@@ -52,6 +52,7 @@ export const enItemPage = {
   "ip.reviewIt": "Review it",
   "ip.seeSale": "See the sale",
   "ip.helpPendingApproval": "Your Helpr listed this for you. Check it and approve it to put it up for sale.",
+  "ip.totalPickup": "That's the total if you pick it up. Delivery costs extra.",
 } as const;
 
 addEnglish(enItemPage);

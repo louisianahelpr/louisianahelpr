@@ -63,7 +63,14 @@ export const STANDING_LADDERS: Readonly<Record<string, Ladder>> = {
     english: null,
     finalIdx: 1,
   },
+  // FTU-1630 (Q3-03 review 3): a ban from BanDialog (admin_apply_account_action 'temporary' writes admin_action
+  // 'temp_ban'). It used to fall back to the poster's cancel ladder and land on its top rung, so a 30 or 90 day ban
+  // that had already ended read "Strike 3 of 3 ... 7-day pause while we decide". It is one rung, read only while the
+  // profile is suspended; once the ban is over the row shows in the history and not on the ladder.
+  admin_action: { actions: ["temp_ban"], rungKeys: ["acct.rungAdminSuspension"], restates: null, english: null, finalIdx: 0 },
 };
+/** Ladders whose rows count only while the profile says the account is suspended (a ban that ended is history). */
+const ONLY_WHILE_SUSPENDED = new Set(["admin_action"]);
 const LADDERS = STANDING_LADDERS;
 
 /** Rows no ladder counts: an Elite member's forgiven strike, and a case our team closed with no action (FTU-1631). */
@@ -101,10 +108,16 @@ export function accountStanding(violations: readonly StandingViolation[], profil
   // banned" from its old row. Without one (not loaded), a permanent_ban row still does.
   if (profile ? status === "permanently_banned" : violations.some((v) => v.action_taken === "permanent_ban")) return { kind: "banned" };
 
+  // Suspended: the profile says so (as the banner does); otherwise, with no profile to read, a suspension row.
+  const suspendedNow = profile
+    ? status === "temp_banned" && !!profile.auto_suspended_until && Date.parse(profile.auto_suspended_until) > nowMs
+    : violations.some((v) => SUSPENDED_ACTIONS.has(v.action_taken));
+
   // The newest row of each type is the rung the server put the account on.
   const newest = new Map<string, StandingViolation>();
   for (const v of violations) {
     if (NOT_A_STRIKE.has(v.action_taken) || NOT_A_LADDER.has(v.violation_type) || v.action_taken === "permanent_ban") continue;
+    if (!suspendedNow && ONLY_WHILE_SUSPENDED.has(v.violation_type)) continue;
     const prev = newest.get(v.violation_type);
     if (!prev || (v.created_at ?? "") > (prev.created_at ?? "")) newest.set(v.violation_type, v);
   }
@@ -127,10 +140,6 @@ export function accountStanding(violations: readonly StandingViolation[], profil
     nextKey: p.ladder.rungKeys[p.idx + 1] ?? null,
   });
 
-  // Suspended: the profile says so (as the banner does); otherwise, with no profile to read, a suspension row.
-  const suspendedNow = profile
-    ? status === "temp_banned" && !!profile.auto_suspended_until && Date.parse(profile.auto_suspended_until) > nowMs
-    : violations.some((v) => SUSPENDED_ACTIONS.has(v.action_taken));
   const suspensionRows = placed.filter((p) => SUSPENDED_ACTIONS.has(p.ladder.actions[p.idx] ?? ""));
   if (suspendedNow) {
     const why = [...suspensionRows].sort((a, b) => b.at - a.at)[0] ?? [...placed].sort((a, b) => b.at - a.at)[0];

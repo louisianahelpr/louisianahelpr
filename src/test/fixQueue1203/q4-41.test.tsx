@@ -18,11 +18,11 @@
  * @mutate src/components/profile/ProfilePageSkeleton.tsx |           {Array.from({ length: tileCount }, (_, i) => ( |           {Array.from({ length: 8 }, (_, i) => (
  * @mutate src/components/profile/SupportInline.tsx |         {selected.key === "report_someone" && ( |         {false && (
  * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx |         <label className="relative shrink-0 cursor-pointer" data-avatar-picker=""> |         <div className="relative shrink-0" data-avatar-picker="">
- * @mutate src/pages/jobs/JobsSection.tsx |   const tabs = JOBS_TABS.map((t) => ({ ...t, count: todoFor[t.value] })); |   const tabs = JOBS_TABS;
+ * @mutate src/pages/jobs/JobsSection.tsx |   const tabs = JOBS_TABS.map((t) => ({ ...t, count: todoFor[t.value], hint: tr(JOBS_TAB_CAPTIONS[t.value]) })); |   const tabs = JOBS_TABS;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | go: arrival.ask, disabled: arrival.confirming } | go: () => void arrival.confirm(), disabled: arrival.confirming }
  * @mutate src/pages/jobs/jobPage/usePageConfirmArrival.ts | onPrimary: () => { setAsking(false); void confirm(); } | onPrimary: () => setAsking(false)
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx | import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch"; | import { Fragment as RefundsSwitchProvider } from "react";
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | ? null : work, ...helprExits.actions, sos.action].filter( | ? null : work, sos.action].filter(
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter( | ? null : work, ...helprMore.actions, sos.action].filter(
  * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx |   const canCancel = !job.helper_on_the_way_at && !hasJobStarted(job.date_needed, job.start_time); |   const canCancel = !hasJobStarted(job.date_needed, job.start_time);
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     canBoost && { key: "boost", label: t("jobPage.boost"), go: flows.boost, disabled: !flows.ready }, |     false,
  */
@@ -141,7 +141,7 @@ describe("Q4-69: Jobs lists and the job page", () => {
 
   it("JOB-207: the Posted and Working tabs carry their to-do counts on both SectionTabs", () => {
     const src = read("src/pages/jobs/JobsSection.tsx");
-    expect(src).toMatch(/const tabs = JOBS_TABS\.map\(\(t\) => \(\{ \.\.\.t, count: todoFor\[t\.value\] \}\)\);/);
+    expect(src).toMatch(/const tabs = JOBS_TABS\.map\(\(t\) => \(\{ \.\.\.t, count: todoFor\[t\.value\](, hint: tr\(JOBS_TAB_CAPTIONS\[t\.value\]\))? \}\)\);/);
     expect((src.match(/<SectionTabs [^>]*tabs=\{tabs\}/g) ?? []).length).toBe(2);
     expect(src).not.toMatch(/tabs=\{JOBS_TABS\}/);
   });
@@ -242,7 +242,7 @@ describe("Q4-69: Jobs lists and the job page", () => {
 
     it("JOB-210: JobPage puts them on the hired Helpr's row, before SOS, and mounts their dialogs", () => {
       const src = read("src/pages/jobs/jobPage/JobPage.tsx");
-      expect(src).toContain("? null : work, ...helprExits.actions, sos.action].filter(");
+      expect(src).toContain("? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter(");
       expect(src).toContain("{hiredFace && helprExits.dialogs}");
       // One cancel flow for the card and the page.
       expect(read("src/pages/jobs/appliedJobCard/ConfirmedSection.tsx")).toContain("<HelperCancelBookingDialog");

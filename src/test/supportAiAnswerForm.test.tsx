@@ -1,7 +1,7 @@
 /**
  * AI help on /support (owner 2026-11-03, 3:30 PM; B70): before a ticket is sent, Claude suggests an answer from the
- * Help Center (support-ai-answer, mode "ask"). The member picks "This answered my question" (nothing is sent) or
- * "Still send to the team" (contact-support, as before). The ticket goes to the team unless they say it was
+ * Help Center (support-ai-answer, mode "ask"). The member picks "That answered it, don’t send" (nothing is sent) or
+ * "Send my message to the team" (contact-support, as before; FTU-1538 renamed both). The ticket goes to the team unless they say it was
  * answered, and any AI failure, or the switch being off, sends it exactly as before.
  *
  * @mutate src/pages/info/Support.tsx |     if (aiOn && askedKey !== key && !skipsAiCheck(draft.topic, initialSubject)) { |     if (false) {
@@ -52,7 +52,7 @@ import Support from "@/pages/info/Support";
 function mountAndFill() {
   render(
     // FTU-0948: a subject a screen filled in skips the AI, so this test types its own.
-    <MemoryRouter initialEntries={["/support?topic=other"]}>
+    <MemoryRouter initialEntries={["/support?topic=payments"]}>
       <Support />
     </MemoryRouter>,
   );
@@ -75,19 +75,19 @@ describe("/support: Claude's answer before the ticket is sent", () => {
     expect(await screen.findByText("Payouts start after the poster approves the work.")).toBeInTheDocument();
     expect(names()).toEqual(["support-ai-answer"]);
     expect(state.invokes[0].body).toEqual({ mode: "ask", subject: "Payout timing", message: "When do I get paid for a job I finished?" });
-    expect(screen.getByText(/can't see your account or change anything/)).toBeInTheDocument();
+    expect(screen.getByText(/can’t see your account or change anything/)).toBeInTheDocument();
   });
 
   it('"This answered my question" sends nothing to the team', async () => {
     mountAndFill();
-    fireEvent.click(await screen.findByRole("button", { name: "This answered my question" }));
+    fireEvent.click(await screen.findByRole("button", { name: "That answered it, don’t send" }));
     expect(await screen.findByText("Glad that helped")).toBeInTheDocument();
     expect(names()).not.toContain("contact-support");
   });
 
   it('"Still send to the team" sends the ticket as before', async () => {
     mountAndFill();
-    fireEvent.click(await screen.findByRole("button", { name: "Still send to the team" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Send my message to the team" }));
     await waitFor(() => expect(names()).toContain("contact-support"));
     expect(state.invokes.find((i) => i.name === "contact-support")?.body)
       .toMatchObject({ subject: "Payout timing", message: "When do I get paid for a job I finished?" });
@@ -102,7 +102,7 @@ describe("/support: Claude's answer before the ticket is sent", () => {
       state.invokes = [];
       state.aiResult = aiResult;
       const { unmount } = render(
-        <MemoryRouter initialEntries={["/support?topic=other"]}><Support /></MemoryRouter>,
+        <MemoryRouter initialEntries={["/support?topic=payments"]}><Support /></MemoryRouter>,
       );
       fireEvent.change(screen.getByLabelText(/subject/i), { target: { value: "Payout timing" } });
       fireEvent.change(screen.getByLabelText(/message/i), { target: { value: "When do I get paid for a job I finished?" } });

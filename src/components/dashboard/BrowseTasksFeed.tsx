@@ -34,6 +34,15 @@ import { JobsSaveSearchRow } from "@/components/dashboard/JobsSaveSearchRow";
 import type { BrowseTasksFeedProps } from "@/components/dashboard/browseTasksFeedProps";
 import { wordInLang } from "@/lib/i18n/inLang";
 
+/** FTU-1131 (fix queue 12-03 Q3-23): the Jobs feed's empty words, in the member's language. Words without a key
+ *  (a group's own title, the filtered copy) pass through as they are. */
+const FEED_EMPTY_KEYS: Record<string, string> = {
+  "No open jobs right now.": "jh.empty.noOpenJobs",
+  "No boosted jobs right now. Clear the filter to see all open work.": "jh.empty.noBoosted",
+  "New jobs show up here as people post them.": "jh.empty.newJobsShowUp",
+};
+const feedEmptyWord = (english: string): string => (FEED_EMPTY_KEYS[english] ? wordInLang(FEED_EMPTY_KEYS[english], english) : english);
+
 /**
  * BrowseTasksFeed — the Dashboard feed body: the Map view, and the
  * pull-to-refresh job list (error / empty states, the relevance-sorted
@@ -369,13 +378,13 @@ export function BrowseTasksFeed({
       <div className={BROWSE_EMPTY_SLOT} data-browse-empty-slot="">
         <BrowseEmptyState
           icon={Search}
-          title={
+          title={feedEmptyWord(
             groupTitle
               ?? (filters.hasFilters
                 ? filtered.title
                 : "No open jobs right now.")
-          }
-          body={
+          )}
+          body={feedEmptyWord(
             narrowed
               ? filters.boostedOnly
                 ? "No boosted jobs right now. Clear the filter to see all open work."
@@ -383,7 +392,7 @@ export function BrowseTasksFeed({
               // Owner 11-02 (1.0.4): one line, the same shape as Declutter's ("New items show up here as people list
               // them."); the parish count left this screen (it stays on checkout, HelprActivityNote).
               : "New jobs show up here as people post them."
-          }
+          )}
           footnote={filters.hasFilters ? undefined : <OwnOpenJobsNote userId={user?.id} />}
           action={
             // Filtered: offer a way out. Otherwise — for both signed-in
@@ -398,7 +407,7 @@ export function BrowseTasksFeed({
               nearbyActive ? (
                 <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-3">
                   <BarkPillButton onClick={() => filters.setLocationFilter(`nearby:${nextMiles}`)}>
-                    Widen to {nextMiles} mi
+                    {wordInLang("jh.empty.widenTo", `Widen to ${nextMiles} mi`, { miles: nextMiles })}
                   </BarkPillButton>
                   <Button
                     variant="ghost"
@@ -406,7 +415,7 @@ export function BrowseTasksFeed({
                     className="font-sans font-medium"
                     style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                   >
-                    Show all locations
+                    {wordInLang("jh.empty.allLocations", "Show all locations")}
                   </Button>
                 </div>
               ) : (
@@ -447,7 +456,7 @@ export function BrowseTasksFeed({
               nearby={nearby}
               narrowed={filters.activeFilterCount - (nearby ? 1 : 0) > 0}
               onWiden={nearby ? () => filters.setLocationFilter(next ? `nearby:${next}` : "") : undefined}
-              widenLabel={next ? `Widen to ${next} mi` : "Any distance"}
+              widenLabel={next ? wordInLang("jh.empty.widenTo", `Widen to ${next} mi`, { miles: next }) : wordInLang("jh.empty.anyDistance", "Any distance")}
               onAlerts={notifyWhenWorkLands}
             />
           );

@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {v.pickup_slot_start && (v.problem_open \|\| v.status !== "accepted") && <p | {v.pickup_slot_start && <p
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |         {t.source_kind === "shop_delivery" && <p | {true && <p
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   return <DeliverPayoutPromptHost><DeliverViewBody /></DeliverPayoutPromptHost>; |   return <DeliverViewBody />;
- * @mutate src/components/declutter/DeclutterItemCard.tsx |   const areaOnly = away ? null : (item.area_label ?? "").trim() \|\| null; |   const areaOnly = null as string \| null;
+ * @mutate src/components/declutter/DeclutterItemCard.tsx |   const town = away ? null : item.area_label?.trim() \|\| null; |   const town = null as string \| null;
  * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx |       {word && <span data-filters-word="" | {false && <span data-filters-word=""
  * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx | wordInLang("section.filters", "Filters") | "Filters"
  * @mutate src/components/sections/SectionTabs.tsx | aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="h-2 w-2 | aria-hidden className="h-2 w-2
@@ -16,7 +16,9 @@
  * @mutate src/components/sections/SectionTabs.tsx | countAsDot: t.countAsDot, hint: t.hint })) | countAsDot: t.countAsDot }))
  * @mutate src/components/declutter/declutterTabRow.tsx |   free: "decl.tabHint.free",\n |
  * @mutate src/components/declutter/declutterTabRow.tsx |   deliver: "decl.tabHint.deliver",\n |
- * @mutate src/components/declutter/DeclutterHomeView.tsx |       {view === "free" && <FreeTabIntro />}\n |
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | top={<><DeclutterMemberIntro /><StrikeCount | top={<><StrikeCount
+ * @mutate src/components/declutter/DeclutterMemberIntro.tsx | seenCount() < MEMBER_INTRO_SHOWS | true
+ * @mutate src/components/declutter/DeclutterMemberIntro.tsx |     if (show) safeStorage.setItem( |     if (false) safeStorage.setItem(
  * @mutate src/components/declutter/DeclutterHomeView.tsx | const tabDefs = withTabHints(lists.map( | const tabDefs = ((x: unknown[]) => x)(lists.map(
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -90,7 +92,8 @@ import { OpenTaskRow } from "@/components/declutter/DeliverOpenTaskRow";
 import { ItemCard } from "@/components/declutter/DeclutterItemCard";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { SectionTabs } from "@/components/sections/SectionTabs";
-import { FreeTabIntro, withTabHints } from "@/components/declutter/declutterTabRow";
+import { withTabHints } from "@/components/declutter/declutterTabRow";
+import { DeclutterMemberIntro, MEMBER_INTRO_SEEN_KEY } from "@/components/declutter/DeclutterMemberIntro";
 import { t as tEn, setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
@@ -204,15 +207,15 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(en).toMatch(/"dpo\.hiredDelivery\.title": "Delivery booked\./);
   });
 
-  it("V-199: with no distance (a guest), the card names the item's area on desktop and phone; with a distance, only the distance", () => {
+  it("V-199: with no distance (a guest), the card names the item's town on desktop and phone; with a distance, only the distance (train's DEC-003 / FTU-0704 fix)", () => {
     const guest = show(<ItemCard item={ITEM} miles={null} approximate={false} />);
-    expect(document.querySelector("[data-card-area]")?.textContent).toBe("Lafayette");
-    expect(document.querySelector("[data-card-area-phone]")?.textContent).toBe("Lafayette");
+    expect(document.querySelector("[data-card-town]")?.textContent).toBe("Lafayette");
+    expect(document.querySelector("[data-card-town-phone]")?.textContent).toBe("Lafayette");
     expect(document.querySelector("[data-card-place]")?.textContent).toMatch(/ · Lafayette$/);
     guest.unmount();
     show(<ItemCard item={ITEM} miles={3} approximate={false} />);
-    expect(document.querySelector("[data-card-area]")).toBeNull();
-    expect(document.querySelector("[data-card-area-phone]")).toBeNull();
+    expect(document.querySelector("[data-card-town]")).toBeNull();
+    expect(document.querySelector("[data-card-town-phone]")).toBeNull();
     expect(document.querySelector("[data-card-away]")).not.toBeNull();
   });
 
@@ -266,14 +269,10 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(screen.getByTestId("tab-todo-dot").getAttribute("title")).toBe("2 to do");
     expect(tab("selling").getAttribute("title")).toBeNull();
     expect(tab("browse").getAttribute("aria-description")).toBeNull();
-    // Free had no intro at all: it opens on the same line, muted, at 13px.
-    render(<FreeTabIntro />);
-    const intro = document.querySelector("[data-tab-intro=\"free\"]");
-    expect(intro?.textContent).toBe(lines.free);
-    expect(intro?.className).toContain("text-ds-13");
-    expect(intro?.className).toContain("text-muted-foreground");
+    // Free opens on its own intro (Q3-37's decl.fv.intro); no second line above it.
+    expect(src("src/components/declutter/DeclutterFreeView.tsx")).toContain('{t("decl.fv.intro")}');
     const home = src("src/components/declutter/DeclutterHomeView.tsx");
-    expect(home).toContain("{view === \"free\" && <FreeTabIntro />}");
+    expect(home).not.toContain("FreeTabIntro");
     expect(home).toContain("const tabDefs = withTabHints(lists.map(");
     expect(home.match(/tabs=\{tabDefs\}/g)?.length, "desktop and phone rows").toBe(2);
     // Both languages (append-only keys).
@@ -301,5 +300,30 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(enGuest["g.want.wantedPost"]).toBe("Log in to post what you’re looking for");
     expect(enGuest["g.want.wantedPost"]).not.toMatch(/a Wanted/);
     expect(src("src/components/declutter/DeclutterGuest.tsx")).toMatch(/className="link-standard font-semibold"[^>]*>\s*\{gw\("g\.want\.wantedPost"\)\}/);
+  });
+
+  it("FTU-0703: a new member's Browse says what Declutter is, in one muted line with no buttons, for their first 3 visits", () => {
+    localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
+    const line = enDeclBrowse["decl.memberIntro"];
+    expect(line).toMatch(/^Used things for sale from people near you in Louisiana\./);
+    expect(line).not.toMatch(/—|!/);
+    for (let visit = 1; visit <= 3; visit++) {
+      const v = show(<DeclutterMemberIntro />);
+      const p = document.querySelector("[data-declutter-member-intro]");
+      expect(p?.textContent, `visit ${visit}`).toBe(`${line} How it works`);
+      expect(p?.className).toContain("text-ds-13");
+      expect(p?.className).toContain("text-muted-foreground");
+      expect(p?.querySelectorAll("button").length).toBe(0);
+      expect(p?.querySelector("a")?.getAttribute("href")).toBe("/help#faq-declutter");
+      v.unmount();
+    }
+    show(<DeclutterMemberIntro />);
+    expect(document.querySelector("[data-declutter-member-intro]")).toBeNull();
+    // It is member Browse's top, above the strike count; the guest has GuestIntro's line (first launch 12-03).
+    expect(src("src/components/declutter/DeclutterHomeView.tsx")).toContain("top={<><DeclutterMemberIntro /><StrikeCount userId={user.id} full={false} pausedOnly /></>}");
+    expect(src("src/components/declutter/DeclutterGuestHome.tsx")).toContain('<GuestIntro at="declutter"');
+    expect(esDeclutter["decl.memberIntro"]).toBeTruthy();
+    expect(esDeclutter["decl.memberIntroHow"]).toBe("Cómo funciona");
+    localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
   });
 });

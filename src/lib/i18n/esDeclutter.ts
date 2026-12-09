@@ -475,4 +475,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.tabHint.deliver": "Lleve artículos a los vecinos y gane dinero.",
   "decl.tabHint.wanted": "Cosas que los vecinos están buscando.",
   "decl.tabHint.free": "Cosas que la gente está regalando. Pídalas y recójalas.",
+  "decl.memberIntro": "Cosas usadas a la venta de gente cerca de usted en Luisiana. Recójalas, encuéntrese con el vendedor o pida que se las lleven. Se paga en la app.",
+  "decl.memberIntroHow": "Cómo funciona",
 };

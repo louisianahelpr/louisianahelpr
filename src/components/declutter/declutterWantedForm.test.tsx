@@ -160,7 +160,7 @@ describe("the Wanted hub", () => {
     open();
     const row = await screen.findByText("Red bike");
     const card = row.closest("li[data-wanted-post]")!;
-    expect(within(card as HTMLElement).getByText("2 replies from sellers:")).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText("2 offers from sellers:")).toBeInTheDocument();
     const first = card.querySelector('[data-wanted-reply="o1"]')!;
     expect(first.textContent).toBe("Red bike · Sam G. · $25 · Waiting for you");
     expect(within(first as HTMLElement).getByRole("link", { name: "Red bike" })).toHaveAttribute("href", "/declutter/item/i1");
@@ -367,14 +367,14 @@ describe("the Wanted hub", () => {
     expect(l.getAttribute("data-next-step")).toBe("info");
     const in12 = new Date(Date.now() + 12.5 * 86_400_000).toISOString();
     l = await line([{ ...POST, expires_at: in12, replies: [] }]);
-    expect(l.textContent).toBe("Waiting on sellers near you to answer");
+    expect(l.textContent).toBe("Waiting on sellers near you to send an offer");
     expect(l.getAttribute("data-next-step")).toBe("them");
   });
 
   it("a post with no replies says so", async () => {
     mine.rows = [{ ...POST, replies: [] }];
     open();
-    expect(await screen.findByText("No replies from sellers yet.")).toBeInTheDocument();
+    expect(await screen.findByText("No offers from sellers yet.")).toBeInTheDocument();
     expect(screen.getByText("Nothing for sale matches at or under your price right now.")).toBeInTheDocument();
   });
 

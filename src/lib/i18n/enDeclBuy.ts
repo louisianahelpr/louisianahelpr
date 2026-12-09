@@ -282,7 +282,7 @@ export const enDeclBuy = {
   "dhs.ns.secondPaid": "A second miss cancels the sale. {Who} gets the item price back, and your item goes back on sale.",
   "dhs.ns.againstBuyer": "Missed pickups count against the buyer, not you.",
   "dhs.ns.weTell": "We tell {who} now, and they have 24 hours to answer.",
-  "dhs.ns.ifNotFree": "If they don't, your claim is cancelled. Nothing was charged.",
+  "dhs.ns.ifNotFree": "If they don't, this pickup is cancelled. Nothing was charged.",
   "dhs.ns.ifNotPaid": "If they don't, the sale is cancelled and you get everything back.",
   "dhs.ns.bothSidesFree": "If they say they were there, we look at both sides.",
   "dhs.ns.bothSidesPaid": "If they say they were there, we look at both sides, and your money stays held until then.",

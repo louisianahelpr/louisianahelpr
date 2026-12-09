@@ -406,7 +406,7 @@ const DashboardGuest = () => {
             body={
               filters.hasFilters
                 ? browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).body
-                : wordInLang("pub.guest.emptyBody", "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.")
+                : wordInLang("pub.guest.emptyBody", "Jobs show up here as soon as neighbors post them.")
             }
             action={
               <GuestEmptyStateActions

@@ -383,7 +383,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.pets.noCareDetails": "Todavía no hay datos de cuidado. Use el lápiz junto a {name} para agregar comida, notas médicas y un veterinario.",
   "str.addr.label": "Dirección de la propiedad",
   "str.addr.placeholder": "Calle Main 123, Lafayette",
-  "str.addr.help": "Los Helprs solo ven el pueblo. Su dirección solo la recibe el Helpr al que le ofrece el trabajo.",
+  "str.addr.help": "Los Helprs solo ven el pueblo. Su dirección solo la recibe el Helpr que acepta su oferta.",
   "ss.trades": "acepta cambios",
   "ss.meetup": "en un lugar seguro",
   "ss.sellerDelivery": "el vendedor lo entrega",

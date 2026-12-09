@@ -9,8 +9,8 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
-import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
-import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
 import {
   FINISH_PAYOUT_SETUP_LABEL,
   HIRED_PAYOUT_BODY,
@@ -54,7 +54,15 @@ export function HiredPayoutSetupDialog({
   /** DEC-210: "delivery" after a Helpr takes a Declutter delivery; the job words stay for jobs. */
   kind?: "job" | "delivery";
 }) {
-  const setupPaused = usePayoutSetupPaused();
+  // FTU-0324: this dialog exists because the member was just hired, so only "paused" (setup off for everyone) is the
+  // paused state. A not-hired answer here is a hire answer still catching up: the button shows, waiting, and the
+  // not-hired note ("once you're hired") never shows next to "You're hired".
+  // The button waits only while the hire answer is still loading. Once it has settled (false, or the read failed) the
+  // button works: stripe-connect decides on its own and answers 403 with the needs-hire words if it refuses.
+  const block = usePayoutSetupBlock();
+  const hireStatus = usePayoutSetupHireStatus();
+  const setupPaused = usePayoutSetupPaused() && block !== "needs_hire";
+  const hireCatchingUp = block === "needs_hire" && !hireStatus.settled;
   const { t } = useLanguage();
   const delivery = kind === "delivery";
   const title = delivery
@@ -72,7 +80,6 @@ export function HiredPayoutSetupDialog({
         <DialogHero title={title} />
         <DialogBody>
           <p>{body}</p>
-          {setupPaused && <PayoutSetupPausedNotice compact className="mt-3" />}
           {showIdStep && (
             <div className="mt-3 flex items-start gap-3 rounded-ds-md border border-border p-3" data-hired-id-step="">
               <IdCard className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -90,8 +97,8 @@ export function HiredPayoutSetupDialog({
             {setupPaused ? "OK" : "Later"}
           </DialogSecondaryAction>
           {!setupPaused && (
-            <DialogPrimaryAction onClick={() => void start()} disabled={loading}>
-              {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <BadgeDollarSign className="w-4 h-4 mr-2" />}
+            <DialogPrimaryAction onClick={() => void start()} disabled={loading || hireCatchingUp} aria-busy={hireCatchingUp || undefined}>
+              {loading || hireCatchingUp ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <BadgeDollarSign className="w-4 h-4 mr-2" />}
               {FINISH_PAYOUT_SETUP_LABEL}
             </DialogPrimaryAction>
           )}

@@ -62,7 +62,8 @@ vi.mock("@/integrations/supabase/client", () => {
     supabase: {
       from: (t: string) => build(t),
       auth: { getUser: async () => ({ data: { user: { id: "11111111-1111-1111-1111-111111111111" } } }), getSession: async () => ({ data: { session: null } }) },
-      rpc: async () => ({ data: null, error: null }),
+      // JOB-454 (Q1-11): the chip shows only when the hired Helpr can receive a request; here they can when the switch is on.
+      rpc: async (fn: string) => ({ data: fn === "refund_request_helpr_can_receive" ? sw.refunds : null, error: null }),
       functions: { invoke: async () => ({ data: null, error: null }) },
       channel: () => ({ on() { return this; }, subscribe() { return this; } }),
       removeChannel: () => {},

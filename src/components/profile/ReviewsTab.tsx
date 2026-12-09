@@ -10,6 +10,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { Button } from "@/components/ui/button";
+import { BarkPillButton } from "@/components/ui/BarkPillButton";
+import { Link } from "react-router-dom";
 import {
   Popover,
   PopoverContent,
@@ -223,7 +225,12 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
             /* How-reviews-work disclosure: a small popover with the one
                overall rating and when reviews show (JOB-381: both sides
                review, and a review stays private until both have, or for
-               14 days). No external page, no extra route. */
+               14 days). No external page, no extra route.
+               Fix queue 1203 V-391: a main button first, so the page is not a dead end. */
+            <div className="flex flex-col items-center gap-1">
+            <BarkPillButton asChild data-reviews-find-job="">
+              <Link to="/jobs">{wordInLang("jh.r.findJob", "Find a job near you")}</Link>
+            </BarkPillButton>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -254,6 +261,7 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
                 </p>
               </PopoverContent>
             </Popover>
+            </div>
           }
         />
       ) : (

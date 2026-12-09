@@ -502,7 +502,7 @@ serve(async (req) => {
           told(await insertNotifications(supabaseAdmin, {
             user_id: job.customer_id, job_id: job.id,
             title: "Please approve your Helpr's work",
-            message: `Your Helpr ${waited} on "${title}" and we haven't heard from you. Approve it, or ask for a change if something's wrong. Our team will also reach out. Your payment stays held until then.`,
+            message: `Your Helpr ${waited} on "${title}" and we haven't heard from you. Tap Approve and release, or Something's not right if it needs a fix. Our team will also reach out. Your payment stays held until then.`,
             type: "warning", link: `/posts?job=${job.id}`,
           }), "the person who posted it");
         }

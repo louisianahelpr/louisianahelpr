@@ -573,7 +573,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">{t("jw.page.addrLater")}</p>}
           </section>
           {/* Helpr Guarantee (owner 2026-10-27), small, under the card (mockups 4 and 5). */}
-          <div data-job-guarantee="" className="empty:hidden">
+          <div id="guarantee" data-job-guarantee="" className="empty:hidden">
             <HelprGuaranteePanel job={job} userId={userId} side={isPoster ? "poster" : isHired ? "helpr" : null} />
           </div>
         </aside>

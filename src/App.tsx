@@ -18,7 +18,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import { QuietBoundary } from "@/components/QuietBoundary"; // FTU-1605: one piece of chrome crashes alone, draws nothing
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import RouteSuspenseFallback from "@/components/RouteSuspenseFallback";
-import { COLD_GUIDE_PAGE, COLD_HUB_PAGE, preloadColdPatternPage } from "@/boot/coldPatternPages";
+import { COLD_GUIDE_PAGE, COLD_HUB_PAGE, preloadColdPatternPage, preloadColdRoute } from "@/boot/coldPatternPages";
 // Per-route Suspense fallbacks, on demand (Q178): src/lib/skeletonOnDemand.tsx.
 import { skeletonOnDemand } from "@/lib/skeletonOnDemand";
 const GuestBrowseSkeleton = skeletonOnDemand(() => import("@/components/GuestBrowseSkeleton"));
@@ -176,20 +176,21 @@ const GiftPlanner = lazyWithPreload(() => import("./pages/info/giftGuides/fun/Gi
 const Printables = lazyWithPreload(() => import("./pages/info/giftGuides/printables/Printables"));
 const LegalFullText = lazyWithPreload(() => import("./pages/info/LegalFullText"));
 const Support = lazyWithPreload(() => import("./pages/info/Support"));
-/**
- * A cold load's own page starts its import HERE, as this file runs, so the import has answered before the first render
- * and lazyWithPreload draws the page as itself: no route fallback, no retry for React to hold 500 ms (Builder 2,
- * 11-15; cwv-lab signed-in /jobs, Slow 4G + 4x, 375). The entry has already downloaded the chunk (routePreload.ts), so
- * this only takes the module. Only routes measured faster are listed. Guard: src/lib/lazyWithPreload.test.tsx.
- */
-const COLD_ROUTE_PAGES: Record<string, { preload: () => void }> = { "/jobs": JobsPage };
-if (typeof window !== "undefined") COLD_ROUTE_PAGES[window.location.pathname.replace(/(.)\/+$/, "$1")]?.preload();
-// The gift guides and the Holiday Hub, keyed by pattern (guide speed 1124; src/boot/coldPatternPages.ts).
+const ProtectedRoute = lazyWithPreload(() => import("./components/ProtectedRoute")); // a cold /helprs takes it at once
+// A cold load's own page (exact path, the 404 page, or a guide/Hub pattern) starts its import as this file runs, so it
+// draws as itself, not the blank route fallback (src/boot/coldPatternPages.ts: preloadColdRoute, preloadColdPatternPage).
+const COLD_ROUTE_PAGES: Record<string, { preload: () => void }> = {
+  "/jobs": JobsPage,
+  "/fees": Fees,
+  "/safety": Safety,
+  "/support": Support,
+  "/helprs": { preload: () => (ProtectedRoute.preload(), FindHelprs.preload()) },
+};
+preloadColdRoute(COLD_ROUTE_PAGES, NotFound);
 preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides], [COLD_HUB_PAGE, HolidayHub]]);
 
 // Lazy load less-critical global components and the route wrappers.
 const StrikeBanner = optionalLazy(() => import("./components/StrikeBanner"), "StrikeBanner");
-const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));
 // B90: Admin's page chunk starts WITH its gate, not a round later (AdminRoute still decides; see boot/profileRoute.ts).
 const AdminRoute = lazy(() => (Admin.preload(), import("./components/AdminRoute")));
 

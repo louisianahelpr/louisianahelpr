@@ -32,6 +32,9 @@ vi.mock("@/hooks/useAgeGate", () => ({
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, isLoading: false }) }));
 vi.mock("@/pages/info/holidays/holidayParts", () => ({ HUB_COLUMN: "", HUB_HEADER_COLUMN: "", useHolidayPageView: () => {} }));
+// V-154 (fix queue Q3-17 review): the town page's lazy Helprs block reads find_helprs; this spec checks the page's
+// own words, so the block draws nothing here and never reaches the network.
+vi.mock("@/pages/info/hireTown/TownHelprs", () => ({ default: () => null }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ title, children }: { title: string; children: React.ReactNode }) => <main><h1>{title}</h1>{children}</main>,

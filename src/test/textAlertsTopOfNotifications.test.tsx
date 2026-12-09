@@ -58,7 +58,7 @@ describe("Notifications: push first, then text alerts, and how to get push when 
     expect(texts.compareDocumentPosition(firstSwitch) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Push is a titled section with a full-width button.
     expect(within(hint).getByRole("heading", { name: "Push notifications" })).toBeInTheDocument();
-    expect(within(hint).getByRole("button", { name: "Get alerts in this browser" }).className).toContain("w-full");
+    expect(within(hint).getByRole("button", { name: "Turn on alerts in this browser" }).className).toContain("w-full");
   });
 
   it("no registered device: the hint sits at the top of the panel, above the first switch and the Send a test row", async () => {
@@ -66,7 +66,7 @@ describe("Notifications: push first, then text alerts, and how to get push when 
     const hint = await screen.findByTestId("push-device-hint");
     // A3-90: the hint carries its action.
     // Design audit 11-17 #26: the Text alerts card's header (title, then an On / Off pill).
-    expect(hint.textContent).toBe("Push notificationsOffHear about messages and job updates as they happen.Get alerts in this browser");
+    expect(hint.textContent).toBe("Push notificationsNot set upHear about messages and job updates as they happen.Turn on alerts in this browser");
     const firstSwitch = screen.getAllByRole("switch")[0];
     expect(hint.compareDocumentPosition(firstSwitch) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(hint.compareDocumentPosition(screen.getByText("Send a test")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

@@ -90,4 +90,7 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.sosTalk": "Hablar con el equipo de Louisiana Helpr",
   "cp.sosTalkSubBoth": "Nuestro equipo lee cada mensaje. La otra persona del trabajo no lo ve.",
   "cp.sosReplyPromise": "Por lo general respondemos en unas pocas horas.",
+  "cp.chip.revision_requested.poster": "Arreglo pedido",
+  // FTU-1782 (Q5-143).
+  "cp.ot.msgClaimer": "Escribirle a quien lo recoge",
 };

@@ -12,7 +12,12 @@
  * @mutate src/pages/info/holidays/HolidayHire.tsx | data-holiday-trust="" | data-holiday-trust-gone=""
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx |   if (active?.view?.rel === "search" && (searchPageGuides(active.slug)?.length ?? 1) > 1) return ""; |
  * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx | (p.budget === undefined ? t : t + p.budget - personMoney(p).planned) | (t + (p.budget ?? 0) - personMoney(p).planned)
- * @mutate src/content/giftGuideFun1120.ts | keep it for them (it goes in your gift planner). | keep it.
+ * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | {!santa && <span data-swipe-saved-where=""> | {<span data-swipe-saved-where="">
+ * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | {forName\n                ? <SwipeSavedGrid | {false\n                ? <SwipeSavedGrid
+ * @mutate src/pages/info/giftGuides/fun/santaIdeas.ts |   const price = plannerPrice(card); |   const price = card.price;
+ * @mutate src/pages/info/giftGuides/fun/santaIdeas.ts |   if (person && idea) planActions.removeIdea(person.id, idea.id); |
+ * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | {(santa ? W.swipeSteps.slice(0, 2) : W.swipeSteps).map( | {W.swipeSteps.map(
+ * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx | {total.budget > 0 && plan.people.some((p) => p.budget === undefined) && <p | {false && <p
  * @mutate src/content/giftGuideFun1120.ts | toolsTitle: "Fun extras", | toolsTitle: "Make it fun",
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | data-gift-side-holiday-hire="" | data-gift-side-holiday-hire-gone=""
  */
@@ -102,10 +107,86 @@ describe("Q4-50: Swipe and the gift planner", () => {
     expect(stored().people[0].ideas).toHaveLength(1);
   });
 
-  it("FTU-1015: the setup screen says a save goes in the gift planner", () => {
+  it("FTU-1015: the setup screen says a save goes in the gift planner, once, and only on a normal round", () => {
     const { container } = render(<MemoryRouter><SwipeGifts /></MemoryRouter>);
-    expect(FUN_WORDS.swipeHelp).toBe("Swipe right or tap Save to keep it for them (it goes in your gift planner). Swipe left or tap Skip to pass.");
-    expect(container.querySelector("[data-swipe-setup] .gg-fun-lead")!.textContent).toContain("it goes in your gift planner");
+    expect(FUN_WORDS.swipeHelp).toBe("Swipe right or tap Save to keep it for them. Swipe left or tap Skip to pass.");
+    const lead = container.querySelector("[data-swipe-setup] .gg-fun-lead")!;
+    expect(lead.querySelector("[data-swipe-saved-where]")!.textContent).toBe("Saved gifts go to your gift planner. No sign-up needed.");
+    // Said once (the help line used to say it too, right before this).
+    expect(lead.textContent!.split("gift planner").length - 1).toBe(1);
+  });
+
+  it("FTU-1015: a Secret Santa setup screen never says the gift planner (signed out, saves stay on this device)", () => {
+    const santa = { code: "abcdef0123", match: "Ben", budget: 25, back: "/gift-guides/secret-santa/abcdef0123/" + "a".repeat(64) };
+    const { container } = render(
+      <MemoryRouter initialEntries={[{ pathname: "/gift-guides/swipe", state: { santa } }]}>
+        <Routes><Route path="/gift-guides/swipe" element={<SwipeGifts />} /></Routes>
+      </MemoryRouter>,
+    );
+    const setup = container.querySelector("[data-swipe-setup]")!;
+    expect(setup.querySelector("[data-swipe-santa]")!.textContent).toContain("Ben");
+    expect(setup.querySelector("[data-swipe-saved-where]")).toBeNull();
+    expect(setup.textContent!.toLowerCase()).not.toContain("planner");
+  });
+
+  it("FTU-1501: the done grid has no heart; each card says who it is saved for, and Remove takes it off their list", async () => {
+    setPlanViewer(null);
+    await act(async () => { await loadGuidePicks("her"); });
+    const { container } = render(<MemoryRouter><SwipeGifts /></MemoryRouter>);
+    fireEvent.click(container.querySelector('[data-swipe-who="her"]')!);
+    fireEvent.change(container.querySelector("[data-swipe-name]")!, { target: { value: "Aunt Liz" } });
+    await waitFor(() => expect(container.querySelector("[data-swipe-budget]")).not.toBeNull());
+    fireEvent.click(container.querySelector("[data-swipe-budget]")!);
+    fireEvent.click(container.querySelector("[data-swipe-start]")!);
+    await waitFor(() => expect(container.querySelector("[data-swipe-card]")).not.toBeNull(), { timeout: 5000 });
+    const hrefs: string[] = [];
+    for (let i = 0; i < 40 && !container.querySelector("[data-swipe-done]"); i++) {
+      await waitFor(() => expect(container.querySelector("[data-swipe-save]")?.hasAttribute("disabled")).toBe(false));
+      if (i < 2) hrefs.push(container.querySelector("[data-swipe-card]")!.getAttribute("data-swipe-card")!);
+      fireEvent.click(container.querySelector(i < 2 ? "[data-swipe-save]" : "[data-swipe-skip]")!);
+    }
+    const grid = container.querySelector("[data-swipe-done] [data-swipe-saved-grid]")!;
+    expect(grid).not.toBeNull();
+    expect(stored().people[0].ideas.map((i) => i.href)).toEqual(hrefs);
+    const cards = [...grid.querySelectorAll(":scope > li[data-gift-pick]")];
+    expect(cards).toHaveLength(2);
+    expect(grid.querySelectorAll("[data-gift-heart], .gg-heart-pick")).toHaveLength(0);
+    for (const li of cards) {
+      expect(li.querySelector("[data-swipe-saved-for]")!.textContent).toBe("Saved for Aunt Liz");
+      expect(li.querySelector("a[data-gift-title-link]")).not.toBeNull();
+    }
+    const remove = grid.querySelector<HTMLButtonElement>(`[data-swipe-remove="${hrefs[0]}"]`)!;
+    expect(remove.textContent).toBe("Remove");
+    expect(remove.getAttribute("aria-label")).toMatch(/^Remove .+ from Aunt Liz's list$/);
+    fireEvent.click(remove);
+    await waitFor(() => expect(stored().people[0].ideas.map((i) => i.href)).toEqual([hrefs[1]]));
+    expect(container.querySelectorAll("[data-swipe-saved-grid] > li")).toHaveLength(1);
+    // Nothing went to My Wish List on the way (the old heart's job).
+    for (const h of hrefs) expect(window.localStorage.getItem("lh-gift-list") ?? "").not.toContain(h);
+  });
+
+  it("FTU-1501: a signed-out Secret Santa save can be removed from the ideas kept on this device", async () => {
+    const { saveSantaIdea, santaIdeasOnDevice, removeSantaIdea, resetSantaIdeasForTests } = await import("@/pages/info/giftGuides/fun/santaIdeas");
+    resetSantaIdeasForTests();
+    const santa = { code: "abcdef0123", match: "Ben", budget: 25, back: "/gift-guides/secret-santa/x" };
+    const a = { name: "Mug", href: "https://example.com/mug", price: 12 } as never;
+    const b = { name: "Hat", href: "https://example.com/hat", price: 18 } as never;
+    expect(saveSantaIdea(santa, a, false)).toBe("device");
+    expect(saveSantaIdea(santa, b, false)).toBe("device");
+    removeSantaIdea("abcdef0123", "https://example.com/mug");
+    expect(santaIdeasOnDevice("abcdef0123").map((i) => i.href)).toEqual(["https://example.com/hat"]);
+  });
+
+  it("FTU-1501: a Swipe save puts the price the card shows (rounded) in the planner, not the raw price", async () => {
+    const { saveIdeaToPlanner } = await import("@/pages/info/giftGuides/fun/santaIdeas");
+    const { plannerPrice } = await import("@/pages/info/giftGuides/saveForPeople");
+    setPlanViewer(null);
+    // Checked two days ago (inside the shown-price window on any clock), so the card shows "~$5".
+    const priceAt = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+    const card = { name: "Lip balm", href: "https://example.com/balm", price: 4.77, priceAt } as Parameters<typeof plannerPrice>[0];
+    expect(plannerPrice(card)).toBe(5);
+    expect(saveIdeaToPlanner("Mom", null, card)).toBe(true);
+    expect(stored().people[0].ideas[0].price).toBe(5);
   });
 
   it("FTU-1015: with no name typed it still saves (under Her, the old fallback)", () => {
@@ -151,6 +232,8 @@ describe("Q4-50: Swipe and the gift planner", () => {
     const left = container.querySelector("[data-plan-total-left]")!;
     expect(left.textContent).toBe("$50");
     expect(left.nextElementSibling!.textContent).toBe(FUN_WORDS.plannerTotalLeft);
+    // Q4-50 review nit: Planned ($130) counts Dad, Left does not, so a note says why the numbers don't add up.
+    expect(container.querySelector("[data-plan-total-left-note]")!.textContent).toBe("Left only counts people with a budget.");
   });
 
   it("FTU-1020: no budget at all: no $0 Budget and no $0 Left", async () => {

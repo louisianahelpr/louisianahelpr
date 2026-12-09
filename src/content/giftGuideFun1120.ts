@@ -493,7 +493,7 @@ export const FUN_WORDS = {
   swipeFew: (n: number, budget: string) => `${n} ${n === 1 ? "gift" : "gifts"} ${budget.toLowerCase()}`,
   swipeNextBudget: (budget: string) => `See ${budget}`,
   swipeSavedOne: (name: string) => `Saved ${name}.`,
-  swipeHelp: "Swipe right or tap Save to keep it for them (it goes in your gift planner). Swipe left or tap Skip to pass.",
+  swipeHelp: "Swipe right or tap Save to keep it for them. Swipe left or tap Skip to pass.",
   swipeDoneTitle: (n: number) => (n === 1 ? "You saved 1 gift" : `You saved ${n} gifts`),
   swipeDoneNone: "Nothing caught your eye? Try another round.",
   swipeMore: "Another round",
@@ -564,6 +564,12 @@ export const FUN_WORDS = {
   plannerSyncRetry: "Try again",
   /** FTU-1031 (Q4-50): under the match card, so a texted link reads as a real, free tool. */
   revealAbout: "Someone in your group drew names with Louisiana Helpr's free Secret Santa tool. This link is just for you, and you don't need an account.",
+  /** FTU-1501 (Q4-50 review): the Swipe done grid says who each gift is saved for and can take it back off (no heart). */
+  swipeSavedForTag: (who: string) => `Saved for ${who}`,
+  swipeRemove: "Remove",
+  swipeRemoveLabel: (gift: string, who: string) => `Remove ${gift} from ${who}'s list`,
+  /** FTU-1020 (Q4-50 review): some people have a budget and some don't, so Left leaves the others out. */
+  plannerTotalLeftNote: "Left only counts people with a budget.",
 };
 
 /**

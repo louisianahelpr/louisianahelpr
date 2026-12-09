@@ -228,5 +228,6 @@ export function useMessageSections(conversations: Conversation[], allConversatio
     section, strip, talkSheet, conversations: shown, allConversations: shownAll, sectionEmpty: empty, orderTalks: orderTalkInbox, inboxLead,
     archivedView: section === "archived", setSection,
     mainEmptyBody: mainInboxEmptyBody(live.declutter),
+    browseDeclutter: live.declutter, // FTU-1133: the empty inbox's quiet Browse Declutter link
   };
 }

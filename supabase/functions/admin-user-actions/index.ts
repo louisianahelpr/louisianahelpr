@@ -11,7 +11,7 @@ import { renderEmail } from '../_shared/email-templates/render.ts'
 import { checkRateLimit, rateLimitResponse } from '../_shared/rate-limit.ts'
 import { serve } from "../_shared/buildStamp.ts";
 import { centralDateTimeLabel } from '../_shared/centralDateTime.ts'
-import { STRIKE_RULE } from '../_shared/strikeRule.ts'
+import { asSentence, STRIKE_PUSH_LINK, strikePushBody, teamStrikeNextStep } from '../_shared/strikeRule.ts'
 import { ALREADY_BANNED_MESSAGE } from '../_shared/banStatus.ts'
 import { ACCOUNT_ACTION_MISTAKE_LINE, accountActionNotice } from './accountActionNotice.ts'
 
@@ -676,7 +676,8 @@ serve(async (req) => {
 
     if (action === 'formal_warning') {
       // F191 + F466/F502 (11-10): both ladders are real and apply side by side (this count reads every warning row,
-      // automatic ones too). Every strike email and push states them in the same words: STRIKE_RULE.
+      // automatic ones too). FTU-1650 (Q3-44): a strike push or email names only the next step on the team ladder
+      // (teamStrikeNextStep) and the push opens the member's Warnings tab; the full two-ladder text is not repeated.
       // 3-strike system: 1st = warning, 2nd = final warning (banner shown in app), 3rd = 7-day auto-suspension
       // Count prior strikes (warning + final_warning) to determine escalation tier
       // Fail CLOSED on a read fault. The error used to be dropped, and that is
@@ -733,7 +734,7 @@ serve(async (req) => {
             paragraphs: [note ? 'We\'re writing about something on your account that breaks our community rules:' : STRIKE_NO_NOTE_LINE],
             callouts: [
               ...(note ? [{ tone: 'note' as const, body: note }] : []),
-              { tone: 'plain' as const, body: ['No strike was added this time. ', STRIKE_RULE] },
+              { tone: 'plain' as const, body: ['No strike was added this time. ', teamStrikeNextStep(priorStrikes || 0)] },
             ],
             ctaUrl: `${appUrl}/rules`,
             ctaLabel: 'Read the community rules',
@@ -761,7 +762,7 @@ serve(async (req) => {
       let cancelBidsAfterStrike = false
       let banStatusUpdate: any = { ban_status: 'warned' }
       let notifTitle = 'Formal warning (strike 1 of 3)'
-      let notifMsg = (note || 'You\'ve received a formal warning for breaking a community rule.') + ' ' + STRIKE_RULE
+      let notifMsg = strikePushBody(note || 'You\'ve received a formal warning for breaking a community rule.', 1)
       let emailSubject = 'Louisiana Helpr: formal warning on your account'
       let emailHeading = 'Formal warning (strike 1 of 3)'
       let emailPreheader = 'A formal warning on your Louisiana Helpr account (strike 1 of 3).'
@@ -775,7 +776,7 @@ serve(async (req) => {
           'This is your ',
           { b: '1st strike from our team' },
           '. ',
-          STRIKE_RULE,
+          teamStrikeNextStep(1),
         ],
       }
 
@@ -783,7 +784,7 @@ serve(async (req) => {
         actionTaken = 'final_warning'
         banStatusUpdate = { ban_status: 'final_warning' }
         notifTitle = 'Final warning (strike 2 of 3)'
-        notifMsg = (note || 'You\'ve received a final warning.') + ' A warning banner now shows at the top of your app. ' + STRIKE_RULE
+        notifMsg = strikePushBody(note || 'You\'ve received a final warning.', 2, 'A warning banner now shows at the top of your app.')
         // F182 (owner's message review 11-09): no shouting caps; the brand's full name.
         emailSubject = 'Louisiana Helpr: final warning on your account'
         emailHeading = 'Final warning (strike 2 of 3)'
@@ -793,7 +794,7 @@ serve(async (req) => {
           body: [
             { b: 'This is your final warning (2nd strike from our team).' },
             ' A warning banner now shows at the top of your app. ',
-            STRIKE_RULE,
+            teamStrikeNextStep(2),
           ],
         }
       } else if (strikeNumber >= 3) {
@@ -805,7 +806,7 @@ serve(async (req) => {
         // F183 (owner's message review 11-09): the restore moment in Louisiana time and the house style, never the
         // server's UTC toLocaleDateString(); "applications", the app's word, not "bids".
         const restoreLabel = centralDateTimeLabel(suspendUntil)
-        notifMsg = `Your account is paused until ${restoreLabel}. ${note ? 'Reason: ' + note : 'This is your 3rd strike from our team.'} Your open job applications were withdrawn. ${STRIKE_RULE}`
+        notifMsg = `Your account is paused until ${restoreLabel}. ${note ? 'Reason: ' + asSentence(note) : 'This is your 3rd strike from our team.'} Your open job applications were withdrawn. Tap to see your record.`
         emailSubject = 'Louisiana Helpr: your account is paused for 7 days'
         emailHeading = 'Account suspended for 7 days'
         emailPreheader = `Your Louisiana Helpr account is paused for 7 days after a third strike. You can use it again on ${restoreLabel}.`
@@ -816,7 +817,7 @@ serve(async (req) => {
             ' You can use Louisiana Helpr again on ',
             { b: restoreLabel },
             '. Your open job applications were withdrawn. ',
-            STRIKE_RULE,
+            teamStrikeNextStep(strikeNumber),
           ],
         }
 
@@ -902,7 +903,7 @@ serve(async (req) => {
         title: notifTitle,
         message: notifMsg,
         type: 'warning',
-        link: '/rules',
+        link: STRIKE_PUSH_LINK,
       }, `formal_warning(strike ${strikeNumber})`)
 
       const { html, text } = await renderEmail(

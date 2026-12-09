@@ -13,7 +13,6 @@ import { YourReviewDialog } from "./YourReviewDialog";
 import { askForFixPath, DoneCardGuaranteeLine, useDoneCardGuarantee } from "./DoneCardGuarantee";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
-import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * POSTER STEP 4 — done.

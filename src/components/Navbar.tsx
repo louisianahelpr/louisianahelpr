@@ -87,7 +87,14 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
   // Walk 12-1 #23: every word here comes from wordInLang, which reads the language store but does not subscribe to
   // it. Subscribing re-renders the bar when the Spanish dictionary arrives (or the language changes); before, it
   // switched only if a parent happened to re-render, so "Join / Log in" could stay English over a Spanish page.
-  useLanguage();
+  const { lang } = useLanguage();
+  // Exec review 12-07 E3: the Spanish bar overflowed from md to about 830px ("Guías de regalos navideños" is 207px; at
+  // 768 the logo touched "Trabajos" and "Únase gratis" sat 11px from the edge) and had 1px between logo and first link
+  // at 1024. In Spanish the full gift guides wording waits for xl; below that the short gift-icon "Guías" link (the
+  // phone one) stands in. English keeps the full words from md up (owner 11-18), where it fits.
+  // Guard: src/test/navSpanishMdBand1207.test.tsx.
+  const fullGuidesFrom = lang === "es" ? "hidden xl:inline-flex" : "hidden md:inline-flex";
+  const shortGuidesUntil = lang === "es" ? "xl:hidden" : "md:hidden";
   // On the wide desktop *website*, a signed-in visitor already has the
   // persistent RIGHT rail (DesktopSidebarNav) on app/marketing routes the rail
   // covers (e.g. /jobs, /browse). Showing this top marketing nav too would
@@ -259,7 +266,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               size="sm"
               className="hidden xl:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"
             >
-              <Link to="/helprs" data-testid="nav-find-helpr">{wordInLang("footer.findHelpr", "Find a Helpr")}</Link>
+              <Link to="/helprs" data-testid="nav-find-helpr">{wordInLang("footer.hireLocal", "Hire local help")}</Link>
             </Button>
             {/* Owner 2026-11-18: "Holiday gift guides" in the public top bar, in full from md up; below md the short
                 "Guides" link under it takes its place. */}
@@ -267,7 +274,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               asChild
               variant="ghost"
               size="sm"
-              className={`hidden md:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))] ${NAV_CURRENT_MARK}`}
+              className={`${fullGuidesFrom} rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))] ${NAV_CURRENT_MARK}`}
             >
               <Link
                 to="/gift-guides"
@@ -287,7 +294,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               asChild
               variant="ghost"
               size="sm"
-              className={`md:hidden gap-1 rounded-full px-1.5 min-[375px]:px-2 max-[374px]:text-ds-13 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))] ${NAV_CURRENT_MARK} ${NAV_ICON_LINK}`}
+              className={`${shortGuidesUntil} gap-1 rounded-full px-1.5 min-[375px]:px-2 max-[374px]:text-ds-13 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))] ${NAV_CURRENT_MARK} ${NAV_ICON_LINK}`}
             >
               <Link
                 to="/gift-guides"

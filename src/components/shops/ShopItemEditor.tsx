@@ -53,7 +53,7 @@ import {
 import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchMyDigitalFiles } from "@/lib/shops/digitalFiles";
 import { useReportUnsaved, useWarnBeforeUnload } from "./unsavedSections";
-import { nudgePickupAddress } from "./nudgePickupAddress";
+import { nudgePickupAddress, refreshShopTakesOrders } from "./nudgePickupAddress";
 import { ShopsNotice } from "./shopsUi";
 import ShopDigitalFiles from "./ShopDigitalFiles";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
@@ -241,6 +241,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     mutationFn: (v: boolean) => setShopItemAtBuyer(id as string, v),
     onSuccess: () => {
       refresh();
+      refreshShopTakesOrders(qc); // SHO-353: at-home work can change whether the shop takes orders
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
@@ -323,7 +324,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       refresh();
       void qc.invalidateQueries({ queryKey: ["shops", "cottage"] });
       onDone();
-      if (next === "live") void nudgePickupAddress(qc); // SHO-038: a live item in a shop with no pickup address says so
+      // SHO-038: a live item in a shop with no pickup address says so; SHO-353: not an at-home service
+      if (next === "live") void nudgePickupAddress(qc, d.kind === "service" && item?.at_buyer === true);
     },
     onError: errorUnderFieldOrToast,
   });

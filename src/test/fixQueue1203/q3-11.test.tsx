@@ -17,6 +17,8 @@
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx | {others.length > 0 ? G.emptyMineOthers : WISH.empty} | {WISH.empty}
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |   const n = mine + forOthers; |   const n = mine;
  * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx |     if (budget !== undefined) A.setBudget(id, budget); | {}
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       <GuideIconsKey picks={picks.slice(0, upTo)} /> | {null}
+ * @mutate src/components/giftGuides/GuideIconsKey.tsx |   const cart = picks.some((p) => amazonCartUrl([p.href]) !== null); |   const cart = false;
  */
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
@@ -44,6 +46,7 @@ import { MyListIcon } from "@/pages/info/giftGuides/GiftGuideShare";
 import GiftPlanner from "@/pages/info/giftGuides/fun/GiftPlanner";
 import { planActions, resetPlanStoreForTests, setPlanViewer } from "@/pages/info/giftGuides/fun/plannerStore";
 import { resetGiftListForTests } from "@/pages/info/giftGuides/giftList";
+import { GuideIconsKey } from "@/components/giftGuides/GuideIconsKey";
 
 const HERO_SUBHEAD = "Hire help, find work, or buy and sell. One account, real neighbors.";
 const SPONSORS = JSON.parse(readFileSync("src/content/giftGuidePicks/25-days-sponsors.json", "utf8")) as { picks: { name: string; href: string; price?: number | null }[] };
@@ -176,7 +179,7 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
 
   it("FTU-1505: the 'No time to wrap?' card says what a Helpr is and what posting costs, with a link to holiday jobs", () => {
     const c = render(<MemoryRouter><GiftGuideHelpr /></MemoryRouter>).container;
-    expect(c.textContent).toContain("Hire a local neighbor (a Helpr) to wrap gifts, put toys together or hang the lights. Posting is free and you name your price.");
+    expect(c.textContent).toContain("Hire a local neighbor (a Helpr) to wrap your gifts. Posting is free and you name your price.");
     const jobs = c.querySelector<HTMLAnchorElement>("[data-gift-helpr-jobs]");
     expect(jobs?.getAttribute("href")).toBe("/holidays/hire-a-helpr");
     expect(jobs?.textContent).toBe("See holiday jobs ›");
@@ -227,5 +230,36 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
     await waitFor(() => expect(c.querySelector<HTMLInputElement>("[data-plan-budget]")?.value).toBe("50"));
     expect(c.querySelector("[data-plan-steps]")).toBeNull();
     expect(giftGuidesEs.plannerSteps?.length).toBe(3);
+  });
+  it("V-025: a guide's list opens with one line that says what the heart, the cart and 'shop similar' do", async () => {
+    await loadGuidePicks("her");
+    const c = render(
+      <MemoryRouter initialEntries={["/gift-guides/her"]}>
+        <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
+      </MemoryRouter>,
+    ).container;
+    const key = await waitFor(() => {
+      const el = c.querySelector<HTMLElement>("[data-gift-icons-about]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    const rows = [...c.querySelectorAll("[data-gift-pick]")];
+    expect(rows.length).toBeGreaterThan(5);
+    // It sits above the first gift, and says each button's job only when a card on the list has that button.
+    expect(key.compareDocumentPosition(rows[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(key.textContent!.startsWith(G.guideIconsHeart)).toBe(true);
+    expect(c.querySelector("[data-gift-cart]")).not.toBeNull();
+    expect(key.querySelector("[data-gift-icons-cart]")?.textContent).toBe(G.guideIconsCart);
+    expect(!!key.querySelector("[data-gift-icons-similar]")).toBe(!!c.querySelector("[data-gift-dupe]"));
+    // A list with no Amazon gift says nothing about a cart.
+    cleanup();
+    const walmart = render(<GuideIconsKey picks={[{ name: "Cozy throw", href: "https://walmrt.us/abc", store: "store-walmart", line: "" }]} />).container;
+    expect(walmart.textContent).toBe(G.guideIconsHeart);
+    expect(render(<GuideIconsKey picks={[]} />).container.innerHTML).toBe("");
+    for (const w of [G.guideIconsHeart, G.guideIconsCart, G.guideIconsSimilar, giftGuidesEs.guideIconsHeart, giftGuidesEs.guideIconsCart, giftGuidesEs.guideIconsSimilar]) {
+      expect(w).toBeTruthy();
+      expect(w).not.toMatch(/\u2014|!/);
+    }
+    expect(giftGuidesEs.guideIconsHeart).not.toBe(G.guideIconsHeart);
   });
 });

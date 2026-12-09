@@ -68,7 +68,8 @@ describe("Selling tab: how many items are for sale, to-dos as a dot", () => {
     // Owner 11-11 (F363/F396): its to-do dot is the Home To-do Selling count (declutterBadgesReadHomeTodo.test.tsx).
     expect(home).toMatch(/\{ value: "selling", label: "Selling", labelKey: "decl\.tab\.selling", quiet: forSale, count: needsYou\.declutterSelling \}/);
     // Design audit 11-17 #24: Buying's to-dos are the same dot (one count style in the row).
-    expect(home).toContain('const tabDefs = lists.map((l) => l.value === "selling" || l.value === "buying" ? { ...l, countAsDot: true } : l);');
+    // V-202: the same rows, with Deliver/Wanted/Free's one-line hint added (declutterTabRow.tsx).
+    expect(home).toContain('const tabDefs = withTabHints(lists.map((l) => l.value === "selling" || l.value === "buying" ? { ...l, countAsDot: true } : l), tr);');
     expect(home.match(/tabs=\{tabDefs\}/g)?.length, "desktop and (F153) phone rows").toBe(2);
     // The phone sheet's rows are built by declutterMineItems (FTU-1058 added Saved under Buying), from the same lists.
     expect(home).toContain("items: declutterMineItems(lists.map((l) => ({ ...l, label: tr(l.labelKey) })), savedCount,");

@@ -164,6 +164,10 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "sed.aboutPlaceholder": "p. ej. King cakes y galletas frescas hechas en la cocina de mi casa en Broussard. Haga su pedido con 2 días de anticipación.",
   "sed.sosHelp": "Solo si su negocio está registrado con la Secretaría de Estado de Luisiana. Cuando lo revisemos, su tienda muestra \"Negocio registrado\". No lo necesita para abrir.",
   "sed.openNext": "Después verá la página de su tienda, donde agrega su primer artículo. Puede cambiar todo esto después.",
+  "sed.hoursDays": "{from} a {to}",
+  "sed.hoursSummaryHint": "Los días en que un pedido puede estar listo para recoger. Cámbielos si los suyos son distintos.",
+  "sed.hoursChange": "Cambiar días y horario",
+  "sed.hoursNoneSet": "Todavía no hay días. Los compradores pueden pedir cuando escoja al menos uno.",
   // SHO-049 (12-08): Add an item / Edit item.
   "sed.ie.stockHint": "Igual, cada pedido le llega a usted para que lo acepte.",
   "sed.ie.addPhoto1": "Agregue 1 foto más (de 3 a 12).",

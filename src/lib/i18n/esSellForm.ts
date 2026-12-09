@@ -230,4 +230,6 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.gu.ctaWrite": "Regístrese y nosotros lo escribimos",
   // Q4-33 review (DEC-322)
   "sf.gu.aiNote2": "Agregue sus fotos y regístrese. Nosotros escribimos el resto con ellas, y puede cambiar lo que quiera antes de publicar.",
+  // V-229 (audit 12-03)
+  "sf.taxWhy": "Por qué preguntamos",
 };

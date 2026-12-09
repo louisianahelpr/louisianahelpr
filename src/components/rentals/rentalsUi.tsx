@@ -67,6 +67,12 @@ export function HomesOpensSoon() {
   );
 }
 
+/** V-480 (fix queue 12-03 Q3-08): "Homes" alone read as Home, buying, or house-sitting; Browse says what it is (owner
+ *  10-18/19 named the section "Homes", so the title stays and this line sits under it, phone and desktop). */
+export function HomesSubtitle() {
+  return <p className="text-ds-13 text-muted-foreground" data-section-subtitle="homes">{t("homes.browse.subtitle")}</p>;
+}
+
 function HomesComingSoon({ body }: { body: string }) {
   // FTU-0897: the line names Jobs and Declutter, so the buttons go there; "Go to Home" under "Homes" read as one place.
   // FTU-0900: "Coming soon" is soon.full ("Muy pronto"), the menu's own word (F139).

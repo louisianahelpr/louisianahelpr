@@ -9,6 +9,8 @@ export const esGuest: Record<keyof typeof enGuest, string> = {
   "g.makeOffer": "Hacer oferta",
   "g.buyNow": "Comprar ahora",
   "g.signUpAsk": "Regístrese para pedirlo",
+  "g.freeHow": "Pedirlo es gratis. {giver} elige quién se lo lleva, así que no es por orden de llegada.",
+  "g.theGiver": "Quien lo regala",
   "g.trades": "Inicie sesión y publique un artículo para ofrecer un intercambio.",
   "g.want.offer": "Inicie sesión para ver su oferta",
   "g.want.order": "Inicie sesión para ver su pedido",

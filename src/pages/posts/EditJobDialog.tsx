@@ -342,7 +342,8 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
           <div className="flex items-start justify-between gap-3 rounded-ds-md border border-border px-3.5 py-3" data-edit-price-locked="">
             <div className="min-w-0">
               <p className="text-ds-14 font-semibold text-foreground">Price{typeof job.budget === "number" && job.budget > 0 ? <> · <span className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(job.budget)}</span></> : null}</p>
-              <p className="text-ds-12 text-muted-foreground">Set when you paid. To change it, cancel and post again.</p>
+              {/* FTU-0238: a card-held job has not been charged; a paid one is told the cancel screen shows what comes back. */}
+              <p className="text-ds-12 text-muted-foreground">{job.payment_status === "held" ? "Set when you posted. Your card isn't charged until a Helpr accepts." : "Set when you paid. To change it, cancel and post again. The cancel screen shows what comes back to you before you confirm."}</p>
             </div>
             <span className="inline-flex shrink-0 items-center gap-1 text-ds-12 font-semibold text-muted-foreground"><Lock className="h-3.5 w-3.5" aria-hidden />Locked</span>
           </div>

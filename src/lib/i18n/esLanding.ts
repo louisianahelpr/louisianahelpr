@@ -75,4 +75,12 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.about.body": "Louisiana Helpr es una empresa de Luisiana, Helpr LLC, con sede en Delcambre. La hicimos para que los vecinos encuentren ayuda y trabajo cerca, y compren y vendan cosas usadas en Declutter, todo en un solo lugar.",
   "landing.about.questions": "¿Preguntas?",
   "landing.about.contact": "Contactar a soporte",
+  "landing.faq.title": "Preguntas",
+  "landing.faq.whatQ": "¿Qué es Louisiana Helpr?",
+  "landing.faq.whatA": "Louisiana Helpr es un mercado local. Contrate a un vecino para trabajos de todos los días como el patio, mudanzas y mandados, encuentre trabajo cerca, o compre y venda cosas usadas en Declutter, todo con una sola cuenta.",
+  "landing.faq.whereQ": "¿Dónde funciona?",
+  "landing.faq.whereA": "Louisiana Helpr está abierto en toda Luisiana y hoy tiene más movimiento en New Iberia y los pueblos de alrededor.",
+  "landing.faq.costQ": "¿Cuánto cuesta?",
+  "landing.faq.costA": "Mirar es gratis, y también publicar un trabajo o anunciar un artículo. Cualquier cargo se muestra antes de pagar, y los Helprs ven su pago antes de postularse.",
+  "landing.faq.more": "Más respuestas en el Centro de ayuda",
 };

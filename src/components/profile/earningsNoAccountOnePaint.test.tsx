@@ -64,7 +64,8 @@ vi.mock("@/components/PaymentTab", () => ({
 
 const notConnected: StripePayoutData = { connected: false, payouts_enabled: false, available: [], pending: [], payouts: [] };
 let earningsData: Record<string, unknown>;
-vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => earningsData }));
+// Q3-24 review: both sales reads answered (EarningsTab holds its gates on them).
+vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => ({ salesSettled: true, salesKnown: true, ...earningsData }) }));
 // DEC-287 (Q4-31): the Money page asks whether Stripe is checking a new bank; these cases never reach Stripe.
 vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => false }));
 vi.mock("@/components/payouts/usePayoutAccountState", () => ({ usePayoutAccountState: () => null })); // Q1-21: the wallet line's card state (a read)

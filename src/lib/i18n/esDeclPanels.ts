@@ -117,7 +117,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.reservedUnpaid": "Reservado para usted, aún sin pagar. ",
   "dbuy.confirmBy": "Confírmelo antes de {by}. Si no, vuelve a publicarse. Sin falta.",
   "dbuy.heldUntil": "Apartado para usted hasta {by}. ¿No está listo? Quítelo cuando quiera, sin falta.",
-  "dbuy.checkOutBy": "Pague antes de {by}. Si no, recibe una falta y el artículo vuelve a la venta.",
+  "dbuy.checkOutBy": "Pague antes de {by}. Si no, recibe una falta y el artículo vuelve a la venta. 3 faltas pausan comprar y vender hasta que una se borre.",
   "dbuy.bundleHint": " Añada más artículos de este vendedor primero para ahorrar con su descuento por paquete. ",
   "dbuy.seeOther": "Ver sus otros artículos",
   "dbuy.cart.claimed": "Reclamados",
@@ -672,4 +672,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.wn.doorGoDetail": "A la hora que reservó",
   "dbuy.wn.doorBook": "Reserve una hora de recogida",
   "dbuy.wn.doorBookDetail": "En Comprando, entre las horas del vendedor",
+  // FTU-1782 (Q5-143).
+  "dpk.w.giver": "Las horas de recogida de quien lo regala",
 };

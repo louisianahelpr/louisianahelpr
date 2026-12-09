@@ -18,7 +18,7 @@ export default function Fees() {
   // F260q (owner 11-11): Spanish when chosen; the English is the owner's exact sentences, in enPublic.ts.
   const { t } = useLanguage();
   return (
-    <PublicHeaderPage phoneAppChrome title={t("fees.title")} backTo="/" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
+    <PublicHeaderPage phoneAppChrome guestJoin title={t("fees.title")} backTo="/" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
       <ul className={`${INFO_COLUMN} ${INFO_CARD_LIST}`} data-fees-body="">
         <li className={INFO_CARD_ROW}>{t("fees.postFree")}</li>
         <li className={INFO_CARD_ROW}>{t("fees.setupFee")}</li>

@@ -24539,11 +24539,11 @@ export type Database = {
           badges: Json
           category: string
           category_label: string
-          cover_path: string
+          cover_ref: string
           group_slug: string
           hours: Json
           id: string
-          logo_path: string
+          logo_ref: string
           miles: number
           name: string
           paused: boolean
@@ -24553,6 +24553,8 @@ export type Database = {
           review_count: number
         }[]
       }
+      shops_browse_photo_path: { Args: { p_ref: string }; Returns: string }
+      shops_browse_photo_ref: { Args: { p_photo_id: string }; Returns: string }
       shops_check_item_fields: {
         Args: {
           p_description: string

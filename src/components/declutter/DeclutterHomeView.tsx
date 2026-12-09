@@ -323,7 +323,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
                 )}
                 {haulOn && (
                   <HaulAwayItemActions
-                    row={haulById.get(item.id)} rows={haul.data?.rows}
+                    row={haulById.get(item.id)} rows={haul.data?.rows} shown={list}
                     onFinishBooking={(row) => finishBooking.mutate(row)}
                     onPutBack={(row) => putBack.mutate(row)}
                     pending={putBack.isPending || finishBooking.isPending}

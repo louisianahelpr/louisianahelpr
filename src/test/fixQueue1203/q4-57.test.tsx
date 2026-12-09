@@ -12,10 +12,15 @@
  * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx |                     onClick={() => setAsking(r)}>{t("lfs.delete")}</Button> |                     onClick={() => remove.mutate(r.item_id)}>{t("lfs.delete")}</Button>
  * @mutate src/components/declutter/DeclutterHomeView.tsx |         <TabletSellRow />{movingOutOn && <Suspense fallback={null}><YourMovingSaleCard userId={userId} /></Suspense>} |         <TabletSellRow />
  * @mutate src/components/declutter/BulkActions.tsx |         {!bulk.selecting && action} |
+ * @mutate src/components/declutter/YourMovingSaleCard.tsx | queryKey: ["declutter", "moving-sale", userId] | queryKey: ["declutter", "my-moving-sale", userId]
+ * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx | useState(() => (editing ? "" : getCity(town ?? ""))) | useState("")
+ * @mutate src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx | disabled={remove.isPending \|\| adding \|\| !!editing} | disabled={remove.isPending}
+ * @mutate src/lib/declutter/haulAwayLink.ts | (r) => !shown \|\| shown.has(r.item_id) | () => true
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { haulJobLead } from "@/lib/declutter/haulAwayLink";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -98,6 +103,14 @@ describe("Q4-57", () => {
     const { container } = mount(<HaulAwayItemActions row={rows[2]} rows={rows} onFinishBooking={noop} onPutBack={noop} pending={false} />);
     expect(screen.queryByRole("button", { name: "Finish booking" })).toBeNull();
     expect(container.textContent).toBe("Part of an unfinished haul-away with 3 items.");
+    // A Selling search that hides the job's first item: the first row still on screen carries the buttons.
+    cleanup();
+    mount(<HaulAwayItemActions row={rows[1]} rows={rows} shown={[{ id: "b" }, { id: "c" }]} onFinishBooking={noop} onPutBack={noop} pending={false} />);
+    expect(screen.getByRole("button", { name: "Finish booking" })).toBeTruthy();
+    expect(haulJobLead(rows[1], rows, new Set(["b", "c"]))).toEqual({ lead: true, n: 3 });
+    expect(haulJobLead(rows[2], rows, new Set(["b", "c"]))).toEqual({ lead: false, n: 3 });
+    expect(haulJobLead(rows[1], rows)).toEqual({ lead: false, n: 3 });
+    expect(src("src/components/declutter/DeclutterHomeView.tsx")).toMatch(/<HaulAwayItemActions\s+row=\{haulById\.get\(item\.id\)\} rows=\{haul\.data\?\.rows\} shown=\{list\}/);
   });
 
   it("DEC-538: Add a Helpr has a real heading, says how paying works, and a paid open job waits for a Helpr", async () => {
@@ -142,7 +155,11 @@ describe("Q4-57", () => {
   });
 
   it("DEC-529: a Save that fails after making the draft finishes that same draft on retry, and the list re-reads", async () => {
-    lfs.fetchHelprJobListings.mockResolvedValue([]);
+    // The first read is empty; once the draft is made, the list has it (as the server would).
+    lfs.fetchHelprJobListings.mockResolvedValueOnce([]).mockResolvedValue([{
+      item_id: "new-1", title: "Oak chair", description: "", category: "furniture", condition_stars: 4, delivery_size: "small",
+      price_cents: 2000, floor_price_cents: 2000, area_label: "Mid City", status: "draft", photo_count: 0, sent_at: null,
+    }]);
     lfs.helprCreateListing.mockResolvedValue("new-1");
     lfs.helprUpdateListing.mockResolvedValue(undefined);
     lfs.helprUploadListingPhoto.mockRejectedValueOnce(new Error("upload failed")).mockResolvedValue(undefined);
@@ -156,11 +173,28 @@ describe("Q4-57", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save listing" }));
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith("We couldn't save that listing. Try again."));
     await waitFor(() => expect(lfs.fetchHelprJobListings.mock.calls.length).toBeGreaterThan(reads));
+    // The half-made draft shows in the list, but can't be deleted from under the open form.
+    expect((await screen.findByRole("button", { name: "Delete Oak chair" })).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "Edit Oak chair" }).hasAttribute("disabled")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Save listing" }));
     await waitFor(() => expect(lfs.helprUploadListingPhoto).toHaveBeenCalledTimes(2));
     expect(lfs.helprCreateListing).toHaveBeenCalledTimes(1);
     expect(lfs.helprUpdateListing).toHaveBeenCalledWith("new-1", expect.objectContaining({ title: "Oak chair", priceCents: 2000 }));
     expect(lfs.helprUploadListingPhoto).toHaveBeenLastCalledWith("helpr-1", "new-1", expect.any(File));
+  });
+
+  it("FTU-0549: a new listing's town starts as the job's town (still editable); an edit never asks for it", async () => {
+    lfs.fetchHelprJobListings.mockResolvedValue([]);
+    mount(<ListForSellerPanelOpen jobId="job-1" job={{ category: "declutter_help", location: "Garden District, New Orleans, LA 70130" }} posterName="Ann Guidry" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add listing for Ann" }));
+    const town = screen.getByLabelText("Neighborhood or town") as HTMLInputElement;
+    expect(town.value).toBe("New Orleans");
+    fireEvent.change(town, { target: { value: "Uptown" } });
+    expect(town.value).toBe("Uptown");
+    cleanup();
+    mount(<ListForSellerPanelOpen jobId="job-1" job={{ category: "declutter_help", location: null }} posterName="Ann Guidry" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add listing for Ann" }));
+    expect((screen.getByLabelText("Neighborhood or town") as HTMLInputElement).value).toBe("");
   });
 
   it("DEC-548 FTU-0549: photo tiles with previews, the extra fields under More details, Save says what's missing, Delete asks", async () => {
@@ -220,6 +254,30 @@ describe("Q4-57", () => {
     const none = mount(<YourMovingSaleCard userId="u1" />);
     await waitFor(() => expect(moves.fetchMyMoveOutDate).toHaveBeenCalled());
     expect(none.container.textContent).toBe("");
+  });
+
+  it("FTU-1200: the card never reads Sell a bunch's {saleName, startsOn} cache entry as the seller's sale", async () => {
+    moves.fetchMyMoveOutDate.mockResolvedValue("2026-12-20");
+    sale.fetchSellerMovingSale.mockResolvedValue({ moveOutOn: "2026-12-20", saleName: "Garden District move", startsOn: null, items: [{}, {}], more: false });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // What DeclutterMovingSaleDetails (fetchMyMovingSale) leaves behind after "Edit details".
+    client.setQueryData(["declutter", "my-moving-sale", "u1"], { saleName: "Old name", startsOn: null });
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<QueryClientProvider client={client}><MemoryRouter><YourMovingSaleCard userId="u1" /></MemoryRouter></QueryClientProvider>);
+    await waitFor(() => expect(document.querySelector("[data-your-moving-sale-line]")?.textContent).toBe("Garden District move · Ends Sunday, Dec 20 · 2 items for sale"));
+    expect(sale.fetchSellerMovingSale).toHaveBeenCalledWith("u1");
+    expect(client.getQueryData(["declutter", "moving-sale", "u1"])).toMatchObject({ items: [{}, {}] });
+    expect(client.getQueryData(["declutter", "my-moving-sale", "u1"])).toEqual({ saleName: "Old name", startsOn: null });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+    // Even a sale with no items list reads as no count, not a crash.
+    cleanup();
+    const c2 = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    c2.setQueryData(["declutter", "moving-sale", "u2"], { saleName: "Yard sale", startsOn: null });
+    c2.setQueryData(["declutter", "my-move-date", "u2"], "2026-12-20");
+    sale.fetchSellerMovingSale.mockReturnValue(new Promise(() => {}));
+    render(<QueryClientProvider client={c2}><MemoryRouter><YourMovingSaleCard userId="u2" /></MemoryRouter></QueryClientProvider>);
+    expect(document.querySelector("[data-your-moving-sale-line]")?.textContent).toBe("Yard sale · Ends Sunday, Dec 20");
   });
 
   it("FTU-1768: Your listings has its own '+ Sell an item' pill at the heading's right", () => {

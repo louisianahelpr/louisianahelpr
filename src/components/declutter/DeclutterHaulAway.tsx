@@ -94,6 +94,7 @@ export function HaulAwayCard({ group, pausedCount = 0 }: { group: HaulAwayRow[];
 export function HaulAwayItemActions({
   row,
   rows,
+  shown,
   onFinishBooking,
   onPutBack,
   pending,
@@ -101,12 +102,14 @@ export function HaulAwayItemActions({
   row: HaulAwayRow | undefined;
   /** DEC-541: every haul-away row, so one unpaid job's items show its buttons once (on its first row). */
   rows?: readonly HaulAwayRow[];
+  /** DEC-541: the listings on screen, so the job's buttons sit on a row the seller can see (a search can hide some). */
+  shown?: readonly { id: string }[];
   onFinishBooking: (row: HaulAwayRow) => void;
   onPutBack: (row: HaulAwayRow) => void;
   pending: boolean;
 }) {
   if (row?.state !== "unpaid") return null;
-  const job = haulJobLead(row, rows);
+  const job = haulJobLead(row, rows, shown && new Set(shown.map((i) => i.id)));
   if (!job.lead) return <p className="text-ds-13 text-muted-foreground" data-haul-part-of="">{t("dsl.haul.partOf", { n: job.n })}</p>;
   return (
     <>

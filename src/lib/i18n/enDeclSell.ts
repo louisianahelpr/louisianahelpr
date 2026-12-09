@@ -620,6 +620,11 @@ export const enDeclSell = {
   // Q3-31 review (FTU-1181): the seller now gets a notice when her manager accepts or says no (20261209082211).
   "dsl.mgr.sellBodyTold": "\"{title}\": every other offer on it closes, and the buyer gets 24 hours to pay. {seller} is told.",
   "dsl.mgr.noBodyTold": "\"{title}\": this offer ends, and the buyer is told it's a no. {seller} is told too.",
+  // Fix queue 1203 Q3-19 (FTU-1275, FTU-0998): who is coming to the seller's and the buyer's door.
+  "ddv.q319.idVerified": "ID verified",
+  "ddv.q319.truck": "Truck",
+  "ddv.q319.car": "Car",
+  "ddv.q319.checkWho": "Check it's {who} before you hand it over.",
 } as const;
 
 addEnglish(enDeclSell);

@@ -14,7 +14,7 @@
  * @mutate src/components/shops/ShopEditView.tsx |     if (saved && area === saved.area_label.trim() && form.storefront === saved.storefront | if (false
  * @mutate src/components/shops/ShopEditView.tsx |     if (found.status === "unavailable") { |     if (false) {
  * @mutate src/components/shops/ShopSetupCard.tsx |   if (steps.every((s) => s.done)) return null; | void 0;
- * @mutate src/components/shops/ShopSetupCard.tsx | done: !!pickup.data }, | done: true },
+ * @mutate src/components/shops/ShopSetupCard.tsx | done: !!pickup.data }; | done: true };
  * @mutate src/components/shops/ShopView.tsx |   const canOrder = !s.mine && !s.paused && !ordersOff; |   const canOrder = !s.mine && !s.paused;
  * @mutate src/components/shops/ShopView.tsx |         {s.mine && <ShopSetupCard shopId={s.id} />}\n | \n
  * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopSetupCard shopId={myId.data} />}\n | \n

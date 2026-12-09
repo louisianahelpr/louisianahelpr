@@ -379,7 +379,7 @@ export const enPublic = {
   // FTU-0939: the closing card for a signed-out phone visitor (GuestJoinCard).
   "pub.guestJoin.lead": "New to Louisiana Helpr?",
   "pub.guestJoin.join": "Join free",
-  "pub.guestJoin.login": "Log in",
+  "pub.guestCard.logIn": "Log in",
   // V-154: the town page's Helprs (hireTown/TownHelprs.tsx).
   "pub.town.helprsCount": "{n} Helprs in {town} do this work",
   "pub.town.helprsOne": "1 Helpr in {town} does this work",

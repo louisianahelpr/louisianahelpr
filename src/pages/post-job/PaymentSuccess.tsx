@@ -12,7 +12,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { hapticSuccess, hapticLight } from "@/lib/haptics";
 import { PaymentStateMark } from "./PaymentStateMark";
 import { PaymentWhatsNext, usePostedJobApplicants } from "./PaymentWhatsNext";
-import AuthShell from "@/components/auth/AuthShell";
+import AuthShell from "@/components/auth/AuthShellChrome";
 import { supabase } from "@/integrations/supabase/client";
 import { track, AhaEvent } from "@/lib/analytics";
 import { ppoTrackingProps } from "@/lib/ppoAttribution";

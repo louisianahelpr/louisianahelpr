@@ -269,7 +269,7 @@ export const esShopEdit: Record<keyof typeof enShopEdit, string> = {
   "she.invalid_subtype": "Escoja un tipo de la lista. Algunas cosas todavía no se pueden vender en Tiendas: platos de almuerzo y otras comidas que necesitan permiso de salud, plantas, cosas para niños, y jabón o crema.",
   "she.invalid_title": "Póngale al artículo un título de 3 a 80 caracteres.",
   "she.description_too_long": "Deje la descripción en menos de 2,000 caracteres.",
-  "she.invalid_price": "Ponga un precio de $1 a $5,000.",
+  "she.invalid_price": "Ponga un precio de $1 a {max}.",
   "she.invalid_lead_time": "Ponga cuántos días necesita, de 0 (el mismo día) a 60.",
   "she.invalid_stock": "Ponga cuántos tiene listos, de 0 a 9,999, o déjelo en blanco si hace cada pedido.",
   "she.shop_not_selling": "Primero active 'Comprar de su lista de precios' en su tienda (Editar mi tienda, Lo que pueden hacer los compradores).",

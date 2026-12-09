@@ -263,7 +263,11 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     fireEvent.change(await screen.findByLabelText(/Pickup time \(inside/), { target: { value: "2099-10-20T10:00" } });
     fireEvent.click(screen.getByRole("button", { name: "Accept delivery" }));
     await waitFor(() => expect(state.calls[0]?.[0]).toBe("accept"));
-    await waitFor(() => expect(screen.queryByText("Lamp")).toBeNull());
+    // Waits for BOTH: the taken row has left the list and the payout prompt is up (an absence alone passes on poll #1).
+    await waitFor(() => {
+      expect(screen.queryByText("Lamp")).toBeNull();
+      expect(document.querySelector("[data-hired-payout-setup]")).not.toBeNull();
+    });
     expect(document.querySelector("[data-hired-payout-setup]")?.getAttribute("data-hired-payout-setup")).toBe("delivery");
     // The delivery words (DEC-210), not "You're hired".
     const en = src("src/lib/i18n/enDeclPayout.ts");

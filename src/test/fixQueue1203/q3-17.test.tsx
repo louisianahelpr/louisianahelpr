@@ -305,7 +305,7 @@ describe("Q3-17: the in-app-look public pages", () => {
       expect(blankComments(readFileSync(`src/pages/info/${f}.tsx`, "utf8")), f).toContain("<PublicHeaderPage phoneAppChrome guestJoin ");
     }
     expect(blankComments(readFileSync("src/pages/jobs/JobDetail.tsx", "utf8"))).not.toMatch(/\bguestJoin\b/);
-    bothLanguages(["pub.guestJoin.lead", "pub.guestJoin.join", "pub.guestJoin.login"]);
+    bothLanguages(["pub.guestJoin.lead", "pub.guestJoin.join", "pub.guestCard.logIn"]);
     // The Help center links the other public pages above Contact support.
     const src = blankComments(readFileSync("src/pages/info/HelpCenter.tsx", "utf8"));
     for (const to of ["/safety", "/fees", "/rules", "/terms", "/privacy"]) expect(src).toContain(`["${to}", "fd.help.link`);

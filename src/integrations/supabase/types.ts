@@ -3563,6 +3563,8 @@ export type Database = {
           delivery_cents: number
           shipping_cents: number
           buyer_id: string | null
+          buyer_review_asked_at: string | null
+          seller_review_asked_at: string | null
           card_fee_cents: number | null
           checkout_page_open_until: string | null
           close_reason: string | null
@@ -3605,6 +3607,8 @@ export type Database = {
           delivery_cents?: number
           shipping_cents?: number
           buyer_id?: string | null
+          buyer_review_asked_at?: string | null
+          seller_review_asked_at?: string | null
           card_fee_cents?: number | null
           checkout_page_open_until?: string | null
           close_reason?: string | null
@@ -3645,6 +3649,8 @@ export type Database = {
           delivery_cents?: number
           shipping_cents?: number
           buyer_id?: string | null
+          buyer_review_asked_at?: string | null
+          seller_review_asked_at?: string | null
           card_fee_cents?: number | null
           checkout_page_open_until?: string | null
           close_reason?: string | null
@@ -19503,6 +19509,12 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: boolean
       }
+      declutter_block_preview: {
+        Args: { p_other: string }
+        Returns: { my_side: string; title: string }[]
+      }
+      declutter_end_line_across_block: { Args: { p_line_id: string }; Returns: boolean }
+      declutter_review_reminders: { Args: never; Returns: number }
       declutter_identity_gate: {
         Args: { p_code: string; p_member: string }
         Returns: undefined

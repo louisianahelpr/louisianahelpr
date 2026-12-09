@@ -15,7 +15,7 @@
  * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF v_items = 0 THEN\n    RAISE EXCEPTION 'free_order' |   IF false THEN\n    RAISE EXCEPTION 'free_order'
  * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |   IF v_open >= (public.declutter_free_rules() ->> 'max_open_claims')::integer THEN |   IF false THEN
  * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |   IF p_handover IS NULL OR p_handover NOT IN ('pickup_home', 'porch') THEN |   IF p_handover IS NULL THEN
- * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |   IF o.paid_with = 'free' THEN\n    PERFORM public.declutter_notify(o.seller_id | IF false THEN\n    PERFORM public.declutter_notify(o.seller_id
+ * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |   IF o.paid_with = 'free' THEN\n    PERFORM public.declutter_notify(o.seller_id | IF false THEN\n    PERFORM public.declutter_notify(o.seller_id
  * @mutate supabase/migrations/20261107174801_declutter_buy_now_one_page.sql |   IF v_item.o_price_cents = 0 THEN | IF false THEN
  * @mutate supabase/migrations/20261031214749_seller_setup_fee_from_payout_restated.sql |     IF NEW.current_price_cents = 0 THEN | IF false THEN
  * @mutate src/components/declutter/DeclutterItemView.tsx | (free ? <FreeClaimPanel item={it} /> : <OfferPanel item={it} userId={user.id} askSignal={offerAsk} footer={deliveredLine} />) | <OfferPanel item={it} userId={user.id} askSignal={offerAsk} />
@@ -74,7 +74,8 @@ describe("the Declutter Free section", () => {
     // Part 3 F197/F193 (20261109224952) restated it from LIVE, wording only.
     // Then the seller ID check at the first payout (20261112065000, owner 11-12; the free branch is untouched).
     // Then owner 2026-11-20 (20261120184430): no ID and no setup-fee words in the seller's notice.
-    expect(newestFunction("declutter_complete_handover").file).toContain("20261120184430_declutter_no_id_no_setup_fee.sql");
+    // Then Q4-34 DEC-496 (20261209150000): the seller's and giver's notices ask for a review; the free branch is otherwise untouched.
+    expect(newestFunction("declutter_complete_handover").file).toContain("20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql");
     // declutter_claim_free: the Free change (20261030064021, Q2487) made it ask through declutter_request_free (asserted below).
     expect(newestFunction("declutter_claim_free").file).toContain("20261030064021_declutter_free_requests.sql");
     // declutter_close_paid_order: LEAD-ADMIN-HELPR-FAULT (20261101000817) restated its effective body plus the

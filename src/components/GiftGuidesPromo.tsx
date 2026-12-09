@@ -25,7 +25,7 @@ const GIFT_STRIP_HEIGHT = "h-14 sm:h-12";
  * chunk loads. Declutter keeps the card, LAST in its Browse list after the end card, so nothing below it moves.
  * Guard: src/test/giftGuidesPromo.test.tsx.
  */
-export default function GiftGuidesPromo({ where, now = new Date(), kind = "guides" }: { where: "home" | "declutter"; now?: Date; kind?: "guides" | "giveaway" }) {
+export default function GiftGuidesPromo({ where, now = new Date(), kind = "guides" }: { where: "home" | "declutter" | "landing"; now?: Date; kind?: "guides" | "giveaway" }) {
   const giveaway = kind === "giveaway";
   const [closed, setClosed] = useState(giveaway ? giveawayPromoClosedBefore : giftPromoClosedBefore);
   // Audit 11-30 High #8: the tile in the member's language (the guides page it opens is English).
@@ -54,7 +54,8 @@ export default function GiftGuidesPromo({ where, now = new Date(), kind = "guide
       <X className="h-4 w-4" aria-hidden />
     </Button>
   );
-  if (where === "home") {
+  // V-052 (Q3-04): the signed-out landing draws the same slim strip as Home.
+  if (where === "home" || where === "landing") {
     return (
       <aside
         aria-label={GIFT_PROMO_TITLE}

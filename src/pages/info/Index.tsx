@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import PublicLayout from "@/components/marketing/PublicLayout";
@@ -12,11 +12,16 @@ import { useScrollFadeUp } from "@/hooks/useScrollFadeUp";
 // redirect path; load that hook lazily so web visitors never download
 // Supabase before paint.
 const NativeRedirect = lazy(() => import("@/components/NativeRedirect"));
+// V-052 (fix queue 12-3 Q3-04): the 25 Days strip under the hero, Dec 1-25 only; its own chunk, off the first paint.
+// Optional: a failed load draws nothing, never the landing's error screen.
+const GiftGuidesPromo = optionalLazy(() => import("@/components/GiftGuidesPromo"), "GiftGuidesPromo");
 
 import HeroSection from "@/components/landing/HeroSection";
 import { LandingBrowseSwitch } from "@/components/landing/LandingBrowseSwitch";
 import HowItWorksSection from "@/components/landing/HowItWorksSection";
 import { SectionsShowcase, TrustAndJoin } from "@/components/landing/SectionsShowcase";
+import { giveawayLandingShows } from "@/components/giftGuidesPromoGate";
+import { optionalLazy } from "@/lib/optionalLazy";
 
 const SITE_URL = "https://www.louisianahelpr.com";
 
@@ -77,6 +82,7 @@ const faqSchema = {
 
 const Index = () => {
   const isNative = typeof window !== "undefined" && Capacitor.isNativePlatform();
+  const [giveawayShows] = useState(() => !isNative && giveawayLandingShows());
   const location = useLocation();
 
   // Stagger fade-up on every `.observe-fade-up` element as it scrolls into
@@ -142,6 +148,17 @@ const Index = () => {
       {/* Under the hero (owner 11-18: no Jobs | Declutter tabs, the one search covers both): the newest open jobs, then
           the newest Declutter items (loaded only near the screen). /#declutter scrolls to the Declutter grid. */}
       <LandingBrowseSwitch />
+
+      {/* V-052 (Q3-04): visitors from the 25 Days posts get a way to the giveaway, right after the newest jobs and items under the hero
+          (the first screen stays the headline, subhead and search). The slot is held at the strip's height while its chunk loads. */}
+      {giveawayShows && (
+        <div data-landing-giveaway="" className="px-5 sm:px-8 lg:px-12" style={{ background: "var(--lp-ground)" }}>
+          {/* Closed with its X, the strip draws nothing and this empty row takes no room. */}
+          <div className="mx-auto mt-6 w-full max-w-6xl empty:hidden">
+            <Suspense fallback={<div aria-hidden data-giveaway-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="landing" kind="giveaway" /></Suspense>
+          </div>
+        </div>
+      )}
 
       <SectionsShowcase />
 

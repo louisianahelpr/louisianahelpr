@@ -14,11 +14,12 @@
  * @mutate vite.config.ts |               name: "small-leaves", |               name: "small-leaves-off",
  * @mutate vite.config.ts | hooks[\\/](use-mobile\.tsx\|useInstantQuery\.ts))$/, | hooks[\\/](use-mobile\.tsx))$/,
  * @mutate vite.config.ts |               name: "feed-phase", |               name: "feed-phase-off",
- * @mutate vite.config.ts |               name: "realtime-bus", |               name: "realtime-bus-off",
- * @mutate vite.config.ts | (userRealtimeBus\|realtimeRecovery\|realtimeChannel)\.ts$/, | (userRealtimeBus\|realtimeChannel)\.ts$/,
+ * @mutate vite.config.ts | (jobsReach.has(norm(id)) \|\| REALTIME_BUS.test(norm(id))) | jobsReach.has(norm(id))
+ * @mutate vite.config.ts | (userRealtimeBus\|realtimeRecovery\|realtimeChannel)\.ts$/; | (userRealtimeBus\|realtimeChannel)\.ts$/;
  *
- * Land #5225 (12-09): and the per-user realtime channel /admin's alert badges bind (realtime-bus). In signed-in-shared it
- * made /admin fetch that chunk and browse-home-shared behind it (286 -> 324 KB gz, CI critical-path budget).
+ * Land #5225 (12-09): and the per-user realtime channel /admin's alert badges bind rides jobs-signed-in (REALTIME_BUS),
+ * as it did while /jobs reached it. In signed-in-shared it made /admin fetch that chunk and browse-home-shared behind it
+ * (286 -> 324 KB gz, CI critical-path budget).
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -56,10 +57,16 @@ describe("Admin and Money first screens stay cut (AUD31-61)", () => {
     expect(leaves?.test("/r/src/hooks/useFeedPhase.ts")).toBe(false);
   });
 
-  it("the per-user realtime channel rides its own chunk, not signed-in-shared", () => {
-    const bus = groupTest(read("vite.config.ts"), "realtime-bus");
+  it("the per-user realtime channel rides jobs-signed-in, not signed-in-shared", () => {
+    const config = read("vite.config.ts");
+    const m = config.match(/const REALTIME_BUS = \/(.+)\/;/);
+    expect(m, "REALTIME_BUS").toBeTruthy();
+    const bus = new RegExp(m![1]);
     const want = ["/r/src/lib/userRealtimeBus.ts", "/r/src/lib/realtimeRecovery.ts", "/r/src/lib/realtimeChannel.ts"];
-    expect(want.filter((p) => !bus?.test(p))).toEqual([]);
-    expect(bus?.test("/r/src/lib/realtimeHealth.ts")).toBe(false);
+    expect(want.filter((p) => !bus.test(p))).toEqual([]);
+    expect(bus.test("/r/src/lib/realtimeHealth.ts")).toBe(false);
+    const at = config.indexOf('name: "jobs-signed-in",');
+    expect(at).toBeGreaterThan(0);
+    expect(config.slice(at, config.indexOf("}", at))).toContain("REALTIME_BUS.test(norm(id))");
   });
 });

@@ -54,7 +54,7 @@ export interface PosterFaceHandlers {
   viewDispute: () => void;
   /** F265: share the open job's link (jobShareContent through shareNative). Absent: no share on the face. */
   share?: () => void;
-  /** "Share job" where a share sheet opens, "Copy job link" where the device only copies (deviceOpensShareSheet). */
+  /** "Share job" where a share sheet opens, "Share my job" where the device only copies (deviceOpensShareSheet). */
   shareLabel?: string;
 }
 
@@ -116,7 +116,8 @@ export function posterFaceAction(
       // F265 (audit 11-10): an open job nobody has applied to. The help is getting it seen, so the button shares it;
       // the card's controls stay the small "More options" link beside it (the waiting-card shape, critique item 13).
       return h.share
-        ? { label: h.shareLabel ?? "Share job", onClick: h.share, tone: "secondary", also: { label: POSTER_CONTROLS_LABEL, onClick: h.manage } }
+        // V-127 (fix queue 12-03 Q3-30): the grey line under it says what to do with the link.
+        ? { label: h.shareLabel ?? "Share job", onClick: h.share, tone: "secondary", also: { label: POSTER_CONTROLS_LABEL, onClick: h.manage }, note: t("jp.shareMyJobNote") }
         : { label: POSTER_CONTROLS_LABEL, onClick: h.manage, tone: "secondary" };
     /* THE BUTTON DOES WHAT THE LINE ASKS (owner, 2026-10-23, card critique items 1, 2, 15). The day-before
        confirm is owed: the confirm itself, through the card's own dialog. Past the day: the line's own action
@@ -127,7 +128,8 @@ export function posterFaceAction(
     case "overdue_no_show":
     case "started_no_checkin":
       // started_no_checkin: the start passed with no check-in (A2-B12), the same choice, on the face, not under More.
-      return { label: t("jp.reportNoShow"), onClick: h.noShow, tone: "secondary" };
+      // V-129 (fix queue 12-03 Q3-30): the grey line under it says what reporting does (NoShowDialog's own outcome).
+      return { label: t("jp.reportNoShow"), onClick: h.noShow, tone: "secondary", note: t("jp.noShowNote") };
     case "overdue_unhired":
     case "overdue_unconfirmed":
     case "overdue_not_started":
@@ -202,7 +204,8 @@ export function usePosterFaceAction(a: {
     // shareNative confirms a copy itself (the bare toast the toast policy leaves alive) and reports a failure.
     share: () => void shareNative(jobShareContent(job)),
     // Audit 12-1 #10: the Posted card's share words read the member's language.
-    shareLabel: opensSheet ? t("jp.shareJob") : t("jp.copyJobLink"),
+    // V-127: "Share my job" where the device only copies too ("Copy job link" said nothing of why); the note says what to do with it.
+    shareLabel: opensSheet ? t("jp.shareJob") : t("jp.shareMyJob"),
   });
   return { faceAction, completionRequest, revisionRequest };
 }

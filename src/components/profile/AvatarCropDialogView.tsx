@@ -49,7 +49,7 @@ export default function AvatarCropDialogView({
   return (
     <Dialog open onOpenChange={(open) => !open && !saving && onCancel()}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        <DialogHero title="Position your photo" />
+        <DialogHero title={wordInLang("pef.cropTitle", "Position your photo")} />
         <div className="relative w-full aspect-square overflow-hidden rounded-ds-md bg-[hsl(var(--ink-deep)/0.9)]">
           <Cropper
             image={src}
@@ -67,7 +67,7 @@ export default function AvatarCropDialogView({
             mediaProps={{ onError: () => setUnreadable(true) }}
           />
         </div>
-        <p className="text-ds-12 text-muted-foreground text-center">Drag to move · pinch or slide to zoom</p>
+        <p className="text-ds-12 text-muted-foreground text-center">{wordInLang("pef.cropHint", "Drag to move · pinch or slide to zoom")}</p>
         <div className="flex items-center gap-3 px-1">
           <ZoomOut className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden />
           <input
@@ -77,7 +77,7 @@ export default function AvatarCropDialogView({
             step={0.01}
             value={zoom}
             onChange={(e) => onZoomChange(Number(e.target.value))}
-            aria-label="Zoom"
+            aria-label={wordInLang("pef.cropZoom", "Zoom")}
             className="w-full h-11 rounded-full accent-[hsl(var(--bark))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--olivewood)/0.3)]"
           />
           <ZoomIn className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden />
@@ -89,10 +89,10 @@ export default function AvatarCropDialogView({
         )}
         <DialogFooter>
           <DialogSecondaryAction onClick={onCancel} disabled={saving}>
-            Cancel
+            {wordInLang("pef.cropCancel", "Cancel")}
           </DialogSecondaryAction>
           <DialogPrimaryAction onClick={onSave} disabled={saving || !area || unreadable}>
-            {saving ? "Saving…" : "Use photo"}
+            {saving ? wordInLang("pef.saving", "Saving…") : wordInLang("pef.cropUse", "Use photo")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

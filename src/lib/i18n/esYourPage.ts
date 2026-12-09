@@ -88,4 +88,6 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.you.activityHint.jobs": "Trabajos: contrate a un vecino o consiga trabajos locales.",
   "yp.you.activityHint.declutter": "Declutter: compre y venda cosas usadas cerca de usted.",
   "yp.you.cap.settingsLook": "Letra más grande, modo oscuro, cuenta",
+  "yp.own.previewNote": "Esto es lo que ven los demás miembros.",
+  "yp.own.fillIn": "Toque Editar para agregar una foto, una presentación corta y con qué puede ayudar.",
 };

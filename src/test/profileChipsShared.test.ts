@@ -26,7 +26,7 @@ const read = (f: string) => readFileSync(resolve(__dirname, "..", "..", f), "utf
 describe("profile chips are the shared Button (Q2709)", () => {
   it("the 1099-K banner's download is the small primary Button", () => {
     expect(read("src/components/profile/earningsTab/ThresholdBanner.tsx")).toMatch(
-      /<Button type="button" variant="primary" size="sm" onClick=\{onOpenExport\}[^>]*>\s*<FileText[^>]*\/>\s*Download tax statement\s*<\/Button>/,
+      /<Button type="button" variant="primary" size="sm" onClick=\{onOpenExport\}[^>]*>\s*<FileText[^>]*\/>\s*\{t\("mny\.x\.thCta"\)\}\s*<\/Button>/,
     );
   });
 

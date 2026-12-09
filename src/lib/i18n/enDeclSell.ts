@@ -617,6 +617,9 @@ export const enDeclSell = {
   "dsl.strike.pausedUnder3": "Declutter is paused for you until you're back under 3 strikes. Each strike goes away 1 year after you got it.",
   "dho.addPickupPhoto": "Add a pickup photo (optional)",
   "dho.porchOutBuyerCap": "This photo shows where it is. Something wrong? Report it before you tap I got it.",
+  // Q3-31 review (FTU-1181): the seller now gets a notice when her manager accepts or says no (20261209082211).
+  "dsl.mgr.sellBodyTold": "\"{title}\": every other offer on it closes, and the buyer gets 24 hours to pay. {seller} is told.",
+  "dsl.mgr.noBodyTold": "\"{title}\": this offer ends, and the buyer is told it's a no. {seller} is told too.",
 } as const;
 
 addEnglish(enDeclSell);

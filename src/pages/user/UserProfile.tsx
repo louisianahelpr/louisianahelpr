@@ -20,6 +20,7 @@ import { PROFILE_FROM_DECLUTTER, PROFILE_FROM_PARAM } from "@/lib/profileLink/me
 import { useDeclutterReviewCount } from "./useDeclutterReviewCount";
 import { InviteToJobBar } from "./InviteToJobBar";
 import { OwnProfileActions } from "./BookMeShareButton";
+import { OwnProfilePreviewNote } from "./OwnProfilePreviewNote";
 import { VisitorProfileActions } from "./VisitorProfileActions";
 import { useBlockedByMe } from "./useBlockedByMe";
 import { useUserProfileData } from "./useUserProfileData";
@@ -387,6 +388,7 @@ const UserProfile = () => {
             reading cap. That is how a single column fills a 1440 frame without
             reintroducing a layout the owner has already rejected. */}
         <div className="flex flex-col gap-section items-stretch">
+          {isOwnProfile && profile && <OwnProfilePreviewNote avatarUrl={profile.avatar_url} bio={profile.bio} skills={profile.skills} />}
           {declutterFirst && <ProfileDeclutterSections userId={userId!} />}
           <UserProfileMasthead
             profile={profile} userId={userId} displayName={displayName} initials={initials} isOwnProfile={isOwnProfile}
@@ -418,7 +420,6 @@ const UserProfile = () => {
               A truthful version needs a SECURITY DEFINER RPC that returns an
               aggregate the way `helper_repeat_hire_percent` does; until that
               exists the honest move is to claim nothing. */}
-
 
           {/* ── RIGHT COLUMN (activity + reviews) ──
               Stats, rating breakdown, poster reputation, skill
@@ -455,7 +456,6 @@ const UserProfile = () => {
             {isOwnProfile && (
               <BackgroundCheckCard status={backgroundCheckStatus} />
             )}
-
 
             {/* ── Rating distribution + sub-ratings (1a/1b) ── Rides with the
                 reviews expansion; on its own it was a chart with no context. */}

@@ -56,7 +56,8 @@ const NO_SHOW: Entry = (job) =>
 const OVERDUE: Entry = (job) => at(stuck(job), "problem", "Overdue");
 const OVERDUE_AT = (stage: Stage): WaitStep => at(stage, "problem", "Overdue");
 /** F290a (audit 11-10): on the Helpr's own bar a late step keeps its name (Arrived, Working) in the warning
- *  colour; the word "Late" in its place hid which step was next. The poster's bar still says Late. */
+ *  colour; the word "Late" in its place hid which step was next. V-122: the poster's bar keeps the name too, and
+ *  the poster's status line says "running late" (on the way, not arrived) or "didn't show up" (never set out). */
 const LATE_STEP: Entry = (job) => at(stuck(job), "problem");
 const LATE_AT = (stage: Stage): WaitStep => at(stage, "problem");
 

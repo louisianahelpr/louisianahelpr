@@ -1,7 +1,8 @@
 /**
  * The manager acts for the seller (owner 11-01, "Manage my Declutter for me"; L32 found manageForSeller had no screen,
  * B162 11-02). Shown under the manager's "<Seller>'s" view, only for the parts the seller turned on:
- *   - offers waiting on the seller: Say no | Accept (respond_offer), each asked first in a ConfirmSheet (FTU-1181);
+ *   - offers waiting on the seller: Say no | Accept (respond_offer), each asked first in a ConfirmSheet (FTU-1181); the
+ *     seller gets a notice naming the manager either way (declutter_manage, 20261209082211), so the sheet says she is told;
  *   - questions with no answer: an answer box (answer_question; the buyer sees "<Manager> (helping <Seller>)");
  *   - drafts: Send to <Seller> for OK (submit_for_approval). The manager never posts: the seller approves each one from
  *     her "Waiting for your OK" list (owner 11-01 5:05 PM), and the server refuses a change while she is deciding.
@@ -42,11 +43,11 @@ function OfferRow({ g, offer, title, refresh }: Props & { offer: ManagedOverview
       <ConfirmSheet open={asking === "accept"} pending={answer.isPending} onConfirm={() => answer.mutate("accept")} onClose={() => setAsking(null)}
         title={t("dsl.mgr.sellFor", { seller: g.seller_first_name, title, price })}
         confirmLabel={t("dof.accept")} cancelLabel={t("dof.notNow")} testId="manager-accept-offer">
-        {t("dsl.mgr.sellBody", { title })}
+        {t("dsl.mgr.sellBodyTold", { title, seller: g.seller_first_name })}
       </ConfirmSheet>
       <ConfirmSheet open={asking === "decline"} pending={answer.isPending} onConfirm={() => answer.mutate("decline")} onClose={() => setAsking(null)}
         title={t("dof.noTitle", { amount: price })} confirmLabel={t("dof.sayNo")} cancelLabel={t("dof.notNow")} testId="manager-decline-offer">
-        {t("dsl.mgr.noBody", { title })}
+        {t("dsl.mgr.noBodyTold", { title, seller: g.seller_first_name })}
       </ConfirmSheet>
     </li>
   );

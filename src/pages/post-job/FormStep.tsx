@@ -364,6 +364,8 @@ export function FormStep({ form }: FormStepProps) {
         {/* PAGE 3: WHEN AND WHERE, step 2 of 3 (board 45; owner 11-20: When comes before Budget) */}
         <div data-form-page="3" hidden={page !== 3} className="space-y-section">
           <PostJobStepHeader screen="where" question={t("postJob.whereQ")} helper={t("postJob.whereH")} canPick={canPickStep} onPick={pickStep} />
+          {/* FTU-0292: a "Finish posting your job" link stops here when its day needs a change. */}
+          {form.isFinishing && <p data-testid="finish-line" className="rounded-[20px] liquid-glass p-card text-sm">{t("postJob.finishLine")}</p>}
           <LogisticsSection
             stepNumber={2}
             streetAddress={form.streetAddress}

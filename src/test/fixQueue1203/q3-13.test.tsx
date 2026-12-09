@@ -19,6 +19,8 @@
  * @mutate src/pages/info/giftGuides/guideSections.ts | export const topBandFirst = (under: number \| undefined): boolean => under !== undefined && under > 25; | export const topBandFirst = (under: number \| undefined): boolean => false;
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | earnFirstInGroups(topFirst ? byBandDown(bandRows) : bandRows, | earnFirstInGroups(bandRows,
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   return [...stocking, ...bands, ...soon] |   return [...(topBandFirst(under) ? [...byBandDown(bands), ...stocking] : [...stocking, ...bands]), ...soon]
+ * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |         <IconWord text={G.toolWords.share} /> |
+ * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-icon.gg-icon-lbl{flex-direction:column; | .gg-icon.gg-icon-lbl{flex-direction:row;
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const inSection = (id: string, d: "low" \| "high") => byShownPrice(priced.filter((p) => priceSectionOf(p) === id), d); |   const inSection = (id: string, d: "low" \| "high") => priced.filter((p) => priceSectionOf(p) === id);
  */
 import { act, cleanup, render } from "@testing-library/react";
@@ -42,6 +44,7 @@ import { byShownPrice } from "@/pages/info/giftGuides/guideSections";
 import { themeNameSplit } from "@/pages/info/giftGuides/themeNamePrefix";
 import { kidAgeLine } from "@/pages/info/giftGuides/kidAgeLine";
 import { resetGiftListForTests } from "@/pages/info/giftGuides/giftList";
+import { GiftGuideTools } from "@/pages/info/giftGuides/GiftGuideShare";
 
 const tags = (kidTagsFile as unknown as { tags: KidTags }).tags;
 const picksOf = (slug: string) => searchPagePicks(searchPageBySlug(slug)!, (s) => guideBySlug(s)?.picks ?? [], tags);
@@ -305,5 +308,47 @@ describe("Q3-13: gift guides", () => {
     expect(G.priceSectionTo(10, 15)).toBe("$10–$15");
     expect(giftGuidesEs.searchStockingSection).toBe("Menos de $10");
     for (const s of [G.helpr.body, G.helpr.cta, G.searchStockingSection, G.kidAgeLine(3), G.kidAgeLine(6, 12)]) expect(s).not.toMatch(/—|!/);
+  });
+
+  it("V-026: the guide toolbar's search, sort, filter, saved and share icons each show a short word under the icon", async () => {
+    const filter = { sections: [{ id: "under-25", title: "Under $25" }], onJump: () => {}, budgets: [25, 50], budget: null, onBudget: () => {} };
+    let out!: ReturnType<typeof render>;
+    await act(async () => {
+      out = render(<MemoryRouter><GiftGuideTools path="/gift-guides/gifts-for-her" title="Gifts for her" sort={{ order: "low", onChange: () => {} }} filter={filter} /></MemoryRouter>);
+    });
+    const c = out.container;
+    const tools: [string, string][] = [
+      ["[data-gift-search-button]", G.toolWords.search],
+      ["[data-gift-sort-button]", G.toolWords.sort],
+      ["[data-gift-filter-button]", G.toolWords.filter],
+      ["[data-gift-my-list-link]", G.toolWords.saved],
+      ["[data-gift-share]", G.toolWords.share],
+    ];
+    for (const [sel, word] of tools) {
+      const el = c.querySelector<HTMLElement>(sel);
+      expect(el, sel).not.toBeNull();
+      const shown = el!.querySelector<HTMLElement>(".gg-icon-word");
+      // The word is drawn (not sr-only) and sits in the same 44px button as the icon.
+      expect(shown?.textContent, sel).toBe(word);
+      expect(shown!.closest(".sr-only"), sel).toBeNull();
+      expect(el!.classList.contains("gg-icon-lbl"), sel).toBe(true);
+      // Label in name (WCAG 2.5.3): the button's spoken name holds the word it shows.
+      expect((el!.getAttribute("aria-label") ?? "").toLowerCase(), sel).toContain(word.toLowerCase());
+    }
+    // The words stack under the icon inside the same 44px target (the row does not grow).
+    expect(GIFT_GUIDES_CSS).toMatch(/\.gg-icon\.gg-icon-lbl\{flex-direction:column;[^}]*min-height:44px/);
+    expect(GIFT_GUIDES_CSS).toMatch(/\.gg-icon-word\{[^}]*font-size:11px/);
+    // Spanish twins, each held by its button's Spanish name.
+    const es = giftGuidesEs.toolWords!;
+    expect(es).toEqual({ search: "Buscar", sort: "Ordenar", filter: "Filtrar", saved: "Guardado", share: "Compartir" });
+    expect(giftGuidesEs.searchLabel!.toLowerCase()).toContain(es.search!.toLowerCase());
+    expect(giftGuidesEs.sortLabel!.toLowerCase()).toContain(es.sort!.toLowerCase());
+    expect(giftGuidesEs.filterLabel!.toLowerCase()).toContain(es.filter!.toLowerCase());
+    expect(giftGuidesEs.shareLabel!.toLowerCase()).toContain(es.share!.toLowerCase());
+    for (const n of [0, 1, 2]) {
+      expect(giftGuidesEs.wish!.countLabel!(n).toLowerCase()).toContain(es.saved!.toLowerCase());
+      expect(giftGuidesEs.myListsCount!(n).toLowerCase()).toContain(es.saved!.toLowerCase());
+    }
+    for (const w of [...Object.values(G.toolWords), ...Object.values(es)]) expect(w).not.toMatch(/—|!/);
   });
 });

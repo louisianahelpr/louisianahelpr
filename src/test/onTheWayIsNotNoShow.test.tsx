@@ -28,11 +28,17 @@ describe("F283: on the way past the start is Running late, not No-show", () => {
     expect(bar).toMatchObject({ stage: 4, tone: "problem", label: "No-show?" });
   });
 
-  it("drawn as the short word Late, read aloud as Running late", () => {
+  // V-122 (fix queue 12-03 Q3-30): the bar keeps the step's own name (Arrived) with the alert icon; the short word
+  // Late leads the step's spoken name in the full tracker, and the whole bar is read as Running late.
+  it("drawn as Arrived with the alert icon, named Late, read aloud as Running late", () => {
     expect(jobStepsLabel(5, false, "problem", "Running late")).toContain("Arrived, Running late, needs attention.");
     const { container } = render(<JobProgress barOnly progress={{ stage: 5, waitingOnYou: false, tone: "problem", label: "Running late", word: "", next: "", held: false }} />);
-    const step = container.querySelector("[data-step-state='problem']")?.textContent ?? "";
-    expect(step).toContain("Late");
-    expect(step).not.toMatch(/Running|No-show/);
+    const step = (container.querySelector("[data-step-state='problem']")?.textContent ?? "").replace(/\u00ad/g, "");
+    expect(step).toBe("Arrived");
+    expect(container.querySelector("[data-step-state='problem'] [data-step-problem-icon]")).not.toBeNull();
+    expect(step).not.toMatch(/Running|No-show|Late/);
+    const full = render(<JobProgress progress={{ stage: 5, waitingOnYou: false, tone: "problem", label: "Running late", word: "", next: "Message your Helpr", held: false }} />);
+    const tip = full.container.querySelector("[data-step-tip='5'] .sr-only")?.textContent ?? "";
+    expect(tip).toMatch(/^Late, Arrived/);
   });
 });

@@ -612,7 +612,8 @@ describe("Q4-11: the delivery flow reads Spanish in Spanish (FTU-0990 + FTU-1269
       await act(async () => { await ensureLangLoaded(); });
       const { container } = show(<DeliverView />);
       await screen.findByText("Lamp");
-      expect(screen.getByText(esDeclDeliver["ddw.open.kind"])).toBeInTheDocument();
+      // Q3-19 FTU-1298: a Declutter card carries no "Helpr delivery" label in either language (only a shop's names its source).
+      expect(screen.queryByText(esDeclDeliver["ddw.open.kind"])).toBeNull();
       expect(screen.getByText(esDeclDeliver["ddw.size.small"])).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: esDeclSell["ddv.q4.chooseTime"] }));
       expect(await screen.findByRole("button", { name: esDeclDeliver["ddw.open.accept"] })).toBeInTheDocument();

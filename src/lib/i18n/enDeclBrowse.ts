@@ -150,6 +150,9 @@ export const enDeclBrowse = {
   "decl.fv.farther": "Farther away",
   // DEC-003 follow-up: no position and no ZIP code on file; the link opens Profile.
   "decl.mf.addZip": "Add your ZIP",
+  // FTU-0703 (fix queue 12-03 Q3-19): a new member's Browse says what Declutter is (first 3 visits).
+  "decl.memberIntro": "Used things for sale from people near you in Louisiana. Pick it up, meet up, or get it delivered. You pay in the app.",
+  "decl.memberIntroHow": "How it works",
 } as const;
 
 addEnglish(enDeclBrowse);

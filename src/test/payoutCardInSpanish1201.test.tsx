@@ -52,8 +52,8 @@ const text = () => document.body.textContent ?? "";
 
 const ENGLISH_LEFT = [
   "Where should we send your money?", "Add a bank once", "Your bank login", "Handled by our payments partner",
-  "regular payout schedule", "registered business", "Add your bank", "Refresh status", "Payouts are on",
-  "Bank ending", "Default", "Manage payouts on Stripe", "Payouts run automatically",
+  "days after the job is approved", "registered business", "Add your bank", "Refresh status", "Payouts are on",
+  "Bank ending", "Default", "Manage payouts on Stripe", "Nothing to press",
 ];
 
 describe("audit 12-1 #45: the payout account card in Spanish", () => {

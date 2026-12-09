@@ -353,4 +353,6 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   // V-637 / FTU-0925.
   "safety.intro": "Cómo le ayudamos a estar seguro cuando contrata a alguien o compra y vende cerca de usted.",
   "safety.reportHelpLink": "Cómo funcionan los reportes",
+  // JOB-012 (fix queue 1203): the guest save button.
+  "pub.job.saveGuest": "Guarde este trabajo. Se registra para no perderlo.",
 };

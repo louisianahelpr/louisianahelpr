@@ -51,7 +51,8 @@ describe("Manage listing regrouped (FTU-0853 FTU-1195 FTU-1776)", () => {
   it("FTU-1776: Edit, Price, Pause, Mark sold elsewhere and Delete show first; the rest wait under Selling extras", async () => {
     sheet();
     expect(await screen.findByText("Lower the price over time")).toBeTruthy();
-    for (const name of ["Edit listing", "Change price or lowest price", "Pause listing", "Mark sold elsewhere", "Delete"]) {
+    // The Delete row reads "Take down" since fix queue Q4-65 (it takes the listing down).
+    for (const name of ["Edit listing", "Change price or lowest price", "Pause listing", "Mark sold elsewhere", "Take down"]) {
       expect(screen.getAllByText(new RegExp(`^${name}`)).length).toBeGreaterThan(0);
     }
     const extras = screen.getByRole("button", { name: /^Selling extras/ });

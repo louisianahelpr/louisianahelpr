@@ -25,7 +25,7 @@ import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
 import { asksForEmbeddedCheckout, checkoutPageFrom } from "@/lib/payments/checkoutPage";
 import { useFeature } from "@/hooks/useFeature";
 import { isNativePlatform } from "@/lib/nativeInit";
-import { TipCostBreakdown, TipPicker, tipPayLabel, useTipJob } from "@/components/TipCostBreakdown";
+import { TipCostBreakdown, TipPicker, tipForJobLine, tipPayLabel, useTipJob } from "@/components/TipCostBreakdown";
 import { useHelprTakesTips } from "@/hooks/useHelprTakesTips";
 import { formatPriceExact } from "@/lib/format";
 import { recordReviewInActivityCache } from "@/lib/reviewActivityCache";
@@ -412,7 +412,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
           <DialogHero moment title={wordInLang("jdn.tipTitle", `Add a tip for ${firstName}?`, { name: firstName })} />
           <div className="space-y-3 min-w-0">
             <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              Optional.{tipJob ? ` ${tipJob.title} · $${formatPriceExact(tipJob.shareDollars)}` : ""}
+              {tipForJobLine(tipJob)}
             </p>
             <TipPicker jobPriceDollars={tipJob?.shareDollars ?? null} valueDollars={customTip} onChange={setCustomTip} />
             {tipValid && <TipCostBreakdown tipDollars={customTip!} receiverName={revieweeName} />}

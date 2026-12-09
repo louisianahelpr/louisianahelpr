@@ -40,4 +40,6 @@ export interface DetailsSectionProps {
   placeholdersRefused?: boolean;
   /** Owner 11-20: a guest starting a post. Photos cannot ride the draft through sign-up, so they are added after. */
   photosAfterSignup?: boolean;
+  /** FTU-0287: the poster asked for the photos (a resumed post's "Add photos"): the photos fold opens. */
+  openExtras?: boolean;
 }

@@ -247,6 +247,11 @@ const UNREACHABLE: Allowlist = {
   unregister_push_subscription: {
     not_signed_in: { reason: ANON_REVOKED },
   },
+  // JOB-608 (Q4-61, 20261209214120): revokePushDevices (src/lib/nativePush.ts) runs during "Log out everywhere" and
+  // the password reset, while the session still exists. Any error is reported (area push) and sign-out goes on.
+  revoke_push_devices: {
+    not_signed_in: { reason: ANON_REVOKED },
+  },
   // B59 Book me (20261030013347): recordBookingSourceFor (src/lib/bookMe.ts) is best effort on
   // Post a job. A failure is reported and the post goes on; it never shows a message.
   record_booking_source: {

@@ -86,6 +86,7 @@ describe("a photo-less card shows its category on a tint, never a blank box", ()
       "src/components/declutter/DeclutterBunchPhotos.tsx": "a photo the seller just took, on this device, while its blob loads; every tile has a photo",
       "src/components/declutter/DeclutterBunchRow.tsx": "an item being sorted always has a photo; only its local blob can be loading",
       "src/components/declutter/DeclutterBunchIntake.tsx": "a photo the seller just picked, while its small copy is made; every tile has a photo",
+      "src/components/declutter/DeclutterSellPhotos.tsx": "a photo the seller just picked on the sell form, held on this device: each tile is URL.createObjectURL(file), always a blob: URL (the startsWith is CodeQL #673's sink check), so every tile has a photo",
       "src/components/declutter/SellerDeliveryOrder.tsx": "the delivery proof photo while its link loads; a failed read says so in words",
       "src/components/declutter/DeclutterOrderTalk.tsx": "F360e: the order chat's head thumbnail beside the item title; with no photo (or a failed one) the title stands alone, no tile is drawn",
       "src/components/declutter/DeclutterHandoverTalk.tsx": "FTU-0821: the handover chat's head thumbnail beside \"About …\", the order chat's head; with no photo the line stands alone, no tile is drawn",

@@ -61,6 +61,7 @@ import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 import { myTaskEndLine } from "./deliveryEndLine";
+import { customerEndLine } from "@/lib/declutter/deliveryCustomerEndLine";
 import {
   confirmReceived,
   fetchMyDeliveryStrikes,
@@ -161,7 +162,8 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
     line = tr("ddw.v.unfilled");
   } else if (v.status === "failed") {
     // BUY-45: the buyer read only "This delivery was closed" (declutter_admin_decide_delivery_damage: decided as damaged).
-    line = side === "buyer" ? tr("ddw.v.failedBuyer") : tr("ddw.v.failedSeller");
+    // FTU-1274: only a delivery decided as damaged says damaged (helpr_task_view end_reason).
+    line = customerEndLine(v, side, who, side === "buyer" ? tr("ddw.v.failedBuyer") : tr("ddw.v.failedSeller"));
   } else if (v.status === "cancelled") {
     line = side === "buyer" ? tr("ddw.v.cancelledBuyer") : tr("ddw.v.cancelledSeller");
   } else {

@@ -1,5 +1,5 @@
 /**
- * S2-041 (Shops audit 2): Edit my shop has parts that save on their own. The main "Save my shop" no longer leaves the
+ * S2-041 (Shops audit 2): Edit my shop has parts that save on their own. The main "Save shop details" no longer leaves the
  * page while another part holds unsaved edits (it names them instead), and closing the tab with unsaved edits warns.
  * Lead 11-12: the page's back arrow asks before throwing unsaved edits away (like S2-007's item editor).
  * S2-034: the "Custom orders" box shows and sets the one custom-order switch.
@@ -98,7 +98,7 @@ describe("S2-041: unsaved parts of Edit my shop", () => {
     faqDirty.on = true;
     renderEdit();
     await screen.findByText("FAQs");
-    const save = screen.getByRole("button", { name: "Save my shop" });
+    const save = screen.getByRole("button", { name: "Save shop details" });
     await waitFor(() => expect(beforeUnloadBlocked()).toBe(true));
     // SHO-048: Save is off while the shop's own fields are unchanged, so change one first.
     fireEvent.change(screen.getByLabelText("Shop or business name"), { target: { value: "Bayou Bakes Two" } });
@@ -110,7 +110,7 @@ describe("S2-041: unsaved parts of Edit my shop", () => {
   it("with nothing else unsaved the main save goes to the shop page, and an untouched page never warns", async () => {
     renderEdit();
     await screen.findByText("FAQs");
-    const save = screen.getByRole("button", { name: "Save my shop" });
+    const save = screen.getByRole("button", { name: "Save shop details" });
     expect(beforeUnloadBlocked()).toBe(false);
     fireEvent.change(screen.getByLabelText("Shop or business name"), { target: { value: "Bayou Bakes Two" } });
     expect(beforeUnloadBlocked()).toBe(true);
@@ -151,7 +151,7 @@ describe("S2-034: the Custom orders box is the one switch", () => {
     const box = screen.getByRole("checkbox", { name: /Ask you for something custom/ });
     expect(box.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(box);
-    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
     await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
     expect((api.saveMyShopAll.mock.calls[0] as unknown[])[2]).toBe("full_hold");
   });

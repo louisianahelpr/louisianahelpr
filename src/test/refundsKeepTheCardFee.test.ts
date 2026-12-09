@@ -829,9 +829,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // S016 (20261112075428, Shops audit 11-12): one more needs-you step (shop_order) dropped at claim when answered; no refund, amount or fee.
       // SHO-474 (20261206172242, fix queue Q1-27, read 12-6): the step_done check also covers the stored type 'shops_orders',
       // and the claim returns the fixed link '/shops/dashboard' for a Shops needs-you text; no refund, amount or fee.
-      sms_claim_due: "20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql a4a9f749e5c61dad", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
+      // JOB-609 (fix queue 12-03 Q4-61, 20261209214118): a job reminder text follows that reminder's own switch; no refund, amount or fee.
+      sms_claim_due: "20261209214118_q4_61_texts_follow_job_reminder_switches.sql a433e74189165755", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
       // 20261108200000 (Jobs audit 11-08, lander read): only adds work_status / job_updates to two SMS kind rows; no amount or fee.
-      sms_kind_for: "20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql 781a58578831d976", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
+      // JOB-610 (fix queue 12-03 Q4-61, 20261209214119): the 'Running late' notice texts as starting_soon; no refund, amount or fee.
+      sms_kind_for: "20261209214119_q4_61_running_late_reaches_the_poster.sql 706f396adadc693c", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
       // A3-85 (20261102002011, read by Builder 151): deadline reminders for an open offer or refund request; reads the
       // request's answer-by times, writes needs_you_reminder_sends and sends a notice of kind 'declutter_refunds'. No
       // refund row, amount or fee is read or written.

@@ -124,6 +124,20 @@ const rel = (f: string) => path.relative(ROOT, f);
 /** Filled once at module load; `columnProducers` reads it rather than re-walking. */
 let cachedSources: string[] | null = null;
 
+// Land #5225 (2026-12-09): CHECK 2 asks columnProducers about every gate column, and each call re-walked and re-read
+// all ~2,300 migrations (30 MB) and every product source: 23 s of disk reads against the 20 s test timeout. Each file
+// is read once per run now; the same files, the same regexes, the same answers.
+const textCache = new Map<string, string>();
+const readText = (f: string): string => {
+  let t = textCache.get(f);
+  if (t === undefined) {
+    t = fs.readFileSync(f, "utf8");
+    textCache.set(f, t);
+  }
+  return t;
+};
+let cachedSqlFiles: string[] | null = null;
+
 // ───────────────────────────────────────────────────────────────────────────
 // INVENTORY A — every label a control can actually paint
 // ───────────────────────────────────────────────────────────────────────────
@@ -525,22 +539,22 @@ export function columnProducers(column: string): string[] {
   // takes_orders (public.shop_takes_orders, SHO-038/SHO-353) has no other writer, and is as real a projection as AS col.
   // Looked for only when nothing else writes the column, so the other columns' scan costs nothing more.
   const jsonKey = new RegExp(`\\bjsonb?_build_object\\s*\\([^;]{0,4000}?'${column}'\\s*,`, "i");
-  const sqlFiles = walkFiles(MIGRATIONS, /\.sql$/);
+  const sqlFiles = (cachedSqlFiles ??= walkFiles(MIGRATIONS, /\.sql$/));
   for (const f of sqlFiles) {
-    const t = fs.readFileSync(f, "utf8");
+    const t = readText(f);
     if (!t.includes(column)) continue;
     if (dml.test(t) || insert.test(t) || projection.test(t)) hits.push(rel(f));
   }
   const tsProp = new RegExp(`(?:^|[\\s,{])${column}\\s*:`, "m");
   for (const f of cachedSources ?? productSources()) {
-    const t = fs.readFileSync(f, "utf8");
+    const t = readText(f);
     if (!t.includes(column)) continue;
     if (!/\.(?:update|insert|upsert)\(/.test(t)) continue;
     if (tsProp.test(t)) hits.push(rel(f));
   }
   if (hits.length === 0) {
     for (const f of sqlFiles) {
-      const t = fs.readFileSync(f, "utf8");
+      const t = readText(f);
       if (t.includes(`'${column}'`) && jsonKey.test(t)) hits.push(rel(f));
     }
   }

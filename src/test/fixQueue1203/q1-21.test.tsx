@@ -152,7 +152,7 @@ describe("JOB-326: an open payout failure replaces Payouts are on", () => {
     await screen.findByText("Your payout didn't go through");
     await waitFor(() => expect(text()).toContain("$42.00 came back from bank ending 6789. The bank account is closed. Fix your bank on Stripe so it can be sent again."));
     expect(screen.queryByText("Payouts are on")).toBeNull();
-    expect(text()).not.toContain("Payouts run automatically");
+    expect(text()).not.toContain("Nothing to press");
     const fix = screen.getByRole("button", { name: /Fix your bank on Stripe/ });
     expect(fix.className).toContain("btn-grad-primary");
     expect(screen.queryByRole("button", { name: /Manage payouts on Stripe/ })).toBeNull();

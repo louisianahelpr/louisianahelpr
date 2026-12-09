@@ -338,7 +338,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.sl.takeDownAria": "Retirar {title}",
   "decl.sl.deleteQ": "¿Borrar esta publicación sin terminar?",
   "decl.sl.takeDownQ": "¿Quitar este artículo de la venta?",
-  "decl.sl.draftWords": "Sus fotos se borran y pasa a su historial de ventas.",
+  "decl.sl.draftWords": "Sus fotos y detalles se borran para siempre. No se puede deshacer.",
   "decl.sl.takeDownWords": "Sus fotos se borran y las ofertas abiertas se cierran. No se cobra nada. Puede volver a publicarlo desde Historial, pero necesitará fotos nuevas.",
   "decl.lwn.preview": "Vista previa",
   "decl.share.title": "Comparta su publicación",
@@ -491,4 +491,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.memberIntro": "Cosas usadas a la venta de gente cerca de usted en Luisiana. Recójalas, encuéntrese con el vendedor o pida que se las lleven. Se paga en la app.",
   "decl.memberIntroHow": "Cómo funciona",
   "dsl.end.feeDebt": "Como la venta no se hizo por su parte, se descuentan {amount} de su próximo pago de Declutter.",
+  // Fix queue 1203 Q4-65 (FTU-1189).
+  "dsl.hist.removed": "Retirado después de un reporte. Ábralo para ver por qué.",
+  "dsl.hist.rejected": "No se aprobó. Ábralo para ver por qué.",
 };

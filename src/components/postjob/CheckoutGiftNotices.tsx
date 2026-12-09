@@ -3,8 +3,11 @@
  * being checked. Split out of CheckoutStep.tsx (a god component) on 2026-12-03.
  */
 import { Loader2 } from "lucide-react";
+import "@/lib/i18n/enPostJob";
+import { useLanguage } from "@/lib/i18n/language";
 
 export function CheckoutGiftNotices({ unavailable, loading }: { unavailable: boolean; loading: boolean }) {
+  const { t: tr } = useLanguage();
   return (
     <>
       {/* A gift id came through the URL and we could not confirm it —
@@ -22,19 +25,17 @@ export function CheckoutGiftNotices({ unavailable, loading }: { unavailable: boo
             color: "hsl(var(--destructive-ink))",
           }}
         >
-          We couldn't apply your gift card to this job — it may already be
-          used, expired, or sent to a different account. The total below is
-          the full price. Check it on your{" "}
+          {/* JOB-107: in the reader's language. */}
+          {tr("postJob.co.giftUnavailable")}{" "}
           <a href="/profile?tab=gift_card" className="underline font-semibold">
-            gift cards
-          </a>{" "}
-          before you pay.
+            {tr("postJob.co.giftCheck")}
+          </a>
         </div>
       )}
       {loading && (
         <div className="flex items-center gap-2 text-ds-12 text-muted-foreground">
           <Loader2 className="w-3 h-3 animate-spin" aria-hidden />
-          Checking your gift card…
+          {tr("postJob.co.checkingGiftCard")}
         </div>
       )}
     </>

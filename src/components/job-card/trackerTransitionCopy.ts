@@ -12,7 +12,8 @@ import { APPROVAL_WINDOW_HOURS } from "../../../supabase/functions/_shared/escro
  */
 export const TRANSITION_TOAST: Record<string, string> = {
   confirmed: "You're marked as accepted.",
-  on_the_way: "The person who posted this job knows you're on the way.",
+  // JOB-261: also for a Helpr whose phone already allowed location and so never saw the "en_route" sheet.
+  on_the_way: "The person who posted this job knows you're on the way. While your location is on, they see you on a map until you tap I've arrived.",
   working: "The person who posted this job knows work has started.",
   // Interpolated, never restated as a literal — see escrowTiming.ts and the
   // copy-parity guard in src/lib/escrowTiming.copyParity.test.ts.

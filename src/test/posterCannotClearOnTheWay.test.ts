@@ -28,6 +28,10 @@ const WRITERS: Record<string, string> = {
   helper_abort_job: "clears it; refuses anyone but the assigned Helpr",
   settle_one_off_jobs_for_banned_account: "clears it on reopen, in the unassign, under app.trusted_ladder_write; may run as the poster",
   enforce_jobs_insert_column_lock: "INSERT only; the poster lock is BEFORE UPDATE",
+  enforce_jobs_arrival_integrity:
+    "clears it (JOB-416, 20261209212000) only when the job's Helpr changes on an unfinished job, so a reopened job never carries the departed Helpr's stamp; " +
+    "its trigger zz_jobs_arrival_integrity fires after trg_poster_jobs_money_lock (BEFORE triggers run by name), so the lock never sees this clear, " +
+    "and a poster reaches it only through a server reopen such as report_helper_no_show, where the stamp was the departed Helpr's",
 };
 /** The same words, on group_job_helpers. */
 const ROSTER_ONLY = new Set(["enforce_group_member_lifecycle_server_owned", "rpc_group_member_on_the_way"]);

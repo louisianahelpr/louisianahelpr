@@ -6,6 +6,9 @@ export type GroupHelper = {
   helper_id: string | null;
   status: string;
   helperName?: string;
+  /** JOB-513: the member's photo from get_safe_profiles (null = none; the avatar falls back to their initial). A display
+   *  copy of a read, named apart from profiles.avatar_url, which only the avatar writers set (avatarRowObjectAgreement). */
+  helperAvatarUrl?: string | null;
   /* This member's own lifecycle stamps (Q1382). Optional: a caller that did
      not select them gets the hire status pill and no arrival control. */
   helper_confirmed_at?: string | null;

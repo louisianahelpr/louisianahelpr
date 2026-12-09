@@ -6,7 +6,7 @@
  * (crewSmallestShare is the smallest share, so no Helpr gets less).
  *
  * @mutate src/components/postjob/GroupJobCard.tsx | will be split: at least ${formatPriceExact( | will be split: ~${formatPriceExact(
- * @mutate src/components/postjob/GroupJobCard.tsx |         If fewer Helprs sign up, the ones hired still do the job, and you get the unfilled shares back when they're paid. |         More Helprs, more help.
+ * @mutate src/components/postjob/GroupJobCard.tsx |         {wordInLang("jw.crewShortPost", "If fewer Helprs sign up, the ones hired still do the job.")} {crewShareBack()} |         More Helprs, more help.
  */
 import { useState } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -69,7 +69,8 @@ describe("Post a job, Group job: the split and what a short crew means (A3-60)",
     expect(split?.textContent?.replace(/\s+/g, " ").trim()).toBe("Budget of $100 will be split: at least $33.33 per Helpr.");
     expect(document.body.textContent).not.toMatch(/~\$/);
     const short = document.querySelector("[data-crew-short]");
-    expect(short?.textContent).toBe("If fewer Helprs sign up, the ones hired still do the job, and you get the unfilled shares back when they're paid.");
+    // JOB-511: the one shared money-back sentence (src/lib/crewMoneyCopy.ts), not "the unfilled shares back".
+    expect(short?.textContent).toBe("If fewer Helprs sign up, the ones hired still do the job. Most of an empty spot's share comes back to your card after the job.");
     expect(within(short!.parentElement as HTMLElement).getByText("Group job")).toBeTruthy();
   });
 });

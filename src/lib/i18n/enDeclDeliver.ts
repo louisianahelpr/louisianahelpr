@@ -332,6 +332,27 @@ export const enDeclDeliver = {
   "ddv.cf.lastTry": "This was your one more try, so it goes back to the seller and you're paid for the trip.",
   "ddv.cf.whatHappened": "What happened?",
   "ddv.cf.anythingToAdd": "Anything to add? (optional)",
+  "ddw.add.moveBody2": "Book a local Helpr to haul it home in their truck, or to set it up. You name your price on the next screen, and the money is held until the job is done.",
+  "ddw.add.handBody2": "Book a local Helpr to come to your place. You name your price on the next screen, and the money is held until the job is done.",
+  "ddw.add.st.waiting": "Waiting for a Helpr to say yes",
+  "ddw.add.st.booked": "Helpr booked",
+  "ddw.add.st.working": "Helpr working on it",
+  "ddw.add.st.done": "Done",
+  "ddw.add.st.check": "Helpr says it's done. Check it and approve",
+  "ddw.add.st.redo": "Helpr is fixing something you asked for",
+  "ddw.add.st.problem": "A problem was reported",
+  "ddw.add.st.cancelled": "Cancelled",
+  // FTU-1274 (fix queue 1203, Q4-62): how a delivery that couldn't be finished ended, for the buyer and the seller.
+  "ddw.q462.endBackBuyer": "The delivery couldn't be finished and the item went back to the seller. What happens to your money shows on this order.",
+  "ddw.q462.endBackSeller": "The delivery couldn't be finished, so the item came back to you.",
+  "ddw.q462.endCollectedBuyer": "You collected it from {who}.",
+  "ddw.q462.endCollectedSeller": "The buyer collected it from {who}.",
+  "ddw.q462.endFaultBuyer": "Louisiana Helpr looked into this delivery and found {who} at fault. What happens to your money shows on this order.",
+  "ddw.q462.endFaultSeller": "Louisiana Helpr looked into this delivery and found {who} at fault.",
+  "ddw.q462.endClosedBuyer": "This delivery was closed before it got to you. What happens to your money shows on this order.",
+  "ddw.q462.endClosedSeller": "This delivery was closed before it got to the buyer.",
+  // Fix queue 12-03 Q4-54 DEC-526: a refunded order still shows the Helpr job already booked.
+  "ddw.add.stillBooked": "Still booked. Cancel it in your jobs if you no longer need it.",
 } as const;
 
 addEnglish(enDeclDeliver);

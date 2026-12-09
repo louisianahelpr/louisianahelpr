@@ -136,7 +136,7 @@ const PICKERS: Record<string, { bucket: string; constSrc?: string }> = {
   "src/components/postjob/detailsSection/VideoScope.tsx": { bucket: "job-photos" },
   // The listing photo picker moved to the photo-first step 1 (DeclutterSellPhotos, 2026-10-19).
   "src/components/declutter/DeclutterSellPhotos.tsx": { bucket: "job-photos" },
-  "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx": { bucket: "job-photos" },
+  // ListForSellerPanelOpen (the Helpr lists for a seller) uses DeclutterSellPhotos's picker since Q4-57 (DEC-548).
   // Sell a bunch (owner 2026-10-29): the photos go up as listing photos through addPhotoSteadily (src/lib/declutter/bunch.ts listBunch).
   "src/components/declutter/DeclutterBunchPhotos.tsx": { bucket: "job-photos" },
   "src/components/declutter/DeclutterBunchView.tsx": { bucket: "job-photos" },

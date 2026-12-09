@@ -326,8 +326,16 @@ serve(async (req) => {
     for (const j of revisionDue || []) escalate.push({ job: j, reason: "revision" });
     // deno-lint-ignore no-explicit-any
     const approvedJobs: any[] = [];
+    // deno-lint-ignore no-explicit-any
+    const approvedEarly: any[] = [];
     for (const j of jobs || []) {
-      if (j.poster_completed_at || instantIds.has(j.id)) approvedJobs.push(j);
+      // JOB-288 (deep audit 12-03): an approval counts only on top of the Helpr's done. A poster stamp with no Helpr
+      // stamp (a plain release before the Helpr finished, refused by create-payment since) is never paid from here:
+      // no arrival, no photos, maybe before the job's day. The stalled-completion sweep never sees it either (it
+      // needs both stamps empty), so it is filed on the Stuck jobs list below, where an admin can pay the Helpr
+      // (create-payment release, forPoster + stalled) or reach out.
+      if ((j.poster_completed_at && j.helper_completed_at) || instantIds.has(j.id)) approvedJobs.push(j);
+      else if (j.poster_completed_at) approvedEarly.push(j);
       else escalate.push({ job: j, reason: "approval" });
     }
 
@@ -532,6 +540,63 @@ serve(async (req) => {
         });
         escalated++;
         results.push({ job_id: job.id, status: "escalated" });
+      }
+    }
+
+    // ── JOB-288: approved before the Helpr marked it done → the Stuck jobs list (no money moves) ──
+    // Filed once per job: the ledger row's escalated_at is the queue item (admin_stalled_job_queue keeps a job whose
+    // only stamp is the poster's, 20261209233500). A row already escalated, open or marked reviewed, is not re-filed.
+    let approvedEarlyFiled = 0;
+    if (approvedEarly.length > 0) {
+      const { data: earlyAdmins, error: earlyAdminsErr } = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin");
+      if (earlyAdminsErr) {
+        console.error("[auto-release-payment] admin list read failed; early approvals wait for the next run:", earlyAdminsErr.message);
+        defects.record(`approved-early admin read: ${earlyAdminsErr.message}`);
+      }
+      for (const job of earlyAdminsErr ? [] : approvedEarly) {
+        const stamp = new Date().toISOString();
+        const { data: added, error: addErr } = await supabaseAdmin.from("job_completion_nudges")
+          .upsert({ job_id: job.id, escalated_at: stamp }, { onConflict: "job_id", ignoreDuplicates: true }).select("job_id");
+        if (addErr) {
+          jobDefect(job.id, `approved-early filing ${job.id}: ${addErr.message}`);
+          continue;
+        }
+        let filed = (added?.length ?? 0) > 0;
+        if (!filed) {
+          const { data: marked, error: markErr } = await supabaseAdmin.from("job_completion_nudges")
+            .update({ escalated_at: stamp }).eq("job_id", job.id).is("escalated_at", null).select("job_id");
+          if (markErr) {
+            jobDefect(job.id, `approved-early filing ${job.id}: ${markErr.message}`);
+            continue;
+          }
+          filed = (marked?.length ?? 0) > 0;
+        }
+        if (!filed) {
+          results.push({ job_id: job.id, status: "approved_early_filed_before", skipped: true });
+          continue;
+        }
+        // Test data never reaches the owner: a seed job alerts no admin (the Slack call below routes it to the digest).
+        const title = job.title ?? "a job";
+        const adminNotices = job.is_seed === true ? [] : (earlyAdmins ?? []).map((a: { user_id: string }) => ({
+          user_id: a.user_id, job_id: job.id,
+          title: "Approved before the Helpr marked it done",
+          message: `"${title}": the person who posted it approved it, but the Helpr never marked it done, so nothing was paid. The money is held. Pay the Helpr from the job if the work was done, or reach out.`,
+          type: "admin_alert", link: `/admin?view=stalled&job=${job.id}`,
+        }));
+        if (adminNotices.length > 0 && !(await insertNotifications(supabaseAdmin, adminNotices))) {
+          jobDefect(job.id, `approved-early notice to the admins ${job.id} not written`);
+        }
+        await postSlackOpsAlert({
+          kind: "custom",
+          severity: "warning",
+          seed: job.is_seed === true,
+          title: "Approved before the Helpr marked it done",
+          message: `Job ${job.id}: the poster approved it with no done from the Helpr. Not paid; escrow held. Filed on the Stuck jobs list.`,
+          fields: { job_id: job.id },
+          oncePerDayKey: `approved-early:${job.id}`,
+        });
+        approvedEarlyFiled++;
+        results.push({ job_id: job.id, status: "approved_before_helpr_done" });
       }
     }
 
@@ -1106,7 +1171,7 @@ serve(async (req) => {
 
     return cronResult(
       "auto-release-payment",
-      { success: true, released, escalated, results, paid, payoutResults, autoPayoutEnabled, revisionDisputesOpened, seedDefects },
+      { success: true, released, escalated, approvedEarlyFiled, results, paid, payoutResults, autoPayoutEnabled, revisionDisputesOpened, seedDefects },
       defects.defects,
       corsHeaders,
     );

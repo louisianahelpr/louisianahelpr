@@ -39,7 +39,7 @@ export const enNotifPrefs = {
   "np.l.shops_updates": "Shop updates",
   "np.l.shops_following": "Shops you follow",
   "np.l.giveaway_reminders": "Giveaway reminders",
-  "np.d.messages": "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts.",
+  "np.d.messages": "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts. A job chat is emailed with the first reminder.",
   "np.d.transit_updates": "As your Helpr heads your way. Email is off unless you turn it on.",
   "np.d.work_status": "When the work starts and when it's marked done.",
   "np.d.payments": "Finished jobs, refunds and saved cards.",
@@ -233,6 +233,12 @@ export const enNotifPrefs = {
   "np.tr.bounced": "your email address is on our bounce list",
   "np.tr.cantCheck": "we couldn't check your email address",
   "np.tr.skipped": "the email was skipped",
+  // JOB-610 (fix queue 12-03 Q4-61): the always-on Running late notice (job_reminder_types, 20261209214119).
+  "np.jr.l.running_late": "Running late",
+  "np.jr.d.running_late": "When your Helpr says they'll be late, with the new arrival time.",
+  // JOB-611 (fix queue 12-03 Q4-61): why the test push was held back.
+  "np.tr.pushOff": "the Push switch on the All notifications row is off",
+  "np.tr.quietHours": "quiet hours are on until {time}",
 } as const;
 
 addEnglish(enNotifPrefs);

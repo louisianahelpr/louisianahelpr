@@ -74,7 +74,7 @@ import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { offersOffAfterPublish, offersOffOnDraft } from "@/lib/declutter/offersOnPost";
 import { tradesOnIfChosen } from "@/lib/declutter/tradesOnPost";
 import { DEFAULT_DROP_PCT, dropPctOf } from "@/lib/declutter/priceDrop";
-import { EMPTY, formProblem, priceChoiceToSave, type FormState } from "./sellForm";
+import { EMPTY, formProblem, priceChoiceToSave, sizeFromCategory, type FormState } from "./sellForm";
 
 /** The seller's saved pickup times as the form's rows. */
 const windowsFromRows = (rows: readonly { weekday: number; starts_local: string; ends_local: string }[]): PickupWindow[] =>
@@ -284,6 +284,13 @@ export function useSellFlowState(urlItemId: string | null) {
   // Size is never guessed as chosen (audit single-free #15): the photo tool's answer, or the seller's own pick.
   const [sizePicked, setSizePicked] = useState(false);
   const sizeKnown = sizePicked || ai.state.status === "done";
+  // DEC-313: size is not one of the owner's six, so it never holds up Post. Until the photo tool or the seller answers
+  // it, a new listing's size follows its category (furniture and appliances need a truck), shown as our guess.
+  useEffect(() => {
+    if (urlItemId || sizeKnown) return;
+    const guess = sizeFromCategory(form.category);
+    if (form.deliverySize !== guess) setForm((f) => ({ ...f, deliverySize: guess }));
+  }, [urlItemId, sizeKnown, form.category, form.deliverySize]);
   // FTU-0839: the category and condition likewise. EMPTY's "Other" / "Used, some wear" are starting values, not answers:
   // a row counts as answered once the AI answered it (and stays answered after) or the seller picked one.
   const [categoryKnown, setCategoryKnown] = useState(false);

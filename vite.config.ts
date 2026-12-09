@@ -262,7 +262,11 @@ const { browseOnly, homeShared: browseHomeShared } = guestBrowseSplit(process.cw
 // api.ts imports myReads statically, so in one chunk the schedule reads rode onto /messages', /jobs' and /post-job's
 // first screens (check-deferred-vendors).
 const HOME_DECLUTTER_READS = /[\\/]src[\\/]lib[\\/]declutter[\\/](myReads|minePrefetchTake)\.ts$/;
-const HOME_SCHEDULE_READS = /[\\/]src[\\/]lib[\\/](scheduleChange|scheduleClashes|notDeployedYet)\.ts$/;
+// Land #5225 (12-09): notDeployedYet.ts left this group. useRefundWaiting (posterFaceAction) now reaches
+// lib/refundRequests from signed-in first screens, and it imports notDeployedYet, so in this chunk it put
+// signed-in-shared -> home-schedule-reads (scheduleChange, scheduleClashes) on /home's, MobileNav's and
+// SuccessMomentHost's critical path (check-deferred-vendors). It rides in signed-in-shared, which /home already loads.
+const HOME_SCHEDULE_READS = /[\\/]src[\\/]lib[\\/](scheduleChange|scheduleClashes)\.ts$/;
 // Q2706 (B98): Home's shop-order reads (useHomeSummary / useNeedsYouTodos import("@/lib/shops/orders")). In signed-in-deep
 // they fetched that chunk and its closure (browse-first-screen, declutter-first-screen, signed-in-pages, ...) ~180 KB gz
 // the moment the feature switches answered, before /home's money tile drew. src/test/homeLazyReadsStayLight.test.ts.
@@ -1478,7 +1482,7 @@ export default defineConfig(({ mode, command }) => ({
             },
             // The small reads Home's first screen fires lazily (B87, 11-01): its Declutter tile and Coming up
             // (src/lib/declutter/myReads.ts, with B81's minePrefetchTake.ts it takes /declutter's boot reads from) and the schedule-change and clash reads useActivityData makes
-            // (scheduleChange, scheduleClashes, notDeployedYet). bootReach puts them in signed-in-pages /
+            // (scheduleChange, scheduleClashes; notDeployedYet rides signed-in-shared since 12-09). bootReach puts them in signed-in-pages /
             // signed-in-deep, so each import fetched that whole chunk and its ~150 KB gz closure (Radix, dates,
             // browse-first-screen, ...) while the dock was loading. Same shape as parish-names: they ride alone.
             // src/test/homeLazyReadsStayLight.test.ts.

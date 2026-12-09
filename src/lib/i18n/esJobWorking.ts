@@ -256,4 +256,13 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.cx.feeDelayed": "Unos {amount} por el trabajo cancelado se retrasaron. Lo intentaremos otra vez y le avisaremos cuando se envíe.",
   "jw.cx.feeUnknown": "Unos {amount} por el trabajo cancelado. Le avisaremos cuando se envíe.",
   "jw.cx.finishPayoutSetup": "Terminar configuración de pagos",
+  "jw.markedDoneWaitOn": "Marcado como hecho. Falta que {name} lo apruebe.",
+  "jw.markedDoneWait": "Marcado como hecho. Falta que la persona que lo publicó lo apruebe.",
+  "jw.releaseFailed": "No pudimos liberar el pago ahora. No se movió nada. Intente de nuevo.",
+  "jw.markDoneFailed": "No pudimos marcar este trabajo como hecho ahora. Intente de nuevo.",
+  "jw.noShowReportedName": "Se reportó que no llegó. {name} ya no está en su trabajo.",
+  "jw.noShowReported": "Se reportó que no llegó. Su Helpr ya no está en su trabajo.",
+  "jw.refundWaitingOn": "Esperando la respuesta de {name} a su pedido de reembolso",
+  "jw.refundWaiting": "Esperando la respuesta de su Helpr a su pedido de reembolso",
+  "jw.noShowNext": "Para contratar a otra persona, elija una nueva fecha en el trabajo enseguida. Si no, se cancela y le devolvemos la mayor parte de su pago.",
 };

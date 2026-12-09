@@ -24,6 +24,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { canAskForRefund } from "@/lib/refundRequests";
 import { useRefundsOn } from "@/components/refund/RefundsSwitch";
 import { RefundAskChip } from "@/components/refund/RefundAskChip";
+import { useRefundWaiting } from "@/components/refund/useRefundWaiting";
 
 const RefundRequestDialog = lazy(() => import("@/components/refund/RefundRequestDialog").then((m) => ({ default: m.RefundRequestDialog })));
 
@@ -146,6 +147,10 @@ export function InProgressStep(ctx: PosterStepCtx) {
   // nobody, so its SOS follows the roster: any member on the way or on site and not done.
   const showSos = job.is_group_job ? sosOfferedForCrew(ctx.crewRoster, job) : sosOffered(job);
   const showApprove = !!job.helper_completed_at;
+  // JOB-287 (audit 12-03): while a refund request waits for the Helpr's answer, create-payment refuses the release
+  // (trg_refuse_payout_pending_while_refund_requested), so Approve is drawn disabled with the reason, as the job page
+  // takes it off its row (posterPageActions refundOpen). The same cached read as RefundAskChip and the panel.
+  const refundWaiting = useRefundWaiting(job.id, refundsOn && showApprove && !job.poster_completed_at && !job.is_group_job);
   // The chip and the box it explains share ONE predicate (`posterStalledNotice`
   // reads the rung itself), so the card can never offer an explanation of a
   // notice that is not on screen — or hide the explanation of one that is.
@@ -156,6 +161,9 @@ export function InProgressStep(ctx: PosterStepCtx) {
   const hasProof = (job.proof_before_urls?.length ?? 0) > 0 || (job.proof_after_urls?.length ?? 0) > 0;
 
   const helperFirst = ((job.helper_id && helperNames?.[job.helper_id]) || "").trim().split(/\s+/)[0] || null;
+  const refundWaitReason = helperFirst
+    ? wordInLang("jw.refundWaitingOn", `Waiting on ${helperFirst}'s answer to your refund request`, { name: helperFirst })
+    : wordInLang("jw.refundWaiting", "Waiting on your Helpr's answer to your refund request");
   // A crew job has no one `helper_id` (null): its words name the crew, never "your Helpr" or the deleted-account
   // label (audit 2026-10-28 A2-B7 / A2-C35). Guard: src/test/crewCopyNamesTheCrew.test.tsx.
   const crew = !!job.is_group_job;
@@ -184,10 +192,12 @@ export function InProgressStep(ctx: PosterStepCtx) {
             ariaLabel={
               job.poster_completed_at
                 ? "Approved — you already released payment for this job"
-                : `${RELEASE_ACTION}: accept the work and release the money to ${crew ? "your crew" : "your Helpr"}`
+                : refundWaiting
+                  ? refundWaitReason
+                  : `${RELEASE_ACTION}: accept the work and release the money to ${crew ? "your crew" : "your Helpr"}`
             }
             tone={job.poster_completed_at ? "done" : "primary"}
-            disabled={completingJobId === job.id || !!job.poster_completed_at}
+            disabled={completingJobId === job.id || !!job.poster_completed_at || refundWaiting}
             onClick={() => {
               if (!job.poster_completed_at) setCompletionSheetOpen(true);
             }}
@@ -229,6 +239,9 @@ export function InProgressStep(ctx: PosterStepCtx) {
               while the tracker beside it already shows which step is current. */}
           {/* The deadline reads the shared constant (24h). Past it Helpr support
               steps in; nothing releases on a timer (owner 2026-10-23). */}
+          {refundWaiting && (
+            <p className="text-ds-12 text-muted-foreground" data-approve-refund-wait="">{refundWaitReason}</p>
+          )}
           {awaitingApproval && instantReleaseOn && (
             <div
               className="flex items-center gap-2 text-ds-11 px-2.5 py-1.5 rounded-ds-sm"

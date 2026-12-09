@@ -1984,7 +1984,7 @@ serve(async (req) => {
         throw new PublicError(
           job.status === "disputed"
             ? "This job is currently under dispute. Payment cannot be released until the dispute is resolved."
-            : "Job is not in progress",
+            : "This job has already moved on. Refresh to see where it stands.",
         );
       }
 
@@ -2142,7 +2142,7 @@ serve(async (req) => {
             throw new PublicError(
               job.status === "disputed"
                 ? "This job is currently under dispute. Payment cannot be released until the dispute is resolved."
-                : "Job is not in progress",
+                : "This job has already moved on. Refresh to see where it stands.",
             );
           }
           if (isHelper && !isPoster && !job.helper_completed_at) await newHelperCompletionGates(job);

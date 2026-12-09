@@ -241,6 +241,8 @@ export const enShopOrders = {
   "sho.cx.saving": "Saving…",
   "sho.cx.report": "Report a no-show",
   "sho.cx.notNow": "Not now",
+  // Q3-47 (V-451): the order form is the one order the item cards add to.
+  "sho.sheet.yourOrder": "Your order",
 } as const;
 
 addEnglish(enShopOrders);

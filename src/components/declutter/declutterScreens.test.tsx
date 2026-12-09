@@ -49,6 +49,8 @@ const state = {
 // Q2268: the bundle-request reads (no request here).
 // The Selling tab's "Your page" link reads the member's handle (its own test: src/test/yourPageLink.test.tsx).
 // Owner 11-11 ~3:25 PM: declutter_my_setup_fee not deployed in these specs (PGRST202): the client's own fee reading.
+// FTU-0167 (fix queue 12-03): the newcomer line under the bar reads Supabase; this suite is about other things.
+vi.mock("@/components/sections/sectionNewcomerLazy", () => ({ SectionNewcomerSubtitle: () => null }));
 // Flow audit 11-23: the sell flow now sends declutter_post_* analytics events; keep them off the network.
 // DEC-289 (fix queue 12-03): the seller's open fee debts and manager shares are read for "You get"; none here.
 vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<object>()), useFeesOwed: () => ({ data: [] }) }));
@@ -60,7 +62,7 @@ vi.mock("@/lib/declutter/aiReply", async (orig) => ({ ...(await orig<object>()),
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/components/declutter/SellerSetup", () => ({ SellerSetupGate: ({ children }: { children: React.ReactNode }) => children }));
 // Manager mode (switch mocked on here): no grants, nothing waiting, no labels.
-vi.mock("@/lib/declutter/managerMode", async (orig) => ({ ...(await orig<object>()), useManagerLabels: () => ({ data: undefined }),
+vi.mock("@/lib/declutter/managerMode", async (orig) => ({ ...(await orig<object>()), useManagerLabels: () => ({ data: undefined }), useOrderTalkHelper: () => ({ data: null }),
   fetchWaitingDrafts: async () => [], useMyManagerGrants: () => ({ data: [] }), useOrderManagerShares: () => ({ data: [] }) }));
 // DEC-275 (fix queue 12-03): the payout prompt reads every sale payout (Money > Earned's read); none sent yet here.
 vi.mock("@/lib/declutter/salePayouts", async (orig) => ({ ...(await orig<object>()), fetchMySalePayouts: async () => [] }));
@@ -428,10 +430,11 @@ describe("Declutter screens", () => {
     state.item = { ...ITEM, seller_id: "u2", status: "live" };
     // Owner mockup 11-01 / A3-47: one line per way, the town on the porch line only.
     const cases: [string[] | null, string[]][] = [
-      [["porch", "meetup"], ["Porch pickup", "Meet at a safe spot"]],
+      // FTU-1053 (Q4-44): a buyer's block also lists Helpr delivery, which checkout always offers on a paid item.
+      [["porch", "meetup"], ["Porch pickup", "Meet at a safe spot", "Helpr delivery"]],
       [["meetup", "seller_delivery", "delivery"], ["Meet at a safe spot", "Seller delivers", "Helpr delivery"]],
       // An older item with no ticks keeps its porch line.
-      [null, ["Porch pickup"]],
+      [null, ["Porch pickup", "Helpr delivery"]],
     ];
     for (const [ways, want] of cases) {
       state.itemHandovers = ways;
@@ -458,9 +461,10 @@ describe("Declutter screens", () => {
       // Lead's call 2026-10-31: the usual times are the Meetup times (no pickup place saved in this world).
       [["meetup", "delivery"], "Meetup", ["Meet at a safe spot", "Helpr delivery"], "meetup"],
       // BUY-18: porch only is a whole DAY, so no hours; porch with a meeting spot keeps them, under the meetup line.
-      [["porch"], "Pickup", ["Porch pickup"], null],
-      [["porch", "meetup"], "Pickup", ["Porch pickup", "Meet at a safe spot"], "meetup"],
-      [null, "Pickup", ["Porch pickup"], "porch"],
+      // FTU-1053 (Q4-44): Helpr delivery is listed for a buyer on every paid item.
+      [["porch"], "Pickup", ["Porch pickup", "Helpr delivery"], null],
+      [["porch", "meetup"], "Pickup", ["Porch pickup", "Meet at a safe spot", "Helpr delivery"], "meetup"],
+      [null, "Pickup", ["Porch pickup", "Helpr delivery"], "porch"],
     ];
     for (const [ways, heading, lines, times] of cases) {
       state.itemHandovers = ways;

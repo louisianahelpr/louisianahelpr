@@ -7,12 +7,13 @@
  * the order the poster must act:
  *   1. a member arrived, not confirmed or verified -> "Confirm Yusef arrived"           (the roster's Confirm arrived)
  *   2. a member marked their part done, not checked -> "Confirm Yusef's work"            (the roster's Confirm work)
- *   3. before the start, a member has not confirmed -> "Waiting on Marcus to confirm their spot · by <start>"
+ *   3. before the start, a member has not confirmed -> "Waiting on Marcus to confirm their spot · by <their answer-by>"
+ *      (JOB-504: the member's own group_job_helpers.response_deadline; the job's start only when the row has none)
  * Otherwise null, and the tracker keeps its own words. Drawn by <NextStep> through JobTracker's step override.
  * Guard: src/test/crewPosterStep.test.ts.
  */
 import type { NextStepValue } from "@/components/ui/NextStep";
-import { slotLabel } from "./jobProgressState";
+import { instantLabel, slotLabel } from "./jobProgressState";
 import { jobStartDateTime } from "@/lib/dateUtils";
 
 export interface CrewRosterRow {
@@ -25,6 +26,8 @@ export interface CrewRosterRow {
   poster_confirmed_arrival_at?: string | null;
   helper_completed_at?: string | null;
   poster_confirmed_completion_at?: string | null;
+  /** JOB-504: when this member's unanswered spot offer runs out (expire_unanswered_offers closes the spot at it). */
+  response_deadline?: string | null;
 }
 
 export function crewPosterStep(
@@ -49,7 +52,9 @@ export function crewPosterStep(
   const start = job.date_needed ? jobStartDateTime(job.date_needed, job.start_time ?? null) : null;
   const unconfirmed = hired.find((r) => !r.helper_confirmed_at);
   if (unconfirmed && start && now < start.getTime()) {
-    return { who: "them", text: `Waiting on ${first(unconfirmed)} to confirm their spot`, by: `by ${slotLabel(job.date_needed, job.start_time)}` };
+    const answerBy = unconfirmed.response_deadline ? new Date(unconfirmed.response_deadline) : null;
+    const by = answerBy && Number.isFinite(answerBy.getTime()) && answerBy.getTime() > now ? instantLabel(answerBy.getTime()) : slotLabel(job.date_needed, job.start_time);
+    return { who: "them", text: `Waiting on ${first(unconfirmed)} to confirm their spot`, by: `by ${by}` };
   }
   return null;
 }

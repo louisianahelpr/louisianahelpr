@@ -32,6 +32,8 @@ export const enNotifications = {
   "notif.postAgain": "Post again",
   "notif.settings": "Notification settings",
   "notif.seeApplicants": "See applicants",
+  "notif.choosePickup": "Choose pickup time",
+  "notif.setUpPayouts": "Set up payouts",
 } as const;
 
 addEnglish(enNotifications);

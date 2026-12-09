@@ -45,15 +45,17 @@ export function paymentHeading(state: ConfirmState, live: boolean): string {
         : state === "not_yours"
           ? "This payment belongs to a different account."
         : state === "bank_pending" ? t("postJob.ret.bankHeading")
-          : "We couldn't confirm your payment.";
+          // V-292 (fix queue 12-03 Q3-20): not knowing is not a failure, so the heading is calm.
+          : t("postJob.ret.unknownHeading");
 }
 
 // FTU-0268 (fix queue 12-03): these used to say "open your posted jobs to check the job's payment status", but
 // Posts never shows a job that isn't paid yet (neverPaidStatuses.ts), so a poster looked and found nothing. A paid
 // job does show there, so that is what they say now.
 export function unknownPaymentBody(reason: UnknownReason): string {
+  // V-292 / V-293: no "reference" jargon; says the payment may have gone through and what to check.
   return reason === "no-reference"
-    ? t("postJob.ret.unknownNoRef")
+    ? t("postJob.ret.unknownNoRefCalm")
     : reason === "not-found"
       ? t("postJob.ret.unknownNotFound")
     : reason === "pending"

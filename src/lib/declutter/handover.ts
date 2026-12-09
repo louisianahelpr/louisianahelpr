@@ -46,6 +46,8 @@ export interface MyBooking {
   pickup_day?: string | null;
   /** D-NEW11: when the buyer last said "I'm on my way". Absent before that migration reaches prod. */
   buyer_on_way_at?: string | null;
+  /** DEC-179: when the seller reported the buyer missed the pickup (declutter_report_no_show clears slot_start). */
+  buyer_missed_at?: string | null;
 }
 
 export type { MyPayout } from "@/lib/declutter/payoutReads";
@@ -442,6 +444,17 @@ export async function fetchIReviewed(orderId: string): Promise<boolean | null> {
   const res = await supabase.rpc("declutter_i_reviewed", { p_order_id: orderId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_i_reviewed")) return null;
   return rpcData(res, (e) => rpcErrorMessage("declutter_i_reviewed", e)) === true;
+}
+
+/**
+ * Q4-34 DEC-505: once the caller has reviewed, has the other side reviewed this order too (declutter_both_reviewed,
+ * 20261208035019)? Both reviews then show at once, before the 14 days. False until the caller's own review is in, so it
+ * never tells anyone the other side reviewed first (the blind rule). Null while that migration has not reached prod.
+ */
+export async function fetchBothReviewed(orderId: string): Promise<boolean | null> {
+  const res = await supabase.rpc("declutter_both_reviewed", { p_order_id: orderId });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_both_reviewed")) return null;
+  return rpcData(res, (e) => rpcErrorMessage("declutter_both_reviewed", e)) === true;
 }
 
 export async function leaveReview(

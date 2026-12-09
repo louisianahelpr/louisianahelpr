@@ -89,7 +89,7 @@ describe("area 02 #2: Create and Customize speak Spanish", () => {
     await spanish();
     render(wrap(<CustomizeSheet open onOpenChange={() => {}} />));
     expect(screen.getByText("Personalizar secciones")).toBeInTheDocument();
-    expect(screen.getByText("Contrate ayuda o encuentre trabajo")).toBeInTheDocument();
+    expect(screen.getByText("Contrate ayuda local, o gane dinero ayudando")).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Mostrar Trabajos" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Listo" })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Customize sections|Use the arrows|Hire help/);
@@ -145,11 +145,11 @@ describe("area 02 #4: the Declutter to-dos speak Spanish", () => {
   } as unknown as CartLine);
   it("pickup row in Spanish, English unchanged", async () => {
     const en = declutterTodos([line({})], [], Date.now()).map((r) => r.item);
-    expect(en[0]).toMatchObject({ title: "Pick up Lámpara", meta: "Buying · paid, waiting for the pickup", action: "Open order" });
+    expect(en[0]).toMatchObject({ title: "Pick up Lámpara", meta: "You paid · open the order for the pickup time and place", action: "Open order" });
     await spanish();
     const es = declutterTodos([line({})], [], Date.now()).map((r) => r.item);
     expect(es.length).toBeGreaterThan(0);
-    expect(es[0]).toMatchObject({ title: "Recoja Lámpara", meta: "Comprando · pagado, falta recogerlo", action: "Abrir pedido" });
+    expect(es[0]).toMatchObject({ title: "Recoja Lámpara", meta: "Usted pagó · abra el pedido para ver la hora y el lugar de recogida", action: "Abrir pedido" });
     const sold = declutterTodos([line({ my_side: "seller" })], [], Date.now()).map((r) => r.item);
     expect(sold[0]).toMatchObject({ title: "Entregue Lámpara", action: "Abrir venta" });
   });

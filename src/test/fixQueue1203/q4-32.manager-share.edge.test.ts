@@ -9,7 +9,7 @@
  *
  * @mutate supabase/functions/declutter-money/index.ts |       await emailSeller(admin, p.manager_id, p.order_id, "manager_share_sent", p.amount_cents, |       void (admin, p.manager_id, p.order_id, "manager_share_sent", p.amount_cents,
  * @mutate supabase/functions/declutter-money/index.ts |        const { error: noticeErr } = await admin.rpc("declutter_notify", { |        const { error: noticeErr } = await admin.rpc("declutter_notify_off", {
- * @mutate supabase/functions/_shared/declutterSellerEmail.ts |      title: subject, message: body, path: kind === "manager_share_sent" ? "/profile?tab=earnings" : "/declutter?tab=selling", |      title: subject, message: body, path: "/declutter?tab=selling",
+ * @mutate supabase/functions/_shared/declutterSellerEmail.ts | const path = kind === "manager_share_sent" ? "/profile?tab=earnings" : | const path = kind === "manager_share_sent" ? "/declutter?tab=selling" :
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |        subject: "Su parte va en camino", |        subject: "Your share is on its way",
  */
 import { describe, it, expect, beforeEach } from "vitest";

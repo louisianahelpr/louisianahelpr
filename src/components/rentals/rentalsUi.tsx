@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { KeyRound } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import "@/lib/i18n/enSections";
-import "@/lib/i18n/enRentalsGate";
+import { enRentalsGate } from "@/lib/i18n/enRentalsGate";
 import { Button } from "@/components/ui/button";
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
 import { SectionScreen } from "@/components/sections/SectionScreen";
@@ -41,13 +41,16 @@ export function RentalsGate({ children, skeleton, sectionRoot = false, title = "
   // the link "may be old" (ShopsGate does this on every Shops sub-route, Q2005).
   return (
     <AppPage title={invite ? t("homes.gate.inviteTitle") : title} backTo={backTo}>
-      <HomesComingSoon body={invite ? t("homes.gate.inviteBody") : HOMES_OPENS_SOON_BODY} />
+      <HomesComingSoon body={invite ? t("homes.gate.inviteBody") : t("homes.soon.body")} />
     </AppPage>
   );
 }
 
-/** The words a member sees on the Homes tab while Homes has not opened to them. */
-export const HOMES_OPENS_SOON_BODY = "Homes opens here soon. Until then, hire help in Jobs or buy and sell in Declutter.";
+/**
+ * The words a member sees on the Homes tab while Homes has not opened to them (English; homes.soon.body, Spanish in
+ * es.ts). FTU-0897: it says what Homes will be, so "Homes" is not a guess between renting, buying and home repair.
+ */
+export const HOMES_OPENS_SOON_BODY = enRentalsGate["homes.soon.body"];
 
 /**
  * The phone dock lists Homes before it opens (owner, nav redesign 2026-11-06 11:35 AM: no "Soon" on the tab,
@@ -58,22 +61,29 @@ export const HOMES_OPENS_SOON_BODY = "Homes opens here soon. Until then, hire he
 export function HomesOpensSoon() {
   // FTU-0898: no "+ Add a property" in the bar: for a member Homes is closed to it only reloaded this screen.
   return (
-    <SectionScreen section="homes" title="Homes" globalSearch={false} search={null} showAdd={false}>
-      <HomesComingSoon body={HOMES_OPENS_SOON_BODY} />
+    <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null} showAdd={false}>
+      <HomesComingSoon body={t("homes.soon.body")} />
     </SectionScreen>
   );
 }
 
 function HomesComingSoon({ body }: { body: string }) {
+  // FTU-0897: the line names Jobs and Declutter, so the buttons go there; "Go to Home" under "Homes" read as one place.
+  // FTU-0900: "Coming soon" is soon.full ("Muy pronto"), the menu's own word (F139).
   return (
     <BrowseEmptyState
       icon={KeyRound}
-      title="Coming soon"
+      title={t("soon.full")}
       body={body}
       action={
-        <Button asChild variant="outline" size="sm">
-          <Link to="/home">{t("nav.goHome")}</Link>
-        </Button>
+        <div className="flex flex-wrap justify-center gap-2" data-homes-soon-links="">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/jobs">{t("homes.soon.browseJobs")}</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/declutter">{t("homes.soon.browseDeclutter")}</Link>
+          </Button>
+        </div>
       }
     />
   );

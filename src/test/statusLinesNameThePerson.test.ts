@@ -36,7 +36,7 @@ describe("the poster's collapsed sentence names the Helpr", () => {
 describe("the Helpr's collapsed sentence names the poster", () => {
   const app = (jobOver: Record<string, unknown>, status = "pending") =>
     ({ id: "a", job_id: "j", helper_id: "h", status, posterName: "Sam Smith", job: job({ status: "open", helper_id: null, ...jobOver }) }) as unknown as AppliedApp;
-  it("applied -> 'Sam hasn't replied yet'", () => {
-    expect(helperStatusLine(app({ expires_at: "2099-01-01T00:00:00Z" })).detail).toBe("Sam hasn't replied yet");
+  it("applied -> 'Waiting for Sam to pick a Helpr' (FTU-0325)", () => {
+    expect(helperStatusLine(app({ expires_at: "2099-01-01T00:00:00Z" })).detail).toBe("Waiting for Sam to pick a Helpr");
   });
 });

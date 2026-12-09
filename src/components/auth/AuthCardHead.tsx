@@ -39,8 +39,16 @@ export function AuthCardHead({ title, sub, testId, noBack = false }: { title: st
       {noBack ? <AuthCardMarkRow noBack /> : <AuthCardMarkRow />}
       {/* Audit 11-30 Medium #13: the heading at Log in's line size (16px), not a 30px page title, so Forgot, Reset and
           Check your email read as the same card as Log in and Sign up. */}
-      <h1 className="text-ds-16 font-semibold text-foreground text-balance" data-auth-card-title="">{title}</h1>
+      <AuthCardTitle>{title}</AuthCardTitle>
       {sub && <p className="text-ds-14 text-muted-foreground text-balance">{sub}</p>}
     </div>
   );
+}
+
+/**
+ * The auth card's one h1 at Log in's line size (16px). AuthCardHead draws it under the mark row; an auth card with no
+ * mark row (CompleteProfile's "Setting up your account" wait card, FTU-0111) draws it alone, so both stay one heading.
+ */
+export function AuthCardTitle({ children }: { children: ReactNode }) {
+  return <h1 className="text-ds-16 font-semibold text-foreground text-balance" data-auth-card-title="">{children}</h1>;
 }

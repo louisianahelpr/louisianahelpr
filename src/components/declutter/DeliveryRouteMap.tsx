@@ -19,8 +19,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMapKitJs } from "@/hooks/useMapKitJs";
 import { Button } from "@/components/ui/button";
-import { t as tr } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclDeliver";
 import { nextStep, routeVisits, type LatLng, type NavStep } from "@/lib/declutter/route";
 import { shareMyPosition, stopSharingPosition, type RouteStop } from "@/lib/helprTasks/api";
 import { isNativePlatform } from "@/lib/nativeInit";
@@ -93,6 +94,7 @@ export const MIN_SPAN_DEG = 0.03;
 const fitOptions = (mk: MkRuntime) => (mk.CoordinateSpan ? { minimumSpan: new mk.CoordinateSpan(MIN_SPAN_DEG, MIN_SPAN_DEG) } : undefined);
 
 export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
+  useLanguage();
   const status = useMapKitJs();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MkMap | null>(null);
@@ -126,7 +128,7 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
       pins = pinned.map((s) => new mk.MarkerAnnotation(new mk.Coordinate(s.lat as number, s.lng as number), {
         glyphText: String(s.seq),
         color: s.kind === "pickup" ? cssColor("--primary", "#4B5320") : cssColor("--burnt-sienna", "#A65A40"),
-        title: `${s.seq}. ${s.kind === "pickup" ? "Pick up" : "Drop off"}`,
+        title: `${s.seq}. ${s.kind === "pickup" ? tr("ddw.map.pickUp") : s.kind === "return" ? tr("ddv.route.returnHead") : tr("ddw.map.dropOff")}`,
         subtitle: s.title,
       }));
       map.current.addAnnotations(pins);
@@ -189,13 +191,13 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
     if (isNativePlatform) {
       let cancelled = false;
       let stop: (() => void) | null = null;
-      const denied = "Location is off for Louisiana Helpr. Turn it on in Settings to see your next turn.";
+      const denied = tr("ddw.map.denied");
       void (async () => {
         try {
           const { Geolocation } = await import("@capacitor/geolocation");
           const watchId = await Geolocation.watchPosition({ enableHighAccuracy: true, maximumAge: 5_000, timeout: 20_000 }, (p, err) => {
             if (cancelled) return;
-            if (err || !p) { setLocError(/denied|permission/i.test(String((err as { message?: string } | undefined)?.message ?? "")) ? denied : "We couldn't find your location."); return; }
+            if (err || !p) { setLocError(/denied|permission/i.test(String((err as { message?: string } | undefined)?.message ?? "")) ? denied : tr("ddw.map.notFound")); return; }
             setLocError(null);
             setHere({ lat: p.coords.latitude, lng: p.coords.longitude });
           });
@@ -208,13 +210,13 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
       })();
       return () => { cancelled = true; stop?.(); };
     }
-    if (!("geolocation" in navigator)) { setLocError("This device can't share its location."); setTracking(false); return; }
+    if (!("geolocation" in navigator)) { setLocError(tr("ddw.map.noDevice")); setTracking(false); return; }
     const id = navigator.geolocation.watchPosition(
       (p) => { setLocError(null); setHere({ lat: p.coords.latitude, lng: p.coords.longitude }); },
       (e) => {
         // FTU-1276: a refusal stops sharing, so the button goes back to "Start driving" instead of staying "Stop sharing".
         if (e.code === e.PERMISSION_DENIED) { setLocError(tr("ddv.map.locOff")); setTracking(false); }
-        else setLocError("We couldn't find your location.");
+        else setLocError(tr("ddw.map.notFound"));
       },
       { enableHighAccuracy: true, maximumAge: 5_000, timeout: 20_000 },
     );
@@ -254,7 +256,7 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
       const c = new mk.Coordinate(here.lat, here.lng);
       if (me.current) me.current.coordinate = c;
       else {
-        me.current = new mk.MarkerAnnotation(c, { glyphText: "", color: "#2563EB", title: "You" });
+        me.current = new mk.MarkerAnnotation(c, { glyphText: "", color: "#2563EB", title: tr("ddw.map.you") });
         map.current.addAnnotation(me.current);
       }
     } catch (err) {
@@ -267,13 +269,13 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
   useEffect(() => { if (nav && nav.index !== stepIdx) setStepIdx(nav.index); }, [nav, stepIdx]);
 
   if (status === "missing-token" || status === "error") {
-    return <p className="text-ds-13 text-muted-foreground">The map isn't available right now. Open in Maps below still works.</p>;
+    return <p className="text-ds-13 text-muted-foreground">{tr("ddw.map.unavailable")}</p>;
   }
   if (pinned.length === 0) return null;
   return (
     <div className="space-y-3">
       <div ref={el} className="h-64 w-full overflow-hidden rounded-2xl bg-muted lg:h-96" role="img"
-        aria-label={`Map of your route: ${pinned.map((s) => `${s.seq}, ${s.kind === "pickup" ? "pick up" : "drop off"}`).join("; ")}`} />
+        aria-label={tr("ddw.map.aria", { stops: pinned.map((s) => `${s.seq}, ${s.kind === "pickup" ? tr("ddw.map.pickUpLow") : s.kind === "return" ? tr("ddv.route.returnShort") : tr("ddw.map.dropOffLow")}`).join("; ") })} />
       <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         {/* FTU-1276 / FTU-0995 / FTU-0996: say plainly that Start shares your location, with every seller and buyer on the
             route, and name no one maps app (Open in Maps opens Google Maps). */}
@@ -282,7 +284,7 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
           <p className="text-ds-15 font-semibold" aria-live="polite">
             {!tracking ? tr("ddv.map.tapStart")
               : nav?.line ? nav.line
-              : here ? `Arriving at stop ${current.seq}.` : "Finding your location…"}
+              : here ? tr("ddw.map.arriving", { n: current.seq }) : tr("ddw.map.finding")}
           </p>
           <Button type="button" variant="outline" size="sm" className="text-sm font-semibold"
             onClick={() => setTracking((t) => !t)} aria-pressed={tracking}>
@@ -295,9 +297,9 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
             {/* Audit 1c D3-9: the photo step showed here, on the stop card and on Your deliveries. It lives on the stop
                 card below; this panel names the next stop only. */}
             <p className="text-ds-13 font-semibold">
-              Next: stop {current.seq}, {current.kind === "pickup" ? "pick up" : "drop off"} · {current.address ?? `near ${current.area}`}
+              {tr("ddw.map.next", { n: current.seq, what: current.kind === "pickup" ? tr("ddw.map.pickUpLow") : current.kind === "return" ? tr("ddv.route.returnShort") : tr("ddw.map.dropOffLow"), where: current.address ?? tr("ddw.map.near", { area: current.area }) })}
             </p>
-            <p className="text-ds-12 text-muted-foreground">Its photo step is on the stop below.</p>
+            <p className="text-ds-12 text-muted-foreground">{tr("ddw.map.photoBelow")}</p>
           </div>
         )}
       </div>

@@ -49,9 +49,10 @@ const PRICE_MODE_NEXT: Record<PriceMode, MsgKey> = {
  * olive gloss on the picked pill), with one line on what happens next.
  *
  * `quotesComingSoon` (everyone without the 'quotes' switch): "Get quotes" is
- * greyed with a small "Coming soon" under it, and a tap only says so, in the
- * line under the pills (a toast.info would be silenced by src/lib/toastPolicy.ts);
- * the choice never moves off "Set a price".
+ * greyed with a small "Coming soon" under it (owner 10-31: the website keeps it), marked aria-disabled, and the
+ * choice never moves off "Set a price". FTU-1596 / FTU-0896: with only one real answer there is no "How do you want
+ * to price it?" question, and the line under the pills says so from the start, calling them Helprs ("local pros"
+ * was a new word). A toast.info would be silenced by src/lib/toastPolicy.ts.
  */
 export function PriceModeChoice({
   value,
@@ -62,16 +63,17 @@ export function PriceModeChoice({
   onChange: (v: PriceMode) => void;
   quotesComingSoon?: boolean;
 }) {
-  const [soonTapped, setSoonTapped] = useState(false);
   const { t: tr } = useLanguage();
   // The iPhone app shows no disabled "Get quotes" (owner 10-31, src/lib/hideUnopenedInApp.ts): with quotes not open
   // the only choice is "Set a price", so the whole choice is left out and the job stays priced. The website keeps it.
   if (quotesComingSoon && hideUnopenedInApp()) return null;
   return (
     <div data-price-mode-choice>
-      <p className="mb-2 text-sm font-semibold text-foreground">
-        {tr("postJob.f.priceHow")}
-      </p>
+      {!quotesComingSoon && (
+        <p className="mb-2 text-sm font-semibold text-foreground">
+          {tr("postJob.f.priceHow")}
+        </p>
+      )}
       <SegmentedControl
         ariaLabel={tr("postJob.f.priceHowAria")}
         // Q2611 (Jobs audit 1102b row 25): the shared control's 11 px labels were tiny in this full-width pill.
@@ -80,7 +82,7 @@ export function PriceModeChoice({
         value={value}
         onChange={(v) => {
           if (v === "quotes" && quotesComingSoon) {
-            setSoonTapped(true);
+            // A tap on the greyed pill changes nothing; the line under the pills already says why.
             return;
           }
           onChange(v as PriceMode);
@@ -91,6 +93,7 @@ export function PriceModeChoice({
             ? {
                 value: "quotes",
                 ariaLabel: tr("postJob.f.priceQuotesSoonAria"),
+                unavailable: true,
                 label: (
                   <span className="flex flex-col items-center leading-tight text-muted-foreground/60" data-quotes-coming-soon>
                     <span>{tr("postJob.f.priceQuotes")}</span>
@@ -102,7 +105,7 @@ export function PriceModeChoice({
         ]}
       />
       <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">
-        {quotesComingSoon && soonTapped ? tr("postJob.f.quotesSoon") : tr(PRICE_MODE_NEXT[value])}
+        {quotesComingSoon ? tr("postJob.f.quotesSoonLine") : tr(PRICE_MODE_NEXT[value])}
       </p>
     </div>
   );

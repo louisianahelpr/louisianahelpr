@@ -1,11 +1,12 @@
 {
-  "generated": "2026-12-06T20:35:15.715Z",
-  "guards": 4913,
-  "registered": 4903,
+  "generated": "2026-12-08T07:14:05.869Z",
+  "guards": 5006,
+  "registered": 4995,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
     "src/lib/rentals/rentReceipt.test.ts",
+    "src/test/fixQueue1203/q3-49.test.ts",
     "src/test/fixQueue1203/q4-45.test.tsx",
     "src/test/fixQueue1203/q5-105.test.tsx",
     "src/test/fixQueue1203/q5-139.test.tsx",
@@ -27,18 +28,22 @@
     "src/test/declutterGuestHomeLinks1120.test.tsx",
     "src/test/declutterOgItemCard.test.ts",
     "src/test/disputeNamesOneReviewer1122.test.ts",
+    "src/test/fixQueue1203/q1-05.checkProblemNote.test.tsx",
     "src/test/fixQueue1203/q1-11.test.ts",
+    "src/test/fixQueue1203/q1-11.test.tsx",
+    "src/test/fixQueue1203/q1-24-at-buyer.test.tsx",
     "src/test/fixQueue1203/q1-24.test.tsx",
     "src/test/fixQueue1203/q1-25-messages.test.tsx",
     "src/test/fixQueue1203/q1-26.test.tsx",
+    "src/test/fixQueue1203/q2-06.test.tsx",
+    "src/test/fixQueue1203/q3-15.test.tsx",
+    "src/test/fixQueue1203/q3-45.test.tsx",
     "src/test/fixQueue1203/q4-03.test.tsx",
     "src/test/fixQueue1203/q4-06.test.tsx",
-    "src/test/fixQueue1203/q4-14.test.tsx",
     "src/test/fixQueue1203/q4-17.test.tsx",
     "src/test/fixQueue1203/q4-19.test.tsx",
     "src/test/fixQueue1203/q4-23.test.tsx",
     "src/test/fixQueue1203/q4-31-home.test.tsx",
-    "src/test/fixQueue1203/q4-39.test.tsx",
     "src/test/fixQueue1203/q5-128.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
     "src/test/fixQueue1203/q5-156-notices.test.ts",
@@ -61,6 +66,12 @@
       "why": [
         "blocked (literal declared in this file) is both input and oracle",
         "all (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/fixQueue1203/q3-15.test.tsx",
+      "why": [
+        "lines (literal declared in this file) is both input and oracle"
       ]
     },
     {

@@ -123,7 +123,7 @@ describe("signed-in /jobs' first reads start from the entry (B43, Q1158)", () =>
 
   it("the entry starts it only for a member on /jobs, and only the entry's door imports the boot module", () => {
     const entry = code("src/entry.ts");
-    expect(entry).toMatch(/if \(hasToken\(\) && \/\^\\\/\(declutter\(\\\/item\\\/\[\\w-\]\+\)\?\|home\|jobs\|posts\|profile\)\?\\\/\?\$\/\.test\(window\.location\.pathname\)\) \{\s*void signedInPrefetch\(\)/);
+    expect(entry).toMatch(/if \(hasToken\(\) && \/\^\\\/\(declutter\(\\\/item\\\/\[\\w-\]\+\)\?\|shops\|home\|jobs\|posts\|profile\)\?\\\/\?\$\/\.test\(window\.location\.pathname\)\) \{\s*void signedInPrefetch\(\)/);
     expect(code("src/boot/signedInPrefetch.ts")).toContain("startJobsPrefetch(pathname);");
     expect(code("src/hooks/jobsPrefetchTake.ts")).toContain(`const KEY = "${JOBS_PREFETCH_KEY}";`);
     const importers = walkSource([resolve(ROOT, "src")])
@@ -131,7 +131,7 @@ describe("signed-in /jobs' first reads start from the entry (B43, Q1158)", () =>
       .filter((f) => /(from ["']|import\(["'])(@\/boot|\.\/boot|\.\.?\/)[^"']*jobsPrefetch["']/.test(code(f.replace(ROOT + "/", ""))))
       .map((f) => f.replace(ROOT + "/", ""));
     // homePrefetch.ts (Q2705, 11-15) borrows the account-read URLs and the "me" slot; it is itself entry-only.
-    expect(importers).toEqual(["src/boot/homePrefetch.ts", "src/boot/signedInPrefetch.ts"]);
+    expect(importers).toEqual(["src/boot/homePrefetch.ts", "src/boot/shopsPrefetch.ts", "src/boot/signedInPrefetch.ts"]);
     // The feed query takes the first page only, and the context its four reads.
     const dash = code("src/hooks/useDashboardData.ts");
     expect(dash).toContain("feedPre = offset === 0 && user ? await takeJobsFeedPrefetch(user.id) : null;");

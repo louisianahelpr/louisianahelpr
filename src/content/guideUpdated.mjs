@@ -29,7 +29,7 @@ export const GUIDE_UPDATED = {
     "hash": "45c12e026d46590c"
   },
   "holidays": {
-    "day": "2026-12-07",
-    "hash": "62fba398ff9cea5d"
+    "day": "2026-12-08",
+    "hash": "44d8f42f206d1b2f"
   }
 };

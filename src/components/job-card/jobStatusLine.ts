@@ -22,7 +22,7 @@ import { derivePosterStep, posterConfirmationRung } from "../../pages/posts/post
 import { PAYMENT_PROBLEM_COPY, cardPaymentProblem, type JobPaymentProblem } from "@/lib/jobPaymentCardState";
 import { APPROVAL_WINDOW_HOURS, hoursToMs } from "../../../supabase/functions/_shared/escrowTiming";
 import { confirmDeadlineMs, confirmOpensMs, posterConfirmClosesMs } from "@/lib/jobDate";
-import { EXPIRED_WORD } from "@/lib/dateUtils";
+import { EXPIRED_WORD, parseLocalDate } from "@/lib/dateUtils";
 import { noShowOpensAt } from "@/lib/noShowOpens";
 import { CREW_TODAY_LINE, TODAY_ANY_TIME_LINE, hasStartTime } from "@/lib/anyTimeThatDay";
 import { workHasBegun } from "@/components/tracker/workHasBegun";
@@ -311,6 +311,7 @@ export type PosterWait =
   | "started_no_checkin"
   | "crew_underway"
   | "crew_overdue"
+  | "crew_confirm"
   | "dispute"
   | "dispute_escalated"
   | "bank_dispute"
@@ -398,6 +399,9 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
      people, and report_helper_no_show always refuses it (no_helper_assigned). The roster on the card says who is where. */
   crew_underway: { detail: "Waiting on your crew to finish", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
   crew_overdue: { detail: "Your crew hasn't finished yet", eyebrow: "Past the day", tone: "them" },
+  /* JOB-502 (fix queue 12-03 Q3-27): a member waits on the poster's Confirm arrived or Confirm work, the move the
+     job page's roster names (crewPosterStep). The bucket files it under Needs You, so the card says so too. */
+  crew_confirm: { detail: "A crew member needs your OK", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
   /* THE OLD `DisputeOpenBadge`, VERBATIM — the words, the tone and the
      consequence line are unchanged, because this strip IS that badge
      generalised (owner: "similar to how dispute open displays"). The eyebrow
@@ -605,6 +609,8 @@ export function derivePosterWait(
       }
       // A crew has no one Helpr to confirm, chase or report (JOBS-4): none of the single-Helpr lines below is true of it.
       if (job.is_group_job && (job.status === "in_progress" || jobIsOverdue(job))) {
+        // JOB-502: a member waiting on the poster's tap is the poster's move (useActivityData attaches the server's answer).
+        if (job.status === "in_progress" && (job as { crew_poster_move_due?: boolean | null }).crew_poster_move_due) return "crew_confirm";
         return jobIsOverdue(job) ? "crew_overdue" : "crew_underway";
       }
       /* THE LADDER, ASKED ONCE, AND ASKED BEFORE THE CALENDAR.
@@ -715,9 +721,21 @@ export function posterStatusLine(
     ...(saysWhen ? { detailSaysWhen: true as const } : {}),
     tone: copy.tone ?? BUCKET_TONE[bucket],
     owesConfirmation: id === "confirm_arrival",
-    suffix: id === "cancelled" ? cancelledSuffix(job, progress?.refund) : null,
+    suffix: id === "cancelled" ? cancelledSuffix(job, progress?.refund) : overdueAge(id, job, now),
     deadline: posterDeadline(id, job, instantRelease),
   };
+}
+
+/** V-128 (fix queue 12-03): how long ago an overdue job's day was ("3 weeks ago"), so a no-show from weeks back does
+ *  not read like today's. Yesterday or today adds nothing: the date already says it. */
+function overdueAge(id: PosterWait, job: Job, now: Date): string | null {
+  if (!(id.startsWith("overdue_") || id === "crew_overdue") || !job.date_needed) return null;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const days = Math.round((today - parseLocalDate(job.date_needed).getTime()) / 86_400_000);
+  if (!Number.isFinite(days) || days < 2) return null;
+  if (days < 14) return inLang("cl.ageDays", `${days} days ago`, { n: days });
+  const weeks = Math.floor(days / 7);
+  return inLang("cl.ageWeeks", `${weeks} weeks ago`, { n: weeks });
 }
 
 /** The poster's line for a listing that expired with no Helpr (never "Cancelled"). */
@@ -842,7 +860,8 @@ export const HELPER_WAIT: Record<HelperWait, WaitCopy> = {
   reported_no_show: { detail: "Reported as a no-show" },
   /* The reason, when the job has one, follows as the line's `suffix`. */
   cancelled: { detail: "Cancelled" },
-  applied: { detail: "They haven't replied yet" },
+  // FTU-0325 (fix queue 12-03 Q3-23): posters pick a Helpr, they don't "reply"; "hasn't replied" read as a message owed.
+  applied: { detail: "Waiting for them to pick a Helpr" },
   offer: { detail: "Accept or decline it" },
   /* Its answer window closed (offerClock): filed under Cancelled with the
      card's own "This offer has expired" (owner, 2026-10-03). */
@@ -1115,6 +1134,9 @@ export function helperDeadline(id: HelperWait, job: Job, posterInstantRelease = 
       return offerDeadline(job, "left to answer");
     case "confirm_booking":
       return columnDeadline("response_deadline", job.response_deadline, "left to confirm", "Confirm window passed");
+    case "confirm_spot":
+      // JOB-504: a crew spot's answer-by (the member's own row, laid on the job by withCrewSlotStamps).
+      return columnDeadline("response_deadline", job.response_deadline, "left to accept", "Spot expired");
     case "revision":
       return columnDeadline("revision_deadline", job.revision_deadline, "left to send the fix", "Fix deadline passed");
     case "confirm_day":
@@ -1223,7 +1245,7 @@ const POSTER_NAMED: Partial<Record<PosterWait, (name: string, job: Job) => strin
   started_no_checkin: (n) => inLang("cl.pn.started_no_checkin", `${firstName(n)} hasn't said they're on the way`, { name: firstName(n) }),
 };
 const HELPER_NAMED: Partial<Record<HelperWait, (name: string) => string>> = {
-  applied: (n) => inLang("cl.hn.applied", `${n} hasn't replied yet`, { name: n }),
+  applied: (n) => inLang("cl.hn.applied", `Waiting for ${n} to pick a Helpr`, { name: n }),
   offer: (n) => inLang("cl.hn.offer", `${n} offered you this job`, { name: n }),
   confirm_booking: (n) => inLang("cl.hn.offer", `${n} offered you this job`, { name: n }),
   submitted: (n) => inLang("cl.hn.submitted", `With ${n} for approval`, { name: n }),

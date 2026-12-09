@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { ListRow } from "@/components/ui/ListRow";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { getCachedUserLocation } from "@/hooks/useUserLocation";
+import { useHomePlace } from "./homePlace";
 import { JobPrice } from "@/components/dashboard/JobPrice";
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
 import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../../supabase/functions/_shared/escrowTiming";
@@ -59,10 +59,11 @@ interface NearJob {
 
 /** The open jobs nearest the member (the Browse ranking): one read shared by FirstJobHome and Home's new-member block. */
 export function useJobsNearYou(enabled = true) {
-  const loc = getCachedUserLocation();
+  // FTU-0069 (Q3-05 review): the device fix, else the profile's place (homePlace.ts), so "near you" is near the member.
+  const { place: loc, ready } = useHomePlace();
   return useQuery({
     queryKey: ["home", "jobs-near-you", loc?.lat ?? null, loc?.lng ?? null],
-    enabled,
+    enabled: enabled && ready,
     queryFn: async () =>
       unwrap(await supabase.rpc("get_ranked_open_jobs", {
         p_limit: NEAR_CAP,

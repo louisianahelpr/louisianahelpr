@@ -7,7 +7,7 @@
  *
  * @mutate src/pages/jobs/jobPage/viewerState.ts |   const late = !!start && start.getTime() - atMs < 24 * 3_600_000; |   const late = false;
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | .select("status, closed_reason, updated_at").eq("job_id", jobId).eq("helper_id", userId) | .select("status, closed_reason").eq("job_id", jobId).eq("helper_id", userId)
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | ((!party && !open) \|\| cancelledByMe); | (!party && !open);
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | ((!party && !takesApplications(job)) \|\| cancelledByMe); | (!party && !takesApplications(job));
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -33,7 +33,7 @@ describe("the Helpr's own page after they cancelled (Q2673)", () => {
     expect(hook).toContain('.select("status, closed_reason, updated_at").eq("job_id", jobId).eq("helper_id", userId)');
     const page = blankComments(readFileSync(resolve(__dirname, "../pages/jobs/jobPage/JobPage.tsx"), "utf8"));
     expect(page).toMatch(/const cancelledByMe = myApplication\.data\?\.status === "rejected" && myApplication\.data\.closed_reason === "helper_cancelled";/);
-    expect(page).toContain("((!party && !open) || cancelledByMe);");
+    expect(page).toContain("((!party && !takesApplications(job)) || cancelledByMe);"); // JOB-134: a crew job's free spot is not closed
     // closedToMe already hides the price, the money notes and the address line (Q2595).
     expect(page).toContain("const helprPrice = isPoster || closedToMe ? null :");
     expect(page).toMatch(/!isPoster && !isHired && !closedToMe && !instantUntil && viewer\.action\.kind !== "see_offer" && <p[^>]*>\{t\("jw\.page\.addrLater"\)\}/);

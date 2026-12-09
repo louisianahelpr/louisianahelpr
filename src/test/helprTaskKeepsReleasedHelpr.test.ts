@@ -39,7 +39,9 @@ describe("a released Helpr is kept, so 'the Helpr didn't come' can still be deci
   const sets = releasingSets();
   it("finds the releasing functions (the parser works)", () => {
     expect(sets.length).toBeGreaterThan(1);
-    expect(sets.map((s) => s.fn).sort()).toEqual(["declutter_delivery_return_finish", "helpr_task_reopen"]);
+    // + declutter_admin_redeliver_problem (DEC-204, Q4-02, 20261207034903): the admin's "Send it to another Helpr" puts the
+    // task back up with helpr_task_reopen's reset, keeping the reporting Helpr as released_helpr_id (checked below).
+    expect(sets.map((s) => s.fn).sort()).toEqual(["declutter_admin_redeliver_problem", "declutter_delivery_return_finish", "helpr_task_reopen"]);
   });
   it.each(sets.map((s) => [s.fn, s.set] as const))("%s keeps the released Helpr's id in the same SET", (_fn, set) => {
     expect(set).toMatch(/\breleased_helpr_id\s*=\s*helpr_id\b/);

@@ -262,10 +262,26 @@ function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonPr
 
 function GoogleInAppNote() {
   const { t } = useLanguage();
+  // FTU-0019: saying Google won't work here was not enough; the person also needs the way out of Facebook's browser
+  // (an email sign-up started here finishes in another browser, where the waiting page and drafts are not).
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast(t("auth.inAppCopied"), { id: "in-app-copy" });
+    } catch (err) {
+      // No clipboard in this web view (or it was refused): say how to copy by hand.
+      report(err, { severity: "info", tags: { area: "auth", op: "inAppCopyLink" } });
+      toast.error(t("auth.inAppCopyFailed"), { id: "in-app-copy" });
+    }
+  };
   return (
-    <p data-google-in-app="" className="text-center text-ds-13 font-sans text-muted-foreground">
-      {t("auth.googleInApp")}
-    </p>
+    <div data-in-app-help="" className="space-y-2 text-center text-ds-13 font-sans text-muted-foreground">
+      <p data-in-app-way-out="">{t("auth.inAppWayOut")}</p>
+      <Button type="button" variant="outline" size="sm" className="min-h-11 rounded-full" data-in-app-copy="" onClick={() => void copyLink()}>
+        {t("auth.inAppCopy")}
+      </Button>
+      <p data-google-in-app="">{t("auth.googleInApp")}</p>
+    </div>
   );
 }
 

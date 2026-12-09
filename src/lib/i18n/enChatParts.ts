@@ -43,7 +43,7 @@ export const enChatParts = {
   "cp.ot.loadFailed": "We couldn't load this chat.",
   "cp.ot.loading": "Loading\u2026",
   "cp.ot.seeOrder": "See the order",
-  "cp.ot.rule": "Only you two can read this. Keep payment in the app.",
+  "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.",
   "cp.ot.openUntil": " It's open until {when}.",
   "cp.ot.endedAt": "This chat ended {when}, 48 hours after the handover.",
   "cp.ot.ended": "This chat has ended.",
@@ -82,8 +82,8 @@ export const enChatParts = {
   "cp.ht.sellerRow": "A buyer can't use any way you offer. The chat is open until {when}.",
   "cp.ht.openChat": "Open chat",
   "cp.ht.notAvailable": "This chat isn't available. It may belong to another sale.",
-  "cp.ht.ruleBuyer": "Only you and the buyer can read this. Keep phone numbers, emails and payment out of the chat.",
-  "cp.ht.ruleSeller": "Only you and the seller can read this. Keep phone numbers, emails and payment out of the chat.",
+  "cp.ht.ruleBuyer": "Only you and the buyer can read this. If a problem is reported, our team reads it too. Keep phone numbers, emails and payment out of the chat.",
+  "cp.ht.ruleSeller": "Only you and the seller can read this. If a problem is reported, our team reads it too. Keep phone numbers, emails and payment out of the chat.",
   "cp.ht.leak": "That looks like contact details or payment (\u201c{match}\u201d). This message won't send with it.",
   "cp.ht.itemsFailed": "We couldn't load the items.",
   "cp.ht.porchAsk": "Can the buyer pick it up from your porch? Add porch pickup and they can check out. You can't take it off later.",
@@ -96,6 +96,13 @@ export const enChatParts = {
   "cp.sosShareTitleLoc": "My Louisiana Helpr job: where I am",
   "cp.sosShareText": "I have a Louisiana Helpr job going on. This is where I am right now:",
   "cp.sosShareNoLoc": "I have a Louisiana Helpr job going on. My phone couldn't share my location, so please check in with me.",
+  // FTU-1147 (fix queue 12-03 Q3-15 review): the seller's manager (manager mode, the messages part) reads the order chat too.
+  "cp.ot.manager": " {name} helps the seller and can read it.",
+  // FTU-0383: the safety sheet's support row names the team, not "Helpr" (the worker everywhere else).
+  "cp.sosTalk": "Talk to Louisiana Helpr support",
+  // FTU-0383 review: the sheet opens for the poster AND the Helpr, so the sub line fits both. FTU-0552: how fast we answer.
+  "cp.sosTalkSubBoth": "Our team reads every message. The other person on the job doesn't see it.",
+  "cp.sosReplyPromise": "We usually answer within a few hours.",
 } as const;
 
 addEnglish(enChatParts);

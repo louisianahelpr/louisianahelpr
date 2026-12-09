@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
@@ -23,6 +24,10 @@ export default function Fees() {
         <li className={INFO_CARD_ROW}>{t("fees.setupFee")}</li>
         <li className={INFO_CARD_ROW}>{t("fees.shownFirst")}</li>
         <li className={INFO_CARD_ROW}>{t("fees.helprsSeePay")}</li>
+        {/* Owner 12-7 (exec review H1): "Full details in our Terms.", Terms linked, after the job-fee sentences. */}
+        <li className={INFO_CARD_ROW} data-fees-terms="">
+          {t("fees.termsLead")} <Link to="/terms" className="link-standard">{t("fees.termsLink")}</Link>.
+        </li>
         {/* Design audit areas 11-18 #9: Declutter's buyer's fee, from checkout's own constants (owner 11-07). */}
         <li className={INFO_CARD_ROW} data-fees-declutter="">
           {t("fees.declutter", { pct: DECLUTTER_BUYER_FEE_PERCENT, cents: DECLUTTER_BUYER_FEE_FIXED_CENTS })}

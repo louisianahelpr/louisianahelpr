@@ -409,8 +409,8 @@ export function giftGuidesLandingLd(groups) {
 /** FTU-0050: the same three steps the app's town page draws (src/components/landing/hireSteps.ts). */
 export const HIRE_STEP_WORDS = [
   ["Post what you need", "Describe the job and set your price."],
-  ["Pick your Helpr", "See who applied and chat before you hire."],
-  ["Pay when it’s done", "Your money is held safely until you approve the work."],
+  ["Pick your Helpr", "Helprs are local neighbors who take jobs. See who applied and chat before you hire."],
+  ["Pay safely through Helpr", "You pay when you hire (by card) or when you post (by bank). Helpr holds the money until you approve the work."],
 ];
 
 export function hireBody(service, town) {
@@ -483,7 +483,7 @@ const INFO_PAGES = {
   "/gift-guides/planner": {
     name: "Gift planner",
     h1: "Holiday gift planner and budget",
-    intro: "List who you're shopping for, set a budget for each person, add gift ideas and mark what you've bought. Your planner stays private.",
+    intro: "List who you're shopping for, set a budget for each person, add gift ideas and mark what you've bought. Free, no sign-up.",
     links: [["/gift-guides", "Holiday gift guides"], ["/gift-guides/swipe", "Swipe to find gifts"]],
   },
   "/gift-guides/draw-names": {

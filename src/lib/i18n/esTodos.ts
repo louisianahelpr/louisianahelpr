@@ -22,4 +22,9 @@ export const esTodos: Record<keyof typeof enTodos, string> = {
   "todo.left": "{task} · quedan {time}",
   "todo.by": "{task} · antes del {day}",
   "todo.shopSide": "Su tienda",
+  "todo.didArrive": "¿Llegó {name} para {job}?",
+  "todo.didArriveHelpr": "¿Llegó su Helpr para {job}?",
+  "todo.approveOn": "Apruebe el trabajo de {name} en {job}",
+  "todo.approveHelprOn": "Apruebe el trabajo de su Helpr en {job}",
+  "todo.approveCrewOn": "Apruebe el trabajo de su equipo en {job}",
 };

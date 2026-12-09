@@ -20,6 +20,7 @@ import { track, AhaEvent } from "@/lib/analytics";
 import { noDeliveryWay, totalPhrase, type NoDeliveryWay } from "@/lib/declutter/pickupWords";
 import { deliveryPriceCents } from "@/lib/declutter/delivery";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { refusedForItemState } from "@/lib/declutter/orderFreshness";
 import { buyerTotalInputDollars, minOfferCents, OFFER_CHIP_PERCENTS, offerCentsFromBuyerTotal, offerChipCents } from "@/lib/declutter/money";
 import { BuyerTotal } from "./BuyerTotal";
 import { oneItemTotalDollars } from "./BuyerPrice";
@@ -237,6 +238,11 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
   // DEC-082: what really happened to it (the seller's automatic answers can accept or counter at once).
   const [sentOutcome, setSentOutcome] = useState<OfferOutcome>({ kind: "sent" });
   const toCheckout = checkoutLinkFor(item.seller_id);
+  // DEC-062 (fix queue 1203, Q4-44): a buy or offer refused because the item is gone, taken or repriced reads the item
+  // again, so the page shows that state instead of live buttons on an item that can't be bought.
+  const rereadIfItemChanged = (err: unknown) => {
+    if (refusedForItemState(err)) void qc.invalidateQueries({ queryKey: ["declutter", "item", item.id] });
+  };
   const send = useMutation({
     mutationFn: () => makeOffer(item.id, cents as number),
     onSuccess: async (offerId) => {
@@ -256,7 +262,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
       setSentOutcome(outcome);
       setSentCents(offered);
     },
-    onError: (err) => { if (!askCardIfRefused(err)) toast.error(declutterErrorMessage(err)); },
+    onError: (err) => { rereadIfItemChanged(err); if (!askCardIfRefused(err)) toast.error(declutterErrorMessage(err)); },
   });
   // DB-5 (owner 2026-10-30): "Buy now goes straight to checkout, with no strike for backing out before paying." No
   // reserve sheet: the tap holds the item (the server's 48-hour line, needed for checkout) and opens this seller's
@@ -269,7 +275,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
       invalidateTrades(qc);
       navigate(checkoutLinkFor(item.seller_id));
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => { rereadIfItemChanged(err); toast.error(declutterErrorMessage(err)); },
   });
 
   const confirmBuy = () => {

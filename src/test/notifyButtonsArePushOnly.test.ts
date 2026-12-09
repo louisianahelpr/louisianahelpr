@@ -15,7 +15,7 @@
  * guest-only surfaces), never an inline navigate to a bare /signup or to the
  * settings tab.
  *
- * @mutate src/components/dashboard/EmptyFeedActions.tsx | label: "Notify me when one lands", onClick: onNotify | label: "Notify me when one lands", onClick: () => navigate("/signup")
+ * @mutate src/components/dashboard/EmptyFeedActions.tsx | label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), onClick: onNotify | label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), onClick: () => navigate("/signup")
  * @mutate src/pages/home/DashboardGuest.tsx | onNotify={() => navigate(NOTIFY_SIGNUP_URL)} | onNotify={() => navigate("/signup")}
  * @mutate src/pages/home/DashboardGuest.tsx | onClick: () => navigate(NOTIFY_SIGNUP_URL), | onClick: () => navigate("/signup"),
  * @mutate src/lib/notifyWhenWorkLands.ts | export const NOTIFY_PREF_PATCH = { push_enabled: true, job_matches: true } as const; | export const NOTIFY_PREF_PATCH = { push_enabled: false, job_matches: true } as const;
@@ -72,7 +72,8 @@ describe("Notify me when work lands is push only (Q1313)", () => {
       if (!m) continue;
       const before = code.slice(0, m.index);
       // An EmptyStateActions action (owner 11-02, one empty-Browse layout): { label: "<Notify label>", onClick: <handler> }.
-      const asAction = /label:\s*["'`][^"'`]*["'`],\s*onClick:\s*([^\n]*)/.exec(code.slice(Math.max(0, m.index - 20), m.index + 120));
+      // Q3-23 review: the label may be wordInLang("<key>", "<Notify label>") (Spanish for a Spanish reader).
+      const asAction = /label:\s*(?:wordInLang\([^)]*\)|["'`][^"'`]*["'`]),\s*onClick:\s*([^\n]*)/.exec(code.slice(Math.max(0, m.index - 80), m.index + 120));
       if (asAction) {
         expect(asAction[1], `${f}: Notify action handler`).toMatch(/^(?:(?:notifyWhenWorkLands|onNotify)\b|.*NOTIFY_SIGNUP_URL)/);
         checked++;

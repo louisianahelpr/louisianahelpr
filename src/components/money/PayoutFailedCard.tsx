@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { formatUsd } from "@/components/money/MoneyNote";
 import { payoutFailureWords, useOpenPayoutFailures } from "@/components/money/payoutProblems";
@@ -14,9 +15,12 @@ import { t } from "@/lib/i18n/language";
  * balance, and it can't go out again until the bank is fixed. No promise of
  * when it is resent (payout timing is Stripe's schedule).
  */
-export function PayoutFailedCard() {
+export function PayoutFailedCard({ onOpenChange }: { onOpenChange?: (open: boolean) => void } = {}) {
   const { data } = useOpenPayoutFailures();
   const latest = data?.[0];
+  // FTU-1344 (fix queue 12-03 Q3-20): Money's wallet line says the money is held while a failure is open.
+  const open = !!latest;
+  useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
   if (!latest) return null;
   const words = payoutFailureWords(latest.failure_code);
   // More than one open failure: say so, rather than show one amount as if it

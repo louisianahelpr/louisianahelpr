@@ -6,7 +6,7 @@
  * F219: the password rules were written twice (a sentence, then a five-item checklist). The checklist is the one
  * visible copy; the sentence stays as the list's aria-label.
  *
- * @mutate src/components/auth/PasswordRuleList.tsx |       <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label={hint}> |       <p className="text-ds-11 text-muted-foreground">{hint}</p><ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label={hint}>
+ * @mutate src/components/auth/PasswordRuleList.tsx |       <ul className="flex flex-col gap-y-1" aria-label={hint}> |       <p className="text-ds-11 text-muted-foreground">{hint}</p><ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label={hint}>
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

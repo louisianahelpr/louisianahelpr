@@ -3,7 +3,7 @@
  * (mounted on /user/:userId under SellingNowRow) shows "N sold" (declutter_seller_sold_count, hidden at 0) and the
  * Declutter reviews others left them, split by side, with no reviewer names; nothing with neither, or for a viewer
  * without Declutter.
- * @mutate src/components/declutter/DeclutterProfileSection.tsx | <ReviewGroup title="From buyers" reviews={all.filter((r) => r.reviewer_side === "buyer")} /> | <ReviewGroup title="From buyers" reviews={all} />
+ * @mutate src/components/declutter/DeclutterProfileSection.tsx | mark="From buyers" reviews={all.filter((r) => r.reviewer_side === "buyer")} /> | mark="From buyers" reviews={all} />
  * @mutate src/components/declutter/DeclutterProfileSection.tsx |   if (all.length === 0 && soldCount === 0) return null; |   if (false) return null;
  * @mutate src/components/declutter/DeclutterProfileSection.tsx | queryFn: () => fetchProfileReviews(userId), enabled: on }); | queryFn: () => fetchProfileReviews(userId), enabled: true });
  * @mutate src/components/declutter/DeclutterProfileSection.tsx |           onRetry={() => { void reviews.refetch(); void sold.refetch(); }} |           onRetry={() => { void reviews.refetch(); }}

@@ -281,13 +281,13 @@ describe("fix queue 12-03 Q1-29: crew jobs", () => {
     expect(inProgress![1]).not.toMatch(/hire/i);
     expect(inProgress![1]).toMatch(/share is refunded to you once the job is done/);
 
-    // When it turns on: start minus 2 hours, Louisiana time (December is UTC-6).
-    const job = { date_needed: "2026-12-10", start_time: "15:00:00" };
-    expect(crewOnTheWayOpensAt(job)?.toISOString()).toBe("2026-12-10T19:00:00.000Z");
-    expect(crewOnTheWayLockNote(job, Date.parse("2026-12-10T14:00:00Z"))).toBe("This button turns on at 1:00 PM");
-    expect(crewOnTheWayLockNote(job, Date.parse("2026-12-08T14:00:00Z"))).toBe("This button turns on at 1:00 PM on Dec 10");
-    expect(crewOnTheWayLockNote(job, Date.parse("2026-12-10T19:30:00Z"))).toBeNull();
-    expect(crewOnTheWayLockNote({ date_needed: "2026-12-10", start_time: null }, Date.parse("2026-12-09T14:00:00Z"))).toBe("This button turns on Dec 10");
+    // When it turns on: start minus 2 hours, Louisiana time (December is UTC-6; a fixed date more than five years out so it never ages past).
+    const job = { date_needed: "2032-12-10", start_time: "15:00:00" };
+    expect(crewOnTheWayOpensAt(job)?.toISOString()).toBe("2032-12-10T19:00:00.000Z");
+    expect(crewOnTheWayLockNote(job, Date.parse("2032-12-10T14:00:00Z"))).toBe("This button turns on at 1:00 PM");
+    expect(crewOnTheWayLockNote(job, Date.parse("2032-12-08T14:00:00Z"))).toBe("This button turns on at 1:00 PM on Dec 10");
+    expect(crewOnTheWayLockNote(job, Date.parse("2032-12-10T19:30:00Z"))).toBeNull();
+    expect(crewOnTheWayLockNote({ date_needed: "2032-12-10", start_time: null }, Date.parse("2032-12-09T14:00:00Z"))).toBe("This button turns on Dec 10");
     expect(crewOnTheWayLockNote({ date_needed: null }, 0)).toBeNull();
     for (const k of ["jw.crewTurnsOnAt", "jw.crewTurnsOnAtDay", "jw.crewTurnsOnDay"] as const) {
       expect(esJobWorking[k], `${k} in Spanish`).toMatch(/\{(time|day)\}/);
@@ -298,9 +298,9 @@ describe("fix queue 12-03 Q1-29: crew jobs", () => {
     const card = src("src/pages/jobs/appliedJobCard/CrewMemberSection.tsx");
     expect(card).toContain("onClick={onSetOut} disabled={busy || !!onTheWayLock}");
     expect(card).toMatch(/\(job\.status === "open" \|\| job\.status === "accepted" \|\| job\.status === "in_progress"\) &&/);
-    const face = crewMemberFace("j1", slot(), { status: "accepted", ...job }, () => {}, Date.parse("2026-12-10T14:00:00Z"));
+    const face = crewMemberFace("j1", slot(), { status: "accepted", ...job }, () => {}, Date.parse("2032-12-10T14:00:00Z"));
     expect(face).toMatchObject({ label: "I'm on my way", disabled: true, note: "This button turns on at 1:00 PM" });
-    const live = crewMemberFace("j1", slot(), { status: "accepted", ...job }, () => {}, Date.parse("2026-12-10T19:30:00Z"));
+    const live = crewMemberFace("j1", slot(), { status: "accepted", ...job }, () => {}, Date.parse("2032-12-10T19:30:00Z"));
     expect(live?.disabled).toBeFalsy();
 
     // Q1-29 review: the member's own leave / turn-down dialog makes no hiring promise on an in_progress crew.

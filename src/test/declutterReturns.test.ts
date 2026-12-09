@@ -102,6 +102,8 @@ describe("Declutter returns: the two free ways, one atomic answer, one money pat
       "src/components/declutter/DeclutterRefundRequest.tsx",
       "src/lib/lifecycleErrorCopy.ts",
       "src/integrations/supabase/types.ts",
+      // DEC-230 (Q3-42): the refund panels' English words moved to their i18n file; still nowhere else.
+      "src/lib/i18n/enDeclRefund.ts",
     ]);
     const marks = [...RETURN_RPCS, "refundReturns", "DeclutterRefundReturn", "drop-off photo", "Both ways are free"];
     const files = trackedFiles("src").filter((f) => /\.(ts|tsx)$/.test(f) && !f.startsWith("src/test/") && !/\.test\.tsx?$/.test(f));

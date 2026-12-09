@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { hasInAppHistory } from "@/lib/inAppHistory";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 interface BackButtonProps {
   to?: string;
@@ -101,8 +102,8 @@ const BackButton = ({ to, className, onClick, label }: BackButtonProps) => {
       type="button"
       onClick={handleClick}
       // A named destination ("Go to Home") replaces the default; scripts/back-control-inventory.mjs reads the literal
-      // fallback (DEFAULT_LABEL).
-      aria-label={label ?? "Go back"}
+      // English fallback (DEFAULT_LABEL). FTU-0176: a Spanish reader hears it in Spanish.
+      aria-label={label ?? wordInLang("pub.goBack", "Go back")}
       className={`${BACK_BUTTON_BOX_CLASS} ctl-exit flex items-center justify-center ctl-tint active:scale-[0.97] shrink-0 ${className ?? ""}`}
       style={{ color: "hsl(var(--olivewood))" }}
     >

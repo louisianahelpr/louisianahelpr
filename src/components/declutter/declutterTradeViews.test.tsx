@@ -603,7 +603,7 @@ describe("Declutter slice 3 screens", () => {
   });
 
   // NIGHT-BUYING0-6: the server's card_required on an OFFER (the read failed, so Send went to the server) opens the card step.
-  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |     onError: (err) => { if (!askCardIfRefused(err)) toast.error(declutterErrorMessage(err)); }, |     onError: (err) => toast.error(declutterErrorMessage(err)),
+  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |     onError: (err) => { rereadIfItemChanged(err); if (!askCardIfRefused(err)) toast.error(declutterErrorMessage(err)); }, |     onError: (err) => toast.error(declutterErrorMessage(err)),
   // @mutate src/components/declutter/DeclutterOfferPanel.tsx |   const showCardStep = !!needCard && !resume && (!card.isError \|\| serverNoCard); |   const showCardStep = !!needCard && !resume && !card.isError;
   it("0-6: an offer the server refuses for want of a card opens the card step, even with the card read failing", async () => {
     state.cardReadFails = true;

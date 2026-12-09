@@ -125,10 +125,6 @@ const KNOWN: Record<string, string> = {
   // ever put it over a placeholder is NOT measured. Decided with MQ28.
   'src/components/messages/ConversationListBody.tsx :: !loading && inboxTab === "all" && !searchQuery.trim() && agedOutCount > 0':
     "DECIDED MQ28: All-tab aged-out note, same slot; cold loads land on Active so page-settle never sees it",
-  // The placeholder DRAWS this hero as a bone (Q169), so it lands where the
-  // skeleton promised (its own Q169 comment; not re-measured here).
-  "src/components/profile/ReviewsTab.tsx :: !loading && reviewCount > 0 && avgRating != null":
-    "ok: the skeleton draws the hero bone",
 };
 
 describe("nothing that exists only after a load renders in front of the placeholder's slot", () => {

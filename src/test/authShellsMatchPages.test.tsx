@@ -13,7 +13,7 @@
  *
  * @mutate src/pages/auth/Login.tsx |   useEffect(() => removeShellOncePainted("lh-login-shell"), []); |
  * @mutate src/pages/auth/Signup.tsx |   useEffect(() => removeShellOncePainted("lh-signup-shell"), []); |
- * @mutate src/pages/auth/Login.tsx | <p className="text-ds-14 text-muted-foreground">{t("login.welcome")}</p> | <p className="text-ds-13 text-muted-foreground">{t("login.welcome")}</p>
+ * @mutate src/pages/auth/Login.tsx | <p className="text-ds-14 text-muted-foreground">{returningHere \|\| timedOut ? t("login.welcome") | <p className="text-ds-13 text-muted-foreground">{returningHere \|\| timedOut ? t("login.welcome")
  * @mutate index.html |         if (!page \|\| location.search \|\| location.hash \|\| window.Capacitor |         if (!page \|\| window.Capacitor
  * @mutate index.html | "helpr_lang");\n          if (lang === "es" \|\| (lang !== "en" && /^es/i.test(navigator.language \|\| ""))) return; | "helpr_lang");\n
  * @mutate src/index.css | [data-lh-auth-shell="signup"] #lh-signup-shell {\n  display: block; | [data-lh-auth-shell="signup"] #lh-signup-shell {\n  display: none;

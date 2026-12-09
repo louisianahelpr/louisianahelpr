@@ -345,7 +345,9 @@ const ProfilePage = () => {
     return <ProfileLoadingShell tab={tab} backFromTab={backFromTab} />;
   }
 
-  const displayName = profile?.full_name?.trim() || (user?.email ? user.email.split("@")[0] : "");
+  // FTU-1388 (Q3-03): no name on file shows "Add your name" on the You card, never the email's first half (an Apple
+  // private-relay address made that random letters).
+  const displayName = profile?.full_name?.trim() || "";
   // Audit 11-21 (P20): one rule for initials (avatarInitials: first and last word), so a member is "EH" on every screen.
   const initials = avatarInitials(profile?.full_name?.trim() || displayName);
   // Take-home math (budget − per-job platform fee + net urgent bonus, divided
@@ -529,7 +531,7 @@ const ProfilePage = () => {
             profile={profile}
             setProfile={setProfile}
             firstName={firstName}
-            lastName={lastName}
+            lastName={lastName} setFirstName={setFirstName} setLastName={setLastName}
             phone={phone}
             setPhone={setPhone}
             location={location}

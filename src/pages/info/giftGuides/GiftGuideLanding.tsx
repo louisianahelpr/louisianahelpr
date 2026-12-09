@@ -5,16 +5,15 @@ import { report } from "@/lib/errorLogger";
 import { giftGuides as G } from "@/content/giftGuides";
 import { GUIDES, type CatalogGuide } from "@/content/giftGuideCatalog";
 import { LIVE_GUIDES_1121, isThemeGuide } from "@/content/giftGuideLive.mjs";
-// The Facebook link alone, not the 25 Days page's words and reads (vite.config.ts sponsor-page-reads: ~46 KB gz off
-// every guide page's critical path, 11-22).
-import { LOUISIANA_HELPR_FACEBOOK } from "@/content/giftGuideConstants";
 import { DEAL_DAY_SLUGS, dealDay, louisianaDay } from "@/content/giftGuideDeals.mjs";
 import { CHUNK_PICK_COUNTS } from "@/content/giftGuidePicks";
 import { EXTRAS_WORDS, FINDER_ANCHOR } from "@/content/giftGuideExtras1120";
 import { GiftGuideTile } from "./GiftGuideTile";
 import { GiftGuideTop10 } from "./GiftGuideTop10";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
-import { giveawayDayClosesUtc } from "../../../../supabase/functions/_shared/giveawayClock";
+import { GiveawayCard, giveawayDayLine } from "./GiftGuideGiveawayCard";
+
+export { giveawayDayLine };
 
 /**
  * OWNER 11-21 ~5:05 PM ("put the top 10 items back when you open the guide"): the "Top 10 gifts" row sits right under
@@ -136,24 +135,6 @@ function FinderView() {
   return <div className="gg-landing" data-gift-landing="" data-gift-finder-view=""><LazyGiftFinder /></div>;
 }
 
-/**
- * The 25 Days card's day line (audit 11-30 #107): "Starts tomorrow, Dec 1" on Nov 30, "Starts Dec 1" before that,
- * "Day N of 25" from Dec 1 to 25, and nothing after.
- */
-export function giveawayDayLine(today: string, nowMs?: number): string | null {
-  if (today < "2026-12-01") return today === "2026-11-30" ? G.giveaways.startsTomorrow : G.giveaways.startsOn;
-  // Q4-39 review (12-3): with the clock, the card's day turns over at 7 PM like /25days and /sponsor (each day's
-  // entries close then and the next day's post goes up), and the card is gone after the 7 PM close on Dec 25.
-  if (nowMs !== undefined) {
-    if (nowMs >= giveawayDayClosesUtc(25)) return null;
-    let day = 1;
-    while (day < 25 && nowMs >= giveawayDayClosesUtc(day)) day++;
-    return G.giveaways.dayOf(day);
-  }
-  if (today <= "2026-12-25") return G.giveaways.dayOf(Number(today.slice(8, 10)));
-  return null;
-}
-
 export function GiftGuideLanding() {
   const { search, hash } = useLocation();
   // Owner 11-21: "if I click find a gift in 3 steps the guides shouldn't be opened up here. only the section I click in
@@ -172,6 +153,9 @@ export function GiftGuideLanding() {
         <div className="gg-greet-in">
           <p className="gg-greet-h">{G.greetTitle}</p>
           <p className="gg-greet-p">{G.greetLine}</p>
+          {/* FTU-0904 / FTU-1497 (fix queue 1203 Q3-11): a phone guest gets no site bar here, so the greeting says who
+              "we" are, in the locked landing subhead's words, and links home. */}
+          <Link to="/" className="gg-greet-about" data-gift-greet-about="">{G.greetAbout} <span aria-hidden="true">›</span></Link>
         </div>
       </div>
       {/* Owner 2026-11-22, 11:40 PM: the phone's one-line menu tip, under the greeting and above the three guides. */}
@@ -189,17 +173,7 @@ export function GiftGuideLanding() {
           giveaway page (/25days is the sponsors' page), so it links to the Facebook page the giveaways run on. */}
       {/* FTU-0907 (audit 12-3): gone after Dec 25, when no giveaway is left. */}
       {giveawayDay && (
-      <aside className="gg-helpr" aria-label={G.giveaways.title} data-gift-giveaways="">
-        <div>
-          <b>{G.giveaways.title}</b>
-          <span>{G.giveaways.body}</span>
-          {/* Audit 11-30 #107: when it starts (then which day it is), and the sponsors page. Rules stay on Facebook. */}
-          {giveawayDay && <span className="gg-helpr-when" data-gift-giveaway-day="">{giveawayDay}</span>}
-          <Link to="/gift-guides/25-days-sponsors" className="gg-helpr-link" data-gift-giveaway-sponsors="">{G.giveaways.sponsors}</Link>
-          <small className="gg-helpr-note" data-gift-giveaway-not-facebook="">{G.giveaways.notFacebook}</small>
-        </div>
-        <a href={LOUISIANA_HELPR_FACEBOOK} target="_blank" rel="noopener noreferrer" className="gg-helpr-btn" data-gift-social="">{G.giveaways.cta}</a>
-      </aside>
+      <GiveawayCard day={giveawayDay} />
       )}
     </div>
   );

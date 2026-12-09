@@ -12,7 +12,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const bandHeads = sortable \|\| guide.slug === SPONSORS_PAGE; |   const bandHeads = sortable;
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   if (bandHeads) for (const p of picks) sectionCount |   if (sortable) for (const p of picks) sectionCount
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx |       <CardHeart href={href} name={name} store={store} /> |       {null}
- * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | heartTapped(togglePick({ href, name, guide: DEALS_SLUG, id })); | heartTapped("added");
+ * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | () => togglePick({ href, name, guide: DEALS_SLUG, id }), heartTapped)} | () => "added" as const, heartTapped)}
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | letter-spacing:0;white-space:nowrap;text-align:left} | letter-spacing:0;overflow-wrap:anywhere;text-align:left}
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | .gg-code-chip{display:inline-flex;flex-wrap:wrap; | .gg-code-chip{display:inline-flex;
  */

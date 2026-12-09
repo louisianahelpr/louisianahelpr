@@ -28,6 +28,7 @@ import { track } from "@/lib/analytics";
 import type { GuideOrder } from "@/content/giftGuideEarnOrder";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
 import { BUDGETS, BUDGET_MIN_PICKS, GiftGuideView, sectionLabel, sectionNav } from "./giftGuides/GiftGuideView";
+import { guideCountWords } from "./giftGuides/guideItemCount";
 import { showsPrice } from "@/components/giftGuides/PickPrice";
 import { GiftGuidesSidebar } from "./giftGuides/GiftGuidesSidebar";
 import { GuidesDisclosure } from "./giftGuides/GuidesDisclosure";
@@ -520,7 +521,7 @@ export default function GiftGuides() {
               {countRow && guide && (
                 <div className="gg-countrow" data-gift-countrow="">
                   <div className="gg-countrow-left">
-                    {picksReady(guide.slug) && guide.picks.length > 0 && <p className="gg-itemcount" data-gift-item-count="">{kidsTools && kidsChipsOn ? G.filterShown(kidsTools.shown.count, kidsTools.shown.total) : G.itemCount(guide.picks.length)}</p>}
+                    {picksReady(guide.slug) && guide.picks.length > 0 && <p className="gg-itemcount" data-gift-item-count="">{kidsTools && kidsChipsOn ? G.filterShown(kidsTools.shown.count, kidsTools.shown.total) : guideCountWords(guide.slug, guide.picks.length)}</p>}
                   </div>
                   {tools}
                 </div>

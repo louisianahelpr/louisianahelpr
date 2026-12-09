@@ -74,6 +74,11 @@ interface ActivityCoresPayload {
    * useContinueDays (src/lib/activityCoreContinueDays.ts). Optional: an older database leaves it out.
    */
   active_continue_days?: unknown[];
+  /**
+   * JOB-502 (fix queue 12-03 Q3-27): the ids of my crew jobs where a hired member waits on my Confirm arrived or Confirm
+   * work (20261207233500). Optional: an older database leaves it out, and those crews stay Waiting as before.
+   */
+  crew_poster_move_due?: string[];
 }
 
 /** Each core's keys: what fetchPostedActivity and fetchAppliedActivity read (useActivityData.ts), and what p_parts computes. */

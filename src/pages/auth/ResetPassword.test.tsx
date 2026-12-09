@@ -125,7 +125,7 @@ describe("a successful password change leaves visible evidence", () => {
     await screen.findByText(/Password updated\./i);
     // The old delay was 800ms, which is shorter than it takes to notice a
     // screen changed at all.
-    act(() => { vi.advanceTimersByTime(900); });
+    act(() => { vi.advanceTimersByTime(3000); });
     expect(navigateMock).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(1500); });
     expect(navigateMock).toHaveBeenCalledWith("/home", { replace: true });

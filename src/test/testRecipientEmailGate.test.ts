@@ -115,6 +115,7 @@ describe("no test or seed recipient reaches Resend (Q840)", () => {
     expect(producers).toEqual([
       "_shared/declutterSellerEmail.ts",
       "_shared/giftCardEmail.ts",
+      "admin-delete-user/index.ts",
       "admin-support-reply/index.ts",
       "admin-update-email/index.ts",
       "admin-user-actions/index.ts",

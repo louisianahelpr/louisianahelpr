@@ -5,8 +5,8 @@
  * A refused call offers nothing.
  *
  * @mutate src/lib/declutter/api.ts |   // listing (owner 11-20: "Want a ping when someone makes an offer?").\n  offerPushAfterAction("listed"); |
- * @mutate src/lib/declutter/api.ts |   // PUSH-REACH: the seller's answer is what the buyer waits for; the website's push ask.\n  offerPushAfterAction(); |
- * @mutate src/lib/declutter/api.ts |   // PUSH-REACH: pickup and the seller's messages follow a buy; the website's push ask.\n  offerPushAfterAction(); |
+ * @mutate src/lib/declutter/api.ts |   // PUSH-REACH: the seller's answer is what the buyer waits for; the website's push ask.\n  offerPushAfterAction("offered"); // FTU-1573: its own words, not the jobs ones |
+ * @mutate src/lib/declutter/api.ts |   // PUSH-REACH: pickup and the seller's messages follow a buy; the website's push ask.\n  offerPushAfterAction("bought"); // FTU-1573: its own words, not the jobs ones |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -100,6 +100,7 @@ export function ShopHero(props: {
   /** A small round control over the cover's top-right corner (the public page's Share, Airbnb-style). */
   coverAction?: ReactNode;
 }) {
+  const { t } = useLanguage();
   const cover = props.photos.find((p) => p.kind === "cover");
   const logo = props.photos.find((p) => p.kind === "logo");
   return (
@@ -111,7 +112,7 @@ export function ShopHero(props: {
       <div className="relative px-4 pb-4">
         <div className="-mt-10 mb-2 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-card bg-muted shadow-md">
           {logo ? (
-            <img src={shopSrc(logo, 160)} alt={`${props.name} logo`} className="h-full w-full object-cover" />
+            <img src={shopSrc(logo, 160)} alt={t("shb.profile.logoAlt", { name: props.name })} className="h-full w-full object-cover" />
           ) : (
             <Store className="h-8 w-8 text-muted-foreground" aria-hidden />
           )}
@@ -122,7 +123,7 @@ export function ShopHero(props: {
         <p className="mt-0.5 text-ds-13 font-medium text-primary">{props.categoryLabel}</p>
         <p className="mt-1 flex items-center gap-1 text-ds-13 text-muted-foreground">
           <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="min-w-0 break-words">{props.areaLabel}{props.storefront ? " · Storefront" : ""}</span>
+          <span className="min-w-0 break-words">{props.areaLabel}{props.storefront ? ` · ${t("shb.profile.storefront")}` : ""}</span>
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <OpenNowPill hours={props.hours} />
@@ -263,10 +264,11 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
                     variant="outline"
                     size="sm"
                     className="mt-1.5 w-full text-ds-13 font-semibold"
-                    aria-label={`Order ${item.title}`}
+                    aria-label={t("shb.items.addToOrderAria", { title: item.title })}
                     onClick={() => onOrder(item.id)}
                   >
-                    Order
+                    {/* Q3-47 (V-451): the card adds to the ONE order below ("Your order"), not a second way to order. */}
+                    {t("shb.items.addToOrder")}
                   </Button>
                 )}
                 {reportable && <ShopReportItem itemId={item.id} title={item.title} />}

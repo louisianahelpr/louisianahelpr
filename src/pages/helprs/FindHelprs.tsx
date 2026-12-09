@@ -68,6 +68,17 @@ async function fetchDirectory(skill: string, town: string): Promise<{ helprs: Di
   return { helprs, stats };
 }
 
+/** V-166: "12 Helprs", "1 Helpr in Abbeville"; a full read (HELPRS_MAX) reads "30+". */
+function helprsCountLine(n: number, town: string): string {
+  const shown = n >= HELPRS_MAX ? `${HELPRS_MAX}+` : String(n);
+  const vars = { n: shown, town };
+  // wordInLang hands an English reader the English as given, so the numbers go in here for both languages.
+  const line = town
+    ? n === 1 ? w("pub.helprs.countOneIn", "1 Helpr in {town}", vars) : w("pub.helprs.countIn", "{n} Helprs in {town}", vars)
+    : n === 1 ? w("pub.helprs.countOne", "1 Helpr", vars) : w("pub.helprs.count", "{n} Helprs", vars);
+  return line.replace("{n}", shown).replace("{town}", town);
+}
+
 export default function FindHelprs() {
   // The tab reads "Find a Helpr — Helpr": AppPage names it (F137, owner UI audit 11-09); a bare title here ran after
   // AppPage's and dropped the "— Helpr". Guard: src/test/pageTitlesEndInHelpr.test.ts.
@@ -216,6 +227,12 @@ export default function FindHelprs() {
             action={<Button asChild variant="outline"><Link to="/post-job">{w("pub.postJob", "Post a job")}</Link></Button>}
           />
         )}
+        {/* V-166: how many Helprs the list holds, and in which town when one is picked. */}
+        {q.data && q.data.helprs.length > 0 && (
+          <p className="text-ds-13 text-muted-foreground" data-helprs-count="">
+            {helprsCountLine(q.data.helprs.length, town)}
+          </p>
+        )}
         {q.data && q.data.helprs.length > 0 && (
           <ul className="grid gap-3 lg:grid-cols-2" data-testid="find-helprs-list">
             {q.data.helprs.slice(0, shownHelprs).map((h) => {
@@ -229,7 +246,7 @@ export default function FindHelprs() {
                     <div className="min-w-0 flex-1">
                       {/* Polish 12-02 #188: the name is the profile link; tap-44 gives it a 44px hit area (it was about
                           24px) without growing the card row the way min-h-11 would. */}
-                      <Link to={memberProfilePath(h.user_id)} className="tap-44 inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground">
+                      <Link to={memberProfilePath(h.user_id)} className="tap-44 inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground link-standard">
                         {f.name}
                         {h.is_id_verified && (
                           <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ds-11 font-semibold" style={ID_VERIFIED_PILL_STYLE}>
@@ -252,6 +269,10 @@ export default function FindHelprs() {
                         )}
                         {f.jobsDone && <span>{f.jobsDone}</span>}
                       </p>
+                      {/* V-165: nothing said the photo and name open the profile; a plain link says it and where. */}
+                      <Link to={memberProfilePath(h.user_id)} className="tap-44 mt-1 inline-block text-ds-13 font-semibold text-foreground underline underline-offset-2" data-helpr-profile-link="">
+                        {w("pub.helprs.seeProfile", "See profile and reviews")}
+                      </Link>
                       {f.skills.length > 0 && (
                         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={w("pub.helprs.skills", "Skills")}>
                           {f.skills.map((s) => (

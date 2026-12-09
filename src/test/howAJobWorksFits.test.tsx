@@ -35,7 +35,7 @@ const classes = (el: Element | null) => (el?.getAttribute("class") ?? "").split(
 describe("How a job works: no Guarantee box, nothing past the column (LEAD-HOWJOB-GUARANTEE)", () => {
   it("shows no Helpr Guarantee box on either side", () => {
     renderSection();
-    expect(screen.getByText("Pay when it’s done")).toBeTruthy();
+    expect(screen.getByText("Pay safely through Helpr")).toBeTruthy();
     expect(screen.queryByText(/Covered by the Helpr Guarantee/)).toBeNull();
     expect(document.querySelector('[data-testid="guarantee-promise"]')).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: "I want to work" }));
@@ -45,7 +45,7 @@ describe("How a job works: no Guarantee box, nothing past the column (LEAD-HOWJO
 
   it("keeps the three steps and the toggle inside the column", () => {
     renderSection();
-    const card3 = screen.getByText("Pay when it’s done").closest(".landing-card");
+    const card3 = screen.getByText("Pay safely through Helpr").closest(".landing-card");
     const grid = card3?.parentElement ?? null;
     const cards = grid ? [...grid.children] : [];
     expect(cards).toHaveLength(3);

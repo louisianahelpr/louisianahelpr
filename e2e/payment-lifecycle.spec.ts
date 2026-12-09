@@ -165,7 +165,7 @@ test.describe("payment lifecycle — authenticated post → escrow checkout", ()
     //
     // The truthful render is the unconfirmed state: it names the uncertainty,
     // and it must not assert the money is held.
-    await expect(page.locator("body")).toContainText(/couldn't confirm your payment/i, {
+    await expect(page.locator("body")).toContainText(/double-checking your payment/i, {
       timeout: 15_000,
     });
     await expect(page.locator("body")).not.toContainText(/held securely/i);

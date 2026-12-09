@@ -29,11 +29,13 @@ export function NeedsYouList({ todos, rest, open, onToggle, sectionOf, onGo }: {
         {todos.map((td, i) => {
           const { Icon, label } = sectionOf(td.section);
           return (
-            <li key={td.id} data-next-up-row={i} className="flex items-center gap-3 py-2.5 first:pt-1 last:pb-0">
+            // V-076 / V-077 (fix queue Q3-05): on a phone the action sits under the words, so the button never squeezes the
+            // item or job name; from sm the row is one line again.
+            <li key={td.id} data-next-up-row={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 first:pt-1 last:pb-0 sm:flex-nowrap">
               <span aria-hidden title={label} className="w-6 h-6 shrink-0 flex items-center justify-center">
                 <Icon className="w-5 h-5 text-primary" />
               </span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-[calc(100%-2.25rem)] sm:basis-0">
                 <p data-testid={i === 0 ? "next-up-title" : undefined} className="text-ds-15 font-semibold leading-snug text-foreground line-clamp-2 [overflow-wrap:anywhere]">{td.title}</p>
                 <p className="text-ds-13 text-muted-foreground line-clamp-2 [overflow-wrap:anywhere]" data-next-up-meta="">
                   {td.money && <span className="font-bold" style={{ color: "hsl(var(--accent-ink))" }}>{t(td.moneyLabel === "yourPrice" ? "home.yourPrice" : "home.orderTotal", { amount: td.money })}</span>}
@@ -42,7 +44,7 @@ export function NeedsYouList({ todos, rest, open, onToggle, sectionOf, onGo }: {
                 </p>
               </div>
               {/* Home keeps ONE primary action: the most urgent row's; the others are outline. */}
-              <Button type="button" size="sm" variant={i === 0 ? "primary" : "outline"} data-testid={i === 0 ? "next-up-action" : undefined} data-next-up-row-action={i} onClick={() => onGo(td)} className="px-4 text-ds-14 font-semibold tracking-normal shadow-none shrink-0">
+              <Button type="button" size="sm" variant={i === 0 ? "primary" : "outline"} data-testid={i === 0 ? "next-up-action" : undefined} data-next-up-row-action={i} onClick={() => onGo(td)} className="ml-9 px-4 text-ds-14 font-semibold tracking-normal shadow-none shrink-0 sm:ml-0">
                 {td.action}
               </Button>
             </li>

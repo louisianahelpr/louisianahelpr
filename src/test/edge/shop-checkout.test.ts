@@ -265,6 +265,8 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
     expect(params.payment_intent_data.setup_future_usage).toBeUndefined();
     expect(params.customer_creation).toBeUndefined();
     expect(params.metadata.payment_plan).toBeUndefined();
+    // SHO-199 (12-03): Stripe's button says "Pay", so the page says the card is only held.
+    expect(params.custom_text?.submit?.message).toMatch(/^Your card is held, not charged\./);
   });
 
   it("H8 (b): an at-home cleaning with no address, or with other items, is refused before the order freezes", async () => {

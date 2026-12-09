@@ -63,7 +63,7 @@ import { MyJobPhotosPicker, PublicJobPhotos } from "@/components/profile/publicP
 import { PublicProfileBio } from "@/components/profile/publicProfile/PublicProfileBio";
 import { ProfileGoneActions } from "@/components/profile/publicProfile/ProfileGoneActions";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
-import { MessageSupportButton, Pane, SectionSub, isUnnamedProfile, skillChips } from "@/components/profile/publicProfile/profileBits";
+import { DeclutterSellerLine, MessageSupportButton, Pane, SectionSub, isUnnamedProfile, skillChips } from "@/components/profile/publicProfile/profileBits";
 import { hireMeNote, paysLabel, postedJobsTitle, sectionSubtitle } from "@/components/profile/publicProfile/profileCopy";
 import { PublicProfileGuestIntro } from "@/components/profile/publicProfile/PublicProfileGuestIntro";
 import { PublicProfileEmptySections } from "@/components/profile/publicProfile/PublicProfileEmptySections";
@@ -335,6 +335,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         <Pane hidden={hide("sale")}>
           <Section id="pp-listings" title={`For sale · ${listingTotal}`} icon={ShoppingBag}>
             {!isMe && <SectionSub text={sectionSubtitle("sale", first)} />}
+            {!isMe && search.get("from") === "declutter" && <DeclutterSellerLine d={p.declutter} />}
             {/* Owner 11-14 (Depop review item 10): below lg a 3-across grid of square photos, 2px apart, the price on
                 the photo; from lg the cards as before. */}
             <ul className="grid grid-cols-3 gap-0.5 lg:grid-cols-4 lg:gap-3" data-testid="pp-listings-grid">
@@ -350,8 +351,9 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                       )}
                     </div>
                     <div className="p-2 max-lg:pointer-events-none max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:bg-gradient-to-t max-lg:from-black/75 max-lg:to-transparent max-lg:px-1 max-lg:pb-1 max-lg:pt-5" data-pp-tile-text="">
-                      {/* Fix queue 1203 V-183: two lines before the title is cut, so an item can be told apart. */}
-                      <p className="line-clamp-2 break-words text-ds-14 font-semibold text-foreground max-lg:sr-only" title={l.title}>{l.title}</p>
+                      {/* Fix queue 1203 V-183: two lines before the title is cut, so an item can be told apart. V-178: on a
+                          phone the name shows too, one line on the photo above the price. */}
+                      <p className="line-clamp-2 break-words text-ds-14 font-semibold text-foreground max-lg:line-clamp-1 max-lg:text-ds-13 max-lg:font-medium max-lg:leading-tight max-lg:text-white" data-pp-list-title="" title={l.title}>{l.title}</p>
                       {/* Owner 11-27 (polish audit #2, "One price, fee included"): ONE price, the buyer's total with the fee in it. */}
                       <p className="text-ds-13 text-muted-foreground max-lg:leading-tight">
                         <span data-pp-list-price="" className="text-ds-14 font-bold tabular-nums text-foreground max-lg:text-white">{buyerPriceLabel(l.current_price_cents)}</span>{/* V-179: the item's place is where it is picked up, which can differ from the member's town above. */}<span className="max-lg:hidden" data-pp-list-area="">{l.area_label ? ` · ${wordInLang("pub.pp.pickup", `Pickup: ${l.area_label}`, { area: l.area_label })}` : ""}</span>

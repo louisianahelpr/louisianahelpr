@@ -4,8 +4,10 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
+import type { PublicDeclutter } from "@/lib/profileLink/api";
 
 /** F067: the support account's one action: the support form (a person reads every message). Profiles have no Message button. */
 export function MessageSupportButton() {
@@ -37,4 +39,24 @@ export function SectionSub({ text }: { text: string }) {
 export function isUnnamedProfile(name: string | null | undefined): boolean {
   const n = (name ?? "").trim();
   return n === "" || /^a neighbor$/i.test(n);
+}
+
+/**
+ * Fix queue 1203 FTU-0196: a Declutter buyer who tapped the seller (?from=declutter) sees, at the top of For sale, how
+ * the member does as a seller: stars and count from buyers, and how many they sold. A seller with none says so.
+ */
+export function DeclutterSellerLine({ d }: { d: PublicDeclutter | undefined }) {
+  const total = d?.seller_total ?? 0;
+  const avg = d?.seller_avg ?? null;
+  const sold = d?.sold ?? 0;
+  const parts: string[] = [];
+  if (total > 0 && avg != null) parts.push(total === 1 ? wordInLang("pub.pp.sellerRev1", "1 review from buyers") : wordInLang("pub.pp.sellerRevN", `${total} reviews from buyers`, { n: total }));
+  if (sold > 0) parts.push(wordInLang("pub.pp.dcSold", `${sold} sold`, { n: sold }));
+  return (
+    <p className="mb-3 flex flex-wrap items-center gap-x-1.5 text-ds-14 text-foreground" data-pp-seller-line="">
+      <span className="font-semibold">{wordInLang("pub.pp.sellerAs", "As a seller:")}</span>
+      {total > 0 && avg != null && <><Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden /><span className="font-semibold tabular-nums">{Number(avg).toFixed(1)}</span></>}
+      <span>{parts.length > 0 ? parts.join(" · ") : wordInLang("pub.pp.sellerNew", "new here, no reviews from buyers yet")}</span>
+    </p>
+  );
 }

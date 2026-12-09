@@ -6,6 +6,7 @@ import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { useOpenActivitySections } from "@/components/profile/profileLanding/openActivitySections";
 import { useLanguage } from "@/lib/i18n/language";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import "@/lib/i18n/enMoneyPages";
 
 /**
@@ -35,7 +36,7 @@ export function PayoutHistoryEmpty() {
         <div className="flex flex-col gap-2 w-full">
           <BarkPillButton type="button" className="w-full" onClick={() => navigate("/jobs")}>{t("mny.ph.findJob")}</BarkPillButton>
           {declutterOpen && (
-            <Button type="button" variant="outline" size="sm" className="w-full rounded-full" onClick={() => navigate("/declutter/sell")}>{t("mny.ph.sellDeclutter")}</Button>
+            <Button type="button" variant="outline" size="sm" className="w-full rounded-full" onClick={() => navigate(SELL_START_PATH)}>{t("mny.ph.sellDeclutter")}</Button>
           )}
         </div>
       }

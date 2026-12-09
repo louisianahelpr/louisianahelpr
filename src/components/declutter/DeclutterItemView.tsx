@@ -81,6 +81,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enItemPage";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // B67 (DECL-ITEM-SPEED): only the seller sees the manage panel, so its edit flow (sell steps, handover choices)
 // loads when it shows, not on every buyer's and guest's cold item page.
@@ -465,7 +466,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
 
           {/* The banner's note after a buyer action is pressed stays here, beside the actions it answers. */}
           {preview && previewPressed && (
-            <p role="status" className="text-ds-14 font-semibold text-foreground" data-preview-note="">{PREVIEW_ACTION_NOTE}</p>
+            <p role="status" className="text-ds-14 font-semibold text-foreground" data-preview-note="">{wordInLang("ip.previewNote", PREVIEW_ACTION_NOTE)}</p>
           )}
 
           {/* The Free change (Q2487): the giver sees who asked and picks one. */}

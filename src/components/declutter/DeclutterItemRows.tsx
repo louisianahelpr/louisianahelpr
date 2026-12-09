@@ -21,6 +21,7 @@ import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { milesBetween } from "@/lib/declutter/distance";
 import { ItemCard, firstPhotos } from "./DeclutterItemCard";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // Q2268: the bundle ask (and the rest of the bundle module) loads after the item page, off its critical path (Q178).
 const BundleAsk = lazy(() => import("./DeclutterBundleRequests").then((m) => ({ default: m.BundleAsk })));
@@ -67,7 +68,7 @@ export function NewestItemsRow({ viewerId }: { viewerId: string | null }) {
   const photos = useQuery({ queryKey: ["declutter", "photos", ids.join(",")], queryFn: () => fetchPhotos(ids), enabled: ids.length > 0 });
   const cover = useMemo(() => firstPhotos(photos.data ?? []), [photos.data]);
   if (rows.length === 0 || photos.isLoading) return null;
-  return <div className="mt-6" data-newest-items=""><Row title="New on Declutter" items={rows} cover={cover} from={null} /></div>;
+  return <div className="mt-6" data-newest-items=""><Row title={wordInLang("ip.rows.newest", "New on Declutter")} items={rows} cover={cover} from={null} /></div>;
 }
 
 /** The rows nearest `from` first (items with no usable point last, in their order). */
@@ -89,21 +90,21 @@ export function SoldItemCard({ itemId }: { itemId: string }) {
   if (sold.isError) {
     return (
       <div data-sold-item-error="" className="mb-4">
-        <ErrorState variant="inline" title="We couldn't load this item's details." body={declutterErrorMessage(sold.error)} onRetry={() => void sold.refetch()} />
+        <ErrorState variant="inline" title={wordInLang("ip.soldCardFailed", "We couldn't load this item's details.")} body={declutterErrorMessage(sold.error)} onRetry={() => void sold.refetch()} />
       </div>
     );
   }
   if (!sold.data) return null;
   const { title, photo_id } = sold.data;
   return (
-    <section data-sold-item="" aria-label={`${title}, sold`} className="mb-4 flex items-center gap-4 rounded-[20px] border border-border bg-card p-3">
+    <section data-sold-item="" aria-label={wordInLang("ip.soldLabel", `${title}, sold`, { title })} className="mb-4 flex items-center gap-4 rounded-[20px] border border-border bg-card p-3">
       <span className="relative block h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-photo-empty">
         {/* The card answers no category: the default glyph, toned by the title (photoPlaceholderEverywhere). */}
         <PhotoPlaceholder icon={categoryIcon(null)} seed={title} className="absolute inset-0 h-full w-full" />
         {photo_id && <FallbackImg src={listingPhotoUrl(photo_id, 240)} alt={title} width={240} height={240} className="h-full w-full object-cover opacity-80 grayscale" />}
       </span>
       <span className="min-w-0">
-        <span className="mb-1 inline-block rounded-full bg-muted px-2.5 py-0.5 text-ds-12 font-semibold text-foreground" data-sold-badge="">Sold</span>
+        <span className="mb-1 inline-block rounded-full bg-muted px-2.5 py-0.5 text-ds-12 font-semibold text-foreground" data-sold-badge="">{wordInLang("ip.sold", "Sold")}</span>
         <span className="block text-ds-15 font-semibold text-muted-foreground [overflow-wrap:anywhere]">{title}</span>
       </span>
     </section>
@@ -163,7 +164,7 @@ export function DeclutterItemRows({ item, viewerId, from, bundleSaveShown = fals
     return (
       // FTU-0795 / DEC-042: "See Marie's items" scrolls to the item page's #declutter-more-from-seller wrapper around
       // this skeleton (drawn from the first paint); scrolling it into view brings this spot near, which starts the reads.
-      <div ref={spot} className="space-y-2" role="status" aria-label="Loading more items" data-item-rows-waiting={near ? undefined : ""}>
+      <div ref={spot} className="space-y-2" role="status" aria-label={wordInLang("ip.rows.loading", "Loading more items")} data-item-rows-waiting={near ? undefined : ""}>
         <Skeleton className="h-5 w-40" />
         <div className="flex gap-3 overflow-hidden">
           {[0, 1, 2].map((i) => (
@@ -176,7 +177,7 @@ export function DeclutterItemRows({ item, viewerId, from, bundleSaveShown = fals
   if (moreRows.length === 0 && similarRows.length === 0) return null;
   return (
     <div className="space-y-6" data-item-rows="">
-      {moreRows.length > 0 && <Row title="More from this seller" items={moreRows} cover={cover} from={from} />}
+      {moreRows.length > 0 && <Row title={wordInLang("ip.rows.moreFromSeller", "More from this seller")} items={moreRows} cover={cover} from={from} />}
       {/* Q2268: one ask for several of this seller's items (Accept all / Pick some on their side). */}
       {/* A guest (owner 11-07: guests see the rows too) has no ask to send: sign-up comes first. */}
       {moreRows.length > 0 && viewerId && (
@@ -184,7 +185,7 @@ export function DeclutterItemRows({ item, viewerId, from, bundleSaveShown = fals
           <BundleAsk item={item} others={moreRows} viewerId={viewerId} saveBoxShown={bundleSaveShown} />
         </Suspense>
       )}
-      {similarRows.length > 0 && <Row title={from ? "Similar near you" : "Similar items"} items={similarRows} cover={cover} from={from} />}
+      {similarRows.length > 0 && <Row title={from ? wordInLang("ip.rows.similarNear", "Similar near you") : wordInLang("ip.rows.similar", "Similar items")} items={similarRows} cover={cover} from={from} />}
     </div>
   );
 }

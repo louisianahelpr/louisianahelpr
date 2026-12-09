@@ -4,12 +4,12 @@
  *
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx |       <WatchingList /> |       {null}
  * A3-98 (audit 7, 11-01): one word, "Save", for keeping something for later in both sections (Jobs' "Save job").
- * @mutate src/components/declutter/DeclutterWatching.tsx | <h2 className="text-base font-semibold">Saved</h2> | <h2 className="text-base font-semibold">Watching</h2>
- * @mutate src/components/declutter/DeclutterWatching.tsx | aria-label="Saved" data-watching="" | aria-label="Watching" data-watching=""
+ * @mutate src/components/declutter/DeclutterWatching.tsx | <h2 className="text-base font-semibold">{wordInLang("ip.saved", "Saved")}</h2> | <h2 className="text-base font-semibold">{wordInLang("ip.saved", "Watching")}</h2>
+ * @mutate src/components/declutter/DeclutterWatching.tsx | aria-label={wordInLang("ip.saved", "Saved")} data-watching="" | aria-label={wordInLang("ip.saved", "Watching")} data-watching=""
  * @mutate src/lib/i18n/enDeclBrowse.ts | Find it under Buying › Saved. | Find it under Buying › Watching.
  * @mutate src/components/declutter/DeclutterItemCard.tsx | : t("decl.card.save", { title: displayTitle(item.title) })} | : `Watch ${displayTitle(item.title)}`}
  * @mutate src/components/declutter/DeclutterItemView.tsx | : t("decl.item.save")} | : "Watch this item"}
- * @mutate src/components/declutter/DeclutterWatching.tsx |   if (item.status === "reserved") return "On hold for another buyer"; |   if (item.status === "reserved") return "No longer for sale";
+ * @mutate src/components/declutter/DeclutterWatching.tsx |   if (item.status === "reserved") return wordInLang("ip.heldForOther", "On hold for another buyer"); |   if (item.status === "reserved") return wordInLang("ip.notForSale", "No longer for sale");
  * @mutate src/components/declutter/DeclutterWatching.tsx |   const gone = goneLine(list.length - rows.length); |   const gone = null;
  * @mutate src/components/declutter/useWatchToggle.ts |       if (on) onWatched?.(); |       if (!on) onWatched?.();
  * @mutate src/components/declutter/DeclutterItemView.tsx | useWatchToggle(user?.id, () => toastWatching(navigate)); | useWatchToggle(user?.id);

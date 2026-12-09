@@ -30,6 +30,7 @@ import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./it
 import { useScreenfulBelow } from "@/hooks/useScreenfulBelow";
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { GuestIntroLines } from "@/components/sections/GuestIntroLines";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * /declutter: the section shell (top bar), the tab row and the first cards.
@@ -303,14 +304,14 @@ export function DeclutterItemUnavailable({ detail, more, top, notFound, onRetry 
           listing that was pulled or removed. */}
       {top}
       {onRetry ? (
-        <ErrorState variant="inline" title="We couldn't load this item." body="Something went wrong on our end. It may still be for sale, so try again in a moment." onRetry={onRetry} />
+        <ErrorState variant="inline" title={wordInLang("ip.gone.loadFailed", "We couldn't load this item.")} body={wordInLang("ip.gone.loadFailedBody", "Something went wrong on our end. It may still be for sale, so try again in a moment.")} onRetry={onRetry} />
       ) : (
-        <DeclutterNotice tone="warn" title={notFound ? "We couldn't find that item." : "No longer available."}>
-          {notFound ? "The link may be broken." : detail ?? "It sold or is no longer on Declutter."}
+        <DeclutterNotice tone="warn" title={notFound ? wordInLang("ip.gone.notFound", "We couldn't find that item.") : wordInLang("ip.gone.title", "No longer available.")}>
+          {notFound ? wordInLang("ip.gone.notFoundBody", "The link may be broken.") : detail ?? wordInLang("ip.gone.body", "It sold or is no longer on Declutter.")}
         </DeclutterNotice>
       )}
       <Button asChild variant={onRetry ? "outline" : "primary"} className="mt-4 w-full sm:w-auto" data-item-unavailable-onward="">
-        <Link to="/declutter">See more on Declutter</Link>
+        <Link to="/declutter">{wordInLang("ip.gone.seeMore", "See more on Declutter")}</Link>
       </Button>
       {/* F061 (UI audit 11-09): something to look at instead of a blank page (the item page passes the newest row). */}
       {more}

@@ -501,7 +501,7 @@ export function ApplicantsPanel({
                 {/* Board 173: a long list loads 10 at a time, best match first; no infinite scroll on the poster side. */}
                 <ShowMoreApplicants total={sortedApplications.length} shown={shown} onMore={() => setShown((n) => n + 10)} />
                 {/* Boards 22/170: pick 2-3 and compare side by side, hire from there (ApplicantCompare). */}
-                <CompareBar apps={applications} ids={compare.ids} clear={compare.clear} onHire={onAcceptApplication} barClassName={wide ? "min-[1400px]:hidden" : undefined}
+                <CompareBar apps={applications} ids={compare.ids} clear={compare.clear} onHire={onAcceptApplication} barClassName={wide ? "min-[1400px]:hidden" : undefined} completedCount={(a) => completedCountsMap.get(a.helper_id) ?? 0}
                   distanceOf={(a) => sortedApplications.find((x) => x.app.id === a.id)?.distanceBand?.label ?? null} />
               </div>
             )}

@@ -262,4 +262,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.a.loadFailedTitle": "No pudimos cargar su horario.",
   "jh.a.loadFailedBody": "Su horario guardado sigue a salvo. Solo que no pudimos leerlo ahora mismo.",
   "jh.a.partialSave": "Solo se guardó parte de su semana. Intente de nuevo.",
+  "jh.r.findJob": "Buscar un trabajo cerca",
+  "jh.a.saveHint": "Toque Guardar disponibilidad para guardar su horario semanal. Disponible ahora y Mostrarme en Helprs cerca de usted se guardan en cuanto los cambia.",
+  "jh.ap.payoutLater": "Cuando acepte su primer trabajo, va a configurar dónde recibir su pago.",
 };

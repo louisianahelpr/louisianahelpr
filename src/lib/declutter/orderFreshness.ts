@@ -40,14 +40,7 @@ export function isOrderQueryKey(key: QueryKey): boolean {
 export const ITEM_PAGE_QUERY_HEADS = ["item", "item-photos", "questions"] as const;
 export const ITEM_PAGE_STALE_MS = 5_000;
 
-/** DEC-062: a buy or offer refused because the item changed under the buyer (gone, taken, new price). */
-const ITEM_STATE_REFUSALS: ReadonlySet<string> = new Set(["item_not_found", "item_not_available", "price_changed"]);
-
-export function refusedForItemState(err: unknown): boolean {
-  const e = err as { designedCode?: unknown; message?: unknown } | null | undefined;
-  const code = typeof e?.designedCode === "string" && e.designedCode ? e.designedCode : typeof e?.message === "string" ? e.message.trim() : "";
-  return ITEM_STATE_REFUSALS.has(code);
-}
+// DEC-062's refused-buy check (refusedForItemState) lives in itemStateRefusal.ts: this file is on the boot path.
 
 export function keepOrderReadsFresh(qc: QueryClient): void {
   for (const head of ORDER_QUERY_HEADS) {

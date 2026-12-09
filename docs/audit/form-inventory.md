@@ -333,7 +333,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/pages/info/holidays/HolidayHub.tsx` | input×1 | search |  | Name or town · Close search · Search lights and events · Filters on · Pick a day · holidays-day |
+| `src/pages/info/holidays/HolidayHub.tsx` | input×1 | search |  | Name or town · Close search · Search lights and events · Filters on · Pick a day · Region · holidays-day |
 
 ## /home
 
@@ -429,7 +429,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/shops/ShopTalk.tsx` | textarea×1 |  | 1000 | shop-messages · Messages |
+| `src/components/shops/ShopTalk.tsx` | textarea×1 |  | 1000 | shop-messages |
 
 ## /post-job
 

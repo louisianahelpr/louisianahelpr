@@ -218,7 +218,8 @@ export interface CatalogGuide {
    * A relationship page (owner 11-20, For Her + For Him): /gift-guides/mom is For Her filtered to Mom (`of` the guide,
    * `rel` the tag). Its own H1, title and description; no row tile of its own (the guide's chips link to it).
    */
-  view?: { of: string; rel: string };
+  /** `under`: a search page's price ceiling ("Under $15"), for its price section names (V-497 / V-520). */
+  view?: { of: string; rel: string; under?: number };
 }
 
 const rowId = (label: string) => label.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

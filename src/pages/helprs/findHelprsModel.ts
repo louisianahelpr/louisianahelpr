@@ -38,6 +38,8 @@ export function directoryCardFacts(h: DirectoryHelpr, s: DirectoryStats | undefi
     // L016 (landing audit 11-09): 28 of 30 cards read "New · 0 jobs done". Zero says nothing "New" did not; it is left out.
     jobsDone: done > 0 ? `${done} ${done === 1 ? "job" : "jobs"} done` : null,
     skills: skills.slice(0, SHOWN_SKILLS),
+    // Exec review 12-07 E8: "+N more" opens the rest of the card's skills, so the card carries them all.
+    allSkills: skills,
     moreSkills: Math.max(0, skills.length - SHOWN_SKILLS),
   };
 }

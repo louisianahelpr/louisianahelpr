@@ -21,7 +21,7 @@ export const enCreateSheets = {
   "cs.openShop": "Open a shop",
   "cs.listRent": "List for rent",
   "cz.title": "Customize sections",
-  "cz.howTo": "Use the arrows to reorder. Hidden sections leave Home, the bottom bar and Create. Nothing is deleted.",
+  "cz.howTo": "Use the arrows to reorder. Hidden sections leave Home, the bottom bar and Post or sell. Nothing is deleted.",
   "cz.alwaysOn": "{home} and {inbox} are always on.",
   "cz.home": "Home",
   "cz.inbox": "Inbox",

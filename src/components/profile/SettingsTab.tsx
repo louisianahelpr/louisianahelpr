@@ -37,7 +37,8 @@ import { ShakeToReportCard } from "@/components/profile/ShakeToReportCard";
 /** Both sides of each section, the spec v2 §11 wording. */
 export const SECTION_BLURB: Record<SectionKey, string> = {
   jobs: "Hire help or find work",
-  declutter: "Sell or find a deal",
+  // Fix queue 1203 V-323: says what Declutter is (the word is not explained anywhere else on this page).
+  declutter: "Buy and sell used stuff with neighbors",
   shops: "Shop local or open a shop",
   homes: "Find a place or list one",
 };

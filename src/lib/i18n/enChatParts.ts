@@ -103,6 +103,11 @@ export const enChatParts = {
   // FTU-0383 review: the sheet opens for the poster AND the Helpr, so the sub line fits both. FTU-0552: how fast we answer.
   "cp.sosTalkSubBoth": "Our team reads every message. The other person on the job doesn't see it.",
   "cp.sosReplyPromise": "We usually answer within a few hours.",
+  // FTU-0390 review: the poster's word for a fix they asked for (their button was Something's not right). The Helpr
+  // and admin keep "Revision requested".
+  "cp.chip.revision_requested.poster": "Fix asked",
+  // FTU-1782 (Q5-143): a free claim has no buyer; the giver messages the person picking it up.
+  "cp.ot.msgClaimer": "Message the person picking it up",
 } as const;
 
 addEnglish(enChatParts);

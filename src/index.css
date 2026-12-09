@@ -2213,6 +2213,21 @@ body[data-scroll-locked] .preview-dock {
   }
 }
 
+/* Exec review 12-07 E3: the top bars are position: fixed, so anything the BROWSER scrolls into view (keyboard focus,
+   find-in-page, a #hash or focus() jump) used to land at top 0, under the bar (measured at 390: Shift+Tab put
+   "Continue with Apple" at top 0-44px under a 60px bar; WCAG 2.4.11). scroll-padding-top tells the browser to stop
+   that far below the top. Public pages: the marketing bar (--public-nav-h) plus the notch inset and the offline
+   banner. Signed-in desktop (the rail and DesktopTopNav are showing): --desktop-bar-h instead. Plus one shell gap of
+   air. Sections' own scroll-mt-* still add to this. Guard: src/test/fixedBarScrollPadding.test.ts. */
+html {
+  scroll-padding-top: calc(
+    var(--public-nav-h) + var(--safe-area-top, 0px) + var(--offline-banner-offset, 0px) + var(--shell-gap)
+  );
+}
+html.web-desktop.desktop-rail {
+  scroll-padding-top: calc(var(--desktop-bar-h) + var(--offline-banner-offset, 0px) + var(--shell-gap));
+}
+
 /* B100 (Q2705/Q2708): the guest landing's HTML-drawn first screen (index.html #lh-landing-shell; the inline script
    marks <html> data-lh-landing-shell for a guest on "/"). Shown HERE, in the sheet its markup needs, so it can never
    paint unstyled: index.html hides it, and this rule only applies once this sheet has loaded. HeroSection removes it

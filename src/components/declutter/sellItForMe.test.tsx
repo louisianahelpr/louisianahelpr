@@ -85,7 +85,7 @@ import { isLaborTaxable } from "@/lib/salesTax";
 import { HELPR_LIST_ROWS } from "./HelprListExplainSheet";
 
 function shop(id: string, name: string) {
-  return { id, name, category: "declutter_estate_sales", area_label: "Baton Rouge", miles: 3, rating: null, review_count: 0, logo_path: null, paused: false, badges: null };
+  return { id, name, category: "declutter_estate_sales", area_label: "Baton Rouge", miles: 3, rating: null, review_count: 0, logo_ref: null, paused: false, badges: null };
 }
 
 function Where() {

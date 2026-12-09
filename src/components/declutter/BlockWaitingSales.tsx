@@ -4,17 +4,20 @@
  * Terms already give; a buyer who blocks the seller just has it taken out of the cart, with no strike
  * (trg_declutter_end_waiting_sales_across_block, 20261209150000). declutter_block_preview reads only the caller's own
  * lines. A failed read shows nothing, never "nothing waiting": the server still ends the sales the same way.
+ *
+ * DEC-501 review: a seller's line costs a strike, so it sits in the same amber notice at the top of the sheet as the
+ * jobs strike (BlockSellerWaitingNotice); a buyer's line, which costs nothing, stays a bullet (BlockBuyerWaitingSales).
+ * The dialog reads once with useBlockWaitingSales and hands the rows to both.
  */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclReview";
 
-type Waiting = { title: string; my_side: string };
+export type BlockWaitingSale = { title: string; my_side: string };
 
-export function BlockWaitingSales({ open, otherId, otherName }: { open: boolean; otherId: string; otherName: string }) {
-  useLanguage();
-  const [rows, setRows] = useState<Waiting[]>([]);
+export function useBlockWaitingSales(open: boolean, otherId: string): BlockWaitingSale[] {
+  const [rows, setRows] = useState<BlockWaitingSale[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -27,20 +30,40 @@ export function BlockWaitingSales({ open, otherId, otherName }: { open: boolean;
         if (error.code !== "PGRST202") console.error("[BlockWaitingSales] preview failed:", error);
         return;
       }
-      if (!cancelled) setRows((data ?? []) as Waiting[]);
+      if (!cancelled) setRows((data ?? []) as BlockWaitingSale[]);
     })();
     return () => {
       cancelled = true;
     };
   }, [open, otherId]);
 
+  return rows;
+}
+
+/** The seller's lines: each one is a strike, so they read in the amber notice at the top, like the jobs strike. */
+export function BlockSellerWaitingNotice({ rows, otherName }: { rows: BlockWaitingSale[]; otherName: string }) {
+  useLanguage();
+  const mine = rows.filter((r) => r.my_side === "seller");
+  if (mine.length === 0) return null;
+  return (
+    <div role="alert" data-block-cost-notice="" data-block-waiting-notice="" className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/40">
+      {mine.map((r, i) => (
+        <p key={i} data-block-waiting-sale="seller" className="not-italic font-sans font-semibold text-ds-15 leading-snug text-foreground">
+          {t("dcr.block.sellerWaiting", { title: r.title, name: otherName })}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** The buyer's lines cost nothing, so they stay bullets in the list. */
+export function BlockBuyerWaitingSales({ rows }: { rows: BlockWaitingSale[] }) {
+  useLanguage();
   return (
     <>
-      {rows.map((r, i) => (
+      {rows.filter((r) => r.my_side !== "seller").map((r, i) => (
         <li key={i} data-block-waiting-sale={r.my_side}>
-          {r.my_side === "seller"
-            ? t("dcr.block.sellerWaiting", { title: r.title, name: otherName })
-            : t("dcr.block.buyerWaiting", { title: r.title })}
+          {t("dcr.block.buyerWaiting", { title: r.title })}
         </li>
       ))}
     </>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { trackJobCompleted } from "@/lib/jobCompletedEvent";
 import { confirmConsequential } from "@/lib/toastPolicy";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobPoster";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -285,7 +287,7 @@ export function PostedJobActions({
       // yet, the case is closed and the money stays held until the Helpr marks it done and the poster approves.
       if (!job.helper_completed_at) {
         hapticSuccess();
-        confirmConsequential("Dispute closed. Your Helpr is paid once they mark the job done and you approve it.");
+        confirmConsequential(t("jp.disputeClosedWaitsForDone"));
         onActionComplete();
         return;
       }

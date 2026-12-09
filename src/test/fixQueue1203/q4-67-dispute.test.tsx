@@ -5,6 +5,7 @@
  * a release that would come back as "the payment didn't release, contact support".
  *
  * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |       if (!job.helper_completed_at) {\n        hapticSuccess(); |       if (false) {\n        hapticSuccess();
+ * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx | confirmConsequential(t("jp.disputeClosedWaitsForDone")); | confirmConsequential("Dispute closed. Your Helpr is paid once they mark the job done and you approve it.");
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -86,6 +87,21 @@ describe("Q4-67 JOB-288: closing a dispute before the Helpr marked done", () => 
     expect(invokeMock).not.toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
     expect(onActionComplete).toHaveBeenCalled();
+  });
+
+  it("JOB-288 review: a Spanish poster reads the dispute-closed line in Spanish", async () => {
+    const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+    const { esJobPoster } = await import("@/lib/i18n/esJobPoster");
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      renderCard(null);
+      await closeAndRelease();
+      await waitFor(() => expect(consequential).toHaveBeenCalledWith(esJobPoster["jp.disputeClosedWaitsForDone"]));
+      expect(String(consequential.mock.calls[0][0])).toMatch(/^Disputa cerrada\./);
+    } finally {
+      __resetLangForTests();
+    }
   });
 
   it("JOB-288 control: with the Helpr's done, closing the case releases the payment as before", async () => {

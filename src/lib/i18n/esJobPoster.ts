@@ -124,4 +124,6 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.shareMyJobNote": "Publique el enlace en Facebook o mándelo por texto para llegar a más gente.",
   "jp.noShowNote": "Repórtelo y puede escoger otra fecha o recibir un reembolso completo.",
   "jp.boostPerkSeen": "Se muestra a más Helprs cerca de usted por {hours} horas", // FTU-1713
+  // Q4-67 JOB-288
+  "jp.disputeClosedWaitsForDone": "Disputa cerrada. Su Helpr recibe el pago cuando marque el trabajo como terminado y usted lo apruebe.",
 };

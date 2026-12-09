@@ -19,8 +19,8 @@
  * @mutate src/lib/i18n/enJobLines.ts |   "jl.petBehavior": "Behavior", |   "jl.petBehavior": "Behaviour",
  * @mutate src/pages/jobs/JobPetCareSheet.tsx |         href={`tel:${dial}`} |         href={undefined}
  * @mutate src/pages/jobs/JobPetCareSheet.tsx | value={withCallLink(p.emergency_contact)} | value={p.emergency_contact}
- * @mutate supabase/migrations/20261203233936_arrival_notice_says_when_the_poster_must_confirm.sql |     IF NEW.helper_arrival_verified_at IS NOT NULL THEN |     IF true THEN
- * @mutate supabase/migrations/20261203233936_arrival_notice_says_when_the_poster_must_confirm.sql | ' checked in for "' \|\| NEW.title \|\| '". Tap Confirm they''ve arrived on the job so they can start.' | ' has arrived for "' \|\| NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.'
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |     IF NEW.helper_arrival_verified_at IS NOT NULL THEN |     IF true THEN
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql | ' checked in for "' \|\| NEW.title \|\| '". Tap Confirm they''ve arrived on the job so they can start.' | ' has arrived for "' \|\| NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.'
  * @mutate src/lib/arrivalGate.ts |     case "gps_verified":\n    case "already_verified": |     case "gps_verified":\n    case "no_job_coordinates":\n    case "already_verified":
  * @mutate src/lib/activityBuckets.ts |   if (filter === "accepted" \|\| filter === "in_progress") return "active"; |
  * @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowNotSharing", { name })} | {null}
@@ -215,13 +215,16 @@ describe("Q1-13 Day of the job", () => {
 
   it("JOB-255: the poster's arrival notice says 'nothing for you to do' only when the location confirmed it, and asks for the tap otherwise", () => {
     const def = defs.get("notify_poster_on_status_change");
-    expect(def?.file).toMatch(/^20261203233936_/);
+    // Restated by 20261209233500 (Q4-67 JOB-298: the done branch is checked first); the arrival lines are unchanged.
+    expect(def?.file).toMatch(/^(20261203233936|20261209233500)_/);
     const b = body("notify_poster_on_status_change");
     const arrived = b.slice(
       b.indexOf("NEW.helper_arrived_at IS DISTINCT FROM OLD.helper_arrived_at"),
-      b.indexOf("ELSIF NEW.status = 'in_progress'::job_status"),
+      // The branch after it: the Helpr's done since 20261209233500 (Q4-67 JOB-298), before that the in_progress one.
+      b.indexOf("ELSIF NEW.helper_completed_at IS DISTINCT FROM OLD.helper_completed_at"),
     );
     expect(arrived.length).toBeGreaterThan(200);
+    expect(arrived).not.toContain("marked the job complete");
     const verified = arrived.slice(arrived.indexOf("IF NEW.helper_arrival_verified_at IS NOT NULL THEN"), arrived.indexOf("ELSIF NEW.poster_confirmed_arrival_at IS NOT NULL THEN"));
     const claim = arrived.slice(arrived.lastIndexOf("ELSE"), arrived.lastIndexOf("END IF;"));
     expect(verified).toContain(`' has arrived for "' || NEW.title || '". Their location confirmed they''re there. Nothing for you to do; they mark it done when they finish.'`);

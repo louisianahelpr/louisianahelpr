@@ -152,6 +152,8 @@ export const enJobPoster = {
   "jp.noShowNote": "Report it and you can pick a new date or get a full refund.",
   // FTU-1713 / FTU-0258: the Boost sheet's third perk says what Boost does, not an outcome it can't promise.
   "jp.boostPerkSeen": "Shown to more Helprs near you for {hours} hours",
+  // Q4-67 JOB-288: a dispute closed on a job the Helpr never marked done (nothing is released yet).
+  "jp.disputeClosedWaitsForDone": "Dispute closed. Your Helpr is paid once they mark the job done and you approve it.",
 } as const;
 
 addEnglish(enJobPoster);

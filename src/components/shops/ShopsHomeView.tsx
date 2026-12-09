@@ -51,12 +51,11 @@ import "@/lib/i18n/enShopsBrowse";
 // S2-043: phone rows sit closer (compact row cards); the photo cards keep their 24px.
 const SHOP_GRID = "grid gap-x-4 gap-y-4 sm:grid-cols-2 sm:gap-y-6 lg:grid-cols-3 xl:grid-cols-4";
 
-/** Browse always first (owner, 2026-10-19). */
+/** One word each, Browse always first (owner, 2026-10-19). */
 // Area 07 H1: each tab names its dictionary key; the member sees t(labelKey) (shopsTabs below).
-// V-438: "My orders" and "My shop", so the buyer's list and the member's own shop never read as one more Shops list.
 const SHOPS_TABS = [
-  { value: "orders", labelKey: "shb.tab.myOrders" },
-  { value: "shop", labelKey: "shb.tab.myShop" },
+  { value: "orders", labelKey: "shb.tab.orders" },
+  { value: "shop", labelKey: "shb.tab.shop" },
 ] as const satisfies readonly { value: string; labelKey: MsgKey }[];
 /** The tabs with their words in the member's language. */
 const shopsTabs = (t: (k: MsgKey) => string) => SHOPS_TABS.map((x) => ({ value: x.value, label: t(x.labelKey) }));
@@ -141,7 +140,7 @@ export default function ShopsHomeView() {
   const add = myShop.data ? ADD_AN_ITEM : { label: t("shb.openShop"), cta: t("shb.openShop"), path: "/shops/mine" };
   // PHONE (owner 11-08, the Vinted header): Browse's "Search shops" row draws itself in the bar (searchSlot) beside
   // the bell and the photo; "+ Open a shop" floats. V-438: the tabs row shows on a phone too, as Jobs' and Declutter's
-  // do (F152/F153, owner 11-09: "show them under the search bar"), so a buyer finds My orders from the Shops screen
+  // do (F152/F153, owner 11-09: "show them under the search bar"), so a buyer finds Orders from the Shops screen
   // itself; "My Shops" under the photo keeps the same lists with the shop's to-do count.
   const tabs = <SectionTabs label={t("shb.title")} tabs={tabsShown} value={tab} onChange={setTab} />;
   return (

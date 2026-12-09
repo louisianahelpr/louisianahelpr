@@ -13,7 +13,8 @@
  * - FTU-0516: the 2-hour reminder names the real path to Directions (More), in both languages.
  * - FTU-0382: a no-show repost whose date has passed says to pick a new date or cancel, and the page drops Share.
  * - FTU-1714: past the approve window the page's line no longer reads as a warning and says where "Something's not
- *   right" is (More, owner pick 11-08 JP2 keeps it in the menu), in both languages.
+ *   right" is (the top bar's ••• button, which has no text, so never "More"; owner pick 11-08 JP2 keeps it in the
+ *   menu), in both languages. The Posted card's countdown says the same thing in a plain box, not a red one.
  *
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |     { key: "start", label: wordInLang("jw.hired.start", "Add a before photo, then tap Start working"), state: "later" as const }, |
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |       detail: idCheckOn\n | detail: true\n
@@ -28,6 +29,10 @@
  * @mutate src/components/tracker/jobNextStep.ts |     if (o.noShowRepostedOn != null && o.noShowStartPassed) return | if (false) return
  * @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | if (ms <= 0) return t("jl.approveLateV2"); | if (ms <= 0) return t("jl.approveLate");
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | label: t("jp.notRight"), go: posterActions.notRight | label: "Something's not right", go: posterActions.notRight
+ * @mutate src/lib/i18n/enJobLines.ts | Something wrong? Tap ••• at the top, then Something's not right. | Something wrong? Tap More, then Something's not right.
+ * @mutate src/lib/i18n/esJobLines.ts | Toque los ••• arriba y luego Algo no está bien. | Toque Más y luego Algo no está bien.
+ * @mutate src/components/job-card/DeadlineCountdown.tsx | const colorClasses = isExpired && calmWhenExpired | const colorClasses = isExpired && false
+ * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | expiredText={wordInLang("jp.approveLateCard", | expiredText={("You can still approve. Helpr support will check in, and your payment stays held.",
  * @mutate src/components/reviewPanel/ReviewQuestionCard.tsx |         placeholder={wordInLang("rv.placeholderPublic", "Add a few words (shown on their profile)")} |         placeholder="Add a few words (optional)"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -328,8 +333,14 @@ describe("FTU-1714: the 'done, waiting for you' line past the approve window", (
     const { reviewTimeLeft } = await import("@/pages/jobs/jobPage/reviewTimeLeft");
     const now = Date.parse("2026-11-10T15:00:00Z");
     const line = reviewTimeLeft(now - 60_000, now);
-    expect(line).toBe("You can still approve. Check the work first. Something wrong? Tap More, then Something's not right.");
+    expect(line).toBe("Check the work, then tap Approve and release. Something wrong? Tap ••• at the top, then Something's not right.");
     expect(line).not.toMatch(/payment stays held/);
+    // Review: nothing on the page reads "More". The menu button is a three-dots icon with no text, put in the top bar.
+    expect(line).not.toMatch(/\bMore\b/);
+    const row = code("src/pages/jobs/jobPage/JobPageActionRow.tsx");
+    expect(row).toMatch(/aria-label="More options"[^]*?<MoreHorizontal className="h-5 w-5" aria-hidden \/>/);
+    expect(row).toContain("{menuHost && more && createPortal(more, menuHost)}");
+    expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain("], { noCardSteps: continueDay.doneAhead, menuHost })}");
     // The line's promise holds: the page's More list carries "Something's not right", in the reader's language.
     expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain('{ key: "not-right", label: t("jp.notRight"), go: posterActions.notRight, inMenu: true }');
     const { t: say } = await import("@/lib/i18n/language");
@@ -338,11 +349,43 @@ describe("FTU-1714: the 'done, waiting for you' line past the approve window", (
     expect(say("jp.notRight")).toBe(NOT_RIGHT_LABEL);
     setLang("es");
     await ensureLangLoaded("es");
-    expect(reviewTimeLeft(now - 60_000, now)).toBe("Todavía puede aprobar. Revise el trabajo primero. ¿Algo está mal? Toque Más y luego Algo no está bien.");
+    expect(reviewTimeLeft(now - 60_000, now)).toBe("Revise el trabajo y luego toque Aprobar y pagar. ¿Algo está mal? Toque los ••• arriba y luego Algo no está bien.");
+    expect(reviewTimeLeft(now - 60_000, now)).not.toMatch(/\bMás\b/);
     // FTU-1714 (review): the Spanish line names "Algo no está bien", so the Spanish menu item must read exactly that.
     const { esJobPoster } = await import("@/lib/i18n/esJobPoster");
     expect(esJobPoster["jp.notRight"]).toBe("Algo no está bien");
     expect(say("jp.notRight")).toBe(esJobPoster["jp.notRight"]);
     expect(reviewTimeLeft(now - 60_000, now)).toContain(esJobPoster["jp.notRight"]);
+  });
+});
+
+describe("FTU-1714 (review): the Posted card says the same thing past the approve window", () => {
+  afterEach(() => __resetLangForTests());
+  it("FTU-1714: the card's expired line says check the work and Something's not right, in both languages", async () => {
+    const src = code("src/pages/posts/postedJobCard/steps/InProgressStep.tsx");
+    expect(src).toContain('expiredText={wordInLang("jp.approveLateCard", "Check the work, then approve. Something wrong? Tap Something\'s not right.")}');
+    expect(src).not.toContain("Helpr support will check in, and your payment stays held.");
+    // The line's promise holds: the card's own chip reads Something's not right, in the reader's language.
+    expect(src).toContain('label={wordInLang("jp.notRight", "Something\'s not right")}');
+    expect(src).toMatch(/inline\s+calmWhenExpired\s+\/>/);
+    const { enJobPoster } = await import("@/lib/i18n/enJobPoster");
+    const { esJobPoster } = await import("@/lib/i18n/esJobPoster");
+    expect(enJobPoster["jp.approveLateCard"]).toContain(enJobPoster["jp.notRight"]);
+    expect(esJobPoster["jp.approveLateCard"]).toBe("Revise el trabajo y luego apruebe. ¿Algo está mal? Toque Algo no está bien.");
+    expect(esJobPoster["jp.approveLateCard"]).toContain(esJobPoster["jp.notRight"]);
+  });
+
+  it("FTU-1714: past the deadline the card's box is plain, not red", async () => {
+    const { default: DeadlineCountdown } = await import("@/components/job-card/DeadlineCountdown");
+    const past = new Date(Date.now() - 60_000).toISOString();
+    const { container } = render(<DeadlineCountdown deadline={past} expiredText="Check the work, then approve." consequenceText="to review" inline calmWhenExpired />);
+    const box = container.querySelector("[data-deadline-countdown]") as HTMLElement;
+    expect(box.textContent).toBe("Check the work, then approve.");
+    expect(box.className).not.toMatch(/destructive/);
+    expect(box.className).toContain("bg-muted/40");
+    cleanup();
+    // Other countdowns keep the red expired box.
+    const red = render(<DeadlineCountdown deadline={past} expiredText="Time's up" consequenceText="to review" inline />);
+    expect((red.container.querySelector("[data-deadline-countdown]") as HTMLElement).className).toMatch(/destructive/);
   });
 });

@@ -118,8 +118,8 @@ export const enJobLines = {
   // FTU-0390 review: the approve clock names the poster's two buttons.
   "jl.approveLeftV2": "{left} left to tap Approve and release or Something's not right, then Helpr support steps in",
   // FTU-1714 (fix queue 12-03 Q3-23): past the window the page's line read as a warning, and "Something's not right"
-  // sits in More (owner pick 11-08), so the line says where it is.
-  "jl.approveLateV2": "You can still approve. Check the work first. Something wrong? Tap More, then Something's not right.",
+  // sits in the top bar's ••• menu (owner pick 11-08), so the line says where it is. The ••• button has no text.
+  "jl.approveLateV2": "Check the work, then tap Approve and release. Something wrong? Tap ••• at the top, then Something's not right.",
 } as const;
 
 addEnglish(enJobLines);

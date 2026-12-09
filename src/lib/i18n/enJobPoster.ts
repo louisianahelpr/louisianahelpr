@@ -150,6 +150,8 @@ export const enJobPoster = {
   "jp.shareMyJob": "Share my job",
   "jp.shareMyJobNote": "Post the link on Facebook or send it by text to reach more people.",
   "jp.noShowNote": "Report it and you can pick a new date or get a full refund.",
+  // FTU-1714 (Q3-23 review): the Posted card's line past the approve window, where Something's not right is a card button.
+  "jp.approveLateCard": "Check the work, then approve. Something wrong? Tap Something's not right.",
 } as const;
 
 addEnglish(enJobPoster);

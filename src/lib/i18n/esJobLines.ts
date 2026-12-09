@@ -106,5 +106,5 @@ export const esJobLines: Record<keyof typeof enJobLines, string> = {
   "jl.petCaringOne": "La mascota que cuida",
   "jl.petCaringMany": "Las mascotas que cuida ({n})",
   "jl.approveLeftV2": "Le quedan {left} para tocar Aprobar y pagar o Algo no está bien; después interviene el soporte de Helpr",
-  "jl.approveLateV2": "Todavía puede aprobar. Revise el trabajo primero. ¿Algo está mal? Toque Más y luego Algo no está bien.",
+  "jl.approveLateV2": "Revise el trabajo y luego toque Aprobar y pagar. ¿Algo está mal? Toque los ••• arriba y luego Algo no está bien.",
 };

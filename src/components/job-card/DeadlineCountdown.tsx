@@ -17,6 +17,9 @@ interface DeadlineCountdownProps {
    *  No box, no border: the strip already supplies the surface and the ink,
    *  so this inherits its colour. Same clock, same text as `inline`. */
   compact?: boolean;
+  /** Past the deadline, a plain box instead of the red one: for a line that still asks the reader to act
+   *  (FTU-1714: the poster can still approve, so it must not read as an alarm). */
+  calmWhenExpired?: boolean;
 }
 
 /** A card's countdown: two units at most ("2d 19h", "5h 12m", "12m"). */
@@ -36,6 +39,7 @@ const DeadlineCountdown = ({
   variant = "warning",
   inline = false,
   compact = false,
+  calmWhenExpired = false,
 }: DeadlineCountdownProps) => {
   const [now, setNow] = useState(new Date());
 
@@ -71,7 +75,9 @@ const DeadlineCountdown = ({
   const isWarningUrgent = isUrgent && variant !== "destructive";
   const isWarningCalm = !isExpired && !isUrgent && variant !== "destructive";
 
-  const colorClasses = isExpired
+  const colorClasses = isExpired && calmWhenExpired
+    ? "bg-muted/40 border-border text-foreground"
+    : isExpired
     ? "bg-destructive/10 border-destructive/30 text-[hsl(var(--destructive-ink))]"
     : isUrgent
     ? variant === "destructive"

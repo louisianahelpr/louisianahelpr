@@ -5,28 +5,31 @@
  * once the job no longer waits on an approval, 20261023143240), so the line says so. The Posted card's countdown
  * says the same words.
  *
- * @mutate src/lib/i18n/enJobLines.ts | "jl.approveLateV2": "You can still approve. Check the work first. Something wrong? Tap More, then Something's not right.", | "jl.approveLateV2": "24 hours passed. Helpr support will reach out; your payment stays held",
- * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | expiredText="You can still approve. Helpr support will check in, and your payment stays held." | expiredText="24 hours passed — Helpr support will reach out. Your payment stays held."
+ * @mutate src/lib/i18n/enJobLines.ts | "jl.approveLateV2": "Check the work, then tap Approve and release. Something wrong? Tap ••• at the top, then Something's not right.", | "jl.approveLateV2": "24 hours passed. Helpr support will reach out; your payment stays held",
+ * @mutate src/lib/i18n/enJobPoster.ts | "jp.approveLateCard": "Check the work, then approve. Something wrong? Tap Something's not right.", | "jp.approveLateCard": "24 hours passed — Helpr support will reach out. Your payment stays held.",
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { approveDeadlineMs, reviewTimeLeft } from "./reviewTimeLeft";
+import { enJobPoster } from "@/lib/i18n/enJobPoster";
 
 describe("the review clock past its window says the poster can still approve (F273)", () => {
-  // FTU-1714 (Q3-23): the page's line also says where "Something's not right" is (More), the card keeps its own words.
+  // FTU-1714 (Q3-23): the page's line says where "Something's not right" is (the top bar's ••• button); the card says
+  // the same thing, pointing at its own Something's not right button.
   it("job page: still approvable, and where Something's not right is", () => {
     const now = Date.parse("2026-11-10T15:00:00Z");
     const line = reviewTimeLeft(now - 60_000, now);
-    expect(line).toBe("You can still approve. Check the work first. Something wrong? Tap More, then Something's not right.");
+    expect(line).toBe("Check the work, then tap Approve and release. Something wrong? Tap ••• at the top, then Something's not right.");
     expect(line).not.toMatch(/hours passed/);
     expect(reviewTimeLeft(now + 90 * 60_000, now)).toBe("1h 30m left to tap Approve and release or Something's not right, then Helpr support steps in");
   });
 
   it("Posted card: the countdown's expired words match", () => {
     const src = readFileSync(resolve(__dirname, "../../posts/postedJobCard/steps/InProgressStep.tsx"), "utf8");
-    expect(src).toContain('expiredText="You can still approve. Helpr support will check in, and your payment stays held."');
-    expect(src).not.toMatch(/hours passed — Helpr support will reach out/);
+    expect(src).toContain('expiredText={wordInLang("jp.approveLateCard", "Check the work, then approve. Something wrong? Tap Something\'s not right.")}');
+    expect(enJobPoster["jp.approveLateCard"]).toBe("Check the work, then approve. Something wrong? Tap Something's not right.");
+    expect(enJobPoster["jp.approveLateCard"]).not.toMatch(/hours passed/);
   });
 });
 

@@ -243,13 +243,14 @@ export function InProgressStep(ctx: PosterStepCtx) {
           {awaitingApproval && !instantReleaseOn && job.helper_completed_at && (
             <DeadlineCountdown
               deadline={new Date(new Date(job.helper_completed_at).getTime() + hoursToMs(APPROVAL_WINDOW_HOURS)).toISOString()}
-              expiredText="You can still approve. Helpr support will check in, and your payment stays held."
+              // FTU-1714: past the window the poster can still approve, so the line says what to do, in a plain box.
+              expiredText={wordInLang("jp.approveLateCard", "Check the work, then approve. Something wrong? Tap Something's not right.")}
               // One line (owner). The Approve sheet itself walks through
               // release vs revision, so the banner only owes the deadline and
               // its consequence.
               consequenceText="to review — then Helpr support steps in"
               inline
-              variant="warning"
+              calmWhenExpired
             />
           )}
         </>

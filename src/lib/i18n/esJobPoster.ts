@@ -123,4 +123,5 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.shareMyJob": "Compartir mi trabajo",
   "jp.shareMyJobNote": "Publique el enlace en Facebook o mándelo por texto para llegar a más gente.",
   "jp.noShowNote": "Repórtelo y puede escoger otra fecha o recibir un reembolso completo.",
+  "jp.approveLateCard": "Revise el trabajo y luego apruebe. ¿Algo está mal? Toque Algo no está bien.",
 };

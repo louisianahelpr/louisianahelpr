@@ -249,7 +249,8 @@ describe("every pop-up title is sentence case", () => {
     // "Take back your report?" (tr("sho.withdraw.confirmTitle")).
     // 268 (fix queue 12-3 Q3-18 review, FTU-1146): +1 "Nothing on the porch?" (NoShowSheet's title for a porch buyer,
     // t("dhs.nothingOnPorch")).
-    expect(all.length).toBe(268);
+    // 269 (fix queue Q4-40 FTU-0290, 12-9): +1 "Add a pet now?" (PetPicker's BrandConfirmDialog, t("postJob.pet.leaveTitle")).
+    expect(all.length).toBe(269);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

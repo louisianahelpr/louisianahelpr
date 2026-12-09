@@ -465,10 +465,8 @@ export function JobTrackingView(m: JobTrackingModel) {
          * card means "something is stopping you", and nothing here is. The one
          * thing stopping them is the poster's tap, and `reasonEl` above says so.
          *
-         * ONE TAP is the "Try my location again" button rendered directly below
-         * it (`retryEl`), which re-runs the permission pre-prompt and the fix.
-         * Same gate as that button, deliberately: a line about turning Location
-         * on, with no control on screen, is worse than no line at all.
+         * FTU-0519 (12-03): the retry chip went 2026-09-19 and pull-to-refresh re-runs the fix (arrivalRefresh.ts);
+         * no new control (owner 09-19), so the line names that gesture: an ask with no way to act is worse than none.
          *
          * ONE SENTENCE, AND ONLY THE BENEFIT (owner, 2026-09-19, final browser
          * gate: "amber says what is BLOCKING; muted says why GPS helps. Nothing
@@ -483,7 +481,7 @@ export function JobTrackingView(m: JobTrackingModel) {
          */
         const gpsBenefitEl = gpsNudgeHere ? (
           <p className="text-ds-11 text-center text-muted-foreground">
-            Turning Location on gives you GPS proof you were here, if this job is ever disputed.
+            {t("trk.gpsBenefit")}
           </p>
         ) : null;
 

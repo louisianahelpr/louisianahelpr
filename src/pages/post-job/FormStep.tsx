@@ -32,6 +32,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPostJob";
 import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
 import { postPromiseInLang } from "@/lib/postPromiseInLang";
+import { todayYmd } from "@/lib/jobDate";
 import type { MsgKey } from "@/lib/i18n/en";
 import {
   PriceModeChoice,
@@ -441,6 +442,7 @@ export function FormStep({ form }: FormStepProps) {
             visitCount={form.isRecurring ? recurringVisitDates(form.dateNeeded, form.recurrenceDays, form.recurrenceWeeks).length : 0}
             isGroupJob={form.isGroupJob}
             helpersNeeded={parseInt(form.helpersNeeded) || 0}
+            sameDay={!form.isRecurring && form.dateNeeded === todayYmd()}
             guidance={form.category ? (
               <>
                 {/* POST-H2 (owner 10-31): a Have-a-Helpr-list-it job suggests a range from its item count; still editable. */}

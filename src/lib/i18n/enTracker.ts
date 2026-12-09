@@ -26,6 +26,8 @@ export const enTracker = {
   "trk.verdict.thenPoster": "The person who posted this job now taps \"Confirm they've arrived\" so you can start working.",
   // FTU-0513: under the amber "has to tap Confirm they've arrived" line, the way out when nobody is there.
   "trk.arrivalWayOut": "We've told {name}. Not there? Message them, or tap More, then Report a problem, and pick \"wasn't there or wouldn't respond\".",
+  // FTU-0519: the quiet Location line names the one way to retry (pull down to refresh; the retry chip is gone).
+  "trk.gpsBenefit": "Turn Location on, then pull down to refresh. GPS proof you were here lets you start now and helps if the job is disputed.",
 } as const;
 
 addEnglish(enTracker);

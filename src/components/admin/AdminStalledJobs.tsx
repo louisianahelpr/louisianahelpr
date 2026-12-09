@@ -31,6 +31,7 @@ import {
 } from "@/components/admin/adminStalledJobs/stalledQueue";
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { rpcErrorMessage } from "@/components/admin/adminRpcErrorCopy";
 import { fetchSeedUserIds, withoutTestRows } from "@/components/admin/seedRows";
 import { AdminApprovalEscalations } from "@/components/admin/AdminApprovalEscalations";
 import { StalledMissedReturn } from "@/components/admin/StalledMissedReturn";
@@ -155,15 +156,19 @@ const StalledJobsInner = () => {
   const inFlight = useRef<Set<string>>(new Set());
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  /** The RPC's own words for the first refused note (e.g. "That account no longer exists."), if it said why. */
+  const notToldWhy = useRef<string | null>(null);
   /** FTU-1657: a team-thread note to each party still on the job; returns how many sends failed. */
   const tellBothSides = async (row: StalledQueueRow): Promise<number> => {
     const content = stalledReviewNote(row.title);
     const ids = [row.customer_id, row.helper_id].filter((id): id is string => !!id);
     let failed = 0;
+    notToldWhy.current = null;
     for (const id of ids) {
       const { error } = await supabase.rpc("admin_send_team_message", { p_user_id: id, p_content: content });
       if (error) {
         failed += 1;
+        notToldWhy.current ??= rpcErrorMessage("admin_send_team_message", error);
         report(error, { severity: "warning", tags: { source: "AdminStalledJobs.tellBothSides" } });
       }
     }
@@ -201,7 +206,7 @@ const StalledJobsInner = () => {
         toast.success(
           notTold === 0
             ? "Marked reviewed. Both sides were messaged. The escrow is untouched."
-            : "Marked reviewed, but not everyone could be messaged. Message them from the links below.",
+            : `Marked reviewed, but not everyone could be messaged.${notToldWhy.current ? ` ${notToldWhy.current}` : ""} Message them from the links below.`,
         );
       }
       qc.invalidateQueries({ queryKey: ["admin-stalled-job-queue"] });

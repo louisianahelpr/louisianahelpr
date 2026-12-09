@@ -35,6 +35,9 @@ export const enTodos = {
   "todo.approveOn": "Approve {name}'s work on {job}",
   "todo.approveHelprOn": "Approve your Helpr's work on {job}",
   "todo.approveCrewOn": "Approve your crew's work on {job}",
+  // Fix queue 12-03 Q3-27 JOB-457: a Helpr Guarantee request's button on Home
+  "todo.guaranteeAnswer": "Answer",
+  "todo.guaranteeCheck": "Check the fix",
 } as const;
 
 addEnglish(enTodos);

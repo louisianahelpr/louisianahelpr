@@ -63,7 +63,7 @@ if (PLANT === "buyer_copy") plant("declutter_close_paid_order", "THEN format('No
 if (PLANT === "seller_copy") plant("declutter_close_paid_order", "THEN 'No delivery time was picked within 7 days, so this sale was cancelled and the buyer refunded. Your item is back on sale.'", "THEN 'x'");
 if (PLANT === "seller_out") plant("declutter_close_paid_order", "    v_fee_reason := 'seller_out';\n", "    NULL;\n");
 if (PLANT === "closed_skip") plant("notify_on_payment_escrowed", "\n     AND COALESCE(NEW.status::text, '') NOT IN ('cancelled', 'completed') THEN", " THEN");
-if (PLANT === "confirm_next") plant("notify_on_payment_escrowed", "VALUES (NEW.helper_id, 'Job funded', v_msg,", "VALUES (NEW.helper_id, 'Job funded', 'Payment for \"' || NEW.title || '\" is held safely. Get to work!',");
+if (PLANT === "confirm_next") plant("notify_on_payment_escrowed", "VALUES (NEW.helper_id, 'You''re booked', v_msg,", "VALUES (NEW.helper_id, 'You''re booked', 'Payment for \"' || NEW.title || '\" is held safely. Get to work!',");
 // CREATE OR REPLACE keeps an existing ACL, so the plant also drops each function first: its newest file then creates
 // it fresh, under the emulated default grant, and only that file's own REVOKE lines can take anon/authenticated off.
 if (PLANT === "anon_grant") {
@@ -160,7 +160,8 @@ check("(2) A3-72: the seller's delivery_never_booked line",
 // (3) notify_on_payment_escrowed
 check("(3) Q1995: closed jobs skipped", ne.includes("AND COALESCE(NEW.status::text, '') NOT IN ('cancelled', 'completed') THEN"));
 check("(3) A3-38: the Helpr's line is the confirm next step, not 'Get to work!'",
-  ne.includes("VALUES (NEW.helper_id, 'Job funded', v_msg,") && !ne.includes("is held safely. Get to work!"));
+  // FTU-0567 (20261207154035): the Helpr's title is 'You''re booked' (was 'Job funded').
+  ne.includes("VALUES (NEW.helper_id, 'You''re booked', v_msg,") && !ne.includes("is held safely. Get to work!"));
 
 // Grants: Supabase's default grant to anon/authenticated is revoked on every one.
 for (const sig of ["declutter_handover_sweep()", "declutter_close_paid_order(uuid, text, text, text, text)", "notify_on_payment_escrowed()"]) {
@@ -182,8 +183,8 @@ await db.exec(`
 const notes = (await db.query(`SELECT title, message, link FROM public.notifications ORDER BY id`)).rows;
 check("run: a cancelled job promoted to escrow tells nobody", !notes.some((n) => n.message.includes("Cancelled job")), JSON.stringify(notes.map((n) => n.message)));
 check("run: the open job tells the poster 'Payment secured'", notes.some((n) => n.title === "Payment secured" && n.message.includes("Open job")));
-check("run: the Helpr's notice names the confirm deadline", notes.some((n) => n.title === "Job funded" && /Next: confirm you'll be there by /.test(n.message)),
-  JSON.stringify(notes.filter((n) => n.title === "Job funded").map((n) => n.message)));
+check("run: the Helpr's notice names the confirm deadline", notes.some((n) => n.title === "You're booked" && /Next: confirm you'll be there by /.test(n.message)),
+  JSON.stringify(notes.filter((n) => n.title === "You're booked").map((n) => n.message)));
 
 console.log(failures ? `\n${failures} FAIL` : "\nall PASS");
 process.exit(failures ? 1 : 0);

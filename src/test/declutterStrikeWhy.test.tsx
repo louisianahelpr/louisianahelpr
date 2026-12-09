@@ -8,7 +8,7 @@
  *    migrations (exact both ways), in English and Spanish.
  *
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   if (pausedOnly && n < 3) return null; |   void pausedOnly;
- * @mutate src/components/declutter/DeclutterHomeView.tsx | top={<StrikeCount userId={user.id} full={false} pausedOnly />} | top={<StrikeCount userId={user.id} full={false} />}
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | <StrikeCount userId={user.id} full={false} pausedOnly /></>} | <StrikeCount userId={user.id} full={false} /></>}
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |         {why && <div id={whyId}><StrikeReasons userId={userId} /> |         {false && <div id={whyId}><StrikeReasons userId={userId} />
  * @mutate src/lib/declutter/strikeReasons.ts |   "fake_offer", "false_report", |   "fake_offer",
  */
@@ -76,7 +76,7 @@ describe("#40: strikes say why, and only where they come from", () => {
     show(<StrikeCount userId="u1" full={false} pausedOnly />);
     expect(await screen.findByText(/Declutter is paused for you/)).toBeInTheDocument();
     const home = blankComments(readFileSync(resolve(REPO, "src/components/declutter/DeclutterHomeView.tsx"), "utf8"));
-    expect(home).toContain("top={<StrikeCount userId={user.id} full={false} pausedOnly />}");
+    expect(home).toContain("<StrikeCount userId={user.id} full={false} pausedOnly /></>}");
     expect(home).toContain('pausedOnly={view !== "selling" && view !== "buying"}');
   });
 

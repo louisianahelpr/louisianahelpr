@@ -372,6 +372,27 @@ export const enFrontDoor = {
   "fd.pend.backToJob": "Then we’ll take you back to the job you picked.",
   // FTU-1542 (12-7).
   "fd.ban.replyByEmail": "Our reply comes by email to your account address.",
+  // FTU-0002 (12-8): the confirm link opened in the app itself.
+  "fd.pend.confirmedInApp": "Email confirmed. You’re logged in.",
+  "fd.sup.subjectPh": "A few words, like: My payout hasn’t arrived",
+  "fd.sup.ai.region": "Suggested answer",
+  "fd.sup.ai.notSent": "Your message hasn’t been sent yet.",
+  "fd.sup.ai.heading": "This might answer it, from our Help Center",
+  "fd.sup.ai.disclaimer": "Written by our AI assistant. It can’t see your account or change anything.",
+  "fd.sup.ai.answered": "That answered it, don’t send",
+  "fd.sup.ai.send": "Send my message to the team",
+  "fd.help.morePages": "More pages",
+  "fd.help.linkSafety": "Safety",
+  "fd.help.linkFees": "Fees",
+  "fd.help.linkRules": "Community rules",
+  "fd.help.linkTerms": "Terms",
+  "fd.help.linkPrivacy": "Privacy",
+  "fd.help.ans.fees": "See every fee",
+  "fd.help.ans.rules": "Read the community rules",
+  "fd.help.ans.settings": "Open Settings",
+  "fd.help.ans.security": "Open Account and security",
+  // V-645 (Q3-17 review): Subject is optional; a blank one sends the topic's name.
+  "fd.sup.subjectOptional": "Subject (optional)",
 } as const;
 
 addEnglish(enFrontDoor);

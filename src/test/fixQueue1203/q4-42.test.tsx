@@ -6,7 +6,7 @@
  *
  * @mutate src/components/admin/AdminSidebar.tsx | hover:bg-muted [@media(pointer:coarse)]:hidden", | hover:bg-muted",
  * @mutate src/components/admin/FormalWarningDialog.tsx |           title="Formal warning" |           title="Issue manual strike"
- * @mutate src/components/admin/supportCloseDraft.ts |     if (reachable && opts.replyCount(ticketId) === 0) { |     if (false) {
+ * @mutate src/components/admin/supportCloseDraft.ts |     if (!draftOpen(ticketId) && reachable && opts.replyCount(ticketId) === 0) { |     if (false) {
  * @mutate src/components/admin/DeleteUserDialog.tsx |   const ready = confirmText === CONFIRM_PHRASE && reason.trim().length > 0; |   const ready = confirmText === CONFIRM_PHRASE;
  * @mutate supabase/functions/admin-support-reply/index.ts |     const formReply = !!guest \|\| lockedOut |     const formReply = !!guest
  */
@@ -258,7 +258,7 @@ describe("Q4-42 member hears back", () => {
     expect(fn).toContain("React.createElement(AdminNewLoginEmail, { newEmail: normalizedEmail })");
     expect(fn).toContain("new_address_email_sent: newNoticeResult.ok");
     const tpl = code("supabase/functions/_shared/email-templates/email-changed.tsx");
-    const adminTpl = tpl.slice(tpl.indexOf("export const AdminEmailChangedEmail"), tpl.indexOf("export const ADMIN_CHANGE_NOT_ME_URL"));
+    const adminTpl = tpl.slice(tpl.indexOf("export const AdminEmailChangedEmail"), tpl.indexOf("const ADMIN_CHANGE_NOT_ME_URL"));
     expect(adminTpl).toContain(`label="This wasn't me: contact us"`);
     expect(adminTpl).not.toContain("/forgot-password");
     expect(tpl).toContain("encodeURIComponent('My login email was changed')");

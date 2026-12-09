@@ -45,7 +45,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/adminJobs/JobDetailDialog.tsx` | date/calendar×1 |  |  | chargeback-evidence-due · admin-job-party · admin-job-no-cancel |
 | `src/components/admin/adminJobs/RefundJobDialog.tsx` | input×2, textarea×1 | checkbox, number |  | Helpr at fault · Refund amount · Refund reason (optional) · refund-payout-pending |
 | `src/components/admin/adminJobs/RemoveJobDialog.tsx` | textarea×1 |  |  | Reason for cancelling job |
-| `src/components/admin/adminJobs/StatusOverrideDialog.tsx` | textarea×1 |  |  | Reason for status override |
+| `src/components/admin/adminJobs/StatusOverrideDialog.tsx` | textarea×1 |  |  | admin-override-no-reopen · Reason for status override |
 | `src/components/admin/AdminMarketing.tsx` | input×2, textarea×2, select×2 | text, email | 150 | subject · How to write it · plain · html · marketing-preview · Segment · Parish · Pick a parish |
 | `src/components/admin/AdminMessageUserDialog.tsx` | textarea×1 |  |  | Write your message… |
 | `src/components/admin/AdminNotificationLogs.tsx` | input×1, select×3 | text |  | Search notifications · Search by email, subject, or user id · Clear search · Category filter · Category · Status filter · Status · Channel filter |
@@ -70,7 +70,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/BanDialog.tsx` | textarea×1, select×1 |  |  | Action type · Reason · Reason note · Ban duration |
 | `src/components/admin/credentialQueue/ExpiryField.tsx` | input×1, date/calendar×1 | date |  |  |
 | `src/components/admin/dashboard/DateRangeBar.tsx` | input×1 | number |  | custom-days |
-| `src/components/admin/DeleteUserDialog.tsx` | input×1 | text |  |  |
+| `src/components/admin/DeleteUserDialog.tsx` | input×1, textarea×1 | text | 500 | Reason they |
 | `src/components/admin/EditEmailDialog.tsx` | input×2 | email |  | New email · Confirm new email |
 | `src/components/admin/FormalWarningDialog.tsx` | textarea×1, select×1, checkbox/switch/radio×1 |  |  | Reason category · Note to the member (they |
 | `src/components/admin/helprFault/HelprFaultFields.tsx` | input×2, textarea×1 | radio |  | helpr-fault-kind · Helpr at fault note |
@@ -333,7 +333,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/pages/info/holidays/HolidayHub.tsx` | input×1 | search |  | Name or town · Close search · Search lights and events · Filters on · Pick a day · holidays-day |
+| `src/pages/info/holidays/HolidayHub.tsx` | input×1 | search |  | Name or town · Close search · Search lights and events · Filters on · Pick a day · Region · holidays-day |
 
 ## /home
 
@@ -429,7 +429,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/shops/ShopTalk.tsx` | textarea×1 |  | 1000 | shop-messages · Messages |
+| `src/components/shops/ShopTalk.tsx` | textarea×1 |  | 1000 | shop-messages |
 
 ## /post-job
 

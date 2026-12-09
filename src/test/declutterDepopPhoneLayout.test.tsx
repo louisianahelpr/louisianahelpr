@@ -181,7 +181,7 @@ describe("C. The item page on a phone (Depop/Vinted item 9)", () => {
     expect(bones).toContain("<div className={ITEM_PHOTO_BLEED}>");
     const frame = code("src/components/declutter/itemPhotoFrame.ts");
     expect(frame).toContain("max-sm:rounded-none");
-    expect(frame).toContain('export const ITEM_PHOTO_BLEED = "max-sm:-mx-5";');
+    expect(frame).toContain('export const ITEM_PHOTO_BLEED = "max-sm:-mx-5 lg:[container-type:inline-size]";');
   });
 
   it("the buyer's bar and the owner's actions are the fixed bottom bar, 44px buttons on a phone", () => {

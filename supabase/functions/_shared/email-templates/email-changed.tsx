@@ -78,7 +78,7 @@ export const AdminEmailChangedEmail = ({ oldEmail, newEmail }: EmailChangedProps
 )
 
 /** FTU-1653: where "This wasn't me" goes after an admin changed the login email. */
-export const ADMIN_CHANGE_NOT_ME_URL = () =>
+const ADMIN_CHANGE_NOT_ME_URL = () =>
   `${getAppUrl()}/support?topic=message&subject=${encodeURIComponent('My login email was changed')}`
 
 /**

@@ -46,7 +46,7 @@ import {
   type UnitTenancy,
 } from "@/lib/rentals/api";
 import { OWNERSHIP_STATUS_LABEL, REQUEST_STATUS_LABEL, dollarsToCents, inviteUrl, rentalsErrorMessage } from "@/lib/rentals/copy";
-import { RENTALS_ITEM_CARD, RentalsCard, fmtDate } from "./rentalsUi";
+import { HomesSubtitle, RENTALS_ITEM_CARD, RentalsCard, fmtDate } from "./rentalsUi";
 import { MaintenanceRequestForm } from "./MaintenanceRequestForm";
 import { RentalsHomeSkeleton } from "./RentalsSkeletons";
 import { EndTenancyButton } from "./EndTenancyButton";
@@ -412,10 +412,11 @@ export default function RentalsHomeView() {
     mine: myHomes(data.data?.requests, uid),
     fab: <SectionCreateFab section="homes" text="Add a property" />,
   };
+  const subtitle = <HomesSubtitle />; // V-480 (fix queue 12-03 Q3-08): what Homes is, under Browse's title.
   if (tab === "browse") {
     return (
       // ONE search on Browse (the listings' "City or ZIP" row), never Explore's above it (owner 2026-10-21).
-      <SectionScreen section="homes" title="Homes" tabs={tabs} globalSearch={false} {...phone}>
+      <SectionScreen section="homes" title="Homes" subtitle={subtitle} tabs={tabs} globalSearch={false} {...phone}>
         <HomesBrowse />
       </SectionScreen>
     );

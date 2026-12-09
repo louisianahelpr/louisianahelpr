@@ -125,6 +125,27 @@ export const enJobPoster = {
   "jp.note.more": "Read more",
   "jp.note.less": "Show less",
   "jp.streetHint": "Leave your street address out. Helprs get it after they accept.",
+  "jp.adminPayStuck.note": "This job is past its end and nobody marked it done, so it went on the Stuck Jobs list. If the work was done, you can pay the Helpr here.",
+  "jp.adminPayStuck.button": "Pay the Helpr",
+  "jp.adminPayStuck.paying": "Paying…",
+  "jp.adminPayStuck.title": "Pay {name} for this job?",
+  "jp.adminPayStuck.body": "Nobody marked \"{title}\" done. This approves it for the poster: the ${amount} job price (plus any rush bonus) goes to {name}, less the Helpr fee, and is sent in {days} days. Both sides are told the day. You can't undo this here.",
+  "jp.adminPayStuck.confirm": "Pay {name}",
+  "jp.adminPayStuck.cancel": "Cancel",
+  "jp.adminPayStuck.done": "Paid. {name}'s payout is sent in {days} days. Both sides were told the day.",
+  "jp.adminPayStuck.fail": "Couldn't pay the Helpr. Nothing was moved. Try again.",
+  "jp.adminPayStuck.theHelpr": "the Helpr",
+  "jp.adminPayStuck.thisJob": "this job",
+  // JOB-563 review: Manual Override offers no Re-open when the money can't follow (refunded, paid out, or held for a Helpr).
+  "jp.adminOverrideNoReopen": "There's no Re-open here because this job's money was refunded or paid out, or is held for its Helpr. The person who posted it can post it again as a new job.",
+  // Fix queue 12-03 Q3-24 (FTU-0248): the "Offer sent" sheet previews both confirmations the poster will owe.
+  "jp.wn.yourHelpr": "your Helpr",
+  "jp.wn.dayBefore": "The day before: confirm it's still on",
+  "jp.wn.dayBeforeDetail": "It shows on your job card the day before",
+  "jp.wn.arrived": "On the day: confirm {who} arrived",
+  "jp.wn.arrivedOn": "{date}: confirm {who} arrived",
+  "jp.wn.otw": "You'll see when {who} is on the way",
+  "jp.wn.approve": "Approve the work",
 } as const;
 
 addEnglish(enJobPoster);

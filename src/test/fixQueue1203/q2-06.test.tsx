@@ -368,6 +368,8 @@ describe("SHO-048: one save call, and no save of nothing", () => {
     renderEdit();
     await ready();
     fireEvent.click(screen.getByRole("checkbox", { name: /Ask you for something custom/ }));
+    // V-464 (Q3-26): with no storefront the days fold to one line; Change shows the day rows.
+    fireEvent.click(screen.getByRole("button", { name: "Change days and hours" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Monday" }));
     fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
     expect(await screen.findByText("Shop page")).toBeTruthy();

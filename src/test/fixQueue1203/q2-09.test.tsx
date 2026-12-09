@@ -6,7 +6,7 @@
  * @mutate src/components/shops/ShopBrowseCard.tsx |       src={shopCardPhotoUrl(path, width, height)} |       src={shopPhotoUrl(path)}
  * @mutate src/components/shops/ShopBrowseCard.tsx |       retrySrc={shopPhotoUrl(path)}\n |
  * @mutate src/components/shops/ShopBrowseCard.tsx | openStatus(shop.hours ?? []) | openStatus([])
- * @mutate src/components/shops/ShopsHomeView.tsx |                 category={s.category_label ?? categoryLabel(categories.data, s.category)} |                 category={categoryLabel(categories.data, s.category)}
+ * @mutate src/components/shops/ShopsHomeView.tsx |                 category={s.category_label ? shopCategoryWord(s.category, s.category_label) : categoryLabel(categories.data, s.category)} |                 category={categoryLabel(categories.data, s.category)}
  * @mutate src/components/shops/ShopsHomeView.tsx | (!!group && list.length === 0 && categories.isLoading) | categories.isLoading
  * @mutate src/components/shops/ShopsHomeView.tsx | await takeShopsFirstPage(userId, from) | null
  * @mutate src/boot/shopsPrefetch.ts |     if ((s as Row \| null)?.shops !== true \|\| p?.length !== 1) return null; |     if (p?.length !== 1) return null;

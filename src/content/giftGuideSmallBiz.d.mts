@@ -17,7 +17,6 @@ export interface SmallBiz {
   ships: "ships" | "local";
 }
 export const SMALL_BIZ_SLUG: string;
-export const SHOP_SMALL_GUIDE: string;
 export const SMALL_BIZ_FEATURE_FROM: string;
 export const SMALL_BIZ_FEATURE_TO: string;
 export const SMALL_BIZ_RETITLE_AFTER: string;

@@ -22,7 +22,7 @@
  * @mutate supabase/migrations/20261023120308_quote_reminders_by_email.sql |       CASE WHEN r.too_late AND v_count = 0 |       CASE WHEN false AND v_count = 0
  * @mutate supabase/migrations/20261023120308_quote_reminders_by_email.sql | 'type', COALESCE(p_email_type, 'new_offers') | 'type', 'new_offers'
  * @mutate supabase/functions/_shared/notificationTypes.ts |   quote_reminder:    { prefCol: 'email_quote_reminders',  category: 'quote_reminders' }, |   quote_reminder:    { prefCol: 'email_new_offers',  category: 'quote_reminders' },
- * @mutate src/components/NotificationPreferences.tsx |         onToggle={() => toggle("email_quote_reminders")} |         onToggle={() => undefined}
+ * @mutate src/components/notificationPreferences/MainRowGroups.tsx |         onToggle={() => toggle("email_quote_reminders")} |         onToggle={() => undefined}
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -86,7 +86,8 @@ function prefColumns(): Set<string> {
  * standalone toggles on the screen.
  */
 function visibleEmailSwitches(): Set<string> {
-  const screen = blankComments(read("src/components/NotificationPreferences.tsx"));
+  // V-358 review (Q3-16): the main rows and their standalone switches moved to MainRowGroups.tsx.
+  const screen = blankComments(read("src/components/NotificationPreferences.tsx")) + blankComments(read("src/components/notificationPreferences/MainRowGroups.tsx"));
   const standalone = [...screen.matchAll(/toggle\("(email_\w+)"\)/g)].map((m) => m[1]);
   const declutter = declutterRows.map((r) => r.emailKey as string);
   // The Shops group (ShopsNotificationGroup, 20261108201153) renders shopsRows the same way.

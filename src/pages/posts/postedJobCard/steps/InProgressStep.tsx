@@ -236,7 +236,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
             >
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               <span className="font-medium">
-                Instant Release is on — the work is approved for you within minutes. Request a revision now if something's wrong.
+                Instant Release is on, so the work is approved for you within minutes. If something's wrong, tap Something's not right now.
               </span>
             </div>
           )}

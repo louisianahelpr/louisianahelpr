@@ -5,6 +5,7 @@ import { isExpiredListing } from "@/lib/expiredListing";
 import { jobStatusColorClasses } from "@/lib/statusColors";
 import { formatShortDate, formatCategory, formatPrice } from "@/lib/format";
 import { jobStatusLabel } from "@/lib/statusLabels";
+import { posterJobStatusLabel } from "@/lib/posterJobStatusLabel";
 import type { ProfileJob } from "./types";
 
 type Props = {
@@ -107,7 +108,7 @@ export const JobsList = ({ jobs: allRows, variant, knownCount = 0, viewerId, isO
                 )}
               </>
             ) : (
-              <span className={`text-ds-10 font-semibold px-2 py-0.5 rounded-full ${jobStatusColorClasses(job.status)}`}>{jobStatusLabel(job.status)}</span>
+              <span className={`text-ds-10 font-semibold px-2 py-0.5 rounded-full ${jobStatusColorClasses(job.status)}`}>{viewerId && job.customer_id === viewerId ? posterJobStatusLabel(job.status) : jobStatusLabel(job.status)}</span>
             )}
           </div>
         </div>

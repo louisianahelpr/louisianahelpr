@@ -4,8 +4,8 @@
  * (newest) shops_browse; behaviour on a real database is src/test/pglite/shopsBrowseSearch.pglite.mjs (3x; skip red;
  * 14 planted defects red). Speed: one query, the item test reads the partial covering index shop_items_live_title_idx.
  *
- * @mutate supabase/migrations/20261207124247_shops_browse_returns_card_hours_and_cover.sql | AND i.shop_id = s.id AND i.status = 'live' AND strpos(lower(i.title), qw.w) > 0))) | AND i.shop_id = s.id AND strpos(lower(i.title), qw.w) > 0)))
- * @mutate supabase/migrations/20261207124247_shops_browse_returns_card_hours_and_cover.sql | WHERE s.offers_selling AND NOT s.paused | WHERE true
+ * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql | AND i.shop_id = s.id AND i.status = 'live' AND strpos(lower(i.title), qw.w) > 0))) | AND i.shop_id = s.id AND strpos(lower(i.title), qw.w) > 0)))
+ * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql | WHERE s.offers_selling AND NOT s.paused | WHERE true
  * @mutate supabase/migrations/20261112203620_shops_browse_searches_item_titles.sql | DROP FUNCTION IF EXISTS public.shops_browse(numeric, numeric, text, text, integer, integer); |
  * @mutate supabase/migrations/20261112203620_shops_browse_searches_item_titles.sql | CREATE INDEX IF NOT EXISTS shop_items_live_title_idx ON public.shop_items (shop_id) INCLUDE (title) WHERE status = 'live'; |
  */

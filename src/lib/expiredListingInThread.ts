@@ -78,6 +78,9 @@ export function threadJobChipLabel(status: string, view: ExpiredView | null | un
   if (status === "pending_approval" && typeof view?.viewerIsPoster === "boolean") {
     return view.viewerIsPoster ? t("cp.chip.pending_approval.poster") : t("cp.chip.pending_approval.helpr");
   }
+  // FTU-0390 review: the poster asked with Something's not right, so they read "Fix asked"; the Helpr keeps the
+  // canonical word.
+  if (status === "revision_requested" && view?.viewerIsPoster === true) return t("cp.chip.revision_requested.poster");
   // Area 08 H2: the chip in the app language (a Spanish inbox read Hired / Working / Completed).
   const key = `cp.chip.${status}`;
   if (key in enChatParts) return t(key as keyof typeof enChatParts);

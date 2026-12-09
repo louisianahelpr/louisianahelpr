@@ -259,7 +259,7 @@ describe("Q1-01: JOB-563 review, Re-open only when the money can follow", () => 
       const { unmount } = render(<StatusOverrideDialog {...overrideProps(job(over))} />);
       expect(screen.queryByRole("button", { name: "Re-open" }), what).toBeNull();
       expect(screen.getByTestId("admin-override-no-reopen").textContent, what).toBe(
-        "There's no Re-open here because this job's money was refunded or paid out, or is held for its Helpr. The poster can post it again as a new job.",
+        "There's no Re-open here because this job's money was refunded or paid out, or is held for its Helpr. The person who posted it can post it again as a new job.",
       );
       unmount();
     }

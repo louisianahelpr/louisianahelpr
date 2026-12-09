@@ -58,6 +58,8 @@ import { sectionByKey } from "@/components/sections/sectionsConfig";
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
 import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
+import { withTabHints } from "./declutterTabRow";
+import { DeclutterMemberIntro } from "./DeclutterMemberIntro";
 import {
   OLD_DECLUTTER_VIEWS,
   oldDeclutterView,
@@ -533,7 +535,7 @@ function DeclutterMemberHome() {
   // The tab row's tabs, on desktop and (F153) on a phone: Selling's to-dos are a dot beside its for-sale count.
   // Design audit 11-17 #24: Buying's to-dos were a rose pill beside Selling's plain number and dot (three styles in one
   // row). Every Declutter to-do is the dot now; a plain muted number is only ever a quiet count.
-  const tabDefs = lists.map((l) => l.value === "selling" || l.value === "buying" ? { ...l, countAsDot: true } : l);
+  const tabDefs = withTabHints(lists.map((l) => l.value === "selling" || l.value === "buying" ? { ...l, countAsDot: true } : l), tr);
   const chrome = (browse?: DeclutterBrowseHeader): DeclutterChrome => desktop ? {
     tabs: (
       <SectionTabs
@@ -566,7 +568,7 @@ function DeclutterMemberHome() {
   // DEC-391 / FTU-1304: on Free the pill gives something away (Sell's flow with Free on), not "+ Sell".
   const fab = desktop || ownMainButton ? undefined : <SectionCreateFab section="declutter" text={view === "free" ? undefined : t("decl.hv.sell")} add={view === "free" ? { label: t("decl.fv.giveAwayFab"), path: SELL_FREE_PATH } : undefined} round={view === "browse"} />;
   // Browse draws its own section screen, so its header can carry its search, filters, chips, map toggle and count.
-  if (view === "browse") return <Suspense fallback={<DeclutterHomeSkeleton />}><DeclutterBrowse userId={user.id} chrome={chrome} top={<StrikeCount userId={user.id} full={false} pausedOnly />} fab={fab} /></Suspense>;
+  if (view === "browse") return <Suspense fallback={<DeclutterHomeSkeleton />}><DeclutterBrowse userId={user.id} chrome={chrome} top={<><DeclutterMemberIntro /><StrikeCount userId={user.id} full={false} pausedOnly /></>} fab={fab} /></Suspense>;
   // Owner 11-13: Selling's bar is a field over the seller's own listings (desktop: the same field before the gear).
   const sellingBar = view === "selling"
     ? <SectionSearchBar noun="your listings" home="/declutter" value={sellingQ} onChange={setSellingQ} />

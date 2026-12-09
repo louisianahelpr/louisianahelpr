@@ -10,7 +10,7 @@ import { prefetchOnIntent } from "@/components/notificationPanel/notificationFee
 import { report } from "@/lib/errorLogger";
 import { leaveIsGuarded } from "@/lib/leaveGuardRegistry";
 import { loadModule } from "@/lib/loadModule";
-import { INBOX_PATH, inboxPath, lastInboxTab } from "./inboxTab";
+import { INBOX_PATH, inboxIconTab, inboxPath, lastInboxTab } from "./inboxTab";
 import { useInboxCounts } from "./useInboxCounts";
 
 /**
@@ -25,7 +25,7 @@ export default function InboxButton({ className, showLabel = false }: { classNam
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { user } = useCurrentUser();
-  const { total } = useInboxCounts(user?.id);
+  const { total, messages, notifications } = useInboxCounts(user?.id);
   const { t } = useLanguage();
   const here = pathname === INBOX_PATH;
 
@@ -50,7 +50,7 @@ export default function InboxButton({ className, showLabel = false }: { classNam
   }, []);
 
   const goInbox = () => {
-    const to = inboxPath(lastInboxTab());
+    const to = inboxPath(inboxIconTab(lastInboxTab(), messages, notifications));
     if (!leaveIsGuarded(to)) navigate(to); // SHO-046: a form with unsaved edits asks first
   };
   const name = t("inbox.title");
@@ -64,7 +64,8 @@ export default function InboxButton({ className, showLabel = false }: { classNam
       variant="ghost"
       size="iconCompact"
       // WCAG 2.5.3: the badge's visible count is part of the name ("Inbox, 3 unread").
-      aria-label={badge > 0 ? t("inbox.unread", { name, n: formatUnreadBadge(badge) }) : name}
+      // FTU-1705: when the tap opens Notifications because only notifications are unread, the name says so.
+      aria-label={badge > 0 ? t(messages === 0 ? "inbox.unreadNotifs" : "inbox.unread", { name, n: formatUnreadBadge(badge) }) : name}
       aria-current={here ? "page" : undefined}
       title={name}
       data-testid="top-bar-inbox"

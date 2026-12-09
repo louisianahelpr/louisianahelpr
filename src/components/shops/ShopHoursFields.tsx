@@ -1,12 +1,18 @@
 /**
  * Edit my shop's "Open days and hours" (moved out of ShopEditView.tsx unchanged, for componentSizeRatchet, fix queue
  * 12-03 Q2-06).
+ * V-464 (fix queue 12-03 Q3-26): someone who bakes at home has no storefront, and seven rows of time boxes (about 700px
+ * on a phone) made the form feel endless. Without "storefront" ticked the days fold to one line ("Monday to Friday,
+ * 9 AM to 5 PM") with a Change button. The days are still saved: they are the days an order can be ready
+ * (open_weekdays), so a shop with none can't take orders. A problem with the hours opens the rows.
  */
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { WEEKDAYS } from "./shopsUi";
+import { fmtTime } from "@/lib/shops/hours";
 import { OptionalMark } from "./OptionalMark";
 import { getLang, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -20,16 +26,55 @@ function weekdayName(t: (k: MsgKey) => string, i: number, midSentence = false): 
 }
 import { FieldError, type FieldErrors, type Form, invalidProps } from "./shopEditForm";
 
-export function ShopHoursFields({ hours, isNew, errors, onChange }: {
+/** V-464: the open days in one line, Monday first: runs of days with the same times, "Monday to Friday, 9 AM to 5 PM". */
+export function hoursSummary(t: (k: MsgKey, v?: Record<string, string | number>) => string, hours: Form["hours"]): string {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const runs: { days: number[]; opens: string; closes: string }[] = [];
+  let prevOpen = false;
+  for (const d of order) {
+    const h = hours[d];
+    if (!h.open) { prevOpen = false; continue; }
+    const last = runs[runs.length - 1];
+    if (prevOpen && last && last.opens === h.opens && last.closes === h.closes) last.days.push(d);
+    else runs.push({ days: [d], opens: h.opens, closes: h.closes });
+    prevOpen = true;
+  }
+  return runs.map((r) => {
+    const first = weekdayName(t, r.days[0]);
+    const days = r.days.length === 1 ? first
+      : r.days.length === 2 ? `${first}, ${weekdayName(t, r.days[1], true)}`
+      : t("sed.hoursDays", { from: first, to: weekdayName(t, r.days[r.days.length - 1], true) });
+    return `${days}, ${t("shb.hours.range", { opens: fmtTime(r.opens), closes: fmtTime(r.closes) })}`;
+  }).join("; ");
+}
+
+export function ShopHoursFields({ hours, isNew, storefront, errors, onChange }: {
   hours: Form["hours"];
   isNew: boolean;
+  /** V-464: "I have a storefront people can visit" is ticked, so the day rows show from the start. */
+  storefront: boolean;
   errors: FieldErrors;
   onChange: (hours: Form["hours"]) => void;
 }) {
   const { t } = useLanguage();
+  const [showDays, setShowDays] = useState(false);
+  const legend = <legend className="text-ds-13 font-medium">{t("sed.hours")} <OptionalMark /></legend>;
+  if (!storefront && !showDays && !errors.hours) {
+    const summary = hoursSummary(t, hours);
+    return (
+      <fieldset id="shop-hours" tabIndex={-1} className="space-y-1.5" data-testid="shop-hours-folded">
+        {legend}
+        <p className="text-ds-13" data-testid="shop-hours-summary">{summary || t("sed.hoursNoneSet")}</p>
+        <p className="text-ds-11 text-muted-foreground">{t("sed.hoursSummaryHint")}</p>
+        <Button type="button" variant="outline" size="sm" aria-expanded={false} onClick={() => setShowDays(true)}>
+          {t("sed.hoursChange")}
+        </Button>
+      </fieldset>
+    );
+  }
   return (
     <fieldset id="shop-hours" tabIndex={-1} className="space-y-2" {...invalidProps("hours", errors)}>
-      <legend className="text-ds-13 font-medium">{t("sed.hours")} <OptionalMark /></legend>
+      {legend}
       {isNew && <p className="text-ds-11 text-muted-foreground">{t("sed.hoursNew")}</p>}
       {WEEKDAYS.map((key, i) => {
         const h = hours[i];

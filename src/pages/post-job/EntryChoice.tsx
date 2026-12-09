@@ -251,6 +251,12 @@ export function EntryChoice({ form }: EntryChoiceProps) {
   const startHeader = (
     <div className="mb-3">
       <PostJobStepHeader screen="groups" question={t("postJob.groupsQ")} helper={t("postJob.groupsH")} barAtEveryWidth />
+      {/* FTU-0271 / V-117: a newcomer is told what this is, who does the work and how the money works before the grid.
+          FTU-0153: a guest hears up front that an account comes before it goes live, and what they typed is kept. */}
+      <p className="mt-2 font-sans text-ds-13 text-muted-foreground" data-post-job-how="">
+        {t("postJob.howItWorks")}
+        {form.isGuest ? ` ${t("postJob.guestNote")}` : ""}
+      </p>
     </div>
   );
   // JA-41: a group tap starts the form at that group's kinds (screen 2); a one-category group or a search

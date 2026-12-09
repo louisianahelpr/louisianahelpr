@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { ListRow } from "@/components/ui/ListRow";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
-import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import { PayoutHistoryEmpty } from "@/pages/profile/PayoutHistoryEmpty";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -32,8 +32,6 @@ import { moneyWord } from "@/components/profile/earningsTab/moneyWords";
  * caller's own ledgers (payoutDetail.ts): each job or sale it carried, any fee
  * owed it paid back, and the bank it went to.
  */
-
-const NO_PAYOUTS_YET = "No payouts yet. When Stripe sends money to your bank, it shows here.";
 
 interface PayoutLine {
   kind: string;
@@ -273,10 +271,8 @@ export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
         // The notice speaks only for "not hired yet" and is silent while setup is switched off for
         // everyone (owner 2026-10-25), so the tab says what it holds itself: alone, it rendered only
         // its title (ui-sweep BLANK_SCREEN, nightly-red #3491). Guard: payoutHistoryNotConnected.test.tsx.
-        <>
-          <PayoutSetupPausedNotice compact />
-          <p className="text-ds-13 px-1" style={quiet}>{moneyWord(NO_PAYOUTS_YET)}</p>
-        </>
+        // Fix queue 1203 V-369/V-370: one empty state that carries the not-hired-yet sentence itself.
+        <PayoutHistoryEmpty />
       ) : !stripeData?.connected ? (
         // Audit 11-30 #43: the empty state names the page AND opens it (it had no button).
         <div className="space-y-2">
@@ -286,7 +282,7 @@ export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
           </Button>
         </div>
       ) : payouts.length === 0 ? (
-        <p className="text-ds-13 px-1" style={quiet}>{moneyWord(NO_PAYOUTS_YET)}</p>
+        <PayoutHistoryEmpty />
       ) : (
         <div className="space-y-2">
           {payouts.map((p) => <PayoutRow key={p.id} p={p} onOpen={() => openPayout(p.id)} />)}

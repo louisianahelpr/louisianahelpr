@@ -75,28 +75,29 @@ export function CompareChip({ id, name, ids, toggle }: { id: string; name: strin
 
 type DistanceOf = (app: EnrichedApplication) => string | null;
 
-/** Payout setup is the Helpr's step at THEIR accept (20261003193541); a poster can always send the offer. */
-const PAYOUT_NOT_YET = "Not yet. You can still hire";
 const NONE = "—";
 
 /**
- * The compare sheet's rows (Jobs audit 11-21, G11). "Can be hired now: Payout setup not finished" sat over a Hire button
- * that works (a single job's Hire is an offer; the payout gate is at the Helpr's accept), so the row says what it is:
- * "Payout set up: Not yet. You can still hire". A row with nothing for anyone picked (Distance all dashes when no
+ * The compare sheet's rows (Jobs audit 11-21, G11). A row with nothing for anyone picked (Distance all dashes when no
  * distance is known, no notes) is left out instead of a line of dashes.
  */
-function compareRows(picked: EnrichedApplication[], { idOn, distanceOf }: { idOn: boolean; distanceOf: DistanceOf }) {
+// FTU-0252: the payout row is gone (the Helpr's own bank setup, meaningless to a poster; owner 2026-10-27: no payout
+// badges on applicant cards), and the phone sheet shows Jobs done like the desktop card.
+function compareRows(
+  picked: EnrichedApplication[],
+  { idOn, distanceOf, completedCount }: { idOn: boolean; distanceOf: DistanceOf; completedCount?: (a: EnrichedApplication) => number },
+) {
   const rows: { label: string; value: (a: EnrichedApplication) => string }[] = [
     { label: "Rating", value: (a) => ((a.reviewCount ?? 0) > 0 ? `${(a.avgRating ?? 0).toFixed(1)} from ${a.reviewCount}` : "No reviews yet") },
+    ...(completedCount ? [{ label: "Jobs done", value: (a: EnrichedApplication) => String(completedCount(a)) }] : []),
     { label: "ID checked", value: (a) => (a.profiles?.is_id_verified === true ? "Yes" : idOn ? "Not yet" : "No") },
-    { label: "Payout set up", value: (a) => (a.profiles?.is_payout_ready === true ? "Yes" : PAYOUT_NOT_YET) },
     { label: "Distance", value: (a) => distanceOf(a) ?? NONE },
     { label: "Their note", value: (a) => (a.message && !a.flagged_hidden ? `"${a.message}"` : NONE) },
   ];
   return rows.filter((r) => picked.some((a) => r.value(a) !== NONE));
 }
 
-/** The sticky bar once 2+ are picked, and the side-by-side sheet it opens. */
+/** The sticky bar from the first pick (FTU-0252: it says to pick one more), and the side-by-side sheet it opens. */
 export function CompareBar({
   apps,
   ids,
@@ -104,6 +105,7 @@ export function CompareBar({
   distanceOf,
   onHire,
   barClassName,
+  completedCount,
 }: {
   apps: EnrichedApplication[];
   ids: string[];
@@ -112,14 +114,16 @@ export function CompareBar({
   onHire: (app: EnrichedApplication) => void;
   /** Extra classes on the bar: the desktop table hides it where its side card shows (board 170). */
   barClassName?: string;
+  /** Each applicant's completed jobs (the desktop card's Jobs done row). */
+  completedCount?: (a: EnrichedApplication) => number;
 }) {
   const [open, setOpen] = useState(false);
   // "Not yet" promises a check; with the ID check off (owner 2026-10-23) it is a plain "No".
   const idOn = useIdentityCheckOnStore();
   const picked = ids.map((id) => apps.find((a) => a.id === id)).filter((a): a is EnrichedApplication => !!a);
-  if (picked.length < 2) return null;
+  if (picked.length < 1) return null;
   const name = (a: EnrichedApplication) => formatName(a.profiles?.full_name, "Helpr");
-  const rows = compareRows(picked, { idOn, distanceOf });
+  const rows = compareRows(picked, { idOn, distanceOf, completedCount });
   const hire = (a: EnrichedApplication) => {
     setOpen(false);
     clear();
@@ -128,8 +132,8 @@ export function CompareBar({
   return (
     <>
       <div className={`sticky bottom-safe-nav z-10 flex items-center justify-between gap-3 rounded-full border border-border bg-card px-4 py-2 shadow-[var(--card-shadow)] ${barClassName ?? ""}`} data-compare-bar="">
-        <span className="text-ds-14 font-semibold">{picked.length} selected</span>
-        <Button variant="primary" className="rounded-full" onClick={() => setOpen(true)}>Compare side by side</Button>
+        <span className="text-ds-14 font-semibold">{picked.length < 2 ? "1 selected · pick 1 more to compare" : `${picked.length} selected`}</span>
+        <Button variant="primary" className="rounded-full" disabled={picked.length < 2} onClick={() => setOpen(true)}>Compare side by side</Button>
       </div>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent

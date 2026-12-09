@@ -285,7 +285,8 @@ describe("the Spent half of the Money tab (Q1177)", () => {
     renderSpent();
     await waitFor(() => expect(text()).toMatch(/Total spent\s*\$0\.00\s*no jobs yet/));
     expect(screen.queryByText("Jobs you paid for")).toBeNull();
-    expect(screen.getByText(/Payment methods are managed securely through Stripe at checkout\./)).toBeTruthy();
+    // Q3-24 (FTU-0667): the note says cards are kept for the next checkout and removal is a Help message.
+    expect(screen.getByText(/Cards you pay with are kept by Stripe, our payment company, for your next checkout\./)).toBeTruthy();
   });
 });
 

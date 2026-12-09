@@ -145,7 +145,7 @@ describe("Q1-01 JOB-563: an admin can pay the Helpr on a stuck job", () => {
     const reviewed = { ...OPEN_FLAG, resolved_at: longAgo };
     const cases: [Record<string, unknown>, RegExp][] = [
       [{ status: "completed", payment_status: "payout_pending", poster_completed_at: longAgo }, /isn't in progress anymore/],
-      [{ helper_completed_at: longAgo }, /already marked this job done/],
+      [{ helper_completed_at: longAgo }, /already marked done, so it isn.t stuck/],
     ];
     for (const [over, msg] of cases) {
       resetSupabaseMock();
@@ -167,8 +167,8 @@ describe("Q1-01 JOB-563: an admin can pay the Helpr on a stuck job", () => {
   it("JOB-563: refuses a crew job, a job someone marked done, an open dispute and a job no longer in progress", async () => {
     const cases: [Record<string, unknown>, RegExp][] = [
       [{ is_group_job: true, helper_id: null, helpers_needed: 2 }, /crew job or has no Helpr/],
-      [{ helper_completed_at: longAgo }, /already marked this job done/],
-      [{ poster_completed_at: longAgo }, /already marked this job done/],
+      [{ helper_completed_at: longAgo }, /already marked done, so it isn.t stuck/],
+      [{ poster_completed_at: longAgo }, /already marked done, so it isn.t stuck/],
       [{ has_active_dispute: true }, /open dispute/],
       [{ status: "accepted" }, /isn't in progress anymore/],
     ];

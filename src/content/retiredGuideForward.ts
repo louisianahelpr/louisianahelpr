@@ -14,7 +14,7 @@ export const RETIRED_TO_SEARCH_PAGE: Readonly<Record<string, string>> = {
   "stocking-stuffers": "stocking-stuffers-under-10",
   "under-5": "stocking-stuffers-under-10",
   "under-10": "stocking-stuffers-under-10",
-  // Every gift under $15 on Her and Him (the coworkers page is exactly that list).
+  // Office-friendly gifts under $15 on Her and Him.
   "under-15": "gifts-for-coworkers-under-15",
   coworkers: "gifts-for-coworkers-under-15",
   "work-gifts": "gifts-for-coworkers-under-15",
@@ -22,7 +22,7 @@ export const RETIRED_TO_SEARCH_PAGE: Readonly<Record<string, string>> = {
   "elementary-teachers": "gifts-for-coworkers-under-15",
   "preschool-teachers": "gifts-for-coworkers-under-15",
   "high-school-teachers": "gifts-for-coworkers-under-15",
-  // Every gift under $25 on Her and Him.
+  // Office-friendly gifts under $25 on Her and Him.
   "under-25": "secret-santa-gifts-under-25",
   "secret-santa": "secret-santa-gifts-under-25",
   "white-elephant": "secret-santa-gifts-under-25",

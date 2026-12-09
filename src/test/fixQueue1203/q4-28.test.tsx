@@ -15,6 +15,7 @@
  * @mutate src/components/ui/ErrorState.tsx | const DEFAULT_BODY = "Try again. If it keeps happening, it’s on our end."; | const DEFAULT_BODY = "Tap Try again. If it sticks, our end is having a hiccup — not yours.";
  * @mutate src/components/marketing/FaqRow.tsx | .map((part) => ( | .slice(0, 1).concat(a).slice(1).map((part) => (
  * @mutate src/pages/info/HelpCenter.tsx | defaultOpen={n === targetedQuestion \|\| searching} | defaultOpen={n === targetedQuestion}
+ * @mutate src/pages/info/HelpCenter.tsx | links={answerLinks(anchor, item.a)} | links={answerLinks(anchor)}
  * @mutate src/components/policy/CollapsedPolicy.tsx | px-3 pt-2 pb-3 text-ds-13 | px-3 pt-2 pb-3 text-ds-11
  * @mutate src/components/SkeletonLoaders.tsx |         <JobCardSkeleton key={i} /> |         <div key={i} className="rounded-2xl h-[104px]" />
  * @mutate src/components/StrikeBanner.tsx |             <Link to="/account-banned" className= |             <Link to="/profile?tab=warnings" className=
@@ -47,7 +48,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { ErrorState } from "@/components/ui/ErrorState";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import FaqRow from "@/components/marketing/FaqRow";
-import { helpAnswerLinks } from "@/pages/info/helpCenter/helpAnswerLinks";
+import { helpAnswerTextLinks } from "@/pages/info/helpCenter/helpAnswerLinks";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
 import { FAQ_SECTIONS_ES } from "@/pages/info/helpCenter/helpCenterContentEs";
 import { enCore } from "@/lib/i18n/enCore";
@@ -291,7 +292,7 @@ describe("Q4-28: Help answers", () => {
     expect(a.split(/\n{2,}/).length).toBe(4);
     const dispute = FAQ_SECTIONS.flatMap((s) => s.items).find((i) => i.q === "What if there's a dispute?")!.a;
     expect(dispute.split(/\n{2,}/).length).toBe(3);
-    render(<MemoryRouter><FaqRow q="Q" a={"One.\n\nTwo."} defaultOpen links={helpAnswerLinks("Go to You › Settings › Account and security. Or contact support below.")} /></MemoryRouter>);
+    render(<MemoryRouter><FaqRow q="Q" a={"One.\n\nTwo."} defaultOpen links={helpAnswerTextLinks("Go to You › Settings › Account and security. Or contact support below.")} /></MemoryRouter>);
     expect(document.querySelectorAll("[data-faq-answer] p").length).toBe(2);
     expect(screen.getByRole("link", { name: "Account and security" })).toHaveAttribute("href", "/profile?tab=security");
     expect(screen.getByRole("link", { name: "Contact support" })).toHaveAttribute("href", "/support");
@@ -300,14 +301,14 @@ describe("Q4-28: Help answers", () => {
   it("FTU-1548: the Spanish answers split the same way and get the same links", () => {
     const fees = FAQ_SECTIONS_ES.flatMap((s) => s.items).find((i) => i.q === "¿Qué cobra Louisiana Helpr?")!.a;
     expect(fees.split(/\n{2,}/).length).toBe(4);
-    expect(helpAnswerLinks("Vaya a Perfil › Ajustes › Cuenta y seguridad.").map((l) => l.to)).toEqual(["/profile?tab=security"]);
-    expect(helpAnswerLinks("Abra Perfil › Dinero › Recibos y busque el cargo.").map((l) => l.to)).toEqual(["/profile?tab=receipts"]);
-    expect(helpAnswerLinks("No screen here.")).toEqual([]);
+    expect(helpAnswerTextLinks("Vaya a Perfil › Ajustes › Cuenta y seguridad.").map((l) => l.to)).toEqual(["/profile?tab=security"]);
+    expect(helpAnswerTextLinks("Abra Perfil › Dinero › Recibos y busque el cargo.").map((l) => l.to)).toEqual(["/profile?tab=receipts"]);
+    expect(helpAnswerTextLinks("No screen here.")).toEqual([]);
   });
 
   it("FTU-1548: while a search is on, the matching answers open (one tap less)", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../../pages/info/HelpCenter.tsx"), "utf8"));
     expect(src).toContain("defaultOpen={n === targetedQuestion || searching}");
-    expect(src).toContain("links={helpAnswerLinks(item.a)}");
+    expect(src).toContain("links={answerLinks(anchor, item.a)}");
   });
 });

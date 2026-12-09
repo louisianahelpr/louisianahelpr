@@ -18,4 +18,4 @@ export const PAYOUT_SETUP_PAUSED_COPY =
  * (supabase/functions/_shared/payoutSetupHire.ts; the guard
  * src/test/payoutSetupNeedsHire.test.ts keeps the two equal).
  */
-export const PAYOUT_SETUP_NEEDS_HIRE_COPY = "You'll set up payouts once you're hired or make your first sale.";
+export const PAYOUT_SETUP_NEEDS_HIRE_COPY = "When you're hired for a job or sell something, we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments.";

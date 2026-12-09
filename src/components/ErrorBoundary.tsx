@@ -1,6 +1,6 @@
 import React from "react";
 import { dropHomeShell } from "@/components/landing/homeShell";
-import { isConfirmedOffline } from "@/lib/connectivity";
+import { isConfirmedOffline, onReconnect } from "@/lib/connectivity";
 import { Button } from "@/components/ui/button";
 import { report } from "@/lib/errorLogger";
 import { currentScreen, USER_ERROR_SCREEN } from "@/lib/currentScreen";
@@ -57,10 +57,30 @@ const RETRY_WINDOW_MS = 30_000;
 class ErrorBoundary extends React.Component<Props, State> {
   /** FTU-1606: when Try again last cleared a crash on the routed card. */
   private lastReset: number | null = null;
+  /** FTU-1125: while the card shows, a confirmed offline turning online retries by itself. */
+  private stopReconnect: (() => void) | null = null;
 
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null };
+  }
+
+  private syncReconnect() {
+    const showing = this.state.hasError && !this.state.recovering;
+    if (showing && !this.stopReconnect) this.stopReconnect = onReconnect(this.handleReset);
+    else if (!showing && this.stopReconnect) {
+      this.stopReconnect();
+      this.stopReconnect = null;
+    }
+  }
+
+  componentDidMount() {
+    this.syncReconnect();
+  }
+
+  componentWillUnmount() {
+    this.stopReconnect?.();
+    this.stopReconnect = null;
   }
 
   static getDerivedStateFromError(error: Error): State {
@@ -109,6 +129,7 @@ class ErrorBoundary extends React.Component<Props, State> {
       this.lastReset = null;
       this.setState({ hasError: false, error: null, recovering: false, reloadInstead: false });
     }
+    this.syncReconnect();
   }
 
   handleReset = () => {

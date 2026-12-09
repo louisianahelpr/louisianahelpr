@@ -15,7 +15,7 @@
  * @mutate src/components/declutter/DeclutterOrderBits.tsx | <p className="font-medium text-foreground">{t("dbk.door")}</p> | <p className="font-medium text-foreground">Pickup at the door</p>
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx |     {t("dbk.remind")}</p>; |     We'll remind you 1 hour before.</p>;
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | onClick={() => setAsk("notDelivered")}>{t("dsd.notDelivered")}</Button>} | onClick={() => setAsk("notDelivered")}>It wasn't delivered</Button>}
- * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) }); |   const title = `You have ${Math.min(n, 3)} of 3 strikes.`;
+ * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n }); |   const title = n > 3 ? t("dsl.strike.many", { n }) : `You have ${n} of 3 strikes.`;
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | options={reasons.map(([r]) => ({ value: r, label: reasonWords(r) }))} /> | options={reasons.map(([r, words]) => ({ value: r, label: words }))} />
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | onClick={() => send.mutate()}>{t("dpf.send")}</Button> | onClick={() => send.mutate()}>Send</Button>
  */
@@ -134,7 +134,8 @@ describe("the buyer's checkout and order cards follow the member's language, at 
 
   it("the one-line strike count reads the dictionary (dsl.sw.strikesNow has its Spanish twin)", () => {
     const src = blankComments(readFileSync("src/components/declutter/DeclutterTabHeads.tsx", "utf8"));
-    expect(src).toContain('const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });');
+    // Q4-34 (DEC-506): past 3 the title says the real number (dsl.strike.many); up to 3 it is still dsl.sw.strikesNow.
+    expect(src).toContain('const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n });');
     expect(src).not.toMatch(/of 3 strikes/);
     expect(es["dsl.sw.strikesNow"]).toBe("Tiene {n} de 3 faltas.");
   });
@@ -148,7 +149,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
         <PickedUpSheet open onOpenChange={() => {}} who="the buyer" pending={false} onConfirm={() => {}} />
       </QueryClientProvider>,
     );
-    const english = ["Do you have it?", "ask the seller for a refund", "Something's not right", "I got it", "The seller didn't show?", "Hallie didn't pick up?",
+    const english = ["Do you have it?", "ask the seller for a refund", "Something's wrong with it", "I got it", "The seller didn't show?", "Hallie didn't pick up?",
       "we look at both sides", "Report it", "Did the buyer take it?", "Not yet", "Picked up"];
     sheets();
     let text = document.body.textContent ?? "";
@@ -161,7 +162,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
     sheets();
     text = document.body.textContent ?? "";
     for (const w of english) expect(text, w).not.toContain(w);
-    for (const w of ["¿Lo tiene?", "pedir que el vendedor le devuelva el dinero si algo está mal. Luego la venta es final y el vendedor recibe el pago", "Algo no está bien", "Lo recibí", "¿El vendedor no llegó?", "¿Hallie no lo recogió?", "revisamos las dos versiones", "Reportarlo", "¿Se lo llevó el comprador?"]) {
+    for (const w of ["¿Lo tiene?", "pedir que el vendedor le devuelva el dinero si algo está mal. Luego la venta es final y el vendedor recibe el pago", "Algo está mal con el artículo", "Lo recibí", "¿El vendedor no llegó?", "¿Hallie no lo recogió?", "revisamos las dos versiones", "Reportarlo", "¿Se lo llevó el comprador?"]) {
       expect(text, w).toContain(w);
     }
     // A role word never lands after "a" or "de" as "a el" / "de el".

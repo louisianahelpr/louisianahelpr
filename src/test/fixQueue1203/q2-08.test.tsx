@@ -4,6 +4,7 @@
  *   SHO-196: a service reads as a service (its day, its note, how it finishes; a visit where nobody was home).
  *   SHO-197: the order sheet, its item sheet and the Shops words they draw speak Spanish; English is word for word the same.
  *   SHO-200: one line under the greyed-out send button says what is still missing.
+ *   SHO-511 (buy-path slices): the cancel dialogs, the handover step on an order card and the shop chat speak Spanish.
  *
  * @mutate src/components/shops/ShopOrderSheet.tsx | {refundLine && <p className="text-ds-11 font-semibold" | {false && <p className="text-ds-11 font-semibold"
  * @mutate src/components/shops/shopOrderSheetWords.ts |   if (now.getTime() >= cutoff) { |   if (false) {
@@ -17,12 +18,19 @@
  * @mutate src/components/shops/shopOrderSheetWords.ts |     if (o.needsHelprPrice) return tr("sho.need.helprPrice"); |
  * @mutate src/components/shops/shopOrderSheetWords.ts |     if (o.atHome && !o.workAddressOk) return tr("sho.need.workAddress"); |
  * @mutate src/lib/shops/shopWords.ts |   return wordInLang(shopWordKey(english), english); |   return english;
- * @mutate src/lib/shops/errors.ts |     const words = wordInLang(`she.${code}`, text); |     const words = text;
+ * @mutate src/lib/shops/errors.ts |     const words = wordInLang(`she.${code}`, text, code === |     const words = ((_k: string, english: string, _v: unknown) => english)(`she.${code}`, text, code ===
  * @mutate src/lib/i18n/es.ts |   ...esShopWords, |
  * @mutate src/components/shops/ShopOrderCancel.tsx |   if (!q.can_cancel) return tr("sho.cx.cannot"); |   if (!q.can_cancel) return "This order can't be cancelled any more.";
  * @mutate src/components/shops/ShopOrderCancel.tsx | title={tr("sho.cx.title")} | title="Cancel this order?"
  * @mutate src/components/shops/ShopOrderCancel.tsx | placeholder={t("sho.cx.reasonPh")} | placeholder="Our oven broke"
  * @mutate src/lib/shops/preorders.ts |   return wordInLang("shw.pre.cancelBack", `You get everything you paid back: ${formatCents(back)}. The shop is told.`, { amount: formatCents(back) }); |   return `You get everything you paid back: ${formatCents(back)}. The shop is told.`;
+ * @mutate src/components/shops/ShopHandoverActions.tsx | title={service ? tr("sho.ho.workDoneQ") : tr("sho.ho.gotOrderQ")} | title={service ? "Is the work done?" : "Got your order?"}
+ * @mutate src/components/shops/ShopHandoverActions.tsx | {tr("sho.ho.restOwed")} | Waiting for the buyer to pay the rest.
+ * @mutate src/lib/shops/handoverWords.ts |   buyerGotIt: wordInLang("sho.ho.goods.buyerGotIt", "I got it"), |   buyerGotIt: "I got it",
+ * @mutate src/lib/shops/handoverWords.ts | return order.handover_mode === "porch" ? wordInLang("sho.ho.introPorch", "Left out for pickup.") | return order.handover_mode === "porch" ? "Left out for pickup."
+ * @mutate src/components/shops/ShopTalk.tsx | {t.side === "buyer" ? tr("msg.shop.privacyBuyer") : tr("msg.shop.privacyShop")} | Only you and the shop can read this.
+ * @mutate src/components/shops/ShopTalk.tsx | <SheetSecondaryAction onClick={onClose}>{tr("msg.shop.close")}</SheetSecondaryAction> | <SheetSecondaryAction onClick={onClose}>Close</SheetSecondaryAction>
+ * @mutate src/components/shops/ShopTalk.tsx | if (!t.shop_off) return tr("msg.shop.closedRead"); | if (!t.shop_off) return "This chat is closed. You can still read it.";
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -49,8 +57,19 @@ vi.mock("@/lib/shops/orders", async (orig) => ({ ...(await orig<typeof import("@
 vi.mock("@/lib/shops/variants", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/variants")>()), fetchItemOptions: async () => new Map() }));
 const preorders = vi.hoisted(() => ({ cancelPreorder: vi.fn() }));
 vi.mock("@/lib/shops/preorders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/preorders")>()), fetchItemPreorders: async () => new Map(), ...preorders }));
+const hv = vi.hoisted(() => ({ row: null as null | Record<string, unknown>, confirmPickup: vi.fn() }));
 vi.mock("@/lib/shops/handover", async (orig) => ({
-  ...(await orig<typeof import("@/lib/shops/handover")>()), fetchHandoverMode: async () => "porch", fetchHandovers: async () => new Map(),
+  ...(await orig<typeof import("@/lib/shops/handover")>()), fetchHandoverMode: async () => "porch",
+  fetchHandovers: async (ids: string[]) => new Map(hv.row ? ids.map((id) => [id, hv.row]) : []), confirmPickup: hv.confirmPickup,
+}));
+const TALK = "11111111-1111-4111-8111-111111111111";
+const talkView = vi.hoisted(() => ({ current: null as null | Record<string, unknown>, rows: [] as unknown[] }));
+vi.mock("@/lib/shops/talk", () => ({
+  MY_SHOP_TALKS_KEY: ["shops", "my-talks"],
+  fetchMyShopTalks: async () => talkView.rows,
+  openShopTalk: vi.fn(), openShopOrderTalk: vi.fn(), openShopRequestTalk: vi.fn(), sendShopTalkMessage: vi.fn(), blockShopTalkOther: vi.fn(),
+  fetchShopTalk: async () => talkView.current,
+  markShopTalkRead: async () => undefined,
 }));
 vi.mock("@/lib/shops/delivery", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/delivery")>()),
@@ -79,6 +98,11 @@ import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/langu
 import { enShopOrders } from "@/lib/i18n/enShopOrders";
 import { esShopOrders } from "@/lib/i18n/esShopOrders";
 import { toast } from "sonner";
+import { ShopHandoverActions } from "@/components/shops/ShopHandoverActions";
+import { ShopOrderMessageButton, ShopTalkFromLink, ShopTalksCard, closedChatText } from "@/components/shops/ShopTalk";
+import { enMessages } from "@/lib/i18n/enMessages";
+import { esMessages } from "@/lib/i18n/esMessages";
+import { Route, Routes } from "react-router-dom";
 
 const EN: Record<string, string> = enShopWords;
 const ES: Record<string, string> = esShopWords;
@@ -425,5 +449,191 @@ describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
       expect(ES_O[k], k).not.toBe(EN_O[k]);
     }
     expect(ES["shw.pre.cancelBack"]).toBeTruthy();
+  });
+});
+
+describe("SHO-511: the handover step on an order card in Spanish (buy path)", () => {
+  // Letter-aware edges: "reportó" is Spanish, not the English "report".
+  const ENGLISH = /(?<!\p{L})(the|your|you|order|pick|picked|pickup|day|ready|photo|card|shop|buyer|paid|got|get|done|mark|marked|handed|over|report|reported|problem|work|rest|preorder|not|now|with|until|tap|add|remove|happened|nobody|wrong)(?!\p{L})/iu;
+  const readAll = (root: ParentNode) => [
+    ...[...root.querySelectorAll("*")].flatMap((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? "")),
+    ...[...root.querySelectorAll("[aria-label],[placeholder],[alt]")].flatMap((el) => ["aria-label", "placeholder", "alt"].map((a) => el.getAttribute(a) ?? "")),
+  ].filter((x) => ENGLISH.test(x));
+  const order = (over: Record<string, unknown> = {}, line: Record<string, unknown> = { kind: "made" }) => ({
+    id: "o1", status: "accepted", ready_date: "2026-10-10", captured_at: "2026-10-09T10:00:00Z", handed_over_at: null, closed_at: null,
+    preorder_item_id: null, handover_mode: "in_person", fulfillment: "pickup", helpr_unfilled_at: null, payment_plan: "full",
+    total_cents: 4000, shop_order_lines: [{ id: "l1", title: "x", quantity: 1, ...line }], ...over,
+  }) as unknown as ShopOrder;
+  const row = (over: Record<string, unknown> = {}) => ({ ready_at: null, ready_photo_path: null, confirmed_at: null, confirmed_how: null, problem_at: null, shop_confirmed_at: null, ...over });
+  const show = async (o: ShopOrder, side: "buyer" | "shop", testId = "shop-handover-actions") => {
+    wrap(<ShopHandoverActions order={o} side={side} userId="u1" />);
+    return screen.findByTestId(testId);
+  };
+  afterEach(() => { hv.row = null; hv.confirmPickup.mockReset(); });
+
+  it("SHO-511: the buyer's step, goods and service, its dialogs and its toast", async () => {
+    await spanish();
+    hv.row = row({ ready_at: "2026-10-09T12:00:00Z", ready_photo_path: "p/x.jpg", shop_confirmed_at: "2026-10-10T12:00:00Z" });
+    const box = await show(order(), "buyer");
+    await vi.waitFor(() => expect(box.textContent).toMatch(/^Se recoge en persona\. La tienda lo marcó como listo\. La tienda dice que usted ya lo tiene/));
+    expect(screen.getByRole("button", { name: "Ver la foto de la tienda" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "No lo recibí" }));
+    expect(await screen.findByText("¿No recibió su pedido?")).toBeTruthy();
+    expect(screen.getByPlaceholderText("No había nadie cuando fui a recoger")).toBeTruthy();
+    expect(screen.getByText("Agregar una foto (opcional)")).toBeTruthy();
+    expect(readAll(document.body)).toEqual([]);
+    cleanup();
+
+    hv.row = row();
+    hv.confirmPickup.mockResolvedValue(undefined);
+    await show(order({}, { kind: "service" }), "buyer");
+    fireEvent.click(await screen.findByRole("button", { name: "Ya está hecho" }));
+    expect(await screen.findByText("¿Ya está hecho el trabajo?")).toBeTruthy();
+    expect(readAll(document.body)).toEqual([]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Ya está hecho" }).slice(-1)[0]);
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith("Gracias. El pedido está terminado."));
+    cleanup();
+
+    hv.row = row();
+    const porch = await show(order({ handover_mode: "porch" }), "buyer");
+    await vi.waitFor(() => expect(screen.getByTestId("shop-handover-safety").textContent).toMatch(/^Si la tienda no ha subido su foto de listo/));
+    expect(porch.textContent).toMatch(/^Se deja afuera para recoger/);
+    expect(readAll(document.body)).toEqual([]);
+    cleanup();
+
+    hv.row = row({ problem_at: "2026-10-11T00:00:00Z" });
+    expect((await show(order(), "buyer", "shop-handover-problem")).textContent).toMatch(/^Usted reportó un problema/);
+    expect(readAll(document.body)).toEqual([]);
+  });
+
+  it("SHO-511: the shop's step: left out, in person, service, too early, rest owed, problem", async () => {
+    await spanish();
+    hv.row = row();
+    await show(order({ handover_mode: "porch" }), "shop");
+    expect(await screen.findByRole("button", { name: "Tomar la foto y marcar como listo" })).toBeTruthy();
+    expect(screen.getByTestId("shop-handover-wait").textContent).toMatch(/^El comprador toca "Ya lo tengo"/);
+    expect(readAll(document.body)).toEqual([]);
+    cleanup();
+
+    hv.row = row({ ready_at: "2026-10-09T12:00:00Z" });
+    await show(order(), "shop");
+    fireEvent.click(await screen.findByTestId("shop-handed-over"));
+    expect(await screen.findByText("¿Ya lo entregó?")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Entregado" }).length).toBeGreaterThan(0);
+    expect(readAll(document.body)).toEqual([]);
+    cleanup();
+
+    hv.row = row();
+    await show(order({}, { kind: "service" }), "shop");
+    fireEvent.click(await screen.findByRole("button", { name: "Marcar como terminado" }));
+    expect(await screen.findByText("¿Marcar como terminado?")).toBeTruthy();
+    expect(readAll(document.body)).toEqual([]);
+    cleanup();
+
+    hv.row = row();
+    await show(order({ ready_date: "2026-10-25" }), "shop");
+    expect((await screen.findByTestId("shop-preorder-ready-from")).textContent).toMatch(/^Puede marcarlo como listo desde el 24 oct/);
+    expect(readAll(document.body)).toEqual([]);
+    cleanup();
+
+    hv.row = row();
+    await show(order({ payment_plan: "deposit_50", balance_cents: 2000, balance_captured_at: null, balance_failed_at: "2026-10-09T00:00:00Z" }), "shop");
+    expect((await screen.findByTestId("shop-handover-rest-owed")).textContent).toMatch(/^Esperando a que el comprador pague el resto/);
+    cleanup();
+
+    hv.row = row({ problem_at: "2026-10-11T00:00:00Z" });
+    expect((await show(order(), "shop", "shop-handover-problem")).textContent).toMatch(/^El comprador reportó un problema/);
+    expect(readAll(document.body)).toEqual([]);
+  });
+
+  it("SHO-511: English is word for word the same, and every handover key has its Spanish", async () => {
+    hv.row = row({ ready_at: "2026-10-09T12:00:00Z", shop_confirmed_at: "2026-10-10T12:00:00Z" });
+    const box = await show(order(), "buyer");
+    await vi.waitFor(() => expect(box.textContent).toMatch(/^Pick up in person\. The shop marked it ready\. The shop says you have it\. If you didn't get it, tell us within 48 hours\./));
+    expect(screen.getByRole("button", { name: "I got it" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "I didn't get it" })).toBeTruthy();
+    cleanup();
+    hv.row = row();
+    await show(order({ handover_mode: "porch" }), "shop");
+    expect(await screen.findByRole("button", { name: "Take photo and mark ready" })).toBeTruthy();
+    expect(screen.getByTestId("shop-handover-wait").textContent).toBe("The buyer taps \"I got it\". With your photo in, you're paid 48 hours after the photo (or after the ready day starts, if that is later) unless the buyer reports a problem.");
+    const EN_O: Record<string, string> = enShopOrders;
+    const ES_O: Record<string, string> = esShopOrders;
+    const keys = Object.keys(EN_O).filter((k) => k.startsWith("sho.ho."));
+    expect(keys.length).toBeGreaterThan(55);
+    for (const k of keys) {
+      expect(ES_O[k], k).toBeTruthy();
+      expect(ES_O[k], k).not.toBe(EN_O[k]);
+      expect(ES_O[k].match(/\{\w+\}/g) ?? [], k).toEqual(EN_O[k].match(/\{\w+\}/g) ?? []);
+    }
+  });
+});
+
+describe("SHO-511: the shop chat in Spanish (buy path)", () => {
+  // "chat" is a Spanish word too, so it is not on the list; letter-aware edges as above.
+  const ENGLISH = /(?<!\p{L})(the|your|you|message|messages|shop|shopper|buyer|loading|send|sending|close|closed|report|read|only|keep|phone|emails?|payment|yet|ask|item|order|when|options)(?!\p{L})/iu;
+  const readAll = (root: ParentNode) => [
+    ...[...root.querySelectorAll("*")].flatMap((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? "")),
+    ...[...root.querySelectorAll("[aria-label],[placeholder]")].flatMap((el) => ["aria-label", "placeholder"].map((a) => el.getAttribute(a) ?? "")),
+  ].filter((x) => ENGLISH.test(x));
+  const mountAt = (ui: ReactNode, entry: string) => render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[entry]}><Routes><Route path="*" element={ui} /></Routes></MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const msg = (id: string, mine: boolean, body: string) => ({ id, mine, body, created_at: "2026-10-19T14:00:00Z" });
+  afterEach(() => { talkView.current = null; talkView.rows = []; });
+
+  it("SHO-511: the buyer's open chat, the shop's closed chat, the owner's card and the order card buttons", async () => {
+    await spanish();
+    talkView.current = { talk_id: TALK, shop_id: "s1", side: "buyer", other_label: "Panadería Mae", open: true, messages: [msg("m1", false, "Hola"), msg("m2", true, "Gracias")] };
+    mountAt(<ShopTalkFromLink />, `/shops/s1?talk=${TALK}`);
+    expect(await screen.findByText("Escribirle a Panadería Mae")).toBeTruthy();
+    expect(screen.getByText(/^Solo usted y la tienda pueden leer esto/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reportar este mensaje de Panadería Mae" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Enviar" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Cerrar" }).length).toBeGreaterThan(0);
+    expect(readAll(document.body)).toEqual([]);
+    cleanup();
+
+    talkView.current = { talk_id: TALK, shop_id: "s1", side: "shop", other_label: "Ana", open: false, shop_off: true, messages: [] };
+    mountAt(<ShopTalkFromLink />, `/shops/s1?talk=${TALK}`);
+    expect(await screen.findByText(/^Su tienda no se está mostrando en Helpr ahora/)).toBeTruthy();
+    expect(screen.getByText(/^Solo usted y este cliente pueden leer esto/)).toBeTruthy();
+    expect(readAll(document.body)).toEqual([]);
+    cleanup();
+
+    talkView.current = { talk_id: TALK, shop_id: "s1", side: "buyer", other_label: "Panadería Mae", open: true, messages: [] };
+    mountAt(<ShopTalkFromLink />, `/shops/s1?talk=${TALK}`);
+    expect(await screen.findByText(/^Todavía no hay mensajes\. Pregunte por un artículo/)).toBeTruthy();
+    expect(readAll(document.body)).toEqual([]);
+    cleanup();
+
+    mountAt(<><ShopTalksCard /><ShopOrderMessageButton orderId="o1" side="buyer" /><ShopOrderMessageButton orderId="o1" side="shop" /></>, "/shops/mine");
+    expect(await screen.findByText("Cuando un cliente le escriba a su tienda, el chat sale aquí.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Mensajes" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Escribirle a la tienda" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Escribirle al comprador" })).toBeTruthy();
+    expect(readAll(document.body)).toEqual([]);
+  });
+
+  it("SHO-511: the chat's English is word for word the same, and every new chat key has its Spanish", async () => {
+    talkView.current = { talk_id: TALK, shop_id: "s1", side: "buyer", other_label: "Mae", open: true, messages: [msg("m1", false, "Hi")] };
+    mountAt(<ShopTalkFromLink />, `/shops/s1?talk=${TALK}`);
+    expect(await screen.findByText("Message Mae")).toBeTruthy();
+    expect(screen.getByText("Only you and the shop can read this. Keep phone numbers, emails and payment out of the chat.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Report this message from Mae" })).toBeTruthy();
+    expect(closedChatText({ side: "buyer", shop_off: true })).toBe("This shop isn't on Helpr right now, so the chat is closed. You can still read it.");
+    const EN_M: Record<string, string> = enMessages;
+    const ES_M: Record<string, string> = esMessages;
+    const keys = ["closedRead", "closedShopOff", "closedMineOff", "messageBtn", "messageShop", "messageBuyer", "cardTitle", "loadFailed", "loading",
+      "ownerEmpty", "titleTo", "newFrom", "chatFailed", "privacyBuyer", "privacyShop", "listLabel", "emptyBuyerSide", "you", "reportFrom", "report",
+      "boxLabel", "close", "sending", "send"].map((k) => `msg.shop.${k}`);
+    for (const k of keys) {
+      expect(EN_M[k], k).toBeTruthy();
+      expect(ES_M[k], k).toBeTruthy();
+      expect(ES_M[k], k).not.toBe(EN_M[k]);
+      expect(ES_M[k].match(/\{\w+\}/g) ?? [], k).toEqual(EN_M[k].match(/\{\w+\}/g) ?? []);
+    }
   });
 });

@@ -144,6 +144,34 @@ if (path.startsWith("/declutter/item/")) {
   import("@/pages/info/holidays/HolidayHub").catch(() => {
     /* App.tsx's lazy import of the same module owns the failure */
   });
+} else if (path === "/fees") {
+  // Exec review 12-07 E2: /fees, /safety, /support, /helprs and the 404 page drew the blank route fallback (a white
+  // screen, 0.2-1.4 s on the live site, cold, unthrottled) while their chunk waited for App.tsx. They start here, beside
+  // the app, and App.tsx takes the module at once (COLD_ROUTE_PAGES), so the first render is the page.
+  import("@/pages/info/Fees").catch(() => {
+    /* App.tsx's lazy import of the same module owns the failure */
+  });
+} else if (path === "/safety") {
+  import("@/pages/info/Safety").catch(() => {
+    /* App.tsx's lazy import of the same module owns the failure */
+  });
+} else if (path === "/support") {
+  import("@/pages/info/Support").catch(() => {
+    /* App.tsx's lazy import of the same module owns the failure */
+  });
+} else if (path === "/helprs") {
+  // A guest's page too (ProtectedRoute allowGuest), so the gate starts with it.
+  import("@/components/ProtectedRoute").catch(() => {
+    /* App.tsx's lazy import of the same module owns the failure */
+  });
+  import("@/pages/helprs/FindHelprs").catch(() => {
+    /* App.tsx's lazy import of the same module owns the failure */
+  });
+} else if (document.querySelector("#root[data-lh-404]")) {
+  // An unknown address: api/share.ts marks its #root (notFoundPage), since no path pattern can name it.
+  import("@/pages/info/NotFound").catch(() => {
+    /* App.tsx's lazy import of the same module owns the failure */
+  });
 }
 for (const link of document.querySelectorAll('link[rel="modulepreload"]')) {
   if (!before.has(link)) link.setAttribute("data-lh-page-preload", "");

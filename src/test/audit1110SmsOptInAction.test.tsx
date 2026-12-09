@@ -3,7 +3,8 @@
  * way in. Three short steps and one "Turn on text alerts" button (log in, then straight to Profile > Notifications)
  * now come first; the Twilio-reviewed text below is unchanged (src/test/staticPagesRawHtml.test.ts guards it).
  *
- * @mutate src/pages/info/SmsOptInBody.tsx |           <Link to={SMS_OPT_IN_ACTION_HREF}>Turn on text alerts</Link> |           <Link to="/login">Turn on text alerts</Link>
+ * V-651 (audit 12-03): for a signed-out reader the button says "Log in to turn on text alerts".
+ * @mutate src/pages/info/SmsOptInBody.tsx |               <Link to={SMS_OPT_IN_ACTION_HREF}>{w("pub.sms.loginButton", "Log in to turn on text alerts")}</Link> |               <Link to="/login">{w("pub.sms.loginButton", "Log in to turn on text alerts")}</Link>
  * @mutate src/pages/info/SmsOptInBody.tsx |         <h2 id="sms-opt-in-steps" className="font-display text-ds-20 font-semibold">Three steps</h2> |         <p>Three steps</p>
  */
 import { describe, expect, it } from "vitest";
@@ -14,7 +15,7 @@ import { SMS_OPT_IN_ACTION_HREF, SmsOptInBody } from "@/pages/info/SmsOptInBody"
 describe("F417: /sms-opt-in leads with the steps and the one action", () => {
   it("the button logs the reader in and lands on the Text alerts box; the steps are a headed list above the legal text", () => {
     render(<MemoryRouter><SmsOptInBody /></MemoryRouter>);
-    const button = screen.getByRole("link", { name: "Turn on text alerts" });
+    const button = screen.getByRole("link", { name: "Log in to turn on text alerts" });
     expect(button.getAttribute("href")).toBe("/login?redirect=%2Fprofile%3Ftab%3Dnotifications");
     expect(SMS_OPT_IN_ACTION_HREF).toBe("/login?redirect=%2Fprofile%3Ftab%3Dnotifications");
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);

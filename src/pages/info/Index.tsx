@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import PublicLayout from "@/components/marketing/PublicLayout";
@@ -12,11 +12,20 @@ import { useScrollFadeUp } from "@/hooks/useScrollFadeUp";
 // redirect path; load that hook lazily so web visitors never download
 // Supabase before paint.
 const NativeRedirect = lazy(() => import("@/components/NativeRedirect"));
+// V-052 (fix queue 12-3 Q3-04): the 25 Days strip under the hero, Dec 1-25 only; its own chunk, off the first paint.
+// Optional: a failed load draws nothing, never the landing's error screen.
+const GiftGuidesPromo = optionalLazy(() => import("@/components/GiftGuidesPromo"), "GiftGuidesPromo");
 
 import HeroSection from "@/components/landing/HeroSection";
 import { LandingBrowseSwitch } from "@/components/landing/LandingBrowseSwitch";
 import HowItWorksSection from "@/components/landing/HowItWorksSection";
 import { SectionsShowcase, TrustAndJoin } from "@/components/landing/SectionsShowcase";
+import { LANDING_FAQ } from "@/components/landing/landingFaq";
+import { giveawayLandingShows } from "@/components/giftGuidesPromoGate";
+import { optionalLazy } from "@/lib/optionalLazy";
+
+/** FTU-0047: the visible newcomer questions, in their own chunk (below the fold, off the first paint). */
+const LandingQuestions = optionalLazy(() => import("@/components/landing/LandingQuestions"), "LandingQuestions");
 
 const SITE_URL = "https://www.louisianahelpr.com";
 
@@ -44,39 +53,16 @@ const webAppSchema = {
   areaServed: { "@type": "State", name: "Louisiana" },
 };
 
+// FTU-0047: the same three questions the page shows (LandingQuestions, from LANDING_FAQ), never markup-only.
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "What is Helpr?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Helpr is Louisiana's local marketplace: hire neighbors for everyday jobs like yard work, moving and errands, find work nearby, or buy and sell used items on Declutter, all with one account.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Where does Helpr operate?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Helpr is open across Louisiana and busiest today in New Iberia and the towns around it.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "How much does it cost to use Helpr?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Browsing Helpr is free. You pay when you hire a Helpr or buy an item, and you see the full price before you pay.",
-      },
-    },
-  ],
+  mainEntity: LANDING_FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
 const Index = () => {
   const isNative = typeof window !== "undefined" && Capacitor.isNativePlatform();
+  const [giveawayShows] = useState(() => !isNative && giveawayLandingShows());
   const location = useLocation();
 
   // Stagger fade-up on every `.observe-fade-up` element as it scrolls into
@@ -143,9 +129,24 @@ const Index = () => {
           the newest Declutter items (loaded only near the screen). /#declutter scrolls to the Declutter grid. */}
       <LandingBrowseSwitch />
 
+      {/* V-052 (Q3-04): visitors from the 25 Days posts get a way to the giveaway, right after the newest jobs and items under the hero
+          (the first screen stays the headline, subhead and search). The slot is held at the strip's height while its chunk loads. */}
+      {giveawayShows && (
+        <div data-landing-giveaway="" className="px-5 sm:px-8 lg:px-12" style={{ background: "var(--lp-ground)" }}>
+          {/* Closed with its X, the strip draws nothing and this empty row takes no room. */}
+          <div className="mx-auto mt-6 w-full max-w-6xl empty:hidden">
+            <Suspense fallback={<div aria-hidden data-giveaway-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="landing" kind="giveaway" /></Suspense>
+          </div>
+        </div>
+      )}
+
       <SectionsShowcase />
 
       <HowItWorksSection />
+
+      <Suspense fallback={null}>
+        <LandingQuestions />
+      </Suspense>
 
       <TrustAndJoin />
     </PublicLayout>

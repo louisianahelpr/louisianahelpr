@@ -9,6 +9,7 @@ import {
   isRecoveryReloadInFlight,
 } from "@/lib/chunkReload";
 import { ChunkRecoveringState } from "@/components/ChunkRecoveringState";
+import { onReconnect } from "@/lib/connectivity";
 import { report } from "@/lib/errorLogger";
 import { currentScreen, USER_ERROR_SCREEN } from "@/lib/currentScreen";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -70,6 +71,35 @@ class SectionErrorBoundary extends React.Component<
   State
 > {
   state: State = { hasError: false, error: null, resetCount: 0 };
+  /** FTU-1125: while the card shows, a confirmed offline turning online retries by itself. */
+  private stopReconnect: (() => void) | null = null;
+
+  private syncReconnect() {
+    const showing = this.state.hasError && !this.state.recovering;
+    if (showing && !this.stopReconnect) this.stopReconnect = onReconnect(this.retryOnReconnect);
+    else if (!showing && this.stopReconnect) {
+      this.stopReconnect();
+      this.stopReconnect = null;
+    }
+  }
+
+  private retryOnReconnect = () => {
+    if (isChunkLoadError(this.state.error)) void hardReloadBypassCache();
+    else this.handleReset();
+  };
+
+  componentDidMount() {
+    this.syncReconnect();
+  }
+
+  componentDidUpdate() {
+    this.syncReconnect();
+  }
+
+  componentWillUnmount() {
+    this.stopReconnect?.();
+    this.stopReconnect = null;
+  }
 
   static getDerivedStateFromError(error: Error): Partial<State> {
     return { hasError: true, error, recovering: isRecoveryReloadInFlight() };

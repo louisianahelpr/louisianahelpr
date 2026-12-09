@@ -13,7 +13,14 @@
  * the REAL chunkReload module.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
+import { resetConnectivityForTests, setConnectivity } from "@/lib/connectivity";
+
+/** FTU-1125: offline as connectivity.ts confirms it, with a probe that answers what the browser says (no network). */
+const confirmOffline = () => {
+  resetConnectivityForTests(async () => navigator.onLine);
+  setConnectivity(false);
+};
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const report = vi.fn();
@@ -50,6 +57,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // Unmount first: a card still on screen would retry when the reset below flips the state back online.
+  cleanup();
+  resetConnectivityForTests();
   __resetChunkReloadForTests();
   vi.restoreAllMocks();
   Object.defineProperty(window, "location", { value: originalLocation, configurable: true, writable: true });
@@ -170,6 +180,7 @@ describe("RouteErrorBoundary while a recovery reload is in flight", () => {
   // The two ways recovery declines to start:
   it("does not arm the flag when recovery declines to start — offline", () => {
     const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    confirmOffline(); // FTU-1125: recovery gives up only on a CONFIRMED offline
     expect(recoverFromChunkError()).toBe(false);
     expect(isRecoveryReloadInFlight()).toBe(false);
 
@@ -178,7 +189,7 @@ describe("RouteErrorBoundary while a recovery reload is in flight", () => {
     renderRoute();
     onLine.mockRestore();
     // Offline changes the wording, not the fact that this is a reported failure.
-    expect(screen.getByText(/We couldn’t load this page|You're offline/)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load this page|You’re offline/)).toBeTruthy();
     expect(report).toHaveBeenCalledTimes(1);
   });
 

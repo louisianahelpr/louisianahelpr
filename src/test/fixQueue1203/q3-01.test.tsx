@@ -6,13 +6,21 @@
  * @mutate src/pages/auth/Login.tsx | returningHere \|\| timedOut ? t("login.welcome") | true ? t("login.welcome")
  * @mutate src/pages/auth/ResetPassword.tsx | if (noLink && !ready | if (false && !ready
  * @mutate src/components/auth/PasswordRuleList.tsx | <ul className="flex flex-col gap-y-1" | <ul className="flex flex-wrap gap-x-3 gap-y-1"
+ * Guest Jobs (/browse signed out; built on the train by first launch 12-03, confirmed and tagged here):
+ * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} />\n |
+ * @mutate src/pages/home/DashboardGuest.tsx | {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job" | {appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/signup"
+ * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
+ * @mutate src/components/sections/GuestListEnd.tsx |   return listed > 0 && readCount < GUEST_JOBS_LIMIT; |   return false;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { readFileSync } from "node:fs";
+import { blankComments } from "../helpers/blankNonCode";
 
+vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: new Set(["declutter"]), settled: true, failed: false }) }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 vi.mock("@/components/auth/TurnstileField", () => ({ TurnstileField: () => null }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -33,6 +41,8 @@ import { enFrontDoor } from "@/lib/i18n/enFrontDoor";
 import { es } from "@/lib/i18n/es";
 import { HAD_SESSION_KEY } from "@/lib/hadSession";
 import { setLang } from "@/lib/i18n/language";
+import { GuestIntroLines } from "@/components/sections/GuestIntroLines";
+import { GuestListEnd } from "@/components/sections/GuestListEnd";
 
 const at = (ui: ReactNode, path: string) =>
   render(
@@ -126,5 +136,41 @@ describe("Q3-01 front door", () => {
       expect(es[k], k).toBeTruthy();
       expect(es[k], k).not.toBe(en[k]);
     }
+  });
+});
+
+describe("Q3-01 guest Jobs (/browse signed out)", () => {
+  const code = (p: string) => blankComments(readFileSync(p, "utf8"));
+  const guestFilters = (n: number) =>
+    ({
+      filteredJobs: Array.from({ length: n }, (_, i) => ({ id: `j${i}` })),
+      nearbyApplied: false,
+      nearbyMiles: null,
+      activeFilterCount: 0,
+      hasFilters: false,
+      setLocationFilter: () => {},
+    }) as unknown as Parameters<typeof GuestListEnd>[0]["filters"];
+
+  it("FTU-0139 FTU-1733 V-092: the list opens on what the site is and what a job's price means (phone and desktop)", () => {
+    const guest = code("src/pages/home/DashboardGuest.tsx");
+    expect(guest).toContain('<GuestIntro at="jobs" hidePriceLine={hidePriceLine} />');
+    expect(guest).toContain('{!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />}');
+    render(<GuestIntroLines at="jobs" />);
+    expect(screen.getByText("Hire help, find work, or buy and sell in Louisiana.")).toBeTruthy();
+    expect(screen.getByText("Each price is what the job pays. Tap one for details.")).toBeTruthy();
+  });
+
+  it("FTU-0138 V-096: a guest who came to hire has + Post a job to /post-job, phone tab row and desktop count row", () => {
+    expect(code("src/pages/home/DashboardGuest.tsx")).toContain('{appLook && <GuestSectionSwitch at="jobs" end={<SectionAddLink to="/post-job"');
+    expect(code("src/pages/home/GuestBrowseHeaderRow.tsx")).toMatch(/<SectionAddLink to="\/post-job" label=\{wordInLang\("cs\.postJob", "Post a job"\)\}/);
+  });
+
+  it("FTU-1686 FTU-1733 FTU-0151 V-096 FTU-0139: a 2-job list ends on 'every open job', job alerts, and How it works (hire side, pay held)", () => {
+    expect(code("src/pages/home/DashboardGuest.tsx")).toMatch(/filters\.filteredJobs\.map\(\(job, idx\) => \([\s\S]*?\)\)\}[\s\S]{0,200}<GuestListEnd filters=\{filters\}/);
+    at(<GuestListEnd filters={guestFilters(2)} readCount={2} links />, "/browse");
+    expect(screen.getByText("That's every open job for now.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Turn on alerts/ })).toBeTruthy();
+    expect(document.querySelector('[data-guest-how-side="hire"]')).not.toBeNull();
+    expect(screen.getByText(/Payment is held safely until the work is approved\./)).toBeTruthy();
   });
 });

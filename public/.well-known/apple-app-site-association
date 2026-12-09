@@ -12,7 +12,6 @@
           "NOT /.well-known/*",
           "NOT /auth/*",
           "NOT /reset-password",
-          "NOT /signup-pending",
           "/home",
           "/posts",
           "/jobs",
@@ -71,8 +70,13 @@
           },
           {
             "/": "/signup-pending",
+            "?": { "token_hash": "?*" },
+            "comment": "FTU-0002 (audit 12-3): the scanner-safe confirm link (supabase/functions/_shared/confirmLink.ts) is /signup-pending?token_hash=<hash>&type=signup. Its token travels as QUERY data and is spent by the person's tap on Confirm my email, which calls supabase.auth.verifyOtp() from whatever client shows the page. In the app that is the app's own client, so the session lands in the app: no fragment, so none of the /reset-password hazard. Unclaimed, an app sign-up's link opened Safari, the account was confirmed and signed in there, and the app sat on Check your email forever. Only this query shape is claimed; Apple matches components in order, so it must stay ABOVE the bare exclusion below. iOS 13+ reads components only; the legacy paths array (iOS 12, below the app's iOS 15 floor) names neither entry because it cannot say 'only with token_hash'."
+          },
+          {
+            "/": "/signup-pending",
             "exclude": true,
-            "comment": "Same hazard as /reset-password. Signup.tsx sets emailRedirectTo=<origin>/signup-pending (it was /account-pending until that screen was deleted, Q193), and the signup confirmation carries its session in the fragment. Same two-part precondition. deepLinkRoute.ts now preserves the hash, but nothing on this screen consumes it — detectSessionInUrl already ran at app boot — so a brand-new user would land on the verify screen signed OUT with the tokens sitting unread in window.location.hash: a broken signup funnel. In the browser, supabase-js consumes the fragment on load and SignupPending's poll then lets the confirmed user in. Re-claim only once SignupPending calls setSession() from the fragment."
+            "comment": "The bare page stays in the browser: GoTrue's own confirm link (scanner_safe_confirm_links off) redirects to /signup-pending#access_token=..., and that session rides in the FRAGMENT, which detectSessionInUrl only reads at client construction (app boot). Claimed, the new member would land in the app signed OUT with the tokens unread: the same hazard as /reset-password. Re-claim the bare path only once SignupPending calls setSession() from the fragment."
           },
           {
             "/": "/home",

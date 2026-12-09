@@ -38,10 +38,11 @@ function BookMeShareButton({ displayName }: { displayName: string }) {
  * just before Edit, in one row. Lives here (not inline in UserProfile.tsx) so
  * that page stays under its component-size baseline.
  */
-export function OwnProfileActions({ userId, displayName }: { userId: string | undefined; displayName: string }) {
+export function OwnProfileActions({ userId, displayName, pageHidden = false }: { userId: string | undefined; displayName: string; pageHidden?: boolean }) {
   return (
     <div className="flex items-center gap-1">
-      {userId && <BookMeShareButton displayName={displayName} />}
+      {/* V-007 (fix queue 12-3 Q3-04): no "Share my profile" while your page is hidden (others would get "isn't available"). */}
+      {userId && !pageHidden && <BookMeShareButton displayName={displayName} />}
       <OwnProfileEditButton />
     </div>
   );

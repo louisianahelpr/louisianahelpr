@@ -24,6 +24,10 @@
  * @mutate src/hooks/useSellerSetupFeeDue.ts | due: known && cents > 0 && idCheck.settled && idCheck.on, | due: known && cents > 0,
  * @mutate src/components/shops/ShopDashboardView.tsx |         <li>{tr(setupPaused ? "shb.dash.welcomePaidPaused" : "shb.dash.welcomePaid")}</li>\n |
  * @mutate src/components/shops/ShopHoursFields.tsx | {t("sed.hours")} <OptionalMark /> | {t("sed.hours")}
+ * V-464: without "storefront" ticked the open days fold to one line ("Monday to Friday, 9 AM to 5 PM") with a Change
+ * button; ticking storefront, tapping Change, or a problem with the hours shows the day rows.
+ * @mutate src/components/shops/ShopHoursFields.tsx |   if (!storefront && !showDays && !errors.hours) { |   if (false) {
+ * @mutate src/components/shops/ShopHoursFields.tsx |     if (prevOpen && last && last.opens === h.opens && last.closes === h.closes) last.days.push(d); |     if (prevOpen && last) last.days.push(d);
  * @mutate src/components/shops/ShopEditView.tsx | <Label htmlFor="shop-about">{t("sed.about")} <OptionalMark /></Label> | <Label htmlFor="shop-about">{t("sed.about")}</Label><OptionalMark />
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -89,6 +93,8 @@ vi.mock("@/lib/shops/api", async (orig) => ({
 import PublicShopView from "@/components/shops/PublicShopView";
 import ShopEditPage from "@/pages/shops/ShopEditPage";
 import ShopDashboardView from "@/components/shops/ShopDashboardView";
+import { hoursSummary } from "@/components/shops/ShopHoursFields";
+import { t as tr } from "@/lib/i18n/language";
 
 function mount(path: string, route: string, el: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -267,6 +273,42 @@ describe("Q3-26 open-a-shop form", () => {
 
   it("V-466 V-467 V-468 V-469 V-470: every new form word is in Spanish, with no em dash in either language", () => {
     for (const k of ["sed.optional", "sed.categoryHint", "sed.aboutPlaceholder", "sed.sosHelp", "sed.openNext", "sed.aboutHint", "sed.sosAsk"] as const) {
+      expect(esShopEdit[k]).not.toBe(enShopEdit[k]);
+      expect(enShopEdit[k]).not.toMatch(/—/);
+      expect(esShopEdit[k]).not.toMatch(/—/);
+    }
+  });
+
+  it("V-464: with no storefront the open days are one line with a Change button, not seven rows of times", async () => {
+    await form();
+    expect(screen.queryAllByTestId("shop-hours-day")).toHaveLength(0);
+    expect(document.querySelectorAll('#shop-hours input[type="time"]')).toHaveLength(0);
+    expect(screen.getByTestId("shop-hours-summary").textContent).toBe("Monday to Friday, 9 AM to 5 PM");
+    expect(screen.getByText(enShopEdit["sed.hoursSummaryHint"])).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Change days and hours" }));
+    expect(screen.getAllByTestId("shop-hours-day")).toHaveLength(7);
+    expect(screen.queryByTestId("shop-hours-summary")).toBeNull();
+  });
+
+  it("V-464: ticking 'I have a storefront' shows the day rows at once", async () => {
+    await form();
+    fireEvent.click(document.getElementById("shop-storefront") as HTMLElement);
+    expect(screen.getAllByTestId("shop-hours-day")).toHaveLength(7);
+    expect(screen.queryByRole("button", { name: "Change days and hours" })).toBeNull();
+  });
+
+  it("V-464: the one-line summary groups days with the same times and says when no day is set", () => {
+    const h = (open: number[], times: Record<number, [string, string]> = {}) =>
+      Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, { open: open.includes(d), opens: times[d]?.[0] ?? "09:00", closes: times[d]?.[1] ?? "17:00" }]));
+    expect(hoursSummary(tr, h([1, 2, 3, 4, 5]))).toBe("Monday to Friday, 9 AM to 5 PM");
+    expect(hoursSummary(tr, h([1, 2, 3, 6], { 3: ["10:00", "14:30"] }))).toBe("Monday, Tuesday, 9 AM to 5 PM; Wednesday, 10 AM to 2:30 PM; Saturday, 9 AM to 5 PM");
+    expect(hoursSummary(tr, h([6, 0]))).toBe("Saturday, Sunday, 9 AM to 5 PM");
+    expect(hoursSummary(tr, h([]))).toBe("");
+  });
+
+  it("V-464: the new hours words are in Spanish, with no em dash in either language", () => {
+    for (const k of ["sed.hoursDays", "sed.hoursSummaryHint", "sed.hoursChange", "sed.hoursNoneSet"] as const) {
+      expect(esShopEdit[k]).toBeTruthy();
       expect(esShopEdit[k]).not.toBe(enShopEdit[k]);
       expect(enShopEdit[k]).not.toMatch(/—/);
       expect(esShopEdit[k]).not.toMatch(/—/);

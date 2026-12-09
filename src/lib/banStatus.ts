@@ -1,6 +1,6 @@
 // One definition of "is this account locked out right now", shared with the
 // edge functions: see supabase/functions/_shared/banStatus.ts.
-export { isLockedOut } from "../../supabase/functions/_shared/banStatus";
+export { isLockedOut, isBannedStanding, ALREADY_BANNED_MESSAGE } from "../../supabase/functions/_shared/banStatus";
 
 /**
  * True when a Postgres/PostgREST error is enforce_ban_gate's expected refusal

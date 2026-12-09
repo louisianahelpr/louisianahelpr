@@ -9,7 +9,7 @@
  * @mutate src/components/profile/earningsTab/earningsTabHelpers.ts |   !j.poster_completed_at &&\n | \n
  * @mutate src/components/profile/earningsTab/earningsTabHelpers.ts | const AWAITING_SIGN_OFF_JOB_STATUSES: readonly string[] = ["in_progress", "pending_approval", "accepted"]; | const AWAITING_SIGN_OFF_JOB_STATUSES: readonly string[] = ["in_progress", "pending_approval", "accepted", "revision_requested"];
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |       {stack && stack.disputeCents > 0 && ( |       {false && (
- * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   const comingLabel = placement === "money" ? t("mt.onItsWay") : t("mt.comingToYou"); |   const comingLabel = t("mt.comingToYou");
+ * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   const comingLabel = placement === "money" ? t("mt.headingToBank") : t("mt.comingToYou"); |   const comingLabel = t("mt.comingToYou");
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
@@ -56,7 +56,7 @@ describe("F266a: You > Money draws one stack; Home does not", () => {
 
   it("On its way, then Waiting for approval and Held in a dispute, in one tile", () => {
     draw({ coming: COMING, held: null, stack: { waitingCents: 13500, disputeCents: 18000 } }, "money");
-    const tile = screen.getByRole("button", { name: /^On its way/ });
+    const tile = screen.getByRole("button", { name: /^Heading to your bank/ });
     expect(tile.textContent).toContain("$125.00");
     expect(tile.querySelector('[data-money-stack="waiting"]')?.textContent).toBe("Waiting for approval$135.00");
     expect(tile.querySelector('[data-money-stack="dispute"]')?.textContent).toBe("Held in a dispute$180.00");
@@ -64,7 +64,7 @@ describe("F266a: You > Money draws one stack; Home does not", () => {
 
   it("a row with no money is not drawn; nothing approved yet still shows the stack", () => {
     draw({ coming: null, held: null, stack: { waitingCents: 9000, disputeCents: 0 } }, "money");
-    const tile = screen.getByRole("button", { name: /^On its way/ });
+    const tile = screen.getByRole("button", { name: /^Heading to your bank/ });
     expect(tile.textContent).toContain("$0.00");
     expect(tile.querySelector('[data-money-stack="waiting"]')).not.toBeNull();
     expect(tile.querySelector('[data-money-stack="dispute"]')).toBeNull();

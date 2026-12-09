@@ -15,9 +15,10 @@
  * Board 159's "Where exactly?" note (Q2266, migration 20261021023158): optional, sent with the photo, shown
  * to the buyer under it (the buyer reads it only on a paid order). Names, never pronouns.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { orderClock } from "@/lib/declutter/timeLeft";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -105,7 +106,7 @@ export function PutItOutSheet({
         />
         <p className="mt-2 text-ds-13 text-muted-foreground">{t("dhs.seesPhoto", { Who: WhoWords(who) })}</p>
         <SheetFooter>
-          <SheetSecondaryAction onClick={onRetake} disabled={pending}>Retake</SheetSecondaryAction>
+          <SheetSecondaryAction onClick={onRetake} disabled={pending}>{wl("dhs.retake", "Retake")}</SheetSecondaryAction>
           <SheetPrimaryAction onClick={() => file && onSend(file, note.trim())} disabled={pending || !file}>
             {pending ? t("dhs.sending") : t("dhs.sendOut")}
           </SheetPrimaryAction>
@@ -144,7 +145,7 @@ export function PickedUpPhotoSheet({ file, who, free, pending, onSend, onRetake,
         )}
         <Note>{free ? t("dhs.photoTellsFree", { who: whoWords(who), Who: WhoWords(who) }) : t("dhs.photoTells", { who: whoWords(who), Who: WhoWords(who) })}</Note>
         <SheetFooter>
-          <SheetSecondaryAction onClick={onRetake} disabled={pending}>Retake</SheetSecondaryAction>
+          <SheetSecondaryAction onClick={onRetake} disabled={pending}>{wl("dhs.retake", "Retake")}</SheetSecondaryAction>
           <SheetPrimaryAction onClick={() => file && onSend(file)} disabled={pending || !file}>
             {pending ? t("dhs.sending") : t("dhs.sendHave")}
           </SheetPrimaryAction>
@@ -168,10 +169,10 @@ function PorchPhotoThumb({ orderId }: { orderId: string }) {
   return (
     <figure className="mt-3 space-y-1.5" data-got-it-photo="">
       <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-photo-empty">
-        {url.data && <img src={url.data} alt="Where the item was left" className="h-full w-full object-cover" />}
+        {url.data && <img src={url.data} alt={wl("ho.porchPhotoAlt", "Where the item was left")} className="h-full w-full object-cover" />}
       </div>
       <figcaption className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">
-        The porch photo from {time(h.data.set_out_at)}{h.data.set_out_note ? ` · "${h.data.set_out_note}"` : ""}
+        {wl("dhs.porchPhotoFrom", `The porch photo from ${time(h.data.set_out_at)}`, { when: time(h.data.set_out_at) })}{h.data.set_out_note ? ` · "${h.data.set_out_note}"` : ""}
       </figcaption>
     </figure>
   );
@@ -201,11 +202,14 @@ export function GotItSheet({
   pending,
   onConfirm,
   onProblem,
+  photo,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   orderId: string;
   porch: boolean;
+  /** FTU-1146: a porch buyer's optional pickup photo (GotItPickupPhoto), sent in place of the plain confirm. */
+  photo?: ReactNode;
   /** #6: a free claim: no refund window, nobody is paid. */
   free?: boolean;
   /** The seller's first name, or "the seller". */
@@ -221,10 +225,14 @@ export function GotItSheet({
         {porch && <PorchPhotoThumb orderId={orderId} />}
         {porch && <PorchNoPhotoYet orderId={orderId} who={who} />}
         <div className="mt-3">
-          <Note>{free ? t("dhs.gotItFree") : t("dhs.gotItPaid", { who: whoWords(who), Who: WhoWords(who) })}</Note>
+          <Note>{free ? t("dhs.gotItFree2") : t("dhs.gotItPaid", { who: whoWords(who), Who: WhoWords(who) })}</Note>
+          {/* FTU-1148 (fix queue 12-03): this button asks Louisiana Helpr to look (a problem report), not the seller for a
+              refund, so it says what it is for and what happens. */}
+          {!free && <p className="mt-2 text-ds-13 text-muted-foreground" data-got-it-we-look="">{t("dhs.weLookTap")}</p>}
         </div>
+        {photo}
         <SheetFooter>
-          <SheetSecondaryAction onClick={onProblem} disabled={pending}>{t("dhs.notRight")}</SheetSecondaryAction>
+          <SheetSecondaryAction onClick={onProblem} disabled={pending}>{t("dhs.wrongWithIt")}</SheetSecondaryAction>
           <SheetPrimaryAction onClick={onConfirm} disabled={pending}>{t("dhs.gotIt")}</SheetPrimaryAction>
         </SheetFooter>
       </SheetContent>
@@ -276,10 +284,13 @@ export function NoShowSheet({
   pending,
   onConfirm,
   free = false,
+  porch = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   side: "buyer" | "seller";
+  /** FTU-1146: a porch buyer; nobody meets on a porch pickup, so the title asks about the porch. */
+  porch?: boolean;
   /** The other person's first name, or their role. */
   who: string;
   /** A free item: nothing was paid, so no money words (deep audit part 2, B2-2). */
@@ -290,7 +301,7 @@ export function NoShowSheet({
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!pending) onOpenChange(o); }}>
       <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto" data-no-show-sheet="">
-        <SheetHero title={side === "seller" ? t("dhs.didntPickUp", { Who: WhoWords(who) }) : t("dhs.didntShow", { Who: WhoWords(who) })} />
+        <SheetHero title={side === "seller" ? t("dhs.didntPickUp", { Who: WhoWords(who) }) : porch ? t("dhs.nothingOnPorch") : t("dhs.didntShow", { Who: WhoWords(who) })} />
         {side === "seller" ? (
           <ul className="space-y-2 text-ds-14" data-no-show-rules="seller">
             <li>{t("dhs.ns.firstMiss", { who: whoWords(who) })}</li>

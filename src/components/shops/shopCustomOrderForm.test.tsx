@@ -90,7 +90,9 @@ describe("S2-015: the custom-order total includes a first-time setup fee", () =>
     const { resolve } = await import("node:path");
     const src = readFileSync(resolve(__dirname, "ShopDigitalBuy.tsx"), "utf8");
     expect(src.length).toBeGreaterThan(1000);
-    expect(src).toMatch(/You pay \$\{formatCents\(picked\.price_cents \+ buyerFeeCents\(picked\.price_cents\) \+ setupFeeCents\)\}/);
+    // SHO-511: the words moved to the dictionary (shb.sp.dl.pay*); the total still adds the setup fee to price + buyer fee.
+    expect(src).toMatch(/const items = item\.price_cents \+ buyerFeeCents\(item\.price_cents\);/);
+    expect(src).toMatch(/total: formatCents\(items \+ setupFeeCents\)/);
     expect(src).toMatch(/useFirstPayoutFeeKnown\(\)/);
   });
 });

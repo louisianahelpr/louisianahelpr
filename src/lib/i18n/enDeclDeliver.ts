@@ -293,6 +293,45 @@ export const enDeclDeliver = {
   "ddw.talk.btnBuyer": "Message the Helpr and seller",
   "ddw.talk.btnSeller": "Message the Helpr and buyer",
   "ddw.talk.btnHelpr": "Message the buyer and seller",
+  // DEC-211 / FTU-0985 / FTU-1164 (audit 12-03): the buyer's choice after no Helpr took the delivery (DeclutterNoHelpr). From
+  // enDeclBuy (land #5196, Q178): DeclutterNoHelpr loads this dictionary already and is off /declutter?tab=buying's critical path.
+  "dnh.title": "No Helpr took your delivery.",
+  "dnh.body": "The {delivery} you paid for delivery is coming back to you the way you paid. Now book a time to pick it up at the seller's home by {date}, or cancel the sale. Once you book a time, the sale goes ahead.",
+  "dnh.noTruck": "No truck? Book a Helpr to move it",
+  "dnh.cancelBtn": "Cancel and get {refund} back",
+  "dnh.sheetTitle": "Cancel this sale?",
+  "dnh.sheetConfirm": "Cancel the sale",
+  "dnh.sheetKeep": "Keep the sale",
+  "dnh.sheetBody": "You get {refund} back: what you paid for the item, less the card cost. The {delivery} you paid for delivery is already on its way back. No strike. The item goes back on sale.",
+  // The Helpr's back-out sheet (ddv.bo.*) and the can't-finish form (ddv.cf.*), from enDeclSell (land #5196, Q178): only
+  // DeclutterDeliveryViews and DeliveryCantFinish draw them, and both load this dictionary off /declutter?tab=buying's
+  // critical path. The buyer's and seller's can't-finish lines (ddv.cf.r.*, ddv.cf.sellerAwaiting, ddv.q11.*) stay in
+  // enDeclSell: cantFinishWords.ts draws them on the buyer's order card.
+  "ddv.cf.note": "Their note: \"{note}\"",
+  "ddv.cf.backCancelled": "The sale is cancelled and there's no payout for it.",
+  "ddv.cf.backReposted": "The sale goes on. The delivery is posted again for another Helpr, so keep the item ready. We'll tell you the new pickup time.",
+  "ddv.cf.backBuyerChooses": "The buyer now chooses a full refund or another Helpr. Keep the item until we tell you.",
+  "ddv.bo.title": "Back out of this delivery?",
+  "ddv.bo.confirm": "Back out",
+  "ddv.bo.anotherTakes": "Another Helpr can take it.",
+  "ddv.bo.late": "It's less than 2 hours before the pickup, so backing out now costs a delivery strike, unless the seller moved the time.",
+  "ddv.bo.early": "It's more than 2 hours before the pickup, so backing out now costs no strike.",
+  "ddv.cf.cantDeliver": "I can't deliver this",
+  "ddv.cf.askTitle": "What's stopping you?",
+  "ddv.cf.send": "Send",
+  "ddv.cf.l.wrong_address": "The address or pin is wrong",
+  "ddv.cf.l.cant_get_in": "I can't get in",
+  "ddv.cf.l.nobody_there": "Nobody's there and it can't be left",
+  "ddv.cf.l.wont_fit": "It won't fit or isn't safe to leave",
+  "ddv.cf.l.cant_finish": "My vehicle broke down, or I can't finish it myself",
+  "ddv.cf.l.damaged": "It got damaged",
+  "ddv.cf.l.other": "Something else",
+  "ddv.cf.then.fix": "The buyer gets 24 hours to fix it, then you try once more. No strike.",
+  "ddv.cf.then.cant_finish": "You take it back to the seller within 48 hours. You aren't paid, and it's a delivery strike.",
+  "ddv.cf.then.admin": "Louisiana Helpr looks at it and decides. The money stays held until then.",
+  "ddv.cf.lastTry": "This was your one more try, so it goes back to the seller and you're paid for the trip.",
+  "ddv.cf.whatHappened": "What happened?",
+  "ddv.cf.anythingToAdd": "Anything to add? (optional)",
 } as const;
 
 addEnglish(enDeclDeliver);

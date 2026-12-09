@@ -199,6 +199,7 @@ rpc_exempt(fn, why) AS (
   ('declutter_admin_mark_ship_claim_sent', 'admin-only (body checks has_role admin; claim payout sent by hand, 20261103214253)'),
   ('admin_declutter_save_donation_partner', 'admin-only (body checks has_role admin; Q2428 partner charities, 20261027222743)'),
   ('admin_review_category_suggestion', 'admin-only (body checks has_role admin; trades suggest-a-category)'),
+  ('admin_mark_category_suggestion_added', 'admin-only (body checks has_role admin; SHO-457 marks an approved suggestion added, audited)'),
   ('admin_set_payout_hold', 'admin-only (body checks has_role admin; Q764)'),
   ('admin_release_payout_hold', 'admin-only (body checks has_role admin; Q764)'),
   ('admin_deny_payout_hold', 'admin-only (body checks has_role admin; Q764)'),

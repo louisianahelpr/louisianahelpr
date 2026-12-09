@@ -2,7 +2,7 @@
  * Fix queue 1203, packet Q3-39 (front door: ban screen, You page, Jobs settings, Money, guest Declutter, consent step).
  *
  * @mutate src/pages/auth/AccountBanned.tsx | const banReason = ban?.reason?.trim() \|\| (violations?.[0] ? violationNote(violations[0]) : null); | const banReason = ban?.reason?.trim() \|\| null;
- * @mutate src/pages/auth/AccountBanned.tsx | const subline = !isPermanent && isPendingBanReview(violations) | const subline = false
+ * @mutate src/pages/auth/AccountBanned.tsx | const subline = !isPermanent && (reviewOpen \|\| isPendingBanReview(violations)) | const subline = false
  * @mutate src/pages/auth/AccountBanned.tsx | {violations && <BanHistoryList rows={violations} lang={lang} />} | {null}
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Help" }, |   { key: "support", label: "Talk to a real person" },
  * @mutate src/lib/i18n/enYourPage.ts | "yp.you.cap.support": "Questions, the tour, a real person", | "yp.you.cap.support": "Help",
@@ -10,6 +10,7 @@
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | onClick={() => navigate(next ? next.to : t.to)} | onClick={() => navigate(t.to)}
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) | tr("yp.you.count.none")
  * @mutate src/lib/i18n/enJobsSettings.ts | "jset.group.post": "When you hire help", | "jset.group.post": "When you post",
+ * @mutate src/lib/i18n/enJobsSettings.ts | "jset.availability.desc": "Your weekly hours and 'Available right now'", | "jset.availability.desc": "Weekly hours & the available-now signal",
  * @mutate src/components/profile/earningsTab/MoneyRecordRows.tsx |     { key: "gift_card", title: t("mny.giftCards"), sub: t("mny.giftCardsSub") }, |
  * @mutate src/lib/i18n/enGuest.ts | "g.declutterWhileYouWait": "Browse used items for sale (Declutter)", | "g.declutterWhileYouWait": "Browse Declutter while you wait",
  * @mutate src/pages/auth/completeProfile/consentMoreToCome.ts |   return isFullProfileRoute(next) && !isAppleAccount(user) && !(profile?.full_name ?? "").trim(); |   return true;
@@ -148,8 +149,9 @@ describe("Q3-39", () => {
     render(wrap(<><YourActivity /><Where /></>, "/profile"));
     const tiles = screen.getAllByRole("button").map((b) => b.textContent);
     expect(tiles).toEqual([
-      "Jobs Posted · None yet · Post a job", "Jobs Working · None yet · Find work",
-      "Declutter Buying · None yet · Browse deals", "Declutter Selling · None yet · Sell something",
+      // Fix queue 1203 V-301 (Q3-21): the tiles read "I posted", "I'm doing", "I'm buying", "I'm selling".
+      "Jobs I posted · None yet · Post a job", "Jobs I'm doing · None yet · Find work",
+      "Declutter I'm buying · None yet · Browse deals", "Declutter I'm selling · None yet · Sell something",
     ]);
     fireEvent.click(screen.getAllByRole("button")[0]);
     await waitFor(() => expect(at).toBe("/post-job"));
@@ -171,6 +173,19 @@ describe("Q3-39", () => {
     expect(enJobsSettings["jset.group.work"]).toBe("When you do jobs for others");
     expect(esJobsSettings["jset.group.post"]).toBe("Cuando contrata ayuda");
     expect(esJobsSettings["jset.group.work"]).toBe("Cuando hace trabajos para otros");
+  });
+
+  it("V-147: the Availability line names weekly hours and 'Available right now', no 'available-now signal', in both languages", async () => {
+    const { JOBS_SETTINGS_GROUPS } = await import("@/components/profile/profileLanding/jobsSettingsGroups");
+    const { enJobsSettings } = await import("@/lib/i18n/enJobsSettings");
+    const { esJobsSettings } = await import("@/lib/i18n/esJobsSettings");
+    const row = JOBS_SETTINGS_GROUPS.flatMap((g) => g.items).find((i) => i.key === "availability");
+    expect(row).toBeTruthy();
+    for (const line of [row?.desc ?? "", enJobsSettings["jset.availability.desc"]]) {
+      expect(line).toBe("Your weekly hours and 'Available right now'");
+      expect(line).not.toMatch(/signal|available-now/i);
+    }
+    expect(esJobsSettings["jset.availability.desc"]).toBe("Su horario semanal y 'Disponible ahora'");
   });
 
   it("FTU-0681: Money links Gift cards on both halves and Referrals on the Earned half", async () => {

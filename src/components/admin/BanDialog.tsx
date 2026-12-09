@@ -1,5 +1,5 @@
 // BanDialog — third extraction in the AdminUsers cleanup. The 3-tier
-// "take action" dialog (warning / temporary / permanent) is one of the
+// "take action" dialog (temporary / permanent) is one of the
 // largest self-contained chunks in AdminUsers. Owns its own type +
 // reason + duration + saving state. Parent passes the target profile
 // and an onSuccess callback (refetch + close any parent profile detail).
@@ -13,9 +13,9 @@ import {
   Dialog,
   DialogContent,
   DialogHero,
+  DialogBody,
   DialogFooter,
   DialogSecondaryAction,
-  DialogPrimaryAction,
   DialogDestructiveAction,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,14 +28,17 @@ import {
 } from "@/components/ui/select";
 import { AlertTriangle, Clock, Ban } from "lucide-react";
 import { toast } from "sonner";
-import { createNotification } from "@/lib/notifications";
 import { logAdminAction } from "@/lib/adminAudit";
 import type { Database } from "@/integrations/supabase/types";
 import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
+import { MEMBER_REASON_MAX, accountNoticeMissedToast } from "@/components/admin/banNoticeCopy";
+import { ALREADY_BANNED_MESSAGE } from "@/lib/banStatus";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
-type BanType = "warning" | "temporary" | "permanent";
+// FTU-1637: no "warning" tier. Its final_warning standing skipped the strike
+// ladder, so every warning now goes through Formal warning.
+type BanType = "temporary" | "permanent";
 
 interface BanDialogProps {
   /** Target profile. When null, the dialog is closed. */
@@ -69,11 +72,14 @@ const DURATION_OPTIONS: { id: string; label: string; days: number | "permanent" 
 ];
 
 export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
-  // Design audit area 10 #14 (11-18): the dialog opens from "Suspend / Ban", so it starts on Temp Ban (7 days), not
-  // Warning; a warning is one tap away.
+  // Design audit area 10 #14 (11-18): the dialog opens from "Suspend / Ban", so it starts on Temp Ban (7 days).
   const [banType, setBanType] = useState<BanType>("temporary");
   const [reasonCategory, setReasonCategory] = useState<string>("tos");
+  // FTU-1627/1640: two fields. reasonNote is what the member reads (notice,
+  // user_bans.reason, user_violations.description); privateNote goes only to
+  // admin_audit_log through logAdminAction.
   const [reasonNote, setReasonNote] = useState("");
+  const [privateNote, setPrivateNote] = useState("");
   const [duration, setDuration] = useState("7");
   const [banning, setBanning] = useState(false);
 
@@ -88,6 +94,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
   const handleClose = () => {
     if (banning) return;
     setReasonNote("");
+    setPrivateNote("");
     setReasonCategory("tos");
     setBanType("temporary");
     setDuration("7");
@@ -108,8 +115,16 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
     ? "permanent"
     : `${duration}d`;
 
+  // FTU-1636: a temporary ban never shortens a permanent one. The server
+  // refuses it too (admin_apply_account_action: already_banned).
+  const temporaryBlocked = profile?.ban_status === "permanently_banned";
+
   const submit = async () => {
     if (!profile) return;
+    if (banType === "temporary" && temporaryBlocked) {
+      toast.error(ALREADY_BANNED_MESSAGE);
+      return;
+    }
     const reason = composeReason();
     // Reason is composed (always has at least the category label), but
     // we still require an explicit category pick — if the admin chose
@@ -165,10 +180,14 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
     }
     if ((openReviews ?? []).length > 0) {
       setBanning(false);
-      toast.error("This account is under a ban settlement review. Confirm or lift it in the Fraud console first. Nothing was changed.");
+      toast.error("This account is under a ban settlement review. Confirm or lift it under Fraud → Ban settlement reviews first. Nothing was changed.");
       return;
     }
 
+    // FTU-1640: admin-user-actions writes the member's bell row and always
+    // emails them (AdminActionEmail, never gated on a notification setting)
+    // after the standing lands. It says whether each went out.
+    let delivery: { emailSent: boolean; notified: boolean };
     try {
       // Q1494: the standing, the ban row and the strike are ONE server
       // transaction (admin_apply_account_action via admin-user-actions). It
@@ -178,31 +197,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
       // service role (Q304: authenticated holds no UPDATE on those columns);
       // a zero-row write comes back as a rejection, so the dialog never
       // closes on a ban that didn't land.
-      if (banType === "warning") {
-        await applyAdminAccountAction({
-          userId: profile.user_id,
-          action: "warning",
-          reason,
-          rejectedMessage: "The warning wasn't applied to this account — nothing was changed. Check your admin permissions and try again.",
-        });
-        await createNotification({
-          user_id: profile.user_id,
-          title: "⚠️ Warning from Admin",
-          message:
-            reason ||
-            "You have received a warning for violating platform rules. Another violation may result in a ban.",
-          type: "warning",
-          // The strike this notification is about is listed on Warnings &
-          // Strikes; bare "/profile" opens the landing tab, which never
-          // mentions it.
-          link: "/profile?tab=warnings",
-        });
-        await logAdminAction("ban_user", "user", profile.user_id, {
-          type: "warning",
-          reason_category: reasonCategory,
-          reason_note: reasonNote.trim(),
-        });
-      } else if (banType === "temporary") {
+      if (banType === "temporary") {
         const expiresAt = new Date();
         expiresAt.setDate(expiresAt.getDate() + parseInt(duration));
         // The same instant goes to user_bans.expires_at AND
@@ -214,60 +209,42 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
         //     never looks at user_bans.expires_at, and nothing else does either.
         //   • StrikeBanner.tsx renders the "suspended until …" countdown from
         //     this column and shows nothing without it.
-        await applyAdminAccountAction({
+        delivery = await applyAdminAccountAction({
           userId: profile.user_id,
           action: "temporary",
           reason,
           suspendedUntil: expiresAt.toISOString(),
           rejectedMessage: "The temporary ban wasn't applied — this account is unchanged. Check your admin permissions and try again.",
         });
-        await createNotification({
-          user_id: profile.user_id,
-          title: "🚫 Temporary Ban",
-          message: `Your account has been temporarily banned for ${duration} days. Reason: ${reason}`,
-          type: "warning",
-          // The strike this notification is about is listed on Warnings &
-          // Strikes; bare "/profile" opens the landing tab, which never
-          // mentions it.
-          link: "/profile?tab=warnings",
-        });
         await logAdminAction("ban_user", "user", profile.user_id, {
           type: "temporary",
           duration_days: parseInt(duration),
           reason_category: reasonCategory,
           reason_note: reasonNote.trim(),
+          private_note: privateNote.trim(),
         });
       } else {
-        await applyAdminAccountAction({
+        delivery = await applyAdminAccountAction({
           userId: profile.user_id,
           action: "permanent",
           reason,
           rejectedMessage: "The permanent ban wasn't applied — this account is unchanged. Check your admin permissions and try again.",
         });
-        await createNotification({
-          user_id: profile.user_id,
-          title: "⛔ Account Permanently Banned",
-          message: `Your account has been permanently banned. Reason: ${reason}`,
-          type: "warning",
-          // A permanent ban has its own screen, and it is the only one the
-          // banned user can still reach — matching the '/account-banned' the
-          // server-side ban path (auto_restrict_repeat_violators) writes.
-          link: "/account-banned",
-        });
         await logAdminAction("ban_user", "user", profile.user_id, {
           type: "permanent",
           reason_category: reasonCategory,
           reason_note: reasonNote.trim(),
+          private_note: privateNote.trim(),
         });
       }
 
       const actionLabel =
-        banType === "warning"
-          ? `Warning recorded for ${profile.full_name || "user"}.`
-          : banType === "temporary"
-            ? `Temp ban applied — ${profile.full_name || "user"} suspended for ${duration} day${duration === "1" ? "" : "s"}.`
-            : `${profile.full_name || "User"}'s account permanently banned.`;
+        banType === "temporary"
+          ? `Temp ban applied — ${profile.full_name || "user"} suspended for ${duration} day${duration === "1" ? "" : "s"}.`
+          : `${profile.full_name || "User"}'s account permanently banned.`;
       confirmConsequential(actionLabel);
+      const missed = accountNoticeMissedToast(delivery);
+      if (missed) toast.warning(missed);
       onSuccess?.();
       handleClose();
     } catch (err) {
@@ -286,24 +263,18 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
         <div className="space-y-5">
           <div className="space-y-2">
             <p className="text-ds-11 font-medium text-muted-foreground uppercase tracking-wide">Action type</p>
-            <div role="radiogroup" aria-label="Action type" className="grid grid-cols-3 gap-2">
+            <div role="radiogroup" aria-label="Action type" className="grid grid-cols-2 gap-2">
               {(
                 [
-                  { key: "warning", label: "Warning", icon: <AlertTriangle className="w-4 h-4" />, color: "border-accent/40 bg-accent/10" },
                   { key: "temporary", label: "Temp Ban", icon: <Clock className="w-4 h-4" />, color: "border-destructive/40 bg-destructive/10" },
                   { key: "permanent", label: "Perm Ban", icon: <Ban className="w-4 h-4" />, color: "border-destructive/60 bg-destructive/20" },
                 ] as const
-              ).map((opt) => (
+              ).filter((opt) => !(opt.key === "temporary" && temporaryBlocked)).map((opt) => (
                 <button
                   key={opt.key}
                   role="radio"
                   aria-checked={banType === opt.key}
-                  onClick={() => {
-                    setBanType(opt.key);
-                    // Reset duration when switching away from a ban to
-                    // a non-ban — keeps activeDurationId in sync.
-                    if (opt.key === "warning") setDuration("7");
-                  }}
+                  onClick={() => setBanType(opt.key)}
                   className={`p-2.5 rounded-ds-md border text-center space-y-1 transition-colors ${
                     banType === opt.key ? opt.color : "border-border bg-card hover:bg-secondary/30"
                   }`}
@@ -331,21 +302,30 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
                 ))}
               </SelectContent>
             </Select>
+            <label htmlFor="ban-member-reason" className="block text-ds-13 font-medium text-foreground">Reason they&rsquo;ll read</label>
+            <DialogBody><p>They&rsquo;ll see this on their account screen.</p></DialogBody>
             <Textarea
-              aria-label="Reason note"
+              id="ban-member-reason"
               value={reasonNote}
-              onChange={(e) => setReasonNote(e.target.value)}
+              onChange={(e) => setReasonNote(e.target.value.slice(0, MEMBER_REASON_MAX))}
+              maxLength={MEMBER_REASON_MAX}
               placeholder={reasonCategory === "other"
-                ? "Required — describe what happened."
-                : "Optional note — context for the audit trail."}
+                ? "Required. e.g. You asked a buyer to pay you on Cash App."
+                : "e.g. You asked a buyer to pay you on Cash App."}
               rows={3}
+            />
+            <label htmlFor="ban-private-note" className="block text-ds-13 font-medium text-foreground">Private note (admins only)</label>
+            <Textarea
+              id="ban-private-note"
+              value={privateNote}
+              onChange={(e) => setPrivateNote(e.target.value)}
+              placeholder="Only admins see this."
+              rows={2}
             />
           </div>
 
-          {/* Duration radio — appears only when the action is a ban. The
-              "Permanent" option flips banType internally so the existing
-              permanent-ban branch in submit() handles it. */}
-          {banType !== "warning" && (
+          {/* Duration radio. The "Permanent" option flips banType internally
+              so the existing permanent-ban branch in submit() handles it. */}
             <div className="space-y-2">
               <p className="text-ds-11 font-medium text-muted-foreground uppercase tracking-wide">Duration</p>
               <div role="radiogroup" aria-label="Ban duration" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -372,7 +352,6 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
                 })}
               </div>
             </div>
-          )}
 
           {banType === "permanent" && (
             <div className="rounded-ds-sm bg-destructive/5 border border-destructive/20 p-3">
@@ -393,21 +372,9 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
           <DialogSecondaryAction onClick={handleClose}>
             Cancel
           </DialogSecondaryAction>
-          {/* The tone is a CHOICE OF COMPONENT, not a `variant` expression.
-              A warning is reversible — it is the bottom rung of the ladder —
-              so it commits with the glossy primary; a temporary or permanent
-              ban takes something away, so it takes the one destructive red.
-              Written as two elements rather than `variant={cond ? … : …}`
-              because a runtime variant is exactly the seam a `className`
-              override slips back in through. */}
-          {banType === "warning" ? (
-            <DialogPrimaryAction
-              onClick={submit}
-              disabled={banning || (reasonCategory === "other" && !reasonNote.trim())}
-            >
-              {banning ? "Processing…" : "Issue Warning"}
-            </DialogPrimaryAction>
-          ) : (
+          {/* A temporary or permanent ban takes something away, so it takes
+              the one destructive red (FTU-1637: warnings live in Formal
+              warning now). */}
             <DialogDestructiveAction
               onClick={submit}
               disabled={banning || (reasonCategory === "other" && !reasonNote.trim())}
@@ -418,7 +385,6 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
                 ? `Ban for ${duration} days`
                 : "Permanently Ban"}
             </DialogDestructiveAction>
-          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

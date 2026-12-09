@@ -2,7 +2,7 @@
  * Audit 12-1 High #10 (gap-walk-4): an open job nobody has applied to showed "Copy job link" (or "Share job") on its
  * Posted card in Español. usePosterFaceAction's share words come from enJobPoster/esJobPoster now.
  *
- * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |     shareLabel: opensSheet ? t("jp.shareJob") : t("jp.copyJobLink"), |     shareLabel: opensSheet ? "Share job" : "Copy job link",
+ * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |     shareLabel: opensSheet ? t("jp.shareJob") : t("jp.shareMyJob"), |     shareLabel: opensSheet ? "Share job" : "Share my job",
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
@@ -21,14 +21,14 @@ const args = { job: { id: "j1", title: "SEED Mow", status: "open", helper_id: nu
   onConfirmArrival: noop, onReview: noop, onTip: noop, onNoShow: noop, onCancel: noop, onViewDispute: noop } as unknown as Args;
 
 describe("audit 12-1 #10: the Posted card's share button in Spanish", () => {
-  it("English: Share job or Copy job link", () => {
+  it("English: Share job or Share my job (V-127)", () => {
     const { result } = renderHook(() => usePosterFaceAction(args));
-    expect(["Share job", "Copy job link"]).toContain(result.current.faceAction?.label);
+    expect(["Share job", "Share my job"]).toContain(result.current.faceAction?.label);
   });
 
-  it("Spanish: Compartir trabajo or Copiar enlace del trabajo", async () => {
+  it("Spanish: Compartir trabajo or Compartir mi trabajo (V-127)", async () => {
     await act(async () => { setLang("es"); await ensureLangLoaded(); });
     const { result } = renderHook(() => usePosterFaceAction(args));
-    expect(["Compartir trabajo", "Copiar enlace del trabajo"]).toContain(result.current.faceAction?.label);
+    expect(["Compartir trabajo", "Compartir mi trabajo"]).toContain(result.current.faceAction?.label);
   });
 });

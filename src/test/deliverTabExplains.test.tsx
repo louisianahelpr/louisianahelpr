@@ -27,6 +27,10 @@ import { formatPrice } from "@/lib/declutter/distance";
 // the reading).
 // DEC-200 (Q1-18): the Deliver screens read the one-time setup fee; none owed here.
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
+// FTU-1266 (Q3-18): a signed-out viewer reads the platform's fee instead; this card is a signed-in member's, and the
+// platform read is stubbed so the card renders without a query client or the network.
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: null }) }));
+vi.mock("@/hooks/useOnboardingFee", () => ({ useOnboardingFeeQuery: () => ({ data: undefined, isSuccess: false }), useOnboardingFeeCents: () => null }));
 vi.mock("@/components/browseMap/useMapJobs", () => ({ useMapJobs: () => ({ jobs: [{ parish: "Vermilion" }], loadError: null }) }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 

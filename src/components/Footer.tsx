@@ -177,6 +177,11 @@ const Footer = (_props: { landing?: boolean } = {}) => {
             <br />
             {w("footer.taglineTail", "for Louisiana.")}
           </p>
+          {/* V-647 (audit 12-03): a newcomer doesn't know Declutter means buying and selling used things, or that a
+              Helpr is someone you hire. One plain line says it. */}
+          <p className="max-w-xs text-ds-13 leading-relaxed text-[hsl(var(--olivewood))]/80" data-footer-what-we-do="">
+            {shopsOpen ? w("footer.whatWeDoShops", "Hire local help, find work, buy and sell used things, or shop local stores.") : w("footer.whatWeDo", "Hire local help, find work, or buy and sell used things.")}
+          </p>
         </div>
 
         {/* Company */}
@@ -237,7 +242,8 @@ const Footer = (_props: { landing?: boolean } = {}) => {
               {/* L035 (landing audit 11-09): the Helpr directory (open to guests, F071) had no link from the landing or
                   the footer. */}
               <Link to="/helprs" className={FOOTER_LINK}>
-                {w("footer.findHelpr", "Find a Helpr")}
+                {/* V-647: "Find a Helpr" assumed the visitor knew what a Helpr is. */}
+                {w("footer.hireLocal", "Hire local help")}
               </Link>
             </li>
             <li>

@@ -34,7 +34,7 @@
  * @mutate src/pages/profile/Profile.tsx | = await savePhoneIfChanged(user.id, phone.trim(), profile?.phone ?? ""); | = null as null \| { ok: false; message: string }; void savePhoneIfChanged;
  * @mutate src/lib/phoneSaveIfChanged.ts |   return saveMyPhone(userId, next); |   return { ok: true }; void saveMyPhone;
  * @mutate supabase/migrations/20261102082018_phone_save_rpc_rate_limited.sql |   REVOKE UPDATE (phone) ON public.profiles FROM anon, authenticated; |   PERFORM 1;
- * @mutate supabase/migrations/20261102092917_phone_locked_against_grant_sync.sql |     'phone'\n  ]::text[]; |     'phone_number_unused'\n  ]::text[];
+ * @mutate supabase/migrations/20261209120000_idv_failure_code.sql |     'phone',\n |     'phone_number_unused',\n
  * @mutate supabase/functions/complete-signup/index.ts |     // Q1586(a): the phone is NOT saved here. |     if (phone) updateData.phone = phone;
  * @mutate supabase/migrations/20261103040713_save_my_phone_not_found_is_404.sql |   IF v_refused >= 5 OR v_tries >= 20 THEN |   IF false THEN
  * @mutate supabase/migrations/20261103040713_save_my_phone_not_found_is_404.sql |       INSERT INTO public.phone_save_attempts (user_id, save_outcome) VALUES (v_uid, v_hint); |       NULL;

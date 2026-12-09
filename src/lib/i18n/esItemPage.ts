@@ -42,4 +42,5 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.reviewIt": "Revisarlo",
   "ip.seeSale": "Ver la venta",
   "ip.helpPendingApproval": "Su Helpr publicó esto por usted. Revíselo y apruébelo para ponerlo a la venta.",
+  "ip.totalPickup": "Ese es el total si lo recoge. La entrega cuesta aparte.",
 };

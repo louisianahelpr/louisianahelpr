@@ -22,19 +22,40 @@ import { Button } from "@/components/ui/button";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
 import UserAvatar from "@/components/UserAvatar";
-import { fetchIReviewed, leaveReview } from "@/lib/declutter/handover";
+import { fetchBothReviewed, fetchIReviewed, fetchMyHandover, leaveReview } from "@/lib/declutter/handover";
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
 import { rememberReviewed, rememberedReviewed } from "./useFoldableSales";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { REVIEW_TAGS } from "@/lib/declutter/reviewTags";
+import { REVIEW_TAGS, reviewTagLabel } from "@/lib/declutter/reviewTags";
 import { fetchRefundRequestView, refundedInFull, refundHoldsTheItem, type RefundRequestView } from "@/lib/declutter/refundRequests";
 import { clearReviewPrompt, reviewPromptWaiting } from "@/lib/declutter/reviewPrompt";
 import { focusSheetItself } from "./focusSheetItself";
 import { useBuyerCheckWindow } from "./BuyerCheckWindow";
 import { useFeature } from "@/hooks/useFeature";
 import { Textarea } from "@/components/ui/textarea";
+import { orderWhen } from "@/lib/declutter/timeLeft";
+import { askForRefund } from "@/lib/declutter/askRefundEvent";
+import { getLang, t, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
+import "@/lib/i18n/enDeclReview";
 
-const REVIEW_SHOWS = "Reviews show once you both leave one, or after 14 days.";
+/**
+ * Fix queue 12-03, Q4-34. DEC-503: every word in the reader's language (dcr.*). DEC-505: the stars say what they mean,
+ * Send says why it can't go yet, and the sheet says a sent review can't change and the day it shows. DEC-497: reviews
+ * close 14 days after the handover, the day they go public (declutter_leave_review refuses after that). DEC-504 /
+ * FTU-0822 / FTU-1157: while the buyer's 24 hours to check run, "Leave a review" is the quiet button and the sheet says
+ * the refund ask is still open; at 1 or 2 stars it points to the refund first. DEC-496: a "You have a new review"
+ * notice links here with &review=1, which opens the sheet.
+ */
+const REVIEW_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+const dayWords = (iso: string) =>
+  new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
+/** The notice's link (DEC-496): /declutter?tab=...&order=<this order>&review=1. */
+function linkedToReview(orderId: string): boolean {
+  if (typeof window === "undefined") return false;
+  const p = new URLSearchParams(window.location.search);
+  return p.get("order") === orderId && p.get("review") === "1";
+}
 
 /**
  * Deep audit 2026-10-28 SH-4 (#16): "Leave a review" came back after a reload (the sent state lived only in the
@@ -64,10 +85,17 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
   /** An open problem on this order (BUY-31). */
   problemOpen?: boolean;
 }) {
-  // Audit 11-10 F376: while the buyer's 24 hours to check it run (the card's BuyerCheckWindow, shown when the refund
-  // switch is off), "Report a problem" is the main move and the review is the second button.
+  useLanguage();
+  // Audit 11-10 F376: while the buyer's 24 hours to check it run, the refund ask or "Report a problem" is the main move
+  // and the review is the second button. FTU-0822 / FTU-1157: whatever the refund switch says (it is on in prod).
   const refundSwitch = useFeature("declutter_refund_requests");
-  const checkOpen = !!useBuyerCheckWindow(orderId, side === "buyer" && !refundSwitch);
+  const checkEnds = useBuyerCheckWindow(orderId, side === "buyer");
+  const checkOpen = !!checkEnds;
+  // DEC-505 / DEC-497: the handover day (the same row and key the card reads) gives the day reviews show and close.
+  const handover = useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId) });
+  const handedAt = handover.data?.confirmed_at ? Date.parse(handover.data.confirmed_at) : NaN;
+  const showsOn = Number.isFinite(handedAt) ? new Date(handedAt + REVIEW_WINDOW_MS).toISOString() : null;
+  const closed = !!showsOn && Date.parse(showsOn) <= Date.now();
   const refund = useQuery({
     queryKey: ["declutter", "refund-request", orderId],
     queryFn: () => fetchRefundRequestView(orderId),
@@ -75,7 +103,7 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
   });
   const qc = useQueryClient();
   // UX-7: right after this buyer's "I got it" the sheet opens by itself (src/lib/declutter/reviewPrompt.ts).
-  const [open, setOpen] = useState(() => side === "buyer" && !rememberedReviewed(orderId, side) && reviewPromptWaiting(orderId));
+  const [open, setOpen] = useState(() => !rememberedReviewed(orderId, side) && ((side === "buyer" && reviewPromptWaiting(orderId)) || linkedToReview(orderId)));
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState("");
   const [tags, setTags] = useState<string[]>([]);
@@ -85,6 +113,9 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
   useEffect(() => {
     if (mine.data === true) { rememberReviewed(orderId, side); setSent(true); setOpen(false); }
   }, [mine.data, orderId, side]);
+  // DEC-505: once the other side has reviewed too, both reviews are already up (declutter_visible_reviews), so the sent
+  // line says so instead of naming a later day.
+  const both = useQuery({ queryKey: ["declutter", "both-reviewed", orderId], queryFn: () => fetchBothReviewed(orderId), enabled: sent && !closed });
   const { otherId, name, avatarUrl, who } = useOrderOtherPerson(orderId, userId, side);
   const send = useMutation({
     mutationFn: (args: { stars: number; comment: string | null; tags: string[] }) => leaveReview(orderId, args.stars, args.comment, args.tags),
@@ -92,7 +123,7 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
       rememberReviewed(orderId, side);
       setSent(true);
       setOpen(false);
-      toast(r.tagsDropped ? `Thanks. Your tags couldn't be saved yet. ${REVIEW_SHOWS}` : `Thanks. ${REVIEW_SHOWS}`);
+      toast(r.tagsDropped ? t("dcr.thanksNoTags") : t("dcr.thanks"));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
     onError: (err) => {
@@ -110,39 +141,71 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
     if (open || sent) clearReviewPrompt(orderId);
   }, [open, sent, orderId]);
 
-  if (sent) return <p className="text-sm text-muted-foreground" data-review-sent="">Review sent. {REVIEW_SHOWS}</p>;
+  if (sent) {
+    const words = closed || both.data === true ? t("dcr.up") : showsOn ? t("dcr.sent", { date: dayWords(showsOn), who }) : t("dcr.sentNoDate", { who });
+    return <p className="text-sm text-muted-foreground" data-review-sent="">{words}</p>;
+  }
   // NIGHT-SELL-soldstates-7: a sale refunded in full was undone, so the card asks for no review.
   if (problemOpen || refundStillOpen(refund.data) || refundHoldsTheItem(refund.data?.request?.status) || refundedInFull(refund.data)) return null;
+  // DEC-497: the window closed with the handover's 14 days; the card says so in place of the button.
+  if (closed) return <p className="text-sm text-muted-foreground" data-review-closed="">{t("dcr.closed")}</p>;
+  // DEC-504: until when this buyer can still ask for their money back (the refund panel's own read, else the 24-hour
+  // check when the refund switch is off). A free item (no refund panel while the switch is on) has nothing to ask.
+  const refundUntil = side !== "buyer" ? null
+    : refundPanel ? (refund.data?.can_ask ? refund.data.window_ends_at ?? checkEnds : null)
+    : refundSwitch ? null : checkEnds;
+  const low = stars > 0 && stars <= 2;
+  const sendIt = () => {
+    // DEC-505: Send stays tappable and says why it can't go yet.
+    if (stars === 0) { toast(t("dcr.tapFirst")); return; }
+    send.mutate({ stars, comment: comment.trim() || null, tags });
+  };
   return (
     <>
-      {/* Full width on a phone; from sm it sizes to its words like the card's other buttons (deep audit #51: a ~1100px bar at 1440). */}
-      <Button type="button" variant={checkOpen ? "outline" : "default"} className="w-full sm:w-auto" onClick={() => setOpen(true)}>
-        Leave a review
+      {/* Full width on a phone; from sm it sizes to its words like the card's other buttons (deep audit #51: a ~1100px bar at 1440).
+          FTU-0822 / FTU-1157: while the 24 hours to check run, it is the quiet button. */}
+      <Button type="button" variant={checkOpen ? "outline" : "default"} size={checkOpen ? "sm" : "default"} className="w-full sm:w-auto" onClick={() => setOpen(true)} data-review-open="">
+        {t("dcr.leave")}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto" data-review-sheet="">
-          <SheetHero title="Leave a review" />
+          <SheetHero title={t("dcr.leave")} />
           <div className="flex flex-col items-center gap-3 pt-1 text-center">
             {otherId && <UserAvatar userId={otherId} src={avatarUrl} name={name ?? who} pixelSize={56} className="h-14 w-14" />}
             <p className="text-ds-20 font-bold leading-snug [overflow-wrap:anywhere]">
-              How was {side === "buyer" ? "buying from" : "selling to"} {who}?
+              {t(side === "buyer" ? "dcr.howBuying" : "dcr.howSelling", { who })}
             </p>
-            <StarRow value={stars} onChange={setStars} label="Stars" />
+            <StarRow value={stars} onChange={setStars} label={t("dcr.stars")} />
+            {/* DEC-505: what the stars mean, then the word for the pick. */}
+            <p className="text-ds-13 text-muted-foreground" aria-live="polite" data-review-star-words="">
+              {stars === 0 ? t("dcr.tapStar") : t(`dcr.star.${stars}` as MsgKey)}
+            </p>
+            {refundUntil && (low ? (
+              <div className="w-full space-y-2 rounded-xl border border-border bg-muted/40 p-3 text-left" data-review-refund-first="">
+                <p className="text-ds-14">{t("dcr.wrongWithIt", { who, when: orderWhen(refundUntil) })}</p>
+                <Button type="button" variant="outline" size="sm" onClick={() => { setOpen(false); askForRefund(orderId); }}>
+                  {t("dcr.askRefund")}
+                </Button>
+              </div>
+            ) : (
+              <p className="text-ds-13 text-muted-foreground" data-review-still-checking="">{t("dcr.stillChecking", { when: orderWhen(refundUntil) })}</p>
+            ))}
           </div>
           {/* Board 163: quick tags, this side's fixed list, on the shared ToggleChip (Q2709); a long phrase may wrap. */}
-          <div role="group" aria-label="Quick tags" className="flex flex-wrap justify-center gap-2 pt-4" data-review-tags="">
+          <div role="group" aria-label={t("dcr.tags")} className="flex flex-wrap justify-center gap-2 pt-4" data-review-tags="">
             {REVIEW_TAGS[side].map(([tag, label]) => {
+              // DEC-503: the tag in the reader's language.
               const on = tags.includes(tag);
               return (
                 <ToggleChip key={tag} pressed={on} wrap onClick={() => setTags((t) => (on ? t.filter((x) => x !== tag) : [...t, tag]))}>
-                  {label}
+                  {reviewTagLabel(tag) ?? label}
                 </ToggleChip>
               );
             })}
           </div>
           <div className="space-y-2 pt-4">
             <label htmlFor={`dcl-review-${orderId}`} className="block text-ds-15 font-semibold">
-              A few words <span className="font-normal text-muted-foreground">(optional)</span>
+              {t("dcr.words")} <span className="font-normal text-muted-foreground">{t("dcr.optional")}</span>
             </label>
             <Textarea
               id={`dcl-review-${orderId}`}
@@ -150,14 +213,16 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
               maxLength={1000}
               rows={3}
               value={comment}
-              placeholder="Shown on their profile"
+              placeholder={t("dcr.placeholder")}
               onChange={(e) => setComment(e.target.value)}
             />
-            <p className="text-ds-13 text-muted-foreground">{REVIEW_SHOWS}</p>
+            <p className="text-ds-13 text-muted-foreground" data-review-cant-change="">
+              {showsOn ? t("dcr.cantChange", { who, date: dayWords(showsOn) }) : t("dcr.cantChangeNoDate", { who })}
+            </p>
           </div>
           <SheetFooter>
-            <SheetPrimaryAction disabled={send.isPending || stars === 0} onClick={() => send.mutate({ stars, comment: comment.trim() || null, tags })}>
-              Send review
+            <SheetPrimaryAction disabled={send.isPending} onClick={sendIt}>
+              {t("dcr.send")}
             </SheetPrimaryAction>
           </SheetFooter>
         </SheetContent>

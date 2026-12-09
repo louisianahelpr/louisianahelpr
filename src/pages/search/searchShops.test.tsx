@@ -56,7 +56,7 @@ import SearchPage from "./SearchPage";
 import { SHOP_HITS_MAX } from "./useShopHits";
 import { searchOrFilter } from "@/lib/declutter/searchMatch";
 
-const shop = (i: number, name: string) => ({ id: `s${i}`, name, category: "bakery", category_label: "Bakery and cakes", group_slug: "food_to_order", area_label: "Lafayette", logo_path: null, cover_path: null });
+const shop = (i: number, name: string) => ({ id: `s${i}`, name, category: "bakery", category_label: "Bakery and cakes", group_slug: "food_to_order", area_label: "Lafayette", logo_ref: null, cover_ref: null });
 
 function mount(q = "cake") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });

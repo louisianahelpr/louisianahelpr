@@ -44,6 +44,16 @@ export const enIdentity = {
   "idv.err.start": "We couldn't start the ID check. Try again in a moment.",
   "idv.err.startShort": "We couldn't start the ID check",
   "idv.verified.bodyOffer": "Your ID check is done. Send your offer again.",
+  // FTU-0755 (12-7): after our team asks for new photos.
+  "idv.retakeTitle": "Retake your ID photos",
+  "idv.retakeLead": "Our team couldn't read your last photos{note}. Stripe will ask for a new photo of your ID and a selfie.",
+  // FTU-1443 (12-9): what Stripe said went wrong, and what waiting means.
+  "idv.with_team.wait": "Until it's done you can't head out on a job or send an offer. A fresh check is usually fastest.",
+  "idv.miss.document": "Stripe couldn't read your ID photo.",
+  "idv.miss.expired": "Stripe says the ID you used has expired.",
+  "idv.miss.docType": "Stripe can't check that kind of ID. Try a different one.",
+  "idv.miss.selfieMatch": "Stripe couldn't match your selfie to the ID.",
+  "idv.miss.selfie": "Stripe couldn't use your selfie.",
   // FTU-0759: the ID line on a hired Helpr's job card (IdentityPromptCard), and the toast when the sheet can't open.
   "idv.card.startTitle": "Verify your ID with Stripe",
   "idv.card.startBody": "Before your next job, Stripe checks a photo ID and a selfie. It takes about 2 minutes, once.",

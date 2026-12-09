@@ -57,7 +57,8 @@ vi.mock("@/components/profile/earningsTab/MoneyRecordRows", () => ({ MoneyRecord
 
 const stripeData: StripePayoutData = { connected: true, payouts_enabled: true, available: [], pending: [], payouts: [] };
 let earningsData: Record<string, unknown>;
-vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => earningsData }));
+// Q3-24 review: both sales reads answered (EarningsTab holds its gates on them).
+vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => ({ salesSettled: true, salesKnown: true, ...earningsData }) }));
 
 import { EarningsTab } from "@/components/profile/EarningsTab";
 

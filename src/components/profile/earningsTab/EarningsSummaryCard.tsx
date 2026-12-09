@@ -149,7 +149,7 @@ export function EarningsSummaryCard({
               {formatCents(Math.round(tipsDollars * 100))}
             </p>
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {tipCount === 1 ? t("mny.inTipsOne") : t("mny.inTipsN", { n: tipCount })}
+              {tipCount === 0 ? t("mny.noTips") : tipCount === 1 ? t("mny.inTipsOne") : t("mny.inTipsN", { n: tipCount })}
             </p>
           </div>}
         </div>

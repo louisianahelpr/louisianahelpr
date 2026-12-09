@@ -48,7 +48,7 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.tour.createPostSellShop": "Publique un trabajo, venda algo o abra una tienda",
   "home.tour.createHandSellShop": "¿Necesita ayuda, va a vender algo o a abrir una tienda? Empiece aquí",
   "home.gs.tour": "Ver un recorrido rápido",
-  "home.gs.tourSub": "Vea dónde están Trabajos, Declutter, Crear y sus mensajes.",
+  "home.gs.tourSub": "Vea dónde están Trabajos, Declutter, Publicar o vender y sus mensajes.",
   "home.gs.applySub": "Gane dinero ayudando a un vecino con una tarea.",
   "home.gs.listSub": "Venda algo que ya no necesita en Declutter.",
   "home.gs.postSub": "¿Necesita ayuda? Diga qué necesita y cuánto paga. Si paga con tarjeta, solo se le cobra cuando contrata.",
@@ -57,4 +57,11 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.ns.forSaleNew": "Nuevo en Declutter",
   "home.ns.noJobs": "Todavía no hay trabajos abiertos cerca de usted. Le avisamos cuando se publique uno.",
   "home.ns.noJobsLa": "Todavía no hay trabajos abiertos en Luisiana. Le avisamos cuando se publique uno.",
+  "home.gs.fees": "Cómo funcionan las tarifas",
+  "home.gs.safety": "Cómo cuidarse",
+  // FTU-0107 (fix queue Q3-41)
+  "home.gs.emails": "Envíenme por correo trabajos y cosas cerca de mí",
+  "home.gs.emailsSub": "Puede apagarlos cuando quiera en Ajustes.",
+  "home.gs.emailsOn": "Listo. Le enviaremos por correo lo que hay cerca de usted.",
+  "home.gs.emailsFailed": "No se guardó. Inténtelo de nuevo.",
 };

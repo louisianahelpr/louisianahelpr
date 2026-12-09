@@ -3,6 +3,8 @@ import ShopPageLoading, { ShopPageChecking, ShopPageReads } from "@/components/s
 import { lazyWithPreload } from "@/lib/lazyWithPreload";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { ShopsCheckFailed } from "@/components/shops/shopsUi";
+import { t as tr } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 // SHO-156: each view is its own chunk, so a signed-out visitor never downloads the ordering and checkout code.
 // The reads start beside it (ShopPageReads), and for a member while the switch answer is still on its way.
@@ -45,7 +47,8 @@ export default function ShopPage() {
   // SHO-006: a member whose switch read failed (no answer yet) gets Try again, not the public page's "opens soon".
   const { failed, tryAgain } = useFeatureStatus("shops");
   if (lastAnswer === true) return <ShopView />;
-  if (failed && lastAnswer === null) return <ShopsCheckFailed title="Shop" backTo="/" sectionRoot={false} onRetry={tryAgain} />;
+  // SHO-014: the title is the shop page's own word ("Tienda" in Español). Plain tr, no hook: tests call ShopPage() directly.
+  if (failed && lastAnswer === null) return <ShopsCheckFailed title={tr("shb.pub.shop")} backTo="/" sectionRoot={false} onRetry={tryAgain} />;
   if (settled) return <PublicShopView />;
   return <ShopPageChecking preloadMember={preloadMember} />;
 }

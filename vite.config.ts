@@ -24,8 +24,10 @@ const I18N_SCREEN_DICTS = readdirSync(path.join(process.cwd(), "src/lib/i18n"))
  * (HomeMoneyTiles, PayoutFailedCard, payoutProblems; OnTheWayNow, jobProgressState, reviewTimeLeft), so each is a
  * grouped dictionary with its own chunk now. enListForSeller left it in fix queue 12-03 (DEC-519/DEC-522): the Helpr's
  * ListForSellerPanelOpen and the seller's ListedForYouCard + ApprovePickupTimes all draw its words.
+ * enBoughtWhatNext (land #5196, Q178): the on-demand "What next" sheet after paying; in enDeclBuy its words sat on
+ * /declutter?tab=buying's critical path.
  */
-const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enItemPage", "enGuest"]);
+const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enItemPage", "enGuest", "enBoughtWhatNext"]);
 
 // Build identity — baked into the bundle at build time so any running app
 // can show exactly which commit it was built from without any API calls.
@@ -1432,6 +1434,17 @@ export default defineConfig(({ mode, command }) => ({
             {
               name: "earnings-reads",
               test: /[\\/]src[\\/]components[\\/]profile[\\/]earningsTab[\\/]useEarningsData\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
+            },
+            // Money's Spent counts the gift cards a member bought (FTU-0676, src/lib/giftPurchases.ts). bootReach puts that
+            // module in signed-in-deep (Receipts and the gift card page share it), so Spent's static import put that whole
+            // chunk and its closure on /profile?tab=earnings: 7 rounds and 632 KB gz against 5 and 380 (#5202, Q178).
+            // Alone it is one small chunk; its imports (posterFees, earningsTabHelpers, utils, inLang) are already there.
+            {
+              name: "gift-purchases",
+              test: /[\\/]src[\\/]lib[\\/]giftPurchases\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,

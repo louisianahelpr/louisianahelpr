@@ -3,11 +3,13 @@ import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatUnreadBadge } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enNotifications";
 
 /** WCAG 2.5.3 (axe label-content-name-mismatch, Q1816): the badge's visible count is part of the bell's name. */
 function bellLabel(count: number, withMessages: boolean): string {
-  const name = withMessages ? "Notifications and messages" : "Notifications";
-  return count > 0 ? `${name}, ${formatUnreadBadge(count)} unread` : name;
+  const name = withMessages ? t("notif.bellWithMessages") : t("notif.title"); // FTU-0502: in the member's language
+  return count > 0 ? t("notif.bellUnread", { name, n: formatUnreadBadge(count) }) : name;
 }
 
 /** `withMessages` (Declutter's slim bar, owner 11-08): the bell also holds Messages, so its badge counts both. */

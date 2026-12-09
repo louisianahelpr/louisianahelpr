@@ -51,6 +51,8 @@ CREATE TABLE public.signup_leads (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   completed_at timestamptz, reminder_sent_at timestamptz, unsubscribed_at timestamptz);
 CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, full_name text, email text, ban_status text,
   auto_suspended_until timestamptz);
+-- Read by sweep_expired_auto_bans since Q3-36 FTU-1633 (an open ban-review case holds the pause); empty here.
+CREATE TABLE public.user_violations (user_id uuid, action_taken text, created_at timestamptz DEFAULT now());
 CREATE TABLE public.payout_schedule_freezes (helper_id text PRIMARY KEY, freeze_state text, stripe_account_id text,
   verified_at timestamptz, updated_at timestamptz, requested_at timestamptz, attempts int, freeze_error text, alerted_at timestamptz);
 CREATE TABLE public._kicks (helper_id text);

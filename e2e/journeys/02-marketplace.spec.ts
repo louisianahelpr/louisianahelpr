@@ -317,7 +317,7 @@ test.describe.serial("marketplace chain", () => {
     // Ported from the mocked happy-path/customer-post-job.spec.ts (Q1035): a group tap must advance the entry
     // screen into the form (fillJobDetails taps Home > Cleaning, then types the title). Neuter startFresh and
     // the title field never appears:
-    // @mutate src/pages/post-job/useJobEntry.ts | const startFresh = () => { | const startFresh = () => { return;
+    // @mutate src/pages/post-job/useJobEntry.ts | const startFresh = ({ keepCategory = true }: { keepCategory?: boolean } = {}) => { | const startFresh = ({ keepCategory = true }: { keepCategory?: boolean } = {}) => { return;
     await test.step("fills details with a photo", async () => {
       await fillJobDetails(page, TITLE, join(S.fileDir, "job-photo.png"));
       await journey.milestone(page, "post-details-photo");
@@ -1273,7 +1273,7 @@ test.describe.serial("marketplace chain", () => {
       await sheet.getByRole("button", { name: /Something's not right/ }).click();
       await pp.getByRole("textbox", { name: "Describe what needs to be redone" }).first().fill(`Journey ${RUN}: please redo the corner.`);
       await journey.milestone(pp, "revision-sheet");
-      await pp.getByRole("button", { name: "Send revision request" }).click();
+      await pp.getByRole("button", { name: /^Send to / }).click();
       await expect.poll(async () => (await readJob(request, S.poster, S.jobId!)).status, { timeout: 30_000 }).toBe("revision_requested");
       await journey.milestone(pp, "revision-requested");
     });

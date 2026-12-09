@@ -56,7 +56,8 @@ const NO_SHOW: Entry = (job) =>
 const OVERDUE: Entry = (job) => at(stuck(job), "problem", "Overdue");
 const OVERDUE_AT = (stage: Stage): WaitStep => at(stage, "problem", "Overdue");
 /** F290a (audit 11-10): on the Helpr's own bar a late step keeps its name (Arrived, Working) in the warning
- *  colour; the word "Late" in its place hid which step was next. The poster's bar still says Late. */
+ *  colour; the word "Late" in its place hid which step was next. V-122: the poster's bar keeps the name too, and
+ *  the poster's status line says "running late" (on the way, not arrived) or "didn't show up" (never set out). */
 const LATE_STEP: Entry = (job) => at(stuck(job), "problem");
 const LATE_AT = (stage: Stage): WaitStep => at(stage, "problem");
 
@@ -102,6 +103,8 @@ export const POSTER_STEP: Record<PosterWait, Entry> = {
   crew_underway: at(6),
   crew_overdue: OVERDUE_AT(6),
   crew_confirm: at(6),
+  // JOB-457: a Helpr Guarantee fix on a done job: the job is at its last step.
+  guarantee_check: at(8),
   dispute: DISPUTE,
   dispute_escalated: DISPUTE,
   dispute_settling: DISPUTE,
@@ -158,6 +161,9 @@ export const HELPER_STEP: Record<HelperWait, Entry> = {
   done_payout_pending: at(8),
   done_refunded: at(0, "cancelled", "Refunded"),
   done_paid: at(8),
+  // JOB-457: a Helpr Guarantee request on a done job: the job is at its last step.
+  guarantee_answer: at(8),
+  guarantee_fix: at(8),
 };
 
 function stepForWait(entry: Entry, job: StampJob, nowMs: number): WaitStep {

@@ -4,12 +4,16 @@
  *             (the edge refusal's code is in src/test/fixQueue1203/q1-19.edge.test.ts).
  *   FTU-0560  a direct job offer's email button names the offer (the SQL email list is JOB-169, Q1-13; re-checked here).
  *   V-008     the Terms, Privacy and Rules panels no longer fade in from opacity 0.
- *   V-123     the card face's category gives way before the day and time, so the time is never clipped, and before
- *             the town, so "Baton Rouge" stays whole while there is any room (owner 11-27: the row stays one line).
+ *   V-123     the card face's town, day and time come first: the category takes only what is left and drops out
+ *             whole when even "Fu…" does not fit, so the time is never clipped and "Baton Rouge" stays whole on a 375
+ *             phone (owner 11-27: the row stays one line). jsdom has no layout, so these checks pin the structure;
+ *             the widths were measured in headless Chrome (packet Q1-19 report: before 81 of 84 town cases cut,
+ *             all 12 "Baton Rouge" ones; after 0 "Baton Rouge", 3 of 84 left, "Denham Springs" alone too long).
  *   FTU-0237  the Applicants panel is a history step: Back closes it, the job page's link returns there, and the
  *             profile links are router links (no full reload that lost the panel).
  *   FTU-1729  is in src/test/fixQueue1203/q1-19-tracking.test.tsx (the real JobTracking beside the face).
  *   FTU-0513  is in src/test/fixQueue1203/q1-19-tracking.test.tsx (the real JobTracking).
+ *   V-438     is in src/test/fixQueue1203/q1-19-shops.test.tsx (the phone's Shops tabs row).
  *
  * @mutate supabase/functions/_shared/email-templates/gift-card.tsx |           ? `New to Louisiana Helpr? Create your account with this email address (${recipientEmail}) and the gift card is added automatically. If you didn't expect this, you can ignore it.` |           ? `New to Louisiana Helpr? The link will help you create an account and add the gift card automatically. If you didn't expect this, you can ignore it.`
  * @mutate supabase/functions/_shared/giftCardEmail.ts |       recipientEmail: opts.recipientEmail,\n |
@@ -20,8 +24,13 @@
  * @mutate src/pages/info/legal/LegalPanels.tsx |         <div key="terms-panel"> |         <div key="terms-panel" className="motion-safe:animate-[fade-in_350ms_cubic-bezier(0.22,1,0.36,1)_both]">
  * @mutate src/components/policy/CollapsedPolicy.tsx | pt-2 text-ds-13 text-foreground space-y-1.5 | pt-2 text-ds-13 text-muted-foreground space-y-1.5
  * @mutate src/components/policy/CollapsedPolicy.tsx | px-3 pt-2 pb-3 text-ds-13 text-foreground space-y-1.5 | px-3 pt-2 pb-3 text-ds-13 text-muted-foreground space-y-1.5
- * @mutate src/components/job/JobFaceMeta.tsx | tinted className="shrink-[100] min-w-[2.75rem]" /> | tinted className="shrink-0" />
- * @mutate src/components/job/JobFaceMeta.tsx | tinted className="shrink-[100] min-w-[2.75rem]" /> | tinted className="shrink min-w-[2.75rem]" />
+ * @mutate src/components/job/JobFaceMeta.tsx | className="order-2 flex min-w-[2.25rem] | className="flex min-w-[2.25rem]
+ * @mutate src/components/job/JobFaceMeta.tsx | flex max-h-[1lh] flex-row-reverse | flex flex-row-reverse
+ * @mutate src/components/job/JobFaceMeta.tsx | tinted className="mr-2.5" /> | tinted className="mr-2.5 min-w-[2.75rem]" />
+ * @mutate src/components/job/JobFaceMeta.tsx | job-meta-row flex flex-nowrap items-center order-1 | job-meta-row flex flex-nowrap items-center
+ * @mutate src/index.css | html.senior-mode [data-job-face-meta] {\n  max-height: none; | html.senior-mode [data-job-face-meta] {
+ * @mutate src/index.css | @supports not (max-height: 1lh) { | @supports not (max-height: 1.5em) {
+ * @mutate src/index.css |     max-height: 1.45em;\n | 
  * @mutate src/components/job-card/useManageDeepLink.ts |       else setParams(next, { state: { ...prev, [PANEL_BACK]: "tap" }, preventScrollReset: true }); |       else setParams(next, { replace: true, preventScrollReset: true });
  * @mutate src/components/job-card/useManageDeepLink.ts |       if (openJobId && was.url === openJobId && was.url !== inUrl) closeRef.current?.(null); |
  * @mutate src/components/job-card/useManageDeepLink.ts |     if (fromLink) panelOpenedByLink = target; |
@@ -173,32 +182,82 @@ describe("V-008: the legal body text is the normal dark text colour", () => {
   });
 });
 
-describe("V-123: the card face's time is never clipped, and the town gives last", () => {
-  it("V-123 the category is the part that gives first (it truncates, floored), while the town, day and time stay whole", () => {
-    const { meta } = jobFaceRow(
-      { category: "furniture_assembly", date_needed: "2037-11-27", start_time: "11:00:00", status: "accepted" },
-      "Baton Rouge",
-    );
+describe("V-123: the card face's time is never clipped, and the town wins over the category", () => {
+  function faceRow(town: string | null, category: string | null = "furniture_assembly") {
+    const { meta } = jobFaceRow({ category, date_needed: "2037-12-16", start_time: "10:00:00", status: "accepted" }, town);
     const { container } = render(<MemoryRouter>{meta}</MemoryRouter>);
-    const row = container.querySelector("[data-job-face-meta]") as HTMLElement;
-    expect(row.className).toContain("flex-nowrap"); // owner 11-27: one line
-    const cat = row.querySelector(".job-cat-label") as HTMLElement;
-    expect(cat).not.toBeNull();
-    const catCls = cat.className.split(/\s+/);
-    expect(catCls).not.toContain("shrink-0");
-    // It gives FIRST: a hundred times the town's weight, so the town keeps its letters until the category hits its floor.
-    expect(catCls).toEqual(expect.arrayContaining(["shrink-[100]", "min-w-0", "min-w-[2.75rem]"]));
-    expect(catCls).not.toContain("shrink");
-    const place = row.querySelector("[data-meta-place]") as HTMLElement;
+    return container.querySelector("[data-job-face-meta]") as HTMLElement;
+  }
+  const cls = (el: Element | null) => (el as HTMLElement).className.split(/\s+/);
+
+  it("V-123 the row is one line tall and hides what wraps, and the town, day and time share a box that never wraps", () => {
+    const row = faceRow("Baton Rouge");
+    // Owner 11-27: one line. The row may wrap only so the category can drop out of sight; it is one line tall and clips.
+    expect(cls(row)).toEqual(expect.arrayContaining(["flex", "flex-wrap", "max-h-[1lh]", "overflow-hidden", "flex-row-reverse", "justify-end"]));
+    const where = row.querySelector("[data-meta-where]") as HTMLElement;
+    expect(cls(where)).toEqual(expect.arrayContaining(["flex-nowrap", "order-1", "min-w-0"]));
+    // The day and time never give; the town gives only when it alone is too long (floored, full name kept as its title).
+    for (const sel of ["[data-meta-day]", "[data-meta-time]"]) expect(cls(where.querySelector(sel))).toContain("shrink-0");
+    const place = where.querySelector("[data-meta-place]") as HTMLElement;
     expect(place.textContent).toBe("Baton Rouge");
-    expect(place.className).not.toMatch(/shrink-\[/);
-    expect(place.className).toContain("min-w-[3.25rem]");
-    expect(cat.querySelector(".truncate")).not.toBeNull();
-    const time = row.querySelector("[data-meta-time]") as HTMLElement;
-    const day = row.querySelector("[data-meta-day]") as HTMLElement;
-    expect(time.textContent).toBe("11 AM");
-    expect(time.className).toContain("shrink-0");
-    expect(day.className).toContain("shrink-0");
+    expect(cls(place)).toContain("min-w-[3.25rem]");
+    expect(cls(place)).not.toContain("shrink-0");
+    expect(place.querySelector("[title]")?.getAttribute("title")).toBe("Baton Rouge");
+    expect(where.querySelector("[data-meta-time]")?.textContent).toBe("10 AM");
+    expect(where.querySelector("[data-meta-day]")?.textContent).toBe("Wed 12/16");
+  });
+
+  it("V-123 the category takes what is left: it truncates, and below about three letters it wraps away whole", () => {
+    const row = faceRow("Baton Rouge");
+    const cat = row.querySelector(":scope > [data-meta-cat]") as HTMLElement;
+    expect(cat).not.toBeNull();
+    // Last in flex order, so it is the part that wraps to the hidden second line; flex-row-reverse draws it first.
+    expect(cls(cat)).toEqual(expect.arrayContaining(["order-2", "min-w-[2.25rem]", "basis-[2.25rem]", "grow", "max-w-max", "overflow-hidden"]));
+    // No floor on the label itself (the old 44px floor is what cut the town), and it still truncates.
+    const tab = cat.querySelector(".job-cat-label") as HTMLElement;
+    expect(tab.className).not.toMatch(/min-w-\[/);
+    expect(tab.querySelector(".truncate")?.textContent).toBe("Furniture assembly");
+    // The DOM keeps category, town, day, time: the reading order a screen reader follows.
+    const order = [...row.querySelectorAll("[data-meta-cat], [data-meta-place], [data-meta-day], [data-meta-time]")].map(
+      (el) => [...el.attributes].find((a) => a.name.startsWith("data-meta-"))?.name,
+    );
+    expect(order).toEqual(["data-meta-cat", "data-meta-place", "data-meta-day", "data-meta-time"]);
+    // The 10px space after the category lives inside its clipped box, so a hidden category leaves no space behind.
+    expect(cls(tab)).toContain("mr-2.5");
+    expect(cls(row)).not.toContain("gap-x-2.5");
+    expect(cls(row.querySelector("[data-meta-place]"))).not.toContain("ml-2.5");
+    expect(cls(row.querySelector("[data-meta-day]"))).toContain("ml-2.5");
+  });
+
+  it("V-123 with no category there is no empty box, and with no town the day gets no leading space", () => {
+    expect(faceRow("Baton Rouge", null).querySelector("[data-meta-cat]")).toBeNull();
+    const row = faceRow(null, null);
+    expect(cls(row.querySelector("[data-meta-day]"))).not.toContain("ml-2.5");
+    expect(cls(row.querySelector("[data-meta-time]"))).toContain("ml-2.5");
+  });
+
+  it("V-123 Senior text: the row wraps like the other details rows, nothing hidden, the category back in front", () => {
+    const css = readFileSync(resolve(ROOT, "src/index.css"), "utf8");
+    const rule = /html\.senior-mode \[data-job-face-meta\] \{([^}]*)\}/.exec(css);
+    expect(rule, "senior rule for the face row").not.toBeNull();
+    expect(rule![1]).toMatch(/max-height: none;/);
+    expect(rule![1]).toMatch(/flex-direction: row;/);
+    expect(rule![1]).toMatch(/justify-content: flex-start;/);
+    expect(css).toMatch(/html\.senior-mode \[data-job-face-meta\] > \[data-meta-cat\],\s*html\.senior-mode \[data-job-face-meta\] > \[data-meta-where\] \{ order: 0; \}/);
+  });
+
+  it("V-123 iOS 15 to 16.3 (no lh unit) still clip the row to one line", () => {
+    const css = blankComments(readFileSync(resolve(ROOT, "src/index.css"), "utf8"));
+    // The app's IPHONEOS_DEPLOYMENT_TARGET is 15.0; WebKit drops max-height: 1lh before 16.4, so the row needs a fallback.
+    const block = /@supports not \(max-height: 1lh\) \{\s*\[data-job-face-meta\] \{([^}]*)\}\s*\}/.exec(css);
+    expect(block, "the no-lh fallback for the face row").not.toBeNull();
+    // Its callers (MineJobFace, DealCard) use text-ds-12, line-height 1.45: the fallback pins that and clips at 1.45em.
+    expect(block![1]).toMatch(/line-height: 1\.45;/);
+    expect(block![1]).toMatch(/max-height: 1\.45em;/);
+    for (const f of ["src/components/job-card/MineJobFace.tsx", "src/components/messages/chatView/DealCard.tsx"]) {
+      expect(read(f), f).toMatch(/text-ds-12[^"]*" data-(?:mine-face|deal)-meta=""/);
+    }
+    expect(readFileSync(resolve(ROOT, "tailwind.config.ts"), "utf8")).toMatch(/"ds-12": \["11px", \{ lineHeight: "1\.45"/);
   });
 });
 

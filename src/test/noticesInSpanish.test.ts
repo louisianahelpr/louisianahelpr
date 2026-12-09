@@ -5,7 +5,7 @@
  * dates. The bell panel shows that Spanish when the reader chose Spanish, and the stored English otherwise.
  *
  * @mutate src/components/NotificationPanelView.tsx |   const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)); |   const say = (text: string) => (void lang, text);
- * @mutate src/components/NotificationPanelView.tsx |                                 {say(n.title)} |                                 {n.title}
+ * @mutate src/components/NotificationPanelView.tsx |                                 {sayTitle(n)} |                                 {n.title}
  * @mutate src/components/NotificationPanelView.tsx | <NotificationMessage text={say(n.message)} /> | <NotificationMessage text={n.message} />
  * @mutate supabase/functions/_shared/noticeEs.ts |       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1]; |       vals[tok] = m[i + 1];
  * @mutate supabase/functions/_shared/noticeEs.ts |     return { re: new RegExp(`^${body}$`), tokens, spanish }; |     return { re: new RegExp(body), tokens, spanish };

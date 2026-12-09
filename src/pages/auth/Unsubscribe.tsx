@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Mail, MailX, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import AuthShell from "@/components/auth/AuthShell";
+import AuthShell from "@/components/auth/AuthShellChrome";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang as wl } from "@/lib/i18n/inLang";

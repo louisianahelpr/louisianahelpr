@@ -109,7 +109,7 @@ const ROUTES: Record<string, [url: string, title: RegExp][]> = {
     ["/gift-guides/my-list", /^your saved gifts My Wish List$/],
   ],
   "/gift-guides/list/:code": [["/gift-guides/list/abc123def456", /^shared with you Wish List$/]],
-  "/holidays": [["/holidays", /^lights & events Louisiana Holiday Hub$/]],
+  "/holidays": [["/holidays", /^Louisiana Holiday Hub Christmas lights & holiday events$/]],
 };
 /** Find a gift is the landing's finder view (/gift-guides#gift-finder), not a route of its own. */
 const FINDER: [url: string, title: RegExp] = ["/gift-guides#gift-finder", /^make it fun Find a Gift$/];
@@ -253,7 +253,7 @@ describe("#14 each coloring book in its own card", () => {
       const links = b.querySelectorAll("[data-printable-download]");
       expect(links.length).toBe(1);
       expect(links[0].className).toMatch(/\blink-standard\b.*\bpr-link\b|\bpr-link\b.*\blink-standard\b/);
-      expect(links[0].textContent).toBe("Download\u00a0›");
+      expect(links[0].textContent).toBe("Download free PDF (21 pages)\u00a0›");
       // Neither card holds the other's cover or link.
       expect(books.filter((x) => x !== b).some((x) => b.contains(x))).toBe(false);
     }

@@ -218,4 +218,5 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.setDayAskDifferent": "Pedir otro día",
   "jw.setDayHint": "¿No pudo terminar hoy? Más → ¿No terminó? Fije un día.",
   "jw.weeklyHoursLink": "Fije sus horas de la semana",
+  "jw.setDayHint2": "¿No pudo terminar hoy? Toque ¿No terminó? Fije un día.",
 };

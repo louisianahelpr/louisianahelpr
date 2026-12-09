@@ -34,6 +34,9 @@
  * @mutate src/lib/shops/handover.ts |   "The Helpr says the shop wasn't there for the pickup", |
  * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |      OR h.problem_note LIKE 'The Helpr can''t finish the delivery:%'\n     OR h.problem_note LIKE 'The Helpr says | OR h.problem_note LIKE 'The Helpr says
  * @mutate src/lib/shops/errors.ts |   problem_not_yours: "shb.err.problemNotYours", |
+ * @mutate src/components/shops/ShopDigitalOrder.tsx | && !reportedAt && !withdrawn && !handover.isLoading && ( | && !reportedAt && !handover.isLoading && (
+ * @mutate supabase/migrations/20261209091011_shops_no_report_after_withdraw.sql | AND h.problem_withdrawn_at IS NOT NULL) THEN | AND false) THEN
+ * @mutate supabase/migrations/20261209091011_shops_no_report_after_withdraw.sql |   IF h.problem_withdrawn_at IS NOT NULL THEN |   IF false THEN
  * @mutate src/lib/i18n/enShopOrders.ts | "The shop gets paid when the 72 hours are up." | "The shop gets paid and the sale is final."
  * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |   PERFORM public.shops_confirm_pickup(o.id); |   NULL;
  * @mutate src/components/shops/ShopHandoverActions.tsx |   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") { |   if (false) {
@@ -105,6 +108,7 @@ import { ShopTalkFromLink } from "@/components/shops/ShopTalk";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { esMessages } from "@/lib/i18n/esMessages";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
+import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 
 const ROOT = resolve(__dirname, "../../..");
 const DEFS = effectiveDefs(resolve(ROOT, "supabase/migrations"));
@@ -498,6 +502,30 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
     showCard(download(), "buyer");
     expect(await screen.findByRole("button", { name: "Report a problem with the file" })).toBeTruthy();
     expect(screen.queryByTestId("shop-handover-problem")).toBeNull();
+  });
+
+  // Review (SHO-354 regression): the take-back clears problem_at and leaves a download open, so the report link must
+  // not come back. The server refuses it too (withdrawn_report; behaviour: shopsProblemSideWithdraw.pglite.mjs).
+  it("SHO-255 a download whose report the buyer took back never offers 'Report a problem with the file' again", async () => {
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", { ...problem, problem_at: null, problem_note: null, problem_withdrawn_at: "2026-01-03T11:00:00Z" }]]));
+    showCard(download(), "buyer");
+    expect(await screen.findByText("pattern.pdf", { exact: false })).toBeTruthy();
+    await waitFor(() => expect(handover.fetchHandovers).toHaveBeenCalled());
+    // Let the handover query settle before reading what is (not) there.
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByRole("button", { name: "Report a problem with the file" })).toBeNull();
+    expect(screen.queryByTestId("shop-handover-problem")).toBeNull();
+  });
+
+  it("SHO-255 the server: a report the buyer took back is refused on both report calls, with words in both languages", () => {
+    const withdrawnCheck = "h.problem_withdrawn_at IS NOT NULL) THEN RAISE EXCEPTION 'withdrawn_report'";
+    expect(flat("shops_report_digital_problem")).toContain(withdrawnCheck);
+    expect(flat("shops_report_not_received")).toContain("IF h.problem_withdrawn_at IS NOT NULL THEN RAISE EXCEPTION 'withdrawn_report'");
+    expect(SHOPS_ERROR_COPY.withdrawn_report).toBe(enShopsBrowse["shb.err.withdrawnReport"]);
+    expect(esShopsBrowse["shb.err.withdrawnReport"]).toMatch(/retiró este reporte/);
+    // The shop's side photo a refused or replaced side left behind may be removed by its uploader.
+    expect(flat("shop_problem_photo_unattached")).toContain("split_part(p_name, '/', 3) IN ('problem', 'side')");
+    expect(flat("shop_problem_photo_unattached")).toContain("OR h.shop_side_photo_path = p_name");
   });
 
   it("SHO-255 a Spanish shop and buyer read both in Spanish", async () => {

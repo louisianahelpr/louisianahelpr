@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261209061500_shops_problem_side_and_withdraw.sql (fix queue 1203, Q1-25: SHO-255).
+ * PGlite proof for 20261209061500_shops_problem_side_and_withdraw.sql and 20261209091011_shops_no_report_after_withdraw.sql
+ * (fix queue 1203, Q1-25: SHO-255 and its review: a report taken back is not sent again, on either report call; a
+ * side photo no row holds may be removed by its uploader).
  *
  *   shops_add_problem_side: only the shop of the order, only while a problem is open; a note (1 to 1,000 characters,
  *     no contact details) and an optional photo from the shop's own 'side' folder for THIS order; sent again, it
@@ -15,12 +17,14 @@
  *
  *   node src/test/pglite/shopsProblemSideWithdraw.pglite.mjs                     # ALL PASS (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsProblemSideWithdraw.pglite.mjs  # RED: the newest CREATEs before it
+ *   NEXT_MIGRATION=skip node src/test/pglite/shopsProblemSideWithdraw.pglite.mjs # RED: report, take back, report again
  *
- * Real: every function of the migration, verbatim, and shops_confirm_pickup (newest CREATE, 20261203155644).
+ * Real: every function of both migrations, verbatim, and shops_confirm_pickup (newest CREATE, 20261203155644).
  * Stubbed, and said so: tables cut to the columns read; auth.uid() from a setting; is_caller_banned false;
  * has_role reads user_roles; contact_leak_reason flags any 7 digits in a row; shop_local_today is current_date;
  * shop_complete_handover refuses an open problem (problem_open, as the real one does for 'buyer') and otherwise marks
- * the order handed over and records how; helpr_task_customer_confirm records its call.
+ * the order handed over and records how; helpr_task_customer_confirm records its call; declutter_notify records a
+ * notice; feature_enabled_for true; is_test_subject and shop_order_is_service false.
  * pglite is not a dependency (CLAUDE.md): loaded from ~/.lh-pglite.
  */
 import os from "node:os";
@@ -30,13 +34,18 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261209061500_shops_problem_side_and_withdraw.sql";
+// SHO-255 review: a report taken back is not sent again, and a side photo nobody holds may be removed by its uploader.
+const NEXT = process.env.NEXT_MIGRATION_PATH ?? MIG_DIR + "20261209091011_shops_no_report_after_withdraw.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
+// NEXT_MIGRATION=skip keeps 20261209061500 and loads the report calls as they were before 20261209091011 (red below).
+const skipNext = skip || process.env.NEXT_MIGRATION === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };
 const U = (n) => `5a0b5a0e-0255-4000-8000-${String(n).padStart(12, "0")}`;
 const [SELLER, BUYER, STRANGER, ADMIN] = [1, 2, 3, 4].map(U);
 const [O_OPEN, O_NONE, O_HELD, O_HELPR_ANSWER, O_DIGITAL, O_HELPR_DELIVERY, O_TASK_DELIVERY, O_CANT_FINISH, O_PICKUP_NO_SHOW] =
   [11, 12, 13, 14, 15, 16, 17, 18, 19].map(U);
+const O_DL_FRESH = U(20);
 // The notes the server writes (helpr_task_cant_finish 20261207114242; shop_delivery_on_task_event 20261106194913).
 const CANT_FINISH_NOTE = "The Helpr can''t finish the delivery: it got damaged. The box got crushed.";
 const PICKUP_NO_SHOW_NOTE = "The Helpr says the shop wasn''t there for the pickup at 12 Oak St (40 m from the pickup address).";
@@ -84,6 +93,13 @@ CREATE FUNCTION public.contact_leak_reason(t text) RETURNS text LANGUAGE sql AS 
 CREATE FUNCTION public.shop_local_today() RETURNS date LANGUAGE sql AS 'SELECT current_date';
 CREATE FUNCTION public.facilitated_la_sales_cents(y integer) RETURNS bigint LANGUAGE sql AS 'SELECT 0::bigint';
 CREATE FUNCTION public.shop_active_strike_count(u uuid) RETURNS integer LANGUAGE sql AS 'SELECT 0';
+CREATE TABLE public.notices (user_id uuid, title text);
+CREATE FUNCTION public.declutter_notify(u uuid, k text, title text, body text, link text, actor uuid DEFAULT NULL) RETURNS void LANGUAGE sql AS
+  $f$ INSERT INTO public.notices VALUES (u, title) $f$;
+CREATE FUNCTION public.feature_enabled_for(k text) RETURNS boolean LANGUAGE sql AS 'SELECT true';
+CREATE FUNCTION public.require_feature(k text) RETURNS void LANGUAGE sql AS 'SELECT NULL::void';
+CREATE FUNCTION public.is_test_subject(u uuid) RETURNS boolean LANGUAGE sql AS 'SELECT false';
+CREATE FUNCTION public.shop_order_is_service(o uuid) RETURNS boolean LANGUAGE sql AS 'SELECT false';
 CREATE FUNCTION public.helpr_task_customer_confirm(t uuid) RETURNS jsonb LANGUAGE plpgsql AS $f$
 BEGIN
   INSERT INTO public.calls SELECT 'helpr_task_customer_confirm', x.source_id, NULL FROM public.helpr_tasks x WHERE x.id = t;
@@ -106,6 +122,8 @@ INSERT INTO public.shop_orders (id, buyer_id, seller_id) VALUES
   ('${O_OPEN}', '${BUYER}', '${SELLER}'), ('${O_NONE}', '${BUYER}', '${SELLER}'), ('${O_HELD}', '${BUYER}', '${SELLER}'),
   ('${O_HELPR_ANSWER}', '${BUYER}', '${SELLER}');
 INSERT INTO public.shop_orders (id, buyer_id, seller_id, is_digital) VALUES ('${O_DIGITAL}', '${BUYER}', '${SELLER}', true);
+INSERT INTO public.shop_orders (id, buyer_id, seller_id, is_digital, ready_date, captured_at) VALUES
+  ('${O_DL_FRESH}', '${BUYER}', '${SELLER}', true, current_date, now() - interval '1 hour');
 INSERT INTO public.shop_orders (id, buyer_id, seller_id, fulfillment) VALUES
   ('${O_HELPR_DELIVERY}', '${BUYER}', '${SELLER}', 'helpr_delivers'), ('${O_TASK_DELIVERY}', '${BUYER}', '${SELLER}', 'helpr_delivers'),
   ('${O_CANT_FINISH}', '${BUYER}', '${SELLER}', 'helpr_delivers'), ('${O_PICKUP_NO_SHOW}', '${BUYER}', '${SELLER}', 'helpr_delivers');
@@ -128,6 +146,12 @@ INSERT INTO storage.objects VALUES
 GRANT USAGE ON SCHEMA public TO authenticated;
 `);
 if (!skip) for (let i = 0; i < 3; i++) await db.exec(readFileSync(THIS, "utf8"));
+// The report calls and the photo-removal helper: the new migration 3x, or (skip) the newest CREATEs before it, so the
+// loop below is shown open without it.
+if (!skipNext) for (let i = 0; i < 3; i++) await db.exec(readFileSync(NEXT, "utf8"));
+else await db.exec([fnFrom("20261209040121_shops_paused_digital_report_reconcile.sql", "shops_report_digital_problem"),
+  fnFrom("20261208005306_shops_admin_queue_links_refunds_files.sql", "shops_report_not_received"),
+  fnFrom("20261112090512_shops_problem_photo.sql", "shop_problem_photo_unattached")].join("\n"));
 
 const q = async (sql) => (await db.query(sql)).rows;
 async function as(uid, sql) {
@@ -243,8 +267,39 @@ check(r.rows?.[0]?.v?.result === "withdrawn" && h.problem_at === null && (await 
 r = await as(SELLER, side(O_OPEN, "Too late"));
 check(/problem_not_open/.test(r.err ?? ""), "once taken back, the shop has no open problem to answer", r.err);
 
+// SHO-255 review: report, take it back, report again. The second report is refused and tells nobody (SHO-354's rule).
+const notices = async () => Number((await q(`SELECT count(*)::int AS n FROM public.notices`))[0].n);
+const rep = (o) => `SELECT public.shops_report_digital_problem('${o}', 'broken', 'It will not open') AS v`;
+r = await as(BUYER, rep(O_DL_FRESH));
+const afterFirst = await notices();
+check(r.rows?.[0]?.v?.result === "reported" && afterFirst === 2, "a fresh download report tells the shop and the admin once", r.err ?? String(afterFirst));
+r = await as(BUYER, wd(O_DL_FRESH));
+check(r.rows?.[0]?.v?.result === "withdrawn" && (await row(O_DL_FRESH)).problem_at === null, "the buyer takes it back", r.err);
+r = await as(BUYER, rep(O_DL_FRESH));
+check(/withdrawn_report/.test(r.err ?? "") && (await row(O_DL_FRESH)).problem_at === null && (await notices()) === afterFirst,
+  "reported again after taking it back: refused (withdrawn_report), no new notice", r.err ?? `notices ${await notices()}`);
+r = await as(BUYER, `SELECT public.shops_report_not_received('${O_DL_FRESH}', 'Still broken') AS v`);
+check(/withdrawn_report/.test(r.err ?? "") && (await row(O_DL_FRESH)).problem_at === null && (await notices()) === afterFirst,
+  "nor through the pickup report: refused (withdrawn_report), no new notice", r.err ?? `notices ${await notices()}`);
+
+// SHO-255 review: a side photo no handover row holds may be removed by the member who uploaded it, never another's.
+const gone = async (uid, path) => (await as(uid, `SELECT public.shop_problem_photo_unattached('${path}') AS v`)).rows?.[0]?.v;
+await q(`INSERT INTO storage.objects VALUES ('shop-handover', '${SELLER}/shops/side/${O_HELD}/k.jpg')`);
+r = await as(SELLER, side(O_HELD, "Here it is", `'${SELLER}/shops/side/${O_HELD}/k.jpg'`));
+check(r.rows?.[0]?.v?.result === "added", "the shop sends a side with a photo", r.err);
+check(await gone(SELLER, `${SELLER}/shops/side/${O_OPEN}/s.jpg`) === true, "the shop may remove its replaced side photo (no row holds it)");
+check(await gone(SELLER, `${SELLER}/shops/side/${O_HELD}/k.jpg`) === false, "the side photo on the row may not be removed");
+check(await gone(BUYER, `${SELLER}/shops/side/${O_OPEN}/s.jpg`) === false, "nobody removes another member's side photo");
+check(await gone(SELLER, `${SELLER}/shops/handover/${O_OPEN}/h.jpg`) === false, "the handover folder is still not removable");
+check(await gone(BUYER, `${BUYER}/shops/problem/${O_OPEN}/z.jpg`) === true, "the buyer's own unsent problem photo is still removable");
+
 // Grants
 if (!skip) {
+  for (const sig of ["shops_report_digital_problem(uuid,text,text)", "shops_report_not_received(uuid,text,text)", "shop_problem_photo_unattached(text)"]) {
+    const name = sig.slice(0, sig.indexOf("("));
+    const acl = (await q(`SELECT proacl::text AS a FROM pg_proc WHERE proname = '${name}'`))[0]?.a ?? "";
+    check(acl.includes("authenticated=X") && !/(^|[{,])anon=/.test(acl) && !/(^|[{,])=X/.test(acl), `${sig}: EXECUTE for authenticated, not anon or PUBLIC`, acl);
+  }
   for (const fn of ["shops_add_problem_side", "shops_withdraw_problem"]) {
     const acl = (await q(`SELECT proacl::text AS a FROM pg_proc WHERE proname = '${fn}'`))[0]?.a ?? "";
     check(acl.includes("authenticated=X") && !/(^|[{,])anon=/.test(acl) && !/(^|[{,])=X/.test(acl), `${fn}: EXECUTE for authenticated, not anon or PUBLIC`, acl);

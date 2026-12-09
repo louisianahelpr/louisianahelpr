@@ -12,14 +12,14 @@
  *            6 FAIL with NEW_MIGRATION=skip; 5 FAIL with MUTANT=noCheck).
  *
  * @mutate src/lib/shops/digitalFiles.ts |     await openExternalUrl(url); |     window.open(url, "_blank", "noopener");
- * @mutate src/components/shops/ShopDigitalOrder.tsx |       {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !handover.isLoading && ( |       {order.status === "accepted" && hoursLeft > 0 && !reporting && (
+ * @mutate src/components/shops/ShopDigitalOrder.tsx |       {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !withdrawn && !handover.isLoading && ( |       {order.status === "accepted" && hoursLeft > 0 && !reporting && (
  * @mutate src/components/shops/ShopDigitalOrder.tsx |     void qc.invalidateQueries({ queryKey: ["shops", side === "shop" ? "shop-orders" : "my-orders"] }); |     void qc.invalidateQueries({ queryKey: ["shops", "orders"] });
  * @mutate src/components/shops/ShopDigitalOrder.tsx |       {reported && order.seller_id && <ShopProblemSide | {false && order.seller_id && <ShopProblemSide
  *
  * SHO-255 review (Q1-25): once reported, each side reads ONE notice, the shared problem card (ShopProblemSides.tsx):
  * the buyer's "You reported a problem" with "Take back my report", the shop's "The buyer reported a problem" with
  * "Tell us your side". It replaced the sho.dl.reportedBuyer / reportedShop lines (both keys stay, append-only).
- * @mutate supabase/migrations/20261209040121_shops_paused_digital_report_reconcile.sql |     RAISE EXCEPTION 'already_reported' USING ERRCODE = '55000', |     RAISE NOTICE 'already_reported' USING ERRCODE = '55000',
+ * @mutate supabase/migrations/20261209091011_shops_no_report_after_withdraw.sql |     RAISE EXCEPTION 'already_reported' USING ERRCODE = '55000', |     RAISE NOTICE 'already_reported' USING ERRCODE = '55000',
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

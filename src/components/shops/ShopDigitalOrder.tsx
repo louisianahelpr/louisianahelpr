@@ -94,6 +94,8 @@ function BuyerFiles({ order }: { order: ShopOrder }) {
   const [note, setNote] = useState("");
   const handover = useDigitalHandover(order);
   const reportedAt = handover.data?.problem_at ?? null;
+  // SHO-255 review: a report the buyer took back can't be sent again (20261209091011), so the link stays hidden.
+  const withdrawn = !!handover.data?.problem_withdrawn_at;
   // SHO-354: refresh the queries that draw this card (My orders and its handover row), so the link goes away.
   const refresh = useRefreshDigital(order, "buyer");
   const report = useMutation({
@@ -140,10 +142,10 @@ function BuyerFiles({ order }: { order: ShopOrder }) {
           <BuyerProblemNotice order={order} h={handover.data ?? null} onChanged={refresh} />
         </div>
       )}
-      {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !handover.isLoading && (
+      {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !withdrawn && !handover.isLoading && (
         <InlineTextButton onClick={() => setReporting(true)}>Report a problem with the file</InlineTextButton>
       )}
-      {reporting && !reportedAt && (
+      {reporting && !reportedAt && !withdrawn && (
         <div className="space-y-2 rounded-xl border border-border p-3" data-testid="shop-digital-report">
           <fieldset className="space-y-1">
             <legend className="text-ds-13 font-medium">What's wrong? ({hoursLeft} hours left to report)</legend>

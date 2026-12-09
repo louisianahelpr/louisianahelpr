@@ -596,6 +596,8 @@ export const enShopsBrowse = {
   "shb.err.problemNotYours": "Louisiana Helpr opened this one, so our team decides it.",
   "shb.err.finishFailed": "Something went wrong finishing this order. Please try again.",
   "shb.err.notLiveYet": "This isn't ready yet. Try again in a few minutes.",
+  // SHO-255 review (12-09): a report the buyer took back can't be sent again.
+  "shb.err.withdrawnReport": "You took this report back, so it can't be sent again. To tell us more, contact support.",
 } as const;
 
 addEnglish(enShopsBrowse);

@@ -57,6 +57,8 @@ export interface ShopHandover {
   problem_note?: string | null;
   /** SHO-255: when the shop last gave its side of the open problem (its words are for admins only). */
   shop_side_at?: string | null;
+  /** SHO-255 review: when the buyer took a report back; a taken-back report can't be sent again (20261209091011). */
+  problem_withdrawn_at?: string | null;
 }
 
 /** A payout the shop reads on its dashboard. */
@@ -95,9 +97,9 @@ export async function fetchHandovers(orderIds: string[]): Promise<Map<string, Sh
   if (orderIds.length === 0) return new Map();
   const base = "order_id, ready_at, ready_photo_path, confirmed_at, confirmed_how, problem_at, shop_confirmed_at, problem_note";
   const pick = (cols: string) => supabase.from("shop_handovers").select(cols).in("order_id", orderIds);
-  let res = await pick(`${base}, shop_side_at`);
-  // SHO-255: shop_side_at is new (20261209061500). Until that migration is live the column is missing (42703), and
-  // the card must still load, so it reads without it.
+  let res = await pick(`${base}, shop_side_at, problem_withdrawn_at`);
+  // SHO-255: shop_side_at and problem_withdrawn_at are new (20261209061500). Until that migration is live the columns
+  // are missing (42703), and the card must still load, so it reads without them.
   if (res.error?.code === "42703") res = await pick(base);
   const rows = unwrap(res) as unknown as Array<ShopHandover & { order_id: string }> | null;
   return new Map((rows ?? []).map((r) => [r.order_id, r]));
@@ -264,8 +266,39 @@ export async function addProblemSide(orderId: string, note: string, photo?: { us
   const { error } = await supabase.rpc("shops_add_problem_side", photoPath === null
     ? { p_order_id: orderId, p_note: words }
     : { p_order_id: orderId, p_note: words, p_photo_path: photoPath });
-  if (error && isMissingRpcNamed(error, "shops_add_problem_side")) rpcFail(error, notLiveYet());
-  if (error) rpcFail(error, rpcErrorMessage("shops_add_problem_side", error));
+  if (error) {
+    // SHO-255 review: a refused side leaves no photo behind (as reportNotReceived; the DELETE policy allows only a
+    // side photo no handover row holds, 20261209091011).
+    if (photoPath) {
+      const removed = await supabase.storage.from(SHOP_HANDOVER_BUCKET).remove([photoPath]);
+      if (removed.error) console.warn("[shops] unsent side photo not removed", removed.error.message);
+    }
+    if (isMissingRpcNamed(error, "shops_add_problem_side")) rpcFail(error, notLiveYet());
+    rpcFail(error, rpcErrorMessage("shops_add_problem_side", error));
+  }
+  await removeReplacedSidePhotos(photo?.userId ?? null, orderId, photoPath);
+}
+
+/**
+ * SHO-255 review: a side sent again replaces the earlier photo (or drops it), so the earlier upload is no longer on
+ * the order. Remove the shop's other photos in this order's side folder. Only the uploader can list the folder, and
+ * the DELETE policy refuses any photo a handover row still holds, so this can never take away the one just sent.
+ * Best effort: the side is already saved, so a failure here only leaves a file behind.
+ */
+async function removeReplacedSidePhotos(userId: string | null, orderId: string, keep: string | null): Promise<void> {
+  // The session is read locally (no network call); a side sent with no photo still clears the earlier one.
+  const uid = userId ?? (await supabase.auth.getSession()).data.session?.user.id ?? null;
+  if (!uid) return;
+  const folder = `${uid}/shops/side/${orderId}`;
+  const listed = await supabase.storage.from(SHOP_HANDOVER_BUCKET).list(folder);
+  if (listed.error) {
+    console.warn("[shops] earlier side photos not listed", listed.error.message);
+    return;
+  }
+  const stale = (listed.data ?? []).map((f) => `${folder}/${f.name}`).filter((path) => path !== keep);
+  if (stale.length === 0) return;
+  const removed = await supabase.storage.from(SHOP_HANDOVER_BUCKET).remove(stale);
+  if (removed.error) console.warn("[shops] earlier side photos not removed", removed.error.message);
 }
 
 /**

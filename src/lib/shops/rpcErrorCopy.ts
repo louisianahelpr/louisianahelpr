@@ -66,6 +66,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     not_authenticated: SC.not_authenticated,
     order_not_found: SC.order_not_found,
     order_not_open: "A problem with a download can be reported in the 72 hours after you buy it. After that, contact support.",
+    // SHO-255 review (20261209091011): the buyer took a report back on this order.
+    withdrawn_report: SC.withdrawn_report,
   },
   // Shops H1 (20261105185006): messages with a shop.
   shops_open_talk: {
@@ -747,6 +749,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     order_not_open: "You can report an order from its ready date until you tap \"I got it\" or it finishes on its own.",
     // S018 (20261112090512): the optional photo is not the caller's own upload for this order.
     photo_not_uploaded: SC.photo_not_uploaded,
+    // SHO-255 review (20261209091011): the buyer took a report back on this order.
+    withdrawn_report: SC.withdrawn_report,
   },
   // Preorders (20261108184654): the shop's settings and its one date push, and the product page's read.
   shops_set_item_preorder: {

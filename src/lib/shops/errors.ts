@@ -313,6 +313,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   problem_not_yours: "Louisiana Helpr opened this one, so our team decides it.",
   order_finish_failed: "Something went wrong finishing this order. Please try again.",
   not_live_yet: "This isn't ready yet. Try again in a few minutes.",
+  // SHO-255 review (20261209091011): a report the buyer took back (shops_report_digital_problem, shops_report_not_received).
+  withdrawn_report: "You took this report back, so it can't be sent again. To tell us more, contact support.",
 };
 
 /** shop-checkout's own answers (not RPC codes). */
@@ -396,6 +398,8 @@ export const SHOPS_ERROR_KEYS = {
   problem_not_yours: "shb.err.problemNotYours",
   order_finish_failed: "shb.err.finishFailed",
   not_live_yet: "shb.err.notLiveYet",
+  // SHO-255 review (12-09).
+  withdrawn_report: "shb.err.withdrawnReport",
 } as const satisfies Record<string, MsgKey>;
 
 /**

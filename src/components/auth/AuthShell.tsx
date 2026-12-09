@@ -6,14 +6,13 @@ import HelprMark from "@/components/HelprMark";
 import BackButton from "@/components/BackButton";
 
 /**
- * Q178 (land #5218): the marketing Navbar and Footer load as their own chunk, only on a page that draws them. Login,
+ * Q178 (land #5218): the marketing Navbar and Footer load only on a page that draws them (AuthShellChrome.tsx). Login,
  * Signup, the password pages, SignupPending and CompleteProfile all pass `noWebChrome` (and native never draws them),
  * yet the static imports put both (one 4.4 KB gz chunk) on every guest's /login and /signup critical path. The pages
  * that do draw them (AccountBanned, Unsubscribe, PaymentSuccess, Under13Blocked) get the bar a moment after the card;
  * the spacer under it is drawn at once, so nothing moves. Chrome, so a failed chunk draws nothing (optionalLazy).
  */
-const Navbar = optionalLazy(() => import("@/components/Navbar"), "AuthShellNavbar");
-const Footer = optionalLazy(() => import("@/components/Footer"), "AuthShellFooter");
+const AuthShellChrome = optionalLazy(() => import("@/components/auth/AuthShellChrome"), "AuthShellChrome");
 
 interface AuthShellProps {
   /**
@@ -175,7 +174,7 @@ const AuthShell = ({
     isNativePlatform || noWebChrome ? content : (
       <>
         <Suspense fallback={null}>
-          <Navbar solid={false} />
+          <AuthShellChrome part="nav" />
         </Suspense>
         {/* Spacer clears the FIXED navbar. Without it the nav sat directly on
             top of the [back] [title] row — the title was in the DOM at y=31
@@ -190,7 +189,7 @@ const AuthShell = ({
         {content}
         {!hideFooter && (
           <Suspense fallback={null}>
-            <Footer />
+            <AuthShellChrome part="footer" />
           </Suspense>
         )}
       </>

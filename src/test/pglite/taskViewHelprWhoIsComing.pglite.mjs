@@ -6,7 +6,7 @@
  * before a Helpr has it. Every other key is unchanged.
  *
  *   PGLITE_DIR=~/.lh-pglite node src/test/pglite/taskViewHelprWhoIsComing.pglite.mjs
- *   MUTANT=verified|roles|blocked|ownstruck node src/test/pglite/taskViewHelprWhoIsComing.pglite.mjs   # each must FAIL
+ *   MUTANT=verified|roles|blocked|ownstruck|truckiscar node src/test/pglite/taskViewHelprWhoIsComing.pglite.mjs   # each must FAIL
  *
  * World: helpr_tasks as a table with every column the view reads (any type it compares); profiles, helpr_vehicles,
  * helpr_task_events. The real is_identity_verified and identity_is_verified, newest before the migration. Stubs: the
@@ -25,8 +25,10 @@ const MUTANTS = {
   // The Helpr's own view (and a candidate's) reads the three keys too.
   // A blocked pair still shows the Helpr's photo, ID mark and vehicle.
   blocked: ["AND NOT public.are_users_blocked(v_uid, t.helpr_id) THEN\n      (SELECT CASE WHEN t.size", "THEN\n      (SELECT CASE WHEN t.size"],
-  // "Truck" for every Helpr who owns one, even when they come in the car for a small item.
+  // "Truck" for every Helpr who owns one, even when the item is small and they may come in something else.
   ownstruck: ["WHEN t.size IN ('large', 'xl') AND hv.has_truck THEN", "WHEN hv.has_truck THEN"],
+  // "Car" for a truck owner (every truck owner has has_car, 20261028012406) on a small item: the seller checks a car.
+  truckiscar: ["WHEN hv.has_car AND NOT hv.has_truck THEN", "WHEN hv.has_car THEN"],
   roles: ["'helpr_avatar_url', CASE WHEN v_role IN ('customer', 'pickup_contact')", "'helpr_avatar_url', CASE WHEN true"],
 };
 const MUTANT = process.env.MUTANT;
@@ -101,7 +103,8 @@ const buyer2 = await view(BUYER, 2);
 check("a Helpr Stripe never verified reads false, never assumed", buyer2.helpr_id_verified === false, JSON.stringify(buyer2));
 check("a car, and no photo", buyer2.helpr_vehicle === "car" && buyer2.helpr_avatar_url === null, JSON.stringify(buyer2));
 const small = await view(SELLER, 4);
-check("a Helpr who owns a truck, on a small item: 'car' (what fits it, helpr_task_vehicle_fits)", small.helpr_vehicle === "car", JSON.stringify(small.helpr_vehicle));
+// Every truck owner also has has_car (20261028012406: a truck is a car), so on a small item the vehicle is unknown.
+check("a Helpr who owns a truck, on a small item: no vehicle word (it could be the truck)", small.helpr_vehicle === null, JSON.stringify(small.helpr_vehicle));
 const helpr1 = await view(HELPR, 1);
 check("the Helpr's own view carries none of the three", helpr1.helpr_avatar_url == null && helpr1.helpr_id_verified == null && helpr1.helpr_vehicle == null, JSON.stringify(helpr1));
 const open3 = await view(SELLER, 3);

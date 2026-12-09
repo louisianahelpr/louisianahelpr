@@ -190,6 +190,13 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(row2.querySelector("[data-helpr-vehicle]")?.textContent).toBe("· Car");
     expect(row2.querySelector("[data-helpr-check-who]")).toBeNull();
     buyer.unmount();
+    // A truck owner on a small item: the server sends no vehicle, so no vehicle word (never a guessed one).
+    state.view = { ...VIEW, role: "pickup_contact", helpr_id_verified: true, helpr_vehicle: null };
+    const unknown = show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" inCard />);
+    const rowU = await waitFor(() => { const el = document.querySelector("[data-helpr-coming]"); expect(el).not.toBeNull(); return el as HTMLElement; });
+    expect(rowU.querySelector("[data-helpr-vehicle]")).toBeNull();
+    expect(rowU.textContent).not.toMatch(/Car|Truck/);
+    unknown.unmount();
     // Once it's picked up: still on its way to the buyer, already gone from the seller's door.
     state.view = { ...VIEW, status: "picked_up", picked_up_at: "2099-10-20T15:10:00Z", helpr_vehicle: "car" };
     const onWay = show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
@@ -216,6 +223,10 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     const body = blankSqlComments(def?.stmt ?? "");
     expect(body).toMatch(/'helpr_id_verified', CASE WHEN v_role IN \('customer', 'pickup_contact'\) AND t\.helpr_id IS NOT NULL\s+AND NOT public\.are_users_blocked\(v_uid, t\.helpr_id\) THEN\s+public\.is_identity_verified\(t\.helpr_id\)/);
     expect(body).toMatch(/'helpr_vehicle', CASE WHEN v_role IN \('customer', 'pickup_contact'\)/);
+    // Every truck owner also has has_car (a truck is a car), so 'car' only for a car and no truck; a truck owner on a
+    // small item reads no vehicle word rather than the wrong one.
+    expect(body).toMatch(/WHEN t\.size IN \('large', 'xl'\) AND hv\.has_truck THEN 'truck' WHEN hv\.has_car AND NOT hv\.has_truck THEN 'car' END/);
+    expect(body).not.toMatch(/WHEN hv\.has_car THEN 'car'/);
     expect(body).toMatch(/'helpr_avatar_url', CASE WHEN v_role IN \('customer', 'pickup_contact'\)/);
   });
 

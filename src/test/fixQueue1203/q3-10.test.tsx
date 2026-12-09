@@ -15,6 +15,12 @@
  * @mutate src/pages/info/HelpCenter.tsx |   const guest = !user && (isReady \|\| !hadSessionOnThisBrowser()); |   const guest = !user;
  * @mutate src/pages/info/legal/CommunitySection.tsx |         <FixTimeline />, |         <>If something’s wrong, request a revision first → file a dispute → admin decides. Each step has a 72-hour window.</>,
  * @mutate supabase/functions/_shared/escrowTiming.ts | export const REVISION_AND_DISPUTE_WINDOW_HOURS = 72; | export const REVISION_AND_DISPUTE_WINDOW_HOURS = 48;
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Ask for a change and the Helpr has ${REVISION_AND_DISPUTE_WINDOW_HOURS} hours to fix it | The Helpr gets time to fix it
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "How do I find work?", |         q: "Earning?",
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "Is it safe?", |         q: "Safety?",
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | ${identityCheckOn() ? " We check each person's ID once | ${false ? " We check each person's ID once
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "I came from a Facebook giveaway post. What is this site?", |         q: "Giveaway?",
+ * @mutate src/components/marketing/FaqRow.tsx |             <AnswerText text={a} /> |             {a}
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -25,8 +31,9 @@ import { COMMON_PROBLEMS_ES, FAQ_SECTIONS_ES } from "@/pages/info/helpCenter/hel
 import { SupportTopicField } from "@/pages/info/support/SupportFormParts";
 import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
 import { CommunityContent, fixTimelineText } from "@/pages/info/legal/CommunitySection";
-import { APPROVAL_WINDOW_HOURS } from "../../../supabase/functions/_shared/escrowTiming";
-import { esFrontDoor } from "@/lib/i18n/esFrontDoor";
+import { APPROVAL_WINDOW_HOURS, REVISION_AND_DISPUTE_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
+import { identityCheckOn, setIdentityCheckOn } from "@/lib/identityCheckSwitch";
+import FaqRow from "@/components/marketing/FaqRow";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { HAD_SESSION_KEY } from "@/lib/hadSession";
 
@@ -108,7 +115,7 @@ describe("Q3-10 Help center", () => {
 
   it("FTU-1529 FTU-0919: Getting started opens with the basics; giveaways and trades live under Declutter", () => {
     const gs = questions("Getting Started");
-    expect(gs.slice(0, 4)).toEqual(["What is Louisiana Helpr?", "What's a Helpr?", "How does hiring work?", "What is Declutter?"]);
+    expect(gs.slice(0, 5)).toEqual(["What is Louisiana Helpr?", "What's a Helpr?", "How does hiring work?", "How do I find work?", "What is Declutter?"]);
     expect(answer("What is Louisiana Helpr?")).toMatch(/Louisiana-only app .* hire each other .* buy and sell used household things on Declutter/);
     expect(answer("What's a Helpr?")).toMatch(/person who posted it/);
     expect(answer("What is Declutter?")).toMatch(/garage-sale prices/);
@@ -118,6 +125,63 @@ describe("Q3-10 Help center", () => {
     expect(TOPICS.find((t) => t.label === "Declutter")?.desc).toBe("Buy and sell used household things with neighbors: pickup, delivery and refunds.");
     // The Spanish twin moved the same way (same shape is checked by helpCenterContentEs.test.ts).
     expect(FAQ_SECTIONS_ES[0].items[0].q).toBe("¿Qué es Louisiana Helpr?");
+  });
+
+  it("FTU-1529: Getting started says how to find work, in the app's real steps (EN + ES)", () => {
+    const a = answer("How do I find work?");
+    expect(a).toMatch(/^Sign up free, then open Jobs to see jobs near you\./);
+    expect(a).toContain("your pay after fees, so you know what you take home before you apply");
+    expect(a).toContain("Tap Apply");
+    expect(a).toContain(`you're paid ${STANDARD_PAYOUT_PHRASE}`);
+    const es = FAQ_SECTIONS_ES[0].items.find((i) => i.q === "¿Cómo encuentro trabajo?")!.a;
+    expect(es).toContain("abra Trabajos");
+    expect(es).toContain("Toque Postularme");
+    expect(es).toContain("días después de que se aprueba el trabajo");
+  });
+
+  it("FTU-0919: Getting started answers Is it safe? (ID clause only while the ID check is on) and the giveaway arrival", () => {
+    const was = identityCheckOn();
+    try {
+      setIdentityCheckOn(false);
+      const off = answer("Is it safe?");
+      expect(off).toMatch(/^Your money is held until you approve the work/);
+      expect(off).toContain("report or block anyone");
+      expect(off).toContain("louisianahelpr.com/safety");
+      expect(off).not.toMatch(/\bID\b/);
+      setIdentityCheckOn(true);
+      expect(answer("Is it safe?")).toContain("We check each person's ID once");
+      const esSafe = FAQ_SECTIONS_ES[0].items.find((i) => i.q === "¿Es seguro?")!.a;
+      expect(esSafe).toContain("identificación");
+      setIdentityCheckOn(false);
+      expect(FAQ_SECTIONS_ES[0].items.find((i) => i.q === "¿Es seguro?")!.a).not.toContain("identificación");
+    } finally {
+      setIdentityCheckOn(was);
+    }
+    expect(questions("Getting Started")).toContain("Is it safe?");
+    const g = answer("I came from a Facebook giveaway post. What is this site?");
+    expect(questions("Getting Started")).toContain("I came from a Facebook giveaway post. What is this site?");
+    expect(g).toContain("25 Days of Louisiana Giveaways");
+    expect(g).toContain("How to enter is on the Facebook post.");
+    expect(g).toContain("louisianahelpr.com/25days");
+    // Owner 12-01: no rules and no random draw on the website.
+    expect(g).not.toMatch(/\brules\b|at random|drawing/i);
+    // The written address is a tap to the page.
+    const { container } = render(<MemoryRouter><FaqRow q="Is it safe?" a={answer("Is it safe?")} defaultOpen /></MemoryRouter>);
+    const link = container.querySelector('a[href="/safety"]');
+    expect(link?.textContent).toBe("louisianahelpr.com/safety");
+  });
+
+  it("FTU-1533: Help's 'not happy with the work' steps tell the Rules' clocks from the same constants (EN + ES)", () => {
+    const r = REVISION_AND_DISPUTE_WINDOW_HOURS;
+    expect(r).toBe(72);
+    const work = COMMON_PROBLEMS.find((p) => p.id === "dont-like-the-work")!;
+    expect(work.steps[1]).toContain(`You have ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change`);
+    expect(work.steps[1]).toContain(`Ask for a change and the Helpr has ${r} hours to fix it, then you have ${r} hours to accept the fix or open a dispute.`);
+    // The same words the Rules short version uses.
+    expect(fixTimelineText(APPROVAL_WINDOW_HOURS, r, GUARANTEE_RULES.claimWindowHours)).toContain(`Ask for a change and the Helpr has ${r} hours to fix it, then you have ${r} hours to accept the fix or open a dispute.`);
+    expect(work.steps.join(" ")).not.toContain("gets time to fix it");
+    const es = COMMON_PROBLEMS_ES.find((p) => p.id === "dont-like-the-work")!;
+    expect(es.steps[1]).toContain(`el Helpr tiene ${r} horas para arreglarlo, y luego usted tiene ${r} horas para aceptar el arreglo o abrir una disputa`);
   });
 
   it("FTU-0922 FTU-1528 FTU-1533: approval ends the dispute, not the one-Helpr Guarantee, and Help explains the Guarantee", () => {
@@ -195,15 +259,15 @@ describe("Q3-10 Rules short version", () => {
     expect(card.textContent).not.toMatch(/→|Each step has a/);
     unmount();
 
-    // Spanish: the same numbers, filled from the same constants.
-    expect(esFrontDoor["fd.legal.rulesFixTimeline"]).not.toMatch(/\d/);
+    // Q3-10 review: a Spanish reader sees the card in one language, English like every other Rules line.
     try {
       setLang("es");
       await ensureLangLoaded();
       const es = render(<MemoryRouter><CommunityContent /></MemoryRouter>);
-      expect(es.container.textContent).toContain(`Antes de aprobar: tiene ${APPROVAL_WINDOW_HOURS} horas`);
-      expect(es.container.textContent).toContain("el Helpr tiene 72 horas para arreglarlo, y luego usted tiene 72 horas");
-      expect(es.container.textContent).toContain(`Garantía Helpr durante ${GUARANTEE_RULES.claimWindowHours} horas`);
+      const esLine = es.container.querySelector("[data-rules-fix-timeline]");
+      expect(esLine?.textContent?.replace(/\s+/g, " ").trim()).toBe(fixTimelineText(APPROVAL_WINDOW_HOURS, 72, GUARANTEE_RULES.claimWindowHours));
+      expect(es.container.textContent).not.toContain("Antes de aprobar");
+      expect(es.container.textContent).not.toContain("Garantía Helpr");
     } finally {
       __resetLangForTests();
     }

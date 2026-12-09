@@ -106,6 +106,7 @@ const MAPS = "mapsSearchUrl(): a fixed https://maps.apple.com / maps:// / geo: p
 
 const CLASSIFIED: Record<string, string> = {
   // Gift guides (owner 2026-11-18) and the admin stage-preview list (design audit area 10).
+  "components/ReportDialog.tsx::addMoreHref(caseNumber)": "addMoreHref (same file) builds a literal in-app /support?topic=report_someone path; the case number goes through encodeURIComponent",
   "components/RouteErrorBoundary.tsx::target": "FTU-1607: Go home's target is one of two literal in-app paths set the line above (signedIn ? \"/home\" : \"/\")",
   "components/admin/AdminStagePreviews.tsx::p.href": "STAGE_PREVIEWS: a fixed list of in-app /admin/preview/... paths in the same file",
   "pages/info/giftGuides/fun/SwipeGifts.tsx::card.href": "GiftOut's prop (a swipe card is a guide pick, our content file); GiftOut forces the https:// scheme",

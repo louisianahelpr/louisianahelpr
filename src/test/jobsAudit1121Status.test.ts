@@ -9,7 +9,7 @@
  * @mutate src/components/tracker/jobProgressState.ts | return { ...at(0, true, t("jl.notPosted"), t("jl.payToPost"), false), unpaid: true }; | return at(0, false, "Posted", t("jl.waitPayment"), false);
  * (3) A Helpr who never checked in: the card said "Your Helpr didn't show up" and the job page "Hallie is on the way · since
  *     Mon, Nov 9". The page drops the on-the-way block then, and its next line is the card's own sentence.
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | {isPoster && !continueDay.row && !noShowLead && <OnTheWayNow | {isPoster && !continueDay.row && <OnTheWayNow
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | {isPoster && (!continueDay.row \|\| continueDay.row.status === "set") && !noShowLead && <OnTheWayNow | {isPoster && (!continueDay.row \|\| continueDay.row.status === "set") && <OnTheWayNow
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | continueStep={continueDay.step ?? (isPoster && noShowLead ? youStep(posterStatusLine(job as unknown as Job, pending, undefined, undefined, false, helperFirst).detail, helperFirst) | continueStep={continueDay.step ?? (false ? youStep("", null)
  * (4) Past the review window the card said "time's up, Helpr support steps in", the page "You can still approve".
  * @mutate src/pages/posts/postedJobCard/PosterStatusStrip.tsx |   if (mins <= 0) return t("jl.approveLateShort"); |   if (mins <= 0) return "time's up, Helpr support steps in";
@@ -51,8 +51,9 @@ describe("G6 (2): an unpaid job is not posted, and its one step is paying", () =
 describe("G6 (3): a no-show lead on the job page says the card's sentence, never 'on the way'", () => {
   const page = code("src/pages/jobs/jobPage/JobPage.tsx");
   it("the on-the-way block and its hidden next line both wait on !noShowLead", () => {
-    expect(page).toContain("{isPoster && !continueDay.row && !noShowLead && <OnTheWayNow");
-    expect(page).toContain("(isPoster && !continueDay.row && !noShowLead && showsNow(job, trackingStatus))");
+    // JOB-268 (fix queue Q4-59): a SET continue day shows the block too, on the day's job (dayJob); !noShowLead stays.
+    expect(page).toContain('{isPoster && (!continueDay.row || continueDay.row.status === "set") && !noShowLead && <OnTheWayNow');
+    expect(page).toContain('(isPoster && (!continueDay.row || continueDay.row.status === "set") && !noShowLead && showsNow(dayJob, trackingStatus))');
   });
   it("the tracker's next line is posterStatusLine's detail, named, while the no-show leads", () => {
     // #42 (deep audit 11-22): through youStep, so the Helpr's name keeps its capital ("Next: Hallie didn't show up").

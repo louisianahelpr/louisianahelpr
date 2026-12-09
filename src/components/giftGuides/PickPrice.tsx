@@ -30,3 +30,18 @@ export function PricesAsOf({ picks }: { picks: CatalogPick[] }) {
   if (days.length === 0) return null;
   return <p className="gg-price-note" data-gift-prices-as-of="">{G.pricesAsOf(days[0], days[days.length - 1])}</p>;
 }
+
+/**
+ * Fix queue 1203 Q3-02 (V-011, V-024): the line at the top of a guide's list: who picked the gifts and where a tap goes,
+ * then what "~$24" means and the list's check days (the same span as PricesAsOf), or nothing for an empty list.
+ */
+export function GuideAbout({ picks }: { picks: CatalogPick[] }) {
+  if (picks.length === 0) return null;
+  const today = todayInLouisiana();
+  const days = picks.filter((p) => showsPrice(p, today)).map((p) => p.priceAt as string).sort();
+  return (
+    <p className="gg-price-note" data-gift-guide-about="">
+      {G.guideAbout}{days.length > 0 && <>{" "}{G.guidePricesAbout(days[0], days[days.length - 1])}</>}
+    </p>
+  );
+}

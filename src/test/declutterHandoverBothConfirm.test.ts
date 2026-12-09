@@ -5,7 +5,7 @@
  * these and brings back the one-tap refund or the silent auto-pay goes red here.
  * Backend proof: src/test/pglite/declutterHandoverBothConfirm.pglite.mjs (3x; red with NEW_MIGRATION=skip).
  */
-// @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |     RETURN public.declutter_start_no_show_answer(o.id);\n  END IF;\n  IF b.buyer_missed_at |     RETURN public.declutter_close_paid_order(o.id, 'seller_no_show', 'seller', 'seller_no_show', 'x');\n  END IF;\n  IF b.buyer_missed_at
+// @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |     RETURN public.declutter_start_no_show_answer(o.id);\n  END IF;\n  IF b.buyer_missed_at |     RETURN public.declutter_close_paid_order(o.id, 'seller_no_show', 'seller', 'seller_no_show', 'x');\n  END IF;\n  IF b.buyer_missed_at
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql |   -- CHANGED (owner 10-30): no refund and no strike on one tap. The sweep closes it if the seller doesn't answer.\n  RETURN public.declutter_start_no_show_answer(o.id);\nEND; |   RETURN public.declutter_close_paid_order(o.id, 'seller_no_show', 'seller', 'seller_no_show', 'x');\nEND;
 // @mutate supabase/migrations/20261203191532_declutter_no_open_times_no_strike.sql |        AND (o2.handover = 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o2.id\n                                              AND h.seller_confirmed_at + interval '24 hours' <= now())) |
 // @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   IF o.paid_with = 'free' THEN\n    -- complete_handover first |   IF true THEN\n    -- complete_handover first

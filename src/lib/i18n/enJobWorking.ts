@@ -256,6 +256,7 @@ export const enJobWorking = {
   "jw.page.urgentValue": "Pays a bonus on top of the price",
   "jw.page.saveJob": "Save job",
   "jw.page.unsaveJob": "Unsave job",
+  "jw.proofNoRemove": "Photos can't be removed after you upload them.",
 } as const;
 
 addEnglish(enJobWorking);

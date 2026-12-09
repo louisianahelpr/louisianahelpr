@@ -291,6 +291,7 @@ function AppliedJobCardInner({
             // hasFee (fee above 0 AND a status) and its waived case ("No payment"), so the word drops only when that
             // pill draws a line saying what is paid.
             moneyVoid={isCancelled ? (job.helper_id === userId && (job.cancellation_fee ?? 0) > 0 && !!job.cancellation_fee_status && job.cancellation_fee_status !== "waived" ? "" : wordInLang("jw.notPaid", "Not paid")) : null}
+            {...(isMinimalCard && !isCancelled ? { moneyVoid: wordInLang("jw.notPaid", "Not paid") } : {})} /* FTU-0522: a "Not selected" card's price is struck through too, "Not paid" */
             status={
               !isMinimalCard && !isExpanded ? (
                 <HelperCollapsedStrip variant="line" app={lineApp} job={lineJob} userId={userId} isCrewLive={isCrewLive} unsettledDisputeJobIds={unsettledDisputeJobIds} showStartClock={isConfirmed} hideStatus={isOffered} reviewed={isFullyDone} tracking={initialTracking} progress={faceProgress} otherFirst={posterFirst} />

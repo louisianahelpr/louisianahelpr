@@ -235,4 +235,5 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.page.urgentValue": "Paga un extra además del precio",
   "jw.page.saveJob": "Guardar trabajo",
   "jw.page.unsaveJob": "Quitar de guardados",
+  "jw.proofNoRemove": "Las fotos no se pueden quitar después de subirlas.",
 };

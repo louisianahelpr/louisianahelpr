@@ -62,3 +62,32 @@ export function DeclutterSellerLine({ d }: { d: PublicDeclutter | undefined }) {
     </p>
   );
 }
+
+/** Fix queue 1203 V-181: a bio that asks people to reach out, call, text or message (English or Spanish). */
+const REACH_OUT = /\b(reach out|contact|message|text me|call me|dm me|get in touch|hit me up|let me know)\b|cont[aá]ct|escr[ií]b|ll[aá]m|mensaje/i;
+export function bioInvitesContact(bio: string | null | undefined): boolean {
+  return REACH_OUT.test(bio ?? "");
+}
+
+/**
+ * Fix queue 1203 V-181: profiles have no Message button (owner: "only the poster can message"; F067). When the bio
+ * invites people to reach out, one line under it says how: send a job offer with Hire me, then message about the job
+ * (a pending offeree and the poster can message both ways, can_send_message_to_in_job).
+ */
+export function BioReachLine({ first }: { first: string }) {
+  return (
+    <p className="mt-2 text-left text-ds-14 text-muted-foreground" data-pp-bio-reach="">
+      {wordInLang("pub.pp.bioReach", `To reach ${first}, tap Hire me and send a job offer. Once it’s sent, you can message each other about the job.`, { first })}
+    </p>
+  );
+}
+
+/** Fix queue 1203 V-172: under someone else's posted jobs, what the pay figure is (the Jobs list's number) and a fees link. */
+export function JobsFeeNote() {
+  return (
+    <p className="mt-3 text-ds-14 text-muted-foreground" data-pp-jobs-fee-note="">
+      {wordInLang("pub.pp.jobsFeeNote", "Pay shown is what you’d take home after fees, the same as on the Jobs list.")}{" "}
+      <Link to="/fees" className="font-semibold text-foreground underline">{wordInLang("pub.pp.feesLink", "What are the fees?")}</Link>
+    </p>
+  );
+}

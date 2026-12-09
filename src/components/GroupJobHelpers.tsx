@@ -25,6 +25,7 @@ import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { CrewHowItWorks } from "@/components/job-card/CrewHowItWorks";
 import { crewNoShowShareBack, crewShareBack } from "@/lib/crewMoneyCopy";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { ArriveConfirm } from "@/pages/posts/postedJobCard/ArriveConfirm";
 
 /** Label for a roster slot whose helper has deleted their account.
  *
@@ -86,6 +87,9 @@ export function GroupJobHelpers({
   const [pendingNoShow, setPendingNoShow] = useState<GroupHelper | null>(null);
   const [reportingId, setReportingId] = useState<string | null>(null);
   const [pendingApproval, setPendingApproval] = useState<GroupHelper | null>(null);
+  // FTU-0386 (fix queue 12-03 Q4-49): the crew row asks "Did {first} arrive?" first, the same ArriveConfirm as the
+  // job page and the Posted card; only "Yes, they're here" confirms.
+  const [pendingArrival, setPendingArrival] = useState<GroupHelper | null>(null);
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   // JOB-513: the member's photo links to their profile wherever a router is mounted (every app screen is; a bare
@@ -440,7 +444,7 @@ export function GroupJobHelpers({
                     ariaLabel={`Confirm ${h.helperName || "this Helpr"} arrived`}
                     tone="primary"
                     disabled={confirmingId !== null}
-                    onClick={() => void confirmArrival(h)}
+                    onClick={() => setPendingArrival(h)}
                   />
                 )}
                 {workConfirmable(h) && (
@@ -555,6 +559,17 @@ export function GroupJobHelpers({
           if (target) void approveWork(target);
         }}
         secondaryLabel="Cancel"
+      />
+
+      <ArriveConfirm
+        open={pendingArrival !== null}
+        first={pendingArrival?.helperName?.trim().split(/\s+/)[0] ?? ""}
+        onClose={() => setPendingArrival(null)}
+        onPrimary={() => {
+          const target = pendingArrival;
+          setPendingArrival(null);
+          if (target) void confirmArrival(target);
+        }}
       />
 
       <BrandConfirmDialog

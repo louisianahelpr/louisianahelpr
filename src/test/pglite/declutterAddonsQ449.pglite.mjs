@@ -2,7 +2,8 @@
 /**
  * PGlite proof for 20261209180500_declutter_addons_q4_49 (fix queue 12-03, Q4-49):
  *   DEC-535  a haul-away job cancelled with its hold voided (payment 'cancelled') puts its items back on sale at once,
- *            with a notice that says nothing was charged (the real trigger, WHEN clause included).
+ *            with a notice that says nothing was charged (the real trigger, WHEN clause included); one whose
+ *            cancellation fee was kept (cancellation_fee_status 'charged') goes back with a notice that names no money.
  *   DEC-527  a buyer-side refund that ends the order tells the buyer a linked, paid setup job is still booked; a
  *            duplicate-payment refund and a seller-fault refund do not; an unpaid setup job is not "booked".
  *   DEC-539  declutter_link_setup_job links the caller's just-paid ('escrow', under 2 h) job; an older escrow job and a
@@ -47,7 +48,7 @@ const check = (name, ok, detail = "") => {
 };
 const id = (n) => `70000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const SELLER = id(1), BUYER = id(2);
-const ITEM = id(11), HJOB = id(21);
+const ITEM = id(11), HJOB = id(21), ITEM_FEE = id(12), HJOB_FEE = id(22);
 const ORDER = id(31), ORDER_DUP = id(32), ORDER_FAULT = id(33);
 const SJOB = id(41), SJOB_UNPAID = id(42), SJOB_DUP = id(43), SJOB_FAULT = id(44);
 const L_NEW = id(51), L_OLD = id(52), L_DONE = id(53), L_ORDER = id(61);
@@ -68,15 +69,17 @@ CREATE TABLE public.declutter_items (id uuid PRIMARY KEY, seller_id uuid, title 
 CREATE TABLE public.declutter_item_photos (item_id uuid, storage_path text);
 CREATE TABLE public.declutter_haul_aways (item_id uuid PRIMARY KEY, job_id uuid, prior_status text);
 CREATE TABLE public.jobs (id uuid PRIMARY KEY, title text, customer_id uuid, status text, payment_status text,
-  helper_completed_at timestamptz, created_at timestamptz DEFAULT now(), is_seed boolean DEFAULT false);
+  cancellation_fee_status text, helper_completed_at timestamptz, created_at timestamptz DEFAULT now(), is_seed boolean DEFAULT false);
 CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY, buyer_id uuid, seller_id uuid, status text, paid_at timestamptz, handed_over_at timestamptz);
 CREATE TABLE public.declutter_order_jobs (job_id uuid PRIMARY KEY, order_id uuid, purpose text);
 CREATE TABLE public.declutter_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, reason text, fee_policy text, is_seed boolean DEFAULT false);
-INSERT INTO public.declutter_items VALUES ('${ITEM}', '${SELLER}', 'Oak dresser', 'ended', now());
-INSERT INTO public.declutter_item_photos VALUES ('${ITEM}', 'a');
-INSERT INTO public.declutter_haul_aways VALUES ('${ITEM}', '${HJOB}', 'live');
+INSERT INTO public.declutter_items VALUES ('${ITEM}', '${SELLER}', 'Oak dresser', 'ended', now()),
+  ('${ITEM_FEE}', '${SELLER}', 'Pine bookcase', 'ended', now());
+INSERT INTO public.declutter_item_photos VALUES ('${ITEM}', 'a'), ('${ITEM_FEE}', 'b');
+INSERT INTO public.declutter_haul_aways VALUES ('${ITEM}', '${HJOB}', 'live'), ('${ITEM_FEE}', '${HJOB_FEE}', 'live');
 INSERT INTO public.jobs (id, title, customer_id, status, payment_status, created_at) VALUES
   ('${HJOB}', 'Haul away a dresser', '${SELLER}', 'open', 'escrow', now()),
+  ('${HJOB_FEE}', 'Haul away a bookcase', '${SELLER}', 'accepted', 'escrow', now()),
   ('${SJOB}', 'Put the crib together', '${BUYER}', 'accepted', 'escrow', now()),
   ('${SJOB_UNPAID}', 'Mount the TV', '${BUYER}', 'open', 'unpaid', now()),
   ('${SJOB_DUP}', 'Hang the mirror', '${BUYER}', 'accepted', 'escrow', now()),
@@ -103,9 +106,19 @@ const bell = async (where) => (await db.query(`SELECT user_id, title, body, link
 await db.exec(`UPDATE public.jobs SET status = 'cancelled', payment_status = 'cancelled' WHERE id = '${HJOB}';`);
 const itemStatus = (await db.query(`SELECT status FROM public.declutter_items WHERE id = $1`, [ITEM])).rows[0].status;
 check("DEC-535: a voided haul-away puts the item back on sale at once", itemStatus === "live", itemStatus);
-const back = await bell(`user_id = '${SELLER}'`);
+const back = await bell(`user_id = '${SELLER}' AND body LIKE '%Oak dresser%'`);
 check("DEC-535: the seller is told, and told nothing was charged",
   back.length === 1 && /cancelled and nothing was charged/.test(back[0].body) && !/refunded/.test(back[0].body), back[0]?.body);
+
+// DEC-535 (review): a gift-funded haul-away cancelled late keeps its fee from the gift (payment 'cancelled' AND
+// cancellation_fee_status 'charged'): the item still goes back, but the notice never says nothing was charged.
+await db.exec(`UPDATE public.jobs SET status = 'cancelled', payment_status = 'cancelled', cancellation_fee_status = 'charged' WHERE id = '${HJOB_FEE}';`);
+const feeItem = (await db.query(`SELECT status FROM public.declutter_items WHERE id = $1`, [ITEM_FEE])).rows[0].status;
+check("DEC-535: a cancelled haul-away whose fee was kept still puts the item back on sale", feeItem === "live", feeItem);
+const feeBell = await bell(`user_id = '${SELLER}' AND body LIKE '%Pine bookcase%'`);
+check("DEC-535: a kept-fee cancel never says nothing was charged (and never says refunded)",
+  feeBell.length === 1 && /was cancelled, so "Pine bookcase" is back on sale/.test(feeBell[0].body)
+    && !/nothing was charged/.test(feeBell[0].body) && !/refunded/.test(feeBell[0].body), feeBell[0]?.body);
 
 // DEC-527: refunds.
 await db.exec(`INSERT INTO public.declutter_refunds (order_id, reason, fee_policy) VALUES

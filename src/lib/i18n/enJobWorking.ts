@@ -345,6 +345,7 @@ export const enJobWorking = {
   "jw.page.setupLinkLater": "It isn't showing on your Declutter order yet. Find it in your posted jobs.",
   "jw.page.tipOptional": "Tip (optional)",
   "jw.page.tipGoesTo": "Tips are up to you. The whole tip goes to {name}.",
+  "jw.page.approxArea": "Approximate area",
 } as const;
 
 addEnglish(enJobWorking);

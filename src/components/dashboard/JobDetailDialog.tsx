@@ -516,7 +516,7 @@ const JobDetailDialog = ({
             estimate a drive nobody drives. So the Where tile reads "~1634 mi"
             with no ETA — true, and not pretending to be a commute. */}
         <JobDetailNotes job={job} guest={guest} viewerUserId={viewerUserId} />
-        <JobStatTiles job={job} distMilesForDriving={distMilesForDriving} drivingLabel={drivingLabel} />
+        <JobStatTiles job={job} distMilesForDriving={distMilesForDriving} drivingLabel={drivingLabel} viewerUserId={viewerUserId} />
         </div>
         {/* Posted-by — always visible now, no toggle (owner: "remove
             details and put posted by info here"). Poster card is

@@ -24,8 +24,9 @@ export function useTellPendingSetupLink(jobId: string | null): void {
       if (result.ok) return;
       report(result.err, { severity: "warning", tags: { source: "PaymentSuccess.linkDeclutterSetup" }, context: { job_id: pending.jobId } });
       // DEC-539 (fix queue 1203): the job is posted and paid by now; only the order link is missing, so say that
-      // first and where to find it, never a refusal that reads like the booking failed.
-      toast.error(wordInLang("jw.page.setupLinkBooked", "Your Helpr job is posted"), {
+      // first and where to find it, never a refusal that reads like the booking failed. A warning, not a red error:
+      // the job is booked, only the order link is missing (review of Q4-49).
+      toast.warning(wordInLang("jw.page.setupLinkBooked", "Your Helpr job is posted"), {
         description: result.why ?? wordInLang("jw.page.setupLinkLater", "It isn't showing on your Declutter order yet. Find it in your posted jobs."),
         duration: 15000,
       });

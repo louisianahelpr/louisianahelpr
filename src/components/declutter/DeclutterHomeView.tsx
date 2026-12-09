@@ -38,7 +38,7 @@ import { PriceNudgeSummary, priceNudgeItems, usePriceNudgeLink, useSellingNudge 
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyDropsTonight } from "./useMyDropsTonight";
 import { SectionHeading, StrikeCount, useDeclutterTodo } from "./DeclutterTabHeads";
-import { BuyingDash, SellingDash, useWarmMineViews } from "./DeclutterMineLazy";
+import { BuyingDash, SellingDash, useWarmMineViews, YourMovingSaleCard } from "./DeclutterMineLazy";
 import { OrdersUpdating } from "./OrdersUpdating";
 import { useUnansweredQuestions } from "./SellerQuestionsToAnswer";
 import { liveListingCount } from "@/lib/declutter/liveListingCount";
@@ -153,7 +153,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const freeIds = useMemo(() => new Set((mine.data ?? []).filter((i) => i.current_price_cents === 0).map((i) => i.id)), [mine.data]);
   // DEC-518 review: an ended listing no haul-away holds (the server decides which) gets "Put back on sale".
   const endedPutBack = useEndedPutBack(userId, (mine.data ?? []).some((i) => i.status === "ended"));
-  const { putBack, finishBooking } = useHaulRowActions(); // a haul-away row's Put back on sale / Finish booking
+  const { putBack, finishBooking } = useHaulRowActions(haul.data?.rows); // Put back on sale / Finish booking (DEC-541: the job's items)
   // An id, not a snapshot (money review 5): the sheet always shows the freshly read listing.
   const [managingId, setManagingId] = useState<string | null>(null);
   const managing = (mine.data ?? []).find((i) => i.id === managingId) ?? null;
@@ -220,7 +220,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   }
   return (
     <section className="space-y-3" aria-label={t("decl.sl.yours")}>
-      <BulkHeading title={t("decl.sl.yours")} items={list} bulk={bulk} />
+      <BulkHeading title={t("decl.sl.yours")} items={list} bulk={bulk} action={!searching && <SectionActionPill onClick={() => navigate(sectionByKey("declutter").add.path)}>{sectionByKey("declutter").add.label}</SectionActionPill>} />
       {/* Deep audit 11-22 #53: what the search found, right under the search box (the rest of the tab steps aside). */}
       {searching && <p role="status" className="text-ds-13 text-muted-foreground" data-selling-search-count="">
         {t(list.length === 1 ? "decl.sl.matchOne" : "decl.sl.matchMany", { n: list.length, q: search.trim() })}</p>}
@@ -323,7 +323,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
                 )}
                 {haulOn && (
                   <HaulAwayItemActions
-                    row={haulById.get(item.id)}
+                    row={haulById.get(item.id)} rows={haul.data?.rows}
                     onFinishBooking={(row) => finishBooking.mutate(row)}
                     onPutBack={(row) => putBack.mutate(row)}
                     pending={putBack.isPending || finishBooking.isPending}
@@ -387,7 +387,7 @@ function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch 
         <ListedForYouCard userId={userId} />
         <ManagerWaitingForOkGate userId={userId} />
         <ManagerPanelGate only="status" />
-        <TabletSellRow />
+        <TabletSellRow />{movingOutOn && <Suspense fallback={null}><YourMovingSaleCard userId={userId} /></Suspense>}
       </>}
       <Suspense fallback={<DeclutterTabBones />}><SellingDash
         todo={todo}

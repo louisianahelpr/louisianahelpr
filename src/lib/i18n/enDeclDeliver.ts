@@ -332,6 +332,12 @@ export const enDeclDeliver = {
   "ddv.cf.lastTry": "This was your one more try, so it goes back to the seller and you're paid for the trip.",
   "ddv.cf.whatHappened": "What happened?",
   "ddv.cf.anythingToAdd": "Anything to add? (optional)",
+  "ddw.add.moveBody2": "Book a local Helpr to haul it home in their truck, or to set it up. You name your price on the next screen, and the money is held until the job is done.",
+  "ddw.add.handBody2": "Book a local Helpr to come to your place. You name your price on the next screen, and the money is held until the job is done.",
+  "ddw.add.st.waiting": "Waiting for a Helpr to say yes",
+  "ddw.add.st.booked": "Helpr booked",
+  "ddw.add.st.working": "Helpr working on it",
+  "ddw.add.st.done": "Done",
 } as const;
 
 addEnglish(enDeclDeliver);

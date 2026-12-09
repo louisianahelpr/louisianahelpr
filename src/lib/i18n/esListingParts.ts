@@ -596,4 +596,13 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.m.gUnsold": "Si no se vende",
   "lp.m.extras": "Más opciones de venta",
   "lp.m.extrasBody": "Ofertas, intercambios, qué pasa si no se vende y la entrega.",
+  "lp.mv.yourSale": "Su venta de mudanza",
+  "lp.mv.defaultName": "Venta de mudanza",
+  "lp.mv.endsOn": "Termina el {date}",
+  "lp.mv.items1": "1 artículo a la venta",
+  "lp.mv.itemsN": "{n} artículos a la venta",
+  "lp.mv.editDetails": "Editar detalles",
+  "lp.mv.endShort": "Terminar la venta",
+  "lp.mv.handAsk": "¿Necesita una mano el día de la mudanza?",
+  "lp.mv.handLink": "Contrate un Helpr",
 };

@@ -314,4 +314,10 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddv.cf.lastTry": "Este era su último intento, así que vuelve al vendedor y se le paga el viaje.",
   "ddv.cf.whatHappened": "¿Qué pasó?",
   "ddv.cf.anythingToAdd": "¿Algo más que agregar? (opcional)",
+  "ddw.add.moveBody2": "Reserve un Helpr de la zona para llevarlo a su casa en su camioneta, o para armarlo. Usted pone su precio en la siguiente pantalla, y el dinero queda retenido hasta que el trabajo esté hecho.",
+  "ddw.add.handBody2": "Reserve un Helpr de la zona para que venga a su casa. Usted pone su precio en la siguiente pantalla, y el dinero queda retenido hasta que el trabajo esté hecho.",
+  "ddw.add.st.waiting": "Esperando que un Helpr diga que sí",
+  "ddw.add.st.booked": "Helpr reservado",
+  "ddw.add.st.working": "El Helpr está trabajando en eso",
+  "ddw.add.st.done": "Listo",
 };

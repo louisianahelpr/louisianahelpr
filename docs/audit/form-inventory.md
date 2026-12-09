@@ -469,7 +469,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/notificationPreferences/constants.tsx` | input×1, date/calendar×1 | time |  |  |
 | `src/components/notificationPreferences/QuietTimeInput.tsx` | input×1, date/calendar×1 | time |  |  |
 | `src/components/notificationPreferences/SmsAlertsCard.tsx` | input×3, checkbox/switch/radio×2 | tel, text | 4 | sms-alerts-card · sms-alerts-loading · 1234 · (225) 555-0123 |
-| `src/components/notificationPreferences/SwitchSlot.tsx` | checkbox/switch/radio×1 |  |  | Saving |
+| `src/components/notificationPreferences/SwitchSlot.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/payouts/PayoutBusinessFields.tsx` | input×1, checkbox/switch/radio×1 | text | 120 | payout-is-business · payout-business-name |
 | `src/components/profile/AccessibilityTab.tsx` | checkbox/switch/radio×1 |  |  | a11y-bigger-text |
 | `src/components/profile/AvailabilityTab.tsx` | checkbox/switch/radio×2 |  |  | availability-who-sees · show-near-you-row · availability-status-failed |

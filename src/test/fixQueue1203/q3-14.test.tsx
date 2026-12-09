@@ -17,7 +17,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { ReactNode } from "react";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import type { SponsorBackend } from "@/lib/sponsor/api";
-import { PRINTABLES, PRINTABLES_WORDS, type OverlayProduct } from "@/content/printables";
+import { PRINTABLES, type OverlayProduct } from "@/content/printables";
+import { PRINTABLES_WORDS } from "@/content/printablesMaker";
 
 vi.mock("@/lib/sponsor/api", async (orig) => {
   const real = await orig<typeof import("@/lib/sponsor/api")>();

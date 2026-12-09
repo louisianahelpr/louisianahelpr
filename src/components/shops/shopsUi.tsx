@@ -156,6 +156,7 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
    */
   allowOpenOrders?: boolean;
 }) {
+  const { t: tr } = useLanguage(); // SHO-049: the screen reader's loading line in the member's language
   const enabled = useFeature("shops");
   // SHO-006: a switch read that failed (after its retry) is "couldn't check", never "Coming soon".
   const { failed, tryAgain } = useFeatureStatus("shops");
@@ -181,7 +182,7 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
   if (skeleton) return <>{skeleton}</>;
   return (
     <AppPage title={title} backTo={backTo}>
-      <p className="sr-only" role="status">Loading</p>
+      <p className="sr-only" role="status">{tr("shb.loadingMore")}</p>
     </AppPage>
   );
 }

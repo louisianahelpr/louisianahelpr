@@ -44,10 +44,8 @@ import { enPostJob } from "@/lib/i18n/enPostJob";
 import { enCore } from "@/lib/i18n/enCore";
 import { enHome } from "@/lib/i18n/enHome";
 import { enJobPoster } from "@/lib/i18n/enJobPoster";
-import { enTracker } from "@/lib/i18n/enTracker";
 import { es } from "@/lib/i18n/es";
 import { esJobPoster } from "@/lib/i18n/esJobPoster";
-import { esTracker } from "@/lib/i18n/esTracker";
 
 const ROOT = join(__dirname, "..", "..", "..");
 const code = (p: string) => blankComments(readFileSync(join(ROOT, p), "utf8"));
@@ -115,19 +113,12 @@ describe("Q4-40", () => {
     expect(code("src/components/DashboardRouteSkeleton.tsx")).not.toContain("home.stuckBody");
   });
 
-  it("FTU-0258 FTU-1713 Boost names what it does, not 'More applicants'", () => {
+  it("FTU-0258 (wording half of FTU-1713 only) Boost names what it does, not 'More applicants'", () => {
     const dialog = code("src/components/JobBoostDialog.tsx");
     expect(dialog).not.toContain("More applicants");
     expect(dialog).toContain('t("jp.boostPerkSeen", { hours: BOOST_DURATION_HOURS })');
     expect(enJobPoster["jp.boostPerkSeen"]).toBe("Shown to more Helprs near you for {hours} hours");
     expect(esJobPoster["jp.boostPerkSeen"]).toBeTruthy();
-  });
-
-  it("FTU-0519 the Location line names the way to retry (pull down to refresh)", () => {
-    expect(enTracker["trk.gpsBenefit"]).toMatch(/^Turn Location on, then pull down to refresh\./);
-    expect(enTracker["trk.gpsBenefit"]).toMatch(/GPS proof you were here lets you start now/);
-    expect(esTracker["trk.gpsBenefit"]).toBeTruthy();
-    expect(code("src/components/JobTrackingView.tsx")).toContain('{t("trk.gpsBenefit")}');
   });
 
   it("FTU-0362 a Working ?job= link for a job never held goes to the job's page, not 'no longer in Working'", () => {

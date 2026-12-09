@@ -196,6 +196,20 @@ describe("Q3-14: Holiday Hub and holiday help", () => {
     expect(container.querySelector("[data-gift-words] .gg-lead")?.textContent).toBe("Louisiana Holiday Hub");
   });
 
+  it("V-553: a visible region row (All regions first) sits on the page, outside the Filter panel, and a chip narrows the list", () => {
+    vi.setSystemTime(new Date("2026-11-20T18:00:00Z"));
+    const { container } = render(<MemoryRouter initialEntries={["/holidays"]}><HolidayHub /></MemoryRouter>);
+    const row = container.querySelector<HTMLElement>("[data-holiday-region-row]");
+    expect(row).not.toBeNull();
+    const chips = [...row!.querySelectorAll<HTMLElement>("[data-holiday-region-chip]")];
+    expect(chips[0].textContent).toBe("All regions");
+    expect(chips.length).toBeGreaterThan(5);
+    const before = container.querySelector("[data-holiday-count]")!.textContent;
+    fireEvent.click(chips[1]);
+    expect(chips[1].getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector("[data-holiday-count]")!.textContent).not.toBe(before);
+  });
+
   it("V-160: How it works comes before the job cards, right under Find work / Post a job", () => {
     vi.setSystemTime(new Date("2026-11-20T18:00:00Z"));
     const { container } = render(<MemoryRouter initialEntries={["/holidays/hire-a-helpr"]}><HolidayHire /></MemoryRouter>);

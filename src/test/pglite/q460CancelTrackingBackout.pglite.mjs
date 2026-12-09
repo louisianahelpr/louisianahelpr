@@ -17,6 +17,8 @@
  *          live job's ping still works; a completed job's row is left alone. Review round: a revision_requested job's
  *          working and done writes pass; the tracker's 'done' write after the release completed the job passes; a
  *          position ping on a completed or cancelled job is still refused.
+ * JOB-418 backfill: rows seeded BEFORE the migration (a cancelled job, a no-show Helpr who left a reopened job, a
+ *          replaced Helpr) read NULL after it; a live, a completed and a crew job's rows keep their position.
  * JOB-423: three sweep runs for one back-out leave ONE bell row, and each run still INSERTs (push/SMS fire).
  */
 import { readFileSync } from "node:fs";
@@ -119,6 +121,29 @@ await db.exec(cut("20261103230126_q2390_refund_answers_admin_decisions_payout_ar
 await db.exec(`CREATE TRIGGER trg_job_tracking_arrival_gate BEFORE INSERT OR UPDATE ON public.job_tracking FOR EACH ROW EXECUTE FUNCTION public.enforce_job_tracking_arrival_gate();`);
 await db.exec(cut("20261019020032_backout_notices_close_on_closed_job.sql", "sweep_backout_notice_reminders"));
 
+// JOB-418 backfill: rows that already exist in prod before this migration runs. Seeded in the "before" world.
+//   20 cancelled job, Helpr's row still has a position      -> cleared
+//   21 no-show reopen (helper_id NULL, open), old Helpr row -> cleared
+//   22 reassigned to HELPER2, the departed HELPER's row     -> cleared (HELPER2's own row kept)
+//   23 live job, the hired Helpr's row                      -> kept
+//   24 completed job                                        -> kept
+//   25 crew job, a member's row (not jobs.helper_id)        -> kept
+await db.exec(`INSERT INTO public.jobs (id, customer_id, helper_id, status, title, is_group_job) VALUES
+  ('${id(20)}', '${POSTER}', '${HELPER}', 'cancelled', 'Old cancel', false),
+  ('${id(21)}', '${POSTER}', NULL, 'open', 'Old no-show', false),
+  ('${id(22)}', '${POSTER}', '${HELPER2}', 'accepted', 'Old reassign', false),
+  ('${id(23)}', '${POSTER}', '${HELPER}', 'in_progress', 'Live', false),
+  ('${id(24)}', '${POSTER}', '${HELPER}', 'completed', 'Done', false),
+  ('${id(25)}', '${POSTER}', NULL, 'in_progress', 'Crew', true);
+  INSERT INTO public.job_tracking (job_id, helper_id, status, latitude, longitude, eta_minutes) VALUES
+  ('${id(20)}', '${HELPER}', 'on_the_way', 30.45, -91.18, 12),
+  ('${id(21)}', '${HELPER}', 'on_the_way', 30.45, -91.18, 12),
+  ('${id(22)}', '${HELPER}', 'on_the_way', 30.45, -91.18, 12),
+  ('${id(22)}', '${HELPER2}', 'on_the_way', 30.50, -91.20, 5),
+  ('${id(23)}', '${HELPER}', 'on_the_way', 30.45, -91.18, 12),
+  ('${id(24)}', '${HELPER}', 'done', 30.45, -91.18, 0),
+  ('${id(25)}', '${HELPER2}', 'on_the_way', 30.45, -91.18, 12);`);
+
 if (MODE !== "skip") {
   for (let i = 0; i < 3; i++) await db.exec(NEW);
   check("applies 3x (replay-safe)", true);
@@ -147,6 +172,26 @@ const ping = (n, helper = HELPER) =>
   as("authenticated", helper, `UPDATE public.job_tracking SET latitude = 30.46, longitude = -91.17 WHERE job_id = '${id(n)}'`);
 const posterReads = async (n) =>
   (await as("authenticated", POSTER, `SELECT latitude, longitude, eta_minutes FROM public.job_tracking WHERE job_id = '${id(n)}'`)).rows ?? [];
+
+// JOB-418 backfill ---------------------------------------------------------------------------------------------
+{
+  const pos = async (n, helper) => (await db.query(`SELECT latitude, longitude, eta_minutes, status FROM public.job_tracking
+    WHERE job_id = '${id(n)}' AND helper_id = '${helper}'`)).rows[0];
+  const cleared = (r) => r && r.latitude === null && r.longitude === null && r.eta_minutes === null;
+  const kept = (r) => r && r.latitude !== null && r.longitude !== null && r.eta_minutes !== null;
+  const r20 = await pos(20, HELPER);
+  check("JOB-418 backfill: an already-cancelled job's row loses its position, keeps its step", cleared(r20) && r20.status === "on_the_way", JSON.stringify(r20));
+  const r21 = await pos(21, HELPER);
+  check("JOB-418 backfill: a no-show Helpr who already left a reopened job loses their position", cleared(r21), JSON.stringify(r21));
+  const r22 = await pos(22, HELPER);
+  check("JOB-418 backfill: a Helpr already replaced on a job loses their position", cleared(r22), JSON.stringify(r22));
+  check("JOB-418 backfill: the new Helpr's row on that job keeps its position", kept(await pos(22, HELPER2)));
+  check("JOB-418 backfill: a live job's row keeps its position", kept(await pos(23, HELPER)));
+  check("JOB-418 backfill: a completed job's row keeps its position", kept(await pos(24, HELPER)));
+  check("JOB-418 backfill: a crew member's row keeps its position", kept(await pos(25, HELPER2)));
+  const seen20 = await posterReads(20);
+  check("JOB-418 backfill: the poster reads NULL coordinates on the old cancelled job", seen20.length === 1 && seen20[0].latitude === null, JSON.stringify(seen20));
+}
 
 // JOB-416 ------------------------------------------------------------------------------------------------------
 await onTheWay(1);

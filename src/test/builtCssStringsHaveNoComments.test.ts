@@ -13,8 +13,8 @@
  *   (c) a listed module that no longer exports a `*_CSS` string, or interpolates one, is an error, not a no-op.
  *
  * @mutate vite.config.ts | (isCssStringModule(id) ? { code: stripCssStringComments(code, id), map: null } : null) | (isCssStringModule(id) ? { code, map: null } : null)
- * @mutate scripts/perf/stripCssStringComments.mjs | return open + body.replace(CSS_COMMENT, (comment) => comment.replace(/[^\n]/g, "")) + close; | return open + body + close;
- * @mutate scripts/perf/stripCssStringComments.mjs | return open + body.replace(CSS_COMMENT, (comment) => comment.replace(/[^\n]/g, "")) + close; | return open + body.replace(CSS_COMMENT, "") + close;
+ * @mutate scripts/perf/stripCssStringComments.mjs | return open + body.replace(CSS_COMMENT, (comment) => | return open + body + close; ((comment) =>
+ * @mutate scripts/perf/stripCssStringComments.mjs | (comment) => comment.replace( | (comment) => "".replace(
  * @mutate scripts/perf/stripCssStringComments.mjs |   if (strings === 0) throw | if (false) throw
  * @mutate scripts/perf/stripCssStringComments.mjs | return CSS_STRING_MODULES.some((m) => file.endsWith(`/${m}`)); | return false;
  */

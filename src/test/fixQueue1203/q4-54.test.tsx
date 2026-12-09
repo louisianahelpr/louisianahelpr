@@ -2,6 +2,8 @@
  * Fix queue 12-03, packet Q4-54 (Declutter: free items and donations). One test per finding, named by its id.
  * The SQL behaviour runs verbatim in PGlite:
  *   DEC-526 FTU-1160  src/test/pglite/q454RefundedHelprAndNoShowNotice.pglite.mjs  ALL PASS; 4 FAIL with NEW_MIGRATION=skip
+ *   DEC-495           src/test/pglite/q454EnjoyNoticeOpensTheReview.pglite.mjs     ALL PASS; 6 FAIL with NEW_MIGRATION=skip
+ * The linked card with its review sheet, and the folded head's FTU-1159 line, are mounted in q4-54-linked-review.test.tsx.
  * Already fixed on the train, not repeated here: FTU-0807 (FTU-1146 put the porch buyer's photo inside "I got it"; the
  * porch-out notice says "Pick it up, then tap I got it", 20261203232757), FTU-1160's card half ("I was there",
  * FTU-0802), DEC-166's folded shield (FTU-1171).
@@ -20,6 +22,8 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           if (reviewNext) markReviewPrompt(view.orderId);\n |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | view={reviewNext ? { ...view, action: REVIEW_ACTION } : view} | view={view}
  * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |   IF FOUND AND o.status = 'refunded'\n | IF false\n
+ * @mutate supabase/migrations/20261209213000_q4_54_enjoy_notice_opens_the_review.sql | not the bare Buying tab.\n      format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id); | not the bare Buying tab.\n      '/declutter?view=cart', o.seller_id);
+ * @mutate supabase/migrations/20261209213000_q4_54_enjoy_notice_opens_the_review.sql |     format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);\n  END IF; |     '/declutter?view=cart', o.seller_id);\n  END IF;
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -211,6 +215,14 @@ describe("Q4-54 Declutter free items and donations", () => {
     expect(views).toMatch(/useReviewAction\(order\.orderId, !!view && !view\.action && view\.facts\.done && !view\.facts\.checkOpen && !view\.facts\.cancelled && !problem && !refundStatus && !fullRefund/);
     expect(src("src/components/declutter/BuyingOrders.tsx")).toContain('"Leave a review": "dbuy.act.review"');
     expect(esDeclPanels["dbuy.act.review"]).toBe("Dejar una reseña");
+    // Review follow-up: the buyer's "Enjoy your item" notices (free and paid) open this order with the review sheet up
+    // (run verbatim in src/test/pglite/q454EnjoyNoticeOpensTheReview.pglite.mjs).
+    const def = effectiveDefs(join(root, "supabase/migrations")).get("declutter_complete_handover");
+    expect(def?.file).toBe("20261209213000_q4_54_enjoy_notice_opens_the_review.sql");
+    const body = def?.stmt ?? "";
+    expect(body).toMatch(/Leave the giver a review\.', public\.declutter_order_items_named\(o\.id\)\),\s*(?:--[^\n]*\n\s*)?format\('\/declutter\?tab=buying&order=%s&review=1', o\.id\), o\.seller_id\)/);
+    expect(body).toMatch(/You can add a tip for your Helpr in Buying\.' ELSE '' END,\s*(?:--[^\n]*\n\s*)?format\('\/declutter\?tab=buying&order=%s&review=1', o\.id\), o\.seller_id\)/);
+    expect(body).not.toContain("'/declutter?view=cart'");
   });
 
   it("FTU-1160: the seller's first no-show report tells the buyer how to say they were there (paid and free), in Spanish too", () => {

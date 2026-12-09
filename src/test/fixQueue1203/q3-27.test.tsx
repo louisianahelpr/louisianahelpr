@@ -10,6 +10,9 @@
  *   JOB-502            A crew member waiting on the poster's Confirm arrived / Confirm work files the crew under Needs
  *                      You and the card says so (the server's crew_poster_move_due; PGlite proof
  *                      src/test/pglite/activityCoresCrewPosterMoveDue.pglite.mjs).
+ *   JOB-457            An open Helpr Guarantee request reaches Needs You, the card's line (with its answer-by) and
+ *                      Home's to-dos on both sides (get_my_activity_cores' poster_/helpr_guarantee_claims; PGlite proof
+ *                      src/test/pglite/activityCoresGuaranteeClaims.pglite.mjs).
  *
  * @mutate src/lib/browseSearch.ts | \|\| (job.location ?? "").toLowerCase().includes(q) | \|\| false
  * @mutate src/lib/browseSearch.ts | ,location.ilike.${q},parish.ilike.${q} | ${""}
@@ -22,8 +25,12 @@
  * @mutate src/pages/posts/SeriesStrip.tsx | <span className="min-w-0 break-words" data-series-next> | <span className="truncate" data-series-next>
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx | unavailable: true, | unavailable: false,
  * @mutate src/components/job-card/activityFilters.ts | if (j.is_group_job) return !!j.crew_poster_move_due; | if (j.is_group_job) return false;
- * @mutate src/hooks/useActivityData.ts | return crewMoveDue.has(j.id) ? Object.assign(row, { crew_poster_move_due: true }) : row; | return row;
+ * @mutate src/hooks/useActivityData.ts | return withGuaranteeClaim(crewMoveDue.has(j.id) ? Object.assign(row, { crew_poster_move_due: true }) : row, posterClaims); | return withGuaranteeClaim(row, posterClaims);
  * @mutate src/components/job-card/jobStatusLine.ts | .crew_poster_move_due) return "crew_confirm"; | .crew_poster_move_due) return "crew_underway";
+ * @mutate src/components/job-card/activityFilters.ts | if (jobStatus === "completed" && guaranteeHelprMove(app.job)) return "needs_you"; | if (false) return "needs_you";
+ * @mutate src/components/job-card/activityFilters.ts | if (j.status === "completed" && guaranteePosterMove(j, now.getTime())) return "needs_you"; | if (false) return "needs_you";
+ * @mutate src/hooks/useActivityData.ts | const helprClaims = guaranteeClaimMap(cores?.helpr_guarantee_claims); | const helprClaims = guaranteeClaimMap(undefined);
+ * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |   if (GUARANTEE_LINES.has(line.id)) return line.detail; | 
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -34,7 +41,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { MapJob } from "@/components/browseMap/config";
-import type { Job } from "@/components/job-card/activityConstants";
+import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
@@ -69,9 +76,10 @@ const { BudgetSection } = await import("@/components/postjob/BudgetSection");
 const { budgetQuestionKey } = await import("@/components/postjob/BudgetUnitLine");
 const { SeriesStrip } = await import("@/pages/posts/SeriesStrip");
 const { PriceModeChoice } = await import("@/components/quotes/PostJobQuoteChoice");
-const { postedActivityBucket } = await import("@/components/job-card/activityFilters");
-const { derivePosterWait, posterStatusLine } = await import("@/components/job-card/jobStatusLine");
-const { fetchPostedActivity } = await import("@/hooks/useActivityData");
+const { postedActivityBucket, appliedActivityBucket } = await import("@/components/job-card/activityFilters");
+const { derivePosterWait, posterStatusLine, helperStatusLine } = await import("@/components/job-card/jobStatusLine");
+const { fetchPostedActivity, fetchAppliedActivity } = await import("@/hooks/useActivityData");
+const { deriveNeedsYouTodos } = await import("@/pages/home/homeDashboard/needsYouTodos");
 const { en } = await import("@/lib/i18n/en");
 const { es } = await import("@/lib/i18n/es");
 
@@ -269,5 +277,107 @@ describe("Q3-27 JOB-502: a crew waiting on the poster's tap is the poster's move
     const older = await fetchPostedActivity("me");
     expect(older.postedJobs.every((j) => !(j as { crew_poster_move_due?: boolean }).crew_poster_move_due)).toBe(true);
     expect(older.postedJobs).toHaveLength(2);
+  });
+});
+
+describe("Q3-27 JOB-457: a Helpr Guarantee request is somebody's move, on the card and on Home", () => {
+  const HOUR = 3_600_000;
+  const at = (h: number) => new Date(Date.now() + h * HOUR).toISOString();
+  const done = (claim: Record<string, unknown> | null, over: Record<string, unknown> = {}) =>
+    ({ id: "job-g", status: "completed", payment_status: "payout_pending", is_group_job: false, helper_id: "helpr-1",
+       customer_id: "me", title: "Pressure wash the porch", date_needed: jobLocalDateISO(-1), start_time: null,
+       helper_completed_at: at(-30), poster_completed_at: at(-29), open_guarantee: claim, ...over }) as unknown as Job;
+  const claim = (status: string, over: Record<string, unknown> = {}) =>
+    ({ job_id: "job-g", status, helpr_answer_by: at(20), poster_answer_by: null, fix_date: null, ...over });
+  const app = (job: Job) =>
+    ({ id: "app-g", job_id: job.id, helper_id: "helpr-1", status: "accepted", posterName: "Pierre B.", job }) as unknown as AppliedApp;
+
+  it("JOB-457: the activity buckets, a claim in each status, on both sides", () => {
+    const cases: [string, Record<string, unknown> | null, "needs_you" | "done", "needs_you" | "done"][] = [
+      // [what, claim, poster's bucket, Helpr's bucket]
+      ["no request", null, "done", "done"],
+      ["awaiting the Helpr's answer", claim("awaiting_helpr"), "done", "needs_you"],
+      ["the Helpr's answer window has passed", claim("awaiting_helpr", { helpr_answer_by: at(-1) }), "done", "done"],
+      ["fix scheduled", claim("fix_scheduled", { fix_date: jobLocalDateISO(1) }), "done", "needs_you"],
+      ["the Helpr says it's fixed", claim("fixed", { poster_answer_by: at(30), fix_date: jobLocalDateISO(0) }), "needs_you", "done"],
+      ["the poster's window has passed", claim("fixed", { poster_answer_by: at(-1) }), "done", "done"],
+    ];
+    for (const [what, c, poster, helpr] of cases) {
+      expect(postedActivityBucket(done(c)), `poster: ${what}`).toBe(poster);
+      expect(appliedActivityBucket(app(done(c))), `Helpr: ${what}`).toBe(helpr);
+    }
+  });
+
+  it("JOB-457: the card's line names the step and its answer-by, never 'Done · payout pending'", () => {
+    const answer = helperStatusLine(app(done(claim("awaiting_helpr"))));
+    expect(answer.id).toBe("guarantee_answer");
+    expect(answer.detail).toMatch(/^Needs a fix · answer by \w{3} \d{1,2}:\d{2} (AM|PM)$/);
+    expect(answer.eyebrow).toBe("Needs You");
+    expect(answer.tone).toBe("you");
+    const fix = helperStatusLine(app(done(claim("fix_scheduled", { fix_date: "2026-12-11" }))));
+    expect(fix.id).toBe("guarantee_fix");
+    expect(fix.detail).toBe("Fix it on Fri, Dec 11 · then Mark fixed");
+    const check = posterStatusLine(done(claim("fixed", { poster_answer_by: at(30) })), 0, new Date(), undefined, false, "Hallie Hart");
+    expect(check.id).toBe("guarantee_check");
+    expect(check.detail).toMatch(/^Hallie says it's fixed · tell us by \w{3} \d{1,2}:\d{2} (AM|PM)$/);
+    expect(check.detailSaysWhen).toBe(true);
+    expect(posterStatusLine(done(claim("fixed", { poster_answer_by: at(30) }))).detail).toMatch(/^Check the fix · tell us by /);
+    // Without an open request the line is the done line it always was.
+    expect(helperStatusLine(app(done(null))).detail).toBe("Done · payout pending");
+    // Every new line has its Spanish.
+    for (const k of ["cl.p.guarantee_check", "cl.h.guarantee_answer", "cl.h.guarantee_fix", "cl.gu.checkBy", "cl.gu.checkByName", "cl.gu.answerBy", "cl.gu.fixOn", "todo.guaranteeAnswer", "todo.guaranteeCheck"] as const) {
+      expect(es[k], k).toBeTruthy();
+      expect(es[k], k).not.toBe(en[k]);
+    }
+  });
+
+  it("JOB-457: Home's to-dos carry both sides, in the card's words, opening the Guarantee panel", () => {
+    const base = { pendingApplicantCounts: {}, shopOrders: [], backout: new Map() };
+    const posterTodos = deriveNeedsYouTodos({ ...base, postedJobs: [done(claim("fixed", { poster_answer_by: at(30) }))], appliedApps: [] });
+    expect(posterTodos).toHaveLength(1);
+    expect(posterTodos[0].title).toMatch(/^Check the fix · tell us by /);
+    expect(posterTodos[0].to).toBe("/jobs/job-g#guarantee");
+    expect(posterTodos[0].action).toBe("Check the fix");
+    const helprTodos = deriveNeedsYouTodos({ ...base, postedJobs: [], appliedApps: [app(done(claim("awaiting_helpr")))] });
+    expect(helprTodos).toHaveLength(1);
+    expect(helprTodos[0].title).toMatch(/^Needs a fix · answer by /);
+    expect(helprTodos[0].to).toBe("/jobs/job-g#guarantee");
+    expect(helprTodos[0].action).toBe("Answer");
+    // No request: no to-do (a plain done job is not a to-do).
+    expect(deriveNeedsYouTodos({ ...base, postedJobs: [done(null)], appliedApps: [app(done(null))] })).toEqual([]);
+  });
+
+  it("JOB-457: the lists lay the server's open requests on their jobs (absent key = as before)", async () => {
+    coresPayload.current = {
+      posted_jobs: [
+        { id: "job-g", status: "completed", customer_id: "me", created_at: "2026-12-01T00:00:00Z" },
+        { id: "job-h", status: "completed", customer_id: "me", created_at: "2026-11-30T00:00:00Z" },
+      ],
+      poster_applications: [], offer_targets: [], open_continue_days: [], active_continue_days: [],
+      poster_guarantee_claims: [{ job_id: "job-g", status: "fixed", helpr_answer_by: at(-20), poster_answer_by: at(30), fix_date: "2026-12-08" },
+        { job_id: "job-h", status: "closed", helpr_answer_by: at(-20), poster_answer_by: null, fix_date: null }],
+    };
+    const { postedJobs } = await fetchPostedActivity("me");
+    const claims = Object.fromEntries(postedJobs.map((j) => [j.id, (j as { open_guarantee?: { status: string } }).open_guarantee?.status ?? null]));
+    expect(claims).toEqual({ "job-g": "fixed", "job-h": null });
+    coresPayload.current = { ...coresPayload.current, poster_guarantee_claims: undefined };
+    const older = await fetchPostedActivity("me");
+    expect(older.postedJobs.every((j) => !(j as { open_guarantee?: unknown }).open_guarantee)).toBe(true);
+
+    coresPayload.current = {
+      my_applications: [{ id: "app-g", job_id: "job-g", helper_id: "me", status: "accepted", created_at: "2026-12-01T00:00:00Z" }],
+      application_jobs: [{ id: "job-g", status: "completed", customer_id: "poster-1", helper_id: "me", created_at: "2026-12-01T00:00:00Z" }],
+      direct_offers: [], violations: [], reviews: [], open_continue_days: [], active_continue_days: [],
+      helpr_guarantee_claims: [{ job_id: "job-g", status: "awaiting_helpr", helpr_answer_by: at(20), poster_answer_by: null, fix_date: null }],
+    };
+    const { appliedApps } = await fetchAppliedActivity("me");
+    expect((appliedApps[0]?.job as { open_guarantee?: { status: string } } | null)?.open_guarantee?.status).toBe("awaiting_helpr");
+  });
+
+  it("JOB-457: the newest get_my_activity_cores carries both keys, scoped to me", () => {
+    const fn = blankSqlComments(effectiveDefs(join(ROOT, "supabase/migrations")).get("get_my_activity_cores")!.stmt);
+    expect(fn).toMatch(/'poster_guarantee_claims'[\s\S]*WHERE g\.poster_id = v_uid AND j\.customer_id = v_uid/);
+    expect(fn).toMatch(/'helpr_guarantee_claims'[\s\S]*WHERE g\.helper_id = v_uid AND g\.status IN \('awaiting_helpr', 'fix_scheduled', 'fixed'\)/);
+    expect(fn).toMatch(/OR j\.id IN \(SELECT g\.job_id FROM public\.job_guarantee_claims g WHERE g\.poster_id = v_uid AND g\.status = 'fixed'\)/);
   });
 });

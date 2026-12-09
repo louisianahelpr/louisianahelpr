@@ -48,6 +48,8 @@ vi.mock("@/components/support/BugReportAttachments", () => ({ BugReportAttachmen
 vi.mock("@/lib/errorLogger", () => ({ report: () => {} }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    // V-154 (fix queue Q3-17 review): the town page's lazy Helprs block reads find_helprs; no Helprs here.
+    rpc: () => Promise.resolve({ data: [], error: null }),
     functions: {
       invoke: (name: string, opts: { body: Record<string, unknown> }) => {
         state.invokes.push({ name, body: opts.body });
@@ -141,7 +143,9 @@ describe("Q4-05: Support", () => {
     expect(skipsAiCheck("report_someone", "")).toBe(true);
     expect(skipsAiCheck("login", "")).toBe(true);
     expect(skipsAiCheck("other", "Account suspension appeal")).toBe(true);
-    expect(skipsAiCheck("other", "")).toBe(false);
+    // FTU-1531 (Q3-17 review): "Something else" goes to the team too; a payments question still gets the AI check.
+    expect(skipsAiCheck("other", "")).toBe(true);
+    expect(skipsAiCheck("payments", "")).toBe(false);
 
     state.aiOn = true;
     state.user = { id: "u-1" };

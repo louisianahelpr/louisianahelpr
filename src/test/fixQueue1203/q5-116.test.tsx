@@ -4,7 +4,7 @@
  *
  * @mutate src/components/profile/profileEditForm/SaveBar.tsx |         onClick={onDiscard} |         onClick={() => {}}
  * @mutate src/components/profile/profileEditForm/SaveBar.tsx |         variant="primary" |         variant="ghost"
- * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx | usePayoutSetupBlock() === "needs_hire" ? wordInLang("acct.trust.bankAfterFirst", "After first hire or sale") : "Later" | "Later"
+ * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx | usePayoutSetupBlock() === "needs_hire" ? wordInLang("acct.trust.bankAfterFirst", "After first hire or sale") : wordInLang("pef.trustLater", "Later") | wordInLang("pef.trustLater", "Later")
  * @mutate src/components/profile/profileEditForm/RecentWorkSection.tsx |               onClick={() => setConfirmAt(i)} |               onClick={() => removePortfolioAt(i)}
  * @mutate src/components/profile/WarningsTab.tsx | <div key={v.id} className="rounded-ds-md liquid-glass p-card space-y-2"> | <div key={v.id} className="rounded-ds-md liquid-glass p-card space-y-2 transition-all hover:-translate-y-0.5 hover:shadow-md">
  * @mutate src/components/profile/SettingsTab.tsx |               {item.key === "report_bug" && <ShakeToReportCard />} |

@@ -9,11 +9,25 @@ import {
   SheetSecondaryAction,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { hapticLight } from "@/lib/haptics";
+import { hapticError, hapticLight } from "@/lib/haptics";
+import { useState } from "react";
+import { capitalizeFirst, firstNameOr } from "@/lib/firstNameOr";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
+import { ViolationDialog } from "@/components/richMessageInput/ViolationDialog";
 import { type EnrichedApplication } from "../../../components/job-card/activityConstants";
 
 const DECLINE_NOTE_MAX = 200;
 const DECLINE_REASONS = ["Found someone else", "Job is on hold", "Not the right fit"] as const;
+/** wordInLang returns the English as given for an English reader, so the {name} slots are filled here for both. */
+const wv = (key: string, english: string, vars: Record<string, string>) =>
+  wl(key, english, vars).replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+/** The chip's words on screen (FTU-0246); the English value is what the notice carries, as before. */
+const REASON_KEY: Record<(typeof DECLINE_REASONS)[number], string> = {
+  "Found someone else": "jp.decline.rFound",
+  "Job is on hold": "jp.decline.rHold",
+  "Not the right fit": "jp.decline.rFit",
+};
 
 interface DeclineApplicantSheetProps {
   declineTarget: EnrichedApplication | null;
@@ -39,7 +53,21 @@ export function DeclineApplicantSheet({
   onClose,
   onConfirm,
 }: DeclineApplicantSheetProps) {
+  // JOB-133: the server blanks the WHOLE decline_reason (chip included) when the note carries a phone number or
+  // email, and nobody was told. Same scanner and dialog as the Apply sheet: the note is checked before it goes.
+  const [violations, setViolations] = useState<DetectedViolation[] | null>(null);
+  const confirm = () => {
+    const found = declineNote.trim() ? scanMessage(declineNote) : [];
+    if (found.length > 0) {
+      hapticError();
+      setViolations(found);
+      return;
+    }
+    onConfirm();
+  };
   return (
+    <>
+    <ViolationDialog violations={violations} where="decline" onOpenChange={(o) => { if (!o) setViolations(null); }} />
     <Sheet
       open={!!declineTarget}
       onOpenChange={(open) => {
@@ -55,21 +83,26 @@ export function DeclineApplicantSheet({
           is a centred modal now, not a floor-anchored sheet. */}
       <SheetContent side="bottom">
         {declineTarget && (() => {
-          const targetName = formatName(declineTarget.profiles?.full_name, "this applicant");
+          const targetName = formatName(declineTarget.profiles?.full_name, wl("jp.decline.thisApplicant", "this applicant"));
+          const first = firstNameOr(declineTarget.profiles?.full_name, wl("jp.decline.theHelpr", "the Helpr"));
           return (
             <div className="space-y-3.5">
               {/* Canonical sheet header. Was a hand-copied stack pinned at
                   1.1rem (one of four sheets that had each drifted to a different
                   title size); SheetHero is the single source of truth. */}
-              <SheetHero title={`Decline ${targetName}?`} />
+              {/* JOB-140 / FTU-0250: say who reads the reason and note, and that a decline is final. */}
+              <SheetHero title={wv("jp.decline.title", "Decline {name}?", { name: targetName })} />
+              <p className="font-sans text-ds-13 leading-snug" style={{ color: "hsl(var(--olivewood))" }} data-decline-notice="">
+                {wv("jp.decline.sub", "{first} gets a notice that you passed. The reason and note below are sent as written. You can't undo a decline.", { first: capitalizeFirst(first) })}
+              </p>
 
               {/* Quick-tap reason chips */}
-              <div role="group" aria-label="Decline reason">
+              <div role="group" aria-label={wl("jp.decline.reasonAria", "Decline reason")}>
                 <p
                   className="font-sans mb-2 text-ds-12"
                   style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                 >
-                  Choose a reason (optional)
+                  {wl("jp.decline.reasonLabel", "Choose a reason (optional)")}
                 </p>
                 {/* ONE COLUMN OF FULL-WIDTH ROWS — the app's single "pick a
                     reason" layout, shared with the report dialog and the
@@ -87,7 +120,7 @@ export function DeclineApplicantSheet({
                       <ReasonRow
                         key={reason}
                         pressed={active}
-                        label={reason}
+                        label={wl(REASON_KEY[reason], reason)}
                         onClick={() => {
                           hapticLight();
                           setDeclineReason(active ? null : reason);
@@ -104,7 +137,7 @@ export function DeclineApplicantSheet({
                   htmlFor="decline-note"
                   className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground block"
                 >
-                  Add a note (optional)
+                  {wv("jp.decline.noteLabel", "Note to {first} (optional)", { first })}
                 </label>
                 <Textarea
                   id="decline-note"
@@ -134,10 +167,10 @@ export function DeclineApplicantSheet({
                   person again), so it is the ordinary glossy primary. */}
               <SheetFooter>
                 <SheetSecondaryAction disabled={declineSending} onClick={onClose}>
-                  Cancel
+                  {wl("jp.decline.cancel", "Cancel")}
                 </SheetSecondaryAction>
-                <SheetPrimaryAction disabled={declineSending} onClick={onConfirm}>
-                  {declineSending ? "Declining…" : "Confirm decline"}
+                <SheetPrimaryAction disabled={declineSending} onClick={confirm}>
+                  {declineSending ? wl("jp.decline.sending", "Declining…") : wv("jp.decline.confirm", "Decline {first}", { first })}
                 </SheetPrimaryAction>
               </SheetFooter>
             </div>
@@ -145,5 +178,6 @@ export function DeclineApplicantSheet({
         })()}
       </SheetContent>
     </Sheet>
+    </>
   );
 }

@@ -21,6 +21,7 @@ import {
   trackFailedAssetLoads,
   trackPageLeaving,
 } from "./chunkReload";
+import { resetConnectivityForTests, setConnectivity } from "./connectivity";
 
 /**
  * The reload itself is `window.location.replace(...)` at the end of
@@ -35,8 +36,14 @@ const flush = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve();
 };
 
+/**
+ * The network as these tests set it: the browser's hint AND the confirmed state agree (FTU-1125: recovery gives up
+ * only on a CONFIRMED offline; the backend probe below answers what the hint says). The hint alone is tested in
+ * src/test/fixQueue1203/q4-29.test.ts.
+ */
 const setOnline = (online: boolean) => {
   Object.defineProperty(window.navigator, "onLine", { value: online, configurable: true });
+  setConnectivity(online);
 };
 
 beforeEach(() => {
@@ -44,6 +51,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-09-12T12:00:00Z"));
   sessionStorage.clear();
   __resetChunkReloadForTests();
+  resetConnectivityForTests(async () => navigator.onLine);
   setOnline(true);
   replace = vi.fn();
   Object.defineProperty(window, "location", {
@@ -124,7 +132,7 @@ describe("recoverFromChunkError", () => {
     expect(replace).toHaveBeenCalledTimes(4);
   });
 
-  // @mutate src/lib/chunkReload.ts |   if (pendingRetry) clearTimeout(pendingRetry);\n  if (pendingOnlineRetry) window.removeEventListener("online", pendingOnlineRetry);\n  pendingRetry = null;\n  pendingOnlineRetry = null;\n  setRecoveryReloadInFlight(false);\n  return true; |   return true;
+  // @mutate src/lib/chunkReload.ts |   if (pendingRetry) clearTimeout(pendingRetry);\n  pendingOnlineRetry?.();\n  pendingRetry = null;\n  pendingOnlineRetry = null;\n  setRecoveryReloadInFlight(false);\n  return true; |   return true;
   it("Q982 (2): leaving the page drops a scheduled retry: no reload of the page moved to, no attempt spent", async () => {
     recoverFromChunkError(); // attempt 1: reloads now
     await flush();

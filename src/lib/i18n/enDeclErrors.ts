@@ -320,6 +320,8 @@ export const enDeclErrors = {
   "de.declutter_rate_limited": "Too many tries in a row. Wait a minute, then try again. Nothing was charged.",
   "de.shipping_test_only": "Shipping isn't open yet. Pick another way to get it. Nothing was charged.",
   "de.card_page_unavailable": "The card page isn't available right now. Try again in a minute. Nothing was charged.",
+  "de.review_window_closed": "Reviews close 14 days after the handover.",
+  "de.sale_refunded": "This sale was refunded in full, so it can't be reviewed.",
 } as const;
 
 addEnglish(enDeclErrors);

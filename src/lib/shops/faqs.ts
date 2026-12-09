@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import { cancelPolicyText, ORDER_HOLD_TEXT, type CancelPolicy, type ReadyTapCancel } from "./orders";
+import { shopWords } from "./shopWords";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** A type, not an interface: saveMyShopFaqs hands a ShopFaq[] to the RPC as Json, which needs the implicit index signature. */
 export type ShopFaq = {
@@ -79,10 +81,11 @@ export async function fetchShopPolicies(shopId: string): Promise<ShopPolicies | 
   return (data as unknown as ShopPolicies | null) ?? null;
 }
 
-/** One short line each, in the order sheet's own words (cancelPolicyText, ORDER_HOLD_TEXT): never a second copy. */
+/** One short line each, in the order sheet's own words (cancelPolicyText, ORDER_HOLD_TEXT): never a second copy.
+ * SHO-511: in the member's language, as the order sheet shows them. */
 export function shopPolicyLines(p: ShopPolicies): { key: "cancel" | "payment"; label: string; text: string }[] {
   return [
-    { key: "cancel", label: "Cancelling", text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label },
-    { key: "payment", label: "Paying", text: ORDER_HOLD_TEXT },
+    { key: "cancel", label: wordInLang("shb.sp.cancelling", "Cancelling"), text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label },
+    { key: "payment", label: wordInLang("shb.sp.paying", "Paying"), text: shopWords(ORDER_HOLD_TEXT) },
   ];
 }

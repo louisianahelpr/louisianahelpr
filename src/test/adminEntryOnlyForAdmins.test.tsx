@@ -90,7 +90,7 @@ beforeEach(() => { db.roleReads = 0; path = ""; });
 afterEach(cleanup);
 
 describe("the Admin entry is for confirmed admins only, from the shared role signal", () => {
-  it("an admin: the You row sits directly above Talk to a real person and opens /admin; the rail has Admin", async () => {
+  it("an admin: the You row sits directly above Help and opens /admin; the rail has Admin", async () => {
     db.role = () => Promise.resolve({ data: { role: "admin" }, error: null });
     mount();
     await waitFor(() => expect(probe().dataset.status).toBe("admin"));

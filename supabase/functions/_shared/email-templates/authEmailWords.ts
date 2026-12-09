@@ -51,7 +51,8 @@ export const SIGNUP_WORDS = {
     preheader: 'Confirm your email to get started on Louisiana Helpr',
     heading: 'Confirm your email',
     // FTU-0564: say what Louisiana Helpr is before asking for the tap.
-    body: 'Thanks for joining Louisiana Helpr, where neighbors hire help, find work, and buy and sell. Tap the button below to confirm your email and finish setting up your Louisiana Helpr account.',
+    // FTU-0014 (audit 12-3): the link opens a page that needs one more tap; the email says so.
+    body: 'Thanks for joining Louisiana Helpr, where neighbors hire help, find work, and buy and sell. Tap the button below, then tap Confirm my email on the page that opens.',
     button: 'Confirm my email',
     // FTU-0027: the link as text, for when the button doesn't show or tap.
     backup: "Button not working? Copy this link into your browser:",
@@ -67,7 +68,7 @@ export const SIGNUP_WORDS = {
   es: {
     preheader: 'Confirme su correo para empezar en Louisiana Helpr',
     heading: 'Confirme su correo',
-    body: 'Gracias por unirse a Louisiana Helpr, donde los vecinos contratan ayuda, encuentran trabajo y compran y venden. Toque el botón de abajo para confirmar su correo y terminar de crear su cuenta de Louisiana Helpr.',
+    body: 'Gracias por unirse a Louisiana Helpr, donde los vecinos contratan ayuda, encuentran trabajo y compran y venden. Toque el botón de abajo y luego toque Confirmar mi correo en la página que se abre.',
     button: 'Confirmar mi correo',
     backup: '¿El botón no funciona? Copie este enlace en su navegador:',
     canDoTitle: 'Lo que puede hacer',

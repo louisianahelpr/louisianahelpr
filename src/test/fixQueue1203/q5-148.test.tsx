@@ -39,6 +39,8 @@ import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
+import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enOfferTrade } from "@/lib/i18n/enOfferTrade";
 import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
@@ -244,8 +246,8 @@ describe("Q5-140", () => {
     expect(prompt).not.toContain(">Not now<");
     expect(prompt).toContain('{t("decl.tp.later")}');
     expect(enDeclSell["ddv.v.second"]).toBe("I can bring a second person for extra large items (you share the pay with them)");
-    expect(enDeclSell["ddv.cf.l.cant_finish"]).toBe("My vehicle broke down, or I can't finish it myself");
-    expect(esDeclSell["ddv.cf.l.cant_finish"]).not.toBe("Mi vehículo, o no puedo terminar");
+    expect(enDeclDeliver["ddv.cf.l.cant_finish"]).toBe("My vehicle broke down, or I can't finish it myself");
+    expect(esDeclDeliver["ddv.cf.l.cant_finish"]).not.toBe("Mi vehículo, o no puedo terminar");
   });
 
   it("FTU-1282: the online pill links ?tab=deliver, makes room at the page end, and steps aside on the Deliver tab", () => {

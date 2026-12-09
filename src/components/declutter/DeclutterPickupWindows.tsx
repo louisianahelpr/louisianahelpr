@@ -28,7 +28,7 @@ import "@/lib/i18n/enDeclBuy";
  * An order (the buyer booking) or an OPEN delivery task (the Helpr accepting it: helpr_task_pickup_windows,
  * 20261028232930, the same chips and the same rule).
  */
-export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, enabled = true, own = false, helpr = false, current = null, noTimes = null, porch = false, actions = null }: {
+export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, enabled = true, own = false, helpr = false, current = null, noTimes = null, porch = false, actions = null, free = false }: {
   orderId?: string;
   taskId?: string;
   value: string | null;
@@ -43,6 +43,8 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   enabled?: boolean;
   /** AUD31-83: the seller moving their own Helpr pickup reads "Your pickup times", not "The seller's". */
   own?: boolean;
+  /** FTU-1782: a free claim picks from "The giver's pickup times", not a seller's. */
+  free?: boolean;
   /** DEC-182 reviewer nit: the seller is moving a Helpr's pickup (SellerMoveHelprPickup): "message the Helpr", not the buyer. */
   helpr?: boolean;
   /** AUD31-83: the time booked now, marked among the chips ("now"). */
@@ -75,8 +77,8 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
     return (porch ? porchWindowDays : pickupDays)(q.data.windows, Math.max(Date.now(), earliest), q.data.latestPickupAt ? Date.parse(q.data.latestPickupAt) : null);
   }, [q.data, porch]);
   const [dayPick, setDayPick] = useState<string | null>(null);
-  if (q.isError) return <ErrorState variant="inline" title="We couldn't load the seller's pickup times." body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
-  if (q.isLoading) return <p className="text-sm text-muted-foreground" role="status">Loading the seller's pickup times…</p>;
+  if (q.isError) return <ErrorState variant="inline" title={t("dpk.w.loadErr")} body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
+  if (q.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dpk.w.loading")}</p>;
   if (q.data === null) return <>{fallback}{actions}</>;
   // DEC-182 (small call S6; reviewer 12-03): the seller moving their own booking with none of their times open before
   // the buyer's deadline gets no free date-and-time box (any hour, no deadline, no OK from the buyer). The line says
@@ -95,26 +97,26 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   }
   if (days.length === 0) {
     return <div className="space-y-2"><p className="text-sm text-muted-foreground" data-testid="declutter-no-pickup-slots">{taskId
-      ? "Can't be booked: none of the seller's pickup times are left before the deadline."
+      ? t("dpk.w.taskNone")
       // DEC-158 / FTU-1144 (12-03): "Message the seller to agree a time" was a dead end (declutter_book_pickup takes no
       // time outside the windows), so a buyer with a report form below (every pickup kind passes noTimes) is told to use it.
       : noTimes ? t("dbuy.time.noneOpen")
-      : "No pickup times are open before the pickup deadline. Message the seller to agree a time."}</p>{noTimes}</div>;
+      : t("dpk.w.none")}</p>{noTimes}</div>;
   }
   const chosenDay = days.find((d) => d.ymd === dayPick) ?? days.find((d) => d.slots.some((s) => s.iso === value)) ?? days[0];
   return (
     <div className="space-y-2" data-testid="declutter-slot-picker">
-      <p className="text-xs text-muted-foreground">{own ? "Your pickup times" : "The seller's pickup times"}: {windowsSummary(q.data?.windows ?? [])}
+      <p className="text-xs text-muted-foreground">{own ? t("dpk.w.own") : t(free ? "dpk.w.giver" : "dpk.w.seller")}: {windowsSummary(q.data?.windows ?? [])}
         {/* DEC-182: the seller sees the buyer's 7-day deadline their move must beat. */}
         {own && !taskId && q.data?.latestPickupAt ? ` · ${t("dbk.before", { by: formatDeadline(q.data.latestPickupAt) })}` : null}</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Pickup day">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("dpk.w.dayAria")}>
         {days.map((d) => (
           <Chip key={d.ymd} on={d.ymd === chosenDay.ymd} onClick={() => { setDayPick(d.ymd); onPick(null); }}>{d.label}</Chip>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={`Pickup time on ${chosenDay.label}`}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("dpk.w.timeAria", { day: chosenDay.label })}>
         {chosenDay.slots.map((s) => (
-          <Chip key={s.iso} on={s.iso === value} onClick={() => onPick(s.iso)}>{s.label}{current && Date.parse(s.iso) === Date.parse(current) ? " (now)" : ""}</Chip>
+          <Chip key={s.iso} on={s.iso === value} onClick={() => onPick(s.iso)}>{s.label}{current && Date.parse(s.iso) === Date.parse(current) ? t("dpk.w.now") : ""}</Chip>
         ))}
       </div>
       {actions}
@@ -163,6 +165,7 @@ function localInputToIso(v: string): string | null {
  */
 /** `actions` (FTU-1272): the caller's Accept, drawn only where a time can be picked (PickupSlotPicker's `actions`). */
 export function TaskPickupTime({ taskId, by, value, onPick, enabled = true, actions = null }: { taskId: string; by: string; value: string | null; onPick: (iso: string | null) => void; enabled?: boolean; actions?: ReactNode }) {
+  useLanguage();
   const [free, setFree] = useState("");
   const id = `helpr-slot-${taskId}`;
   // Audit 1c D3-2: already going to this seller? Offer that time first, so it is one visit. A failed read only hides the offer.
@@ -171,15 +174,15 @@ export function TaskPickupTime({ taskId, by, value, onPick, enabled = true, acti
     <div className="space-y-2">
       {same.data && (
         <div className="space-y-1" data-testid="helpr-same-pickup-slot">
-          <p className="text-ds-13 font-semibold">You're already picking up from this seller</p>
+          <p className="text-ds-13 font-semibold">{t("dpk.w.same")}</p>
           <Chip on={value === same.data} onClick={() => onPick(same.data)}>
-            Same time: {new Date(same.data).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+            {t("dpk.w.sameTime", { when: formatDeadline(same.data) })}
           </Chip>
         </div>
       )}
       <PickupSlotPicker taskId={taskId} value={value} onPick={onPick} enabled={enabled} actions={actions} fallback={<>
-        <label htmlFor={id} className="block text-ds-13 font-semibold">Pickup time (inside the seller's pickup times, by {by})</label>
-        <DateTimeField id={id} label="Pickup time" value={free} onChange={(v) => { setFree(v); onPick(localInputToIso(v)); }} />
+        <label htmlFor={id} className="block text-ds-13 font-semibold">{t("dpk.w.freeLabel", { by })}</label>
+        <DateTimeField id={id} label={t("dpk.w.freeField")} value={free} onChange={(v) => { setFree(v); onPick(localInputToIso(v)); }} />
       </>} />
     </div>
   );

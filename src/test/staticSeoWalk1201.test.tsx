@@ -32,6 +32,9 @@ vi.mock("@/hooks/useAgeGate", () => ({
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, profile: null, isLoading: false }) }));
 vi.mock("@/pages/info/holidays/holidayParts", () => ({ HUB_COLUMN: "", HUB_HEADER_COLUMN: "", useHolidayPageView: () => {} }));
+// V-154 (fix queue Q3-17 review): the town page's lazy Helprs block reads find_helprs; this spec checks the page's
+// own words, so the block draws nothing here and never reaches the network.
+vi.mock("@/pages/info/hireTown/TownHelprs", () => ({ default: () => null }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ title, children }: { title: string; children: React.ReactNode }) => <main><h1>{title}</h1>{children}</main>,
@@ -159,7 +162,7 @@ describe("walk 12-1 static pages in Spanish", () => {
   it("#165 the common URLs are permanent redirects to the real pages", () => {
     const v = JSON.parse(readFileSync("vercel.json", "utf8")) as { redirects: { source: string; destination: string; permanent?: boolean; has?: unknown }[] };
     const want: Record<string, string> = {
-      "/privacy-policy": "/privacy", "/terms-of-service": "/terms", "/faq": "/help", "/about": "/", "/about-us": "/",
+      "/privacy-policy": "/privacy", "/terms-of-service": "/terms", "/faq": "/help", "/about": "/#about", "/about-us": "/#about",
       "/deals": "/gift-guides/cyber-monday", "/holiday-deals": "/gift-guides/cyber-monday",
       "/gift-guides/holiday-deals": "/gift-guides/cyber-monday",
     };

@@ -28,7 +28,7 @@ export const TIME_GROUP_MS = 10 * 60 * 1000;
  * (same `Skeleton` primitive, alternating widths) but shaped like chat
  * bubbles instead of an inbox row.
  */
-function ChatBubbleSkeleton() {
+export function ChatBubbleSkeleton() {
   const rows: Array<{ mine: boolean; width: string }> = [
     { mine: false, width: "58%" },
     { mine: true, width: "38%" },

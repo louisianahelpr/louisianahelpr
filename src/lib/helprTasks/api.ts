@@ -93,6 +93,11 @@ export interface TaskView {
   return_answer_by?: string | null;
   /** FTU-0982 (20261203235910): the seller already used their one move of this Helpr's pickup (seller only). */
   seller_moved_pickup?: boolean | null;
+  /** FTU-1275 / FTU-0998 (20261209105003): who is coming, for the buyer and the seller once a Helpr has it; null for the
+   *  Helpr and a candidate. helpr_id_verified is Stripe Identity's word, never assumed. Absent before that migration. */
+  helpr_avatar_url?: string | null;
+  helpr_id_verified?: boolean | null;
+  helpr_vehicle?: "truck" | "car" | null;
 }
 
 export type CantFinishReason = "wrong_address" | "cant_get_in" | "nobody_there" | "wont_fit" | "cant_finish" | "damaged" | "other";
@@ -187,7 +192,8 @@ export async function fetchMyDeliveryStrikes(): Promise<number> {
 export interface RouteStop {
   seq: number;
   task_id: string;
-  kind: "pickup" | "dropoff";
+  /** "return" (FTU-1264, 20261207235500): a delivery the Helpr couldn't finish, going back to the seller's address. */
+  kind: "pickup" | "dropoff" | "return";
   status: "accepted" | "picked_up";
   title: string;
   size: TaskSize;

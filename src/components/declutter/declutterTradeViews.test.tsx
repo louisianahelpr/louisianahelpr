@@ -603,7 +603,7 @@ describe("Declutter slice 3 screens", () => {
   });
 
   // NIGHT-BUYING0-6: the server's card_required on an OFFER (the read failed, so Send went to the server) opens the card step.
-  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |     onError: (err) => { if (!askCardIfRefused(err)) toast.error(declutterErrorMessage(err)); }, |     onError: (err) => toast.error(declutterErrorMessage(err)),
+  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |     onError: (err) => { rereadIfItemChanged(err); if (!askCardIfRefused(err)) toast.error(declutterErrorMessage(err)); }, |     onError: (err) => toast.error(declutterErrorMessage(err)),
   // @mutate src/components/declutter/DeclutterOfferPanel.tsx |   const showCardStep = !!needCard && !resume && (!card.isError \|\| serverNoCard); |   const showCardStep = !!needCard && !resume && !card.isError;
   it("0-6: an offer the server refuses for want of a card opens the card step, even with the card read failing", async () => {
     state.cardReadFails = true;
@@ -1118,7 +1118,7 @@ describe("Declutter slice 3 screens", () => {
     expect(hold.querySelector("[data-next-step]")?.getAttribute("data-next-step")).toBe("you");
     expect(hold.textContent).toMatch(/^Next: choose how you get it, then pay · 20 hours left/);
     expect(hold.textContent).toMatch(/Reserved for you, not paid yet\. Check out by /);
-    expect(hold.textContent).toMatch(/Check out by .+\. If you don't, you get a strike and the item goes back up for sale\.$/);
+    expect(hold.textContent).toMatch(/Check out by .+\. If you don't, you get a strike and the item goes back up for sale\. 3 strikes pause buying and selling until one goes away\.$/);
     expect(hold.textContent).not.toMatch(/bundle/i);
     first.unmount();
     state.bundleRule = 10;
@@ -1249,7 +1249,7 @@ describe("Declutter slice 3 screens", () => {
     first.unmount();
     state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug", source: "offer" }];
     show(<CartView />);
-    await waitFor(() => expect(document.querySelector("[data-cart-hold]")?.textContent).toMatch(/If you don't, you get a strike and the item goes back up for sale\.$/));
+    await waitFor(() => expect(document.querySelector("[data-cart-hold]")?.textContent).toMatch(/If you don't, you get a strike and the item goes back up for sale\. 3 strikes pause buying and selling until one goes away\.$/));
   });
 
   // DB-5: Buy now lands on /declutter?tab=buying&checkout=<seller>; that seller's checkout is scrolled into view.

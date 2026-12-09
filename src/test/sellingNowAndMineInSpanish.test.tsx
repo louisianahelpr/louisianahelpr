@@ -6,7 +6,7 @@
  * @mutate src/components/declutter/SellingNowRow.tsx |           {t("sn.title", { n: count })}\n |           Selling now · {count}\n
  * @mutate src/components/declutter/SellingNowRow.tsx | {all ? t("sn.fewer") : t("sn.all")} | {all ? t("sn.fewer") : "See all"}
  * @mutate src/components/declutter/DeclutterMineViews.tsx | { key: "offers", label: t("decl.mv.toAnswer"), count: toAnswer, hot: true }, | { key: "offers", label: "To answer", count: toAnswer, hot: true },
- * @mutate src/components/declutter/DeclutterBuyingViews.tsx | <DeclutterNotice title={t("decl.mv.noneBought")}> | <DeclutterNotice title="Nothing bought yet.">
+ * @mutate src/components/declutter/DeclutterBuyingViews.tsx | title={t("decl.mv.noneBought")} data-buying-empty="" | title="Nothing bought yet." data-buying-empty=""
  * @mutate src/components/declutter/DeclutterMineViews.tsx |         {t("decl.mv.all")}\n      </ToggleChip> |         All\n      </ToggleChip>
  * @mutate src/components/declutter/declutterSellingParts.tsx | font-semibold">{t("decl.hv.settings")}</span> | font-semibold">Declutter settings</span>
  * @mutate src/components/declutter/DeclutterHomeView.tsx | text={view === "free" ? undefined : t("decl.hv.sell")} | text={view === "free" ? undefined : "Sell"}
@@ -60,7 +60,7 @@ describe("Selling now and the Buying/Selling chips follow the member's language 
 
   it("the chip row, Nothing bought yet and Nothing to answer read the dictionary", () => {
     const src = ["DeclutterMineViews", "DeclutterBuyingViews"].map((m) => blankComments(readFileSync(`src/components/declutter/${m}.tsx`, "utf8"))).join("\n");
-    for (const k of ["decl.mv.all", "decl.mv.filter", "decl.mv.noneBought", "decl.mv.noneBoughtBody", "decl.mv.toAnswer", "decl.mv.listings", "decl.mv.pickups", "decl.mv.history", "decl.mv.nothingToAnswer", "decl.mv.ended"]) {
+    for (const k of ["decl.mv.all", "decl.mv.filter", "decl.mv.noneBought", "decl.mv.noneBoughtHow", "decl.mv.toAnswer", "decl.mv.listings", "decl.mv.pickups", "decl.mv.history", "decl.mv.nothingToAnswer", "decl.mv.ended"]) {
       expect(src, k).toContain(`t("${k}")`);
     }
     expect(src).not.toMatch(/label: "|title="(Nothing|Ended)|>\s*All\{/);

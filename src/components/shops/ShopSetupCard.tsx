@@ -4,7 +4,8 @@
  * low on Edit my shop, below Close my shop.
  *
  * The owner's "Finish setting up your shop" card, at the top of their shop page and the Shop tab. Each row ticks
- * itself: the pickup address (read with the section's own query, so a save there updates it), a logo and a cover,
+ * itself: the pickup address (read with the section's own query, so a save there updates it; left off for a shop of
+ * at-home services that already takes orders without one, SHO-353), a logo and a cover,
  * and a first live item (only for a shop that sells items). The card goes away once every row is done. It shows
  * nothing while a read is loading or failed: a wrong "add your address" is worse than no card.
  */
@@ -40,8 +41,11 @@ export default function ShopSetupCard({ shopId }: { shopId: string }) {
 
   if (!shop.data?.mine || !pickup.isSuccess || (sells && !items.isSuccess)) return null;
   const photos = shop.data.photos;
+  const pickupStep: Step = { key: "pickup", label: "shb.setup.pickup", hint: "shb.setup.pickupHint", to: "/shops/mine#pickup", done: !!pickup.data };
+  // SHO-353: a shop whose live items are all done at the buyer's place takes orders with no pickup address
+  // (takes_orders, from shop_takes_orders), so the card does not ask for one or say buyers can't order.
   const steps: Step[] = [
-    { key: "pickup", label: "shb.setup.pickup", hint: "shb.setup.pickupHint", to: "/shops/mine#pickup", done: !!pickup.data },
+    ...(pickup.data || shop.data.takes_orders !== true ? [pickupStep] : []),
     {
       key: "photos", label: "shb.setup.photos", to: "/shops/mine#photos",
       done: photos.some((p) => p.kind === "logo") && photos.some((p) => p.kind === "cover"),

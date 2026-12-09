@@ -90,7 +90,8 @@ vi.mock("@/lib/declutter/api", () => {
     createDraft: rec("createDraft", "new-id"), setDropPct: rec("setDropPct", 5), fetchItemDropState: rec("fetchItemDropState", null),
     updateDraft: rec("updateDraft", "ok"), setKeepUp: rec("setKeepUp", true), setHandovers: rec("setHandovers", []), fetchItemHandovers: rec("fetchItemHandovers", null),
     stageListingPhoto: rec("stageListingPhoto", "path"), dropStagedPhotos: rec("dropStagedPhotos", undefined), addPhotoSteadily: rec("addPhotoSteadily", "p"),
-    removePhoto: rec("removePhoto", undefined), requestAiDraft: rec("requestAiDraft", {}), requestAiDraftFromPhotos: rec("requestAiDraftFromPhotos", {}),
+    removePhoto: rec("removePhoto", undefined), requestAiDraft: rec("requestAiDraft", {}), // DEC-322 (Q4-33): back from sign-up the writer reads the kept photos; a real answer, which never replaces what the guest typed.
+    requestAiDraftFromPhotos: rec("requestAiDraftFromPhotos", { title: "Rocking chair", description: "Wood.", category: "furniture", deliverySize: "medium", conditionStars: 4, flagged: false, priceDollars: 25 }),
     requestAiCheckWithRetry: rec("requestAiCheckWithRetry", null), setPickupWindows: rec("setPickupWindows", 1), attestItem: rec("attestItem", undefined),
     publishItem: rec("publishItem", "live"), setAutoFreeDays: rec("setAutoFreeDays", true), fetchKeepUp: rec("fetchKeepUp", null),
     fetchGuestSellerCard: rec("fetchGuestSellerCard", null), pickupsLabel: () => "",
@@ -139,7 +140,7 @@ const kept = () => h.disk.get(SELL_ONE_KEY) as Kept | undefined;
 async function guestFillsAndAsksToPost() {
   open();
   await screen.findByRole("heading", { name: "Show it off" });
-  expect(screen.getByText(/Fill in the details yourself for now/)).toBeInTheDocument();
+  expect(screen.getByText(/Add your photos and sign up\. We.ll write the rest/)).toBeInTheDocument();
   addPhotos("a.jpg", "b.jpg");
   fireEvent.click(screen.getByRole("button", { name: "Add title" }));
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });

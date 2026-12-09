@@ -180,6 +180,8 @@ vi.mock("@/hooks/usePendingSaveConsumer", () => ({ usePendingSaveConsumer: () =>
 vi.mock("@/hooks/useJobRef", () => ({ useJobRef: () => undefined }));
 // Board 184: the reach read is a hidden-switch RPC; the tests set it through state.reach.
 vi.mock("./useJobReach", () => ({ useJobReach: () => state.reach }));
+// FTU-0359: the page's Save bookmark reads the viewer's saved list (savedJobIds.ts); none saved here.
+vi.mock("./savedJobIds", () => ({ fetchSavedJobIds: async () => [] }));
 // Continue another day (owner 2026-11-01): the job's active continue day, and the calls the page makes.
 const continueCalls = vi.hoisted(() => [] as string[]);
 const continueState = vi.hoisted(() => ({ row: null as null | Record<string, unknown> }));
@@ -1466,7 +1468,7 @@ describe("a crew member's own job page (A2-B8)", () => {
 // Layout V2 (owner 11-01): the order is the DOM's own now (no `order-N`), read by "job page layout V2" below.
 // @mutate src/pages/jobs/jobPage/JobPage.tsx | <div data-job-details="" className="space-y-4 lg:col-start-1"> | <div data-job-details="" className="space-y-4">
 // @mutate src/pages/jobs/jobPage/JobPage.tsx | <section aria-label={t("jobPage.summary")} data-job-head="" | <section aria-label={t("jobPage.summary")} data-job-head-gone=""
-// @mutate src/pages/jobs/jobPage/JobPage.tsx | <div data-job-guarantee="" className="empty:hidden"> | <div data-job-guarantee-gone="" className="empty:hidden">
+// @mutate src/pages/jobs/jobPage/JobPage.tsx | <div id="guarantee" data-job-guarantee="" className="empty:hidden"> | <div id="guarantee" data-job-guarantee-gone="" className="empty:hidden">
 // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     posterWait === "confirm_still_on" |     false
 // @mutate src/pages/jobs/jobPage/JobPage.tsx |       backTo={isPoster ? "/posts" : "/jobs"}\n      titleActions | backTo={isPoster ? "/posts" : "/jobs"}\n      phoneHidesTitle\n      titleActions
 describe("job page, one screen in the owner's order (LEAD-JOBPAGE-LAYOUT)", () => {
@@ -1823,7 +1825,7 @@ describe("one row of buttons at every stage (B93)", () => {
     // The review window is IN the next-step line (owner 11-01, live Done-stage screenshot), never a second panel.
     const line = document.querySelector("[data-next-step]") as HTMLElement;
     await waitFor(() => expect(line.textContent).toMatch(/Rhonda/));
-    expect(line.textContent).toMatch(/^Next: approve Rhonda's work · 23h 5\dm left to approve or ask for a change, then Helpr support steps in$/);
+    expect(line.textContent).toMatch(/^Next: approve Rhonda's work · 23h 5\dm left to tap Approve and release or Something's not right, then Helpr support steps in$/);
     expect(document.querySelector("[data-approve-by]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/to review — then Helpr support steps in/);
   });

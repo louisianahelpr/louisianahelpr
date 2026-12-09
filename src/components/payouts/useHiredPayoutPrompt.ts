@@ -2,6 +2,9 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { payoutAccountReady } from "@/lib/payoutAfterHire";
 import { payoutAfterHireOn } from "@/lib/payoutAfterHireSwitch";
+import { queryClient } from "@/lib/queryClient";
+import { queryKeys } from "@/lib/queryKeys";
+import { fetchPayoutSetupHireAllowed } from "@/lib/payoutSetupHireFetch";
 
 /**
  * Owner decision 2026-10-25 (switch payout_after_hire): right after an accept
@@ -32,6 +35,13 @@ export function useHiredPayoutPrompt() {
         .maybeSingle();
       if (profileErr || !profile || payoutAccountReady(profile)) return false;
       if (profile.is_seed === true && !profile.stripe_account_id) return false;
+      // FTU-0324: the hire answer may be cached false from before this accept (60 s stale time). Re-ask the server
+      // before the prompt opens, so it opens with "Finish payout setup", never the not-hired-yet state. A failed
+      // re-ask still opens it: the hire answer has then settled (failed), so the dialog's button works and stripe-connect
+      // decides; the not-hired note never shows.
+      await queryClient
+        .fetchQuery({ queryKey: queryKeys.activity.payoutSetupHire(userId), queryFn: fetchPayoutSetupHireAllowed, staleTime: 0, retry: false })
+        .catch(() => false);
       setOpen(true);
       return true;
     } catch {

@@ -161,7 +161,7 @@ describe("Q4-26", () => {
     await ensureLangLoaded();
     try {
       render(<EarningsBreakdownCharts earningsJobs={[]} feeFallbackPercent={10} firstPayoutFee={0} ledger={[]} salePayouts={[paid]} />);
-      const list = screen.getByRole("list", { name: "Take-home by job category" });
+      const list = screen.getByRole("list", { name: "Lo que le queda por categoría de trabajo" });
       expect(list.textContent).toContain("Lo vendido en Declutter");
       expect(list.textContent).not.toContain("Declutter sales");
     } finally {

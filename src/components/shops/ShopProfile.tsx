@@ -230,14 +230,14 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
                 ) : (
                   <p className="line-clamp-2 text-ds-13 font-semibold leading-snug [overflow-wrap:anywhere]">{item.title}</p>
                 )}
-                <p className="text-ds-13 font-bold text-foreground">{withOptions?.has(item.id) ? `From ${formatItemPrice(item.price_cents)}` : formatItemPrice(item.price_cents)}</p>
+                <p className="text-ds-13 font-bold text-foreground">{withOptions?.has(item.id) ? t("shb.sp.from", { price: formatItemPrice(item.price_cents) }) : formatItemPrice(item.price_cents)}</p>
                 {preorders?.get(item.id) ? (
                   <>
-                    <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")}</p>
+                    <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))}</p>
                     <PreorderCardLines preorder={preorders.get(item.id) as ItemPreorder} />
                   </>
                 ) : (
-                  <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")} · {readinessLabel(item)}</p>
+                  <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}</p>
                 )}
                 {item.home_kitchen && (
                   // L7 on EVERY home-food card, as one compact line; the full words for screen readers.
@@ -264,10 +264,11 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
                     variant="outline"
                     size="sm"
                     className="mt-1.5 w-full text-ds-13 font-semibold"
-                    aria-label={`Order ${item.title}`}
+                    aria-label={t("shb.items.addToOrderAria", { title: item.title })}
                     onClick={() => onOrder(item.id)}
                   >
-                    Order
+                    {/* Q3-47 (V-451): the card adds to the ONE order below ("Your order"), not a second way to order. */}
+                    {t("shb.items.addToOrder")}
                   </Button>
                 )}
                 {reportable && <ShopReportItem itemId={item.id} title={item.title} />}

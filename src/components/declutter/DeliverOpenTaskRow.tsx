@@ -3,11 +3,9 @@
  * of DeclutterDeliveryViews to keep it under the component size threshold.
  */
 import { Button } from "@/components/ui/button";
-import { DELIVERY_ADDRESSES_SHOW } from "@/lib/declutter/deliveryAddressWords";
 import { useEffect, useState } from "react";
 import { RouteSuggestions } from "./RouteSuggestions";
-import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt";
-import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
+import { useDeliverPayoutOffer } from "./DeliverPayoutPrompt";
 import { TaskPickupTime } from "./DeclutterPickupWindows";
 import { invalidateTasks } from "./useTaskSteps";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -16,18 +14,20 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
-import { t as tl } from "@/lib/i18n/language";
+import { t as tl, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclDeliver";
 import { identityView, useMyIdentityProfile } from "@/lib/identityCheck";
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 import { acceptTask, idSheetOpened, type OpenTask, type TaskSize } from "@/lib/helprTasks/api";
 
-export const SIZE_WORDS: Record<TaskSize, string> = {
-  small: "Small (fits in a car)",
-  large: "Large (needs a truck)",
-  xl: "Extra large (truck and two people)",
-};
+const SIZE_KEYS = { small: "ddw.size.small", large: "ddw.size.large", xl: "ddw.size.xl" } as const;
+
+/** FTU-0990: the size words in the member's language (read at render, so a language switch re-reads them). */
+export function sizeWords(size: TaskSize): string {
+  return tl(SIZE_KEYS[size]);
+}
 
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -39,10 +39,12 @@ const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short
  */
 export function OpenTaskRow({ t }: { t: OpenTask }) {
   const qc = useQueryClient();
+  useLanguage();
   const { user } = useCurrentUser();
   // Q2416 (owner 2026-10-27): taking a delivery needs no payout account; right after it, a Helpr
   // without one is asked to set it up, the same prompt as a hired Helpr (pay held until then).
-  const hiredPayout = useHiredPayoutPrompt();
+  // FTU-1271: the prompt is the Deliver tab's (DeliverPayoutPromptHost), so it outlives this row.
+  const hiredPayout = useDeliverPayoutOffer();
   // The seller's pickup times as day + time chips (TaskPickupTime, 20261028232930).
   // FTU-0754: a time picked before the ID sheet comes back after it (the web leaves for Stripe and reloads).
   const [restored] = useState(() => readPendingPick(t.task_id));
@@ -60,9 +62,9 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
       // Audit 1c D3-8: the task is no longer open, so its pickup-times read would answer task_not_found (a 500).
       setTaken(true);
       qc.removeQueries({ queryKey: ["helpr-tasks", "task-pickup-windows", t.task_id] });
-      toast.success("Delivery accepted. The seller and the buyer are told your pickup time.", {
+      toast.success(tl("ddw.open.accepted"), {
         // FTU-1273: the next step (the pickup photo) is on the route, so See it goes there.
-        action: { label: "See it", onClick: () => (document.querySelector('[aria-label="Your route"]') ?? document.querySelector("[data-your-deliveries]"))?.scrollIntoView({ block: "start" }) },
+        action: { label: tl("ddw.open.seeIt"), onClick: () => (document.querySelector("[data-your-route]") ?? document.querySelector("[data-your-deliveries]"))?.scrollIntoView({ block: "start" }) },
       });
       setChosen(null);
       // FTU-0754: a time kept from before the ID check is spent once the delivery is taken.
@@ -81,62 +83,63 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
       toast.error(declutterErrorMessage(err));
     },
   });
-  const miles = (n: number) => `about ${n} ${n === 1 ? "mile" : "miles"}`;
+  const miles = (n: number) => (n === 1 ? tl("ddw.open.mile") : tl("ddw.open.miles", { n }));
   return (
     <li className="rounded-2xl border border-border bg-card p-4 space-y-4">
       <div className="space-y-1">
-        <p className="text-ds-12 font-semibold text-primary">Helpr delivery</p>
+        {/* FTU-1298: every card under "Deliveries you can take" is a Helpr delivery; only a shop's says where it's from. */}
+        {t.source_kind === "shop_delivery" && <p className="text-ds-12 font-semibold text-primary" data-open-task-source="">{tl("ddv.q319.shopOrder")}</p>}
         <p className="text-ds-17 font-bold leading-snug line-clamp-2" title={t.title}>{t.title}</p>
-        <p className="text-ds-13 text-muted-foreground">Pick up by {when(t.latest_pickup_at)}</p>
+        <p className="text-ds-13 text-muted-foreground">{tl("ddw.open.by", { when: when(t.latest_pickup_at) })}</p>
       </div>
-      <ol className="space-y-3" aria-label="Route">
+      <ol className="space-y-3" aria-label={tl("ddw.open.route")}>
         <li className="relative flex gap-3">
           <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-full border-2 border-primary" />
           <span aria-hidden className="absolute left-[5px] top-5 h-[calc(100%+0.25rem)] w-0.5 bg-border" />
           <div className="min-w-0">
-            <p className="text-ds-15 font-semibold">Pick up in {t.pickup_area}</p>
+            <p className="text-ds-15 font-semibold">{tl("ddw.open.pickIn", { area: t.pickup_area })}</p>
             <p className="text-ds-13 text-muted-foreground">
               {/* SHO-288: a Helpr going to a bakery is looking for a shop, not "the seller". */}
-              {t.source_kind === "shop_delivery" ? tl("ddv.shop.from") : "From the seller"}{t.miles_to_pickup !== null ? ` · ${miles(t.miles_to_pickup)} from you` : ""}
+              {t.source_kind === "shop_delivery" ? tl("ddv.shop.from") : tl("ddw.open.fromSeller")}{t.miles_to_pickup !== null ? ` · ${tl("ddw.open.fromYou", { miles: miles(t.miles_to_pickup) })}` : ""}
             </p>
           </div>
         </li>
         <li className="flex gap-3">
           <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-full bg-primary" />
           <div className="min-w-0">
-            <p className="text-ds-15 font-semibold">Drop off near {t.dropoff_area}</p>
-            <p className="text-ds-13 text-muted-foreground">To the buyer · {miles(t.trip_miles)}</p>
+            <p className="text-ds-15 font-semibold">{tl("ddw.open.dropNear", { area: t.dropoff_area })}</p>
+            <p className="text-ds-13 text-muted-foreground">{tl("ddw.open.toBuyer", { miles: miles(t.trip_miles) })}</p>
           </div>
         </li>
       </ol>
       <div className="space-y-0.5">
-        <p className="text-ds-13 font-semibold">What you're carrying</p>
-        <p className="text-ds-13 text-muted-foreground">{SIZE_WORDS[t.size]}</p>
+        <p className="text-ds-13 font-semibold">{tl("ddw.open.carrying")}</p>
+        <p className="text-ds-13 text-muted-foreground">{sizeWords(t.size)}</p>
       </div>
       <div className="rounded-xl bg-[hsl(var(--burnt-sienna)/0.08)] p-3 space-y-1">
         {/* Owner 11-01 (lead): no "You take home" label, the figure alone; a screen reader hears "Your pay". */}
         <p className="flex items-baseline justify-end gap-3" data-delivery-take-home="">
-          <span className="sr-only">Your pay</span>
+          <span className="sr-only">{tl("ddw.open.yourPay")}</span>
           {feeKnown && <span className="text-ds-22 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{formatPrice(pay.cents)}</span>}
         </p>
         {feeKnown && pay.feeTaken && (
           <p className="text-ds-12 text-muted-foreground" data-delivery-setup-fee="">{tl("ddv.q118.feeOpen", { fee: formatPrice(feeCents) })}</p>
         )}
         <p className="text-ds-12 text-muted-foreground">
-          Paid when the buyer confirms it arrived, or 24 hours after you leave it. Take a photo at the pickup and at the drop-off.
+          {tl("ddw.open.paidWhen")}
         </p>
       </div>
-      <p className="text-ds-12 text-muted-foreground">{DELIVERY_ADDRESSES_SHOW}</p>
+      <p className="text-ds-12 text-muted-foreground">{tl("ddw.addresses")}</p>
       {/* FTU-0754: the "you're verified" note waits on the ID status itself, read only on the card with a kept time. */}
       {restored !== null && <RestoredPickNote />}
       {picking ? (
         <div className="space-y-2">
-          <p className="block text-ds-13 font-semibold">Pickup time</p>
+          <p className="block text-ds-13 font-semibold">{tl("ddw.open.pickupTime")}</p>
           {/* FTU-1272: Accept shows only where a time can be picked (none under "Can't be booked"). */}
           <TaskPickupTime taskId={t.task_id} by={when(t.latest_pickup_at)} value={chosen} onPick={setChosen} enabled={!taken} actions={<>
             <Button type="button" variant="primary" size="md" className="w-full" disabled={take.isPending || !chosen}
               onClick={() => { if (chosen) take.mutate(chosen); }}>
-              Accept delivery
+              {tl("ddw.open.accept")}
             </Button>
             {!chosen && <p className="text-ds-12 text-muted-foreground" data-pick-time-first="">{tl("ddv.q4.pickFirst")}</p>}
           </>} />
@@ -148,10 +151,10 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
       )}
       {/* "On your way" (owner 2026-10-27): other open deliveries that add little to this one. */}
       <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold underline decoration-current text-[color:inherit]" aria-expanded={showWay} onClick={() => setShowWay((v) => !v)}>
-        {showWay ? "Hide deliveries on the way" : "Deliveries on the way"}
+        {showWay ? tl("ddw.open.hideWays") : tl("ddw.open.ways")}
       </Button>
       {showWay && <RouteSuggestions withTaskId={t.task_id} />}
-      {hiredPayout.open && <HiredPayoutSetupDialog open kind="delivery" onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
+      {hiredPayout.dialog}
     </li>
   );
 }

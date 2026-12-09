@@ -63,6 +63,9 @@ export const JOBS_TABS = [
   { value: "working", label: "Working", labelKey: "jobs.tabWorking" },
 ] as const;
 
+/** FTU-0174 (fix queue 12-03): what each list holds, under its My Jobs row and as its tab's hover title (tabs keep one word). */
+export const JOBS_TAB_CAPTIONS = { posted: "jobs.cap.posted", working: "jobs.cap.working" } as const;
+
 /**
  * Params only the old My Jobs page read (and ?quotes=, QUOTE_HOMES.myQuotes): their presence (with no ?tab=) means
  * Working. App audit 11-23 H1: not ?q=. It is Browse's own search, so /jobs?q=yard opened Working ("No jobs in this
@@ -139,11 +142,11 @@ const JobsSection = () => {
   // "+ Post a job" is the floating pill. DESKTOP keeps the tabs row with the gear last.
   const mine: SectionMineMenu = {
     title: tr("jobs.myJobs"),
-    items: JOBS_TABS.map((t) => ({ key: t.value, label: tr(t.labelKey), to: `/jobs?tab=${t.value}`, count: todoFor[t.value] })),
+    items: JOBS_TABS.map((t) => ({ key: t.value, label: tr(t.labelKey), to: `/jobs?tab=${t.value}`, count: todoFor[t.value], caption: tr(JOBS_TAB_CAPTIONS[t.value]) })),
     settings: { label: tr(JOBS_SETTINGS.labelKey), to: JOBS_SETTINGS.path },
   };
   // JOB-207: Posted and Working carry their to-do counts on the tabs themselves, like Declutter's Buying/Selling.
-  const tabs = JOBS_TABS.map((t) => ({ ...t, count: todoFor[t.value] }));
+  const tabs = JOBS_TABS.map((t) => ({ ...t, count: todoFor[t.value], hint: tr(JOBS_TAB_CAPTIONS[t.value]) }));
   // FTU-0167: Browse says what Jobs is until the member has used it (lazy chunk, off first paint).
   const newcomer = tab === "browse" ? <SectionNewcomerSubtitle section="jobs" /> : undefined;
   const makeHeader = (browse?: { end?: ReactNode; count?: number; search?: ReactNode; chips?: ReactNode }) => (

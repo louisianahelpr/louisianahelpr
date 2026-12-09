@@ -5,6 +5,7 @@
  */
 import { goalProgressText, preorderChargeText, preorderClosedText, preorderLabel, type ItemPreorder } from "@/lib/shops/preorders";
 import { shopWords } from "@/lib/shops/shopWords";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** The card's lines: the label, then a thin progress bar and the progress words when there is a goal. */
 export function PreorderCardLines({ preorder }: { preorder: ItemPreorder }) {
@@ -18,7 +19,7 @@ export function PreorderCardLines({ preorder }: { preorder: ItemPreorder }) {
         <div
           className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
           role="progressbar"
-          aria-label={shopWords("Preorder goal")}
+          aria-label={wordInLang("shw.preorder_goal", "Preorder goal")}
           aria-valuemin={0}
           aria-valuemax={preorder.goal}
           aria-valuenow={Math.min(preorder.ordered, preorder.goal)}

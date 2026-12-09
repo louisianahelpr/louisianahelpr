@@ -47,12 +47,15 @@ export function YouCard({
   displayName,
   avgRating,
   reviewCount,
+  pageHidden = false,
 }: {
   profile: Profile | null;
   userId?: string | null;
   displayName: string;
   avgRating: number | null;
   reviewCount: number;
+  /** V-007: your /u page answers "no page" (useMyPageHidden), so the link is not called "Public profile". */
+  pageHidden?: boolean;
 }) {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -101,7 +104,7 @@ export function YouCard({
           </InlineTextButton>
         )}
         <Button type="button" variant="ghost" size="sm" onClick={open} disabled={!userId} className="-my-2 px-0 text-ds-13 tracking-normal disabled:opacity-100" style={{ color: "hsl(var(--bark))" }}>
-          {t("yp.you.publicProfile")}
+          {pageHidden ? t("yp.you.yourProfile") : t("yp.you.publicProfile")}
         </Button>
       </div>
       <Button

@@ -44,7 +44,7 @@ import { hasExtras } from "@/lib/savedSearches";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { MapToggleButton } from "@/components/dashboard/browseTasksToolbar/MapToggleButton";
 import { ItemCard, firstPhotos } from "./DeclutterItemCard";
-import { DeclutterDeviceNote, DeclutterNearYou, DeclutterSavedNear } from "./DeclutterMilesFrom";
+import { DeclutterAddZip, DeclutterDeviceNote, DeclutterMilesOrigin, DeclutterNearYou, DeclutterSavedNear } from "./DeclutterMilesFrom";
 import { DeclutterActiveFilters } from "./DeclutterActiveFilters";
 import { declutterFilterSections, sortChoices } from "./DeclutterFilterPanel";
 import { DeclutterResultsBar, DeclutterResultsHead } from "./DeclutterResultsBar";
@@ -413,7 +413,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
             {/* Owner 11-21 (desktop header): the row keeps the count, then two plain icons: search (opens into the field,
                 and stays open while it holds words) and Filters, which now holds the categories and "Use my location". */}
             <InlineListSearch value={query} onChange={setQuery} label={t("decl.searchItems")} />
-            <FiltersIconButton plain open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
+            {/* V-201: on desktop the sliders carry the word "Filters" (search stays an icon, owner 11-21). */}
+            <FiltersIconButton plain word={t("decl.filters")} open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
             {member && <MapToggleButton visible={mapVisible} onToggle={toggleMap} disabled={items.isError} />}
           </div>
         ),
@@ -492,7 +493,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         )}
         {/* Owner 11-21: "Use my location" is in Filters at every width; here, what it did ("Near you") or, on a computer,
             why it could not (the device's note: denied, timed out). */}
-        {itemsPhase !== "offline-empty" && <><DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} /><DeclutterSavedNear ask={ask} maxMiles={maxMiles} /></>}
+        {itemsPhase !== "offline-empty" && <><DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} /><DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} /></>}
         {desktop && itemsPhase !== "offline-empty" && <DeclutterDeviceNote ask={ask} />}
         {/* Audit 1110 F311: an emoji alone is no search, so every item shows; say why instead of looking like a match. */}
         {wordlessSearch && rows.length > 0 && (

@@ -15,6 +15,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
 import { priceBoxText } from "@/lib/shops/items";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enShopsBrowse";
 import {
   combinations,
@@ -37,7 +38,7 @@ export const optionPriceCents = (s: string) => Math.round(Number(s.replace(/[$,\
 export function optionStockProblem(s: string): string | null {
   const t = s.trim();
   if (t === "") return null;
-  if (!/^\d+$/.test(t) || Number(t) > 9999) return "A whole number from 0 to 9999, or leave it empty.";
+  if (!/^\d+$/.test(t) || Number(t) > 9999) return wordInLang("sed.io.stockWhole", "A whole number from 0 to 9999, or leave it empty.");
   return null;
 }
 
@@ -53,8 +54,11 @@ export function optionRowPriceCents(r: { price: string; active: boolean }, baseP
 
 export function optionPriceProblem(s: string): string | null {
   const c = optionPriceCents(s);
-  if (s.trim() === "" || !Number.isFinite(c)) return "Type a price, like 12.50.";
-  if (c < 100 || c > SHOP_ITEM_MAX_PRICE_CENTS) return `From $1 to $${(SHOP_ITEM_MAX_PRICE_CENTS / 100).toLocaleString("en-US")}.`;
+  if (s.trim() === "" || !Number.isFinite(c)) return wordInLang("sed.io.typePrice", "Type a price, like 12.50.");
+  if (c < 100 || c > SHOP_ITEM_MAX_PRICE_CENTS) {
+    const max = (SHOP_ITEM_MAX_PRICE_CENTS / 100).toLocaleString("en-US");
+    return wordInLang("sed.io.priceRange", `From $1 to $${max}.`, { max });
+  }
   return null;
 }
 
@@ -98,7 +102,7 @@ export default function ShopItemOptionsEditor({ shopId, itemId, basePriceCents, 
     return (
       <div role="alert" className="space-y-2">
         <p className="text-ds-13">{shopsErrorMessage(options.error)}</p>
-        <Button type="button" variant="outline" size="sm" onClick={() => void options.refetch()}>Try again</Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => void options.refetch()}>{wordInLang("sed.tryAgain", "Try again")}</Button>
       </div>
     );
   }
@@ -175,9 +179,9 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
     },
     onSuccess: (held, clear) => {
       // toast() renders; toast.info would be a no-op (src/lib/toastPolicy.ts), and the seller must hear the item is hidden.
-      if (held) toast("Options saved. A word in them needs a quick check, so the item is hidden until Louisiana Helpr looks at it.");
+      if (held) toast(wordInLang("sed.io.savedHeld", "Options saved. A word in them needs a quick check, so the item is hidden until Louisiana Helpr looks at it."));
       // SHO-378: an ordinary save says so too, so the seller knows the press worked.
-      else toast("Options saved.");
+      else toast(wordInLang("sed.io.saved", "Options saved."));
       if (clear) { setLists([]); setRows({}); }
       void onSaved().then((fresh) => {
         if (clear) return;
@@ -193,44 +197,44 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
   return (
     <section className="space-y-3 rounded-2xl border border-border p-4" aria-labelledby="item-options-title">
       <div className="space-y-1">
-        <h4 id="item-options-title" className="text-ds-13 font-semibold">Options (optional)</h4>
+        <h4 id="item-options-title" className="text-ds-13 font-semibold">{wordInLang("sed.io.title", "Options (optional)")}</h4>
         <p className="text-ds-11 text-muted-foreground">
           {noStock
             ? tr("shb.options.rentalHint")
-            : "Like Size or Scent. Each combination gets its own price and stock, and buyers pick one when they order."}
+            : wordInLang("sed.io.hint", "Like Size or Scent. Each combination gets its own price and stock, and buyers pick one when they order.")}
         </p>
       </div>
 
       {lists.map((l, i) => (
         <div key={i} className="grid gap-2 sm:grid-cols-[10rem_1fr_auto] sm:items-end">
           <div className="space-y-1">
-            <Label htmlFor={`option-name-${i}`}>Option name</Label>
-            <Input id={`option-name-${i}`} value={l.name} maxLength={30} placeholder="Size"
+            <Label htmlFor={`option-name-${i}`}>{wordInLang("sed.io.name", "Option name")}</Label>
+            <Input id={`option-name-${i}`} value={l.name} maxLength={30} placeholder={wordInLang("sed.io.namePh", "Size")}
               onChange={(e) => setLists((ls) => ls.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`option-values-${i}`}>Choices, separated by commas</Label>
-            <Input id={`option-values-${i}`} value={l.values} placeholder="Small, Medium, Large"
+            <Label htmlFor={`option-values-${i}`}>{wordInLang("sed.io.values", "Choices, separated by commas")}</Label>
+            <Input id={`option-values-${i}`} value={l.values} placeholder={wordInLang("sed.io.valuesPh", "Small, Medium, Large")}
               onChange={(e) => setLists((ls) => ls.map((x, j) => (j === i ? { ...x, values: e.target.value } : x)))} />
           </div>
           <Button type="button" variant="ghost" size="sm" onClick={() => setLists((ls) => ls.filter((_, j) => j !== i))}>
-            Remove
+            {wordInLang("sed.io.remove", "Remove")}
           </Button>
         </div>
       ))}
       {lists.length < MAX_OPTION_LISTS && (
         <Button type="button" variant="outline" size="sm" onClick={() => setLists((ls) => [...ls, { name: "", values: "" }])}>
-          Add an option list
+          {wordInLang("sed.io.addList", "Add an option list")}
         </Button>
       )}
 
       {tooMany && (
         <p role="alert" className="text-ds-13">
-          Up to {MAX_OPTION_VALUES} choices in a list and {MAX_VARIANTS} combinations in all.
+          {wordInLang("sed.io.tooMany", `Up to ${MAX_OPTION_VALUES} choices in a list and ${MAX_VARIANTS} combinations in all.`, { values: MAX_OPTION_VALUES, variants: MAX_VARIANTS })}
         </p>
       )}
       {combos.length > 0 && !tooMany && (
-        <ul className="space-y-2" aria-label="Combinations">
+        <ul className="space-y-2" aria-label={wordInLang("sed.io.combos", "Combinations")}>
           {combos.map((values) => {
             const label = variantLabel(values);
             const r = rowFor(values);
@@ -244,14 +248,14 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
                   <Label htmlFor={`combo-on-${key}`} className="flex min-h-11 flex-1 items-center [overflow-wrap:anywhere]">{label}</Label>
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor={`combo-price-${key}`} className="text-ds-11">Price ($)</Label>
+                  <Label htmlFor={`combo-price-${key}`} className="text-ds-11">{wordInLang("sed.io.price", "Price ($)")}</Label>
                   <Input id={`combo-price-${key}`} inputMode="decimal" value={r.price} onChange={(e) => setRow(values, { price: e.target.value })}
                     aria-invalid={priceProblem ? true : undefined} aria-describedby={priceProblem ? `combo-price-err-${key}` : undefined} />
                   {priceProblem && <p id={`combo-price-err-${key}`} className="text-ds-11 text-destructive-ink">{priceProblem}</p>}
                 </div>
                 {!noStock && <div className="space-y-1">
-                  <Label htmlFor={`combo-stock-${key}`} className="text-ds-11">Stock</Label>
-                  <Input id={`combo-stock-${key}`} type="number" inputMode="numeric" min={0} max={9999} step={1} value={r.stock} placeholder="Made to order"
+                  <Label htmlFor={`combo-stock-${key}`} className="text-ds-11">{wordInLang("sed.io.stock", "Stock")}</Label>
+                  <Input id={`combo-stock-${key}`} type="number" inputMode="numeric" min={0} max={9999} step={1} value={r.stock} placeholder={wordInLang("sed.io.stockPh", "Made to order")}
                     onChange={(e) => setRow(values, { stock: e.target.value })}
                     aria-invalid={stockProblem ? true : undefined} aria-describedby={stockProblem ? `combo-stock-err-${key}` : undefined} />
                   {stockProblem && <p id={`combo-stock-err-${key}`} className="text-ds-11 text-destructive-ink">{stockProblem}</p>}
@@ -265,25 +269,25 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
       <div className="flex flex-wrap gap-2">
         {lists.length > 0 && (
           <Button type="button" variant="outline" disabled={save.isPending || combos.length === 0 || tooMany || combos.some((v) => { const row = rowFor(v); return (row.active && optionPriceProblem(row.price) !== null) || (!noStock && optionStockProblem(row.stock) !== null); })} onClick={() => save.mutate(false)}>
-            {save.isPending ? "Saving…" : "Save options"}
+            {save.isPending ? wordInLang("sed.io.saving", "Saving…") : wordInLang("sed.io.save", "Save options")}
           </Button>
         )}
         {initial && (
           <Button type="button" variant="ghost" disabled={save.isPending} onClick={() => setConfirmRemove(true)}>
-            Remove all options
+            {wordInLang("sed.io.removeAll", "Remove all options")}
           </Button>
         )}
       </div>
-      {!noStock && <p className="text-ds-11 text-muted-foreground">Leave stock blank if you make each one to order.</p>}
+      {!noStock && <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.io.stockBlank", "Leave stock blank if you make each one to order.")}</p>}
       {/* S2-014 (Shops audit 2): removing every combination asks first. */}
       <BrandConfirmDialog
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
-        title="Remove all options?"
-        description="Every combination and its price and stock is deleted. The item goes back to one price."
-        primaryLabel="Remove all options"
+        title={wordInLang("sed.io.confirmTitle", "Remove all options?")}
+        description={wordInLang("sed.io.confirmBody", "Every combination and its price and stock is deleted. The item goes back to one price.")}
+        primaryLabel={wordInLang("sed.io.removeAll", "Remove all options")}
         onPrimary={() => { setConfirmRemove(false); save.mutate(true); }}
-        secondaryLabel="Keep them"
+        secondaryLabel={wordInLang("sed.io.keep", "Keep them")}
       />
     </section>
   );

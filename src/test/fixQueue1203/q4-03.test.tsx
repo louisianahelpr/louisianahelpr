@@ -102,6 +102,7 @@ import { ReviewForm } from "@/components/reviewPanel/ReviewForm";
 import { offerTipAfterReview, askToShareAfterReview } from "@/components/reviewPanel/afterReview";
 import { firstNameOr } from "@/lib/firstNameOr";
 import { AboutYouRowCard, aboutYouRows } from "@/components/profile/reviewsTab/reviewsAboutYou";
+import { maybeRequestInAppReview } from "@/lib/inAppReview";
 
 function wrap(ui: ReactElement) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -254,6 +255,13 @@ describe("Q4-03: the Job done prompt after a review (CompletionPrompts)", () => 
     expect(mig).toMatch(/IF public\.is_server_context\(\) OR NEW\.reviewee_id IS NULL THEN\s+RETURN NULL;/);
     expect(mig).not.toMatch(/auth\.uid\(\)\s+IS\s+NULL/i);
     expect(mig).toContain("PERFORM public.apply_low_rating_flag(NEW.reviewee_id);");
+  });
+  it("JOB-380: the Job done prompt asks for the App Store rating after any sent review (not only the card's Review)", async () => {
+    vi.mocked(maybeRequestInAppReview).mockClear();
+    wrap(poster());
+    await sendReview(2);
+    await waitFor(() => expect(screen.getByTestId("nps-step")).toBeTruthy());
+    expect(maybeRequestInAppReview).toHaveBeenCalledOnce();
   });
 });
 

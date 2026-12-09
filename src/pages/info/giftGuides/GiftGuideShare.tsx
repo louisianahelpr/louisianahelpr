@@ -40,6 +40,8 @@ const Icon = ({ d, fill = "none" }: { d: string; fill?: string }) => (
     <path d={d} fill={fill} stroke="currentColor" strokeWidth={ICON_STROKE_PX} strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
+/** V-026: the short word under a toolbar icon (the button's aria-label holds it, so it is not read twice). */
+const IconWord = ({ text }: { text: string }) => <span className="gg-icon-word" aria-hidden="true">{text}</span>;
 const HEART = "M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.7 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.5 0 5.8 3.4 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z";
 const SHARE = "M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5";
 const SEARCH = "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4";
@@ -122,8 +124,9 @@ function GiftGuideFilter({ filter }: { filter: ToolsFilter }) {
   const sortChoices: SortChoice<SortOrder>[] = [{ value: "top", label: G.sortTop }, { value: "low", label: G.sortLowHigh }, { value: "high", label: G.sortHighLow }];
   return (
     <span ref={wrap} className="gg-share-wrap">
-      <RoundIconButton className="gg-icon" aria-label={active ? G.filterLabelActive(active) : G.filterLabel} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)} data-gift-filter-button="">
+      <RoundIconButton className="gg-icon gg-icon-lbl" aria-label={active ? G.filterLabelActive(active) : G.filterLabel} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)} data-gift-filter-button="">
         <Icon d={SLIDERS} />
+        <IconWord text={G.toolWords.filter} />
         {active > 0 && <span className="gg-icon-count" aria-hidden="true" data-gift-filter-count="">{active}</span>}
         {active === 0 && sortOn && <span className="gg-icon-dot" aria-hidden="true" data-gift-sort-on="" />}
       </RoundIconButton>
@@ -250,8 +253,9 @@ export function GiftGuideSort<T extends string = SortOrder>({ order, onChange, c
   };
   return (
     <span ref={wrap} className="gg-share-wrap">
-      <RoundIconButton className="gg-icon" aria-label={at > 0 ? activeLabel(choices[at].label) : label} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)} data-gift-sort-button="">
+      <RoundIconButton className="gg-icon gg-icon-lbl" aria-label={at > 0 ? activeLabel(choices[at].label) : label} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)} data-gift-sort-button="">
         <Icon d={SLIDERS} />
+        <IconWord text={G.toolWords.sort} />
         {at > 0 && <span className="gg-icon-dot" aria-hidden="true" data-gift-sort-on="" />}
       </RoundIconButton>
       {open && (
@@ -331,9 +335,10 @@ function GiftGuideShare({ path, title, image, many = false }: { path: string; ti
   };
   return (
     <span ref={wrap} className="gg-share-wrap">
-      <RoundIconButton ref={button} className="gg-icon" aria-label={G.shareLabel} aria-expanded={open} aria-haspopup="menu"
+      <RoundIconButton ref={button} className="gg-icon gg-icon-lbl" aria-label={G.shareLabel} aria-expanded={open} aria-haspopup="menu"
         onClick={() => { setCopied(false); setManual(false); setOpen((o) => !o); }} data-gift-share="">
         <Icon d={SHARE} />
+        <IconWord text={G.toolWords.share} />
       </RoundIconButton>
       {open && (
         <span ref={menu} className="gg-share-menu" role="menu" aria-label={G.shareMenuLabel} onKeyDown={arrows} data-gift-share-menu="">
@@ -372,10 +377,11 @@ export function MyListIcon({ current = false }: { current?: boolean }) {
   return (
     // Owner 11-21: on a guide page the heart opens My lists (every person's list and My Wish List, each to manage);
     // with no sheet on the page it stays a link to My Wish List.
-    <Link to={`/gift-guides/${MY_LIST_SLUG}`} className="gg-icon gg-mylist-icon" aria-label={forOthers > 0 ? G.myListsCount(n) : WISH.countLabel(n)}
+    <Link to={`/gift-guides/${MY_LIST_SLUG}`} className="gg-icon gg-icon-lbl gg-mylist-icon" aria-label={forOthers > 0 ? G.myListsCount(n) : WISH.countLabel(n)}
       onClick={(e) => { if (!current && openMyLists(null)) e.preventDefault(); }}
       {...(current ? { "aria-current": "page" as const } : {})} data-gift-my-list-link="">
       <Icon d={HEART} fill={n > 0 ? "currentColor" : "none"} />
+      <IconWord text={G.toolWords.saved} />
       {/* No count badge on an empty list (pre-launch audit 11-18 PM: a red "0"). */}
       {n > 0 && <span className="gg-icon-count" aria-hidden="true" data-gift-my-list-count="">{n}</span>}
     </Link>
@@ -500,8 +506,9 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
         {open ? (
           <SearchTriggerSlot />
         ) : (
-          <RoundIconButton ref={searchButton} className="gg-icon" aria-label={G.searchLabel} aria-expanded={false} onClick={() => setSearchOpen(true)} data-gift-search-button="">
+          <RoundIconButton ref={searchButton} className="gg-icon gg-icon-lbl" aria-label={G.searchLabel} aria-expanded={false} onClick={() => setSearchOpen(true)} data-gift-search-button="">
             <Icon d={SEARCH} />
+            <IconWord text={G.toolWords.search} />
           </RoundIconButton>
         )}
         {showResults && (

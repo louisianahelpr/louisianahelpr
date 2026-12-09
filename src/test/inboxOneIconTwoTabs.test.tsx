@@ -15,7 +15,7 @@
  *
  * @mutate src/components/inbox/useInboxCounts.ts | return { messages, notifications, total: messages + notifications }; | return { messages, notifications, total: messages };
  * @mutate src/components/inbox/inboxTab.ts |   return params.get("tab") === "notifications" ? "notifications" : "messages"; |   return "messages";
- * @mutate src/components/inbox/InboxButton.tsx | const to = inboxPath(lastInboxTab()); | const to = inboxPath("messages");
+ * @mutate src/components/inbox/InboxButton.tsx | const to = inboxPath(inboxIconTab(lastInboxTab(), messages, notifications)); | const to = inboxPath("messages");
  * @mutate src/components/inbox/InboxTabs.tsx |             role="tab"\n | \n
  * @mutate src/components/inbox/withInbox.tsx |   if (tab === "notifications") { |   if (false) {
  * @mutate src/components/inbox/InboxTabs.tsx |     rememberInboxTab(next);\n | \n

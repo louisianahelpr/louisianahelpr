@@ -41,7 +41,7 @@ const PRIMARY: Record<ProblemDecision, string> = {
   delivery_damage: "Yes, damaged in delivery",
 };
 
-export const DECISION_FINAL = "This moves real money and can't be undone.";
+const DECISION_FINAL = "This moves real money and can't be undone.";
 
 /** What the decision does to the money, in plain sentences, with the dollars the detail has. */
 export function decisionWords(f: DecisionFacts): string {

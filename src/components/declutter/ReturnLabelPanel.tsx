@@ -12,33 +12,36 @@ import { useFeature } from "@/hooks/useFeature";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchMyReturnLabel, returnLabelKey } from "@/lib/declutter/returnLabel";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclRefund";
 
 export function ReturnLabelPanel({ orderId }: { orderId: string }) {
+  useLanguage();
   const on = useFeature("declutter_shipping");
   const q = useQuery({ queryKey: returnLabelKey(orderId), queryFn: () => fetchMyReturnLabel(orderId), enabled: on });
   if (!on || q.isPending) return null;
   if (q.isError) {
-    return <ErrorState variant="inline" title="We couldn't load your return label." body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
+    return <ErrorState variant="inline" title={t("drt.label.loadErr")} body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
   }
   const r = q.data;
   if (!r) return null;
   if (r.state === "requested") {
-    return <p className="text-ds-13 text-muted-foreground" data-return-label="requested">Your return label is being made. It shows here when it's ready.</p>;
+    return <p className="text-ds-13 text-muted-foreground" data-return-label="requested">{t("drt.label.making")}</p>;
   }
   if (r.state === "failed" || !r.label_url) {
-    return <p className="text-ds-13 text-muted-foreground" data-return-label="failed">We couldn't make your return label. Louisiana Helpr will message you about sending the item back.</p>;
+    return <p className="text-ds-13 text-muted-foreground" data-return-label="failed">{t("drt.label.failed")}</p>;
   }
   const url = r.label_url;
   return (
     <div className="space-y-2 rounded-ds-sm border border-border p-3" data-return-label="ready">
-      <p className="text-ds-14 font-semibold">Send the item back</p>
+      <p className="text-ds-14 font-semibold">{t("drt.label.sendBack")}</p>
       <p className="text-ds-13 text-muted-foreground">
-        Print the label, tape it to the package and drop it at the post office. You don't pay for it.
+        {t("drt.label.how")}
       </p>
-      {r.tracking_code && <p className="text-ds-13 text-muted-foreground">Return tracking <span className="font-mono">{r.tracking_code}</span></p>}
+      {r.tracking_code && <p className="text-ds-13 text-muted-foreground">{t("drt.label.tracking")} <span className="font-mono">{r.tracking_code}</span></p>}
       <div className="flex justify-end">
         <Button type="button" size="sm" onClick={() => void openExternalUrl(url)} data-print-return-label="">
-          Print return label
+          {t("drt.label.print")}
         </Button>
       </div>
     </div>

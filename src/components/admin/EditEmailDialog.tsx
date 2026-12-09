@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
+import { emailChangeToast, type EmailChangeResult } from "./adminActionToasts";
 import type { Database } from "@/integrations/supabase/types";
 import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
@@ -65,10 +67,12 @@ export function EditEmailDialog({ profile, onClose, onSuccess }: EditEmailDialog
 
     setUpdating(true);
     try {
-      const { error } = await supabase.functions.invoke("admin-update-email", {
+      const { data, error } = await supabase.functions.invoke("admin-update-email", {
         body: { userId: profile.user_id, newEmail: email1.trim() },
       });
       if (error) throw error;
+      // FTU-1639: say what happened, and whether the old address was told.
+      confirmConsequential(emailChangeToast(data as EmailChangeResult | null));
       setEmail1("");
       setEmail2("");
       onSuccess?.();

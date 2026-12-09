@@ -30,8 +30,23 @@ export function isOrderQueryKey(key: QueryKey): boolean {
   return key[0] === "declutter" && typeof key[1] === "string" && HEADS.has(key[1]);
 }
 
+/**
+ * DEC-062 (fix queue 1203, Q4-44): the item page's own reads. The device's saved cache kept them "fresh" for the app's
+ * usual 60 s, so a buyer opening the item from "The seller answered" saw the question still waiting, and an item the
+ * seller had just deleted still showed Buy now. They are read again on every mount once they are 5 s old: the page
+ * paints from the saved copy at once and the fresh read replaces it, while the route's own prefetch a moment before
+ * (DeclutterItemPage) is not read twice. Not in ORDER_QUERY_HEADS: no "Updating…" line over the item page.
+ */
+export const ITEM_PAGE_QUERY_HEADS = ["item", "item-photos", "questions"] as const;
+export const ITEM_PAGE_STALE_MS = 5_000;
+
+// DEC-062's refused-buy check (refusedForItemState) lives in itemStateRefusal.ts: this file is on the boot path.
+
 export function keepOrderReadsFresh(qc: QueryClient): void {
   for (const head of ORDER_QUERY_HEADS) {
     qc.setQueryDefaults(["declutter", head], { staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: "always" });
+  }
+  for (const head of ITEM_PAGE_QUERY_HEADS) {
+    qc.setQueryDefaults(["declutter", head], { staleTime: ITEM_PAGE_STALE_MS, refetchOnMount: true });
   }
 }

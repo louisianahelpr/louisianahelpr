@@ -149,9 +149,12 @@ export const ENTRY_ROUTE_CHUNKS: Record<string, { guest: Array<() => Promise<unk
  * - /gift-guides, every /gift-guides/<slug>, /sponsor and /25days (speed 11-20): their page chunk waited for App.tsx
  *   too (prod, Slow 4G + 4x, 375, guest: /sponsor's first words at 8.3-8.6 s; pathPageRoute.ts).
  * - /holidays, the Holiday Hub (guide speed 1124, speed-1122n S2: 5.7 s, its chunk waited for App.tsx).
+ * - /fees, /safety, /support and /helprs (exec review 12-07 E2): their chunk waited for App.tsx, so a cold load drew the
+ *   blank route fallback (a white screen) for 0.2-1.4 s on the live site before the page.
+ * - the 404 page: api/share.ts marks an unknown address's #root with data-lh-404 (no path pattern can say "unknown").
  * One pattern and one loader: separate rows and loaders put the entry chunk +69 B gz, over its band (lander l108).
  */
-const PATH_PAGE_PATH = /^\/(?:declutter\/item\/[^/]+|help|hire\/[^/]+\/[^/]+|jobs\/[0-9a-f-]{36}|gift-guides(?:\/[^/]+)?|sponsor|25days|holidays)$/i;
+const PATH_PAGE_PATH = /^\/(?:declutter\/item\/[^/]+|help|hire\/[^/]+\/[^/]+|jobs\/[0-9a-f-]{36}|gift-guides(?:\/[^/]+)?|sponsor|25days|holidays|fees|safety|support|helprs)$/i;
 
 /** Set on every <link rel="modulepreload"> the page preload adds; index.html's watchdog skips them. */
 const PAGE_PRELOAD_ATTR = "data-lh-page-preload";
@@ -175,7 +178,7 @@ export function preloadEntryRoute(pathname: string): void {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   const entry =
     ENTRY_ROUTE_CHUNKS[path] ??
-    (PATH_PAGE_PATH.test(path) ? { guest: [pathPageRoute], signedIn: [pathPageRoute] } : undefined);
+    (PATH_PAGE_PATH.test(path) || document.querySelector("#root[data-lh-404]") ? { guest: [pathPageRoute], signedIn: [pathPageRoute] } : undefined);
   if (!entry) return;
   const before = new Set(document.querySelectorAll('link[rel="modulepreload"]'));
   for (const load of hasToken() ? entry.signedIn : entry.guest) {

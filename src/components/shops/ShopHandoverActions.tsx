@@ -21,13 +21,13 @@
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { BuyerProblemNotice, ShopProblemSide } from "@/components/shops/ShopProblemSides";
 import type { ShopOrder } from "@/lib/shops/orders";
 import {
   confirmPickup,
@@ -47,7 +47,7 @@ import { buyerHandoverSafety, handoverIntro, handoverWords, isServiceOrder } fro
 // The words payoutText and confirmPickup's refusals draw (shb.payout.*, shb.pickupErr.*; src/lib/shops/handover.ts).
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopOrders";
-import { t as tr } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
 
 const NOTE_MAX = 500;
 
@@ -57,25 +57,11 @@ function louisianaToday(now: number = Date.now()): string {
 }
 
 /**
- * SHO-255 (Shops audit 12-03, the finding's own "if it slips" step): the shop's card while a problem report is open.
- * The shop has no in-app way to give its side yet, so the card names the way to tell our team: support.
- */
-function ShopProblemNotice() {
-  return (
-    <div className="space-y-1" data-testid="shop-handover-problem">
-      <p className="text-ds-11 font-semibold">The buyer reported a problem. Louisiana Helpr looks at it before anyone is paid.</p>
-      <p className="text-ds-11">
-        <Link to="/support" className="font-medium text-foreground underline underline-offset-2" data-shop-problem-support="">{tr("sho.problemSideSupport")}</Link>
-      </p>
-    </div>
-  );
-}
-
-/**
  * SHO-258 (review): `payout` is this order's shop payout row, read ONCE for the whole Shop dashboard
  * (useShopPayoutsByOrder); the card never sends its own shop_payouts request.
  */
 export function ShopHandoverActions({ order, side, userId, payout }: { order: ShopOrder; side: "buyer" | "shop"; userId: string; payout?: ShopPayout | null }) {
+  useLanguage();
   const qc = useQueryClient();
   const fileId = useId();
   const [confirming, setConfirming] = useState(false);
@@ -106,7 +92,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
 
   const ready = useMutation({
     mutationFn: async (file: File | null) => markReady(order.id, file ? await uploadReadyPhoto(userId, order.id, file) : null),
-    onSuccess: () => { toast.success("Marked ready. The buyer is told."); refresh(); },
+    onSuccess: () => { toast.success(tr("sho.ho.readyToast")); refresh(); },
     onError,
   });
   const handedOver = useMutation({
@@ -121,7 +107,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   const finish = useMutation({
     mutationFn: () => confirmPickup(order.id),
     onSuccess: () => {
-      toast.success("Thanks. The order is done.");
+      toast.success(tr("sho.ho.doneToast"));
       setConfirming(false);
       refresh();
     },
@@ -130,7 +116,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   const report = useMutation({
     mutationFn: () => reportNotReceived(order.id, note, problemPhoto ? { userId, file: problemPhoto } : null),
     onSuccess: () => {
-      toast.success("Reported. Louisiana Helpr looks at it before anyone is paid.");
+      toast.success(tr("sho.ho.reportedToast"));
       setReporting(false);
       setNote("");
       setProblemPhoto(null);
@@ -141,7 +127,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   const photo = useMutation({
     mutationFn: async (path: string) => {
       const url = await readyPhotoUrl(path);
-      if (!url) throw Object.assign(new Error("photo_unavailable"), { userMessage: "We couldn't open the photo. Try again." });
+      if (!url) throw Object.assign(new Error("photo_unavailable"), { userMessage: tr("sho.ho.photoFailed") });
       return url;
     },
     onSuccess: (url) => setPhotoUrl(url),
@@ -152,18 +138,18 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
     <BrandConfirmDialog
       open={reporting}
       onOpenChange={(o) => { if (!o) setReporting(false); }}
-      title={service ? "Problem with the work?" : "Didn't get your order?"}
-      description="Nobody is paid until Louisiana Helpr looks at it."
-      primaryLabel={report.isPending ? "Sending…" : "Report it"}
+      title={service ? tr("sho.ho.problemTitleService") : tr("sho.ho.problemTitle")}
+      description={tr("sho.ho.problemBody")}
+      primaryLabel={report.isPending ? tr("sho.ho.sending") : tr("sho.ho.reportIt")}
       primaryDisabled={report.isPending || !note.trim()}
       onPrimary={(e) => {
         e.preventDefault();
         report.mutate();
       }}
-      secondaryLabel="Not now"
+      secondaryLabel={tr("sho.ho.notNow")}
     >
       <div className="space-y-1">
-        <Label htmlFor={`${fileId}-note`}>What happened?</Label>
+        <Label htmlFor={`${fileId}-note`}>{tr("sho.ho.whatHappened")}</Label>
         <Textarea id={`${fileId}-note`} value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder={w.buyerProblemPlaceholder} />
       </div>
       <div className="space-y-1" data-testid="shop-problem-photo">
@@ -180,15 +166,15 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
         />
         {problemPhoto ? (
           <p className="flex items-center gap-2 text-ds-11">
-            <span className="truncate" data-testid="shop-problem-photo-name">Photo added: {problemPhoto.name}</span>
-            <Button type="button" size="sm" variant="ghost" disabled={report.isPending} onClick={() => setProblemPhoto(null)}>Remove</Button>
+            <span className="truncate" data-testid="shop-problem-photo-name">{tr("sho.ho.photoAdded", { name: problemPhoto.name })}</span>
+            <Button type="button" size="sm" variant="ghost" disabled={report.isPending} onClick={() => setProblemPhoto(null)}>{tr("sho.ho.remove")}</Button>
           </p>
         ) : (
           <Button type="button" size="sm" variant="outline" disabled={report.isPending} asChild>
-            <label htmlFor={`${fileId}-problem-photo`}>Add a photo (optional)</label>
+            <label htmlFor={`${fileId}-problem-photo`}>{tr("sho.ho.addPhoto")}</label>
           </Button>
         )}
-        <p className="text-ds-11 text-muted-foreground">Only Louisiana Helpr sees the photo, not the shop.</p>
+        <p className="text-ds-11 text-muted-foreground">{tr("sho.ho.photoPrivate")}</p>
       </div>
     </BrandConfirmDialog>
   );
@@ -218,7 +204,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
     const p = payout ?? null;
     // SHO-254 (Shops audit 12-03): only an open problem holds the card. Once Louisiana Helpr paid the shop
     // (shops_admin_pay_shop: confirmed_how 'admin'; problem_at is never cleared), the payout line shows.
-    if (h?.problem_at && !h.confirmed_at) return <ShopProblemNotice />;
+    if (h?.problem_at && !h.confirmed_at) return <ShopProblemSide order={order} h={h} userId={userId} canAnswer={false} onChanged={refresh} />;
     const payoutLine = p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
     if (h?.confirmed_how !== "admin") return payoutLine;
     return (
@@ -239,20 +225,17 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   }
   if (!open) return null;
 
+  // SHO-255: the shop tells its side; the buyer can take their own report back.
   if (h?.problem_at) {
-    if (side === "shop") return <ShopProblemNotice />;
-    return (
-      <p className="text-ds-11 font-semibold" data-testid="shop-handover-problem">
-        You reported a problem. Louisiana Helpr looks at it before anyone is paid.
-      </p>
-    );
+    if (side === "shop") return <ShopProblemSide order={order} h={h} userId={userId} canAnswer onChanged={refresh} />;
+    return <BuyerProblemNotice order={order} h={h} onChanged={refresh} />;
   }
 
   return (
     <div className="space-y-2" data-testid="shop-handover-actions">
       <p className="text-ds-11 text-muted-foreground">
         {handoverIntro(order)}{" "}
-        {h?.ready_at ? (side === "buyer" ? "The shop marked it ready." : "You marked it ready.") : ""}
+        {h?.ready_at ? (side === "buyer" ? tr("sho.ho.shopMarkedReady") : tr("sho.ho.youMarkedReady")) : ""}
         {side === "buyer" && h?.shop_confirmed_at ? w.buyerShopSaysDone : ""}
       </p>
       {side === "buyer" && buyerHandoverSafety(order, h) && (
@@ -260,19 +243,19 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
       )}
       {side === "shop" && restOwed ? (
         <p className="text-ds-11 font-semibold" data-testid="shop-handover-rest-owed">
-          Waiting for the buyer to pay the rest. You can mark it ready and hand it over once it&apos;s paid.
+          {tr("sho.ho.restOwed")}
         </p>
       ) : side === "shop" && tooEarly && readyFrom ? (
         <p className="text-ds-11 text-muted-foreground" data-testid="shop-preorder-ready-from">
           {order.preorder_item_id
-            ? `This is a preorder. You can mark it ready from ${shortDate(readyFrom)}.`
-            : `You can mark it ready from ${shortDate(readyFrom)}, the day before it's due.`}
+            ? tr("sho.ho.preorderReadyFrom", { date: shortDate(readyFrom) })
+            : tr("sho.ho.readyFrom", { date: shortDate(readyFrom) })}
         </p>
       ) : side === "shop" && service ? (
         <div className="flex flex-wrap gap-2">
           {due && !h?.shop_confirmed_at && (
             <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setHandingOver(true)}>
-              {service ? "Mark complete" : "Handed over"}
+              {w.shopDone}
             </Button>
           )}
           <p className="w-full text-ds-11 text-muted-foreground" data-testid="shop-handover-wait">
@@ -281,7 +264,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
         </div>
       ) : side === "shop" ? (
         <div className="flex flex-wrap gap-2">
-          <Label htmlFor={fileId} className="sr-only">Photo of the order, ready</Label>
+          <Label htmlFor={fileId} className="sr-only">{tr("sho.ho.photoLabel")}</Label>
           <input
             id={fileId}
             type="file"
@@ -301,34 +284,34 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
           {porch ? (
             h?.ready_at ? (
               <InlineTextButton className="w-full text-left text-ds-13 underline" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
-                {ready.isPending ? "Saving…" : "Retake ready photo"}
+                {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.retake")}
               </InlineTextButton>
             ) : (
               <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
-                {ready.isPending ? "Saving…" : "Take photo and mark ready"}
+                {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.takePhotoReady")}
               </Button>
             )
           ) : (
             <>
               {!h?.ready_at && (
                 <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => ready.mutate(null)} data-testid="shop-mark-ready">
-                  {ready.isPending ? "Saving…" : "Mark ready"}
+                  {ready.isPending ? tr("sho.ho.saving") : tr("sho.ho.markReady")}
                 </Button>
               )}
               {!byHelpr && due && !h?.shop_confirmed_at && (
                 <Button type="button" size="sm" variant={h?.ready_at ? "default" : "outline"} className={h?.ready_at ? "btn-grad-primary" : undefined}
                   disabled={busy} onClick={() => setHandingOver(true)} data-testid="shop-handed-over">
-                  Handed over
+                  {w.shopDone}
                 </Button>
               )}
               <InlineTextButton className="w-full text-left text-ds-13 underline" disabled={busy} onClick={() => document.getElementById(fileId)?.click()}>
-                {h?.ready_photo_path ? "Retake ready photo" : "Add a ready photo (optional)"}
+                {h?.ready_photo_path ? tr("sho.ho.retake") : tr("sho.ho.addReadyPhoto")}
               </InlineTextButton>
             </>
           )}
           <p className="w-full text-ds-11 text-muted-foreground" data-testid="shop-handover-wait">
             {porch
-              ? "The buyer taps \"I got it\". With your photo in, you're paid 48 hours after the photo (or after the ready day starts, if that is later) unless the buyer reports a problem."
+              ? tr("sho.ho.porchWait")
               : h?.shop_confirmed_at
                 ? w.shopMarkedWait
                 : w.shopOpenWait}
@@ -338,7 +321,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
         <div className="flex flex-wrap gap-2">
           {h?.ready_photo_path && !photoUrl && (
             <Button type="button" size="sm" variant="outline" disabled={photo.isPending} onClick={() => photo.mutate(h.ready_photo_path!)}>
-              See the shop's photo
+              {tr("sho.ho.seePhoto")}
             </Button>
           )}
           {/* S002 (Shops audit 11-12): "I got it" pays the shop and ends the order, so it waits for the ready day, the
@@ -358,30 +341,30 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
       <BrandConfirmDialog
         open={handingOver}
         onOpenChange={(o) => { if (!o) setHandingOver(false); }}
-        title={service ? "Mark complete?" : "Handed over?"}
+        title={service ? tr("sho.ho.markCompleteQ") : tr("sho.ho.handedOverQ")}
         description={w.shopDoneBody}
-        primaryLabel={handedOver.isPending ? "Saving…" : service ? "Mark complete" : "Handed over"}
+        primaryLabel={handedOver.isPending ? tr("sho.ho.saving") : w.shopDone}
         primaryDisabled={handedOver.isPending}
         onPrimary={(e) => {
           e.preventDefault();
           handedOver.mutate();
         }}
-        secondaryLabel="Not now"
+        secondaryLabel={tr("sho.ho.notNow")}
       />
       <BrandConfirmDialog
         open={confirming}
         onOpenChange={(o) => { if (!o) setConfirming(false); }}
-        title={service ? "Is the work done?" : "Got your order?"}
+        title={service ? tr("sho.ho.workDoneQ") : tr("sho.ho.gotOrderQ")}
         description={w.buyerGotItBody}
-        primaryLabel={finish.isPending ? "Saving…" : w.buyerGotIt}
+        primaryLabel={finish.isPending ? tr("sho.ho.saving") : w.buyerGotIt}
         primaryDisabled={finish.isPending}
         onPrimary={(e) => {
           e.preventDefault();
           finish.mutate();
         }}
-        secondaryLabel="Not now"
+        secondaryLabel={tr("sho.ho.notNow")}
       />
-      {photoUrl && <img src={photoUrl} alt="The shop's photo of your order, ready" className="max-h-64 w-full rounded-xl object-cover" />}
+      {photoUrl && <img src={photoUrl} alt={tr("sho.ho.photoAlt")} className="max-h-64 w-full rounded-xl object-cover" />}
       {reportDialog}
     </div>
   );

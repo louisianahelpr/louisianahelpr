@@ -594,4 +594,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.strike.pausedUnder3": "Declutter está pausado para usted hasta que tenga menos de 3 faltas. Cada falta se borra 1 año después de recibirla.",
   "dho.addPickupPhoto": "Agregar una foto de la recogida (opcional)",
   "dho.porchOutBuyerCap": "Esta foto muestra dónde está. ¿Algo está mal? Repórtelo antes de tocar Lo recibí.",
+  // Q3-31 review (FTU-1181)
+  "dsl.mgr.sellBodyTold": "\"{title}\": se cierran todas las demás ofertas y el comprador tiene 24 horas para pagar. Se le avisa a {seller}.",
+  "dsl.mgr.noBodyTold": "\"{title}\": esta oferta termina y se le avisa al comprador que es un no. También se le avisa a {seller}.",
 };

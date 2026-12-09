@@ -37,7 +37,7 @@ vi.mock("@/lib/shops/pickupAddress", async (orig) => ({
 }));
 
 import {
-  acceptOrder, buyerNameInLang, CANCEL_POLICY_TEXT, CUSTOM_ORDER_TEXT, fetchShopOrders, orderStatusLabel, timeLeftText, type ShopOrder,
+  acceptOrder, buyerNameInLang, CANCEL_POLICY_TEXT, CUSTOM_ORDER_TEXT, fetchShopOrderBuyerNames, fetchShopOrders, orderStatusLabel, timeLeftText, type ShopOrder,
 } from "@/lib/shops/orders";
 import { HANDOVER_MODE_TEXT } from "@/lib/shops/handover";
 import { deliveryFeeProblem } from "@/lib/shops/delivery";
@@ -83,6 +83,10 @@ describe("Q4-76", () => {
         expect(ES[shopWordKey(s)], s).toBeTruthy();
       }
     }
+    // The default rule's Spanish hint keeps the day-before cutoff and never borrows the handover sentence.
+    const defaultEs = ES[shopWordKey(CANCEL_POLICY_TEXT.until_24h_before_ready.shop.hint)];
+    expect(defaultEs).toContain("del día antes");
+    expect(defaultEs).not.toContain("Luego");
   });
 
   it("SHO-078: the custom-order and handover choices and the delivery fee checks read in Spanish", async () => {
@@ -146,6 +150,20 @@ describe("Q4-76", () => {
     expect(sb.calls.find((c) => !c.inStatus)?.limit).toBe(100);
     const mig = src("supabase/migrations/20261209171217_shops_badge_reads_open_orders_uncapped.sql");
     expect(mig).toContain("AND (so.status IN ('held', 'accepted')");
+  });
+
+  it("SHO-230: buyer names are asked for every order in chunks of 100, so an older open order keeps its name", async () => {
+    const { supabase } = await import("@/integrations/supabase/client");
+    const rpc = vi.mocked(supabase.rpc);
+    rpc.mockReset();
+    rpc.mockImplementation(((_fn: string, args: { p_order_ids: string[] }) =>
+      Promise.resolve({ data: args.p_order_ids.map((id) => ({ order_id: id, first_name: `N-${id}` })), error: null })) as never);
+    const ids = Array.from({ length: 230 }, (_, i) => `o${i}`);
+    const names = await fetchShopOrderBuyerNames(ids);
+    expect(rpc.mock.calls.map((c) => (c[1] as { p_order_ids: string[] }).p_order_ids.length)).toEqual([100, 100, 30]);
+    expect(names.o229).toBe("N-o229");
+    expect(Object.keys(names)).toHaveLength(230);
+    rpc.mockReset();
   });
 
   it("SHO-269: the status pill follows the order through ready, handed over and a problem", () => {

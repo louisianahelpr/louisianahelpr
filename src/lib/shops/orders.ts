@@ -332,8 +332,12 @@ export async function fetchShopOrders(userId: string): Promise<ShopOrder[]> {
  */
 export async function fetchShopOrderBuyerNames(orderIds: string[]): Promise<Record<string, string>> {
   if (orderIds.length === 0) return {};
-  const rows = unwrap(await supabase.rpc("shops_my_order_buyer_names", { p_order_ids: orderIds.slice(0, 100) }));
-  return Object.fromEntries((rows ?? []).map((r) => [r.order_id, r.first_name]));
+  // SHO-230 (12-05): the dashboard reads every open order, so there can be more than the RPC's 100 ids per call.
+  // Ask in chunks of 100 so an older open order still shows who ordered it.
+  const chunks: string[][] = [];
+  for (let i = 0; i < orderIds.length; i += 100) chunks.push(orderIds.slice(i, i + 100));
+  const results = await Promise.all(chunks.map((ids) => supabase.rpc("shops_my_order_buyer_names", { p_order_ids: ids })));
+  return Object.fromEntries(results.flatMap((res) => unwrap(res) ?? []).map((r) => [r.order_id, r.first_name]));
 }
 
 /** SHO-231 (12-03): the server's no-name stand-in ("A shopper") in the member's language; a real first name as it is. */

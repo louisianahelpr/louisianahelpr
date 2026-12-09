@@ -167,7 +167,7 @@ const UNREACHABLE: Allowlist = {
     account_restricted: { reason: "no code's words at this site: a failed name read leaves the dashboard's plain headings" },
     feature_disabled: { reason: "no code's words at this site: a failed name read leaves the dashboard's plain headings" },
     not_authenticated: { reason: ANON_REVOKED },
-    too_many_orders: { reason: "fetchShopOrderBuyerNames sends at most 100 ids (slice(0, 100)); the dashboard reads its newest 100 orders" },
+    too_many_orders: { reason: "fetchShopOrderBuyerNames sends at most 100 ids per call (chunks of 100, SHO-230)" },
   },
   // Shops H8 (b) (20261106164313): fetchOrderServiceAddress (src/lib/shops/pickupAddress.ts) feeds the order card's
   // "Work done at" line; any error shows that card's fixed "We couldn't load the work address. Try again", no code's words.

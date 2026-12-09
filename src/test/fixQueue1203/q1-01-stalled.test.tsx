@@ -68,7 +68,8 @@ describe("Q1-01 JOB-563: Admin > Jobs can pay the Helpr on a stuck job", () => {
     expect(canPayStuckHelpr(stuck())).toBe(true);
     // A day past its end is not escalated yet (the sweep waits 48 hours).
     expect(canPayStuckHelpr(stuck({ date_needed: daysAgo(1) } as Partial<Job>))).toBe(false);
-    expect(canPayStuckHelpr(stuck({ date_needed: null } as Partial<Job>))).toBe(false);
+    // date_needed is typed non-null on Job; a row without one still has to be refused, so the test builds it anyway.
+    expect(canPayStuckHelpr(stuck({ date_needed: null } as unknown as Partial<Job>))).toBe(false);
     expect(canPayStuckHelpr(stuck({ helper_completed_at: "2026-11-02T00:00:00Z" } as Partial<Job>))).toBe(false);
     expect(canPayStuckHelpr(stuck({ poster_completed_at: "2026-11-02T00:00:00Z" } as Partial<Job>))).toBe(false);
     expect(canPayStuckHelpr(stuck({ is_group_job: true, helper_id: null } as Partial<Job>))).toBe(false);

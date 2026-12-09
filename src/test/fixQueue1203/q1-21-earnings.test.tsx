@@ -66,7 +66,7 @@ let stripeData: StripePayoutData | undefined;
 let stripeLoading = false;
 vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({
   useEarningsData: () => ({
-    stripeData, stripeLoading, stripeError: false, ledgerError: false, ledgerPending: false,
+    stripeData, stripeLoading, stripeError: false, ledgerError: false, ledgerPending: false, salesSettled: true, salesKnown: true,
     payoutLedger: [], refreshing: false, handleRefresh: () => {}, salePayouts: [], salesError: null, refetchSales: () => {},
   }),
 }));

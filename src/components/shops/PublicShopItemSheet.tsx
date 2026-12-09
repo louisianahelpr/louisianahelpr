@@ -26,7 +26,7 @@ export default function PublicShopItemSheet({ item, signupTo, onClose }: { item:
             <SheetHero title={item.title} />
             <div className="space-y-3 px-1 pb-2">
               {item.photos.length > 0 ? (
-                <ul className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1" aria-label="Photos">
+                <ul className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1" aria-label={t("shb.profile.photos")}>
                   {item.photos.map((p) => (
                     <li key={p.id} className="aspect-square w-[78%] shrink-0 snap-center overflow-hidden rounded-xl bg-muted sm:w-64">
                       <img src={publicPhotoUrl(p.id, "item", 640)} alt="" className="h-full w-full object-cover" />
@@ -39,8 +39,8 @@ export default function PublicShopItemSheet({ item, signupTo, onClose }: { item:
                 </div>
               )}
               <div className="space-y-0.5">
-                <p className="text-base font-bold">{item.has_options ? `From ${formatItemPrice(item.price_cents)}` : formatItemPrice(item.price_cents)}</p>
-                <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")} · {readinessLabel(item)}</p>
+                <p className="text-base font-bold">{item.has_options ? t("shb.sp.from", { price: formatItemPrice(item.price_cents) }) : formatItemPrice(item.price_cents)}</p>
+                <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}</p>
               </div>
               {item.description.trim() && <p className="whitespace-pre-line break-words text-ds-13">{item.description}</p>}
               {item.home_kitchen && (
@@ -52,7 +52,7 @@ export default function PublicShopItemSheet({ item, signupTo, onClose }: { item:
             </div>
             {signupTo ? (
               <SheetFooter>
-                <SheetPrimaryAction type="button" onClick={() => navigate(signupTo)}>Sign up to order</SheetPrimaryAction>
+                <SheetPrimaryAction type="button" onClick={() => navigate(signupTo)}>{t("shb.sp.signUpToOrder")}</SheetPrimaryAction>
               </SheetFooter>
             ) : (
               // FTU-0884: ordering isn't open to everyone yet, so signing up would not let them order: a note, no button.

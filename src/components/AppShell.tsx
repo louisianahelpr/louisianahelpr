@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 import { useOfflineBannerOffset } from "@/lib/offlineBannerLayout";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { DESKTOP_BAR_H } from "@/lib/desktopBar";
-import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
+import { railShowsOn } from "@/lib/desktopNavRoutes";
+import { useNotFoundPathname } from "@/lib/notFoundPath";
 import { useStoredSessionHint } from "@/hooks/useStoredSessionHint";
 import { useGuestTopBarOn } from "@/lib/guestTopBar";
 
@@ -80,7 +81,8 @@ const AppShell = forwardRef<HTMLDivElement, AppShellProps>(
     const pathname = typeof window === "undefined" ? "" : window.location.pathname;
     // F047 (owner UI audit 11-09): a guest's Declutter top bar (DeclutterGuestTopBar) is a bar on screen too.
     const guestBarOn = useGuestTopBarOn();
-    const topBarOffset = isWebDesktop && ((maybeSignedIn && isDesktopRailRoute(pathname)) || guestBarOn) ? DESKTOP_BAR_H : 0;
+    const notFoundPath = useNotFoundPathname(); // V-005: a member's 404 keeps the bar, so it keeps the room for it
+    const topBarOffset = isWebDesktop && ((maybeSignedIn && railShowsOn(pathname, notFoundPath)) || guestBarOn) ? DESKTOP_BAR_H : 0;
     const topOffset = bannerOffset + topBarOffset;
 
     return (

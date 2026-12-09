@@ -14,6 +14,7 @@
  * @mutate src/components/profile/ReviewsTab.tsx |               <Link to="/jobs">{wordInLang("jh.r.findJob" | <Link to="/help">{wordInLang("jh.r.findJob"
  * @mutate src/components/profile/SavedHelpersTab.tsx |               helpers.length === 0 ? ( |               false ? (
  * @mutate src/components/profile/WorkRecordReserve.tsx |             <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{WORK_RECORD_WHAT}</Ghost>\n |
+ * @mutate src/components/profile/AvailabilityTab.tsx | })}. ${wordInLang("jh.a.startsAtTurnOn" | })}${false && wordInLang("jh.a.startsAtTurnOn"
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -275,5 +276,13 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     expect(page).toMatch(/<p data-work-record-what="" data-print-hide /);
     bothLanguages(enAccount, esAccount, ["acct.workRecordWhat"]);
     expect(enAccount["acct.workRecordWhat" as keyof typeof enAccount]).toBe(what);
+  });
+
+  it("V-338: before today's hours start, Available right now says what it does and when it turns off", () => {
+    const tab = read("src/components/profile/AvailabilityTab.tsx");
+    expect(tab).toContain('? `${wordInLang("jh.a.startsAt", `Your hours today start at ${todaysHours.startLabel}`, { time: todaysHours.startLabel })}. ${wordInLang("jh.a.startsAtTurnOn", `Turn on to say you can take a job today. It turns off on its own at ${todaysHours.endLabel}.`, { time: todaysHours.endLabel })}`');
+    expect(enJobsHelpr["jh.a.startsAtTurnOn" as keyof typeof enJobsHelpr]).toBe("Turn on to say you can take a job today. It turns off on its own at {time}.");
+    expect((esJobsHelpr as Record<string, string>)["jh.a.startsAtTurnOn"]).toBe("Actívelo para decir que puede tomar un trabajo hoy. Se apaga solo a las {time}.");
+    bothLanguages(enJobsHelpr, esJobsHelpr, ["jh.a.startsAtTurnOn"]);
   });
 });

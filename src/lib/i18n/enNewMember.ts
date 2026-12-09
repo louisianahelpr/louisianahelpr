@@ -60,7 +60,7 @@ export const enNewMember = {
   // Fix queue Q3-05: FTU-0106 the tour as the guide's first row; FTU-0068 / V-084 a plain line under each step;
   // FTU-0070 a buying step; FTU-0069 the Declutter strip is not "near you" until Home knows where you are.
   "home.gs.tour": "Take a quick tour",
-  "home.gs.tourSub": "See where Jobs, Declutter, Create and your messages are.",
+  "home.gs.tourSub": "See where Jobs, Declutter, Post or sell and your messages are.",
   "home.gs.applySub": "Earn money helping a neighbor with a task.",
   "home.gs.listSub": "Sell something you don't need on Declutter.",
   "home.gs.postSub": "Need a hand? Say what you need and your price. Pay by card and you're only charged when you hire.",

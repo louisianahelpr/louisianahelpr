@@ -61,7 +61,7 @@ export function EarningsPageSkeleton({ withHeader = true }: { withHeader?: boole
 }
 
 /** The Earned summary card's bones (the Earned half's first card), shared by the page skeleton and the no-account hold. */
-function EarningsSummaryBones() {
+export function EarningsSummaryBones() {
   return (
     <section className="space-y-3">
       <div className="rounded-2xl liquid-glass p-card space-y-4">
@@ -189,7 +189,7 @@ export function EarningsWalletBones({ testId = "earnings-wallet-loading" }: { te
         </div>
       </div>
       {/* FTU-0669 / FTU-1359: WalletCard's how-you-get-paid line, so the card does not grow when it arrives. */}
-      <WalletGhost className="mt-2 text-ds-11">{`How you get paid: approved job pay shows in On its way, comes here ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after approval, then goes to your bank on its own, usually ${STANDARD_PAYOUT_WINDOW}.`}</WalletGhost>
+      <WalletGhost className="mt-2 text-ds-11">{`How you get paid: approved job pay first shows under "Heading to your bank" at the top. ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after approval it moves here, then goes to your bank on its own, usually ${STANDARD_PAYOUT_WINDOW}.`}</WalletGhost>
     </div>
   );
 }
@@ -210,7 +210,7 @@ export function EarningsPayoutSetupSkeleton({ hireAllowed = false }: { hireAllow
                 <div className="flex items-start gap-2.5">
                   <Skeleton className="w-4 h-4 shrink-0 mt-0.5 rounded" />
                   <GhostLine className="min-w-0">
-                    {PAYOUT_SETUP_NEEDS_HIRE_COPY}
+                    {wordInLang("mny.payNeedsHire", PAYOUT_SETUP_NEEDS_HIRE_COPY)}
                   </GhostLine>
                 </div>
               </div>

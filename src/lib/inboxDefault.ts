@@ -149,28 +149,16 @@ export function defaultInboxTab(_unreadCount: number): InboxTab {
 }
 
 /**
- * THE STRIP, AS DATA — the order the two tabs are painted in, and the word on
- * each.
+ * THE ONE FILTER'S NAME (FTU-0457, first-time user audit 12-03).
  *
- * It lived as two object literals inside ConversationList's JSX until
- * 2026-09-20, which meant nothing outside that file could state what the
- * inbox's navigation IS without copying it. The guard that now asserts the
- * row is on the screen for an empty inbox has to know which words to expect,
- * and a guard holding its own copy of the answer is a guard checking a list
- * against itself. So the list lives here, in the leaf module that already
- * owns which tabs exist, and both the strip and the guard read it.
- *
- * The tab the inbox lands on comes first — see `defaultInboxTab` above for
- * why that is All (spec v2, 2026-10-20; it was Active from 2026-09-19).
- * The COUNTS are not here: they are two different queries (the live slice, and the age-trimmed All),
- * and they belong where the data is.
+ * There used to be a strip here as data, INBOX_TAB_ORDER ["all", "active"], painted as underline tabs "Any status N ·
+ * Active N" on the desktop website and as a radio pair in the inbox menu. Both sat right under the section chips,
+ * whose first chip is "All": two words ("All", "Any status") for one thing, and "Active" said nothing a stranger could
+ * read. The strip is gone. The unfiltered view is the All chip; the live-job slice is one check item in the inbox menu
+ * with a plain name for what it keeps: the conversations where someone is hired and the job is still going
+ * (LIVE_JOB_STATUSES). Its i18n key is msg.tab.hiredWorking (msg.tab.active / msg.tab.all stay in the dictionaries,
+ * append-only, but nothing draws them).
  */
-export const INBOX_TAB_ORDER: readonly InboxTab[] = ["all", "active"];
-
-export const INBOX_TAB_LABEL: Record<InboxTab, string> = {
-  active: "Active",
-  // Not "All" (A3-L8, app audit 2026-10-29): the inbox's filter chips start
-  // with "All" (every section), so the filter menu said "All" twice over two
-  // different things. This one is every thread whatever its job's status.
-  all: "Any status",
+export const INBOX_TAB_LABEL: Record<"active", string> = {
+  active: "Hired & working",
 };

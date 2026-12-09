@@ -34,7 +34,6 @@ vi.mock("@/lib/haptics", () => ({
 }));
 
 import { ConversationList } from "@/components/messages/ConversationList";
-import { INBOX_TAB_LABEL, INBOX_TAB_ORDER } from "@/lib/inboxDefault";
 // The phone header is the shared AppTopBar since Q2231; its bell and avatar
 // need the app's providers, and this file tests the list, not the bar.
 vi.mock("@/components/sections/AppTopBar", () => ({
@@ -83,10 +82,9 @@ describe("special inbox views are never a blank panel", () => {
   it("the options menu offers exactly the views checked here (floor + two-way)", () => {
     renderEmptyInbox();
     openOptions();
-    // The phone's more menu also carries the Active / All filter (Q2231);
-    // those are the inbox's tabs, not special views, so they are set aside.
-    const tabs = INBOX_TAB_ORDER.map((k) => INBOX_TAB_LABEL[k]);
-    const offered = screen.getAllByRole("menuitem").map((m) => (m.textContent ?? "").trim()).filter((t) => !tabs.includes(t));
+    // The menu also carries the one filter, Hired & working (FTU-0457); it is a check item
+    // (menuitemcheckbox), not a special view, so the plain menuitems below are the views alone.
+    const offered = screen.getAllByRole("menuitem").map((m) => (m.textContent ?? "").trim());
     expect(offered.length).toBeGreaterThan(0);
     expect(offered.sort()).toEqual(VIEWS.map(([v]) => v).sort());
     // FTU-0457: no second way into the archive in the menu.

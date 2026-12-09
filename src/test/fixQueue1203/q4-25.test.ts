@@ -13,6 +13,8 @@
  *   under search results too; opening the Archived chip reads the inbox again (useArchivedRefetch), as the removed
  *   menu item did.
  * FTU-0457 review: the hamburger's comment no longer claims it opens Recently Deleted or is the only way back.
+ * Second review (12-09): FTU-0457's "Any status" / Active strip and radio pair, FTU-0475's note placement and V-278's
+ *   toasts are rendered in q4-25-inbox.test.tsx. V-258 is below.
  *
  * @mutate supabase/migrations/20261209122156_q4_25_notices_say_what_happened.sql | 'title', 'We hid your message', | 'title', 'Warning — keep it on Helpr',
  * @mutate supabase/migrations/20261209122156_q4_25_notices_say_what_happened.sql |   IF v_prev_pm IS NOT DISTINCT FROM p_payment_method\n |   IF false\n
@@ -21,7 +23,6 @@
  * @mutate supabase/functions/_shared/notification-templates.ts | : `The person who posted the job reported that you didn't show up for "${jobTitle(f)}". | : `You received a no-show warning for "${jobTitle(f)}".
  * @mutate src/components/messages/InboxMenus.tsx |           {wordInLang("msg.selectConversations", "Select conversations")} |           {wordInLang("msg.selectMessages", "Select messages")}
  * @mutate src/pages/messages/messagesData/loadConversations.ts |   markInboxWindow(windowRows.length >= INBOX_MESSAGE_WINDOW); |   markInboxWindow(false);
- * @mutate src/components/messages/ConversationListBody.tsx |           {!loading && inboxWindowFull() && ( |           {!loading && !searchQuery.trim() && inboxWindowFull() && (
  * @mutate src/pages/messages/useArchivedRefetch.ts |     if (opened && userId) void loadConversations(userId); |     if (false) void loadConversations(userId ?? "");
  * @mutate src/components/messages/useConversationListState.ts |   useArchivedRefetch(archivedView, userId, loadConversations); |   void 0;
  * @mutate src/pages/messages/useTwoPane.ts | export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[480px]"; | export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[420px]";
@@ -148,10 +149,11 @@ describe("Q4-25: the inbox", () => {
     expect(loader).toContain(".limit(INBOX_MESSAGE_WINDOW)");
     expect(loader).toContain("markInboxWindow(windowRows.length >= INBOX_MESSAGE_WINDOW);");
     const list = blankComments(read("src/components/messages/ConversationListBody.tsx"));
-    // Under search results too: the window drops old threads out of search as well as out of the list.
-    expect(list).toContain("{!loading && inboxWindowFull() && (");
-    expect(list).not.toContain("!searchQuery.trim() && inboxWindowFull()");
-    expect(list).toContain('{t("msg.olderNotShown")}');
+    // Under the rows and under the no-matches line (second review): placement is rendered in q4-25-inbox.test.tsx.
+    expect(list.match(/<InboxWindowNote \/>/g)).toHaveLength(2);
+    const note = blankComments(read("src/components/messages/InboxWindowNote.tsx"));
+    expect(note).toContain("if (!inboxWindowFull()) return null;");
+    expect(note).toContain('{t("msg.olderNotShown")}');
     expect(enMessages["msg.olderNotShown"]).toBe("Older conversations aren't shown here yet.");
     expect(esMessages["msg.olderNotShown"]).toBe("Las conversaciones más antiguas todavía no se muestran aquí.");
   });

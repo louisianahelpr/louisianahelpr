@@ -5,7 +5,7 @@
  * @mutate src/components/NotificationPanelView.tsx |                                   aria-hidden="true"\n                                  className="w-2 h-2 rounded-full flex-shrink-0" |                                   role="status"\n                                  className="w-2 h-2 rounded-full flex-shrink-0"
  * @mutate src/components/notificationPreferences/constants.tsx | icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" }, | icon: <Megaphone className="w-3.5 h-3.5" />, group: "Account" },
  * @mutate src/components/inbox/InboxButton.tsx |   const badge = here ? 0 : total; |   if (here) return null;\n  const badge = total;
- * @mutate src/components/messages/HiddenUnreadBar.tsx | t("msg.hiddenUnreadN", { n: count }) | `${count} unread conversations aren't in Active`
+ * @mutate src/components/messages/HiddenUnreadBar.tsx | t("msg.hiddenUnreadHwN", { n: count }) | `${count} unread conversations aren't in Active`
  * @mutate src/components/messages/useConversationListState.ts | toast(t("msg.selectCap", { n: MAX_SELECT })); | toast(`You can select up to ${MAX_SELECT} conversations.`);
  * @mutate src/components/messages/chatView/DealCard.tsx | onClick={() => setShowProgress(false)} | onClick={() => setShowProgress(true)}
  * @mutate src/components/notificationPanel/NotificationLeading.tsx |       className="shrink-0 w-10 h-10 flex | className="shrink-0 w-5 h-5 mt-0.5 flex
@@ -88,14 +88,14 @@ describe("Q5-153", () => {
     expect(btn).toContain("{badge > 0 && (");
   });
 
-  it("FTU-0477: the hidden-unread bar names the Active filter, no dash, in both languages", () => {
+  it("FTU-0477: the hidden-unread bar names the filter, no dash, in both languages (named Hired & working since FTU-0457)", () => {
     render(<HiddenUnreadBar count={1} />);
-    expect(screen.getByText("1 unread conversation is hidden by the Active filter. Show all")).toBeTruthy();
+    expect(screen.getByText("1 unread conversation is hidden by Hired & working. Show all")).toBeTruthy();
     cleanup();
     render(<HiddenUnreadBar count={3} />);
-    expect(screen.getByText("3 unread conversations are hidden by the Active filter. Show all")).toBeTruthy();
-    expect(es["msg.hiddenUnreadN"]).toContain("{n}");
-    expect(es["msg.hiddenUnread1"]).toMatch(/filtro Activas/);
+    expect(screen.getByText("3 unread conversations are hidden by Hired & working. Show all")).toBeTruthy();
+    expect(es["msg.hiddenUnreadHwN"]).toContain("{n}");
+    expect(es["msg.hiddenUnreadHw1"]).toMatch(/Contratados y trabajando/);
     expect(read("src/components/messages/HiddenUnreadBar.tsx")).not.toMatch(/isn't in active|—/);
   });
 

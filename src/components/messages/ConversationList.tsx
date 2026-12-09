@@ -9,7 +9,8 @@ import { useInboxTabsSlot } from "@/components/inbox/InboxTabs";
 import { hapticLight } from "@/lib/haptics";
 import { PageScaffold } from "@/components/ui/PageScaffold";
 import { InboxOptionsMenu, MessagesMoreMenu } from "./InboxMenus";
-import { InboxFilterTabs, PinnedFilterChip } from "./ConversationListHeader";
+import { PinnedFilterChip } from "./ConversationListHeader";
+import { UNFILTERED_INBOX_TAB } from "@/lib/inboxDefault";
 import { COMPACT_HEADER_ROW_MIN_HEIGHT, ScreenHeaderRow, SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import { ConversationListBody } from "./ConversationListBody";
 import { FieldClearButton } from "@/components/ui/FieldClearButton";
@@ -67,7 +68,7 @@ export function ConversationList({
     setInboxFilter, inboxTab, isDefaultInboxFilter, setTabsOpenPhone, tabsOpen, allTabConversations,
     agedOutCount, filteredConversations, isRecentlyDeletedView, isSpecialFilterView, noSearchMatches,
     noTabMatches, handleTogglePin, handleArchive, MAX_SELECT, enterSelectMode, exitSelectMode,
-    toggleSelect, handleBatchDelete, pinnedSetForRender, hasThreads, activeThreads, hiddenUnreadCount,
+    toggleSelect, handleBatchDelete, pinnedSetForRender, hasThreads, hiddenUnreadCount,
     cachedHiddenUnread, dismissedHiddenUnread, dismissHiddenUnread, containerRef, pullDistance,
     refreshing, isPulling, canTrigger, listHandleRef,
   } = useConversationListState({
@@ -79,10 +80,6 @@ export function ConversationList({
   // cluster and (on phone) the Active/All tabs. It does NOT hold a
   // "N threads" chip: that restated the thread list directly beneath it, the
   // same count box My Posts / My Jobs dropped.
-
-  const inboxTabs = (
-    <InboxFilterTabs isWebDesktop={isWebDesktop} activeThreads={activeThreads} allTabConversations={allTabConversations} inboxTab={inboxTab} setInboxFilter={setInboxFilter} />
-  );
 
   // Neither "Pinned" nor "Recently Deleted" is one of the three visible
   // tabs (both are reached via the hamburger instead), so with either
@@ -149,23 +146,9 @@ export function ConversationList({
     </div>
   );
 
-  /* What sits beside the screen name ON THE DESKTOP WEBSITE: the tabs
-     themselves, exactly as they do on My Posts / My Jobs, where the row is
-     1102px wide and the name is `sr-only` anyway. On phone this slot stays
-     empty and the strip takes its own line below — see the placement note
-     above the state block for the widths that decided it.
-
-     It is not just the tabs that do not fit here on a phone. An earlier
-     attempt put a separate "1 unread" caption in this slot and that missed
-     too: at 393 the row is 353px of card, the controls and their gaps took
-     144, the caption and its gap 73 more, leaving 96px for a title needing
-     101 — "Messag…". This slot has never had room on a phone for anything at
-     all, which is the finding, not a coincidence. */
-  /* UNCONDITIONAL on whether the inbox has threads — the owner's 2026-09-20
-     ruling, see the note on `hasThreads`. Still conditional on the desktop
-     website, because on a phone this slot has no room for anything at all
-     (the widths are measured in the note above). */
-  const headerMeta = isWebDesktop && !sectionEmpty ? <div id={INBOX_TABS_ID}>{inboxTabs}</div> : undefined;
+  /* FTU-0457: nothing sits beside the screen name on the desktop website any more. The "Any status N · Active N"
+     strip that did (900-1139px, beside the All chip) is gone; Hired & working is one check item in the hamburger and
+     the more menu. */
 
   /* The trailing icon cluster.
      Search · hamburger · chevron, in that order (owner, 2026-09-14, VN-35:
@@ -204,7 +187,13 @@ export function ConversationList({
   );
 
   /* The views both menus open (InboxMenus.tsx). FTU-0457: the archive is the Archived chip's, not a menu item too. */
-  const inboxViewItems = { canSelect: hasThreads, onSelect: enterSelectMode, onPinned: () => setInboxFilter("pinned") };
+  const inboxViewItems = {
+    canSelect: hasThreads,
+    onSelect: enterSelectMode,
+    onPinned: () => setInboxFilter("pinned"),
+    // FTU-0457: the one filter; on a section with no threads there is nothing to narrow.
+    hiredWorking: sectionEmpty ? null : { on: inboxTab === "active", onToggle: () => setInboxFilter(inboxTab === "active" ? UNFILTERED_INBOX_TAB : "active") },
+  };
 
   /* Everything in the cluster that is NOT the magnifier. Stays mounted in both
      states — see the `expandingSearch` contract on ScreenHeaderRow. */
@@ -340,9 +329,6 @@ export function ConversationList({
     <MessagesMoreMenu
       {...inboxViewItems}
       isDefaultFilter={isDefaultInboxFilter}
-      showTabs={!sectionEmpty}
-      inboxTab={inboxTab}
-      onTab={setInboxFilter}
     />
   );
   // The compact top (owner 11-14): on a phone the search IS the top row, the bell and the photo inline on its right;
@@ -414,7 +400,6 @@ export function ConversationList({
               minHeight: embedded ? "52px" : isWebDesktop ? COMPACT_HEADER_ROW_MIN_HEIGHT : undefined,
               borderBottom: embedded ? "1px solid hsl(var(--olivewood) / 0.1)" : undefined,
             }}
-            meta={rowTakeover ? undefined : headerMeta}
             actions={
               rowTakeover
                 ? undefined
@@ -467,16 +452,6 @@ export function ConversationList({
           {sectionTabs && !searchOpen && !selectMode && (
             <div className="shrink-0 pt-1 pb-1.5" data-testid="messages-section-tabs">
               {sectionTabs}
-            </div>
-          )}
-          {!isWebDesktop && tabsOpen && !sectionEmpty && !searchOpen && !selectMode && (
-            /* `-mx-1 px-1 pb-0.5` are PostsHeader's / JobsHeader's exact classes, so this
-               card matches My Posts / My Jobs. The negative margin keeps the
-               tabs' focus rings inside the scroller rather than clipped by it;
-               the scroller itself is insurance for 320px, where two labels are
-               already comfortable. */
-            <div id={INBOX_TABS_ID} className="shrink-0 -mx-1 px-1 pb-0.5 overflow-x-auto scrollbar-hide">
-              {inboxTabs}
             </div>
           )}
           {/* BELOW 360: the search field, on the line the strip above gives up

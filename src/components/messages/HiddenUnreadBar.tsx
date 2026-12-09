@@ -54,8 +54,8 @@ export function HiddenUnreadBar({
           className="font-sans text-ds-13 leading-snug"
           style={{ color: "hsl(var(--olivewood) / 0.9)" }}
         >
-          {/* FTU-0477: one capital "Active", the filter named as a filter, no dash, both languages. */}
-          {count === 1 ? t("msg.hiddenUnread1") : t("msg.hiddenUnreadN", { n: count })}
+          {/* FTU-0477: the filter named as a filter, no dash, both languages. FTU-0457: by its new name, Hired & working. */}
+          {count === 1 ? t("msg.hiddenUnreadHw1") : t("msg.hiddenUnreadHwN", { n: count })}
         </span>
       </ListRow>
       <Button

@@ -215,17 +215,10 @@ for (const { route, role, slug } of ROUTES) {
     // no rows, this switches to a tab that has some instead of failing on a
     // premise it only assumed.
     if (route === "/messages" && defaultInboxTab(0) !== "all") {
-      // On a phone Active/All live in the search row's "more" menu (Q2231);
-      // on the desktop website the strip is inline.
-      const more = page.getByRole("button", { name: "More conversation options" });
-      if (await more.count()) {
-        await more.first().click();
-        await page.getByRole("menuitemradio", { name: /^Any status/ }).first().click();
-      } else {
-        await page.getByRole("tab", { name: /^Any status/ }).or(
-          page.getByRole("button", { name: /^Any status/ }),
-        ).first().click();
-      }
+      // FTU-0457: the one filter is the "Hired & working" check item in the inbox menu (no strip at any width);
+      // unchecking it is the way back to every conversation.
+      await page.getByRole("button", { name: /^(Inbox views and options|Conversation list options)$/ }).first().click();
+      await page.getByRole("menuitemcheckbox", { name: /^Hired & working/ }).first().click();
       await page.waitForTimeout(600);
     }
 

@@ -99,7 +99,7 @@ import { getSession, sessionFor, type Session } from "./harness";
 import { AUTH_STORAGE_KEY } from "../journeys/fixtures";
 /* The inbox's own strip, as data — same rule as BUCKET_ORDER below: the words
    this spec expects are the app's, never a copy kept here. */
-import { INBOX_TAB_LABEL, INBOX_TAB_ORDER } from "../../src/lib/inboxDefault";
+import { INBOX_TAB_LABEL } from "../../src/lib/inboxDefault";
 /* The bucket inventory comes from the app's own leaf module — the same list
    PostsHeader and JobsHeader build their tabs from, never a copy. activityFilters.ts
    re-exports these three; this spec imports the leaf directly because that one
@@ -120,8 +120,8 @@ const GROUP = '[role="group"][aria-label="Filter by status"]';
 /** The inbox's strip wears its own name. Same shape of control, same claim. */
 const INBOX_GROUP = '[role="group"][aria-label="Filter conversations"]';
 
-/** The words the inbox's two tabs paint, in order, at every width. */
-const INBOX_WORDS = INBOX_TAB_ORDER.map((k) => INBOX_TAB_LABEL[k]);
+/** The word the inbox's one filter paints (FTU-0457: "Hired & working", a check item in the menu; the strip is gone). */
+const INBOX_WORDS = [INBOX_TAB_LABEL.active];
 
 /**
  * The two Activity screens, and their buckets — taken from the filter
@@ -472,8 +472,8 @@ for (const vw of INBOX_WIDTHS) {
         const more = page.getByRole("button", { name: "Inbox views and options" });
         await expect(more, `messages EMPTY@${vw}: no "more" menu on an empty inbox`).toBeVisible();
         await more.click();
-        // Active / All are a radio pair (menuitemradio); the views are plain items.
-        const items = await page.locator('[role="menuitem"], [role="menuitemradio"]').allInnerTexts();
+        // Hired & working is a check item (menuitemcheckbox, FTU-0457); the views are plain items.
+        const items = await page.locator('[role="menuitem"], [role="menuitemcheckbox"]').allInnerTexts();
         note(info, `messages EMPTY @${vw} (phone) menu=${JSON.stringify(items)}`);
         for (const w of INBOX_WORDS) {
           expect(items.some((t) => t.trim().startsWith(w)), `messages EMPTY@${vw}: the more menu has no "${w}"`).toBe(true);

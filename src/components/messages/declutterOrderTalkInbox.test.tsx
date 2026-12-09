@@ -122,7 +122,7 @@ function drawn(): string[] {
 }
 
 /** Radix's menus open on a keyboard Enter in jsdom (no pointer events). */
-function pickMenuItem(menuLabel: string, item: string, role: "menuitem" | "menuitemradio" = "menuitem") {
+function pickMenuItem(menuLabel: string, item: string, role: "menuitem" | "menuitemcheckbox" = "menuitem") {
   const trigger = screen.getByRole("button", { name: menuLabel });
   trigger.focus();
   fireEvent.keyDown(trigger, { key: "Enter" });
@@ -186,7 +186,8 @@ describe("F420: order chats are inbox rows, mixed with the threads", () => {
   it("Active hides an ended order's chat, like a finished job's thread; an open one stays even with no live thread", async () => {
     show([convo({ jobId: "posted", jobStatus: "open", lastAt: at(10) })], talks(TALKS));
     await screen.findAllByText(/wrote last/);
-    pickMenuItem("Inbox views and options", "Active", "menuitemradio");
+    // FTU-0457: Active is the "Hired & working" check item now.
+    pickMenuItem("Inbox views and options", "Hired & working", "menuitemcheckbox");
     expect(drawn()).toEqual(["order:Brass lamp"]);
     expect(screen.queryByText(/Nothing running|No active/i)).toBeNull();
   });

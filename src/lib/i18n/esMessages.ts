@@ -313,4 +313,11 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.shop.send": "Enviar",
   "msg.selectConversations": "Seleccionar conversaciones",
   "msg.olderNotShown": "Las conversaciones más antiguas todavía no se muestran aquí.",
+  "msg.tab.hiredWorking": "Contratados y trabajando",
+  "msg.hiddenUnreadHw1": "1 conversación sin leer está oculta por Contratados y trabajando. Mostrar todas",
+  "msg.hiddenUnreadHwN": "{n} conversaciones sin leer están ocultas por Contratados y trabajando. Mostrar todas",
+  "msg.noneHiredWorking": "Nadie está contratado y trabajando en estas conversaciones ahora. Las terminadas están en Todos.",
+  "msg.vio.first": "Su mensaje parecía un número de teléfono, un correo o un plan para pagar fuera de Louisiana Helpr. Esta es su primera advertencia. Una segunda será su advertencia final.",
+  "msg.vio.final": "Advertencia final. Es su segundo mensaje marcado. Uno más y su cuenta queda restringida por 7 días mientras un administrador la revisa.",
+  "msg.vio.restricted": "Su cuenta está restringida por 7 días mientras un administrador la revisa. Si cree que fue un error, escriba a admin@louisianahelpr.com.",
 };

@@ -36,7 +36,7 @@
  * @mutate src/index.css | .chip-row[data-more] { | .chip-row, .chip-row[data-more] {
  * @mutate src/index.css | html.web-desktop .chip-row {\n  flex-wrap: wrap !important; | html.web-desktop .chip-row {\n  flex-wrap: nowrap !important;
  * @mutate src/pages/messages/useMessageSections.tsx |   const chipTabs = tabs.length > 1 ? tabs : []; |   const chipTabs = tabs;
- * @mutate src/lib/inboxDefault.ts |   all: "Any status", |   all: "All",
+ * @mutate src/lib/inboxDefault.ts |   active: "Hired & working", |   active: "All",
  * D2-1 (audit 1028 part 2): the Declutter tab lists the member's order chats, and keeps its chip with Declutter off.
  * @mutate src/pages/messages/useMessageSections.tsx |     section === "all" \|\| section === "declutter" |     section === "declutter"
  * @mutate src/pages/messages/useMessageSections.tsx |   const hasOrderTalks = (orderTalks.data?.length ?? 0) > 0; |   const hasOrderTalks = false;
@@ -217,7 +217,8 @@ describe("the hook", () => {
       featureOn.shops = true;
       featureOn.rentals = true;
     }
-    expect(Object.values(INBOX_TAB_LABEL).length).toBeGreaterThan(1);
+    // FTU-0457: the menu's one filter is "Hired & working"; nothing in it says All (or "Any status") beside the All chip.
+    expect(Object.values(INBOX_TAB_LABEL)).toEqual(["Hired & working"]);
     expect(Object.values(INBOX_TAB_LABEL)).not.toContain("All");
   });
 
@@ -372,6 +373,7 @@ describe("the screen", () => {
     expect(screen.queryByText("No messages yet")).toBeNull();
     expect(screen.queryByRole("button", { name: /conversation filters|filter conversations/i })).toBeNull();
     expect(screen.queryByRole("menuitemradio", { name: /^(Active|All)/ })).toBeNull();
+    expect(screen.queryByRole("menuitemcheckbox", { name: /^Hired & working/ })).toBeNull();
     expect(document.getElementById("inbox-filter-tabs")).toBeNull();
   });
 

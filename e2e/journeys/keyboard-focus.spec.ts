@@ -214,16 +214,12 @@ test(authedTitle, async ({ browser, request, journey }) => {
     // listed under All: switch to All before looking for the row. On a phone
     // the strip is folded behind the "Filter conversations" chevron.
     if (defaultInboxTab(0) !== "all") {
-      // Phone: Active/All live in the search row's "more" menu (Q2231);
-      // desktop website: the strip is inline.
-      const allTab = page.getByRole("tab", { name: /^Any status/ }).or(page.getByRole("button", { name: /^Any status/ })).first();
-      const more = page.getByRole("button", { name: "More conversation options" }).first();
-      await expect(allTab.or(more).first(), "the inbox never rendered its filter").toBeVisible({ timeout: 60_000 });
-      if (await allTab.isVisible()) await allTab.click();
-      else {
-        await more.click();
-        await page.getByRole("menuitemradio", { name: /^Any status/ }).first().click();
-      }
+      // FTU-0457: the one filter is the "Hired & working" check item in the inbox menu (no strip at any width);
+      // unchecking it is the way back to every conversation.
+      const more = page.getByRole("button", { name: /^(Inbox views and options|Conversation list options)$/ }).first();
+      await expect(more, "the inbox never rendered its menu").toBeVisible({ timeout: 60_000 });
+      await more.click();
+      await page.getByRole("menuitemcheckbox", { name: /^Hired & working/ }).first().click();
     }
     const row = page.locator("button.flex-1.min-w-0.text-left").filter({ hasText: title }).first();
     await expect(row, "the seeded thread never reached the helper inbox").toBeVisible({ timeout: 60_000 });

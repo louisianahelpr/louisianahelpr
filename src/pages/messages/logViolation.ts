@@ -2,6 +2,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { toast } from "sonner";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { getLang, t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
+
+/* V-278: the toasts use the same words as the notice the server writes (20261209122156: what it looked like, which
+   warning this is), with no em dash and no "off-platform". English stays a literal here so the toast copy guard
+   (src/test/toastCopy.test.ts) reads it; Spanish comes from esMessages. enMessages holds the same English. */
+const FIRST_WARNING =
+  "Your message looked like a phone number, email or a plan to pay outside Louisiana Helpr. This is your first warning. A second one is your final warning.";
+const FINAL_WARNING =
+  "Final warning. That's your second flagged message. One more and your account is restricted for 7 days while an admin reviews it.";
+const RESTRICTED =
+  "Your account is restricted for 7 days while an admin reviews it. If you think this was a mistake, email admin@louisianahelpr.com.";
 
 /**
  * Reports a blocked (off-platform-contact) message to the server and tells the
@@ -66,17 +78,17 @@ export const logViolation = async (
       // ladder (apply_message_violation_consequence, 20260825183000) runs
       // warning → final warning → 7-day restriction + admin review, and a
       // permanent ban only ever comes from a person confirming it.
-      "Sharing contact info or taking business off-platform isn't allowed. This is your first warning — a second one is a final warning.",
+      getLang() === "es" ? t("msg.vio.first") : FIRST_WARNING,
       { duration: 8000 },
     );
   } else if (action === "final_warning") {
     toast.error(
-      "Final warning — that's your second blocked message. One more and your account is restricted for 7 days while an admin reviews it.",
+      getLang() === "es" ? t("msg.vio.final") : FINAL_WARNING,
       { duration: 9000 },
     );
   } else if (action === "pending_ban_review") {
     toast.error(
-      "Your account is restricted for 7 days while an admin reviews it. If you think this was a mistake, email admin@louisianahelpr.com.",
+      getLang() === "es" ? t("msg.vio.restricted") : RESTRICTED,
       { duration: 10000 },
     );
   }

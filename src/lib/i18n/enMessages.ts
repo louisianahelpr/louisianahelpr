@@ -326,6 +326,15 @@ export const enMessages = {
   "msg.selectConversations": "Select conversations",
   // FTU-0475: the inbox reads only the newest messages for now.
   "msg.olderNotShown": "Older conversations aren't shown here yet.",
+  // FTU-0457: the one inbox filter, named for what it keeps (was "Active"); its bar and empty state say the same name.
+  "msg.tab.hiredWorking": "Hired & working",
+  "msg.hiddenUnreadHw1": "1 unread conversation is hidden by Hired & working. Show all",
+  "msg.hiddenUnreadHwN": "{n} unread conversations are hidden by Hired & working. Show all",
+  "msg.noneHiredWorking": "Nobody is hired and working in these conversations right now. Finished ones are under All.",
+  // V-278: the strike toasts, in the same words as the notice the server writes.
+  "msg.vio.first": "Your message looked like a phone number, email or a plan to pay outside Louisiana Helpr. This is your first warning. A second one is your final warning.",
+  "msg.vio.final": "Final warning. That's your second flagged message. One more and your account is restricted for 7 days while an admin reviews it.",
+  "msg.vio.restricted": "Your account is restricted for 7 days while an admin reviews it. If you think this was a mistake, email admin@louisianahelpr.com.",
 } as const;
 
 addEnglish(enMessages);

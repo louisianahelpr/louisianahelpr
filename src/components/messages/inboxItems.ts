@@ -36,8 +36,8 @@ export const inboxItemKey = (it: InboxItem): string =>
   it.kind === "order" ? `order_${it.row.order_id}` : `${it.c.jobId}_${it.c.otherUserId}`;
 
 /**
- * Which order chats sit in the view being drawn. They follow the same two controls the threads follow: the status tab
- * (Active = chats whose order is still open; Any status = all of them) and the search box (matched on the item's name,
+ * Which order chats sit in the view being drawn. They follow the same two controls the threads follow: the inbox filter
+ * (Hired & working, the "active" view = chats whose order is still open; off = all of them) and the search box (matched on the item's name,
  * which is all the row knows). None in select mode (nothing to pin, hide or delete on an order chat), nor under
  * Pinned / Recently Deleted, which read stores the order chats are not in.
  */

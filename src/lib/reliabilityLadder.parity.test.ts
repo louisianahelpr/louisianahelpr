@@ -341,7 +341,8 @@ describe("message-violation ladder — client copy ↔ apply_message_violation_c
       LOG_VIOLATION,
       "logViolation's first-warning toast no longer says a second offence is a final warning — " +
         `the RPC applies '${ladder[2]}' on strike 2`,
-    ).toContain("a second one is a final warning");
+      // V-278 (Q4-25, 12-09): the notice's own words, "A second one is your final warning."
+    ).toContain("A second one is your final warning.");
     expect(
       LOG_VIOLATION,
       `logViolation's first-warning toast must be gated on the RPC's own '${ladder[1]}' verdict`,

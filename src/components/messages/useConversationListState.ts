@@ -559,7 +559,6 @@ export function useConversationListState({
      See the tab strip below and lib/inboxDefault.ts. The "2 unread" caption
      it replaced does NOT come back — its job is now the hidden-unread banner,
      which says the same number only when it is actually being hidden. */
-  const activeThreads = conversations.filter(isLiveThread).length;
 
   /* Unread threads the ACTIVE slice does not show — the number the banner
      below prints. Derived from the SAME predicate the Active branch filters
@@ -634,7 +633,7 @@ export function useConversationListState({
     setInboxFilter, inboxTab, isDefaultInboxFilter, setTabsOpenPhone, tabsOpen, allTabConversations,
     agedOutCount, filteredConversations, isRecentlyDeletedView, isSpecialFilterView, noSearchMatches,
     noTabMatches, handleTogglePin, handleArchive, MAX_SELECT, enterSelectMode, exitSelectMode,
-    toggleSelect, handleBatchDelete, pinnedSetForRender, hasThreads, activeThreads, hiddenUnreadCount,
+    toggleSelect, handleBatchDelete, pinnedSetForRender, hasThreads, hiddenUnreadCount,
     cachedHiddenUnread, dismissedHiddenUnread, dismissHiddenUnread, containerRef, pullDistance,
     refreshing, isPulling, canTrigger, listHandleRef,
   };

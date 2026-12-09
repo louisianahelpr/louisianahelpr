@@ -35,7 +35,7 @@ function InboxLeadOr({ lead: LeadPanel, children }: { lead: InboxLeadPanel | nul
   return LeadPanel ? <LeadPanel empty={children} /> : <>{children}</>;
 }
 import { THREAD_AGE_OUT_DAYS } from "./threadAgeOut";
-import { inboxWindowFull } from "@/pages/messages/messagesData/inboxWindow";
+import { InboxWindowNote } from "./InboxWindowNote";
 
 /**
  * The inbox list body (Q806 god-component split, 11-05): loading / error / empty states, the hidden-unread bar,
@@ -240,13 +240,6 @@ export function ConversationListBody({
                 : `${agedOutCount} finished conversations are older than ${THREAD_AGE_OUT_DAYS} days and are tucked away. They're still here — search for the person or the job to open one.`}
             </p>
           )}
-          {/* FTU-0475: the inbox reads only the newest messages, so a very old thread can be missing, from the list and
-              from search. Said plainly, under search results too, until the list pages its threads from the server. */}
-          {!loading && inboxWindowFull() && (
-            <p data-inbox-window-note="" className="font-sans text-ds-12 leading-snug px-3 py-2" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-              {t("msg.olderNotShown")}
-            </p>
-          )}
           {/* ── THE HIDDEN-UNREAD BANNER ────────────────────────────────────
               The price of landing on Active (owner, 2026-09-19), paid openly.
 
@@ -337,8 +330,9 @@ export function ConversationListBody({
                          them threads. It has to read as "nothing is running",
                          never as "your inbox is broken" — so it names the
                          reason, and the button beneath it names the number
-                         waiting under Any status. */
-                      ? t("msg.noneActive")
+                         waiting under All (FTU-0457: the filter is called
+                         Hired & working now). */
+                      ? t("msg.noneHiredWorking")
                       : t("msg.noneMatchView")}
               </p>
               {/* THE COUNT, and a way to ACT on it — the "Show Waiting (3)"
@@ -402,6 +396,8 @@ export function ConversationListBody({
                   ? (inboxTab === "pinned" ? t("msg.tryOtherPinned") : t("msg.tryOtherHidden"))
                   : t("msg.tryOther")}
               </p>
+              {/* FTU-0475: under the no-matches line, so a search that misses an old thread says why. */}
+              <InboxWindowNote />
             </div>
           ) : (
             <div className="space-y-2">{sectionEmpty?.Lead && !searchQuery.trim() && !selectMode && <sectionEmpty.Lead empty={null} />}
@@ -493,6 +489,8 @@ export function ConversationListBody({
                   </Button>
                 </div>
               )}
+              {/* FTU-0475: under the rows (and Show all), never above them. */}
+              <InboxWindowNote />
             </div>
           )}
           </div>

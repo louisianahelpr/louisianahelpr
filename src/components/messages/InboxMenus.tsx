@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { INBOX_TAB_LABEL, INBOX_TAB_ORDER, type InboxTab, type InboxView } from "@/lib/inboxDefault";
+import { INBOX_TAB_LABEL } from "@/lib/inboxDefault";
 
 /* The inbox's menus, out of ConversationList so it stays under its size
    baseline (src/test/componentSizeRatchet.test.ts). ConversationList owns
@@ -22,6 +22,9 @@ export interface InboxViewItemsProps {
   canSelect: boolean;
   onSelect: () => void;
   onPinned: () => void;
+  /** FTU-0457: the one filter the menu keeps, "Hired & working" (the live-job slice, once called Active). Null on a
+      section with no threads. On is checked; pressing it again goes back to every conversation. */
+  hiredWorking: { on: boolean; onToggle: () => void } | null;
 }
 
 /* Both views are wired to real data: Pinned reads the existing swipe-to-pin
@@ -36,9 +39,21 @@ export interface InboxViewItemsProps {
 /* FTU-0457 (first-time user audit 12-03): the menu offered "Archived" too, beside the Archived chip (owner-approved
    2026-11-20) that is always on the row. One way in now: the chip. And "Select messages" selected conversations, so it
    says so. */
-function InboxViewItems({ canSelect, onSelect, onPinned }: InboxViewItemsProps) {
+/* FTU-0457, the rest: the menu said "Any status" / "Active" right under the "All" chip, two words for one thing. The
+   radio pair is gone. What stays is one check item with a plain name for what it keeps, "Hired & working", and
+   unchecking it is the way back to everything. No second "All" anywhere. */
+function InboxViewItems({ canSelect, onSelect, onPinned, hiredWorking }: InboxViewItemsProps) {
   return (
     <>
+      {hiredWorking && (
+        <>
+          <DropdownMenuItem role="menuitemcheckbox" aria-checked={hiredWorking.on} onClick={hiredWorking.onToggle}>
+            <Check className={`w-4 h-4 mr-2 ${hiredWorking.on ? "" : "invisible"}`} aria-hidden />
+            {wordInLang("msg.tab.hiredWorking", INBOX_TAB_LABEL.active)}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+        </>
+      )}
       {canSelect && (
         <DropdownMenuItem onClick={onSelect}>
           <CheckSquare className="w-4 h-4 mr-2" />
@@ -53,9 +68,9 @@ function InboxViewItems({ canSelect, onSelect, onPinned }: InboxViewItemsProps) 
   );
 }
 
-/* Hamburger: the OVERFLOW MENU, not the disclosure. It opens Select
-   conversations and Pinned: one bulk action and one view onto data the tabs
-   do not cover. The way back to a thread you archived is the Archived chip on
+/* Hamburger: the OVERFLOW MENU, not the disclosure. It holds Hired & working,
+   Select conversations and Pinned: one filter, one bulk action and one view
+   onto data the chips do not cover. The way back to a thread you archived is the Archived chip on
    the section row (FTU-0457), which opens the archive and reads the inbox
    again (useArchivedRefetch).
 
@@ -81,22 +96,14 @@ export function InboxOptionsMenu({
   );
 }
 
-/* Q2231 (owner, 2026-10-19): the phone search row's ONE "more" menu —
-   Active / All, then the same views as the hamburger. Guard:
-   src/test/messagesTopBarGlobalRule.test.tsx. */
+/* Q2231 (owner, 2026-10-19): the phone search row's ONE "more" menu, the same items as the hamburger (Hired &
+   working, Select conversations, Pinned). Guard: src/test/messagesTopBarGlobalRule.test.tsx. */
 export function MessagesMoreMenu({
   isDefaultFilter,
-  showTabs,
-  inboxTab,
-  onTab,
   ...items
 }: InboxViewItemsProps & {
   /** On a non-default filter the trigger turns olive with a corner dot (audit 11-30 #95: no disc behind a header icon). */
   isDefaultFilter: boolean;
-  /** No Active / All on a section with no threads (as before Q2231). */
-  showTabs: boolean;
-  inboxTab: InboxView;
-  onTab: (key: InboxTab) => void;
 }) {
   return (
     <DropdownMenu>
@@ -104,7 +111,7 @@ export function MessagesMoreMenu({
         <RoundIconButton
           size="sm"
           // Owner 2026-10-21: a bare "…" read as nothing. A filter icon, a name that says what the menu holds
-          // (Active / All, pinned, archived, recently deleted, select), and the same words as a tooltip.
+          // (Hired & working, pinned, select), and the same words as a tooltip.
           aria-label={t("chat.inboxOptions")}
           title={t("chat.inboxOptions")}
           data-testid="messages-more"
@@ -115,14 +122,6 @@ export function MessagesMoreMenu({
         </RoundIconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {/* A radio pair, so a screen reader hears which one is on (the check is visual only). */}
-        {showTabs && INBOX_TAB_ORDER.map((key) => (
-          <DropdownMenuItem key={key} role="menuitemradio" aria-checked={inboxTab === key} onClick={() => onTab(key)}>
-            <Check className={`w-4 h-4 mr-2 ${inboxTab === key ? "" : "invisible"}`} aria-hidden />
-            {wordInLang(`msg.tab.${key}`, INBOX_TAB_LABEL[key])}
-          </DropdownMenuItem>
-        ))}
-        {showTabs && <DropdownMenuSeparator />}
         <InboxViewItems {...items} />
       </DropdownMenuContent>
     </DropdownMenu>

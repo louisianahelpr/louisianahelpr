@@ -661,4 +661,12 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsc.kept.bunchLine": "Sus artículos de Vender varios.",
   "dsc.kept.oneLine": "Su artículo.",
   "dsc.notNow": "Ahora no",
+  // Q4-81 DEC-542 / DEC-390.
+  "dsl.haul.subJob": "Reserve un Helpr para recoger lo que no se vendió y llevárselo.",
+  "dsl.haul.jobOne": "Es un trabajo que usted publica: elige el día y el pago (sugerimos ${n}) y paga como cualquier trabajo. Cualquier cargo del basurero o de entrega sale de ese pago. Al reservarlo, sale de la venta.",
+  "dsl.haul.jobMany": "Es un trabajo que usted publica: elige el día y el pago (sugerimos ${n}) y paga como cualquier trabajo. Cualquier cargo del basurero o de entrega sale de ese pago. Al reservarlo, salen de la venta.",
+  "dsl.don.choose": "Elija a dónde va",
+  "dsl.don.helpr": "Lo elige el Helpr",
+  "dsl.don.helprSub": "Un centro de donación, o el basurero si no lo aceptan. Sin recibo.",
+  "dsl.don.receipt": "Recibe un recibo aquí",
 };

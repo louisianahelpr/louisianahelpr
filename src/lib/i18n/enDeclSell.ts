@@ -687,6 +687,14 @@ export const enDeclSell = {
   "dsc.kept.bunchLine": "Your Sell a bunch items.",
   "dsc.kept.oneLine": "Your one item.",
   "dsc.notNow": "Not now",
+  // Q4-81 DEC-542 / DEC-390 (fix queue 12-03): the Haul it away card says what it costs, and where it goes is one choice.
+  "dsl.haul.subJob": "Book a Helpr to pick up what didn't sell and take it away.",
+  "dsl.haul.jobOne": "It's a job you post: you pick the day and the pay (we suggest ${n}), and pay like any job. Any dump or drop-off fee comes out of that pay. Once it's booked, it comes off sale.",
+  "dsl.haul.jobMany": "It's a job you post: you pick the day and the pay (we suggest ${n}), and pay like any job. Any dump or drop-off fee comes out of that pay. Once it's booked, they come off sale.",
+  "dsl.don.choose": "Pick where it goes",
+  "dsl.don.helpr": "Helpr's choice",
+  "dsl.don.helprSub": "A donation center, or the dump if donation won't take it. No receipt.",
+  "dsl.don.receipt": "You get a receipt here",
 } as const;
 
 addEnglish(enDeclSell);

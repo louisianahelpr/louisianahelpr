@@ -32,7 +32,7 @@
  * @mutate src/lib/shops/rpcErrorCopy.ts |     delivery_on_the_way: SHOPS_PICKUP_DELIVERY_COPY.delivery_on_the_way,\n |
  * @mutate src/lib/shops/handover.ts |   return code ? t(`shb.pickupErr.${code}`) : words; |   return words;
  * @mutate src/components/admin/adminRpcErrorCopy.ts |     delivery_not_done: "The Helpr hasn't picked this order up yet, so it can't be paid this way. Refresh the list.",\n |
- * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |             CASE WHEN o.fulfillment = 'helpr_delivers' THEN ht.dropoff_photo_path END AS helpr_dropoff_photo_path | NULL::text AS helpr_dropoff_photo_path
+ * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |             CASE WHEN o.fulfillment = 'helpr_delivers' THEN ht.dropoff_photo_path END AS helpr_dropoff_photo_path | NULL::text AS helpr_dropoff_photo_path
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprDropoff = helprDelivery ? p.helpr_dropoff_photo_path ?? null : null; |   const helprDropoff = null as string \| null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprPickup = helprDelivery ? p.helpr_pickup_photo_path ?? null : null; |   const helprPickup = p.helpr_pickup_photo_path ?? null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} /> |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={() => undefined} />

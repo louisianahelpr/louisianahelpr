@@ -555,4 +555,12 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   // V-438: the Shops tabs on a phone and on the desktop.
   "shb.tab.myOrders": "Mis pedidos",
   "shb.tab.myShop": "Mi tienda",
+  // SHO-255 (12-08): the problem's two sides.
+  "shb.err.sideNoteRequired": "Cuéntenos su versión, en menos de 1,000 caracteres.",
+  "shb.err.problemNotOpen": "Este problema ya está cerrado. Actualice para ver el pedido.",
+  "shb.err.problemNotYours": "Louisiana Helpr abrió este caso, así que nuestro equipo lo decide.",
+  "shb.err.finishFailed": "Algo salió mal al terminar este pedido. Intente de nuevo.",
+  "shb.err.notLiveYet": "Esto todavía no está listo. Intente de nuevo en unos minutos.",
+  // SHO-255 review (12-09): a report the buyer took back can't be sent again.
+  "shb.err.withdrawnReport": "Usted retiró este reporte, así que no se puede mandar de nuevo. Para contarnos más, comuníquese con soporte.",
 };

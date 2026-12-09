@@ -6694,7 +6694,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 421,
+      "line": 422,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6721,7 +6721,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 425,
+      "line": 426,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6731,7 +6731,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 438,
+      "line": 439,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6741,7 +6741,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 558,
+      "line": 559,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6795,7 +6795,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 561,
+      "line": 562,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7781,7 +7781,34 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "declutterErrorMessage(err)"
+        "text": "err instanceof RefundAskNotDeployed ? t(\"drf.askUsNotYet\") : declutterErrorMessage(err)",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "t(\"drf.askUsNotYet\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "declutterErrorMessage(err)"
+          }
+        ]
       },
       "renders": true
     },
@@ -11665,7 +11692,7 @@
     },
     {
       "file": "src/components/job-card/RunningLateSheet.tsx",
-      "line": 67,
+      "line": 68,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -11685,7 +11712,7 @@
     },
     {
       "file": "src/components/job-card/RunningLateSheet.tsx",
-      "line": 71,
+      "line": 72,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18046,7 +18073,7 @@
     },
     {
       "file": "src/lib/nativePush.ts",
-      "line": 338,
+      "line": 339,
       "kind": "toast",
       "title": {
         "form": "dynamic",

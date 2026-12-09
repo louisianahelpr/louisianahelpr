@@ -2860,7 +2860,7 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 182,
+      "line": 187,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2870,7 +2870,7 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 194,
+      "line": 199,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -2880,19 +2880,19 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 201,
+      "line": 206,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "notTold === 0 ? \"Marked reviewed. Both sides were messaged. The escrow is untouched.\" : \"Marked reviewed, but not everyone could be messaged. Message them from the links below.\"",
+        "text": "notTold === 0 ? \"Marked reviewed. Both sides were messaged. The escrow is untouched.\" : `Marked reviewed, but not everyone could be messaged.${notToldWhy.current ? ` ${notToldWhy.current}` : \"\"} Message them from the links below.`",
         "branches": [
           {
             "form": "literal",
             "text": "Marked reviewed. Both sides were messaged. The escrow is untouched."
           },
           {
-            "form": "literal",
-            "text": "Marked reviewed, but not everyone could be messaged. Message them from the links below."
+            "form": "template",
+            "text": "Marked reviewed, but not everyone could be messaged.${notToldWhy.current ? ` ${notToldWhy.current}` : \"\"} Message them from the links below."
           }
         ]
       },
@@ -2900,7 +2900,7 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 210,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

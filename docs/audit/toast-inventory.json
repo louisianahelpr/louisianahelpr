@@ -17,9 +17,9 @@
       "toast.warning": 28
     },
     "copyPiecesByForm": {
-      "literal": 413,
-      "template": 89,
-      "dynamic": 909,
+      "literal": 408,
+      "template": 86,
+      "dynamic": 917,
       "jsx": 0
     }
   },
@@ -603,7 +603,7 @@
     },
     {
       "file": "src/components/HelperAvailability.tsx",
-      "line": 165,
+      "line": 168,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -634,7 +634,7 @@
     },
     {
       "file": "src/components/HelperAvailability.tsx",
-      "line": 218,
+      "line": 221,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -665,7 +665,7 @@
     },
     {
       "file": "src/components/HelperAvailability.tsx",
-      "line": 221,
+      "line": 224,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -855,29 +855,26 @@
     },
     {
       "file": "src/components/NotificationPanel.tsx",
-      "line": 185,
-      "kind": "toast.error",
-      "title": {
-        "form": "literal",
-        "text": "Couldn't load notifications — try again?"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/NotificationPanel.tsx",
-      "line": 263,
+      "line": 187,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "Capacitor.isNativePlatform() ? \"Notifications are off. Turn them on in your device settings.\" : \"Notifications are off. Turn them on in your browser settings.\"",
+        "text": "t(\"notif.refreshFailed\")",
+        "from": "src/lib/i18n/language.ts",
         "branches": [
           {
-            "form": "literal",
-            "text": "Notifications are off. Turn them on in your device settings."
-          },
-          {
-            "form": "literal",
-            "text": "Notifications are off. Turn them on in your browser settings."
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
           }
         ]
       },
@@ -885,31 +882,136 @@
     },
     {
       "file": "src/components/NotificationPanel.tsx",
-      "line": 374,
+      "line": 265,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn't mark all as read — please try again."
+        "form": "dynamic",
+        "text": "Capacitor.isNativePlatform() ? t(\"notif.pushOffDevice\") : t(\"notif.pushOffBrowser\")",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "t(\"notif.pushOffDevice\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "t(\"notif.pushOffBrowser\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/NotificationPanel.tsx",
+      "line": 376,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"notif.markAllFailed\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/NotificationPreferences.tsx",
-      "line": 230,
+      "line": 229,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "We couldn't save that preference — please try again."
+        "form": "dynamic",
+        "text": "t(\"np.saveFailed\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/NotificationPreferences.tsx",
-      "line": 253,
+      "line": 252,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "We couldn't save quiet hours — please try again."
+        "form": "dynamic",
+        "text": "t(\"np.quietSaveFailed\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -12458,51 +12560,119 @@
     },
     {
       "file": "src/components/notificationPreferences/useSendTestPush.ts",
-      "line": 53,
+      "line": 55,
       "kind": "confirmConsequential",
       "title": {
-        "form": "literal",
-        "text": "Test sent. Check your Inbox and your email."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/notificationPreferences/useSendTestPush.ts",
-      "line": 89,
-      "kind": "toast.error",
-      "title": {
-        "form": "template",
-        "text": "Test didn't reach you — ${joinList([...issues, ...(pushNote ? [pushNote] : [])]) || \"no channel was available\"}."
+        "form": "dynamic",
+        "text": "t(\"np.tr.sentPlain\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/notificationPreferences/useSendTestPush.ts",
       "line": 91,
-      "kind": "toast.warning",
+      "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "Sent to ${joinList(landed)} — but ${joinList([...issues, ...(pushNote ? [pushNote] : [])])}."
+        "form": "dynamic",
+        "text": "t(\"np.tr.missed\", { why: joinList([...issues, ...(pushNote ? [pushNote] : [])]) || t(\"np.tr.noChannel\") })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/notificationPreferences/useSendTestPush.ts",
       "line": 93,
-      "kind": "confirmConsequential",
+      "kind": "toast.warning",
       "title": {
-        "form": "template",
-        "text": "Sent to ${joinList(landed)}.${pushNote ? \" No device is registered for push.\" : \"\"}"
+        "form": "dynamic",
+        "text": "t(\"np.tr.partly\", { where: joinList(landed), why: joinList([...issues, ...(pushNote ? [pushNote] : [])]) })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/notificationPreferences/useSendTestPush.ts",
-      "line": 100,
+      "line": 95,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "t(pushNote ? \"np.tr.sentNoDevice\" : \"np.tr.sent\", { where: joinList(landed) })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/notificationPreferences/useSendTestPush.ts",
+      "line": 102,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "await functionErrorMessage(err, \"Test failed — please try again.\")"
+        "text": "await functionErrorMessage(err, t(\"np.tr.failed\"))"
       },
       "renders": true
     },
@@ -13009,7 +13179,7 @@
     },
     {
       "file": "src/components/profile/SettingsTab.tsx",
-      "line": 151,
+      "line": 152,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -13019,7 +13189,7 @@
     },
     {
       "file": "src/components/profile/SettingsTab.tsx",
-      "line": 238,
+      "line": 239,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14699,7 +14869,7 @@
     },
     {
       "file": "src/components/rentals/listings/RentBrowse.tsx",
-      "line": 146,
+      "line": 148,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20237,15 +20407,15 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "photoPaths.length > 0 ? \"Some photos couldn't be attached — your revision request was still sent.\" : \"Your photos couldn't be attached — your revision request was still sent.\"",
+        "text": "photoPaths.length > 0 ? \"Some photos couldn't be attached. Your note was still sent.\" : \"Your photos couldn't be attached. Your note was still sent.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "Some photos couldn't be attached — your revision request was still sent."
+            "text": "Some photos couldn't be attached. Your note was still sent."
           },
           {
             "form": "literal",
-            "text": "Your photos couldn't be attached — your revision request was still sent."
+            "text": "Your photos couldn't be attached. Your note was still sent."
           }
         ]
       },
@@ -20257,7 +20427,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Couldn't send the revision request. Please try again."
+        "text": "Couldn't send that. Please try again."
       },
       "renders": true
     },
@@ -20827,7 +20997,7 @@
     },
     {
       "file": "src/pages/profile/WorkRecord.tsx",
-      "line": 143,
+      "line": 144,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -20841,7 +21011,7 @@
     },
     {
       "file": "src/pages/profile/WorkRecord.tsx",
-      "line": 166,
+      "line": 167,
       "kind": "toast.error",
       "title": {
         "form": "literal",

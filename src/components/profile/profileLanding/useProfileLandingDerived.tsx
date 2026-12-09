@@ -14,11 +14,14 @@ import { hasIdBadge } from "@/lib/awardGate";
 
 interface UseProfileLandingDerivedArgs {
   profile: Profile | null;
+  /** V-007 (fix queue 12-3 Q3-04): your /u page answers "no page" (useMyPageHidden), so there is no link to share. */
+  pageHidden?: boolean;
 }
 
 
 export function useProfileLandingDerived({
   profile,
+  pageHidden = false,
 }: UseProfileLandingDerivedArgs) {
   const { isAdmin } = useCurrentUser();
   // Owner 2026-10-21 (#23): the Membership row shows only to a member who holds
@@ -133,7 +136,8 @@ export function useProfileLandingDerived({
         { key: "referral", label: "Referrals", icon: <UserPlus className="w-5 h-5" />, desc: "Invite friends and earn credits", tint: SECTION_TINT.money },
         // "Book me on Helpr" (B59): your own public page. H5 (audit 11-05, one profile link): /u/<handle>; the old
         // /book/<id> (which forwards there) only for a member whose handle is not loaded yet.
-        ...(profile?.user_id
+        // Left out while that page is hidden (V-007): the link would open "not found" for a neighbor.
+        ...(profile?.user_id && !pageHidden
           ? [{ key: "book-me", label: "Book me on Helpr", icon: <Share2 className="w-5 h-5" />, desc: "Share a link neighbors can book you from", tint: SECTION_TINT.money, href: profile.handle ? `/u/${encodeURIComponent(profile.handle)}` : `/book/${profile.user_id}` }]
           : []),
         {

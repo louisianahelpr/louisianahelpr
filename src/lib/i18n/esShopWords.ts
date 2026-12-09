@@ -189,4 +189,17 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.shop_has_unsettled_orders": "Todavía hay un reporte de problema de un comprador o un pago abierto. Puede cerrar su tienda cuando se resuelva.",
   // SHO-511: the preorder cancel dialog's line (preorderCancelText).
   "shw.pre.cancelBack": "Se le devuelve todo lo que pagó: {amount}. Se le avisa a la tienda.",
+  // SHO-511 (Q2-08): the shop's own words for its cancel rule and its "ready early" choice (Edit my shop).
+  "shw.refund_until_24_hours_before_the_ready_date": "Devolución hasta 24 horas antes de la fecha de entrega",
+  "shw.after_you_accept_buyers_can_cancel_for_a_refund_of_the_price_until_24_": "Después de que usted acepte, los compradores pueden cancelar con devolución del precio hasta 24 horas antes de la fecha de entrega.",
+  "shw.free_cancel_until_you_accept": "Cancelación gratis hasta que usted acepte",
+  "shw.buyers_can_cancel_for_free_until_you_accept_once_you_accept_the_order_": "Los compradores pueden cancelar gratis hasta que usted acepte. Cuando acepta, el pedido queda final.",
+  "shw.refund_until_the_order_is_ready": "Devolución hasta que el pedido esté listo",
+  "shw.after_you_accept_buyers_can_cancel_for_a_refund_of_the_price_until_the": "Después de que usted acepte, los compradores pueden cancelar con devolución del precio hasta que empiece la fecha de entrega. Abajo, escoja si marcar un pedido listo lo termina antes.",
+  "shw.marking_it_ready_ends_the_refund_time": "Marcarlo listo termina el tiempo de devolución",
+  "shw.buyers_can_cancel_for_a_refund_until_you_mark_the_order_ready_or_until": "Los compradores pueden cancelar con devolución hasta que usted marque el pedido listo, o hasta que empiece la fecha de entrega si eso pasa primero.",
+  "shw.marking_it_ready_counts_from_the_day_before_default": "Marcarlo listo cuenta desde el día antes (lo normal)",
+  "shw.if_you_mark_an_order_ready_early_buyers_can_still_cancel_for_a_refund_": "Si marca un pedido listo antes de tiempo, los compradores todavía pueden cancelar con devolución hasta el día antes de que empiece la fecha de entrega.",
+  "shw.marking_it_ready_never_ends_the_refund_time_early": "Marcarlo listo nunca termina antes el tiempo de devolución",
+  "shw.buyers_can_cancel_for_a_refund_until_the_ready_date_begins_however_ear": "Los compradores pueden cancelar con devolución hasta que empiece la fecha de entrega, aunque usted marque el pedido listo antes.",
 };

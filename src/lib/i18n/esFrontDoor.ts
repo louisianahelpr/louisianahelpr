@@ -365,4 +365,6 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.help.ans.settings": "Abrir Ajustes",
   "fd.help.ans.security": "Abrir Cuenta y seguridad",
   "fd.sup.subjectOptional": "Asunto (opcional)",
+  // FTU-0922/FTU-1533 (12-9).
+  "fd.legal.rulesFixTimeline": "Antes de aprobar: tiene {a} horas después de que el Helpr lo marca como terminado para aprobarlo o pedir un cambio. Si pide un cambio, el Helpr tiene {r} horas para arreglarlo, y luego usted tiene {r} horas para aceptar el arreglo o abrir una disputa. Si una disputa no se resuelve, nuestro equipo decide, y el dinero sigue retenido hasta entonces. Después de aprobar: un trabajo de un solo Helpr está cubierto por la Garantía Helpr durante {g} horas. Toque No quedó bien en la página del trabajo.",
 };

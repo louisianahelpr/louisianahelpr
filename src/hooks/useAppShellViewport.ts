@@ -1,7 +1,7 @@
 import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { isNativePlatform } from "@/lib/nativeInit";
-import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
+import { railShowsOn } from "@/lib/desktopNavRoutes";
 import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { getNotFoundPathname, writeNotFoundPathname } from "@/lib/notFoundPath";
@@ -306,7 +306,7 @@ export const useAppShellViewport = () => {
       const isWebDesktop = html.classList.contains("web-desktop");
       html.classList.toggle(
         "desktop-rail",
-        isWebDesktop && isDesktopRailRoute(pathname) && railUserPresent,
+        isWebDesktop && railShowsOn(pathname, getNotFoundPathname()) && railUserPresent,
       );
     };
     apply();

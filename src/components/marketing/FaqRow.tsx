@@ -4,6 +4,22 @@ import { Link } from "react-router-dom";
 import { ListRow } from "@/components/ui/ListRow";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 
+/** FTU-0919: "louisianahelpr.com/safety" in an answer is a tap to that page, not text to retype. */
+const SITE_PATH = /(louisianahelpr\.com\/[a-z0-9-]+)/;
+const AnswerText = ({ text }: { text: string }) => (
+  <>
+    {text.split(SITE_PATH).map((part, i) =>
+      i % 2 === 1 ? (
+        <Link key={i} to={part.slice("louisianahelpr.com".length)} className="underline underline-offset-2">
+          {part}
+        </Link>
+      ) : (
+        part
+      ),
+    )}
+  </>
+);
+
 /**
  * Shared editorial FAQ row — hairline divider between rows, chevron rotates on
  * open, no glass panel. Extracted from HelpCenter so any other
@@ -64,7 +80,7 @@ const FaqRow = ({
             className="font-sans text-ds-14 sm:text-ds-15 leading-relaxed"
             style={{ color: "hsl(var(--olivewood) / 0.9)" }}
           >
-            {a}
+            <AnswerText text={a} />
           </p>
           {links && links.length > 0 && (
             <p className="mt-1 flex flex-wrap gap-x-4" data-faq-answer-links="">

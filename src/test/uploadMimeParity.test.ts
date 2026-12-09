@@ -159,6 +159,8 @@ const PICKERS: Record<string, { bucket: string; constSrc?: string }> = {
   // Shops digital downloads (20261108182917): the seller's download files go to the private shop-digital bucket.
   "src/components/shops/ShopDigitalFiles.tsx": { bucket: "shop-digital", constSrc: "src/lib/shops/digitalFiles.ts" },
   "src/components/shops/ShopHandoverActions.tsx": { bucket: "shop-handover" },
+  // SHO-255 (fix queue Q1-25): the shop's side of a problem report goes up through addProblemSide, the shop-handover bucket.
+  "src/components/shops/ShopProblemSides.tsx": { bucket: "shop-handover" },
   "src/components/rentals/listings/editorParts.tsx": { bucket: "job-photos" }, // the shared Photos card (Rent and Buy editors)
   "src/components/rentals/LandlordIdReview.tsx": { bucket: "user-documents" }, // ownership proof + landlord ID photo (owner 2026-10-19)
   "src/components/rentals/MaintenanceRequestForm.tsx": { bucket: "user-documents" }, // request photos

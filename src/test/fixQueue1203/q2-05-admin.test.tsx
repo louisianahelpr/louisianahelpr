@@ -127,7 +127,7 @@ describe("Q2-05 SHO-445: the problem card has what an admin needs to decide it",
 
   it("SHO-445: shops_admin_queue's problems return the buyer's name, the lines and is_digital, still admin only", () => {
     const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
-    expect(defs.get("shops_admin_queue")?.file).toMatch(/_shops_admin_queue_links_refunds_files\.sql$/);  // restated by Q4-20 (SHO-447/453/372)
+    expect(defs.get("shops_admin_queue")?.file).toMatch(/_shops_problem_side_and_withdraw\.sql$/);  // restated by Q4-20 (SHO-447/453/372), then Q1-25 (SHO-255)
     const def = blankSqlComments(defs.get("shops_admin_queue")?.stmt ?? "").replace(/\s+/g, " ");
     expect(def).toMatch(/IF v_uid IS NULL OR NOT public\.has_role\(v_uid, 'admin'\) THEN RAISE EXCEPTION 'admin_only'/);
     expect(def).toContain("(SELECT pr.full_name FROM public.profiles pr WHERE pr.user_id = o.buyer_id) AS buyer_name");

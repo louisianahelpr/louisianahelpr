@@ -239,6 +239,12 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   useEffect(() => { onSettled?.(settled); }, [settled, onSettled]);
   useEffect(() => () => onSettled?.(false), [onSettled]);
 
+  // FTU-0590 (Q3-03 review 3): with the earnings read failed, the parts built from earningsJobs / tips (the range
+  // summary, the week forecast, the month goal, the breakdown charts) would draw $0 under "Couldn't load your earnings".
+  // They stay off; the wallet, payout account, payout failure and sales keep their own reads and still show.
+  const earnedFailed = !!sectionError;
+  const analyticsRow = membershipsOn && profileHasPerk(profile?.subscription_tier, profile?.subscription_expires_at, "advancedAnalytics");
+
   return (
     <ProfileTabBody>
       <ProfileTabHeader
@@ -394,8 +400,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
 
           {/* Q3-24 (FTU-1345 / FTU-0668 / V-314): nothing earned, sold or tipped yet, no payout account: one card with what
               this page is for and the next steps, decided inside this half's own gate (pageReady, which waits on the sales
-              reads). Past the gate's cap with a sales read still out, the card's bones hold the slot until it answers. */}
-          {!salesSettled ? <EarningsSummaryBones /> : brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard
+              reads). Past the gate's cap with a sales read still out, the card's bones hold the slot until it answers.
+              FTU-0590 (Q3-03): a failed earnings read draws none of them (no empty figures, no new-member card). */}
+          {earnedFailed ? null : !salesSettled ? <EarningsSummaryBones /> : brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard
             loading={loading}
             range={range}
             onRangeChange={setRange}
@@ -411,7 +418,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
 
           <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} onSetUp={scrollToPayoutAccount} payoutChecking={salesPayoutChecking} />
 
-          {range === "week" && (
+          {!earnedFailed && range === "week" && (
             <EarningsForecastCard
               helperId={helperId}
               // Was `approval_status === "approved"` (retired, Q205b). Every
@@ -426,7 +433,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             />
           )}
 
-          {range === "month" && (
+          {!earnedFailed && range === "month" && (
             <MonthlyGoalCard
               completedJobs={completedJobs.map((j) => ({
                 // helper_completed_at so the month bucket matches when the
@@ -463,7 +470,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               this token that clears (0.5 → 2.84, 0.65 → 4.24, 0.7 → 4.90) and
               it is already the app's quiet-ink tier. A disclosure arrow that
               is fainter than the text it discloses reads as disabled. */}
-          <Collapsible>
+          {(!earnedFailed || analyticsRow) && <Collapsible>
             <CollapsibleTrigger asChild>
               <ListRow className="group rounded-2xl liquid-glass gap-3 px-4 py-3">
                 <span className="min-w-0 flex-1">
@@ -484,9 +491,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               </ListRow>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-3 pt-3">
-              <Suspense fallback={<HelprSpinner />}>
+              {!earnedFailed && <Suspense fallback={<HelprSpinner />}>
                 <EarningsBreakdownCharts earningsJobs={earningsJobs} feeFallbackPercent={helperFeeFallbackPct} firstPayoutFee={firstPayoutFee} ledger={payoutLedger} salePayouts={salePayouts ?? []} />
-              </Suspense>
+              </Suspense>}
               {/* The ONE entry point to /analytics (Advanced Analytics). A
                   link, not a locked teaser: the page it opens decides
                   server-side whether this helper gets the dashboard or the
@@ -506,7 +513,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
                 <ChevronRight className="h-5 w-5 shrink-0" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true" data-money-chevron="" />
               </ListRow>)}
             </CollapsibleContent>
-          </Collapsible>
+          </Collapsible>}
 
           {/* THE PAYOUT ACCOUNT, the floor of the Earned half once payouts are on (the bank account). Until then this
               block is at the top. Its own bones while Stripe answers, when the last answer said payouts are on. */}

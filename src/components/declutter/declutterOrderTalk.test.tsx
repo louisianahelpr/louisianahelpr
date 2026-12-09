@@ -12,7 +12,7 @@
  *   5. Manager mode: a message the seller's manager wrote says "Dana (helping Kaci)", to the buyer and to the seller.
  *
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |   const orderId = params.get("order_talk"); |   const orderId = params.get("talk");
- * @mutate src/components/declutter/DeclutterOrderTalk.tsx | : side === "buyer" ? tr("cp.ot.msgSeller") : tr("cp.ot.msgBuyer")} | : tr("cp.ot.msgSeller")}
+ * @mutate src/components/declutter/DeclutterOrderTalk.tsx | : side === "buyer" ? tr(free ? "cp.ht.msgGiver" : "cp.ot.msgSeller") : tr(free ? "cp.ot.msgClaimer" : "cp.ot.msgBuyer")} | : tr(free ? "cp.ht.msgGiver" : "cp.ot.msgSeller")}
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx | (m.mine ? tr("cp.ot.you") : theOther) | (m.mine ? theOther : tr("cp.ot.you"))
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx | {labels.data?.get(m.id) ?? (m.mine ? tr("cp.ot.you") | {(m.mine ? tr("cp.ot.you")
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |   const labels = useManagerLabels("order_talk", (talk.data?.messages ?? []).map((m) => m.id)); |   const labels = useManagerLabels("order_talk", []);
@@ -23,7 +23,7 @@
  */
 import { OrderGetHelpNow } from "@/components/jobs/GetHelpNow";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { toast } from "sonner";
@@ -56,11 +56,17 @@ vi.mock("@/components/declutter/OrderTalkStep", () => ({ default: () => null }))
 vi.mock("@/lib/declutter/talkRead", () => ({ markTalkRead: (kind: string, ref: string) => marked(kind, ref) }));
 // Manager labels: the real hook is gated on the switch and reads declutter_manager_message_labels; here, the ids it
 // was asked for and the answer it gives.
-const labelState = vi.hoisted(() => ({ asked: [] as string[], map: new Map<string, string>() }));
+const labelState = vi.hoisted(() => ({ asked: [] as string[], map: new Map<string, string>(), helper: null as string | null, helperSide: null as string | null }));
 vi.mock("@/lib/declutter/managerMode", () => ({
   useManagerLabels: (_kind: string, ids: string[]) => {
     labelState.asked = ids;
     return { data: new Map([...labelState.map].filter(([k]) => ids.includes(k))) };
+  },
+  // FTU-1147: the real hook asks declutter_order_talk_helper for the buyer only; here, the side it was given and the
+  // name it gives back.
+  useOrderTalkHelper: (_orderId: string, side: string | null | undefined) => {
+    labelState.helperSide = side ?? null;
+    return { data: side === "buyer" ? labelState.helper : null };
   },
 }));
 // DB3-4: the order's own cart line (the read the order card makes), for a chat nobody has written in yet.
@@ -215,13 +221,32 @@ describe("D2-1: the paid-order chat", () => {
 
   // Audit 11-10 F390 (banner half): the rules banner took three lines on every open; the inline note above now
   // warns about a phone or email as it is typed, so the banner says the two things in one short line.
-  // @mutate src/lib/i18n/enChatParts.ts | "cp.ot.rule": "Only you two can read this. Keep payment in the app.", | "cp.ot.rule": "Only you and the seller can read this. Keep phone numbers, emails and payment out of the chat.",
+  // DEC-167 (fix queue 12-03 Q3-15): admins read the chat once a problem is reported, so the line says so (still one banner).
+  // @mutate src/lib/i18n/enChatParts.ts | "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.", | "cp.ot.rule": "Only you two can read this. Keep payment in the app.",
   it("the rules banner is one short line: who can read it, and payment stays in the app", async () => {
     renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
     await screen.findByLabelText("Message");
     const rule = document.querySelector("[data-order-talk-rule]");
-    expect(rule?.textContent).toBe("Only you two can read this. Keep payment in the app.");
-    expect((rule?.textContent ?? "").length).toBeLessThan(56);
+    expect(rule?.textContent).toBe("Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.");
+    expect((rule?.textContent ?? "").length).toBeLessThan(104);
+  });
+
+  // FTU-1147 (fix queue 12-03 Q3-15 review): a seller's manager with the messages part reads the chat too.
+  it("FTU-1147: a buyer whose seller has a manager is told who else reads it; none without one", async () => {
+    labelState.helper = "Dana";
+    try {
+      renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
+      await screen.findByLabelText("Message");
+      expect(labelState.helperSide).toBe("buyer");
+      expect(document.querySelector("[data-order-talk-manager]")?.textContent).toBe(" Dana helps the seller and can read it.");
+      expect(document.querySelector("[data-order-talk-rule]")?.parentElement?.textContent).toContain("Keep payment in the app. Dana helps the seller and can read it.");
+    } finally {
+      labelState.helper = null;
+    }
+    cleanup();
+    renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
+    await screen.findByLabelText("Message");
+    expect(document.querySelector("[data-order-talk-manager]")).toBeNull();
   });
 
   // AUD31-13 (audit 2026-10-31): the sheet said only "Message the seller", not which item.

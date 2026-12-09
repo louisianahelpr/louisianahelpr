@@ -97,7 +97,7 @@ export function NoShowDialog({ jobId, job, helperName, onClose, onConfirm, repor
           <p data-testid="no-show-outcome">{noShowRefundLine(refundCents)} {who} gets a strike.</p>
           {/* Audit 11-21 (G16): the sheet told the poster to pick a new date but offered no way to; the date is picked
               AFTER the report, on the reopened job. Say that plainly, and fold the strike policy behind one line. */}
-          <p data-testid="no-show-next">Reporting takes {who === "The Helpr" ? "them" : who} off your job and reopens it. Then pick a new date on the job to hire someone else. Our team is told.</p>
+          <p data-testid="no-show-next">Reporting takes {who === "The Helpr" ? "them" : who} off your job. Next, pick a new date so Helprs can see it again, or cancel and get your money back. Our team is told.</p>
           <details className="text-ds-13">
             <summary className="cursor-pointer min-h-11 py-2 font-semibold text-foreground">How strikes work</summary>
             <p>{NO_SHOW_LADDER_SENTENCE}</p>

@@ -23,6 +23,9 @@ import type { OrderProblem } from "@/lib/declutter/handover";
 
 const state = vi.hoisted(() => ({ problem: null as unknown, added: [] as unknown[][], withdrawn: [] as unknown[], uploaded: [] as string[] }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+// FTU-0819 (fix queue 12-03 Q3-43): a decided refund reads the buyer's refunded amount; none recorded here (the words
+// with the amount are q3-43.test.tsx).
+vi.mock("@/lib/declutter/refundedCents", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/refundedCents")>()), fetchMyRefundedCents: async () => new Map() }));
 vi.mock("@/lib/declutter/handover", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/handover")>()),
   fetchOrderProblem: async () => state.problem,

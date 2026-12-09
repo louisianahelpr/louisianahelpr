@@ -22,13 +22,22 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
+import { newestTriggerText } from "./helpers/migrationTriggers";
 import { PAIR_LABEL_MAX } from "@/components/ui/pairLabel";
 import { ApplyTimeQuestion, canSuggestATime } from "@/components/dashboard/applyConfirmDialog/ApplyTimeQuestion";
 import { ApplicantSuggestedTime } from "@/pages/posts/postedJobs/applicantsPanel/ApplicantSuggestedTime";
 import type { EnrichedJob } from "@/components/dashboard/types";
 
 const read = (p: string) => blankComments(readFileSync(p, "utf8"));
-const MIG = blankSqlComments(readFileSync("supabase/migrations/20261023134752_application_suggests_a_time.sql", "utf8"));
+// The NEWEST definition of each piece (apply_to_job_with_time was restated by JOB-135, 20261208001500).
+const DEFS = effectiveDefs("supabase/migrations");
+const MIG = [
+  ...["apply_to_job_with_time", "accept_application_at_suggested_time", "applications_hire_agrees_to_suggestion"].map(
+    (fn) => blankSqlComments(DEFS.get(fn)?.stmt ?? ""),
+  ),
+  `CREATE TRIGGER trg_applications_hire_agrees_to_suggestion ${newestTriggerText("supabase/migrations", "trg_applications_hire_agrees_to_suggestion")}`,
+].join("\n");
 
 const job = {
   id: "job-1", title: "Mow", description: "", category: "yard_work", budget: 50, date_needed: "2099-01-10",

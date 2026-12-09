@@ -13,7 +13,7 @@
  * @mutate src/components/profile/AvatarCropDialogView.tsx | "Position your photo" | "Position Your Photo"
  * @mutate src/components/PhotoProof.tsx | "After"} photos`} | "After"} Photos`}
  * @mutate src/lib/i18n/enMessages.ts | "msg.editTitle": "Edit message", | "msg.editTitle": "Edit Message",
- * @mutate src/components/profile/earningsTab/InstantPayoutUpgradeSheet.tsx | "Unlock instant cash out" | "Unlock Instant Cash out"
+ * @mutate src/components/admin/AdminApprovalEscalations.tsx | title="Mark this reviewed?" | title="Mark This Reviewed?"
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -25,9 +25,10 @@ import { en } from "@/lib/i18n/en";
  * Every popup or sheet TITLE primitive (lead 2026-10-21: DialogHero, then
  * BrandConfirmDialog, SheetHero, WhatNextSheet, SignOutConfirmDialog and the
  * sheets that take a `title`). Exact: a new primitive with a title prop is
- * added here, and the inventory count below moves with it.
+ * added here, and the inventory count below moves with it. ProUpgradeSheet left the list on 2026-12-07: the
+ * component is deleted (memberships retired, FTU-1376 dropped its last caller, InstantPayoutUpgradeSheet).
  */
-const PRIMITIVES = ["DialogHero", "SheetHero", "BrandConfirmDialog", "WhatNextSheet", "SignOutConfirmDialog", "FilterSheet", "ChoiceSheet", "ProUpgradeSheet"];
+const PRIMITIVES = ["DialogHero", "SheetHero", "BrandConfirmDialog", "WhatNextSheet", "SignOutConfirmDialog", "FilterSheet", "ChoiceSheet"];
 
 const files = execFileSync("git", ["grep", "-lE", `<(${PRIMITIVES.join("|")})`, "--", "src"], { encoding: "utf8" })
   .split("\n").filter((f) => f && /\.tsx$/.test(f) && !/\.test\./.test(f));
@@ -231,7 +232,20 @@ describe("every pop-up title is sentence case", () => {
     // 262 (fix queue 12-3 Q2-05, SHO-444, measured 12-7): train/ftux-1203 reads 260 (with this branch's AdminShopsHide.tsx
     // out of the index the parser read 260, so the train was red by 3); +2 "Show {shop} again?" and "Hide {shop}?"
     // (AdminShopsHide's BrandConfirmDialog, Admin > Shops orders).
-    expect(all.length).toBe(262);
+    // 260 (land #5169, measured 12-7): +1 "Mark this reviewed?" (AdminApprovalEscalations, fix queue 12-3 Q1-01 JOB-566)
+    // and +2 "Refund the buyer?" / "Pay the seller?" (DeclutterFlaggedSalesCard's BrandConfirmDialog branches, Q1-05).
+    // 259 (land #5169, 12-7): -1 "Unlock instant cash out" (InstantPayoutUpgradeSheet and ProUpgradeSheet deleted as
+    // dead files once FTU-1376 took the instant cash-out code off the Money page; knip "Unused files").
+    // 261 (merge main after land #5169 into train/ftux-1203, 12-7): the train's 262 already held the three land #5169
+    // titles above; -1 "Unlock instant cash out" (ProUpgradeSheet and InstantPayoutUpgradeSheet deleted on main).
+    // 263 (land #5187, measured 12-7 on land/fq-1207-1715): +1 "Leave without saving your hours?" (UnsavedHoursGuard's
+    // BrandConfirmDialog, fix queue Q3-34 FTU-0654); +1 DeclutterProblemConfirm's `facts ? TITLES[facts.decision] : ""`
+    // (Q3-37 DEC-576): the reader takes its "" branch as a title; the TITLES words are a map it does not read.
+    // 264 (land #5202, measured 12-7 on land/fq-1207-2312): +1 "Retake your ID photos" (IdentityCheckSheet's SheetHero
+    // ternary gains its retake branch, fix queue Q4-42 FTU-0755: an admin's "retake your ID" sends the member here).
+    // 265 (land #5209, 12-7 on land/fq-1207-0018): +1 "Pay {name} for this job?" (PayStuckHelprButton's
+    // BrandConfirmDialog, jp.adminPayStuck.title, fix queue JOB-563: Admin > Jobs pays the Helpr on a stuck job).
+    expect(all.length).toBe(265);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

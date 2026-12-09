@@ -68,7 +68,7 @@ describe("Q1286: /complete-profile explains a pre-verification wipe", () => {
     result = { data: true, error: null };
     renderIntro();
     expect(await screen.findByText(OWNER_WORDING)).toBeInTheDocument();
-    expect(screen.getByText(/We need a few details before you can use Helpr/)).toBeInTheDocument();
+    expect(screen.getByText(/One quick step and you're done\./)).toBeInTheDocument(); // FTU-0114 (Q3-35): the intro with no name asked
     expect(rpc).toHaveBeenCalledWith("has_pre_verification_wipe");
   });
 
@@ -77,7 +77,7 @@ describe("Q1286: /complete-profile explains a pre-verification wipe", () => {
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByText(OWNER_WORDING)).toBeNull();
-    expect(screen.getByText(/We need a few details before you can use Helpr/)).toBeInTheDocument();
+    expect(screen.getByText(/One quick step and you're done\./)).toBeInTheDocument(); // FTU-0114 (Q3-35): the intro with no name asked
   });
 
   it("before the migration deploys (PGRST202): no line, nothing reported", async () => {
@@ -121,13 +121,13 @@ describe("Q1286: /complete-profile explains a pre-verification wipe", () => {
       readFileSync(join(__dirname, "..", "pages", "auth", "CompleteProfile.tsx"), "utf8"),
     );
     expect(page.length).toBeGreaterThan(10_000);
-    expect(page).toContain("<CompleteProfileIntro />");
+    expect(page).toContain("<CompleteProfileIntro nameShown={nameAsked && !providerGaveName} />");
     expect(page).not.toContain("We need a few details before you can use Helpr");
   });
 });
 
 // @mutate src/pages/auth/completeProfile/CompleteProfileIntro.tsx |       {wiped && ( |       {false && (
 // @mutate src/pages/auth/completeProfile/CompleteProfileIntro.tsx |       return wiped === true; |       return true;
-// @mutate src/pages/auth/CompleteProfile.tsx |             <CompleteProfileIntro /> |             <p>We need a few details before you can use Helpr.</p>
+// @mutate src/pages/auth/CompleteProfile.tsx |             <CompleteProfileIntro nameShown={nameAsked && !providerGaveName} /> |             <p>Neighbors see your name on your posts, listings and messages.</p>
 // @mutate supabase/migrations/20261012170325_pre_verification_wipe_notice.sql |           AND coalesce(w.error, '') NOT LIKE 'wipe failed:%' |           AND true
 // @mutate supabase/migrations/20261012170325_pre_verification_wipe_notice.sql | REVOKE ALL ON FUNCTION public.has_pre_verification_wipe() FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.has_pre_verification_wipe() FROM PUBLIC;

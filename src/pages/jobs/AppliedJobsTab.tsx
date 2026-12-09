@@ -311,7 +311,7 @@ export const AppliedJobsTab = ({
                 Browse open jobs near you and apply — they&apos;ll collect here as you go.
               </p>
               {/* UX-4 (owner 2026-10-29): your Book me link and job alerts, beside Browse. */}
-              <EmptyJobsWaysOut userId={userId} />
+              <EmptyJobsWaysOut userId={userId} onNavigate={navigate} />
             </>
           }
         />

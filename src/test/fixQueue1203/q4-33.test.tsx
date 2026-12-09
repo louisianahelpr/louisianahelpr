@@ -5,7 +5,7 @@
  *
  * @mutate src/components/declutter/SellOneScreen.tsx | onClick={() => setAskStartOver(true)}>{tr("sf.startOver")} | onClick={() => void s.keptWork.finish().then(onStartOver)}>{tr("sf.startOver")}
  * @mutate src/components/declutter/SellOneScreen.tsx |               stays={tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")} |               stays={null}
- * @mutate src/components/declutter/FirstSalePickup.tsx | {tr("sf.fs.defaultsPorch")}</p>} | {tr("sf.fs.defaults")}</p>}
+ * @mutate src/components/declutter/FirstSalePickup.tsx | {tr("sf.fs.settingsAsk")}{" "} | {tr("sf.fs.defaults")}{" "}
  * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.pickup \|\| first.needs?.times)} | hidePickup={!!(first.needs?.pickup && first.needs?.times)}
  * @mutate src/components/declutter/SellOneScreen.tsx | hideHead={!!(first.needs && anyNeeded(first.needs))} | hideHead={false}
  * @mutate src/components/declutter/SellOneScreen.tsx |   const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored; |   const folded = false;
@@ -130,6 +130,7 @@ import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import { newestFunction } from "../helpers/parityReaders";
 import { blankSqlComments } from "../helpers/blankNonCode";
 import { esListingParts } from "@/lib/i18n/esListingParts";
+import { pickCategoryAndCondition } from "../helpers/sellCategoryCondition";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -161,6 +162,7 @@ async function guestFills() {
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
   fireEvent.click(screen.getByRole("button", { name: "Add price" }));
   fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
+  pickCategoryAndCondition();
   await waitFor(() => expect(kept()?.photos.length).toBe(1));
 }
 
@@ -222,7 +224,7 @@ describe("Q4-33: listing an item", () => {
     expect(document.querySelector('[data-settings-row="drops"]')?.textContent).toContain("Price drops start as");
     expect(document.querySelector('[data-settings-row="free"]')?.textContent).toContain("Make it free starts as");
     const defaults = document.querySelector("[data-first-sale-defaults]")?.textContent ?? "";
-    expect(defaults).toBe("Pickup is from your porch. Change your selling settings any time in Declutter settings.");
+    expect(defaults).toBe("Change your selling settings any time in Declutter settings.");
     expect(defaults).not.toMatch(/5%|lowers/);
   });
 
@@ -306,9 +308,11 @@ describe("Q4-33: listing an item", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
     await screen.findByRole("heading", { name: "Create your free account to post" });
     expect(screen.queryByText(enSellForm["sf.sizeProblem"])).toBeNull();
-    // Control: signed in, the size is asked (on this same screen, with the Pickup box).
+    // Control: signed in, the size is asked (on this same screen, with the Pickup box). The writer runs on the kept
+    // photos after sign-up (DEC-322); here it fails, so nothing answered the size.
     cleanup();
     h.user = { id: "u-new" };
+    h.aiFails = true;
     open(GUEST_SELL_RESUME_PATH);
     await screen.findByText("Your listing is here, ready to post.");
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -338,6 +342,7 @@ describe("Q4-33: listing an item", () => {
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
     fireEvent.click(screen.getByRole("button", { name: "Add price" }));
     fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
+    pickCategoryAndCondition();
     fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
     await screen.findByRole("heading", { name: "Create your free account to post" });
     const names = h.events.map((e) => e.event);
@@ -372,6 +377,7 @@ describe("Q4-33: listing an item", () => {
     fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
     fireEvent.click(screen.getByRole("button", { name: "Add size" }));
     fireEvent.click(await screen.findByRole("radio", { name: "Small (fits in a car)" }));
+    pickCategoryAndCondition();
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(h.events.map((e) => e.event)).toContain("declutter_sell_published"), { timeout: 4000 });

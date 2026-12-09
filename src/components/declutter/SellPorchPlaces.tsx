@@ -245,7 +245,8 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
       <p className="text-ds-13 text-muted-foreground">{placesWords(places.length, free, helprOnly, card)}</p>
       {places.length > 0 && <p className="text-ds-13 text-muted-foreground" data-place-days-rule="">{t("lp.pp.daysRule")}</p>}
       {noPlaces && !usualRead.isLoading && !usualRead.isError && !last.isLoading && (
-        <p className="rounded-[14px] border border-border bg-background px-3 py-2.5 text-ds-13 text-foreground" data-pickup-now="">
+        // V-243: a plain grey note; the outlined box read as a text field to type in.
+        <p className="rounded-[14px] bg-muted px-3 py-2.5 text-ds-13 text-foreground" data-pickup-now="">
           {noTimes ? t(lastArea ? "lp.pp.noTimesNext" : "lp.pp.noTimes") : <>
             {lastArea
               ? t("lp.pp.nowLast", { area: lastArea, hours: placeHoursLine(usual, null) })

@@ -39,7 +39,7 @@ export default function HelpEntryPanel({
             <LifeBuoy className="w-4 h-4" aria-hidden="true" />
             {wordInLang("acct.help.getHelpNow", "Get help now")}
           </Button>
-          <p className="text-ds-13 text-muted-foreground">{SUPPORT_REPLY_PROMISE}</p>
+          <p className="text-ds-13 text-muted-foreground">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p>
           {/* FTU-0177 / FTU-0928 / FTU-1541: the Help center's answers, one tap from Help, before writing in. */}
           <Link
             to="/help"

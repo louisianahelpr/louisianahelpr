@@ -26,6 +26,9 @@ export interface SellOneWork {
   aiMemory: AiMemory | null;
   /** The size came from the AI or the seller, so it isn't asked for again. */
   sizeKnown: boolean;
+  /** FTU-0839: the category and condition came from the AI or the seller (absent on work kept before). */
+  categoryKnown?: boolean;
+  conditionKnown?: boolean;
 }
 type SavedSellOne = SavedPhotos & SellOneWork;
 
@@ -59,7 +62,7 @@ export function useSellSaved(
     store,
     userId,
     snapshot: { ...work, photos },
-    watch: [form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, work.sizeKnown, photos],
+    watch: [form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, work.sizeKnown, work.categoryKnown, work.conditionKnown, photos],
     plan: ({ photos: keep, ...rest }) => {
       const empty = keep.length === 0 && !rest.createdId && !rest.form.title.trim() && !rest.form.description.trim() && !rest.form.price.trim();
       return finished.current || empty ? null : { photos: keep, meta: rest };
@@ -93,6 +96,8 @@ export function useSellSaved(
         createdId: draftId,
         aiMemory: saved.aiMemory,
         sizeKnown: saved.sizeKnown,
+        categoryKnown: saved.categoryKnown,
+        conditionKnown: saved.conditionKnown,
         held: back.map((p) => p.file),
       });
     },

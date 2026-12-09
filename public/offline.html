@@ -147,15 +147,30 @@
     (function () {
       var btn = document.getElementById("retry");
       var status = document.getElementById("status");
+      // FTU-1130 (fix queue Q3-34): a Spanish reader (the app's saved "helpr_lang", else a Spanish phone) gets this
+      // page in Spanish, in the app's usted voice.
+      var es = false;
+      try { es = localStorage.getItem("helpr_lang") === "es"; } catch (e) { es = false; }
+      if (!es) { try { es = localStorage.getItem("helpr_lang") !== "en" && /^es/i.test(navigator.language || ""); } catch (e) { es = false; } }
+      var words = es
+        ? { title: "Sin conexi\u00f3n", body: "No tiene conexi\u00f3n. Revise su Wi-Fi o su se\u00f1al y toque Intentar de nuevo. Esta p\u00e1gina se recarga sola cuando vuelva la conexi\u00f3n.", retry: "Intentar de nuevo", still: "Sigue sin conexi\u00f3n. Revise su Wi-Fi o su se\u00f1al e int\u00e9ntelo otra vez.", checking: "Revisando\u2026", tab: "Sin conexi\u00f3n | Louisiana Helpr" }
+        : { title: "No connection", body: "You\u2019re offline. Check your Wi-Fi or signal, then tap Try again. This page reloads by itself when you\u2019re back online.", retry: "Try again", still: "Still offline. Check your Wi-Fi or signal and try again.", checking: "Checking\u2026", tab: "Offline | Louisiana Helpr" };
+      if (es) {
+        document.documentElement.lang = "es";
+        document.title = words.tab;
+        document.querySelector("h1").textContent = words.title;
+        document.querySelector(".container > p:not(.status)").textContent = words.body;
+        btn.textContent = words.retry;
+      }
       btn.addEventListener("click", function () {
         if (navigator.onLine === false) {
-          status.textContent = "Still offline. Check your Wi-Fi or signal and try again.";
+          status.textContent = words.still;
           btn.disabled = true;
           setTimeout(function () { btn.disabled = false; }, 1200);
           return;
         }
         btn.disabled = true;
-        btn.textContent = "Checking…";
+        btn.textContent = words.checking;
         status.textContent = "";
         window.location.reload();
       });

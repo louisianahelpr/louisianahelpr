@@ -5,7 +5,7 @@
  * the Black Friday and Small Business Saturday pages (removed 11-29). #107: the hub's 25 Days card said nothing of when
  * it starts and had no sponsors link. #56: nothing in the hub's main column pointed at Cyber Monday.
  *
- * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |   if (today <= "2026-12-25") return G.giveaways.dayOf(Number(today.slice(8, 10))); |   if (today <= "2026-12-25") return null;
+ * @mutate src/pages/info/giftGuides/GiftGuideGiveawayCard.tsx |   if (today <= "2026-12-25") return G.giveaways.dayOf(Number(today.slice(8, 10))); |   if (today <= "2026-12-25") return null;
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |   const cyberMonday = cm && today <= cm.day ? cm : null; |   const cyberMonday = cm;
  * @mutate src/content/giftGuideDeals.mjs | start ? (start > today ? `Starts ${shortDay(start)}` : "") | start ? `Starts ${shortDay(start)}`
  * @mutate src/lib/guideQa.mjs | ${possessive(d.brand)} ends | ${d.brand}'s ends
@@ -82,7 +82,9 @@ describe("the hub's 25 Days card and Cyber Monday row (audit 11-30 #107, #56)", 
     expect(giveawayDayLine("2026-12-25")).toBe("Day 25 of 25");
     expect(giveawayDayLine("2026-12-26")).toBeNull();
     const landing = blankComments(readFileSync("src/pages/info/giftGuides/GiftGuideLanding.tsx", "utf8"));
-    expect(landing).toContain('<Link to="/gift-guides/25-days-sponsors" className="gg-helpr-link" data-gift-giveaway-sponsors="">');
+    // Fix queue 1203 Q3-11: the card moved to GiftGuideGiveawayCard.tsx; the landing draws it.
+    expect(landing).toContain("<GiveawayCard day={giveawayDay} />");
+    expect(blankComments(readFileSync("src/pages/info/giftGuides/GiftGuideGiveawayCard.tsx", "utf8"))).toContain('<Link to="/gift-guides/25-days-sponsors" className="gg-helpr-link" data-gift-giveaway-sponsors="">');
     // The Cyber Monday row shows through Cyber Monday only.
     expect(landing).toContain("const cyberMonday = cm && today <= cm.day ? cm : null;");
     expect(landing).toContain('className="gg-cm-row" data-gift-cm-row=""');

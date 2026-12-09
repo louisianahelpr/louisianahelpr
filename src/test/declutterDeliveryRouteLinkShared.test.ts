@@ -21,7 +21,10 @@ describe("the delivery task's route link is the shared InlineTextButton (Q2709)"
     const link = tags.find((t) => t.includes("data-task-steps-on-route"));
     expect(link, "the route link is not an InlineTextButton").toBeDefined();
     expect(link!).toMatch(/\bunderline\b/);
-    expect(link!).toContain("Take the photo at this stop on your route");
+    expect(link!).toContain('tr("ddw.v.photoOnRoute")');
+    expect(readFileSync(resolve(__dirname, "..", "..", "src/lib/i18n/enDeclDeliver.ts"), "utf8")).toContain(
+      '"ddw.v.photoOnRoute": "Take the photo at this stop on your route",',
+    );
     expect(src).not.toMatch(/<button\b/);
   });
 });

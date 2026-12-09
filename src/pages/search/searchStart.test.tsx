@@ -138,7 +138,8 @@ describe("search with nothing typed starts somewhere (Q2645)", () => {
     mount("/search");
     const cats = await screen.findByRole("region", { name: "Browse by category" });
     const groups = [...cats.querySelectorAll("[data-category-group]")];
-    expect(groups.map((g) => g.querySelector("h3")?.textContent)).toEqual(["Jobs", "Declutter"]);
+    // V-088 / FTU-0193 (fix queue 12-03): each row says what its chips open, and a third row hires a Helpr.
+    expect(groups.map((g) => g.querySelector("h3")?.textContent)).toEqual(["Jobs people posted", "Used items for sale", "Hire a Helpr"]);
     expect(within(groups[0] as HTMLElement).getByRole("link", { name: "Cleaning" })).toBeInTheDocument();
     expect(within(groups[1] as HTMLElement).getByRole("link", { name: "Furniture" })).toBeInTheDocument();
   });

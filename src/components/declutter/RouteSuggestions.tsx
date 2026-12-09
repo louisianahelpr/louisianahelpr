@@ -13,32 +13,33 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
-import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt";
-import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
+import { useDeliverPayoutOffer } from "./DeliverPayoutPrompt";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { acceptTask, fetchRouteSuggestions, idSheetOpened, type RouteSuggestion } from "@/lib/helprTasks/api";
 import { ErrorState } from "@/components/ui/ErrorState";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeliverFee"; // the delivery Helpr setup-fee words (ddv.q118.fee*)
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclDeliver";
 import { invalidateTasks } from "./useTaskSteps";
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
-import { DELIVERY_ADDRESSES_SHOW } from "@/lib/declutter/deliveryAddressWords";
 
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 function SuggestionRow({ s, onTaken }: { s: RouteSuggestion; onTaken: () => void }) {
   const qc = useQueryClient();
   const { user } = useCurrentUser();
-  const hiredPayout = useHiredPayoutPrompt();
+  // FTU-1271: the prompt is the Deliver tab's (DeliverPayoutPromptHost), so it outlives this row.
+  const hiredPayout = useDeliverPayoutOffer();
   const { feeCents, feeKnown } = useDeliverFirstPayFee();
   const pay = firstDeliveryPay(s.take_home_cents, feeCents);
+  useLanguage();
   const take = useMutation({
     mutationFn: () => acceptTask(s.task_id, s.pickup_slot_start),
     onSuccess: () => {
-      toast(`Added to your route. Pick it up ${when(s.pickup_slot_start)}.`);
+      toast(t("ddw.sug.added", { when: when(s.pickup_slot_start) }));
       invalidateTasks(qc);
       onTaken();
       if (user?.id) void hiredPayout.offer(user.id);
@@ -51,20 +52,20 @@ function SuggestionRow({ s, onTaken }: { s: RouteSuggestion; onTaken: () => void
   return (
     <li className="rounded-2xl border border-border bg-card p-4 space-y-2">
       <p className="text-ds-15 font-semibold leading-snug line-clamp-2" title={s.title}>{s.title}</p>
-      <p className="text-ds-13 text-muted-foreground">Pick up in {s.pickup_area}, drop off near {s.dropoff_area}</p>
+      <p className="text-ds-13 text-muted-foreground">{t("ddw.sug.areas", { from: s.pickup_area, to: s.dropoff_area })}</p>
       <p className="text-ds-15 font-semibold">
-        {feeKnown && <span className="tabular-nums text-[hsl(var(--burnt-sienna))]" data-suggestion-pay="">+{formatPrice(pay.cents)} pay</span>}
-        <span className="font-normal">{feeKnown ? ", about" : "About"} {s.extra_minutes} extra {s.extra_minutes === 1 ? "minute" : "minutes"}</span>
+        {feeKnown && <span className="tabular-nums text-[hsl(var(--burnt-sienna))]" data-suggestion-pay="">{t("ddw.sug.pay", { price: formatPrice(pay.cents) })}</span>}
+        <span className="font-normal">{s.extra_minutes === 1 ? t(feeKnown ? "ddw.sug.extra1" : "ddw.sug.extra1Alone") : t(feeKnown ? "ddw.sug.extraN" : "ddw.sug.extraNAlone", { n: s.extra_minutes })}</span>
       </p>
       {feeKnown && pay.feeTaken && (
         <p className="text-ds-12 text-muted-foreground" data-suggestion-setup-fee="">{t("ddv.q118.feeOpen", { fee: formatPrice(feeCents) })}</p>
       )}
-      <p className="text-ds-13">Pickup {when(s.pickup_slot_start)}</p>
+      <p className="text-ds-13">{t("ddw.sug.pickup", { when: when(s.pickup_slot_start) })}</p>
       <Button type="button" size="sm" className="py-2 text-sm font-semibold tracking-normal shadow-none"
         disabled={take.isPending} onClick={() => take.mutate()}>
-        {take.isPending ? "Adding…" : "Add to my route"}
+        {take.isPending ? t("ddw.sug.adding") : t("ddw.sug.add")}
       </Button>
-      {hiredPayout.open && <HiredPayoutSetupDialog open kind="delivery" onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
+      {hiredPayout.dialog}
     </li>
   );
 }
@@ -77,6 +78,7 @@ function SuggestionRow({ s, onTaken }: { s: RouteSuggestion; onTaken: () => void
  */
 export function RouteSuggestions({ withTaskId }: { withTaskId?: string }) {
   const qc = useQueryClient();
+  useLanguage();
   const q = useQuery({
     queryKey: ["helpr-tasks", "suggest", withTaskId ?? null],
     queryFn: () => fetchRouteSuggestions(withTaskId ?? null),
@@ -92,24 +94,24 @@ export function RouteSuggestions({ withTaskId }: { withTaskId?: string }) {
   const data = q.data;
   if (!data) return withTaskId ? <p className="text-ds-13 text-muted-foreground" role="status">{t("ddv.q4.waysChecking")}</p> : null;
   if (data.reason === "too_many_taken" && !withTaskId) {
-    return <p className="text-ds-13 text-muted-foreground">Pick up one of your deliveries to see more on your way.</p>;
+    return <p className="text-ds-13 text-muted-foreground">{t("ddw.sug.tooMany")}</p>;
   }
   if (data.reason === "too_many_releases") {
-    return <p className="text-ds-13 text-muted-foreground">You backed out of 3 deliveries this week. You can take new ones again in a few days.</p>;
+    return <p className="text-ds-13 text-muted-foreground">{t("ddw.sug.tooManyReleases")}</p>;
   }
   // DEC-205: the toggle the Helpr pressed always answers, even when nothing is on the way.
   if (data.suggestions.length === 0) {
     return withTaskId ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none="">{t("ddv.q4.waysNone")}</p> : null;
   }
   return (
-    <section className="space-y-2" aria-label="On your way">
-      <h3 className="text-ds-15 font-semibold">On your way</h3>
+    <section className="space-y-2" aria-label={t("ddw.sug.title")}>
+      <h3 className="text-ds-15 font-semibold">{t("ddw.sug.title")}</h3>
       <ul className="space-y-2">
         {data.suggestions.map((s) => (
           <SuggestionRow key={s.task_id} s={s} onTaken={() => void qc.invalidateQueries({ queryKey: ["helpr-tasks", "suggest"] })} />
         ))}
       </ul>
-      <p className="text-ds-12 text-muted-foreground">{DELIVERY_ADDRESSES_SHOW}</p>
+      <p className="text-ds-12 text-muted-foreground">{t("ddw.addresses")}</p>
     </section>
   );
 }

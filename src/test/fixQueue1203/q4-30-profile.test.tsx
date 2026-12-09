@@ -3,7 +3,7 @@
  * proof (src/test/pglite/publicProfileReviewSideJobPriceBlocked.pglite.mjs: GREEN applied 3x, RED with
  * NEW_MIGRATION=skip). These tests render the page from the read's new shape and check the newest SQL definition.
  *
- * @mutate src/pages/u/PublicProfilePage.tsx | {[jobCategoryLabel(j.category), j.town, jobPrice(j)].filter(Boolean).join(" · ")} | {[jobCategoryLabel(j.category), j.town, `$${Math.round(Number(j.budget))}`].filter(Boolean).join(" · ")}
+ * @mutate src/pages/u/PublicProfilePage.tsx | paysLabel(jobPrice(j), isMe \|\| j.customer_id != null) | paysLabel(`$${Math.round(Number(j.budget))}`, isMe \|\| j.customer_id != null)
  * @mutate src/pages/u/PublicProfilePage.tsx |       ) : q.data.blocked_by_me ? ( |       ) : false ? (
  * @mutate src/pages/u/PublicProfilePage.tsx |       {posterReviews.length > 0 && ( |       {false && (
  */
@@ -95,9 +95,10 @@ describe("Q4-30 FTU-0199: a job's price on a profile is the one Search shows", (
     const fee = tierFeePercent(undefined, null);
     const want = (j: typeof JOB) => searchJobPrice({ ...j, budget: Number(j.budget) }, "viewer", fee, 0);
     expect(want(stamped)).not.toBe("$120");
-    expect(line("Clean the kitchen")).toBe(`Cleaning · Lafayette · ${want(stamped)}`);
+    // Q3-09 V-180: someone else's job reads "Pays $X", so a newcomer knows they would be paid it.
+    expect(line("Clean the kitchen")).toBe(`Cleaning · Lafayette · Pays ${want(stamped)}`);
     expect(want(plain)).not.toBe("$80");
-    expect(line("Mow the yard")).toMatch(new RegExp(`· ${want(plain)!.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}$`));
+    expect(line("Mow the yard")).toMatch(new RegExp(`· Pays ${want(plain)!.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}$`));
     expect(line("Fix the fence")).toMatch(/· Quote$/);
     expect(line("My own job")).toMatch(/· \$120$/);
   });

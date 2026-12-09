@@ -3,7 +3,7 @@
  *  F2  a problem shows in red under its own field (role=alert, aria-invalid), the page goes to the first one, stale
  *      toasts are cleared, and nothing is saved; a server refusal lands under its field too, never as a toast.
  *  F6  a new shop starts open Monday to Friday 9 to 5, and its parish is picked from the town typed (the full list is
- *      behind "Add other parishes"); the optional business number waits behind "Have a Louisiana business number?".
+ *      behind "Add other parishes"); the optional business number waits behind "Add your Louisiana business number (optional)" (Q3-26 V-469).
  *  F7  the common categories are one tap; "More" opens the full list.
  *  F8  the town placeholder reads "e.g. Broussard".
  *
@@ -54,6 +54,11 @@ vi.mock("@/lib/shops/api", async (orig) => ({
 }));
 
 import ShopEditPage from "@/pages/shops/ShopEditPage";
+
+/** V-464 (fix queue 12-03 Q3-26): with no storefront the days fold to one line; Change shows the day rows. */
+function showDays() {
+  fireEvent.click(screen.getByRole("button", { name: "Change days and hours" }));
+}
 
 function renderForm() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -107,6 +112,7 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
   it("F6: Monday to Friday 9 to 5 is set, and the parish follows the town", async () => {
     renderForm();
     await screen.findByRole("button", { name: "Open my shop" });
+    showDays();
     for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) {
       expect(screen.getByRole("checkbox", { name: day }).getAttribute("aria-checked") ?? screen.getByRole("checkbox", { name: day }).getAttribute("data-state")).toMatch(/true|checked/);
       expect((screen.getByLabelText(`${day} opens`) as HTMLInputElement).value).toBe("09:00");
@@ -123,7 +129,7 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
     renderForm();
     await screen.findByRole("button", { name: "Open my shop" });
     expect(screen.queryByLabelText(/Secretary of State number/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Have a Louisiana business number?" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add your Louisiana business number (optional)" }));
     expect(screen.getByLabelText(/Secretary of State number/)).toBeTruthy();
   });
 
@@ -145,6 +151,8 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
   });
   it("S023: each open day is its name, then one row of two times that share the width (no fixed-width fields)", async () => {
     renderForm();
+    await screen.findByRole("button", { name: "Open my shop" });
+    showDays();
     const days = await screen.findAllByTestId("shop-hours-day");
     expect(days).toHaveLength(7);
     const open = days.filter((d) => d.querySelector('[data-testid="shop-hours-times"]'));
@@ -168,6 +176,8 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
   // S2-042 (Shops audit 2): one tap copies the first open day's hours to the other open days (closed days stay closed).
   it("S2-042: Copy Monday's hours to all open days", async () => {
     renderForm();
+    await screen.findByRole("button", { name: "Open my shop" });
+    showDays();
     const copy = (await screen.findByRole("button", { name: "Copy Monday's hours to all open days" })) as HTMLButtonElement;
     expect(copy.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("Monday opens"), { target: { value: "07:00" } });

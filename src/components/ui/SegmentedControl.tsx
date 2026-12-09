@@ -82,6 +82,9 @@ export interface SegmentedOption<T extends string | number> {
   countLabel?: string;
   /** Accessible name, when the visible label is abbreviated to fit the track. */
   ariaLabel?: string;
+  /** This one option is not open yet: it renders aria-disabled="true" and stays tappable, so the caller can say why
+   *  (FTU-0896: Post a Job's greyed "Get quotes / Coming soon"). */
+  unavailable?: boolean;
 }
 
 export interface SegmentedControlProps<T extends string | number> {
@@ -228,6 +231,7 @@ export function SegmentedControl<T extends string | number>({
                 }
               : {})}
             aria-label={option.ariaLabel}
+            aria-disabled={option.unavailable ? true : undefined}
             disabled={disabled}
             tabIndex={active ? 0 : -1}
             onClick={() => select(option.value)}

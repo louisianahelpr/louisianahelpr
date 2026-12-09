@@ -92,7 +92,7 @@ vi.mock("@/components/sections/SectionScreen", () => ({
     </main>
   ),
 }));
-// The section tabs row is the desktop website's; a phone reaches the lists from "My …" (owner 11-08). Phone by default.
+// The section tabs row shows on the desktop and (V-438) on a phone; a phone also has "My …" (owner 11-08). Phone by default.
 const desktop = vi.hoisted(() => ({ on: false }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => desktop.on }));
 vi.mock("./ShopItemsList", () => ({ default: () => <p>Items list</p> }));
@@ -220,19 +220,19 @@ beforeEach(() => {
 describe("the shop page mounts the order sheet for buyers only", () => {
   it("a buyer of a selling, open shop sees it", async () => {
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
-    expect(await screen.findByRole("heading", { name: "Order" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Your order" })).toBeTruthy();
   });
   it("the owner never does", async () => {
     api.fetchShop.mockResolvedValue(page({ mine: true, owner_id: "u1" }));
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
     expect(await screen.findByText("Items list")).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Order" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Your order" })).toBeNull();
   });
   it("nor anyone while the shop is paused", async () => {
     api.fetchShop.mockResolvedValue(page({ paused: true }));
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
     expect(await screen.findByText("Items list")).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Order" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Your order" })).toBeNull();
   });
 });
 
@@ -534,7 +534,7 @@ describe("/shops/dashboard", () => {
 
   it("a member with no shop is told so", async () => {
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
-    expect(await screen.findByText("You don't have a shop yet.")).toBeTruthy();
+    expect(await screen.findByText("Sell what you make to neighbors near you")).toBeTruthy();
     expect(orders.fetchShopOrders).not.toHaveBeenCalled();
   });
 });
@@ -571,17 +571,19 @@ describe("the handover: the buyer confirms, the shop never finishes its own orde
 
 describe("the dashboard entries", () => {
   // @mutate src/components/sections/SectionTabs.tsx | { value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map | ...tabs.map
-  it("phone: Shops opens on Browse with no tabs row; Orders and Shop are in My Shops, and a list names itself with the way back (the Vinted header, owner 11-08)", async () => {
+  // V-438 (fix queue 12-03): the phone shows the tabs row too, as Jobs and Declutter do (F152/F153, owner 11-09).
+  it("phone: Shops opens on Browse with its tabs row; Orders and Shop are also in My Shops", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
     renderAt("/shops", "/shops", <ShopsPage />);
     const mine = await screen.findByRole("navigation", { name: "My Shops" });
     expect(within(mine).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Orders", "/shops?tab=orders"], ["Shop", "/shops?tab=shop"]]);
-    expect(screen.queryByRole("tablist")).toBeNull();
+    const tabs = await screen.findAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual(["Browse", "Orders", "Shop"]);
+    expect(tabs[0].getAttribute("aria-selected")).toBe("true");
     expect(document.querySelector("[data-section-list-back]")).toBeNull();
     cleanup();
     renderAt("/shops?tab=orders", "/shops", <ShopsPage />);
-    const back = await waitFor(() => { const el = document.querySelector<HTMLElement>("[data-section-list-back]"); if (!el) throw new Error("no back row"); return el; });
-    expect(within(back).getByRole("heading", { level: 2 }).textContent).toBe("Orders");
+    expect((await screen.findByRole("tab", { name: "Orders" })).getAttribute("aria-selected")).toBe("true");
   });
   it("desktop: Shops opens on Browse, leftmost, with one-word tabs (owner, 2026-10-19)", async () => {
     desktop.on = true;

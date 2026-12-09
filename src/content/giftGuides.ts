@@ -23,6 +23,7 @@
 import { inGuideLang } from "./giftGuidesLang";
 import { checkedDays } from "@/lib/pickPriceShown.mjs";
 import codesFile from "@/content/giftGuideCodes.json";
+import type { SponsorGiftType } from "./giftGuideSponsorGiftTypes";
 
 export interface GiftLink {
   label: string;
@@ -299,7 +300,8 @@ const giftGuidesEnglish = {
     "/gift-guides/draw-names": { lead: "make it fun", title: "Secret Santa Name Draw", tint: "oat" },
     "/gift-guides/planner": { lead: "make it fun", title: "Gift Planner", tint: "oat" },
     reveal: { lead: "shh, it's a secret", title: "Your Secret Santa", tint: "oat" },
-    "/holidays": { lead: "lights & events", title: "Louisiana Holiday Hub", tint: "green" },
+    // V-551 (audit 12-3): the h1 says what the page holds (lights and events, not gift guides); the Hub's name stays as the banner's lead.
+    "/holidays": { lead: "Louisiana Holiday Hub", title: "Christmas lights & holiday events", tint: "green" },
     myList: { lead: "your saved gifts", title: "My Wish List", tint: "red" },
     shared: { lead: "shared with you", title: "Wish List", tint: "red" },
   } satisfies Record<string, PageBanner>,
@@ -375,6 +377,10 @@ const giftGuidesEnglish = {
   /** The left menu's group headings (owner 11-21: "guides, deals, free, make it fun should all be their own section"). */
   sideHeads: { guides: "Guides", deals: "Deals", free: "Free printables", louisiana: "Louisiana" },
   sideHolidayHub: "Holiday Hub",
+  /** V-541 (fix queue 12-03 Q3-08): the gray words under Holiday Hub, so a newcomer knows what it is. */
+  sideHolidayHubSub: "Lights and events around Louisiana",
+  /** V-541: a menu number's hover words ("224 gifts"); `gifts` false for printables and deals ("12 items"). */
+  sideCount: (n: number, gifts: boolean) => `${n} ${gifts ? (n === 1 ? "gift" : "gifts") : n === 1 ? "item" : "items"}`,
   /**
    * The phone's head row (owner 2026-11-22: "Remove everything under the holiday gift guides on the phone view ... Only
    * thing that will stay is the 3 line with no circle around it"; later: the heart goes "by the search and icons filter.
@@ -468,8 +474,11 @@ const giftGuidesEnglish = {
   cyberMondayRow: (today: boolean) => (today ? "Cyber Monday deals and codes, today" : "Cyber Monday deals and codes"),
   helpr: {
     title: "No time to wrap?",
-    body: "Hire a local Helpr to wrap your gifts, assemble toys or hang the Christmas lights.",
-    cta: "Post a job",
+    // FTU-1505 (fix queue 1203 Q3-11): says what a Helpr is and what posting costs (the same claim as pub.town.free).
+    // FTU-0905 / FTU-1030 / V-032 (fix queue 1203 Q3-13): the button fills in a gift-wrapping job, so the card offers
+    // wrapping only and the button says so; toys and lights are on the "See holiday jobs" page under it.
+    body: "Hire a local neighbor (a Helpr) to wrap your gifts. Posting is free and you name your price.",
+    cta: "Post a gift-wrapping job",
   },
   myListLabel: "My list",
   myListEmpty: "Tap a heart on any guide or gift to save it here.",
@@ -740,6 +749,93 @@ const giftGuidesEnglish = {
   themeRowHead: "Shop by favorite character",
   /** V-493 (audit 12-3): the themed guides' button back up a long page. */
   backToTop: "Back to top",
+  /**
+   * Fix queue 1203 Q3-11. FTU-0904 / FTU-1497: what Louisiana Helpr is, for a phone visitor who gets no site bar on the
+   * guides (the landing's greeting card, the phone menu sheet and the landing's back arrow). The line after "From
+   * Louisiana Helpr:" is the locked landing subhead word for word (hero.subhead).
+   */
+  greetAbout: "From Louisiana Helpr: Hire help, find work, or buy and sell. One account, real neighbors.",
+  sheetAbout: {
+    title: "Louisiana Helpr",
+    line: "Hire help, find work, or buy and sell. One account, real neighbors.",
+    home: "Home",
+    hire: "Hire help",
+    work: "Find work",
+    declutter: "Buy & sell on Declutter",
+    join: "Join free / Log in",
+    joinSub: "Keep your wish lists on every device",
+  },
+  headBackHome: "Louisiana Helpr home",
+  /** FTU-1505: the "No time to wrap?" card's quiet second link, to the Holiday Hub's jobs page. */
+  helprJobs: "See holiday jobs",
+  /** V-543 / FTU-1504 / FTU-0908: the 25 Days card at the top of the sponsors page says who these businesses are. */
+  sponsorsIntro: "These Louisiana businesses and brands make the 25 Days of Louisiana Giveaways happen. Thank them by shopping local this Christmas.",
+  /** FTU-0908 / V-545: the sponsors page counts sponsors, not gifts. */
+  sponsorCount: (n: number) => `${n} ${n === 1 ? "sponsor" : "sponsors"}`,
+  /** FTU-0908 / V-544: a sponsor row's prize type reads as a prize, not a price. */
+  sponsorPrizeLead: "Giving away: ",
+  /** FTU-0908: a sponsor row with no page of its own says so, so the row doesn't look broken. */
+  sponsorNoSite: "No website yet",
+  /** FTU-1508: under a list someone shared, how to make your own. */
+  sharedOwnHow: "Make your own: tap ♥ on any gift in our guides, then Share.",
+  sharedOwnStart: "Start with gifts for Her",
+  /** FTU-1012: My Wish List shows the gifts saved for other people too. */
+  othersTitle: "Saved for other people",
+  otherRow: (name: string, n: number) => `${name} · ${n} ${n === 1 ? "gift" : "gifts"}`,
+  openPlanner: "Open gift planner",
+  emptyMineOthers: "Nothing saved for you yet. Your gifts for other people are below.",
+  myListsCount: (n: number) => `My lists, ${n} saved`,
+  /** V-526: the gift planner's first screen shows how it works and what a filled-in person looks like. */
+  plannerSteps: ["Add a person", "Set a budget", "Save gifts from the guides and check them off"],
+  plannerExampleTag: "Example",
+  plannerExample: "Mia · budget $50 · 1 of 3 gifts bought",
+  /** V-544 (fix queue 1203 Q3-11): a sponsor row's prize type as the shopper reads it after "Giving away: ". The bare
+   *  "Product" said nothing, so it reads as one of the sponsor's own products. Keyed by the type (giftGuideSponsorGiftTypes.ts). */
+  sponsorPrizeType: {
+    "Gift card": "Gift card",
+    Experience: "Experience",
+    "Photo session": "Photo session",
+    Classes: "Classes",
+    "Wellness sessions": "Wellness sessions",
+    "Gift set": "Gift set",
+    Product: "One of their products",
+  } satisfies Record<SponsorGiftType, string> as Record<string, string>,
+  /** Q4-13 (FTU-0906, FTU-1499): on the heart's "Saved" note, opens Save for someone for the gift just saved. */
+  saveForOther: "Save for someone else",
+  saveForOtherShort: "For someone else",
+  /**
+   * Fix queue 1203 Q4-13 (V-548): a sponsor shown by a person's name (owner 11-19) says what the prize actually is, so
+   * "Giving away: Gift card" next to a name doesn't read like an ad. Keyed by the row's name in 25-days-sponsors.json;
+   * the words come from that row's gift and the lineup's prize (sponsorPage.ts).
+   */
+  sponsorPrizeNamed: {
+    "Tevin Lewis, District 2 Alderman": "A gift card to Shucks",
+  } as Record<string, string>,
+  /**
+   * Fix queue 1203 Q3-02 (V-011, V-024): the line at the top of a guide's list, so a first-time shopper knows who
+   * picked the gifts, where a tap goes and what "~$24" means before scrolling to the bottom. The price part shows only
+   * while a row shows a price; it names the same span of check days as the list's one price note (pricesAsOf).
+   */
+  guideAbout: "Gift ideas picked by Louisiana Helpr. Tap a gift to buy it from the store that sells it.",
+  guidePricesAbout: (first: string, last: string) => `"~$24" means about $24. Prices checked ${checkedDays(first, last, "en-US")}, and the store may change them.`,
+  /**
+   * Fix queue 1203 Q3-11 (V-025): the one line above a guide's list that says what a card's small buttons do. The heart
+   * part always shows; the cart part only when a row has the Amazon cart; the "shop similar" part only when a row has it.
+   */
+  guideIconsHeart: "Tap the heart to save a gift to your list.",
+  guideIconsCart: "The cart icon puts an Amazon gift in your Amazon cart.",
+  guideIconsSimilar: '"shop similar" shows ones like it for less.',
+  /** V-520 (fix queue 1203 Q3-13): on a search page ("Secret Santa gifts under $25") the first price section is a plain
+   *  price band; "Stocking stuffers" made people think they were on the wrong page. */
+  searchStockingSection: "Under $10",
+  /** V-497: on a page whose ceiling sits inside a band (coworkers, under $15) that band ends at the page's ceiling. */
+  priceSectionTo: (lo: number, hi: number) => `$${lo}–$${hi}`,
+  /** V-491 / V-492: the maker's age under a kids gift's name ("Ages 3+", "Ages 6–12"). */
+  kidAgeLine: (min: number, max?: number) => (max === undefined ? `Ages ${min}+` : `Ages ${min}–${max}`),
+  /** Q3-13 review: a maker's age that starts at a part year ("1.5") reads in months: "18 months and up", "3 to 6 months". */
+  kidAgeMonths: (min: number, max?: number) => (max === undefined ? `${min} months and up` : `${min} to ${max} months`),
+  /** Q3-13 review: a part-year start with a whole-year end: "18 months to 5 years". */
+  kidAgeMonthsTo: (minMonths: number, maxYears: number) => `${minMonths} months to ${maxYears} years`,
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

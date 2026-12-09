@@ -145,8 +145,8 @@ export const enShopsBrowse = {
   "shb.dash.reason": "Reason for the buyer (optional)",
   "shb.dash.reasonExample": "Booked up that day",
   "shb.dash.noShop": "You don't have a shop yet.",
-  "shb.dash.noShopBody": "Open a free shop for your business or the things you make. Its orders show here.",
-  "shb.dash.noShopShort": "Open a free shop and its orders show here.",
+  "shb.dash.noShopBody": "Once you open, orders from buyers will show up here.",
+  "shb.dash.noShopShort": "Sell what you make to neighbors near you. Once you open, your orders show up here.",
   "shb.dash.toSettings": "Shop settings",
   "shb.set.handover": "Pickup and delivery",
   "shb.set.handoverSub": "Buyers pick up from you unless you change it.",
@@ -551,6 +551,48 @@ export const enShopsBrowse = {
   "shb.flyer.search": "Or search \"{name}\" in the app",
   "shb.soon.browseJobs": "Browse Jobs",
   "shb.soon.browseDeclutter": "Browse Declutter",
+  // Fix queue 12-03 Q3-26 (V-458, V-461): the no-shop dashboard is a short welcome that says what, what it costs and how.
+  "shb.dash.welcomeTitle": "Sell what you make to neighbors near you",
+  "shb.dash.welcomeWhat": "Cakes, crafts, plants, gifts: anything you make or sell locally.",
+  "shb.dash.welcomeFree": "Free to open. Payouts start with your first sale.",
+  "shb.dash.welcomeHow": "Buyers order and message you in the app. You choose pickup or delivery.",
+  // FTU-0884, FTU-1593, FTU-0889: a guest on a shared shop link while ordering isn't open to everyone yet.
+  "shb.pub.join": "Join Louisiana Helpr free",
+  "shb.pub.whatIsBefore": "On",
+  "shb.pub.whatIsAfter": "you can hire help, find work, or buy and sell. One account, real neighbors.",
+  "shb.edit.services": "Book you for a service, like cleaning or yard work",
+  "shb.edit.servicesHint": "They tell you what they need and you send a price. It goes with the custom box above, so both turn on or off together.",
+  // Fix queue 12-03 Q3-26 review (V-458, V-461): the welcome's fee and payout lines, true to shop_complete_handover. The
+  // shop keeps its full price (the buyer pays the service fee, S3-F2); the one-time setup fee line shows only when it
+  // will really be taken (declutter_setup_fee_from_payout_cents); a shop that cancels an accepted order owes its card fee.
+  // The words name no fee (membersSeeNoFeeWords, owner 2026-10-25: Shops has no service-fee exception); the card cost
+  // is said as the shop's cancel notices say it (sho.refund.shopFee).
+  "shb.dash.welcomeKeep": "Free to open, and you keep the full price you set.",
+  "shb.dash.welcomeSetupFee": "A one-time {fee} setup fee comes out of your first payout.",
+  "shb.dash.welcomeCardFee": "If you cancel an order after you accept it, the card cost comes out of your next payout.",
+  "shb.dash.welcomePaid": "We send your money to your bank after the buyer gets their order. You set up payouts once in Settings.",
+  "shb.dash.welcomePaidPaused": "We send your money to your bank after the buyer gets their order. Payout setup is paused for now, and we'll let you know when it's back.",
+  // Q3-26 review (V-466): the custom box's hint names services, so a cleaner sees how a job with no set price sells.
+  "shb.edit.quotesServicesHint": "Buyers tell you what they need, like a house cleaning or a yard job, and you send a price. You choose how they pay on your Shop tab.",
+  // Q3-47 (V-437): the one line under the Shops title on Browse.
+  "shb.subtitle": "Order ahead from Louisiana makers and small businesses near you.",
+  // Q3-47 (V-445): a dead shop link; a visitor whose button goes to Declutter is not told to find another shop.
+  "shb.un.bodyGuest": "The shop may have closed, or the link may be wrong.",
+  "shb.un.pageTitle": "Shop not found",
+  // Q3-47 (V-451): the item card's button adds the item to the one order below.
+  "shb.items.addToOrder": "Add to order",
+  "shb.items.addToOrderAria": "Add {title} to your order",
+  // Q3-47 (V-449, V-450): the pickup box on the order form.
+  "shb.hand.head": "Pickup and buyer protection",
+  "shb.hand.spot": "Pickup spot: {area}. You'll see the exact address on your order once the shop accepts.",
+  "shb.hand.spotNoArea": "You'll see the exact pickup address on your order once the shop accepts.",
+  "shb.hand.in_person": "Pick up from the shop on the day you chose. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours and the shop isn't paid while we sort it out.",
+  "shb.hand.porch": "The shop leaves your order out and sends you a photo. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours of the photo (or of the start of your day, if that's later) and the shop isn't paid while we sort it out.",
+  // SHO-004 (12-07): any Shops call refused while Shops is off for the member (feature_disabled).
+  "shb.err.featurePaused": "Shops is paused for now. Orders you already have still finish.",
+  // V-438: the Shops tabs on a phone and on the desktop.
+  "shb.tab.myOrders": "My orders",
+  "shb.tab.myShop": "My shop",
 } as const;
 
 addEnglish(enShopsBrowse);

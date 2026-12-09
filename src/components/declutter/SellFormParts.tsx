@@ -3,8 +3,9 @@
  * screen (SellOneScreen, owner 2026-10-29: "ai should always be doing most of the work for declutter listing").
  * Presentational only: the state and server calls are useSellFlowState's.
  */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CARD_FIELD_CLS } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -47,6 +48,11 @@ export function SellYouGet({ priceCents }: { priceCents: number }) {
       <span className="font-bold text-[hsl(var(--burnt-sienna))]">{formatPrice(priceCents)}</span>
     </p>
   );
+}
+
+/** FTU-0845 / V-226 / FTU-1241: free to list, the seller keeps the whole price, and how and when the money comes. No fee named. */
+export function SellHowPaid() {
+  return <p className="text-ds-13 text-muted-foreground" data-sell-how-paid="">{t("sf.howPaid")}</p>;
 }
 
 /** The big price box with its $1 steppers. */
@@ -190,11 +196,20 @@ export function SellWaysFields({ s }: { s: SellFlow }) {
 /** The four statements above ONE checkbox (row 54; owner 2026-10-28 and 2026-10-30; attestItem records all four). */
 export function SellTaxBox({ s }: { s: SellFlow }) {
   const { attested, setAttested, form } = s;
+  // V-229 (audit 12-03): opening with the sales-tax sentence made a one-lamp seller wonder if they owed tax. It waits
+  // behind "Why we ask"; the statements and the one checkbox are unchanged (attestItem records them).
+  const [why, setWhy] = useState(false);
   return (
     <div className="space-y-3 rounded-[20px] border border-border bg-card p-4" aria-labelledby="sell-tax-head" data-sell-tax="">
       <h3 id="sell-tax-head" className="text-ds-15 font-semibold text-foreground">{t("sf.taxHead")}</h3>
-      {!form.free && <p className="text-ds-13 text-muted-foreground">{t("sf.taxLine")}</p>}
       <TaxStatementsCheck id="sell-tax" checked={attested} onChange={setAttested} free={form.free} />
+      {!form.free && (
+        <div className="space-y-1">
+          <Button type="button" variant="link" size="inlineTap" className="text-ds-13 font-medium" aria-expanded={why} aria-controls="sell-tax-why"
+            data-sell-tax-why="" onClick={() => setWhy((v) => !v)}>{t("sf.taxWhy")}</Button>
+          {why && <p id="sell-tax-why" className="text-ds-13 text-muted-foreground">{t("sf.taxLine")}</p>}
+        </div>
+      )}
     </div>
   );
 }

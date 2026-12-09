@@ -6,7 +6,7 @@
  * - JOB-202 / FTU-0316: a Helpr whose only application was not picked sees it under All (no "No jobs yet"), and a
  *   /jobs?job=<id> link to it lands on All with that card named for the reveal.
  *
- * @mutate src/components/job-card/ActivityEmptyState.tsx | {!isPosted && isLiveEmpty && userId && <EmptyJobsWaysOut userId={userId} />} | {null}
+ * @mutate src/components/job-card/ActivityEmptyState.tsx | {!isPosted && isLiveEmpty && userId && <EmptyJobsWaysOut userId={userId} onNavigate={onNavigate} />} | {null}
  * @mutate src/components/job-card/JobListPage.tsx |               userId={user?.id} |               userId={undefined}
  * @mutate src/components/job-card/activityFilters.ts | (F260: what Needs you counts, All shows; it still does.)\n      else if (statusFilter === "all") statusMatch = true; | (F260)\n      else if (statusFilter === "all") statusMatch = workingChip(a) !== null;
  */
@@ -92,7 +92,7 @@ describe("JOB-217 / FTU-0319: the real empty Working tab offers the other ways t
     h.apps = [];
     h.share.mockClear(); h.notify.mockClear();
     renderWorking();
-    expect(await screen.findByText("No jobs yet")).toBeInTheDocument();
+    expect(await screen.findByText("You haven't applied to any jobs yet")).toBeInTheDocument(); // V-136 (Q3-30)
     expect(screen.queryByTestId("applied-tab")).toBeNull(); // the page draws ActivityEmptyState, never AppliedJobsTab
     expect(screen.getByRole("button", { name: "Browse jobs" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Share your page" }));
@@ -128,7 +128,7 @@ describe("JOB-202 / FTU-0316: a closed application stays on the real Working pag
     h.tabProps = [];
     renderWorking();
     expect((await screen.findByTestId("applied-tab")).textContent).toBe("app-rejected");
-    expect(screen.queryByText("No jobs yet")).toBeNull();
+    expect(screen.queryByText("You haven't applied to any jobs yet")).toBeNull(); // V-136 (Q3-30)
     expect(h.tabProps[h.tabProps.length - 1].groupByStatus).toBe(true);
   });
 

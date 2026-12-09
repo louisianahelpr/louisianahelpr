@@ -34,6 +34,9 @@ const MAP: Record<string, { label: string; color: string; bg: string }> = {
   // recipient ever claimed it, so a sender couldn't tell a lost email from a gift waiting to be spent.
   sentUnclaimed: { label: "Not claimed yet", ...MONEY },
   sentClaimed: { label: "Claimed", ...MONEY },
+  // V-345: derived by CreditCard for a checkout that closed unpaid (status 'expired', payment 'abandoned'). Nothing was
+  // charged, so it never reads "Expired" beside "Never expires".
+  unpaid: { label: "Not paid", ...MUTED },
 };
 
 // An unrecognised status used to fall back to `available` — the most permissive

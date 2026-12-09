@@ -28,6 +28,7 @@ import { track } from "@/lib/analytics";
 import type { GuideOrder } from "@/content/giftGuideEarnOrder";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
 import { BUDGETS, BUDGET_MIN_PICKS, GiftGuideView, sectionLabel, sectionNav } from "./giftGuides/GiftGuideView";
+import { guideCountWords } from "./giftGuides/guideItemCount";
 import { showsPrice } from "@/components/giftGuides/PickPrice";
 import { GiftGuidesSidebar } from "./giftGuides/GiftGuidesSidebar";
 import { GuidesDisclosure } from "./giftGuides/GuidesDisclosure";
@@ -357,7 +358,8 @@ export default function GiftGuides() {
   const clearKids = () => setKidsSel(() => NO_KIDS_SELECTION);
   // Audit 11-30 #58: with a Kids chip on, the count row says how many of the guide's gifts show ("134 of 278 gifts").
   const kidsChipsOn = kidsSel.ages.length + kidsSel.prices.length + kidsSel.genders.length > 0;
-  const needsTags = kidsPage || Boolean(sm && search && sm.searchNeedsTags(search));
+  // V-491 / V-492: a search page drawing on Kids ("Arts and crafts gifts for kids") loads the tags too, for each card's age line.
+  const needsTags = kidsPage || Boolean(sm && search && (sm.searchNeedsTags(search) || search.guides.includes("kids")));
   useEffect(() => {
     if (!needsTags || kidTags) return;
     let live = true;
@@ -520,7 +522,7 @@ export default function GiftGuides() {
               {countRow && guide && (
                 <div className="gg-countrow" data-gift-countrow="">
                   <div className="gg-countrow-left">
-                    {picksReady(guide.slug) && guide.picks.length > 0 && <p className="gg-itemcount" data-gift-item-count="">{kidsTools && kidsChipsOn ? G.filterShown(kidsTools.shown.count, kidsTools.shown.total) : G.itemCount(guide.picks.length)}</p>}
+                    {picksReady(guide.slug) && guide.picks.length > 0 && <p className="gg-itemcount" data-gift-item-count="">{kidsTools && kidsChipsOn ? G.filterShown(kidsTools.shown.count, kidsTools.shown.total) : guideCountWords(guide.slug, guide.picks.length)}</p>}
                   </div>
                   {tools}
                 </div>
@@ -540,7 +542,7 @@ export default function GiftGuides() {
             disclosures at the very bottom. From 768px the CSS grid puts the menu on the left (GIFT_GUIDES_CSS). */}
         <div className="gg-layout">
           <div className="gg-main">
-            {deals ? <LazyDeals key={deals.id} day={deals} /> : guide ? (search && sm?.searchNeedsTags(search) && !kidTags ? <p className="gg-soon" role="status">{WISH.loading}</p> : <>{guide.slug === SAMS_BF_SLUG && <SamsJoinCard />}<GiftGuideView guide={guide} order={sortOrder} hideCount={countRow} filter={headerFilter} />{sm && <sm.GuideSearchLinks slug={guide.slug} />}</>)
+            {deals ? <LazyDeals key={deals.id} day={deals} /> : guide ? (search && sm?.searchNeedsTags(search) && !kidTags ? <p className="gg-soon" role="status">{WISH.loading}</p> : <>{guide.slug === SAMS_BF_SLUG && <SamsJoinCard />}<GiftGuideView guide={guide} order={sortOrder} hideCount={countRow} filter={headerFilter} ageTags={needsTags ? kidTags : null} />{sm && <sm.GuideSearchLinks slug={guide.slug} />}</>)
               : searchSlug ? (searchMod === "failed" ? <p className="gg-soon" role="alert">{G.picksFailed}</p> : <p className="gg-soon" role="status">{WISH.loading}</p>) : shared ? <LazySharedList code={code} /> : myList ? <LazyMyList /> : <GiftGuideLanding />}
           </div>
           {/* A shared list marks nothing current either (holiday audit 1121: it marked "All guides"). */}

@@ -52,7 +52,7 @@ vi.mock("@/components/landing/useSectionsOpen", async (importOriginal) => {
 });
 
 import HeroSection from "@/components/landing/HeroSection";
-import { LANDING_CARD_KEYS, SectionsShowcase, onTheWayLine } from "@/components/landing/SectionsShowcase";
+import { LANDING_CARD_KEYS, SectionsShowcase } from "@/components/landing/SectionsShowcase";
 import { SECTIONS } from "@/components/sections/sectionsConfig";
 import { SoonPill } from "@/components/sections/SoonPill";
 
@@ -78,12 +78,12 @@ describe("the landing says what is open today", () => {
   // Declutter card while the answer loaded, then jumped. While pending there is NO Coming soon badge; links still fail
   // closed (only Jobs, which has no switch).
   // D005 (landing design audit 11-10) + the owner's preview tweak 3: "Four ways" was 1,245px tall at 375, ~465px of it
-  // two Coming soon cards. The cards are the open pair (LANDING_CARD_KEYS: Jobs, Declutter), and the sections still on
-  // the way are ONE line: "Shops and Homes are on the way."
+  // two Coming soon cards. The cards are the open pair (LANDING_CARD_KEYS: Jobs, Declutter). The sections still on the
+  // way were ONE line, "Shops and Homes are on the way."; owner 12-7 (exec review H3, "Remove the line"): no line at all.
   // @mutate src/components/landing/SectionsShowcase.tsx |     const badged = soon && !pending; |     const badged = soon;
   // @mutate src/components/landing/SectionsShowcase.tsx |   const pending = open === null; |   const pending = false;
   // @mutate src/components/landing/SectionsShowcase.tsx | export const LANDING_CARD_KEYS: readonly SectionKey[] = ["jobs", "declutter"]; | export const LANDING_CARD_KEYS: readonly SectionKey[] = ["jobs", "declutter", "shops", "rentals"];
-  // @mutate src/components/landing/SectionsShowcase.tsx |         {later.length > 0 && ( |         {false && (
+  // @mutate src/components/landing/SectionsShowcase.tsx |           {cards}\n        </ul>\n |           {cards}\n        </ul>\n        <p data-testid="landing-sections-later">Shops and Homes are on the way.</p>\n
   it("while pending: no Coming soon badge yet, no card dimmed, two cards in one row, no card links (polish audit 11-27 #16)", () => {
     const { container, unmount } = renderSections(null);
     const cards = [...container.querySelectorAll<HTMLElement>("[data-section]")];
@@ -94,12 +94,13 @@ describe("the landing says what is open today", () => {
     for (const c of cards) expect(c.style.opacity, c.dataset.section).toBe("");
     // Polish audit 11-27 #16: the cards carry no links (Browse jobs / Shop Declutter sit under their own sections).
     expect(container.querySelector('[data-section] a')).toBeNull();
-    // The rest are one line, never a card each.
-    expect(screen.getByTestId("landing-sections-later").textContent).toBe("Shops and Homes are on the way.");
+    // The rest are neither a card each nor a line (owner 12-7, H3).
+    expect(screen.queryByTestId("landing-sections-later")).toBeNull();
+    expect(container.textContent).not.toMatch(/on the way|Shops|Homes/);
     unmount();
   });
 
-  it("settled with nothing open: Declutter's card is badged and dimmed with no link; Shops and Homes are the one line", () => {
+  it("settled with nothing open: Declutter's card is badged and dimmed with no link; Shops and Homes are not named", () => {
     const { container, unmount } = renderSections(new Set());
     const cards = [...container.querySelectorAll<HTMLElement>("[data-section]")];
     expect(cards.map((c) => c.dataset.section)).toEqual([...LANDING_CARD_KEYS]);
@@ -112,25 +113,26 @@ describe("the landing says what is open today", () => {
     for (const s of SECTIONS.filter((x) => !LANDING_CARD_KEYS.includes(x.key))) {
       expect(container.querySelector(`[data-section="${s.key}"]`), s.key).toBeNull();
     }
-    expect(screen.getByTestId("landing-sections-later").textContent).toBe("Shops and Homes are on the way.");
+    expect(screen.queryByTestId("landing-sections-later")).toBeNull();
+    expect(container.textContent).not.toMatch(/on the way|Shops|Homes/);
     unmount();
   });
 
-  it("a section that opens loses its badge (no link: polish audit 11-27 #16); an opened Shops leaves the line", () => {
+  it("a section that opens loses its badge (no browse link: polish audit 11-27 #16; its one start link: FTU-0030); no on-the-way line in any state (owner 12-7)", () => {
     const { container, unmount } = renderSections(new Set(["declutter"]));
     const declutter = container.querySelector('[data-section="declutter"]') as HTMLElement;
     expect(within(declutter).queryByText("Coming soon")).toBeNull();
     expect(declutter.style.opacity).toBe("");
-    expect(declutter.querySelector("a")).toBeNull();
+    // Fix queue 1203 FTU-0030 (Q3-04): an open card carries ONE quiet start link ("Sell an item"), never a browse link.
+    expect([...declutter.querySelectorAll("a")].map((a) => a.dataset.testid)).toEqual(["landing-start-declutter"]);
     expect(screen.queryByText("Coming soon")).toBeNull();
     unmount();
     const r = renderSections(new Set(["declutter", "shops"]));
-    expect(screen.getByTestId("landing-sections-later").textContent).toBe("Homes is on the way.");
+    expect(r.container.textContent).not.toMatch(/on the way|Homes/);
     r.unmount();
     const all = renderSections(new Set(["declutter", "shops", "rentals"]));
     expect(screen.queryByTestId("landing-sections-later")).toBeNull();
     all.unmount();
-    expect(onTheWayLine(["Shops", "Homes"])).toBe("Shops and Homes are on the way.");
   });
 
   it("every section open: no Coming soon badge at all", () => {

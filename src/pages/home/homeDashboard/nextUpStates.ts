@@ -3,6 +3,8 @@ import { postedActivityBucket, appliedActivityBucket, jobIsOverdue, jobIsUnfunde
 import { posterStatusLine, helperStatusLine } from "@/components/job-card/jobStatusLine";
 import { jobProgress, type JobProgressState } from "@/components/tracker/jobProgressState";
 import { continueDayAhead, continueDayNextStep, continueDayWords, type ContinueDay } from "@/lib/continueDayWords";
+import "@/lib/i18n/enHome";
+import { t } from "@/lib/i18n/language";
 
 /** The active continue days of the member's jobs under way, by job id (useContinueDays). */
 export type ContinueDays = Readonly<Record<string, ContinueDay>>;
@@ -22,8 +24,10 @@ export interface LiveNow {
   side: string;
   /** The job card's own sentence for this moment ("Finish and mark it done", "Your Helpr is working"). */
   detail: string;
-  /** When the Helpr arrived, if the row says so: the card's "Started 2:04 PM". */
+  /** FTU-1732 (fix queue 12-03 Q3-22): the tracker's latest stamp, arrived else on the way. "I'm on my way" is not
+   *  work starting, so it reads "On the way since 7:30 AM", then "Arrived 7:32 AM" (never "Started"). */
   startedAt: string | null;
+  arrived?: boolean;
   /** THE one tracker's state for this job (owner, 2026-10-21), from the same rules as every card. */
   progress: JobProgressState;
 }
@@ -53,10 +57,11 @@ export function deriveLiveNow(postedJobs: readonly Job[], appliedApps: readonly 
       id: `lp-${j.id}`,
       jobId: j.id,
       title: j.title,
-      side: "You hired",
+      side: t("home.role.posted"),
       detail: continueDayWords(continueDays[j.id], { side: "poster", otherFirst: firstOf(hiredName(j, helperNames)) })
         ?? posterStatusLine(j, 0, new Date(), undefined, false, hiredName(j, helperNames)).detail,
-      startedAt: j.helper_arrived_at ?? null,
+      startedAt: j.helper_arrived_at ?? j.helper_on_the_way_at ?? null,
+      arrived: !!j.helper_arrived_at,
       progress: jobProgress(j, { viewer: "poster", otherFirst: firstOf(hiredName(j, helperNames)), continueDay: continueDays[j.id] }),
       sort: started(j),
     })),
@@ -66,16 +71,17 @@ export function deriveLiveNow(postedJobs: readonly Job[], appliedApps: readonly 
         id: `la-${a.id}`,
         jobId: a.job!.id,
         title: a.job!.title,
-        side: "You're working",
+        side: t("home.role.working"),
         detail: continueDayWords(continueDays[a.job!.id], { side: "helpr", otherFirst: firstOf(a.posterName ?? null) }) ?? helperStatusLine(a).detail,
-        startedAt: a.job!.helper_arrived_at ?? null,
+        startedAt: a.job!.helper_arrived_at ?? a.job!.helper_on_the_way_at ?? null,
+        arrived: !!a.job!.helper_arrived_at,
         progress: jobProgress(a.job!, { viewer: "helpr", otherFirst: (a.posterName ?? "").split(" ")[0] || null, continueDay: continueDays[a.job!.id] }),
         sort: started(a.job!),
       })),
   ].sort((x, y) => (y.sort > x.sort ? 1 : y.sort < x.sort ? -1 : 0));
   if (!candidates.length) return null;
   const c = candidates[0];
-  return { id: c.id, jobId: c.jobId, title: c.title, side: c.side, detail: c.detail, startedAt: c.startedAt, progress: c.progress };
+  return { id: c.id, jobId: c.jobId, title: c.title, side: c.side, detail: c.detail, startedAt: c.startedAt, arrived: c.arrived, progress: c.progress };
 }
 
 export interface Waiting {
@@ -110,7 +116,7 @@ export function deriveWaiting(
   const continuing = (jobId: string, side: "poster" | "helpr", other: string | null, title: string, id: string): Waiting | null => {
     const step = continueDayNextStep(continueDays[jobId], { side, otherFirst: other });
     if (!step || step.who === "you") return null;
-    return { id, jobId, label: step.who === "them" ? `Waiting on ${other ?? (side === "poster" ? "your Helpr" : "a reply")}` : "Continuing another day",
+    return { id, jobId, label: step.who === "them" ? (other ? t("home.wait.on", { name: other }) : side === "poster" ? t("home.wait.on", { name: t("home.wait.yourHelpr") }) : t("home.wait.reply")) : t("home.wait.continuing"),
       title, detail: continueDayWords(continueDays[jobId], { side, otherFirst: other })! };
   };
   for (const a of appliedApps) {
@@ -125,8 +131,8 @@ export function deriveWaiting(
     return {
       id: `wa-${a.id}`,
       jobId: a.job.id,
-      label: who ? `Waiting on ${who}` : "Waiting on a reply",
-      title: `You applied · ${a.job.title}`,
+      label: who ? t("home.wait.on", { name: who }) : t("home.wait.reply"),
+      title: t("home.wait.youApplied", { title: a.job.title }),
       detail: helperStatusLine(a).detail,
     };
   }
@@ -143,7 +149,7 @@ export function deriveWaiting(
     return {
       id: `wp-${j.id}`,
       jobId: j.id,
-      label: j.helper_id ? `Waiting on ${firstOf(hiredName(j, helperNames)) ?? "your Helpr"}` : "Waiting on Helprs",
+      label: j.helper_id ? t("home.wait.on", { name: firstOf(hiredName(j, helperNames)) ?? t("home.wait.yourHelpr") }) : t("home.wait.helprs"),
       title: j.title,
       detail: posterStatusLine(j, n, new Date(), undefined, false, hiredName(j, helperNames)).detail,
     };

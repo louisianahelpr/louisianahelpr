@@ -4,8 +4,8 @@
  * @mutate src/lib/sponsor/dates.ts |     while (liveDay < lastDay && nowMs >= giveawayDayClosesUtc(liveDay)) liveDay++; |     liveDay = Math.min(lastDay, firstDay + Math.floor((nowMs - start) / 86_400_000));
  * @mutate supabase/functions/_shared/giveawayClock.ts | const SPONSOR_DAY_CLOSES_AT_HOUR = 19; | const SPONSOR_DAY_CLOSES_AT_HOUR = 24;
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |       {share && <GiftGuideShare | {<GiftGuideShare
- * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       {giveawayDay && (\n      <aside | {(\n      <aside
- * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |     while (day < 25 && nowMs >= giveawayDayClosesUtc(day)) day++; |     while (false) day++;
+ * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       {giveawayDay && (\n      <GiveawayCard | {(\n      <GiveawayCard
+ * @mutate src/pages/info/giftGuides/GiftGuideGiveawayCard.tsx |     while (day < 25 && nowMs >= giveawayDayClosesUtc(day)) day++; |     while (false) day++;
  * @mutate src/pages/info/giftGuides/GiftGuideThemeRow.tsx | <GiftGuideTile key={g.slug} g={g} label={g.title} | <GiftGuideTile key={g.slug} g={g}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-themes-row .gg-name{height:2.6em;overflow:hidden} | .gg-themes-row .gg-name{}
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |  data-gift-theme={isThemeGuide(guide.slug) ? "" : undefined}> | >
@@ -89,9 +89,10 @@ describe("Q4-39: gift guides", () => {
     expect(giveawayDayLine("2026-11-30", la(1, 0) - 3_600_000)).toBe(G.giveaways.startsTomorrow);
     expect(giveawayDayLine("2026-12-25", la(25, 18, 59))).toBe(G.giveaways.dayOf(25));
     expect(giveawayDayLine("2026-12-25", la(25, 19, 0))).toBeNull();
+    // Fix queue 1203 Q3-11: the card itself moved to GiftGuideGiveawayCard.tsx (the sponsors page draws it too).
     const landing = read("src/pages/info/giftGuides/GiftGuideLanding.tsx");
-    expect(landing).toMatch(/\{giveawayDay && \(\s*<aside className="gg-helpr" aria-label=\{G\.giveaways\.title\}/);
-    expect(landing).toContain("{G.giveaways.notFacebook}");
+    expect(landing).toMatch(/\{giveawayDay && \(\s*<GiveawayCard day=\{giveawayDay\} \/>/);
+    expect(read("src/pages/info/giftGuides/GiftGuideGiveawayCard.tsx")).toContain("{G.giveaways.notFacebook}");
     expect(landing).toContain("giveawayDayLine(today, Date.now())");
   });
 

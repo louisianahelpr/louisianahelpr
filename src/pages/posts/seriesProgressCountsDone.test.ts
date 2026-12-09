@@ -5,7 +5,7 @@
  *
  * @mutate src/pages/posts/SeriesStrip.tsx |   return done > 0 ? `${Math.min(done, total)} of ${total} done` : `${total} visit${total === 1 ? "" : "s"}`; |   return `${done}/${total} visits`;
  * @mutate src/pages/posts/SeriesStrip.tsx |         .eq("status", "completed"); |         ;
- * @mutate src/pages/posts/SeriesStrip.tsx | {" · "}{seriesProgress(doneCount ?? 0, total)} | {" · "}{seriesProgress(createdVisits, total)}
+ * @mutate src/pages/posts/SeriesStrip.tsx | · {seriesProgress(doneCount ?? 0, total)} | · {seriesProgress(createdVisits, total)}
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

@@ -27,6 +27,7 @@ import {
 } from "./helpCenter/helpCenterContent";
 import { formatFeeLabel, useOnboardingFeeCents } from "@/hooks/useOnboardingFee";
 import { helpSearchTerms } from "./helpCenter/helpSearchWords";
+import { useHelpAnswerLinks } from "./helpCenter/helpAnswerLinks";
 // Audit 11-30 High #1: /help was 100% English in Spanish. The page's own words go through wl() (enFrontDoor.ts /
 // esFrontDoor.ts); the questions, answers and common problems come from helpCenterContentEs.ts, fetched only for a
 // Spanish reader (an English reader downloads none of it).
@@ -96,6 +97,10 @@ function useHelpEs(): HelpEs | null {
 // stayed collapsed even when the browser scrolled to it: the reader landed on
 // a closed row with the answer still hidden. `useHashTarget` below is what
 // makes the anchor do what the id promises.
+/** V-640/FTU-0919 (first-time audit 12-3): the two lines under the title that say what Louisiana Helpr is. */
+export const HELP_INTRO =
+  "Louisiana Helpr lets you hire a local person for odd jobs (yard work, moving, cleaning) and buy or sell used things near you. Here’s how it works and what it costs.";
+
 const topicSlug = (label: string) =>
   label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -177,6 +182,7 @@ const TopicSection = ({
   const [dismissed, setDismissed] = useState(false);
   const open = searching || manualOpen || (targeted && !dismissed);
   const ref = useRef<HTMLDivElement | null>(null);
+  const answerLinks = useHelpAnswerLinks();
 
   useEffect(() => {
     if (!targeted) {
@@ -241,7 +247,8 @@ const TopicSection = ({
             // The row's place in the unfiltered section, not in the search results, so the id never points elsewhere.
             const found = allItems ? allItems.findIndex((x) => x.q === item.q) : -1;
             const n = found >= 0 ? found : i;
-            return <FaqRow key={n === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={helpQuestionAnchor(section.topic, n)} defaultOpen={n === targetedQuestion} />;
+            const anchor = helpQuestionAnchor(section.topic, n);
+            return <FaqRow key={n === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={anchor} defaultOpen={n === targetedQuestion} links={answerLinks(anchor)} />;
           })}
         </div>
       )}
@@ -330,6 +337,15 @@ export function filterFaqSections(sections: readonly FaqSection[], query: string
 
 // ─── HelpCenter ───────────────────────────────────────────────────────────────
 
+/** FTU-0939: the public pages the Help center links at its foot, above Contact support. */
+const HELP_PAGE_LINKS: ReadonlyArray<readonly [string, string, string]> = [
+  ["/safety", "fd.help.linkSafety", "Safety"],
+  ["/fees", "fd.help.linkFees", "Fees"],
+  ["/rules", "fd.help.linkRules", "Community rules"],
+  ["/terms", "fd.help.linkTerms", "Terms"],
+  ["/privacy", "fd.help.linkPrivacy", "Privacy"],
+];
+
 const HelpCenter = () => {
   const hash = useHashTarget();
   const es = useHelpEs();
@@ -370,6 +386,17 @@ const HelpCenter = () => {
     : withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel);
   const searching = query.trim().length > 0;
   const sections = filterFaqSections(allSections, query);
+  const renderTopic = (section: FaqSection) => (
+    <TopicSection
+      key={section.topic}
+      section={section}
+      allItems={allSections.find((full) => full.topic === section.topic)?.items}
+      targeted={hash === `faq-${topicSlug(section.topic)}` || targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`) !== null}
+      targetedQuestion={targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`)}
+      searching={searching}
+      es={es}
+    />
+  );
 
   return (
     // Shared shell (PublicHeaderPage) — same component Legal, Jobs and
@@ -387,7 +414,7 @@ const HelpCenter = () => {
     // ("Quick answers.") is gone for the same reason: a second title next to
     // PageHeader's own "Help Center" repeated the page's own name).
     // FTU-0938 (12-3): the title sits in the 760px column's header (NARROW_HEADER_COLUMN), so their left edges meet.
-    <PublicHeaderPage phoneAppChrome title={wl("fd.help.title", "Help center")} width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
+    <PublicHeaderPage phoneAppChrome guestJoin title={wl("fd.help.title", "Help center")} width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
       headerWrapperClassName={NARROW_HEADER_COLUMN}
       titleActions={searchShown ? undefined : <SearchIconButton ref={searchIconRef} label={wl("fd.help.search", "Search help")} data-help-search-icon="" onClick={() => { searchFocus.current = "field"; setSearchOpen(true); }} />}>
       <section
@@ -423,19 +450,12 @@ const HelpCenter = () => {
             </FieldClearButton>
           </div>}
           {/* F411 (audit 11-10): the four problems people arrive with, each opening three steps. */}
+          {/* V-640/FTU-0919: say what the site is, then Getting started, before the problem shortcuts. */}
+          {!searching && <p data-help-intro="" className="font-sans text-ds-15 leading-relaxed text-foreground">{wl("fd.help.intro", HELP_INTRO)}</p>}
+          {!searching && sections.slice(0, 1).map(renderTopic)}
           {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />}
           <div className="space-y-3 sm:space-y-4">
-            {sections.map((section) => (
-              <TopicSection
-                key={section.topic}
-                section={section}
-                allItems={allSections.find((full) => full.topic === section.topic)?.items}
-                targeted={hash === `faq-${topicSlug(section.topic)}` || targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`) !== null}
-                targetedQuestion={targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`)}
-                searching={searching}
-                es={es}
-              />
-            ))}
+            {(searching ? sections : sections.slice(1)).map(renderTopic)}
             {searching && sections.length === 0 && (
               <p role="status" data-help-no-match="" className="rounded-[20px] border border-border bg-card px-5 py-4 text-ds-15 font-sans text-muted-foreground">
                 {/* Design audit areas 11-18 #21: curly quotes. */}
@@ -455,6 +475,15 @@ const HelpCenter = () => {
               similar to legals". No right-hand slot here (owner): the policy
               tabs use it for their revision date, and the Help Center has no
               equivalent fact to put there. */}
+          {/* FTU-0939 (audit 12-03): the Help center never linked the other public pages; on a phone it was the only way. */}
+          <nav aria-label={wl("fd.help.morePages", "More pages")} className="flex flex-wrap items-center justify-center font-sans text-ds-14 font-semibold" data-help-page-links="">
+            {HELP_PAGE_LINKS.map(([to, key, en], i) => (
+              <span key={to} className="inline-flex items-center">
+                {i > 0 && <span aria-hidden className="text-muted-foreground">·</span>}
+                <Link to={to} className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{wl(key, en)}</Link>
+              </span>
+            ))}
+          </nav>
           <PolicyFooter cta />
           {/* Owner, 2026-10-07 (Q1028): "Report a bug" opens the support form on
               "Something's not working", which attaches the screen, route,

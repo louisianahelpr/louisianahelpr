@@ -14,6 +14,7 @@ import { beforePhotoIsThePrimary } from "@/components/job-card/primaryPhotoAsk";
 import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { isExpiredListing } from "@/lib/expiredListing";
 import { seriesHasFutureVisit } from "@/lib/recurringSchedule";
+import { guaranteeHelprMove, guaranteePosterMove } from "@/lib/guarantee/cardClaim";
 import {
   BUCKET_ORDER,
   BUCKET_LABEL,
@@ -294,12 +295,15 @@ export function arrivalNearMissWithin12h(job: { helper_arrival_near_miss_at?: st
  * the card's own "you" lines (derivePosterWait): confirm an arrival the Helpr claimed ("confirm_arrival"), and a
  * start time that passed with nobody checked in ("started_no_checkin", Report no-show). Approving submitted work
  * and a job past its day are filed before this is asked (submissionAwaitingPoster, jobIsOverdue). A crew's arrivals
- * are confirmed per member on the roster, never on the job row, so a crew underway is Waiting.
- * Guard: src/test/helprWorkingIsWaiting.test.ts.
+ * are confirmed per member on the roster, never on the job row: a crew underway is Waiting unless a member waits on
+ * the poster's tap (JOB-502, fix queue 12-03 Q3-27: Confirm they arrived, or Confirm their work), which the server
+ * works out from group_job_helpers (get_my_activity_cores' crew_poster_move_due, attached by useActivityData).
+ * Guards: src/test/helprWorkingIsWaiting.test.ts, src/test/fixQueue1203/q3-27.test.tsx.
  */
 function posterMoveDueWhileInProgress(
   j: {
     is_group_job?: boolean | null;
+    crew_poster_move_due?: boolean | null;
     helper_completed_at?: string | null;
     helper_on_the_way_at?: string | null;
     helper_arrived_at?: string | null;
@@ -311,7 +315,7 @@ function posterMoveDueWhileInProgress(
   },
   now: Date = new Date(),
 ): boolean {
-  if (j.is_group_job) return false;
+  if (j.is_group_job) return !!j.crew_poster_move_due;
   if (j.helper_completed_at) return false;
   // Confirm arrival: the Helpr says they are there (or their tap just missed the geofence) and the poster has not confirmed.
   if (!j.poster_confirmed_arrival_at && (j.helper_arrived_at || arrivalNearMissWithin12h(j, now.getTime()))) return true;
@@ -327,6 +331,8 @@ export function postedActivityBucket(
   j: {
     status: string;
     is_group_job?: boolean | null;
+    /** JOB-502: a crew member waits on the poster's Confirm arrived / Confirm work (useActivityData attaches it). */
+    crew_poster_move_due?: boolean | null;
     helper_on_the_way_at?: string | null;
     helper_arrived_at?: string | null;
     helper_arrival_near_miss_at?: string | null;
@@ -365,6 +371,8 @@ export function postedActivityBucket(
   if (j.status === "cancelled") return jobMarkedDone(j) ? "done" : "cancelled";
   // JOB-523 (audit 12-03): a running series parent is visit 1. Its later visits are still ahead, so it stays under
   // Scheduled (where its strip, visit dates and End series live) until the series ends or its last date passes.
+  // JOB-457 (fix queue 12-03 Q3-27): the Helpr says the Guarantee fix is done and my answer-by is still ahead.
+  if (j.status === "completed" && guaranteePosterMove(j, now.getTime())) return "needs_you";
   if (j.status === "completed") return seriesHasFutureVisit(j, now) ? "scheduled" : "done";
   // Work submitted and not yet approved, a revision I asked for, or an open
   // dispute — all three are a decision sitting with me.
@@ -479,6 +487,8 @@ export function appliedActivityBucket(app: AppliedApp): ActivityBucket {
   // status line (deriveHelperWait) and AppliedJobCard's notice.
   if (app.status !== "rejected" && cardPaymentProblem(app.job)) return "needs_you";
   if (app.status === "rejected" || jobStatus === "cancelled") return "cancelled";
+  // JOB-457 (fix queue 12-03 Q3-27): a Helpr Guarantee request waits on my answer, or on the fix I said I'd make.
+  if (jobStatus === "completed" && guaranteeHelprMove(app.job)) return "needs_you";
   if (jobStatus === "completed") return "done";
   // An offer whose answer window has closed is over: the card says "This offer
   // has expired", and the server files the application as rejected on its

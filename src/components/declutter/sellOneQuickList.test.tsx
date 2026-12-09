@@ -234,7 +234,9 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Fill it in myself" }));
     await screen.findByRole("heading", { name: "Pickup" });
     expect(document.querySelector("[data-first-sale-times-line]")!.textContent).toBe("Every day 5:00 PM–8:00 PM");
-    expect(document.querySelector("[data-first-sale-defaults]")!.textContent).toContain("Pickup is from your porch");
+    // FTU-1228: porch pickup is said once, in the porch box; the defaults line links to Declutter settings.
+    expect(document.querySelector("[data-first-sale-porch]")!.textContent).toContain("Porch pickup: you leave it outside");
+    expect(document.querySelector("[data-first-sale-defaults]")!.textContent).toContain("Declutter settings");
     expect(document.querySelector("[data-pickup-times]")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Change" }));
     expect(document.querySelector("[data-pickup-times]")).not.toBeNull();

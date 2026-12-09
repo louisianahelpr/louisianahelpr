@@ -6,7 +6,7 @@
  *  - FTU-1371: with no ?view, a member who only spends opens on Spent.
  *
  * @mutate src/components/profile/earningsTab/useMoneyOpenView.ts |     bankScrolledFor.current = location.key; |     return;
- * @mutate src/components/profile/EarningsTab.tsx |       <PayoutFailedCard /> |       {null}
+ * @mutate src/components/profile/EarningsTab.tsx |       <PayoutFailedCard onOpenChange={setOpenFailure} /> |       {null}
  * @mutate src/components/profile/earningsTab/OpenOnSpent.tsx |     onDecide(!earnedAny && spentRows( |     onDecide(false && spentRows(
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -44,7 +44,6 @@ vi.mock("@/components/profile/HelperStreakBadge", () => ({
 }));
 vi.mock("@/components/EarningsExport", () => ({ EarningsExport: () => null }));
 vi.mock("@/components/InstantPayoutDialog", () => ({ default: () => null }));
-vi.mock("@/components/ProUpgradeSheet", () => ({ default: () => null }));
 vi.mock("@/components/wallet/PayoutCelebration", () => ({ PayoutCelebration: () => null }));
 vi.mock("@/components/profile/EarningsBreakdownCharts", () => ({ EarningsBreakdownCharts: () => null }));
 vi.mock("@/components/PaymentTab", () => ({
@@ -58,7 +57,8 @@ vi.mock("@/components/profile/earningsTab/MoneyRecordRows", () => ({ MoneyRecord
 
 const stripeData: StripePayoutData = { connected: true, payouts_enabled: true, available: [], pending: [], payouts: [] };
 let earningsData: Record<string, unknown>;
-vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => earningsData }));
+// Q3-24 review: both sales reads answered (EarningsTab holds its gates on them).
+vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => ({ salesSettled: true, salesKnown: true, ...earningsData }) }));
 
 import { EarningsTab } from "@/components/profile/EarningsTab";
 

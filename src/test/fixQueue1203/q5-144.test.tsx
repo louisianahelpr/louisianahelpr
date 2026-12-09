@@ -90,7 +90,7 @@ describe("Q5-144", () => {
   it("FTU-0697 FTU-1035: plain sentence-case export words, 'Name' not 'Helper', and 'Remove it' for one gift", () => {
     const exp = src("src/components/EarningsExport.tsx");
     for (const s of ['>Date range</label>', '>This year so far<', '>One month<', '>Custom dates<', "`Name,${escape(helperName)}`",
-      '"Note,Louisiana Helpr collects and pays the parish sales tax on taxable jobs for you. Net payout does not include tips."']) {
+      "Note,${escape(`${SALES_TAX_NOTE} Net payout does not include tips.`)}"]) {
       expect(exp).toContain(s);
     }
     expect(exp).not.toMatch(/Date Range|Year-to-Date|Specific Month|Custom Range|Helper,|Helper: |"Note,Parish tax/);
@@ -264,7 +264,8 @@ describe("Q5-144", () => {
         tipsDollars={0} tipCount={0} inProgressCount={0} />,
     );
     expect(helpr.container.textContent).toMatch(/2 jobs/);
-    expect(helpr.container.textContent).toMatch(/in tips/);
+    // The tips column stays for a Helpr with jobs; at 0 tips its caption is "No tips yet" (Q3-24, FTU-0668).
+    expect(helpr.container.textContent).toMatch(/Tips\$0\.00No tips yet/);
     helpr.unmount();
     const data: StripePayoutData = { connected: true, payouts_enabled: true, available: [], pending: [], instant_available: [], payouts: [] };
     const wallet = (pendingTotal: number) => rtlRender(
@@ -305,9 +306,10 @@ describe("Q5-144", () => {
     const tab = src("src/components/profile/EarningsTab.tsx");
     expect(tab).toContain("const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;");
     expect(tab).toContain("hasExportable={hasExportable}");
-    // Right under the tax note (after its closing </p>, so the note still ends on Learn more), only with something to download.
-    const afterNote = tab.slice(tab.indexOf("</p>", tab.indexOf('{t("mny.learnMore")}')));
-    expect(afterNote).toMatch(/^<\/p>(?:\s|\{\s*\})*\{hasExportable && <TaxDownloadLink onClick=\{\(\) => setExportDialogOpen\(true\)\} \/>\}/);
+    // Right under the tax note (MoneyTaxNote since Q3-24 V-311, which still ends on its IRS link), only with something to download.
+    expect(tab.indexOf("<MoneyTaxNote />")).toBeGreaterThan(0);
+    const afterNote = tab.slice(tab.indexOf("<MoneyTaxNote />"));
+    expect(afterNote).toMatch(/^<MoneyTaxNote \/>(?:\s|\{\s*\})*\{hasExportable && <TaxDownloadLink onClick=\{\(\) => setExportDialogOpen\(true\)\} \/>\}/);
     const link = rtlRender(<TaxDownloadLink onClick={onTax} />);
     fireEvent.click(screen.getByRole("button", { name: "Download for taxes" }));
     expect(onTax).toHaveBeenCalledTimes(1);
@@ -334,6 +336,6 @@ describe("Q5-144", () => {
     }
     // Control: the files read are the live ones (the wallet still mounts and still draws its balance line).
     expect(tab).toContain("<WalletCard");
-    expect(wallet).toContain("availableLine(stripeData)");
+    expect(wallet).toContain("availableLine(stripeData, new Date(), openPayoutFailure)"); // Q3-20 FTU-1344 added the failure flag
   });
 });

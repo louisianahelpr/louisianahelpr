@@ -49,10 +49,10 @@ export const enMoneyPages = {
   "mny.h.example": "For example: when do I get paid after a job?",
   "mny.h.asking": "Asking…",
   "mny.h.askBtn": "Ask",
-  "mny.h.byAi": "Written by our AI assistant from our Help Center. It can't see your account or change anything.",
+  "mny.h.byAi": "Written by our AI assistant from our Help center. It can't see your account or change anything.",
   "mny.h.noAnswer": "Couldn't get an answer right now. Try again, or",
   "mny.h.contact": "contact support",
-  "mny.h.notFound": "We couldn't find that in our Help Center.",
+  "mny.h.notFound": "We couldn't find that in our Help center.",
   "mny.h.askTeam": "Ask our team",
   // The two record rows (MoneyRecordRows)
   "mny.payoutHistory": "Payout history",
@@ -72,14 +72,14 @@ export const enMoneyPages = {
   "mny.checkPayouts": "Check your payouts",
   "mny.setUpPayouts": "Set up payouts",
   // Wallet (WalletCard)
-  "mny.w.title": "Wallet",
+  "mny.w.title": "Your payout balance",
   "mny.w.refresh": "Refresh",
   "mny.w.available": "Available",
   "mny.w.pending": "Pending",
-  "mny.w.clearing": "clearing soon",
+  "mny.w.clearing": "clearing · then ready for your bank",
   "mny.w.ready": "ready to pay out",
   "mny.w.afterSetup": "goes to your bank once payout setup is done",
-  "mny.w.onWay": "on its way · reaches your bank {day}",
+  "mny.w.onWay": "sent to your bank · arrives {day}",
   "mny.w.usually": "goes to your bank on its own · usually by {day}",
   "mny.w.owed": "{amount} owed from your last instant payout's fee — it comes out of your next payment",
   "mny.w.instant": "Instant cash out",
@@ -110,7 +110,7 @@ export const enMoneyPages = {
   // Receipts
   "mny.rc.failed": "We couldn't load your receipts.",
   "mny.rc.failedBody": "Your money is fine; the page just couldn't reach it. Tap Try again.",
-  "mny.rc.empty": "Nothing paid by card yet. Jobs and Declutter buys you pay for show here.",
+  "mny.rc.empty": "Nothing paid by card yet. Jobs, Declutter buys and gift cards you pay for show here.",
   "mny.rc.noJob": "No card receipt for this job yet.",
   "mny.rc.refunded": "Refunded",
   "mny.rc.refundedInFull": "Refunded in full",
@@ -263,6 +263,61 @@ export const enMoneyPages = {
   // DEC-279: a manager's share of a sale they managed, in Money > Earned.
   "mny.shareOf": "Your share of {name}'s sale",
   "mny.shareOfSale": "Your share of a sale",
+  "mny.rc.intro": "Jobs you paid for and things you bought, with a receipt for each.",
+  "mny.rc.kindJob": "Paid job",
+  "mny.rc.kindTip": "Tip",
+  "mny.rc.kindBought": "Bought",
+  "mny.rc.emptyTitle": "No receipts yet",
+  "mny.rc.emptyBody": "When you pay for a job, buy something in Declutter (our local garage sale) or buy a gift card, your receipt shows up here.",
+  "mny.rc.postJob": "Post a job",
+  "mny.rc.offlineTitle": "You're offline.",
+  "mny.rc.offlineBody": "Your receipts will load here as soon as you're back online.",
+  // Fix queue 12-03 Q3-20 (FTU-0669 / FTU-1359 / FTU-1344): the payout balance card says what each amount is.
+  "mny.w.nothingWaiting": "ready for your bank · nothing waiting",
+  "mny.w.howPaid": "How you get paid: approved job pay shows in On its way, comes here {n} days after approval, then goes to your bank on its own, usually within {bankDays} business days.",
+  "mny.w.heldBank": "Held until your bank is fixed",
+  "mny.tip.title": "Thank-you tip",
+  "mny.tip.notFound": "We can't find this tip payment",
+  "mny.tip.seeMoney": "See my money",
+  // FTU-0681 (Q3-39): Money's gift card and referral rows (MoneyRecordRows).
+  "mny.giftCards": "Gift cards",
+  "mny.giftCardsSub": "Send one, or use one sent to you",
+  "mny.referrals": "Referrals",
+  "mny.referralsSub": "Your code and $5 credits",
+  // FTU-0676 / FTU-1354 (fix queue Q4-24): gift cards the member bought, on Receipts and Spent.
+  "mny.gift.title": "{amount} gift card for {who}",
+  "mny.rc.kindGift": "Gift card",
+  "mny.rc.seeGiftCards": "See your gift cards",
+  "mny.s.giftsBought": "Gift cards you bought",
+  "mny.s.giftsOne": "1 gift card",
+  "mny.s.giftsN": "{n} gift cards",
+  "mny.ph.emptyTitle": "No payouts yet",
+  "mny.ph.emptyBody": "When you earn money here, from a job or something you sold, it goes to your bank and shows up on this list.",
+  "mny.ph.emptyStripe": "Stripe, the payment company we use, sends it to your bank.",
+  "mny.ph.findJob": "Find a job",
+  "mny.ph.sellDeclutter": "Sell on Declutter",
+  "mny.ph.needsHire": "You'll set up payouts once you're hired or make your first sale.",
+  // Fix queue 12-03 Q3-24 (FTU-0667 / FTU-1355): cards are kept for the next checkout, and removing one is a Help message.
+  "mny.s.cardsKept": "Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To remove a saved card,",
+  "mny.s.cardsHelp": "message us from Help",
+  // Q3-24 (V-309): the tile names where the money goes.
+  "mny.w.howPaid2": "How you get paid: approved job pay shows in Heading to your bank, comes here {n} days after approval, then goes to your bank on its own, usually within {bankDays} business days.",
+  // Q3-24 (V-311): the tax note in two plain lines.
+  "mny.taxLead2": "Taxes:",
+  "mny.taxBody2": "Stripe, the company that handles our payments, sends you a 1099-K tax form if you earn over the IRS limit in a year.",
+  "mny.taxBody3": "Either way, money you earn here counts as income on your taxes.",
+  "mny.learnMoreIrs": "Learn more on IRS.gov",
+  // Q3-24 (FTU-1345 / FTU-0668 / V-314): a brand-new member's Earned half.
+  "mny.new.title": "Money you earn on Louisiana Helpr shows here.",
+  "mny.new.body": "Your earnings show up after your first job or sale.",
+  "mny.new.findWork": "Find work near you",
+  "mny.new.sell": "Sell something",
+  "mny.new.fees": "See fees",
+  "mny.noTips": "No tips yet",
+  // Q3-24 (V-310): the not-hired-yet payout note (PAYOUT_SETUP_NEEDS_HIRE_COPY), drawn through wordInLang.
+  "mny.payNeedsHire": "When you're hired for a job or sell something, we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments.",
+  // Q3-24 review (V-309): howPaid2 read as if the money went to the bank, came back here, then went to the bank.
+  "mny.w.howPaid3": "How you get paid: approved job pay first shows under \"Heading to your bank\" at the top. {n} days after approval it moves here, then goes to your bank on its own, usually within {bankDays} business days.",
 } as const;
 
 addEnglish(enMoneyPages);

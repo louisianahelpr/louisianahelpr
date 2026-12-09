@@ -65,7 +65,7 @@ export function DisputeAnswerBox({
         return;
       }
       hapticSuccess();
-      toast.success(t("jw.dispute.sideSent"));
+      toast(t("jw.dispute.sideSent"));
       onSaved(typeof data === "string" ? data : text);
     } finally {
       setSaving(false);

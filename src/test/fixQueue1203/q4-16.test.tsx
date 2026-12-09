@@ -4,7 +4,7 @@
  * src/test/pglite/q416NoticesAndOfferEdits.pglite.mjs; the tests here pin the migration's text.
  *
  * @mutate src/components/notificationPanel/quickActions.ts | href: rebook ?? (n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job") | href: "/post-job"
- * @mutate src/components/notificationPanel/quickActions.ts |     return to ? { label: "View", href: to } : null;\n  }\n  // JOB-409: the poster's real | return { label: postAgainLabel, href: "/post-job" };\n  }\n  // JOB-409: the poster's real
+ * @mutate src/components/notificationPanel/quickActions.ts |     return to ? { label: viewLabel, href: to } : null;\n  }\n  // JOB-409: the poster's real | return { label: postAgainLabel, href: "/post-job" };\n  }\n  // JOB-409: the poster's real
  * @mutate supabase/functions/send-push-notification/index.ts | const webTag = payload.link ?? crypto.randomUUID() | const webTag = payload.thread_id ?? null
  * @mutate src/components/NotificationPanelView.tsx | <div className="min-w-0 flex-1">{inboxChips}</div>\n      {headerActions}\n | <div className="min-w-0 flex-1">{inboxChips}</div>\n      {markAllButton}\n
  * @mutate src/components/messages/MessageBubble.tsx | onContextMenu={actionable ? (e) => { e.preventDefault(); openOptions(); } : undefined} | onContextMenu={undefined}
@@ -22,6 +22,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "../helpers/blankNonCode";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
 const ROOT = resolve(__dirname, "../../..");
 const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
@@ -99,7 +100,7 @@ describe("Q4-16 messages and notifications", () => {
     // The producers really write these titles as type 'expired' (so the list is not made up).
     const expire = src("supabase/functions/auto-expire-jobs/index.ts");
     expect(expire).toMatch(/title: "Job expired",[\s\S]{0,1200}type: "expired"/);
-    expect(src("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"))'); // JOB-409: + See applicants
+    expect(src("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"), t("notif.view"))'); // JOB-409: + See applicants
   });
 
   it("FTU-0571: web push tags each notice by its link, so two applicants or two senders do not replace each other", () => {
@@ -205,14 +206,17 @@ describe("Q4-16 messages and notifications", () => {
   });
 
   it("FTU-0329: a pass on an open job names the poster; 'went with someone else' only once a Helpr holds it", () => {
-    const sql = raw("supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql");
+    // notify_on_application's newest definition (Q3-22 restated it verbatim, only its application link changed).
+    const sql = raw("supabase/migrations/20261207173930_application_notice_opens_applicants.sql");
     expect(sql).toMatch(/IF job_helper IS NULL THEN[\s\S]*?' passed on your application for "'[\s\S]*?ELSE\s+v_message := 'They went with someone else for "'/);
   });
 });
 
 describe("Q4-129 posting a job", () => {
   it("JOB-054: the Helpr holding a funded direct offer is told of an edit, and the offer window follows the new start", () => {
-    const sql = raw("supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql");
+    // The newest definition of the edit trigger (its file also held notify_on_application, restated by Q3-22).
+    const sql = effectiveDefs("supabase/migrations").get("jobs_open_edit_tells_applicants")?.stmt ?? "";
+    expect(sql.length).toBeGreaterThan(1000);
     expect(sql).toMatch(/NEW\.direct_offer_status = 'pending' AND NEW\.offered_to_helper_id IS NOT NULL\s+AND public\.job_payment_is_listed\(NEW\.payment_status\)/);
     expect(sql).toContain("NEW.direct_offer_expires_at := LEAST(NEW.direct_offer_expires_at, public.job_offer_cutoff(NEW.date_needed, NEW.start_time));");
   });

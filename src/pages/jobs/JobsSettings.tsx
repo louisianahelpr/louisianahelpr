@@ -32,6 +32,8 @@ export default function JobsSettings() {
       {/* Audit 11-21 (L35): at 1920 each row ran about 1600px with its chevron at the far right. A 768px reading column
           (max-w-3xl, as /search), left-aligned under the title. */}
       <div className="space-y-4 pb-6 max-w-3xl" data-testid="jobs-settings">
+        {/* FTU-0628: the page said nothing about what it is for. */}
+        <p className="text-ds-14 text-muted-foreground" data-jobs-settings-intro="">{t("jset.intro")}</p>
         {groups.map((group) => (
           <SettingsGroup key={group.title} group={group} onSelect={(item) => item.href && navigate(item.href)} />
         ))}

@@ -19,6 +19,11 @@ vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => undefined }));
 vi.mock("@/components/AppPage", () => ({
   default: ({ title, children }: { title: string; children: ReactNode }) => <main><h1>{title}</h1>{children}</main>,
 }));
+// FTU-0884 (Q3-26): the sign-up wording shows once Shops is open to everyone; this file checks that open page.
+vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({
+  ...(await orig<typeof import("@/components/landing/useSectionsOpen")>()),
+  useOpenToEveryoneAnswer: () => new Set(["shops"]),
+}));
 vi.mock("./ShopFaqs", () => ({ default: () => null }));
 vi.mock("./ShopPolicies", () => ({ default: () => null }));
 const fx = vi.hoisted(() => ({ selling: false }));

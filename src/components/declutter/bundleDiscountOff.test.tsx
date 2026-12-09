@@ -81,7 +81,7 @@ describe("Bundle discount: one dropdown row that saves with Listing defaults' Sa
   it("saved at 10%: shows it; choosing Off waits for Save ('Not saved yet'), then Save writes Off", async () => {
     open();
     await waitFor(async () => expect(await select()).toHaveValue("10"));
-    expect(screen.getByText(/^Applies to all your listings/)).toBeInTheDocument();
+    expect(screen.getByText(/^This one is different: it counts for every listing you have, even ones already up/)).toBeInTheDocument();
     const saveBtn = screen.getByRole("button", { name: "Save" });
     expect(saveBtn).toBeDisabled();
     fireEvent.change(await select(), { target: { value: "off" } });

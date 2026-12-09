@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  *
  * @mutate src/boot/routePreload.ts | const PATH_PAGE_PATH = /^\/(?:declutter\/item\/[^/]+\|help | const PATH_PAGE_PATH = /^\/(?:declutter\/items\/[^/]+\|help
  * @mutate src/boot/pathPageRoute.ts |   import("@/pages/declutter/DeclutterItemPage").catch(() => { |   Promise.resolve().catch(() => {
- * @mutate src/boot/routePreload.ts | PATH_PAGE_PATH.test(path) ? { guest: [pathPageRoute], | PATH_PAGE_PATH.test(path) ? { guest: [],
+ * @mutate src/boot/routePreload.ts | PATH_PAGE_PATH.test(path) \|\| document.querySelector("#root[data-lh-404]") ? { guest: [pathPageRoute], | PATH_PAGE_PATH.test(path) \|\| document.querySelector("#root[data-lh-404]") ? { guest: [],
  * @mutate src/boot/pathPageRoute.ts | if (path.startsWith("/declutter/item/")) { | if (path.startsWith("/declutter/items/")) {
  */
 

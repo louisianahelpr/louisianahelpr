@@ -47,7 +47,6 @@ vi.mock("@/components/profile/HelperStreakBadge", () => ({
 }));
 vi.mock("@/components/EarningsExport", () => ({ EarningsExport: () => null }));
 vi.mock("@/components/InstantPayoutDialog", () => ({ default: () => null }));
-vi.mock("@/components/ProUpgradeSheet", () => ({ default: () => null }));
 vi.mock("@/components/wallet/PayoutCelebration", () => ({ PayoutCelebration: () => null }));
 vi.mock("@/components/profile/EarningsBreakdownCharts", () => ({ EarningsBreakdownCharts: () => null }));
 vi.mock("@/components/profile/earningsTab/SpentSection", () => ({ SpentSection: () => null }));
@@ -67,7 +66,7 @@ let stripeData: StripePayoutData | undefined;
 let stripeLoading = false;
 vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({
   useEarningsData: () => ({
-    stripeData, stripeLoading, stripeError: false, ledgerError: false, ledgerPending: false,
+    stripeData, stripeLoading, stripeError: false, ledgerError: false, ledgerPending: false, salesSettled: true, salesKnown: true,
     payoutLedger: [], refreshing: false, handleRefresh: () => {}, salePayouts: [], salesError: null, refetchSales: () => {},
   }),
 }));

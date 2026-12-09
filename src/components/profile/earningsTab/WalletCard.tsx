@@ -7,6 +7,8 @@ import type { PayoutAccountState } from "@/components/payouts/payoutAccountState
 import { getLang } from "@/lib/i18n/currentLang";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
+import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../../supabase/functions/_shared/escrowTiming";
+import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
 
 /**
  * A3-89 (lead 11-01): with no instant cash-out the Wallet said "$40.00 ready to pay out" with no button and no date.
@@ -27,8 +29,10 @@ export function twoBusinessDaysFrom(now: Date): Date {
   }
   return d;
 }
-export function availableLine(stripeData: StripePayoutData, now: Date = new Date()): string {
+export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false): string {
   if (!stripeData.payouts_enabled) return tr("mny.w.afterSetup");
+  // FTU-1344: a payout the bank refused is open, so nothing goes "on its own" until the bank is fixed.
+  if (openFailure) return tr("mny.w.heldBank");
   const onWay = stripeData.payouts
     .filter((p) => p.status === "pending" || p.status === "in_transit")
     .sort((a, b) => a.arrival_date - b.arrival_date)[0];
@@ -53,6 +57,8 @@ interface WalletCardProps {
    * says. Null while unknown: the line stays "One more step".
    */
   accountState?: PayoutAccountState | null;
+  /** FTU-1344: an open bank payout failure (useOpenPayoutFailures), so the Available line never promises a payout. */
+  openPayoutFailure?: boolean;
 }
 
 export function WalletCard({
@@ -63,6 +69,7 @@ export function WalletCard({
   onRefresh,
   onFinishSetup,
   accountState,
+  openPayoutFailure = false,
 }: WalletCardProps) {
   const { t } = useLanguage();
   return (
@@ -116,10 +123,19 @@ export function WalletCard({
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--burnt-sienna))" }}>
               {t("mny.w.owed", { amount: formatCents(Math.abs(availableTotal)) })}
             </p>
-          ) : availableTotal === 0 ? null : (
-            // Audit 11-30 #93: at $0 there is nothing to send, so no payout day is promised for it.
-            <p className="font-sans mt-1 text-ds-12" data-testid="wallet-available-line" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {availableLine(stripeData)}
+          ) : availableTotal === 0 ? (
+            // Audit 11-30 #93: at $0 there is nothing to send, so no payout day is promised for it. FTU-0669: the
+            // caption still says what this figure is.
+            <p className="font-sans mt-1 text-ds-12" data-testid="wallet-available-zero" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+              {t("mny.w.nothingWaiting")}
+            </p>
+          ) : (
+            <p
+              className="font-sans mt-1 text-ds-12"
+              data-testid="wallet-available-line"
+              style={{ color: openPayoutFailure && stripeData.payouts_enabled ? "hsl(var(--burnt-sienna))" : "hsl(var(--olivewood) / 0.8)" }}
+            >
+              {availableLine(stripeData, new Date(), openPayoutFailure)}
             </p>
           )}
         </div>
@@ -140,6 +156,13 @@ export function WalletCard({
         </div>
         )}
       </div>
+
+      {/* FTU-0669 / FTU-1359: one quiet line on how the three amounts relate, from the real payout timing. */}
+      {stripeData.payouts_enabled && (
+        <p className="mt-2 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-wallet-how-paid="">
+          {t("mny.w.howPaid3", { n: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, bankDays: STANDARD_PAYOUT_WINDOW_DAYS })}
+        </p>
+      )}
 
       {/* THE "Released, on its way" ROW MOVED TO <EarningsSummaryCard /> on
           2026-09-06, and it is not coming back here. This card does not mount

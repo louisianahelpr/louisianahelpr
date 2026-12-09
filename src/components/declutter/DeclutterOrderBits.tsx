@@ -7,7 +7,7 @@ import { fetchItemAddress } from "@/lib/declutter/handover";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { OrderTalkButton } from "@/components/declutter/DeclutterOrderTalk";
 import { PickupStatus } from "./DeclutterPorchHandover";
-import { isTradeOrder, type PaidOrder } from "./paidOrders";
+import { isFreeClaim, isTradeOrder, type PaidOrder } from "./paidOrders";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
 
@@ -84,7 +84,7 @@ export function SellerAfterActions({ order, booking, itemsCents, problemOpen, re
       {/* Polish audit 11-27 #12: one row of 14px text buttons instead of three stacked outline pills; every action stays
           (each keeps its own rules for when it shows), and the next step above is the card's one filled button. */}
       <div className="flex flex-wrap items-center gap-x-5" data-sale-secondary="">
-        <OrderTalkButton orderId={order.orderId} side={order.side} trade={isTradeOrder(order)} quiet />
+        <OrderTalkButton orderId={order.orderId} side={order.side} trade={isTradeOrder(order)} free={isFreeClaim(order)} quiet />
         {children}
       </div>
     </div>

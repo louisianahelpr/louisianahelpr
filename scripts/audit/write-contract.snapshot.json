@@ -37269,14 +37269,6 @@
      ]
     },
     {
-     "cmd": "DELETE",
-     "name": "Job owner can remove group helpers while staffing",
-     "permissive": "PERMISSIVE",
-     "roles": [
-      "public"
-     ]
-    },
-    {
      "cmd": "UPDATE",
      "name": "Job owner can update group helpers",
      "permissive": "PERMISSIVE",

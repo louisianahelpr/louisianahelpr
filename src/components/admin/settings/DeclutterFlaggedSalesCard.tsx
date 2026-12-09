@@ -90,7 +90,7 @@ export function DeclutterFlaggedSalesCard({ includeTest = false }: { includeTest
       return r;
     },
     onSuccess: async (r) => {
-      toast.success(r.released ? "Approved. The seller's hold is lifted." : r.still_on_hold ? "Approved. The seller still has a payout hold: see Payouts." : "Approved.");
+      toast(r.released ? "Approved. The seller's hold is lifted." : r.still_on_hold ? "Approved. The seller still has a payout hold: see Payouts." : "Approved.");
       await refresh();
     },
     onError: (e) => toast.error(declutterErrorMessage(e)),
@@ -99,7 +99,7 @@ export function DeclutterFlaggedSalesCard({ includeTest = false }: { includeTest
   const refund = useMutation({
     mutationFn: (s: FlaggedSale) => flaggedSaleToProblem(s.item_id),
     onSuccess: async () => {
-      toast.success("Sent to Problems. Pick whose fault it was and refund the buyer there.");
+      toast("Sent to Problems. Pick whose fault it was and refund the buyer there.");
       await refresh();
     },
     onError: (e) => toast.error(declutterErrorMessage(e)),

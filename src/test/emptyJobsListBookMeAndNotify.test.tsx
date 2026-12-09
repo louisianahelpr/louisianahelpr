@@ -3,7 +3,7 @@
  * page link (/u/<handle>, owner 2026-11-05 share-profile audit H5; it was the /book link) and to "Notify me when one lands", not only to Browse. Renders the REAL AppliedJobsTab with no
  * applications and presses both.
  *
- * @mutate src/pages/jobs/AppliedJobsTab.tsx | <EmptyJobsWaysOut userId={userId} /> | null
+ * @mutate src/pages/jobs/AppliedJobsTab.tsx | <EmptyJobsWaysOut userId={userId} onNavigate={navigate} /> | null
  * @mutate src/pages/jobs/EmptyJobsWaysOut.tsx | shareMyPage(firstNameOf(profile?.full_name)) | Promise.resolve()
  * @mutate src/pages/jobs/EmptyJobsWaysOut.tsx | void shareMyPage(firstNameOf(profile?.full_name)) | void shareBookMe(userId, firstNameOf(profile?.full_name))
  * @mutate src/pages/jobs/EmptyJobsWaysOut.tsx | onClick={notifyWhenWorkLands} | onClick={() => undefined}

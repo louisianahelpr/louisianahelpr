@@ -7,9 +7,9 @@
  * Reads the EFFECTIVE definition. Backend proof: src/test/pglite/declutterReservedNoticeSaysWhoAccepted.pglite.mjs
  * (3x; 8 FAIL without the migration; 3 mutants each FAIL).
  */
-// @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql |       CASE WHEN p_offer_id IS NOT NULL AND v_accepted_by = 'buyer' THEN\n        format('You accepted |       CASE WHEN false THEN\n        format('You accepted
-// @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql |       CASE WHEN p_offer_id IS NOT NULL AND v_accepted_by = 'buyer' THEN\n        format('%s accepted your %s price |       CASE WHEN false THEN\n        format('%s accepted your %s price
-// @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql |        WHERE e.offer_id = p_offer_id AND e.action = 'accept' ORDER BY |        WHERE e.offer_id = p_offer_id AND e.action = 'offer' ORDER BY
+// @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |       CASE WHEN p_offer_id IS NOT NULL AND v_accepted_by = 'buyer' THEN\n        format('You accepted |       CASE WHEN false THEN\n        format('You accepted
+// @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |       CASE WHEN p_offer_id IS NOT NULL AND v_accepted_by = 'buyer' THEN\n        format('%s accepted your %s price |       CASE WHEN false THEN\n        format('%s accepted your %s price
+// @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |        WHERE e.offer_id = p_offer_id AND e.action = 'accept' ORDER BY |        WHERE e.offer_id = p_offer_id AND e.action = 'offer' ORDER BY
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -23,7 +23,8 @@ describe("take_item: each side reads who accepted", () => {
     expect(take.length).toBeGreaterThan(3000);
     // Fix queue 1203 Q1-05 (DEC-124) restated it with the buyer price.
     // Fix queue 1203 Q5-143 (FTU-1335) restated it verbatim, changing only the free branch.
-    expect(defs.get("declutter_take_item")?.file).toMatch(/20261204001900_declutter_free_pick_fallback_notices\.sql$/);
+    // Fix queue 1203 Q4-10 (DEC-127) restated it verbatim, adding only the test-vs-real refusal.
+    expect(defs.get("declutter_take_item")?.file).toMatch(/20261208001000_declutter_test_accounts_off_real_items\.sql$/);
   });
 
   it("who accepted comes from the offer's accept event", () => {

@@ -9,7 +9,7 @@
  */
 // @mutate supabase/migrations/20261112025718_departed_member_scrub_one_word_names.sql |  OR v_full = ANY (public.departed_name_stopwords())) THEN | ) THEN
 // @mutate supabase/migrations/20261112025718_departed_member_scrub_one_word_names.sql |     v_rx := CASE WHEN v_one_word THEN '^' ELSE '\m' END |     v_rx := CASE WHEN v_one_word THEN '\m' ELSE '\m' END
-// @mutate supabase/migrations/20261206201000_departed_name_stopwords_handed.sql |     'Upcoming', 'User', | 'User',
+// @mutate supabase/migrations/20261208010500_departed_name_stopwords_jobs_once_ship.sql |     'Upcoming', 'User', | 'User',
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";

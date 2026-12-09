@@ -21,7 +21,7 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchMyCart } from "@/lib/declutter/api";
 import { scanMessage } from "@/lib/messageScanner";
-import { useManagerLabels } from "@/lib/declutter/managerMode";
+import { useManagerLabels, useOrderTalkHelper } from "@/lib/declutter/managerMode";
 import { fetchMyOrderTalks, fetchOrderTalk, MY_ORDER_TALKS_KEY, orderTalkPhotoUrl, sendOrderMessage } from "@/lib/declutter/orderTalk";
 import { talkTime } from "@/lib/declutter/talkTime";
 import { dateDividerLabel } from "@/components/messages/chatView/chatViewHelpers";
@@ -48,12 +48,12 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString(getLang() === "e
 const dayKey = (iso: string) => new Date(iso).toDateString();
 
 /** "Message the seller" / "Message the buyer" on a paid order card: puts ?order_talk=<order id> on the address. */
-export function OrderTalkButton(props: { orderId: string; side: "buyer" | "seller"; trade?: boolean; /** Polish audit 11-27 #12: a 14px text button in the seller card's secondary row. */ quiet?: boolean }) {
+export function OrderTalkButton(props: { orderId: string; side: "buyer" | "seller"; trade?: boolean; /** Polish audit 11-27 #12: a 14px text button in the seller card's secondary row. */ quiet?: boolean; /** FTU-1782: a free claim has a giver and a claimer, no buyer or seller. */ free?: boolean }) {
   // The app always renders cards inside the router; a card rendered alone (unit tests of other card parts) has none.
   return useInRouterContext() ? <OrderTalkLinkButton {...props} /> : null;
 }
 
-function OrderTalkLinkButton({ orderId, side, trade = false, quiet = false }: { orderId: string; side: "buyer" | "seller"; trade?: boolean; quiet?: boolean }) {
+function OrderTalkLinkButton({ orderId, side, trade = false, quiet = false, free = false }: { orderId: string; side: "buyer" | "seller"; trade?: boolean; quiet?: boolean; free?: boolean }) {
   const [params, setParams] = useSearchParams();
   const open = () => {
     const next = new URLSearchParams(params);
@@ -64,7 +64,7 @@ function OrderTalkLinkButton({ orderId, side, trade = false, quiet = false }: { 
     // Q2634 (audit 1102c R9): the card's other secondary button, Get help now, is the small outline; this matches it.
     <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "rounded-full"} onClick={open}>
       {/* Lead 11-08: a trade has no buyer or seller to speak of; both sides talk about the trade. */}
-      {trade ? tr("cp.ot.msgTrade") : side === "buyer" ? tr("cp.ot.msgSeller") : tr("cp.ot.msgBuyer")}
+      {trade ? tr("cp.ot.msgTrade") : side === "buyer" ? tr(free ? "cp.ht.msgGiver" : "cp.ot.msgSeller") : tr(free ? "cp.ot.msgClaimer" : "cp.ot.msgBuyer")}
     </Button>
   );
 }
@@ -101,6 +101,8 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
   // Manager mode: a message the seller's manager wrote says "Dana (helping Kaci)" to everyone, not "The seller" (nor
   // "You" to the seller: it was sent under her account, but she did not write it).
   const labels = useManagerLabels("order_talk", (talk.data?.messages ?? []).map((m) => m.id));
+  // FTU-1147: "Only you two" is not the whole truth when the seller's manager reads the chat; the buyer is told who.
+  const helper = useOrderTalkHelper(orderId, talk.data?.side).data ?? null;
   const talkRow = talks.data?.find((r) => r.order_id === orderId) ?? null;
   // Walk 3 (12-1) DB3-4: that list holds only chats with a message in them, so the FIRST message went out with no
   // item named (a buyer with 9 porch orders from one seller saw only the pickup line). With no row there, the item
@@ -177,6 +179,7 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
               {/* Audit 11-10 F390: one short line; a phone number or email is flagged under the box as it is typed. */}
               <span data-order-talk-rule="">{tr("cp.ot.rule")}</span>
               {open && t.open_until ? tr("cp.ot.openUntil", { when: when(t.open_until) }) : ""}
+              {helper && <span data-order-talk-manager="">{tr("cp.ot.manager", { name: helper })}</span>}
             </p>
             {!open && (
               <p className="rounded-xl border border-border bg-card px-3 py-2 text-ds-13 text-foreground" data-order-talk-ended="">

@@ -1,4 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
+import { confirmConsequential } from "@/lib/toastPolicy";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Did the review just posted go live at once? Audit A2-C34 (2026-10-29): the second reviewer was told "It goes
@@ -25,4 +27,16 @@ export async function reviewIsLiveNow(reviewId: string): Promise<boolean> {
   // A failed read keeps the held wording (see above); the review itself is already saved.
   if (error || !data) return false;
   return isLiveNow((data as { feedback_visible_at: string | null }).feedback_visible_at);
+}
+
+/**
+ * FTU-0421 (fix queue 12-03 Q3-23): the Job done prompt (CompletionPrompts) sent a review and said nothing. Same answer
+ * as ReviewForm: both live now, or held until the other side reviews or 14 days pass. In Spanish for a Spanish reader.
+ */
+export async function sayReviewSent(reviewId: string): Promise<void> {
+  confirmConsequential(
+    (await reviewIsLiveNow(reviewId))
+      ? wordInLang("rv.sentLive", "Your reviews are both live now.")
+      : wordInLang("rv.sentHeld", "Review sent. They'll see it once they review you too, or in 14 days."),
+  );
 }

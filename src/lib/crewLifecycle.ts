@@ -34,7 +34,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 
 /** The roster columns a member's card and the poster's roster both read. */
 export const CREW_SLOT_COLUMNS =
-  "id, job_id, helper_id, status, helper_confirmed_at, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, poster_confirmed_working_at, helper_completed_at, proof_before_urls, proof_after_urls, poster_confirmed_completion_at";
+  "id, job_id, helper_id, status, helper_confirmed_at, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, poster_confirmed_working_at, helper_completed_at, proof_before_urls, proof_after_urls, poster_confirmed_completion_at, response_deadline";
 
 export interface CrewSlot {
   id: string;
@@ -52,6 +52,9 @@ export interface CrewSlot {
   proof_after_urls: string[] | null;
   /** JOBS-3: the poster confirmed this member's work (A3-33: the member's page says so). Optional for older fixtures. */
   poster_confirmed_completion_at?: string | null;
+  /** JOB-504 (audit 12-03): when this member's spot offer runs out (accept_group_application stamps it here, never on
+   *  jobs.response_deadline; expire_unanswered_offers closes the spot at it). Optional for older fixtures. */
+  response_deadline?: string | null;
 }
 
 type StepStamps = Pick<
@@ -132,6 +135,8 @@ export function withCrewSlotStamps<J extends object>(job: J, slot: CrewSlot | nu
     helper_arrival_verified_at: slot.helper_arrival_verified_at,
     poster_confirmed_arrival_at: slot.poster_confirmed_arrival_at,
     helper_completed_at: slot.helper_completed_at,
+    // JOB-504: the member's own answer-by, so the collapsed strip's "Accept your spot" carries its clock.
+    ...(slot.response_deadline ? { response_deadline: slot.response_deadline } : {}),
   };
 }
 
@@ -387,7 +392,7 @@ export function crewOnTheWayLockNote(job: { date_needed?: string | null; start_t
  * (20261206175919) deletes the slot and tells the member in one transaction; the poster's browser could never write
  * that notice (notifications INSERT is admin-only), so the member used to be dropped in silence.
  */
-export const CREW_REMOVE_NOT_READY = "Taking a Helpr off a crew isn't available yet. Please try again in a few minutes.";
+const CREW_REMOVE_NOT_READY = "Taking a Helpr off a crew isn't available yet. Please try again in a few minutes.";
 export async function posterRemoveCrewMember(jobId: string, slotId: string): Promise<void> {
   const { data, error } = await supabase.rpc("rpc_poster_remove_crew_member", { _job_id: jobId, _slot_id: slotId });
   if (error) {

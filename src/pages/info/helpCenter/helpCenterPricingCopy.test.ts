@@ -60,7 +60,7 @@ describe("Help Center describes today's job fee (Q1842)", () => {
   });
 
   it("the fees answer states what a poster pays and names no Helpr fee, rate or refund maths (owner 2026-10-25)", () => {
-    const fees = answers.find((x) => x.q === "What fees does Helpr charge?");
+    const fees = answers.find((x) => x.q === "What does Louisiana Helpr charge?");
     expect(fees).toBeTruthy();
     // What a poster pays besides the job price.
     expect(fees!.a).toMatch(/plus Louisiana sales tax on the labor for taxable job types/);

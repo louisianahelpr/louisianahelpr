@@ -85,7 +85,7 @@ import { isLaborTaxable } from "@/lib/salesTax";
 import { HELPR_LIST_ROWS } from "./HelprListExplainSheet";
 
 function shop(id: string, name: string) {
-  return { id, name, category: "declutter_estate_sales", area_label: "Baton Rouge", miles: 3, rating: null, review_count: 0, logo_path: null, paused: false, badges: null };
+  return { id, name, category: "declutter_estate_sales", area_label: "Baton Rouge", miles: 3, rating: null, review_count: 0, logo_ref: null, paused: false, badges: null };
 }
 
 function Where() {
@@ -121,8 +121,8 @@ describe("Sell it for me: the entry", () => {
   it("shows the plain-words entry while Declutter is on", () => {
     show();
     const entry = screen.getByTestId("sell-it-for-me-entry");
-    expect(entry).toHaveTextContent("Sell it for me");
-    expect(entry).toHaveTextContent("Too busy? Get help photographing and listing your stuff");
+    expect(entry).toHaveTextContent("Have a Helpr list it");
+    expect(entry).toHaveTextContent("A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.");
   });
 
   it("is not there when the declutter switch is off for the viewer", () => {

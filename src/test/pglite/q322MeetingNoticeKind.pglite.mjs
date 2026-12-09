@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+/**
+ * PGlite proof for 20261207200500_declutter_meeting_notices_are_pickups.sql (fix queue 12-03 Q3-22 review, FTU-0813):
+ * the meetup notices 20261207174354's declutter_book_pickup writes ("Meeting booked", "Meeting time changed", type
+ * 'payment') are filed by the REAL declutter_notice_type as 'declutter_pickups', like "Pickup booked", not by the
+ * 'payment' fallback as 'declutter_sales'.
+ *
+ *   node src/test/pglite/q322MeetingNoticeKind.pglite.mjs                     # ALL PASS (applied 3x)
+ *   NEW_MIGRATION=skip node src/test/pglite/q322MeetingNoticeKind.pglite.mjs  # RED: 20261206124327's notice_type
+ *
+ * declutter_book_pickup is 20261207174354's (on top of 20261203201747's helpers); declutter_notify stores the kind
+ * public.declutter_notice_type gives it, as declutter_notify_strict does (20261102113853).
+ */
+import { readFileSync } from "node:fs";
+import os from "node:os";
+
+const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
+const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
+const url = (p) => new URL(`../../../supabase/migrations/${p}`, import.meta.url).pathname;
+const OLD_FILE = readFileSync(url("20261203201747_declutter_booked_notice_names_door_place.sql"), "utf8");
+const from = OLD_FILE.indexOf("CREATE OR REPLACE FUNCTION public.declutter_door_place_line(");
+const toMark = "GRANT EXECUTE ON FUNCTION public.declutter_book_pickup(uuid, timestamptz) TO authenticated, service_role;";
+const BASE = OLD_FILE.slice(from, OLD_FILE.indexOf(toMark) + toMark.length);
+const BOOK = readFileSync(url("20261207174354_declutter_booked_notice_names_the_item.sql"), "utf8");
+const OLD_TYPE = readFileSync(url("20261206124327_declutter_payout_sent_notice_kind.sql"), "utf8");
+const NEW = readFileSync(process.env.MIGRATION_PATH ?? url("20261207200500_declutter_meeting_notices_are_pickups.sql"), "utf8");
+const skip = process.env.NEW_MIGRATION === "skip";
+if (skip) console.log("NEW_MIGRATION=skip: running 20261206124327 declutter_notice_type (expect FAILs)");
+let pass = 0;
+let fail = 0;
+const ok = (cond, msg) => { if (cond) { pass++; console.log(`PASS ${msg}`); } else { fail++; console.log(`FAIL ${msg}`); } };
+ok(from > 0 && BASE.length > 1000, "the old body is found in 20261203201747");
+
+const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const [BUYER, SELLER] = [1, 2].map(id);
+
+const db = new PGlite();
+await db.exec(`
+CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+CREATE SCHEMA auth;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('test.uid', true), '')::uuid $$;
+CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY, buyer_id uuid, seller_id uuid, status text, handover text, paid_at timestamptz,
+  pickup_slot_start timestamptz, pickup_slot_end timestamptz);
+CREATE TABLE public.declutter_bookings (order_id uuid PRIMARY KEY, buyer_id uuid, seller_id uuid, slot_start timestamptz, slot_end timestamptz,
+  porch_mode text, porch_until timestamptz, buyer_reschedules integer NOT NULL DEFAULT 0, seller_reschedules integer NOT NULL DEFAULT 0,
+  buyer_rebooked boolean NOT NULL DEFAULT false, updated_at timestamptz);
+CREATE TABLE public.declutter_handovers (order_id uuid PRIMARY KEY, code text);
+CREATE TABLE public.declutter_problems (order_id uuid, status text);
+CREATE TABLE public.declutter_order_porch_places (order_id uuid PRIMARY KEY, label text, area text, address text);
+CREATE TABLE public.notifications (id serial PRIMARY KEY, user_id uuid, type text, title text, message text, link text);
+CREATE TABLE public.declutter_cart_items (order_id uuid, item_id uuid);
+CREATE FUNCTION public.is_caller_banned() RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+CREATE FUNCTION public.declutter_lock_order(p uuid) RETURNS public.declutter_orders LANGUAGE sql AS $$ SELECT * FROM public.declutter_orders WHERE id = p FOR UPDATE $$;
+CREATE FUNCTION public.declutter_order_side(b uuid, s uuid, u uuid) RETURNS text LANGUAGE sql AS
+  $$ SELECT CASE WHEN u = b THEN 'buyer' WHEN u = s THEN 'seller' END $$;
+CREATE FUNCTION public.declutter_order_slot_in_windows(o uuid, s uuid, t timestamptz) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.declutter_checkout_pickup_end(o uuid, s uuid, h text, t timestamptz) RETURNS timestamptz LANGUAGE sql AS $$ SELECT NULL::timestamptz $$;
+CREATE FUNCTION public.declutter_pickup_when(o uuid) RETURNS text LANGUAGE sql AS $$ SELECT 'Sat 12/5, 3–5 PM' $$;
+CREATE FUNCTION public.declutter_new_handover_code() RETURNS text LANGUAGE sql AS $$ SELECT '1234' $$;
+CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
+  RETURNS void LANGUAGE plpgsql AS $$ BEGIN INSERT INTO public.notifications (user_id, type, title, message, link)
+    VALUES (p_user, public.declutter_notice_type(p_type, p_title, p_link), p_title, p_message, p_link); END $$;
+`);
+await db.exec(BASE);
+await db.exec(BOOK);
+await db.exec(OLD_TYPE);
+if (!skip) {
+  for (let i = 0; i < 3; i++) {
+    try { await db.exec(NEW); ok(true, `the migration applies (run ${i + 1} of 3)`); } catch (e) { ok(false, `the migration applies (run ${i + 1}): ${e.message}`); }
+  }
+}
+const q = async (sql, params) => { try { return (await db.query(sql, params)).rows; } catch (e) { return { error: e.message }; } };
+let n = 100;
+async function order(handover, place) {
+  const oid = id(++n);
+  await q(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, handover, paid_at) VALUES ($1, $2, $3, 'paid', $4, now())`, [oid, BUYER, SELLER, handover]);
+  if (place) await q(`INSERT INTO public.declutter_order_porch_places VALUES ($1, $2, $3, $4)`, [oid, place.label, place.area, place.address]);
+  return oid;
+}
+const book = async (uid, oid, hoursAhead) => {
+  await q(`SELECT set_config('test.uid', $1, false)`, [uid]);
+  const r = await q(`SELECT public.declutter_book_pickup($1, date_trunc('hour', now()) + make_interval(hours => $2)) AS r`, [oid, hoursAhead]);
+  await q(`SELECT set_config('test.uid', '', false)`);
+  return r;
+};
+const lastTo = async (uid) => (await q(`SELECT type, title, message FROM public.notifications WHERE user_id = $1 ORDER BY id DESC LIMIT 1`, [uid]))?.[0] ?? {};
+const WHEN = "[A-Z][a-z]{2} [A-Z][a-z]{2} \\d{1,2} at \\d{1,2}:\\d{2} [AP]M";
+
+const lastLink = async (uid) => (await q(`SELECT link FROM public.notifications WHERE user_id = $1 ORDER BY id DESC LIMIT 1`, [uid]))?.[0]?.link ?? "";
+
+const MEET = await order("meetup", { label: "Office", area: "Lafayette", address: "412 Jefferson St" });
+await book(BUYER, MEET, 30);
+let m = await lastTo(SELLER);
+ok(m.title === "Meeting booked" && m.type === "declutter_pickups", `FTU-0813: "Meeting booked" is a pickups notice (${JSON.stringify(m)})`);
+await book(BUYER, MEET, 50);
+m = await lastTo(SELLER);
+ok(m.title === "Meeting time changed" && m.type === "declutter_pickups", `FTU-0813: "Meeting time changed" is a pickups notice (${JSON.stringify(m)})`);
+
+const PORCH = await order("porch", { label: "Home", area: "Lafayette", address: "1 Oak St" });
+await book(BUYER, PORCH, 30);
+m = await lastTo(SELLER);
+ok(m.title === "Pickup booked" && m.type === "declutter_pickups", `kept: "Pickup booked" is still a pickups notice (${JSON.stringify(m)})`);
+const sales = await q(`SELECT public.declutter_notice_type('payment', 'Your payout was sent', '/declutter?tab=selling') AS t`);
+ok(sales?.[0]?.t === "declutter_sales", `kept: a seller money notice is still a sales notice (${JSON.stringify(sales)})`);
+const acl = await q(`SELECT coalesce(proacl::text, '') a FROM pg_proc WHERE proname = 'declutter_notice_type'`);
+ok(Array.isArray(acl) && acl.length === 1 && !/anon=|authenticated=|(^|[{,])=X/.test(acl[0].a), `grants as before: service_role only (${JSON.stringify(acl)})`);
+
+console.log(`\n${pass} PASS, ${fail} FAIL`);
+process.exit(fail ? 1 : 0);

@@ -19,6 +19,9 @@ export const QUOTE_HOMES = {
   myQuotes: "/jobs?quotes=1",
 } as const;
 
+/** V-124 (audit 12-03): Post a job with Get quotes already picked (usePostJobForm reads ?price=quotes). */
+export const ASK_FOR_QUOTES_PATH = "/post-job?price=quotes";
+
 /**
  * The new home for an old /quotes link, from its query string. The hub's
  * views were ?view=requests (the default), ?view=open and ?view=mine;

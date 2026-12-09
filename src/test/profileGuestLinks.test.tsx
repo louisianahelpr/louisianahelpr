@@ -57,7 +57,8 @@ describe("the share profile brings a guest back where they were going (audit L3,
   // line under Hire me is gone (L3 and F068 had added it); Hire me goes through sign-up back to the hire, and the
   // header's Join / Log in covers the rest.
   // @mutate src/pages/u/PublicProfilePage.tsx |       {/* Polish audit 11-27 #5: no "New here? | <p data-testid="pp-hire-join"><a href="/login">Log in</a></p>{/* x
-  // @mutate src/pages/u/PublicProfilePage.tsx | {signedIn ? "Offer a job directly. Your payment is held safely until the work is done." : "Free to look. You pay only when you hire, and your payment is held safely until the work is done."} | {"Offer a job directly. Your payment is held safely until the work is done."}
+  // Q3-09 (FTU-0197 / FTU-0202): the note moved to profileCopy.ts; Eli lists no skills and has done no jobs, so it says so.
+  // @mutate src/components/profile/publicProfile/profileCopy.ts | You pay only when you hire, and your payment is held safely until the work is done.`, { First | Your payment is held safely.`, { First
   it("a guest's Hire me is the one sign-up action, back to the hire; the line says it is free to look", async () => {
     show();
     const hire = await screen.findByTestId("pp-hire");
@@ -67,15 +68,15 @@ describe("the share profile brings a guest back where they were going (audit L3,
     const go = hire.querySelector('a[href^="/signup"]')!;
     expect(go.getAttribute("href")).toContain(encodeURIComponent("/u/eli-b?hire=1"));
     expect(hire.textContent).toContain(
-      "Free to look. You pay only when you hire, and your payment is held safely until the work is done.",
+      "Eli hasn’t listed skills yet. Offer a job at your price and they can say yes or no. You pay only when you hire, and your payment is held safely until the work is done.",
     );
   });
 
-  it("F231: a member keeps the plain 'Offer a job directly' line", async () => {
+  it("F231: a member gets the offer line, never the guest's 'Free to look'", async () => {
     signedIn = { id: "u1" };
     show();
     const hire = await screen.findByTestId("pp-hire");
-    expect(hire.textContent).toContain("Offer a job directly. Your payment is held safely until the work is done.");
+    expect(hire.textContent).toContain("Offer a job at your price and they can say yes or no.");
     expect(hire.textContent).not.toContain("Free to look");
   });
 

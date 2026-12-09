@@ -32,7 +32,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { FailedPayoutLink, PayoutLineText } from "./FailedPayoutLink";
 import { PAYOUT_TRIES } from "@/lib/declutter/payoutWords";
 import type { CartLine } from "@/lib/declutter/api";
-import { invalidate, isTradeOrder, liveSalesFirst, paidOrdersFromCart, type PaidOrder } from "./paidOrders";
+import { invalidate, isFreeClaim, isTradeOrder, liveSalesFirst, paidOrdersFromCart, type PaidOrder } from "./paidOrders";
 import { OrderCardHead } from "./OrderCardHead";
 import {
   confirmHandover,
@@ -244,7 +244,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
       {/* Boards 71/72: one tracker, where it stands and the money note, from the real handover row
           (delivery has its own, in OrderDeliveryPanel). */}
       {view && <BuyerOrderHead view={view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}
-        onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined}
+        onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined} onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }}
         onAction={() => {
           setOpen(true);
           const what = view.action === "I got it" ? "gotIt" : view.action === "It wasn't delivered" ? "notDelivered" : null;
@@ -265,6 +265,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           handover={order.handover}
           side={order.side}
           slot={booking?.slot_start ?? null}
+          missedAt={booking?.buyer_missed_at ?? null}
           day={booking?.pickup_day ?? null}
           itemsCents={items}
           problemOpen={!!problem}
@@ -376,7 +377,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
       {order.side === "buyer" && order.handover !== "ship" && <Suspense fallback={null}><AddHelprPanel orderId={order.orderId} handedOver={done} bookedOnly={order.status === "refunded" || !!problem || refundHoldsTheItem(refundStatus) || refundTookItBack(refund.data?.request) || fullRefund} /></Suspense>}
       {/* D2-1: the paid order's chat (DeclutterOrderTalk, ?order_talk=). F397 (audit 1110): "Message the buyer" jumped around
           by stage; it is now the body's LAST control on every card (openpr-8); the open pickup sale keeps it in SellerAfterActions. */}
-      {!sellerNextFirst && !(cancelled && order.side === "seller") && <div data-order-talk-row=""><OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} /></div>}
+      {!sellerNextFirst && !(cancelled && order.side === "seller") && <div data-order-talk-row=""><OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} free={isFreeClaim(order)} /></div>}
       </div>}
       {/* CMP-3: outside Details, so it is one tap from the card; BUY-22: only on an order with a problem open. */}
       <OrderGetHelpNow order={{ orderId: order.orderId, title, status: order.status }} problemOpen={!!problem} />

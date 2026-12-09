@@ -158,7 +158,7 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
               </div>
             )}
             {!mine.isLoading && freeLeftOut && (
-              <p className="text-ds-13 text-muted-foreground" data-wanted-free-note="">Free listings can't answer a Wanted, because there's no price to offer.</p>
+              <p className="text-ds-13 text-muted-foreground" data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>
             )}
             {tooFar.length > 0 && (
               <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]" data-wanted-too-far="">Too far for this post: {tooFar.map((i) => i.title).join(", ")}.</p>
@@ -214,6 +214,17 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
   );
 }
 
+/** DEC-425 / V-221 / FTU-0715 / FTU-1305: the Wanted tab says what it is for and how both sides work, above its button. */
+export function WantedIntro() {
+  const { t: tr } = useLanguage();
+  return (
+    <div className="space-y-1" data-wanted-intro="">
+      <p className="text-ds-15 font-semibold text-foreground">{tr("dsl.wh.intro")}</p>
+      <p className="text-ds-14 text-muted-foreground">{tr("dsl.wh.intro2")}</p>
+    </div>
+  );
+}
+
 export function WantedNearSection({ at, userId }: { at: { lat: number; lng: number }; userId: string }) {
   // Audit 11-30 #41: the section's head, loading, error and empty card in the member's language (enDeclSell dsl.wh.*).
   const { t: tr } = useLanguage();
@@ -251,6 +262,7 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
   return (
     <section className="space-y-2" aria-labelledby="wanted-near-title" data-wanted-near="">
       <h2 id="wanted-near-title" className="text-base font-semibold">{tr("dsl.wh.near")}</h2>
+      <p className="text-ds-14 text-muted-foreground" data-wanted-near-sub="">{tr("dsl.wh.nearSub")}</p>
       {near.isError ? (
         <ErrorState variant="inline" title={tr("dsl.wh.nearErr")} body={declutterErrorMessage(near.error)} onRetry={() => void near.refetch()} />
       ) : near.isLoading ? (

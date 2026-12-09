@@ -15,7 +15,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, HandHelping, UserRound } from "lucide-react";
+import { Camera, ChevronRight, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListRow } from "@/components/ui/ListRow";
@@ -62,9 +62,10 @@ export function SellItForMeEntry() {
   return (
     <>
       <ListRow className={ROW} onClick={tap} data-testid="sell-it-for-me-entry" {...(shopsOn ? {} : gatedProps("post"))}>
-        <HandHelping className="h-5 w-5 shrink-0" aria-hidden />
+        {/* V-231: a camera says what the helper comes to do (photos and listings). */}
+        <Camera className="h-5 w-5 shrink-0" aria-hidden />
         <span className="flex-1 min-w-0">
-          <span className="block font-semibold text-sm">{t("sf.sifm.title")}</span>
+          <span className="block font-semibold text-sm">{t("sf.hl.title")}</span>
           <span className="block text-xs text-muted-foreground">{t("sf.sifm.sub")}</span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -90,7 +91,7 @@ function SellItForMeSheet({ open, onOpenChange, onHire }: { open: boolean; onOpe
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto">
-        <SheetHero title={t("sf.sifm.title")} />
+        <SheetHero title={t("sf.hl.title")} />
         <div className="space-y-5" data-testid="sell-it-for-me-sheet">
           <p className="text-sm text-muted-foreground">
             {t("sf.sifm.pick")}
@@ -102,7 +103,7 @@ function SellItForMeSheet({ open, onOpenChange, onHire }: { open: boolean; onOpe
             <span className="flex-1 min-w-0">
               <span className="block font-semibold text-ds-15">{t("sf.sifm.hire")}</span>
               <span className="block text-ds-13 text-muted-foreground">
-                {t("sf.sifm.hireBody")}
+                {t("sf.hl.hireBody")}
               </span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />

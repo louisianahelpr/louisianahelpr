@@ -43,7 +43,7 @@ export const enCore = {
   "nav.declutter": "Declutter",
   "nav.shops": "Shops",
   "nav.homes": "Homes",
-  "nav.create": "Create",
+  "nav.create": "Post or sell",
   "nav.primary": "Primary",
   "nav.bottom": "Bottom navigation",
   "nav.comingSoon": "{label}, coming soon",
@@ -105,4 +105,8 @@ export const enCore = {
   "nav.toDo": "to do", // FTU-0182: a dock or rail to-do badge's name, "3 Jobs to do"
   // FTU-1530: /become-a-helpr and /become-a-helper land on sign-up with reason=work (vercel.json), then on /browse.
   "signup.workSubtitle": "Sign up to apply for paid local jobs. Next, we'll show you open jobs near you.",
+  // Fix queue Q3-05 FTU-0081: the Home skeleton's screen-reader line.
+  "home.loading": "Loading…",
+  // Fix queue Q3-16 FTU-1705: the Inbox icon's name when only notifications are unread (it opens that tab).
+  "inbox.unreadNotifs": "{name}, {n} unread notifications",
 } as const;

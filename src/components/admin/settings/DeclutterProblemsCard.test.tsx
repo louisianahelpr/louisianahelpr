@@ -86,6 +86,11 @@ const detail = (over: Record<string, unknown> = {}) => ({
   confirmed_at: null, confirmed_by: null, helpr_delivery: false, ...over,
 });
 
+/** DEC-576: a money decision opens a confirm with the dollars; nothing is sent until "Yes, ..." is pressed. */
+async function confirmDecision() {
+  fireEvent.click(await screen.findByRole("button", { name: /^Yes, / }));
+}
+
 function show(includeTest?: boolean) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={qc}><DeclutterProblemsCard includeTest={includeTest} /></QueryClientProvider>);
@@ -121,6 +126,7 @@ describe("DeclutterProblemsCard: the delivery decision", () => {
     show();
     fireEvent.change(await screen.findByLabelText("Note for our records. We don't send it to the buyer or seller, but it's in their data download if they ask for one."), { target: { value: "Broken in the truck." } });
     fireEvent.click(screen.getByRole("button", { name: "Damaged in delivery" }));
+    await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["damage", "p1", "Broken in the truck."]]));
   });
 
@@ -138,6 +144,7 @@ describe("DeclutterProblemsCard: the delivery decision", () => {
     expect(await screen.findByAltText("The Helpr's photo at the pickup address")).toHaveAttribute("src", "https://signed.test/h1/task/t1/away.jpg");
     expect(screen.queryByRole("button", { name: "Damaged in delivery" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Refund the buyer" }));
+    await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls[0]?.[0]).toBe("decide"));
   });
 });
@@ -185,6 +192,7 @@ describe("DeclutterProblemsCard: a false report (AL-5)", () => {
     expect(screen.getByRole("button", { name: "Refund the buyer" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Damaged in delivery" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Pay the seller" }));
+    await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["decide", "p1", "pay_seller", "buyer", false, null, true]]));
   });
 
@@ -194,6 +202,7 @@ describe("DeclutterProblemsCard: a false report (AL-5)", () => {
     fireEvent.click(await screen.findByLabelText(/No, it was false: the seller gets a strike/));
     expect(screen.getByRole("button", { name: "Pay the seller" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Refund the buyer" }));
+    await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["decide", "p1", "refund_buyer", "seller", false, null, true]]));
   });
 
@@ -201,6 +210,7 @@ describe("DeclutterProblemsCard: a false report (AL-5)", () => {
     state.rows = [row("not_as_described", "buyer", [], detail())];
     const v = show();
     fireEvent.click(await screen.findByRole("button", { name: "Pay the seller" }));
+    await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["decide", "p1", "pay_seller", "none", false, null, false]]));
     v.unmount();
     state.rows = [row("no_show", "helpr")];
@@ -339,6 +349,7 @@ describe("DeclutterProblemsCard: one dispute screen (AL-4)", () => {
     expect(screen.getByRole("button", { name: "Refund part" })).toBeDisabled();
     fireEvent.change(box, { target: { value: "7.25" } });
     fireEvent.click(screen.getByRole("button", { name: "Refund part" }));
+    await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["decide", "p1", "refund_part", "none", false, null, false, 725]]));
   });
 
@@ -375,6 +386,7 @@ describe("DeclutterProblemsCard: the Helpr's fault (LEAD-ADMIN-HELPR-FAULT)", ()
     expect(screen.getByText(/The Helpr's fault \(they took it and never picked it up\) = the whole payment back, delivery included/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("checkbox", { name: "Give the at-fault side a strike" }));
     fireEvent.click(screen.getByRole("button", { name: "Refund the buyer" }));
+    await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["decide", "p1", "refund_buyer", "helpr", true, null, false]]));
   });
 
@@ -418,6 +430,7 @@ describe("DeclutterProblemsCard: which Helpr decision fits (B42)", () => {
     const stuck = document.querySelector("[data-admin-stuck-delivery]") as HTMLElement;
     expect(stuck).not.toBeNull();
     fireEvent.click(within(stuck).getByRole("button", { name: "The Helpr's fault" }));
+    await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["stuck", "p1", "helpr", null]]));
   });
 

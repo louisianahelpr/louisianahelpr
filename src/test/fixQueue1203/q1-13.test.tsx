@@ -13,7 +13,7 @@
  * the Working chip mapping, and the poster's "not sharing" line.
  *
  * @mutate supabase/migrations/20261203220648_arrival_without_job_pin_needs_poster.sql |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := false; |     -- claim: the poster's "Confirm they've arrived" moves the job on.\n    v_verified := true;
- * @mutate supabase/migrations/20261203220649_day_of_and_direct_offer_notices_email.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
+ * @mutate supabase/migrations/20261207154035_helpr_booked_notice_title.sql |     WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!') THEN 'new_offers' |
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | {job.category === "pet_care" && <JobPetCareSheet jobId={app.job_id} />} | {null}
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx | notice={job.category === "pet_care" ? <JobPetCareSheet jobId={app.job_id} /> : undefined} | notice={undefined}
  * @mutate src/lib/i18n/enJobLines.ts |   "jl.petBehavior": "Behavior", |   "jl.petBehavior": "Behaviour",
@@ -115,7 +115,8 @@ describe("Q1-13 Day of the job", () => {
     }
     // Copy: "The pet", not "Your charge" (a card charge in a money app); US spelling; "3 yrs", not "3y".
     withClient(<JobPetCareSheet jobId="job-1" />);
-    expect(await screen.findByText("The pet")).toBeTruthy();
+    // FTU-0529 (Q3-22): a sentence-case heading that says whose pet it is.
+    expect(await screen.findByText("Pet you're caring for")).toBeTruthy();
     expect(screen.queryByText(/Your charge/)).toBeNull();
     expect(screen.getByText(/Behavior:/)).toBeTruthy();
     expect(screen.queryByText(/Behaviour/)).toBeNull();
@@ -158,8 +159,10 @@ describe("Q1-13 Day of the job", () => {
   });
 
   it("JOB-253: a job with no map pin never counts as a GPS-verified arrival (solo and crew), and the Helpr is told the poster confirms", () => {
+    // The crew RPC was restated by Q1-29's 20261206175918 (crew GPS arrival notices); its no-pin branch is unchanged.
+    const newest: Record<string, RegExp> = { mark_helper_arrival: /^20261203220648_/, rpc_group_member_mark_arrival: /^20261206175918_/ };
     for (const fn of ["mark_helper_arrival", "rpc_group_member_mark_arrival"]) {
-      expect(defs.get(fn)?.file, fn).toMatch(/^20261203220648_/);
+      expect(defs.get(fn)?.file, fn).toMatch(newest[fn]);
       const b = body(fn);
       const branch = b.slice(b.indexOf("v_job.latitude IS NULL OR v_job.longitude IS NULL"), b.indexOf("v_basis := 'no_job_coordinates'"));
       expect(branch, fn).toContain("v_verified := false");
@@ -241,7 +244,8 @@ describe("Q1-13 Day of the job", () => {
   });
 
   it("JOB-169: a direct job offer is on the email list under the Job offers switch", () => {
-    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261203220649_/);
+    // 20261207154035 (FTU-0567, Q3-16) restates it verbatim but for the 'You''re booked' title.
+    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261207154035_/);
     const m = body("jobs_notice_email_type");
     expect(m).toMatch(/WHEN p_type = 'new_offers' AND p_title IN \('You got a direct job offer!'\) THEN 'new_offers'/);
     // Restated over 20261203183925 (JOB-371), so review-nag-cron's reminders stay on the list.

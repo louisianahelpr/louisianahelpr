@@ -20,18 +20,18 @@
  *      The sender's behaviour (both directions, items too, fail closed) is proven in
  *      src/test/edge/welcome-emails.test.ts.
  *
- * @mutate supabase/migrations/20261203214603_ranked_jobs_far_distance_bands.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n      )\n  ) | )\n  )
- * @mutate supabase/migrations/20261203214603_ranked_jobs_far_distance_bands.sql | SELECT 1 FROM public.user_blocks b\n         WHERE | SELECT 1 FROM public.ban_settlement_queue b\n         WHERE false AND
- * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | )\n          OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    ) | )\n    )
- * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | SELECT 1 FROM public.user_blocks b\n       WHERE | SELECT 1 FROM public.ban_settlement_queue b\n       WHERE false AND
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n      )\n  ) | )\n  )
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | SELECT 1 FROM public.user_blocks b\n         WHERE | SELECT 1 FROM public.ban_settlement_queue b\n         WHERE false AND
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | )\n          OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    ) | )\n    )
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | SELECT 1 FROM public.user_blocks b\n       WHERE | SELECT 1 FROM public.ban_settlement_queue b\n       WHERE false AND
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    )\n  ORDER BY | )\n  ORDER BY
- * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY j.date_needed | )\n       ORDER BY j.date_needed
+ * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY j.date_needed | )\n       ORDER BY j.date_needed
  *   Q2809 (20261115073802): the public page's items list, listing_count and Wanted list carry the same rule.
- * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY coalesce | )\n       ORDER BY coalesce
- * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n     ); | );
- * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | OR (b.blocker_id = w.user_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY w.created_at | )\n       ORDER BY w.created_at
- * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | WHERE (b.blocker_id = (SELECT auth.uid()) AND b.blocked_id = w.user_id) | WHERE (false)
- * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | OR (b.blocker_id = v_p.user_id AND b.blocked_id = (SELECT auth.uid())) | OR false
+ * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY coalesce | )\n       ORDER BY coalesce
+ * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n     ); | );
+ * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | OR (b.blocker_id = w.user_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY w.created_at | )\n       ORDER BY w.created_at
+ * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | WHERE (b.blocker_id = (SELECT auth.uid()) AND b.blocked_id = w.user_id) | WHERE (false)
+ * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | OR (b.blocker_id = v_p.user_id AND b.blocked_id = (SELECT auth.uid())) | OR false
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | OR (b.blocker_id = v_uid AND b.blocked_id = v_job.customer_id) | OR false
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | CONTINUE WHEN EXISTS ( | CONTINUE WHEN false AND EXISTS (
  * @mutate supabase/functions/welcome-emails/index.ts |           .from("user_blocks") |           .from("user_profiles")

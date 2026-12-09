@@ -222,15 +222,22 @@ export default function GiftPlanner() {
   const ready = isReady && (!user || sync !== "device");
   useOurLinkSync(plan, ready);
   const [name, setName] = useState("");
+  // V-526 (fix queue 1203 Q3-11): a budget can go in with the name (optional; the person's card keeps its own box).
+  const [newBudget, setNewBudget] = useState("");
   const [addErr, setAddErr] = useState<string | null>(null);
   const total = planMoney(plan);
   const add = (e: FormEvent) => {
     e.preventDefault();
     // Holiday audit 1121 (#11): an empty name, or the 50-person limit, says why (it did nothing and said nothing).
     if (!name.trim()) return setAddErr(LISTS.nameFirst);
-    if (!A.addPerson(name.trim())) return setAddErr(LISTS.peopleFull);
+    const budget = newBudget.trim() ? parseDollars(newBudget) : undefined;
+    if (newBudget.trim() && budget === undefined) return setAddErr(W.plannerBadAmount);
+    const id = A.addPerson(name.trim());
+    if (!id) return setAddErr(LISTS.peopleFull);
+    if (budget !== undefined) A.setBudget(id, budget);
     track("gift_planner_person_added", { people: plan.people.length + 1 });
     setName("");
+    setNewBudget("");
     setAddErr(null);
   };
   return (
@@ -254,6 +261,13 @@ export default function GiftPlanner() {
       )}
       {!ready && <p className="gg-fun-note" role="status" data-plan-loading="">{W.plannerLoading}</p>}
       {ready && plan.people.length === 0 && <p className="gg-fun-note" data-plan-empty="">{W.plannerEmpty}</p>}
+      {/* V-526: before the first person, the three steps and a greyed example of a filled-in person. */}
+      {ready && plan.people.length === 0 && (
+        <>
+          <ol className="gg-plan-steps" data-plan-steps="">{G.plannerSteps.map((step) => <li key={step}>{step}</li>)}</ol>
+          <p className="gg-plan-example" aria-hidden="true" data-plan-example=""><span>{G.plannerExampleTag}</span> {G.plannerExample}</p>
+        </>
+      )}
       <fieldset className="m-0 min-w-0 border-0 p-0" disabled={!ready} data-plan-editable={ready ? "" : undefined}>
       <ul className="gg-fun-list gg-plan-people">{plan.people.map((p, k) => <Person key={p.id} p={p} index={k} />)}</ul>
       {/* Owner 2026-11-22: "Add a person" is one compact row (the box and the button the same 44px height). Each asks
@@ -261,6 +275,9 @@ export default function GiftPlanner() {
       <form className="gg-fun-row gg-plan-add" onSubmit={add}>
         <Input className="h-11" aria-label={W.plannerPersonName} placeholder={W.plannerPersonName} value={name} maxLength={40} aria-invalid={addErr === LISTS.nameFirst || undefined}
           aria-describedby={addErr ? "gg-plan-add-err" : undefined} onChange={(e) => { setName(e.target.value); if (addErr === LISTS.nameFirst) setAddErr(null); }} data-plan-new-name="" />
+        <span className="gg-money-box gg-plan-budget" data-plan-new-budget-box=""><span className="gg-money-sign" aria-hidden="true">$</span>
+          <Input className="h-11" aria-label={W.plannerBudget} placeholder={W.plannerBudget} inputMode="decimal" value={newBudget}
+            onChange={(e) => { setNewBudget(e.target.value); if (addErr === W.plannerBadAmount) setAddErr(null); }} data-plan-new-budget="" /></span>
         <Button type="submit" size="sm" className="btn-grad-primary gg-plan-add-btn" data-plan-add-person="">{W.plannerAddPerson}</Button>
       </form>
       {addErr && <p id="gg-plan-add-err" className="gg-fun-err" role="alert" data-plan-add-err="">{addErr}</p>}

@@ -439,10 +439,13 @@ export const HOLIDAY_WORDS = {
   lightsTba: "Light displays, dates not announced",
   lightsTbaNote: "Dates TBA means the 2026 dates are not announced yet. Most house displays are lit most evenings in December.",
   // Polish audit 11-27 #15: the one section for every item with no 2026 date yet (light displays and events).
-  undated: "Dates not announced yet",
+  // V-554 (audit 12-3): this band now holds only parades and events; the light displays have their own (undatedLights).
+  undated: "Parades and events, date not posted yet",
   // FTU-0910 (audit 12-3): the band holds parades and events too, not only house displays, and no "Dates TBA" label
   // shows any more.
-  undatedNote: "We don't have 2026 dates for these yet. House light displays are usually lit most evenings in December. Check with the organizer before you go.",
+  undatedNote: "We don't have 2026 dates for these yet. Check with the organizer before you go.",
+  undatedLights: "Light displays with no set schedule",
+  undatedLightsNote: "Most house displays are lit most evenings in December. Check with the organizer before you go.",
   checkFirst: "Dates and times can change, so check with the organizer before you go.",
   // V-556 (audit 12-3): said at the top, under the count; {date} is HOLIDAY_CHECKED_DAY (the day someone last opened
   // every dated card's link), not the content hash's day. Not "tap Website": some cards carry a listing link and many

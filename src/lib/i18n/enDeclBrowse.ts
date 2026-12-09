@@ -140,6 +140,19 @@ export const enDeclBrowse = {
   "decl.loc.savedNear": "Miles from where you saved this search",
   "decl.loc.needPlace": "Add your ZIP in your profile or use your location to see items within {miles} mi.",
   "decl.loc.needPlaceGuest": "Use your location to see items within {miles} mi.",
+  // DEC-391 / FTU-0710 / FTU-0711 / FTU-1304 / FTU-1329 (fix queue 12-03, Q3-37): the Free tab says how free works.
+  "decl.fv.intro": "Free from neighbors. Open one, pick a pickup time and ask. The giver picks who gets it. Nothing is charged.",
+  "decl.fv.giveAway": "Give something away",
+  "decl.fv.farther": "Farther away",
+  // DEC-003 follow-up: no position and no ZIP code on file; the link opens Profile.
+  "decl.mf.addZip": "Add your ZIP",
+  // V-202: what Deliver, Wanted and Free are, on the tab button (title, aria-description) and Free's first line.
+  "decl.tabHint.deliver": "Drop off items for neighbors and get paid.",
+  "decl.tabHint.wanted": "Things neighbors are looking for.",
+  "decl.tabHint.free": "Things people are giving away. Ask and pick them up.",
+  // FTU-0703 (fix queue 12-03 Q3-19): a new member's Browse says what Declutter is (first 3 visits).
+  "decl.memberIntro": "Used things for sale from people near you in Louisiana. Pick it up, meet up, or get it delivered. You pay in the app.",
+  "decl.memberIntroHow": "How it works",
 } as const;
 
 addEnglish(enDeclBrowse);

@@ -313,7 +313,7 @@ export function NotificationPanelView({
                             {(() => {
                               // MATCHES STORED TEXT written by Postgres (helprCancelCopy.ts says which).
                               // F486 (audit 11-10): the pill is picked in quickActions.ts, so Repost reaches only the poster.
-                              const action = quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"));
+                              const action = quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"), t("notif.view"));
                               const actions: { label: string; href: string }[] = action ? [{ ...action, label: action.label === CHOOSE_PICKUP_LABEL ? t("notif.choosePickup") : action.label === SET_UP_PAYOUTS_LABEL ? t("notif.setUpPayouts") : action.label }] : []; // V-281
                               if (actions.length === 0) return null;
                               const pills = (

@@ -44,6 +44,13 @@ export const enNotifications = {
   "notif.fold.showAllJobs": "Show all {n}",
   "notif.choosePickup": "Choose pickup time",
   "notif.setUpPayouts": "Set up payouts",
+  // Fix queue Q3-16 FTU-0502: the bell's toasts and name in the member's language.
+  "notif.refreshFailed": "Couldn't load notifications. Try again.",
+  "notif.pushOffDevice": "Notifications are off. Turn them on in your device settings.",
+  "notif.pushOffBrowser": "Notifications are off. Turn them on in your browser settings.",
+  "notif.markAllFailed": "Couldn't mark all as read. Try again.",
+  "notif.bellWithMessages": "Notifications and messages",
+  "notif.bellUnread": "{name}, {n} unread",
 } as const;
 
 addEnglish(enNotifications);

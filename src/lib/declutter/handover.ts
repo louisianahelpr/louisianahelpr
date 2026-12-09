@@ -494,6 +494,15 @@ export async function fetchItemPickupWindows(itemId: string, guest = false): Pro
   return (rpcData(res, (e) => rpcErrorMessage("declutter_item_pickup_windows", e)) ?? []) as SellerWindow[];
 }
 
+/** DEC-386: the weekdays (0 = Sunday .. 6 = Saturday, Central) on which the giver's pick can book a free ask for this
+ *  item (declutter_free_ask_weekdays, 20261209211500; declutter_request_free_at refuses any other day). Null on an
+ *  older server (every day, as before). */
+export async function fetchFreeAskWeekdays(itemId: string): Promise<number[] | null> {
+  const res = await supabase.rpc("declutter_free_ask_weekdays", { p_item_id: itemId });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_free_ask_weekdays")) return null;
+  return (rpcData(res, (e) => rpcErrorMessage("declutter_free_ask_weekdays", e)) ?? []) as number[];
+}
+
 export async function fetchOrderPickupWindows(orderId: string): Promise<{ windows: SellerWindow[]; latestPickupAt: string | null } | null> {
   const res = await supabase.rpc("declutter_order_pickup_windows", { p_order_id: orderId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_order_pickup_windows")) return null;

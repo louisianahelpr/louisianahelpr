@@ -18389,6 +18389,10 @@ export type Database = {
         Args: { p_item_id: string }
         Returns: boolean
       }
+      declutter_free_ask_weekdays: {
+        Args: { p_item_id: string }
+        Returns: number[]
+      }
       declutter_item_pickup_windows: {
         Args: { p_item_id: string }
         Returns: { ends: string; starts: string; weekday: number }[]

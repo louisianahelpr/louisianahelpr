@@ -89,13 +89,14 @@ import { shouldShowDisputeLink } from "@/components/jobs/DisputeLink";
 import { cardShowsReportProblem } from "@/pages/jobs/jobPage/ReportJobControl";
 import { DisputeDialog } from "@/components/DisputeDialog";
 import { DisputeTimelineDialog } from "@/components/DisputeTimelineDialog";
-import { DisputeDecisionCard, DisputeTrack, REFUNDED_NOTE, REFUNDED_NOTE_SETUP_FEE, outcomeHeadline } from "@/components/disputeTimeline/DisputeDecisionCard";
+import { DisputeDecisionCard, DisputeTrack, type DecisionDispute, REFUNDED_NOTE, REFUNDED_NOTE_SETUP_FEE, outcomeHeadline } from "@/components/disputeTimeline/DisputeDecisionCard";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { REFUND_RPC_ERROR_COPY } from "@/lib/refundRequests/errorCopy";
 import { NOTIFICATION_TEMPLATES, type TemplateFacts } from "../../../supabase/functions/_shared/notification-templates";
 import { noticeInSpanish } from "../../../supabase/functions/_shared/noticeEs";
 import { enJobWorking } from "@/lib/i18n/enJobWorking";
 import { esJobWorking } from "@/lib/i18n/esJobWorking";
+import { RELIABILITY_LADDER_SENTENCE } from "@/lib/reliabilityLadder";
 import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
@@ -158,7 +159,7 @@ function visibleStrings(file: string): string[] {
 
 /** Every action on the card's row, including the ones jsdom's zero width folds into More. */
 function rowActions(): string {
-  const more = screen.queryByRole("button", { name: /^More/ });
+  const more = screen.queryByRole("button", { name: /^(More|Más)/ });
   if (more) fireEvent.click(more);
   return document.body.textContent ?? "";
 }
@@ -193,7 +194,7 @@ describe("fix queue 12-03 Q4-73", () => {
     expect(shouldShowDisputeLink({ ...poster, has_active_dispute: true }, "customer")).toBe(false);
   });
 
-  it("FTU-0532 the mid-job cancel dialog says to cancel here instead of not showing up, with a description and the reason box", () => {
+  it("FTU-0532 the mid-job cancel dialog says to cancel here instead of not showing up, with a description and the reason box", async () => {
     renderActive(makeJob({}), "accepted");
     rowActions();
     fireEvent.click(screen.getByText("Cancel job"));
@@ -203,6 +204,17 @@ describe("fix queue 12-03 Q4-73", () => {
     expect(dialog.textContent).toContain('We tell the person who posted "Mow the lawn" right away.');
     expect(dialog.textContent).not.toMatch(/going quiet|costs exactly the same/);
     expect(screen.getByLabelText(/What happened\?/)).toBeTruthy();
+
+    // Review: the callout is one i18n key, and a Spanish reader gets it all in Spanish, ladder too.
+    expect(enJobWorking["jw.cx.reliabilityLadder"]).toBe(RELIABILITY_LADDER_SENTENCE);
+    cleanup();
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    renderActive(makeJob({}), "accepted");
+    rowActions();
+    fireEvent.click(screen.getByText(esJobWorking["jw.cancelJob"]));
+    const es = screen.getByRole("alertdialog").textContent ?? "";
+    expect(es).toContain(esJobWorking["jw.cx.midJobCallout"].replace("{ladder}", esJobWorking["jw.cx.reliabilityLadder"]));
+    expect(es).not.toMatch(/Cancelling now|reliability strike|final warning|Please cancel here/);
   });
 
   it("JOB-470 the Helpr's disputed card offers Ask support to decide while the dispute is open, and it calls rpc_escalate_dispute", async () => {
@@ -239,7 +251,7 @@ describe("fix queue 12-03 Q4-73", () => {
     expect(screen.getByText(/Photos on file · 2/)).toBeTruthy();
   });
 
-  it("JOB-467 the dispute and refund flow names the decider 'our team', never 'an admin' or 'Helpr decides'", () => {
+  it("JOB-467 the dispute and refund flow names the decider 'our team', never 'an admin' or 'Helpr decides'", async () => {
     const surfaces = [
       "src/components/DisputeDialog.tsx",
       "src/pages/posts/postedJobCard/posterDisputeControls.ts",
@@ -266,6 +278,22 @@ describe("fix queue 12-03 Q4-73", () => {
     const dialog = readFileSync(resolve(ROOT, "src/components/DisputeDialog.tsx"), "utf8");
     expect(dialog).toContain("Our team reads this to decide.");
     expect(readFileSync(resolve(ROOT, "src/components/guarantee/HelprGuaranteePanel.tsx"), "utf8")).toContain('"Send to our team"');
+
+    // Review: the decider line on the decision card is in Spanish for a Spanish reader.
+    const decided: DecisionDispute = { status: "decided", decided_by: "a", execution_status: "executed", execution_helper_cents: 0, execution_refund_cents: 7612 };
+    const card = (d: DecisionDispute) =>
+      render(<DisputeDecisionCard dispute={d} side="poster" headline="Decided" executed closeReason={null} decisionText="Not done" setupFeeKept={false} />);
+    card(decided);
+    expect(screen.getByText("From our team")).toBeTruthy();
+    cleanup();
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    card(decided);
+    expect(screen.getByText(esJobWorking["jw.dispute.decidedByTeam"])).toBeTruthy();
+    expect(screen.queryByText(/From our team/)).toBeNull();
+    cleanup();
+    card({ ...decided, decided_by: null });
+    expect(screen.getByText(esJobWorking["jw.dispute.decidedAfterDeadline"])).toBeTruthy();
+    expect(screen.queryByText(/From our team/)).toBeNull();
   });
 
   it("JOB-469 FTU-0527 the dialog is titled after its chip, and notices and refund errors call it a dispute", () => {
@@ -374,7 +402,8 @@ describe("fix queue 12-03 Q4-73", () => {
       "jw.dispute.titleHelpr", "jw.dispute.titlePoster", "jw.dispute.posterLede", "jw.dispute.helprOpensDispute", "jw.dispute.openDispute",
       "jw.dispute.posterRefundBullet", "jw.dispute.refunded", "jw.dispute.refundedNote", "jw.dispute.refundedNoteSetupFee",
       "jw.dispute.openTitle", "jw.dispute.decidingTitle", "jw.dispute.settleBy", "jw.dispute.trackDecides", "jw.dispute.posterWithTeam",
-      "jw.dispute.openedFromGuarantee", "jw.cx.midJobDescription",
+      "jw.dispute.openedFromGuarantee", "jw.cx.midJobDescription", "jw.cx.midJobCallout", "jw.cx.reliabilityLadder",
+      "jw.dispute.decidedByTeam", "jw.dispute.decidedAfterDeadline", "jw.dispute.helprLede",
     ] as const;
     for (const k of keys) {
       expect(enJobWorking[k], k).toBeTruthy();
@@ -397,5 +426,8 @@ describe("fix queue 12-03 Q4-73", () => {
     wrap(<DisputeDialog jobId="job-1" side="helper" open onClose={vi.fn()} onDisputed={vi.fn()} />);
     expect(screen.getByRole("heading", { name: esJobWorking["jw.dispute.titleHelpr"] })).toBeTruthy();
     expect(screen.getByRole("button", { name: esJobWorking["jw.dispute.openDispute"] })).toBeTruthy();
+
+    // FTU-0527 review: the Helpr's lede is one key, so the paragraph is all Spanish (exact match: no English tail).
+    expect(screen.getByText(esJobWorking["jw.dispute.helprLede"])).toBeTruthy();
   });
 });

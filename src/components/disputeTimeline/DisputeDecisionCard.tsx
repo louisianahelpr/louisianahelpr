@@ -176,7 +176,7 @@ export function DisputeDecisionCard({
                   did (auto-resolve-disputes, decided_by null). Never a
                   staff name (lead 10-21). */}
               {/* JOB-467: the decider is "our team" everywhere in this flow. */}
-              <span className="text-muted-foreground">{dispute?.decided_by ? "From our team" : "From our team, after the deadline"}</span>
+              <span className="text-muted-foreground">{dispute?.decided_by ? wordInLang("jw.dispute.decidedByTeam", "From our team") : wordInLang("jw.dispute.decidedAfterDeadline", "From our team, after the deadline")}</span>
             </p>
           )}
         </div>

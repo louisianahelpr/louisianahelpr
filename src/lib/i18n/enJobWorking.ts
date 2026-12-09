@@ -333,6 +333,11 @@ export const enJobWorking = {
   "jw.dispute.posterWithTeam": "With our team to decide",
   "jw.dispute.openedFromGuarantee": "opened by our team from the Helpr Guarantee request",
   "jw.cx.midJobDescription": "We tell the person who posted \"{title}\" right away.",
+  "jw.cx.midJobCallout": "Cancelling now counts as a reliability strike: {ladder}. Please cancel here instead of not showing up. The person who posted it hears right away and can find someone else.",
+  "jw.cx.reliabilityLadder": "a second is a final warning, a third suspends your account for 7 days, and a fourth restricts it for 7 days while an admin decides on a permanent ban",
+  "jw.dispute.decidedByTeam": "From our team",
+  "jw.dispute.decidedAfterDeadline": "From our team, after the deadline",
+  "jw.dispute.helprLede": "This opens a dispute on the job. Tell us what went wrong. Nothing moves while this is open.",
 } as const;
 
 addEnglish(enJobWorking);

@@ -169,7 +169,7 @@ export const enPostJob = {
   // The other ways to start (links under the grid) and the panels they open
   "postJob.otherWays": "Other ways to start",
   "postJob.useTemplate": "Use a template",
-  "postJob.hireSaved": "Hire a saved Helpr",
+  "postJob.hireSaved": "Offer a job to a saved Helpr",
   "postJob.describeAi": "Describe it in your own words",
   "postJob.repost": "Repost a recent job",
   "postJob.templatesQ": "Pick a template",

@@ -14,6 +14,8 @@ import { t, useLanguage } from "@/lib/i18n/language";
  * V-188 (fix queue 12-03 Q4-15): it says who it hires ("Hire Eli", the /u page's Hire me from the visitor's side) and,
  * in one small line, what the tap does. From lg up the sticky bar is hidden and the same button sits inside the masthead
  * card, right under the bio (`inline`, rendered by UserProfileMasthead), so each width shows one button.
+ * JOB-182 / FTU-0200 (fix queue 1203 Q4-58, Jobs small call Q22): it reads "Offer Eli a job" ("Offer a job" with no name),
+ * the one name every poster-side button uses for this action.
  */
 export function InviteToJobBar({
   userId, firstName = null, inline = false,

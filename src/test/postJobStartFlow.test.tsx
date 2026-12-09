@@ -85,7 +85,7 @@ describe("Post a Job start (owner 2026-10-21)", () => {
     const entry = read("src/pages/post-job/EntryChoice.tsx");
     // A3-3 (Spanish): the links read t(); their English is unchanged (enPostJob.ts).
     for (const k of ["useTemplate", "hireSaved", "describeAi"]) expect(entry).toContain(`t("postJob.${k}")`);
-    expect([enPostJob["postJob.useTemplate"], enPostJob["postJob.hireSaved"], enPostJob["postJob.describeAi"]]).toEqual(["Use a template", "Hire a saved Helpr", "Describe it in your own words"]);
+    expect([enPostJob["postJob.useTemplate"], enPostJob["postJob.hireSaved"], enPostJob["postJob.describeAi"]]).toEqual(["Use a template", "Offer a job to a saved Helpr", "Describe it in your own words"]);
     expect(entry).not.toContain('"Start from scratch"');
     expect(entry).toContain('question={t("postJob.groupsQ")}');
     expect(enPostJob["postJob.groupsQ"]).toBe("What do you need done?");

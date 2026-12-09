@@ -26,6 +26,7 @@ import { JOB_CATEGORY_VALUES, skillChipLabel } from "@/lib/jobCategories";
 import { directoryCardFacts, type DirectoryHelpr, type DirectoryStats } from "./findHelprsModel";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { wordInLang as w } from "@/lib/i18n/inLang";
+import { offerJobLabel } from "@/lib/offerJobLabel";
 import { useLanguage } from "@/lib/i18n/language";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
@@ -311,7 +312,8 @@ export default function FindHelprs() {
                       {...ageGatedProps("post")}
                     >
                       <Send className="h-3.5 w-3.5" aria-hidden />
-                      Offer a job
+                      {/* JOB-182 (Q22): the one name for this action, with the Helpr's first name. */}
+                      {offerJobLabel(f.name)}
                     </Button>
                   </div>
                 </li>

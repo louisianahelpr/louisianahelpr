@@ -22,7 +22,7 @@
  * @mutate supabase/migrations/20261103032329_solo_hire_takes_helpr_schedule_lock.sql |          response_deadline = v_deadline | response_deadline = p_deadline
  * @mutate supabase/migrations/20261103032329_solo_hire_takes_helpr_schedule_lock.sql | now() + interval '55 minutes'),\n    v_cutoff); | now() + interval '55 minutes')\n    );
  * @mutate supabase/migrations/20261005184940_offer_deadline_before_start.sql | CREATE TRIGGER zzzz_offer_deadline_follows_start | CREATE TRIGGER zzzz_offer_deadline_follows_start_off
- * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql | v_cap_ended := v_locked.response_deadline >= public.job_offer_cutoff(v_locked.date_needed, v_locked.start_time); | v_cap_ended := false;
+ * @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql | v_cap_ended := v_locked.response_deadline >= public.job_offer_cutoff(v_locked.date_needed, v_locked.start_time); | v_cap_ended := false;
  * @mutate supabase/migrations/20261005184940_offer_deadline_before_start.sql |       NEW.response_deadline := LEAST(public.job_offer_cutoff(NEW.date_needed, NEW.start_time), now() + interval '48 hours'); |       NEW.response_deadline := LEAST(NEW.response_deadline, public.job_offer_cutoff(NEW.date_needed, NEW.start_time));
  * @mutate src/lib/offerDeadline.ts | const cappedByStart = !!cutoff && cutoff.getTime() < chosen; | const cappedByStart = false;
  * @mutate src/lib/offerDeadline.ts | export const OFFER_MIN_LEAD_MINUTES = 15; | export const OFFER_MIN_LEAD_MINUTES = 5;
@@ -100,7 +100,8 @@ describe("a window ended by the job's start is not a strike (lh-money-escrow rev
     // Since Q1281 (20261012184444) no expiry strikes at all; the capped window
     // keeps its own sentence on both passes.
     expect(body).not.toMatch(/apply_job_denial_consequence\s*\(/);
-    expect(body).toMatch(/CASE WHEN v_cap_ended\s+THEN '" when the job started, so it went back to everyone\. No strike\.'/);
+    // JOB-181 (Q4-58): nothing reopens at the start, so the Helpr reads that the offer closed.
+    expect(body).toMatch(/CASE WHEN v_cap_ended\s+THEN '" when the job started, so the offer closed\. No strike\.'/);
     expect(body).toMatch(/CASE WHEN v_crew_cap\s+THEN '" when the job started, so you lost your spot\. No strike\.'/);
   });
   it("a window that was the old start follows a start moved later", () => {

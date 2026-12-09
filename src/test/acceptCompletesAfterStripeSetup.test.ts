@@ -17,7 +17,7 @@
 // @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |   INSERT INTO public.job_accept_pending (job_id, helper_id)\n  VALUES (p_job_id, v_uid) |   PERFORM 1; -- (job_id, helper_id)\n  -- VALUES (p_job_id, v_uid)
 // @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql |                ELSE public.complete_job_accept(r.job_id) END) THEN |                ELSE false END) THEN
 // @mutate supabase/migrations/20261021061341_member_display_name.sql |     v_name \|\| ' accepted your offer', |     'Offer update',
-// @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |       v_setup_unfinished := public.helper_accept_block_reason(v_locked.helper_id) IS NOT NULL | v_setup_unfinished := false
+// @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql |       v_setup_unfinished := public.helper_accept_block_reason(v_locked.helper_id) IS NOT NULL | v_setup_unfinished := false
 // @mutate supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql |     RAISE EXCEPTION 'helper_never_accepted'\n      USING HINT = 'This Helpr never accepted the offer |     RAISE NOTICE 'helper_never_accepted'\n      USING HINT = 'This Helpr never accepted the offer
 // @mutate supabase/migrations/20261012184444_offer_free_to_refuse.sql |      OR v_job_status IS DISTINCT FROM 'accepted'\n     OR v_job_confirmed IS NOT NULL THEN |      OR false THEN
 // @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql |     EXCEPTION WHEN OTHERS THEN\n      -- A seed/E2E job logs under the '-seed' source, which |     EXCEPTION WHEN division_by_zero THEN\n      -- A seed/E2E job logs under the '-seed' source, which
@@ -263,7 +263,7 @@ describe("the app: the thank-you pop-up asks only for what is missing (Q1180)", 
     // so unconditionally (src/test/offerFreeToRefuse.test.ts pins the rest).
     expect(card).toContain("const gate = useAcceptGate();");
     // Q2605 (c24fc7d513): one confirm for both kinds; each description still says no strike.
-    expect(card).toContain(`: "You applied for this one and the person who posted it picked you. Declining isn't a strike."}`);
+    expect(card).toContain(`: wordInLang("jh.offer.appliedBody", "You applied for this one and the person who posted it picked you. Declining isn't a strike.")}`);
     expect(card).toContain("Declining isn't a strike.`");
     expect(card).not.toMatch(/setupUnfinished|noStrike/);
   });

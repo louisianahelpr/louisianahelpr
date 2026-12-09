@@ -12,7 +12,7 @@
  * Now the picker lists only the windows that end before the start, plus "Until it starts, <time>" when
  * the start comes first, and the line under it says that same deadline.
  *
- * @mutate src/components/ResponseDeadlineDialog.tsx |   const options = deadlineChoices(hoursLeft, startLabel); |   const options = deadlineOptions;
+ * @mutate src/components/ResponseDeadlineDialog.tsx |   const options = deadlineChoices(hoursLeft, startLabel, t); |   const options = deadlineOptionsIn(t);
  * @mutate src/components/ResponseDeadlineDialog.tsx |         <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-offer-no-strike=""> |         <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-offer-no-strike="">1st — recorded, no penalty.
  */
 import { describe, it, expect, vi, beforeAll } from "vitest";
@@ -51,14 +51,22 @@ describe("the hire dialog (F16)", () => {
     expect(text).toMatch(/Hallie can turn this down/);
   });
 
-  it("states ONE deadline when the job starts before the default window ends", () => {
-    open(jobStartingIn(10));
+  // JOB-181 (fix queue 1203 Q4-58): "Until it starts" is the default only when no listed window ends 2 hours before the
+  // start; a job 10 hours out opens on the longest window that still leaves time to hire someone else.
+  it("states ONE deadline when the job starts before any window leaves time to rehire", () => {
+    open(jobStartingIn(1.5));
     const trigger = screen.getByRole("combobox", { name: /response deadline/i });
     expect(trigger.textContent).toMatch(/^Until it starts, /);
     const line = document.querySelector("[data-offer-deadline-line]")!.textContent ?? "";
-    expect(line).toMatch(/until the job starts/i);
+    expect(line).toMatch(/, when the job starts, to answer/i);
     // No window that runs past the start is named anywhere in the dialog.
     expect(document.body.textContent).not.toMatch(/\b(12|24|48) hours\b/);
+  });
+
+  it("JOB-181: a job 10 hours out opens on a window that ends at least 2 hours before the start", () => {
+    open(jobStartingIn(10));
+    const trigger = screen.getByRole("combobox", { name: /response deadline/i });
+    expect(["4 hours", "8 hours"]).toContain(trigger.textContent);
   });
 
   it("lists only the windows that end before the start", () => {
@@ -78,9 +86,9 @@ describe("the hire dialog (F16)", () => {
   });
 
   it("sends a window the server reads as 'until the start' for that choice", () => {
-    const onConfirm = open(jobStartingIn(10));
+    const onConfirm = open(jobStartingIn(1.5));
     fireEvent.click(screen.getByRole("button", { name: /^hire hallie$/i }));
-    // The server's rule: min(chosen, 48 h, the start). 48 resolves to the start for a job 10 hours out.
+    // The server's rule: min(chosen, 48 h, the start). 48 resolves to the start for a job 90 minutes out.
     expect(onConfirm).toHaveBeenCalledWith(48, undefined);
   });
 });

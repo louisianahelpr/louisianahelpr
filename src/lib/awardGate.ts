@@ -286,14 +286,16 @@ export function pendingAcceptStatus(missing: readonly AcceptMissing[]): { headli
  * helper_accept_block_reason, 20261020043346). Names the person, never a
  * gendered pronoun.
  */
-/** The applicants list's one ID line (Jobs audit 11-21, G10: once above the list, not on every card). */
-export const APPLICANTS_ID_NOTE = "Helprs verify their ID when they accept your offer.";
+/** The applicants list's one ID line (Jobs audit 11-21, G10: once above the list, not on every card). JOB-175 / FTU-0758 /
+ * FTU-1438 (fix queue 1203 Q4-58): the accept waits on no ID while payout_after_hire is on (helper_accept_missing returns []);
+ * the ID is enforced before they head out (enforce_identity_before_start) and before the payout. */
+export const APPLICANTS_ID_NOTE = "Helprs verify their ID with Stripe after they accept, before they head out to your job.";
 /** FTU-1701 (audit 12-03): the same line for a poster whose own ID is not verified yet (owner 2026-11-20: at the offer). */
-export const APPLICANTS_ID_NOTE_WITH_POSTER = "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.";
+export const APPLICANTS_ID_NOTE_WITH_POSTER = "Helprs verify their ID with Stripe after they accept, before they head out to your job. You verify yours once, when you send your first offer.";
 
 export function applicantIdNote(helperName?: string | null): string {
   const who = helperName?.trim() || "This Helpr";
-  return `${who} verifies their ID when they accept.`;
+  return `${who} verifies their ID with Stripe before heading out.`;
 }
 
 /**

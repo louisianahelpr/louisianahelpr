@@ -75,9 +75,9 @@ describe("fix queue 12-03 Q4-15 (second pass)", () => {
     expect(screen.getByRole("button", { name: "Move pickup time" })).toBeInTheDocument();
   });
 
-  it("V-188: the bar says Hire <name> with what the tap does; the sticky bar is phones only, the inline one lg only at 360px", () => {
+  it("V-188 / JOB-182: the bar says Offer <name> a job with what the tap does; the sticky bar is phones only, the inline one lg only at 360px", () => {
     wrap(<InviteToJobBar userId="u1" firstName="Eli" />);
-    expect(screen.getByRole("button", { name: "Hire Eli" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Offer Eli a job" })).toBeInTheDocument();
     expect(screen.getByText("Post a job and offer it to Eli first. If they pass, it opens to everyone.")).toBeInTheDocument();
     const bar = document.querySelector("[data-invite-bar]")!;
     expect(bar.className.split(" ")).toEqual(expect.arrayContaining(["sticky", "lg:hidden"]));
@@ -87,12 +87,12 @@ describe("fix queue 12-03 Q4-15 (second pass)", () => {
     expect(document.querySelector("[data-invite-bar]")).toBeNull();
     expect(inline.className.split(" ")).toEqual(expect.arrayContaining(["hidden", "lg:block", "lg:max-w-[360px]", "mt-4"]));
     expect(inline.className).not.toContain("sticky");
-    expect(screen.getByRole("button", { name: "Hire Eli" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Offer Eli a job" })).toBeInTheDocument();
   });
 
-  it("V-188: with no name on the profile it keeps Invite to a job", () => {
+  it("V-188 / JOB-182: with no name on the profile it says Offer a job", () => {
     wrap(<InviteToJobBar userId="u1" firstName={null} />);
-    expect(screen.getByRole("button", { name: "Invite to a job" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Offer a job" })).toBeInTheDocument();
   });
 
   it("FTU-0982 / FTU-1208 / V-188: every new string has Spanish, and none reads like AI", () => {

@@ -398,6 +398,10 @@ export const enPublic = {
   // V-637 / FTU-0925 (audit 12-03): the Safety page's opening line, and where the report rules live.
   "safety.intro": "How we help keep you safe when you hire someone or buy and sell locally.",
   "safety.reportHelpLink": "How reporting works",
+  // JOB-182 / FTU-0200 (fix queue 1203 Q4-58, Jobs small call Q22): one name for "offer this Helpr a job".
+  "pub.helprs.offerNamed": "Offer {name} a job",
+  "pub.helprs.offerAny": "Offer a job",
+  "pub.offerBanner.title": "Offering this job to {name}",
 } as const;
 
 addEnglish(enPublic);

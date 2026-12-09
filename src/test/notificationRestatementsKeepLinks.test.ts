@@ -29,7 +29,7 @@
  * 20260923205635: (a) 8 functions, (b) the same 8 (14 links).
  *
  * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | v_link := '/home?job=' \|\| v_job.id::text; | v_link := '/home';
- * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql | '/posts?job=' \|\| v_locked.id::text, | '/posts',
+ * @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql | '/posts?job=' \|\| v_locked.id::text, | '/posts',
  * @mutate supabase/migrations/20260927060952_low_rating_alert_links_person.sql | '/admin?view=people&user=' \|\| p_reviewee_id, | '/admin?view=fraud&user=' \|\| p_reviewee_id,
  * @mutate src/test/helpers/effectiveFunctionDefs.ts | const next = pgRegexpReplace(cur.stmt, r.pattern, r.replacement, r.flags); | const next = cur.stmt;
  */

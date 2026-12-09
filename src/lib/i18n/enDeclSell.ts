@@ -480,8 +480,8 @@ export const enDeclSell = {
   "ddv.online.addZip": "Add ZIP code",
   "ddv.q415.movedOnce": "You've used your one pickup move. Message {who} to change it.",
   "ddv.q415.started": "The pickup time has started. Message {who} to change it.",
-  "up.q415.hire": "Hire {name}",
-  "up.q415.invite": "Invite to a job",
+  "up.q415.hire": "Offer {name} a job",
+  "up.q415.invite": "Offer a job",
   "up.q415.hireNote": "Post a job and offer it to {name} first. If they pass, it opens to everyone.",
   "up.q415.inviteNote": "Post a job and offer it to them first. If they pass, it opens to everyone.",
   // FTU-1172: the seller's porch photo, opened full size in the app's viewer.

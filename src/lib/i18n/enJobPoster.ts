@@ -81,8 +81,8 @@ export const enJobPoster = {
   // FTU-1436 / FTU-1701 (audit 12-03): the Hire and Book now sheets, for a poster whose ID is not verified yet.
   "jp.idFirstOffer": "Your first offer: Stripe checks a photo ID and a selfie before it goes out. It takes about 2 minutes, once.",
   // FTU-1701 (audit 12-03): the applicants list's ID line (awardGate APPLICANTS_ID_NOTE / APPLICANTS_ID_NOTE_WITH_POSTER).
-  "jp.idNoteHelprs": "Helprs verify their ID when they accept your offer.",
-  "jp.idNoteWithPoster": "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.",
+  "jp.idNoteHelprs": "Helprs verify their ID with Stripe after they accept, before they head out to your job.",
+  "jp.idNoteWithPoster": "Helprs verify their ID with Stripe after they accept, before they head out to your job. You verify yours once, when you send your first offer.",
   // JOB-562 (deep audit 12-03): Admin > Jobs, Remove Job and Manual Override > Cancel go through admin_cancel_job.
   "jp.adminRemoveRefund": "The poster is refunded within the hour, with no cancellation fee. The service fee, card fee and any setup fee aren't refunded.",
   "jp.adminRemoveHold": "The hold on the poster's card is let go. They aren't charged.",
@@ -152,6 +152,42 @@ export const enJobPoster = {
   "jp.noShowNote": "Report it and you can pick a new date or get a full refund.",
   // FTU-1713 / FTU-0258: the Boost sheet's third perk says what Boost does, not an outcome it can't promise.
   "jp.boostPerkSeen": "Shown to more Helprs near you for {hours} hours",
+  // JOB-178 / JOB-181 / FTU-0241 (fix queue 1203 Q4-58): the Hire sheet (ResponseDeadlineDialog) in both languages.
+  "jp.hire.title": "Hire {name}",
+  "jp.hire.yourHelpr": "your Helpr",
+  "jp.hire.review1": "1 review",
+  "jp.hire.reviewN": "{n} reviews",
+  "jp.hire.agreeTitle": "Since you're hiring {name}, you're also agreeing to their suggested time:",
+  "jp.hire.movesFrom": "Your job moves from {from} to this time when you send the offer. It keeps the new time even if they don't accept.",
+  "jp.hire.movesTo": "Your job moves to this time when you send the offer. It keeps the new time even if they don't accept.",
+  "jp.hire.heldAmount": "Your card is charged {amount} when {name} accepts.",
+  "jp.hire.heldNoAmount": "Your card is charged when {name} accepts.",
+  "jp.hire.heldSafety": "Louisiana Helpr holds it and releases it to {name} after the job is done. If {name} says no or doesn't answer, the job reopens and your card isn't charged.",
+  "jp.hire.paidSeriesPrice": "The first visit, {price}, was paid when you posted it, so nothing new is charged now. Each later visit is charged before it comes.",
+  "jp.hire.paidSeries": "The first visit was paid when you posted it, so nothing new is charged now. Each later visit is charged before it comes.",
+  "jp.hire.paidPrice": "The job price, {price}, was paid when you posted it, so nothing new is charged now.",
+  "jp.hire.paid": "The job was paid for when you posted it, so nothing new is charged now.",
+  "jp.hire.crewRelease": "Louisiana Helpr holds the money and pays each Helpr on the crew their share after the job is done.",
+  "jp.hire.soloRelease": "Louisiana Helpr holds the money and releases it to {name} after the job is done. If {name} says no or doesn't answer, the job reopens and your payment stays on it.",
+  "jp.hire.howLong": "How long should {name} have to accept or decline this job?",
+  "jp.hire.deadlineAria": "Response deadline",
+  "jp.hire.hour1": "1 hour",
+  "jp.hire.hoursN": "{n} hours",
+  "jp.hire.recommended": "{window} (recommended)",
+  "jp.hire.untilStarts": "Until it starts, {when}",
+  "jp.hire.tooSoon": "This job starts too soon for your Helpr to answer an offer. Change its date or time first, then hire.",
+  "jp.hire.cappedLine": "{name} has until {when}, when the job starts, to answer. If they don't, the offer ends and there won't be time to hire someone else.",
+  "jp.hire.windowLine": "If they don't respond within {window}, the job will be reopened automatically.",
+  "jp.hire.includeMsg": "Include a message",
+  "jp.hire.optional": "(optional)",
+  "jp.hire.msgAria": "Message to Helpr (optional)",
+  "jp.hire.msgPlaceholder": "Say something to {name}…",
+  "jp.hire.noStrike": "{name} can turn this down or not answer, and it never counts against them.",
+  "jp.hire.sendFailed": "Couldn't send the offer. Please try again.",
+  "jp.hire.couldntSend": "Couldn't send:",
+  "jp.hire.cancel": "Cancel",
+  "jp.hire.hiring": "Hiring…",
+  "jp.hire.agreeHire": "Agree and hire {name}",
 } as const;
 
 addEnglish(enJobPoster);

@@ -344,7 +344,7 @@ describe("6. the offer card's primary is Accept before the tap, for every Helpr"
 
   // Owner pick 11-08 (JP2): on the job page (PageOfferPanel, `sticky`) Decline | Accept are the page's sticky action
   // bar like every other stage's buttons; the Working card keeps the pair in the card.
-  // @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |           ? <StickyActionBar label="Answer the offer" data-job-bar="offer" spacer={false}>{pair}</StickyActionBar> |           ? <div className="flex gap-2 pt-1">{pair}</div>
+  // @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |           ? <StickyActionBar label={wordInLang("jh.offer.answerBar", "Answer the offer")} data-job-bar="offer" spacer={false}>{pair}</StickyActionBar> |           ? <div className="flex gap-2 pt-1">{pair}</div>
   // @mutate src/pages/jobs/jobPage/PageOfferPanel.tsx | <OfferedActions flush sticky app= | <OfferedActions flush app=
   it("on the job page Decline | Accept job are the sticky bar (Accept on the right); in the Working card, in the card", () => {
     const { unmount } = render(

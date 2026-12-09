@@ -248,10 +248,10 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     expect(code("src/components/job-card/ActivityDialogs.tsx")).toContain("draftKey={props.deadlineDialogApp.id}");
   });
   it("FTU-1701 (1): the applicants list's ID line says the poster verifies too, at the first offer, while the poster's ID is not verified", async () => {
-    const both = "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.";
+    const both = "Helprs verify their ID with Stripe after they accept, before they head out to your job. You verify yours once, when you send your first offer.";
     expect(enJobPoster["jp.idNoteWithPoster"]).toBe(both);
-    expect(esJobPoster["jp.idNoteWithPoster"]).toBe("Los Helprs verifican su identificación cuando aceptan su oferta. Usted verifica la suya una vez, cuando envía su primera oferta.");
-    expect(esJobPoster["jp.idNoteHelprs"]).toBe("Los Helprs verifican su identificación cuando aceptan su oferta.");
+    expect(esJobPoster["jp.idNoteWithPoster"]).toBe("Los Helprs verifican su identificación con Stripe después de aceptar, antes de salir para su trabajo. Usted verifica la suya una vez, cuando envía su primera oferta.");
+    expect(esJobPoster["jp.idNoteHelprs"]).toBe("Los Helprs verifican su identificación con Stripe después de aceptar, antes de salir para su trabajo.");
     h.idRow = { idv_status: null, is_seed: false };
     render(<ApplicantIdNote anyUnverified />);
     expect(await screen.findByText(both)).toBeTruthy();
@@ -259,7 +259,7 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     h.idRow = { idv_status: "verified", is_seed: false };
     render(<ApplicantIdNote anyUnverified />);
     await settle();
-    expect(screen.getByText("Helprs verify their ID when they accept your offer.")).toBeTruthy();
+    expect(screen.getByText("Helprs verify their ID with Stripe after they accept, before they head out to your job.")).toBeTruthy();
     expect(screen.queryByText(both)).toBeNull();
   });
 

@@ -64,9 +64,13 @@ describe("a Helpr can suggest another day/time; hiring them agrees to it (owner 
   it("the hire screen says the poster is agreeing to the suggested time, and the button says so", () => {
     const dlg = read("src/components/ResponseDeadlineDialog.tsx");
     // The note renders whenever the applicant suggested a time (not behind any other condition).
-    expect(dlg).toMatch(/\{suggestedTime && \(when \|\| suggestedLabel\) && \(\s*<div[\s\S]{0,400}?data-hire-agrees-to-suggestion=""[\s\S]{0,200}?you&rsquo;re also agreeing to their suggested time/);
-    expect(dlg).toMatch(/It keeps the new time even if they don&rsquo;t accept\./);
-    expect(dlg).toMatch(/suggestedTime \? `Agree and hire \$\{them\}` : `Hire \$\{them\}`/);
+    // JOB-178 (Q4-58): the words are the jp.hire.* keys (English and Spanish).
+    expect(dlg).toMatch(/\{suggestedTime && \(when \|\| suggestedLabel\) && \(\s*<div[\s\S]{0,400}?data-hire-agrees-to-suggestion=""[\s\S]{0,200}?t\("jp\.hire\.agreeTitle", \{ name: them \}\)/);
+    const en = read("src/lib/i18n/enJobPoster.ts");
+    expect(en).toContain(`"jp.hire.agreeTitle": "Since you're hiring {name}, you're also agreeing to their suggested time:",`);
+    expect(en).toMatch(/"jp\.hire\.movesTo": "[^"]*It keeps the new time even if they don't accept\."/);
+    expect(dlg).toMatch(/suggestedTime \? t\("jp\.hire\.agreeHire", \{ name: them \}\) : t\("jp\.hire\.title", \{ name: them \}\)/);
+    expect(en).toContain(`"jp.hire.agreeHire": "Agree and hire {name}",`);
     const mount = read("src/components/job-card/ActivityDialogs.tsx");
     expect(mount).toMatch(/suggestedTime=\{\s*props\.deadlineDialogApp\.suggested_date/);
   });

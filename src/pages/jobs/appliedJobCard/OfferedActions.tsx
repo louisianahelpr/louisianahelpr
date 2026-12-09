@@ -4,7 +4,8 @@ import { endSentence } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { CheckCircle2, XCircle, Timer, MessageCircle } from "lucide-react";
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enMessages";
 import BrandConfirmDialog from "@/components/ui/BrandConfirmDialog";
 import { useAcceptPendingJobs } from "@/hooks/useAcceptPendingJobs";
@@ -58,6 +59,15 @@ export function OfferedActions(props: OfferedActionsProps) {
   return <GenericOfferedActions {...props} />;
 }
 
+/** The Accept and Decline buttons' labels in the reader's language (JOB-178); English as written. */
+const BUTTON_KEYS: Record<string, string> = {
+  "Accepting…": "jh.offer.accepting", "Finish accepting": "jh.offer.finishAccepting", "Accept job": "jh.offer.acceptJob",
+  "Declining…": "jh.offer.declining", "Decline": "jh.offer.decline",
+};
+function InLang({ children }: { children: string }) {
+  return <>{BUTTON_KEYS[children] ? wordInLang(BUTTON_KEYS[children], children) : children}</>;
+}
+
 /** Instant book is off for everyone (owner 11-01, switch 'instant_book'): no booking card while it is off. */
 function InstantOfferedActions(props: OfferedActionsProps & { declineUntil: string }) {
   const instantBookOn = useFeature("instant_book");
@@ -70,6 +80,8 @@ function InstantOfferedActions(props: OfferedActionsProps & { declineUntil: stri
 }
 
 function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperAppId, flush, sticky = false, payoutLabel }: OfferedActionsProps) {
+  // JOB-178 (fix queue 1203 Q4-58): the card's words in Spanish for a Spanish reader (wordInLang keeps the English as written).
+  useLanguage();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const busy = respondingHelperAppId === app.id;
   // Which button was pressed: only that one says "Accepting…" / "Declining…" (audit 2026-10-28 F6:
@@ -115,6 +127,8 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
   // the offer is gone (expire_unanswered_offers acts on it).
   const { hardDeadline, derivedDeadline, isExpired } = offerClock(app, job);
   const deadline = isExpired ? null : (hardDeadline ?? derivedDeadline);
+  // JOB-181 (fix queue 1203 Q4-58): an answer-by that runs to the start leaves nothing to reopen, so the note says so.
+  const answerRunsToStart = !!hardDeadline && !!startClock.at && new Date(hardDeadline).getTime() >= new Date(startClock.at).getTime();
   const seriesLine = seriesSummary(job); // JOBS-18: accepting a Repeats job takes on every visit.
   // Q2591 (Jobs audit 1102b row 5): an instant booking that reaches this card (the switch is off) is answered by its
   // own 2-hour decline window (instant_decline_until), never the 24-hour offer rule: the Helpr is already booked.
@@ -145,8 +159,7 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
               can read), so the notice is all there is to show. */}
           {app.offer_message_flagged_hidden ? (
             <p className="font-sans leading-relaxed text-ds-14" style={{ color: "hsl(var(--burnt-sienna))" }}>
-              This message was hidden — it looked like contact or payment details.
-              Keep the conversation on Helpr so your payment stays protected.
+              {wordInLang("jh.offer.msgHidden", "This message was hidden. It looked like contact or payment details. Keep the conversation on Helpr so your payment stays protected.")}
             </p>
           ) : (
             <p className="font-sans leading-relaxed text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>
@@ -205,8 +218,8 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
           ]}
           note={
             hardDeadline
-              ? "If you don't answer in time, the job reopens to everyone. No strike."
-              : "Accept or decline before the deadline."
+              ? answerRunsToStart ? wordInLang("jh.offer.beforeStartNote", "Answer before the job starts. No strike either way.") : wordInLang("jh.offer.reopensNote", "If you don't answer in time, the job reopens to everyone. No strike.")
+              : wordInLang("jh.offer.beforeDeadline", "Accept or decline before the deadline.")
           }
         />
       ) : (
@@ -237,10 +250,9 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
           <div className="min-w-0">
             {isExpired ? (
               <>
-                <p className="text-ds-11 font-semibold">This offer has expired</p>
+                <p className="text-ds-11 font-semibold">{wordInLang("jh.offer.expiredTitle", "This offer has expired")}</p>
                 <p className="text-ds-10 mt-0.5">
-                  You didn't answer in time, so the job went back out to everyone — it
-                  may already be somebody else's.
+                  {wordInLang("jh.offer.expiredBody", "You didn't answer in time, so the job went back out to everyone. It may already be somebody else's.")}
                 </p>
                 {/* Not a dead end (owner, ledger §VII): while the job is
                     still open the helper can walk back in through the front
@@ -253,16 +265,16 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
                     className="inline-flex items-center gap-1 mt-1.5 text-ds-11 font-semibold underline"
                     style={{ color: "hsl(var(--amber-ink))" }}
                   >
-                    It's still open — view the job
+                    {wordInLang("jh.offer.stillOpen", "It's still open. See the job")}
                   </Link>
                 )}
               </>
             ) : (
               <>
                 <p className="text-ds-11 font-semibold">
-                  Respond within {DEFAULT_RESPONSE_WINDOW_HOURS} hours
+                  {wordInLang("jh.offer.respondWithin", `Respond within ${DEFAULT_RESPONSE_WINDOW_HOURS} hours`, { n: DEFAULT_RESPONSE_WINDOW_HOURS })}
                 </p>
-                <p className="text-ds-10 mt-0.5">Accept or decline before the window closes</p>
+                <p className="text-ds-10 mt-0.5">{wordInLang("jh.offer.beforeWindow", "Accept or decline before the window closes")}</p>
               </>
             )}
           </div>
@@ -329,7 +341,7 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
             borderColor: "hsl(var(--burnt-sienna) / 0.30)",
           }}
         >
-          <XCircle className="w-4 h-4 hidden min-[360px]:block" aria-hidden /> {busy && pressed === "decline" ? "Declining…" : "Decline"}
+          <XCircle className="w-4 h-4 hidden min-[360px]:block" aria-hidden /> <InLang>{busy && pressed === "decline" ? "Declining…" : "Decline"}</InLang>
         </Button>
         <Button
           variant="primary"
@@ -343,26 +355,28 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
             onHelperResponse(app, true);
           }}
         >
-          <CheckCircle2 className="w-4 h-4 hidden min-[360px]:block" aria-hidden /> {acceptLabel}
+          <CheckCircle2 className="w-4 h-4 hidden min-[360px]:block" aria-hidden /> <InLang>{acceptLabel}</InLang>
         </Button>
           </>
         );
         return sticky
-          ? <StickyActionBar label="Answer the offer" data-job-bar="offer" spacer={false}>{pair}</StickyActionBar>
+          ? <StickyActionBar label={wordInLang("jh.offer.answerBar", "Answer the offer")} data-job-bar="offer" spacer={false}>{pair}</StickyActionBar>
           : <div className="flex gap-2 pt-1">{pair}</div>;
       })()}
       <BrandConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title={direct ? (posterFirst ? `Decline ${posterFirst}’s offer?` : "Decline this offer?") : "Decline this job?"}
+        title={direct
+          ? (posterFirst ? wordInLang("jh.offer.declineNamedTitle", `Decline ${posterFirst}’s offer?`, { name: posterFirst }) : wordInLang("jh.offer.declineOfferTitle", "Decline this offer?"))
+          : wordInLang("jh.offer.declineJobTitle", "Decline this job?")}
         description={direct
-          ? `${endSentence(`The offer goes back to ${posterFirst ?? "the person who posted it"}`)} Declining isn't a strike.`
-          : "You applied for this one and the person who posted it picked you. Declining isn't a strike."}
+          ? wordInLang(posterFirst ? "jh.offer.directGoesBack" : "jh.offer.directGoesBackPoster", `${endSentence(`The offer goes back to ${posterFirst ?? "the person who posted it"}`)} Declining isn't a strike.`, posterFirst ? { name: posterFirst } : undefined)
+          : wordInLang("jh.offer.appliedBody", "You applied for this one and the person who posted it picked you. Declining isn't a strike.")}
         callout={{
           // decline_job_offer / respond_to_direct_offer file no strike (Q1281, 20261012184444).
-          text: direct ? "This can’t be undone." : "The job goes back to everyone. This can’t be undone.",
+          text: direct ? wordInLang("jh.offer.cantUndo", "This can’t be undone.") : wordInLang("jh.offer.goesBackCantUndo", "The job goes back to everyone. This can’t be undone."),
         }}
-        primaryLabel={direct ? "Decline offer" : "Decline job"}
+        primaryLabel={direct ? wordInLang("jh.offer.declineOffer", "Decline offer") : wordInLang("jh.offer.declineJob", "Decline job")}
         primaryTone="sienna"
         primaryHaptic="warning"
         onPrimary={() => {
@@ -370,7 +384,7 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
           setPressed("decline");
           onHelperResponse(app, false);
         }}
-        secondaryLabel="Cancel"
+        secondaryLabel={wordInLang("jh.offer.cancel", "Cancel")}
       />
     </div>
   );

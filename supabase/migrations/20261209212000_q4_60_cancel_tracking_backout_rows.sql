@@ -16,6 +16,8 @@
 -- left as it is: crew posters read each member's row, and the cleared rows now hold no position.
 -- enforce_job_tracking_arrival_gate (restated from 20261103230126) lets a pure clear through, since the trigger
 -- runs inside the poster's own call where the job no longer names that Helpr.
+-- A one-time backfill clears the positions that rows already in the table still hold (cancelled jobs, and Helprs
+-- who already left a reopened job), so nothing written before this migration stays readable either.
 --
 -- JOB-423: sweep_backout_notice_reminders (restated from 20261019020032) INSERTed a new bell row every 2 hours, up
 -- to 14 identical unread rows per job. It still INSERTs each repeat, so the push, the SMS and the email go out
@@ -24,7 +26,7 @@
 -- earlier rows' texts were due 3 minutes after they were written, well before the 2-hour repeat.
 --
 -- REPLAY-SAFETY: functions are CREATE OR REPLACE; policies are DROP IF EXISTS then CREATE inside to_regclass guards;
--- the trigger is DROP IF EXISTS then CREATE.
+-- the trigger is DROP IF EXISTS then CREATE; the one-time position backfill only touches rows that still hold one.
 
 -- 1. JOB-416 ---------------------------------------------------------------------------------------------------
 
@@ -360,6 +362,27 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION public.enforce_job_tracking_arrival_gate() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.enforce_job_tracking_arrival_gate() TO service_role;
+
+-- One-time backfill (JOB-418 review): the trigger only acts on changes from now on. Rows that already exist keep
+-- their last position: every row on a job that is already cancelled, and the rows of a Helpr who already left a
+-- reopened or reassigned job (a one-Helpr job whose helper_id no longer names them). Clear those positions once;
+-- the step is kept. A completed job and a crew job's member rows are left alone. Replay-safe: a second run finds
+-- nothing to clear. A migration runs in server context, and the arrival gate lets a pure clear through anyway.
+DO $do$
+BEGIN
+  IF to_regclass('public.job_tracking') IS NOT NULL THEN
+    UPDATE public.job_tracking t
+       SET latitude = NULL, longitude = NULL, eta_minutes = NULL
+      FROM public.jobs j
+     WHERE j.id = t.job_id
+       AND (t.latitude IS NOT NULL OR t.longitude IS NOT NULL OR t.eta_minutes IS NOT NULL)
+       AND (
+         j.status::text = 'cancelled'
+         OR (j.is_group_job IS NOT TRUE AND j.status::text <> 'completed' AND t.helper_id IS DISTINCT FROM j.helper_id)
+       );
+  END IF;
+END;
+$do$;
 
 -- 3. JOB-423 ---------------------------------------------------------------------------------------------------
 

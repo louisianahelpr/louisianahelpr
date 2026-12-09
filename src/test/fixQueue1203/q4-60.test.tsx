@@ -188,6 +188,17 @@ describe("Q4-60 server: migration 20261209212000 (PGlite proof q460CancelTrackin
     expect(body("enforce_job_tracking_arrival_gate")).toContain("AND NEW.latitude IS NULL AND NEW.longitude IS NULL AND NEW.eta_minutes IS NULL THEN RETURN NEW;");
   });
 
+  it("JOB-418 review: a one-time backfill clears positions rows already hold (cancelled jobs, departed Helprs)", () => {
+    const sql = blankSqlComments(readFileSync(resolve(MIG, "20261209212000_q4_60_cancel_tracking_backout_rows.sql"), "utf8")).replace(/\s+/g, " ");
+    const trigger = sql.indexOf("CREATE TRIGGER trg_clear_tracking_position_on_job_exit");
+    const backfill = sql.indexOf("UPDATE public.job_tracking t SET latitude = NULL, longitude = NULL, eta_minutes = NULL FROM public.jobs j WHERE j.id = t.job_id");
+    expect(trigger).toBeGreaterThan(0);
+    expect(backfill).toBeGreaterThan(trigger);
+    const block = sql.slice(sql.lastIndexOf("IF to_regclass('public.job_tracking') IS NOT NULL THEN", backfill), sql.indexOf("$do$;", backfill));
+    expect(block).toContain("AND (t.latitude IS NOT NULL OR t.longitude IS NOT NULL OR t.eta_minutes IS NOT NULL)");
+    expect(block).toContain("j.status::text = 'cancelled' OR (j.is_group_job IS NOT TRUE AND j.status::text <> 'completed' AND t.helper_id IS DISTINCT FROM j.helper_id)");
+  });
+
   it("JOB-423: each repeat still INSERTs (push, SMS) and the bell keeps one row per back-out", () => {
     expect(file("sweep_backout_notice_reminders")).toBe("20261209212000_q4_60_cancel_tracking_backout_rows.sql");
     const b = body("sweep_backout_notice_reminders");

@@ -65,10 +65,12 @@ import { esCreateSheets } from "./esCreateSheets";
 import { esSearch } from "./esSearch";
 import { esDeclTodos } from "./esDeclTodos";
 import { esDeclRefund } from "./esDeclRefund";
+import { esDeclDeliver } from "./esDeclDeliver";
 import { esShopOrders } from "./esShopOrders";
 import { esShopWords } from "./esShopWords";
 import { esShopsBrowse } from "./esShopsBrowse";
 import { esShopEdit } from "./esShopEdit";
+import { esDeclReview } from "./esDeclReview";
 
 // The server-written notices' Spanish shapes ride this chunk, so they arrive with the words (language.ts, no flash)
 // and never sit on an English boot path.
@@ -138,6 +140,8 @@ export const es: Record<MsgKey, string> = {
   ...esDeclRefund,
   ...esPermission,
   ...esReferral,
+  ...esDeclDeliver,
+  ...esDeclReview,
   "chat.back": "Volver a las conversaciones",
   "chat.options": "Opciones de la conversación",
   "chat.cancelReply": "Cancelar la respuesta",
@@ -204,7 +208,7 @@ export const es: Record<MsgKey, string> = {
   "nav.declutter": "Declutter",
   "nav.shops": "Tiendas",
   "nav.homes": "Casas",
-  "nav.create": "Crear",
+  "nav.create": "Publicar o vender",
   "nav.primary": "Principal",
   "nav.bottom": "Navegación inferior",
   "nav.comingSoon": "{label}, muy pronto",
@@ -239,7 +243,7 @@ export const es: Record<MsgKey, string> = {
   "login.differentAccount": "Usar otra cuenta",
   "login.confirmEmailFirst": "Confirme su correo primero. El enlace está en su bandeja de entrada.",
   "login.mfaCheckFailed": "No pudimos verificar su configuración de seguridad. ¿Lo intenta de nuevo?",
-  "login.tooManyAttempts": "Demasiados intentos. Espere {minutes} min, o restablezca su contraseña ahora.",
+  "login.tooManyAttempts": "Demasiados intentos. Inténtelo de nuevo en {minutes} min.",
   "login.mfaWrongCode": "Ese código no coincide. Revise su app e inténtelo de nuevo.",
   "login.noMatch": "Ese correo y esa contraseña no coinciden con ninguna cuenta.",
   "login.newToHelpr": "¿Es nuevo en Louisiana Helpr?",
@@ -307,6 +311,7 @@ export const es: Record<MsgKey, string> = {
   "signup.about": "Sobre usted",
   "signup.creating": "Creando la cuenta…",
   "signup.create": "Crear cuenta",
+  "signup.nextStep": "Después le enviaremos un enlace por correo para confirmar su dirección.",
   "signup.referralAsk": "¿Tiene un código de referido?",
   "signup.referral": "Código de referido",
   "signup.referralExample": "p. ej. FUHNW3",
@@ -318,7 +323,7 @@ export const es: Record<MsgKey, string> = {
   "signup.emailToast": "Escriba su correo electrónico.",
   "signup.termsToast": "Marque la casilla para aceptar los términos y las reglas de la plataforma.",
   "signup.ageToast": "Marque la casilla para confirmar que tiene 18 años o más.",
-  "signup.tooManyAttempts": "Espere {seconds} s y vuelva a intentarlo.",
+  "signup.tooManyAttempts": "Demasiados intentos. Inténtelo de nuevo en {seconds} s.",
   "signup.passwordPwned": "Esta contraseña ha aparecido en {count} filtraciones de datos conocidas. Por favor, elija otra contraseña.",
   "signup.finishFailed": "No pudimos terminar de configurar su perfil.",
   "signup.accountCreatedConfirm": "Su cuenta ya está creada: confirme su correo electrónico y luego inicie sesión para terminar.",
@@ -777,7 +782,7 @@ export const es: Record<MsgKey, string> = {
   "settings.shops": "Tiendas",
   "settings.homes": "Casas",
   "settings.jobsBlurb": "Contrate ayuda o encuentre trabajo",
-  "settings.declutterBlurb": "Venda o encuentre una oferta",
+  "settings.declutterBlurb": "Compre y venda cosas usadas con sus vecinos",
   "settings.shopsBlurb": "Compre local o abra una tienda",
   "settings.homesBlurb": "Encuentre un lugar o publique uno",
   "settings.comingSoon": "Muy pronto",
@@ -986,4 +991,24 @@ export const es: Record<MsgKey, string> = {
   "profileGate.settingUpBody": "Esto toma unos segundos.",
   "profileGate.slow": "Esto está tardando más de lo normal.",
   "profileGate.tryAgain": "Intentar otra vez",
+  // Fix queue 12-03 Q4-14 review: appended, never reworded.
+  "login.tooManyTries": "Demasiados intentos. Espere {minutes} min, o restablezca su contraseña ahora.",
+  "signup.pleaseWait": "Espere {seconds} s y vuelva a intentarlo.",
+  // Fix queue 12-03 Q4-37 review (JOB-516): appended, never reworded.
+  "postJob.more.subNoCrew": "Opcional: repetirlo cada semana, mascotas, notas de acceso y estacionamiento.",
+  // Fix queue 12-03 Q3-08 (V-479, V-480): appended, never reworded.
+  "homes.browse.subtitle": "Casas y apartamentos de dueños locales en Luisiana. Ver es gratis.",
+  "homes.empty.previewRent": "Casas todavía no está abierto para todos, así que no hay casas en alquiler. ¿Tiene una casa que alquila? Puede agregarla ahora.",
+  "homes.empty.previewSale": "Casas todavía no está abierto para todos, así que no hay casas en venta.",
+  "homes.empty.newRent": "Las casas nuevas en alquiler salen aquí cuando los dueños locales las publican.",
+  "homes.empty.newSale": "Las casas nuevas en venta salen aquí cuando los dueños locales las publican.",
+  "homes.empty.addProperty": "Agregar una propiedad",
+  // FTU-0271 / V-117 / FTU-0153.
+  "postJob.howItWorks": "Díganos el trabajo y cuánto va a pagar. Los Helprs son personas de la zona que hacen trabajos. Se ofrecen a hacerlo y usted elige a uno. El dinero se retiene hasta que el trabajo esté hecho.",
+  "postJob.guestNote": "Llénelo ahora. Antes de publicarlo creará una cuenta gratis, y guardaremos lo que escribió.",
+  "jobs.cap.posted": "Trabajos que publicó",
+  "jobs.cap.working": "Trabajos a los que aplicó o que está haciendo",
+  "inbox.unreadNotifs": "{name}, {n} notificaciones sin leer",
+  // FTU-0292.
+  "postJob.finishLine": "Aquí está la publicación que empezó. Revísela, vuelva a agregar sus fotos si tenía, y luego siga al pago.",
 };

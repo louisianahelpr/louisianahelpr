@@ -63,6 +63,8 @@ export interface ConversationListProps {
   sectionEmpty?: SectionEmpty | null;
   /** The All / Unread empty inbox's line (messageSections.mainInboxEmptyBody): names Declutter when it is on. */
   mainEmptyBody?: string;
+  /** FTU-1133: Declutter is on, so the empty All / Unread inbox also offers a quiet Browse Declutter link. */
+  browseDeclutter?: boolean;
   /** F420: the member's Declutter order chats, drawn as rows among the threads (newest first); null/absent = none here. */
   orderTalks?: OrderTalkInbox | null;
   /** S2-016: the member's shop chats, above the threads under All / Unread (SectionEmpty's Lead shape); null = none. */

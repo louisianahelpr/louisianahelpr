@@ -6,7 +6,7 @@
  * for word. The SMS consent (TCPA) keeps every legal element in Spanish, and the English consent is unchanged.
  * Source scan: spanishScreensUseDictionary (CONVERTED gains the Money / security / notifications pieces).
  *
- * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx | {tipCount === 1 ? t("mny.inTipsOne") : t("mny.inTipsN", { n: tipCount })} | in tips · {tipCount} tips
+ * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx | {tipCount === 0 ? t("mny.noTips") : tipCount === 1 ? t("mny.inTipsOne") : t("mny.inTipsN", { n: tipCount })} | in tips · {tipCount} tips
  * @mutate src/components/profile/earningsTab/MoneyRecordRows.tsx |     { key: "receipts", title: t("mny.receipts"), sub: t("mny.receiptsSub") }, |     { key: "receipts", title: "Receipts", sub: "What you paid, amounts owed and tax forms" },
  * @mutate src/components/profile/earningsTab/moneyWords.ts |   [new RegExp(`^${MONEY} refunded$`), "mny.rc.amountRefunded"], |
  * @mutate src/components/profile/sessionSeenWords.ts |       if (part === "Active now") return t("sec.seen.active"); |
@@ -84,10 +84,11 @@ describe("audit 11-30 High #8: home and account words have their Spanish", () =>
   });
 
   it("the tax note keeps the IRS rule in Spanish and refers no one to a tax professional", () => {
-    expect(esMoneyPages["mny.taxBody"]).toMatch(/1099-K/);
-    expect(esMoneyPages["mny.taxBody"]).toMatch(/IRS/);
-    expect(esMoneyPages["mny.taxBody"]).toMatch(/se emita o no/);
-    expect(esMoneyPages["mny.taxBody"]).not.toMatch(/profesional|contador|asesor/i);
+    // Q3-24 (V-311): the note is two lines now (mny.taxBody2 + mny.taxBody3).
+    expect(esMoneyPages["mny.taxBody2"]).toMatch(/1099-K/);
+    expect(esMoneyPages["mny.taxBody2"]).toMatch(/IRS/);
+    expect(esMoneyPages["mny.taxBody3"]).toMatch(/De cualquier forma, el dinero que gana aquí cuenta como ingreso/);
+    for (const k of ["mny.taxBody2", "mny.taxBody3"] as const) expect(esMoneyPages[k]).not.toMatch(/profesional|contador|asesor/i);
   });
 
   it("the SMS consent: English unchanged, Spanish carries every legal element, STOP and HELP stay the carrier words", () => {
@@ -122,7 +123,7 @@ describe("audit 11-30 High #8: home and account words have their Spanish", () =>
       </MemoryRouter>,
     );
     const text = container.textContent ?? "";
-    for (const w of ["Earned", "Spent", "Lifetime", "total earned · 2 jobs · 1 sale", "in tips · 0 tips", "Payout history", "Receipts", "What you paid, amounts owed and tax forms"]) expect(text).toContain(w);
+    for (const w of ["Earned", "Spent", "Lifetime", "total earned · 2 jobs · 1 sale", "No tips yet", "Payout history", "Receipts", "What you paid, amounts owed and tax forms"]) expect(text).toContain(w);
   });
 
   it("Spanish: the same screen has no English left", async () => {
@@ -137,7 +138,7 @@ describe("audit 11-30 High #8: home and account words have their Spanish", () =>
       </MemoryRouter>,
     );
     const text = container.textContent ?? "";
-    for (const w of ["Ganado", "Gastado", "Todo", "total ganado · 2 trabajos · 1 venta", "en propinas · 0 propinas", "Historial de pagos", "Recibos", "Mostrar el texto del mensaje en las alertas"]) expect(text).toContain(w);
+    for (const w of ["Ganado", "Gastado", "Todo", "total ganado · 2 trabajos · 1 venta", "Todavía no hay propinas", "Historial de pagos", "Recibos", "Mostrar el texto del mensaje en las alertas"]) expect(text).toContain(w);
     expect(text).toContain("$50.00");
     for (const w of ["Earned", "Spent", "Lifetime", "total earned", "in tips", "Payout history", "Receipts", "Show message text", "Emails never"]) expect(text).not.toContain(w);
   });

@@ -22,6 +22,11 @@ export function isTradeOrder(order: Pick<PaidOrder, "lines">): boolean {
   return order.lines.some((l) => l.source === "swap");
 }
 
+/** FTU-1782: a free claim (every line $0, not a trade) has a giver and a claimer, never a buyer or a seller. */
+export function isFreeClaim(order: Pick<PaidOrder, "lines">): boolean {
+  return order.lines.length > 0 && !isTradeOrder(order) && order.lines.every((l) => l.price_cents === 0);
+}
+
 /** Group the cart's paid lines into orders. */
 export function paidOrdersFromCart(cart: CartLine[]): PaidOrder[] {
   const byOrder = new Map<string, PaidOrder>();

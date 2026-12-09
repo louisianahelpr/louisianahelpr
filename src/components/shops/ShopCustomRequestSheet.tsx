@@ -16,6 +16,8 @@ import { CUSTOM_REQUEST_MAX, sendCustomRequest } from "@/lib/shops/customRequest
 import { louisianaToday } from "@/lib/shops/preorders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopCard } from "./ShopProfile";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 /** S2-021: the wanted date's bounds, as the server checks them (tomorrow to 180 days out), in Louisiana's day
  * (shops_send_custom_request's v_today), whatever the device's zone. */
@@ -27,6 +29,8 @@ export function wantedDateBounds(now = new Date()): { min: string; max: string }
 
 export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
   const mode = useQuery({ queryKey: ["shops", "custom-orders", shopId], queryFn: () => fetchCustomOrders(shopId) });
+  // SHO-511: the custom-order card in the member's language.
+  const { t } = useLanguage();
   const [text, setText] = useState("");
   const [sent, setSent] = useState(false);
   // S2-021 (Shops audit 2): an optional "Need it by" date (the server took one, the form never sent it). The shop sees
@@ -46,39 +50,39 @@ export default function ShopCustomRequestSheet({ shopId }: { shopId: string }) {
   if (!mode.data || mode.data === "off") return null;
   const trimmed = text.trim();
   return (
-    <ShopCard id="shop-custom-request" title="Ask for a custom order">
+    <ShopCard id="shop-custom-request" title={t("shb.sp.cr.title")}>
       {sent ? (
         <div className="space-y-2" role="status">
           {/* S2-021: "from there" now links to where the price shows up. */}
           <p className="text-ds-13">
-            Sent. The shop will answer with a price in{" "}
-            <Link to="/shops/orders" className="font-semibold underline underline-offset-2">My orders</Link>, and you can order it from there.
+            {t("shb.sp.cr.sentBefore")}{" "}
+            <Link to="/shops/orders" className="font-semibold underline underline-offset-2">{t("shb.tab.myOrders")}</Link>{t("shb.sp.cr.sentAfter")}
           </p>
-          <Button type="button" variant="outline" onClick={() => setSent(false)}>Ask for something else</Button>
+          <Button type="button" variant="outline" onClick={() => setSent(false)}>{t("shb.sp.cr.again")}</Button>
         </div>
       ) : (
         <div className="space-y-2">
           <p className="text-ds-13 text-muted-foreground">
             {/* Half up front is hidden while deposit_not_ready is on (shops audit 11-08 #1): every request is paid in full. */}
-            Describe what you&apos;d like. If you order the shop&apos;s price, it&apos;s paid like any other order.
+            {t("shb.sp.cr.intro")}
           </p>
-          <Label htmlFor="shop-custom-request-text">What you'd like</Label>
+          <Label htmlFor="shop-custom-request-text">{t("shb.sp.cr.label")}</Label>
           <Textarea
             id="shop-custom-request-text"
             value={text}
             maxLength={CUSTOM_REQUEST_MAX}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Size, colors, flavors, and when you need it"
+            placeholder={t("shb.sp.cr.placeholder")}
           />
-          <p className="text-ds-11 text-muted-foreground">{text.length}/{CUSTOM_REQUEST_MAX}. No phone numbers, emails or links.</p>
-          <Label htmlFor="shop-custom-request-need-by">Need it by (optional)</Label>
+          <p className="text-ds-11 text-muted-foreground">{t("shb.sp.cr.count", { n: text.length, max: CUSTOM_REQUEST_MAX })}</p>
+          <Label htmlFor="shop-custom-request-need-by">{t("shb.sp.cr.needBy")}</Label>
           <Input id="shop-custom-request-need-by" type="date" className="min-w-0" value={needBy} min={bounds.min} max={bounds.max}
             onChange={(e) => setNeedBy(e.target.value)} aria-describedby="shop-custom-request-need-by-hint" />
           <p id="shop-custom-request-need-by-hint" className="text-ds-11 text-muted-foreground">
-            If the shop hasn&apos;t answered by then, the request ends.
+            {t("shb.sp.cr.needByHint")}
           </p>
           <Button type="button" className="btn-grad-primary w-full" disabled={!trimmed || send.isPending || (needBy !== "" && (needBy < bounds.min || needBy > bounds.max))} onClick={() => send.mutate()}>
-            {send.isPending ? "Sending…" : "Send to the shop"}
+            {send.isPending ? t("shb.sp.cr.sending") : t("shb.sp.cr.send")}
           </Button>
         </div>
       )}

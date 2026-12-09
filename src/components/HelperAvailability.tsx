@@ -20,6 +20,10 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 // FTU-1401: the day names in the reader's language (DAYS stays the English, and the React key).
 const dayName = (i: number) => wordInLang(`jh.a.day.${i}`, DAYS[i]);
 const dayShort = (i: number) => wordInLang(`jh.a.dayShort.${i}`, DAYS[i].slice(0, 3));
+// Fix queue 1203 V-337: the never-saved suggestion is weekdays 9-5, weekends off (all seven days on read as
+// "signed up to work every weekend"). Sunday is 0 and Saturday 6.
+const suggestedWeek = (): AvailabilitySlot[] =>
+  DAYS.map((_, i) => ({ day_of_week: i, is_available: i !== 0 && i !== 6, start_time: "09:00", end_time: "17:00" }));
 
 type AvailabilitySlot = {
   id?: string;
@@ -36,9 +40,7 @@ const getErrorMessage = (error: unknown) =>
   userFacingError(error, wordInLang("jh.a.saveFailed", "Couldn't save that. Try again."));
 
 export function HelperAvailability({ userId, compact = false, onSaved }: { userId: string; compact?: boolean; onSaved?: () => void }) {
-  const [slots, setSlots] = useState<AvailabilitySlot[]>(
-    DAYS.map((_, i) => ({ day_of_week: i, is_available: true, start_time: "09:00", end_time: "17:00" }))
-  );
+  const [slots, setSlots] = useState<AvailabilitySlot[]>(suggestedWeek);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
   // A failed LOAD must not fall through to the editable grid. `slots` is
@@ -99,7 +101,8 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
       setSavedSlots(existingSlots);
     } else {
       // Nothing saved: the drawn 9-5 week is only a suggestion, so nothing counts as an unsaved edit until it changes.
-      setSavedSlots(DAYS.map((_, i) => ({ day_of_week: i, is_available: true, start_time: "09:00", end_time: "17:00" })));
+      // V-337: the same weekends-off week the grid draws, so the suggestion itself is not an unsaved edit.
+      setSavedSlots(suggestedWeek());
     }
     setLoaded(true);
   };
@@ -414,6 +417,10 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
       >
         {saving ? wordInLang("jh.a.saving", "Saving…") : wordInLang("jh.a.save", "Save availability")}
       </Button>
+      {/* Fix queue 1203 V-339: which changes need Save (Available right now and Show me in Helprs near you write at once; the day switches wait for Save). */}
+      <p data-save-hint="" className="text-ds-13 leading-snug px-1 text-center text-muted-foreground">
+        {wordInLang("jh.a.saveHint", "Tap Save availability to keep your weekly hours. Available right now and Show me in Helprs near you save as soon as you flip them.")}
+      </p>
     </div>
   );
 }

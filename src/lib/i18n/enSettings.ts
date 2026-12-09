@@ -32,7 +32,7 @@ export const enSettings = {
   "settings.shops": "Shops",
   "settings.homes": "Homes",
   "settings.jobsBlurb": "Hire help or find work",
-  "settings.declutterBlurb": "Sell or find a deal",
+  "settings.declutterBlurb": "Buy and sell used stuff with neighbors",
   "settings.shopsBlurb": "Shop local or open a shop",
   "settings.homesBlurb": "Find a place or list one",
   "settings.comingSoon": "Coming soon",

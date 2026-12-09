@@ -16,6 +16,7 @@ import { report } from "@/lib/errorLogger";
 import "@/lib/i18n/enIdentity";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+import { idvMissLine } from "./idvMissLine";
 import {
   closeIdentityCheck,
   identityReviewIsStale,
@@ -122,6 +123,14 @@ export function IdentityCheckHost() {
   }, [open, refresh]);
 
   const view: IdentityView = override ?? identityView(profile?.idv_status);
+  // FTU-0755: our team asked for new photos (admin_idv_request_reupload sets
+  // not_started plus the note; it resets idv_attempt_count, so that can't tell).
+  const retakeNote = profile?.idv_status === "not_started"
+    ? ((profile as { idv_failure_reason?: string | null }).idv_failure_reason ?? "").trim()
+    : "";
+  const retake = retakeNote.length > 0;
+  // The RPC's own words when the admin left no note: not a note to show.
+  const retakeShown = retakeNote === "ID document was unclear. Please re-upload." ? "" : retakeNote.replace(/[.\s]+$/, "");
   const profileUpdatedAt = (profile as { updated_at?: string | null } | null)?.updated_at ?? null;
   useEffect(() => {
     if (!open || view !== "with_team" || !user?.id) return;
@@ -136,6 +145,10 @@ export function IdentityCheckHost() {
 
   const canRestart = view === "with_team" && !restartOff;
   const staleReview = canRestart && identityReviewIsStale(reviewSince);
+  // FTU-1443: a photo Stripe could not use is a retake, so its line shows and "Try again with Stripe" leads.
+  const missKey = canRestart ? idvMissLine((profile as { idv_failure_code?: string | null } | null)?.idv_failure_code) : null;
+  const retryLeads = staleReview || missKey !== null;
+  const waitLine = canRestart && !staleReview;
   const copy =
     view === "start" ? null
     : view === "with_team" ? (restartOff ? REVIEW_ONLY : staleReview ? STALE_REVIEW : COPY.with_team)
@@ -217,11 +230,13 @@ export function IdentityCheckHost() {
     <>
     <Sheet open={open} onOpenChange={(o) => (o ? undefined : closeIdentityCheck())}>
       <SheetContent side="bottom" data-testid="identity-check-sheet" data-view={view}>
-        <SheetHero title={view === "start" ? t("idv.startTitle") : t(copy!.title)} />
+        <SheetHero title={view === "start" ? t(retake ? "idv.retakeTitle" : "idv.startTitle") : t(copy!.title)} />
         {view === "start" ? (
           <div className="space-y-4">
             <p className="text-ds-15 text-foreground">
-              {t(LEAD[reason])} {t("idv.startTail")}
+              {retake
+                ? t("idv.retakeLead", { note: retakeShown ? `: ${retakeShown}` : "" })
+                : <>{t(LEAD[reason])} {t("idv.startTail")}</>}
             </p>
             <ul className="space-y-3" aria-label={t("idv.needAria")}>
               <Step icon={<IdCard className="w-4 h-4" />} text={t("idv.needId")} />
@@ -234,10 +249,12 @@ export function IdentityCheckHost() {
             <span className="mt-0.5 shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-primary/10 text-primary" aria-hidden>
               {view === "verified" ? <ShieldCheck className="w-5 h-5" /> : view === "failed" ? <UserRound className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
             </span>
-            <p className="text-ds-15 text-foreground">{t(copy!.body)}</p>
+            <p className="text-ds-15 text-foreground">
+              {missKey ? `${t(missKey)} ` : ""}{t(copy!.body)}{waitLine ? ` ${t("idv.with_team.wait")}` : ""}
+            </p>
           </div>
         )}
-        {canRestart && !staleReview ? (
+        {canRestart && !retryLeads ? (
           // Under 48 h: "with our team" leads, and a fresh check is offered second.
           <SheetFooter className="pt-5">
             <SheetSecondaryAction onClick={start} disabled={loading} data-testid="identity-check-restart">
@@ -249,7 +266,7 @@ export function IdentityCheckHost() {
             </SheetPrimaryAction>
           </SheetFooter>
         ) : canRestart ? (
-          // Stale (over 48 h, no decision): the fresh check leads.
+          // Stale (over 48 h, no decision), or a photo Stripe could not use (FTU-1443): the fresh check leads.
           <SheetFooter className="pt-5">
             <SheetSecondaryAction onClick={closeIdentityCheck} disabled={loading}>
               {t("idv.btn.notNow")}

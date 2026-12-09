@@ -27,8 +27,8 @@
  * photo chip in the middle fails this file the day it is written — the failure
  * mode a hand-maintained list has is that nobody adds to it.
  *
- * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | actions={[reportChip, sosChip, messageChip, <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step="working" />]} | actions={[<HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step="working" />, sosChip, messageChip, reportChip]}
- * @mutate src/pages/jobs/appliedJobCard/steps/OnSiteStep.tsx | actions={[reportChip, sosChip, messageChip, <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step="on_site" />]} | actions={[sosChip, messageChip, <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step="on_site" />, reportChip]}
+ * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | actions={[reportChip, sosChip, messageChip, setDay.chip, <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step="working" />]} | actions={[<HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step="working" />, sosChip, messageChip, setDay.chip, reportChip]}
+ * @mutate src/pages/jobs/appliedJobCard/steps/OnSiteStep.tsx | actions={[reportChip, sosChip, messageChip, setDay.chip, <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step="on_site" />]} | actions={[sosChip, messageChip, setDay.chip, <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step="on_site" />, reportChip]}
  * @mutate src/components/job-card/jobStepRow.tsx | const trail = [chips[chips.length - 1]]; | const trail = [];
  * @mutate src/components/job-card/jobStepRow.tsx | return { lead: [], overflow: chips.filter((_, i) => i !== soloIndex), trail: [chips[soloIndex]] }; | return { lead: [chips[0]], overflow: chips.slice(1), trail: [] };
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | soloChipKey="message" | soloChipKey="report"

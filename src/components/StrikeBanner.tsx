@@ -6,6 +6,7 @@ import { Link, useLocation } from "react-router-dom";
 import { formatTimestamp } from "@/lib/format";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { getLang, useLanguage } from "@/lib/i18n/language";
+import { useMyBanReviewOpen } from "@/hooks/useMyBanReviewOpen";
 
 /** Walk 12-1 #63: /account-banned explains the suspension itself; the banner's Details link there bounced back to it. */
 const NO_BANNER_PATHS = ["/", "/login", "/signup", "/account-banned"];
@@ -22,6 +23,9 @@ export default function StrikeBanner() {
   const status = profile
     ? { ban_status: profile.ban_status ?? null, auto_suspended_until: profile.auto_suspended_until ?? null }
     : null;
+  // FTU-1633: an open ban-review case moves auto_suspended_until a day at a
+  // time, so the banner names no date then. Asked only for a temp-banned member.
+  const reviewOpen = useMyBanReviewOpen(profile?.user_id, profile?.ban_status === "temp_banned");
 
   // Reserve space for this banner the way OfflineBanner does, or every
   // fixed-shell page header (title card, back arrow, filter row) renders
@@ -65,7 +69,10 @@ export default function StrikeBanner() {
           <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-2 text-ds-13">
             <ShieldAlert className="w-4 h-4 shrink-0" />
             <span className="flex-1">
-              <strong>{wl("fd.strike.suspended", "Account suspended")}</strong> {wl("fd.strike.until", `until ${untilWords}. You cannot post or accept jobs.`, { when: untilWords })}
+              <strong>{wl("fd.strike.suspended", "Account suspended")}</strong>{" "}
+              {reviewOpen
+                ? wl("fd.strike.reviewOpen", "Our team is still looking at your account. We'll message you when it's decided.")
+                : wl("fd.strike.until", `until ${untilWords}. You cannot post or accept jobs.`, { when: untilWords })}
             </span>
             <Link to="/profile?tab=warnings" className="underline text-ds-11 whitespace-nowrap">{wl("fd.strike.details", "Details")}</Link>
           </div>

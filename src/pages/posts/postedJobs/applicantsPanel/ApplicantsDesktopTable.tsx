@@ -1,6 +1,7 @@
 import { TopHelprChip } from "@/components/profile/TopHelprChip";
 import { applicantAnchorId } from "./useScrollToLinkedApplicant";
 import { ApplicantSuggestedTime } from "./ApplicantSuggestedTime";
+import { ApplicantNote } from "./ApplicantNote";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUp, MapPin, Sparkles, Star } from "lucide-react";
@@ -184,7 +185,7 @@ export function ApplicantsDesktopTable({
                         This note was hidden — it looked like contact or payment details. Keep the conversation on Helpr so your payment stays protected.
                       </p>
                     ) : app.message ? (
-                      <p className="line-clamp-3 text-ds-13 leading-snug">{app.message}</p>
+                      <ApplicantNote message={app.message} clampClass="line-clamp-3" className="text-ds-13 leading-snug" />
                     ) : (
                       <span className="text-muted-foreground">No note</span>
                     )}

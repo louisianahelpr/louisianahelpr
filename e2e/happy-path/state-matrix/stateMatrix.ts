@@ -670,7 +670,7 @@ const POSTER_SUBSTATES: Record<JobStatus, SubState[]> = {
     {
       key: "open-i-disputed",
       describe:
-        "disputed, dispute_status open, disputed_by = me — Resolve & Pay + Escalate row visible, 72h deadline countdown",
+        "disputed, dispute_status open, disputed_by = me — Close and release + Ask support to decide row visible, 72h deadline countdown",
       job: {
         helper_id: HELPER_ID,
         ...completedStamps(),

@@ -29,6 +29,7 @@ import { fetchShopItems, formatItemPrice, type ShopItem } from "@/lib/shops/item
 import { buyerFeeCents, formatCents, requestDigitalPurchase, SHOP_SERVICE_FEE_INCLUDED } from "@/lib/shops/orders";
 import { billingAddressProblem, digitalBuyUrl, type BillingAddress } from "@/lib/shops/digitalFiles";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { shopWords } from "@/lib/shops/shopWords";
 import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 import { useDownloadBuyMode } from "@/hooks/useDownloadBuyMode";
 import { useLanguage } from "@/lib/i18n/language";
@@ -66,12 +67,20 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
 
   const tapBuy = (item: ShopItem) => {
     if (mode === "app") {
-      void openExternalUrl(digitalBuyUrl(shopId, item.id)).catch(() => toast.error("We couldn't open the website. Please try again."));
+      void openExternalUrl(digitalBuyUrl(shopId, item.id)).catch(() => toast.error(t("shb.sp.dl.openFailed")));
       return;
     }
     setPicked(item);
     // A card's ?buy= would pull the step back to its item; the list's own Buy wins.
     if (buyParam && buyParam !== item.id) setParams((p) => { const next = new URLSearchParams(p); next.delete("buy"); return next; }, { replace: true });
+  };
+
+  // What the buyer pays, in words (S2-015, SHO-380): the setup fee on its own, charged once per account.
+  const payLine = (item: ShopItem): string => {
+    const items = item.price_cents + buyerFeeCents(item.price_cents);
+    const vars = { total: formatCents(items + setupFeeCents), items: formatCents(items), setup: formatCents(setupFeeCents) };
+    if (setupFeeCents > 0) return t(setupFeeKnown ? "shb.sp.dl.payWithSetup" : "shb.sp.dl.payWithSetupMaybe", vars);
+    return t(setupFeeKnown ? "shb.sp.dl.pay" : "shb.sp.dl.payMaybe", vars);
   };
 
   const pay = async () => {
@@ -94,20 +103,20 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
   return (
     // SHO-381: the same card as the Items and Order cards around it.
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm" aria-labelledby={headId} data-testid="shop-digital-buy">
-      <h2 id={headId} className="text-base font-bold">Downloads</h2>
+      <h2 id={headId} className="text-base font-bold">{t("shb.sp.dl.title")}</h2>
       <ul className="space-y-2">
         {downloads.map((d) => (
           <li key={d.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-border p-3">
             <FileDown className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-ds-13 font-medium [overflow-wrap:anywhere]">{d.title}</p>
-              <p className="text-ds-11 text-muted-foreground">Digital download · yours to keep</p>
+              <p className="text-ds-11 text-muted-foreground">{t("shb.sp.dl.kind")}</p>
             </div>
             {mode === "none" ? (
               <span className="text-ds-13 font-semibold">{formatItemPrice(d.price_cents)}</span>
             ) : (
               <Button type="button" className="btn-grad-primary" onClick={() => tapBuy(d)} disabled={opening}>
-                Buy · {formatItemPrice(d.price_cents)}
+                {t("shb.sp.dl.buy", { price: formatItemPrice(d.price_cents) })}
               </Button>
             )}
           </li>
@@ -117,34 +126,35 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
       {picked && !isNativePlatform && (
         <div className="space-y-3 rounded-2xl border border-border p-4" data-testid="shop-digital-billing">
           {/* SHO-380: a real heading for the step. */}
-          <h3 className="text-base font-bold [overflow-wrap:anywhere]">Buy “{picked.title}”</h3>
+          <h3 className="text-base font-bold [overflow-wrap:anywhere]">{t("shb.sp.dl.buyTitle", { title: picked.title })}</h3>
           <p className="text-ds-13">
             {/* SHO-380: the setup fee is named on its own and said to be charged once per account. Same amounts as before. */}
-            {`You pay ${formatCents(picked.price_cents + buyerFeeCents(picked.price_cents) + setupFeeCents)}${setupFeeCents > 0 ? ` (${formatCents(picked.price_cents + buyerFeeCents(picked.price_cents))} and a ${formatCents(setupFeeCents)} account setup fee, charged once per account)` : ""} plus sales tax where you live${setupFeeKnown ? "" : " and any one-time account setup fee"}. ${SHOP_SERVICE_FEE_INCLUDED}`} Your download is in Shops &gt; Orders as soon as you pay.
+            {/* SHO-511: the same amounts, in the member's language. */}
+            {`${payLine(picked)}. ${shopWords(SHOP_SERVICE_FEE_INCLUDED)}`} {t("shb.sp.dl.whereAfter")}
           </p>
-          <p className="text-ds-13 font-medium">Your card's billing address (for sales tax)</p>
+          <p className="text-ds-13 font-medium">{t("shb.sp.dl.billingTitle")}</p>
           <div className="space-y-1.5">
-            <Label htmlFor="dl-line1">Billing street address</Label>
+            <Label htmlFor="dl-line1">{t("shb.sp.dl.street")}</Label>
             <Input id="dl-line1" autoComplete="billing address-line1" value={addr.line1} onChange={(e) => setAddr((a) => ({ ...a, line1: e.target.value }))} />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="dl-city">City</Label>
+              <Label htmlFor="dl-city">{t("shb.sp.dl.city")}</Label>
               <Input id="dl-city" autoComplete="billing address-level2" value={addr.city} onChange={(e) => setAddr((a) => ({ ...a, city: e.target.value }))} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="dl-state">State</Label>
+              <Label htmlFor="dl-state">{t("shb.sp.dl.state")}</Label>
               <Input id="dl-state" autoComplete="billing address-level1" maxLength={2} value={addr.state} onChange={(e) => setAddr((a) => ({ ...a, state: e.target.value }))} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="dl-zip">ZIP code</Label>
+              <Label htmlFor="dl-zip">{t("shb.sp.dl.zip")}</Label>
               <Input id="dl-zip" inputMode="numeric" autoComplete="billing postal-code" maxLength={5} value={addr.postal_code} onChange={(e) => setAddr((a) => ({ ...a, postal_code: e.target.value }))} />
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="ghost" onClick={cancel} disabled={opening}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={cancel} disabled={opening}>{t("shb.sp.dl.cancel")}</Button>
             <Button type="button" className="btn-grad-primary" onClick={() => void pay()} disabled={opening}>
-              {opening ? "Opening…" : "Continue to payment"}
+              {opening ? t("shb.sp.dl.opening") : t("shb.sp.dl.continue")}
             </Button>
           </div>
         </div>

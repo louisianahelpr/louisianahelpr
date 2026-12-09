@@ -7,6 +7,8 @@
  *   JOB-363  src/test/pglite/autoTipSkipsManualTip.pglite.mjs (a paid manual tip removes the job from auto_tip_candidates)
  *   JOB-456  src/test/pglite/disputeBothSidesAddEvidence.pglite.mjs (either side adds photos to an open dispute, nobody
  *            removes any; the poster who did not file writes their side, the filer can't)
+ *   JOB-454  src/test/pglite/refundAskHelprCanReceive.pglite.mjs (the poster hears FALSE for a Helpr the refund switch
+ *            is off for, TRUE once it is on for them; anyone else and a NULL job hear FALSE)
  * Here: the EFFECTIVE (newest) definitions say the same, the two edge functions read the same rule, and the screens are
  * mounted (JOB-286 with payout_pending and no payout account; FTU-0384 as the side that did not file).
  *
@@ -28,6 +30,9 @@
  * @mutate src/components/admin/adminDisputes/DisputeCard.tsx |         {record?.poster_answer && ( |         {false && (
  * @mutate src/pages/jobs/appliedJobCard/helperDisputeCopy.ts |           t("jw.dispute.openedOtherCanAnswer") |           "You opened this. The person who posted this job can answer it."
  * @mutate src/components/DisputeTimelineDialog.tsx | <Link to={supportLink} onClick={onClose} | <Link to="/support?topic=message" onClick={onClose}
+ * @mutate src/components/refund/RefundAskChip.tsx |  \|\| helprCanReceive !== true) return null; | ) return null;
+ * @mutate src/lib/refundRequests/index.ts |   return unwrap(result) === true;\n} |   return true;\n}
+ * @mutate supabase/migrations/20261209043205_refund_ask_helpr_can_receive.sql |   RETURN COALESCE(public.feature_enabled_for_user('refund_requests', v_helper), false); |   RETURN true;
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -116,6 +121,7 @@ import type { PosterStepCtx } from "@/pages/posts/postedJobCard/steps/posterStep
 import { DisputedSection } from "@/pages/jobs/appliedJobCard/DisputedSection";
 import { helperDisputeCopy } from "@/pages/jobs/appliedJobCard/helperDisputeCopy";
 import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
+import { RefundAskChip } from "@/components/refund/RefundAskChip";
 
 const DEFS = effectiveDefs(resolve(ROOT, "supabase/migrations"));
 const flat = (name: string) => blankSqlComments(DEFS.get(name)?.stmt ?? "").replace(/\s+/g, " ");
@@ -356,5 +362,37 @@ describe("fix queue 12-03 Q1-11", () => {
   it("JOB-456 the admin reads the poster's side on the dispute card", () => {
     expect(src("src/components/admin/AdminDisputes.tsx")).toMatch(/execution_error, helper_response, poster_answer";/);
     expect(src("src/components/admin/adminDisputes/DisputeCard.tsx")).toMatch(/\{record\?\.poster_answer && \([\s\S]{0,200}Poster's side[\s\S]{0,200}\{record\.poster_answer\}/);
+  });
+  it("JOB-454 'Ask for a refund' shows only when the job's Helpr can receive a request, so the form is never filled in and then refused", async () => {
+    // The server's read: the poster's own job, the switch read for the caller AND for the hired Helpr, NULL is false.
+    const fn = flat("refund_request_helpr_can_receive");
+    expect(fn).toMatch(/BEGIN IF p_job_id IS NULL THEN RETURN false; END IF; PERFORM public\.require_feature\('refund_requests'\);/);
+    expect(fn).toMatch(/WHERE j\.id = p_job_id AND j\.customer_id = \(SELECT auth\.uid\(\)\);/);
+    expect(fn).toMatch(/RETURN COALESCE\(public\.feature_enabled_for_user\('refund_requests', v_helper\), false\);/);
+    // The send RPC keeps its own refusal: this read is display only.
+    expect(flat("rpc_open_refund_request")).toMatch(/feature_enabled_for_user\('refund_requests', v_job\.helper_id\)/);
+    expect(readFileSync(resolve(ROOT, "scripts/ci/null-arg-validators.sql"), "utf8")).toMatch(/\('refund_request_helpr_can_receive','classify',/);
+
+    // A Helpr the switch is off for: no chip.
+    mocks.rpcResult = { data: false, error: null };
+    const off = wrap(<RefundAskChip jobId="j454" onOpen={vi.fn()} />);
+    await waitFor(() => expect(mocks.rpcCalls).toContainEqual({ fn: "refund_request_helpr_can_receive", args: { p_job_id: "j454" } }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("button", { name: /Ask for a refund/ })).toBeNull();
+    off.unmount();
+
+    // A read that fails: still no chip (never a form the server may refuse).
+    mocks.rpcResult = { data: null, error: { code: "XX000", message: "boom" } };
+    const failed = wrap(<RefundAskChip jobId="j454" onOpen={vi.fn()} />);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("button", { name: /Ask for a refund/ })).toBeNull();
+    failed.unmount();
+
+    // The Helpr can receive it: the chip shows and opens the sheet.
+    mocks.rpcResult = { data: true, error: null };
+    const onOpen = vi.fn();
+    wrap(<RefundAskChip jobId="j454" onOpen={onOpen} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Ask for a refund/ }));
+    expect(onOpen).toHaveBeenCalled();
   });
 });

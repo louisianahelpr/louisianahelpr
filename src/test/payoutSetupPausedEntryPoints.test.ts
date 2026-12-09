@@ -119,7 +119,13 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   "src/components/admin/adminShopsOrdersWords.ts": "staff-only status labels on the admin Shops orders screen (\"Waiting: the owner hasn't set up payouts\") that describe another member's payout state; they send nobody to setup",
   // Fix queue 12-03 Q3-26 (V-458): the Shop tab's no-shop welcome says how a shop gets paid.
   "src/lib/i18n/enShopsBrowse.ts": "Shops words; shb.dash.welcomePaid (\"You set up payouts once in Settings\") is drawn only by ShopDashboardView's NoShopYet welcome, which reads usePayoutSetupBlock() and says shb.dash.welcomePaidPaused instead while setup is paused; it links nowhere",
-  "src/lib/payoutSetupPaused.ts": "the notices' own words (\"You'll set up payouts when you're hired\"): they replace setup, they send nobody to it",
+  // Fix queue 12-03 Q4-11 (FTU-1269): the Deliver screen's English moved out of DeclutterDeliveryViews into its dictionary.
+  "src/lib/i18n/enDeclDeliver.ts": "Declutter delivery words; ddw.v.payTitle / ddw.v.payLink are drawn only by DeclutterDeliveryViews' DeliveryPayoutHeld, which reads usePayoutSetupPaused() and shows PayoutSetupPausedNotice instead while setup is paused",
+  // Fix queue 12-03 V-281: the bell's payout reminders got a "Set up payouts" pill.
+  "src/components/notificationPanel/quickActions.ts": "picks the bell row's pill; SET_UP_PAYOUTS_LABEL is drawn only by NotificationPanelView, which wraps that pill in PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
+  "src/lib/i18n/enNotifications.ts": "the bell's words; notif.setUpPayouts is drawn only by NotificationPanelView's payout pill, which sits inside PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
+  // Fix queue 12-03 Q3-18 (FTU-1184): the "How selling works" strip says WHEN payout setup happens, like Help's answers.
+  "src/lib/i18n/enDeclutter.ts": "Declutter words; its only payout phrase, decl.sl.how3 (\"You set up payouts at your first sale\"), is drawn only by SellingHowSteps.tsx's static three-step strip and says when setup happens; no link or control there sends anyone to setup",
 };
 
 const M1 = /functions\.invoke\(\s*["']stripe-connect["'][\s\S]{0,400}?["'](?:onboard|update_onboarding|reset)["']|["'](?:onboard|update_onboarding)["'][\s\S]{0,300}?functions\.invoke\(\s*["']stripe-connect["']/;

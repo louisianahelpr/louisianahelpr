@@ -26,11 +26,11 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 
 // @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |     IF v_job.status::text = 'accepted' AND v_remaining = 0 THEN | IF v_job.status::text = 'accepted' AND v_remaining < COALESCE(v_job.helpers_needed, 1) THEN
 // @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql | ELSIF v_crew.status = 'accepted' AND v_remaining = 0 THEN | ELSIF v_crew.status = 'accepted' AND v_remaining < COALESCE(v_crew.helpers_needed, 1) THEN
-// @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql |       IF v_cjob.status = 'accepted' AND v_remaining = 0 THEN |       IF v_cjob.status = 'accepted' AND v_remaining < COALESCE(v_cjob.helpers_needed, 1) THEN
+// @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |       IF v_cjob.status = 'accepted' AND v_remaining = 0 THEN |       IF v_cjob.status = 'accepted' AND v_remaining < COALESCE(v_cjob.helpers_needed, 1) THEN
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |   IF v_job_status IS NULL OR v_job_status NOT IN ('open', 'accepted') THEN |   IF v_job_status IS DISTINCT FROM 'open' THEN
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |    WHERE id = v_job_id\n     -- A refill of a booked crew (Q1378) leaves it booked, full or not.\n     AND v_job_status = 'open'; |    WHERE id = v_job_id;
-// @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql |                WHEN v_cjob.status = 'accepted' AND v_remaining > 0 |                WHEN false
-// @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql |        AND j.status IN ('open', 'accepted', 'in_progress')\n       AND g.helper_id IS NOT NULL |        AND j.status IN ('open', 'accepted')\n       AND g.helper_id IS NOT NULL
+// @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |                WHEN v_cjob.status = 'accepted' AND v_remaining > 0 |                WHEN false
+// @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |        AND j.status IN ('open', 'accepted', 'in_progress')\n       AND g.helper_id IS NOT NULL |        AND j.status IN ('open', 'accepted')\n       AND g.helper_id IS NOT NULL
 // @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |   SELECT count(*) FILTER (WHERE g.helper_completed_at IS NULL AND g.helper_confirmed_at IS NOT NULL), |   SELECT count(*) FILTER (WHERE g.helper_completed_at IS NULL),
 // @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |         DELETE FROM public.group_job_helpers\n         WHERE job_id = _job_id\n           AND helper_confirmed_at IS NULL |         DELETE FROM public.group_job_helpers\n         WHERE false\n           AND helper_confirmed_at IS NULL
 // @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |       IF v_left > 0 THEN | IF false THEN
@@ -50,7 +50,8 @@ const UNCONFIRMED = "20261006022526_crew_unconfirmed_spot_never_blocks_completio
 /** Q1889 restates it again (the poster's too-late words); the crew pass is unchanged. */
 // 20261104050109 (Q2331) restates expire_unanswered_offers to name the Helpr; crew path unchanged.
 // 20261109211412 (Part 3 F196) restates it again, strings only ("ID check" for "Stripe ID"); crew path unchanged.
-const OFFER_WORDS = "20261109211412_notices_plain_back_office_words.sql";
+// 20261209120006 (FTU-0243) restates it again, the single-offer too-late words only; crew path unchanged.
+const OFFER_WORDS = "20261209120006_expired_offer_too_late_next_step.sql";
 /** lh-money-escrow review of bc9ea3a47: the roll-up closes only what its DELETE removed, then re-counts. */
 const RACE = "20261006031350_crew_completion_rechecks_after_closing_spots.sql";
 /** JOB-497 / JOB-498 (fix queue Q1-29) restate the roll-up and helper_cancel_booking verbatim plus the poster's notices
@@ -127,6 +128,10 @@ describe("Q1378: a booked crew a member leaves stays booked for the rest", () =>
     const expire = body("expire_unanswered_offers");
     const crewPass = expire.slice(expire.indexOf("FOR v_slot IN"));
     expect(crewPass.match(/j\.status IN \('open', 'accepted', 'in_progress'\)/g)?.length, "scan and lock both cover in_progress").toBe(2);
+    // A booked crew with members left: the poster is told the rest are still on and can hire for the open spot. The
+    // in_progress branch says "The rest of your crew is still on" too, so the accepted branch is named here (Q3-37:
+    // the shared check above stayed green with this branch removed).
+    expect(crewPass).toMatch(/WHEN v_cjob\.status = 'accepted' AND v_remaining > 0\s+THEN '"\. The rest of your crew is still on\. You can hire someone from your applicants/);
     expect(crewPass).not.toMatch(/j\.status IN \('open', 'accepted'\)\s/);
     // The roll-up counts confirmed members only, and closes what is left unconfirmed when it completes.
     const done = body("rpc_group_member_mark_done");

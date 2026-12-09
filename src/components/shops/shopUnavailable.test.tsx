@@ -78,7 +78,7 @@ describe("a shop link that leads nowhere (F3)", () => {
   });
 
   // Design audit areas 11-18 #11: /shops is behind sign-in, so a signed-out visitor gets Browse Declutter and Go home.
-  // @mutate src/components/shops/shopsUi.tsx |           user && shopsOpen ? ( |           true ? (
+  // @mutate src/components/shops/shopsUi.tsx |   const member = !!user && shopsOpen; |   const member = true;
   it("a signed-out visitor gets Browse Declutter and Go home, never the login-walled Browse shops", () => {
     who.user = null;
     try {

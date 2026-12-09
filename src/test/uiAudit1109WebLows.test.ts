@@ -9,7 +9,7 @@
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |   { label: "Getting Started", desc: "New to Louisiana Helpr? Start here." },\n  { label: "Declutter", | { label: "Getting Started", desc: "New to Louisiana Helpr? Start here." },\n  { label: "Declutterx",
  * @mutate src/pages/profile/HelperAnalytics.tsx | return <Navigate to="/profile?tab=earnings" replace />; | return <Navigate to="/profile?tab=analytics" replace />;
  * @mutate src/components/profile/subscriptionTab/MembershipFootnotes.tsx |           {wordInLang("acct.mb.backToAccount", "Back to my account")}\n |           \n
- * @mutate src/components/profile/ProfileEditForm.tsx | Looks good · {bio.trim().length} characters | Looks good
+ * @mutate src/components/profile/ProfileEditForm.tsx | Looks good · ${bio.trim().length} characters | Looks good
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -51,7 +51,8 @@ describe("owner UI audit 11-09: web LOWs", () => {
     const src = read("src/pages/info/NotFound.tsx");
     // Design audit areas 11-18 #1: the words go through wordInLang (Spanish for a Spanish reader).
     // Audit 11-30 Low #61: still one tap away, now as one quiet link row (Jobs · Declutter · Gift guides).
-    expect(src).toMatch(/<Link to="\/declutter"[^>]*>Declutter<\/Link>/);
+    // FTU-1616 (audit 12-03) added the "(buy and sell)" hint, also through wordInLang.
+    expect(src).toMatch(/<Link to="\/declutter"[^>]*>\{w\("pub\.nf\.declutterLink", "Declutter \(buy and sell\)"\)\}<\/Link>/);
     expect(src).toMatch(/<Link to="\/browse"[^>]*>\{w\("pub\.jobsLink", "Jobs"\)\}<\/Link>/);
   });
 
@@ -66,7 +67,7 @@ describe("owner UI audit 11-09: web LOWs", () => {
     // Fix queue 1203 V-412: the way back reads "Back to my account".
     expect(read("src/components/profile/subscriptionTab/MembershipFootnotes.tsx")).toMatch(/onClick=\{onBack\}[^>]*>\s*\{wordInLang\("acct\.mb\.backToAccount", "Back to my account"\)\}\s*</);
     const edit = read("src/components/profile/ProfileEditForm.tsx");
-    expect(edit).toContain("Looks good · {bio.trim().length} characters");
+    expect(edit).toContain("Looks good · ${bio.trim().length} characters"); // FTU-0595 (Q3-28): the English of a wordInLang call
     const bioBox = edit.slice(edit.indexOf('id="bio"'), edit.indexOf("/>", edit.indexOf('id="bio"')));
     expect(bioBox.length).toBeGreaterThan(20);
     expect(bioBox).not.toMatch(/maxLength/);

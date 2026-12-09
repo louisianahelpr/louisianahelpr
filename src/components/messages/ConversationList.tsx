@@ -54,6 +54,7 @@ export function ConversationList({
   sectionTabs,
   sectionEmpty = null,
   mainEmptyBody = mainInboxEmptyBody(false),
+  browseDeclutter = false,
   orderTalks = null,
   inboxLead = null,
   archivedView = false,
@@ -508,6 +509,7 @@ export function ConversationList({
       sectionEmpty={sectionEmpty}
       navigate={navigate}
       mainEmptyBody={mainEmptyBody}
+      browseDeclutter={browseDeclutter}
       isWebDesktop={isWebDesktop}
       inboxTab={inboxTab}
       searchQuery={searchQuery}

@@ -4,7 +4,7 @@
  *
  * @mutate src/components/rentals/rentalsUi.tsx |     <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null} showAdd={false}> |     <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null}>
  * @mutate src/components/sections/SectionGateFrame.tsx | globalSearch={false} showAdd={false} | globalSearch={false}
- * @mutate src/components/sections/SectionGateFrame.tsx | const tabsBone = desktop \|\| section === "homes"; | const tabsBone = desktop;
+ * @mutate src/components/sections/SectionGateFrame.tsx | const tabsBone = desktop \|\| section === "homes" \|\| section === "shops"; | const tabsBone = desktop \|\| section === "shops";
  * @mutate src/components/rentals/rentalsUi.tsx |     <AppPage title={invite ? t("homes.gate.inviteTitle") : title} backTo={backTo}> |     <AppPage title={title} backTo={backTo}>
  * @mutate src/components/rentals/RentalsHomeView.tsx |   const tabs = <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} />; |   const tabs = desktop ? <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} /> : undefined;
  * @mutate src/components/sections/MySectionSheet.tsx |               <span className="block text-ds-16 font-semibold text-foreground">{tr("nav.you")}</span> |               <span className="block text-ds-16 font-semibold text-foreground">Your profile</span>
@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261203231300_giveaway_reminder_title_todays_giveaway.sql |    SET title = 'Today''s giveaway', |    SET title = 'Louisiana Helpr',
  * FTU-1574's data change in real Postgres: src/test/pglite/giveawayReminders.pglite.mjs (ALL PASS applied 3x;
  * TITLE_MIGRATION=skip FAILs "every reminder's title is \"Today's giveaway\"").
- * @mutate src/components/declutter/BuyerCheckWindow.tsx | <div className="space-y-2 border-t border-border pt-3" data-check-window=""> | <div className="space-y-2 rounded-xl border border-border p-3" data-check-window="">
+ * @mutate src/components/declutter/BuyerCheckWindow.tsx | <div ref={box} className="space-y-2 border-t border-border pt-3" data-check-window=""> | <div ref={box} className="space-y-2 rounded-xl border border-border p-3" data-check-window="">
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
@@ -94,13 +94,12 @@ describe("Q4-29: Homes while it is closed to the member", () => {
     }
   });
 
-  it("V-482 follow-up: Homes' phone loading frame holds the tabs row's place (the settled phone draws the tabs now); Shops' phone has none", () => {
+  // V-438 (packet Q1-19): Shops' settled phone draws its tabs row too now, so its phone frame holds the place as well
+  // (that case: src/test/fixQueue1203/q1-19-shops.test.tsx).
+  it("V-482 follow-up: Homes' phone loading frame holds the tabs row's place (the settled phone draws the tabs now)", () => {
     st.desktop = false;
-    const homes = wrap(<SectionGateFrame section="homes" label="Loading Homes" />);
+    wrap(<SectionGateFrame section="homes" label="Loading Homes" />);
     expect(document.querySelector("[data-tabs-row]")).not.toBeNull();
-    homes.unmount();
-    wrap(<SectionGateFrame section="shops" label="Loading Shops" />);
-    expect(document.querySelector("[data-tabs-row]")).toBeNull();
   });
 
   it("FTU-0899: a repair or listing link keeps its own title and back link over 'Coming soon', never the 404", () => {

@@ -12,7 +12,7 @@ import { runWithCaptcha } from "@/hooks/useCaptcha";
 import { AUTH_RATE_LIMIT_MESSAGE, authConnectionTrouble, isAuthNetworkFailure, recognizedAuthError } from "@/lib/authErrors";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
-import { getSignupConfirmRedirect, isPhoneBrowser } from "@/lib/authRedirects";
+import { getSignupConfirmRedirect, isInNativeApp, isPhoneBrowser } from "@/lib/authRedirects";
 import { peekJobIntent, peekSignupRedirectItem, peekSignupRedirectJob, postAuthDestination } from "@/lib/jobIntent";
 import { peekSignupResume } from "@/lib/signupResume";
 import { report } from "@/lib/errorLogger";
@@ -289,7 +289,9 @@ const SignupPending = () => {
   // An expired or already-used link lands here too, with a way to get a new one.
   const confirmLink = readConfirmLink(location.search, location.hash);
   // FTU-0015 (audit 12-3): the link may open in a different browser than the sign-up; say it worked here, and where to go.
-  const sayConfirmedHere = () => toast.success(wl("fd.pend.confirmedHere", "Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in."), { id: "email-confirmed" });
+  // FTU-0002: the AASA now opens the ?token_hash= link in the app, where "Started in the app? Open it" makes no sense.
+  const sayConfirmedHere = () => toast.success(isInNativeApp() ? wl("fd.pend.confirmedInApp", "Email confirmed. You’re logged in.")
+    : wl("fd.pend.confirmedHere", "Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in."), { id: "email-confirmed" });
   if (backToApp) {
     return (
       <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>

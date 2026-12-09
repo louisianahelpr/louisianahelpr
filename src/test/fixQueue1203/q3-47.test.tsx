@@ -19,7 +19,7 @@
  * @mutate src/components/shops/ShopHandoverModePicker.tsx | {mode.data === "in_person" ? t("shb.hand.head") : shopWords(HANDOVER_MODE_TEXT[mode.data].label)} | {shopWords(HANDOVER_MODE_TEXT[mode.data].label)}
  * @mutate src/components/shops/ShopView.tsx | <ShopOrderSheet shopId={s.id} hours={s.hours} areaLabel={s.area_label} /> | <ShopOrderSheet shopId={s.id} hours={s.hours} />
  * @mutate src/components/shops/ShopProfile.tsx |                     {t("shb.items.addToOrder")} |                     Order
- * @mutate src/components/shops/ShopOrderSheet.tsx | {tr("sho.sheet.yourOrder")}</h2> | {tr("sho.sheet.order")}</h2>
+ * @mutate src/components/shops/ShopOrderSheet.tsx | <div className="space-y-1">\n        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2> | <div className="space-y-1">\n        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.order")}</h2>
  */
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";

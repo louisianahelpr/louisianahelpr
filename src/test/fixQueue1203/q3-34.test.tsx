@@ -24,7 +24,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitForElementToBeRemoved } from "@testing-library/react";
 import { Link, MemoryRouter } from "react-router-dom";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
@@ -156,15 +156,20 @@ describe("FTU-0654 / FTU-1401: weekly hours say what they do and hold unsaved ed
     );
     expect(await screen.findByText("Used by the “During my hours” filter when you browse jobs.")).toBeTruthy();
     expect(screen.queryByText("Unsaved changes")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Set weekdays 9–5" }));
+    // Fix queue 1203 V-337: the never-saved suggestion is already weekdays 9-5 with weekends off, so turning Sunday on
+    // is the edit (the weekdays preset now matches the suggestion and changes nothing).
+    fireEvent.click(screen.getByRole("switch", { name: "Toggle Sunday" }));
     expect(screen.getByText("Unsaved changes")).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Browse" }));
     expect(await screen.findByText("Leave without saving your hours?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
-    await waitFor(() => expect(screen.queryByText("Leave without saving your hours?")).toBeNull());
+    // The question found open above closes on Keep editing, and the edits stay unsaved.
+    expect(screen.queryByText("Leave without saving your hours?")).toBeNull();
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+    // waitForElementToBeRemoved fails if the line was never there, so this cannot pass on a first paint.
     // Saving clears it.
     fireEvent.click(screen.getByRole("button", { name: "Save availability" }));
-    await waitFor(() => expect(screen.queryByText("Unsaved changes")).toBeNull());
+    await waitForElementToBeRemoved(() => screen.queryByText("Unsaved changes"));
     for (const k of ["jh.a.heading", "jh.a.purpose", "jh.a.unsavedEdits", "jh.a.leaveTitle", "jh.a.leaveBody", "jh.a.leave", "jh.a.stay"] as const) {
       expect(esJobsHelpr[k], k).toBeTruthy();
       expect(esJobsHelpr[k], k).not.toBe(enJobsHelpr[k]);
@@ -325,5 +330,23 @@ describe("FTU-0176 / FTU-1130 / FTU-1610: shared chrome, error and loading words
     expect(html).toContain("Sin conexi\\u00f3n");
     expect(html).toContain("Intentar de nuevo");
     expect(html).toContain('document.querySelector("h1").textContent = words.title');
+  });
+});
+
+// FTU-0084 / FTU-0444 were fixed on the train by JOB-385 (render cases in q4-03.test.tsx); FTU-0416 by JOB-363
+// (q1-11.test.tsx + src/test/pglite/autoTipSkipsManualTip.pglite.mjs). This pins the words in both languages.
+describe("FTU-0084 / FTU-0444: the share step after a job says the real referral rule", () => {
+  it("FTU-0084 FTU-0444: the brand's full name, $5 each, both finished, Declutter counts; no vague 'a credit'; Spanish too", () => {
+    const read = (f: string) => readFileSync(resolve(process.cwd(), "src/lib/i18n", f), "utf8");
+    const pick = (src: string, key: string) => (src.match(new RegExp(`"${key.replace(/\./g, "\\.")}":\\s*"([^"]*)"`)) ?? [])[1] ?? "";
+    const en = read("enJobWorking.ts");
+    const es = read("esJobWorking.ts");
+    expect(pick(en, "jdn.shareTitle")).toContain("Louisiana Helpr");
+    expect(pick(en, "jdn.shareBody")).toBe("Send a friend your link. You each get $5 once you have both finished a job or a Declutter sale or purchase.");
+    expect(pick(es, "jdn.shareTitle")).toContain("Louisiana Helpr");
+    expect(pick(es, "jdn.shareBody")).toMatch(/\$5.*Declutter/);
+    const prompts = blankComments(readFileSync(resolve(process.cwd(), "src/components/CompletionPrompts.tsx"), "utf8"));
+    expect(prompts).toContain('wordInLang("jdn.shareTitle", "Know someone who\'d like Louisiana Helpr?")');
+    expect(prompts).not.toMatch(/Loved it\? Share Helpr|a credit\.|Loading your invite link/);
   });
 });

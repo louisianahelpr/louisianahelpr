@@ -68,7 +68,7 @@ export function CategoryRow({
               checked={prefs[item.key] === true && prefs.push_enabled}
               onCheckedChange={() => onToggle(item.key)}
               disabled={locked || !prefs.push_enabled}
-              ariaLabel={`${item.label} push`}
+              ariaLabel={t("np.rowPushAria", { label: notifPrefLabel(item.key, item.label) })}
               savingId={item.key}
             />
             {/* Reads and disables exactly the way the App column does: the
@@ -91,7 +91,7 @@ export function CategoryRow({
               checked={emailShownOn && emailMasterEnabled}
               onCheckedChange={() => onToggle(item.emailKey)}
               disabled={locked || !emailMasterEnabled}
-              ariaLabel={`${item.label} email`}
+              ariaLabel={t("np.rowEmailAria", { label: notifPrefLabel(item.key, item.label) })}
               savingId={item.emailKey}
             />
             )}

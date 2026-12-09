@@ -8,7 +8,8 @@ import { TAB_TITLES } from "@/pages/profile/types";
  * section lives in that section, not in Profile"; lead decision option A).
  * These rows used to be Profile's "Work" group and a few of its Money and
  * Account rows; they are Jobs things, so they live at /jobs/settings, reached
- * from the foot of Jobs > Posted and Jobs > Working. Each row still opens its
+ * from the gear at the end of the Jobs tabs row (desktop: the gear plus the word
+ * "Jobs settings") and from My Jobs under your photo (phone); FTU-0627. Each row still opens its
  * existing /profile?tab= page, so every old link keeps working.
  *
  * Static on purpose: no profile field changes a row, so the page paints whole.

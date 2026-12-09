@@ -17,6 +17,7 @@ import { buyerNextStep } from "@/components/declutter/BuyingOrders";
 import { standing } from "@/components/declutter/DeclutterPorchHandover";
 import { nextStepWords } from "@/components/ui/NextStep";
 import type { OrderFacts } from "@/components/declutter/OrderSteps";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 // Sat Nov 7 2026, 3 PM and 5 PM Central (CST, UTC-6); book_by Sun Nov 8, 5:07 PM Central.
 const START = "2026-11-07T21:00:00Z";
@@ -95,14 +96,14 @@ describe("A3-18: the sale card, both sides", () => {
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | side === "seller" && !day && times.photoDay && !porchDayIsNow(times.photoDay) ? times.photoDay : null; | null;
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | : early ? you(t("dsl.nx.putOutThenOne", { day: onDay(early) })) | : early ? you(t("dsl.nx.putOutOne"))
   it("Q2626: booked for a time tomorrow, the seller is told the day, not to put it out now", () => {
-    const now = new Date();
-    const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const tomorrow = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+    // Louisiana's tomorrow: the porch day words read Louisiana's calendar (FTU-0832); a device-local tomorrow was red on
+    // CI (UTC) every evening from 6 PM Central.
+    const tomorrow = jobLocalDateISO(1);
     expect(nextStepWords(standing("porch", "seller", 1, null, false, { ...chosen, photoDay: tomorrow }))).toBe("Next: put it out tomorrow, then post the porch photo · Pickup Sat 11/7, 3–5 PM");
     expect(nextStepWords(standing("porch", "seller", 1, null, false, { chosen: null, by: null, photoDay: tomorrow }))).toBe("Next: put it out tomorrow, then take one photo where the buyer will find it");
     // On the day: the words this card always had.
-    expect(nextStepWords(standing("porch", "seller", 1, null, false, { ...chosen, photoDay: key(now) }))).toBe("Next: put it out and post the porch photo · Pickup Sat 11/7, 3–5 PM");
-    expect(nextStepWords(standing("porch", "seller", 1, null, false, { chosen: null, by: null, photoDay: key(now) }))).toBe("Next: put it out and take one photo where the buyer will find it");
+    expect(nextStepWords(standing("porch", "seller", 1, null, false, { ...chosen, photoDay: jobLocalDateISO() }))).toBe("Next: put it out and post the porch photo · Pickup Sat 11/7, 3–5 PM");
+    expect(nextStepWords(standing("porch", "seller", 1, null, false, { chosen: null, by: null, photoDay: jobLocalDateISO() }))).toBe("Next: put it out and take one photo where the buyer will find it");
     // The buyer's line does not change.
     expect(nextStepWords(standing("porch", "buyer", 1, null, false, { ...chosen, photoDay: tomorrow }))).toBe("Not out yet. We'll tell you when it's on the porch · Pickup Sat 11/7, 3–5 PM");
   });

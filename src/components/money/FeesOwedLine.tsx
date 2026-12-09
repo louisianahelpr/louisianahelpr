@@ -1,6 +1,7 @@
 import { formatUsd } from "@/components/money/MoneyNote";
 import { useFeesOwed, type FeeOwed } from "@/components/money/payoutProblems";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enMoneyPages";
 
 /**
@@ -22,8 +23,9 @@ export function FeesOwedLine() {
   const label = (r: { label: string }, d: FeeOwed) =>
     d.kind === "fault" && d.jobTitle ? t("mny.rc.owedFaultJob", { title: d.jobTitle }) : r.label;
   const rows: { label: string; when: string; items: typeof data }[] = [
-    { label: "Card cost owed after a ruling on one of your jobs", when: "Comes out of your next job payout", items: fault },
-    { label: "Amount owed from a sale that was refunded", when: "Comes out of your next sale payout", items: seller },
+    // FTU-1369: in the member's language.
+    { label: wordInLang("mny.rc.owedFault", "Card cost owed after a ruling on one of your jobs"), when: t("mny.x.owedFaultWhen"), items: fault },
+    { label: t("mny.x.owedSeller"), when: t("mny.x.owedSellerWhen"), items: seller },
   ].filter((r) => r.items.length > 0);
   return (
     <div
@@ -31,7 +33,7 @@ export function FeesOwedLine() {
       className="rounded-2xl px-4 py-3"
       style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}
     >
-      <p className="font-sans font-bold text-ds-14 text-foreground">You owe Helpr</p>
+      <p className="font-sans font-bold text-ds-14 text-foreground">{t("mny.x.owedTitle")}</p>
       <ul className="mt-2 space-y-1.5">
         {rows.flatMap((r) =>
           r.items.map((d) => (
@@ -47,7 +49,7 @@ export function FeesOwedLine() {
           )),
         )}
       </ul>
-      <p className="mt-2 text-ds-12 text-muted-foreground">Nothing to do.</p>
+      <p className="mt-2 text-ds-12 text-muted-foreground">{t("mny.x.owedNothing")}</p>
     </div>
   );
 }

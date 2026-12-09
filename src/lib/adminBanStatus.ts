@@ -74,7 +74,7 @@ export async function applyAdminAccountAction(opts: {
   reason: string;
   suspendedUntil?: string;
   rejectedMessage: string;
-}): Promise<{ appliedBanStatus: string | null; appliedSuspendedUntil: string | null }> {
+}): Promise<{ appliedBanStatus: string | null; appliedSuspendedUntil: string | null; emailSent: boolean; notified: boolean }> {
   const body: Record<string, unknown> = {
     action: "apply_account_action",
     userId: opts.userId,
@@ -93,9 +93,13 @@ export async function applyAdminAccountAction(opts: {
   if (!data || (data as { success?: unknown }).success !== true) {
     throw new WriteRejectedError(opts.rejectedMessage, 0, 1);
   }
-  const d = data as { appliedBanStatus?: unknown; appliedSuspendedUntil?: unknown };
+  const d = data as { appliedBanStatus?: unknown; appliedSuspendedUntil?: unknown; email_sent?: unknown; notified?: unknown };
   return {
     appliedBanStatus: typeof d.appliedBanStatus === "string" ? d.appliedBanStatus : null,
     appliedSuspendedUntil: typeof d.appliedSuspendedUntil === "string" ? d.appliedSuspendedUntil : null,
+    // FTU-1640: the server writes the member's bell row and always queues the
+    // email itself; anything but an explicit true counts as not sent.
+    emailSent: d.email_sent === true,
+    notified: d.notified === true,
   };
 }

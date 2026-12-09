@@ -459,10 +459,12 @@ serve(async (req) => {
         if (confidence >= threshold) {
           updateData.idv_status = "verified";
           updateData.idv_failure_reason = null;
+          updateData.idv_failure_code = null;
           updateData.legacy_manual_review = false;
         } else {
           updateData.idv_status = "manual_review";
           updateData.idv_failure_reason = `Auto-approve threshold not met (${confidence} < ${threshold})`;
+          updateData.idv_failure_code = null;
           updateData.legacy_manual_review = true;
         }
       } else if (event.type === "identity.verification_session.requires_input" && consentDeclined(session)) {
@@ -478,6 +480,8 @@ serve(async (req) => {
           idv_session_id: null,
           idv_status: "not_started",
           idv_failure_reason: null,
+          // FTU-1443: no submitted check, so no Stripe code left from an earlier one.
+          idv_failure_code: null,
           legacy_manual_review: false,
         };
       } else if (event.type === "identity.verification_session.requires_input") {
@@ -500,6 +504,9 @@ serve(async (req) => {
         // real, billed failure lands here.
         updateData.idv_status = "manual_review";
         updateData.idv_failure_reason = session.last_error?.reason || "Verification could not be completed";
+        // FTU-1443: Stripe's own code (document_unverified_other, selfie_face_mismatch, ...) so the member's sheet can
+        // say in one plain line what went wrong (a blurry photo is a retake, not a 24-hour wait).
+        updateData.idv_failure_code = session.last_error?.code ?? null;
         updateData.legacy_manual_review = true;
       } else if (event.type === "identity.verification_session.processing") {
         updateData.idv_status = "processing";
@@ -508,6 +515,7 @@ serve(async (req) => {
         // only honest next step is a human, not a terminal 'failed'.
         updateData.idv_status = "manual_review";
         updateData.idv_failure_reason = "Verification was canceled before it finished";
+        updateData.idv_failure_code = null;
         updateData.legacy_manual_review = true;
       }
 

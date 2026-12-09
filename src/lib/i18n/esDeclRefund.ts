@@ -1,7 +1,9 @@
 /** Spanish for enDeclRefund.ts (DEC-230 / FTU-0824): the refund, return, seller-side, check-window, cancelled and return-label panels. */
 import type { enDeclRefund } from "./enDeclRefund";
+import type { enRefundedInFull } from "./enDeclPanels";
 
-export const esDeclRefund: Record<keyof typeof enDeclRefund, string> = {
+// drf.inFull.* are English in enDeclPanels.ts (enRefundedInFull, Q178); their Spanish stays here with the refund set.
+export const esDeclRefund: Record<keyof typeof enDeclRefund | keyof typeof enRefundedInFull, string> = {
   "drf.reason.not_as_described": "No es como se describió",
   "drf.reason.damaged": "Llegó dañado",
   "drf.reason.not_received": "Nunca lo recibí",
@@ -36,7 +38,7 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund, string> = {
   "drf.takeTitle": "¿Aceptar que le devuelvan {amount}?",
   "drf.askAdminBtn": "Pedírselo a Louisiana Helpr",
   "drf.askAdminBody": "La oferta de {amount} de {who} termina, y Louisiana Helpr decide qué se le devuelve, si algo.",
-  "drf.takeBody": "{amount} vuelve a su tarjeta y usted se queda con el artículo. Con esto termina su pedido de reembolso.",
+  "drf.takeBody": "{amount} vuelve a usted por donde pagó y usted se queda con el artículo. Con esto termina su pedido de reembolso.",
   "drf.youNoAnswer": "Si no contesta para entonces, Louisiana Helpr decide.",
   "drf.agreedYou": "{who} aceptó devolverle {amount}.",
   "drf.giveBackMsg": "Devuelva el artículo; escríbale a {who} desde su pedido.",
@@ -94,7 +96,7 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund, string> = {
   "drf.youNoAnswerPayout": "Si no contesta para entonces, Louisiana Helpr decide. Su pago espera hasta entonces.",
   "drf.decideLate": "Esto está tardando más de lo normal; les escribiremos a los dos.",
   "drf.decideBy": "Por lo general decidimos en 2 días (antes del {when}).",
-  "drf.inFull.buyer": "Reembolsado completo a su tarjeta.",
+  "drf.inFull.buyer": "Reembolsado completo. Vuelve por donde pagó.",
   "drf.inFull.seller": "Reembolsado completo al comprador. Usted no recibe pago por esta venta.",
   "drf.side.why": "¿Por qué? (opcional)",
   "drf.side.yours": "Si llega a Louisiana Helpr, esta es su versión.",

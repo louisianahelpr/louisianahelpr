@@ -20,7 +20,7 @@
  * src/test/pglite/memberNamesMaskedInResponses.pglite.mjs.
  *
  * @mutate supabase/migrations/20261103154905_tip_waits_on_id_in_safe_profiles.sql | p.user_id, public.display_name_for_viewer(p.full_name, p.user_id) AS full_name, p.avatar_url | p.user_id, p.full_name, p.avatar_url
- * @mutate supabase/migrations/20261021131322_member_names_first_and_initial.sql | CROSS JOIN LATERAL (SELECT public.display_name_for_viewer(p.full_name, p.user_id) AS name) d | CROSS JOIN LATERAL (SELECT p.full_name AS name) d
+ * @mutate supabase/migrations/20261208023012_gift_recipient_search_town_and_since.sql | CROSS JOIN LATERAL (SELECT public.display_name_for_viewer(p.full_name, p.user_id) AS name) d | CROSS JOIN LATERAL (SELECT p.full_name AS name) d
  * @mutate supabase/migrations/20261103041633_quote_not_found_is_404.sql | SELECT q.id, q.quoter_id, public.display_name_for_viewer(p.full_name, q.quoter_id)::text, p.avatar_url::text, | SELECT q.id, q.quoter_id, p.full_name::text, p.avatar_url::text,
  * @mutate supabase/migrations/20261109174206_member_screens_short_names_for_admins_too.sql |            ELSE public.member_display_name(p_full_name, NULL) |            ELSE p_full_name
  * @mutate supabase/migrations/20261109174206_member_screens_short_names_for_admins_too.sql | GRANT EXECUTE ON FUNCTION public.display_name_for_viewer(text, uuid) TO service_role; | GRANT EXECUTE ON FUNCTION public.display_name_for_viewer(text, uuid) TO service_role, authenticated;
@@ -96,6 +96,8 @@ const MASKED_RESTATED_LATER: Record<string, string> = {
   get_public_profile_reviews: "20261105184337_profile_review_list_same_person.sql",
   // Fix queue 12-03 Q5-116 (FTU-0633): one column added (job_categories); the name read is verbatim.
   get_my_saved_helpers: "20261207040425_saved_helprs_job_categories.sql",
+  // Fix queue 12-03 Q4-27 (FTU-0679): two columns added (location, member_since); the name read is verbatim.
+  search_profiles_by_name: "20261208023012_gift_recipient_search_town_and_since.sql",
 };
 
 const RESTATED_LATER: Record<string, string> = {
@@ -105,7 +107,8 @@ const RESTATED_LATER: Record<string, string> = {
   // Audit 1c #1/#4 (2026-10-29): handed_over_at and problem_open added; the name read is verbatim.
   // BUY-36 (20261031231150): the stuck/return fields added; the name read is verbatim (member_display_name).
   // FTU-0982 (12-03 Q4-15, 20261203235910): seller_moved_pickup added; the name read is verbatim.
-  helpr_task_view: "20261203235910_q4_15_seller_moved_pickup_in_task_view.sql", // after DEC-202 (12-03 Q1-07, stuck_choice for the pickup contact) after Q2390 packet 13 (20261103061500)
+  // FTU-1275 / FTU-0998 (12-03 Q3-19, 20261209105003): the Helpr's photo, ID verified and vehicle added; no name read added.
+  helpr_task_view: "20261209105003_task_view_helpr_who_is_coming.sql", // after DEC-202 (12-03 Q1-07, stuck_choice for the pickup contact) after Q2390 packet 13 (20261103061500)
   // Q2399 card hold at post: the offer branch's money gate reads job_payment_is_listed; the name read is verbatim.
   // A2-B15 (2026-10-29): the poster's own reopen files no backout notice; the name read is verbatim.
   // Train 7 (20261103210601): a banned offeree files no declined notice; the name read is verbatim.

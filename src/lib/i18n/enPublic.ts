@@ -35,6 +35,10 @@ export const enPublic = {
   "fees.setupFee": "A small one-time setup fee applies to your first paid job.",
   "fees.shownFirst": "Any service fee is shown before you pay.",
   "fees.helprsSeePay": "Helprs see their pay before they apply.",
+  // Owner 12-7 (exec review H1): one line after the job-fee sentences, "Full details in our Terms.", with "Terms"
+  // linked to /terms (Fees.tsx draws termsLead + the linked termsLink + "."). No fee numbers.
+  "fees.termsLead": "Full details in our",
+  "fees.termsLink": "Terms",
   // Design audit areas 11-18 #9: /fees said nothing about Declutter. {pct} and {cents} are DECLUTTER_BUYER_FEE_PERCENT
   // and DECLUTTER_BUYER_FEE_FIXED_CENTS (money.ts), the numbers checkout charges, never retyped (owner 11-07: Declutter
   // shows its fee).
@@ -43,6 +47,8 @@ export const enPublic = {
   "safety.title": "Safety",
   "safety.idChecked": "Every member who hires or does jobs is ID checked: a photo ID, once per account, before they first send an offer or get hired.",
   "safety.moneyHeld": "Your money is held safely until you approve the work.",
+  // Owner 12-7 (exec review H2): what Helpr does not cover, next to the ID-check and money-held lines.
+  "safety.notCovered": "We don't run background checks or insure jobs. In an emergency, call 911 first.",
   "safety.report": "You can report a problem from any job.",
   // Design audit areas 11-18 #9: the Declutter side of the same promises.
   "safety.declutter": "On Declutter you pay in the app. After pickup you have 24 hours to ask the seller for a refund, and you can report a problem until the sale is final.",
@@ -102,6 +108,8 @@ export const enPublic = {
   "pub.helprs.loadFailed": "We couldn’t load Helprs.",
   "pub.helprs.moreSkills": "More skills",
   "pub.helprs.fewerSkills": "Fewer skills",
+  "pub.helprs.moreCardSkills": "+{n} more",
+  "pub.helprs.fewerCardSkills": "Fewer",
   "pub.helprs.showMore": "Show more Helprs",
   "pub.retryBody": "Try again. If it sticks, our end is having a hiccup, not yours.",
   "pub.jobsLoadFailed": "We couldn’t load jobs.",
@@ -331,6 +339,56 @@ export const enPublic = {
   "sys.sect.conversations": "conversations",
   "sys.sect.thisConversation": "this conversation",
   "sys.sect.payoutStatus": "your payout status",
+  // Fix queue 1203 V-189: empty sections on someone else's desktop profile.
+  "pub.pp.emptySaleTitle": "For sale",
+  "pub.pp.emptySale": "{First} has nothing for sale right now.",
+  "pub.pp.emptyJobs": "No open jobs from {first} right now.",
+  "pub.pp.emptyReviewsTitle": "Reviews",
+  "pub.pp.emptyReviews": "No reviews yet. {First} is new here.",
+  "pub.pp.sellerAs": "As a seller:",
+  "pub.pp.sellerRev1": "1 review from buyers",
+  "pub.pp.sellerRevN": "{n} reviews from buyers",
+  "pub.pp.sellerNew": "new here, no reviews from buyers yet",
+  "pub.pp.bioReach": "To reach {first}, tap Hire me and send a job offer. Once it’s sent, you can message each other about the job.",
+  "pub.pp.jobsFeeNote": "Pay shown is what you’d take home, the same as on the Jobs list.",
+  "pub.pp.feesLink": "What are the fees?",
+  // Fix queue Q3-17 (audit 12-03). FTU-0923: the Safety page's what-to-do cards.
+  "safety.beforeHire": "Before you hire, read the Helpr’s reviews and the jobs they’ve finished, and keep every message in the app.",
+  "safety.atHome": "When someone comes to your home, tap Confirm they’ve arrived once they’re there. Put valuables and pets away, and you don’t have to be home alone. On an active job, the SOS button can call 911, share your location or reach our team.",
+  "safety.meetSafe": "On Declutter, pick Porch pickup or Meet at a safe spot, a busy public place. Never pay or take payment outside the app.",
+  "safety.scams": "Watch for scams. If someone asks you to pay by Venmo, Cash App, Zelle, gift card or check, or to text outside the app, don’t. Report them.",
+  "safety.reportBlock": "To report someone, tap Report on the job, their profile or the message. To block them, open their profile, tap the three dots (⋮), then Block user. We never tell them who reported them.",
+  "safety.danger": "In danger right now?",
+  "safety.call911": "Call 911",
+  "safety.moreHelp": "More help",
+  "safety.rulesLink": "Community rules",
+  "safety.helpLink": "Help center",
+  "safety.supportLink": "Contact support",
+  // FTU-1616 / FTU-1135: the 404's link row.
+  "pub.nf.declutterLink": "Declutter (buy and sell)",
+  "pub.nf.helpLink": "Help",
+  // V-156: the town page's two "more" groups.
+  "pub.town.nearTowns": "{service} in nearby towns",
+  "pub.town.otherHelp": "Other help in {town}",
+  // V-649 / V-651 / FTU-0940: /sms-opt-in.
+  "pub.sms.what": "Get a text when a neighbor messages you, makes an offer, or something changes with your job. We don’t charge for texts. Your phone plan’s normal message and data rates may apply. Reply STOP any time to turn them off.",
+  "pub.sms.loginButton": "Log in to turn on text alerts",
+  "pub.sms.newHere": "New here?",
+  "pub.sms.joinFree": "Join free",
+  "pub.sms.popup": "We may also show the same box once, in a pop-up titled “Add your phone so you don’t miss updates” (or “Turn on texts so you don’t miss updates”), after you post your first job, after you’re hired for the first time, or on Home if your profile has a phone number. It’s the same unticked box with the same words. Closing it or tapping Not now turns nothing on.",
+  // FTU-0939: the closing card for a signed-out phone visitor (GuestJoinCard).
+  "pub.guestJoin.lead": "New to Louisiana Helpr?",
+  "pub.guestJoin.join": "Join free",
+  "pub.guestCard.logIn": "Log in",
+  // V-154: the town page's Helprs (hireTown/TownHelprs.tsx).
+  "pub.town.helprsCount": "{n} Helprs in {town} do this work",
+  "pub.town.helprsOne": "1 Helpr in {town} does this work",
+  "pub.town.helprsAll": "See all",
+  "pub.town.helprNew": "New",
+  // V-647: the footer says in plain words what the sections are, and the directory link says what it is for.
+  "footer.whatWeDo": "Hire local help, find work, or buy and sell used things.",
+  "footer.whatWeDoShops": "Hire local help, find work, buy and sell used things, or shop local stores.",
+  "footer.hireLocal": "Hire local help",
 } as const;
 
 addEnglish(enPublic);

@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Copy, EyeOff, Share2 } from "lucide-react";
+import { Copy, Info, Share2 } from "lucide-react";
 import { Notice } from "@/components/ui/Notice";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { copyToClipboard } from "@/lib/nativeShare";
-import { MY_HANDLE_KEY, ensureMyHandle, fetchPublicProfile, profileLinkLabel, profileLinkUrl, shareMyProfile } from "@/lib/profileLink/api";
+import { MY_HANDLE_KEY, ensureMyHandle, profileLinkLabel, profileLinkUrl, shareMyProfile } from "@/lib/profileLink/api";
+import { publicPageQuery } from "./publicPageQuery";
 import "@/lib/i18n/enYourPage";
 import { t } from "@/lib/i18n/language";
 
@@ -19,17 +20,7 @@ import { t } from "@/lib/i18n/language";
  * makes one for the rare member the sign-up trigger could not name). Changing it once stays in Settings
  * (ProfileLinkRow). Renders nothing until the handle is known, and nothing on a failed read.
  */
-/**
- * The "does my page open?" read (public_profile_by_handle, the /u page's own read and cache key). Shared so Home can
- * start it the moment the handle is known instead of when this card mounts (home LCP, prod-audit 43650083979 11-14:
- * on a phone the card's line was /home's largest paint at 9.8 s, mounted only after the top cards settled and only
- * then asking). Guard: src/test/homeStartsYourPageRead.test.ts.
- */
-export const publicPageQuery = (handle: string) => ({
-  queryKey: ["public-profile", handle] as const,
-  queryFn: () => fetchPublicProfile(handle),
-  staleTime: 10 * 60_000,
-});
+// The "does my page open?" read lives in ./publicPageQuery (V-007: useMyPageHidden shares it).
 
 export function YourPageLink({ name, className = "", forSale = 0, knownHandle, slim = false, line = false }: { name?: string | null; className?: string; forSale?: number; knownHandle?: string | null; slim?: boolean; line?: boolean }) {
   // A caller that already has the member's profile row (Home) passes its handle: no read at all.
@@ -60,7 +51,7 @@ export function YourPageLink({ name, className = "", forSale = 0, knownHandle, s
       <Notice
         data-your-page-link=""
         data-your-page-hidden={emailUnconfirmed ? "email" : "other"}
-        icon={EyeOff}
+        icon={Info}
         title={t("yp.hidden")}
         className={className}
         action={

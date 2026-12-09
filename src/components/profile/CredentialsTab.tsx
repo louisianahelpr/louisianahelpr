@@ -24,6 +24,7 @@ import { userFacingError } from "@/lib/userFacingError";
 import { CredentialCard } from "@/components/profile/credentialsTab/CredentialCard";
 import { CredentialsSummaryCard, ReverifyBanner, SendForReviewBar } from "@/components/profile/credentialsTab/CredentialsNotices";
 import { CREDENTIAL_REVIEW_WINDOW } from "@/lib/reviewSla";
+import { ExpiringSoonNotice } from "@/components/profile/credentialsTab/ExpiringSoonNotice";
 import { KIND_NOUN, type CredState, type Draft, type Kind } from "@/components/profile/credentialsTab/credentialKinds";
 
 interface CredentialFields {
@@ -351,10 +352,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
     void qc.invalidateQueries({ queryKey: queryKeys.credentials.byUser(userId) });
   };
 
-  // Re-verify reminder — surfaces when a credential came back rejected.
-  // The schema doesn't track an explicit `expires_at` on credentials yet —
-  // when that lands, this same banner becomes the place to surface the
-  // 30-day-out reminder without changing the outer card structure.
+  // Re-verify reminder: a credential came back rejected. The 30-day expiry warning is ExpiringSoonNotice (FTU-0658).
   const licRejected = data.license_status === "rejected";
   const insRejected = data.insurance_status === "rejected";
   const showReverifyBanner = licRejected || insRejected;
@@ -461,6 +459,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
       />
 
       {showReverifyBanner && <ReverifyBanner kind={reverifyKind} hasReason={reverifyHasReason} />}
+      <ExpiringSoonNotice licenseExpiresAt={data.license_expires_at ?? null} insuranceExpiresAt={data.insurance_expires_at ?? null} licVerified={licVerified} insVerified={insVerified} />
 
       <CredentialsSummaryCard anyVerified={anyVerified} licVerified={licVerified} insVerified={insVerified} businessName={data.business_name} />
 

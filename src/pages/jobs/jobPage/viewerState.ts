@@ -5,6 +5,8 @@
  */
 import { isExpiredListing } from "@/lib/expiredListing";
 import { jobStartDateTime } from "@/lib/dateUtils";
+import { takesApplications } from "@/lib/takesApplications";
+import { closedCardLabel } from "@/pages/jobs/appliedJobCard/appliedJobCardHelpers";
 
 /** What an applicant (or anyone not on the job) reads on a listing that expired with nobody hired (Q2595). */
 const EXPIRED_BEFORE_HIRE = "This job expired before anyone was hired.";
@@ -20,7 +22,7 @@ export type ViewerAction =
 export function jobPageViewerState(o: {
   isPoster: boolean;
   userId: string | null;
-  job: { status: string | null; helper_id: string | null; helper_confirmed_at?: string | null; cancellation_reason?: string | null; cancelled_by?: string | null; date_needed?: string | null; start_time?: string | null };
+  job: { status: string | null; helper_id: string | null; is_group_job?: boolean | null; crew_spots_open?: number | null; helper_confirmed_at?: string | null; cancellation_reason?: string | null; cancelled_by?: string | null; date_needed?: string | null; start_time?: string | null };
   /** The viewer's own application, when they applied; undefined while it loads. updated_at: when it closed (Q2673). */
   myApplication: { status: string; closed_reason: string | null; updated_at?: string | null } | null | undefined;
   /** The poster's first name, for "Waiting on Lexi". */
@@ -54,11 +56,12 @@ export function jobPageViewerState(o: {
     if (app.closed_reason === "no_show") return { action: { kind: "none" }, status: "This job was reported as a no-show" };
     if (app.status === "rejected" && app.closed_reason === "helper_cancelled") return { action: { kind: "none" }, status: helprCancelledStatus(app.updated_at, o.job) };
     if (app.status === "rejected" && app.closed_reason === "offer_withdrawn") return { action: { kind: "none" }, status: "The offer was withdrawn" };
-    if (app.status === "rejected") return { action: { kind: "none" }, status: "Not picked this time" };
-    if (app.status === "pending" && o.job.status === "open") return { action: { kind: "view_application" }, status: `You applied · Waiting on ${them}` };
+    // JOB-148: an offer that ran out or a booking they didn't confirm is not "Not picked": the Working card's words.
+    if (app.status === "rejected") return { action: { kind: "none" }, status: closedCardLabel(app) };
+    if (app.status === "pending" && takesApplications(o.job)) return { action: { kind: "view_application" }, status: `You applied · Waiting on ${them}` };
     return { action: { kind: "none" }, status: "This job is no longer available" };
   }
-  if (o.job.status === "open") return { action: { kind: "apply" }, status: null };
+  if (takesApplications(o.job)) return { action: { kind: "apply" }, status: null };
   return { action: { kind: "none" }, status: "This job is no longer available" };
 }
 

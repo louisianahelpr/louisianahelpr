@@ -72,7 +72,7 @@ interface ViolationDialogProps {
   violations: DetectedViolation[] | null;
   onOpenChange: (open: boolean) => void;
   /** Audit 12-1 Low #120: in the Apply sheet the person is writing an application, so no line may say chat, thread or message. */
-  where?: "chat" | "application";
+  where?: "chat" | "application" | "decline";
 }
 
 /**
@@ -89,6 +89,11 @@ const APPLICATION_WHY: Partial<Record<DetectedViolation["type"], { key: string; 
     key: "msg.vd.app.why.email",
     en: "Email addresses can't go in your application. Keep everything on Helpr so the whole job stays on one record.",
   },
+};
+
+const DECLINE_WHY: Partial<Record<DetectedViolation["type"], { key: string; en: string }>> = {
+  phone_number: { key: "jp.decline.vd.whyPhone", en: "Phone numbers can't go in a decline note." },
+  email: { key: "jp.decline.vd.whyEmail", en: "Email addresses can't go in a decline note." },
 };
 
 /** Audit 12-1 #53: messageScanner's English labels, each with its Spanish twin (enMessages "msg.vd.l.*"). */
@@ -109,8 +114,10 @@ export const ViolationDialog = ({
   violations, onOpenChange, where = "chat",
 }: ViolationDialogProps) => {
   const app = where === "application";
+  // JOB-133: a poster's decline note. Its own lines (enJobPoster "jp.decline.vd.*"); the payment lines are shared.
+  const dec = where === "decline";
   const why = (type: DetectedViolation["type"]) => {
-    const a = app ? APPLICATION_WHY[type] : undefined;
+    const a = app ? APPLICATION_WHY[type] : dec ? DECLINE_WHY[type] : undefined;
     return a ? wordInLang(a.key, a.en) : wordInLang(`msg.vd.why.${type}`, EXPLANATION[type]);
   };
   const list = violations ?? [];
@@ -129,7 +136,11 @@ export const ViolationDialog = ({
 
         <DialogBody>
           <p>
-            {unique.length === 1
+            {dec
+              ? (unique.length === 1
+                ? wordInLang("jp.decline.vd.one", "Your decline wasn't sent. Here's the part of your note that stopped it:")
+                : wordInLang("jp.decline.vd.many", "Your decline wasn't sent. Here are the parts of your note that stopped it:"))
+              : unique.length === 1
               ? (app
                 ? wordInLang("msg.vd.app.one", "Your application wasn't sent. Here's the part that stopped it:")
                 : wordInLang("msg.vd.one", "This message wasn't sent. Here's the part that stopped it:"))
@@ -154,7 +165,9 @@ export const ViolationDialog = ({
           </ul>
           {unique.length > 1 && (
             <p>
-              {app
+              {dec
+                ? wordInLang("jp.decline.vd.manyWhy", "Contact details and payment outside Helpr can't go in a decline note.")
+                : app
                 ? wordInLang("msg.vd.app.manyWhy", "Contact details and off-platform payment arrangements can't go in your application. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.")
                 : wordInLang("msg.vd.manyWhy", "Contact details and off-platform payment arrangements can't be sent through Helpr chat. Paying through Helpr holds the money until the work is approved and gives you a receipt and a way to report a problem.")}
             </p>
@@ -162,7 +175,9 @@ export const ViolationDialog = ({
         </DialogBody>
 
         <DialogCallout>
-          {app
+          {dec
+            ? wordInLang("jp.decline.vd.callout", "Take out or reword the quoted text, then decline again. Nothing was sent. Your note is still in the box as you typed it.")
+            : app
             ? wordInLang("msg.vd.app.callout", "Remove or reword the quoted text, then apply again. Nothing was sent and nothing counts against you — your note is still in the box exactly as you typed it.")
             : wordInLang("msg.vd.callout", "Remove or reword the quoted text and send again. Nothing was sent and nothing counts against you — the message is still in your box exactly as you typed it.")}
         </DialogCallout>
@@ -174,7 +189,7 @@ export const ViolationDialog = ({
             remains the true gate. */}
         <DialogFooter>
           <DialogPrimaryAction onClick={() => onOpenChange(false)}>
-            {app ? wordInLang("msg.vd.app.edit", "Edit application") : wordInLang("msg.vd.edit", "Edit message")}
+            {dec ? wordInLang("jp.decline.vd.edit", "Edit note") : app ? wordInLang("msg.vd.app.edit", "Edit application") : wordInLang("msg.vd.edit", "Edit message")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

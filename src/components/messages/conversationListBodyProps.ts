@@ -27,6 +27,8 @@ export interface ConversationListBodyProps {
   sectionEmpty: SectionEmpty | null;
   navigate: NavigateFunction;
   mainEmptyBody: string;
+  /** FTU-1133: Declutter is on; the empty inbox adds a Browse Declutter link. */
+  browseDeclutter?: boolean;
   isWebDesktop: boolean;
   inboxTab: InboxView;
   searchQuery: string;

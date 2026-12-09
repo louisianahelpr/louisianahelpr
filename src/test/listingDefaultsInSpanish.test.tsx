@@ -94,7 +94,7 @@ describe("listing settings rows, Sell a bunch and Listing defaults follow the me
     expect(screen.getByRole("button", { name: "List 2 items" })).toBeTruthy();
     expect(screen.getByText("Takes about 1 minute. Keep this page open.")).toBeTruthy();
     expect(await screen.findByText("Open to trades")).toBeTruthy();
-    expect(screen.getByText(/^These are filled in for you on each new item\. You can change them any time\./)).toBeTruthy();
+    expect(screen.getByText(/^These are filled in for you on each new item\. Items already posted keep what they have, unless a choice below says it changes all your listings\./)).toBeTruthy();
   });
 
   it("Spanish: the rows, the bunch switches and list step, and Listing defaults", async () => {

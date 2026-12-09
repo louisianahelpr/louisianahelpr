@@ -585,6 +585,7 @@ export type Database = {
       }
       category_suggestions: {
         Row: {
+          added_at: string | null
           admin_note: string | null
           created_at: string
           id: string
@@ -597,6 +598,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          added_at?: string | null
           admin_note?: string | null
           created_at?: string
           id?: string
@@ -609,6 +611,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          added_at?: string | null
           admin_note?: string | null
           created_at?: string
           id?: string
@@ -11263,6 +11266,7 @@ export type Database = {
           idv_attempt_count: number
           idv_attempted_at: string | null
           idv_confidence: number | null
+          idv_failure_code: string | null
           idv_failure_reason: string | null
           idv_session_id: string | null
           idv_status: string | null
@@ -11376,6 +11380,7 @@ export type Database = {
           idv_attempt_count?: number
           idv_attempted_at?: string | null
           idv_confidence?: number | null
+          idv_failure_code?: string | null
           idv_failure_reason?: string | null
           idv_session_id?: string | null
           idv_status?: string | null
@@ -11489,6 +11494,7 @@ export type Database = {
           idv_attempt_count?: number
           idv_attempted_at?: string | null
           idv_confidence?: number | null
+          idv_failure_code?: string | null
           idv_failure_reason?: string | null
           idv_session_id?: string | null
           idv_status?: string | null
@@ -14287,9 +14293,13 @@ export type Database = {
           problem_at: string | null
           problem_note: string | null
           problem_photo_path: string | null
+          problem_withdrawn_at: string | null
           ready_at: string | null
           ready_photo_path: string | null
           shop_confirmed_at: string | null
+          shop_side_at: string | null
+          shop_side_note: string | null
+          shop_side_photo_path: string | null
         }
         Insert: {
           confirmed_at?: string | null
@@ -14302,9 +14312,13 @@ export type Database = {
           problem_at?: string | null
           problem_note?: string | null
           problem_photo_path?: string | null
+          problem_withdrawn_at?: string | null
           ready_at?: string | null
           ready_photo_path?: string | null
           shop_confirmed_at?: string | null
+          shop_side_at?: string | null
+          shop_side_note?: string | null
+          shop_side_photo_path?: string | null
         }
         Update: {
           confirmed_at?: string | null
@@ -14317,9 +14331,13 @@ export type Database = {
           problem_at?: string | null
           problem_note?: string | null
           problem_photo_path?: string | null
+          problem_withdrawn_at?: string | null
           ready_at?: string | null
           ready_photo_path?: string | null
           shop_confirmed_at?: string | null
+          shop_side_at?: string | null
+          shop_side_note?: string | null
+          shop_side_photo_path?: string | null
         }
         Relationships: [
           {
@@ -16959,6 +16977,7 @@ export type Database = {
           id: string
           job_id: string | null
           reported_by: string | null
+          review_due_at: string | null
           user_id: string
           violation_type: string
         }
@@ -16969,6 +16988,7 @@ export type Database = {
           id?: string
           job_id?: string | null
           reported_by?: string | null
+          review_due_at?: string | null
           user_id: string
           violation_type: string
         }
@@ -16979,6 +16999,7 @@ export type Database = {
           id?: string
           job_id?: string | null
           reported_by?: string | null
+          review_due_at?: string | null
           user_id?: string
           violation_type?: string
         }
@@ -17814,6 +17835,10 @@ export type Database = {
           suggestion: string
         }[]
       }
+      admin_mark_category_suggestion_added: {
+        Args: { p_id: string }
+        Returns: number
+      }
       admin_list_feature_switches: {
         Args: never
         Returns: {
@@ -18569,6 +18594,10 @@ export type Database = {
       declutter_add_item_photo: {
         Args: { p_item_id: string; p_storage_path: string }
         Returns: string
+      }
+      declutter_add_item_photos: {
+        Args: { p_item_id: string; p_paths: string[] }
+        Returns: string[]
       }
       declutter_add_wanted_photo: {
         Args: { p_storage_path: string; p_wanted_id: string }
@@ -19460,6 +19489,10 @@ export type Database = {
       declutter_has_agreed_sales: { Args: never; Returns: boolean }
       declutter_haul_job_hold: { Args: { p_job_id: string }; Returns: string }
       declutter_i_reviewed: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
+      declutter_both_reviewed: {
         Args: { p_order_id: string }
         Returns: boolean
       }
@@ -22407,6 +22440,8 @@ export type Database = {
         Returns: number
       }
       my_credential_tier: { Args: never; Returns: number }
+      my_applications_paused_until: { Args: never; Returns: string }
+      my_ban_review_is_open: { Args: never; Returns: boolean }
       my_badge_reads: {
         Args: { p_keys: string[] }
         Returns: Json
@@ -22836,6 +22871,10 @@ export type Database = {
         Returns: undefined
       }
       refund_request_dollars: { Args: { p_cents: number }; Returns: string }
+      refund_request_helpr_can_receive: {
+        Args: { p_job_id: string }
+        Returns: boolean
+      }
       refund_request_is_live: {
         Args: { p_dispute_id: string; p_status: string }
         Returns: boolean
@@ -23748,6 +23787,8 @@ export type Database = {
         Returns: {
           avatar_url: string
           full_name: string
+          location: string
+          member_since: string
           user_id: string
         }[]
       }
@@ -24320,6 +24361,11 @@ export type Database = {
         Args: { p_note: string; p_order_id: string; p_photo_path?: string | null }
         Returns: Json
       }
+      shops_add_problem_side: {
+        Args: { p_note: string; p_order_id: string; p_photo_path?: string | null }
+        Returns: Json
+      }
+      shops_withdraw_problem: { Args: { p_order_id: string }; Returns: Json }
       shops_set_handover_mode: { Args: { p_mode: string }; Returns: string }
       shops_set_delivery: { Args: { p_delivers: boolean; p_fee_cents: number; p_radius_miles: number }; Returns: Json }
       shops_set_custom_orders: { Args: { p_mode: string }; Returns: string }
@@ -24373,6 +24419,7 @@ export type Database = {
           is_seed: boolean
           item_id: string
           kind: string
+          option_names: string[]
           owner_id: string
           owner_last_rejected_at: string
           owner_last_rejection_note: string
@@ -24384,6 +24431,7 @@ export type Database = {
           subtype: string
           text_flag_reason: string
           title: string
+          variants: Json
         }[]
       }
       shops_submit_permit: {
@@ -24516,11 +24564,11 @@ export type Database = {
           badges: Json
           category: string
           category_label: string
-          cover_path: string
+          cover_ref: string
           group_slug: string
           hours: Json
           id: string
-          logo_path: string
+          logo_ref: string
           miles: number
           name: string
           paused: boolean
@@ -24530,6 +24578,8 @@ export type Database = {
           review_count: number
         }[]
       }
+      shops_browse_photo_path: { Args: { p_ref: string }; Returns: string }
+      shops_browse_photo_ref: { Args: { p_photo_id: string }; Returns: string }
       shops_check_item_fields: {
         Args: {
           p_description: string

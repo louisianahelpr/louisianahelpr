@@ -26,7 +26,7 @@ import { DeclutterGallery } from "@/components/declutter/DeclutterGallery";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { getCity } from "@/lib/locationUtils";
 import { formatJobDate, hasJobStarted } from "@/lib/dateUtils";
-import { FactRow, whenLine } from "./jobFacts";
+import { FactRow, whenLine } from "./jobFacts"; import { OpenJobFacts, SaveJobControl } from "./openJobFacts";
 import { jobEyebrow } from "./jobEyebrow";
 import { useJobPage, useMyInstantBooking, useOfferedToMe, useOwesReview } from "./useJobPage";
 import { seriesSummary } from "@/lib/format";
@@ -85,6 +85,7 @@ import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
 import { RefundRequestPanel } from "@/components/refund/RefundRequestPanel";
 import { useRefundRequest } from "@/components/refund/refundParts";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
+import { takesApplications } from "@/lib/takesApplications";
 
 const DisputeTimelineDialog = lazy(() => import("@/components/DisputeTimelineDialog").then((m) => ({ default: m.DisputeTimelineDialog })));
 const ReviewForm = lazy(() => import("@/components/ReviewPanel").then((m) => ({ default: m.ReviewForm })));
@@ -235,7 +236,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const total = applicants.data?.total ?? 0;
   // The Apply sheet (with its note field and the server's own checks) is the
   // quick-apply flow; the page opens it rather than growing a second one.
-  const canApply = !isPoster && !party && open;
+  const canApply = !isPoster && !party && takesApplications(job); // JOB-134: a crew job's free spot too
 
   // Every viewer state, one table (viewerState.ts): applied, offered, hired, declined, closed, own job.
   const viewer = jobPageViewerState({ isPoster, userId: userId ?? null, job, myApplication: myApplication.data, posterFirst, onCrew, offeredToMe });
@@ -243,7 +244,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // pay to read and no address coming: no money box, no address line, a way on (Browse jobs). Q2673 (1102e row 5): a
   // Helpr who cancelled has given the job up, even though it is open again: no pay, no "street address is shared" line.
   const cancelledByMe = myApplication.data?.status === "rejected" && myApplication.data.closed_reason === "helper_cancelled";
-  const closedToMe = !isPoster && !isHired && !instantUntil && viewer.action.kind === "none" && ((!party && !open) || cancelledByMe);
+  const closedToMe = !isPoster && !isHired && !instantUntil && viewer.action.kind === "none" && ((!party && !takesApplications(job)) || cancelledByMe);
   // The job's own Working card, in its live bucket, opened (F10): `?job=` names a job on Working (`?highlight=` there
   // is an application id), and `open=1` expands the card instead of only pulsing it.
   const highlight = `/jobs?tab=working&job=${encodeURIComponent(job.id)}&open=1`;
@@ -400,7 +401,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     <AppPage
       title={job.title}
       backTo={isPoster ? "/posts" : "/jobs"}
-      titleActions={<>{share}{!isPoster && <ReportJobControl jobId={job.id} posterId={job.customer_id ?? null} posterFirst={posterFirst} hired={isHired} job={job} />}<span ref={setMenuHost} data-job-menu-host="" className="contents" /></>}
+      titleActions={<>{share}{!isPoster && !isHired && job.status === "open" && <SaveJobControl jobId={job.id} userId={userId} />}{!isPoster && <ReportJobControl jobId={job.id} posterId={job.customer_id ?? null} posterFirst={posterFirst} hired={isHired} job={job} />}<span ref={setMenuHost} data-job-menu-host="" className="contents" /></>}
     >
       <div data-job-page="" data-layout="v2" className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-x-6 lg:gap-y-5">
         {/* Audit 11-21 (G14): two real columns from 1024 up, head / Details / tracker / main LEFT, the side card RIGHT from
@@ -427,7 +428,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               </FactRow>
             ) : town ? <FactRow label={t("jobPage.whereRow")} data-job-town="">{town}</FactRow> : null}
             {/* JOBS-18: every visit, before they apply or answer; the hired Helpr and the poster read it in HiredSeriesSection (A3-44). */}
-            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesSummary(job)}</FactRow>}
+            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesSummary(job)}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />}
           </dl>
         </section>
 
@@ -572,7 +573,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">{t("jw.page.addrLater")}</p>}
           </section>
           {/* Helpr Guarantee (owner 2026-10-27), small, under the card (mockups 4 and 5). */}
-          <div data-job-guarantee="" className="empty:hidden">
+          <div id="guarantee" data-job-guarantee="" className="empty:hidden">
             <HelprGuaranteePanel job={job} userId={userId} side={isPoster ? "poster" : isHired ? "helpr" : null} />
           </div>
         </aside>

@@ -3,7 +3,7 @@
  * Home's list publishes (needsYouStore.jobsPosted / jobsWorking), on the phone's SectionTabs and the desktop's. This
  * renders the real JobsSection and SectionTabs with jobsPosted=2 and jobsWorking=1 and reads [data-tab-count].
  *
- * @mutate src/pages/jobs/JobsSection.tsx |   const tabs = JOBS_TABS.map((t) => ({ ...t, count: todoFor[t.value] })); |   const tabs = JOBS_TABS;
+ * @mutate src/pages/jobs/JobsSection.tsx |   const tabs = JOBS_TABS.map((t) => ({ ...t, count: todoFor[t.value], hint: tr(JOBS_TAB_CAPTIONS[t.value]) })); |   const tabs = JOBS_TABS;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
@@ -40,6 +40,8 @@ vi.mock("@/lib/haptics", () => ({ hapticLight: () => {}, hapticMedium: () => {} 
 vi.mock("@/components/sections/sectionUsed", () => ({ fetchSectionUsed: () => Promise.resolve(true) })); // FTU-0167 newcomer line: no Supabase read here
 
 vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useOpenToEveryoneAnswer: () => null }));
+// Browse's newcomer line asks whether the member used Jobs yet (FTU-0167); answered here so no read reaches the network.
+vi.mock("@/components/sections/sectionUsed", () => ({ fetchSectionUsed: async () => true }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true }) }));
 const desktop = vi.hoisted(() => ({ on: false }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => desktop.on }));

@@ -288,7 +288,7 @@ const giftGuidesEnglish = {
   /**
    * Each guides sub-page's banner (owner 2026-11-22 #13: "gifts tags and all the other sections should have the same top
    * section as the guides and the deals"): the small italic lead and the big serif title in the gingham arch, its
-   * colour by the menu group (the guides' red / green / beige): Free printables red, Make it fun beige, Louisiana green,
+   * colour by the menu group (the guides' red / green / beige): Free printables red, Fun extras beige, Louisiana green,
    * the wish lists red. Drawn by GuidesTop (src/pages/info/giftGuides/GuidesTop.tsx).
    */
   pageBanners: {

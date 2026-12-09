@@ -226,7 +226,9 @@ export default function GiftPlanner() {
   const [newBudget, setNewBudget] = useState("");
   const [addErr, setAddErr] = useState<string | null>(null);
   const total = planMoney(plan);
-  const planLeft = Math.round((total.budget - total.planned) * 100) / 100;
+  // FTU-1020 (Q4-50 review): Left / Over adds up only the people with a budget (each one's card line), so a person with
+  // no budget and $80 of ideas never turns Mom's "$50 left" into "$30 Over". Planned still counts everyone.
+  const planLeft = Math.round(plan.people.reduce((t, p) => (p.budget === undefined ? t : t + p.budget - personMoney(p).planned), 0) * 100) / 100;
   const add = (e: FormEvent) => {
     e.preventDefault();
     // Holiday audit 1121 (#11): an empty name, or the 50-person limit, says why (it did nothing and said nothing).

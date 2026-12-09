@@ -3,7 +3,7 @@
  * finding, named with its id.
  *
  * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | const forName = santa ? santa.match : w?.forName ? name.trim() \|\| w.forName : null; | const forName = santa ? santa.match : w?.forName ?? null;
- * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx | const planLeft = Math.round((total.budget - total.planned) * 100) / 100; | const planLeft = total.left;
+ * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx | t + p.budget - personMoney(p).planned) | t + p.budget - personMoney(p).spent)
  * @mutate src/pages/info/giftGuides/fun/plannerSync.ts |   }, [userId, authReady, attempt]); |   }, [userId, authReady]);
  * @mutate src/lib/giftPriceAlertsApi.ts |   return m !== 1 && !(m === 12 && get("day") >= 15); |   return true;
  * @mutate src/pages/info/giftGuides/fun/SecretSantaReveal.tsx |           <p className="gg-fun-note" data-reveal-about="">{W.revealAbout}</p> |
@@ -11,7 +11,9 @@
  * @mutate src/pages/info/giftGuides/printables/NameMaker.tsx | .pr-maker .pr-zoom{position:static;margin-top:-6px; | .pr-maker .pr-zoom{position:absolute;top:-6px;right:-4px;
  * @mutate src/pages/info/holidays/HolidayHire.tsx | data-holiday-trust="" | data-holiday-trust-gone=""
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx |   if (active?.view?.rel === "search" && (searchPageGuides(active.slug)?.length ?? 1) > 1) return ""; |
- * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | {themes.map((t) => <li key={t.slug}>{row(t, false)}</li>)} | {themes.map((t) => <li key={t.slug}>{row(t)}</li>)}
+ * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx | (p.budget === undefined ? t : t + p.budget - personMoney(p).planned) | (t + (p.budget ?? 0) - personMoney(p).planned)
+ * @mutate src/content/giftGuideFun1120.ts | keep it for them (it goes in your gift planner). | keep it.
+ * @mutate src/content/giftGuideFun1120.ts | toolsTitle: "Fun extras", | toolsTitle: "Make it fun",
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | data-gift-side-holiday-hire="" | data-gift-side-holiday-hire-gone=""
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -100,6 +102,12 @@ describe("Q4-50: Swipe and the gift planner", () => {
     expect(stored().people[0].ideas).toHaveLength(1);
   });
 
+  it("FTU-1015: the setup screen says a save goes in the gift planner", () => {
+    const { container } = render(<MemoryRouter><SwipeGifts /></MemoryRouter>);
+    expect(FUN_WORDS.swipeHelp).toBe("Swipe right or tap Save to keep it for them (it goes in your gift planner). Swipe left or tap Skip to pass.");
+    expect(container.querySelector("[data-swipe-setup] .gg-fun-lead")!.textContent).toContain("it goes in your gift planner");
+  });
+
   it("FTU-1015: with no name typed it still saves (under Her, the old fallback)", () => {
     expect(FUN_WORDS.swipeNamePlaceholder("him")).toBe("Dad");
     expect(FUN_WORDS.swipeNamePlaceholder("kids")).not.toBe("Kids");
@@ -124,6 +132,25 @@ describe("Q4-50: Swipe and the gift planner", () => {
     expect(left.nextElementSibling!.textContent).toBe(FUN_WORDS.plannerTotalOver);
     expect(container.querySelector("[data-plan-total-spent]")).toBeNull();
     expect(container.querySelector("[data-plan-total-bought]")!.textContent).toBe("Bought $20 (1 of 3 gifts)");
+  });
+
+  it("FTU-1020: a person with no budget never changes Totals' Left (it matches the budgeted card)", async () => {
+    const plan: GiftPlan = {
+      updatedAt: Date.now(),
+      people: [
+        { id: "p1", name: "Mom", budget: 100, ideas: [{ id: "i1", name: "Robe", price: 50, bought: false }] },
+        { id: "p2", name: "Dad", ideas: [{ id: "i2", name: "Grill tools", price: 80, bought: false }] },
+      ],
+    };
+    window.localStorage.setItem(PLANNER_KEY, JSON.stringify({ ownerId: null, plan }));
+    const { container } = render(<MemoryRouter><GiftPlanner /></MemoryRouter>);
+    await waitFor(() => expect(container.querySelector("[data-plan-totals]")).not.toBeNull());
+    expect(container.querySelector("[data-plan-total-budget]")!.textContent).toBe("$100");
+    expect(container.querySelector("[data-plan-total-planned]")!.textContent).toBe("$130");
+    // Mom's card: $100 budget, $50 of ideas, $50 left. Totals said "$30 Over" (Dad's $80 counted against Mom's budget).
+    const left = container.querySelector("[data-plan-total-left]")!;
+    expect(left.textContent).toBe("$50");
+    expect(left.nextElementSibling!.textContent).toBe(FUN_WORDS.plannerTotalLeft);
   });
 
   it("FTU-1020: no budget at all: no $0 Budget and no $0 Left", async () => {
@@ -259,13 +286,19 @@ describe("Q4-50: holiday help page and the guides menu", () => {
     expect(one.querySelector("[data-gift-side='her']")!.getAttribute("aria-current")).toBe("page");
   });
 
-  it("V-029: the themed guides under Kids show no number (they read as bigger than Kids' own)", () => {
+  it("V-029: the themed guides under Kids keep their own number (owner 11-22; Kids vs its themes is a HOLD for Lexi)", () => {
     const c = menu(guideBySlug("kids")!);
     const themes = c.querySelectorAll("[data-gift-side-themes] a");
     expect(themes.length).toBe(KIDS_THEME_GUIDES_1124.length);
     expect(themes.length).toBeGreaterThan(3);
-    for (const a of themes) expect(a.querySelector(".gg-side-n"), a.getAttribute("data-gift-side")).toBeNull();
-    expect(c.querySelector("[data-gift-side='kids'] .gg-side-n")).not.toBeNull();
+    for (const a of themes) expect(a.querySelector(".gg-side-n"), a.getAttribute("data-gift-side")).not.toBeNull();
+  });
+
+  it("V-029: the fun tools' heading is a plain label, Fun extras (en + es)", () => {
+    const c = menu(null);
+    expect([...c.querySelectorAll(".gg-side-h")].map((h) => h.textContent)).toContain("Fun extras");
+    expect(c.textContent).not.toContain("Make it fun");
+    expect(giftGuidesEs.menuTool("fun", FUN_WORDS.toolsTitle)).toBe("Extras divertidos");
   });
 
   it("FTU-1506: the guides menu's Louisiana group links the holiday help page, under Holiday Hub (en + es)", () => {

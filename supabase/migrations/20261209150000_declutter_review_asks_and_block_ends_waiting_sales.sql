@@ -77,7 +77,8 @@ BEGIN
   LOOP
     -- One side per row: an order with both sides due is claimed for one now and the other on the next run.
     v_name := public.member_display_name((SELECT p.full_name FROM public.profiles p
-                                           WHERE p.user_id = CASE WHEN r.side = 'buyer' THEN r.seller_id ELSE r.buyer_id END));
+                                           WHERE p.user_id = CASE WHEN r.side = 'buyer' THEN r.seller_id ELSE r.buyer_id END),
+                                         CASE WHEN r.side = 'buyer' THEN 'the seller' ELSE 'the buyer' END);
     PERFORM public.declutter_notify(CASE WHEN r.side = 'buyer' THEN r.buyer_id ELSE r.seller_id END, 'declutter_sales',
       'How did the handover go?',
       format('Leave %s a review for %s. Reviews close 14 days after the handover.', v_name, public.declutter_order_items_named(r.id)),
@@ -411,7 +412,9 @@ BEGIN
           format('You blocked the buyer of "%s" after the sale, which cancels it.', v_line.title), v_line.id);
       -- CHANGED (DEC-501): the buyer blocked the seller. Checkout was refused across the block, so this is not a
       -- missed checkout: the line comes out of the cart with no strike for anyone (declutter_end_line_across_block).
-      ELSIF EXISTS (SELECT 1 FROM public.user_blocks b
+      -- A trade line (swap_id set) is not ended here: it falls through to the $0 branch below, which puts the item
+      -- back up and ends the whole trade (declutter_end_swap).
+      ELSIF v_line.swap_id IS NULL AND EXISTS (SELECT 1 FROM public.user_blocks b
                      WHERE b.blocker_id = v_line.buyer_id AND b.blocked_id = v_line.seller_id) THEN
         IF public.declutter_end_line_across_block(r.id) THEN
           v_blocked := v_blocked + 1;

@@ -446,6 +446,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Thank you for giving away "{q}". It has a new home. Leave them a review.', 'Gracias por regalar "{q}". Ya tiene un nuevo hogar. Déjele una reseña.'],
   // DEC-496 part 2: the day-7 review ask (declutter_review_reminders).
   ["How did the handover go?", "¿Cómo le fue con la entrega?"],
+  // DEC-496 review: no name on file reads "the seller" / "the buyer"; these literal shapes come before the {name} twin.
+  ['Leave the seller a review for "{q}". Reviews close 14 days after the handover.', 'Déjele una reseña al vendedor por "{q}". Las reseñas se cierran 14 días después de la entrega.'],
+  ['Leave the buyer a review for "{q}". Reviews close 14 days after the handover.', 'Déjele una reseña al comprador por "{q}". Las reseñas se cierran 14 días después de la entrega.'],
   ['Leave {name} a review for "{q}". Reviews close 14 days after the handover.', 'Déjele una reseña a {name} por "{q}". Las reseñas se cierran 14 días después de la entrega.'],
   // ── Shops orders (SHO-191, 12-03 review; 20261203155133 shop_mark_order_held + shop_order_sweep). {day} is
   // to_char(ready_date, 'FMMonth FMDD'), "December 10". The literal "The shop" shapes come before their {name} twin. ──

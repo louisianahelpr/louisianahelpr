@@ -58,6 +58,9 @@ const BUYER4 = "b0000000-0000-4000-8000-000000000008";
 const STRANGER = "b0000000-0000-4000-8000-000000000009";
 const SELLER5 = "b0000000-0000-4000-8000-00000000000a";
 const BUYER5 = "b0000000-0000-4000-8000-00000000000b";
+const NONAME = "b0000000-0000-4000-8000-00000000000c";
+const SELLER6 = "b0000000-0000-4000-8000-00000000000d";
+const BUYER6 = "b0000000-0000-4000-8000-00000000000e";
 
 const db = new PGlite();
 await db.exec(`
@@ -101,6 +104,7 @@ CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid()
 CREATE TABLE public.stub_notify_other (notification_id uuid, other uuid);
 CREATE TABLE public.stub_strikes (user_id uuid, side text, reason text, item_id uuid, line_id uuid);
 CREATE TABLE public.stub_defects (job text, ref text, err text);
+CREATE TABLE public.stub_end_swap (swap_id uuid);
 
 CREATE FUNCTION public.declutter_notify(u uuid, ty text, ti text, m text, l text, oth uuid DEFAULT NULL) RETURNS void LANGUAGE sql
   AS $$ WITH n AS (INSERT INTO public.notifications (user_id, type, title, message, link) VALUES (u, ty, ti, m, l) RETURNING id)
@@ -111,14 +115,13 @@ CREATE FUNCTION public.declutter_give_strike(u uuid, s text, r text, i uuid, why
   AS $$ INSERT INTO public.stub_strikes VALUES (u, s, r, i, line) $$;
 CREATE FUNCTION public.log_cron_defect(j text, r text, e text) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.stub_defects VALUES (j, r, e) $$;
 CREATE FUNCTION public.is_test_member(u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT u = '${TESTER}'::uuid $$;
-CREATE FUNCTION public.member_display_name(n text) RETURNS text LANGUAGE sql AS $$ SELECT n $$;
-CREATE FUNCTION public.member_display_name(n text, x text) RETURNS text LANGUAGE sql AS $$ SELECT n $$;
+CREATE FUNCTION public.member_display_name(n text, x text DEFAULT 'A neighbor') RETURNS text LANGUAGE sql AS $$ SELECT coalesce(nullif(btrim(n), ''), x) $$;
 CREATE FUNCTION public.declutter_full_refund_cents(o uuid) RETURNS integer LANGUAGE sql AS $$ SELECT coalesce((SELECT sum(price_cents)::int FROM public.declutter_cart_items WHERE order_id = o), 0) $$;
 CREATE FUNCTION public.declutter_pair_talking(b uuid, s uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
 CREATE FUNCTION public.declutter_pair_needs_talk(b uuid, s uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
 CREATE FUNCTION public.declutter_seller_out(u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
 CREATE FUNCTION public.feature_enabled_for_user(k text, u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
-CREATE FUNCTION public.declutter_end_swap(s uuid, u uuid) RETURNS void LANGUAGE sql AS $$ SELECT $$;
+CREATE FUNCTION public.declutter_end_swap(s uuid, u uuid) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.stub_end_swap VALUES (s) $$;
 CREATE FUNCTION public.declutter_new_handover_code() RETURNS text LANGUAGE sql AS $$ SELECT '1234' $$;
 CREATE FUNCTION public.declutter_manager_share_cents(o uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
 CREATE FUNCTION public.declutter_consume_fee_debt(u uuid, k text, c integer) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
@@ -148,7 +151,8 @@ const one = async (sql, params = []) => (await q(sql, params))[0];
 await db.exec(`INSERT INTO public.profiles (user_id, full_name, stripe_account_id) VALUES
   ('${SELLER}', 'Sam S.', 'acct_1'), ('${BUYER}', 'Bea B.', NULL), ('${BUYER2}', 'Cal C.', NULL), ('${TESTER}', 'Tess T.', NULL), ('${SELLER2}', 'Dee D.', NULL),
   ('${BUYER3}', 'Eve E.', NULL), ('${SELLER3}', 'Fay F.', NULL), ('${BUYER4}', 'Gus G.', NULL), ('${STRANGER}', 'Hal H.', NULL),
-  ('${SELLER5}', 'Ida I.', NULL), ('${BUYER5}', 'Jo J.', NULL);`);
+  ('${SELLER5}', 'Ida I.', NULL), ('${BUYER5}', 'Jo J.', NULL), ('${NONAME}', NULL, NULL), ('${SELLER6}', 'Kit K.', NULL),
+  ('${BUYER6}', 'Lou L.', NULL);`);
 
 /** A paid or free order with one line of an item, handed over `days` ago (or paid and waiting). */
 async function order({ seller, buyer, title, status = "handed_over", days = 0, free = false }) {
@@ -190,6 +194,7 @@ await q(`INSERT INTO public.declutter_refund_requests (order_id, status, refund_
 const blockedPair = await order({ seller: SELLER2, buyer: BUYER3, title: "Shelf", days: 8 });
 await q(`INSERT INTO public.user_blocks (blocker_id, blocked_id) VALUES ($1, $2)`, [BUYER3, SELLER2]);
 const bothDue = await order({ seller: SELLER5, buyer: BUYER5, title: "Bike", days: 9 });
+const noName = await order({ seller: NONAME, buyer: BUYER2, title: "Stool", days: 8 });
 
 for (let i = 0; i < 3; i++) await q(`SELECT public.declutter_deadline_sweep()`);
 const asks = await q(`SELECT user_id, message, link FROM public.notifications WHERE title = 'How did the handover go?' ORDER BY user_id, link`);
@@ -203,18 +208,24 @@ check("DEC-496: both sides of an order with no reviews are asked, once each",
   && asks.find((a) => a.user_id === BUYER5)?.link === `/declutter?tab=buying&order=${bothDue}&review=1`, JSON.stringify(asks));
 check("DEC-496: no ask before day 7, past day 14, to a test member's pair, a refunded sale or a blocked pair",
   !asks.some((a) => [early, late, tester, refunded, blockedPair].some((id) => a.link.includes(id))), JSON.stringify(asks.map((a) => a.link)));
+const noNameAsk = asks.find((a) => a.user_id === BUYER2 && a.link.includes(noName));
+check("DEC-496 review: no name on file reads 'the seller', not 'A neighbor' mid-sentence",
+  noNameAsk?.message === 'Leave the seller a review for "Stool". Reviews close 14 days after the handover.', JSON.stringify(noNameAsk));
+const noNameSeller = asks.find((a) => a.user_id === NONAME && a.link.includes(noName));
+check("DEC-496 review: the nameless seller's own ask still names the buyer",
+  noNameSeller?.message === 'Leave Cal C. a review for "Stool". Reviews close 14 days after the handover.', JSON.stringify(noNameSeller));
 check("DEC-496: nothing filed as a cron defect", (await q(`SELECT * FROM public.stub_defects`)).length === 0,
   JSON.stringify(await q(`SELECT * FROM public.stub_defects`)));
 await db.exec(`DELETE FROM public.notifications; DELETE FROM public.stub_notify_other; DELETE FROM public.user_blocks;`);
 
 // ── DEC-501: blocks across an accepted, unpaid sale ──
 /** An accepted offer waiting at checkout, with its order; `page` opens its Stripe page now. */
-async function waiting({ seller, buyer, title, page = false, swap = false }) {
+async function waiting({ seller, buyer, title, page = false, swap = false, swapId = "c0000000-0000-4000-8000-000000000001", cents = 500 }) {
   const it = await one(`INSERT INTO public.declutter_items (seller_id, title, status) VALUES ($1, $2, 'reserved') RETURNING id`, [seller, title]);
   const o = await one(`INSERT INTO public.declutter_orders (seller_id, buyer_id, status, stripe_checkout_session_id, checkout_page_open_until)
     VALUES ($1, $2, 'awaiting_payment', $3, $4) RETURNING id`, [seller, buyer, page ? "cs_test_1" : null, page ? new Date(Date.now() + 20 * 60000).toISOString() : null]);
-  const l = await one(`INSERT INTO public.declutter_cart_items (order_id, item_id, buyer_id, seller_id, swap_id)
-    VALUES ($1, $2, $3, $4, $5) RETURNING id`, [o.id, it.id, buyer, seller, swap ? "c0000000-0000-4000-8000-000000000001" : null]);
+  const l = await one(`INSERT INTO public.declutter_cart_items (order_id, item_id, buyer_id, seller_id, swap_id, price_cents)
+    VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`, [o.id, it.id, buyer, seller, swap ? swapId : null, cents]);
   return { item: it.id, order: o.id, line: l.id };
 }
 const state = async (w) => one(`SELECT c.status AS line, o.status AS ord, o.close_reason, i.status AS item
@@ -277,6 +288,25 @@ const st3 = await q(`SELECT user_id, reason FROM public.stub_strikes`);
 check("DEC-501: at the deadline the sweep gives the buyer who blocked no missed_checkout strike", st3.length === 0, JSON.stringify(st3));
 check("DEC-501: ...and takes the line out of the cart, item back up", (await state(pg))?.line === "removed" && (await state(pg))?.item === "live",
   JSON.stringify(await state(pg)));
+
+// DEC-501 review: a trade line where the BUYER blocked the seller is not ended at block time, and at the deadline the
+// sweep must still end it (missed, item back up, the whole trade ended), not skip it forever.
+await db.exec(`DELETE FROM public.stub_strikes; DELETE FROM public.stub_end_swap;`);
+const SWAP2 = "c0000000-0000-4000-8000-000000000002";
+const tb = await waiting({ seller: SELLER6, buyer: BUYER6, title: "Trade lamp", swap: true, swapId: SWAP2, cents: 0 });
+await q(`INSERT INTO public.user_blocks (blocker_id, blocked_id) VALUES ($1, $2)`, [BUYER6, SELLER6]);
+check("DEC-501 review: buyer blocks across a trade line -> left for the sweep at block time", (await state(tb))?.line === "in_cart",
+  JSON.stringify(await state(tb)));
+await q(`UPDATE public.declutter_cart_items SET checkout_by = now() - interval '1 hour' WHERE id = $1`, [tb.line]);
+await q(`SELECT public.declutter_deadline_sweep()`);
+const s4 = await state(tb);
+check("DEC-501 review: at the deadline the sweep ends the buyer-blocked trade line (missed, item back up)",
+  s4?.line === "missed" && s4?.item === "live", JSON.stringify(s4));
+const swaps = await q(`SELECT swap_id FROM public.stub_end_swap`);
+check("DEC-501 review: ...and ends the whole trade (declutter_end_swap called once for it)",
+  swaps.length === 1 && swaps[0].swap_id === SWAP2, JSON.stringify(swaps));
+check("DEC-501 review: ...with no strike for anyone", (await q(`SELECT * FROM public.stub_strikes`)).length === 0,
+  JSON.stringify(await q(`SELECT * FROM public.stub_strikes`)));
 
 console.log(failures ? `\n${failures} FAIL` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

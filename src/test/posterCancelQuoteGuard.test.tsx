@@ -18,7 +18,7 @@
 // F268 (audit 11-10): the sheet shows the money before the red button, or says why it cannot.
 // @mutate src/components/cancellationDialog/CancelDialogNotices.tsx |               : unquotedBackToYou(quote?.unquoted_reason ?? null)} |               : "Your refund notice will show the exact amount."}
 // @mutate src/components/CancellationDialog.tsx | {backToYouCents !== null ? "you see the exact amount here before you confirm." : "your refund notice shows the exact amount."} | you see the exact amount here before you confirm.
-// @mutate src/components/CancellationDialog.tsx | : backToYouCents !== null && backToYouCents > 0 ? `Cancel · refund $${formatPrice(backToYouCents / 100)}` : "Cancel job"} | : "Cancel job"}
+// @mutate src/components/cancellationDialog/cancelDialogCopy.ts |   if (o.backToYouCents !== null && o.backToYouCents > 0) { |   if (false) {
 // @mutate src/components/CancellationDialog.tsx |         setQuoteNonce((n) => n + 1); |
 // @mutate src/components/CancellationDialog.tsx |       if (error && (await rpcErrorCode("poster_cancel_job", error)) === "quote_changed") { |       if (error) await supabase.rpc("poster_cancel_job", { p_job_id: jobId, p_reason: reason.trim() \|\| undefined });\n      if (error && (await rpcErrorCode("poster_cancel_job", error)) === "quote_changed") {
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -112,7 +112,7 @@ describe("the dialog shows the server's number and nothing else", () => {
     const box = await screen.findByTestId("cancel-back-to-you");
     await waitFor(() => expect(box).toHaveTextContent("$83.17"));
     expect(invoke).toHaveBeenCalledWith("create-payment", { body: { action: "cancel_quote", jobId: "job-1" } });
-    fireEvent.click(screen.getByRole("button", { name: /^cancel · pay \$25(\.00)?$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^cancel job · \$25(\.00)? to /i }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("poster_cancel_job", expect.objectContaining({ p_job_id: "job-1", p_expected_fee_cents: 2500 })));
   });
 
@@ -168,7 +168,7 @@ describe("the dialog shows the server's number and nothing else", () => {
     });
     render(<CancellationDialog {...props} />);
     await waitFor(() => expect(screen.getByTestId("cancel-back-to-you")).toHaveTextContent("$83.17"));
-    fireEvent.click(screen.getByRole("button", { name: /^cancel · pay \$25(\.00)?$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^cancel job · \$25(\.00)? to /i }));
     await waitFor(() => expect(toastError).toHaveBeenCalled());
     const cancels = rpc.mock.calls.filter(([n]) => n === "poster_cancel_job");
     expect(cancels).toHaveLength(1);

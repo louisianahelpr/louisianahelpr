@@ -257,6 +257,27 @@ export const enJobWorking = {
   "jw.page.saveJob": "Save job",
   "jw.page.unsaveJob": "Unsave job",
   "jw.proofNoRemove": "Photos can't be removed after you upload them.",
+  // Fix queue 1203 Q4-60: the cancel sheet (cancelDialogCopy.ts, CancelDialogNotices.tsx, CancellationFeePill.tsx).
+  "jw.cx.cancelling": "Cancelling…",
+  "jw.cx.feeToCrew": "Cancel job · {fee} to your crew",
+  "jw.cx.feeToName": "Cancel job · {fee} to {name}",
+  "jw.cx.feeToHelpr": "Cancel job · {fee} to your Helpr",
+  "jw.cx.refund": "Cancel · refund {amount}",
+  "jw.cx.cancelJob": "Cancel job",
+  "jw.cx.reasonApplicants": "Why are you cancelling? (optional) People who applied will see this.",
+  "jw.cx.reasonToName": "Tell {name} why (optional). They'll see this.",
+  "jw.cx.reasonToHelpr": "Tell your Helpr why (optional). They'll see this.",
+  "jw.cx.reasonPlaceholder": "Something came up and I don't need it done anymore.",
+  "jw.cx.yourCard": "Your card",
+  "jw.cx.notCharged": "Not charged",
+  "jw.cx.holdLetGo": "The hold on it is let go within about 10 minutes.",
+  "jw.cx.nobodyLeftMoney": "Cancel now and most of your money comes back to your card.",
+  "jw.cx.feeSent": "You received {amount} for the cancelled job",
+  "jw.cx.feePending": "About {amount} for the cancelled job is on its way, usually within the hour.",
+  "jw.cx.feeWaitingSetup": "About {amount} for the cancelled job is waiting on your payout setup.",
+  "jw.cx.feeDelayed": "About {amount} for the cancelled job is delayed. We'll try again and tell you when it's sent.",
+  "jw.cx.feeUnknown": "About {amount} for the cancelled job. We'll tell you when it's sent.",
+  "jw.cx.finishPayoutSetup": "Finish payout setup",
 } as const;
 
 addEnglish(enJobWorking);

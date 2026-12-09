@@ -62,8 +62,8 @@ export function ApplicationSentDialog({
       steps={[
         { key: "applied", label: "You applied", detail: "Today", state: "done" },
         { key: "pick", label: `${who} picks a Helpr`, detail: "We'll let you know if you're picked", state: "now" },
-        // FTU-0350 / FTU-1744: being picked is an offer you accept, then a confirm by 2 hours before (JOB-LIFECYCLE owner answer 1). The address comes after you accept (Q4-06).
-        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: "You get an offer to accept in Jobs > Working. Once you accept, you get the street address and can message them. Then confirm you'll be there by 2 hours before it starts.", state: "later" },
+        // FTU-0350 / FTU-1744: being picked is an offer you accept, then the day-before confirm (JOB-LIFECYCLE owner answer 1; its deadline lives in confirmDeadline.ts, so no hour is typed here). The address comes after you accept (Q4-06).
+        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: "You get an offer to accept in Jobs > Working. Once you accept, you get the street address and can message them. Then confirm you'll be there when we ask, the day before.", state: "later" },
         {
           key: "do",
           label: doLabel(sent),

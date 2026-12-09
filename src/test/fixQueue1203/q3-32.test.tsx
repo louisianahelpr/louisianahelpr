@@ -83,10 +83,10 @@ describe("Q3-32", () => {
     expect(code("src/components/dashboard/BrowseTasksFeed.tsx")).toContain("{!showFullSkeleton && <BrowseIntroStrip userId={user?.id} />}");
   });
 
-  it("FTU-0350 FTU-1744: 'Application sent' says being picked is an offer to accept, then a confirm by 2 hours before", () => {
+  it("FTU-0350 FTU-1744: 'Application sent' says being picked is an offer to accept, then the day-before confirm", () => {
     const sent = code("src/components/dashboard/ApplicationSentDialog.tsx");
     expect(sent).toContain(
-      "You get an offer to accept in Jobs > Working. Once you accept, you get the street address and can message them. Then confirm you'll be there by 2 hours before it starts.",
+      "You get an offer to accept in Jobs > Working. Once you accept, you get the street address and can message them. Then confirm you'll be there when we ask, the day before.",
     );
     expect(sent).not.toContain("Jobs, Working");
     // FTU-0350: the forewarning is about payouts only; the ID check is explained at accept (acceptPendingCopy).

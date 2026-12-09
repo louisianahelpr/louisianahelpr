@@ -64,10 +64,13 @@ import { esJobsHelpr } from "./esJobsHelpr";
 import { esCreateSheets } from "./esCreateSheets";
 import { esSearch } from "./esSearch";
 import { esDeclTodos } from "./esDeclTodos";
+import { esDeclRefund } from "./esDeclRefund";
+import { esDeclDeliver } from "./esDeclDeliver";
 import { esShopOrders } from "./esShopOrders";
 import { esShopWords } from "./esShopWords";
 import { esShopsBrowse } from "./esShopsBrowse";
 import { esShopEdit } from "./esShopEdit";
+import { esDeclReview } from "./esDeclReview";
 
 // The server-written notices' Spanish shapes ride this chunk, so they arrive with the words (language.ts, no flash)
 // and never sit on an English boot path.
@@ -134,8 +137,11 @@ export const es: Record<MsgKey, string> = {
   ...esShopWords,
   ...esShopsBrowse,
   ...esShopEdit,
+  ...esDeclRefund,
   ...esPermission,
   ...esReferral,
+  ...esDeclDeliver,
+  ...esDeclReview,
   "chat.back": "Volver a las conversaciones",
   "chat.options": "Opciones de la conversación",
   "chat.cancelReply": "Cancelar la respuesta",
@@ -228,7 +234,6 @@ export const es: Record<MsgKey, string> = {
   "login.hidePassword": "Ocultar contraseña",
   "login.submit": "Iniciar sesión",
   "login.submitting": "Iniciando sesión…",
-  "login.newHere": "¿Es nuevo en Helpr?",
   "login.createAccount": "Crear una cuenta",
   "login.mfaTitle": "Verificación en dos pasos",
   "login.mfaBody": "Escriba el código de 6 dígitos de su app de autenticación para terminar de iniciar sesión.",
@@ -238,7 +243,7 @@ export const es: Record<MsgKey, string> = {
   "login.differentAccount": "Usar otra cuenta",
   "login.confirmEmailFirst": "Confirme su correo primero. El enlace está en su bandeja de entrada.",
   "login.mfaCheckFailed": "No pudimos verificar su configuración de seguridad. ¿Lo intenta de nuevo?",
-  "login.tooManyAttempts": "Demasiados intentos. Espere {minutes} min, o restablezca su contraseña ahora.",
+  "login.tooManyAttempts": "Demasiados intentos. Inténtelo de nuevo en {minutes} min.",
   "login.mfaWrongCode": "Ese código no coincide. Revise su app e inténtelo de nuevo.",
   "login.noMatch": "Ese correo y esa contraseña no coinciden con ninguna cuenta.",
   "login.newToHelpr": "¿Es nuevo en Louisiana Helpr?",
@@ -306,6 +311,7 @@ export const es: Record<MsgKey, string> = {
   "signup.about": "Sobre usted",
   "signup.creating": "Creando la cuenta…",
   "signup.create": "Crear cuenta",
+  "signup.nextStep": "Después le enviaremos un enlace por correo para confirmar su dirección.",
   "signup.referralAsk": "¿Tiene un código de referido?",
   "signup.referral": "Código de referido",
   "signup.referralExample": "p. ej. FUHNW3",
@@ -317,7 +323,7 @@ export const es: Record<MsgKey, string> = {
   "signup.emailToast": "Escriba su correo electrónico.",
   "signup.termsToast": "Marque la casilla para aceptar los términos y las reglas de la plataforma.",
   "signup.ageToast": "Marque la casilla para confirmar que tiene 18 años o más.",
-  "signup.tooManyAttempts": "Espere {seconds} s y vuelva a intentarlo.",
+  "signup.tooManyAttempts": "Demasiados intentos. Inténtelo de nuevo en {seconds} s.",
   "signup.passwordPwned": "Esta contraseña ha aparecido en {count} filtraciones de datos conocidas. Por favor, elija otra contraseña.",
   "signup.finishFailed": "No pudimos terminar de configurar su perfil.",
   "signup.accountCreatedConfirm": "Su cuenta ya está creada: confirme su correo electrónico y luego inicie sesión para terminar.",
@@ -364,7 +370,7 @@ export const es: Record<MsgKey, string> = {
   "profileGate.contactSupport": "Contactar a soporte",
   "profileGate.intro": "Necesitamos algunos datos antes de que pueda usar Helpr. Así la comunidad se mantiene segura.",
   "profileGate.consentTitle": "Un paso rápido.",
-  "profileGate.consentIntro": "Acepte las reglas y confirme su edad, y listo.",
+  "profileGate.consentIntro": "Una cuenta para contratar ayuda, encontrar trabajo y comprar o vender cerca. Acepte las reglas y confirme su edad, y listo.",
   "profileGate.consentTitleTwo": "Dos pasos rápidos.",
   "profileGate.consentIntroTwo": "Primero, acepte las reglas y confirme su edad. Luego unos datos y listo.",
   "profileGate.continue": "Continuar",
@@ -822,6 +828,9 @@ export const es: Record<MsgKey, string> = {
   "settings.gettingPaidSub": "Adónde va lo que gana. Cuenta bancaria e historial de pagos.",
   "settings.standingSub": "Vea las advertencias que tenga en su cuenta",
   "settings.sharePhotosWhere": "Podemos mostrarlas en nuestro sitio web, redes sociales y anuncios para lucir el buen trabajo. Siempre ocultamos caras, números de casa y nombres de calles.",
+  "settings.sectionsNote": "Apagar una sección la quita de sus pestañas y del Inicio. No se borra nada. Vuelva a encenderla aquí.",
+  "settings.jobsSettings": "Ajustes de Trabajos",
+  "settings.jobsSettingsSub": "Horario, licencias, Helprs guardados, mascotas",
   "postJob.gift.taxRow": "Impuesto de venta",
   "postJob.gift.taxChecking": "Revisando…",
   "postJob.gift.taxAtPayment": "Se calcula al pagar",
@@ -940,9 +949,61 @@ export const es: Record<MsgKey, string> = {
   "deleteRefusal.shopPayout": "Todavía se le debe un pago a su tienda por un pedido. Podrá eliminar su cuenta cuando se pague.",
   "deleteRefusal.declutter": "Tiene una venta o una entrega de Declutter en curso. Deje que termine, o cancélela desde el pedido. Después podrá eliminar su cuenta.",
   // FTU-0019.
-  "auth.inAppWayOut": "Está en el navegador de Facebook o Instagram. Para registrarse sin problemas, toque ••• y luego “Abrir en el navegador”.",
+  "auth.inAppWayOut": "Está en el navegador de Facebook o Instagram. Para registrarse sin problemas, toque ••• y elija Abrir en el navegador.",
   "auth.inAppCopy": "Copiar enlace",
   "auth.inAppCopied": "Enlace copiado",
   "auth.inAppCopyFailed": "No pudimos copiar el enlace. Mantenga presionada la dirección para copiarla.",
   "home.loading": "Cargando…",
+  // Fix queue 12-03 Q3-20 (V-292 / V-293 / FTU-0282).
+  "postJob.ret.unknownHeading": "Estamos revisando su pago otra vez",
+  "postJob.ret.unknownNoRefCalm": "Es posible que su pago sí se haya hecho. Solo que no pudimos verlo desde esta página. Por favor no pague otra vez. Revise abajo el trabajo o el artículo que pagó. Si dice Pagado, ya está listo. Si le cobraron y no aparece, contacte a soporte y lo resolvemos.",
+  "postJob.ret.jobIPosted": "Un trabajo que publiqué",
+  "postJob.ret.boughtDeclutter": "Algo que compré (Declutter)",
+  "postJob.ret.seeYourJob": "Ver su trabajo",
+  "postJob.ret.nextTitle": "Qué pasa ahora",
+  "postJob.ret.nextReach": "Enviado a {n} Helprs cerca de usted.",
+  "postJob.ret.nextReachOne": "Enviado a 1 Helpr cerca de usted.",
+  "postJob.ret.nextApply": "Le avisamos en cuanto alguien se postule.",
+  "postJob.ret.nextChoose": "Vea el perfil y las reseñas de cada persona, y chatee antes de contratar.",
+  "postJob.ret.nextHoldReleased": "¿No contrató a nadie? Se libera la retención y no paga nada.",
+  "postJob.ret.nextNeverCharged": "¿No contrató a nadie? Nunca se le cobra a su tarjeta.",
+  // Fix queue 12-03 Q3-28 (FTU-1368)
+  "signup.refSubtitle": "Un amigo lo invitó. En Louisiana Helpr los vecinos de Luisiana contratan ayuda, encuentran trabajo y compran y venden. Cada uno recibe $5 cuando los dos hayan terminado un trabajo o una venta o compra en Declutter.",
+  // Fix queue 12-03 Q3-35 (FTU-0114)
+  "profileGate.titleName": "Agregue su nombre",
+  "profileGate.introName": "Los vecinos ven su nombre en sus publicaciones, anuncios y mensajes. Todo lo demás aquí es opcional.",
+  "profileGate.introRest": "Un paso rápido y listo.",
+  "profileGate.addMore": "Agregar más (opcional)",
+  // Fix queue 12-03 Q3-27 (FTU-1596 / FTU-0896)
+  "postJob.f.quotesSoonLine": "Ponga su precio. Pedir cotizaciones a Helprs llegará muy pronto.",
+  // Q3-27 (JOB-060 / FTU-0272)
+  "postJob.priceQVisit": "¿Cuánto va a pagar por cada visita?",
+  "postJob.priceQCrew": "¿Cuánto va a pagar por todo el equipo?",
+  "postJob.f.unitVisits": "{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Cada visita se cobra unos días antes, no todo a la vez.",
+  "postJob.f.unitVisitsEmpty": "Este es el precio de cada visita, no de toda la serie.",
+  "postJob.f.unitCrew": "Dividido entre {n}: al menos ${share} cada uno.",
+  "postJob.f.unitCrewEmpty": "Este es el precio para todo el equipo. Se divide entre ellos.",
+  "postJob.f.unitOnce": "Por todo el trabajo, no por hora.",
+  "postJob.ctaPerVisit": "por visita",
+  "postJob.f.unitVisitsPaidEach": "{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Paga una visita a la vez, no todo junto.",
+  // FTU-0111 (audit 12-3).
+  "profileGate.settingUp": "Preparando su cuenta",
+  "profileGate.settingUpBody": "Esto toma unos segundos.",
+  "profileGate.slow": "Esto está tardando más de lo normal.",
+  "profileGate.tryAgain": "Intentar otra vez",
+  // Fix queue 12-03 Q4-14 review: appended, never reworded.
+  "login.tooManyTries": "Demasiados intentos. Espere {minutes} min, o restablezca su contraseña ahora.",
+  "signup.pleaseWait": "Espere {seconds} s y vuelva a intentarlo.",
+  // Fix queue 12-03 Q4-37 review (JOB-516): appended, never reworded.
+  "postJob.more.subNoCrew": "Opcional: repetirlo cada semana, mascotas, notas de acceso y estacionamiento.",
+  // Fix queue 12-03 Q3-08 (V-479, V-480): appended, never reworded.
+  "homes.browse.subtitle": "Casas y apartamentos de dueños locales en Luisiana. Ver es gratis.",
+  "homes.empty.previewRent": "Casas todavía no está abierto para todos, así que no hay casas en alquiler. ¿Tiene una casa que alquila? Puede agregarla ahora.",
+  "homes.empty.previewSale": "Casas todavía no está abierto para todos, así que no hay casas en venta.",
+  "homes.empty.newRent": "Las casas nuevas en alquiler salen aquí cuando los dueños locales las publican.",
+  "homes.empty.newSale": "Las casas nuevas en venta salen aquí cuando los dueños locales las publican.",
+  "homes.empty.addProperty": "Agregar una propiedad",
+  // FTU-0271 / V-117 / FTU-0153.
+  "postJob.howItWorks": "Díganos el trabajo y cuánto va a pagar. Los Helprs son personas de la zona que hacen trabajos. Se ofrecen a hacerlo y usted elige a uno. El dinero se retiene hasta que el trabajo esté hecho.",
+  "postJob.guestNote": "Llénelo ahora. Antes de publicarlo creará una cuenta gratis, y guardaremos lo que escribió.",
 };

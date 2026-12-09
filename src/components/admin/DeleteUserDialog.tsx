@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/dialog";
 import { AlertTriangle } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { toast } from "sonner";
 import { formatName } from "@/lib/utils";
 import type { Database } from "@/integrations/supabase/types";
@@ -37,15 +39,19 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
   // Q234: the most irreversible admin action gets the same typed confirm the
   // user's own Delete Account uses (biometry only gates it on device).
   const [confirmText, setConfirmText] = useState("");
+  // FTU-1654: emailed to them, so it is required.
+  const [reason, setReason] = useState("");
+  const ready = confirmText === CONFIRM_PHRASE && reason.trim().length > 0;
 
   const handleClose = () => {
     if (deleting) return;
     setConfirmText("");
+    setReason("");
     onClose();
   };
 
   const submit = async () => {
-    if (!profile || confirmText !== CONFIRM_PHRASE) return;
+    if (!profile || !ready) return;
     // Face ID / Touch ID gate: this permanently destroys an account and all its
     // data — the single most irreversible action in the admin console. No-op on
     // web. On device it prompts whenever the device can authenticate its owner at
@@ -56,12 +62,18 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
     setDeleting(true);
     try {
       const { data, error } = await supabase.functions.invoke("admin-delete-user", {
-        body: { userId: profile.user_id },
+        body: { userId: profile.user_id, reason: reason.trim() },
       });
       if (error) throw await functionInvokeError(error);
       if (data?.error) throw new Error(data.error);
+      confirmConsequential(
+        data?.email_sent === false
+          ? "Account deleted. The email didn't go out, so tell them directly."
+          : "Account deleted. They were emailed the reason.",
+      );
       onSuccess?.();
       setConfirmText("");
+      setReason("");
       onClose();
     } catch (err) {
       toast.error(userFacingError(err, "Couldn't delete that account — try again."));
@@ -83,12 +95,28 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
               {/* Design audit area 10 #40: the FULL name (admin sees full names, Q2421), not "Marie B.". */}
               <strong className="text-foreground">{profile?.full_name?.trim() || formatName(profile?.full_name)}</strong>'s account?
             </p>
+            {/* FTU-1654: the same kept items the member's own delete lists. */}
+            <p data-admin-delete-kept="">
+              Kept without their name: payment records (the law requires them), reviews they wrote, and jobs that took a payment, minus the address. A ban on this account stays on record.
+            </p>
           </DialogBody>
           <div className="rounded-ds-sm bg-destructive/5 border border-destructive/20 p-3">
             <p className="text-ds-11 text-[hsl(var(--destructive-ink))] flex items-center gap-1">
               <AlertTriangle className="w-3 h-3" />
-              This action is permanent and cannot be undone. All user data will be removed.
+              This can't be undone. Their sign-in, contact details, ID, messages and listings are erased.
             </p>
+          </div>
+          <div className="space-y-1.5">
+            <p className="text-ds-13 font-medium text-muted-foreground">Reason they'll read</p>
+            <Textarea
+              aria-label="Reason they'll read"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="We email this to them when the account is closed."
+              rows={2}
+              maxLength={500}
+              disabled={deleting}
+            />
           </div>
           <p className="text-ds-13 text-muted-foreground">
             Type <span className="font-mono font-semibold">{CONFIRM_PHRASE}</span> below to confirm.
@@ -106,7 +134,7 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
           <DialogSecondaryAction onClick={handleClose} disabled={deleting}>
             Cancel
           </DialogSecondaryAction>
-          <DialogDestructiveAction onClick={submit} disabled={deleting || confirmText !== CONFIRM_PHRASE}>
+          <DialogDestructiveAction onClick={submit} disabled={deleting || !ready}>
             {deleting ? "Deleting…" : "Delete Permanently"}
           </DialogDestructiveAction>
         </DialogFooter>

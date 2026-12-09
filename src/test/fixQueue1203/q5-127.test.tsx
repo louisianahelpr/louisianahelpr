@@ -13,14 +13,14 @@
  * @mutate src/components/admin/adminPayoutBatches/HeldForReview.tsx | <h3 className="text-ds-13 font-semibold">Held for review</h3> | <h3 className="text-sm font-semibold">Held for review</h3>
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | text-[hsl(var(--amber-ink))] | text-amber-700
  * @mutate src/pages/info/holidays/holidayParts.tsx |   return `${a}, ${c}`; |   return `${regionLabel("acadiana")} · ${a}`;
- * @mutate src/content/holidayHub/events.mjs | "address":"Orpheum, New Orleans" | "address":"Orpheum (Dec 3), Lafon Center Luling (Dec 5), Fuhrmann Auditorium Covington (Dec 10-11)"
+ * @mutate src/content/holidayHub/events.mjs | "address":"Orpheum, Lafon Center or Fuhrmann Auditorium" | "address":"Orpheum, New Orleans"
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { HOLIDAY_LIGHTS } from "@/content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "@/content/holidayHub/events.mjs";
-import { HOLIDAY_EVENT_KIND, HOLIDAY_REGIONS, HOLIDAY_WORDS, regionLabel } from "@/content/holidayHub/holidayHub.mjs";
+import { HOLIDAY_EVENT_KIND, HOLIDAY_REGIONS, HOLIDAY_WORDS, holidayMapsQuery, regionLabel } from "@/content/holidayHub/holidayHub.mjs";
 import { holidayHubQa } from "@/lib/guideQa.mjs";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -74,7 +74,12 @@ describe("Q5-127: gift guides, Holiday Hub, admin sponsors", () => {
       expect(line.length, i.id).toBeLessThan(110);
     }
     const lpo = HOLIDAY_EVENTS.find((e) => e.id === "E070")!;
-    expect(lpo.address).toBe("Orpheum, New Orleans");
+    // The concert plays three venues on different dates, so the address must not pick one (review of V-558).
+    expect(lpo.address).toBe("Orpheum, Lafon Center or Fuhrmann Auditorium");
+    expect(placeLine(lpo.address, lpo.city)).toBe("Orpheum, Lafon Center or Fuhrmann Auditorium, New Orleans / Luling / Covington");
+    const lpoMaps = holidayMapsQuery(lpo);
+    for (const venue of ["Orpheum", "Lafon Center", "Fuhrmann Auditorium"]) expect(lpoMaps).toContain(venue);
+    expect(lpoMaps).not.toMatch(/Orpheum, New Orleans/);
     expect(lpo.note).toBe("Dec 3 · Orpheum, New Orleans. Dec 5 · Lafon Center, Luling. Dec 10-11 · Fuhrmann Auditorium, Covington.");
     // A venue-only address (the Heymann Center cards moved to the undated list 12-7, V-556: its site has no page for this year yet).
     const item = HOLIDAY_EVENTS.find((e) => e.address === "Moncus Park")!;

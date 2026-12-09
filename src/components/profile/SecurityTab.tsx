@@ -352,15 +352,17 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
               <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
                 {t("sec.email")}
               </h2>
+              {/* Fix queue 1203 V-402: the same outline pill as every other row action on this page, still on the
+                  title's line so the address keeps the card's whole width under it (polish audit 11-27 #70). */}
               <Button
                 size="sm"
-                variant="link"
+                variant="outline"
                 data-security-email-change=""
-                className="shrink-0 px-0 text-ds-15 font-semibold text-[hsl(var(--bark))]"
+                className="shrink-0"
                 aria-label={t("sec.changeAria")}
                 onClick={handleOpenEmailDialog}
               >
-                {t("sec.change")}
+                {t("sec.changeEmail")}
               </Button>
             </div>
             {email && (

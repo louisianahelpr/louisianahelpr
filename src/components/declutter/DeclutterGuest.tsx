@@ -9,10 +9,11 @@
 import { useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Flag, Star } from "lucide-react";
-import { fetchGuestSellerCard, pickupsLabel } from "@/lib/declutter/api";
+import { fetchGuestSellerCard, fetchGuestSellerFirstName, pickupsLabel } from "@/lib/declutter/api";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/Notice";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
 import { HelprMark } from "@/components/HelprMark";
 import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
@@ -22,6 +23,7 @@ import { DESKTOP_BAR_PAD_TOP } from "@/lib/desktopBar";
 import { useMarkGuestTopBarOn } from "@/lib/guestTopBar";
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { enGuest } from "@/lib/i18n/enGuest";
+import { OLD_DECLUTTER_VIEWS, type OldDeclutterView } from "@/lib/declutter/tabs";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { avatarInitials } from "@/lib/avatarImage";
 import { track, AhaEvent } from "@/lib/analytics";
@@ -34,6 +36,19 @@ const gw = (k: keyof typeof enGuest | keyof typeof CORE_GUEST) =>
 
 function here(location: { pathname: string; search: string }): string {
   return encodeURIComponent(location.pathname + location.search);
+}
+
+/**
+ * Exec review 12-07 E10: a guest on a free item saw only "Sign up to ask for it", so nothing said asking is a request
+ * and the giver picks who gets it (not first come, first served). Members read it in free.rulesLine. One quiet line in
+ * the price block (never under the sticky button: polish audit 11-27 #5). The giver's first name is the same read
+ * (and query key) ItemPickupBlock and DeclutterQuestions already make for a guest, so no new request.
+ */
+export function DeclutterGuestFreeHow({ itemId }: { itemId: string }) {
+  const name = useQuery({ queryKey: ["declutter", "guest-seller", itemId], queryFn: () => fetchGuestSellerFirstName(itemId) });
+  const giver = name.data?.trim() || gw("g.theGiver");
+  const line = wordInLang("g.freeHow", enGuest["g.freeHow"], { giver }).replace("{giver}", giver);
+  return <p data-guest-free-how="" className="text-ds-13 text-muted-foreground">{line}</p>;
 }
 
 /**
@@ -132,7 +147,7 @@ function DeclutterGuestTopBar() {
  * says joining is free, with a Log in link for members on another device.
  * AUD31-68: a listing that takes no offers (accepts_offers false, Buy now only) never mentions an offer.
  */
-export function DeclutterGuestJoin({ free, offers = true, trades = false, footer = null }: { free: boolean; offers?: boolean; trades?: boolean; footer?: ReactNode }) {
+export function DeclutterGuestJoin({ free, offers = true, trades = false, footer = null, reserved = false }: { free: boolean; offers?: boolean; trades?: boolean; footer?: ReactNode; reserved?: boolean }) {
   const location = useLocation();
   // AUD31-67 follow-up (lead 10-31): at desktop width the guest top bar already carries the logo, so the brand shows
   // only on a phone.
@@ -142,6 +157,19 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
   const loginShown = barShown || publicFrame;
   const label = free ? gw("g.askItem") : offers ? gw("g.buyOrOffer") : gw("g.buyItem");
   const signup = `/signup?redirect=${here(location)}`;
+  // DEC-054 (fix queue 1203, Q4-44): someone is checking out. A member reads "Someone is buying this item." (OfferPanel),
+  // so a guest does too, with no Buy or Offer button that would send them through sign-up for an item they can't buy.
+  // A free item the giver already picked someone for reads like the members' free.pickedSomeone words, not "buying".
+  if (reserved) {
+    return (
+      <section data-guest-join="reserved" className="space-y-3">
+        <Notice title={gw(free ? "g.reservedFreeTitle" : "g.reservedTitle")}>{gw(free ? "g.reservedFreeBody" : "g.reservedBody")}</Notice>
+        <Button asChild variant="outline" size="wrap" className="rounded-full px-3">
+          <Link to={signup} data-guest-reserved-signup="">{gw("g.reservedSignUp")}</Link>
+        </Button>
+      </section>
+    );
+  }
   return (
     <section data-guest-join="" aria-label={label} className="space-y-3 lg:contents">
       <StickyActionBar label={label} spacer={false} data-guest-buttons="" pinWide>
@@ -205,12 +233,29 @@ export function DeclutterGuestAskReport() {
   );
 }
 
+/** DEC-012: what each old ?view= link is about, for a signed-out visitor. */
+const OLD_VIEW_WANT: Record<OldDeclutterView, keyof typeof enGuest> = {
+  cart: "g.want.order",
+  bought: "g.want.order",
+  sales: "g.want.sales",
+  mine: "g.want.sales",
+  offers: "g.want.offer",
+};
+
 /**
  * Audit 11-10 F402: what a signed-out order, offer or order-talk link (from an email or text) is asking for, in words;
  * null for a plain Browse visit. The link already comes back here after log in; the card just has to say so.
  */
 function guestWants(search: string): string | null {
   const q = new URLSearchParams(search);
+  // DEC-012 (fix queue 1203, Q4-44): the old ?view= links notices and emails still carry, and ?tab=deliver, also say
+  // what the log-in is for. Read from OLD_DECLUTTER_VIEWS, so a view added there cannot be missed here.
+  const view = q.get("view");
+  const viewWant = view && (OLD_DECLUTTER_VIEWS as readonly string[]).includes(view) ? OLD_VIEW_WANT[view as OldDeclutterView] : null;
+  if (viewWant) return gw(viewWant);
+  if (view === "buying") return gw("g.want.order");
+  if (view === "selling") return gw("g.want.sales");
+  if (view === "deliver" || q.get("tab") === "deliver") return gw("g.want.deliver");
   if (q.has("offer")) return gw("g.want.offer");
   if (q.has("order") || q.has("order_talk") || q.has("talk") || q.get("tab") === "buying") return gw("g.want.order");
   if (q.get("tab") === "selling") return gw("g.want.sales");
@@ -235,7 +280,7 @@ export function DeclutterGuestBrowseJoin() {
   // to something of theirs (F402, below) keeps the full card: there Log in is the main way in.
   // Guard: src/test/phoneCompactBrowse1125.test.tsx.
   // Polish audit 11-27 #5: the signed-out Wanted tab drew a boxed "Log in to see your Wanted posts. New here? [Log in]
-  // [Sign up]". It is one 15px link now, "Log in to post a Wanted"; the header's Join / Log in covers sign-up.
+  // [Sign up]". It is one 15px link now, "Log in to post what you’re looking for" (FTU-1305); the header's Join / Log in covers sign-up.
   if (new URLSearchParams(location.search).get("tab") === "wanted" && !new URLSearchParams(location.search).has("post")) {
     return (
       <p data-guest-join="wanted" className="text-ds-15">

@@ -298,6 +298,37 @@ export const enPostJob = {
   "postJob.m.saveCardStripePay": "Stripe stores it securely. It's charged when you pay, and for automatic tips or repeating jobs if you turn those on.",
   // Review 12-06 (JOB-100): the repeating-job line names automatic tips instead of "where you turned on automatic charges".
   "postJob.m.saveCardRepeatPay": "A repeating job saves your card: each later visit is charged to it a few days ahead. It's also used for automatic tips if you turn those on.",
+  // Fix queue 12-03 Q3-20: V-292 / V-293 (the unconfirmed payment screen is calm and says what to check), FTU-0282
+  // (what happens next after a job is paid).
+  "postJob.ret.unknownHeading": "We're double-checking your payment",
+  "postJob.ret.unknownNoRefCalm": "Your payment may have gone through. We just couldn't see it from this page. Please don't pay again. Check the job or item you paid for below. If it says Paid, you're all set. If you were charged and it doesn't show, contact support and we'll sort it out.",
+  "postJob.ret.jobIPosted": "A job I posted",
+  "postJob.ret.boughtDeclutter": "Something I bought (Declutter)",
+  "postJob.ret.seeYourJob": "See your job",
+  "postJob.ret.nextTitle": "What happens next",
+  "postJob.ret.nextReach": "Sent to {n} Helprs near you.",
+  "postJob.ret.nextReachOne": "Sent to 1 Helpr near you.",
+  "postJob.ret.nextApply": "We'll let you know as soon as someone applies.",
+  "postJob.ret.nextChoose": "Look at each person's profile and reviews, and chat before you hire.",
+  "postJob.ret.nextHoldReleased": "Nobody hired? The hold is released and you pay nothing.",
+  "postJob.ret.nextNeverCharged": "Nobody hired? Your card is never charged.",
+  // Fix queue 12-03 Q3-27 FTU-1596 / FTU-0896: the greyed Get quotes line, said from the start.
+  "postJob.f.quotesSoonLine": "Set your price. Getting quotes from Helprs is coming soon.",
+  // Q3-27 JOB-060 / FTU-0272: what the Budget step's number buys.
+  "postJob.priceQVisit": "What will you pay for each visit?",
+  "postJob.priceQCrew": "What will you pay for the whole crew?",
+  "postJob.f.unitVisits": "{n} visits × ${price} = ${total} in labor, before fees. Each visit is charged a few days before it, not all at once.",
+  "postJob.f.unitVisitsEmpty": "This is the price for each visit, not the whole series.",
+  "postJob.f.unitCrew": "Split {n} ways: at least ${share} each.",
+  "postJob.f.unitCrewEmpty": "This is the price for the whole crew. It's split between them.",
+  "postJob.f.unitOnce": "For the whole job, not per hour.",
+  "postJob.ctaPerVisit": "a visit",
+  "postJob.f.unitVisitsPaidEach": "{n} visits × ${price} = ${total} in labor, before fees. You pay one visit at a time, not all at once.",
+  // Fix queue 12-03 Q4-37 review (JOB-516): the More options line for jobs with no crew choice (rentals, repairs).
+  "postJob.more.subNoCrew": "Optional: repeat it weekly, pets, access and parking notes.",
+  // FTU-0271 / V-117: what Post a job is, who does the work, how the money works. FTU-0153: guests hear about the account up front.
+  "postJob.howItWorks": "Tell us the job and what you'll pay. Helprs are local people who take jobs. They offer to do it, and you pick one. The money is held until the job is done.",
+  "postJob.guestNote": "Fill it in now. You'll make a free account before it goes live, and we'll keep what you typed.",
 } as const;
 
 addEnglish(enPostJob);

@@ -136,7 +136,7 @@ describe("BUY-31: the order card agrees with a refund", () => {
 
   it.each([
     ["succeeded", "Returned. You got $43.34 back."],
-    ["pending", "Returned. $43.34 is on its way back to your card."],
+    ["pending", "Returned. $43.34 is on its way back to you."],
   ])("AUD31-36: a full refund with the item given back (agreed, returned_at; refund %s) says Returned, never that it's yours, and offers no help moving it", async (refundStatus, words) => {
     state.refund = "agreed";
     state.refundExtra = { returned_at: "2026-10-22T15:00:00Z", refund_cents: 4334, refund_status: refundStatus };

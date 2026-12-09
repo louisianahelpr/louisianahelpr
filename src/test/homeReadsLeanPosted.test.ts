@@ -16,10 +16,10 @@
 // @mutate src/pages/home/homeDashboard/useNeedsYouTodos.ts | queryFn: () => fetchPostedActivity(uid, { lean: true }), | queryFn: () => fetchPostedActivity(uid),
 // @mutate src/pages/home/homeDashboard/useHomeSummary.ts | useActivityData(user, "posted", { lean: true }); | useActivityData(user, "posted");
 // @mutate src/hooks/useActivityData.ts | const cores = (opts.lean ? await fetchLeanPostedCores(userId) : null) ?? | const cores = (null) ??
-// @mutate supabase/migrations/20261115173740_activity_cores_posted_lean.sql |               OR j.payment_status = 'chargeback'\n | \n
-// @mutate supabase/migrations/20261115173740_activity_cores_posted_lean.sql |               OR (j.payment_status = 'failed' AND j.status <> 'cancelled')\n | \n
-// @mutate supabase/migrations/20261115173740_activity_cores_posted_lean.sql | j.status NOT IN ('completed', 'cancelled') | j.status NOT IN ('completed', 'cancelled', 'disputed')
-// @mutate supabase/migrations/20261115173740_activity_cores_posted_lean.sql | \n              OR j.id IN (SELECT b.job_id FROM public.backout_notices b WHERE b.user_id = v_uid AND b.acknowledged_at IS NULL))); | )));
+// @mutate supabase/migrations/20261207233500_activity_cores_crew_poster_move_due.sql |               OR j.payment_status = 'chargeback'\n | \n
+// @mutate supabase/migrations/20261207233500_activity_cores_crew_poster_move_due.sql |               OR (j.payment_status = 'failed' AND j.status <> 'cancelled')\n | \n
+// @mutate supabase/migrations/20261207233500_activity_cores_crew_poster_move_due.sql | j.status NOT IN ('completed', 'cancelled') | j.status NOT IN ('completed', 'cancelled', 'disputed')
+// @mutate supabase/migrations/20261207233500_activity_cores_crew_poster_move_due.sql | \n              OR j.id IN (SELECT b.job_id FROM public.backout_notices b WHERE b.user_id = v_uid AND b.acknowledged_at IS NULL))); | )));
 // @mutate src/components/job-card/activityActions/useOptimisticJobCache.ts | [[postedKey, posted], [postedLeanKey, postedLean]] as const | [[postedKey, posted]] as const
 // @mutate src/components/job-card/activityActions/useOptimisticJobCache.ts |       if (snapshot.postedLean) { |       if (snapshot.postedLean && false) {
 // @mutate src/hooks/useActivityData.ts | queryFn: () => fetchPostedActivity(userId), | queryFn: () => fetchPostedActivity(userId, { lean: true }),

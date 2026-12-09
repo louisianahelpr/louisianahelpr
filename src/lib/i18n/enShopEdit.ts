@@ -19,7 +19,7 @@ export const enShopEdit = {
   "sed.name": "Shop or business name",
   "sed.category": "Category",
   "sed.about": "About",
-  "sed.aboutHint": "No phone numbers, emails or websites: Shops does not allow contact details.",
+  "sed.aboutHint": "Please leave out your phone, email and website. Buyers can message you right here in the app.",
   "sed.area": "Town or neighborhood",
   "sed.areaPlaceholder": "e.g. Broussard",
   "sed.areaHint": "Never your street address. Buyers see only this town or neighborhood.",
@@ -30,7 +30,7 @@ export const enShopEdit = {
   "sed.parishesDone": "Done adding parishes",
   "sed.parishesAdd": "Add other parishes",
   "sed.sos": "Louisiana Secretary of State number (optional)",
-  "sed.sosAsk": "Have a Louisiana business number?",
+  "sed.sosAsk": "Add your Louisiana business number (optional)",
   "sed.saving": "Saving…",
   "sed.save": "Save my shop",
   "sed.open": "Open my shop",
@@ -175,6 +175,12 @@ export const enShopEdit = {
   "she.pickup_point_missing": "Save your pickup address first, so a Helpr knows where to pick up.",
   "she.address_changed": "Your pickup address changed while we looked it up. Save it again.",
   "she.pickup_outside_louisiana": "We found that address outside Louisiana. Check the street, city and ZIP code.",
+  // Fix queue 12-03 Q3-26 (V-466, V-467, V-468, V-469, V-470): the open-a-shop form says what is optional and what comes next.
+  "sed.optional": "(optional)",
+  "sed.categoryHint": "Pick what you mostly sell. You can change this later.",
+  "sed.aboutPlaceholder": "e.g. Fresh king cakes and cookies baked in my home kitchen in Broussard. Order 2 days ahead.",
+  "sed.sosHelp": "Only if your business is registered with the Louisiana Secretary of State. Once we check it, your shop shows \"Registered business\". You don't need one to open.",
+  "sed.openNext": "Next you'll see your shop page, where you add your first item. You can change anything here later.",
 } as const;
 
 addEnglish(enShopEdit);

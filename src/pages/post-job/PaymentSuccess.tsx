@@ -11,6 +11,7 @@ import { Share2, RotateCcw } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { hapticSuccess, hapticLight } from "@/lib/haptics";
 import { PaymentStateMark } from "./PaymentStateMark";
+import { PaymentWhatsNext, usePostedJobApplicants } from "./PaymentWhatsNext";
 import AuthShell from "@/components/auth/AuthShell";
 import { supabase } from "@/integrations/supabase/client";
 import { track, AhaEvent } from "@/lib/analytics";
@@ -161,6 +162,7 @@ const PaymentSuccess = () => {
   const [directOffer, setDirectOffer] = useState(false);
   // Board 56: "live" only while Helprs can find it (paymentReturnCopy.ts).
   const live = jobStatus === "open" && !alreadyReleased && !directOffer;
+  const applicants = usePostedJobApplicants(resolvedJobId, isHeld && lifecycleStep === 0); // FTU-0282
 
   usePageTitle(paymentPageTitle(confirmState, live));
   // Q1942: a Declutter "Add a Helpr" job whose order link failed at posting is linked again, and told here if not.
@@ -484,6 +486,7 @@ const PaymentSuccess = () => {
             <div className="space-y-3 text-left">
               {/* mt-3: the space-y-3 gap the hidden eyebrow gave it (Q1129). */}
               <PaymentLifecycleSteps current={lifecycleStep} />
+              {lifecycleStep === 0 && <PaymentWhatsNext jobId={resolvedJobId} cardHold={cardHold} />}
               <p className="text-ds-11 font-sans leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                 Nothing is released until you approve the work. If you haven't answered within {APPROVAL_WINDOW_HOURS} hours of your Helpr marking it done, Helpr support will reach out.
               </p>
@@ -503,7 +506,7 @@ const PaymentSuccess = () => {
                 className="w-full rounded-full"
               >
                 {/* Q1788: applicants only matter while the job is still open. */}
-                {lifecycleStep === 0 ? "View applicants" : "View job"}
+                {lifecycleStep === 0 ? (applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants") : "View job"}
               </Button>
               {/* Secondary CTA row — share + post-another-like-this. Side by
                   side only where both labels fit at full size (12rem a
@@ -545,7 +548,8 @@ const PaymentSuccess = () => {
                 className="w-full rounded-full"
               >
                 {/* JOB-097: a bank payment on its way waits in Posts (PendingBankPayments), so it points there. */}
-                {confirmState === "not_held" ? t("postJob.ret.tryAgain") : "See your posted jobs"}
+                {/* V-293: with no job in the link, the two buttons say in plain words which payment each one checks. */}
+                {confirmState === "not_held" ? t("postJob.ret.tryAgain") : resolvedJobId ? "See your posted jobs" : t("postJob.ret.jobIPosted")}
               </Button>
               {/* F141 (owner UI audit 11-09): opened with no job reference, this page cannot tell a job's checkout from
                   a Declutter one, so it offers both lists. */}
@@ -557,7 +561,7 @@ const PaymentSuccess = () => {
                   onClick={() => navigate("/declutter?tab=buying")}
                   className="w-full rounded-full"
                 >
-                  See your Declutter orders
+                  {t("postJob.ret.boughtDeclutter")}
                 </Button>
               )}
               {resolvedJobId && confirmState !== "not_held" && confirmState !== "bank_pending" && (

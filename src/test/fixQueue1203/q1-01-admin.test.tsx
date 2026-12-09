@@ -29,6 +29,10 @@
  * @mutate src/components/admin/AdminJobs.tsx |       const parties = [detailJob.customer_id, cancelling ? null : detailJob.helper_id] |       const parties = [detailJob.customer_id, detailJob.helper_id]
  * @mutate src/components/admin/adminJobs/StatusOverrideDialog.tsx | {t("jp.adminOverrideRefundNote")} | Refunds aren't issued automatically
  * @mutate supabase/migrations/20261206143054_admin_cancel_tells_the_crew.sql |     RAISE EXCEPTION 'decide_in_disputes' USING | RAISE NOTICE 'decide_in_disputes' USING
+ * @mutate src/components/admin/adminJobs/StatusOverrideDialog.tsx |                 .filter((opt) => opt.id !== "open" \|\| (detailJob ? adminCanReopenJob(detailJob) : false)) |                 .filter(() => true)
+ * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   return !(pay === "escrow" && (!!job.helper_id \|\| job.is_group_job === true)); |   return true;
+ * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   if (REOPEN_BLOCKED_PAYMENT.has(pay)) return false; |   if (pay === "released") return false;
+ * @mutate src/components/admin/AdminJobs.tsx |     if (overrideStatus === "open" && !adminCanReopenJob(detailJob)) { |     if (false) {
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -50,7 +54,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("@/components/admin/useViewerIsJobParty", () => ({ useViewerIsJobParty: () => false }));
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetchJobAccessNote: async () => null }));
 
-import { adminCancelJob, adminCanCancelJob } from "@/components/admin/adminJobs/adminCancelJob";
+import { adminCancelJob, adminCanCancelJob, adminCanReopenJob } from "@/components/admin/adminJobs/adminCancelJob";
 import { JobDetailDialog } from "@/components/admin/adminJobs/JobDetailDialog";
 import { RemoveJobDialog } from "@/components/admin/adminJobs/RemoveJobDialog";
 import { StatusOverrideDialog } from "@/components/admin/adminJobs/StatusOverrideDialog";
@@ -235,5 +239,47 @@ describe("Q1-01: JOB-562 review 2", () => {
     const reopen = blankSqlComments(readFileSync(`supabase/migrations/${reopenFile}`, "utf8"));
     expect(reopen).toMatch(/DELETE FROM public\.job_cancel_id_waivers w\s+WHERE w\.job_id = NEW\.id\s+AND w\.reason = 'admin_removed'/);
     expect(reopen).toMatch(/WHEN \(OLD\.status::text = 'cancelled' AND NEW\.status::text = 'open'\)/);
+  });
+});
+
+describe("Q1-01: JOB-563 review, Re-open only when the money can follow", () => {
+  const REOPEN_BLOCKED: Array<[string, Partial<Job>]> = [
+    ["cancelled and refunded", { status: "cancelled", payment_status: "refunded" }],
+    ["cancelled and voided", { status: "cancelled", payment_status: "cancelled" }],
+    ["cancelled, void in flight", { status: "cancelled", payment_status: "cancelling" }],
+    ["chargeback", { status: "cancelled", payment_status: "chargeback" }],
+    ["in progress with the Helpr's money held", { status: "in_progress", payment_status: "escrow" }],
+    ["accepted crew job with money held", { status: "accepted", payment_status: "escrow", helper_id: null, is_group_job: true }],
+    ["payout pending", { status: "in_progress", payment_status: "payout_pending" }],
+  ] as Array<[string, Partial<Job>]>;
+
+  it("JOB-563 review: a refunded cancelled job (and every other money state Re-open can't undo) offers no Re-open", () => {
+    for (const [what, over] of REOPEN_BLOCKED) {
+      expect(adminCanReopenJob(job(over) as unknown as Parameters<typeof adminCanReopenJob>[0]), what).toBe(false);
+      const { unmount } = render(<StatusOverrideDialog {...overrideProps(job(over))} />);
+      expect(screen.queryByRole("button", { name: "Re-open" }), what).toBeNull();
+      expect(screen.getByTestId("admin-override-no-reopen").textContent, what).toBe(
+        "There's no Re-open here because this job's money was refunded or paid out, or is held for its Helpr. The poster can post it again as a new job.",
+      );
+      unmount();
+    }
+    expect(REOPEN_BLOCKED.length).toBeGreaterThan(5);
+  });
+
+  it("JOB-563 review: a cancelled job that was never charged can still be re-opened", () => {
+    const unpaid = job({ status: "cancelled", payment_status: "unpaid", helper_id: null } as Partial<Job>);
+    expect(adminCanReopenJob(unpaid as unknown as Parameters<typeof adminCanReopenJob>[0])).toBe(true);
+    render(<StatusOverrideDialog {...overrideProps(unpaid)} />);
+    expect(screen.getByRole("button", { name: "Re-open" })).toBeTruthy();
+    expect(screen.queryByTestId("admin-override-no-reopen")).toBeNull();
+  });
+
+  it("JOB-563 review: the override handler refuses the same Re-open before any write", () => {
+    const src = blankComments(readFileSync("src/components/admin/AdminJobs.tsx", "utf8"));
+    const handler = src.slice(src.indexOf("const handleStatusOverride = async () => {"));
+    const guard = handler.indexOf('if (overrideStatus === "open" && !adminCanReopenJob(detailJob)) {');
+    expect(guard).toBeGreaterThan(0);
+    expect(guard).toBeLessThan(handler.indexOf("setOverriding(true);"));
+    expect(guard).toBeLessThan(handler.indexOf('.from("jobs")'));
   });
 });

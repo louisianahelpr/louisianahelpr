@@ -92,6 +92,11 @@ export interface TemplateFacts {
   senderFirstName?: string | null;
   /** user_violations.action_taken of the no-show row for (target, job). */
   noShowAction?: string | null;
+  /**
+   * The target's own group_job_helpers.response_deadline (job_offer on a crew job). accept_group_application
+   * stamps the answer-by on the member's slot and leaves jobs.response_deadline null (JOB-504 / FTU-0321).
+   */
+  crewSlotDeadline?: string | null;
   now: Date;
 }
 
@@ -103,7 +108,7 @@ export interface BuiltNotification {
 }
 
 /** Extra reads a template needs before it can be built. */
-type TemplateNeed = "revision" | "application" | "posterName" | "senderName" | "noShow" | "dispute" | "tracking";
+type TemplateNeed = "revision" | "application" | "posterName" | "senderName" | "noShow" | "dispute" | "tracking" | "crewSlot";
 
 export interface NotificationTemplate {
   /**
@@ -175,7 +180,7 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
     needs: ["tracking", "senderName"],
     build: (f) => f.job.status !== "in_progress" || f.trackingStatus !== "working" ? null : ({
       title: `${sender(f, "Your Helpr")} started work`,
-      message: `${sender(f, "Your Helpr")} started work on "${jobTitle(f)}". Next: check it and confirm it's done once they mark it done.`,
+      message: `${sender(f, "Your Helpr")} started work on "${jobTitle(f)}". Next: when they mark it done, check the work and tap Approve and release.`,
       type: "info",
       link: jobPage(f),
     }),
@@ -217,7 +222,7 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
     build: (f) =>
       f.revisionStatus !== "accepted" || !f.job.customer_id || f.revisionRequestedBy !== f.job.customer_id ? null : ({
       title: `${sender(f, "Your Helpr")} will fix it`,
-      message: `${sender(f, "Your Helpr")} saw your fix request on "${jobTitle(f)}" and will fix it. Payment stays held until you confirm. Next: confirm it's done once it's fixed.`,
+      message: `${sender(f, "Your Helpr")} saw what needs fixing on "${jobTitle(f)}" and will fix it. Payment stays held until you approve. Next: tap Approve and release once it's fixed.`,
       type: "info",
       link: jobPage(f),
     }),
@@ -301,15 +306,16 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
   },
   job_offer: {
     sender: "poster",
-    needs: ["application", "senderName"],
+    needs: ["application", "senderName", "crewSlot"],
     build: (f) => {
       // accept_application / accept_group_application set the target's
       // application to accepted before this is sent.
       if (f.application?.status !== "accepted") return null;
-      // The deadline is the one the offer RPC stamped on the job, not a number
-      // the caller typed.
-      const deadline = f.job.response_deadline ? Date.parse(f.job.response_deadline) : NaN;
-      const by = Number.isFinite(deadline) && deadline > f.now.getTime() ? noticeWhen(f.job.response_deadline) : "";
+      // The deadline is the one the offer RPC stamped, not a number the caller typed: on a crew job the
+      // member's own slot (accept_group_application leaves jobs.response_deadline null), else the job's.
+      const stamped = f.crewSlotDeadline ?? f.job.response_deadline;
+      const deadline = stamped ? Date.parse(stamped) : NaN;
+      const by = Number.isFinite(deadline) && deadline > f.now.getTime() ? noticeWhen(stamped) : "";
       const who = sender(f, "The person who posted this job");
       return {
         // The title stays "New job offer": sms_kind_for keys the offer text on it (20261030215251).

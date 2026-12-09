@@ -1,7 +1,7 @@
 import { LoginAbout, LoginJustLooking } from "./loginAbout";
 import { LoginForgotNudge, LoginReturningNoMatch } from "./loginForgotNudge";
 import { clearPendingSignup } from "@/lib/pendingSignup";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { loginNotice, loginNoticeInLang, takeOneShotFlag } from "./loginNotice";
 import { hadSessionOnThisBrowser } from "@/lib/hadSession";
 import { postAuthDestination, rememberSignupRedirect, signupUrlFor } from "@/lib/jobIntent";
@@ -37,10 +37,14 @@ import {
 import { LOGIN_ATTEMPT_LIMIT, LOGIN_ATTEMPT_WINDOW_MS, LOGIN_LOCKOUT_MS, clearAttemptState, readAttemptState, writeAttemptState, type LoginAttemptState } from "./loginAttempts";
 import { safeInternalRedirect } from "@/lib/authRedirects";
 import { useLanguage } from "@/lib/i18n/language";
-import { LanguageToggle } from "@/components/LanguageToggle";
+import { optionalLazy } from "@/lib/optionalLazy";
 import { AuthModeTabs } from "@/components/auth/AuthModeTabs";
 import { LoginAlreadySignedIn, useSignedInOnArrival } from "@/components/auth/LoginAlreadySignedIn";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
+
+// Land #5177 (/login critical-path budget, Q178): the English / Español line sits under the card, so it loads as its own
+// chunk after the form paints, the same way the footer and the header load it.
+const LanguageToggle = optionalLazy(() => import("@/components/LanguageToggle").then((m) => ({ default: m.LanguageToggle })), "LanguageToggle");
 
 const Login = () => {
   const { t } = useLanguage();
@@ -183,7 +187,7 @@ const Login = () => {
       const msLeft = attemptState.lockedUntil - Date.now();
       const minutesLeft = Math.ceil(msLeft / 60000);
       hapticError();
-      setCredError(t("login.tooManyAttempts", { minutes: minutesLeft })); // inline, never a toast gone in seconds (audit 11-23)
+      setCredError(t("login.tooManyTries", { minutes: minutesLeft })); // inline, never a toast gone in seconds (audit 11-23)
       setCredLocked(true);
       return;
     }
@@ -226,7 +230,7 @@ const Login = () => {
       hapticError();
       if (next.lockedUntil && next.lockedUntil > now) {
         const minutesLeft = Math.ceil((next.lockedUntil - now) / 60000);
-        setCredError(t("login.tooManyAttempts", { minutes: minutesLeft }));
+        setCredError(t("login.tooManyTries", { minutes: minutesLeft }));
         setCredLocked(true);
       } else if (isInvalidCredentials(error)) {
         setCredMismatch(true);
@@ -581,8 +585,10 @@ const Login = () => {
       </div>
       {!mfaChallenge && <LoginJustLooking />}
       {/* English / Español (Spanish language option, 2026-10-29): under the card, remembered on this device. */}
-      <div className="flex justify-center pt-3">
-        <LanguageToggle />
+      <div className="flex justify-center pt-3 min-h-14">
+        <Suspense fallback={null}>
+          <LanguageToggle />
+        </Suspense>
       </div>
 
     </AuthShell>

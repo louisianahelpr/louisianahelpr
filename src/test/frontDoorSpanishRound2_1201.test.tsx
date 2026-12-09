@@ -8,7 +8,7 @@
  *   - the first Apple / Google sign-in question (AccountChoiceDialog: "Is this your first time here?").
  * English stays inline (wl), so an English reader sees the same words as before.
  *
- * @mutate src/pages/auth/signupPending/ConfirmLinkPanel.tsx | {wl("fd.confirm.oneTap", "One tap and your account is ready.")} | One tap and your account is ready.
+ * @mutate src/pages/auth/signupPending/ConfirmLinkPanel.tsx | {wl("fd.confirm.oneMoreTap", "Tap the button to finish confirming your email.")} | Tap the button to finish confirming your email.
  * @mutate src/pages/auth/signupPending/ConfirmLinkPanel.tsx | {wl("fd.confirm.expired", "This link has expired or was already used.")} | This link has expired or was already used.
  * @mutate src/components/auth/Under13Blocked.tsx | {wordInLang("fd.u13.title", UNDER_13_MESSAGE)} | {UNDER_13_MESSAGE}
  * @mutate src/components/auth/AccountChoiceDialog.tsx | title={wl("fd.choice.title", "Is this your first time here?")} | title="Is this your first time here?"
@@ -70,9 +70,9 @@ describe("front door in Spanish, round 2 (12-01)", () => {
 
   it("the confirm-link step and its expired fold are Spanish", () => {
     const ready = at(<ConfirmLinkPanel token={{ tokenHash: "x", type: "signup" }} email="a@b.co" setEmail={noop} onConfirmed={noop} onResend={noop} resending={false} resendCooldown={0} />);
-    expect(ready.container.textContent).toContain(es["fd.confirm.oneTap"]);
+    expect(ready.container.textContent).toContain(es["fd.confirm.oneMoreTap"]);
     expect(ready.container.textContent).toContain(es["fd.confirm.button"]);
-    for (const english of ["One tap and your account is ready", "Confirm my email"]) expect(ready.container.textContent).not.toContain(english);
+    for (const english of ["Tap the button to finish confirming", "Confirm my email"]) expect(ready.container.textContent).not.toContain(english);
     ready.unmount();
 
     const expired = at(<ConfirmLinkPanel token={null} email="a@b.co" setEmail={noop} onConfirmed={noop} onResend={noop} resending={false} resendCooldown={12} />);
@@ -116,7 +116,7 @@ describe("front door in Spanish, round 2 (12-01)", () => {
     }
     const bad = at(<Unsubscribe />);
     const text = bad.container.textContent ?? "";
-    for (const k of ["fd.unsub.badTitle", "fd.unsub.badBody", "fd.unsub.logInManage", "fd.unsub.askStop"] as const) expect(text, k).toContain(es[k]);
+    for (const k of ["fd.unsub.badTitle", "fd.unsub.badBodyStop", "fd.unsub.logInChoose", "fd.unsub.stopAll"] as const) expect(text, k).toContain(es[k]);
     for (const english of ["This link isn’t valid", "Log in to manage", "Ask us to stop"]) expect(text, english).not.toContain(english);
   });
 

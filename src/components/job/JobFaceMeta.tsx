@@ -14,7 +14,8 @@ import { jobDayLabelShort } from "@/lib/jobDateWindow";
  * no place, no category, no icons. This is the Browse row's look (JobCard): the category word in its tile's tint, a pin
  * before the place, a calendar before the day ("Fri 11/27", at every width) and a clock before the
  * time ("10 AM"). A space text node sits between the parts so a screen reader and the face link's name read them apart
- * (WCAG 2.5.3). It never wraps: the category gives first, then the place (each truncates, floored at ~4 letters).
+ * (WCAG 2.5.3). It shows as one line: the day and time never give, the town gives only when it alone is too long
+ * (floored at about four letters), and the category takes what is left or drops out (V-123, below).
  * Guard: src/test/jobMetaOneLine1127.test.tsx.
  */
 export function JobFaceMeta({ category, place, day, time, className = "" }: {
@@ -28,25 +29,36 @@ export function JobFaceMeta({ category, place, day, time, className = "" }: {
   const ICON = "h-3 w-3 shrink-0";
   const CHUNK = "inline-flex shrink-0 items-center gap-1 whitespace-nowrap";
   if (!category && !place && !day && !time) return null;
+  // The 10px between parts is a margin, not a gap, so a hidden category leaves no space behind.
+  const dayLead = place ? " ml-2.5" : "";
+  const timeLead = place || day ? " ml-2.5" : "";
   return (
-    <span data-job-face-meta="" className={`job-meta-row flex flex-nowrap items-center gap-x-2.5 overflow-hidden ${className}`}>
-      {/* V-123 (visual audit 12-03): the category was shrink-0 beside a shrink-0 day and time, so on a 375 card with a
-          long category the row overflowed and its overflow-hidden clipped the time ("11 AN" for 11 AM). The category
-          now gives too (its label truncates, floored at about four letters), so the day and time always fit whole.
-          It gives FIRST (shrink-[100]): the town is what a first-timer needs, so "Baton Rouge" stays whole and the
-          category ("Furniture assem…") takes the cut until it reaches its floor; only then does the town give. */}
-      {category && <JobCategoryTab category={category} icon={false} tinted className="shrink-[100] min-w-[2.75rem]" />}
-      {place && " "}
-      {place && (
-        <span data-meta-place="" className="inline-flex min-w-[3.25rem] items-center gap-1 overflow-hidden">
-          <MapPin className={ICON} aria-hidden />
-          <span className="truncate" title={place}>{place}</span>
+    // V-123 (visual audit 12-03): on a 375 card the row overflowed and clipped the time ("11 AN"), then a floored
+    // category cut the town ("Baton Ro…"). Now the town, day and time come first: they sit in one box that never wraps
+    // (the town gives only when it alone is too long, floored at about four letters, full name as its title). The
+    // category takes what is left. It truncates, and when not even "Fu…" fits it drops out whole rather than drawing a
+    // cut letter. How: the row may wrap but is one line tall (max-h 1lh) and clips; the category is LAST in flex order
+    // (order-2) so it is the part that wraps away, and flex-row-reverse + justify-end still draw it first, at the left.
+    // The DOM keeps category, town, day, time, so a screen reader reads them in that order. Senior text: index.css.
+    <span data-job-face-meta="" className={`flex max-h-[1lh] flex-row-reverse flex-wrap items-center justify-end overflow-hidden ${className}`}>
+      {category && (
+        <span data-meta-cat="" className="order-2 flex min-w-[2.25rem] max-w-max shrink-0 grow basis-[2.25rem] overflow-hidden">
+      {category && <JobCategoryTab category={category} icon={false} tinted className="mr-2.5" />}
         </span>
       )}
-      {day && " "}
-      {day && <span data-meta-day="" className={CHUNK}><Calendar className={ICON} aria-hidden />{day}</span>}
-      {time && " "}
-      {time && <span data-meta-time="" className={CHUNK}><Clock className={ICON} aria-hidden />{time}</span>}
+      {category && (place || day || time) && " "}
+      <span data-meta-where="" className="job-meta-row flex flex-nowrap items-center order-1 min-w-0 overflow-hidden">
+        {place && (
+          <span data-meta-place="" className="inline-flex min-w-[3.25rem] items-center gap-1 overflow-hidden">
+            <MapPin className={ICON} aria-hidden />
+            <span className="truncate" title={place}>{place}</span>
+          </span>
+        )}
+        {day && " "}
+        {day && <span data-meta-day="" className={`${CHUNK}${dayLead}`}><Calendar className={ICON} aria-hidden />{day}</span>}
+        {time && " "}
+        {time && <span data-meta-time="" className={`${CHUNK}${timeLead}`}><Clock className={ICON} aria-hidden />{time}</span>}
+      </span>
     </span>
   );
 }

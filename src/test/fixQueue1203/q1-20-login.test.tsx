@@ -5,7 +5,7 @@
  *
  * @mutate src/pages/auth/Login.tsx |   if (arrival.checking \|\| arrival.user) return <LoginAlreadySignedIn {...arrival} />; |   if (false) return <LoginAlreadySignedIn {...arrival} />;
  * @mutate src/components/auth/LoginAlreadySignedIn.tsx |   const checking = (!isReady && tokenOnArrival) \|\| | const checking = false \|\|
- * @mutate src/components/auth/LoginAlreadySignedIn.tsx |     forget();\n |
+ * @mutate src/components/auth/LoginAlreadySignedInCard.tsx |     forget();\n |
  *
  * Review: a session that reached the password but not the two-step code (AAL1, AAL2 waiting) is not "already logged
  * in": Login reopens its code step for that factor; an error reading the level signs out and shows the form.

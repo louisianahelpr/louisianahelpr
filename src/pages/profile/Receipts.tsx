@@ -37,6 +37,8 @@ import { useFeesOwed } from "@/components/money/payoutProblems";
 import { fetchMyCart } from "@/lib/declutter/api";
 import { fetchMyPaidCents } from "@/lib/declutter/paidCents";
 import { fetchMyRefundedCents, netOfRefund } from "@/lib/declutter/refundedCents";
+import { giftPurchases, type GiftPurchase } from "@/lib/giftPurchases";
+import { fetchSentGiftCards } from "@/pages/profile/giftCards/giftCardQueries";
 
 /**
  * Board 177, RECEIPTS, FEES OWED, TAX FORMS (You → Money → Receipts).
@@ -88,8 +90,8 @@ interface Receipt {
 }
 
 /** V-379: every receipt is money that left this member's card; the tag says what for. */
-export type ReceiptKind = "job" | "tip" | "order";
-const KIND_KEY = { job: "mny.rc.kindJob", tip: "mny.rc.kindTip", order: "mny.rc.kindBought" } as const;
+type ReceiptKind = "job" | "tip" | "order" | "gift";
+const KIND_KEY = { job: "mny.rc.kindJob", tip: "mny.rc.kindTip", order: "mny.rc.kindBought", gift: "mny.rc.kindGift" } as const;
 
 
 /** A Declutter order this member paid for (RLS: the two sides read). */
@@ -217,6 +219,24 @@ export function giftPaidJobReceipts(
   return out;
 }
 
+/**
+ * FTU-0676 / FTU-1354: the gift cards this member bought (src/lib/giftPurchases.ts). Each opens to "Total paid", the
+ * card charge, with no fee line; a refunded one says "Refunded" on the row, as a refunded Declutter order does.
+ */
+function giftPurchaseReceipts(gifts: readonly GiftPurchase[]): Receipt[] {
+  return gifts.map((g) => ({
+    key: `gift-${g.id}`,
+    title: g.title,
+    ms: g.ms,
+    cents: g.refunded ? null : g.chargedCents,
+    note: g.refunded ? " · Refunded" : "",
+    lines: [],
+    chargedCents: g.chargedCents,
+    detailLink: { to: "/profile?tab=gift_card", label: "See your gift cards" },
+    kind: "gift" as const,
+  }));
+}
+
 /** The item titles of each order this member bought (the order card's read; lines the buyer sees). */
 function titlesByOrder(lines: readonly { order_id: string | null; item_title: string; my_side: string }[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
@@ -282,8 +302,12 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
     enabled: paidIds.length > 0,
   });
 
-  const loading = spend.isLoading || orders.isLoading || (paidIds.length > 0 && (paid.isLoading || back.isLoading));
-  const failed = spend.isError || orders.isError || paid.isError || back.isError;
+  // FTU-0676: the gift cards this member bought, from the gift card page's own read and cache key. A failed read is a
+  // failed load, never a list missing a real card charge.
+  const sentGifts = useQuery({ queryKey: ["gift-cards-sent", uid], queryFn: () => fetchSentGiftCards(uid!), enabled: !!uid });
+
+  const loading = spend.isLoading || orders.isLoading || sentGifts.isLoading || (paidIds.length > 0 && (paid.isLoading || back.isLoading));
+  const failed = spend.isError || orders.isError || paid.isError || back.isError || sentGifts.isError;
 
   const receipts: Receipt[] = [];
   if (spend.data) {
@@ -313,6 +337,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
   }
   if (spend.data) receipts.push(...giftPaidJobReceipts(spend.data.jobs, spend.data.gifts, new Set(receipts.map((r) => r.key))));
   receipts.push(...orderReceipts(orders.data ?? [], titlesByOrder(cart.data ?? []), paid.data ?? null, back.data ?? null));
+  receipts.push(...giftPurchaseReceipts(giftPurchases(sentGifts.data ?? [])));
   receipts.sort((a, b) => b.ms - a.ms);
 
   const year = new Date().getFullYear();
@@ -331,11 +356,11 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
             variant="inline"
             title={t("mny.rc.failed")}
             body={t("mny.rc.failedBody")}
-            onRetry={() => { void spend.refetch(); void orders.refetch(); void paid.refetch(); }}
+            onRetry={() => { void spend.refetch(); void orders.refetch(); void paid.refetch(); void sentGifts.refetch(); }}
           />
         ) : phase === "offline-empty" && receipts.length === 0 ? (
           <OfflineEmptyState title={t("mny.rc.offlineTitle")} retryLabel={t("core.tryAgain")} body={t("mny.rc.offlineBody")}
-            onRetry={() => { void spend.refetch(); void orders.refetch(); }} />
+            onRetry={() => { void spend.refetch(); void orders.refetch(); void sentGifts.refetch(); }} />
         ) : receipts.length === 0 ? (
           // V-381: the same empty card the other You tabs use, in plain words, with a way to start.
           <EmptyState variant="inline" icon={ReceiptText} title={t("mny.rc.emptyTitle")} body={t("mny.rc.emptyBody")}

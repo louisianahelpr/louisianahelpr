@@ -14,6 +14,9 @@
  * @mutate src/lib/declutter/bundleRequest.ts |   if (i.line_status === "cancelled_by_seller") return t("dof.br.chipSellerCanceled"); |
  * @mutate src/lib/declutter/bundleRequest.ts | lines.some((i) => i.line_status === "missed")) | lines.length > 0)
  * @mutate src/lib/declutter/bundleRequest.ts | t("dof.br.acceptedHead", { a: accepted, n }) | `The seller accepted ${accepted} of ${n}.`
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeliveryTalkButton taskId={t.task_id} side="helpr" />} | <DeliveryTalkButton taskId={t.task_id} />}
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeliveryTalkButton taskId={taskId} side={side} />} | <DeliveryTalkButton taskId={taskId} />}
+ * @mutate src/lib/i18n/enListingParts.ts | Items already posted keep what they have, unless a choice below says it changes all your listings. | You can change them any time. Items already posted won't change.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -75,6 +78,10 @@ import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
+import { DeliveryTalkButton } from "@/components/declutter/DeliveryTalk";
+import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
+import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
+import { enDeclutter } from "@/lib/i18n/enDeclutter";
 
 const REPO = resolve(__dirname, "..", "..", "..");
 const src = (rel: string) => blankComments(readFileSync(resolve(REPO, rel), "utf8"));
@@ -177,7 +184,7 @@ describe("Q4-23 / Q4-53", () => {
 
   it("FTU-0430 + FTU-1276 + FTU-0995 + FTU-0996: tip button names the charge; the route map says Start shares location with each seller and buyer and names no one maps app", () => {
     const tip = src("src/components/declutter/DeliveryTipPanel.tsx");
-    expect(tip).toContain('{busy ? "Opening checkout…" : valid ? tipPayLabel(dollars) : "Tip"}');
+    expect(tip).toContain('{busy ? tr("ddw.tip.opening") : valid ? tipPayLabel(dollars) : tr("ddw.tip.tip")}');
     expect(tip).not.toContain("`Tip ${centsLabel(cents)}`");
     const map = src("src/components/declutter/DeliveryRouteMap.tsx");
     expect(map).toContain('{tracking ? tr("ddv.map.stop") : tr("ddv.map.start")}');
@@ -327,5 +334,35 @@ describe("Q4-23 / Q4-53", () => {
     expect(enDeclOffers["dof.atMost"]).toBe("That's the most you'd pay. It goes down if the price drops or you check out more from this seller together.");
     expect(esOffer["offer.atMost"]).not.toContain("Como máximo");
     expect(esDeclOffers["dof.atMost"]).not.toContain("Como máximo");
+  });
+
+  it("FTU-0981: each delivery-chat button names the two other people in it, and the paused live map adds no second button", () => {
+    for (const [side, name] of [["buyer", "Message the Helpr and seller"], ["seller", "Message the Helpr and buyer"], ["helpr", "Message the buyer and seller"]] as const) {
+      const { unmount } = wrap(<DeliveryTalkButton taskId="t1" side={side} />);
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+      unmount();
+    }
+    // Distinct from the order's two-person chat button ("Message the seller" / "Message the buyer").
+    expect(enDeclDeliver["ddw.talk.btnBuyer"]).not.toBe("Message the seller");
+    for (const k of ["ddw.talk.btnBuyer", "ddw.talk.btnSeller", "ddw.talk.btnHelpr"] as const) {
+      expect(esDeclDeliver[k]).toBeTruthy();
+      expect(esDeclDeliver[k]).not.toBe(enDeclDeliver[k]);
+    }
+    const views = src("src/components/declutter/DeclutterDeliveryViews.tsx");
+    expect(views).toContain("<DeliveryTalkButton taskId={taskId} side={side} />}");
+    expect(views).toContain('<DeliveryTalkButton taskId={taskId} side="seller" quiet />');
+    expect(views).toContain('<DeliveryTalkButton taskId={t.task_id} side="helpr" />}');
+    expect(views).not.toMatch(/<DeliveryTalkButton taskId=\{[^}]+\}( quiet)? \/>/);
+    expect(src("src/components/declutter/DeliveryLiveMap.tsx")).not.toContain("DeliveryTalkButton");
+  });
+
+  it("FTU-1197: the Listing defaults intro no longer says listings already up never change; the rows that do change them say so", () => {
+    expect(enListingParts["lp.ld.intro"]).toBe("These are filled in for you on each new item. Items already posted keep what they have, unless a choice below says it changes all your listings.");
+    expect(enListingParts["lp.ld.intro"]).not.toContain("won't change");
+    expect(esListingParts["lp.ld.intro"]).toContain("a menos que una opción de abajo diga que cambia todas sus publicaciones");
+    expect(esListingParts["lp.ld.intro"]).not.toContain("no cambian");
+    // The two rows inside the card that act on listings already up each say it.
+    expect(enDeclutter["decl.bundle.applies"]).toContain("every listing you have, even ones already up");
+    expect(enListingParts["lp.ld.deliverOff"]).toContain("Your listings stop offering delivery");
   });
 });

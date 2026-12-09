@@ -3,13 +3,13 @@ import type { enJobsSettings } from "./enJobsSettings";
 
 export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.pageTitle": "Ajustes de trabajos — Helpr",
-  "jset.group.post": "Cuando publica",
-  "jset.group.work": "Cuando trabaja",
+  "jset.group.post": "Cuando contrata ayuda",
+  "jset.group.work": "Cuando hace trabajos para otros",
   "jset.saved_helpers.label": "Helprs guardados",
-  "jset.saved_helpers.desc": "Vuelva a contratar a sus favoritos con una oferta directa",
+  "jset.saved_helpers.desc": "Helprs que guardó. Ofrézcale un trabajo a uno primero",
   "jset.auto-tip.label": "Después de un trabajo",
   "jset.auto-tip.desc": "Elija una propina automática, y si quiere aprobar los trabajos en cuanto se marcan como hechos",
-  "jset.str-settings.label": "Automatización para anfitriones",
+  "jset.str-settings.label": "Limpiezas de Airbnb y VRBO",
   "jset.str-settings.desc": "Prepare una limpieza lista para publicar cuando salga el huésped de Airbnb / VRBO",
   "jset.pets.label": "Mis mascotas",
   "jset.pets.desc": "Comparta lo que necesitan sus mascotas con quien las cuide o las pasee",
@@ -18,7 +18,7 @@ export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.schedule.label": "Calendario",
   "jset.schedule.desc": "Trabajos que publicó y trabajos en los que ayuda",
   "jset.availability.label": "Disponibilidad",
-  "jset.availability.desc": "Horario semanal y la señal de disponible ahora",
+  "jset.availability.desc": "Su horario semanal y 'Disponible ahora'",
   "jset.instant-book.label": "Reserva inmediata",
   "jset.instant-book.desc": "Deje que lo reserven ya, a su precio más bajo (privado)",
   "jset.credentials.label": "Licencias y seguro",
@@ -31,4 +31,5 @@ export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.wrapped.labelSoFar": "Su {year} hasta ahora",
   "jset.wrapped.desc": "Su año en Helpr: trabajos, ganancias y reseñas",
   "jset.group.both": "Todos sus trabajos",
+  "jset.intro": "Herramientas para los trabajos que publica y los que hace. Todo es opcional.",
 };

@@ -12,7 +12,7 @@
  *
  * @mutate src/components/declutter/SellOneScreen.tsx | : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow> | : "sf.sellAnItem")} backTo="/declutter?tab=selling" phoneHidesTitle={!form.free} hidesTitle={!form.free} narrow>
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <AppPage title="Sell something" backTo="/declutter?tab=selling" narrow> | <AppPage title="Sell something" backTo="/declutter?tab=selling" phoneHidesTitle narrow>
- * @mutate src/pages/tips/TipMoment.tsx | <AppPage title="Tip" backTo="/home">\n      <div className="flex flex-col items-center text-center | <AppPage title="Tip" backTo="/home" phoneHidesTitle>\n      <div className="flex flex-col items-center text-center
+ * @mutate src/pages/tips/TipMoment.tsx | <AppPage title={pageTitle()} backTo="/home">\n      <div className="flex flex-col items-center text-center | <AppPage title={pageTitle()} backTo="/home" phoneHidesTitle>\n      <div className="flex flex-col items-center text-center
  * @mutate src/pages/jobs/JobDetail.tsx | hidesTitle={!showsGuestPage && (authLoading \|\| isLoading)} | hidesTitle={!showsGuestPage}
  * @mutate src/pages/jobs/JobDetail.tsx | headerWrapperClassName={showsStateCard ? CARD_HEADER_COLUMN : NARROW_HEADER_COLUMN} | headerWrapperClassName={NARROW_HEADER_COLUMN}
  */

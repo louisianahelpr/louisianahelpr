@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   if (!r \|\| r.settled_at) return null; |   if (!r) return null;
  * Shops (20261106211136): a shop delivery's answer goes to shop_helpr_answer_no_show and names "the shop".
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |       return answerHelprNoShow(taskId, note.trim(), sourceKind, photoPath); |       return answerHelprNoShow(taskId, note.trim(), undefined, photoPath);
- * @mutate src/components/declutter/DeclutterNoHelpr.tsx | {sourceKind === "shop_delivery" ? "The shop" : "The seller"} says | The seller says
+ * @mutate src/components/declutter/DeclutterNoHelpr.tsx | {sourceKind === "shop_delivery" ? t("ddw.nh.shopSays") : t("ddw.nh.sellerSays")} | {t("ddw.nh.sellerSays")}
  * The Helpr's optional answer photo (live camera, uploaded once per file) goes with the answer (20261107035259).
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |       return answerHelprNoShow(taskId, note.trim(), sourceKind, photoPath); |       return answerHelprNoShow(taskId, note.trim(), sourceKind, null);
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |       if (photo && userId && uploaded.current?.file !== photo) uploaded | if (photo && userId) uploaded
@@ -60,7 +60,7 @@ describe("BUY-2: the buyer's choice after no Helpr", () => {
     state.choice = { refund_cents: 4287, card_fee_cents: 213, delivery_refunded_cents: 1800, pickup_by: "2026-11-06T18:00:00Z" };
     wrap(<NoHelprChoice orderId="o1" />);
     expect(await screen.findByText("No Helpr took your delivery.")).toBeTruthy();
-    expect(screen.getByText(/The \$18 you paid for delivery is coming back to your card/)).toBeTruthy();
+    expect(screen.getByText(/The \$18 you paid for delivery is coming back to you the way you paid/)).toBeTruthy();
     // DEC-211 / FTU-0985 (audit 12-03): the amount is on the button, before the sheet opens.
     fireEvent.click(screen.getByRole("button", { name: "Cancel and get $42.87 back" }));
     expect(state.calls).toEqual([]);

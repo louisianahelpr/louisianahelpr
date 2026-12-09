@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatJobDate } from "@/lib/dateUtils";
-import { fetchLatestRefundRequest, refundDollars } from "@/lib/refundRequests";
+import { fetchHelprCanReceiveRefund, fetchLatestRefundRequest, refundDollars } from "@/lib/refundRequests";
 
 /**
  * Board 141 shared pieces: the job summary card at the top of both refund
@@ -16,6 +16,16 @@ export function useRefundRequest(jobId: string, enabled: boolean) {
     enabled,
     staleTime: 30_000,
     queryFn: () => fetchLatestRefundRequest(jobId),
+  });
+}
+
+/** JOB-454: whether the job's hired Helpr can receive a refund request (the refund switch is on for them too). */
+export function useHelprCanReceiveRefund(jobId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["refund-helpr-can-receive", jobId],
+    enabled,
+    staleTime: 5 * 60_000,
+    queryFn: () => fetchHelprCanReceiveRefund(jobId),
   });
 }
 

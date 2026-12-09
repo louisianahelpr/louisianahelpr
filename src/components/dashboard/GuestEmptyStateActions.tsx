@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The guest /browse empty state's way forward (moved out of DashboardGuest,
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
  *
  * Filtered: widen the radius / show all locations, or clear the filters.
  * Unfiltered: "Notify me when work lands" and (F019, owner UI audit 11-09: a guest who finds no jobs hit a dead end)
- * "Browse Declutter while you wait". No "Or hire someone for a job" (visual check 2, 12-03): the app look's tab row and
+ * "Browse used items for sale (Declutter)" (FTU-0154, Q3-39: it says what Declutter is). No "Or hire someone for a job" (visual check 2, 12-03): the app look's tab row and
  * the desktop count row both carry "+ Post a job", so a second way to post under "Nothing today" said it twice.
  * Guard: src/test/firstLaunchPolish1203.test.tsx.
  */
@@ -38,10 +39,10 @@ export function GuestEmptyStateActions({
     return nearbyActive ? (
       <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-3">
         <Button type="button" variant="link" size="sm" onClick={onWiden}>
-          Widen to {nextMiles} mi
+          {wordInLang("jh.empty.widenTo", `Widen to ${nextMiles} mi`, { miles: nextMiles })}
         </Button>
         <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onShowAllLocations}>
-          Show all locations
+          {wordInLang("jh.empty.allLocations", "Show all locations")}
         </Button>
       </div>
     ) : (
@@ -71,11 +72,11 @@ export function GuestEmptyStateActions({
         onClick={onNotify}
         className="px-5 text-ds-16 font-semibold"
       >
-        Notify me when work lands
+        {wordInLang("g.notifyWorkLands", "Notify me when work lands")}
       </Button>
       {onDeclutter && (
         <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}>
-          Browse Declutter while you wait
+          {wordInLang("g.declutterWhileYouWait", "Browse used items for sale (Declutter)")}
         </Button>
       )}
     </div>

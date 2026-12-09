@@ -19,7 +19,7 @@
  * @mutate src/pages/info/giftGuides/wishListItems.ts | const pickItemId = (p: { href: string }) => itemId(p.href); | const pickItemId = (p: { href: string }) => itemId(`${p.href}#`);
  * @mutate src/pages/info/giftGuides/GiftGuideSharedList.tsx | <WishRow key={it.id} item={it} /> | <WishRow key={it.id} item={it} heart={{ saved: true, onToggle: () => undefined }} />
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |     if (!putBackInWishList(g.pick, g.index)) return; |     return;
- * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <Heart saved={saved} label={WISH.saveForLabel(name)} | {null}<Heart saved={false} label={WISH.saveForLabel(name)}
+ * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <Heart saved={saved} label={WISH.saveLabel(name)} | {null}<Heart saved={false} label={WISH.saveLabel(name)}
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |     removeFromWishList(it.id); |     void it;
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |  && list.picks.length === 0 && gone.length === 0; |  && list.picks.length === 0;
  * @mutate src/pages/info/giftGuides/SaveForSomeone.tsx | placeholder={WISH.budgetPlaceholder} | placeholder={WISH.saveForBudget}
@@ -92,12 +92,15 @@ import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 
 /**
- * A guide card's heart now asks for whom (owner 2026-11-21, saveForPeople): tap it, then "Me" (My Wish List), then
- * Done. A heart tapped before the picker has loaded opens it once it loads (FTU-1016, review 12-4), never saving
- * straight to the wish list, so the picker is waited for.
+ * A guide card's heart saves the gift to My Wish List at once, every time (fix queue 1203 Q4-13, FTU-0906 / FTU-1499:
+ * one heart, one job; it used to ask for whom, and Done with no row picked saved nothing). The picker for other people
+ * is one tap away on the note ("Save for someone else") or on a filled heart, so taking a gift off goes through it:
+ * a filled heart opens the picker, then "Me" takes it off My Wish List.
  */
 const tapHeart = async (heart: Element) => {
+  const filled = heart.getAttribute("aria-pressed") === "true";
   fireEvent.click(heart);
+  if (!filled) return;
   const me = await waitFor(() => {
     const m = document.querySelector("[data-savefor-me]");
     expect(m).not.toBeNull();

@@ -6,7 +6,7 @@
  * Claude could not write it (or there are no photos yet), the empty rows say "Add …", so the screen never
  * dead-ends.
  */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DeliverySize } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { SuggestCategory } from "@/components/SuggestCategory";
@@ -17,6 +17,7 @@ import { CATEGORY_GROUPS, CATEGORY_LABEL, CONDITION_LABEL, SIZE_LABEL } from "./
 import { CategoryDrillDown } from "./CategoryDrillDown";
 import { SELL_INPUT, SellHowPaid, SellPriceInput, SellYouGet } from "./SellFormParts";
 import { SellTradesRow } from "./SellTradesRow";
+import { SellGuestAiOffer } from "./SellGuestSignup";
 import { priceCanPost } from "./sellForm";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enSellSummary";
@@ -105,6 +106,9 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   const toggle = (f: SummaryField) => setOpen((o) => (o === f ? null : f));
   const row = (field: SummaryField) => ({ field, open: open === field, onToggle: () => toggle(field), busy, problem: problems?.[field] });
   const draft = ai.state.status === "done" ? ai.state.draft : null;
+  // FTU-0840: a guest with a photo and no title yet is offered the writer (an account) before typing anything.
+  const [selfFill, setSelfFill] = useState(false);
+  const offerWriter = s.isGuest && s.photoTotal > 0 && !form.title.trim() && !selfFill;
   // One heading for both the folded card and the open one (only one renders), so the id is written once.
   const heading = <h2 id="sell-summary-head" className="font-display font-moment text-ds-24 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>;
   if (fold) {
@@ -121,10 +125,13 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   return (
     <section className="space-y-2" aria-labelledby="sell-summary-head">
       {heading}
+      {offerWriter ? <SellGuestAiOffer onCreate={s.finishAsGuest} onSelf={() => { setSelfFill(true); setOpen(() => "title"); }} /> : (
       <p className="text-ds-14 text-muted-foreground">
-        {/* Owner 11-21: a guest's photos are never sent, so nothing is written for them until they have an account. */}
-        {s.isGuest ? t("sf.gu.aiNote") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
+        {/* Owner 11-21: a guest's photos are never sent, so nothing is written for them until they have an account.
+            Q4-33 DEC-322: the note says sign-up writes it (as the "Sign up and we'll write it" button does), not "fill it in yourself". */}
+        {s.isGuest ? t("sf.gu.aiNote2") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
       </p>
+      )}
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" aria-busy={busy} data-sell-summary={busy ? "busy" : draft ? "done" : "empty"}>
         <Row {...row("title")} title={t("sell.title")} value={form.title.trim()} empty={!form.title.trim()}>
           {/* Audit 11-10 F329: the row's own heading names the box (it read "Title" twice, a header and a label); a

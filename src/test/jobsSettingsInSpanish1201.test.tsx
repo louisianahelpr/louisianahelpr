@@ -62,13 +62,13 @@ describe("audit 12-1 #9: /jobs/settings reads Spanish in Spanish", () => {
     const left = [...JOBS_SETTINGS_GROUPS.map((g) => g.title), ...ROWS.flatMap((r) => [r.label, r.desc])].filter((w) => text.includes(w));
     expect(left).toEqual([]);
     expect(text).toContain("Ajustes de trabajos");
-    expect(text).toContain("Cuando publica");
+    expect(text).toContain("Cuando contrata ayuda");
     expect(text).toContain("Helprs guardados");
     expect(document.title).toBe("Ajustes de trabajos — Helpr");
   });
 
   it("#124: When you work links to Job reminders (Profile > Notifications), in English and Spanish", async () => {
-    const work = JOBS_SETTINGS_GROUPS.find((g) => g.title === "When you work");
+    const work = JOBS_SETTINGS_GROUPS.find((g) => g.title === "When you do jobs for others");
     const row = work?.items.find((i) => i.key === "job-reminders");
     // FTU-0487: it opens at the Job reminders group, not the top of the screen.
     expect(row?.href).toBe("/profile?tab=notifications&show=job-reminders");

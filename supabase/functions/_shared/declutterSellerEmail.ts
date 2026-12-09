@@ -172,6 +172,63 @@ async function itemsNamed(db: Db, orderId: string, log: Log): Promise<string> {
   return data;
 }
 
+/**
+ * FTU-0572 / FTU-0814 / FTU-1198 (fix queue 12-03, Q3-38): "You sold" said "Hand it over as planned; you get paid after
+ * the handover", with no time, no way and no next step, and left out the 24 hours (declutter_refund_requests
+ * 20261026155251: the payout waits 24 hours after the handover unless the buyer asks for a refund). Now it says how
+ * the item goes (declutter_orders.handover), the pickup or meetup time when one is booked (pickup_slot_start/end), the
+ * 24 hours, and a payout-setup line when the seller has no payout account ready.
+ */
+interface SoldNext {
+  handover: string | null;
+  slotStart: string | null;
+  slotEnd: string | null;
+  /** No Stripe account, or one that can't take payouts yet (profiles.stripe_account_id / stripe_payouts_enabled). */
+  needsPayoutSetup: boolean;
+}
+
+const MEMBER_TZ = "America/Chicago";
+
+/** "Sat, Dec 5 from 9:00 AM to 11:00 AM Central" / "sáb, 5 dic de 9:00 a. m. a 11:00 a. m. (hora del centro)"; "" when no usable start. */
+function slotWords(start: string | null, end: string | null, lang: "en" | "es"): string {
+  const a = start ? new Date(start) : null;
+  if (!a || Number.isNaN(a.getTime())) return "";
+  const b = end ? new Date(end) : null;
+  const loc = lang === "es" ? "es-US" : "en-US";
+  const day = a.toLocaleDateString(loc, { weekday: "short", month: "short", day: "numeric", timeZone: MEMBER_TZ });
+  const time = (d: Date) => d.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit", timeZone: MEMBER_TZ });
+  const hasEnd = !!b && !Number.isNaN(b.getTime()) && b.getTime() > a.getTime();
+  if (lang === "es") return hasEnd ? `${day} de ${time(a)} a ${time(b!)} (hora del centro)` : `${day} a las ${time(a)} (hora del centro)`;
+  return hasEnd ? `${day} from ${time(a)} to ${time(b!)} Central` : centralDateTimeLabel(a);
+}
+
+/** What the seller does next, by how the item goes to the buyer. */
+function soldNextWords(n: SoldNext | null, lang: "en" | "es"): string {
+  const h = n?.handover ?? null;
+  const when = n ? slotWords(n.slotStart, n.slotEnd, lang) : "";
+  if (lang === "es") {
+    if (h && PICKUP_HANDOVERS.has(h)) {
+      const what = h === "meetup" ? "Encuentro" : "Recogida";
+      // DEC-135: a porch pickup is paid on the set-out photo (declutter_porch_photo), so the seller hears it here.
+      const photo = h === "porch" ? " Cuando lo deje afuera, suba una foto desde la venta. Esa foto es la que le permite cobrar." : "";
+      return when ? `${what}: ${when}.${photo}` : "Abra la venta para ver cómo y cuándo lo van a recoger.";
+    }
+    if (h === "seller_delivery") return "Usted lo entrega. Abra la venta para ver el día y la hora.";
+    if (h === "delivery") return "Un Helpr lo recoge en su casa y lo lleva. Abra la venta para ver cuándo.";
+    if (h === "ship") return "Envíelo como se indica en la venta.";
+    return "Abra la venta para ver el siguiente paso.";
+  }
+  if (h && PICKUP_HANDOVERS.has(h)) {
+    const what = h === "meetup" ? "Meetup" : "Pickup";
+    const photo = h === "porch" ? " Once it's out, post a photo of it from the sale. That photo is how you get paid." : "";
+    return when ? `${what}: ${when}.${photo}` : "Open the sale to see how and when they'll pick it up.";
+  }
+  if (h === "seller_delivery") return "You deliver it. Open the sale to see the day and time.";
+  if (h === "delivery") return "A Helpr picks it up from you and brings it to them. Open the sale to see when.";
+  if (h === "ship") return "Ship it as shown in the sale.";
+  return "Open the sale to see the next step.";
+}
+
 /** The email for `kind`, in the seller's language (F260q: 'es' only on an exact profiles.language 'es'). */
 function sellerEmailCopy(
   kind: SellerEmailKind,
@@ -179,6 +236,7 @@ function sellerEmailCopy(
   cents: number,
   deliveryCents: number,
   lang: "en" | "es" = "en",
+  next: SoldNext | null = null,
 ): { templateName: string; subject: string; body: string; actionLabel: string } {
   if (lang === "es") {
     // "your item" (itemsNamed's fallback) reads "su artículo"; the item titles are the member's own words.
@@ -196,8 +254,9 @@ function sellerEmailCopy(
       return {
         templateName: "declutter_sold",
         subject: `Vendió ${named}`,
-        body: `Vendió ${named} por ${dollars(cents)}${plus}. El comprador ya pagó. Entréguelo como acordaron; recibe su pago después de la entrega.`,
-        actionLabel: "Abrir Vendiendo",
+        body: `Vendió ${named} por ${dollars(cents)}${plus}. El comprador ya pagó. ${soldNextWords(next, "es")} Le pagamos 24 horas después de la entrega si el comprador no reporta ningún problema.${
+          next?.needsPayoutSetup ? " Configure sus pagos ahora para que podamos enviárselo." : ""}`,
+        actionLabel: "Ver la venta",
       };
     }
     return {
@@ -222,8 +281,9 @@ function sellerEmailCopy(
     return {
       templateName: "declutter_sold",
       subject: `You sold ${items}`,
-      body: `You sold ${items} for ${dollars(cents)}${plus}. The buyer has paid. Hand it over as planned; you get paid after the handover.`,
-      actionLabel: "Open Selling",
+      body: `You sold ${items} for ${dollars(cents)}${plus}. The buyer has paid. ${soldNextWords(next, "en")} You're paid 24 hours after the handover if the buyer reports no problem.${
+        next?.needsPayoutSetup ? " Set up payouts now so we can send it." : ""}`,
+      actionLabel: "See the sale",
     };
   }
   return {
@@ -233,6 +293,25 @@ function sellerEmailCopy(
     body: `Your ${dollars(cents)} for ${items} was sent to your Stripe account. Your first payout to a new bank can take 7 to 14 days. After that, it usually shows in about 2 business days.`,
     actionLabel: "Open Selling",
   };
+}
+
+type PayoutCols = { stripe_account_id?: string | null; stripe_payouts_enabled?: boolean | null };
+
+/** The order's handover and booked slot, read directly (as declutterReceiptFor does). Unreadable: the general next step. */
+async function soldNextFor(db: Db, orderId: string, payout: PayoutCols | null, log: Log): Promise<SoldNext> {
+  const needsPayoutSetup = !payout?.stripe_account_id || payout.stripe_payouts_enabled !== true;
+  try {
+    const { data, error } = await db.from("declutter_orders").select("handover, pickup_slot_start, pickup_slot_end").eq("id", orderId).maybeSingle();
+    if (error || !data) {
+      log("Declutter seller email: order unreadable, general next step", { orderId, error: error?.message ?? null });
+      return { handover: null, slotStart: null, slotEnd: null, needsPayoutSetup };
+    }
+    const o = data as { handover?: string | null; pickup_slot_start?: string | null; pickup_slot_end?: string | null };
+    return { handover: o.handover ?? null, slotStart: o.pickup_slot_start ?? null, slotEnd: o.pickup_slot_end ?? null, needsPayoutSetup };
+  } catch (e) {
+    log("Declutter seller email: order read threw, general next step", { orderId, error: String(e) });
+    return { handover: null, slotStart: null, slotEnd: null, needsPayoutSetup };
+  }
 }
 
 /**
@@ -256,7 +335,7 @@ export async function emailSeller(
       log("Declutter seller email skipped (no amount)", { kind, orderId });
       return;
     }
-    const { data: profile, error } = await db.from("profiles").select("email, full_name").eq("user_id", sellerId).maybeSingle();
+    const { data: profile, error } = await db.from("profiles").select(kind === "sold" ? "email, full_name, stripe_account_id, stripe_payouts_enabled" : "email, full_name").eq("user_id", sellerId).maybeSingle();
     const to = (profile as { email?: string | null } | null)?.email;
     const fullName = (profile as { full_name?: string | null } | null)?.full_name;
     // F260q: a seller who picked Spanish reads it in Spanish. Its own read (as send-notification-email does), so a
@@ -271,9 +350,12 @@ export async function emailSeller(
     const items = await itemsNamed(db, orderId, log);
     const extra = kind === "sold" && typeof deliveryCents === "number" && Number.isInteger(deliveryCents) && deliveryCents > 0
       ? deliveryCents : 0;
-    const { templateName, subject, body, actionLabel } = sellerEmailCopy(kind, items, cents, extra, lang);
+    const next = kind === "sold" ? await soldNextFor(db, orderId, profile as PayoutCols | null, log) : null;
+    const { templateName, subject, body, actionLabel } = sellerEmailCopy(kind, items, cents, extra, lang, next);
+    // FTU-1198: "You sold" opens the sale's own card in Selling (useLinkedOrder reads ?order=).
+    const path = kind === "manager_share_sent" ? "/profile?tab=earnings" : kind === "sold" ? `/declutter?tab=selling&order=${encodeURIComponent(orderId)}` : "/declutter?tab=selling";
     const { html, text } = await declutterEmailParts({
-      title: subject, message: body, path: kind === "manager_share_sent" ? "/profile?tab=earnings" : "/declutter?tab=selling", actionLabel, fullName, lang,
+      title: subject, message: body, path, actionLabel, fullName, lang,
     });
     const result = await queueEmail(db, { to, subject, templateName, html, text });
     if (!result.ok) log("Declutter seller email not queued", { kind, error: String(result.error) });

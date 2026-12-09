@@ -23,6 +23,8 @@ export default function Safety() {
       <ul className={`${INFO_COLUMN} ${INFO_CARD_LIST}`} data-safety-body="">
         {idCheckOn && <li className={INFO_CARD_ROW}>{t("safety.idChecked")}</li>}
         <li className={INFO_CARD_ROW}>{t("safety.moneyHeld")}</li>
+        {/* Owner 12-7 (exec review H2): no background checks, no job insurance, 911 first. */}
+        <li className={INFO_CARD_ROW} data-safety-not-covered="">{t("safety.notCovered")}</li>
         <li className={INFO_CARD_ROW}>{t("safety.report")}</li>
         {/* Design audit areas 11-18 #9: the Declutter side. */}
         <li className={INFO_CARD_ROW} data-safety-declutter="">{t("safety.declutter")}</li>

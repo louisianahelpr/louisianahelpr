@@ -1,7 +1,8 @@
 /**
- * Fix queue 12-03, unit Q4-39, FTU-1016 (review 12-4): a heart tapped on a guide page before the Save for someone
- * picker has loaded (it waits for whenPageSettled) opens the picker for that gift, and never saves it silently to My
- * Wish List. Here the page never settles, so only the tap can start the picker's chunk.
+ * Fix queue 12-03, unit Q4-39, FTU-1016 (review 12-4), with Q4-13 FTU-0906 / FTU-1499 (one heart, one job): before
+ * the Save for someone picker has loaded (it waits for whenPageSettled), a heart does what it does after: an empty
+ * heart saves to My Wish List at once, and a filled heart opens the picker for that gift (the tap hurries the picker's
+ * chunk). Here the page never settles, so only the tap can start the picker's chunk.
  *
  * @mutate src/pages/info/giftGuides/saveForPeople.ts |     if (lazyHosts.size === 0) return false; |     return false;
  * @mutate src/pages/info/giftGuides/saveForPeople.ts |     lazyHosts.forEach((hurry) => hurry()); |     void lazyHosts;
@@ -53,7 +54,7 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("Q4-39: Save for someone on a fast first tap", () => {
-  it("FTU-1016: a heart tapped before the picker has mounted opens the sheet for that gift; My Wish List stays empty", async () => {
+  it("FTU-1016 FTU-0906: before the picker has mounted, an empty heart saves to My Wish List and a filled one opens the sheet for that gift", async () => {
     const her = guideBySlug("her")!.picks;
     const view = render(
       <MemoryRouter initialEntries={["/gift-guides/her"]}>
@@ -68,7 +69,12 @@ describe("Q4-39: Save for someone on a fast first tap", () => {
     // The page never settled, so the picker is not on the page yet.
     expect(document.querySelector("[data-savefor-ready]")).toBeNull();
     fireEvent.click(heart);
-    expect(giftListNow().picks).toHaveLength(0);
+    // Same as after the picker loads: the gift is on My Wish List at once and no sheet opens by itself.
+    expect(giftListNow().picks).toHaveLength(1);
+    await waitFor(() => expect(heart.getAttribute("aria-pressed")).toBe("true"));
+    expect(document.querySelector("[data-savefor-picker]")).toBeNull();
+    // A filled heart opens the picker for that gift, even though the page never settled: the tap loads it.
+    fireEvent.click(heart);
     const sheet = await waitFor(() => {
       const s = document.querySelector<HTMLElement>("[data-savefor-picker]");
       expect(s).not.toBeNull();
@@ -76,7 +82,6 @@ describe("Q4-39: Save for someone on a fast first tap", () => {
     }, { timeout: 10_000 });
     expect(sheet.querySelector("[data-savefor-gift]")!.textContent).toBe(her[0].name);
     expect(sheet.querySelector("[data-savefor-me]")).not.toBeNull();
-    expect(giftListNow().picks).toHaveLength(0);
-    expect(heart.getAttribute("aria-pressed")).toBe("false");
+    expect(giftListNow().picks).toHaveLength(1);
   }, 20_000);
 });

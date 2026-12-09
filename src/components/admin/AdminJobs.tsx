@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { warnIfGiftNotReturned } from "./giftRestoreWarning";
 import type { Job } from "./adminJobs/types";
 import { useApplicantCounts } from "./adminJobs/useApplicantCounts";
-import { detectFlags, fetchOpenContinueDates, isStaleOnly, isGhostJob, isActivePaidJob, FLAG_LIVE_STATUSES, withHeldJobCancelled } from "./adminJobs/adminJobsHelpers";
+import { detectFlags, fetchOpenContinueDates, isStaleOnly, isGhostJob, isActivePaidJob, FLAG_LIVE_STATUSES, withHeldJobCancelled, withStuckHelprPaid } from "./adminJobs/adminJobsHelpers";
 import { useResolvedFlags } from "./adminJobs/useResolvedFlags";
 import { AdminViewShell, AdminCard, AdminFilterStrip } from "./AdminViewShell";
 import { JobListItem } from "./adminJobs/JobListItem";
@@ -22,7 +22,9 @@ import { RefundJobDialog } from "./adminJobs/RefundJobDialog";
 import { toastHelprFaultOutcome } from "./helprFault/helprFault";
 import { useHelprFaultForm } from "./helprFault/useHelprFaultForm";
 import { StatusOverrideDialog } from "./adminJobs/StatusOverrideDialog";
-import { adminCancelJob } from "./adminJobs/adminCancelJob";
+import { adminCancelJob, adminCanReopenJob } from "./adminJobs/adminCancelJob";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobPoster";
 import { activityLinkFor, notifyJobParty } from "./adminJobs/notifyJobParty";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { requireBiometric } from "@/lib/biometricGate";
@@ -284,6 +286,11 @@ const AdminJobs = () => {
 
   const handleStatusOverride = async () => {
     if (!detailJob || !overrideReason.trim() || !overrideStatus) return;
+    // JOB-563 review: the same rule the dialog offers Re-open by (refunded, settled or Helpr-held money can't re-open).
+    if (overrideStatus === "open" && !adminCanReopenJob(detailJob)) {
+      toast.error(t("jp.adminOverrideNoReopen"));
+      return;
+    }
     setOverriding(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -521,6 +528,7 @@ const AdminJobs = () => {
         }}
         onOpenRefund={() => setRefundOpen(true)}
         onHeldJobCancelled={(id) => { setJobs((prev) => withHeldJobCancelled(prev, id)); setDetailJob(null); }}
+        onStuckHelprPaid={(id) => { setJobs((prev) => withStuckHelprPaid(prev, id)); setDetailJob(null); }}
       />
 
       {/* Delete confirmation dialog */}

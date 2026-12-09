@@ -85,7 +85,8 @@ export function usePostJobForm() {
   const [categoryGroup, setCategoryGroup] = useState<JobCategoryGroupId | null>(null);
   // "Set a price" or "Get quotes" (screen 5) and the quote window, kept here so Review (screen 7, another step)
   // reads them; `quoteReview` = Review was opened from Get quotes, so it asks for quotes, never pays (A2-C32).
-  const [priceMode, setPriceMode] = useState<PriceMode>("price");
+  // V-124 (audit 12-03): Posts' "Ask for quotes" opens the form with Get quotes already picked (?price=quotes).
+  const [priceMode, setPriceMode] = useState<PriceMode>(() => (searchParams.get("price") === "quotes" ? "quotes" : "price"));
   const [quoteWindowHours, setQuoteWindowHours] = useState<QuoteWindowHours>(DEFAULT_QUOTE_WINDOW);
   const [quoteReview, setQuoteReview] = useState(false);
 

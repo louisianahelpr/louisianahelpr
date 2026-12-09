@@ -24,7 +24,7 @@ describe("SafetyShieldButton (board 156)", () => {
     fireEvent.click(screen.getByRole("button", { name: /SOS/ }));
     expect(await screen.findByText("Are you safe?")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Call 911" }).getAttribute("href")).toBe("tel:911");
-    expect(screen.getByText("Talk to Helpr")).toBeTruthy();
+    expect(screen.getByText("Talk to Louisiana Helpr support")).toBeTruthy();
     expect(screen.getByRole("button", { name: "I'm safe now" })).toBeTruthy();
   });
 });

@@ -23,7 +23,7 @@
  * @mutate supabase/migrations/20261206185508_shops_item_held_notice.sql |     PERFORM public.shops_notify_item_held(p_item_id); |     NULL;
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |       PERFORM public.shops_notify_item_held(p_item_id); |       NULL;
  * @mutate src/components/shops/ShopEditView.tsx | categoryGroups(pickableCategories(categories.data, shop.data?.category)) | categoryGroups(categories.data)
- * @mutate src/components/shops/shopsUi.tsx | export const CATEGORIES_NOT_OPEN_YET: ReadonlySet<string> = new Set(["bounce_houses"]); | export const CATEGORIES_NOT_OPEN_YET: ReadonlySet<string> = new Set([]);
+ * @mutate src/components/shops/shopsUi.tsx | const CATEGORIES_NOT_OPEN_YET: ReadonlySet<string> = new Set(["bounce_houses"]); | const CATEGORIES_NOT_OPEN_YET: ReadonlySet<string> = new Set([]);
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |   v := regexp_replace(v, '\m(i\|we\|you\|they) used\M', ' ', 'g'); |   v := regexp_replace(v, '\m(i\|we\|you\|they\|is\|was\|been\|only) used\M', ' ', 'g');
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

@@ -742,7 +742,7 @@ const CASES: Array<{
     primary: ["Review", "Tip"],
   },
   {
-    name: "Posts · Disputed (Resolve & Pay + Escalate · Timeline · Message · Contact admin)",
+    name: "Posts · Disputed (Close and release + Ask support · Timeline · Message · Contact admin)",
     render: () =>
       wrap(
         <DisputedStep
@@ -750,7 +750,7 @@ const CASES: Array<{
         />,
       ),
     minControls: 5,
-    primary: ["Resolve & pay"],
+    primary: ["Close and release"],
   },
 ];
 

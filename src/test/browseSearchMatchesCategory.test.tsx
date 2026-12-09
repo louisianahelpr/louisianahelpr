@@ -6,9 +6,9 @@
  * place Browse searches, from one helper (categoriesMatchingSearch): the list (useDashboardFilters), its server
  * count (useDashboardJobsCount, so the "N jobs" header agrees with the list) and the map (buildMapJobFilter).
  *
- * @mutate src/hooks/useDashboardFilters.ts | && !searchCategories.includes(job.category)) return false; | ) return false;
- * @mutate src/hooks/useDashboardJobsCount.ts | ${cats.length ? `,category.in.(${cats.join(",")})` : ""} | ${""}
- * @mutate src/components/browseMap/mapFilter.ts | && !searchCategories.includes(job.category)) return false; | ) return false;
+ * @mutate src/hooks/useDashboardFilters.ts | if (searchQuery && !browseSearchMatches(job, searchQuery, searchCategories)) return false; | if (searchQuery && !browseSearchMatches(job, searchQuery, [])) return false;
+ * @mutate src/lib/browseSearch.ts | ${cats.length ? `,category.in.(${cats.join(",")})` : ""} | ${""}
+ * @mutate src/components/browseMap/mapFilter.ts | if (q && !browseSearchMatches(job, q, searchCategories)) return false; | if (q && !browseSearchMatches(job, q, [])) return false;
  * @mutate src/lib/jobCategories.ts | JOB_CATEGORY_LABELS[c].toLowerCase().includes(q) | c === q
  */
 import { describe, expect, it, vi } from "vitest";

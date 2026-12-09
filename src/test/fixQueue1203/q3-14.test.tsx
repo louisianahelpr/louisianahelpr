@@ -7,6 +7,8 @@
  * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx |           {startWaits && <p | {false && <p
  * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | {!santa && <span data-swipe-saved-where="">{W.swipeSavedWhere}</span>} |
  * @mutate src/pages/info/holidays/HolidayHub.tsx |     ...(undatedLights.length ? [{ key: "undated-lights", day: null, items: undatedLights }] : []), |
+ * @mutate src/content/giftGuides.ts | "/holidays": { lead: "Louisiana Holiday Hub", title: "Christmas lights & holiday events", tint: "green" }, | "/holidays": { lead: "lights & events", title: "Louisiana Holiday Hub", tint: "green" },
+ * @mutate src/content/printables.ts | { label: "Download free PDF (21 pages)", href: "/printables/coloring-book/christmas-coloring-book-girls.pdf" | { label: "Download", href: "/printables/coloring-book/christmas-coloring-book-girls.pdf"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -43,6 +45,9 @@ import NameMaker from "@/pages/info/giftGuides/printables/NameMaker";
 import SwipeGifts from "@/pages/info/giftGuides/fun/SwipeGifts";
 import HolidayHub from "@/pages/info/holidays/HolidayHub";
 import HolidayHire from "@/pages/info/holidays/HolidayHire";
+import Printables from "@/pages/info/giftGuides/printables/Printables";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 /** Same patterns as src/test/twentyFiveDaysRulesOnFacebook.test.tsx (owner 11-21 and 12-01: no rules, no entry method). */
 const OLD_RULES =
@@ -129,6 +134,24 @@ describe("Q3-14: printable gift tags", () => {
   });
 });
 
+describe("Q3-14: printable coloring books", () => {
+  it("V-542: each book's link says it is a free PDF and how many pages, and the count is the PDF's own", () => {
+    vi.setSystemTime(new Date("2026-12-07T18:00:00Z"));
+    const { container } = render(<MemoryRouter initialEntries={["/gift-guides/printables/coloring-books"]}><Printables /></MemoryRouter>);
+    const links = [...container.querySelectorAll('[data-printable-card="coloring-book"] [data-printable-download]')];
+    expect(links.length).toBe(2);
+    for (const a of links) expect(a.textContent).toBe("Download free PDF (21 pages)\u00a0›");
+    expect(links.map((a) => a.getAttribute("aria-label"))).toEqual([
+      "Download free PDF (21 pages), girls coloring book",
+      "Download free PDF (21 pages), boys coloring book",
+    ]);
+    for (const f of ["girls", "boys"]) {
+      const pdf = readFileSync(join("public/printables/coloring-book", `christmas-coloring-book-${f}.pdf`), "latin1");
+      expect(Math.max(...[...pdf.matchAll(/\/Count (\d+)/g)].map((m) => Number(m[1]))), f).toBe(21);
+    }
+  });
+});
+
 describe("Q3-14: swipe to find gifts", () => {
   it("V-523: a Start swiping that can't go yet says what to pick, and the line goes once it can", async () => {
     vi.setSystemTime(new Date("2026-12-07T18:00:00Z"));
@@ -162,6 +185,14 @@ describe("Q3-14: Holiday Hub and holiday help", () => {
     expect(events?.querySelector("[data-holiday-section-toggle]")?.textContent).toMatch(/^Parades and events, date not posted yet \(\d+\)$/);
     expect(container.textContent).not.toContain("Dates not announced yet");
     expect(events!.textContent).not.toContain("lit most evenings");
+  });
+
+  it("V-551: the Hub's h1 says lights and events, and the Hub's name stays as the banner's lead", () => {
+    vi.setSystemTime(new Date("2026-11-20T18:00:00Z"));
+    const { container } = render(<MemoryRouter initialEntries={["/holidays"]}><HolidayHub /></MemoryRouter>);
+    const h1 = container.querySelector("[data-gift-words] h1#gift-guide-title");
+    expect(h1?.querySelector(".gg-banner-fit")?.textContent).toBe("Christmas lights & holiday events");
+    expect(container.querySelector("[data-gift-words] .gg-lead")?.textContent).toBe("Louisiana Holiday Hub");
   });
 
   it("V-160: How it works comes before the job cards, right under Find work / Post a job", () => {

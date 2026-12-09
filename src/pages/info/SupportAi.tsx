@@ -89,7 +89,7 @@ export function AiSuggestion({ suggestion, sending, onAnswered, onSend }: {
       </p>
       <p className="flex items-center gap-1.5 font-sans text-ds-11 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
         <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-        {wl("fd.sup.ai.heading", "This might answer it, from our Help Center")}
+        {wl("fd.sup.ai.heading", "This might answer it, from our Help center")}
       </p>
       <p className="font-sans text-ds-13 leading-relaxed whitespace-pre-wrap" style={{ color: "hsl(var(--ink-deep))" }}>
         {suggestion}

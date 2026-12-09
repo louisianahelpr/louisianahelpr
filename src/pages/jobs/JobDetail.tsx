@@ -180,7 +180,10 @@ const JobDetail = () => {
     // right of the logo at 1440, with no back arrow. The arrow goes back, else to Browse. F268a: on the job's own
     // page the title is the visible heading. Deep audit 11-22 #12: a closed or missing job showed the arrow alone on
     // its own row, so every branch paints "<- Job" beside it; only the loading bones keep it for readers (no flash).
+    // FTU-0150 (fix queue 12-03 Q4-14): phoneAppChrome, as Legal, Help and Support (Q2836): a guest on a phone gets the
+    // same in-app look as the app and the guest board, not a third header; the wide desktop browser keeps the site bar.
     <PublicHeaderPage
+      phoneAppChrome
       title={headingText}
       backTo="/browse"
       width="public"

@@ -65,7 +65,7 @@
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |         <GuestIntro at="declutter" desktop />\n |
  * @mutate src/components/declutter/DeclutterSkeletons.tsx |           {!hasPersistedAuthToken() && <GuestIntroLines at="declutter" desktop />}\n |
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | {!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />} | {null}
- * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |         Notify me when work lands\n |         Notify me when work lands · Or hire someone for a job\n
+ * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |         {wordInLang("g.notifyWorkLands", "Notify me when work lands")}\n |         {wordInLang("g.notifyWorkLands", "Notify me when work lands")} · Or hire someone for a job\n
  * @mutate src/components/sections/GuestIntroLines.tsx | {hidePriceLine && at === "jobs" ? <span className="invisible">{line}</span> : line} | {line}
  * @mutate src/pages/home/DashboardGuest.tsx |             variant={appLook && !filters.hasFilters ? "bare" : undefined}\n |
  * @mutate src/pages/home/DashboardGuest.tsx | onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")} | onDeclutter={() => navigate("/declutter")}
@@ -496,10 +496,10 @@ describe("second review 12-03", () => {
     expect(dg).toContain('onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")}');
     const props = { hasFilters: false, nearbyActive: false, nextMiles: 10, onWiden: vi.fn(), onShowAllLocations: vi.fn(), onClearFilters: vi.fn(), onNotify: vi.fn() };
     render(<GuestEmptyStateActions {...props} onDeclutter={vi.fn()} />);
-    expect(screen.getByText("Browse Declutter while you wait")).toBeTruthy();
+    expect(screen.getByText("Browse used items for sale (Declutter)")).toBeTruthy();
     cleanup();
     render(<GuestEmptyStateActions {...props} />);
-    expect(screen.queryByText("Browse Declutter while you wait")).toBeNull();
+    expect(screen.queryByText("Browse used items for sale (Declutter)")).toBeNull();
     expect(screen.getByText("Notify me when work lands")).toBeTruthy();
   });
 

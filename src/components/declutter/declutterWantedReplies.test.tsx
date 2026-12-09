@@ -147,7 +147,7 @@ describe("board 117: Wanted near you and I have this", () => {
     const sheet = await screen.findByRole("dialog");
     await within(sheet).findByRole("radio", { name: /Blue kids bike/ });
     expect(within(sheet).queryByRole("radio", { name: /Free moving boxes/ })).toBeNull();
-    expect(within(sheet).getByText(/Free listings can't answer a Wanted/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Free listings can't answer a Wanted post/)).toBeInTheDocument();
   });
 
   it("only free listings: no dead $0 choice, and List it now stays", async () => {
@@ -157,7 +157,7 @@ describe("board 117: Wanted near you and I have this", () => {
     const sheet = await screen.findByRole("dialog");
     expect(await within(sheet).findByRole("link", { name: "List it now" })).toBeInTheDocument();
     expect(within(sheet).queryAllByRole("radio")).toHaveLength(0);
-    expect(within(sheet).getByText(/Free listings can't answer a Wanted/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Free listings can't answer a Wanted post/)).toBeInTheDocument();
   });
 
   // Audit 10-30 #12: what the server would refuse is not a choice, and the sheet says why before Send.
@@ -244,7 +244,7 @@ describe("board 117: Wanted near you and I have this", () => {
   it("nothing near you: the section says so, with no I have this", async () => {
     state.near = [];
     renderIt();
-    expect(await screen.findByText(/No one near you has posted a Wanted yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/No Wanted posts near you yet/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Wanted near you" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "I have this" })).toBeNull();
   });

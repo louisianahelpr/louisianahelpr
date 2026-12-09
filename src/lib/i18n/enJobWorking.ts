@@ -236,6 +236,20 @@ export const enJobWorking = {
   "jw.setDayAskDifferent": "Ask for a different day",
   "jw.setDayHint": "Couldn't finish today? More → Not finished? Set a day.",
   "jw.weeklyHoursLink": "Set your weekly hours",
+  // FTU-0359 (fix queue 12-03): the job page's extra facts and Save, as on the job sheet.
+  "jw.page.closesRow": "Closes",
+  "jw.page.startsRow": "Starts",
+  "jw.page.helprsRow": "Helprs",
+  "jw.page.spotOpen": "1 spot open",
+  "jw.page.spotsOpen": "{n} spots open",
+  "jw.page.helprsNeeded": "{n} Helprs",
+  "jw.page.whoCanApply": "Who can apply",
+  "jw.page.licensedPros": "Licensed pros only",
+  "jw.page.licensedInsured": "Licensed and insured only",
+  "jw.page.urgentRow": "Urgent",
+  "jw.page.urgentValue": "Pays a bonus on top of the price",
+  "jw.page.saveJob": "Save job",
+  "jw.page.unsaveJob": "Unsave job",
 } as const;
 
 addEnglish(enJobWorking);

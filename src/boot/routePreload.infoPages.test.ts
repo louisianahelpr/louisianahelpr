@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * from the ENTRY, beside the app (routePreload.ts PATH_PAGE_PATH, pathPageRoute.ts). Before, nothing in the entry started them, so the page chunk waited for App.tsx to
  * run: live /help (www, Slow 4G + 4x, 375, guest) drew its frame at ~3.1 s and its LCP topic list at 4.9-5.0 s.
  *
- * @mutate src/boot/routePreload.ts | PATH_PAGE_PATH.test(path) ? { guest: [pathPageRoute], | PATH_PAGE_PATH.test(path) ? { guest: [],
+ * @mutate src/boot/routePreload.ts | PATH_PAGE_PATH.test(path) \|\| document.querySelector("#root[data-lh-404]") ? { guest: [pathPageRoute], | PATH_PAGE_PATH.test(path) \|\| document.querySelector("#root[data-lh-404]") ? { guest: [],
  * @mutate src/boot/routePreload.ts | \|help\|hire\/[^/]+\/[^/]+\|jobs | \|helpx\|hire\/[^/]+\/[^/]+\|jobs
  * @mutate src/boot/pathPageRoute.ts | } else if (path === "/help") { | } else if (path === "/helps") {
  * @mutate src/boot/pathPageRoute.ts | } else if (path.startsWith("/hire/")) { | } else if (path.startsWith("/hirex/")) {

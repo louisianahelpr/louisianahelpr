@@ -108,6 +108,8 @@ export const enPublic = {
   "pub.helprs.loadFailed": "We couldn’t load Helprs.",
   "pub.helprs.moreSkills": "More skills",
   "pub.helprs.fewerSkills": "Fewer skills",
+  "pub.helprs.moreCardSkills": "+{n} more",
+  "pub.helprs.fewerCardSkills": "Fewer",
   "pub.helprs.showMore": "Show more Helprs",
   "pub.retryBody": "Try again. If it sticks, our end is having a hiccup, not yours.",
   "pub.jobsLoadFailed": "We couldn’t load jobs.",

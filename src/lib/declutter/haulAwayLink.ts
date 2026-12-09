@@ -7,6 +7,7 @@
  * /posts' critical path (Q178).
  */
 import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
+import type { DeliverySize } from "@/lib/declutter/api";
 
 /** Most items one haul-away takes (the server refuses more: haul_away_too_many). */
 export const HAUL_AWAY_MAX_ITEMS = 10;
@@ -14,6 +15,18 @@ export const HAUL_AWAY_MAX_ITEMS = 10;
 /** The Post a Job link for these items. */
 export function haulAwayPostJobPath(itemIds: string[]): string {
   return `/post-job?haulAway=${itemIds.slice(0, HAUL_AWAY_MAX_ITEMS).join(",")}`;
+}
+
+/**
+ * DEC-542 (fix queue 12-03): the pay Post a Job suggests for these items, so the Haul it away card can say it before
+ * the seller taps. The same numbers as ./haulAway's haulAwayPayDollars (per item by size, at least $40 a trip),
+ * restated rather than imported so the Declutter screen shares no module with Post a Job's haul-away code (Q178);
+ * src/test/fixQueue1203/q4-81.test.tsx keeps the two equal. At most 10 items, so the $1,000 job cap never applies.
+ */
+const HAUL_AWAY_SUGGEST_EACH: Record<DeliverySize, number> = { small: 15, large: 35, xl: 60 };
+export function haulAwaySuggestedPay(sizes: readonly DeliverySize[]): number {
+  const sum = sizes.slice(0, HAUL_AWAY_MAX_ITEMS).reduce((n, s) => n + (HAUL_AWAY_SUGGEST_EACH[s] ?? HAUL_AWAY_SUGGEST_EACH.large), 0);
+  return Math.max(40, sum);
 }
 
 /** Whole days until a too-soon item can be hauled (at least 1). */

@@ -145,6 +145,9 @@ vi.mock("@/integrations/supabase/client", () => ({
       calls.push(["rpc", [fn]]);
       return fn === "declutter_item_pickup_windows" || fn === "declutter_item_pickup_places" || fn === "declutter_bundle_applies"
         ? { data: [], error: null }
+        // Q4-81 DEC-388: the free Ask panel reads the member's free-ask pause; not paused here.
+        : fn === "declutter_my_free_pause"
+          ? { data: null, error: null }
         : fn === "declutter_guest_seller_first_name"
           ? { data: "Dana", error: null }
           : fn === "declutter_guest_seller_card"

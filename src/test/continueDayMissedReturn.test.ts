@@ -31,7 +31,8 @@ describe("a missed continue day goes to the admin queue (owner #4, 11-08)", () =
       expect(defs.get(fn)?.file, fn).toMatch(/^20261108214605_/);
     }
     // Q2789 restated the queue once more (20261115185124_stalled_queue_drops_finished_jobs.sql): the open list holds only jobs still in the trap.
-    expect(defs.get("admin_stalled_job_queue")?.file).toMatch(/^20261115185124_/);
+    // Q4-67 JOB-288 (20261209233500_q4_67_review_followup.sql): a poster-only stamp stays on the open list.
+    expect(defs.get("admin_stalled_job_queue")?.file).toMatch(/^20261209233500_/);
   });
   it("the RPC: end users only, a lapsed SET day, the real queue row, test data pages nobody", () => {
     expect(rpc).toContain("IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated'");

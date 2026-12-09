@@ -29,7 +29,7 @@
  * 20260923205635: (a) 8 functions, (b) the same 8 (14 links).
  *
  * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | v_link := '/home?job=' \|\| v_job.id::text; | v_link := '/home';
- * @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql | '/posts?job=' \|\| v_locked.id::text, | '/posts',
+ * @mutate supabase/migrations/20261209235900_q4_58_offer_closed_at_start.sql | '/posts?job=' \|\| v_locked.id::text, | '/posts',
  * @mutate supabase/migrations/20260927060952_low_rating_alert_links_person.sql | '/admin?view=people&user=' \|\| p_reviewee_id, | '/admin?view=fraud&user=' \|\| p_reviewee_id,
  * @mutate src/test/helpers/effectiveFunctionDefs.ts | const next = pgRegexpReplace(cur.stmt, r.pattern, r.replacement, r.flags); | const next = cur.stmt;
  */
@@ -56,6 +56,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-542 (fix queue 12-03 Q4-61): a job chat is no longer emailed per message; the first unread reminder (15 min)
+  // emails it instead, so the sweep now posts to send-notification-email with the same chat link its bell row writes.
+  "20261209214117_q4_61_message_alerts_follow_the_chat.sql::sweep_unread_message_reminders",
   // FTU-0245 (fix queue 12-03 Q3-22): "<Name> applied ... Next: review and pick a Helpr" opens that job's applicants,
   // '/posts?job=<id>&applicants=1' (useManageDeepLink applicantsLinkJobId), not only its card ('/posts?job=<id>').
   "20261207173930_application_notice_opens_applicants.sql::notify_on_application",

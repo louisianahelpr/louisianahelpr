@@ -23,6 +23,7 @@ import { Camera, ImagePlus, X, CheckCircle2, Image } from "lucide-react";
 import { CardSubPanel } from "@/components/ui/CardSubPanel";
 import { FieldError } from "@/components/ui/FieldError";
 import { PhotoProofAddFace } from "./PhotoProofAddFace";
+import { PhotoProofNoRemoveNote } from "./PhotoProofNoRemoveNote";
 import { AddPhotoTile } from "@/components/ui/AddPhotoTile";
 import { toast } from "sonner";
 import { report } from "@/lib/errorLogger";
@@ -336,16 +337,16 @@ const PhotoProof = ({ jobId, type, existingUrls, onUploaded, triggerLabel, chip,
               {previews.map((src, i) => (
                 <div
                   key={i}
-                  className="relative w-20 h-20 rounded-2xl overflow-hidden group"
+                  className="relative w-20 h-20 rounded-2xl"
                   style={{
                     border: "0.5px solid hsl(var(--olivewood) / 0.18)",
                     boxShadow: "var(--elev-card)",
                   }}
                 >
                   {src.startsWith("blob:") ? (
-                    <img loading="lazy" decoding="async" src={src} alt={`Photo ${i + 1} preview`} className="w-full h-full object-cover" />
+                    <img loading="lazy" decoding="async" src={src} alt={`Photo ${i + 1} preview`} className="w-full h-full rounded-2xl object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center" style={{ background: "hsl(var(--ivory-sand) / 0.6)" }}>
+                    <div className="w-full h-full rounded-2xl flex items-center justify-center" style={{ background: "hsl(var(--ivory-sand) / 0.6)" }}>
                       <ImagePlus className="w-5 h-5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} />
                     </div>
                   )}
@@ -353,14 +354,14 @@ const PhotoProof = ({ jobId, type, existingUrls, onUploaded, triggerLabel, chip,
                     type="button"
                     onClick={() => removeFile(i)}
                     aria-label={`Remove photo ${i + 1}`}
-                    className="absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 active:opacity-100 active:scale-90 transition-all"
+                    className="absolute -top-1.5 -right-1.5 w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-all"
                     style={{
                       background: "hsl(var(--burnt-sienna))",
                       color: "hsl(var(--parchment))",
                       boxShadow: "var(--elev-sienna-glow)",
                     }}
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ))}
@@ -377,6 +378,7 @@ const PhotoProof = ({ jobId, type, existingUrls, onUploaded, triggerLabel, chip,
               )}
             </div>
             <FieldError>{uploadError}</FieldError>
+            {files.length > 0 && <PhotoProofNoRemoveNote />}
           </div>
           <DialogFooter>
             <DialogSecondaryAction onClick={() => setOpen(false)}>Cancel</DialogSecondaryAction>

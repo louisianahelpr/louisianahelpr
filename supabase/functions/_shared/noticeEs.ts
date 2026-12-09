@@ -60,6 +60,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // JOB-605: the crew's day-before heads-up (20261203154839).
   ["Your crew job is tomorrow", "Su trabajo en equipo es mañana"],
   ["Your crew comes tomorrow", "Su equipo viene mañana"],
+  // JOB-610 (fix queue 12-03 Q4-61): the Helpr's Running late, told to the poster (helper_running_late).
+  ["Running late", "Va tarde"],
+  ['{name} is running about {n} min late on "{q}". They expect to arrive around {time}.', '{name} va unos {n} min tarde a "{q}". Espera llegar como a las {time}.'],
+  // JOB-610 review (20261209231600): a job with no start time names no arrival time.
+  ['{name} is running about {n} min late on "{q}".', '{name} va unos {n} min tarde a "{q}".'],
   // FTU-1574: the 25 Days giveaway reminder push and bell title (20261203231300).
   ["Today's giveaway", "El sorteo de hoy"],
   ["New message about your order", "Nuevo mensaje sobre su pedido"],
@@ -98,6 +103,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your job starts in 2 hours", "Su trabajo empieza en 2 horas"],
   ["Revision completed — review needed", "Corrección hecha: falta su revisión"],
   ["{name} will fix it", "{name} lo va a arreglar"],
+  // JOB-291 (fix queue Q4-67): create-payment resolve_revision's notice, by the Helpr's first name.
+  ["{name} sent the fix", "{name} envió la corrección"],
   ["New jobs in {place}", "Nuevos trabajos en {place}"],
   ["Manually verified", "Verificado a mano"],
   ["You lost a job offer", "Perdió una oferta de trabajo"],
@@ -282,6 +289,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} started work on "{q}". Next: check it and confirm it\'s done once they mark it done.', '{name} empezó a trabajar en "{q}". Siguiente: revíselo y confirme que está terminado cuando lo marquen.'],
   ['{name} started working on "{q}".', '{name} empezó a trabajar en "{q}".'],
   ['The helpr has fixed the revision for "{q}". You have 72 hours to approve it or open a dispute. If we don\'t hear from you by then, Helpr support will reach out. Your payment stays held until it\'s approved.', 'El Helpr hizo la corrección de "{q}". Tiene 72 horas para aprobarla o abrir una disputa. Si no sabemos de usted para entonces, el equipo de ayuda de Helpr se comunicará. Su pago sigue retenido hasta que lo apruebe.'],
+  ['{name} sent the fix for "{q}". Check it, then tap Approve and release, or Something\'s not right if it still isn\'t right. If we don\'t hear from you in 72 hours, our team steps in. Your payment stays held until then.', '{name} envió la corrección de "{q}". Revísela y toque Aprobar y liberar, o Algo no está bien si todavía no está bien. Si no sabemos de usted en 72 horas, nuestro equipo interviene. Su pago sigue retenido hasta entonces.'],
   ['{name} reviewed you for "{q}". It unlocks once you review them too, or in 14 days.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o en 14 días.'],
   // DEC-496 / FTU-0426 (Q4-34): a Declutter review tells the person it is about (declutter_review_notify_reviewee).
   ['{name} reviewed you for "{q}". It shows once you review them too, or 14 days after the handover.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o 14 días después de la entrega.'],
@@ -307,7 +315,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Nobody has applied to "{q}" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.', '"{q}" todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean.'],
   ["Nobody has applied to your job yet, and it closes in less than 24 hours. Share the link so more Helprs see it.", "Su trabajo todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean."],
   ['The deadline passed on "{q}" when the job started, so it went back to everyone. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que volvió a estar abierto para todos. Sin falta.'],
-  // JOB-181 (fix queue 1203 Q4-58, 20261209200500): nothing reopens at the start, so the offer closed.
+  // JOB-181 (fix queue 1203 Q4-58, 20261209235900): nothing reopens at the start, so the offer closed.
   ['The deadline passed on "{q}" when the job started, so the offer closed. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que la oferta se cerró. No cuenta como falta.'],
   ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin falta.'],
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
@@ -621,6 +629,22 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // DEC-256 (fix queue 1203 Q4-46, 20261209171446): declutter_report_problem's notice to the other side. The item part
   // is declutter_order_items_named: "X", "X" and "Y", "X" and N more items, or your item. Two items before one, so
   // the one-item shape never takes "X" and "Y" whole.
+  // DEC-575 (fix queue 12-03 Q4-55, 20261209205500): an admin removed a reported question, answer or review.
+  ["Your question was removed", "Se quitó su pregunta"],
+  ["Your answer was removed", "Se quitó su respuesta"],
+  ["Your review was removed", "Se quitó su reseña"],
+  ['Louisiana Helpr removed your question on "{q}". Why: {any}', 'Louisiana Helpr quitó su pregunta en "{q}". Motivo: {any}'],
+  ['Louisiana Helpr removed your question on "{q}".', 'Louisiana Helpr quitó su pregunta en "{q}".'],
+  ['Louisiana Helpr removed your answer on "{q}". Why: {any}', 'Louisiana Helpr quitó su respuesta en "{q}". Motivo: {any}'],
+  ['Louisiana Helpr removed your answer on "{q}".', 'Louisiana Helpr quitó su respuesta en "{q}".'],
+  ['Louisiana Helpr removed your review on "{q}" and "{q2}". Why: {any}', 'Louisiana Helpr quitó su reseña sobre "{q}" y "{q2}". Motivo: {any}'],
+  ['Louisiana Helpr removed your review on "{q}" and {n} more items. Why: {any}', 'Louisiana Helpr quitó su reseña sobre "{q}" y {n} artículos más. Motivo: {any}'],
+  ['Louisiana Helpr removed your review on "{q}". Why: {any}', 'Louisiana Helpr quitó su reseña sobre "{q}". Motivo: {any}'],
+  ["Louisiana Helpr removed your review on your item. Why: {any}", "Louisiana Helpr quitó su reseña sobre su artículo. Motivo: {any}"],
+  ['Louisiana Helpr removed your review on "{q}" and "{q2}".', 'Louisiana Helpr quitó su reseña sobre "{q}" y "{q2}".'],
+  ['Louisiana Helpr removed your review on "{q}" and {n} more items.', 'Louisiana Helpr quitó su reseña sobre "{q}" y {n} artículos más.'],
+  ['Louisiana Helpr removed your review on "{q}".', 'Louisiana Helpr quitó su reseña sobre "{q}".'],
+  ["Louisiana Helpr removed your review on your item.", "Louisiana Helpr quitó su reseña sobre su artículo."],
   ["A problem was reported on your sale", "Se reportó un problema con su venta"],
   ["A problem was reported on your purchase", "Se reportó un problema con su compra"],
   ['The buyer reported a problem with "{q}" and "{q2}". Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', 'El comprador reportó un problema con "{q}" y "{q2}". Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.'],
@@ -634,6 +658,18 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // JOB-182 / FTU-0200 (fix queue 1203 Q4-58): a saved Helpr's new openings (saved-helper-availability-push).
   ["{name} updated availability", "{name} actualizó su disponibilidad"],
   ["{name} has new openings. Tap to offer them a job.", "{name} tiene horarios libres. Toque para ofrecerle un trabajo."],
+  // Fix queue 12-03 Q4-54 (20261209200500, FTU-1160): a seller's first no-show report tells the buyer how to say they were there.
+  ["You missed your pickup", "No vino a recoger su compra"],
+  ["The seller says you did not show up. You can book one new time before your 7-day pickup deadline. Miss again and the sale is cancelled with a strike. If you were there, report it on your order.", "El vendedor dice que usted no llegó. Puede reservar una hora nueva antes de su plazo de 7 días para recoger. Si falta otra vez, la venta se cancela con una falta. Si usted sí fue, repórtelo en su pedido."],
+  ['The giver says you didn\'t come for "{q}". You can pick one new time. Miss again and it goes back up, you get a strike, and you can\'t ask for free items for 30 days. If you were there, report it on your order.', 'Quien lo regala dice que usted no vino por "{q}". Puede elegir una hora nueva. Si falta otra vez, vuelve a estar disponible, recibe una falta y no puede pedir artículos gratis por 30 días. Si usted sí fue, repórtelo en su pedido.'],
+  // Fix queue 12-03 Q4-73 (JOB-469, FTU-0527): the dispute notices say "dispute", the name on the card, not "issue".
+  ["Dispute withdrawn", "Disputa retirada"],
+  ["{name} added their side of the dispute", "{name} agregó su versión de la disputa"],
+  ["Dispute resolved", "Disputa resuelta"],
+  ['{name} withdrew the dispute on "{q}". The payment is back on its normal schedule. Next: nothing for you to do.', '{name} retiró la disputa sobre "{q}". El pago vuelve a su calendario normal. Siguiente: usted no tiene que hacer nada.'],
+  ['{name} added their side of the dispute on "{q}". Next: our team decides; nothing for you to do.', '{name} agregó su versión de la disputa sobre "{q}". Siguiente: nuestro equipo decide; usted no tiene que hacer nada.'],
+  ['{name} added their side of the dispute on "{q}". Next: read it, then mark it resolved or ask our team to step in.', '{name} agregó su versión de la disputa sobre "{q}". Siguiente: léala y luego márquela como resuelta o pida que nuestro equipo intervenga.'],
+  ['{name} marked the dispute on "{q}" resolved, and your pay is on its way to your payout account. Next: nothing for you to do; track it in Money.', '{name} marcó como resuelta la disputa sobre "{q}", y su pago va en camino a su cuenta de pagos. Siguiente: usted no tiene que hacer nada; sígalo en Dinero.'],
 ];
 
 const MONTHS: Record<string, string> = {

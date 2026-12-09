@@ -22,7 +22,7 @@
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "I came from a Facebook giveaway post. What is this site?", |         q: "Giveaway?",
  * @mutate src/pages/info/legal/CommunitySection.tsx | <strong className="font-semibold">If you do the work:</strong> | <strong className="font-semibold">Helprs:</strong>
  * @mutate src/pages/info/legal/CommunitySection.tsx | paying outside the app, and pretending to be someone else go straight to our team. | off-platform payments, and identity fraud skip the ladder and go straight to an admin.
- * @mutate src/components/marketing/FaqRow.tsx |             <AnswerText text={a} /> |             {a}
+ * @mutate src/components/marketing/FaqRow.tsx |                 <AnswerText text={part} /> |                 {part}
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

@@ -36,16 +36,16 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 // @mutate supabase/migrations/20261030015205_test_data_never_counts.sql |       OR (j.is_group_job IS TRUE AND EXISTS (\n            SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id = p.user_id)) |       OR (false AND EXISTS (\n            SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id = p.user_id))
 // @mutate supabase/migrations/20261102070622_late_cancel_notice_whole_dollars.sql |         OR (j.is_group_job IS TRUE\n            AND j.status::text IN ('completed', 'cancelled') |         OR (false\n            AND j.status::text IN ('completed', 'cancelled')
 
-// @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |          OR (j.customer_id = p_blocked AND g.helper_id = v_user) |          OR false
-// @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |     DELETE FROM public.group_job_helpers WHERE id = v_crew.slot_id; |     PERFORM 1;
-// @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |           p_violation_type            => 'cancel_with_helper',\n          p_description               => 'Removed |           p_violation_type            => 'x',\n          p_description               => 'Removed
-// @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |       ELSIF v_member_fee > 0 THEN |       ELSIF false THEN
-// @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql |        AND g.response_deadline < now()\n  LOOP |        AND false\n  LOOP
-// @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql |       DELETE FROM public.group_job_helpers WHERE id = v_slot.slot_id; |       PERFORM 1;
+// @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |          OR (j.customer_id = p_blocked AND g.helper_id = v_user) |          OR false
+// @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |     DELETE FROM public.group_job_helpers WHERE id = v_crew.slot_id; |     PERFORM 1;
+// @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |           p_violation_type            => 'cancel_with_helper',\n          p_description               => 'Removed |           p_violation_type            => 'x',\n          p_description               => 'Removed
+// @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |       ELSIF v_member_fee > 0 THEN |       ELSIF false THEN
+// @mutate supabase/migrations/20261209235900_q4_58_offer_closed_at_start.sql |        AND g.response_deadline < now()\n  LOOP |        AND false\n  LOOP
+// @mutate supabase/migrations/20261209235900_q4_58_offer_closed_at_start.sql |       DELETE FROM public.group_job_helpers WHERE id = v_slot.slot_id; |       PERFORM 1;
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |      SET response_deadline = v_crew_deadline |      SET response_deadline = NULL
 // @mutate supabase/migrations/20261005172453_crew_block_and_unanswered_spot.sql |     'proof_after_urls',\n    'response_deadline'\n  ]; |     'proof_after_urls'\n  ];
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql | v_crew_deadline := LEAST(GREATEST(LEAST(COALESCE(p_deadline, now() + interval '48 hours'), now() + interval '48 hours'), now() + interval '55 minutes'), v_cutoff); | v_crew_deadline := p_deadline;
-// @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |        WHERE r.role = 'admin'\n         AND v_new_block;\n      v_settled := v_settled \|\| jsonb_build_object('job_id', v_crew.id |        WHERE r.role = 'admin';\n      v_settled := v_settled \|\| jsonb_build_object('job_id', v_crew.id
+// @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |        WHERE r.role = 'admin'\n         AND v_new_block;\n      v_settled := v_settled \|\| jsonb_build_object('job_id', v_crew.id |        WHERE r.role = 'admin';\n      v_settled := v_settled \|\| jsonb_build_object('job_id', v_crew.id
 // @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |   IF v_row.helper_confirmed_at IS NULL THEN\n    RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',\n      HINT = 'Confirm the job before marking arrival.'; |   IF false THEN\n    RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',\n      HINT = 'Confirm the job before marking arrival.';
 // @mutate supabase/functions/auto-expire-jobs/index.ts |       .not("is_group_job", "is", true)\n      .lte("date_needed", tomorrow) |       .lte("date_needed", tomorrow)
 const root = resolve(__dirname, "../..");
@@ -215,8 +215,9 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
     // accept_group_application with the Helpr schedule lock.
     // 20261012124103 (Q1380) restates block_user_and_settle once more. 20261102131745 (Q2675/Q2692) restates it again, crew path unchanged.
     expect(EFFECTIVE.get("accept_group_application")?.file, "accept_group_application is not the newest crew-aware definition").toBe("20261103025348_crew_seat_takes_helpr_schedule_lock.sql");
-    // 20261206163412 (JOB-406) restates it with a waiver insert for a Helpr's block; crew path unchanged.
-    expect(EFFECTIVE.get("block_user_and_settle")?.file, "block_user_and_settle is not the newest crew-aware definition").toBe("20261206163412_helpr_block_waives_cancel_fee.sql");
+    // 20261206163412 (JOB-406) restated it with a waiver insert for a Helpr's block; 20261209162206 (JOB-413, Q4-70)
+    // adds the ID / frozen waivers and the 24-hour gate on the crew strike.
+    expect(EFFECTIVE.get("block_user_and_settle")?.file, "block_user_and_settle is not the newest crew-aware definition").toBe("20261209162206_q4_70_block_honours_cancel_waivers.sql");
     // 20261006022526 (the money review of Q1378) restates the sweep once more:
     // its crew pass also covers a started crew. 20261012184444 (Q1281: no
     // strike for an unanswered offer) restates it again; the crew rules hold.
@@ -224,15 +225,16 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
     // 20261104050109 (Q2331) restates it to name the Helpr in the poster's notice; the crew rules hold.
     // 20261109211412 (Part 3 F196) restates it once more, strings only; the crew rules hold.
     // 20261209120006 (FTU-0243) restates it once more, the single-offer too-late words only; the crew rules hold.
-    // 20261209200500 (JOB-181) restates it once more, the capped single-offer Helpr words only; the crew rules hold.
-    expect(EFFECTIVE.get("expire_unanswered_offers")?.file).toBe("20261209200500_q4_58_offer_closed_at_start.sql");
+    // 20261209235900 (JOB-181) restates it once more, the capped single-offer Helpr words only; the crew rules hold.
+    expect(EFFECTIVE.get("expire_unanswered_offers")?.file).toBe("20261209235900_q4_58_offer_closed_at_start.sql");
     const block = body("block_user_and_settle");
     expect(block).toMatch(/WHERE j\.is_group_job IS TRUE[\s\S]*\(j\.customer_id = v_user\s+AND g\.helper_id = p_blocked\)\s+OR \(j\.customer_id = p_blocked AND g\.helper_id = v_user\)/);
     expect(block).toMatch(/DELETE FROM public\.group_job_helpers WHERE id = v_crew\.slot_id;/);
     // The poster's strike and the by-hand fee alert (since Q1390 only for a
     // slotless legacy row; src/test/crewBlockFeeLedger.test.ts pins the
     // ledger); the member's strike mirrors helper_cancel_booking.
-    expect(block).toMatch(/v_committed := public\.crew_fee_pays_unconfirmed\(\) OR v_crew\.member_confirmed_at IS NOT NULL;/);
+    // JOB-413 (Q4-70): the same owner rule, now also minus an ID-outstanding or frozen member (poster_cancel_job's).
+    expect(block).toMatch(/v_committed := \(public\.crew_fee_pays_unconfirmed\(\) OR v_crew\.member_confirmed_at IS NOT NULL\)\s+AND NOT \(/);
     expect(block).toMatch(/p_violation_type\s+=> 'cancel_with_helper'/);
     expect(block).toMatch(/IF v_member_fee > 0 THEN[\s\S]{0,600}'Crew block: fee owed by hand'/);
     expect(block).toMatch(/v_crew\.member_confirmed_at IS NOT NULL\s+AND public\.is_late_cancellation\(true,[\s\S]*apply_job_denial_consequence\(\s*v_user, v_crew\.id/);

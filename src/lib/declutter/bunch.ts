@@ -966,7 +966,7 @@ export async function listBunch(
         if (!it.appId) onStep(it.key, { appId });
         try {
           id = choices.moveOutOn
-            ? await deps.createMoveDraft(choices.moveOutOn, place, fields)
+            ? await deps.createMoveDraft(choices.moveOutOn, place, fields, appId)
             : await deps.createDraft(fields, appId);
         } catch (err) {
           // LEAD-RESUME-REPOSTS: that id is already the seller's posted listing. Never a second copy: it leaves the list.

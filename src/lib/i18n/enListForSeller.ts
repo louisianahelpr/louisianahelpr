@@ -61,6 +61,13 @@ export const enListForSeller = {
   "lfs.ap.statementsTitle": "Before anything goes on sale",
   "lfs.ap.tickFirst": "Tick the box above to approve.",
   "lfs.ap.loadFailed": "We couldn't load listings waiting for you.",
+  "lfs.moreDetails": "More details",
+  "lfs.miss.photo": "Add a photo to save.",
+  "lfs.miss.title": "Add a title to save.",
+  "lfs.miss.price": "Add a price of at least $1 to save.",
+  "lfs.miss.area": "Add the neighborhood or town to save.",
+  "lfs.deleteQ": "Delete this listing?",
+  "lfs.deleteBody": "Its photos are deleted too.",
 } as const;
 
 addEnglish(enListForSeller);

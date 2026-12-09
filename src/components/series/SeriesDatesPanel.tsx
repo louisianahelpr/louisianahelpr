@@ -23,6 +23,8 @@ import {
 import { unwrap } from "@/lib/supabaseResult";
 import { todayYmd } from "@/lib/jobDate";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
+import { seriesDateBack } from "@/lib/crewMoneyCopy";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Visit dates of a recurring series, per date (docs/OPEN.md Q407 (5), (6) and
@@ -68,7 +70,8 @@ export function SeriesDatesPanel({
   /** A3-44: the job page leads the panel with the series' next step (the cards have their own next-step line). */
   nextStep?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  // null = the viewer has not toggled it: closed, except for a Helpr who must pick their dates (JOB-524, below).
+  const [openChoice, setOpen] = useState<boolean | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [confirmGiveUp, setConfirmGiveUp] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -87,7 +90,7 @@ export function SeriesDatesPanel({
 
   const { data: applicants } = useQuery({
     queryKey: ["series-applicants", jobId],
-    enabled: isPoster && open,
+    enabled: isPoster && openChoice === true,
     staleTime: 60_000,
     queryFn: async () => {
       const data = unwrap(
@@ -119,6 +122,12 @@ export function SeriesDatesPanel({
   const held = view.dates.filter((d) => d.state === "mine" || d.state === "taken").length;
 
   if (!isPoster && mine.length === 0 && takeable.length === 0) return null;
+
+  // JOB-524 (audit 12-03): the first Helpr on a split series holds no date until they pick, and a date never picked is
+  // never booked. Their card said only "Visit dates · 0 yours · 11 open", folded: open it and say the step.
+  const mustPick = !isPoster && view.offered && mine.length === 0 && takeable.length > 0;
+  const open = openChoice ?? mustPick;
+  const pickLine = wordInLang("jw.seriesPickYourDates", `Pick your visit dates · ${takeable.length} open`, { n: takeable.length });
 
   const refresh = async () => {
     setPicked([]);
@@ -157,7 +166,9 @@ export function SeriesDatesPanel({
       : `${mine.length} yours${takeable.length ? ` · ${takeable.length} open` : ""}`;
 
   // A3-44 (audit 11-01): on the job page, the open dates are a next step for both sides.
-  const step: NextStepValue | null = !nextStep
+  const step: NextStepValue | null = mustPick
+    ? { who: "you", text: wordInLang("jw.seriesPickStep", "Pick the dates you'll take"), by: wordInLang("jw.seriesOpenCount", `${takeable.length} open`, { n: takeable.length }) }
+    : !nextStep
     ? null
     : isPoster
       ? (allOpen > 0 ? { who: "you", text: "Find a Helpr for the open visits", by: `${allOpen} still need${allOpen === 1 ? "s" : ""} a Helpr` } : null)
@@ -166,7 +177,8 @@ export function SeriesDatesPanel({
   // Board 118 (restyle only, owner 2026-10-21): each visit is a row, the day in bold and its real state
   // under it, in sentence case. Only the states the series read has (no "Done · paid", no Skip/Pause).
   const stateWords = (d: SeriesDate) =>
-    d.state === "mine" ? (d.booked ? "Yours · booked" : "Yours") : d.state === "taken" ? "Has a Helpr" : d.state === "released" ? "Opened up" : "Open";
+    // JOB-521: a Helpr's unbooked date says when it books (charge-recurring-visits' FUND_LEAD_DAYS = 3), not "Yours".
+    d.state === "mine" ? (d.booked ? "Yours · booked" : wordInLang("jw.seriesYoursBooks", "Yours · books 3 days ahead")) : d.state === "taken" ? "Has a Helpr" : d.state === "released" ? "Opened up" : "Open";
   const row = (d: SeriesDate, selectable: boolean) => (
     <li key={d.date} className="flex items-center gap-2 min-h-[52px] border-b border-border last:border-b-0">
       {selectable ? (
@@ -202,20 +214,26 @@ export function SeriesDatesPanel({
         aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
-          setOpen((o) => !o);
+          setOpen(!open);
         }}
       >
         <CalendarDays className="w-3.5 h-3.5 shrink-0" aria-hidden />
-        <span className="truncate flex-1 min-w-0" title={`Visit dates · ${summary}`}>Visit dates · {summary}</span>
+        {mustPick ? (
+          <span className="truncate flex-1 min-w-0" title={pickLine}>{pickLine}</span>
+        ) : (
+          <span className="truncate flex-1 min-w-0" title={`Visit dates · ${summary}`}>Visit dates · {summary}</span>
+        )}
         <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </ListRow>
 
       {open && (
         <div className="px-3 pb-3 space-y-3" onClick={(e) => e.stopPropagation()}>
-          <p className="text-ds-11 text-muted-foreground leading-snug">
-            {splitOk
-              ? "Different Helprs can take different dates. A date nobody takes isn't charged, or most of it comes back to your card if it was already paid."
-              : "One Helpr for every visit. A date nobody takes isn't charged, or most of it comes back to your card if it was already paid."}
+          {/* JOB-521 (audit 12-03): the money line is the poster's ("comes back to your card"); a Helpr pays nothing and
+              reads their own rule instead. JOB-511: the poster's sentence is the shared SERIES_DATE_BACK. */}
+          <p className="text-ds-11 text-muted-foreground leading-snug" data-series-rule="">
+            {isPoster
+              ? `${splitOk ? "Different Helprs can take different dates." : "One Helpr for every visit."} ${seriesDateBack()}`
+              : wordInLang("jw.seriesHelprRule", "These are the visit dates on this series. You can give up a date you can't make. Giving one up within 24 hours of its start counts as a reliability strike.")}
           </p>
 
           {!isPoster && mine.length > 0 && (

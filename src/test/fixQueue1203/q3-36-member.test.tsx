@@ -56,7 +56,7 @@ vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonner
 import AccountBanned from "@/pages/auth/AccountBanned";
 import StrikeBanner from "@/components/StrikeBanner";
 
-const STILL_LOOKING = "Our team is still looking at your account. We'll message you when it's decided.";
+const STILL_LOOKING = "Our team is still looking at your account. We’ll message you when it’s decided.";
 // /account-banned draws the open-review line from accountBanned/banHistory (FTU-1632), with no "by <date>".
 const REVIEW_NO_DATE = "Our team is reviewing your account. This can end in a permanent ban. If you think this is a mistake, contact support now.";
 
@@ -120,7 +120,7 @@ describe("FTU-1633 a held member sees no moving date", () => {
     rpcMock.mockResolvedValue({ data: false, error: null });
     renderBanner();
     await waitFor(() => expect(rpcMock).toHaveBeenCalled());
-    expect(document.querySelector(".strike-banner")?.textContent).toMatch(/until .+You cannot post or accept jobs\./);
+    expect(document.querySelector(".strike-banner")?.textContent).toMatch(/until .+You can’t use your account until then\./);
   });
 
   it("FTU-1633: nobody but a temp-banned member is asked (no extra request on every page)", async () => {

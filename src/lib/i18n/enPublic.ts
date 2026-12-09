@@ -406,6 +406,8 @@ export const enPublic = {
   "pub.offerBanner.body": "They'll have {window} to accept before this job opens to all Helprs.",
   "pub.offerBanner.cancel": "Stop offering this job to {name}",
   "pub.offerBanner.firstLook": "First look for",
+  // JOB-012 (fix queue 1203): the guest save button.
+  "pub.job.saveGuest": "Save this job. You'll sign up to keep it.",
 } as const;
 
 addEnglish(enPublic);

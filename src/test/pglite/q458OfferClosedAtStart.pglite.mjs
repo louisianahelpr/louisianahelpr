@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261209200500_q4_58_offer_closed_at_start (fix queue 1203 Q4-58, JOB-181): an offer whose
+ * PGlite proof for 20261209235900_q4_58_offer_closed_at_start (fix queue 1203 Q4-58, JOB-181): an offer whose
  * answer-by ran to the job's start tells the Helpr the offer closed, never that the job "went back to everyone".
  *
  *   node src/test/pglite/q458OfferClosedAtStart.pglite.mjs                    # AFTER: migration applied 3x
@@ -19,7 +19,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const read = (rel) => readFileSync(new URL(rel, import.meta.url).pathname, "utf8");
 const MIGDIR = "../../../supabase/migrations/";
-const NEW = read(`${MIGDIR}20261209200500_q4_58_offer_closed_at_start.sql`);
+const NEW = read(`${MIGDIR}20261209235900_q4_58_offer_closed_at_start.sql`);
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the previous definition (expect FAILs)`);
 

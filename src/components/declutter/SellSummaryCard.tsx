@@ -100,7 +100,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   priceExtras: ReactNode;
   problems?: Partial<Record<SummaryField, ReactNode>>;
 }) {
-  const { form, set, ai, hintAt, priceCents, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown } = s;
+  const { form, set, ai, hintAt, priceCents, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown } = s;
   useLanguage();
   const busy = ai.state.status === "busy";
   const toggle = (f: SummaryField) => setOpen((o) => (o === f ? null : f));
@@ -171,11 +171,12 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
         </Row>
         {/* Owner 11-08: "Open to trades?", one compact row below Condition (priced listings only). */}
         <SellTradesRow s={s} />
-        {/* Not one of the owner's six: asked only when the photo tool didn't answer it (and while it is writing, never guessed).
-            Audit 12-1 #34: the seller's own pick keeps the row, showing the size and letting them change it (it vanished). */}
-        {!busy && (sizePicked || !sizeKnown) && (
-          <Row {...row("size")} title={t("sell.size")} value={sizePicked && SIZE_LABEL[form.deliverySize] ? t(`decl.size.${form.deliverySize}`) : ""} empty={!sizePicked}>
-            <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={sizePicked ? form.deliverySize : ""} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
+        {/* Not one of the owner's six, so it never blocks Post (DEC-313). Hidden while the photo tool is writing.
+            DEC-321 / FTU-1769: the size is always in sight, since it sets the delivery price. Until the seller picks
+            one it is our guess (the photo tool's answer, or the category's) and says so. */}
+        {!busy && (
+          <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL[form.deliverySize] ? `${t(`decl.size.${form.deliverySize}`)}${sizePicked ? "" : t("sf.sizeGuess")}` : ""} empty={false}>
+            <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={form.deliverySize} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
           </Row>
         )}
         <Row {...row("description")} title={t("sell.detailsOptional")} value={form.description.trim()} empty={!form.description.trim()}>

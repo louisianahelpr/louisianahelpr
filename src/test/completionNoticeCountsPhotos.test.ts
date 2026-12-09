@@ -8,9 +8,9 @@
  * (A3-36, 20261102043115). Behaviour, 3x replay and the red check:
  * src/test/pglite/noticeCountsTheAfterPhotos.pglite.mjs.
  *
- * @mutate supabase/migrations/20261203233936_arrival_notice_says_when_the_poster_must_confirm.sql | WHERE COALESCE(btrim(p.path), '') <> ''); | WHERE false);
- * @mutate supabase/migrations/20261203233936_arrival_notice_says_when_the_poster_must_confirm.sql |   v_helper_name := COALESCE(v_helper_name, 'Your Helpr'); |
- * @mutate supabase/migrations/20261203233936_arrival_notice_says_when_the_poster_must_confirm.sql | '. Next: review them and approve by ' \|\| v_approve_by | '. Next: check the work and approve by ' \|\| v_approve_by
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql | WHERE COALESCE(btrim(p.path), '') <> ''); | WHERE false);
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |   v_helper_name := COALESCE(v_helper_name, 'Your Helpr'); |
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql | '. Next: review them and approve by ' \|\| v_approve_by | '. Next: check the work and approve by ' \|\| v_approve_by
  */
 import { describe, it, expect } from "vitest";
 import { join } from "node:path";

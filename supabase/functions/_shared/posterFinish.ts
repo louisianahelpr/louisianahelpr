@@ -15,6 +15,14 @@ import { jobLocalStartMs } from "./cancellationFee.ts";
 /** The button's name and the confirm's commit (F33: "release", never "pay": the poster already paid). */
 export const POSTER_FINISH_LABEL = "Mark done and release";
 
+/**
+ * JOB-288 (deep audit 12-03): a poster's plain Approve (release with no posterFinishes) before the Helpr marked the job
+ * done. It used to stamp poster_completed_at with no gate, and auto-release-payment then paid it 24 hours later with no
+ * arrival, no photos and before the job's day. The poster's way to finish a job the Helpr never marked done is
+ * "Mark done and release" (posterFinishes), which has its own rule.
+ */
+export const POSTER_RELEASE_BEFORE_HELPR_DONE = `Your Helpr hasn't marked it done yet. Once the job's day has started, you can use ${POSTER_FINISH_LABEL}.`;
+
 /** Plain words for each refusal code poster_finish_job_refusal returns. */
 export function posterFinishRefusalMessage(code: string): string {
   switch (code) {

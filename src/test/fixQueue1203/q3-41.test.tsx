@@ -12,7 +12,7 @@
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (opts.emails) out.push("emails"); |
  * @mutate src/pages/home/homeDashboard/emailsOptIn.ts | .update({ marketing_consent: true }) | .update({})
  * @mutate src/pages/home/HomeDashboard.tsx | emailsOff={!!profile && profile.marketing_consent !== true} |
- * @mutate src/pages/home/homeDashboard/emailsOptIn.ts | export const EMAILS_ON_PATCH = { email_promotions: true, email_enabled: true } as const; | export const EMAILS_ON_PATCH = {} as const;
+ * @mutate src/pages/home/homeDashboard/emailsOptIn.ts | const EMAILS_ON_PATCH = { email_promotions: true, email_enabled: true } as const; | const EMAILS_ON_PATCH = {} as const;
  * @mutate src/pages/home/homeDashboard/emailsOptIn.ts |   if (!prefs.data \|\| prefs.data.length === 0) throw new Error("emails_opt_in_prefs_not_saved"); |
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |     setApplyMessage(saved \|\| template \|\| ""); |     if (!applyMessage) setApplyMessage(saved \|\| template \|\| "");
  *

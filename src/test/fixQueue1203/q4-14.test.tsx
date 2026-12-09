@@ -287,7 +287,9 @@ describe("Q4-14 admin", () => {
 
     const you = src("src/components/profile/profileLanding/YouMenu.tsx");
     expect(you).toContain("adminBadge={isAdmin ? <YouAdminCount /> : null}");
-    expect(you).toContain("<YouAdminCountPill count={adminPendingTotal(useAdminPendingCounts(true).data)} />");
+    // Land #5223 (Q178): the count itself loads for an admin only, from its own chunk.
+    expect(you).toContain('const YouAdminCountLazy = optionalLazy(() => import("./YouAdminCount"), "YouAdminCount");');
+    expect(src("src/components/profile/profileLanding/YouAdminCount.tsx")).toContain("<YouAdminCountPill count={adminPendingTotal(useAdminPendingCounts(true).data)} />");
     expect(you).toContain("{row.key === ADMIN_ROW.key && adminBadge}");
     const bar = src("src/components/admin/AdminTopBar.tsx");
     expect(bar).toContain("const adminTotal = adminPendingTotal(useAdminPendingCounts(true).data);");

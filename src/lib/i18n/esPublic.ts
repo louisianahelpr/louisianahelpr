@@ -361,4 +361,6 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.offerBanner.body": "Tiene {window} para aceptar antes de que el trabajo se abra para todos los Helprs.",
   "pub.offerBanner.cancel": "Dejar de ofrecerle este trabajo a {name}",
   "pub.offerBanner.firstLook": "Lo ve primero por",
+  // JOB-012 (fix queue 1203): the guest save button.
+  "pub.job.saveGuest": "Guarde este trabajo. Se registra para no perderlo.",
 };

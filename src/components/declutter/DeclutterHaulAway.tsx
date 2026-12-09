@@ -9,7 +9,7 @@
 import { Link } from "react-router-dom";
 import { Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { daysUntil, haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
+import { daysUntil, haulAwayPostJobPath, haulJobLead } from "@/lib/declutter/haulAwayLink";
 import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
 import { DonatePicker, DonationReceipts } from "./DeclutterDonate";
 import { t } from "@/lib/i18n/language";
@@ -93,23 +93,32 @@ export function HaulAwayCard({ group, pausedCount = 0 }: { group: HaulAwayRow[];
 /** The buttons an unpaid haul-away adds to its listing's action row: finish booking, or put it back on sale (spec step 1). */
 export function HaulAwayItemActions({
   row,
+  rows,
+  shown,
   onFinishBooking,
   onPutBack,
   pending,
 }: {
   row: HaulAwayRow | undefined;
+  /** DEC-541: every haul-away row, so one unpaid job's items show its buttons once (on its first row). */
+  rows?: readonly HaulAwayRow[];
+  /** DEC-541: the listings on screen, so the job's buttons sit on a row the seller can see (a search can hide some). */
+  shown?: readonly { id: string }[];
   onFinishBooking: (row: HaulAwayRow) => void;
   onPutBack: (row: HaulAwayRow) => void;
   pending: boolean;
 }) {
   if (row?.state !== "unpaid") return null;
+  const job = haulJobLead(row, rows, shown && new Set(shown.map((i) => i.id)));
+  if (!job.lead) return <p className="text-ds-13 text-muted-foreground" data-haul-part-of="">{t("dsl.haul.partOf", { n: job.n })}</p>;
   return (
     <>
       <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => onFinishBooking(row)}>
         {t("dsl.haul.finish")}
       </Button>
       <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => onPutBack(row)}>
-        {t("dsl.haul.putBack")}
+        {/* DEC-541: Put back acts on this item only, so a job with more items says so. */}
+        {job.n > 1 ? t("dsl.haul.putBackOne") : t("dsl.haul.putBack")}
       </Button>
     </>
   );

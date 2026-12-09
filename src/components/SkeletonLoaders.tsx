@@ -69,7 +69,7 @@ export const DashboardSkeleton = () => (
     {/* FTU-1614: the loaded feed is flat, full-width JobCard rows with a hairline under each, and guests already get
         those row bones (GuestBrowseSkeleton). Members got four hand-sized rounded boxes, so the list jumped when it
         landed. The same row bones now, their geometry taken from components/job/cardGeometry. */}
-    <div aria-hidden>
+    <div aria-hidden className="space-y-list">
       {[0, 1, 2, 3].map((i) => (
         <JobCardSkeleton key={i} />
       ))}

@@ -19,12 +19,21 @@ export function movingDayPostJobPath(moveOutYmd: string | null): string {
 /** public.jobs caps a title at 32 characters (Q782). */
 const MOVING_DAY_TITLE = "Help on moving day";
 
+/**
+ * DEC-543: the three questions were empty line ends, so Continue went on with all three blank and a Helpr got no
+ * answers. Each is a [placeholder] now, as Sell-for-me's are (POST-H15): Post a Job's details step refuses one left as
+ * it is (detailsBlocker's "Replace the [placeholders] to continue") and selects it so typing replaces it.
+ */
+const MOVING_DAY_BLANKS = [
+  { key: "what", label: "What needs moving", placeholder: "[rooms or big pieces]" },
+  { key: "stairs", label: "Stairs or an elevator", placeholder: "[stairs, elevator or neither]" },
+  { key: "truck", label: "Truck needed", placeholder: "[yes or no]" },
+] as const;
+
 const MOVING_DAY_DESCRIPTION = [
   "I'm moving out and need a hand on moving day.",
   "",
-  "What needs moving (rooms or big pieces): ",
-  "Stairs or an elevator: ",
-  "Truck needed (yes or no): ",
+  ...MOVING_DAY_BLANKS.map((b) => `${b.label}: ${b.placeholder}`),
 ].join("\n");
 
 export interface MovingDayPrefill {

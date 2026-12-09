@@ -13,7 +13,7 @@
  * @mutate src/lib/declutter/declutterTodos.ts |     const returning = r.status === "returning"; |     const returning = false;
  * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql |        AND (o.stripe_payment_intent_id IS NOT NULL OR o.status <> 'expired') |        AND o.stripe_payment_intent_id IS NOT NULL
  * @mutate supabase/migrations/20261209190100_declutter_selling_home_keeps_refunds_and_nudge_rules.sql |                  greatest(0, o2.items_cents - least(COALESCE(p.refunded_cents, 0), o2.items_cents)) AS earned, |                  o2.items_cents - o2.bundle_discount_cents AS earned,
- * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql |     CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, |     'A problem was reported on your sale',
+ * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |     CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, |     'A problem was reported on your sale',
  * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |         PERFORM public.declutter_notice_ref(CASE WHEN r.step = 'no_show_answer' THEN r.order_id ELSE r.ref_id END); |         NULL;
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Return closes soon", "La devolución cierra pronto"], |   ["Return closes later", "La devolución cierra pronto"],
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda mañana | 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda hoy
@@ -157,6 +157,8 @@ describe("Q4-46 to-dos", () => {
   });
 });
 
+const Q455 = "20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql";
+
 describe("Q4-46 SQL: the newest definitions", () => {
   const FIX = "20261209171446_q4_46_declutter_refund_reads_and_notices.sql";
   const REM = "20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql";
@@ -186,7 +188,7 @@ describe("Q4-46 SQL: the newest definitions", () => {
   });
 
   it("DEC-256: the problem notice names the recipient's side and asks them to add theirs", () => {
-    expect(defs.get("declutter_report_problem")?.file).toBe(FIX);
+    expect(defs.get("declutter_report_problem")?.file).toBe(Q455); // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
     const f = def("declutter_report_problem");
     expect(f).toContain("'A problem was reported on your purchase'");
     expect(f).toContain("Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.");
@@ -215,7 +217,7 @@ describe("Q4-46 SQL: the newest definitions", () => {
 
 describe("Q4-46 server notices in Spanish", () => {
   const REM = "20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql";
-  const FIX = "20261209171446_q4_46_declutter_refund_reads_and_notices.sql";
+  // The member notice's words are Q4-46's; Q4-55 (Q455) restated the function for the admin's safety notice only.
   const tail = "Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.";
   const tailEs = "Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.";
 
@@ -259,7 +261,7 @@ describe("Q4-46 server notices in Spanish", () => {
 
   it("DEC-256: the problem notice's titles and both sides' bodies read in Spanish, for every item wording", () => {
     const f = def("declutter_report_problem");
-    expect(defs.get("declutter_report_problem")?.file).toBe(FIX);
+    expect(defs.get("declutter_report_problem")?.file).toBe(Q455); // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
     expect(f).toContain(`'The %s reported a problem with %s. ${tail}'`);
     expect(noticeInSpanish("A problem was reported on your sale")).toBe("Se reportó un problema con su venta");
     expect(noticeInSpanish("A problem was reported on your purchase")).toBe("Se reportó un problema con su compra");

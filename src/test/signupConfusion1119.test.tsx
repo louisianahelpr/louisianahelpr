@@ -23,7 +23,7 @@
  * @mutate src/pages/auth/signup/SignupStep1.tsx | <div className="w-full mt-3"><AuthModeTabs active="signup" loginHref={loginHref} email={email} /></div> | <div className="w-full mt-3" />
  * @mutate src/pages/auth/signup/SignupStep1.tsx |   const loginHref = pendingRedirect ? loginUrlFor(pendingRedirect) : "/login"; |   const loginHref = "/login";
  * @mutate src/pages/auth/ForgotPassword.tsx |               <Link to="/signup" state={{ email: email.trim() }} | <Link to="/login" state={{ email: email.trim() }}
- * @mutate src/components/Navbar.tsx |                 to="/signup" |                 to="/login"
+ * @mutate src/components/Navbar.tsx |                 to={guestBack ? signupUrlFor(guestBack) : "/signup"} |                 to="/login"
  * @mutate src/components/mobileNav/GateSheet.tsx |               navigate(signupUrlFor(here)); |               navigate("/login");
  */
 import { readFileSync } from "node:fs";
@@ -191,7 +191,8 @@ describe("CLASS: a join / sign up / create account / get started control never r
     const join = nav.indexOf('wordInLang("g.joinFree"');
     expect(join).toBeGreaterThan(0);
     const linkOpen = nav.lastIndexOf("<Link", join);
-    expect(nav.slice(linkOpen, join)).toMatch(/to="\/signup"/);
+    // FTU-0146: Join carries the guest's page via signupUrlFor, which only ever returns a /signup URL.
+    expect(nav.slice(linkOpen, join)).toContain('to={guestBack ? signupUrlFor(guestBack) : "/signup"}');
     const gate = blankComments(readFileSync("src/components/mobileNav/GateSheet.tsx", "utf8"));
     const create = gate.indexOf("Create free account");
     // FTU-0163: the gate now keeps the guest's page via signupUrlFor, which only ever returns a /signup URL.

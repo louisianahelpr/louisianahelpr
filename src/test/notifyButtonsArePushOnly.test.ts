@@ -32,7 +32,10 @@ import { join } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 import { trackedFiles } from "./helpers/trackedFiles";
 import { NOTIFY_PREF_PATCH } from "@/lib/notifyWhenWorkLands";
-import { NOTIFY_SIGNUP_URL, NOTIFY_SIGNUP_SUBTITLE, notifySignupSubtitle } from "@/lib/jobIntent";
+import { NOTIFY_SIGNUP_URL, notifySignupSubtitle } from "@/lib/jobIntent";
+import { enSignupWhy } from "@/lib/i18n/enSignupWhy";
+
+const NOTIFY_SIGNUP_SUBTITLE = enSignupWhy["signup.notifySubtitle"];
 
 const ROOT = process.cwd();
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");

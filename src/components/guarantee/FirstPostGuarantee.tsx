@@ -9,5 +9,6 @@ import { GuaranteePromise } from "./GuaranteePromise";
  */
 export function FirstPostGuarantee({ oneHelpr, firstPost }: { oneHelpr: boolean; firstPost: boolean }) {
   if (!oneHelpr || !firstPost) return null;
-  return <GuaranteePromise />;
+  // Only on Review: the hold is said once there, by the pay card or the line under the button (FTU-0286 / JOB-114).
+  return <GuaranteePromise hideHeldLine />;
 }

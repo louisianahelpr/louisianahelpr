@@ -19,6 +19,7 @@ import { guestFactLabel, guestJobFacts, type GuestJob } from "@/components/dashb
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ShareJobButton } from "@/components/jobs/ShareJobButton";
 import { getCity } from "@/lib/locationUtils";
+import { GuestSaveJobButton } from "@/components/dashboard/GuestSaveJobButton";
 
 export function GuestJobPage({ job, onSignUp, onBrowse }: {
   job: GuestJob;
@@ -66,9 +67,13 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
         </section>
       )}
       <div className="space-y-2">
-        <Button type="button" className="w-full" data-guest-sign-up="" onClick={() => onSignUp(job.id)}>
-          {wordInLang("pub.job.signUpApply", "Sign up to apply")}
-        </Button>
+        {/* JOB-012: the guest's save beside Sign up to apply. */}
+        <div className="flex items-center gap-2">
+          <GuestSaveJobButton jobId={job.id} />
+          <Button type="button" className="flex-1" data-guest-sign-up="" onClick={() => onSignUp(job.id)}>
+            {wordInLang("pub.job.signUpApply", "Sign up to apply")}
+          </Button>
+        </div>
         {/* FTU-0142: what applying means and how pay works, in the landing's own words (HowItWorksSection "I want to
             work"), plus a way in for someone who wants help like this. */}
         <ol data-guest-job-how="" className="space-y-1 pt-1 text-ds-14 text-muted-foreground">

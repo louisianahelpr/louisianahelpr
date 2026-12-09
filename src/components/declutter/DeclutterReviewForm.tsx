@@ -47,7 +47,7 @@ import "@/lib/i18n/enDeclReview";
  * the refund ask is still open; at 1 or 2 stars it points to the refund first. DEC-496: a "You have a new review"
  * notice links here with &review=1, which opens the sheet.
  */
-const REVIEW_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+export const REVIEW_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 const dayWords = (iso: string) =>
   new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
 /** The notice's link (DEC-496): /declutter?tab=...&order=<this order>&review=1. */

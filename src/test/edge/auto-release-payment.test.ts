@@ -159,11 +159,12 @@ function seedDueJob(s: SupabaseScenario, jobOverrides: Record<string, unknown> =
         budget: 200,
         platform_fee_amount: 16,
         urgent_fee: 0,
-        // The poster APPROVED 26 hours ago and the Helpr never confirmed: the one road on which this cron
-        // still completes and schedules a payout (owner 2026-10-23). An unapproved job is escalated instead
-        // (the "nothing is paid without the poster's approval" block below).
+        // The Helpr marked done and the poster APPROVED 26 hours ago: the one road on which this cron still
+        // completes and schedules a payout (owner 2026-10-23). An unapproved job is escalated instead (the
+        // "nothing is paid without the poster's approval" block below); an approval with no Helpr done is never
+        // paid here (JOB-288, fix queue Q4-67).
         poster_completed_at: new Date(Date.now() - 26 * 3600 * 1000).toISOString(),
-        helper_completed_at: null,
+        helper_completed_at: new Date(Date.now() - 30 * 3600 * 1000).toISOString(),
         stripe_session_id: "cs_1",
         stripe_payment_intent_id: "pi_1",
         status: "in_progress",
@@ -787,7 +788,7 @@ describe("auto-release-payment edge function", () => {
    * and paid here. Now it is escalated: one job_approval_escalations row, the poster, the Helpr and every
    * admin told, the escrow untouched.
    */
-  // @mutate supabase/functions/auto-release-payment/index.ts | if (j.poster_completed_at \|\| instantIds.has(j.id)) approvedJobs.push(j); | if (true) approvedJobs.push(j);
+  // @mutate supabase/functions/auto-release-payment/index.ts | if ((j.poster_completed_at && j.helper_completed_at) \|\| instantIds.has(j.id)) approvedJobs.push(j); | if (true) approvedJobs.push(j);
   describe("nothing is paid without the poster's approval", () => {
     const seedUnapproved = () => {
       seedDueJob(scenario, { poster_completed_at: null, helper_completed_at: new Date(Date.now() - 25 * 3600 * 1000).toISOString() });

@@ -42,7 +42,8 @@ describe("the poster's crew roster offers Confirm work", () => {
   it("on a member who marked their part done; asks first; confirms through the RPC and names the pay day", async () => {
     rpc.mockResolvedValueOnce({ data: { helper_id: "m1", approved_at: "2032-10-30T18:00:00Z", payout_due_at: "2032-11-02T18:00:00Z" }, error: null });
     roster();
-    expect(document.body.textContent).toContain("tap Confirm work and they're paid on their own 3 days later.");
+    // JOB-512 (Q4-74): the numbered steps say the same rule.
+    expect(document.body.textContent).toContain("check it and tap Confirm work. They're paid 3 days later.");
     fireEvent.click(chip()!);
     expect(rpc).not.toHaveBeenCalled();
     fireEvent.click(await screen.findByRole("button", { name: /^confirm work$/i }));

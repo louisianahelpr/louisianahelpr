@@ -22,6 +22,7 @@ import { HelperTrackerPanel } from "./HelperTrackerPanel";
 import type { TrackingData } from "@/components/JobTracking";
 import DeadlineCountdown from "@/components/job-card/DeadlineCountdown";
 import { helperDisputeCopy } from "./helperDisputeCopy";
+import { useHelperEscalateDispute } from "./useHelperEscalateDispute";
 import { disputeSupportSubject } from "@/lib/supportSubject";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
 
@@ -71,6 +72,8 @@ export function DisputedSection({
     (job.proof_before_urls?.length ?? 0) > 0 && (job.proof_after_urls?.length ?? 0) > 0;
   const [withdrawConfirmOpen, setWithdrawConfirmOpen] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
+  // JOB-470: the Helpr's own "Ask support to decide" (rpc_escalate_dispute allows either party).
+  const escalate = useHelperEscalateDispute(app.job_id, disputeStatus, onRefresh);
 
   // The helper's only non-admin exit from a dispute they raised. Mirrors the
   // poster's Resolve & Pay handler (PostedJobActions) minus the money: a
@@ -393,7 +396,7 @@ export function DisputedSection({
           open={withdrawConfirmOpen}
           onOpenChange={setWithdrawConfirmOpen}
           title="Withdraw this dispute?"
-          description="The job goes back to where it was before you filed, and the payment comes off hold and returns to its normal schedule. You can file again if the issue isn't actually settled."
+          description="The job goes back to where it was before you filed, and the payment comes off hold and returns to its normal schedule. You can file again if it isn't actually settled."
           callout={{ icon: AlertTriangle, text: "Only withdraw if you and the person who posted this job have sorted it out." }}
           primaryLabel="Withdraw dispute"
           /* `bark`, not `sienna`: sienna is reserved for the genuinely
@@ -406,6 +409,7 @@ export function DisputedSection({
           secondaryLabel="Keep It Open"
         />
   ) : null;
+  const allDialogs = <>{dialogs}{escalate.dialog}</>;
 
   /* No hardcoded "within 72 hours" policy line — the DeadlineCountdown in the
      header renders the job's ACTUAL dispute_deadline and its caption already
@@ -437,7 +441,17 @@ export function DisputedSection({
      beside `More` and the primary, so `Message` is now inside `More` there
      rather than in the row. It is one tap away and it is LABELLED, which is
      more than it was when the row kept it and stripped its label. */
+  // JOB-470: the escape slot leads with Ask support to decide while the dispute is open; Helpr support follows Message.
   const actions = [
+        escalate.chip,
+        <JobActionChip
+          key="message"
+          icon={MessageSquare}
+          label={wordInLang("jw.message", "Message")}
+          ariaLabel={wordInLang("jw.messageThem", "Message them")}
+          tone="message"
+          onClick={() => navigate(job.customer_id ? `/messages?jobId=${app.job_id}&userId=${job.customer_id}` : "/messages")}
+        />,
         <JobActionChip
           key="admin"
           icon={LifeBuoy}
@@ -450,14 +464,6 @@ export function DisputedSection({
              short id on the end lets support find the row. (Was the bare UUID,
              which the person could not recognise and 375 clipped mid-token.) */
           onClick={() => navigate(`/support?topic=report&subject=${encodeURIComponent(disputeSupportSubject({ id: app.job_id, title: job.title }))}`)}
-        />,
-        <JobActionChip
-          key="message"
-          icon={MessageSquare}
-          label={wordInLang("jw.message", "Message")}
-          ariaLabel={wordInLang("jw.messageThem", "Message them")}
-          tone="message"
-          onClick={() => navigate(job.customer_id ? `/messages?jobId=${app.job_id}&userId=${job.customer_id}` : "/messages")}
         />,
         <JobActionChip
           key="timeline"
@@ -491,7 +497,7 @@ export function DisputedSection({
       notice={body}
       primary={primary}
       actions={actions}
-      dialogs={dialogs}
+      dialogs={allDialogs}
     />
   );
 }

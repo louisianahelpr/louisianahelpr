@@ -1,6 +1,5 @@
 import { safeStorage, trackKey } from "@/lib/safeStorage";
 import { safeInternalRedirect } from "@/lib/authRedirects";
-import { enCore } from "@/lib/i18n/enCore";
 import { t } from "@/lib/i18n/language";
 import { SAVE_ITEM_REASON } from "@/lib/declutter/guestSave";
 
@@ -186,21 +185,16 @@ export function guestReturnPath(pathname: string, search: string): string | null
 // subtitle's "Sign up to get notified" is true once they're in.
 export const NOTIFY_SIGNUP_URL = `${signupUrlFor("/jobs?notify=1")}&reason=notify`;
 
-/** The line Signup step 1 shows when the visitor arrived from that button. */
-/** English, for tests and comparisons; the screen shows notifySignupSubtitle() in the member's language. */
-export const NOTIFY_SIGNUP_SUBTITLE = enCore["signup.notifySubtitle"];
-
-/** Signup's step-1 subtitle for a `reason` query value (undefined = none). */
+/**
+ * Signup's step-1 subtitle for a `reason` query value (undefined = none). The words (enSignupWhy.ts) ride with Signup,
+ * which imports them: this file sits on Home's first load, and in enCore they were on every page's (land #5223, Q178).
+ */
 export function notifySignupSubtitle(reason: string | null | undefined): string | undefined {
   return reason === "notify" ? t("signup.notifySubtitle") : undefined;
 }
 
-/** English, for tests: Signup's line for a guest who came from a Declutter item (AUD31-69). */
-export const ITEM_SIGNUP_SUBTITLE = enCore["signup.itemSubtitle"];
-
-/** Signup's ?reason= for a guest who pressed a Declutter card's heart (F052), and its line in English, for tests. */
+/** Signup's ?reason= for a guest who pressed a Declutter card's heart (F052). */
 export { SAVE_ITEM_REASON };
-export const SAVE_ITEM_SIGNUP_SUBTITLE = enCore["signup.saveItemSubtitle"];
 
 /**
  * Signup's step-1 subtitle: the notify line, or (AUD31-69, Guests on Declutter) for a guest who pressed Sign up on a

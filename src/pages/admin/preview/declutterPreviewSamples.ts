@@ -173,11 +173,13 @@ export function declutterPreviewSample(stage: DeclutterPreviewStage, side: Declu
     delivery_task_id: null, source: "buy", closed_at: null, ...over,
   });
   const paid = (h: Handover, over: Partial<CartLine> = {}) => line({ handover: h, ...over });
+  const otherFirst = side === "seller" ? "Dana" : "Marie";
   const base: DeclutterPreviewSample = {
     stage, side, userId, cart: [], offers: [], items: side === "seller" ? [item(sellerId, now, { status: "sold" })] : [],
     bookings: [], handovers: {}, problems: [], paidCents: [{ order_id: ORDER_ID, paid_cents: 4270 }], haulAway: [], donations: [],
-    profiles: [{ id: OTHER, first_name: side === "seller" ? "Dana" : "Marie", last_name: "Sample", avatar_url: null }],
-    reads: baseReads(now), tables: baseTables(buyerId, sellerId, now),
+    profiles: [{ id: OTHER, first_name: otherFirst, last_name: "Sample", avatar_url: null }],
+    // DEC-172 (20261208010200): the order card names the other party through declutter_order_other_first_name.
+    reads: { ...baseReads(now), declutter_order_other_first_name: otherFirst }, tables: baseTables(buyerId, sellerId, now),
   };
   const withReads = (smp: DeclutterPreviewSample, reads: Record<string, unknown>, tables: Record<string, unknown[]> = {}): DeclutterPreviewSample =>
     ({ ...smp, reads: { ...smp.reads, ...reads }, tables: { ...smp.tables, ...tables } });

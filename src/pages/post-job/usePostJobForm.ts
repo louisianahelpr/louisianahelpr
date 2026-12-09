@@ -1,5 +1,5 @@
 import { FINISH_POST_PARAM, isFinishLink, useOpenReviewWhenFinishLoaded } from "./finishPostLink";
-import { wasPrefilled } from "./prefillOnce";
+import { endPrefillFirstMount, wasPrefilled } from "./prefillOnce";
 import { zipBlocks, zipProblem } from "./zipCheck";
 import { useFeature } from "@/hooks/useFeature";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -60,6 +60,8 @@ export function usePostJobForm() {
   // the prefill waits; with one, the draft opens (the edits) instead; with none, the link fills the form again.
   const [prefilledBefore] = useState(() => wasPrefilled(searchParams));
   const skipPrefill = prefilledBefore && (!draftLoaded || hasDraft);
+  // A later Post a job screen in this page load is an SPA visit, never a reload of the link (prefillOnce.ts).
+  useEffect(() => endPrefillFirstMount, []);
   const saveDraft = useCallback<typeof saveAnyDraft>((d) => { if (!noDraft) saveAnyDraft(d); }, [noDraft, saveAnyDraft]);
   const flushDraft = useCallback(() => { if (!noDraft) flushAnyDraft(); }, [noDraft, flushAnyDraft]);
   const [saving, setSaving] = useState(false);
@@ -586,6 +588,7 @@ export function usePostJobForm() {
     setSaving,
     setRedirecting,
     setStep,
+    setFormPage,
     setConfirmed,
     flushDraft,
     title,

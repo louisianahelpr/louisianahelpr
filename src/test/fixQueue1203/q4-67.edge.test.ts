@@ -12,6 +12,10 @@
  *
  * @mutate supabase/functions/create-payment/index.ts | if (isPoster && !forPoster && !isHelper && !posterFinishes && !jobRow.helper_completed_at) { | if (false) {
  * @mutate supabase/functions/auto-release-payment/index.ts | if ((j.poster_completed_at && j.helper_completed_at) \|\| instantIds.has(j.id)) approvedJobs.push(j); | if (j.poster_completed_at \|\| instantIds.has(j.id)) approvedJobs.push(j);
+ * @mutate supabase/functions/auto-release-payment/index.ts |       else if (j.poster_completed_at) approvedEarly.push(j); |       else if (j.poster_completed_at) continue;
+ * @mutate supabase/functions/auto-release-payment/index.ts |         if (!filed) {\n          results.push({ job_id: job.id, status: "approved_early_filed_before", skipped: true }); |         if (false) {\n          results.push({ job_id: job.id, status: "approved_early_filed_before", skipped: true });
+ * @mutate supabase/functions/create-payment/index.ts |         if (job.helper_completed_at) {\n          throw new PublicError("This job was already marked done, so it isn't stuck. | if (job.helper_completed_at \|\| job.poster_completed_at) {\n          throw new PublicError("This job was already marked done, so it isn't stuck.
+ * @mutate supabase/functions/create-payment/index.ts |         const mine = !stalledPay && !!( |         const mine = !!(
  * @mutate supabase/functions/create-payment/index.ts | title: `${fixHelprName} sent the fix`, | title: "Revision completed — review needed",
  * @mutate supabase/functions/create-payment/index.ts | product_data: { name: `Your tip for ${tipHelprFirst ?? "your Helpr"} (total)`, | product_data: { name: `Tip — ${job.title}`,
  */
@@ -126,6 +130,37 @@ describe("Q4-67 JOB-288: auto-release pays an approval only on top of the Helpr'
     expect(scheduled()).toHaveLength(0);
   });
 
+  it("JOB-288 review: a poster stamp with no Helpr done is filed on the Stuck jobs list and the admins are told", async () => {
+    seedApproved(null);
+    scenario.reads.user_roles = { rows: [{ user_id: "admin-1" }] };
+    const res = await autoRelease();
+    expect(res.status).toBe(200);
+    const out = JSON.parse(await res.text()) as { approvedEarlyFiled?: number; results?: Array<{ job_id: string; status: string }> };
+    expect(scheduled(), "never paid").toHaveLength(0);
+    const filed = scenario.writes.filter((w) => w.table === "job_completion_nudges");
+    expect(filed).toHaveLength(1);
+    expect((filed[0].payload as Record<string, unknown>).job_id).toBe("job-1");
+    expect((filed[0].payload as Record<string, unknown>).escalated_at).toBeTruthy();
+    expect(out.approvedEarlyFiled).toBe(1);
+    expect(out.results).toContainEqual({ job_id: "job-1", status: "approved_before_helpr_done" });
+    const alert = notes().filter((n) => n.user_id === "admin-1");
+    expect(alert).toHaveLength(1);
+    expect(alert[0]).toMatchObject({ type: "admin_alert", title: "Approved before the Helpr marked it done", link: "/admin?view=stalled&job=job-1", job_id: "job-1" });
+  });
+
+  it("JOB-288 review: filed once: a job already on the Stuck jobs list is not filed or announced again", async () => {
+    seedApproved(null);
+    scenario.reads.user_roles = { rows: [{ user_id: "admin-1" }] };
+    scenario.writeSelectRows["job_completion_nudges:insert"] = [];
+    scenario.writeSelectRows["job_completion_nudges:update"] = [];
+    const res = await autoRelease();
+    const out = JSON.parse(await res.text()) as { approvedEarlyFiled?: number; results?: Array<{ job_id: string; status: string }> };
+    expect(out.approvedEarlyFiled).toBe(0);
+    expect(out.results).toContainEqual({ job_id: "job-1", status: "approved_early_filed_before", skipped: true });
+    expect(notes().filter((n) => n.user_id === "admin-1")).toHaveLength(0);
+    expect(scheduled()).toHaveLength(0);
+  });
+
   it("JOB-288 control: the poster's approval of a job the Helpr marked done is paid", async () => {
     seedApproved(new Date(Date.now() - 48 * 3600e3).toISOString());
     const res = await autoRelease();
@@ -134,7 +169,52 @@ describe("Q4-67 JOB-288: auto-release pays an approval only on top of the Helpr'
   });
 });
 
+describe("Q4-67 JOB-288 review: an admin can pay the Helpr on a job the poster approved early", () => {
+  const ADMIN = { id: "admin-9", email: "admin@test.com" };
+  function asAdmin(over: Record<string, unknown> = {}) {
+    scenario.authUser = ADMIN;
+    scenario.rpc.has_role = true;
+    scenario.reads.jobs = { rows: [jobRow({ poster_completed_at: longAgo, ...over })] };
+    scenario.reads.job_completion_nudges = { rows: [{ job_id: "job-1", escalated_at: longAgo, resolved_at: null }] };
+  }
+
+  it("JOB-288: Pay the Helpr on the Stuck jobs list pays it (not 'already confirmed'), pinned on the poster's stamp", async () => {
+    asAdmin();
+    const { res, out } = await createPayment({ action: "release", jobId: "job-1", forPoster: true, stalled: true });
+    expect(res.status).toBe(200);
+    expect(out.alreadyConfirmed).toBeFalsy();
+    expect(out.bothDone).toBe(true);
+    const update = jobUpdates()[0];
+    expect((update?.payload as Record<string, unknown>).payment_status).toBe("payout_pending");
+    expect(update?.filters).toContainEqual({ op: "eq", column: "poster_completed_at", value: longAgo });
+    expect(update?.filters).toContainEqual(expect.objectContaining({ op: "is", column: "helper_completed_at", value: null }));
+  });
+
+  it("JOB-288 control: the Helpr's done still refuses it (not stuck)", async () => {
+    asAdmin({ helper_completed_at: longAgo });
+    const { out } = await createPayment({ action: "release", jobId: "job-1", forPoster: true, stalled: true });
+    expect(String(out.error)).toMatch(/already marked done, so it isn.t stuck/);
+    expect(jobUpdates()).toHaveLength(0);
+  });
+});
+
 describe("Q4-67 JOB-298: one 'marked done' for the poster", () => {
+  it("JOB-298 review: a Helpr's done on a job still 'accepted' moves it to in_progress with the stamp in one write and adds no notice of its own (the trigger's done branch, checked first since 20261209233500, sends the one notice: q467ReviewFollowup.pglite.mjs)", async () => {
+    scenario.authUser = HELPER;
+    scenario.reads.jobs = { rows: [jobRow({
+      status: "accepted",
+      helper_arrived_at: longAgo, poster_confirmed_arrival_at: longAgo, helper_arrival_verified: true,
+      proof_before_urls: ["b.jpg"], proof_after_urls: ["a.jpg"],
+    })] };
+    const { res } = await createPayment({ action: "release", jobId: "job-1" });
+    expect(res.status).toBe(200);
+    const p = jobUpdates()[0]?.payload as Record<string, unknown>;
+    expect(p.status).toBe("in_progress");
+    expect(p.helper_completed_at).toBeTruthy();
+    expect(notes().filter((n) => n.user_id === POSTER.id)).toHaveLength(0);
+  });
+
+
   it("JOB-298: a Helpr's release with no poster stamp writes no poster notice of its own", async () => {
     scenario.authUser = HELPER;
     scenario.reads.jobs = { rows: [jobRow({

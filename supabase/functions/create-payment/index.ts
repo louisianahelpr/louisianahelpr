@@ -1841,6 +1841,8 @@ serve(async (req) => {
       const stalledPay = forPoster && body.stalled === true;
       // Set below when the job's Stuck Jobs flag was already closed with Mark reviewed (it still pays; see there).
       let stalledFlagAlreadyReviewed = false;
+      // JOB-288: the poster's early stamp a stuck job carried when the admin paid it (null when it had none).
+      let stalledPosterStamp: string | null = null;
 
       const { data: firstRead, error: jobError } = await supabaseAdmin
         .from("jobs").select("*").eq("id", jobId).single();
@@ -1877,10 +1879,12 @@ serve(async (req) => {
           throw new PublicError("This pays one Helpr, and this job is a crew job or has no Helpr on it, so it can't be paid from here.");
         }
         // The sweep escalates only in_progress jobs with neither done (completionStalled, _shared/stalledCompletion.ts).
+        // JOB-288 (review follow-up): auto-release-payment also files a job the poster approved before the Helpr marked
+        // it done (the poster's stamp alone); it is paid here the same way. The Helpr's done means it is not stuck.
         if (job.status !== "in_progress") {
           throw new PublicError("This job isn't in progress anymore, so it can't be paid from the Stuck Jobs list. Refresh to see where it is.");
         }
-        if (job.helper_completed_at || job.poster_completed_at) {
+        if (job.helper_completed_at) {
           throw new PublicError("This job was already marked done, so it isn't stuck. Use the approval list instead.");
         }
         if (job.has_active_dispute === true) {
@@ -1900,6 +1904,7 @@ serve(async (req) => {
           throw new PublicError("This job isn't waiting on the Stuck Jobs list, so it can't be paid this way.");
         }
         stalledFlagAlreadyReviewed = nudge.resolved_at != null;
+        stalledPosterStamp = job.poster_completed_at ?? null;
       } else if (forPoster) {
         // JOB-566 (fix queue 12-03): an open request, or one an admin closed with Mark reviewed (resolution
         // 'reviewed', which moves no money). Mark reviewed used to end the admin's way to pay the Helpr, while
@@ -1962,7 +1967,9 @@ serve(async (req) => {
       // call an already-completed job "not in progress".
       const LIVE_RELEASE_STATUSES = ["in_progress", "revision_requested", "accepted"];
       const alreadyDone = (row: typeof job) => {
-        const mine = !!((isPoster && row.poster_completed_at) || (isHelper && row.helper_completed_at));
+        // JOB-288: an admin paying a stuck job is not the poster waiting on the Helpr; the poster's early stamp is
+        // never "you already confirmed" for them.
+        const mine = !stalledPay && !!((isPoster && row.poster_completed_at) || (isHelper && row.helper_completed_at));
         // A poster-finished job carries no Helpr stamp, so its replay counts as released too.
         const released = row.status === "completed" && !!row.poster_completed_at && (!!row.helper_completed_at || posterFinishes || stalledPay);
         // Both stamps on a still-live job is the stuck state the old race left
@@ -2143,7 +2150,7 @@ serve(async (req) => {
           if (rereadErr || !reread) throw new PublicError("Job not found");
           job = reread;
           // JOB-563: a done stamped while this ran means the job is no longer stuck; never answer "waiting" to an admin.
-          if (stalledPay && job.status !== "completed" && (job.helper_completed_at || job.poster_completed_at)) {
+          if (stalledPay && job.status !== "completed" && (job.helper_completed_at || (job.poster_completed_at ?? null) !== stalledPosterStamp)) {
             throw new PublicError("This job was marked done while you were paying it. Refresh to see where it is.");
           }
           const done = alreadyDone(job);
@@ -2292,7 +2299,8 @@ serve(async (req) => {
       }
       // JOB-298 (deep audit 12-03): no second notice to the poster when the Helpr marks it done here. This write of
       // helper_completed_at fires trg_notify_poster_on_status_change, which already tells the poster by the Helpr's
-      // name, with the photos and the approve-by time, and emails them.
+      // name, with the photos and the approve-by time, and emails them. Also on a job still 'accepted' (this write moves
+      // it to in_progress too): since 20261209233500 the trigger checks the done before the in_progress branch.
 
       if (bothDone) {
         // A: the DAY the money is sent, never "payment has been captured" (owner 2026-10-23).

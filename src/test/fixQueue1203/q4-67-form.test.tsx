@@ -7,6 +7,10 @@
  * JOB-050: the form keeps the parish lookup's 'unknown-zip' and When and where is not complete on it.
  *
  * @mutate src/pages/post-job/usePostJobForm.ts |   const skipPrefill = prefilledBefore && (!draftLoaded \|\| hasDraft); |   const skipPrefill = false;
+ * @mutate src/pages/post-job/prefillOnce.ts |   if (!key \|\| firstMountEnded \|\| !reloadedThisLink(key)) return false; |   if (!key) return false;
+ * @mutate src/pages/post-job/prefillOnce.ts |   if (!key \|\| firstMountEnded \|\| !reloadedThisLink(key)) return false; |   if (!key \|\| !reloadedThisLink(key)) return false;
+ * @mutate src/pages/post-job/usePostJobForm.ts |   useEffect(() => endPrefillFirstMount, []); |   useEffect(() => undefined, []);
+ * @mutate src/pages/post-job/useJobEntry.ts |     clearPrefillMarks(); // JOB-063 |     // cleared
  * @mutate src/pages/post-job/useJobFormEffects.ts |         markPrefilled(searchParams); // JOB-063\n        if (finishing) onFinishLoaded?.(); |         if (finishing) onFinishLoaded?.();
  * @mutate src/pages/post-job/usePostJobForm.ts |     if (resumed) setResumeOffersPhotos(true); |     if (false) setResumeOffersPhotos(true);
  * @mutate src/pages/post-job/usePostJobForm.ts |     zipBlocked: zipBlocks(zipProblem(zipCode, zipNotFound)), |     zipBlocked: false,
@@ -57,6 +61,19 @@ vi.mock("@/lib/parishLookup", async (importOriginal) => ({
 
 import { usePostJobForm } from "@/pages/post-job/usePostJobForm";
 import { safeStorage } from "@/lib/safeStorage";
+import { resetPrefillPageLoadForTests } from "@/pages/post-job/prefillOnce";
+
+/** What the browser reports for this page load: a reload of `url`, or a fresh visit. */
+const pageLoad = (type: "reload" | "navigate", url = "/post-job?rebook=job-9") => {
+  vi.spyOn(performance, "getEntriesByType").mockImplementation(((kind: string) =>
+    kind === "navigation" ? [{ type, name: `http://localhost${url}` }] : []) as typeof performance.getEntriesByType);
+  resetPrefillPageLoadForTests();
+};
+const OTHER_DRAFT = {
+  title: "Paint the back fence", description: "One coat.", category: "painting", location: "9 Elm St, Lafayette, LA 70501",
+  dateNeeded: "", startTime: "", estimatedHours: "", budget: "80", specialRequirements: "", isRecurring: false,
+  recurrenceInterval: "weekly", recurrenceEndDate: "", savedAt: Date.now(),
+};
 
 const mount = (url: string) => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -71,8 +88,9 @@ const mount = (url: string) => {
 beforeEach(() => {
   safeStorage.removeItem("helpr_draft_job");
   sessionStorage.clear();
+  pageLoad("navigate");
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("Q4-67 JOB-063: a refresh during a Repost keeps the poster's edits", () => {
   it("JOB-063: apply a rebook, edit the title, remount with the same URL: the edited title stays", async () => {
@@ -83,6 +101,7 @@ describe("Q4-67 JOB-063: a refresh during a Repost keeps the poster's edits", ()
     act(() => { window.dispatchEvent(new Event("beforeunload")); });
     first.unmount();
     expect(JSON.parse(safeStorage.getItem("helpr_draft_job") ?? "{}").title).toBe("Mow it short this time");
+    pageLoad("reload");
     const second = mount("/post-job?rebook=job-9");
     await waitFor(() => expect(second.result.current.draftLoaded).toBe(true));
     await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
@@ -97,8 +116,46 @@ describe("Q4-67 JOB-063: a refresh during a Repost keeps the poster's edits", ()
 
   it("JOB-063: the mark with no kept draft fills the form again (nothing to restore)", async () => {
     sessionStorage.setItem("pj-prefilled:rebook:rebook=job-9", "1");
+    pageLoad("reload");
     const r = mount("/post-job?rebook=job-9");
     await waitFor(() => expect(r.result.current.title).toBe(OLD_JOB.title));
+  });
+
+  it("JOB-063 review: mark set and a different draft kept, a fresh (not reload) visit to the same Repost link fills from the repost", async () => {
+    sessionStorage.setItem("pj-prefilled:rebook:rebook=job-9", "1");
+    safeStorage.setItem("helpr_draft_job", JSON.stringify(OTHER_DRAFT));
+    pageLoad("navigate");
+    const r = mount("/post-job?rebook=job-9");
+    await waitFor(() => expect(r.result.current.title).toBe(OLD_JOB.title));
+  });
+
+  it("JOB-063 review: a second Repost of the same job in the same page load (an SPA visit) fills from the repost, not the other draft", async () => {
+    sessionStorage.setItem("pj-prefilled:rebook:rebook=job-9", "1");
+    pageLoad("reload");
+    const first = mount("/post-job"); // the first Post a job screen of this page load
+    await waitFor(() => expect(first.result.current.draftLoaded).toBe(true));
+    first.unmount();
+    safeStorage.setItem("helpr_draft_job", JSON.stringify(OTHER_DRAFT));
+    const again = mount("/post-job?rebook=job-9");
+    await waitFor(() => expect(again.result.current.title).toBe(OLD_JOB.title));
+  });
+
+  it("JOB-063 review: a reload of a DIFFERENT address does not honour this link's mark", async () => {
+    sessionStorage.setItem("pj-prefilled:rebook:rebook=job-9", "1");
+    safeStorage.setItem("helpr_draft_job", JSON.stringify(OTHER_DRAFT));
+    pageLoad("reload", "/home");
+    const r = mount("/post-job?rebook=job-9");
+    await waitFor(() => expect(r.result.current.title).toBe(OLD_JOB.title));
+  });
+
+  it("JOB-063 review: Start fresh clears every mark", async () => {
+    sessionStorage.setItem("pj-prefilled:rebook:rebook=job-9", "1");
+    sessionStorage.setItem("unrelated", "keep");
+    const r = mount("/post-job");
+    await waitFor(() => expect(r.result.current.draftLoaded).toBe(true));
+    act(() => { r.result.current.startFresh(); });
+    expect(sessionStorage.getItem("pj-prefilled:rebook:rebook=job-9")).toBeNull();
+    expect(sessionStorage.getItem("unrelated")).toBe("keep");
   });
 });
 

@@ -129,4 +129,6 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.tipOptionalFinal": "Las propinas son opcionales y no se devuelven.",
   "jp.notDoneRightAria": "No quedó bien: pídale a su Helpr que regrese a arreglarlo",
   "jp.approveGuarantee": "¿Aprobó y luego encontró un problema? Tiene 48 horas para decirnos (Garantía Helpr).",
+  // Q4-67 JOB-288
+  "jp.disputeClosedWaitsForDone": "Disputa cerrada. Su Helpr recibe el pago cuando marque el trabajo como terminado y usted lo apruebe.",
 };

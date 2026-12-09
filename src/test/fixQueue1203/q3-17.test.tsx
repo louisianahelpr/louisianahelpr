@@ -17,6 +17,12 @@
  * @mutate src/pages/info/HireTownPage.tsx |   return TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug && ACADIANA_TOWNS.includes(t.slug) === inAcadiana); |   return TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug);
  * @mutate src/pages/info/SmsOptInBody.tsx |         Text alerts are optional. Turn them on in You › Notifications › Text alerts. |         Text alerts are optional. Turn them on in Profile, Notifications, Text alerts.
  * @mutate src/pages/info/SmsOptInBody.tsx |               <Link to={SMS_OPT_IN_JOIN_HREF} | <Link to="/login"
+ * @mutate src/pages/info/HireTownPage.tsx |           <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} /> |
+ * @mutate src/pages/info/hireTown/TownHelprs.tsx |   if (helprs.length === 0) return null; |   if (helprs.length < 0) return null;
+ * @mutate src/pages/info/Index.tsx |         <LandingQuestions /> |
+ * @mutate src/pages/info/Index.tsx |   mainEntity: LANDING_FAQ.map( |   mainEntity: [].map(
+ * @mutate src/components/Footer.tsx |                 {w("footer.hireLocal", "Hire local help")} |                 {w("footer.findHelpr", "Find a Helpr")}
+ * @mutate src/components/Navbar.tsx | {wordInLang("footer.hireLocal", "Hire local help")} | {wordInLang("footer.findHelpr", "Find a Helpr")}
  */
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
@@ -30,6 +36,8 @@ const state = vi.hoisted(() => ({
   desktop: false,
   aiOn: false,
   invokes: [] as Array<{ name: string; body: Record<string, unknown> }>,
+  rpcs: [] as Array<{ name: string; args: Record<string, unknown> }>,
+  helprs: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
@@ -57,6 +65,16 @@ vi.mock("@/components/support/BugReportAttachments", () => ({ BugReportAttachmen
 vi.mock("@/lib/errorLogger", () => ({ report: () => {} }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    // V-154: the town page's Helprs read (find_helprs, then get_public_profile_stats for the cards shown).
+    rpc: (name: string, args: Record<string, unknown>) => {
+      state.rpcs.push({ name, args });
+      if (name === "find_helprs") return Promise.resolve({ data: state.helprs, error: null });
+      if (name === "get_public_profile_stats") {
+        const ids = args.p_user_ids as string[];
+        return Promise.resolve({ data: ids.map((id, i) => ({ user_id: id, review_count: i === 0 ? 4 : 0, avg_rating: i === 0 ? 4.75 : null, completed_jobs_as_helper: 0 })), error: null });
+      }
+      return Promise.resolve({ data: null, error: null });
+    },
     functions: {
       invoke: (name: string, opts: { body: Record<string, unknown> }) => {
         state.invokes.push({ name, body: opts.body });
@@ -84,10 +102,14 @@ import { enFrontDoor } from "@/lib/i18n/enFrontDoor";
 import { esFrontDoor } from "@/lib/i18n/esFrontDoor";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { esPublic } from "@/lib/i18n/esPublic";
+import { enLanding } from "@/lib/i18n/enLanding";
+import { esLanding } from "@/lib/i18n/esLanding";
+import LandingQuestions from "@/components/landing/LandingQuestions";
+import { LANDING_FAQ } from "@/components/landing/landingFaq";
 
 const names = () => state.invokes.map((i) => i.name);
-const en = { ...enFrontDoor, ...enPublic } as Record<string, string>;
-const es = { ...esFrontDoor, ...esPublic } as Record<string, string>;
+const en = { ...enFrontDoor, ...enPublic, ...enLanding } as Record<string, string>;
+const es = { ...esFrontDoor, ...esPublic, ...esLanding } as Record<string, string>;
 /** Every key has English and a different Spanish (brand-only words excepted by the caller). */
 function bothLanguages(keys: string[]) {
   expect(keys.length).toBeGreaterThan(0);
@@ -103,6 +125,8 @@ beforeEach(() => {
   state.desktop = false;
   state.aiOn = false;
   state.invokes = [];
+  state.rpcs = [];
+  state.helprs = [];
 });
 afterEach(() => cleanup());
 
@@ -341,5 +365,84 @@ describe("Q3-17: /sms-opt-in", () => {
     expect(screen.getByRole("link", { name: "Turn on text alerts" }).getAttribute("href")).toBe("/profile?tab=notifications");
     expect(screen.queryByRole("link", { name: "Join free" })).toBeNull();
     bothLanguages(["pub.sms.loginButton", "pub.sms.newHere", "pub.sms.joinFree"]);
+  });
+});
+
+describe("Q3-17: the town pages show real Helprs", () => {
+  const helpr = (n: number, verified: boolean) => ({
+    user_id: `u${n}`, full_name: `Helpr${n} L.`, avatar_url: null, skills: "Cleaning", town: "New Iberia", parish: "Iberia", is_id_verified: verified,
+  });
+
+  it("V-154: under the buttons, how many Helprs in the town do the work, three cards (photo, name, town, ID verified, rating) and See all", async () => {
+    state.helprs = [helpr(1, true), helpr(2, false), helpr(3, false), helpr(4, false)];
+    mountTown("/hire/cleaning/new-iberia");
+    const heading = await screen.findByRole("heading", { name: "4 Helprs in New Iberia do this work" });
+    expect(state.rpcs[0]).toEqual({ name: "find_helprs", args: { p_skill: "Cleaning", p_town: "New Iberia", p_limit: 30 } });
+    // Ratings are read for the three cards shown only.
+    await waitFor(() => expect(state.rpcs[1]?.args.p_user_ids).toEqual(["u1", "u2", "u3"]));
+    const block = heading.closest("[data-town-helprs-list]")!;
+    // It sits right under the page's two buttons, before How it works.
+    const ctas = document.querySelector("[data-town-ctas]")!;
+    expect(ctas.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(block.compareDocumentPosition(document.getElementById("town-how")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const cards = [...block.querySelectorAll("[data-town-helpr-card]")];
+    expect(cards).toHaveLength(3);
+    expect(cards[0].textContent).toContain("Helpr1 L.");
+    expect(cards[0].textContent).toContain("New Iberia");
+    expect(cards[0].textContent).toContain("ID verified");
+    expect(cards[0].textContent).toContain("4.8 (4 reviews)");
+    expect(cards[1].textContent).toContain("New");
+    expect(cards[1].textContent).not.toContain("ID verified");
+    expect(cards[0].querySelector("a")!.getAttribute("href")).toMatch(/u1/);
+    expect(within(block as HTMLElement).getByRole("link", { name: "See all" }).getAttribute("href")).toBe("/helprs?skill=Cleaning&town=New%20Iberia");
+    bothLanguages(["pub.town.helprsCount", "pub.town.helprsOne", "pub.town.helprsAll", "pub.town.helprNew"]);
+  });
+
+  it("V-154: nothing at zero (no Helprs listed yet, or a failed read): the block is not drawn", async () => {
+    state.helprs = [];
+    mountTown("/hire/cleaning/delcambre");
+    await waitFor(() => expect(state.rpcs.map((r) => r.name)).toContain("find_helprs"));
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect(document.querySelector("[data-town-helprs-list]")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Other help in Delcambre" })).toBeTruthy();
+  });
+});
+
+describe("Q3-17: the landing's questions", () => {
+  it("FTU-0047: the newcomer questions are on the page, not only in the hidden FAQ markup, from the one list the markup reads", async () => {
+    render(<MemoryRouter><LandingQuestions /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: "Questions" })).toBeTruthy();
+    expect(LANDING_FAQ).toHaveLength(3);
+    for (const f of LANDING_FAQ) {
+      const q = screen.getByRole("button", { name: f.q });
+      fireEvent.click(q);
+      expect(await screen.findByText(f.a)).toBeTruthy();
+      expect(en[f.qKey]).toBe(f.q);
+      expect(en[f.aKey]).toBe(f.a);
+    }
+    expect(screen.getByRole("link", { name: "More answers in the Help center" }).getAttribute("href")).toBe("/help");
+    // The cost answer says posting and listing are free and fees show before paying (the money band's facts).
+    expect(LANDING_FAQ[2].a).toMatch(/posting a job or listing an item/);
+    // Index.tsx draws the block between How it works and the join block, and its FAQPage markup is built from LANDING_FAQ.
+    const index = blankComments(readFileSync("src/pages/info/Index.tsx", "utf8"));
+    expect(index).toMatch(/<HowItWorksSection \/>\s*<Suspense fallback=\{null\}>\s*<LandingQuestions \/>\s*<\/Suspense>\s*<TrustAndJoin \/>/);
+    expect(index).toContain("mainEntity: LANDING_FAQ.map(");
+    expect(index).not.toContain("What is Helpr?");
+    expect(index).toMatch(/optionalLazy\(\(\) => import\("@\/components\/landing\/LandingQuestions"\)/);
+    bothLanguages(["landing.faq.title", "landing.faq.more", ...LANDING_FAQ.flatMap((f) => [f.qKey, f.aKey])]);
+  });
+});
+
+describe("Q3-17: the footer and top bar words", () => {
+  it("V-647: the footer says in plain words what the sections are, and the directory link says Hire local help", () => {
+    const footer = blankComments(readFileSync("src/components/Footer.tsx", "utf8"));
+    expect(footer).toContain('w("footer.whatWeDo", "Hire local help, find work, or buy and sell used things.")');
+    expect(footer).toContain('w("footer.whatWeDoShops", "Hire local help, find work, buy and sell used things, or shop local stores.")');
+    const helprsLink = footer.slice(footer.indexOf('<Link to="/helprs" className={FOOTER_LINK}>'));
+    expect(helprsLink.slice(0, helprsLink.indexOf("</Link>"))).toContain('{w("footer.hireLocal", "Hire local help")}');
+    expect(footer).not.toContain('"Find a Helpr"');
+    const nav = blankComments(readFileSync("src/components/Navbar.tsx", "utf8"));
+    expect(nav).toContain('<Link to="/helprs" data-testid="nav-find-helpr">{wordInLang("footer.hireLocal", "Hire local help")}</Link>');
+    bothLanguages(["footer.whatWeDo", "footer.whatWeDoShops", "footer.hireLocal"]);
   });
 });

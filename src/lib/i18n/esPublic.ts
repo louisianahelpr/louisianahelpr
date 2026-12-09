@@ -339,4 +339,11 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.guestJoin.lead": "¿Es nuevo en Louisiana Helpr?",
   "pub.guestJoin.join": "Únase gratis",
   "pub.guestJoin.login": "Iniciar sesión",
+  "pub.town.helprsCount": "{n} Helprs en {town} hacen este trabajo",
+  "pub.town.helprsOne": "1 Helpr en {town} hace este trabajo",
+  "pub.town.helprsAll": "Ver todos",
+  "pub.town.helprNew": "Nuevo",
+  "footer.whatWeDo": "Contrate ayuda local, encuentre trabajo o compre y venda cosas usadas.",
+  "footer.whatWeDoShops": "Contrate ayuda local, encuentre trabajo, compre y venda cosas usadas o compre en tiendas locales.",
+  "footer.hireLocal": "Contratar ayuda local",
 };

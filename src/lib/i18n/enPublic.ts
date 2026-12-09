@@ -380,6 +380,15 @@ export const enPublic = {
   "pub.guestJoin.lead": "New to Louisiana Helpr?",
   "pub.guestJoin.join": "Join free",
   "pub.guestJoin.login": "Log in",
+  // V-154: the town page's Helprs (hireTown/TownHelprs.tsx).
+  "pub.town.helprsCount": "{n} Helprs in {town} do this work",
+  "pub.town.helprsOne": "1 Helpr in {town} does this work",
+  "pub.town.helprsAll": "See all",
+  "pub.town.helprNew": "New",
+  // V-647: the footer says in plain words what the sections are, and the directory link says what it is for.
+  "footer.whatWeDo": "Hire local help, find work, or buy and sell used things.",
+  "footer.whatWeDoShops": "Hire local help, find work, buy and sell used things, or shop local stores.",
+  "footer.hireLocal": "Hire local help",
 } as const;
 
 addEnglish(enPublic);

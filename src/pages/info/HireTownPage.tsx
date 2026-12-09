@@ -5,6 +5,7 @@
  * in a town with no Helprs yet (lead 10-31: nothing shown at zero). Data: src/lib/townPages.mjs.
  * Guard: src/pages/info/hireTownPage.test.tsx.
  */
+import { Suspense } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,10 @@ import { TOWN_PAGE_SERVICES, TOWN_PAGE_TOWNS, findTownPage, townPageMeta, townPa
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { NARROW_COLUMN, NARROW_HEADER_COLUMN } from "@/lib/publicContainer";
+import { optionalLazy } from "@/lib/optionalLazy";
+
+/** V-154: the town's Helprs for this service (count, three cards, See all), loaded after the page's own words. */
+const TownHelprs = optionalLazy(() => import("@/pages/info/hireTown/TownHelprs"), "TownHelprs");
 
 /** F063: the town page's column, and its header's (the column plus the shell's side padding at each breakpoint). */
 const TOWN_COLUMN = NARROW_COLUMN;
@@ -136,6 +141,9 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
           </Button>
           </div>
         </section>
+        <Suspense fallback={null}>
+          <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} />
+        </Suspense>
         <section aria-labelledby="town-how" className="space-y-3">
           <h2 id="town-how" className="text-ds-17 font-semibold" style={ink}>{wordInLang("pub.town.how", "How it works")}</h2>
           <ol className="space-y-3">

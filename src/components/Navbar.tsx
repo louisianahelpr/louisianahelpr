@@ -266,7 +266,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               size="sm"
               className="hidden xl:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"
             >
-              <Link to="/helprs" data-testid="nav-find-helpr">{wordInLang("footer.findHelpr", "Find a Helpr")}</Link>
+              <Link to="/helprs" data-testid="nav-find-helpr">{wordInLang("footer.hireLocal", "Hire local help")}</Link>
             </Button>
             {/* Owner 2026-11-18: "Holiday gift guides" in the public top bar, in full from md up; below md the short
                 "Guides" link under it takes its place. */}

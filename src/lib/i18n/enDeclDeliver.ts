@@ -338,6 +338,9 @@ export const enDeclDeliver = {
   "ddw.add.st.booked": "Helpr booked",
   "ddw.add.st.working": "Helpr working on it",
   "ddw.add.st.done": "Done",
+  "ddw.add.st.check": "Helpr says it's done. Check it and approve",
+  "ddw.add.st.redo": "Helpr is fixing something you asked for",
+  "ddw.add.st.problem": "A problem was reported",
 } as const;
 
 addEnglish(enDeclDeliver);

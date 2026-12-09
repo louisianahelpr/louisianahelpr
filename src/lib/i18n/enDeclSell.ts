@@ -669,6 +669,7 @@ export const enDeclSell = {
   // DEC-177 (fix queue 1203, Q4-18): the folded day-and-time picker's close button (porch "Out until a time").
   "dho.foldedCancel": "Cancel",
   "dsl.haul.partOf": "Part of an unfinished haul-away with {n} items.",
+  "dsl.haul.putBackOne": "Put this one back on sale",
 } as const;
 
 addEnglish(enDeclSell);

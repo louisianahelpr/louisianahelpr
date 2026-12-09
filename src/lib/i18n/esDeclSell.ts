@@ -643,4 +643,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.exactSpot.whoSees": "Necesitamos el lugar exacto, porque las recogidas se revisan ahí. Si está en esta dirección ahora, use su ubicación. Solo marca el lugar en nuestro mapa. Solo su comprador ve la dirección que escribió.",
   "dho.foldedCancel": "Cancelar",
   "dsl.haul.partOf": "Es parte de un retiro sin terminar con {n} artículos.",
+  "dsl.haul.putBackOne": "Volver a poner este en venta",
 };

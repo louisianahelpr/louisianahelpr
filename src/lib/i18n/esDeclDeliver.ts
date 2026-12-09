@@ -320,4 +320,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.add.st.booked": "Helpr reservado",
   "ddw.add.st.working": "El Helpr está trabajando en eso",
   "ddw.add.st.done": "Listo",
+  "ddw.add.st.check": "El Helpr dice que ya terminó. Revíselo y apruébelo",
+  "ddw.add.st.redo": "El Helpr está arreglando algo que usted pidió",
+  "ddw.add.st.problem": "Se reportó un problema",
 };

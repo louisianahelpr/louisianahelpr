@@ -230,6 +230,26 @@ export const enSellForm = {
   "sf.howPaid": "Free to list, and you keep your whole price. Buyers pay in the app. If your bank isn't set up yet, we ask for it after your first sale. We send your money about a day after the buyer has the item.",
   // FTU-0840 / FTU-1226 (fix queue 12-03 Q3-15): after a guest's first photo, the listing writer is offered up front.
   "sf.gu.aiOffer": "Create a free account and we'll write this listing from your photo. Your photos stay on this device.",
+  "sf.fs.porchMeans": "Porch pickup: you leave it outside at this address and the buyer picks it up. Only the buyer who pays gets the address.",
+  "sf.fs.safeSpotAsk": "Rather meet in a public place?",
+  "sf.fs.safeSpotLink": "Choose a safe meeting spot",
+  "sf.hl.hireBody": "They come over, take the photos and write the listings in the app for you. You approve each one before it goes on sale. You set what you pay them.",
+  "sf.hl.title": "Have a Helpr list it",
+  "sf.hl.sheetTitle": "How having a Helpr list it works",
+  "sf.hl.whoTitle": "Who helps",
+  "sf.hl.whoLine": "A local Helpr: someone near you that you hire and pay through Louisiana Helpr, like any job.",
+  "sf.fs.porchMeansShort": "Porch pickup: you leave it outside at this address and the buyer picks it up.",
+  "sf.fs.porchShort": "Pickup is from your porch.",
+  "sf.fs.settingsAsk": "Change your selling settings any time in",
+  "sf.fs.settingsLink": "Declutter settings",
+  // Fix queue 12-03 Q3-35 (FTU-1227 / FTU-0874): saved in THIS browser, and the guest comes back in it
+  "sf.gu.body2": "Your listing is saved in this browser. Sign up and confirm your email, then come back here in this same browser to post it.",
+  // Fix queue 12-03 Q4-33 (DEC-322): a guest with photos and nothing typed signs up and the writer fills it in
+  "sf.gu.ctaWrite": "Sign up and we'll write it",
+  // Q4-33 review (DEC-322): the guest note no longer says to fill it in by hand; it matches "Sign up and we'll write it"
+  "sf.gu.aiNote2": "Add your photos and sign up. We'll write the rest from them, and you can change anything before it posts.",
+  // V-229 (audit 12-03): the link that shows the sales-tax line under the sell form's statements.
+  "sf.taxWhy": "Why we ask",
 } as const;
 
 addEnglish(enSellForm);

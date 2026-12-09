@@ -19,8 +19,8 @@
  * @mutate src/components/declutter/BoughtWhatNext.tsx |     : !!booking.data?.some((b) => b.order_id === orderId && b.slot_start)); |     : true);
  * DB-7 (audit 1030): a seller delivery booked at checkout says "The seller brings it · Now", not "Pick a delivery time".
  * @mutate src/components/declutter/BoughtWhatNext.tsx |     ? sdBooking.data?.status === "booked" && !!sdBooking.data.slot_start | ? false
- * @mutate src/components/declutter/BoughtWhatNext.tsx |       return booked\n        ? [go("The seller brings it", "At the time you picked", true)] |       return false\n        ? [go("The seller brings it", "At the time you picked", true)]
- * @mutate src/components/declutter/BoughtWhatNext.tsx | : [book("Book a time to meet", "In Buying, from the seller's times"), | : [book("Pick it up", "In Buying, from the seller's times"),
+ * @mutate src/components/declutter/BoughtWhatNext.tsx |       return booked\n        ? [go("dbuy.wn.sdGo", "dbuy.wn.sdGoDetail", true)] |       return false\n        ? [go("dbuy.wn.sdGo", "dbuy.wn.sdGoDetail", true)]
+ * @mutate src/components/declutter/BoughtWhatNext.tsx | : [book("dbuy.wn.meetBook", "dbuy.wn.meetBookDetail"), | : [book("dbuy.wn.doorGo", "dbuy.wn.meetBookDetail"),
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

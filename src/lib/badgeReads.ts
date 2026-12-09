@@ -5,7 +5,8 @@
  * shop_orders. public.my_badge_reads(p_keys) (migration 20261103111254) returns all six in one request, and this
  * seeds each section into the SAME React Query key its screens already read, so every screen and badge stays as it was.
  *
- * - p_keys: only the sections whose feature switch is on for the member (never an id).
+ * - p_keys: the sections whose feature switch is on for the member, plus shop_orders always (never an id). SHO-004
+ *   review 2 (useNeedsYouTodos): a shop's own held or accepted orders still need it while Shops is paused.
  * - A section the server could not read comes back null: it is NOT seeded, and the caller makes that section's old
  *   single call (the badge never goes blank because one section broke).
  * - The RPC not deployed yet (PGRST202): returns null, and the caller makes all six old calls.

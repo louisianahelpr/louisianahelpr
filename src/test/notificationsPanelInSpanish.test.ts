@@ -21,7 +21,13 @@ const view = blankComments(readFileSync("src/components/NotificationPanelView.ts
   // The foreground push toast's own words (New notification, View) are panel words too (F260q).
   blankComments(readFileSync("src/lib/nativePush.ts", "utf8")) +
   // Audit 12-1 #47: the "N more on this job" fold under a row is a panel word too.
-  blankComments(readFileSync("src/components/notificationPanel/JobFoldToggle.tsx", "utf8"));
+  blankComments(readFileSync("src/components/notificationPanel/JobFoldToggle.tsx", "utf8")) +
+  // Fix queue Q3-16: the list's states (NotificationListStates) and the day's "{n} new jobs posted" row (foldByJob).
+  blankComments(readFileSync("src/components/notificationPanel/NotificationListStates.tsx", "utf8")) +
+  blankComments(readFileSync("src/components/notificationPanel/notificationPanelHelpers.tsx", "utf8")) +
+  // Fix queue Q3-16 FTU-0502: the bell's toasts (NotificationPanel) and its name (NotificationTrigger).
+  blankComments(readFileSync("src/components/NotificationPanel.tsx", "utf8")) +
+  blankComments(readFileSync("src/components/notificationPanel/NotificationTrigger.tsx", "utf8"));
 
 describe("F260q: the notifications panel speaks the member's language", () => {
   const keys = Object.keys(enNotifications) as (keyof typeof enNotifications)[];

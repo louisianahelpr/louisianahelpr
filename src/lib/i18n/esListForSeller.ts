@@ -52,4 +52,8 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   "lfs.ap.editFailed": "No pudimos abrirlo para editar. Intente de nuevo.",
   "lfs.takenOverTitle": "Una publicación que usted escribió",
   "lfs.st.taken_over": "{name} la tomó para editarla.",
+  "lfs.ap.title": "Esperando su visto bueno",
+  "lfs.ap.statementsTitle": "Antes de que algo salga a la venta",
+  "lfs.ap.tickFirst": "Marque la casilla de arriba para aprobar.",
+  "lfs.ap.loadFailed": "No pudimos cargar las publicaciones que lo esperan.",
 };

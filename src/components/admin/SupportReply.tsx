@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { MessageSquareReply, Loader2, Send, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -153,6 +153,7 @@ export function SupportReplyComposer({
   disabledReason,
   byEmailOnly = false,
   onSent,
+  openWith,
 }: {
   ticketId: string;
   memberName: string;
@@ -161,7 +162,10 @@ export function SupportReplyComposer({
   disabledReason?: string;
   /** A guest's ticket: no account to tell in the app. */
   byEmailOnly?: boolean;
-  onSent: () => void;
+  /** `closed` = this send marked the ticket resolved (FTU-1645 uses it to keep a drafted Dismiss as dismissed). */
+  onSent: (closed?: boolean) => void;
+  /** FTU-1645: open with this text and "Mark resolved" ticked (each new nonce reopens it). */
+  openWith?: { text: string; nonce: number };
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -174,6 +178,14 @@ export function SupportReplyComposer({
   const aiOn = useFeature("ai_support_answers");
   const [drafting, setDrafting] = useState(false);
   const [draftNote, setDraftNote] = useState<string | null>(null);
+  const openText = openWith?.text;
+  const openNonce = openWith?.nonce;
+  useEffect(() => {
+    if (openNonce === undefined || openText === undefined) return;
+    setText(openText);
+    setResolve(canResolve);
+    setOpen(true);
+  }, [openNonce, openText, canResolve]);
 
   if (disabledReason) {
     return <p className="text-ds-11 text-muted-foreground">{disabledReason}</p>;
@@ -205,7 +217,7 @@ export function SupportReplyComposer({
       else toast.warning(outcome.text);
       setText("");
       setOpen(false);
-      onSent();
+      onSent((result.resolve ?? (result.resolved ? "resolved" : "")) === "resolved");
     } catch (err) {
       // No "nothing was sent" here: a dropped connection can lose the answer to
       // a reply that DID go out, and sending again would mail the member twice

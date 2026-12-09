@@ -20,25 +20,38 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { savedSellWork } from "@/lib/declutter/bunchSaved";
 import AppPage from "@/components/AppPage";
 import { ChoiceCard } from "@/components/ui/ChoiceCard";
+import { ListRow } from "@/components/ui/ListRow";
 import { SPACE } from "@/components/ui/designScale";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useFeature } from "@/hooks/useFeature";
 import { SELL_BUNCH_PATH, SELL_FREE_PATH, SELL_MOVE_PATH, SELL_ONE_PATH, WANTED_POST_PATH } from "@/lib/declutter/sellChooser";
 import { DeclutterNotice } from "./declutterUi";
 import { HelprListExplainSheet } from "./HelprListExplainSheet";
+import { ManagerPanelGate } from "./ManagerPanelGate";
 import { focusSheetItself } from "./focusSheetItself";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetSecondaryAction } from "@/components/ui/sheet";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { track } from "@/lib/analytics";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enSellForm";
 
 /** FTU-1232: which way a seller picked on the chooser (a funnel step; nothing about the item). */
 const picked = (choice: "one" | "bunch" | "free") => () => track("declutter_sell_chooser_pick", { choice });
 
 const ICON = "h-5 w-5";
 /** A "More ways" row (area 06b L8: they were 13px underlined links): a 48px list row at body size, never a card. */
-const MORE_LINK = "flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left text-ds-15 font-semibold text-foreground after:content-['›'] after:text-ds-17 after:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const MORE_LINK = "flex min-h-12 w-full items-center justify-between gap-3 px-4 py-2 text-left text-ds-15 font-semibold text-foreground after:content-['›'] after:text-ds-17 after:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+
+/** FTU-1236: a "More ways" row says what it is in one muted line under its name, as the cards do. */
+function MoreText({ title, line }: { title: string; line: string }) {
+  return (
+    <span className="flex min-w-0 flex-col">
+      <span>{title}</span>{" "}
+      <span className="text-ds-13 font-normal text-muted-foreground">{line}</span>
+    </span>
+  );
+}
 
 /** Both kinds of kept work: which one to go back to (the chooser's one Continue row opens this). */
 function KeptWorkSheet({ open, onClose, bunchTo, bunchLine }: { open: boolean; onClose: () => void; bunchTo: string; bunchLine: string }) {
@@ -65,6 +78,9 @@ export default function DeclutterSellChooser() {
   const { underAge } = useAgeGate();
   const movingOut = useFeature("declutter_moving_out");
   const wanted = useFeature("declutter_wanted");
+  // FTU-1260: the friend option (a share of each sale) sat only under Selling tools; it is offered here too.
+  const manager = useFeature("declutter_manager");
+  const [friend, setFriend] = useState(false);
   const [explaining, setExplaining] = useState(false);
   // LEAD-BUNCH-DRAFT-KEEP (owner 10-31): work kept on this device is offered first, so leaving never feels like losing it.
   const { user } = useCurrentUser();
@@ -104,10 +120,17 @@ export default function DeclutterSellChooser() {
               {/* Area 06b L8: the label heads a short list of rows (was a row of 13px links). Polish audit 11-27 #64: a
                   heading, so no colon. */}
               <span className="w-full px-4 pb-1 pt-3 text-ds-13 font-semibold text-muted-foreground">More ways</span>
-              {movingOut && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}>Moving sale</Link>}
-              <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}>A Helpr lists it</button>
-              {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}>{t("dsl.wh.post")}</Link>}
+              {/* FTU-1236 (fix queue 12-03 Q3-43): each row has a line saying what it is; the Wanted row says it's for buying. */}
+              {movingOut && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}><MoreText title={t("dsc.more.move")} line={t("dsc.more.moveLine")} /></Link>}
+              <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={t("dsc.more.helprLine")} /></button>
+              {manager && (
+                <ListRow variant="flush" data-sell-choice="friend" aria-expanded={friend} onClick={() => setFriend((o) => !o)} className={MORE_LINK}>
+                  <MoreText title={t("dsc.more.friend")} line={t("dsc.more.friendLine")} />
+                </ListRow>
+              )}
+              {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}><MoreText title={t("dsl.wh.post")} line={t("dsc.more.wantedLine")} /></Link>}
             </nav>
+            {manager && friend && <ManagerPanelGate only="setup" />}
             <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />
             <KeptWorkSheet open={choosingKept} onClose={() => setChoosingKept(false)} bunchTo={bunchTo} bunchLine={bunchLine} />
           </section>

@@ -310,6 +310,10 @@ describe("SH2b: the page never shows a retry for a link that cannot work", () =>
     vi.doMock("@/components/shops/ShopView", () => ({ default: function ShopView() { return null; } }));
     vi.doMock("@/components/shops/PublicShopView", () => ({ default: function PublicShopView() { return null; } }));
     vi.doMock("@/components/AppPage", () => ({ default: function AppPage() { return null; } }));
+    // ShopPage is called as a plain function here, so its other hook (useLanguage, SHO-014's title) gets the real
+    // dictionary without React's store subscription.
+    const language = await vi.importActual<typeof import("@/lib/i18n/language")>("@/lib/i18n/language");
+    vi.doMock("@/lib/i18n/language", () => ({ ...language, useLanguage: () => ({ lang: "en", setLang: () => {}, t: language.t }) }));
     const { default: ShopPage } = await import("@/pages/shops/ShopPage");
     const shown = () => ((ShopPage() as { type: { name: string } }).type.name);
     expect(shown()).toBe("ShopPageChecking"); // pending: nothing paints yet (the header and "Loading", SHO-156)
@@ -321,7 +325,7 @@ describe("SH2b: the page never shows a retry for a link that cannot work", () =>
     expect(shown()).toBe("PublicShopView");
     Object.assign(status, { on: false, settled: true, lastAnswer: null }); // signed out / first read failed
     expect(shown()).toBe("PublicShopView");
-    for (const m of ["@/hooks/useFeature", "@/components/shops/ShopView", "@/components/shops/PublicShopView", "@/components/AppPage"]) vi.doUnmock(m);
+    for (const m of ["@/hooks/useFeature", "@/components/shops/ShopView", "@/components/shops/PublicShopView", "@/components/AppPage", "@/lib/i18n/language"]) vi.doUnmock(m);
     vi.resetModules();
   });
 });

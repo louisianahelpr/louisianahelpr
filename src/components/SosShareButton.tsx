@@ -4,6 +4,7 @@ import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useState } from "react";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enChatParts";
 import type React from "react";
 import { useInRouterContext, useNavigate } from "react-router-dom";
@@ -370,7 +371,8 @@ export function sosSupportPath(jobId: string): string {
 /**
  * Talk to Helpr: the support form's "Talk to a real person" topic. Board 156
  * says "A real person, now"; the real process is a person reading every
- * message (supportTopics.ts), so the row promises exactly that and no speed.
+ * message (supportTopics.ts), so the row promises that, and (FTU-0552) the same
+ * reply time Help and Get help now give (SUPPORT_REPLY_PROMISE), never "now".
  * Router-optional: the sheet also renders in harnesses with no router, where
  * it falls back to a plain page load of the same path.
  */
@@ -397,8 +399,11 @@ function TalkToHelprButton({ disabled, onClick }: { disabled: boolean; onClick: 
       onClick={onClick}
       disabled={disabled}
       icon={<MessageCircle className="w-5 h-5" />}
-      title="Talk to Helpr"
-      sub="A real person reads every message"
+      // FTU-0383: "Helpr" alone is the worker everywhere else, so a poster afraid of theirs read this row as messaging
+      // them. It names the team and says the other side of the job never sees it (the sheet opens for both sides).
+      title={wordInLang("cp.sosTalk", "Talk to Louisiana Helpr support")}
+      sub={wordInLang("cp.sosTalkSubBoth", "Our team reads every message. The other person on the job doesn't see it.")}
+      note={wordInLang("cp.sosReplyPromise", "We usually answer within a few hours.")}
     />
   );
 }
@@ -411,6 +416,7 @@ function SafetyRow({
   icon,
   title,
   sub,
+  note,
 }: {
   onClick: () => void;
   disabled?: boolean;
@@ -418,6 +424,8 @@ function SafetyRow({
   icon: React.ReactNode;
   title: string;
   sub: string;
+  /** A second quiet line under `sub` (FTU-0552: how soon support answers). */
+  note?: string;
 }) {
   return (
     <ListRow variant="flush"
@@ -432,6 +440,7 @@ function SafetyRow({
       <span className="flex-1 min-w-0">
         <span className="block font-sans font-semibold text-ds-14 leading-snug text-foreground">{title}</span>
         <span className="block text-ds-12 text-muted-foreground mt-0.5 leading-snug">{sub}</span>
+        {note && <span data-sos-reply-promise="" className="block text-ds-12 text-muted-foreground mt-0.5 leading-snug">{note}</span>}
       </span>
       <ChevronRight aria-hidden className="shrink-0 w-4 h-4 text-muted-foreground" />
     </ListRow>

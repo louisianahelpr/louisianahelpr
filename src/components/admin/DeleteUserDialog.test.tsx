@@ -42,7 +42,12 @@ const sampleProfile = {
   email: "lexi@example.com",
 } as unknown as Profile;
 
+// FTU-1654: the reason the member reads is required too.
+function typeReason() {
+  fireEvent.change(screen.getByLabelText("Reason they'll read"), { target: { value: "Fake listings." } });
+}
 function typeConfirm() {
+  typeReason();
   fireEvent.change(screen.getByLabelText(/to confirm deleting this account/i), { target: { value: "DELETE" } });
 }
 
@@ -75,9 +80,9 @@ describe("DeleteUserDialog", () => {
     // reads as already typed.
     // @mutate src/components/admin/DeleteUserDialog.tsx | {profile?.full_name?.trim() \|\| formatName(profile?.full_name)} | {formatName(profile?.full_name)}
     expect(screen.getByText(sampleProfile.full_name!)).toBeInTheDocument();
-    expect(screen.getByRole("textbox").getAttribute("placeholder")).toBeNull();
+    expect(screen.getByLabelText(/to confirm deleting this account/i).getAttribute("placeholder")).toBeNull();
     expect(
-      screen.getByText(/permanent and cannot be undone/i),
+      screen.getByText(/can't be undone/i),
     ).toBeInTheDocument();
   });
 
@@ -97,7 +102,7 @@ describe("DeleteUserDialog", () => {
     deleteBtn.click();
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
     expect(invokeMock).toHaveBeenCalledWith("admin-delete-user", {
-      body: { userId: "user-id-1" },
+      body: { userId: "user-id-1", reason: "Fake listings." },
     });
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
     expect(onClose).toHaveBeenCalled();
@@ -131,6 +136,7 @@ describe("DeleteUserDialog", () => {
     render(<DeleteUserDialog profile={sampleProfile} onClose={vi.fn()} />);
     const btn = screen.getByRole("button", { name: /Delete Permanently/ });
     expect(btn).toBeDisabled();
+    typeReason();
     fireEvent.change(screen.getByLabelText(/to confirm deleting this account/i), { target: { value: "delete" } });
     expect(btn).toBeDisabled();
     btn.click();

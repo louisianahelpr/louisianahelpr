@@ -1763,7 +1763,7 @@ function isDeclutterPage(url: URL): boolean {
 }
 
 /** A 404's document: its own head (noindex), none of the shells, and a body that says so and links somewhere useful. */
-function notFoundPage(body: string): string {
+function notFoundPage(body: string, unknownAddress = false): string {
   const shell = withoutSiteEntities(withoutOtherShells(absolutiseIconLinks(SHELL_HTML), null));
   const head = applyMeta(shell, {
     title: "Page not found — Louisiana Helpr",
@@ -1773,7 +1773,11 @@ function notFoundPage(body: string): string {
     robots: "noindex, follow",
   });
   // Technical SEO audit TS16 (1123): a 404 names no canonical (a noindex page pointing at the homepage is a mixed signal).
-  return withRootBody(head.replace(/<link rel="canonical" href="[^"]*">\s*/, ""), body);
+  const page = withRootBody(head.replace(/<link rel="canonical" href="[^"]*">\s*/, ""), body);
+  // Exec review 12-07 E2: an unknown address marks its #root, so the entry starts the NotFound chunk beside the app
+  // (routePreload.ts, pathPageRoute.ts) and App.tsx draws it at once, instead of a blank route fallback first. Only the
+  // catch-all: an unknown guide or town is drawn by its own page (GiftGuides, HireTownPage), which starts by path.
+  return unknownAddress ? page.replace(/<div id="root"/, '<div id="root" data-lh-404=""') : page;
 }
 
 /** An old guide link: 301 to the guide it is now (absolute, on SITE_ORIGIN; never built from the request's Host). */
@@ -1812,7 +1816,7 @@ export default {
       const url = new URL(request.url);
       // Q2393: vercel.json sends every path App.tsx does not declare here. The
       // SPA still renders its Not Found page; crawlers see a real 404.
-      if (url.searchParams.get("_og") === "notfound") return respond(notFoundPage(notFoundBody()), undefined, 404);
+      if (url.searchParams.get("_og") === "notfound") return respond(notFoundPage(notFoundBody(), true), undefined, 404);
       // SEO P1 (owner 11-19): an unknown guide, service or town is a real 404 with a helpful page, an old guide slug a
       // 301 to its guide now (the page forwards it too), never the homepage under a 200.
       const seo = seoFor(url);

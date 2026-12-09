@@ -1,4 +1,5 @@
 import { ListRow } from "@/components/ui/ListRow";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronDown, Heart, Search, UserCheck } from "lucide-react";
@@ -139,7 +140,7 @@ export function OfferToSavedHelpr({
                 variant="bare"
                 icon={Heart}
                 title="No saved Helprs yet."
-                body="After your next job, tap the heart on the Helpr's profile — they'll land here for one-tap rebooking."
+                body={wordInLang("sh.saved.emptyBody", "Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.")}
               />
             </div>
           ) : (

@@ -514,6 +514,14 @@ export const ADMIN_RPC_ERROR_COPY = {
     note_too_long: "Keep the note under 300 characters.",
     unknown_suggestion: "That suggestion no longer exists.",
   },
+  // SHO-457 (20261208005306): "Added" on an approved suggestion.
+  admin_mark_category_suggestion_added: {
+    already_reviewed: "Only an approved suggestion can be marked added. Refresh the list.",
+    feature_disabled: "Category suggestions are switched off for your account.",
+    invalid_arguments: "Something went wrong. Please try again.",
+    not_authorized: "Only admins can mark a suggestion added.",
+    unknown_suggestion: "That suggestion no longer exists.",
+  },
   // Rentals S1 ownership review (20261017205605): RentalsOwnershipCard.
   rentals_admin_review_property: {
     account_restricted: RC.account_restricted,

@@ -159,7 +159,7 @@ describe("walk 12-1 static pages in Spanish", () => {
   it("#165 the common URLs are permanent redirects to the real pages", () => {
     const v = JSON.parse(readFileSync("vercel.json", "utf8")) as { redirects: { source: string; destination: string; permanent?: boolean; has?: unknown }[] };
     const want: Record<string, string> = {
-      "/privacy-policy": "/privacy", "/terms-of-service": "/terms", "/faq": "/help", "/about": "/", "/about-us": "/",
+      "/privacy-policy": "/privacy", "/terms-of-service": "/terms", "/faq": "/help", "/about": "/#about", "/about-us": "/#about",
       "/deals": "/gift-guides/cyber-monday", "/holiday-deals": "/gift-guides/cyber-monday",
       "/gift-guides/holiday-deals": "/gift-guides/cyber-monday",
     };

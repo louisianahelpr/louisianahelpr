@@ -3,9 +3,10 @@
  * Friday and Cyber Monday pages every card shows a real photo: a Top deals card its deal's own product photo
  * (src/content/giftGuideDeals.json `image`), a Discount codes or Sales card its store's photo
  * (src/content/giftGuideStorePhotos.ts: the store's own product cutout, or the brand's clean logo for a store-wide sale).
- * A card with no photo drew an empty card top (the name-only fallback). Checked for every day a day page can still show:
- * from the first day page's own day (codesDay: the day itself, or today once it has passed) through 40 days on, so a
- * code or sale that starts later is covered too and a passing day only ever shrinks the set; every local file exists.
+ * A card with no photo drew an empty card top (the name-only fallback). Checked for every day a day page has shown or can
+ * still show: from the first deals day itself through 40 days past the latest day a page shows now (codesDay: the day
+ * itself, or today once it has passed), so a code or sale that starts later is covered too and a passing day only ever
+ * grows the set; every local file exists.
  *
  * @mutate src/content/giftGuideStorePhotos.ts |   "camp-snap": "camp-snap.webp", |
  */
@@ -33,8 +34,11 @@ const daysFrom = (from: string, to: string) => {
   return out;
 };
 const today = louisianaDay(new Date());
-const first = DEAL_DAYS.map((e) => codesDay(e, today)).sort()[0];
-const horizon = new Date(`${first}T12:00:00Z`);
+// From the first deals day itself (not today), so a passing day never shrinks the set and the floor below never
+// fails on the calendar alone (land #5209, 12-9: starting at today, the stores fell to 19 as Black Friday codes ended),
+// through 40 days past the day pages show now (codesDay: today once a day has passed), so later codes stay covered.
+const first = DEAL_DAYS.map((e) => e.day).sort()[0];
+const horizon = new Date(`${DEAL_DAYS.map((e) => codesDay(e, today)).sort().slice(-1)[0]}T12:00:00Z`);
 horizon.setUTCDate(horizon.getUTCDate() + 40);
 const days = daysFrom(first, horizon.toISOString().slice(0, 10));
 

@@ -35,7 +35,7 @@ const UPSTREAM_TIMEOUT_MS = 2000;
 /** Minutes, like the item page's card: a sold or withdrawn item stops previewing soon. Its URL changes with the cover. */
 export const OG_ITEM_CDN_CACHE = "public, s-maxage=600, stale-while-revalidate=600";
 /** Where every miss goes: the shell's own 1200x630 brand card (index.html og:image). */
-export const OG_ITEM_FALLBACK = "/og-image.png?v=h3";
+export const OG_ITEM_FALLBACK = "/og-image.png?v=h4";
 /** The canonical query is under 200 characters; a longer one is refused before any work. */
 const MAX_QUERY = 200;
 const PARCHMENT = "#F4F2EE";

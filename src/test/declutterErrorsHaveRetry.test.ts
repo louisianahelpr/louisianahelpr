@@ -11,7 +11,7 @@
  *      where the section is an optional extra that simply does not show (a price hint, a bundle card).
  *   AutoFreeRow (a manage-listing row) was listed here until OWN-FREE (2026-10-30) gave it ErrorState with onRetry.
  *
- * @mutate src/components/declutter/DeclutterMeetup.tsx |   if (meetup.isError) return <ErrorState variant="inline" title="We couldn't load the meeting spot." body={meetupErrorMessage(meetup.error)} onRetry={() => void meetup.refetch()} />; |   if (meetup.isError) return <p role="alert">The meeting spot couldn't load. Pull to refresh.</p>;
+ * @mutate src/components/declutter/DeclutterMeetup.tsx |   if (meetup.isError) return <ErrorState variant="inline" title={t("dmt.loadErr")} body={meetupErrorMessage(meetup.error)} onRetry={() => void meetup.refetch()} />; |   if (meetup.isError) return <p role="alert">The meeting spot couldn't load. Pull to refresh.</p>;
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | body={sellerDeliveryErrorMessage(times.error)} onRetry={() => void times.refetch()} /> | body={sellerDeliveryErrorMessage(times.error)} />
  */
 import { describe, expect, it } from "vitest";

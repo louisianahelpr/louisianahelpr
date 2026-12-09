@@ -46,8 +46,9 @@ describe("F466/F502: one strike rule, same words everywhere", () => {
     const src = blankComments(readFileSync(resolve(ROOT, "supabase/functions/admin-user-actions/index.ts"), "utf8"));
     const block = src.slice(src.indexOf("action === 'formal_warning'"), src.indexOf("admin_apply_account_action', {\n        p_user_id: targetUserId,\n        p_admin_id: userData.user.id,\n        p_action: actionTaken"));
     expect(block.length).toBeGreaterThan(2000);
-    // Three pushes and three email callouts, as the block stood on 2026-11-10.
-    expect((block.match(/STRIKE_RULE/g) ?? []).length).toBe(6);
+    // Three pushes and three email callouts, as the block stood on 2026-11-10; + the no-strike warning email's callout
+    // (FTU-1638, Q4-42 182964dd85: a warning without a strike writes no strike row and still states the rule).
+    expect((block.match(/STRIKE_RULE/g) ?? []).length).toBe(7);
     expect(block).not.toMatch(/One more violation will result/);
     expect(block).not.toMatch(/An automatic 7-day rule also applies/);
     expect(block).not.toMatch(/3-strike limit/);

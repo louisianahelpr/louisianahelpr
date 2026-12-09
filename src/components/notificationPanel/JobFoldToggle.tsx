@@ -11,14 +11,17 @@ import "@/lib/i18n/enNotifications";
  * notice without saying so. A tap opens or closes the fold; it never opens
  * the row's job (the row's own tap does that).
  */
-export function JobFoldToggle({ more, open, onToggle }: { more: Notification[]; open: boolean; onToggle: () => void }) {
+export function JobFoldToggle({ more, open, onToggle, jobsPosted = false }: { more: Notification[]; open: boolean; onToggle: () => void; jobsPosted?: boolean }) {
   // Audit 12-1 #47: the words follow the member's language ("1 más de este trabajo (1 sin leer)").
   const { t } = useLanguage();
   if (more.length === 0) return null;
   const unread = more.filter((m) => !m.read).length;
+  // FTU-0486: the day's "{n} new jobs posted" row opens with "Show all {n}".
   const label = open
     ? t("notif.fold.hide")
-    : unread > 0
+    : jobsPosted
+      ? t("notif.fold.showAllJobs", { n: more.length })
+      : unread > 0
       ? t("notif.fold.moreUnread", { n: more.length, unread })
       : t("notif.fold.more", { n: more.length });
   return (

@@ -149,7 +149,8 @@ export default function PublicShopView() {
   const shop = useQuery({ queryKey: ["shops", "public", id], queryFn: () => fetchPublicShop(id), enabled: isShopId(id) });
   return (
     // S2-039: the header says "Shop"; the card under it names the shop once (as the member page, S029).
-    <AppPage title={t("shb.pub.shop")} backTo={user ? "/home" : "/"}>
+    // Q3-47 (V-445): a link to no shop is titled "Shop not found", not "Shop".
+    <AppPage title={!isShopId(id) || (shop.isSuccess && !shop.data) ? t("shb.un.pageTitle") : t("shb.pub.shop")} backTo={user ? "/home" : "/"}>
       <ShopMeta shop={shop.data} id={id} />
       {!isShopId(id) ? (
         <ShopUnavailable />

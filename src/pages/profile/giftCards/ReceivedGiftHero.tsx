@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useAgeGate } from "@/hooks/useAgeGate";
 import { formatPriceExact } from "@/lib/format";
 import { wordInLang } from "@/lib/i18n/inLang";
 import type { GiftCardRow } from "./types";
@@ -25,6 +26,8 @@ export function spendableGifts(rows: GiftCardRow[], userId: string | null): Gift
  */
 export function ReceivedGiftHero({ cards }: { cards: GiftCardRow[] }) {
   const navigate = useNavigate();
+  // Q1586(c): "Hire help with it" opens the /post-job form, so it greys out under 18 like every Post a job entry.
+  const { gate: ageGate, gatedProps: ageGatedProps } = useAgeGate();
   if (cards.length === 0) return null;
   const total = cards.reduce((n, c) => n + Number(c.amount), 0);
   const amount = `$${formatPriceExact(total)}`;
@@ -37,11 +40,16 @@ export function ReceivedGiftHero({ cards }: { cards: GiftCardRow[] }) {
         {wordInLang("gc.heroUse", "Use it to hire a local person for a task, or to buy something on Declutter, our local garage sale.")}
       </p>
       <div className="flex flex-wrap gap-2.5">
-        <Button className="rounded-full font-sans font-bold" onClick={() => navigate(`/post-job?gift_card=${cards[0].id}`)} data-gift-hero-hire="">
-          {wordInLang("gc.heroHire", "Hire help with it")}
-        </Button>
         <Button variant="outline" className="rounded-full font-sans font-bold" onClick={() => navigate("/declutter")} data-gift-hero-shop="">
           {wordInLang("gc.heroShop", "Shop Declutter")}
+        </Button>
+        <Button
+          className="rounded-full font-sans font-bold"
+          onClick={ageGate("post", () => navigate(`/post-job?gift_card=${cards[0].id}`))}
+          {...ageGatedProps("post")}
+          data-gift-hero-hire=""
+        >
+          {wordInLang("gc.heroHire", "Hire help with it")}
         </Button>
       </div>
     </div>

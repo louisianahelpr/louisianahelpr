@@ -406,6 +406,17 @@ serve(async (req) => {
         factReadError ??= e6;
         facts.trackingStatus = t?.status ?? null;
       }
+      if (needs.includes("crewSlot")) {
+        // The target's crew slot, if any (UNIQUE (job_id, helper_id)): its answer-by for job_offer.
+        const { data: slot, error: e7 } = await adminClient
+          .from("group_job_helpers")
+          .select("response_deadline")
+          .eq("job_id", job.id)
+          .eq("helper_id", user_id)
+          .maybeSingle();
+        factReadError ??= e7;
+        facts.crewSlotDeadline = slot?.response_deadline ?? null;
+      }
       if (factReadError) {
         console.error("template fact read failed:", factReadError);
         return new Response(JSON.stringify({ error: "Failed to create notification" }), {

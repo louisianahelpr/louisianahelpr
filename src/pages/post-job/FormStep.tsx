@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { LogisticsSection } from "@/components/postjob/LogisticsSection";
 import { BudgetSection } from "@/components/postjob/BudgetSection";
+import { budgetQuestionKey } from "@/components/postjob/BudgetUnitLine";
+import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { PriceGuidanceCard } from "@/components/postjob/PriceGuidance";
 import { DetailsSection } from "@/components/postjob/DetailsSection";
 import { SellForMeBlanks, SellForMePriceSuggestion } from "@/components/postjob/SellForMeBlanks";
@@ -413,7 +415,7 @@ export function FormStep({ form }: FormStepProps) {
 
         {/* PAGE 4: BUDGET, step 3 of 3 (board 3; owner 11-20 moved it after When), or the quote window with "Get quotes" picked */}
         <div data-form-page="4" hidden={page !== 4} className="space-y-section">
-          <PostJobStepHeader screen="price" question={t("postJob.priceQ")} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? "Your gift card pays first. Anything left is charged when you post, and held until the job is done." : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} />
+          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? "Your gift card pays first. Anything left is charged when you post, and held until the job is done." : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} />
           {quotesShape && quotes.settled && (
             <PriceModeChoice value={priceMode} onChange={setPriceMode} quotesComingSoon={!quotesOn} />
           )}
@@ -433,6 +435,10 @@ export function FormStep({ form }: FormStepProps) {
             setCustomUrgentFee={form.setCustomUrgentFee}
             budgetComplete={form.budgetComplete}
             giftAmount={form.giftCreditAmount}
+            isRecurring={form.isRecurring}
+            visitCount={form.isRecurring ? recurringVisitDates(form.dateNeeded, form.recurrenceDays, form.recurrenceWeeks).length : 0}
+            isGroupJob={form.isGroupJob}
+            helpersNeeded={parseInt(form.helpersNeeded) || 0}
             guidance={form.category ? (
               <>
                 {/* POST-H2 (owner 10-31): a Have-a-Helpr-list-it job suggests a range from its item count; still editable. */}
@@ -536,7 +542,7 @@ export function FormStep({ form }: FormStepProps) {
                   style={{ letterSpacing: "-0.01em" }}
                 >
                   {/* Design audit r2 #10: the gap-2 is the one space; a leading " " made it two. */}
-                  · ${formatPriceExact(form.budgetNum)}
+                  · ${formatPriceExact(form.budgetNum)}{form.isRecurring ? ` ${t("postJob.ctaPerVisit")}` : ""}
                   {/* Audit 11-21 (G2): with an urgent bonus on, the button read $120 and Review's total $130. The
                       typed price stays (owner 2026-10-01) and the bonus is named beside it, so the sum is Review's. */}
                   {form.urgentFeeNum > 0 && <span data-testid="post-job-cta-urgent">{` ${t("postJob.ctaUrgent", { amount: formatPriceExact(form.urgentFeeNum) })}`}</span>}

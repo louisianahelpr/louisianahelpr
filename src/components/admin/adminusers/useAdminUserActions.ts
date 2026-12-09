@@ -12,6 +12,8 @@ import { setProfileBanStatus } from "@/lib/adminBanStatus";
 import { logAdminAction } from "@/lib/adminAudit";
 import { report } from "@/lib/errorLogger";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
+import { banLiftedToast } from "../adminActionToasts";
 import type { Profile } from "../adminUserHelpers";
 import { userFacingError } from "@/lib/userFacingError";
 import { functionInvokeError } from "@/lib/supabaseResult";
@@ -136,6 +138,8 @@ export const makeAdminUserActions = ({
       type: "success", link: ACCOUNT_REOPENED_LINK,
     });
     if (notifyErr) report(notifyErr, { tags: { source: "AdminUsers.unbanUser.notify" } });
+    // FTU-1673: the detail closes, so say it worked and whether they were told.
+    confirmConsequential(banLiftedToast(profile.full_name, !notifyErr));
 
     loadProfiles();
     setViewProfile(null);

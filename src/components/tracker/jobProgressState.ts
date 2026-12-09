@@ -176,6 +176,11 @@ function locale(): string {
   return getLang() === "es" ? "es-US" : "en-US";
 }
 
+/** JOB-504: an instant (a crew member's answer-by) in the slot's own words: "Thu 3:30 PM" in Louisiana time. */
+export function instantLabel(ms: number): string {
+  return when(ms);
+}
+
 /** The job's slot in Louisiana time: "Thu 9:00 AM", or the weekday alone when it has no start time. */
 export function slotLabel(dateNeeded: string | null | undefined, startTime: string | null | undefined): string {
   if (!dateNeeded) return "";

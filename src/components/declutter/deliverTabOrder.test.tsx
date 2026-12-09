@@ -84,7 +84,7 @@ function order(container: HTMLElement): string[] {
     .map((el) => el.getAttribute("aria-label") ?? document.getElementById(el.getAttribute("aria-labelledby") ?? "")?.textContent?.trim() ?? "");
 }
 
-const PAY = /A 5-mile trip pays you/;
+const PAY = /A 5-mile trip \(seller to buyer\) pays you/;
 
 beforeEach(() => {
   state.vehicle = null;
@@ -96,7 +96,7 @@ beforeEach(() => {
 describe("Deliver puts the next step first (audit DD D1)", () => {
   it("no car: the explainer, then Your vehicle as step 1, then the deliveries; no Go online", async () => {
     const { container } = show();
-    await screen.findByRole("checkbox", { name: "I have a car" });
+    await screen.findByRole("checkbox", { name: "I have a car, SUV or minivan" });
     await screen.findByText("Add your car under Your vehicle to take deliveries.");
     expect(order(container)).toEqual(["Deliver Declutter items and get paid", "Your vehicle", "Deliveries near you", "Your deliveries"]);
     expect(screen.queryByRole("switch", { name: "Online for deliveries" })).toBeNull();
@@ -119,7 +119,7 @@ describe("Deliver puts the next step first (audit DD D1)", () => {
 
   it("saving the first car keeps Your vehicle where it is and its Vehicle saved line shows", async () => {
     const { container } = show();
-    fireEvent.click(await screen.findByRole("checkbox", { name: "I have a car" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "I have a car, SUV or minivan" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Vehicle saved.")).toBeInTheDocument();
     await screen.findByRole("switch", { name: "Online for deliveries" });

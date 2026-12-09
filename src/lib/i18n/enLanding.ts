@@ -2,7 +2,7 @@
  * The landing's words under the hero, in English (F260q, owner 11-11 "Spanish everything"): the section cards, the
  * money band and the join block (SectionsShowcase.tsx). The landing draws its own English and reads only the Spanish,
  * through useGuestSpanish.ts, so its first paint imports no i18n module; src/test/landingInSpanish.test.tsx holds the
- * two equal. Spanish: esLanding.ts. {hours} and {names} are filled by the landing.
+ * two equal. Spanish: esLanding.ts. {hours} is filled by the landing.
  */
 import { addEnglish } from "./enRegistry";
 
@@ -11,16 +11,11 @@ export const enLanding = {
   "landing.idOnce": "Verify your ID once and it counts everywhere on Helpr.",
   "landing.sectionsLabel": "Sections",
   "landing.name.jobs": "Jobs",
-  "landing.name.shops": "Shops",
-  "landing.name.homes": "Homes",
   "landing.blurb.jobs": "Hire a Helpr, a local neighbor who takes on everyday jobs like yard work, moving and errands, or become one and earn nearby. Your payment is held until the work is done.",
   "landing.blurb.declutter": "Buy and sell used things with Louisiana neighbors, like a garage sale on your phone. Offers and checkout are built in.",
   "landing.comingSoon": "Coming soon",
   "landing.browseJobs": "Browse jobs",
   "landing.shopDeclutter": "Shop Declutter",
-  "landing.onTheWayOne": "{names} is on the way.",
-  "landing.onTheWayMany": "{names} are on the way.",
-  "landing.and": "and",
   "landing.moneyHeadline": "Nobody gets paid until it’s really done, or really handed over.",
   "landing.step1Title": "Paid through Helpr",
   "landing.step1Body": "The full price is shown before anyone pays, and Helpr holds the money.",
@@ -87,6 +82,11 @@ export const enLanding = {
   // V-047: what things cost, in the money band (SectionsShowcase COSTS_LINE).
   "landing.costsLine": "Posting a job and listing an item are free. Any fee is shown before you pay. Helprs see their pay before they apply, and Declutter sellers get their whole item price.",
   "landing.costsLink": "See all fees",
+  // FTU-0048: the "Who we are" block (AboutSection.tsx) that /about and /about-us open. No personal name or street address.
+  "landing.about.title": "Who we are",
+  "landing.about.body": "Louisiana Helpr is a Louisiana company, Helpr LLC, based in Delcambre. We built it so neighbors can find help and work nearby, and buy and sell used things on Declutter, all in one place.",
+  "landing.about.questions": "Questions?",
+  "landing.about.contact": "Contact support",
 } as const;
 
 addEnglish(enLanding);

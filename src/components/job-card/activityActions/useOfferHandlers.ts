@@ -315,7 +315,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     // just set to `accepted` above, so `?job=` resolves against it and Activity
     // both selects the live bucket ("Needs you", since the offer is being held
     // for them) and pulses the card.
-    // Server-built copy (Q223): the deadline comes from jobs.response_deadline.
+    // Server-built copy (Q223): the deadline comes from jobs.response_deadline, or on a crew job the
+    // member's own group_job_helpers.response_deadline (JOB-504).
     await notifyJobParty({ user_id: deadlineDialogApp.helper_id, job_id: selectedJob.id, template: "job_offer" });
     // Success moment — the poster just hired an applicant. hapticSuccess is
     // a result haptic (fires even under Reduce Motion); the overlay itself
@@ -454,6 +455,9 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       if (!(user && (await deps.promptPayoutAfterHire?.(user.id)))) {
         setPaymentHeldWho({ name: null, dateNeeded: null, jobId: app.job_id });
         window.setTimeout(() => setPaymentHeldSide("helpr"), SUCCESS_MOMENT_LIFETIME_MS + 250);
+      } else {
+        // FTU-0323: the "You're hired" steps open once the payout pop-up closes (ActivityOfferDialogs); this job's.
+        setPaymentHeldWho({ name: null, dateNeeded: null, jobId: app.job_id });
       }
       await refresh();
       // FTU-0318: the Active chip, never the hidden legacy "accepted" filter (All lit, other cards gone).
@@ -475,6 +479,9 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
   if (!(await deps.promptPayoutAfterHire?.(user.id))) {
     setPaymentHeldWho({ name: null, dateNeeded: null, jobId: app.job_id });
     setPaymentHeldSide("helpr");
+  } else {
+    // FTU-0323: the "You're hired" steps open once the payout pop-up closes (ActivityOfferDialogs); this job's.
+    setPaymentHeldWho({ name: null, dateNeeded: null, jobId: app.job_id });
   }
 
   hapticSuccess();

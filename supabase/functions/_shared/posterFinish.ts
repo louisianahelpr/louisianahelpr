@@ -55,6 +55,8 @@ export type PosterFinishJob = {
   date_needed?: string | null;
   start_time?: string | null;
   helper_arrived_at?: string | null;
+  /** FTU-0381: the stalled sweep's end for a job that runs past midnight (start + hours); the release rule ignores it. */
+  estimated_hours?: number | null;
 };
 
 export type PosterFinishDay = { status: string; new_date: string | null; new_start_time: string | null } | null | undefined;

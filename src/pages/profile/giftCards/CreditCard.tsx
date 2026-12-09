@@ -8,6 +8,7 @@ import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { formatName } from "@/lib/utils";
 import { GiftCardPreview } from "./GiftCardPreview";
 import { storedGiftDesign } from "./giftCardDesigns";
+import { isUnpaidCheckout } from "./unpaidCheckout";
 
 // ─── Credit card ──────────────────────────────────────────────────────────────
 export function CreditCard({
@@ -46,10 +47,20 @@ export function CreditCard({
   const donorFirst = credit.donor_id
     ? formatName(credit.donor?.full_name, wordInLang("gc.aNeighbor", "a neighbor"))
     : wordInLang("gc.aFormerMember", `a ${FORMER_MEMBER_LABEL.toLowerCase()}`);
+  // FTU-0663: a member picked by name (recipient_label) or a claimed gift (recipient_id) is named "First L.", never
+  // by an email the sender may never have typed. Only a typed, unclaimed gift shows the address the sender typed.
+  const yourRecipient = wordInLang("gc.yourRecipient", "your recipient");
+  const sentTo = credit.recipient_label
+    ? credit.recipient_label
+    : credit.recipient_id
+      ? formatName(credit.recipient?.full_name, "") || yourRecipient
+      : credit.recipient_email ?? yourRecipient;
   const subline =
     perspective === "sent"
-      ? wordInLang("gc.toWho", `to ${credit.recipient_email ?? "your recipient"}`, { who: credit.recipient_email ?? wordInLang("gc.yourRecipient", "your recipient") })
+      ? wordInLang("gc.toWho", `to ${sentTo}`, { who: sentTo })
       : wordInLang("gc.fromWho", `from ${donorFirst}`, { who: donorFirst });
+  // V-345: a checkout that closed unpaid is "Not paid", never "Expired" (gift cards never expire).
+  const unpaid = isUnpaidCheckout(credit);
 
   // Gift cards never expire (MON-1123-01, migration 20261123090716: no
   // default, trg_gift_cards_never_expire keeps expires_at NULL; La. R.S.
@@ -86,7 +97,9 @@ export function CreditCard({
     !isExpired && isFunded && spendableStatus && !credit.recipient_id && !!credit.claim_token;
   // FTU-0680: on the sender's list, a live gift says whether it was claimed ("Used" stays "redeemed").
   const sentLive = perspective === "sent" && !isExpired && isFunded && spendableStatus;
-  const effectiveStatus = isExpired
+  const effectiveStatus = unpaid
+    ? "unpaid"
+    : isExpired
     ? "expired"
     : credit.payment_status === "pending" && spendableStatus
       ? "processing"
@@ -124,7 +137,7 @@ export function CreditCard({
         <div>
           <p
             className="font-sans font-bold leading-tight text-ds-22 tabular-nums"
-            style={{ color: "hsl(var(--accent-ink))", letterSpacing: "-0.02em" }}
+            style={{ color: unpaid || isExpired ? "hsl(var(--muted-foreground))" : "hsl(var(--accent-ink))", letterSpacing: "-0.02em" }}
           >
             {/* Deep audit 1122 #4: a balance is real money, so it shows its cents ($20.85, never $21). */}
             ${formatPriceExact(Number(credit.amount))}
@@ -152,6 +165,12 @@ export function CreditCard({
         </div>
         <StatusPill status={effectiveStatus} />
       </div>
+
+      {unpaid && (
+        <p className="font-sans text-ds-12 mb-2 text-muted-foreground" data-gift-unpaid="">
+          {wordInLang("gc.unpaidNote", "Checkout wasn't finished, so nothing was charged.")}
+        </p>
+      )}
 
       {showExpiry && (
         <p

@@ -37,7 +37,7 @@ export function SellGuestSignup({ onCreate }: { onCreate: () => Promise<void> })
   return (
     <section role="status" aria-labelledby="sell-guest-head" className="space-y-3 rounded-[20px] border border-border bg-card p-4" data-sell-guest-signup="">
       <h2 id="sell-guest-head" className="text-base font-semibold text-foreground">{tr("sf.gu.head")}</h2>
-      <p className="text-ds-14 text-muted-foreground">{tr("sf.gu.body")}</p>
+      <p className="text-ds-14 text-muted-foreground">{tr("sf.gu.body2")}</p>
       <Button
         type="button"
         className="w-full rounded-full"

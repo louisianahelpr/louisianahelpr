@@ -1,0 +1,163 @@
+/**
+ * Fix queue 1203, Q3-45 (You, profiles, settings: SettingsTab part 2, and the pages its findings name).
+ *
+ * @mutate src/components/profile/SettingsTab.tsx | aria-describedby="settings-sections-note" | data-sections-note=""
+ * @mutate src/lib/format.ts | const noun = isYearEnd ? "year in review" : "so far"; | const noun = isYearEnd ? "Wrapped" : "so far";
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { blankComments } from "../helpers/blankNonCode";
+import { enAccount } from "@/lib/i18n/enAccount";
+import { esAccount } from "@/lib/i18n/esAccount";
+import { enJobsSettings } from "@/lib/i18n/enJobsSettings";
+import { esJobsSettings } from "@/lib/i18n/esJobsSettings";
+import { enSettings } from "@/lib/i18n/enSettings";
+import { es } from "@/lib/i18n/es";
+import { wrappedSeasonLabel } from "@/lib/format";
+import { TAB_TITLES } from "@/pages/profile/types";
+import { JOBS_SETTINGS_GROUPS } from "@/components/profile/profileLanding/jobsSettingsGroups";
+import { WorkRecordFooter } from "@/pages/profile/workRecord/WorkRecordFooter";
+import { WrappedEmptyYear } from "@/pages/profile/WrappedEmptyYear";
+
+const root = join(__dirname, "..", "..", "..");
+const code = (p: string) => blankComments(readFileSync(join(root, p), "utf8"));
+const esStr = es as Record<string, string>;
+
+afterEach(cleanup);
+
+describe("Q3-45", () => {
+  it("V-396: the saved-searches explainer names the button, says what Declutter is, and says how you are told", () => {
+    const en = enAccount["ss.emptyBody"];
+    expect(en).toContain('"Save this search."');
+    expect(en).toContain("Declutter (used items for sale near you)");
+    expect(en).toContain("We'll send you a notification");
+    expect(esAccount["ss.emptyBody"]).toContain('"Guardar esta búsqueda"');
+    expect(enAccount["ss.introNone"]).toBe(en);
+    expect(code("src/pages/profile/SavedSearchesTab.tsx")).toContain('body={t("ss.emptyBody")}');
+  });
+
+  it("V-403: two-step says which app and how long setup takes, and shows a gray Off pill while it is off", () => {
+    expect(enAccount["sec.2faOff"]).toContain("free app for your phone, like Google Authenticator");
+    expect(enAccount["sec.2faOff"]).toContain("about 2 minutes");
+    expect(esAccount["sec.2faOff"]).toContain("Google Authenticator");
+    expect(enAccount["sec.off"]).toBe("Off");
+    expect(esAccount["sec.off"]).toBeTruthy();
+    const card = code("src/components/profile/TwoFactorCard.tsx");
+    expect(card).toContain("like Google Authenticator. Setup takes about 2 minutes.");
+    expect(card).toMatch(/!isLoading && !isError && !verified && \(\s*<span data-two-factor-off=""[^>]*bg-muted text-muted-foreground[^>]*>\s*\{t\("sec\.off"\)\}/);
+  });
+
+  it("V-410: the page is called Airbnb & VRBO cleanings everywhere and says who it is for", () => {
+    expect(TAB_TITLES.str_settings).toBe("Airbnb & VRBO cleanings");
+    const row = JOBS_SETTINGS_GROUPS.flatMap((g) => g.items).find((i) => i.key === "str-settings");
+    expect(row?.label).toBe("Airbnb & VRBO cleanings");
+    expect(enJobsSettings["jset.str-settings.label"]).toBe("Airbnb & VRBO cleanings");
+    expect(esJobsSettings["jset.str-settings.label"]).toBe("Limpiezas de Airbnb y VRBO");
+    const str = code("src/pages/profile/StrSettings.tsx");
+    expect(str).not.toContain('title="Host automation"');
+    expect(str).toContain('wordInLang("acct.str.forWho", "For people who rent out a home on Airbnb or VRBO")');
+    expect(enAccount["acct.str.forWho"]).toBe("For people who rent out a home on Airbnb or VRBO");
+    expect(esAccount["acct.str.forWho"]).toBeTruthy();
+  });
+
+  it("V-422: the award ribbon is decoration with no filled box that looks like a button", () => {
+    const src = code("src/pages/profile/WorkRecord.tsx");
+    expect(src).not.toContain('style={{ background: "hsl(var(--bark) / 0.10)" }}');
+    expect(src).toMatch(/<Award data-work-record-ornament="" aria-hidden /);
+  });
+
+  it("V-423: an empty record still shows the share button, turned off, with when it opens", () => {
+    const src = code("src/pages/profile/WorkRecord.tsx");
+    const at = src.indexOf('data-work-record-share-later=""');
+    expect(at).toBeGreaterThan(0);
+    const block = src.slice(src.lastIndexOf("data.completedJobs.length === 0 && (", at), at + 600);
+    expect(block).toMatch(/<Button[^>]*\bdisabled\b[^>]*>.*Share record \(PDF\)<\/Button>/);
+    expect(block).toContain('wordInLang("acct.wr.shareLater"');
+    expect(esAccount["acct.wr.shareLater"]).toBeTruthy();
+  });
+
+  it("V-425: the footer explains Stripe and Louisiana Helpr in plain words at 13px, on screen and in the PDF", () => {
+    for (const verified of [true, false]) {
+      const { container } = render(<WorkRecordFooter today="December 7, 2026" identityVerified={verified} />);
+      const p = container.querySelector("[data-work-record-footer] p");
+      const text = p?.textContent ?? "";
+      expect(text).toContain("Made from this member's completed jobs on Louisiana Helpr on December 7, 2026.");
+      expect(text).toContain("Stripe, our secure payment partner");
+      expect(text).toContain("Louisiana Helpr is a Louisiana app where neighbors hire each other for everyday jobs.");
+      expect(text).not.toMatch(/labor marketplace|Helpr is a Louisiana-based/);
+      expect(p?.className).toMatch(/\btext-ds-13\b/);
+      expect(p?.className).toMatch(/\btext-muted-foreground\b/);
+      cleanup();
+    }
+    const pdf = code("src/lib/workRecordDocument.ts");
+    expect(pdf).not.toContain("labor marketplace");
+    expect(pdf).toContain("Stripe, our secure payment partner");
+    for (const k of ["acct.wr.footMade", "acct.wr.footIdChecked", "acct.wr.footIdNot", "acct.wr.footAbout"] as const) {
+      expect(esAccount[k], k).toBeTruthy();
+    }
+  });
+
+  it("V-431: the year-end title says year in review, not Wrapped", () => {
+    const dec = wrappedSeasonLabel(new Date(2026, 11, 7));
+    expect(dec.title).toBe("2026 year in review");
+    expect(wrappedSeasonLabel(new Date(2026, 5, 1)).title).toBe("2026 so far");
+    expect(enJobsSettings["jset.wrapped.label"]).toBe("Your {year} year in review");
+  });
+
+  it("V-431: the December share button and share sheet title say year in review, not Wrapped", () => {
+    const src = code("src/pages/profile/HelprWrapped.tsx");
+    expect(src).not.toContain('"Share your Wrapped"');
+    expect(src).not.toMatch(/["'`][^"'`\n]*Helpr Wrapped[^"'`\n]*["'`]/);
+    expect(src).toContain('"Share your year in review"');
+    expect(src).toContain('"Share your Helpr year in review"');
+  });
+
+  it("V-432 / V-433: an empty year says what will show and offers Post a job and Find jobs near you", () => {
+    const src = code("src/pages/profile/HelprWrapped.tsx");
+    expect(src).toContain('emptyYear ? wordInLang("acct.wrapped.emptyHead", "Your year in review will show up here") : "Here\'s how it added up."');
+    expect(src).toContain("<WrappedEmptyYear year={YEAR} />");
+    expect(src).not.toContain("start building your story");
+    render(
+      <MemoryRouter initialEntries={["/profile?tab=wrapped"]}>
+        <Routes>
+          <Route path="/profile" element={<WrappedEmptyYear year={2026} />} />
+          <Route path="/post-job" element={<p>post page</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText(/we'll add up your jobs done/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Find jobs near you" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Post a job" }));
+    expect(screen.getByText("post page")).toBeTruthy();
+    for (const k of ["acct.wrapped.emptyHead", "acct.wrapped.emptyBody", "acct.wrapped.postJob", "acct.wrapped.findJobs"] as const) {
+      expect(esAccount[k], k).toBeTruthy();
+    }
+  });
+
+  it("FTU-0605: Your sections says what Off does, and each switch points at that line", () => {
+    const src = code("src/components/profile/SettingsTab.tsx");
+    expect(src).toContain('const SECTIONS_NOTE = "Off hides a section from your tabs and Home. Nothing is deleted. Turn it back on here.";');
+    expect(src).toContain('<Group title="Your sections" note={SECTIONS_NOTE} noteId="settings-sections-note">');
+    expect(src).toContain('aria-describedby="settings-sections-note"');
+    expect(enSettings["settings.sectionsNote"]).toBe("Off hides a section from your tabs and Home. Nothing is deleted. Turn it back on here.");
+    expect(esStr["settings.sectionsNote"]).toBeTruthy();
+  });
+
+  it("FTU-1398: Settings has a Jobs settings row, between Your sections and Updates, that opens /jobs/settings", () => {
+    const src = code("src/components/profile/SettingsTab.tsx");
+    const sections = src.indexOf('<Group title="Your sections"');
+    const jobs = src.indexOf('testId="jobs-settings"');
+    const updates = src.indexOf('<Group title="Updates">');
+    expect(sections).toBeGreaterThan(0);
+    expect(jobs).toBeGreaterThan(sections);
+    expect(updates).toBeGreaterThan(jobs);
+    expect(src.slice(sections, jobs)).not.toContain("</Group>");
+    expect(src.slice(jobs, updates)).toContain('label="Jobs settings" sub="Hours, licenses, saved Helprs, pets" onClick={() => navigate("/jobs/settings")}');
+    expect(enSettings["settings.jobsSettings"]).toBe("Jobs settings");
+    expect(esStr["settings.jobsSettings"]).toBeTruthy();
+    expect(esStr["settings.jobsSettingsSub"]).toBeTruthy();
+  });
+});

@@ -1,21 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import type { User } from "@supabase/supabase-js";
-import AuthShell from "@/components/auth/AuthShell";
-import { AuthCardHead } from "@/components/auth/AuthCardHead";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client"; // Login already imports it, so /login's first paint does not grow
-import { Button } from "@/components/ui/button";
-import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { hasPersistedSession, useAuthReady } from "@/hooks/useAuthReady";
 import { signOutWithPushCleanup } from "@/lib/authSignOut";
 import { report } from "@/lib/errorLogger";
-import { useSignOutAction } from "@/hooks/useSignOutAction";
-import { postAuthDestination } from "@/lib/jobIntent";
-import { clearPendingSignup } from "@/lib/pendingSignup";
-import { splitName } from "@/lib/splitName";
-import { useLanguage } from "@/lib/i18n/language";
-import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
-import { wordInLang } from "@/lib/i18n/inLang";
 import { skeletonOnDemand } from "@/lib/skeletonOnDemand";
 
 /**
@@ -81,39 +68,17 @@ export function useSignedInOnArrival({ onNeedsCode }: ArrivalOptions = {}) {
   return { checking, user: signedIn && twoStepDone ? user : null, forget: () => setArrival(false) };
 }
 
-/** "Emma H.", else the email: the name the account signed up with. */
-function shortName(user: User): string {
-  const full = (user.user_metadata as { full_name?: unknown } | null)?.full_name;
-  const { firstName, lastName } = splitName(typeof full === "string" ? full : "");
-  return firstName ? `${firstName}${lastName ? ` ${lastName[0]}.` : ""}` : user.email ?? "";
-}
+/**
+ * The card itself, in its own chunk (Q178, land #5197): /login's critical path is every guest's, and only a visitor who
+ * is already signed in draws it. Until it is in hand, Login's loading frame shows, as it does while `checking`.
+ */
+const AlreadySignedInCard = lazy(() => import("@/components/auth/LoginAlreadySignedInCard"));
 
 export function LoginAlreadySignedIn({ checking, user, forget }: ReturnType<typeof useSignedInOnArrival>) {
-  const { t } = useLanguage();
-  const navigate = useNavigate();
-  // A pressed Log out: the one sign-out hook (disabled and "Logging out…" while it runs; src/hooks/useSignOutAction.ts).
-  const { signingOut, signOut } = useSignOutAction();
   if (checking || !user) return <LoginRouteSkeleton />;
-  const goOn = () => {
-    clearPendingSignup(); // signed in, so no sign-up on this device is waiting on its email
-    navigate(postAuthDestination("/home"), { replace: true });
-  };
-  const logOut = () => {
-    forget();
-    void signOut({});
-  };
   return (
-    <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
-      {/* Log in's card scale from sm up; the phone padding is the shared card token (cardPaddingToken). */}
-      <div className="liquid-glass auth-card p-card sm:p-6 lg:p-8 space-y-6 text-center" data-testid="login-already-signed-in">
-        <AuthCardHead title={t("login.alreadyTitle")} sub={t("login.alreadyAs", { name: shortName(user) })} />
-        <Button type="button" variant="primary" className="w-full" onClick={goOn}>{t("login.alreadyGoHome")}</Button>
-        <p className="text-ds-13">
-          <InlineTextButton onClick={logOut} disabled={signingOut} className="font-semibold" style={{ color: "hsl(var(--bark))" }}>
-            {signingOut ? wordInLang("acct.loggingOut", "Logging out…") : t("login.alreadyNotYou")}
-          </InlineTextButton>
-        </p>
-      </div>
-    </AuthShell>
+    <Suspense fallback={<LoginRouteSkeleton />}>
+      <AlreadySignedInCard user={user} forget={forget} />
+    </Suspense>
   );
 }

@@ -26,7 +26,7 @@ describe("Q2044: iMessage-style messages", () => {
   // @mutate src/components/QuickReplies.tsx |   { label: "msg.qr.late5", icon: Clock, message: "msg.qr.late5.m" },\n  { label: "msg.qr.good" |   { label: "msg.qr.late10", icon: Clock, message: "msg.qr.late10.m" },\n  { label: "msg.qr.good"
   it("quick replies: a hired Helpr gets one late reply, 'Running 5 min late', and no words-only 'On my way' or 'Job complete' chip", () => {
     const onSelect = vi.fn();
-    render(<QuickReplies onSelect={onSelect} onSend={vi.fn()} audience="helper" jobStatus="accepted" />);
+    render(<QuickReplies onSelect={onSelect} onSend={vi.fn()} audience="helper" jobStatus="accepted" hiredHelpr />);
     expect(screen.queryByText("On my way")).toBeNull();
     expect(screen.getAllByText("Running 5 min late").length).toBeGreaterThan(0);
     expect(screen.queryByText("Running late")).toBeNull();

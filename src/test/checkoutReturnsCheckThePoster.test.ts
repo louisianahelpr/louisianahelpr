@@ -72,7 +72,10 @@ const OWNER_CHECK: Record<string, RegExp> = {
   // DEC-160 (Q1-06 review): Admin > Declutter "Waiting orders" (DeclutterWaitingOrdersCard) reads the 72-hour staff
   // alert's /admin?view=declutter&order=<id> only to mark that row among the rows the admin-only read returned
   // (declutter_admin_waiting_orders); it is not a checkout return and claims no payment to anyone.
-  order: /my_side === "buyer"|if \(params\.get\("paid"\)\) return null;|trackFunnel\("returned_from_stripe"|linked=\{o\.order_id === linked\}/,
+  // DEC-496 (Q4-34): DeclutterReviewForm reads the "You have a new review" notice's &order=<id>&review=1 only to open
+  // the review sheet on the card whose order id it equals; that card is one of the viewer's own order cards (the form
+  // gets its orderId from them), so it is not a checkout return and claims no payment to anyone.
+  order: /my_side === "buyer"|if \(params\.get\("paid"\)\) return null;|trackFunnel\("returned_from_stripe"|linked=\{o\.order_id === linked\}|p\.get\("order"\) === orderId && p\.get\("review"\) === "1"/,
 };
 const ownerCheck = (param: string) => OWNER_CHECK[param] ?? /\bisJobPoster\(/;
 

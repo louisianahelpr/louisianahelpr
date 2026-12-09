@@ -93,7 +93,7 @@
  * (M1 fee zeroed for one reason, M8 kept fee shrunk, M4 a caller passing no fee, M9 a caller recording our-mistake,
  * M5 the fee estimate, note 1 the reader projection); table statements (M2 an UPDATE, M6 a trigger, an order
  * card-fee UPDATE); the site (M3 the fee handed to the SQL, M12 a second amount spread in).
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | 'duplicate_payment', p_amount_cents, p_card_fee_cents)); | 'order_closed', p_amount_cents, 0));
+ * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | 'duplicate_payment', p_amount_cents, p_card_fee_cents)); | 'order_closed', p_amount_cents, 0));
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_fee := least(v_fee, p_paid_cents - 1); |     v_fee := least(v_fee, p_paid_cents - 1);\n    IF p_reason = 'admin_no_fault' THEN v_fee := 0; END IF;
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_kept := v_order.premium_cents; |     v_kept := v_order.premium_cents;\n    v_kept := 1;
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    public.declutter_card_fee_left(o.card_fee_cents, o.total_cents, v_reserved)); | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    0);
@@ -274,14 +274,16 @@ const REFUND_SITES: Array<{ file: string; key: string; kind: Kind; why: string; 
         "payment_intent_id: piId, refund_cents: d.refund_cents, attempts: d.attempts, livemode: null,",
         "amount: d.refund_cents,",
         "message: `Stripe answered ${dRefund.status} for ${part} refund ${d.delivery_refund_id} (${dollars(d.refund_cents)}, order ${d.order_id}). ${d.attempts + 1 >= 12 ? \"That was the last try: refund it by hand.\" : \"It will be retried with back-off.\"}`,",
-        "await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, dGift);",
+        // DEC-270 / FTU-0815 (Q3-42): the buyer's refund email also gets the order id, for its title (the items) and
+        // its link to that order; the amount it states is unchanged.
+        "await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, dGift, d.order_id);",
         // Q1929, step 4b: a raise refund's page text, the mode resolver's input, the amount it sends (the raise row's
         // refund_cents, decided in SQL) and the buyer's email. None writes a refund_cents.
         "`Raise ${x.raise_id} (${dollars(x.refund_cents)} to the buyer of order ${x.order_id}, payment ${x.payment_intent_id}) was not refunded: ${stuck}. Refund it by hand in Stripe; the refund settles the raise.`);",
         "payment_intent_id: x.payment_intent_id, refund_cents: x.refund_cents, attempts: x.attempts, livemode: x.livemode,",
         "amount: x.refund_cents,",
         "message: `Stripe answered ${xRefund.status} for raise refund ${x.raise_id} (${dollars(x.refund_cents)}, order ${x.order_id}). ${x.attempts + 1 >= 12 ? \"That was the last try: refund it by hand.\" : \"It will be retried with back-off.\"}`,",
-        "await tellBuyerRefunded(admin, x.buyer_id, x.refund_cents);",
+        "await tellBuyerRefunded(admin, x.buyer_id, x.refund_cents, 0, x.order_id);",
       ],
     },
   },
@@ -401,6 +403,8 @@ const TS_MONEY_TOUCHES: string[] = [
   'supabase/functions/_shared/accountPurge.ts: export const FEE_DEBT_RULING_FILTER = "card_fee_cents.is.null,card_fee_remaining_cents.gt.0";',
   // F179 (11-09): the Declutter receipt email READS the order's recorded lines to show them; it writes nothing.
   'supabase/functions/_shared/declutterSellerEmail.ts: .from("declutter_orders") .select("handover, items_cents, bundle_discount_cents, premium_cents, delivery_cents, shipping_cents, pickup_slot_start, pickup_slot_end") .eq("id", orderId).maybeSingle()',
+  // Q3-38 (FTU-0572): the "You sold" email reads how the item goes and the booked slot; a read, no money column.
+  'supabase/functions/_shared/declutterSellerEmail.ts: .from("declutter_orders").select("handover, pickup_slot_start, pickup_slot_end").eq("id", orderId).maybeSingle()',
   // Q2245 (owner MASTER-LIST 10-21): the card fee a lapsed series Helpr owes for a visit refunded to the poster
   // IN FULL (bill_helpr_card_fee_debt, once per visit payment); a Helpr debt, never a refund amount or fee change.
   'supabase/functions/_shared/helprFaultFee.ts: p_card_fee_cents: cents,',
@@ -773,7 +777,20 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // 'order_closed' (we paid it), after seller_backed_out and seller_out, as on an open checkout; the buyer's notice
       // no longer says "every cent" then. No other reason, amount or fee changed.
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
-      declutter_mark_order_paid: "20261109224952_notices_card_fee_and_our_team.sql 98cabfb132705d8f",
+      // Q3-38 / FTU-0814 (20261207234000, fix queue 12-03 review): notice wording only. The seller's "Buyer paid" line says
+      // "You're paid 24 hours after the handover."; the body is otherwise the 20261109224952 one byte for byte
+      // (src/test/pglite/q338PaidNotice24Hours.pglite.mjs compares prosrc). No reason, amount, fee or refund path changed.
+      // DEC-135 (20261208002317, fix queue 1203 Q4-10): notice wording only. One assignment before the notices adds a next
+      // step to the seller's "Buyer paid" words (v_pickup); the body is otherwise 20261207234000 byte for byte
+      // (src/test/pglite/declutterSellerPaidNextStep.pglite.mjs compares prosrc). No reason, amount, fee or refund path changed.
+      // DEC-135 review (20261208003100, fix queue 1203 Q4-10): notice wording only. Two declarations and the seller's
+      // "Buyer paid" call (names the buyer unless declutter_names_hidden; a seller with payouts not on reads an add-your-bank
+      // line and the link opens /profile?tab=payment). The body is otherwise 20261208002317 byte for byte (the PGlite proof's
+      // part 2 rebuilds it). No reason, amount, fee or refund path changed.
+      // DEC-135 second review (20261208003200, fix queue 1203 Q4-10): notice wording only. The add-your-bank sentence ends
+      // "so nothing holds up your payout." instead of promising the money right after the handover; the body is otherwise
+      // 20261208003100 byte for byte (the PGlite proof's part 3 compares prosrc). No reason, amount, fee or refund path changed.
+      declutter_mark_order_paid: "20261208003200_declutter_seller_paid_bank_line_no_promise.sql cc34ba04d46f9c9d",
       // Owner 11-01 (B103, 20261101181129; lh-money-escrow via the lead): the giver's pick turns the asked time into a
       // paid FREE order ($0, card_fee_cents = 0, no payment) with its booking; it records no refund and moves no money.
       // A3-57 (20261102011547, Builder 125; re-pinned by Builder 151 after a line diff against 20261101181129): ONE
@@ -856,6 +873,17 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // referral credit back (referral_unsettle_for). Neither records a refund nor reads or changes its amount, fee or policy.
       referral_member_has_completed_job: "20261130030445_referral_bonus_reversed_on_refund.sql 3577de8948969047",
       referral_bonus_reverse_on_declutter_refund: "20261130030445_referral_bonus_reversed_on_refund.sql 8a0d959a79d8d4fd",
+      // Q4-34 (20261208040000, DEC-497 DEC-498 DEC-499; lander land5202 reviewed 12-07): read-only of refunds. Each one only
+      // asks whether an agreed refund request's refund reached declutter_full_refund_cents (a sale refunded in full), to
+      // leave that sale out of a review (leave_review raises sale_refunded), the visible reviews, the star rating, N sold and
+      // the On-time handovers badge, and /u's same numbers. None records a refund or reads or changes its amount, fee or
+      // policy; the only write is leave_review's INSERT into declutter_reviews.
+      declutter_leave_review: "20261208040000_declutter_reviews_badges_close_and_notify.sql bad4ae9ee471a74b",
+      declutter_visible_reviews: "20261208040000_declutter_reviews_badges_close_and_notify.sql 623fadc6a3ff6000",
+      declutter_seller_sold_count: "20261208040000_declutter_reviews_badges_close_and_notify.sql 348238a6475985b3",
+      declutter_seller_on_time_handovers: "20261208040000_declutter_reviews_badges_close_and_notify.sql f845c0ab236fd435",
+      get_public_profile_stats: "20261208040000_declutter_reviews_badges_close_and_notify.sql e27789b6b12346f3",
+      public_profile_by_handle: "20261208040000_declutter_reviews_badges_close_and_notify.sql 8f7c6316dfb07cc0",
       // B100 (20261030134109): take back a problem report. Records no refund: it only marks the problem and the buyer's own
       // to_admin refund request 'withdrawn'; no amount, fee or payout is read or written.
       // T9 (20261031004529): taking back the buyer's no-show report also clears it, so the sweep can't refund on it; verdict owed.
@@ -1163,7 +1191,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       shop_money_rows_seed: "20261018211820_shops_handover_payout.sql 55e7c11ee19013d2",
       shop_order_captured: "20261206193851_shops_capture_falls_back_to_pickup.sql 24293c8a4babcfa6", // SHO-257 (20261206193851, fix queue 12-03 Q2-04): when the Helpr task cannot open after the capture, the order becomes a pickup and the delivery price goes back through shop_delivery_refund(o.id, 'no_helpr'), the existing no-Helpr refund of the whole delivery price (owner row 40, as shop_delivery_on_task_event 'unfilled'); the card-fee UPDATE is unchanged and the order's own refund is untouched. 20261204084657 (land #5157 review 12-06): restated byte for byte but one notice word ("Shops > Orders"), the fee math unchanged; S053 (20261112095500, lh-money-escrow PASS-with-notes on 80006657a1): the recorded card fee is the sale share of Stripe fee x paid / (paid + setup fee), capped at paid; still no refund. Shops H4 setup fee (lh-money-escrow PASS on 0a306f59cb): the card fee it records is Stripe's estimate on total + the one-time setup fee, capped at the order total; it records no refund. Helpr delivery (20261106194913, money review owed): it also opens the Helpr task; still no refund. Digital downloads (20261108185110, reviewed 11-08): the card-fee UPDATE is unchanged and runs before the digital branch, which only sends the two notices and returns; still no refund
       // 11-07 (20261107162454, option B): the order is found by the rest's PaymentIntent too; records a hand refund, no amount.
-      shop_record_hand_refund: "20261107162454_shops_custom_two_charge_payout.sql fa8034d933a81b13",
+      shop_record_hand_refund: "20261208005306_shops_admin_queue_links_refunds_files.sql aeebde272323de40", // SHO-448 (fix queue Q4-20): only v_full counts the setup fee the charge carried; it records a refund Stripe already made and sets no amount, so no fee rule changes
       // 11-07 (20261107162454, option B): a two-charge order's refund row is held for a person (status + reason only; the
       // amount is shop_refund_amounts', unchanged), and releasing it to the queue is refused.
       shop_refunds_two_charge_hold: "20261107162454_shops_custom_two_charge_payout.sql 746e06a19382376b",
@@ -1201,10 +1229,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // S001 (20261112074135, lh-money-escrow PASS-with-notes): hiding a shop refunds every charged open order IN FULL as
       // 'shop_removed' (full_shop_pays_fee: the shop pays the card fee) through shop_write_refund; it decides no amount.
       shops_admin_set_hidden: "20261206204013_shops_hide_always_tells_owner.sql f79dce7bca8b92d7", // SHO-041 (fix queue 12-03 Q2-06, 20261206204013): restated byte for byte but the owner notice on every hide and on Show again (v_was_hidden); the refund lines are unchanged (PGlite shopsHideTellsOwner: the order step still refunds and declines)
-      shops_admin_queue: "20261206203140_shops_admin_queue_problem_context.sql 20d06be5e7f78046", // SHO-445 (fix queue 12-03 Q2-05): only the problem's buyer name, lines and is_digital added to the read-only STABLE queue (before: SHO-464's names and waits); records no refund
+      shops_admin_queue: "20261208005306_shops_admin_queue_links_refunds_files.sql 8a4d6260df879bfe", // SHO-447/453/372 (fix queue Q4-20): open refunds only, names, problem_source, a download's files; still the read-only STABLE queue (before: 20261206203140 20d06be5e7f78046, SHO-445), // SHO-445 (fix queue 12-03 Q2-05): only the problem's buyer name, lines and is_digital added to the read-only STABLE queue (before: SHO-464's names and waits); records no refund
       // SHO-298 (fix queue 12-03 Q2-05): a read-only STABLE admin preview of shop_refund_amounts' refund_cents for the three dialog reasons; records and sends no refund.
       shops_admin_refund_preview: "20261206202338_shops_admin_refund_preview.sql e84cb3b2c6c75829",
-      shops_admin_record_hand_refund: "20261103142625_q2390_deposit_wanted_dispute_sold_elsewhere_hand_refund_fault_fee_not_found_is_404.sql 7cde81860e51c366",
+      shops_admin_record_hand_refund: "20261208005306_shops_admin_queue_links_refunds_files.sql 2604c567caa2a28e", // SHO-448 (fix queue Q4-20): the cap is the whole charge (total + the setup fee it carried); records a Stripe refund, sets no amount
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
       shops_admin_refund_order: "20261109224952_notices_card_fee_and_our_team.sql 879b8d45f720051c",
       shops_admin_settle_held_refund: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql ac7a044a9705fc4f", // SHO-441: also a gave-up refund (failed, attempts >= 12); still at least the whole refund_cents

@@ -8,11 +8,17 @@
  *      Helpr time. 20261207102228 lets the buyer or the shop of a held, accepted or handed_over order read them while
  *      Shops is off; a stranger is still refused. Behaviour on a real database:
  *      src/test/pglite/shopsPausedOrderReads.pglite.mjs (applied 3x, 18 checks; NEW_MIGRATION=skip is red).
+ *   3. (review 3) The paused shop's "Helpr didn't come" report tells the Helpr to answer within 24 hours or take a
+ *      strike, but shop_helpr_answer_no_show still ran a bare require_feature('shops'). 20261209050000 lets the booked
+ *      Helpr of an open report on an accepted order answer while Shops is off, and the refusal words left for
+ *      everyone else are the paused words. Behaviour: src/test/pglite/shopsPausedOrderActions.pglite.mjs.
  *
  * @mutate src/components/shops/ShopsHomeView.tsx |   const known = !paused && (myShop.isSuccess \|\| myShop.isError); |   const known = myShop.isSuccess \|\| myShop.isError;
  * @mutate src/components/shops/ShopsHomeView.tsx | queryFn: fetchMyShopId, enabled: !paused }); | queryFn: fetchMyShopId });
  * @mutate supabase/migrations/20261207103300_shops_paused_order_actions.sql |         WHERE so.id = p_order_id AND so.seller_id = v_uid\n          AND so.status IN ('held', 'accepted')) THEN | WHERE false) THEN
  * @mutate supabase/migrations/20261209040121_shops_paused_digital_report_reconcile.sql |           AND so.captured_at + interval '72 hours' > now()) THEN | ) OR true THEN
+ * @mutate supabase/migrations/20261209050000_shops_paused_helpr_no_show_answer.sql |           AND so.status = 'accepted') THEN | AND false) THEN
+ * @mutate src/lib/lifecycleErrorCopy.ts |     feature_disabled: "Shops is paused for now. Orders you already have still finish.",\n    no_show_answer_late | feature_disabled: "Shops isn't open for your account yet.",\n    no_show_answer_late
  * @mutate supabase/migrations/20261207102228_shops_paused_order_reads.sql |           AND so.status IN ('held', 'accepted', 'handed_over')) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL | ) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,6 +30,8 @@ import type { ShopOrder } from "@/lib/shops/orders";
 import { resolve } from "node:path";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "@/test/helpers/blankNonCode";
+import { RPC_ERROR_COPY } from "@/lib/lifecycleErrorCopy";
+import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 // Shops switched off for this member, and that answer has settled.
@@ -172,5 +180,20 @@ describe("fix queue 12-03 Q1-04 SHO-004 review: paused Shops", () => {
     expect(flat("shops_report_digital_problem")).toContain("IF NOT FOUND OR o.buyer_id IS DISTINCT FROM v_uid OR NOT o.is_digital THEN RAISE EXCEPTION 'order_not_found'");
     expect(flat("shops_report_digital_problem")).toContain("o.captured_at + interval '72 hours' <= now() THEN RAISE EXCEPTION 'order_not_open'");
     expect(flat("shops_my_order_buyer_names")).toContain("AND o.seller_id = v_uid AND o.buyer_id IS NOT NULL");
+  });
+  it("SHO-004 review 3: the booked Helpr answers an open \"didn't come\" report while Shops is paused (newest definition)", () => {
+    // Behaviour: src/test/pglite/shopsPausedOrderActions.pglite.mjs (35 checks; NEW_MIGRATION=skip is red).
+    expect(DEFS.get("shop_helpr_answer_no_show")?.file ?? "").toContain("20261209050000_shops_paused_helpr_no_show_answer.sql");
+    const f = flat("shop_helpr_answer_no_show");
+    expect(f).toContain(
+      "IF NOT public.feature_enabled_for('shops') AND NOT EXISTS ( SELECT 1 FROM public.helpr_tasks x JOIN public.shop_orders so ON so.id = x.source_id WHERE x.id = p_task_id AND x.source_kind = 'shop_delivery' AND x.helpr_id = v_uid AND x.seller_no_show_reported_at IS NOT NULL AND x.seller_no_show_settled_at IS NULL AND so.status = 'accepted') THEN PERFORM public.require_feature('shops'); END IF;",
+    );
+    // No bare require_feature left, and the task-owner and report checks after it are unchanged.
+    expect(f.split("PERFORM public.require_feature('shops');").length).toBe(2);
+    expect(f).toContain("IF t.helpr_id IS DISTINCT FROM v_uid OR t.source_kind IS DISTINCT FROM 'shop_delivery' THEN RAISE EXCEPTION 'task_not_found'");
+    expect(f).toContain("IF t.seller_no_show_reported_at IS NULL OR t.seller_no_show_settled_at IS NOT NULL THEN RAISE EXCEPTION 'no_show_not_reported'");
+    // The words: never "isn't open for your account yet" to a Helpr; the same paused words as the rest of Shops.
+    expect(RPC_ERROR_COPY.shop_helpr_answer_no_show.feature_disabled).toBe(SHOPS_ERROR_COPY.feature_disabled);
+    expect(RPC_ERROR_COPY.shop_helpr_answer_no_show.feature_disabled).not.toMatch(/open for your account/);
   });
 });

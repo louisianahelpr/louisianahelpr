@@ -7,7 +7,7 @@
  *
  * @mutate src/pages/home/HomeDashboard.tsx | {firstJob?.isNew && !summary.usesDeclutter && !summary.declutterPending && <FirstJobHome | {firstJob?.isNew && !summary.declutterPending && <FirstJobHome
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |       usesDeclutter: items.length > 0 \|\| (cart.data ?? []).length > 0, |       usesDeclutter: false,
- * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           <span className="sr-only">Your pay</span> |           <span className="text-ds-15 font-semibold">You take home</span>
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           <span className="sr-only">{tl("ddw.open.yourPay")}</span> |           <span className="text-ds-15 font-semibold">You take home</span>
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -34,6 +34,7 @@ describe("a Declutter-only member never gets the Jobs first-job checklist (A3-82
     const v = read("src/components/declutter/DeliverOpenTaskRow.tsx");
     expect(v.length).toBeGreaterThan(1000);
     expect(v).not.toMatch(/You take home/);
-    expect(v).toContain('<span className="sr-only">Your pay</span>');
+    expect(v).toContain('<span className="sr-only">{tl("ddw.open.yourPay")}</span>');
+    expect(read("src/lib/i18n/enDeclDeliver.ts")).toContain('"ddw.open.yourPay": "Your pay",');
   });
 });

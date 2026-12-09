@@ -11,7 +11,7 @@ import { START_OPEN } from "./startOpen";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { Heart, isSaved, itemId, togglePick, useGiftList } from "./giftList";
 import { heartTapped } from "./GiftGuideHints";
-import { onAnyList, requestSaveFor } from "./saveForPeople";
+import { heartTap, onAnyList } from "./saveForPeople";
 import { usePlan } from "./fun/plannerStore";
 
 /**
@@ -67,8 +67,8 @@ function CardHeart({ href, name, store }: { href: string; name: string; store: s
   const saved = isSaved(wish, id) || onAnyList(plan, href);
   const image = storePhoto(store);
   return (
-    <Heart saved={saved} label={WISH.saveForLabel(name)} className="gg-heart-deal" data={{ "data-gift-card-heart": store }}
-      onToggle={() => { if (!requestSaveFor({ href, name, guide: DEALS_SLUG, ...(image ? { image } : {}) })) heartTapped(togglePick({ href, name, guide: DEALS_SLUG, id })); }} />
+    <Heart saved={saved} label={WISH.saveLabel(name)} className="gg-heart-deal" data={{ "data-gift-card-heart": store }}
+      onToggle={() => heartTap({ href, name, guide: DEALS_SLUG, ...(image ? { image } : {}) }, saved, () => togglePick({ href, name, guide: DEALS_SLUG, id }), heartTapped)} />
   );
 }
 

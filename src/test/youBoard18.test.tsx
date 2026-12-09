@@ -5,9 +5,9 @@
  * section not open to this viewer has no tiles; ONE line names every such
  * section (owner 2026-10-21: "Homes is opening soon").
  *
- * @mutate src/components/profile/profileLanding/YourActivity.tsx |             const status = n > 0 ? countLine : t.count && summary.countsKnown?.[t.count] ? tr("yp.you.count.none") : ""; |             const status = countLine;
+ * @mutate src/components/profile/profileLanding/YourActivity.tsx |             const status = n > 0 ? countLine : none ? (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) : ""; |             const status = countLine;
  * Owner 2026-11-17 (signed-in tweaks, item 8): a count that has answered 0 says "None yet"; one still loading says nothing.
- * @mutate src/components/profile/profileLanding/YourActivity.tsx |             const status = n > 0 ? countLine : t.count && summary.countsKnown?.[t.count] ? tr("yp.you.count.none") : ""; |             const status = n > 0 ? countLine : t.count ? tr("yp.you.count.none") : "";
+ * @mutate src/components/profile/profileLanding/YourActivity.tsx |             const none = n === 0 && !!t.count && !!summary.countsKnown?.[t.count]; |             const none = n === 0 && !!t.count;
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |         working: !applied.loading && !applied.loadError && applied.appliedApps !== undefined, |         working: true,
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | {status && <><span aria-hidden="true" className="hidden sm:inline"> ·</span> | {<><span aria-hidden="true" className="hidden sm:inline"> ·</span>
  * F088 (owner UI audit 11-09): each count carries its status word ("2 live").
@@ -74,7 +74,7 @@ describe("You matches board 18", () => {
     const tiles = screen.getAllByRole("button");
     expect(Object.values(ACTIVITY_TILES).flat().length).toBe(8);
     expect(tiles.map((t) => t.textContent)).toEqual([
-      "Jobs Posted · 2 live", "Jobs Working · None yet", "Declutter Buying · 3 in progress", "Declutter Selling · 1 live",
+      "Jobs I posted · 2 live", "Jobs I'm doing · None yet · Find work", "Declutter I'm buying · 3 in progress", "Declutter I'm selling · 1 live", // fix queue 1203 V-301
     ]);
     // M8/M9 (owner 11-16): Homes, closed to this member, is not named anywhere (it was "Homes is opening soon").
     expect(screen.queryByTestId("you-activity-soon")).toBeNull();
@@ -101,13 +101,13 @@ describe("You matches board 18", () => {
     render(<MemoryRouter><YourActivity /><Where /></MemoryRouter>);
     const tiles = screen.getAllByRole("button").map((t) => t.textContent);
     expect(tiles.length).toBeGreaterThan(3);
-    expect(tiles).toContain("Jobs Working");
-    expect(tiles).not.toContain("Jobs Working · None yet");
+    expect(tiles).toContain("Jobs I'm doing");
+    expect(tiles).not.toContain("Jobs I'm doing · None yet");
   });
 
   it("an open tile routes to its tab; a closed section has no tile to tap", () => {
     render(<MemoryRouter initialEntries={["/profile"]}><YourActivity /><Where /></MemoryRouter>);
-    fireEvent.click(screen.getByRole("button", { name: /^Jobs\s*Posted\s*2 live$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Jobs\s*I posted\s*2 live$/ }));
     expect(path).toBe("/jobs?tab=posted");
     expect(screen.queryByRole("button", { name: /Homes/ })).toBeNull();
   });
@@ -125,7 +125,7 @@ describe("You matches board 18", () => {
     const { container } = render(<MemoryRouter><YourActivity /><Where /></MemoryRouter>);
     const tile = container.querySelector('[data-activity-tile="declutter:Buying"]') as HTMLElement;
     const line = [...tile.querySelectorAll("span")].find((el) => el.textContent?.includes("in progress")) as HTMLElement;
-    expect(line.textContent).toBe("Buying · 3 in progress");
+    expect(line.textContent).toBe("I'm buying · 3 in progress");
     expect(line.className.split(/\s+/)).not.toContain("truncate");
     expect(line.className.split(/\s+/)).toContain("break-words");
   });

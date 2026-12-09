@@ -163,7 +163,7 @@ describe("G16: the no-show sheet says what happens next, in sentence case", () =
   it("names the next step after the report and folds the strike policy", () => {
     render(<NoShowDialog jobId="j1" helperName="Bea T." onClose={() => {}} onConfirm={() => {}} reporting={false} />);
     expect(screen.getByRole("button", { name: "Confirm no-show" })).toBeTruthy();
-    expect(screen.getByTestId("no-show-next").textContent).toMatch(/Then pick a new date on the job to hire someone else\./);
+    expect(screen.getByTestId("no-show-next").textContent).toMatch(/Next, pick a new date so Helprs can see it again, or cancel and get your money back\./); // FTU-0382 (Q3-23)
     expect(screen.getByText("How strikes work")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/No-Show/);
   });

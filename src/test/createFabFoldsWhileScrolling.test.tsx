@@ -218,6 +218,7 @@ describe("lead 11-25 (phone audit #1): Declutter Browse's pill is round from the
   it("Declutter's home view: no pill on Selling, round on Browse", () => {
     const src = blankComments(readFileSync("src/components/declutter/DeclutterHomeView.tsx", "utf8"));
     expect(src).toContain('const ownMainButton = view === "wanted" || view === "deliver" || view === "buying" || view === "selling";');
-    expect(src).toContain('<SectionCreateFab section="declutter" text={t("decl.hv.sell")} round={view === "browse"} />');
+    // Q3-37 DEC-391: Browse still reads Sell on a round pill; Free swaps in "Give something away" to the free sell path.
+    expect(src).toContain('<SectionCreateFab section="declutter" text={view === "free" ? undefined : t("decl.hv.sell")} add={view === "free" ? { label: t("decl.fv.giveAwayFab"), path: SELL_FREE_PATH } : undefined} round={view === "browse"} />');
   });
 });

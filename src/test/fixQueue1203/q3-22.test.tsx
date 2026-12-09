@@ -152,7 +152,7 @@ describe("Q3-22 offer card: what it is and what yes means", () => {
 
 describe("Q3-22 pet sheet", () => {
   it("FTU-0529: the heading is a sentence-case \"Pet you're caring for\", not an uppercase eyebrow", async () => {
-    state.pets = [{ id: "p1", name: "Biscuit", species: "Dog", breed: null, age_years: null, weight_lbs: null, color_markings: null, photo_url: null,
+    state.pets = [{ id: "p1", name: "Biscuit", species: "dog", breed: null, age_years: null, weight_lbs: null, color_markings: null, photo_url: null,
       feeding_schedule: null, medical_notes: null, behavioral_notes: "Shy", vet_name: "Dr. Lee", vet_phone: "337-555-0101", emergency_contact: null, microchip_id: null }];
     const { container } = wrap(<JobPetCareSheet jobId="job-1" />);
     await waitFor(() => expect(container.querySelector("[data-pet-heading]")).toBeTruthy());

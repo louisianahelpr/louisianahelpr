@@ -7,6 +7,8 @@ import { AuthModeTabs } from "@/components/auth/AuthModeTabs";
 import { safeInternalRedirect } from "@/lib/authRedirects";
 import { loginUrlFor } from "@/lib/jobIntent";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { OpenMailButton } from "@/pages/auth/signupPending/OpenMailButton";
 import "@/lib/i18n/enVerify";
 
 /**
@@ -37,6 +39,11 @@ export function PendingSignupCard({ email, onUseDifferent }: { email: string; on
       </span>
       <h2 id="pending-signup-title" className="font-moment text-ds-22 leading-tight text-foreground">{t("verify.checkTitle")}</h2>
       <p className="text-ds-14 text-muted-foreground text-balance [overflow-wrap:anywhere]">{t("verify.checkBody", { email })}</p>
+      {/* FTU-0010 (audit 12-3): the same sender, subject and Spam tip as Check your email, and its open-mail button. */}
+      <p className="text-ds-13 text-muted-foreground text-balance" data-pending-find-email="">
+        {wl("fd.pend.step1Find", "It’s from noreply@louisianahelpr.com, subject “Confirm your email for Louisiana Helpr”. Not there? Check Spam or Promotions.")}
+      </p>
+      <OpenMailButton email={email} />
       <Button asChild variant="primary" className="w-full">
         <Link to={loginHref} state={{ email }} data-pending-signup-login="">{t("verify.confirmedLogIn")}</Link>
       </Button>

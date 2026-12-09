@@ -9,6 +9,8 @@ import { toast } from "sonner";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { currentPosition } from "@/lib/declutter/position";
 import { markDelivered, markPickedUp, uploadTaskPhoto } from "@/lib/helprTasks/api";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclDeliver";
 
 export function invalidateTasks(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: ["helpr-tasks"] });
@@ -34,7 +36,7 @@ export function useTaskSteps(taskId: string, userId: string, onDelivered?: () =>
       if (pickedUpPhoto.current?.file !== file) pickedUpPhoto.current = { file, path: await uploadTaskPhoto(userId, taskId, file) };
       await markPickedUp(taskId, pickedUpPhoto.current.path, where);
     },
-    onSuccess: () => done("Picked up. The buyer is told it's on the way."),
+    onSuccess: () => done(t("ddw.step.pickedToast")),
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   // The drop-off photo is uploaded once: a retry after a refusal reuses it (lh-silent-failure #10).
@@ -53,9 +55,9 @@ export function useTaskSteps(taskId: string, userId: string, onDelivered?: () =>
       onDelivered?.();
       done(r.result === "delivered"
         ? r.held
-          ? "Left at the door. A problem was reported on this sale, so your pay waits until Louisiana Helpr decides."
-          : "Left at the door. You're paid when the buyer confirms, or after 24 hours."
-        : "Delivered. You're being paid.");
+          ? t("ddw.step.leftHeld")
+          : t("ddw.step.left")
+        : t("ddw.step.beingPaid"));
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });

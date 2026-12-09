@@ -15,6 +15,7 @@ import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { assertLivePhoto } from "@/lib/declutter/livePhoto";
+import { getLang } from "@/lib/i18n/language";
 
 export type ReturnWay = "drop_off" | "collect";
 
@@ -108,8 +109,11 @@ export function returnDayChoices(now: Date = new Date()): string[] {
   return [...new Set(out)];
 }
 
-/** "Fri, Oct 30" for a YYYY-MM-DD day (read as a calendar date, never shifted by the device's zone). */
+/**
+ * "Fri, Oct 30" for a YYYY-MM-DD day (read as a calendar date, never shifted by the device's zone). DEC-230: in the
+ * app's language, not the phone's, as orderWhen's clock words are (a Spanish app on an English phone said "Fri").
+ */
 export function returnDayWords(day: string): string {
   const [y, m, d] = day.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+  return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 }

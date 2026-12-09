@@ -322,6 +322,17 @@ export default function HolidayHub() {
             })}
           </div>
         )}
+        {/* Exec review 12-07 E13: Region was only the third group inside Filter, below its fold, so a first-time visitor
+            scrolled the whole state. One row of region chips right under the day chips (the day chips stay right under the
+            count, search and filter row, owner 11-22), All regions first, sideways scroll on a phone: the same ?region=
+            filter as the panel's Region group (the panel keeps it too). Guard: src/test/holidayHub.test.tsx (E13). */}
+        <div role="group" aria-label="Region" className="flex -mx-1 min-w-0 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] md:pr-12 md:[mask-image:linear-gradient(to_right,#000_calc(100%-48px),transparent)]" data-holiday-region-row="">
+          {REGION_OPTIONS.map((o) => (
+            <FilterChip key={o.value} className="shrink-0 whitespace-nowrap" pressed={region === o.value} onClick={() => set("region", o.value)} data-holiday-region-chip={o.value}>
+              {o.label}
+            </FilterChip>
+          ))}
+        </div>
         {/* V-556 (audit 12-3): who checked the list and when, plus "check before you go", up top (it sat ~8,500px down).
             It sits under the day chips so the chips stay right under the count, search and filter row (owner 11-22). */}
         <p className="text-ds-14 text-muted-foreground" data-holiday-checked="">{W.checkedTop.replace("{date}", checkedDay(HOLIDAY_CHECKED_DAY))}</p>

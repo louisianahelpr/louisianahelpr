@@ -445,7 +445,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
 
           {/* Board 177: Payout history and Receipts, each its own screen. */}
           {/* While the wallet bones show, its row is held too: an account on the profile row reads connected. */}
-          <MoneyRecordRows showPayouts={!!stripeData?.connected || stripeBones} />
+          <MoneyRecordRows showPayouts={!!stripeData?.connected || stripeBones} earned />
 
           {/* Polish audit 11-27 #72: no rule between Receipts and More insights (two rows of one list). */}
           {/* BOTH ROWS BELOW ARE olivewood/0.7 — subtitles and chevrons alike.

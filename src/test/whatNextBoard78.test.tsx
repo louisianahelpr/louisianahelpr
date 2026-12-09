@@ -67,7 +67,8 @@ describe("board 60: the Helpr's 'You're hired' after accepting", () => {
     expect(sheet.textContent).toContain("Travis picked you.");
     expect(sheet.textContent).toContain(PAYMENT_HELD_SENTENCE);
     const steps = within(sheet).getAllByRole("listitem");
-    expect(steps.map((s) => s.getAttribute("data-state"))).toEqual(["done", "now", "later", "later"]);
+    // FTU-0510 (fix queue 12-03 Q3-23): the whole job day, confirm to paid.
+    expect(steps.map((s) => s.getAttribute("data-state"))).toEqual(["done", "now", "later", "later", "later", "later", "later"]);
     expect(steps[1].textContent).toContain("Confirm the day before Sat, Oct 24");
     expect(sheet.textContent).not.toMatch(/\$|\b(he|she|his|her|they)\b/i);
     // "Got it" only closes: the close-only primitive the press audit can press as a read.
@@ -75,7 +76,7 @@ describe("board 60: the Helpr's 'You're hired' after accepting", () => {
   });
 
   it("the accept hands the job id, and Activity fills in the poster and date", () => {
-    expect((code("src/components/job-card/activityActions/useOfferHandlers.ts").match(/setPaymentHeldWho\(\{ name: null, dateNeeded: null, jobId: app\.job_id \}\);/g) ?? []).length).toBe(2);
+    expect((code("src/components/job-card/activityActions/useOfferHandlers.ts").match(/setPaymentHeldWho\(\{ name: null, dateNeeded: null, jobId: app\.job_id \}\);/g) ?? []).length).toBe(4); // FTU-0323: also when the payout pop-up opens first
     expect(code("src/components/job-card/useActivityActions.ts")).toMatch(/name: a\?\.posterName \?\? null, dateNeeded: a\?\.job\?\.date_needed \?\? null/);
   });
 });

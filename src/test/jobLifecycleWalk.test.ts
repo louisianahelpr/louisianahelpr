@@ -38,7 +38,7 @@ describe("one job, start to finish, both sides", () => {
     // The Helpr's bucket reads the real clock, so this listing stays open forever.
     const j = job({ status: "open", helper_id: null, expires_at: "2099-01-01T00:00:00Z" });
     expect(poster(j, T("2032-10-09T12:00:00Z"), 1).tab).toBe("needs_you");
-    expect(helperStatusLine(app(j, "pending")).detail).toBe("Sam hasn't replied yet");
+    expect(helperStatusLine(app(j, "pending")).detail).toBe("Waiting for Sam to pick a Helpr");
     expect(appliedActivityBucket(app(j, "pending"))).toBe("waiting");
   });
 

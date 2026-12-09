@@ -98,7 +98,8 @@ export function EnterReferralCodeCard() {
         {t("referral.title")}
       </Label>
       <p className="text-ds-13 text-muted-foreground">
-        {t(daysLeft === 1 ? "referral.lineOne" : "referral.lineMany", { n: daysLeft })}
+        {/* FTU-0685 (fix queue 12-3 Q3-28): the $5 rule is said once, in the code card above. */}
+        {t(daysLeft === 1 ? "referral.bodyOne" : "referral.bodyMany", { n: daysLeft })}
       </p>
       <div className="flex gap-2">
         <Input

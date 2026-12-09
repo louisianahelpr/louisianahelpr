@@ -119,13 +119,13 @@ describe("Q3-24 money pages", () => {
     // Review: the wallet's "how you get paid" line names the tile in quotes, in an order that never contradicts itself
     // (first the tile, then here, then the bank), in both languages and in the skeleton's ghost of it.
     expect(src("src/components/profile/earningsTab/WalletCard.tsx")).toContain('t("mny.w.howPaid3", {');
-    expect(enMoneyPages["mny.w.howPaid3"]).toBe('How you get paid: approved job pay first shows under "Heading to your bank" at the top. {n} days after approval it moves here, then goes to your bank on its own, usually within 2 business days.');
-    expect(esMoneyPages["mny.w.howPaid3"]).toBe('Cómo le pagan: el pago de un trabajo aprobado primero aparece arriba en "Va a su banco". {n} días después de la aprobación pasa aquí y luego va a su banco por sí solo, por lo general en 2 días hábiles.');
+    expect(enMoneyPages["mny.w.howPaid3"]).toBe('How you get paid: approved job pay first shows under "Heading to your bank" at the top. {n} days after approval it moves here, then goes to your bank on its own, usually within {bankDays} business days.');
+    expect(esMoneyPages["mny.w.howPaid3"]).toBe('Cómo le pagan: el pago de un trabajo aprobado primero aparece arriba en "Va a su banco". {n} días después de la aprobación pasa aquí y luego va a su banco por sí solo, por lo general en {bankDays} días hábiles.');
     for (const w of [enMoneyPages["mny.w.howPaid3"], esMoneyPages["mny.w.howPaid3"], enMoneyTiles["mt.headingNote"], esMoneyTiles["mt.headingNote"]]) {
       expect(w).not.toMatch(AI_WORDS);
       expect(w).not.toMatch(/comes here|llega aquí/);
     }
-    expect(src("src/components/profile/earningsTab/EarningsPageSkeleton.tsx")).toContain('How you get paid: approved job pay first shows under "Heading to your bank" at the top. 3 days after approval it moves here,');
+    expect(src("src/components/profile/earningsTab/EarningsPageSkeleton.tsx")).toContain('How you get paid: approved job pay first shows under "Heading to your bank" at the top. ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after approval it moves here,');
   });
 
   it("V-309 review: a You > Money tile of job pay says what the money is; Home, sales and no-account tiles do not", () => {

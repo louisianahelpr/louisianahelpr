@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useFeature } from "@/hooks/useFeature";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { sectionItems } from "@/components/mobileNav/mobileNavHelpers";
@@ -103,7 +104,7 @@ export function sayComingSoon(label: string) {
   if (hideUnopenedInApp()) return;
   const id = `coming-soon-${label}`;
   shownComingSoon.add(id);
-  toast(`${label} is coming soon`, { id });
+  toast(wordInLang("nav.isComingSoon", `${label} is coming soon`, { label }), { id });
 }
 
 /**

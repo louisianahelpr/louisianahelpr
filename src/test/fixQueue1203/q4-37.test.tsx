@@ -3,19 +3,24 @@
  *
  * @mutate src/pages/post-job/useJobEntry.ts |     if (data.price_stated && budgetCandidate !== undefined) setBudget(String(budgetCandidate)); |     if (budgetCandidate !== undefined) setBudget(String(budgetCandidate));
  * @mutate supabase/functions/ai-job-builder/sanitize.ts |     out.price_stated = true; |
- * @mutate src/pages/post-job/useJobEntry.ts |     if (prefilledFrom.current) resetJobFields(true); |
+ * @mutate src/pages/post-job/useJobEntry.ts |     if (prefilledFrom.current) resetJobFields(keepCategory); |
+ * @mutate src/pages/post-job/useJobEntry.ts |     if (prefilledFrom.current) resetJobFields(keepCategory); |     if (prefilledFrom.current) resetJobFields(true);
+ * @mutate src/pages/post-job/EntryChoice.tsx |         form.startFresh({ keepCategory: false }); |         form.startFresh();
+ * @mutate src/pages/post-job/EntryChoice.tsx |         form.startFresh({ keepCategory: true }); |         form.startFresh({ keepCategory: false });
+ * @mutate src/components/postjob/LogisticsSection.tsx |         summary={tr(crewAllowed ? "postJob.more.sub" : "postJob.more.subNoCrew")} |         summary={tr("postJob.more.sub")}
  * @mutate src/components/postjob/BudgetSection.tsx |           {guidance}\n |
  * @mutate src/components/postjob/RecurringSchedulePicker.tsx |           {tr("postJob.rep.pickStart")} |           Set &ldquo;Start date&rdquo; just below and we&apos;ll show every visit.
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, renderHook, screen } from "@testing-library/react";
+import { cleanup, render, renderHook, screen } from "@testing-library/react";
 import { useJobEntry, type UseJobEntryParams } from "@/pages/post-job/useJobEntry";
 import type { JobDraft } from "@/hooks/useDraftJob";
 import { keepStatedFacts } from "../../../supabase/functions/ai-job-builder/sanitize";
 import { BudgetSection } from "@/components/postjob/BudgetSection";
 import { RecurringSchedulePicker } from "@/components/postjob/RecurringSchedulePicker";
+import { LogisticsSection } from "@/components/postjob/LogisticsSection";
 import { enPostJob } from "@/lib/i18n/enPostJob";
 import { es } from "@/lib/i18n/es";
 import { blankComments } from "../helpers/blankNonCode";
@@ -23,6 +28,13 @@ import { blankComments } from "../helpers/blankNonCode";
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 // Q1-14 JOB-047: loadDraft names a draft's direct-offer Helpr (get_safe_profiles); no network in this unit test.
 vi.mock("@/pages/post-job/offerHelperName", () => ({ fetchOfferHelperName: async () => null }));
+// Q4-37 review (JOB-516): LogisticsSection renders without the map (no MapKit token in a unit test).
+vi.mock("@/hooks/useMapKitJs", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/useMapKitJs")>()),
+  useMapKitJs: () => "missing-token" as const,
+}));
+vi.mock("@/components/postjob/CurrentLocationPill", () => ({ CurrentLocationPill: () => null }));
+vi.mock("@/components/postjob/AppleMapPreview", () => ({ AppleMapPreview: () => null }));
 
 const ROOT = resolve(__dirname, "../../..");
 const code = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
@@ -89,6 +101,23 @@ describe("JOB-057: Start fresh after a draft, template or AI fill starts a new j
     entry.applyAiJob({ title: "Mow", description: "Mow it", budget_min: 45, budget_max: 45, price_stated: true });
     entry.startFresh();
     expect(state).toMatchObject({ title: "", description: "", budget: "" });
+  });
+
+  it("JOB-057 a group tile after a picked-up draft clears the draft's category too (keepCategory: false)", () => {
+    const { state, entry } = harness(DRAFT);
+    entry.loadDraft();
+    expect(state.category).toBe("moving");
+    entry.startFresh({ keepCategory: false });
+    expect(state).toMatchObject({ category: "", title: "", budget: "", offerToHelperId: null, streetAddress: "12 Oak St" });
+  });
+
+  it("JOB-057 nothing prefilled: a group tile keeps what the poster typed and picked", () => {
+    const { state, entry } = harness();
+    entry.startFresh({ keepCategory: false });
+    state.category = "yard_work";
+    state.title = "Mow the back";
+    entry.startFresh({ keepCategory: false });
+    expect(state).toMatchObject({ category: "yard_work", title: "Mow the back" });
   });
 
   it("JOB-057 what the poster typed on a fresh start stays when they back up to change the category", () => {
@@ -161,5 +190,52 @@ describe("JOB-516 FTU-0285 JOB-067 JOB-068 FTU-0279 JOB-065: plain, true words i
     expect(es["postJob.f.photoProofOn"]).not.toMatch(/libera su pago/);
     expect(enPostJob["postJob.reviewThenPay"]).not.toMatch(/\bpay\b/i);
     expect(es["postJob.reviewThenPay"]).not.toMatch(/pagar/);
+  });
+});
+
+describe("JOB-057: the entry screen tells startFresh whether a category was picked", () => {
+  it("JOB-057 EntryChoice: a group tile passes keepCategory false; a category tile passes keepCategory true", () => {
+    const entry = code("src/pages/post-job/EntryChoice.tsx");
+    const group = entry.slice(entry.indexOf("setGroup={(g) => {"), entry.indexOf("onPicked={() => {"));
+    const picked = entry.slice(entry.indexOf("onPicked={() => {"), entry.indexOf("onPicked={() => {") + 200);
+    expect(group).toContain("form.startFresh({ keepCategory: false });");
+    expect(picked).toContain("form.startFresh({ keepCategory: true });");
+  });
+});
+
+describe("JOB-516: More options never offers a crew where the fold has no crew choice", () => {
+  afterEach(cleanup);
+  function Host({ crewAllowed }: { crewAllowed?: boolean }) {
+    const noop = () => {};
+    return (
+      <LogisticsSection
+        stepNumber={2}
+        streetAddress="" setStreetAddress={noop} city="" setCity={noop} addrState="LA" setAddrState={noop}
+        zipCode="" setZipCode={noop}
+        dateNeeded="" setDateNeeded={noop}
+        startTime="" setStartTime={noop}
+        isFlexibleSchedule={false} setIsFlexibleSchedule={noop}
+        specialRequirements="" setSpecialRequirements={noop}
+        isRecurring={false} setIsRecurring={noop}
+        recurrenceDays={[]} setRecurrenceDays={noop} recurrenceWeeks={4} setRecurrenceWeeks={noop}
+        seriesSplitOk={false} setSeriesSplitOk={noop}
+        isGroupJob={false} setIsGroupJob={noop} crewAllowed={crewAllowed} helpersNeeded="2" setHelpersNeeded={noop}
+        budgetNum={60} logisticsComplete={false}
+      />
+    );
+  }
+  const fold = () => document.querySelector<HTMLElement>('[data-testid="post-job-more-options"]')!;
+
+  it("JOB-516 a normal post's line names the crew", () => {
+    render(<Host />);
+    expect(fold().textContent).toContain(enPostJob["postJob.more.sub"]);
+  });
+
+  it("JOB-516 a no-crew post (rentals repair) says no crew in either language", () => {
+    render(<Host crewAllowed={false} />);
+    expect(fold().textContent).toContain("Optional: repeat it weekly, pets, access and parking notes.");
+    expect(fold().textContent).not.toMatch(/crew/i);
+    expect(enPostJob["postJob.more.subNoCrew"]).toBe("Optional: repeat it weekly, pets, access and parking notes.");
+    expect(es["postJob.more.subNoCrew"]).toBe("Opcional: repetirlo cada semana, mascotas, notas de acceso y estacionamiento.");
   });
 });

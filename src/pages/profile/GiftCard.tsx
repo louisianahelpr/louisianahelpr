@@ -481,7 +481,8 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                     {wordInLang("gc.note", "Personal note — optional")}
                   </label>
                 }
-                placeholder={wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)}
+                /* V-347: the occasion's note is shown as an example (e.g.), so it never reads as a note already typed. */
+                placeholder={(() => { const text = wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder); return wordInLang("gc.noteExample", `e.g. ${text}`, { text }); })()}
               />
               {/* Submit.
 
@@ -494,6 +495,16 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
                   primitive's own `disabled:opacity-50` rather than a hand-mixed
                   15%-tint, so it dims like every other disabled CTA in the app
                   instead of turning into a different-looking control. */}
+              {/* V-349: a grey Continue says what it is waiting for (a too-small or too-large amount says so above). */}
+              {!canDonate && !amountTooSmall && !amountTooLarge && (
+                <p className="font-sans text-ds-12 text-muted-foreground" data-gift-continue-needs="">
+                  {!hasValidRecipient && !effectiveAmount
+                    ? wordInLang("gc.needWhoAndAmount", "Choose who it's for and an amount to continue.")
+                    : !hasValidRecipient
+                      ? wordInLang("gc.needWho", "Choose who it's for to continue.")
+                      : wordInLang("gc.needAmount", "Pick an amount to continue.")}
+                </p>
+              )}
               <Button
                 onClick={handleDonate}
                 disabled={!canDonate || donateMutation.isPending}

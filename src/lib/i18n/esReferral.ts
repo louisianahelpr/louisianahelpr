@@ -15,4 +15,7 @@ export const esReferral: Record<keyof typeof enReferral, string> = {
   "referral.too_late": "Los códigos se pueden agregar en los primeros {n} días después de unirse.",
   "referral.invalid": "Escriba el código que le dio su amigo.",
   "referral.failed": "No se pudo. Revise su conexión e intente otra vez.",
+  // Fix queue 12-03 Q3-28 (FTU-0685)
+  "referral.bodyOne": "¿Un amigo le dio un código? Agréguelo en el próximo {n} día.",
+  "referral.bodyMany": "¿Un amigo le dio un código? Agréguelo en los próximos {n} días.",
 };

@@ -15,7 +15,7 @@ import { blankComments } from "./helpers/blankNonCode";
 
 const REPO = resolve(__dirname, "..", "..");
 const CASES: Array<[file: string, label: RegExp]> = [
-  ["src/components/declutter/DeliveryRaisePanel.tsx", /"Raise the pay"/],
+  ["src/components/declutter/DeliveryRaisePanel.tsx", /"ddw\.raise\.opening"/],
   ["src/components/declutter/DeliveryTipPanel.tsx", /tipPayLabel\(dollars\)/],
 ];
 

@@ -84,6 +84,10 @@ function shown(body: string): string[] {
 
 /** title="…" on the shared page-header / empty-state components, label="…" on badges. */
 const TITLE_PROPS = /<(PageHeader|PublicHeaderPage|EmptyState|ProfileTabHeader|AppPage|PageTitleBar|SectionHeader|ProfileBadge|Badge)\b[^>]*?\b(?:title|label)="([^"]+)"/g;
+// The same props written through the dictionary with an English fallback (title={wl("fd.help.title", "Help center")}):
+// the fallback is the English the page shows, so it is read too (land #5187: the Airbnb & VRBO page title moved into
+// the dictionary, and the literal-only scan had stopped seeing these).
+const TITLE_PROPS_WL = /<(PageHeader|PublicHeaderPage|EmptyState|ProfileTabHeader|AppPage|PageTitleBar|SectionHeader|ProfileBadge|Badge)\b[^>]*?\b(?:title|label)=\{(?:wl|w|wordInLang)\("[^"]+", "([^"]+)"\)\}/g;
 
 /** Product and badge NAMES, written as names everywhere they appear (exact text). */
 // "Terms of Service": the legal document's name, the H1 of /terms/full (lead, 2026-10-23, Twilio's A2P review).
@@ -97,7 +101,9 @@ const TITLE_PROPS = /<(PageHeader|PublicHeaderPage|EmptyState|ProfileTabHeader|A
 // Notifications, each written as on its tab; like "Join / Log in", two labels in one link.
 // "Louisiana Helpr Team" (FTU-0484, fix queue Q5-153): the support thread's name (TEAM_THREAD_NAME, src/lib/teamThread.ts),
 // shown whole on the thread row's badge exactly as the thread is titled everywhere else.
-const NAMES = new Set(["Louisiana Helpr Team", "You › Notifications", "Join / Log in", "Licensed & Insured", "Licensed & Insured Only", "Top Rated", "Terms of Service", "Answer in Buying", "Your Wanted posts", "Share your Book me link", "Find something in Browse", "Post a Wanted", "See it in Buying"]);
+// "Open Yahoo Mail" / "Open iCloud Mail" (FTU-0010, fix queue Q3-40, Check your email's open-your-inbox button): Yahoo Mail and
+// iCloud Mail are the providers' product names, written as they write them.
+const NAMES = new Set(["Open Yahoo Mail", "Open iCloud Mail", "Louisiana Helpr Team", "You › Notifications", "Join / Log in", "Licensed & Insured", "Licensed & Insured Only", "Top Rated", "Terms of Service", "Answer in Buying", "Your Wanted posts", "Share your Book me link", "Find something in Browse", "Post a Wanted", "See it in Buying"]);
 
 function findings(): string[] {
   const bad: string[] = [];
@@ -111,7 +117,7 @@ function findings(): string[] {
     }
     // Audit #18/#20 (2026-10-21): page-header and empty-state titles and badge
     // labels, written as a string prop on the shared components.
-    for (const m of src.matchAll(TITLE_PROPS)) {
+    for (const m of [...src.matchAll(TITLE_PROPS), ...src.matchAll(TITLE_PROPS_WL)]) {
       const t = m[2].replace(/&amp;/g, "&");
       const p = NAMES.has(t) ? [] : sentenceCaseProblems(t);
       if (p.length) bad.push(`${f}: ${m[1]} "${t}" (${p.join(", ")})`);
@@ -134,7 +140,10 @@ describe("buttons, links, tabs and headings are sentence case (owner 2026-10-21)
 
   it("the title/label prop scan reads real headers (not vacuous)", () => {
     let n = 0;
-    for (const f of files) n += [...blankComments(readFileSync(f, "utf8")).matchAll(TITLE_PROPS)].length;
+    for (const f of files) {
+      const src = blankComments(readFileSync(f, "utf8"));
+      n += [...src.matchAll(TITLE_PROPS)].length + [...src.matchAll(TITLE_PROPS_WL)].length;
+    }
     expect(n).toBeGreaterThan(50);
   });
 

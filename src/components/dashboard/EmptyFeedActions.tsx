@@ -3,6 +3,7 @@ import { Bell } from "lucide-react";
 import { EmptyStateActions } from "@/components/ui/EmptyStateActions";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The empty Browse feed's two ways out: Post a job, then Notify me when one
@@ -20,6 +21,8 @@ import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
  * roles). Equal importance does not require equal visual weight: an empty feed
  * is itself proof there is no work to take, so posting leads and Notify is the
  * quiet second line.
+ *
+ * Q3-23 review (FTU-1131): both labels read Spanish for a Spanish reader, like the empty title and body above them.
  */
 export function EmptyFeedActions({ onNotify }: { onNotify: () => void }) {
   const navigate = useNavigate();
@@ -30,8 +33,8 @@ export function EmptyFeedActions({ onNotify }: { onNotify: () => void }) {
     {/* Its own "+ Post a job" is here, so the floating one steps aside (owner via the lead, 11-08). */}
     <HideSectionCreateFab />
     <EmptyStateActions
-      primary={{ label: "Post a job", onClick: gate("post", () => navigate("/post-job")), buttonProps: gatedProps("post") }}
-      secondary={{ label: "Notify me when one lands", onClick: onNotify }}
+      primary={{ label: wordInLang("jh.empty.postJob", "Post a job"), onClick: gate("post", () => navigate("/post-job")), buttonProps: gatedProps("post") }}
+      secondary={{ label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), onClick: onNotify }}
       secondaryIcon={Bell}
     />
     </>

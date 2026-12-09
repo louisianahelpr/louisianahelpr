@@ -12,6 +12,7 @@ import {
 // figures with one owner each. Same rule as legal/CommunitySection: derive,
 // never retype.
 import { STANDARD_PAYOUT_WINDOW } from "@/lib/payoutTiming";
+import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
 // F089/F105 (owner 2026-11-09): what a cancelled or expired job gives back, shared with Receipts.
 import { NO_HIRE_REFUND } from "@/lib/refundWords";
 // Which categories actually render the "Who can apply?" credential control.
@@ -359,6 +360,17 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         q: "How do I get my first application accepted?",
         a: "A complete profile (photo, bio, skills) helps people trust you faster. Respond fast — they notice quick turnaround.",
+      },
+      {
+        // FTU-0510 (fix queue 12-03 Q3-23): the job day in one place, the same steps as the "You're hired" sheet
+        // (PaymentHeldDialog.tsx helprDaySteps), so a first-time Helpr can plan the day.
+        // Role-neutral (roleNeutralCopy): what you are doing, never "as a Helpr".
+        q: "Your first job: how the day works",
+        // Q3-23 review: the ID clause only while the identity_check switch is on (needsIdentityCheck gates On my way
+        // only then); HelpCenter subscribes (useIdentityCheckOnStore) so the getter is re-read.
+        get a() {
+          return `Confirm the day before on the job card, or the job is offered to other Helprs. "I'm on my way" turns on ${ON_MY_WAY_LEAD_MS / 3_600_000} hours before the job starts${identityCheckOn() ? ", once your ID is checked" : ""}. When you get there, tap "I've arrived", and the person who posted it confirms it unless your location already did. Add a before photo, then tap Start working. When you finish, add an after photo and mark it done. You can do that 30 minutes after you arrive. They have ${APPROVAL_WINDOW_HOURS} hours to approve it. You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after that, and your bank shows it ${STANDARD_PAYOUT_WINDOW}.`;
+        },
       },
       {
         q: "When do I get paid?",

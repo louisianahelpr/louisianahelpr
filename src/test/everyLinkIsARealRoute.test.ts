@@ -60,6 +60,8 @@ const NOT_APP_ADDRESSES: Record<string, string> = {
   "/ti": "Apple MapKit CDN path (cdn.apple-mapkit.com/ti/csr/) that csp-report classifies as vendor noise",
   "/events": "Meta's Conversions API Gateway path (POST /events?cee=... on the pixel's *.on.aws / *.cloud.run hosts) that csp-report classifies as known noise, not an app address",
   "/profile.php": "Facebook's own profile path (www.facebook.com/profile.php?id=...) that a shop's Facebook link is matched on and rebuilt to (src/lib/shops/links.ts, shop_link_normalize in 20261203192627_shops_social_pages.sql), not an app address",
+  "/visit": "the per-visit price suffix on a series job card (\"$40/visit\", jh.offer.perVisitShort in enJobsHelpr.ts and AppliedJobCard.tsx, fix queue 12-03 Q3-22 FTU-0332), words, not an address",
+  "/visita": "the Spanish per-visit price suffix (\"$40/visita\", jh.offer.perVisitShort in esJobsHelpr.ts, fix queue 12-03 Q3-22 FTU-0332), words, not an address",
   "/tr": "the Meta Pixel's www.facebook.com/tr/ endpoint (its blocked form-POST fallback) that csp-report classifies as known noise, not an app address",
 };
 
@@ -80,6 +82,16 @@ const OWNER_REDIRECT_ROUTES: Record<string, string> = {
     "owner's whole-app audit 11-10, finding F455 (fix list the owner sent to Builder 2): \"Redirect /profile/security to /profile?tab=security\" — old links and emails that say 'security' dead-ended",
   "/quotes":
     "owner 2026-10-19: the quotes hub is retired into Post a job / Jobs / My Jobs / Posts and old hub links (stored quote notices, Q2177) send the person to the new home (QuotesHubRedirect)",
+  "/jobs/new":
+    "exec review E1 (owner 12-7: \"fix what Muse found\"): a guessed post-a-job address opened /jobs/:id's \"This job isn't available\"; it opens Post a job instead (vercel.json redirects the same path on a cold load)",
+  "/jobs/post":
+    "exec review E1 (owner 12-7: \"fix what Muse found\"): a guessed post-a-job address opened /jobs/:id's \"This job isn't available\"; it opens Post a job instead (vercel.json redirects the same path on a cold load)",
+  "/job/new":
+    "exec review E1 (owner 12-7: \"fix what Muse found\"): a guessed post-a-job address opened /jobs/:id's \"This job isn't available\"; it opens Post a job instead (vercel.json redirects the same path on a cold load)",
+  "/new-job":
+    "exec review E1 (owner 12-7: \"fix what Muse found\"): a guessed post-a-job address opened /jobs/:id's \"This job isn't available\"; it opens Post a job instead (vercel.json redirects the same path on a cold load)",
+  "/post-a-job":
+    "exec review E1 (owner 12-7: \"fix what Muse found\"): a guessed post-a-job address opened /jobs/:id's \"This job isn't available\"; it opens Post a job instead (vercel.json redirects the same path on a cold load)",
 };
 
 /** App.tsx routes: path pattern → element source. */

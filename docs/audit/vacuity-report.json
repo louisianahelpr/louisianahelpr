@@ -1,11 +1,12 @@
 {
-  "generated": "2026-12-07T15:11:20.754Z",
-  "guards": 4944,
-  "registered": 4934,
+  "generated": "2026-12-08T07:14:05.869Z",
+  "guards": 5006,
+  "registered": 4995,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
     "src/lib/rentals/rentReceipt.test.ts",
+    "src/test/fixQueue1203/q3-49.test.ts",
     "src/test/fixQueue1203/q4-45.test.tsx",
     "src/test/fixQueue1203/q5-105.test.tsx",
     "src/test/fixQueue1203/q5-139.test.tsx",
@@ -30,13 +31,15 @@
     "src/test/fixQueue1203/q1-05.checkProblemNote.test.tsx",
     "src/test/fixQueue1203/q1-11.test.ts",
     "src/test/fixQueue1203/q1-11.test.tsx",
+    "src/test/fixQueue1203/q1-24-at-buyer.test.tsx",
     "src/test/fixQueue1203/q1-24.test.tsx",
     "src/test/fixQueue1203/q1-25-messages.test.tsx",
     "src/test/fixQueue1203/q1-26.test.tsx",
     "src/test/fixQueue1203/q2-06.test.tsx",
+    "src/test/fixQueue1203/q3-15.test.tsx",
+    "src/test/fixQueue1203/q3-45.test.tsx",
     "src/test/fixQueue1203/q4-03.test.tsx",
     "src/test/fixQueue1203/q4-06.test.tsx",
-    "src/test/fixQueue1203/q4-14.test.tsx",
     "src/test/fixQueue1203/q4-17.test.tsx",
     "src/test/fixQueue1203/q4-19.test.tsx",
     "src/test/fixQueue1203/q4-23.test.tsx",
@@ -63,6 +66,12 @@
       "why": [
         "blocked (literal declared in this file) is both input and oracle",
         "all (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/fixQueue1203/q3-15.test.tsx",
+      "why": [
+        "lines (literal declared in this file) is both input and oracle"
       ]
     },
     {

@@ -90,7 +90,7 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
             }
           }}
         >
-          {resettingPassword ? t("acct.sending") : socialOnly ? t("sec.emailLink") : t("sec.reset")}
+          {resettingPassword ? t("acct.sending") : socialOnly ? t("sec.emailLink") : t("sec.changePassword")}
         </Button>
       </div>
       <TurnstileField ref={captcha.ref} action="password_reset" className="mt-2" />

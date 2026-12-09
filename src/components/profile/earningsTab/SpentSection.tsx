@@ -14,6 +14,12 @@ import { formatCents } from "./earningsTabHelpers";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 import { moneyNote, moneyShortDate } from "./moneyWords";
+import { giftPurchases } from "@/lib/giftPurchases";
+import { GiftPurchasesSpent } from "./GiftPurchasesSpent";
+import { loadModule, untilReload } from "@/lib/loadModule";
+
+// On demand (Q178): a static import of the gift card page's read put its chunk on /profile?tab=earnings' critical path.
+const giftCardReads = () => loadModule(() => import("@/pages/profile/giftCards/giftCardQueries"));
 
 /** When a posted job counts as spent: the poster's confirmation, falling back
  *  to the helper's, then `created_at` for older rows that predate both. */
@@ -71,11 +77,14 @@ export function SpentSection() {
   const { data } = spend;
   // A3-112: Declutter purchases count too (purchaseSpend.ts, Receipts' rule). A failed read fails the whole figure.
   const purchases = useQuery({ queryKey: purchasesKey(user?.id ?? ""), queryFn: () => fetchMyPurchases(user!.id), enabled: !!user?.id });
-  const isLoading = spend.isLoading || (!!user?.id && purchases.isLoading);
-  const isError = spend.isError || purchases.isError;
-  const isFetching = spend.isFetching || purchases.isFetching;
-  const refetch = () => { void spend.refetch(); void purchases.refetch(); };
+  // FTU-0676 / FTU-1354: gift cards this member bought (the gift card page's read and key). A failed read fails the figure.
+  const sentGifts = useQuery({ queryKey: ["gift-cards-sent", user?.id], queryFn: () => giftCardReads().then((m) => (m ? m.fetchSentGiftCards(user!.id) : untilReload())), enabled: !!user?.id });
+  const isLoading = spend.isLoading || (!!user?.id && (purchases.isLoading || sentGifts.isLoading));
+  const isError = spend.isError || purchases.isError || sentGifts.isError;
+  const isFetching = spend.isFetching || purchases.isFetching || sentGifts.isFetching;
+  const refetch = () => { void spend.refetch(); void purchases.refetch(); void sentGifts.refetch(); };
   const [scope, setScope] = useState<EarningsRange>("lifetime");
+  const { t, lang } = useLanguage();
 
   // Range slices — exactly PaymentTab's (Monday-start week).
   const now = new Date();
@@ -94,11 +103,13 @@ export function SpentSection() {
   // ONE source for the total and the list (posterSpend.ts).
   const rows = since === null ? allRows : allRows.filter((r) => rowMs(r) >= since);
   const bought = (purchases.data ?? []).filter((p) => since === null || p.ms >= since).sort((a, b) => b.ms - a.ms);
-  const totalSpent = (spentTotalCents(rows) + bought.reduce((s, p) => s + p.cents, 0)) / 100;
+  const gifts = giftPurchases(sentGifts.data ?? []).filter((g) => !g.refunded && (since === null || g.ms >= since)).sort((a, b) => b.ms - a.ms);
+  const totalSpent = (spentTotalCents(rows) + bought.reduce((s, p) => s + p.cents, 0) + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100;
   const spentCount = rows.length;
   const boughtCount = bought.length;
+  const giftCount = gifts.length;
+  const giftNote = giftCount > 0 ? ` · ${giftCount === 1 ? t("mny.s.giftsOne") : t("mny.s.giftsN", { n: giftCount })}` : "";
   const listed = [...rows].sort((a, b) => rowMs(b) - rowMs(a));
-  const { t, lang } = useLanguage();
 
   return (
     <section className="space-y-3">
@@ -154,10 +165,10 @@ export function SpentSection() {
             />
             <p className="font-sans mt-1 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {lang === "es"
-                ? spentCount === 0 && boughtCount === 0 ? t("mny.s.none")
-                  : `${spentCount === 1 ? t("mny.jobsOne") : t("mny.jobsN", { n: spentCount })}${boughtCount > 0 ? ` · ${boughtCount === 1 ? t("mny.s.purchasesOne") : t("mny.s.purchasesN", { n: boughtCount })}` : ""}`
-                : spentCount === 0 && boughtCount === 0 ? "no jobs yet"
-                : `${spentCount} job${spentCount === 1 ? "" : "s"}${boughtCount > 0 ? ` · ${boughtCount} purchase${boughtCount === 1 ? "" : "s"}` : ""}`}
+                ? spentCount === 0 && boughtCount === 0 && giftCount === 0 ? t("mny.s.none")
+                  : `${spentCount === 1 ? t("mny.jobsOne") : t("mny.jobsN", { n: spentCount })}${boughtCount > 0 ? ` · ${boughtCount === 1 ? t("mny.s.purchasesOne") : t("mny.s.purchasesN", { n: boughtCount })}` : ""}${giftNote}`
+                : spentCount === 0 && boughtCount === 0 && giftCount === 0 ? "no jobs yet"
+                : `${spentCount} job${spentCount === 1 ? "" : "s"}${boughtCount > 0 ? ` · ${boughtCount} purchase${boughtCount === 1 ? "" : "s"}` : ""}${giftNote}`}
             </p>
           </div>
         )}
@@ -222,6 +233,8 @@ export function SpentSection() {
           ))}
         </div>
       )}
+
+      {!isLoading && !isError && <GiftPurchasesSpent gifts={gifts} />}
 
       <div className="rounded-ds-md flex items-start gap-2.5 px-3 py-2.5" style={{ background: "hsl(var(--ivory-sand) / 0.4)" }}>
         <CreditCard className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} />

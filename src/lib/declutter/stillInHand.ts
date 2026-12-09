@@ -1,4 +1,7 @@
 /** helpr_task_sweep's first "still not delivered" nudge (20261031014011): 24 hours after Picked up. */
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
+
 const STILL_IN_HAND_MS = 24 * 3_600_000;
 
 /**
@@ -17,5 +20,5 @@ export function heldPastADay(pickedUpAt: string | null | undefined, now: number 
 export function stillInHandLine(who: string, pickedUpAt: string | null | undefined): string | null {
   if (!pickedUpAt || !heldPastADay(pickedUpAt)) return null;
   const at = new Date(pickedUpAt).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-  return `${who} picked it up ${at} and hasn't marked it delivered. If you have it, tap "I got it". If not, report a problem. Your money stays held until then.`;
+  return t("ddv.q11.stillInHand", { who, at });
 }

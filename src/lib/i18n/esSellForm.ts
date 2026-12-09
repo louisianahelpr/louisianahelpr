@@ -235,4 +235,23 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   // Q3-31 review (FTU-1228)
   "sf.fs.porchMeansSaved": "Recogida en el porche: usted lo deja afuera en su dirección de recogida y el comprador lo recoge. Solo el comprador que paga recibe la dirección.",
   "sf.sizeGuess": ", calculado por nosotros",
+  // Fix queue 1203 Q4-56 (DEC-314 / FTU-1233): the photo tiles and the progress card in both languages.
+  "sf.ph.cover": "Portada",
+  "sf.ph.group": "Fotos",
+  "sf.ph.photo": "Foto {n}",
+  "sf.ph.remove": "Quitar la foto {n}",
+  "sf.ph.notUp": "No se subió",
+  "sf.ph.makeCover": "Hacer portada",
+  "sf.ph.makeCoverAria": "Hacer la foto {n} la portada",
+  "sf.pg.waiting": "Esperando",
+  "sf.pg.photos": "Subiendo fotos",
+  "sf.pg.checking": "Revisando",
+  "sf.pg.live": "Publicado",
+  "sf.pg.added": "Fotos agregadas",
+  "sf.pg.adding": "Agregando fotos ({n} de {total})",
+  "sf.pg.sortingFound": "Separando en artículos ({n} encontrados hasta ahora)",
+  "sf.pg.sorting": "Separando en artículos",
+  "sf.pg.writing": "Escribiendo cada anuncio",
+  "sf.pg.reading": "Leyendo sus fotos",
+  "sf.pg.readingNow": "Leyendo sus fotos…",
 };

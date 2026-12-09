@@ -7,6 +7,9 @@
  * @mutate src/components/declutter/useSellFlowState.ts |     if (urlItemId \|\| sizeKnown) return; |     return;
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | title={t("dsc.bunch")} line={t("dsc.bunchLine")} | title="Several at once" line={t("dsc.bunchLine")}
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <AppPage title={t("dsc.title")} backTo | <AppPage title="Sell something" backTo
+ * @mutate src/components/declutter/DeclutterSellPhotos.tsx |                 {t("sf.ph.makeCover")} |                 Make cover
+ * @mutate src/components/declutter/SellProgress.tsx | {t(STEP_WORDS[r.step])} | {STEP_WORDS[r.step] === "sf.pg.photos" ? "Uploading photos" : t(STEP_WORDS[r.step])}
+ * @mutate src/components/declutter/SellProgress.tsx | {t("sf.pg.readingNow")} | Reading your photos…
  * @mutate src/components/declutter/sellForm.ts |   return category === "furniture" \|\| category === "appliances" ? "large" : "small"; |   return "small";
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -94,6 +97,8 @@ vi.mock("@/lib/declutter/api", () => {
 
 
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
+import { SellPhotos } from "@/components/declutter/DeclutterSellPhotos";
+import { ReadingPhotos, SellProgress } from "@/components/declutter/SellProgress";
 import { featureSwitchBatchKey } from "@/lib/featureSwitchQuery";
 import { enSellForm } from "@/lib/i18n/enSellForm";
 import { esSellForm } from "@/lib/i18n/esSellForm";
@@ -207,5 +212,27 @@ describe("Q4-56: listing an item", () => {
       expect(esDeclSell[k], `${k} still English`).not.toBe(enDeclSell[k]);
       expect(enDeclSell[k], k).not.toMatch(/\u2014|!/);
     }
+  });
+
+  it("DEC-314 / FTU-1233: the photo tiles and the progress cards read in Spanish", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    const tiles = render(<SellPhotos uploaded={[]} held={[jpg("a.jpg"), jpg("b.jpg")]} onFiles={() => {}} onRemoveUploaded={() => {}} onRemoveHeld={() => {}} uploading={0} onMakeCover={() => {}} />);
+    expect(tiles.container.textContent).toContain("Portada");
+    expect(tiles.container.textContent).toContain("Hacer portada");
+    expect(screen.getByRole("group", { name: "Fotos" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Quitar la foto 1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Hacer la foto 2 la portada" })).toBeTruthy();
+    expect(tiles.container.textContent).not.toMatch(/Cover|Make cover/);
+    cleanup();
+    const failed = render(<SellPhotos uploaded={[]} held={[jpg("a.jpg")]} heldFailed onFiles={() => {}} onRemoveUploaded={() => {}} onRemoveHeld={() => {}} uploading={0} />);
+    expect(failed.container.textContent).toContain("No se subió");
+    cleanup();
+    const prog = render(<SellProgress title="x" rows={[{ name: "a", step: "photos" }, { name: "b", step: "checking" }, { name: "c", step: "live" }, { name: "d", step: "waiting" }]} />);
+    for (const w of ["Subiendo fotos", "Revisando", "Publicado", "Esperando"]) expect(prog.container.textContent, w).toContain(w);
+    cleanup();
+    const reading = render(<ReadingPhotos adding={{ ready: 2, total: 5 }} sorting={{ done: 0, total: 3 }} found={0} />);
+    for (const w of ["Leyendo sus fotos…", "Agregando fotos (2 de 5)", "Separando en artículos", "Escribiendo cada anuncio"]) expect(reading.container.textContent, w).toContain(w);
+    expect(reading.container.textContent).not.toMatch(/Reading|Adding|Sorting|Writing/);
   });
 });

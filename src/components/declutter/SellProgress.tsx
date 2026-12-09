@@ -6,15 +6,18 @@
  */
 import { useEffect, useRef } from "react";
 import { Check, Loader2 } from "lucide-react";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enSellForm";
 
 export type ProgressStep = "waiting" | "photos" | "checking" | "live";
 
-const STEP_WORDS: Record<ProgressStep, string> = {
-  waiting: "Waiting",
-  photos: "Uploading photos",
-  checking: "Checking",
-  live: "Live",
-};
+// DEC-314 (Q4-56): the step words in the member's language.
+const STEP_WORDS = {
+  waiting: "sf.pg.waiting",
+  photos: "sf.pg.photos",
+  checking: "sf.pg.checking",
+  live: "sf.pg.live",
+} as const satisfies Record<ProgressStep, string>;
 
 /** Sell one: the step its post is at, from the words useSellFlowState says while posting. */
 export type PostStepKey = "sf.ps.adding" | "sf.ps.uploading" | "sf.ps.retrying" | "sf.ps.saving" | "sf.ps.puttingUp";
@@ -47,6 +50,7 @@ function fraction(steps: readonly ProgressStep[]): number {
 }
 
 export function SellProgress({ title, rows, note }: { title: string; rows: { name: string; step: ProgressStep }[]; note?: string }) {
+  useLanguage();
   const pct = Math.round(fraction(rows.map((r) => r.step)) * 100);
   // It appears under the button that was just tapped, often below the fold: bring it into view once.
   const ref = useRef<HTMLElement>(null);
@@ -66,7 +70,7 @@ export function SellProgress({ title, rows, note }: { title: string; rows: { nam
             <span className="min-w-0 flex-1 truncate text-foreground">{r.name}</span>
             <span className={`flex shrink-0 items-center gap-1 ${r.step === "live" ? "font-semibold text-[hsl(var(--sage-ink))]" : r.step === "waiting" ? "text-muted-foreground" : "font-semibold text-foreground"}`}>
               {r.step === "live" && <Check className="h-4 w-4" aria-hidden />}
-              {STEP_WORDS[r.step]}
+              {t(STEP_WORDS[r.step])}
             </span>
           </li>
         ))}
@@ -85,20 +89,21 @@ export function ReadingPhotos({ adding, sorting, found }: {
   sorting: { done: number; total: number };
   found: number;
 }) {
+  useLanguage();
   const added = !adding || adding.ready >= adding.total;
   const pct = Math.round(((adding && adding.total > 0 ? Math.min(1, adding.ready / adding.total) : 1) * 0.3 + (sorting.total > 0 ? sorting.done / sorting.total : 0) * 0.7) * 100);
   const steps: { name: string; state: "done" | "now" | "next" }[] = [
-    { name: added ? "Photos added" : `Adding photos (${adding!.ready} of ${adding!.total})`, state: added ? "done" : "now" },
-    { name: found > 0 ? `Sorting into items (${found} found so far)` : "Sorting into items", state: sorting.done >= sorting.total ? "done" : added || sorting.done > 0 ? "now" : "next" },
-    { name: "Writing each listing", state: found > 0 ? "now" : "next" },
+    { name: added ? t("sf.pg.added") : t("sf.pg.adding", { n: adding!.ready, total: adding!.total }), state: added ? "done" : "now" },
+    { name: found > 0 ? t("sf.pg.sortingFound", { n: found }) : t("sf.pg.sorting"), state: sorting.done >= sorting.total ? "done" : added || sorting.done > 0 ? "now" : "next" },
+    { name: t("sf.pg.writing"), state: found > 0 ? "now" : "next" },
   ];
   return (
-    <section className="space-y-3 rounded-[20px] border border-border bg-card p-4" aria-label="Reading your photos" data-reading-photos="">
+    <section className="space-y-3 rounded-[20px] border border-border bg-card p-4" aria-label={t("sf.pg.reading")} data-reading-photos="">
       <div className="flex items-center gap-3">
         <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[hsl(var(--sage-ink))]" aria-hidden />
-        <p className="min-w-0 flex-1 text-ds-15 font-semibold text-foreground">Reading your photos…</p>
+        <p className="min-w-0 flex-1 text-ds-15 font-semibold text-foreground">{t("sf.pg.readingNow")}</p>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Reading your photos" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={t("sf.pg.reading")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
         <div className="h-full rounded-full bg-[hsl(var(--bark))] transition-[width] duration-500" style={{ width: `${Math.max(4, pct)}%` }} />
       </div>
       <ol className="space-y-1.5">

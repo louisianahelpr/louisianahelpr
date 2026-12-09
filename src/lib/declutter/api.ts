@@ -786,7 +786,7 @@ export class AlreadyPosted extends Error {
  * again with the same id.
  */
 const CANT_CHECK = "We couldn't check whether this item is already posted. Try again.";
-async function readMyItem(itemId: string): Promise<string | null> {
+export async function readMyItem(itemId: string): Promise<string | null> {
   const r = await supabase.from("declutter_items").select("id, status, seller_id").eq("id", itemId).maybeSingle();
   if (r.error) throw Object.assign(new Error(`item_read_failed: ${r.error.message}`), { userMessage: CANT_CHECK });
   const row = r.data as { status?: string; seller_id?: string } | null;

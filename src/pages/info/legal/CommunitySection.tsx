@@ -74,24 +74,20 @@ export const CommunityContent = () => (
   <div className="space-y-3">
     <TldrCard
       items={[
-        // F239 (audit 11-10): the numbers a first-timer scans for are bold; the words are unchanged.
-        <>Cancel free <strong className="font-semibold">24+ hours</strong> ahead. Inside 24h, part of the job goes to the Helpr for their time, and you see the amount before you confirm. A no-show is a final warning, then a 7-day restriction an admin reviews.</>,
-        <>Nothing is paid until the person who posted approves the work. If they haven’t answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it’s marked done, Helpr support steps in.</>,
-        <FixTimeline />,
-        // WAS "Three strikes = ban." — false, and the single most consequential
-        // sentence on the page, sitting in the TL;DR a restricted user reads
-        // first. No ladder in the app bans anyone: all four call
-        // `apply_consequence_ladder` with `p_permanent_requires_review => true`
-        // (20260829030000:298,373,466 and 20260831183302), which converts the
-        // 'permanent' effect into a 7-day restriction plus a
-        // `pending_ban_review` violation an admin resolves in
-        // /admin?view=banreview. The rung lists three screens down
-        // (CANCELLATION_LADDER_RUNGS / RELIABILITY_LADDER_RUNGS) already said
-        // so; the TL;DR contradicted them. It survived the ladder guard because
-        // that guard matches "Nth strike" + a consequence on one line, and this
-        // sentence says neither.
-        "Strikes ladder up to a 7-day restriction while an admin reviews. A permanent ban is never automatic. Fraud, harassment, off-platform payments, and identity fraud skip the ladder and go straight to an admin.",
-        "Helprs are independent contractors. Taxes are your responsibility. Stripe issues the 1099-K when federal thresholds are met.",
+        // F239 (audit 11-10): the numbers a first-timer scans for are bold.
+        // V-609 (12-9): plain words, grouped by who the rule is for (no "Inside 24h", "ladder", "off-platform",
+        // "admin"). Same facts as before: free cancel 24+ hours ahead, late fee shown before confirming, no payout
+        // before approval, no-show ladder (NO_SHOW_LADDER_SENTENCE), Stripe sends the 1099-K, no automatic ban.
+        <><strong className="font-semibold">If you hire someone:</strong> Cancel for free up to <strong className="font-semibold">24 hours</strong> before the job starts. After that, part of the price goes to the Helpr for their time, and you see how much before you confirm. The Helpr isn’t paid until you approve the finished work. If you haven’t answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it’s marked done, our team steps in.</>,
+        <><strong className="font-semibold">If you do the work:</strong> You’re your own boss (an independent contractor), not an employee, so taxes are on you. Our payment partner Stripe sends you a 1099-K tax form if you earn enough to need one. Don’t show up for a job and the first report is a final warning. A second one, from a different person, pauses your account for 7 days while our team decides what happens next.</>,
+        <><strong className="font-semibold">If something goes wrong:</strong> <FixTimeline /></>,
+        // WAS "Three strikes = ban." (and later "Strikes ladder up to a 7-day restriction while an admin reviews"):
+        // no ladder in the app bans anyone. All four call `apply_consequence_ladder` with
+        // `p_permanent_requires_review => true` (20260829030000:298,373,466 and 20260831183302), which turns the
+        // 'permanent' step into a 7-day restriction plus a `pending_ban_review` our team resolves in
+        // /admin?view=banreview. The steps three screens down (CANCELLATION_LADDER_RUNGS /
+        // RELIABILITY_LADDER_RUNGS) say the same.
+        <><strong className="font-semibold">For everyone:</strong> Breaking the rules again and again can pause your account for 7 days while our team looks at it. No one is ever banned automatically. Fraud, harassment, paying outside the app, and pretending to be someone else go straight to our team.</>,
       ]}
     />
 

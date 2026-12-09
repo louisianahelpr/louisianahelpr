@@ -4,7 +4,7 @@
  *     were buried in them; they are bold now, the words unchanged.
  *   F238 /privacy's short version did not answer "who sees my ID"; one line says Stripe checks it and no member sees it.
  *
- * @mutate src/pages/info/legal/CommunitySection.tsx | <strong className="font-semibold">24+ hours</strong> | 24+ hours
+ * @mutate src/pages/info/legal/CommunitySection.tsx | <strong className="font-semibold">24 hours</strong> before | 24 hours before
  * @mutate src/pages/info/legal/CommunitySection.tsx |   const b = (n: number) => <strong className="font-semibold">{n} hours</strong>; |   const b = (n: number) => <>{n} hours</>;
  * @mutate src/pages/info/legal/PrivacySection.tsx |         "Your photo ID is checked by Stripe and never shown to other members.",\n |
  */
@@ -22,13 +22,15 @@ describe("F239: the rules short version bolds its numbers", () => {
     render(<MemoryRouter><CommunityContent /></MemoryRouter>);
     const card = screen.getByText("The short version").closest("div.rounded-\\[20px\\]") as HTMLElement;
     const strong = [...card.querySelectorAll("li strong")].map((s) => s.textContent);
-    expect(strong).toContain("24+ hours");
+    // V-609 (12-9): the plain-words rewrite says "up to 24 hours before the job starts".
+    const firstLine = card.querySelector("li")!;
+    expect([...firstLine.querySelectorAll("strong")].map((s) => s.textContent)[1]).toBe("24 hours");
     // FTU-0922/FTU-1533 (12-9): the fix-and-dispute line is one timeline now; its windows are bold the same way.
     expect(strong).toContain("72 hours");
     expect(strong.some((s) => /^\d+ hours$/.test(s ?? ""))).toBe(true);
     const items = [...card.querySelectorAll("li")].map((li) => li.textContent ?? "");
-    expect(items[0]).toMatch(/^Cancel free 24\+ hours ahead\. Inside 24h, part of the job goes to the Helpr/);
-    expect(items[2]).toMatch(/^Before you approve: .* the Helpr has 72 hours to fix it, .*Tap Not done right on the job page\.$/);
+    expect(items[0]).toMatch(/^If you hire someone: Cancel for free up to 24 hours before the job starts\. After that, part of the price goes to the Helpr/);
+    expect(items[2]).toMatch(/^If something goes wrong: Before you approve: .* the Helpr has 72 hours to fix it, .*Tap Not done right on the job page\.$/);
   });
 });
 

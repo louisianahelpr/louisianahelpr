@@ -21,6 +21,8 @@
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | tone: "secondary", note: t("jp.noShowNote") } | tone: "secondary" }
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | , note: t("jp.shareMyJobNote") } | }
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | shareLabel: opensSheet ? t("jp.shareJob") : t("jp.shareMyJob"), | shareLabel: opensSheet ? t("jp.shareJob") : t("jp.copyJobLink"),
+ * @mutate src/components/job-card/jobStatusLine.ts | const runningLate = id === "overdue_no_show" && !!job.helper_on_the_way_at && !job.helper_arrived_at; | const runningLate = false;
+ * @mutate src/components/job-card/jobStatusLine.ts | : lateNamed ? lateNamed : helperName ? | : helperName ?
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -50,6 +52,10 @@ import { posterFaceAction, usePosterFaceAction, type PosterFaceHandlers } from "
 import { enJobPoster } from "@/lib/i18n/enJobPoster";
 import { esJobPoster } from "@/lib/i18n/esJobPoster";
 import { renderHook } from "@testing-library/react";
+import { posterStatusLine } from "@/components/job-card/jobStatusLine";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { enCardLines } from "@/lib/i18n/enCardLines";
+import { esCardLines } from "@/lib/i18n/esCardLines";
 
 const ROOT = resolve(__dirname, "../../..");
 const navigateSpy = vi.fn();
@@ -255,6 +261,47 @@ describe("fix queue 12-03 Q3-30", () => {
       // The problem is still said aloud.
       expect(container.querySelector("[role='img']")?.getAttribute("aria-label"), c.label).toContain("needs attention");
       unmount();
+    }
+  });
+
+  it("V-122: a Helpr on the way who hasn't arrived past the start is running late on the card line, never a no-show", async () => {
+    const NOW = new Date("2026-10-29T15:50:00Z");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    try {
+      const job = {
+        id: "job-late", customer_id: "poster-1", helper_id: "eli-1", title: "Mow", status: "in_progress",
+        payment_status: "held", date_needed: "2026-10-26", start_time: "10:15:00", is_flexible_schedule: false,
+        helper_confirmed_at: "2026-10-24T12:00:00Z", helper_dayof_confirmed_at: "2026-10-26T13:00:00Z", poster_confirmed_at: "2026-10-26T13:00:00Z",
+        helper_on_the_way_at: "2026-10-26T15:00:00Z", helper_arrived_at: null, poster_confirmed_arrival_at: null,
+        poster_confirmed_working_at: null, helper_completed_at: null, is_group_job: false,
+      } as unknown as Job;
+      const named = posterStatusLine(job, 0, NOW, undefined, false, "Eli Broussard");
+      const plain = posterStatusLine(job, 0, NOW, undefined, false, null);
+      // Still the no-show wait (Report no-show stays on the face); only the words say late.
+      expect(named.id).toBe("overdue_no_show");
+      expect(named.detail).toBe("Eli is running late");
+      expect(plain.detail).toBe("Your Helpr is running late");
+      for (const l of [named, plain]) expect(l.detail).not.toMatch(/didn't show up/);
+      // A Helpr who never set out is still a no-show.
+      const never = { ...job, helper_on_the_way_at: null } as unknown as Job;
+      expect(posterStatusLine(never, 0, NOW, undefined, false, "Eli Broussard").detail).toBe("Eli didn't show up");
+      expect(posterStatusLine(never, 0, NOW, undefined, false, null).detail).toBe("Your Helpr didn't show up");
+      // Spanish.
+      setLang("es");
+      await ensureLangLoaded();
+      expect(posterStatusLine(job, 0, NOW, undefined, false, "Eli Broussard").detail).toBe("Eli va tarde");
+      expect(posterStatusLine(job, 0, NOW, undefined, false, null).detail).toBe("Su Helpr va tarde");
+      const keys = ["cl.p.overdue_running_late", "cl.pn.overdue_running_late"] as const;
+      expect(keys.length).toBeGreaterThan(1);
+      for (const k of keys) {
+        expect(esCardLines[k], k).toBeTruthy();
+        expect(esCardLines[k], k).not.toBe(enCardLines[k]);
+        expect(enCardLines[k], k).not.toMatch(/—|!/);
+      }
+    } finally {
+      __resetLangForTests();
+      vi.useRealTimers();
     }
   });
 

@@ -143,7 +143,8 @@ function JobStepBar({ stage, waitingOnYou, tone = "progress", label, detailed = 
         // THE NAME READS THE WHOLE WORD (WCAG 2.5.3, Q1816, lead 11-04): the drawn words are aria-hidden (the short
         // "Arr." at 375 and the soft-hyphenated "Ar-rived" from a 368px tracker), and the name comes from one hidden
         // line with the full step name the wider tracker shows: "Arrived: what this step is waiting on". A problem
-        // step's drawn word ("Late", "No-show") leads, since it replaces the step name on screen.
+        // step's word ("Late", "No-show") leads the hidden name; on screen the step keeps its own name with the
+        // warning icon (V-122), and the status line above says what is wrong.
         // F274: a progress step's own word ("Fix" while a fix is asked for) replaces its name on the current step too.
         const problemWord = (s === "problem" || s === "alarm") && label ? problemShort(label) : (s === "you" || s === "them") && label ? stepWord(label) : null;
         const named = problemWord ? `${problemWord}, ${stepName(i)}` : stepName(i);

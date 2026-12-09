@@ -25,6 +25,9 @@
 // @mutate src/lib/guestJobsQuery.ts |   return guestPageRead(lastPage) >= GUEST_JOBS_LIMIT ? allPages.length : undefined; |   return undefined;
 // @mutate src/pages/home/useGuestJobPages.ts |     if (hasFilters && hasNextPage && !isFetchingNextPage) void fetchNextPage(); |
 // @mutate src/pages/home/fetchGuestJobs.ts |       .range(from, from + GUEST_JOBS_LIMIT - 1), { browseView: true }), |       , { browseView: true }),
+// @mutate src/pages/home/DashboardGuest.tsx |     queryKey: queryKeys.dashboard.guestJobPages(), |     queryKey: queryKeys.dashboard.guestJobs(),
+// @mutate src/lib/queryKeys.ts |     guestJobPages: () => ["guestDashboardJobPages"] as const, |     guestJobPages: () => ["guestDashboardJobs"] as const,
+// @mutate src/components/dashboard/filterSheet/payRange.ts | import { wordInLang } from "@/lib/i18n/inLang"; | import { wordInLang } from "@/lib/i18n/inLang"; import "@/lib/i18n/enJobsHelpr";
 // @mutate src/components/sections/GuestListEnd.tsx |       {more && !card && ( |       {false && (
 // @mutate src/pages/home/DashboardGuest.tsx | filters.filteredJobs.length === 0 && !(filters.hasFilters && hasNextPage) ? | filters.filteredJobs.length === 0 ?
 // @mutate src/components/dashboard/SavedOnlyState.tsx | action={onShowAll ? | action={false ?
@@ -39,7 +42,10 @@ import { readFileSync } from "node:fs";
 import { readdirSync } from "../helpers/trackedFiles";
 import { render, screen, renderHook, act, cleanup, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { InfiniteQueryObserver, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { resolve } from "node:path";
+import { staticReach } from "../../../scripts/perf/bootReach.mjs";
+import { queryKeys } from "@/lib/queryKeys";
 import type { ReactNode } from "react";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
@@ -77,6 +83,7 @@ import { useDashboardSideQueries } from "@/pages/home/useDashboardSideQueries";
 import { useDrivingTime } from "@/hooks/useDrivingTime";
 import JobCard from "@/components/dashboard/JobCard";
 import { JobActiveFilters, type JobPillFilters } from "@/components/dashboard/JobActiveFilters";
+import { payRangeLabel } from "@/components/dashboard/filterSheet/payRange";
 import { NearbyContent } from "@/components/dashboard/JobFilters";
 import { JobsSaveSearchRow, savedSearchOrigin } from "@/components/dashboard/JobsSaveSearchRow";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
@@ -450,6 +457,38 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
     render(wrap(<GuestListEnd filters={filters} readCount={GUEST_JOBS_LIMIT} links={false} more={{ onMore, loading: false }} />));
     fireEvent.click(await screen.findByRole("button", { name: "Show more jobs" }));
     expect(onMore).toHaveBeenCalledTimes(1);
+  });
+
+  it("JOB-013: a guest's saved copy of the old flat list never reaches the paged feed (its own key, nothing throws)", () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // What a returning guest's IndexedDB holds from the old build: a plain array under ["guestDashboardJobs"].
+    qc.setQueryData(queryKeys.dashboard.guestJobs(), [{ id: "j1" }]);
+    const observe = (queryKey: readonly unknown[]) => new InfiniteQueryObserver(qc, {
+      queryKey, queryFn: async () => [], initialPageParam: 0, getNextPageParam: guestJobsNextPage, enabled: false,
+    }).getCurrentResult();
+    // The hazard, so this test is not vacuous: the old key read as infinite data throws.
+    expect(() => observe(queryKeys.dashboard.guestJobs())).toThrow(/length/);
+    // The paged feed has its own key, so the old array is never read as pages.
+    expect(queryKeys.dashboard.guestJobPages()).toEqual(["guestDashboardJobPages"]);
+    expect(queryKeys.dashboard.guestJobPages()).not.toEqual(queryKeys.dashboard.guestJobs());
+    expect(() => observe(queryKeys.dashboard.guestJobPages())).not.toThrow();
+    expect(observe(queryKeys.dashboard.guestJobPages()).hasNextPage).toBe(false);
+    const page = code("src/pages/home/DashboardGuest.tsx");
+    expect(page).toMatch(/useInfiniteQuery\(\{\s*queryKey: queryKeys\.dashboard\.guestJobPages\(\),/);
+    expect(page).not.toMatch(/queryKeys\.dashboard\.guestJobs\(\)/);
+  });
+
+  it("JOB-015: the price pill's words keep the English Jobs dictionary off Browse's first paint", () => {
+    const root = process.cwd();
+    for (const route of ["src/pages/home/Dashboard.tsx", "src/pages/home/DashboardGuest.tsx"]) {
+      const reach = [...staticReach(root, [resolve(root, route)])].map((f) => f.slice(root.length + 1).replace(/\\/g, "/"));
+      expect(reach, route).toContain("src/components/dashboard/filterSheet/payRange.ts");
+      expect(reach, route).not.toContain("src/lib/i18n/enJobsHelpr.ts");
+    }
+    // Still "Any price" with nothing set, English and Spanish words both on file.
+    render(<>{payRangeLabel("", "")}</>);
+    expect(screen.getByText("Any price")).toBeTruthy();
+    expect(esJobsHelpr["jh.f.anyPrice"]).toBe("Cualquier precio");
   });
 
   it("JOB-017: the saved-only empty page has a Show all jobs button that turns the switch off", () => {

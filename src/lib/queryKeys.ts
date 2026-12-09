@@ -203,6 +203,9 @@ export const queryKeys = {
     lastApplication: (userId: string | undefined | null) => ["lastApplication", userId] as const,
     savedJobs: (userId: string | undefined | null) => ["savedJobs", userId] as const,
     guestJobs: () => ["guestDashboardJobs"] as const,
+    /** JOB-013: the PAGED guest feed. Its own key: guestJobs() was a flat array, and a returning guest's saved copy of
+     *  it (persisted 24 h) read as infinite data throws in getNextPageParam. Keep guestJobs() so that copy is never read. */
+    guestJobPages: () => ["guestDashboardJobPages"] as const,
     /** Poster names/avatars/ratings for the guest feed — a SEPARATE key so
      *  the cards can render on the job list alone and let this fill in. */
     guestJobPosters: (posterIds: string[]) =>

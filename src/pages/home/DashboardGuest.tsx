@@ -130,7 +130,7 @@ const DashboardGuest = () => {
   // most ARRIVAL_CAP_MS (`feedReady`, Q169); every enrichment field is optional and the card hides absent signals.
   // JOB-013: paged, GUEST_JOBS_LIMIT rows a page, so the newest 40 are not the whole board.
   const { data, status: jobsStatus, fetchStatus: jobsFetchStatus, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: queryKeys.dashboard.guestJobs(),
+    queryKey: queryKeys.dashboard.guestJobPages(),
     // The read, the prefetch hand-over and each crew's open-spot count (Q1409).
     queryFn: fetchGuestJobs,
     initialPageParam: 0,
@@ -219,7 +219,7 @@ const DashboardGuest = () => {
   const sectionsOpen = useSectionsOpen(appLook);
   const declutterClosed = appLook && sectionsOpen.settled && !sectionsOpen.open?.has("declutter");
 
-  // Pull-to-refresh: re-runs the guestDashboardJobs query so swiping down on
+  // Pull-to-refresh: re-runs the guestDashboardJobPages query so swiping down on
   // the empty-state / list surface fetches fresh open_jobs_browse rows.
   // Mirrors the pattern used in the authenticated Dashboard at the page root.
   const { containerRef, pullDistance, refreshing, isPulling, canTrigger } = usePullToRefresh({

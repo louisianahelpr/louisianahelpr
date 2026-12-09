@@ -24,6 +24,7 @@
  * @mutate src/pages/home/DashboardGuest.tsx |               filter={<BrowseFiltersButton filters={filters} filtersButtonRef={filtersButtonRef} />} />} /> |               />} />
  * @mutate src/index.css |   [data-feed-row] .job-card-media-col .job-meta-row { flex-wrap: nowrap; } |   [data-feed-row] .job-card-media-col .job-meta-row { flex-wrap: wrap; }
  * @mutate src/components/dashboard/JobCard.tsx | <Clock className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} /> | {!row && <Clock className="w-2.5 h-2.5 shrink-0" />}
+ * @mutate src/components/dashboard/JobActiveFilters.tsx |   if (f.urgentOnly) pills.push |   if (false) pills.push
  * @mutate src/pages/home/Dashboard.tsx |     <JobActiveFilters category={filters.selectedCategory} | <JobCategoryChips value={filters.selectedCategory}
  */
 import { readFileSync, existsSync } from "node:fs";
@@ -34,7 +35,8 @@ import { blankComments } from "./helpers/blankNonCode";
 import { declutterFilterSections } from "@/components/declutter/DeclutterFilterPanel";
 import { activeFilterPills } from "@/components/declutter/DeclutterActiveFilters";
 import { buildJobFilterSections } from "@/components/dashboard/filterSheet/jobFilterSections";
-import { JobActiveFilters } from "@/components/dashboard/JobActiveFilters";
+import { useState } from "react";
+import { JobActiveFilters, type JobPillFilters } from "@/components/dashboard/JobActiveFilters";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { GuestAuthActions } from "@/pages/home/GuestAuthActions";
 import { JOB_ROW_BODY, JOB_ROW_MEDIA, JOB_ROW_MEDIA_PAD } from "@/components/job/cardGeometry";
@@ -126,6 +128,33 @@ describe("1. no category chip row on Browse; Category leads Filters", () => {
       cleanup();
       __resetLangForTests();
     }
+  });
+
+  it("JOB-015: on the phone, price, distance and Urgent are 3 removable pills plus Clear all; removing one keeps the others", () => {
+    function PhoneRow() {
+      const [minBudget, setMinBudget] = useState("50");
+      const [maxBudget, setMaxBudget] = useState("150");
+      const [nearbyMiles, setNearbyMiles] = useState<number | null>(10);
+      const [urgentOnly, setUrgentOnly] = useState(true);
+      const f: JobPillFilters = {
+        minBudget, setMinBudget, maxBudget, setMaxBudget,
+        nearbyMiles, nearbyApplied: nearbyMiles !== null, setLocationFilter: () => setNearbyMiles(null),
+        jobWhen: "", setJobWhen: () => {}, expiresWithin: "", setExpiresWithin: () => {},
+        urgentOnly, setUrgentOnly, boostedOnly: false, setBoostedOnly: () => {},
+        matchAvailability: false, setMatchAvailability: () => {},
+        clearFilters: () => { setMinBudget(""); setMaxBudget(""); setNearbyMiles(null); setUrgentOnly(false); },
+      };
+      return <JobActiveFilters category={null} onClearCategory={() => {}} filters={f} />;
+    }
+    render(<PhoneRow />);
+    const keys = () => Array.from(document.querySelectorAll("[data-active-filter]")).map((el) => el.getAttribute("data-active-filter"));
+    expect(keys()).toEqual(["price", "distance", "urgent", "clear-all"]);
+    expect(screen.getAllByRole("button", { name: /^Remove filter: / })).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Clear all" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove filter: Within 10 mi" }));
+    expect(keys()).toEqual(["price", "urgent", "clear-all"]);
+    expect(screen.getByRole("button", { name: /Remove filter: \$50/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove filter: Urgent jobs" })).toBeTruthy();
   });
 
   it("member Jobs Browse draws the filters-on chips where the chip row was", () => {

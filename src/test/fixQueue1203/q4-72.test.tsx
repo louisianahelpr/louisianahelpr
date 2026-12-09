@@ -4,6 +4,7 @@
  *
  * @mutate src/components/job-card/ActivityDialogs.tsx |           isHelper={props.completionPromptJob.isHelper} |           isHelper={props.user.id === props.completionPromptJob.job.helper_id}
  * @mutate src/components/TipCostBreakdown.tsx | Tips are optional and final.`, { title | Optional.`, { title
+ * @mutate src/components/reviewPanel/ReviewForm.tsx |       await sayReviewSent(inserted[0].id); |       void inserted;
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |       notice={guaranteeBy ? <DoneCardGuaranteeLine by={guaranteeBy} /> : undefined} |       notice={undefined}
  * @mutate src/components/guarantee/HelprGuaranteePanel.tsx |   const [open, setOpen] = useState(() => typeof window !== "undefined" && window.location.hash === "#guarantee-fix"); |   const [open, setOpen] = useState(false);
  */
@@ -224,7 +225,7 @@ describe("JOB-461 / FTU-0400: the Helpr Guarantee on the poster's Done card", ()
   });
 });
 
-describe("JOB-382: the review stays private until both review, and sending says so (built by Q3-23, confirmed here)", () => {
+describe("JOB-382: the review stays private until both review, and sending says so (Job done prompt by Q3-23; the Done card review sheet moved to the same line here)", () => {
   it("JOB-382: the review card says, before sending, the other side won't see it until they review or 14 days pass", () => {
     render(<ReviewQuestionCard question="How did Eli do?" rating={5} onRating={vi.fn()} tags={[]} feedback="" onFeedback={vi.fn()} otherName="Eli" />);
     expect(screen.getByText(/Eli won't see your review until they leave theirs, or after 14 days/)).toBeInTheDocument();
@@ -232,7 +233,8 @@ describe("JOB-382: the review stays private until both review, and sending says 
 
   it("JOB-382: both review sheets confirm after the insert, before any tip step", () => {
     const form = src("src/components/reviewPanel/ReviewForm.tsx");
-    const confirmAt = form.indexOf("if (await reviewIsLiveNow(inserted[0].id))");
+    const confirmAt = form.indexOf("await sayReviewSent(inserted[0].id)");
+    expect(form).not.toContain("whichever comes first");
     const tipAt = form.indexOf("if (offerTipAfterReview(rating)");
     expect(confirmAt).toBeGreaterThan(0);
     expect(tipAt).toBeGreaterThan(confirmAt);

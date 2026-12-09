@@ -135,4 +135,6 @@ export const STALLED_NO_MONEY_NOTE =
   "These jobs are past their end time and nobody marked them done. The money is still held. " +
   "Nothing here moves money. To refund the poster, open the job in Jobs. To pay the Helpr, ask them to mark it done " +
   "so the poster can approve it, or you can from the approval list below if the poster doesn't answer. " +
+  // JOB-563: the stuck job itself can now be paid, from its Jobs detail (never from this screen).
+  "If the work was clearly done, open the job in Jobs and tap Pay the Helpr. " +
   "Marking one reviewed only records that a person looked.";

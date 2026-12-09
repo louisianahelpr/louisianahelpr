@@ -226,7 +226,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
     if (error) {
       setPrefs(prefs);
       hapticError();
-      toast.error("We couldn't save that preference — please try again.");
+      toast.error(t("np.saveFailed"));
     }
   };
 
@@ -249,7 +249,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
     if (error) {
       setPrefs(prefs);
       hapticError();
-      toast.error("We couldn't save quiet hours — please try again.");
+      toast.error(t("np.quietSaveFailed"));
     }
   };
 
@@ -456,7 +456,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
             checked={prefs.push_enabled}
             onCheckedChange={() => toggle("push_enabled")}
             disabled={locked}
-            ariaLabel="Push notifications master toggle"
+            ariaLabel={t("np.masterPushAria")}
             savingId="push_enabled"
           />
           <SwitchSlot
@@ -465,7 +465,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
             checked={emailMasterEnabled}
             onCheckedChange={toggleEmailMaster}
             disabled={locked}
-            ariaLabel="Email notifications master toggle"
+            ariaLabel={t("np.masterEmailAria")}
             // `toggle()` names its spinner after the column it writes, so the
             // id has to follow which path toggleEmailMaster took.
             savingId={emailMasterColumn ? "email_enabled" : "email_master"}

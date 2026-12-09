@@ -310,3 +310,74 @@ describe("Q3-16 notices in Spanish", () => {
     expect(noticeInSpanish("It's not too late! Enter today's 25 Days of Louisiana Giveaways for a chance to win.")).toMatch(/^¡Todavía está a tiempo!/);
   });
 });
+
+describe("Q3-16 FTU-0502: the bell and the settings screen read in Spanish", () => {
+  const NEW_NOTIF = ["notif.refreshFailed", "notif.pushOffDevice", "notif.pushOffBrowser", "notif.markAllFailed", "notif.bellWithMessages", "notif.bellUnread"] as const;
+  const NEW_NP = Object.keys(enNotifPrefs).filter((k) => /^np\.(tr\.|saveFailed|quietSaveFailed|master|row(Push|Email)Aria|quiet(Start|End)Aria|saving$|loadFailed|admin\.)/.test(k)) as (keyof typeof enNotifPrefs)[];
+
+  it("FTU-0502 FTU-0504: every new toast, switch name and test result has a Spanish twin with the same blanks, and no dashes", () => {
+    expect(NEW_NP.length).toBeGreaterThan(30);
+    for (const k of NEW_NOTIF) {
+      expect(esNotifications[k], `${k} still English`).not.toBe(enNotifications[k]);
+      expect(placeholders(esNotifications[k]), k).toEqual(placeholders(enNotifications[k]));
+      expect(enNotifications[k], k).not.toMatch(/—/);
+    }
+    for (const k of NEW_NP) {
+      expect(esNotifPrefs[k], k).toBeTruthy();
+      expect(esNotifPrefs[k], `${k} still English`).not.toBe(enNotifPrefs[k]);
+      expect(placeholders(esNotifPrefs[k]), k).toEqual(placeholders(enNotifPrefs[k]));
+      expect(enNotifPrefs[k], k).not.toMatch(/—/);
+    }
+  });
+
+  it("FTU-0502: no hardcoded English left in the toasts, names and labels the audit listed", () => {
+    const gone: [string, string[]][] = [
+      ["src/components/NotificationPanel.tsx", ["Couldn't load notifications — try again?", "\"Notifications are off.", "Couldn't mark all as read"]],
+      ["src/components/notificationPanel/NotificationTrigger.tsx", ["\"Notifications and messages\"", "unread`"]],
+      ["src/components/notificationPanel/quickActions.ts", ["label: \"View\""]],
+      ["src/components/NotificationPreferences.tsx", ["couldn't save that preference", "couldn't save quiet hours", "ariaLabel=\"Push notifications master toggle\"", "ariaLabel=\"Email notifications master toggle\""]],
+      ["src/components/notificationPreferences/CategoryRow.tsx", ["${item.label} push`", "${item.label} email`"]],
+      ["src/components/notificationPreferences/QuietHoursCard.tsx", ["ariaLabel=\"Quiet hours", "title=\"Push-only"]],
+      ["src/components/notificationPreferences/SwitchSlot.tsx", ["aria-label=\"Saving\""]],
+      ["src/components/notificationPreferences/NotificationPrefsLoadFailed.tsx", ["title=\"We couldn't load"]],
+      ["src/components/notificationPreferences/AdminActivityNotificationGroup.tsx", ["Member activity always lands"]],
+      ["src/components/notificationPreferences/useSendTestPush.ts", ["Test didn't reach you", "`Sent to ", "\"Test failed", "\"your Inbox\"", "device${"]],
+      ["src/components/notificationPreferences/testNotificationCopy.ts", ["\"the Email switch", "bounce list\"", "\"the email was skipped\"", " and ${"]],
+    ];
+    for (const [file, words] of gone) {
+      const code = src(file);
+      for (const w of words) expect(code, `${file}: ${w}`).not.toContain(w);
+    }
+  });
+
+  it("FTU-0502: in Spanish the bell's name, the View pill and the test result read in Spanish", async () => {
+    const { NotificationTrigger } = await import("@/components/notificationPanel/NotificationTrigger");
+    const { quickActionFor } = await import("@/components/notificationPanel/quickActions");
+    const { emailSkipCopy, joinList } = await import("@/components/notificationPreferences/testNotificationCopy");
+    setLang("es");
+    await ensureLangLoaded();
+    render(<NotificationTrigger unreadCount={3} withMessages />);
+    expect(screen.getByRole("button", { name: "Notificaciones y mensajes, 3 sin leer" })).toBeTruthy();
+    const row = note({ type: "expired", title: "Job expired", message: "x", link: "/jobs?job=j" });
+    expect(quickActionFor(row, () => "/jobs?job=j", "Publicar de nuevo", "Ver postulantes", t("notif.view"))?.label).toBe(esNotifications["notif.view"]);
+    expect(joinList(["su Buzón", "correo"])).toBe("su Buzón y correo");
+    expect(emailSkipCopy({ status: "skipped", reason: "email_disabled", pref_column: "email_enabled" })).toBe(esNotifPrefs["np.tr.masterOff"]);
+    expect(emailSkipCopy({ status: "skipped", reason: "suppressed" })).toBe("su correo está en nuestra lista de rebotes");
+    expect(emailSkipCopy({ status: "skipped", reason: "email_disabled", pref_column: "email_messages" })).toBe(`el interruptor de Correo de ${esNotifPrefs["np.l.messages"]} está apagado`);
+  });
+
+  it("FTU-0502: the settings load-failed card and the admin group read in Spanish", async () => {
+    const { NotificationPrefsLoadFailed } = await import("@/components/notificationPreferences/NotificationPrefsLoadFailed");
+    setLang("es");
+    await ensureLangLoaded();
+    render(<NotificationPrefsLoadFailed onRetry={() => {}} />);
+    expect(screen.getAllByText(esNotifPrefs["np.loadFailedTitle"]).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeTruthy();
+  });
+
+  it("FTU-0502: in English the words are unchanged where e2e and the press harness read them", () => {
+    expect(enNotifPrefs["np.masterPushAria"]).toBe("Push notifications master toggle");
+    expect(enNotifications["notif.bellWithMessages"]).toBe("Notifications and messages");
+    expect(t("notif.bellUnread", { name: "Notifications", n: "3" })).toBe("Notifications, 3 unread");
+  });
+});

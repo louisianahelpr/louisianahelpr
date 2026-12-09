@@ -19,6 +19,17 @@
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | wordInLang("mny.hp.later", "Later") | "Later"
  * @mutate src/components/payouts/PayoutSetupJobNotice.tsx | text: wordInLang("mny.hp.finish", step.text), | text: step.text,
  * @mutate src/lib/i18n/enMoneyTiles.ts | "mt.reaches": "In your Stripe balance {day}, then your bank within 2 business days" | "mt.reaches": "Reaches your wallet {day}"
+ * @mutate src/lib/i18n/enMoneyTiles.ts | "mt.firstReaches": "First pay in your Stripe balance {day}, then your bank within 2 business days" | "mt.firstReaches": "First reaches your wallet {day}"
+ * @mutate src/lib/i18n/esMoneyTiles.ts | "mt.firstReaches": "El primer pago en su saldo de Stripe el {day}, luego en su banco en un plazo de 2 días hábiles" | "mt.firstReaches": "El primero llega a su billetera el {day}"
+ * @mutate src/components/EarningsExport.tsx |       t("mny.x.csvDate"), t("mny.x.csvJobTitle"), |       "Date", "Job Title",
+ * @mutate src/components/EarningsExport.tsx | doc.text(t("mny.x.pdfTitle"), 40, 50); | doc.text("Louisiana Helpr earnings statement", 40, 50);
+ * @mutate src/components/EarningsExport.tsx | new Date().toLocaleDateString(locale, { dateStyle: "long" }) | new Date().toLocaleDateString("en-US", { dateStyle: "long" })
+ *
+ * Q4-71 review: JOB-345 also covers the export FILES (the CSV and PDF words, the Generated date in the member's
+ * locale) and the reset cap's 429 (PayoutSetupForm.test.tsx); EarningsExport and PayoutSetupForm joined
+ * spanishScreensUseDictionary. JOB-341: the several-dates tile line and the payout card's autoRun line say the
+ * same two steps. FTU-0689 (MembershipStillBilled, HelperAnalytics, gifts, referrals, PayoutCelebration) is not
+ * claimed here.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -49,6 +60,21 @@ vi.mock("@/integrations/supabase/client", () => {
   h.rpc = vi.fn(async () => ({ data: [], error: null }));
   return { supabase: { functions: { invoke: h.invoke }, rpc: h.rpc } };
 });
+const saved = vi.hoisted(() => ({ files: [] as { blob: Blob; filename: string; label: string }[] }));
+vi.mock("@/lib/fileExport", () => ({
+  saveOrShareFile: vi.fn(async (f: { blob: Blob; filename: string; label: string }) => { saved.files.push(f); }),
+}));
+const pdfText = vi.hoisted(() => ({ lines: [] as string[], head: [] as string[][] }));
+vi.mock("jspdf", () => ({
+  default: class {
+    setFontSize() {}
+    setFont() {}
+    setTextColor() {}
+    text(s: string) { pdfText.lines.push(s); }
+    output() { return new Blob(["%PDF"]); }
+  },
+}));
+vi.mock("jspdf-autotable", () => ({ default: (_d: unknown, o: { head: string[][] }) => { pdfText.head = o.head; } }));
 vi.mock("@/lib/openExternalUrl", () => ({ openExternalUrl: vi.fn(async () => undefined) }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn(), AhaEvent: { PayoutSetupStarted: "payout_setup_started" } }));
 vi.mock("@/lib/authRedirects", () => ({ getMoneyReturnUrl: () => "https://louisianahelpr.com/profile?tab=earnings", getPublicReturnUrl: () => "https://louisianahelpr.com/profile" }));
@@ -122,7 +148,7 @@ describe("JOB-341: payout timing says the real two steps, from the timing consta
     expect(STANDARD_PAYOUT_DAYS_AFTER_APPROVAL).toBe(3);
     expect(enMoneyPages["mny.ps.pt3"]).toBe(`Paid ${days} after the job is approved. Your bank shows it ${STANDARD_PAYOUT_WINDOW}.`);
     expect(PAYOUT_START_POINTS.find(([k]) => k === "mny.ps.pt3")?.[1]).toBe(enMoneyPages["mny.ps.pt3"]);
-    expect(enMoneyPages["mny.ps.autoRun"]).toContain(`${days} after it's approved`);
+    expect(enMoneyPages["mny.ps.autoRun"]).toBe(`Job pay goes to your Stripe balance ${days} after the job is approved. Declutter sales and deliveries go there once they're done. Stripe then sends it to your default bank ${STANDARD_PAYOUT_WINDOW}. Nothing to press.`);
     expect(enMoneyPages["mny.ps.autoRun"]).toContain(`default bank ${STANDARD_PAYOUT_WINDOW}`);
     expect(enMoneyTiles["mt.reaches"]).toBe(`In your Stripe balance {day}, then your bank ${STANDARD_PAYOUT_WINDOW}`);
     for (const k of ["mny.ps.pt3", "mny.ps.autoRun"] as const) {
@@ -132,6 +158,21 @@ describe("JOB-341: payout timing says the real two steps, from the timing consta
     expect(esMoneyTiles["mt.reaches"]).toContain(`${STANDARD_PAYOUT_WINDOW_DAYS} días hábiles`);
     const all = [enMoneyPages["mny.ps.pt3"], enMoneyPages["mny.ps.autoRun"], enMoneyTiles["mt.reaches"]].join(" ");
     expect(all).not.toMatch(/regular payout schedule|run automatically|Reaches your wallet|—/);
+  });
+
+  it("JOB-341: the several-dates tile says the same two steps, and no timing line on the tiles says wallet", () => {
+    expect(enMoneyTiles["mt.firstReaches"]).toBe(`First pay in your Stripe balance {day}, then your bank ${STANDARD_PAYOUT_WINDOW}`);
+    expect(esMoneyTiles["mt.firstReaches"]).toBe(`El primer pago en su saldo de Stripe el {day}, luego en su banco en un plazo de ${STANDARD_PAYOUT_WINDOW_DAYS} días hábiles`);
+    // Every mt.* line that carries a day is a timing line; none says wallet (billetera), in either language.
+    const timing = Object.keys(enMoneyTiles).filter((k) => /\{day\}/.test((enMoneyTiles as Record<string, string>)[k]));
+    expect(timing.length).toBeGreaterThan(1);
+    for (const k of timing) {
+      expect((enMoneyTiles as Record<string, string>)[k], k).not.toMatch(/wallet/i);
+      expect((esMoneyTiles as Record<string, string>)[k], k).not.toMatch(/billetera/i);
+    }
+    // The payout card's autoRun says it plainly: job pay 3 days after approval, sales and deliveries when done.
+    expect(enMoneyPages["mny.ps.autoRun"]).not.toMatch(/For a job that's/);
+    expect(esMoneyPages["mny.ps.autoRun"]).toBe(`El pago de un trabajo va a su saldo de Stripe ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que se aprueba. Las ventas de Declutter y las entregas van ahí cuando se terminan. Luego Stripe lo manda a su banco predeterminado en un plazo de ${STANDARD_PAYOUT_WINDOW_DAYS} días hábiles. No tiene que hacer nada.`);
   });
 });
 
@@ -216,5 +257,77 @@ describe("JOB-345: the hire prompt, the job card step and the payout errors in S
     expect(document.body.textContent).toContain("se guarda $40 hasta entonces");
     expect(screen.getByRole("button", { name: esMoneyPages["mny.hp.setUp"] })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/You're hired|Finish payout setup|Set up payouts|is held until then/);
+  });
+});
+
+describe("JOB-345 (Q4-71 review): the tax export's files read in the member's language", () => {
+  const row = { job_id: "j1", date_completed: "2026-03-04", job_title: "Mow the yard", category: "yard_work", parish: "Lafayette", tax_status: "exempt", gross_budget: 50, platform_fee: 0, parish_tax_collected: 0, net_payout: 45 };
+  beforeEach(() => {
+    saved.files.length = 0;
+    pdfText.lines.length = 0;
+    pdfText.head = [];
+    h.rpc.mockImplementation(async () => ({ data: [row], error: null }));
+  });
+  afterEach(() => { h.rpc.mockImplementation(async () => ({ data: [], error: null })); });
+
+  const exportAs = async (button: RegExp) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-02-10T15:00:00"));
+    render(<EarningsExport helperId="h1" helperName="Pat Helpr" open onOpenChange={() => {}} hideTrigger />);
+    fireEvent.click(screen.getByRole("button", { name: button }));
+    await waitFor(() => expect(saved.files).toHaveLength(1));
+    return saved.files[0];
+  };
+  const csvWords = ["mny.x.csvDate", "mny.x.csvJobTitle", "mny.x.csvCategory", "mny.x.csvParish", "mny.x.csvTaxStatus", "mny.x.csvGross", "mny.x.csvTax", "mny.x.csvNet"] as const;
+
+  it("JOB-345: a Spanish member's CSV has a Spanish header row and Spanish name, period and note labels", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    const f = await exportAs(new RegExp(esMoneyPages["mny.x.exCsv"]));
+    const lines = (await f.blob.text()).split("\n");
+    expect(lines[0]).toBe(csvWords.map((k) => esMoneyPages[k]).join(","));
+    expect(lines[0]).toBe("Fecha,Título del trabajo,Categoría,Parroquia,Impuesto,Ganancias brutas (USD),Impuesto de la parroquia cobrado (USD),Pago neto (USD)");
+    const text = lines.join("\n");
+    expect(text).toContain("Nombre,Pat Helpr");
+    expect(text).toContain("Período,2026");
+    expect(text).toContain(esMoneyPages["mny.x.csvNoTips"]);
+    expect(text).not.toMatch(/Job Title|Gross Earnings|\nName,|\nPeriod,|\nGenerated,|does not include tips/);
+    expect(f.label).toBe("Ganancias de 2026 en CSV");
+  });
+
+  it("JOB-345: a Spanish member's PDF has a Spanish title, labels, table head, note and a Spanish Generated date", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    await exportAs(new RegExp(esMoneyPages["mny.x.exPdf"]));
+    expect(pdfText.lines[0]).toBe("Resumen de ganancias de Louisiana Helpr");
+    expect(pdfText.lines).toContain("Nombre: Pat Helpr");
+    expect(pdfText.lines).toContain("Período: 2026");
+    expect(pdfText.lines).toContain("Generado: 10 de febrero de 2027");
+    expect(pdfText.head[0]).toEqual(["Fecha", "Trabajo", "Categoría", "Parroquia", "Impuesto", "Bruto", "Impuesto de la parroquia", "Pago neto"]);
+    expect(pdfText.lines.at(-1)).toContain(esMoneyPages["mny.x.pdfKeep"]);
+    expect(pdfText.lines.join("\n")).not.toMatch(/earnings statement|Name:|Period:|Generated:|Keep this statement/);
+  });
+
+  it("JOB-345: an English member's files keep the same English words as before", async () => {
+    const f = await exportAs(/Download CSV/);
+    const text = await f.blob.text();
+    expect(text.split("\n")[0]).toBe("Date,Job Title,Category,Parish,Tax Status,Gross Earnings (USD),Parish Tax Collected (USD),Net Payout (USD)");
+    expect(text).toContain("\nTOTAL,,,,,50.00,0.00,45.00");
+    expect(text).toContain("Name,Pat Helpr");
+    expect(text).toContain("Period,2026");
+    expect(text).toMatch(/Note,.*Net payout does not include tips\./);
+    expect(f.label).toBe("2026 earnings CSV");
+  });
+
+  it("JOB-345: every new export word has its Spanish twin with the same blanks", () => {
+    const keys = Object.keys(enMoneyPages).filter((k) => /^mny\.x\.(csv|pdf)/.test(k) || k === "mny.ps.resetLimit");
+    expect(keys.length).toBeGreaterThan(25);
+    for (const k of keys) {
+      const en = (enMoneyPages as Record<string, string>)[k];
+      const esw = (esMoneyPages as Record<string, string>)[k];
+      expect((es as Record<string, string>)[k], k).toBe(esw);
+      expect(esw, `${k} still English`).not.toBe(en);
+      expect([...esw.matchAll(/\{\w+\}/g)].map((m) => m[0]), k).toEqual([...en.matchAll(/\{\w+\}/g)].map((m) => m[0]));
+    }
   });
 });

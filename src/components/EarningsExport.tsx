@@ -86,7 +86,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
   const [customStart, setCustomStart] = useState<Date | undefined>();
   const [customEnd, setCustomEnd] = useState<Date | undefined>();
   const [busy, setBusy] = useState(false);
-  // FTU-1369: the dialog in the member's language. The downloaded files keep their English column names.
+  // FTU-1369: the dialog in the member's language. JOB-345 (Q4-71 review): the CSV and PDF too (enMoneyPages mny.x.csv*/pdf*).
   const { lang, t } = useLanguage();
   const locale = lang === "es" ? "es-US" : "en-US";
   const shortDay = (d: Date) => d.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
@@ -172,8 +172,8 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         toast(t("mny.x.exNone", { range: range.shown }));
         return;
       }
-      if (formatType === "csv") await downloadCSV(rows, range.label);
-      else await downloadPDF(rows, range.label);
+      if (formatType === "csv") await downloadCSV(rows, range.label, range.shown);
+      else await downloadPDF(rows, range.label, range.shown);
       setOpen(false);
     } catch (err: unknown) {
       toast.error(getErrorMessage(err));
@@ -182,15 +182,16 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     }
   };
 
-  const downloadCSV = async (rows: ExportRow[], label: string) => {
+  /** `label` names the file; `shown` is the period in the member's words, inside the file. */
+  const downloadCSV = async (rows: ExportRow[], label: string, shown: string) => {
     const escape = (v: CSVValue) => {
       const s = v == null ? "" : String(v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     const headers = [
-      "Date", "Job Title", "Category", "Parish", "Tax Status",
-      "Gross Earnings (USD)", "Parish Tax Collected (USD)", "Net Payout (USD)",
-    ];
+      t("mny.x.csvDate"), t("mny.x.csvJobTitle"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.csvTaxStatus"),
+      t("mny.x.csvGross"), t("mny.x.csvTax"), t("mny.x.csvNet"),
+    ].map(escape);
     const lines = [headers.join(",")];
     let totGross = 0, totTax = 0, totNet = 0;
     for (const r of rows) {
@@ -209,13 +210,14 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
       ].join(","));
     }
     lines.push("");
-    lines.push(`TOTAL,,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)}`);
+    lines.push(`${escape(t("mny.x.csvTotal"))},,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)}`);
     lines.push("");
-    lines.push(`Name,${escape(helperName)}`);
-    lines.push(`Period,${escape(label)}`);
-    lines.push(`Generated,${new Date().toISOString()}`);
-    // FTU-1340: one set of sales tax words for every export and Legal (src/lib/taxWords.ts).
-    lines.push(`Note,${escape(`${SALES_TAX_NOTE} Net payout does not include tips.`)}`);
+    lines.push(`${escape(t("mny.x.csvName"))},${escape(helperName)}`);
+    lines.push(`${escape(t("mny.x.csvPeriod"))},${escape(shown)}`);
+    lines.push(`${escape(t("mny.x.csvGenerated"))},${new Date().toISOString()}`);
+    // FTU-1340: one set of sales tax words for every export and Legal (src/lib/taxWords.ts). It stays the Legal
+    // page's English in both languages (legal wording is the owner's); the tips line is the member's language.
+    lines.push(`${escape(t("mny.x.csvNote"))},${escape(`${SALES_TAX_NOTE} ${t("mny.x.csvNoTips")}`)}`);
 
     // WAS `triggerDownload` (createObjectURL + <a download> + click), which is
     // a silent no-op in WKWebView — this button did nothing in the shipped app
@@ -225,11 +227,11 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     await saveOrShareFile({
       blob: new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }),
       filename: `helpr-earnings-${label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.csv`,
-      label: `${label} earnings CSV`,
+      label: t("mny.x.csvFileLabel", { period: shown }),
     });
   };
 
-  const downloadPDF = async (rows: ExportRow[], label: string) => {
+  const downloadPDF = async (rows: ExportRow[], label: string, shown: string) => {
     const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
       import("jspdf"),
       import("jspdf-autotable"),
@@ -247,16 +249,16 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     // Header
     doc.setFontSize(20);
     doc.setFont("helvetica", "bold");
-    doc.text("Louisiana Helpr earnings statement", 40, 50);
+    doc.text(t("mny.x.pdfTitle"), 40, 50);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    doc.text(`Name: ${helperName}`, 40, 70);
-    doc.text(`Period: ${label}`, 40, 85);
-    doc.text(`Generated: ${new Date().toLocaleDateString("en-US", { dateStyle: "long" })}`, 40, 100);
+    doc.text(t("mny.x.pdfName", { name: helperName }), 40, 70);
+    doc.text(t("mny.x.pdfPeriod", { period: shown }), 40, 85);
+    doc.text(t("mny.x.pdfGenerated", { date: new Date().toLocaleDateString(locale, { dateStyle: "long" }) }), 40, 100);
 
     autoTable(doc, {
       startY: 120,
-      head: [["Date", "Job", "Category", "Parish", "Tax", "Gross", "Parish Tax", "Net Payout"]],
+      head: [[t("mny.x.csvDate"), t("mny.x.pdfColJob"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.pdfColTax"), t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet")]],
       body: rows.map((r) => [
         r.date_completed,
         r.job_title.length > 28 ? r.job_title.slice(0, 26) + "…" : r.job_title,
@@ -268,7 +270,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         `$${Number(r.net_payout).toFixed(2)}`,
       ]),
       foot: [[
-        "", "", "", "", "TOTAL",
+        "", "", "", "", t("mny.x.csvTotal"),
         `$${totals.gross.toFixed(2)}`,
         `$${totals.tax.toFixed(2)}`,
         `$${totals.net.toFixed(2)}`,
@@ -285,7 +287,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     doc.setFontSize(8);
     doc.setTextColor(100);
     doc.text(
-      `${SALES_TAX_NOTE} Net payout shown before tips. Keep this statement for your taxes.`,
+      `${SALES_TAX_NOTE} ${t("mny.x.pdfKeep")}`,
       40,
       finalY + 24,
       { maxWidth: 720 }
@@ -298,7 +300,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     await saveOrShareFile({
       blob: doc.output("blob"),
       filename: `helpr-earnings-${label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`,
-      label: `${label} earnings statement`,
+      label: t("mny.x.pdfFileLabel", { period: shown }),
     });
   };
 

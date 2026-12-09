@@ -1,7 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PayoutSetupForm } from "./PayoutSetupForm";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { enMoneyPages } from "@/lib/i18n/enMoneyPages";
+import { esMoneyPages } from "@/lib/i18n/esMoneyPages";
 
 /**
  * THE FOUR BIOMETRIC GATES IN FRONT OF "WHERE THIS HELPR GETS PAID".
@@ -364,6 +369,36 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
     // The entry point is still there and not stuck on "Resetting…".
     expect(await screen.findByRole("button", { name: /Having issues\? Reset & start fresh/ })).toBeEnabled();
     expect(screen.queryByText(/Resetting…/)).not.toBeInTheDocument();
+  });
+
+  // @mutate src/components/PayoutSetupForm.tsx |         if (body?.code === "reset_limit") { |         if (body?.code === "reset_limit_off") {
+  it("JOB-345 (Q4-71 review): the reset cap's 429 reads in Spanish for a Spanish member, the server's English otherwise", async () => {
+    const serverSrc = readFileSync(resolve(__dirname, "../../supabase/functions/stripe-connect/index.ts"), "utf8");
+    const english = enMoneyPages["mny.ps.resetLimit"];
+    // The dictionary's English is the server's sentence word for word.
+    expect(serverSrc).toContain(`JSON.stringify({ error: "${english}", code: "reset_limit" })`);
+    const limited = () => ({
+      data: null,
+      error: { message: "Edge Function returned a non-2xx status code", context: new Response(JSON.stringify({ error: english, code: "reset_limit" }), { status: 429 }) },
+    });
+    invokeMock.mockImplementation(async (_fn: string, opts: { body?: { action?: string } }) =>
+      opts?.body?.action === "reset" ? limited() : { data: { url: "https://connect.stripe.com/setup/x" }, error: null });
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      renderForm();
+      fireEvent.click(await screen.findByRole("button", { name: esMoneyPages["mny.ps.resetLink"] }));
+      fireEvent.click(await screen.findByRole("button", { name: esMoneyPages["mny.ps.resetGo"] }));
+      await waitFor(() => expect(toastError).toHaveBeenCalledWith(esMoneyPages["mny.ps.resetLimit"]));
+      expect(esMoneyPages["mny.ps.resetLimit"]).not.toBe(english);
+      cleanup();
+      __resetLangForTests();
+      toastError.mockReset();
+      await confirmReset();
+      await waitFor(() => expect(toastError).toHaveBeenCalledWith(english));
+    } finally {
+      __resetLangForTests();
+    }
   });
 });
 

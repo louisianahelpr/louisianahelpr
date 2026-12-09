@@ -51,3 +51,40 @@ export function moneyShortDate(d: Date, lang: Lang): string {
     d.getFullYear() === new Date().getFullYear() ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" };
   return d.toLocaleDateString("es-US", opts);
 }
+
+/** stripe-payouts' "{title} and {n} more" (a sale of several items), in the member's language. */
+const andMore = (title: string): string => {
+  const m = title.match(/^(.+) and (\d+) more$/);
+  return m ? t("mny.x.plMore", { title: m[1], n: m[2] }) : title;
+};
+
+const PREFIXED: Readonly<Record<string, readonly [string, MsgKey]>> = {
+  tip: ["Tip: ", "mny.x.plTip"],
+  cancellation_fee: ["Cancelled job: ", "mny.x.plCancelled"],
+  manager_share: ["Your share: ", "mny.x.plShare"],
+  crew_block_fee: ["Closed crew spot: ", "mny.x.plCrew"],
+};
+/** The words stripe-payouts writes when a line has no title of its own. */
+const FALLBACK_TITLES = new Set(["A job", "A delivery", "A Declutter sale", "A Shops order"]);
+/** Kinds whose label is always one of stripe-payouts' own words (never a member's title). */
+const FIXED_KINDS = new Set(["other", "reversal", "referral", "fee_owed", "instant_fee"]);
+
+/**
+ * FTU-1369: one payout line's label (stripe-payouts/payoutDetail.ts writes English) in the member's language. Only
+ * stripe-payouts' own words change: a job or item title inside a label is the member's text and stays as written.
+ */
+export function payoutLineWord(kind: string, label: string, lang: Lang): string {
+  if (lang !== "es" || !label) return label;
+  if (FIXED_KINDS.has(kind)) return moneyWord(label);
+  const prefixed = PREFIXED[kind];
+  if (prefixed) {
+    if (!label.startsWith(prefixed[0])) return label;
+    const rest = label.slice(prefixed[0].length);
+    // "Tip: a job", "Your share: a Declutter sale": the fallbacks, whole.
+    if (/^a (job|delivery|Declutter sale)$/.test(rest)) return moneyWord(label);
+    return t(prefixed[1], { title: andMore(rest) });
+  }
+  // job, delivery, sale, shop_sale: the fallback word ("A job"), else the member's title (a sale may add "and N more").
+  if (FALLBACK_TITLES.has(label)) return moneyWord(label);
+  return kind === "sale" ? andMore(label) : label;
+}

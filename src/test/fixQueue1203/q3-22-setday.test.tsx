@@ -17,8 +17,8 @@
  *   page), read from jobStepChipPlace, and quotes the button's words.
  * @mutate src/pages/jobs/appliedJobCard/steps/useHelprSetDay.tsx |       {place === "row" |       {place !== "row"
  * @mutate src/components/job-card/jobStepChipPlace.ts |     return moreKeys.length === 1 ? "row" : "more"; |     return "row";
- * @mutate src/components/job-card/jobStepChipPlace.ts |     if (pageCount !== null) return pageCount === 1 ? "row" : "more"; |
  * @mutate src/components/job-card/JobStepCard.tsx | more: menu ? menuChips : moreChips, | more: moreChips,
+ * @mutate src/components/job-card/JobStepCard.tsx | <JobStepChipPlaceContext.Provider value={placeOf}> | <JobStepChipPlaceContext.Provider value={() => null}>
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | messageChip, setDay.chip, <HelperPhotoAsk | messageChip, <HelperPhotoAsk
  * @mutate src/pages/jobs/appliedJobCard/steps/OnSiteStep.tsx |       dialogs={setDay.sheet} |
  * @mutate src/pages/jobs/EmptyJobsWaysOut.tsx | onClick={() => onNavigate("/profile?tab=availability")} | onClick={() => onNavigate("/jobs")}

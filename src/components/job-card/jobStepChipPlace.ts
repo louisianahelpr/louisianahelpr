@@ -15,25 +15,14 @@ export const JobStepChipPlaceContext = createContext<(key: string) => JobStepChi
 
 const keyOf = (c: ReactNode) => (isValidElement(c) && c.key != null ? String(c.key) : null);
 
-/** The card's answer, from the same lists it renders: `row` (chips drawn on the row), `more` (chips handed to More),
- *  and, on the job page, how many of them the page draws (`pageCount`, null off the job page). */
-export function jobStepChipPlaceOf({
-  row,
-  more,
-  pageCount,
-}: {
-  row: ReactNode[];
-  more: ReactNode[];
-  pageCount: number | null;
-}): (key: string) => JobStepChipPlace {
-  const rowKeys = new Set(row.map(keyOf));
+/** The card's answer, from the list it draws its extra actions from: the card's own More list, or on the job page
+ *  the actions it hands the page. (Every chip a step passes is a More chip today, JobStepCard's `isMoreOnly`; a chip
+ *  that is in neither list gets null, so no line points at it.) One extra action is never a menu: the card puts
+ *  it on the row (`moreChips.length === 1`), the page makes it its second button (`menuCount === 1`). */
+export function jobStepChipPlaceOf({ more }: { more: ReactNode[] }): (key: string) => JobStepChipPlace {
   const moreKeys = more.map(keyOf);
   return (key) => {
-    if (rowKeys.has(key)) return "row";
     if (!moreKeys.includes(key)) return null;
-    // On the job page one action is the page's own second button; two or more are its More options.
-    if (pageCount !== null) return pageCount === 1 ? "row" : "more";
-    // On the card one extra action sits on the row itself (JobStepCard: `moreChips.length === 1`).
     return moreKeys.length === 1 ? "row" : "more";
   };
 }

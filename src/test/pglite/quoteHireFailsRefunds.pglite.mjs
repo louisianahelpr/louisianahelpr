@@ -6,6 +6,11 @@
  *   node src/test/pglite/quoteHireFailsRefunds.pglite.mjs                     # applied 3x: all PASS
  *   NEW_MIGRATION=skip node src/test/pglite/quoteHireFailsRefunds.pglite.mjs  # the definitions before it: RED
  *   MUTANT=<name> node src/test/pglite/quoteHireFailsRefunds.pglite.mjs       # a planted defect: must FAIL
+ *   FULL_REFUND=skip node src/test/pglite/quoteHireFailsRefunds.pglite.mjs    # without 20261209211846: its checks RED
+ *
+ * Owner 12-09 "Full refund" (20261209211846_unhireable_quote_cancel_refunds_in_full, applied 3x after this one): the
+ * cancel stamps jobs.quote_unhireable_cancelled_at (void-cancelled-payments then refunds every cent), the notice says
+ * full refund, and no client can set the marker. is_server_context is a stand-in: no request.jwt.claim.sub = server.
  *
  * Real: respond_to_direct_offer and quote_job_funded_hires_quoter (this migration's, or the newest before it with
  * skip), jobs_cancel_retires_direct_offer and jobs_cancel_tells_offered_helpr (their newest definitions, the
@@ -23,6 +28,8 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const THIS = "20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql";
+const FULL = "20261209211846_unhireable_quote_cancel_refunds_in_full.sql";
+const fullSkip = process.env.FULL_REFUND === "skip";
 const skip = process.env.NEW_MIGRATION === "skip";
 const MUTANT = process.env.MUTANT ?? "";
 const MUTANTS = {
@@ -36,7 +43,11 @@ const MUTANTS = {
   keepsOfferExpired: ["    IF v_reason = 'offer_expired' AND NEW.date_needed IS NOT NULL", "    IF false AND NEW.date_needed IS NOT NULL"],
   // A blocked quoter's offer is retired as withdrawn (the cancel trigger then tells them across the block).
   // The cancel's handler forgets query_canceled (a timeout in the cancel's triggers undoes the escrow write).
-  cancelTimeoutEscapes: ["        v_cancelled := FOUND;\n      -- query_canceled by name too (Q2127): a timeout in the cancel's triggers must not undo the escrow write.\n      EXCEPTION WHEN OTHERS OR query_canceled THEN", "        v_cancelled := FOUND;\n      EXCEPTION WHEN OTHERS THEN"],
+  cancelTimeoutEscapes: ["-- query_canceled by name too (Q2127): a timeout in the cancel's triggers must not undo the escrow write.\n      EXCEPTION WHEN OTHERS OR query_canceled THEN\n        v_cancelled := false;", "EXCEPTION WHEN OTHERS THEN\n        v_cancelled := false;"],
+  // The cancel does not stamp the full-refund marker (the sweep keeps the fees).
+  noMarker: ["               quote_unhireable_cancelled_at = COALESCE(quote_unhireable_cancelled_at, now()),\n", ""],
+  // The marker lock lets a client set it.
+  openLock: ["  IF NEW.quote_unhireable_cancelled_at IS DISTINCT FROM OLD.quote_unhireable_cancelled_at THEN", "  IF false THEN"],
   toldAcrossBlock: ["THEN 'expired'\n                 ELSE direct_offer_status END,", "THEN 'pending'\n                 ELSE direct_offer_status END,"],
 };
 if (MUTANT && !MUTANTS[MUTANT]) throw new Error(`unknown MUTANT ${MUTANT}`);
@@ -74,7 +85,9 @@ CREATE TABLE public.profiles (user_id uuid PRIMARY KEY);
 CREATE TABLE public.jobs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), customer_id uuid, title text, status text DEFAULT 'open',
   payment_status text DEFAULT 'unpaid', stripe_payment_intent_id text, offered_to_helper_id uuid, helper_id uuid,
   direct_offer_status text, direct_offer_expires_at timestamptz, date_needed date, start_time time, is_seed boolean DEFAULT false,
-  cancelled_at timestamptz, cancellation_reason text, cancelled_by uuid, instant_decline_until timestamptz);
+  cancelled_at timestamptz, cancellation_reason text, cancelled_by uuid, instant_decline_until timestamptz,
+  quote_unhireable_cancelled_at timestamptz);
+CREATE FUNCTION public.is_server_context() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '') IS NULL $$;
 CREATE TABLE public.job_quote_requests (job_id uuid, status text, title text);
 CREATE TABLE public.job_accept_pending (job_id uuid PRIMARY KEY, helper_id uuid, requested_at timestamptz DEFAULT now());
 CREATE TABLE public.error_logs (severity text, message text NOT NULL, url text, tags jsonb, context jsonb);
@@ -140,6 +153,10 @@ if (skip) {
   const mig = plant(readFileSync(MIG_DIR + THIS, "utf8"));
   for (let k = 1; k <= 3; k++) await db.exec(mig);
 }
+if (!skip && !fullSkip) {
+  const full = plant(readFileSync(MIG_DIR + FULL, "utf8"));
+  for (let k = 1; k <= 3; k++) await db.exec(full);
+}
 if (MUTANT && !planted) throw new Error(`mutant ${MUTANT} did not apply`);
 // The hire trigger exactly as 20261018155222 creates it.
 await db.exec(`CREATE TRIGGER trg_quote_job_funded_hires_quoter
@@ -159,7 +176,7 @@ const fund = async (id) => {
   try { await q(`UPDATE public.jobs SET payment_status = 'escrow', stripe_payment_intent_id = 'pi_' || left($1::text, 8) WHERE id = $1`, [id]); return null; }
   catch (e) { return `${e.code ?? ""} ${e.message}`; }
 };
-const job = async (id) => (await q(`SELECT status, payment_status, helper_id, direct_offer_status, cancelled_by, cancellation_reason FROM public.jobs WHERE id = $1`, [id]))[0];
+const job = async (id) => (await q(`SELECT status, payment_status, helper_id, direct_offer_status, cancelled_by, cancellation_reason, quote_unhireable_cancelled_at FROM public.jobs WHERE id = $1`, [id]))[0];
 const posterTold = async (id) => q(`SELECT title, message FROM public.notifications WHERE user_id = $1 AND job_id = $2 AND title = 'Booking not completed'`, [POSTER, id]);
 const asQuoter = async (who, sql, params) => {
   await db.exec(`SELECT set_config('request.jwt.claim.sub', '${who}', false)`);
@@ -189,8 +206,11 @@ check(bJob.status === "cancelled" && bJob.payment_status === "escrow" && bJob.he
   "(2) the never-hireable paid job is cancelled (cancelled + escrow: void-cancelled-payments refunds it), nobody's fault", JSON.stringify(bJob));
 check(bJob.direct_offer_status === "expired", "(2) the blocked quoter's offer closes as expired", JSON.stringify(bJob));
 const bTold = await posterTold(b);
-check(bTold.length === 1 && /cancelled and your payment is being refunded/.test(bTold[0].message) && /can't take this job anymore/.test(bTold[0].message),
-  "(2) the poster is told the booking failed and the payment is being refunded", JSON.stringify(bTold));
+check(bTold.length === 1 && /is cancelled/.test(bTold[0].message) && /can't take this job anymore/.test(bTold[0].message),
+  "(2) the poster is told the booking failed and the job is cancelled", JSON.stringify(bTold));
+check(bTold.length === 1 && /full refund, fees included/.test(bTold[0].message) && !/fees we can't return/.test(bTold[0].message),
+  "(2) FULL: the poster is promised a full refund, fees included", JSON.stringify(bTold));
+check(bJob.quote_unhireable_cancelled_at != null, "(2) FULL: the cancel stamps the full-refund marker", JSON.stringify(bJob));
 const bQuoter = await q(`SELECT title FROM public.notifications WHERE user_id = $1 AND job_id = $2`, [QUOTER, b]);
 check(bQuoter.length === 0, "(2) the blocked quoter is told nothing", JSON.stringify(bQuoter));
 await q(`DELETE FROM public.stub_blocked_pair`);
@@ -201,6 +221,7 @@ const lErr = await fund(l);
 const lJob = await job(l);
 check(lErr === null && lJob.status === "cancelled" && lJob.direct_offer_status === "withdrawn",
   "(3) late money past the start: the job is cancelled for a refund", `${lErr} ${JSON.stringify(lJob)}`);
+check(lJob.quote_unhireable_cancelled_at != null, "(3) FULL: late money's cancel is marked for a full refund too", JSON.stringify(lJob));
 check(/job_date_has_passed/.test(lJob.cancellation_reason ?? ""), "(3) the reason is named job_date_has_passed, not offer_expired", lJob.cancellation_reason ?? "");
 const lLog = await q(`SELECT context->>'block_reason' AS r FROM public.error_logs WHERE tags->>'job_id' = $1`, [l]);
 check(lLog.length === 1 && lLog[0].r === "offer_blocked:job_date_has_passed", "(3) error_logs records job_date_has_passed", JSON.stringify(lLog));
@@ -239,12 +260,14 @@ const tTold = await posterTold(t);
 check(tTold.length === 1 && /looking into it/.test(tTold[0].message), "(4b) the poster is told we are on it", JSON.stringify(tTold));
 const tLog = await q(`SELECT severity FROM public.error_logs WHERE tags->>'job_id' = $1 AND message LIKE '%could not be cancelled%'`, [t]);
 check(tLog.length === 1 && tLog[0].severity === "error", "(4b) the failed cancel is an error row", JSON.stringify(tLog));
+check(tJob.quote_unhireable_cancelled_at == null, "(4b) [control] FULL: a cancel that failed leaves no marker", JSON.stringify(tJob));
 await db.exec(`DROP TRIGGER aaa_stub_cancel_times_out ON public.jobs`);
 
 // (5) [controls] a hire that works hires and cancels nothing; unfinished setup still waits; a redelivered write does nothing.
 const ok = await quoteJob();
 await fund(ok);
 const okJob = await job(ok);
+check(okJob.quote_unhireable_cancelled_at == null, "(5) [control] FULL: a hire that works leaves no marker", JSON.stringify(okJob));
 check(okJob.status === "accepted" && okJob.helper_id === QUOTER && (await posterTold(ok)).length === 0,
   "(5) [control] a hire that works hires the quoter; the poster gets no failure notice", JSON.stringify(okJob));
 await q(`CREATE OR REPLACE FUNCTION public.helper_accept_block_reason(h uuid) RETURNS text LANGUAGE sql AS $$ SELECT 'payout_setup_required'::text $$`);
@@ -256,6 +279,17 @@ check(sJob.status === "open" && sJob.direct_offer_status === "pending" && sPendi
   "(5) [control] unfinished payout setup keeps the paid job open with the yes waiting (not cancelled)", JSON.stringify(sJob));
 await q(`UPDATE public.jobs SET payment_status = 'escrow' WHERE id = $1`, [b]);
 check((await posterTold(b)).length === 1, "(5) [control] a redelivered escrow write tells the poster nothing again");
+
+// (6) FULL: an ordinary cancel carries no marker, and no client can set or clear it.
+const oc = await quoteJob({ quoter: QUOTER2, offer: "declined" });
+await q(`UPDATE public.jobs SET status = 'cancelled', cancelled_by = $2, cancellation_reason = 'Quote booking could not be completed when payment arrived (forged)' WHERE id = $1`, [oc, POSTER]);
+check((await job(oc)).quote_unhireable_cancelled_at == null, "(6) [control] an ordinary cancel (even with the same reason text) has no marker");
+const forge = await asQuoter(POSTER, `UPDATE public.jobs SET quote_unhireable_cancelled_at = now() WHERE id = $1 RETURNING id`, [oc]);
+check(!!forge.err && /quote_unhireable_marker_locked/.test(forge.err), "(6) FULL: a client cannot set the marker", JSON.stringify(forge));
+const unset = await asQuoter(POSTER, `UPDATE public.jobs SET quote_unhireable_cancelled_at = NULL WHERE id = $1 RETURNING id`, [b]);
+check(!!unset.err && /quote_unhireable_marker_locked/.test(unset.err), "(6) FULL: a client cannot clear the marker", JSON.stringify(unset));
+const touch = await asQuoter(POSTER, `UPDATE public.jobs SET title = title WHERE id = $1 RETURNING id`, [b]);
+check(!touch.err, "(6) [control] a client write that leaves the marker alone still works", JSON.stringify(touch));
 
 const acl = (await q(`SELECT has_function_privilege('anon', 'public.quote_job_funded_hires_quoter()', 'EXECUTE') a,
   has_function_privilege('authenticated', 'public.quote_job_funded_hires_quoter()', 'EXECUTE') u,

@@ -20,7 +20,7 @@
  * Q2116: behaviour on a database is src/test/pglite/quoteHireFailsRefunds.pglite.mjs (22 PASS applied 3x, measured 2026-12-09;
  * NEW_MIGRATION=skip 15 FAIL; 6 planted mutants each red). This file pins the newest definitions and the pure parts.
  * @mutate supabase/migrations/20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql |   IF NOT public.job_payment_is_listed(v_pay) THEN\n    RAISE EXCEPTION 'job_not_funded' |   IF false THEN\n    RAISE EXCEPTION 'job_not_funded'
- * @mutate supabase/migrations/20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql |     IF v_final AND NEW.status::text = 'open' THEN |     IF false THEN
+ * @mutate supabase/migrations/20261209211846_unhireable_quote_cancel_refunds_in_full.sql |     IF v_final AND NEW.status::text = 'open' THEN |     IF false THEN
  * @mutate supabase/functions/_shared/quoteJobPayable.ts |   if (cutoff !== null && cutoff <= nowMs) return QUOTE_START_PASSED; |   if (false) return QUOTE_START_PASSED;
  * @mutate src/lib/quotes/api.ts |     if (jobStatus === "open" && !helperId) return "paid_not_booked"; |     if (false) return "paid_not_booked";
  */
@@ -169,9 +169,12 @@ describe("Q2116: a paid quote job that cannot hire its quoter", () => {
 
   it("quote_job_funded_hires_quoter (newest) cancels a never-hireable paid job for a refund and tells the poster", () => {
     const d = newestFunction("quote_job_funded_hires_quoter");
-    expect(d.file).toContain("20261209203135");
+    // Restated by the owner's 12-09 full-refund change, which keeps every part below and stamps the refund marker.
+    expect(d.file).toContain("20261209211846");
     const b = flat(d.body);
     for (const part of [
+      "quote_unhireable_cancelled_at = COALESCE(quote_unhireable_cancelled_at, now()),",
+      "You''ll get a full refund, fees included.",
       "v_final := v_reason IS NOT NULL;",
       "IF v_final AND NEW.status::text = 'open' THEN",
       "SET status = 'cancelled', cancelled_at = now(),",

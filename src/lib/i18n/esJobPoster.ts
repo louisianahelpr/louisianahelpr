@@ -119,4 +119,8 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.wn.arrivedOn": "{date}: confirme que {who} llegó",
   "jp.wn.otw": "Va a ver cuando {who} vaya en camino",
   "jp.wn.approve": "Apruebe el trabajo",
+  // Fix queue 12-03 Q3-30 V-127 / V-129
+  "jp.shareMyJob": "Compartir mi trabajo",
+  "jp.shareMyJobNote": "Publique el enlace en Facebook o mándelo por texto para llegar a más gente.",
+  "jp.noShowNote": "Repórtelo y puede escoger otra fecha o recibir un reembolso completo.",
 };

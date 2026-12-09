@@ -49,7 +49,7 @@ describe("F265: a Posted card nobody has applied to offers to share the job", ()
       job, wait: "no_applicants", isExpanded: false, helperName: "", pendingApplicants: 0, confirmingArrival: false, completing: false,
       toggle, navigate: noop, onLoadApplications: noop, onConfirmArrival: noop, onReview: noop, onTip: noop, onNoShow: noop, onCancel: noop, onViewDispute: noop,
     }));
-    expect(result.current.faceAction.label).toMatch(/^(Share job|Copy job link)$/);
+    expect(result.current.faceAction.label).toMatch(/^(Share job|Share my job)$/);
     act(() => result.current.faceAction.onClick());
     expect(shareNative).toHaveBeenCalledWith(expect.objectContaining({
       url: "https://www.louisianahelpr.com/jobs/job-265?ref=share",

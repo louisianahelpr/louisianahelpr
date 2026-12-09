@@ -160,13 +160,14 @@ function JobStepBar({ stage, waitingOnYou, tone = "progress", label, detailed = 
                   fits; the amber fill and the bold word still mark the current step (index.css, audit F17). */}
               {s === "you" && <Hand className="job-step-cur-icon h-3 w-3 shrink-0" />}
               {s === "them" && <Hourglass className="job-step-cur-icon h-3 w-3 shrink-0" />}
-              {/* From 640px only: at 375 the word ("No-show") needs the whole column; the fill, the bold word and
-                  the status line above it carry the signal there. */}
-              {(s === "problem" || s === "alarm") && <AlertTriangle className="job-step-wide h-3 w-3 shrink-0" />}
+              {/* V-122 (fix queue 12-03 Q3-30): a problem step keeps its own name at every width and the warning
+                  icon marks it (dropped with the current-step icons on a tracker under 260px). The problem word
+                  ("No-show", "Late") is in the step's name for screen readers and in the status line above. */}
+              {(s === "problem" || s === "alarm") && <AlertTriangle data-step-problem-icon="" className="job-step-cur-icon h-3 w-3 shrink-0" />}
               {s === "done" && <Check className="job-step-wide h-3 w-3 shrink-0" />}
               {/* THE FULL NAME AT EVERY WIDTH (owner pick 11-08: full words): six columns leave room, and a name may
                   take two lines (a soft hyphen or its space), never an ellipsis or a short form (A2-L15). */}
-              <span className="job-step-full min-w-0 text-center">{problemWord ?? stepDrawn(i)}</span>
+              <span className="job-step-full min-w-0 text-center">{s === "you" || s === "them" ? problemWord ?? stepDrawn(i) : stepDrawn(i)}</span>
             </span>
           </>
         );

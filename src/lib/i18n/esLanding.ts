@@ -76,4 +76,8 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.card.sell": "Vender algo",
   "landing.costsLine": "Publicar un trabajo y anunciar un artículo es gratis. Cualquier cargo se muestra antes de pagar. Los Helprs ven su pago antes de postularse, y los vendedores de Declutter reciben el precio completo del artículo.",
   "landing.costsLink": "Ver todos los cargos",
+  "landing.about.title": "Quiénes somos",
+  "landing.about.body": "Louisiana Helpr es una empresa de Luisiana, Helpr LLC, con sede en Delcambre. La hicimos para que los vecinos encuentren ayuda y trabajo cerca, y compren y vendan cosas usadas en Declutter, todo en un solo lugar.",
+  "landing.about.questions": "¿Preguntas?",
+  "landing.about.contact": "Contactar a soporte",
 };

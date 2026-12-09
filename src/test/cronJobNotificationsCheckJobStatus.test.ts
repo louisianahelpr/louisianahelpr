@@ -26,7 +26,7 @@
  * sweep_backout_notice_reminders is listed (see the last test, which replays
  * the migrations before it).
  *
- * @mutate supabase/migrations/20261019020032_backout_notices_close_on_closed_job.sql | AND public.backout_notice_applies(n.backout_kind, j.status::text) | AND true
+ * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql | AND public.backout_notice_applies(n.backout_kind, j.status::text) | AND true
  */
 import { describe, it, expect } from "vitest";
 import { existsSync, readdirSync, readFileSync } from "node:fs";

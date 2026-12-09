@@ -281,6 +281,14 @@ export function PostedJobActions({
         );
         return;
       }
+      // JOB-288: the poster's release needs the Helpr's done (create-payment refuses it before that). With no done
+      // yet, the case is closed and the money stays held until the Helpr marks it done and the poster approves.
+      if (!job.helper_completed_at) {
+        hapticSuccess();
+        confirmConsequential("Dispute closed. Your Helpr is paid once they mark the job done and you approve it.");
+        onActionComplete();
+        return;
+      }
       const { data: releaseData, error: releaseError } = await supabase.functions.invoke("create-payment", { body: { action: "release", jobId: job.id } });
       if (releaseError || releaseData?.error) {
         report(releaseError ?? new Error(String(releaseData?.error)), { tags: { source: "PostedJobCard.resolveDisputeRelease" }, context: { job_id: job.id } });

@@ -385,6 +385,15 @@ export const enPostJob = {
   "postJob.co.seriesLaterTaxed": "each later visit, plus its sales tax, is charged to your saved card about 3 days before it",
   // FTU-0275: the offer row's name when the Helpr's profile has none.
   "postJob.f.offerThisHelpr": "this Helpr",
+  // FTU-0287 (fix queue Q4-67).
+  "postJob.resume.photosTitle": "Your post is saved. Want to add photos?",
+  "postJob.resume.photosBody": "Photos help Helprs see the job. Add them now, before you post.",
+  "postJob.resume.addPhotos": "Add photos",
+  "postJob.resume.skip": "Skip",
+  // JOB-050 (fix queue Q4-67).
+  "postJob.zip.unknown": "We don't know ZIP {zip} in Louisiana. Check it, or pick your address from the list.",
+  "postJob.zip.short": "Enter the 5-digit ZIP.",
+  "postJob.checkZip": "Check the ZIP to continue",
 } as const;
 
 addEnglish(enPostJob);

@@ -3,7 +3,8 @@
 // receives 100% of the tip; Stripe's card-processing fee is added on top.
 // Every tip prompt (TipDialog, CompletionPrompts) shows this before the poster
 // (through TipPicker + TipCostBreakdown below)
-// is sent to pay, and Stripe Checkout repeats the same two line items.
+// is sent to pay. Stripe Checkout shows ONE line, the total ("Your tip for <name> (total)"), with the tip itself
+// in its description (JOB-386; owner 2026-10-25: no fee line on Stripe's page).
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";

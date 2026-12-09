@@ -1,4 +1,5 @@
 import { linkTurnoverJob } from "./turnoverPrefill";
+import { zipBlocks, zipProblem, zipProblemWords } from "./zipCheck";
 import { lifecycleErrorMessage } from "@/lib/lifecycleErrors";
 import { isPosterIdRefusal, openPosterIdCheckFor, posterIdAtOfferCopy } from "@/lib/posterIdAtOffer";
 import { isUnder18Refusal, UNDER_18_POST_COPY } from "@/lib/ageGate";
@@ -359,6 +360,8 @@ export interface UseJobSubmitParams {
   city: string;
   addrState: string;
   zipCode: string;
+  /** JOB-050: the ZIP Louisiana has no parish for (zipCheck.ts). */
+  zipNotFound?: string | null;
   parish: string | null;
   dateNeeded: string;
   startTime: string;
@@ -508,6 +511,9 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     if (!city.trim()) { toast.error("Add a city."); scrollToField("city"); return; }
     if (!addrState.trim()) { toast.error("Add a state."); scrollToField("state"); return; }
     if (!zipCode.trim()) { toast.error("Add a zip code."); scrollToField("zipCode"); return; }
+    // JOB-050: the same ZIP rule as When and where's Continue.
+    const zipIssue = zipProblem(zipCode, params.zipNotFound ?? null);
+    if (zipIssue && zipBlocks(zipIssue)) { toast.error(zipProblemWords(zipIssue, zipCode)); scrollToField("zipCode"); return; }
     if (!dateNeeded) { toast.error("Pick a date for the job."); scrollToField("date"); return; }
     // Validate date is not in the past
     const today = new Date();

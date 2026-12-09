@@ -5,7 +5,7 @@
  *
  * @mutate src/components/postjob/JobCategoryGroups.tsx |                       setTitle?.(typed); |
  * @mutate src/components/postjob/JobCategoryGroups.tsx |                       pick("other"); |
- * @mutate src/pages/post-job/EntryChoice.tsx |       setTitle={form.setTitle}\n      group={null} |       group={null}
+ * @mutate src/pages/post-job/EntryChoice.tsx |     setTitle: form.setTitle,\n    setGroup: (g) => { |     setGroup: (g) => {
  */
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -50,7 +50,9 @@ describe("F301: no search match offers Post it under Something else", () => {
     const mounts = ["src/pages/post-job/EntryChoice.tsx", "src/pages/post-job/FormStep.tsx"]
       .map((f) => readFileSync(f, "utf8"))
       .map((s) => s.slice(s.indexOf("<JobCategoryGroups")))
-      .filter((s) => s.slice(0, s.indexOf("/>")).includes("setTitle={form.setTitle}"));
+      // Q4-67 (JOB-061): the entry screen passes its tap handlers, whose ready set is the form's own (liveTap).
+      .filter((s, i) => s.slice(0, s.indexOf("/>")).includes(i === 0 ? "setTitle={tapHandlers.setTitle}" : "setTitle={form.setTitle}"));
     expect(mounts.length).toBeGreaterThan(1);
+    expect(readFileSync("src/pages/post-job/EntryChoice.tsx", "utf8")).toContain("    setTitle: form.setTitle,\n    setGroup: (g) => {");
   });
 });

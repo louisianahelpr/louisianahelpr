@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-09T15:31:11.739Z",
-  "guards": 5095,
-  "registered": 5083,
+  "generated": "2026-12-09T20:45:53.587Z",
+  "guards": 5129,
+  "registered": 5117,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -53,6 +53,11 @@
     "src/test/fixQueue1203/q4-31-home.test.tsx",
     "src/test/fixQueue1203/q4-40.test.tsx",
     "src/test/fixQueue1203/q4-52.test.tsx",
+    "src/test/fixQueue1203/q4-62.test.tsx",
+    "src/test/fixQueue1203/q4-63.test.tsx",
+    "src/test/fixQueue1203/q4-65.test.tsx",
+    "src/test/fixQueue1203/q4-72.test.tsx",
+    "src/test/fixQueue1203/q4-73.test.tsx",
     "src/test/fixQueue1203/q5-128.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
     "src/test/fixQueue1203/q5-156-notices.test.ts",
@@ -87,6 +92,12 @@
       "file": "src/test/fixQueue1203/q4-37.test.tsx",
       "why": [
         "words (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/fixQueue1203/q4-63.test.tsx",
+      "why": [
+        "lines (literal declared in this file) is both input and oracle"
       ]
     },
     {
@@ -141,6 +152,7 @@
         "src/test/fixQueue1203/q1-01.test.tsx",
         "src/test/fixQueue1203/q1-09-checkout.test.tsx",
         "src/test/fixQueue1203/q1-12.offer.test.tsx",
+        "src/test/fixQueue1203/q4-68.test.tsx",
         "src/pages/post-job/checkoutTaxNote.test.tsx",
         "src/pages/post-job/orderSummaryGlance.test.tsx",
         "src/pages/post-job/reviewAsksOnce.test.tsx",
@@ -174,6 +186,7 @@
         "src/test/flexibleScheduleUnlocksSubmit.test.tsx",
         "src/test/guestPostDraftSurvivesSignup.test.tsx",
         "src/test/priceContinueStopsOnWhenWhere.test.tsx",
+        "src/test/fixQueue1203/q4-67.test.tsx",
         "src/components/quotes/postJobQuoteChoice.test.tsx"
       ],
       "parents": [

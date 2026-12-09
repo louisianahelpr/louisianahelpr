@@ -89,6 +89,13 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const lastOnMode = useRef<Exclude<Mode, "off">>("percent");
   // The custom amount typed under Other, kept while a pill is tried instead.
   const otherDraft = useRef<{ mode: Exclude<Mode, "off">; value: string } | null>(null);
+  // JOB-384: what the profile holds now (seeded, then moved by every write that lands), so the explicit Save
+  // shows only while the typed amount or maximum differs from it.
+  const [saved, setSaved] = useState<{ mode: Mode; value: number | null; cap: number | null }>({ mode: "off", value: null, cap: null });
+  // JOB-384: the "Saved" check beside the pills after a pill tap lands.
+  const [pillSaved, setPillSaved] = useState(false);
+  const pillSavedTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(pillSavedTimer.current), []);
 
   // Seed from the profile once it arrives. Guarded by `loaded` so a later
   // profile refetch can't stomp edits the user is in the middle of making.
@@ -104,6 +111,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
     setAutoRelease(p.auto_release_on_complete ?? false);
     if (p.auto_tip_value != null) setValue(String(p.auto_tip_value));
     if (p.auto_tip_cap != null) setCap(String(p.auto_tip_cap));
+    setSaved({ mode: p.auto_tip_mode ?? "off", value: p.auto_tip_value ?? null, cap: p.auto_tip_cap ?? null });
     const seededMode = p.auto_tip_mode ?? "off";
     if (seededMode !== "off") {
       lastOnMode.current = seededMode;
@@ -188,6 +196,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
     // useCurrentUser usually invalidates this already, but it is best-effort
     // (and drops on a cold native socket) — this makes the read-back certain.
     void refresh();
+    setSaved({ mode, value: mode === "off" ? null : numericValue, cap: mode === "percent" ? numericCap : null });
     void hapticLight();
     setJustSaved(true);
     window.clearTimeout(justSavedTimer.current);
@@ -211,15 +220,41 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const on = mode !== "off";
   const chosenChip = other ? null : CHIPS.find((c) => c.mode === mode && String(c.value) === value) ?? null;
   const captionClass = "font-sans text-ds-12 text-muted-foreground";
+  const typedDiffers =
+    mode !== saved.mode || numericValue !== saved.value || (isPercent && numericCap !== saved.cap);
 
-  const pickChip = (c: (typeof CHIPS)[number]) => {
+  // JOB-384: a pill tap SAVES, the same way the switch does (it used to change only the screen, and the only Save
+  // sat under the Instant release card). Optimistic, put back on failure; one write in flight.
+  const [pillBusy, setPillBusy] = useState(false);
+  const pickChip = async (c: (typeof CHIPS)[number]) => {
     void hapticLight();
+    if (pillBusy || tipBusy) return;
+    const before = { mode, value, other };
     // Keep what was typed under Other, so tapping a pill to compare and then
     // Other again brings it back instead of the pill's number.
     if (other) otherDraft.current = { mode: mode === "fixed" ? "fixed" : "percent", value };
     setOther(false);
     setMode(c.mode);
     setValue(String(c.value));
+    // A dollar tip has no maximum. A percent pill keeps the maximum on screen when it is a valid one; a half-typed
+    // one is left out of this write (it still waits for Save tip amount).
+    const capOk = numericCap === null || (Number.isFinite(numericCap) && numericCap >= LIMITS.cap.min && numericCap <= LIMITS.cap.max);
+    const patch: SwitchPatch = { auto_tip_mode: c.mode, auto_tip_value: c.value };
+    if (c.mode !== "percent") patch.auto_tip_cap = null;
+    else if (capOk) patch.auto_tip_cap = numericCap;
+    setPillBusy(true);
+    const ok = await writeNow(patch, "AutoTip.pill");
+    setPillBusy(false);
+    if (!ok) {
+      setOther(before.other);
+      setMode(before.mode);
+      setValue(before.value);
+      return;
+    }
+    setSaved((prev) => ({ mode: c.mode, value: c.value, cap: "auto_tip_cap" in patch ? patch.auto_tip_cap ?? null : prev.cap }));
+    setPillSaved(true);
+    window.clearTimeout(pillSavedTimer.current);
+    pillSavedTimer.current = window.setTimeout(() => setPillSaved(false), 2500);
   };
   const pickOther = () => {
     void hapticLight();
@@ -294,6 +329,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
     );
     setTipBusy(false);
     if (!ok) setMode(before);
+    else setSaved(next ? { mode: nextMode, value: numericValue, cap: nextMode === "percent" ? numericCap : null } : { mode: "off", value: null, cap: null });
   };
 
   const toggleRelease = async (next: boolean) => {
@@ -340,13 +376,20 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
           {on && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <p id="auto-tip-amount-label" className="font-sans text-ds-14 font-semibold text-foreground">
-                  Default tip
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p id="auto-tip-amount-label" className="font-sans text-ds-14 font-semibold text-foreground">
+                    Default tip
+                  </p>
+                  {pillSaved && (
+                    <span role="status" className="inline-flex items-center gap-1 font-sans text-ds-12 text-muted-foreground" data-pill-saved="">
+                      <Check className="w-3.5 h-3.5" aria-hidden /> Saved
+                    </span>
+                  )}
+                </div>
                 <div role="radiogroup" aria-labelledby="auto-tip-amount-label" className="flex flex-wrap gap-2">
                   {/* px-3, not the pill's px-4: all five fit one row at 375. */}
                   {CHIPS.map((c) => (
-                    <ChoicePill key={c.label} selected={chosenChip === c} onClick={() => pickChip(c)} className="px-3">
+                    <ChoicePill key={c.label} selected={chosenChip === c} onClick={() => void pickChip(c)} className="px-3">
                       {c.label}
                     </ChoicePill>
                   ))}
@@ -431,6 +474,19 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                 </div>
               )}
 
+              {/* JOB-384: Save sits right under the two typed fields (Other's amount, the maximum), above Instant
+                  release, and shows only while what is typed differs from what is saved. Pills save on their own. */}
+              {(justSaved || ((other || isPercent) && typedDiffers)) && (
+                <Button
+                  variant="primary"
+                  onClick={() => void save()}
+                  disabled={saving || justSaved || tipBusy || pillBusy || !valueValid || !capValid}
+                  className="w-full rounded-full"
+                >
+                  {saving ? "Saving…" : justSaved ? (<><Check className="w-4 h-4 mr-1.5" aria-hidden /> Saved</>) : "Save tip amount"}
+                </Button>
+              )}
+
               {example != null && (
                 <div className="liquid-glass rounded-ds-md p-card">
                   <p className="text-ds-13 font-sans text-foreground">
@@ -483,18 +539,6 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
           />
         </section>
 
-        {/* Only the tip AMOUNT needs Save (the switches save on flip), so
-            the button shows only while a tip is on (audit #41). */}
-        {mode !== "off" && (
-        <Button
-          variant="primary"
-          onClick={() => void save()}
-          disabled={saving || justSaved || tipBusy || !valueValid || !capValid}
-          className="w-full rounded-full"
-        >
-          {saving ? "Saving…" : justSaved ? (<><Check className="w-4 h-4 mr-1.5" aria-hidden /> Saved</>) : "Save tip amount"}
-        </Button>
-        )}
       </div>
     </ProfileTabBody>
   );

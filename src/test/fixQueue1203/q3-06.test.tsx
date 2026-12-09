@@ -17,7 +17,7 @@
  *
  * @mutate src/lib/payoutAfterHire.ts | "The job is yours. Add your bank with Stripe so you can get paid. | "The job is yours. Stripe checks your ID and adds your bank. Add your bank with Stripe so you can get paid.
  * @mutate src/lib/i18n/enJobsHelpr.ts | Reviews stay private until you've both reviewed, or for 14 days. Then they show here and on your profile. | Everything shows up here within minutes.
- * @mutate supabase/functions/_shared/cardHoldCopy.ts | , not charged. You're only charged when you hire someone. Paying by bank? | , not charged: you're only charged when you hire someone. Paying by bank?
+ * @mutate supabase/functions/_shared/cardHoldCopy.ts | : ""} You're only charged when you hire someone. Paying by bank? | : ""}: you're only charged when you hire someone. Paying by bank?
  * @mutate supabase/functions/create-payment/index.ts |         ...(holdPlan ? { submit_type: "book" as const } : {}), |
  * @mutate src/pages/profile/AutoTip.tsx | const INSTANT_RELEASE_TITLE = "Approve finished jobs for me"; | const INSTANT_RELEASE_TITLE = "Instant release";
  * @mutate src/pages/profile/AutoTip.tsx |     const ok = await writeNow(\n      c.mode === "fixed" | const ok = true; void (\n      c.mode === "fixed"
@@ -191,12 +191,12 @@ describe("Q3-06", () => {
   });
 
   it("JOB-335: the CSV is built from the chosen year's full read, not the newest 20", async () => {
-    const yearRows = Array.from({ length: 30 }, (_, i) => ({ id: `po_${i}abcdef`, amount: 1000, currency: "usd", status: "paid", arrival_date: Date.parse("2025-03-01T12:00:00Z") / 1000 + i * 86_400, method: "standard", created: 1, description: null }));
-    invoke.mockResolvedValue({ data: { year: 2025, payouts: yearRows }, error: null });
+    const yearRows = Array.from({ length: 30 }, (_, i) => ({ id: `po_${i}abcdef`, amount: 1000, currency: "usd", status: "paid", arrival_date: Date.parse("2026-03-01T12:00:00Z") / 1000 + i * 86_400, method: "standard", created: 1, description: null }));
+    invoke.mockResolvedValue({ data: { year: 2026, payouts: yearRows }, error: null });
     const { result } = renderHook(() => usePayoutsCsvExport([]));
-    await act(async () => { await result.current.handleExportCSV(2025); });
-    expect(invoke).toHaveBeenCalledWith("stripe-payouts", { body: { year: 2025 } });
-    expect(saved[0]?.filename).toBe("helpr-payouts-2025.csv");
+    await act(async () => { await result.current.handleExportCSV(2026); });
+    expect(invoke).toHaveBeenCalledWith("stripe-payouts", { body: { year: 2026 } });
+    expect(saved[0]?.filename).toBe("helpr-payouts-2026.csv");
     expect(saved[0]?.csv.split("\n").filter((l) => l.includes("po_")).length).toBe(30);
     expect(enMoneyPages["mny.tools.csvYear"]).toBe("Download {year} payouts (CSV)");
     expect(esMoneyPages["mny.tools.csvYear"]).toContain("{year}");

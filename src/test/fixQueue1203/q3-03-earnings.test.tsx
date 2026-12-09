@@ -67,6 +67,13 @@ vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({
     payoutLedger: [],
     refreshing: false,
     handleRefresh: () => {},
+    // The Declutter sales half of the hook (Q3-24 on the train gates the summary on it): answered, no sales.
+    salePayouts: [],
+    salesError: false,
+    refetchSales: () => {},
+    salesBeforeHandover: false,
+    salesSettled: true,
+    salesKnown: true,
   }),
 }));
 

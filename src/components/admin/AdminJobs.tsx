@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { warnIfGiftNotReturned } from "./giftRestoreWarning";
 import type { Job } from "./adminJobs/types";
 import { useApplicantCounts } from "./adminJobs/useApplicantCounts";
-import { detectFlags, fetchOpenContinueDates, isStaleOnly, isGhostJob, isActivePaidJob, FLAG_LIVE_STATUSES, withHeldJobCancelled } from "./adminJobs/adminJobsHelpers";
+import { detectFlags, fetchOpenContinueDates, isStaleOnly, isGhostJob, isActivePaidJob, FLAG_LIVE_STATUSES, withHeldJobCancelled, withStuckHelprPaid } from "./adminJobs/adminJobsHelpers";
 import { useResolvedFlags } from "./adminJobs/useResolvedFlags";
 import { AdminViewShell, AdminCard, AdminFilterStrip } from "./AdminViewShell";
 import { JobListItem } from "./adminJobs/JobListItem";
@@ -521,6 +521,7 @@ const AdminJobs = () => {
         }}
         onOpenRefund={() => setRefundOpen(true)}
         onHeldJobCancelled={(id) => { setJobs((prev) => withHeldJobCancelled(prev, id)); setDetailJob(null); }}
+        onStuckHelprPaid={(id) => { setJobs((prev) => withStuckHelprPaid(prev, id)); setDetailJob(null); }}
       />
 
       {/* Delete confirmation dialog */}

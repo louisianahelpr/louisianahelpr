@@ -125,6 +125,17 @@ export const enJobPoster = {
   "jp.note.more": "Read more",
   "jp.note.less": "Show less",
   "jp.streetHint": "Leave your street address out. Helprs get it after they accept.",
+  "jp.adminPayStuck.note": "This job is on the Stuck Jobs list: past its end and nobody marked it done. If the work was done, you can pay the Helpr here.",
+  "jp.adminPayStuck.button": "Pay the Helpr",
+  "jp.adminPayStuck.paying": "Paying…",
+  "jp.adminPayStuck.title": "Pay {name} for this job?",
+  "jp.adminPayStuck.body": "Nobody marked \"{title}\" done. This approves it for the poster: the ${amount} held goes to {name}, less the Helpr fee, and is sent in {days} days. Both sides are told the day. You can't undo this here.",
+  "jp.adminPayStuck.confirm": "Pay {name}",
+  "jp.adminPayStuck.cancel": "Cancel",
+  "jp.adminPayStuck.done": "Paid. {name}'s payout is sent in {days} days. Both sides were told the day.",
+  "jp.adminPayStuck.fail": "Couldn't pay the Helpr. Nothing was moved. Try again.",
+  "jp.adminPayStuck.theHelpr": "the Helpr",
+  "jp.adminPayStuck.thisJob": "this job",
 } as const;
 
 addEnglish(enJobPoster);

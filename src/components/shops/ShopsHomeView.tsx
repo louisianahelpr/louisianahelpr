@@ -42,7 +42,7 @@ import { Button } from "@/components/ui/button";
 import { ShopBrowseCard } from "./ShopBrowseCard";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useDeclutterOrigin } from "@/components/declutter/useDeclutterOrigin";
-import { categoryGroups, categoryLabel, useShopCategories, useShopsPaused } from "./shopsUi";
+import { categoryGroups, categoryLabel, shopCategoryWord, useShopCategories, useShopsPaused } from "./shopsUi";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -282,7 +282,7 @@ function ShopsBrowse() {
             <li key={s.id} className="min-w-0">
               <ShopBrowseCard
                 shop={s}
-                category={s.category_label ?? categoryLabel(categories.data, s.category)}
+                category={s.category_label ? shopCategoryWord(s.category, s.category_label) : categoryLabel(categories.data, s.category)}
                 group={s.group_slug ?? null}
               />
             </li>

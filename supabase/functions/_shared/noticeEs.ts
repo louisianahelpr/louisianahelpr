@@ -310,7 +310,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin falta.'],
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
   ['Your Helpr didn\'t answer in time for "{q}". It\'s open to everyone again, so you can pick somebody else.', 'Su Helpr no respondió a tiempo para "{q}". Está abierto para todos otra vez, así que puede elegir a otra persona.'],
-  // FTU-0243 (fix queue Q3-37): the too-late notice says what to do and what happens to the money (20261209120000),
+  // FTU-0243 (fix queue Q3-37): the too-late notice says what to do and what happens to the money (20261209120006),
   // and auto-expire-jobs' re-open notice names the Helpr and the next step.
   ['Your Helpr didn\'t answer in time for "{q}", and it\'s too late to hire someone else for that time. Pick a new date to keep it. Otherwise it closes once the start time passes, and your card isn\'t charged.', 'Su Helpr no respondió a tiempo para "{q}", y ya es tarde para contratar a otra persona para esa hora. Elija una fecha nueva para mantenerlo. Si no, se cierra cuando pase la hora de inicio, y no se le cobra a su tarjeta.'],
   ['Your Helpr didn\'t answer in time for "{q}", and it\'s too late to hire someone else for that time. Pick a new date to keep it. Otherwise it closes once the start time passes, and you\'ll get a notice with what comes back to you.', 'Su Helpr no respondió a tiempo para "{q}", y ya es tarde para contratar a otra persona para esa hora. Elija una fecha nueva para mantenerlo. Si no, se cierra cuando pase la hora de inicio, y recibirá un aviso con lo que se le devuelve.'],
@@ -407,7 +407,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['You got a {amount} offer on "{q}". Accept, decline or send a different price within 48 hours.', 'Recibió una oferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
   ['{name} sent a {amount} counteroffer on "{q}". Accept, decline or send a different price within 48 hours.', '{name} envió una contraoferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
   ['You got a {amount} counteroffer on "{q}". Accept, decline or send a different price within 48 hours.', 'Recibió una contraoferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
-  // FTU-1310 (fix queue Q3-37): a seller's answer to a Wanted post is an offer with a 48-hour answer (20261209120100).
+  // FTU-1310 (fix queue Q3-37): a seller's answer to a Wanted post is an offer with a 48-hour answer (20261209120008).
   ["Offer on your Wanted post", "Oferta para su Se busca"],
   ['{name} offers "{q}" for {amount} with the fee. Open Buying to accept, decline or send a different price within 48 hours.', '{name} ofrece "{q}" por {amount} con la tarifa. Abra Comprando para aceptar, rechazar o enviar otro precio en menos de 48 horas.'],
   ['{name} offered {amount} on "{q}". You answered automatically with your lowest price, {amount2}.', '{name} ofreció {amount} por "{q}". Usted respondió automáticamente con su precio más bajo, {amount2}.'],

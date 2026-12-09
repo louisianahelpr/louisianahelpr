@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261209120000_expired_offer_too_late_next_step (fix queue 1203 Q3-37, FTU-0243): an offer that
+ * PGlite proof for 20261209120006_expired_offer_too_late_next_step (fix queue 1203 Q3-37, FTU-0243): an offer that
  * runs out too late to rehire tells the poster what to do and what happens to their money.
  *
  *   node src/test/pglite/q337ExpiredOfferNextStep.pglite.mjs                    # AFTER: migration applied 3x
@@ -19,7 +19,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const read = (rel) => readFileSync(new URL(rel, import.meta.url).pathname, "utf8");
 const MIGDIR = "../../../supabase/migrations/";
-const NEW = read(`${MIGDIR}20261209120000_expired_offer_too_late_next_step.sql`);
+const NEW = read(`${MIGDIR}20261209120006_expired_offer_too_late_next_step.sql`);
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the previous definition (expect FAILs)`);
 

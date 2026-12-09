@@ -6,18 +6,18 @@
  * date to keep it. Otherwise it closes once the start time passes" plus, by payment state, "your card isn't charged"
  * (held) or "you'll get a notice with what comes back to you" (paid); the re-open notice names the Helpr ("First L.")
  * and says "Pick another applicant or share it." Backend proof: src/test/pglite/q337ExpiredOfferNextStep.pglite.mjs
- * (migration 20261209120000; NEW_MIGRATION=skip red).
+ * (migration 20261209120006; NEW_MIGRATION=skip red).
  * FTU-1310: a seller's answer to a Wanted post was titled "A seller has a match", like the FYI alert "A match for what
  * you want", so its 48-hour answer was lost. Now "Offer on your Wanted post", naming the seller and the buyer's price
  * with the fee, opening that offer. Backend proof: src/test/pglite/q337WantedReplySaysOffer.pglite.mjs (migration
- * 20261209120100; NEW_MIGRATION=skip red).
+ * 20261209120008; NEW_MIGRATION=skip red).
  *
- * @mutate supabase/migrations/20261209120000_expired_offer_too_late_next_step.sql | Pick a new date to keep it. Otherwise it closes once the start time passes' | '
- * @mutate supabase/migrations/20261209120000_expired_offer_too_late_next_step.sql | THEN ', and your card isn''t charged.' | THEN '.'
+ * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql | Pick a new date to keep it. Otherwise it closes once the start time passes' | '
+ * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql | THEN ', and your card isn''t charged.' | THEN '.'
  * @mutate supabase/functions/auto-expire-jobs/index.ts | message: `${helprName} didn't confirm "${job.title}" in time, so it's open again. Pick another applicant or share it.`, | message: `"${job.title}" was automatically re-opened because the Helpr didn't confirm they were still on by the deadline.`,
- * @mutate supabase/migrations/20261209120100_wanted_reply_notice_says_offer.sql | PERFORM public.declutter_notify(w.user_id, 'new_offers', 'Offer on your Wanted post', | PERFORM public.declutter_notify(w.user_id, 'new_offers', 'A seller has a match',
- * @mutate supabase/migrations/20261209120100_wanted_reply_notice_says_offer.sql |     PERFORM public.declutter_notice_ref(v_id);\n | \n
- * @mutate supabase/migrations/20261209120100_wanted_reply_notice_says_offer.sql | WHEN p_title IN ('A seller has a match', 'Offer on your Wanted post') | WHEN p_title IN ('A seller has a match')
+ * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | PERFORM public.declutter_notify(w.user_id, 'new_offers', 'Offer on your Wanted post', | PERFORM public.declutter_notify(w.user_id, 'new_offers', 'A seller has a match',
+ * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql |     PERFORM public.declutter_notice_ref(v_id);\n | \n
+ * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | WHEN p_title IN ('A seller has a match', 'Offer on your Wanted post') | WHEN p_title IN ('A seller has a match')
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { resolve } from "node:path";

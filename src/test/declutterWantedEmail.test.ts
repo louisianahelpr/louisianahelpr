@@ -2,15 +2,15 @@
  * Wanted notices try email (gap sweep D4-11; migration 20261030154707).
  *
  * The bug: "A seller has a match" made a bell row and a push and no email_send_log row, though the email switch exists.
- * (FTU-1310, 20261209120100: the reply is now titled "Offer on your Wanted post"; the checks follow the newest title.)
+ * (FTU-1310, 20261209120008: the reply is now titled "Offer on your Wanted post"; the checks follow the newest title.)
  * Reads the EFFECTIVE functions. Backend proof: src/test/pglite/declutterWantedEmail.pglite.mjs (3x; red without the
  * migration and on its planted defects).
  */
-// @mutate supabase/migrations/20261209120100_wanted_reply_notice_says_offer.sql | PERFORM public.declutter_wanted_email(w.user_id, 'Offer on your Wanted post', v_message, '/declutter?tab=buying'); | NULL;
+// @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | PERFORM public.declutter_wanted_email(w.user_id, 'Offer on your Wanted post', v_message, '/declutter?tab=buying'); | NULL;
 // @mutate supabase/migrations/20261030154707_declutter_wanted_email.sql | IF v_id IS NOT NULL THEN\n    PERFORM public.declutter_wanted_email | IF true THEN\n    PERFORM public.declutter_wanted_email
 // @mutate supabase/migrations/20261030154707_declutter_wanted_email.sql | 'type', 'declutter_wanted', 'link', p_link | 'type', 'new_offers', 'link', p_link
-// @mutate supabase/migrations/20261209120100_wanted_reply_notice_says_offer.sql | AND NOT COALESCE((SELECT r.is_seed FROM public.profiles r WHERE r.user_id = w.user_id), false)) THEN | AND false) THEN
-// @mutate supabase/migrations/20261209120100_wanted_reply_notice_says_offer.sql | 'Offer on your Wanted post', v_message, '/declutter?tab=buying', v_uid); | 'Offer on your Wanted post', v_message, '/declutter?view=offers', v_uid);
+// @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | AND NOT COALESCE((SELECT r.is_seed FROM public.profiles r WHERE r.user_id = w.user_id), false)) THEN | AND false) THEN
+// @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | 'Offer on your Wanted post', v_message, '/declutter?tab=buying', v_uid); | 'Offer on your Wanted post', v_message, '/declutter?view=offers', v_uid);
 // @mutate supabase/migrations/20261030154707_declutter_wanted_email.sql | 'message', public.declutter_price_words(p_message) | 'message', p_message
 // @mutate src/components/notificationPreferences/constants.tsx | description: "Your Wanted posts and saved Declutter searches.", icon: <Search className="w-3.5 h-3.5" /> }, | description: "Your Wanted posts and saved Declutter searches.", icon: <Search className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
 import { describe, it, expect } from "vitest";

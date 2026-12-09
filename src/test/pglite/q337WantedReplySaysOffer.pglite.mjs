@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261209120100_wanted_reply_notice_says_offer (fix queue 1203 Q3-37, FTU-1310): a seller's answer
+ * PGlite proof for 20261209120008_wanted_reply_notice_says_offer (fix queue 1203 Q3-37, FTU-1310): a seller's answer
  * to a Wanted post reads as an offer with a 48-hour answer, not as a "match".
  *
  *   node src/test/pglite/q337WantedReplySaysOffer.pglite.mjs                    # AFTER: migration applied 3x
@@ -19,7 +19,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const read = (rel) => readFileSync(new URL(rel, import.meta.url).pathname, "utf8");
 const MIGDIR = "../../../supabase/migrations/";
-const NEW = read(`${MIGDIR}20261209120100_wanted_reply_notice_says_offer.sql`);
+const NEW = read(`${MIGDIR}20261209120008_wanted_reply_notice_says_offer.sql`);
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the previous definitions (expect FAILs)`);
 

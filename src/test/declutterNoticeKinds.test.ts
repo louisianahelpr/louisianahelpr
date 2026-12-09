@@ -24,14 +24,14 @@
  * real database in src/test/pglite/declutterNoticeKinds.pglite.mjs, where 16
  * planted defects each turn it red.
  */
-// @mutate supabase/migrations/20261209120100_wanted_reply_notice_says_offer.sql | 'Buyer did not check out', 'The seller cancelled', | 'The seller cancelled',
+// @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | 'Buyer did not check out', 'The seller cancelled', | 'The seller cancelled',
 // Q2268 bundle titles (20261104123305).
-// @mutate supabase/migrations/20261209120100_wanted_reply_notice_says_offer.sql | 'Bundle request', 'Bundle request declined', 'Bundle request closed', 'Bundle request expired', | 'Bundle request declined', 'Bundle request closed', 'Bundle request expired',
-// @mutate supabase/migrations/20261209120100_wanted_reply_notice_says_offer.sql | 'Bundle accepted: pay within 24 hours', 'Save a card to get your bundle', | 'Save a card to get your bundle',
+// @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | 'Bundle request', 'Bundle request declined', 'Bundle request closed', 'Bundle request expired', | 'Bundle request declined', 'Bundle request closed', 'Bundle request expired',
+// @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | 'Bundle accepted: pay within 24 hours', 'Save a card to get your bundle', | 'Save a card to get your bundle',
 // DEC-471: helpr_task_send_message's CASE type (Shops branch 'shops_messages', Declutter branch 'declutter_sales').
 // @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql | THEN 'shops_messages' ELSE 'declutter_sales' END, | THEN 'shops_messages' ELSE 'payment' END,
 // DEC-294 (20261206124327): the hand-settled payout notice's title is listed under declutter_sales.
-// @mutate supabase/migrations/20261209120100_wanted_reply_notice_says_offer.sql |                      'Your payout was sent') |                      'Your payout was not sent')
+// @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql |                      'Your payout was sent') |                      'Your payout was not sent')
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

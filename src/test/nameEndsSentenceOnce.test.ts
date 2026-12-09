@@ -43,7 +43,8 @@ const NEVER_ENDS_IN_A_PERIOD: Record<string, string> = {
   "src/lib/i18n/esTracker.ts::{name}.": "the same trk.arrivalWayOut in Spanish: the poster's first word only, or \"la persona que lo publicó\"",
   "src/components/job-card/RunningLateSheet.tsx::${first}.": "JOB-610's sent toast (Q4-61): first is posterName's first word only (split on spaces, [0]), never a First L. name",
   "src/lib/i18n/enDeclDeliver.ts::{who}.": "ddw.q462.endCollected*/endFault* (FTU-1274, Q4-62): customerEndLine's who is helpr_task_view's helpr_first_name (a first name only) or ddw.yourHelpr (\"Your Helpr\"), never a First L. name",
-  "src/lib/i18n/esDeclDeliver.ts::{who}.": "the same ddw.q462 end lines in Spanish: the Helpr's first name only, or ddw.yourHelpr (\"Su Helpr\")",
+  "src/lib/declutter/deliveryCustomerEndLine.ts::${who}.": "the English of the same ddw.q462.endCollected* lines, inlined for wordInLang (land #5225 bundle fix): who is helpr_task_view's helpr_first_name (a first name only) or ddw.yourHelpr (\"Your Helpr\"), never a First L. name",
+  "src/lib/i18n/esDeclDeliver.ts::{who}.":"the same ddw.q462 end lines in Spanish: the Helpr's first name only, or ddw.yourHelpr (\"Su Helpr\")",
   "src/lib/i18n/esDeclRefund.ts::{who}.": "drt.droppedToast in Spanish (Q3-42): DeclutterReturnBuyer's who is useOrderOtherPerson().who, the other person's first word only or their role (\"the seller\"), never a First L. name",
 };
 

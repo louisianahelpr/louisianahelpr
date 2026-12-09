@@ -141,7 +141,7 @@ const DRAWS_NOTHING = /[\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]/u;
  * (placeholder, value, alt), and the generated content of the kept rules (`content: "…"`). U+0020 always counts: the
  * face that covers the space is the one that sets a line's metrics.
  */
-export function drawnCodePoints(shells, root) {
+function drawnCodePoints(shells, root) {
   const cps = new Set([0x20]);
   const add = (text) => { for (const ch of text ?? "") if (!DRAWS_NOTHING.test(ch)) cps.add(ch.codePointAt(0)); };
   for (const s of shells) {
@@ -162,7 +162,7 @@ export function drawnCodePoints(shells, root) {
 }
 
 /** True when a CSS unicode-range ("u+0000-007f,u+00??,u+2026") covers one of the code points. */
-export function rangeCoversAny(range, cps) {
+function rangeCoversAny(range, cps) {
   const spans = range.split(",").map((part) => {
     const t = part.trim().toLowerCase().replace(/^u\+/, "");
     if (t.includes("?")) return [parseInt(t.replace(/\?/g, "0"), 16), parseInt(t.replace(/\?/g, "f"), 16)];

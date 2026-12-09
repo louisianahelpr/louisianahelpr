@@ -377,6 +377,12 @@ export const enScreens = {
   "offline.banner": "You’re offline. Anything you send or post won’t go through until you reconnect.", // FTU-1129: the offline banner says sends fail too (there is no offline queue)
   "safety.inDanger": "In danger right now?", // FTU-0930: Report someone and the threat report reasons
   "safety.call911First": "Call 911 first.", // FTU-0930
+  // FTU-1128 / FTU-0091: every route skeleton's slow and stuck words (RouteWaitNotice, wordInLang). Slow is not broken.
+  "route.slow": "Still loading… slow connection?",
+  "route.offlineTitle": "You're offline.",
+  "route.offlineBody": "This loads as soon as you're back.",
+  "route.tooLong": "This page is taking too long to load.",
+  "home.tooLong": "Home is taking too long to load.",
 } as const;
 
 addEnglish(enScreens);

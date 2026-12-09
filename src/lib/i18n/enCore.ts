@@ -109,12 +109,6 @@ export const enCore = {
   "jobs.cap.working": "Jobs you applied to or are doing",
   // Fix queue Q3-16 FTU-1705: the Inbox icon's name when only notifications are unread (it opens that tab).
   "inbox.unreadNotifs": "{name}, {n} unread notifications",
-  // FTU-1128 / FTU-0091: every route skeleton's slow and stuck words (RouteWaitNotice). Slow is not broken.
-  "route.slow": "Still loading… slow connection?",
-  "route.offlineTitle": "You're offline.",
-  "route.offlineBody": "This loads as soon as you're back.",
-  "route.tooLong": "This page is taking too long to load.",
-  "home.tooLong": "Home is taking too long to load.",
   "update.contactSupport": "Contact support", // FTU-1624: the forced-update screen's way to a person (a mailto does nothing in the app)
   "update.forSupport": "For support: {diagnosis}", // FTU-1138: says who the build line is for
 } as const;

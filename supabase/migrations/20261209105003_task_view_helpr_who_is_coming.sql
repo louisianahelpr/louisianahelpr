@@ -10,12 +10,14 @@
 --   helpr_avatar_url   profiles.avatar_url of the Helpr (the photo their public profile shows).
 --   helpr_id_verified  is_identity_verified(helpr_id): true only when Stripe Identity says verified. Test accounts and
 --                      the identity_check switch can skip the check, so this is read, never assumed.
---   helpr_vehicle      what this delivery comes in, by helpr_task_vehicle_fits' rule: 'truck' for a large or xl item
---                      (it needs one), else 'car'; NULL with no helpr_vehicles row.
+--   helpr_vehicle      what this delivery comes in: 'truck' for a large or xl item when the Helpr has one (it needs
+--                      one); 'car' only for a Helpr with a car and no truck. Every truck owner also has has_car
+--                      (20261028012406: a truck is a car), so a truck owner on a small or medium item could come in
+--                      either: NULL, no vehicle word, rather than a wrong one. NULL with no helpr_vehicles row.
 -- Everything else (caller checks, every other key and its role rule, grants) is verbatim.
 --
 -- MONEY: none. REPLAY-SAFE: CREATE OR REPLACE.
--- Proof: src/test/pglite/taskViewHelprWhoIsComing.pglite.mjs (applied 3x; MUTANT=verified / MUTANT=roles / MUTANT=blocked fail).
+-- Proof: src/test/pglite/taskViewHelprWhoIsComing.pglite.mjs (applied 3x; MUTANT=verified / roles / blocked / ownstruck / truckiscar fail).
 
 CREATE OR REPLACE FUNCTION public.helpr_task_view(p_task_id uuid)
 RETURNS jsonb
@@ -115,7 +117,7 @@ BEGIN
       public.is_identity_verified(t.helpr_id) END,
     'helpr_vehicle', CASE WHEN v_role IN ('customer', 'pickup_contact') AND t.helpr_id IS NOT NULL
                               AND NOT public.are_users_blocked(v_uid, t.helpr_id) THEN
-      (SELECT CASE WHEN t.size IN ('large', 'xl') AND hv.has_truck THEN 'truck' WHEN hv.has_car THEN 'car' END
+      (SELECT CASE WHEN t.size IN ('large', 'xl') AND hv.has_truck THEN 'truck' WHEN hv.has_car AND NOT hv.has_truck THEN 'car' END
          FROM public.helpr_vehicles hv WHERE hv.user_id = t.helpr_id) END);
 END;
 $fn$;

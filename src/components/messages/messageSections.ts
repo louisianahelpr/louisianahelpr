@@ -45,7 +45,7 @@ export function messageSectionTabs(visibleInOrder: readonly SectionKey[], allInO
 
 /** What an empty Declutter / Shops / Homes tab says. Never claims chats exist that cannot yet. */
 export const SECTION_INBOX_EMPTY: Record<Exclude<SectionKey, "jobs">, { noun: string; body: string; browse: string }> = {
-  declutter: { noun: "Declutter", body: "When you buy or sell an item, your chats with the other person will show up here.", browse: "Browse Declutter" },
+  declutter: { noun: "Declutter", body: "Order chats start once an item is paid for. Questions about your items are answered on the item page, and offers are in Selling.", browse: "Browse Declutter" },
   shops: { noun: "Shops", body: "Questions and order chats with local shops will show up here.", browse: "Browse Shops" },
   homes: { noun: "Homes", body: "Chats with landlords and renters will show up here.", browse: "Browse Homes" },
 };

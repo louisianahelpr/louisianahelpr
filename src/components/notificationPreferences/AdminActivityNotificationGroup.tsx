@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { adminActivityRows } from "./constants";
 import type { Row } from "./types";
+import { t } from "@/lib/i18n/language"; // FTU-0502
+import "@/lib/i18n/enNotifPrefs";
 
 /**
  * The "Member activity" group on the Notifications screen, admins only (owner 11-12, migration 20261112061000): the
@@ -20,10 +22,10 @@ export function AdminActivityNotificationGroup({ renderRow }: { renderRow: (row:
         data-testid="admin-activity-notification-group"
       >
         <h2 className="font-sans font-semibold text-ds-13 mb-0" style={{ color: "hsl(var(--ink-deep))" }}>
-          Admin
+          {t("np.admin.title")}
         </h2>
         <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          Member activity always lands in your Inbox. Push and email are off unless you turn them on.
+          {t("np.admin.body")}
         </p>
       </div>
       {adminActivityRows.map((r) => renderRow(r))}

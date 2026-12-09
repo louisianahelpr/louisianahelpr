@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | {waitsForSlot && !free && <p className="mt-1 text-ds-13 text-muted-foreground" data-got-it-asks=""> | {false && <p data-got-it-asks="">
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |     if (!v.can_ask) return reportOther; |     if (!v.can_ask) return null;
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {reportOther}\n |           \n
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const reportOther = v.can_report && problemForm ? | const reportOther = false ?
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const reportOther = v.can_report && !problemOpen ? | const reportOther = false ?
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | {booked.length > 0 && info.data.status === "refunded" && <p | {false && <p
  * @mutate src/lib/declutter/setupHelpr.ts | raw.status === "handed_over" \|\| raw.status === "refunded" ? raw.status : "paid" | raw.status === "handed_over" ? "handed_over" : "paid"
  * @mutate src/components/declutter/useReviewAction.ts |   return Number.isFinite(handedAt) && handedAt + REVIEW_WINDOW_MS > now; |   return Number.isFinite(handedAt);
@@ -144,23 +144,23 @@ describe("Q4-54 Declutter free items and donations", () => {
     const base = { order_id: "o1", side: "buyer", handed_over: true, window_ends_at: "2026-12-10T18:00:00Z", can_ask: true, can_report: true,
       items_cents: 2000, full_refund_cents: 1900, delivery_kept_cents: 0, request: null };
     fx.refund = base;
-    const one = wrap(<DeclutterRefundPanel orderId="o1" who="Ana" problemForm={<span />} />);
+    const one = wrap(<DeclutterRefundPanel orderId="o1" who="Ana" />);
     expect(await screen.findByText(enDeclRefund["drf.reportOther"])).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Report a problem" })).toBeInTheDocument();
     one.unmount();
     fx.refund = { ...base, can_ask: false, request: { status: "withdrawn" } };
-    const two = wrap(<DeclutterRefundPanel orderId="o1" who="Ana" problemForm={<span />} />);
+    const two = wrap(<DeclutterRefundPanel orderId="o1" who="Ana" />);
     expect(await screen.findByText(enDeclRefund["drf.reportOther"])).toBeInTheDocument();
     two.unmount();
     // The refund window is over (can_ask false) but the server still takes a report: the report is offered alone.
     fx.refund = { ...base, can_ask: false };
-    const three = wrap(<DeclutterRefundPanel orderId="o1" who="Ana" problemForm={<span />} />);
+    const three = wrap(<DeclutterRefundPanel orderId="o1" who="Ana" />);
     expect(await screen.findByText(enDeclRefund["drf.reportOther"])).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: enDeclRefund["drf.ask"] })).toBeNull();
     three.unmount();
     // The server no longer takes a report (window over, or one is open): nothing extra.
     fx.refund = { ...base, can_report: false };
-    wrap(<DeclutterRefundPanel orderId="o1" who="Ana" problemForm={<span />} />);
+    wrap(<DeclutterRefundPanel orderId="o1" who="Ana" />);
     await screen.findByRole("button", { name: enDeclRefund["drf.ask"] });
     expect(screen.queryByText(enDeclRefund["drf.reportOther"])).toBeNull();
     expect(esDeclRefund["drf.reportOther"]).toMatch(/inseguro/);

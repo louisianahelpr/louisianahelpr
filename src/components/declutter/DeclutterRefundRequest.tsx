@@ -80,10 +80,12 @@ const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "
 // Audit 11-10 F367/F381/F395: every refund deadline with its date ("Sat, Nov 14, 12:31 PM", Central), never "Sat 12:31 PM".
 const at = orderWhen;
 
-export function DeclutterRefundPanel({ orderId, who }: {
+export function DeclutterRefundPanel({ orderId, who, problemOpen = false }: {
   orderId: string;
   /** The other person by first name, or "the buyer" / "the seller". */
   who: string;
+  /** DEC-235: a problem is already open on the order, so the report-other form is not offered again. */
+  problemOpen?: boolean;
 }) {
   useLanguage(); // DEC-230: redraws in the member's language
   const view = useQuery({ queryKey: ["declutter", "refund-request", orderId], queryFn: () => fetchRefundRequestView(orderId) });
@@ -95,7 +97,7 @@ export function DeclutterRefundPanel({ orderId, who }: {
   if (!v.handed_over) return null;
   return (
     <div className="space-y-2" data-refund-request="">
-      {v.side === "buyer" ? <DeclutterRefundBuyer v={v} who={who} /> : <DeclutterRefundSeller v={v} who={who} />}
+      {v.side === "buyer" ? <DeclutterRefundBuyer v={v} who={who} problemOpen={problemOpen} /> : <DeclutterRefundSeller v={v} who={who} />}
     </div>
   );
 }
@@ -134,7 +136,7 @@ function DeclutterRefundSettled({ v }: { v: RefundRequestView }) {
   return <p className="text-sm" data-refund-settled="">{settledRefundWords(v.side, { ...r, refund_cents: r.refund_cents })}</p>;
 }
 
-function DeclutterRefundBuyer({ v, who }: { v: RefundRequestView; who: string }) {
+function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; who: string; problemOpen: boolean }) {
   const refresh = useRefresh(v.order_id);
   const [open, setOpen] = useState(false);
   // DEC-504 (Q4-34): the review sheet's "Ask for a refund" opens this ask and brings it into view.
@@ -182,8 +184,8 @@ function DeclutterRefundBuyer({ v, who }: { v: RefundRequestView; who: string })
   const r = v.request;
   // DEC-235 (fix queue 12-03 Q4-54): a refund covers three reasons only. "I felt unsafe" or anything else is reported
   // with the problem form (its safety help included) whenever the server takes a buyer's report (can_report), not only
-  // after the seller says no. problemForm is null while a problem is open (the card passes none then).
-  const reportOther = v.can_report && problemForm ? <ReportOther orderId={v.order_id} /> : null;
+  // after the seller says no. Not while a problem is already open (the card passes problemOpen).
+  const reportOther = v.can_report && !problemOpen ? <ReportOther orderId={v.order_id} /> : null;
   if (!r) {
     if (!v.can_ask) return reportOther;
     if (!open) {

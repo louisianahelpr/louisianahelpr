@@ -670,6 +670,23 @@ export const enDeclSell = {
   "dho.foldedCancel": "Cancel",
   "dsl.haul.partOf": "Part of an unfinished haul-away with {n} items.",
   "dsl.haul.putBackOne": "Put this one back on sale",
+  // Fix queue 1203 Q4-56 (DEC-314 / FTU-1233 / FTU-0849): the sell chooser in both languages.
+  "dsc.title": "Sell something",
+  "dsc.ask": "What would you like to do?",
+  "dsc.continue": "Continue where you left off",
+  "dsc.one": "One item",
+  "dsc.oneLine": "Photos first; we write the listing.",
+  "dsc.bunch": "Several at once",
+  "dsc.bunchLine": "Photos of everything; we write each one.",
+  "dsc.free": "Give away free",
+  "dsc.freeLine": "Neighbors ask, you pick who gets it.",
+  "dsc.moreWays": "More ways",
+  "dsc.kept.move": "Moving out sale",
+  "dsc.kept.bunch": "Sell a bunch",
+  "dsc.kept.moveLine": "Your moving out sale.",
+  "dsc.kept.bunchLine": "Your Sell a bunch items.",
+  "dsc.kept.oneLine": "Your one item.",
+  "dsc.notNow": "Not now",
 } as const;
 
 addEnglish(enDeclSell);

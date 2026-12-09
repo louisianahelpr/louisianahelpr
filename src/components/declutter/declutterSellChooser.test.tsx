@@ -47,6 +47,7 @@ import { join } from "node:path";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { trackedFiles } from "@/test/helpers/trackedFiles";
 
 const state = vi.hoisted(() => ({ switches: {} as Record<string, boolean>, underAge: false }));
@@ -219,7 +220,9 @@ describe("What do you want to sell?", () => {
   });
 
   it("never says Claude (the owner: say \"we\")", () => {
-    const src = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/DeclutterSellChooser.tsx"), "utf8"));
+    // Q4-56 (DEC-314): the chooser's words live in enDeclSell's dsc.* keys now, so they are read there too.
+    const words = Object.entries(enDeclSell).filter(([k]) => k.startsWith("dsc.")).map(([, v]) => v).join("\n");
+    const src = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/DeclutterSellChooser.tsx"), "utf8")) + "\n" + words;
     expect(src).toMatch(/we write/);
     expect(src).not.toMatch(/Claude/);
   });

@@ -5,6 +5,8 @@
  * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && ( | {!busy && sizePicked && (
  * @mutate src/components/declutter/SellSummaryCard.tsx | ${sizePicked ? "" : t("sf.sizeGuess")} | ${""}
  * @mutate src/components/declutter/useSellFlowState.ts |     if (urlItemId \|\| sizeKnown) return; |     return;
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | title={t("dsc.bunch")} line={t("dsc.bunchLine")} | title="Several at once" line={t("dsc.bunchLine")}
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | <AppPage title={t("dsc.title")} backTo | <AppPage title="Sell something" backTo
  * @mutate src/components/declutter/sellForm.ts |   return category === "furniture" \|\| category === "appliances" ? "large" : "small"; |   return "small";
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -95,6 +97,9 @@ import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import { featureSwitchBatchKey } from "@/lib/featureSwitchQuery";
 import { enSellForm } from "@/lib/i18n/enSellForm";
 import { esSellForm } from "@/lib/i18n/esSellForm";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 
 function open(entry = "/declutter/sell") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -128,7 +133,10 @@ beforeEach(() => {
   URL.revokeObjectURL = vi.fn();
   Element.prototype.scrollIntoView = vi.fn();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  __resetLangForTests();
+});
 
 describe("Q4-56: listing an item", () => {
   it("DEC-321 / FTU-1769: the AI's size stays in sight, marked as our guess, with a way to change it", async () => {
@@ -174,5 +182,30 @@ describe("Q4-56: listing an item", () => {
     expect(esSellForm["sf.sizeGuess"]).toBeTruthy();
     expect(esSellForm["sf.sizeGuess"]).not.toBe(enSellForm["sf.sizeGuess"]);
     expect(enSellForm["sf.sizeGuess"]).not.toMatch(/\u2014|!/);
+  });
+
+  it("DEC-314 / FTU-1233 / FTU-0849: the sell chooser reads in Spanish for a Spanish member", async () => {
+    h.user = { id: "u1" };
+    setLang("es");
+    await ensureLangLoaded();
+    const { container } = open("/declutter/sell?mode=choose");
+    await screen.findByText("Varios a la vez");
+    expect(container.querySelector('[data-sell-chooser] section')?.getAttribute("aria-label")).toBe("Vender algo");
+    for (const w of ["¿Qué le gustaría hacer?", "Un artículo", "Primero las fotos; nosotros escribimos el anuncio.", "Regalarlo", "Más formas"]) {
+      expect(container.textContent, w).toContain(w);
+    }
+    for (const w of ["Sell something", "What would you like to do?", "One item", "Several at once", "Give away free", "More ways", "Photos first"]) {
+      expect(container.textContent, w).not.toContain(w);
+    }
+  });
+
+  it("DEC-314 / FTU-1233 / FTU-0849: every chooser word has its Spanish twin", () => {
+    const keys = (Object.keys(enDeclSell) as (keyof typeof enDeclSell)[]).filter((k) => /^dsc\.(title|ask|continue|one|oneLine|bunch|bunchLine|free|freeLine|moreWays|notNow|kept\.)/.test(k));
+    expect(keys.length).toBeGreaterThan(15);
+    for (const k of keys) {
+      expect(esDeclSell[k], k).toBeTruthy();
+      expect(esDeclSell[k], `${k} still English`).not.toBe(enDeclSell[k]);
+      expect(enDeclSell[k], k).not.toMatch(/\u2014|!/);
+    }
   });
 });

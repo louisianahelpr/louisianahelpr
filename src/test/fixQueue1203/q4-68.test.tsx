@@ -8,6 +8,7 @@
  * @mutate src/lib/i18n/enPostJob.ts | , at the rate for the job's address.", | . The exact rate is set by the billing address you enter at checkout.",
  * @mutate src/components/postjob/CheckoutGiftNotices.tsx | {tr("postJob.co.checkingGiftCard")} | Checking your gift card…
  * @mutate src/components/postjob/CheckoutGlanceCard.tsx |     ...(offerToHelperName !== null | ...(false
+ * @mutate src/lib/seriesMoneyCopy.ts | ? wordInLang("postJob.co.seriesLaterTaxed", SERIES_LATER_VISITS_CHARGED_TAXED) | ? SERIES_LATER_VISITS_CHARGED_TAXED
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -24,6 +25,7 @@ vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn(), AhaEvent: {} }));
 
 const { CheckoutStepView } = await import("@/pages/post-job/CheckoutStepView");
+const { CheckoutBudgetLine } = await import("@/components/postjob/CheckoutBudgetLine");
 const { CARD_HOLD_COPY } = await import("../../../supabase/functions/_shared/cardHoldCopy");
 const { PAYMENT_HELD_LINE } = await import("@/lib/guarantee/promiseCopy");
 const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
@@ -137,6 +139,43 @@ describe("Q4-68: paying to post, Review", () => {
     cleanup();
     render(<CheckoutStepView form={makeForm({ ...plain, uploading: true, giftLoading: true })} />);
     expect(text(), text()).not.toMatch(english);
+  });
+
+  it("JOB-107 (review 12-09): a repeating job's and a crew job's money lines carry no English in Spanish", async () => {
+    // Three days a week for 2 weeks from Thu 2026-12-10: 6 visits, $40 a visit.
+    const series = { ...plain, isRecurring: true, recurrenceDays: [1, 3, 5], recurrenceWeeks: 2, budgetNum: 40, totalCharge: 40 };
+    const seriesEnglish = /\ba visit\b|\bvisits?\b|first visit|later visit|saved card|gift applied|sales tax|this Helpr/;
+    // The lines under the Total (CheckoutBudgetLine); the glance card's schedule row is not a money line.
+    const payCard = () => screen.getByTestId("checkout-total-notes").textContent ?? "";
+    // English readers keep the English words.
+    render(<CheckoutStepView form={makeForm(series)} />);
+    expect(text()).toMatch(/a visit · \d+ visits/);
+    expect(text()).toContain("The total is for the first visit; each later visit is charged to your saved card about 3 days before it.");
+    cleanup();
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    // Repeating, a gift part-paying it, and a taxed category's later visits.
+    mockTax = 4;
+    render(<CheckoutStepView form={makeForm({ ...series, category: "auto_repair", categoryLabel: "Auto repair", hasGift: true, giftAppliedAmount: 10, giftCreditAmount: 10, totalCharge: 30 })} />);
+    expect(payCard(), payCard()).not.toMatch(seriesEnglish);
+    expect(payCard()).toMatch(/por visita · \d+ visitas/);
+    expect(payCard()).toContain("El total es por la primera visita; cada visita siguiente, más su impuesto de venta, se cobra a su tarjeta guardada unos 3 días antes.");
+    cleanup();
+    mockTax = null;
+    // A repeating crew job.
+    render(<CheckoutStepView form={makeForm({ ...series, isGroupJob: true, helpersNeeded: "3", budgetNum: 90, totalCharge: 90 })} />);
+    expect(payCard(), payCard()).toContain("por visita");
+    expect(payCard(), payCard()).not.toMatch(seriesEnglish);
+    expect(payCard()).toContain("3 Helprs, unos $30 cada uno");
+    expect(payCard()).toContain("El total es por la primera visita; cada visita siguiente se cobra a su tarjeta guardada unos 3 días antes.");
+    cleanup();
+    // The series line's gift words (a caller that passes a gift), and one visit, in Spanish.
+    render(<CheckoutBudgetLine budgetNum={40} totalWithTax={30} hasGift giftAppliedAmount={10} isUrgent={false} urgentFeeNum={0} onboardingFeeAmount={0} visitCount={4} />);
+    expect(text(), text()).not.toMatch(seriesEnglish);
+    expect(text()).toContain("$40 por visita · 4 visitas · $10 de regalo aplicado");
+    cleanup();
+    // FTU-0275 nit: a direct offer to a Helpr with no name reads in Spanish.
+    render(<CheckoutStepView form={makeForm({ ...plain, offerToHelperId: "h-1", offerToHelperName: "", offerResponseHours: 24 })} />);
+    expect(document.querySelector("[data-glance-setting='offer']")?.textContent).toContain("este Helpr · lo ve primero por 24 horas");
   });
 
   it("FTU-0275: a direct offer shows on Review: who gets it first, and for how long", () => {

@@ -418,7 +418,7 @@ export function FormStep({ form }: FormStepProps) {
 
         {/* PAGE 4: BUDGET, step 3 of 3 (board 3; owner 11-20 moved it after When), or the quote window with "Get quotes" picked */}
         <div data-form-page="4" hidden={page !== 4} className="space-y-section">
-          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? "Your gift card pays first. Anything left is charged when you post, and held until the job is done." : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} />
+          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? "Your gift card pays first. Anything left is charged when you post, and held until you approve the work." : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} />
           {quotesShape && quotes.settled && (
             <PriceModeChoice value={priceMode} onChange={setPriceMode} quotesComingSoon={!quotesOn} />
           )}

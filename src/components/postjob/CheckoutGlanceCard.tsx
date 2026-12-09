@@ -56,7 +56,7 @@ export function CheckoutGlanceCard({
     ...(offerToHelperName !== null
       ? [{
           key: "offer", screen: "details" as const, label: tr("postJob.f.row.offer"),
-          value: tr(offerResponseHours === 1 ? "postJob.f.offerValueOne" : "postJob.f.offerValue", { name: formatName(offerToHelperName, "this Helpr"), hours: offerResponseHours }),
+          value: tr(offerResponseHours === 1 ? "postJob.f.offerValueOne" : "postJob.f.offerValue", { name: formatName(offerToHelperName, tr("postJob.f.offerThisHelpr")), hours: offerResponseHours }),
         }]
       : []),
     ...(credentialTier >= 3

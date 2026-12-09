@@ -50,10 +50,11 @@ export function CheckoutBudgetLine({
         <p className="text-ds-12 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
           <span className="font-semibold text-foreground">${formatPriceExact(budgetNum)}</span>
           {seriesVisitsSuffix(visitCount)}
-          {hasGift ? ` · $${formatPriceExact(giftAppliedAmount)} gift applied` : ""}
+          {/* JOB-107: the repeating job's lines in the reader's language too. */}
+          {hasGift ? ` ${tr("postJob.co.seriesGift", { gift: formatPriceExact(giftAppliedAmount) })}` : ""}
         </p>
         <p className="text-ds-12 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          {`The total is for the first visit; ${seriesLaterVisitsCharged(taxable, visitTotal ?? budgetNum)}.`}
+          {tr("postJob.co.seriesFirstVisit", { later: seriesLaterVisitsCharged(taxable, visitTotal ?? budgetNum) })}
         </p>
         {crewLine}
       </>

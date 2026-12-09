@@ -35,7 +35,7 @@ describe("board 186: the pay line names only live wallets", () => {
   it("the charge moment is said early (owner 2026-10-21, friction 2): price screen, review screen, button", () => {
     const form = blankComments(readFileSync("src/pages/post-job/FormStep.tsx", "utf8"));
     expect(form).toContain('t("postJob.m.chargedAtPost")');
-    expect(enPostJob["postJob.m.chargedAtPost"]).toBe("You're charged when you post. The money is held until the job is done.");
+    expect(enPostJob["postJob.m.chargedAtPost"]).toBe("You're charged when you post. The money is held until you approve the work.");
     // A gift card can cover all of it (money review 2026-10-21 #1): never promise a charge then.
     expect(form).toMatch(/form\.hasGift \? "Your gift card pays first\. Anything left is charged when you post/);
     // A3-3 part 2: the label is the "postJob.reviewThenPay" key, whose English is "Review your post".

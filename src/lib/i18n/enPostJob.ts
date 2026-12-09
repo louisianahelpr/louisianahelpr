@@ -216,7 +216,7 @@ export const enPostJob = {
   "postJob.preview.head": "How your post will look",
   "postJob.preview.noTitle": "Your job title",
   "postJob.m.postPromise": "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until you approve the work.",
-  "postJob.m.chargedAtPost": "You're charged when you post. The money is held until the job is done.",
+  "postJob.m.chargedAtPost": "You're charged when you post. The money is held until you approve the work.",
   "postJob.m.checkJob": "Check your job. {rest}",
   "postJob.m.checkChargedAtPost": "Check your job. You're charged when you post, and the money is held until the job is done.",
   "postJob.m.checkQuotes": "Check your job, then ask for quotes. Nothing is charged until you book one.",
@@ -376,6 +376,15 @@ export const enPostJob = {
   "postJob.f.row.offer": "Offered to",
   "postJob.f.offerValueOne": "{name} · first look for 1 hour, then open to all Helprs",
   "postJob.f.offerValue": "{name} · first look for {hours} hours, then open to all Helprs",
+  // JOB-107 (review 12-09): a repeating job's money lines on Review.
+  "postJob.co.seriesSuffixOne": "a visit · {n} visit",
+  "postJob.co.seriesSuffix": "a visit · {n} visits",
+  "postJob.co.seriesGift": "· ${gift} gift applied",
+  "postJob.co.seriesFirstVisit": "The total is for the first visit; {later}.",
+  "postJob.co.seriesLater": "each later visit is charged to your saved card about 3 days before it",
+  "postJob.co.seriesLaterTaxed": "each later visit, plus its sales tax, is charged to your saved card about 3 days before it",
+  // FTU-0275: the offer row's name when the Helpr's profile has none.
+  "postJob.f.offerThisHelpr": "this Helpr",
 } as const;
 
 addEnglish(enPostJob);

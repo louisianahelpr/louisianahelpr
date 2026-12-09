@@ -37,8 +37,6 @@ export const CARD_WORDS = {
   openSite: (store: string) => `Open ${store} site`,
   copyCode: (code: string) => `Copy code ${code}`,
   copied: "Copied",
-  // V-531 (audit 12-03): the chip said nothing but its code and a small icon, so a newcomer didn't know a tap copies it.
-  copy: "Copy",
   moreSales: (n: number) => `+${n} more`,
   moreCodes: (n: number) => `+${n} more ${n === 1 ? "code" : "codes"}`,
 };
@@ -119,9 +117,9 @@ export function CodeChip({ code }: { code: string }) {
     <>
       <InlineTextButton className="gg-code-chip" onClick={(e) => copy(e.currentTarget)} aria-label={CARD_WORDS.copyCode(code)} data-gift-code-copy={code}>
         <code>{code}</code>
-        {copied ? <Check aria-hidden="true" /> : <span className="gg-code-act" aria-hidden="true"><Copy />{CARD_WORDS.copy}</span>}
+        {copied ? <Check aria-hidden="true" /> : <span className="gg-code-act" aria-hidden="true"><Copy />{G.copyCode}</span>}
       </InlineTextButton>
-      <span className="gg-code-copied" aria-live="polite" data-gift-code-copied={copied ? "" : undefined}>{copied ? CARD_WORDS.copied : ""}</span>
+      <span className="gg-code-copied" aria-live="polite" data-gift-code-copied={copied ? "" : undefined}>{copied ? G.copiedCode : ""}</span>
     </>
   );
 }

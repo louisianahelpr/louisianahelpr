@@ -168,6 +168,19 @@ export function loginUrlFor(path?: string | null): string {
   return `/login?redirect=${encodeURIComponent(safe)}${apply}`;
 }
 
+/**
+ * FTU-0146: the page a guest is reading when it is one they would want back after Log in or Join (a job, an item, a
+ * Helpr, a search, a half-filled post), as path + search; null on any other page. The header's Log in and Join carry it.
+ */
+export function guestReturnPath(pathname: string, search: string): string | null {
+  const content =
+    /^\/jobs\/[^/]+\/?$/.test(pathname) ||
+    /^\/declutter\/item\/[^/]+/.test(pathname) ||
+    (pathname === "/browse" && new URLSearchParams(search).has("job")) ||
+    /^\/(?:helprs|search|post-job|declutter\/sell)(?:\/|$)/.test(pathname);
+  return content ? pathname + search : null;
+}
+
 /** Signed-out "Notify Me When Work Lands" (Q1313): quick sign-up, back to the feed. */
 // FTU-0149 (audit 12-03): back on /jobs with ?notify=1, the feed turns the alerts on (useNotifyFromSignup), so the
 // subtitle's "Sign up to get notified" is true once they're in.

@@ -12,18 +12,23 @@ import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import "@/lib/i18n/enHome";
 import { useLanguage } from "@/lib/i18n/language";
 
-export function ComingUpCta({ sell = false }: { sell?: boolean }) {
+export function ComingUpCta({ sell = false, jobs = true }: { sell?: boolean; jobs?: boolean }) {
   const navigate = useNavigate();
   const gate = useAgeGate();
   const { t } = useLanguage();
   return (
     <div data-coming-up-cta="" className="flex flex-wrap gap-2">
-      <Button type="button" variant="outline" size="sm" data-coming-up-post="" onClick={gate.gate("post", () => navigate("/post-job"))} className="px-4 text-ds-14 font-semibold tracking-normal">
-        {t("home.cu.postJob")}
-      </Button>
-      <Button type="button" variant="outline" size="sm" data-coming-up-find="" onClick={() => navigate("/jobs")} className="px-4 text-ds-14 font-semibold tracking-normal">
-        {t("home.cu.findWork")}
-      </Button>
+      {/* FTU-0104: no Post a job or Find work when the member hid Jobs. */}
+      {jobs && (
+        <>
+          <Button type="button" variant="outline" size="sm" data-coming-up-post="" onClick={gate.gate("post", () => navigate("/post-job"))} className="px-4 text-ds-14 font-semibold tracking-normal">
+            {t("home.cu.postJob")}
+          </Button>
+          <Button type="button" variant="outline" size="sm" data-coming-up-find="" onClick={() => navigate("/jobs")} className="px-4 text-ds-14 font-semibold tracking-normal">
+            {t("home.cu.findWork")}
+          </Button>
+        </>
+      )}
       {sell && (
         <Button type="button" variant="outline" size="sm" data-coming-up-sell="" onClick={() => navigate(SELL_START_PATH)} className="px-4 text-ds-14 font-semibold tracking-normal">
           {t("home.cu.sellItem")}

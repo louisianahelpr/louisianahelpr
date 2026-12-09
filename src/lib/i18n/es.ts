@@ -1028,4 +1028,9 @@ export const es: Record<MsgKey, string> = {
   "route.offlineBody": "Esto carga en cuanto vuelva la conexión.",
   "route.tooLong": "Esta página está tardando demasiado en cargar.",
   "home.tooLong": "Inicio está tardando demasiado en cargar.",
+  "update.contactSupport": "Contactar a soporte",
+  "update.forSupport": "Para soporte: {diagnosis}",
+  "offline.banner": "Sin conexión. Lo que envíe o publique no se mandará hasta que se reconecte.",
+  "safety.inDanger": "¿Está en peligro ahora mismo?",
+  "safety.call911First": "Llame al 911 primero.",
 };

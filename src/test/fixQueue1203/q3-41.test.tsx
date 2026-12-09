@@ -8,7 +8,7 @@
  * @mutate supabase/functions/_shared/email-templates/signup.tsx |       <Text className="e-text" style={text}>{w.canDoSell}</Text> | {null}
  * @mutate supabase/functions/_shared/email-templates/recovery.tsx | >{w.backup} {confirmationUrl}</Text> | >{w.backup}</Text>
  * @mutate src/pages/home/homeDashboard/ComingUpCta.tsx |       {sell && ( |       {false && (
- * @mutate src/pages/home/HomeDashboard.tsx | <extras.ComingUpCta sell={sellOpen} /> | <extras.ComingUpCta />
+ * @mutate src/pages/home/HomeDashboard.tsx | <extras.ComingUpCta sell={sellOpen} jobs={jobsOpen} /> | <extras.ComingUpCta jobs={jobsOpen} />
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (opts.emails) out.push("emails"); |
  * @mutate src/pages/home/homeDashboard/emailsOptIn.ts | .update({ marketing_consent: true }) | .update({})
  * @mutate src/pages/home/HomeDashboard.tsx | emailsOff={!!profile && profile.marketing_consent !== true} |
@@ -162,7 +162,7 @@ describe("Q3-41 Home", () => {
     draw(false);
     expect([...document.querySelectorAll("[data-coming-up-cta] button")].map((b) => b.textContent)).toEqual(["Post a job", "Find work"]);
     // Home passes whether Declutter is open.
-    expect(code("src/pages/home/HomeDashboard.tsx")).toContain("<extras.ComingUpCta sell={sellOpen} />");
+    expect(code("src/pages/home/HomeDashboard.tsx")).toContain("<extras.ComingUpCta sell={sellOpen} jobs={jobsOpen} />");
   });
 
   it("FTU-1715: a new member's Home explains hiring and paying in place of the empty cards (already on the train)", () => {

@@ -9,6 +9,7 @@ import { prefetchRoute } from "@/lib/routePrefetch";
 import { hapticLight, hapticMedium } from "@/lib/haptics";
 import { useShopTalksInBadge } from "@/components/mobileNav/useShopTalksInBadge";
 import { useSectionTabs } from "@/components/mobileNav/useSectionTabs";
+import { useSectionPrefs } from "@/components/sections/useSectionPrefs";
 import { useCreateSheetOpen, setCreateSheetOpen } from "@/components/mobileNav/createSheetStore";
 import { TabButton } from "@/components/mobileNav/TabButton";
 import { announceTabReselect } from "@/components/mobileNav/tabReselect";
@@ -88,7 +89,10 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   // and testers alike (useSectionTabs `listed`), so no dock tab ever shows the "Soon" tag today; the `soon` branch
   // below is unreachable (FTU-0902; see FTU-0179). The Create sheet still mounts here.
   const sectionTabs = useSectionTabs();
-  const dock = phoneDockItems()
+  // FTU-0169: Customize's own words ("Hidden sections leave Home, the bottom bar and Create"): the dock is Home, then
+  // the member's shown sections in their order, as the desktop rail already is.
+  const { visible: shownSections } = useSectionPrefs();
+  const dockAll = phoneDockItems()
     .map((item) => {
       const t = sectionTabs.find((x) => x.path === item.path);
       const soon = !!item.comingSoon && !!t && (!t.on || t.preview) && !hideUnopenedInApp();
@@ -97,6 +101,7 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
       return { ...item, soon, closed: !!t && !t.on, listed: t ? t.listed : true };
     })
     .filter((item) => item.listed);
+  const dock = [dockAll[0], ...shownSections.flatMap((sec) => dockAll.filter((item) => item !== dockAll[0] && item.path === sec.path))];
   const createOpen = useCreateSheetOpen();
   const setCreateOpen = setCreateSheetOpen;
   // Signed-out visitors get no bottom dock (below), so nothing should reserve

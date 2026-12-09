@@ -14,7 +14,7 @@
 //
 // @mutate src/components/messages/chatView/ChatComposer.tsx |   if (offJobState) { |   if (offJobState && false) {
 // @mutate src/pages/messages/messagesData/sendHandlers.ts |           const offJob = await fetchOffJobState(optimistic.job_id, receiverId); |           const offJob = null;
-// @mutate src/components/messages/ChatView.tsx |   const composerLocked = isApplicant && !posterHasMessaged && !offJobState; |   const composerLocked = isApplicant && !posterHasMessaged;
+// @mutate src/components/messages/ChatView.tsx |   const composerLocked = isApplicant && !posterHasMessaged && !offJobState && !visitChatOpen; |   const composerLocked = isApplicant && !posterHasMessaged && !visitChatOpen;
 // @mutate src/components/messages/ChatView.tsx |             offJobState={offJobState}\n | \n
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -95,7 +95,8 @@ describe("off the job: source wiring", () => {
   it("ChatView asks the server and hands the answer to the composer", () => {
     const code = src("src/components/messages/ChatView.tsx");
     expect(code).toMatch(/const offJobState = useOffJobState\(\{ activeConvo, userId, skip: threadClosed \}\);/);
-    expect(code).toContain("const composerLocked = isApplicant && !posterHasMessaged && !offJobState;");
+    // Job visits (owner 12-09) add one more way the lock opens (an accepted visit), never a way around off-job.
+    expect(code).toContain("const composerLocked = isApplicant && !posterHasMessaged && !offJobState && !visitChatOpen;");
     expect(code).toContain("offJobState={offJobState}");
     expect(code).toMatch(/skip: threadClosed \|\| !!offJobState \|\| composerLocked/);
   });

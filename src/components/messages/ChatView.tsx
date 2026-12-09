@@ -13,6 +13,7 @@ import { MESSAGE_MAX_LENGTH } from "@/lib/messageLimits";
 import { isThreadClosed, serverNow } from "@/lib/messagingLockout";
 import { useRecipientRestricted } from "@/lib/recipientGate";
 import { useOffJobState } from "@/lib/offJobGate";
+import { useJobVisitChatOpen } from "@/lib/jobVisitChat";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import { MessageActionSheet } from "./MessageActionSheet";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -260,7 +261,9 @@ export function ChatView({
   // send RLS refuses. Checked before the poster-first lock: someone off the
   // job is not waiting to be contacted. See src/lib/offJobGate.ts.
   const offJobState = useOffJobState({ activeConvo, userId, skip: threadClosed });
-  const composerLocked = isApplicant && !posterHasMessaged && !offJobState;
+  // Job visits (owner 12-09): a Helpr whose visit the poster accepted may write first (job_visit_chat_open).
+  const visitChatOpen = useJobVisitChatOpen(activeConvo.jobId, !isApplicant || posterHasMessaged || !!offJobState);
+  const composerLocked = isApplicant && !posterHasMessaged && !offJobState && !visitChatOpen;
 
   // Receiver gate (only the poster may message applicants and an offered
   // Helpr): asked of the server for the open thread, so an existing thread

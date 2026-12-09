@@ -640,4 +640,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.q411.doneMany": "{n} entregas hechas",
   "ddv.q411.stars": "{rating} estrellas, {n} reseñas",
   "ddv.q411.starsOne": "{rating} estrellas, 1 reseña",
+  "dho.foldedCancel": "Cancelar",
 };

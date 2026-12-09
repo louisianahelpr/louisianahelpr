@@ -665,6 +665,8 @@ export const enDeclSell = {
   // DEC-207 (S9): the Helpr's public star rating, the same numbers their profile shows.
   "ddv.q411.stars": "{rating} stars, {n} reviews",
   "ddv.q411.starsOne": "{rating} stars, 1 review",
+  // DEC-177 (fix queue 1203, Q4-18): the folded day-and-time picker's close button (porch "Out until a time").
+  "dho.foldedCancel": "Cancel",
 } as const;
 
 addEnglish(enDeclSell);

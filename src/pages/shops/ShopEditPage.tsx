@@ -1,6 +1,7 @@
 import { ShopsGate } from "@/components/shops/shopsUi";
 import ShopEditView from "@/components/shops/ShopEditView";
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopEdit";
 
 /** "Opens soon" unless the hidden 'shops' switch is on (ShopsGate, Q2005). */
 export default function ShopEditPage() {

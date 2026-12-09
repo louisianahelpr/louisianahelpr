@@ -65,7 +65,7 @@ export const enJobWorking = {
   "jw.emptyQuotesTitle": "Nothing here yet",
   "jw.emptyQuotesBody": "Post a job to hire help. Not sure what to pay? Pick Get quotes on the Budget step.",
   "jw.visitPayTitle": "Pay for your {date} visit",
-  "jw.visitPayBody": "Payments this size need your OK. Pay by {deadline} or this visit isn't booked, and you won't be charged for it.",
+  "jw.visitPayBody": "Payments of $300 or more need your OK, so your bank can check it's you. Pay by {deadline} or this visit isn't booked, and you won't be charged for it.",
   // Fix queue 1203 Q4-03: the Job done prompt, the tip field and Reviews about you.
   "jdn.yourHelpr": "your Helpr",
   "jdn.them": "them",
@@ -289,6 +289,24 @@ export const enJobWorking = {
   "jw.refundWaitingOn": "Waiting on {name}'s answer to your refund request",
   "jw.refundWaiting": "Waiting on your Helpr's answer to your refund request",
   "jw.noShowNext": "To hire someone else, pick a new date on the job right away. Otherwise it's cancelled and most of your payment comes back.",
+  "jw.crewShareBack": "Most of an empty spot's share comes back to your card after the job.",
+  "jw.crewNoShowShareBack": "Most of their share comes back to your card after the job.",
+  "jw.seriesDateBack": "A date nobody takes isn't charged. If it was already paid, most of it comes back to your card.",
+  "jw.crewHowTitle": "How crew jobs work",
+  "jw.crewHow1": "Each Helpr accepts their own spot.",
+  "jw.crewHow2": "On the day, tap Confirm they've arrived when each one gets there. You don't need to when their location already shows they're there.",
+  "jw.crewHow3": "When a Helpr marks their part done, check it and tap Confirm work. They're paid {days} days later.",
+  "jw.crewHow4": "If someone doesn't come, tap No-show 30 minutes after the start. They aren't paid.",
+  "jw.crewHowApprove": "When the whole crew is done, Approve pays anyone you haven't confirmed yet.",
+  "jw.crewHeader": "Your crew · {accepted} of {total} accepted",
+  "jw.crewOfferOut": "1 offer out",
+  "jw.crewOffersOut": "{n} offers out",
+  "jw.crewShortPost": "If fewer Helprs sign up, the ones hired still do the job.",
+  "jw.seriesPickStep": "Pick the dates you'll take",
+  "jw.seriesOpenCount": "{n} open",
+  "jw.seriesYoursBooks": "Yours · books 3 days ahead",
+  "jw.seriesPickYourDates": "Pick your visit dates · {n} open",
+  "jw.seriesHelprRule": "These are the visit dates on this series. You can give up a date you can't make. Giving one up within 24 hours of its start counts as a reliability strike.",
 } as const;
 
 addEnglish(enJobWorking);

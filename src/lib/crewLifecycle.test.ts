@@ -29,7 +29,7 @@ describe("a crew member's step is read off their own roster row (Q1382)", () => 
   });
 
   it("labels each member for the poster's roster", () => {
-    expect(crewMemberStatusLabel(blank)).toBe("Not confirmed yet");
+    expect(crewMemberStatusLabel(blank)).toBe("Hasn't accepted yet"); // JOB-510
     expect(crewMemberStatusLabel({ ...blank, helper_confirmed_at: T, helper_arrived_at: T })).toBe("Arrived");
     expect(crewMemberStatusLabel({ ...blank, poster_confirmed_arrival_at: T })).toBe("Working");
   });

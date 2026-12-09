@@ -33,7 +33,8 @@ describe("FTU-0398: the $300+ visit card names the visit and the last day to pay
     );
     expect(await screen.findByText("Pay for your Tue, Dec 8 visit")).toBeTruthy();
     expect(document.body.textContent).toContain(
-      "Payments this size need your OK. Pay by Mon, Dec 7 or this visit isn't booked, and you won't be charged for it.",
+      // JOB-525 (Q4-74): the $300 rule is named.
+      "Payments of $300 or more need your OK, so your bank can check it's you. Pay by Mon, Dec 7 or this visit isn't booked, and you won't be charged for it.",
     );
     expect(document.body.textContent).not.toContain("Confirm your next visit");
     expect(Object.keys(enJobWorking).filter((k) => k.startsWith("jw.visitPay")).length).toBeGreaterThan(1);

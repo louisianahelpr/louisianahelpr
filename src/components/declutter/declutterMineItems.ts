@@ -12,6 +12,8 @@ export interface DeclutterMineList { value: string; label: string; count?: numbe
 /**
  * FTU-0174 / FTU-1313 (fix queue 12-03): what each list holds, in plain words. A caption under each My Declutter row
  * and the same words as each tab's hover title on desktop, so "Deliver for pay", "Wanted" and "Free" explain themselves.
+ * On the tab row, V-202's withTabHints (declutterTabRow.tsx) then gives Deliver, Wanted and Free their own line, so
+ * these captions show on Buying and Selling there.
  */
 export const DECLUTTER_TAB_CAPTIONS: Record<string, MsgKey> = {
   buying: "decl.cap.buying",

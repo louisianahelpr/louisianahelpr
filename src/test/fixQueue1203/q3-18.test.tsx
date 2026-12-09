@@ -207,7 +207,7 @@ describe("Q3-18 the buyer's order card", () => {
     render(<BuyerOrderHead view={view({ action: null, bucket: "waiting" })} open={false} onOpen={() => {}} onClose={() => {}} talk={<button type="button">Message the seller</button>} />);
     expect(screen.getByRole("button", { name: "Pickup details" }).parentElement).toContainElement(screen.getByRole("button", { name: "Message the seller" }));
     const src = code(CARD);
-    expect(src).toContain("talk={cancelled ? undefined : <OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} quiet />}");
+    expect(src).toContain("talk={cancelled ? undefined : <OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} free={isFreeClaim(order)} quiet />}");
     expect(src).toContain('!(view && !cancelled) && <div data-order-talk-row="">');
   });
 

@@ -60,6 +60,7 @@ const NO_TEST_ROWS: Record<string, string> = {
   [`${A}AdminReports.tsx`]: "status writes only; its list comes from adminReports/fetchReports.ts (drops test reporters)",
   [`${A}AdminMessageUserDialog.tsx`]: "sends a team message to the one person the admin opened",
   [`${A}AdminUserNotes.tsx`]: "notes on the one person the admin opened",
+  [`${A}FormalWarningDialog.tsx`]: "the strike count of the one person the admin opened (FTU-1638)",
   [`${A}adminusers/useAdminUserActions.ts`]: "actions on the one person the admin opened",
   [`${A}adminusers/useOpenProfile.ts`]: "the detail of the one person the admin opened from the People list (which hides test accounts)",
   [`${A}useAdminUserSummaries.ts`]: "per-person summaries for the rows the People list already filtered",

@@ -90,7 +90,7 @@ describe("Q5-144", () => {
   it("FTU-0697 FTU-1035: plain sentence-case export words, 'Name' not 'Helper', and 'Remove it' for one gift", () => {
     const exp = src("src/components/EarningsExport.tsx");
     for (const s of ['>Date range</label>', '>This year so far<', '>One month<', '>Custom dates<', "`Name,${escape(helperName)}`",
-      '"Note,Louisiana Helpr collects and pays the parish sales tax on taxable jobs for you. Net payout does not include tips."']) {
+      "Note,${escape(`${SALES_TAX_NOTE} Net payout does not include tips.`)}"]) {
       expect(exp).toContain(s);
     }
     expect(exp).not.toMatch(/Date Range|Year-to-Date|Specific Month|Custom Range|Helper,|Helper: |"Note,Parish tax/);
@@ -334,6 +334,6 @@ describe("Q5-144", () => {
     }
     // Control: the files read are the live ones (the wallet still mounts and still draws its balance line).
     expect(tab).toContain("<WalletCard");
-    expect(wallet).toContain("availableLine(stripeData)");
+    expect(wallet).toContain("availableLine(stripeData, new Date(), openPayoutFailure)"); // Q3-20 FTU-1344 added the failure flag
   });
 });

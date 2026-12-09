@@ -3,7 +3,7 @@
  * then showed a second full form (name, photo, town). The consent step now says it is the first of two when the
  * details form follows, and keeps "One quick step" when it does not.
  *
- * @mutate src/pages/auth/CompleteProfile.tsx |           moreToCome={!isProfileComplete(profile, user) && isCommitmentPath(nextDestination)} |           moreToCome={false}
+ * @mutate src/pages/auth/CompleteProfile.tsx |           moreToCome={consentMoreToCome(profile, user, nextDestination)} |           moreToCome={false}
  * @mutate src/pages/auth/completeProfile/ConsentStep.tsx | title={t(moreToCome ? "profileGate.consentTitleTwo" : "profileGate.consentTitle")} | title={t("profileGate.consentTitle")}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -41,7 +41,8 @@ describe("walk 12-1 #222 the consent step says how many steps there are", () => 
 
   it("the page passes it exactly when the gate will show the details form next, and the words have Spanish", () => {
     const src = blankComments(readFileSync("src/pages/auth/CompleteProfile.tsx", "utf8"));
-    expect(src).toContain("moreToCome={!isProfileComplete(profile, user) && isCommitmentPath(nextDestination)}");
+    // FTU-0109 (Q3-39): exactly when the gate shows the details form next (consentMoreToCome; q3-39.test.tsx).
+    expect(src).toContain("moreToCome={consentMoreToCome(profile, user, nextDestination)}");
     expect(src).toContain("(consentDone && !isCommitmentPath(nextDestination))");
     expect(es["profileGate.consentTitleTwo"]).not.toBe(enScreens["profileGate.consentTitleTwo"]);
     expect(es["profileGate.consentIntroTwo"]).toBeTruthy();

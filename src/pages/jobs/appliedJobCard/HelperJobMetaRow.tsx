@@ -51,8 +51,8 @@ export function HelperJobMetaRow({ job, isOffered, isConfirmed, isActive, isDisp
            the card exactly as a tap anywhere else on it does, and the map
            moves behind a deliberate 500ms hold plus the focus-only anchor that
            keyboard and screen-reader users already had. Directions are not
-           lost either way — DirectionsButton is a real control in the action
-           row of every state that needs it. Guarded by
+           lost either way: DirectionsButton is in the card's More sheet in
+           every state that needs it (owner Q1561; FTU-0516). Guarded by
            AppliedJobCard.locationTapExpands.test.tsx (contract) and
            e2e/prod-audit/card-maps-hit-area.spec.ts (the geometry). */
         locationPressToMap

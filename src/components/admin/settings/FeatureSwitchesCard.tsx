@@ -31,6 +31,9 @@ const AUDIENCE_CONSEQUENCE: Record<FeatureAudience, string> = {
   everyone: "Every signed-in member sees it, on web and in the app, at once. This is going live.",
 };
 
+/** SHO-004 (12-07): the Shops switch's Off line. Admin screens are English only, like the rest of this card. */
+const SHOPS_OFF_LINE = "Off: open orders still finish. No new shops or orders.";
+
 /**
  * Hidden feature switches (owner decision 2026-10-11): every switch in
  * public.feature_switches and its audience. Changing one goes through a
@@ -130,6 +133,10 @@ export function FeatureSwitchesCard() {
               </div>
               <code data-switch-key="" className="block text-ds-11 text-muted-foreground break-all">{s.key}</code>
               <p className="text-ds-12 text-muted-foreground leading-snug" title={s.description}>{featureSwitchSummary(s.description)}</p>
+              {/* SHO-004 (12-07): what turning Shops off does to orders already placed (L91: they still finish). */}
+              {s.key === "shops" && (
+                <p data-testid="shops-switch-off-line" className="text-ds-12 text-muted-foreground leading-snug">{SHOPS_OFF_LINE}</p>
+              )}
               {s.key in reachesMe && (
                 <p className="text-ds-11 text-muted-foreground">
                   {reachesMe[s.key as FeatureKey] ? "On for this account." : "Off for this account."}

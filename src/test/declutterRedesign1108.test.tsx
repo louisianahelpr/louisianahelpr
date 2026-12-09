@@ -29,7 +29,7 @@ describe("owner picks 11-08: Declutter redesign", () => {
     const trades = on.container.querySelector("[data-photo-tags] [data-card-trades]")!;
     const porchCard = render(<MemoryRouter><ItemCard item={item()} miles={2} approximate={false} /></MemoryRouter>);
     expect(porchCard.container.querySelector("[data-photo-tags]")).toBeNull();
-    expect(trades.textContent).toBe("Trades OK");
+    expect(trades.textContent).toBe("Open to trades");
     on.unmount();
     porchCard.unmount();
     const off = render(<MemoryRouter><ItemCard item={item()} miles={2} approximate={false} /></MemoryRouter>);

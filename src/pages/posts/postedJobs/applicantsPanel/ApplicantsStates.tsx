@@ -6,7 +6,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { ShareJobButton } from "@/components/jobs/ShareJobButton";
-import { formatPrice } from "@/lib/format";
 import { getCity } from "@/lib/locationUtils";
 import { daysPastDue, jobDateMs, todayMs } from "@/lib/jobDate";
 import { BOOST_DURATION_HOURS } from "@/lib/productPrices";
@@ -231,7 +230,6 @@ export function ApplicantsEmptyState({
   const views = jobAnalytics?.viewCount ?? 0;
   const hours = hoursSincePosted(selectedJob);
   const until = daysUntilNeeded(selectedJob);
-  const budget = typeof selectedJob.budget === "number" ? `$${formatPrice(selectedJob.budget)}` : null;
   // FTU-0253: the town, never the poster's street address in a sentence; and plurals that read right at 1.
   const where = getCity(selectedJob.location ?? "") || "you";
   const daysUp = Math.max(1, Math.round(hours / 24));
@@ -303,10 +301,11 @@ export function ApplicantsEmptyState({
       label="Edit the job"
       // Every field named here is genuinely editable in EditJobDialog while no
       // helpr is attached (title, description, category, location, date, start
-      // time, budget) — do not name a field the dialog does not carry.
+      // time) — do not name a field the dialog does not carry. JOB-152: the price
+      // is locked after posting (board 172), so it is not offered here.
       // (The overdue branch promotes this same handler to the glossy pill and
       // labels it "Give it a new date", so this row never renders there.)
-      detail="Budget, date, category or detail"
+      detail="Date, time, category or details"
       onClick={() => onEdit(selectedJob)}
     />
   ) : null;
@@ -342,7 +341,7 @@ export function ApplicantsEmptyState({
         // Area 03 M12 (design audit 11-18): plain words, no "the first problem to solve".
         // The honest read of "looked at and passed over". Stated as the two
         // things the poster can change, not as a verdict on the job.
-        ? `It has been up ${upFor}, and ${openedBy(views)} opened it without applying.${budget ? ` When a post gets looked at and skipped, it is usually the ${budget} or a description that doesn't say enough to price the work.` : ""}`
+        ? `It has been up ${upFor}, and ${openedBy(views)} opened it without applying. When a post gets opened and skipped, it usually needs more detail so Helprs can tell what the work is.`
         // FTU-0244: "boost it" only where a Boost can be bought (onBoost is undefined in the iPhone app).
         : `It has been up ${upFor} and no Helpr has opened it yet. ${onBoost ? "Share the link or boost it" : "Share the link"} to reach more Helprs.`;
       if (editLever) levers.push(editLever);

@@ -9,7 +9,7 @@
  * @mutate src/pages/u/PublicProfilePage.tsx | const ownHidden = !!handle && !!me?.handle && me.handle === handle; | const ownHidden = false;
  * Audit 11-21 (P20): one explanation with Home's "Your public profile" card, and "Go to your profile".
  * @mutate src/pages/u/PublicProfilePage.tsx |       body={ownHiddenEmail ? t("yp.hiddenEmail") : t("yp.hiddenOther")} |       body="Neighbors can't open it yet. Your public profile shows once your email is verified and your account is in good standing."
- * @mutate src/pages/u/PublicProfilePage.tsx | : <Link to="/profile">{t("yp.goToProfile")}</Link>} | : <Link to="/profile">Go to You</Link>}
+ * @mutate src/pages/u/PublicProfilePage.tsx | : <Link to="/profile">{t("yp.seeMyAccount")}</Link>} | : <Link to="/profile">Go to You</Link>}
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -58,7 +58,8 @@ describe("the owner's own hidden /u page (F282a)", () => {
     expect(screen.getByText(/Neighbors can't open it right now/)).toBeTruthy();
     expect(screen.queryByText(/under review|test account/i)).toBeNull();
     expect(screen.queryByText(/good standing/i)).toBeNull();
-    expect(screen.getByRole("link", { name: "Go to your profile" }).getAttribute("href")).toBe("/profile");
+    // V-192 (fix queue 12-3 Q3-28): "See my account" (it read "Go to your profile" under a "Profile" title).
+    expect(screen.getByRole("link", { name: "See my account" }).getAttribute("href")).toBe("/profile");
     expect(screen.queryByRole("link", { name: "Go to You" })).toBeNull();
     expect(screen.queryByText("This profile isn't available")).toBeNull();
     expect(screen.queryByText(/no longer on Helpr/)).toBeNull();

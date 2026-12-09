@@ -6,11 +6,14 @@ import type { Database } from "@/integrations/supabase/types";
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 const invokeMock = vi.fn();
+const strikeCount = vi.fn(() => Promise.resolve({ count: 0 as number | null, error: null as { message: string } | null }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     functions: {
       invoke: (...args: unknown[]) => invokeMock(...args),
     },
+    // FTU-1638: the dialog reads the strike count on open.
+    from: () => ({ select: () => ({ eq: () => ({ in: () => strikeCount() }) }) }),
   },
 }));
 
@@ -51,15 +54,15 @@ describe("FormalWarningDialog", () => {
 
   it("disables Issue button when note is empty", () => {
     render(<FormalWarningDialog profile={sampleProfile} onClose={vi.fn()} />);
-    expect(screen.getByRole("button", { name: /Issue Strike/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Issue strike/i })).toBeDisabled();
   });
 
-  it("CTA copy switches to 'Issue (No Escalation)' when bypass is checked", () => {
+  it("CTA copy switches to 'Send warning, no strike' when bypass is checked", () => {
     render(<FormalWarningDialog profile={sampleProfile} onClose={vi.fn()} />);
     const checkbox = screen.getByRole("checkbox");
     fireEvent.click(checkbox);
     expect(
-      screen.getByRole("button", { name: /Issue \(No Escalation\)/ }),
+      screen.getByRole("button", { name: /Send warning, no strike/ }),
     ).toBeInTheDocument();
   });
 
@@ -78,7 +81,7 @@ describe("FormalWarningDialog", () => {
     fireEvent.change(noteField, {
       target: { value: "Customer complaint about rude tone." },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Issue Strike/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Issue strike/i }));
 
     await waitFor(() => expect(invokeMock).toHaveBeenCalled());
     expect(invokeMock).toHaveBeenCalledWith("admin-user-actions", {
@@ -102,7 +105,7 @@ describe("FormalWarningDialog", () => {
       target: { value: "Spoke to them; one-time mistake." },
     });
     fireEvent.click(
-      screen.getByRole("button", { name: /Issue \(No Escalation\)/ }),
+      screen.getByRole("button", { name: /Send warning, no strike/ }),
     );
     await waitFor(() => expect(invokeMock).toHaveBeenCalled());
     expect(invokeMock).toHaveBeenCalledWith(
@@ -129,7 +132,7 @@ describe("FormalWarningDialog", () => {
     fireEvent.change(screen.getByPlaceholderText(/left gate open/i), {
       target: { value: "Test note" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Issue Strike/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Issue strike/i }));
     await waitFor(() => expect(toastError).toHaveBeenCalled());
     expect(onSuccess).not.toHaveBeenCalled();
   });

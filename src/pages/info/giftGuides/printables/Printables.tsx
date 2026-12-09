@@ -59,7 +59,7 @@ function DownloadCard({ p }: { p: DownloadProduct }) {
             <div className="pr-card-body">
               <h2 className="pr-card-title">{b.title}</h2>
               <div className="pr-card-btns" data-printable-links={b.href}>
-                <Button type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(b.href)} aria-label={`${b.label} the ${b.title.toLowerCase()} (PDF)`} data-printable-download={b.href}>
+                <Button type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(b.href)} aria-label={`${b.label}, ${b.title.toLowerCase()}`} data-printable-download={b.href}>
                   {b.label}{"\u00a0›"}
                 </Button>
               </div>
@@ -79,8 +79,8 @@ function DownloadCard({ p }: { p: DownloadProduct }) {
         <h2 className="pr-card-title">{p.title}</h2>
         <p>{p.blurb}</p>
         {/* Owner 2026-11-22 #15 ("remove the circles around the print buttons. put print it as below the buttons next to
-            the print at walgreens button"): the downloads are plain text links like "Print at Walgreens ›", all on one
-            row (12x18 print ›  Wide banner ›  Print at Walgreens ›), each 44px tall: the shared link Button. */}
+            the print at walgreens button"): the downloads are plain text links like "Order a print at Walgreens ›", all on one
+            row (12x18 print ›  Wide banner ›  Order a print at Walgreens ›), each 44px tall: the shared link Button. */}
         <div className="pr-card-btns" data-printable-links={p.id}>
           {p.files.map((f) => (
             <Button key={f.href} type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(f.href)} data-printable-download={f.href}>
@@ -217,12 +217,12 @@ const PAGE_CSS = `
 .pr-card-body .pr-card-title{font-size:16px;font-weight:700;margin:0 0 4px;color:var(--gg-ink)}
 .pr-card-body p{font-size:13px;color:var(--gg-muted);margin:0 0 8px}
 /* Owner 11-22 #15: the links share one row; each link stays on one line, and one that does not fit drops whole to the
-   next row (a phone's "Print at Walgreens ›"), never splitting inside itself. */
+   next row (a phone's "Order a print at Walgreens ›"), never splitting inside itself. */
 .pr-card-btns{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
 .pr-card-btns>.pr-link{flex:none;white-space:nowrap}
 /* Owner 2026-11-21: "Download the banner (free)" overflowed its pill; a long label wraps inside its button instead. */
 .pr-card-btns button{max-width:100%;height:auto;min-height:44px;white-space:normal;text-align:center}
-/* Owner 11-22 #15: every download and "Print at Walgreens" is the same plain olive text link, no pill outline. */
+/* Owner 11-22 #15: every download and "Order a print at Walgreens" is the same plain olive text link, no pill outline. */
 .pr-card .pr-link{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;padding:0;font-size:14px;font-weight:700;letter-spacing:0;color:var(--gg-olive);background:none;border:0;box-shadow:none}
 .pr-err{color:hsl(var(--destructive-ink));font-size:13px;font-weight:600;margin:8px 0 0}
 @media (min-width:560px){.pr-makers{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.pr-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-books{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-book .pr-book-img{width:140px}}

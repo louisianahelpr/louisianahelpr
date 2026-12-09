@@ -60,6 +60,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchItem: () => (st.itemHangs ? new Promise(() => undefined) : Promise.resolve(st.item)),
   fetchPhotos: () => { st.photoReads++; return st.photosFail ? Promise.reject(new Error("network")) : Promise.resolve(st.photos); },
   fetchWatching: async () => new Set<string>(),
+  fetchMyCart: async () => [], // DEC-051 (Q4-44): the header price reads the viewer's hold on a reserved item
   fetchItemDropState: async () => null,
   fetchManageState: async () => null,
   fetchMyItemReview: async () => null,
@@ -340,7 +341,7 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     st.user = null;
     open();
     await title();
-    expect(screen.getByText("Or a local Helpr delivers it, priced by size:")).toBeTruthy();
+    expect(screen.getByText("Want it delivered? A local Helpr can bring it, priced by size:")).toBeTruthy();
     // Pickup hours: the pickup block reads the places and times for a guest too (the guest reads, 20261204054627).
     expect(st.pickupProps).toMatchObject({ guest: true, readTimes: true });
     // The questions and answers, read-only: the guest read, no ask box, no offer line.

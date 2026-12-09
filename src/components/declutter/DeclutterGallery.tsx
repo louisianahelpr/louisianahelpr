@@ -28,7 +28,9 @@ const PhotoLightbox = lazy(() => import("@/components/dashboard/PhotoLightbox").
 
 const FRAME_BASE = ITEM_PHOTO_FRAME_BASE;
 const ASPECT = ITEM_PHOTO_ASPECT;
-/** The item frame's shape from sm (4:3). A photo more than ~3% off it would show bars, so it gets the blurred backdrop. */
+/** The item frame's shape from sm (4:3), used when the frame's drawn box is not known (0x0). A photo more than ~3% off
+ * the frame would show bars, so it gets the blurred backdrop. Exec review 12-07 E14: from lg the frame is 4:5 and its
+ * height is capped, so the drawn box's own shape is what a photo is compared with. */
 const FRAME_RATIO = 4 / 3;
 
 /** The loaded photo's own file (its currentSrc, already in the cache) as a CSS url(), or null when it is not ours. */
@@ -66,7 +68,9 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
     if (!item) return;
     const img = e.currentTarget;
     const { naturalWidth: w, naturalHeight: h } = img;
-    const off = w > 0 && h > 0 && Math.abs(w / h - FRAME_RATIO) / FRAME_RATIO > 0.03;
+    const box = img.closest("button");
+    const frame = box && box.clientWidth > 0 && box.clientHeight > 0 ? box.clientWidth / box.clientHeight : FRAME_RATIO;
+    const off = w > 0 && h > 0 && Math.abs(w / h - frame) / frame > 0.03;
     const bg = off ? backdropUrl(img) : null;
     setBackdrops((b) => (b[url] === bg ? b : { ...b, [url]: bg }));
   };

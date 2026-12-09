@@ -89,7 +89,7 @@ describe("area 02 #2: Create and Customize speak Spanish", () => {
     await spanish();
     render(wrap(<CustomizeSheet open onOpenChange={() => {}} />));
     expect(screen.getByText("Personalizar secciones")).toBeInTheDocument();
-    expect(screen.getByText("Contrate ayuda o encuentre trabajo")).toBeInTheDocument();
+    expect(screen.getByText("Contrate ayuda local, o gane dinero ayudando")).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Mostrar Trabajos" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Listo" })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Customize sections|Use the arrows|Hire help/);

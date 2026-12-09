@@ -164,7 +164,7 @@ describe("the Declutter group", () => {
 
   // NIGHT-SET-Declutterse-4 (night audit 10-30, settings #4): "Saved Helpr openings" and "Quote reminders" (Jobs rows)
   // followed Wanted matches with no heading, so a seller sent here read them as Declutter's. The group now comes last.
-  // @mutate src/components/NotificationPreferences.tsx |       {declutterColumnsPresent(columns) && <DeclutterNotificationGroup renderRow={renderRow} />}\n |
+  // @mutate src/components/NotificationPreferences.tsx |       {declutterColumnsPresent(columns) && <DeclutterNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, declutterRows, shownOn)} />}\n |
   it("the Declutter group comes after every Jobs row: nothing that is not Declutter sits under it", async () => {
     FEATURES = { declutter: true, declutter_wanted: true, quotes: true };
     PREFS_ROW = withDeclutterColumns();
@@ -183,7 +183,7 @@ describe("the Declutter group", () => {
     PREFS_ROW = withDeclutterColumns();
     render(<NotificationPreferences />);
     await waitFor(() => expect(screen.getByTestId("declutter-notification-group")).toBeTruthy());
-    expect(screen.getByLabelText("Wanted matches push")).toBeTruthy();
+    expect(screen.getByLabelText("Wanted and saved searches push")).toBeTruthy(); // DEC-035 renamed the row
     expect(screen.getByLabelText("Offers push")).toBeTruthy();
   });
 

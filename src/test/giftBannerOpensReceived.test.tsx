@@ -6,7 +6,7 @@
  * The fix: the link carries ?show=received and the tab scrolls to "Gift cards sent to you" once its lists load.
  *
  * @mutate src/pages/post-job/GiftCardTeaser.tsx | <Link to={GIFT_RECEIVED_HREF} className | <Link to="/profile?tab=gift_card" className
- * @mutate src/pages/profile/GiftCard.tsx | <div id={GIFT_RECEIVED_ID} className="scroll-mt-4"> | <div>
+ * @mutate src/pages/profile/giftCards/ReceivedGiftsSection.tsx | <div id={GIFT_RECEIVED_ID} className="scroll-mt-4"> | <div>
  * @mutate supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts | tab=gift_card&show=received&user= | tab=gift_card&user=
  * @mutate supabase/functions/void-cancelled-payments/index.ts | link: "/profile?tab=gift_card&show=received" | link: "/profile?tab=gift_card"
  * @mutate src/pages/profile/giftCards/useShowReceivedGifts.ts |     if (!wanted \|\| !ready \|\| done.current) return; |     if (!ready \|\| done.current) return;
@@ -56,9 +56,12 @@ describe("See them opens the cards waiting for you (A2-C26)", () => {
   it("the Gift card tab wears the id on its received block and calls the hook", () => {
     const page = blankComments(readFileSync(resolve(__dirname, "../pages/profile/GiftCard.tsx"), "utf8"));
     expect(page).toMatch(/useShowReceivedGifts\(!listsLoading\)/);
-    const at = page.indexOf("<div id={GIFT_RECEIVED_ID}");
+    // Fix queue 12-03 Q3-20 (FTU-1342): the received block is its own component, which GiftCard draws.
+    expect(page).toContain("<ReceivedGiftsSection");
+    const block = blankComments(readFileSync(resolve(__dirname, "../pages/profile/giftCards/ReceivedGiftsSection.tsx"), "utf8"));
+    const at = block.indexOf("<div id={GIFT_RECEIVED_ID}");
     expect(at).toBeGreaterThan(0);
-    expect(page.slice(at, at + 400)).toContain("Gift cards sent to you");
+    expect(block.slice(at, at + 400)).toContain("Gift cards sent to you");
   });
 
   // #16: "You received a Helpr credit!" opened the same send-a-gift form. Every notice that sends a member to the

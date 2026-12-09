@@ -12,7 +12,7 @@ import { jobStatusLabel } from "@/lib/statusLabels";
 import type { Job } from "./types";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
-import { adminCanCancelJob } from "./adminCancelJob";
+import { adminCanCancelJob, adminCanReopenJob } from "./adminCancelJob";
 
 // JOB-563: no "completed": writing it left the money in escrow and told the Helpr "Job completed!" with nothing paid.
 type OverrideStatus = "open" | "cancelled";
@@ -65,6 +65,8 @@ export const StatusOverrideDialog = ({
               ] as const)
                 // JOB-562: no Cancel once the money is paid or about to be (admin_cancel_job refuses it: Refund Poster).
                 .filter((opt) => opt.id !== "cancelled" || (detailJob ? adminCanCancelJob(detailJob) : false))
+                // JOB-563 review: no Re-open when it would leave an open job with refunded, settled or Helpr-held money.
+                .filter((opt) => opt.id !== "open" || (detailJob ? adminCanReopenJob(detailJob) : false))
                 .map((opt) => {
                 const active = overrideStatus === opt.id;
                 return (
@@ -86,6 +88,9 @@ export const StatusOverrideDialog = ({
                 second Refund Poster would race it. */}
             <p className="text-ds-10 text-muted-foreground">{t("jp.adminOverrideRefundNote")}</p>
             <p className="text-ds-10 text-muted-foreground">{t("jp.adminOverrideNoComplete")}</p>
+            {detailJob && !adminCanReopenJob(detailJob) && detailJob.status !== "open" && (
+              <p className="text-ds-10 text-muted-foreground" data-testid="admin-override-no-reopen">{t("jp.adminOverrideNoReopen")}</p>
+            )}
           </div>
           <Textarea
             aria-label="Reason for status override"

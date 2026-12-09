@@ -327,7 +327,7 @@ export function declutterPreviewSample(stage: DeclutterPreviewStage, side: Declu
       // Audit 1102c P6 (Q2624): handed over, and this side has left its review.
       return withReads({ ...base, cart: [paid("pickup_home", { order_status: "handed_over" })],
         handovers: { [ORDER_ID]: handover(side, { status: "handed_over", confirmed_at: hoursFrom(now, -26), confirmed_by: "buyer", picked_up_at: hoursFrom(now, -26) }) } },
-        { declutter_i_reviewed: true, declutter_refund_request_view: noRefundAsked(side, now) });
+        { declutter_i_reviewed: true, declutter_both_reviewed: false, declutter_refund_request_view: noRefundAsked(side, now) });
     case "free_asked":
     case "free_picked":
     case "free_missed": {
@@ -420,7 +420,7 @@ function tradeSample(stage: TradeStage, base: DeclutterPreviewSample, sellerId: 
     handovers: Object.fromEntries(paidOrders.map((l) => [l.order_id as string, { order_id: l.order_id as string, status: l.order_status as string,
       side: l.my_side, confirmed_at: l.order_status === "handed_over" ? hoursFrom(now, -1) : null, set_out_at: null, set_out_photo_path: null,
       picked_up_at: l.order_status === "handed_over" ? hoursFrom(now, -1) : null }])) as Record<string, MyHandover>,
-    reads: { ...base.reads, ...(buyerGets === "handed_over" ? { declutter_i_reviewed: false } : {}) },
+    reads: { ...base.reads, ...(buyerGets === "handed_over" ? { declutter_i_reviewed: false, declutter_both_reviewed: false } : {}) },
     tables: { ...base.tables, declutter_swap_offers: [trade], declutter_orders: paidOrders.map(orderRow),
       declutter_cart_items: cart.map((l) => ({ order_id: l.order_id, item_id: l.item_id, item_title: l.item_title, created_at: hoursFrom(now, -18) })) },
   };

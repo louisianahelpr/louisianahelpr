@@ -99,7 +99,7 @@ describe("Q1-10", () => {
     const { default: SavedSearchesTab } = await import("@/pages/profile/SavedSearchesTab");
     wrap(<SavedSearchesTab onBack={() => {}} />, ["/profile?tab=saved_searches"]);
     expect(await screen.findByText("No saved searches yet")).toBeTruthy();
-    expect(screen.getByText("Save a search and we'll let you know when something new matches.")).toBeTruthy();
+    expect(screen.getByText("Search Jobs or Declutter (used items for sale near you), then tap \"Save this search.\" We'll send you a notification when something new matches.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Search Jobs" }));
     expect(screen.getByTestId("where").textContent).toBe("/jobs?tab=browse");
     fireEvent.click(screen.getByRole("button", { name: "Search Declutter" }));

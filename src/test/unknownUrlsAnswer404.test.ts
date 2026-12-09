@@ -14,7 +14,7 @@
  * answering 200).
  */
 // @mutate vercel.json |       "destination": "/api/share?_og=notfound" |       "destination": "/index.html"
-// @mutate api/share.ts |  if (url.searchParams.get("_og") === "notfound") return respond(notFoundPage(notFoundBody()), undefined, 404); |  if (url.searchParams.get("_og") === "notfound") return respond(notFoundPage(notFoundBody()), undefined, 200);
+// @mutate api/share.ts |  if (url.searchParams.get("_og") === "notfound") return respond(notFoundPage(notFoundBody(), true), undefined, 404); |  if (url.searchParams.get("_og") === "notfound") return respond(notFoundPage(notFoundBody(), true), undefined, 200);
 // @mutate api/share.ts |    if (!found) return { kind: "notfound", body: notFoundBody("hire") }; |    if (!found) return null;
 // @mutate vercel.json |    {\n      "source": "/home",\n      "destination": "/index.html"\n    },\n |
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";

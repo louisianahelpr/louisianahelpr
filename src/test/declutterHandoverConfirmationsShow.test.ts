@@ -12,7 +12,7 @@
  *
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       toast(t("dho.done")); |       toast.success(t("dho.done"));
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |       toast(tNow("dpr.takenBackToast")); |       toast.info(tNow("dpr.takenBackToast"));
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |     onSuccess: () => { toast("Refund sent. The buyer is told."); | onSuccess: () => { toast.success("Refund sent. The buyer is told.");
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |     onSuccess: () => { toast(t("drf.refundSent")); | onSuccess: () => { toast.success(t("drf.refundSent"));
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -32,7 +32,7 @@ const code = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8")
  * cancel-rule "saved" toasts became the settings' inline "Saved. New orders use it." line (ShopSettingSaved).
  * 81 on 10-31 after LEAD-TOAST2, SS-2 and LEAD-TOAST3. Never raise it.
  */
-const SUPPRESSED_CEILING = 76; // 76 on 2026-12-03: the shop FAQ and pickup-address "saved" toasts went (train ftux-1203); the referral cash-out and referral-added ones now render or are said inline. 78 on 2026-11-20 (#4820)
+const SUPPRESSED_CEILING = 75; // 75 on 2026-12-07 (land #5187): -2, Admin > Declutter problems' two decision toasts render now (DeclutterProblemsCard, money decisions confirmed in place); +1, Check your email's "Email confirmed" toast (SignupPending fd.pend.confirmedHere, Q3-40) is suppressed. 76 on 2026-12-03: the shop FAQ and pickup-address "saved" toasts went (train ftux-1203); the referral cash-out and referral-added ones now render or are said inline. 78 on 2026-11-20 (#4820)
 
 describe("Declutter handover, problem and refund confirmations are shown", () => {
   it("reads the screens (floor: they raise toasts)", () => {

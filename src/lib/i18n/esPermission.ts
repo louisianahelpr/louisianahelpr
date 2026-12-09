@@ -9,7 +9,7 @@ export const esPermission: Record<keyof typeof enPermission, string> = {
   "perm.photos.body": "Escoja fotos de su galería para mostrar detalles del trabajo, trabajos terminados o su portafolio. Helpr nunca lee las fotos que usted no escoge.",
   "perm.photos.cta": "Escoger de la galería",
   "perm.location.title": "Ubicación",
-  "perm.location.body": "Usamos su ubicación para mostrarle trabajos cerca, ordenarlos por distancia y confirmar cuando llega el Helpr. Solo se revisa mientras usa la app, y su ubicación más reciente se guarda en su perfil para que los trabajos cercanos sigan funcionando la próxima vez. Mientras va de camino a un trabajo, la persona que lo contrató ve dónde está en un mapa hasta que llegue. El resto del tiempo, los demás solo ven una distancia aproximada, nunca su ubicación exacta.",
+  "perm.location.body": "Usamos su ubicación para mostrarle trabajos cerca, ordenarlos por distancia y, si lo contratan, mostrarle a la persona que lo contrató que va en camino. Solo se revisa mientras usa la app, y su ubicación más reciente se guarda en su perfil para que los trabajos cercanos sigan funcionando la próxima vez. Mientras va de camino a un trabajo, la persona que lo contrató ve dónde está en un mapa hasta que llegue. El resto del tiempo, los demás solo ven una distancia aproximada, nunca su ubicación exacta.",
   "perm.location.guestBody": "Usamos su ubicación para mostrarle trabajos cerca y ordenarlos por distancia. Solo se revisa mientras usa la app. Los demás solo ven una distancia aproximada, nunca su ubicación exacta.",
   "perm.location.cta": "Compartir ubicación",
   "perm.declutter_location.title": "Ubicación",

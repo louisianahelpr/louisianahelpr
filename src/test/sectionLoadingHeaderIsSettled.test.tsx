@@ -15,7 +15,7 @@
  *     SectionScreen header every HomeView draws (asserted from source below);
  *   - Jobs (no switch): the /jobs route skeleton against JobsSection's own header (its lists stubbed).
  *
- * @mutate src/pages/shops/ShopsPage.tsx | <ShopsGate title={t("nav.shops")} skeleton={<SectionGateFrame section="shops" label="Loading Shops" />} allowOpenOrders | <ShopsGate title={t("nav.shops")} allowOpenOrders
+ * @mutate src/pages/shops/ShopsPage.tsx | <ShopsGate title={t("nav.shops")} skeleton={<SectionGateFrame section="shops" label={t("shb.loading")} />} allowOpenOrders | <ShopsGate title={t("nav.shops")} allowOpenOrders
  * @mutate src/pages/rentals/RentalsPage.tsx | <RentalsGate sectionRoot skeleton={<SectionGateFrame section="homes" label="Loading Homes" />}> | <RentalsGate sectionRoot skeleton={<AppPage title="Homes"><p>Loading Homes</p></AppPage>}>
  * @mutate src/components/JobsSectionSkeleton.tsx |       <PageTitleBar\n        title="Jobs" |       <PageTitleBar\n        title="Jobs"\n        back={{ backTo: "/home" }}
  */

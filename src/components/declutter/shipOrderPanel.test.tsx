@@ -59,6 +59,7 @@ import { markPacked } from "@/lib/declutter/shipOrder";
 import { nextStepWords } from "@/components/ui/NextStep";
 import { readFileSync } from "node:fs";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { enBoughtWhatNext } from "@/lib/i18n/enBoughtWhatNext";
 
 const SHIP_BY = "2026-11-05T05:59:59Z"; // Wed, Nov 4, 11:59:59 PM Louisiana time
 const ready = (over: Record<string, unknown> = {}) => ({
@@ -107,8 +108,10 @@ describe("a ship order on the buyer's tracker is a ship order, never a pickup (B
   it("the after-paying sheet says the seller ships it, never \"Book a pickup time\"", () => {
     const src = blankComments(readFileSync("src/components/declutter/BoughtWhatNext.tsx", "utf8"));
     const ship = src.slice(src.indexOf('case "ship":'), src.indexOf("case \"seller_delivery\":"));
-    expect(ship).toContain("The seller ships it");
-    expect(ship).not.toMatch(/pickup/i);
+    // Q3-48 (FTU-1151): the sheet's words moved to the dictionary (dbuy.wn.*).
+    expect(ship).toContain('go("dbuy.wn.shipGo", "dbuy.wn.shipGoDetail", true)');
+    expect(enBoughtWhatNext["dbuy.wn.shipGo"]).toBe("The seller ships it");
+    expect(ship).not.toMatch(/pickup|Book|porch|door|meet/i);
   });
 });
 

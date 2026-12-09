@@ -39,3 +39,19 @@ export async function adminCancelJob(args: { jobId: string; expectedStatus: stri
  */
 export const adminCanCancelJob = (job: { status: string; payment_status?: string | null }) =>
   job.status !== "completed" && job.status !== "cancelled" && job.status !== "disputed" && job.payment_status !== "payout_pending" && job.payment_status !== "released";
+
+/** Money states a Re-open can't undo: refunded or voided, being voided, paid out or about to be, or pulled back by the bank. */
+const REOPEN_BLOCKED_PAYMENT = new Set(["refunded", "cancelled", "cancelling", "payout_pending", "released", "chargeback"]);
+
+/**
+ * JOB-563 review: Manual Override > Re-open writes status 'open' and clears only the cancel columns. On a refunded or
+ * voided job, or one whose Helpr (or crew) is on it with the money held, that left an open job nobody can pay for:
+ * payment_status stayed refunded/escrow and helper_id stayed on it. Re-open is offered (and run) only when none of
+ * that is true, and never on a job that is already open, completed or in a dispute.
+ */
+export const adminCanReopenJob = (job: { status: string; payment_status?: string | null; helper_id?: string | null; is_group_job?: boolean | null }) => {
+  if (job.status === "open" || job.status === "completed" || job.status === "disputed") return false;
+  const pay = job.payment_status ?? "";
+  if (REOPEN_BLOCKED_PAYMENT.has(pay)) return false;
+  return !(pay === "escrow" && (!!job.helper_id || job.is_group_job === true));
+};

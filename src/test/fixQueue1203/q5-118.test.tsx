@@ -151,13 +151,15 @@ describe("Fix queue 1203 Q5-118: public profile pages", () => {
   it("FTU-0235: the own-profile Share button reads 'Share my profile' and speaks Spanish", async () => {
     const draw = () => render(<MemoryRouter><OwnProfileActions userId="u1" displayName="Eli B." /></MemoryRouter>);
     const en = draw().getByTestId("own-profile-book-me");
-    expect(en.textContent?.trim()).toBe("Share my profile");
+    // V-195 (fix queue 12-3 Q3-28): a phone shows the short "Share" in place of the long label, so read the long one.
+    const long = (b: HTMLElement) => b.querySelector(":scope > span:not([data-own-share-short])")?.textContent?.trim();
+    expect(long(en)).toBe("Share my profile");
     expect(en.getAttribute("aria-label")).toBe("Share your profile link");
     cleanup();
     setLang("es");
     await act(async () => { await ensureLangLoaded(); });
     const es = draw().getByTestId("own-profile-book-me");
-    await waitFor(() => expect(es.textContent?.trim()).toBe("Compartir mi perfil"));
+    await waitFor(() => expect(long(es)).toBe("Compartir mi perfil"));
     expect(es.getAttribute("aria-label")).toBe(esYourPage["yp.shareMyProfileLink"]);
   });
 

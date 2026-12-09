@@ -95,7 +95,7 @@ describe("SignupPending", () => {
       // Nothing to resend TO, so the control isn't offered…
       expect(screen.queryByRole("button", { name: /resend/i })).not.toBeInTheDocument();
       // …but the route that does work still is.
-      expect(screen.getByRole("link", { name: /start over/i })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /change it/i })).toBeInTheDocument();
     });
   });
 
@@ -329,7 +329,7 @@ describe("SignupPending", () => {
     it("says nothing about an ID check even while the switch is on", async () => {
       setIdentityCheckOn(true);
       renderWithRouterState(EMAIL);
-      await screen.findByText("You’re in.");
+      await screen.findByText("Then you’re in: post, apply, buy or sell.");
       expect(screen.queryByText(/\bID\b|identity/i)).toBeNull();
     });
   });

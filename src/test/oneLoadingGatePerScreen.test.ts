@@ -13,7 +13,7 @@
 // none of them may be used on its own as a JSX branch (`{x ? (`). Combine them
 // (`const listsLoading = a || b`) and branch on that instead.
 //
-// @mutate src/pages/profile/GiftCard.tsx | {listsLoading ? (\n                <ReceivedListSkeleton /> | {loadingReceived ? (\n                <ReceivedListSkeleton />
+// @mutate src/pages/profile/GiftCard.tsx | listsLoading={listsLoading} receivedOffline | listsLoading={loadingReceived} receivedOffline
 import { describe, it, expect } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";

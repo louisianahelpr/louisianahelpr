@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import AppPage from "@/components/AppPage";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
@@ -9,12 +9,16 @@ import { computeNet } from "@/components/dashboard/JobPrice";
 import { helperFeePercentOrLegacy } from "@/lib/legacyFeeFallback";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Gift } from "lucide-react";
+import { HandCoins } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tipChargeBreakdown } from "../../../supabase/functions/_shared/tipFees";
 import { isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
 import { formatName } from "@/lib/utils";
 
+/** V-298: "Tip" alone read as a gift or a hint; this says it is money for the Helpr. */
+const pageTitle = () => wordInLang("mny.tip.title", "Thank-you tip");
 const TIP_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MONEY = { color: "hsl(var(--sienna-ink))" };
 const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
@@ -78,7 +82,7 @@ export default function TipMoment() {
   // and the tipper see, instead of a centred spinner; the Helpr-only pay card is not guessed.
   if (q.isPending) {
     return (
-      <AppPage title="Tip" backTo="/home">
+      <AppPage title={pageTitle()} backTo="/home">
         <div className="flex flex-col items-center gap-2 pt-6" data-testid="tip-moment-loading" role="status" aria-label="Loading this tip">
           <Skeleton className="h-8 w-48 rounded-ds-sm" />
           <Skeleton className="h-10 w-28 rounded-ds-sm" />
@@ -88,12 +92,27 @@ export default function TipMoment() {
     );
   }
   if (q.isError) {
-    return <AppPage title="Tip" backTo="/home"><ErrorState title="We couldn't load this tip." onRetry={() => void q.refetch()} /></AppPage>;
+    return <AppPage title={pageTitle()} backTo="/home"><ErrorState title="We couldn't load this tip." onRetry={() => void q.refetch()} /></AppPage>;
   }
   if (!q.data || q.data.tip.payment_status !== "paid") {
     return (
-      <AppPage title="Tip" backTo="/home">
-        <EmptyState icon={Gift} title={q.data ? "This tip isn't paid yet" : "We can't find this tip"} body={q.data ? "It shows here as soon as the payment goes through." : "It may have been removed, or it isn't yours to see."} />
+      <AppPage title={pageTitle()} backTo="/home">
+        <EmptyState
+          icon={HandCoins}
+          title={q.data ? "This tip isn't paid yet" : wordInLang("mny.tip.notFound", "We can't find this tip payment")}
+          body={q.data ? "It shows here as soon as the payment goes through." : "It may have been removed, or it isn't yours to see."}
+          // V-297: never a dead end. Tips live in You › Money, and Go home is the way out, as on the profile-gone page.
+          action={
+            <div className="flex flex-col items-center gap-3" data-tip-missing-actions="">
+              <Button asChild className="btn-grad-primary rounded-full">
+                <Link to="/profile?tab=earnings">{wordInLang("mny.tip.seeMoney", "See my money")}</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm" className="rounded-full">
+                <Link to="/home">{wordInLang("pub.goHome", "Go home")}</Link>
+              </Button>
+            </div>
+          }
+        />
       </AppPage>
     );
   }
@@ -115,7 +134,7 @@ export default function TipMoment() {
     : null);
 
   return (
-    <AppPage title="Tip" backTo="/home">
+    <AppPage title={pageTitle()} backTo="/home">
       <div className="flex flex-col items-center text-center gap-2 pt-6" data-testid="tip-moment">
         <h2 className="font-moment text-page-title text-foreground">{isHelpr ? `${tipperFirst} tipped you` : "You left a tip"}</h2>
         <p className="text-ds-40 font-bold leading-none" style={MONEY}>{dollars(tipCents)}</p>

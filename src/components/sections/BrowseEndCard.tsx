@@ -63,7 +63,8 @@ export function BrowseEndCard({
           )}
         </div>
       )}
-      {footnote && <div className="mt-2 text-ds-13 text-muted-foreground">{footnote}</div>}
+      {/* JOB-018: `empty:hidden`, so a footnote that draws nothing (OwnOpenJobsNote at 0 jobs) leaves no gap. */}
+      {footnote && <div className="mt-2 text-ds-13 text-muted-foreground empty:hidden">{footnote}</div>}
     </div>
   );
 }

@@ -55,8 +55,9 @@ export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onA
       title={says.title}
       onAlerts={says.showAlerts ? () => void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) })) : undefined}
       // JOB-018: Browse leaves out the viewer's own jobs, so a poster who scrolls a full feed looking for the job they
-      // just posted is told where it is (the note counts their open jobs itself and draws nothing at 0).
-      footnote={<OwnOpenJobsNote userId={userId} />}
+      // just posted is told where it is (the note counts their open jobs itself and draws nothing at 0). A guest has
+      // no jobs, so no footnote at all (no empty spacer under the card).
+      footnote={userId ? <OwnOpenJobsNote userId={userId} /> : undefined}
     />
   );
 }

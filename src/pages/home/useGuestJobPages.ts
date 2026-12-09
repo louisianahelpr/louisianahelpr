@@ -1,28 +1,28 @@
 import { useEffect, useMemo } from "react";
 import type { InfiniteData } from "@tanstack/react-query";
-import { guestPageRead } from "@/lib/guestJobsQuery";
+import type { GuestJobsPage } from "@/lib/guestJobsQuery";
 import type { EnrichedJob } from "@/components/dashboard/types";
 
 /**
  * JOB-013 (fix queue 12-03): the guest feed reads open jobs a page at a time (fetchGuestJobs). This joins the pages
  * into one list (a job that moved between pages while they loaded is listed once) and says how many rows the LAST
- * page read: under GUEST_JOBS_LIMIT means the list is complete, which is what the "N+ open jobs" label, the sheet's
+ * page read (its own `rowsRead`): under GUEST_JOBS_LIMIT means the list is complete, which is what the "N+ open jobs" label, the sheet's
  * count and the end card already ask (`readCount`).
  */
-export function useGuestJobPages(data: InfiniteData<EnrichedJob[], number> | undefined): { baseJobs: EnrichedJob[]; lastRead: number } {
+export function useGuestJobPages(data: InfiniteData<GuestJobsPage<EnrichedJob>, number> | undefined): { baseJobs: EnrichedJob[]; lastRead: number } {
   return useMemo(() => {
     const pages = data?.pages ?? [];
     const seen = new Set<string>();
     const baseJobs: EnrichedJob[] = [];
     for (const page of pages) {
-      for (const job of page) {
+      for (const job of page.jobs) {
         if (seen.has(job.id)) continue;
         seen.add(job.id);
         baseJobs.push(job);
       }
     }
     const last = pages[pages.length - 1];
-    return { baseJobs, lastRead: last ? guestPageRead(last) : 0 };
+    return { baseJobs, lastRead: last ? last.rowsRead : 0 };
   }, [data]);
 }
 

@@ -26,7 +26,7 @@ const jobs = vi.hoisted(() => [1, 2, 3].map((i) => ({
   date_needed: null, start_time: null, is_flexible_schedule: true, is_group_job: false, helpers_needed: 1, customer_id: `p${i}`,
   expires_at: null, boost_expires_at: null, pricing_mode: "fixed", photos: [],
 })));
-vi.mock("@/pages/home/fetchGuestJobs", () => ({ fetchGuestJobs: async () => jobs, useBrowseShellHandoff: () => {} }));
+vi.mock("@/pages/home/fetchGuestJobs", () => ({ fetchGuestJobs: async () => ({ jobs, rowsRead: jobs.length }), useBrowseShellHandoff: () => {} }));
 vi.mock("@/pages/home/useGuestSessionCheck", () => ({ useGuestSessionCheck: () => true }));
 vi.mock("@/pages/home/useGuestPosterEnrichment", () => ({ useGuestPosterEnrichment: (j: unknown[]) => ({ jobs: j, enrichmentSettled: true }) }));
 vi.mock("@/components/BrowseMap", () => ({ BrowseMap: () => null }));

@@ -35,7 +35,7 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 const net = vi.hoisted(() => ({ offline: false }));
 // Offline: the read never answers (TanStack pauses it), so the page is in its offline-empty phase.
-vi.mock("./fetchGuestJobs", () => ({ fetchGuestJobs: () => (net.offline ? new Promise(() => {}) : Promise.resolve([])), useBrowseShellHandoff: () => {} }));
+vi.mock("./fetchGuestJobs", () => ({ fetchGuestJobs: () => (net.offline ? new Promise(() => {}) : Promise.resolve({ jobs: [], rowsRead: 0 })), useBrowseShellHandoff: () => {} }));
 vi.mock("@/lib/useOnlineStatus", () => ({ useOnlineStatus: () => ({ online: !net.offline }) }));
 vi.mock("./useGuestSessionCheck", () => ({ useGuestSessionCheck: () => true }));
 vi.mock("./useGuestPosterEnrichment", () => ({ useGuestPosterEnrichment: (jobs: unknown[]) => ({ jobs, enrichmentSettled: true }) }));

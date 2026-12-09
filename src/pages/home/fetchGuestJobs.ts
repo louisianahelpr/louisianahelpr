@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { fetchCrewSpotsOpen } from "@/lib/crewSpots";
-import { GUEST_JOBS_LIMIT, GUEST_JOBS_SELECT, noteGuestPageRead, takeGuestJobsPrefetch } from "@/lib/guestJobsQuery";
+import { GUEST_JOBS_LIMIT, GUEST_JOBS_SELECT, takeGuestJobsPrefetch, type GuestJobsPage } from "@/lib/guestJobsQuery";
 import { readJobsAheadOfDb } from "@/lib/jobColumns";
 import type { EnrichedJob } from "@/components/dashboard/types";
 
@@ -22,7 +22,7 @@ export { useBrowseShellHandoff } from "./useBrowseShellHandoff";
  * JOB-013 (fix queue 12-03): one page of GUEST_JOBS_LIMIT rows per call (DashboardGuest's useInfiniteQuery passes
  * `pageParam`), so a guest can reach every open job, not just the newest 40. Only page 0 uses the prefetch.
  */
-export async function fetchGuestJobs({ pageParam = 0 }: { pageParam?: number } = {}): Promise<EnrichedJob[]> {
+export async function fetchGuestJobs({ pageParam = 0 }: { pageParam?: number } = {}): Promise<GuestJobsPage<EnrichedJob>> {
   const prefetched = await takeGuestJobsPrefetch();
   const from = pageParam * GUEST_JOBS_LIMIT;
   // Q1461: the select names materials_note, which a database behind this
@@ -48,11 +48,11 @@ export async function fetchGuestJobs({ pageParam = 0 }: { pageParam?: number } =
   type GuestJobRow = { id: string; is_group_job?: boolean | null; expires_at: string | null; boost_expires_at: string | null };
   const live = ((rawJobs ?? []) as GuestJobRow[]).filter((j) => !j.expires_at || new Date(j.expires_at) > now);
   const crewSpots = await fetchCrewSpotsOpen(live.filter((j) => j.is_group_job).map((j) => j.id));
-  const page = live.map((j) => ({
+  const jobs = live.map((j) => ({
     ...j,
     isBoosted: !!j.boost_expires_at && new Date(j.boost_expires_at) > now,
     ...(crewSpots.has(j.id) ? { crew_spots_open: crewSpots.get(j.id) } : {}),
   })) as unknown as EnrichedJob[];
   // The rows the server returned before the expiry filter: a full page means there may be more.
-  return noteGuestPageRead(page, (rawJobs ?? []).length);
+  return { jobs, rowsRead: (rawJobs ?? []).length };
 }

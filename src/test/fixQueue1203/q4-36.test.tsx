@@ -6,7 +6,9 @@
 //
 // @mutate src/components/dashboard/browseTasksToolbar/BrowseTasksActions.tsx |       type="button"\n      variant="ghost"\n      size="iconCompact"\n      onClick={() => { filters.setFiltersOpen | variant="ghost"\n      size="iconCompact"\n      onClick={() => { filters.setFiltersOpen
 // @mutate src/components/sections/SectionSearchBar.tsx | onSubmit={(e) => { e.preventDefault(); inputRef.current?.blur(); }} | onSubmit={(e) => e.preventDefault()}
-// @mutate src/components/dashboard/JobsEndCard.tsx |       footnote={<OwnOpenJobsNote userId={userId} />} |
+// @mutate src/components/dashboard/JobsEndCard.tsx |       footnote={userId ? <OwnOpenJobsNote userId={userId} /> : undefined} |
+// @mutate src/components/dashboard/JobsEndCard.tsx |       footnote={userId ? <OwnOpenJobsNote userId={userId} /> : undefined} |       footnote={<OwnOpenJobsNote userId={userId} />}
+// @mutate src/components/sections/BrowseEndCard.tsx | text-muted-foreground empty:hidden"> | text-muted-foreground">
 // @mutate src/pages/home/useDashboardSideQueries.ts |     if (!feedComplete \|\| allJobs.length === 0 | if (allJobs.length === 0
 // @mutate src/hooks/useDrivingTime.ts |       precise && originLat != null |       originLat != null
 // @mutate src/hooks/useDrivingTime.ts |       !precise \|\|\n      mapKitStatus !== "ready" \|\| |       mapKitStatus !== "ready" \|\|
@@ -22,7 +24,8 @@
 // @mutate src/components/dashboard/jobDetailDialog/JobDetailTitleRow.tsx |   if (!job.is_recurring) return null; |   return null;
 // @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx |                 sub: wordInLang("jh.crew.split", "Pay is split"), |                 sub: null,
 // @mutate src/lib/guestJobsQuery.ts |  customer_id, status, |  customer_id, photos, status,
-// @mutate src/lib/guestJobsQuery.ts |   return guestPageRead(lastPage) >= GUEST_JOBS_LIMIT ? allPages.length : undefined; |   return undefined;
+// @mutate src/lib/guestJobsQuery.ts |   return lastPage.rowsRead >= GUEST_JOBS_LIMIT ? allPages.length : undefined; |   return undefined;
+// @mutate src/pages/home/fetchGuestJobs.ts |   return { jobs, rowsRead: (rawJobs ?? []).length }; |   return { jobs, rowsRead: jobs.length };
 // @mutate src/pages/home/useGuestJobPages.ts |     if (hasFilters && hasNextPage && !isFetchingNextPage) void fetchNextPage(); |
 // @mutate src/pages/home/fetchGuestJobs.ts |       .range(from, from + GUEST_JOBS_LIMIT - 1), { browseView: true }), |       , { browseView: true }),
 // @mutate src/pages/home/DashboardGuest.tsx |     queryKey: queryKeys.dashboard.guestJobPages(), |     queryKey: queryKeys.dashboard.guestJobs(),
@@ -89,7 +92,7 @@ import { JobsSaveSearchRow, savedSearchOrigin } from "@/components/dashboard/Job
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { JobDetailTitleRow } from "@/components/dashboard/jobDetailDialog/JobDetailTitleRow";
 import { JobStatTiles } from "@/components/dashboard/jobDetailDialog/JobStatTiles";
-import { GUEST_JOBS_LIMIT, GUEST_JOBS_SELECT, guestJobsNextPage, noteGuestPageRead } from "@/lib/guestJobsQuery";
+import { GUEST_JOBS_LIMIT, GUEST_JOBS_SELECT, guestJobsNextPage, type GuestJobsPage } from "@/lib/guestJobsQuery";
 import { useGuestJobPages, useGuestPagingForFilters } from "@/pages/home/useGuestJobPages";
 import { GuestListEnd } from "@/components/sections/GuestListEnd";
 import { SavedOnlyState } from "@/components/dashboard/SavedOnlyState";
@@ -160,10 +163,20 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
   });
 
   it("JOB-018: the end of the Jobs list tells a poster their own open job is not in Browse", () => {
-    // Signed out keeps the end card's own read off (no request); the note is handed the same userId either way.
-    render(wrap(<JobsEndCard userId={undefined} nearby={false} narrowed={false} onAlerts={async () => {}} />));
-    expect(screen.getByTestId("own-open-jobs-note").textContent).toBe("note for nobody");
-    expect(code("src/components/dashboard/JobsEndCard.tsx")).toContain("footnote={<OwnOpenJobsNote userId={userId} />}");
+    // Signed in: the note is handed the member's id (it counts their open jobs itself).
+    // The card's own alerts read is answered from the cache (fresh for its 60 s staleTime), so nothing goes to Supabase.
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    qc.setQueryData(["jobs-end-alert-prefs", "u1"], null);
+    const { container, unmount } = render(<QueryClientProvider client={qc}><MemoryRouter><JobsEndCard userId="u1" nearby={false} narrowed={false} onAlerts={async () => {}} /></MemoryRouter></QueryClientProvider>);
+    expect(screen.getByTestId("own-open-jobs-note").textContent).toBe("note for u1");
+    // A note that draws nothing (0 open jobs) must leave no spacer: its wrapper hides itself when empty.
+    expect(screen.getByTestId("own-open-jobs-note").parentElement!.className).toContain("empty:hidden");
+    expect(container.querySelector(".mt-2.text-ds-13")).not.toBeNull();
+    unmount();
+    // Signed out (guests, through GuestListEnd): no footnote at all, so no empty mt-2 wrapper under the card.
+    const guest = render(wrap(<JobsEndCard userId={undefined} nearby={false} narrowed={false} onAlerts={async () => {}} />));
+    expect(screen.queryByTestId("own-open-jobs-note")).toBeNull();
+    expect(guest.container.querySelector(".mt-2.text-ds-13")).toBeNull();
   });
 
   it("JOB-004: a job dismissed on page 2 survives page 1 loading; the prune waits for the whole feed", () => {
@@ -427,10 +440,10 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
     }
   });
   it("JOB-013: the guest feed reads every page of open jobs, not just the newest 40", async () => {
-    const full = noteGuestPageRead(Array.from({ length: GUEST_JOBS_LIMIT - 1 }, (_, i) => job(`p0-${i}`)), GUEST_JOBS_LIMIT);
+    const full: GuestJobsPage<EnrichedJob> = { jobs: Array.from({ length: GUEST_JOBS_LIMIT - 1 }, (_, i) => job(`p0-${i}`)), rowsRead: GUEST_JOBS_LIMIT };
     // A full page (40 rows read, one dropped as expired) asks for the next; a short page ends the board.
     expect(guestJobsNextPage(full, [full])).toBe(1);
-    const tail = [job("p1-0"), job("p0-1")];
+    const tail: GuestJobsPage<EnrichedJob> = { jobs: [job("p1-0"), job("p0-1")], rowsRead: 2 };
     expect(guestJobsNextPage(tail, [full, tail])).toBeUndefined();
     const { result } = renderHook(() => useGuestJobPages({ pages: [full, tail], pageParams: [0, 1] }));
     expect(result.current.baseJobs).toHaveLength(GUEST_JOBS_LIMIT); // 39 + 2, the job that moved pages listed once
@@ -459,12 +472,33 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
     expect(onMore).toHaveBeenCalledTimes(1);
   });
 
+  it("JOB-013: a full page with an expired row still has a next page after the cache rebuilds it (persist restore, refetch)", async () => {
+    // 40 rows read, one dropped as expired: 39 live jobs. Rebuilt as a plain object, as IndexedDB hydration and
+    // TanStack's structural sharing (replaceEqualDeep) both do, it must still say a next page exists.
+    const fresh: GuestJobsPage<EnrichedJob> = { jobs: Array.from({ length: GUEST_JOBS_LIMIT - 1 }, (_, i) => job(`r-${i}`)), rowsRead: GUEST_JOBS_LIMIT };
+    const restored = JSON.parse(JSON.stringify(fresh)) as GuestJobsPage<EnrichedJob>;
+    expect(restored).not.toBe(fresh);
+    expect(restored.jobs).toHaveLength(GUEST_JOBS_LIMIT - 1);
+    expect(guestJobsNextPage(restored, [restored])).toBe(1);
+    const { result } = renderHook(() => useGuestJobPages({ pages: [restored], pageParams: [0] }));
+    expect(result.current.lastRead).toBe(GUEST_JOBS_LIMIT);
+    // Through a real QueryClient: data restored with setQueryData (what the persister does), then the observer.
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const key = ["q436-restored-pages"];
+    qc.setQueryData(key, JSON.parse(JSON.stringify({ pages: [fresh], pageParams: [0] })));
+    const obs = new InfiniteQueryObserver(qc, { queryKey: key, queryFn: async () => fresh, initialPageParam: 0, getNextPageParam: guestJobsNextPage, enabled: false });
+    expect(obs.getCurrentResult().hasNextPage).toBe(true);
+    // The read keeps the server's row count, not the count left after the expiry filter.
+    expect(code("src/pages/home/fetchGuestJobs.ts")).toMatch(/return \{ jobs, rowsRead: \(rawJobs \?\? \[\]\)\.length \};/);
+    expect(code("src/lib/guestJobsQuery.ts")).not.toMatch(/WeakMap/);
+  });
+
   it("JOB-013: a guest's saved copy of the old flat list never reaches the paged feed (its own key, nothing throws)", () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     // What a returning guest's IndexedDB holds from the old build: a plain array under ["guestDashboardJobs"].
     qc.setQueryData(queryKeys.dashboard.guestJobs(), [{ id: "j1" }]);
     const observe = (queryKey: readonly unknown[]) => new InfiniteQueryObserver(qc, {
-      queryKey, queryFn: async () => [], initialPageParam: 0, getNextPageParam: guestJobsNextPage, enabled: false,
+      queryKey, queryFn: async () => ({ jobs: [], rowsRead: 0 }), initialPageParam: 0, getNextPageParam: guestJobsNextPage, enabled: false,
     }).getCurrentResult();
     // The hazard, so this test is not vacuous: the old key read as infinite data throws.
     expect(() => observe(queryKeys.dashboard.guestJobs())).toThrow(/length/);

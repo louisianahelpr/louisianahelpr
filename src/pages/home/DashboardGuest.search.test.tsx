@@ -26,7 +26,7 @@ vi.mock("@/integrations/supabase/client", () => {
   });
   return { supabase: { from: () => chain, rpc: () => chain, auth: { getSession: async () => ({ data: { session: null }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) }, channel: () => chain, removeChannel: () => {} } };
 });
-vi.mock("./fetchGuestJobs", () => ({ fetchGuestJobs: async () => [], useBrowseShellHandoff: () => {} }));
+vi.mock("./fetchGuestJobs", () => ({ fetchGuestJobs: async () => ({ jobs: [], rowsRead: 0 }), useBrowseShellHandoff: () => {} }));
 vi.mock("./useGuestSessionCheck", () => ({ useGuestSessionCheck: () => true }));
 vi.mock("./useGuestPosterEnrichment", () => ({ useGuestPosterEnrichment: (jobs: unknown[]) => ({ jobs, enrichmentSettled: true }) }));
 vi.mock("@/components/BrowseMap", () => ({ BrowseMap: () => null }));

@@ -369,6 +369,7 @@ describe("stripe-idv-webhook: a declined consent is the member backing out, not 
         idv_session_id: null,
         idv_status: "not_started",
         idv_failure_reason: null,
+        idv_failure_code: null,
         legacy_manual_review: false,
       });
       // Still only over an undecided profile on this (or no) session.

@@ -11266,6 +11266,7 @@ export type Database = {
           idv_attempt_count: number
           idv_attempted_at: string | null
           idv_confidence: number | null
+          idv_failure_code: string | null
           idv_failure_reason: string | null
           idv_session_id: string | null
           idv_status: string | null
@@ -11379,6 +11380,7 @@ export type Database = {
           idv_attempt_count?: number
           idv_attempted_at?: string | null
           idv_confidence?: number | null
+          idv_failure_code?: string | null
           idv_failure_reason?: string | null
           idv_session_id?: string | null
           idv_status?: string | null
@@ -11492,6 +11494,7 @@ export type Database = {
           idv_attempt_count?: number
           idv_attempted_at?: string | null
           idv_confidence?: number | null
+          idv_failure_code?: string | null
           idv_failure_reason?: string | null
           idv_session_id?: string | null
           idv_status?: string | null

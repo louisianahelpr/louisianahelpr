@@ -797,7 +797,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // refusal added before any write (request_time_passed when the ask's own pickup time has passed); the free order,
       // its $0 amounts and card_fee_cents 0 are verbatim. Still records no refund and moves no money.
       // Q2390 p39 (20261103224955): restated with its not-found as PT404 only (ERRCODE only); no refund logic changed.
-      declutter_pick_free_request: "20261120184430_declutter_no_id_no_setup_fee.sql ce86f279bfc09f76", // owner 2026-11-20: only the ID condition on booking the asked time removed
+      declutter_pick_free_request: "20261209105001_free_pick_books_the_time_beside_a_pending_checkout.sql 761a9710b544d1db", // FTU-1761 (12-03 Q3-19): the $0 free order is made already paid and a pending checkout no longer blocks booking the asked time; records no refund
       // A3-112 (20261102033426, read by Builder 151): STABLE read of the CALLER's own orders (buyer_id = auth.uid(), at
       // most 200): sums what came back (succeeded declutter_refunds not settled by hand + live hand refunds + succeeded
       // delivery refunds) on the order's own payment. Writes nothing; decides no amount or fee.

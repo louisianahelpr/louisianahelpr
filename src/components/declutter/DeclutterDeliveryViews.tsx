@@ -40,6 +40,7 @@ import { ProblemForm } from "./DeclutterProblemForm";
 import { fetchTipsOnMyDeliveries } from "@/lib/declutter/deliveryTip";
 import { DeliveryLiveMap } from "./DeliveryLiveMap";
 import { TaskPhotos } from "./DeliveryTaskPhotos";
+import { HelprComing } from "./HelprComing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -194,6 +195,8 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
           deadline, the can't-finish words and the self-confirm time), so no second tracker and no second line here. */}
       {at !== undefined && !inCard && <StepTracker steps={deliverySteps()} at={at} />}
       {!inCard && <p className="text-sm">{line}</p>}
+      {/* FTU-1275 / FTU-0998: who is coming to the door. */}
+      <HelprComing v={v} side={side} />
       {/* FTU-0983: inside the card too, the buyer is told whether they need to be home. */}
       {side === "buyer" && v.status === "accepted" && <p className="text-ds-13 text-muted-foreground" data-delivery-home-note="">{tl("ddv.q319.buyerHome")}</p>}
       {events.length > 0 && (

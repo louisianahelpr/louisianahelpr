@@ -124,7 +124,6 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   // Fix queue 12-03 V-281: the bell's payout reminders got a "Set up payouts" pill.
   "src/components/notificationPanel/quickActions.ts": "picks the bell row's pill; SET_UP_PAYOUTS_LABEL is drawn only by NotificationPanelView, which wraps that pill in PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
   "src/lib/i18n/enNotifications.ts": "the bell's words; notif.setUpPayouts is drawn only by NotificationPanelView's payout pill, which sits inside PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
-  "src/lib/payoutSetupPaused.ts": "the notices' own words (\"You'll set up payouts when you're hired\"): they replace setup, they send nobody to it",
 };
 
 const M1 = /functions\.invoke\(\s*["']stripe-connect["'][\s\S]{0,400}?["'](?:onboard|update_onboarding|reset)["']|["'](?:onboard|update_onboarding)["'][\s\S]{0,300}?functions\.invoke\(\s*["']stripe-connect["']/;

@@ -326,6 +326,11 @@ export const enPostJob = {
   "postJob.f.unitVisitsPaidEach": "{n} visits × ${price} = ${total} in labor, before fees. You pay one visit at a time, not all at once.",
   // Fix queue 12-03 Q4-37 review (JOB-516): the More options line for jobs with no crew choice (rentals, repairs).
   "postJob.more.subNoCrew": "Optional: repeat it weekly, pets, access and parking notes.",
+  // FTU-0271 / V-117: what Post a job is, who does the work, how the money works. FTU-0153: guests hear about the account up front.
+  "postJob.howItWorks": "Tell us the job and what you'll pay. Helprs are local people who take jobs. They offer to do it, and you pick one. The money is held until the job is done.",
+  "postJob.guestNote": "Fill it in now. You'll make a free account before it goes live, and we'll keep what you typed.",
+  // FTU-0292: a "Finish posting your job" link (finishPostLink.ts), not a repost.
+  "postJob.finishLine": "Here's the post you started. Check it, add any photos again, then continue to checkout.",
 } as const;
 
 addEnglish(enPostJob);

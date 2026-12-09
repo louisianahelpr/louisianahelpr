@@ -28,7 +28,7 @@ import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetu
  */
 function PayoutLaterState() {
   useLanguage();
-  return <>{usePayoutSetupBlock() === "needs_hire" ? wordInLang("acct.trust.bankAfterFirst", "After first hire or sale") : "Later"}</>;
+  return <>{usePayoutSetupBlock() === "needs_hire" ? wordInLang("acct.trust.bankAfterFirst", "After first hire or sale") : wordInLang("pef.trustLater", "Later")}</>;
 }
 
 export function TrustMarksCard({ profile, phone }: { profile: Profile | null; phone: string }) {
@@ -50,6 +50,9 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
   const credsLabel = wordInLang("pef.trustCreds", "Licensed / Insured");
   // V-375 (fix queue 12-3 Q3-28): "Payout bank" said nothing to a new member.
   const bankLabel = wordInLang("pef.trustBank", "Bank for getting paid");
+  const phoneLabel = wordInLang("pef.trustPhone", "Phone");
+  const idLabel = wordInLang("pef.trustPhotoId", "Photo ID");
+  const added = wordInLang("pef.trustAdded", "Added");
   const credsRow = licVerified || insVerified
     ? {
         key: "creds",
@@ -71,18 +74,18 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
         };
   const allRows: { key: string; label: string; done: boolean; state: ReactNode; aria?: string; onClick?: () => void }[] = [
     phone.trim()
-      ? { key: "phone", label: "Phone", done: true, state: "Added" }
-      : { key: "phone", label: "Phone", done: false, state: "Add", onClick: () => document.getElementById("phone")?.focus() },
+      ? { key: "phone", label: phoneLabel, done: true, state: added }
+      : { key: "phone", label: phoneLabel, done: false, state: wordInLang("pef.trustAdd", "Add"), onClick: () => document.getElementById("phone")?.focus() },
     view === "verified"
       // Design audit 11-17 #9: "Added" / "Done" on neighbouring rows read inconsistent. A checked ID says Verified,
       // the bank and the phone say Added.
-      ? { key: "id", label: "Photo ID", done: true, state: "Verified" }
-      : { key: "id", label: "Photo ID", done: false, state: "Checking" },
+      ? { key: "id", label: idLabel, done: true, state: wordInLang("pef.trustVerified", "Verified") }
+      : { key: "id", label: idLabel, done: false, state: wordInLang("pef.trustChecking", "Checking") },
     profile?.stripe_payouts_enabled
-      ? { key: "bank", label: bankLabel, done: true, state: "Added" }
+      ? { key: "bank", label: bankLabel, done: true, state: added }
       : bankPaused
         ? { key: "bank", label: bankLabel, done: false, state: <PayoutLaterState /> }
-        : { key: "bank", label: bankLabel, done: false, state: "Set up", onClick: () => navigate("/profile?tab=earnings") },
+        : { key: "bank", label: bankLabel, done: false, state: wordInLang("pef.trustSetUp", "Set up"), onClick: () => navigate("/profile?tab=earnings") },
     credsRow,
   ];
   // Never an ask (owner 2026-10-30: asked once, when hired or at the first payout):

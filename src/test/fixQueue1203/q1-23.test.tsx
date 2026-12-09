@@ -34,6 +34,8 @@ import { esAccount } from "@/lib/i18n/esAccount";
 
 const profileBox = vi.hoisted(() => ({ value: null as { ban_status?: string | null; auto_suspended_until?: string | null } | null }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: profileBox.value }) }));
+// FTU-1658 (Q3-36): the Warnings tab also reads the member's own applications restriction; none here.
+vi.mock("@/lib/applicationsPausedRead", () => ({ fetchMyApplicationsPausedUntil: async () => null }));
 vi.mock("@/lib/declutter/strikes", () => ({
   fetchMyActiveStrikeEnds: vi.fn(async () => []),
   fetchMyActiveStrikes: vi.fn(async () => 0),
@@ -89,7 +91,7 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
       expect(quickActionFor(row, () => null), title).toBeNull();
     }
     // The panel passes the translated label; both languages have it.
-    expect(code("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"))');
+    expect(code("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"), t("notif.view"))');
     expect(enNotifications["notif.seeApplicants"]).toBe("See applicants");
     expect(esNotifications["notif.seeApplicants"]).toBe("Ver solicitantes");
     expect(code("src/components/notificationPanel/quickActions.ts")).not.toContain('includes("auto-cancel")');

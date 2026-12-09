@@ -79,7 +79,7 @@ import NotificationPanel from "./NotificationPanel";
 import { __resetNotificationStore } from "./notificationPanel/notificationStore";
 import { __resetNotificationFeedLoad } from "./notificationPanel/notificationFeed";
 
-const EMPTY_COPY = "Nothing new yet.";
+const EMPTY_COPY = "Nothing here yet.";
 const ERROR_COPY = "Couldn't load notifications.";
 
 const mountAndOpen = async (advanceMs = 900) => {
@@ -188,4 +188,4 @@ describe("NotificationPanel: a failed load renders the error card, never the emp
 // @mutate src/components/NotificationPanel.tsx | if (sessionError) throw sessionError; |
 // And proof the aria-busy pair can fail: drop the attribute and the pending
 // state goes back to looking settled to every waiter.
-// @mutate src/components/NotificationPanelView.tsx | aria-busy="true" | aria-busy={undefined}
+// @mutate src/components/notificationPanel/NotificationListStates.tsx | aria-busy="true" | aria-busy={undefined}

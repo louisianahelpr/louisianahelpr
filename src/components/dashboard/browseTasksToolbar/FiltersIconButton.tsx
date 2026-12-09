@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The Filters square at the end of the desktop tabs row, for a Browse whose filter state is not Jobs'
@@ -19,12 +20,16 @@ export function FiltersIconButton({
   onClick,
   buttonRef,
   plain = false,
+  word,
 }: {
   open: boolean;
   count: number;
   onClick: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
   plain?: boolean;
+  /** V-201 (fix queue 12-03 Q3-19): a visible word beside the sliders ("Filters"), so the icon says what it does. The
+   *  spoken name is in the reader's language too (section.filters / section.filtersActive), so it holds the word. */
+  word?: string;
 }) {
   const on = open || count > 0;
   const look = plain
@@ -37,14 +42,15 @@ export function FiltersIconButton({
       ref={buttonRef}
       type="button"
       variant="ghost"
-      size="iconCompact"
+      size={word ? "sm" : "iconCompact"}
       onClick={onClick}
-      aria-label={count > 0 ? `Filters (${count} active)` : "Filters"}
+      aria-label={count > 0 ? wordInLang("section.filtersActive", `Filters (${count} active)`, { n: count }) : wordInLang("section.filters", "Filters")}
       aria-expanded={open}
       data-filters-plain={plain ? "" : undefined}
-      className={`relative shrink-0 btn-press focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${look}`}
+      className={`relative shrink-0 ${word ? "gap-1.5 px-2" : ""} btn-press focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${look}`}
     >
       <SlidersHorizontal className="w-5 h-5" aria-hidden />
+      {word && <span data-filters-word="" className="font-semibold">{word}</span>}
       {count > 0 && (
         <span data-filters-count="" className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-primary text-primary-foreground text-ds-9 font-bold flex items-center justify-center">
           {count}

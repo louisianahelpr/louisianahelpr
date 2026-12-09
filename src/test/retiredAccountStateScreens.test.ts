@@ -113,9 +113,12 @@ describe("Q193: the pending and denied account screens stay deleted", () => {
     }
     expect(claims.length).toBeGreaterThan(10);
     expect(claims.filter((c) => RETIRED_PATH.test(c))).toEqual([]);
-    // The confirmation link's landing stays unclaimed (its session arrives in
-    // the fragment — see the AASA comment on it).
-    expect(claims).toContain("NOT /signup-pending");
+    // The confirmation link's bare landing stays unclaimed (its session arrives
+    // in the fragment — see the AASA comment on it). FTU-0002: only the
+    // scanner-safe ?token_hash= link is claimed, just above this exclusion.
+    const bare = aasa.applinks.details[0].components.filter((c: { "/": string; "?"?: unknown; exclude?: boolean }) => c["/"] === "/signup-pending" && !c["?"]);
+    expect(bare).toHaveLength(1);
+    expect(bare[0].exclude).toBe(true);
   });
 
   it("the signup email link and both resends land on /signup-pending through one helper", () => {

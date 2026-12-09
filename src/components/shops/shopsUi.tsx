@@ -47,7 +47,7 @@ export function shopCategoryWord(slug: string, english: string): string {
 
 export function categoryLabel(categories: ShopCategory[] | undefined, slug: string): string {
   const found = categories?.find((c) => c.slug === slug);
-  return found ? shopCategoryWord(found.slug, found.label) : shopCategoryWord("other", "Other");
+  return found ? shopCategoryWord(found.slug, found.label) : wordInLang("shb.cat.other", "Other");
 }
 
 /**
@@ -156,6 +156,7 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
    */
   allowOpenOrders?: boolean;
 }) {
+  const { t: tr } = useLanguage(); // SHO-049: the screen reader's loading line in the member's language
   const enabled = useFeature("shops");
   // SHO-006: a switch read that failed (after its retry) is "couldn't check", never "Coming soon".
   const { failed, tryAgain } = useFeatureStatus("shops");
@@ -181,7 +182,7 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
   if (skeleton) return <>{skeleton}</>;
   return (
     <AppPage title={title} backTo={backTo}>
-      <p className="sr-only" role="status">Loading</p>
+      <p className="sr-only" role="status">{tr("shb.loadingMore")}</p>
     </AppPage>
   );
 }

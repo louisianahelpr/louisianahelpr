@@ -115,6 +115,8 @@ export const enJobLines = {
   "jl.petCall": "Call {phone}",
   "jl.petCaringOne": "Pet you're caring for",
   "jl.petCaringMany": "Pets you're caring for ({n})",
+  // FTU-0390 review: the approve clock names the poster's two buttons.
+  "jl.approveLeftV2": "{left} left to tap Approve and release or Something's not right, then Helpr support steps in",
 } as const;
 
 addEnglish(enJobLines);

@@ -7,7 +7,7 @@
  *
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx | Math.round(Number(s.replace(/[$,\s]/g, "")) * 100) | Math.round(Number(s) * 100)
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx |   if (c < 100 \|\| c > SHOP_ITEM_MAX_PRICE_CENTS) | if (false)
- * @mutate src/components/shops/ShopItemEditor.tsx |  Edits to a live item keep it live, unless you change what kind of item it is or its type.</p> |  Changing only the price or stock of a live item keeps it live.</p>
+ * @mutate src/components/shops/ShopItemEditor.tsx |  Edits to a live item keep it live, unless you change what kind of item it is or its type.")}</p> |  Changing only the price or stock of a live item keeps it live.")}</p>
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

@@ -24,6 +24,7 @@ import { inboxItemKey, mixInboxItems, visibleOrderTalks } from "./inboxItems";
 import { RestoreConversationButton } from "./RestoreConversationButton";
 import { SwipeableConversationRow } from "./SwipeableConversationRow";
 import { ConversationRowMenu } from "./ConversationRowMenu";
+import { ConversationRowLongPress } from "./ConversationRowLongPress";
 import { posterJobsWithManyThreads } from "./posterJobsWithManyThreads";
 import { HiddenUnreadBar } from "./HiddenUnreadBar";
 import { pinnedKey } from "@/lib/pinnedConversations";
@@ -57,6 +58,7 @@ export function ConversationListBody({
   sectionEmpty,
   navigate,
   mainEmptyBody,
+  browseDeclutter = false,
   isWebDesktop,
   inboxTab,
   searchQuery,
@@ -82,6 +84,7 @@ export function ConversationListBody({
   toggleSelect,
   handleArchive,
   onDeleteForMe,
+  rowMute,
   handleTogglePin,
   setShowAllConvos,
   hasThreads,
@@ -156,6 +159,12 @@ export function ConversationListBody({
                     <BarkPillButton variant="outline" onClick={() => navigate("/jobs")}>
                       {t("chat.browseJobs")}
                     </BarkPillButton>
+                    {/* FTU-1133: the body names Declutter when it is on, so give it a quiet way there too. */}
+                    {browseDeclutter && (
+                      <Button variant="link" onClick={() => navigate("/declutter")}>
+                        {t("msg.empty.declutter.browse")}
+                      </Button>
+                    )}
                   </div>
                 }
               />
@@ -312,9 +321,9 @@ export function ConversationListBody({
                     and "Switch to All" without a number asks you to go and
                     check whether there is anything over there at all. */}
                 {inboxTab === "pinned"
-                  ? t("msg.nonePinned")
+                  ? (isWebDesktop ? t("msg.nonePinned") : t("msg.nonePinnedPhone"))
                   : inboxTab === "recentlyDeleted"
-                    ? t("msg.noneHidden")
+                    ? (isWebDesktop ? t("msg.noneHidden") : t("msg.noneHiddenPhone"))
                     : inboxTab === "active"
                       /* THE ACTIVE EMPTY STATE, and the one the Active
                          default made common: a user whose jobs have all
@@ -455,7 +464,12 @@ export function ConversationListBody({
                           onDeleteForMe={onDeleteForMe ? () => onDeleteForMe(c) : undefined}
                           onTogglePin={c.otherUserId === null ? undefined : () => handleTogglePin(c)}
                         >
-                          {row}
+                          {isWebDesktop ? row : (
+                            // FTU-0464: a long press on a phone opens Pin / Archive / Delete for me.
+                            <ConversationRowLongPress convo={c} isPinned={pinned} onTogglePin={c.otherUserId === null ? undefined : handleTogglePin} onArchive={handleArchive} onDeleteForMe={onDeleteForMe} mute={c.otherUserId === null ? undefined : rowMute}>
+                              {row}
+                            </ConversationRowLongPress>
+                          )}
                         </SwipeableConversationRow>
                       );
                     }}

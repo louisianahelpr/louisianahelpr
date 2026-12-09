@@ -1,6 +1,7 @@
 import { formatName } from "@/lib/utils";
 import { giftCardHandlingFeeCents } from "@/lib/posterFees";
-import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
+// One "$12.50" formatter that lives in src/lib (libImportsNoPages: shared code never imports components at runtime).
+import { formatCents } from "@/lib/shops/formatCents";
 import { wordInLang } from "@/lib/i18n/inLang";
 import type { GiftCardRow } from "@/pages/profile/giftCards/types";
 

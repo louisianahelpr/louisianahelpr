@@ -29,7 +29,7 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
   /** The public Browse list. */
   onBrowse: () => void;
 }) {
-  // A guest has no profile, so this is 0 for them, exactly as on the card's chip.
+  // FTU-1691: a guest loses the platform setup fee from the take-home, the same figure they see after joining (useJobTakeHomeFeeDollars).
   const facts = guestJobFacts(job, useJobTakeHomeFeeDollars());
   const details = job.description?.trim() ?? "";
   // V-110 (fix queue 1203): the pay is the first thing, big, with how it is paid; the table keeps the other facts.

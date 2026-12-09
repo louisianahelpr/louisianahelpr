@@ -20,11 +20,15 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useAvatarShowsPhoto } from "@/lib/avatarVerdicts";
 import { ListRow } from "@/components/ui/ListRow";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { useStartPicks, type StartPick } from "@/components/tour/startPicks";
 import { ChecklistProgress } from "./ChecklistProgress";
+import { optInToEmails } from "./emailsOptIn";
+import { toast } from "sonner";
+import { report } from "@/lib/errorLogger";
 import { JOB_ALERTS_PATH, SKILLS_FOCUS_PATH, useJobsNearYou } from "./FirstJobHome";
 import { readTourSeen, TOUR_SEEN_EVENT } from "@/components/tour/tourSeen";
 import "@/lib/i18n/enHome";
@@ -35,13 +39,14 @@ import type { MsgKey } from "@/lib/i18n/en";
 // FTU-0095: the saved state lives in getStartedState.ts so Customize can bring a hidden guide back.
 export { getStartedKey } from "./getStartedState";
 
-type GuideStepKey = "tour" | "apply" | "skills" | "post" | "list" | "shop" | "save" | "photo" | "town" | "alerts";
-interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; bought: boolean; photo: boolean; town: boolean; alertsOn: boolean; skills: boolean; tourSeen: boolean }
+type GuideStepKey = "tour" | "apply" | "skills" | "post" | "list" | "shop" | "save" | "photo" | "town" | "alerts" | "emails";
+interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; bought: boolean; photo: boolean; town: boolean; alertsOn: boolean; skills: boolean; tourSeen: boolean; emailsOn: boolean }
 /** Fix queue Q3-05: `tour` puts "Take a quick tour" first (FTU-0106); `shop` adds "Find a deal on Declutter" (FTU-0070),
  *  led with when `fewJobs` (fewer than 3 open jobs) and the member made no start picks. */
-export interface GuideOpts { tour?: boolean; shop?: boolean; fewJobs?: boolean }
+/** FTU-0107 (Q3-41): `emails` adds "Email me jobs and items near me" for a member who never opted in to email. */
+export interface GuideOpts { tour?: boolean; shop?: boolean; fewJobs?: boolean; emails?: boolean }
 /** FTU-0068 / V-084: the plain line under a step, so "apply" (earn), "list" (sell) and "post" (hire) read apart. */
-const SUB: Partial<Record<GuideStepKey, MsgKey>> = { tour: "home.gs.tourSub", apply: "home.gs.applySub", skills: "home.gs.skillsSub", list: "home.gs.listSub", shop: "home.gs.shopSub", post: "home.gs.postSub" };
+const SUB: Partial<Record<GuideStepKey, MsgKey>> = { tour: "home.gs.tourSub", apply: "home.gs.applySub", skills: "home.gs.skillsSub", list: "home.gs.listSub", shop: "home.gs.shopSub", post: "home.gs.postSub", emails: "home.gs.emailsSub" };
 /** The fewest open jobs (statewide read) for jobs to lead Get started; under it the buying step leads (FTU-0070). */
 const FEW_JOBS = 3;
 
@@ -74,6 +79,9 @@ export function guideSteps(picks: StartPick[], declutterOpen: boolean, alertsOff
   // FTU-0073 (audit 12-03): alerts are on by default (20260911201653), so the step is only for a member who turned
   // them off. Listing it for everyone opened the card on a struck-through chore the member never did ("1 of 5").
   if (alertsOff === true && (picks.length === 0 || picks.includes("earn"))) out.push("alerts");
+  // FTU-0107 (fix queue Q3-41): Apple/Google sign-ups never see sign-up's email box, so this is their one way to the
+  // welcome and tips emails (they need profiles.marketing_consent, Q2299).
+  if (opts.emails) out.push("emails");
   // FTU-0106 (fix queue Q3-05): the tour was only behind Help's "Take the tour again"; a new member meets it first here.
   if (opts.tour) out.unshift("tour");
   return out;
@@ -90,6 +98,7 @@ const DONE: Record<GuideStepKey, (f: GuideFacts) => boolean> = {
   photo: (f) => f.photo,
   town: (f) => f.town,
   alerts: (f) => f.alertsOn,
+  emails: (f) => f.emailsOn,
 };
 
 /** The member's real rows behind each tick: head counts only (RLS: a member reads their own). */
@@ -123,7 +132,7 @@ function useFirstJobReadFailed(userId: string | undefined): boolean {
   );
 }
 
-export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoSrc, hasSkills = false, alertsOff, noTown = false, tour = false, shop = false }: {
+export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoSrc, hasSkills = false, alertsOff, noTown = false, tour = false, shop = false, emailsOff = false }: {
   /** FTU-0106: "Take a quick tour" leads the list (Home passes it). */
   tour?: boolean;
   /** FTU-0070: the buying step, ordered by how many open jobs there are (Home passes it). */
@@ -141,6 +150,8 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   alertsOff: boolean | null;
   /** FTU-1692: the profile is read and has no town and no ZIP. */
   noTown?: boolean;
+  /** FTU-0107: the profile is read and marketing_consent is not true. */
+  emailsOff?: boolean;
 }) {
   const navigate = useNavigate();
   const gate = useAgeGate();
@@ -183,7 +194,10 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   const firstJobFailed = useFirstJobReadFailed(userId);
   const photoShows = useAvatarShowsPhoto(photoSrc);
   const alertsKnown = alertsOff !== null || firstJobFailed;
-  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown, { tour, shop, fewJobs }), [picks, declutterOpen, alertsOff, noTown, tour, shop, fewJobs]);
+  // FTU-0107: after the tap the step stays and ticks, even once the refreshed profile says consent is on.
+  const [optedIn, setOptedIn] = useState(false);
+  const emails = emailsOff || optedIn;
+  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown, { tour, shop, fewJobs, emails }), [picks, declutterOpen, alertsOff, noTown, tour, shop, fewJobs, emails]);
   // FTU-0095 (fix queue 12-03): an accidental Hide can be taken back on the spot.
   const [justHid, setJustHid] = useState(false);
 
@@ -210,7 +224,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   }
   // A failed count read draws the checklist anyway, that step not done yet (FTU-0078): never a blank box with no words.
   const read = facts.data ?? { applied: false, posted: false, listed: false, saved: false, bought: false };
-  const f: GuideFacts = { ...read, tourSeen, photo: hasPhoto && (photoSrc === undefined || photoShows), town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills };
+  const f: GuideFacts = { ...read, tourSeen, photo: hasPhoto && (photoSrc === undefined || photoShows), town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills, emailsOn: optedIn || !emailsOff };
   const go: Record<GuideStepKey, () => void> = {
     tour: () => navigate("/home?tour=1"), // TourReplayHost opens the coach marks
     shop: () => navigate("/declutter"),
@@ -222,6 +236,13 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
     photo: () => navigate("/profile?tab=profile"),
     town: () => navigate("/profile?tab=profile"),
     alerts: () => navigate(JOB_ALERTS_PATH), // FTU-0487: opens at the New job alerts row
+    emails: () => {
+      if (optedIn) return;
+      optInToEmails(userId!).then(
+        () => { setOptedIn(true); toast.success(t("home.gs.emailsOn")); },
+        (err: unknown) => { report(err, { tags: { source: "GetStarted.emailsOptIn" } }); toast.error(t("home.gs.emailsFailed")); },
+      );
+    },
   };
   const steps = keys.map((k) => ({ key: k, label: t(`home.gs.${k}`), done: DONE[k](f), go: go[k] }));
   if (steps.every((s) => s.done)) return null;
@@ -265,6 +286,12 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
           </Button>
         }
       />
+      {/* FTU-0071 (Q3-05 review): Home had no way to fees or safety; one small line under the steps while the card shows. */}
+      <p data-get-started-help="" className="mt-2 px-1 text-ds-13 text-muted-foreground">
+        <InlineTextButton data-get-started-fees="" onClick={() => navigate("/fees")} className="text-ds-13">{t("home.gs.fees")}</InlineTextButton>
+        <span aria-hidden> · </span>
+        <InlineTextButton data-get-started-safety="" onClick={() => navigate("/safety")} className="text-ds-13">{t("home.gs.safety")}</InlineTextButton>
+      </p>
     </section>
   );
 }

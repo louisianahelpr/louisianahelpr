@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import InboxButton from "@/components/inbox/InboxButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
-import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
+import { railShowsOn } from "@/lib/desktopNavRoutes";
+import { useNotFoundPathname } from "@/lib/notFoundPath";
 import { registerDesktopTitleSlot } from "@/components/header/PageTitleBar";
 import { DeliveryOnlinePill } from "@/components/declutter/DeliveryOnlinePill";
 import { DESKTOP_BAR_PAD_TOP } from "@/lib/desktopBar";
@@ -52,6 +53,7 @@ const DesktopTopNav = () => {
   const isWebDesktop = useIsWebDesktop();
   useLanguage(); // the menu words follow a language switch
   const location = useLocation();
+  const notFoundPath = useNotFoundPathname(); // V-005: a member's 404 keeps the bar
   const navigate = useNavigate();
   const { user, profile } = useCurrentUser();
   // The fixed OfflineBanner (top 0, 32px) sat OVER this bar at 1440 and clipped the page title: measured offline at
@@ -66,7 +68,7 @@ const DesktopTopNav = () => {
   };
 
   if (!isWebDesktop) return null;
-  if (!isDesktopRailRoute(location.pathname)) return null;
+  if (!railShowsOn(location.pathname, notFoundPath)) return null;
   if (!user) return null;
 
   return (

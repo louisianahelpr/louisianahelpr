@@ -103,6 +103,25 @@ export const enChatParts = {
   // FTU-0383 review: the sheet opens for the poster AND the Helpr, so the sub line fits both. FTU-0552: how fast we answer.
   "cp.sosTalkSubBoth": "Our team reads every message. The other person on the job doesn't see it.",
   "cp.sosReplyPromise": "We usually answer within a few hours.",
+  // FTU-0390 review: the poster's word for a fix they asked for (their button was Something's not right). The Helpr
+  // and admin keep "Revision requested".
+  "cp.chip.revision_requested.poster": "Fix asked",
+  // FTU-1782 (Q5-143): a free claim has no buyer; the giver messages the person picking it up.
+  "cp.ot.msgClaimer": "Message the person picking it up",
+  // FTU-0826 (fix queue Q3-43): the order chat's photo parts, its contact-details line and the Updating pill.
+  "cp.ot.addPhoto": "Add a photo",
+  "cp.ot.photoToSend": "Photo to send",
+  "cp.ot.removePhoto": "Remove photo",
+  "cp.ot.openPhoto": "Open the photo",
+  "cp.ot.photo": "Photo",
+  "cp.ot.photoInChat": "Photo in this chat",
+  "cp.ot.leak": "Keep contact details and payment out of the chat: this message won't send with it.",
+  "cp.ot.leak.phone": "Phone number detected",
+  "cp.ot.leak.email": "Email address detected",
+  "cp.ot.leak.payApp": "Payment app mentioned",
+  "cp.ot.leak.directPay": "Asking to pay outside Helpr",
+  "cp.ot.leak.call": "Asking to call",
+  "cp.ot.updating": "Updating\u2026",
 } as const;
 
 addEnglish(enChatParts);

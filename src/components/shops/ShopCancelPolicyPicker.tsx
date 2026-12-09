@@ -10,12 +10,13 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CANCEL_POLICIES, CANCEL_POLICY_TEXT, fetchCancelPolicy, setCancelPolicy, type CancelPolicy } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { shopWords } from "@/lib/shops/shopWords";
 import ReadyTapCancelPicker from "./ShopReadyTapCancelPicker";
 import { ShopSettingSaved } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
-const policyOptions = () => CANCEL_POLICIES.map((p) => ({ value: p, label: CANCEL_POLICY_TEXT[p].shop.label, sub: CANCEL_POLICY_TEXT[p].shop.hint }));
+const policyOptions = () => CANCEL_POLICIES.map((p) => ({ value: p, label: shopWords(CANCEL_POLICY_TEXT[p].shop.label), sub: shopWords(CANCEL_POLICY_TEXT[p].shop.hint) }));
 
 export default function CancelPolicyPicker({ shopId }: { shopId: string }) {
   const { t } = useLanguage();

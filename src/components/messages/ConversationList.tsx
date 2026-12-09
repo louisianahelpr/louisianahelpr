@@ -54,11 +54,12 @@ export function ConversationList({
   sectionTabs,
   sectionEmpty = null,
   mainEmptyBody = mainInboxEmptyBody(false),
+  browseDeclutter = false,
   orderTalks = null,
   inboxLead = null,
   archivedView = false,
   onArchivedViewChange,
-  onDeleteForMe,
+  onDeleteForMe, rowMute,
 }: ConversationListProps) {
   const {
     navigate, isWebDesktop, searchOnOwnLine, showAllConvos, setShowAllConvos, selectMode, selectedKeys,
@@ -508,6 +509,7 @@ export function ConversationList({
       sectionEmpty={sectionEmpty}
       navigate={navigate}
       mainEmptyBody={mainEmptyBody}
+      browseDeclutter={browseDeclutter}
       isWebDesktop={isWebDesktop}
       inboxTab={inboxTab}
       searchQuery={searchQuery}
@@ -532,7 +534,7 @@ export function ConversationList({
       openConvo={openConvo}
       toggleSelect={toggleSelect}
       handleArchive={handleArchive}
-      onDeleteForMe={onDeleteForMe}
+      onDeleteForMe={onDeleteForMe} rowMute={rowMute}
       handleTogglePin={handleTogglePin}
       setShowAllConvos={setShowAllConvos}
       hasThreads={hasThreads}

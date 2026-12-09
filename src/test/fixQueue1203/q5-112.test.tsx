@@ -200,7 +200,7 @@ describe("Q5-109 Shops notices, settings and account", () => {
 
   it("SHO-491 SHO-499: the Shop updates and Orders rows say what they carry and what is emailed; Shops you follow wears a heart", () => {
     const row = (k: string) => shopsRows.find((r) => r.key === k)!;
-    expect(row("shops_updates").description).toBe("Item and permit checks, items taken down, and Shops strikes.");
+    expect(row("shops_updates").description).toBe("Item and permit checks, items taken down, and Shops strikes (warnings for breaking the rules).");
     expect(row("shops_orders").description).toBe("New orders, accepted and ready orders, handovers, payments, refunds and custom orders. Emails: new orders, accepted, ready, refunds and payouts.");
     expect(enNotifPrefs["np.d.shops_updates"]).toBe(row("shops_updates").description);
     expect(enNotifPrefs["np.d.shops_orders"]).toBe(row("shops_orders").description);

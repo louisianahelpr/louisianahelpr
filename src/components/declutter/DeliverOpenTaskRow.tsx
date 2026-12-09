@@ -5,8 +5,7 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { RouteSuggestions } from "./RouteSuggestions";
-import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt";
-import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
+import { useDeliverPayoutOffer } from "./DeliverPayoutPrompt";
 import { TaskPickupTime } from "./DeclutterPickupWindows";
 import { invalidateTasks } from "./useTaskSteps";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -44,7 +43,8 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
   const { user } = useCurrentUser();
   // Q2416 (owner 2026-10-27): taking a delivery needs no payout account; right after it, a Helpr
   // without one is asked to set it up, the same prompt as a hired Helpr (pay held until then).
-  const hiredPayout = useHiredPayoutPrompt();
+  // FTU-1271: the prompt is the Deliver tab's (DeliverPayoutPromptHost), so it outlives this row.
+  const hiredPayout = useDeliverPayoutOffer();
   // The seller's pickup times as day + time chips (TaskPickupTime, 20261028232930).
   // FTU-0754: a time picked before the ID sheet comes back after it (the web leaves for Stripe and reloads).
   const [restored] = useState(() => readPendingPick(t.task_id));
@@ -87,7 +87,8 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
   return (
     <li className="rounded-2xl border border-border bg-card p-4 space-y-4">
       <div className="space-y-1">
-        <p className="text-ds-12 font-semibold text-primary">{tl("ddw.open.kind")}</p>
+        {/* FTU-1298: every card under "Deliveries you can take" is a Helpr delivery; only a shop's says where it's from. */}
+        {t.source_kind === "shop_delivery" && <p className="text-ds-12 font-semibold text-primary" data-open-task-source="">{tl("ddv.q319.shopOrder")}</p>}
         <p className="text-ds-17 font-bold leading-snug line-clamp-2" title={t.title}>{t.title}</p>
         <p className="text-ds-13 text-muted-foreground">{tl("ddw.open.by", { when: when(t.latest_pickup_at) })}</p>
       </div>
@@ -153,7 +154,7 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
         {showWay ? tl("ddw.open.hideWays") : tl("ddw.open.ways")}
       </Button>
       {showWay && <RouteSuggestions withTaskId={t.task_id} />}
-      {hiredPayout.open && <HiredPayoutSetupDialog open kind="delivery" onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
+      {hiredPayout.dialog}
     </li>
   );
 }

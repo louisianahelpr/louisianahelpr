@@ -35,8 +35,8 @@
 // @mutate src/hooks/useDraftJob.ts |       setDraftLoaded(true);\n    });\n |     });\n
 // @mutate src/components/NotificationPreferences.tsx |   if (!loaded) return <ProfileTabBodyReserve tab="notifications" />;\n |
 // @mutate src/components/profile/EarningsTab.tsx | {view === "earned" && !pageReady && <EarningsPageSkeleton | {view === "earned" && loading && <EarningsPageSkeleton
-// @mutate src/components/profile/EarningsTab.tsx | useArrivalGate(!loading, streakState.settled && !ledgerPending) | useArrivalGate(!loading, true)
-// @mutate src/components/profile/EarningsTab.tsx | streakState.settled && !ledgerPending) | streakState.settled)
+// @mutate src/components/profile/EarningsTab.tsx | useArrivalGate(!loading, streakState.settled && !ledgerPending && salesSettled) | useArrivalGate(!loading, true)
+// @mutate src/components/profile/EarningsTab.tsx | streakState.settled && !ledgerPending && salesSettled) | streakState.settled && salesSettled)
 // @mutate src/components/profile/ReviewsTab.tsx | {!loading && reviewCount > 0 && avgRating != null && ( | {reviewCount > 0 && avgRating != null && (
 // @mutate src/pages/home/Dashboard.tsx |         titleCard={embeddedTitle}\n        // Phone: the loaded page's title card |         titleCard={undefined}\n        // Phone: the loaded page's title card
 // @mutate src/components/ui/skeletons/JobCardSkeleton.tsx | invisible font-sans leading-none tabular-nums text-ds-17 | invisible h-9 w-16
@@ -48,7 +48,7 @@
 // @mutate src/components/GuestBrowseSkeleton.tsx | 0.25rem) + var(--public-nav-h))" }} /> | 1.5rem) + 3rem)" }} />
 // @mutate src/components/dashboard/VirtualizedJobList.tsx | initialRect: { width: 0, height: typeof window === "undefined" ? 800 : window.innerHeight }, |
 // @mutate src/lib/simpleMode.ts | let profileSeniorMode = cachedProfileFlag(); | let profileSeniorMode = false;
-// @mutate src/pages/profile/Profile.tsx | useArrivalGate(!loading, declutterSwitch.settled && shopsSwitch.settled && rentalsSwitch.settled && lateReadsSettled) | useArrivalGate(!loading, true)
+// @mutate src/pages/profile/Profile.tsx | useArrivalGate(!loading, declutterSwitch.settled && shopsSwitch.settled && rentalsSwitch.settled && lateReadsSettled && payoutRow !== "pending") | useArrivalGate(!loading, true)
 // @mutate src/pages/profile/Profile.tsx | const showSkeleton = tab === "landing" ? !landingReady : loading; | const showSkeleton = loading;
 // @mutate src/pages/profile/Profile.tsx |   if (showSkeleton) { |   if (loading) {
 // @mutate src/pages/profile/ProfileLoadingShell.tsx | <div aria-busy="true" className="container mx-auto | <div className="container mx-auto
@@ -271,7 +271,7 @@ describe("each measured page waits in ONE placeholder and lands once (Q169)", ()
     // ledger, whose rows sit inside the payouts list's job cards (Q1177).
     // Stripe-backed parts hold their own slots with their own bones
     // (EarningsTab.figures.test.tsx pins those).
-    expect(read("components/profile/EarningsTab.tsx")).toContain("useArrivalGate(!loading, streakState.settled && !ledgerPending)");
+    expect(read("components/profile/EarningsTab.tsx")).toContain("useArrivalGate(!loading, streakState.settled && !ledgerPending && salesSettled)");
     expect(read("components/profile/ReviewsTab.tsx")).toMatch(/\{!loading && reviewCount > 0 && avgRating != null && \(/);
   });
 

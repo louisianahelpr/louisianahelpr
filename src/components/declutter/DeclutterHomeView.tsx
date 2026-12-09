@@ -24,7 +24,8 @@ import { BoughtWhatNext, ListedWhatNext } from "./whatNextOnDemand";
 import { YourPageLink } from "@/components/profile/YourPageLink";
 import { ManagerWaitingForOkGate } from "./ManagerWaitingForOkGate";
 import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, fetchWatching, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
-import { declutterMineItems } from "./declutterMineItems";
+import { DECLUTTER_MINE_LABELS, DECLUTTER_TAB_CAPTIONS, declutterMineItems } from "./declutterMineItems";
+import { SellingHowSteps } from "./SellingHowSteps";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { useSoldPayouts } from "./useSoldPayouts";
 import { listingNextStep, listingRowLine } from "./listingStatusLine";
@@ -58,6 +59,8 @@ import { sectionByKey } from "@/components/sections/sectionsConfig";
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
 import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
+import { withTabHints } from "./declutterTabRow";
+import { DeclutterMemberIntro } from "./DeclutterMemberIntro";
 import {
   OLD_DECLUTTER_VIEWS,
   oldDeclutterView,
@@ -194,6 +197,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
           action={<><HideSectionCreateFab /><SectionActionPill className="mt-3" onClick={() => navigate(sectionByKey("declutter").add.path)}>{sectionByKey("declutter").add.label}</SectionActionPill></>}>
           {t("decl.sl.emptyBody")}
         </DeclutterEmptyCard>
+        {!returning && <SellingHowSteps />}
         {/* Q2667: a donation that took the last item still shows its receipt (HaulAwayCard, below, is not drawn here). */}
         {haulOn && <DonationReceipts />}
       </section>
@@ -231,6 +235,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
     )}
       {haulOn && !haul.isError && <HaulAwayTooSoonTip rows={haul.data?.rows ?? []} isFree={(id) => freeIds.has(id)} />}
       {/* Polish audit 11-27 #11: the "drop the price?" nudge once above the list, not on every row. */}
+      {!searching && !anySold && <SellingHowSteps />}
       {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} hidden={todoShowsNudge} />}
       {/* Board 26: one card of rows; each row = thumb (the Browse card's photo or category icon), title, ONE status
           line, the price in money ink; the actions sit at the row's right end from sm up (owner 2026-10-28). */}
@@ -524,16 +529,15 @@ function DeclutterMemberHome() {
   // and the photo; under it Browse's category chips, or a list's name and the way back. Buying, Selling and the rest,
   // with their to-do counts, and the settings live in "My Declutter" under the photo; Sell is the floating pill.
   // DESKTOP keeps its row: the tabs, then Browse's search, filters and map, and the gear last (Jobs, owner 2026-10-30).
-  const mine: SectionMineMenu = {
-    title: tr("decl.myDeclutter"),
+  const mine: SectionMineMenu = { title: tr("decl.myDeclutter"),
     // FTU-1058: Saved sits under Buying (it is Buying's last list), only while something is saved.
-    items: declutterMineItems(lists.map((l) => ({ ...l, label: tr(l.labelKey) })), savedCount, (n) => tr("decl.mine.saved", { n })),
+    items: declutterMineItems(lists.map((l) => ({ ...l, label: tr(DECLUTTER_MINE_LABELS[l.value] ?? l.labelKey), caption: tr(DECLUTTER_TAB_CAPTIONS[l.value]) })), savedCount, (n) => tr("decl.mine.saved", { n })),
     settings: { label: DECLUTTER_SETTINGS.label, to: DECLUTTER_SETTINGS.path },
   };
   // The tab row's tabs, on desktop and (F153) on a phone: Selling's to-dos are a dot beside its for-sale count.
   // Design audit 11-17 #24: Buying's to-dos were a rose pill beside Selling's plain number and dot (three styles in one
   // row). Every Declutter to-do is the dot now; a plain muted number is only ever a quiet count.
-  const tabDefs = lists.map((l) => l.value === "selling" || l.value === "buying" ? { ...l, countAsDot: true } : l);
+  const tabDefs = withTabHints(lists.map((l) => ({ ...l, hint: tr(DECLUTTER_TAB_CAPTIONS[l.value]), ...(l.value === "selling" || l.value === "buying" ? { countAsDot: true } : {}) })), tr);
   const chrome = (browse?: DeclutterBrowseHeader): DeclutterChrome => desktop ? {
     tabs: (
       <SectionTabs
@@ -566,7 +570,7 @@ function DeclutterMemberHome() {
   // DEC-391 / FTU-1304: on Free the pill gives something away (Sell's flow with Free on), not "+ Sell".
   const fab = desktop || ownMainButton ? undefined : <SectionCreateFab section="declutter" text={view === "free" ? undefined : t("decl.hv.sell")} add={view === "free" ? { label: t("decl.fv.giveAwayFab"), path: SELL_FREE_PATH } : undefined} round={view === "browse"} />;
   // Browse draws its own section screen, so its header can carry its search, filters, chips, map toggle and count.
-  if (view === "browse") return <Suspense fallback={<DeclutterHomeSkeleton />}><DeclutterBrowse userId={user.id} chrome={chrome} top={<StrikeCount userId={user.id} full={false} pausedOnly />} fab={fab} /></Suspense>;
+  if (view === "browse") return <Suspense fallback={<DeclutterHomeSkeleton />}><DeclutterBrowse userId={user.id} chrome={chrome} top={<><DeclutterMemberIntro /><StrikeCount userId={user.id} full={false} pausedOnly /></>} fab={fab} /></Suspense>;
   // Owner 11-13: Selling's bar is a field over the seller's own listings (desktop: the same field before the gear).
   const sellingBar = view === "selling"
     ? <SectionSearchBar noun="your listings" home="/declutter" value={sellingQ} onChange={setSellingQ} />

@@ -1,5 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { t } from "@/lib/i18n/language"; // FTU-0502
+import "@/lib/i18n/enNotifPrefs";
 
 // One slot = one switch column cell. Renders a skeleton pill while the
 // initial fetch is in flight (instead of an invisible-but-technically-
@@ -31,7 +33,7 @@ export const SwitchSlot = ({
           <Loader2
             className="w-3 h-3 animate-spin absolute -top-1.5 -right-0.5 z-10 pointer-events-none"
             style={{ color: "hsl(var(--olivewood))" }}
-            aria-label="Saving"
+            aria-label={t("np.saving")}
           />
         )}
       </>

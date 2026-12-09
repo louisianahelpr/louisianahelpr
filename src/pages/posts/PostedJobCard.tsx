@@ -432,7 +432,7 @@ function PostedJobCardInner({
               {/* Revision notice */}
               {job.status === "revision_requested" && (
                 <div className="p-2 rounded-ds-sm border space-y-1.5" style={{ background: "hsl(var(--amber-tint) / 0.10)", borderColor: "hsl(var(--amber-tint) / 0.20)" }}>
-                  {/* No heading: the status stripe already reads "Revision requested". This panel carries the NOTE and
+                  {/* No heading: the status stripe already says where the fix stands. This panel carries the NOTE and
                       the deadline. FTU-0388 (audit 12-03): by name, naming only real buttons (Approve and release). */}
                   {job.revision_note && <p className="text-ds-11 text-muted-foreground">{job.revision_note}</p>}
                   {job.revision_completed_at && (

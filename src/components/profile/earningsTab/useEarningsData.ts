@@ -5,7 +5,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import type { PayoutLedgerRow, StripePayoutData } from "./types";
 import { functionInvokeError, unwrap } from "@/lib/supabaseResult";
 import { earnedSalePayoutsKey, fetchMyEarnedSalePayouts, type SalePayout } from "@/lib/declutter/salePayouts";
-import { useSalesBeforeHandover } from "./useSalesBeforeHandover";
+import { readSettled, useSalesBeforeHandover, useSalesBeforeHandoverSettled } from "./useSalesBeforeHandover";
 
 /**
  * One warning per read and failure (B77, 2026-11-01): ProfileTabPanels starts these reads before the tab's chunk
@@ -101,6 +101,11 @@ export function useEarningsData(helperId: string) {
   const sales = useQuery<SalePayout[]>({ queryKey: earnedSalePayoutsKey(helperId), queryFn: () => fetchMyEarnedSalePayouts(helperId), enabled: !!helperId, staleTime: 60_000 });
   // DEC-293: and the paid sales not handed over yet (no payout row until the handover), for Money's top tile.
   const salesBeforeHandover = useSalesBeforeHandover(helperId, sales.data);
+  // Q3-24 review (FTU-1345): both sales reads have answered, so "no sales" is a fact and not a read still in flight;
+  // `salesKnown`: both succeeded. EarningsTab holds its arrival gates on salesSettled.
+  const beforeHandover = useSalesBeforeHandoverSettled(helperId);
+  const salesSettled = !helperId || (readSettled(sales) && beforeHandover.settled);
+  const salesKnown = sales.data !== undefined && beforeHandover.answered;
 
   const refreshing = isFetching && !stripeLoading;
   const handleRefresh = () => {
@@ -117,6 +122,6 @@ export function useEarningsData(helperId: string) {
   return {
     stripeData, stripeLoading, stripeError, ledgerError, ledgerPending: !!helperId && ledgerPending, payoutLedger, refreshing, handleRefresh,
     salePayouts: sales.data, salesError: sales.isError, refetchSales: () => { void sales.refetch(); },
-    salesBeforeHandover,
+    salesBeforeHandover, salesSettled, salesKnown,
   };
 }

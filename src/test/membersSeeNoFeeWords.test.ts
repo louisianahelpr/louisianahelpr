@@ -37,7 +37,7 @@
  * "buyer's fee", "seller's fee", "delivery fee" and "5% + 70¢" (it only knew "% + $"), so most Declutter copy
  * never reached the allowlist. They are fee words now, in every quote form a source holds them in (', ’,
  * &apos; and SQL's ''), and Declutter has no allowlist entry left but three ops-ledger lines.
- * @mutate src/lib/i18n/enOffer.ts | or it goes back up and you get a strike. Not ready? Tap Remove in your cart, no strike. Nothing is charged until you pay. | or it goes back up and you get a strike. Not ready? Tap Remove in your cart, no strike. At checkout you pay the price plus a buyer's fee of 5% + 70¢.
+ * @mutate src/lib/i18n/enOffer.ts | or it goes back up and you get a strike (3 strikes pause Declutter for you). Not ready? Tap Remove in your cart, no strike. Nothing is charged until you pay. | or it goes back up and you get a strike (3 strikes pause Declutter for you). Not ready? Tap Remove in your cart, no strike. At checkout you pay the price plus a buyer's fee of 5% + 70¢.
  * @mutate src/lib/i18n/enDeclSell.ts | Every delivery shows your pay before you take it. | Every delivery shows your pay before you take it: the delivery fee minus 5% + 70¢.
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts | the raise comes back with what you paid for delivery.` | the raise comes back with your delivery fee.`
  * @mutate supabase/migrations/20261027172503_declutter_notices_name_no_fee.sql | $q$'Amount owed'$q$ | $q$'Card fee owed'$q$
@@ -192,6 +192,7 @@ export const MEMBER_FEE_COPY_ALLOWED: Record<string, string> = {
   // jp.adminOverrideRefundNote), which this scan leaves out as admin by path.
   "src/lib/i18n/enJobPoster.ts::The poster is refunded within the hour, with no cancellation fee. The service fee, card fee and any setup fee aren't refunded.": "staff text: admin only (Admin > Jobs, Remove Job on a paid job, jp.adminRemoveRefund); tells the operator what the refund keeps, no member reads it",
   "src/lib/i18n/enJobPoster.ts::Cancel refunds a paid poster within the hour, with no cancellation fee. Don't also use Refund Poster.": "staff text: admin only (Admin > Jobs, Manual Override, jp.adminOverrideRefundNote); no member reads it",
+  "src/lib/i18n/enJobPoster.ts::Nobody marked \"{title}\" done. This approves it for the poster: the ${amount} job price (plus any rush bonus) goes to {name}, less the Helpr fee, and is sent in {days} days. Both sides are told the day. You can't undo this here.": "staff text: admin only (Admin > Jobs, Pay the Helpr on a stuck job, jp.adminPayStuck.body, JOB-563); tells the operator the payout is the job price (plus any rush bonus) less the Helpr's fee, no member reads it",
   "src/pages/profile/Receipts.tsx::Service fee": `${OWNER_1111_RECEIPT_FEE}: the opened Declutter receipt's "Service fee" line, the order's premium_cents (the figure checkout charged)`,
   "src/components/TipCostBreakdown.tsx::Service fee": `${OWNER_1111_TIP_SHEET_FEE}: the tip sheet's "Service fee" row, tipChargeBreakdown's feeCents (the figure create-payment adds to the tip)`,
   "src/components/TipCostBreakdown.tsx::Includes a small Louisiana Helpr service fee.": "owner decision 2026-10-28 (#20, \"Words only\"; F30, lead): the tip's You pay total says it includes a service fee, with no name of a rate and no number",

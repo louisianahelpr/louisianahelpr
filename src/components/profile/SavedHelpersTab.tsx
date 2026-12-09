@@ -8,6 +8,7 @@
 
 import { PopoverPillTrigger } from "@/components/ui/PopoverPillTrigger";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Heart, Search, ArrowUpDown, ListFilter, X } from "lucide-react";
 import {
   Popover,
@@ -413,11 +414,15 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
                 ? wordInLang("sh.saved.emptyBody", "Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.")
                 : skillOnlyMiss ? wordInLang("sh.saved.noneForSkillBody", "Try another skill, or show everyone you saved.") : "Try a different search term — your saved list is intact."
             }
-            // No action on the never-saved state (owner, 2026-09-24: "Remove
-            // post a job from this"). The body already says how a Helpr gets
-            // here; only a search that matches nothing offers a way back.
+            // No Post a job on the never-saved state (owner, 2026-09-24: "Remove
+            // post a job from this"). V-393: a quiet "How hiring works" link instead, so it is not a dead end;
+            // only a search that matches nothing offers a way back.
             action={
-              helpers.length === 0 ? undefined : (
+              helpers.length === 0 ? (
+                <Link to="/help" data-saved-how-hiring="" className="text-ds-13 font-semibold underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
+                  {wordInLang("sh.saved.howHiring", "How hiring works")}
+                </Link>
+              ) : (
                 skillOnlyMiss ? (
                   <BarkPillButton onClick={() => { setCategoryFilter(null); setSearch(""); }}>
                     {wordInLang("sh.saved.showAll", "Show all Helprs")}

@@ -8,6 +8,11 @@
  *
  * Red before (origin/train/ftux-1203 8f979a65f1): every expectation below read the old words.
  *
+ * FTU-1650: every team-strike email carried the whole two-ladder STRIKE_RULE. It now states only the next step on the
+ * team ladder (teamStrikeNextStep). Red before (origin/train/ftux-1203 11a3cff0ee): strikeRule.ts had no next-step
+ * helper and admin-user-actions put STRIKE_RULE in every email callout.
+ *
+ * @mutate supabase/functions/_shared/strikeRule.ts |   if (strikesSoFar === 1) return 'Your next strike from our team is a final warning.' |   if (strikesSoFar === 1) return STRIKE_RULE
  * @mutate src/lib/declutter/listingShare.ts |   return t(it.accepts_offers === false ? "decl.share.postPaidNoOffers" : "decl.share.postPaid", { what, |   return t("decl.share.postPaid", { what,
  */
 import { describe, expect, it } from "vitest";
@@ -16,6 +21,10 @@ import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import { enQuestions } from "@/lib/i18n/enQuestions";
 import { esQuestions } from "@/lib/i18n/esQuestions";
 import { groupPostText } from "@/lib/declutter/listingShare";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { blankComments } from "../helpers/blankNonCode";
+import { STRIKE_RULE, teamStrikeNextStep, strikePushBody, asSentence } from "../../../supabase/functions/_shared/strikeRule";
 
 const URL = "https://louisianahelpr.com/declutter/item/abc";
 const ITEM = { title: "Oak rocking chair", current_price_cents: 8500, area_label: "Delcambre" };
@@ -62,5 +71,37 @@ describe("Q3-44 Declutter words", () => {
       expect(enDeclutter[k].length, k).toBeLessThanOrEqual(18);
       expect(enDeclutter[k], k).not.toMatch(/Helpr|tonight/);
     }
+  });
+});
+
+describe("Q3-44 strike emails (FTU-1650)", () => {
+  it("FTU-1650: the next-step line matches the team ladder the code enforces (1st warning, 2nd final, 3rd and on 7 days)", () => {
+    // The same numbers STRIKE_RULE states for the team ladder.
+    expect(STRIKE_RULE).toContain("the 1st is a warning, the 2nd is a final warning, and the 3rd suspends your account for 7 days");
+    expect(teamStrikeNextStep(0)).toBe("If our team adds a strike, the 1st is a warning.");
+    expect(teamStrikeNextStep(1)).toBe("Your next strike from our team is a final warning.");
+    expect(teamStrikeNextStep(2)).toBe("One more strike from our team pauses your account for 7 days.");
+    expect(teamStrikeNextStep(3)).toBe("Each strike from our team from now on pauses your account for 7 days.");
+    expect(teamStrikeNextStep(5)).toBe(teamStrikeNextStep(3));
+    for (const n of [0, 1, 2, 3]) {
+      expect(teamStrikeNextStep(n)).not.toMatch(/Automatic flags|\u2014/);
+      expect(teamStrikeNextStep(n).length).toBeLessThan(80);
+    }
+    expect(strikePushBody("Spam", 1)).toBe("Spam. This is strike 1 of 3. Tap to see what happens next.");
+    expect(asSentence(" Late again! ")).toBe("Late again!");
+  });
+
+  it("FTU-1650: no team strike email or push carries the two-ladder paragraph; each email callout names the next step", () => {
+    const src = blankComments(readFileSync(resolve(__dirname, "../../../supabase/functions/admin-user-actions/index.ts"), "utf8"));
+    const block = src.slice(src.indexOf("action === 'formal_warning'"), src.indexOf("// ---- Ban review"));
+    expect(block.length).toBeGreaterThan(4000);
+    expect(block).not.toContain("STRIKE_RULE");
+    // No-strike warning, strike 1, strike 2, strike 3+.
+    expect(block.match(/teamStrikeNextStep\(/g) ?? []).toHaveLength(4);
+    expect(block).toContain("teamStrikeNextStep(priorStrikes || 0)");
+    expect(block).toContain("teamStrikeNextStep(1)");
+    expect(block).toContain("teamStrikeNextStep(2)");
+    expect(block).toContain("teamStrikeNextStep(strikeNumber)");
+    expect(block).toContain("link: STRIKE_PUSH_LINK");
   });
 });

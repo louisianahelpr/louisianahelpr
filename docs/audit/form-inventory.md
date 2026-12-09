@@ -34,7 +34,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/admin/AdminAuditLog.tsx` | checkbox/switch/radio×1 |  |  | audit-show-test |
-| `src/components/admin/AdminBanReview.tsx` | textarea×2 |  |  | Ban reason · Dismissal note |
+| `src/components/admin/AdminBanReview.tsx` | textarea×2 |  |  | ban-review-member-reason · Dismissal note |
 | `src/components/admin/AdminCredentialQueue.tsx` | input×2, textarea×1 | checkbox |  | Credential rejection reason · e.g. The photo is blurry · Open credential document |
 | `src/components/admin/adminDisputes/DisputeCard.tsx` | input×1, textarea×4 | range | 500, 1000 | e.g. the job was never paid for · admin-dispute-party · Helpr |
 | `src/components/admin/AdminExceptionQueue.tsx` | input×1, textarea×2 | checkbox |  | Resolution note |
@@ -45,7 +45,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/adminJobs/JobDetailDialog.tsx` | date/calendar×1 |  |  | chargeback-evidence-due · admin-job-party · admin-job-no-cancel |
 | `src/components/admin/adminJobs/RefundJobDialog.tsx` | input×2, textarea×1 | checkbox, number |  | Helpr at fault · Refund amount · Refund reason (optional) · refund-payout-pending |
 | `src/components/admin/adminJobs/RemoveJobDialog.tsx` | textarea×1 |  |  | Reason for cancelling job |
-| `src/components/admin/adminJobs/StatusOverrideDialog.tsx` | textarea×1 |  |  | Reason for status override |
+| `src/components/admin/adminJobs/StatusOverrideDialog.tsx` | textarea×1 |  |  | admin-override-no-reopen · Reason for status override |
 | `src/components/admin/AdminMarketing.tsx` | input×2, textarea×2, select×2 | text, email | 150 | subject · How to write it · plain · html · marketing-preview · Segment · Parish · Pick a parish |
 | `src/components/admin/AdminMessageUserDialog.tsx` | textarea×1 |  |  | Write your message… |
 | `src/components/admin/AdminNotificationLogs.tsx` | input×1, select×3 | text |  | Search notifications · Search by email, subject, or user id · Clear search · Category filter · Category · Status filter · Status · Channel filter |
@@ -67,10 +67,10 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/AdminUserNotes.tsx` | textarea×2, select×2 |  |  | New admin note · Note category · Edit note · Delete note |
 | `src/components/admin/AdminUsers.tsx` | input×1, select×1 | search |  | Name, email, phone, job ID · Clear search · Sort by · admin-user-summaries-failed |
 | `src/components/admin/AdminWishLinks.tsx` | input×1 | text | 500 | Paste our affiliate link (https://…) |
-| `src/components/admin/BanDialog.tsx` | textarea×1, select×1 |  |  | Action type · Reason · Reason note · Ban duration |
+| `src/components/admin/BanDialog.tsx` | textarea×2, select×1 |  |  | Action type · Reason · ban-member-reason · ban-private-note · Only admins see this. · Ban duration |
 | `src/components/admin/credentialQueue/ExpiryField.tsx` | input×1, date/calendar×1 | date |  |  |
 | `src/components/admin/dashboard/DateRangeBar.tsx` | input×1 | number |  | custom-days |
-| `src/components/admin/DeleteUserDialog.tsx` | input×1 | text |  |  |
+| `src/components/admin/DeleteUserDialog.tsx` | input×1, textarea×1 | text | 500 | Reason they |
 | `src/components/admin/EditEmailDialog.tsx` | input×2 | email |  | New email · Confirm new email |
 | `src/components/admin/FormalWarningDialog.tsx` | textarea×1, select×1, checkbox/switch/radio×1 |  |  | Reason category · Note to the member (they |
 | `src/components/admin/helprFault/HelprFaultFields.tsx` | input×2, textarea×1 | radio |  | helpr-fault-kind · Helpr at fault note |
@@ -80,7 +80,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/RestrictApplicationsDialog.tsx` | textarea×1 |  |  | Restriction duration · Restriction reason |
 | `src/components/admin/settings/AbuseLimitsCard.tsx` | input×1 | number |  | No limit |
 | `src/components/admin/settings/AdminUserSearchField.tsx` | input×1 | search |  | Clear search |
-| `src/components/admin/settings/CategorySuggestionsCard.tsx` | input×1 | text | 300 |  |
+| `src/components/admin/settings/CategorySuggestionsCard.tsx` | input×1 | text | 300 | Approved, not added yet |
 | `src/components/admin/settings/DeclutterProblemsCard.tsx` | input×5, textarea×1 | radio, checkbox, text | 1000 |  |
 | `src/components/admin/settings/DeclutterReviewCard.tsx` | input×1, checkbox/switch/radio×1 | text | 500 | dcl-show-test |
 | `src/components/admin/settings/DeclutterShippingClaimsCard.tsx` | input×5, textarea×2 | text | 200, 500 | ship-claims-due · Transfer id or check number · ship-claim-record · Order id · Claim number · Amount the claim paid · Amount paid, like 24.50 · What the claim was for |
@@ -89,7 +89,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/settings/MeetupSpotsCard.tsx` | input×7 | text, checkbox | 60, 80, 200, 300 | East Baton Rouge · BRPD Safe Exchange Zone · 30.4515 · -91.1871 · Lit lot, cameras, open 24 hours |
 | `src/components/admin/settings/MinSupportedBuildCard.tsx` | input×1 | number |  | minBuild |
 | `src/components/admin/settings/RentalsOwnershipCard.tsx` | input×2 | text |  | ID note (required to reject) · takedown-address-match · Note (required to reject) · landlord-review-group |
-| `src/components/admin/settings/ShopItemsReviewCard.tsx` | input×1 | text | 500 |  |
+| `src/components/admin/settings/ShopItemsReviewCard.tsx` | input×1 | text | 500 | shop-item-review-options |
 | `src/components/admin/ShopsPaperworkCard.tsx` | textarea×1 |  | 500 | Loading Shops paperwork · shops-permits-h · admin-shops-permit · shops-sos-h · admin-shops-registration |
 | `src/components/admin/SupportReply.tsx` | textarea×1, checkbox/switch/radio×1 |  |  | Replies sent |
 | `src/components/admin/userDetail/DeclutterAmountsOwed.tsx` | textarea×1 |  | 500 | declutter-amounts-owed · Why you |
@@ -110,9 +110,9 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/DeclutterWantedViews.tsx` | input×2 | text | 60 | wanted-what · wanted-what-problem · wanted-category · wanted-category-problem · wanted-max · wanted-max-fee · wanted-max-problem · wanted-within |
 | `src/components/declutter/DeliverVehicleForm.tsx` | checkbox/switch/radio×3 |  |  |  |
 | `src/components/declutter/DeliveryCantFinish.tsx` | textarea×4 |  | 1000 |  |
-| `src/components/declutter/DeliveryRaisePanel.tsx` | input×1 | text |  | Raise the pay |
-| `src/components/declutter/DeliveryTalk.tsx` | textarea×1 |  | 1000 | Messages |
-| `src/components/declutter/GoOnlineCard.tsx` | checkbox/switch/radio×1 |  |  | Go online for deliveries |
+| `src/components/declutter/DeliveryRaisePanel.tsx` | input×1 | text |  |  |
+| `src/components/declutter/DeliveryTalk.tsx` | textarea×1 |  | 1000 |  |
+| `src/components/declutter/GoOnlineCard.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/declutter/ManagerWaitingForOk.tsx` | textarea×1 |  | 500 | manager-waiting-title · manager-waiting-tax · What to change · manager-waiting |
 | `src/pages/admin/preview/DeclutterPreviewPage.tsx` | select×1 |  |  | Declutter preview controls · declutter-preview-controls-body · Side · Order stage |
 
@@ -128,7 +128,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/DeclutterRefundRequest.tsx` | input×1, textarea×1 | text | 1000 |  |
 | `src/components/declutter/DeclutterRefundReturn.tsx` | input×2, date/calendar×1 | datetime-local, text | 300 |  |
 | `src/components/declutter/DeclutterRefundSellerSide.tsx` | textarea×1 |  | 1000 |  |
-| `src/components/declutter/DeclutterReviewForm.tsx` | textarea×1 |  | 1000 | Quick tags · Shown on their profile |
+| `src/components/declutter/DeclutterReviewForm.tsx` | textarea×1 |  | 1000 |  |
 
 ## /admin/preview/declutter, /declutter/item/:id
 
@@ -333,7 +333,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/pages/info/holidays/HolidayHub.tsx` | input×1 | search |  | Name or town · Close search · Search lights and events · Filters on · Pick a day · holidays-day |
+| `src/pages/info/holidays/HolidayHub.tsx` | input×1 | search |  | Name or town · Close search · Search lights and events · Filters on · Pick a day · Region · holidays-day |
 
 ## /home
 
@@ -382,7 +382,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/pages/posts/EditJobDialog.tsx` | input×3, textarea×3, select×1, checkbox/switch/radio×2, date/calendar×1 | text, date | 500 | Job title · Description · Category · category-applicants-lock-hint · category-tax-lock-hint · Location · edit-week-window · edit-flexible-schedule |
 | `src/pages/posts/postedJobs/applicantsPanel/ApplicantCompare.tsx` | input×1 | checkbox |  |  |
 | `src/pages/posts/postedJobs/applicantsPanel/ApplicantPrivateNote.tsx` | textarea×1 |  |  | e.g. Asked about weekend times |
-| `src/pages/posts/postedJobs/DeclineApplicantSheet.tsx` | textarea×1 |  |  | Decline reason · decline-note |
+| `src/pages/posts/postedJobs/DeclineApplicantSheet.tsx` | textarea×1 |  |  | decline-note |
 
 ## /jobs, /posts, /admin/preview/declutter
 
@@ -409,7 +409,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/pages/auth/Login.tsx` | input×3 | text, email | 6 | login-card-head · mfa-login-code · email · login-email-error · login-password-field · password · login-password-error |
 
-## /login, /signup, /signup-pending, /forgot-password, /jobs, /payment-success, /admin, /admin/sponsors, /messages, /declutter/sell, /quotes, /book/:userId, /u/:handle, /support, /legal, /terms, /privacy, /search, /rules, /help, /gift-guides, /gift-guides/draw-names, /gift-guides/secret-santa/:code/:token, /gift-guides/swipe, /gift-guides/planner, /gift-guides/:slug, /gift-guides/list/:code, *
+## /login, /signup, /signup-pending, /forgot-password, /jobs, /payment-success, /admin, /admin/sponsors, /messages, /declutter/sell, /quotes, /book/:userId, /u/:handle, /support, /legal, /terms, /privacy, /search, /rules, /help, /sms-opt-in, /gift-guides, /gift-guides/draw-names, /gift-guides/secret-santa/:code/:token, /gift-guides/swipe, /gift-guides/planner, /gift-guides/:slug, /gift-guides/list/:code, *
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
@@ -429,7 +429,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/shops/ShopTalk.tsx` | textarea×1 |  | 1000 | shop-messages · Messages |
+| `src/components/shops/ShopTalk.tsx` | textarea×1 |  | 1000 | shop-messages |
 
 ## /post-job
 
@@ -469,7 +469,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/notificationPreferences/constants.tsx` | input×1, date/calendar×1 | time |  |  |
 | `src/components/notificationPreferences/QuietTimeInput.tsx` | input×1, date/calendar×1 | time |  |  |
 | `src/components/notificationPreferences/SmsAlertsCard.tsx` | input×3, checkbox/switch/radio×2 | tel, text | 4 | sms-alerts-card · sms-alerts-loading · 1234 · (225) 555-0123 |
-| `src/components/notificationPreferences/SwitchSlot.tsx` | checkbox/switch/radio×1 |  |  | Saving |
+| `src/components/notificationPreferences/SwitchSlot.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/payouts/PayoutBusinessFields.tsx` | input×1, checkbox/switch/radio×1 | text | 120 | payout-is-business · payout-business-name |
 | `src/components/profile/AccessibilityTab.tsx` | checkbox/switch/radio×1 |  |  | a11y-bigger-text |
 | `src/components/profile/AvailabilityTab.tsx` | checkbox/switch/radio×2 |  |  | availability-who-sees · show-near-you-row · availability-status-failed |
@@ -595,10 +595,10 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/components/shops/ShopEditView.tsx` | input×3, textarea×1, checkbox/switch/radio×1 | text | 60, 2000, 80, 20 | shop-name · shop-category · shop-about · shop-area · shop-parishes · shop-sos · shop-open-next · shop-save-paused |
 | `src/components/shops/ShopFaqsEditor.tsx` | input×1, textarea×1 | text |  | shop-faqs-editor · shop-faqs-heading · shop-faqs-locked · shop-faqs-saved |
-| `src/components/shops/ShopHoursFields.tsx` | input×2, checkbox/switch/radio×1, date/calendar×2 | time |  | shop-hours · shop-hours-day · shop-hours-times · shop-hours-copy |
+| `src/components/shops/ShopHoursFields.tsx` | input×2, checkbox/switch/radio×1, date/calendar×2 | time |  | shop-hours · shop-hours-folded · shop-hours-summary · shop-hours-day · shop-hours-times · shop-hours-copy |
 | `src/components/shops/ShopItemEditor.tsx` | input×4, textarea×1, checkbox/switch/radio×3 | text, number | 80, 2000 | item-editor-title · item-waiting-save-note · item-kind · item-type · item-title · item-title-error · item-description · item-price-per-option |
-| `src/components/shops/ShopItemOptionsEditor.tsx` | input×4, checkbox/switch/radio×1 | text, number | 30 | item-options-title · Size · Small, Medium, Large · Combinations · Made to order |
-| `src/components/shops/ShopItemPreorderEditor.tsx` | input×2, checkbox/switch/radio×2 | number |  | shop-item-preorder · shop-item-preorder-ended · Pick the new date · shop-item-preorder-blocked · Pick the day it will be ready · 20 · Goal date · 30 |
+| `src/components/shops/ShopItemOptionsEditor.tsx` | input×4, checkbox/switch/radio×1 | text, number | 30 | item-options-title |
+| `src/components/shops/ShopItemPreorderEditor.tsx` | input×2, checkbox/switch/radio×2 | number |  | shop-item-preorder · shop-item-preorder-ended · shop-item-preorder-blocked · 20 · 30 · shop-item-preorder-rules |
 | `src/components/shops/ShopOffersFields.tsx` | checkbox/switch/radio×3 |  |  | shop-storefront · shop-selling · shop-selling-off-warning · shop-quotes · custom-orders-need-setup |
 | `src/components/shops/ShopPermitSection.tsx` | input×2, select×1, date/calendar×1 | file, date |  | shop-permit · shop-permit-heading · shop-permit-row · shop-permit-locked |
 | `src/components/shops/ShopPickupAddressSection.tsx` | input×4 | text | 120, 60, 5 | shop-pickup-address · shop-pickup-heading · pickup-address-refused · pickup-line1 · pickup-line2 · pickup-city · pickup-zip · shop-pickup-locked |

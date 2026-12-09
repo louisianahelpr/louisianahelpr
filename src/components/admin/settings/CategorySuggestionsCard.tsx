@@ -68,7 +68,8 @@ function ApprovedItem({ row }: { row: CategorySuggestionRow }) {
   const added = useMutation({
     mutationFn: () => markCategorySuggestionAdded(row.id),
     onSuccess: () => {
-      toast.success("Marked added.");
+      // The row leaves the list; the bare toast() always renders (toast.success is a no-op, src/lib/toastPolicy.ts).
+      toast("Marked added.");
       void qc.invalidateQueries({ queryKey: ["category-suggestions"] });
     },
     onError: (err) => toast.error(suggestionErrorMessage(err)),

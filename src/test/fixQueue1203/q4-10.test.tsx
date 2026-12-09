@@ -12,8 +12,8 @@
  * @mutate src/lib/i18n/enDeclBuy.ts |   "dbuy.cx.statement": " It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.", |   "dbuy.cx.statement": " It shows on your statement in 5-10 business days.",
  * @mutate src/lib/i18n/enDeclBuy.ts |   "dbuy.cx.refunded": "Cancelled. {amount} was refunded.", |   "dbuy.cx.refunded": "Cancelled. {amount} was refunded to your card.",
  * @mutate src/lib/i18n/enDeclBuy.ts | so {amount} is coming back to you the way you paid." | so {amount} is coming back to your card. It shows in 5-10 business days."
- * @mutate src/lib/i18n/enDeclBuy.ts | you paid for delivery is coming back to you the way you paid. | you paid for delivery is coming back to your card.
- * @mutate src/lib/i18n/esDeclPanels.ts | que pagó por la entrega le vuelven por donde pagó. | que pagó por la entrega vuelven a su tarjeta.
+ * @mutate src/lib/i18n/enDeclDeliver.ts | you paid for delivery is coming back to you the way you paid. | you paid for delivery is coming back to your card.
+ * @mutate src/lib/i18n/esDeclDeliver.ts | que pagó por la entrega le vuelven por donde pagó. | que pagó por la entrega vuelven a su tarjeta.
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |      OR public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(o_seller_id) THEN |      THEN
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |                 AND public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(i.seller_id)) THEN |                 AND false) THEN
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |   IF public.is_test_subject(v_uid) IS DISTINCT FROM public.is_test_subject(v_ok.o_seller_id) THEN |   IF false THEN
@@ -34,6 +34,8 @@ import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
 import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
 import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
+import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
+import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 import { enDeclPayout } from "@/lib/i18n/enDeclPayout";
 import { esDeclPayout } from "@/lib/i18n/esDeclPayout";
 import { CreditCard } from "@/pages/profile/giftCards/CreditCard";
@@ -229,10 +231,10 @@ describe("FTU-1155: a refund that went back to a gift balance is never called a 
   });
 
   it("FTU-1155 (second review): the no-Helpr delivery panel says the delivery money comes back the way you paid", () => {
-    expect(enDeclBuy["dnh.body"]).toMatch(/^The \{delivery\} you paid for delivery is coming back to you the way you paid\. /);
-    expect(esDeclPanels["dnh.body"]).toMatch(/^Los \{delivery\} que pagó por la entrega le vuelven por donde pagó\. /);
-    expect(enDeclBuy["dnh.body"]).not.toMatch(/your card/);
-    expect(esDeclPanels["dnh.body"]).not.toMatch(/su tarjeta/);
+    expect(enDeclDeliver["dnh.body"]).toMatch(/^The \{delivery\} you paid for delivery is coming back to you the way you paid\. /);
+    expect(esDeclDeliver["dnh.body"]).toMatch(/^Los \{delivery\} que pagó por la entrega le vuelven por donde pagó\. /);
+    expect(enDeclDeliver["dnh.body"]).not.toMatch(/your card/);
+    expect(esDeclDeliver["dnh.body"]).not.toMatch(/su tarjeta/);
   });
 
   it("FTU-1155: the order card's cancelled step reads the new words", () => {

@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { NativeRadio } from "@/components/ui/NativeRadio";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { saveOrShareFile } from "@/lib/fileExport";
-import { PRINTABLES_WORDS as W, PRINTABLE_PAGES, booksOf, printablesOnPage, printablesRedirect, type DownloadProduct, type OverlayProduct, type PrintablePageKey } from "@/content/printables";
+import { PRINTABLES_WORDS as W } from "@/content/printablesMaker";
+import { PRINTABLE_PAGES, booksOf, printablesOnPage, printablesRedirect, type DownloadProduct, type OverlayProduct, type PrintablePageKey } from "@/content/printables";
 import { FunBody, funHeader } from "../fun/FunPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
@@ -59,7 +60,7 @@ function DownloadCard({ p }: { p: DownloadProduct }) {
             <div className="pr-card-body">
               <h2 className="pr-card-title">{b.title}</h2>
               <div className="pr-card-btns" data-printable-links={b.href}>
-                <Button type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(b.href)} aria-label={`${b.label} the ${b.title.toLowerCase()} (PDF)`} data-printable-download={b.href}>
+                <Button type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(b.href)} aria-label={`${b.label}, ${b.title.toLowerCase()}`} data-printable-download={b.href}>
                   {b.label}{"\u00a0›"}
                 </Button>
               </div>

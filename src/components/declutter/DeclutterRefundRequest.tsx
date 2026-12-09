@@ -53,6 +53,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclRefund";
 import type { MsgKey } from "@/lib/i18n/en";
+import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 /** Audit 1028 part 2, D2-15: the amount is a few digits; a full-width box read as a text field. */
@@ -136,6 +137,11 @@ function DeclutterRefundSettled({ v }: { v: RefundRequestView }) {
 function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; who: string; problemForm: ReactNode }) {
   const refresh = useRefresh(v.order_id);
   const [open, setOpen] = useState(false);
+  // DEC-504 (Q4-34): the review sheet's "Ask for a refund" opens this ask and brings it into view.
+  useAskRefundListener(v.order_id, () => {
+    setOpen(true);
+    window.setTimeout(() => document.querySelector(`[data-refund-ask-for="${v.order_id}"]`)?.scrollIntoView({ block: "center" }), 50);
+  });
   // DEC-258 / FTU-1168: nothing is picked at the start (F387), so a rushed tap never sends the wrong reason.
   const [reason, setReason] = useState<RefundReason | null>(null);
   const [note, setNote] = useState("");
@@ -186,7 +192,7 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
     }
     const id = `dcl-refund-${v.order_id}`;
     return (
-      <fieldset className="space-y-2 rounded-xl border border-border p-3" data-refund-ask="">
+      <fieldset className="space-y-2 rounded-xl border border-border p-3" data-refund-ask="" data-refund-ask-for={v.order_id}>
         <legend className="px-1 text-sm font-semibold">{t("drf.ask")}</legend>
         {/* D2-15: the app's one "pick one reason" list, not browser radios. DEC-258: its question is on screen too
             (the list's own label is for screen readers only), as the problem form shows its own. */}

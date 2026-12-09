@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentTyp
 import { removeShellOncePainted } from "@/components/landing/landingShell";
 import { HOME_SHELL_ID } from "@/components/landing/homeShell";
 import { greetingDate, greetingFor, readGreetingName, saveGreetingName } from "@/lib/homeGreetingShell.mjs";
-import { YourPageLink, publicPageQuery } from "@/components/profile/YourPageLink";
+import { YourPageLink } from "@/components/profile/YourPageLink";
+import { publicPageQuery } from "@/components/profile/publicPageQuery";
+import { useHiddenPageUpTop } from "./useHiddenPageUpTop";
 import { fetchPublicProfile } from "@/lib/profileLink/api";
 import { takeHomeOwnPagePrefetch } from "./homeDashboard/homePrefetchTake";
 import { TourReplayHost } from "@/components/tour/TourReplayHost";
@@ -51,7 +53,7 @@ import "@/lib/i18n/enSections";
 // Loaded the first time it opens, never with Home's first screen (AUD31-60, B61): it brings Sheet and Switch.
 // The Holiday gift guides banner (owner mockup A, 11-18): its own chunk, last in the side column, so nothing moves.
 const GiftGuidesPromo = lazy(() => import("@/components/GiftGuidesPromo"));
-import { giftPromoShows, giveawayStripShows } from "@/components/giftGuidesPromoGate";
+import { giftPromoShows, giveawayLinkShows, giveawayStripShows } from "@/components/giftGuidesPromoGate";
 import { isNativePlatform } from "@/lib/nativeInit";
 // Owner polish 11-20: Recent messages and Your active listings and jobs, under Your sections. Their own chunk, asked
 // only once the page has settled, so they never weigh on Home's first load (/home's critical-path budget).
@@ -156,6 +158,7 @@ function HomeDashboardScreen() {
   // Q2705 (11-15): on a cold load the entry has usually read it already (homePrefetch.ts); that answer is taken once.
   const myHandle = profile?.handle ?? null;
   const myId = user?.id ?? null;
+  const pageHiddenUpTop = useHiddenPageUpTop(myHandle, topSettled);
   useEffect(() => {
     if (!myHandle) return;
     void queryClient.prefetchQuery({
@@ -223,7 +226,7 @@ function HomeDashboardScreen() {
   const hasTown = profileHasTown(profile);
   // Get started (owner 11-14): starts on the new-member block and stays, while steps are left, once the member acts.
   const guide = (fresh: boolean) => (
-    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} photoSrc={profile?.avatar_url ?? null} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} tour shop noTown={!!profile && !hasTown} />
+    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} photoSrc={profile?.avatar_url ?? null} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} tour shop emailsOff={!!profile && profile.marketing_consent !== true} noTown={!!profile && !hasTown} />
   );
   const rest = Math.max(0, todoCount - Math.max(1, listed.length));
   // Owner 2026-11-17 (item 4): a quiet day (nothing needs you, nothing booked) showed "Near you" under Coming up, its
@@ -277,7 +280,7 @@ function HomeDashboardScreen() {
             greeting (phone: the top of the page). Its chunk is lazy; its slot (56px phone, 48px from sm) is held from the first paint while it
             loads, so nothing under it moves. Guard: src/test/homeGiftStripAndSideBox1121.test.tsx. */}
         {giveawayShows && <Suspense fallback={<div aria-hidden data-giveaway-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="home" kind="giveaway" /></Suspense>}
-        {promoShows && <Suspense fallback={<div aria-hidden data-gift-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="home" /></Suspense>}
+        {promoShows && <Suspense fallback={<div aria-hidden data-gift-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="home" giveawayLink={!giveawayShows && giveawayLinkShows(isNativePlatform)} /></Suspense>}
 
         {/* Board 11 (desktop): TWO columns under the greeting from 1280px (below that the left column is
             too narrow for the Coming up table). Left (~60%): Next up, To do, Coming up (a table from
@@ -407,6 +410,7 @@ function HomeDashboardScreen() {
                 anything below the greeting draws), and Get started is not drawn while it shows. */}
             {firstJob && !firstJob.isNew && <PosterFirstJobCard userId={user?.id} />}
             {!welcome && !posterCardShows && guide(false)}
+            {pageHiddenUpTop && profile?.handle && <YourPageLink knownHandle={profile.handle} name={first ?? null} className="xl:hidden" line />}
 
             {holdBelowNextUp && <HeldBlocksSkeleton />}
             {!holdBelowNextUp && <>
@@ -530,7 +534,7 @@ function HomeDashboardScreen() {
                 was held with the blocks below Next up until the activity read answered (8.1 s for an 831-job poster)
                 although its own read had answered at 5.5 s. It is drawn as soon as the handle is known; only the
                 blocks that wait on the activity read are held. Guard: src/test/homeYourPageNotHeld.test.ts. */}
-            {profile?.handle && <YourPageLink knownHandle={profile.handle} name={first ?? null} className="mb-2" line />}
+            {profile?.handle && <YourPageLink knownHandle={profile.handle} name={first ?? null} className={pageHiddenUpTop ? "mb-2 max-xl:hidden" : "mb-2"} line />}
             {!holdBelowNextUp && <>
             <div className="flex items-baseline justify-between px-1">
               {/* Design audit 11-17 #27: the same eyebrow as "Needs you" and "Coming up" (GroupSection). */}

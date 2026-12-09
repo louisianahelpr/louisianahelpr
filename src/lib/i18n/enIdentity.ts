@@ -47,6 +47,13 @@ export const enIdentity = {
   // FTU-0755 (12-7): after our team asks for new photos.
   "idv.retakeTitle": "Retake your ID photos",
   "idv.retakeLead": "Our team couldn't read your last photos{note}. Stripe will ask for a new photo of your ID and a selfie.",
+  // FTU-1443 (12-9): what Stripe said went wrong, and what waiting means.
+  "idv.with_team.wait": "Until it's done you can't head out on a job or send an offer. A fresh check is usually fastest.",
+  "idv.miss.document": "Stripe couldn't read your ID photo.",
+  "idv.miss.expired": "Stripe says the ID you used has expired.",
+  "idv.miss.docType": "Stripe can't check that kind of ID. Try a different one.",
+  "idv.miss.selfieMatch": "Stripe couldn't match your selfie to the ID.",
+  "idv.miss.selfie": "Stripe couldn't use your selfie.",
 } as const;
 
 addEnglish(enIdentity);

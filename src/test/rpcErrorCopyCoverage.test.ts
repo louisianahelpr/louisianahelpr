@@ -121,6 +121,13 @@ const UNREACHABLE: Allowlist = {
     unknown_task_source: { reason: "the task was found by source_kind = 'shop_delivery', which helpr_task_source_event dispatches, so it never falls through to unknown_task_source" },
     delivery_made: { reason: "only the collecting path calls shop_delivery_refund, right after it set the task to 'failed', so shop_delivery_reserved_cents is 0 (no refund row yet, no task picked_up/delivered/confirmed) and delivery_made cannot fire" },
   },
+  // SHO-255 (20261209061500): the buyer's take-back runs shops_confirm_pickup itself, so the same unreachable codes.
+  shops_withdraw_problem: {
+    ...Object.fromEntries(["already_paid_out", "item_not_found", "order_not_paid", "refund_amount_unknown", "refund_payment_unknown"]
+      .map((code) => [code, { reason: SHOP_TASK_NOT_DECLUTTER }])),
+    unknown_task_source: { reason: "shops_confirm_pickup finds the task by source_kind = 'shop_delivery', which helpr_task_source_event dispatches, so it never falls through to unknown_task_source" },
+    delivery_made: { reason: "only the collecting path calls shop_delivery_refund, right after it set the task to 'failed', so shop_delivery_reserved_cents is 0 and delivery_made cannot fire" },
+  },
   // Owner 11-07 (20261107232700): fetchSaveCounts (src/lib/declutter/saveCounts.ts) sends at most PER_READ = 200 ids a
   // call (it chunks), which is exactly the RPC's limit, so its 'invalid_request' (more than 200) cannot come from there.
   declutter_item_save_counts: {
@@ -267,6 +274,11 @@ const UNREACHABLE: Allowlist = {
   },
   get_applicant_category_counts: {
     feature_disabled: { reason: "no message exists at this site: useApplicantCategoryCounts runs only while applicant_proof is on, and any error leaves the proof line out." },
+  },
+  // JOB-454 (20261209043205): a display read behind the chip; it runs only inside the refunds switch provider's on
+  // branch, and any error leaves the chip hidden with no words (never a form the server may then refuse).
+  refund_request_helpr_can_receive: {
+    feature_disabled: { reason: "no message exists at this site: RefundAskChip renders only while refund_requests is on for the poster, and any error leaves the chip hidden." },
   },
   // Dispute settlement RPCs (20260915034822). These codes ARE user-reachable,
   // but their copy is rendered by each caller's own dispute-copy path, not the

@@ -5,6 +5,10 @@ export interface SearchMatch {
   types?: string[];
   ages?: SearchAge[];
   louisiana?: true;
+  /** V-496: leave out picks of these import types. */
+  notTypes?: string[];
+  /** V-496: leave out picks whose name matches. */
+  notWords?: RegExp;
 }
 export interface SearchPage {
   slug: string;

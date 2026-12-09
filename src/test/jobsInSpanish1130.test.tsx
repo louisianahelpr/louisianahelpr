@@ -13,7 +13,7 @@
  * @mutate src/components/sections/BrowseEndCard.tsx |               {wordInLang("jh.end.alerts", "Turn on alerts")} |               Turn on alerts
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyTimeQuestion.tsx |           {wordInLang("jh.ap.yes", "Yes, that works")} |           Yes, that works
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |   const applyLabel = wordInLang("jh.s.applyNow", "Apply now"); |   const applyLabel = "Apply now";
- * @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx |                 value: timeLeftInLang(deadline), |                 value: formatTimeLeft(deadline),
+ * @mutate src/lib/timeLeftInLang.ts |   if (getLang() !== "es" \|\| english === EXPIRED_WORD) return english; |   return english;
  * @mutate src/components/job-card/MineJobFace.tsx |   if (FACE_WORDS[label]) return wordInLang(FACE_WORDS[label], label); |   if (FACE_WORDS[label]) return label;
  * @mutate src/components/job-card/ActivityBucketGroups.tsx | [k, wordInLang(WORKING_GROUP_KEY[k], WORKING_GROUP_LABEL[k])] | [k, WORKING_GROUP_LABEL[k]]
  * @mutate src/components/job-card/embeddedActivity.tsx | [k, wordInLang(`jh.w.${k}`, v)] | [k, v]

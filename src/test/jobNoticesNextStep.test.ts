@@ -20,8 +20,8 @@
  * @mutate supabase/migrations/20261203233936_arrival_notice_says_when_the_poster_must_confirm.sql | NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.' | NEW.title \|\| '"'
  * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql | '". Next: review and pick a Helpr' | '"'
  * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql | AND (job_expires IS NULL OR v_start < job_expires) | AND true
- * @mutate supabase/migrations/20261203210000_q5_154_notice_wording.sql | - interval '2 hours'; | - interval '12 hours';
- * @mutate supabase/migrations/20261203210000_q5_154_notice_wording.sql | THEN ' Next: confirm you''ll be there by ' | THEN ' Get to work! '
+ * @mutate supabase/migrations/20261207154035_helpr_booked_notice_title.sql | - interval '2 hours'; | - interval '12 hours';
+ * @mutate supabase/migrations/20261207154035_helpr_booked_notice_title.sql | THEN ' Next: confirm you''ll be there by ' | THEN ' Get to work! '
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

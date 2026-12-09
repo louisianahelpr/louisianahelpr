@@ -26,8 +26,10 @@ import { RELIABILITY_LADDER_RUNGS, NO_SHOW_LADDER_SENTENCE, CANCELLATION_LADDER_
 // DIFFERENT deadline (dispute_deadline / revision_acceptance_deadline).
 import {
   APPROVAL_WINDOW_HOURS,
+  REVISION_AND_DISPUTE_WINDOW_HOURS,
   STANDARD_PAYOUT_PHRASE,
 } from "../../../../supabase/functions/_shared/escrowTiming";
+import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
 // Budget limits and cancellation percentages are binding money figures. They
 // were restated here as literals ("$10", "25%") while the app enforced
 // `moneyLimits.ts` — exactly the drift that file exists to prevent — so this
@@ -40,29 +42,52 @@ import {
   formatDollarsWhole,
 } from "@/lib/moneyLimits";
 
+/**
+ * FTU-0922/FTU-1533 (first-time audit 12-3): the one timeline Help and the Rules share. It said "request a revision
+ * first → file a dispute → admin decides. Each step has a 72-hour window", which left out the 24-hour approval window
+ * and the Helpr Guarantee after approval. Every number comes from the constant behind its clock. Help's "I'm not happy
+ * with the work" steps (helpCenterContent.ts COMMON_PROBLEMS) tell the same clocks in the same order.
+ * English for every reader, like the rest of the Rules body (Q3-10 review: one card, one language), so the
+ * fd.legal.rulesFixTimeline key is not read here.
+ */
+const FixTimeline = () => {
+  const a = APPROVAL_WINDOW_HOURS;
+  const r = REVISION_AND_DISPUTE_WINDOW_HOURS;
+  const g = GUARANTEE_RULES.claimWindowHours;
+  const b = (n: number) => <strong className="font-semibold">{n} hours</strong>;
+  return (
+    <span data-rules-fix-timeline="">
+      Before you approve: you have {b(a)} after the Helpr marks it done to approve it or ask for a change. Ask for a
+      change and the Helpr has {b(r)} to fix it, then you have {b(r)} to accept the fix or open a dispute. If a dispute
+      isn’t settled, our team decides, and the money stays held until then. After you approve: a one-Helpr job is
+      covered by the Helpr Guarantee for {b(g)}. Tap Not done right on the job page.
+    </span>
+  );
+};
+
+/** The same timeline as one plain string (what the guard compares the page to). */
+export const fixTimelineText = (a: number, r: number, g: number): string =>
+  `Before you approve: you have ${a} hours after the Helpr marks it done to approve it or ask for a change. Ask for a change and the Helpr has ${r} hours to fix it, then you have ${r} hours to accept the fix or open a dispute. If a dispute isn’t settled, our team decides, and the money stays held until then. After you approve: a one-Helpr job is covered by the Helpr Guarantee for ${g} hours. Tap Not done right on the job page.`;
+
 /* ─────────────────────  COMMUNITY RULES  ───────────────────── */
 export const CommunityContent = () => (
   <div className="space-y-3">
     <TldrCard
       items={[
-        // F239 (audit 11-10): the numbers a first-timer scans for are bold; the words are unchanged.
-        <>Cancel free <strong className="font-semibold">24+ hours</strong> ahead. Inside 24h, part of the job goes to the Helpr for their time, and you see the amount before you confirm. A no-show is a final warning, then a 7-day restriction an admin reviews.</>,
-        <>Nothing is paid until the person who posted approves the work. If they haven’t answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it’s marked done, Helpr support steps in.</>,
-        <>If something’s wrong, request a revision first → file a dispute → admin decides. Each step has a <strong className="font-semibold">72-hour</strong> window.</>,
-        // WAS "Three strikes = ban." — false, and the single most consequential
-        // sentence on the page, sitting in the TL;DR a restricted user reads
-        // first. No ladder in the app bans anyone: all four call
-        // `apply_consequence_ladder` with `p_permanent_requires_review => true`
-        // (20260829030000:298,373,466 and 20260831183302), which converts the
-        // 'permanent' effect into a 7-day restriction plus a
-        // `pending_ban_review` violation an admin resolves in
-        // /admin?view=banreview. The rung lists three screens down
-        // (CANCELLATION_LADDER_RUNGS / RELIABILITY_LADDER_RUNGS) already said
-        // so; the TL;DR contradicted them. It survived the ladder guard because
-        // that guard matches "Nth strike" + a consequence on one line, and this
-        // sentence says neither.
-        "Strikes ladder up to a 7-day restriction while an admin reviews. A permanent ban is never automatic. Fraud, harassment, off-platform payments, and identity fraud skip the ladder and go straight to an admin.",
-        "Helprs are independent contractors. Taxes are your responsibility. Stripe issues the 1099-K when federal thresholds are met.",
+        // F239 (audit 11-10): the numbers a first-timer scans for are bold.
+        // V-609 (12-9): plain words, grouped by who the rule is for (no "Inside 24h", "ladder", "off-platform",
+        // "admin"). Same facts as before: free cancel 24+ hours ahead, late fee shown before confirming, no payout
+        // before approval, no-show ladder (NO_SHOW_LADDER_SENTENCE), Stripe sends the 1099-K, no automatic ban.
+        <><strong className="font-semibold">If you hire someone:</strong> Cancel for free up to <strong className="font-semibold">24 hours</strong> before the job starts. After that, part of the price goes to the Helpr for their time, and you see how much before you confirm. The Helpr isn’t paid until you approve the finished work. If you haven’t answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it’s marked done, our team steps in.</>,
+        <><strong className="font-semibold">If you do the work:</strong> You’re your own boss (an independent contractor), not an employee, so taxes are on you. Our payment partner Stripe sends you a 1099-K tax form if you earn enough to need one. Don’t show up for a job and the first report is a final warning. A second one, from a different person, pauses your account for 7 days while our team decides what happens next.</>,
+        <><strong className="font-semibold">If something goes wrong:</strong> <FixTimeline /></>,
+        // WAS "Three strikes = ban." (and later "Strikes ladder up to a 7-day restriction while an admin reviews"):
+        // no ladder in the app bans anyone. All four call `apply_consequence_ladder` with
+        // `p_permanent_requires_review => true` (20260829030000:298,373,466 and 20260831183302), which turns the
+        // 'permanent' step into a 7-day restriction plus a `pending_ban_review` our team resolves in
+        // /admin?view=banreview. The steps three screens down (CANCELLATION_LADDER_RUNGS /
+        // RELIABILITY_LADDER_RUNGS) say the same.
+        <><strong className="font-semibold">For everyone:</strong> Breaking the rules again and again can pause your account for 7 days while our team looks at it. No one is ever banned automatically. Fraud, harassment, paying outside the app, and pretending to be someone else go straight to our team.</>,
       ]}
     />
 

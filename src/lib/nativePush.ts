@@ -238,15 +238,16 @@ async function savePushToken(token: string, platform: "ios" | "android") {
  * a notification that itself carries a ref (e.g. a shared link forwarded via
  * push) keeps the more-specific attribution.
  */
-function appendRef(path: string, ref: string): string {
+export function appendRef(path: string, ref: string): string {
   try {
     // Use a dummy base so URL can parse relative paths.
     const url = new URL(path, "https://x");
     if (!url.searchParams.has("ref")) {
       url.searchParams.set("ref", ref);
     }
-    // Return just path+search (strip the dummy base).
-    return url.pathname + (url.search || "");
+    // Return just path+search+hash (strip the dummy base). DEC-048 (fix queue 1203): keep the hash, so a question
+    // notice's #declutter-questions still scrolls to the question after a push tap.
+    return url.pathname + (url.search || "") + (url.hash || "");
   } catch {
     // Malformed path — return as-is rather than breaking navigation.
     return path;

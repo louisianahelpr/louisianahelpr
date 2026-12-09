@@ -62,6 +62,10 @@
  *                choice): declutter_start_checkout holds the slot and freezes
  *                the rate; the rate is its own "Seller delivery" line.
  *
+ *   remove_line { line_id }  DEC-129: the BUYER removes a cart line whose page
+ *                they left open: the page is closed on Stripe, then
+ *                declutter_remove_cart_item runs AS THE BUYER.
+ *
  * Row 62: no switch check for pay/cancel_sale. Both only finish a sale that was
  * already agreed; starting anything new (offer, Buy, a card, a delivery) needs
  * the switch: delivery_quote checks it here, and declutter_start_checkout
@@ -1271,6 +1275,50 @@ async function cancelSale(body: Record<string, unknown>, user: { id: string }, a
   return json({ strikes });
 }
 
+/**
+ * DEC-129: "Remove" on a cart line whose payment page the buyer opened and then left. declutter_remove_cart_item refuses
+ * (checkout_open) while a page can still be paid, and Stripe keeps a page open 31 minutes after the buyer backs out,
+ * so the line promised "Remove it anytime" stayed stuck. The app calls this only after that refusal: the order's page
+ * is closed on Stripe first, the order is told its page is closed (declutter_checkout_page_closed, service only), and
+ * the remove runs AS THE BUYER under every SQL rule. A page paid meanwhile answers paid; a page Stripe would not close
+ * and that is still open answers try again, and nothing is removed.
+ */
+async function removeLine(body: Record<string, unknown>, user: { id: string }, asBuyer: Db, admin: Db) {
+  const lineId = typeof body.line_id === "string" ? body.line_id : "";
+  if (!UUID_RE.test(lineId)) return json({ error: "item_not_found" }, 404);
+  const { data: line, error: lineErr } = await admin.from("declutter_cart_items")
+    .select("order_id").eq("id", lineId).eq("buyer_id", user.id).maybeSingle();
+  if (lineErr) throw new Error(`cart line read failed: ${lineErr.message}`);
+  if (!line) return json({ error: "item_not_found" }, 404);
+  const orderId = (line as { order_id: string | null }).order_id;
+  if (orderId) {
+    const { data: order, error: orderErr } = await admin.from("declutter_orders")
+      .select("status, stripe_checkout_session_id").eq("id", orderId).maybeSingle();
+    if (orderErr) throw new Error(`order read failed: ${orderErr.message}`);
+    const o = order as { status: string; stripe_checkout_session_id: string | null } | null;
+    const sessionId = o?.status === "awaiting_payment" ? o.stripe_checkout_session_id : null;
+    if (sessionId) {
+      const mode = sessionIdMode(sessionId);
+      if (!mode) return json({ error: TRY_AGAIN }, 503);
+      const stripe = new Stripe(stripeSecretKeyFor(mode), { apiVersion: "2025-08-27.basil" });
+      try {
+        await stripe.checkout.sessions.expire(sessionId);
+      } catch (e) {
+        // Stripe refuses a page that was paid meanwhile or already timed out, and a 5xx throws too: read it again.
+        console.log(JSON.stringify({ event: "declutter_page_expire_refused", session: sessionId, detail: String(e).slice(0, 200) }));
+        const again = await stripe.checkout.sessions.retrieve(sessionId);
+        if (again.status === "complete") return json({ paid: true, order_id: orderId });
+        if (again.status !== "expired") return json({ error: TRY_AGAIN }, 503);
+      }
+      const { error: closeErr } = await admin.rpc("declutter_checkout_page_closed", { p_order_id: orderId, p_session_id: sessionId });
+      if (closeErr) throw new Error(`page closed write failed: ${closeErr.message}`);
+    }
+  }
+  const { data: result, error } = await asBuyer.rpc("declutter_remove_cart_item", { p_line_id: lineId });
+  if (error) return rpcRefusal(error);
+  return json({ result });
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -1307,6 +1355,7 @@ serve(async (req) => {
     if (body.action === "raise_pay") return await raisePay(body, user, asMember, admin);
     if (body.action === "seller_delivery_quote") return await sellerDeliveryQuote(body, user, asMember, admin);
     if (body.action === "delivery_tip") return await deliveryTip(body, user, asMember, admin);
+    if (body.action === "remove_line") return await removeLine(body, user, asMember, admin);
     return json({ error: "invalid_action" }, 400);
   } catch (error) {
     if (error instanceof StripeModeRefused) return stripeModeRefusedResponse(error, corsHeaders);

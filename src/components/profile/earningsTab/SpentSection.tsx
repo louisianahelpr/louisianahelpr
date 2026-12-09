@@ -15,8 +15,11 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 import { moneyNote, moneyShortDate } from "./moneyWords";
 import { giftPurchases } from "@/lib/giftPurchases";
-import { fetchSentGiftCards } from "@/pages/profile/giftCards/giftCardQueries";
 import { GiftPurchasesSpent } from "./GiftPurchasesSpent";
+import { loadModule, untilReload } from "@/lib/loadModule";
+
+// On demand (Q178): a static import of the gift card page's read put its chunk on /profile?tab=earnings' critical path.
+const giftCardReads = () => loadModule(() => import("@/pages/profile/giftCards/giftCardQueries"));
 
 /** When a posted job counts as spent: the poster's confirmation, falling back
  *  to the helper's, then `created_at` for older rows that predate both. */
@@ -75,7 +78,7 @@ export function SpentSection() {
   // A3-112: Declutter purchases count too (purchaseSpend.ts, Receipts' rule). A failed read fails the whole figure.
   const purchases = useQuery({ queryKey: purchasesKey(user?.id ?? ""), queryFn: () => fetchMyPurchases(user!.id), enabled: !!user?.id });
   // FTU-0676 / FTU-1354: gift cards this member bought (the gift card page's read and key). A failed read fails the figure.
-  const sentGifts = useQuery({ queryKey: ["gift-cards-sent", user?.id], queryFn: () => fetchSentGiftCards(user!.id), enabled: !!user?.id });
+  const sentGifts = useQuery({ queryKey: ["gift-cards-sent", user?.id], queryFn: () => giftCardReads().then((m) => (m ? m.fetchSentGiftCards(user!.id) : untilReload())), enabled: !!user?.id });
   const isLoading = spend.isLoading || (!!user?.id && (purchases.isLoading || sentGifts.isLoading));
   const isError = spend.isError || purchases.isError || sentGifts.isError;
   const isFetching = spend.isFetching || purchases.isFetching || sentGifts.isFetching;
@@ -235,8 +238,11 @@ export function SpentSection() {
 
       <div className="rounded-ds-md flex items-start gap-2.5 px-3 py-2.5" style={{ background: "hsl(var(--ivory-sand) / 0.4)" }}>
         <CreditCard className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} />
-        <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          {t("mny.s.cards")}
+        {/* Q3-24 (FTU-0667 / FTU-1355): checkouts save the card and the app has no remove button, so say so and
+            point to Help (the same words as Settings' acct.paymentMethodsBody). */}
+        <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-spent-cards="">
+          {t("mny.s.cardsKept")}{" "}
+          <Link to="/support" className="link-standard tap-44 font-semibold">{t("mny.s.cardsHelp")}</Link>.
         </p>
       </div>
     </section>

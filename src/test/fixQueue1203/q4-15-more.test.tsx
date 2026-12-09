@@ -7,7 +7,7 @@
  * V-188: the profile's bottom bar says who it hires and what the tap does; it is phones only, and from lg up the same
  * button sits (360px, not sticky) inside the masthead card under the bio (placement: userProfileMounts.test.tsx).
  *
- * @mutate supabase/migrations/20261203235910_q4_15_seller_moved_pickup_in_task_view.sql |                  AND e.created_at >= t.accepted_at) END); |                  ) END);
+ * @mutate supabase/migrations/20261209170000_task_view_helpr_rating.sql |                  AND e.created_at >= t.accepted_at) END,\n    -- FTU-1275 | ) END,\n    -- FTU-1275
  * @mutate src/components/declutter/SellerMoveHelprPickup.tsx |   if (movedAlready \|\| started) { |   if (false) {
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | movedAlready={v.seller_moved_pickup} quiet | quiet
  * @mutate src/pages/user/InviteToJobBar.tsx | {name ? t("up.q415.hire", { name }) : t("up.q415.invite")} | {t("up.q415.invite")}
@@ -48,7 +48,7 @@ afterEach(() => vi.clearAllMocks());
 describe("fix queue 12-03 Q4-15 (second pass)", () => {
   it("FTU-0982 / FTU-1208: helpr_task_view gives the seller seller_moved_pickup by the already_moved rule", () => {
     expect(defs.size).toBeGreaterThan(500);
-    expect(defs.get("helpr_task_view")?.file).toBe("20261203235910_q4_15_seller_moved_pickup_in_task_view.sql");
+    expect(defs.get("helpr_task_view")?.file).toBe("20261209170000_task_view_helpr_rating.sql");
     const b = body("helpr_task_view");
     expect(b).toContain("'seller_moved_pickup', CASE WHEN v_role = 'pickup_contact' THEN EXISTS (SELECT 1 FROM public.helpr_task_events e WHERE e.task_id = t.id AND e.task_event = 'pickup_moved' AND e.actor_id = t.pickup_contact_id AND e.created_at >= t.accepted_at) END");
     // The same rule the move itself refuses with already_moved.

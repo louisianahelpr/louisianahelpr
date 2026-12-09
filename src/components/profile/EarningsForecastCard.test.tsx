@@ -180,7 +180,7 @@ describe("EarningsForecastCard", () => {
     });
     expect(screen.getByText(/by Sunday/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/estimate — assumes all 2 scheduled jobs complete/i),
+      screen.getByText(/Estimate, if all 2 scheduled jobs get done\./),
     ).toBeInTheDocument();
     // Progress bar shows because in-progress count > 0.
     expect(screen.getByRole("progressbar")).toBeInTheDocument();

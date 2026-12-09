@@ -14,6 +14,15 @@
  * @mutate src/components/Footer.tsx |               <Link to="/safety" className={FOOTER_LINK}> |               <Link to="/help" className={FOOTER_LINK}>
  * @mutate src/lib/i18n/enPublic.ts |   "fees.helprsSeePay": "Helprs see their pay before they apply.", |   "fees.helprsSeePay": "Helprs see their pay (10% + 70¢ off) before they apply.",
  * @mutate src/pages/info/Safety.tsx |         {idCheckOn && <li className={INFO_CARD_ROW}>{t("safety.idChecked")} | {true && <li className={INFO_CARD_ROW}>{t("safety.idChecked")}
+ *
+ * Owner 12-7 (exec review "Muse", OWNER-DECISIONS.md): H1, /fees keeps the job-fee sentences exactly and adds ONE line
+ * after them, "Full details in our Terms.", with "Terms" linked to /terms in the site's link style (no fee numbers);
+ * H2, /safety says "We don't run background checks or insure jobs. In an emergency, call 911 first." right after the
+ * money-held line. English and Spanish.
+ * @mutate src/pages/info/Fees.tsx | <Link to="/terms" className="link-standard">{t("fees.termsLink")}</Link>. | {t("fees.termsLink")}.
+ * @mutate src/lib/i18n/enPublic.ts |   "fees.termsLead": "Full details in our", |   "fees.termsLead": "See the",
+ * @mutate src/pages/info/Safety.tsx |         <li className={INFO_CARD_ROW} data-safety-not-covered="">{t("safety.notCovered")}</li> |
+ * @mutate src/lib/i18n/esPublic.ts |   "safety.notCovered": "No hacemos verificaciones de antecedentes ni aseguramos los trabajos. En una emergencia, llame primero al 911.", |   "safety.notCovered": "We don't run background checks or insure jobs. In an emergency, call 911 first.",
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -29,6 +38,8 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 }));
 
 import Fees from "@/pages/info/Fees";
+import { enPublic } from "@/lib/i18n/enPublic";
+import { esPublic } from "@/lib/i18n/esPublic";
 import Safety from "@/pages/info/Safety";
 
 const ROOT = resolve(__dirname, "../..");
@@ -41,6 +52,7 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     // pinned by area01LandingGuest1118.test.tsx.
     const bodyEl = container.querySelector("[data-fees-body]")!.cloneNode(true) as HTMLElement;
     bodyEl.querySelector("[data-fees-declutter]")?.remove();
+    bodyEl.querySelector("[data-fees-terms]")?.remove();
     const body = bodyEl.textContent!;
     expect(body).toBe("Posting a job is free.A small one-time setup fee applies to your first paid job.Any service fee is shown before you pay.Helprs see their pay before they apply.");
     expect(body).not.toMatch(/\d|%|¢|\$/);
@@ -49,9 +61,25 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     expect(list.tagName).toBe("UL");
     expect(list.className).toMatch(/\bmax-w-2xl\b/);
     expect(list.className).toMatch(/\brounded-\[20px\] border border-border bg-card\b/);
-    // Four Jobs rows plus Declutter's fee row (design audit areas 11-18 #9).
-    expect(list.querySelectorAll("li").length).toBe(5);
-    expect(list.querySelectorAll("li:not([data-fees-declutter])").length).toBe(4);
+    // Four Jobs rows, the Terms line (owner 12-7) and Declutter's fee row (design audit areas 11-18 #9).
+    expect(list.querySelectorAll("li").length).toBe(6);
+    expect(list.querySelectorAll("li:not([data-fees-declutter]):not([data-fees-terms])").length).toBe(4);
+  });
+
+  it("/fees (owner 12-7, H1): \"Full details in our Terms.\" right after the job-fee sentences, Terms linked, EN and ES", () => {
+    const { container } = render(<MemoryRouter><Fees /></MemoryRouter>);
+    const rows = [...container.querySelectorAll<HTMLElement>("[data-fees-body] li")];
+    expect(rows.length).toBeGreaterThan(4);
+    const terms = container.querySelector<HTMLElement>("[data-fees-terms]")!;
+    expect(terms.textContent).toBe("Full details in our Terms.");
+    // Right after the last job-fee sentence, before Declutter's line.
+    expect(rows.indexOf(terms)).toBe(rows.findIndex((r) => r.textContent === enPublic["fees.helprsSeePay"]) + 1);
+    const links = [...terms.querySelectorAll("a")];
+    expect(links.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([["/terms", "Terms"]]);
+    expect(links[0].className).toMatch(/\blink-standard\b/);
+    expect(terms.textContent).not.toMatch(/\d|%|¢|\$/);
+    expect(`${esPublic["fees.termsLead"]} ${esPublic["fees.termsLink"]}.`).toBe("Todos los detalles están en nuestros Términos.");
+    for (const v of [enPublic["fees.termsLead"], esPublic["fees.termsLead"]]) expect(v).not.toMatch(/[\u2014\u2013]/);
   });
 
   it("/safety: ID check (switch on), money held until you approve, report from any job", () => {
@@ -63,6 +91,11 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     expect(items[0]).toMatch(/^Every member who hires or does jobs is ID checked/);
     expect(items).toContain("Your money is held safely until you approve the work.");
     expect(items).toContain("You can report a problem from any job.");
+    // Owner 12-7 (H2): what Helpr does not cover, right after the money-held line.
+    const nc = "We don't run background checks or insure jobs. In an emergency, call 911 first.";
+    expect(items[items.indexOf("Your money is held safely until you approve the work.") + 1]).toBe(nc);
+    expect(esPublic["safety.notCovered"]).toBe("No hacemos verificaciones de antecedentes ni aseguramos los trabajos. En una emergencia, llame primero al 911.");
+    for (const v of [enPublic["safety.notCovered"], esPublic["safety.notCovered"]]) expect(v).not.toMatch(/[\u2014\u2013]/);
     unmount();
     // With the identity_check switch off, the page never promises an ID check.
     idOn.value = false;

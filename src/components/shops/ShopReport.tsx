@@ -10,18 +10,22 @@ import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
 /** The button under a shop's page. Signed out, it asks the visitor to sign in and brings them back. */
 export function ShopReportShop({ shopId, signedIn = true }: { shopId: string; signedIn?: boolean }) {
   const [open, setOpen] = useState(false);
+  // SHO-511: in the member's language.
+  const { t } = useLanguage();
   if (!signedIn) {
     const back = encodeURIComponent(`/shops/${shopId}`);
     return (
       <p className="pt-2 text-center text-ds-13 text-muted-foreground" data-report-shop="">
-        Something wrong with this shop?{" "}
-        <Link className="link-standard inline-flex min-h-11 items-center px-1 font-semibold" to={`/login?redirect=${back}`}>Sign in to report it</Link>
+        {t("shb.sp.reportAsk")}{" "}
+        <Link className="link-standard inline-flex min-h-11 items-center px-1 font-semibold" to={`/login?redirect=${back}`}>{t("shb.sp.reportSignIn")}</Link>
       </p>
     );
   }
@@ -35,7 +39,7 @@ export function ShopReportShop({ shopId, signedIn = true }: { shopId: string; si
         onClick={() => setOpen(true)}
       >
         <Flag className="h-4 w-4" aria-hidden />
-        Report this shop
+        {t("shb.sp.reportShop")}
       </Button>
       {open && (
         <Suspense fallback={null}>
@@ -49,6 +53,7 @@ export function ShopReportShop({ shopId, signedIn = true }: { shopId: string; si
 /** A small "Report" under one item's card. */
 export function ShopReportItem({ itemId, title }: { itemId: string; title: string }) {
   const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
   return (
     <>
       <Button
@@ -56,12 +61,12 @@ export function ShopReportItem({ itemId, title }: { itemId: string; title: strin
         variant="ghost"
         size="sm"
         className="gap-1 px-1 text-ds-11 font-normal tracking-normal text-muted-foreground [&_svg]:size-3"
-        aria-label={`Report ${title}`}
+        aria-label={t("shb.sp.reportItem", { title })}
         data-report-item=""
         onClick={() => setOpen(true)}
       >
         <Flag className="h-3 w-3" aria-hidden />
-        Report
+        {t("shb.rev.report")}
       </Button>
       {open && (
         <Suspense fallback={null}>

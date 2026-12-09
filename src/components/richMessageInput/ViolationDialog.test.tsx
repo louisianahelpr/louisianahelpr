@@ -113,15 +113,17 @@ describe("ViolationDialog", () => {
     // "call me when you're outside" was the message the report was written
     // about; since Messages audit M3 (2026-10-30) it passes the filter with no
     // contact detail beside it. "dm me when you're outside" is the same shape
-    // and still trips the off-platform rule, so the dialog must explain it.
+    // and passes too since FTU-0461 (12-03). Real off-app talk ("skip the fee")
+    // still trips the off-platform rule, so the dialog must explain it.
     expect(scanned("call me when you're outside")).toHaveLength(0);
-    const violations = scanned("dm me when you're outside");
+    expect(scanned("dm me when you're outside")).toHaveLength(0);
+    const violations = scanned("skip the fee when you're outside");
     expect(violations).toHaveLength(1);
     expect(violations[0].type).toBe("direct_pay");
 
     render(<ViolationDialog violations={violations} onOpenChange={vi.fn()} />);
 
-    expect(screen.getByText(/dm me/i)).toBeInTheDocument();
+    expect(screen.getByText(/skip the fee/i)).toBeInTheDocument();
     expect(screen.getByText(/moving the job off Helpr/i)).toBeInTheDocument();
   });
 

@@ -9,7 +9,7 @@
 --   6. SHO-117 shops_admin_pending_items returns the option lists and combinations with prices.
 --   7. SHO-117 shops_set_item_variants moves submitted_at when a waiting item's options change.
 --   8. SHO-457 a category suggestion's member is told when it is approved or declined; approved ones can be marked
---      added (category_suggestions.added_at, admin_mark_category_suggestion_added) and leave the approved list.
+--      added (category_suggestions.added_at, admin_mark_category_suggestion_added, audited) and leave the approved list.
 -- MONEY: 4 (bounds only; no amount the app sends changes). AUTHZ: 3 widens the download check to admins (service_role
 -- only function; the edge function passes the caller's id), 8 adds an admin-only RPC.
 -- REPLAY-SAFE: CREATE OR REPLACE, DROP FUNCTION IF EXISTS + CREATE, ADD COLUMN IF NOT EXISTS, DROP TRIGGER IF EXISTS.
@@ -1000,8 +1000,7 @@ $fn$;
 
 -- 8. SHO-457: category suggestions. The member hears back either way, and an approved suggestion can be marked added.
 ALTER TABLE public.category_suggestions ADD COLUMN IF NOT EXISTS added_at timestamptz;
-ALTER TABLE public.category_suggestions ADD COLUMN IF NOT EXISTS added_by uuid REFERENCES auth.users(id) ON DELETE SET NULL;
-CREATE INDEX IF NOT EXISTS category_suggestions_added_by_idx ON public.category_suggestions (added_by);
+-- Who marked it added is the admin_audit_log row admin_mark_category_suggestion_added writes; no person column here.
 
 -- admin_review_category_suggestion RESTATED from 20261103055505 (newest CREATE): each member whose suggestion this
 -- decides is told (test accounts skipped, one notice per member).
@@ -1018,6 +1017,7 @@ DECLARE
   v_n    integer;
   v_who  record;  -- NEW (SHO-457)
   v_area text;    -- NEW (SHO-457)
+  v_msg  text;    -- NEW (SHO-457)
 BEGIN
   PERFORM public.require_feature('suggest_category');
   IF v_uid IS NULL OR NOT COALESCE(public.has_role(v_uid, 'admin'::app_role), false) THEN
@@ -1065,11 +1065,17 @@ BEGIN
        AND s.status = v_to AND s.reviewed_by = v_uid AND s.reviewed_at = now()
        AND s.user_id IS NOT NULL AND NOT COALESCE(public.is_test_subject(s.user_id), false)
   LOOP
-    PERFORM public.declutter_notify(v_who.user_id, 'info', 'About your category idea',
-      CASE WHEN p_approve
-        THEN format('Thanks for your idea. We''re adding "%s" to %s categories in an upcoming update.', v_row.suggestion, v_area)
-        ELSE format('Thanks for suggesting "%s". We''re not adding it right now.', v_row.suggestion) END,
-      CASE v_row.suggested_in WHEN 'jobs' THEN '/jobs' WHEN 'declutter' THEN '/declutter' ELSE '/shops' END);
+    v_msg := CASE WHEN p_approve
+      THEN format('Thanks for your idea. We''re adding "%s" to %s categories in an upcoming update.', v_row.suggestion, v_area)
+      ELSE format('Thanks for suggesting "%s". We''re not adding it right now.', v_row.suggestion) END;
+    -- A Declutter idea is filed under the Declutter listings switch by name (declutterNoticeKinds.test.ts); a Jobs or
+    -- Shops idea keeps 'info' and its own screen's link (declutter_notice_type files a /shops link under Shops).
+    IF v_row.suggested_in = 'declutter' THEN
+      PERFORM public.declutter_notify(v_who.user_id, 'declutter_listings', 'About your category idea', v_msg, '/declutter');
+    ELSE
+      PERFORM public.declutter_notify(v_who.user_id, 'info', 'About your category idea', v_msg,
+        CASE v_row.suggested_in WHEN 'jobs' THEN '/jobs' ELSE '/shops' END);
+    END IF;
   END LOOP;
 
   INSERT INTO public.admin_audit_log (admin_id, action, target_type, target_id, details)
@@ -1144,7 +1150,7 @@ BEGIN
     RAISE EXCEPTION 'already_reviewed' USING ERRCODE = '55000';
   END IF;
   UPDATE public.category_suggestions s
-     SET added_at = now(), added_by = v_uid
+     SET added_at = now()
    WHERE s.status = 'approved' AND s.added_at IS NULL
      AND s.suggested_in = v_row.suggested_in AND s.normalized = v_row.normalized;
   GET DIAGNOSTICS v_n = ROW_COUNT;

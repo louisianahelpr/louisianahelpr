@@ -90,4 +90,21 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.sosTalk": "Hablar con el equipo de Louisiana Helpr",
   "cp.sosTalkSubBoth": "Nuestro equipo lee cada mensaje. La otra persona del trabajo no lo ve.",
   "cp.sosReplyPromise": "Por lo general respondemos en unas pocas horas.",
+  "cp.chip.revision_requested.poster": "Arreglo pedido",
+  // FTU-1782 (Q5-143).
+  "cp.ot.msgClaimer": "Escribirle a quien lo recoge",
+  // FTU-0826 (fix queue Q3-43).
+  "cp.ot.addPhoto": "Agregar una foto",
+  "cp.ot.photoToSend": "Foto para enviar",
+  "cp.ot.removePhoto": "Quitar foto",
+  "cp.ot.openPhoto": "Abrir la foto",
+  "cp.ot.photo": "Foto",
+  "cp.ot.photoInChat": "Foto en este chat",
+  "cp.ot.leak": "No ponga datos de contacto ni pagos en el chat: este mensaje no se enviará así.",
+  "cp.ot.leak.phone": "Se detectó un número de teléfono",
+  "cp.ot.leak.email": "Se detectó un correo electrónico",
+  "cp.ot.leak.payApp": "Se mencionó una app de pagos",
+  "cp.ot.leak.directPay": "Pide pagar fuera de Helpr",
+  "cp.ot.leak.call": "Pide llamar",
+  "cp.ot.updating": "Actualizando\u2026",
 };

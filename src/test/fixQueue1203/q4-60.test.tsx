@@ -13,13 +13,16 @@
  * JOB-430: a failed fee transfer was "on its way". Now: waiting on payout setup (with Finish payout setup) when the
  *          payout account is not ready, else delayed; pending says usually within the hour; no row says we'll tell you.
  * JOB-416 / JOB-418 / JOB-423: migration 20261209212000. Backend proof:
- *          src/test/pglite/q460CancelTrackingBackout.pglite.mjs (NEW_MIGRATION=skip red, 9 FAIL; after, ALL PASS).
+ *          src/test/pglite/q460CancelTrackingBackout.pglite.mjs (NEW_MIGRATION=skip red, 9 FAIL; after, ALL PASS). Review
+ *          round: revision_requested and the post-release 'done' write stay allowed (5 FAIL on the first cut). The
+ *          client side (the en-route watch stops when the job leaves the Helpr) is q4-60-tracking.test.tsx.
  *
  * @mutate src/components/cancellationDialog/cancelDialogCopy.ts |       ? wordInLang("jw.cx.feeToName", `Cancel job · ${fee} to ${name}`, { fee, name }) |       ? wordInLang("jw.cx.feeToName", `Cancel · pay ${fee}`, { fee, name })
  * @mutate src/components/CancellationDialog.tsx |     if (cardHeld && !hasHelper) { setQuote(null); setQuoteLoading(false); setQuoteAnswered(true); return; } |
  * @mutate src/components/CancellationDialog.tsx |           {cardHeld && !wasFunded && <CancelCardHeldRow />} |
  * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx |   if (row?.status === "failed") { |   if (row?.status === "failed" && false) {
  * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql |     NEW.helper_on_the_way_at := NULL;\n |
+ * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql |               j.status::text IN ('accepted', 'in_progress', 'revision_requested')\n |               j.status::text IN ('accepted', 'in_progress')\n
  * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql |       DELETE FROM public.notifications o | PERFORM 1; DELETE FROM public.notifications o WHERE false AND
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -169,10 +172,14 @@ describe("Q4-60 server: migration 20261209212000 (PGlite proof q460CancelTrackin
 
   it("JOB-418: tracking writes need a live job and no block; a cancel or a departing Helpr clears the position", () => {
     const sql = blankSqlComments(readFileSync(resolve(MIG, "20261209212000_q4_60_cancel_tracking_backout_rows.sql"), "utf8")).replace(/\s+/g, " ");
-    for (const policy of ['"Helpers can insert tracking"', '"Helpers can update their tracking"']) {
-      const p = sql.slice(sql.indexOf(`CREATE POLICY ${policy}`));
-      expect(p).toContain("AND j.status::text IN ('accepted', 'in_progress') AND NOT public.are_users_blocked(j.customer_id, (SELECT auth.uid()))");
-    }
+    // Review round: revision_requested is a working status, and the tracker's 'done' lands after the release
+    // completed the job (statusUpdate.ts), so both stay writable. A ping on a completed job still fails the check.
+    const live = "AND ( j.status::text IN ('accepted', 'in_progress', 'revision_requested') OR (j.status::text = 'completed' AND job_tracking.status = 'done') ) AND NOT public.are_users_blocked(j.customer_id, (SELECT auth.uid()))";
+    const ins = sql.slice(sql.indexOf('CREATE POLICY "Helpers can insert tracking"'), sql.indexOf('DROP POLICY IF EXISTS "Helpers can update their tracking"'));
+    expect(ins).toContain(`WITH CHECK ( (SELECT auth.uid()) = helper_id AND EXISTS ( SELECT 1 FROM public.jobs j WHERE j.id = job_tracking.job_id AND j.helper_id = (SELECT auth.uid()) ${live}`);
+    const upd = sql.slice(sql.indexOf('CREATE POLICY "Helpers can update their tracking"'), sql.indexOf("END IF; END; $do$;"));
+    expect(upd).toContain("USING ( (SELECT auth.uid()) = helper_id AND EXISTS ( SELECT 1 FROM public.jobs j WHERE j.id = job_tracking.job_id AND j.helper_id = (SELECT auth.uid()) AND j.status::text IN ('accepted', 'in_progress', 'revision_requested', 'completed') AND NOT public.are_users_blocked(j.customer_id, (SELECT auth.uid()))");
+    expect(upd).toContain(`WITH CHECK ( (SELECT auth.uid()) = helper_id AND EXISTS ( SELECT 1 FROM public.jobs j WHERE j.id = job_tracking.job_id AND j.helper_id = (SELECT auth.uid()) ${live}`);
     const clear = body("clear_tracking_position_on_job_exit");
     expect(clear).toContain("IF NEW.status::text = 'cancelled' AND OLD.status::text IS DISTINCT FROM 'cancelled' THEN UPDATE public.job_tracking SET latitude = NULL, longitude = NULL, eta_minutes = NULL WHERE job_id = NEW.id");
     expect(clear).toContain("AND helper_id = OLD.helper_id");

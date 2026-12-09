@@ -59,6 +59,7 @@ const props = (detailJob: Job, onStuckHelprPaid = vi.fn()) => ({
 beforeEach(() => {
   invokeMock.mockReset();
   partyMock.value = false;
+  toastMock.mockReset();
   toastMock.success.mockReset();
   toastMock.error.mockReset();
 });
@@ -92,7 +93,9 @@ describe("Q1-01 JOB-563: Admin > Jobs can pay the Helpr on a stuck job", () => {
       body: { action: "release", jobId: "job-1", forPoster: true, stalled: true },
     }));
     await waitFor(() => expect(onPaid).toHaveBeenCalledWith("job-1"));
-    expect(String(toastMock.success.mock.calls[0]?.[0])).toBe("Paid. Hallie Boudreaux's payout is sent in 3 days. Both sides were told the day.");
+    // The confirmation is shown: bare toast(), not toast.success (which renders nothing, src/lib/toastPolicy.ts).
+    expect(toastMock.success).not.toHaveBeenCalled();
+    expect(String(toastMock.mock.calls[0]?.[0])).toBe("Paid. Hallie Boudreaux's payout is sent in 3 days. Both sides were told the day.");
   });
 
   it("JOB-563: Cancel pays nothing, and a refusal from the server is shown with nothing marked paid", async () => {

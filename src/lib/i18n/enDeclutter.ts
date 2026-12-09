@@ -343,6 +343,22 @@ export const enDeclutter = {
   "decl.item.askShort": "Ask",
   // Fix queue 12-03 Q3-48 FTU-1149 / FTU-1078: Buying's never-bought empty card says how buying works.
   "decl.mv.noneBoughtHow": "Buy from neighbors near you. You pay in the app, then pick it up or have it brought to you. The seller is paid after the handover.",
+  // FTU-1053 (fix queue 1203, Q4-44): on a phone the buy buttons are a bar at the bottom, so this line reads on its own.
+  "decl.item.deliveredAlone": "Want it delivered? A local Helpr can bring it, priced by size:",
+  "decl.item.heldListPrice": "List price ", // DEC-051 (Q4-44): read before the struck list price beside the held offer price
+  "decl.cap.buying": "What you're buying",
+  "decl.cap.selling": "Your listings and offers",
+  "decl.cap.deliver": "Earn money delivering neighbors' items",
+  "decl.cap.wanted": "Ask for something you need",
+  "decl.cap.free": "Free stuff near you",
+  "decl.mine.deliver": "Deliver for pay",
+  "decl.mine.free": "Free near you",
+  "decl.sl.how1": "List it free: photos, a price, and how buyers can get it.",
+  "decl.sl.how2": "A buyer pays in the app. You keep your whole price, and the buyer pays a small fee on top.",
+  "decl.sl.how3": "Hand it over. Your money is sent 24 hours later. You set up payouts at your first sale.",
+  "decl.sl.howTitle": "How selling works",
+  "decl.guestDeliver.signUp": "Sign up to deliver",
+  "decl.guestDeliver.logIn": "Log in",
   // Q4-18 DEC-174: the seller's ended row says a card fee still owed for it.
   "dsl.end.feeDebt": "{amount} for it comes out of your next Declutter payout.",
 } as const;

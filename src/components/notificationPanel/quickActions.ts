@@ -46,12 +46,13 @@ export function quickActionFor<T extends Row>(
   destinationOf: (n: T) => string | null,
   postAgainLabel = "Post again",
   seeApplicantsLabel = "See applicants",
+  viewLabel = "View", // FTU-0502: the panel passes t("notif.view")
 ): QuickAction | null {
   // JOB-409 (audit 12-03): no 'expired' row reaches the poster (see NOT_POSTER_EXPIRED_TITLES), so none of them gets
   // Post again: they go where the row points, or get no pill.
   if (n.type === "expired") {
     const to = destinationOf(n);
-    return to ? { label: "View", href: to } : null;
+    return to ? { label: viewLabel, href: to } : null;
   }
   // JOB-409: the poster's real expiry notice (auto-expire-jobs, type job_updates). Its words say "expired", not
   // "auto-cancel", so it is matched by title and opens the job filled in from its own rebook link (/post-job?rebook=<id>).
@@ -81,11 +82,11 @@ export function quickActionFor<T extends Row>(
     // The Helpr's copy of a poster cancellation (poster_cancel_job + notify_on_job_update both emit it). The
     // recipient does not own the job, so send them to the job instead.
     const to = destinationOf(n);
-    return to ? { label: "View", href: to } : null;
+    return to ? { label: viewLabel, href: to } : null;
   }
   if (n.type === "warning" || n.type === "job_update") {
     const to = destinationOf(n);
-    return to ? { label: "View", href: to } : null;
+    return to ? { label: viewLabel, href: to } : null;
   }
   return null;
 }

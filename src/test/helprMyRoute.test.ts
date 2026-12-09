@@ -15,7 +15,7 @@
  *
  * @mutate supabase/migrations/20261030152601_helpr_route_same_seller_visit.sql |       CONTINUE WHEN v_s->>'kind' = 'dropoff' AND EXISTS ( |       CONTINUE WHEN false AND EXISTS (
  * @mutate supabase/migrations/20261207235500_helpr_route_return_stop.sql |       'address', CASE WHEN p->>'kind' IN ('pickup', 'return') THEN t.pickup_address WHEN v_shown THEN t.dropoff_address END, |       'address', CASE WHEN p->>'kind' IN ('pickup', 'return') THEN t.pickup_address ELSE t.dropoff_address END,
- * @mutate supabase/migrations/20261203235910_q4_15_seller_moved_pickup_in_task_view.sql |   v_drop_shown := v_role = 'helpr' AND v_active |   v_drop_shown := v_active
+ * @mutate supabase/migrations/20261209170000_task_view_helpr_rating.sql |   v_drop_shown := v_role = 'helpr' AND v_active |   v_drop_shown := v_active
  * @mutate supabase/migrations/20261027194235_helpr_my_route.sql |     ELSE p_slot - interval '2 hours' END; |     ELSE p_slot - interval '0 hours' END;
  * @mutate supabase/migrations/20261207235500_helpr_route_return_stop.sql |             WHERE x.helpr_id = v_uid AND x.status IN ('accepted', 'picked_up') |             WHERE x.status IN ('accepted', 'picked_up')
  * @mutate supabase/migrations/20261030152601_helpr_route_same_seller_visit.sql |          > (v_fixed->>'slot')::timestamptz + interval '30 minutes' THEN |          > 'infinity'::timestamptz THEN

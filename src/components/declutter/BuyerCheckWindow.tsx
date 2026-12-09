@@ -8,7 +8,9 @@
  * The order card shows it on a handed-over buyer order when the refund panel is not there (that panel's "Ask for a
  * refund" line already names the deadline) and no problem is open. Once the 24 hours are over it renders nothing.
  */
+import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
 import { fetchMyHandover } from "@/lib/declutter/handover";
 import { checkWindowEnds, orderWhen } from "@/lib/declutter/timeLeft";
 import { ProblemForm } from "./DeclutterProblemForm";
@@ -24,9 +26,12 @@ export function useBuyerCheckWindow(orderId: string, enabled: boolean): string |
 export function BuyerCheckWindow({ orderId }: { orderId: string }) {
   useLanguage();
   const endsAt = useBuyerCheckWindow(orderId, true);
+  const box = useRef<HTMLDivElement>(null);
+  // DEC-504 (Q4-34): the review sheet's "Ask for a refund" brings this block (its "Report a problem") into view.
+  useAskRefundListener(orderId, () => box.current?.scrollIntoView({ block: "center" }));
   if (!endsAt) return null;
   return (
-    <div className="space-y-2 border-t border-border pt-3" data-check-window="">
+    <div ref={box} className="space-y-2 border-t border-border pt-3" data-check-window="">
       <p className="text-sm font-semibold">{t("drf.check.until", { when: orderWhen(endsAt) })}</p>
       <p className="text-ds-12 text-muted-foreground">{t("drf.check.final")}</p>
       <ProblemForm orderId={orderId} side="buyer" stage="handover" />

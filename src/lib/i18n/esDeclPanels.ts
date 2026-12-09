@@ -3,8 +3,9 @@ import type { enDeclPanels } from "./enDeclPanels";
 import type { enSellSummary } from "./enSellSummary";
 import type { enOfferTrade } from "./enOfferTrade";
 import type { enDeclBuy } from "./enDeclBuy";
+import type { enBoughtWhatNext } from "./enBoughtWhatNext";
 
-export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSellSummary | keyof typeof enOfferTrade | keyof typeof enDeclBuy, string> = {
+export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSellSummary | keyof typeof enOfferTrade | keyof typeof enDeclBuy | keyof typeof enBoughtWhatNext, string> = {
   "dp.timeUp": "se acabó el tiempo",
   "dp.daysLeft": "quedan {n} días",
   "dp.hourLeft": "queda 1 hora",
@@ -116,7 +117,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.reservedUnpaid": "Reservado para usted, aún sin pagar. ",
   "dbuy.confirmBy": "Confírmelo antes de {by}. Si no, vuelve a publicarse. Sin falta.",
   "dbuy.heldUntil": "Apartado para usted hasta {by}. ¿No está listo? Quítelo cuando quiera, sin falta.",
-  "dbuy.checkOutBy": "Pague antes de {by}. Si no, recibe una falta y el artículo vuelve a la venta.",
+  "dbuy.checkOutBy": "Pague antes de {by}. Si no, recibe una falta y el artículo vuelve a la venta. 3 faltas pausan comprar y vender hasta que una se borre.",
   "dbuy.bundleHint": " Añada más artículos de este vendedor primero para ahorrar con su descuento por paquete. ",
   "dbuy.seeOther": "Ver sus otros artículos",
   "dbuy.cart.claimed": "Reclamados",
@@ -571,20 +572,14 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.end.struck": "Esto contó como una falta.",
   "dp.dropRuleBuyer": "Cada tarde puede bajar cerca de un {pct}% hasta llegar a un precio que eligió el vendedor.",
   "dso.moveOnce": "Puede pedir una hora nueva una sola vez.",
-  "dnh.title": "Ningún Helpr tomó su entrega.",
-  "dnh.body": "Los {delivery} que pagó por la entrega le vuelven por donde pagó. Ahora reserve una hora para recogerlo en la casa del vendedor antes del {date}, o cancele la venta. Cuando reserve una hora, la venta sigue adelante.",
-  "dnh.noTruck": "¿No tiene camioneta? Reserve un Helpr para moverlo",
-  "dnh.cancelBtn": "Cancelar y recibir {refund}",
-  "dnh.sheetTitle": "¿Cancelar esta venta?",
-  "dnh.sheetConfirm": "Cancelar la venta",
-  "dnh.sheetKeep": "Seguir con la venta",
-  "dnh.sheetBody": "Recibe {refund}: lo que pagó por el artículo, menos el costo de la tarjeta. Los {delivery} que pagó por la entrega ya vienen de vuelta. No recibe ninguna falta. El artículo vuelve a estar a la venta.",
   "sell.detailsOptional": "Detalles (opcional)",
   "dbuy.nx.rebook": "El vendedor dice que usted no llegó a recoger. Puede reservar una nueva hora. Si falta otra vez, la venta se cancela con una falta.",
   "dbuy.nx.rebookFree": "Quien lo regala dice que usted no llegó a recoger. Puede elegir una nueva hora. Si falta otra vez, vuelve a publicarse, recibe una falta y no puede pedir artículos gratis por 30 días.",
   "dbuy.nx.wasThere": "Yo sí fui",
   "pb.words.porch": "El vendedor lo deja en su porche u otro lugar seguro. No hace falta verse.",
   "pb.words.pickup_home": "Usted lo recoge en la puerta del vendedor.",
+  "pb.waysError": "No pudimos cargar cómo puede recibirlo.",
+  "pb.deliveryPriced": "Precio según el tamaño y las millas por carretera.",
   // FTU-0825 (fix queue 12-03 Q3-43)
   "dpd.onWaySent": "El vendedor sabe que va en camino.",
   "dpd.onWay": "Voy en camino",
@@ -677,6 +672,15 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.wn.doorGoDetail": "A la hora que reservó",
   "dbuy.wn.doorBook": "Reserve una hora de recogida",
   "dbuy.wn.doorBookDetail": "En Comprando, entre las horas del vendedor",
+  "dhs.wrongWithIt": "Algo está mal con el artículo",
+  "dhs.gotItFree2": "Toque Lo recibí cuando lo tenga. Si algo está mal, toque primero Algo está mal con el artículo.",
+  "dns.notPutOut": "No lo dejaron afuera",
+  "dbuy.order.pickupDetails": "Detalles de la recogida",
+  "dbuy.order.orderDetails": "Detalles del pedido",
+  "dhs.weLookTap": "Toque Algo está mal con el artículo y lo revisaremos antes de que se le pague a nadie.",
+  "dhs.nothingOnPorch": "¿No hay nada en el porche?",
+  // FTU-1782 (Q5-143).
+  "dpk.w.giver": "Las horas de recogida de quien lo regala",
   "dbuy.end.saleCancelledBack": "Esta venta se canceló. {amount} le vuelve por donde pagó.",
   "dbuy.end.saleCancelledByBack": "El vendedor canceló esta venta. {amount} le vuelve por donde pagó.",
   "dbuy.end.saleCancelledBackStruck": "No llegó a recoger, así que esta venta se canceló. {amount} le vuelve por donde pagó. Esto contó como una falta.",

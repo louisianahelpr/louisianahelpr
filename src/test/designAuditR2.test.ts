@@ -71,7 +71,7 @@ describe("design audit r2 #2: the price field is a big bare number, not a pill",
  * #31 (High): the You page was English in Spanish ("View my public profile", "Your activity", "Money", "Settings",
  * "Talk to a real person", "Log out", "Delete account"). The rows, captions, card and activity tiles now draw t().
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | title={t(ROW_KEY[row.key])}>{t(ROW_KEY[row.key])}</span> | title={row.label}>{row.label}</span>
- * @mutate src/components/profile/profileLanding/YouCard.tsx |           {t("yp.you.publicProfile")}\n |           View my public profile\n
+ * @mutate src/components/profile/profileLanding/YouCard.tsx |           {pageHidden ? t("yp.you.yourProfile") : t("yp.you.publicProfile")}\n |           {pageHidden ? t("yp.you.yourProfile") : "View my public profile"}\n
  */
 describe("design audit r2 #31: the You page follows the member's language", () => {
   it("Spanish: the menu rows, captions and the card's link are Spanish", async () => {

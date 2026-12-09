@@ -10,6 +10,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchSellerCard } from "@/lib/declutter/api";
 import { fetchOrderOtherFirstName, fetchOrderOtherPerson } from "@/lib/declutter/reviews";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclReview";
 
 export function useOrderOtherPerson(orderId: string, userId: string, side: "buyer" | "seller") {
   const other = useQuery({ queryKey: ["declutter", "order-other", orderId], queryFn: () => fetchOrderOtherPerson(orderId, userId) });
@@ -28,6 +30,7 @@ export function useOrderOtherPerson(orderId: string, userId: string, side: "buye
     name: named ? card.data?.name ?? null : null,
     avatarUrl: named ? card.data?.avatarUrl ?? null : null,
     first,
-    who: first ?? (side === "buyer" ? "the seller" : "the buyer"),
+    // DEC-503 (Q4-34): the role in the reader's language.
+    who: first ?? (side === "buyer" ? t("dcr.theSeller") : t("dcr.theBuyer")),
   };
 }

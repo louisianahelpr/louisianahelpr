@@ -31,6 +31,31 @@
       "permanent": true
     },
     {
+      "source": "/jobs/new",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
+      "source": "/jobs/post",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
+      "source": "/job/new",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
+      "source": "/new-job",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
+      "source": "/post-a-job",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
       "source": "/shop-small/:path*",
       "destination": "/gift-guides",
       "permanent": true
@@ -57,12 +82,12 @@
     },
     {
       "source": "/about",
-      "destination": "/",
+      "destination": "/#about",
       "permanent": true
     },
     {
       "source": "/about-us",
-      "destination": "/",
+      "destination": "/#about",
       "permanent": true
     },
     {
@@ -513,6 +538,11 @@
       "source": "/post-job",
       "destination": "/index.html"
     },
+    { "destination": "/index.html", "source": "/jobs/new" },
+    { "destination": "/index.html", "source": "/jobs/post" },
+    { "destination": "/index.html", "source": "/job/new" },
+    { "destination": "/index.html", "source": "/new-job" },
+    { "destination": "/index.html", "source": "/post-a-job" },
     {
       "source": "/jobs",
       "destination": "/index.html"

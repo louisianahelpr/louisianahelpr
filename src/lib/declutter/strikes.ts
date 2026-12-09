@@ -19,6 +19,15 @@ export async function fetchMyActiveStrikeEnds(userId: string): Promise<string[]>
   return (rows ?? []).map((r) => r.expires_at ?? "").sort();
 }
 
+/**
+ * DEC-506 (Q4-34): the day Declutter opens again for a member at 3 or more strikes: when they are back under 3, the
+ * end date at index n-3 of the end dates sorted soonest first (fetchMyActiveStrikeEnds' order). Null under 3.
+ */
+export function declutterReopensOn(endsSoonestFirst: readonly string[]): string | null {
+  const n = endsSoonestFirst.length;
+  return n >= 3 ? endsSoonestFirst[n - 3] || null : null;
+}
+
 /** Active Declutter strikes (rows 7, 16, 17): not removed, not expired. The count of fetchMyActiveStrikeEnds. */
 export async function fetchMyActiveStrikes(userId: string): Promise<number> {
   return (await fetchMyActiveStrikeEnds(userId)).length;

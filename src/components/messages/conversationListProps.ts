@@ -1,3 +1,4 @@
+import type { RowMuteActions } from "./ConversationRowLongPress";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { OrderTalkInbox } from "./DeclutterOrderTalkInbox";
 import type { SectionEmpty } from "./SectionInboxEmpty";
@@ -62,6 +63,8 @@ export interface ConversationListProps {
   sectionEmpty?: SectionEmpty | null;
   /** The All / Unread empty inbox's line (messageSections.mainInboxEmptyBody): names Declutter when it is on. */
   mainEmptyBody?: string;
+  /** FTU-1133: Declutter is on, so the empty All / Unread inbox also offers a quiet Browse Declutter link. */
+  browseDeclutter?: boolean;
   /** F420: the member's Declutter order chats, drawn as rows among the threads (newest first); null/absent = none here. */
   orderTalks?: OrderTalkInbox | null;
   /** S2-016: the member's shop chats, above the threads under All / Unread (SectionEmpty's Lead shape); null = none. */
@@ -72,4 +75,6 @@ export interface ConversationListProps {
   onArchivedViewChange?: (on: boolean) => void;
   /** Opens the "Delete for me" confirm for one thread (the row's ⋯ menu and its swipe action). */
   onDeleteForMe?: (convo: Conversation) => void;
+  /** FTU-0464: the chat header's snooze and unmute, for the phone row's long-press sheet. */
+  rowMute?: RowMuteActions;
 }

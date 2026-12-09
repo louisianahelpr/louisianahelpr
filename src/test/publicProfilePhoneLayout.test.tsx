@@ -107,7 +107,7 @@ describe("/u/<handle> on a phone: compact header, pinned tabs, 3-across grid (ow
     for (const el of [grid, jobs, wanted, reviews]) expect(classes(pane(el)).filter((c) => c.startsWith("lg:hidden") || c === "hidden")).toEqual([]);
   });
 
-  it("the grid is 3 across with 2px gaps and square photos below lg, the price on the photo, the title for screen readers", async () => {
+  it("the grid is 3 across with 2px gaps and square photos below lg, the price and the title on the photo", async () => {
     show();
     const grid = await screen.findByTestId("pp-listings-grid");
     expect(classes(grid)).toEqual(expect.arrayContaining(["grid-cols-3", "gap-0.5", "lg:grid-cols-4", "lg:gap-3"]));
@@ -115,7 +115,10 @@ describe("/u/<handle> on a phone: compact header, pinned tabs, 3-across grid (ow
     expect(classes(first.querySelector("img")?.parentElement)).toContain("aspect-square");
     const text = first.querySelector("[data-pp-tile-text]")!;
     expect(classes(text)).toEqual(expect.arrayContaining(["max-lg:absolute", "max-lg:bottom-0", "max-lg:bg-gradient-to-t"]));
-    expect(classes(within(first as HTMLElement).getByText("Oak dresser"))).toContain("max-lg:sr-only");
+    // Fix queue 1203 V-178 (2026-12-09): the name shows on the photo too, one white line above the price (was screen-reader only).
+    const name = classes(within(first as HTMLElement).getByText("Oak dresser"));
+    expect(name).toEqual(expect.arrayContaining(["max-lg:line-clamp-1", "max-lg:text-white"]));
+    expect(name).not.toContain("max-lg:sr-only");
     expect(classes(first.querySelector("[data-pp-list-price]"))).toContain("max-lg:text-white");
     // Owner 11-27: one price on the tile, fee included; no second line.
     expect(first.textContent).not.toMatch(/incl\. fee/);

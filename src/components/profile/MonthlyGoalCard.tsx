@@ -6,6 +6,9 @@ import { hapticSuccess, hapticLight } from "@/lib/haptics";
 import { formatPrice, formatPriceFloor } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enMoneyPages";
 
 interface MonthlyGoalCardProps {
   /** All completed jobs with their date and net payout */
@@ -81,6 +84,7 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [celebrated, setCelebrated] = useState(false);
+  const { lang, t } = useLanguage(); // FTU-1369: the card in the member's language.
 
   const thisMonthKey = localMonthKey(new Date());
   const monthlyMap = getMonthlyEarnings(completedJobs);
@@ -101,14 +105,14 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
     if (hitGoal && !celebrated && goal != null) {
       setCelebrated(true);
       hapticSuccess();
-      toast.success(`Goal hit — $${formatPriceFloor(thisMonthEarnings)} this month. Nice work.`);
+      toast.success(t("mny.x.gHit", { amount: `$${formatPriceFloor(thisMonthEarnings)}` }));
     }
-  }, [hitGoal, celebrated, goal, thisMonthEarnings]);
+  }, [hitGoal, celebrated, goal, thisMonthEarnings, t]);
 
   const saveGoal = useCallback(() => {
     const val = parseFloat(draft);
     if (isNaN(val) || val <= 0) {
-      toast.error("Enter a positive dollar amount.");
+      toast.error(t("mny.x.gBad"));
       return;
     }
     setGoal(val);
@@ -117,9 +121,9 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
     } catch { /* best-effort */ }
     hapticLight();
     setEditing(false);
-  }, [draft]);
+  }, [draft, t]);
 
-  const monthName = new Date().toLocaleDateString("en-US", { month: "long" });
+  const monthName = new Date().toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long" });
 
   return (
     /* SAME SURFACE as its neighbours (owner: "August background should match
@@ -170,7 +174,7 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
                     color: "hsl(var(--heritage-gold))",
                   }}
                 >
-                  <Flame className="w-3 h-3" /> {streak}mo
+                  <Flame className="w-3 h-3" /> {t("mny.x.gStreak", { n: streak })}
                 </span>
               )}
             </div>
@@ -184,7 +188,7 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
             }}
             className="p-1 rounded-full"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-            aria-label="Edit monthly goal"
+            aria-label={t("mny.x.gEdit")}
           >
             <Pencil className="w-3.5 h-3.5" />
           </button>
@@ -209,21 +213,21 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
                 if (e.key === "Escape") setEditing(false);
               }}
               autoFocus
-              aria-label="Monthly earnings goal in dollars"
+              aria-label={t("mny.x.gInput")}
               className="w-full pl-6"
             />
           </div>
           <button
             onClick={saveGoal}
             className="p-1.5 rounded-full bg-foreground/5 hover:bg-foreground/10"
-            aria-label="Save goal"
+            aria-label={t("mny.x.gSave")}
           >
             <Check className="w-4 h-4" style={{ color: "hsl(var(--sage))" }} />
           </button>
           <button
             onClick={() => setEditing(false)}
             className="p-1.5 ctl-exit bg-foreground/5 hover:bg-foreground/10"
-            aria-label="Cancel"
+            aria-label={t("mny.ps.cancel")}
           >
             <X className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -246,7 +250,7 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
             <span className="text-ds-12 text-muted-foreground">
               {/* The GOAL keeps ordinary rounding — it is a target the helpr
                   typed, not money owed to them. Only the earned figure floors. */}
-              of ${formatPrice(goal)} goal
+              {t("mny.x.gOf", { amount: `$${formatPrice(goal)}` })}
             </span>
           </div>
 
@@ -271,8 +275,8 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
               /* "over" is surplus TAKE-HOME, so it floors like the headline.
                  "to go" is the distance left to earn — not a payout — and
                  keeps ordinary rounding. */
-              ? `Goal reached! ${formatCents(Math.floor((thisMonthEarnings - goal) * 100 + 1e-6))} over`
-              : `${formatCents(Math.round((goal - thisMonthEarnings) * 100))} to go`}
+              ? wordInLang("mny.x.gOver", `Goal reached! ${formatCents(Math.floor((thisMonthEarnings - goal) * 100 + 1e-6))} over`, { amount: formatCents(Math.floor((thisMonthEarnings - goal) * 100 + 1e-6)) })
+              : wordInLang("mny.x.gToGo", `${formatCents(Math.round((goal - thisMonthEarnings) * 100))} to go`, { amount: formatCents(Math.round((goal - thisMonthEarnings) * 100)) })}
           </p>
         </div>
       ) : (
@@ -286,7 +290,7 @@ export function MonthlyGoalCard({ completedJobs, thisMonthDollars }: MonthlyGoal
             setEditing(true);
           }}
         >
-          <Target className="w-3.5 h-3.5 mr-1.5" /> Set a monthly earnings goal
+          <Target className="w-3.5 h-3.5 mr-1.5" /> {t("mny.x.gSet")}
         </Button>
       )}
     </div>

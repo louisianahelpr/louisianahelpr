@@ -12,7 +12,7 @@
  *   mounts only once its skeleton lifts (the section switches, ~1 s after the profile row), so the page starts the
  *   card's read as soon as the profile names the handle, as Home does.
  *
- * @mutate src/pages/home/HomeDashboard.tsx |             {profile?.handle && <YourPageLink knownHandle={profile.handle} name={first ?? null} className="mb-2" line />}\n            {!holdBelowNextUp && <>\n |             {!holdBelowNextUp && <>\n            {profile?.handle && <YourPageLink knownHandle={profile.handle} name={first ?? null} className="mb-2" line />}\n
+ * @mutate src/pages/home/HomeDashboard.tsx |             {profile?.handle && <YourPageLink knownHandle={profile.handle} name={first ?? null} className={pageHiddenUpTop ? "mb-2 max-xl:hidden" : "mb-2"} line />}\n            {!holdBelowNextUp && <>\n |             {!holdBelowNextUp && <>\n            {profile?.handle && <YourPageLink knownHandle={profile.handle} name={first ?? null} className={pageHiddenUpTop ? "mb-2 max-xl:hidden" : "mb-2"} line />}\n
  * @mutate src/pages/profile/useProfileEarlyReads.ts |     if (myHandle) void queryClient.prefetchQuery(publicPageQuery(myHandle)); |
  * @mutate src/pages/profile/Profile.tsx |   useProfileEarlyReads(myHandle, tab, userId); |
  * @mutate src/components/profile/ProfileLanding.tsx | <YourPageLink name={displayName?.trim().split(/\s+/)[0] ?? null} knownHandle={profile?.handle} /> | <YourPageLink name={displayName?.trim().split(/\s+/)[0] ?? null} />
@@ -38,7 +38,8 @@ describe("the Your page card is never held behind the activity read (home and /p
 
   it("Home draws the card in the side column ahead of, and outside, the held blocks", () => {
     const side = home.indexOf("<section data-home-side");
-    const card = home.indexOf("<YourPageLink knownHandle={profile.handle}");
+    // From the side column's start: V-007 (Q3-04) also draws a hidden-page notice under Needs you on a phone.
+    const card = home.indexOf("<YourPageLink knownHandle={profile.handle}", side);
     expect(side).toBeGreaterThan(-1);
     expect(card).toBeGreaterThan(side);
     // The side column itself is not gated on the hold, and nothing between its start and the card is.

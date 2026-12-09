@@ -9,7 +9,7 @@ import { fetchMyBookings } from "@/lib/declutter/handover";
 import { usePaySettling } from "./DeclutterPaySettling";
 import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
-import "@/lib/i18n/enDeclBuy";
+import "@/lib/i18n/enBoughtWhatNext";
 import { useMyPaidCents } from "./useMyPaidCents";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

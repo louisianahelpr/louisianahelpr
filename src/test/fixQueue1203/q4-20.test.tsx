@@ -10,7 +10,7 @@
  * @mutate src/components/admin/adminRailBadges.ts |   if (id === "shops" && (openQueues.shops ?? 0) > 0) return openQueues.shops; |
  * @mutate supabase/migrations/20261206202741_shops_my_strikes_notes_and_strike_links.sql |        AND k.removed_at IS NULL AND k.expires_at > now()) THEN |        AND false) THEN
  * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |       'A shop sent a permit for you to check.', '/admin?view=shops'); |       'A shop sent a permit for you to check.', '/admin');
- * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |        WHERE r.status IN ('pending', 'failed', 'held_for_review') |        WHERE r.status <> 'succeeded'
+ * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |        WHERE r.status IN ('pending', 'failed', 'held_for_review') |        WHERE r.status <> 'succeeded'
  * @mutate src/components/admin/adminShopsOrdersWords.ts |   if (p.problem_source === "no_confirm_60d") return { lead: "Opened by the app: nobody confirmed this order for 60 days.", quote: null }; |   if (p.problem_source === "no_confirm_60d") return { lead: "", quote: p.problem_note };
  * @mutate src/components/admin/settings/ShopItemsReviewCard.tsx |       <ItemOptions row={row} /> |
  * @mutate src/components/admin/AdminShopsProblemFiles.tsx |   if (list.length === 0) return null; |   return null;
@@ -27,6 +27,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
+import { newestTriggerText } from "../helpers/migrationTriggers";
 
 const rpc = vi.hoisted(() => vi.fn());
 const storageFrom = vi.hoisted(() => vi.fn(() => ({
@@ -221,9 +222,11 @@ describe("Q4-20: admin screens that touch Shops", () => {
     const sos = flat("shop_sos_number_sent_tell_admins");
     expect(sos).toContain("IF TG_OP = 'UPDATE' AND NEW.sos_number IS NOT DISTINCT FROM OLD.sos_number THEN RETURN NEW;");
     expect(sos).toContain("'/admin?view=shops')");
-    const mig = src("supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql");
-    expect(mig).toContain("AFTER INSERT OR UPDATE OF document_path, status ON public.shop_permits");
-    expect(mig).toContain("AFTER INSERT OR UPDATE OF sos_number ON public.shops");
+    // The newest CREATE TRIGGER of each (the file that added them, 20261208005306, also restated
+    // shops_report_digital_problem, which a later migration has restated again).
+    const migs = resolve(__dirname, "../../../supabase/migrations");
+    expect(newestTriggerText(migs, "trg_shop_permit_sent_tell_admins")).toContain("AFTER INSERT OR UPDATE OF document_path, status ON public.shop_permits");
+    expect(newestTriggerText(migs, "trg_shop_sos_number_sent_tell_admins")).toContain("AFTER INSERT OR UPDATE OF sos_number ON public.shops");
   });
 
   it("SHO-372: an admin opens a download problem's file, logged", async () => {

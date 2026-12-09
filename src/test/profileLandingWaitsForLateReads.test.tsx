@@ -10,7 +10,7 @@
  * The class: an answer the You landing draws from must arrive before the landing paints (the arrival gate, at most
  * ARRIVAL_CAP_MS) or have its room kept. This holds each of the four.
  *
- * @mutate src/pages/profile/Profile.tsx | rentalsSwitch.settled && lateReadsSettled); | rentalsSwitch.settled);
+ * @mutate src/pages/profile/Profile.tsx | rentalsSwitch.settled && lateReadsSettled && payoutRow | rentalsSwitch.settled && payoutRow
  * @mutate src/components/profile/ProfileLanding.tsx |  knownHandle={profile?.handle} /> | />
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | t.count ? " min-h-[4.1em] sm:min-h-0" : "" | ""
  * @mutate src/pages/profile/useLandingLateReads.ts |   const pageSettled = !handle \|\| !page.isPending; |   const pageSettled = true;
@@ -80,7 +80,7 @@ describe("the You landing waits for its late answers (F260a)", () => {
   it("Profile's arrival gate holds the landing for these answers, with the handle from the profile row", () => {
     const profile = blankComments(readFileSync("src/pages/profile/Profile.tsx", "utf8"));
     expect(profile).toMatch(/const lateReadsSettled = useLandingLateReadsSettled\(\(profile \?\? cachedProfile\)\?\.handle, shopsSwitch\.on \|\| rentalsSwitch\.on\);/);
-    expect(profile).toMatch(/useArrivalGate\(!loading, [^)]*&& lateReadsSettled\)/);
+    expect(profile).toMatch(/useArrivalGate\(!loading, [^)]*&& lateReadsSettled\b[^)]*\)/);
   });
 
   it("the card on the landing gets the handle it already has (no handle read before it can draw)", () => {

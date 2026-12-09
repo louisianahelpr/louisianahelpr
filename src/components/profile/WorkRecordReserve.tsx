@@ -72,6 +72,9 @@ const STATS: Array<[string, string]> = [
   ["Average rating", "—"],
 ];
 
+/** Fix queue 1203 V-421: what the Work and earnings record is, under its title (acct.workRecordWhat in Spanish). */
+export const WORK_RECORD_WHAT = "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.";
+
 export function WorkRecordReserve() {
   return (
     <div aria-hidden data-testid="work-record-reserve" className="doc-card rounded-ds-lg overflow-hidden">
@@ -82,6 +85,8 @@ export function WorkRecordReserve() {
               <Skeleton className="h-6 w-36 rounded" />
             </div>
             <Ghost className="font-sans font-bold mt-3 text-ds-20 leading-tight">Work and earnings record</Ghost>
+            {/* Fix queue 1203 V-421: the same explainer line the record draws, so it does not push the card down. */}
+            <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{WORK_RECORD_WHAT}</Ghost>
             <Ghost className="font-sans text-ds-12 mt-0.5">Generated September 30, 2026</Ghost>
           </div>
           <Skeleton className="shrink-0 w-14 h-14 rounded-ds-lg" />

@@ -1,5 +1,7 @@
 import { TopHelprChip } from "@/components/profile/TopHelprChip";
+import { applicantAnchorId } from "./useScrollToLinkedApplicant";
 import { ApplicantSuggestedTime } from "./ApplicantSuggestedTime";
+import { ApplicantNote } from "./ApplicantNote";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUp, MapPin, Sparkles, Star } from "lucide-react";
@@ -123,7 +125,7 @@ export function ApplicantsDesktopTable({
               const jobs = completed(app);
               const reviews = app.reviewCount ?? 0;
               return (
-                <tr key={app.id} className="border-b border-border align-top last:border-b-0" data-applicant-row={app.id}>
+                <tr key={app.id} id={applicantAnchorId(app.helper_id)} className="border-b border-border align-top last:border-b-0" data-applicant-row={app.id}>
                   {applications.length > 1 && (
                     <td className="px-3 py-3">
                       {app.status === "pending" && <CompareCheck id={app.id} name={helperName} ids={compare.ids} toggle={compare.toggle} labelHidden />}
@@ -183,7 +185,7 @@ export function ApplicantsDesktopTable({
                         This note was hidden — it looked like contact or payment details. Keep the conversation on Helpr so your payment stays protected.
                       </p>
                     ) : app.message ? (
-                      <p className="line-clamp-3 text-ds-13 leading-snug">{app.message}</p>
+                      <ApplicantNote message={app.message} clampClass="line-clamp-3" className="text-ds-13 leading-snug" />
                     ) : (
                       <span className="text-muted-foreground">No note</span>
                     )}

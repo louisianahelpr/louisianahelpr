@@ -30,6 +30,14 @@ import { DeclutterSuggestedReply } from "@/components/declutter/DeclutterSuggest
 import { SELLER_DEFAULTS, type SellerDefaults } from "@/lib/declutter/sellerDefaults";
 import type { SuggestedReply } from "@/lib/declutter/aiReply";
 import { isYesNoQuestion } from "@/lib/declutter/yesNoQuestion";
+import { OrderTalkButton } from "@/components/declutter/DeclutterOrderTalk";
+import { PickupSlotPicker } from "@/components/declutter/DeclutterPickupWindows";
+import { isFreeClaim, type PaidOrder } from "@/components/declutter/paidOrders";
+import { enChatParts } from "@/lib/i18n/enChatParts";
+import { esChatParts } from "@/lib/i18n/esChatParts";
+import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
+import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
+import { NOTICE_SHAPES } from "../../../supabase/functions/_shared/noticeEs";
 
 vi.mock("@/components/declutter/DeclutterDonate", () => ({ DonatePicker: () => null, DonationReceipts: () => null }));
 const mocks = vi.hoisted(() => ({
@@ -296,5 +304,72 @@ describe("Q5-143 Declutter seller copy", () => {
     const claim = free.slice(free.indexOf("ELSE"));
     expect(claim).toContain("'Someone claimed your free item'");
     expect(claim).toContain("is free and held for you");
+  });
+});
+
+// FTU-1782: free giveaways are worded as giveaways, not sales. The SQL half (the "is live" notice and Selling's week
+// leaving free items out of Sales and "worth") is proved red/green in PGlite:
+//   src/test/pglite/freeItemsNotSales.pglite.mjs (NEW_MIGRATION=skip -> 4 FAIL; applied 3x -> ALL PASS)
+// @mutate src/components/declutter/DeclutterOrderTalk.tsx | tr(free ? "cp.ot.msgClaimer" : "cp.ot.msgBuyer") | tr("cp.ot.msgBuyer")
+// @mutate src/components/declutter/DeclutterPickupWindows.tsx | t(free ? "dpk.w.giver" : "dpk.w.seller") | t("dpk.w.seller")
+describe("Q5-143 FTU-1782 free giveaways", () => {
+  const line = (price_cents: number, source = "buy") => ({ price_cents, source }) as unknown as PaidOrder["lines"][number];
+  const order = (...lines: PaidOrder["lines"]) => ({ lines }) as Pick<PaidOrder, "lines">;
+
+  it("FTU-1782: the to-do says items, not sales, and the new words are in English and Spanish", () => {
+    expect(enDeclTop5["dt5.home.handover1"]).toBe("Hand over 1 item");
+    expect(enDeclTop5["dt5.home.handoverN"]).toBe("Hand over {n} items");
+    expect(esDeclTop5["dt5.home.handover1"]).not.toMatch(/venta/);
+    expect(esDeclTop5["dt5.home.handoverN"]).not.toMatch(/venta/);
+    expect(enChatParts["cp.ot.msgClaimer"]).toBe("Message the person picking it up");
+    expect(esChatParts["cp.ot.msgClaimer"]).toBeTruthy();
+    expect(enDeclBuy["dpk.w.giver"]).toBe("The giver's pickup times");
+    expect(esDeclPanels["dpk.w.giver"]).toBeTruthy();
+    const es = NOTICE_SHAPES.find(([en]) => en === '"{q}" is live. Neighbors can see it now.');
+    expect(es?.[1]).toMatch(/vecinos/);
+  });
+
+  it("FTU-1782: a free claim is every line $0 and not a trade", () => {
+    expect(isFreeClaim(order(line(0)))).toBe(true);
+    expect(isFreeClaim(order(line(0), line(500)))).toBe(false);
+    expect(isFreeClaim(order(line(0, "swap")))).toBe(false);
+    expect(isFreeClaim(order())).toBe(false);
+  });
+
+  it("FTU-1782: the giver's message button names the person picking it up; a paid sale still says the buyer", () => {
+    const at = (ui: ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
+    at(<OrderTalkButton orderId="o1" side="seller" free />);
+    expect(screen.getByRole("button", { name: enChatParts["cp.ot.msgClaimer"] })).toBeInTheDocument();
+    cleanup();
+    at(<OrderTalkButton orderId="o1" side="buyer" free />);
+    expect(screen.getByRole("button", { name: enChatParts["cp.ht.msgGiver"] })).toBeInTheDocument();
+    cleanup();
+    at(<OrderTalkButton orderId="o1" side="seller" />);
+    expect(screen.getByRole("button", { name: enChatParts["cp.ot.msgBuyer"] })).toBeInTheDocument();
+    cleanup();
+  });
+
+  it("FTU-1782: a free claim picks from the giver's pickup times, a paid one from the seller's", async () => {
+    const show = (free: boolean) => {
+      const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+      qc.setQueryData(["declutter", "order-pickup-windows", "o1"], {
+        windows: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts: "00:00", ends: "23:59" })),
+        latestPickupAt: new Date(Date.now() + 5 * 86_400_000).toISOString(),
+      });
+      return render(<QueryClientProvider client={qc}><PickupSlotPicker orderId="o1" value={null} onPick={() => {}} fallback={null} free={free} /></QueryClientProvider>);
+    };
+    show(true);
+    expect(await screen.findByText(new RegExp(`^${enDeclBuy["dpk.w.giver"]}:`))).toBeInTheDocument();
+    cleanup();
+    show(false);
+    expect(await screen.findByText(new RegExp(`^${enDeclBuy["dpk.w.seller"]}:`))).toBeInTheDocument();
+    cleanup();
+  });
+
+  it("FTU-1782: the order cards and the booking panel pass the free claim through", () => {
+    for (const f of ["DeclutterOrderBits.tsx", "DeclutterHandoverViews.tsx", "DeclutterBookingPanel.tsx"]) {
+      const src = blankComments(fs.readFileSync(path.join(ROOT, "src/components/declutter", f), "utf8"));
+      expect(src, f).toMatch(/free=\{isFreeClaim\(order\)\}/);
+    }
   });
 });

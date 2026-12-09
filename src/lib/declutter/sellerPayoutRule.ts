@@ -12,11 +12,18 @@
  *   - helpr_task_sweep (20261031014011): a Helpr delivery confirms itself 24 hours after the drop-off.
  * So the seller's own step plus the buyer's silence is about 48 hours, and "I got it" is 24 hours.
  */
+import { wordInLang } from "@/lib/i18n/inLang";
+
 export type SellerPayoutKind = "pickup_home" | "meetup" | "porch" | "seller_delivery" | "delivery";
 
 const AFTER_GOT_IT = "You're paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund.";
 
+/** FTU-0826 (fix queue Q3-43): the rule in the member's language (dpo.rule.<kind>); the English below is the source. */
 export function sellerPayoutRule(kind: SellerPayoutKind): string {
+  return wordInLang(`dpo.rule.${kind}`, englishPayoutRule(kind));
+}
+
+export function englishPayoutRule(kind: SellerPayoutKind): string {
   switch (kind) {
     // Q2632 (audit 1102c R7): a safe-spot meeting is handed over, not picked up: the seller's button says "Handed over".
     case "meetup":

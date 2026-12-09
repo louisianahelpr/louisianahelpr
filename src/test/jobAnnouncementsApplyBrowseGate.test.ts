@@ -137,6 +137,9 @@ const EDGE_MENTIONS: Record<string, "producer" | "not-a-producer"> = {
   // SMS alerts: names job_match only to REFUSE it. No nearby-job text is ever sent (owner 2026-10-23,
   // 20261023181442; src/test/edge/sms-alerts.test.ts).
   "supabase/functions/send-sms-notification/index.ts": "not-a-producer",
+  // FTU-0486 (fix queue 2026-12-03, Q3-16): the nightly cleanup cron names job_match only to DELETE broadcast rows
+  // older than 14 days (BROADCAST_TYPES); it never writes a notification.
+  "supabase/functions/cleanup-notifications/index.ts": "not-a-producer",
 };
 
 function walk(dir: string): string[] {

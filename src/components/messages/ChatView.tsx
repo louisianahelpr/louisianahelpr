@@ -34,6 +34,8 @@ import { DealCard } from "./chatView/DealCard";
 import { ChatIntroLine } from "./chatView/ChatIntroLine";
 import { Textarea } from "@/components/ui/textarea";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
+import { ViolationDialog } from "@/components/richMessageInput/ViolationDialog";
 
 /**
  * The reading column for the safety banner and the message scroller, NOT the composer's (VN-25, owner 09-14). Owner
@@ -160,12 +162,17 @@ export function ChatView({
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, [editingMessage]);
+  const [editViolations, setEditViolations] = useState<DetectedViolation[] | null>(null);
   const saveEdit = async () => {
     if (!editingMessage) return;
     if (editDraft.length > MESSAGE_MAX_LENGTH) {
       toast.error(t("chat.limit", { count: MESSAGE_MAX_LENGTH.toLocaleString() }));
       return;
     }
+    // FTU-0460: an edit runs the same contact check as a new message. Before, adding a number in an edit
+    // went straight through and the server quietly hid the message from the other person.
+    const violations = scanMessage(editDraft);
+    if (violations.length > 0) { setEditViolations(violations); return; }
     setSavingEdit(true);
     await onEditMessage(editingMessage.id, editDraft);
     setSavingEdit(false);
@@ -525,6 +532,7 @@ export function ChatView({
           </p>
         )}
       </BrandConfirmDialog>
+      <ViolationDialog violations={editViolations} onOpenChange={(open) => { if (!open) setEditViolations(null); }} />
     </ChatPaneShell>
   );
 }

@@ -137,6 +137,26 @@ export function isConfirmedOffline(): boolean {
   return !state.online;
 }
 
+/**
+ * FTU-1125: settle a false navigator.onLine before acting on it. Resolves false at once when the browser says
+ * online (nothing to confirm); otherwise asks the backend and resolves true only when that fails too.
+ */
+export async function settleOfflineHint(): Promise<boolean> {
+  if (typeof navigator === "undefined" || navigator.onLine !== false) return false;
+  await confirmConnectivity();
+  return !state.online;
+}
+
+/** FTU-1125: calls `onBack` each time a CONFIRMED offline turns online. Returns the unsubscribe. */
+export function onReconnect(onBack: () => void): () => void {
+  let wasOffline = !state.online;
+  return subscribeConnectivity(() => {
+    const offline = !state.online;
+    if (wasOffline && !offline) onBack();
+    wasOffline = offline;
+  });
+}
+
 export function subscribeConnectivity(fn: () => void): () => void {
   ensureConnectivityStarted();
   subscribers.add(fn);

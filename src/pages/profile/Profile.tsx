@@ -16,6 +16,7 @@ import type { User } from "@supabase/supabase-js";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
+import { usePayoutRowState } from "@/hooks/usePayoutRowState";
 import { useLandingLateReadsSettled } from "./useLandingLateReads";
 import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { sumHelperTakeHomeDollars } from "@/lib/helperEarnings";
@@ -67,7 +68,9 @@ const ProfilePage = () => {
   const rentalsSwitch = useFeatureStatus("rentals");
   // F260a: the Your page answer and the preview marks' answer join the same wait (useLandingLateReads.ts).
   const lateReadsSettled = useLandingLateReadsSettled((profile ?? cachedProfile)?.handle, shopsSwitch.on || rentalsSwitch.on);
-  const landingReady = useArrivalGate(!loading, declutterSwitch.settled && shopsSwitch.settled && rentalsSwitch.settled && lateReadsSettled);
+  // FTU-0600 / FTU-1412: the payout row's answer (switch + hire status) joins the wait, so its band never appears and then collapses.
+  const payoutRow = usePayoutRowState();
+  const landingReady = useArrivalGate(!loading, declutterSwitch.settled && shopsSwitch.settled && rentalsSwitch.settled && lateReadsSettled && payoutRow !== "pending");
   const showSkeleton = tab === "landing" ? !landingReady : loading;
   const myHandle = cachedProfile?.handle ?? null;
 

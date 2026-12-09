@@ -11,11 +11,11 @@
  *   - a replay answers alreadyReleased with no second write; without the flag nothing changed (the poster's tap
  *     still waits on the Helpr).
  *
- * @mutate supabase/functions/create-payment/index.ts | helperDone = isHelper \|\| posterFinishes ? true : !!job.helper_completed_at; | helperDone = isHelper ? true : !!job.helper_completed_at;
+ * @mutate supabase/functions/create-payment/index.ts | helperDone = isHelper \|\| posterFinishes \|\| stalledPay ? true : !!job.helper_completed_at; | helperDone = isHelper \|\| stalledPay ? true : !!job.helper_completed_at;
  * @mutate supabase/functions/create-payment/index.ts |         if (refusal) throw new PublicError(posterFinishRefusalMessage(String(refusal))); |
  * @mutate supabase/functions/create-payment/index.ts |       await posterFinishRefusal(job);\n\n      // 3. MINIMUM JOB TIME |       // 3. MINIMUM JOB TIME
  * @mutate supabase/functions/create-payment/index.ts |       const posterFinishes = body.posterFinishes === true && !forPoster && isPoster && !isHelper; |       const posterFinishes = body.posterFinishes === true;
- * @mutate supabase/functions/create-payment/index.ts | const released = row.status === "completed" && !!row.poster_completed_at && (!!row.helper_completed_at \|\| posterFinishes); | const released = row.status === "completed" && !!row.poster_completed_at && !!row.helper_completed_at;
+ * @mutate supabase/functions/create-payment/index.ts | const released = row.status === "completed" && !!row.poster_completed_at && (!!row.helper_completed_at \|\| posterFinishes \|\| stalledPay); | const released = row.status === "completed" && !!row.poster_completed_at && (!!row.helper_completed_at \|\| stalledPay);
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction } from "./harness";

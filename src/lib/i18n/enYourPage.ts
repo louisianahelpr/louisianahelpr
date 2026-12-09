@@ -91,6 +91,16 @@ export const enYourPage = {
   "yp.you.next.working": "Find work",
   "yp.you.next.buying": "Browse deals",
   "yp.you.next.selling": "Sell something",
+  "yp.you.tile.postedMine": "I posted",
+  "yp.you.tile.workingMine": "I'm doing",
+  "yp.you.tile.buyingMine": "I'm buying",
+  "yp.you.tile.sellingMine": "I'm selling",
+  "yp.you.activityHint.jobs": "Jobs: hire a neighbor or get hired for local tasks.",
+  "yp.you.activityHint.declutter": "Declutter: buy and sell used things nearby.",
+  "yp.you.cap.settingsLook": "Bigger text, dark mode, account",
+  // V-194 (fix queue 1203 Q3-28): your own public page says what it is and where to fill it in.
+  "yp.own.previewNote": "This is what other members see.",
+  "yp.own.fillIn": "Tap Edit to add a photo, a short intro and what you can help with.",
 } as const;
 
 addEnglish(enYourPage);

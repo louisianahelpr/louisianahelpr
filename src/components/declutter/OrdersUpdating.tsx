@@ -4,6 +4,7 @@ import { useIsFetching } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { isOrderQueryKey } from "@/lib/declutter/orderFreshness";
 import { useStickyActionTopRef } from "@/components/ui/stickyActionHeight";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 
 /** A read shorter than this shows no cue (a blink would be noise). */
 const UPDATING_CUE_DELAY_MS = 400;
@@ -39,7 +40,7 @@ export function OrdersUpdating() {
         className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-ds-12 font-medium text-muted-foreground shadow-sm"
       >
         <RefreshCw className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
-        Updating…
+        {wl("cp.ot.updating", "Updating…")}
       </p>
     </div>,
     document.body,

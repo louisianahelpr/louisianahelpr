@@ -29,7 +29,7 @@
  * 20260923205635: (a) 8 functions, (b) the same 8 (14 links).
  *
  * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | v_link := '/home?job=' \|\| v_job.id::text; | v_link := '/home';
- * @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql | '/posts?job=' \|\| v_locked.id::text, | '/posts',
+ * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql | '/posts?job=' \|\| v_locked.id::text, | '/posts',
  * @mutate supabase/migrations/20260927060952_low_rating_alert_links_person.sql | '/admin?view=people&user=' \|\| p_reviewee_id, | '/admin?view=fraud&user=' \|\| p_reviewee_id,
  * @mutate src/test/helpers/effectiveFunctionDefs.ts | const next = pgRegexpReplace(cur.stmt, r.pattern, r.replacement, r.flags); | const next = cur.stmt;
  */
@@ -76,6 +76,10 @@ const INTENDED_LINK_CHANGES = new Set([
   // (supabase/functions/_shared/accountReopenedNotice.ts), whose link is '/home' (ACCOUNT_REOPENED_LINK: the member can
   // post, apply and message again), not '/profile'. Proof: src/test/pglite/accountReopenedNotice.pglite.mjs.
   "20261204003000_account_reopened_one_notice.sql::sweep_expired_auto_bans",
+  // FTU-1633 (fix queue 12-03 Q3-36 review): the sweep holds an open ban-review case instead of lifting it, and tells
+  // the member once that the pause is still on ('/account-banned', where a restricted member lands). The release
+  // branch keeps its '/home' notice. Proof: src/test/pglite/banReviewHoldsRestriction.pglite.mjs.
+  "20261209120100_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql::sweep_expired_auto_bans",
   // JOB-054 (audit 12-03): the Helpr holding a funded direct offer gets the same edit notice the applicants get, a
   // second INSERT with the same '/jobs/<id>' link.
   "20261203200000_passed_notice_and_offered_helpr_hears_edits.sql::jobs_open_edit_tells_applicants",

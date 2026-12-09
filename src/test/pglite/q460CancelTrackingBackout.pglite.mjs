@@ -14,7 +14,9 @@
  * JOB-416: on the way -> no-show reopen -> rehire: the new Helpr starts with no on-the-way or day-of stamp.
  * JOB-418: on the way, then the poster cancels: the Helpr's UPDATE is refused and the poster reads NULL coordinates;
  *          a block refuses the Helpr's write on a live job; a no-show reopen clears the old Helpr's position; a
- *          live job's ping still works; a completed job's row is left alone.
+ *          live job's ping still works; a completed job's row is left alone. Review round: a revision_requested job's
+ *          working and done writes pass; the tracker's 'done' write after the release completed the job passes; a
+ *          position ping on a completed or cancelled job is still refused.
  * JOB-423: three sweep runs for one back-out leave ONE bell row, and each run still INSERTs (push/SMS fire).
  */
 import { readFileSync } from "node:fs";
@@ -24,7 +26,10 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const read = (rel) => readFileSync(new URL(rel, import.meta.url).pathname, "utf8");
 const MIGDIR = "../../../supabase/migrations/";
-const NEW = read(`${MIGDIR}20261209212000_q4_60_cancel_tracking_backout_rows.sql`);
+// NEW_SQL_PATH: run an earlier cut of this migration instead (used to show the review's red cases).
+const NEW = process.env.NEW_SQL_PATH
+  ? readFileSync(process.env.NEW_SQL_PATH, "utf8")
+  : read(`${MIGDIR}20261209212000_q4_60_cancel_tracking_backout_rows.sql`);
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the previous definitions (expect FAILs)`);
 
@@ -186,6 +191,43 @@ await onTheWay(6);
 await db.exec(`UPDATE public.jobs SET status = 'completed', helper_completed_at = now() WHERE id = '${id(6)}'`);
 const raw6 = (await db.query(`SELECT latitude FROM public.job_tracking WHERE job_id = '${id(6)}'`)).rows[0];
 check("JOB-418: a completed job's tracking row is left alone", raw6.latitude !== null, JSON.stringify(raw6));
+
+// JOB-418 review round: the live statuses the policies must still allow, and the ones they must not.
+// revision_requested: the poster asked for changes; the Helpr goes back to working, then done.
+await db.exec(`INSERT INTO public.jobs (id, customer_id, helper_id, status, title, poster_confirmed_arrival_at, helper_arrived_at, proof_before_urls)
+  VALUES ('${id(8)}', '${POSTER}', '${HELPER}', 'revision_requested', 'Fix the gutter', now() - interval '2 hours', now() - interval '2 hours', ARRAY['b.jpg']);
+  INSERT INTO public.job_tracking (job_id, helper_id, status) VALUES ('${id(8)}', '${HELPER}', 'done');`);
+const revWorking = await as("authenticated", HELPER, `UPDATE public.job_tracking SET status = 'working', latitude = 30.4, longitude = -91.1 WHERE job_id = '${id(8)}'`);
+check("JOB-418: a revision_requested job's 'working' write passes", revWorking.ok && revWorking.affected === 1, JSON.stringify(revWorking));
+await db.exec(`UPDATE public.jobs SET helper_completed_at = now() WHERE id = '${id(8)}'`);
+const revDone = await as("authenticated", HELPER, `UPDATE public.job_tracking SET status = 'done' WHERE job_id = '${id(8)}'`);
+check("JOB-418: a revision_requested job's 'done' write passes", revDone.ok && revDone.affected === 1, JSON.stringify(revDone));
+await db.exec(`DELETE FROM public.job_tracking WHERE job_id = '${id(8)}'`);
+const revIns = await as("authenticated", HELPER, `INSERT INTO public.job_tracking (job_id, helper_id, status, latitude, longitude) VALUES ('${id(8)}', '${HELPER}', 'working', 30.4, -91.1)`);
+check("JOB-418: a revision_requested job's first tracker INSERT passes", revIns.ok && revIns.affected === 1, JSON.stringify(revIns));
+
+// statusUpdate.ts: create-payment 'release' completes the job FIRST, then the tracker writes 'done' (with the
+// last location). Both the UPDATE of an existing row and the INSERT of a first row must pass.
+await db.exec(`INSERT INTO public.jobs (id, customer_id, helper_id, status, title, helper_completed_at, poster_completed_at)
+  VALUES ('${id(9)}', '${POSTER}', '${HELPER}', 'completed', 'Haul the couch', now(), now());
+  INSERT INTO public.job_tracking (job_id, helper_id, status, latitude, longitude) VALUES ('${id(9)}', '${HELPER}', 'working', 30.4, -91.1);`);
+const doneAfterRelease = await as("authenticated", HELPER, `UPDATE public.job_tracking SET status = 'done', latitude = 30.41, longitude = -91.11 WHERE job_id = '${id(9)}'`);
+check("JOB-418: the tracker's 'done' UPDATE after the job is completed passes", doneAfterRelease.ok && doneAfterRelease.affected === 1, JSON.stringify(doneAfterRelease));
+await db.exec(`INSERT INTO public.jobs (id, customer_id, helper_id, status, title, helper_completed_at, poster_completed_at)
+  VALUES ('${id(10)}', '${POSTER}', '${HELPER}', 'completed', 'Rake the leaves', now(), now());`);
+const doneInsAfterRelease = await as("authenticated", HELPER, `INSERT INTO public.job_tracking (job_id, helper_id, status, latitude, longitude) VALUES ('${id(10)}', '${HELPER}', 'done', 30.4, -91.1)`);
+check("JOB-418: the tracker's first 'done' INSERT after the job is completed passes", doneInsAfterRelease.ok && doneInsAfterRelease.affected === 1, JSON.stringify(doneInsAfterRelease));
+
+// Still refused: a position ping (step unchanged, not done) on a completed job, and any non-done write on it.
+await onTheWay(11);
+await db.exec(`UPDATE public.jobs SET status = 'completed', helper_completed_at = now(), poster_completed_at = now() WHERE id = '${id(11)}'`);
+const completedPing = await ping(11);
+check("JOB-418: a position ping on a completed job is refused", !completedPing.ok || completedPing.affected === 0, JSON.stringify(completedPing));
+const completedIns = await as("authenticated", HELPER, `INSERT INTO public.job_tracking (job_id, helper_id, status, latitude, longitude) VALUES ('${id(11)}', '${HELPER}', 'on_the_way', 1, 1)`);
+check("JOB-418: a non-done tracker INSERT on a completed job is refused", !completedIns.ok, JSON.stringify(completedIns));
+// Cancelled: even a 'done' step is refused (the cancel path above already covers the ping).
+const cancelledDone = await as("authenticated", HELPER, `UPDATE public.job_tracking SET status = 'done' WHERE job_id = '${id(3)}'`);
+check("JOB-418: a 'done' write on a cancelled job is refused", !cancelledDone.ok || cancelledDone.affected === 0, JSON.stringify(cancelledDone));
 
 // JOB-423 ------------------------------------------------------------------------------------------------------
 const startSoon = `((now() + interval '6 hours') at time zone 'America/Chicago')`;

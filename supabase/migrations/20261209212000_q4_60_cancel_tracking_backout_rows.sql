@@ -7,8 +7,11 @@
 --
 -- JOB-418: nothing on the server stopped a Helpr's live location after a cancel or a block, and the poster could
 -- read the last position forever. The INSERT and UPDATE policies on job_tracking now also need the job to be
--- accepted or in progress and the two people not to be blocked. A new AFTER UPDATE trigger on jobs clears latitude,
--- longitude and ETA on the tracking rows of a job that is cancelled (every row) or whose Helpr changes (the
+-- accepted, in progress or revision_requested (the poster asked for changes; rpc_helper_mark_done accepts it) and
+-- the two people not to be blocked. One more write is allowed on a completed job: the tracker's own 'done' step.
+-- statusUpdate.ts finishes the release first (job -> completed) and only then writes job_tracking 'done', the order
+-- enforce_job_tracking_arrival_gate already expects. A position ping on a completed or cancelled job is refused.
+-- A new AFTER UPDATE trigger on jobs clears latitude, longitude and ETA on the tracking rows of a job that is cancelled (every row) or whose Helpr changes (the
 -- departing Helpr's rows). Status is left alone and completed jobs are not touched. The poster's SELECT policy is
 -- left as it is: crew posters read each member's row, and the cleared rows now hold no position.
 -- enforce_job_tracking_arrival_gate (restated from 20261103230126) lets a pure clear through, since the trigger
@@ -96,7 +99,10 @@ BEGIN
           SELECT 1 FROM public.jobs j
           WHERE j.id = job_tracking.job_id
             AND j.helper_id = (SELECT auth.uid())
-            AND j.status::text IN ('accepted', 'in_progress')
+            AND (
+              j.status::text IN ('accepted', 'in_progress', 'revision_requested')
+              OR (j.status::text = 'completed' AND job_tracking.status = 'done')
+            )
             AND NOT public.are_users_blocked(j.customer_id, (SELECT auth.uid()))
         )
       );
@@ -111,7 +117,7 @@ BEGIN
           SELECT 1 FROM public.jobs j
           WHERE j.id = job_tracking.job_id
             AND j.helper_id = (SELECT auth.uid())
-            AND j.status::text IN ('accepted', 'in_progress')
+            AND j.status::text IN ('accepted', 'in_progress', 'revision_requested', 'completed')
             AND NOT public.are_users_blocked(j.customer_id, (SELECT auth.uid()))
         )
       )
@@ -121,7 +127,10 @@ BEGIN
           SELECT 1 FROM public.jobs j
           WHERE j.id = job_tracking.job_id
             AND j.helper_id = (SELECT auth.uid())
-            AND j.status::text IN ('accepted', 'in_progress')
+            AND (
+              j.status::text IN ('accepted', 'in_progress', 'revision_requested')
+              OR (j.status::text = 'completed' AND job_tracking.status = 'done')
+            )
             AND NOT public.are_users_blocked(j.customer_id, (SELECT auth.uid()))
         )
       );

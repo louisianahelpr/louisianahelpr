@@ -8,8 +8,18 @@
  * @mutate src/components/identity/idvMissLine.ts |   selfie_face_mismatch: "idv.miss.selfieMatch", |
  * @mutate src/components/identity/IdentityCheckSheet.tsx |   const waitLine = canRestart && !staleReview; |   const waitLine = false;
  * @mutate supabase/functions/stripe-idv-webhook/index.ts |         updateData.idv_failure_code = session.last_error?.code ?? null; |
+ * @mutate supabase/functions/stripe-idv-webhook/index.ts |           idv_failure_code: null,\n          legacy_manual_review: false, |           legacy_manual_review: false,
+ * @mutate supabase/functions/stripe-idv-start/index.ts |                 idv_failure_code: null,\n | \n
+ * @mutate supabase/migrations/20261209120000_idv_failure_code.sql |     'idv_failure_code'\n  ]::text[]; |     'idv_failure_code_unused'\n  ]::text[];
+ *
+ * Review fixes (12-09): the grant-sync cron gives `authenticated` UPDATE on every profiles column NOT in
+ * profiles_locked_update_columns(), so the column is in the newest locked list (PGlite runs the real sync); and an
+ * older attempt's code is cleared when a stranded pending check is queued for review and when consent is declined.
  */
 import { act, render, screen } from "@testing-library/react";
+import { join } from "node:path";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "../helpers/blankNonCode";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
@@ -110,5 +120,51 @@ describe("Q3-35 FTU-1443", () => {
     expect(res.status).toBe(200);
     const w = scenario.writes.find((x) => x.table === "profiles" && x.op === "update" && "idv_status" in ((x.payload as object) ?? {}));
     expect(w?.payload).toMatchObject({ idv_status: "manual_review", idv_failure_code: "selfie_face_mismatch" });
+  });
+
+  const profileStatusWrite = () =>
+    scenario.writes.find((x) => x.table === "profiles" && x.op === "update" && "idv_status" in ((x.payload as object) ?? {}));
+
+  it("FTU-1443 review: a declined consent clears an older attempt's Stripe code", async () => {
+    resetEnv(); resetStripeMock(); resetSupabaseMock(); resetSharedMocks();
+    setEnv({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service-key", STRIPE_SECRET_KEY: "sk_test_abc", STRIPE_IDV_WEBHOOK_SECRET: "whsec_idv" });
+    const fn = await loadEdgeFunction("stripe-idv-webhook");
+    stripeMock.webhooks.constructEventAsync.mockResolvedValue({
+      id: "evt_idv_consent_code",
+      type: "identity.verification_session.requires_input",
+      data: { object: { id: "vs_consent2", metadata: { user_id: "user-1" }, last_error: { code: "consent_declined", reason: "The user declined to grant consent to collect and verify their data." } } },
+    });
+    scenario.reads.user_roles = { rows: [] };
+    scenario.writeSelectRows.profiles = [{ user_id: "user-1" }];
+    const res = await fn.fetch(fn.request({ rawBody: "{}", headers: { "stripe-signature": "t=1,v1=abc", "content-type": "application/json" } }));
+    expect(res.status).toBe(200);
+    const payload = profileStatusWrite()?.payload as Record<string, unknown> | undefined;
+    expect(payload).toMatchObject({ idv_status: "not_started" });
+    expect(payload && "idv_failure_code" in payload).toBe(true);
+    expect(payload?.idv_failure_code).toBeNull();
+  });
+
+  it("FTU-1443 review: a stranded pending check queued for review clears an older attempt's Stripe code", async () => {
+    resetEnv(); resetStripeMock(); resetSupabaseMock(); resetSharedMocks();
+    setEnv({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_ANON_KEY: "anon-key", SUPABASE_SERVICE_ROLE_KEY: "service-key", STRIPE_SECRET_KEY: "sk_test_abc" });
+    const fn = await loadEdgeFunction("stripe-idv-start");
+    scenario.authUser = { id: "helper-1", email: "helper@test.com" };
+    scenario.reads.profiles = { rows: [{ idv_status: "pending", idv_session_id: null, full_name: "Dana R" }] };
+    scenario.rpc.claim_idv_attempt = { claimed: false, reason: "attempt_limit_reached", attempt: 1, max_attempts: 1 };
+    const res = await fn.fetch(fn.request({ headers: { Authorization: "Bearer test-jwt" }, body: {} }));
+    expect(res.status).toBe(429);
+    expect(stripeMock.identity.verificationSessions.create).not.toHaveBeenCalled();
+    const payload = profileStatusWrite()?.payload as Record<string, unknown> | undefined;
+    expect(payload).toMatchObject({ idv_status: "manual_review", idv_failure_reason: "The earlier ID check could not be resumed" });
+    expect(payload && "idv_failure_code" in payload).toBe(true);
+    expect(payload?.idv_failure_code).toBeNull();
+  });
+
+  it("FTU-1443 review: idv_failure_code is in the NEWEST profiles_locked_update_columns(), so the grant-sync cron never lets a member write it", () => {
+    const d = effectiveDefs(join(process.cwd(), "supabase", "migrations")).get("profiles_locked_update_columns");
+    expect(d).toBeDefined();
+    const listed = [...blankSqlComments(d!.stmt).matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+    expect(listed.length).toBeGreaterThan(15);
+    expect(listed).toEqual(expect.arrayContaining(["idv_failure_code", "phone", "ban_status", "auto_suspended_until"]));
   });
 });

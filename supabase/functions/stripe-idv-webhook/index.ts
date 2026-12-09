@@ -480,6 +480,8 @@ serve(async (req) => {
           idv_session_id: null,
           idv_status: "not_started",
           idv_failure_reason: null,
+          // FTU-1443: no submitted check, so no Stripe code left from an earlier one.
+          idv_failure_code: null,
           legacy_manual_review: false,
         };
       } else if (event.type === "identity.verification_session.requires_input") {

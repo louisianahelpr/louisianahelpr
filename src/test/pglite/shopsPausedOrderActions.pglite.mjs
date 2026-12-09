@@ -12,6 +12,7 @@
  *
  *   node src/test/pglite/shopsPausedOrderActions.pglite.mjs                     # ALL OK (applied 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsPausedOrderActions.pglite.mjs  # RED (the old definitions)
+ *   RECONCILE=skip node src/test/pglite/shopsPausedOrderActions.pglite.mjs       # RED (20261208005306 drops the download carve-out)
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";
@@ -28,7 +29,16 @@ const OLD = [
   fnBlock("20261206165330_shops_digital_report_once.sql", "shops_report_digital_problem"),
   fnBlock("20261106170629_shops_order_buyer_names.sql", "shops_my_order_buyer_names"),
 ];
-const NEW = read("20261207103300_shops_paused_order_actions.sql");
+// In replay order: this branch's 20261207103300, then the train's newer 20261208005306 restatement of
+// shops_report_digital_problem (its admin link, without the carve-out), then 20261209040121, which restates the union.
+// Without the reconcile file the download carve-out is lost (RECONCILE=skip is red).
+const fnOnly = (file, name) =>
+  read(file).match(new RegExp(`CREATE OR REPLACE FUNCTION public\\.${name}\\([\\s\\S]*?\\$fn\\$;`))[0];
+const NEW = [
+  read("20261207103300_shops_paused_order_actions.sql"),
+  fnOnly("20261208005306_shops_admin_queue_links_refunds_files.sql", "shops_report_digital_problem"),
+  process.env.RECONCILE === "skip" ? "" : read("20261209040121_shops_paused_digital_report_reconcile.sql"),
+].join("\n");
 
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const [BUYER, SHOP, STRANGER, SHOP_CLOSED, BUYER2] = [1, 11, 31, 41, 2].map(id);

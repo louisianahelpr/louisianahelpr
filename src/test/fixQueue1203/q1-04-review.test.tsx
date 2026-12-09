@@ -12,7 +12,7 @@
  * @mutate src/components/shops/ShopsHomeView.tsx |   const known = !paused && (myShop.isSuccess \|\| myShop.isError); |   const known = myShop.isSuccess \|\| myShop.isError;
  * @mutate src/components/shops/ShopsHomeView.tsx | queryFn: fetchMyShopId, enabled: !paused }); | queryFn: fetchMyShopId });
  * @mutate supabase/migrations/20261207103300_shops_paused_order_actions.sql |         WHERE so.id = p_order_id AND so.seller_id = v_uid\n          AND so.status IN ('held', 'accepted')) THEN | WHERE false) THEN
- * @mutate supabase/migrations/20261207103300_shops_paused_order_actions.sql |           AND so.captured_at + interval '72 hours' > now()) THEN | ) OR true THEN
+ * @mutate supabase/migrations/20261209040121_shops_paused_digital_report_reconcile.sql |           AND so.captured_at + interval '72 hours' > now()) THEN | ) OR true THEN
  * @mutate supabase/migrations/20261207102228_shops_paused_order_reads.sql |           AND so.status IN ('held', 'accepted', 'handed_over')) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL | ) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -159,7 +159,10 @@ describe("fix queue 12-03 Q1-04 SHO-004 review: paused Shops", () => {
         "IF NOT public.feature_enabled_for('shops') AND NOT EXISTS ( SELECT 1 FROM public.shop_orders so WHERE v_uid IS NOT NULL AND so.seller_id = v_uid AND so.status IN ('held', 'accepted')) THEN PERFORM public.require_feature('shops'); END IF;",
     };
     for (const [fn, carve] of Object.entries(want)) {
-      expect(DEFS.get(fn)?.file ?? "", fn).toContain("20261207103300_shops_paused_order_actions.sql");
+      // shops_report_digital_problem: 20261208005306 (train) restated it for its admin link, so the union lives in the
+      // reconcile file 20261209040121.
+      const home = fn === "shops_report_digital_problem" ? "20261209040121_shops_paused_digital_report_reconcile.sql" : "20261207103300_shops_paused_order_actions.sql";
+      expect(DEFS.get(fn)?.file ?? "", fn).toContain(home);
       const f = flat(fn);
       expect(f, fn).toContain(carve);
       expect(f.split("PERFORM public.require_feature('shops');").length, fn).toBe(2);

@@ -7,7 +7,10 @@
  * @mutate src/pages/info/Support.tsx |                     placeholder={wl("fd.sup.subjectPh", "A few words, like: My payout hasn’t arrived")} // V-645: what goes here, not the topic again |
  * @mutate src/pages/info/Support.tsx |   return draft.subject.trim() \|\| (findSupportTopic(draft.topic)?.label ?? ""); |   return draft.subject.trim();
  * @mutate src/pages/info/Support.tsx |                     {wl("fd.sup.subjectOptional", "Subject (optional)")} |                     {wl("fd.sup.subject", "Subject")} *
- * @mutate src/pages/info/NotFound.tsx |   const guestPhone = !user && !isWebDesktop; |   const guestPhone = false;
+ * @mutate src/pages/info/NotFound.tsx |   const guestPhone = knownGuest && !isWebDesktop; |   const guestPhone = false;
+ * @mutate src/pages/info/NotFound.tsx |   const knownGuest = isReady && !user; |   const knownGuest = !user;
+ * @mutate src/pages/info/SmsOptIn.tsx | <SmsOptInBody signedIn={!!user} authReady={isReady} /> | <SmsOptInBody signedIn={!!user} />
+ * @mutate src/pages/info/SmsOptInBody.tsx |         {!authReady ? ( |         {false ? (
  * @mutate src/pages/info/NotFound.tsx |               <Link to="/help" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }} data-not-found-help="">{w("pub.nf.helpLink", "Help")}</Link> |
  * @mutate src/components/marketing/PublicHeaderPage.tsx |           {guestJoin && phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />} |
  * @mutate src/components/marketing/PublicHeaderPage.tsx |           {guestJoin && phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />} |           {phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />}
@@ -40,6 +43,7 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 
 const state = vi.hoisted(() => ({
   user: null as null | { id: string },
+  ready: true,
   desktop: false,
   aiOn: false,
   invokes: [] as Array<{ name: string; body: Record<string, unknown> }>,
@@ -49,7 +53,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (key: string) => key === "ai_support_answers" && state.aiOn }));
-vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: state.user, isReady: true }) }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: state.user, isReady: state.ready }) }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => state.desktop }));
 vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ data: null, isLoading: false }) }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
@@ -104,6 +108,7 @@ import Safety from "@/pages/info/Safety";
 import HireTownPage from "@/pages/info/HireTownPage";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { SMS_OPT_IN_ACTION_HREF, SMS_OPT_IN_JOIN_HREF, SmsOptInBody } from "@/pages/info/SmsOptInBody";
+import SmsOptInPage from "@/pages/info/SmsOptIn";
 import { SMS_PHONE_PROMPT_TITLE, SMS_TEXTS_PROMPT_TITLE } from "@/components/notificationPreferences/SmsPhonePrompt";
 import { enFrontDoor } from "@/lib/i18n/enFrontDoor";
 import { esFrontDoor } from "@/lib/i18n/esFrontDoor";
@@ -129,6 +134,7 @@ function bothLanguages(keys: string[]) {
 
 beforeEach(() => {
   state.user = null;
+  state.ready = true;
   state.desktop = false;
   state.aiOn = false;
   state.invokes = [];
@@ -228,6 +234,16 @@ describe("Q3-17: the 404", () => {
     expect(screen.getByRole("link", { name: "Help" })).toBeTruthy();
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByTestId("top-bar-guest")).toBeNull();
+  });
+
+  it("FTU-1122 (review): while auth is still loading, nobody sees the guest row or the guest explainer", async () => {
+    state.ready = false;
+    mountNotFound();
+    expect(screen.getByRole("link", { name: "Help" })).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByTestId("top-bar-guest")).toBeNull();
+    expect(document.querySelector("[data-not-found-guest-bar]")).toBeNull();
+    expect(screen.queryByText(/^Louisiana Helpr: /)).toBeNull();
   });
 });
 
@@ -406,6 +422,19 @@ describe("Q3-17: /sms-opt-in", () => {
     expect(screen.getByRole("link", { name: "Turn on text alerts" }).getAttribute("href")).toBe("/profile?tab=notifications");
     expect(screen.queryByRole("link", { name: "Join free" })).toBeNull();
     bothLanguages(["pub.sms.loginButton", "pub.sms.newHere", "pub.sms.joinFree"]);
+  });
+
+  it("V-651 (review): the page shows neither button while auth is loading, then the member's once it settles", () => {
+    state.user = { id: "u-1" };
+    state.ready = false;
+    const { rerender } = render(<MemoryRouter><SmsOptInPage /></MemoryRouter>);
+    expect(screen.queryByRole("link", { name: "Log in to turn on text alerts" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Join free" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Turn on text alerts" })).toBeNull();
+    state.ready = true;
+    rerender(<MemoryRouter><SmsOptInPage /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "Turn on text alerts" }).getAttribute("href")).toBe("/profile?tab=notifications");
+    expect(screen.queryByRole("link", { name: "Log in to turn on text alerts" })).toBeNull();
   });
 });
 

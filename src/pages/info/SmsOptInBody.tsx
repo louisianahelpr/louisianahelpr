@@ -27,7 +27,9 @@ export const SMS_OPT_IN_TITLE = "How to opt in to Louisiana Helpr text alerts";
  * here for that reason. The two PNGs are real screenshots (WebKit 390, the sms_alerts switch shown on, nothing
  * saved), served from public/.
  */
-export function SmsOptInBody({ signedIn = false }: { signedIn?: boolean } = {}) {
+// authReady: the page passes false while auth is still loading, so neither button shows yet. The prerender passes
+// nothing and keeps the guest button for readers with no JavaScript.
+export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?: boolean; authReady?: boolean } = {}) {
   return (
     <div className="page-measure mx-auto space-y-section font-sans text-ds-15 leading-relaxed text-foreground">
       {/* F417 (audit 11-10): the page opened on a wall of compliance text with nothing to do. Three short steps and
@@ -50,7 +52,9 @@ export function SmsOptInBody({ signedIn = false }: { signedIn?: boolean } = {}) 
         </ol>
         {/* V-651: a signed-out reader's button says it logs them in first, so it never reads as the example pictures'
             button below; a member's goes straight to the box. */}
-        {signedIn ? (
+        {!authReady ? (
+          <div className="min-h-11" aria-hidden data-sms-opt-in-pending="" />
+        ) : signedIn ? (
           <Button asChild size="wrap" className="rounded-full">
             <Link to="/profile?tab=notifications">Turn on text alerts</Link>
           </Button>

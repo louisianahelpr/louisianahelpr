@@ -123,13 +123,15 @@ const NotFound = () => {
   // FTU-1123: a link to the page a mistyped or cut-off address most likely meant (never a redirect).
   const didYouMean = useMemo(() => suggestFor(location.pathname), [location.pathname]);
   // FTU-1617: the landing's search box, left empty (/search doesn't look in guides or pages, so the bad path is no help).
-  const { user } = useAuthReady();
+  const { user, isReady } = useAuthReady();
   const [query, setQuery] = useState("");
   const searchLabel = w("hero.searchLabel", "Search jobs and Declutter");
   // FTU-1122 (audit 12-03): a signed-out phone visitor (in-app look, no dock, no footer) gets the guest
   // /browse top row: the H emblem and Join / Log in. Members and the desktop browser keep what they had.
+  // Review: only once auth has settled, so a member never flashes the guest row or the explainer line.
   const isWebDesktop = useIsWebDesktop();
-  const guestPhone = !user && !isWebDesktop;
+  const knownGuest = isReady && !user;
+  const guestPhone = knownGuest && !isWebDesktop;
 
   useEffect(() => {
     if (meant !== null) {
@@ -170,7 +172,7 @@ const NotFound = () => {
           <h1 className="font-sans font-bold leading-tight break-words [text-wrap:balance] text-headline-hero" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>{copy.title}</h1>
           <p className="mt-2 font-sans text-ds-15 leading-relaxed max-w-[26rem] break-words [text-wrap:balance]" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{copy.body}</p>
           {/* FTU-1616 (audit 12-03): for many first-timers this is the first screen they see, so say what the site is. */}
-          {!user && (
+          {knownGuest && (
             <p className="mt-2 font-sans text-ds-15 leading-relaxed max-w-[26rem] break-words [text-wrap:balance]" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-not-found-what="">
               {`Louisiana Helpr: ${w("hero.subhead", "Hire help, find work, or buy and sell. One account, real neighbors.")}`}
             </p>

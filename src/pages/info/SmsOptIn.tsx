@@ -13,10 +13,11 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 export default function SmsOptIn() {
   usePageMeta(PUBLIC_PAGE_META["/sms-opt-in"]);
   // V-651: a member's button skips the log-in step.
-  const { user } = useAuthReady();
+  // Review: no button until auth has settled, so a member never flashes the guest log-in button.
+  const { user, isReady } = useAuthReady();
   return (
     <PublicHeaderPage phoneAppChrome guestJoin title={SMS_OPT_IN_TITLE} backTo="/" wrapTitle bottomPaddingClassName="pb-8" hideGuestJoinCard>
-      <SmsOptInBody signedIn={!!user} />
+      <SmsOptInBody signedIn={!!user} authReady={isReady} />
     </PublicHeaderPage>
   );
 }

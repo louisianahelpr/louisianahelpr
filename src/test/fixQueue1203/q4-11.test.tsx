@@ -24,6 +24,9 @@
  * @mutate src/lib/declutter/cantFinishWords.ts |       return t("ddv.q11.cfRetry", { who }); |       return `${who} is trying the delivery once more.`;
  * @mutate src/components/declutter/DeliveryTalk.tsx | <SheetHero title={tr("ddw.talk.title")} /> | <SheetHero title="Message about this delivery" />
  * @mutate src/components/declutter/BuyingOrders.tsx | view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p | false && <p
+ * @mutate src/components/declutter/HelprComing.tsx |         {done && <span className="text-muted-foreground" data-helpr-deliveries-done="">· {done}</span>}\n |
+ * @mutate src/components/declutter/HelprComing.tsx | n === 0 ? tl("ddv.q411.doneFirst") | n === 0 ? null
+ * @mutate supabase/migrations/20261209160000_task_view_helpr_deliveries_done.sql | WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed') END); | WHERE d.helpr_id = t.helpr_id) END);
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -117,6 +120,7 @@ import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
 import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 import ts from "typescript";
 import { cantFinishLine } from "@/lib/declutter/cantFinishWords";
+import { HelprComing } from "@/components/declutter/HelprComing";
 
 const realAcceptTask = (api as unknown as { realAcceptTask: typeof api.acceptTask }).realAcceptTask;
 
@@ -637,6 +641,47 @@ describe("Q4-11: the delivery flow reads Spanish in Spanish (FTU-0990 + FTU-1269
       expect(container.textContent).not.toMatch(/picks it up|took the delivery|Large \(needs a truck\)/);
       const line = cantFinishLine({ ...(VIEW as unknown as TaskView), stuck_stage: "retrying" } as TaskView, "buyer", "Yusef");
       expect(line).toBe("Yusef está intentando la entrega una vez más.");
+    } finally {
+      __resetLangForTests();
+    }
+  });
+});
+
+describe("Q4-11: DEC-207 who is coming to the door", () => {
+  it("DEC-207: helpr_task_view gives the buyer and the seller the Helpr's finished deliveries, never the Helpr, a candidate or across a block", () => {
+    // Proof with the DB rules: src/test/pglite/taskViewHelprDeliveriesDone.pglite.mjs (MUTANT=roles, blocked, status each fail).
+    const body = effectiveDefs(resolve(__dirname, "../../../supabase/migrations")).get("helpr_task_view")?.stmt ?? "";
+    const key = body.slice(body.indexOf("'helpr_deliveries_done'"));
+    expect(key.length, "helpr_task_view returns helpr_deliveries_done").toBeGreaterThan(30);
+    expect(key).toMatch(/^'helpr_deliveries_done', CASE WHEN v_role IN \('customer', 'pickup_contact'\) AND t\.helpr_id IS NOT NULL\s+AND NOT public\.are_users_blocked\(v_uid, t\.helpr_id\) THEN/);
+    expect(key).toMatch(/count\(\*\)::integer FROM public\.helpr_tasks d WHERE d\.helpr_id = t\.helpr_id AND d\.status = 'confirmed'\) END\)/);
+  });
+
+  it("DEC-207: the seller and the buyer see how many deliveries the Helpr has done, in English and Spanish", async () => {
+    const tv = (over: Record<string, unknown>) => ({ ...VIEW, status: "accepted", helpr_first_name: "Yusef", helpr_vehicle: "truck", ...over }) as unknown as TaskView;
+    const shown = (over: Record<string, unknown>, side: "buyer" | "seller" = "seller") => {
+      const { container, unmount } = render(<HelprComing v={tv(over)} side={side} />);
+      const text = container.querySelector("[data-helpr-deliveries-done]")?.textContent ?? null;
+      unmount();
+      return text;
+    };
+    expect(shown({ helpr_deliveries_done: 12 })).toBe("· 12 deliveries done");
+    expect(shown({ helpr_deliveries_done: 12 }, "buyer")).toBe("· 12 deliveries done");
+    expect(shown({ helpr_deliveries_done: 1 })).toBe("· 1 delivery done");
+    expect(shown({ helpr_deliveries_done: 0 })).toBe("· First delivery");
+    // Older server (no key) or a blocked pair (null): nothing, never a made-up number.
+    expect(shown({})).toBeNull();
+    expect(shown({ helpr_deliveries_done: null })).toBeNull();
+    for (const k of ["ddv.q411.doneFirst", "ddv.q411.doneOne", "ddv.q411.doneMany"] as const) {
+      expect(enDeclSell[k], k).toBeTruthy();
+      expect((esDeclSell as Record<string, string>)[k], k).toBeTruthy();
+      expect(enDeclSell[k]).not.toMatch(/[—!]/);
+    }
+    try {
+      setLang("es");
+      await act(async () => { await ensureLangLoaded(); });
+      expect(shown({ helpr_deliveries_done: 12 })).toBe("· 12 entregas hechas");
+      expect(shown({ helpr_deliveries_done: 0 })).toBe("· Primera entrega");
     } finally {
       __resetLangForTests();
     }

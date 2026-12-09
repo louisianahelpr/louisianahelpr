@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchItemHandovers, type SellerHandover } from "@/lib/declutter/api";
 import { t, useLanguage } from "@/lib/i18n/language";
-import "@/lib/i18n/enItemPage";
 
 /**
  * V-211 (fix queue 12-03, Q3-18 review): "That's the total if you pick it up" only where the buyer can pick it up.

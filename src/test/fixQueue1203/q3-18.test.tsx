@@ -20,8 +20,8 @@
  * @mutate src/components/declutter/GotItPickupPhoto.tsx |       onDone();\n |
  * @mutate src/components/declutter/GotItPickupPhoto.tsx | {t(held ? "dho.hint.buyer" : "dho.hint.buyerPay")} | {t("dho.hint.buyerPay")}
  * @mutate src/lib/i18n/esDeclutter.ts | Configure sus pagos | Configura los pagos
- * @mutate src/components/declutter/ItemPickupBlock.tsx | {t(r.hours ? "pb.porchHow" : "pb.porchHowNoHours")} | {null}
- * @mutate src/components/declutter/ItemPickupBlock.tsx | {t(r.hours ? "pb.porchHow" : "pb.porchHowNoHours")} | {t("pb.porchHow")}
+ * @mutate src/lib/i18n/enDeclBuy.ts |   "dhs.wrongWithIt": "Something's wrong with it", |   "dnh.title": "No Helpr took your delivery.", "dhs.wrongWithIt": "Something's wrong with it",
+ * @mutate src/components/declutter/ItemPickupBlock.tsx | {wayWords(r.way)}</p>} | {wayWords(r.way)}</p>}<p data-item-porch-how="">{wayWords(r.way)}</p>
  * @mutate src/components/declutter/BuyingOrders.tsx | && place && <div data-order-head-place=""> | && false && <div data-order-head-place="">
  * @mutate src/components/declutter/BuyingOrders.tsx | ? "dbuy.order.pickupDetails" : "dbuy.order.orderDetails" | ? "dbuy.order.details" : "dbuy.order.details"
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  place={<PickupAddresses lines={order.lines} />} |
@@ -380,37 +380,26 @@ describe("Q3-18 the item page", () => {
     }
   });
 
-  it("V-211 V-212: the buyer's price says it is the pickup total, and porch pickup is explained by its hours", () => {
+  it("V-211: the buyer's price says it is the pickup total", () => {
     expect(enItemPage["ip.totalPickup"]).toBe("That's the total if you pick it up. Delivery costs extra.");
     expect(esItemPage["ip.totalPickup"]).toBeTruthy();
-    expect(enDeclPanels["pb.porchHow"]).toBe("The seller leaves it on their porch. Pick it up any time in these hours. No need to meet.");
-    expect(esDeclPanels["pb.porchHow"]).toBeTruthy();
     plain(enItemPage["ip.totalPickup"]);
-    plain(enDeclPanels["pb.porchHow"]);
     const item = code("src/components/declutter/DeclutterItemView.tsx");
     expect(item).toContain("{it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <ItemTotalPickupNote itemId={itemId} />}");
-    const block = code("src/components/declutter/ItemPickupBlock.tsx");
-    expect(block).toContain('{r.way === "porch" && !isSeller && !free && <p className="text-sm text-muted-foreground" data-item-porch-how="">{t(r.hours ? "pb.porchHow" : "pb.porchHowNoHours")}</p>}');
-    // V-212 review: with no hours line (still loading, or the seller saved none), the words never say "these hours".
-    expect(enDeclPanels["pb.porchHowNoHours"]).toBe("The seller leaves it on their porch for you. No need to meet.");
-    expect(enDeclPanels["pb.porchHowNoHours"]).not.toMatch(/hours/i);
-    expect(esDeclPanels["pb.porchHowNoHours"]).toBe("El vendedor se lo deja en su porche. No hace falta verse.");
-    plain(enDeclPanels["pb.porchHowNoHours"]);
   });
 
-  it("V-212 review: a porch row with no hours line never says \"these hours\"; with hours it does", async () => {
-    const block = (readTimes: boolean) => show(<ItemPickupBlock itemId="i1" sellerId="s1" guest={false} porchOk areaLabel="Mid City" free={false} isSeller={false} showAddressNote readTimes={readTimes} />);
-    // The seller saved no times (nothing to read): the porch row has no hours line.
-    block(false);
-    const how = await waitFor(() => { const el = document.querySelector("[data-item-porch-how]"); expect(el).not.toBeNull(); return el as HTMLElement; });
-    expect(document.querySelector('[data-item-pickup-hours="porch"]')).toBeNull();
-    expect(how.textContent).toBe("The seller leaves it on their porch for you. No need to meet.");
-    expect(how.textContent).not.toMatch(/these hours/);
-    cleanup();
-    // With the place's hours under it, the porch words point at them.
+  it("V-212 stays credited to FTU-0777: the porch row explains porch pickup once, with its hours", async () => {
     hand.places = [{ label: null, area: "Mid City", weekdays: [1], windows: [{ weekday: 1, starts: "09:00", ends: "17:00" }] }];
-    block(true);
+    show(<ItemPickupBlock itemId="i1" sellerId="s1" guest={false} porchOk areaLabel="Mid City" free={false} isSeller={false} showAddressNote readTimes />);
     await waitFor(() => expect(document.querySelector('[data-item-pickup-hours="porch"]')).not.toBeNull());
-    expect(document.querySelector("[data-item-porch-how]")?.textContent).toBe(enDeclPanels["pb.porchHow"]);
+    const row = document.querySelector('[data-item-pickup-words="porch"]')?.closest("li") as HTMLElement;
+    expect(row.querySelector('[data-item-pickup-words="porch"]')?.textContent).toBe(enDeclPanels["pb.words.porch"]);
+    expect(row.textContent?.match(/No need to meet/g)?.length).toBe(1);
+    expect(row.querySelector("[data-item-porch-how]")).toBeNull();
+  });
+
+  it("the no-Helpr card's words live only in the delivery dictionary, never on the Buying tab's first load", () => {
+    expect(Object.keys(enDeclBuy).filter((k) => k.startsWith("dnh."))).toEqual([]);
+    expect(Object.keys(enDeclBuy).length).toBeGreaterThan(20);
   });
 });

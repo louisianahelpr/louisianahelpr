@@ -676,10 +676,8 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dhs.weLook": "Lo revisaremos antes de que se le pague a nadie.",
   "dhs.gotItFree2": "Toque Lo recibí cuando lo tenga. Si algo está mal, toque primero Algo está mal con el artículo.",
   "dns.notPutOut": "No lo dejaron afuera",
-  "pb.porchHow": "El vendedor lo deja en su porche. Recójalo cuando quiera dentro de este horario. No hace falta verse.",
   "dbuy.order.pickupDetails": "Detalles de la recogida",
   "dbuy.order.orderDetails": "Detalles del pedido",
   "dhs.weLookTap": "Toque Algo está mal con el artículo y lo revisaremos antes de que se le pague a nadie.",
   "dhs.nothingOnPorch": "¿No hay nada en el porche?",
-  "pb.porchHowNoHours": "El vendedor se lo deja en su porche. No hace falta verse.",
 };

@@ -120,8 +120,6 @@ export const enDeclPanels = {
   // Fix queue 1203, Q4-44: DEC-060 (the ways read failed) and FTU-1053 (Helpr delivery on every paid item).
   "pb.waysError": "We couldn't load how you can get it.",
   "pb.deliveryPriced": "Priced by size and road miles.",
-  "pb.porchHow": "The seller leaves it on their porch. Pick it up any time in these hours. No need to meet.",
-  "pb.porchHowNoHours": "The seller leaves it on their porch for you. No need to meet.",
 } as const;
 
 addEnglish(enDeclPanels);

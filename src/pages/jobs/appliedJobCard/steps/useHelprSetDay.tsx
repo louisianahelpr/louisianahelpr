@@ -49,14 +49,14 @@ export function useHelprSetDay({
           side="helpr"
           otherFirst={otherFirst}
           onSaved={() => void queryClient.invalidateQueries({ queryKey: ["job-continue-day", job.id] })}
-          title={row ? "Ask for a different day" : undefined}
+          title={row ? label : undefined}
         />
       </Suspense>
     ) : null,
     // Only before any day is asked for: once one is, the tracker's own line says where it stands.
     hint: row ? null : (
       <p className="font-sans text-center text-ds-13 text-muted-foreground" data-testid="set-day-hint">
-        {wordInLang("jw.setDayHint", "Couldn't finish today? More → Not finished? Set a day.")}
+        {wordInLang("jw.setDayHint2", "Couldn't finish today? Tap Not finished? Set a day.")}
       </p>
     ),
   };

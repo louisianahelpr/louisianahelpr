@@ -4,12 +4,16 @@
  * FTU-0533: "Not finished? Set a day" was only in the job page's "..." menu. The Working card's More now carries it
  *   (useHelprSetDay, same rule as the job page's Helpr side) and opens the same ContinueDaySheet; past the done floor a
  *   muted line says where it is.
+ * FTU-0533 review (12-09): the line names the button, not a "More →" path (at 1440 the chip sits in the row, not in
+ *   More), and the "Ask for a different day" sheet's title is the chip's own translated words.
  * FTU-0627: the empty Working tab links "Set your weekly hours" (Jobs settings > Availability), and the
  *   jobsSettingsGroups comment says where the page is really reached from.
  *
  * @mutate src/pages/jobs/appliedJobCard/steps/useHelprSetDay.tsx |   if (!live \|\| !(workStarted \|\| row)) return { chip: null, sheet: null, hint: null }; |   return { chip: null, sheet: null, hint: null };
  * @mutate src/pages/jobs/appliedJobCard/steps/useHelprSetDay.tsx | && !job.helper_completed_at; | ;
  * @mutate src/pages/jobs/appliedJobCard/steps/useHelprSetDay.tsx | onClick={() => setOpen(true)} | onClick={() => undefined}
+ * @mutate src/pages/jobs/appliedJobCard/steps/useHelprSetDay.tsx | title={row ? label : undefined} | title={row ? "Ask for a different day" : undefined}
+ * @mutate src/pages/jobs/appliedJobCard/steps/useHelprSetDay.tsx | wordInLang("jw.setDayHint2", | wordInLang("jw.setDayHint",
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | messageChip, setDay.chip, <HelperPhotoAsk | messageChip, <HelperPhotoAsk
  * @mutate src/pages/jobs/appliedJobCard/steps/OnSiteStep.tsx |       dialogs={setDay.sheet} |
  * @mutate src/pages/jobs/EmptyJobsWaysOut.tsx | onClick={() => onNavigate("/profile?tab=availability")} | onClick={() => onNavigate("/jobs")}
@@ -24,10 +28,13 @@ import { blankComments } from "../helpers/blankNonCode";
 import { jobLocalDateISO } from "../helpers/jobLocalDate";
 import type { Job } from "@/components/job-card/activityConstants";
 import type { TrackingData } from "@/components/JobTracking";
+import type { ContinueDay } from "@/lib/continueDay";
+import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 
+const openDay = vi.hoisted(() => ({ row: null as ContinueDay | null }));
 vi.mock("@/lib/continueDayReads", async (orig) => ({
   ...(await orig<typeof import("@/lib/continueDayReads")>()),
-  fetchContinueDay: async () => null,
+  fetchContinueDay: async () => openDay.row,
 }));
 vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ data: { full_name: "Ann Boudreaux" } }) }));
 vi.mock("@/hooks/useNotifyWhenWorkLands", () => ({ useNotifyWhenWorkLands: () => () => undefined }));
@@ -48,7 +55,11 @@ import { esJobWorking } from "@/lib/i18n/esJobWorking";
 // not a cold transform of the sheet and its time wheel (1.3-1.6 s on CI, past findByText's 1 s).
 await import("@/components/jobs/ContinueDaySheet");
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  openDay.row = null;
+  __resetLangForTests();
+});
 
 const read = (p: string) => readFileSync(p, "utf8");
 const wrap = (ui: ReactNode) => <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>;
@@ -75,9 +86,34 @@ function Harness({ job, status }: { job: Job; status: string }) {
 describe("Q3-22 second pass", () => {
   it("FTU-0533: the Working card offers 'Not finished? Set a day' and it opens the set-a-day sheet", async () => {
     render(wrap(<Harness job={workingJob()} status="working" />));
-    expect(screen.getByTestId("set-day-hint").textContent).toBe("Couldn't finish today? More → Not finished? Set a day.");
+    expect(screen.getByTestId("set-day-hint").textContent).toBe("Couldn't finish today? Tap Not finished? Set a day.");
     fireEvent.click(screen.getByRole("button", { name: "Not finished? Set a day" }));
     expect(await screen.findByText("Set a day to finish")).toBeTruthy();
+  });
+
+  it("FTU-0533 review: the line names the button at every width (no 'More' path), in English and Spanish", async () => {
+    for (const line of [enJobWorking["jw.setDayHint2"], esJobWorking["jw.setDayHint2"]]) {
+      expect(line).not.toMatch(/More|Más|→/);
+    }
+    expect(enJobWorking["jw.setDayHint2"]).toContain(enJobWorking["jw.setDayChip"]);
+    expect(esJobWorking["jw.setDayHint2"]).toContain(esJobWorking["jw.setDayChip"]);
+    setLang("es");
+    await ensureLangLoaded();
+    render(wrap(<Harness job={workingJob()} status="working" />));
+    expect(screen.getByTestId("set-day-hint").textContent).toBe("¿No pudo terminar hoy? Toque ¿No terminó? Fije un día.");
+  });
+
+  it("FTU-0533 review: a Spanish reader's 'Pedir otro día' opens a sheet titled in Spanish", async () => {
+    openDay.row = {
+      id: "c1", job_id: "job-1", proposed_by: "h1", new_date: jobLocalDateISO(1), new_start_time: "09:00:00", note: null,
+      status: "proposed", helper_confirmed_at: null,
+    } as ContinueDay;
+    setLang("es");
+    await ensureLangLoaded();
+    render(wrap(<Harness job={workingJob()} status="working" />));
+    fireEvent.click(await screen.findByRole("button", { name: "Pedir otro día" }));
+    expect(await screen.findByRole("heading", { name: "Pedir otro día" })).toBeTruthy();
+    expect(screen.queryByText("Ask for a different day")).toBeNull();
   });
 
   it("FTU-0533: not before work starts, not once the Helpr marked it done, not on a crew job or an open dispute", () => {
@@ -105,7 +141,7 @@ describe("Q3-22 second pass", () => {
   });
 
   it("FTU-0533 / FTU-0627: the new words are in English and Spanish", () => {
-    const keys = ["jw.setDayChip", "jw.setDayAskDifferent", "jw.setDayHint", "jw.weeklyHoursLink"] as const;
+    const keys = ["jw.setDayChip", "jw.setDayAskDifferent", "jw.setDayHint", "jw.setDayHint2", "jw.weeklyHoursLink"] as const;
     for (const k of keys) {
       const en = (enJobWorking as Record<string, string>)[k];
       const es = (esJobWorking as Record<string, string>)[k];

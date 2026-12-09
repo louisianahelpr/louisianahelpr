@@ -236,6 +236,8 @@ export const enJobWorking = {
   "jw.setDayAskDifferent": "Ask for a different day",
   "jw.setDayHint": "Couldn't finish today? More → Not finished? Set a day.",
   "jw.weeklyHoursLink": "Set your weekly hours",
+  // FTU-0533 review (Q3-22): the line names the button, not a "More →" path (at desktop width the chip is in the row).
+  "jw.setDayHint2": "Couldn't finish today? Tap Not finished? Set a day.",
 } as const;
 
 addEnglish(enJobWorking);

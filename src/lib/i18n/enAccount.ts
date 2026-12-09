@@ -614,6 +614,18 @@ export const enAccount = {
   "cred.expiresSoonInsurance": "Your insurance expires {date}. Send the new one so you can keep applying to licensed and insured jobs.",
   "acct.rungAdminSuspension": "a suspension",
   "cred.verifiedUntilInsurance": "Verified. With your license, it counts for licensed and insured jobs until {date}.",
+  // FTU-1369 (fix queue 12-3 Q3-24): the Money page's last English-only words.
+  "gc.x.cancelled": "Gift cancelled",
+  "gc.x.cancelledBody": "No charge was made.",
+  "gc.x.sent": "Gift sent",
+  "gc.x.sentBody": "We emailed your recipient a link to claim it. It shows up below in a moment.",
+  "gc.x.claimFailed": "Couldn't claim this gift. Please try again.",
+  "gc.x.already": "Already yours",
+  "gc.x.claimed": "Gift claimed",
+  "gc.x.alreadyBody": "This gift is already attached to your account.",
+  "gc.x.claimedBody": "It's attached to your account and ready to use.",
+  "gc.x.claimErr": "Couldn't claim gift card",
+  "gc.x.tryAgain": "Try again?",
 } as const;
 
 addEnglish(enAccount);

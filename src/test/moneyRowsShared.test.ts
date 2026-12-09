@@ -9,7 +9,7 @@
  *
  * @mutate src/components/profile/EarningsTab.tsx | <ListRow className="group rounded-2xl liquid-glass gap-3 px-4 py-3"> | <ListRow className="group gap-3">
  * @mutate src/pages/profile/PayoutHistory.tsx | <ListRow\n        variant="flush"\n        onClick={onOpen} | <ListRow\n        onClick={onOpen}
- * @mutate src/pages/profile/PayoutHistory.tsx | <InlineTextButton className="text-left min-w-0 truncate" style={ink} title={l.label} | <InlineTextButton className="text-left min-w-0 truncate" style={ink}
+ * @mutate src/pages/profile/PayoutHistory.tsx | <InlineTextButton className="text-left min-w-0 truncate" style={ink} title={payoutLineWord(l.kind, l.label, lang)} | <InlineTextButton className="text-left min-w-0 truncate" style={ink}
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -29,7 +29,7 @@ describe("Money rows and links are the shared controls (Q2709)", () => {
   it("Payout history: the payout row is a flush ListRow and a line's link an InlineTextButton with its title", () => {
     const src = read("src/pages/profile/PayoutHistory.tsx");
     expect(src).toMatch(/<ListRow\s+variant="flush"\s+onClick=\{onOpen\}\s+data-payout-row=\{p\.id\}\s+className="py-3"/);
-    expect(src).toMatch(/<InlineTextButton className="text-left min-w-0 truncate" style=\{ink\} title=\{l\.label\} onClick=\{\(\) => navigate\(l\.href!\)\}>/);
+    expect(src).toMatch(/<InlineTextButton className="text-left min-w-0 truncate" style=\{ink\} title=\{payoutLineWord\(l\.kind, l\.label, lang\)\} onClick=\{\(\) => navigate\(l\.href!\)\}>/);
     expect(src).not.toMatch(/<button\b/);
   });
 });

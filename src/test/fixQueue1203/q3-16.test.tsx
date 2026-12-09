@@ -25,6 +25,8 @@
  * @mutate src/components/notificationPreferences/PushDeviceHint.tsx |     void readPushPermission().then((p) => { if (live && p === "denied") setState((s) => (s === "idle" ? "blocked" : s)); }); |     void readPushPermission();
  * @mutate src/components/notificationPanel/NotificationListStates.tsx |         {isOnline() ? t("notif.loadFailedOurSide") : t("notif.loadFailedOffline")} |         {t("notif.loadFailedOurSide")}
  * @mutate src/pages/messages/useMessageSections.tsx |     else if (section === "declutter" && hasLiveListing) { |     else if (false) {
+ * @mutate src/components/notificationPanel/notificationPanelHelpers.tsx | n.type === "job_match" && n.title === JOB_POSTED_BROADCAST_TITLE && | n.type === "job_match" &&
+ * @mutate src/lib/i18n/enNotifPrefs.ts | "Warnings about payments and payouts, disputes, account holds and ID check results." | "Disputes, account holds, expired jobs and last-chance review reminders."
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -136,7 +138,9 @@ describe("Q3-16 Notifications list", () => {
   it("FTU-0486 review: only the statewide New job posted broadcast folds; a delivery offer, saved-search alert and parish digest stay their own rows", () => {
     const a = note({ link: "/home?job=job-a" }), b = note({ link: "/home?job=job-b" });
     const offer = note({ title: "New delivery near you", message: "A Declutter delivery near you is open.", link: "/declutter?view=deliver", job_id: null });
-    const saved = note({ title: "New job matches your saved search", link: "/home?job=job-x", job_id: null });
+    // As the server leaves it: deliver_saved_search_alert inserts no job_id, and trg_notifications_fill_job_id
+    // (20260901035600) fills it from the '/home?job=<id>' link, so the saved-search alert carries a job_id.
+    const saved = note({ title: "New job matches your saved search", link: "/home?job=job-x", job_id: "job-x" });
     const digest = note({ title: "New jobs in Lafayette Parish", link: "/jobs?tab=browse", job_id: null });
     const out = foldByJob([a, offer, b, saved, digest], "today");
     expect(out.length).toBe(4);
@@ -150,8 +154,15 @@ describe("Q3-16 Notifications list", () => {
     expect(out[2].n).toBe(saved);
     expect(out[3].n).toBe(digest);
     // A delivery offer that ever carried a job id still never folds.
-    expect(isJobPostedBroadcast({ type: "job_match", job_id: "j", link: "/declutter?view=deliver" })).toBe(false);
-    expect(isJobPostedBroadcast({ type: "job_match", job_id: "j", link: "/home?job=j" })).toBe(true);
+    expect(isJobPostedBroadcast({ type: "job_match", job_id: "j", link: "/declutter?view=deliver", title: "New job posted" })).toBe(false);
+    expect(isJobPostedBroadcast({ type: "job_match", job_id: "j", link: "/home?job=j", title: "New job posted" })).toBe(true);
+    expect(isJobPostedBroadcast(saved)).toBe(false);
+    // Two saved-search alerts in a day never fold, and never pull a lone broadcast into a fold either.
+    const saved2 = note({ title: "New job matches your saved search", link: "/home?job=job-y", job_id: "job-y" });
+    const twoSaved = foldByJob([saved, note({ link: "/home?job=j9" }), saved2], "today");
+    expect(twoSaved.map((r) => r.jobsPosted)).toEqual([undefined, undefined, undefined]);
+    expect(twoSaved[0].n).toBe(saved);
+    expect(twoSaved[2].n).toBe(saved2);
     // One broadcast plus one offer: nothing folds, both stay actionable rows.
     const pair = foldByJob([note({ link: "/home?job=j1" }), offer], "today");
     expect(pair.map((r) => r.jobsPosted)).toEqual([undefined, undefined]);
@@ -285,6 +296,20 @@ describe("Q3-16 Notification settings", () => {
     expect(enNotifPrefs["np.d.shops_updates"]).toMatch(/strikes \(warnings for breaking the rules\)/);
     expect(enNotifPrefs["np.d.declutter_refunds"]).toMatch(/strikes \(warnings for breaking the rules\)/);
     expect(enNotifPrefs["np.dc.body"]).toMatch(/^Buy and sell used things with neighbors\./);
+  });
+
+  it("FTU-0489 review: Account and safety alerts names what that switch really sends, in both languages", () => {
+    const en = "Warnings about payments and payouts, disputes, account holds and ID check results.";
+    expect(rows.find((r) => r.key === "system_alerts")?.description).toBe(en);
+    expect(enNotifPrefs["np.d.system_alerts"]).toBe(en);
+    expect(esNotifPrefs["np.d.system_alerts"]).toBe("Avisos sobre pagos y depósitos, disputas, suspensiones de cuenta y resultados de la verificación de identidad.");
+    // Expired jobs go to Job updates and the last review reminder to Reviews (_shared/notificationTypes.ts), not here.
+    const routes = src("supabase/functions/_shared/notificationTypes.ts");
+    expect(routes).toMatch(/expired:\s*\{ prefCol: 'email_job_updates'/);
+    expect(routes).toMatch(/review:\s*\{ prefCol: 'email_reviews'/);
+    for (const w of [enNotifPrefs["np.d.system_alerts"], esNotifPrefs["np.d.system_alerts"]]) {
+      expect(w).not.toMatch(/expired|review|vencid|reseña/i);
+    }
   });
 
   it("V-362: the Declutter group names the Inbox, like Shops and Quiet hours", () => {

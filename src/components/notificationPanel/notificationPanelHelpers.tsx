@@ -131,14 +131,19 @@ export type FoldedRow = { n: Notification; more: Notification[]; jobsPosted?: bo
 /** FTU-0486: where the "{n} new jobs posted" row goes. */
 export const JOBS_POSTED_HREF = "/jobs?tab=browse";
 
+/** The broadcast's stored English title (deliver_parish_match_alert's v_title, newest in 20261027155507). */
+export const JOB_POSTED_BROADCAST_TITLE = "New job posted";
+
 /**
  * FTU-0486 review: only the statewide "New job posted" broadcast folds. job_match also carries a Helpr's own
- * "New delivery near you" offer (helpr_task_offer_online, link /declutter?view=deliver), saved-search alerts and the
- * "New jobs in {parish}" digest; none of those carry a job_id. The broadcast (deliver_parish_match_alert, newest in
- * 20261027155507) is the only job_match that sets job_id, and it links to '/home?job=<id>'.
+ * "New delivery near you" offer (helpr_task_offer_online, link /declutter?view=deliver), saved-search alerts
+ * ("New job matches your saved search", deliver_saved_search_alert in 20261204004751) and the "New jobs in {parish}"
+ * digest. job_id alone cannot tell them apart: the saved-search alert links to '/home?job=<id>' and the BEFORE INSERT
+ * trigger trg_notifications_fill_job_id (20260901035600) fills job_id from that link, so it carries one too. The
+ * stored title is what marks the broadcast; a saved search the member asked for always stays its own row.
  */
-export const isJobPostedBroadcast = (n: Pick<Notification, "type" | "job_id" | "link">): boolean =>
-  n.type === "job_match" && !!n.job_id && !(n.link ?? "").startsWith("/declutter");
+export const isJobPostedBroadcast = (n: Pick<Notification, "type" | "job_id" | "link" | "title">): boolean =>
+  n.type === "job_match" && n.title === JOB_POSTED_BROADCAST_TITLE && !!n.job_id && !(n.link ?? "").startsWith("/declutter");
 
 export const foldByJob = (items: Notification[], dayKey = "day"): FoldedRow[] => {
   const out: FoldedRow[] = [];

@@ -539,7 +539,7 @@ const Legal = () => {
     // an ancestor of the tab controls/content below — it doesn't need to
     // wrap the header, so it moves inside the shell's children instead of
     // outside it.
-    <PublicHeaderPage phoneAppChrome title="Legal" backTo="/" bottomPaddingClassName="pb-8">
+    <PublicHeaderPage phoneAppChrome guestJoin title="Legal" backTo="/" bottomPaddingClassName="pb-8">
       <Tabs value={tab} onValueChange={setTab} className="w-full">
           <div className="page-measure mx-auto space-y-3">
             {/* Opaque, not just blurred. `backdrop-blur-md` alone left the

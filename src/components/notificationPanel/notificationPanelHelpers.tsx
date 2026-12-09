@@ -132,7 +132,7 @@ export type FoldedRow = { n: Notification; more: Notification[]; jobsPosted?: bo
 export const JOBS_POSTED_HREF = "/jobs?tab=browse";
 
 /** The broadcast's stored English title (deliver_parish_match_alert's v_title, newest in 20261027155507). */
-export const JOB_POSTED_BROADCAST_TITLE = "New job posted";
+const JOB_POSTED_BROADCAST_TITLE = "New job posted";
 
 /**
  * FTU-0486 review: only the statewide "New job posted" broadcast folds. job_match also carries a Helpr's own

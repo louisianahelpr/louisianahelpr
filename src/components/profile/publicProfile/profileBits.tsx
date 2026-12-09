@@ -86,7 +86,7 @@ export function BioReachLine({ first }: { first: string }) {
 export function JobsFeeNote() {
   return (
     <p className="mt-3 text-ds-14 text-muted-foreground" data-pp-jobs-fee-note="">
-      {wordInLang("pub.pp.jobsFeeNote", "Pay shown is what you’d take home after fees, the same as on the Jobs list.")}{" "}
+      {wordInLang("pub.pp.jobsFeeNote", "Pay shown is what you’d take home, the same as on the Jobs list.")}{" "}
       <Link to="/fees" className="font-semibold text-foreground underline">{wordInLang("pub.pp.feesLink", "What are the fees?")}</Link>
     </p>
   );

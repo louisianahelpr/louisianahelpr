@@ -38,6 +38,11 @@ vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), succe
 vi.mock("@/components/declutter/SellerDeliverySettings", () => ({ SellerDeliveryCard: () => null }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => h.places }));
 vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), fetchMyPickupWindows: async () => EVERY_DAY }));
+// Q3-07 V-242: the meet spots card asks for spots only while Safe meeting spot is ticked; this seller has it ticked.
+vi.mock("@/lib/declutter/sellerDefaults", async (orig) => {
+  const real = await orig<typeof import("@/lib/declutter/sellerDefaults")>();
+  return { ...real, fetchSellerDefaults: async () => ({ ...real.SELLER_DEFAULTS, handovers: ["porch", "meetup"] }) };
+});
 vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => ({ areaLabel: "" }) }));
 vi.mock("@/lib/declutter/porchDays", async (orig) => ({ ...(await orig<object>()), fetchMyPorchDays: async () => null }));
 vi.mock("@/lib/declutter/sellerDelivery", async (orig) => ({ ...(await orig<object>()), fetchMySellerDelivery: async () => ({ enabled: false }) }));
@@ -76,7 +81,7 @@ describe("the draft form's pickup cards follow the member's language (F260q)", (
     expect(await screen.findByText("Porch only on some of these days?")).toBeTruthy();
     expect(screen.getByText("Buyers can pick any of your pickup days for porch pickup.")).toBeTruthy();
     expect(await screen.findByText(`Buyers won't see "I'll deliver" until you turn on "I can deliver" and set your delivery price.`)).toBeTruthy();
-    expect(await screen.findByText("Meet spots")).toBeTruthy();
+    expect(await screen.findByText("Safe meeting spots")).toBeTruthy();
     expect(await screen.findByText("Or start from a police safe exchange spot")).toBeTruthy();
     expect(placeHoursLine([{ weekday: 6, starts: "09:00", ends: "12:00" }], null)).toBe("Sat 9:00 AM–12:00 PM");
   });
@@ -96,7 +101,7 @@ describe("the draft form's pickup cards follow the member's language (F260q)", (
     expect(screen.getByText(esListingParts["lp.pd.any"])).toBeTruthy();
     expect(screen.getByText("Sus días de recogida: lun, mié.")).toBeTruthy();
     expect(await screen.findByText(esListingParts["lp.do.note"])).toBeTruthy();
-    expect(await screen.findByText("Lugares de encuentro")).toBeTruthy();
+    expect(await screen.findByText("Lugares de encuentro seguros")).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.ms.body"])).toBeTruthy();
     expect(await screen.findByText(esListingParts["lp.ms.police"])).toBeTruthy();
     expect(placeHoursLine([{ weekday: 6, starts: "09:00", ends: "12:00" }], null)).toBe("sáb 9:00 AM–12:00 PM");
@@ -110,7 +115,7 @@ describe("the draft form's pickup cards follow the member's language (F260q)", (
     show();
     expect(await screen.findByText(`${esListingParts["lp.pp.bothKinds"]} ${esListingParts["lp.pp.allListings"]}`)).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.pp.daysRule"])).toBeTruthy();
-    expect(screen.getByText("Lugares de recogida")).toBeTruthy();
+    expect(screen.getByText("Lugares para recoger en el porche")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Editar Casa" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Quitar Casa" })).toBeTruthy();
     expect(screen.getByText("sáb 9:00 AM–12:00 PM")).toBeTruthy();

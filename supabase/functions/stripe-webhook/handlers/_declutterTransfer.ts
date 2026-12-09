@@ -28,7 +28,7 @@ const TABLES: Record<DeclutterTransferKind, string> = {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The Declutter, Shops or delivery payout kind a transfer pays (from the metadata declutter-money sets), or null. */
-export function declutterTransferKind(transfer: Stripe.Transfer): DeclutterTransferKind | null {
+function declutterTransferKind(transfer: Stripe.Transfer): DeclutterTransferKind | null {
   const kind = (transfer.metadata ?? {}).kind;
   if (kind === "declutter_payout") return "declutter";
   if (kind === "declutter_manager_payout") return "declutter_manager";

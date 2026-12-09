@@ -581,6 +581,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['"{q}": tap Approve and release, or Something\'s not right if it needs a fix. If we don\'t hear from you within a day of it being marked done, our team steps in. Your payment stays held until then.', '"{q}": toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Si no sabemos de usted dentro de un día desde que se marcó como terminado, nuestro equipo interviene. Su pago sigue retenido hasta entonces.'],
   ['Your Helpr marked it done on "{q}" and we haven\'t heard from you. Tap Approve and release, or Something\'s not right if it needs a fix. Our team will also reach out. Your payment stays held until then.', 'Su Helpr marcó como terminado "{q}" y no hemos sabido de usted. Toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Nuestro equipo también se va a comunicar con usted. Su pago sigue retenido hasta entonces.'],
   ['Your Helpr finished the change you asked for on "{q}" and we haven\'t heard from you. Tap Approve and release, or Something\'s not right if it needs a fix. Our team will also reach out. Your payment stays held until then.', 'Su Helpr terminó el cambio que usted pidió en "{q}" y no hemos sabido de usted. Toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Nuestro equipo también se va a comunicar con usted. Su pago sigue retenido hasta entonces.'],
+  // FTU-1782 (Q5-143): a free listing's live notice (declutter_listing_submitted_notice, 20261209083513).
+  ['"{q}" is live. Neighbors can see it now.', '"{q}" está publicado. Sus vecinos ya lo ven.'],
 ];
 
 const MONTHS: Record<string, string> = {

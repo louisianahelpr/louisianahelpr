@@ -6,7 +6,9 @@
  * (publicRoutesServeOwnHead pins index.html's tags to LANDING_PAGE_META word for word.)
  *
  * @mutate src/lib/publicPageMeta.mjs |     "Hire help, find work, or buy and sell with real Louisiana neighbors. | "Hire a Helpr or find local work in Louisiana, New Orleans.
- * @mutate src/pages/info/Index.tsx |         text: "Helpr is open across Louisiana and busiest today in New Iberia and the towns around it.", |         text: "Helpr serves New Orleans, Baton Rouge and more.",
+ * @mutate src/components/landing/landingFaq.ts |     a: "Louisiana Helpr is open across Louisiana and busiest today in New Iberia and the towns around it.", |     a: "Helpr serves New Orleans, Baton Rouge and more.",
+ * (Q3-17 FTU-0047: the landing's FAQPage answers moved to landingFaq.ts, which Index.tsx's schema and the visible
+ * Questions block both read; the guard reads both files.)
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -36,6 +38,9 @@ describe("L012: the home page's head says Jobs and Declutter, and only towns Hel
     const index = blankComments(readFileSync(resolve(ROOT, "src/pages/info/Index.tsx"), "utf8"));
     expect(index).toMatch(/Declutter/);
     expect(index).not.toMatch(NOT_HERE);
+    const faq = blankComments(readFileSync(resolve(ROOT, "src/components/landing/landingFaq.ts"), "utf8"));
+    expect(faq).toMatch(/New Iberia/);
+    expect(faq).not.toMatch(NOT_HERE);
   });
 
   it("the Terms' description no longer names membership tiers (retired 11-04, L029)", () => {

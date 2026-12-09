@@ -14,6 +14,8 @@ import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
+import { isNativePlatform } from "@/lib/nativeInit";
+import { giveawayLinkShows } from "@/components/giftGuidesPromoGate";
 
 // FTU-0066: the English / Español switch in the guest bar too, so a Spanish reader does not have to scroll to the
 // footer. Lazy, as in Footer, so it stays off the landing's first paint.
@@ -266,7 +268,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               size="sm"
               className="hidden xl:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"
             >
-              <Link to="/helprs" data-testid="nav-find-helpr">{wordInLang("footer.findHelpr", "Find a Helpr")}</Link>
+              <Link to="/helprs" data-testid="nav-find-helpr">{wordInLang("footer.hireLocal", "Hire local help")}</Link>
             </Button>
             {/* Owner 2026-11-18: "Holiday gift guides" in the public top bar, in full from md up; below md the short
                 "Guides" link under it takes its place. */}
@@ -284,6 +286,19 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
                 {wordInLang("landing.giftGuides.title", "Holiday gift guides")}
               </Link>
             </Button>
+            {/* V-052 (fix queue 12-3 Q3-04): visitors from the 25 Days posts on Facebook could not find the giveaway. Dec 1
+                to 25, website only, beside the gift guides from lg up (below lg the bar is full; the landing's 25 Days strip
+                is there). Guard: src/test/fixQueue1203/q3-04-hidden-giveaway.test.tsx. */}
+            {giveawayLinkShows(isNativePlatform) && (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="hidden lg:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"
+              >
+                <Link to="/25days" data-testid="nav-25days">{wordInLang("g.giveawayShort", "25 Days")}</Link>
+              </Button>
+            )}
             {/* Owner 2026-11-18, on the phone landing: "Where am I suppose to find the holiday guides here? Shouldn't it be
                 on the top nav?" (this overrides 11-04's phone bar of only Jobs, Declutter, Log in and Join free). Below md
                 the bar has a short gift guides link with the gift icon, named "Gift guides" (sr-only). Owner 11-19: it shows

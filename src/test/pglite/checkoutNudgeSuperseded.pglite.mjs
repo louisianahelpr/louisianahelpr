@@ -7,7 +7,7 @@
  *   NEW_MIGRATION=skip node src/test/pglite/checkoutNudgeSuperseded.pglite.mjs   # RED (the 20261025170841 definition)
  *
  * pglite is not a dependency (CLAUDE.md): loaded from ~/.lh-pglite (PGLITE_DIR). The REAL switch migration and the
- * REAL 20261025170841 checkout-nudge migration are applied first, then this migration 3x (replay-safety).
+ * REAL checkout-nudge migration (20261025170841) are applied first, then this migration 3x (replay-safety).
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";

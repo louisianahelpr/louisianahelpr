@@ -21,7 +21,9 @@
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |       ELSIF v_line.swap_id IS NULL AND EXISTS (SELECT 1 FROM public.user_blocks b |       ELSIF EXISTS (SELECT 1 FROM public.user_blocks b
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CASE WHEN r.side = 'buyer' THEN 'the seller' ELSE 'the buyer' END); | 'A neighbor');
  * @mutate supabase/functions/_shared/noticeEs.ts | .replace(/\ba el (comprador\|vendedor)\b/g, "al $1") | .replace(/\ba el (comprador\|vendedor)\b/g, "a el $1")
- * @mutate src/components/BlockUserDialog.tsx |                 <BlockWaitingSales open={open} otherId={blockedUserId} otherName={blockedUserName} /> | {null}
+ * @mutate src/components/BlockUserDialog.tsx |                 <BlockBuyerWaitingSales rows={waitingSales} /> | {null}
+ * @mutate src/components/BlockUserDialog.tsx |                 <BlockSellerWaitingNotice rows={waitingSales} otherName={blockedUserName} />\n                <ul | <ul
+ * @mutate src/components/declutter/BlockWaitingSales.tsx |     <div role="alert" data-block-cost-notice="" data-block-waiting-notice="" | <div data-block-waiting-notice=""
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -400,8 +402,18 @@ describe("Q4-34 part 2: the seller is asked for a review, and a block ends a wai
         : { data: null, error: null })) as unknown as typeof supabase.rpc);
     vi.spyOn(supabase.auth, "getUser").mockResolvedValue({ data: { user: null }, error: null } as unknown as Awaited<ReturnType<typeof supabase.auth.getUser>>);
     render(<BlockUserDialog open onClose={() => {}} blockedUserId="u2" blockedUserName="Lexi L." />);
-    expect(await screen.findByText('"Oak desk" is waiting for Lexi L. to pay. Blocking cancels that sale, and it counts as a Declutter strike for you.')).toBeTruthy();
-    expect(screen.getByText('"Lamp" comes out of your cart. No strike.')).toBeTruthy();
+    const seller = await screen.findByText('"Oak desk" is waiting for Lexi L. to pay. Blocking cancels that sale, and it counts as a Declutter strike for you.');
+    // DEC-501 review: the seller's strike line is in the amber alert at the top of the sheet, ahead of the bullets.
+    const notice = seller.closest("[data-block-cost-notice]") as HTMLElement | null;
+    expect(notice).not.toBeNull();
+    expect(notice!.getAttribute("role")).toBe("alert");
+    expect(seller.closest("ul")).toBeNull();
+    const list = document.querySelector("[data-block-declutter]")!.closest("ul")!;
+    expect(notice!.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The buyer's line costs nothing, so it stays a bullet and is not in the alert.
+    const buyer = screen.getByText('"Lamp" comes out of your cart. No strike.');
+    expect(buyer.tagName).toBe("LI");
+    expect(buyer.closest("[data-block-cost-notice]")).toBeNull();
     expect(rpc).toHaveBeenCalledWith("declutter_block_preview", { p_other: "u2" });
     const { esDeclReview } = await import("@/lib/i18n/esDeclReview");
     expect(esDeclReview["dcr.block.sellerWaiting"]).toBe('"{title}" está esperando a que {name} pague. Bloquear cancela esa venta y cuenta como una falta de Declutter para usted.');

@@ -887,7 +887,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q4-34 part 2 (20261209150000, DEC-496; reviewed 12-09): read-only of refunds, the same "refunded in full" test as
       // leave_review, to send no review ask for a sale refunded in full. Its only writes are the two *_review_asked_at
       // stamps on declutter_orders and the notice; no refund, amount, fee or payout is read or written.
-      declutter_review_reminders: "20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql ac1a5f9229d7f3a0",
+      declutter_review_reminders: "20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql 0a81d3263f0961af",
       // B100 (20261030134109): take back a problem report. Records no refund: it only marks the problem and the buyer's own
       // to_admin refund request 'withdrawn'; no amount, fee or payout is read or written.
       // T9 (20261031004529): taking back the buyer's no-show report also clears it, so the sweep can't refund on it; verdict owed.

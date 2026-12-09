@@ -157,3 +157,28 @@ describe("FTU-0140: the job a guest signed up for is read from the pending redir
     }
   });
 });
+
+/**
+ * FTU-0002 (web half): "Check your email" step 2 said "Tap the link. We’ll sign you in here." The sign-in lands in
+ * whatever browser the link opens in (Gmail's own browser, Safari from Facebook's), so "here" was false for most
+ * phone sign-ups. The words now say where it signs you in, and the Log in line names another browser or app, not
+ * only another device. (The iOS app half, claiming /signup-pending?token_hash= in the AASA, is still open.)
+ *
+ * @mutate src/lib/i18n/enFrontDoor.ts |   "fd.pend.step2": "Tap the link. It signs you in wherever it opens.", |   "fd.pend.step2": "Tap the link. We’ll sign you in here.",
+ * @mutate src/lib/i18n/esFrontDoor.ts |   "fd.pend.step2OtherLead": "¿Lo abrió en otro navegador o en otra app?", |   "fd.pend.step2OtherLead": "¿Lo abrió en otro dispositivo?",
+ */
+describe("FTU-0002: 'Check your email' never promises a sign-in 'here'", () => {
+  it("FTU-0002: step 2 and its Log in line, in English and Spanish, and the page's own fallback words match", async () => {
+    const { enFrontDoor } = await import("@/lib/i18n/enFrontDoor");
+    const { esFrontDoor } = await import("@/lib/i18n/esFrontDoor");
+    expect(enFrontDoor["fd.pend.step2"]).toBe("Tap the link. It signs you in wherever it opens.");
+    expect(esFrontDoor["fd.pend.step2"]).toBe("Toque el enlace. Su sesión se inicia donde se abra.");
+    expect(enFrontDoor["fd.pend.step2OtherLead"]).toBe("Opened it in another browser or app?");
+    expect(esFrontDoor["fd.pend.step2OtherLead"]).toBe("¿Lo abrió en otro navegador o en otra app?");
+    const { readFileSync } = await import("node:fs");
+    const page = readFileSync("src/pages/auth/SignupPending.tsx", "utf8");
+    expect(page).toContain(`wl("fd.pend.step2", "${enFrontDoor["fd.pend.step2"]}")`);
+    expect(page).toContain(`wl("fd.pend.step2OtherLead", "${enFrontDoor["fd.pend.step2OtherLead"]}")`);
+    expect(page).not.toMatch(/sign you in here/i);
+  });
+});

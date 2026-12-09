@@ -26,9 +26,12 @@ export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount:
   // DEC-493: the member's Declutter reviews, right after what they sell.
   const dcReviews = p.declutter?.review_total ?? 0;
   if (dcReviews > 0) tabs.push({ key: "reviews", label: wordInLang("pub.pp.tabReviews", "Reviews"), count: dcReviews });
-  if (p.jobs.length > 0) tabs.push({ key: "jobs", label: "Jobs", count: Math.max(p.job_count ?? 0, p.jobs.length) });
-  const work = (p.portfolio_urls?.length ?? 0) + (p.helpr.jobs_done ?? 0) + p.helpr.reviews.length + (p.poster?.reviews.length ?? 0) + opts.skillCount;
-  if (work > 0 || opts.isMe) tabs.push({ key: "work", label: "Work" });
+  // Fix queue 1203 V-173: "Jobs" and "Work" read as the same thing, and nothing said the reviews were under Work.
+  // The member's own posted jobs read "Jobs posted"; Work says it holds the reviews whenever it does.
+  if (p.jobs.length > 0) tabs.push({ key: "jobs", label: wordInLang("pub.pp.tabJobsPosted", "Jobs posted"), count: Math.max(p.job_count ?? 0, p.jobs.length) });
+  const jobReviews = p.helpr.reviews.length + (p.poster?.reviews.length ?? 0);
+  const work = (p.portfolio_urls?.length ?? 0) + (p.helpr.jobs_done ?? 0) + jobReviews + opts.skillCount;
+  if (work > 0 || opts.isMe) tabs.push({ key: "work", label: jobReviews > 0 ? wordInLang("pub.pp.tabWorkReviews", "Work and reviews") : wordInLang("pub.pp.tabWork", "Work") });
   if (p.wanted.length > 0) tabs.push({ key: "wanted", label: "Looking for", count: p.wanted.length });
   return tabs;
 }

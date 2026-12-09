@@ -5,13 +5,14 @@
  * One vocabulary, picked from each sponsor's lineup prize (src/content/sponsorPage.ts) and the tracker:
  *   - "Gift card": a gift card, gift certificate or shop credit;
  *   - "Experience": tickets, a stay, a cruise, a party, a membership or a month of classes;
- *   - "Session": a photo session, a class pass or a set of wellness sessions;
+ *   - "Photo session", "Classes", "Wellness sessions": what was one vague "Session" (fix queue 1203 Q3-11, V-544: a
+ *     shopper could not tell a photo shoot from a yoga pass), split by each sponsor's lineup prize;
  *   - "Gift set": two or more items given together;
  *   - "Product": one item.
  * Keyed by the row's name in src/content/giftGuidePicks/25-days-sponsors.json. Guard:
  * src/test/giftGuideSponsorGiftType1122.test.tsx (every no-price row has a label; no label for a row that is gone).
  */
-export const SPONSOR_GIFT_TYPE_LABELS = ["Gift card", "Experience", "Session", "Gift set", "Product"] as const;
+export const SPONSOR_GIFT_TYPE_LABELS = ["Gift card", "Experience", "Photo session", "Classes", "Wellness sessions", "Gift set", "Product"] as const;
 export type SponsorGiftType = (typeof SPONSOR_GIFT_TYPE_LABELS)[number];
 
 export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
@@ -53,9 +54,9 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   // Louisiana Experiences & Events
   "Le Petit Théâtre: The Secret Garden": "Experience",
   "The AllWays Lounge & Cabaret Tote Bag": "Product",
-  "Olivia Grace Photography": "Session",
+  "Olivia Grace Photography": "Photo session",
   "Paddlewheeler Creole Queen": "Experience",
-  "Suzi Marques Photography": "Session",
+  "Suzi Marques Photography": "Photo session",
   "Tevin Lewis, District 2 Alderman": "Gift card",
   "Crabtrap Functional Fitness": "Experience",
   "Jessica Lanham Photography": "Gift card",
@@ -63,20 +64,20 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "Cat 5 Fishing Charters": "Gift card",
   "God's Country RV Resort": "Experience",
   "Ripley's Crawfish": "Gift card",
-  "Restore Hyper Wellness Mandeville": "Session",
+  "Restore Hyper Wellness Mandeville": "Wellness sessions",
   "Celebration Station": "Experience",
   "Tree Frogs Adventure Park": "Experience",
   "Hello Darlin'": "Experience",
   "Wanderlust by Abby": "Experience",
-  "Britt Creates": "Session",
-  "GoodWolf Power Yoga": "Session",
-  "Hannahbelle Photography": "Session",
+  "Britt Creates": "Photo session",
+  "GoodWolf Power Yoga": "Classes",
+  "Hannahbelle Photography": "Photo session",
   "Tiffany Morton Cosmetic Tattooing": "Gift card",
   "Phyllis Guy Dance Center": "Experience",
   "Botanical Nail and Skin Studio": "Gift card",
   "Hair Fashion and Spa": "Gift card",
   "Playtopia Lafayette": "Experience",
-  "Summar T. Photography": "Session",
+  "Summar T. Photography": "Photo session",
   "HOTWORX Denham Springs": "Experience",
   "Grand Kyiv Ballet": "Experience",
   // National Brands
@@ -92,10 +93,10 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   Bashi: "Gift card",
   "Mary Kay": "Gift set",
   // 25 Days sync 2026-11-23 (placed on the Desktop tracker that day)
-  "Artivism Dance Theatre": "Session",
-  "Victoria Nicole Fine Art Portraits": "Session",
+  "Artivism Dance Theatre": "Classes",
+  "Victoria Nicole Fine Art Portraits": "Photo session",
   "Kart Ranch": "Gift card",
-  "Adage Pilates Centre": "Session",
+  "Adage Pilates Centre": "Classes",
   "SEEN": "Gift set",
   "Teleflora": "Gift card",
   // 25 Days sync 2026-11-26 (Cure Hydration credited as a sponsor, owner 11-26; Escape My Room + Fleurish Forever placed)

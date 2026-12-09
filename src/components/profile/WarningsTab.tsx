@@ -1,10 +1,13 @@
 import { AlertTriangle, Shield, CheckCircle2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ErrorState } from "@/components/ui/ErrorState";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatShortDate, formatTimestamp } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { fetchMyActiveStrikeEnds } from "@/lib/declutter/strikes";
+import { declutterReopensOn, fetchMyActiveStrikeEnds } from "@/lib/declutter/strikes";
+import { strikeNoteForMember } from "@/components/profile/strikeNote";
 
 type Violation = {
   id: string;
@@ -19,6 +22,10 @@ interface WarningsTabProps {
   violations: Violation[];
   loading: boolean;
   onBack: () => void;
+  /** FTU-0590 / FTU-1390 (Q3-03): the violations read failed. The error shows under the title, in place of the
+   *  hero, never beside a "Good standing" that the page can't know. */
+  loadFailed?: boolean;
+  onRetry?: () => void;
 }
 
 // JOB-411 (audit 12-03): each violation type is read on its OWN ladder (accountStanding.ts): the Helpr's late cancels
@@ -42,15 +49,51 @@ const TYPE_PILL: Readonly<Record<string, MsgKey>> = {
   cancel_with_helper: "acct.pillPosterCancel",
   no_show: "acct.pillNoShow",
   off_platform: "acct.pillOffApp",
+  // FTU-1631 / FTU-0589 (Q3-03): the rest of the types the server writes, in plain words.
+  admin_warning: "acct.pillOurTeam",
+  admin_action: "acct.pillOurTeam",
+  low_ratings: "acct.pillLowRatings",
 };
 
-/** A warning's action in sentence case ("final_warning" -> "Final warning"), never ALL CAPS (Q2001). */
+/** FTU-0589 / FTU-1631 / FTU-1391 (Q3-03): each action the server writes, in plain words (never "None" or "Temp ban"). */
+const ACTION_LABEL: Readonly<Record<string, MsgKey>> = {
+  none: "acct.actRecorded",
+  warning: "acct.actWarning",
+  final_warning: "acct.actFinalWarning",
+  temp_ban: "acct.actSuspended",
+  temporary_ban: "acct.actSuspended",
+  suspension: "acct.actSuspended",
+  pending_ban_review: "acct.actUnderReview",
+  permanent_ban: "acct.actBanned",
+  review_dismissed: "acct.actDismissed",
+  forgiven_elite_shield: "acct.actForgiven",
+};
+
+/** A warning's action in plain words; an unknown one in sentence case ("final_warning" -> "Final warning"), never ALL CAPS (Q2001). */
 function actionLabel(action: string): string {
+  if (ACTION_LABEL[action]) return t(ACTION_LABEL[action]);
   const words = action.replace(/_/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-export function WarningsTab({ violations, loading: violationsLoading, onBack }: WarningsTabProps) {
+/** A type the map doesn't know, in sentence case, never a raw database word with underscores. */
+function typeLabel(type: string): string {
+  if (TYPE_PILL[type]) return t(TYPE_PILL[type]);
+  const words = type.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * FTU-1631 / FTU-0589 (Q3-03): what the member reads under a row. An admin strike is stored as
+ * "[<reason slug>] <note> (bypass: previous strike forgiven)"; only the note is for the member. A low-ratings flag's
+ * stored text is a note to our team, so the member reads a plain sentence instead.
+ */
+export function memberNote(v: Pick<Violation, "violation_type" | "description">): string | null {
+  if (v.violation_type === "low_ratings") return t("acct.lowRatingsBody");
+  return strikeNoteForMember(v.description);
+}
+
+export function WarningsTab({ violations, loading: violationsLoading, onBack, loadFailed = false, onRetry }: WarningsTabProps) {
   useLanguage();
   // Deep audit 1122 #136: the account's standing page reads Declutter's strikes too (the same rows Declutter's
   // "You have N of 3 strikes" counts), so it never says "No warnings or violations on record" to a member at 1 of 3.
@@ -68,8 +111,8 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
   // every ladder, a 7-day restriction while an admin decides) are the suspended rungs.
   const standing = accountStanding(violations, profile);
   const segments = standing.kind === "strike" || standing.kind === "suspended" ? Math.max(standing.of, 1) : 3;
-  const filled = standing.kind === "banned" ? 3 : standing.kind === "good" ? 0 : standing.n;
-  const ladderName = (type: string) => (LADDER_NAME[type] ? t(LADDER_NAME[type]) : type.replace(/_/g, " "));
+  const filled = standing.kind === "strike" || standing.kind === "suspended" ? standing.n : standing.kind === "banned" ? 3 : 0;
+  const ladderName = (type: string) => (LADDER_NAME[type] ? t(LADDER_NAME[type]) : typeLabel(type));
   const standingBody = (s: { type: string; nowKey: MsgKey | null; nextKey: MsgKey | null }) =>
     [
       s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: t(s.nowKey) }) : "",
@@ -83,7 +126,15 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
         onBack={onBack}
       />
 
-      {loading ? (
+      {loadFailed ? (
+        <ErrorState
+          variant="inline"
+          title={t("acct.loadErrorTitle")}
+          body={t("acct.loadErrorBody")}
+          onRetry={onRetry}
+          retryLabel={t("acct.tryAgain")}
+        />
+      ) : loading ? (
         // Content-shaped skeleton: hero card (status overview) + a few
         // history rows so the page has visual anchor weight while the
         // violation fetch resolves. Matches the eventual layout below
@@ -169,24 +220,54 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
             // used to hand-type a ladder, and "five strikes is a ban" shipped for weeks after the RPC moved.
             // `nowKey` is the rung the account is ON; `nextKey` is what the one after it costs.
             if (standing.kind === "suspended") return renderHero(AlertTriangle, "orange", t("acct.suspended"), standing.type ? standingBody(standing) : "", true);
+            // FTU-0587 (Q3-03 review): ban_status final_warning reads "Final warning", as StrikeBanner does.
+            if (standing.kind === "final") return renderHero(AlertTriangle, "amber", t("acct.actFinalWarning"), t("acct.finalBody"), false);
             if (standing.kind === "strike") return renderHero(
               AlertTriangle, "amber",
-              standing.type === "no_show" && standing.n === 1 ? t("acct.noShowReported") : t("acct.strikeNOfM", { n: standing.n, m: standing.of }),
+              standing.finalWarning ? t("acct.actFinalWarning")
+                : standing.type === "no_show" && standing.n === 1 ? t("acct.noShowReported") : t("acct.strikeNOfM", { n: standing.n, m: standing.of }),
               standingBody(standing),
               true,
             );
             // Design audit area 09 L13: no trailing "Keep it up." (it sat alone on its own line).
-            return renderHero(CheckCircle2, "primary", t("acct.good"), declutterStrikeEnds.length > 0 ? t("acct.goodBodyDeclutter") : t("acct.goodBody"), true);
+            // FTU-1391 (Q3-03): no "0 of 3 strikes" meter for a member in good standing.
+            return renderHero(CheckCircle2, "primary", t("acct.good"), declutterStrikeEnds.length > 0 ? t("acct.goodBodyDeclutter") : t("acct.goodBody"), false);
           })()}
+
+          {/* FTU-1389 (Q3-03): a strike or a suspension has a way to ask a person. */}
+          {(violations.length > 0 || standing.kind !== "good") && (
+            <p data-warnings-appeal="" className="font-sans text-ds-14 text-center" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+              {t("acct.appeal")}{" "}
+              <Link to="/profile?tab=support&topic=other" className="underline underline-offset-2 font-semibold" style={{ color: "hsl(var(--bark))" }}>
+                {t("acct.appealLink")}
+              </Link>
+            </p>
+          )}
+          {/* FTU-0610 / FTU-1391 (Q3-03): what earns a strike, and where the rules are. */}
+          <p data-warnings-what-counts="" className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            {t("acct.whatCounts")}{" "}
+            <Link to="/rules" className="underline underline-offset-2 font-semibold" style={{ color: "hsl(var(--bark))" }}>
+              {t("acct.rulesLink")}
+            </Link>
+          </p>
+          {/* FTU-1391 (Q3-03 review): how long a strike stays. Every account ladder counts all its rows with no date
+              window (apply_job_denial_consequence, apply_cancellation_violation_consequence, report_helper_no_show,
+              the off-app scan, admin-user-actions); a row goes only when our team reverses it or the account is deleted. */}
+          <p data-warnings-expiry="" className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            {t("acct.strikesNoExpiry")}
+          </p>
 
           {/* Deep audit 1122 #136: Declutter's own 3 strikes, on their own row (a separate ladder from the account's). */}
           {declutterStrikeEnds.length > 0 && (
             <div className="rounded-ds-md liquid-glass p-card space-y-1" data-declutter-strikes={declutterStrikeEnds.length}>
               <p className="font-sans font-semibold text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>
-                {t("acct.declutterStrikes", { n: Math.min(declutterStrikeEnds.length, 3) })}
+                {declutterStrikeEnds.length > 3 ? t("acct.declutterStrikesMany", { n: declutterStrikeEnds.length }) : t("acct.declutterStrikes", { n: declutterStrikeEnds.length })}
               </p>
               <p className="font-sans leading-relaxed text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                {t("acct.declutterStrikeEnds", { day: formatShortDate(declutterStrikeEnds[0]) })}
+                {/* DEC-506 (Q4-34): at 3 or more, the day Declutter opens again, not the next strike's day. */}
+                {declutterStrikeEnds.length >= 3
+                  ? t("acct.declutterOpensOn", { day: formatShortDate(declutterReopensOn(declutterStrikeEnds) ?? declutterStrikeEnds[0]) })
+                  : t("acct.declutterStrikeEnds", { day: formatShortDate(declutterStrikeEnds[0]) })}
               </p>
             </div>
           )}
@@ -207,21 +288,22 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
                            The darker same-hue value clears AA; --warning stays as-is because
                            it is correct for fills and icons, which have no text bar. */
                         v.action_taken === "permanent_ban" ? "bg-destructive/10 text-destructive-ink"
+                        : v.action_taken === "review_dismissed" ? "bg-muted text-muted-foreground"
                         : "bg-warning/10 text-[hsl(33_35%_32%)] dark:text-[hsl(33_50%_78%)]"
                       }`}>
                         {actionLabel(v.action_taken)}
                       </span>
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-ds-10 font-medium bg-[hsl(var(--burnt-sienna)/0.1)] text-[hsl(var(--burnt-sienna))] shrink-0">
-                        {TYPE_PILL[v.violation_type] ? t(TYPE_PILL[v.violation_type]) : v.violation_type.replace(/_/g, " ")}
+                        {typeLabel(v.violation_type)}
                       </span>
                     </div>
                     <span className="font-sans whitespace-nowrap shrink-0 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                       {v.created_at ? formatTimestamp(v.created_at) : "—"}
                     </span>
                   </div>
-                  {v.description && (
+                  {memberNote(v) && (
                     <p className="font-sans leading-relaxed text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
-                      {v.description}
+                      {memberNote(v)}
                     </p>
                   )}
                 </div>

@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { CheckCircle2, XCircle, AlertTriangle, MessageCircle, MessageSquare, Image, HelpCircle } from "lucide-react";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
-import { SosShareButton, SosShareSheet, sosOffered } from "@/components/SosShareButton";
+import { SosShareButton, SosShareSheet, sosOffered, sosOfferedForCrew } from "@/components/SosShareButton";
 import { PhotoProofDialog } from "@/components/PhotoProof";
 import { Dialog, DialogContent, DialogFooter, DialogHero, DialogSecondaryAction } from "@/components/ui/dialog";
 import DeadlineCountdown from "@/components/job-card/DeadlineCountdown";
@@ -142,8 +142,9 @@ export function InProgressStep(ctx: PosterStepCtx) {
     // FTU-0402: the same clock the status line, NoShowDialog and report_helper_no_show use (start + 30 min),
     // so the chip never opens a dialog whose Confirm is still greyed.
     noShowReportOpen(job.date_needed, job.start_time);
-  // SOS: the shared both-sides rule (on site, until the job is done).
-  const showSos = sosOffered(job);
+  // SOS: the shared both-sides rule (on site, until the job is done). JOB-257: a crew job's own stamps belong to
+  // nobody, so its SOS follows the roster: any member on the way or on site and not done.
+  const showSos = job.is_group_job ? sosOfferedForCrew(ctx.crewRoster, job) : sosOffered(job);
   const showApprove = !!job.helper_completed_at;
   // The chip and the box it explains share ONE predicate (`posterStalledNotice`
   // reads the rung itself), so the card can never offer an explanation of a

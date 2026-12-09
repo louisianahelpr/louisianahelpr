@@ -6,6 +6,7 @@ import { JobCardPhotoStrip } from "../../../components/job-card/JobCardPhotoStri
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { posterFirstName } from "@/lib/deletedPerson";
 
 interface PendingApplicationSectionProps {
   app: AppliedApp;
@@ -138,6 +139,14 @@ export function PendingApplicationSection({
           </p>
         )}
       </section>
+      {/* FTU-0325 (fix queue 12-03 Q3-23): what happens next, so a first-time Helpr isn't left waiting on a "reply". */}
+      {!editing && (
+        <p className="text-ds-13 text-muted-foreground" data-pending-next="">
+          {posterFirstName(app.posterName)
+            ? wordInLang("jw.pendingNextNamed", `If ${posterFirstName(app.posterName)} picks you, you'll get an offer here to accept or decline. Nothing is booked until you accept.`, { name: posterFirstName(app.posterName) })
+            : wordInLang("jw.pendingNext", "If you're picked, you'll get an offer here to accept or decline. Nothing is booked until you accept.")}
+        </p>
+      )}
 
       {/* THEIR ATTACHMENTS. The heading is `sr-only` for the same reason the
           message's label is: the region still has to be named for a screen

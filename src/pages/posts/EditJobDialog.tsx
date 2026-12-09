@@ -23,6 +23,7 @@ import {
 // interface in lib.dom.d.ts) — so the file parses and only a full `tsc`
 // catches it. Same trap for Range / Selection / Notification / Image / Text.
 import { Lock } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { unwrapMutation, mutationErrorMessage } from "@/lib/mutationResult";
@@ -356,6 +357,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
             <div className="space-y-1.5">
               <Label className="text-ds-14 font-sans font-semibold text-foreground">Description</Label>
               <Textarea aria-label="Description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={EDIT_JOB_DESCRIPTION_MAX} disabled={hasHelper} autoCapitalize="sentences" />
+              <p className="text-ds-13 text-muted-foreground" data-street-hint="">{wordInLang("jp.streetHint", "Leave your street address out. Helprs get it after they accept.")}</p>
             </div>
             <div className="space-y-1.5">
               <Label className="text-ds-14 font-sans font-semibold text-foreground">Category</Label>

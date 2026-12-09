@@ -39,6 +39,7 @@ const EXEMPT: Record<string, string> = {
   "src/components/landing/HeroSection.tsx": "locked landing hero",
   // The 25 Days sponsor page (owner spec 2026-11-09): a stand-alone public page in its own design (sponsor.css), not an app screen.
   "src/components/sponsor/Sections.tsx": "25 Days sponsor page hero, its own design (sponsor.css lh25-h1)",
+  "src/components/sponsor/EntrantAbout.tsx": "25 Days thank-you hero (FTU-1092), its own design (sponsor.css lh25-h1)",
   // FTU-1143 (audit 12-3): the same stand-alone page's ended state (/25days, /sponsor after the giveaway), in the lh25 design.
   "src/pages/sponsor/SponsorPage.tsx": "25 Days sponsor page ended state (FTU-1143), its own design (lh25), not an app screen",
   // The gift guides' banner title in its cover's own look (Bodoni, in the gingham arch; live audit 11-18 r3 #7).

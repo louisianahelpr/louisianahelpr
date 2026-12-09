@@ -76,6 +76,30 @@ export function shopTaxCode(kind: string, taxKind?: string | null): string {
 }
 
 /**
+ * SHO-513: the order lines a Louisiana tax calculation came back $0 on, so shop-checkout can say so.
+ * - `taxed`: a made item, a rental, or a service with a taxed answer. Louisiana taxes these, so $0 means a lapsed
+ *   registration or a wrong code: the caller alerts.
+ * - `other`: food, farm and downloads, where $0 can be right: the caller only logs.
+ * A service with no tax answer is untaxed by design, and an address outside Louisiana is not ours to judge: neither
+ * counts. `lineTax` is Stripe's tax per line; a line it does not list is $0 only when the whole calculation is.
+ */
+export function shopZeroTaxLines(
+  lines: ReadonlyArray<{ kind: string; tax_kind?: string | null; line_cents: number }>,
+  state: string | null | undefined,
+  totalTaxCents: number,
+  lineTax: ReadonlyArray<number | undefined>,
+): { taxed: string[]; other: string[] } {
+  const found: { taxed: string[]; other: string[] } = { taxed: [], other: [] };
+  if ((state ?? "").trim().toUpperCase() !== "LA") return found;
+  lines.forEach((l, i) => {
+    if (l.line_cents <= 0 || (lineTax[i] ?? totalTaxCents) !== 0) return;
+    if (l.kind === "service" && l.tax_kind == null) return;
+    (l.kind === "made" || l.kind === "rental" || l.kind === "service" ? found.taxed : found.other).push(l.kind);
+  });
+  return found;
+}
+
+/**
  * The buyer's fee, split by tax code (memo Q5, "the fee follows the item"):
  * Louisiana's "sales price" includes services that are part of the sale
  * (R.S. 47:301(13)(a)) and the facilitator is the dealer, so the fee is taxed

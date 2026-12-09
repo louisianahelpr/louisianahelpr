@@ -28,6 +28,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+// FTU-0167 (fix queue 12-03): the newcomer line under the bar reads Supabase; this suite is about other things.
+vi.mock("@/components/sections/sectionNewcomerLazy", () => ({ SectionNewcomerSubtitle: () => null }));
 // The account's Customize row (useSectionPrefs, Q2199) is data, not what this spec measures: answered locally
 // (no row yet, saves accepted); the device copy and the hook's own rules stay real.
 vi.mock("@/lib/sectionPrefsRow", () => ({
@@ -81,7 +83,7 @@ describe("Profile is Account / Money / Help", () => {
 describe("Jobs settings", () => {
   // FTU-1434 (12-03): Schedule (posted and helping jobs) moved into its own first group, "All your jobs".
   it("three groups (All your jobs / When you post / When you work) holding the Jobs rows, Licensed & Insured among them (Q2200)", () => {
-    expect(JOBS_SETTINGS_GROUPS.map((g) => g.title)).toEqual(["All your jobs", "When you post", "When you work"]);
+    expect(JOBS_SETTINGS_GROUPS.map((g) => g.title)).toEqual(["All your jobs", "When you hire help", "When you do jobs for others"]);
     expect(jobsKeys.length).toBeGreaterThan(7);
     for (const k of ["saved_helpers", "auto-tip", "str-settings", "pets", "home-history", "schedule", "availability", "credentials", "work-record"]) {
       expect(jobsKeys, k).toContain(k);

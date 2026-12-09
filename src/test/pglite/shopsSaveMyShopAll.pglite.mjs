@@ -99,7 +99,7 @@ const days = async () => (await q(`SELECT weekday FROM public.shop_hours ORDER B
 
 try {
   // A new shop whose hours are refused is not opened at all.
-  const bad = await save("Mimi's Kitchen".replace("'", "''"), [1, 9], "full_hold");
+  const bad = await save("Mimi's Kitchen".replaceAll("'", "''"), [1, 9], "full_hold");
   check(/invalid_hours/.test(bad.err ?? "") && (await shop()) === null && (await days()).length === 0,
     "SHO-048: a new shop with refused hours is not opened (nothing half saved)", JSON.stringify([bad, await shop(), await days()]));
   // All three together.

@@ -135,7 +135,7 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "shw.pre.progress": "{n} de {goal} pedidos · termina el {date}",
   "shw.pre.goalRefund": "Si no llega a {n} para el {date}, se le devuelve todo automáticamente.",
   "shw.pre.lateRefund": "Si la tienda no lo tiene listo para el {date}, se le devuelve todo automáticamente.",
-  "she.feature_disabled": "Shops todavía no está abierto para su cuenta.",
+  "she.feature_disabled": "Tiendas está en pausa por ahora. Los pedidos que ya tiene todavía se terminan.",
   "she.not_authenticated": "Inicie sesión otra vez para continuar.",
   "she.account_restricted": "Su cuenta está restringida, así que Shops no está disponible ahora.",
   "she.shop_strikes_blocked": "Tiene 3 faltas en Shops, así que Shops está en pausa para usted. Se abre de nuevo cuando una de ellas venza.",
@@ -187,4 +187,6 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.generic": "No se pudo hacer ahora. Revise su conexión e inténtelo otra vez.",
   "she.shop_has_open_orders": "Termine o rechace sus pedidos abiertos antes de cerrar su tienda.",
   "she.shop_has_unsettled_orders": "Todavía hay un reporte de problema de un comprador o un pago abierto. Puede cerrar su tienda cuando se resuelva.",
+  // SHO-511: the preorder cancel dialog's line (preorderCancelText).
+  "shw.pre.cancelBack": "Se le devuelve todo lo que pagó: {amount}. Se le avisa a la tienda.",
 };

@@ -104,7 +104,7 @@ describe("#5 / polish audit 11-27 #7 one header on a phone: no site bar on any g
     expect(layout).toContain('className={navSection(location.pathname) === "guides" ? "max-[767px]:!h-[var(--safe-area-top,0px)]" : undefined}');
     const sheet = blankComments(readFileSync(resolve(process.cwd(), "src/pages/info/giftGuides/GiftGuidesPhoneSheet.tsx"), "utf8"));
     // FTU-0913 (Q5-130): the link carries ?redirect= back to the guide.
-    expect(sheet).toMatch(/\{join && <Link to=\{`\/signup\?redirect=\$\{encodeURIComponent\(location\.pathname \+ location\.search\)\}`\} className="gg-sheet-join" data-gift-menu-join="">\{join\}<\/Link>\}/);
+    expect(sheet).toMatch(/\{join && <Link to=\{`\/signup\?redirect=\$\{encodeURIComponent\(location\.pathname \+ location\.search\)\}`\} className="gg-sheet-join" data-gift-menu-join="">\s*\{G\.sheetAbout\.join\}/);
     const nav = blankComments(readFileSync(resolve(process.cwd(), "src/pages/info/giftGuides/GiftGuidesPhoneNav.tsx"), "utf8"));
     expect(nav).toContain('join={definitelyGuest() ? wordInLang("g.joinOrLogIn", "Join / Log in") : undefined}');
   });

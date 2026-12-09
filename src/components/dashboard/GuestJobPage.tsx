@@ -12,6 +12,7 @@
  * Guards: src/test/guestOpensSharedJobLink.test.tsx (the page, its reads, its ways on),
  * src/test/pglite/guestsReadMaskedJobDescription.pglite.mjs (the server-side mask).
  */
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { guestFactLabel, guestJobFacts, type GuestJob } from "@/components/dashboard/GuestJobPreview";
@@ -31,10 +32,27 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
   // A guest has no profile, so this is 0 for them, exactly as on the card's chip.
   const facts = guestJobFacts(job, useJobTakeHomeFeeDollars());
   const details = job.description?.trim() ?? "";
+  // V-110 (fix queue 1203): the pay is the first thing, big, with how it is paid; the table keeps the other facts.
+  const pay = facts.find((f) => f.label === "Pay") ?? null;
   return (
     <article data-guest-job-page="" className="space-y-5">
+      {/* V-109 (fix queue 1203): a first-timer is told what this site is and how its jobs work. */}
+      <p data-guest-job-intro="" className="rounded-xl border border-border bg-muted/40 px-3 py-2 text-ds-14 text-foreground">
+        {wordInLang("pub.job.guestIntro", "Louisiana Helpr is a local job board. People in Louisiana post paid jobs, people nearby apply, and the pay goes through the app.")}{" "}
+        <Link to="/#how-it-works" className="font-semibold underline underline-offset-2">{wordInLang("pub.pp.howItWorks", "How it works")}</Link>
+      </p>
+      {pay && (
+        <div data-guest-job-pay="" className="space-y-1">
+          <p className="text-ds-14 text-muted-foreground">{guestFactLabel(pay.label)}</p>
+          <p className="text-ds-24 font-bold tabular-nums leading-none text-foreground">{pay.value}</p>
+          <p data-guest-job-pay-explainer="" className="text-ds-13 text-muted-foreground">
+            {/* V-110 review: not payNote, which repeats how1/how3 below; this only says what the number is. */}
+            {wordInLang("pub.job.payTakeHome", "What you take home for this job.")}
+          </p>
+        </div>
+      )}
       <dl className="border-y border-border">
-        {facts.map((f) => (
+        {facts.filter((f) => f !== pay).map((f) => (
           <div key={f.label} className="flex items-baseline justify-between gap-4 border-b border-border py-2 last:border-b-0">
             <dt className="shrink-0 text-ds-14 text-muted-foreground">{guestFactLabel(f.label)}</dt>
             <dd className="min-w-0 text-right text-ds-14 font-semibold text-foreground [overflow-wrap:anywhere]">{f.value}</dd>
@@ -53,6 +71,18 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
         <Button type="button" className="w-full" data-guest-sign-up="" onClick={() => onSignUp(job.id)}>
           {wordInLang("pub.job.signUpApply", "Sign up to apply")}
         </Button>
+        {/* FTU-0142: what applying means and how pay works, in the landing's own words (HowItWorksSection "I want to
+            work"), plus a way in for someone who wants help like this. */}
+        <ol data-guest-job-how="" className="space-y-1 pt-1 text-ds-14 text-muted-foreground">
+          <li>{wordInLang("pub.job.how1", "Apply free.")}</li>
+          <li>{wordInLang("pub.job.how2", "Get picked: the person who posted the job picks you, and you accept.")}</li>
+          <li>{wordInLang("pub.job.how3", "Get paid when it’s done: their payment is held safely, then released to you once the work is approved.")}</li>
+        </ol>
+        <p className="text-center">
+          <Link to="/post-job" data-guest-job-post="" className="inline-flex min-h-11 items-center text-ds-13 font-semibold text-primary underline underline-offset-2">
+            {wordInLang("pub.job.needHelp", "Need help like this? Post a job")}
+          </Link>
+        </p>
         {/* Polish audit 11-27 #5: no "Already a member? Log in" under Sign up to apply; the header's Log in covers it. */}
         <p className="text-center">
           <Button type="button" variant="link" size="sm" className="px-1 text-ds-13" data-guest-browse="" onClick={onBrowse}>

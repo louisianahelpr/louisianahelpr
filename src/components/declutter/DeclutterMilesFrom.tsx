@@ -9,6 +9,7 @@
  * Guard: src/components/declutter/declutterMilesFrom.test.tsx.
  */
 import { MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { offerAsk, type OriginAsk } from "./DeclutterBrowseBar";
 import { t, useLanguage } from "@/lib/i18n/language";
@@ -69,6 +70,53 @@ export function DeclutterNearYou({ ask, maxMiles, closest, onChange }: { ask: Or
       <span className="font-semibold text-foreground">{words}</span>
       <Button type="button" variant="link" size="sm" data-near-you-change="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={onChange}>
         {t("decl.loc.change")}
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * DEC-003: when the cards' miles come from a ZIP code, a saved place or the parish (not the device), Browse says from
+ * where ("Miles from 70501"), with Change (opens Filters at Distance), so "12 mi" is never a mystery. The device case is
+ * DeclutterNearYou's; with no position at all the cards name the town instead. Guard: src/test/fixQueue1203/q3-42.test.tsx.
+ */
+export function DeclutterMilesOrigin({ ask, onChange }: { ask: OriginAsk; onChange: () => void }) {
+  useLanguage();
+  const { origin } = ask;
+  if (origin.status !== "ready" || origin.source === "device" || ask.fromSavedSearch === true) return null;
+  return (
+    <div data-miles-origin={origin.source} className="flex min-h-11 items-center gap-1.5 text-ds-13 text-muted-foreground">
+      <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+      <span className="min-w-0">{milesFromWords(ask)}</span>
+      <Button type="button" variant="link" size="sm" data-miles-origin-change="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={onChange}>
+        {t("decl.loc.change")}
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * DEC-003 follow-up: a signed-in member with no position and no ZIP code on file sees no miles and, before this, no word
+ * on why. Browse says "Use your location to see how far items are", with Use my location and "Add your ZIP" (Profile);
+ * after a refused ask only Add your ZIP stays.
+ * Not with a distance in the link (DeclutterSavedNear says that case) and not for a guest (no profile).
+ */
+export function DeclutterAddZip({ ask, maxMiles }: { ask: OriginAsk; maxMiles: number | null }) {
+  const { t } = useLanguage();
+  const { origin } = ask;
+  if (origin.status !== "none" || origin.zipOnFile || ask.guest || maxMiles !== null) return null;
+  return (
+    <div data-add-zip="" className="flex min-h-11 flex-wrap items-center gap-x-1.5 gap-y-1 text-ds-13 text-muted-foreground">
+      <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+      {/* Once the device was asked (and said no), its note says why; the line stops offering location, the ZIP stays. */}
+      {!ask.asked && <span className="min-w-0">{t("decl.mf.useLoc")}</span>}
+      {!ask.asking && offerAsk(ask) && (
+        <Button type="button" variant="link" size="sm" data-add-zip-ask="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={ask.askDevice}>
+          {ask.asked ? t("decl.mf.tryAgain") : t("decl.mf.useMine")}
+        </Button>
+      )}
+      <Button asChild size="sm" variant="link" className="shrink-0 px-1 text-ds-13 font-semibold">
+        <Link to="/profile?tab=profile" data-add-zip-link="">{t("decl.mf.addZip")}</Link>
       </Button>
     </div>
   );

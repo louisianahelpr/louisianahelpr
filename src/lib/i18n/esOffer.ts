@@ -19,7 +19,7 @@ export const esOffer: Record<keyof typeof enOffer, string> = {
   "offer.customPlaceholder": "Otra cantidad, de al menos {min}",
   "offer.youPayIfYes": "Usted paga si el vendedor acepta",
   "offer.inclFee": "con la tarifa",
-  "offer.help": "El vendedor tiene 48 horas para aceptar, decir que no o responder con otro precio. Si acepta, se le guarda 24 horas: pague en ese tiempo o vuelve a estar a la venta y usted recibe una falta. No se cobra nada hasta que pague.",
+  "offer.help": "El vendedor tiene 48 horas para aceptar, decir que no o responder con otro precio. Si acepta, se le guarda 24 horas: pague en ese tiempo o vuelve a estar a la venta y usted recibe una falta. ¿No está listo? Toque Quitar en su carrito, sin falta. No se cobra nada hasta que pague.",
   "offer.send": "Enviar oferta",
   "offer.close": "Cancelar",
   "offer.cardCheckFailed": "No pudimos revisar su tarjeta guardada.",
@@ -51,4 +51,5 @@ export const esOffer: Record<keyof typeof enOffer, string> = {
   "osw.counterDetail": "Acéptelo, diga que no o mande otro precio en menos de 48 horas.",
   "osw.ifYouAccept": "Si usted acepta",
   "osw.answerIt": "Responder",
+  "osw.removeNoStrike": "¿No está listo? Quítelo de su carrito, sin falta.",
 };

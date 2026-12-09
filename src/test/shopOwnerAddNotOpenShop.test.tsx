@@ -5,7 +5,7 @@
  * offered "+ Add an item" (the item editor, /shops/mine#add-item) on both; a member without one keeps "+ Open a shop";
  * neither shows until the answer is in, so the words never change under the member's thumb.
  *
- * @mutate src/components/shops/ShopsHomeView.tsx | const add = myShop.data ? ADD_AN_ITEM : undefined; | const add = undefined as typeof ADD_AN_ITEM \| undefined;
+ * @mutate src/components/shops/ShopsHomeView.tsx | const add = myShop.data ? ADD_AN_ITEM : { | const add = undefined ? ADD_AN_ITEM : {
  * @mutate src/components/shops/ShopsHomeView.tsx | <SectionCreateFab section="shops" text={t("shb.openShop")} add={add} /> | <SectionCreateFab section="shops" text={t("shb.openShop")} />
  * @mutate src/components/sections/SectionCreateFab.tsx | const add = own ?? (section ? sectionByKey(section).add : null); | const add = section ? sectionByKey(section).add : null;
  * @mutate src/components/sections/AppTopBar.tsx | <SectionAddButton section={section} add={add} /> | <SectionAddButton section={section} />
@@ -37,7 +37,6 @@ vi.mock("@/lib/shops/api", async (orig) => ({
   fetchMyShopId: () => (state.hold ? new Promise(() => {}) : Promise.resolve(state.myShop)),
   browseShops: () => Promise.resolve(state.rows),
   fetchShopCategories: () => Promise.resolve([]),
-  fetchShopCardExtras: () => Promise.resolve(new Map()),
 }));
 
 import ShopsHomeView from "@/components/shops/ShopsHomeView";

@@ -90,7 +90,8 @@ vi.mock("@/lib/declutter/api", () => {
     createDraft: rec("createDraft", "new-id"), setDropPct: rec("setDropPct", 5), fetchItemDropState: rec("fetchItemDropState", null),
     updateDraft: rec("updateDraft", "ok"), setKeepUp: rec("setKeepUp", true), setHandovers: rec("setHandovers", []), fetchItemHandovers: rec("fetchItemHandovers", null),
     stageListingPhoto: rec("stageListingPhoto", "path"), dropStagedPhotos: rec("dropStagedPhotos", undefined), addPhotoSteadily: rec("addPhotoSteadily", "p"),
-    removePhoto: rec("removePhoto", undefined), requestAiDraft: rec("requestAiDraft", {}), requestAiDraftFromPhotos: rec("requestAiDraftFromPhotos", {}),
+    removePhoto: rec("removePhoto", undefined), requestAiDraft: rec("requestAiDraft", {}), // DEC-322 (Q4-33): back from sign-up the writer reads the kept photos; a real answer, which never replaces what the guest typed.
+    requestAiDraftFromPhotos: rec("requestAiDraftFromPhotos", { title: "Rocking chair", description: "Wood.", category: "furniture", deliverySize: "medium", conditionStars: 4, flagged: false, priceDollars: 25 }),
     requestAiCheckWithRetry: rec("requestAiCheckWithRetry", null), setPickupWindows: rec("setPickupWindows", 1), attestItem: rec("attestItem", undefined),
     publishItem: rec("publishItem", "live"), setAutoFreeDays: rec("setAutoFreeDays", true), fetchKeepUp: rec("fetchKeepUp", null),
     fetchGuestSellerCard: rec("fetchGuestSellerCard", null), pickupsLabel: () => "",
@@ -105,6 +106,7 @@ import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { postAuthDestination, rememberSignupRedirect, signupSubtitle } from "@/lib/jobIntent";
 import { safeStorage } from "@/lib/safeStorage";
 import { enCore } from "@/lib/i18n/enCore";
+import { pickCategoryAndCondition } from "@/test/helpers/sellCategoryCondition";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const Where = () => {
@@ -138,7 +140,7 @@ const kept = () => h.disk.get(SELL_ONE_KEY) as Kept | undefined;
 async function guestFillsAndAsksToPost() {
   open();
   await screen.findByRole("heading", { name: "Show it off" });
-  expect(screen.getByText(/Fill in the details yourself for now/)).toBeInTheDocument();
+  expect(screen.getByText(/Add your photos and sign up\. We.ll write the rest/)).toBeInTheDocument();
   addPhotos("a.jpg", "b.jpg");
   fireEvent.click(screen.getByRole("button", { name: "Add title" }));
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
@@ -146,6 +148,7 @@ async function guestFillsAndAsksToPost() {
   fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
   fireEvent.click(screen.getByRole("button", { name: "Add size" }));
   fireEvent.click(screen.getByText("Small (fits in a car)"));
+  pickCategoryAndCondition();
   await waitFor(() => expect(kept()?.photos.length).toBe(2));
   fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
   await screen.findByRole("heading", { name: "Create your free account to post" });
@@ -166,7 +169,8 @@ afterEach(cleanup);
 describe("a guest's Declutter listing survives sign-up and email verification (owner 11-21)", () => {
   it("a guest fills the listing; it is kept on the device with its photos and nothing reaches the server", async () => {
     await guestFillsAndAsksToPost();
-    expect(screen.getByText(/Your listing is saved on this device/)).toBeInTheDocument();
+    // FTU-1227 / FTU-0874 (fix queue 12-03 Q3-35): kept in THIS browser (Facebook's in-app browser is not Safari).
+    expect(screen.getByText(/Your listing is saved in this browser/)).toBeInTheDocument();
     // The step takes the button's place: one next step on screen.
     expect(screen.queryByRole("button", { name: "Sign up to post" })).toBeNull();
     // Asked after sign-up, not before: no tax box, no settings rows, no address box for a guest.

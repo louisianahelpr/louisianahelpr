@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Switch } from "@/components/ui/switch";
 import { useFeature } from "@/hooks/useFeature";
-import { DROP_PCT_CHOICES } from "@/lib/declutter/priceDrop";
+import { DROP_PCT_CHOICES, dropStepCents } from "@/lib/declutter/priceDrop";
+import { formatPrice } from "@/lib/declutter/formatPrice";
 import { SELLER_DEFAULTS, fetchSellerDefaults, saveSellerDefaults, type SellerDefaults } from "@/lib/declutter/sellerDefaults";
 import { stopMySellerDelivery } from "@/lib/declutter/stopSellerDelivery";
 import { AutoFreeChoice } from "./AutoFreeRow";
@@ -30,6 +31,9 @@ import { t } from "@/lib/i18n/language";
 
 /** The everyday choices; a saved share that is none of these (from a typed lowest price) is added so it stays selected. */
 const FLOOR_CHOICES = [25, 40, 50, 60, 75];
+
+/** V-248: the price the drop example uses. */
+const EXAMPLE_CENTS = 2000;
 
 function floorOptions(current: number) {
   return [...new Set([...FLOOR_CHOICES, current])].sort((a, b) => a - b).map((p) => ({ value: String(p), label: `${p}%` }));
@@ -66,6 +70,8 @@ export function ListingChoiceFields({ draft, change, idPrefix = "defaults" }: { 
         <div className="space-y-2">
           <ChipGroup label={t("lp.ld.lowest")} options={floorOptions(draft.floorPct)} value={String(draft.floorPct)} onChange={(v) => change({ floorPct: Number(v) })} compact />
           <p className="text-ds-13 text-muted-foreground" data-floor-words="">{t("lp.ld.floorWords", { pct: draft.floorPct })}</p>
+          {/* V-248: the two choices in dollars, the sweep's own rounding (dropStepCents), so a seller can picture them. */}
+          <p className="text-ds-13 text-muted-foreground" data-drop-example="">{t("lp.ld.dropExample", { price: formatPrice(EXAMPLE_CENTS), first: formatPrice(dropStepCents(EXAMPLE_CENTS, draft.dropPct)), lowest: formatPrice(Math.round((EXAMPLE_CENTS * draft.floorPct) / 100)) })}</p>
         </div>
       </>)}
       <div className="flex items-start gap-3">

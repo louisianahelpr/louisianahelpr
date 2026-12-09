@@ -72,7 +72,7 @@ export function LandingProof() {
           {w("landing.proof.doneOn", "Done on Helpr · Oct 2026")}
         </span>
         <span className="text-ds-15 lg:text-ds-16 font-semibold" style={{ color: "var(--lp-ink)" }}>
-          <span aria-hidden="true">✓ </span>{w("landing.proof.yards", "2 yards in New Iberia")}
+          <span aria-hidden="true">✓ </span>{w("landing.proof.yards", "Mowed 2 yards in New Iberia")}
         </span>
         <span className="text-ds-13 lg:text-ds-14" style={{ color: "var(--lp-body)" }}>
           <span role="img" aria-label={w("landing.proof.stars", "5 stars")} style={{ color: "var(--lp-money)" }}>★★★★★</span> · {w("landing.proof.tip", "$20 tip")}

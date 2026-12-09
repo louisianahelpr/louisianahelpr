@@ -113,6 +113,8 @@ export const enJobLines = {
   "jl.petVet": "Vet",
   "jl.petEmergency": "Emergency",
   "jl.petCall": "Call {phone}",
+  "jl.petCaringOne": "Pet you're caring for",
+  "jl.petCaringMany": "Pets you're caring for ({n})",
 } as const;
 
 addEnglish(enJobLines);

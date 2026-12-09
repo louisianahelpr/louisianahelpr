@@ -190,7 +190,7 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
   function frozenAtHome() {
     frozen({ items_cents: 12000, premium_cents: 670 });
     scenario.reads.shop_orders = { rows: [orderRow({ items_cents: 12000, premium_cents: 670 })] };
-    scenario.reads.shop_items = { rows: [{ id: ITEM, subtype: "fabric_cleaning", at_buyer: true }] };
+    scenario.reads.shop_items = { rows: [{ id: ITEM, kind: "service", subtype: "fabric_cleaning", at_buyer: true }] };
     scenario.reads.shop_order_lines = { rows: [
       { title: "Couch cleaning at your home", kind: "service", tax_kind: "fabric_cleaning", at_buyer: true, unit_cents: 12000, quantity: 1, line_cents: 12000 },
     ] };
@@ -265,6 +265,8 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
     expect(params.payment_intent_data.setup_future_usage).toBeUndefined();
     expect(params.customer_creation).toBeUndefined();
     expect(params.metadata.payment_plan).toBeUndefined();
+    // SHO-199 (12-03): Stripe's button says "Pay", so the page says the card is only held.
+    expect(params.custom_text?.submit?.message).toMatch(/^Your card is held, not charged\./);
   });
 
   it("H8 (b): an at-home cleaning with no address, or with other items, is refused before the order freezes", async () => {

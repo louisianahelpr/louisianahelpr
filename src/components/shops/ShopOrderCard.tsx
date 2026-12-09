@@ -38,7 +38,7 @@ import { ShopsNotice } from "./shopsUi";
 const CANCEL_RULE_VISIBLE = new Set(["held", "accepted"]);
 const PICKUP_VISIBLE = new Set(["accepted"]);
 
-function PickupAddress({ orderId }: { orderId: string }) {
+function PickupAddress({ orderId, service = false }: { orderId: string; service?: boolean }) {
   const q = useQuery({
     queryKey: ["shops", "order-pickup", orderId],
     queryFn: () => fetchOrderPickupAddress(orderId),
@@ -60,7 +60,8 @@ function PickupAddress({ orderId }: { orderId: string }) {
     <div className="flex items-start gap-2 rounded-xl bg-muted/60 p-3 text-ds-13" data-testid="shop-order-pickup-address">
       <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <p className="min-w-0 [overflow-wrap:anywhere]">
-        <span className="font-semibold">{t("sho.pickUpAt")}</span>
+        {/* SHO-353: a service done at the shop never says "Pick up at"; the buyer goes there for the work. */}
+        <span className="font-semibold">{service ? t("sho.workDoneAt") : t("sho.pickUpAt")}</span>
         <br />
         {a.line1}
         {a.line2 ? `, ${a.line2}` : ""}
@@ -292,7 +293,7 @@ export function ShopOrderCard({
       </ul>
       {order.note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{t("sho.note", { note: order.note })}</p>}
       {order.decline_reason && <p className="text-ds-13 [overflow-wrap:anywhere]">{t("sho.shopReason", { reason: order.decline_reason })}</p>}
-      {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && <PickupAddress orderId={order.id} />}
+      {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && <PickupAddress orderId={order.id} service={isServiceOrder(order)} />}
       {order.shop_order_lines.some((l) => l.at_buyer) && (side === "buyer" || SERVICE_VISIBLE_TO_SHOP.has(order.status)) && (
         <ServiceAddress orderId={order.id} />
       )}

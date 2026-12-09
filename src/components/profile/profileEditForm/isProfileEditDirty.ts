@@ -1,5 +1,6 @@
 import type { Profile } from "@/pages/profile/types";
 import { samePhone } from "@/lib/smsConsent";
+import { joinName, splitName } from "@/lib/splitName";
 
 /** The text fields the Edit Profile save bar is driven by. */
 export interface ProfileEditValues {
@@ -8,6 +9,9 @@ export interface ProfileEditValues {
   zipCode: string;
   bio: string;
   skills: string;
+  /** FTU-1388 (Q3-03): the name fields, when the form shows them. Compared the way handleSave stores them (joinName). */
+  firstName?: string;
+  lastName?: string;
 }
 
 /**
@@ -27,6 +31,13 @@ export function isProfileEditDirty(values: ProfileEditValues, profile: Profile |
     values.location !== (profile?.location ?? "") ||
     values.zipCode !== (profile?.zip_code ?? "") ||
     values.bio !== (profile?.bio ?? "") ||
-    values.skills !== (profile?.skills ?? "")
+    values.skills !== (profile?.skills ?? "") ||
+    (values.firstName !== undefined && values.lastName !== undefined &&
+      joinName(values.firstName, values.lastName) !== joinName(splitName(profile?.full_name).firstName, splitName(profile?.full_name).lastName))
   );
+}
+
+/** FTU-1388 (Q3-03 review): the saved name as the two fields hold it, for Discard to put back. */
+export function savedName(profile: Profile | null): { firstName: string; lastName: string } {
+  return splitName(profile?.full_name);
 }

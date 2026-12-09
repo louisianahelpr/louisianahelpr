@@ -5,7 +5,7 @@
  * @mutate src/components/profile/ProfileEditForm.tsx |     if (dirty) setConfirmPreview(true);\n    else navigate | navigate
  * @mutate src/components/profile/ProfileEditForm.tsx |     if (!dirty && profile?.user_id) navigate(memberProfilePath(profile.user_id)); |     if (profile?.user_id) navigate(memberProfilePath(profile.user_id));
  * @mutate src/components/profile/ProfileEditForm.tsx |   if (n === 0) return wordInLang("pef.bioHint", "A sentence or two works best"); |   if (n < 20) return `At least 20 characters (${20 - n} to go)`;
- * @mutate src/components/profile/CredentialsTab.tsx |   if (loadFailed && !fetched) return | if (false) return
+ * @mutate src/components/profile/CredentialsTab.tsx |   if (!fetched) return loadFailed ? |   if (!fetched) return false ?
  * @mutate src/components/profile/credentialsTab/CredentialsLoadFailed.tsx | export const credentialsTitle = () => wordInLang("jset.credentials.label", TAB_TITLES.credentials); | export const credentialsTitle = () => "Licensed & Insured";
  * @mutate src/components/profile/LegalTab.tsx |         title={wordInLang("settings.legal", TAB_TITLES.legal)} |         title="Legal &amp; policies"
  * @mutate src/components/profile/AvailabilityTab.tsx |         if (!data) {\n          setTodaysHours({ kind: "unsaved" }); |         if (false) {\n          setTodaysHours({ kind: "unsaved" });
@@ -19,7 +19,7 @@
  * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | <div data-photo-name-row="" className="flex flex-col items-center text-center gap-4 sm:flex-row sm:text-left"> | <div data-photo-name-row="" className="flex items-center gap-4">
  * @mutate src/components/profile/profileEditForm/RecentWorkSection.tsx | className="grid grid-cols-3 sm:grid-cols-[repeat(6,minmax(0,8.75rem))] gap-2" | className="grid grid-cols-3 gap-2"
  * @mutate src/components/ReferralSection.tsx | <p data-referral-rule="" className="font-sans leading-snug text-ds-16" | <p data-referral-rule="" className="font-sans leading-snug text-ds-12"
- * @mutate src/components/profile/profileEditForm/useInAppLinkGuard.ts |       e.preventDefault();\n      e.stopPropagation();\n      onBlocked(to); |       onBlocked(to);
+ * @mutate src/hooks/useInAppLinkGuard.ts |       e.preventDefault();\n      e.stopPropagation();\n      onBlocked(to); |       onBlocked(to);
  * @mutate src/components/profile/ProfileEditForm.tsx |     if (leaveTo) {\n      setLeaveTo(null);\n      navigate(leaveTo);\n    } else onBack(); |     onBack();
  * @mutate src/components/ReferralSection.tsx |           {wordInLang("ref.howItWorks", "How it works")} |           {null}
  * @mutate src/components/profile/ProfileEditForm.tsx | data-skills-heading="" className="text-ds-16 font-bold block" | data-skills-heading="" className="text-ds-11 block"
@@ -354,7 +354,7 @@ describe("fix queue 12-3 Q4-09", () => {
       </QueryClientProvider>,
     );
     expect(screen.getByRole("heading", { name: "Password" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Email me a password reset link" })).toHaveTextContent("Reset");
+    expect(screen.getByRole("button", { name: "Email me a password reset link" })).toHaveTextContent("Change password"); // V-402 (Q4-07): the pill says what it does.
     expect(screen.getByText("Reset via secure email link.")).toBeInTheDocument();
     const pwRow = screen.getByText("Email and password").closest("li")!;
     expect(pwRow.textContent).toContain("Connected");
@@ -368,11 +368,11 @@ describe("fix queue 12-3 Q4-09", () => {
       </MemoryRouter>,
     );
     const card = document.querySelector("[data-trust-marks]")!;
-    expect(card.textContent).toContain("Trust marks");
+    expect(card.textContent).toContain("Checks on your account"); // V-375 (fix queue 12-3 Q3-28): was "Trust marks"
     const line = card.querySelector("[data-trust-private]")!;
     expect(line.textContent).toBe("Only the Louisiana Helpr team sees your phone and payout bank. They're never on your public profile.");
     // It sits right under the heading, before the rows.
-    expect(line.previousElementSibling?.textContent).toBe("Trust marks");
+    expect(line.previousElementSibling?.textContent).toBe("Checks on your account");
     expect(esAccount["pef.trustPrivate"]).toBeTruthy();
     expect(esAccount["pef.trustPrivate"]).not.toBe(enAccount["pef.trustPrivate"]);
   });
@@ -438,7 +438,8 @@ describe("fix queue 12-3 Q4-09", () => {
       </QueryClientProvider>,
     );
     const text = document.body.textContent ?? "";
-    expect(text.split("once you have both finished a job or a Declutter sale or purchase").length - 1).toBe(2);
+    // FTU-0685 (fix queue 12-3 Q3-28): now once, in the headline (step 3 says it in short words).
+    expect(text.split("once you have both finished a job or a Declutter sale or purchase").length - 1).toBe(1);
     expect(text.match(/\$0(?![.\d])/g) ?? []).toHaveLength(2);
     expect(text).not.toContain("Referral rewards");
     expect(text).not.toContain("from referrals");

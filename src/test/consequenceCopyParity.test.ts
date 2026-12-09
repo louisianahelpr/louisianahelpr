@@ -647,7 +647,7 @@ describe("money the UI names is the money the backend moves", () => {
     expect(
       capped,
       "the referral cap disappeared from SQL. ReferralSection.tsx tells users they " +
-        "can earn 'up to $25 in referral credits'; if enforce_referral_cap is gone, " +
+        "can earn 'Up to $25 total' (V-384, fix queue 12-3 Q3-28: it said 'in referral credits'); if enforce_referral_cap is gone, " +
         "that ceiling is now a promise nothing keeps and the copy is a lie.",
     ).not.toEqual([]);
 
@@ -657,7 +657,7 @@ describe("money the UI names is the money the backend moves", () => {
     );
     const capN = Number(capSql.match(/credit_count\s*>=\s*(\d+)/)![1]);
     const copy = stripComments(repoFile("src/components/ReferralSection.tsx"));
-    const ceiling = Number(copy.match(/up to \$(\d+) in referral credits/i)![1]);
+    const ceiling = Number(copy.match(/up to \$(\d+) total/i)![1]);
     expect(
       ceiling,
       `ReferralSection.tsx promises a $${ceiling} ceiling but enforce_referral_cap ` +

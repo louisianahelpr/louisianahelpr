@@ -5,9 +5,9 @@
  * which an old Shops link must never do.
  *
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && !checking) return <ShopsOpensSoon title={title} backTo={backTo} sectionRoot={!!skeleton} />; |   if (settled && !checking) return null;
- * @mutate src/components/shops/shopsUi.tsx |       title="Coming soon" |       title="Opens soon"
+ * @mutate src/components/shops/shopsUi.tsx |       title={tr("soon.full")} |       title="Opens soon"
  * @mutate src/components/shops/shopsUi.tsx |   if (sectionRoot) { |   if (false) {
- * @mutate src/components/shops/shopsUi.tsx |           <Link to="/home">{t("nav.goHome")}</Link> |           <Link to="/">{t("nav.goHome")}</Link>
+ * @mutate src/components/shops/shopsUi.tsx |             <Link to="/jobs">{tr("shb.soon.browseJobs")}</Link> |             <Link to="/">{tr("shb.soon.browseJobs")}</Link>
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -61,7 +61,9 @@ describe("Shops switched off shows Coming soon, never the 404 (Q2005; F139: one 
     expect(screen.getByText("Coming soon")).toBeTruthy();
     expect(screen.queryByText("Opens soon")).toBeNull();
     expect(screen.getByText(SHOPS_OPENS_SOON_BODY)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/home");
+    // FTU-0897 (fix queue 12-03): the same two ways on as Homes' Coming soon, never "Go to Home".
+    expect(screen.getByRole("link", { name: "Browse Jobs" }).getAttribute("href")).toBe("/jobs");
+    expect(screen.getByRole("link", { name: "Browse Declutter" }).getAttribute("href")).toBe("/declutter");
     expect(screen.getAllByText(title).length).toBeGreaterThan(0);
     expect(screen.queryByText(/page not found|404/i)).toBeNull();
     expect(reported.calls).toBe(0);

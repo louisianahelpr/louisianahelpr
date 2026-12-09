@@ -69,6 +69,8 @@ const NOT_ACTION_ROWS = new Set([
   "src/pages/posts/postedJobs/applicantsPanel/ApplicantPrivateNote.tsx",
   "src/pages/posts/postedJobs/applicantsPanel/ApplicantsDesktopTable.tsx",
   "src/pages/posts/postedJobs/applicantsPanel/ApplicantsCompareCard.tsx",
+  // JOB-151 (Q4-38): the applicant note's "Read more" on that same list, the job sheet's 13px link (JobDetailTitleRow).
+  "src/pages/posts/postedJobs/applicantsPanel/ApplicantNote.tsx",
   // Controls for the whole LIST, drawn above or below the cards, never in a
   // card's row: the group headers' "See all" (Jobs > Posted / Working, which
   // replaced each tab's own header, PostsHeader / JobsHeader, on 2026-10-19,

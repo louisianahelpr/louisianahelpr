@@ -52,13 +52,16 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { taskPhotoUrl } from "@/lib/helprTasks/photoUrl";
 import { isShopProblemPhotoPath, readyPhotoUrl } from "@/lib/shops/handover";
 import ShopsPaperworkCard from "./ShopsPaperworkCard";
+import AdminShopsDirectory from "./AdminShopsDirectory";
+import { ShopVisibilityButton } from "./AdminShopsHide";
 import { ShopItemsReviewCard } from "./settings/ShopItemsReviewCard";
 import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
 import { HELD_FOR_REVIEW_ID } from "./adminPayoutBatches/heldReason";
 import {
   REFUND_REASONS, problemHandoverWords, problemWhoAndWhat, type ProblemLine, REFUND_REASON_WORDS, STATUS_WORDS, STRIKE_REASON_WORDS, dollars, payoutWait, readyDay, reviewWhy, strikeWho, tries,
-  words,
+  words, problemSourceWords, type ProblemSource, waitingWords, refundStateWords, refundWho,
 } from "./adminShopsOrdersWords";
+import { ProblemFiles, type ProblemFile } from "./AdminShopsProblemFiles";
 import { OrderIdTools, RecordHandRefund, refundBackWords, useRefundPreview } from "./AdminShopsRefundTools";
 
 /** SHO-456: Payout batches' Held for review card, where held and stopped payouts and refunds are decided. */
@@ -94,10 +97,14 @@ interface Problem {
   helpr_dropoff_photo_path?: string | null;
   /** SHO-445 (20261206203140): the buyer, the lines and whether it is a download. */
   shop_id?: string | null; buyer_name?: string | null; is_digital?: boolean | null; lines?: ProblemLine[] | null;
+  /** SHO-453 / SHO-372 (20261208005306): who opened it, and a download's files. */
+  problem_source?: ProblemSource | null; files?: ProblemFile[] | null;
 }
 interface RefundRow {
   refund_id: string; order_id: string; reason: string; refund_cents: number; status: string; attempts: number;
   last_error: string | null; created_at: string; is_seed: boolean;
+  /** SHO-447 (20261208005306). */
+  next_attempt_at?: string | null; shop_name?: string | null; buyer_name?: string | null;
 }
 interface PayoutRow {
   payout_id: string; order_id: string; seller_id: string | null; shop_name: string | null; amount_cents: number; status: string;
@@ -275,12 +282,15 @@ export default function AdminShopsOrders() {
   // Q1952: permits and Secretary of State numbers (the paperwork part of the one Shops queue, L73). One element for
   // both returns below.
   const paperwork = <ShopsPaperworkCard />;
+  // SHO-444: find any shop or order, hidden shops and Show again, and the last 50 orders (where the "New Shops order" bell lands).
+  const directory = <AdminShopsDirectory onRecord={recordFor} />;
   // SHO-462: with no queue read, the four queue cards would read as "all clear". Show only the notice and the
   // Paperwork card (it has its own not-deployed check).
   if (q.notDeployed) {
     return (
       <AdminViewShell>
         {notDeployedNotice}
+        {directory}
         {paperwork}
       </AdminViewShell>
     );
@@ -299,18 +309,20 @@ export default function AdminShopsOrders() {
         Everything in Shops that waits on a person. Reports about shops, items and reviews are in Reports.
       </p>
 
-      <AdminCard title="Problems" subtitle="A buyer says they didn't get a paid order. The shop's payout waits for you.">
+      <AdminCard title="Problems" subtitle="A buyer's report, a Helpr's answer to a shop, a download that doesn't work, or 60 days with no word. The shop's payout waits for you.">
         {q.problems.length === 0 ? <p className="text-sm text-muted-foreground">No open problems.</p> : (
           <ul className="space-y-3">
             {q.problems.map((p) => {
               const about = `${p.shop_name ?? "A shop"} · ${formatCents(p.total_cents)} · ready ${readyDay(p.ready_date)}`;
               return (
               <li key={p.order_id} className="space-y-1 rounded-xl border border-border p-3" data-testid="admin-shops-problem">
-                <p className="text-sm font-semibold">{p.shop_name ?? "A shop"} · {formatCents(p.total_cents)} · ready {readyDay(p.ready_date)}</p>
+                <p className="text-sm font-semibold">{about}{waitingWords(p.problem_at)}</p>
                 {/* SHO-445: who bought what, and a way to the shop. */}
                 <p className="text-sm [overflow-wrap:anywhere]" data-testid="admin-shops-problem-what">{problemWhoAndWhat(p)}</p>
                 {p.shop_id && <Link to={`/shops/${p.shop_id}`} className="text-sm underline">View shop</Link>}
-                <p className="text-sm [overflow-wrap:anywhere]">"{p.problem_note}"</p>
+                {/* SHO-453: who opened it; only a person's own words are quoted. */}
+                <ProblemSourceLine p={p} />
+                <ProblemFiles files={p.files} />
                 <ProblemSides p={p} />
                 <OrderIdTools orderId={p.order_id} onRecord={recordFor} />
                 <p className="text-xs text-muted-foreground">
@@ -321,6 +333,7 @@ export default function AdminShopsOrders() {
                   <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "refund", orderId: p.order_id, about })}>Refund…</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "give_strike", orderId: p.order_id, side: "shop", about })}>Strike the shop</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "give_strike", orderId: p.order_id, side: "buyer", about })}>Strike the buyer</Button>
+                  {p.shop_id && <ShopVisibilityButton shopId={p.shop_id} shopName={p.shop_name} hidden={false} />}
                 </div>
               </li>
               );
@@ -328,6 +341,8 @@ export default function AdminShopsOrders() {
           </ul>
         )}
       </AdminCard>
+
+      {directory}
 
       {/* SHO-443 / SHO-459: items the photo or word check held, in the one Shops queue (spec L73), after Problems. */}
       <ShopItemsReviewCard />
@@ -388,7 +403,12 @@ export default function AdminShopsOrders() {
             {q.refunds.map((r) => (
               <li key={r.refund_id} className="space-y-1 text-sm">
                 <div data-testid="admin-shops-refund">
-                  {formatCents(r.refund_cents)} · {words(REFUND_REASON_WORDS, r.reason)} · {words(STATUS_WORDS, r.status)}{tries(r.attempts)}
+                  {refundWho(r)} · {formatCents(r.refund_cents)} · {words(REFUND_REASON_WORDS, r.reason)}
+                  {/* SHO-447: what it is doing and the next step, never a raw status. */}
+                  <span className="block text-xs text-muted-foreground" data-testid="admin-shops-refund-state">
+                    {refundStateWords(r)}
+                    {r.status === "held_for_review" && <>{" "}<Link to={HELD_FOR_REVIEW_LINK} className="underline">Payout batches &gt; Held for review</Link>.</>}
+                  </span>
                   {r.last_error && <span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">{r.last_error}</span>}
                 </div>
                 {/* SHO-298: the full id and the hand-refund shortcut, beside the row's words. */}
@@ -464,6 +484,16 @@ export default function AdminShopsOrders() {
         secondaryLabel="Cancel"
       />
     </AdminViewShell>
+  );
+}
+
+/** SHO-453: "The buyer reported Tue, Dec 2, 9:00 AM:" and their words, or the app's own line with no quotes. */
+function ProblemSourceLine({ p }: { p: Problem }) {
+  const s = problemSourceWords(p);
+  return (
+    <p className="text-sm [overflow-wrap:anywhere]" data-testid="admin-shops-problem-source">
+      {s.lead}{s.quote !== null && <> "{s.quote}"</>}
+    </p>
   );
 }
 

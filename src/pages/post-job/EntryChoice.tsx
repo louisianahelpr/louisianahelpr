@@ -271,13 +271,13 @@ export function EntryChoice({ form }: EntryChoiceProps) {
       setGroup={(g) => {
         if (atOpenJobLimit) return showLimitNotice();
         if (!g) return;
-        form.startFresh();
+        form.startFresh({ keepCategory: false });
         form.setFormPage(1);
         form.setCategoryGroup(g);
       }}
       onPicked={() => {
         if (atOpenJobLimit) return showLimitNotice();
-        form.startFresh();
+        form.startFresh({ keepCategory: true });
         form.setFormPage(2);
       }}
     />

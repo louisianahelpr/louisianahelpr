@@ -11,7 +11,7 @@ import { sponsorPage as C } from "@/content/sponsorPage";
 import { countdown } from "@/lib/sponsor/dates";
 import { giveawaysOver } from "../../../supabase/functions/_shared/sponsorSignup";
 import { filledUrl, hasPlaceholder, placeholderRuns, statNumber } from "@/lib/sponsor/placeholders";
-import { prizeWithoutBrand, withAlcoholNote } from "@/lib/sponsor/prizeText";
+import { dedupePrizes, prizeWithoutBrand, withAlcoholNote } from "@/lib/sponsor/prizeText";
 import type { SponsorPublicState, SponsorStatKey } from "@/lib/sponsor/types";
 import { prefersReducedMotion } from "./confetti";
 import { FleurDeLis, Icon, Sparkle, StarRule } from "./Decor";
@@ -129,6 +129,7 @@ export function Hero({ greetingBrand }: { greetingBrand: string | null }) {
         </div>
         {/* V-583 (audit 12-3): the cost, right under the buttons. */}
         <p className="lh25-free" data-testid="sponsor-free">{C.hero.free}</p>
+        <p className="lh25-enter-here" data-testid="sponsor-enter-here"><a href={C.links.facebookPage} target="_blank" rel="noopener noreferrer">{C.hero.enterHere}</a></p>
         <Countdown />
         {/* FTU-1093 (audit 12-3): no "late sponsors welcome" once every December day is done. */}
         {giveawaysOver(Date.now()) ? null : <p className="lh25-deadline">{C.hero.deadline}</p>}
@@ -159,6 +160,7 @@ export function EntrantHero({ enterUrl }: { enterUrl: string }) {
           <HeadlineMain text={C.hero.headline} />
         </h1>
         <p className="lh25-eyebrow">{E.eyebrow}</p>
+        <p className="lh25-hosted" data-testid="entrant-hosted-by">{E.hostedBy} <Link to="/" data-lh25-hosted-home="">{E.hostedLink}</Link></p>
         <p className="lh25-subhead">{E.subhead}</p>
         <p className="lh25-rules-note" data-testid="enter-on-facebook">{E.enterOnFacebook}</p>
         <div className="lh25-hero-ctas">
@@ -435,7 +437,7 @@ export function publicPartners(days: typeof C.lineup.days = C.lineup.days): Publ
   }
   const links: Record<string, string> = C.lineup.links;
   return [...seen]
-    .map(([brand, prizes]) => ({ brand, prizes: [...prizes], page: safeDocumentUrl(links[brand]) }))
+    .map(([brand, prizes]) => ({ brand, prizes: dedupePrizes([...prizes]), page: safeDocumentUrl(links[brand]) }))
     .sort((a, b) => a.brand.localeCompare(b.brand, "en", { sensitivity: "base" }));
 }
 

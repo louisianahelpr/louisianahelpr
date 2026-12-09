@@ -10,7 +10,7 @@
  * @mutate src/components/admin/AdminShopsOrders.tsx | data-testid="admin-shops-refund-amount">{refundBackWords(preview.data?.[r.value])}</span> | data-testid="admin-shops-refund-amount"></span>
  * @mutate src/components/admin/adminShopsOrdersWords.ts |   buyer_cancelled: "Buyer cancelled in time", |
  * @mutate src/components/admin/adminShopsOrdersWords.ts |   if (p.fulfillment === "shop_delivers") return "Shop delivered it"; |
- * @mutate src/components/admin/AdminShopsOrders.tsx | ready {readyDay(p.ready_date)}</p> | ready {p.ready_date}</p>
+ * @mutate src/components/admin/AdminShopsOrders.tsx | · ready ${readyDay(p.ready_date)}`; | · ready ${p.ready_date}`;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -69,7 +69,8 @@ describe("Q2-05 SHO-298: the Shops queue can be acted on from the screen", () =>
   it("SHO-298: refund rows read in words and every row shows the FULL order id with Copy", async () => {
     renderView();
     const refund = await screen.findByTestId("admin-shops-refund");
-    expect(refund.textContent).toMatch(/\$20\.12 · Buyer cancelled in time · Held for review/);
+    // SHO-447 (Q4-20): the state reads as the next step, with the shop and buyer named first.
+    expect(refund.textContent).toMatch(/\$20\.12 · Buyer cancelled in timeHeld: decide it in Payout batches > Held for review\./);
     expect(refund.textContent).not.toMatch(/buyer_cancelled|buyer cancelled ·/);
     const ids = screen.getAllByTestId("admin-shops-order-id").map((n) => n.textContent ?? "");
     expect(ids.some((t) => t.includes(`Order ${REFUND_ORDER}`))).toBe(true);
@@ -126,7 +127,7 @@ describe("Q2-05 SHO-445: the problem card has what an admin needs to decide it",
 
   it("SHO-445: shops_admin_queue's problems return the buyer's name, the lines and is_digital, still admin only", () => {
     const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
-    expect(defs.get("shops_admin_queue")?.file).toMatch(/_shops_admin_queue_problem_context\.sql$/);
+    expect(defs.get("shops_admin_queue")?.file).toMatch(/_shops_admin_queue_links_refunds_files\.sql$/);  // restated by Q4-20 (SHO-447/453/372)
     const def = blankSqlComments(defs.get("shops_admin_queue")?.stmt ?? "").replace(/\s+/g, " ");
     expect(def).toMatch(/IF v_uid IS NULL OR NOT public\.has_role\(v_uid, 'admin'\) THEN RAISE EXCEPTION 'admin_only'/);
     expect(def).toContain("(SELECT pr.full_name FROM public.profiles pr WHERE pr.user_id = o.buyer_id) AS buyer_name");

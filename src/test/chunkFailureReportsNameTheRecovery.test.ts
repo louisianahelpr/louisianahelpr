@@ -27,6 +27,7 @@ vi.mock("@/lib/posthog", () => ({ captureException: vi.fn() }));
 
 import { _resetTransportBurstForTests, report } from "@/lib/errorLogger";
 import { __resetChunkReloadForTests, recoverFromChunkError, trackPageLeaving } from "@/lib/chunkReload";
+import { resetConnectivityForTests, setConnectivity } from "@/lib/connectivity";
 
 type Row = { message: string; severity: string; context: Record<string, unknown> };
 const loggedRows = async (): Promise<Row[]> => {
@@ -52,6 +53,7 @@ beforeEach(() => {
   sessionStorage.clear();
 });
 afterEach(() => {
+  resetConnectivityForTests();
   __resetChunkReloadForTests();
   onLine = true;
 });
@@ -69,6 +71,7 @@ describe("every chunk-failure report names the recovery decision", () => {
     ["WebKit", STALE_WEBKIT],
   ])("offline (%s): a hand-built report carries chunkRecovery.reason offline", async (_engine, message) => {
     onLine = false;
+    setConnectivity(false); // FTU-1125: recovery gives up only on a CONFIRMED offline
     expect(recoverFromChunkError()).toBe(false);
     report(new TypeError(message), { severity: "warning", tags: { source: "GiftGuides.loadSaveFor" } });
     const rows = await loggedRows();

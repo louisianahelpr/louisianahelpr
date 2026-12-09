@@ -71,8 +71,41 @@ export const AdminEmailChangedEmail = ({ oldEmail, newEmail }: EmailChangedProps
       Use <strong>{newEmail}</strong> to log in from now on. If you didn&apos;t ask for this, reply to this email right
       away or write to <SupportAddress />.
     </Text>
-    {/* F470 (audit 11-10): the same "not you" step the self-service notice has. */}
-    <BrandButton label="This wasn't me: reset my password" widthPx={300} href={`${getAppUrl()}/forgot-password`} />
+    {/* FTU-1653: a reset goes to the NEW login address, the one they may not
+        control, so "not you" goes to a person instead. */}
+    <BrandButton label="This wasn't me: contact us" widthPx={300} href={ADMIN_CHANGE_NOT_ME_URL()} />
+  </BaseLayout>
+)
+
+/** FTU-1653: where "This wasn't me" goes after an admin changed the login email. */
+export const ADMIN_CHANGE_NOT_ME_URL = () =>
+  `${getAppUrl()}/support?topic=message&subject=${encodeURIComponent('My login email was changed')}`
+
+/**
+ * FTU-1653: the NEW address hears about it too. Admin changes are marked
+ * confirmed with no email, so a typo handed the login to a stranger's inbox
+ * with nobody told.
+ */
+export const AdminNewLoginEmail = ({ newEmail }: { newEmail: string }) => (
+  <BaseLayout
+    preheader="This is now your login email for Louisiana Helpr."
+    footer={
+      <TransactionalFooter>
+        Questions? Write to us at <SupportAddress />.
+      </TransactionalFooter>
+    }
+  >
+    <Heading className="e-h1" style={h1}>
+      This is now your login email
+    </Heading>
+    <Text className="e-text" style={textStyle}>
+      Our team set <strong>{newEmail}</strong> as the login email for a Louisiana Helpr account. Use it to log in from
+      now on.
+    </Text>
+    <Text className="e-text" style={textStyle}>
+      Don&apos;t have a Louisiana Helpr account, or didn&apos;t expect this? Let us know and we&apos;ll fix it.
+    </Text>
+    <BrandButton label="This wasn't me: contact us" widthPx={300} href={ADMIN_CHANGE_NOT_ME_URL()} />
   </BaseLayout>
 )
 

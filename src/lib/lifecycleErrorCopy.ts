@@ -239,6 +239,8 @@ export const RPC_ERROR_COPY = {
     not_on_this_crew: NO_LONGER_BOOKED_STATUS,
     job_not_active: "You can head out once the job is booked. At the start time it goes ahead with whoever's on the crew.",
     helper_not_confirmed: "Accept your spot first, then mark yourself on the way.",
+    // JOB-498 (20261206175918): the single job's window, 2 hours before the start.
+    on_the_way_too_early: "I'm on my way turns on 2 hours before the job starts.",
   },
   rpc_group_member_mark_arrival: {
     not_authenticated: "Sign in again to check in.",
@@ -264,6 +266,14 @@ export const RPC_ERROR_COPY = {
     job_not_active: "This job isn't active any more, so arrivals can't be confirmed.",
     not_on_this_crew: "That Helpr isn't on this crew any more. Refresh the page.",
     arrival_confirm_before_arrival: "That Helpr hasn't checked in yet. You can confirm once they tap I've arrived.",
+  },
+  // GroupJobHelpers — the poster takes a member off a crew still staffing (JOB-495, 20261206175919).
+  rpc_poster_remove_crew_member: {
+    not_authenticated: "Sign in again to change your crew.",
+    job_not_found: "This job isn't available any more. Refresh the page.",
+    not_the_poster: "Only the person who posted this job can change its crew.",
+    crew_already_booked: "Your crew is booked now, so nobody can be taken off it here. Message them instead.",
+    not_on_this_crew: "That Helpr isn't on this crew any more. Refresh the page.",
   },
   // GroupJobHelpers — the poster's per-member "Confirm work" (JOBS-3, 20261101044659).
   rpc_poster_approve_member: {
@@ -441,6 +451,8 @@ export const RPC_ERROR_COPY = {
     suggestion_not_allowed: "This job keeps one time for everyone, so a different time can't be suggested. Choose \"Yes, that works\" to apply.",
     suggestion_date_invalid: "Pick a day from today to 90 days out for the time you suggest.",
     suggestion_same_as_job: "That's the job's own day and time. Choose \"Yes, that works\" instead.",
+    // JOB-135 (12-03, 20261208001500): the hire's own 2-hour floor, refused at apply.
+    suggestion_too_soon: "Pick a time at least 2 hours from now.",
   },
   // src/lib/phoneSave.ts — the one way a member saves their phone (Q1586(a)).
   save_my_phone: {
@@ -718,6 +730,10 @@ export const RPC_ERROR_COPY = {
   declutter_i_reviewed: {
     not_authenticated: DC.not_authenticated,
   },
+  // Q4-34 DEC-505 (20261208035019): did both sides of this order review it (the caller's own first).
+  declutter_both_reviewed: {
+    not_authenticated: DC.not_authenticated,
+  },
   // A1-B2 (20261029161237): what the buyer's card was charged, read for at most 200 of their own orders at once.
   declutter_my_paid_cents: {
     feature_disabled: DC.feature_disabled,
@@ -809,6 +825,8 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     not_handed_over: DC.not_handed_over,
     review_contact_info: DC.review_contact_info,
+    review_window_closed: DC.review_window_closed,
+    sale_refunded: DC.sale_refunded,
   },
   declutter_porch_photo: {
     account_restricted: DC.account_restricted,
@@ -924,7 +942,10 @@ export const RPC_ERROR_COPY = {
     item_not_found: DC.item_not_found,
     account_restricted: DC.account_restricted,
     already_answered: DC.already_answered,
-    feature_disabled: "Shops isn't open for your account yet.",
+    // SHO-004 review 3 (20261209050000): the booked Helpr answers an open report while Shops is paused, so this is only
+    // ever a stranger or a closed report. Same words as SHOPS_ERROR_COPY.feature_disabled (shb.err.featurePaused); a
+    // literal, so this lazy table does not pull the whole Shops error table in.
+    feature_disabled: "Shops is paused for now. Orders you already have still finish.",
     no_show_answer_late: DC.no_show_answer_late,
     no_show_not_reported: "The shop hasn't reported anything on this delivery.",
     not_authenticated: DC.not_authenticated,

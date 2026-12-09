@@ -242,6 +242,8 @@ describe("Complete Profile: an empty optional City never blocks Enter App", () =
     socialProfile.age_attested_at = "2026-10-14T20:00:00Z" as never; // the consent step is done (owner 11-14)
     try {
       const { container } = renderPage(TO_POST_JOB);
+      // FTU-0114 (Q3-35): City, ZIP and About wait behind "Add more (optional)"; open it to reach City.
+      fireEvent.click(screen.getByRole("button", { name: "Add more (optional)" }));
       const city = container.querySelector<HTMLInputElement>("#city");
       expect(city).not.toBeNull();
       expect(city!.required).toBe(false);

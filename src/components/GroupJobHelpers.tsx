@@ -4,7 +4,6 @@ import { formatName } from "@/lib/utils";
 import { CheckCircle2, MessageCircle, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { report } from "@/lib/errorLogger";
-import { unwrapMutation, mutationErrorMessage, isWriteRejected } from "@/lib/mutationResult";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,7 +12,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { JobActionChip } from "@/components/job-card/JobActionRow";
 import { CrewRowButton } from "@/components/job-card/CrewRowButton";
-import { CrewActionError, crewRosterPill, crewNobodyLeft, posterApproveMember, posterConfirmMemberArrival, posterReportMemberNoShow } from "@/lib/crewLifecycle";
+import { CrewActionError, crewRosterPill, crewNobodyLeft, posterApproveMember, posterConfirmMemberArrival, posterRemoveCrewMember, posterReportMemberNoShow } from "@/lib/crewLifecycle";
 import { payoutDayLabel, STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../supabase/functions/_shared/escrowTiming";
 import { Button } from "@/components/ui/button";
 import { hasJobStarted } from "@/lib/dateUtils";
@@ -151,7 +150,8 @@ export function GroupJobHelpers({
   /**
    * Removal is only possible while the crew is still being assembled.
    *
-   * The DELETE policy added in 20260901030422 requires `jobs.status = 'open'`,
+   * rpc_poster_remove_crew_member (20261206175919, JOB-495; it replaced the
+   * DELETE policy from 20260901030422) requires `jobs.status = 'open'`,
    * which is exactly the window `accept_group_application` holds the job in
    * until the final slot fills. After that the job is a live commitment with
    * escrow behind it and a Helpr who has arranged their day around it —
@@ -179,6 +179,8 @@ export function GroupJobHelpers({
     !!h.helper_id &&
     !!h.helper_arrived_at &&
     !h.poster_confirmed_arrival_at &&
+    // JOB-494: GPS verified it (the 10-08 rule), so the poster owes no tap and the member can already finish.
+    !h.helper_arrival_verified_at &&
     (jobStatus === "accepted" || jobStatus === "in_progress" || jobStatus === "revision_requested");
 
   const confirmArrival = async (h: GroupHelper) => {
@@ -308,21 +310,14 @@ export function GroupJobHelpers({
     // Optimistically drop the helper so the UI updates on tap.
     setHelpers((prev) => prev.filter((h) => h.id !== id));
 
-    // `.select("id")` because a DELETE that matches zero rows is
-    // `{ data: [], error: null }`. The row was dropped from the list
-    // optimistically above, so without the row count an RLS refusal or a stale
-    // id left the poster looking at a crew of two while a third Helpr was
-    // still assigned to the job — and still expecting to be paid for it.
+    // JOB-495 (audit 12-03): ONE server call takes them off AND tells them. This used to be a client DELETE plus a
+    // notifications insert from the poster's browser, and that insert is refused for every poster (notifications
+    // INSERT is admin-only), so the member was dropped in silence while the dialog promised they would be told.
+    // rpc_poster_remove_crew_member (20261206175919) writes the notice in the same transaction, and the old DELETE
+    // policy is gone. The wrapper throws unless the body names the slot it removed (a null error is not a write).
     let failure: unknown = null;
     try {
-      unwrapMutation(
-        await supabase.from("group_job_helpers").delete().eq("id", id).select("id"),
-        {
-          action: "remove this Helpr from the job",
-          rejectedMessage: "That Helpr wasn't removed — they may have already been taken off.",
-          context: { job_id: jobId, group_job_helper_id: id },
-        },
-      );
+      await posterRemoveCrewMember(jobId, id);
     } catch (err) {
       failure = err;
     }
@@ -334,13 +329,15 @@ export function GroupJobHelpers({
     });
 
     if (failure) {
-      console.error("[GroupJobHelpers] failed to remove helper:", failure);
-      // unwrapMutation already reported a zero-row rejection; this covers the
-      // transport / RLS error it rethrows unreported.
-      if (!isWriteRejected(failure)) {
-        report(failure, { tags: { source: "GroupJobHelpers.remove" } });
+      hapticError();
+      // A mapped refusal is the rule working (shown, not reported); anything else is a fault.
+      const copy = failure instanceof CrewActionError ? failure.copy : null;
+      if (!copy) {
+        report(failure instanceof CrewActionError ? failure.original ?? failure : failure, {
+          tags: { source: "GroupJobHelpers.remove" },
+        });
       }
-      toast.error(mutationErrorMessage(failure, "Couldn't remove Helpr."));
+      toast.error(copy ?? "Couldn't remove Helpr. Please try again.");
       // Revert: re-add the removed helper, or reload if we lost the snapshot.
       if (removed) {
         setHelpers((prev) => (prev.some((h) => h.id === id) ? prev : [...prev, removed]));
@@ -349,37 +346,7 @@ export function GroupJobHelpers({
       }
       return;
     }
-
-    // Tell them. Being dropped from a crew you accepted is the single event in
-    // this component the other party most needs to know about, and it was the
-    // only lifecycle change in the whole group flow that notified nobody — the
-    // Helpr's Activity tab would simply stop listing a job they had planned
-    // their day around. Best-effort: the removal itself has already succeeded,
-    // so a failed notify must not roll it back or claim the removal failed.
-    // `removed.helper_id` is null when the slot's helper has deleted their
-    // account. There is nobody to tell, and `notifications.user_id` is NOT
-    // NULL, so inserting anyway is a guaranteed 23502 reported as a warning on
-    // a removal that actually succeeded.
-    if (removed?.helper_id) {
-      // Q2331 (owner 2026-11-03): say who, "Bea T. ... took you off this job". The poster is the signed-in
-      // member, whose profile the app shell already holds (useCurrentUser's cache); the role words stay
-      // as the fallback when it is not there.
-      const myName = queryClient
-        .getQueriesData<{ profile?: { full_name?: string | null } | null }>({ queryKey: queryKeys.currentUser.all })
-        .map(([, d]) => d?.profile?.full_name)
-        .find((n) => !!n?.trim());
-      const { error: notifyError } = await supabase.from("notifications").insert({
-        user_id: removed.helper_id,
-        title: "You're no longer on this group job",
-        message: `${formatName(myName, "The person who posted this job")} is still putting this crew together and took you off this job. You haven't been charged and nothing is owed.`,
-        type: "job_updates",
-        link: `/jobs?job=${jobId}`,
-      });
-      if (notifyError) {
-        console.error("[GroupJobHelpers] removal notification failed:", notifyError);
-        report(notifyError, { severity: "warning", tags: { source: "GroupJobHelpers.removeNotify" } });
-      }
-    }
+    void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
   };
 
   // `status === "accepted"` is the roster's DEFAULT, so every row counts unless

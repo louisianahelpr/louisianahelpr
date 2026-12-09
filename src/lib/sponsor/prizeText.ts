@@ -33,3 +33,19 @@ const ALCOHOL_NOTE = "(alcohol 21+ with ID)";
 export function withAlcoholNote(prize: string): string {
   return ALCOHOL_WORDS.test(prize) && !/\b21\+/.test(prize) ? `${prize} ${ALCOHOL_NOTE}` : prize;
 }
+
+/**
+ * FTU-1477 (audit 12-3): a brand whose tracker rows word the same prize two ways ("1 pack Signal + 1 pack Surge" and
+ * "1 pack Signal (pre-flare patch) + 1 pack Surge (active-flare patch)") shows it once, the longer wording. Two prizes
+ * are the same when they match with every parenthetical taken out.
+ */
+export function dedupePrizes(prizes: string[]): string[] {
+  const key = (p: string) => p.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  const kept = new Map<string, string>();
+  for (const p of prizes) {
+    const k = key(p);
+    const had = kept.get(k);
+    if (had === undefined || p.length > had.length) kept.set(k, p);
+  }
+  return [...kept.values()];
+}

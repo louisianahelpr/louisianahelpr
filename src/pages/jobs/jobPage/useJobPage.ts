@@ -41,6 +41,8 @@ export interface JobPageRow {
   urgent_fee: number | null;
   helpers_needed: number | null;
   is_group_job: boolean | null;
+  /** JOB-134: free crew spots (open_jobs_browse); a crew job underway with one takes applications. */
+  crew_spots_open?: number | null;
   photos: string[] | null;
   /** The poster's scope video (A2-B6): a public job-photos URL, or null. */
   scope_video_url?: string | null;
@@ -105,12 +107,14 @@ export interface JobPageRow {
   direct_offer_expires_at?: string | null;
   /** A Hire's offer: until when the Helpr may accept (Q2604, the poster's offer-out line). */
   response_deadline?: string | null;
+  /** FTU-0381 (party read only): the stalled sweep's end for a job past midnight (posterFinishStuck). */
+  estimated_hours?: number | null;
 }
 
 const BASE_COLUMNS =
-  "id, title, description, scope_video_url, category, budget, date_needed, start_time, is_flexible_schedule, date_window_end, location, customer_id, status, payment_status, urgent_fee, helpers_needed, is_group_job, photos, helper_fee_flat_cents, helper_fee_percent, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date";
+  "id, title, description, scope_video_url, category, budget, date_needed, start_time, is_flexible_schedule, date_window_end, location, customer_id, status, payment_status, urgent_fee, helpers_needed, is_group_job, photos, helper_fee_flat_cents, helper_fee_percent, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date, crew_spots_open";
 const PARTY_COLUMNS =
-  "id, title, description, scope_video_url, category, budget, date_needed, start_time, is_flexible_schedule, date_window_end, location, customer_id, status, payment_status, urgent_fee, helpers_needed, is_group_job, photos, helper_fee_flat_cents, helper_fee_percent, helper_id, poster_fee_flat_cents, helper_confirmed_at, helper_dayof_confirmed_at, poster_confirmed_at, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, poster_confirmed_working_at, helper_completed_at, poster_completed_at, completed_at, direct_offer_expires_at, response_deadline, has_active_dispute, dispute_deadline, cancellation_reason, cancelled_by, cancelled_at, cancellation_fee, revision_note, revision_deadline, require_photo_proof, proof_before_urls, proof_after_urls, payout_scheduled_at, parent_job_id, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date, recurring_helper_id, customer_fee_amount, sales_tax_amount, platform_fee_percent, direct_offer_status, latitude, longitude, revision_requested_at, revision_completed_at, revision_acceptance_deadline, no_show_reported_at";
+  "id, title, description, scope_video_url, category, budget, date_needed, start_time, is_flexible_schedule, date_window_end, location, customer_id, status, payment_status, urgent_fee, helpers_needed, is_group_job, photos, helper_fee_flat_cents, helper_fee_percent, helper_id, poster_fee_flat_cents, helper_confirmed_at, helper_dayof_confirmed_at, poster_confirmed_at, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, poster_confirmed_working_at, helper_completed_at, poster_completed_at, completed_at, direct_offer_expires_at, response_deadline, has_active_dispute, dispute_deadline, cancellation_reason, cancelled_by, cancelled_at, cancellation_fee, revision_note, revision_deadline, require_photo_proof, proof_before_urls, proof_after_urls, payout_scheduled_at, parent_job_id, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date, recurring_helper_id, customer_fee_amount, sales_tax_amount, platform_fee_percent, direct_offer_status, latitude, longitude, revision_requested_at, revision_completed_at, revision_acceptance_deadline, no_show_reported_at, estimated_hours";
 
 function toRow(raw: Record<string, unknown>): JobPageRow {
   return {

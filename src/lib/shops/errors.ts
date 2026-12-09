@@ -28,7 +28,9 @@ const dollars = (cents: number) => `$${(cents / 100).toLocaleString("en-US")}`;
 // nothing here opens the ID sheet. Guard: src/test/shopsNoIdCheck.test.ts.
 
 export const SHOPS_ERROR_COPY: Record<string, string> = {
-  feature_disabled: "Shops isn't open for your account yet.",
+  // SHO-004 (12-07): Shops off for this member. Their open orders still finish, so the words never read as if the
+  // order is gone.
+  feature_disabled: "Shops is paused for now. Orders you already have still finish.",
   not_authenticated: "Please sign in again to continue.",
   account_restricted: "Your account is restricted, so Shops is not available right now.",
   under_18: "You must be 18 or older to have a shop.",
@@ -186,7 +188,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_service_address: "Check the address: a street address, a city and a Louisiana ZIP code.",
   service_address_unusable: "We couldn't use that address for sales tax. Check it and try again.",
   service_at_buyer_alone: "Work done at your place is ordered on its own. Order the other items separately.",
-  at_buyer_not_allowed: "Only carpet or furniture cleaning can be done at the buyer's place.",
+  at_buyer_not_allowed: "Only a service can be done at the buyer's place.",
   // Delivery (20261106180902): the shop's own delivery.
   invalid_delivery: "Choose whether you deliver.",
   invalid_delivery_fee: "Make delivery free, or a whole-dollar fee from $5 to $150.",
@@ -379,6 +381,7 @@ export const SHOPS_ERROR_KEYS = {
   review_blocked: "shb.err.reviewBlocked",
   // SHO-386 (12-06): the shop chat's block refusal lives with the chat's words (enMessages / esMessages, msg.shop.*).
   talk_block_shared_job: "msg.shop.blockSharedJob",
+  feature_disabled: "shb.err.featurePaused",
 } as const satisfies Record<string, MsgKey>;
 
 /**

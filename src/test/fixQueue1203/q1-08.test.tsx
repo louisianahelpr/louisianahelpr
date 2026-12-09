@@ -7,10 +7,10 @@
  * Here: the real sections and screens are mounted, with only the data calls stubbed.
  *
  * @mutate src/components/shops/ShopFaqsEditor.tsx |       setRows(sent);\n | \n
- * @mutate src/components/shops/ShopFaqsEditor.tsx |   useReportUnsaved("Questions buyers ask", loaded && !sameFaqs(cleanFaqs(rows), cleanFaqs(current.data ?? []))); |   useReportUnsaved("Questions buyers ask", loaded && JSON.stringify(rows) !== JSON.stringify(current.data ?? []));
+ * @mutate src/components/shops/ShopFaqsEditor.tsx |   useReportUnsaved(t("sed.faq.title"), loaded && !sameFaqs(cleanFaqs(rows), cleanFaqs(current.data ?? []))); |   useReportUnsaved(t("sed.faq.title"), loaded && JSON.stringify(rows) !== JSON.stringify(current.data ?? []));
  * @mutate src/components/shops/ShopFaqsEditor.tsx |       showSaved(n === 0 ? t("shb.faqs.removed") : t("shb.faqs.saved")); | void n;
  * @mutate src/components/shops/ShopPickupAddressSection.tsx |       const sent = { line1: line1.trim(), line2: line2.trim(), city: city.trim(), postal_code: zip.trim() }; |       const sent = { line1, line2, city, postal_code: zip.trim() };
- * @mutate src/components/shops/ShopPermitSection.tsx |   useReportUnsaved(t("shb.unsaved.permit"), !!file \|\| expires !== ""); | void file;
+ * @mutate src/components/shops/ShopPermitSection.tsx |   useReportUnsaved(tp("shb.unsaved.permit"), !!file \|\| expires !== ""); | void file;
  * @mutate src/components/shops/ShopEditView.tsx |     if (saved && area === saved.area_label.trim() && form.storefront === saved.storefront | if (false
  * @mutate src/components/shops/ShopEditView.tsx |     if (found.status === "unavailable") { |     if (false) {
  * @mutate src/components/shops/ShopSetupCard.tsx |   if (steps.every((s) => s.done)) return null; | void 0;
@@ -33,9 +33,9 @@
  * @mutate supabase/functions/declutter-ai-draft/index.ts |     .is("closed_at", null).maybeSingle(); |     .maybeSingle();
  * @mutate src/components/shops/ShopEditView.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
  * @mutate src/lib/shops/api.ts | .eq("owner_id", userId).is("closed_at", null).maybeSingle() | .eq("owner_id", userId).maybeSingle()
- * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |      AND s.closed_at IS NULL\n | \n
+ * @mutate supabase/migrations/20261207124247_shops_browse_returns_card_hours_and_cover.sql |      AND s.closed_at IS NULL\n | \n
  * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
- * @mutate src/pages/search/SearchPage.tsx |         .is("closed_at", null)\n | \n
+ * @mutate src/pages/search/useShopHits.ts | m.browseShops({ lat, lng, query: q }) | m.searchShopsTable({ lat, lng, query: q })
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Custom order request closed", "Su pedido personalizado se cerró"],\n | \n
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["{name} closed its shop, so your custom order request is closed. Nothing was charged.", | ["{name} closed its shop.",
  */
@@ -210,7 +210,7 @@ describe("fix queue 12-03 Q1-08", () => {
   it("SHO-040 a save that doesn't move the pin keeps the saved one and asks no map", async () => {
     mount(null, "/shops/mine");
     await screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and boudin balls." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and boudin balls." } });
     fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
     await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
     expect((api.saveMyShopAll.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.15, pinLng: -91.96, areaLabel: "Broussard" });
@@ -396,8 +396,10 @@ describe("fix queue 12-03 Q1-08", () => {
     const get = flat("shops_get_shop");
     expect(get.length).toBeGreaterThan(1500);
     expect(get).toContain("SELECT * INTO v_s FROM public.shops WHERE id = p_shop_id; IF v_s.closed_at IS NOT NULL THEN RAISE EXCEPTION 'shop_not_found' USING ERRCODE = 'PT404'; END IF;");
+    // SHO-015 (Q2-09): /search no longer reads the shops table; it asks shops_browse (above, closed shops left out).
     const search = readFileSync(resolve(ROOT, "src/pages/search/SearchPage.tsx"), "utf8");
-    expect(search).toMatch(/\.from\("shops"\)\s*\.select\("id,name,about,category,area_label", \{ count: "exact" \}\)\s*(?:\/\/[^\n]*\n\s*)?\.is\("closed_at", null\)/);
+    expect(search).not.toMatch(/\.from\("shops"\)/);
+    expect(readFileSync(resolve(ROOT, "src/pages/search/useShopHits.ts"), "utf8")).toContain("m.browseShops({ lat, lng, query: q })");
   }, 120_000);
 
   it("SHO-036 the buyer's closed-request notice and its title read in Spanish", async () => {

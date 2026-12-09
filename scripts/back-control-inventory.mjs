@@ -145,8 +145,9 @@ export function elementBody(src, start, tag, name) {
 /** Icons that mean "leave this surface". */
 const EXIT_GLYPH = /<(ArrowLeft|ChevronLeft|X)(?=[\s/>])/;
 const LABEL = /(?:aria-label|title)\s*=\s*"([^"]*)"/;
-/** A named override with a literal default (BackButton, owner 11-21): aria-label={label ?? "Go back"} reads as the default. */
-const DEFAULT_LABEL = /(?:aria-label|title)\s*=\s*\{\s*\w+\s*\?\?\s*"([^"]*)"\s*\}/;
+/** A named override with a literal default (BackButton, owner 11-21): aria-label={label ?? "Go back"} reads as the default,
+ *  and so does a default worded in the reader's language: aria-label={label ?? wordInLang("pub.goBack", "Go back")}. */
+const DEFAULT_LABEL = /(?:aria-label|title)\s*=\s*\{\s*\w+\s*\?\?\s*(?:wordInLang\(\s*"[\w.]+"\s*,\s*)?"([^"]*)"\s*\)?\s*\}/;
 /** A label from the dictionary (F260q): aria-label={t("msg.qr.cancel")} reads as its English words. */
 const KEY_LABEL = /(?:aria-label|title)\s*=\s*\{\s*(?:t|tr)\(\s*"([\w.]+)"\s*\)\s*\}/;
 let englishWords = null;

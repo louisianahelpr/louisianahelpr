@@ -68,9 +68,8 @@ export function TwoFactorCard() {
           It now sits directly beneath the title, where the email address sits
           on the first card.
 
-          The "Off" pill is gone — a pill reading "Off" beside a button reading
-          "Turn on" is the same fact twice. The "On" pill stays: that one is a
-          state worth advertising, and "Turn off" is the action, not the state. */}
+          The "Off" pill is back (fix queue 1203 V-403): a first-time reader
+          could not tell the state from a lone "Turn on" button. */}
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
           <ShieldCheck className="w-4 h-4 text-primary" />
@@ -111,12 +110,19 @@ export function TwoFactorCard() {
                   ? t(verified ? "sec.2faRequired" : "sec.2faOff")
                   : verified
                   // AUD31-72: "sign-in" stays whole; at 360 it split "sign- / in.".
-                  ? <>Required at <span className="whitespace-nowrap">sign-in.</span> Support can remove it.</>
+                  ? <>Required at <span className="whitespace-nowrap">sign-in.</span> Lost your phone? Message us.</>
                   // F456 (audit 11-10): "Authenticator code at sign-in." said the mechanism, not what it adds.
-                  : <>Extra safety: a 6-digit app code when you <span className="whitespace-nowrap">log in.</span></>}
+                  // Fix queue 1203 V-403: says which app (free, on your phone) and how long setup takes.
+                  : <>Extra safety: a 6-digit code from an authenticator app when you <span className="whitespace-nowrap">log in.</span> That&rsquo;s a free app for your phone, like Google Authenticator. Setup takes about 2 minutes.</>}
             </p>
           )}
         </div>
+        {/* Fix queue 1203 V-403: a gray "Off" pill, so the state shows before the Turn on button is read. */}
+        {!isLoading && !isError && !verified && (
+          <span data-two-factor-off="" className="shrink-0 text-ds-11 font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+            {t("sec.off")}
+          </span>
+        )}
         {!isLoading && !isError && verified && (
           <span
             className="shrink-0 text-ds-11 font-semibold px-2 py-0.5 rounded-full"
@@ -314,6 +320,9 @@ function EnrollDialog({
                 rather than a fallback under the image, so it carries the
                 instruction that used to be implied by the picture. */}
             <div className="flex flex-col items-center gap-2">
+              {/* FTU-0608 / FTU-1423 (fix queue 12-3 Q3-03): which app, that it's optional, and what a lost phone means. */}
+              <p data-tfa-need-app="" className="font-sans text-ds-13 text-center text-foreground">{t("sec.tfaNeedApp")}</p>
+              <p data-tfa-lost-phone="" className="font-sans text-ds-13 text-center text-muted-foreground">{t("sec.tfaLostPhone")}</p>
               <p
                 className="font-sans text-ds-12 text-center"
                 style={{ color: "hsl(var(--olivewood) / 0.85)" }}
@@ -343,7 +352,7 @@ function EnrollDialog({
             <div className="space-y-1.5">
               <Label
                 htmlFor="mfa-code-input"
-                className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+                className="text-ds-14 font-sans font-semibold text-foreground"
               >
                 {t("sec.2fa.codeLabel")}
               </Label>
@@ -436,7 +445,7 @@ function DisableDialog({
         <div className="space-y-1.5">
           <Label
             htmlFor="mfa-disable-input"
-            className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+            className="text-ds-14 font-sans font-semibold text-foreground"
           >
             {t("sec.2fa.codeLabel")}
           </Label>

@@ -165,7 +165,7 @@ export function preorderCancelText(
   _today: string,
 ): string {
   const back = order.total_cents + setupFeeChargedCents({ setup_fee_cents: order.setup_fee_cents ?? 0, setup_fee_state: order.setup_fee_state ?? null } as Pick<ShopOrder, "setup_fee_cents" | "setup_fee_state">);
-  return `You get everything you paid back: ${formatCents(back)}. The shop is told.`;
+  return wordInLang("shw.pre.cancelBack", `You get everything you paid back: ${formatCents(back)}. The shop is told.`, { amount: formatCents(back) });
 }
 
 /** The first day the shop may mark a preorder ready (ready-by - 14), for "You can mark it ready from Dec 1". */

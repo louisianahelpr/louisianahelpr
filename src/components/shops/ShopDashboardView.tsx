@@ -24,6 +24,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useSellerSetupFeeDue } from "@/hooks/useSellerSetupFeeDue";
+import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
+import { formatPriceExact } from "@/lib/format";
 import { fetchMyShopId, fetchOwnShopIdWhilePaused } from "@/lib/shops/api";
 import { fetchMyCustomRequests } from "@/lib/shops/customRequests";
 import {
@@ -398,18 +401,32 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
 /** No shop yet. `placeholder`: the loading copy, which must not hide the floating "Open a shop" meanwhile. */
 function NoShopYet({ embedded, placeholder = false }: { embedded: boolean; placeholder?: boolean }) {
   const navigate = useNavigate();
-  return embedded ? (
-    <ShopsNotice title={tr("shb.dash.noShop")}>
-      <p>{tr("shb.dash.noShopBody")}</p>
+  // V-458 / V-461: a short welcome that says what sells here, what it costs, how buyers get it and how the shop gets
+  // paid, on the Shop tab and on /shops/dashboard alike, with one large "Open a shop". The fee words follow
+  // shop_complete_handover: the shop keeps its full price (the buyer pays the service fee, S3-F2); the one-time setup
+  // fee is named only once it is known to be due (useSellerSetupFeeDue), at the platform's live amount, and only while the identity_check
+  // switch is on (declutter_setup_fee_from_payout_cents is 0 while it is off); a cancelled accepted order's card fee is
+  // a debt taken from the next payout (declutter_consume_fee_debt).
+  const { due: setupFeeDue, cents: setupFeeCents } = useSellerSetupFeeDue();
+  // While payout setup is paused for everyone (owner ruling 2026-10-23), "you set up payouts once in Settings" would
+  // send the owner to a setup that is not there: the line says setup is paused instead (payoutSetupPausedEntryPoints).
+  const setupPaused = usePayoutSetupBlock() === "paused";
+  return (
+    <ShopsNotice title={tr("shb.dash.welcomeTitle")}>
+      <ul className="list-disc space-y-1 pl-5" data-testid="shop-welcome-points">
+        <li>{tr("shb.dash.welcomeWhat")}</li>
+        <li data-testid="shop-welcome-fees">
+          {tr("shb.dash.welcomeKeep")}
+          {setupFeeDue && ` ${tr("shb.dash.welcomeSetupFee", { fee: `$${formatPriceExact(setupFeeCents / 100)}` })}`}
+          {` ${tr("shb.dash.welcomeCardFee")}`}
+        </li>
+        <li>{tr("shb.dash.welcomeHow")}</li>
+        <li>{tr(setupPaused ? "shb.dash.welcomePaidPaused" : "shb.dash.welcomePaid")}</li>
+      </ul>
+      <p className="mt-2">{tr("shb.dash.noShopBody")}</p>
       {/* Its own "Open a shop" is here: the floating one steps aside (owner via the lead, 11-08). */}
-      {!placeholder && <HideSectionCreateFab />}
+      {embedded && !placeholder && <HideSectionCreateFab />}
       <SectionActionPill className="mt-3" onClick={() => navigate("/shops/mine")}>{tr("shb.openShop")}</SectionActionPill>
-    </ShopsNotice>
-  ) : (
-    <ShopsNotice title={tr("shb.dash.noShop")}>
-      <p>
-        {tr("shb.dash.noShopShort")} <Link to="/shops/mine" className="underline">{tr("shb.openShop")}</Link>
-      </p>
     </ShopsNotice>
   );
 }

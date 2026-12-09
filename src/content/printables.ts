@@ -194,8 +194,8 @@ export type NameFontId = (typeof NAME_FONTS)[number]["id"];
 const SITE_RED = "#8f2f2a";
 
 const TO_FROM: OverlayField[] = [
-  { key: "to", label: "To", prefix: "To:", placeholder: "Mia" },
-  { key: "from", label: "From", prefix: "From:", placeholder: "Aunt Lexi" },
+  { key: "to", label: "To", prefix: "To:", placeholder: "Type a name (e.g. Mia)" },
+  { key: "from", label: "From", prefix: "From:", placeholder: "Type a name (e.g. Aunt Lexi)" },
 ];
 
 export const PRINTABLES: Printable[] = [
@@ -284,7 +284,7 @@ export const PRINTABLES: Printable[] = [
     title: "Happy Thanksgiving banner",
     // Owner 2026-11-21 (relayed by the lead): Walgreens posters come 11x14, 12x18, 16x20, 20x30 and 24x36 from $12.99
     // with same-day pickup, and no 12 x 24, so the old "a 12 x 24 in print fits it" was wrong.
-    blurb: "Print it as a 12x18 poster at Walgreens, from about $13, same-day pickup.",
+    blurb: "Free download, no sign-up. For a 12x18 poster, download the 12x18 file, then upload it at Walgreens Photo (about $13, same-day pickup).",
     // Owner 2026-11-21: "add this to the free printables, it's a banner they can print at walgreens" (her Canva design).
     // Owner 2026-11-29 11:35 PM ("Thanksgiving banner ... over. Remove that."): off; the files stay for next year.
     ready: false,
@@ -294,10 +294,10 @@ export const PRINTABLES: Printable[] = [
     // Walgreens poster does not crop it; the original 2:1 file stays. Its button names the size, not "Poster size":
     // copy never says "poster" (src/test/roleNeutralCopy.test.ts reads it as the job role).
     files: [
-      { label: "12x18 print", href: "/printables/thanksgiving-banner/happy-thanksgiving-banner-12x18.jpg" },
-      { label: "Wide banner", href: "/printables/thanksgiving-banner/happy-thanksgiving-banner.jpg" },
+      { label: "Download 12x18 (JPG)", href: "/printables/thanksgiving-banner/happy-thanksgiving-banner-12x18.jpg" },
+      { label: "Download wide (JPG)", href: "/printables/thanksgiving-banner/happy-thanksgiving-banner.jpg" },
     ],
-    printAt: { href: "https://photo.walgreens.com/store/posters", label: "Print at Walgreens" },
+    printAt: { href: "https://photo.walgreens.com/store/posters", label: "Order a print at Walgreens" },
     guides: [],
   },
   {
@@ -305,14 +305,14 @@ export const PRINTABLES: Printable[] = [
     id: "merry-christmas-red-stripe",
     section: "banners",
     title: "Merry Christmas (red stripe)",
-    blurb: "Print it as a 12x18 poster at Walgreens, from about $13, same-day pickup.",
+    blurb: "Free download, no sign-up. For a 12x18 poster, download the 12x18 file, then upload it at Walgreens Photo (about $13, same-day pickup).",
     ready: true,
     preview: "/printables/merry-christmas-red-stripe/preview.webp",
     files: [
-      { label: "12x18 print", href: "/printables/merry-christmas-red-stripe/merry-christmas-red-stripe-banner-12x18.jpg" },
-      { label: "Wide banner", href: "/printables/merry-christmas-red-stripe/merry-christmas-red-stripe-banner.jpg" },
+      { label: "Download 12x18 (JPG)", href: "/printables/merry-christmas-red-stripe/merry-christmas-red-stripe-banner-12x18.jpg" },
+      { label: "Download wide (JPG)", href: "/printables/merry-christmas-red-stripe/merry-christmas-red-stripe-banner.jpg" },
     ],
-    printAt: { href: "https://photo.walgreens.com/store/posters", label: "Print at Walgreens" },
+    printAt: { href: "https://photo.walgreens.com/store/posters", label: "Order a print at Walgreens" },
     guides: [],
   },
   {
@@ -320,15 +320,15 @@ export const PRINTABLES: Printable[] = [
     id: "merry-christmas-green-stripe",
     section: "banners",
     title: "Merry Christmas (green stripe)",
-    blurb: "Print it as a 12x18 poster at Walgreens, from about $13, same-day pickup.",
+    blurb: "Free download, no sign-up. For a 12x18 poster, download the 12x18 file, then upload it at Walgreens Photo (about $13, same-day pickup).",
     // Owner 2026-11-22: her Canva banners, newest first after Thanksgiving (scripts/printables-banner-add.py makes the files).
     ready: true,
     preview: "/printables/merry-christmas-green-stripe/preview.webp",
     files: [
-      { label: "12x18 print", href: "/printables/merry-christmas-green-stripe/merry-christmas-green-stripe-banner-12x18.jpg" },
-      { label: "Wide banner", href: "/printables/merry-christmas-green-stripe/merry-christmas-green-stripe-banner.jpg" },
+      { label: "Download 12x18 (JPG)", href: "/printables/merry-christmas-green-stripe/merry-christmas-green-stripe-banner-12x18.jpg" },
+      { label: "Download wide (JPG)", href: "/printables/merry-christmas-green-stripe/merry-christmas-green-stripe-banner.jpg" },
     ],
-    printAt: { href: "https://photo.walgreens.com/store/posters", label: "Print at Walgreens" },
+    printAt: { href: "https://photo.walgreens.com/store/posters", label: "Order a print at Walgreens" },
     guides: [],
   },
   {
@@ -336,15 +336,15 @@ export const PRINTABLES: Printable[] = [
     id: "merry-christmas-plaid",
     section: "banners",
     title: "Merry Christmas (plaid)",
-    blurb: "Print it as a 12x18 poster at Walgreens, from about $13, same-day pickup.",
+    blurb: "Free download, no sign-up. For a 12x18 poster, download the 12x18 file, then upload it at Walgreens Photo (about $13, same-day pickup).",
     // Owner 2026-11-22: her Canva banners, newest first after Thanksgiving (scripts/printables-banner-add.py makes the files).
     ready: true,
     preview: "/printables/merry-christmas-plaid/preview.webp",
     files: [
-      { label: "12x18 print", href: "/printables/merry-christmas-plaid/merry-christmas-plaid-banner-12x18.jpg" },
-      { label: "Wide banner", href: "/printables/merry-christmas-plaid/merry-christmas-plaid-banner.jpg" },
+      { label: "Download 12x18 (JPG)", href: "/printables/merry-christmas-plaid/merry-christmas-plaid-banner-12x18.jpg" },
+      { label: "Download wide (JPG)", href: "/printables/merry-christmas-plaid/merry-christmas-plaid-banner.jpg" },
     ],
-    printAt: { href: "https://photo.walgreens.com/store/posters", label: "Print at Walgreens" },
+    printAt: { href: "https://photo.walgreens.com/store/posters", label: "Order a print at Walgreens" },
     guides: [],
   },
   {
@@ -581,6 +581,8 @@ export const PRINTABLES_WORDS = {
   make: "Make yours",
   making: "Making",
   moreTitle: "More free printables",
+  /** FTU-1032: the busy words on the download link while its file comes down. */
+  downloading: "Downloading\u2026",
   /** Section headings on the page (owner 2026-11-21). */
   sectionTags: "Gift tags",
   // Each kind's own page (owner 2026-11-21: "coloring book and banner should have their own page").
@@ -616,4 +618,8 @@ export const PRINTABLES_WORDS = {
   loading: "Loading the maker…",
   free: "Free",
   site: "louisianahelpr.com",
+  // V-535 (audit 12-3): the boxes are hints, blank prints a line to write on, and the preview shows the name style.
+  blankHint: "Leave blank to write names by hand.",
+  sampleName: "Name",
+  sampleNote: "Sample name shown so you can see the style. Blank boxes print blank.",
 } as const;

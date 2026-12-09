@@ -127,14 +127,14 @@ describe("PaymentSuccess", () => {
 
     it("does NOT claim the payment was authorized or is held", async () => {
       renderAt();
-      await screen.findByText(/we couldn't confirm your payment/i);
+      await screen.findByText(/double-checking your payment/i);
       expectNoSuccessClaim();
     });
 
     it("says plainly that it could not confirm, without claiming money was or wasn't taken", async () => {
       renderAt();
       const heading = await screen.findByRole("heading", { level: 1 });
-      expect(heading).toHaveTextContent(/couldn't confirm your payment/i);
+      expect(heading).toHaveTextContent(/double-checking your payment/i);
       // Honest about uncertainty in BOTH directions.
       expect(screen.getByText(/can't tell you either way/i)).toBeInTheDocument();
       expect(screen.getByText(/does not mean it failed/i)).toBeInTheDocument();
@@ -142,7 +142,7 @@ describe("PaymentSuccess", () => {
 
     it("tells the user what to do next and gives a way out", async () => {
       renderAt();
-      await screen.findByText(/we couldn't confirm your payment/i);
+      await screen.findByText(/double-checking your payment/i);
       expect(screen.getByRole("button", { name: /see your posted jobs/i })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /contact support/i })).toBeInTheDocument();
@@ -151,7 +151,7 @@ describe("PaymentSuccess", () => {
 
     it("does not offer Share / Post another for a job it can't confirm is funded", async () => {
       renderAt();
-      await screen.findByText(/we couldn't confirm your payment/i);
+      await screen.findByText(/double-checking your payment/i);
       expect(screen.queryByRole("button", { name: /^share job$/i })).toBeNull();
       expect(screen.queryByRole("button", { name: /post another/i })).toBeNull();
     });
@@ -218,7 +218,7 @@ describe("PaymentSuccess", () => {
         await vi.advanceTimersByTimeAsync(8_000);
       });
       await waitFor(() => {
-        expect(screen.getByText(/we couldn't confirm your payment/i)).toBeInTheDocument();
+        expect(screen.getByText(/double-checking your payment/i)).toBeInTheDocument();
       });
       expectNoSuccessClaim();
       expect(screen.getByText(/hasn't been confirmed on our side yet/i)).toBeInTheDocument();
@@ -237,7 +237,7 @@ describe("PaymentSuccess", () => {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(8_000);
       });
-      await waitFor(() => expect(screen.getByText(/we couldn't confirm your payment/i)).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText(/double-checking your payment/i)).toBeInTheDocument());
       expectNoSuccessClaim();
       expect(screen.getByText(/couldn't confirm this job on your account yet/i)).toBeInTheDocument();
       expect(screen.getByText(/does not mean your payment failed/i)).toBeInTheDocument();
@@ -255,7 +255,7 @@ describe("PaymentSuccess", () => {
       });
       await waitFor(() => {
         expect(maybeSingle.mock.calls.length).toBeGreaterThan(1);
-        expect(screen.queryByText(/we couldn't confirm your payment/i)).toBeNull();
+        expect(screen.queryByText(/double-checking your payment/i)).toBeNull();
       });
       expect(screen.queryByText(/couldn't confirm this job on your account/i)).toBeNull();
     });
@@ -264,20 +264,21 @@ describe("PaymentSuccess", () => {
   describe("no job reference at all", () => {
     it("admits it cannot confirm rather than defaulting to success", async () => {
       renderAt("");
-      await screen.findByText(/we couldn't confirm your payment/i);
+      await screen.findByText(/double-checking your payment/i);
       expectNoSuccessClaim();
-      expect(screen.getByText(/don't have a reference for this payment/i)).toBeInTheDocument();
+      expect(screen.getByText(/may have gone through/i)).toBeInTheDocument();
       // Nothing to re-check, so no dead Try again button.
       expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
-      expect(screen.getByRole("button", { name: /see your posted jobs/i })).toBeInTheDocument();
+      // V-293 (fix queue 12-03 Q3-20): plain words for which payment each button checks.
+      expect(screen.getByRole("button", { name: "A job I posted" })).toBeInTheDocument();
     });
 
     // F141 (owner UI audit 11-09): Declutter uses checkout too, so a page with no job reference offers both lists.
     // @mutate src/pages/post-job/PaymentSuccess.tsx |               {!resolvedJobId && (\n                <Button\n                  type="button"\n                  variant="outline"\n                  data-testid="payment-success-declutter-orders" |               {false && (\n                <Button\n                  type="button"\n                  variant="outline"\n                  data-testid="payment-success-declutter-orders"
-    it("offers 'See your Declutter orders' beside 'See your posted jobs', and it opens Buying", async () => {
+    it("offers 'Something I bought (Declutter)' beside 'A job I posted', and it opens Buying", async () => {
       renderAt("");
-      await screen.findByText(/we couldn't confirm your payment/i);
-      fireEvent.click(screen.getByRole("button", { name: "See your Declutter orders" }));
+      await screen.findByText(/double-checking your payment/i);
+      fireEvent.click(screen.getByRole("button", { name: "Something I bought (Declutter)" }));
       expect(navigateMock).toHaveBeenCalledWith("/declutter?tab=buying");
     });
   });
@@ -285,9 +286,9 @@ describe("PaymentSuccess", () => {
   describe("a malformed job_id (Q305)", () => {
     it("never reaches Postgres and lands on the no-reference state", async () => {
       renderAt("?job_id=e2e-stub");
-      await screen.findByText(/we couldn't confirm your payment/i);
+      await screen.findByText(/double-checking your payment/i);
       expectNoSuccessClaim();
-      expect(screen.getByText(/don't have a reference for this payment/i)).toBeInTheDocument();
+      expect(screen.getByText(/may have gone through/i)).toBeInTheDocument();
       expect(maybeSingle).not.toHaveBeenCalled();
     });
   });
@@ -464,7 +465,7 @@ describe("PaymentSuccess", () => {
         await vi.advanceTimersByTimeAsync(8_000);
       });
       await waitFor(() => {
-        expect(screen.getByText(/we couldn't confirm your payment/i)).toBeInTheDocument();
+        expect(screen.getByText(/double-checking your payment/i)).toBeInTheDocument();
       });
       expectNoSuccessClaim();
       view.unmount();
@@ -541,4 +542,4 @@ describe("PaymentSuccess follows the job's stage (Q1788)", () => {
 // @mutate src/pages/post-job/PaymentSuccess.tsx |           if (status === "payout_pending") setPayingOut(true); |
 // @mutate src/pages/post-job/PaymentSuccess.tsx | const HELD_STATUSES = new Set(["escrow", "payout_pending", "released"]); | const HELD_STATUSES = new Set(["escrow", "payout_pending", "released", "unpaid", "refunded"]);
 // @mutate src/components/postjob/PaymentLifecycleSteps.tsx |   const at = Math.min(3, Math.max(0, current)); |   const at = 0;
-// @mutate src/pages/post-job/PaymentSuccess.tsx |                 {lifecycleStep === 0 ? "View applicants" : "View job"} |                 View applicants
+// @mutate src/pages/post-job/PaymentSuccess.tsx |                 {lifecycleStep === 0 ? (applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants") : "View job"} |                 View applicants

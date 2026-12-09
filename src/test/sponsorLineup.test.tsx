@@ -169,8 +169,8 @@ describe("the final lineup", () => {
     onTestFinished(() => { vi.useRealTimers(); });
     render(<ClaimSection state={NO_DB} greetingBrand={null} refCode={null} onSubmit={async () => ({ ok: false, kind: "error" })} />);
     const day4 = screen.getByRole("button", { name: /^December 4,/ });
-    expect(day4.textContent).toContain("8 brands joined");
-    expect(screen.getByRole("button", { name: /^December 17,/ }).textContent).toContain("8 brands joined");
+    expect(day4.textContent).toContain("8 brands");
+    expect(screen.getByRole("button", { name: /^December 17,/ }).textContent).toContain("8 brands");
   });
 
   it("#81: a day tile counts each brand once, even when it gives more than one prize that day", () => {

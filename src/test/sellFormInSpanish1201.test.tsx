@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/declutterUi.tsx | <label htmlFor={id} className="min-h-11 flex-1">{t("decl.taxFree.tick")}</label> | <label htmlFor={id} className="min-h-11 flex-1">All of this is true</label>
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx | {free ? t("sf.tipFree") : t("sf.tipSell")} | {free ? "Good photos" : "Photos that sell"}
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx | : t("sf.addPhotosTile")} | : "Add photos"}
- * @mutate src/components/declutter/SellItForMe.tsx | <span className="block text-xs text-muted-foreground">{t("sf.sifm.sub")}</span> | <span className="block text-xs text-muted-foreground">Too busy? Get help photographing and listing your stuff</span>
+ * @mutate src/components/declutter/SellItForMe.tsx | <span className="block text-xs text-muted-foreground">{t("sf.sifm.sub")}</span> | <span className="block text-xs text-muted-foreground">A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.</span>
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
@@ -53,8 +53,8 @@ const ENGLISH = [
   "Good photos",
   "Daylight, a plain background",
   "Add photos",
-  "Sell it for me",
-  "Too busy? Get help",
+  "Have a Helpr list it",
+  "A local Helpr comes over and helps take the photos",
 ];
 
 describe("the sell form's photo tile, tip, Sell it for me and tax promises follow the member's language (audit 12-1 #5)", () => {
@@ -64,7 +64,7 @@ describe("the sell form's photo tile, tip, Sell it for me and tax promises follo
   });
 
   it("every new word has its Spanish twin, and es.ts carries it", () => {
-    const sf = (Object.keys(enSellForm) as (keyof typeof enSellForm)[]).filter((k) => /^sf\.(addPhotosTile|addingN|photoCount|dragReorder|coverPicked|undo|tip|sifm\.)/.test(k));
+    const sf = (Object.keys(enSellForm) as (keyof typeof enSellForm)[]).filter((k) => /^sf\.(addPhotosTile|addingN|photoCount|dragReorder|coverPicked|undo|tip|sifm\.|hl\.)/.test(k));
     const dt = (Object.keys(enDeclutter) as (keyof typeof enDeclutter)[]).filter((k) => /^decl\.tax(Free)?\./.test(k));
     expect(sf.length).toBeGreaterThan(15);
     expect(dt.length).toBe(10);
@@ -92,7 +92,7 @@ describe("the sell form's photo tile, tip, Sell it for me and tax promises follo
     const { container } = show();
     const text = container.textContent ?? "";
     for (const w of ENGLISH) expect(text, w).not.toContain(w);
-    for (const w of ["Compré este artículo", "Todo esto es cierto para lo que estoy anunciando", "Esto es mío.", "Fotos que venden", "Buenas fotos", "Agregar fotos", "Véndalo por mí"]) {
+    for (const w of ["Compré este artículo", "Todo esto es cierto para lo que estoy anunciando", "Esto es mío.", "Fotos que venden", "Buenas fotos", "Agregar fotos", "Que un Helpr lo publique"]) {
       expect(text, w).toContain(w);
     }
   });

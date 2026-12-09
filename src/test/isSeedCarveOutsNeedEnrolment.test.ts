@@ -204,6 +204,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   helpr_task_sweep: "alerts", // 20261031014011: a test task or member never gets the still-not-delivered nudge
   helpr_task_cant_finish: "alerts", // 20261031231150 (BUY-36): a test task's or member's report reaches no admin; the report itself still works
   helpr_task_seller_return_answer: "alerts", // 20261031231150 (BUY-36): a test seller's "it didn't come back" reaches no admin; the problem still opens
+  helpr_task_view: "hides", // DEC-207 (20261209170000): the Helpr's "deliveries done" count on the task card leaves out seed tasks and test customers; display only, no money
   declutter_price_nudge_sweep: "alerts", // 20261030141656: a test listing or seller never gets the nudge
   declutter_item_demand: "hides", // 20261120012729 (Declutter top 5 #3): a test listing shows no demand to a member while test data is hidden, and test accounts' offers and views are never counted; display only
   declutter_send_saver_offer: "hides", // 20261120010630 (Declutter top 5 #1): a test listing's or test seller's offer reaches only test savers; no money moves here

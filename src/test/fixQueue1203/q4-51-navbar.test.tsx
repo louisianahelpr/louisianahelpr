@@ -2,7 +2,7 @@
  * Fix queue 1203, Q4-51 FTU-0146: the web header's Log in and Join come back to the job or item the guest was reading
  * (a returning member who logged in from the header landed on /home and lost it). Other pages keep the plain links.
  *
- * @mutate src/components/Navbar.tsx |                 to={guestBack ? loginUrlFor(guestBack) : "/login"} |                 to="/login"
+ * @mutate src/components/Navbar.tsx |                 to={loginUrlFor(guestBack)} |                 to="/login"
  * @mutate src/components/Navbar.tsx |                 to={guestBack ? signupUrlFor(guestBack) : "/signup"} |                 to="/signup"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

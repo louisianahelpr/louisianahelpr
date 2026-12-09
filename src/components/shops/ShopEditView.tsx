@@ -31,15 +31,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { PARISHES, parishByName, parishForCity } from "@/lib/parishes";
+import { parishByName, parishForTown } from "@/lib/parishes";
 import {
   addShopPhoto,
-  closeMyShop,
   fetchMyShopId,
   fetchShop,
   removeShopPhoto,
@@ -66,10 +64,12 @@ import "@/lib/i18n/enShopEdit";
 import ShopPermitSection from "./ShopPermitSection";
 import ShopOpenIntro from "./ShopOpenIntro";
 import ShopEditPhotos from "./ShopEditPhotos";
+import ShopCloseCard from "./ShopCloseCard";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { EMPTY, EMPTY_HOURS, FIELD_ORDER, FieldError, type FieldErrors, type FieldKey, fieldOfError, focusField, type Form, invalidProps, ShopSosStatus, validate } from "./shopEditForm";
 import { linkBoxesFromShop, linkErrorOf, linksOnlyChange, saveLinksIfChanged, withSavedLinks } from "./shopEditForm";
 import { ShopSocialPagesFields } from "./ShopSocialPagesFields";
+import { ShopParishesField } from "./ShopParishesField";
 import { OptionalMark } from "./OptionalMark";
 
 /**
@@ -106,6 +106,10 @@ export default function ShopEditView() {
   // The shop page's "Add an item" (an owner's empty shop) opens the item editor here.
   const location = useLocation();
   const startAdding = location.hash === "#add-item";
+  // SHO-127 (fix queue 12-03 Q4-75): a row's Edit is its own screen too, /shops/mine#edit-item=<id>.
+  const editHash = /^#edit-item=(.+)$/.exec(location.hash);
+  const startEditing = editHash ? decodeURIComponent(editHash[1]) : null;
+  const itemScreen = startAdding || !!startEditing;
   const qc = useQueryClient();
   const { user, profile } = useCurrentUser();
   const categories = useShopCategories();
@@ -144,13 +148,11 @@ export default function ShopEditView() {
   // SHO-046: so does every other way out (useLeaveGuard): where it was going (null = back), and once Leave is chosen.
   const [leaveTo, setLeaveTo] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
-  const leave = () => (hasInAppHistory(location.key) ? navigate(-1) : navigate(startAdding ? "/shops/mine" : "/shops"));
-  const [confirmClose, setConfirmClose] = useState(false);
+  const leave = () => (hasInAppHistory(location.key) ? navigate(-1) : navigate(itemScreen ? "/shops/mine" : "/shops"));
   // Shops audit 11-10 F4: "Add an item" is its own screen; the item section names it ("Add an item", then "Edit item").
   const [itemTitle, setItemTitle] = useState<string | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [showAllParishes, setShowAllParishes] = useState(false);
   // F6: the optional business number waits behind one tap unless the shop already has one.
   const [showSos, setShowSos] = useState(false);
   // A new shop's parish follows its town (or the member's own parish) until the owner picks parishes themselves (F6).
@@ -165,7 +167,7 @@ export default function ShopEditView() {
   useWarnBeforeUnload(anyUnsaved);
   const askToLeave = useCallback((to: string | null) => { setLeaveTo(to); setConfirmLeave(true); }, []);
   // On the add-item screen what dirtySections holds is the item being typed (ShopItemEditor), guarded on its own entry.
-  const itemUnsaved = startAdding && dirtySections.length > 0;
+  const itemUnsaved = itemScreen && dirtySections.length > 0;
   useLeaveGuard(anyUnsaved && !confirmLeave && !leaving, askToLeave, itemUnsaved);
   // "Leave" to another part of this same page (#add-item) keeps the page, and the shop form, mounted: guard it again.
   useEffect(() => { if (location.pathname === "/shops/mine") setLeaving(false); }, [location.key, location.pathname]);
@@ -176,7 +178,8 @@ export default function ShopEditView() {
   useEffect(() => { if (sectionsGone) setDirtySections([]); }, [sectionsGone]);
   useEffect(() => {
     if (myId.data || myId.isLoading || parishesTouched) return;
-    const fromTown = parishForCity(form.areaLabel)?.name ?? null;
+    // SHO-057: parishForTown, so New Orleans, Baton Rouge and Metairie (listed under more than one parish) pick theirs.
+    const fromTown = parishForTown(form.areaLabel)?.name ?? null;
     const pick = fromTown ?? homeParish;
     setForm((f) => (pick && !(f.parishes.length === 1 && f.parishes[0] === pick) ? { ...f, parishes: [pick] } : f));
   }, [form.areaLabel, homeParish, myId.data, myId.isLoading, parishesTouched]);
@@ -332,16 +335,6 @@ export default function ShopEditView() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["shops", "page", myId.data] }),
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
-  const close = useMutation({
-    mutationFn: closeMyShop,
-    onSuccess: () => {
-      setConfirmClose(false);
-      toast.success(t("sed.closed"));
-      void qc.invalidateQueries({ queryKey: ["shops"] });
-      navigate("/shops");
-    },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
-  });
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -360,8 +353,11 @@ export default function ShopEditView() {
   const busy = photo.isPending || unphoto.isPending;
 
   const formEl = (
-  <form className={`space-y-5 pb-8 ${SHOP_FORM_MEASURE}`} onSubmit={onSubmit} noValidate>
+  // SHO-059: an existing shop's form is the "Shop details" card, like the parts below it that save on their own.
+  <form className={`space-y-5 ${myId.data ? "mb-6 rounded-2xl border border-border bg-card p-4" : "pb-8"} ${SHOP_FORM_MEASURE}`} onSubmit={onSubmit} noValidate
+    aria-labelledby={myId.data ? "shop-details-head" : undefined}>
     <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />
+    {myId.data && <h2 id="shop-details-head" className="text-base font-semibold">{t("sed.detailsTitle")}</h2>}
     {!myId.data && (
       <ShopOpenIntro />
     )}
@@ -382,7 +378,7 @@ export default function ShopEditView() {
       <Label htmlFor="shop-about">{t("sed.about")} <OptionalMark /></Label>
       <Textarea id="shop-about" value={form.about} maxLength={2000} rows={5} placeholder={t("sed.aboutPlaceholder")} onChange={(e) => set("about", e.target.value)} {...invalidProps("about", errors)} />
       <FieldError field="about" errors={errors} />
-      <p className="text-ds-11 text-muted-foreground">{t("sed.aboutHint")}</p>
+      <p className="text-ds-11 text-muted-foreground">{t("sed.aboutRules")}</p>
     </div>
     <ShopSocialPagesFields values={form} errors={errors} onChange={set} lockedNote={hidden ? t("shb.edit.lockedHidden") : null} />
     <div className="space-y-1.5">
@@ -394,44 +390,7 @@ export default function ShopEditView() {
     </div>
     <ShopOffersFields form={form} set={set} errors={errors} savedSelling={!!(myId.data && shop.data?.offers_selling)}
       liveItems={liveItems} needsSetup={shop.data?.takes_custom === false} />
-    <fieldset id="shop-parishes" tabIndex={-1} className="space-y-2" {...invalidProps("parishes", errors)}>
-      <legend className="text-ds-13 font-medium">{t("sed.parishes")} <OptionalMark /></legend>
-      {form.parishes.length > 0 ? (
-        <ul className="flex flex-wrap gap-2" aria-label={t("sed.parishesPicked")}>
-          {form.parishes.map((name) => (
-            <li key={name} className="inline-flex items-center gap-1 rounded-full border border-border bg-card pl-3 text-ds-13">
-              {name}
-              <button type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground"
-                aria-label={t("sed.parishRemove", { name })} onClick={() => set("parishes", form.parishes.filter((x) => x !== name))}>×</button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-ds-13 text-muted-foreground">{t("sed.parishesNone")}</p>
-      )}
-      <Button type="button" variant="outline" size="sm" aria-expanded={showAllParishes} onClick={() => setShowAllParishes((v) => !v)}>
-        {showAllParishes ? t("sed.parishesDone") : t("sed.parishesAdd")}
-      </Button>
-      <FieldError field="parishes" errors={errors} />
-      {showAllParishes && (
-      <div className="max-h-48 overflow-y-auto rounded-xl border border-border p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
-        {[...PARISHES].sort((a, b) => a.name.localeCompare(b.name)).map((p) => {
-          const id = `parish-${p.slug}`;
-          const on = form.parishes.includes(p.name);
-          return (
-            <div key={p.slug} className="flex items-center gap-2 min-w-0">
-              <Checkbox
-                id={id}
-                checked={on}
-                onCheckedChange={(v) => set("parishes", v === true ? [...form.parishes, p.name] : form.parishes.filter((x) => x !== p.name))}
-              />
-              <Label htmlFor={id} className="block min-h-11 min-w-0 flex-1 truncate py-3 font-normal">{p.name}</Label>
-            </div>
-          );
-        })}
-      </div>
-      )}
-    </fieldset>
+    <ShopParishesField parishes={form.parishes} errors={errors} onChange={(next) => set("parishes", next)} />
     <ShopHoursFields hours={form.hours} isNew={!myId.data} storefront={form.storefront} errors={errors} onChange={(h) => set("hours", h)} />
     {showSos || form.sosNumber.trim() !== "" ? (
       <div className="space-y-1.5">
@@ -449,12 +408,9 @@ export default function ShopEditView() {
         <p className="text-ds-11 text-muted-foreground">{t("sed.sosHelp")}</p>
       </div>
     )}
-    {myId.data && (
-      <ShopEditPhotos photos={photos} busy={busy} lockedNote={lockedNote} removeLocked={hidden} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
-    )}
     {/* SHO-048: nothing changed since the last save, so there is nothing to send. SHO-041: Shops paused for the member. */}
     <Button type="submit" className="btn-grad-primary w-full" disabled={save.isPending || paused || (!!myId.data && !mainDirty)}>
-      {save.isPending ? t("sed.saving") : myId.data ? t("sed.save") : t("sed.open")}
+      {save.isPending ? t("sed.saving") : myId.data ? t("sed.saveDetails") : t("sed.open")}
     </Button>
     {!myId.data && !paused && <p className="text-ds-11 text-muted-foreground" data-testid="shop-open-next">{t("sed.openNext")}</p>}
     {paused && <p className="text-ds-13 text-muted-foreground" data-testid="shop-save-paused">{t(myId.data ? "shb.edit.pausedSave" : "shb.edit.pausedOpen")}</p>}
@@ -464,18 +420,6 @@ export default function ShopEditView() {
         {t("sed.stillUnsaved", { parts: stillUnsaved.join(", ") })}
       </p>
     )}
-    {myId.data && (
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full"
-        disabled={close.isPending || hidden}
-        onClick={() => setConfirmClose(true)}
-      >
-        {t("sed.close")}
-      </Button>
-    )}
-    {myId.data && hidden && <p className="text-ds-11 text-muted-foreground">{t("shb.edit.lockedHidden")}</p>}
   </form>
   );
 
@@ -493,6 +437,43 @@ export default function ShopEditView() {
       secondaryLabel={t("sed.keepEditing")}
     />
   );
+
+  // SHO-128: the item screens need only the shop id, so they skip the page's loading gate (categories, the shop page,
+  // custom orders) and, while the id loads, show an editor-shaped placeholder under their own title.
+  const itemScreenTitle = itemTitle ?? (startEditing ? t("sed.it.editTitle") : t("sed.it.add"));
+  if (itemScreen && (myId.isLoading || (myId.data && !user?.id))) {
+    return (
+      <AppPage title={itemScreenTitle} backTo="/shops/mine">
+        <div className={`w-full space-y-3 ${SHOP_FORM_MEASURE}`} role="status" aria-label={t("sed.it.editScreenLoading")} data-testid="shop-item-screen-skeleton">
+          <div className="flex gap-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 w-24 rounded-xl" />)}</div>
+          <Skeleton className="h-11 w-full rounded-md" />
+          <Skeleton className="h-11 w-full rounded-md" />
+          <Skeleton className="h-11 w-full rounded-md" />
+        </div>
+      </AppPage>
+    );
+  }
+  if (itemScreen && myId.data && user?.id) {
+    return (
+      <AppPage title={itemScreenTitle} backTo="/shops/mine" onBack={itemUnsaved ? () => askToLeave("/shops/mine") : undefined}>
+        <UnsavedSectionsProvider onChange={onSectionsChange}>
+        {/* The item editor's fields carry the shop form's line measure (Q1958 pass: ~1540px wide at 1440). */}
+        <div className={`w-full ${SHOP_FORM_MEASURE}`}>
+          {!lockedNote ? (
+            <ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding={startAdding} startEditing={startEditing} onTitle={setItemTitle} onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })} />
+          ) : (
+            <div className="space-y-3 pb-8" data-testid="shop-add-item-locked">
+              <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />
+              <p className="text-ds-13 text-muted-foreground">{lockedNote}</p>
+            </div>
+          )}
+        </div>
+        </UnsavedSectionsProvider>
+        {leaveDialog}
+      </AppPage>
+    );
+  }
+
 
   if (myId.isLoading || categories.isLoading || (myId.data && (shop.isLoading || customMode.isLoading))) {
     // The page shell is returned here (not inside the skeleton) so the shell guard can see it.
@@ -521,62 +502,30 @@ export default function ShopEditView() {
   }
 
 
-  if (startAdding && myId.data && user?.id) {
-    return (
-      <AppPage title={itemTitle ?? t("sed.it.add")} backTo="/shops/mine" onBack={itemUnsaved ? () => askToLeave("/shops/mine") : undefined}>
-        <UnsavedSectionsProvider onChange={onSectionsChange}>
-        {/* The item editor's fields carry the shop form's line measure (Q1958 pass: ~1540px wide at 1440). */}
-        <div className={`w-full ${SHOP_FORM_MEASURE}`}>
-          {!lockedNote ? (
-            <ShopItemsSection shopId={myId.data} ownerId={user.id} startAdding onTitle={setItemTitle} onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })} />
-          ) : (
-            <div className="space-y-3 pb-8" data-testid="shop-add-item-locked">
-              <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />
-              <p className="text-ds-13 text-muted-foreground">{lockedNote}</p>
-            </div>
-          )}
-        </div>
-        </UnsavedSectionsProvider>
-        {leaveDialog}
-      </AppPage>
-    );
-  }
-
   return (
     <AppPage title={myId.data ? t("sed.title.edit") : t("sed.title.open")} backTo="/shops" onBack={() => (anyUnsaved ? askToLeave(null) : leave())}>
       <UnsavedSectionsProvider onChange={onSectionsChange}>
       {formEl}
+      {myId.data && (
+        <div className={`pb-6 ${SHOP_FORM_MEASURE}`}>
+          <ShopEditPhotos photos={photos} busy={busy} adding={photo.isPending} lockedNote={lockedNote} removeLocked={hidden} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
+        </div>
+      )}
       {/* The private pickup address (M1b part 2): saves on its own, needed before orders. */}
       {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection lockedNote={pausedNote} /></div>}
-      {/* Permit on file (Q1952): optional, saves on its own; an admin checks it. */}
-      {myId.data && user?.id && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPermitSection userId={user.id} lockedNote={pausedNote} /></div>}
       {/* FAQs (SH12): save on their own, like the pickup address. */}
       {myId.data && <div id="questions" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopFaqsEditor shopId={myId.data} lockedNote={lockedNote} /></div>}
+      {/* Permit on file (Q1952): optional, saves on its own; an admin checks it. */}
+      {myId.data && user?.id && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPermitSection userId={user.id} lockedNote={pausedNote} /></div>}
       {/* Items (slice 2): outside the shop form, each item saves on its own. */}
       {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} lockedNote={lockedNote} capLockedNote={pausedNote}
         // The shop form stays filled behind "Add an item"; the parts that save on their own do not, so those ask first.
-        onAdd={() => (dirtySections.length > 0 ? askToLeave("/shops/mine#add-item") : navigate("/shops/mine#add-item"))} />}
+        onAdd={() => (dirtySections.length > 0 ? askToLeave("/shops/mine#add-item") : navigate("/shops/mine#add-item"))}
+        onEdit={(id) => { const to = `/shops/mine#edit-item=${encodeURIComponent(id)}`; if (dirtySections.length > 0) askToLeave(to); else navigate(to); }} />}
       {myId.data && <ShopNotificationsRow className={`pb-6 ${SHOP_FORM_MEASURE}`} /> /* SHO-498 */}
+      {myId.data && <ShopCloseCard shopId={myId.data} hidden={hidden} className={`mb-8 ${SHOP_FORM_MEASURE}`} /> /* SHO-059: last */}
       </UnsavedSectionsProvider>
       {leaveDialog}
-      {/* The app's own confirm, never window.confirm (off-brand and
-          unreliable inside the iOS WebView; SecurityTab). */}
-      <BrandConfirmDialog
-        open={confirmClose}
-        onOpenChange={(next) => {
-          if (!close.isPending) setConfirmClose(next);
-        }}
-        title={t("sed.closeTitle")}
-        description={t("shb.edit.closeBody")}
-        primaryLabel={close.isPending ? t("sed.closing") : t("sed.close")}
-        primaryTone="sienna"
-        primaryDisabled={close.isPending}
-        onPrimary={(e) => {
-          e.preventDefault();
-          close.mutate();
-        }}
-        secondaryLabel={t("sed.keepShop")}
-      />
     </AppPage>
   );
 }

@@ -42,8 +42,8 @@ export function DropoffAddressField({ id, value, onTyped, onPicked, invalid, des
       <AddressAutocomplete
         id={id}
         value={value}
-        ariaLabel="Deliver to"
-        placeholder="Delivery address" // Area 05 #19 (11-18): the longer hint was cut off at 375
+        ariaLabel={wordInLang("ip.deliverTo", "Deliver to")}
+        placeholder={wordInLang("dck.addr.placeholder", "Delivery address")} // Area 05 #19 (11-18): the longer hint was cut off at 375
         className="w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm"
         plainWithoutMapKit
         keepListInView

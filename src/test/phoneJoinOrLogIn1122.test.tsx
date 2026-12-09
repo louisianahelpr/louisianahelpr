@@ -17,7 +17,7 @@
  *  - index.html's prerendered landing bar (B100 shell) carries the phone words, so the first paint matches.
  * Signed in, the bar draws none of it (unchanged). The fit at 320-639 is src/test/navGiftGuidesOnPhone1118.test.tsx's.
  *
- * @mutate src/components/Navbar.tsx | className="hidden md:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"\n            >\n              <Link\n                to="/login" | className="rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"\n            >\n              <Link\n                to="/login"
+ * @mutate src/components/Navbar.tsx | className="hidden md:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"\n            >\n              <Link\n                to={loginUrlFor(guestBack)} | className="rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"\n            >\n              <Link\n                to={loginUrlFor(guestBack)}
  * @mutate src/components/Navbar.tsx | <span className="md:hidden" data-nav-join="phone">{wordInLang("g.joinOrLogIn", "Join / Log in")}</span> | <span className="md:hidden" data-nav-join="phone">{wordInLang("g.joinFree", "Join free")}</span>
  * @mutate src/components/Navbar.tsx | <span className="hidden md:inline" data-nav-join="wide"> | <span data-nav-join="wide">
  * @mutate src/lib/i18n/es.ts |   "g.joinOrLogIn": "Entrar", |   "g.joinOrLogIn": "Únase / Iniciar sesión",

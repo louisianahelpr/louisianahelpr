@@ -158,6 +158,8 @@ export const enJobPoster = {
   // JOB-461 (Q4-72): the approve sheet says the 48-hour Helpr Guarantee still holds after approving.
   "jp.notDoneRightAria": "Not done right: ask your Helpr to come back and fix it",
   "jp.approveGuarantee": "Approved and then found a problem? You have 48 hours to tell us (Helpr Guarantee).",
+  // Q4-67 JOB-288: a dispute closed on a job the Helpr never marked done (nothing is released yet).
+  "jp.disputeClosedWaitsForDone": "Dispute closed. Your Helpr is paid once they mark the job done and you approve it.",
 } as const;
 
 addEnglish(enJobPoster);

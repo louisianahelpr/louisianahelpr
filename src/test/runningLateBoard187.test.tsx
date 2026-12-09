@@ -9,7 +9,12 @@ import { blankComments } from "./helpers/blankNonCode";
 
 const inserts: unknown[] = [];
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { from: () => ({ insert: (row: unknown) => { inserts.push(row); return { select: async () => ({ data: [{ id: "m1" }], error: null }) }; } }) },
+  // JOB-610 (Q4-61): the sheet calls helper_running_late first; before that RPC is deployed (PGRST202) it sends this
+  // same chat row itself, which is the path read here. The RPC path: src/test/fixQueue1203/q4-61.test.tsx.
+  supabase: {
+    rpc: async () => ({ data: null, error: { code: "PGRST202", message: "not found" } }),
+    from: () => ({ insert: (row: unknown) => { inserts.push(row); return { select: async () => ({ data: [{ id: "m1" }], error: null }) }; } }),
+  },
 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 

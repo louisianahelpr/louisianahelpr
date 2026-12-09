@@ -41,8 +41,11 @@ export function JobCardSkeleton({ badge = false }: { badge?: boolean } = {}) {
           )}
           <div className={JOB_ROW_BODY}>
             <div className={JOB_CARD_TITLE_ROW}>
-              {/* The title's own line box (text-headline-card, leading-tight, display bold). */}
-              <span className="text-headline-card flex-1 min-w-0 font-display font-bold leading-tight flex items-center">
+              {/* The title's own line box (text-headline-card, leading-tight, bold). No font-display: on a row it resolves
+                  to the body face anyway (index.css's .font-display:not(.landing-h1…) override), so the box is the same
+                  height, and in index.html's /jobs shell it inlined the unused Bodoni faces past the block's byte cap
+                  (inline-shell-css.mjs MAX_INLINE_BYTES; land #5223). */}
+              <span className="text-headline-card flex-1 min-w-0 font-bold leading-tight flex items-center">
                 <span className="invisible w-0">{ZW}</span>
                 <Skeleton className="h-4 w-[70%] rounded" style={{ background: "hsl(var(--olivewood) / 0.14)" }} />
               </span>

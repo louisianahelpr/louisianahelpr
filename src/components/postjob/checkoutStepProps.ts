@@ -39,6 +39,10 @@ export interface CheckoutStepProps {
   petNames?: string[];
   /** FTU-0296: a glance-card row's label opens its form screen (CheckoutStepView's step-bar pick). */
   onEditRow?: (screen: PostJobScreen) => void;
+  /** FTU-0275: a direct offer's Helpr (raw name; "" when the profile has none), or null when the post is open to all. */
+  offerToHelperName?: string | null;
+  /** FTU-0275: the offer's first-look window, in hours. */
+  offerResponseHours?: number;
   recurrenceInterval: string;
   recurrenceEndDate: string;
   recurrenceDays: number[];

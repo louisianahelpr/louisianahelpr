@@ -23,9 +23,9 @@ export function accountReopenedMessage(why: string, advice?: string): string {
  * card, bank, email or ID match, so lifting one means the match was wrong:
  * say so, and say sorry.
  */
-export const BAN_LIFT_FALSE_MATCH_WHY =
+const BAN_LIFT_FALSE_MATCH_WHY =
   'Your account was linked to another account by mistake, so our team lifted the ban'
-export const BAN_LIFT_SORRY = 'Sorry for the trouble.'
+const BAN_LIFT_SORRY = 'Sorry for the trouble.'
 
 /** Bell body for a lifted ban settlement review (the false-match case). */
 export function banLiftFalseMatchMessage(): string {

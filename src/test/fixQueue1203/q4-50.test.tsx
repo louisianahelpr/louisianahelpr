@@ -374,14 +374,14 @@ describe("Q4-50: holiday help page and the guides menu", () => {
     const themes = c.querySelectorAll("[data-gift-side-themes] a");
     expect(themes.length).toBe(KIDS_THEME_GUIDES_1124.length);
     expect(themes.length).toBeGreaterThan(3);
-    for (const a of themes) expect(a.querySelector(".gg-side-n"), a.getAttribute("data-gift-side")).not.toBeNull();
+    for (const a of themes) expect(a.querySelector(".gg-side-n"), a.getAttribute("data-gift-side") ?? undefined).not.toBeNull();
   });
 
   it("V-029: the fun tools' heading is a plain label, Fun extras (en + es)", () => {
     const c = menu(null);
     expect([...c.querySelectorAll(".gg-side-h")].map((h) => h.textContent)).toContain("Fun extras");
     expect(c.textContent).not.toContain("Make it fun");
-    expect(giftGuidesEs.menuTool("fun", FUN_WORDS.toolsTitle)).toBe("Extras divertidos");
+    expect(giftGuidesEs.menuTool?.("fun", FUN_WORDS.toolsTitle)).toBe("Extras divertidos");
   });
 
   it("FTU-1506: the guides menu's Louisiana group links the holiday help page, under Holiday Hub (en + es)", () => {

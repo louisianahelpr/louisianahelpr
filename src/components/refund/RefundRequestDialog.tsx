@@ -156,7 +156,7 @@ export function RefundRequestDialog({
           </div>
 
           <p className="font-sans text-ds-12 leading-relaxed text-muted-foreground">
-            {first} can agree, offer to come back and finish, or say no and let Helpr decide.
+            {first} can agree, offer to come back and finish, or say no and let our team decide.
             {scope === "all"
               ? ` If ${first} agrees, most of what you paid goes back to how you paid. Your receipt shows the exact amount.`
               : rushBackCents > 0

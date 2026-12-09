@@ -5,7 +5,7 @@
  *
  * @mutate supabase/functions/stripe-webhook/handlers/accountUpdated.ts | You can now get paid for jobs, Declutter sales and deliveries. | You can now receive payments for completed jobs.
  * @mutate supabase/functions/_shared/connectGateSync.ts | You can now get paid for jobs, Declutter sales and deliveries. | You can now receive payments for completed jobs.
- * @mutate src/components/PayoutSetupForm.tsx | when a job, a Declutter sale or a delivery is done. | when jobs are completed.
+ * @mutate src/components/PayoutSetupForm.tsx | Declutter sales and deliveries go there once they're done. | Pay goes there when jobs are completed.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -33,6 +33,8 @@ describe("AUD31-56: payout wording names everything the bank is paid for", () =>
     const words = SITES.slice(0, 2).map((f) => /"Your payout account is fully set up! ([^"]+)"/.exec(code(f))?.[1]);
     expect(words[0]).toBe("You can now get paid for jobs, Declutter sales and deliveries.");
     expect(words[1]).toBe(words[0]);
-    expect(code(SITES[2])).toContain("when a job, a Declutter sale or a delivery is done.");
+    // Q4-71 review (JOB-341): the card now says job pay and Declutter sales and deliveries in two plain sentences.
+    expect(code(SITES[2])).toContain("Job pay goes to your Stripe balance");
+    expect(code(SITES[2])).toContain("Declutter sales and deliveries go there once they're done.");
   });
 });

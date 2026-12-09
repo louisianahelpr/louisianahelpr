@@ -31,11 +31,12 @@
  * @mutate src/components/job-card/activityFilters.ts | if (j.status === "completed" && guaranteePosterMove(j, now.getTime())) return "needs_you"; | if (false) return "needs_you";
  * @mutate src/hooks/useActivityData.ts | const helprClaims = guaranteeClaimMap(cores?.helpr_guarantee_claims); | const helprClaims = guaranteeClaimMap(undefined);
  * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |   if (GUARANTEE_LINES.has(line.id)) return line.detail; | 
+ * @mutate src/components/guarantee/HelprGuaranteePanel.tsx |         void qc.invalidateQueries({ queryKey: queryKeys.activity.all }); | 
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -80,6 +81,8 @@ const { postedActivityBucket, appliedActivityBucket } = await import("@/componen
 const { derivePosterWait, posterStatusLine, helperStatusLine } = await import("@/components/job-card/jobStatusLine");
 const { fetchPostedActivity, fetchAppliedActivity } = await import("@/hooks/useActivityData");
 const { deriveNeedsYouTodos } = await import("@/pages/home/homeDashboard/needsYouTodos");
+const { HelprGuaranteePanel } = await import("@/components/guarantee/HelprGuaranteePanel");
+const { queryKeys } = await import("@/lib/queryKeys");
 const { en } = await import("@/lib/i18n/en");
 const { es } = await import("@/lib/i18n/es");
 
@@ -379,5 +382,19 @@ describe("Q3-27 JOB-457: a Helpr Guarantee request is somebody's move, on the ca
     expect(fn).toMatch(/'poster_guarantee_claims'[\s\S]*WHERE g\.poster_id = v_uid AND j\.customer_id = v_uid/);
     expect(fn).toMatch(/'helpr_guarantee_claims'[\s\S]*WHERE g\.helper_id = v_uid AND g\.status IN \('awaiting_helpr', 'fix_scheduled', 'fixed'\)/);
     expect(fn).toMatch(/OR j\.id IN \(SELECT g\.job_id FROM public\.job_guarantee_claims g WHERE g\.poster_id = v_uid AND g\.status = 'fixed'\)/);
+  });
+  it("JOB-457: the one who taps a Guarantee button sees Needs You, the card and Home refresh at once (no realtime wakes them)", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    qc.setQueryData(["guarantee", "job-g"], { id: "claim-g", job_id: "job-g", status: "fix_scheduled", fix_date: "2026-12-11",
+      helpr_answer_by: at(-1), poster_answer_by: null, note: "Streaks left", photo_paths: [], close_reason: null });
+    const invalidate = vi.spyOn(qc, "invalidateQueries").mockResolvedValue(undefined);
+    const job = { id: "job-g", customer_id: "poster-1", helper_id: "me", status: "completed", is_group_job: false } as unknown as Parameters<typeof HelprGuaranteePanel>[0]["job"];
+    render(<QueryClientProvider client={qc}><MemoryRouter><HelprGuaranteePanel job={job} userId="me" side="helpr" /></MemoryRouter></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "Mark fixed" }));
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.activity.all }));
+    expect(queryKeys.activity.all).toEqual(["activity"]);
+    // Home's badge read sits outside ["activity"]: it is refreshed too.
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["needs-you"] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["guarantee", "job-g"] });
   });
 });

@@ -28,6 +28,8 @@
  * @mutate src/components/job/JobFaceMeta.tsx | tinted className="mr-2.5" /> | tinted className="mr-2.5 min-w-[2.75rem]" />
  * @mutate src/components/job/JobFaceMeta.tsx | job-meta-row flex flex-nowrap items-center order-1 | job-meta-row flex flex-nowrap items-center
  * @mutate src/index.css | html.senior-mode [data-job-face-meta] {\n  max-height: none; | html.senior-mode [data-job-face-meta] {
+ * @mutate src/index.css | @supports not (max-height: 1lh) { | @supports not (max-height: 1.5em) {
+ * @mutate src/index.css |     max-height: 1.45em;\n | 
  * @mutate src/components/job-card/useManageDeepLink.ts |       else setParams(next, { state: { ...prev, [PANEL_BACK]: "tap" }, preventScrollReset: true }); |       else setParams(next, { replace: true, preventScrollReset: true });
  * @mutate src/components/job-card/useManageDeepLink.ts |       if (openJobId && was.url === openJobId && was.url !== inUrl) closeRef.current?.(null); |
  * @mutate src/components/job-card/useManageDeepLink.ts |     if (fromLink) panelOpenedByLink = target; |
@@ -241,6 +243,20 @@ describe("V-123: the card face's time is never clipped, and the town wins over t
     expect(rule![1]).toMatch(/flex-direction: row;/);
     expect(rule![1]).toMatch(/justify-content: flex-start;/);
     expect(css).toMatch(/html\.senior-mode \[data-job-face-meta\] > \[data-meta-cat\],\s*html\.senior-mode \[data-job-face-meta\] > \[data-meta-where\] \{ order: 0; \}/);
+  });
+
+  it("V-123 iOS 15 to 16.3 (no lh unit) still clip the row to one line", () => {
+    const css = blankComments(readFileSync(resolve(ROOT, "src/index.css"), "utf8"));
+    // The app's IPHONEOS_DEPLOYMENT_TARGET is 15.0; WebKit drops max-height: 1lh before 16.4, so the row needs a fallback.
+    const block = /@supports not \(max-height: 1lh\) \{\s*\[data-job-face-meta\] \{([^}]*)\}\s*\}/.exec(css);
+    expect(block, "the no-lh fallback for the face row").not.toBeNull();
+    // Its callers (MineJobFace, DealCard) use text-ds-12, line-height 1.45: the fallback pins that and clips at 1.45em.
+    expect(block![1]).toMatch(/line-height: 1\.45;/);
+    expect(block![1]).toMatch(/max-height: 1\.45em;/);
+    for (const f of ["src/components/job-card/MineJobFace.tsx", "src/components/messages/chatView/DealCard.tsx"]) {
+      expect(read(f), f).toMatch(/text-ds-12[^"]*" data-(?:mine-face|deal)-meta=""/);
+    }
+    expect(readFileSync(resolve(ROOT, "tailwind.config.ts"), "utf8")).toMatch(/"ds-12": \["11px", \{ lineHeight: "1\.45"/);
   });
 });
 

@@ -9,7 +9,7 @@
  */
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { endSentence } from "@/lib/endSentence";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -272,6 +272,11 @@ export function HelprGuaranteePanel({ job, userId, side }: { job: GuaranteeJob; 
   // A claim exists only on a finished one-Helpr job: nothing to read before that (the poster still sees the explainer).
   const enabled = !!side && job.status !== "open" && !job.is_group_job;
   const claim = useQuery({ queryKey: ["guarantee", job.id], queryFn: () => fetchGuaranteeClaim(job.id), enabled });
+  // JOB-457 (fix queue 12-03 Q3-27): Home's Guarantee to-do opens /jobs/:id#guarantee; once the request has loaded,
+  // bring this panel into view (JobPage's wrapper carries the id).
+  useEffect(() => {
+    if (claim.data && window.location.hash === "#guarantee") document.getElementById("guarantee")?.scrollIntoView({ block: "center" });
+  }, [claim.data]);
   if (side === "poster" && !job.is_group_job && !enabled) {
     // JA-28: an open job (posted, not yet worked) cannot use the guarantee: no explainer yet.
     if (!guaranteeExplainerApplies(job)) return null;

@@ -127,7 +127,7 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
     if (!detailsOk) {
       setDetailsFlagged(true);
       hapticError();
-      toast.error("Tell us what happened — an admin decides this from your words.");
+      toast.error("Tell us what happened. Our team decides from your words.");
       return;
     }
     hapticHeavy();
@@ -300,14 +300,15 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
     // flight: closing mid-upload hid whether the dispute was filed.
     <Dialog open={open} onOpenChange={(o) => { if (!o && !submitting) onClose(); }}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        <DialogHero title="Something's not right" />
+        {/* JOB-469: titled after the chip that opened it. "Something's not right" is the fix request's link, not this. */}
+        <DialogHero title={side === "helper" ? "Report a problem" : "Dispute this job"} />
         <div className="space-y-3.5">
           {/* Board 54. The lede says what filing does to the money, per side
               (the per-side detail is in the box below). */}
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
             {side === "helper"
               ? "Tell us what went wrong. Nothing moves while this is open."
-              : "Tell us what went wrong. What happens to the payment is below."}
+              : "Our team looks at what happened and decides who gets the money. Tell us what went wrong."}
           </p>
           {jobTitle && (
             <div className="rounded-2xl bg-card border border-border px-4 py-3">
@@ -351,10 +352,10 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
                   2026-10-21): red before anyone typed read as an error they
                   had not made. */}
               {detailsOk
-                ? "An admin reads this to decide."
+                ? "Our team reads this to decide."
                 : detailsFlagged
-                ? "Add a sentence or two. An admin decides from your words, so a reason on its own isn't enough."
-                : "An admin decides from your words, so add a sentence or two."}
+                ? "Add a sentence or two. Our team decides from your words, so a reason on its own isn't enough."
+                : "Our team decides from your words, so add a sentence or two."}
             </p>
           </div>
 
@@ -413,8 +414,8 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
               {side === "helper" ? (
                 <>
                   <li>Nothing moves while this is open — the payment is <strong className="not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>frozen for both of you</strong>.</li>
-                  <li>Filing does not speed your payout up. If nobody settles it by the deadline, Helpr support decides, and the payment stays on hold until then.</li>
-                  <li>If the person who posted this job escalates, an admin decides the outcome and nothing releases until they do.</li>
+                  <li>Filing does not speed your payout up. If nobody settles it by the deadline, our team decides, and the payment stays on hold until then.</li>
+                  <li>If the person who posted this job asks support to decide, our team decides and nothing releases until then.</li>
                   <li>Evidence (photos, messages) makes your case stronger.</li>
                   <li>False or frivolous disputes can lead to warnings or suspension.</li>
                   <li>3+ disputes in 30 days flags your account for review.</li>
@@ -422,7 +423,9 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
               ) : (
                 <>
                   <li>Payment <strong className="not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>stays on hold</strong> while this is open.</li>
-                  <li>If unresolved in 72 hours, Helpr support decides, and the payment stays on hold until then.</li>
+                  <li>If unresolved in 72 hours, our team decides, and the payment stays on hold until then.</li>
+                  {/* JOB-476: what can come back, before filing (refundAmount.ts keeps the card cost, owner 2026-10-14). */}
+                  <li>Our team can refund some or all of the job price. The card cost isn't refunded.</li>
                   <li>Evidence (photos, messages) makes your case stronger.</li>
                   <li>False or frivolous disputes can lead to warnings or suspension.</li>
                   <li>3+ disputes in 30 days flags your account for review.</li>

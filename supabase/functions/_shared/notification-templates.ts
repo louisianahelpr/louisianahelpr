@@ -189,8 +189,8 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
     sender: "helper",
     needs: ["dispute", "senderName"],
     build: (f) => !senderWithdrewDispute(f) ? null : ({
-      title: "Issue withdrawn",
-      message: `${sender(f, "Your Helpr")} withdrew the issue on "${jobTitle(f)}". The payment is back on its normal schedule. Next: nothing for you to do.`,
+      title: "Dispute withdrawn",
+      message: `${sender(f, "Your Helpr")} withdrew the dispute on "${jobTitle(f)}". The payment is back on its normal schedule. Next: nothing for you to do.`,
       type: "info",
       link: jobPage(f),
     }),
@@ -207,10 +207,10 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
       const awaitingAdmin = f.job.dispute_status === "escalated" || f.job.dispute_status === "under_review";
       const who = sender(f, "Your Helpr");
       return {
-        title: `${who} answered the issue`,
+        title: `${who} added their side of the dispute`,
         message: awaitingAdmin
-          ? `${who} added their side of the issue on "${jobTitle(f)}". Next: our team decides; nothing for you to do.`
-          : `${who} answered the issue on "${jobTitle(f)}". Next: read it, then mark it resolved or ask our team to step in.`,
+          ? `${who} added their side of the dispute on "${jobTitle(f)}". Next: our team decides; nothing for you to do.`
+          : `${who} added their side of the dispute on "${jobTitle(f)}". Next: read it, then mark it resolved or ask our team to step in.`,
         type: "info",
         link: jobPage(f),
       };
@@ -262,8 +262,8 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
     // above (payout_pending / released) is what makes "is on its way" true; no date is promised because the
     // payout's arrival date is the bank's, not a fact this function holds.
     build: (f) => !senderWithdrewDispute(f) || !RELEASED.has(f.job.payment_status ?? "") ? null : ({
-      title: "Issue resolved",
-      message: `${sender(f, "The person who posted this job")} marked the issue on "${jobTitle(f)}" resolved, and your pay is on its way to your payout account. Next: nothing for you to do; track it in Money.`,
+      title: "Dispute resolved",
+      message: `${sender(f, "The person who posted this job")} marked the dispute on "${jobTitle(f)}" resolved, and your pay is on its way to your payout account. Next: nothing for you to do; track it in Money.`,
       type: "payment",
       link: jobPage(f),
     }),

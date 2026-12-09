@@ -166,7 +166,7 @@ function PosterView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) 
   const [note, setNote] = useState("");
   const action = useGuaranteeAction(jobId);
   const fixed = useMutation(action(() => posterAnswerGuarantee(claim.id, true, null), "Thanks. It's all settled."));
-  const reject = useMutation(action(() => posterAnswerGuarantee(claim.id, false, note.trim()), "Sent. An admin will decide."));
+  const reject = useMutation(action(() => posterAnswerGuarantee(claim.id, false, note.trim()), "Sent. Our team will decide."));
   switch (claim.status) {
     case "awaiting_helpr":
       return <p className="text-ds-14">You asked for a fix. Your Helpr answers by {endSentence(when(claim.helpr_answer_by))}</p>;
@@ -181,7 +181,7 @@ function PosterView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) 
               <Label htmlFor="guarantee-reject">What's still not right?</Label>
               <Textarea id="guarantee-reject" value={note} maxLength={GUARANTEE_RULES.noteMax} onChange={(e) => setNote(e.target.value)} />
               <Button type="button" variant="primary" className="rounded-full" disabled={note.trim().length < GUARANTEE_RULES.noteMin || reject.isPending} onClick={() => reject.mutate()}>
-                {reject.isPending ? "Sending…" : "Send to an admin"}
+                {reject.isPending ? "Sending…" : "Send to our team"}
               </Button>
             </div>
           ) : (
@@ -198,7 +198,7 @@ function PosterView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) 
       );
     case "escalating":
     case "disputed":
-      return <p className="text-ds-14">An admin is deciding this, including whether you get a refund of the job price.</p>;
+      return <p className="text-ds-14">Our team is deciding this, including whether you get a refund of the job price.</p>;
     default:
       return claim.close_reason === "job_moved_on" ? null : <p className="text-ds-14">Settled: fixed.</p>;
   }
@@ -210,7 +210,7 @@ function HelprView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) {
   const [cantFix, setCantFix] = useState(false);
   const action = useGuaranteeAction(jobId);
   const accept = useMutation(action(() => helprAnswerGuarantee(claim.id, true, day), "Thanks. They know when you're coming."));
-  const decline = useMutation(action(() => helprAnswerGuarantee(claim.id, false, null), "Sent. An admin will decide."));
+  const decline = useMutation(action(() => helprAnswerGuarantee(claim.id, false, null), "Sent. Our team will decide."));
   const fixed = useMutation(action(() => markGuaranteeFixed(claim.id), "Thanks. They'll take a look."));
   switch (claim.status) {
     case "awaiting_helpr":
@@ -231,7 +231,7 @@ function HelprView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) {
           </div>
           {cantFix ? (
             <div className="space-y-2">
-              <p className="text-ds-13">An admin will decide, and may refund the job price.</p>
+              <p className="text-ds-13">Our team will decide, and may refund the job price.</p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" className="rounded-full" disabled={decline.isPending} onClick={() => decline.mutate()}>
                   Yes, I can't fix it
@@ -266,7 +266,7 @@ function HelprView({ claim, jobId }: { claim: GuaranteeClaim; jobId: string }) {
       return <p className="text-ds-14">The person who posted this job takes a look by {endSentence(when(claim.poster_answer_by))} If they don't answer, it counts as fixed.</p>;
     case "escalating":
     case "disputed":
-      return <p className="text-ds-14">An admin is deciding this. Your pay for this job waits until then.</p>;
+      return <p className="text-ds-14">Our team is deciding this. Your pay for this job waits until then.</p>;
     default:
       return claim.close_reason === "job_moved_on" ? null : <p className="text-ds-14">Settled. Your pay goes out on the usual schedule.</p>;
   }

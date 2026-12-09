@@ -278,6 +278,16 @@ export const enJobWorking = {
   "jw.cx.feeDelayed": "About {amount} for the cancelled job is delayed. We'll try again and tell you when it's sent.",
   "jw.cx.feeUnknown": "About {amount} for the cancelled job. We'll tell you when it's sent.",
   "jw.cx.finishPayoutSetup": "Finish payout setup",
+  "jw.dispute.platformOpened": "Our team opened this one.",
+  "jw.dispute.platformOpenedNext": "It came from a Helpr Guarantee request, or the fix deadline passed. Add your side. Our team decides, and the payment stays on hold until then.",
+  "jw.dispute.askSupport": "Ask support to decide",
+  "jw.dispute.askSupportAria": "Ask support to decide: send this dispute to our team for a decision",
+  "jw.dispute.askSupportTitle": "Ask Helpr support to decide?",
+  "jw.dispute.askSupportBody": "Our team will look at the dispute and decide the outcome. Nothing is paid or released until then, and the two of you can't settle it yourselves afterwards.",
+  "jw.dispute.askSupportCallout": "Use this when you and the person who posted it can't settle it between you.",
+  "jw.dispute.askSupportSent": "Sent to our team. They'll look at it and decide.",
+  "jw.dispute.askSupportFailed": "We couldn't send that to our team. Try again.",
+  "jw.dispute.posterPlatformOpened": "We opened this for you after your Helpr Guarantee request, or because the fix deadline passed. Our team decides. Add your side in What's been sent, or tap Ask support to decide now.",
 } as const;
 
 addEnglish(enJobWorking);

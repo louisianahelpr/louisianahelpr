@@ -54,6 +54,7 @@ import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { disputeSupportSubject } from "@/lib/supportSubject";
 import type { DisputeRow } from "./disputeTimelineRow";
 import { DisputeAnswerBox } from "@/components/disputeTimeline/DisputeAnswerBox";
+import { fetchGuaranteeClaim } from "@/lib/guarantee";
 
 interface DisputeTimelineDialogProps {
   jobId: string;
@@ -96,6 +97,11 @@ export const DisputeTimelineDialog = ({
   // really is (escrow). A dispute can be filed on an unfunded job, or sit on a
   // chargeback (lh-money-escrow review, 2026-10-21).
   const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
+  // JOB-471: who has it now. jobs.dispute_status says whether our team has it (escalated); dispute_deadline is the
+  // settle-it-yourselves clock while it does not.
+  const [jobDispute, setJobDispute] = useState<{ status: string | null; deadline: string | null }>({ status: null, deadline: null });
+  // JOB-459: a dispute with no opener that came from a Helpr Guarantee request: its photos live on the request.
+  const [guaranteePhotos, setGuaranteePhotos] = useState<string[] | null>(null);
   // A failed dispute read shows an error, never an "under review" view built
   // from nothing (lh-silent-failure review, 2026-10-21).
   const [loadError, setLoadError] = useState(false);
@@ -137,13 +143,27 @@ export const DisputeTimelineDialog = ({
       // view (reported, never silent), so a miss costs wording, not money.
       const { data: job, error: jobErr } = await supabase
         .from("jobs")
-        .select("customer_id, helper_id, payment_status")
+        .select("customer_id, helper_id, payment_status, dispute_status, dispute_deadline")
         .eq("id", jobId)
         .maybeSingle();
       if (cancelled) return;
       if (jobErr) report(jobErr, { tags: { source: "DisputeTimelineDialog.side" } });
       setSide(job?.customer_id === userId ? "poster" : job?.helper_id === userId ? "helpr" : null);
       setPaymentStatus((job?.payment_status as string | null | undefined) ?? null);
+      setJobDispute({ status: job?.dispute_status ?? null, deadline: job?.dispute_deadline ?? null });
+      const row = data as DisputeRow | null;
+      let claimPhotos: string[] | null = null;
+      if (row && row.opener_id === null && !isAdminReopened(row)) {
+        try {
+          const claim = await fetchGuaranteeClaim(jobId);
+          if (claim) claimPhotos = claim.photo_paths ?? [];
+        } catch (claimErr) {
+          // The label and photos fall back to the plain "filed on this job"; reported, never silent.
+          report(claimErr, { tags: { source: "DisputeTimelineDialog.guaranteeClaim" } });
+        }
+        if (cancelled) return;
+      }
+      setGuaranteePhotos(claimPhotos);
       setLoading(false);
     })();
     return () => {
@@ -300,7 +320,7 @@ export const DisputeTimelineDialog = ({
   // Only this project's signed proof-photo URLs render as a link or image; any
   // other string a party stored is counted and withheld (src/lib/evidenceUrl.ts).
   const { trusted: evidenceUrls, withheld: withheldEvidence } = partitionEvidenceUrls(
-    dispute?.evidence_urls?.length ? dispute.evidence_urls : (legacy?.evidence_urls ?? []),
+    [...(guaranteePhotos ?? []), ...(dispute?.evidence_urls?.length ? dispute.evidence_urls : (legacy?.evidence_urls ?? []))],
   );
   // Stored as a storage path, signed here for the life of this dialog. Same
   // length and order as `evidenceUrls`, so the two zip; a legacy full URL
@@ -343,6 +363,8 @@ export const DisputeTimelineDialog = ({
   const settledForViewer = executed && (side === "poster" ? refundStamped : side === "helpr" ? helperStamped : refundStamped || helperStamped);
   const decisionHeadline = decidedAt && !closeReason ? outcomeHeadline(side, payoutSplit, settledForViewer) : null;
   const heldNow = paymentStatus === "escrow" && !decidedAt && !withdrawn;
+  const withOurTeam = jobDispute.status === "escalated" || jobDispute.status === "under_review";
+  const settleBy = !decidedAt && !withdrawn && !withOurTeam ? jobDispute.deadline : null;
 
   const eyebrowCls = "text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground";
 
@@ -356,7 +378,7 @@ export const DisputeTimelineDialog = ({
             to decide), card digits and bank timing (not stored for jobs), a
             named staff member (lead 10-21: members see "Helpr Support"),
             and "ask for a second look" (only an admin can reopen). */}
-        <DialogHero title={loadError ? "Dispute" : decidedAt ? "Decision" : withdrawn ? "Withdrawn" : "Under review"} />
+        <DialogHero title={loadError ? "Dispute" : decidedAt ? "Decision" : withdrawn ? "Withdrawn" : withOurTeam ? "Our team is deciding" : "Dispute open"} />
 
         {loading ? (
           <DialogBody><p>Loading…</p></DialogBody>
@@ -387,11 +409,17 @@ export const DisputeTimelineDialog = ({
                 {isAdminReopened(dispute)
                   ? "re-opened by our team for a new decision"
                   : dispute && dispute.opener_id === null
-                    // No opener and not a re-open: the filer's account is gone.
-                    ? "filed on this job"
+                    // No opener and not a re-open: our team filed it from a Helpr Guarantee request (JOB-459), or the
+                    // filer's account is gone.
+                    ? guaranteePhotos ? "opened by our team from the Helpr Guarantee request" : "filed on this job"
                     : isOpener ? "filed by you" : "filed by the other person"}
               </p>
               {!withdrawn && <DisputeTrack step={decidedAt ? 2 : 1} />}
+              {settleBy && (
+                <p className="font-sans text-ds-12 mt-2 text-muted-foreground">
+                  You both have until {format(new Date(settleBy), "EEE h:mm a")} to settle it. After that, our team decides.
+                </p>
+              )}
               {reason && (
                 <p className="font-sans mt-3 leading-snug text-ds-14 text-foreground">
                   "{reason}"

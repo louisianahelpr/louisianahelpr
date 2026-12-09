@@ -4,7 +4,7 @@
  * no second look, no staff name: lead 10-21, members see "Helpr Support").
  *
  * @mutate src/components/disputeTimeline/DisputeDecisionCard.tsx |   if (side === "helpr") return poster >= 1 ? "No payment" : poster <= 0 ? "Paid in full" : "Partial payment"; |   if (side === "helpr") return poster >= 1 ? "Full refund" : poster <= 0 ? "No refund" : "Partial refund";
- * @mutate src/components/disputeTimeline/DisputeDecisionCard.tsx | <>— Helpr Support</> | <>— Ask once for a second look</>
+ * @mutate src/components/disputeTimeline/DisputeDecisionCard.tsx | ? "From our team" : | ? "Ask once for a second look" :
  * @mutate src/components/DisputeTimelineDialog.tsx |   const heldNow = paymentStatus === "escrow" && !decidedAt && !withdrawn; |   const heldNow = !decidedAt && !withdrawn;
  */
 import { describe, expect, it } from "vitest";
@@ -15,7 +15,8 @@ import { outcomeHeadline } from "@/components/disputeTimeline/DisputeDecisionCar
 
 describe("board 142: decision headline per side", () => {
   it.each([
-    ["poster", { poster: 1, helper: 0 }, "Full refund"],
+    // JOB-476 (Q4-73): the card cost is kept, so a whole-price decision reads "Refunded", not "Full refund".
+    ["poster", { poster: 1, helper: 0 }, "Refunded"],
     ["poster", { poster: 0.5, helper: 0.5 }, "Partial refund"],
     ["poster", { poster: 0, helper: 1 }, "No refund"],
     ["helpr", { poster: 1, helper: 0 }, "No payment"],
@@ -48,7 +49,7 @@ describe("board 142: decision headline per side", () => {
     // Floor: the files this scans, 751 lines on 2026-10-21 (two files); the dialog's poster answer box joined them
     // 2026-12-07 (JOB-456), when the dialog's own upload path shrank.
     expect(src.split("\n").length).toBeGreaterThan(700);
-    expect(src).toContain("— Helpr Support");
+    expect(src).toContain('"From our team"'); // JOB-467 (Q4-73): the decider is "our team"
     for (const re of [/second look/i, /business days/i, /decide by/i, /card ending/i]) expect(src).not.toMatch(re);
   });
 });

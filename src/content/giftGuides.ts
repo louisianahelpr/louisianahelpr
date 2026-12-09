@@ -804,6 +804,13 @@ const giftGuidesEnglish = {
   sponsorPrizeNamed: {
     "Tevin Lewis, District 2 Alderman": "A gift card to Shucks",
   } as Record<string, string>,
+  /**
+   * Fix queue 1203 Q3-02 (V-011, V-024): the line at the top of a guide's list, so a first-time shopper knows who
+   * picked the gifts, where a tap goes and what "~$24" means before scrolling to the bottom. The price part shows only
+   * while a row shows a price; it names the same span of check days as the list's one price note (pricesAsOf).
+   */
+  guideAbout: "Gift ideas picked by Louisiana Helpr. Tap a gift to buy it from the store that sells it.",
+  guidePricesAbout: (first: string, last: string) => `"~$24" means about $24. Prices checked ${checkedDays(first, last, "en-US")}, and the store may change them.`,
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

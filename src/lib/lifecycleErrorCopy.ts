@@ -942,7 +942,10 @@ export const RPC_ERROR_COPY = {
     item_not_found: DC.item_not_found,
     account_restricted: DC.account_restricted,
     already_answered: DC.already_answered,
-    feature_disabled: "Shops isn't open for your account yet.",
+    // SHO-004 review 3 (20261209050000): the booked Helpr answers an open report while Shops is paused, so this is only
+    // ever a stranger or a closed report. Same words as SHOPS_ERROR_COPY.feature_disabled (shb.err.featurePaused); a
+    // literal, so this lazy table does not pull the whole Shops error table in.
+    feature_disabled: "Shops is paused for now. Orders you already have still finish.",
     no_show_answer_late: DC.no_show_answer_late,
     no_show_not_reported: "The shop hasn't reported anything on this delivery.",
     not_authenticated: DC.not_authenticated,

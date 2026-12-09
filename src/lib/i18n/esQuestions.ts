@@ -37,4 +37,5 @@ export const esQuestions: Record<keyof typeof enQuestions, string> = {
   "dq.ai.yes": "Sí",
   "dq.ai.no": "No",
   "dq.ai.fromChoice": "Escrita con su respuesta. Revísela antes de enviarla.",
+  "dq.questionPostedTold": "Pregunta publicada. Le avisaremos cuando el vendedor responda.",
 };

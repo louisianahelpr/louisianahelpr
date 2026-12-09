@@ -588,6 +588,8 @@ export const enShopsBrowse = {
   "shb.hand.spotNoArea": "You'll see the exact pickup address on your order once the shop accepts.",
   "shb.hand.in_person": "Pick up from the shop on the day you chose. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours and the shop isn't paid while we sort it out.",
   "shb.hand.porch": "The shop leaves your order out and sends you a photo. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours of the photo (or of the start of your day, if that's later) and the shop isn't paid while we sort it out.",
+  // SHO-004 (12-07): any Shops call refused while Shops is off for the member (feature_disabled).
+  "shb.err.featurePaused": "Shops is paused for now. Orders you already have still finish.",
 } as const;
 
 addEnglish(enShopsBrowse);

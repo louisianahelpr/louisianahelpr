@@ -11,6 +11,8 @@ import { whenPageSettled } from "@/lib/routePrefetch";
 import { useGuestSpanish } from "./useGuestSpanish";
 
 const LandingAppleButton = lazy(() => import("./LandingAppleButton"));
+// FTU-0048: the "Who we are" block (/about, /about-us -> /#about) is its own chunk, so first paint does not grow.
+const AboutSection = lazy(() => import("./AboutSection"));
 
 /**
  * The landing page below the hero (owner-approved redesign, 2026-10-20): the
@@ -269,6 +271,10 @@ export function TrustAndJoin() {
           </p>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <AboutSection w={w} />
+      </Suspense>
 
       <section ref={joinRef} aria-labelledby="join-heading" className="px-5 sm:px-8 lg:px-12 py-20 sm:py-24 lg:py-32">
         <div className="mx-auto w-full max-w-3xl flex flex-col items-center text-center gap-5">

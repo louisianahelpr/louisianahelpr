@@ -117,6 +117,9 @@ export const enDeclPanels = {
   "dp.dropRuleBuyer": "Each evening it can drop about {pct}% until it reaches a price the seller chose.",
   "pb.words.porch": "The seller leaves it on their porch or another safe place. No need to meet.",
   "pb.words.pickup_home": "You pick it up at the seller's door.",
+  // Fix queue 1203, Q4-44: DEC-060 (the ways read failed) and FTU-1053 (Helpr delivery on every paid item).
+  "pb.waysError": "We couldn't load how you can get it.",
+  "pb.deliveryPriced": "Priced by size and road miles.",
 } as const;
 
 addEnglish(enDeclPanels);

@@ -16,6 +16,8 @@
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | {codeInfo?.offer ? G.codeChipOffer(code, codeInfo.offer) : G.codeChip(code)} | {G.codeChip(code)}
  * @mutate src/content/sponsorPage.ts |     dayCount: { one: "{n} brand", many: "{n} brands", none: "Open" }, |     dayCount: { one: "{n} brand joined", many: "{n} brands joined", none: "Open" },
  * @mutate src/pages/sponsor/sponsor.css | .lh25-calendar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); | .lh25-calendar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       <GuideAbout picks={picks.slice(0, upTo)} /> | {null}
+ * @mutate src/components/giftGuides/PickPrice.tsx | {days.length > 0 && <>{" "}{G.guidePricesAbout(days[0], days[days.length - 1])}</>} | {null}
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -33,6 +35,8 @@ import { NOINDEX_PAGE_META, PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { infoPageBody } from "@/lib/seoBodies.mjs";
 import { giftGuides as G, pickCodeOffer } from "@/content/giftGuides";
 import { giftGuidesEs } from "@/content/giftGuidesEs";
+import { GuideAbout } from "@/components/giftGuides/PickPrice";
+import type { CatalogPick } from "@/content/giftGuideCatalog";
 
 const ROOT = resolve(__dirname, "../../..");
 const read = (rel: string) => readFileSync(resolve(ROOT, rel), "utf8");
@@ -123,5 +127,23 @@ describe("Q3-02: gift guides, 25 Days and Holiday", () => {
     expect(css).toMatch(/\.lh25-calendar \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
     const wide = css.slice(css.indexOf("@media (min-width: 640px) {"));
     expect(wide.indexOf(".lh25-calendar { gap: 10px; grid-template-columns: repeat(5, minmax(0, 1fr)); }")).toBeGreaterThan(0);
+  });
+  it("V-011 V-024: a guide's list opens with who picked the gifts, where a tap goes and what ~$24 means, in English and Spanish", () => {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+    const pick: CatalogPick = { name: "Cozy throw", href: "https://walmrt.us/abc", store: "store-walmart", line: "", price: 24.4, priceAt: today };
+    const { container } = render(<GuideAbout picks={[pick, { ...pick, name: "b", price: undefined, priceAt: undefined }]} />);
+    const line = container.querySelector("[data-gift-guide-about]")?.textContent ?? "";
+    expect(line.startsWith("Gift ideas picked by Louisiana Helpr. Tap a gift to buy it from the store that sells it.")).toBe(true);
+    expect(line).toContain('"~$24" means about $24. Prices checked ');
+    expect(line).not.toMatch(/\u2014/);
+    // No price on any row: the price part stays off; an empty list draws nothing.
+    expect(render(<GuideAbout picks={[{ ...pick, price: undefined, priceAt: undefined }]} />).container.textContent).toBe(G.guideAbout);
+    expect(render(<GuideAbout picks={[]} />).container.innerHTML).toBe("");
+    expect(giftGuidesEs.guideAbout).toMatch(/^Ideas de regalo escogidas por Louisiana Helpr\./);
+    expect(giftGuidesEs.guidePricesAbout?.("2026-12-02", "2026-12-02")).toContain('"~$24" quiere decir unos $24.');
+    // The guide view draws it before its sections.
+    const view = code("src/pages/info/giftGuides/GiftGuideView.tsx");
+    expect(view.indexOf("<GuideAbout picks={picks.slice(0, upTo)} />")).toBeGreaterThan(0);
+    expect(view.indexOf("<GuideAbout picks={picks.slice(0, upTo)} />")).toBeLessThan(view.indexOf("{draw(0, upTo)}"));
   });
 });

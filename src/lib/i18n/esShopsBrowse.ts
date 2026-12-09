@@ -551,4 +551,5 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.hand.spotNoArea": "Verá la dirección exacta de recogida en su pedido cuando la tienda lo acepte.",
   "shb.hand.in_person": "Recoja su pedido en la tienda el día que eligió. Cuando lo tenga, toque \"Lo recibí\" en su pedido. ¿No lo recibió? Avísenos dentro de 48 horas y no se le paga a la tienda mientras lo resolvemos.",
   "shb.hand.porch": "La tienda deja su pedido afuera y le manda una foto. Cuando lo tenga, toque \"Lo recibí\" en su pedido. ¿No lo recibió? Avísenos dentro de 48 horas después de la foto (o del comienzo de su día, si eso es más tarde) y no se le paga a la tienda mientras lo resolvemos.",
+  "shb.err.featurePaused": "Tiendas está en pausa por ahora. Los pedidos que ya tiene todavía se terminan.",
 };

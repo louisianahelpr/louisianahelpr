@@ -25,7 +25,7 @@ import { sortByPrice } from "@/content/giftGuidePriceSort";
 import { EARN_RANKS, earnFirstInGroups, type GuideOrder } from "@/content/giftGuideEarnOrder";
 import { ownerAddsFirst } from "@/content/giftGuideOwnerOrder";
 import { pickNote } from "@/content/giftGuidePickNotes";
-import { PickPrice, PricesAsOf, showsPrice } from "@/components/giftGuides/PickPrice";
+import { GuideAbout, PickPrice, PricesAsOf, showsPrice } from "@/components/giftGuides/PickPrice";
 import { PRICE_SECTIONS, STOCKING_SECTION_ID, priceSectionId } from "@/lib/pickPriceShown.mjs";
 import { PICK_ANCHOR_PREFIX, pickAnchor } from "@/content/giftGuidePickAnchor";
 import { PrimeTrialLink } from "@/components/giftGuides/PrimeTrialLink";
@@ -422,6 +422,8 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
       ));
   return (
     <>
+      {/* V-011, V-024 (audit 12-3): who picked these, where a tap goes and what "~$24" means, before the list. */}
+      <GuideAbout picks={picks.slice(0, upTo)} />
       {!filter && nav.length > 1 && (
         <nav aria-label={G.sectionNavLabel} className="gg-secnav" data-gift-section-nav="">
           <span className="gg-secnav-label" aria-hidden="true">{G.sectionNavLabel}:</span>

@@ -15,7 +15,7 @@
  * @mutate src/components/shops/ShopDigitalOrder.tsx |       {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !handover.isLoading && ( |       {order.status === "accepted" && hoursLeft > 0 && !reporting && (
  * @mutate src/components/shops/ShopDigitalOrder.tsx |     void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] }); |     void qc.invalidateQueries({ queryKey: ["shops", "orders"] });
  * @mutate src/components/shops/ShopDigitalOrder.tsx |       {reported ? `. ${t("sho.dl.reportedShop")}` |       {false ? `. ${t("sho.dl.reportedShop")}`
- * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |     RAISE EXCEPTION 'already_reported' USING ERRCODE = '55000', |     RAISE NOTICE 'already_reported' USING ERRCODE = '55000',
+ * @mutate supabase/migrations/20261209040121_shops_paused_digital_report_reconcile.sql |     RAISE EXCEPTION 'already_reported' USING ERRCODE = '55000', |     RAISE NOTICE 'already_reported' USING ERRCODE = '55000',
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

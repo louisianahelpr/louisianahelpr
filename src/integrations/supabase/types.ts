@@ -22851,6 +22851,10 @@ export type Database = {
         Returns: undefined
       }
       refund_request_dollars: { Args: { p_cents: number }; Returns: string }
+      refund_request_helpr_can_receive: {
+        Args: { p_job_id: string }
+        Returns: boolean
+      }
       refund_request_is_live: {
         Args: { p_dispute_id: string; p_status: string }
         Returns: boolean

@@ -27,6 +27,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
+import { newestTriggerText } from "../helpers/migrationTriggers";
 
 const rpc = vi.hoisted(() => vi.fn());
 const storageFrom = vi.hoisted(() => vi.fn(() => ({
@@ -221,9 +222,11 @@ describe("Q4-20: admin screens that touch Shops", () => {
     const sos = flat("shop_sos_number_sent_tell_admins");
     expect(sos).toContain("IF TG_OP = 'UPDATE' AND NEW.sos_number IS NOT DISTINCT FROM OLD.sos_number THEN RETURN NEW;");
     expect(sos).toContain("'/admin?view=shops')");
-    const mig = src("supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql");
-    expect(mig).toContain("AFTER INSERT OR UPDATE OF document_path, status ON public.shop_permits");
-    expect(mig).toContain("AFTER INSERT OR UPDATE OF sos_number ON public.shops");
+    // The newest CREATE TRIGGER of each (the file that added them, 20261208005306, also restated
+    // shops_report_digital_problem, which a later migration has restated again).
+    const migs = resolve(__dirname, "../../../supabase/migrations");
+    expect(newestTriggerText(migs, "trg_shop_permit_sent_tell_admins")).toContain("AFTER INSERT OR UPDATE OF document_path, status ON public.shop_permits");
+    expect(newestTriggerText(migs, "trg_shop_sos_number_sent_tell_admins")).toContain("AFTER INSERT OR UPDATE OF sos_number ON public.shops");
   });
 
   it("SHO-372: an admin opens a download problem's file, logged", async () => {

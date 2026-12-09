@@ -372,6 +372,8 @@ export const enFrontDoor = {
   "fd.pend.backToJob": "Then we’ll take you back to the job you picked.",
   // FTU-1542 (12-7).
   "fd.ban.replyByEmail": "Our reply comes by email to your account address.",
+  // FTU-0002 (12-8): the confirm link opened in the app itself.
+  "fd.pend.confirmedInApp": "Email confirmed. You’re logged in.",
 } as const;
 
 addEnglish(enFrontDoor);

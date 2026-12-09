@@ -164,7 +164,8 @@ describe("vercel.json redirects", () => {
       // A destination under a parameter route (/gift-guides/healthcare under /gift-guides/:slug) is served too.
       const parent = r.destination.replace(/\/[^/]+$/, "/:slug");
       // FTU-1530: /become-a-helpr carries ?redirect=&reason= to /signup; the route is the path before the query.
-      const path = r.destination.split("?")[0];
+      // FTU-0048: /about lands on /#about; a /#section destination is served by its path ("/"), same as "?".
+      const path = r.destination.split(/[?#]/)[0];
       const served = app.includes(`path="${path}"`) || (r.destination.startsWith("/gift-guides/") && app.includes(`path="${parent}"`));
       expect(served, `${r.source} -> ${r.destination} has no App.tsx route`).toBe(true);
     }

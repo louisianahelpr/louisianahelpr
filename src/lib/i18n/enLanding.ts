@@ -82,6 +82,11 @@ export const enLanding = {
   // V-047: what things cost, in the money band (SectionsShowcase COSTS_LINE).
   "landing.costsLine": "Posting a job and listing an item are free. Any fee is shown before you pay. Helprs see their pay before they apply, and Declutter sellers get their whole item price.",
   "landing.costsLink": "See all fees",
+  // FTU-0048: the "Who we are" block (AboutSection.tsx) that /about and /about-us open. No personal name or street address.
+  "landing.about.title": "Who we are",
+  "landing.about.body": "Louisiana Helpr is a Louisiana company, Helpr LLC, based in Delcambre. We built it so neighbors can find help and work nearby, and buy and sell used things on Declutter, all in one place.",
+  "landing.about.questions": "Questions?",
+  "landing.about.contact": "Contact support",
 } as const;
 
 addEnglish(enLanding);

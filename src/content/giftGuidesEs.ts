@@ -280,4 +280,6 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   sponsorPrizeNamed: {
     "Tevin Lewis, District 2 Alderman": "Una tarjeta de regalo de Shucks",
   },
+  guideAbout: "Ideas de regalo escogidas por Louisiana Helpr. Toque un regalo para comprarlo en la tienda que lo vende.",
+  guidePricesAbout: (first: string, last: string) => `"~$24" quiere decir unos $24. Precios revisados ${checkedDays(first, last, "es-US")}, y la tienda los puede cambiar.`,
 };

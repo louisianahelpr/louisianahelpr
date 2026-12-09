@@ -58,6 +58,24 @@ export async function fetchLatestRefundRequest(jobId: string): Promise<RefundReq
   return (unwrap(result) as RefundRequest | null) ?? null;
 }
 
+/**
+ * JOB-454: can this job's hired Helpr receive a refund request? The refund
+ * switch is read for the poster only (RefundsSwitchProvider), and the server
+ * refuses a request to a Helpr the switch is off for
+ * (refund_request_helpr_not_enabled), so without this the poster filled in
+ * the whole form and was then refused. Display read only: the RPC that sends
+ * the request still makes its own check. Not deployed yet (migration lag):
+ * true, the behaviour before this read existed.
+ */
+export async function fetchHelprCanReceiveRefund(jobId: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc("refund_request_helpr_can_receive", { p_job_id: jobId });
+  if (error) {
+    if (isMissingRpcNamed(error, "refund_request_helpr_can_receive")) return true;
+    throw new Error(error.message);
+  }
+  return data === true;
+}
+
 /** The job fields the client reads to decide what to offer. */
 export interface RefundJob {
   id: string;

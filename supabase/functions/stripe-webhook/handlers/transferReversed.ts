@@ -43,7 +43,7 @@ export async function handleTransferReversed(
     return;
   }
 
-  // DEC-283: a Declutter seller or manager payout has no payout_transfers row. Hold its own row for review.
+  // DEC-283: a Declutter, Shops or delivery Helpr payout has no payout_transfers row. Hold its own row for review.
   if (await holdDeclutterTransfer(transfer, "reversed", { supabase, logStep })) return;
 
   // Q805 (3): HOW MUCH came back. transfer.reversed fires for a PARTIAL

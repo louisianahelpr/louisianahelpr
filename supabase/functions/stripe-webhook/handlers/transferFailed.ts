@@ -67,7 +67,7 @@ export async function handleTransferFailed(
     return;
   }
 
-  // DEC-283: a Declutter seller or manager payout has no payout_transfers row. Hold its own row for review.
+  // DEC-283: a Declutter, Shops or delivery Helpr payout has no payout_transfers row. Hold its own row for review.
   if (await holdDeclutterTransfer(transfer, "failed", { supabase, logStep })) return;
 
   const { data: failedLedger, error: ledgerErr } = await supabase

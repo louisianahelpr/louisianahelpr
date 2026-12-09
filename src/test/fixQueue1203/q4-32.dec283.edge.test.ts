@@ -13,6 +13,10 @@
  * @mutate supabase/functions/stripe-webhook/handlers/_declutterTransfer.ts |   if (kind === "declutter_manager_payout") return "declutter_manager"; |
  * @mutate supabase/functions/stripe-webhook/handlers/_declutterTransfer.ts |     .eq("status", "succeeded") |
  * @mutate supabase/functions/stripe-webhook/handlers/_declutterTransfer.ts | held_notified_at: null | held_notified_at: new Date().toISOString()
+ * @mutate supabase/functions/stripe-webhook/handlers/_declutterTransfer.ts |   if (kind === "shop_payout") return "shop"; |
+ * @mutate supabase/functions/stripe-webhook/handlers/_declutterTransfer.ts |   if (kind === "helpr_task_payout") return "helpr_task"; |
+ * @mutate supabase/functions/stripe-webhook/handlers/_declutterTransfer.ts |   if (kind === "shop" && meta.leg === "rest") return { column: "rest_transfer_id", value: transfer.id }; |
+ * @mutate supabase/functions/stripe-webhook/handlers/_declutterTransfer.ts | Do not release it: the payout run would find this same transfer and record it as paid again, with no money sent. | Decide it on the admin money page: release to send it again, or settle it by hand.
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction } from "../edge/harness";
@@ -25,6 +29,11 @@ import { resetEmailMocks } from "../edge/mocks/email";
 const ORDER = "0000000e-0000-4000-8000-0000000000aa";
 const PAYOUT = "0000000e-0000-4000-8000-0000000000cc";
 const MPAYOUT = "0000000e-0000-4000-8000-0000000000dd";
+const SPAYOUT = "0000000e-0000-4000-8000-0000000000ee";
+const HPAYOUT = "0000000e-0000-4000-8000-0000000000ff";
+const SHOP_ORDER = "0000000e-0000-4000-8000-0000000000ab";
+const TASK = "0000000e-0000-4000-8000-0000000000ac";
+const SETTLE = "Settle it by hand: a release would read this transfer as paid again.";
 
 type Alert = { severity?: string; title?: string; message?: string; fields?: Record<string, unknown> };
 const alerts = () => slackAlerts as Alert[];
@@ -71,7 +80,7 @@ describe("DEC-283: transfer reversed, failed or canceled webhooks hold the Declu
     const w = updates("declutter_payouts");
     expect(w).toHaveLength(1);
     expect(w[0].payload).toMatchObject({ status: "held_for_review", held_notified_at: null });
-    expect(String((w[0].payload as Record<string, unknown>).review_reason)).toBe("transfer reversed $28.00 (Stripe tr_decl_seller)");
+    expect(String((w[0].payload as Record<string, unknown>).review_reason)).toBe(`transfer reversed $28.00 (Stripe tr_decl_seller). ${SETTLE}`);
     expect(w[0].filters).toEqual(expect.arrayContaining([
       expect.objectContaining({ column: "stripe_transfer_id", value: "tr_decl_seller" }),
       expect.objectContaining({ column: "status", value: "succeeded" }),
@@ -89,7 +98,7 @@ describe("DEC-283: transfer reversed, failed or canceled webhooks hold the Declu
     expect(await transferWebhook("transfer.reversed", managerTransfer({ amount_reversed: 150, reversed: false }))).toBe(200);
     const w = updates("declutter_manager_payouts");
     expect(w).toHaveLength(1);
-    expect(w[0].payload).toMatchObject({ status: "held_for_review", review_reason: "transfer reversed $1.50 (Stripe tr_decl_manager)" });
+    expect(w[0].payload).toMatchObject({ status: "held_for_review", review_reason: `transfer reversed $1.50 (Stripe tr_decl_manager). ${SETTLE}` });
     expect(updates("declutter_payouts")).toHaveLength(0);
     expect(updates("payout_transfers")).toHaveLength(0);
   });
@@ -97,7 +106,7 @@ describe("DEC-283: transfer reversed, failed or canceled webhooks hold the Declu
   it("DEC-283: a failed seller transfer is held the same way and never touches payout_transfers", async () => {
     scenario.writeSelectRows.declutter_payouts = [{ id: PAYOUT, order_id: ORDER, amount_cents: 2800 }];
     expect(await transferWebhook("transfer.failed", sellerTransfer({ reversed: false, amount_reversed: 0 }))).toBe(200);
-    expect(updates("declutter_payouts")[0]?.payload).toMatchObject({ status: "held_for_review", review_reason: "transfer failed $28.00 (Stripe tr_decl_seller)" });
+    expect(updates("declutter_payouts")[0]?.payload).toMatchObject({ status: "held_for_review", review_reason: `transfer failed $28.00 (Stripe tr_decl_seller). ${SETTLE}` });
     expect(updates("payout_transfers")).toHaveLength(0);
     expect(alerts().find((a) => a.title === "Declutter payout failed")?.severity).toBe("critical");
   });
@@ -105,7 +114,7 @@ describe("DEC-283: transfer reversed, failed or canceled webhooks hold the Declu
   it("DEC-283: a canceled manager transfer is held the same way", async () => {
     scenario.writeSelectRows.declutter_manager_payouts = [{ id: MPAYOUT, order_id: ORDER, amount_cents: 400 }];
     expect(await transferWebhook("transfer.canceled", managerTransfer({ reversed: false, amount_reversed: 0 }))).toBe(200);
-    expect(updates("declutter_manager_payouts")[0]?.payload).toMatchObject({ status: "held_for_review", review_reason: "transfer canceled $4.00 (Stripe tr_decl_manager)" });
+    expect(updates("declutter_manager_payouts")[0]?.payload).toMatchObject({ status: "held_for_review", review_reason: `transfer canceled $4.00 (Stripe tr_decl_manager). ${SETTLE}` });
     expect(updates("payout_transfers")).toHaveLength(0);
   });
 
@@ -128,5 +137,98 @@ describe("DEC-283: transfer reversed, failed or canceled webhooks hold the Declu
     expect(updates("payout_transfers")).toHaveLength(1);
     expect(updates("declutter_payouts")).toHaveLength(0);
     expect(updates("declutter_manager_payouts")).toHaveLength(0);
+  });
+});
+
+const shopTransfer = (o: Record<string, unknown> = {}, meta: Record<string, unknown> = {}) => ({
+  id: "tr_shop_dep", amount: 5000, amount_reversed: 5000, reversed: true, destination: "acct_shop",
+  transfer_group: `shop_order_${SHOP_ORDER}`,
+  metadata: { kind: "shop_payout", payout_id: SPAYOUT, order_id: SHOP_ORDER, ...meta }, ...o,
+});
+const taskTransfer = (o: Record<string, unknown> = {}, meta: Record<string, unknown> = {}) => ({
+  id: "tr_task_pay", amount: 1200, amount_reversed: 1200, reversed: true, destination: "acct_helpr",
+  transfer_group: "helpr_task_grp_1",
+  metadata: { kind: "helpr_task_payout", payout_id: HPAYOUT, task_id: TASK, source_id: "src-1", ...meta }, ...o,
+});
+const notReversed = { reversed: false, amount_reversed: 0 };
+
+describe("DEC-283: Shops and delivery Helpr payouts are held the same way", () => {
+  for (const [type, end, extra] of [
+    ["transfer.reversed", "reversed", {}], ["transfer.failed", "failed", notReversed], ["transfer.canceled", "canceled", notReversed],
+  ] as const) {
+    it(`DEC-283: a ${end} shop payout transfer holds the paid shop_payouts row by its deposit transfer and pages ops with the order`, async () => {
+      scenario.writeSelectRows.shop_payouts = [{ id: SPAYOUT, amount_cents: 5000 }];
+      expect(await transferWebhook(type, shopTransfer(extra))).toBe(200);
+      const w = updates("shop_payouts");
+      expect(w).toHaveLength(1);
+      expect(w[0].payload).toMatchObject({ status: "held_for_review", held_notified_at: null, review_reason: `transfer ${end} $50.00 (Stripe tr_shop_dep). ${SETTLE}` });
+      expect(w[0].filters).toEqual(expect.arrayContaining([
+        expect.objectContaining({ column: "stripe_transfer_id", value: "tr_shop_dep" }),
+        expect.objectContaining({ column: "status", value: "succeeded" }),
+      ]));
+      expect(updates("payout_transfers")).toHaveLength(0);
+      const page = alerts().find((a) => a.title === `Shops payout ${end}`);
+      expect(page?.severity).toBe("critical");
+      expect(page?.message).toContain(`order ${SHOP_ORDER}`);
+      expect(page?.message).toContain("Do not release it");
+      expect(page?.message).not.toContain("release to send it again");
+      expect(page?.fields?.Group).toBe(`shop_order_${SHOP_ORDER}`);
+      expect(alerts().some((a) => (a.title ?? "").startsWith("Helpr payout"))).toBe(false);
+    });
+
+    it(`DEC-283: a ${end} delivery Helpr payout transfer holds the paid helpr_task_payouts row and pages ops with the task`, async () => {
+      scenario.writeSelectRows.helpr_task_payouts = [{ id: HPAYOUT, amount_cents: 1200 }];
+      expect(await transferWebhook(type, taskTransfer(extra))).toBe(200);
+      const w = updates("helpr_task_payouts");
+      expect(w).toHaveLength(1);
+      expect(w[0].payload).toMatchObject({ status: "held_for_review", held_notified_at: null, review_reason: `transfer ${end} $12.00 (Stripe tr_task_pay). ${SETTLE}` });
+      expect(w[0].filters).toEqual(expect.arrayContaining([
+        expect.objectContaining({ column: "stripe_transfer_id", value: "tr_task_pay" }),
+        expect.objectContaining({ column: "status", value: "succeeded" }),
+      ]));
+      expect(updates("payout_transfers")).toHaveLength(0);
+      const page = alerts().find((a) => a.title === `Delivery Helpr payout ${end}`);
+      expect(page?.severity).toBe("critical");
+      expect(page?.message).toContain(`task ${TASK}`);
+      expect(page?.fields?.Task).toBe(TASK);
+      expect(page?.fields?.Group).toBe("helpr_task_grp_1");
+    });
+  }
+
+  it("DEC-283: a reversed shop rest leg is matched on rest_transfer_id, not the deposit leg's column", async () => {
+    scenario.writeSelectRows.shop_payouts = [{ id: SPAYOUT, amount_cents: 5000 }];
+    expect(await transferWebhook("transfer.reversed", shopTransfer({ id: "tr_shop_rest", amount: 2000, amount_reversed: 2000 }, { leg: "rest" }))).toBe(200);
+    const w = updates("shop_payouts");
+    expect(w).toHaveLength(1);
+    expect(w[0].filters).toEqual(expect.arrayContaining([expect.objectContaining({ column: "rest_transfer_id", value: "tr_shop_rest" })]));
+    expect(w[0].filters).not.toEqual(expect.arrayContaining([expect.objectContaining({ column: "stripe_transfer_id" })]));
+    expect(alerts().find((a) => a.title === "Shops payout reversed")?.fields?.Leg).toBe("rest");
+  });
+
+  it("DEC-283: a reversed raise part of a delivery payout holds its row by the payout id in its metadata", async () => {
+    scenario.writeSelectRows.helpr_task_payouts = [{ id: HPAYOUT, amount_cents: 1200 }];
+    expect(await transferWebhook("transfer.reversed", taskTransfer({ id: "tr_task_raise", amount: 500, amount_reversed: 500 }, { raise_id: "raise-1" }))).toBe(200);
+    const w = updates("helpr_task_payouts");
+    expect(w).toHaveLength(1);
+    expect(w[0].filters).toEqual(expect.arrayContaining([
+      expect.objectContaining({ column: "id", value: HPAYOUT }),
+      expect.objectContaining({ column: "status", value: "succeeded" }),
+    ]));
+  });
+
+  it("DEC-283: a raise part whose metadata names no payout row pages ops and writes nothing", async () => {
+    expect(await transferWebhook("transfer.reversed", taskTransfer({ id: "tr_task_raise", amount: 500, amount_reversed: 500 }, { raise_id: "raise-1", payout_id: "" }))).toBe(200);
+    expect(updates("helpr_task_payouts")).toHaveLength(0);
+    expect(updates("payout_transfers")).toHaveLength(0);
+    expect(alerts().find((a) => a.title === "Delivery Helpr payout reversed: payout row unknown")?.severity).toBe("critical");
+  });
+
+  it("DEC-283: the Declutter page says settle by hand, never release to send it again (release would re-read the old transfer as paid)", async () => {
+    scenario.writeSelectRows.declutter_payouts = [{ id: PAYOUT, amount_cents: 2800 }];
+    expect(await transferWebhook("transfer.reversed", sellerTransfer())).toBe(200);
+    const page = alerts().find((a) => a.title === "Declutter payout reversed");
+    expect(page?.message).toContain("Settle it by hand");
+    expect(page?.message).toContain("Do not release it");
+    expect(page?.message).not.toContain("release to send it again");
   });
 });

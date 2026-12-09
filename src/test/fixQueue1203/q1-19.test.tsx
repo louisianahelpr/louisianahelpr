@@ -13,6 +13,7 @@
  *             profile links are router links (no full reload that lost the panel).
  *   FTU-1729  is in src/test/fixQueue1203/q1-19-tracking.test.tsx (the real JobTracking beside the face).
  *   FTU-0513  is in src/test/fixQueue1203/q1-19-tracking.test.tsx (the real JobTracking).
+ *   V-438     is in src/test/fixQueue1203/q1-19-shops.test.tsx (the phone's Shops tabs row).
  *
  * @mutate supabase/functions/_shared/email-templates/gift-card.tsx |           ? `New to Louisiana Helpr? Create your account with this email address (${recipientEmail}) and the gift card is added automatically. If you didn't expect this, you can ignore it.` |           ? `New to Louisiana Helpr? The link will help you create an account and add the gift card automatically. If you didn't expect this, you can ignore it.`
  * @mutate supabase/functions/_shared/giftCardEmail.ts |       recipientEmail: opts.recipientEmail,\n |

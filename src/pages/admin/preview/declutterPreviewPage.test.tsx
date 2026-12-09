@@ -236,7 +236,7 @@ describe("Q2585: /admin/preview/declutter", () => {
     // Review left: the order's Details say "Review sent." instead of offering the form (declutter_i_reviewed true).
     localStorage.clear();
     const r = open("?stage=reviewed&side=buyer");
-    fireEvent.click(await screen.findByRole("button", { name: /^Details/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^(Pickup|Order) details$/ }));
     expect(await screen.findByText(/^Review sent\./)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Leave a review" })).toBeNull();
     await new Promise((res) => setTimeout(res, 20));
@@ -244,7 +244,7 @@ describe("Q2585: /admin/preview/declutter", () => {
     // Handed over (no review yet): Details draws (the refund view was null and Details crashed on it) and offers the form.
     localStorage.clear();
     const h = open("?stage=handed_over&side=buyer");
-    fireEvent.click(await screen.findByRole("button", { name: /^Details/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^(Pickup|Order) details$/ }));
     expect(await screen.findByRole("button", { name: "Leave a review" })).toBeInTheDocument();
     expect(document.querySelector("[data-preview-crashed]")).toBeNull();
     await new Promise((res) => setTimeout(res, 20));
@@ -288,7 +288,7 @@ describe("Q2585: /admin/preview/declutter", () => {
     declutterPreviewChecks.onUnlisted = (what) => unlisted.push(what);
     localStorage.clear();
     open("?stage=paid&side=buyer");
-    fireEvent.click(await screen.findByRole("button", { name: /^Details/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^(Pickup|Order) details$/ }));
     const days = await screen.findByRole("group", { name: "Pickup day" });
     expect(within(days).getAllByRole("button").length).toBeGreaterThan(0);
     expect(screen.queryByTestId("declutter-no-pickup-slots")).toBeNull();
@@ -312,11 +312,16 @@ describe("Q2585: /admin/preview/declutter", () => {
         const talk = await waitFor(() => { const el = document.querySelector("[data-trade-talk]"); expect(el, side).not.toBeNull(); return el as HTMLElement; });
         expect(talk.textContent).toBe("Message about the trade");
       } else {
-        // Area 06b M7 (11-18): the buyer's line is checked out, so its order card carries the one chat button (under
-        // Details, the card's last control) and the trade card shows no second one.
-        fireEvent.click(await screen.findByRole("button", { name: "Details" }));
-        const row = await waitFor(() => { const el = document.querySelector("[data-order-talk-row]"); expect(el, side).not.toBeNull(); return el as HTMLElement; });
-        expect(row.textContent).toBe("Message about the trade");
+        // Area 06b M7 (11-18): the buyer's line is checked out, so its order card carries the one chat button and the
+        // trade card shows no second one. FTU-0811 (fix queue 12-03, Q3-18): that button sits beside Details on the
+        // folded card (BuyerOrderHead's talk), and the opened body draws no second one.
+        const details = await screen.findByRole("button", { name: /^(Pickup|Order) details$/ });
+        const talk = within(details.parentElement as HTMLElement).getByRole("button", { name: "Message about the trade" });
+        expect(talk).toBeInTheDocument();
+        fireEvent.click(details);
+        await waitFor(() => expect(document.querySelector("[data-order-body]"), side).not.toBeNull());
+        expect(document.querySelector("[data-order-talk-row]"), side).toBeNull();
+        expect(screen.getAllByRole("button", { name: "Message about the trade" })).toHaveLength(1);
         expect(document.querySelector("[data-trade-talk]"), side).toBeNull();
       }
       await new Promise((res) => setTimeout(res, 20));

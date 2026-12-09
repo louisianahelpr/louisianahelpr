@@ -11,6 +11,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enShopOrders";
 import { report } from "@/lib/errorLogger";
 import { DIGITAL_MAX_BYTES, DIGITAL_MAX_FILES, digitalExtFromName } from "../../../supabase/functions/_shared/digitalFileCheck";
@@ -155,10 +156,11 @@ export interface BillingAddress {
 
 /** Why the typed billing address would be refused, or null. The server checks again. */
 export function billingAddressProblem(a: BillingAddress): string | null {
-  if (a.line1.trim().length < 3) return "Type your street address.";
-  if (a.city.trim().length < 2) return "Type your city.";
-  if (!/^[A-Za-z]{2}$/.test(a.state.trim())) return "Type your state as two letters, like LA.";
-  if (!/^\d{5}$/.test(a.postal_code.trim())) return "Type your 5-digit ZIP code.";
+  // SHO-511: in the member's language (shb.sp.dl.* in enShopsBrowse.ts, which ShopDigitalBuy loads).
+  if (a.line1.trim().length < 3) return wordInLang("shb.sp.dl.errStreet", "Type your street address.");
+  if (a.city.trim().length < 2) return wordInLang("shb.sp.dl.errCity", "Type your city.");
+  if (!/^[A-Za-z]{2}$/.test(a.state.trim())) return wordInLang("shb.sp.dl.errState", "Type your state as two letters, like LA.");
+  if (!/^\d{5}$/.test(a.postal_code.trim())) return wordInLang("shb.sp.dl.errZip", "Type your 5-digit ZIP code.");
   return null;
 }
 

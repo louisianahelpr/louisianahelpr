@@ -237,12 +237,12 @@ describe("Declutter settings", () => {
     const index = within(selling).getByRole("navigation", { name: "On this page" });
     const scrolled: Element[] = [];
     const spy = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) { scrolled.push(this); });
-    for (const name of ["Pickup places", "Meet spots", "Listing defaults", "Notifications"]) {
+    for (const name of ["Porch pickup places", "Safe meeting spots", "Listing defaults", "Notifications"]) {
       fireEvent.click(within(index).getByRole("button", { name }));
       expect(scrolled[scrolled.length - 1]).toBe(screen.getByRole("region", { name }));
     }
     spy.mockRestore();
-    for (const name of ["Pickup places", "Listing defaults"]) expect(within(selling).getByRole("region", { name })).toBeInTheDocument();
+    for (const name of ["Porch pickup places", "Listing defaults"]) expect(within(selling).getByRole("region", { name })).toBeInTheDocument();
     expect(selling.contains(screen.getByRole("region", { name: "Notifications" }))).toBe(false);
   });
 
@@ -262,8 +262,8 @@ describe("Declutter settings", () => {
       const index = within(selling).getByRole("navigation", { name: "En esta página" });
       expect(within(index).queryByRole("button", { name: "Notifications" })).toBeNull();
       const targets: Array<[string, () => Element | null]> = [
-        ["Lugares de recogida", () => document.querySelector("[data-porch-places-card]")],
-        ["Lugares de encuentro", () => document.querySelector('[data-testid="sell-meetup-spots"]')],
+        ["Lugares para recoger en el porche", () => document.querySelector("[data-porch-places-card]")],
+        ["Lugares de encuentro seguros", () => document.querySelector('[data-testid="sell-meetup-spots"]')],
         ["Valores iniciales de publicación", () => screen.getByRole("region", { name: "Valores iniciales de publicación" })],
         ["Notificaciones", () => screen.getByRole("region", { name: "Notificaciones" })],
       ];
@@ -288,10 +288,10 @@ describe("Declutter settings", () => {
   it("pickup places have their own card, first on the page so a seller finds them", async () => {
     open();
     await screen.findByRole("button", { name: "Add a pickup place" });
-    const card = screen.getByRole("region", { name: "Pickup places" });
+    const card = screen.getByRole("region", { name: "Porch pickup places" });
     expect(card.previousElementSibling).toBeNull();
     // B110: the seller's own meet spots come next, then the listing defaults.
-    expect(card.nextElementSibling).toBe(await screen.findByRole("region", { name: "Meet spots" }));
+    expect(card.nextElementSibling).toBe(await screen.findByRole("region", { name: "Safe meeting spots" }));
     expect(card.tagName).toBe("SECTION");
   });
 
@@ -326,16 +326,16 @@ describe("Declutter settings", () => {
     // The page waits for the places with every other card (declutterSettingsOnePaint.test.tsx): no card shows yet.
     open();
     await screen.findByText("Loading your settings");
-    expect(screen.queryByRole("region", { name: "Meet spots" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Pickup places" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Safe meeting spots" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Porch pickup places" })).toBeNull();
     // The card on its own still brings its row while it reads.
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SellPorchPlaces card />
       </QueryClientProvider>,
     );
-    const card = await screen.findByRole("region", { name: "Pickup places" });
-    expect(card.textContent).toBe("Pickup placesLoading…");
+    const card = await screen.findByRole("region", { name: "Porch pickup places" });
+    expect(card.textContent).toBe("Porch pickup placesLoading…");
   });
 
   it("no card at all before the places are on the server", async () => {
@@ -343,7 +343,7 @@ describe("Declutter settings", () => {
     open();
     await save();
     await screen.findByRole("group", { name: "Bundle discount" });
-    expect(screen.queryByRole("region", { name: "Pickup places" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Porch pickup places" })).toBeNull();
   });
 
   it("a stored Helpr delivery tick is dropped, and I'll deliver is not offered while its switch is off", async () => {

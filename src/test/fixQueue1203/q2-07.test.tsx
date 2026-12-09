@@ -7,7 +7,7 @@
  * @mutate supabase/migrations/20261206212944_shops_full_days_skip_preorders_downloads.sql |            AND o.preorder_item_id IS NULL AND NOT o.is_digital\n |            AND o.preorder_item_id IS NULL\n
  * @mutate src/components/shops/ShopItemsSection.tsx | (preorders.data?.has(open.id) && !options.data?.has(open.id) ? ( | (false ? (
  * @mutate src/lib/shops/preorders.ts |   return p.goal_missed \|\| p.ready_by < today; |   return p.goal_missed;
- * @mutate src/components/shops/ShopItemPreorderEditor.tsx | {ended ? t("shb.pre.sellNormal") : "Turn off"} | {"Turn off"}
+ * @mutate src/components/shops/ShopItemPreorderEditor.tsx | {ended ? t("shb.pre.sellNormal") : wordInLang("sed.po.turnOff", "Turn off")} | {wordInLang("sed.po.turnOff", "Turn off")}
  * @mutate src/components/shops/ShopCustomQuoteForm.tsx |  const canSend = priceOk && readyFromOk && allTicked && |  const canSend = priceOk && allTicked &&
  * @mutate src/components/shops/ShopCustomOrderForm.tsx | (readyFrom && iso < readyFrom ? "too_soon" : readyDateProblem(iso, terms, lead)) | (readyDateProblem(iso, terms, lead))
  * @mutate src/components/shops/ShopCustomRequestsList.tsx |       {r.ready_from && <p |       {false && <p

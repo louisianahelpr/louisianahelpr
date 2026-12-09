@@ -38,8 +38,8 @@ export const enDeclTop5 = {
   "dt5.home.todo": "To do",
   "dt5.home.offers1": "Answer 1 offer",
   "dt5.home.offersN": "Answer {n} offers",
-  "dt5.home.handover1": "Hand over 1 sale",
-  "dt5.home.handoverN": "Hand over {n} sales",
+  "dt5.home.handover1": "Hand over 1 item",
+  "dt5.home.handoverN": "Hand over {n} items",
   "dt5.home.reports1": "Answer 1 problem report",
   "dt5.home.reportsN": "Answer {n} problem reports",
   // App audit 11-23 S-S1: every kind "To answer" counts has its own row, so To do never says nothing is waiting.

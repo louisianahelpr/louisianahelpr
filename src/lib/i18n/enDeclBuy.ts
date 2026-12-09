@@ -519,6 +519,16 @@ export const enDeclBuy = {
   "dmt.buyerBooks": "The buyer books the time; we'll tell you.",
   // Fix queue 12-03 Q3-48. FTU-1145: the buyer's quiet "I didn't get it" once the seller says it changed hands.
   "dbuy.nx.notGot": "I didn't get it",
+  "dhs.wrongWithIt": "Something's wrong with it",
+  "dhs.gotItFree2": "Tap I got it once you have it. If something is wrong, tap Something's wrong with it first.",
+  "dns.notPutOut": "It wasn't put out",
+  // Fix queue Q3-18 review: FTU-1165 (the Details link says what it opens), FTU-1148 (the line names the button), FTU-1146 (porch title).
+  "dbuy.order.pickupDetails": "Pickup details",
+  "dbuy.order.orderDetails": "Order details",
+  "dhs.weLookTap": "Tap Something's wrong with it and we'll look before anyone is paid.",
+  "dhs.nothingOnPorch": "Nothing on the porch?",
+  // FTU-1782 (Q5-143): a free claim picks from the giver's times, not a seller's.
+  "dpk.w.giver": "The giver's pickup times",
 } as const;
 
 addEnglish(enDeclBuy);

@@ -14,7 +14,7 @@
 // @mutate src/components/shops/PublicShopView.tsx |       <ShopFaqs shopId={shop.id} />\n |
 // @mutate src/components/shops/ShopView.tsx |         <ShopFaqs shopId={s.id} />\n |
 // @mutate src/components/shops/ShopOrderSheet.tsx |           <p className="text-ds-11 text-muted-foreground">{shopWords(ORDER_HOLD_TEXT)}</p> |         <p className="text-ds-11 text-muted-foreground">Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.</p>
-// @mutate src/lib/shops/faqs.ts |     { key: "cancel", label: "Cancelling", text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label }, |     { key: "cancel", label: "Cancelling", text: "Free to cancel until the shop accepts" },
+// @mutate src/lib/shops/faqs.ts |     { key: "cancel", label: wordInLang("shb.sp.cancelling", "Cancelling"), text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label }, |     { key: "cancel", label: wordInLang("shb.sp.cancelling", "Cancelling"), text: "Free to cancel until the shop accepts" },
 // @mutate src/components/shops/PublicShopView.tsx |       {shop.offers_selling && <ShopPolicies shopId={shop.id} />}\n |
 // @mutate src/components/shops/ShopDashboardView.tsx |         <ShopPayoutRow />\n |
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql |   PERFORM public.require_feature('shops');\n  IF public.is_caller_banned() THEN |   IF public.is_caller_banned() THEN

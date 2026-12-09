@@ -31,6 +31,7 @@ import { fetchItemPreorders } from "@/lib/shops/preorders";
 import ShopDailyCap from "./ShopDailyCap";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import { refreshShopTakesOrders } from "./nudgePickupAddress";
 import "@/lib/i18n/enShopEdit";
 import type { MsgKey } from "@/lib/i18n/en";
 
@@ -49,7 +50,7 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopIte
       <div className="min-w-0 flex-1">
         <p className="font-semibold [overflow-wrap:anywhere]">{item.title}</p>
         <p className="text-ds-11 text-muted-foreground">
-          {t(STATUS_LABEL[item.status])} · {formatItemPrice(item.price_cents)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")} · {readinessLabel(item)}
+          {t(STATUS_LABEL[item.status])} · {formatItemPrice(item.price_cents)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}
         </p>
       </div>
       <div className="flex shrink-0 gap-2">
@@ -114,6 +115,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
       setTakeDown(null);
       toast.success(t("sed.it.takenDown"));
       void qc.invalidateQueries({ queryKey: ["shops", "items"] });
+      refreshShopTakesOrders(qc); // SHO-353: the last item off can change whether the shop takes orders
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });

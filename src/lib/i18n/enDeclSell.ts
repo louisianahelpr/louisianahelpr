@@ -462,7 +462,7 @@ export const enDeclSell = {
   "ddv.q4.chooseTime": "Choose a pickup time",
   "ddv.q4.pickFirst": "Pick a pickup time above.",
   "ddv.q4.verifiedTap": "You're verified. Tap Accept delivery to take it.",
-  "ddv.q4.handHint": "Hand it to {who} at the pickup, then tap Handed over.",
+  "ddv.q4.handHint": "Hand it to {who} at your door, or leave it out on your porch for them before then. If you hand it over in person, tap Handed over.",
   "ddv.q4.ruleDelivery": "You're paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund. If the Helpr leaves it and the buyer says nothing, you're paid about 48 hours after the drop-off.",
   "dset.jumpTo": "Jump to:",
   "ddv.stop.opensAt": "You can mark it picked up from {when}, or once the seller taps Handed over.",
@@ -569,6 +569,12 @@ export const enDeclSell = {
   "dsl.nx.waitRebook": "You reported that {buyer} missed the pickup. They can book one new time.",
   // FTU-1305 review: the reply sheet's free note says "Wanted post", never "a Wanted".
   "dsl.wr.freeNote": "Free listings can't answer a Wanted post, because there's no price to offer.",
+  // Fix queue 1203 Q3-19 (FTU-0983): the buyer and the seller are told whether they need to be home.
+  "ddv.q319.buyerAccepted": "{who} picks it up from the seller {when}, then brings it to your door.",
+  "ddv.q319.buyerHome": "It's left at your door with a photo, so you don't need to be home unless it can't be left outside.",
+  "ddv.q319.sellerAccepted": "{who} picks it up {when}.",
+  // FTU-1298: a shop's delivery card names its source; a Declutter one needs no label.
+  "ddv.q319.shopOrder": "Shop order",
   "dsl.mgr.sellFor": "Sell {seller}'s {title} for {price}?",
   "dsl.mgr.sellBody": "\"{title}\": every other offer on it closes, and the buyer gets 24 hours to pay.",
   "dsl.mgr.noBody": "\"{title}\": this offer ends, and the buyer is told it's a no.",
@@ -609,6 +615,8 @@ export const enDeclSell = {
   "dsl.strike.many": "You have {n} strikes.",
   "dsl.strike.opensOn": "Declutter opens again for you on {date}, when you're back under 3 strikes. Each strike goes away 1 year after you got it.",
   "dsl.strike.pausedUnder3": "Declutter is paused for you until you're back under 3 strikes. Each strike goes away 1 year after you got it.",
+  "dho.addPickupPhoto": "Add a pickup photo (optional)",
+  "dho.porchOutBuyerCap": "This photo shows where it is. Something wrong? Report it before you tap I got it.",
   // Q3-31 review (FTU-1181): the seller now gets a notice when her manager accepts or says no (20261209082211).
   "dsl.mgr.sellBodyTold": "\"{title}\": every other offer on it closes, and the buyer gets 24 hours to pay. {seller} is told.",
   "dsl.mgr.noBodyTold": "\"{title}\": this offer ends, and the buyer is told it's a no. {seller} is told too.",

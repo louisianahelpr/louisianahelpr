@@ -179,7 +179,7 @@ describe("Q3-24 money pages", () => {
     // Decided from data (no rows, tips, sales or Stripe account), inside the Earned half's own gate (pageReady).
     const tab = src("src/components/profile/EarningsTab.tsx");
     expect(tab).toContain("const brandNew = earningsJobs.length === 0 && tips.length === 0 && salesKnown && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount;");
-    expect(tab).toContain("{!salesSettled ? <EarningsSummaryBones /> : brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard");
+    expect(tab).toContain("{earnedFailed ? null : !salesSettled ? <EarningsSummaryBones /> : brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard");
     // The render proof (sales read pending, then landing) is q3-24-sales-gate.test.tsx.
     const gate = tab.indexOf('{view === "earned" && pageReady && (');
     expect(gate).toBeGreaterThan(0);

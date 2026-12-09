@@ -17,6 +17,8 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useFeature } from "@/hooks/useFeature";
+import { useAuthReady } from "@/hooks/useAuthReady";
+import { hadSessionOnThisBrowser } from "@/lib/hadSession";
 import { withDeclutterShipping } from "./declutterShippingCopy";
 import {
   COMMON_PROBLEMS,
@@ -150,6 +152,7 @@ const TopicSection = ({
   searching = false,
   es = null,
   allItems,
+  defaultOpen = false,
 }: {
   section: { topic: string; topicEs?: string; items: Array<{ q: string; a: string }> };
   /** The section's questions before any search filter, so a row's faq-<topic>-q<n> id stays its own while searching. */
@@ -162,6 +165,8 @@ const TopicSection = ({
   es?: HelpEs | null;
   /** F034: a search is on, so this (matching) section shows its matches open. */
   searching?: boolean;
+  /** V-640: Getting started starts open for a visitor who is not signed in. A tap still closes it. */
+  defaultOpen?: boolean;
 }) => {
   // Collapsed by default at EVERY width (owner, 2026-08-25: "the tabs in help
   // center also should open as expanded. They should be collapsed").
@@ -178,9 +183,13 @@ const TopicSection = ({
   // painted the section's contents, so `scroll-mt-24` alone lands the reader on
   // a closed row. `targeted` is a floor, never a lock: tapping the header still
   // closes it.
-  const [manualOpen, setManualOpen] = useState<boolean>(false);
+  //
+  // V-640 (first-time audit 12-3): the other exception is Getting started for a guest. The intro above it promises
+  // "Here's how it works and what it costs", so a visitor who is not signed in sees those answers without a tap.
+  // `manualOpen` is null until the first tap, so it follows `defaultOpen` (which settles once auth answers) until then.
+  const [manualOpen, setManualOpen] = useState<boolean | null>(null);
   const [dismissed, setDismissed] = useState(false);
-  const open = searching || manualOpen || (targeted && !dismissed);
+  const open = searching || (manualOpen ?? defaultOpen) || (targeted && !dismissed);
   const ref = useRef<HTMLDivElement | null>(null);
   const answerLinks = useHelpAnswerLinks();
 
@@ -212,7 +221,7 @@ const TopicSection = ({
         aria-expanded={open}
         aria-controls={`faq-panel-${topicSlug(section.topic)}`}
         onClick={() => {
-          setManualOpen((v) => !(v || (targeted && !dismissed)));
+          setManualOpen((v) => !((v ?? defaultOpen) || (targeted && !dismissed)));
           if (targeted) setDismissed(true);
         }}
         className="w-full flex items-center justify-between gap-6 py-4 sm:py-5 px-5 sm:px-6 text-left transition-opacity hover:opacity-80 min-h-11"
@@ -386,7 +395,11 @@ const HelpCenter = () => {
     : withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel);
   const searching = query.trim().length > 0;
   const sections = filterFaqSections(allSections, query);
-  const renderTopic = (section: FaqSection) => (
+  // V-640: a visitor who is not signed in. A browser that has held a session waits for auth to answer, so a member's
+  // Getting started never flashes open on a cold load.
+  const { user, isReady } = useAuthReady();
+  const guest = !user && (isReady || !hadSessionOnThisBrowser());
+  const renderTopic = (section: FaqSection, defaultOpen = false) => (
     <TopicSection
       key={section.topic}
       section={section}
@@ -395,6 +408,7 @@ const HelpCenter = () => {
       targetedQuestion={targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`)}
       searching={searching}
       es={es}
+      defaultOpen={defaultOpen}
     />
   );
 
@@ -452,10 +466,10 @@ const HelpCenter = () => {
           {/* F411 (audit 11-10): the four problems people arrive with, each opening three steps. */}
           {/* V-640/FTU-0919: say what the site is, then Getting started, before the problem shortcuts. */}
           {!searching && <p data-help-intro="" className="font-sans text-ds-15 leading-relaxed text-foreground">{wl("fd.help.intro", HELP_INTRO)}</p>}
-          {!searching && sections.slice(0, 1).map(renderTopic)}
+          {!searching && sections.slice(0, 1).map((s) => renderTopic(s, guest))}
           {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />}
           <div className="space-y-3 sm:space-y-4">
-            {(searching ? sections : sections.slice(1)).map(renderTopic)}
+            {(searching ? sections : sections.slice(1)).map((s) => renderTopic(s))}
             {searching && sections.length === 0 && (
               <p role="status" data-help-no-match="" className="rounded-[20px] border border-border bg-card px-5 py-4 text-ds-15 font-sans text-muted-foreground">
                 {/* Design audit areas 11-18 #21: curly quotes. */}

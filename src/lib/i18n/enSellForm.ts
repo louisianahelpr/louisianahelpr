@@ -252,6 +252,7 @@ export const enSellForm = {
   "sf.taxWhy": "Why we ask",
   // Q3-31 review (FTU-1228): the address is already saved, so no address box is on screen to call "this address".
   "sf.fs.porchMeansSaved": "Porch pickup: you leave it outside your pickup address and the buyer picks it up. Only the buyer who pays gets the address.",
+  "sf.sizeGuess": ", our guess",
 } as const;
 
 addEnglish(enSellForm);

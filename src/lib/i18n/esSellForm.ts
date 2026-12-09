@@ -234,4 +234,5 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.taxWhy": "Por qué preguntamos",
   // Q3-31 review (FTU-1228)
   "sf.fs.porchMeansSaved": "Recogida en el porche: usted lo deja afuera en su dirección de recogida y el comprador lo recoge. Solo el comprador que paga recibe la dirección.",
+  "sf.sizeGuess": ", calculado por nosotros",
 };

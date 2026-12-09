@@ -1,0 +1,178 @@
+/**
+ * Fix queue 1203 Q4-56 (Declutter: listing an item). One test per finding, named with its id. The sell screen is the
+ * real one (DeclutterSellPage -> SellOneScreen -> useSellFlowState), with the same harness as q4-33.test.tsx.
+ *
+ * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && ( | {!busy && sizePicked && (
+ * @mutate src/components/declutter/SellSummaryCard.tsx | ${sizePicked ? "" : t("sf.sizeGuess")} | ${""}
+ * @mutate src/components/declutter/useSellFlowState.ts |     if (urlItemId \|\| sizeKnown) return; |     return;
+ * @mutate src/components/declutter/sellForm.ts |   return category === "furniture" \|\| category === "appliances" ? "large" : "small"; |   return "small";
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const h = vi.hoisted(() => ({
+  disk: new Map<string, unknown>(),
+  calls: [] as string[],
+  events: [] as { event: string; props: Record<string, unknown> }[],
+  user: null as { id: string } | null,
+  // The last listing's setup (an address and ways from a listing posted before, with no usual times saved).
+  last: null as unknown,
+  // FTU-1238: a photo whose cleaning has not finished yet (a big HEIC on an iPhone).
+  slow: new Map<string, Promise<void>>(),
+  // DEC-312: the member's saved pickup times (fetchMyPickupWindows rows).
+  windows: [] as { weekday: number; starts_local: string; ends_local: string }[],
+  // FTU-1232: the AI answers with an error, so a member fills the listing in by hand.
+  aiFails: false,
+  // Q4-56: the AI answers with this draft.
+  aiDraft: null as unknown,
+}));
+
+vi.mock("idb-keyval", () => ({
+  get: async (k: string) => h.disk.get(k),
+  set: async (k: string, v: unknown) => void h.disk.set(k, v),
+  del: async (k: string) => void h.disk.delete(k),
+  delMany: async (ks: string[]) => ks.forEach((k) => h.disk.delete(k)),
+  keys: async () => [...h.disk.keys()],
+  createStore: () => ({}),
+}));
+vi.mock("@/lib/analytics", async (orig) => ({
+  ...(await orig<object>()),
+  track: (event: string, props: Record<string, unknown> = {}) => void h.events.push({ event, props }),
+}));
+vi.mock("@/lib/declutter/photos", async (orig) => ({
+  ...(await orig<object>()),
+  cleanListingPhoto: async (f: File) => { await h.slow.get(f.name); return f; },
+}));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => !!h.user, useFeatureStatus: () => ({ on: !!h.user, settled: true }) }));
+vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: new Set(["declutter"]), settled: true, failed: false }) }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: h.user, isReady: true }) }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: h.user, profile: h.user ? {} : null, isLoading: false }) }));
+vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: () => {}, gatedProps: () => ({}) }) }));
+vi.mock("@/components/declutter/SellerPayoutPrompt", () => ({ SellerPayoutPrompt: () => null }));
+vi.mock("@/hooks/useUserLocation", () => ({ useUserLocation: () => ({ status: "idle" }), getCachedUserLocation: () => null, deriveFallbackLocation: async () => null }));
+vi.mock("@/lib/geocode", () => ({ geocodeAddress: async () => ({ latitude: 30.45, longitude: -91.15 }) }));
+vi.mock("@/hooks/useMapKitJs", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/useMapKitJs")>()),
+  useMapKitJs: () => "missing-token" as const,
+}));
+vi.mock("@/components/AppPage", () => ({ default: ({ children }: { children: React.ReactNode }) => <main>{children}</main> }));
+vi.mock("@/components/declutter/DeclutterPriceHint", () => ({ default: () => null }));
+vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => h.last }));
+vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<object>()), fetchSellerDefaults: async () => null, saveSellerDefaults: async () => true }));
+vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [], fetchItemPickupPlaces: async () => [] }));
+vi.mock("@/lib/declutter/handover", async (orig) => ({ ...(await orig<object>()), fetchItemPickupWindows: async () => [] }));
+vi.mock("@/lib/declutter/porchDays", () => ({ fetchMyPorchDays: async () => null, saveMyPorchDays: async () => [], PORCH_DAYS_NOT_DEPLOYED: "not_deployed" }));
+vi.mock("@/lib/declutter/moves", async (orig) => ({ ...(await orig<object>()), fetchMyMoveOutDate: async () => null, fetchMyMoveItems: async () => [], fetchMyMovingSale: async () => null }));
+vi.mock("@/integrations/supabase/client", () => {
+  const deep = (path: string): unknown => new Proxy(() => {}, {
+    get: (_t, k) => (k === "then" ? undefined : deep(`${path}.${String(k)}`)),
+    apply: () => { h.calls.push(path); return deep(path); },
+  });
+  return { supabase: deep("supabase") };
+});
+vi.mock("@/lib/declutter/api", () => {
+  const rec = <T,>(name: string, v: T) => async () => { h.calls.push(name); return v; };
+  return {
+    fetchItem: rec("fetchItem", null), fetchMyItemPrivate: rec("fetchMyItemPrivate", null), fetchMyPickupWindows: async () => { h.calls.push("fetchMyPickupWindows"); return h.windows; },
+    fetchPhotos: rec("fetchPhotos", []), fetchHasAgreedSales: rec("fetchHasAgreedSales", false), fetchItemStatuses: rec("fetchItemStatuses", new Map()),
+    photoPublicUrl: (p: string) => `https://cdn/${p}`, photoCardUrl: (p: string) => `https://cdn/${p}`, CARD_PHOTO_PX: 480,
+    createDraft: rec("createDraft", "new-id"), setDropPct: rec("setDropPct", 5), fetchItemDropState: rec("fetchItemDropState", null),
+    updateDraft: rec("updateDraft", "ok"), setKeepUp: rec("setKeepUp", true), setHandovers: rec("setHandovers", []), fetchItemHandovers: rec("fetchItemHandovers", null),
+    stageListingPhoto: rec("stageListingPhoto", "path"), dropStagedPhotos: rec("dropStagedPhotos", undefined), addPhotoSteadily: rec("addPhotoSteadily", "p"),
+    removePhoto: rec("removePhoto", undefined), requestAiDraft: rec("requestAiDraft", {}), requestAiDraftFromPhotos: async () => (h.aiDraft ? h.aiDraft : h.aiFails ? Promise.reject(new Error("ai_unavailable")) : new Promise(() => {})),
+    requestAiCheckWithRetry: rec("requestAiCheckWithRetry", null), setPickupWindows: rec("setPickupWindows", 1), attestItem: rec("attestItem", undefined),
+    publishItem: rec("publishItem", "live"), setAutoFreeDays: rec("setAutoFreeDays", true), fetchKeepUp: rec("fetchKeepUp", null),
+    fetchGuestSellerCard: rec("fetchGuestSellerCard", null), pickupsLabel: () => "", requestFreeAt: rec("requestFreeAt", "r1"),
+    noteFreeNoTimes: async (id: string) => void h.calls.push(`noteFreeNoTimes:${id}`),
+    fetchWatching: async () => new Set<string>(), setWatch: async (id: string, on: boolean) => { h.calls.push(`setWatch:${id}:${on}`); return "ok"; },
+  };
+});
+
+
+import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
+import { featureSwitchBatchKey } from "@/lib/featureSwitchQuery";
+import { enSellForm } from "@/lib/i18n/enSellForm";
+import { esSellForm } from "@/lib/i18n/esSellForm";
+
+function open(entry = "/declutter/sell") {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  if (h.user) qc.setQueryData(featureSwitchBatchKey(h.user.id), { declutter: true });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={[entry]}>
+        <Routes>
+          <Route path="*" element={<DeclutterSellPage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+const jpg = (name: string) => new File(["x"], name, { type: "image/jpeg" });
+const addPhotos = (...names: string[]) => fireEvent.change(document.getElementById("sell-files")!, { target: { files: names.map(jpg) } });
+const rowValue = (field: string) => document.querySelector(`[data-summary-row="${field}"] [data-summary-value]`)?.textContent ?? null;
+
+beforeEach(() => {
+  h.disk.clear();
+  h.calls.length = 0;
+  h.events.length = 0;
+  h.slow.clear();
+  h.user = null;
+  h.last = null;
+  h.windows = [];
+  h.aiFails = false;
+  h.aiDraft = null;
+  let n = 0;
+  URL.createObjectURL = vi.fn(() => `blob:preview-${++n}`);
+  URL.revokeObjectURL = vi.fn();
+  Element.prototype.scrollIntoView = vi.fn();
+});
+afterEach(cleanup);
+
+describe("Q4-56: listing an item", () => {
+  it("DEC-321 / FTU-1769: the AI's size stays in sight, marked as our guess, with a way to change it", async () => {
+    h.user = { id: "u1" };
+    h.aiDraft = { title: "Dining chair", description: "One wooden chair.", category: "furniture", deliverySize: "large", conditionStars: 4, flagged: false, priceDollars: 15 };
+    open();
+    await screen.findByRole("heading", { name: "Show it off" });
+    addPhotos("a.jpg");
+    await waitFor(() => expect(rowValue("title")).toBe("Dining chair"));
+    expect(rowValue("size")).toMatch(/^Large/);
+    expect(rowValue("size")).toContain(", our guess");
+    fireEvent.click(screen.getByRole("button", { name: "Edit size" }));
+    const radios = await screen.findAllByRole("radio");
+    const small = radios.find((r) => /^Small/.test(r.textContent ?? ""))!;
+    fireEvent.click(small);
+    // The seller's own pick is no longer a guess.
+    await waitFor(() => expect(rowValue("size")).toMatch(/^Small/));
+    expect(rowValue("size")).not.toContain("our guess");
+  });
+
+  it("DEC-313: with no AI answer the size follows the category as our guess, and never holds up Post", async () => {
+    h.user = { id: "u1" };
+    h.aiFails = true;
+    open();
+    await screen.findByRole("heading", { name: "Show it off" });
+    addPhotos("a.jpg");
+    await waitFor(() => expect(document.querySelector('[data-summary-row="size"]')).not.toBeNull());
+    expect(rowValue("size")).toBe("Small (fits in a car), our guess");
+    fireEvent.click(screen.getByRole("button", { name: "Add category" }));
+    fireEvent.change(screen.getByLabelText("Search categories"), { target: { value: "furniture" } });
+    await waitFor(() => expect(document.querySelector('[data-category-leaf="furniture"]')).not.toBeNull());
+    fireEvent.click(document.querySelector('[data-category-leaf="furniture"]') as HTMLElement);
+    await waitFor(() => expect(rowValue("size")).toBe("Large (needs a truck), our guess"));
+    fireEvent.click(screen.getByRole("button", { name: "Post it" }));
+    const marked = await screen.findAllByTestId("sell-form-problem");
+    expect(marked.length).toBeGreaterThan(0);
+    expect(marked.map((m) => m.getAttribute("data-problem-at"))).not.toContain("size");
+    expect(screen.queryByText(enSellForm["sf.sizeProblem"])).toBeNull();
+  });
+
+  it("DEC-321 / FTU-1769: the guess words exist in English and Spanish and read plainly", () => {
+    expect(enSellForm["sf.sizeGuess"]).toBe(", our guess");
+    expect(esSellForm["sf.sizeGuess"]).toBeTruthy();
+    expect(esSellForm["sf.sizeGuess"]).not.toBe(enSellForm["sf.sizeGuess"]);
+    expect(enSellForm["sf.sizeGuess"]).not.toMatch(/\u2014|!/);
+  });
+});

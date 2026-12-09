@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.pickup \|\| first.needs?.times)} | hidePickup={!!(first.needs?.pickup && first.needs?.times)}
  * @mutate src/components/declutter/SellOneScreen.tsx | hideHead={!!(first.needs && anyNeeded(first.needs))} | hideHead={false}
  * @mutate src/components/declutter/SellOneScreen.tsx |   const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored; |   const folded = false;
- * @mutate src/components/declutter/SellOneScreen.tsx |   if (!writing && !s.sizeKnown && member) out.push |   if (!writing && !s.sizeKnown) out.push
+ * @mutate src/components/declutter/SellOneScreen.tsx |   // DEC-313: the size is not one of the owner's six, so it never blocks Post. |   if (!s.sizeKnown) out.push({ message: tr("sf.sizeProblem"), at: "size" });
  * @mutate src/components/declutter/SellOneScreen.tsx |         {s.isGuest && !askSignup && <p | {false && <p
  * @mutate src/components/declutter/SellOneScreen.tsx |     track("declutter_sell_post_tapped", { guest: s.isGuest }); |     void 0;
  * @mutate src/components/declutter/useSellFlowState.ts |           setHeld((h) => [...h, f]);\n        } catch | void 0;\n        } catch
@@ -308,8 +308,8 @@ describe("Q4-33: listing an item", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
     await screen.findByRole("heading", { name: "Create your free account to post" });
     expect(screen.queryByText(enSellForm["sf.sizeProblem"])).toBeNull();
-    // Control: signed in, the size is asked (on this same screen, with the Pickup box). The writer runs on the kept
-    // photos after sign-up (DEC-322); here it fails, so nothing answered the size.
+    // Signed in, the size no longer stops Post either (DEC-313, Q4-56): with nothing answering it (the writer runs on
+    // the kept photos after sign-up, DEC-322, and here it fails) it follows the category and says it is our guess.
     cleanup();
     h.user = { id: "u-new" };
     h.aiFails = true;
@@ -317,7 +317,9 @@ describe("Q4-33: listing an item", () => {
     await screen.findByText("Your listing is here, ready to post.");
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     const marked = await screen.findAllByTestId("sell-form-problem");
-    expect(marked.map((m) => m.getAttribute("data-problem-at"))).toContain("size");
+    expect(marked.length).toBeGreaterThan(0);
+    expect(marked.map((m) => m.getAttribute("data-problem-at"))).not.toContain("size");
+    expect(document.querySelector('[data-summary-row="size"] [data-summary-value]')?.textContent).toMatch(/, our guess$/);
   });
 
   it("FTU-1238: each photo shows as soon as it is ready, not after the slowest one in the pick", async () => {
@@ -375,7 +377,7 @@ describe("Q4-33: listing an item", () => {
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
     fireEvent.click(screen.getByRole("button", { name: "Add price" }));
     fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add size" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit size" }));
     fireEvent.click(await screen.findByRole("radio", { name: "Small (fits in a car)" }));
     pickCategoryAndCondition();
     fireEvent.click(document.getElementById("sell-tax")!);

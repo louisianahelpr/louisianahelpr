@@ -6,9 +6,9 @@
  * continue_day_label in America/Chicago, the house style every other dated notice uses.
  * Reads the NEWEST definition of declutter_take_item (effectiveDefs), comments blanked.
  *
- * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |   RETURNING id, checkout_by INTO v_line, v_by; |   RETURNING id INTO v_line; v_by := now();
- * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql | offer for "%s". Check out by %s to keep it: choose pickup or delivery | offer for "%s". Check out within 24 hours: choose pickup or delivery
- * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql | v_title, v_buyer_price, v_by_words) END, | v_title, v_buyer_price, 'soon') END,
+ * @mutate supabase/migrations/20261209235500_q4_52_free_notices_say_ask.sql |   RETURNING id, checkout_by INTO v_line, v_by; |   RETURNING id INTO v_line; v_by := now();
+ * @mutate supabase/migrations/20261209235500_q4_52_free_notices_say_ask.sql | offer for "%s". Check out by %s to keep it: choose pickup or delivery | offer for "%s". Check out within 24 hours: choose pickup or delivery
+ * @mutate supabase/migrations/20261209235500_q4_52_free_notices_say_ask.sql | v_title, v_buyer_price, v_by_words) END, | v_title, v_buyer_price, 'soon') END,
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

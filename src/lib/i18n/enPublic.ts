@@ -400,6 +400,10 @@ export const enPublic = {
   "safety.reportHelpLink": "How reporting works",
   // JOB-012 (fix queue 1203): the guest save button.
   "pub.job.saveGuest": "Save this job. You'll sign up to keep it.",
+  // V-637 (fix queue 1203, Q4-52): the three Safety tip groups.
+  "safety.groupBefore": "Before you meet",
+  "safety.groupMeeting": "Meeting in person",
+  "safety.groupWrong": "If something goes wrong",
 } as const;
 
 addEnglish(enPublic);

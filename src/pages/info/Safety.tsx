@@ -36,24 +36,41 @@ export default function Safety() {
         <li className={INFO_CARD_ROW} data-safety-declutter="">{t("safety.declutter")}</li>
       </ul>
       {/* FTU-0923 (audit 12-03): what to do, not only what we do. Meeting safely, the SOS button, scams, 911, report
-          and block, in the same white card. */}
-      <ul className={`${INFO_COLUMN} ${INFO_CARD_LIST} mt-4`} data-safety-tips="">
-        <li className={INFO_CARD_ROW}>{t("safety.beforeHire")}</li>
-        <li className={INFO_CARD_ROW}>{t("safety.atHome")}</li>
-        <li className={INFO_CARD_ROW}>{t("safety.meetSafe")}</li>
-        <li className={INFO_CARD_ROW}>{t("safety.scams")}</li>
-        <li className={INFO_CARD_ROW}>{t("safety.reportBlock")}</li>
-        <li className={`${INFO_CARD_ROW} font-semibold`} data-safety-911="">
-          {t("safety.danger")}{" "}
-          <a href="tel:911" className="underline underline-offset-2">{t("safety.call911")}</a>
-        </li>
-      </ul>
+          and block. V-637 (audit 12-03): in three short groups a nervous first-timer can scan, before, during and if
+          something goes wrong, with Contact support in the last one. Plain headings, no icons (design rules 6). */}
+      <div className={`${INFO_COLUMN} mt-4 space-y-4`} data-safety-tips="">
+        <section aria-labelledby="safety-before">
+          <h2 id="safety-before" className="mb-2 px-1 text-ds-17 font-semibold" data-safety-group="before">{t("safety.groupBefore")}</h2>
+          <ul className={INFO_CARD_LIST}>
+            <li className={INFO_CARD_ROW}>{t("safety.beforeHire")}</li>
+            <li className={INFO_CARD_ROW}>{t("safety.scams")}</li>
+          </ul>
+        </section>
+        <section aria-labelledby="safety-meeting">
+          <h2 id="safety-meeting" className="mb-2 px-1 text-ds-17 font-semibold" data-safety-group="meeting">{t("safety.groupMeeting")}</h2>
+          <ul className={INFO_CARD_LIST}>
+            <li className={INFO_CARD_ROW}>{t("safety.atHome")}</li>
+            <li className={INFO_CARD_ROW}>{t("safety.meetSafe")}</li>
+          </ul>
+        </section>
+        <section aria-labelledby="safety-wrong">
+          <h2 id="safety-wrong" className="mb-2 px-1 text-ds-17 font-semibold" data-safety-group="wrong">{t("safety.groupWrong")}</h2>
+          <ul className={INFO_CARD_LIST}>
+            <li className={INFO_CARD_ROW}>{t("safety.reportBlock")}</li>
+            <li className={`${INFO_CARD_ROW} font-semibold`} data-safety-911="">
+              {t("safety.danger")}{" "}
+              <a href="tel:911" className="underline underline-offset-2">{t("safety.call911")}</a>
+            </li>
+            <li className={INFO_CARD_ROW}>
+              <Link to="/support?topic=report_someone" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">{t("safety.supportLink")}</Link>
+            </li>
+          </ul>
+        </section>
+      </div>
       <nav aria-label={t("safety.moreHelp")} className={`${INFO_COLUMN} mt-4 flex flex-wrap items-center gap-x-1 font-sans text-ds-15 font-semibold`} data-safety-links="">
         <Link to="/rules" className="inline-flex min-h-11 items-center px-2 underline underline-offset-2">{t("safety.rulesLink")}</Link>
         <span aria-hidden className="text-muted-foreground">·</span>
         <Link to="/help" className="inline-flex min-h-11 items-center px-2 underline underline-offset-2">{t("safety.helpLink")}</Link>
-        <span aria-hidden className="text-muted-foreground">·</span>
-        <Link to="/support?topic=report_someone" className="inline-flex min-h-11 items-center px-2 underline underline-offset-2">{t("safety.supportLink")}</Link>
       </nav>
     </PublicHeaderPage>
   );

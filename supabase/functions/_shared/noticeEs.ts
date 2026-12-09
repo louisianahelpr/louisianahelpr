@@ -157,6 +157,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Dispute auto-resolved", "Disputa resuelta automáticamente"],
   ["Job disputed", "Trabajo en disputa"],
   ["New request for your free item", "Nueva solicitud para su artículo gratis"],
+  // Q4-52 FTU-1309 (20261209235500): Free says ask, not request or claim.
+  ["A neighbor asked for your free item", "Un vecino pidió su artículo gratis"],
+  ["A neighbor is taking your free item", "Un vecino se lleva su artículo gratis"],
   ["Payout account required", "Se necesita una cuenta de pagos"],
   ["Pick someone today", "Elija a alguien hoy"],
   ["Someone's buying your item", "Alguien está comprando su artículo"],
@@ -427,6 +430,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} did not answer your counteroffer on "{q}" within 48 hours, so it closed.', '{name} no respondió a su contraoferta por "{q}" en 48 horas, así que se cerró.'],
   ["You did not answer {name}'s offer on \"{q}\" within 48 hours, so it closed.", 'Usted no respondió a la oferta de {name} por "{q}" en 48 horas, así que se cerró.'],
   ['{name} claimed "{q}". They have 48 hours to choose a pickup.', '{name} pidió "{q}". Tiene 48 horas para elegir cómo recogerlo.'],
+  ['A neighbor is taking "{q}". They have 48 hours to choose a pickup.', 'Un vecino se lleva "{q}". Tiene 48 horas para elegir cómo recogerlo.'],
+  ['{name} is taking "{q}". They have 48 hours to choose a pickup.', '{name} se lleva "{q}". Tiene 48 horas para elegir cómo recogerlo.'],
   ['{name} is checking out "{q}" for {amount}. It\'s held for them for 30 minutes. We\'ll tell you when they pay.', '{name} está pagando "{q}" por {amount}. Se le reserva por 30 minutos. Le avisaremos cuando pague.'],
   ['"{q}" is held for {name} at {amount}. They have 24 hours to check out and pay. We\'ll tell you when they pay.', '"{q}" está reservado para {name} por {amount}. Tiene 24 horas para pagar. Le avisaremos cuando pague.'],
   // Builder 1's 2de8d159fe (HANDOFF-B1.md): declutter_take_item says WHO accepted. A seller's accept keeps "{name}

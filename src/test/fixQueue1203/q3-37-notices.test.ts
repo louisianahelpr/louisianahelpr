@@ -17,7 +17,7 @@
  * @mutate supabase/functions/auto-expire-jobs/index.ts | message: `${helprName} didn't confirm "${job.title}" in time, so it's open again. Pick another applicant or share it.`, | message: `"${job.title}" was automatically re-opened because the Helpr didn't confirm they were still on by the deadline.`,
  * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | PERFORM public.declutter_notify(w.user_id, 'new_offers', 'Offer on your Wanted post', | PERFORM public.declutter_notify(w.user_id, 'new_offers', 'A seller has a match',
  * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql |     PERFORM public.declutter_notice_ref(v_id);\n | \n
- * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | WHEN p_title IN ('A seller has a match', 'Offer on your Wanted post') | WHEN p_title IN ('A seller has a match')
+ * @mutate supabase/migrations/20261209235500_q4_52_free_notices_say_ask.sql | WHEN p_title IN ('A seller has a match', 'Offer on your Wanted post') | WHEN p_title IN ('A seller has a match')
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { resolve } from "node:path";

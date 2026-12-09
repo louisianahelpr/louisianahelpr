@@ -7,7 +7,7 @@
  * 6 FAIL without the migration).
  */
 // @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql | CASE WHEN o.wanted_id IS NULL AND NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT | CASE WHEN NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT
-// @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |     IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL))\n | IF true\n
+// @mutate supabase/migrations/20261209235500_q4_52_free_notices_say_ask.sql |     IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL))\n | IF true\n
 // @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |           COALESCE(v_buyer, 'A buyer'), cardinality(v_ids) |           v_buyer, cardinality(v_ids)
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
@@ -26,7 +26,8 @@ describe("F356 follow-up part 2: more seller notices name the buyer", () => {
     expect(defs.get("declutter_request_bundle")?.file).toMatch(/20261120184430_declutter_no_id_no_setup_fee\.sql$/);
     // Fix queue 1203 Q1-05 (DEC-124) restated it with the buyer price.
     // Fix queue 1203 Q4-10 (DEC-127) restated it verbatim, adding only the test-vs-real refusal.
-    expect(defs.get("declutter_take_item")?.file).toMatch(/20261208001000_declutter_test_accounts_off_real_items\.sql$/);
+    // Fix queue 1203 Q4-52 (FTU-1309) restated it verbatim, the free take saying "is taking" instead of "claimed".
+    expect(defs.get("declutter_take_item")?.file).toMatch(/20261209235500_q4_52_free_notices_say_ask\.sql$/);
     // Restated with the block/ban rule (20261112010100).
     expect(defs.get("declutter_deadline_sweep")?.file).toMatch(/20261112010100_declutter_names_hidden_across_block_or_ban\.sql$/);
   });
@@ -44,13 +45,13 @@ describe("F356 follow-up part 2: more seller notices name the buyer", () => {
     expect(s).toContain(`format('%s did not answer your counteroffer on "%s" within 48 hours, so it closed.', COALESCE(r.buyer_name, 'The buyer'), r.title)`);
   });
 
-  it("take_item: claimed and buying, never on a Wanted thread, titles unchanged", () => {
+  it("take_item: taking and buying, never on a Wanted thread, titles unchanged (the free take's says taking, Q4-52)", () => {
     const t = flat("declutter_take_item");
     expect(t).toContain("IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL)) AND NOT public.declutter_names_hidden(p_buyer, v_seller) THEN SELECT public.member_display_name(bp.full_name, NULL) INTO v_buyer");
-    expect(t).toContain(`THEN format('%s claimed "%s". They have 48 hours to choose a pickup.', v_buyer, v_title)`);
+    expect(t).toContain(`THEN format('%s is taking "%s". They have 48 hours to choose a pickup.', v_buyer, v_title)`);
     expect(t).toContain("COALESCE(v_buyer, 'Someone'), v_title, v_price)");
     expect(t).toContain("v_title, COALESCE(v_buyer, 'the buyer'), v_price)");
     expect(t.match(/'Someone''s buying your item'/g)?.length).toBe(2);
-    expect(t).toContain("'Someone claimed your free item'");
+    expect(t).toContain("'A neighbor is taking your free item'");
   });
 });

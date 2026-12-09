@@ -1,7 +1,7 @@
 // @mutate supabase/migrations/20261102022901_declutter_items_hidden_from_blocked.sql |         AND (NOT is_seed OR NOT (SELECT public.seed_hidden_in_discovery()))\n |         AND true\n
 // @mutate supabase/migrations/20261031060656_declutter_guest_read.sql |     AND NOT is_seed\n  ); |     AND true\n  );
 // @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |      OR (v_seed AND public.seed_hidden_for(p_buyer))\n |      OR false\n
-// @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |      AND public.seed_hidden_for(p_buyer) THEN\n    RAISE EXCEPTION 'item_not_found' |      AND false THEN\n    RAISE EXCEPTION 'item_not_found'
+// @mutate supabase/migrations/20261209235500_q4_52_free_notices_say_ask.sql |      AND public.seed_hidden_for(p_buyer) THEN\n    RAISE EXCEPTION 'item_not_found' |      AND false THEN\n    RAISE EXCEPTION 'item_not_found'
 //
 // Cowork design audit 2026-10-20, D1: the owner (an admin, not a test account)
 // saw test sellers' fixtures ("Fixture rocking chair [E2E-PRODAUDIT]",

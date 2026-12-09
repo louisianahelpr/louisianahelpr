@@ -289,20 +289,21 @@ describe("Q5-143 Declutter seller copy", () => {
   });
 
   // Behaviour runs verbatim in src/test/pglite/fixQueueQ5143.pglite.mjs (ALL PASS; 3 FAILED with NEW_MIGRATION=skip).
-  // @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql | IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN | IF false THEN
+  // @mutate supabase/migrations/20261209235500_q4_52_free_notices_say_ask.sql | IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN | IF false THEN
   it("FTU-1335: the giver's own fallback pick sends the giver nothing and tells the asker why they choose again", () => {
     const dir = path.join(ROOT, "supabase/migrations");
     const newest = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /CREATE OR REPLACE FUNCTION public\.declutter_take_item\(/i.test(fs.readFileSync(path.join(dir, f), "utf8"))).pop()!;
-    expect(newest).toMatch(/_declutter_test_accounts_off_real_items\.sql$/); // Q4-10 DEC-127 restated it verbatim plus one refusal
+    expect(newest).toMatch(/_q4_52_free_notices_say_ask\.sql$/); // Q4-10 DEC-127 restated it plus one refusal; Q4-52 FTU-1309 the free take's words
     const sql = blankSqlComments(fs.readFileSync(path.join(dir, newest), "utf8"));
     const free = sql.slice(sql.indexOf("IF p_price = 0 THEN"), sql.indexOf("ELSIF p_source = 'buy' THEN"));
     expect(free.length).toBeGreaterThan(200);
     const pick = free.slice(free.indexOf("IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN"), free.indexOf("ELSE"));
     expect(pick).toContain("we couldn''t book a pickup from your request");
     expect(pick).not.toContain("Someone claimed your free item");
+    expect(pick).not.toContain("A neighbor is taking your free item");
     const claim = free.slice(free.indexOf("ELSE"));
-    expect(claim).toContain("'Someone claimed your free item'");
+    expect(claim).toContain("'A neighbor is taking your free item'");
     expect(claim).toContain("is free and held for you");
   });
 });

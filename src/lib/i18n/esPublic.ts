@@ -355,4 +355,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "safety.reportHelpLink": "Cómo funcionan los reportes",
   // JOB-012 (fix queue 1203): the guest save button.
   "pub.job.saveGuest": "Guarde este trabajo. Se registra para no perderlo.",
+  // V-637 (fix queue 1203, Q4-52): the three Safety tip groups.
+  "safety.groupBefore": "Antes de verse",
+  "safety.groupMeeting": "Al verse en persona",
+  "safety.groupWrong": "Si algo sale mal",
 };

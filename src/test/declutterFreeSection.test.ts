@@ -13,7 +13,7 @@
  * and the screens that carry it.
  *
  * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF v_items = 0 THEN\n    RAISE EXCEPTION 'free_order' |   IF false THEN\n    RAISE EXCEPTION 'free_order'
- * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |   IF v_open >= (public.declutter_free_rules() ->> 'max_open_claims')::integer THEN |   IF false THEN
+ * @mutate supabase/migrations/20261209235500_q4_52_free_notices_say_ask.sql |   IF v_open >= (public.declutter_free_rules() ->> 'max_open_claims')::integer THEN |   IF false THEN
  * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |   IF p_handover IS NULL OR p_handover NOT IN ('pickup_home', 'porch') THEN |   IF p_handover IS NULL THEN
  * @mutate supabase/migrations/20261209213000_q4_54_enjoy_notice_opens_the_review.sql |   IF o.paid_with = 'free' THEN\n    PERFORM public.declutter_notify(o.seller_id | IF false THEN\n    PERFORM public.declutter_notify(o.seller_id
  * @mutate supabase/migrations/20261107174801_declutter_buy_now_one_page.sql |   IF v_item.o_price_cents = 0 THEN | IF false THEN
@@ -55,7 +55,8 @@ describe("the Declutter Free section", () => {
     // 12-03 (20261203173255, fix queue 1203 Q1-05 DEC-124): restated with the buyer told the fee-included price; the free claim is kept.
     // 12-03 (20261204001900, fix queue 1203 Q5-143 FTU-1335): restated so the giver's own fallback pick sends the giver nothing; the free claim is kept.
     // 12-08 (20261208001000, fix queue 1203 Q4-10 DEC-127): restated so a test account never takes a real member's item; the free claim is kept.
-    expect(newestFunction("declutter_take_item").file).toContain("20261208001000_declutter_test_accounts_off_real_items.sql");
+    // 12-09 (20261209235500, fix queue 1203 Q4-52 FTU-1309): restated so the free take says "is taking", not "claimed".
+    expect(newestFunction("declutter_take_item").file).toContain("20261209235500_q4_52_free_notices_say_ask.sql");
     // declutter_checkout_free: restated by #26 (20261028204431, its notice line), #37 (20261028223036, its seller link)
     // and the ways the giver ticked (20261028235247_declutter_handover_choices.sql: handover_not_offered).
     // Then D-NEW14 porch places (20261030164712: porch_place_needed and the frozen place, insertion only).

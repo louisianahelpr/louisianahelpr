@@ -9,13 +9,19 @@
  * @mutate src/components/declutter/FreeAskSheet.tsx |           {" "}{t("fask.noteIfNot", { name: giverFirstName })} |
  * @mutate src/pages/info/Safety.tsx |       <p className={`${INFO_COLUMN} mb-4 px-1 text-ds-15 text-muted-foreground`} data-safety-intro="">{t("safety.intro")}</p> |
  * @mutate src/pages/info/Safety.tsx |           <Link to="/help#faq-trust-safety" className="underline underline-offset-2">{t("safety.reportHelpLink")}</Link> |
+ * @mutate src/pages/info/Safety.tsx |           <h2 id="safety-wrong" className="mb-2 px-1 text-ds-17 font-semibold" data-safety-group="wrong">{t("safety.groupWrong")}</h2> |
+ * @mutate supabase/migrations/20261209235500_q4_52_free_notices_say_ask.sql | PERFORM public.declutter_notify(v_seller, 'new_offers', 'A neighbor is taking your free item', | PERFORM public.declutter_notify(v_seller, 'new_offers', 'Someone claimed your free item',
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ["A neighbor asked for your free item", "Un vecino pidió su artículo gratis"], |
+ *
+ * FTU-1309 server part: backend proof src/test/pglite/q452FreeNoticesSayAsk.pglite.mjs (migration 20261209235500,
+ * 3x replay; NEW_MIGRATION=skip red: 5 FAIL).
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { toast } from "sonner";
-import { blankComments } from "@/test/helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 
 vi.mock("@/lib/useIdCheckOnForViewer", () => ({ useIdCheckOnForViewer: () => true }));
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
@@ -37,6 +43,7 @@ import { enPublic } from "@/lib/i18n/enPublic";
 import { esPublic } from "@/lib/i18n/esPublic";
 import { SHELL_EMPTY_HTML } from "@/lib/browseShellCards.mjs";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 import Safety from "@/pages/info/Safety";
 
 const code = (f: string) => blankComments(readFileSync(f, "utf8"));
@@ -163,5 +170,51 @@ describe("Q4-52", () => {
       plain(esPublic[k]);
     }
     expect(esPublic["safety.moneyHeld"]).toMatch(/Stripe/);
+  });
+
+  it("FTU-1309 (server part): the giver's free notices say asked and taking, never request or claimed, in English and Spanish", () => {
+    const sql = blankSqlComments(readFileSync("supabase/migrations/20261209235500_q4_52_free_notices_say_ask.sql", "utf8"));
+    const fn = (name: string) => {
+      const at = sql.lastIndexOf(`CREATE OR REPLACE FUNCTION public.${name}(`);
+      expect(at, name).toBeGreaterThan(-1);
+      const next = sql.indexOf("CREATE OR REPLACE FUNCTION", at + 1);
+      return sql.slice(at, next < 0 ? undefined : next);
+    };
+    const ask = fn("declutter_request_free");
+    expect(ask).toContain("'declutter_offers', 'A neighbor asked for your free item',");
+    expect(ask).not.toContain("New request for your free item");
+    const take = fn("declutter_take_item");
+    expect(take).toContain("'new_offers', 'A neighbor is taking your free item',");
+    expect(take).toContain(`format('%s is taking "%s". They have 48 hours to choose a pickup.', v_buyer, v_title)`);
+    expect(take).not.toMatch(/Someone claimed your free item|claimed "%s"|was claimed\. The buyer/);
+    // The new title is filed with the old one (kept for rows already sent).
+    const kinds = fn("declutter_notice_type");
+    expect(kinds).toContain("'Someone claimed your free item', 'Sold: waiting for the buyer to pay',");
+    expect(kinds).toContain("'A neighbor is taking your free item',");
+    expect(noticeInSpanish("A neighbor asked for your free item")).toBe("Un vecino pidió su artículo gratis");
+    expect(noticeInSpanish("A neighbor is taking your free item")).toBe("Un vecino se lleva su artículo gratis");
+    expect(noticeInSpanish('Cal C. is taking "Stroller". They have 48 hours to choose a pickup.')).toBe('Cal C. se lleva "Stroller". Tiene 48 horas para elegir cómo recogerlo.');
+    for (const t of ["A neighbor asked for your free item", "A neighbor is taking your free item"]) expect(t.length).toBeLessThanOrEqual(40);
+  });
+
+  it("V-637: Safety tips sit in three groups a first-timer can scan, with Contact support under If something goes wrong", () => {
+    const { container } = render(<MemoryRouter><Safety /></MemoryRouter>);
+    const groups = [...container.querySelectorAll("[data-safety-tips] section")];
+    expect(groups.map((g) => g.querySelector("h2")?.textContent)).toEqual(["Before you meet", "Meeting in person", "If something goes wrong"]);
+    const text = (i: number) => groups[i].textContent ?? "";
+    expect(text(0)).toMatch(/reviews/);
+    expect(text(0)).toMatch(/Venmo, Cash App, Zelle/);
+    expect(text(1)).toMatch(/SOS button/);
+    expect(text(1)).toMatch(/Meet at a safe spot/);
+    expect(text(2)).toMatch(/Block user/);
+    expect(groups[2].querySelector('a[href="tel:911"]')).not.toBeNull();
+    expect(groups[2].querySelector('a[href="/support?topic=report_someone"]')?.textContent).toBe("Contact support");
+    for (const k of ["safety.groupBefore", "safety.groupMeeting", "safety.groupWrong"] as const) {
+      expect(esPublic[k]).toBeTruthy();
+      plain(enPublic[k]);
+      plain(esPublic[k]);
+      // Sentence case, no Title Case.
+      expect(enPublic[k].slice(1)).toBe(enPublic[k].slice(1).toLowerCase());
+    }
   });
 });

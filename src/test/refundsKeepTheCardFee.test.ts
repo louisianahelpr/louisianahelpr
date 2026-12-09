@@ -859,7 +859,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // for you', 'Offer declined for you' under declutter_offers; 'Offer on your Wanted post' under declutter_wanted;
       // 'A problem was reported on your purchase' under declutter_refunds, the kind its 'warning' fallback already
       // gave), checked by a line diff; still a title-to-kind map, no amount.
-      declutter_notice_type: "20261209120008_wanted_reply_notice_says_offer.sql c0319ba41db311c7",
+      // Re-pinned (Q4-52 FTU-1309, 12-09): 20261209235500 restates 20261209120008 verbatim plus one title ('A neighbor is
+      // taking your free item' under declutter_sales, beside the old 'Someone claimed your free item'), checked by a line
+      // diff; still a title-to-kind map, no amount.
+      declutter_notice_type: "20261209235500_q4_52_free_notices_say_ask.sql e24987c2d523cf94",
       // Q2307 (20261021204947), reviewed: a payment on an order a party has left is refunded in full as 'order_closed'
       // (full_platform_absorbs: nobody at the table did anything wrong); a replay answers the same refund row, and the
       // payment that already paid a settled order answers already_paid (money re-review R1).

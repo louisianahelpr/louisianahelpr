@@ -5,6 +5,8 @@
  *
  * @mutate src/pages/profile/AutoTip.tsx |     const ok = await writeNow(patch, "AutoTip.pill"); |     const ok = true;
  * @mutate src/pages/profile/AutoTip.tsx |     if (!ok) {\n      setOther(before.other); |     if (false) {\n      setOther(before.other);
+ * @mutate src/pages/profile/AutoTip.tsx |               disabled={tipBusy \|\| pillBusy}\n              aria-labelledby="auto-tip-heading" |               disabled={tipBusy}\n              aria-labelledby="auto-tip-heading"
+ * @mutate src/pages/profile/AutoTip.tsx | onClick={() => void pickChip(c)} disabled={tipBusy \|\| pillBusy} | onClick={() => void pickChip(c)}
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -13,12 +15,16 @@ import { MemoryRouter } from "react-router-dom";
 const updates: Record<string, unknown>[] = [];
 let profileRow: Record<string, unknown> = {};
 let failNext = false;
+let hold: Promise<void> | null = null;
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: () => ({
       update: (patch: Record<string, unknown>) => {
         updates.push(patch);
-        return { eq: () => ({ select: async () => (failNext ? { data: null, error: { message: "boom" } } : { data: [{ user_id: "u1" }], error: null }) }) };
+        return { eq: () => ({ select: async () => {
+          if (hold) await hold;
+          return failNext ? { data: null, error: { message: "boom" } } : { data: [{ user_id: "u1" }], error: null };
+        } }) };
       },
     }),
   },
@@ -38,6 +44,7 @@ describe("JOB-384: default-tip pills save on tap", () => {
   beforeEach(() => {
     updates.length = 0;
     failNext = false;
+    hold = null;
     profileRow = { user_id: "u1", auto_tip_mode: "percent", auto_tip_value: 15, auto_tip_cap: null, auto_release_on_complete: false };
   });
 
@@ -74,5 +81,25 @@ describe("JOB-384: default-tip pills save on tap", () => {
     const save = await screen.findByRole("button", { name: "Save tip amount" });
     const release = screen.getByRole("switch", { name: "Instant release" });
     expect(save.compareDocumentPosition(release) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("JOB-384 review: while a pill write is out, the on/off switch and the pills are locked, so two writes never race", async () => {
+    let release!: () => void;
+    hold = new Promise<void>((r) => { release = r; });
+    renderIt();
+    const sw = await screen.findByRole("switch", { name: "Tip automatically after each job" });
+    expect(sw).not.toBeDisabled();
+    fireEvent.click(screen.getByRole("radio", { name: "20%" }));
+    await waitFor(() => expect(updates.length).toBe(1));
+    await waitFor(() => expect(sw).toBeDisabled());
+    expect(screen.getByRole("radio", { name: "10%" })).toBeDisabled();
+    fireEvent.click(sw);
+    fireEvent.click(screen.getByRole("radio", { name: "10%" }));
+    expect(updates.length).toBe(1);
+    release();
+    await waitFor(() => expect(sw).not.toBeDisabled());
+    expect(screen.getByRole("radio", { name: "10%" })).not.toBeDisabled();
+    expect(updates).toEqual([{ auto_tip_mode: "percent", auto_tip_value: 20, auto_tip_cap: null }]);
+    expect(sw).toHaveAttribute("aria-checked", "true");
   });
 });

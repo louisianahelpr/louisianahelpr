@@ -10,6 +10,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { hapticLight } from "@/lib/haptics";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { formatPrice, formatPriceExact } from "@/lib/format";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { centsLabel, tipQuoteForDollars } from "@/components/TipCostBreakdown";
@@ -303,6 +304,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
 
   const toggleOn = async (next: boolean) => {
     void hapticLight();
+    // JOB-384 review: a pill write in flight owns the profile row; flipping now would race it.
+    if (pillBusy) return;
     const nextMode: Mode = next ? lastOnMode.current : "off";
     if (next) {
       // Turning on saves the amount shown. If it (or the cap) is not a valid
@@ -366,7 +369,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
             <Switch
               checked={on}
               onCheckedChange={(v) => void toggleOn(v)}
-              disabled={tipBusy}
+              disabled={tipBusy || pillBusy}
               aria-labelledby="auto-tip-heading"
               aria-describedby="auto-tip-desc"
               className="shrink-0"
@@ -382,14 +385,14 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                   </p>
                   {pillSaved && (
                     <span role="status" className="inline-flex items-center gap-1 font-sans text-ds-12 text-muted-foreground" data-pill-saved="">
-                      <Check className="w-3.5 h-3.5" aria-hidden /> Saved
+                      <Check className="w-3.5 h-3.5" aria-hidden /> {wordInLang("pef.saved", "Saved")}
                     </span>
                   )}
                 </div>
                 <div role="radiogroup" aria-labelledby="auto-tip-amount-label" className="flex flex-wrap gap-2">
                   {/* px-3, not the pill's px-4: all five fit one row at 375. */}
                   {CHIPS.map((c) => (
-                    <ChoicePill key={c.label} selected={chosenChip === c} onClick={() => void pickChip(c)} className="px-3">
+                    <ChoicePill key={c.label} selected={chosenChip === c} onClick={() => void pickChip(c)} disabled={tipBusy || pillBusy} className="px-3">
                       {c.label}
                     </ChoicePill>
                   ))}

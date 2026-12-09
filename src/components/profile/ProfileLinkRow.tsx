@@ -26,9 +26,11 @@ import { t, useLanguage } from "@/lib/i18n/language";
  * (rpc_set_my_handle, once; the server refuses a second change either way). The "Show my profile in search
  * engines" switch (L7) moved to Settings › Privacy (design audit area 09 M5: it was hidden inside this panel).
  */
-export function ProfileLinkRow({ name, changedOnce }: {
+export function ProfileLinkRow({ name, changedOnce, pageHidden = false }: {
   name?: string | null;
   changedOnce?: boolean;
+  /** Fix queue 1203 V-007: the member's /u page is hidden, so there is nothing to share (Change link stays). */
+  pageHidden?: boolean;
 }) {
   useLanguage();
   const [open, setOpen] = useState(false);
@@ -113,9 +115,11 @@ export function ProfileLinkRow({ name, changedOnce }: {
               </p>
               {/* Design audit area 09 L20 + M3: stacked full-width buttons; "Share my profile" (fix queue 1203 FTU-0235: one name for the one link), and an outline (not ghost)
                   Change link that says it is once. */}
-              <Button type="button" data-share-my-profile onClick={() => void shareMyProfile(handle, name)} className="w-full gap-2">
-                <Share2 className="w-4 h-4" aria-hidden /> {t("yp.shareMyProfile")}
-              </Button>
+              {!pageHidden && (
+                <Button type="button" data-share-my-profile onClick={() => void shareMyProfile(handle, name)} className="w-full gap-2">
+                  <Share2 className="w-4 h-4" aria-hidden /> {t("yp.shareMyProfile")}
+                </Button>
+              )}
               {!changed && (
                 <Button type="button" variant="outline" data-change-link="" className="w-full" onClick={() => { setDraft(handle); setError(null); setEditing(true); }}>
                   {t("acct.changeLink")}

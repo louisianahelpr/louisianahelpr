@@ -446,7 +446,7 @@ describe("D2-1 / F420: the Declutter chip and its order chats", () => {
     const { result } = renderHook(() => useMessageSections([JOB], [JOB]), { wrapper: wrap("/messages?section=declutter") });
     await waitFor(() => expect(result.current.section).toBe("declutter"));
     await new Promise((r) => setTimeout(r, 50));
-    expect(result.current.sectionEmpty).toMatchObject({ body: "When you buy or sell an item, your chats with the other person will show up here.", action: { label: "Browse Declutter", to: "/declutter" } });
+    expect(result.current.sectionEmpty).toMatchObject({ body: "Order chats start once an item is paid for. Questions about your items are answered on the item page, and offers are in Selling.", action: { label: "Browse Declutter", to: "/declutter" } });
   });
 
   it("with Declutter switched off, a member with an order chat keeps the Declutter chip (row 62), and its tab carries the rows", async () => {

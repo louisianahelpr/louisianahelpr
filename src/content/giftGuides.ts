@@ -300,7 +300,8 @@ const giftGuidesEnglish = {
     "/gift-guides/draw-names": { lead: "make it fun", title: "Secret Santa Name Draw", tint: "oat" },
     "/gift-guides/planner": { lead: "make it fun", title: "Gift Planner", tint: "oat" },
     reveal: { lead: "shh, it's a secret", title: "Your Secret Santa", tint: "oat" },
-    "/holidays": { lead: "lights & events", title: "Louisiana Holiday Hub", tint: "green" },
+    // V-551 (audit 12-3): the h1 says what the page holds (lights and events, not gift guides); the Hub's name stays as the banner's lead.
+    "/holidays": { lead: "Louisiana Holiday Hub", title: "Christmas lights & holiday events", tint: "green" },
     myList: { lead: "your saved gifts", title: "My Wish List", tint: "red" },
     shared: { lead: "shared with you", title: "Wish List", tint: "red" },
   } satisfies Record<string, PageBanner>,
@@ -376,6 +377,10 @@ const giftGuidesEnglish = {
   /** The left menu's group headings (owner 11-21: "guides, deals, free, make it fun should all be their own section"). */
   sideHeads: { guides: "Guides", deals: "Deals", free: "Free printables", louisiana: "Louisiana" },
   sideHolidayHub: "Holiday Hub",
+  /** V-541 (fix queue 12-03 Q3-08): the gray words under Holiday Hub, so a newcomer knows what it is. */
+  sideHolidayHubSub: "Lights and events around Louisiana",
+  /** V-541: a menu number's hover words ("224 gifts"); `gifts` false for printables and deals ("12 items"). */
+  sideCount: (n: number, gifts: boolean) => `${n} ${gifts ? (n === 1 ? "gift" : "gifts") : n === 1 ? "item" : "items"}`,
   /**
    * The phone's head row (owner 2026-11-22: "Remove everything under the holiday gift guides on the phone view ... Only
    * thing that will stay is the 3 line with no circle around it"; later: the heart goes "by the search and icons filter.
@@ -470,8 +475,10 @@ const giftGuidesEnglish = {
   helpr: {
     title: "No time to wrap?",
     // FTU-1505 (fix queue 1203 Q3-11): says what a Helpr is and what posting costs (the same claim as pub.town.free).
-    body: "Hire a local neighbor (a Helpr) to wrap gifts, put toys together or hang the lights. Posting is free and you name your price.",
-    cta: "Post a job",
+    // FTU-0905 / FTU-1030 / V-032 (fix queue 1203 Q3-13): the button fills in a gift-wrapping job, so the card offers
+    // wrapping only and the button says so; toys and lights are on the "See holiday jobs" page under it.
+    body: "Hire a local neighbor (a Helpr) to wrap your gifts. Posting is free and you name your price.",
+    cta: "Post a gift-wrapping job",
   },
   myListLabel: "My list",
   myListEmpty: "Tap a heart on any guide or gift to save it here.",
@@ -811,6 +818,24 @@ const giftGuidesEnglish = {
    */
   guideAbout: "Gift ideas picked by Louisiana Helpr. Tap a gift to buy it from the store that sells it.",
   guidePricesAbout: (first: string, last: string) => `"~$24" means about $24. Prices checked ${checkedDays(first, last, "en-US")}, and the store may change them.`,
+  /**
+   * Fix queue 1203 Q3-11 (V-025): the one line above a guide's list that says what a card's small buttons do. The heart
+   * part always shows; the cart part only when a row has the Amazon cart; the "shop similar" part only when a row has it.
+   */
+  guideIconsHeart: "Tap the heart to save a gift to your list.",
+  guideIconsCart: "The cart icon puts an Amazon gift in your Amazon cart.",
+  guideIconsSimilar: '"shop similar" shows ones like it for less.',
+  /** V-520 (fix queue 1203 Q3-13): on a search page ("Secret Santa gifts under $25") the first price section is a plain
+   *  price band; "Stocking stuffers" made people think they were on the wrong page. */
+  searchStockingSection: "Under $10",
+  /** V-497: on a page whose ceiling sits inside a band (coworkers, under $15) that band ends at the page's ceiling. */
+  priceSectionTo: (lo: number, hi: number) => `$${lo}–$${hi}`,
+  /** V-491 / V-492: the maker's age under a kids gift's name ("Ages 3+", "Ages 6–12"). */
+  kidAgeLine: (min: number, max?: number) => (max === undefined ? `Ages ${min}+` : `Ages ${min}–${max}`),
+  /** Q3-13 review: a maker's age that starts at a part year ("1.5") reads in months: "18 months and up", "3 to 6 months". */
+  kidAgeMonths: (min: number, max?: number) => (max === undefined ? `${min} months and up` : `${min} to ${max} months`),
+  /** Q3-13 review: a part-year start with a whole-year end: "18 months to 5 years". */
+  kidAgeMonthsTo: (minMonths: number, maxYears: number) => `${minMonths} months to ${maxYears} years`,
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

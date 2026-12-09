@@ -672,4 +672,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.wn.doorGoDetail": "A la hora que reservó",
   "dbuy.wn.doorBook": "Reserve una hora de recogida",
   "dbuy.wn.doorBookDetail": "En Comprando, entre las horas del vendedor",
+  // FTU-1782 (Q5-143).
+  "dpk.w.giver": "Las horas de recogida de quien lo regala",
 };

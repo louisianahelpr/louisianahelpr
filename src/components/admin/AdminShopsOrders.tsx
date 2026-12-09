@@ -99,6 +99,8 @@ interface Problem {
   shop_id?: string | null; buyer_name?: string | null; is_digital?: boolean | null; lines?: ProblemLine[] | null;
   /** SHO-453 / SHO-372 (20261208005306): who opened it, and a download's files. */
   problem_source?: ProblemSource | null; files?: ProblemFile[] | null;
+  /** SHO-255 (20261209061500): the shop's own side of the problem (shops_add_problem_side). */
+  shop_side_note?: string | null; shop_side_photo_path?: string | null; shop_side_at?: string | null;
 }
 interface RefundRow {
   refund_id: string; order_id: string; reason: string; refund_cents: number; status: string; attempts: number;
@@ -555,6 +557,12 @@ function ProblemSides({ p }: { p: Problem }) {
           </div>
         )}
         {helprDelivery && !helprPickup && <p className="text-xs text-muted-foreground">No pickup photo from the Helpr.</p>}
+        {p.shop_side_at && (
+          <div className="space-y-1" data-testid="admin-shops-shop-side">
+            <p className="text-xs [overflow-wrap:anywhere]">The shop said ({whenShort(p.shop_side_at)}): &ldquo;{p.shop_side_note}&rdquo;</p>
+            {p.shop_side_photo_path && <ShopHandoverPhoto path={p.shop_side_photo_path} alt="The shop's photo with its side" failText="The shop's photo couldn't load." onOpen={single.show} />}
+          </div>
+        )}
       </div>
       <div className="min-w-0 space-y-1">
         <h5 className="text-xs font-semibold">Buyer's side</h5>

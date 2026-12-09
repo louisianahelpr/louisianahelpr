@@ -143,7 +143,7 @@ export function whenWords(at: string): string {
 }
 
 /** SHO-453 (20261208005306): who opened a problem, as shops_admin_queue says it. Older servers send none (= buyer). */
-export type ProblemSource = "buyer" | "helpr_answer" | "no_confirm_60d" | "download";
+export type ProblemSource = "buyer" | "helpr_answer" | "no_confirm_60d" | "download" | "helpr_cant_finish" | "helpr_pickup_no_show";
 
 /** The Helpr's answer note opens with the app's own words (shop_helpr_answer_no_show); only the rest is the Helpr's. */
 const HELPR_ANSWER_PREFIX = "The Helpr answers the shop's \"didn't come\" report: ";
@@ -159,6 +159,10 @@ export function problemSourceWords(p: { problem_source?: ProblemSource | null; p
     const note = p.problem_note.startsWith(HELPR_ANSWER_PREFIX) ? p.problem_note.slice(HELPR_ANSWER_PREFIX.length) : p.problem_note;
     return { lead: `A Helpr answered the shop's "didn't come" report ${when}:`, quote: note };
   }
+  // SHO-255 (20261209061500): the Helpr's own problems on a Helpr delivery. The note is the app's sentence with the
+  // Helpr's reason (and their words, after "can't finish"), so it shows under who opened it.
+  if (p.problem_source === "helpr_cant_finish") return { lead: `The Helpr said they can't finish the delivery ${when}:`, quote: p.problem_note };
+  if (p.problem_source === "helpr_pickup_no_show") return { lead: `The Helpr said the shop wasn't there for the pickup ${when}:`, quote: p.problem_note };
   if (p.problem_source === "download") return { lead: `The buyer reported a download problem ${when}:`, quote: p.problem_note };
   return { lead: `The buyer reported ${when}:`, quote: p.problem_note };
 }

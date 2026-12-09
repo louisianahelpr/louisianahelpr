@@ -76,7 +76,7 @@ export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, l
             checked={quietEnabled}
             onCheckedChange={toggleQuiet}
             disabled={locked || !prefs.push_enabled}
-            ariaLabel="Quiet hours"
+            ariaLabel={t("np.quiet.label")}
             savingId="quiet_hours"
           />
           {/* THE EM-DASH IS 0.7, NOT 0.3 — and both copies of it in this
@@ -93,7 +93,7 @@ export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, l
               invented. It stays below the 0.8 the row labels wear, and the
               column still reads as "app only, intentionally" — only now it
               reads at all. */}
-          <div className="w-[51px] flex justify-center" title="Push-only — no email version of this">
+          <div className="w-[51px] flex justify-center" title={t("np.pushOnly")}>
             <span
               className="font-sans text-ds-14"
               style={{ color: "hsl(var(--olivewood) / 0.7)" }}
@@ -108,8 +108,8 @@ export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, l
       {quietEnabled && (
         <div className="mt-2 flex items-start gap-3 pl-[2.375rem]">
           <div className="flex-1 flex items-center gap-2 flex-wrap">
-            <QuietTimeInput label={t("np.quiet.from")} ariaLabel="Quiet hours start time" value={prefs.quiet_start ?? "22:00"} onChange={(v) => void patchPrefs({ quiet_start: v }, "quiet_hours")} disabled={locked || !prefs.push_enabled || saving} />
-            <QuietTimeInput label={t("np.quiet.to")} ariaLabel="Quiet hours end time" value={prefs.quiet_end ?? "07:00"} onChange={(v) => void patchPrefs({ quiet_end: v }, "quiet_hours")} disabled={locked || !prefs.push_enabled || saving} />
+            <QuietTimeInput label={t("np.quiet.from")} ariaLabel={t("np.quietStartAria")} value={prefs.quiet_start ?? "22:00"} onChange={(v) => void patchPrefs({ quiet_start: v }, "quiet_hours")} disabled={locked || !prefs.push_enabled || saving} />
+            <QuietTimeInput label={t("np.quiet.to")} ariaLabel={t("np.quietEndAria")} value={prefs.quiet_end ?? "07:00"} onChange={(v) => void patchPrefs({ quiet_end: v }, "quiet_hours")} disabled={locked || !prefs.push_enabled || saving} />
           </div>
           {/* Visual donut — translates the start/end times into a 24hr
               arc so it's immediately clear *which* hours are muted.

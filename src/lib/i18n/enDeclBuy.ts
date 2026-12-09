@@ -519,6 +519,8 @@ export const enDeclBuy = {
   "dmt.buyerBooks": "The buyer books the time; we'll tell you.",
   // Fix queue 12-03 Q3-48. FTU-1145: the buyer's quiet "I didn't get it" once the seller says it changed hands.
   "dbuy.nx.notGot": "I didn't get it",
+  // FTU-1782 (Q5-143): a free claim picks from the giver's times, not a seller's.
+  "dpk.w.giver": "The giver's pickup times",
 } as const;
 
 addEnglish(enDeclBuy);

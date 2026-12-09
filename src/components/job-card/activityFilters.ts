@@ -14,6 +14,7 @@ import { beforePhotoIsThePrimary } from "@/components/job-card/primaryPhotoAsk";
 import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { isExpiredListing } from "@/lib/expiredListing";
 import { seriesHasFutureVisit } from "@/lib/recurringSchedule";
+import { guaranteeHelprMove, guaranteePosterMove } from "@/lib/guarantee/cardClaim";
 import {
   BUCKET_ORDER,
   BUCKET_LABEL,
@@ -370,6 +371,8 @@ export function postedActivityBucket(
   if (j.status === "cancelled") return jobMarkedDone(j) ? "done" : "cancelled";
   // JOB-523 (audit 12-03): a running series parent is visit 1. Its later visits are still ahead, so it stays under
   // Scheduled (where its strip, visit dates and End series live) until the series ends or its last date passes.
+  // JOB-457 (fix queue 12-03 Q3-27): the Helpr says the Guarantee fix is done and my answer-by is still ahead.
+  if (j.status === "completed" && guaranteePosterMove(j, now.getTime())) return "needs_you";
   if (j.status === "completed") return seriesHasFutureVisit(j, now) ? "scheduled" : "done";
   // Work submitted and not yet approved, a revision I asked for, or an open
   // dispute — all three are a decision sitting with me.
@@ -484,6 +487,8 @@ export function appliedActivityBucket(app: AppliedApp): ActivityBucket {
   // status line (deriveHelperWait) and AppliedJobCard's notice.
   if (app.status !== "rejected" && cardPaymentProblem(app.job)) return "needs_you";
   if (app.status === "rejected" || jobStatus === "cancelled") return "cancelled";
+  // JOB-457 (fix queue 12-03 Q3-27): a Helpr Guarantee request waits on my answer, or on the fix I said I'd make.
+  if (jobStatus === "completed" && guaranteeHelprMove(app.job)) return "needs_you";
   if (jobStatus === "completed") return "done";
   // An offer whose answer window has closed is over: the card says "This offer
   // has expired", and the server files the application as rejected on its

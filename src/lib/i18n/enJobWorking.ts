@@ -231,6 +231,11 @@ export const enJobWorking = {
   "jw.seriesNextVisit": "Next visit {date}",
   "jw.seriesPaused": "Paused until a Helpr is hired",
   "jw.seriesNoMoreVisits": "No more visits",
+  // FTU-0533 / FTU-0627 (fix queue 12-03 Q3-22): the Working card's "Not finished? Set a day" and the empty Working tab's hours link.
+  "jw.setDayChip": "Not finished? Set a day",
+  "jw.setDayAskDifferent": "Ask for a different day",
+  "jw.setDayHint": "Couldn't finish today? More → Not finished? Set a day.",
+  "jw.weeklyHoursLink": "Set your weekly hours",
 } as const;
 
 addEnglish(enJobWorking);

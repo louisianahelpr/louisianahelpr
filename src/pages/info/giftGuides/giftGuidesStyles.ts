@@ -31,7 +31,9 @@ color:var(--gg-ink)}
 .gg-shop-btn{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin:-4px 0 8px 100px;padding:0 6px 0 0;border:0;border-radius:0;background:none;font-size:14px;font-weight:700;color:var(--gg-olive);text-decoration:none}
 .gg-shop-btn:hover,.gg-shop-btn:focus-visible{text-decoration:underline}
 .gg summary{list-style:none;cursor:pointer;display:flex;align-items:center;border-radius:8px}.gg summary>a{flex:1}
-.gg-side-n{margin-left:auto;padding-left:8px;font-size:12px;font-weight:400;color:var(--gg-muted);font-variant-numeric:tabular-nums}
+.gg-side-n{margin-left:auto;padding-left:8px;min-width:32px;text-align:right;font-size:12px;font-weight:400;color:var(--gg-muted);font-variant-numeric:tabular-nums}
+.gg li>details>summary{position:relative}.gg li>details>summary::after{position:absolute;top:0;bottom:0;right:34px;display:flex;align-items:center;justify-content:center;width:28px;padding:0}
+.gg-side-sub{display:block;margin:-12px 10px 6px 10px;font-size:12px;line-height:1.4;color:var(--gg-muted)}
 .gg-side-h{margin:14px 10px 4px;padding-top:12px;border-top:1px solid var(--gg-line);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gg-muted)}
 .gg summary::-webkit-details-marker{display:none}
 .gg summary::after{content:"+";padding:0 17px;font-size:15px}
@@ -719,17 +721,24 @@ article[data-gift-guide]>.gg-menuhint+section>.gg-list{margin-top:0}article[data
 /* #7: a gift row about 88px tall: a 72px photo, 8px above and below, the name 15px on two lines at most beside it, the
    price top-right and, 8px under the price, the cart then the heart (owner 11-22: "On the phone the heart goes in the
    bottom right below the price and the cart goes on the left of that"), each still a 44px box. The price column is the
-   icons' width (88px; 132px with "dupe"), so a name never runs under them and the blank band under short names is gone. */
+   icons' width (88px; 128px with "shop similar"), so a name never runs under them and the blank band under short names
+   is gone. V-010 (first-time audit 12-03): the column was sized for the old 4-letter "dupe" (132px) and never grew when the
+   words became "shop similar" (owner 11-23 3:25 PM), so on a phone the words ran into the name. The words now sit on two
+   short lines ("shop" over "similar") in their spot beside the cart (owner 11-23), so the name keeps its room on a small
+   phone. Measured: "similar" is 39px at 12px Montserrat; it ends 94px from the row's right (88px of icons, 6px padding),
+   so it starts 133px in, and the name stops 138px in (128px column, 10px gap). */
 .gg .gg-list:not(.gg-top10)>li[data-gift-pick]{position:relative;contain-intrinsic-size:auto 88px}
 .gg .gg-list:not(.gg-top10) .gg-item{align-items:flex-start;gap:12px;padding:8px 0}
 .gg .gg-list:not(.gg-top10) .gg-thumb{width:72px;height:72px;padding:4px}
 .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm{grid-template-columns:minmax(0,1fr) 88px;padding-bottom:0}
-.gg .gg-list>:where([data-gift-pick]):has(>.gg-dupe) .gg-nm{grid-template-columns:minmax(0,1fr) 132px}
-.gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{font-size:15px;line-height:1.3;-webkit-line-clamp:2}
+.gg .gg-list>:where([data-gift-pick]):has(>.gg-dupe) .gg-nm{grid-template-columns:minmax(0,1fr) 128px}
+/* V-014 / V-512 (fix queue 1203 Q3-13): three lines of name on a phone (two cut "Smathers & Branson LSU..." before what
+   the item is, so rows looked identical); three 15px lines still fit beside the 72px photo. */
+.gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{font-size:15px;line-height:1.3;-webkit-line-clamp:3}
 .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-badges{grid-column:1}
 .gg .gg-list:not(.gg-top10)>:where([data-gift-pick])>:is(.gg-heart-pick,.gg-cart){top:25px;bottom:auto}
 /* "dupe" (beside the cart) on the same line; the Top 10 never draws it (owner 11-24), so its rules name no Top 10. */
-.gg .gg-list>:where([data-gift-pick])>.gg-dupe{top:25px;bottom:auto}
+.gg .gg-list>:where([data-gift-pick])>.gg-dupe{top:25px;bottom:auto;max-width:52px;white-space:normal;line-height:1.15;text-align:right}
 /* #8: one top on every guide: banner, count row, tip box, theme covers (Kids), sections, 16px apart. */
 .gg>.gg-countrow,.gg>.gg-menuhint,.gg>[data-gift-theme-row],.gg article[data-gift-guide]>.gg-menuhint{margin:16px 0 0}
 .gg .gg-main{padding-top:0}
@@ -763,5 +772,5 @@ article[data-gift-guide]>.gg-menuhint+section>.gg-list{margin-top:0}article[data
 .gg .gg-top10 .gg-nm{overflow-wrap:break-word}
 .gg .gg-top10 .gg-nm-name{font-size:15px;font-weight:600}
 }
-@media (max-width:359px){.gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{-webkit-line-clamp:3}}
+@media (max-width:359px){.gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{-webkit-line-clamp:4}}
 `;

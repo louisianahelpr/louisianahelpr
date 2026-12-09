@@ -431,6 +431,15 @@ describe("every fixture literal could be inserted", () => {
     // ..., line_status, checkout_by }] }`); 'answered' is the declutter_bundle_requests status, and the cart line's own
     // status is `line_status`. Not a declutter_cart_items row, though `checkout_by` is distinctive there.
     { file: "src/test/fixQueue1203/q4-23.test.tsx", keys: ["status", "items", "line_status", "checkout_by"] },
+    // Fix queue 12-03 Q3-27 JOB-457: a job card's row with its open Helpr Guarantee request laid on it (`{ status:
+    // "completed", ..., open_guarantee: { status: "fixed", helpr_answer_by, ... } }`); the outer status is the job's,
+    // the request's own status sits inside open_guarantee. Not a job_guarantee_claims row, though `helpr_answer_by`
+    // is distinctive there.
+    { file: "src/test/collapsedStatusSentence.test.tsx", keys: ["status", "open_guarantee", "helpr_answer_by"] },
+    // The same, as the cores payload carries them: the posted jobs (or the Helpr's applications and their jobs) beside
+    // poster_/helpr_guarantee_claims, each request a row of its own with a request status.
+    { file: "src/test/fixQueue1203/q3-27.test.tsx", keys: ["posted_jobs", "poster_guarantee_claims"] },
+    { file: "src/test/fixQueue1203/q3-27.test.tsx", keys: ["my_applications", "helpr_guarantee_claims"] },
   ];
   type Graded = { file: string; table: string; violations: Violation[] };
   const graded: Graded[] = [];

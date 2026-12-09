@@ -20,7 +20,7 @@ import { track, AhaEvent } from "@/lib/analytics";
 import { noDeliveryWay, totalPhrase, type NoDeliveryWay } from "@/lib/declutter/pickupWords";
 import { deliveryPriceCents } from "@/lib/declutter/delivery";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { refusedForItemState } from "@/lib/declutter/orderFreshness";
+import { refusedForItemState } from "@/lib/declutter/itemStateRefusal";
 import { buyerTotalInputDollars, minOfferCents, OFFER_CHIP_PERCENTS, offerCentsFromBuyerTotal, offerChipCents } from "@/lib/declutter/money";
 import { BuyerTotal } from "./BuyerTotal";
 import { oneItemTotalDollars } from "./BuyerPrice";

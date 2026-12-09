@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ListRow } from "@/components/ui/ListRow";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 
 /** FTU-0919: "louisianahelpr.com/safety" in an answer is a tap to that page, not text to retype. */
 const SITE_PATH = /(louisianahelpr\.com\/[a-z0-9-]+)/;
@@ -32,12 +33,15 @@ const FaqRow = ({
   a,
   defaultOpen = false,
   id,
+  links,
 }: {
   q: string;
   a: string;
   defaultOpen?: boolean;
   /** Anchor id (HelpCenter: faq-<topic>-q<n>), so a link can land on this one question. */
   id?: string;
+  /** FTU-0939: pages the answer names (Fees, Community rules, Settings), drawn as tappable links under it. */
+  links?: ReadonlyArray<{ to: string; key: string; en: string }>;
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   return (
@@ -78,6 +82,15 @@ const FaqRow = ({
           >
             <AnswerText text={a} />
           </p>
+          {links && links.length > 0 && (
+            <p className="mt-1 flex flex-wrap gap-x-4" data-faq-answer-links="">
+              {links.map((l) => (
+                <Link key={l.to} to={l.to} className="inline-flex min-h-11 items-center font-sans text-ds-14 sm:text-ds-15 font-semibold underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
+                  {wl(l.key, l.en)}
+                </Link>
+              ))}
+            </p>
+          )}
         </div>
       )}
     </div>

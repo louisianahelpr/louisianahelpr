@@ -115,9 +115,9 @@ describe("JOB-543 FTU-0492: browser push counts as a device", () => {
   it("JOB-543: with no device at all, the website's button names the browser", async () => {
     render(<NotificationPreferences />);
     const hint = await screen.findByTestId("push-device-hint");
-    expect(within(hint).getByRole("button", { name: "Get alerts in this browser" })).toBeTruthy();
-    expect(enNotifPrefs["np.push.ctaWeb"]).toBe("Get alerts in this browser");
-    expect(esNotifPrefs["np.push.ctaWeb"]).toBe("Recibir alertas en este navegador");
+    expect(within(hint).getByRole("button", { name: "Turn on alerts in this browser" })).toBeTruthy();
+    expect(enNotifPrefs["np.push.ctaWeb"]).toBe("Turn on alerts in this browser");
+    expect(esNotifPrefs["np.push.ctaWeb"]).toBe("Activar alertas en este navegador");
     expect(esNotifPrefs["np.test.many"]).toContain("teléfonos o navegadores");
   });
 });

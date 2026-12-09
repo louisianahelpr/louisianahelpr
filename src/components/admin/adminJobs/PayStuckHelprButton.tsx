@@ -67,7 +67,8 @@ export const PayStuckHelprButton = ({ job, helperName, onPaid }: { job: Job; hel
       if (error) throw await functionInvokeError(error);
       const out = data as { error?: string; bothDone?: boolean } | null;
       if (out?.error) throw new Error(out.error);
-      toast.success(t("jp.adminPayStuck.done", { name, days }));
+      // Bare toast(): toast.success renders nothing (src/lib/toastPolicy.ts), so the pay would look dead (LEAD-TOAST2).
+      toast(t("jp.adminPayStuck.done", { name, days }));
       onPaid(job.id);
     } catch (err: unknown) {
       report(err, { tags: { source: "money.adminPayStuckHelpr", action: "release", screen: "/admin" }, context: { jobId: job.id } });

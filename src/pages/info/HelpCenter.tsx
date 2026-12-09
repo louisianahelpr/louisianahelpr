@@ -29,6 +29,7 @@ import {
 } from "./helpCenter/helpCenterContent";
 import { formatFeeLabel, useOnboardingFeeCents } from "@/hooks/useOnboardingFee";
 import { helpSearchTerms } from "./helpCenter/helpSearchWords";
+import { useHelpAnswerLinks } from "./helpCenter/helpAnswerLinks";
 // Audit 11-30 High #1: /help was 100% English in Spanish. The page's own words go through wl() (enFrontDoor.ts /
 // esFrontDoor.ts); the questions, answers and common problems come from helpCenterContentEs.ts, fetched only for a
 // Spanish reader (an English reader downloads none of it).
@@ -190,6 +191,7 @@ const TopicSection = ({
   const [dismissed, setDismissed] = useState(false);
   const open = searching || (manualOpen ?? defaultOpen) || (targeted && !dismissed);
   const ref = useRef<HTMLDivElement | null>(null);
+  const answerLinks = useHelpAnswerLinks();
 
   useEffect(() => {
     if (!targeted) {
@@ -254,7 +256,8 @@ const TopicSection = ({
             // The row's place in the unfiltered section, not in the search results, so the id never points elsewhere.
             const found = allItems ? allItems.findIndex((x) => x.q === item.q) : -1;
             const n = found >= 0 ? found : i;
-            return <FaqRow key={n === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={helpQuestionAnchor(section.topic, n)} defaultOpen={n === targetedQuestion} />;
+            const anchor = helpQuestionAnchor(section.topic, n);
+            return <FaqRow key={n === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={anchor} defaultOpen={n === targetedQuestion} links={answerLinks(anchor)} />;
           })}
         </div>
       )}
@@ -343,6 +346,15 @@ export function filterFaqSections(sections: readonly FaqSection[], query: string
 
 // ─── HelpCenter ───────────────────────────────────────────────────────────────
 
+/** FTU-0939: the public pages the Help center links at its foot, above Contact support. */
+const HELP_PAGE_LINKS: ReadonlyArray<readonly [string, string, string]> = [
+  ["/safety", "fd.help.linkSafety", "Safety"],
+  ["/fees", "fd.help.linkFees", "Fees"],
+  ["/rules", "fd.help.linkRules", "Community rules"],
+  ["/terms", "fd.help.linkTerms", "Terms"],
+  ["/privacy", "fd.help.linkPrivacy", "Privacy"],
+];
+
 const HelpCenter = () => {
   const hash = useHashTarget();
   const es = useHelpEs();
@@ -416,7 +428,7 @@ const HelpCenter = () => {
     // ("Quick answers.") is gone for the same reason: a second title next to
     // PageHeader's own "Help Center" repeated the page's own name).
     // FTU-0938 (12-3): the title sits in the 760px column's header (NARROW_HEADER_COLUMN), so their left edges meet.
-    <PublicHeaderPage phoneAppChrome title={wl("fd.help.title", "Help center")} width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
+    <PublicHeaderPage phoneAppChrome guestJoin title={wl("fd.help.title", "Help center")} width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
       headerWrapperClassName={NARROW_HEADER_COLUMN}
       titleActions={searchShown ? undefined : <SearchIconButton ref={searchIconRef} label={wl("fd.help.search", "Search help")} data-help-search-icon="" onClick={() => { searchFocus.current = "field"; setSearchOpen(true); }} />}>
       <section
@@ -477,6 +489,15 @@ const HelpCenter = () => {
               similar to legals". No right-hand slot here (owner): the policy
               tabs use it for their revision date, and the Help Center has no
               equivalent fact to put there. */}
+          {/* FTU-0939 (audit 12-03): the Help center never linked the other public pages; on a phone it was the only way. */}
+          <nav aria-label={wl("fd.help.morePages", "More pages")} className="flex flex-wrap items-center justify-center font-sans text-ds-14 font-semibold" data-help-page-links="">
+            {HELP_PAGE_LINKS.map(([to, key, en], i) => (
+              <span key={to} className="inline-flex items-center">
+                {i > 0 && <span aria-hidden className="text-muted-foreground">·</span>}
+                <Link to={to} className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{wl(key, en)}</Link>
+              </span>
+            ))}
+          </nav>
           <PolicyFooter cta />
           {/* Owner, 2026-10-07 (Q1028): "Report a bug" opens the support form on
               "Something's not working", which attaches the screen, route,

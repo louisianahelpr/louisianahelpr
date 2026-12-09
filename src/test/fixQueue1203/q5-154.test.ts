@@ -53,7 +53,8 @@ describe("Q5-154 notice wording", () => {
     // The amount lookup and its no-amount fallback keep (F479).
     expect(b.match(/'\$' \|\| to_char\(t\.amount_cents \/ 100\.0, 'FM999990\.00'\)/g)?.length).toBe(2);
     expect(b).not.toContain(`'Payment for "' || NEW.title || '" is held.'`);
-    expect(b).toContain(`'The person who posted this job paid for "' || NEW.title || '". We hold the money safely and pay you after the job is approved.'`);
+    // FTU-0567 (Q3-16, 20261207154035): the newest words are "You're booked ... holds the pay safely", still plain good news.
+    expect(b).toContain(`'You''re booked for "' || NEW.title || '". Louisiana Helpr holds the pay safely and releases it to you after the job is done.'`);
   });
 
   it("FTU-0553 FTU-1008 FTU-0586 FTU-0546: every new notice reads in Spanish", () => {

@@ -200,7 +200,7 @@ async function as(uid, sql) {
 const q = async (sql) => (await db.query(sql)).rows;
 const manage = (by, seller, action, args) =>
   as(by, `select public.declutter_manage('${seller}', '${action}', '${JSON.stringify(args)}'::jsonb) as r`);
-const sellerNotices = () => q(`select title, body, link from public.notices where user_id = '${K}' and kind = 'new_offers' order by ctid`);
+const sellerNotices = () => q(`select title, body, link from public.notices where user_id = '${K}' and kind = 'declutter_offers' order by ctid`);
 
 // Kaci asks Lexi to manage her offers; Lexi says yes.
 let r = await as(K, `select public.declutter_manager_offer('${M}', 'percent', 10, false, false, true, false, false) as id`);

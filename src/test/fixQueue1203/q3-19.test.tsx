@@ -105,6 +105,7 @@ import type { DeclutterItem } from "@/lib/declutter/api";
 import type { OpenTask } from "@/lib/helprTasks/api";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE } from "@/components/profile/IdVerifiedPill";
 import { enCore } from "@/lib/i18n/enCore";
 import { es } from "@/lib/i18n/es";
 import { enGuest } from "@/lib/i18n/enGuest";
@@ -179,6 +180,9 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     const row = await waitFor(() => { const el = document.querySelector("[data-helpr-coming]"); expect(el).not.toBeNull(); return el as HTMLElement; });
     expect(row.textContent).toContain("Yusef");
     expect(row.querySelector("[data-helpr-id-verified]")?.textContent).toBe("ID verified");
+    // Q987: the one ID-verified form, the gold pill with its shield; its English word is ID_VERIFIED_LABEL itself.
+    expect(enDeclSell["ddv.q319.idVerified"]).toBe(ID_VERIFIED_LABEL);
+    expect((row.querySelector("[data-helpr-id-verified]") as HTMLElement).style.background).toBe(ID_VERIFIED_PILL_STYLE.background);
     expect(row.querySelector("[data-helpr-vehicle]")?.textContent).toBe("· Truck");
     expect(row.querySelector("[data-helpr-check-who]")?.textContent).toBe("Check it's Yusef before you hand it over.");
     seller.unmount();

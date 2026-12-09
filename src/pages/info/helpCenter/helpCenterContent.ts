@@ -233,7 +233,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       // FTU-1529: a newcomer who wants to earn, in the app's own steps (HelprPrice shows the take-home; PageApplySheet's Apply).
       {
         q: "How do I find work?",
-        a: `Sign up free, then open Jobs to see jobs near you. Each job shows your pay after fees, so you know what you take home before you apply. Tap Apply on one you want. The person who posted it chats with the people who applied and hires one. Once they approve the finished work, you're paid ${STANDARD_PAYOUT_PHRASE}.`,
+        a: `Sign up free, then open Jobs to see jobs near you. Each job shows the pay you take home, so you know what you get before you apply. Tap Apply on one you want. The person who posted it chats with the people who applied and hires one. Once they approve the finished work, you're paid ${STANDARD_PAYOUT_PHRASE}.`,
       },
       {
         q: "What is Declutter?",
@@ -254,7 +254,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "I came from a Facebook giveaway post. What is this site?",
-        a: "That post is our 25 Days of Louisiana Giveaways, run by the Louisiana Helpr Facebook page. This site is Louisiana Helpr, where Louisiana neighbors hire each other for local jobs and buy and sell used things on Declutter. How to enter is on the Facebook post. The giveaways and the local businesses giving prizes are at louisianahelpr.com/25days.",
+        a: "That post is our 25 Days of Louisiana Giveaways, run by the Louisiana Helpr Facebook page. This site is Louisiana Helpr, where Louisiana neighbors hire each other for local jobs and buy and sell used things on Declutter. How to enter is on the Facebook post. The giveaways and the local businesses giving prizes are on our 25 Days page (louisianahelpr.com/25days).",
       },
       {
         q: "Do I need an account to browse jobs?",

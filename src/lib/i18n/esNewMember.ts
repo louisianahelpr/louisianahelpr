@@ -59,4 +59,9 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.ns.noJobsLa": "Todavía no hay trabajos abiertos en Luisiana. Le avisamos cuando se publique uno.",
   "home.gs.fees": "Cómo funcionan las tarifas",
   "home.gs.safety": "Cómo cuidarse",
+  // FTU-0107 (fix queue Q3-41)
+  "home.gs.emails": "Envíenme por correo trabajos y cosas cerca de mí",
+  "home.gs.emailsSub": "Puede apagarlos cuando quiera en Ajustes.",
+  "home.gs.emailsOn": "Listo. Le enviaremos por correo lo que hay cerca de usted.",
+  "home.gs.emailsFailed": "No se guardó. Inténtelo de nuevo.",
 };

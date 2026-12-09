@@ -9,11 +9,20 @@
  * @mutate supabase/functions/_shared/email-templates/recovery.tsx | >{w.backup} {confirmationUrl}</Text> | >{w.backup}</Text>
  * @mutate src/pages/home/homeDashboard/ComingUpCta.tsx |       {sell && ( |       {false && (
  * @mutate src/pages/home/HomeDashboard.tsx | <extras.ComingUpCta sell={sellOpen} /> | <extras.ComingUpCta />
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (opts.emails) out.push("emails"); |
+ * @mutate src/pages/home/homeDashboard/emailsOptIn.ts | .update({ marketing_consent: true }) | .update({})
+ * @mutate src/pages/home/HomeDashboard.tsx | emailsOff={!!profile && profile.marketing_consent !== true} |
+ * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |     setApplyMessage(saved \|\| template \|\| ""); |     if (!applyMessage) setApplyMessage(saved \|\| template \|\| "");
+ *
+ * FTU-0107: Get started offers "Email me jobs and items near me" to a member who never opted in (Apple/Google sign-ups
+ * never see sign-up's box); one tap sets profiles.marketing_consent and records the opt-in.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { enHome } from "@/lib/i18n/enHome";
@@ -33,7 +42,35 @@ vi.mock("@/hooks/useAgeGate", () => ({
   }),
 }));
 
+// FTU-0107: a Supabase stand-in that records every write.
+const db = vi.hoisted(() => ({
+  writes: [] as Array<{ table: string; op: string; value: unknown }>,
+  legalRows: [] as Array<{ terms_version: string; privacy_version: string }>,
+  profileUpdateRows: [{ user_id: "u1" }] as unknown[],
+}));
+vi.mock("@/integrations/supabase/client", () => {
+  const chain = (table: string): Record<string, unknown> => {
+    let op = "select";
+    const c: Record<string, unknown> = {};
+    for (const k of ["eq", "neq", "in", "order", "limit", "or", "is", "not"]) c[k] = () => c;
+    c.select = () => c;
+    c.update = (value: unknown) => { op = "update"; db.writes.push({ table, op, value }); return c; };
+    c.insert = (value: unknown) => { op = "insert"; db.writes.push({ table, op, value }); return Promise.resolve({ data: null, error: null }); };
+    c.maybeSingle = () => Promise.resolve({ data: table === "legal_acceptances" ? db.legalRows[0] ?? null : null, error: null });
+    c.then = (ok: (v: unknown) => unknown) =>
+      Promise.resolve(op === "update" ? { data: db.profileUpdateRows, error: null } : { data: [], count: 0, error: null, status: 200 }).then(ok);
+    return c;
+  };
+  return { supabase: { from: (t: string) => chain(t), rpc: () => Promise.resolve({ data: [], error: null }) } };
+});
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+vi.mock("@/lib/errorLogger", async (orig) => ({ ...(await orig<Record<string, unknown>>()), report: vi.fn() }));
+
 import { ComingUpCta } from "@/pages/home/homeDashboard/ComingUpCta";
+import { GetStartedGuide, guideSteps } from "@/pages/home/homeDashboard/GetStartedGuide";
+import { optInToEmails } from "@/pages/home/homeDashboard/emailsOptIn";
+import { enNewMember } from "@/lib/i18n/enNewMember";
+import { esNewMember } from "@/lib/i18n/esNewMember";
 
 const ROOT = resolve(__dirname, "..", "..", "..");
 const code = (rel: string) => blankComments(readFileSync(resolve(ROOT, rel), "utf8"));
@@ -131,5 +168,82 @@ describe("Q3-41 Home", () => {
     expect(first).toContain('{tr("home.fj.hireBody")}');
     expect(enHome["home.fj.hireBody"]).toMatch(/only charged when you hire/);
     expect(enHome["home.fj.hireBody"]).toMatch(/held until you approve the work/);
+  });
+});
+
+function wrapGuide(children: ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  return (
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={["/home"]}>
+        <Routes><Route path="*" element={<>{children}<Where /></>} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+}
+
+describe("Q3-41 email opt-in on Get started", () => {
+  beforeEach(() => {
+    db.writes = [];
+    db.legalRows = [{ terms_version: "Sep 2026", privacy_version: "Sep 2026" }];
+    db.profileUpdateRows = [{ user_id: "u1" }];
+    localStorage.clear();
+  });
+  afterEach(cleanup);
+
+  it("FTU-0107: a member who never opted in gets the email row; one tap turns consent on and the step ticks", async () => {
+    expect(guideSteps([], true, false, false, { emails: true })).toContain("emails");
+    expect(guideSteps([], true, false, false)).not.toContain("emails");
+    expect(enNewMember["home.gs.emails"]).toBe("Email me jobs and items near me");
+    expect(esNewMember["home.gs.emails"]).toBe("Envíenme por correo trabajos y cosas cerca de mí");
+    for (const k of ["home.gs.emails", "home.gs.emailsSub", "home.gs.emailsOn", "home.gs.emailsFailed"] as const) {
+      expect(enNewMember[k], k).not.toMatch(/—|!/);
+      expect(esNewMember[k], k).not.toBe(enNewMember[k]);
+    }
+    render(wrapGuide(<GetStartedGuide userId="u1" fresh declutterOpen hasPhoto={false} alertsOff={false} emailsOff />));
+    const card = await screen.findByTestId("get-started");
+    const row = card.querySelector('[data-checklist-step="emails"]')!;
+    expect(row, "the email row shows").toBeTruthy();
+    expect(row.textContent).toContain("Email me jobs and items near me");
+    expect(row.textContent).toContain("You can turn these off any time in Settings.");
+    expect(row.hasAttribute("data-done")).toBe(false);
+    await act(async () => { fireEvent.click(row); });
+    await waitFor(() => expect(card.querySelector('[data-checklist-step="emails"]')!.hasAttribute("data-done")).toBe(true));
+    expect(db.writes).toContainEqual({ table: "profiles", op: "update", value: { marketing_consent: true } });
+    // The opt-in is recorded with the member's OWN accepted versions, never the latest ones.
+    expect(db.writes).toContainEqual({
+      table: "legal_acceptances",
+      op: "insert",
+      value: { user_id: "u1", terms_version: "Sep 2026", privacy_version: "Sep 2026", marketing_opted_in: true },
+    });
+    // Home passes it from the profile.
+    expect(code("src/pages/home/HomeDashboard.tsx")).toContain("emailsOff={!!profile && profile.marketing_consent !== true}");
+  });
+
+  it("FTU-0107: a member who already opted in has no email row; a refused write is an error, not a tick", async () => {
+    render(wrapGuide(<GetStartedGuide userId="u1" fresh declutterOpen hasPhoto={false} alertsOff={false} />));
+    const card = await screen.findByTestId("get-started");
+    expect(card.querySelector('[data-checklist-step="emails"]')).toBeNull();
+    // Zero rows updated (RLS refused it): throws, and no consent record is written.
+    db.profileUpdateRows = [];
+    await expect(optInToEmails("u1")).rejects.toThrow("emails_opt_in_not_saved");
+    expect(db.writes.filter((w) => w.table === "legal_acceptances")).toEqual([]);
+    // No earlier consent row: only the profile is written (nothing true to copy).
+    db.profileUpdateRows = [{ user_id: "u1" }];
+    db.legalRows = [];
+    db.writes = [];
+    await optInToEmails("u1");
+    expect(db.writes.map((w) => w.table)).toEqual(["profiles"]);
+  });
+});
+
+describe("Q3-41 apply note per job", () => {
+  it("FTU-0348: each job's apply form loads its own note, never the last job's (fixed by JOB-130; behaviour test in q1-15)", () => {
+    const body = code("src/components/dashboard/applyConfirmDialog/ApplyBody.tsx");
+    const at = body.indexOf('setApplyMessage(saved || template || "");');
+    expect(at, "inventory floor: the per-job restore").toBeGreaterThan(100);
+    // Replaced every time the job changes: no "keep what is already typed" guard in front of it.
+    expect(body.slice(Math.max(0, at - 40), at)).not.toMatch(/if \(!?applyMessage/);
+    expect(body).toMatch(/\}, \[open, draftKey, templateKey\]\);/);
   });
 });

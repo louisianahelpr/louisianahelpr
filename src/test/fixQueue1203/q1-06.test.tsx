@@ -166,10 +166,15 @@ describe("fix queue 12-03 Q1-06", () => {
     // The dead trigger and its function are gone.
     expect(DEFS.has("declutter_free_pause_on_no_show")).toBe(false);
     // Q4-54: found by content, not pinned by name (20261209200500 restated declutter_report_no_show from that file).
+    // The newest migration that names the trigger ends by dropping it (no CREATE TRIGGER after the drop).
     const migDir = join(process.cwd(), "supabase/migrations");
-    const drops = readdirSync(migDir).filter((f) => f.endsWith(".sql"))
-      .filter((f) => blankSqlComments(readFileSync(join(migDir, f), "utf8")).includes("DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders;"));
-    expect(drops).toHaveLength(1);
+    const trig = "trg_declutter_orders_free_pause_on_no_show";
+    const naming = readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort()
+      .map((f) => blankSqlComments(readFileSync(join(migDir, f), "utf8"))).filter((sql) => sql.includes(trig));
+    expect(naming.length).toBeGreaterThan(1);
+    const newest = naming[naming.length - 1];
+    expect(newest).toContain(`DROP TRIGGER IF EXISTS ${trig} ON public.declutter_orders;`);
+    expect(newest.lastIndexOf(`DROP TRIGGER IF EXISTS ${trig}`)).toBeGreaterThan(newest.lastIndexOf(`CREATE TRIGGER ${trig}`));
     // The first-miss notice to a free asker speaks of the giver and the pause, not a sale.
     const noShow = body("declutter_report_no_show");
     expect(noShow).toContain("IF o.paid_with = 'free' THEN");

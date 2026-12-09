@@ -510,6 +510,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your pause has ended. You can post, apply and message as usual.", "Su pausa terminó. Puede publicar, postularse y enviar mensajes como siempre."],
   ["Our team took another look and lifted the pause on your account. You can post, apply and message as usual.", "Nuestro equipo revisó su cuenta otra vez y quitó la pausa. Puede publicar, postularse y enviar mensajes como siempre."],
   ["Our team lifted the ban on your account. You can post, apply and message as usual.", "Nuestro equipo quitó la suspensión de su cuenta. Puede publicar, postularse y enviar mensajes como siempre."],
+  // FTU-1648 (12-9): a lifted ban settlement review (the automatic match was wrong).
+  ["Your account was linked to another account by mistake, so our team lifted the ban. You can post, apply and message as usual. Sorry for the trouble.", "Su cuenta se vinculó a otra cuenta por error, así que nuestro equipo quitó la suspensión. Puede publicar, postularse y enviar mensajes como siempre. Disculpe la molestia."],
   ["Message from our team", "Mensaje de nuestro equipo"],
   // Fix queue 12-03 Q4-35 (20261204004751 JOB-010, instant-job-match): job alerts name no price.
   ["{n} new jobs posted in the last 24 hours.", "{n} trabajos nuevos en las últimas 24 horas."],

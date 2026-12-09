@@ -52,4 +52,18 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.ss.appJobs": "Un aviso en la app cuando aparezca un trabajo nuevo que coincida. Apáguelos en Ajustes › Notificaciones › Alertas de trabajos nuevos.",
   "srch.ss.paused": "En pausa",
   "srch.ss.pausedLine": "Vuelva a activar las alertas en Búsquedas guardadas.",
+  // FTU-0204 (fix queue 1203 Q4-77): la hoja Guardar esta búsqueda, sus avisos y la etiqueta "3 nuevos".
+  "srch.ss.view": "Ver",
+  "srch.ss.already": "Ya guardó esta búsqueda",
+  "srch.ss.findIt": "Está en Perfil › Ajustes › Búsquedas guardadas.",
+  "srch.ss.whichSection": "Qué sección",
+  "srch.ss.secJobs": "Trabajos",
+  "srch.ss.secDecl": "Declutter",
+  "srch.ss.tellMe": "Avíseme de lo nuevo que coincida por",
+  "srch.ss.inApp": "En la app",
+  "srch.ss.on": "Activado",
+  "srch.ss.email": "Correo",
+  "srch.ss.emailLine": "Una vez al día, solo si hay algo nuevo",
+  "srch.ss.saveBtn": "Guardar búsqueda",
+  "srch.ss.newCount": "{n} nuevos",
 } as const;

@@ -597,6 +597,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "I forgot my password",
         a: "On Log in, tap Forgot password? and we'll email you a link to set a new one.",
       },
+      // FTU-1535 (fix queue 1203 Q4-77): "text alerts" and "notifications" found no answer at all.
+      {
+        q: "Can I get text alerts?",
+        a: "Not by text message yet. Alerts come in the app and by email. Pick which ones you get in You › Settings › Notifications.",
+      },
     ],
   },
 ];

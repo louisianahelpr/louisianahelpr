@@ -23,7 +23,7 @@ import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { JOB_CATEGORY_VALUES, skillChipLabel } from "@/lib/jobCategories";
-import { directoryCardFacts, type DirectoryHelpr, type DirectoryStats } from "./findHelprsModel";
+import { directoryCardFacts, normalizeTownSearch, type DirectoryHelpr, type DirectoryStats } from "./findHelprsModel";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { wordInLang as w } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
@@ -127,7 +127,8 @@ export default function FindHelprs() {
   };
   const submitTown = (e: FormEvent) => {
     e.preventDefault();
-    setParam("town", townDraft.trim().slice(0, 60));
+    // FTU-0207: "Lafayette Parish" (as the cards print it) or "New Iberia, LA" searches as "Lafayette", "New Iberia".
+    setParam("town", normalizeTownSearch(townDraft).slice(0, 60));
   };
   // Owner 11-21 (pop-up, "just the icon"): the town search starts as the shared magnifier on the title row; a tap opens
   // the form where it sat, its field focused. Escape or its X clears the town and folds it back; a town in the address
@@ -159,20 +160,21 @@ export default function FindHelprs() {
       titleActions={townShown ? undefined : <SearchIconButton ref={townIconRef} label={w("pub.helprs.byTown", "Find a Helpr by town")} data-helprs-search-icon="" onClick={() => { townFocus.current = "field"; setTownOpen(true); }} />}>
       <div className="space-y-4 pb-6" data-testid="find-helprs">
         <p className="text-ds-14 text-muted-foreground">
-          {w("pub.helprs.intro", "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.")}
+          {/* FTU-0206: no town picked means all of Louisiana, so the line no longer says "near you". */}
+          {w("pub.helprs.intro2", "Pick a skill, add your town, then offer someone your job at your price. If they pass, it opens to everyone.")}
         </p>
 
         {townShown && <form onSubmit={submitTown} className="flex max-w-xl items-end gap-2" role="search" aria-label={w("pub.helprs.byTown", "Find a Helpr by town")} data-search-open=""
           onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null) && !townDraft && !town) setTownOpen(false); }}>
           <div className="min-w-0 flex-1 space-y-1.5">
             <Label htmlFor="helpr-town">{townLabel}</Label>
-            <Input ref={townInputRef} id="helpr-town" type="search" enterKeyHint="search" value={townDraft} maxLength={60} onChange={(e) => setTownDraft(e.target.value)} placeholder="e.g. Lafayette" autoComplete="address-level2"
+            <Input ref={townInputRef} id="helpr-town" type="search" enterKeyHint="search" value={townDraft} maxLength={60} onChange={(e) => setTownDraft(e.target.value)} placeholder={w("pub.helprs.townPh", "e.g. Lafayette")} autoComplete="address-level2"
               onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); closeTown(); } }} />
           </div>
           {/* Design audit 11-17 #31: md (48px), the input's own height; the default 56px stood taller than the field. */}
           <Button type="submit" variant="outline" size="md">
             <Search className="h-4 w-4" aria-hidden />
-            Search
+            {w("pub.helprs.search", "Search")}
           </Button>
           {/* md (48px) like the field and Search beside it, square (size icon is 56px: it stood 8px taller, its centre 4px off the
               field's; the press spec measures the centre). */}
@@ -208,7 +210,7 @@ export default function FindHelprs() {
             many cards it holds, so bones would promise a size and shape the list
             may not have (loadingStateShape). */}
         {q.isLoading && (
-          <p role="status" className="text-ds-14 text-muted-foreground" data-testid="find-helprs-loading">{w("pub.helprs.loading", "Finding Helprs near you…")}</p>
+          <p role="status" className="text-ds-14 text-muted-foreground" data-testid="find-helprs-loading">{w("pub.helprs.loading2", "Finding Helprs…")}</p>
         )}
         {/* A refusal the server words (signed out, restricted, unconfirmed email, too long) says so; anything else is the retry card. */}
         {q.isError && (rpcErrorMessage("find_helprs", q.error) ? (
@@ -243,14 +245,16 @@ export default function FindHelprs() {
         )}
         {q.data && q.data.helprs.length > 0 && (
           <ul className="grid gap-3 lg:grid-cols-2" data-testid="find-helprs-list">
-            {q.data.helprs.slice(0, shownHelprs).map((h) => {
+            {q.data.helprs.slice(0, shownHelprs).map((h, i) => {
               const f = directoryCardFacts(h, q.data.stats.get(h.user_id));
               const skillsOpen = openSkills.has(h.user_id);
               return (
                 <li key={h.user_id} className="rounded-2xl border border-border/60 bg-card p-4 shadow-[var(--card-shadow)]" data-testid="find-helprs-card">
                   <div className="flex items-start gap-3">
-                    <Link to={memberProfilePath(h.user_id)} className="shrink-0" aria-label={`${f.name}'s profile`}>
-                      <UserAvatar userId={h.user_id} src={h.avatar_url} name={f.name} pixelSize={48} aria-hidden className="h-12 w-12" />
+                    <Link to={memberProfilePath(h.user_id)} className="shrink-0" aria-label={w("pub.helprs.profileOf", "{name}'s profile", { name: f.name }).replace("{name}", f.name)}>
+                      {/* V-164: a 56px photo so the person leads the card. V-163: the first page loads its photos at once and
+                          tries a failed one again, so a Helpr with a photo never shows as initials. */}
+                      <UserAvatar userId={h.user_id} src={h.avatar_url} name={f.name} pixelSize={56} eager={i < HELPRS_PAGE} retryOnce aria-hidden className="h-14 w-14" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       {/* Polish 12-02 #188: the name is the profile link; tap-44 gives it a 44px hit area (it was about
@@ -269,7 +273,7 @@ export default function FindHelprs() {
                         )}
                         {/* Design audit 11-17 #31: "☆ New" with an empty star read like a zero rating; New is a chip. */}
                         {f.rating === "New" ? (
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-foreground" data-helpr-new="">New</span>
+                          <span className="rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-foreground" data-helpr-new="">{w("pub.helprs.new", "New")}</span>
                         ) : (
                           <span className="inline-flex items-center gap-1">
                             <Star className="h-3.5 w-3.5" aria-hidden />
@@ -283,14 +287,15 @@ export default function FindHelprs() {
                         {w("pub.helprs.seeProfile", "See profile and reviews")}
                       </Link>
                       {f.skills.length > 0 && (
+                        // V-168: the tags and "+N more" read at 13px with a darker edge; "+N more" is a chip like the tags.
                         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={w("pub.helprs.skills", "Skills")}>
                           {(skillsOpen ? f.allSkills : f.skills).map((s) => (
-                            <li key={s} className="rounded-full border border-border/70 px-2.5 py-0.5 text-ds-12 text-foreground">{s}</li>
+                            <li key={s} className="rounded-full border border-foreground/40 px-2.5 py-0.5 text-ds-13 text-foreground" data-helpr-skill="">{s}</li>
                           ))}
                           {/* Exec review 12-07 E8: "+8 more" was plain text with nothing to tap; it opens the rest. */}
                           {f.moreSkills > 0 && (
                             <li>
-                              <InlineTextButton className="tap-44 px-1 py-0.5 text-ds-12 font-semibold text-foreground underline decoration-current underline-offset-2"
+                              <InlineTextButton className="tap-44 rounded-full border border-foreground/40 px-2.5 py-0.5 text-ds-13 font-semibold text-foreground underline decoration-current underline-offset-2"
                                 aria-expanded={skillsOpen} onClick={() => toggleSkills(h.user_id)} data-helpr-more-skills="">
                                 {skillsOpen ? w("pub.helprs.fewerCardSkills", "Fewer") : w("pub.helprs.moreCardSkills", "+{n} more", { n: f.moreSkills }).replace("{n}", String(f.moreSkills))}
                               </InlineTextButton>
@@ -301,17 +306,18 @@ export default function FindHelprs() {
                     </div>
                   </div>
                   {/* Audit 11-21 (S33): two buttons a card (60 on the page). The photo and the name already open the
-                      profile, so the card keeps its one action. */}
-                  <div className="mt-3 flex gap-2">
+                      profile, so the card keeps its one action. V-164: an outline button (right-aligned on desktop), not
+                      a full-width dark stripe on every card, so the page reads as people, not a wall of buttons. */}
+                  <div className="mt-3 flex gap-2 lg:justify-end">
                     <Button
-                      variant="primary"
+                      variant="outline"
                       size="sm"
-                      className="flex-1"
+                      className="flex-1 lg:flex-none"
                       onClick={ageGate("post", () => navigate(`/post-job?offerTo=${h.user_id}`))}
                       {...ageGatedProps("post")}
                     >
                       <Send className="h-3.5 w-3.5" aria-hidden />
-                      Offer a job
+                      {w("pub.helprs.offerJob", "Offer a job")}
                     </Button>
                   </div>
                 </li>

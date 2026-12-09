@@ -8,7 +8,8 @@ import { report } from "@/lib/errorLogger";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSearch";
-import { createSavedSearch, extrasAsColumns, fetchPaused, fetchSavedSearches, sameSearch, savedSearchSaveError, defaultName, filterWords, SECTION_LABEL, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { createSavedSearch, extrasAsColumns, fetchPaused, fetchSavedSearches, sameSearch, savedSearchSaveError, defaultName, filterWords, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
 
 export const SAVED_SEARCHES_KEY = ["saved-searches"] as const;
 
@@ -60,14 +61,15 @@ export function SaveSearchSheet({
   const save = async () => {
     if (saving) return;
     setSaving(true);
-    const toList = { label: "View", onClick: () => navigate("/profile?tab=saved_searches") };
+    // FTU-0204: every word of the sheet and its toasts in the member's language.
+    const toList = { label: t("srch.ss.view"), onClick: () => navigate("/profile?tab=saved_searches") };
     // BUY-54: the same search saved twice alerts twice and uses up the cap. The list is the Saved searches tab's own
     // read (one cache). If it can't be read, the save goes ahead: a duplicate is better than a search never saved.
     const mine = await qc.fetchQuery({ queryKey: [...SAVED_SEARCHES_KEY, "list", userId], queryFn: () => fetchSavedSearches(userId) })
       .catch((err: unknown) => { report(err, { tags: { source: "SaveSearchSheet.sameSearch" } }); return null; });
     if (mine?.some((s) => sameSearch(s, d))) {
       setSaving(false);
-      toast("You already saved this search", { description: "Find it in You › Settings › Saved searches.", action: toList });
+      toast(t("srch.ss.already"), { description: t("srch.ss.findIt"), action: toList });
       onSaved?.(d);
       onOpenChange(false);
       return;
@@ -78,15 +80,15 @@ export function SaveSearchSheet({
       setSaving(false);
       report(err, { tags: { source: "SaveSearchSheet.save" } });
       hapticError();
-      toast.error(savedSearchSaveError(err, "We couldn't save your search. Please try again."));
+      toast.error(savedSearchSaveError(err, wordInLang("jh.ss.saveErr", "We couldn't save your search. Please try again.")));
       return;
     }
     setSaving(false);
     hapticSuccess();
     void qc.invalidateQueries({ queryKey: SAVED_SEARCHES_KEY });
     // NIGHT-SAVEDS1-SS-2: toast.success renders nothing (toastPolicy); the bare toast() does, with a way to the list.
-    toast("Search saved", {
-      description: "Find it in You › Settings › Saved searches.",
+    toast(t("srch.savedPill"), {
+      description: t("srch.ss.findIt"),
       action: toList,
     });
     onSaved?.(d);
@@ -96,10 +98,10 @@ export function SaveSearchSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" floor data-testid="save-search-sheet" onOpenAutoFocus={(e) => e.preventDefault()}>
-        <SheetHero title="Save this search" />
+        <SheetHero title={t("srch.save")} />
 
         {choices && (
-          <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label="Which section">
+          <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label={t("srch.ss.whichSection")}>
             {choices.map((s) => {
               const on = s === section;
               return (
@@ -111,7 +113,7 @@ export function SaveSearchSheet({
                   className={`rounded-full px-4 min-h-[44px] font-sans font-semibold text-ds-13 ${on ? "btn-grad-primary" : "border border-border"}`}
                   style={on ? undefined : { background: "hsl(var(--card))", color: "hsl(var(--ink-deep))" }}
                 >
-                  {SECTION_LABEL[s]}
+                  {s === "jobs" ? t("srch.ss.secJobs") : t("srch.ss.secDecl")}
                 </button>
               );
             })}
@@ -123,11 +125,11 @@ export function SaveSearchSheet({
           {line.length > 0 && <p className="font-sans text-ds-13 text-muted-foreground truncate">{line.join(" · ").replace(/^./, (c) => c.toUpperCase())}</p>}
         </div>
 
-        <h3 className="mt-4 mb-2 px-1 font-sans font-semibold text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>Tell me about new matches by</h3>
+        <h3 className="mt-4 mb-2 px-1 font-sans font-semibold text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>{t("srch.ss.tellMe")}</h3>
         <div className="rounded-2xl overflow-hidden" style={{ background: "hsl(var(--card))" }}>
           <div className="flex items-center gap-3 px-4 py-3 min-h-[56px] border-b border-border">
             <span className="flex-1 min-w-0">
-              <span className="block font-sans font-semibold text-ds-15">In the app</span>
+              <span className="block font-sans font-semibold text-ds-15">{t("srch.ss.inApp")}</span>
               {/* Q2464: a Declutter search alerts as Wanted matches (deliver_saved_search_item_alerts); a Jobs search as New job alerts (FTU-0487 renamed the row).
                   DEC-035 / FTU-0209: the line says what happens and names the Settings row by its real name. */}
               <span className="block font-sans text-ds-13 text-muted-foreground">
@@ -135,20 +137,20 @@ export function SaveSearchSheet({
               </span>
               {paused && <span className="block font-sans text-ds-13 text-muted-foreground" data-testid="save-search-paused-line">{t("srch.ss.pausedLine")}</span>}
             </span>
-            <span className="font-sans font-semibold text-ds-13 text-muted-foreground" data-testid="save-search-app-state">{paused ? t("srch.ss.paused") : "On"}</span>
+            <span className="font-sans font-semibold text-ds-13 text-muted-foreground" data-testid="save-search-app-state">{paused ? t("srch.ss.paused") : t("srch.ss.on")}</span>
           </div>
           <div className="flex items-center gap-3 px-4 py-3 min-h-[56px]">
             <span className="flex-1 min-w-0">
-              <span className="block font-sans font-semibold text-ds-15">Email</span>
-              <span className="block font-sans text-ds-13 text-muted-foreground">Once a day, only if there's something new</span>
+              <span className="block font-sans font-semibold text-ds-15">{t("srch.ss.email")}</span>
+              <span className="block font-sans text-ds-13 text-muted-foreground">{t("srch.ss.emailLine")}</span>
             </span>
-            <Switch checked={email} onCheckedChange={setEmail} aria-label="Email" data-testid="save-search-email" />
+            <Switch checked={email} onCheckedChange={setEmail} aria-label={t("srch.ss.email")} data-testid="save-search-email" />
           </div>
         </div>
 
         <SheetFooter className="mt-4">
           <SheetPrimaryAction onClick={() => void save()} disabled={saving} aria-busy={saving}>
-            Save search
+            {t("srch.ss.saveBtn")}
           </SheetPrimaryAction>
         </SheetFooter>
       </SheetContent>

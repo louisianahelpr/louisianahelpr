@@ -394,6 +394,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: "Olvidé mi contraseña",
         a: "En Iniciar sesión, toque ¿Olvidó su contraseña? y le enviamos por correo un enlace para poner una nueva.",
       },
+      // FTU-1535 (fix queue 1203 Q4-77).
+      {
+        q: "¿Me pueden avisar por mensaje de texto?",
+        a: "Todavía no por mensaje de texto. Los avisos llegan en la app y por correo. Escoja cuáles recibe en Perfil › Ajustes › Notificaciones.",
+      },
     ],
   },
 ];

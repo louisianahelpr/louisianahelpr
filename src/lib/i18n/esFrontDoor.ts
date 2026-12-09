@@ -374,4 +374,6 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.help.linkSecurity": "Cuenta y seguridad",
   "fd.help.linkReceipts": "Recibos",
   "fd.help.linkSupport": "Comunicarse con soporte",
+  // FTU-1535 (fix queue 1203 Q4-77): el cuadro sin resultados termina en un botón de soporte.
+  "fd.help.noMatch2": "Ninguna respuesta coincide con “{q}”. Pruebe con otras palabras, o pregúntenos.",
 };

@@ -15,15 +15,15 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { directoryCardFacts } from "@/pages/helprs/findHelprsModel";
 
-// F071 (owner 11-09): the newest definition is supabase/migrations/20261109212142_find_helprs_guests_may_view.sql (guests may view); the registrations break IT the same ways.
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |          public.display_name_for_viewer(p.full_name, p.user_id), |          p.full_name,
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql | GRANT EXECUTE ON FUNCTION public.find_helprs(text, text, integer) TO anon, authenticated; | GRANT EXECUTE ON FUNCTION public.find_helprs(text, text, integer) TO PUBLIC;
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |      AND NOT COALESCE(public.member_under_18(p.user_id), false) |      AND true
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |      AND NOT EXISTS (\n       SELECT 1 FROM public.user_blocks b |      AND EXISTS (\n       SELECT 1 FROM public.user_blocks b
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |   v_limit integer := LEAST(GREATEST(COALESCE(p_limit, 30), 1), 50); |   v_limit integer := COALESCE(p_limit, 30);
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |          p.skills,\n |          p.skills, p.hourly_rate,\n
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |   IF public.is_caller_banned() THEN |   IF false THEN
-// @mutate supabase/migrations/20261109212142_find_helprs_guests_may_view.sql |      AND (v_me IS NOT NULL OR NOT public.is_test_member(p.user_id))\n | \n
+// F071 (owner 11-09) guests may view; Q4-77 (FTU-0206/0207) the newest definition is supabase/migrations/20261209233000_q4_77_find_helprs_order_and_parish_words.sql (order + parish words); the registrations break IT the same ways.
+// @mutate supabase/migrations/20261209233000_q4_77_find_helprs_order_and_parish_words.sql |            public.display_name_for_viewer(p.full_name, p.user_id) AS shown_name, |            p.full_name AS shown_name,
+// @mutate supabase/migrations/20261209233000_q4_77_find_helprs_order_and_parish_words.sql | GRANT EXECUTE ON FUNCTION public.find_helprs(text, text, integer) TO anon, authenticated; | GRANT EXECUTE ON FUNCTION public.find_helprs(text, text, integer) TO PUBLIC;
+// @mutate supabase/migrations/20261209233000_q4_77_find_helprs_order_and_parish_words.sql |        AND NOT COALESCE(public.member_under_18(p.user_id), false) |        AND true
+// @mutate supabase/migrations/20261209233000_q4_77_find_helprs_order_and_parish_words.sql |        AND NOT EXISTS (\n         SELECT 1 FROM public.user_blocks b |        AND EXISTS (\n         SELECT 1 FROM public.user_blocks b
+// @mutate supabase/migrations/20261209233000_q4_77_find_helprs_order_and_parish_words.sql |   v_limit integer := LEAST(GREATEST(COALESCE(p_limit, 30), 1), 50); |   v_limit integer := COALESCE(p_limit, 30);
+// @mutate supabase/migrations/20261209233000_q4_77_find_helprs_order_and_parish_words.sql |            p.skills AS skill_words, |            p.skills AS skill_words, p.hourly_rate,
+// @mutate supabase/migrations/20261209233000_q4_77_find_helprs_order_and_parish_words.sql |   IF public.is_caller_banned() THEN |   IF false THEN
+// @mutate supabase/migrations/20261209233000_q4_77_find_helprs_order_and_parish_words.sql |        AND (v_me IS NOT NULL OR NOT public.is_test_member(p.user_id))\n | \n
 // @mutate src/pages/helprs/FindHelprs.tsx | navigate(`/post-job?offerTo=${h.user_id}`) | navigate(`/post-job`)
 // @mutate src/pages/helprs/findHelprsModel.ts |     place: h.town?.trim() \|\| parish, |     place: h.town?.trim() \|\| h.user_id,
 
@@ -107,7 +107,7 @@ describe("Find a Helpr page (Q2437)", () => {
     expect(g.name).toBe("A neighbor");
     expect(g.rating).toBe("New");
     // L016: no "0 jobs done" beside "New".
-    // @mutate src/pages/helprs/findHelprsModel.ts | jobsDone: done > 0 ? `${done} ${done === 1 ? "job" : "jobs"} done` : null, | jobsDone: `${done} ${done === 1 ? "job" : "jobs"} done`,
+    // @mutate src/pages/helprs/findHelprsModel.ts | jobsDone: done > 0 ? jobsDoneWords(done) : null, | jobsDone: jobsDoneWords(done),
     expect(g.jobsDone).toBeNull();
     expect(directoryCardFacts(base, { user_id: "u1", review_count: 0, avg_rating: null, completed_jobs_as_helper: 1 }).jobsDone).toBe("1 job done");
   });

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { jobCategoryLabel } from "@/lib/jobCategories";
 import type { PublicProfile } from "@/lib/profileLink/api";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
 import { formatName } from "@/lib/utils";
 import "@/lib/i18n/enPublic";
 
@@ -21,7 +22,7 @@ export const REVIEWS_FIRST = 3;
 function reviewMonth(iso: string | null | undefined): string {
   if (!iso) return "";
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Chicago" });
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "long", year: "numeric", timeZone: "America/Chicago" });
 }
 
 /**
@@ -41,7 +42,7 @@ export function PublicProfileReviews({ reviews, total, first, title }: { reviews
   return (
     <div className="mt-3" data-testid="pp-reviews">
       <h3 className="text-ds-14 font-semibold text-foreground" data-testid="pp-reviews-title">
-        {title ?? `Reviews · ${total}`}
+        {title ?? wordInLang("pub.pp.reviewsN", `Reviews · ${total}`, { n: total })}
       </h3>
       <ul className="mt-2 flex flex-col gap-3">
         {shown.map((r, i) => {

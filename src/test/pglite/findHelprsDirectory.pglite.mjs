@@ -16,6 +16,11 @@
  * an ADMIN reading the directory gets "Ana B." too (the owner, an admin, saw surnames on /helprs); the caller's own row
  * and the server keep the full name.
  *   F136=skip node src/test/pglite/findHelprsDirectory.pglite.mjs              # RED: the admin still gets surnames
+ *
+ * Q4-77 (fix queue 1203, FTU-0206 + FTU-0207): then 20261209233000_q4_77_find_helprs_order_and_parish_words is applied 3x:
+ * the most-reviewed Helprs come first (not photo, then oldest sign-up), and "Lafayette Parish" / "New Iberia, LA" find
+ * the Helprs the cards print that way.
+ *   Q477=skip node src/test/pglite/findHelprsDirectory.pglite.mjs              # RED: oldest first, the parish words find nobody
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";
@@ -317,6 +322,32 @@ check("F071: a member's own list is unchanged (blocks both ways, never themselve
   JSON.stringify(ids(meAfter)) === JSON.stringify([ANA, BEN, TRICK]), JSON.stringify(ids(meAfter)));
 const acl = (await db.query(`SELECT coalesce(proacl::text, '') a FROM pg_proc WHERE proname = 'find_helprs'`)).rows[0]?.a;
 check("F071: EXECUTE for anon and authenticated, never PUBLIC", /anon=X/.test(acl) && /authenticated=X/.test(acl) && !/(^|[{,])=[^,}]*X/.test(acl), String(acl));
+
+// ── Q4-77 (fix queue 1203, FTU-0206 + FTU-0207): the order, and "Lafayette Parish" / "New Iberia, LA" (20261209233000) ──
+//   Q477=skip runs WITHOUT it: every Q4-77 check below FAILs.
+// get_public_profile_stats is stood in by a table of the three numbers find_helprs orders by (its own proof is its own).
+await db.exec(`
+CREATE TABLE public.q477_stats (user_id uuid PRIMARY KEY, review_count integer, avg_rating numeric, completed_jobs_as_helper integer);
+CREATE OR REPLACE FUNCTION public.get_public_profile_stats(p_user_ids uuid[])
+ RETURNS TABLE(user_id uuid, review_count integer, avg_rating numeric, completed_jobs_as_helper integer)
+ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
+AS $f$ SELECT s.user_id, s.review_count, s.avg_rating, s.completed_jobs_as_helper FROM public.q477_stats s WHERE s.user_id = ANY(p_user_ids) $f$;
+INSERT INTO public.q477_stats VALUES ('${TRICK}', 5, 4.8, 6), ('${BEN}', 2, 5.0, 2);
+`);
+const Q477 = readFileSync(new URL("../../../supabase/migrations/20261209233000_q4_77_find_helprs_order_and_parish_words.sql", import.meta.url).pathname, "utf8");
+if (process.env.Q477 === "skip") console.log("Q477=skip: running WITHOUT 20261209233000 (expect FAILs)");
+else { for (let i = 0; i < 3; i++) await db.exec(Q477); check("Q4-77 migration applies 3x (replay-safe)", true); }
+const q477All = await find("authenticated", ME);
+check("FTU-0206: most reviews first, then the rest (not photo, then oldest sign-up)", JSON.stringify(ids(q477All)) === JSON.stringify([TRICK, BEN, ANA]), JSON.stringify(ids(q477All)));
+check("FTU-0206: a guest's list starts with the reviewed Helprs too", JSON.stringify(ids(await find("anon", null)).slice(0, 2)) === JSON.stringify([TRICK, BEN]));
+const q477Parish = await find("authenticated", ME, null, "Lafayette Parish");
+check("FTU-0207: 'Lafayette Parish' (as the cards print it) finds the Lafayette Helprs, town match first", JSON.stringify(ids(q477Parish)) === JSON.stringify([BEN, TRICK]), q477Parish.error ?? JSON.stringify(ids(q477Parish)));
+check("FTU-0207: 'New Iberia, LA' finds Ana", JSON.stringify(ids(await find("authenticated", ME, null, "New Iberia, LA"))) === JSON.stringify([ANA]));
+check("FTU-0207: a town matches inside the member's town ('iberia' finds New Iberia)", ids(await find("authenticated", ME, null, "iberia louisiana")).includes(ANA));
+check("FTU-0207: the typed town is still literal text ('%' finds nobody)", ids(await find("authenticated", ME, null, "%")).length === 0);
+const q477Guest = ids(await find("anon", null));
+check("Q4-77: the guest exclusions hold (no skills, banned, under-18, seed, unverified, deleted)",
+  [NOSKILL, BANNED, MINOR, SEED, UNVER, GONE].every((x) => !q477Guest.includes(x)), JSON.stringify(q477Guest));
 
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

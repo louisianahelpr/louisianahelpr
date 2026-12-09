@@ -28,7 +28,7 @@ import {
   withSetupFeeAmount,
 } from "./helpCenter/helpCenterContent";
 import { formatFeeLabel, useOnboardingFeeCents } from "@/hooks/useOnboardingFee";
-import { helpSearchTerms } from "./helpCenter/helpSearchWords";
+import { foldHelpText, helpSearchTerms, helpTextHas } from "./helpCenter/helpSearchWords";
 import { useHelpAnswerLinks } from "./helpCenter/helpAnswerLinks";
 // Audit 11-30 High #1: /help was 100% English in Spanish. The page's own words go through wl() (enFrontDoor.ts /
 // esFrontDoor.ts); the questions, answers and common problems come from helpCenterContentEs.ts, fetched only for a
@@ -337,8 +337,9 @@ export function filterFaqSections(sections: readonly FaqSection[], query: string
     .map((s) => ({
       ...s,
       items: s.items.filter((i) => {
-        const text = `${s.topic} ${i.q} ${i.a}`.toLowerCase();
-        return terms.every((forms) => forms.some((w) => text.includes(w)));
+        // FTU-1535: accents folded and matched where a word starts ("id" no longer finds "paid").
+        const text = foldHelpText(`${s.topic} ${i.q} ${i.a}`);
+        return terms.every((forms) => forms.some((w) => helpTextHas(text, w)));
       }),
     }))
     .filter((s) => s.items.length > 0);
@@ -471,10 +472,11 @@ const HelpCenter = () => {
           <div className="space-y-3 sm:space-y-4">
             {(searching ? sections : sections.slice(1)).map((s) => renderTopic(s))}
             {searching && sections.length === 0 && (
-              <p role="status" data-help-no-match="" className="rounded-[20px] border border-border bg-card px-5 py-4 text-ds-15 font-sans text-muted-foreground">
-                {/* Design audit areas 11-18 #21: curly quotes. */}
-                {es ? wl("fd.help.noMatch", `No answers match “${query.trim()}”. Try other words, or contact support below.`, { q: query.trim() }) : <>No answers match &ldquo;{query.trim()}&rdquo;. Try other words, or contact support below.</>}
-              </p>
+              <div role="status" data-help-no-match="" className="space-y-3 rounded-[20px] border border-border bg-card px-5 py-4 text-ds-15 font-sans text-muted-foreground">
+                {/* Design audit areas 11-18 #21: curly quotes. FTU-1535: a real Contact support button, not "contact support below". */}
+                <p>{es ? wl("fd.help.noMatch2", `No answers match “${query.trim()}”. Try other words, or ask us.`, { q: query.trim() }) : <>No answers match &ldquo;{query.trim()}&rdquo;. Try other words, or ask us.</>}</p>
+                <Button asChild variant="outline" size="md"><Link to="/support" data-help-no-match-support="">{wl("fd.help.linkSupport", "Contact support")}</Link></Button>
+              </div>
             )}
           </div>
 

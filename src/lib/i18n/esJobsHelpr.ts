@@ -266,4 +266,10 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.a.saveHint": "Toque Guardar disponibilidad para guardar su horario semanal. Disponible ahora y Mostrarme en Helprs cerca de usted se guardan en cuanto los cambia.",
   "jh.ap.payoutLater": "Cuando acepte su primer trabajo, va a configurar dónde recibir su pago.",
   "jh.a.startsAtTurnOn": "Actívelo para decir que puede tomar un trabajo hoy. Se apaga solo a las {time}.",
+  // FTU-0203 (fix queue 1203 Q4-77): el diálogo de búsquedas guardadas lista y borra (con confirmación); se guarda con la etiqueta.
+  "jh.ss.manage": "Administrar el correo y los avisos de cada búsqueda",
+  "jh.ss.emptyHint2": "Elija sus filtros y toque Guardar esta búsqueda. Le avisaremos cuando haya trabajos nuevos que coincidan.",
+  "jh.ss.deleteAsk": "¿Borrar esta búsqueda? Sus avisos se detienen y no se puede recuperar.",
+  "jh.ss.deleteYes": "Borrar",
+  "jh.ss.deleteKeep": "Dejarla",
 };

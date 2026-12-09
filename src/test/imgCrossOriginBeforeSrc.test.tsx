@@ -15,7 +15,7 @@
  * `crossOrigin` passes it before `src`; and the rendered UserAvatar <img>
  * really carries the attributes in that order (jsdom keeps set order).
  *
- * @mutate src/components/UserAvatar.tsx | crossOrigin={corsMode === "anonymous" ? "anonymous" : undefined}\n          loading="lazy"\n          decoding="async"\n          src={imageSrc} | loading="lazy"\n          decoding="async"\n          src={imageSrc}\n          crossOrigin={corsMode === "anonymous" ? "anonymous" : undefined}
+ * @mutate src/components/UserAvatar.tsx | crossOrigin={corsMode === "anonymous" ? "anonymous" : undefined}\n          loading={eager ? "eager" : "lazy"}\n          decoding="async"\n          src={imageSrc} | loading={eager ? "eager" : "lazy"}\n          decoding="async"\n          src={imageSrc}\n          crossOrigin={corsMode === "anonymous" ? "anonymous" : undefined}
  */
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";

@@ -400,6 +400,31 @@ export const enPublic = {
   "safety.reportHelpLink": "How reporting works",
   // JOB-012 (fix queue 1203): the guest save button.
   "pub.job.saveGuest": "Save this job. You'll sign up to keep it.",
+  // Q4-77 (fix queue 1203): Find a Helpr in the reader's language (FTU-0204) and without "near you" (FTU-0206).
+  "pub.helprs.intro2": "Pick a skill, add your town, then offer someone your job at your price. If they pass, it opens to everyone.",
+  "pub.helprs.loading2": "Finding Helprs…",
+  "pub.helprs.townPh": "e.g. Lafayette",
+  "pub.helprs.search": "Search",
+  "pub.helprs.profileOf": "{name}'s profile",
+  "pub.helprs.new": "New",
+  "pub.helprs.offerJob": "Offer a job",
+  "pub.helprs.ratingOne": "{avg} (1 review)",
+  "pub.helprs.ratingMany": "{avg} ({n} reviews)",
+  "pub.helprs.jobDoneOne": "1 job done",
+  "pub.helprs.jobsDone": "{n} jobs done",
+  // FTU-0204 (fix queue 1203 Q4-77): the rest of the public profile in the reader's language.
+  "pub.pp.hireMe": "Hire me",
+  "pub.pp.shareThis": "Share this profile",
+  "pub.pp.shareOf": "Share {first}'s profile",
+  "pub.pp.shareMine": "Share my profile",
+  "pub.pp.share": "Share",
+  "pub.pp.forSaleN": "For sale · {n}",
+  "pub.pp.tabForSale": "For sale",
+  "pub.pp.lookingFor": "Looking for",
+  "pub.pp.iHaveThis": "I have this",
+  "pub.pp.loadFailed": "We couldn't load this profile.",
+  "pub.pp.openJobs": "Open jobs",
+  "pub.pp.reviewsN": "Reviews · {n}",
 } as const;
 
 addEnglish(enPublic);

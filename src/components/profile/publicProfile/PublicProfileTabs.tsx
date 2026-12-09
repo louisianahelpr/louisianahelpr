@@ -22,7 +22,7 @@ export interface ProfileTab {
 /** The tabs for this page, in the page's section order. */
 export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount: number }): ProfileTab[] {
   const tabs: ProfileTab[] = [];
-  if (p.listings.length > 0) tabs.push({ key: "sale", label: "For sale", count: Math.max(p.listing_count ?? 0, p.listings.length) });
+  if (p.listings.length > 0) tabs.push({ key: "sale", label: wordInLang("pub.pp.tabForSale", "For sale"), count: Math.max(p.listing_count ?? 0, p.listings.length) });
   // DEC-493: the member's Declutter reviews, right after what they sell.
   const dcReviews = p.declutter?.review_total ?? 0;
   if (dcReviews > 0) tabs.push({ key: "reviews", label: wordInLang("pub.pp.tabReviews", "Reviews"), count: dcReviews });
@@ -32,7 +32,7 @@ export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount:
   const jobReviews = p.helpr.reviews.length + (p.poster?.reviews.length ?? 0);
   const work = (p.portfolio_urls?.length ?? 0) + (p.helpr.jobs_done ?? 0) + jobReviews + opts.skillCount;
   if (work > 0 || opts.isMe) tabs.push({ key: "work", label: jobReviews > 0 ? wordInLang("pub.pp.tabWorkReviews", "Work and reviews") : wordInLang("pub.pp.tabWork", "Work") });
-  if (p.wanted.length > 0) tabs.push({ key: "wanted", label: "Looking for", count: p.wanted.length });
+  if (p.wanted.length > 0) tabs.push({ key: "wanted", label: wordInLang("pub.pp.lookingFor", "Looking for"), count: p.wanted.length });
   return tabs;
 }
 

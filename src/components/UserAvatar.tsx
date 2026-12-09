@@ -87,6 +87,10 @@ interface UserAvatarProps
    * so a member's own photo does not first flash as a letter. Opt-in (Edit profile); off, nothing changes.
    */
   quietWhileLoading?: boolean;
+  /** V-163 (fix queue 1203): load now, not when scrolled near (the first screen of a list, e.g. Find a Helpr's first 12). */
+  eager?: boolean;
+  /** V-163: after the last load error, ask for the photo once more before showing initials (a dropped request). */
+  retryOnce?: boolean;
   /**
    * Reports whether a real photograph is on screen, and when it is not, why.
    * `null` means a photo IS showing; any other value means the monogram is
@@ -138,6 +142,8 @@ const UserAvatar = React.forwardRef<
     fallbackClassName,
     onPhotoRejected,
     quietWhileLoading = false,
+    eager = false,
+    retryOnce = false,
     ...rest
   },
   ref,
@@ -166,6 +172,8 @@ const UserAvatar = React.forwardRef<
   // `<img>` is load-bearing — without it React patches the attribute off an
   // element that is already in its error state and nothing re-requests.
   const [corsMode, setCorsMode] = React.useState<"anonymous" | "plain">("anonymous");
+  // V-163: how many times a failed photo was asked for again (retryOnce: at most once per photo).
+  const [retries, setRetries] = React.useState(0);
 
   // Has the photo actually DECODED? Drives the cross-fade below.
   //
@@ -231,6 +239,7 @@ const UserAvatar = React.forwardRef<
     prevSrc.current = imageSrc;
     setFailure(null);
     setCorsMode("anonymous");
+    setRetries(0);
     // Row recycling again: without this, slot N's `loaded` would carry over
     // and occupant N+1's photo would appear at full opacity mid-fetch.
     setLoaded(false);
@@ -248,8 +257,14 @@ const UserAvatar = React.forwardRef<
       setCorsMode("plain");
       return;
     }
+    // V-163: one more try, CORS first again, before the monogram is the verdict.
+    if (retryOnce && retries === 0) {
+      setRetries(1);
+      setCorsMode("anonymous");
+      return;
+    }
     setFailure("load-error");
-  }, [corsMode, imageSrc, src]);
+  }, [corsMode, imageSrc, src, retryOnce, retries]);
 
   // Sampling runs from BOTH the ref callback and `onLoad`. The ref fires first
   // for an image already in the memory cache (`complete` is true the moment
@@ -344,7 +359,7 @@ const UserAvatar = React.forwardRef<
       </AvatarFallback>
       {showPhoto ? (
         <img
-          key={corsMode}
+          key={`${corsMode}-${retries}`}
           ref={inspect}
           // `crossOrigin` and `loading` MUST come before `src` (Q740). React
           // sets attributes in prop order, and WebKit (so WKWebView) starts
@@ -357,7 +372,7 @@ const UserAvatar = React.forwardRef<
           // and ×719 across the a11y-prod-webkit sweep. Guarded by
           // src/test/imgCrossOriginBeforeSrc.test.tsx.
           crossOrigin={corsMode === "anonymous" ? "anonymous" : undefined}
-          loading="lazy"
+          loading={eager ? "eager" : "lazy"}
           decoding="async"
           src={imageSrc}
           alt={alt}

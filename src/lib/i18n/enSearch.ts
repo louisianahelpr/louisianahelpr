@@ -60,6 +60,20 @@ export const enSearch = {
   // FTU-0209: when "Pause all alerts" is on, the sheet's In the app row says Paused and how to turn alerts back on.
   "srch.ss.paused": "Paused",
   "srch.ss.pausedLine": "Turn alerts back on in Saved searches.",
+  // FTU-0204 (fix queue 1203 Q4-77): the Save this search sheet, its toasts and the "3 new" pill.
+  "srch.ss.view": "View",
+  "srch.ss.already": "You already saved this search",
+  "srch.ss.findIt": "Find it in You › Settings › Saved searches.",
+  "srch.ss.whichSection": "Which section",
+  "srch.ss.secJobs": "Jobs",
+  "srch.ss.secDecl": "Declutter",
+  "srch.ss.tellMe": "Tell me about new matches by",
+  "srch.ss.inApp": "In the app",
+  "srch.ss.on": "On",
+  "srch.ss.email": "Email",
+  "srch.ss.emailLine": "Once a day, only if there's something new",
+  "srch.ss.saveBtn": "Save search",
+  "srch.ss.newCount": "{n} new",
 } as const;
 
 addEnglish(enSearch);

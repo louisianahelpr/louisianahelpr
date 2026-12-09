@@ -404,6 +404,8 @@ export const enFrontDoor = {
   "fd.help.linkSecurity": "Account and security",
   "fd.help.linkReceipts": "Receipts",
   "fd.help.linkSupport": "Contact support",
+  // FTU-1535 (fix queue 1203 Q4-77): the no-match box ends in a Contact support button.
+  "fd.help.noMatch2": "No answers match “{q}”. Try other words, or ask us.",
 } as const;
 
 addEnglish(enFrontDoor);

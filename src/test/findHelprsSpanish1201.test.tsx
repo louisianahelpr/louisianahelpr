@@ -3,7 +3,8 @@
  * ("Cleaning", "Yard work") and its search names English. The chip's URL value stays the saved English label.
  *
  * @mutate src/pages/helprs/FindHelprs.tsx |   return v ? w(`jc.${v}`, label) : label; |   return label;
- * @mutate src/pages/helprs/FindHelprs.tsx |           {w("pub.helprs.intro", "Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.")} |           Find someone near you, then offer them your job at your price. If they pass, it opens to everyone.
+ * Q4-77 (FTU-0206): the intro no longer says "near you" (no town means all of Louisiana); it reads pub.helprs.intro2.
+ * @mutate src/pages/helprs/FindHelprs.tsx |           {w("pub.helprs.intro2", "Pick a skill, add your town, then offer someone your job at your price. If they pass, it opens to everyone.")} |           Pick a skill, add your town, then offer someone your job at your price. If they pass, it opens to everyone.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -51,8 +52,8 @@ describe("walk 12-1 #163 /helprs in Spanish", () => {
       setLang("es");
       await ensureLangLoaded();
     });
-    expect(screen.getByText(es["pub.helprs.intro"])).toBeTruthy();
-    expect(screen.queryByText(/Find someone near you/)).toBeNull();
+    expect(screen.getByText(es["pub.helprs.intro2"])).toBeTruthy();
+    expect(screen.queryByText(/Pick a skill, add your town/)).toBeNull();
     expect(screen.queryByRole("radio", { name: "Cleaning" })).toBeNull();
     const limpieza = screen.getByRole("radio", { name: es["jc.cleaning"] });
     expect(screen.getByRole("radio", { name: es["jc.yard_work"] })).toBeTruthy();

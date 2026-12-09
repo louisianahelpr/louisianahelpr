@@ -281,6 +281,12 @@ export const enJobsHelpr = {
   "jh.ap.payoutLater": "When you accept your first job, you'll set up where to get paid.",
   // Fix queue 1203 V-338: what the Available right now switch does before today's hours start.
   "jh.a.startsAtTurnOn": "Turn on to say you can take a job today. It turns off on its own at {time}.",
+  // FTU-0203 (fix queue 1203 Q4-77): the Saved searches dialog lists and deletes (with a confirm); saving is the pill.
+  "jh.ss.manage": "Manage email and alerts for each search",
+  "jh.ss.emptyHint2": "Set your filters, then tap Save this search. We'll tell you when new jobs match.",
+  "jh.ss.deleteAsk": "Delete this search? Its alerts stop, and it can't be brought back.",
+  "jh.ss.deleteYes": "Delete",
+  "jh.ss.deleteKeep": "Keep it",
 } as const;
 
 addEnglish(enJobsHelpr);

@@ -5,7 +5,7 @@
  * @mutate src/pages/info/helpCenter/helpSearchWords.ts |   return (point.length > 0 ? point : words).map((w) => [...(SYNONYMS[w] ?? [w])]); |   return words.map((w) => [...(SYNONYMS[w] ?? [w])]);
  * @mutate src/pages/info/helpCenter/helpSearchWords.ts |   cost: ["cost", "fee", "price", "charge"], |   cost: ["cost"],
  * @mutate src/pages/info/helpCenter/helpSearchWords.ts |   wrong: ["wrong", "problem", "dispute", "issue"], |   wrong: ["wrong"],
- * @mutate src/pages/info/HelpCenter.tsx |         return terms.every((forms) => forms.some((w) => text.includes(w))); |         return terms.every((forms) => text.includes(forms[0]));
+ * @mutate src/pages/info/HelpCenter.tsx |         return terms.every((forms) => forms.some((w) => helpTextHas(text, w))); |         return terms.every((forms) => helpTextHas(text, forms[0]));
  */
 import { describe, expect, it } from "vitest";
 import { filterFaqSections } from "@/pages/info/HelpCenter";

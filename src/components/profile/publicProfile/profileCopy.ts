@@ -28,7 +28,7 @@ export function sectionSubtitle(key: ProfileSectionKey, first: string): string {
 
 /** "Jobs Lexi posted" on someone else's page; "Open jobs" on your own. */
 export function postedJobsTitle(first: string, isMe: boolean): string {
-  return isMe ? "Open jobs" : wordInLang("pub.pp.jobsTitle", `Jobs ${first} posted`, { first });
+  return isMe ? wordInLang("pub.pp.openJobs", "Open jobs") : wordInLang("pub.pp.jobsTitle", `Jobs ${first} posted`, { first });
 }
 
 /** "Pays $40" for a figure; a word like "Quote", or your own job's budget, stays as it is. */

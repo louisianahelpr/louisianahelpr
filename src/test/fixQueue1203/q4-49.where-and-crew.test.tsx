@@ -9,17 +9,23 @@
  * @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx |             {addressHidden ? ( |             {false ? (
  * @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx | (viewerUserId !== job.customer_id && viewerUserId !== job.helper_id) | true
  * @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx |                   {wordInLang("jw.page.approxArea", "Approximate area")} | {null}
+ * @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx | !!job.location && !viewerOnCrew && | !!job.location &&
+ * @mutate src/components/dashboard/JobDetailDialog.tsx | viewerOnCrew={viewerOnCrew} /> | />
+ * @mutate src/components/dashboard/jobDetailDialog/useJobDetailData.ts |         if (!cancelled) setViewerOnCrew(!!data); |         void data;
  * @mutate src/components/GroupJobHelpers.tsx |                     onClick={() => setPendingArrival(h)} |                     onClick={() => void confirmArrival(h)}
  * @mutate src/components/GroupJobHelpers.tsx |           if (target) void confirmArrival(target); |           void target;
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { readFileSync } from "node:fs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { enJobWorking } from "@/lib/i18n/enJobWorking";
 import { esJobWorking } from "@/lib/i18n/esJobWorking";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn(), rpc: vi.fn() } }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "crew-1" }, isReady: true }) }));
 vi.mock("@/lib/haptics", () => ({ hapticSuccess: vi.fn(), hapticError: vi.fn(), hapticMedium: vi.fn(), hapticWarning: vi.fn() }));
 vi.mock("@/components/dashboard/jobDetailDialog/JobLocationPreview", () => ({
   JobLocationPreview: () => <div data-testid="map" />,
@@ -54,6 +60,39 @@ describe("FTU-0351 the job sheet says when the street address comes and that the
     cleanup();
     render(<JobStatTiles job={job({ helper_id: "helpr-1", status: "accepted" })} distMilesForDriving={null} drivingLabel={null} viewerUserId="helpr-1" />);
     expect(screen.queryByText(ADDR_LATER)).toBeNull();
+  });
+
+  it("FTU-0351 a crew member who already joined (no helper_id on a crew job) gets no 'after you accept' line", () => {
+    const crew = job({ is_group_job: true, helpers_needed: 3, status: "accepted" });
+    render(<JobStatTiles job={crew} distMilesForDriving={null} drivingLabel={null} viewerUserId="crew-1" viewerOnCrew />);
+    expect(screen.queryByText(ADDR_LATER)).toBeNull();
+    cleanup();
+    // Not on the crew yet: still told.
+    render(<JobStatTiles job={crew} distMilesForDriving={null} drivingLabel={null} viewerUserId="crew-1" viewerOnCrew={false} />);
+    expect(screen.getByText(ADDR_LATER)).toBeInTheDocument();
+  });
+
+  it("FTU-0351 the job sheet reads the viewer's own crew row and passes it to the Where tile", async () => {
+    const from = supabase.from as unknown as ReturnType<typeof vi.fn>;
+    const asked: Array<[string, unknown]> = [];
+    from.mockReset();
+    from.mockImplementation((table: string) => {
+      const chain: Record<string, unknown> = {};
+      for (const m of ["select", "order"]) chain[m] = () => chain;
+      chain.eq = (col: string, val: unknown) => { asked.push([`${table}.${col}`, val]); return chain; };
+      chain.maybeSingle = () => Promise.resolve({ data: table === "group_job_helpers" ? { id: "row-1" } : null, error: null });
+      chain.then = (res: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null, count: 0 }).then(res);
+      return chain;
+    });
+    const { useJobDetailData } = await import("@/components/dashboard/jobDetailDialog/useJobDetailData");
+    const crew = job({ is_group_job: true, helpers_needed: 3, status: "accepted" });
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useJobDetailData({ job: crew, guest: false }), { wrapper });
+    await waitFor(() => expect(result.current.viewerOnCrew).toBe(true));
+    expect(asked).toEqual(expect.arrayContaining([["group_job_helpers.job_id", "job-1"], ["group_job_helpers.helper_id", "crew-1"]]));
+    // The dialog hands it to the tile.
+    const src = readFileSync("src/components/dashboard/JobDetailDialog.tsx", "utf8");
+    expect(src).toMatch(/<JobStatTiles[^>]*viewerOnCrew=\{viewerOnCrew\}/);
   });
 
   it("FTU-0351 the map opened from Where carries an 'Approximate area' caption", () => {

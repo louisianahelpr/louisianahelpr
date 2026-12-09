@@ -16,7 +16,8 @@
 --    New AFTER INSERT trigger on declutter_refunds: for those reasons, each linked setup job that is still booked
 --    (open / accepted / in progress / fix asked, not marked done, money held) gets one notice to its poster (the
 --    buyer). Nothing is cancelled: the buyer decides. Refunds that leave the order standing (a duplicate or
---    superseded payment, an amount mismatch, a restarted checkout, a part refund) tell nobody. Never blocks the
+--    superseded payment, an amount mismatch, a restarted checkout, a part refund) tell nobody, and so does a refund
+--    after an earlier one already ended the order (e.g. 'order_closed', a late payment): one notice per job. Never blocks the
 --    refund: the same sub-block + log_cron_defect pattern as A10.
 --
 -- 3. DEC-539. PaymentSuccess's second link try (Q1942, useTellPendingSetupLink) runs after Stripe returns, when the
@@ -120,6 +121,14 @@ BEGIN
     RETURN NULL;
   END IF;
   BEGIN
+    -- An earlier refund of this order already ended it and told the buyer (a late payment refunded on a closed
+    -- order, 'order_closed', comes after it): one notice per job, not one per refund (review of Q4-49). Read inside
+    -- the sub-block so a failed read never blocks the refund.
+    IF EXISTS (SELECT 1 FROM public.declutter_refunds r
+                WHERE r.order_id = NEW.order_id AND r.id <> NEW.id
+                  AND r.reason NOT IN ('superseded', 'duplicate_payment', 'amount_mismatch', 'buyer_restarted_checkout', 'refund_request_part')) THEN
+      RETURN NULL;
+    END IF;
     FOR j IN
       SELECT jb.id, jb.title, jb.customer_id
         FROM public.declutter_order_jobs l

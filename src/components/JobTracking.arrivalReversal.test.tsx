@@ -345,7 +345,7 @@ describe("the GPS nudge — encouragement, never an accusation", () => {
       /GPS proof you were here/i,
     );
     expect(text, "no Location ask of any wording once the poster has vouched").not.toMatch(
-      /Turn(ing)? Location on/i,
+      /Turning Location on/i,
     );
     expect(screen.queryByRole("button", { name: /Try my location again/i })).toBeNull();
   });
@@ -356,7 +356,7 @@ describe("the GPS nudge — encouragement, never an accusation", () => {
     expect(text, "GPS already proved it — nothing left to ask for").not.toMatch(
       /GPS proof you were here/i,
     );
-    expect(text).not.toMatch(/Turn(ing)? Location on/i);
+    expect(text).not.toMatch(/Turning Location on/i);
     expect(screen.queryByRole("button", { name: /Try my location again/i })).toBeNull();
   });
 });

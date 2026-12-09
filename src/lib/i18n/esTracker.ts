@@ -18,5 +18,4 @@ export const esTracker: Record<keyof typeof enTracker, string> = {
   "trk.verdict.noPin": "Ya marcó su llegada. La dirección de este trabajo no tiene un punto en el mapa, así que no podemos comparar su ubicación con ella.",
   "trk.verdict.thenPoster": "La persona que publicó este trabajo ahora toca \"Confirmar que llegó\" para que usted pueda empezar a trabajar.",
   "trk.arrivalWayOut": "Ya le avisamos a {name}. ¿No está? Escríbale, o toque Más, luego Reportar un problema, y elija \"no estaba o no respondía\".", // FTU-0513
-  "trk.gpsBenefit": "Active la Ubicación y luego deslice hacia abajo para actualizar. La prueba GPS de que estuvo ahí le deja empezar ya y le ayuda si hay una disputa.", // FTU-0519
 };

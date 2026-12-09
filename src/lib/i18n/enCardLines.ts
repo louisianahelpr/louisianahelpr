@@ -154,6 +154,8 @@ export const enCardLines = {
   "cl.gu.checkByName": "{name} says it's fixed · tell us by {when}",
   "cl.gu.answerBy": "Needs a fix · answer by {when}",
   "cl.gu.fixOn": "Fix it on {day} · then Mark fixed",
+  "cl.p.overdue_running_late": "Your Helpr is running late",
+  "cl.pn.overdue_running_late": "{name} is running late",
 } as const;
 
 addEnglish(enCardLines);

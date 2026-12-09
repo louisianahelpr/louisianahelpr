@@ -218,6 +218,9 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.setDayAskDifferent": "Pedir otro día",
   "jw.setDayHint": "¿No pudo terminar hoy? Más → ¿No terminó? Fije un día.",
   "jw.weeklyHoursLink": "Fije sus horas de la semana",
+  "jw.setDayHint2": "¿No pudo terminar hoy? Toque ¿No terminó? Fije un día.",
+  "jw.setDayHint3": "¿No pudo terminar hoy? Toque \"¿No terminó? Fije un día\".",
+  "jw.setDayHint3More": "¿No pudo terminar hoy? Toque Más y luego \"¿No terminó? Fije un día\".",
   // FTU-0359 (fix queue 12-03): the job page's extra facts and Save, as on the job sheet.
   "jw.page.closesRow": "Cierra",
   "jw.page.startsRow": "Empieza",

@@ -146,6 +146,10 @@ export const enJobPoster = {
   "jp.wn.arrivedOn": "{date}: confirm {who} arrived",
   "jp.wn.otw": "You'll see when {who} is on the way",
   "jp.wn.approve": "Approve the work",
+  // Fix queue 12-03 Q3-30 V-127 / V-129: the face button's words and the grey line under it
+  "jp.shareMyJob": "Share my job",
+  "jp.shareMyJobNote": "Post the link on Facebook or send it by text to reach more people.",
+  "jp.noShowNote": "Report it and you can pick a new date or get a full refund.",
 } as const;
 
 addEnglish(enJobPoster);

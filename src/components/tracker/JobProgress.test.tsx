@@ -69,13 +69,16 @@ describe("JobProgress: the six-step bar", () => {
     expect(off.container.textContent).toContain("Cancelled");
   });
 
-  it("a problem step (no-show, overdue, dispute) is the warning colour with an alert icon and its own word", () => {
+  // V-122 (fix queue 12-03 Q3-30): the problem step keeps its own name ("Arrived"), marked by the alert icon; the
+  // problem word is read aloud, and the status line above says it.
+  it("a problem step (no-show, overdue, dispute) is the warning colour with an alert icon under its own step name", () => {
     const { container } = render(<JobProgress barOnly progress={{ stage: 5, waitingOnYou: false, tone: "problem", label: "No-show?", word: "", next: "", held: false }} />);
     expect(stateAt(container, 5)).toBe("problem");
     expect(bar(container, 5).className).toContain("bg-[hsl(var(--burnt-sienna))]");
     expect(container.querySelectorAll("[data-step-state='problem'] svg").length).toBe(1);
-    expect(container.querySelector("[data-step-state='problem']")?.textContent).toContain("No-show");
-    expect(container.querySelector("[data-step-state='problem']")?.textContent).not.toContain("No-show?");
+    expect(container.querySelectorAll("[data-step-state='problem'] [data-step-problem-icon]").length).toBe(1);
+    expect(container.querySelector("[data-step-state='problem']")?.textContent?.replace(/\u00ad/g, "")).toBe("Arrived");
+    expect(container.querySelector("[data-step-state='problem']")?.textContent).not.toContain("No-show");
     expect(container.querySelector("[role='img']")?.getAttribute("aria-label")).toContain("No-show?, needs attention");
   });
 

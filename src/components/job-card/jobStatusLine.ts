@@ -707,7 +707,11 @@ export function posterStatusLine(
   const atTheJob = id === "working" && !workHasBegun(job, { workUnderway: progress?.workUnderway });
   // JA-49: an offer whose Helpr is not named here still says when the answer is due.
   const offerBy = id === "offer_out" && !helperName ? offerAnswerByMs(job) : null;
-  const named = offerBy ? inLang("cl.offerOutDue", `Your offer is out · answer due ${dayTime(offerBy)}`, { when: dayTime(offerBy) }) : helperName ? (atTheJob ? inLang("cl.pn.atJob", `${firstName(helperName)} is at the job`, { name: firstName(helperName) }) : POSTER_NAMED[id]?.(helperName, job)) : undefined;
+  // V-122 (fix queue 12-03 Q3-30): a Helpr who tapped On my way and has not arrived is running late, not a no-show.
+  // The wait id stays overdue_no_show (the poster's Report no-show still opens); only the words change.
+  const runningLate = id === "overdue_no_show" && !!job.helper_on_the_way_at && !job.helper_arrived_at;
+  const lateNamed = runningLate && helperName ? inLang("cl.pn.overdue_running_late", `${firstName(helperName)} is running late`, { name: firstName(helperName) }) : undefined;
+  const named = offerBy ? inLang("cl.offerOutDue", `Your offer is out · answer due ${dayTime(offerBy)}`, { when: dayTime(offerBy) }) : lateNamed ? lateNamed : helperName ? (atTheJob ? inLang("cl.pn.atJob", `${firstName(helperName)} is at the job`, { name: firstName(helperName) }) : POSTER_NAMED[id]?.(helperName, job)) : undefined;
   // Expired is not cancelled (owner 10-31, src/lib/expiredListing.ts): the poster's
   // own card says "Expired", never "Cancelled", and keeps its Post again.
   const expired = id === "cancelled" && isExpiredListing(job);
@@ -715,7 +719,7 @@ export function posterStatusLine(
   // done line ("Done · payout pending") has no eyebrow of its own, so the card read "Scheduled" over "Done". The
   // eyebrow says which visit is done; the line keeps that visit's payout, tip and review wording.
   const firstVisitDone = job.status === "completed" && bucket === "scheduled" && !copy.eyebrow;
-  const detail = expired ? inLang("cl.expiredDetail", EXPIRED_LISTING_DETAIL) : named ?? (atTheJob ? inLang("cl.atJobHelpr", "Your Helpr is at the job") : inLang(`cl.p.${id}`, copy.detail));
+  const detail = expired ? inLang("cl.expiredDetail", EXPIRED_LISTING_DETAIL) : named ?? (atTheJob ? inLang("cl.atJobHelpr", "Your Helpr is at the job") : runningLate ? inLang("cl.p.overdue_running_late", "Your Helpr is running late") : inLang(`cl.p.${id}`, copy.detail));
   const detailBy = id === "confirmed" && helperName ? confirmWaitBy(helperName, job, detail) : null;
   const guarantee = id === "guarantee_check" ? guaranteeLine("p", job, helperName) : null;
   const saysWhen = (!!guarantee || !!offerBy || !!detailBy || (!atTheJob && id === "offer_out" && !!helperName && !!offerAnswerByMs(job)));

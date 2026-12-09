@@ -284,4 +284,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   },
   guideAbout: "Ideas de regalo escogidas por Louisiana Helpr. Toque un regalo para comprarlo en la tienda que lo vende.",
   guidePricesAbout: (first: string, last: string) => `"~$24" quiere decir unos $24. Precios revisados ${checkedDays(first, last, "es-US")}, y la tienda los puede cambiar.`,
+  guideIconsHeart: "Toque el corazón para guardar un regalo en su lista.",
+  guideIconsCart: "El ícono del carrito pone un regalo de Amazon en su carrito de Amazon.",
+  guideIconsSimilar: '"shop similar" muestra otros parecidos por menos.',
 };

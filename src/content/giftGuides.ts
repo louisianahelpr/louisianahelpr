@@ -815,6 +815,13 @@ const giftGuidesEnglish = {
    */
   guideAbout: "Gift ideas picked by Louisiana Helpr. Tap a gift to buy it from the store that sells it.",
   guidePricesAbout: (first: string, last: string) => `"~$24" means about $24. Prices checked ${checkedDays(first, last, "en-US")}, and the store may change them.`,
+  /**
+   * Fix queue 1203 Q3-11 (V-025): the one line above a guide's list that says what a card's small buttons do. The heart
+   * part always shows; the cart part only when a row has the Amazon cart; the "shop similar" part only when a row has it.
+   */
+  guideIconsHeart: "Tap the heart to save a gift to your list.",
+  guideIconsCart: "The cart icon puts an Amazon gift in your Amazon cart.",
+  guideIconsSimilar: '"shop similar" shows ones like it for less.',
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

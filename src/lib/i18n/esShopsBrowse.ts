@@ -555,7 +555,15 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   // V-438: the Shops tabs on a phone and on the desktop.
   "shb.tab.myOrders": "Mis pedidos",
   "shb.tab.myShop": "Mi tienda",
-  // SHO-511 (fix queue 12-03, Q2-08): a shop's page, the shop's "ready early" setting and the Shops gate's loading line.
+  // SHO-255 (12-08): the problem's two sides.
+  "shb.err.sideNoteRequired": "Cuéntenos su versión, en menos de 1,000 caracteres.",
+  "shb.err.problemNotOpen": "Este problema ya está cerrado. Actualice para ver el pedido.",
+  "shb.err.problemNotYours": "Louisiana Helpr abrió este caso, así que nuestro equipo lo decide.",
+  "shb.err.finishFailed": "Algo salió mal al terminar este pedido. Intente de nuevo.",
+  "shb.err.notLiveYet": "Esto todavía no está listo. Intente de nuevo en unos minutos.",
+  // SHO-255 review (12-09): a report the buyer took back can't be sent again.
+  "shb.err.withdrawnReport": "Usted retiró este reporte, así que no se puede mandar de nuevo. Para contarnos más, comuníquese con soporte.",
+  // SHO-511 (fix queue 12-03, Q2-08): a shop's page and the shop's "ready early" setting.
   "shb.sp.policies": "Reglas de la tienda",
   "shb.sp.policiesFailed": "No pudimos cargar las reglas de esta tienda.",
   "shb.sp.cancelling": "Cancelar",
@@ -565,7 +573,6 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.sp.reportShop": "Reportar esta tienda",
   "shb.sp.reportItem": "Reportar {title}",
   "shb.sp.loadingItems": "Cargando los artículos",
-  "shb.sp.loading": "Cargando",
   "shb.sp.signUpToOrder": "Regístrese para pedir",
   "shb.sp.item": "Artículo",
   "shb.sp.from": "Desde {price}",

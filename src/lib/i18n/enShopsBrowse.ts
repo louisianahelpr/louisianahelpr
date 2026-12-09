@@ -593,8 +593,16 @@ export const enShopsBrowse = {
   // V-438: the Shops tabs on a phone and on the desktop.
   "shb.tab.myOrders": "My orders",
   "shb.tab.myShop": "My shop",
+  // SHO-255 (12-08): the problem's two sides.
+  "shb.err.sideNoteRequired": "Tell us your side, in under 1,000 characters.",
+  "shb.err.problemNotOpen": "This problem is already closed. Refresh to see the order.",
+  "shb.err.problemNotYours": "Louisiana Helpr opened this one, so our team decides it.",
+  "shb.err.finishFailed": "Something went wrong finishing this order. Please try again.",
+  "shb.err.notLiveYet": "This isn't ready yet. Try again in a few minutes.",
+  // SHO-255 review (12-09): a report the buyer took back can't be sent again.
+  "shb.err.withdrawnReport": "You took this report back, so it can't be sent again. To tell us more, contact support.",
   // SHO-511 (fix queue 12-03, Q2-08): a shop's page (its policies, Report, the items loading, a visitor's item sheet,
-  // Ask for a custom order, Downloads), the shop's "ready early" setting and the Shops gate's loading line.
+  // Ask for a custom order, Downloads) and the shop's "ready early" setting.
   "shb.sp.policies": "Shop policies",
   "shb.sp.policiesFailed": "We couldn't load this shop's policies.",
   "shb.sp.cancelling": "Cancelling",
@@ -604,7 +612,6 @@ export const enShopsBrowse = {
   "shb.sp.reportShop": "Report this shop",
   "shb.sp.reportItem": "Report {title}",
   "shb.sp.loadingItems": "Loading items",
-  "shb.sp.loading": "Loading",
   "shb.sp.signUpToOrder": "Sign up to order",
   "shb.sp.item": "Item",
   "shb.sp.from": "From {price}",

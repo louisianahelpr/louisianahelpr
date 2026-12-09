@@ -20,8 +20,6 @@
  * @mutate src/lib/shops/digitalFiles.ts | return wordInLang("shb.sp.dl.errCity", "Type your city."); | return "Type your city.";
  * @mutate src/components/shops/ShopReadyTapCancelPicker.tsx | label: shopWords(READY_TAP_CANCEL_TEXT[c].label), | label: READY_TAP_CANCEL_TEXT[c].label,
  * @mutate src/components/shops/ShopCancelPolicyPicker.tsx | label: shopWords(CANCEL_POLICY_TEXT[p].shop.label), | label: CANCEL_POLICY_TEXT[p].shop.label,
- * @mutate src/components/shops/shopsUi.tsx | <p className="sr-only" role="status">{tr("shb.sp.loading")}</p> | <p className="sr-only" role="status">Loading</p>
- * @mutate src/pages/shops/ShopEditPage.tsx | <ShopsGate title={t("shb.tab.myShop")} backTo="/shops"> | <ShopsGate title="My shop" backTo="/shops">
  * @mutate src/components/shops/ShopItemsList.tsx | aria-label={t("shb.sp.loadingItems")} | aria-label="Loading items"
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -174,7 +172,7 @@ describe("SHO-511: a shop's page in Spanish", () => {
 
     feature.on = false;
     wrap(<ShopsGate title="Tiendas"><p>x</p></ShopsGate>);
-    expect(screen.getByRole("status").textContent).toBe("Cargando");
+    expect(screen.getByRole("status").textContent).toBe("Cargando…");
   });
 });
 
@@ -190,7 +188,7 @@ describe("SHO-511: open a shop and Edit my shop in Spanish", () => {
     feature.on = false;
     wrap(<ShopEditPage />, "/shops/mine");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mi tienda");
-    expect(screen.getByRole("status").textContent).toBe("Cargando");
+    expect(screen.getByRole("status").textContent).toBe("Cargando…");
   });
 
   it("SHO-511: Edit my shop's sections: pickup address, permit, questions, daily limit, pause, notifications, cancel rule", async () => {

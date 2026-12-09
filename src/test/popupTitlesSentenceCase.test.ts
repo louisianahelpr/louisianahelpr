@@ -245,7 +245,9 @@ describe("every pop-up title is sentence case", () => {
     // ternary gains its retake branch, fix queue Q4-42 FTU-0755: an admin's "retake your ID" sends the member here).
     // 265 (land #5209, 12-7 on land/fq-1207-0018): +1 "Pay {name} for this job?" (PayStuckHelprButton's
     // BrandConfirmDialog, jp.adminPayStuck.title, fix queue JOB-563: Admin > Jobs pays the Helpr on a stuck job).
-    expect(all.length).toBe(265);
+    // 267 (fix queue Q1-25 SHO-255, 12-8): +2 ShopProblemSides' "Tell us your side" (tr("sho.side.tell")) and
+    // "Take back your report?" (tr("sho.withdraw.confirmTitle")).
+    expect(all.length).toBe(267);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

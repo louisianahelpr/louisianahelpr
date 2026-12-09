@@ -475,8 +475,7 @@ export function bucketChips(counts: Record<OrderBucket, number>) {
  * action opens it at that control.
  */
 export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffered = false, open, onOpen, onClose, onAction = onOpen, onProblem, onWasThere, talk, place }: {
-  view: BuyerOrderView; open: boolean; onOpen: () => void; onClose: () => void; /** FTU-0802: "I was there" under the rebook line opens the card's problem form; FTU-1145: so does "I didn't get it" once the seller says it changed hands. */ onWasThere?: () => void;
-  /** FTU-0811: "Message the seller", beside Details (never folded away). FTU-1165: `place`, a booked door pickup's address. */ talk?: ReactNode; place?: ReactNode;
+  view: BuyerOrderView; open: boolean; onOpen: () => void; onClose: () => void; /** FTU-0802: "I was there" under the rebook line opens the card's problem form; FTU-1145: so does "I didn't get it" once the seller says it changed hands. */ onWasThere?: () => void; /** FTU-0811: "Message the seller", beside Details (never folded away). FTU-1165: `place`, a booked door pickup's address. */ talk?: ReactNode; place?: ReactNode;
   /** DEC-248: inside the 24 hours to check it, "Something wrong?" opens Details at Ask for a refund. */
   onProblem?: () => void;
   /** F366 (rest): a refund still being worked out; the step bar ends on "Refund asked", never "Done". */
@@ -485,8 +484,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
   refundOffered?: boolean;
   /** Says more than the tracker's sentence: a refund being worked out (refundStanding). */
   standing?: string | null;
-  /** The next-action button; defaults to opening Details (D3-7: a Helpr delivery's "I got it" also asks at once). */
-  onAction?: () => void;
+  /** The next-action button; defaults to opening Details (D3-7: a Helpr delivery's "I got it" also asks at once). */ onAction?: () => void;
 }) {
   useLanguage();
   // Area 05 #5: an offer to answer is the buyer's move even when the order itself asks nothing.

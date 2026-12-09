@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (porchBuyer && handover.data?.set_out_at) return null;\n |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={!porchOutBuyer && pickupTimeOver( | trigger={pickupTimeOver(
  * @mutate src/components/declutter/ItemTotalPickupNote.tsx | {t("ip.totalPickup")} | {null}
- * @mutate src/components/declutter/ItemTotalPickupNote.tsx |   return ways.includes("porch") || ways.includes("meetup"); |   return true;
+ * @mutate src/components/declutter/ItemTotalPickupNote.tsx |   return ways.includes("porch") \|\| ways.includes("meetup"); |   return true;
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |         photo={porchBuyer && !free ? <GotItPickupPhoto | photo={false ? <GotItPickupPhoto
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx |         {photo}\n |
  * @mutate src/components/declutter/GotItPickupPhoto.tsx |       onDone();\n |

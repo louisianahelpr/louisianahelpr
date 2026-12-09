@@ -923,9 +923,9 @@ describe("Declutter slice 4: paid-order cards", () => {
   // Audit 1028 D1-5 (1a-s-porch-after-375): after the porch photo the seller's card still asked for it ("Take the porch
   // photo", "needed before you can be paid automatically", "Pick another day (once)"). D1-4: before the booked day
   // the server refuses the photo, so the card says the day instead of offering the button.
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const posted = seller && !!handoverRow.data?.set_out_at; |   const posted = false;
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const posted = !!handoverRow.data?.set_out_at; |   const posted = false;
   // @mutate src/components/declutter/DeclutterPorchDay.tsx |   const putOut = side === "seller" && !!out.data?.set_out_at; |   const putOut = false;
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const notYet = seller && !posted && !!photoDay && !porchDayIsNow(photoDay); |   const notYet = false;
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const notYet = !posted && !!photoDay && !porchDayIsNow(photoDay); |   const notYet = false;
   it("the seller's porch card: the day before it's due, then the photo, then no more asking (D1-5)", async () => {
     // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
     const tomorrow = jobLocalDateISO(1);
@@ -1073,7 +1073,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | order.handover === "porch" && booking?.pickup_day\n            ? <PorchDayPanel | false\n            ? <PorchDayPanel
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return them("Not out yet. We'll tell you when it's on the porch. Don't go before then."); |       return them("Booked. Pick it up on your day.");
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return porchDayIsNow(day) ? you("Pick it up today") | return porchDayIsNow(day) ? you("Pick it up at your pickup time")
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | {order.side === "seller" && !booking.pickup_day && <PorchOutTime | {order.side === "seller" && <PorchOutTime
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | {!booking.pickup_day && <PorchOutTime | {true && <PorchOutTime
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} | slotStart={booking.slot_start}
   it("owner 10-28 / 10-31: a new porch pickup books a time; a day already booked: told not to go until it's out, then 'Pick it up today'", async () => {
     // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
@@ -1171,7 +1171,7 @@ describe("Declutter slice 4: paid-order cards", () => {
 
 /**
  * Boards 159 + 160 (Builder 3c): the handover moments are sheets.
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx | if (f) { if (order.side === "seller") setPreview(f); else setShot(f); } | if (f) photo.mutate({ file: f });
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | if (f) setPreview(f); | if (f) photo.mutate({ file: f });
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |         onProblem={() => { setAsking(false); onProblem(); }} |         onProblem={() => setAsking(false)}
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | <li>{t("dhs.ns.firstMiss", { who: whoWords(who) })}</li> | <li>{who} gets one more day.</li>
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | : t("dhs.ns.ifNotPaid")}</li> | : "The sale is cancelled."}</li>
@@ -1209,7 +1209,7 @@ describe("boards 159 + 160: handover sheets", () => {
   });
 
   it("Q2266 retake: a photo sent with no note still clears the old note (lh-authz-rls review #1)", async () => {
-    // @mutate src/components/declutter/DeclutterHandoverViews.tsx | if (r.result === "set_out" && order.side === "seller") { | if (r.result === "set_out" && note) {
+    // @mutate src/components/declutter/DeclutterHandoverViews.tsx | if (r.result === "set_out") { | if (r.result === "set_out" && note) {
     state.bookings = [slot(0)];
     show([line({ handover: "porch", my_side: "seller" })]);
     fireEvent.change(await screen.findByLabelText(/Photo of the item on your porch/), { target: { files: [new File(["x"], "porch.jpg", { type: "image/jpeg" })] } });
@@ -2278,7 +2278,7 @@ describe("F407 / #46: the paid orders list is the tab's width, its cards a readi
 
 // Audit 11-20 night Low 6: the card's own words (title, porch photo, timing, the "I got it" rule) were English only.
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | <h2 className="text-base font-semibold">{t("dho.paidTitle")}</h2> | <h2 className="text-base font-semibold">Paid: pickup and handover</h2>
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | (posted ? t("dho.retake") : t("dho.takePorch")) | (posted ? "Retake the porch photo" : "Take the porch photo")
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx | posted ? t("dho.retake") : t("dho.takePorch") | posted ? "Retake the porch photo" : "Take the porch photo"
 // @mutate src/components/declutter/DeclutterPorchHandover.tsx | near === "tomorrow" ? t("dho.tomorrow") | near === "tomorrow" ? "tomorrow"
 describe("Low 6: the paid-order card in Spanish", () => {
   beforeEach(async () => {

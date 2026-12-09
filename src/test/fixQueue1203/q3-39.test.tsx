@@ -2,7 +2,7 @@
  * Fix queue 1203, packet Q3-39 (front door: ban screen, You page, Jobs settings, Money, guest Declutter, consent step).
  *
  * @mutate src/pages/auth/AccountBanned.tsx | const banReason = ban?.reason?.trim() \|\| (violations?.[0] ? violationNote(violations[0]) : null); | const banReason = ban?.reason?.trim() \|\| null;
- * @mutate src/pages/auth/AccountBanned.tsx | const subline = !isPermanent && isPendingBanReview(violations) | const subline = false
+ * @mutate src/pages/auth/AccountBanned.tsx | const subline = !isPermanent && (reviewOpen \|\| isPendingBanReview(violations)) | const subline = false
  * @mutate src/pages/auth/AccountBanned.tsx | {violations && <BanHistoryList rows={violations} lang={lang} />} | {null}
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Help" }, |   { key: "support", label: "Talk to a real person" },
  * @mutate src/lib/i18n/enYourPage.ts | "yp.you.cap.support": "Questions, the tour, a real person", | "yp.you.cap.support": "Help",

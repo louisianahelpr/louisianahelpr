@@ -9,7 +9,7 @@
  * DEC-195 is PART fixed: part 2 (the no-Helpr fallback for a meetup-only seller) waits on Lexi (Fix queue 1203 HOLD).
  *
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | 'meetup', 'ship', 'delivery')) THEN 'paid_buyer' | 'meetup', 'ship')) THEN 'paid_buyer'
- * @mutate supabase/migrations/20261209170000_task_view_helpr_rating.sql | WHEN v_role IN ('helpr', 'customer', 'pickup_contact') THEN t.stuck_choice END | WHEN v_role IN ('helpr', 'customer') THEN t.stuck_choice END
+ * @mutate supabase/migrations/20261209210500_task_view_end_reason.sql | WHEN v_role IN ('helpr', 'customer', 'pickup_contact') THEN t.stuck_choice END | WHEN v_role IN ('helpr', 'customer') THEN t.stuck_choice END
  * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |      OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN |      OR public.declutter_member_out(v_p.user_id)\n     OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |      AND p.anonymized_at IS NULL\n     AND NOT COALESCE(public.member_under_18(p.user_id), true) |      AND p.anonymized_at IS NULL\n     AND public.declutter_member_out(p.user_id) IS NOT TRUE\n     AND NOT COALESCE(public.member_under_18(p.user_id), true)
  * @mutate src/lib/i18n/enDeclSell.ts | and the third puts your whole account under review. Backing out | Backing out
@@ -90,7 +90,7 @@ describe("fix queue 12-03 Q1-07", () => {
     // Q4-34 (20261208040000) restates it with the refunded-in-full rule and DEC-499's "N sold" rules only.
     expect(defs.get("public_profile_by_handle")?.file).toBe("20261208040000_declutter_reviews_badges_close_and_notify.sql");
     // helpr_task_view was restated after this packet by Q4-15 (seller_moved_pickup), every Q1-07 line kept. Q3-19 (FTU-1275 / FTU-0998, who is coming) restated it again, with the stuck_choice rule verbatim.
-    expect(defs.get("helpr_task_view")?.file).toBe("20261209170000_task_view_helpr_rating.sql");
+    expect(defs.get("helpr_task_view")?.file).toBe("20261209210500_task_view_end_reason.sql");
     expect(defs.get("helpr_my_delivery_strikes")?.file).toBe("20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql");
     // helpr_task_cant_finish was restated after this packet by Q1-24 (SHO-252, the Shops branch), every Q1-07 line kept.
     expect(defs.get("helpr_task_cant_finish")?.file).toBe("20261207114242_shops_helpr_cant_finish_opens_shop_problem.sql");

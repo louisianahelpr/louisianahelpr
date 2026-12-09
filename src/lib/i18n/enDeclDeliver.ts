@@ -341,6 +341,15 @@ export const enDeclDeliver = {
   "ddw.add.st.check": "Helpr says it's done. Check it and approve",
   "ddw.add.st.redo": "Helpr is fixing something you asked for",
   "ddw.add.st.problem": "A problem was reported",
+  // FTU-1274 (fix queue 1203, Q4-62): how a delivery that couldn't be finished ended, for the buyer and the seller.
+  "ddw.q462.endBackBuyer": "The delivery couldn't be finished and the item went back to the seller. What happens to your money shows on this order.",
+  "ddw.q462.endBackSeller": "The delivery couldn't be finished, so the item came back to you.",
+  "ddw.q462.endCollectedBuyer": "You collected it from {who}.",
+  "ddw.q462.endCollectedSeller": "The buyer collected it from {who}.",
+  "ddw.q462.endFaultBuyer": "Louisiana Helpr looked into this delivery and found {who} at fault. What happens to your money shows on this order.",
+  "ddw.q462.endFaultSeller": "Louisiana Helpr looked into this delivery and found {who} at fault.",
+  "ddw.q462.endClosedBuyer": "This delivery was closed before it got to you. What happens to your money shows on this order.",
+  "ddw.q462.endClosedSeller": "This delivery was closed before it got to the buyer.",
 } as const;
 
 addEnglish(enDeclDeliver);

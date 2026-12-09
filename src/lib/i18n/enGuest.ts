@@ -46,6 +46,10 @@ export const enGuest = {
   "g.reservedFreeBody": "If they don’t choose a pickup in time, it’s free again. Sign up free to save it and hear if it does.",
   // V-052 (fix queue 12-3 Q3-04): the short link to the 25 Days giveaway, Dec 1 to 25 (public top bar and Home's gift strip).
   "g.giveawayShort": "25 Days",
+  // V-204 (fix queue 1203, Q4-62): a guest who followed a Wanted link.
+  "g.q462.wantedHead": "What neighbors are looking for",
+  "g.q462.wantedMembers": "Wanted posts are only for members, so you need to log in to see them.",
+  "g.q462.forSaleHead": "For sale near you",
 } as const;
 
 addEnglish(enGuest);

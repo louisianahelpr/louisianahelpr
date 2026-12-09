@@ -109,7 +109,7 @@ const RESTATED_LATER: Record<string, string> = {
   // FTU-0982 (12-03 Q4-15, 20261203235910): seller_moved_pickup added; the name read is verbatim.
   // FTU-1275 / FTU-0998 (12-03 Q3-19, 20261209105003): the Helpr's photo, ID verified and vehicle added; no name read added.
   // DEC-207 (12-03 Q4-11, 20261209160000 then 20261209170000): the Helpr's finished-delivery count and star rating added; no name read added.
-  helpr_task_view: "20261209170000_task_view_helpr_rating.sql", // after DEC-202 (12-03 Q1-07, stuck_choice for the pickup contact) after Q2390 packet 13 (20261103061500)
+  helpr_task_view: "20261209210500_task_view_end_reason.sql", // after FTU-1274 (12-03 Q4-62, end_reason), after DEC-202 (12-03 Q1-07, stuck_choice for the pickup contact) after Q2390 packet 13 (20261103061500)
   // Q2399 card hold at post: the offer branch's money gate reads job_payment_is_listed; the name read is verbatim.
   // A2-B15 (2026-10-29): the poster's own reopen files no backout notice; the name read is verbatim.
   // Train 7 (20261103210601): a banned offeree files no declined notice; the name read is verbatim.

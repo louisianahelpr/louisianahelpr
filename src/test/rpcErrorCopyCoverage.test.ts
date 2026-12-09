@@ -149,6 +149,10 @@ const UNREACHABLE: Allowlist = {
     feature_disabled: { reason: "no code's words at this site: a failed read shows no badge on the seller card" },
     not_authenticated: { reason: ANON_REVOKED },
   },
+  // DEC-172 (20261208010200): the order card's other-party first name; EXECUTE is revoked from anon by role name.
+  declutter_order_other_first_name: {
+    not_authenticated: { reason: ANON_REVOKED },
+  },
   // FTU-1147 (20261207163629): useOrderTalkHelper asks only while declutter_manager is on for the viewer, and the order
   // chat reads `.data ?? null`: a failed read (a mid-session switch-off included) leaves the chat's own rule line without
   // the "{name} helps the seller" line, so no code's words exist at that site.

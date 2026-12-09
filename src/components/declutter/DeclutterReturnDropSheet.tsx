@@ -9,6 +9,7 @@ import "@/lib/i18n/enDeclRefund";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
 import { safeBlobUrl } from "@/lib/safeBlobUrl";
 import { focusSheetItself } from "./focusSheetItself";
+import { FallbackImg } from "./FallbackImg";
 
 export function ReturnDropPhotoSheet({ file, who, pending, onSend, onRetake, onClose }: {
   /** The photo just taken; null closes the sheet. */
@@ -22,7 +23,9 @@ export function ReturnDropPhotoSheet({ file, who, pending, onSend, onRetake, onC
 }) {
   const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
-  // Only the blob: URL made for the File just picked is ever drawn (safeBlobUrl says why).
+  // Only the blob: URL made for the File just picked is ever drawn (safeBlobUrl says why). It is drawn through
+  // FallbackImg, the shared photo <img> whose src passes safePhotoSrc (CodeQL js/xss-through-dom #670, as the
+  // order-talk photo picker does), so no second raw <img src> sink exists for a picked file.
   const shown = safeBlobUrl(url);
   return (
     <Sheet open={!!file} onOpenChange={(o) => { if (!o && !pending) onClose(); }}>
@@ -30,7 +33,7 @@ export function ReturnDropPhotoSheet({ file, who, pending, onSend, onRetake, onC
         <SheetHero title={t("drt.dropQ")} />
         {shown && shown.startsWith("blob:") && (
           <div className="mt-3 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-photo-empty">
-            <img src={shown} alt={t("drt.dropAlt")} className="h-full w-full object-cover" />
+            <FallbackImg src={shown} alt={t("drt.dropAlt")} className="h-full w-full object-cover" />
           </div>
         )}
         <p className="mt-3 rounded-xl px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-sheet-note="">

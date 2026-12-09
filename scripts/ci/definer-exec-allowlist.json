@@ -307,6 +307,8 @@
     "mark_helper_arrival(uuid, numeric, numeric)": "client",
     "my_credential_tier()": "reviewed 2026-10-05 (Q14): read inside the open_jobs_browse view; answers for auth.uid() only.",
     "my_schedule_clashes()": "client",
+    "my_applications_paused_until()": "client",
+    "my_ban_review_is_open()": "client",
     "nudge_confirm(uuid)": "client",
     "withdraw_job_schedule_change(uuid)": "client",
     "offer_series_dates(uuid, uuid)": "client",

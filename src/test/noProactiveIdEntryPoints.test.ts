@@ -44,13 +44,14 @@ const REQUIRED_MOMENTS: Readonly<Record<string, string>> = {
   "src/lib/identityCheck.ts": "defines openIdentityCheck / OrSay / offerIdentityCheckAfterConfirm",
   "src/components/identity/IdentityCheckSheet.tsx": "the sheet: the only caller of stripe-idv-start",
   "src/components/identity/IdentityCheckMount.tsx": "the host beside the routes: loads the sheet only once it is opened",
-  "src/components/identity/IdentityPromptCard.tsx": "the card's button; drawn only by HelperTrackerPanel (a hired Helpr)",
+  "src/components/identity/IdentityPromptCard.tsx": "the card's button; drawn only by HelperTrackerPanel and CrewMemberSection (a hired Helpr)",
   // Poster, when SENDING AN OFFER (owner 2026-11-20; never when posting): the one opener every offer path calls
   // (useJobSubmit's direct offer, quotes, useOfferHandlers, InstantBookPanel, seriesDates) on identity_required_to_offer.
   "src/lib/posterIdAtOffer.ts": "poster: the server's refusal of an unverified poster's offer (20261120205350)",
   // Helpr, when hired / heading out / at the first payout.
   "src/components/AwardGateDialog.tsx": "Helpr: the accept/hire gate",
   "src/pages/jobs/appliedJobCard/HelperTrackerPanel.tsx": "Helpr: the hired job's tracker card",
+  "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx": "Helpr on a crew: the hired member's card at set out / waiting for the crew, before heading out (FTU-0743)",
   "src/components/statusUpdate.ts": "Helpr: On the way / arrived refused (identity_required_to_start)",
   "src/lib/crewLifecycle.ts": "Helpr on a crew: heading out refused (identity_required_to_start)",
   "src/components/JobConfirmation.tsx": "Helpr: right after the hired Helpr's day-of confirm (never the poster)",

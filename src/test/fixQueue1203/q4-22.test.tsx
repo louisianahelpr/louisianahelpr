@@ -18,7 +18,7 @@
  * Rebased onto train/ftux-1203 on 12-05: the train added the skills step (FTU-0074) and the JOB-201 hide rule, so the
  * step lists below include "skills", and the Hide button and the hidden counts use the JOB-201 rule.
  *
- * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (alertsOff === true && (picks.length === 0 \|\| picks.includes("earn"))) out.push("alerts"); |   if (picks.length === 0 \|\| picks.includes("earn")) out.push("alerts");
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (jobsOpen && alertsOff === true && (picks.length === 0 \|\| picks.includes("earn"))) out.push("alerts"); |   if (jobsOpen && (picks.length === 0 \|\| picks.includes("earn"))) out.push("alerts");
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (facts.isPending \|\| !alertsKnown \|\| (shop && declutterOpen && near.isPending)) { |   if (!facts.data \|\| alertsOff === null) {
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   const alertsKnown = alertsOff !== null \|\| firstJobFailed; |   const alertsKnown = alertsOff !== null;
  * @mutate supabase/functions/expiring-jobs-push/index.ts | yet, and it closes in less than 24 hours. Share the link so more Helprs see it.` | yet, and it closes in less than 24 hours. Boost it so more Helprs see it.`

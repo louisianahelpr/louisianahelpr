@@ -12,7 +12,7 @@ import { awardBlockMessage, type AcceptMissing } from "@/lib/awardGate";
 import { isNotDeployedYet } from "@/lib/notDeployedYet";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { isPosterIdRefusal, openPosterIdCheckFor, posterIdAtOfferCopy } from "@/lib/posterIdAtOffer";
-import { resolveApplyErrorCopy } from "@/pages/home/applyErrorCopy";
+import { applicationsPausedCopy } from "@/lib/applicationsPaused";
 
 /**
  * Who holds each visit date of a recurring series (20260927012806,
@@ -151,7 +151,7 @@ export async function claimSeriesDates(jobId: string, dates: string[]): Promise<
   // Q1586(c): a saved birthday under 18 is refused by the applications trigger too.
   // FTU-1658: claim_series_dates inserts into applications, so an admin's "Restrict applications" refuses it with
   // 'applications_paused' (the end in DETAIL, 20261209120500), read in the same words as the apply toast.
-  if (error?.message === "applications_paused") throw seriesRpcError(error, resolveApplyErrorCopy(error.message, error.details), false);
+  if (error?.message === "applications_paused") throw seriesRpcError(error, applicationsPausedCopy(error.details), false);
   if (error) throw seriesRpcError(error, (await lifecycleErrors())?.rpcErrorMessage("claim_series_dates", error) ?? awardBlockMessage(error) ?? (isUnder18Refusal(error) ? UNDER_18_APPLY_COPY : null), isMissingRpcNamed(error, "claim_series_dates"));
   const r = (data ?? {}) as {
     claimed?: string[]; taken?: string[]; refused?: string[]; already_yours?: string[];

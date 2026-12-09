@@ -448,6 +448,9 @@ const TS_MONEY_TOUCHES: string[] = [
   'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders") .select("buyer_id, seller_id").eq("id", orderId).maybeSingle()',
   "supabase/functions/declutter-checkout/index.ts: if (!raise?.raise_id || raise.raise_cents !== raiseCents || raise.raise_cents + raise.card_fee_cents !== raise.total_cents) {",
   'supabase/functions/declutter-checkout/index.ts: { quantity: 1, price_data: { currency: "usd", unit_amount: raise.raise_cents + raise.card_fee_cents,',
+  // DEC-129 (Q4-10) remove_line: READS the cart line's order status and its open page id, to close that Stripe page
+  // before the buyer's own declutter_remove_cart_item runs. No money column, no refund, no fee, no write here.
+  'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders") .select("status, stripe_checkout_session_id").eq("id", orderId).maybeSingle()',
   // Q1934: the seller payout READS whether the order's damaged-in-delivery refund already went (then it is sent from
   // the platform balance, no source_transaction). No money column, no write.
   'supabase/functions/declutter-money/index.ts: .from("declutter_refunds").select("id") .eq("order_id", p.order_id).eq("reason", "delivery_damage").eq("status", "succeeded").limit(1)',
@@ -852,7 +855,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Re-pinned (Q3-22 review FTU-0813, 12-07): 20261207200500 restates 20261206124327 verbatim plus two titles
       // ('Meeting booked', 'Meeting time changed' under declutter_pickups), checked by a line diff; still a title-to-kind
       // map, no amount.
-      declutter_notice_type: "20261207200500_declutter_meeting_notices_are_pickups.sql 15f0af2a117a6d11",
+      // Re-pinned (land #5223, 12-09): 20261209120008 restates 20261207200500 verbatim plus four titles ('Offer accepted
+      // for you', 'Offer declined for you' under declutter_offers; 'Offer on your Wanted post' under declutter_wanted;
+      // 'A problem was reported on your purchase' under declutter_refunds, the kind its 'warning' fallback already
+      // gave), checked by a line diff; still a title-to-kind map, no amount.
+      declutter_notice_type: "20261209120008_wanted_reply_notice_says_offer.sql c0319ba41db311c7",
       // Q2307 (20261021204947), reviewed: a payment on an order a party has left is refunded in full as 'order_closed'
       // (full_platform_absorbs: nobody at the table did anything wrong); a replay answers the same refund row, and the
       // payment that already paid a settled order answers already_paid (money re-review R1).

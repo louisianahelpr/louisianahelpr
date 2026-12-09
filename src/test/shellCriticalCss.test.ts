@@ -21,6 +21,12 @@
  * @mutate scripts/inline-shell-css.mjs |   root.walkDecls((d) => { if (d.prop.startsWith("--") && !used.has(d.prop)) d.remove(); }); |
  * @mutate scripts/inline-shell-css.mjs | for (const n of refs(v)) if (!used.has(n)) { used.add(n); queue.push(n); } | {}
  * @mutate package.json | node scripts/inline-shell-css.mjs && node scripts/build-og-shell.mjs | node scripts/build-og-shell.mjs
+ * Land #5223 (12-09): a face whose unicode-range covers nothing the first frame draws stays in the app sheet only.
+ * @mutate scripts/inline-shell-css.mjs |     if (drawn !== null && range !== null && !rangeCoversAny(range, drawn)) at.remove(); |
+ * @mutate scripts/inline-shell-css.mjs | const DRAWS_NOTHING = /[\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]/u; | const DRAWS_NOTHING = /[\u00ad]/u;
+ * @mutate scripts/inline-shell-css.mjs |       add(el.getAttribute("placeholder")); |
+ * @mutate scripts/inline-shell-css.mjs |     if (t.includes("?")) return [parseInt(t.replace(/\?/g, "0"), 16), parseInt(t.replace(/\?/g, "f"), 16)]; |
+ * @mutate scripts/inline-shell-css.mjs | const drawn = allRanges ? null : drawnCodePoints(shells, root); | const drawn = drawnCodePoints(shells, root);
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -98,6 +104,32 @@ describe("the landing shell's own CSS rides in the HTML (Q2705)", () => {
     expect(out).not.toContain("@keyframes");
     expect(out, "a token read through another token stays").toContain(":root{--chain-a-xyz:var(--chain-b-xyz);--chain-b-xyz:3px}");
     expect(out, "a token nothing in the first frame reads goes (it kept the block over its byte cap)").not.toContain("--unused-token-xyz");
+  });
+
+  it("keeps only the faces whose unicode-range covers a character the first frame draws (land #5223)", () => {
+    const faces = [
+      "@font-face{font-family:Bodoni Moda;src:url(/fonts/core.woff2);unicode-range:u+0000-007f}",
+      "@font-face{font-family:Bodoni Moda;src:url(/fonts/ext.woff2);unicode-range:u+0100-02ff}",
+      "@font-face{font-family:Bodoni Moda;src:url(/fonts/zw.woff2);unicode-range:u+2000-200f}",
+      "@font-face{font-family:Bodoni Moda;src:url(/fonts/wild.woff2);unicode-range:u+00??}",
+      "@font-face{font-family:Bodoni Moda;src:url(/fonts/hint.woff2);unicode-range:u+0400-04ff}",
+      "@font-face{font-family:Bodoni Moda;src:url(/fonts/dot.woff2);unicode-range:u+2022}",
+      "@font-face{font-family:Bodoni Moda;src:url(/fonts/arrow.woff2);unicode-range:u+2192}",
+      ".landing-serif-text{font-family:Bodoni Moda,serif}",
+      ".landing-serif-text:after{content:'\\2022'}",
+    ].join("");
+    const shell = '<div id="lh-landing-shell"><p class="landing-serif-text">Hi\u200b <input placeholder="\u0416"></p></div>';
+    const out = shellCriticalCss(shell, faces);
+    expect(out, "ASCII text").toContain("core.woff2");
+    expect(out, "a u+00?? wildcard covers ASCII too").toContain("wild.woff2");
+    expect(out, "nothing drawn from latin-ext").not.toContain("ext.woff2");
+    expect(out, "a zero-width character draws nothing").not.toContain("zw.woff2");
+    expect(out, "a placeholder is drawn text").toContain("hint.woff2");
+    expect(out, "generated content is drawn text").toContain("dot.woff2");
+    expect(out).not.toContain("arrow.woff2");
+    // /browse's cards carry members' titles, which the sample markup cannot list: every range stays.
+    const all = shellCriticalCss([{ html: shell, htmlAttr: "" }], faces, { allRanges: true });
+    for (const f of ["core", "ext", "zw", "wild", "hint", "dot", "arrow"]) expect(all, f).toContain(`/fonts/${f}.woff2`);
   });
 
   it("writes them with the show rule into <head>, once", () => {

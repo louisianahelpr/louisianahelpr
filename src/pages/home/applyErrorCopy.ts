@@ -25,8 +25,7 @@
  * refusal. Add entries, do not rely on the fallback.
  */
 
-import { wordInLang } from "@/lib/i18n/inLang";
-import { pausedEndLabel } from "@/lib/applicationsPaused";
+import { applicationsPausedCopy } from "@/lib/applicationsPaused";
 
 const EXACT: Record<string, string> = {
   "Already applied to this job": "You've already applied to this job.",
@@ -114,22 +113,8 @@ const EXACT: Record<string, string> = {
   // later", which invites retrying all day; this one says it won't work and who to ask.
   // Kept as a fallback for the sentence the trigger raised before 20261209120500.
   "Your account is temporarily restricted. Please try again later.":
-    "You can't apply to jobs for now. Questions? Message our team from Help.",
+    "You can’t apply to jobs for now. Questions? Message our team from Help.",
 };
-
-/**
- * FTU-1658: block_shadowbanned_applications (20261209120500) raises
- * 'applications_paused' with the restriction's end (ISO, UTC) in DETAIL. The
- * Helpr reads the end in Central time, in their own language. A missing or
- * unreadable DETAIL still gets a sentence, just without the date.
- */
-function applicationsPausedCopy(detail: string | null | undefined): string {
-  const when = pausedEndLabel(detail);
-  if (!when) {
-    return wordInLang("fd.apply.paused", "You can't apply to jobs for now. Questions? Message our team from Help.");
-  }
-  return wordInLang("fd.apply.pausedUntil", `You can't apply to jobs until ${when}. Questions? Message our team from Help.`, { when });
-}
 
 /**
  * Prefix rules, applied only after every exact key has missed. Ordered, first

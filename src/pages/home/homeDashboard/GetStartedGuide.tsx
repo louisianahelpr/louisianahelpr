@@ -245,7 +245,8 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
     emails: () => {
       if (optedIn) return;
       optInToEmails(userId!).then(
-        () => { setOptedIn(true); toast.success(t("home.gs.emailsOn")); },
+        // The step ticking is the confirmation: a toast.success with no action is a no-op app-wide (applyToastPolicy).
+        () => setOptedIn(true),
         (err: unknown) => { report(err, { tags: { source: "GetStarted.emailsOptIn" } }); toast.error(t("home.gs.emailsFailed")); },
       );
     },

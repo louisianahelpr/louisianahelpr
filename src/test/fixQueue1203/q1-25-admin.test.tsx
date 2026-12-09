@@ -21,7 +21,7 @@ vi.mock("@/lib/nativeShare", () => ({ copyToClipboard: vi.fn() }));
 vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "admin1" }, profile: {}, isLoading: false }) }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/components/admin/ShopsPaperworkCard", () => ({ default: () => null }));
 vi.mock("@/components/admin/settings/ShopItemsReviewCard", () => ({ ShopItemsReviewCard: () => null }));
 

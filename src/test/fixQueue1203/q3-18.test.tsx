@@ -114,8 +114,11 @@ import type { PaidOrder } from "@/components/declutter/paidOrders";
 
 afterEach(() => { cleanup(); guest.on = false; guest.fee = null; hand.setOutAt = null; hand.places = []; hand.ways = ["porch"]; hand.calls = []; });
 
+/** The QueryClient the last show() rendered with, so a test can wait for a read to answer before checking an absence. */
+let lastClient: QueryClient | null = null;
 function show(el: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  lastClient = qc;
   return render(<QueryClientProvider client={qc}><MemoryRouter>{el}</MemoryRouter></QueryClientProvider>);
 }
 const code = (f: string) => blankComments(readFileSync(f, "utf8"));
@@ -311,8 +314,10 @@ describe("Q3-18 the porch pickup moment", () => {
   it("FTU-1146: once the porch photo is up, no They didn't show; before it the porch buyer's button reads It wasn't put out", async () => {
     hand.setOutAt = longAgo;
     show(<NoShowButton order={porchOrder} slotStart={longAgo} who="Dana" />);
-    await waitFor(() => expect(document.querySelector("[data-no-show-button]")).toBeNull());
-    // Give the handover read time to answer, then check again (the button must stay gone, not appear late).
+    // Wait for the handover read to answer (the first paint, before it, draws no button either), then check the absence.
+    await waitFor(() => expect(lastClient?.getQueryState(["declutter", "handover", porchOrder.orderId])?.status).toBe("success"));
+    expect(document.querySelector("[data-no-show-button]")).toBeNull();
+    // And it stays gone, never appearing late.
     await new Promise((r) => setTimeout(r, 30));
     expect(document.querySelector("[data-no-show-button]")).toBeNull();
     cleanup();

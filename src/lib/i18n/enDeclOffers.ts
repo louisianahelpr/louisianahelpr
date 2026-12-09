@@ -228,6 +228,7 @@ export const enDeclOffers = {
   "dof.st.voided.free": "It's free now",
   "dof.st.voidedYou.paused": "You paused it",
   "dof.st.voidedYou.taken_down": "You took it down",
+  "dof.bq.chipGone": "No longer for sale",
 } as const;
 
 addEnglish(enDeclOffers);

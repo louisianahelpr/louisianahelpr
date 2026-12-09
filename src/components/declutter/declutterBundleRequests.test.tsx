@@ -120,7 +120,7 @@ describe("Q2268 bundle requests", () => {
     wrap(<BundleRequestsSection side="buyer" userId="b1" />);
     expect(await screen.findByText(/accepted 1 of 3 \(1 sold meanwhile\)\. They are in your cart: pay within 24 hours/)).toBeInTheDocument();
     expect(screen.getByText("In your cart")).toBeInTheDocument();
-    expect(screen.getByText("Sold meanwhile")).toBeInTheDocument();
+    expect(screen.getByText("No longer for sale")).toBeInTheDocument();
     expect(screen.getByText("Not picked")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Take it back" })).toBeNull();
   });

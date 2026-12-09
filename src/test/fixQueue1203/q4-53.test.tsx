@@ -205,4 +205,16 @@ describe("Q4-53", () => {
       expect(screen.queryByText(itemPriceLabel(cents))).toBeNull();
     }
   });
+
+  it("DEC-091: a paused, taken-down or blocked item on the buyer's bundle card reads no longer for sale, never sold", async () => {
+    h.rows = [req({ buyer_id: "b1", status: "answered", items: [
+      { item_id: "i1", price_cents: 2000, outcome: "unavailable", title: "Lamp" },
+      { item_id: "i2", price_cents: 1500, outcome: "unavailable", title: "Rug" },
+    ] })];
+    wrap(<BundleRequestsSection side="buyer" userId="b1" />);
+    expect(await screen.findAllByText("No longer for sale")).toHaveLength(2);
+    expect(screen.queryByText("Sold meanwhile")).toBeNull();
+    expect(enDeclOffers["dof.bq.chipGone"]).toBe("No longer for sale");
+    expect(esDeclOffers["dof.bq.chipGone"]).toBe("Ya no está a la venta");
+  });
 });

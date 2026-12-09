@@ -179,6 +179,14 @@ check((await readOf(O.offer, "Answer the offer")) === true, "DEC-461 the offer r
 check((await readOf(R.open, "Answer the refund request")) === true, "DEC-461 the refund reminder turns read once the request moves on");
 check((await readOf(R.dropNoPhoto, "Bring the item back")) === true, "DEC-242 the bring-it-back reminder turns read once the photo is in");
 check((await readOf(R.open2, "Answer the refund request")) === false, "control: the other request's reminder stays unread");
+// DEC-242 review: the seller answers the no-show report (an open problem; the order stays 'paid', so the order's
+// status trigger never fires). The no-show answer reminder turns read; the order's other notices are left alone.
+await db.exec(`INSERT INTO public.notifications (user_id, type, title, declutter_ref, message)
+  VALUES ('${SELLER}', 'declutter_pickups', 'Buyer paid', '${O.noShow}', 'control')`);
+check((await readOf(O.noShow, "Answer the no-show report")) === false, "setup: the no-show answer reminder is unread before the answer");
+await db.exec(`INSERT INTO public.declutter_problems (order_id, status) VALUES ('${O.noShow}', 'open')`);
+check((await readOf(O.noShow, "Answer the no-show report")) === true, "DEC-242 the no-show answer reminder turns read once the seller answers");
+check((await readOf(O.noShow, "Buyer paid")) === false, "control: the order's other notice stays unread");
 
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

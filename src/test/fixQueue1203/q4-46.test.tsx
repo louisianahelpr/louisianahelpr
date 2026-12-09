@@ -15,6 +15,10 @@
  * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql |                  greatest(0, o2.items_cents - least(COALESCE(p.refunded_cents, 0), o2.items_cents)) AS earned, |                  o2.items_cents - o2.bundle_discount_cents AS earned,
  * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql |     CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, |     'A problem was reported on your sale',
  * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |         PERFORM public.declutter_notice_ref(CASE WHEN r.step = 'no_show_answer' THEN r.order_id ELSE r.ref_id END); |         NULL;
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ["Return closes soon", "La devolución cierra pronto"], |   ["Return closes later", "La devolución cierra pronto"],
+ * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda mañana | 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda hoy
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ["A problem was reported on your purchase", "Se reportó un problema con su compra"], |   ["A problem was reported on your order", "Se reportó un problema con su compra"],
+ * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |   AFTER INSERT ON public.declutter_problems |   AFTER UPDATE OF note ON public.declutter_problems
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -26,6 +30,7 @@ import { enDeclRefund } from "@/lib/i18n/enDeclRefund";
 import { esDeclRefund } from "@/lib/i18n/esDeclRefund";
 import { enDeclTodos } from "@/lib/i18n/enDeclTodos";
 import { esDeclTodos } from "@/lib/i18n/esDeclTodos";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 import type { MyRefundTodo, RefundRequestView } from "@/lib/declutter/refundRequests";
 
 const state = vi.hoisted(() => ({ dropped: [] as unknown[][], uploaded: [] as string[] }));
@@ -205,5 +210,77 @@ describe("Q4-46 SQL: the newest definitions", () => {
     const sql = blankSqlComments(readFileSync(`supabase/migrations/${REM}`, "utf8"));
     expect(sql).toMatch(/CREATE TRIGGER trg_declutter_refund_requests_retire_notices\s+AFTER UPDATE OF status, return_dropped_off_at, return_address ON public\.declutter_refund_requests/);
     expect(sql).toContain("EXECUTE FUNCTION public.declutter_retire_ref_notices();");
+  });
+});
+
+describe("Q4-46 server notices in Spanish", () => {
+  const REM = "20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql";
+  const FIX = "20261209171446_q4_46_declutter_refund_reads_and_notices.sql";
+  const tail = "Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.";
+  const tailEs = "Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.";
+
+  it("DEC-242: every new reminder title and body (today and tomorrow) reads in Spanish", () => {
+    const sweep = def("sweep_needs_you_reminders");
+    const cases: Array<[string, string]> = [
+      ["Bring the item back", "Devuelva el artículo"],
+      ["Send your return address", "Envíe la dirección para la devolución"],
+      ["Pick up the return", "Recoja la devolución"],
+      ["Confirm the return", "Confirme la devolución"],
+      ["Return closes soon", "La devolución cierra pronto"],
+      ["Answer the no-show report", "Responda el reporte de ausencia"],
+      ["No-show answer due soon", "Pronto vence su respuesta al reporte de ausencia"],
+    ];
+    for (const [en] of cases) expect(sweep, en).toContain(`'${en}'`);
+    // Each body as the sweep's format() writes it: the SQL template, the item and v_by ("{time} today|tomorrow").
+    const bodies: Array<[string, string]> = [
+      ["Your refund on \"%s\" waits on the item going back. Next: drop it off at the seller''s address and take the photo there by %s, or our team decides.",
+       'Su reembolso por "Oak chair" espera a que devuelva el artículo. Siguiente: déjelo en la dirección del vendedor y tome la foto ahí {when} antes de las 9:30 PM, o nuestro equipo decide.'],
+      ['The seller is coming to get "%s". Next: send the address they pick it up from by %s, or our team decides.',
+       'El vendedor va a ir a buscar "Oak chair". Siguiente: envíe la dirección donde lo recoge {when} antes de las 9:30 PM, o nuestro equipo decide.'],
+      ["You said you''d pick up \"%s\" from the buyer. Next: get it and tap I got it back by %s, or our team decides.",
+       'Usted dijo que iba a recoger "Oak chair" donde el comprador. Siguiente: recójalo y toque Ya lo tengo de vuelta {when} antes de las 9:30 PM, o nuestro equipo decide.'],
+      ['The buyer dropped off "%s" at your address. Next: tap I got it back by %s, or our team decides.',
+       'El comprador dejó "Oak chair" en su dirección. Siguiente: toque Ya lo tengo de vuelta {when} antes de las 9:30 PM, o nuestro equipo decide.'],
+      ["The buyer says \"%s\" wasn''t delivered. Next: answer by %s, or the buyer gets everything back and it counts against you.",
+       'El comprador dice que "Oak chair" no se entregó. Siguiente: responda {when} antes de las 9:30 PM, o al comprador se le devuelve todo y cuenta en su contra.'],
+      ["The buyer says you didn''t show for \"%s\". Next: answer by %s, or the buyer gets everything back and it counts against you.",
+       'El comprador dice que usted no se presentó para "Oak chair". Siguiente: responda {when} antes de las 9:30 PM, o al comprador se le devuelve todo y cuenta en su contra.'],
+    ];
+    expect(bodies.length).toBeGreaterThan(5);
+    for (const [en, es] of bodies) {
+      expect(sweep, en).toContain(`'${en}'`);
+      for (const [day, dayEs] of [["today", "hoy"], ["tomorrow", "mañana"]] as const) {
+        const filled = en.replace(/''/g, "'").replace("%s", "Oak chair").replace("%s", `9:30 PM ${day}`);
+        expect(noticeInSpanish(filled), filled).toBe(es.replace("{when}", dayEs));
+      }
+    }
+    for (const [en, es] of cases) expect(noticeInSpanish(en)).toBe(es);
+  });
+
+  it("DEC-256: the problem notice's titles and both sides' bodies read in Spanish, for every item wording", () => {
+    const f = def("declutter_report_problem");
+    expect(defs.get("declutter_report_problem")?.file).toBe(FIX);
+    expect(f).toContain(`'The %s reported a problem with %s. ${tail}'`);
+    expect(noticeInSpanish("A problem was reported on your sale")).toBe("Se reportó un problema con su venta");
+    expect(noticeInSpanish("A problem was reported on your purchase")).toBe("Se reportó un problema con su compra");
+    const items: Array<[string, string]> = [
+      ['"Oak chair"', '"Oak chair"'],
+      ['"Oak chair" and "Lamp"', '"Oak chair" y "Lamp"'],
+      ['"Oak chair" and 3 more items', '"Oak chair" y 3 artículos más'],
+      ["your item", "su artículo"],
+    ];
+    for (const [side, sideEs] of [["buyer", "El comprador"], ["seller", "El vendedor"]] as const) {
+      for (const [it_, itEs] of items) {
+        expect(noticeInSpanish(`The ${side} reported a problem with ${it_}. ${tail}`)).toBe(`${sideEs} reportó un problema con ${itEs}. ${tailEs}`);
+      }
+    }
+  });
+
+  it("DEC-242 review: opening a problem on the order retires its no-show answer reminders", () => {
+    const sql = blankSqlComments(readFileSync(`supabase/migrations/${REM}`, "utf8"));
+    expect(sql).toMatch(/CREATE TRIGGER trg_declutter_problems_retire_no_show_reminders\s+AFTER INSERT ON public\.declutter_problems/);
+    const fn = def("declutter_problem_retires_no_show_reminders");
+    expect(fn).toContain("WHERE declutter_ref = NEW.order_id");
+    expect(fn).toContain("AND title IN ('Answer the no-show report', 'No-show answer due soon')");
   });
 });

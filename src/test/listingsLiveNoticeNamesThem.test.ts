@@ -6,9 +6,9 @@
  * Reads the EFFECTIVE definition (newest CREATE, any dollar tag, comments blanked). Behaviour (real Postgres):
  * src/test/pglite/listingsLiveNoticeNamesThem.pglite.mjs (6 PASS; 4 FAIL with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261111200834_listings_live_notice_names_them.sql |                  LIMIT LEAST(v_n, 3)) x; |                  LIMIT 3) x;
- * @mutate supabase/migrations/20261111200834_listings_live_notice_names_them.sql |                  WHERE i.seller_id = NEW.seller_id AND i.status = 'live' AND NOT COALESCE(i.seller_hidden, false) |                  WHERE i.status = 'live' AND NOT COALESCE(i.seller_hidden, false)
- * @mutate supabase/migrations/20261111200834_listings_live_notice_names_them.sql | THEN v_n \|\| ' listings are live' \|\| COALESCE(', including ' \|\| v_names, '') \|\| '. Buyers can see them now.' | THEN v_n \|\| ' listings are live. Buyers can see them now.'
+ * @mutate supabase/migrations/20261209083513_free_items_not_sales_ftu1782.sql |                  LIMIT LEAST(v_n, 3)) x; |                  LIMIT 3) x;
+ * @mutate supabase/migrations/20261209083513_free_items_not_sales_ftu1782.sql |                  WHERE i.seller_id = NEW.seller_id AND i.status = 'live' AND NOT COALESCE(i.seller_hidden, false) |                  WHERE i.status = 'live' AND NOT COALESCE(i.seller_hidden, false)
+ * @mutate supabase/migrations/20261209083513_free_items_not_sales_ftu1782.sql | THEN v_n \|\| ' listings are live' \|\| COALESCE(', including ' \|\| v_names, '') \|\| '. Buyers can see them now.' | THEN v_n \|\| ' listings are live. Buyers can see them now.'
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

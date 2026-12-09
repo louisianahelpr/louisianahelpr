@@ -222,7 +222,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     const firstTime = within(times).getAllByRole("button")[0];
     fireEvent.click(firstTime);
     const note = document.querySelector("[data-sheet-note]")!;
-    expect(note.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\.$/);
+    expect(note.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
     expect(state.claimed).toBe(0);
     const send = screen.getByRole("button", { name: /^Ask for it · / });
     expect(send.textContent).toContain(note.querySelector("strong")!.textContent!);
@@ -255,7 +255,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(within(times).getAllByRole("button")[0]);
-    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\.$/);
+    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
     fireEvent.click(screen.getByRole("button", { name: /^Ask for it · / }));
     await waitFor(() => expect(state.claimed).toBe(1));
   });
@@ -268,7 +268,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(within(times).getAllByRole("button")[0]);
-    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\.$/);
+    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
   });
 
   // B106 (item page shots 11-01): the note under Ask for it had a tall gap between its two lines (noteH 60 for two

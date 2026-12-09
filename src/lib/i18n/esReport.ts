@@ -109,4 +109,5 @@ export const esReport: Record<keyof typeof enReport, string> = {
   "rep.listingAria": "Reportar este anuncio",
   "rep.hiredNote": "¿Un problema con el trabajo o el pago? Use Reportar un problema en la tarjeta del trabajo, en Trabajos, Trabajando.",
   "rep.hiredGo": "Abrir mi trabajo",
+  "rep.addMore": "Agregar más a este reporte",
 };

@@ -310,6 +310,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin falta.'],
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
   ['Your Helpr didn\'t answer in time for "{q}". It\'s open to everyone again, so you can pick somebody else.', 'Su Helpr no respondió a tiempo para "{q}". Está abierto para todos otra vez, así que puede elegir a otra persona.'],
+  // FTU-0243 (fix queue Q3-37): the too-late notice says what to do and what happens to the money (20261209120006),
+  // and auto-expire-jobs' re-open notice names the Helpr and the next step.
+  ['Your Helpr didn\'t answer in time for "{q}", and it\'s too late to hire someone else for that time. Pick a new date to keep it. Otherwise it closes once the start time passes, and your card isn\'t charged.', 'Su Helpr no respondió a tiempo para "{q}", y ya es tarde para contratar a otra persona para esa hora. Elija una fecha nueva para mantenerlo. Si no, se cierra cuando pase la hora de inicio, y no se le cobra a su tarjeta.'],
+  ['Your Helpr didn\'t answer in time for "{q}", and it\'s too late to hire someone else for that time. Pick a new date to keep it. Otherwise it closes once the start time passes, and you\'ll get a notice with what comes back to you.', 'Su Helpr no respondió a tiempo para "{q}", y ya es tarde para contratar a otra persona para esa hora. Elija una fecha nueva para mantenerlo. Si no, se cierra cuando pase la hora de inicio, y recibirá un aviso con lo que se le devuelve.'],
+  ['Your Helpr didn\'t answer in time for "{q}", and it\'s too late to hire someone else for that time. Pick a new date to keep it. Otherwise it closes once the start time passes.', 'Su Helpr no respondió a tiempo para "{q}", y ya es tarde para contratar a otra persona para esa hora. Elija una fecha nueva para mantenerlo. Si no, se cierra cuando pase la hora de inicio.'],
+  ['{name} didn\'t confirm "{q}" in time, so it\'s open again. Pick another applicant or share it.', '{name} no confirmó "{q}" a tiempo, así que está abierto otra vez. Elija a otro solicitante o compártalo.'],
   ['"{q}" starts in about 30 minutes. Your helpr should be on the way.', '"{q}" empieza en unos 30 minutos. Su Helpr debería ir en camino.'],
   ['"{q}" starts in about 30 minutes. Head out so you arrive on time.', '"{q}" empieza en unos 30 minutos. Salga para llegar a tiempo.'],
   ['"{q}" — your Helpr still hasn\'t marked it done, so your payment is still on hold. Message them, or report a problem and our team will review it.', '"{q}": su Helpr todavía no lo ha marcado como terminado, así que su pago sigue retenido. Escríbale, o reporte un problema y nuestro equipo lo revisará.'],
@@ -401,6 +407,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['You got a {amount} offer on "{q}". Accept, decline or send a different price within 48 hours.', 'Recibió una oferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
   ['{name} sent a {amount} counteroffer on "{q}". Accept, decline or send a different price within 48 hours.', '{name} envió una contraoferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
   ['You got a {amount} counteroffer on "{q}". Accept, decline or send a different price within 48 hours.', 'Recibió una contraoferta de {amount} por "{q}". Acepte, rechace o envíe otro precio en menos de 48 horas.'],
+  // FTU-1310 (fix queue Q3-37): a seller's answer to a Wanted post is an offer with a 48-hour answer (20261209120008).
+  ["Offer on your Wanted post", "Oferta para su Se busca"],
+  ['{name} offers "{q}" for {amount} with the fee. Open Buying to accept, decline or send a different price within 48 hours.', '{name} ofrece "{q}" por {amount} con la tarifa. Abra Comprando para aceptar, rechazar o enviar otro precio en menos de 48 horas.'],
   ['{name} offered {amount} on "{q}". You answered automatically with your lowest price, {amount2}.', '{name} ofreció {amount} por "{q}". Usted respondió automáticamente con su precio más bajo, {amount2}.'],
   ["{name}'s {amount} offer on \"{q}\" was accepted automatically (at or above your lowest price).", 'La oferta de {amount} de {name} por "{q}" se aceptó automáticamente (igual o mayor que su precio más bajo).'],
   ['{name} took back their offer on "{q}".', '{name} retiró su oferta por "{q}".'],
@@ -501,6 +510,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your pause has ended. You can post, apply and message as usual.", "Su pausa terminó. Puede publicar, postularse y enviar mensajes como siempre."],
   ["Our team took another look and lifted the pause on your account. You can post, apply and message as usual.", "Nuestro equipo revisó su cuenta otra vez y quitó la pausa. Puede publicar, postularse y enviar mensajes como siempre."],
   ["Our team lifted the ban on your account. You can post, apply and message as usual.", "Nuestro equipo quitó la suspensión de su cuenta. Puede publicar, postularse y enviar mensajes como siempre."],
+  // FTU-1648 (12-9): a lifted ban settlement review (the automatic match was wrong).
+  ["Your account was linked to another account by mistake, so our team lifted the ban. You can post, apply and message as usual. Sorry for the trouble.", "Su cuenta se vinculó a otra cuenta por error, así que nuestro equipo quitó la suspensión. Puede publicar, postularse y enviar mensajes como siempre. Disculpe la molestia."],
   ["Message from our team", "Mensaje de nuestro equipo"],
   // Fix queue 12-03 Q4-35 (20261204004751 JOB-010, instant-job-match): job alerts name no price.
   ["{n} new jobs posted in the last 24 hours.", "{n} trabajos nuevos en las últimas 24 horas."],
@@ -583,6 +594,41 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Your Helpr finished the change you asked for on "{q}" and we haven\'t heard from you. Tap Approve and release, or Something\'s not right if it needs a fix. Our team will also reach out. Your payment stays held until then.', 'Su Helpr terminó el cambio que usted pidió en "{q}" y no hemos sabido de usted. Toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Nuestro equipo también se va a comunicar con usted. Su pago sigue retenido hasta entonces.'],
   // FTU-1782 (Q5-143): a free listing's live notice (declutter_listing_submitted_notice, 20261209083513).
   ['"{q}" is live. Neighbors can see it now.', '"{q}" está publicado. Sus vecinos ya lo ven.'],
+  // DEC-242 (fix queue 1203 Q4-46, 20261209171447): sweep_needs_you_reminders' return and no-show answer reminders.
+  // The deadline is written "{time} today" or "{time} tomorrow" (to_char 'FMHH12:MI AM' plus the day word), so each
+  // body has one shape per day word. "Ya lo tengo de vuelta" is the I got it back button in Spanish (drf.gotBack).
+  ["Bring the item back", "Devuelva el artículo"],
+  ["Send your return address", "Envíe la dirección para la devolución"],
+  ["Pick up the return", "Recoja la devolución"],
+  ["Confirm the return", "Confirme la devolución"],
+  ["Return closes soon", "La devolución cierra pronto"],
+  ["Answer the no-show report", "Responda el reporte de ausencia"],
+  ["No-show answer due soon", "Pronto vence su respuesta al reporte de ausencia"],
+  ['Your refund on "{q}" waits on the item going back. Next: drop it off at the seller\'s address and take the photo there by {time} today, or our team decides.', 'Su reembolso por "{q}" espera a que devuelva el artículo. Siguiente: déjelo en la dirección del vendedor y tome la foto ahí hoy antes de las {time}, o nuestro equipo decide.'],
+  ['Your refund on "{q}" waits on the item going back. Next: drop it off at the seller\'s address and take the photo there by {time} tomorrow, or our team decides.', 'Su reembolso por "{q}" espera a que devuelva el artículo. Siguiente: déjelo en la dirección del vendedor y tome la foto ahí mañana antes de las {time}, o nuestro equipo decide.'],
+  ['The seller is coming to get "{q}". Next: send the address they pick it up from by {time} today, or our team decides.', 'El vendedor va a ir a buscar "{q}". Siguiente: envíe la dirección donde lo recoge hoy antes de las {time}, o nuestro equipo decide.'],
+  ['The seller is coming to get "{q}". Next: send the address they pick it up from by {time} tomorrow, or our team decides.', 'El vendedor va a ir a buscar "{q}". Siguiente: envíe la dirección donde lo recoge mañana antes de las {time}, o nuestro equipo decide.'],
+  ['You said you\'d pick up "{q}" from the buyer. Next: get it and tap I got it back by {time} today, or our team decides.', 'Usted dijo que iba a recoger "{q}" donde el comprador. Siguiente: recójalo y toque Ya lo tengo de vuelta hoy antes de las {time}, o nuestro equipo decide.'],
+  ['You said you\'d pick up "{q}" from the buyer. Next: get it and tap I got it back by {time} tomorrow, or our team decides.', 'Usted dijo que iba a recoger "{q}" donde el comprador. Siguiente: recójalo y toque Ya lo tengo de vuelta mañana antes de las {time}, o nuestro equipo decide.'],
+  ['The buyer dropped off "{q}" at your address. Next: tap I got it back by {time} today, or our team decides.', 'El comprador dejó "{q}" en su dirección. Siguiente: toque Ya lo tengo de vuelta hoy antes de las {time}, o nuestro equipo decide.'],
+  ['The buyer dropped off "{q}" at your address. Next: tap I got it back by {time} tomorrow, or our team decides.', 'El comprador dejó "{q}" en su dirección. Siguiente: toque Ya lo tengo de vuelta mañana antes de las {time}, o nuestro equipo decide.'],
+  ['The buyer says "{q}" wasn\'t delivered. Next: answer by {time} today, or the buyer gets everything back and it counts against you.', 'El comprador dice que "{q}" no se entregó. Siguiente: responda hoy antes de las {time}, o al comprador se le devuelve todo y cuenta en su contra.'],
+  ['The buyer says "{q}" wasn\'t delivered. Next: answer by {time} tomorrow, or the buyer gets everything back and it counts against you.', 'El comprador dice que "{q}" no se entregó. Siguiente: responda mañana antes de las {time}, o al comprador se le devuelve todo y cuenta en su contra.'],
+  ['The buyer says you didn\'t show for "{q}". Next: answer by {time} today, or the buyer gets everything back and it counts against you.', 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda hoy antes de las {time}, o al comprador se le devuelve todo y cuenta en su contra.'],
+  ['The buyer says you didn\'t show for "{q}". Next: answer by {time} tomorrow, or the buyer gets everything back and it counts against you.', 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda mañana antes de las {time}, o al comprador se le devuelve todo y cuenta en su contra.'],
+  // DEC-256 (fix queue 1203 Q4-46, 20261209171446): declutter_report_problem's notice to the other side. The item part
+  // is declutter_order_items_named: "X", "X" and "Y", "X" and N more items, or your item. Two items before one, so
+  // the one-item shape never takes "X" and "Y" whole.
+  ["A problem was reported on your sale", "Se reportó un problema con su venta"],
+  ["A problem was reported on your purchase", "Se reportó un problema con su compra"],
+  ['The buyer reported a problem with "{q}" and "{q2}". Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', 'El comprador reportó un problema con "{q}" y "{q2}". Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.'],
+  ['The buyer reported a problem with "{q}" and {n} more items. Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', 'El comprador reportó un problema con "{q}" y {n} artículos más. Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.'],
+  ['The buyer reported a problem with "{q}". Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', 'El comprador reportó un problema con "{q}". Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.'],
+  ["The buyer reported a problem with your item. Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.", "El comprador reportó un problema con su artículo. Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días."],
+  ['The seller reported a problem with "{q}" and "{q2}". Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', 'El vendedor reportó un problema con "{q}" y "{q2}". Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.'],
+  ['The seller reported a problem with "{q}" and {n} more items. Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', 'El vendedor reportó un problema con "{q}" y {n} artículos más. Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.'],
+  ['The seller reported a problem with "{q}". Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', 'El vendedor reportó un problema con "{q}". Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.'],
+  ["The seller reported a problem with your item. Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.", "El vendedor reportó un problema con su artículo. Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días."],
 ];
 
 const MONTHS: Record<string, string> = {

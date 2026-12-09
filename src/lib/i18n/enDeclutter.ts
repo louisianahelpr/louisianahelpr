@@ -359,6 +359,8 @@ export const enDeclutter = {
   "decl.sl.howTitle": "How selling works",
   "decl.guestDeliver.signUp": "Sign up to deliver",
   "decl.guestDeliver.logIn": "Log in",
+  // Q4-18 DEC-174: the seller's ended row says a card fee still owed for it.
+  "dsl.end.feeDebt": "Since the sale fell through on your side, {amount} comes out of your next Declutter payout.",
 } as const;
 
 addEnglish(enDeclutter);

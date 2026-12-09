@@ -14,21 +14,22 @@ import { ListingThumb } from "./ListingThumb";
 import { myHoldOn } from "./DeclutterYourOffer";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** What a watched item's row says under its title. */
 export function watchedLine(item: Pick<DeclutterItem, "status" | "current_price_cents">, heldByMe = false): string {
   // Owner 11-27 (polish audit #2): the same one price as the card, fee included.
   if (item.status === "live") return buyerPriceLabel(item.current_price_cents);
   // Audit 11-20 night #12: the buyer's own hold (Buy now or an accepted offer) is not "another buyer".
-  if (item.status === "reserved" && heldByMe) return "On hold for you. Check out";
-  if (item.status === "reserved") return "On hold for another buyer";
-  return "No longer for sale";
+  if (item.status === "reserved" && heldByMe) return wordInLang("ip.heldForYou", "On hold for you. Check out");
+  if (item.status === "reserved") return wordInLang("ip.heldForOther", "On hold for another buyer");
+  return wordInLang("ip.notForSale", "No longer for sale");
 }
 
 /** "1 item you saved is no longer listed." for hearts whose item the member can't read any more. */
 export function goneLine(n: number): string | null {
   if (n <= 0) return null;
-  return n === 1 ? "1 item you saved is no longer listed." : `${n} items you saved are no longer listed.`;
+  return n === 1 ? wordInLang("ip.goneOne", "1 item you saved is no longer listed.") : wordInLang("ip.goneMany", `${n} items you saved are no longer listed.`, { n });
 }
 
 
@@ -61,7 +62,7 @@ export function WatchingList() {
     return (
       <ErrorState
         variant="inline"
-        title="We couldn't load your saved items."
+        title={wordInLang("ip.savedFailed", "We couldn't load your saved items.")}
         body={declutterErrorMessage(failed)}
         onRetry={() => void (ids.isError ? ids.refetch() : items.refetch())}
       />
@@ -73,8 +74,8 @@ export function WatchingList() {
   const rows = [...items.data].sort((a, b) => rank(a.status) - rank(b.status) || a.title.localeCompare(b.title));
   const gone = goneLine(list.length - rows.length);
   return (
-    <section id="declutter-saved" className="scroll-mt-20 space-y-2" aria-label="Saved" data-watching="">
-      <h2 className="text-base font-semibold">Saved</h2>
+    <section id="declutter-saved" className="scroll-mt-20 space-y-2" aria-label={wordInLang("ip.saved", "Saved")} data-watching="">
+      <h2 className="text-base font-semibold">{wordInLang("ip.saved", "Saved")}</h2>
       {rows.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
           {rows.map((item) => (

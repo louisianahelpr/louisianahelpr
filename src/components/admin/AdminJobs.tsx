@@ -33,6 +33,7 @@ import { JOB_READABLE_COLUMNS, readJobsAheadOfDb, readableJobRows } from "@/lib/
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { userFacingError } from "@/lib/userFacingError";
 import { lifecycleErrorMessage } from "@/lib/lifecycleErrors";
+import { jobStatusLabel } from "@/lib/statusLabels";
 
 
 const AdminJobs = () => {
@@ -189,7 +190,7 @@ const AdminJobs = () => {
         await notifyJobParty(
           {
             user_id: detailJob.customer_id,
-            title: "Job removed by admin",
+            title: "Our team removed your job",
             message: `Your job "${detailJob.title}" was removed. Reason: ${deleteReason}`,
             type: "warning",
             link: activityLinkFor("poster", detailJob.id),
@@ -359,8 +360,8 @@ const AdminJobs = () => {
         await notifyJobParty(
           {
             user_id: uid,
-            title: `Admin updated your job status`,
-            message: `"${detailJob.title}" was set to ${overrideStatus} by an admin. Reason: ${overrideReason.trim()}`,
+            title: "Our team updated your job",
+            message: `Our team marked "${detailJob.title}" as ${jobStatusLabel(overrideStatus).toLowerCase()}. Reason: ${overrideReason.trim()}`,
             type: "info",
             link: activityLinkFor(isPoster ? "poster" : "helper", detailJob.id),
             job_id: detailJob.id,

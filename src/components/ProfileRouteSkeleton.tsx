@@ -1,4 +1,5 @@
 import AppShell from "@/components/AppShell";
+import { RouteWaitNotice } from "@/components/RouteWaitNotice";
 import { ProfilePageSkeleton } from "@/components/profile/ProfilePageSkeleton";
 import ProfileTabFallback from "@/components/profile/ProfileTabFallback";
 import { EarningsPageSkeleton, isEarningsTabUrl } from "@/components/profile/earningsTab/EarningsPageSkeleton";
@@ -33,6 +34,8 @@ const ProfileRouteSkeleton = () => {
   return (
   <div role="status" aria-live="polite" aria-busy="true" data-testid="profile-route-skeleton">
     <span className="sr-only">Loading your profile…</span>
+      {/* FTU-1128: the same slow / offline / too-long stages every route skeleton shows (RouteWaitNotice). */}
+      <RouteWaitNotice />
     <AppShell
       scrollable={false}
       contentClassName="overflow-hidden"

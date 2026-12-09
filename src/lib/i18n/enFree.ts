@@ -32,7 +32,7 @@ export const enFree = {
   "free.howHome": " to pick it up at their home",
   "free.howAgree": "; agree with them how you'll get it",
   "free.ifSet": "that time is already set and you'll get the address{how}",
-  "free.rulesLine": "{lead} When you ask, you pick a pickup time from the giver's times. The giver picks who gets it; if it's you, {ifYou}. You can ask for up to 3 free items at a time.",
+  "free.rulesLine": "{lead} When you ask, you pick a pickup time from the giver's times. The giver picks who gets it; if it's you, {ifYou}. If they haven't picked by your time, your ask ends. You can ask for up to 3 free items at a time. If you're picked and miss the pickup, free asks pause for 30 days.",
   "free.theGiver": "The giver",
   "free.picked": "Picked. We've told them.",
   "free.whoAskedFailed": "We couldn't load who asked.",

@@ -50,7 +50,7 @@ import { TIER_PERKS } from "@/lib/subscriptionTiers";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
-import { signupUrlFor, NOTIFY_SIGNUP_URL, guestLogInUrl } from "@/lib/jobIntent";
+import { signupUrlFor, NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
@@ -406,7 +406,7 @@ const DashboardGuest = () => {
             body={
               filters.hasFilters
                 ? browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).body
-                : wordInLang("pub.guest.emptyBody", "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.")
+                : wordInLang("pub.guest.emptyBody", "Jobs show up here as soon as neighbors post them.")
             }
             action={
               <GuestEmptyStateActions
@@ -467,7 +467,7 @@ const DashboardGuest = () => {
 
   const detailDialog = detailJob && (
     <Suspense fallback={null}>
-      <GuestJobPreview job={detailJob} onClose={closeDetailJob} onSignUp={requireSignup} onLogIn={(id) => navigate(guestLogInUrl(id))} />
+      <GuestJobPreview job={detailJob} onClose={closeDetailJob} onSignUp={requireSignup} />
     </Suspense>
   );
 

@@ -78,6 +78,8 @@ interface BudgetSectionProps {
   /** JOB-060: a crew job's price is for the whole crew, split helpersNeeded ways. */
   isGroupJob?: boolean;
   helpersNeeded?: number;
+  /** FTU-0283 / FTU-1712: the job is for today ("Need it today"), so the bonus row says why it helps. */
+  sameDay?: boolean;
 }
 
 
@@ -98,6 +100,7 @@ export function BudgetSection({
   visitCount = 0,
   isGroupJob = false,
   helpersNeeded = 0,
+  sameDay = false,
 }: BudgetSectionProps) {
   // Design audit r2 #32: the price step's lines in the member's language (CARD_HOLD_COPY, the money promise shared with
   // the edge functions, stays as written).
@@ -291,10 +294,15 @@ export function BudgetSection({
                 pushes the text 4px ABOVE the switch's centre line. The W-9 row in
                 pages/post-job/FormStep.tsx sidesteps this by using a plain <p>; we
                 keep the real <Label> for the htmlFor association and drop the margin. */}
-            <Label htmlFor="urgent" className="mb-0 cursor-pointer">{tr("postJob.f.urgent")}</Label>
+            <Label htmlFor="urgent" className="mb-0 cursor-pointer">{tr("postJob.f.urgentToggle")}</Label>
           </div>
           <Switch id="urgent" checked={isUrgent} onCheckedChange={setIsUrgent} />
         </div>
+        {/* FTU-0283 / FTU-1712 (audit 12-03): "Mark as urgent" read like a second "Need it today". It is a bonus, so it
+            says so, and on a same-day job it says why it helps (never switched on for them: it is money). */}
+        {sameDay && !isUrgent && (
+          <p className="text-ds-11 text-muted-foreground" data-testid="urgent-same-day-hint">{tr("postJob.f.urgentSameDay")}</p>
+        )}
         {isUrgent && (
           <div className="space-y-3">
             <p className="text-ds-11 text-muted-foreground">

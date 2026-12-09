@@ -125,6 +125,8 @@ const FUN_CSS = `
 .gg .gg-top10.gg-swipe-saved{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:20px 12px;margin:12px 0 4px;padding:0}
 @media (min-width:768px){.gg .gg-top10.gg-swipe-saved{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}}
 .gg-swipe-done-acts{align-items:center;column-gap:16px}
+/* FTU-1501: under each saved card, who it is for and Remove (no heart). */
+.gg-swipe-saved-for{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;margin-top:4px;font-size:13px;color:var(--gg-muted)}
 .gg-plan-person{border:1px solid var(--gg-line);border-radius:16px;padding:12px;margin:0 0 12px;background:hsl(var(--card))}
 .gg-plan-head{display:flex;gap:8px;align-items:center}
 .gg-plan-head input{flex:1;min-width:0;font-weight:700}
@@ -164,7 +166,7 @@ const FUN_CSS = `
 .gg-plan-pick-act.add{font-size:22px;font-weight:600;line-height:1}
 @media (max-width:479px){.gg-plan-idea{gap:4px}.gg-plan-idea .gg-photo,.gg-plan-idea .gg-thumb{width:34px;height:34px}.gg-plan-idea .gg-plan-price{width:62px}}
 .gg-plan-head .gg-plan-budget,.gg-fun-row>.gg-plan-price,.gg-plan-idea .gg-plan-price{flex:0 0 auto}
-.gg-plan-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.gg-plan-totals{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;text-align:center}
 .gg-plan-totals b{display:block;font-size:18px}
 .gg-plan-totals span{font-size:12px;color:var(--gg-muted)}
 .gg-santa-link{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--gg-line);padding:10px 0}

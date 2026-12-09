@@ -78,7 +78,7 @@ describe("index.html boot watchdog (Q229)", () => {
     run(watchdogs[0].body);
     failEntry();
     await flush();
-    expect(document.getElementById("boot-loader")?.textContent).toMatch(/Helpr couldn't load\./);
+    expect(document.getElementById("boot-loader")?.textContent).toMatch(/Helpr didn’t load\./);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://proj.supabase.co/rest/v1/error_logs");
@@ -110,7 +110,7 @@ describe("index.html boot watchdog (Q229)", () => {
     run(watchdogs[0].body);
     failEntry();
     await flush();
-    expect(document.getElementById("boot-loader")?.textContent).toMatch(/You're offline\./);
+    expect(document.getElementById("boot-loader")?.textContent).toMatch(/You’re offline\./);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

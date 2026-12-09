@@ -8,6 +8,7 @@ import type { InboxView } from "@/lib/inboxDefault";
 import type { VirtualListHandle } from "@/components/VirtualList";
 import type { OrderTalkInbox } from "./DeclutterOrderTalkInbox";
 import type { Conversation } from "./types";
+import type { RowMuteActions } from "./ConversationRowLongPress";
 
 export interface ConversationListBodyProps {
   /** F420: the Declutter order chats that belong under this chip (useMessageSections), or null when none do. */
@@ -53,6 +54,7 @@ export interface ConversationListBodyProps {
   toggleSelect: (c: Conversation) => void;
   handleArchive: (convo: Conversation) => void;
   onDeleteForMe?: (convo: Conversation) => void; // "Delete for me" confirm: the desktop ⋯ menu and the phone swipe
+  rowMute?: RowMuteActions; // FTU-0464: Mute / Unmute in the phone row's long-press sheet (the chat header's handlers)
   handleTogglePin: (convo: Conversation) => void;
   setShowAllConvos: Dispatch<SetStateAction<boolean>>;
   hasThreads: boolean;

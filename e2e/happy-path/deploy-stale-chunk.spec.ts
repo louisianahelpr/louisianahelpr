@@ -26,7 +26,7 @@ import { makeBuildB, startDeployServer, type DeployServer } from "./deploySwap";
 import { CHUNK_RELOAD_MAX_ATTEMPTS } from "../../src/lib/chunkReload";
 
 const DIST = path.resolve("dist");
-const ERROR_SCREEN = /Helpr couldn't load\.|We couldn’t load this page\./;
+const ERROR_SCREEN = /Helpr couldn't load\.|Helpr didn’t load\.|We couldn’t load this page\./;
 const SUPPORT_PAGE = /Contact support[\s\S]*What[’']s this about\?/;
 const LEGAL_PAGE = /Legal[\s\S]*Terms[\s\S]*Privacy[\s\S]*The short version/;
 
@@ -143,14 +143,14 @@ test.describe("Q199 stale chunks during a deploy", () => {
     const w = watch(page);
     await page.goto(`${server.url}/legal`, { waitUntil: "commit" });
     await expect
-      .poll(async () => /Helpr couldn't load\./.test(await bodyText(page)), { message: "error screen", timeout: 120_000 })
+      .poll(async () => /Helpr didn’t load\./.test(await bodyText(page)), { message: "error screen", timeout: 120_000 })
       .toBe(true);
     const reloadsAtError = w.docs.length - 1;
     await page.waitForTimeout(8_000);
     w.stop();
     expect(reloadsAtError, "exactly the capped number of reloads").toBe(CHUNK_RELOAD_MAX_ATTEMPTS);
     expect(w.docs.length - 1, "no reload after giving up").toBe(CHUNK_RELOAD_MAX_ATTEMPTS);
-    expect(await bodyText(page)).toMatch(/Helpr couldn't load\./);
+    expect(await bodyText(page)).toMatch(/Helpr didn’t load\./);
     await expect(page.getByRole("button", { name: /Try again/i })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("broken-build.png") });
   });

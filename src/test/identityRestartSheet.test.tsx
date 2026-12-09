@@ -16,7 +16,7 @@
  * @mutate src/components/identity/IdentityCheckSheet.tsx |   const canRestart = view === "with_team" && !restartOff; |   const canRestart = false;
  * @mutate src/lib/identityCheck.ts |   return Number.isFinite(t) && now - t > IDENTITY_REVIEW_STALE_MS; |   return false;
  * @mutate src/components/identity/IdentityCheckSheet.tsx |           setRestartOff(true);\n | \n
- * @mutate src/components/identity/IdentityPromptCard.tsx |     cta: "See options", |     cta: null,
+ * @mutate src/components/identity/IdentityPromptCard.tsx |         cta: wl("idv.card.teamCta", "See options"), |         cta: null,
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";

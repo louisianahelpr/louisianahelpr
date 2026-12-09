@@ -150,6 +150,8 @@ export const enJobPoster = {
   "jp.shareMyJob": "Share my job",
   "jp.shareMyJobNote": "Post the link on Facebook or send it by text to reach more people.",
   "jp.noShowNote": "Report it and you can pick a new date or get a full refund.",
+  // FTU-1713 / FTU-0258: the Boost sheet's third perk says what Boost does, not an outcome it can't promise.
+  "jp.boostPerkSeen": "Shown to more Helprs near you for {hours} hours",
 } as const;
 
 addEnglish(enJobPoster);

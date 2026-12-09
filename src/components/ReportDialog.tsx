@@ -17,7 +17,8 @@ import {
   DialogBody,
 } from "@/components/ui/dialog";
 import { RadioCardList } from "@/components/ui/RadioCardList";
-import { Link } from "react-router-dom";
+import { Link, useInRouterContext } from "react-router-dom";
+import { DangerCallLine } from "@/components/safety/DangerCallLine";
 import { Switch } from "@/components/ui/switch";
 import {
   Check,
@@ -26,6 +27,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
+
+/** FTU-0930: the reasons (stored English labels) that show the 911 line. */
+const DANGER_REASONS: readonly string[] = ["Threats or violence", "Unsafe or threatening behavior", "Harassment or abuse"];
+/** FTU-0930: the support form, aimed at this report's case (a mailto does nothing in the app). */
+const addMoreHref = (caseNumber: string) => `/support?topic=report_someone&subject=${encodeURIComponent(`Case ${caseNumber}`)}`;
 
 // F260h (audit 11-10): the Cancel / Send report row sticks to the sheet's bottom
 // edge (the sheet scrolls, DialogContent is overflow-y-auto with p-4), so the
@@ -106,6 +112,8 @@ export interface ReportDialogProps {
  */
 const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock, note }: ReportDialogProps) => {
   const { t } = useLanguage();
+  // FTU-0930: the receipt's "Add more" is an in-app link under the router, a plain link anywhere else.
+  const inRouter = useInRouterContext();
   const [blockAfter, setBlockAfter] = useState(false);
   const [step, setStep] = useState<Step>("form");
   const [reason, setReason] = useState("");
@@ -258,6 +266,9 @@ const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock, note
               value={reason}
               onChange={(v, via) => { if (via === "click") hapticMedium(); setReason(v); }}
             />
+
+            {/* FTU-0930: a threat or abuse report says to call 911 first. */}
+            {DANGER_REASONS.includes(reason) && <DangerCallLine />}
 
             <div className="space-y-1.5">
               <label htmlFor={detailsId} className="font-sans font-semibold text-ds-13 block" style={{ color: "hsl(var(--ink-deep))" }}>
@@ -418,12 +429,17 @@ const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock, note
                 </button>
               </div>
               <DialogBody>
+                {/* FTU-0930: a mailto does nothing in the app; the support form, aimed at this case, works everywhere. */}
                 <p>
-                  {t("rep.email")}{" "}
-                  <a href="mailto:admin@louisianahelpr.com" className="underline">
-                    admin@louisianahelpr.com
-                  </a>{" "}
-                  {t("rep.emailTail")}
+                  {inRouter ? (
+                    <Link to={addMoreHref(caseNumber)} className="underline underline-offset-2 font-semibold" data-report-add-more="" onClick={handleClose}>
+                      {t("rep.addMore")}
+                    </Link>
+                  ) : (
+                    <a href={addMoreHref(caseNumber)} className="underline underline-offset-2 font-semibold" data-report-add-more="">
+                      {t("rep.addMore")}
+                    </a>
+                  )}
                 </p>
               </DialogBody>
             </div>

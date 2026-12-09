@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enScreens"; // registers common.timedOut (Sign-up and Finish your profile already load it)
 
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;

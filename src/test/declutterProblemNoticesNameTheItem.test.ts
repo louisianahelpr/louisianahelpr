@@ -5,8 +5,8 @@
  * NEW_MIGRATION=skip 6 FAIL).
  *
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | format('The buyer asked for a refund on %s. | format('The buyer asked for a refund%s.
- * @mutate supabase/migrations/20261103222939_q2390_helpr_answer_take_item_report_problem_answer_no_show_fault_report_copy_not_found_is_404.sql | format('A problem was reported on %s. The money | format('A problem was reported%s. The money
- * @mutate supabase/migrations/20261103222939_q2390_helpr_answer_take_item_report_problem_answer_no_show_fault_report_copy_not_found_is_404.sql |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'buying' ELSE 'selling' END, v_uid);
+ * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql | format('The %s reported a problem with %s. Add your side | format('The %s reported a problem%s. Add your side
+ * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'buying' ELSE 'selling' END, v_uid);
  */
 import { describe, expect, it } from "vitest";
 import { newestFunction } from "./helpers/parityReaders";
@@ -20,7 +20,8 @@ describe("BUY-30: problem and refund notices name the item and open the recipien
       // Q2390 p36 (20261103221614) restated declutter_ask_refund, p37 (20261103222939) declutter_report_problem, verbatim
       // with their not-found as PT404 only.
       // Part 3 F197/F193 (20261109224952) restated it from LIVE, wording only. (declutter_ask_refund only)
-      expect(newestFunction(n).file, n).toContain(n === "declutter_ask_refund" ? "20261109224952" : "20261103222939");
+      // DEC-256 (Q4-46, 20261209171446) restated declutter_report_problem: the notice names the recipient's side.
+      expect(newestFunction(n).file, n).toContain(n === "declutter_ask_refund" ? "20261109224952" : "20261209171446");
       expect(flat(n).length, n).toBeGreaterThan(1500);
     }
   });
@@ -32,7 +33,7 @@ describe("BUY-30: problem and refund notices name the item and open the recipien
 
   it("A problem was reported: names the item, opens the recipient's own tab", () => {
     expect(flat("declutter_report_problem")).toContain(
-      "'A problem was reported on your sale', format('A problem was reported on %s. The money stays held until Louisiana Helpr looks at it. We may ask you for photos.', public.declutter_order_items_named(o.id)), '/declutter?tab=' || CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid);");
+      "CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, format('The %s reported a problem with %s. Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', v_side, public.declutter_order_items_named(o.id)), '/declutter?tab=' || CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid);");
   });
 
   it("no ?view= link left in either", () => {

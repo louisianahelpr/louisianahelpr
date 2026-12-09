@@ -35,7 +35,7 @@ import type { usePostJobForm } from "@/pages/post-job/usePostJobForm";
 import { GUEST_POST_RESUME_PATH, guestPostSignupUrl, wantsDraftResume } from "@/lib/guestPostDraft";
 import { postAuthDestination, rememberSignupRedirect, signupSubtitle } from "@/lib/jobIntent";
 import { safeStorage } from "@/lib/safeStorage";
-import { enCore } from "@/lib/i18n/enCore";
+import { enSignupWhy } from "@/lib/i18n/enSignupWhy";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -99,7 +99,7 @@ describe("a guest's job post survives sign-up and email verification (owner 11-2
     const url = new URL(guestPostSignupUrl(), "https://x.invalid");
     expect(url.pathname).toBe("/signup");
     expect(url.searchParams.get("redirect")).toBe(GUEST_POST_RESUME_PATH);
-    expect(signupSubtitle(url.searchParams.get("reason"), url.searchParams.get("redirect"))).toBe(enCore["signup.postSubtitle"]);
+    expect(signupSubtitle(url.searchParams.get("reason"), url.searchParams.get("redirect"))).toBe(enSignupWhy["signup.postSubtitle"]);
     // Signup stores the redirect (useSignupEntry); SignupPending spends it once the email is verified.
     rememberSignupRedirect(url.searchParams.get("redirect"));
     const back = postAuthDestination("/home");

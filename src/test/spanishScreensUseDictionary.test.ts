@@ -235,6 +235,12 @@ const CONVERTED = [
   "src/components/shops/shopsUi.tsx",
   "src/pages/shops/ShopEditPage.tsx",
   "src/pages/shops/ShopsPage.tsx",
+  // FTU-0826 (fix queue Q3-43): the porch and delivery status lines, the porch photo captions and money notes, the
+  // handover sheets' Retake and porch photo, the order chat's photo parts, and the Updating pill.
+  "src/components/declutter/DeclutterPorchHandover.tsx",
+  "src/components/declutter/DeclutterHandoverSheets.tsx",
+  "src/components/declutter/OrderTalkPhotoParts.tsx",
+  "src/components/declutter/OrdersUpdating.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
@@ -285,7 +291,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/shops/ShopOrderSheet.tsx": ["The shop has closed for today. Pick another day."],
   "src/components/declutter/ItemPickupBlock.tsx": ["Pickup times", "Pickup and meetup times", "Meetup times", "Pickup and meetup times"],
   // Q3-34: the error report's source tag, never shown.
-  "src/components/RouteErrorBoundary.tsx": ["RouteErrorBoundary"],
+  // FTU-1608 / FTU-1124: "Louisiana Helpr" is the signed-out card's bar naming the site; the brand reads the same in Spanish.
+  "src/components/RouteErrorBoundary.tsx": ["RouteErrorBoundary", "Louisiana Helpr"],
   "src/components/ErrorBoundary.tsx": ["ErrorBoundary"],
   "src/components/SectionBoundary.tsx": ["SectionBoundary"],
   // SHO-511: the brand name links home on a visitor's shop page; it reads the same in both languages.
@@ -373,7 +380,7 @@ describe("the detector itself", () => {
   it("passes wordInLang only for a real key with its Spanish and the dictionary's exact English (Q3-34)", () => {
     expect(findRawStrings(`<b>{wordInLang("crash.tryAgain", "Try again")}</b>`)).toEqual([]);
     expect(findRawStrings(`<b>{wl("crash.tryAgain", "Try again")}</b>`)).toEqual([]);
-    expect(findRawStrings(`<b>{wordInLang("sys.sect.couldntLoad", \`Couldn't load \${label}.\`, { label })}</b>`)).toEqual([]);
+    expect(findRawStrings(`<b>{wordInLang("sys.sect.couldntLoad", \`Couldn’t load \${label}.\`, { label })}</b>`)).toEqual([]);
     // English that drifted from the dictionary, or a key that does not exist, is still written-in words.
     expect(findRawStrings(`<b>{wordInLang("crash.tryAgain", "Try it again")}</b>`)).toEqual(["Try it again"]);
     expect(findRawStrings(`<b>{wordInLang("crash.noSuchKey", "Try again")}</b>`)).toEqual(["Try again"]);

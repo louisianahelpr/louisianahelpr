@@ -3,7 +3,7 @@
 // @mutate src/config/featureSwitches.ts |   "embedded_checkout",\n] as const; |   "embedded_checkout",\n  "orphan_switch",\n] as const;
 // @mutate src/components/admin/settings/FeatureSwitchesCard.tsx | useFeature("switch_canary") | useFeature("switch_canarx")
 // @mutate src/config/featureSwitches.ts | SERVER_ONLY_FEATURE_SWITCH_KEYS: readonly FeatureKey[] = ["come_back_emails", "paypal_payments", "checkout_nudge", "confirm_reminders", "scanner_safe_confirm_links", "memberships"]; | SERVER_ONLY_FEATURE_SWITCH_KEYS: readonly FeatureKey[] = [];
-// @mutate supabase/migrations/20261021135832_promotions_not_chosen_until_set.sql |        AND public.feature_enabled_for_user('come_back_emails', p.user_id) |        AND true
+// @mutate supabase/migrations/20261209141742_come_back_claim_promotions_on_is_consent.sql |        AND public.feature_enabled_for_user('come_back_emails', p.user_id) |        AND true
 // @mutate supabase/migrations/20261021135921_come_back_emails_on_for_everyone.sql |         AND a.target_id = 'come_back_emails'); |         AND a.target_id = 'other');
 /**
  * Hidden feature switches (owner decision 2026-10-11; migration

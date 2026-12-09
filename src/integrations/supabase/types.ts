@@ -3564,6 +3564,7 @@ export type Database = {
           shipping_cents: number
           buyer_id: string | null
           card_fee_cents: number | null
+          checkout_page_open_until: string | null
           close_reason: string | null
           closed_at: string | null
           created_at: string
@@ -3605,6 +3606,7 @@ export type Database = {
           shipping_cents?: number
           buyer_id?: string | null
           card_fee_cents?: number | null
+          checkout_page_open_until?: string | null
           close_reason?: string | null
           closed_at?: string | null
           created_at?: string
@@ -3644,6 +3646,7 @@ export type Database = {
           shipping_cents?: number
           buyer_id?: string | null
           card_fee_cents?: number | null
+          checkout_page_open_until?: string | null
           close_reason?: string | null
           closed_at?: string | null
           created_at?: string
@@ -16977,6 +16980,7 @@ export type Database = {
           id: string
           job_id: string | null
           reported_by: string | null
+          review_due_at: string | null
           user_id: string
           violation_type: string
         }
@@ -16987,6 +16991,7 @@ export type Database = {
           id?: string
           job_id?: string | null
           reported_by?: string | null
+          review_due_at?: string | null
           user_id: string
           violation_type: string
         }
@@ -16997,6 +17002,7 @@ export type Database = {
           id?: string
           job_id?: string | null
           reported_by?: string | null
+          review_due_at?: string | null
           user_id?: string
           violation_type?: string
         }
@@ -18483,6 +18489,7 @@ export type Database = {
         Args: { p_other: string }
         Returns: string
       }
+      declutter_order_other_first_name: { Args: { p_order_id: string }; Returns: string }
       declutter_order_pickup_windows: {
         Args: { p_order_id: string }
         Returns: {
@@ -18650,6 +18657,7 @@ export type Database = {
           answered_at: string
           body: string
           kind: string
+          photo_path: string
           removed: boolean
           said_at: string
           side: string
@@ -19170,6 +19178,10 @@ export type Database = {
       }
       declutter_check_sweep_give_back: { Args: { p_item_id: string }; Returns: number }
       declutter_checkout_free: { Args: { p_handover: string; p_seller_id: string }; Returns: string }
+      declutter_checkout_page_closed: {
+        Args: { p_order_id: string; p_session_id: string }
+        Returns: undefined
+      }
       declutter_choose_donation: {
         Args: { p_item_ids: string[]; p_partner_id: string }
         Returns: number
@@ -22437,6 +22449,8 @@ export type Database = {
         Returns: number
       }
       my_credential_tier: { Args: never; Returns: number }
+      my_applications_paused_until: { Args: never; Returns: string }
+      my_ban_review_is_open: { Args: never; Returns: boolean }
       my_badge_reads: {
         Args: { p_keys: string[] }
         Returns: Json

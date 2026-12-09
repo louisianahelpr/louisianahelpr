@@ -12,6 +12,10 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { declutterErrorMessage } from "./errors";
 import { fetchSaveCounts } from "./saveCounts";
+import { takeMineOne } from "./minePrefetchTake";
+
+/** DEC-366: the signed-in member, asked only when the entry has a Selling answer to hand out. */
+const signedInSellerId = async () => (await supabase.auth.getSession()).data.session?.user.id;
 
 /** The discounts the sheet offers, in percent. The server takes 5 to 50. */
 export const SAVER_OFFER_PERCENTS = [10, 15, 20] as const;
@@ -113,13 +117,17 @@ export interface WeekNumbers {
 export interface SellingHome {
   week: WeekNumbers;
   last_week: WeekNumbers;
-  todo: { to_relist: number; price_drops: number; savers_to_offer: number };
+  /** DEC-354 (20261209190000): price_drop_ids names the listings price_drops counts; absent from an older server. */
+  todo: { to_relist: number; price_drops: number; savers_to_offer: number; price_drop_ids?: string[] };
   live_count: number;
   live_value_cents: number;
 }
 
 /** null before the read reaches prod (PGRST202): Selling then simply draws no home card. */
 export async function fetchSellingHome(): Promise<SellingHome | null> {
+  // DEC-366: the entry started this read when the link opened on Selling (src/boot/declutterMinePrefetch.ts).
+  const prefetched = await takeMineOne("home", signedInSellerId);
+  if (prefetched) return prefetched.value as SellingHome;
   const res = await supabase.rpc("declutter_selling_home");
   if (res.error && isMissingRpcNamed(res.error, "declutter_selling_home")) return null;
   if (res.error) throw Object.assign(new Error(res.error.message), { userMessage: rpcErrorMessage("declutter_selling_home", res.error) ?? undefined });
@@ -220,6 +228,9 @@ export async function bulkDiscountWithSkips(chosen: readonly { id: string; curre
 
 /** #5 Away mode (20261120015456): the seller's own away row, or null. */
 export async function fetchMyAway(sellerId: string): Promise<{ back_on: string } | null> {
+  // DEC-366: the entry started this read when the link opened on Selling (src/boot/declutterMinePrefetch.ts).
+  const prefetched = await takeMineOne("away", sellerId);
+  if (prefetched) return prefetched.value as { back_on: string } | null;
   const res = await supabase.from("declutter_seller_away").select("back_on").eq("seller_id", sellerId).maybeSingle();
   if (res.error && /declutter_seller_away/.test(res.error.message ?? "")) return null;
   return (unwrap(res) ?? null) as { back_on: string } | null;

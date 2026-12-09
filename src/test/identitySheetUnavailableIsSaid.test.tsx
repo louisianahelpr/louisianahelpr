@@ -13,8 +13,8 @@
  * @mutate src/lib/optionalLazy.ts |       if (!unavailable && !handOffStaleChunk(err)) { |       if (!handOffStaleChunk(err)) {
  * @mutate src/lib/identityCheck.ts |   if (sheetUnavailable \|\| appSaysUnavailable()) return false;\n |
  * @mutate src/lib/identityCheck.ts |   if (sheetUnavailable \|\| appSaysUnavailable()) return false; |   if (sheetUnavailable) return false;
- * @mutate src/lib/identityCheck.ts |   if (waiting \|\| opts.entryLink) toast.error(IDENTITY_SHEET_UNAVAILABLE); |   if (opts.entryLink) toast.error(IDENTITY_SHEET_UNAVAILABLE);
- * @mutate src/lib/identityCheck.ts |   if (waiting \|\| opts.entryLink) toast.error(IDENTITY_SHEET_UNAVAILABLE); |   if (waiting) toast.error(IDENTITY_SHEET_UNAVAILABLE);
+ * @mutate src/lib/identityCheck.ts |   if (waiting \|\| opts.entryLink) toast.error(sheetUnavailableWords()); |   if (opts.entryLink) toast.error(sheetUnavailableWords());
+ * @mutate src/lib/identityCheck.ts |   if (waiting \|\| opts.entryLink) toast.error(sheetUnavailableWords()); |   if (waiting) toast.error(sheetUnavailableWords());
  * @mutate src/components/identity/IdentityCheckMount.tsx | "IdentityCheckHost", () => markIdentitySheetUnavailable({ | "IdentityCheckHost", () => void ({
  * @mutate src/components/AwardGateDialog.tsx |     openIdentityCheckOrSay("accept"); |     void openIdentityCheck("accept");
  */

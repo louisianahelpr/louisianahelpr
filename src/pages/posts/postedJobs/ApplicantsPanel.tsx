@@ -1,4 +1,5 @@
 import { ApplicantIdNote } from "./applicantsPanel/ApplicantIdNote";
+import { applicantAnchorId, useScrollToLinkedApplicant } from "./applicantsPanel/useScrollToLinkedApplicant";
 import { ApplicantMoreMenu } from "./applicantsPanel/ApplicantMoreMenu";
 import { jobDayLabel } from "@/lib/jobDateWindow";
 import { ApplicantSuggestedTime } from "./applicantsPanel/ApplicantSuggestedTime";
@@ -109,6 +110,7 @@ export function ApplicantsPanel({
   });
 
   useEscapeClosesApplicants(setSelectedJob);
+  useScrollToLinkedApplicant(selectedJob.id, sortedApplications, shown, setShown); // FTU-0476
 
   // PORTALLED TO <body> ON PURPOSE — do not "simplify" this back to a plain
   // return. The panel is a full-screen overlay, but a `position: fixed`
@@ -251,7 +253,7 @@ export function ApplicantsPanel({
                   const isTopPick = applicantSort === "recommended" && app.helper_id === topHelperIdByScore && applications.length > 1;
 
                   return (
-                    <div key={app.id}>
+                    <div key={app.id} id={applicantAnchorId(app.helper_id)}>
                             {isTopPick && (
                         <div className="flex items-center gap-1.5 mb-1.5 pl-1">
                           <Sparkles className="w-3 h-3" style={{ color: "hsl(var(--burnt-sienna))" }} />

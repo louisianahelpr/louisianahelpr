@@ -62,10 +62,11 @@ describe("the time words", () => {
 describe("A3-19: the buyer's order card", () => {
   const unbooked = orderTimeWords(order({}), "porch", null);
   const chosen = orderTimeWords(order({ pickup_slot_start: START, pickup_slot_end: END }), "porch", START);
+  // DEC-164 (Q4-18): with the line that says missing the deadline is a strike.
   it("nothing booked: Next: <step> · by <book_by>, for porch, door and meetup", () => {
-    expect(nextStepWords(buyerNextStep(facts("porch", false), null, null, null, null, unbooked))).toBe("Next: pick a pickup time · by Sun 11/8, 5:07 PM");
-    expect(nextStepWords(buyerNextStep(facts("pickup_home", false), null, null, null, null, unbooked))).toBe("Next: book a pickup time · by Sun 11/8, 5:07 PM");
-    expect(nextStepWords(buyerNextStep(facts("meetup", false), null, null, null, null, unbooked))).toMatch(/^Next: book a time to meet.* · by Sun 11\/8, 5:07 PM$/);
+    expect(nextStepWords(buyerNextStep(facts("porch", false), null, null, null, null, unbooked))).toBe("Next: pick a pickup time · by Sun 11/8, 5:07 PM. If no time is booked by then, the order is cancelled and it counts as a strike.");
+    expect(nextStepWords(buyerNextStep(facts("pickup_home", false), null, null, null, null, unbooked))).toBe("Next: book a pickup time · by Sun 11/8, 5:07 PM. If no time is booked by then, the order is cancelled and it counts as a strike.");
+    expect(nextStepWords(buyerNextStep(facts("meetup", false), null, null, null, null, unbooked))).toMatch(/^Next: book a time to meet.* · by Sun 11\/8, 5:07 PM\. If no time is booked by then, the order is cancelled and it counts as a strike\.$/);
   });
   it("the checkout time booked: the time and the way, no by", () => {
     const w = nextStepWords(buyerNextStep(facts("porch", true), null, null, null, null, chosen));

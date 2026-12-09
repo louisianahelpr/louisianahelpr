@@ -105,7 +105,7 @@ import { GUEST_SELL_RESUME_PATH, guestCanSell, guestSellSignupUrl } from "@/lib/
 import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { postAuthDestination, rememberSignupRedirect, signupSubtitle } from "@/lib/jobIntent";
 import { safeStorage } from "@/lib/safeStorage";
-import { enCore } from "@/lib/i18n/enCore";
+import { enSignupWhy } from "@/lib/i18n/enSignupWhy";
 import { pickCategoryAndCondition } from "@/test/helpers/sellCategoryCondition";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
@@ -195,7 +195,7 @@ describe("a guest's Declutter listing survives sign-up and email verification (o
     const url = new URL(guestSellSignupUrl(), "https://x.invalid");
     expect(url.pathname).toBe("/signup");
     expect(url.searchParams.get("redirect")).toBe(GUEST_SELL_RESUME_PATH);
-    expect(signupSubtitle(url.searchParams.get("reason"), url.searchParams.get("redirect"))).toBe(enCore["signup.sellSubtitle"]);
+    expect(signupSubtitle(url.searchParams.get("reason"), url.searchParams.get("redirect"))).toBe(enSignupWhy["signup.sellSubtitle"]);
     rememberSignupRedirect(url.searchParams.get("redirect"));
     const back = postAuthDestination("/home");
     expect(back).toBe("/declutter/sell?resume=draft");

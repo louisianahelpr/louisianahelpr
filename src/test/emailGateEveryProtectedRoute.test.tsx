@@ -165,7 +165,9 @@ describe("Q180: the email gate covers EVERY protected route", () => {
     const GUEST_AND_FULL_PROFILE = ["/declutter/sell", "/post-job"];
     // Owner 11-14: fullProfile ADDS a gate (the full profile on a commitment route, src/lib/profileGateRoutes.ts); it
     // never lets anyone past one. Its routes are held equal to isCommitmentPath in src/test/deferredCompleteProfile.test.tsx.
-    const FULL_PROFILE = ["/declutter/move", "/declutter/sell", "/messages", "/post-job", "/quotes/send/:id", "/rentals/listings/:id/edit", "/rentals/listings/new", "/shops/dashboard", "/shops/mine"];
+    const FULL_PROFILE = ["/declutter/move", "/declutter/sell", "/messages", "/post-job", "/quotes/send/:id", "/rentals/listings/:id/edit", "/rentals/listings/new"];
+    // FTU-0886: /shops/dashboard and /shops/mine ask the full profile inside the page, past ShopsGate
+    // (held in src/test/deferredCompleteProfile.test.tsx and src/test/fixQueue1203/q4-51.test.tsx).
     const withProps = protectedRoutes.filter((r) => Object.keys(r.props).length > 0);
     expect(withProps.filter((r) => !("fullProfile" in r.props)).map((r) => `${r.path}: ${Object.keys(r.props).join(",")}`)).toEqual(GUEST_EXCEPTIONS);
     expect(withProps.filter((r) => "fullProfile" in r.props).map((r) => `${r.path}: ${Object.keys(r.props).join(",")}`).sort()).toEqual(FULL_PROFILE.map((p) => `${p}: ${GUEST_AND_FULL_PROFILE.includes(p) ? "fullProfile,allowGuest" : "fullProfile"}`));

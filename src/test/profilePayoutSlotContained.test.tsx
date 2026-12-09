@@ -80,7 +80,7 @@ describe("the payout slot cannot crash the Profile landing", () => {
     renderLanding();
     quiet.mockRestore();
     expect(screen.queryByText("WHOLE PAGE CRASHED")).toBeNull();
-    expect(screen.getByRole("alert").textContent).toMatch(/Couldn't load your payout status/);
+    expect(screen.getByRole("alert").textContent).toMatch(/Couldn’t load your payout status/);
     for (const id of ["you-card", "you-menu", "your-activity", "your-page"]) expect(screen.getByTestId(id)).toBeTruthy();
   });
 

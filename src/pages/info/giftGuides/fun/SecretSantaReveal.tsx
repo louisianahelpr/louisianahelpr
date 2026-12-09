@@ -85,6 +85,8 @@ export default function SecretSantaReveal() {
               </Button>
             </div>
           </div>
+          {/* FTU-1031 (fix queue 1203 Q4-50): what this page is, for someone who just tapped a texted link. */}
+          <p className="gg-fun-note" data-reveal-about="">{W.revealAbout}</p>
           {/* Owner 11-21: their list in place, with our links as we make them. */}
           {state.r.matchWishList && <SantaTheirList listCode={state.r.matchWishList} onDrawn={setTheirDrawn} />}
           {/* FTU-1040: no empty "Gift ideas for Bob" card over nothing; only when there are ideas to show. */}

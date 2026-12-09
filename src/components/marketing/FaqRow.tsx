@@ -94,12 +94,18 @@ const FaqRow = ({
       </ListRow>
       {open && (
         <div className="pb-5 sm:pb-6 pr-8">
-          <p
-            className="font-sans text-ds-14 sm:text-ds-15 leading-relaxed"
-            style={{ color: "hsl(var(--olivewood) / 0.9)" }}
-          >
-            <AnswerText text={a} />
-          </p>
+          {/* FTU-1548: a long answer is split into short paragraphs at its blank lines. */}
+          <div className="space-y-3" data-faq-answer="">
+            {a.split(/\n{2,}/).map((part) => (
+              <p
+                key={part}
+                className="font-sans text-ds-14 sm:text-ds-15 leading-relaxed"
+                style={{ color: "hsl(var(--olivewood) / 0.9)" }}
+              >
+                <AnswerText text={part} />
+              </p>
+            ))}
+          </div>
           {links && links.length > 0 && (
             <p className="mt-1 flex flex-wrap gap-x-4" data-faq-answer-links="">
               {links.map((l) => (

@@ -1084,7 +1084,7 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // F049 (UI audit 11-09): a free item said "Sold by Lexi" and "Exact address if the giver picks you".
-  // @mutate src/components/declutter/DeclutterGuest.tsx | {free ? "Given by" : "Sold by"} | {"Sold by"}
+  // @mutate src/components/declutter/DeclutterGuest.tsx | {free ? wordInLang("ip.givenBy", "Given by") : wordInLang("ip.soldBy", "Sold by")} | {wordInLang("ip.soldBy", "Sold by")}
   // @mutate src/components/declutter/ItemPickupBlock.tsx | t("pb.noteFree", { giver: giver ?? t("pb.theGiver") }) | "exact address if the giver picks you"
   it("F049: a guest on a free item reads 'Given by Dana R.' and 'You'll get the exact address if Dana picks you.'", async () => {
     guest.on = true;
@@ -1174,7 +1174,7 @@ describe("the photo-first Declutter item page", () => {
     });
 
     // #2: thumbnails under the photo from lg (each a small square crop), tapping one shows its photo; dots below lg.
-    // @mutate src/components/declutter/DeclutterGallery.tsx |             <PhotoThumbButton key={url} current={i === at} aria-label={`Show photo ${i + 1} of ${urls.length}`} onClick={() => go(i)}> |             <PhotoThumbButton key={url} current={i === at} aria-label={`Show photo ${i + 1} of ${urls.length}`}>
+    // @mutate src/components/declutter/DeclutterGallery.tsx |             <PhotoThumbButton key={url} current={i === at} aria-label={wordInLang("ip.showPhotoOf", `Show photo ${i + 1} of ${urls.length}`, { n: i + 1, total: urls.length })} onClick={() => go(i)}> |             <PhotoThumbButton key={url} current={i === at} aria-label={wordInLang("ip.showPhotoOf", `Show photo ${i + 1} of ${urls.length}`, { n: i + 1, total: urls.length })}>
     // @mutate src/components/declutter/DeclutterGallery.tsx | <div className={`flex justify-center ${item ? "lg:hidden" : ""}`} data-gallery-dots=""> | <div className="flex justify-center" data-gallery-dots="">
     it("#2: a row of thumbnails from lg replaces the dots; tapping one switches the photo", async () => {
       state.photos = [0, 1, 2].map((i) => ({ id: `p${i}`, item_id: ID, storage_path: `a/${i}.jpg`, position: i }));

@@ -177,6 +177,8 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
               no ID check first. */}
           {t("fask.noteLead", { name: giverFirstName })}
           {slot ? <strong>{askTimeLabel(slot)}</strong> : t("fask.theTimeYouPick")}{t("fask.noteTail")}
+          {/* FTU-1301: what happens if the giver doesn't pick in time; the 30-day rule is the line under the button. */}
+          {" "}{t("fask.noteIfNot", { name: giverFirstName })}
         </p>
         )}
         <SheetFooter className="mt-4">

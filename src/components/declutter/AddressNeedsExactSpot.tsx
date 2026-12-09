@@ -3,6 +3,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import "@/lib/i18n/enDeclSell";
+import { t } from "@/lib/i18n/language";
 
 export function AddressNeedsExactSpot({ typedAddress, inexact, locating, shareMyLocation }: {
   typedAddress: string;
@@ -19,7 +21,7 @@ export function AddressNeedsExactSpot({ typedAddress, inexact, locating, shareMy
   return (
     <div className="space-y-2 rounded-2xl border border-border bg-muted/40 p-3 text-ds-13 text-foreground" role="status" data-address-needs-exact-spot="">
       <p className="font-semibold">We found your area, but not your house on the map.</p>
-      <p>We need the exact spot, because pickups are checked there. If you're at this address now, use your location. It only marks the spot on our map, and people still see the address you typed.</p>
+      <p>{t("dsl.exactSpot.whoSees")}</p>
       <p>Not there right now? Check the address for a typo, or come back to this when you're home. No rush.</p>
       <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={locating} aria-label={locating ? undefined : "I'm at this address, use my location"}
         onClick={() => { shareMyLocation().then(() => setUsedFor(inexact.address), (err: unknown) => toast.error(declutterErrorMessage(err))); }}>

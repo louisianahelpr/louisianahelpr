@@ -282,7 +282,7 @@ export const enDeclBuy = {
   "dhs.ns.secondPaid": "A second miss cancels the sale. {Who} gets the item price back, and your item goes back on sale.",
   "dhs.ns.againstBuyer": "Missed pickups count against the buyer, not you.",
   "dhs.ns.weTell": "We tell {who} now, and they have 24 hours to answer.",
-  "dhs.ns.ifNotFree": "If they don't, your claim is cancelled. Nothing was charged.",
+  "dhs.ns.ifNotFree": "If they don't, this pickup is cancelled. Nothing was charged.",
   "dhs.ns.ifNotPaid": "If they don't, the sale is cancelled and you get everything back.",
   "dhs.ns.bothSidesFree": "If they say they were there, we look at both sides.",
   "dhs.ns.bothSidesPaid": "If they say they were there, we look at both sides, and your money stays held until then.",
@@ -529,6 +529,11 @@ export const enDeclBuy = {
   "dhs.nothingOnPorch": "Nothing on the porch?",
   // FTU-1782 (Q5-143): a free claim picks from the giver's times, not a seller's.
   "dpk.w.giver": "The giver's pickup times",
+  // Q4-18 DEC-174: an ended paid sale says what comes back. DEC-164: the book-by line says what missing it means.
+  "dbuy.end.saleCancelledBack": "This sale was cancelled. {amount} is coming back to you the way you paid.",
+  "dbuy.end.saleCancelledByBack": "The seller cancelled this sale. {amount} is coming back to you the way you paid.",
+  "dbuy.end.saleCancelledBackStruck": "You missed the pickup, so this sale was cancelled. {amount} is coming back to you the way you paid. This counted as a strike.",
+  "dbuy.nx.byStrike": "If no time is booked by then, the order is cancelled and it counts as a strike.",
 } as const;
 
 addEnglish(enDeclBuy);

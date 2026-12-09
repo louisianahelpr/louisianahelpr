@@ -35,6 +35,7 @@ import { userFacingError } from "@/lib/userFacingError";
 import { isAuthNetworkFailure, isWeakPasswordError, recognizedAuthError, weakPasswordWords } from "@/lib/authErrors";
 import { completeSignupErrorCopy, isSignupAlreadyFinished, isSignupResumedOldAccount, isSignupUnknownAccount, SIGNUP_ALREADY_FINISHED_COPY, SIGNUP_RESUMED_OLD_ACCOUNT_COPY } from "./signup/completeSignupError";
 import { getLang, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enSignupWhy"; // registers signupSubtitle's words (jobIntent.ts) before step 1 draws them
 import { joinName } from "@/lib/splitName";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { clearPendingSignup, readPendingSignup, rememberPendingSignup } from "@/lib/pendingSignup";

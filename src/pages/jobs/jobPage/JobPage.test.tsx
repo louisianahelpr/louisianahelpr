@@ -23,7 +23,7 @@
  * @mutate src/pages/jobs/jobPage/usePageConfirmArrival.ts |       await confirmPosterArrival(job); |       void job;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const hiredFace = isHired && viewer.action.kind === "open_working" |   const hiredFace = false && viewer.action.kind === "open_working"
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |     workUnderway: helperProgress(job as unknown as Job, trackingStatus).workUnderway, |     workUnderway: undefined,
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |             {isHired && job.location && job.status !== "cancelled" ? ( |             {false && job.location && job.status !== "cancelled" ? (
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx |             {streetOpen && job.location && job.status !== "cancelled" ? ( |             {false && job.location && job.status !== "cancelled" ? (
  * @mutate src/pages/jobs/JobDetail.tsx |         <JobPage id={id} userId={user.id} /> |         <Navigate to={`/home?quickApply=${id}`} replace />
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |             ? { label: t("jw.page.apply"), go: ageGate("apply", () => void apply.flow.handleApplyRequest(job.id)), gated: ageGatedProps("apply") } |             ? { label: t("jw.page.apply"), go: () => navigate(`/home?quickApply=${encodeURIComponent(job.id)}`) }
  * @mutate src/pages/jobs/jobPage/PageApplySheet.tsx | posterName: formatName(poster?.name, "A neighbor"), | posterName: undefined,
@@ -987,7 +987,7 @@ describe("job page, the hired Helpr", () => {
   const booked = () => row({ helper_id: ME, status: "accepted", helper_confirmed_at: "2026-10-27T12:00:00Z", date_needed: TOMORROW, start_time: "09:00" });
 
   // JA-20 / JA-25 (audit 11-01): the address opens Maps; a cancelled job's Helpr no longer sees it.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx |             {isHired && job.location && job.status !== "cancelled" ? ( |             {isHired && job.location ? (
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx |             {streetOpen && job.location && job.status !== "cancelled" ? ( |             {streetOpen && job.location ? (
   // @mutate src/pages/jobs/jobPage/JobPage.tsx | <a href={mapsSearchUrl(job.location)} target="_blank" | <a target="_blank"
   it("the hired Helpr's address opens Maps, and is gone once the job is cancelled", () => {
     state.job = booked();
@@ -1197,10 +1197,12 @@ describe("job page, the booked Helpr's instant booking (CMP-4)", () => {
 });
 
 // Audit 2026-10-28 F7: the offer card in Working printed the street while the job page said only the
-// city. Owner rule 2026-08-31 ("Should only see address when they are offered the job"): the offered
-// Helpr sees the street on both; a Helpr who only applied sees the city and the line saying when.
+// city. Owner rule 2026-11-20 (replacing 08-31's "at the offer"): the street goes out once the Helpr ACCEPTS, and
+// the server masks it to the town before then. FTU-1450: the offered Helpr reads the town and "Street address
+// after you accept"; a Helpr who only applied sees the city and the line saying when.
+// @mutate src/pages/jobs/jobPage/JobPage.tsx |   const streetOpen = isHired && (onCrew ? crewConfirmed : !!job.helper_confirmed_at); |   const streetOpen = isHired;
 describe("job page, the street address follows the Working card", () => {
-  it("the offered Helpr sees the street the offer card shows, and no 'shared once' line", async () => {
+  it("FTU-1450: the offered Helpr sees the town and when the street comes, never an Address row", async () => {
     state.job = row({ helper_id: ME, status: "accepted", helper_confirmed_at: null });
     state.party = true;
     renderPage();
@@ -1210,8 +1212,11 @@ describe("job page, the street address follows the Working card", () => {
     // Q2601: the tracker says it as the step ("accept or decline Rhonda's offer"), once.
     await waitFor(() => expect(document.body.textContent!.match(/accept or decline Rhonda's offer/g)?.length).toBe(1));
     expect(document.body.textContent).not.toMatch(/offered you this job/);
-    expectAddressRow();
-    expectWhenWhere(true);
+    expect(document.querySelector("[data-job-address]")).toBeNull();
+    const where = document.querySelector("[data-job-town]");
+    expect(factLabel(where)).toBe("Where");
+    expect(where?.textContent).toBe("DelcambreStreet address after you accept");
+    expect(where?.textContent).not.toContain("123 Main St");
     expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 
@@ -1372,6 +1377,7 @@ describe("a crew member's own job page (A2-B8)", () => {
     state.party = true;
     state.myApplication = { status: "accepted", closed_reason: null };
     state.onCrew = true;
+    state.crewConfirmed = true; // FTU-1450: the street once the seat is confirmed (owner 11-20)
     renderPage();
     // JA-18: "Open your crew card" (JOB-515, was "See your crew steps") opens the Working card, so no "Open in working" beside it.
     expect(await screen.findByRole("button", { name: "Open your crew card" })).toBeTruthy();

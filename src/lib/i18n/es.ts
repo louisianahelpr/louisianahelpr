@@ -410,8 +410,8 @@ export const es: Record<MsgKey, string> = {
   "signup.notifySubtitle": "Regístrese para recibir un aviso cuando llegue trabajo pagado.",
   "signup.itemSubtitle": "Regístrese y le llevaremos directamente de vuelta a este artículo.",
   "signup.jobSubtitle": "Regístrese para postularse y le llevaremos directamente de vuelta a este trabajo.",
-  "signup.postSubtitle": "Su trabajo quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
-  "signup.sellSubtitle": "Su anuncio quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
+  "signup.postSubtitle": "Su trabajo quedó guardado en este navegador. Después de confirmar su correo, vuelva aquí e inicie sesión para publicarlo.",
+  "signup.sellSubtitle": "Su anuncio quedó guardado en este navegador. Después de confirmar su correo, vuelva aquí e inicie sesión para publicarlo.",
   "signup.saveItemSubtitle": "Regístrese y se lo guardamos. Le llevaremos directamente de vuelta a donde estaba.",
   "zip.unknown": "No reconocemos ese código postal como de Louisiana. Lo que ve cerca de usted depende de la parroquia, así que revíselo; si no, lo publicado cerca no le llegará.",
 
@@ -476,8 +476,6 @@ export const es: Record<MsgKey, string> = {
   "soon.full": "Muy pronto",
   "next.lead": "Siguiente: {step}",
   "core.notNow": "Ahora no",
-  "home.stuckTitle": "No pudimos cargar su Inicio.",
-  "home.stuckBody": "Toque Intentar de nuevo. Si sigue igual, el problema es nuestro, no suyo.",
   "core.tryAgain": "Intentar de nuevo",
   "core.skipToContent": "Ir al contenido",
   "lock.title": "Louisiana Helpr está bloqueado",
@@ -497,6 +495,9 @@ export const es: Record<MsgKey, string> = {
   "update.unknownBuild": "desconocida",
   "chunk.stillLoading": "Todavía está cargando.",
   "chunk.reloadNow": "Volver a cargar",
+  "core.reloadPage": "Volver a cargar la página",
+  "core.stillStuck": "¿Sigue sin funcionar? Cuéntenos qué pasó",
+  "core.errStateBody": "Intente de nuevo. Si sigue pasando, el problema es nuestro.",
 
   // Post a job (A3-3 part 2, 11-01). Money wording stays English (enPostJob.ts).
   "postJob.progress": "Progreso de publicar un trabajo",
@@ -916,11 +917,11 @@ export const es: Record<MsgKey, string> = {
   "deleteAccount.erasedListings": "Sus anuncios de Declutter, sus publicaciones de Busco y su tienda se quitan",
   "crash.rootBody": "Vuelva a cargar Helpr para seguir. Ya lo anotamos.",
   "crash.reload": "Volver a cargar",
-  "crash.routedBody": "Toque Intentar de nuevo. Ya lo anotamos.",
+  "crash.routedBody": "Intente de nuevo. Ya lo anotamos.",
   "rent.pickHomeTitle": "Primero elija una casa",
   "rent.pickHomeBody": "Cada anuncio empieza con una de sus casas. Vaya a Casas y toque \"List this unit for rent\".",
   "rent.backToHomes": "Volver a Casas",
-  "crash.title": "Algo salió mal.",
+  "crash.title": "No pudimos cargar esta página.",
   "crash.tryAgain": "Intentar de nuevo",
   "crash.offlineTitle": "Está sin conexión.",
   "crash.offlineBody": "Vuelva a conectarse e intente de nuevo.",
@@ -1011,4 +1012,25 @@ export const es: Record<MsgKey, string> = {
   "inbox.unreadNotifs": "{name}, {n} notificaciones sin leer",
   // FTU-0292.
   "postJob.finishLine": "Aquí está la publicación que empezó. Revísela, vuelva a agregar sus fotos si tenía, y luego siga al pago.",
+  // FTU-0290.
+  "postJob.pet.leaveTitle": "¿Agregar una mascota ahora?",
+  "postJob.pet.leaveBody": "Lo que escribió queda guardado, pero tendrá que volver a agregar sus fotos. También puede poner los detalles en Notas de acceso y estacionamiento.",
+  "postJob.pet.leaveGo": "Agregar una mascota",
+  "postJob.pet.leaveStay": "Seguir con mi publicación",
+  // FTU-0283 / FTU-1712.
+  "postJob.f.urgentToggle": "Agregar un bono por urgencia",
+  "postJob.f.urgentSameDay": "Los trabajos para hoy se llenan más rápido con un bono.",
+  // FTU-1128 / FTU-0091.
+  "route.slow": "Sigue cargando… ¿conexión lenta?",
+  "route.offlineTitle": "No tiene conexión.",
+  "route.offlineBody": "Esto carga en cuanto vuelva la conexión.",
+  "route.tooLong": "Esta página está tardando demasiado en cargar.",
+  "home.tooLong": "Inicio está tardando demasiado en cargar.",
+  "update.contactSupport": "Contactar a soporte",
+  "update.forSupport": "Para soporte: {diagnosis}",
+  "offline.banner": "Sin conexión. Lo que envíe o publique no se mandará hasta que se reconecte.",
+  "safety.inDanger": "¿Está en peligro ahora mismo?",
+  "safety.call911First": "Llame al 911 primero.",
+  // FTU-1450.
+  "jobPage.streetAfterAccept": "La dirección, después de aceptar",
 };

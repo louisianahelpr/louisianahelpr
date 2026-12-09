@@ -108,11 +108,26 @@ const listHeldFor = (userId: string) => {
 /* The unread page. `count: "exact"` rides on this read (Content-Range), so
    the badge's total needs no third request (Q104 budget, release gate
    2026-11-01). Shared by the badge load and the full list load. */
+/* JOB-544: a chat message is counted once, by Messages (unread threads). Its type 'message' notice (and the
+   'Unread message' reminder) stays off the bell's list and count, or one message showed as 2 on the Inbox icon,
+   the app badge and the Declutter bell.
+   A job status row (is_system, written by insert_job_status_system_message) also lands as type 'message', but
+   titled 'Job update' (notify_message_recipient, 20261207173929). Messages leaves system rows out of its count,
+   so those stay on the bell (owner rule: the bell stays, never trim Helpr reminders). */
+export const BELL_SKIPS_TYPE = "message";
+const BELL_KEEPS_MESSAGE_TITLE = "Job update";
+/** PostgREST filter: every row except a real chat-message notice. */
+const BELL_ROWS_FILTER = `type.neq.${BELL_SKIPS_TYPE},title.eq."${BELL_KEEPS_MESSAGE_TITLE}"`;
+/** True for a chat-message notice that Messages counts instead of the bell. */
+const bellSkips = (n: Pick<Notification, "type" | "title">): boolean =>
+  n.type === BELL_SKIPS_TYPE && n.title !== BELL_KEEPS_MESSAGE_TITLE;
+
 const unreadPage = (userId: string) =>
   supabase
     .from("notifications")
     .select("*", { count: "exact" })
     .eq("user_id", userId)
+    .or(BELL_ROWS_FILTER)
     .eq("read", false)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -145,6 +160,7 @@ const loadOnce = async (userId: string) => {
       .from("notifications")
       .select("*")
       .eq("user_id", userId)
+      .or(BELL_ROWS_FILTER)
       .order("created_at", { ascending: false })
       .limit(50),
     unreadPage(userId),
@@ -260,6 +276,8 @@ function openFeed(userId: string): Feed {
   // (TanStack's focusManager / onlineManager: the browser events on the web,
   // Capacitor's appStateChange / Network on native, src/lib/appLifecycle.ts).
   let lastLoadFailed = false;
+  // Ids of chat-message notices already announced (chime, vibrate, local notice) on this feed.
+  const announcedSkips = new Set<string>();
   const load = (read: (id: string) => Promise<void> = loadBadgeFeed) =>
     read(userId).then(
       () => { lastLoadFailed = false; },
@@ -289,6 +307,14 @@ function openFeed(userId: string): Feed {
     (payload) => {
       if (!stillBound(userId)) return;
       const n = payload.new as Notification;
+      // JOB-544: a chat-message notice still chimes, but Messages counts it, not the bell. A row delivered
+      // twice (racing the first fetch) chimes once.
+      if (bellSkips(n)) {
+        if (announcedSkips.has(n.id)) return;
+        announcedSkips.add(n.id);
+        for (const l of [...arrivalListeners]) l(n);
+        return;
+      }
       let added = false;
       // A realtime INSERT can race the initial fetch (both carry the row), so
       // dedupe on id; the total moves inside the dedupe branch so a row that

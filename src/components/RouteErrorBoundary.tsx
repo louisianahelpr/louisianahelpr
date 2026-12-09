@@ -18,18 +18,21 @@ import {
 } from "@/lib/chunkReload";
 import { ChunkRecoveringState } from "@/components/ChunkRecoveringState";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
+import { useStoredSessionHint } from "@/hooks/useStoredSessionHint";
+import { useLanguage } from "@/lib/i18n/language";
 
 // Inline SVGs instead of lucide-react so these class components (statically
 // imported in App.tsx) don't pull the entire lucide chunk onto the critical
 // initial load path. Paths match lucide v1.x TriangleAlert, RefreshCw, House.
+// ErrorBoundary draws the same two (exported, one copy on boot).
 interface IconProps { className?: string }
-const AlertTriangle = ({ className }: IconProps) => (
+export const AlertTriangle = ({ className }: IconProps) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={ICON_STROKE_PX} strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" vectorEffect="non-scaling-stroke" />
     <path d="M12 9v4" vectorEffect="non-scaling-stroke" /><path d="M12 17h.01" vectorEffect="non-scaling-stroke" />
   </svg>
 );
-const RefreshCw = ({ className }: IconProps) => (
+export const RefreshCw = ({ className }: IconProps) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={ICON_STROKE_PX} strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" vectorEffect="non-scaling-stroke" />
     <path d="M21 3v5h-5" vectorEffect="non-scaling-stroke" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" vectorEffect="non-scaling-stroke" />
@@ -62,13 +65,22 @@ interface InnerProps {
   children: React.ReactNode;
   pathname: string;
   onGoHome: () => void;
+  /** FTU-1606: "Still stuck? Tell us what happened" opens Support's report form. */
+  onReport: () => void;
+  /** FTU-1608 / FTU-1124: signed out, the page's own PublicLayout (logo, nav, footer) went down with it. */
+  guest: boolean;
 }
+
+/** FTU-1606: a second crash this soon after "Try again" means the re-render cannot fix it; offer a real reload. */
+const RETRY_WINDOW_MS = 30_000;
 
 interface InnerState {
   hasError: boolean;
   /** True once a stale-chunk hard reload is actually in flight. */
   recovering?: boolean;
   error: Error | null;
+  /** FTU-1606: Try again already failed on this page, so the button reloads the page instead. */
+  reloadInstead?: boolean;
 }
 
 class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
@@ -77,6 +89,8 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
   /** FTU-1620: while the card shows it listens for the connection, and retries by itself when it comes back. */
   private unsubscribeConnectivity: (() => void) | null = null;
   private wasOffline = false;
+  /** FTU-1606: when and where Try again last cleared a crash. */
+  private lastReset: { pathname: string; at: number } | null = null;
 
   constructor(props: InnerProps) {
     super(props);
@@ -119,6 +133,11 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     // Q2705 B: an error card at /home must not sit under the HTML-drawn Home skeleton.
     dropHomeShell();
+    // FTU-1606: the same page broke again right after Try again (same cached data, same crash).
+    const last = this.lastReset;
+    if (last && last.pathname === this.props.pathname && Date.now() - last.at < RETRY_WINDOW_MS && !this.state.reloadInstead) {
+      this.setState({ reloadInstead: true });
+    }
     // A recovery reload is already on its way out of this page. Whatever broke
     // in the meantime — including the TypeError a prevented preload leaves
     // behind (see isRecoveryReloadInFlight) — is a symptom of the stale chunk
@@ -181,7 +200,8 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
       // Q982 (2): a retry scheduled for the broken route must not reload the
       // page the visitor has since moved to.
       if (this.state.recovering) cancelPendingChunkRetry();
-      this.setState({ hasError: false, error: null, recovering: false });
+      this.lastReset = null;
+      this.setState({ hasError: false, error: null, recovering: false, reloadInstead: false });
       return;
     }
     const shownNow = this.state.hasError && !this.state.recovering;
@@ -196,6 +216,12 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
       void hardReloadBypassCache();
       return;
     }
+    // FTU-1606: a second try that crashed again reloads the page for real.
+    if (this.state.reloadInstead) {
+      window.location.reload();
+      return;
+    }
+    this.lastReset = { pathname: this.props.pathname, at: Date.now() };
     this.setState({ hasError: false, error: null });
   };
 
@@ -214,7 +240,7 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
     // Confirmed offline only: navigator.onLine=false alone is a hint (connectivity.ts).
     const offline = isConfirmedOffline();
 
-    return (
+    const card = (
       <div role="alert" className="min-h-[60vh] flex flex-col items-center justify-center gap-5 p-8 text-center">
         {/* FTU-1134: the same 88px frosted bubble as ErrorState / EmptyState, so every "something broke" card looks alike. */}
         <div
@@ -245,7 +271,7 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
               letterSpacing: "-0.015em",
             }}
           >
-            {offline ? wl("crash.offlineTitle", "You're offline.") : wl("core.routeErr.title", "We couldn’t load this page.")}
+            {offline ? wl("crash.offlineTitle", "You’re offline.") : wl("core.routeErr.title", "We couldn’t load this page.")}
           </h1>
           <p
             className="font-sans leading-relaxed text-ds-15"
@@ -271,15 +297,39 @@ class RouteErrorBoundaryInner extends React.Component<InnerProps, InnerState> {
             disabled={offline}
           >
             <RefreshCw className="h-4 w-4 mr-2" />
-            {wl("crash.tryAgain", "Try again")}
+            {this.state.reloadInstead ? wl("core.reloadPage", "Reload page") : wl("crash.tryAgain", "Try again")}
           </BarkPillButton>
         </div>
+        {/* FTU-1606: a way to a person when the buttons don't help (Support's report form keeps the screen). */}
+        <Button type="button" variant="link" size="sm" data-route-error-report="" className="text-ds-13" onClick={this.props.onReport}>
+          {wl("core.stillStuck", "Still stuck? Tell us what happened")}
+        </Button>
         {offline && (
           <p data-route-error-waiting className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {wl("core.waitingForConnection", "Waiting for a connection…")}
           </p>
         )}
       </div>
+    );
+    if (!this.props.guest) return card;
+    // FTU-1608 / FTU-1124: signed in, the rail, top bar and dock stay up around this card. Signed out they lived inside
+    // the page that crashed, so the card sat on a blank page with no sign of which site this is. A static bar with the
+    // mark and the name, linking home (no lazy imports: this file is on the boot path, and a static bar cannot crash
+    // the way a re-drawn PublicLayout could).
+    return (
+      <>
+        <div
+          data-route-error-guest-bar=""
+          className="flex items-center px-4"
+          style={{ height: "calc(var(--public-nav-h) + var(--safe-area-top, 0px))", paddingTop: "var(--safe-area-top, 0px)" }}
+        >
+          <a href="/" className="inline-flex min-h-11 items-center gap-2 font-sans font-semibold text-ds-17" style={{ color: "hsl(var(--ink-deep))" }}>
+            <img src="/helpr-logo-transparent-192.png" alt="" width={28} height={28} className="h-7 w-7" />
+            Louisiana Helpr
+          </a>
+        </div>
+        {card}
+      </>
     );
   }
 }
@@ -291,10 +341,18 @@ interface RouteErrorBoundaryProps {
 const RouteErrorBoundary = ({ children }: RouteErrorBoundaryProps) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const signedIn = useStoredSessionHint();
+  useLanguage(); // the Reload / Still stuck words follow the member's language
+  // FTU-1607: a member's home is /home (no hop through MarketingRedirect). When home itself crashed, navigating to the
+  // same path changes nothing (the error only clears on a new pathname), so load it fresh.
+  const target = signedIn ? "/home" : "/";
+  const onGoHome = () => (location.pathname !== target ? navigate(target) : signedIn ? window.location.assign("/home") : window.location.assign("/"));
   return (
     <RouteErrorBoundaryInner
       pathname={location.pathname}
-      onGoHome={() => navigate("/")}
+      onGoHome={onGoHome}
+      onReport={() => navigate("/support?topic=report")}
+      guest={!signedIn}
     >
       {children}
     </RouteErrorBoundaryInner>

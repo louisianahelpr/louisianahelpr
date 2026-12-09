@@ -1009,4 +1009,6 @@ export const es: Record<MsgKey, string> = {
   "jobs.cap.posted": "Trabajos que publicó",
   "jobs.cap.working": "Trabajos a los que aplicó o que está haciendo",
   "inbox.unreadNotifs": "{name}, {n} notificaciones sin leer",
+  // FTU-0292.
+  "postJob.finishLine": "Aquí está la publicación que empezó. Revísela, vuelva a agregar sus fotos si tenía, y luego siga al pago.",
 };

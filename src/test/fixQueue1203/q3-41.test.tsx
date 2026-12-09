@@ -12,6 +12,8 @@
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (opts.emails) out.push("emails"); |
  * @mutate src/pages/home/homeDashboard/emailsOptIn.ts | .update({ marketing_consent: true }) | .update({})
  * @mutate src/pages/home/HomeDashboard.tsx | emailsOff={!!profile && profile.marketing_consent !== true} |
+ * @mutate src/pages/home/homeDashboard/emailsOptIn.ts | export const EMAILS_ON_PATCH = { email_promotions: true, email_enabled: true } as const; | export const EMAILS_ON_PATCH = {} as const;
+ * @mutate src/pages/home/homeDashboard/emailsOptIn.ts |   if (!prefs.data \|\| prefs.data.length === 0) throw new Error("emails_opt_in_prefs_not_saved"); |
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |     setApplyMessage(saved \|\| template \|\| ""); |     if (!applyMessage) setApplyMessage(saved \|\| template \|\| "");
  *
  * FTU-0107: Get started offers "Email me jobs and items near me" to a member who never opted in (Apple/Google sign-ups
@@ -47,6 +49,7 @@ const db = vi.hoisted(() => ({
   writes: [] as Array<{ table: string; op: string; value: unknown }>,
   legalRows: [] as Array<{ terms_version: string; privacy_version: string }>,
   profileUpdateRows: [{ user_id: "u1" }] as unknown[],
+  prefsUpsertRows: [{ user_id: "u1" }] as unknown[],
 }));
 vi.mock("@/integrations/supabase/client", () => {
   const chain = (table: string): Record<string, unknown> => {
@@ -55,10 +58,15 @@ vi.mock("@/integrations/supabase/client", () => {
     for (const k of ["eq", "neq", "in", "order", "limit", "or", "is", "not"]) c[k] = () => c;
     c.select = () => c;
     c.update = (value: unknown) => { op = "update"; db.writes.push({ table, op, value }); return c; };
+    c.upsert = (value: unknown) => { op = "upsert"; db.writes.push({ table, op, value }); return c; };
     c.insert = (value: unknown) => { op = "insert"; db.writes.push({ table, op, value }); return Promise.resolve({ data: null, error: null }); };
     c.maybeSingle = () => Promise.resolve({ data: table === "legal_acceptances" ? db.legalRows[0] ?? null : null, error: null });
     c.then = (ok: (v: unknown) => unknown) =>
-      Promise.resolve(op === "update" ? { data: db.profileUpdateRows, error: null } : { data: [], count: 0, error: null, status: 200 }).then(ok);
+      Promise.resolve(
+        op === "update" ? { data: db.profileUpdateRows, error: null }
+        : op === "upsert" ? { data: db.prefsUpsertRows, error: null }
+        : { data: [], count: 0, error: null, status: 200 },
+      ).then(ok);
     return c;
   };
   return { supabase: { from: (t: string) => chain(t), rpc: () => Promise.resolve({ data: [], error: null }) } };
@@ -210,6 +218,12 @@ describe("Q3-41 email opt-in on Get started", () => {
     await act(async () => { fireEvent.click(row); });
     await waitFor(() => expect(card.querySelector('[data-checklist-step="emails"]')!.hasAttribute("data-done")).toBe(true));
     expect(db.writes).toContainEqual({ table: "profiles", op: "update", value: { marketing_consent: true } });
+    // Q3-41 review: the claims skip email_promotions false / email_enabled false, so the tap turns both on.
+    expect(db.writes).toContainEqual({
+      table: "notification_preferences",
+      op: "upsert",
+      value: { user_id: "u1", email_promotions: true, email_enabled: true },
+    });
     // The opt-in is recorded with the member's OWN accepted versions, never the latest ones.
     expect(db.writes).toContainEqual({
       table: "legal_acceptances",
@@ -233,7 +247,34 @@ describe("Q3-41 email opt-in on Get started", () => {
     db.legalRows = [];
     db.writes = [];
     await optInToEmails("u1");
-    expect(db.writes.map((w) => w.table)).toEqual(["profiles"]);
+    expect(db.writes.map((w) => w.table)).toEqual(["notification_preferences", "profiles"]);
+  });
+
+  it("FTU-0107: a member an unsubscribe link turned off (email_promotions false) is really turned back on by the tap", async () => {
+    // An unsubscribe link sets marketing_consent AND email_promotions false, so Home still shows the row
+    // (marketing_consent is not true). The tap must write Promotions and the Email master on, or
+    // "You're on the list" would be false: the welcome and come-back claims skip an explicit false.
+    db.writes = [];
+    db.legalRows = [];
+    await optInToEmails("u1");
+    const prefs = db.writes.find((w) => w.table === "notification_preferences");
+    expect(prefs, "the preferences write happens").toEqual({
+      table: "notification_preferences",
+      op: "upsert",
+      value: { user_id: "u1", email_promotions: true, email_enabled: true },
+    });
+    // The preferences row refused (zero rows): an error, not a tick, and the profile is not touched.
+    db.writes = [];
+    db.prefsUpsertRows = [];
+    await expect(optInToEmails("u1")).rejects.toThrow("emails_opt_in_prefs_not_saved");
+    expect(db.writes.map((w) => w.table)).toEqual(["notification_preferences"]);
+    db.prefsUpsertRows = [{ user_id: "u1" }];
+    // The proof that both claims now read Promotions on as consent, with the explicit-off guards kept.
+    for (const f of ["20261209141741_welcome_claim_promotions_on_is_consent.sql", "20261209141742_come_back_claim_promotions_on_is_consent.sql"]) {
+      const sql = code(`supabase/migrations/${f}`);
+      expect(sql, f).toMatch(/AND \(p\.marketing_consent IS TRUE\s+OR EXISTS \(SELECT 1 FROM public\.notification_preferences np_on\s+WHERE np_on\.user_id = p\.user_id AND np_on\.email_promotions IS TRUE\)\)/);
+      expect(sql, f).toContain("AND (np.email_promotions IS FALSE OR np.email_enabled IS FALSE))");
+    }
   });
 });
 

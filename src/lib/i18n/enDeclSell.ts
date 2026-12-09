@@ -615,6 +615,8 @@ export const enDeclSell = {
   "dsl.strike.many": "You have {n} strikes.",
   "dsl.strike.opensOn": "Declutter opens again for you on {date}, when you're back under 3 strikes. Each strike goes away 1 year after you got it.",
   "dsl.strike.pausedUnder3": "Declutter is paused for you until you're back under 3 strikes. Each strike goes away 1 year after you got it.",
+  "dho.addPickupPhoto": "Add a pickup photo (optional)",
+  "dho.porchOutBuyerCap": "This photo shows where it is. Something wrong? Report it before you tap I got it.",
 } as const;
 
 addEnglish(enDeclSell);

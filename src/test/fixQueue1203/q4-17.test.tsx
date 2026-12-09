@@ -63,6 +63,8 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchMyCart: async () => [], // DEC-051 (Q4-44): the header price reads the viewer's hold on a reserved item
   fetchItemDropState: async () => null,
   fetchManageState: async () => null,
+  // ItemTotalPickupNote (Q3-18 V-211) reads the ways on the same key ItemPickupBlock does; that block is stubbed here.
+  fetchItemHandovers: async () => ["porch"],
   fetchMyItemReview: async () => null,
   fetchMySales: async () => st.sales,
   fetchGuestSellerCard: async () => st.guestCard,

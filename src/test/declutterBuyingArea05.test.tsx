@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterCheckoutSummary.tsx | <Line data="service-fee" label={t("dbuy.sum.serviceFee")} value | <Line data="service-fee" label="Service fee" value
  * @mutate src/components/declutter/CheckoutPickupTime.tsx | {porch \|\| !meetup ? t("dbuy.time.whenPickUp") : t("dbuy.time.whenMeet")} | {"When you'll pick it up"}
  * @mutate src/components/declutter/OrderSteps.tsx | <StepTracker steps={steps.map((w) => t(`dbuy.step.${w}` as MsgKey))} at={at} /> | <StepTracker steps={steps} at={at} />
- * @mutate src/components/declutter/BuyingOrders.tsx | {open ? t("dbuy.order.hideDetails") : t("dbuy.order.details")} | {open ? "Hide details" : "Details"}
+ * @mutate src/components/declutter/BuyingOrders.tsx | {open ? t("dbuy.order.hideDetails") : t(PICKUP_KINDS.includes(view.facts.handover) ? "dbuy.order.pickupDetails" : "dbuy.order.orderDetails")} | {open ? "Hide details" : "Pickup details"}
  * @mutate src/components/declutter/BuyingOrders.tsx |               {actionWords(action)} |               {action}
  * @mutate src/components/declutter/BuyingOrders.tsx |       return at === 0 ? you(t("dbuy.act.pickPorch"), by) |       return at === 0 ? you("Pick a pickup time", by)
  * @mutate src/components/declutter/DeclutterReserveSheet.tsx |   const by = noEndDot(orderWhen(checkoutBy)); // F367 |   const by = orderWhen(checkoutBy); // F367
@@ -92,7 +92,7 @@ describe("Area 05 #1: checkout and order cards in Spanish", () => {
     expect(container.querySelector('[aria-label="Step 2 of 4: Hora reservada"]')).not.toBeNull();
     cleanup();
     render(<BuyerOrderHead view={view({ next: buyerNextStep(facts, null) })} open={false} onOpen={() => {}} onClose={() => {}} />);
-    expect(screen.getByRole("button", { name: "Detalles" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Detalles de la recogida" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reserve una hora de recogida" })).toBeTruthy();
     expect(buyerNextStep({ ...facts, handover: "porch" }, null).text).toBe("Elija una hora de recogida");
   });

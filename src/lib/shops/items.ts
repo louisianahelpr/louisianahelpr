@@ -156,7 +156,9 @@ export const HOME_KITCHEN_CARD_LINE = "Home kitchen";
 
 interface ShopItemPhoto {
   id: string;
-  storage_path: string;
+  /** SHO-047 (20261209084126): the owner's own read only (a path starts with the owner's user id). Anyone else shows
+   * the photo by id through the shop-photo function (shopItemSrc). */
+  storage_path?: string;
   position: number;
 }
 

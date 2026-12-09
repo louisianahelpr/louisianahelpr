@@ -17,6 +17,7 @@
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
+import { readdirSync } from "@/test/helpers/trackedFiles";
 import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -79,7 +80,11 @@ describe("SHO-353: any service can be done at the buyer's place, and the address
     for (const fn of ["shops_set_item_at_buyer", "shop_order_line_snapshot_tax_kind", "shops_shop_items"]) {
       expect(body(fn), fn).not.toContain("fabric_cleaning'");
     }
-    const sql = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261207114756_shops_service_at_buyer_every_service.sql"), "utf8"));
+    // The CHECK's DDL, wherever it lives (SHO-047's 20261209084126 restated shops_shop_items after it).
+    const migDir = resolve(ROOT, "supabase/migrations");
+    const sql = readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort()
+      .map((f) => blankSqlComments(readFileSync(resolve(migDir, f), "utf8")))
+      .filter((t) => t.includes("shop_order_lines_at_buyer_service")).join("\n");
     expect(sql).toMatch(/DROP CONSTRAINT IF EXISTS shop_order_lines_at_buyer_fabric;/);
     expect(sql).toMatch(/ADD CONSTRAINT shop_order_lines_at_buyer_service\s+CHECK \(NOT at_buyer OR kind = 'service'\);/);
     expect(SHOPS_ERROR_COPY.at_buyer_not_allowed).toBe("Only a service can be done at the buyer's place.");

@@ -414,6 +414,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     feature_disabled: SC.feature_disabled,
     not_authenticated: SC.not_authenticated,
   },
+  // SHO-047 (20261209084126): raises nothing (NULL when signed out or with no open shop).
+  shops_own_open_shop_id: {},
   shops_remove_photo: {
     account_restricted: SC.account_restricted,
     feature_disabled: SC.feature_disabled,

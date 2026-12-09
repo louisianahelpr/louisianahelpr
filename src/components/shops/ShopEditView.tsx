@@ -238,6 +238,7 @@ export default function ShopEditView() {
     const area = form.areaLabel.trim();
     const saved = myId.data ? shop.data : undefined;
     if (saved && area === saved.area_label.trim() && form.storefront === saved.storefront
+      && typeof saved.pin_lat === "number" && typeof saved.pin_lng === "number"
       && Number.isFinite(saved.pin_lat) && Number.isFinite(saved.pin_lng)) {
       return { lat: saved.pin_lat, lng: saved.pin_lng };
     }

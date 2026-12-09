@@ -8,6 +8,7 @@
 import { Button } from "@/components/ui/button";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { shopPhotoUrl, type ShopPhotoKind } from "@/lib/shops/api";
+import { shopPhotoProxyUrl } from "@/lib/shops/photoProxy";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopEdit";
 
@@ -32,7 +33,7 @@ function PhotoPicker({ label, kind, onPick, busy }: { label: string; kind: ShopP
 }
 
 export default function ShopEditPhotos({ photos, busy: working, lockedNote = null, removeLocked = false, onAdd, onRemove }: {
-  photos: { id: string; kind: ShopPhotoKind; storage_path: string }[];
+  photos: { id: string; kind: ShopPhotoKind; storage_path?: string }[];
   busy: boolean;
   lockedNote?: string | null;
   removeLocked?: boolean;
@@ -54,7 +55,7 @@ export default function ShopEditPhotos({ photos, busy: working, lockedNote = nul
         <ul className="grid grid-cols-3 gap-2">
           {photos.map((p) => (
             <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
-              <img src={shopPhotoUrl(p.storage_path)} alt="" className="h-full w-full object-cover" />
+              <img src={p.storage_path ? shopPhotoUrl(p.storage_path) : shopPhotoProxyUrl(p.id, "shop", 320)} alt="" className="h-full w-full object-cover" />
               <span className="absolute left-1 top-1 rounded bg-background/90 px-1.5 text-ds-11">
                 {p.kind === "logo" ? t("sed.logo") : p.kind === "cover" ? t("sed.cover") : t("sed.photo")}
               </span>

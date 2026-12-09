@@ -7,6 +7,7 @@ import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { itemPhotoUrl, type ShopItem } from "@/lib/shops/items";
+import { shopPhotoProxyUrl } from "@/lib/shops/photoProxy";
 
 export default function ShopItemPhotosSection({ photos, draft, busy, suggesting, onSuggest, onAdd, onRemove }: {
   photos: ShopItem["photos"];
@@ -51,7 +52,7 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
         <ul className="grid grid-cols-3 gap-2">
           {photos.map((p, i) => (
             <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
-              <img src={itemPhotoUrl(p.storage_path)} alt="" className="h-full w-full object-cover" />
+              <img src={p.storage_path ? itemPhotoUrl(p.storage_path) : shopPhotoProxyUrl(p.id, "item", 320)} alt="" className="h-full w-full object-cover" />
               <Button
                 type="button"
                 size="sm"

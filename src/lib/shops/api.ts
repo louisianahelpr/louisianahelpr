@@ -52,13 +52,16 @@ export type ShopPhotoKind = "logo" | "cover" | "gallery";
 interface ShopPhoto {
   id: string;
   kind: ShopPhotoKind;
-  storage_path: string;
+  /** SHO-047 (20261209084126): the owner's own read only (a path starts with the owner's user id). Anyone else shows
+   * the photo by id through the shop-photo function (publicPhotoUrl). */
+  storage_path?: string;
   position: number;
 }
 
 export interface ShopPage {
   id: string;
-  owner_id: string;
+  /** SHO-047 (20261209084126): the owner's own read only; null to anyone else. */
+  owner_id?: string | null;
   name: string;
   about: string;
   category: string;
@@ -67,8 +70,9 @@ export interface ShopPage {
   parishes_served: string[];
   area_label: string;
   storefront: boolean;
-  pin_lat: number;
-  pin_lng: number;
+  /** SHO-047 (20261209084126): the exact pin, the owner's own read only; null to anyone else. */
+  pin_lat?: number | null;
+  pin_lng?: number | null;
   offers_selling: boolean;
   offers_quotes: boolean;
   /** SHO-322 (20261203154755): buyers can ask for a custom order (switch on, a pickup address and an open day).
@@ -109,7 +113,12 @@ export interface ShopCard {
   rating: number | null;
   review_count: number;
   badges: ShopBadges;
+  /** SHO-047 (20261209084126): logo_path and cover_path come only on the member's own shop (a path starts with the
+   * owner's user id); every card gets logo_id and cover_id, shown through the shop-photo function. The ids are missing
+   * from an older server. */
   logo_path: string | null;
+  logo_id?: string | null;
+  cover_id?: string | null;
   /** SHO-011 (20261207124247): the card's cover, hours, category name and group come with the row, in one read. Missing
    * from an older server: the card then shows no cover and no hours. */
   cover_path?: string | null;
@@ -189,6 +198,13 @@ export async function fetchMyShopId(): Promise<string | null> {
  * still finish its open orders (ShopsGate allowOpenOrders, ShopDashboardView).
  */
 export async function fetchOwnShopIdWhilePaused(userId: string): Promise<string | null> {
+  // SHO-047 (20261209084126): members can no longer select or filter on shops.owner_id, so this asks
+  // shops_own_open_shop_id (the caller's own open shop, no Shops switch check). The REST read below is only for a
+  // database that does not have it yet (PGRST202), where it still works.
+  const res = await supabase.rpc("shops_own_open_shop_id");
+  if (!isMissingRpcNamed(res.error, "shops_own_open_shop_id")) {
+    return (rpcData(res, (e) => rpcErrorMessage("shops_own_open_shop_id", e)) as string | null) ?? null;
+  }
   // SHO-036: a closed shop (soft close, 20261207103734) is no shop.
   const row = unwrap(await supabase.from("shops").select("id").eq("owner_id", userId).is("closed_at", null).maybeSingle());
   return (row as { id?: string } | null)?.id ?? null;

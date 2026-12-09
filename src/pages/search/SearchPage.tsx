@@ -41,6 +41,7 @@ import { SearchStart } from "./SearchStart";
 import { pushRecentSearch } from "@/lib/searchHistory";
 import { SHOP_HITS_MAX, useShopHits } from "./useShopHits";
 import { shopGroupIcon } from "@/lib/shops/categoryIcons";
+import { shopPhotoProxyUrl } from "@/lib/shops/photoProxy";
 import { searchJobPrice, type PricedJobHit } from "./searchJobPrice";
 import { helprsHrefFor, useHelprHits } from "./useHelprHits";
 import { HelprThumb, SearchHelprsSeeAll, SearchHireLine } from "./SearchHelprs";
@@ -164,12 +165,18 @@ const GROUP_CARD_CLASS = "rounded-2xl overflow-hidden";
 /** The 44px square that leads every row: an item's cover photo, a job's category icon. The photo is the 160 px square
  * (Q2707 raw tiles: a live seller photo 407,886-573,453 B raw, 5,126-7,184 B as the square, 2026-11-05), the original
  * only if that fails, then the placeholder. */
-function Thumb({ photo, icon, seed }: { photo?: string | null; icon: LucideIcon; seed: string | null }) {
+/** `src` (a ready URL) wins over `photo` (a storage path): SHO-047, another member's shop photo comes by id. */
+function Thumb({ photo, src, icon, seed }: { photo?: string | null; src?: string | null; icon: LucideIcon; seed: string | null }) {
   return (
     <span className={`${THUMB_CLASS} overflow-hidden bg-photo-empty`} aria-hidden>
-      {photo ? <FallbackImg loading="lazy" decoding="async" src={squarePhotoUrl(photoPublicUrl(photo), THUMB_PHOTO_PX) ?? photoPublicUrl(photo)} retrySrc={photoPublicUrl(photo)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt="" className="w-full h-full object-cover" fallback={<PhotoPlaceholder icon={icon} seed={seed} className="w-full h-full" />} /> : <PhotoPlaceholder icon={icon} seed={seed} className="w-full h-full" />}
+      {src ? <FallbackImg loading="lazy" decoding="async" src={src} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt="" className="w-full h-full object-cover" fallback={<PhotoPlaceholder icon={icon} seed={seed} className="w-full h-full" />} /> : photo ? <FallbackImg loading="lazy" decoding="async" src={squarePhotoUrl(photoPublicUrl(photo), THUMB_PHOTO_PX) ?? photoPublicUrl(photo)} retrySrc={photoPublicUrl(photo)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt="" className="w-full h-full object-cover" fallback={<PhotoPlaceholder icon={icon} seed={seed} className="w-full h-full" />} /> : <PhotoPlaceholder icon={icon} seed={seed} className="w-full h-full" />}
     </span>
   );
+}
+
+/** SHO-047 (20261209084126): another member's shop logo or cover, by id through the shop-photo function, square. */
+function shopThumbSrc(photoId: string | null | undefined): string | null {
+  return photoId ? shopPhotoProxyUrl(photoId, "shop", THUMB_PHOTO_PX, true) : null;
 }
 
 /** Audit 11-21 (P15): a job's square is the Browse card's category tile (JobCardMedia's tint), not a seeded placeholder
@@ -528,7 +535,7 @@ export default function SearchPage() {
         {q && shopsOn && shopCount > 0 && show("shops") && (
           <Group title={t("nav.shops")} count={shopCount} onSeeAll={section === "all" ? () => (shopCount > MAX_ROWS ? navigate(shopsHref) : setSection("shops")) : undefined}>
             {shopHits.data!.slice(0, section === "all" ? PER_SECTION : MAX_ROWS).map((s) => (
-              <Row key={s.id} to={`/shops/${s.id}`} title={s.name} sub={[s.category_label, s.area_label].filter(Boolean).join(" · ") || null} thumb={<Thumb photo={s.logo_path ?? s.cover_path} icon={shopGroupIcon(s.group_slug)} seed={s.group_slug ?? null} />} />
+              <Row key={s.id} to={`/shops/${s.id}`} title={s.name} sub={[s.category_label, s.area_label].filter(Boolean).join(" · ") || null} thumb={<Thumb photo={s.logo_path ?? s.cover_path} src={(s.logo_path ?? s.cover_path) ? null : shopThumbSrc(s.logo_id ?? s.cover_id)} icon={shopGroupIcon(s.group_slug)} seed={s.group_slug ?? null} />} />
             ))}
           </Group>
         )}

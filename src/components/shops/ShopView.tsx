@@ -216,7 +216,7 @@ export default function ShopView() {
                   type="button"
                   variant="outline"
                   className="rounded-full"
-                  onClick={() => void saveShopFlyer({ ...shareable, logoUrl: logo ? shopPhotoUrl(logo.storage_path) : null }).catch((e) => toast.error(shopsErrorMessage(e)))}
+                  onClick={() => void saveShopFlyer({ ...shareable, logoUrl: logo?.storage_path ? shopPhotoUrl(logo.storage_path) : null }).catch((e) => toast.error(shopsErrorMessage(e)))}
                 >
                   <Printer className="mr-1.5 h-4 w-4" aria-hidden />
                   {t("shv.printSign")}

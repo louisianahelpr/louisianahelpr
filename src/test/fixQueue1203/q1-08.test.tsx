@@ -19,7 +19,7 @@
  * @mutate src/components/shops/ShopView.tsx |         {s.mine && <ShopSetupCard shopId={s.id} />}\n | \n
  * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopSetupCard shopId={myId.data} />}\n | \n
  * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
- * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
  * @mutate supabase/migrations/20261204072422_shops_get_shop_takes_orders_via_helper.sql |   SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id); |   SELECT true;
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |   UPDATE public.shops SET closed_at = now(), paused = true, updated_at = now() WHERE id = v_shop.id; |   DELETE FROM public.shops WHERE id = v_shop.id;
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |        AND s.closed_at IS NULL\n       AND NOT (s.is_seed AND |        AND NOT (s.is_seed AND
@@ -33,11 +33,23 @@
  * @mutate supabase/functions/declutter-ai-draft/index.ts |     .is("closed_at", null).maybeSingle(); |     .maybeSingle();
  * @mutate src/components/shops/ShopEditView.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
  * @mutate src/lib/shops/api.ts | .eq("owner_id", userId).is("closed_at", null).maybeSingle() | .eq("owner_id", userId).maybeSingle()
- * @mutate supabase/migrations/20261207124247_shops_browse_returns_card_hours_and_cover.sql |      AND s.closed_at IS NULL\n | \n
- * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql |      AND s.closed_at IS NULL\n | \n
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
  * @mutate src/pages/search/useShopHits.ts | m.browseShops({ lat, lng, query: q }) | m.searchShopsTable({ lat, lng, query: q })
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Custom order request closed", "Su pedido personalizado se cerró"],\n | \n
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["{name} closed its shop, so your custom order request is closed. Nothing was charged.", | ["{name} closed its shop.",
+ * SHO-047 (PGlite: src/test/pglite/shopsOwnerIdOwnerOnly.pglite.mjs, applied 3x; NEW_MIGRATION=skip RED):
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql |     'owner_id', CASE WHEN v_mine THEN v_s.owner_id END, |     'owner_id', v_s.owner_id,
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql |     'pin_lat', CASE WHEN v_mine THEN v_s.pin_lat END, |     'pin_lat', v_s.pin_lat,
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql |                  \|\| CASE WHEN v_mine THEN jsonb_build_object('storage_path', ph.storage_path) ELSE '{}'::jsonb END\n               ORDER BY ph.photo_kind | \|\| jsonb_build_object('storage_path', ph.storage_path)\n               ORDER BY ph.photo_kind
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql | \|\| CASE WHEN v_mine THEN jsonb_build_object('storage_path', ph.storage_path)\n                                                    ELSE | \|\| CASE WHEN true THEN jsonb_build_object('storage_path', ph.storage_path)\n                                                    ELSE
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql |   logo_id uuid,\n  cover_id uuid\n) |   cover_id uuid\n)
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql | REVOKE SELECT (owner_id, pin_lat, pin_lng) ON TABLE public.shops FROM authenticated; | SELECT 1;
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql | REVOKE SELECT (owner_id) ON TABLE public.shop_items FROM authenticated; | SELECT 1;
+ * @mutate supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql |   USING (owner_id = (SELECT auth.uid()));\nDROP POLICY IF EXISTS "shop item photos | USING (true);\nDROP POLICY IF EXISTS "shop item photos
+ * @mutate src/components/shops/ShopBrowseCard.tsx |  : shopPhotoProxyUrl(pic.id, "shop", width, width === height)} |  : undefined}
+ * @mutate src/pages/search/SearchPage.tsx | src={(s.logo_path ?? s.cover_path) ? null : shopThumbSrc(s.logo_id ?? s.cover_id)} | src={null}
+ * @mutate src/lib/shops/api.ts |   if (!isMissingRpcNamed(res.error, "shops_own_open_shop_id")) { |   if (false) {
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -46,10 +58,11 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import type { ShopPage as ShopPageData } from "@/lib/shops/api";
+import type { ShopCard, ShopPage as ShopPageData } from "@/lib/shops/api";
 import type { ShopItem } from "@/lib/shops/items";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
+import { readdirSync } from "../helpers/trackedFiles";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
@@ -76,6 +89,8 @@ vi.mock("@/lib/shops/api", async (orig) => ({
   ...api,
   fetchShopCategories: async () => [{ slug: "bakery", label: "Bakery", group_slug: "food", group_label: "Food" }],
   shopPhotoUrl: (p: string) => `https://cdn/${p}`,
+  // SHO-047: a stored card photo on the storage origin (the real one needs the storage client).
+  shopCardPhotoUrl: (p: string) => `https://unit-test.invalid/storage/v1/render/image/public/job-photos/${p}`,
 }));
 vi.mock("@/lib/shops/orders", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/orders")>()),
@@ -116,6 +131,7 @@ import ShopFaqsEditor from "@/components/shops/ShopFaqsEditor";
 import ShopPickupAddressSection from "@/components/shops/ShopPickupAddressSection";
 import ShopPermitSection from "@/components/shops/ShopPermitSection";
 import ShopSetupCard from "@/components/shops/ShopSetupCard";
+import { ShopBrowseCard } from "@/components/shops/ShopBrowseCard";
 import { UnsavedSectionsProvider } from "@/components/shops/unsavedSections";
 import ShopEditPage from "@/pages/shops/ShopEditPage";
 import ShopPage from "@/pages/shops/ShopPage";
@@ -424,6 +440,91 @@ describe("fix queue 12-03 Q1-08", () => {
     for (const code of ["shop_has_open_orders", "shop_has_unsettled_orders"]) {
       expect((enShopWords as Record<string, string>)[`she.${code}`], code).toBe(SHOPS_ERROR_COPY[code]);
       expect((esShopWords as Record<string, string>)[`she.${code}`], code).toBeTruthy();
+    }
+  });
+
+  it("SHO-047 the newest shop reads give a member no owner id, pin or storage path, and the tables refuse them", () => {
+    const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+    const flat = (fn: string) => blankSqlComments(defs.get(fn)?.stmt ?? "").replace(/\s+/g, " ");
+    const get = flat("shops_get_shop");
+    expect(get.length).toBeGreaterThan(1500);
+    expect(get).toContain("'owner_id', CASE WHEN v_mine THEN v_s.owner_id END");
+    expect(get).toContain("'pin_lat', CASE WHEN v_mine THEN v_s.pin_lat END, 'pin_lng', CASE WHEN v_mine THEN v_s.pin_lng END");
+    expect(get).toContain("'id', ph.id, 'kind', ph.photo_kind, 'position', ph.position) || CASE WHEN v_mine THEN jsonb_build_object('storage_path', ph.storage_path) ELSE '{}'::jsonb END");
+    expect(get).not.toMatch(/'owner_id', v_s\.owner_id|'pin_lat', v_s\.pin_lat|'storage_path', ph\.storage_path, /);
+    const items = flat("shops_shop_items");
+    expect(items).toContain("jsonb_build_object('id', ph.id, 'position', ph.position) || CASE WHEN v_mine THEN jsonb_build_object('storage_path', ph.storage_path) ELSE '{}'::jsonb END");
+    const browse = flat("shops_browse");
+    expect(browse).toContain("logo_id uuid, cover_id uuid )");
+    expect(browse.match(/CASE WHEN s\.owner_id = v_uid THEN \(SELECT ph\.storage_path FROM public\.shop_photos ph/g)).toHaveLength(2);
+    expect(browse).not.toMatch(/, \(SELECT ph\.storage_path FROM public\.shop_photos ph WHERE ph\.shop_id = s\.id AND ph\.photo_kind = 'logo'/);
+    const sql = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261209084126_shops_owner_id_to_owner_only.sql"), "utf8")).replace(/\s+/g, " ");
+    expect(sql).toContain("REVOKE SELECT (owner_id, pin_lat, pin_lng) ON TABLE public.shops FROM authenticated;");
+    expect(sql).toContain("REVOKE SELECT (owner_id) ON TABLE public.shop_items FROM authenticated;");
+    expect(sql).toContain("DROP POLICY IF EXISTS \"shop photos: readable with their shop\" ON public.shop_photos;");
+    expect(sql).toContain("CREATE POLICY \"shop photos: the owner reads their own\" ON public.shop_photos FOR SELECT TO authenticated USING (owner_id = (SELECT auth.uid()));");
+    expect(sql).toContain("DROP POLICY IF EXISTS \"shop item photos: readable with their item\" ON public.shop_item_photos;");
+    expect(sql).toContain("CREATE POLICY \"shop item photos: the owner reads their own\" ON public.shop_item_photos FOR SELECT TO authenticated USING (owner_id = (SELECT auth.uid()));");
+    // No later migration grants them back or re-opens the photo rows.
+    const later = readdirSync(resolve(ROOT, "supabase/migrations")).filter((f) => f > "20261209084126_shops_owner_id_to_owner_only.sql");
+    for (const f of later) {
+      const t = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations", f), "utf8"));
+      expect(t, f).not.toMatch(/GRANT SELECT[^;]*\b(owner_id|pin_lat)\b[^;]*ON (TABLE )?public\.(shops|shop_items)\b/);
+      expect(t, f).not.toMatch(/GRANT SELECT ON (TABLE )?public\.(shops|shop_items)\b/);
+      expect(t, f).not.toMatch(/CREATE POLICY[^;]*ON public\.shop_(item_)?photos[^;]*FOR SELECT/);
+    }
+  });
+
+  it("SHO-047 a Browse card for another member's shop draws its logo and cover by id through shop-photo, never a path", () => {
+    const card = (over: Partial<ShopCard>): ShopCard => ({
+      id: "s9", name: "Bayou Bakes", category: "bakery", area_label: "Broussard", pin_lat: 30.15, pin_lng: -91.96, paused: false,
+      miles: 2, rating: null, review_count: 0, badges: {} as ShopCard["badges"], logo_path: null, cover_path: null, hours: [], ...over,
+    });
+    const { container, unmount } = mount(<ShopBrowseCard shop={card({ logo_id: "logo-1", cover_id: "cover-1" })} category="Bakery" group="food" />);
+    const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src") ?? "");
+    expect(srcs.length).toBe(3);
+    expect(srcs.filter((s) => s.includes("/functions/v1/shop-photo?id=cover-1&kind=shop&w=640"))).toHaveLength(1);
+    expect(srcs.filter((s) => s.includes("/functions/v1/shop-photo?id=logo-1&kind=shop&w=112&sq=1"))).toHaveLength(2);
+    unmount();
+    // The member's own shop still draws its stored photos (the owner's read carries the path).
+    const own = mount(<ShopBrowseCard shop={card({ logo_path: "u1/shops/l.jpg", cover_path: "u1/shops/c.jpg", logo_id: "logo-1", cover_id: "cover-1" })} category="Bakery" group="food" />);
+    const ownSrcs = [...own.container.querySelectorAll("img")].map((i) => i.getAttribute("src") ?? "");
+    expect(ownSrcs.length).toBe(3);
+    expect(ownSrcs.every((s) => s.includes("/storage/v1/") && !s.includes("shop-photo"))).toBe(true);
+  });
+
+  it("SHO-047 search's shop thumbnail draws another member's shop by id through shop-photo", () => {
+    const search = readFileSync(resolve(ROOT, "src/pages/search/SearchPage.tsx"), "utf8");
+    expect(search).toContain("src={(s.logo_path ?? s.cover_path) ? null : shopThumbSrc(s.logo_id ?? s.cover_id)}");
+    expect(search).toContain('return photoId ? shopPhotoProxyUrl(photoId, "shop", THUMB_PHOTO_PX, true) : null;');
+  });
+
+  it("SHO-047 a member's shop page and item photos draw by id when the read carries no path", async () => {
+    api.fetchShop.mockResolvedValue(page({
+      mine: false, owner_id: null, pin_lat: null, pin_lng: null,
+      photos: [{ id: "cover-1", kind: "cover", position: 0 }, { id: "logo-1", kind: "logo", position: 0 }],
+    }));
+    const { container } = mount(null, "/shops/s1");
+    await screen.findByTestId("shop-hero-name");
+    await waitFor(() => expect(container.querySelectorAll("img").length).toBeGreaterThan(1));
+    const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src") ?? "");
+    expect(srcs.some((s) => s.includes("shop-photo?id=cover-1&kind=shop"))).toBe(true);
+    expect(srcs.some((s) => s.includes("shop-photo?id=logo-1&kind=shop"))).toBe(true);
+    expect(srcs.some((s) => s.includes("undefined"))).toBe(false);
+  });
+
+  it("SHO-047 the owner's own shop id (Shops off for them) comes from shops_own_open_shop_id, not a REST filter on owner_id", async () => {
+    const { supabase } = await import("@/integrations/supabase/client");
+    const rpc = vi.fn(async () => ({ data: "s1", error: null }));
+    const from = vi.fn();
+    Object.assign(supabase, { rpc, from });
+    const real = await vi.importActual<typeof import("@/lib/shops/api")>("@/lib/shops/api");
+    try {
+      await expect(real.fetchOwnShopIdWhilePaused("u1")).resolves.toBe("s1");
+      expect(rpc).toHaveBeenCalledWith("shops_own_open_shop_id");
+      expect(from).not.toHaveBeenCalled();
+    } finally {
+      for (const k of ["rpc", "from"]) delete (supabase as unknown as Record<string, unknown>)[k];
     }
   });
 

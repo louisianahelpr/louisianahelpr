@@ -3,8 +3,8 @@
  * SHO-011's database half is src/test/pglite/shopsBrowseSearch.pglite.mjs (CARD_MIGRATION=skip is red); SHO-015's screen
  * is src/pages/search/searchShops.test.tsx; SHO-010's step order is src/test/newMemberHome1114.test.tsx.
  *
- * @mutate src/components/shops/ShopBrowseCard.tsx |       src={shopCardPhotoUrl(path, width, height)} |       src={shopPhotoUrl(path)}
- * @mutate src/components/shops/ShopBrowseCard.tsx |       retrySrc={shopPhotoUrl(path)}\n |
+ * @mutate src/components/shops/ShopBrowseCard.tsx | src={"path" in pic ? shopCardPhotoUrl(pic.path, width, height) : | src={"path" in pic ? shopPhotoUrl(pic.path) :
+ * @mutate src/components/shops/ShopBrowseCard.tsx |       retrySrc={"path" in pic ? shopPhotoUrl(pic.path) : undefined}\n |
  * @mutate src/components/shops/ShopBrowseCard.tsx | openStatus(shop.hours ?? []) | openStatus([])
  * @mutate src/components/shops/ShopsHomeView.tsx |                 category={s.category_label ? shopCategoryWord(s.category, s.category_label) : categoryLabel(categories.data, s.category)} |                 category={categoryLabel(categories.data, s.category)}
  * @mutate src/components/shops/ShopsHomeView.tsx | (!!group && list.length === 0 && categories.isLoading) | categories.isLoading
@@ -101,6 +101,7 @@ import { esPublic } from "@/lib/i18n/esPublic";
 import { esNewMember } from "@/lib/i18n/esNewMember";
 import { esSearch } from "@/lib/i18n/esSearch";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 
 const w = window as unknown as Record<string, unknown>;
 const ROOT = resolve(__dirname, "../../..");
@@ -204,11 +205,14 @@ describe("SHO-011: a Browse card's cover and hours come with its row", () => {
   });
 
   it("SHO-011: the newest shops_browse returns them, behind the same switch, sign-in and visibility", () => {
-    const sql = blankSqlComments(src("supabase/migrations/20261207124247_shops_browse_returns_card_hours_and_cover.sql")).replace(/\s+/g, " ");
-    expect(sql).toContain("logo_path text, cover_path text, hours jsonb, category_label text, group_slug text )");
+    // SHO-047 (20261209084126) restated it with logo_id and cover_id at the end: read the newest definition.
+    const def = effectiveDefs(resolve(ROOT, "supabase/migrations")).get("shops_browse");
+    const sql = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
+    const grants = blankSqlComments(src(`supabase/migrations/${def?.file}`)).replace(/\s+/g, " ");
+    expect(sql).toContain("logo_path text, cover_path text, hours jsonb, category_label text, group_slug text, logo_id uuid, cover_id uuid )");
     expect(sql).toContain("BEGIN PERFORM public.require_feature('shops'); IF v_uid IS NULL THEN");
     expect(sql).toContain("WHERE public.shop_visible_to(s.id, v_uid)");
-    expect(sql).toContain("FROM PUBLIC, anon;");
+    expect(grants).toContain("REVOKE ALL ON FUNCTION public.shops_browse(numeric, numeric, text, text, integer, integer, text) FROM PUBLIC, anon;");
   });
 
   // The entry's head start (src/boot/shopsPrefetch.ts).

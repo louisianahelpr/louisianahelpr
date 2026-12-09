@@ -18,6 +18,7 @@ import type { ShopBadges, ShopHour, ShopPhotoKind } from "./api";
 import type { ShopItem } from "./items";
 import type { ShopLinks } from "./links";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { shopPhotoProxyUrl } from "./photoProxy";
 
 /** Built from this constant, never window.location: a native build's origin is capacitor://localhost. */
 const SHOP_LINK_ORIGIN = "https://www.louisianahelpr.com";
@@ -67,8 +68,7 @@ type PublicShopItem = Omit<ShopItem, "photos"> & { photos: { id: string; positio
  * path (which starts with the owner's user id).
  */
 export function publicPhotoUrl(photoId: string, kind: "shop" | "item", width = 640): string {
-  const base = String(import.meta.env.VITE_SUPABASE_URL ?? "").replace(/\/$/, "");
-  return `${base}/functions/v1/shop-photo?id=${encodeURIComponent(photoId)}&kind=${kind}&w=${width}`;
+  return shopPhotoProxyUrl(photoId, kind, width);
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

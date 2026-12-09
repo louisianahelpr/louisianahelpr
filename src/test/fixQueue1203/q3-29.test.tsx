@@ -188,7 +188,7 @@ describe("Q3-29 Search and Find a Helpr", () => {
     mount("/browse", <Navbar />);
     const link = screen.getByTestId("nav-find-helpr");
     expect(link).toHaveAttribute("href", "/helprs");
-    expect(link.textContent).toBe("Find a Helpr");
+    expect(link.textContent).toBe("Hire local help"); // V-647 (Q3-17): the words say what the directory is for
     expect(link.closest("a")?.className).toMatch(/\bxl:inline-flex\b/);
     const near = readFileSync(join(__dirname, "..", "..", "pages", "home", "homeDashboard", "HelprsNearYou.tsx"), "utf8");
     expect(near).toMatch(/<Link to="\/helprs"[^>]*data-helprs-see-all/);

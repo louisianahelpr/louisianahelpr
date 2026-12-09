@@ -98,7 +98,7 @@ export function CredentialsSummaryCard({
             <span data-credentials-optional="" className="block mb-1">
               {wordInLang("cred.optionalFree", `Optional and free. We usually check it ${CREDENTIAL_REVIEW_WINDOW}.`, { sla: getLang() === "es" ? CREDENTIAL_REVIEW_WINDOW_ES : CREDENTIAL_REVIEW_WINDOW })}
             </span>
-            {wordInLang("cred.whyItMatters", "Some trade jobs, like electrical or plumbing, are open only to licensed pros. A verified license lets you apply to \"Licensed pros only\" jobs. License plus insurance also opens \"Licensed & insured only\" jobs. Insurance alone doesn't open either. Badges last until the expiry date on your document.")}
+            {wordInLang("cred.whyItMatters", "Some trade jobs, like electrical or plumbing, are open only to licensed pros. A verified license lets you apply to \"Licensed pros only\" jobs. License plus insurance also opens \"Licensed & insured only\" jobs. Insurance alone doesn't open either. Each one counts for these jobs until the expiry date on it.")}
           </p>
         </div>
       </div>

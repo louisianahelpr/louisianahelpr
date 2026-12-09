@@ -270,7 +270,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ph.needsHire": "Configurará sus pagos cuando lo contraten o haga su primera venta.",
   "mny.s.cardsKept": "Stripe, nuestra empresa de pagos, guarda las tarjetas con las que paga para su próxima compra. Nunca vemos el número completo. Para quitar una tarjeta guardada,",
   "mny.s.cardsHelp": "escríbanos desde Ayuda",
-  "mny.w.howPaid2": "Cómo le pagan: el pago de un trabajo aprobado aparece en Va a su banco, llega aquí {n} días después de la aprobación y luego va a su banco por sí solo, por lo general en 2 días hábiles.",
+  "mny.w.howPaid2": "Cómo le pagan: el pago de un trabajo aprobado aparece en Va a su banco, llega aquí {n} días después de la aprobación y luego va a su banco por sí solo, por lo general en {bankDays} días hábiles.",
   "mny.taxLead2": "Impuestos:",
   "mny.taxBody2": "Stripe, la empresa que maneja nuestros pagos, le envía un formulario de impuestos 1099-K si gana más del límite del IRS en un año.",
   "mny.taxBody3": "De cualquier forma, el dinero que gana aquí cuenta como ingreso en sus impuestos.",

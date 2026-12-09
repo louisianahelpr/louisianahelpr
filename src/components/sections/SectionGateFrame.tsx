@@ -16,7 +16,8 @@ import { useLanguage } from "@/lib/i18n/language";
  * FTU-0898 (first-time user audit 12-03): no "+ Add a property" / "+ Open a shop" while the switch loads. The gate
  * can't tell yet whether the section is open to this member, and when it's closed the button only reloaded the same
  * "Coming soon" screen. Settled Shops starts the same way (showAdd={known}). V-482: Homes draws its tabs row on the
- * phone too, so the phone gets the tabs bone for Homes (Shops' phone has no tabs row on Browse).
+ * phone too, so the phone gets the tabs bone for Homes. V-438: so does Shops (Browse · Orders · Shop under the bar), so
+ * Shops' phone gets the bone as well and the list doesn't jump down when the switch's answer lands.
  */
 export function SectionGateFrame({ section, label }: { section: SectionKey; label: string }) {
   const { label: sectionLabel } = sectionByKey(section);
@@ -24,8 +25,9 @@ export function SectionGateFrame({ section, label }: { section: SectionKey; labe
   const { t } = useLanguage();
   const title = section === "shops" ? t("nav.shops") : sectionLabel;
   const desktop = useIsWebDesktop();
-  // Phone (owner 11-08, the Vinted header): the bar's search bone; the tabs moved to "My …" under the photo.
-  const tabsBone = desktop || section === "homes";
+  // Phone (owner 11-08, the Vinted header): the bar's search bone. Homes (V-482) and Shops (V-438) draw their tabs
+  // row on a phone too, so their phone frames keep the tabs' place.
+  const tabsBone = desktop || section === "homes" || section === "shops";
   return (
     <SectionScreen section={section} title={title} globalSearch={false} showAdd={false}
       search={desktop ? undefined : <Skeleton className="h-11 w-full rounded-full" aria-hidden />}

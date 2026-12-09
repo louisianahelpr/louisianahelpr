@@ -1,5 +1,5 @@
 /**
- * Fix queue 12-03, packet Q3-14 (gift guides, 25 Days, Holiday Hub): one test per finding, named with its id.
+ * Fix queue 12-03 (2026-12-03), packet Q3-14 (gift guides, 25 Days, Holiday Hub): one test per finding, named with its id.
  *
  * @mutate src/pages/sponsor/SponsorPage.tsx |             <EntrantAbout /> |
  * @mutate src/pages/sponsor/SponsorPage.tsx |           {countdown(Date.now()).phase === "over" ? <EntrantThanks /> : <EntrantHero enterUrl={enterUrl} />} |           <EntrantHero enterUrl={enterUrl} />
@@ -17,7 +17,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { ReactNode } from "react";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import type { SponsorBackend } from "@/lib/sponsor/api";
-import { PRINTABLES, PRINTABLES_WORDS, type OverlayProduct } from "@/content/printables";
+import { PRINTABLES, type OverlayProduct } from "@/content/printables";
+import { PRINTABLES_WORDS } from "@/content/printablesMaker";
 
 vi.mock("@/lib/sponsor/api", async (orig) => {
   const real = await orig<typeof import("@/lib/sponsor/api")>();

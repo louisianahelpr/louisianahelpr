@@ -301,7 +301,7 @@ export const enMoneyPages = {
   "mny.s.cardsKept": "Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To remove a saved card,",
   "mny.s.cardsHelp": "message us from Help",
   // Q3-24 (V-309): the tile names where the money goes.
-  "mny.w.howPaid2": "How you get paid: approved job pay shows in Heading to your bank, comes here {n} days after approval, then goes to your bank on its own, usually within 2 business days.",
+  "mny.w.howPaid2": "How you get paid: approved job pay shows in Heading to your bank, comes here {n} days after approval, then goes to your bank on its own, usually within {bankDays} business days.",
   // Q3-24 (V-311): the tax note in two plain lines.
   "mny.taxLead2": "Taxes:",
   "mny.taxBody2": "Stripe, the company that handles our payments, sends you a 1099-K tax form if you earn over the IRS limit in a year.",

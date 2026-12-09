@@ -6,7 +6,7 @@
  * @mutate src/pages/post-job/EntryChoice.tsx |         {t("postJob.howItWorks")} |         {null}
  * @mutate src/pages/post-job/EntryChoice.tsx |         {form.isGuest ? ` ${t("postJob.guestNote")}` : ""} |         {""}
  * @mutate src/components/postjob/PostJobStepHeader.tsx |               {t(`postJob.rail.${s.key}`)} |               {null}
- * @mutate supabase/migrations/20261207143951_checkout_nudge_skips_reposted_job.sql |       AND newer.payment_status IN ('held', 'escrow', 'payout_pending', 'released') |       AND newer.payment_status IN ('nope')
+ * @mutate supabase/migrations/20261207143951_checkout_nudge_skips_reposted_job.sql |       AND newer.payment_status IN ('escrow', 'payout_pending', 'released', 'held') |       AND newer.payment_status IN ('nope')
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | detail="Date, time, category or details" | detail="Budget, date, category or detail"
  * @mutate src/pages/posts/EditJobDialog.tsx | {job.payment_status === "held" ? | {false ?
  * @mutate src/pages/posts/postedJobCard/posterDisputeControls.ts |     ? "Tap Close and release if it's settled, or Ask support to decide. If nobody | ? "Resolve & pay to close this out, or escalate to an admin. If nobody
@@ -139,7 +139,7 @@ describe("Q3-12", () => {
     expect(block).toMatch(/newer\.customer_id = this_job\.customer_id/);
     expect(block).toMatch(/newer\.created_at > this_job\.created_at/);
     expect(block).toMatch(/newer\.created_at <= this_job\.created_at \+ INTERVAL '24 hours'/);
-    expect(block).toMatch(/newer\.payment_status IN \('held', 'escrow', 'payout_pending', 'released'\)/);
+    expect(block).toMatch(/newer\.payment_status IN \('escrow', 'payout_pending', 'released', 'held'\)/);
     expect(block).toMatch(/lower\(btrim\(newer\.title\)\) = lower\(btrim\(this_job\.title\)\) OR newer\.category = this_job\.category/);
     expect(block).toMatch(/FOR SHARE OF newer;\s*IF FOUND THEN\s*RETURN 'not_nudgeable'/);
     // The proof exists and reads this migration.

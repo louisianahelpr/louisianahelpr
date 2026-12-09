@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { publicPageQuery } from "@/components/profile/YourPageLink";
+import { publicPageQuery } from "@/components/profile/publicPageQuery";
 import { fetchSmsConsent, smsConsentQueryKey } from "@/lib/smsConsentQuery";
 import type { Tab } from "./types";
 

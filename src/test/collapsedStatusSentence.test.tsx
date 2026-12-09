@@ -336,6 +336,11 @@ const POSTER_FIXTURES: Record<
     job: job({ status: "completed", helper_id: HELPER, payment_status: "payout_pending" }),
     completion: { tipped: true, reviewed: true },
   },
+  /* JOB-457: the Helpr says a Helpr Guarantee fix is done; the poster's answer-by is still ahead. */
+  guarantee_check: {
+    job: job({ status: "completed", helper_id: HELPER, payment_status: "payout_pending",
+      open_guarantee: { job_id: "job-1", status: "fixed", helpr_answer_by: ago(30), poster_answer_by: ago(-30), fix_date: YESTERDAY } }),
+  },
   /* Q757(2): a full refund closed the payout to 'refunded'. Loose ends open
      on purpose: the refund line wins over them. */
   done_refunded: {
@@ -473,6 +478,11 @@ const HELPER_FIXTURES: Record<HelperWait, AppliedApp> = {
   /* Q757(2): the helper's half of done_refunded. */
   done_refunded: makeApp({}, { status: "completed", helper_id: HELPER, payment_status: "refunded" }),
   done_paid: makeApp({}, { status: "completed", helper_id: HELPER, payment_status: "released" }),
+  /* JOB-457: a Helpr Guarantee request waits on the Helpr's answer, then on the fix they picked a day for. */
+  guarantee_answer: makeApp({}, { status: "completed", helper_id: HELPER, payment_status: "payout_pending",
+    open_guarantee: { job_id: "job-1", status: "awaiting_helpr", helpr_answer_by: ago(-20), poster_answer_by: null, fix_date: null } }),
+  guarantee_fix: makeApp({}, { status: "completed", helper_id: HELPER, payment_status: "payout_pending",
+    open_guarantee: { job_id: "job-1", status: "fix_scheduled", helpr_answer_by: ago(10), poster_answer_by: null, fix_date: "2026-12-30" } }),
 };
 
 /* The `job_tracking.status` each tracking-dependent fixture's card holds.

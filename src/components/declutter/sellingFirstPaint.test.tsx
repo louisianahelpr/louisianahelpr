@@ -113,7 +113,7 @@ describe("VERIFY 11-20: Selling's new sheets and first paint", () => {
     expect(document.querySelectorAll("[data-selling-todo]").length).toBe(0);
     await act(async () => { gate.state.release({ back_on: "2026-11-30" }); });
     await waitFor(() => expect(document.querySelectorAll("[data-selling-todo]").length).toBe(1));
-    expect(screen.getByText("Hand over 3 sales")).toBeTruthy();
+    expect(screen.getByText("Hand over 3 items")).toBeTruthy();
     expect(document.querySelector("[data-selling-todo='savers']")).toBeNull();
     gate.state.held = false;
   });

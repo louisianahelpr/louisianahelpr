@@ -32,6 +32,9 @@ import { useReplySpeed } from "@/lib/trustLine";
 import type { Database } from "@/integrations/supabase/types";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useMyPageHidden } from "@/components/profile/useMyPageHidden";
+import "@/lib/i18n/enYourPage";
+import { useLanguage } from "@/lib/i18n/language";
 import { useUnblock } from "./useUnblock";
 import { avatarInitials } from "@/lib/avatarImage";
 
@@ -44,7 +47,7 @@ const UserProfile = () => {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user: currentAuthUser } = useCurrentUser();
+  const { user: currentAuthUser, profile: myProfile } = useCurrentUser();
   const currentUserId = currentAuthUser?.id ?? null;
 
   // Q367 (owner, 2026-09-24): the profile of someone YOU blocked shows "You
@@ -113,6 +116,10 @@ const UserProfile = () => {
   // PageHeader (eyebrow/title/meta) as the loaded state — both only
   // depend on the route param + current user, not the fetched profile.
   const isOwnProfile = currentUserId === userId;
+  // V-007 (Q3-04): your own page while /u hides it is "Your profile", with no Share.
+  const pageHidden = useMyPageHidden(isOwnProfile ? myProfile?.handle : null);
+  const { t } = useLanguage();
+  const ownTitle = pageHidden ? t("yp.you.yourProfile") : OWN_PROFILE_TITLE;
 
   // Identity, computed BEFORE the loading/error/empty guards so the page title
   // and the header can both use it and so this stays above every early return
@@ -136,7 +143,7 @@ const UserProfile = () => {
   // The own-profile view is titled by what it is: there the subject is not a
   // stranger to identify, it is the preview itself, and the whole screen
   // exists to answer "what do others see?" (app audit A3-C7: "Profile Review" never said so at 375).
-  const headerTitle = isOwnProfile ? OWN_PROFILE_TITLE : "Profile";
+  const headerTitle = isOwnProfile ? ownTitle : "Profile";
 
   // The BROWSER TAB still names the person — a tab strip with four identical
   // "Profile — Helpr" entries is useless, and a document title is not a
@@ -145,7 +152,7 @@ const UserProfile = () => {
   // so keying off it made the tab read "A neighbor" for the whole load.
   usePageTitle(
     isOwnProfile
-      ? `${OWN_PROFILE_TITLE} — Helpr`
+      ? `${ownTitle} — Helpr`
       : profile?.full_name
         ? `${displayName} — Helpr`
         : "Profile — Helpr",
@@ -342,7 +349,7 @@ const UserProfile = () => {
             !isOwnProfile && currentUserId ? (
               <VisitorProfileActions userId={userId} currentUserId={currentUserId} onReport={() => setShowReport(true)} onBlock={() => setShowBlock(true)} />
             ) : isOwnProfile ? (
-              <OwnProfileActions userId={userId} displayName={displayName} />
+              <OwnProfileActions userId={userId} displayName={displayName} pageHidden={pageHidden} />
             ) : null
           }
         />

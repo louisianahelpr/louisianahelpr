@@ -18,6 +18,17 @@ import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 //
 // sq=1: a square width x width thumbnail, WebP when the browser accepts it.
 //
+// SHO-020 (20261209083627): a member's Browse card asks by signed REF instead of id,
+//
+//   GET /functions/v1/shop-photo?r=<photo id>.<exp>.<sig>&w=<px>&sq=1|&wide=1
+//
+// minted by shops_browse for a member who already passed shop_visible_to (so a paused
+// shop, and the test shop for the test accounts, still show their photos there, which the
+// public by-id rule leaves out). shops_browse_photo_path checks the signature and expiry
+// and, on every fetch, that the shop is not hidden or closed, its owner in good standing
+// and Shops not switched off. wide=1: a width x width/2 cover crop (the card's cover).
+// Card photos are asked at quality 55, as the storage transform URLs were (SHO-016).
+//
 // kind=declutter (Q2426, 20261027194426): a Declutter item's photo for its
 // shared link card, while declutter_public_photo_path finds the item
 // link-visible. Declutter photos live in the same job-photos bucket, at
@@ -52,6 +63,8 @@ const RATE = { windowMs: 60_000, maxRequests: 1200, ipMaxRequests: 6000, keyPref
 const FALLBACK_MAX_BYTES = 2 * 1024 * 1024;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// SHO-020: a Browse card's signed ref, '<photo id>.<exp>.<sig>' (shops_browse_photo_ref).
+const REF_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[0-9]{10}\.[0-9a-f]{32}$/;
 const WIDTHS = [160, 320, 640, 1200];
 // The link-preview card (api/share.ts shopImage) asks og=1 and declares the
 // size it gets: 1200x630 for a cover, 630x630 for a logo (w=630). Exactly
@@ -112,12 +125,17 @@ serve(async (req: Request) => {
   const id = url.searchParams.get("id") ?? "";
   const askedKind = url.searchParams.get("kind");
   const kind = askedKind === "item" ? "item" : askedKind === "declutter" ? "declutter" : askedKind === "job" ? "job" : "shop";
-  const og = url.searchParams.get("og") === "1";
+  // SHO-020: a Browse card's signed ref (never a link card).
+  const ref = url.searchParams.get("r");
+  const byRef = ref !== null;
+  const og = !byRef && url.searchParams.get("og") === "1";
   // A square card thumbnail (the /u profile grid): never for a link card, which has its own exact size.
   const square = !og && url.searchParams.get("sq") === "1";
+  // SHO-020: the Browse card's 2:1 cover.
+  const wide = !og && !square && url.searchParams.get("wide") === "1";
   const asked = Number(url.searchParams.get("w") ?? 640);
   const width = og ? (asked === OG_HEIGHT ? OG_HEIGHT : 1200) : (WIDTHS.find((w) => w >= asked) ?? 1200);
-  if (!UUID_RE.test(id)) return notFound();
+  if (byRef ? !REF_RE.test(ref) : !UUID_RE.test(id)) return notFound();
 
   const rl = await checkRateLimit(req, RATE);
   if (!rl.allowed) {
@@ -128,7 +146,9 @@ serve(async (req: Request) => {
     // Q2426: a shared Declutter item's link card asks kind=declutter. Same proxy, its own visibility rule
     // (declutter_item_link_visible: live or reserved, seller not out, Declutter not switched off).
     const { data, error } =
-      kind === "job"
+      byRef
+        ? await admin.rpc("shops_browse_photo_path", { p_ref: ref })
+        : kind === "job"
         ? await publicJobPhotoPath(id)
         : kind === "declutter"
         ? await admin.rpc("declutter_public_photo_path", { p_photo_id: id })
@@ -143,7 +163,12 @@ serve(async (req: Request) => {
     const size = og ? `width=${width}&height=${OG_HEIGHT}&resize=cover`
       : square
       ? `width=${width}&height=${width}&resize=cover`
+      : wide
+      ? `width=${width}&height=${width / 2}&resize=cover`
       : `width=${width}&resize=contain`;
+    // SHO-020: a Browse card photo keeps SHO-016's card quality; a cropped card passes the Accept on (WebP).
+    const quality = byRef ? 55 : 80;
+    const cropped = square || wide;
     // Resized through the image-transform endpoint (enabled on prod: measured
     // 200 2026-10-19), format=origin so the JPEG stays a JPEG. A square
     // thumbnail (sq=1, M4 audit 11-05) leaves format off and passes the
@@ -153,8 +178,8 @@ serve(async (req: Request) => {
     // image/jpeg 20.5 KB; the old w=320 contain JPEG was 34 KB).
     const accept = req.headers.get("Accept");
     let upstream = await fetch(
-      `${SUPABASE_URL}/storage/v1/render/image/public/job-photos/${encoded}?${size}&quality=80${square ? "" : "&format=origin"}`,
-      { signal: AbortSignal.timeout(8000), headers: square && accept ? { Accept: accept } : undefined },
+      `${SUPABASE_URL}/storage/v1/render/image/public/job-photos/${encoded}?${size}&quality=${quality}${cropped ? "" : "&format=origin"}`,
+      { signal: AbortSignal.timeout(8000), headers: cropped && accept ? { Accept: accept } : undefined },
     );
     if (!upstream.ok || !upstream.body) {
       console.error("shop-photo: render answered", upstream.status);
@@ -197,7 +222,7 @@ serve(async (req: Request) => {
         "Cache-Control": "public, max-age=300",
         "Access-Control-Allow-Origin": "*",
         // The square answer's type follows the Accept it was asked with.
-        ...(square ? { Vary: "Accept" } : {}),
+        ...(cropped ? { Vary: "Accept" } : {}),
       },
     });
   } catch (err) {

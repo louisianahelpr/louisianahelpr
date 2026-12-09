@@ -15,7 +15,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "@/test/helpers/blankNonCode";
-import { publicPageQuery } from "@/components/profile/YourPageLink";
+import { publicPageQuery } from "@/components/profile/publicPageQuery";
 
 const home = blankComments(readFileSync("src/pages/home/HomeDashboard.tsx", "utf8"));
 const card = blankComments(readFileSync("src/components/profile/YourPageLink.tsx", "utf8"));

@@ -26,6 +26,7 @@ import "@/lib/i18n/enListingParts";
 import "@/lib/i18n/enDeclSell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { fetchMyPorchPlaces, MY_PORCH_PLACES_KEY } from "@/lib/declutter/porchPlaces";
+import { SELLER_DEFAULTS, fetchSellerDefaults } from "@/lib/declutter/sellerDefaults";
 import { milesBetween } from "@/lib/declutter/distance";
 import { t } from "@/lib/i18n/language";
 
@@ -114,10 +115,14 @@ export function SellMeetupSpots() {
   const sug = useQuery({ queryKey: ["declutter", "meetup-suggestions"], queryFn: fetchMeetupSuggestions, staleTime: 10 * 60_000 });
   const [draft, setDraft] = useState<Draft | null>(null);
   const [moreSpots, setMoreSpots] = useState(false);
-  const { profile } = useCurrentUser();
+  const { user, profile } = useCurrentUser();
+  // V-242: the page asked for meet spots while Safe meeting spot was not ticked. Same query key as Listing defaults and
+  // the page's MeetSpotsHiddenNote, so ticking it there brings the add button back; no saved row means porch only.
+  const defaults = useQuery({ queryKey: ["declutter", "seller-defaults", user?.id], queryFn: () => fetchSellerDefaults(user?.id ?? ""), enabled: !!user?.id });
   // FTU-1783: the seller's own pickup place is where she'd meet from, so it ranks the spots first (same cache as Pickup places).
   const porch = useQuery({ queryKey: MY_PORCH_PLACES_KEY, queryFn: fetchMyPorchPlaces });
   if (q.data === MEETUP_SPOTS_NOT_DEPLOYED) return null;
+  const meetOff = defaults.isSuccess && !(defaults.data ?? SELLER_DEFAULTS).handovers.includes("meetup");
   const spots = Array.isArray(q.data) ? q.data : [];
   const taken = new Set(spots.map((s) => s.address.trim().toLowerCase()));
   // Area 06b M6 (design audit 11-18): six statewide spots as bold pills, with no distance. Nearest first, each with its
@@ -144,7 +149,7 @@ export function SellMeetupSpots() {
       {spots.length > 0 && <ul className="space-y-2">{spots.map((s) => <SpotRow key={s.id} spot={s} />)}</ul>}
       {draft ? (
         <SpotForm initial={draft} onDone={() => setDraft(null)} />
-      ) : spots.length < MAX_MY_MEETUP_SPOTS && (
+      ) : !meetOff && spots.length < MAX_MY_MEETUP_SPOTS && (
         <div className="space-y-3">
           <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setDraft({ name: "", address: "", area: "", windows: START_HOURS })}>
             {t("lp.ms.add")}

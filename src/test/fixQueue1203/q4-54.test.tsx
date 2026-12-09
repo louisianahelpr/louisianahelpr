@@ -37,7 +37,9 @@ const fx = vi.hoisted(() => ({
   setup: null as unknown,
   reviewed: false as boolean | null,
   handover: {} as Record<string, unknown>,
+  rpc: null as unknown,
 }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: async () => ({ data: fx.rpc, error: null }) } }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: () => {}, gatedProps: () => ({}) }) }));
@@ -146,6 +148,12 @@ describe("Q4-54 Declutter free items and donations", () => {
     const two = wrap(<DeclutterRefundPanel orderId="o1" who="Ana" problemForm={<span />} />);
     expect(await screen.findByText(enDeclRefund["drf.reportOther"])).toBeInTheDocument();
     two.unmount();
+    // The refund window is over (can_ask false) but the server still takes a report: the report is offered alone.
+    fx.refund = { ...base, can_ask: false };
+    const three = wrap(<DeclutterRefundPanel orderId="o1" who="Ana" problemForm={<span />} />);
+    expect(await screen.findByText(enDeclRefund["drf.reportOther"])).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: enDeclRefund["drf.ask"] })).toBeNull();
+    three.unmount();
     // The server no longer takes a report (window over, or one is open): nothing extra.
     fx.refund = { ...base, can_report: false };
     wrap(<DeclutterRefundPanel orderId="o1" who="Ana" problemForm={<span />} />);
@@ -161,6 +169,12 @@ describe("Q4-54 Declutter free items and donations", () => {
     expect(await screen.findByRole("link", { name: "Move my chair" })).toBeInTheDocument();
     expect(screen.getByText(enDeclDeliver["ddw.add.stillBooked"])).toBeInTheDocument();
     expect(esDeclDeliver["ddw.add.stillBooked"]).toMatch(/Sigue reservado/);
+    // The real reader keeps "refunded" (it used to read every non-handed-over status as "paid").
+    const real = await vi.importActual<typeof import("@/lib/declutter/setupHelpr")>("@/lib/declutter/setupHelpr");
+    fx.rpc = { order_id: "o1", status: "refunded", handover: "pickup_home", items: [], item_details: [], pickup_at: null, jobs: [] };
+    expect((await real.fetchSetupHelpr("o1")).status).toBe("refunded");
+    fx.rpc = { order_id: "o1", status: "paid", handover: "pickup_home", items: [], pickup_at: null, jobs: [] };
+    expect((await real.fetchSetupHelpr("o1")).status).toBe("paid");
     // The newest declutter_setup_helpr answers a refunded order with the buyer's own jobs and nothing to offer
     // (run verbatim in src/test/pglite/q454RefundedHelprAndNoShowNotice.pglite.mjs).
     const def = effectiveDefs(join(root, "supabase/migrations")).get("declutter_setup_helpr");

@@ -213,4 +213,5 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.st.voided.free": "Ahora es gratis",
   "dof.st.voidedYou.paused": "Usted lo pausó",
   "dof.st.voidedYou.taken_down": "Usted lo quitó",
+  "dof.bq.chipGone": "Ya no está a la venta",
 };

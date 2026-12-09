@@ -15,8 +15,8 @@
  * @mutate src/components/job-card/ActivityOfferDialogs.tsx | !actions.hiredPayout?.open && !idSheet.open && ( | !actions.hiredPayout?.open && (
  * @mutate src/pages/profile/PayoutHistory.tsx |     setOlder(null);\n    setOlderState("idle"); |     void 0;
  * @mutate src/pages/profile/PayoutHistory.tsx |       if (pageKeyRef.current !== at) return;\n      setOlder( |       setOlder(
- * @mutate src/lib/i18n/enMoneyPages.ts | right away. On a one-Helpr job, you still have {hours} hours | right away. You still have {hours} hours
- * @mutate src/lib/i18n/esMoneyPages.ts | enseguida. En un trabajo de un solo Helpr, todavía tiene {hours} horas | enseguida. Todavía tiene {hours} horas
+ * @mutate src/lib/i18n/enMoneyPages.ts | "mny.at.toastBody": "When your Helpr marks a job done with photo proof, we approve it for you right away. On a one-Helpr job, you | "mny.at.toastBody": "When your Helpr marks a job done with photo proof, we approve it for you right away. You
+ * @mutate src/lib/i18n/esMoneyPages.ts | "mny.at.instantDesc": "Cuando su Helpr marca el trabajo como hecho con fotos de prueba, lo aprobamos por usted enseguida. En un trabajo de un solo Helpr, todavía | "mny.at.instantDesc": "Cuando su Helpr marca el trabajo como hecho con fotos de prueba, lo aprobamos por usted enseguida. Todavía
  * @mutate src/lib/guarantee/rules.ts |   claimWindowHours: 48, |   claimWindowHours: 72,
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

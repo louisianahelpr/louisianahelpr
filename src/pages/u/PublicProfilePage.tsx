@@ -63,7 +63,7 @@ import { MyJobPhotosPicker, PublicJobPhotos } from "@/components/profile/publicP
 import { PublicProfileBio } from "@/components/profile/publicProfile/PublicProfileBio";
 import { ProfileGoneActions } from "@/components/profile/publicProfile/ProfileGoneActions";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
-import { DeclutterSellerLine, MessageSupportButton, Pane, SectionSub, isUnnamedProfile, skillChips } from "@/components/profile/publicProfile/profileBits";
+import { BioReachLine, DeclutterSellerLine, JobsFeeNote, MessageSupportButton, Pane, SectionSub, bioInvitesContact, isUnnamedProfile, skillChips } from "@/components/profile/publicProfile/profileBits";
 import { hireMeNote, paysLabel, postedJobsTitle, sectionSubtitle } from "@/components/profile/publicProfile/profileCopy";
 import { PublicProfileGuestIntro } from "@/components/profile/publicProfile/PublicProfileGuestIntro";
 import { PublicProfileEmptySections } from "@/components/profile/publicProfile/PublicProfileEmptySections";
@@ -250,6 +250,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           </div>
         </div>
         {p.bio && <PublicProfileBio bio={p.bio} />}
+        {ctaReady && !isMe && !team && bioInvitesContact(p.bio) && <BioReachLine first={first} />}
         {/* Below lg the skills move into the Work tab (pp-skills-phone), keeping the header short. */}
         {/* Fix queue 1203 V-184: the skills are what Hire me is about, so they read at 14px in full ink, after a label. */}
         {skills.length > 0 && (
@@ -372,6 +373,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         </Pane>
       )}
 
+      {/* FTU-0196: no live listings (so no For sale section), the Declutter buyer still sees how this member does as a seller. */}
+      {p.listings.length === 0 && !isMe && search.get("from") === "declutter" && <Pane hidden={hide("reviews")}><DeclutterSellerLine d={p.declutter} /></Pane>}
       {(p.declutter?.review_total ?? 0) > 0 && (
         <Pane hidden={hide("reviews")}>
           <PublicProfileDeclutterReviews d={p.declutter!} signedIn={signedIn} className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} />
@@ -401,6 +404,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                 </li>
               ))}
             </ul>
+            {!isMe && <JobsFeeNote />}
           </Section>
         </Pane>
       )}

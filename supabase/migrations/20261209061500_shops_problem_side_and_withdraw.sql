@@ -9,13 +9,14 @@
 --      optional photo is the shop's own upload for THIS order in the new 'side' folder of the shop-handover bucket.
 --      Sent again before the decision, it replaces the earlier words and photo (Declutter's rule).
 --   3. shops_withdraw_problem(p_order_id): the BUYER only, while their own report is open. Not a problem the 60-day
---      hold opened (held_admin_at) and not a Helpr's answer to a shop's "didn't come" report: those are not the
---      buyer's to take back. It clears the problem and then runs the buyer's own "I got it" (shops_confirm_pickup),
+--      hold opened (held_admin_at), not a Helpr's answer to a shop's "didn't come" report, not a Helpr's "can't finish"
+--      and not a Helpr's "the shop wasn't there": those are not the buyer's to take back. It clears the problem and then runs the buyer's own "I got it" (shops_confirm_pickup),
 --      so every rule of that tap still holds (a Helpr delivery confirms its task; a refusal rolls the withdraw back).
 --      A download has no "I got it": its problem is cleared and the 72-hour sweep finishes it as usual.
 --   4. shop_handover_photo_access RESTATED from 20261112090512 (newest CREATE): the 'side' folder. Write: the shop,
 --      its own folder, its own accepted order with an open problem, not banned. Read: the uploader and an admin.
---   5. shops_admin_queue RESTATED from 20261208005306 (newest CREATE): each problem carries the shop's side.
+--   5. shops_admin_queue RESTATED from 20261208005306 (newest CREATE): each problem carries the shop's side, and a
+--      Helpr's "can't finish" / "the shop wasn't there" get their own problem_source (not 'buyer').
 -- Like every handover RPC (shopsHandoverPayout.test.ts 1, L91) neither new RPC needs the 'shops' switch: an order's
 -- money is held either way, and a paused shop must still be able to answer for it.
 -- MONEY: no amount changes. The withdraw finishes the order only through shops_confirm_pickup, the buyer's own tap.
@@ -133,10 +134,14 @@ BEGIN
     RAISE EXCEPTION 'problem_not_open' USING ERRCODE = '55000',
       HINT = 'There is no open problem on this order now.';
   END IF;
-  -- Only the buyer's own report: the 60-day hold (shop_handover_sweep) and a Helpr's answer to the shop's report
-  -- (shop_helpr_answer_no_show) are for Louisiana Helpr to decide. The same test shops_admin_queue's problem_source uses.
+  -- Only the buyer's own report: the 60-day hold (shop_handover_sweep), a Helpr's answer to the shop's report
+  -- (shop_helpr_answer_no_show), a Helpr's "can't finish" (helpr_task_cant_finish, 20261207114242) and a Helpr's "the
+  -- shop wasn't there" (shop_delivery_on_task_event pickup_no_show, 20261106194913) are for Louisiana Helpr to decide.
+  -- The same test shops_admin_queue's problem_source uses.
   IF h.held_admin_at IS NOT NULL
-     OR h.problem_note LIKE 'The Helpr answers the shop''s "didn''t come" report:%' THEN
+     OR h.problem_note LIKE 'The Helpr answers the shop''s "didn''t come" report:%'
+     OR h.problem_note LIKE 'The Helpr can''t finish the delivery:%'
+     OR h.problem_note LIKE 'The Helpr says the shop wasn''t there for the pickup%' THEN
     RAISE EXCEPTION 'problem_not_yours' USING ERRCODE = '55000',
       HINT = 'Louisiana Helpr opened this one, so our team decides it.';
   END IF;
@@ -264,6 +269,9 @@ BEGIN
              -- NEW (SHO-453): who opened the problem. The Helpr's answer and the 60-day sweep write their own notes
              -- (shop_helpr_answer_no_show, shop_handover_sweep); a download report comes from the buyer of a download.
              CASE WHEN h.problem_note LIKE 'The Helpr answers the shop''s "didn''t come" report:%' THEN 'helpr_answer'
+                  -- NEW (SHO-255): the Helpr's own problems on a Helpr delivery are not the buyer's.
+                  WHEN h.problem_note LIKE 'The Helpr can''t finish the delivery:%' THEN 'helpr_cant_finish'
+                  WHEN h.problem_note LIKE 'The Helpr says the shop wasn''t there for the pickup%' THEN 'helpr_pickup_no_show'
                   WHEN h.held_admin_at IS NOT NULL AND h.problem_note LIKE 'Nobody has said anything about this handover for 60 days%' THEN 'no_confirm_60d'
                   WHEN o.is_digital THEN 'download'
                   ELSE 'buyer' END AS problem_source,

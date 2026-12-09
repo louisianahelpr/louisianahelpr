@@ -5,6 +5,7 @@
  *
  * @mutate src/components/admin/AdminShopsOrders.tsx |         {p.shop_side_at && ( |         {false && (
  * @mutate src/components/admin/AdminShopsOrders.tsx | {p.shop_side_photo_path && <ShopHandoverPhoto | {false && <ShopHandoverPhoto
+ * @mutate src/components/admin/adminShopsOrdersWords.ts |   if (p.problem_source === "helpr_cant_finish") return | if (false) return
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
@@ -25,6 +26,7 @@ vi.mock("@/components/admin/ShopsPaperworkCard", () => ({ default: () => null })
 vi.mock("@/components/admin/settings/ShopItemsReviewCard", () => ({ ShopItemsReviewCard: () => null }));
 
 import AdminShopsOrders from "@/components/admin/AdminShopsOrders";
+import { problemSourceWords } from "@/components/admin/adminShopsOrdersWords";
 
 const ORDER = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const SIDE_PHOTO = `5a0b5a0e-0255-4000-8000-000000000001/shops/side/${ORDER}/s.jpg`;
@@ -55,6 +57,16 @@ describe("SHO-255: the admin decides a Shops problem from both sides", () => {
     expect(side.textContent).toContain("“I left it on the porch at 3.”");
     expect(await within(side).findByRole("img", { name: "The shop's photo with its side" })).toBeTruthy();
     expect(signed).toHaveBeenCalledWith(SIDE_PHOTO, 600);
+  });
+
+  it("SHO-255 a Helpr's 'can't finish' and 'the shop wasn't there' say the Helpr opened them, never the buyer", () => {
+    const at = "2026-12-09T15:00:00Z";
+    const cant = problemSourceWords({ problem_source: "helpr_cant_finish", problem_note: "The Helpr can't finish the delivery: it got damaged.", problem_at: at });
+    expect(cant.lead).toMatch(/^The Helpr said they can't finish the delivery /);
+    expect(cant.quote).toBe("The Helpr can't finish the delivery: it got damaged.");
+    const noShow = problemSourceWords({ problem_source: "helpr_pickup_no_show", problem_note: "The Helpr says the shop wasn't there for the pickup at 12 Oak St (40 m from the pickup address).", problem_at: at });
+    expect(noShow.lead).toMatch(/^The Helpr said the shop wasn't there for the pickup /);
+    for (const w of [cant, noShow]) expect(w.lead).not.toMatch(/buyer/);
   });
 
   it("SHO-255 a shop that has not answered shows no side line", async () => {

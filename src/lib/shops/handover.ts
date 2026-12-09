@@ -26,6 +26,7 @@ import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { isStorageObjectPath } from "@/lib/storagePath";
 import { rpcErrorMessage, SHOPS_PICKUP_DELIVERY_COPY } from "./rpcErrorCopy";
 import { chargeOrderRest } from "./orders";
+import { SHOPS_ERROR_COPY } from "./errors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 export type HandoverMode = "porch" | "in_person";
@@ -228,14 +229,21 @@ export async function reportNotReceived(orderId: string, note: string, photo?: {
 
 /**
  * SHO-255: true when the open problem is the buyer's own report, the one they may take back. The 60-day hold
- * (shop_handover_sweep) and a Helpr's answer (shop_helpr_answer_no_show) write their own words; shops_withdraw_problem
+ * (shop_handover_sweep), a Helpr's answer (shop_helpr_answer_no_show), a Helpr's "can't finish" (helpr_task_cant_finish)
+ * and a Helpr's "the shop wasn't there" (shop_delivery_on_task_event) write their own words; shops_withdraw_problem
  * refuses those (problem_not_yours), and shops_admin_queue tells them apart the same way.
  */
+const NOT_THE_BUYERS_PROBLEM = [
+  "Nobody has said anything about this handover for 60 days",
+  "The Helpr answers the shop's \"didn't come\" report:",
+  "The Helpr can't finish the delivery:",
+  "The Helpr says the shop wasn't there for the pickup",
+] as const;
+
 export function problemIsBuyers(h: Pick<ShopHandover, "problem_at" | "problem_note"> | null | undefined): boolean {
   if (!h?.problem_at) return false;
   const note = h.problem_note ?? "";
-  return !note.startsWith("Nobody has said anything about this handover for 60 days")
-    && !note.startsWith("The Helpr answers the shop's \"didn't come\" report:");
+  return !NOT_THE_BUYERS_PROBLEM.some((start) => note.startsWith(start));
 }
 
 /**
@@ -256,17 +264,23 @@ export async function addProblemSide(orderId: string, note: string, photo?: { us
   const { error } = await supabase.rpc("shops_add_problem_side", photoPath === null
     ? { p_order_id: orderId, p_note: words }
     : { p_order_id: orderId, p_note: words, p_photo_path: photoPath });
-  if (error && isMissingRpcNamed(error, "shops_add_problem_side")) rpcFail(error, NOT_LIVE_YET);
+  if (error && isMissingRpcNamed(error, "shops_add_problem_side")) rpcFail(error, notLiveYet());
   if (error) rpcFail(error, rpcErrorMessage("shops_add_problem_side", error));
 }
 
-/** A build newer than the database (the RPC not deployed yet) says so instead of failing silently. */
-const NOT_LIVE_YET = "This isn't ready yet. Try again in a few minutes.";
+/**
+ * A build newer than the database (the RPC not deployed yet) says so instead of failing silently, in the member's
+ * language (shb.err.notLiveYet; the English line when the Shops words are not loaded).
+ */
+function notLiveYet(): string {
+  const words = t("shb.err.notLiveYet");
+  return words && words !== "shb.err.notLiveYet" ? words : SHOPS_ERROR_COPY.not_live_yet;
+}
 
-/** SHO-255: the buyer takes their report back ("I got it after all"). The shop is paid and the order is final. */
+/** SHO-255: the buyer takes their report back ("I got it after all"). A pickup or delivery is then their "I got it"; a download is paid by its 72-hour sweep. */
 export async function withdrawProblem(orderId: string): Promise<void> {
   const { error } = await supabase.rpc("shops_withdraw_problem", { p_order_id: orderId });
-  if (error && isMissingRpcNamed(error, "shops_withdraw_problem")) rpcFail(error, NOT_LIVE_YET);
+  if (error && isMissingRpcNamed(error, "shops_withdraw_problem")) rpcFail(error, notLiveYet());
   if (error) rpcFail(error, pickupWords(rpcErrorMessage("shops_withdraw_problem", error)));
 }
 

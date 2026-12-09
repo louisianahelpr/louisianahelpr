@@ -5,7 +5,9 @@
  *   shops_add_problem_side: only the shop of the order, only while a problem is open; a note (1 to 1,000 characters,
  *     no contact details) and an optional photo from the shop's own 'side' folder for THIS order; sent again, it
  *     replaces the earlier side. Admins see it in shops_admin_queue.
- *   shops_withdraw_problem: only the buyer, only their own open report (not the 60-day hold, not a Helpr's answer).
+ *   shops_withdraw_problem: only the buyer, only their own open report (not the 60-day hold, not a Helpr's answer,
+ *     not a Helpr's "can't finish" and not a Helpr's "the shop wasn't there": review, a picked-up task's confirm would
+ *     pay the Helpr and finish the order with the admin's problem gone).
  *     It clears the problem and runs the buyer's "I got it" (shops_confirm_pickup, real); a refusal there rolls the
  *     whole withdraw back. A download is cleared and left for its 72-hour sweep. A second tap answers 'already'.
  *   shop_handover_photo_access: the 'side' folder is written by the shop (open problem, own order) and read by the
@@ -33,7 +35,11 @@ let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };
 const U = (n) => `5a0b5a0e-0255-4000-8000-${String(n).padStart(12, "0")}`;
 const [SELLER, BUYER, STRANGER, ADMIN] = [1, 2, 3, 4].map(U);
-const [O_OPEN, O_NONE, O_HELD, O_HELPR_ANSWER, O_DIGITAL, O_HELPR_DELIVERY, O_TASK_DELIVERY] = [11, 12, 13, 14, 15, 16, 17].map(U);
+const [O_OPEN, O_NONE, O_HELD, O_HELPR_ANSWER, O_DIGITAL, O_HELPR_DELIVERY, O_TASK_DELIVERY, O_CANT_FINISH, O_PICKUP_NO_SHOW] =
+  [11, 12, 13, 14, 15, 16, 17, 18, 19].map(U);
+// The notes the server writes (helpr_task_cant_finish 20261207114242; shop_delivery_on_task_event 20261106194913).
+const CANT_FINISH_NOTE = "The Helpr can''t finish the delivery: it got damaged. The box got crushed.";
+const PICKUP_NO_SHOW_NOTE = "The Helpr says the shop wasn''t there for the pickup at 12 Oak St (40 m from the pickup address).";
 function fnFrom(file, name) {
   const t = readFileSync(MIG_DIR + file, "utf8");
   const s = t.lastIndexOf(`CREATE OR REPLACE FUNCTION public.${name}(`);
@@ -101,8 +107,10 @@ INSERT INTO public.shop_orders (id, buyer_id, seller_id) VALUES
   ('${O_HELPR_ANSWER}', '${BUYER}', '${SELLER}');
 INSERT INTO public.shop_orders (id, buyer_id, seller_id, is_digital) VALUES ('${O_DIGITAL}', '${BUYER}', '${SELLER}', true);
 INSERT INTO public.shop_orders (id, buyer_id, seller_id, fulfillment) VALUES
-  ('${O_HELPR_DELIVERY}', '${BUYER}', '${SELLER}', 'helpr_delivers'), ('${O_TASK_DELIVERY}', '${BUYER}', '${SELLER}', 'helpr_delivers');
-INSERT INTO public.helpr_tasks (source_kind, source_id) VALUES ('shop_delivery', '${O_TASK_DELIVERY}');
+  ('${O_HELPR_DELIVERY}', '${BUYER}', '${SELLER}', 'helpr_delivers'), ('${O_TASK_DELIVERY}', '${BUYER}', '${SELLER}', 'helpr_delivers'),
+  ('${O_CANT_FINISH}', '${BUYER}', '${SELLER}', 'helpr_delivers'), ('${O_PICKUP_NO_SHOW}', '${BUYER}', '${SELLER}', 'helpr_delivers');
+INSERT INTO public.helpr_tasks (source_kind, source_id) VALUES ('shop_delivery', '${O_TASK_DELIVERY}'),
+  ('shop_delivery', '${O_CANT_FINISH}'), ('shop_delivery', '${O_PICKUP_NO_SHOW}');
 INSERT INTO public.shop_handovers (order_id, problem_at, problem_note, problem_photo_path, held_admin_at) VALUES
   ('${O_OPEN}', now(), 'Never got it', '${BUYER}/shops/problem/${O_OPEN}/a.jpg', NULL),
   ('${O_NONE}', NULL, NULL, NULL, NULL),
@@ -110,7 +118,9 @@ INSERT INTO public.shop_handovers (order_id, problem_at, problem_note, problem_p
   ('${O_HELPR_ANSWER}', now(), 'The Helpr answers the shop''s "didn''t come" report: I was there', NULL, NULL),
   ('${O_DIGITAL}', now(), 'The file will not open', NULL, NULL),
   ('${O_HELPR_DELIVERY}', now(), 'Never came', NULL, NULL),
-  ('${O_TASK_DELIVERY}', now(), 'Never came', NULL, NULL);
+  ('${O_TASK_DELIVERY}', now(), 'Never came', NULL, NULL),
+  ('${O_CANT_FINISH}', now(), '${CANT_FINISH_NOTE}', NULL, NULL),
+  ('${O_PICKUP_NO_SHOW}', now(), '${PICKUP_NO_SHOW_NOTE}', NULL, NULL);
 INSERT INTO storage.objects VALUES
   ('shop-handover', '${SELLER}/shops/side/${O_OPEN}/s.jpg'),
   ('shop-handover', '${SELLER}/shops/handover/${O_OPEN}/h.jpg'),
@@ -170,6 +180,10 @@ r = await as(ADMIN, `SELECT public.shops_admin_queue() AS j`);
 const p = (r.rows?.[0]?.j?.problems ?? []).find((x) => x.order_id === O_OPEN);
 check(p?.shop_side_note === "Here is more" && "shop_side_photo_path" in (p ?? {}) && !!p?.shop_side_at,
   "the admin queue shows the shop's side beside the buyer's report", r.err ?? JSON.stringify(p));
+const src = (o) => (r.rows?.[0]?.j?.problems ?? []).find((x) => x.order_id === o)?.problem_source;
+check(src(O_CANT_FINISH) === "helpr_cant_finish", "the queue names a Helpr's \"can't finish\" as the Helpr's, not the buyer's", src(O_CANT_FINISH));
+check(src(O_PICKUP_NO_SHOW) === "helpr_pickup_no_show", "the queue names a Helpr's \"the shop wasn't there\" as the Helpr's", src(O_PICKUP_NO_SHOW));
+check(src(O_OPEN) === "buyer", "the buyer's own report stays 'buyer'", src(O_OPEN));
 r = await as(SELLER, `SELECT public.shops_admin_queue() AS j`);
 check(/admin_only/.test(r.err ?? ""), "the queue is still admins only", r.err);
 
@@ -198,6 +212,14 @@ r = await as(BUYER, wd(O_HELD));
 check(/problem_not_yours/.test(r.err ?? "") && (await row(O_HELD)).problem_at !== null, "the 60-day hold is not the buyer's to take back", r.err);
 r = await as(BUYER, wd(O_HELPR_ANSWER));
 check(/problem_not_yours/.test(r.err ?? "") && (await row(O_HELPR_ANSWER)).problem_at !== null, "a Helpr's answer is not the buyer's to take back", r.err);
+for (const [o, note, what] of [[O_CANT_FINISH, CANT_FINISH_NOTE, "can't finish"], [O_PICKUP_NO_SHOW, PICKUP_NO_SHOW_NOTE, "the shop wasn't there"]]) {
+  r = await as(BUYER, wd(o));
+  h = await row(o);
+  const confirmed = await q(`SELECT 1 FROM public.calls WHERE order_id = '${o}'`);
+  check(/problem_not_yours/.test(r.err ?? "") && h.problem_at !== null && h.problem_note === note.replaceAll("''", "'")
+    && h.problem_withdrawn_at === null && confirmed.length === 0 && (await status(o)) === "accepted",
+    `a Helpr's "${what}" is not the buyer's to take back: the problem and its note stay, nothing confirms`, r.err ?? JSON.stringify(h));
+}
 r = await as(BUYER, wd(O_HELPR_DELIVERY));
 h = await row(O_HELPR_DELIVERY);
 check(/delivery_not_done/.test(r.err ?? "") && h.problem_at !== null && h.problem_withdrawn_at === null && (await status(O_HELPR_DELIVERY)) === "accepted",

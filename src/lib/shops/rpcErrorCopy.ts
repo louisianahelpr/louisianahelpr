@@ -685,7 +685,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     digital_no_pickup: SC.digital_no_pickup,
     invalid_method: SC.invalid_method,
     // declutter_consume_fee_debt's guard (a NULL seller): an accepted order always keeps its seller.
-    invalid_payout: "Something went wrong finishing this order. Please try again.",
+    invalid_payout: SC.order_finish_failed,
     not_authenticated: SC.not_authenticated,
     order_not_charged_yet: SC.order_not_charged_yet,
     order_not_found: SC.order_not_found,
@@ -710,9 +710,9 @@ export const SHOPS_RPC_ERROR_COPY = {
     account_restricted: SC.account_restricted,
     not_authenticated: SC.not_authenticated,
     order_not_found: SC.order_not_found,
-    note_required: "Tell us your side, in under 1,000 characters.",
+    note_required: SC.side_note_required,
     photo_not_uploaded: SC.photo_not_uploaded,
-    problem_not_open: "This problem is already closed. Refresh to see the order.",
+    problem_not_open: SC.problem_not_open,
   },
   // SHO-255 (20261209061500): the buyer takes the report back, then it runs their own "I got it" (shops_confirm_pickup),
   // so every refusal of that tap reaches here too, with the same words.
@@ -720,7 +720,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     account_restricted: SC.account_restricted,
     digital_no_pickup: SC.digital_no_pickup,
     invalid_method: SC.invalid_method,
-    invalid_payout: "Something went wrong finishing this order. Please try again.",
+    invalid_payout: SC.order_finish_failed,
     not_authenticated: SC.not_authenticated,
     order_not_charged_yet: SC.order_not_charged_yet,
     order_not_found: SC.order_not_found,
@@ -731,8 +731,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     ...SHOPS_PICKUP_DELIVERY_COPY,
     task_not_found: SC.order_not_found,
     no_delivery_fee: "Your card isn't charged yet. Try again in a few minutes.",
-    problem_not_open: "This problem is already closed. Refresh to see the order.",
-    problem_not_yours: "Louisiana Helpr opened this one, so our team decides it.",
+    problem_not_open: SC.problem_not_open,
+    problem_not_yours: SC.problem_not_yours,
   },
   // M3 (20261019071055): what a buyer's cancel would do now (read only).
   shops_order_cancel_quote: {

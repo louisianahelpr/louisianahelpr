@@ -257,7 +257,7 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.withdraw.file": "Retirar mi reporte",
   "sho.withdraw.confirmTitle": "¿Retirar su reporte?",
   "sho.withdraw.confirmBody": "A la tienda se le paga ahora y el pedido queda final.",
-  "sho.withdraw.confirmBodyFile": "A la tienda se le paga y la venta queda final.",
+  "sho.withdraw.confirmBodyFile": "A la tienda se le paga cuando pasen las 72 horas.",
   "sho.withdraw.confirm": "Retirarlo",
   "sho.withdraw.saving": "Guardando…",
   "sho.withdraw.notNow": "Ahora no",

@@ -29,8 +29,12 @@
  * @mutate src/components/shops/ShopProblemSides.tsx | : canAnswer ? tr("sho.side.body") : tr("sho.side.bodyWait")} | : tr("sho.side.body")}
  * @mutate src/components/shops/ShopDigitalOrder.tsx |       {reported && order.seller_id && <ShopProblemSide | {false && order.seller_id && <ShopProblemSide
  * @mutate src/components/shops/ShopDigitalOrder.tsx |           <BuyerProblemNotice order={order} h={handover.data ?? null} onChanged={refresh} /> |
- * @mutate src/lib/shops/handover.ts |   return !note.startsWith("Nobody has said anything about this handover for 60 days") |   return true
- * @mutate src/components/admin/AdminShopsOrders.tsx |         {p.shop_side_at && ( |         {false && (
+ * @mutate src/lib/shops/handover.ts |   return !NOT_THE_BUYERS_PROBLEM.some((start) => note.startsWith(start)); |   return true;
+ * @mutate src/lib/shops/handover.ts |   "The Helpr can't finish the delivery:", |
+ * @mutate src/lib/shops/handover.ts |   "The Helpr says the shop wasn't there for the pickup", |
+ * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |      OR h.problem_note LIKE 'The Helpr can''t finish the delivery:%'\n     OR h.problem_note LIKE 'The Helpr says | OR h.problem_note LIKE 'The Helpr says
+ * @mutate src/lib/shops/errors.ts |   problem_not_yours: "shb.err.problemNotYours", |
+ * @mutate src/lib/i18n/enShopOrders.ts | "The shop gets paid when the 72 hours are up." | "The shop gets paid and the sale is final."
  * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |   PERFORM public.shops_confirm_pickup(o.id); |   NULL;
  * @mutate src/components/shops/ShopHandoverActions.tsx |   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") { |   if (false) {
  * @mutate src/lib/shops/orders.ts |     case "handed_over": return confirmedHow === "admin" ? tr("sho.closedByHelprShopPaid") : "Picked up"; |     case "handed_over": return "Picked up";
@@ -48,6 +52,8 @@ import { resolve } from "node:path";
 import type { ReactNode } from "react";
 import type { ShopOrder } from "@/lib/shops/orders";
 import { problemIsBuyers, type ShopPayout } from "@/lib/shops/handover";
+import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
+import { supabase } from "@/integrations/supabase/client";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
 
@@ -98,6 +104,7 @@ import { orderStatusLabel } from "@/lib/shops/orders";
 import { ShopTalkFromLink } from "@/components/shops/ShopTalk";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { esMessages } from "@/lib/i18n/esMessages";
+import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
 
 const ROOT = resolve(__dirname, "../../..");
 const DEFS = effectiveDefs(resolve(ROOT, "supabase/migrations"));
@@ -311,6 +318,9 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
   const problem = { ready_at: null, ready_photo_path: null, confirmed_at: null, confirmed_how: null, problem_at: "2026-01-03T10:00:00Z", shop_confirmed_at: null, problem_note: "Never got it", shop_side_at: null };
   const held = { ...problem, problem_note: "Nobody has said anything about this handover for 60 days, so the money is still held." };
   const helprAnswer = { ...problem, problem_note: "The Helpr answers the shop's \"didn't come\" report: I was there" };
+  // Review: the Helpr's own problems on a Helpr delivery (helpr_task_cant_finish; shop_delivery_on_task_event).
+  const helprCantFinish = { ...problem, problem_note: "The Helpr can't finish the delivery: it got damaged. The box got crushed." };
+  const helprNoShow = { ...problem, problem_note: "The Helpr says the shop wasn't there for the pickup at 12 Oak St (40 m from the pickup address)." };
 
   it("SHO-255 the shop's card: the money waits, and 'Tell us your side' sends a note to Louisiana Helpr", async () => {
     handover.fetchHandovers.mockImplementation(async () => new Map([["o1", problem]]));
@@ -352,6 +362,69 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
       expect(screen.queryByTestId("shop-problem-withdraw")).toBeNull();
       buyer.unmount();
     }
+  });
+
+  it("SHO-255 a Helpr's 'can't finish' and 'the shop wasn't there' are Louisiana Helpr's to decide, never the buyer's to take back", async () => {
+    for (const h of [helprCantFinish, helprNoShow]) {
+      handover.fetchHandovers.mockImplementation(async () => new Map([["o1", h]]));
+      const buyer = show(order({ handover_mode: "in_person", fulfillment: "helpr_delivers" } as Partial<ShopOrder>), "buyer");
+      const card = await screen.findByTestId("shop-handover-problem");
+      expect(card.textContent).toContain("Louisiana Helpr is looking at this order");
+      expect(card.textContent).not.toContain("You reported a problem");
+      expect(screen.queryByTestId("shop-problem-withdraw")).toBeNull();
+      expect(screen.queryByRole("button", { name: "I got it after all" })).toBeNull();
+      buyer.unmount();
+      const shop = show(order({ handover_mode: "in_person", fulfillment: "helpr_delivers" } as Partial<ShopOrder>), "shop");
+      const shopCard = await screen.findByTestId("shop-handover-problem");
+      expect(shopCard.textContent).toContain("Louisiana Helpr is looking at this order");
+      expect(shopCard.textContent).not.toContain("The buyer reported a problem");
+      shop.unmount();
+    }
+  });
+
+  it("SHO-255 a Spanish buyer whose take-back is refused reads the refusal in Spanish", async () => {
+    const real = await vi.importActual<typeof import("@/lib/shops/handover")>("@/lib/shops/handover");
+    const es = "Louisiana Helpr abrió este caso, así que nuestro equipo lo decide.";
+    expect(esShopsBrowse["shb.err.problemNotYours"]).toBe(es);
+    const rpc = vi.fn(async () => ({ data: null, error: { message: "problem_not_yours", code: "55000", details: null, hint: "Louisiana Helpr opened this one, so our team decides it." } }));
+    Object.assign(supabase, { rpc });
+    handover.withdrawProblem.mockImplementationOnce(() => real.withdrawProblem("o1"));
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      handover.fetchHandovers.mockImplementation(async () => new Map([["o1", problem]]));
+      show(order({ handover_mode: "in_person" }), "buyer");
+      fireEvent.click(await screen.findByRole("button", { name: "Al final sí lo recibí" }));
+      fireEvent.click(screen.getByRole("button", { name: "confirm Retirarlo" }));
+      await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith(es));
+      expect(rpc).toHaveBeenCalledWith("shops_withdraw_problem", { p_order_id: "o1" });
+      expect(toast.success).not.toHaveBeenCalled();
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
+  it("SHO-255 every new refusal of the two sides has Spanish, and a build ahead of the server says so in Spanish", async () => {
+    const real = await vi.importActual<typeof import("@/lib/shops/handover")>("@/lib/shops/handover");
+    const { shopsErrorMessage } = await import("@/lib/shops/errors");
+    const { rpcErrorMessage } = await import("@/lib/shops/rpcErrorCopy");
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      const said = (fn: "shops_add_problem_side" | "shops_withdraw_problem", code: string) =>
+        shopsErrorMessage({ message: code, userMessage: rpcErrorMessage(fn, { message: code, code: "55000" }) });
+      expect(said("shops_add_problem_side", "note_required")).toBe(esShopsBrowse["shb.err.sideNoteRequired"]);
+      expect(said("shops_add_problem_side", "problem_not_open")).toBe(esShopsBrowse["shb.err.problemNotOpen"]);
+      expect(said("shops_withdraw_problem", "problem_not_open")).toBe(esShopsBrowse["shb.err.problemNotOpen"]);
+      expect(said("shops_withdraw_problem", "invalid_payout")).toBe(esShopsBrowse["shb.err.finishFailed"]);
+      Object.assign(supabase, { rpc: vi.fn(async () => ({ data: null, error: { message: "Could not find the function public.shops_withdraw_problem(p_order_id) in the schema cache", code: "PGRST202", details: null, hint: null } })) });
+      const err = await real.withdrawProblem("o1").then(() => null, (e: unknown) => e);
+      expect((err as { userMessage?: string }).userMessage).toBe(esShopsBrowse["shb.err.notLiveYet"]);
+      expect(shopsErrorMessage(err)).toBe(esShopsBrowse["shb.err.notLiveYet"]);
+    } finally {
+      __resetLangForTests();
+    }
+    expect(SHOPS_ERROR_COPY.not_live_yet).toBe("This isn't ready yet. Try again in a few minutes.");
   });
 
   it("SHO-255 a handed-over order still waiting on the report holds the shop's card, with no side to send", async () => {
@@ -399,7 +472,10 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
     expect(notices[0].textContent).toContain("You reported a problem");
     expect(screen.queryByRole("button", { name: "Report a problem with the file" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Take back my report" }));
-    expect(screen.getByRole("dialog", { name: "Take back your report?" }).textContent).toContain("The shop gets paid and the sale is final.");
+    // Review: a download's take-back only clears the report; the 72-hour sweep pays the shop, so nothing says "final".
+    const confirm = screen.getByRole("dialog", { name: "Take back your report?" }).textContent ?? "";
+    expect(confirm).toContain("The shop gets paid when the 72 hours are up.");
+    expect(confirm).not.toMatch(/final/);
     fireEvent.click(screen.getByRole("button", { name: "confirm Take it back" }));
     await waitFor(() => expect(handover.withdrawProblem).toHaveBeenCalledWith("o1"));
   });
@@ -444,6 +520,8 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
     expect(problemIsBuyers(problem)).toBe(true);
     expect(problemIsBuyers(held)).toBe(false);
     expect(problemIsBuyers(helprAnswer)).toBe(false);
+    expect(problemIsBuyers(helprCantFinish)).toBe(false);
+    expect(problemIsBuyers(helprNoShow)).toBe(false);
     expect(problemIsBuyers({ ...problem, problem_at: null })).toBe(false);
   });
 
@@ -454,7 +532,9 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
     expect(sideFn).toContain("split_part(p_photo_path, '/', 3) = 'side'");
     const wd = flat("shops_withdraw_problem");
     expect(wd).toContain("IF NOT FOUND OR o.buyer_id IS DISTINCT FROM v_uid THEN RAISE EXCEPTION 'order_not_found'");
-    expect(wd).toContain("IF h.held_admin_at IS NOT NULL OR h.problem_note LIKE 'The Helpr answers the shop''s \"didn''t come\" report:%' THEN RAISE EXCEPTION 'problem_not_yours'");
+    expect(wd).toContain("IF h.held_admin_at IS NOT NULL OR h.problem_note LIKE 'The Helpr answers the shop''s \"didn''t come\" report:%' OR h.problem_note LIKE 'The Helpr can''t finish the delivery:%' OR h.problem_note LIKE 'The Helpr says the shop wasn''t there for the pickup%' THEN RAISE EXCEPTION 'problem_not_yours'");
+    // Review: the queue names the Helpr's own problems, never 'buyer'.
+    expect(flat("shops_admin_queue")).toContain("WHEN h.problem_note LIKE 'The Helpr can''t finish the delivery:%' THEN 'helpr_cant_finish' WHEN h.problem_note LIKE 'The Helpr says the shop wasn''t there for the pickup%' THEN 'helpr_pickup_no_show'");
     expect(wd).toContain("PERFORM public.shops_confirm_pickup(o.id);");
     expect(flat("shops_admin_queue")).toContain("h.shop_side_note, h.shop_side_photo_path, h.shop_side_at,");
     expect(flat("shop_handover_photo_access")).toContain("IF v_folder = 'side' THEN");

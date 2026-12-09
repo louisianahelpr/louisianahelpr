@@ -268,7 +268,7 @@ export const enShopOrders = {
   "sho.withdraw.file": "Take back my report",
   "sho.withdraw.confirmTitle": "Take back your report?",
   "sho.withdraw.confirmBody": "The shop is paid now and the order is final.",
-  "sho.withdraw.confirmBodyFile": "The shop gets paid and the sale is final.",
+  "sho.withdraw.confirmBodyFile": "The shop gets paid when the 72 hours are up.",
   "sho.withdraw.confirm": "Take it back",
   "sho.withdraw.saving": "Saving…",
   "sho.withdraw.notNow": "Not now",

@@ -305,6 +305,14 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   too_soon: "A download is paid out 72 hours after the sale.",
   // shop_digital_dispute_event (stripe-webhook only): never reaches a member.
   invalid_event: "Something went wrong. Please try again.",
+  // SHO-255 (20261209061500): the problem's two sides (shops_add_problem_side, shops_withdraw_problem). These names are
+  // the table's own, not raised codes (note_required means other things on other Shops calls); rpcErrorCopy points
+  // each RPC's code at them, and SHOPS_ERROR_KEYS gives them Spanish.
+  side_note_required: "Tell us your side, in under 1,000 characters.",
+  problem_not_open: "This problem is already closed. Refresh to see the order.",
+  problem_not_yours: "Louisiana Helpr opened this one, so our team decides it.",
+  order_finish_failed: "Something went wrong finishing this order. Please try again.",
+  not_live_yet: "This isn't ready yet. Try again in a few minutes.",
 };
 
 /** shop-checkout's own answers (not RPC codes). */
@@ -382,6 +390,12 @@ export const SHOPS_ERROR_KEYS = {
   // SHO-386 (12-06): the shop chat's block refusal lives with the chat's words (enMessages / esMessages, msg.shop.*).
   talk_block_shared_job: "msg.shop.blockSharedJob",
   feature_disabled: "shb.err.featurePaused",
+  // SHO-255 (12-08): the problem's two sides.
+  side_note_required: "shb.err.sideNoteRequired",
+  problem_not_open: "shb.err.problemNotOpen",
+  problem_not_yours: "shb.err.problemNotYours",
+  order_finish_failed: "shb.err.finishFailed",
+  not_live_yet: "shb.err.notLiveYet",
 } as const satisfies Record<string, MsgKey>;
 
 /**

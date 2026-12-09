@@ -4,7 +4,7 @@
  * before the lines exist), shop_takes_orders and shop-checkout all refused it with pickup_address_missing.
  *   - SQL (20261209051000): the trigger is a deferred constraint trigger and passes an order whose every line is
  *     at_buyer; shop_takes_orders is true for a shop whose live items are all at-home services. PGlite:
- *     src/test/pglite/shopsServiceOnlyNoPickupAddress.pglite.mjs (applied 3x: 16 PASS; NEW_MIGRATION=skip: 7 FAIL).
+ *     src/test/pglite/shopsServiceOnlyNoPickupAddress.pglite.mjs (applied 3x: 17 PASS; NEW_MIGRATION=skip: 7 FAIL).
  *   - shop-checkout reads the at-home items before the pickup address and lets an at-home order go on without one
  *     (taxed at the service address); behaviour in src/test/edge/shop-checkout.test.ts ("SHO-353: ...").
  *

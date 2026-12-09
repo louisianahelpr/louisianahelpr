@@ -207,6 +207,10 @@ await db.exec(`CREATE TABLE IF NOT EXISTS public.shop_custom_requests (id uuid P
   await db.exec(digital.slice(at, end));
 }
 await db.exec(EVERY);
+// The newest shops_request_order (what prod runs): 20261118055433, restated from 20261106165310 (item options),
+// whose tables, columns and helpers it reads. newestDefinition() stops before H8, so these load here.
+await db.exec(readFileSync(`${MIG_DIR}20261106165310_shops_item_variants.sql`, "utf8"));
+await db.exec(readFileSync(`${MIG_DIR}20261118055433_shops_same_day_after_closing.sql`, "utf8"));
 await db.exec(PICKUP);
 {
   // shop_takes_orders as 20261204072422 left it (its shops_get_shop is not needed here).
@@ -215,6 +219,11 @@ await db.exec(PICKUP);
   await db.exec(TAKES.slice(at, end) + "GRANT EXECUTE ON FUNCTION public.shop_takes_orders(uuid) TO service_role;");
 }
 if (!skip) for (let i = 0; i < 3; i++) await db.exec(NEW);
+{
+  // The order RPC under test is the one prod runs (20261118055433 adds the after-closing check).
+  const src = (await db.query("SELECT prosrc FROM pg_proc WHERE proname = 'shops_request_order'")).rows;
+  ok(src.length === 1 && /shop_closed_for_today\(/.test(src[0].prosrc), "shops_request_order is the newest body (20261118055433)");
+}
 
 async function as(role, uid, sql) {
   try {

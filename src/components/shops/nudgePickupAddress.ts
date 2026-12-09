@@ -16,7 +16,22 @@ function pickupAddressAction(label: string) {
   return { label, onClick: () => document.getElementById("pickup")?.scrollIntoView({ block: "start" }) };
 }
 
-export async function nudgePickupAddress(qc: QueryClient): Promise<void> {
+/**
+ * SHO-353: the owner's shop page reads takes_orders (shop_takes_orders), which turns on an item going live, being
+ * withdrawn or changing where its work is done. Every "page" copy is refreshed so the setup card and the buyer's
+ * "not taking orders yet" line follow it.
+ */
+export function refreshShopTakesOrders(qc: QueryClient): void {
+  void qc.invalidateQueries({ queryKey: ["shops", "page"] });
+}
+
+/**
+ * `atHome`: the item that just went live is a service done at the buyer's place (at_buyer). Nothing is picked up
+ * for it, so it takes orders with no pickup address (SHO-353) and no nudge is shown.
+ */
+export async function nudgePickupAddress(qc: QueryClient, atHome: boolean): Promise<void> {
+  refreshShopTakesOrders(qc);
+  if (atHome) return;
   let address: unknown;
   try {
     address = await qc.fetchQuery({ queryKey: ["shops", "my-pickup-address"], queryFn: fetchMyPickupAddress, staleTime: 30_000 });

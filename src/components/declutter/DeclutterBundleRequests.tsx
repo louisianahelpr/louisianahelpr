@@ -211,7 +211,8 @@ function ItemLines({ r, pick, onPick }: { r: BundleRequest; pick?: Set<string>; 
             {!pick && i.outcome && (
               <span className="shrink-0 text-xs text-muted-foreground">{bundleItemChip(i)}</span>
             )}
-            <span className="shrink-0 font-semibold tabular-nums">{itemPriceLabel(i.price_cents)}</span>
+            {/* DEC-092: the buyer's own list shows what they pay (fee in), like the item's page; the seller sees their price. */}
+            <span className="shrink-0 font-semibold tabular-nums">{pick ? itemPriceLabel(i.price_cents) : oneItemTotalDollars(i.price_cents)}</span>
           </label>
         </li>
       ))}

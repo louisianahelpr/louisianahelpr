@@ -180,20 +180,25 @@ const SERVICE_ONLY = ["invalid_payment", "invalid_refund", "order_not_found", "f
 const RETIRED = ["identity_required_to_buy", "identity_required_to_list", "identity_required_to_claim", "setup_fee_required_to_claim", "setup_fee_required_to_list"];
 
 // Q4-53 (20261209210000) restates declutter_admin_take_down_item (close_reason only): its two refusals reach an admin
-// only, and their words are in src/components/admin/adminRpcErrorCopy.ts (declutter_admin_take_down_item).
-const ADMIN_ONLY = ["item_not_removable", "report_not_for_item"];
+// only, and their words are in src/components/admin/adminRpcErrorCopy.ts (declutter_admin_take_down_item). Only that
+// function's body is left out, so a member-facing Declutter function raising the same codes is still caught.
+const ADMIN_FNS = ["declutter_admin_take_down_item"];
+const dropAdminFns = (sql: string) =>
+  ADMIN_FNS.reduce(
+    (acc, fn) => acc.replace(new RegExp(`CREATE\\s+OR\\s+REPLACE\\s+FUNCTION\\s+public\\.${fn}\\s*\\([\\s\\S]*?(?=CREATE\\s+OR\\s+REPLACE\\s+FUNCTION|$)`, "g"), ""),
+    sql,
+  );
 
 function raisedCodes(): Set<string> {
   const out = new Set<string>(SHARED);
   for (const f of DECLUTTER_FILES) {
-    const sql = blankSqlComments(readFileSync(join(DIR, f), "utf8"));
+    const sql = dropAdminFns(blankSqlComments(readFileSync(join(DIR, f), "utf8")));
     // Every RAISE in these files counts (export_my_data, restated in the
     // follow-ups migration, raises not_authenticated, which is mapped anyway).
     for (const m of sql.matchAll(/RAISE\s+EXCEPTION\s+'([a-z_0-9]+)'/g)) out.add(m[1]);
   }
   for (const c of SERVICE_ONLY) out.delete(c);
   for (const c of RETIRED) out.delete(c);
-  for (const c of ADMIN_ONLY) out.delete(c);
   return out;
 }
 

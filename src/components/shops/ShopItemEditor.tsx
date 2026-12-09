@@ -62,8 +62,12 @@ import { ShopItemWhere, defaultAtBuyer } from "./ShopItemWhere";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import "@/lib/i18n/enShopEdit";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { shopWords } from "@/lib/shops/shopWords";
 
-const STOCK_HINT = "Every order still comes to you to accept.";
+// SHO-049: every word on Add an item / Edit item reads in Spanish in Español (sed.ie.*, esShopEdit); English as written.
+const stockHint = () => wordInLang("sed.ie.stockHint", "Every order still comes to you to accept.");
 /** Audit 11-10 F11: each thing a draft still needs before Publish, in plain words (the server's own limits). */
 export function publishBlockers(x: {
   photos: number; title: string; price: string; unticked: number; cottageNeedsTick: boolean; cottageUnknown: boolean;
@@ -73,22 +77,25 @@ export function publishBlockers(x: {
   digitalWaiting?: number;
 }): string[] {
   const out: string[] = [];
-  if (x.photos < 3) out.push(`Add ${3 - x.photos} more photo${3 - x.photos === 1 ? "" : "s"} (3 to 12).`);
-  if (x.photos > 12) out.push(`Remove ${x.photos - 12} photo${x.photos - 12 === 1 ? "" : "s"} (3 to 12).`);
+  const less = 3 - x.photos;
+  const more = x.photos - 12;
+  if (x.photos < 3) out.push(wordInLang(less === 1 ? "sed.ie.addPhoto1" : "sed.ie.addPhotos", `Add ${less} more photo${less === 1 ? "" : "s"} (3 to 12).`, { n: less }));
+  if (x.photos > 12) out.push(wordInLang(more === 1 ? "sed.ie.removePhoto1" : "sed.ie.removePhotos", `Remove ${more} photo${more === 1 ? "" : "s"} (3 to 12).`, { n: more }));
   const t = x.title.trim().length;
-  if (t < 3 || t > 80) out.push("Give it a title of 3 to 80 characters.");
+  if (t < 3 || t > 80) out.push(wordInLang("sed.ie.needTitle", "Give it a title of 3 to 80 characters."));
   // Read the price the way the save does (cents(): "$", "," and spaces dropped), so "1,200" never blocks Publish.
   const price = x.price.replace(/[$,\s]/g, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(price) || Number(price) <= 0) out.push("Enter a price.");
+  if (!/^\d+(\.\d{1,2})?$/.test(price) || Number(price) <= 0) out.push(wordInLang("sed.ie.needPrice", "Enter a price."));
   // S041: the server's own range (invalid_price), said here instead of a refusal toast after Publish.
   else if (Math.round(Number(price) * 100) < 100 || Math.round(Number(price) * 100) > SHOP_ITEM_MAX_PRICE_CENTS) {
-    out.push(`Set a price from $1 to $${(SHOP_ITEM_MAX_PRICE_CENTS / 100).toLocaleString("en-US")}.`);
+    const max = `$${(SHOP_ITEM_MAX_PRICE_CENTS / 100).toLocaleString("en-US")}`;
+    out.push(wordInLang("sed.ie.priceRange", `Set a price from $1 to ${max}.`, { max }));
   }
-  if (x.digitalWaiting) out.push(`${x.digitalWaiting === 1 ? "A file isn't" : `${x.digitalWaiting} files aren't`} checked yet. Tap Check it or remove ${x.digitalWaiting === 1 ? "it" : "them"} below.`);
-  else if (x.digitalFiles === 0) out.push("Add 1 to 5 files for buyers to download.");
-  if (x.unticked > 0) out.push(`Tick ${x.unticked === 1 ? "the confirmation" : `the ${x.unticked} confirmations`} above.`);
-  if (x.cottageNeedsTick) out.push("Confirm this year's home-kitchen sales above.");
-  if (x.cottageUnknown) out.push("Wait for this year's home-kitchen limit to load.");
+  if (x.digitalWaiting) out.push(wordInLang(x.digitalWaiting === 1 ? "sed.ie.fileWaiting1" : "sed.ie.fileWaiting", `${x.digitalWaiting === 1 ? "A file isn't" : `${x.digitalWaiting} files aren't`} checked yet. Tap Check it or remove ${x.digitalWaiting === 1 ? "it" : "them"} below.`, { n: x.digitalWaiting }));
+  else if (x.digitalFiles === 0) out.push(wordInLang("sed.ie.needFiles", "Add 1 to 5 files for buyers to download."));
+  if (x.unticked > 0) out.push(wordInLang(x.unticked === 1 ? "sed.ie.tick1" : "sed.ie.tick", `Tick ${x.unticked === 1 ? "the confirmation" : `the ${x.unticked} confirmations`} above.`, { n: x.unticked }));
+  if (x.cottageNeedsTick) out.push(wordInLang("sed.ie.cottageTick", "Confirm this year's home-kitchen sales above."));
+  if (x.cottageUnknown) out.push(wordInLang("sed.ie.cottageWait", "Wait for this year's home-kitchen limit to load."));
   return out;
 }
 
@@ -188,7 +195,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     onSuccess: async ({ savedId, sent, next }) => {
       // A live item's edit stays live unless it changes the kind or type, or a check flags the new words (owner 2026-11-05).
       if (next === "pending_review") void toastWhyHeld(savedId, tr); // SHO-112: why it waits
-      else toast.success(next === "live" ? "Saved. It's still on your shop." : "Saved as a draft.");
+      else toast.success(next === "live" ? wordInLang("sed.ie.savedLive", "Saved. It's still on your shop.") : wordInLang("sed.ie.savedDraft", "Saved as a draft."));
       // S054: the photos held before the first save go onto the new item now, in order.
       if (!id && held.length > 0) {
         let failed = 0;
@@ -201,7 +208,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           }
         }
         setHeld([]);
-        if (failed > 0) toast.error(failed === 1 ? "1 photo didn't upload. Add it again under Photos." : `${failed} photos didn't upload. Add them again under Photos.`);
+        if (failed > 0) toast.error(failed === 1 ? wordInLang("sed.ie.photoFailed1", "1 photo didn't upload. Add it again under Photos.") : wordInLang("sed.ie.photoFailed", `${failed} photos didn't upload. Add them again under Photos.`, { n: failed }));
       }
       // SHO-353: a new service's "Where do you do this work?" goes on the item now.
       if (!id && sent.kind === "service" && (newAtBuyer ?? defaultAtBuyer(sent.subtype))) {
@@ -221,7 +228,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       return setShopItemStock(id as string, f.stockCount, f.leadTimeDays, stockBase.loaded);
     },
     onSuccess: () => {
-      toast.success(d.kind === "service" || d.kind === "rental" ? tr("shb.edit.noticeSaved") : "Stock and ready time saved.");
+      toast.success(d.kind === "service" || d.kind === "rental" ? tr("shb.edit.noticeSaved") : wordInLang("sed.ie.stockSaved", "Stock and ready time saved."));
       void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(() => stockBase.reseed());
     },
     onError: errorUnderFieldOrToast,
@@ -244,7 +251,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     if (status !== "live" || !id) return;
     try {
       const v = await requestShopItemAiCheck(id);
-      if (v.flagged) toast.warning("Our checks flagged a photo. The item is off your shop until our team looks at it.");
+      if (v.flagged) toast.warning(wordInLang("sed.ie.photoFlagged", "Our checks flagged a photo. The item is off your shop until our team looks at it."));
     } catch (checkErr) {
       console.warn("[shops] photo check did not run on the live item; it stays live", checkErr);
     }
@@ -277,8 +284,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     // The suggestion's own verdict is not saved; the check at Publish decides (review should-fix 1).
     toast.success(
       s.flagged
-        ? "Suggested. Our checks may send this item to an admin before it's listed."
-        : merged.filled ? "Suggested from your photos. Check it, then save." : "Your words are kept. Clear a field to get a suggestion for it.",
+        ? wordInLang("sed.ie.suggestedFlagged", "Suggested. Our checks may send this item to an admin before it's listed.")
+        : merged.filled ? wordInLang("sed.ie.suggested", "Suggested from your photos. Check it, then save.") : wordInLang("sed.ie.wordsKept", "Your words are kept. Clear a field to get a suggestion for it."),
     );
   };
   // S054: suggestions for a new item from its held photos (nothing uploaded by this call).
@@ -311,7 +318,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       return publishShopItem(itemId);
     },
     onSuccess: (next) => {
-      if (next === "live") toast.success("Listed on your shop.");
+      if (next === "live") toast.success(wordInLang("sed.ie.listed", "Listed on your shop."));
       else void toastWhyHeld(id as string, tr); // SHO-112: why it waits
       refresh();
       void qc.invalidateQueries({ queryKey: ["shops", "cottage"] });
@@ -350,27 +357,27 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
 
   return (
     <section className="space-y-4 rounded-2xl border border-border p-4" aria-labelledby="item-editor-title">
-      <h3 id="item-editor-title" className={titleHidden ? "sr-only" : "text-base font-semibold"}>{id ? "Edit item" : "Add an item"}</h3>
+      <h3 id="item-editor-title" className={titleHidden ? "sr-only" : "text-base font-semibold"}>{id ? wordInLang("sed.it.editTitle", "Edit item") : wordInLang("sed.it.add", "Add an item")}</h3>
       {review.data?.review_note && (
-        <ShopsNotice title="An admin didn't approve this item." tone="warn">
+        <ShopsNotice title={wordInLang("sed.ie.notApproved", "An admin didn't approve this item.")} tone="warn">
           <p className="[overflow-wrap:anywhere]">{review.data.review_note}</p>
         </ShopsNotice>
       )}
       {/* S2-008 (Shops audit 2): the live line only on a live item; a waiting item is told what Save draft does. */}
       {id && status === "live" && (
         <p className="text-ds-13 text-muted-foreground">
-          Changes stay on your shop right away. Changing what kind of item it is, or its type, takes it off until you publish it again.
+          {wordInLang("sed.ie.liveNote", "Changes stay on your shop right away. Changing what kind of item it is, or its type, takes it off until you publish it again.")}
         </p>
       )}
       {id && status === "pending_review" && <ShopItemHeldNotice review={review.data} />}
       {id && status === "pending_review" && (
         <p className="text-ds-13 text-muted-foreground" data-testid="item-waiting-save-note">
-          This item is waiting for review. Saving takes it out of review; publish it again after.
+          {wordInLang("sed.ie.waitingNote", "This item is waiting for review. Saving takes it out of review; publish it again after.")}
         </p>
       )}
       {!id && <ShopItemStartPhotos held={held} setHeld={setHeld} busy={busy} suggesting={aiPhotos.isPending} onSuggest={() => aiPhotos.mutate()} />}
       <div className="space-y-1.5">
-        <Label htmlFor="item-kind">What kind of item</Label>
+        <Label htmlFor="item-kind">{wordInLang("sed.ie.kind", "What kind of item")}</Label>
         <NativeSelect
           id="item-kind"
           
@@ -384,12 +391,12 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           }}
         >
           {(Object.keys(SHOP_ITEM_TYPES) as ShopItemKind[]).map((k) => (
-            <option key={k} value={k}>{SHOP_ITEM_KIND_LABEL[k]}</option>
+            <option key={k} value={k}>{wordInLang(`sed.kind.${k}`, SHOP_ITEM_KIND_LABEL[k])}</option>
           ))}
         </NativeSelect>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="item-type">Type</Label>
+        <Label htmlFor="item-type">{wordInLang("sed.ie.type", "Type")}</Label>
         <NativeSelect
           id="item-type"
           
@@ -401,15 +408,15 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           }}
         >
           {SHOP_ITEM_TYPES[d.kind].map((t) => (
-            <option key={t} value={t}>{SHOP_ITEM_TYPE_LABEL[t] ?? t}</option>
+            <option key={t} value={t}>{shopWords(SHOP_ITEM_TYPE_LABEL[t] ?? t)}</option>
           ))}
         </NativeSelect>
         {serviceTypeHint(d.kind, d.subtype) && (
-          <p className="text-ds-11 text-muted-foreground">{serviceTypeHint(d.kind, d.subtype)}</p>
+          <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.serviceHint", serviceTypeHint(d.kind, d.subtype) ?? "")}</p>
         )}
         {d.kind === "home_food" && (
           <p className="text-ds-11 text-muted-foreground">
-            Only foods Louisiana allows from a home kitchen, with no meat or fish. Plate lunches and other foods that need a health permit can't be listed yet.
+            {wordInLang("sed.ie.homeFoodHint", "Only foods Louisiana allows from a home kitchen, with no meat or fish. Plate lunches and other foods that need a health permit can't be listed yet.")}
           </p>
         )}
       </div>
@@ -419,28 +426,28 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       )}
       {!id && d.kind === "service" && <ShopItemWhere value={newAtBuyer ?? defaultAtBuyer(d.subtype)} onChange={setNewAtBuyer} />}
       <div className="space-y-1.5">
-        <Label htmlFor="item-title">Title</Label>
+        <Label htmlFor="item-title">{wordInLang("sed.ie.title", "Title")}</Label>
         <Input id="item-title" value={d.title} maxLength={80} onChange={(e) => set("title", e.target.value)}
           aria-invalid={fieldError?.field === "title" || undefined} aria-describedby={fieldError?.field === "title" ? "item-title-error" : undefined} />
         {fieldError?.field === "title" && <p id="item-title-error" className="text-ds-13 text-destructive-ink" role="alert">{fieldError.msg}</p>}
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="item-description">Description</Label>
+        <Label htmlFor="item-description">{wordInLang("sed.ie.description", "Description")}</Label>
         <Textarea id="item-description" value={d.description} maxLength={2000} rows={4} onChange={(e) => set("description", e.target.value)} />
-        <p className="text-ds-11 text-muted-foreground">No phone numbers, emails or websites: Shops does not allow contact details.</p>
+        <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.noContact", "No phone numbers, emails or websites: Shops does not allow contact details.")}</p>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {hasOptions && item ? (
           // S2-004: with options the price is each option's own; the item's price is the lowest of them (the server's
           // rollup), so an editable box here only snapped back after Save.
           <div className="space-y-1.5" data-testid="item-price-per-option">
-            <p className="text-ds-13 font-medium">Price</p>
-            <p className="text-ds-13 text-muted-foreground">From {formatItemPrice(item.price_cents)}, set per option below.</p>
+            <p className="text-ds-13 font-medium">{wordInLang("sed.ie.price", "Price")}</p>
+            <p className="text-ds-13 text-muted-foreground">{wordInLang("sed.ie.priceFrom", `From ${formatItemPrice(item.price_cents)}, set per option below.`, { price: formatItemPrice(item.price_cents) })}</p>
           </div>
         ) : (
         <div className="space-y-1.5">
-          <Label htmlFor="item-price">Price (dollars)</Label>
-          <Input id="item-price" inputMode="decimal" value={d.price} placeholder="e.g. 18" onChange={(e) => set("price", e.target.value)}
+          <Label htmlFor="item-price">{wordInLang("sed.ie.priceDollars", "Price (dollars)")}</Label>
+          <Input id="item-price" inputMode="decimal" value={d.price} placeholder={wordInLang("sed.ie.pricePlaceholder", "e.g. 18")} onChange={(e) => set("price", e.target.value)}
             aria-invalid={fieldError?.field === "price" || undefined} aria-describedby={fieldError?.field === "price" ? "item-price-error" : undefined} />
           {fieldError?.field === "price" && <p id="item-price-error" className="text-ds-13 text-destructive-ink" role="alert">{fieldError.msg}</p>}
         </div>
@@ -448,7 +455,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         {!digital && (
         <div className="space-y-1.5">
           {/* Launch pass 1: a service or a rental isn't made, so it asks for notice instead. */}
-          <Label htmlFor="item-lead">{d.kind === "service" || d.kind === "rental" ? "Days' notice you need" : "Days you need to make it"}</Label>
+          <Label htmlFor="item-lead">{d.kind === "service" || d.kind === "rental" ? wordInLang("sed.ie.noticeDays", "Days' notice you need") : wordInLang("sed.ie.makeDays", "Days you need to make it")}</Label>
           <Input id="item-lead" type="number" min={0} max={60} value={d.lead} onChange={(e) => set("lead", e.target.value)} {...fieldErrorProps("lead")} />
           {fieldErrorLine("lead")}
         </div>
@@ -459,8 +466,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       <div className="space-y-2">
         {hasOptions ? (
           <>
-            <p className="text-ds-13 text-muted-foreground" data-testid="item-stock-per-option">How many are ready is set for each option below.</p>
-            <p className="text-ds-11 text-muted-foreground">{STOCK_HINT}</p>
+            <p className="text-ds-13 text-muted-foreground" data-testid="item-stock-per-option">{wordInLang("sed.ie.stockPerOption", "How many are ready is set for each option below.")}</p>
+            <p className="text-ds-11 text-muted-foreground">{stockHint()}</p>
           </>
         ) : (
         // The hint is the label's second line, so the label keeps its 44px tap height with no dead band under one
@@ -468,14 +475,14 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         <div className="flex items-center gap-2" data-testid="item-ready-row">
           <Checkbox id="item-ready" checked={d.readyNow} onCheckedChange={(v) => set("readyNow", v === true)} aria-describedby="item-ready-hint" />
           <Label htmlFor="item-ready" className="flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
-            <span>I have some ready now</span>
-            <span id="item-ready-hint" className="text-ds-11 text-muted-foreground">{STOCK_HINT}</span>
+            <span>{wordInLang("sed.ie.readyNow", "I have some ready now")}</span>
+            <span id="item-ready-hint" className="text-ds-11 text-muted-foreground">{stockHint()}</span>
           </Label>
         </div>
         )}
         {d.readyNow && !hasOptions && (
           <div className="space-y-1.5">
-            <Label htmlFor="item-stock">How many are ready</Label>
+            <Label htmlFor="item-stock">{wordInLang("sed.ie.howMany", "How many are ready")}</Label>
             <Input id="item-stock" type="number" min={0} max={9999} value={d.stock} onChange={(e) => set("stock", e.target.value)} {...fieldErrorProps("stock")} />
             {fieldErrorLine("stock")}
           </div>
@@ -483,35 +490,35 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       </div>
       )}
       {d.kind === "home_food" && (
-        <p className="rounded-lg bg-muted/70 px-3 py-2 text-ds-11">Shown on this item: “{HOME_KITCHEN_NOTICE}”</p>
+        <p className="rounded-lg bg-muted/70 px-3 py-2 text-ds-11">{wordInLang("sed.ie.shownOnItem", `Shown on this item: “${HOME_KITCHEN_NOTICE}”`, { notice: HOME_KITCHEN_NOTICE })}</p>
       )}
       {/* S2-035 (Shops audit 2): a new item's first screen had only an outline "Save draft", which read as the end.
           Its main button now says what comes next, and a line names the steps before Publish. */}
       {!id && (
         <p className="text-ds-13 text-muted-foreground" data-testid="item-new-next-steps">
           {/* M10: a download also needs its file (shops_publish_item: 3 to 12 photos, and 1 to 5 files for digital). */}
-          {digital ? "Saves it as a draft. Next: 3 or more photos and the file, then Publish." : "Saves it as a draft. Next: 3 or more photos, then Publish."}
+          {digital ? wordInLang("sed.ie.nextDigital", "Saves it as a draft. Next: 3 or more photos and the file, then Publish.") : wordInLang("sed.ie.next", "Saves it as a draft. Next: 3 or more photos, then Publish.")}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant={id ? "outline" : "default"} className={id ? undefined : "btn-grad-primary"} disabled={busy} onClick={() => save.mutate()}>
-          {save.isPending ? "Saving…" : !id ? "Save and continue" : status === "live" ? "Save changes" : "Save draft"}
+          {save.isPending ? wordInLang("sed.ie.saving", "Saving…") : !id ? wordInLang("sed.ie.saveContinue", "Save and continue") : status === "live" ? wordInLang("sed.ie.saveChanges", "Save changes") : wordInLang("sed.ie.saveDraft", "Save draft")}
         </Button>
         {id && !draft && status !== "rejected" && !digital && (
           <Button type="button" variant="outline" disabled={stock.isPending} onClick={() => stock.mutate()}>
-            {d.kind === "service" || d.kind === "rental" ? tr("shb.edit.saveNotice") : hasOptions ? "Save ready time" : "Save stock and ready time"}
+            {d.kind === "service" || d.kind === "rental" ? tr("shb.edit.saveNotice") : hasOptions ? wordInLang("sed.ie.saveReady", "Save ready time") : wordInLang("sed.ie.saveStock", "Save stock and ready time")}
           </Button>
         )}
-        <Button type="button" variant="ghost" onClick={() => (unsaved ? setConfirmLeave(true) : onDone())}>Cancel</Button>
+        <Button type="button" variant="ghost" onClick={() => (unsaved ? setConfirmLeave(true) : onDone())}>{wordInLang("sed.ie.cancel", "Cancel")}</Button>
       </div>
       <BrandConfirmDialog
         open={confirmLeave}
         onOpenChange={setConfirmLeave}
-        title="Leave without saving?"
-        description={held.length > 0 ? "Your changes and the photos you picked aren't saved yet." : "Your changes aren't saved yet."}
-        primaryLabel="Leave"
+        title={wordInLang("sed.ie.leaveTitle", "Leave without saving?")}
+        description={held.length > 0 ? wordInLang("sed.ie.leavePhotos", "Your changes and the photos you picked aren't saved yet.") : wordInLang("sed.ie.leaveBody", "Your changes aren't saved yet.")}
+        primaryLabel={wordInLang("sed.leave", "Leave")}
         onPrimary={() => { setConfirmLeave(false); onDone(); }}
-        secondaryLabel="Keep editing"
+        secondaryLabel={wordInLang("sed.keepEditing", "Keep editing")}
       />
 
       {id && photosEditable && (
@@ -525,7 +532,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
 
       {id && draft && (
         <fieldset className="space-y-2">
-          <legend className="text-ds-13 font-medium">Before you publish, confirm</legend>
+          <legend className="text-ds-13 font-medium">{wordInLang("sed.ie.confirmLegend", "Before you publish, confirm")}</legend>
           {need.map((k) => (
             <div key={k} className="flex items-start gap-2">
               <Checkbox
@@ -537,21 +544,21 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
             </div>
           ))}
           {d.kind === "home_food" && cottage.data?.warn && !cottage.data.reached && (
-            <ShopsNotice title="You're close to this year's home-kitchen limit." tone="warn">
-              <p>{`Your home-kitchen sales in the app this year: ${dollars(cottage.data.sales_cents)} of ${dollars(cottage.data.cap_cents)}.`}</p>
+            <ShopsNotice title={wordInLang("sed.ie.capCloseTitle", "You're close to this year's home-kitchen limit.")} tone="warn">
+              <p>{wordInLang("sed.ie.capCloseBody", `Your home-kitchen sales in the app this year: ${dollars(cottage.data.sales_cents)} of ${dollars(cottage.data.cap_cents)}.`, { sales: dollars(cottage.data.sales_cents), cap: dollars(cottage.data.cap_cents) })}</p>
             </ShopsNotice>
           )}
           {d.kind === "home_food" && cottage.data?.reached && (
-            <ShopsNotice title="You've reached this year's home-kitchen limit." tone="warn">
-              <p>New home-kitchen items can be listed again in January.</p>
+            <ShopsNotice title={wordInLang("sed.ie.capReachedTitle", "You've reached this year's home-kitchen limit.")} tone="warn">
+              <p>{wordInLang("sed.ie.capReachedBody", "New home-kitchen items can be listed again in January.")}</p>
             </ShopsNotice>
           )}
           {d.kind === "home_food" && cottage.isError && (
-            <ShopsNotice title="We couldn't load this year's home-kitchen limit." tone="warn">
+            <ShopsNotice title={wordInLang("sed.ie.capLoadFailed", "We couldn't load this year's home-kitchen limit.")} tone="warn">
               <ReportErrorScreen source="ShopItemEditor.cottageLimit" title="We couldn't load this year's home-kitchen limit." />
               <p>{shopsErrorMessage(cottage.error)}</p>
               <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => void cottage.refetch()}>
-                Try again
+                {wordInLang("sed.tryAgain", "Try again")}
               </Button>
             </ShopsNotice>
           )}
@@ -565,7 +572,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           )}
           {blockers.length > 0 && (
             <div className="rounded-lg bg-muted/70 px-3 py-2 text-ds-13" data-testid="item-publish-blockers" aria-live="polite">
-              <p className="font-medium">To publish:</p>
+              <p className="font-medium">{wordInLang("sed.ie.toPublish", "To publish:")}</p>
               <ul className="list-disc pl-5">
                 {blockers.map((b) => <li key={b}>{b}</li>)}
               </ul>
@@ -577,9 +584,9 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
             disabled={busy || blockers.length > 0 || !allTicked || cottageUnknown || (cottageNeedsTick && !underCap)}
             onClick={() => publish.mutate()}
           >
-            {publish.isPending ? "Publishing…" : "Publish"}
+            {publish.isPending ? wordInLang("sed.ie.publishing", "Publishing…") : wordInLang("sed.ie.publish", "Publish")}
           </Button>
-          <p className="text-ds-11 text-muted-foreground">Your item shows on your shop right away. Anything our checks flag gets a quick review first. After a rejection, new items are checked by an admin for 30 days. Edits to a live item keep it live, unless you change what kind of item it is or its type.</p>
+          <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.publishNote", "Your item shows on your shop right away. Anything our checks flag gets a quick review first. After a rejection, new items are checked by an admin for 30 days. Edits to a live item keep it live, unless you change what kind of item it is or its type.")}</p>
         </fieldset>
       )}
     </section>

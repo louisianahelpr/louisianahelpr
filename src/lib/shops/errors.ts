@@ -426,7 +426,8 @@ function inMemberLanguage(text: string): string {
   // with Spanish wins. A code with none keeps its English.
   if (getLang() !== "es") return text;
   if (text === GENERIC) return wordInLang("she.generic", text);
-  for (const [code, english] of [...Object.entries(SHOPS_ERROR_COPY), ...Object.entries(SHOP_CHECKOUT_COPY)]) {
+  // SHO-049: the photo helper's answers on Add an item too.
+  for (const [code, english] of [...Object.entries(SHOPS_ERROR_COPY), ...Object.entries(SHOP_CHECKOUT_COPY), ...Object.entries(SHOP_ITEM_AI_COPY)]) {
     if (english !== text) continue;
     const words = wordInLang(`she.${code}`, text);
     if (words !== text) return words;

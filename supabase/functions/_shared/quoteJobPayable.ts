@@ -19,7 +19,7 @@ export interface QuoteJobPayState {
 }
 
 /** public.job_offer_cutoff in milliseconds: null without a date; no start time = midnight after the date. */
-export function quoteOfferCutoffMs(dateNeeded: string | null, startTime: string | null): number | null {
+function quoteOfferCutoffMs(dateNeeded: string | null, startTime: string | null): number | null {
   if (!dateNeeded) return null;
   if (startTime) return jobLocalStartMs(dateNeeded, startTime);
   const [y, m, d] = dateNeeded.split("-").map(Number);

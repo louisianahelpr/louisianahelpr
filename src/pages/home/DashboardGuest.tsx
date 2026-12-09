@@ -40,6 +40,7 @@ const GuestJobPreview = lazy(() => loadGuestJobPreview().then((m) => (m ? { defa
 // replacing the whole page (job list included) with the error screen; loadModule, as the loader above. Guard: src/test/firstLaunchPolish1203.test.tsx.
 const loadGuestListEnd = () => loadModule(() => import("@/components/sections/GuestListEnd"));
 const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => (m ? { default: m.GuestListEnd } : untilReload())), "GuestListEnd");
+const MapShowListPill = lazy(() => import("@/components/dashboard/MapShowListPill").then((m) => ({ default: m.MapShowListPill })));
 const GuestHowItWorks = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");
 import { queryKeys } from "@/lib/queryKeys";
 import { whenPageSettled } from "@/lib/pageSettled";
@@ -118,9 +119,11 @@ const DashboardGuest = () => {
     geoPlacename: "Louisiana",
   });
 
-  const [view, setView] = usePersistedBrowseView("list");
+  const [storedView, setView] = usePersistedBrowseView("list");
   // Q2836: the in-app look on phone web and in the app alike; only the wide desktop browser gets the site frame.
   const appLook = !useIsWebDesktop();
+  // JOB-021: the app look has no map (owner 08-19), so a Map remembered from a signed-in session never strands a guest.
+  const view = appLook ? "list" : storedView;
 
   // Public open-jobs feed — no auth required (open_jobs_browse view is RLS-public).
   // TWO queries, deliberately, not one. One queryFn that awaited the list THEN poster names + rating stats kept the
@@ -308,7 +311,8 @@ const DashboardGuest = () => {
       }
     >
       <BrowseMap
-        onJobAction={requireSignup}
+        // JOB-020: a pin's job opens the same preview a list tap does (look first), not the sign-up form.
+        onJobAction={(id) => { const j = jobs.find((x) => x.id === id); if (j) openDetailJob(j); else navigate(`/jobs/${id}`); }}
         filters={filters.mapFilter}
         onClearFilters={filters.clearFilters}
         // Guests have no tier, so they see the free-plan rate — the same
@@ -451,7 +455,6 @@ const DashboardGuest = () => {
               onApply={requireSignup}
               onReport={requireSignup}
               onSelect={openDetailJob}
-              onToggleSave={requireSignup}
               index={idx}
             />
           ))}
@@ -566,7 +569,9 @@ const DashboardGuest = () => {
       <div className="mx-auto page-measure">
         {toolbar}
         {view === "map" ? (
-          <div className="h-[70vh] min-h-[420px] overflow-hidden rounded-2xl mt-3">
+          <div className="relative h-[70vh] min-h-[420px] overflow-hidden rounded-2xl mt-3">
+            {/* JOB-021: the members' List pill, so the map has a way back besides Filters > View. */}
+            <Suspense fallback={null}><MapShowListPill onClick={() => setView("list")} /></Suspense>
             {mapView}
           </div>
         ) : (

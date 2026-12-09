@@ -28,7 +28,7 @@ import { subscribeWithRecovery, type RecoveringSubscription } from "@/lib/realti
  * inventory, and that no other file re-binds one of these four).
  */
 
-export type UserRealtimeTopic = "notifications:insert" | "jobs:customer" | "applications:helper" | "messages:inbound";
+export type UserRealtimeTopic = "notifications:insert" | "notifications:update" | "jobs:customer" | "applications:helper" | "messages:inbound";
 export type UserRealtimePayload = RealtimePostgresChangesPayload<Record<string, unknown>>;
 
 interface Listener {
@@ -46,6 +46,8 @@ const buses = new Map<string, Bus>();
 
 function openBus(userId: string): Bus {
   const listeners = new Set<Listener>();
+  // DEC-459: the member's own notice rows, for the UPDATE binding below (server-side filter, CLAUDE.md Realtime).
+  const ownNotices = `user_id=eq.${userId}`;
   // Copied before iterating: a handler may unsubscribe (unmount) mid-dispatch.
   const dispatch = (topic: UserRealtimeTopic) => (payload: UserRealtimePayload) => {
     for (const l of [...listeners]) {
@@ -67,6 +69,14 @@ function openBus(userId: string): Bus {
   const sub = subscribeWithRecovery(
     (name) => supabase
     .channel(name)
+    // DEC-459 (audit 12-03): a notice the server marks read (declutter_retire_ref_notices, when the thing it asked
+    // about moved on) lowers the bell and the app-icon badge at once. UPDATE only: a DELETE event cannot be filtered
+    // to the user, so deleted rows are caught by the feed's re-read on return (notificationFeed.ts).
+    .on(
+      "postgres_changes",
+      { event: "UPDATE", schema: "public", table: "notifications", filter: ownNotices },
+      dispatch("notifications:update"),
+    )
     .on(
       "postgres_changes",
       { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },

@@ -476,8 +476,6 @@ export function ConversationListBody({
                   />
                 );
               })()}
-              {/* F420: the chat sheet for a tapped order row (?order_talk=<order id>), over Messages; closing it takes the parameter off. */}
-              {orderTalks && <OrderTalkFromLink />}
               {!showAllConvos && items.length > CONVO_LIMIT && (
                 <div className="flex justify-center py-3">
                   {/* The shared Button (outline, sm; Q2709 11-05), bark ink. */}
@@ -497,6 +495,10 @@ export function ConversationListBody({
           </div>
           </PullToRefreshWrapper>
           )}
+          {/* F420: the chat sheet for a tapped order row (?order_talk=<order id>), over Messages; closing it takes the
+              parameter off. DEC-463: mounted once, outside the list/empty ternary, so the sheet stays open when a
+              reply turns the last unread row read (it returns null with no ?order_talk). */}
+          <OrderTalkFromLink />
 
           {/* Multi-select action bar.
               

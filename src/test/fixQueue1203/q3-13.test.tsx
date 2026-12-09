@@ -5,7 +5,9 @@
  * @mutate src/content/guideSearchView.ts |   if (m.notTypes && pick.type && m.notTypes.includes(pick.type)) return false; |
  * @mutate src/content/guideSearchView.ts |   if (m.notWords && m.notWords.test(pick.name)) return false; |
  * @mutate src/content/guideSearchPages.mjs | "pajamas", "loungewear", "sports-bra", "trail-camera", "gift-wrap"] | "pajamas", "gift-wrap"]
- * @mutate src/content/guideSearchPages.mjs | crab boil\|joggers\|undershirt)\b/i | crab boil)\b/i
+ * @mutate src/content/guideSearchPages.mjs | crab boil\|joggers\|undershirt\|fishing\|hunting\|camo\|mosquito)\b/i | crab boil)\b/i
+ * @mutate src/content/guideSearchPages.mjs | undershirt\|fishing\|hunting\|camo\|mosquito)\b/i | undershirt)\b/i
+ * @mutate src/content/guideSearchPages.mjs |     intro: "These are the skincare, hair, lip, fragrance | intro: "The skincare, hair, lip, fragrance
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | {themed ? <><span className="sr-only">{themed.prefix}</span>{themed.shown}</> : needs ? needs.base : pick.name} | {needs ? needs.base : pick.name}
  * @mutate src/pages/info/giftGuides/kidAgeLine.ts |   if (tag.ageMin > 0 && tag.ageMin < 2 && !Number.isInteger(tag.ageMin)) { |   if (false) {
  * @mutate src/content/guideSearchView.ts |     if (g === "kids" && p.type === "pajamas" && ++kidsPajamas > SEARCH_KIDS_PAJAMA_CAP) return false; |
@@ -71,7 +73,7 @@ const sectionDollars = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>("
   dollars: [...s.querySelectorAll("[data-gift-price]")].map((p) => Number((p.textContent ?? "").replace(/^(~|from )\$/, ""))),
 }));
 
-const NOT_AT_WORK = /Acne|Antiperspirant|Gun Clean|Leggings|Sleep Pants|Better Than Sex|Face Paint|Screw Extractor|PowerBait|Spinnerbait|Crab Boil|DUDE Wipes|Hunting Knife|Things I Love About You|Gift Bags|Gift Tags|Joggers|Sports Bra|Undershirt|Trail Camera/i;
+const NOT_AT_WORK = /Acne|Antiperspirant|Gun Clean|Leggings|Sleep Pants|Better Than Sex|Face Paint|Screw Extractor|PowerBait|Spinnerbait|Crab Boil|DUDE Wipes|Hunting Knife|Things I Love About You|Gift Bags|Gift Tags|Joggers|Sports Bra|Undershirt|Trail Camera|Fishing|Hunting|Camo|Mosquito/i;
 
 describe("Q3-13: gift guides", () => {
   it("V-496 V-521: the coworker and Secret Santa pages leave out personal, hunting and fishing items; the guides keep them", () => {
@@ -90,7 +92,11 @@ describe("Q3-13: gift guides", () => {
     }
     // A plain office gift stays.
     expect(picksOf("gifts-for-coworkers-under-15").some((p) => /hand warmer|playing cards|lip balm|mug/i.test(p.name))).toBe(true);
-    expect(searchPageBySlug("gifts-for-coworkers-under-15")!.intro).toMatch(/^Office-friendly gifts under \$15/);
+    expect(searchPageBySlug("gifts-for-coworkers-under-15")!.intro).toMatch(/^These office-friendly gifts under \$15/);
+    // Review: fishing gear filed under another type (a bag, a tee, socks) and the mosquito repeller are on Her/Him under $25 too.
+    for (const re of [/Fishing Sling Bag/, /Fishing Tee/, /Fishing Socks/, /Mosquito/]) {
+      expect(herHim.some((p) => re.test(p.name) && (p.price ?? 99) < 25 && !["hunting", "fishing"].includes(p.type ?? "")), String(re)).toBe(true);
+    }
     expect(searchPageBySlug("secret-santa-gifts-under-25")!.intro).not.toMatch(/^Every gift/);
   });
 
@@ -176,6 +182,16 @@ describe("Q3-13: gift guides", () => {
       expect(intro, slug).not.toMatch(/—/);
     }
     expect(searchPageBySlug("gifts-for-toddlers")!.intro).toContain("that the maker says are right for ages 0 to 2.");
+    // Review: every search page line is a whole sentence ("These ..."), never a verbless "The X gifts on our guide" or an
+    // "Every gift" claim (the kids pajama cap and the office filter hold picks back, so "every" would be false).
+    expect(SEARCH_PAGES.length).toBeGreaterThan(30);
+    for (const sp of SEARCH_PAGES) {
+      expect(sp.intro, sp.slug).toMatch(/^These /);
+      expect(sp.intro, sp.slug).not.toMatch(/\bevery\b/i);
+      expect(sp.intro, sp.slug).not.toMatch(/\b(gifts|accessories|consoles) on our\b/);
+      expect(sp.intro, sp.slug).not.toMatch(/—|cheapest first/);
+      expect(sp.intro, sp.slug).toMatch(/\.$/);
+    }
   });
 
   it("V-507: on Recommended an under-$50 page opens on its $25–$50 gifts; the price choices stay plain price order", async () => {

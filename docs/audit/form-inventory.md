@@ -34,7 +34,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/admin/AdminAuditLog.tsx` | checkbox/switch/radio×1 |  |  | audit-show-test |
-| `src/components/admin/AdminBanReview.tsx` | textarea×2 |  |  | Ban reason · Dismissal note |
+| `src/components/admin/AdminBanReview.tsx` | textarea×2 |  |  | ban-review-member-reason · Dismissal note |
 | `src/components/admin/AdminCredentialQueue.tsx` | input×2, textarea×1 | checkbox |  | Credential rejection reason · e.g. The photo is blurry · Open credential document |
 | `src/components/admin/adminDisputes/DisputeCard.tsx` | input×1, textarea×4 | range | 500, 1000 | e.g. the job was never paid for · admin-dispute-party · Helpr |
 | `src/components/admin/AdminExceptionQueue.tsx` | input×1, textarea×2 | checkbox |  | Resolution note |
@@ -67,7 +67,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/AdminUserNotes.tsx` | textarea×2, select×2 |  |  | New admin note · Note category · Edit note · Delete note |
 | `src/components/admin/AdminUsers.tsx` | input×1, select×1 | search |  | Name, email, phone, job ID · Clear search · Sort by · admin-user-summaries-failed |
 | `src/components/admin/AdminWishLinks.tsx` | input×1 | text | 500 | Paste our affiliate link (https://…) |
-| `src/components/admin/BanDialog.tsx` | textarea×1, select×1 |  |  | Action type · Reason · Reason note · Ban duration |
+| `src/components/admin/BanDialog.tsx` | textarea×2, select×1 |  |  | Action type · Reason · ban-member-reason · ban-private-note · Only admins see this. · Ban duration |
 | `src/components/admin/credentialQueue/ExpiryField.tsx` | input×1, date/calendar×1 | date |  |  |
 | `src/components/admin/dashboard/DateRangeBar.tsx` | input×1 | number |  | custom-days |
 | `src/components/admin/DeleteUserDialog.tsx` | input×1, textarea×1 | text | 500 | Reason they |

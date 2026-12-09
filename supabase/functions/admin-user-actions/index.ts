@@ -12,6 +12,8 @@ import { checkRateLimit, rateLimitResponse } from '../_shared/rate-limit.ts'
 import { serve } from "../_shared/buildStamp.ts";
 import { centralDateTimeLabel } from '../_shared/centralDateTime.ts'
 import { STRIKE_RULE } from '../_shared/strikeRule.ts'
+import { ALREADY_BANNED_MESSAGE } from '../_shared/banStatus.ts'
+import { ACCOUNT_ACTION_MISTAKE_LINE, accountActionNotice } from './accountActionNotice.ts'
 
 /** A strike email's reason line when the admin left the note blank (F182, owner's message review 11-09). */
 const STRIKE_NO_NOTE_LINE = 'Our team found a break of the community rules. Reply to this email if you\'d like to know more.'
@@ -312,6 +314,8 @@ serve(async (req) => {
             code: 'ban_review_open',
           })
         }
+        // FTU-1636: a warning never lowers a ban; nothing was written.
+        if (/already_banned/.test(applyErr.message)) return json(409, { error: ALREADY_BANNED_MESSAGE, code: 'already_banned' })
         if (/user_not_found/.test(applyErr.message)) return json(404, { error: 'User not found', rejected: true })
         throw new Error(`admin_apply_account_action failed: ${applyErr.message}`)
       }
@@ -327,11 +331,62 @@ serve(async (req) => {
         details: { kind, reason, suspended_until: until, applied: a },
         source: 'admin-user-actions',
       }, postSlackOpsAlert)
+
+      // FTU-1640: the member's notice is sent HERE, after the standing landed.
+      // BanDialog used to send it through create-notification, whose email sits
+      // behind the member's System alerts setting (and a banned member can't
+      // open the bell). Account standing is transactional: the bell row is
+      // written and the AdminActionEmail is always queued, never gated on a
+      // preference. email_sent / notified go back so the admin is told when
+      // either didn't go out.
+      const suspendedUntil = a.suspended_until ?? until
+      const notice = accountActionNotice(kind, reason, suspendedUntil ? new Date(suspendedUntil) : null)
+      const notified = await notifyUser({
+        user_id: targetUserId,
+        title: notice.title,
+        message: notice.bellMessage,
+        type: 'warning',
+        link: notice.link,
+      }, `apply_account_action(${kind})`)
+      let emailResult: { ok: boolean; error?: string } = { ok: false }
+      if (profile.email) {
+        const actionAppUrl = getAppUrl()
+        const { html, text } = await renderEmail(
+          React.createElement(AdminActionEmail, {
+            preheader: notice.preheader,
+            title: notice.title,
+            greetingName: profile.full_name || 'there',
+            paragraphs: [notice.lead],
+            // The member-facing reason only (BanDialog's private note never
+            // reaches p_reason). React escapes it as a JSX child.
+            callouts: [
+              ...(reason.trim() ? [{ tone: 'note' as const, body: reason.trim() }] : []),
+              { tone: 'plain' as const, body: ACCOUNT_ACTION_MISTAKE_LINE },
+            ],
+            ctaUrl: `${actionAppUrl}${notice.ctaPath}`,
+            ctaLabel: notice.ctaLabel,
+          }),
+        )
+        emailResult = await queueEmail(admin, {
+          to: profile.email,
+          subject: notice.title,
+          html,
+          text,
+          templateName: 'admin_account_action',
+          replyTo: SUPPORT_EMAIL,
+        })
+        if (!emailResult.ok) console.error('[admin-user-actions] apply_account_action email not queued:', emailResult.error)
+      } else {
+        console.error('[admin-user-actions] apply_account_action: the member has no email on file; no email sent')
+      }
+
       return json(200, {
         success: true,
         appliedBanStatus: a.ban_status,
         appliedSuspendedUntil: a.suspended_until ?? null,
         stateChanged: a.state_changed === true,
+        notified,
+        ...emailStatusFields(emailResult),
       })
     }
 
@@ -818,6 +873,12 @@ serve(async (req) => {
             error: 'This account is under a ban settlement review. Confirm or lift it under Fraud → Ban settlement reviews first. Nothing was changed.',
             code: 'ban_review_open',
           }), { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+        }
+        // FTU-1636: a strike never lowers or re-dates a ban; nothing was written.
+        if (/already_banned/.test(applyErr.message)) {
+          return new Response(JSON.stringify({ error: ALREADY_BANNED_MESSAGE, code: 'already_banned' }), {
+            status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
         }
         throw new Error(`Failed to record the strike: ${applyErr.message}`)
       }

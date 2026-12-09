@@ -38,6 +38,8 @@ vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), succe
 vi.mock("@/hooks/useDarkMode", () => ({ useDarkMode: () => ({ theme: "system", setTheme: vi.fn() }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: null }) }));
 // Deep audit 1122 #136: the Warnings tab reads Declutter's strikes too; none here, so its all-clear stands.
+// FTU-1658 (Q3-36): the Warnings tab also reads the member's own applications restriction; none here.
+vi.mock("@/lib/applicationsPausedRead", () => ({ fetchMyApplicationsPausedUntil: async () => null }));
 vi.mock("@/lib/declutter/strikes", () => ({ fetchMyActiveStrikeEnds: async () => [], fetchMyActiveStrikes: async () => 0 }));
 
 import { enAccount } from "@/lib/i18n/enAccount";

@@ -16977,6 +16977,7 @@ export type Database = {
           id: string
           job_id: string | null
           reported_by: string | null
+          review_due_at: string | null
           user_id: string
           violation_type: string
         }
@@ -16987,6 +16988,7 @@ export type Database = {
           id?: string
           job_id?: string | null
           reported_by?: string | null
+          review_due_at?: string | null
           user_id: string
           violation_type: string
         }
@@ -16997,6 +16999,7 @@ export type Database = {
           id?: string
           job_id?: string | null
           reported_by?: string | null
+          review_due_at?: string | null
           user_id?: string
           violation_type?: string
         }
@@ -22437,6 +22440,8 @@ export type Database = {
         Returns: number
       }
       my_credential_tier: { Args: never; Returns: number }
+      my_applications_paused_until: { Args: never; Returns: string }
+      my_ban_review_is_open: { Args: never; Returns: boolean }
       my_badge_reads: {
         Args: { p_keys: string[] }
         Returns: Json

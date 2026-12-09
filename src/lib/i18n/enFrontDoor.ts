@@ -395,6 +395,9 @@ export const enFrontDoor = {
   "fd.sup.subjectOptional": "Subject (optional)",
   // FTU-0922/FTU-1533 (12-9): the Rules' short version, one timeline for a fix, a dispute and the Helpr Guarantee.
   "fd.legal.rulesFixTimeline": "Before you approve: you have {a} hours after the Helpr marks it done to approve it or ask for a change. Ask for a change and the Helpr has {r} hours to fix it, then you have {r} hours to accept the fix or open a dispute. If a dispute isn’t settled, our team decides, and the money stays held until then. After you approve: a one-Helpr job is covered by the Helpr Guarantee for {g} hours. Tap Not done right on the job page.",
+  "fd.strike.reviewOpen": "Our team is still looking at your account. We'll message you when it's decided.",
+  "fd.apply.pausedUntil": "You can't apply to jobs until {when}. Questions? Message our team from Help.",
+  "fd.apply.paused": "You can't apply to jobs for now. Questions? Message our team from Help.",
 } as const;
 
 addEnglish(enFrontDoor);

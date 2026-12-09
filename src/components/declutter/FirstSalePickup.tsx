@@ -128,7 +128,7 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
       {needs.defaults && !form.free && (
         <div className="space-y-1" data-first-sale-porch="">
           {/* The address box above already says only the buyer who pays sees it, so the short line is used there. */}
-          <p className="text-ds-14 text-foreground">{tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeans")}</p>
+          <p className="text-ds-14 text-foreground">{tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeansSaved")}</p>
           <p className="text-ds-14 text-foreground">
             {tr("sf.fs.safeSpotAsk")}{" "}
             <Link to="/declutter/settings?from=sell" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-first-sale-safe-spot="">

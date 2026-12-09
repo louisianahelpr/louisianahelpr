@@ -89,10 +89,13 @@ beforeEach(() => { invoke.mockReset(); takesTips = null; owedRows = []; forecast
 describe("Q5-144", () => {
   it("FTU-0697 FTU-1035: plain sentence-case export words, 'Name' not 'Helper', and 'Remove it' for one gift", () => {
     const exp = src("src/components/EarningsExport.tsx");
-    for (const s of ['>Date range</label>', '>This year so far<', '>One month<', '>Custom dates<', "`Name,${escape(helperName)}`",
+    for (const s of ['>{t("mny.x.exRange")}</label>', '>{t("mny.x.exYtd")}<', '>{t("mny.x.exMonth")}<', '>{t("mny.x.exCustom")}<', "`Name,${escape(helperName)}`",
       "Note,${escape(`${SALES_TAX_NOTE} Net payout does not include tips.`)}"]) {
       expect(exp).toContain(s);
     }
+    // FTU-1369 (Q3-24) moved the dialog's words into enMoneyPages; the same sentence-case English, word for word.
+    expect([enMoneyPages["mny.x.exRange"], enMoneyPages["mny.x.exYtd"], enMoneyPages["mny.x.exMonth"], enMoneyPages["mny.x.exCustom"]])
+      .toEqual(["Date range", "This year so far", "One month", "Custom dates"]);
     expect(exp).not.toMatch(/Date Range|Year-to-Date|Specific Month|Custom Range|Helper,|Helper: |"Note,Parish tax/);
     // The PDF header: the full name, sentence case, no em dash.
     expect(exp).toContain('doc.text("Louisiana Helpr earnings statement", 40, 50);');

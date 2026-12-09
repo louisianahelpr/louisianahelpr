@@ -53,7 +53,7 @@
  * @mutate src/pages/admin/preview/previewParts.tsx | <path d={d} vectorEffect="non-scaling-stroke" /> | <path d={d} />
  * @mutate src/lib/iconWeight.ts | export const ICON_STROKE_PX = 1.75; | export const ICON_STROKE_PX = 2;
  * @mutate src/App.tsx | <LucideProvider strokeWidth={ICON_STROKE_PX} nonScalingStroke> | <LucideProvider strokeWidth={ICON_STROKE_PX}>
- * @mutate src/components/profile/ProfileEditForm.tsx | <Check className="w-3 h-3" /> Looks good | <Check className="w-3 h-3" strokeWidth={3} /> Looks good
+ * @mutate src/components/profile/ProfileEditForm.tsx | <Check className="w-3 h-3" /> {wordInLang("pef.looksGood" | <Check className="w-3 h-3" strokeWidth={3} /> {wordInLang("pef.looksGood"
  * @mutate tailwind.config.ts |         "ds-17": ["16px", |         "ds-17": ["17px",
  * @mutate src/index.css |   --headline-section: 20px; |   --headline-section: 19px;
  * @mutate src/components/landing/LandingBrowseShell.tsx | <h2 id={titleId} className="font-display landing-serif landing-h2" | <h2 id={titleId} className="font-display landing-serif landing-h2 sm:text-[44px]"

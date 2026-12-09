@@ -46,7 +46,7 @@ describe("avatarCaption", () => {
       // The distinction this whole callback exists for: a member looking at a
       // coloured square must be told the upload did not take, not invited to
       // "change" a photo they believe is fine.
-      expect(avatarCaption(reason, true)).toBe("That photo came through blank — tap to pick another.");
+      expect(avatarCaption(reason, true)).toBe("That photo came through blank. Tap to pick another.");
     },
   );
 
@@ -62,7 +62,7 @@ describe("avatarCaption", () => {
 
   it("does not blame the member for a load failure they cannot fix", () => {
     const copy = avatarCaption("load-error");
-    expect(copy).toBe("We couldn't load your photo — tap to try another.");
+    expect(copy).toBe("We couldn't load your photo. Tap to try another.");
     expect(copy).not.toMatch(/blank/i);
   });
 
@@ -103,7 +103,7 @@ describe("PhotoNameSection", () => {
     expect(live).toHaveTextContent("Add a photo so neighbors know who they're dealing with.");
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [] } });
-    expect(live).toHaveTextContent("That photo came through blank — tap to pick another.");
+    expect(live).toHaveTextContent("That photo came through blank. Tap to pick another.");
   });
 
   it("keeps the file input reachable and named", () => {
@@ -118,4 +118,4 @@ describe("PhotoNameSection", () => {
 // @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx |       if (!uploadedThisVisit) return wordInLang("profile.photo.addCaption", NO_PHOTO_CAPTION); |       if (!uploadedThisVisit) {}
 // @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | {avatarCaption(photoRejection, uploadedThisVisit)} | {avatarCaption(photoRejection, true)}
 // @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx |     setUploadedThisVisit(true);\n    onAvatarUpload(e); |     onAvatarUpload(e);
-// @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | Anyone can see this photo — never use a photo of an ID, license or document. | Anyone can see this photo.
+// @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | Anyone can see this photo. Never use a photo of an ID, license or document. | Anyone can see this photo.

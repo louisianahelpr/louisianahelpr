@@ -234,7 +234,6 @@ const CONVERTED = [
   "src/components/shops/ShopSetupCard.tsx",
   "src/components/shops/shopsUi.tsx",
   "src/pages/shops/ShopEditPage.tsx",
-  "src/pages/shops/ShopPage.tsx",
   "src/pages/shops/ShopsPage.tsx",
 ];
 

@@ -4,7 +4,7 @@
 // @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowOnWay", { name })} | {name} is on the way
 // @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowConfirmNote")} | You'll confirm once they say they've arrived.
 // @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | return t("jl.approveLeftV2", { left: h > 0 ? `${h}h ${m}m` : `${m}m` }); | return `${h > 0 ? `${h}h ${m}m` : `${m}m`} left to tap Approve and release or Something's not right, then Helpr support steps in`;
-// @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | if (ms <= 0) return t("jl.approveLate"); | if (ms <= 0) return "You can still approve. Helpr support will check in, and your payment stays held.";
+// @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | if (ms <= 0) return t("jl.approveLateV2"); | if (ms <= 0) return "You can still approve. Check the work first. Something wrong? Tap More, then Something's not right.";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -38,7 +38,7 @@ describe("job stage lines speak Spanish (area 11 M12)", () => {
 
   it("the approve clock, before and after the window", () => {
     expect(reviewTimeLeft(NOW + (2 * 60 + 5) * 60_000, NOW)).toBe("Le quedan 2h 5m para tocar Aprobar y pagar o Algo no está bien; después interviene el soporte de Helpr");
-    expect(reviewTimeLeft(NOW - 1, NOW)).toBe(esJobLines["jl.approveLate"]);
+    expect(reviewTimeLeft(NOW - 1, NOW)).toBe(esJobLines["jl.approveLateV2"]);
   });
 
   it("the on-the-way block", () => {

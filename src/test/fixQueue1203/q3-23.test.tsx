@@ -12,6 +12,8 @@
  * - FTU-0628: Jobs settings has an intro line and plain row lines.
  * - FTU-0516: the 2-hour reminder names the real path to Directions (More), in both languages.
  * - FTU-0382: a no-show repost whose date has passed says to pick a new date or cancel, and the page drops Share.
+ * - FTU-1714: past the approve window the page's line no longer reads as a warning and says where "Something's not
+ *   right" is (More, owner pick 11-08 JP2 keeps it in the menu), in both languages.
  *
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |     { key: "start", label: wordInLang("jw.hired.start", "Add a before photo, then tap Start working"), state: "later" as const }, |
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |       detail: idCheckOn\n | detail: true\n
@@ -24,6 +26,7 @@
  * @mutate src/components/job-card/ActivityEmptyState.tsx | : wordInLang("jw.emptyWorkingTitle", "You haven't applied to any jobs yet")) | : "No jobs yet")
  * @mutate src/components/job-card/jobStatusLine.ts |   applied: (n) => inLang("cl.hn.applied", `Waiting for ${n} to pick a Helpr`, { name: n }), |   applied: (n) => `${n} hasn't replied yet`,
  * @mutate src/components/tracker/jobNextStep.ts |     if (o.noShowRepostedOn != null && o.noShowStartPassed) return | if (false) return
+ * @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | if (ms <= 0) return t("jl.approveLateV2"); | if (ms <= 0) return t("jl.approveLate");
  * @mutate src/components/reviewPanel/ReviewQuestionCard.tsx |         placeholder={wordInLang("rv.placeholderPublic", "Add a few words (shown on their profile)")} |         placeholder="Add a few words (optional)"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -315,5 +318,21 @@ describe("FTU-0382: a no-show repost whose date has passed", () => {
     const dialog = code("src/components/job-card/NoShowDialog.tsx");
     expect(dialog).toContain("Next, pick a new date so Helprs can see it again, or cancel and get your money back. Our team is told.");
     expect(dialog).not.toContain("If you do neither");
+  });
+});
+
+describe("FTU-1714: the 'done, waiting for you' line past the approve window", () => {
+  afterEach(() => __resetLangForTests());
+  it("FTU-1714: says check the work and where Something's not right is, never 'your payment stays held'", async () => {
+    const { reviewTimeLeft } = await import("@/pages/jobs/jobPage/reviewTimeLeft");
+    const now = Date.parse("2026-11-10T15:00:00Z");
+    const line = reviewTimeLeft(now - 60_000, now);
+    expect(line).toBe("You can still approve. Check the work first. Something wrong? Tap More, then Something's not right.");
+    expect(line).not.toMatch(/payment stays held/);
+    // The line's promise holds: the page's More list carries "Something's not right" (NOT_RIGHT_LABEL).
+    expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain('{ key: "not-right", label: NOT_RIGHT_LABEL, go: posterActions.notRight, inMenu: true }');
+    setLang("es");
+    await ensureLangLoaded("es");
+    expect(reviewTimeLeft(now - 60_000, now)).toBe("Todavía puede aprobar. Revise el trabajo primero. ¿Algo está mal? Toque Más y luego Algo no está bien.");
   });
 });

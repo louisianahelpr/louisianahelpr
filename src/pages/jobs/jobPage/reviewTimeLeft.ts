@@ -35,7 +35,8 @@ export function reviewTimeLeft(deadlineMs: number, now = Date.now()): string {
   const ms = deadlineMs - now;
   // F273: past the window the poster can still approve (the admin alert closes itself on approval, 20261023143240),
   // so the line says so, never a bare "24 hours passed" that read as too late.
-  if (ms <= 0) return t("jl.approveLate"); // Area 11 M12: through t(), Spanish in esJobLines.ts
+  // FTU-1714: and where "Something's not right" is (More), never a line that reads as a warning.
+  if (ms <= 0) return t("jl.approveLateV2"); // Area 11 M12: through t(), Spanish in esJobLines.ts
   const mins = Math.floor(ms / 60_000);
   const h = Math.floor(mins / 60);
   const m = mins % 60;

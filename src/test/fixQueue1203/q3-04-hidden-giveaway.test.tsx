@@ -19,6 +19,8 @@
  * @mutate src/components/Navbar.tsx |             {giveawayLinkShows(isNativePlatform) && ( |             {false && (
  * @mutate src/components/GiftGuidesPromo.tsx |         {giveawayLink && !giveaway && ( |         {false && (
  * @mutate src/pages/home/HomeDashboard.tsx | <GiftGuidesPromo where="home" giveawayLink={!giveawayShows && giveawayLinkShows(isNativePlatform)} /> | <GiftGuidesPromo where="home" />
+ * @mutate src/components/profile/ProfileLinkRow.tsx |               {!pageHidden && ( |               {true && (
+ * @mutate src/components/profile/SettingsTab.tsx | changedOnce={!!profile.handle_changed_at} pageHidden={pageHidden} /> | changedOnce={!!profile.handle_changed_at} />
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,7 +35,7 @@ const page = vi.hoisted(() => ({ answer: null as unknown }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: null, isAdmin: false }) }));
 vi.mock("@/lib/profileLink/api", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/profileLink/api")>();
-  return { ...real, fetchPublicProfile: vi.fn(async () => page.answer) };
+  return { ...real, fetchPublicProfile: vi.fn(async () => page.answer), ensureMyHandle: vi.fn(async () => ({ handle: "eli-b" })) };
 });
 
 const { YouCard } = await import("@/components/profile/profileLanding/YouCard");
@@ -44,6 +46,7 @@ const { default: GiftGuidesPromo } = await import("@/components/GiftGuidesPromo"
 const { useProfileLandingDerived } = await import("@/components/profile/profileLanding/useProfileLandingDerived");
 const { useHiddenPageUpTop } = await import("@/pages/home/useHiddenPageUpTop");
 const { giveawayLinkShows } = await import("@/components/giftGuidesPromoGate");
+const { ProfileLinkRow } = await import("@/components/profile/ProfileLinkRow");
 type Profile = import("@/components/profile/profileLanding/types").Profile;
 
 const code = (p: string) => blankComments(readFileSync(join(process.cwd(), p), "utf8"));
@@ -113,6 +116,23 @@ describe("Q3-04 hidden profile (V-007)", () => {
     expect(settings).toBeGreaterThan(0);
     expect(panels.slice(settings, panels.indexOf("/>", settings))).toContain("pageHidden={pageHidden}");
     expect(code("src/components/profile/SettingsTab.tsx")).toContain("useProfileLandingDerived({ profile, pageHidden })");
+  });
+
+  it("V-007: Settings' profile link row leaves out 'Share my profile' while the page is hidden (Change link stays)", async () => {
+    const wrap = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
+    const open = async (pageHidden?: boolean) => {
+      const r = render(<ProfileLinkRow name="Eli" pageHidden={pageHidden} />, { wrapper: wrap });
+      await act(async () => { r.container.querySelector<HTMLButtonElement>("[data-settings-row='profile-link'] button")?.click(); });
+      await waitFor(() => expect(r.container.querySelector("[data-change-link]")).not.toBeNull());
+      return r.container;
+    };
+    expect((await open()).querySelector("[data-share-my-profile]")).not.toBeNull();
+    cleanup();
+    const hidden = await open(true);
+    expect(hidden.querySelector("[data-share-my-profile]")).toBeNull();
+    expect(hidden.querySelector("[data-change-link]")).not.toBeNull();
+    // Wired: SettingsTab hands the row the same "does my page open?" answer.
+    expect(code("src/components/profile/SettingsTab.tsx")).toMatch(/<ProfileLinkRow [^>]*pageHidden=\{pageHidden\} \/>/);
   });
 
   it("V-007: on a phone Home draws the hidden notice under Needs you, not at the bottom; the wide side column keeps it", async () => {

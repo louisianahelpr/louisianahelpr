@@ -4,7 +4,7 @@
  *   F419 a dead /messages/<id> link said "Page not found": it says it was a conversation and opens the inbox.
  *   F257 the 404's screen-reader heading was "Error 404": it is the page's title.
  *   F473 the chat's offline toast did not say the typed message is kept: it does.
- *   F454 Notifications' push row said "Turn on app notifications": the button says "Get alerts on this phone".
+ *   F454 Notifications' push row said "Turn on app notifications": the button says "Turn on alerts for this phone".
  *   F480 the inbox search placeholder said only "Search conversations": it names names, jobs and messages.
  *   F458 "I can help with" had nothing saying it is for Helprs: one line under it does.
  *
@@ -16,7 +16,7 @@
  * @mutate src/pages/info/NotFound.tsx | letterSpacing: "-0.015em" }}>{copy.title}</h1> | letterSpacing: "-0.015em" }}>Error 404</h1>
  * @mutate src/lib/requireOnline.ts |   toast.error(offlineMessage); |   toast.error(OFFLINE_MESSAGE);
  * @mutate src/pages/messages/messagesData/sendHandlers.ts |     if (!requireOnline(OFFLINE_MESSAGE_KEPT)) return false; |     if (!requireOnline()) return false;
- * @mutate src/components/notificationPreferences/PushDeviceHint.tsx | wordInLang("np.push.ctaWeb", "Get alerts in this browser") | wordInLang("np.push.ctaWeb", "Turn on app notifications")
+ * @mutate src/components/notificationPreferences/PushDeviceHint.tsx | wordInLang("np.push.ctaWeb", "Turn on alerts in this browser") | wordInLang("np.push.ctaWeb", "Turn on app notifications")
  * @mutate src/components/messages/ConversationList.tsx |         placeholder={`${t("chat.searchHint")}…`} |         placeholder={`${t("chat.search")}…`}
  * @mutate src/components/profile/ProfileEditForm.tsx |               <p className="text-ds-11 text-muted-foreground" data-skills-hint="">Only if you want to work jobs.</p>\n |
  */
@@ -101,7 +101,7 @@ describe("audit 11-10: the chat's offline toast says the message is kept (F473)"
 describe("audit 11-10: Notifications push row (F454)", () => {
   it("the button says what you get", () => {
     render(<PushDeviceHint />);
-    expect(screen.getByRole("button", { name: "Get alerts in this browser" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Turn on alerts in this browser" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Turn on app notifications" })).toBeNull();
   });
 });

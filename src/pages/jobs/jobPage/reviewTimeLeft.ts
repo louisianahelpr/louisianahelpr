@@ -27,7 +27,7 @@ export function approveDeadlineMs(job: {
 }
 
 /**
- * "23h 52m left to approve or ask for a change, then Helpr support steps in", or, once the window passed, that support
+ * "23h 52m left to tap Approve and release or Something's not right, then Helpr support steps in" (FTU-0390), or, once the window passed, that support
  * reaches out. Area 11 M10 (11-18): the line names what the window is FOR, as escrowTiming.ts THE RULE says it (rule 2:
  * neither approved nor asked for a change within APPROVAL_WINDOW_HOURS, support steps in; the money stays held).
  */
@@ -39,5 +39,5 @@ export function reviewTimeLeft(deadlineMs: number, now = Date.now()): string {
   const mins = Math.floor(ms / 60_000);
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return t("jl.approveLeft", { left: h > 0 ? `${h}h ${m}m` : `${m}m` });
+  return t("jl.approveLeftV2", { left: h > 0 ? `${h}h ${m}m` : `${m}m` });
 }

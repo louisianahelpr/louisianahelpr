@@ -18,7 +18,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import { QuietBoundary } from "@/components/QuietBoundary"; // FTU-1605: one piece of chrome crashes alone, draws nothing
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import RouteSuspenseFallback from "@/components/RouteSuspenseFallback";
-import { COLD_GUIDE_PAGE, COLD_HUB_PAGE, preloadColdPatternPage } from "@/boot/coldPatternPages";
+import { COLD_GUIDE_PAGE, COLD_HUB_PAGE, preloadColdPatternPage, preloadColdRoute } from "@/boot/coldPatternPages";
 // Per-route Suspense fallbacks, on demand (Q178): src/lib/skeletonOnDemand.tsx.
 import { skeletonOnDemand } from "@/lib/skeletonOnDemand";
 const GuestBrowseSkeleton = skeletonOnDemand(() => import("@/components/GuestBrowseSkeleton"));
@@ -176,20 +176,21 @@ const GiftPlanner = lazyWithPreload(() => import("./pages/info/giftGuides/fun/Gi
 const Printables = lazyWithPreload(() => import("./pages/info/giftGuides/printables/Printables"));
 const LegalFullText = lazyWithPreload(() => import("./pages/info/LegalFullText"));
 const Support = lazyWithPreload(() => import("./pages/info/Support"));
-/**
- * A cold load's own page starts its import HERE, as this file runs, so the import has answered before the first render
- * and lazyWithPreload draws the page as itself: no route fallback, no retry for React to hold 500 ms (Builder 2,
- * 11-15; cwv-lab signed-in /jobs, Slow 4G + 4x, 375). The entry has already downloaded the chunk (routePreload.ts), so
- * this only takes the module. Only routes measured faster are listed. Guard: src/lib/lazyWithPreload.test.tsx.
- */
-const COLD_ROUTE_PAGES: Record<string, { preload: () => void }> = { "/jobs": JobsPage };
-if (typeof window !== "undefined") COLD_ROUTE_PAGES[window.location.pathname.replace(/(.)\/+$/, "$1")]?.preload();
-// The gift guides and the Holiday Hub, keyed by pattern (guide speed 1124; src/boot/coldPatternPages.ts).
+const ProtectedRoute = lazyWithPreload(() => import("./components/ProtectedRoute")); // a cold /helprs takes it at once
+// A cold load's own page (exact path, the 404 page, or a guide/Hub pattern) starts its import as this file runs, so it
+// draws as itself, not the blank route fallback (src/boot/coldPatternPages.ts: preloadColdRoute, preloadColdPatternPage).
+const COLD_ROUTE_PAGES: Record<string, { preload: () => void }> = {
+  "/jobs": JobsPage,
+  "/fees": Fees,
+  "/safety": Safety,
+  "/support": Support,
+  "/helprs": { preload: () => (ProtectedRoute.preload(), FindHelprs.preload()) },
+};
+preloadColdRoute(COLD_ROUTE_PAGES, NotFound);
 preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides], [COLD_HUB_PAGE, HolidayHub]]);
 
 // Lazy load less-critical global components and the route wrappers.
 const StrikeBanner = optionalLazy(() => import("./components/StrikeBanner"), "StrikeBanner");
-const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));
 // B90: Admin's page chunk starts WITH its gate, not a round later (AdminRoute still decides; see boot/profileRoute.ts).
 const AdminRoute = lazy(() => (Admin.preload(), import("./components/AdminRoute")));
 
@@ -211,43 +212,14 @@ const AnimatedRoutes = forwardRef<HTMLDivElement>((_props, _ref) => {
   const location = useLocation();
   return (
     <Routes location={location}>
-      {/* SIGNED-IN VISITORS SKIP THE MARKETING SITE.
-          Owner decision: once someone is signed in there should be no
-          references back to landing — everything they need is in the app. So
-          the landing route bounces an authenticated visitor to /home.
-
-          <MarketingRedirect> wraps OUTSIDE routeEl() on purpose: it renders
-          `children` only in the guest branch, so a signed-in visitor never
-          starts the Index chunk download at all, and a guest's
-          download starts on exactly the same tick as before.
-
-          Every other public route is deliberately NOT wrapped — see the
-          per-route notes below and the block comment in MarketingRedirect. */}
-      {/* THE SAME FIX /browse GOT, on the route more people actually land on.
-          MarketingRedirect's `fallback` defaults to a BLANK
-          `min-h-screen bg-premium-page`, and this route never overrode it — so
-          a token-holding visitor on `/` got, measured on prod at 1440 with the
-          network throttled to ~1.2Mbps and CPU 4x:
-
-            400ms   the inline FCP shell (brand mark)
-            890ms   a loading surface carrying RouteSuspenseFallback's own
-                    sr-only "Loading…"
-            1403ms  Dashboard's OWN loading branch — "Loading jobs near you…",
-                    a completely different shape
-            2497ms  real content ("8 jobs")
-
-          Three different-shaped surfaces before the page, which is the owner's
-          report twice over: "the home dashboard webpage goes through like 3
-          different loading screens then opens" (2026-09-19, fixed for
-          /home by DashboardRouteSkeleton) and "the loading for the webpage
-          should go straight to the webpage not load another thing then go to
-          webpage" (2026-09-22).
-
-          DashboardRouteSkeleton is the shape of where a signed-in visitor is
-          GOING, so the redirect lands in a frame it keeps — the reasoning
-          spelled out on /browse above, which fixed the identical hop. Guests
-          are untouched: `hasPersistedAuthToken()` returns false for them and
-          `children` renders on exactly the same tick as before. */}
+      {/* SIGNED-IN VISITORS SKIP THE MARKETING SITE (owner: once signed in, no references back to landing), so "/"
+          bounces an authenticated visitor to /home. <MarketingRedirect> wraps OUTSIDE routeEl() on purpose: it renders
+          `children` only for a guest, so a signed-in visitor never starts the Index chunk, and a guest's download starts
+          on the same tick as before. Every other public route is deliberately NOT wrapped (see MarketingRedirect).
+          fallback={<DashboardRouteSkeleton />}: the default blank fallback gave a token-holding visitor three
+          different-shaped loading surfaces before the page (owner 2026-09-19 / 09-22: "go straight to the webpage");
+          the skeleton is the shape of where they are GOING. Guests are untouched (hasPersistedAuthToken() is false).
+          Full measurements: docs/archive/OPEN-history-2026-09.md. */}
       <Route path="/" element={<RouteErrorBoundary><MarketingRedirect fallback={<DashboardRouteSkeleton />}>{routeEl(<PageTransition><Index /></PageTransition>, <LandingPlainFallback />)}</MarketingRedirect></RouteErrorBoundary>} />
       <Route path="/login" element={<RouteErrorBoundary>{routeEl(<PageTransition><Login /></PageTransition>, <LoginRouteSkeleton />)}</RouteErrorBoundary>} />
       <Route path="/signup" element={<RouteErrorBoundary>{routeEl(<PageTransition><Signup /></PageTransition>)}</RouteErrorBoundary>} />
@@ -385,6 +357,12 @@ const AnimatedRoutes = forwardRef<HTMLDivElement>((_props, _ref) => {
       <Route path="/search" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute allowGuest><SearchPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       {/* Q2437: Find a Helpr (browse by skill and town, offer a job at your price). */}
       <Route path="/helprs" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute allowGuest><FindHelprs /></ProtectedRoute>)}</RouteErrorBoundary>} />
+      {/* Exec review E1 (12-7): guessed post-a-job URLs matched /jobs/:id and showed "This job isn't available". Static segments rank above :id. vercel.json redirects the same paths on the server. */}
+      <Route path="/jobs/new" element={<Navigate to="/post-job" replace />} />
+      <Route path="/jobs/post" element={<Navigate to="/post-job" replace />} />
+      <Route path="/job/new" element={<Navigate to="/post-job" replace />} />
+      <Route path="/new-job" element={<Navigate to="/post-job" replace />} />
+      <Route path="/post-a-job" element={<Navigate to="/post-job" replace />} />
       <Route path="/jobs/settings" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><PageTransition><JobsSettings /></PageTransition></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/jobs/:id" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute allowGuest><PageTransition><JobDetail /></PageTransition></ProtectedRoute>)}</RouteErrorBoundary>} />
       {/* Guest "home dashboard" — what iOS native users see before signing up.

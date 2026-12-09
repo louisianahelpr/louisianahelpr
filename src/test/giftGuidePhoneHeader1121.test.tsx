@@ -67,7 +67,7 @@ describe("phone guide page: the count and the icons on one row under the banner 
     const row = c.querySelector("[data-gift-countrow]")!;
     expect(row).not.toBeNull();
     expect(banner.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(row.querySelector("[data-gift-item-count]")?.textContent).toMatch(/^\d+ gifts$/);
+    expect(row.querySelector("[data-gift-item-count]")?.textContent).toMatch(slug === "25-days-sponsors" ? /^\d+ sponsors$/ : /^\d+ gifts$/); // Q3-11 V-543: the sponsors page counts sponsors
     expect(c.querySelector("[data-gift-ship]")).toBeNull();
     expect(row.querySelector("[data-gift-quick] [data-gift-search-button]")).not.toBeNull();
     expect(row.querySelector("[data-gift-quick] [data-gift-share]")).not.toBeNull();

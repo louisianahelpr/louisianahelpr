@@ -181,6 +181,11 @@ export const enShopEdit = {
   "sed.aboutPlaceholder": "e.g. Fresh king cakes and cookies baked in my home kitchen in Broussard. Order 2 days ahead.",
   "sed.sosHelp": "Only if your business is registered with the Louisiana Secretary of State. Once we check it, your shop shows \"Registered business\". You don't need one to open.",
   "sed.openNext": "Next you'll see your shop page, where you add your first item. You can change anything here later.",
+  // Fix queue 12-03 Q3-26 (V-464): without a storefront the open days fold to one line with a Change button.
+  "sed.hoursDays": "{from} to {to}",
+  "sed.hoursSummaryHint": "The days an order can be ready for pickup. Change them if yours are different.",
+  "sed.hoursChange": "Change days and hours",
+  "sed.hoursNoneSet": "No days set yet. Buyers can order once you pick at least one.",
 } as const;
 
 addEnglish(enShopEdit);

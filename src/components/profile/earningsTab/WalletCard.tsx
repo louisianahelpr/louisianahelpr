@@ -8,6 +8,7 @@ import { getLang } from "@/lib/i18n/currentLang";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../../supabase/functions/_shared/escrowTiming";
+import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
 
 /**
  * A3-89 (lead 11-01): with no instant cash-out the Wallet said "$40.00 ready to pay out" with no button and no date.
@@ -159,7 +160,7 @@ export function WalletCard({
       {/* FTU-0669 / FTU-1359: one quiet line on how the three amounts relate, from the real payout timing. */}
       {stripeData.payouts_enabled && (
         <p className="mt-2 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-wallet-how-paid="">
-          {t("mny.w.howPaid", { n: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL })}
+          {t("mny.w.howPaid3", { n: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, bankDays: STANDARD_PAYOUT_WINDOW_DAYS })}
         </p>
       )}
 

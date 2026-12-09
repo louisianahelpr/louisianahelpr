@@ -102,7 +102,7 @@ export const enAccount = {
   "ss.loadFailed": "We couldn't load your saved searches.",
   "ss.offlineBody": "Your saved searches show up here once you're back online.",
   "ss.introSome": "You get an alert when something new matches. Tap one to see results.",
-  "ss.introNone": "Search in Jobs or Declutter, then tap Save this search to be told when something new matches.",
+  "ss.introNone": "Search Jobs or Declutter (used items for sale near you), then tap \"Save this search.\" We'll send you a notification when something new matches.",
   "ss.alertFailed": "We couldn't change that alert. Please try again.",
   "ss.deleteFailed": "We couldn't delete that search. Please try again.",
   "ss.changeFailed": "We couldn't change that. Please try again.",
@@ -157,7 +157,7 @@ export const enAccount = {
   "sec.2fa": "Two-step verification",
   "sec.2faErr": "We couldn't check your status.",
   "sec.2faRequired": "Required at sign-in. Lost your phone? Message us.",
-  "sec.2faOff": "Extra safety: a 6-digit code from an authenticator app when you log in.",
+  "sec.2faOff": "Extra safety: a 6-digit code from an authenticator app when you log in. That's a free app for your phone, like Google Authenticator. Setup takes about 2 minutes.",
   "sec.2fa.onToast": "Two-step is on.",
   "sec.2fa.wrongCode": "That code didn't match. Check your app and try again.",
   "sec.2fa.onTitle": "Turn on two-step?",
@@ -486,7 +486,7 @@ export const enAccount = {
   "acct.paymentMethodsBodyJob": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number. To remove a card, message us from Help.",
   // V-395 (fix queue 1203): Saved searches with nothing saved yet.
   "ss.emptyTitle": "No saved searches yet",
-  "ss.emptyBody": "Save a search and we'll let you know when something new matches.",
+  "ss.emptyBody": "Search Jobs or Declutter (used items for sale near you), then tap \"Save this search.\" We'll send you a notification when something new matches.",
   "ss.emptyJobs": "Search Jobs",
   "ss.emptyDeclutter": "Search Declutter",
   // FTU-0662: the gift tab's card when a claim is refused because the signed-in email isn't the gift's address.
@@ -581,6 +581,33 @@ export const enAccount = {
   "pef.trustHeading": "Checks on your account",
   "pef.trustBadges": "A checked ID, license or insurance shows as a badge on your profile, so neighbors know you're real.",
   "pef.trustBank": "Bank for getting paid",
+  // FTU-1417 (Q3-39): the saved-cards line in two parts, so "message us from Help" can be a link.
+  "acct.paymentMethodsKept": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number.",
+  "acct.paymentMethodsRemoveLink": "To remove a card, message us from Help.",
+  // Fix queue 1203 Q3-45.
+  "acct.wrapped.emptyHead": "Your year in review will show up here",
+  "acct.wrapped.emptyBody": "As you post jobs and help neighbors, we'll add up your jobs done, the people you worked with, and what you earned or paid for help this year.",
+  "acct.wrapped.postJob": "Post a job",
+  "acct.wrapped.findJobs": "Find jobs near you",
+  "acct.str.forWho": "For people who rent out a home on Airbnb or VRBO",
+  "sec.off": "Off",
+  "acct.wr.shareLater": "You can share or print this record after your first completed job.",
+  "acct.wr.footMade": "Made from this member's completed jobs on Louisiana Helpr on {date}.",
+  "acct.wr.footIdChecked": "This member's ID was checked by Stripe, our secure payment partner.",
+  "acct.wr.footIdNot": "This member's ID has not been checked yet. ID checks are done by Stripe, our secure payment partner.",
+  "acct.wr.footAbout": "Louisiana Helpr is a Louisiana app where neighbors hire each other for everyday jobs. Questions:",
+  // Fix queue 1203 V-402: one outline pill per row action on Account and security.
+  "sec.changeEmail": "Change email",
+  "sec.changePassword": "Change password",
+  "sim.connect": "Connect",
+  // Fix queue 1203 FTU-0679 / FTU-1370: the gift recipient search tells two people with one name apart.
+  "gc.rp.since": "since {date}",
+  "gc.rp.checkPerson": "Check it's the right person before you pay.",
+  // DEC-506 (Q4-34): at 3 or more Declutter strikes, the day Declutter opens again (not the next strike's day).
+  "acct.declutterStrikesMany": "Declutter: {n} strikes",
+  "acct.declutterOpensOn": "Declutter opens again for you on {day}, when you're back under 3 strikes.",
+  "sh.saved.howHiring": "How hiring works",
+  "acct.workRecordWhat": "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.",
 } as const;
 
 addEnglish(enAccount);

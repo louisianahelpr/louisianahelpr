@@ -40,18 +40,31 @@ function matchesSearch(page: SearchPage, pick: CatalogPick, tags: KidTags | null
     if (!bands.some((b) => m.ages!.includes(b))) return false;
   }
   if (m.louisiana && !isLouisianaPick(pick)) return false;
+  // V-496 / V-521: the office pages leave out what nobody hands a coworker (guideSearchPages.mjs NOT_FOR_THE_OFFICE).
+  if (m.notTypes && pick.type && m.notTypes.includes(pick.type)) return false;
+  if (m.notWords && m.notWords.test(pick.name)) return false;
   return true;
 }
+
+/**
+ * V-013 (fix queue 1203 Q3-13): the Kids guide holds about 30 near-identical character pajama sets, so every kids search
+ * page opened on a wall of them. A search page shows at most this many of the Kids guide's pajamas (the first ones in
+ * the list); the rest stay on the Kids guide itself.
+ */
+export const SEARCH_KIDS_PAJAMA_CAP = 3;
 
 /** A page's picks: each listed guide's picks in turn, one row per gift (link + name, as the page keys a row), that match. */
 export function searchPagePicks(page: SearchPage, picksOf: (guide: string) => CatalogPick[], tags: KidTags | null): CatalogPick[] {
   const seen = new Set<string>();
-  return page.guides.flatMap(picksOf).filter((p) => {
+  let kidsPajamas = 0;
+  return page.guides.flatMap((g) => picksOf(g).map((p) => [g, p] as const)).filter(([g, p]) => {
     const key = `${p.href} ${p.name}`;
     if (!p.name || !p.href || seen.has(key)) return false;
     seen.add(key);
-    return matchesSearch(page, p, tags);
-  });
+    if (!matchesSearch(page, p, tags)) return false;
+    if (g === "kids" && p.type === "pajamas" && ++kidsPajamas > SEARCH_KIDS_PAJAMA_CAP) return false;
+    return true;
+  }).map(([, p]) => p);
 }
 
 /**
@@ -63,7 +76,7 @@ export function searchGuide(slug: string | undefined, tags: KidTags | null): Cat
   const page = slug ? searchPageBySlug(slug) : null;
   const parent = page ? guideBySlug(page.guides[0]) : undefined;
   if (!page || !parent) return null;
-  const g: CatalogGuide = { ...parent, slug: page.slug, lead: page.lead, title: page.name, age: undefined, line: page.intro, links: [], picks: [], view: { of: parent.slug, rel: "search" } };
+  const g: CatalogGuide = { ...parent, slug: page.slug, lead: page.lead, title: page.name, age: undefined, line: page.intro, links: [], picks: [], view: { of: parent.slug, rel: "search", ...(page.match.under !== undefined ? { under: page.match.under } : {}) } };
   delete g.deals;
   Object.defineProperty(g, "picks", { enumerable: true, get: () => searchPagePicks(page, (s) => guideBySlug(s)?.picks ?? [], tags) });
   return g;

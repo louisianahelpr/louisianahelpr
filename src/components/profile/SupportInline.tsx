@@ -313,7 +313,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
         className="rounded-2xl liquid-glass p-card space-y-4"
       >
         {/* F235 (audit 11-10): say the reply time before the member writes, not only after. */}
-        {/* Design audit area 09 L9: the title already says "Talk to a real person"; this line only adds the reply time. */}
+        {/* Design audit area 09 L9 / FTU-0603: the title says "Help" and the topic list leads with "Talk to a real person"; this line adds the reply time. */}
         {/* Fix queue 1203 V-415: where the answer arrives (admin-support-reply posts it in the member's Inbox thread
             and emails their account address). */}
         <p className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-reply-time="">{wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")}</p>

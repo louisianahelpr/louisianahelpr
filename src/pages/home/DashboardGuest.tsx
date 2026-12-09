@@ -214,7 +214,7 @@ const DashboardGuest = () => {
   // Review 12-03: line 2 ("Each price is what the job pays. Tap one for details.") points at prices, so it is held
   // invisible (its 19px kept: nothing moves) while no job is listed: zero jobs, filtered to nothing, error, offline.
   const hidePriceLine = phase === "offline-empty" || (feedReady && filters.filteredJobs.length === 0);
-  // Review 12-03 (if Declutter is ever closed): the zero-jobs "Browse Declutter while you wait" asks the same answer the
+  // Review 12-03 (if Declutter is ever closed): the zero-jobs "Browse used items for sale (Declutter)" asks the same answer the
   // Jobs | Declutter switch does (one shared query), in the app look only, as the switch does (desktop makes no new request).
   const sectionsOpen = useSectionsOpen(appLook);
   const declutterClosed = appLook && sectionsOpen.settled && !sectionsOpen.open?.has("declutter");

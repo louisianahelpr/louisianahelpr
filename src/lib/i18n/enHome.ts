@@ -36,7 +36,7 @@ export const enHome = {
   "home.comingUpFailedBody": "Check your connection and try again.",
   "home.comingUp": "Coming up",
   "home.nothingElse": "Nothing else booked.",
-  "home.nothingYet": "Nothing booked yet.",
+  "home.nothingYet": "Nothing scheduled yet.", // FTU-0100: Coming up holds Declutter pickups too
   "home.cu.postJob": "Post a job",
   "home.cu.findWork": "Find work",
   "home.yourSections": "Your sections",
@@ -139,6 +139,8 @@ export const enHome = {
   "home.c.openJob": "1 open job",
   "home.onWaySince": "On the way since {time}",
   "home.arrivedAt": "Arrived {time}",
+  // FTU-0100: the empty Coming up offers Declutter too, when it's open.
+  "home.cu.sellItem": "Sell an item",
 } as const;
 
 addEnglish(enHome);

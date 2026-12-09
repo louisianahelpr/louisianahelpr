@@ -164,7 +164,8 @@ describe("vercel.json redirects", () => {
       // A destination under a parameter route (/gift-guides/healthcare under /gift-guides/:slug) is served too.
       const parent = r.destination.replace(/\/[^/]+$/, "/:slug");
       // FTU-1530: /become-a-helpr carries ?redirect=&reason= to /signup; the route is the path before the query.
-      const path = r.destination.split("?")[0];
+      // FTU-0048: /about lands on /#about; a /#section destination is served by its path ("/"), same as "?".
+      const path = r.destination.split(/[?#]/)[0];
       const served = app.includes(`path="${path}"`) || (r.destination.startsWith("/gift-guides/") && app.includes(`path="${parent}"`));
       expect(served, `${r.source} -> ${r.destination} has no App.tsx route`).toBe(true);
     }
@@ -173,6 +174,9 @@ describe("vercel.json redirects", () => {
   it("no doorway redirect shadows a real app route", () => {
     const app = read("src/App.tsx");
     for (const r of config.redirects.filter((x) => !x.has)) {
+      // Exec review E1 (12-7): an App.tsx <Navigate> to the SAME destination is the in-app twin of the
+      // redirect (in-app links skip vercel.json), not a real page the redirect hides.
+      if (app.includes(`path="${r.source}" element={<Navigate to="${r.destination}" replace />}`)) continue;
       expect(app.includes(`path="${r.source}"`), `${r.source} is also an App.tsx route`).toBe(false);
     }
   });

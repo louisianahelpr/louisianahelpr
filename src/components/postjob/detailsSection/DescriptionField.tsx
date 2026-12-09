@@ -6,6 +6,7 @@ import { FieldError } from "@/components/ui/FieldError";
 import { contactLeakFieldError } from "@/lib/contactLeakField";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** One id for the placeholder line: it is the red error after Continue, else the neutral hint (never both). */
 const PLACEHOLDERS_ID = "description-placeholders";
@@ -55,6 +56,8 @@ export function DescriptionField({
         aria-describedby={[leak && "description-contact-leak", placeholders && PLACEHOLDERS_ID].filter(Boolean).join(" ") || undefined}
       />
       {leak && <FieldError id="description-contact-leak">{leak}</FieldError>}
+      {/* JOB-154: the street is masked for everyone but the poster anyway; say so before they type it. */}
+      <p className="text-ds-13 text-muted-foreground" data-street-hint="">{wordInLang("jp.streetHint", "Leave your street address out. Helprs get it after they accept.")}</p>
       {/* Placeholder guard (LH-23; POST-H15 lead 10-31): a template starter still carries "[…]" fill-ins. A neutral
           hint says so while the poster is still filling in; only once they press Continue with one left is it the red
           error (and Continue focuses the first one, focusFirstPlaceholder). */}

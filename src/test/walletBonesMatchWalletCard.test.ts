@@ -88,7 +88,7 @@ describe("You › Money: every loading frame is the height of what arrives (Q270
   it("while the wallet bones show, Payout history and the bank-account section hold their slots", () => {
     const tab = read("components/profile/EarningsTab.tsx");
     expect(tab).toContain("const stripeBones = stripeLoading && hasStripeAccount;");
-    expect(tab).toContain("<MoneyRecordRows showPayouts={!!stripeData?.connected || stripeBones} />");
+    expect(tab).toContain("<MoneyRecordRows showPayouts={!!stripeData?.connected || stripeBones} earned />"); // FTU-0681 (Q3-39): the Earned half also lists Referrals
     expect(tab).toContain("{((stripeAnswered && stripeData?.connected && stripeData.payouts_enabled) || (stripeBones && payoutsOnHint)) && (");
     // Q1-21 review (JOB-327): when the last answer says payouts are off, that slot is the top card's, with its bones.
     expect(tab).toContain("{hasStripeAccount && topSlot && !connectSettled && <EarningsPayoutAccountBones />}");

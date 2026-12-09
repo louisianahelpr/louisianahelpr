@@ -59,7 +59,7 @@ describe("Waiting (board 83)", () => {
     const w = deriveWaiting([], {}, [{ ...app({}, { id: "o1", status: "open" }), posterName: "Travis Boudreaux" }]);
     expect(w?.label).toBe("Waiting on Travis");
     expect(w?.title).toBe("You applied · Mow the lawn");
-    expect(w?.detail).toBe("Travis hasn't replied yet");
+    expect(w?.detail).toBe("Waiting for Travis to pick a Helpr");
   });
 
   it("an open job of mine with no applicants waits on Helprs, in the card's own words", () => {

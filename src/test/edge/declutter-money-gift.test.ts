@@ -37,7 +37,7 @@
  * @mutate supabase/functions/declutter-money/index.ts |      if (dGift > 0) {\n        const { data: dg, error: dgErr } | if (false) {\n        const { data: dg, error: dgErr }
  * @mutate supabase/functions/declutter-money/index.ts |      if (dCard <= 0 \|\| !d.payment_intent_id) { |      if (!d.payment_intent_id) {
  * @mutate supabase/functions/declutter-money/index.ts |    const dCard = Math.max(0, d.refund_cents); |    const dCard = Math.max(0, d.refund_cents) + dGift;
- * @mutate supabase/functions/declutter-money/index.ts |await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, dGift); |await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents);
+ * @mutate supabase/functions/declutter-money/index.ts |await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, dGift, d.order_id); |await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, 0, d.order_id);
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction } from "./harness";
@@ -49,14 +49,16 @@ import { resetEmailMocks, queuedEmails, emailRenders } from "./mocks/email";
 /**
  * F154 (owner's message review 11-09): the refund email is the branded notice email now (declutterEmailParts), so its
  * words are the rendered element's message, not a hand-built text part.
- * @mutate supabase/functions/declutter-money/index.ts |       message: body,\n      path: "/declutter?tab=buying",\n      actionLabel: es ? "Abrir Comprando" : "Open your Declutter cart", |       message: "Your refund is on its way.",\n      path: "/declutter?tab=buying",\n      actionLabel: es ? "Abrir Comprando" : "Open your Declutter cart",
+ * DEC-270: the button is "See your order" and opens the refunded order (&order=<id>).
+ * @mutate supabase/functions/declutter-money/index.ts |       message: body,\n | message: "Your refund is on its way.",\n
+ * @mutate supabase/functions/declutter-money/index.ts | path: orderId ? `/declutter?tab=buying&order=${encodeURIComponent(orderId)}` : "/declutter?tab=buying", | path: "/declutter?tab=buying",
  */
 const refundMessage = (): string => {
   const r = (emailRenders as Array<{ type: { name: string }; props: Record<string, string> }>)
     .find((e) => e.props.title === "Your Declutter refund");
   expect(r?.type.name).toBe("NotificationEmail");
-  expect(r?.props.actionUrl).toMatch(/\/declutter\?tab=buying$/);
-  expect(r?.props.actionLabel).toBe("Open your Declutter cart");
+  expect(r?.props.actionUrl).toMatch(new RegExp(`/declutter\\?tab=buying&order=${ORDER}$`));
+  expect(r?.props.actionLabel).toBe("See your order");
   return r?.props.message ?? "";
 };
 

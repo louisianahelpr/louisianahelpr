@@ -2,7 +2,7 @@ import * as React from 'npm:react@18.3.1'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeadersFull as corsHeaders } from '../_shared/cors.ts'
 import { queueEmail, SUPPORT_EMAIL } from '../_shared/resend.ts'
-import { AdminEmailChangedEmail } from '../_shared/email-templates/email-changed.tsx'
+import { AdminEmailChangedEmail, AdminNewLoginEmail } from '../_shared/email-templates/email-changed.tsx'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { serve } from "../_shared/buildStamp.ts";
 
@@ -172,8 +172,25 @@ serve(async (req) => {
       .update({ email: normalizedEmail })
       .eq('user_id', userId)
 
+    // FTU-1653: a profile that keeps the old address sends every later admin
+    // email (they read profiles.email) to the wrong inbox. Undo the login
+    // change and say so, instead of logging it and reporting success.
     if (profileErr) {
       console.error('Profile email update failed:', profileErr)
+      let rolledBack = false
+      if (oldEmail) {
+        const { error: rollbackErr } = await supabaseAdmin.auth.admin.updateUserById(userId, { email: oldEmail, email_confirm: true })
+        rolledBack = !rollbackErr
+        if (rollbackErr) console.error('[admin-update-email] auth rollback FAILED:', rollbackErr.message)
+      }
+      return new Response(JSON.stringify({
+        error: rolledBack
+          ? "Couldn't save the new email on their profile, so the login email was put back. Nothing changed; try again."
+          : "Couldn't save the new email on their profile, and the login email couldn't be put back. Check this account before trying again.",
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
 
     // Notify the user (in-app). Error-checked for the same reason the audit
@@ -241,11 +258,24 @@ serve(async (req) => {
       }
     }
 
+    // FTU-1653: tell the new address it is now the login.
+    const newNotice = await renderEmail(React.createElement(AdminNewLoginEmail, { newEmail: normalizedEmail }))
+    const newNoticeResult = await queueEmail(supabaseAdmin, {
+      to: normalizedEmail,
+      subject: 'This is now your Louisiana Helpr login email',
+      html: newNotice.html,
+      text: newNotice.text,
+      templateName: 'admin_email_changed_new_address',
+      replyTo: SUPPORT_EMAIL,
+    })
+    if (!newNoticeResult.ok) console.error('[admin-update-email] new-address notice not queued:', newNoticeResult.error)
+
     console.log(`Admin ${adminId} updated email for user ${userId}: ${oldEmail ?? 'unknown'} → ${normalizedEmail}`)
 
     return new Response(JSON.stringify({
       success: true,
       notice_email_sent: noticeEmailSent,
+      new_address_email_sent: newNoticeResult.ok,
       ...(noticeEmailNeeded && !noticeEmailSent
         ? { notice_email_error: 'Security notification to the previous address could not be queued.' }
         : {}),

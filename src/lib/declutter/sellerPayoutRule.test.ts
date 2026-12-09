@@ -12,7 +12,7 @@
  * @mutate src/lib/declutter/sellerPayoutRule.ts | "Picked up" and the buyer says nothing, you're paid about 48 hours later. Tap "Picked up" after the handover so you get paid. | "Picked up" and the buyer says nothing, you're paid about 48 hours later. If neither of you says anything, you're paid after 7 days.
  * @mutate src/lib/declutter/sellerPayoutRule.ts | "Handed over" and the buyer says nothing, you're paid about 48 hours later. Tap "Handed over" after the handover so you get paid. | "Handed over" and the buyer says nothing, you're paid about 48 hours later. If neither of you says anything, you're paid after 7 days.
  * @mutate src/lib/declutter/sellerPayoutRule.ts | If you mark it delivered and the buyer says nothing, you're paid about 48 hours later. | If you mark it delivered, you're paid in 24 hours.
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | left it at the buyer's address. ${sellerPayoutRule("delivery")} | left it at the buyer's address. You're paid when the buyer confirms, or after 24 hours.
+ * @mutate src/lib/i18n/enDeclDeliver.ts | "ddw.v.sellerDelivered": "{who} left it at the buyer's address. {rule}", | "ddw.v.sellerDelivered": "{who} left it at the buyer's address. You're paid when the buyer confirms, or after 24 hours.",
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -58,7 +58,8 @@ describe("the seller's payout rule, per handover kind", () => {
 
 describe("no Declutter seller line keeps an old payout wording", () => {
   const DIR = join(process.cwd(), "src", "components", "declutter");
-  const files = readdirSync(DIR).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
+  // FTU-0990 (Q4-11): the delivery card's words moved to the dictionary, so it is read too.
+  const files = [...readdirSync(DIR).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f)), "../../lib/i18n/enDeclDeliver.ts"];
   const OLD = [
     /24 hours after you tap "Picked up"/,
     /You're paid 24 hours after the handover/,

@@ -9,6 +9,8 @@
  * words above its row) says who gets the tip.
  *
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.payment_status::text IN ('refunded', 'cancelled') AND |   WHEN (NEW.payment_status::text IN ('refunded') AND
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |  AND COALESCE(NEW.cancellation_fee_status::text, '') <> 'charged'; | ;
+ * @mutate src/pages/post-job/useTellPendingSetupLink.ts |       toast.warning( |       toast.error(
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.fee_policy <> 'full_seller_pays_fee') |   WHEN (false)
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |      AND NOT (v_payment = 'escrow' AND v_created > now() - interval '2 hours') THEN |      THEN
  * @mutate src/pages/post-job/useTellPendingSetupLink.ts | "Your Helpr job is posted" | "Your job posted, but it isn't showing on your Declutter purchase"
@@ -29,9 +31,9 @@ import { enJobWorking } from "@/lib/i18n/enJobWorking";
 import { esJobWorking } from "@/lib/i18n/esJobWorking";
 
 const linkSetupJob = vi.fn<(orderId: string, jobId: string) => Promise<boolean>>();
-const toastError = vi.fn();
+const toastWarn = vi.fn();
 vi.mock("@/lib/declutter/setupHelpr", () => ({ linkSetupJob: (o: string, j: string) => linkSetupJob(o, j) }));
-vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a) }) }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { warning: (...a: unknown[]) => toastWarn(...a) }) }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/chunkReload", () => ({ backgroundImport: <T,>(load: () => Promise<T>) => load() }));
 vi.mock("@/hooks/useHelprTakesTips", async (importOriginal) => ({
@@ -72,6 +74,9 @@ describe("Q4-49 server fixes (newest definitions)", () => {
     const body = fn("declutter_haul_away_job_refunded").text;
     expect(body).toContain("NEW.payment_status::text = 'cancelled'");
     expect(body).toContain("cancelled and nothing was charged");
+    // Review: a 'cancelled' job whose cancellation fee was kept is not "nothing was charged".
+    expect(body).toContain("v_voided boolean := NEW.payment_status::text = 'cancelled' AND COALESCE(NEW.cancellation_fee_status::text, '') <> 'charged'");
+    expect(body).toMatch(/WHEN v_fee_kept\s+THEN format\('Your haul-away job was cancelled, so "%s" is back on sale\./);
     expect(body).toMatch(/BETWEEN 1 AND 12/); // DEC-518's photo rule kept
   });
 
@@ -99,7 +104,7 @@ describe("Q4-49 server fixes (newest definitions)", () => {
 describe("DEC-539 PaymentSuccess tells the buyer their job is posted, not that it failed", () => {
   beforeEach(() => {
     linkSetupJob.mockReset();
-    toastError.mockReset();
+    toastWarn.mockReset();
     localStorage.clear();
   });
 
@@ -107,10 +112,10 @@ describe("DEC-539 PaymentSuccess tells the buyer their job is posted, not that i
     rememberPendingSetupLink({ orderId: "40000000-0000-4000-8000-000000000004", jobId: "10000000-0000-4000-8000-000000000001" });
     linkSetupJob.mockResolvedValue(false);
     renderHook(() => useTellPendingSetupLink("10000000-0000-4000-8000-000000000001"));
-    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
-    expect(toastError.mock.calls[0][0]).toBe("Your Helpr job is posted");
-    expect(toastError.mock.calls[0][1]).toMatchObject({ description: "It isn't showing on your Declutter order yet. Find it in your posted jobs." });
-    expect(String(toastError.mock.calls[0][0])).not.toMatch(/isn't showing/);
+    await waitFor(() => expect(toastWarn).toHaveBeenCalledTimes(1));
+    expect(toastWarn.mock.calls[0][0]).toBe("Your Helpr job is posted");
+    expect(toastWarn.mock.calls[0][1]).toMatchObject({ description: "It isn't showing on your Declutter order yet. Find it in your posted jobs." });
+    expect(String(toastWarn.mock.calls[0][0])).not.toMatch(/isn't showing/);
   });
 
   it("DEC-539 V-140 the new words are in English and Spanish", () => {

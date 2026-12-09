@@ -11,11 +11,14 @@ import { calendarEventUrl } from "@/lib/calendarLink";
 import { openCrewSpots } from "@/components/job-card/JobHelprsChip";
 import { listingDeadline } from "@/lib/listingDeadline";
 import { jobDayLabel } from "@/lib/jobDateWindow";
+import "@/lib/i18n/enJobWorking";
 
 interface JobStatTilesProps {
   job: EnrichedJob;
   distMilesForDriving: number | null;
   drivingLabel: string | null;
+  /** FTU-0351: who is reading. Not the poster and not the hired Helpr = they see the town, not the street. */
+  viewerUserId?: string | null;
 }
 
 /* Stat strip — sits ABOVE the payout pill so the helpr scans the
@@ -39,8 +42,11 @@ interface JobStatTilesProps {
    appears on the feed card, so they are new information that earns the
    space. The row stays >=44pt tall so Where/Date remain HIG-legal tap
    targets. */
-export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStatTilesProps) => {
+export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUserId }: JobStatTilesProps) => {
   const [showMap, setShowMap] = useState(false);
+  // FTU-0351 (fix queue 12-03 Q4-49): the sheet showed a town and a half-mile circle and said nothing about the
+  // street. Anyone who is not the poster and not the hired Helpr is told when the street address comes.
+  const addressHidden = !!job.location && (!viewerUserId || (viewerUserId !== job.customer_id && viewerUserId !== job.helper_id));
   // auto-rows-fr + the last-child span keeps the final tile from sitting as a
   // lone full-width slab. With an ODD tile count (5 here: Where, Date, Time,
   // Estimated, Closes) a plain 2-col grid strands the last one; spanning it
@@ -293,7 +299,20 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStat
             {compactRow}
             {/* Replaces the old external-maps link — tapping "Where" reveals
                 the pin IN this sheet instead of leaving the page. */}
-            {showMap && job.location ? <JobLocationPreview address={job.location} /> : null}
+            {showMap && job.location ? (
+              <div className="flex flex-col gap-1">
+                <JobLocationPreview address={job.location} />
+                {/* FTU-0351: the circle is never the exact spot (JobLocationPreview masks it for everyone). */}
+                <p className="font-sans text-ds-12 text-muted-foreground" data-approx-area="">
+                  {wordInLang("jw.page.approxArea", "Approximate area")}
+                </p>
+              </div>
+            ) : null}
+            {addressHidden ? (
+              <p className="font-sans text-ds-12 text-muted-foreground" data-addr-later="">
+                {wordInLang("jw.page.addrLater", "You'll get the street address after you accept the job.")}
+              </p>
+            ) : null}
             {tileGrid}
           </>
         );

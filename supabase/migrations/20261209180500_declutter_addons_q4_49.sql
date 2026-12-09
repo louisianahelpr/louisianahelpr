@@ -5,7 +5,9 @@
 --    before its card hold was captured gets payment_status 'cancelled' from void-cancelled-payments (the hold is
 --    voided, nothing was charged), so its items stayed off sale with no notice until the sweep's part C put them back
 --    7 days later. The trigger now also fires on 'cancelled', and the function (newest body 20261203155736, verbatim
---    otherwise) says "cancelled, nothing was charged" instead of "refunded in full" when that is what happened.
+--    otherwise) says "cancelled, nothing was charged" instead of "refunded in full" when that is what happened. A
+--    'cancelled' job whose cancellation fee was kept (cancellation_fee_status 'charged': a gift-funded job cancelled
+--    late keeps the fee from the gift) gets a neutral "was cancelled" line that names no money (review of Q4-49).
 --
 -- 2. DEC-527. Only a seller-fault refund (fee_policy full_seller_pays_fee) did anything to an "Add a Helpr" setup job
 --    linked to the order (declutter_refund_cancels_setup_jobs). On every other refund that ends the order (the buyer
@@ -36,8 +38,11 @@ AS $fn$
 DECLARE
   r record;
   v_status text;
-  -- DEC-535: a voided hold (payment 'cancelled') charged nothing; a refund gave it all back.
-  v_voided boolean := NEW.payment_status::text = 'cancelled';
+  -- DEC-535: a voided hold (payment 'cancelled', no fee kept) charged nothing; a refund gave it all back. A
+  -- 'cancelled' job whose cancellation fee was kept (a gift-funded job cancelled late keeps the fee from the gift,
+  -- void-cancelled-payments Q1806) is neither: it gets a neutral line that names no money.
+  v_voided boolean := NEW.payment_status::text = 'cancelled' AND COALESCE(NEW.cancellation_fee_status::text, '') <> 'charged';
+  v_fee_kept boolean := NEW.payment_status::text = 'cancelled' AND COALESCE(NEW.cancellation_fee_status::text, '') = 'charged';
 BEGIN
   BEGIN
     FOR r IN
@@ -56,6 +61,8 @@ BEGIN
         PERFORM public.declutter_notify(i.seller_id, 'info', 'Back on sale',
           CASE WHEN v_voided
             THEN format('Your haul-away job was cancelled and nothing was charged, so "%s" is back on sale. If it is gone, take it down in My listings.', i.title)
+            WHEN v_fee_kept
+            THEN format('Your haul-away job was cancelled, so "%s" is back on sale. If it is gone, take it down in My listings.', i.title)
             ELSE format('Your haul-away job was refunded in full, so "%s" is back on sale. If it is gone, take it down in My listings.', i.title) END,
           '/declutter?view=mine')
           FROM public.declutter_items i WHERE i.id = r.item_id;
@@ -63,9 +70,11 @@ BEGIN
         -- It was for sale before, but it cannot go back without the 1-12
         -- photos a listing needs (DEC-518): say so (lh-silent-failure review of
         -- bf3cd5730 #4), never leave the seller guessing.
-        PERFORM public.declutter_notify(i.seller_id, 'info', CASE WHEN v_voided THEN 'Haul-away cancelled' ELSE 'Haul-away refunded' END,
+        PERFORM public.declutter_notify(i.seller_id, 'info', CASE WHEN v_voided OR v_fee_kept THEN 'Haul-away cancelled' ELSE 'Haul-away refunded' END,
           CASE WHEN v_voided
             THEN format('Your haul-away job was cancelled and nothing was charged. "%s" stays off sale until it has a photo.', i.title)
+            WHEN v_fee_kept
+            THEN format('Your haul-away job was cancelled. "%s" stays off sale until it has a photo.', i.title)
             ELSE format('Your haul-away job was refunded in full. "%s" stays off sale until it has a photo.', i.title) END,
           '/declutter?view=mine')
           FROM public.declutter_items i WHERE i.id = r.item_id;
@@ -100,6 +109,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
+SET lock_timeout TO '1s'
 AS $fn$
 DECLARE
   j record;
@@ -119,9 +129,12 @@ BEGIN
          AND jb.helper_completed_at IS NULL
          AND COALESCE(jb.payment_status::text, 'unpaid') = 'escrow'
        ORDER BY jb.id
+       -- Race-class rule: the job's state decides the notice, so the read holds the row (a cancel that holds it FOR
+       -- UPDATE finishes first). lock_timeout 1s: a held row is logged below, never a stalled refund.
+       FOR SHARE OF jb
     LOOP
       PERFORM public.declutter_notify(j.customer_id, 'info', 'Your Helpr job is still booked',
-        format('Your Declutter order was refunded, but "%s" is still booked. If you don''t need it now, cancel it from the job.', COALESCE(j.title, 'your setup job')),
+        format('Your Declutter order is being refunded, but "%s" is still booked. If you don''t need it now, cancel it from the job.', COALESCE(j.title, 'your setup job')),
         '/jobs?job=' || j.id::text);
     END LOOP;
   EXCEPTION WHEN OTHERS THEN

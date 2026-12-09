@@ -8,6 +8,10 @@
  *   JOB-178: the Hire sheet and the offer card in Spanish.
  *   JOB-182 / FTU-0200: one name for "offer this Helpr a job" (Jobs small call Q22): "Offer Lexi a job".
  *   FTU-0241 (dialog half): the held-card line on the Hire sheet carries the same safety sentence as the paid one.
+ *   JOB-174: an offer the Helpr has not accepted is not a booking: no "booked for two jobs" notice, no card clash line and
+ *     no schedule-change refusal from it; the notice fires when the accept lands (20261209235910; PGlite proof
+ *     src/test/pglite/q458BookingClashAfterAccept.pglite.mjs: all PASS, NEW_MIGRATION=skip: 4 FAILED).
+ *   FTU-1775 (invite half): a profile opened from Declutter (?from=declutter) shows no "Offer a job" button.
  *
  * @mutate src/lib/awardGate.ts | export const APPLICANTS_ID_NOTE = "Helprs verify their ID with Stripe after they accept, before they head out to your job."; | export const APPLICANTS_ID_NOTE = "Helprs verify their ID when they accept your offer.";
  * @mutate supabase/migrations/20261025162003_payout_after_hire.sql | WHEN public.feature_enabled_for_user('payout_after_hire', p.user_id) THEN ARRAY[]::text[] | WHEN false THEN ARRAY[]::text[]
@@ -32,13 +36,19 @@
  * @mutate src/pages/post-job/DirectOfferBanner.tsx | {wordInLang("pub.offerBanner.body", `They'll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })} | They'll have {windowWords(responseHours)} to accept before this job opens to all Helprs.
  * @mutate src/components/AwardGateDialog.tsx | label={wordInLang("jh.gate.payoutRow", "Payout account connected")} | label="Payout account connected"
  * @mutate src/lib/awardGate.ts |     body: wordInLang(key, english), |     body: english,
- * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | wordInLang("jh.payout.pausedTitle", HIRED_PAYOUT_PAUSED_TITLE) | HIRED_PAYOUT_PAUSED_TITLE
+ * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | wordInLang("mny.hp.pausedTitle", HIRED_PAYOUT_PAUSED_TITLE) | HIRED_PAYOUT_PAUSED_TITLE
  * @mutate src/components/job-card/PaymentHeldDialog.tsx | title={wordInLang("jp.wn.title", "Offer sent")} | title="Offer sent"
  * @mutate src/lib/scheduleClashes.ts |   return wordInLang(key, english, { title: c.otherTitle ?? "", when }); |   return english;
  * @mutate src/components/profile/savedHelpersTab/SavedHelperCard.tsx |           {offerJobLabel(h.full_name)} |           {wordInLang("sh.offer", "Offer a job")}
  * @mutate supabase/functions/saved-helper-availability-push/index.ts | Tap to offer them a job.` | Tap to send a direct offer.`
  * @mutate supabase/functions/_shared/noticeEs.ts | ["{name} has new openings. Tap to offer them a job.", | ["{name} has new openings. Tap to send a direct offer.",
  * @mutate src/lib/i18n/esJobsHelpr.ts | "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Acepte o no, no cuenta como falta.", | "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Sin falta, diga lo que diga.",
+ * @mutate supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql |              AND j.helper_confirmed_at IS NOT NULL |              AND true
+ * @mutate supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql | \n             AND o.helper_confirmed_at IS NOT NULL | \n             AND true
+ * @mutate supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql |                AND o.helper_confirmed_at IS NOT NULL |                AND true
+ * @mutate supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql | estimated_hours, helper_confirmed_at ON public.jobs | estimated_hours ON public.jobs
+ * @mutate src/pages/user/UserProfile.tsx | showInvite={!isOwnProfile && !!currentUserId && !declutterFirst} | showInvite={!isOwnProfile && !!currentUserId}
+ * @mutate src/pages/user/UserProfile.tsx | {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar | {!isOwnProfile && currentUserId && <InviteToJobBar
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -47,7 +57,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { blankSqlComments } from "../helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
 
@@ -384,12 +394,13 @@ describe("JOB-178 (review): the rest of the offer flow in Spanish", () => {
     expect(awardBlockCopy("helper_unknown").body).not.toContain("\u2014");
   });
 
+  // Q4-71 (JOB-345) gave this pop-up its own mny.hp.* keys on the train; the jh.payout.* keys stay (append-only).
   it("JOB-178: the you're-hired payout pop-up reads Spanish", async () => {
     await spanish();
     wrap(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
-    expect(await screen.findByText("Ya tiene el trabajo.")).toBeTruthy();
+    expect(await screen.findByText("Lo contrataron.")).toBeTruthy();
     expect(screen.getByText("El trabajo es suyo. Su pago por este trabajo se guarda seguro hasta que su cuenta de pagos esté lista.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Está bien" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Entendido" })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/You're hired|The job is yours|\bOK\b/);
   });
 
@@ -458,5 +469,40 @@ describe("Spanish offer-card notes say 'no cuenta como falta', never 'sin falta'
     expect(esJobsHelpr["jh.offer.beforeStartNote"]).toBe("Conteste antes de que empiece el trabajo. Acepte o no, no cuenta como falta.");
     expect(esJobsHelpr["jh.offer.reopensNote"]).toBe("Si no contesta a tiempo, el trabajo vuelve a estar abierto para todos. No cuenta como falta.");
     for (const k of ["jh.offer.beforeStartNote", "jh.offer.reopensNote"] as const) expect(esJobsHelpr[k], k).not.toMatch(/sin falta/i);
+  });
+});
+
+describe("JOB-174: an offer the Helpr has not accepted is not a booking", () => {
+  const defs = effectiveDefs(join(REPO, "supabase/migrations"));
+  const flat = (name: string) => blankSqlComments(defs.get(name)?.stmt ?? "").replace(/\s+/g, " ");
+
+  it("JOB-174: the rule and both schedule-change checks count a solo job only once the Helpr accepted it", () => {
+    expect(flat("helpr_booking_clashes")).toMatch(/j\.helper_id = p_helper_id AND j\.status::text IN \('accepted', 'in_progress'\) AND j\.helper_confirmed_at IS NOT NULL AND j\.helper_completed_at IS NULL/);
+    for (const f of ["request_job_schedule_change", "respond_job_schedule_change"]) {
+      expect(flat(f), f).toMatch(/o\.helper_id = v_job\.helper_id AND o\.status::text IN \('accepted', 'in_progress'\) AND o\.helper_confirmed_at IS NOT NULL AND o\.helper_completed_at IS NULL/);
+    }
+  });
+
+  it("JOB-174: the notice trigger also fires when the accept is stamped, and never before it", () => {
+    const sql = blankSqlComments(readFileSync(join(REPO, "supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql"), "utf8"));
+    const trig = sql.slice(sql.lastIndexOf("CREATE TRIGGER zz_notify_helpr_of_booking_clash"));
+    expect(trig).toMatch(/AFTER UPDATE OF helper_id, status, date_needed, start_time, estimated_hours, helper_confirmed_at ON public\.jobs/);
+    expect(trig).toMatch(/AND NEW\.helper_confirmed_at IS NOT NULL/);
+    expect(trig).toMatch(/OR OLD\.helper_confirmed_at IS NULL/);
+    // Each function is restated with the same grants: the raw rule stays service_role only.
+    expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.helpr_booking_clashes\(uuid\) FROM PUBLIC, anon, authenticated;/);
+    expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.request_job_schedule_change\(uuid, date, time\) FROM PUBLIC, anon;/);
+    expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.respond_job_schedule_change\(uuid, boolean\) FROM PUBLIC, anon;/);
+  });
+});
+
+describe("FTU-1775: a seller's profile opened from Declutter", () => {
+  it("FTU-1775: shows no Offer a job button, in the masthead or the phone bar", () => {
+    const src = blankComments(readFileSync(join(REPO, "src/pages/user/UserProfile.tsx"), "utf8"));
+    expect(src).toContain("const declutterFirst = searchParams.get(PROFILE_FROM_PARAM) === PROFILE_FROM_DECLUTTER;");
+    expect(src).toContain("showInvite={!isOwnProfile && !!currentUserId && !declutterFirst}");
+    const bars = src.match(/<InviteToJobBar [^>]*\/>/g) ?? [];
+    expect(bars).toHaveLength(1);
+    expect(src).toContain("{!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}");
   });
 });

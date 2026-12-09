@@ -136,4 +136,4 @@ describe("Q1326: a double-booked Helpr is told on the card", () => {
 // @mutate src/lib/scheduleClashes.ts |     if (!isMissingRpcNamed(error, "my_schedule_clashes")) report(error, { severity: "warning", tags: { source: "fetchMyScheduleClashes" } }); |
 // @mutate src/hooks/useActivityData.ts | ...(c ? { schedule_clash: c } : {}) | ...{}
 // @mutate supabase/migrations/20261012171958_helpr_double_booking_notice.sql | REVOKE ALL ON FUNCTION public.my_schedule_clashes() FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.my_schedule_clashes() FROM PUBLIC;
-// @mutate supabase/migrations/20261012171958_helpr_double_booking_notice.sql |             OR (j.status::text IN ('open', 'accepted', 'in_progress') |             OR (j.status::text IN ('accepted', 'in_progress')
+// @mutate supabase/migrations/20261209235910_q4_58_booking_clash_after_accept.sql |             OR (j.status::text IN ('open', 'accepted', 'in_progress') |             OR (j.status::text IN ('accepted', 'in_progress')

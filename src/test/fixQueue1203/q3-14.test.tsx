@@ -1,5 +1,5 @@
 /**
- * Fix queue 12-03, packet Q3-14 (gift guides, 25 Days, Holiday Hub): one test per finding, named with its id.
+ * Fix queue 12-03 (2026-12-03), packet Q3-14 (gift guides, 25 Days, Holiday Hub): one test per finding, named with its id.
  *
  * @mutate src/pages/sponsor/SponsorPage.tsx |             <EntrantAbout /> |
  * @mutate src/pages/sponsor/SponsorPage.tsx |           {countdown(Date.now()).phase === "over" ? <EntrantThanks /> : <EntrantHero enterUrl={enterUrl} />} |           <EntrantHero enterUrl={enterUrl} />

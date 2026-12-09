@@ -12,7 +12,7 @@ import { useGiftList } from "../giftList";
 import { FunBody, funHeader } from "./FunPage";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { planActions as A, usePlan } from "./plannerStore";
-import { restorePerson, useAccountSync } from "./plannerSync";
+import { restorePerson, useAccountSyncRetry } from "./plannerSync";
 import { PriceAlertsOptIn } from "./PriceAlertsOptIn";
 import { PRINTABLES, PRINTABLES_PATH, isShown } from "@/content/printables";
 import { storeForLink } from "@/content/giftGuideCatalog";
@@ -215,7 +215,7 @@ function Person({ p, index }: { p: PlanPerson; index: number }) {
 export default function GiftPlanner() {
   const plan = usePlan();
   const { user, isReady } = useAuthReady();
-  const sync = useAccountSync(user?.id ?? null, isReady);
+  const { state: sync, retry } = useAccountSyncRetry(user?.id ?? null, isReady);
   // Owner 11-21: gifts from any store switch to our link once we made it (never before the account's plan is merged).
   // Audit 1121 High: nothing on the page can be changed before the account's plan is merged in (an early add used to
   // replace the account's plan).
@@ -226,6 +226,7 @@ export default function GiftPlanner() {
   const [newBudget, setNewBudget] = useState("");
   const [addErr, setAddErr] = useState<string | null>(null);
   const total = planMoney(plan);
+  const planLeft = Math.round((total.budget - total.planned) * 100) / 100;
   const add = (e: FormEvent) => {
     e.preventDefault();
     // Holiday audit 1121 (#11): an empty name, or the 50-person limit, says why (it did nothing and said nothing).
@@ -247,16 +248,18 @@ export default function GiftPlanner() {
       {plan.people.length > 0 && (
         <div className="gg-fun-card" aria-labelledby="plan-totals" data-plan-totals="">
           <p id="plan-totals" className="gg-finder-q m-0 mb-2">{W.plannerTotals}</p>
+          {/* FTU-1020 (Q4-50): the cards' rule (budget minus every idea added), so Totals never says $100 left beside a
+              person $20 over; Budget and Left hide with no budget at all, and Bought is its own line under them. */}
           <div className="gg-plan-totals">
-            <div><b data-plan-total-budget="">{dollars(total.budget)}</b><span>{W.plannerTotalBudget}</span></div>
-            <div><b data-plan-total-spent="">{dollars(total.spent)}</b><span>{W.plannerTotalSpent}</span></div>
-            {total.over ? (
-              <div><b data-plan-total-left="" className="text-[#b26862]">{dollars(-total.left)}</b><span>{W.plannerTotalOver}</span></div>
+            {total.budget > 0 && <div><b data-plan-total-budget="">{dollars(total.budget)}</b><span>{W.plannerTotalBudget}</span></div>}
+            <div><b data-plan-total-planned="">{dollars(total.planned)}</b><span>{W.plannerTotalPlanned}</span></div>
+            {total.budget > 0 && (planLeft < 0 ? (
+              <div><b data-plan-total-left="" className="text-[#b26862]">{dollars(-planLeft)}</b><span>{W.plannerTotalOver}</span></div>
             ) : (
-              <div><b data-plan-total-left="">{dollars(total.left)}</b><span>{W.plannerTotalLeft}</span></div>
-            )}
+              <div><b data-plan-total-left="">{dollars(planLeft)}</b><span>{W.plannerTotalLeft}</span></div>
+            ))}
           </div>
-          <p className="gg-fun-note text-center">{W.plannerTotalBought(total.bought, total.ideas)}</p>
+          <p className="gg-fun-note text-center" data-plan-total-bought="">{W.plannerTotalBoughtLine(dollars(total.spent), total.bought, total.ideas)}</p>
         </div>
       )}
       {!ready && <p className="gg-fun-note" role="status" data-plan-loading="">{W.plannerLoading}</p>}
@@ -288,7 +291,11 @@ export default function GiftPlanner() {
       {plan.people.length > 0 && <PriceAlertsOptIn />}
       {/* Owner 2026-11-22: where it is saved, one small line (the log-in link inline). */}
       <p className="gg-fun-note gg-plan-sync" data-plan-sync={sync}>
-        {sync === "account" ? W.plannerSavedAccount : W.plannerSaved}{" "}
+        {sync === "error" && user ? (
+          <span role="alert" data-plan-sync-failed="">{W.plannerSyncFailed}{" "}
+            <Button type="button" variant="link" size="inline" className="gg-link" onClick={retry} data-plan-sync-retry="">{W.plannerSyncRetry}</Button>
+          </span>
+        ) : sync === "account" ? W.plannerSavedAccount : W.plannerSaved}{" "}
         {/* FTU-1019: the same words as My Wish List, and both links come back here. */}
         {!user && <KeepItLinks back="/gift-guides/planner" tail={G.keep.allDevices} />}
       </p>

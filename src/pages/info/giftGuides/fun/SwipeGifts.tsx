@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { guideBySlug, guidePicksVersion, loadGuidePicks, picksReady, subscribeGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
 import { FUN_WORDS as W, SWIPE_ROUND, SWIPE_WHO, borrowFits, santaRound, swipePool, type SwipeWho } from "@/content/giftGuideFun1120";
 import { swipeBudgets, swipeDeck } from "@/content/giftGuideSwipe";
@@ -96,6 +97,8 @@ export default function SwipeGifts() {
   const [age, setAge] = useState<QuizAge | null>(null);
   const [budget, setBudget] = useState<QuizBudget | null>(null);
   const setWho = (w: SwipeWho) => { setWhoState(w); setAge(null); setBudget(null); };
+  // FTU-1015 / FTU-1501 (Q4-50): the person's name, so saves go to "Mom" in the planner, not a person called "Her".
+  const [name, setName] = useState("");
   const [started, setStarted] = useState(false);
   const [round, setRound] = useState<Card[]>([]);
   const [at, setAt] = useState(0);
@@ -114,7 +117,7 @@ export default function SwipeGifts() {
   const version = useSyncExternalStore(subscribeGuidePicks, guidePicksVersion, guidePicksVersion);
   const w = SWIPE_WHO.find((x) => x.id === who);
   // Who a saved card is for: the Secret Santa match, or the chosen person; none = "Me" (the wish list).
-  const forName = santa ? santa.match : w?.forName ?? null;
+  const forName = santa ? santa.match : w?.forName ? name.trim() || w.forName : null;
   const saveWaits = !!forName && (santa ? !!user && !plannerReady : !plannerReady);
 
   // A Secret Santa round also borrows the budget guides' picks that suit this "who" (holiday audit C1). A plain deck
@@ -297,6 +300,10 @@ export default function SwipeGifts() {
               ))}
             </span>
           </div>
+          {!santa && w?.forName && <div className="gg-finder-step" data-swipe-name-step="">
+            <label htmlFor="swipe-name" className="gg-finder-q block">{W.swipeNameLabel}</label>
+            <Input id="swipe-name" className="h-11" value={name} maxLength={40} autoComplete="off" placeholder={W.swipeNamePlaceholder(w.id)} onChange={(e) => setName(e.target.value)} data-swipe-name="" />
+          </div>}
           {who === "kids" && <div role="group" aria-label={W.swipeAge} className="gg-finder-step" data-swipe-age-step="">
             <p className="gg-finder-q">{W.swipeAge}</p>
             <span className="gg-chips">

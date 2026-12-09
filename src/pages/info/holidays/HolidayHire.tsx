@@ -18,6 +18,7 @@ import { HOLIDAY_HELP, HOLIDAY_HUB_PATH, HOLIDAY_WORDS as W } from "@/content/ho
 import { HUB_COLUMN, HUB_HEADER_COLUMN, useHolidayPageView } from "./holidayParts";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
+import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 
 /** Walk 12-1 #58: the landing's three hiring steps by the landing's own keys (as the /hire town pages show them). */
 const HIRE_STEP_KEYS = ["hire1", "hire2", "hire3"] as const;
@@ -38,6 +39,7 @@ export default function HolidayHire() {
   const signedIn = Boolean(user);
   // Walk 12-1 #58: re-render when the Spanish dictionary arrives or the footer switch flips the language.
   useLanguage();
+  const idOn = useIdentityCheckOnStore();
   return (
     <PublicHeaderPage title={wl("pub.hol.title", W.hireTitle)} backTo={HOLIDAY_HUB_PATH} wrapTitle bottomPaddingClassName="pb-12 md:pb-16" headerWrapperClassName={HUB_HEADER_COLUMN}>
       <div className={`${HUB_COLUMN} space-y-section font-sans`} data-holiday-page="hire">
@@ -54,6 +56,13 @@ export default function HolidayHire() {
               <Link to={holidayPostLink(signedIn)} data-holiday-post="">{wl("pub.postJob", "Post a job")}</Link>
             </Button>
           </div>
+          {/* V-159 (fix queue 1203 Q4-50): who these people are and how the money is kept safe, right under the buttons.
+              Only true lines: the ID line while the ID check is on (as the landing's proofLine), else "You pick who helps". */}
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ds-14 text-muted-foreground" data-holiday-trust="">
+            <li>{idOn ? wl("pub.hol.trustId", "Photo ID checked before anyone hires or heads out") : wl("pub.hol.trustPick", "You pick who helps")}</li>
+            <li>{wl("pub.hol.trustPaid", "Your payment is held until you approve the work")}</li>
+            <li><Link to="/safety" className="link-standard inline-flex min-h-11 items-center font-semibold text-[hsl(var(--bark))]" data-holiday-trust-safety="">{wl("pub.hol.trustSafety", "How we keep it safe")}&nbsp;›</Link></li>
+          </ul>
         </section>
         {/* V-160 (audit 12-3): how hiring and paying work comes right under the buttons, before the job cards. */}
         <section aria-labelledby="holiday-how" className="space-y-3">

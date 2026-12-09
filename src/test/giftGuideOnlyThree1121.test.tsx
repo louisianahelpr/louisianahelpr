@@ -257,7 +257,7 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
       ["Gift tags", `${PRINTABLES}/gift-tags`], ["Coloring books", `${PRINTABLES}/coloring-books`], ["Banners", `${PRINTABLES}/banners`],
     ]);
     // Owner 11-21: "remove shop small here, it's already listed with small business saturday".
-    expect(group("[data-gift-side-more]")).toEqual([["Holiday Hub", "/holidays"], ["25 Days of Giveaways: sponsors", `/gift-guides/${SPONSORS}`]]);
+    expect(group("[data-gift-side-more]")).toEqual([["Holiday Hub", "/holidays"], ["Holiday help (hire a Helpr)", "/holidays/hire-a-helpr"], ["25 Days of Giveaways: sponsors", `/gift-guides/${SPONSORS}`]]);
     expect([...container.querySelectorAll("[data-gift-side-tools] a")].map((a) => a.getAttribute("href"))).toEqual(["/gift-guides#gift-finder", ...TOOLS]);
     // The free printables show only what is ready (the gift tags and, owner 11-21 "boys coloring pages are ready for
     // site", the coloring book; owner 11-21 "add this to the free printables", the Thanksgiving banner; 11-22 the three

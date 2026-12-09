@@ -7,7 +7,7 @@ import { wordInLang as w } from "@/lib/i18n/inLang";
  * FTU-0939 (first-time audit 12-03): on a phone, a signed-out visitor on Help, Contact support, Safety, Fees, Legal or
  * the text-alerts page wears the in-app look (owner Q2869), which has no Navbar, no footer and no dock, so the page
  * had no way to log in or join. This closing card gives both. Members and the desktop browser (marketing header with
- * Log in / Join free) never see it. Rendered by PublicHeaderPage for its phoneAppChrome pages.
+ * Log in / Join free) never see it. Rendered by PublicHeaderPage on its guestJoin pages (the guest job page has its own).
  */
 export function GuestJoinCard() {
   const { user, isReady } = useAuthReady();
@@ -30,7 +30,7 @@ export function GuestJoinCard() {
 /**
  * FTU-0939 (Q3-17 review): the same signed-out phone visitor also gets a "Log in" text link on the title row, so
  * logging in doesn't wait for the bottom of the page. PublicHeaderPage passes it into PageHeader's titleActions on its
- * phoneAppChrome pages. Members, the desktop browser and the loading moment get nothing.
+ * guestJoin pages. Members, the desktop browser and the loading moment get nothing.
  */
 export function GuestHeaderLogin() {
   const { user, isReady } = useAuthReady();

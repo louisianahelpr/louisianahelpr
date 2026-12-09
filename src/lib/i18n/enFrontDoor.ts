@@ -391,6 +391,8 @@ export const enFrontDoor = {
   "fd.help.ans.rules": "Read the community rules",
   "fd.help.ans.settings": "Open Settings",
   "fd.help.ans.security": "Open Account and security",
+  // V-645 (Q3-17 review): Subject is optional; a blank one sends the topic's name.
+  "fd.sup.subjectOptional": "Subject (optional)",
 } as const;
 
 addEnglish(enFrontDoor);

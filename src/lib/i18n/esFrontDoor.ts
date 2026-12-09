@@ -364,4 +364,5 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.help.ans.rules": "Leer las reglas de la comunidad",
   "fd.help.ans.settings": "Abrir Ajustes",
   "fd.help.ans.security": "Abrir Cuenta y seguridad",
+  "fd.sup.subjectOptional": "Asunto (opcional)",
 };

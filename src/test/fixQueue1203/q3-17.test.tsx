@@ -5,9 +5,14 @@
  * @mutate src/pages/info/SupportAi.tsx | const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments"]; | const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments", "other"];
  * @mutate src/pages/info/SupportAi.tsx |         {wl("fd.sup.ai.notSent", "Your message hasn’t been sent yet.")} |
  * @mutate src/pages/info/Support.tsx |                     placeholder={wl("fd.sup.subjectPh", "A few words, like: My payout hasn’t arrived")} // V-645: what goes here, not the topic again |
+ * @mutate src/pages/info/Support.tsx |   return draft.subject.trim() \|\| (findSupportTopic(draft.topic)?.label ?? ""); |   return draft.subject.trim();
+ * @mutate src/pages/info/Support.tsx |                     {wl("fd.sup.subjectOptional", "Subject (optional)")} |                     {wl("fd.sup.subject", "Subject")} *
  * @mutate src/pages/info/NotFound.tsx |   const guestPhone = !user && !isWebDesktop; |   const guestPhone = false;
  * @mutate src/pages/info/NotFound.tsx |               <Link to="/help" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }} data-not-found-help="">{w("pub.nf.helpLink", "Help")}</Link> |
- * @mutate src/components/marketing/PublicHeaderPage.tsx |           {phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />} |
+ * @mutate src/components/marketing/PublicHeaderPage.tsx |           {guestJoin && phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />} |
+ * @mutate src/components/marketing/PublicHeaderPage.tsx |           {guestJoin && phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />} |           {phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />}
+ * @mutate src/components/marketing/PublicHeaderPage.tsx |   const actions = guestJoin && phoneAppChrome && !isWebDesktop ? <> |   const actions = phoneAppChrome && !isWebDesktop ? <>
+ * @mutate src/pages/info/Safety.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={t("safety.title")} | <PublicHeaderPage phoneAppChrome title={t("safety.title")}
  * @mutate src/components/marketing/PublicHeaderPage.tsx |       titleActions={actions} |       titleActions={titleActions}
  * @mutate src/pages/info/SmsOptIn.tsx | bottomPaddingClassName="pb-8" hideGuestJoinCard> | bottomPaddingClassName="pb-8">
  * @mutate src/components/marketing/FaqRow.tsx |           {links && links.length > 0 && ( |           {false && links && (
@@ -19,6 +24,8 @@
  * @mutate src/pages/info/SmsOptInBody.tsx |               <Link to={SMS_OPT_IN_JOIN_HREF} | <Link to="/login"
  * @mutate src/pages/info/HireTownPage.tsx |           <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} /> |
  * @mutate src/pages/info/hireTown/TownHelprs.tsx |   if (helprs.length === 0) return null; |   if (helprs.length < 0) return null;
+ * @mutate src/pages/info/HireTownPage.tsx |         <TownPhoto /> |
+ * @mutate src/pages/info/hireTown/TownPhoto.tsx |         loading="lazy" |
  * @mutate src/pages/info/Index.tsx |         <LandingQuestions /> |
  * @mutate src/pages/info/Index.tsx |   mainEntity: LANDING_FAQ.map( |   mainEntity: [].map(
  * @mutate src/components/Footer.tsx |                 {w("footer.hireLocal", "Hire local help")} |                 {w("footer.findHelpr", "Find a Helpr")}
@@ -160,10 +167,31 @@ describe("Q3-17: Contact support", () => {
     expect(panel).not.toMatch(/>\s*[A-Z][a-z]+ [a-z]+[^<{]*</);
   });
 
-  it("V-645: Subject says what goes in it (an example), so it doesn't read as the topic question again", () => {
-    render(<MemoryRouter initialEntries={["/support?topic=message"]}><Support /></MemoryRouter>);
-    expect((screen.getByLabelText(/subject/i) as HTMLInputElement).placeholder).toBe("A few words, like: My payout hasn’t arrived");
-    bothLanguages(["fd.sup.subjectPh"]);
+  it("V-645: Subject is optional with an example; a blank one sends the chosen topic's name, not a second required question", async () => {
+    render(<MemoryRouter initialEntries={["/support?topic=payments"]}><Support /></MemoryRouter>);
+    const subject = screen.getByLabelText("Subject (optional)") as HTMLInputElement;
+    expect(subject.placeholder).toBe("A few words, like: My payout hasn’t arrived");
+    expect(subject.value).toBe("");
+    fireEvent.change(screen.getByLabelText(/your name/i), { target: { value: "Remy Broussard" } });
+    fireEvent.change(screen.getByLabelText(/your email/i), { target: { value: "remy@cajunmail.com" } });
+    fireEvent.change(document.querySelector("#support-message") as HTMLTextAreaElement, { target: { value: "My payout from last week still hasn't shown up." } });
+    fireEvent.click(screen.getByRole("button", { name: /send/i }));
+    await waitFor(() => expect(names()).toContain("contact-support"));
+    const sent = state.invokes.find((i) => i.name === "contact-support")!.body;
+    expect(sent.topic).toBe("payments");
+    expect(sent.subject).toBe("Payments or payouts");
+    // A typed subject still goes as typed.
+    cleanup();
+    state.invokes.length = 0;
+    render(<MemoryRouter initialEntries={["/support?topic=payments"]}><Support /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText(/your name/i), { target: { value: "Remy Broussard" } });
+    fireEvent.change(screen.getByLabelText(/your email/i), { target: { value: "remy@cajunmail.com" } });
+    fireEvent.change(screen.getByLabelText("Subject (optional)"), { target: { value: "Payout late" } });
+    fireEvent.change(document.querySelector("#support-message") as HTMLTextAreaElement, { target: { value: "My payout from last week still hasn't shown up." } });
+    fireEvent.click(screen.getByRole("button", { name: /send/i }));
+    await waitFor(() => expect(names()).toContain("contact-support"));
+    expect(state.invokes.find((i) => i.name === "contact-support")!.body.subject).toBe("Payout late");
+    bothLanguages(["fd.sup.subjectPh", "fd.sup.subjectOptional"]);
   });
 });
 
@@ -207,7 +235,7 @@ describe("Q3-17: the in-app-look public pages", () => {
   const mountPage = (phoneAppChrome: boolean) =>
     render(
       <MemoryRouter initialEntries={["/help"]}>
-        <PublicHeaderPage title="Help center" bottomPaddingClassName="pb-8" phoneAppChrome={phoneAppChrome}><p>Body</p></PublicHeaderPage>
+        <PublicHeaderPage title="Help center" bottomPaddingClassName="pb-8" phoneAppChrome={phoneAppChrome} guestJoin><p>Body</p></PublicHeaderPage>
       </MemoryRouter>,
     );
 
@@ -242,12 +270,25 @@ describe("Q3-17: the in-app-look public pages", () => {
     // /sms-opt-in already offers "New here? Join free" in its body (V-651), so it leaves the closing card off.
     render(
       <MemoryRouter initialEntries={["/sms-opt-in"]}>
-        <PublicHeaderPage title="Text alerts" bottomPaddingClassName="pb-8" phoneAppChrome hideGuestJoinCard><p>Body</p></PublicHeaderPage>
+        <PublicHeaderPage title="Text alerts" bottomPaddingClassName="pb-8" phoneAppChrome guestJoin hideGuestJoinCard><p>Body</p></PublicHeaderPage>
       </MemoryRouter>,
     );
     expect(screen.queryByText("New to Louisiana Helpr?")).toBeNull();
     expect(within(screen.getByTestId("page-header")).getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/login?redirect=%2Fsms-opt-in");
     expect(blankComments(readFileSync("src/pages/info/SmsOptIn.tsx", "utf8"))).toContain(" bottomPaddingClassName=\"pb-8\" hideGuestJoinCard>");
+    cleanup();
+    // Q3-17 review: opt-in. A phoneAppChrome page without guestJoin (the guest job page) gets neither.
+    render(
+      <MemoryRouter initialEntries={["/jobs/abc"]}>
+        <PublicHeaderPage title="Move a sofa" bottomPaddingClassName="pb-8" phoneAppChrome><p>Body</p></PublicHeaderPage>
+      </MemoryRouter>,
+    );
+    expect(document.querySelector("[data-guest-join-card]")).toBeNull();
+    expect(document.querySelector("[data-guest-header-login]")).toBeNull();
+    for (const f of ["HelpCenter", "Support", "Safety", "Fees", "Legal", "LegalFullText", "SmsOptIn"]) {
+      expect(blankComments(readFileSync(`src/pages/info/${f}.tsx`, "utf8")), f).toContain("<PublicHeaderPage phoneAppChrome guestJoin ");
+    }
+    expect(blankComments(readFileSync("src/pages/jobs/JobDetail.tsx", "utf8"))).not.toMatch(/\bguestJoin\b/);
     bothLanguages(["pub.guestJoin.lead", "pub.guestJoin.join", "pub.guestJoin.login"]);
     // The Help center links the other public pages above Contact support.
     const src = blankComments(readFileSync("src/pages/info/HelpCenter.tsx", "utf8"));
@@ -405,6 +446,28 @@ describe("Q3-17: the town pages show real Helprs", () => {
     await act(() => new Promise((r) => setTimeout(r, 20)));
     expect(document.querySelector("[data-town-helprs-list]")).toBeNull();
     expect(screen.getByRole("heading", { name: "Other help in Delcambre" })).toBeTruthy();
+  });
+});
+
+describe("Q3-17: the town pages show a real photo", () => {
+  it("V-154: one real photo at the top (the landing's finished job), lazy with its size set, alt text in both languages, even at zero Helprs", async () => {
+    state.helprs = [];
+    mountTown("/hire/handyman/abbeville");
+    const fig = document.querySelector("[data-town-photo]") as HTMLElement;
+    expect(fig).toBeTruthy();
+    // At the top of the page column, before the intro and the buttons.
+    const column = document.querySelector("[data-town-page]")!;
+    expect(column.firstElementChild).toBe(fig);
+    const img = within(fig).getByRole("img", { name: "A freshly mowed yard in New Iberia" }) as HTMLImageElement;
+    expect(img.getAttribute("src")).toBe("/landing/new-iberia-yard.jpg");
+    expect(img.getAttribute("loading")).toBe("lazy");
+    expect(img.getAttribute("width")).toBe("72");
+    expect(img.getAttribute("height")).toBe("72");
+    expect(fig.textContent).toContain("Mowed 2 yards in New Iberia");
+    await waitFor(() => expect(state.rpcs.map((r) => r.name)).toContain("find_helprs"));
+    expect(document.querySelector("[data-town-helprs-list]")).toBeNull();
+    expect(document.querySelector("[data-town-photo]")).toBeTruthy();
+    bothLanguages(["landing.proof.photoAlt", "landing.proof.yards", "landing.proof.doneOn"]);
   });
 });
 

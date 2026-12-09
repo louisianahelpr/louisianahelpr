@@ -25,7 +25,7 @@
  * @mutate scripts/generate-sitemap.mjs |   const included = [...new Set([...routeIncluded, ...extraLegalTabs, ...allTownPagePaths(), ...allGiftGuidePaths()])]; |   const included = [...new Set([...routeIncluded, ...extraLegalTabs, ...allGiftGuidePaths()])];
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -34,6 +34,7 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 const meta: { title?: string; canonical?: string; description?: string }[] = [];
 const who = { user: null as null | { id: string } };
 const age = { under: false, explained: [] as string[] };
+const rpcs: { name: string; args: Record<string, unknown> }[] = [];
 vi.mock("@/hooks/useAgeGate", () => ({
   useAgeGate: () => ({
     underAge: age.under,
@@ -48,6 +49,16 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ title, children }: { title: string; children: React.ReactNode }) => <main><h1>{title}</h1>{children}</main>,
 }));
 vi.mock("@/pages/info/NotFound", () => ({ default: () => <p>NOT FOUND</p> }));
+// V-154 (fix queue Q3-17 review): the lazy Helprs block (hireTown/TownHelprs) calls find_helprs. Without this the read
+// went out for real whenever its chunk loaded inside a test, and the network guard failed that test (1 run in 4).
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    rpc: (name: string, args: Record<string, unknown>) => {
+      rpcs.push({ name, args });
+      return Promise.resolve({ data: [], error: null });
+    },
+  },
+}));
 
 import HireTownPage from "./HireTownPage";
 import { TOWN_PAGE_SERVICES, TOWN_PAGE_TOWNS, allTownPagePaths } from "@/lib/townPages.mjs";
@@ -71,7 +82,7 @@ function at(path: string) {
   return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/hire/:service/:town" element={<HireTownPage />} /><Route path="/post-job" element={<p>THE FORM</p>} /><Route path="/browse" element={<BrowseAt />} /><Route path="/helprs" element={<HelprsAt />} /></Routes></MemoryRouter>);
 }
 
-afterEach(() => { cleanup(); meta.length = 0; who.user = null; age.under = false; age.explained.length = 0; });
+afterEach(() => { cleanup(); meta.length = 0; rpcs.length = 0; who.user = null; age.under = false; age.explained.length = 0; });
 
 describe("OPS-4: town + service pages", () => {
   it("the five first towns, in the lead's list, and no licensed trade among the services", () => {
@@ -212,6 +223,16 @@ describe("OPS-4: town + service pages", () => {
 
   it("each service is a real job category under its own shown name", () => {
     for (const s of TOWN_PAGE_SERVICES) expect(s.label).toBe(JOB_CATEGORY_LABELS[s.category as JobCategory]);
+  });
+
+  // V-154 (fix queue Q3-17 review): the lazy Helprs block reads find_helprs. It goes through the mocked client, so
+  // the read never reaches the network, whenever its chunk loads (it failed 1 run in 4 when it went out for real).
+  it("V-154: the lazy Helprs block reads find_helprs through the mocked client, never the network", async () => {
+    at("/hire/cleaning/new-iberia");
+    await waitFor(() => expect(rpcs.map((r) => r.name)).toContain("find_helprs"));
+    expect(rpcs.find((r) => r.name === "find_helprs")?.args).toMatchObject({ p_skill: "Cleaning", p_town: "New Iberia" });
+    // Zero Helprs back: the block draws nothing, the page's own words stay.
+    expect(document.querySelector("[data-town-helprs-list]")).toBeNull();
   });
 
   it("the pre-JS head (api/share.ts reads publicPageMetaFor) and the sitemap carry every town page", () => {

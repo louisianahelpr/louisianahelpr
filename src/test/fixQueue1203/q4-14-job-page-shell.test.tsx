@@ -115,6 +115,9 @@ async function shell(width: number, native: boolean, footerExpected = false) {
     footer: !!container.querySelector('[data-stub="marketing-footer"]'),
     locked: document.documentElement.classList.contains("app-shell"),
     h1: container.querySelector("h1")?.textContent ?? "",
+    // FTU-0939 (Q3-17 review): the info pages' guest Log in and join card are theirs; the job page has its own.
+    guestJoinCard: !!container.querySelector("[data-guest-join-card]"),
+    guestHeaderLogin: !!container.querySelector("[data-guest-header-login]"),
   };
   unmount();
   return shape;
@@ -130,6 +133,17 @@ describe("FTU-0150: the guest job page at /jobs/<id> (fix queue 12-03 Q4-14)", (
     expect(web.locked, "html.app-shell lock under AppShell").toBe(true);
     expect(web.h1).toMatch(/Move a sofa/);
     expect(web).toEqual(app);
+  });
+
+  // FTU-0939 (fix queue Q3-17 review): the help and legal pages' guest "Log in" (title row) and "New to Louisiana
+  // Helpr?" card are opt-in (PublicHeaderPage guestJoin); the job page already has apply-to-signup and its own log in.
+  it("FTU-0939: a guest on /jobs/<id> at 375 gets neither the info pages' title-row Log in nor their join card", async () => {
+    for (const native of [false, true]) {
+      const page = await shell(375, native);
+      expect(page.appShell).toBe(true);
+      expect(page.guestJoinCard, `join card (native ${native})`).toBe(false);
+      expect(page.guestHeaderLogin, `title-row Log in (native ${native})`).toBe(false);
+    }
   });
 
   it("FTU-0150: at 1280 the desktop browser keeps the site bar and footer, and the window scrolls (no lock)", async () => {

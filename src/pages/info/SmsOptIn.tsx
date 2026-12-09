@@ -15,7 +15,7 @@ export default function SmsOptIn() {
   // V-651: a member's button skips the log-in step.
   const { user } = useAuthReady();
   return (
-    <PublicHeaderPage phoneAppChrome title={SMS_OPT_IN_TITLE} backTo="/" wrapTitle bottomPaddingClassName="pb-8" hideGuestJoinCard>
+    <PublicHeaderPage phoneAppChrome guestJoin title={SMS_OPT_IN_TITLE} backTo="/" wrapTitle bottomPaddingClassName="pb-8" hideGuestJoinCard>
       <SmsOptInBody signedIn={!!user} />
     </PublicHeaderPage>
   );

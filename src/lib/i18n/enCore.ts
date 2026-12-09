@@ -43,7 +43,7 @@ export const enCore = {
   "nav.declutter": "Declutter",
   "nav.shops": "Shops",
   "nav.homes": "Homes",
-  "nav.create": "Create",
+  "nav.create": "Post or sell",
   "nav.primary": "Primary",
   "nav.bottom": "Bottom navigation",
   "nav.comingSoon": "{label}, coming soon",
@@ -110,4 +110,6 @@ export const enCore = {
   // Fix queue Q3-18 FTU-0174: what Posted and Working hold (My Jobs menu caption, tab hover title).
   "jobs.cap.posted": "Jobs you posted",
   "jobs.cap.working": "Jobs you applied to or are doing",
+  // Fix queue Q3-16 FTU-1705: the Inbox icon's name when only notifications are unread (it opens that tab).
+  "inbox.unreadNotifs": "{name}, {n} unread notifications",
 } as const;

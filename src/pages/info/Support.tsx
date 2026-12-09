@@ -92,6 +92,11 @@ interface Draft {
   message: string;
 }
 
+/** V-645 (Q3-17 review): a blank Subject sends the topic's English name ("Payments or payouts"), never a blank line. */
+function ticketSubject(draft: Pick<Draft, "topic" | "subject">): string {
+  return draft.subject.trim() || (findSupportTopic(draft.topic)?.label ?? "");
+}
+
 /**
  * Field-by-field validation. `identified` is true when the sender is signed in
  * — their name and email come from their profile server-side, so the form
@@ -112,10 +117,9 @@ function validate(draft: Draft, identified: boolean): Partial<Record<FieldKey, s
 
   if (!draft.topic) errors.topic = wl("fd.sup.err.topic", "Choose what your message is about.");
 
-  // Required (owner). It was optional, so most tickets arrived with a blank
-  // subject line and support had to open each one to know what it was about.
-  const subject = draft.subject.trim();
-  if (!subject) errors.subject = wl("fd.sup.err.subject", "Add a short subject so we know what it’s about.");
+  // V-645 (Q3-17 review): Subject is optional. "What's this about?" already asks that, so a second required box was
+  // the same question twice. The owner made it required because tickets arrived with a blank subject line; a blank one
+  // now sends the chosen topic's name instead (ticketSubject), so no ticket reaches the team without one.
 
   const message = draft.message.trim();
   if (!message) errors.message = wl("fd.sup.err.message", "Tell us what's going on.");
@@ -182,7 +186,7 @@ const Support = () => {
   // FTU-0962 (audit 12-03): a failed send left only a toast and no other way to reach anyone.
   const [sendFailed, setSendFailed] = useState(false);
   // AI help before the ticket is sent (owner 2026-11-03, 3:30 PM; B70). Claude answers ONLY from the Help
-  // Center (support-ai-answer); the member picks "This answered my question" or "Still send to the team".
+  // Center (support-ai-answer); the member picks "That answered it, don’t send" or "Send my message to the team".
   // The ticket is sent unless they say it was answered. Any AI failure just sends the ticket as before.
   const aiOn = useFeature("ai_support_answers");
   // F046: matches for a guest from the subject they type (static Help data; nothing is sent).
@@ -254,7 +258,7 @@ const Support = () => {
       setAskedKey(key);
       setSending(true);
       setChecking(true);
-      const answer = await askSupportAiWithin(draft.subject.trim(), draft.message.trim());
+      const answer = await askSupportAiWithin(ticketSubject(draft), draft.message.trim());
       setChecking(false);
       setSending(false);
       if (answer) {
@@ -275,7 +279,7 @@ const Support = () => {
       name: identified ? "" : draft.name.trim(),
       email: identified ? "" : draft.email.trim(),
       topic: draft.topic,
-      subject: draft.subject.trim(),
+      subject: ticketSubject(draft),
       // The server caps the message at MESSAGE_MAX; withBugReport keeps the block whole.
       message: bugContext ? withBugReport(draft.message.trim(), bugContext, MESSAGE_MAX) : draft.message.trim(),
     };
@@ -327,7 +331,7 @@ const Support = () => {
     // the header above it and stopped growing past `sm`, instead of filling
     // the same column. The shell fixes both the gutter and the double-gap
     // bug at once.
-    <PublicHeaderPage phoneAppChrome title={wl("fd.sup.title", "Contact support")} bottomPaddingClassName="pb-8" headerWrapperClassName={FORM_HEADER_COLUMN}>
+    <PublicHeaderPage phoneAppChrome guestJoin title={wl("fd.sup.title", "Contact support")} bottomPaddingClassName="pb-8" headerWrapperClassName={FORM_HEADER_COLUMN}>
       <section>
         <div className="page-measure mx-auto">
 
@@ -451,10 +455,9 @@ const Support = () => {
                         value={draft.email}
                         onChange={(e) => set("email", e.target.value)}
                         onBlur={() => markTouched("email")}
-                        // Kept: an example address teaches the FORMAT. The
-                        // name and subject placeholders were dropped — they
-                        // only restated their own labels, and grey text in an
-                        // empty field reads as a value that is already filled.
+                        // Kept: an example address teaches the FORMAT. Only the
+                        // name placeholder was dropped (it restated its label);
+                        // Subject has an example placeholder again (V-645).
                         aria-invalid={!!showError("email")}
                         aria-describedby={showError("email") ? "support-email-error" : undefined}
                         className="mt-1.5"
@@ -474,10 +477,10 @@ const Support = () => {
                   }}
                 />
 
-                {/* Subject — REQUIRED (owner). */}
+                {/* V-645: Subject is optional; a blank one sends the topic's name (ticketSubject). */}
                 <div>
                   <Label htmlFor="support-subject" className="text-ds-11">
-                    {wl("fd.sup.subject", "Subject")} *
+                    {wl("fd.sup.subjectOptional", "Subject (optional)")}
                   </Label>
                   <Input
                     id="support-subject"
@@ -486,6 +489,7 @@ const Support = () => {
                     value={draft.subject}
                     onChange={(e) => set("subject", e.target.value)}
                     onBlur={() => markTouched("subject")}
+                    placeholder={wl("fd.sup.subjectPh", "A few words, like: My payout hasn’t arrived")} // V-645: what goes here, not the topic again
                     aria-invalid={!!showError("subject")}
                     aria-describedby={showError("subject") ? "support-subject-error" : undefined}
                     className="mt-1.5"

@@ -10,7 +10,7 @@
  * @mutate src/components/admin/adminRailBadges.ts |   if (id === "shops" && (openQueues.shops ?? 0) > 0) return openQueues.shops; |
  * @mutate supabase/migrations/20261206202741_shops_my_strikes_notes_and_strike_links.sql |        AND k.removed_at IS NULL AND k.expires_at > now()) THEN |        AND false) THEN
  * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |       'A shop sent a permit for you to check.', '/admin?view=shops'); |       'A shop sent a permit for you to check.', '/admin');
- * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |        WHERE r.status IN ('pending', 'failed', 'held_for_review') |        WHERE r.status <> 'succeeded'
+ * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |        WHERE r.status IN ('pending', 'failed', 'held_for_review') |        WHERE r.status <> 'succeeded'
  * @mutate src/components/admin/adminShopsOrdersWords.ts |   if (p.problem_source === "no_confirm_60d") return { lead: "Opened by the app: nobody confirmed this order for 60 days.", quote: null }; |   if (p.problem_source === "no_confirm_60d") return { lead: "", quote: p.problem_note };
  * @mutate src/components/admin/settings/ShopItemsReviewCard.tsx |       <ItemOptions row={row} /> |
  * @mutate src/components/admin/AdminShopsProblemFiles.tsx |   if (list.length === 0) return null; |   return null;

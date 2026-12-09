@@ -48,8 +48,8 @@ describe("You › Money opens on board 51's two tiles", () => {
     const strip = container.querySelector('[data-home-money="money"]') as HTMLElement;
     expect(strip.className).not.toMatch(/hidden/);
     fireEvent.click(screen.getByRole("button", { name: /^Held for 1 job/ }));
-    // F266a: on You > Money the Helpr tile is the "On its way" stack.
-    fireEvent.click(screen.getByRole("button", { name: /^On its way/ }));
+    // F266a: on You > Money the Helpr tile is the "Heading to your bank" stack.
+    fireEvent.click(screen.getByRole("button", { name: /^Heading to your bank/ }));
     expect(opened).toEqual(["held", "coming"]);
     // ...and the Money tab's own onOpen sends "held" to Spent (EarningsTab is not rendered here).
     expect(read("components/profile/EarningsTab.tsx")).toMatch(/if \(kind === "held"\) setView\("spent"\);/);

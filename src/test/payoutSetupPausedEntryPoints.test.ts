@@ -126,7 +126,6 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   "src/lib/i18n/enNotifications.ts": "the bell's words; notif.setUpPayouts is drawn only by NotificationPanelView's payout pill, which sits inside PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
   // Fix queue 12-03 Q3-18 (FTU-1184): the "How selling works" strip says WHEN payout setup happens, like Help's answers.
   "src/lib/i18n/enDeclutter.ts": "Declutter words; its only payout phrase, decl.sl.how3 (\"You set up payouts at your first sale\"), is drawn only by SellingHowSteps.tsx's static three-step strip and says when setup happens; no link or control there sends anyone to setup",
-  "src/lib/payoutSetupPaused.ts": "the notices' own words (\"You'll set up payouts when you're hired\"): they replace setup, they send nobody to it",
 };
 
 const M1 = /functions\.invoke\(\s*["']stripe-connect["'][\s\S]{0,400}?["'](?:onboard|update_onboarding|reset)["']|["'](?:onboard|update_onboarding)["'][\s\S]{0,300}?functions\.invoke\(\s*["']stripe-connect["']/;

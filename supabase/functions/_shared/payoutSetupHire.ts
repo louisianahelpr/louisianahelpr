@@ -32,7 +32,7 @@ const PAYOUT_SETUP_NEEDS_HIRE_CODE = "payout_setup_needs_hire";
  * src/lib/payoutSetupPaused.ts; the guard keeps the two equal), so an old build
  * that toasts the `error` field still reads the notice.
  */
-const PAYOUT_SETUP_NEEDS_HIRE_MESSAGE = "You'll set up payouts once you're hired or make your first sale.";
+const PAYOUT_SETUP_NEEDS_HIRE_MESSAGE = "When you're hired for a job or sell something, we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments.";
 
 /** The one call this needs from a supabase-js client. */
 export interface HireCheckClient {

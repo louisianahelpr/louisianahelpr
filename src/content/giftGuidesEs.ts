@@ -148,8 +148,8 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   cyberMondayRow: (today: boolean) => (today ? "Ofertas y códigos de Cyber Monday, hoy" : "Ofertas y códigos de Cyber Monday"),
   helpr: {
     title: "¿No tiene tiempo para envolver?",
-    body: "Contrate a un vecino de la zona (un Helpr) para envolver regalos, armar juguetes o colgar las luces. Publicar es gratis y usted pone el precio.",
-    cta: "Publicar un trabajo",
+    body: "Contrate a un vecino de la zona (un Helpr) para envolver sus regalos. Publicar es gratis y usted pone el precio.",
+    cta: "Publicar un trabajo de envolver regalos",
   },
   myListLabel: "Mi lista",
   myListEmpty: "Toque un corazón en cualquier guía o regalo para guardarlo aquí.",
@@ -287,4 +287,9 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   guideIconsHeart: "Toque el corazón para guardar un regalo en su lista.",
   guideIconsCart: "El ícono del carrito pone un regalo de Amazon en su carrito de Amazon.",
   guideIconsSimilar: '"shop similar" muestra otros parecidos por menos.',
+  searchStockingSection: "Menos de $10",
+  priceSectionTo: (lo: number, hi: number) => `$${lo}–$${hi}`,
+  kidAgeLine: (min: number, max?: number) => (max === undefined ? `${min} años o más` : `De ${min} a ${max} años`),
+  kidAgeMonths: (min: number, max?: number) => (max === undefined ? `Desde ${min} meses` : `De ${min} a ${max} meses`),
+  kidAgeMonthsTo: (minMonths: number, maxYears: number) => `De ${minMonths} meses a ${maxYears} años`,
 };

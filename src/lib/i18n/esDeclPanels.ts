@@ -679,4 +679,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.order.orderDetails": "Detalles del pedido",
   "dhs.weLookTap": "Toque Algo está mal con el artículo y lo revisaremos antes de que se le pague a nadie.",
   "dhs.nothingOnPorch": "¿No hay nada en el porche?",
+  // FTU-1782 (Q5-143).
+  "dpk.w.giver": "Las horas de recogida de quien lo regala",
 };

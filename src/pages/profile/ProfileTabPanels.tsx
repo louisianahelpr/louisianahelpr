@@ -444,6 +444,8 @@ export const ProfileTabPanels = ({
             {/* M11 (owner 11-16, replacing 11-01's texts-first): push FIRST, then Text alerts (still above the long list of
                 switches, where owner 2026-11-01 saw people miss it), then the switches.
                 src/test/textAlertsTopOfNotifications.test.tsx. */}
+            {/* FTU-0491 (fix queue Q3-16): one line says where notices go before the switches start. */}
+            <p data-testid="notif-prefs-intro" className="mb-2 text-ds-13 text-muted-foreground">{wordInLang("np.intro", "Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below.")}</p>
             <NotificationPreferences textAlerts={<SmsAlertsCard atTop />} />
           </ProfileTabBody>
         </Suspense>

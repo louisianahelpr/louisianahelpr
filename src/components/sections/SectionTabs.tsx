@@ -16,7 +16,7 @@ export interface SectionTabDef<T extends string> {
   quiet?: number;
   /** The to-do count draws as a small dot beside `quiet` instead of a second number (still counted by the chevrons). */
   countAsDot?: boolean;
-  /** FTU-0174: what the tab holds, as its hover title on desktop. */
+  /** V-202: one plain line saying what the tab is, on the button as its title and aria-description (the name stays one word). */
   hint?: string;
 }
 
@@ -162,6 +162,9 @@ export function SectionTabs<T extends string>({
         {options.map((o, i) => {
           const active = o.value === value;
           if (onlySelected && !active) return null;
+          // V-202: the to-do dot's count rides on the whole tab as its title too, so it reads without hovering an 8px dot.
+          const toDo = o.countAsDot && o.count !== undefined && o.count > 0 ? tr("tabs.nToDo", { n: o.count }) : undefined;
+          const title = [o.hint, toDo].filter(Boolean).join(" ") || undefined;
           return (
             <button
               key={o.value}
@@ -171,7 +174,8 @@ export function SectionTabs<T extends string>({
               aria-selected={active}
               tabIndex={active ? 0 : -1}
               data-section-tab={o.value}
-              title={o.hint}
+              title={title}
+              aria-description={o.hint}
               data-tab-count={o.count && o.count > 0 ? o.count : undefined}
               onClick={() => { if (!active) { hapticLight(); onChange(o.value); } }}
               className={cn(
@@ -189,7 +193,7 @@ export function SectionTabs<T extends string>({
               )}
               {o.countAsDot && o.count !== undefined && o.count > 0 && (
                 <>
-                  <span data-testid="tab-todo-dot" aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[hsl(var(--burnt-sienna))]" />
+                  <span data-testid="tab-todo-dot" aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="h-2 w-2 shrink-0 rounded-full bg-[hsl(var(--burnt-sienna))]" />
                   <span className="sr-only">{tr("tabs.nToDo", { n: o.count })}</span>
                 </>
               )}

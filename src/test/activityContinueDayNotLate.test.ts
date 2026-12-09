@@ -13,7 +13,7 @@
  *   - a refused read degrades to the first date (never throws the screen).
  */
 // @mutate src/hooks/useActivityData.ts |     ...onContinueDay(j, continueDays), |     ...j,
-// @mutate src/hooks/useActivityData.ts | job: job ? { ...onContinueDay(job, continueDays), ...appliedSeries.get(job.id) } | job: job ? { ...job, ...appliedSeries.get(job.id) }
+// @mutate src/hooks/useActivityData.ts | job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays), ...appliedSeries.get(job.id) }, helprClaims) | job: job ? withGuaranteeClaim({ ...job, ...appliedSeries.get(job.id) }, helprClaims)
 // @mutate src/hooks/useActivityData.ts | ): J => (j.status === "in_progress" ? jobOnContinueDay(j, days[j.id]) : j); | ): J => jobOnContinueDay(j, days[j.id]);
 // @mutate src/lib/continueDayReads.ts |           .is("closed_at", null), |           .not("job_id", "is", null),
 // @mutate src/lib/continueDayReads.ts |           .eq("status", "set") |           .in("status", ["proposed", "set"])
@@ -22,10 +22,10 @@
 // @mutate src/lib/continueDayReads.ts |   if (!Array.isArray(rows)) return null; |   if (!Array.isArray(rows)) return {};
 // @mutate src/hooks/useActivityData.ts |   const continueDays = openContinueDaysFrom(cores?.open_continue_days) ?? await fetchMyOpenContinueDays(userId, "posted"); |   const continueDays = await fetchMyOpenContinueDays(userId, "posted");
 // @mutate src/hooks/useActivityData.ts |   const continueDays = openContinueDaysFrom(cores?.open_continue_days) ?? await fetchMyOpenContinueDays(userId, "applied"); |   const continueDays = openContinueDaysFrom(cores?.open_continue_days) ?? {};
-// @mutate supabase/migrations/20261207233500_activity_cores_crew_poster_move_due.sql |        WHERE d.status = 'set' AND d.closed_at IS NULL | WHERE d.status IN ('proposed', 'set')
-// @mutate supabase/migrations/20261207233500_activity_cores_crew_poster_move_due.sql |          AND d.job_id IN (SELECT j.id FROM public.jobs j WHERE v_posted_part AND j.customer_id = v_uid | AND d.job_id IN (SELECT j.id FROM public.jobs j WHERE v_posted_part
-// @mutate supabase/migrations/20261207233500_activity_cores_crew_poster_move_due.sql |     'open_continue_days', ( |     'open_days', (
-// @mutate supabase/migrations/20261207233500_activity_cores_crew_poster_move_due.sql |  STABLE SECURITY INVOKER\n SET search_path TO 'public' |  STABLE SECURITY DEFINER\n SET search_path TO 'public'
+// @mutate supabase/migrations/20261209080010_activity_cores_guarantee_claims.sql |        WHERE d.status = 'set' AND d.closed_at IS NULL | WHERE d.status IN ('proposed', 'set')
+// @mutate supabase/migrations/20261209080010_activity_cores_guarantee_claims.sql |          AND d.job_id IN (SELECT j.id FROM public.jobs j WHERE v_posted_part AND j.customer_id = v_uid | AND d.job_id IN (SELECT j.id FROM public.jobs j WHERE v_posted_part
+// @mutate supabase/migrations/20261209080010_activity_cores_guarantee_claims.sql |     'open_continue_days', ( |     'open_days', (
+// @mutate supabase/migrations/20261209080010_activity_cores_guarantee_claims.sql |  STABLE SECURITY INVOKER\n SET search_path TO 'public' |  STABLE SECURITY DEFINER\n SET search_path TO 'public'
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { join } from "node:path";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";

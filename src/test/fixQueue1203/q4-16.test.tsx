@@ -4,7 +4,7 @@
  * src/test/pglite/q416NoticesAndOfferEdits.pglite.mjs; the tests here pin the migration's text.
  *
  * @mutate src/components/notificationPanel/quickActions.ts | href: rebook ?? (n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job") | href: "/post-job"
- * @mutate src/components/notificationPanel/quickActions.ts |     return to ? { label: "View", href: to } : null;\n  }\n  // JOB-409: the poster's real | return { label: postAgainLabel, href: "/post-job" };\n  }\n  // JOB-409: the poster's real
+ * @mutate src/components/notificationPanel/quickActions.ts |     return to ? { label: viewLabel, href: to } : null;\n  }\n  // JOB-409: the poster's real | return { label: postAgainLabel, href: "/post-job" };\n  }\n  // JOB-409: the poster's real
  * @mutate supabase/functions/send-push-notification/index.ts | const webTag = payload.link ?? crypto.randomUUID() | const webTag = payload.thread_id ?? null
  * @mutate src/components/NotificationPanelView.tsx | <div className="min-w-0 flex-1">{inboxChips}</div>\n      {headerActions}\n | <div className="min-w-0 flex-1">{inboxChips}</div>\n      {markAllButton}\n
  * @mutate src/components/messages/MessageBubble.tsx | onContextMenu={actionable ? (e) => { e.preventDefault(); openOptions(); } : undefined} | onContextMenu={undefined}
@@ -100,7 +100,7 @@ describe("Q4-16 messages and notifications", () => {
     // The producers really write these titles as type 'expired' (so the list is not made up).
     const expire = src("supabase/functions/auto-expire-jobs/index.ts");
     expect(expire).toMatch(/title: "Job expired",[\s\S]{0,1200}type: "expired"/);
-    expect(src("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"))'); // JOB-409: + See applicants
+    expect(src("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"), t("notif.view"))'); // JOB-409: + See applicants
   });
 
   it("FTU-0571: web push tags each notice by its link, so two applicants or two senders do not replace each other", () => {

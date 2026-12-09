@@ -208,7 +208,7 @@ export const es: Record<MsgKey, string> = {
   "nav.declutter": "Declutter",
   "nav.shops": "Tiendas",
   "nav.homes": "Casas",
-  "nav.create": "Crear",
+  "nav.create": "Publicar o vender",
   "nav.primary": "Principal",
   "nav.bottom": "Navegación inferior",
   "nav.comingSoon": "{label}, muy pronto",
@@ -782,7 +782,7 @@ export const es: Record<MsgKey, string> = {
   "settings.shops": "Tiendas",
   "settings.homes": "Casas",
   "settings.jobsBlurb": "Contrate ayuda o encuentre trabajo",
-  "settings.declutterBlurb": "Venda o encuentre una oferta",
+  "settings.declutterBlurb": "Compre y venda cosas usadas con sus vecinos",
   "settings.shopsBlurb": "Compre local o abra una tienda",
   "settings.homesBlurb": "Encuentre un lugar o publique uno",
   "settings.comingSoon": "Muy pronto",
@@ -1008,4 +1008,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.guestNote": "Llénelo ahora. Antes de publicarlo creará una cuenta gratis, y guardaremos lo que escribió.",
   "jobs.cap.posted": "Trabajos que publicó",
   "jobs.cap.working": "Trabajos a los que aplicó o que está haciendo",
+  "inbox.unreadNotifs": "{name}, {n} notificaciones sin leer",
 };

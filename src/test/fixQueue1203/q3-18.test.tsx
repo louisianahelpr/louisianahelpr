@@ -2,7 +2,7 @@
  * Fix queue 12-03, packet Q3-18 (Declutter: tabs, the buyer's order card, the porch moment, the item page).
  *
  * @mutate src/components/declutter/declutterMineItems.ts | { deliver: "decl.mine.deliver", free: "decl.mine.free" } | {}
- * @mutate src/components/sections/SectionTabs.tsx |               title={o.hint}\n |
+ * @mutate src/components/sections/SectionTabs.tsx | const title = [o.hint, toDo] | const title = [toDo]
  * @mutate src/components/sections/MySectionSheet.tsx | {i.caption && <span | {false && <span
  * @mutate src/components/declutter/DeclutterHomeView.tsx | tr(DECLUTTER_MINE_LABELS[l.value] ?? l.labelKey) | tr(l.labelKey)
  * @mutate src/components/sections/SectionCreateFab.tsx | {round ? <span aria-hidden | {false ? <span aria-hidden

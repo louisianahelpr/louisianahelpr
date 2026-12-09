@@ -10,6 +10,7 @@ import { useParams } from "react-router-dom";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import AppPage from "@/components/AppPage";
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { fetchShop } from "@/lib/shops/api";
 import { fetchShopItems } from "@/lib/shops/items";

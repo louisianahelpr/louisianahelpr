@@ -590,6 +590,17 @@ export const enShopsBrowse = {
   "shb.hand.porch": "The shop leaves your order out and sends you a photo. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours of the photo (or of the start of your day, if that's later) and the shop isn't paid while we sort it out.",
   // SHO-004 (12-07): any Shops call refused while Shops is off for the member (feature_disabled).
   "shb.err.featurePaused": "Shops is paused for now. Orders you already have still finish.",
+  // V-438: the Shops tabs on a phone and on the desktop.
+  "shb.tab.myOrders": "My orders",
+  "shb.tab.myShop": "My shop",
+  // SHO-255 (12-08): the problem's two sides.
+  "shb.err.sideNoteRequired": "Tell us your side, in under 1,000 characters.",
+  "shb.err.problemNotOpen": "This problem is already closed. Refresh to see the order.",
+  "shb.err.problemNotYours": "Louisiana Helpr opened this one, so our team decides it.",
+  "shb.err.finishFailed": "Something went wrong finishing this order. Please try again.",
+  "shb.err.notLiveYet": "This isn't ready yet. Try again in a few minutes.",
+  // SHO-255 review (12-09): a report the buyer took back can't be sent again.
+  "shb.err.withdrawnReport": "You took this report back, so it can't be sent again. To tell us more, contact support.",
 } as const;
 
 addEnglish(enShopsBrowse);

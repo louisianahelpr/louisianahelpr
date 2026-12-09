@@ -12,7 +12,7 @@
  *   5. Manager mode: a message the seller's manager wrote says "Dana (helping Kaci)", to the buyer and to the seller.
  *
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |   const orderId = params.get("order_talk"); |   const orderId = params.get("talk");
- * @mutate src/components/declutter/DeclutterOrderTalk.tsx | : side === "buyer" ? tr("cp.ot.msgSeller") : tr("cp.ot.msgBuyer")} | : tr("cp.ot.msgSeller")}
+ * @mutate src/components/declutter/DeclutterOrderTalk.tsx | : side === "buyer" ? tr(free ? "cp.ht.msgGiver" : "cp.ot.msgSeller") : tr(free ? "cp.ot.msgClaimer" : "cp.ot.msgBuyer")} | : tr(free ? "cp.ht.msgGiver" : "cp.ot.msgSeller")}
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx | (m.mine ? tr("cp.ot.you") : theOther) | (m.mine ? theOther : tr("cp.ot.you"))
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx | {labels.data?.get(m.id) ?? (m.mine ? tr("cp.ot.you") | {(m.mine ? tr("cp.ot.you")
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |   const labels = useManagerLabels("order_talk", (talk.data?.messages ?? []).map((m) => m.id)); |   const labels = useManagerLabels("order_talk", []);

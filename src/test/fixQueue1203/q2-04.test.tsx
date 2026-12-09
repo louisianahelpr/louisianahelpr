@@ -53,7 +53,7 @@
  * @mutate src/components/sections/SectionGateFrame.tsx |   const title = section === "shops" ? t("nav.shops") : sectionLabel; |   const title = sectionLabel;
  * @mutate src/components/shops/ShopsHomeView.tsx | category={s.category_label ? shopCategoryWord(s.category, s.category_label) : categoryLabel(categories.data, s.category)} | category={s.category_label ?? categoryLabel(categories.data, s.category)}
  * @mutate src/pages/shops/ShopsPage.tsx | label={t("shb.loading")} | label="Loading Shops"
- * @mutate src/pages/shops/ShopPage.tsx | <ShopsCheckFailed title={t("shb.pub.shop")} | <ShopsCheckFailed title="Shop"
+ * @mutate src/pages/shops/ShopPage.tsx | <ShopsCheckFailed title={tr("shb.pub.shop")} | <ShopsCheckFailed title="Shop"
  * @mutate src/components/shops/ShopPageLoading.tsx | <AppPage title={t("shb.pub.shop")} backTo="/"> | <AppPage title="Shop" backTo="/">
  * @mutate src/components/shops/ShopPageLoading.tsx | {t("shb.loadingMore")}</p> | Loading</p>
  */
@@ -621,7 +621,7 @@ describe("SHO-014: Shops Browse reads Spanish in Español", () => {
     unmount();
     expect(code("src/pages/shops/ShopsPage.tsx")).toContain('<SectionGateFrame section="shops" label={t("shb.loading")} />');
     expect(code("src/pages/shops/ShopsPage.tsx")).not.toContain("Loading Shops");
-    expect(code("src/pages/shops/ShopPage.tsx")).toContain('<ShopsCheckFailed title={t("shb.pub.shop")}');
+    expect(code("src/pages/shops/ShopPage.tsx")).toContain('<ShopsCheckFailed title={tr("shb.pub.shop")}');
     expect(code("src/components/shops/ShopPageLoading.tsx")).toContain('<AppPage title={t("shb.pub.shop")} backTo="/">');
     const { es } = await import("@/lib/i18n/es");
     expect(es["shb.loading"]).toBe("Cargando tiendas");

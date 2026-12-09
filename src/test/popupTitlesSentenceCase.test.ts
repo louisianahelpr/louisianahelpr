@@ -243,10 +243,13 @@ describe("every pop-up title is sentence case", () => {
     // (Q3-37 DEC-576): the reader takes its "" branch as a title; the TITLES words are a map it does not read.
     // 264 (land #5202, measured 12-7 on land/fq-1207-2312): +1 "Retake your ID photos" (IdentityCheckSheet's SheetHero
     // ternary gains its retake branch, fix queue Q4-42 FTU-0755: an admin's "retake your ID" sends the member here).
-    // 266 (fix queue 12-3 Q3-18 review, FTU-1146, rebased 12-9): train/ftux-1203 at b71cd10566 reads 265 (measured
-    // 12-9 in a clean train worktree: "expected 265 to be 264", so the train was red by 1); +1 "Nothing on the porch?"
-    // (NoShowSheet's title for a porch buyer, t("dhs.nothingOnPorch")).
-    expect(all.length).toBe(266);
+    // 265 (land #5209, 12-7 on land/fq-1207-0018): +1 "Pay {name} for this job?" (PayStuckHelprButton's
+    // BrandConfirmDialog, jp.adminPayStuck.title, fix queue JOB-563: Admin > Jobs pays the Helpr on a stuck job).
+    // 267 (fix queue Q1-25 SHO-255, 12-8): +2 ShopProblemSides' "Tell us your side" (tr("sho.side.tell")) and
+    // "Take back your report?" (tr("sho.withdraw.confirmTitle")).
+    // 268 (fix queue 12-3 Q3-18 review, FTU-1146): +1 "Nothing on the porch?" (NoShowSheet's title for a porch buyer,
+    // t("dhs.nothingOnPorch")).
+    expect(all.length).toBe(268);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

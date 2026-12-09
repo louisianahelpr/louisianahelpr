@@ -68,7 +68,7 @@ describe("guides phone polish 1125: the rules are phone-only and last", () => {
     // Nothing but the block (and its under-360 line) follows the marker: no later layer can undo it.
     const rules = block.match(/\{[^{}]*\}/g) ?? [];
     expect(rules.length).toBeGreaterThan(25);
-    expect(GIFT_GUIDES_CSS.trimEnd().endsWith("-webkit-line-clamp:3}}")).toBe(true);
+    expect(GIFT_GUIDES_CSS.trimEnd().endsWith("-webkit-line-clamp:4}}")).toBe(true);
   });
 });
 
@@ -127,7 +127,7 @@ describe("#6 a banner title stays inside the arch", () => {
 });
 
 describe("#7 a gift row is about 88px", () => {
-  it("72px photo, 8px above and below; icons 8px under the price; name 15px, two lines", () => {
+  it("72px photo, 8px above and below; icons 8px under the price; name 15px, three lines (V-014 / V-512, fix queue 2026-12-03 Q3-13)", () => {
     const thumb = rule(".gg .gg-list:not(.gg-top10) .gg-thumb");
     const item = pad(rule(".gg .gg-list:not(.gg-top10) .gg-item").padding);
     const row = item[0] + px(thumb.height) + item[2];
@@ -139,7 +139,8 @@ describe("#7 a gift row is about 88px", () => {
     expect(nm["grid-template-columns"]).toBe("minmax(0,1fr) 88px");
     const name = rule(".gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name");
     expect(name["font-size"]).toBe("15px");
-    expect(name["-webkit-line-clamp"]).toBe("2");
+    // V-014 / V-512 (Q3-13): three lines, so the item type shows (two cut "Smathers & Branson LSU..." short); 3 x 19.5px fits the 72px photo.
+    expect(name["-webkit-line-clamp"]).toBe("3");
     const icons = rule(".gg .gg-list:not(.gg-top10)>:where([data-gift-pick])>:is(.gg-heart-pick,.gg-cart)");
     // The row's 8px top + the price's 20px line - 3px (a 44px box centres a 22px icon 11px down) = the icon 8px under it.
     expect(px(icons.top)).toBe(item[0] + 20 - 3);

@@ -527,6 +527,8 @@ export const enDeclBuy = {
   "dbuy.order.orderDetails": "Order details",
   "dhs.weLookTap": "Tap Something's wrong with it and we'll look before anyone is paid.",
   "dhs.nothingOnPorch": "Nothing on the porch?",
+  // FTU-1782 (Q5-143): a free claim picks from the giver's times, not a seller's.
+  "dpk.w.giver": "The giver's pickup times",
 } as const;
 
 addEnglish(enDeclBuy);

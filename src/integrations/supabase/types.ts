@@ -14290,9 +14290,13 @@ export type Database = {
           problem_at: string | null
           problem_note: string | null
           problem_photo_path: string | null
+          problem_withdrawn_at: string | null
           ready_at: string | null
           ready_photo_path: string | null
           shop_confirmed_at: string | null
+          shop_side_at: string | null
+          shop_side_note: string | null
+          shop_side_photo_path: string | null
         }
         Insert: {
           confirmed_at?: string | null
@@ -14305,9 +14309,13 @@ export type Database = {
           problem_at?: string | null
           problem_note?: string | null
           problem_photo_path?: string | null
+          problem_withdrawn_at?: string | null
           ready_at?: string | null
           ready_photo_path?: string | null
           shop_confirmed_at?: string | null
+          shop_side_at?: string | null
+          shop_side_note?: string | null
+          shop_side_photo_path?: string | null
         }
         Update: {
           confirmed_at?: string | null
@@ -14320,9 +14328,13 @@ export type Database = {
           problem_at?: string | null
           problem_note?: string | null
           problem_photo_path?: string | null
+          problem_withdrawn_at?: string | null
           ready_at?: string | null
           ready_photo_path?: string | null
           shop_confirmed_at?: string | null
+          shop_side_at?: string | null
+          shop_side_note?: string | null
+          shop_side_photo_path?: string | null
         }
         Relationships: [
           {
@@ -24341,6 +24353,11 @@ export type Database = {
         Args: { p_note: string; p_order_id: string; p_photo_path?: string | null }
         Returns: Json
       }
+      shops_add_problem_side: {
+        Args: { p_note: string; p_order_id: string; p_photo_path?: string | null }
+        Returns: Json
+      }
+      shops_withdraw_problem: { Args: { p_order_id: string }; Returns: Json }
       shops_set_handover_mode: { Args: { p_mode: string }; Returns: string }
       shops_set_delivery: { Args: { p_delivers: boolean; p_fee_cents: number; p_radius_miles: number }; Returns: Json }
       shops_set_custom_orders: { Args: { p_mode: string }; Returns: string }
@@ -24539,11 +24556,11 @@ export type Database = {
           badges: Json
           category: string
           category_label: string
-          cover_path: string
+          cover_ref: string
           group_slug: string
           hours: Json
           id: string
-          logo_path: string
+          logo_ref: string
           miles: number
           name: string
           paused: boolean
@@ -24553,6 +24570,8 @@ export type Database = {
           review_count: number
         }[]
       }
+      shops_browse_photo_path: { Args: { p_ref: string }; Returns: string }
+      shops_browse_photo_ref: { Args: { p_photo_id: string }; Returns: string }
       shops_check_item_fields: {
         Args: {
           p_description: string

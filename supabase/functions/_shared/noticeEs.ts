@@ -37,7 +37,13 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Last reminder — how was your experience?", "Último recordatorio: ¿cómo fue su experiencia?"],
   ["{name} has arrived", "{name} llegó"],
   ["{name} is on the way", "{name} va en camino"],
-  ["Job funded", "Trabajo pagado"],
+  // FTU-0567: "Trabajo pagado" read as "job paid" (the money had reached them). Old rows keep this title; new ones are
+  // "You're booked" (20261207154035).
+  ["Job funded", "Ya tiene el trabajo"],
+  ["You're booked", "Ya tiene el trabajo"],
+  // FTU-0502 (fix queue Q3-16): titles that stayed English.
+  ["Application withdrawn", "Postulación retirada"],
+  ["Two jobs booked at the same time", "Dos trabajos a la misma hora"],
   ["Job approved!", "¡Trabajo aprobado!"],
   ["Match for you", "Coincide con usted"],
   ["🌿 Match for you", "🌿 Coincide con usted"],
@@ -451,6 +457,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{amount} for a {any}-mile trip · pickup in {place}", "{amount} por un viaje de {any} millas · recogida en {place}"],
   ['Your {amount} pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago de {amount} por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
   ['Your pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
+  // FTU-0567 (20261207154035): the hired Helpr's notice.
+  ['You\'re booked for "{q}". Louisiana Helpr holds the pay safely and releases it to you after the job is done.', 'Ya tiene el trabajo "{q}". Louisiana Helpr guarda el pago de forma segura y se lo entrega cuando termine el trabajo.'],
+  ['You\'re booked for "{q}". Louisiana Helpr holds the pay safely and releases it to you after the job is done. Next: confirm you\'ll be there by {date} at {time}.', 'Ya tiene el trabajo "{q}". Louisiana Helpr guarda el pago de forma segura y se lo entrega cuando termine el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
+  // FTU-0502 (fix queue Q3-16): the 25 Days giveaway reminder bodies (public.giveaway_reminders, 20261122012526).
+  ["🎄 25 Days of Louisiana Giveaways starts tomorrow! A new giveaway every day. Tap for details.", "🎄 ¡Los 25 Días de Sorteos de Luisiana empiezan mañana! Un sorteo nuevo cada día. Toque para ver los detalles."],
+  ["It's here! Enter today's Louisiana giveaway. There's a new one every day through December 25 🎁", "¡Ya llegó! Participe en el sorteo de hoy en Luisiana. Hay uno nuevo cada día hasta el 25 de diciembre 🎁"],
+  ["It's not too late! Enter today's 25 Days of Louisiana Giveaways for a chance to win.", "¡Todavía está a tiempo! Participe hoy en los 25 Días de Sorteos de Luisiana para tener la oportunidad de ganar."],
+  ["Last chance! Only a few days of giveaways left 🎄", "¡Última oportunidad! Quedan solo unos días de sorteos 🎄"],
   ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo.'],
   ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by {date} at {time}.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
   // Fix queue 12-03 Q1-06 (20261203175522, 20261203175523): a missed free pickup, the door place, the quiet porch alert.
@@ -567,6 +581,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['"{q}": tap Approve and release, or Something\'s not right if it needs a fix. If we don\'t hear from you within a day of it being marked done, our team steps in. Your payment stays held until then.', '"{q}": toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Si no sabemos de usted dentro de un día desde que se marcó como terminado, nuestro equipo interviene. Su pago sigue retenido hasta entonces.'],
   ['Your Helpr marked it done on "{q}" and we haven\'t heard from you. Tap Approve and release, or Something\'s not right if it needs a fix. Our team will also reach out. Your payment stays held until then.', 'Su Helpr marcó como terminado "{q}" y no hemos sabido de usted. Toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Nuestro equipo también se va a comunicar con usted. Su pago sigue retenido hasta entonces.'],
   ['Your Helpr finished the change you asked for on "{q}" and we haven\'t heard from you. Tap Approve and release, or Something\'s not right if it needs a fix. Our team will also reach out. Your payment stays held until then.', 'Su Helpr terminó el cambio que usted pidió en "{q}" y no hemos sabido de usted. Toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Nuestro equipo también se va a comunicar con usted. Su pago sigue retenido hasta entonces.'],
+  // FTU-1782 (Q5-143): a free listing's live notice (declutter_listing_submitted_notice, 20261209083513).
+  ['"{q}" is live. Neighbors can see it now.', '"{q}" está publicado. Sus vecinos ya lo ven.'],
 ];
 
 const MONTHS: Record<string, string> = {

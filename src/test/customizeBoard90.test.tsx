@@ -8,7 +8,7 @@
  * @mutate src/components/sections/CustomizeSheet.tsx |           <SheetPrimaryAction onClick={() => onOpenChange(false)}>{t("cz.done")}</SheetPrimaryAction> |           <SheetPrimaryAction>{t("cz.done")}</SheetPrimaryAction>
  * @mutate src/lib/i18n/enCreateSheets.ts | "cz.howTo": "Use the arrows to reorder. | "cz.howTo": "Drag to reorder.
  * @mutate src/lib/i18n/enCreateSheets.ts |   "cz.inbox": "Inbox", |   "cz.inbox": "Messages",
- * @mutate src/lib/i18n/enCreateSheets.ts | Hidden sections leave Home, the bottom bar and Create. | Hidden sections leave Dashboard, Explore and the + menu.
+ * @mutate src/lib/i18n/enCreateSheets.ts | Hidden sections leave Home, the bottom bar and Post or sell. | Hidden sections leave Dashboard, Explore and the + menu.
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";

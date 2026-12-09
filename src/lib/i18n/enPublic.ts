@@ -402,6 +402,10 @@ export const enPublic = {
   "pub.helprs.offerNamed": "Offer {name} a job",
   "pub.helprs.offerAny": "Offer a job",
   "pub.offerBanner.title": "Offering this job to {name}",
+  // JOB-178 / JOB-182 (fix queue 1203 Q4-58): the rest of the Post a job direct-offer banner (DirectOfferBanner.tsx).
+  "pub.offerBanner.body": "They'll have {window} to accept before this job opens to all Helprs.",
+  "pub.offerBanner.cancel": "Stop offering this job to {name}",
+  "pub.offerBanner.firstLook": "First look for",
 } as const;
 
 addEnglish(enPublic);

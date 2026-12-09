@@ -188,6 +188,31 @@ export const enJobPoster = {
   "jp.hire.cancel": "Cancel",
   "jp.hire.hiring": "Hiring…",
   "jp.hire.agreeHire": "Agree and hire {name}",
+  // JOB-181 (fix queue 1203 Q4-58): the Hire sheet's money lines when the answer-by runs to the start (no time to rehire).
+  "jp.hire.soloReleaseCapped": "Louisiana Helpr holds the money and releases it to {name} after the job is done. If {name} says no or doesn't answer, your payment stays on the job.",
+  "jp.hire.heldSafetyCapped": "Louisiana Helpr holds it and releases it to {name} after the job is done. If {name} says no or doesn't answer, your card isn't charged.",
+  // JOB-178 (Q4-58): the poster's Withdraw offer confirm and its toasts (useWithdrawOffer.tsx).
+  "jp.wd.yourHelpr": "Your Helpr",
+  "jp.wd.notReady": "Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.",
+  "jp.wd.failed": "Your offer wasn't withdrawn. Try again.",
+  "jp.wd.done": "Offer withdrawn. Your job is open to other Helprs again.",
+  "jp.wd.action": "Withdraw offer",
+  "jp.wd.title": "Withdraw your offer?",
+  "jp.wd.body": "{name} won't be able to accept it. Your job opens to other Helprs again, and your payment stays with the job.",
+  "jp.wd.cancel": "Cancel",
+  // JOB-178 (Q4-58): the poster's Offer sent sheet (PaymentHeldDialog.tsx).
+  "jp.wn.title": "Offer sent",
+  "jp.wn.heldSentence": "The payment is held by Louisiana Helpr until the job is done.",
+  "jp.wn.cardHeld": "Your card is charged when {name} accepts. Then Louisiana Helpr holds the payment until the job is done.",
+  "jp.wn.sent": "You sent the offer",
+  "jp.wn.today": "Today",
+  "jp.wn.yourHelprStart": "Your Helpr",
+  "jp.wn.accepts": "{name} accepts",
+  "jp.wn.letKnowNamed": "We'll let you know when {name} answers",
+  "jp.wn.letKnow": "We'll let you know when you get an answer",
+  "jp.wn.paidNamed": "Then {name} is paid",
+  "jp.wn.paid": "Then your Helpr is paid",
+  "jp.wn.gotIt": "Got it",
 } as const;
 
 addEnglish(enJobPoster);

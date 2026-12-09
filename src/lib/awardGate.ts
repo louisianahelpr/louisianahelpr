@@ -18,6 +18,7 @@
  * steps. Turning it off would change nothing about who can accept a job.
  */
 import { identityCheckOn } from "@/lib/identityCheckSwitch";
+import { wordInLang } from "@/lib/i18n/inLang";
 export type AwardBlockReason =
   | "helper_payout_setup_incomplete"
   | "helper_identity_unverified"
@@ -154,28 +155,35 @@ export function awardBlockCopy(reason: AwardBlockReason): AwardBlockCopy {
       return {
         // Accept-first (owner, 2026-10-06/07, Q1399): the accept is never the
         // barrier; the job is fully theirs once payouts are set up.
-        title: "Set up payouts to get paid",
-        body:
+        // JOB-178 (fix queue 1203 Q4-58): in the Helpr's language (jh.gate.* in enJobsHelpr.ts); English as written.
+        title: wordInLang("jh.gate.payTitle", "Set up payouts to get paid"),
+        body: wordInLang(
+          "jh.gate.payBody",
           "Helpr pays through Stripe, so this job is fully yours once your payout account is set up. It takes about two minutes, and you only do it once.",
-        ctaLabel: "Set up payouts",
+        ),
+        ctaLabel: wordInLang("jh.gate.setUpPayouts", "Set up payouts"),
         collect: "eventually_due",
       };
     case "helper_identity_unverified":
       return {
-        title: "Verify your ID with Stripe",
-        body:
+        title: wordInLang("jh.gate.idTitle", "Verify your ID with Stripe"),
+        body: wordInLang(
+          "jh.gate.idBody",
           "Stripe checks a photo ID and a selfie before your first job is booked. It takes about 2 minutes, once, and the job is fully yours as soon as it's done.",
-        ctaLabel: "Verify my ID",
+        ),
+        ctaLabel: wordInLang("jh.gate.verifyMyId", "Verify my ID"),
         // Not a Connect link: the CTA opens the Stripe Identity sheet
         // (AwardGateDialog). `collect` only matters for the payout step.
         collect: "eventually_due",
       };
     case "helper_unknown":
       return {
-        title: "We couldn't check your account",
-        body:
-          "Something's off with your account — we couldn't read the verification status this job needs. Try again in a moment, and get in touch if it keeps happening.",
-        ctaLabel: "Open payout settings",
+        title: wordInLang("jh.gate.unknownTitle", "We couldn't check your account"),
+        body: wordInLang(
+          "jh.gate.unknownBody",
+          "Something's off with your account. We couldn't read the verification status this job needs. Try again in a moment, and get in touch if it keeps happening.",
+        ),
+        ctaLabel: wordInLang("jh.gate.openSettings", "Open payout settings"),
         collect: "eventually_due",
       };
   }
@@ -248,11 +256,16 @@ export function acceptPendingCopy(missing: readonly AcceptMissing[]): AwardBlock
   // NOT ACCEPTED YET, said in the first words (owner, 2026-10-07, Q1399): the
   // job is not theirs until the setup is done, so the pop-up must not read as
   // a finished accept.
+  const english = `You're not booked yet. To fully accept, ${todo}. As soon as ${steps.length === 2 ? "both are" : "that's"} done, your accept goes through and we let the person who posted the job know.`;
+  // JOB-178 (Q4-58): one whole sentence per case for a Spanish reader (jh.gate.pend*); English as built above.
+  const payout = missing.includes("payout_setup");
+  const id = missing.includes("stripe_id");
+  const key = payout && id ? "jh.gate.pendBoth" : payout ? "jh.gate.pendPayout" : id ? "jh.gate.pendId" : "jh.gate.pendOther";
   return {
-    title: "Thanks for accepting",
-    body: `You're not booked yet. To fully accept, ${todo}. As soon as ${steps.length === 2 ? "both are" : "that's"} done, your accept goes through and we let the person who posted the job know.`,
+    title: wordInLang("jh.gate.thanks", "Thanks for accepting"),
+    body: wordInLang(key, english),
     // The payout step first when both are missing; the ID row has its own button.
-    ctaLabel: missing.includes("payout_setup") ? "Set up payouts" : "Verify my ID",
+    ctaLabel: payout ? wordInLang("jh.gate.setUpPayouts", "Set up payouts") : wordInLang("jh.gate.verifyMyId", "Verify my ID"),
     collect: "eventually_due",
   };
 }
@@ -272,9 +285,12 @@ export function pendingAcceptStatus(missing: readonly AcceptMissing[]): { headli
         : missing.includes("payout_setup")
           ? "your payout setup"
           : "Stripe to finish your setup";
+  const payout = missing.includes("payout_setup");
+  const id = missing.includes("stripe_id");
+  // JOB-178 (Q4-58): in the Helpr's language (jh.gate.wait*); English as built above.
   return {
-    headline: `Not accepted yet: waiting on ${what}.`,
-    body: "The job isn't yours until that's done. Then your accept goes through and we tell the person who posted it. Tap Accept job to see what's left.",
+    headline: wordInLang(payout && id ? "jh.gate.waitBoth" : id ? "jh.gate.waitId" : payout ? "jh.gate.waitPayout" : "jh.gate.waitOther", `Not accepted yet: waiting on ${what}.`),
+    body: wordInLang("jh.gate.waitBody", "The job isn't yours until that's done. Then your accept goes through and we tell the person who posted it. Tap Accept job to see what's left."),
   };
 }
 

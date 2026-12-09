@@ -15,6 +15,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { RowAction } from "./JobPageActionRow";
 
 export type WithdrawableJob = {
@@ -39,8 +41,11 @@ export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprF
 } {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  // JOB-178 (fix queue 1203 Q4-58): the confirm and its toasts in the poster's language (jp.wd.* in enJobPoster.ts).
+  useLanguage();
   if (!job || !offerIsOut(job)) return { action: null, dialog: null };
-  const who = helprFirst || "your Helpr";
+  // The confirm's sentence starts with the name, so the fallback is capitalised.
+  const who = helprFirst || wordInLang("jp.wd.yourHelpr", "Your Helpr");
 
   const withdraw = async () => {
     setBusy(true);
@@ -49,12 +54,12 @@ export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprF
       if (error) {
         // Before 20261102103429 reaches prod the function is missing: say so plainly (nothing changed).
         toast.error(isMissingRpcNamed(error, "rpc_poster_withdraw_offer")
-          ? "Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead."
-          : rpcErrorMessage("rpc_poster_withdraw_offer", error) ?? "Your offer wasn't withdrawn. Try again.");
+          ? wordInLang("jp.wd.notReady", "Withdrawing an offer isn't ready yet. Your offer is still out; you can cancel the job instead.")
+          : rpcErrorMessage("rpc_poster_withdraw_offer", error) ?? wordInLang("jp.wd.failed", "Your offer wasn't withdrawn. Try again."));
         return;
       }
       setOpen(false);
-      toast("Offer withdrawn. Your job is open to other Helprs again.");
+      toast(wordInLang("jp.wd.done", "Offer withdrawn. Your job is open to other Helprs again."));
       onChanged();
     } finally {
       setBusy(false);
@@ -62,14 +67,14 @@ export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprF
   };
 
   return {
-    action: { key: "withdraw", label: "Withdraw offer", go: () => setOpen(true), disabled: busy, danger: true },
+    action: { key: "withdraw", label: wordInLang("jp.wd.action", "Withdraw offer"), go: () => setOpen(true), disabled: busy, danger: true },
     dialog: (
       <BrandConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Withdraw your offer?"
-        description={`${who} won't be able to accept it. Your job opens to other Helprs again, and your payment stays with the job.`}
-        primaryLabel="Withdraw offer"
+        title={wordInLang("jp.wd.title", "Withdraw your offer?")}
+        description={wordInLang("jp.wd.body", `${who} won't be able to accept it. Your job opens to other Helprs again, and your payment stays with the job.`, { name: who })}
+        primaryLabel={wordInLang("jp.wd.action", "Withdraw offer")}
         primaryTone="sienna"
         primaryDisabled={busy}
         primaryHaptic="warning"
@@ -77,7 +82,7 @@ export function useWithdrawOffer(job: WithdrawableJob | null | undefined, helprF
           e.preventDefault();
           void withdraw();
         }}
-        secondaryLabel="Cancel"
+        secondaryLabel={wordInLang("jp.wd.cancel", "Cancel")}
       />
     ),
   };

@@ -1058,7 +1058,7 @@ describe("Popup grammar — footer", () => {
    * real distinction and it belongs in the open, per `popupFooter.ts`'s own
    * note that read-only and opt-out surfaces carry different weight.
    */
-  // @mutate src/pages/jobs/jobPage/useWithdrawOffer.tsx | secondaryLabel="Cancel" | secondaryLabel="Keep offer"
+  // @mutate src/pages/jobs/jobPage/useWithdrawOffer.tsx | secondaryLabel={wordInLang("jp.wd.cancel", "Cancel")} | secondaryLabel={wordInLang("jp.wd.cancel", "Keep offer")}
   it("a confirm dismiss says Cancel, and every exception is declared", () => {
     // Opt-out prompts, not confirms. Adding a name here is a deliberate
     // statement that the surface is an invitation being declined.
@@ -1149,8 +1149,9 @@ describe("Popup grammar — footer", () => {
       const src = stripComments(readFileSync(f, "utf8"));
       const rel = relative(ROOT, f);
 
-      // Mechanism 1: the `secondaryLabel` prop.
-      for (const m of src.matchAll(/secondaryLabel=\{?"([^"]+)"/g)) {
+      // Mechanism 1: the `secondaryLabel` prop. JOB-178 (Q4-58): a label read through wordInLang / wl("key", "English")
+      // is judged by its English, so translating a footer cannot hide it from this check.
+      for (const m of src.matchAll(/secondaryLabel=\{?(?:(?:wordInLang|wl)\(\s*"[\w.]+",\s*)?"([^"]+)"/g)) {
         seen.add(m[1]);
         if (m[1] !== "Cancel" && !DECLINE_LABELS.has(m[1])) offenders.push(`${rel}: "${m[1]}"`);
       }

@@ -11,7 +11,7 @@
  * @mutate src/hooks/usePermissionRationale.ts | each item is and to list the nearest items first. It's only checked while you're using the app. Other people never see your exact location.",\n    cta: "Share location", | each item is and to list the nearest items first. It's only checked while you're using the app. Other people never see your exact location.",\n    cta: "Share Location",
  * @mutate src/hooks/usePermissionRationale.ts | cta: "Turn on notifications", | cta: "Turn On Notifications",
  * @mutate src/hooks/usePermissionRationale.ts |   const notNow = lang === "es" ? t("perm.notNow") : "Not now"; |   const notNow = lang === "es" ? t("perm.notNow") : "Not Now";
- * @mutate src/components/AwardGateDialog.tsx | pendingMissing ? "Later" : "Not now" | pendingMissing ? "Later" : "Not Now"
+ * @mutate src/components/AwardGateDialog.tsx | wordInLang("jh.gate.notNow", "Not now") | wordInLang("jh.gate.notNow", "Not Now")
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";

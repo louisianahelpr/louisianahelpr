@@ -241,11 +241,28 @@ const CONVERTED = [
   "src/components/declutter/DeclutterHandoverSheets.tsx",
   "src/components/declutter/OrderTalkPhotoParts.tsx",
   "src/components/declutter/OrdersUpdating.tsx",
+  // JOB-178 (fix queue 1203 Q4-58): the Hire sheet, the Helpr's offer card, the Post a job direct-offer banner, the
+  // poster's Withdraw offer confirm, the Helpr's accept-gate and you're-hired pop-ups, the ID line on a hired job card
+  // and the "Offer sent" / "You're hired" sheets (jp.* in enJobPoster.ts, jh.* in enJobsHelpr.ts, pub.* in enPublic.ts).
+  "src/components/ResponseDeadlineDialog.tsx",
+  "src/pages/jobs/appliedJobCard/OfferedActions.tsx",
+  "src/pages/post-job/DirectOfferBanner.tsx",
+  "src/pages/jobs/jobPage/useWithdrawOffer.tsx",
+  "src/components/AwardGateDialog.tsx",
+  "src/components/payouts/HiredPayoutSetupDialog.tsx",
+  "src/components/identity/IdentityPromptCard.tsx",
+  "src/components/job-card/PaymentHeldDialog.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  // JOB-178 (Q4-58): "Helpr" is the no-name word formatName hands back, compared to pick t("jp.hire.yourHelpr"), never
+  // shown; the time zone the job's start is read in (Intl), not words.
+  "src/components/ResponseDeadlineDialog.tsx": ["Helpr", "America/Chicago"],
+  // JOB-178 (Q4-58): the exported English the tests and the Helpr's sheet compare; the screen shows
+  // wordInLang("jp.wn.heldSentence", PAYMENT_HELD_SENTENCE).
+  "src/components/job-card/PaymentHeldDialog.tsx": ["The payment is held by Louisiana Helpr until the job is done."],
   // Round 2 (12-01): YES is the carrier keyword the phone texts back; it stays English in both languages (like STOP/HELP).
   "src/components/notificationPreferences/SmsAlertsCard.tsx": ["YES"],
   // Audit 11-30 High #8: the subject MoneyHelp sends the Help Center helper (so the answer is about money), never shown.

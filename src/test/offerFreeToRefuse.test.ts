@@ -28,7 +28,8 @@
  * @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql |                ELSE '" and it went back to everyone. No strike.' |                ELSE '" and it went back to everyone. Letting an offer expire counts the same as declining it.'
  * @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql |                ELSE '" and you lost your spot. No strike.' |                ELSE '" and you lost your spot.'
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql | One more — backing out of a job you accepted — and | One more — declining, ignoring, or cancelling a job you committed to — and
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | Declining isn't a strike." | Backing out now counts against your account."
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | picked you. Declining isn't a strike." | picked you. Backing out now counts against your account."
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | posted it. Declining isn't a strike." | posted it. Backing out now counts against your account."
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | Declining isn't a strike.` | Backing out now counts against your account.`
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | "If you don't answer in time, the job reopens to everyone. No strike." | "No answer counts the same as declining, and the job reopens to everyone."
  * @mutate src/lib/i18n/enJobPoster.ts | "jp.hire.noStrike": "{name} can turn this down or not answer, and it never counts against them.", | "jp.hire.noStrike": "{name} will face consequences for declining jobs repeatedly.",
@@ -154,14 +155,16 @@ describe("the app says an offer is free to refuse (Q1281)", () => {
 
   it("the Decline confirm and the countdown line promise no strike, unconditionally", () => {
     const card = src("src/pages/jobs/appliedJobCard/OfferedActions.tsx");
-    // Q2605 (3bb6ccd5f6): the confirm now names a direct offer's poster; both branches still promise no strike.
-    // The direct branch nests a template (endSentence(`...`)), so it is read up to the backtick that ends the branch.
-    // JOB-178 (Q4-58): each branch is read through wordInLang(key, <the English>), so a Spanish reader gets the same promise.
-    const description = card.match(/description=\{direct\s*\?\s*wordInLang\([^,]+,\s*(`[\s\S]*?`),[^\n]*\n\s*:\s*wordInLang\("jh\.offer\.appliedBody",\s*("[^"]*")\)\}/);
-    expect(description, "the Decline confirm's description is the direct / applied pair").not.toBeNull();
-    // The name ends its sentence through endSentence (nameEndsSentenceOnce), then the promise.
-    expect(description![1]).toBe("`${endSentence(`The offer goes back to ${posterFirst ?? \"the person who posted it\"}`)} Declining isn't a strike.`");
-    expect(description![2]).toBe(`"You applied for this one and the person who posted it picked you. Declining isn't a strike."`);
+    // Q2605 (3bb6ccd5f6): the confirm now names a direct offer's poster; every branch still promises no strike.
+    // JOB-178 (Q4-58): each branch is read through wordInLang(key, <the English>), so a Spanish reader gets the same
+    // promise; the named branch, the unnamed one and the applied one are three whole sentences.
+    const description = card.match(/description=\{direct\s*\?\s*posterFirst\s*\?\s*wordInLang\("jh\.offer\.directGoesBack",\s*(`[^`]*`),[^\n]*\n\s*:\s*wordInLang\("jh\.offer\.directGoesBackPoster",\s*("[^"]*")\)\s*:\s*wordInLang\("jh\.offer\.appliedBody",\s*("[^"]*")\)\}/);
+    expect(description, "the Decline confirm's description is the direct (named / unnamed) / applied set").not.toBeNull();
+    // The name ends its sentence once (nameEndsSentenceOnce: posterInSentence drops a name's own period), then the promise.
+    expect(description![1]).toBe("`The offer goes back to ${posterInSentence}. Declining isn't a strike.`");
+    expect(card).toContain('const posterInSentence = posterFirst?.replace(/[.!?]+$/, "") ?? "";');
+    expect(description![2]).toBe(`"The offer goes back to the person who posted it. Declining isn't a strike."`);
+    expect(description![3]).toBe(`"You applied for this one and the person who posted it picked you. Declining isn't a strike."`);
     expect(card).toContain(`"If you don't answer in time, the job reopens to everyone. No strike."`);
     expect(card).not.toMatch(/RELIABILITY_LADDER_SENTENCE|counts against your account|counts the same as declining/);
   });

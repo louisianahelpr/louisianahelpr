@@ -24,6 +24,8 @@ import { userFacingError } from "@/lib/userFacingError";
 import { openIdentityCheckOrSay } from "@/lib/identityCheck";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * What a Helpr sees when their accept needs Stripe setup first.
@@ -50,6 +52,8 @@ export function AwardGateDialog({
   pendingMissing?: readonly AcceptMissing[] | null;
 }) {
   const [loading, setLoading] = useState(false);
+  // JOB-178 (fix queue 1203 Q4-58): the pop-up in the Helpr's language (jh.gate.* in enJobsHelpr.ts; awardGate.ts's copy too).
+  useLanguage();
   // ID check off (switch `identity_check`, owner 2026-10-23): no ID row at all.
   // A "✓ ID verified" row for a member who never verified would be false.
   const idOn = useIdentityCheckOnStore();
@@ -63,12 +67,14 @@ export function AwardGateDialog({
   const payoutPaused = setupPaused && payoutMissing;
   // While paused the "set up payouts, about two minutes" copy would contradict
   // the notice: say what happens to the accept instead (lh-silent-failure #1-2).
-  const title = payoutPaused && !pendingMissing ? "Not booked yet" : copy.title;
+  const title = payoutPaused && !pendingMissing ? wordInLang("jh.gate.notBooked", "Not booked yet") : copy.title;
   const body = !payoutPaused
     ? copy.body
     : pendingMissing
-      ? `You're not booked yet. Your accept is saved and goes through once you can add a payout account${idMissing ? " and your ID is verified with Stripe" : ""}. Then we let the person who posted the job know.`
-      : "This job can be booked for you once you can add a payout account.";
+      ? idMissing
+        ? wordInLang("jh.gate.pausedPendingId", "You're not booked yet. Your accept is saved and goes through once you can add a payout account and your ID is verified with Stripe. Then we let the person who posted the job know.")
+        : wordInLang("jh.gate.pausedPending", "You're not booked yet. Your accept is saved and goes through once you can add a payout account. Then we let the person who posted the job know.")
+      : wordInLang("jh.gate.pausedBlocked", "This job can be booked for you once you can add a payout account.");
   // Stripe Identity (photo ID + selfie) is its own sheet, not part of payout
   // setup (owner 2026-10-21): with payouts done, the one CTA opens it.
   const openIdCheck = () => {
@@ -90,9 +96,9 @@ export function AwardGateDialog({
       // A non-2xx makes the SDK return a FunctionsHttpError whose `.message` is
       // the useless "Edge Function returned a non-2xx status code"; the real
       // reason is in the JSON body.
-      if (error) throw new Error(await functionErrorMessage(error, "Couldn't open Stripe"));
+      if (error) throw new Error(await functionErrorMessage(error, wordInLang("jh.gate.stripeFailed", "Couldn't open Stripe")));
       if (data?.error) throw new Error(data.error);
-      if (!data?.url) throw new Error("Stripe didn't return a setup link — try again in a moment.");
+      if (!data?.url) throw new Error(wordInLang("jh.gate.noLink", "Stripe didn't return a setup link. Try again in a moment."));
       // GO FIRST, CLOSE AFTER (owner, 2026-10-08: "I have to click Finish
       // Stripe Setup twice, the first time it just closed"). Closing first
       // ran the page's close handlers while the browser was starting the
@@ -107,7 +113,7 @@ export function AwardGateDialog({
       }
     } catch (e: unknown) {
       hapticError();
-      toast.error(userFacingError(e, "Couldn't open Stripe — try again in a moment."));
+      toast.error(userFacingError(e, wordInLang("jh.gate.openFailed", "Couldn't open Stripe. Try again in a moment.")));
       setLoading(false);
     }
   };
@@ -126,12 +132,12 @@ export function AwardGateDialog({
 
         {/* Both requirements, each called out as done or still needed. */}
         <div className="space-y-2 py-1">
-          <RequirementRow label="Payout account connected" met={!payoutMissing} unmetLabel={payoutPaused ? "Later" : undefined} />
+          <RequirementRow label={wordInLang("jh.gate.payoutRow", "Payout account connected")} met={!payoutMissing} unmetLabel={payoutPaused ? wordInLang("jh.gate.later", "Later") : undefined} />
           {idOn && (
             <RequirementRow
-              label={ID_VERIFIED_LABEL}
+              label={wordInLang("jh.gate.idRow", ID_VERIFIED_LABEL)}
               met={!idMissing}
-              action={payoutMissing && idMissing && !payoutPaused ? { label: "Verify", onClick: openIdCheck } : undefined}
+              action={payoutMissing && idMissing && !payoutPaused ? { label: wordInLang("jh.gate.verify", "Verify"), onClick: openIdCheck } : undefined}
             />
           )}
         </div>
@@ -141,7 +147,7 @@ export function AwardGateDialog({
             onClick={() => onOpenChange(false)}
             disabled={loading}
           >
-            {payoutPaused && !idMissing ? "OK" : pendingMissing ? "Later" : "Not now"}
+            {payoutPaused && !idMissing ? wordInLang("jh.gate.ok", "OK") : pendingMissing ? wordInLang("jh.gate.later", "Later") : wordInLang("jh.gate.notNow", "Not now")}
           </DialogSecondaryAction>
           {!(payoutPaused && !idMissing) && (
             <DialogPrimaryAction
@@ -153,7 +159,7 @@ export function AwardGateDialog({
               ) : (
                 payoutMissing && !payoutPaused ? <BadgeDollarSign className="w-4 h-4 mr-2" /> : <ShieldCheck className="w-4 h-4 mr-2" />
               )}
-              {payoutPaused ? "Verify my ID" : copy.ctaLabel}
+              {payoutPaused ? wordInLang("jh.gate.verifyMyId", "Verify my ID") : copy.ctaLabel}
             </DialogPrimaryAction>
           )}
         </DialogFooter>
@@ -194,7 +200,7 @@ function RequirementRow({ label, met, action, unmetLabel }: { label: string; met
           className="ml-auto text-ds-11 font-sans"
           style={{ color: met ? "hsl(var(--sage))" : "hsl(var(--amber-ink))" }}
         >
-          {met ? "Done" : (unmetLabel ?? "Needed")}
+          {met ? wordInLang("jh.gate.done", "Done") : (unmetLabel ?? wordInLang("jh.gate.needed", "Needed"))}
         </span>
       )}
     </div>

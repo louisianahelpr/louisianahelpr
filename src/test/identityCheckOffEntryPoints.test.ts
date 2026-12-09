@@ -78,6 +78,7 @@ const NOT_GATED: Readonly<Record<string, string>> = {
   "src/lib/i18n/esJobWorking.ts": "Q3-23 review: the Spanish of jw.hired.otwDetailId, drawn only by PaymentHeldDialog.tsx's helprDaySteps when useIdentityCheckOnStore() is true",
   "src/lib/i18n/enAccount.ts": "FTU-0595 (fix queue 1203 Q3-28): pef.trustPhotoId is the Photo ID row's label, drawn only by TrustMarksCard.tsx, which reads useIdentityCheckOnStore() and shows that row only for a verified ID or while the switch is on",
   "src/components/landing/LandingBrowseShell.tsx": "F260q: the Spanish lookup for the line its caller passes; the ID line is picked by proofLine(useIdentityCheckOnStore()) in LandingProof.tsx",
+  "src/lib/i18n/enJobsHelpr.ts": "JOB-178 (fix queue 1203 Q4-58): the accept gate's ID words (jh.gate.idTitle / idBody / idRow / verifyMyId / pendBoth / pendId / waitBoth / waitId / pausedPendingId) are drawn only through awardGate.ts (stripe_id is listed only when identityCheckOn(), acceptMissingFromProfile) and AwardGateDialog.tsx (reads useIdentityCheckOnStore()); jh.payout.body is HIRED_PAYOUT_BODY's Spanish twin, drawn only by HiredPayoutSetupDialog.tsx",
 };
 
 // Asks for, offers or promises an ID check. The last three alternatives are blanket claims about members

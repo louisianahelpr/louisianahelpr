@@ -19,6 +19,7 @@ import {
   HIRED_PAYOUT_TITLE,
 } from "@/lib/payoutAfterHire";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enDeclPayout";
 
 /**
@@ -55,10 +56,11 @@ export function HiredPayoutSetupDialog({
   const delivery = kind === "delivery";
   const title = delivery
     ? t(setupPaused ? "dpo.hiredDelivery.pausedTitle" : "dpo.hiredDelivery.title")
-    : setupPaused ? HIRED_PAYOUT_PAUSED_TITLE : HIRED_PAYOUT_TITLE;
+    // JOB-178 (fix queue 1203 Q4-58): the job words in the Helpr's language too (jh.payout.* in enJobsHelpr.ts).
+    : setupPaused ? wordInLang("jh.payout.pausedTitle", HIRED_PAYOUT_PAUSED_TITLE) : wordInLang("jh.payout.title", HIRED_PAYOUT_TITLE);
   const body = delivery
     ? t(setupPaused ? "dpo.hiredDelivery.pausedBody" : "dpo.hiredDelivery.body")
-    : setupPaused ? HIRED_PAYOUT_PAUSED_BODY : HIRED_PAYOUT_BODY;
+    : setupPaused ? wordInLang("jh.payout.pausedBody", HIRED_PAYOUT_PAUSED_BODY) : wordInLang("jh.payout.body", HIRED_PAYOUT_BODY);
   const { start, loading } = useStartPayoutSetup("hired_prompt", () => onOpenChange(false));
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -69,12 +71,12 @@ export function HiredPayoutSetupDialog({
         </DialogBody>
         <DialogFooter>
           <DialogSecondaryAction onClick={() => onOpenChange(false)} disabled={loading}>
-            {setupPaused ? "OK" : "Later"}
+            {setupPaused ? wordInLang("jh.gate.ok", "OK") : wordInLang("jh.gate.later", "Later")}
           </DialogSecondaryAction>
           {!setupPaused && (
             <DialogPrimaryAction onClick={() => void start()} disabled={loading || hireCatchingUp} aria-busy={hireCatchingUp || undefined}>
               {loading || hireCatchingUp ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <BadgeDollarSign className="w-4 h-4 mr-2" />}
-              {FINISH_PAYOUT_SETUP_LABEL}
+              {wordInLang("jh.payout.finish", FINISH_PAYOUT_SETUP_LABEL)}
             </DialogPrimaryAction>
           )}
         </DialogFooter>

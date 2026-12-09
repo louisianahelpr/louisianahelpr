@@ -16,14 +16,34 @@
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | ? answerRunsToStart ? wordInLang( | ? false ? wordInLang(
  * @mutate src/components/ResponseDeadlineDialog.tsx | <DialogHero title={t("jp.hire.title", { name: them })} /> | <DialogHero title={`Hire ${them}`} />
  * @mutate src/components/job-card/CountdownRows.tsx | {formatCountdown(left)}</span> {say(c.text)} | {formatCountdown(left)}</span> {c.text}
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | <InLang>{acceptLabel}</InLang> | {acceptLabel}
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | : acceptPending ? wordInLang("jh.offer.finishAccepting", "Finish accepting") : wordInLang("jh.offer.acceptJob", "Accept job"); | : acceptPending ? "Finish accepting" : "Accept job";
  * @mutate src/lib/i18n/enDeclSell.ts | "up.q415.hire": "Offer {name} a job", | "up.q415.hire": "Hire {name}",
  * @mutate src/lib/offerJobLabel.ts |     ? wordInLang("pub.helprs.offerNamed", `Offer ${first} a job`, { name: first }) |     ? "Offer a job"
  * @mutate src/pages/post-job/DirectOfferBanner.tsx | {wordInLang("pub.offerBanner.title", `Offering this job to ${name}`, { name })} | Direct offer to {name}
- * @mutate src/components/ResponseDeadlineDialog.tsx |               {!job?.is_group_job && <>{" "}{t("jp.hire.heldSafety", { name: them })}</>} |
+ * @mutate src/components/ResponseDeadlineDialog.tsx |               {!job?.is_group_job && <>{" "}{t(capped ? "jp.hire.heldSafetyCapped" : "jp.hire.heldSafety", { name: them })}</>} |
+ *
+ * Review pass (12-9): the rest of JOB-178 (Withdraw offer, the accept gate, the you're-hired pop-ups, the double-booking
+ * line, the whole direct-offer banner), JOB-181's money lines on a capped sheet, JOB-182 / FTU-0200 on Saved Helprs and
+ * the saved-Helpr push, and the offer card's Spanish "No cuenta como falta".
+ * @mutate src/components/ResponseDeadlineDialog.tsx | t(capped ? "jp.hire.soloReleaseCapped" : "jp.hire.soloRelease" | t(false ? "jp.hire.soloReleaseCapped" : "jp.hire.soloRelease"
+ * @mutate src/components/ResponseDeadlineDialog.tsx | t(capped ? "jp.hire.heldSafetyCapped" | t(false ? "jp.hire.heldSafetyCapped"
+ * @mutate src/pages/jobs/jobPage/useWithdrawOffer.tsx | title={wordInLang("jp.wd.title", "Withdraw your offer?")} | title="Withdraw your offer?"
+ * @mutate src/pages/post-job/DirectOfferBanner.tsx | aria-label={wordInLang("pub.offerBanner.cancel", `Stop offering this job to ${name}`, { name })} | aria-label="Cancel direct offer"
+ * @mutate src/pages/post-job/DirectOfferBanner.tsx | {wordInLang("pub.offerBanner.body", `They'll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })} | They'll have {windowWords(responseHours)} to accept before this job opens to all Helprs.
+ * @mutate src/components/AwardGateDialog.tsx | label={wordInLang("jh.gate.payoutRow", "Payout account connected")} | label="Payout account connected"
+ * @mutate src/lib/awardGate.ts |     body: wordInLang(key, english), |     body: english,
+ * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | wordInLang("jh.payout.pausedTitle", HIRED_PAYOUT_PAUSED_TITLE) | HIRED_PAYOUT_PAUSED_TITLE
+ * @mutate src/components/job-card/PaymentHeldDialog.tsx | title={wordInLang("jp.wn.title", "Offer sent")} | title="Offer sent"
+ * @mutate src/lib/scheduleClashes.ts |   return wordInLang(key, english, { title: c.otherTitle ?? "", when }); |   return english;
+ * @mutate src/components/profile/savedHelpersTab/SavedHelperCard.tsx |           {offerJobLabel(h.full_name)} |           {wordInLang("sh.offer", "Offer a job")}
+ * @mutate supabase/functions/saved-helper-availability-push/index.ts | Tap to offer them a job.` | Tap to send a direct offer.`
+ * @mutate supabase/functions/_shared/noticeEs.ts | ["{name} has new openings. Tap to offer them a job.", | ["{name} has new openings. Tap to send a direct offer.",
+ * @mutate src/lib/i18n/esJobsHelpr.ts | "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Acepte o no, no cuenta como falta.", | "jh.offer.beforeStartNote": "Conteste antes de que empiece el trabajo. Sin falta, diga lo que diga.",
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -59,6 +79,15 @@ const { enPublic } = await import("@/lib/i18n/enPublic");
 const { esPublic } = await import("@/lib/i18n/esPublic");
 const { enPostJob } = await import("@/lib/i18n/enPostJob");
 const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
+const { useWithdrawOffer } = await import("@/pages/jobs/jobPage/useWithdrawOffer");
+const { AwardGateDialog } = await import("@/components/AwardGateDialog");
+const { awardBlockCopy, acceptPendingCopy, pendingAcceptStatus } = await import("@/lib/awardGate");
+const { HiredPayoutSetupDialog } = await import("@/components/payouts/HiredPayoutSetupDialog");
+const { PaymentHeldDialog } = await import("@/components/job-card/PaymentHeldDialog");
+const { scheduleClashText } = await import("@/lib/scheduleClashes");
+const { SavedHelperCard } = await import("@/components/profile/savedHelpersTab/SavedHelperCard");
+const { HIRED_PAYOUT_BODY, HIRED_PAYOUT_PAUSED_BODY, HIRED_PAYOUT_PAUSED_TITLE, HIRED_PAYOUT_TITLE, FINISH_PAYOUT_SETUP_LABEL } = await import("@/lib/payoutAfterHire");
+const REPO = join(__dirname, "..", "..", "..");
 
 afterEach(() => {
   cleanup();
@@ -204,7 +233,7 @@ describe("JOB-178: the Hire sheet and the offer card in Spanish", () => {
     const { container } = card(offerApp(20), offerJob(72, { response_deadline: inHours(20) }));
     expect(screen.getByRole("button", { name: /Aceptar trabajo/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Rechazar/ })).toBeTruthy();
-    expect(container.querySelector("[data-countdown-note]")?.textContent).toBe("Si no contesta a tiempo, el trabajo vuelve a estar abierto para todos. Sin falta.");
+    expect(container.querySelector("[data-countdown-note]")?.textContent).toBe("Si no contesta a tiempo, el trabajo vuelve a estar abierto para todos. No cuenta como falta.");
     expect(container.querySelector('[data-countdown-row="answer"]')?.textContent).toMatch(/para contestar$/);
     expect(container.textContent).not.toMatch(/left to answer|Accept job|If you don't answer/);
   });
@@ -239,5 +268,194 @@ describe("FTU-0241: the held-card line on the Hire sheet", () => {
     const held = await screen.findByText(/Your card is charged/);
     await vi.waitFor(() => expect(held.textContent).toContain("$89.60"));
     expect(held.textContent).toBe("Your card is charged $89.60 when Andre accepts. Louisiana Helpr holds it and releases it to Andre after the job is done. If Andre says no or doesn't answer, the job reopens and your card isn't charged.");
+  });
+});
+
+describe("JOB-181 (review): the capped Hire sheet never promises a reopen anywhere", () => {
+  it("JOB-181: a paid job 90 minutes out: the money note and the deadline line say no reopen", () => {
+    sheet(hireJob(1.5));
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("If Andre says no or doesn't answer, your payment stays on the job.");
+    expect(text).not.toMatch(/reopen/i);
+  });
+
+  it("JOB-181: a held card 90 minutes out: the safety line says the card isn't charged, with no reopen", async () => {
+    sheet(hireJob(1.5, { payment_status: "held" }));
+    const held = await screen.findByText(/Your card is charged/);
+    await vi.waitFor(() => expect(held.textContent).toContain("$89.60"));
+    expect(held.textContent).toBe("Your card is charged $89.60 when Andre accepts. Louisiana Helpr holds it and releases it to Andre after the job is done. If Andre says no or doesn't answer, your card isn't charged.");
+    expect(document.body.textContent).not.toMatch(/reopen/i);
+  });
+
+  it("JOB-181: with time to rehire the sheet still says the job reopens", () => {
+    sheet(hireJob(72));
+    expect(document.body.textContent).toContain("If Andre says no or doesn't answer, the job reopens and your payment stays on it.");
+  });
+
+  it("JOB-181: the capped lines in Spanish never say it reopens", async () => {
+    await spanish();
+    sheet(hireJob(1.5));
+    expect(document.body.textContent).toContain("Si Andre dice que no o no contesta, su pago se queda en el trabajo.");
+    expect(document.body.textContent).not.toMatch(/vuelve a abrir|reopen/i);
+  });
+});
+
+function WithdrawHarness() {
+  const w = useWithdrawOffer({ id: "job-1", status: "open", direct_offer_status: "pending" }, "Andre", () => {});
+  return <>{w.action && <button type="button" onClick={w.action.go}>{w.action.label}</button>}{w.dialog}</>;
+}
+const banner = () => render(<DirectOfferBanner offerToHelperName="Lexi Lombas" onCancel={() => {}} responseHours={24} onResponseHoursChange={() => {}} />);
+
+describe("JOB-178 (review): the rest of the offer flow in Spanish", () => {
+  it("JOB-178: the new keys have Spanish that isn't the English, with the same blanks", () => {
+    const pairs: [Record<string, string>, Record<string, string>, RegExp][] = [
+      [enJobPoster, esJobPoster, /^jp\.(wd\.|wn\.|hire\.(soloReleaseCapped|heldSafetyCapped))/],
+      [enJobsHelpr, esJobsHelpr, /^jh\.(gate|payout|hired|clash)\.|^jh\.offer\.(leftToDecline|booked|instantNote)$/],
+      [enPublic, esPublic, /^pub\.offerBanner\./],
+    ];
+    let n = 0;
+    for (const [en, es, re] of pairs) {
+      for (const k of Object.keys(en).filter((key) => re.test(key))) {
+        n++;
+        expect(es[k], k).toBeTruthy();
+        expect(es[k], `${k} still English`).not.toBe(en[k]);
+        const blanks = (x: string) => [...x.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
+        expect(blanks(es[k]), k).toEqual(blanks(en[k]));
+        expect(es[k], `${k}: no em dash`).not.toContain("\u2014");
+      }
+    }
+    expect(n).toBeGreaterThan(70);
+    // The you're-hired pop-up's keys carry payoutAfterHire.ts's English word for word.
+    expect(enJobsHelpr["jh.payout.title"]).toBe(HIRED_PAYOUT_TITLE);
+    expect(enJobsHelpr["jh.payout.body"]).toBe(HIRED_PAYOUT_BODY);
+    expect(enJobsHelpr["jh.payout.pausedTitle"]).toBe(HIRED_PAYOUT_PAUSED_TITLE);
+    expect(enJobsHelpr["jh.payout.pausedBody"]).toBe(HIRED_PAYOUT_PAUSED_BODY);
+    expect(enJobsHelpr["jh.payout.finish"]).toBe(FINISH_PAYOUT_SETUP_LABEL);
+  });
+
+  it("JOB-178: the poster's Withdraw offer confirm, in English and in Spanish", async () => {
+    render(<WithdrawHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Withdraw offer" }));
+    expect(await screen.findByText("Withdraw your offer?")).toBeTruthy();
+    expect(screen.getByText("Andre won't be able to accept it. Your job opens to other Helprs again, and your payment stays with the job.")).toBeTruthy();
+    cleanup();
+    await spanish();
+    render(<WithdrawHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Retirar oferta" }));
+    expect(await screen.findByText("¿Retirar su oferta?")).toBeTruthy();
+    expect(screen.getByText("Andre ya no podrá aceptarla. Su trabajo se abre otra vez para otros Helprs y su pago se queda con el trabajo.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Withdraw|won't be able|Cancel\b/);
+  });
+
+  it("JOB-178 / JOB-182: the whole direct-offer banner reads Spanish, its X says what it stops", async () => {
+    banner();
+    expect(screen.getByText("They'll have 24 hours to accept before this job opens to all Helprs.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Stop offering this job to Lexi L." })).toBeTruthy();
+    cleanup();
+    await spanish();
+    const { container } = banner();
+    expect(screen.getByText("Le está ofreciendo este trabajo a Lexi L.")).toBeTruthy();
+    expect(screen.getByText("Tiene 24 horas para aceptar antes de que el trabajo se abra para todos los Helprs.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Dejar de ofrecerle este trabajo a Lexi L." })).toBeTruthy();
+    expect(screen.getByText("Lo ve primero por")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/They'll have|accept before|First look|hours\b/);
+  });
+
+  it("JOB-178: the accept gate pop-up and its words read Spanish", async () => {
+    await spanish();
+    wrap(<AwardGateDialog open onOpenChange={() => {}} reason="helper_payout_setup_incomplete" pendingMissing={["payout_setup", "stripe_id"]} />);
+    expect(await screen.findByText("Gracias por aceptar")).toBeTruthy();
+    expect(screen.getByText("Cuenta de pagos conectada")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Más tarde" })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Thanks for accepting|Payout account connected|not booked yet|Later\b|Needed/);
+    expect(awardBlockCopy("helper_identity_unverified").title).toBe("Verifique su identificación con Stripe");
+    expect(acceptPendingCopy(["payout_setup", "stripe_id"]).body).toMatch(/^Todavía no tiene el trabajo\. Para aceptarlo del todo, configure sus pagos y verifique/);
+    expect(pendingAcceptStatus(["stripe_id"]).headline).toBe("Todavía no lo aceptó: falta verificar su identificación con Stripe.");
+  });
+
+  it("JOB-178: the accept gate's English is unchanged (and has no em dash)", () => {
+    expect(acceptPendingCopy(["payout_setup"]).body).toBe("You're not booked yet. To fully accept, set up payouts. As soon as that's done, your accept goes through and we let the person who posted the job know.");
+    expect(enJobsHelpr["jh.gate.pendBoth"]).toBe(acceptPendingCopy(["payout_setup", "stripe_id"]).body);
+    expect(enJobsHelpr["jh.gate.pendId"]).toBe(acceptPendingCopy(["stripe_id"]).body);
+    expect(enJobsHelpr["jh.gate.pendOther"]).toBe(acceptPendingCopy([]).body);
+    expect(enJobsHelpr["jh.gate.waitBoth"]).toBe(pendingAcceptStatus(["payout_setup", "stripe_id"]).headline);
+    expect(awardBlockCopy("helper_unknown").body).not.toContain("\u2014");
+  });
+
+  it("JOB-178: the you're-hired payout pop-up reads Spanish", async () => {
+    await spanish();
+    wrap(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
+    expect(await screen.findByText("Ya tiene el trabajo.")).toBeTruthy();
+    expect(screen.getByText("El trabajo es suyo. Su pago por este trabajo se guarda seguro hasta que su cuenta de pagos esté lista.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Está bien" })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/You're hired|The job is yours|\bOK\b/);
+  });
+
+  it("JOB-178: the Offer sent and You're hired sheets read Spanish", async () => {
+    await spanish();
+    wrap(<PaymentHeldDialog side="poster" who={{ name: "Andre Lee", dateNeeded: null }} onClose={() => {}} />);
+    expect(await screen.findByText("Oferta enviada")).toBeTruthy();
+    for (const w of ["Louisiana Helpr guarda el pago hasta que termine el trabajo.", "Usted envió la oferta", "Andre acepta", "Le avisamos cuando Andre conteste", "Después se le paga a Andre"]) {
+      expect(screen.getByText(w), w).toBeTruthy();
+    }
+    expect(document.body.textContent).not.toMatch(/Offer sent|You sent|accepts|We'll let you know|is paid|Got it/);
+    cleanup();
+    wrap(<PaymentHeldDialog side="helpr" who={{ name: "Lexi Lombas", dateNeeded: null }} onClose={() => {}} />);
+    expect(await screen.findByText("Ya tiene el trabajo")).toBeTruthy();
+    expect(document.body.textContent).toContain("Lexi le dio el trabajo. Louisiana Helpr guarda el pago");
+    expect(document.body.textContent).not.toMatch(/You're hired|picked you|The payment is held|Got it/);
+  });
+
+  it("JOB-178: the double-booking line reads Spanish, with a Spanish date", async () => {
+    const clash = { otherJobId: "j2", otherTitle: "Fence", otherDate: "2026-12-06", otherStartTime: "09:00:00" };
+    expect(scheduleClashText(clash)).toMatch(/^You're also booked for "Fence" \(Dec 6 at 9:00 AM\) at an overlapping time\./);
+    await spanish();
+    expect(scheduleClashText(clash)).toBe('También tiene "Fence" (dom 6 dic, 9:00 AM) a una hora que se cruza con esta. Pida que cambien la fecha de uno de los dos trabajos.');
+    expect(scheduleClashText({ ...clash, otherTitle: null, otherDate: null, otherStartTime: null }))
+      .toBe("También tiene otro trabajo a una hora que se cruza con esta. Pida que cambien la fecha de uno de los dos trabajos.");
+  });
+
+  it("JOB-178: the files are on the dictionary guard's list", () => {
+    const guard = readFileSync(join(REPO, "src/test/spanishScreensUseDictionary.test.ts"), "utf8");
+    for (const f of ["ResponseDeadlineDialog.tsx", "appliedJobCard/OfferedActions.tsx", "post-job/DirectOfferBanner.tsx", "jobPage/useWithdrawOffer.tsx", "components/AwardGateDialog.tsx", "HiredPayoutSetupDialog.tsx", "IdentityPromptCard.tsx", "PaymentHeldDialog.tsx"]) {
+      expect(guard, f).toMatch(new RegExp(`^  "src/[\\w/-]*${f.replace(/[./]/g, (c) => `\\${c}`)}",`, "m"));
+    }
+  });
+});
+
+describe("JOB-182 / FTU-0200 (review): Saved Helprs and the saved-Helpr push use the one name", () => {
+  const saved = {
+    helper_id: "00000000-0000-4000-8000-0000000000a1", full_name: "Lexi Lombas", avatar_url: null, bio: null, parish: null, skills: null,
+    saved_at: "2026-08-01T12:00:00Z", completed_jobs_together: 0, last_job_at: null, private_note: null,
+  };
+  const savedCard = () => wrap(
+    <SavedHelperCard h={saved} editingNoteFor={null} noteDraft="" setNoteDraft={vi.fn()} savingNote={false} openNoteEditor={vi.fn()} cancelNoteEditor={vi.fn()} saveNote={vi.fn()} handleRemove={vi.fn()} />,
+  );
+
+  it("JOB-182 / FTU-0200: the Saved Helprs card says Offer Lexi a job (and Spanish)", async () => {
+    savedCard();
+    expect(screen.getByRole("button", { name: "Offer Lexi a job" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Offer a job" })).toBeNull();
+    cleanup();
+    await spanish();
+    savedCard();
+    expect(screen.getByRole("button", { name: "Ofrecerle un trabajo a Lexi" })).toBeTruthy();
+  });
+
+  it("FTU-0200: the saved-Helpr push says offer them a job, and has its Spanish", () => {
+    const fn = readFileSync(join(REPO, "supabase/functions/saved-helper-availability-push/index.ts"), "utf8");
+    expect(fn).toContain("message: `${helperName} has new openings. Tap to offer them a job.`,");
+    expect(fn).not.toMatch(/direct offer\./);
+    expect(noticeInSpanish("Lexi has new openings. Tap to offer them a job.")).toBe("Lexi tiene horarios libres. Toque para ofrecerle un trabajo.");
+    expect(noticeInSpanish("Lexi updated availability")).toBe("Lexi actualizó su disponibilidad");
+  });
+});
+
+describe("Spanish offer-card notes say 'no cuenta como falta', never 'sin falta'", () => {
+  it("both notes read plainly", () => {
+    expect(esJobsHelpr["jh.offer.beforeStartNote"]).toBe("Conteste antes de que empiece el trabajo. Acepte o no, no cuenta como falta.");
+    expect(esJobsHelpr["jh.offer.reopensNote"]).toBe("Si no contesta a tiempo, el trabajo vuelve a estar abierto para todos. No cuenta como falta.");
+    for (const k of ["jh.offer.beforeStartNote", "jh.offer.reopensNote"] as const) expect(esJobsHelpr[k], k).not.toMatch(/sin falta/i);
   });
 });

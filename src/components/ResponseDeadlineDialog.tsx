@@ -178,6 +178,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   // The line under the picker says the window back without the picker's "(recommended)" tag (area 11b M9).
   const selectedLabel = options.find((o) => o.value === hours)?.window ?? t("jp.hire.hoursN", { n: hours });
   const planned = job ? offerResponseDeadline(parseInt(hours), job) : null;
+  const capped = !!planned?.cappedByStart;
   // Sentence start: "Hallie can…", "Your Helpr can…".
   const They = them.charAt(0).toUpperCase() + them.slice(1);
 
@@ -298,7 +299,8 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
                 : t("jp.hire.heldNoAmount", { name: them })}
               {/* FTU-0241 (fix queue 1203 Q4-58): the same safety sentence the paid note carries. The hold is only
                   captured at their accept (capture_hold), so a no or no answer charges nothing. Not on a crew. */}
-              {!job?.is_group_job && <>{" "}{t("jp.hire.heldSafety", { name: them })}</>}
+              {/* JOB-181: an answer-by that runs to the start leaves no time to rehire, so no reopen is promised. */}
+              {!job?.is_group_job && <>{" "}{t(capped ? "jp.hire.heldSafetyCapped" : "jp.hire.heldSafety", { name: them })}</>}
             </p>
           )}
           {funded && (
@@ -311,7 +313,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
             {job?.is_group_job
               ? t("jp.hire.crewRelease")
               // A no or no answer reopens the job and leaves payment_status alone (decline_job_offer, expire_unanswered_offers).
-              : t("jp.hire.soloRelease", { name: them })}
+              : t(capped ? "jp.hire.soloReleaseCapped" : "jp.hire.soloRelease", { name: them })}
           </p>
           )}
           <DialogBody>

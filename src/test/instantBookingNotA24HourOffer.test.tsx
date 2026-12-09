@@ -6,8 +6,8 @@
  * <time>." A plain direct offer keeps the 24-hour line.
  *
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |   const instantUntil = job.instant_decline_until ?? null; |   const instantUntil = null as string \| null;
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | { id: "decline", at: instantUntil, text: "left to decline", expiredText: "You're booked" }, | { id: "decline", at: null, text: "left to decline", expiredText: "You're booked" },
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | note={`You're booked. Can't make it? Decline by ${declineUntilClock(instantUntil)}. No strike, and nothing is charged.`} | note="Accept or decline before the deadline."
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | { id: "decline", at: instantUntil, text: wordInLang( | { id: "decline", at: null, text: wordInLang(
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | note={wordInLang("jh.offer.instantNote", `You're booked. Can't make it? Decline by ${declineUntilClock(instantUntil)}. No strike, and nothing is charged.`, { time: declineUntilClock(instantUntil) })} | note="Accept or decline before the deadline."
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanup, render } from "@testing-library/react";

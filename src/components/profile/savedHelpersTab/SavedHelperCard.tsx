@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import UserAvatar from "@/components/UserAvatar";
 import { formatName } from "@/lib/utils";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { offerJobLabel } from "@/lib/offerJobLabel";
 import { jobsTogetherLine, lastJobLine } from "./lastJobLine";
 import type { SavedHelper } from "./types";
 import { useAgeGate } from "@/hooks/useAgeGate";
@@ -277,23 +278,27 @@ export function SavedHelperCard({
           The budget to keep is: CTA intrinsic + 8 + 44 + 8 + 44 <= the card's
           content width, and the narrowest content width is 222 at 320 (the
           list is one column at every width since 2026-09-14). Re-check it after ANY change to this row's padding,
-          labels or icons — `whitespace-nowrap` means the CTA silently
-          overflows its own box instead of wrapping or erroring. */}
+          labels or icons.
+          JOB-182 / FTU-0200 (fix queue 1203 Q4-58): the label now names the Helpr ("Offer Lexi a job", Spanish
+          "Ofrecerle un trabajo a Lexi"), so its width depends on the name and no fixed budget holds. The CTA may wrap
+          (size="wrapSm": whitespace-normal, h-auto from a 44px floor; centred, tight leading): a long name makes it two
+          or three lines tall instead of overflowing its box under the note and heart buttons. */}
       {/* `relative z-10` — same reason as the note block above: these three
           controls have to sit over the stretched link, not under it. */}
       <div className="relative z-10 flex items-center gap-2 md:col-start-2 md:row-start-1">
         <Button
           variant="primary"
-          size="sm"
+          size="wrapSm"
           onClick={ageGate("post", () => navigate(`/post-job?offerTo=${h.helper_id}`))}
           {...ageGatedProps("post")}
           // flex-1 on phones (a thumb-wide primary); from md the list is one
           // full-width column (VN-42), so the CTA sizes to its content
           // instead of stretching across the whole card.
-          className="flex-1 md:flex-none md:!px-4 !px-2.5"
+          className="flex-1 min-w-0 text-center leading-tight md:flex-none md:!px-4 !px-2.5"
         >
           <Send className="w-3.5 h-3.5 mr-1.5 hidden min-[360px]:inline-block" />
-          {wordInLang("sh.offer", "Offer a job")}
+          {/* JOB-182 / FTU-0200 (fix queue 1203 Q4-58, Jobs small call Q22): the one name, "Offer Lexi a job". */}
+          {offerJobLabel(h.full_name)}
         </Button>
         {/* The note affordance — what used to own a whole row of its own. It
             is a per-card tertiary action, so it belongs beside the other two

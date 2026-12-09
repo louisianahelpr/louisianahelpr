@@ -66,7 +66,7 @@ import { resetPrefillPageLoadForTests } from "@/pages/post-job/prefillOnce";
 /** What the browser reports for this page load: a reload of `url`, or a fresh visit. */
 const pageLoad = (type: "reload" | "navigate", url = "/post-job?rebook=job-9") => {
   vi.spyOn(performance, "getEntriesByType").mockImplementation(((kind: string) =>
-    kind === "navigation" ? [{ type, name: `http://localhost${url}` }] : []) as typeof performance.getEntriesByType);
+    kind === "navigation" ? [{ type, name: `http://localhost${url}` }] : []) as unknown as typeof performance.getEntriesByType);
   resetPrefillPageLoadForTests();
 };
 const OTHER_DRAFT = {

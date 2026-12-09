@@ -126,14 +126,14 @@ describe("JOB-367: a crew member who finishes the job gets the Helpr's Job done 
     const target: CompletionPromptTarget = { job: crewJob, revieweeId: POSTER, revieweeName: "Dana", isHelper: true };
     render(<ActivityDialogs {...dialogProps({ user: { id: HELPR }, completionPromptJob: target })} />);
     await screen.findByText("job-done-prompt");
-    expect(s.promptProps.at(-1)?.isHelper).toBe(true);
+    expect(s.promptProps.slice(-1)[0]?.isHelper).toBe(true);
   });
 
   it("JOB-367: the poster's own tap still opens the poster's prompt", async () => {
     const target: CompletionPromptTarget = { job: { ...crewJob, helper_id: HELPR } as Job, revieweeId: HELPR, revieweeName: "Eli", isHelper: false };
     render(<ActivityDialogs {...dialogProps({ user: { id: POSTER }, completionPromptJob: target })} />);
     await screen.findByText("job-done-prompt");
-    expect(s.promptProps.at(-1)?.isHelper).toBe(false);
+    expect(s.promptProps.slice(-1)[0]?.isHelper).toBe(false);
   });
 
   it("JOB-367: both setters say which side tapped", () => {

@@ -345,4 +345,6 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.pend.backToJob": "Luego lo llevamos de vuelta al trabajo que eligió.",
   // FTU-1542 (12-7).
   "fd.ban.replyByEmail": "Nuestra respuesta le llega por correo a la dirección de su cuenta.",
+  // FTU-0002 (12-8).
+  "fd.pend.confirmedInApp": "Correo confirmado. Ya inició sesión.",
 };

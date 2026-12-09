@@ -4986,7 +4986,7 @@
     },
     {
       "file": "src/components/admin/settings/FeatureSwitchesCard.tsx",
-      "line": 76,
+      "line": 79,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -4996,7 +4996,7 @@
     },
     {
       "file": "src/components/admin/settings/FeatureSwitchesCard.tsx",
-      "line": 81,
+      "line": 84,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17702,20 +17702,16 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 292,
+      "line": 293,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "wl(\"fd.pend.confirmedHere\", \"Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.\")",
-        "from": "src/lib/i18n/inLang.ts",
+        "text": "isInNativeApp() ? wl(\"fd.pend.confirmedInApp\", \"Email confirmed. You’re logged in.\") : wl(\"fd.pend.confirmedHere\", \"Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.\")",
         "branches": [
           {
             "form": "dynamic",
-            "text": "english"
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? english : w",
+            "text": "wl(\"fd.pend.confirmedInApp\", \"Email confirmed. You’re logged in.\")",
+            "from": "src/lib/i18n/inLang.ts",
             "branches": [
               {
                 "form": "dynamic",
@@ -17723,7 +17719,42 @@
               },
               {
                 "form": "dynamic",
-                "text": "w"
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "wl(\"fd.pend.confirmedHere\", \"Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
               }
             ]
           }

@@ -4,6 +4,10 @@ import type { MineFaceAction } from "@/components/job-card/MineJobFace";
 import type { Job } from "../../../components/job-card/activityConstants";
 import { requestFaceAction } from "@/components/job-card/faceActionRequest";
 import { useHelprTakesTips } from "@/hooks/useHelprTakesTips";
+import { useRefundsOn } from "@/components/refund/RefundsSwitch";
+import { useRefundWaiting } from "@/components/refund/useRefundWaiting";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 import { NOT_RIGHT_LABEL } from "@/lib/releaseCopy";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
@@ -37,6 +41,8 @@ export interface PosterFaceHandlers {
   approve: () => void;
   /** "Something's not right" (A3-8): the approve sheet, opened at the fix form. */
   notRight?: () => void;
+  /** JOB-287: a refund request waits for the Helpr's answer, so the release would be refused: Message leads instead. */
+  refundWaiting?: boolean;
   review: () => void;
   tip: () => void;
   /** F29: false when the Helpr's payout setup is not finished (useHelprTakesTips); the face then offers no tip. */
@@ -88,6 +94,18 @@ export function posterFaceAction(
         disabled: h.confirmingArrival,
       };
     case "approve":
+      // JOB-287 (audit 12-03): create-payment refuses a release while a refund request waits, as the job page knows.
+      if (h.refundWaiting) {
+        const name = first(h.helperName);
+        return {
+          label: name ? t("jp.messageName", { name }) : t("jp.messageHelpr"),
+          onClick: h.message,
+          tone: "secondary",
+          note: name
+            ? wordInLang("jw.refundWaitingOn", `Waiting on ${name}'s answer to your refund request`, { name })
+            : wordInLang("jw.refundWaiting", "Waiting on your Helpr's answer to your refund request"),
+        };
+      }
       return {
         label: "Approve and release",
         onClick: h.approve,
@@ -173,6 +191,8 @@ export function usePosterFaceAction(a: {
   // Bumped by "Something's not right": the same sheet, at the fix form.
   const [revisionRequest, setRevisionRequest] = useState(0);
   const [opensSheet] = useState(deviceOpensShareSheet);
+  const refundsOn = useRefundsOn();
+  const refundWaiting = useRefundWaiting(job.id, refundsOn && a.wait === "approve" && !job.is_group_job);
   const faceAction = posterFaceAction(a.wait, job, {
     pendingApplicants: a.pendingApplicants,
     helperName: a.helperName,
@@ -188,6 +208,7 @@ export function usePosterFaceAction(a: {
       if (!a.isExpanded) toggle(job.id);
       setRevisionRequest((n) => n + 1);
     },
+    refundWaiting,
     review: () => a.onReview(job),
     tip: () => a.onTip(job.id, a.helperName),
     tipsReady,

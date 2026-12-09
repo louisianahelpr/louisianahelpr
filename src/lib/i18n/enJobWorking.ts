@@ -257,6 +257,17 @@ export const enJobWorking = {
   "jw.page.saveJob": "Save job",
   "jw.page.unsaveJob": "Unsave job",
   "jw.proofNoRemove": "Photos can't be removed after you upload them.",
+  // Q4-70 (fix queue 12-03): the card's Mark it done, a failed release, and the no-show toast (JOB-297, JOB-287, JOB-428).
+  "jw.markedDoneWaitOn": "Marked done. Waiting on {name} to approve.",
+  "jw.markedDoneWait": "Marked done. Waiting on the person who posted it to approve.",
+  "jw.releaseFailed": "We couldn't release the payment just now. Nothing was moved. Please try again.",
+  "jw.markDoneFailed": "We couldn't mark this job done just now. Please try again.",
+  "jw.noShowReportedName": "No-show reported. {name} is off your job.",
+  "jw.noShowReported": "No-show reported. Your Helpr is off your job.",
+  // JOB-287: the Posted card's Approve while a refund request waits for the Helpr's answer (the job page hides it).
+  "jw.refundWaitingOn": "Waiting on {name}'s answer to your refund request",
+  "jw.refundWaiting": "Waiting on your Helpr's answer to your refund request",
+  "jw.noShowNext": "To hire someone else, pick a new date on the job right away. Otherwise it's cancelled and most of your payment comes back.",
 } as const;
 
 addEnglish(enJobWorking);

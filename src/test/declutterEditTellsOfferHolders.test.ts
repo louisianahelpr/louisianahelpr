@@ -8,10 +8,10 @@
  * gets "Listing updated" naming what changed, before the item is returned live; the big edit's notice is unchanged.
  * Backend proof: src/test/pglite/declutterEditTellsOfferHolders.pglite.mjs (3x replay; NEW_MIGRATION=skip RED).
  *
- * @mutate supabase/migrations/20261103224137_q2390_edit_manage_offer_draft_wanted_reply_not_found_is_404.sql |     CASE WHEN v_item.condition_stars IS DISTINCT FROM p_condition_stars THEN 'condition' END, |     NULL,
- * @mutate supabase/migrations/20261103224137_q2390_edit_manage_offer_draft_wanted_reply_not_found_is_404.sql |     CASE WHEN v_item.handovers IS DISTINCT FROM v_ways THEN 'ways to get it' END], NULL); |     NULL], NULL);
- * @mutate supabase/migrations/20261103224137_q2390_edit_manage_offer_draft_wanted_reply_not_found_is_404.sql |     IF cardinality(v_changed) > 0 THEN |     IF false THEN
- * @mutate supabase/migrations/20261103224137_q2390_edit_manage_offer_draft_wanted_reply_not_found_is_404.sql |          WHERE o.item_id = p_item_id AND o.status = 'open'\n      LOOP\n        PERFORM | WHERE o.item_id = p_item_id\n      LOOP\n        PERFORM
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |     CASE WHEN v_item.condition_stars IS DISTINCT FROM p_condition_stars THEN 'condition' END, |     NULL,
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |     CASE WHEN v_item.handovers IS DISTINCT FROM v_ways THEN 'ways to get it' END], NULL); |     NULL], NULL);
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |     IF cardinality(v_changed) > 0 THEN |     IF false THEN
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |          WHERE o.item_id = p_item_id AND o.status = 'open'\n         ORDER BY o.buyer_id, o.created_at DESC\n      LOOP\n        PERFORM public.declutter_notice_ref(r.id); |          WHERE o.item_id = p_item_id\n         ORDER BY o.buyer_id, o.created_at DESC\n      LOOP\n        PERFORM public.declutter_notice_ref(r.id);
  */
 import { describe, expect, it } from "vitest";
 import { join, resolve } from "node:path";
@@ -37,9 +37,11 @@ describe("Offer holders are told when condition, size or ways change (BUY-11)", 
   it("a small edit that changed any of them tells every open-offer buyer, then stays live", () => {
     const small = fn.slice(fn.indexOf("IF NOT v_big THEN"), fn.indexOf("RETURN 'live';"));
     expect(small).toContain("IF cardinality(v_changed) > 0 THEN");
-    expect(small).toContain("WHERE o.item_id = p_item_id AND o.status = 'open' LOOP");
+    expect(small).toContain("WHERE o.item_id = p_item_id AND o.status = 'open' ORDER BY o.buyer_id, o.created_at DESC LOOP");
     expect(small).toMatch(/declutter_notify\(r\.buyer_id, 'declutter_offers', 'Listing updated', format\('The seller changed the %s on "%s"\. Check it before your offer is answered\.'/);
-    expect(small).toContain("'/declutter/item/' || p_item_id::text");
+    // 20261209210000 (Q4-53 DEC-093): the notice opens the buyer's offer in Buying (declutter_notice_ref), not the item.
+    expect(small).toContain("PERFORM public.declutter_notice_ref(r.id);");
+    expect(small).toContain("'/declutter?tab=buying', v_uid);");
   });
 
   it("the big edit's notice and re-check are unchanged", () => {

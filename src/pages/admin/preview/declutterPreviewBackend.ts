@@ -63,6 +63,7 @@ function readRpc(name: string, body: Record<string, unknown>, s: DeclutterPrevie
     case "declutter_my_setup_fee": return { fee_cents: 0, order_id: null };
     // F356 follow-up (20261112004253): the trade cards name no trader in the samples.
     case "declutter_my_trade_buyer_names": return [];
+    case "declutter_my_bundle_buyer_names": return [];
     // The order cards' batch read (20261115185143): no batched rows, so every card asks its per-order read, which the
     // sample answers below and in s.reads exactly as before the batch.
     case "declutter_my_order_cards": return [];

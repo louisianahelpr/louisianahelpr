@@ -7,8 +7,8 @@
  * 6 FAIL without the migration).
  */
 // @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql | CASE WHEN o.wanted_id IS NULL AND NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT | CASE WHEN NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT
-// @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |     IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL))\n | IF true\n
-// @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |           COALESCE(v_buyer, 'A buyer'), cardinality(v_ids) |           v_buyer, cardinality(v_ids)
+// @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |     IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL))\n | IF true\n
+// @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |           COALESCE(v_buyer, 'A buyer'), cardinality(v_ids) |           v_buyer, cardinality(v_ids)
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -23,10 +23,12 @@ describe("F356 follow-up part 2: more seller notices name the buyer", () => {
       expect(flat(fn).length).toBeGreaterThan(2000);
     }
     // Restated without the ID gate by 20261120184430 (owner 2026-11-20, #4820), the buyer-naming notice verbatim.
-    expect(defs.get("declutter_request_bundle")?.file).toMatch(/20261120184430_declutter_no_id_no_setup_fee\.sql$/);
+    // Restated by Q4-53 (DEC-091): one notice_ref line so the seller's notice retires when the ask closes; the words verbatim.
+    expect(defs.get("declutter_request_bundle")?.file).toMatch(/20261209210000_q4_53_declutter_offers_bundles_recheck\.sql$/);
     // Fix queue 1203 Q1-05 (DEC-124) restated it with the buyer price.
     // Fix queue 1203 Q4-10 (DEC-127) restated it verbatim, adding only the test-vs-real refusal.
-    expect(defs.get("declutter_take_item")?.file).toMatch(/20261208001000_declutter_test_accounts_off_real_items\.sql$/);
+    // Fix queue 1203 Q4-53 (DEC-085) restated it verbatim, adding only close_reason = 'hold' on the offers a hold closes.
+    expect(defs.get("declutter_take_item")?.file).toMatch(/20261209210000_q4_53_declutter_offers_bundles_recheck\.sql$/);
     // Restated with the block/ban rule (20261112010100).
     expect(defs.get("declutter_deadline_sweep")?.file).toMatch(/20261112010100_declutter_names_hidden_across_block_or_ban\.sql$/);
   });

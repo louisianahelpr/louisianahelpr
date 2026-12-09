@@ -8,10 +8,10 @@
  * Behaviour (red/green, 3x replay): src/test/pglite/declutterLivePhotos.pglite.mjs
  * (28 PASS after; NEW_MIGRATION=skip 15 FAIL, measured 2026-10-30).
  *
- * @mutate supabase/migrations/20261103055505_declutter_shops_homes_messages_not_found_is_404.sql |   IF v_item.status <> 'draft' AND NOT v_listed THEN\n    RAISE EXCEPTION 'item_not_editable' |   IF v_item.status <> 'draft' THEN\n    RAISE EXCEPTION 'item_not_editable'
- * @mutate supabase/migrations/20261103055505_declutter_shops_homes_messages_not_found_is_404.sql |  WHERE pv.item_id = p_item_id AND pv.ai_checked_at IS NULL AND pv.ai_flag_reason IS NULL)); |  WHERE pv.item_id = p_item_id AND pv.ai_checked_at IS NULL));
- * @mutate supabase/migrations/20261103162420_q2390_handover_paid_refund_shop_cancel_photo_no_show_decline_not_found_is_404.sql |   IF v_listed AND (SELECT count(*) FROM public.declutter_item_photos ph WHERE ph.item_id = v_item.id) <= 1 THEN | IF false THEN
- * @mutate supabase/migrations/20261103055505_declutter_shops_homes_messages_not_found_is_404.sql |        SET status = 'pending_review', submitted_at = now(), updated_at = now()\n     WHERE id = p_item_id; |        SET updated_at = now()\n     WHERE id = p_item_id;
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   IF v_item.status <> 'draft' AND NOT v_listed THEN\n    RAISE EXCEPTION 'item_not_editable' |   IF v_item.status <> 'draft' THEN\n    RAISE EXCEPTION 'item_not_editable'
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |  WHERE pv.item_id = p_item_id AND pv.ai_checked_at IS NULL AND pv.ai_flag_reason IS NULL)); |  WHERE pv.item_id = p_item_id AND pv.ai_checked_at IS NULL));
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   IF v_listed AND (SELECT count(*) FROM public.declutter_item_photos ph WHERE ph.item_id = v_item.id) <= 1 THEN | IF false THEN
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |        SET status = 'pending_review', submitted_at = now(), updated_at = now()\n     WHERE id = p_item_id; |        SET updated_at = now()\n     WHERE id = p_item_id;
  */
 import { describe, expect, it } from "vitest";
 import { blankSqlComments } from "./helpers/blankNonCode";
@@ -48,7 +48,8 @@ describe("DC-8: a live listing's photos can be changed, under the big-edit rule"
   it("a change on a live listing sends it to the re-check and tells buyers with open offers; offers stay open", () => {
     for (const f of ["declutter_add_item_photo", "declutter_remove_item_photo"]) {
       const body = sql(f);
-      expect(body, f).toMatch(/IF v_item\.status = 'live' THEN FOR r IN SELECT DISTINCT o\.buyer_id FROM public\.declutter_offers o WHERE o\.item_id = (p_item_id|v_item\.id) AND o\.status = 'open'/);
+      // 20261209210000 (Q4-53 DEC-093): one notice per buyer, opening their offer in Buying.
+      expect(body, f).toMatch(/IF v_item\.status = 'live' THEN .*FOR r IN SELECT DISTINCT ON \(o\.buyer_id\) o\.id, o\.buyer_id FROM public\.declutter_offers o WHERE o\.item_id = (p_item_id|v_item\.id) AND o\.status = 'open'/);
       expect(body, f).toContain("'Listing updated', format('The seller updated \"%s\". Check it before your offer is answered.', v_item.title)");
       expect(body, f).toMatch(/SET status = 'pending_review', submitted_at = now\(\), updated_at = now\(\) WHERE id = (p_item_id|v_item\.id);/);
       expect(body, f).not.toContain("SET status = 'voided'");

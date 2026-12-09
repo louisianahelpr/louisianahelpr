@@ -159,7 +159,8 @@ describe("Declutter Add a Helpr", () => {
     expect(row).toBeDefined();
     expect(row).toMatch(/^ {2}\('declutter_link_setup_job', +'action', +'VOLATILE: /);
     expect(row, "no category gate (silent-failure review #1)").toContain("(any category)");
-    expect(row).toContain("not-yet-paid");
+    // DEC-539 (Q4-49): the PaymentSuccess retry may also link a job paid in the last 2 hours.
+    expect(row).toContain("own open job that is not paid yet or was paid in the last 2 hours");
     expect(row).toContain("20261017073146");
     // The NULL behaviour it states is measured by H18 of the PGlite proof.
     expect(row).toContain("a NULL job matches no job and raises not your open job, a NULL order matches no order and answers FALSE");

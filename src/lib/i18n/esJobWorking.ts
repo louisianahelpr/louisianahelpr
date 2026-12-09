@@ -319,4 +319,5 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.page.tipOptional": "Propina (opcional)",
   "jw.page.tipGoesTo": "La propina es opcional. Toda la propina es para {name}.",
   "jw.page.approxArea": "Zona aproximada",
+  "jw.page.tipFor": "Dar propina a {name} (opcional)",
 };

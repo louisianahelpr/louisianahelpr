@@ -14,6 +14,10 @@ import { askForFixPath, DoneCardGuaranteeLine, useDoneCardGuarantee } from "./Do
 import { wordInLang } from "@/lib/i18n/inLang";
 import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
 
+/** wordInLang fills no {name} in the English it falls back to, so the name goes in here, once, in either language. */
+const withName = (line: string, name: string) => line.replace("{name}", name);
+const tipForLabel = (name: string) => withName(wordInLang("jw.page.tipFor", "Add a tip for {name} (optional)"), name);
+
 /**
  * POSTER STEP 4 — done.
  *
@@ -152,7 +156,8 @@ export function CompletedStep({
             ) : null}
             {offerTip ? (
               // V-140 (fix queue 1203): on a paid, finished job a bare "Tip" read as money still owed; it says optional.
-              <JobStepPrimaryButton icon={DollarSign} label={wordInLang("jw.page.tipOptional", "Tip (optional)")} ariaLabel={`Tip ${helperName}`} onClick={() => onTip(job.id, helperName)} />
+              // V-139: alone on the job page it names who gets it ("Add a tip for Hallie (optional)").
+              <JobStepPrimaryButton icon={DollarSign} label={wordInLang("jw.page.tipOptional", "Tip (optional)")} aloneLabel={tipForLabel(helperName)} ariaLabel={`Tip ${helperName}`} onClick={() => onTip(job.id, helperName)} />
             ) : null}
           </>
         ) : undefined
@@ -161,7 +166,7 @@ export function CompletedStep({
         <p className="text-ds-13 text-muted-foreground" data-testid="tips-not-ready">{tipsNotReadyLine(helperName, waitsOnId)}</p>
       ) : offerTip ? (
         // V-139 (fix queue 1203): say the tip is a choice and who gets it (the whole tip; card processing is on top).
-        <p className="text-ds-13 text-muted-foreground" data-tip-goes-to="">{wordInLang("jw.page.tipGoesTo", "Tips are up to you. The whole tip goes to {name}.", { name: helperName }).replace("{name}", helperName)}</p>
+        <p className="text-ds-13 text-muted-foreground" data-tip-goes-to="">{withName(wordInLang("jw.page.tipGoesTo", "Tips are up to you. The whole tip goes to {name}."), helperName)}</p>
       ) : crewTips.length > 0 ? (
         <ul className="space-y-1.5" aria-label="Tip your crew" data-crew-tips>
           {crewTips.map((m) => (

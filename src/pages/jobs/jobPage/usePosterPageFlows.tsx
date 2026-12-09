@@ -62,6 +62,8 @@ export interface PosterPageFlows {
   loneSos: boolean;
   /** The page's lead slot, where the card's first primary is drawn. */
   setLeadHost: (el: HTMLElement | null) => void;
+  /** V-139: the row says whether the card's lead stands alone (no button beside it). */
+  setLeadAlone: (alone: boolean) => void;
   /** Above the row: where the card's `ask` is drawn (a crew's per-member Tip rows; why a Tip can't be sent yet). */
   setAskHost: (el: HTMLElement | null) => void;
   /** The page's second-button slot, where a lone card action is drawn. */
@@ -155,7 +157,9 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
   const [loneSos, setLoneSos] = useState(false);
   const [leadHost, setLeadHost] = useState<HTMLElement | null>(null);
   const [askHost, setAskHost] = useState<HTMLElement | null>(null);
-  const menu = useMemo(() => ({ secondHost, listHost, leadHost, askHost, setCount: setMoreCount, setLeadCount, setLoneSos }), [secondHost, listHost, leadHost, askHost]);
+  // V-139: the page's row says when the card's lead stands alone (JobPageActionRow), so it wears its full words.
+  const [leadAlone, setLeadAlone] = useState(false);
+  const menu = useMemo(() => ({ secondHost, listHost, leadHost, askHost, leadAlone, setCount: setMoreCount, setLeadCount, setLoneSos }), [secondHost, listHost, leadHost, askHost, leadAlone]);
 
   const handlers = createLifecycleHandlers({
     user,
@@ -181,7 +185,7 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
   });
 
   if (!enabled || !job) {
-    return { ready: false, completing: false, approve: () => {}, finish: () => {}, noShow: () => {}, notRight: () => {}, cancel: () => {}, edit: () => {}, boost: () => {}, canBoost: false, moreCount: 0, leadCount: 0, loneSos: false, setLeadHost: () => {}, setAskHost: () => {}, setSecondHost: () => {}, setListHost: () => {}, crewNobodyLeft: false, panel: null, dialogs: null };
+    return { ready: false, completing: false, approve: () => {}, finish: () => {}, noShow: () => {}, notRight: () => {}, cancel: () => {}, edit: () => {}, boost: () => {}, canBoost: false, moreCount: 0, leadCount: 0, loneSos: false, setLeadHost: () => {}, setLeadAlone: () => {}, setAskHost: () => {}, setSecondHost: () => {}, setListHost: () => {}, crewNobodyLeft: false, panel: null, dialogs: null };
   }
 
   // Its own Suspense: the card's steps lazy-load dialogs (the refund ask), and a suspend with no boundary of its own
@@ -281,6 +285,7 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
     leadCount,
     loneSos,
     setLeadHost,
+    setLeadAlone,
     setAskHost,
     setSecondHost,
     setListHost,

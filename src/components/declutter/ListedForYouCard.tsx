@@ -16,7 +16,9 @@ import { photoPublicUrl, requestAiCheckWithRetry } from "@/lib/declutter/api";
 import { squarePhotoUrl } from "@/lib/declutter/photoSizes";
 import { approveListedForMe, declineListedForMe, editListedForMe, fetchListedForMe, LISTED_FOR_ME_KEY, type ApprovalResult, type ListedForMe } from "@/lib/declutter/listForSeller";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
-import { CATEGORY_LABEL, CONDITION_LABEL, TaxStatementsCheck } from "./declutterUi";
+import { CATEGORY_LABEL, CONDITION_LABEL } from "./declutterUi";
+import { ApprovalStatements, focusApprovalStatements } from "./ApprovalStatements";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
@@ -59,7 +61,10 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
   const [ticked, setTicked] = useState(false);
   // DEC-519: every reason a listing stayed waiting, on its own row (was: only the first, as a toast).
   const [why, setWhy] = useState<Record<string, string>>({});
-  const { data: rows = [] } = useQuery({ queryKey: KEY, queryFn: fetchListedForMe });
+  // FTU-1183: Approve stays tappable; tapped before the box is ticked, it says so and shows the box.
+  const [need, setNeed] = useState(false);
+  const listed = useQuery({ queryKey: KEY, queryFn: fetchListedForMe });
+  const rows = listed.data ?? [];
   const times = useApprovePickupTimes(userId);
 
   const approve = useMutation({
@@ -97,21 +102,29 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
     onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? "We couldn't remove that. Try again."),
   });
 
+  // DEC-537: a failed read used to hide the card, though the seller was just told listings wait for her OK.
+  if (listed.isError) return <ErrorState variant="inline" title={t("lfs.ap.loadFailed")} onRetry={() => void listed.refetch()} />;
   if (rows.length === 0) return null;
   const who = rows[0].helpr_first_name || "Your Helpr";
   const busy = approve.isPending || decline.isPending || edit.isPending;
-  const canApprove = ticked && times.ready && !times.problem;
+  const canApprove = times.ready && !times.problem;
+  const tryApprove = (ids: string[]) => {
+    if (!ticked) { setNeed(true); focusApprovalStatements("listed-for-you-tax"); return; }
+    approve.mutate(ids);
+  };
 
   return (
     <section aria-labelledby="listed-for-you-title" data-listed-for-you="" className="rounded-[20px] border border-border bg-card p-4">
-      <h2 id="listed-for-you-title" className="text-base font-semibold">Waiting for your approval</h2>
+      <h2 id="listed-for-you-title" className="text-base font-semibold">{t("lfs.ap.title")}</h2>
       <p className="mt-1 text-ds-13 text-muted-foreground">
         {who} wrote {rows.length === 1 ? "this listing" : `these ${rows.length} listings`} for you. Nothing goes on sale until you approve it.
       </p>
+      {/* DEC-537 / FTU-1183: the seller's statements come first, above the rows, not under every one of them. */}
+      <ApprovalStatements id="listed-for-you-tax" checked={ticked} onChange={setTicked} need={need} free={rows.every((r) => r.price_cents === 0)} />
       <ul className="mt-3 divide-y divide-border">
         {rows.map((r) => (
           <li key={r.item_id} className="py-3" data-listed-row={r.item_id}>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
               {/* DEC-522: the cover photo and what the Helpr wrote, and a way to open it, before it goes up under her name. */}
               <Link to={`/declutter/item/${r.item_id}?preview=buyer`} className="flex min-w-[12rem] flex-1 items-start gap-3 rounded-xl" data-listed-open="">
                 <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-photo-empty" aria-hidden>
@@ -137,7 +150,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
                 onClick={() => edit.mutate(r.item_id)} data-listed-edit="">
                 {t("lfs.ap.edit")}
               </Button>
-              <Button className="rounded-full" disabled={busy || !canApprove} onClick={() => approve.mutate([r.item_id])}>
+              <Button className="rounded-full" disabled={busy || !canApprove} onClick={() => tryApprove([r.item_id])}>
                 Approve
               </Button>
             </div>
@@ -146,11 +159,8 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
         ))}
       </ul>
       <ApprovePickupTimesRow p={times} id="listed-for-you" />
-      <div className="mt-3 rounded-2xl bg-muted/50 p-3">
-        <TaxStatementsCheck id="listed-for-you-tax" checked={ticked} onChange={setTicked} />
-      </div>
       {rows.length > 1 && (
-        <Button className="mt-3 w-full rounded-full" disabled={busy || !canApprove} onClick={() => approve.mutate(rows.map((r) => r.item_id))}>
+        <Button className="mt-3 w-full rounded-full" disabled={busy || !canApprove} onClick={() => tryApprove(rows.map((r) => r.item_id))}>
           Approve all {rows.length}
         </Button>
       )}

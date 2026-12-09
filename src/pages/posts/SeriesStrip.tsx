@@ -138,10 +138,25 @@ export function SeriesStrip({
     .find((fundsOn) => fundsOn > today) ?? null;
   const dayList = recurrenceDays!.map((d) => WEEKDAY_LABELS[d]).join(", ");
 
-  // ONE line (owner, 2026-08-24: "kind of busy, make less hectic" — the
-  // first cut was a three-line box on a card that already stacks countdown,
-  // tracker and confirmation strips). The cancel-scope warning moved to the
-  // Cancel dialog, which is the only moment it matters.
+  // Two short lines, no truncate (JOB-522 / FTU-0397). The first cut was a three-line box (owner, 2026-08-24: "kind
+  // of busy, make less hectic"), then ONE truncated line; at 375 that cut off the charge date, the one money fact on
+  // the card, and "next funds" read as back-office words. Line 1 is the shape and progress; line 2 is what comes
+  // next, in the card's own word "charge", with End series right-aligned on it. The cancel-scope warning stays in
+  // the Cancel dialog, the only moment it matters.
+  const nextLine = seriesEndedOn
+    ? wordInLang("jw.seriesEnded", "Ended. No new visits")
+    : next
+    ? seriesHelperCommitted
+      ? nextFundDate
+        ? paidByHand
+          ? wordInLang("jw.seriesNeedsOkLine", `Next visit needs your OK ${formatJobDate(nextFundDate)}`, { date: formatJobDate(nextFundDate) })
+          : wordInLang("jw.seriesNextChargeFor", `Next charge ${formatJobDate(nextFundDate)} (for the ${formatJobDate(shiftYmd(nextFundDate, FUND_LEAD_DAYS))} visit)`,
+              { date: formatJobDate(nextFundDate), visit: formatJobDate(shiftYmd(nextFundDate, FUND_LEAD_DAYS)) })
+        : // Every remaining visit is already inside the funding window, so there is no future charge to name. Fall
+          // back to the fact that IS still ahead of the poster: the visit itself.
+          wordInLang("jw.seriesNextVisit", `Next visit ${formatJobDate(next)}`, { date: formatJobDate(next) })
+      : wordInLang("jw.seriesPaused", "Paused until a Helpr is hired")
+    : wordInLang("jw.seriesNoMoreVisits", "No more visits");
   return (
     <div
       className="mx-4 mb-2 px-3 py-1.5 rounded-ds-md"
@@ -149,27 +164,16 @@ export function SeriesStrip({
         background: "hsl(var(--bark) / 0.06)",
         border: "0.5px solid hsl(var(--bark) / 0.18)",
       }}
+      data-series-strip
     >
-      <p className="flex items-center gap-1.5 text-ds-11 min-w-0" style={{ color: "hsl(var(--bark))" }}>
-        <RefreshCw className="w-3 h-3 shrink-0" aria-hidden />
-        <span className="truncate">
-          <span className="font-semibold">{dayList} × {recurrenceWeeks} wk{recurrenceWeeks === 1 ? "" : "s"}</span>
-          {" · "}{seriesProgress(doneCount ?? 0, total)}
-          {seriesEndedOn
-            ? " · ended, no new visits"
-            : next
-            ? seriesHelperCommitted
-              ? nextFundDate
-                ? paidByHand
-                  ? ` · ${wordInLang("jw.seriesNeedsOk", `next visit needs your OK ${formatJobDate(nextFundDate)}`, { date: formatJobDate(nextFundDate) })}`
-                  : ` · next funds ${formatJobDate(nextFundDate)}`
-                : // Every remaining visit is already inside the funding window,
-                  // so there is no future charge to name. Fall back to the fact
-                  // that IS still ahead of the poster: the visit itself.
-                  ` · next visit ${formatJobDate(next)}`
-              : " · paused until a Helpr books"
-            : " · complete"}
+      <p className="flex items-start gap-1.5 text-ds-11 min-w-0" style={{ color: "hsl(var(--bark))" }}>
+        <RefreshCw className="w-3 h-3 shrink-0 mt-0.5" aria-hidden />
+        <span className="font-semibold min-w-0 break-words">
+          {dayList} · {recurrenceWeeks} week{recurrenceWeeks === 1 ? "" : "s"} · {seriesProgress(doneCount ?? 0, total)}
         </span>
+      </p>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-ds-11 min-w-0 pl-[18px]" style={{ color: "hsl(var(--bark))" }}>
+        <span className="min-w-0 break-words" data-series-next>{nextLine}</span>
         {canEnd && !seriesEndedOn && next && (
           <span className="ml-auto shrink-0">
             <EndSeriesControl jobId={jobId} jobTitle={jobTitle} userId={userId} />

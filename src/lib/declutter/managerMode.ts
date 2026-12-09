@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useFeature } from "@/hooks/useFeature";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { unwrap } from "@/lib/supabaseResult";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 /**
  * Q178 (land #5157): api.ts's rpcData, loaded only when an RPC refuses. You › Money reaches this module for the sale
@@ -180,7 +181,7 @@ export async function manageForSeller(sellerId: string, action: ManageAction, ar
  */
 async function fetchOrderTalkHelper(orderId: string): Promise<string | null> {
   const res = await supabase.rpc("declutter_order_talk_helper", { p_order_id: orderId });
-  if (res.error?.code === "PGRST202") return null;
+  if (isMissingRpcNamed(res.error, "declutter_order_talk_helper")) return null;
   return unwrap(res) ?? null;
 }
 

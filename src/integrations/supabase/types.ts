@@ -585,6 +585,7 @@ export type Database = {
       }
       category_suggestions: {
         Row: {
+          added_at: string | null
           admin_note: string | null
           created_at: string
           id: string
@@ -597,6 +598,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          added_at?: string | null
           admin_note?: string | null
           created_at?: string
           id?: string
@@ -609,6 +611,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          added_at?: string | null
           admin_note?: string | null
           created_at?: string
           id?: string
@@ -5684,7 +5687,9 @@ export type Database = {
           parish: string | null
           payment_status: string
           recipient_email: string | null
+          recipient_email_typed: boolean
           recipient_id: string | null
+          recipient_label: string | null
           redeemed_at: string | null
           restored_from_job_id: string | null
           split_for_job_id: string | null
@@ -5714,7 +5719,9 @@ export type Database = {
           parish?: string | null
           payment_status?: string
           recipient_email?: string | null
+          recipient_email_typed?: boolean
           recipient_id?: string | null
+          recipient_label?: string | null
           redeemed_at?: string | null
           restored_from_job_id?: string | null
           split_for_job_id?: string | null
@@ -5744,7 +5751,9 @@ export type Database = {
           parish?: string | null
           payment_status?: string
           recipient_email?: string | null
+          recipient_email_typed?: boolean
           recipient_id?: string | null
+          recipient_label?: string | null
           redeemed_at?: string | null
           restored_from_job_id?: string | null
           split_for_job_id?: string | null
@@ -17808,6 +17817,10 @@ export type Database = {
           suggestion: string
         }[]
       }
+      admin_mark_category_suggestion_added: {
+        Args: { p_id: string }
+        Returns: number
+      }
       admin_list_feature_switches: {
         Args: never
         Returns: {
@@ -18563,6 +18576,10 @@ export type Database = {
       declutter_add_item_photo: {
         Args: { p_item_id: string; p_storage_path: string }
         Returns: string
+      }
+      declutter_add_item_photos: {
+        Args: { p_item_id: string; p_paths: string[] }
+        Returns: string[]
       }
       declutter_add_wanted_photo: {
         Args: { p_storage_path: string; p_wanted_id: string }
@@ -19454,6 +19471,10 @@ export type Database = {
       declutter_has_agreed_sales: { Args: never; Returns: boolean }
       declutter_haul_job_hold: { Args: { p_job_id: string }; Returns: string }
       declutter_i_reviewed: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
+      declutter_both_reviewed: {
         Args: { p_order_id: string }
         Returns: boolean
       }
@@ -20787,6 +20808,7 @@ export type Database = {
         Args: { p_anchor: string; p_job_id: string; p_reason: string }
         Returns: boolean
       }
+      get_my_sent_gift_cards: { Args: never; Returns: Json }
       get_my_activity_cores: {
         Args: {
           p_application_columns: string[]
@@ -22829,6 +22851,10 @@ export type Database = {
         Returns: undefined
       }
       refund_request_dollars: { Args: { p_cents: number }; Returns: string }
+      refund_request_helpr_can_receive: {
+        Args: { p_job_id: string }
+        Returns: boolean
+      }
       refund_request_is_live: {
         Args: { p_dispute_id: string; p_status: string }
         Returns: boolean
@@ -23741,6 +23767,8 @@ export type Database = {
         Returns: {
           avatar_url: string
           full_name: string
+          location: string
+          member_since: string
           user_id: string
         }[]
       }
@@ -24366,6 +24394,7 @@ export type Database = {
           is_seed: boolean
           item_id: string
           kind: string
+          option_names: string[]
           owner_id: string
           owner_last_rejected_at: string
           owner_last_rejection_note: string
@@ -24377,6 +24406,7 @@ export type Database = {
           subtype: string
           text_flag_reason: string
           title: string
+          variants: Json
         }[]
       }
       shops_submit_permit: {

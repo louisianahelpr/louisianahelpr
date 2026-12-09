@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261203231300_giveaway_reminder_title_todays_giveaway.sql |    SET title = 'Today''s giveaway', |    SET title = 'Louisiana Helpr',
  * FTU-1574's data change in real Postgres: src/test/pglite/giveawayReminders.pglite.mjs (ALL PASS applied 3x;
  * TITLE_MIGRATION=skip FAILs "every reminder's title is \"Today's giveaway\"").
- * @mutate src/components/declutter/BuyerCheckWindow.tsx | <div className="space-y-2 border-t border-border pt-3" data-check-window=""> | <div className="space-y-2 rounded-xl border border-border p-3" data-check-window="">
+ * @mutate src/components/declutter/BuyerCheckWindow.tsx | <div ref={box} className="space-y-2 border-t border-border pt-3" data-check-window=""> | <div ref={box} className="space-y-2 rounded-xl border border-border p-3" data-check-window="">
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";

@@ -15,11 +15,12 @@ import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { withInbox } from "@/components/inbox/withInbox";
 import { archiveConversation } from "@/lib/archivedConversations";
 import { useDeleteForMe } from "./useDeleteForMe";
-
+import { ChatOpeningPane } from "@/components/messages/chatView/ChatOpeningPane";
 import type { Conversation } from "@/components/messages/types";
 import { ChatView } from "@/components/messages/ChatView";
 import { ConversationList } from "@/components/messages/ConversationList";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 import {
   MESSAGES_LIST_PATH,
@@ -433,7 +434,7 @@ const Messages = () => {
       allConversations={inbox.allConversations}
       sectionTabs={inbox.strip}
       sectionEmpty={inbox.sectionEmpty}
-      mainEmptyBody={inbox.mainEmptyBody} orderTalks={inbox.orderTalks} inboxLead={inbox.inboxLead}
+      mainEmptyBody={inbox.mainEmptyBody} browseDeclutter={inbox.browseDeclutter} orderTalks={inbox.orderTalks} inboxLead={inbox.inboxLead}
       archivedView={inbox.archivedView} onArchivedViewChange={(on) => inbox.setSection(on ? "archived" : "all")} onDeleteForMe={requestDeleteForMe}
       loading={loading}
       loadError={loadError}
@@ -484,7 +485,7 @@ const Messages = () => {
       jobSystemEvents={jobSystemEvents}
       embedded={twoPane}
     />
-  ) : null;
+  ) : deepLinkJobId && deepLinkUserId && !deepLinkSettled && !loadError ? <ChatOpeningPane embedded={twoPane} /> : null; // FTU-0456: never the empty inbox while a tapped thread opens
 
   return (
     <>
@@ -498,10 +499,10 @@ const Messages = () => {
           to the list. The list pane is 360px; the open deal room takes the rest. */}
       {twoPane ? (
         <MessagesTwoPane list={listEl} chat={chatEl} hasConversations={conversations.length > 0} empty={!loading && !loadError && allConversations?.length === 0} />
-      ) : !activeConvo ? (
-        <SectionBoundary label="conversations" alone>{listEl}</SectionBoundary>
+      ) : !chatEl ? (
+        <SectionBoundary label={wordInLang("sys.sect.conversations", "conversations")} alone>{listEl}</SectionBoundary>
       ) : (
-        <SectionBoundary label="this conversation" alone>{chatEl}</SectionBoundary>
+        <SectionBoundary label={wordInLang("sys.sect.thisConversation", "this conversation")} alone>{chatEl}</SectionBoundary>
       )}
 
       {reportTarget && (

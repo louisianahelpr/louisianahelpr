@@ -11,7 +11,7 @@
  */
 // @mutate src/components/SosShareButton.tsx | href="tel:911" | href="#"
 // @mutate src/components/SosShareButton.tsx | It does not alert us or emergency services. | Help is on the way.
-// @mutate src/components/SosShareButton.tsx | title="Talk to Helpr" | title="Talk to Helpr Safety"
+// @mutate src/components/SosShareButton.tsx | "Talk to Louisiana Helpr support" | "Talk to Helpr Safety"
 import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";

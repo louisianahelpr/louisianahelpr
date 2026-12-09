@@ -15,7 +15,7 @@ export default function LegalFullText({ doc }: { doc: LegalFullTextDoc }) {
   const { path, title, back } = LEGAL_FULL_TEXT_DOCS[doc];
   usePageMeta(PUBLIC_PAGE_META[path]);
   return (
-    <PublicHeaderPage phoneAppChrome title={title} backTo={back} bottomPaddingClassName="pb-8">
+    <PublicHeaderPage phoneAppChrome guestJoin title={title} backTo={back} bottomPaddingClassName="pb-8">
       <LegalFullTextBody doc={doc} />
     </PublicHeaderPage>
   );

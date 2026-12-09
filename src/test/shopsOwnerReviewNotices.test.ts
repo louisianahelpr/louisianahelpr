@@ -4,10 +4,10 @@
  * definitions; behaviour on a real database is src/test/pglite/shopsOwnerReviewNotices.pglite.mjs (3x; skip red;
  * 11 planted defects each RED).
  *
- * @mutate supabase/migrations/20261203210504_shops_admin_review_words.sql | (i.is_seed OR s.is_seed OR public.is_test_subject(i.owner_id)) | (i.is_seed OR s.is_seed)
+ * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql | (i.is_seed OR s.is_seed OR public.is_test_subject(i.owner_id)) | (i.is_seed OR s.is_seed)
  * @mutate supabase/migrations/20261112194629_shops_owner_review_notices.sql | PERFORM public.declutter_notify(v_owner, 'info', 'Your item is live', | PERFORM public.declutter_notify(v_owner, 'info', 'Approved',
  * @mutate supabase/migrations/20261112194629_shops_owner_review_notices.sql | PERFORM public.declutter_notify(v_owner, 'warning', 'Your item wasn''t approved', | PERFORM public.declutter_notify(v_owner, 'warning', 'Rejected',
- * @mutate supabase/migrations/20261112194629_shops_owner_review_notices.sql |   IF NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id)) THEN |   IF true THEN
+ * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |   IF NOT (o.is_seed OR public.is_test_subject(o.buyer_id) OR public.is_test_subject(o.seller_id)) THEN\n    FOR a IN SELECT DISTINCT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP\n      PERFORM public.declutter_notify(a.user_id, 'warning', 'Shops pickup problem reported', |   IF true THEN\n    FOR a IN SELECT DISTINCT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP\n      PERFORM public.declutter_notify(a.user_id, 'warning', 'Shops pickup problem reported',
  * @mutate src/components/admin/settings/ShopItemsReviewCard.tsx |   return withoutTestRows(await fetchPendingShopItems()); |   return fetchPendingShopItems();
  */
 import { describe, expect, it } from "vitest";
@@ -23,7 +23,8 @@ describe("S007 / S008 / S048: Shops owner-side review and alerts", () => {
   it("S007: the pending-items queue says which rows are test, and the owner's card drops them", () => {
     const q = flat("shops_admin_pending_items");
     expect(q.length).toBeGreaterThan(800);
-    expect(q).toContain("owner_last_rejection_note text, is_seed boolean, hold_reason text)");
+    // Q4-20 (SHO-117, 20261208005306) added option_names and variants after hold_reason.
+    expect(q).toContain("owner_last_rejection_note text, is_seed boolean, hold_reason text, option_names text[], variants jsonb)");
     expect(q).toContain("(i.is_seed OR s.is_seed OR public.is_test_subject(i.owner_id))");
     const card = readFileSync(resolve(__dirname, "../components/admin/settings/ShopItemsReviewCard.tsx"), "utf8");
     expect(card).toContain("return withoutTestRows(await fetchPendingShopItems());");

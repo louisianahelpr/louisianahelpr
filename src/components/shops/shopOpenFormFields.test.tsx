@@ -3,7 +3,7 @@
  *  F2  a problem shows in red under its own field (role=alert, aria-invalid), the page goes to the first one, stale
  *      toasts are cleared, and nothing is saved; a server refusal lands under its field too, never as a toast.
  *  F6  a new shop starts open Monday to Friday 9 to 5, and its parish is picked from the town typed (the full list is
- *      behind "Add other parishes"); the optional business number waits behind "Have a Louisiana business number?".
+ *      behind "Add other parishes"); the optional business number waits behind "Add your Louisiana business number (optional)" (Q3-26 V-469).
  *  F7  the common categories are one tap; "More" opens the full list.
  *  F8  the town placeholder reads "e.g. Broussard".
  *
@@ -123,7 +123,7 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
     renderForm();
     await screen.findByRole("button", { name: "Open my shop" });
     expect(screen.queryByLabelText(/Secretary of State number/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Have a Louisiana business number?" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add your Louisiana business number (optional)" }));
     expect(screen.getByLabelText(/Secretary of State number/)).toBeTruthy();
   });
 

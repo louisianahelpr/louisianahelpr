@@ -49,18 +49,19 @@ import {
 import { SellerSideFields, SellerSideShown } from "./DeclutterRefundSellerSide";
 import { decidesBy } from "@/lib/declutter/decideBy";
 import { Textarea } from "@/components/ui/textarea";
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
+import "@/lib/i18n/enDeclRefund";
+import type { MsgKey } from "@/lib/i18n/en";
+import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 /** Audit 1028 part 2, D2-15: the amount is a few digits; a full-width box read as a text field. */
 const amountInput = `${input} max-w-[12rem]`;
 
-const REFUND_REASON_WORDS: Record<RefundReason, string> = {
-  not_as_described: "Not as described",
-  damaged: "Damaged",
-  not_received: "Never got it",
-};
+// DEC-230: every word on this panel is in enDeclRefund.ts (drf.*), with its Spanish twin.
+const REFUND_REASONS: readonly RefundReason[] = ["not_as_described", "damaged", "not_received"];
+const reasonWords = (r: RefundReason) => t(`drf.reason.${r}` as MsgKey);
 
 /**
  * Deep audit 2026-10-28 B-5 (#5): a "full refund" of $33.01 on a $34.30 payment, never explained. The server's full
@@ -68,13 +69,12 @@ const REFUND_REASON_WORDS: Record<RefundReason, string> = {
  * it), and less a delivery a Helpr already made. Members never see a fee name or number (owner 2026-10-25), so the
  * gap is said in plain words, with no figure, wherever the full-refund amount is shown to the buyer.
  */
-const FULL_REFUND_WHY = "That's all you paid, less the small part the card network kept for the payment, which it doesn't give back.";
+
 /**
  * AUD31-37: on a Helpr-delivery order the delivery a Helpr made stays paid, so the full refund is not "all you paid":
  * it is what was paid for the item. Said the same way, still with no fee name or figure.
  */
-const FULL_REFUND_WHY_ITEM = "That's what you paid for the item, less the small part the card network kept for the payment, which it doesn't give back.";
-const fullRefundWhy = (deliveryKeptCents: number) => (deliveryKeptCents > 0 ? FULL_REFUND_WHY_ITEM : FULL_REFUND_WHY);
+const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "drf.fullWhyItem" : "drf.fullWhy");
 // Audit 11-10 F367/F381/F395: every refund deadline with its date ("Sat, Nov 14, 12:31 PM", Central), never "Sat 12:31 PM".
 const at = orderWhen;
 
@@ -85,10 +85,11 @@ export function DeclutterRefundPanel({ orderId, who, problemForm }: {
   /** "Report a problem", shown to the buyer after the seller says no. */
   problemForm: ReactNode;
 }) {
+  useLanguage(); // DEC-230: redraws in the member's language
   const view = useQuery({ queryKey: ["declutter", "refund-request", orderId], queryFn: () => fetchRefundRequestView(orderId) });
   if (view.isPending) return null;
   if (view.isError) {
-    return <ErrorState variant="inline" title="We couldn't load the refund details." body={declutterErrorMessage(view.error)} onRetry={() => void view.refetch()} />;
+    return <ErrorState variant="inline" title={t("drf.loadErr")} body={declutterErrorMessage(view.error)} onRetry={() => void view.refetch()} />;
   }
   const v = view.data;
   if (!v.handed_over) return null;
@@ -136,6 +137,11 @@ function DeclutterRefundSettled({ v }: { v: RefundRequestView }) {
 function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; who: string; problemForm: ReactNode }) {
   const refresh = useRefresh(v.order_id);
   const [open, setOpen] = useState(false);
+  // DEC-504 (Q4-34): the review sheet's "Ask for a refund" opens this ask and brings it into view.
+  useAskRefundListener(v.order_id, () => {
+    setOpen(true);
+    window.setTimeout(() => document.querySelector(`[data-refund-ask-for="${v.order_id}"]`)?.scrollIntoView({ block: "center" }), 50);
+  });
   // DEC-258 / FTU-1168: nothing is picked at the start (F387), so a rushed tap never sends the wrong reason.
   const [reason, setReason] = useState<RefundReason | null>(null);
   const [note, setNote] = useState("");
@@ -146,7 +152,7 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
   // seller_confirmed_at), so picked_up_at alone hid "Never got it" in exactly the case of a seller's false claim. It
   // counts as the buyer's only when the seller did not confirm it.
   const buyerHasIt = handover.data?.confirmed_by === "buyer" || (!!handover.data?.picked_up_at && !handover.data?.seller_confirmed_at);
-  const reasons = (Object.keys(REFUND_REASON_WORDS) as RefundReason[]).filter((k) => !(buyerHasIt && k === "not_received"));
+  const reasons = REFUND_REASONS.filter((k) => !(buyerHasIt && k === "not_received"));
   // D2-7: up to 3 photos, uploaded when the request is sent (only once the server takes them: REFUND_FORM_PHOTOS_READY).
   const [photos, setPhotos] = useState<File[]>([]);
   const ask = useMutation({
@@ -154,17 +160,17 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
       const paths = REFUND_FORM_PHOTOS_READY && photos.length ? await uploadProblemPhotos(v.order_id, photos) : [];
       return askRefund(v.order_id, picked, note.trim(), paths);
     },
-    onSuccess: () => { toast(`Sent. ${cap(who)} answers within 24 hours.`); setOpen(false); setNote(""); setPhotos([]); refresh(); },
+    onSuccess: () => { toast(t("drf.sentToast", { who: cap(who) })); setOpen(false); setNote(""); setPhotos([]); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const offer = useMutation({
     mutationFn: (accept: boolean) => answerRefundOffer(v.request?.id ?? "", accept),
-    onSuccess: (r) => { toast(r.result === "refunded" ? "Done. Your refund is on its way." : "Sent to Louisiana Helpr to decide."); refresh(); },
+    onSuccess: (r) => { toast(t(r.result === "refunded" ? "drf.offerDone" : "drf.offerToAdmin")); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const withdraw = useMutation({
     mutationFn: () => withdrawRefund(v.request?.id ?? ""),
-    onSuccess: () => { toast("Refund request taken back."); refresh(); },
+    onSuccess: () => { toast(t("drf.withdrawnToast")); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   // Audit 2026-10-30 DB-11: "Take it back" ended the request in one tap. It asks first, in Declutter's one confirm
@@ -179,22 +185,22 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
     if (!open) {
       return (
         <div className="space-y-1">
-          <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>Ask for a refund</Button>
-          {v.window_ends_at && <p className="text-ds-12 text-muted-foreground">Something wrong with it? You can ask until {at(v.window_ends_at)}.</p>}
+          <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>{t("drf.ask")}</Button>
+          {v.window_ends_at && <p className="text-ds-12 text-muted-foreground">{t("drf.askUntil", { when: at(v.window_ends_at) })}</p>}
         </div>
       );
     }
     const id = `dcl-refund-${v.order_id}`;
     return (
-      <fieldset className="space-y-2 rounded-xl border border-border p-3" data-refund-ask="">
-        <legend className="px-1 text-sm font-semibold">Ask for a refund</legend>
+      <fieldset className="space-y-2 rounded-xl border border-border p-3" data-refund-ask="" data-refund-ask-for={v.order_id}>
+        <legend className="px-1 text-sm font-semibold">{t("drf.ask")}</legend>
         {/* D2-15: the app's one "pick one reason" list, not browser radios. DEC-258: its question is on screen too
             (the list's own label is for screen readers only), as the problem form shows its own. */}
         <p className="text-xs font-medium" aria-hidden="true" data-refund-ask-question="">{t("drr.whatsWrong")}</p>
         <RadioCardList
-          label="What's wrong?"
+          label={t("drr.whatsWrong")}
           required
-          options={reasons.map((k) => ({ value: k, label: REFUND_REASON_WORDS[k] }))}
+          options={reasons.map((k) => ({ value: k, label: reasonWords(k) }))}
           value={reason ?? ""}
           onChange={(k, via) => { if (via === "click") hapticLight(); setReason(k as RefundReason); }}
         />
@@ -206,9 +212,9 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
         <div className="space-y-1 text-ds-13" data-refund-ask-facts="">
           <p>{t("drr.answerIn", { who: cap(who) })}</p>
           <p>
-          A full refund is {refundDollars(reason === "not_received" ? v.never_got_it_refund_cents ?? v.full_refund_cents : v.full_refund_cents)}
-          {v.delivery_kept_cents > 0 ? " (the delivery stays paid: the Helpr made the trip)" : ""}.{reason === "not_received" ? "" : <> <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "}
-          {reason === "not_received" ? `Since you never got it, there's nothing to give back: if ${who} agrees, it is sent right away.` : `For a full refund you give the item back first; it is sent once ${who} confirms they have it.`}
+          {t(v.delivery_kept_cents > 0 ? "drf.fullIsKept" : "drf.fullIs", { amount: refundDollars(reason === "not_received" ? v.never_got_it_refund_cents ?? v.full_refund_cents : v.full_refund_cents) })}
+          {reason === "not_received" ? "" : <> <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "}
+          {t(reason === "not_received" ? "drf.neverGotSent" : "drf.giveBackFirst", { who })}
           </p>
           <p>{t("drr.heldLine", { who: cap(who) })}</p>
         </div>
@@ -216,8 +222,8 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
         {!reason ? <p className="text-ds-12 text-muted-foreground" data-refund-ask-why="">{t("drr.pickReason")}</p>
           : !note.trim() ? <p className="text-ds-12 text-muted-foreground" data-refund-ask-why="">{t("drr.writeNote", { who })}</p> : null}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={ask.isPending} onClick={() => setOpen(false)}>Not now</Button>
-          <Button type="button" variant="primary" size="sm" disabled={ask.isPending || !reason || !note.trim()} onClick={() => { if (reason) ask.mutate(reason); }}>Send to the seller</Button>
+          <Button type="button" variant="outline" size="sm" disabled={ask.isPending} onClick={() => setOpen(false)}>{t("drf.notNow")}</Button>
+          <Button type="button" variant="primary" size="sm" disabled={ask.isPending || !reason || !note.trim()} onClick={() => { if (reason) ask.mutate(reason); }}>{t("drf.sendSeller")}</Button>
         </div>
       </fieldset>
     );
@@ -227,50 +233,50 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
       return (
         <div className="space-y-2">
           {/* A3-20: the shared next-step line, deadline after the dot; what happens after it stays in words. */}
-          <NextStep value={{ who: "them", text: `Waiting on ${who} to answer your refund request`, by: at(r.answer_by) }} />
-          <p className="text-ds-12 text-muted-foreground">If {who} doesn't answer by then, Louisiana Helpr decides.</p>
-          <Button type="button" variant="outline" size="sm" disabled={withdraw.isPending} onClick={() => setConfirmWithdraw(true)}>Cancel my refund request</Button>
+          <NextStep value={{ who: "them", text: t("drf.waitingAnswer", { who }), by: at(r.answer_by) }} />
+          <p className="text-ds-12 text-muted-foreground">{t("drf.noAnswerDecides", { who })}</p>
+          <Button type="button" variant="outline" size="sm" disabled={withdraw.isPending} onClick={() => setConfirmWithdraw(true)}>{t("drf.cancelReq")}</Button>
           <ConfirmSheet
             open={confirmWithdraw}
             pending={withdraw.isPending}
-            title="Take back your refund request?"
-            confirmLabel={withdraw.isPending ? "Taking it back…" : "Take it back"}
-            cancelLabel="Keep my request"
+            title={t("drf.withdrawTitle")}
+            confirmLabel={withdraw.isPending ? t("drf.takingBack") : t("drf.takeBack")}
+            cancelLabel={t("drf.keepReq")}
             onConfirm={() => withdraw.mutate(undefined, { onSettled: () => setConfirmWithdraw(false) })}
             onClose={() => setConfirmWithdraw(false)}
             testId="refund-withdraw"
           >
-            {`${cap(who)} is told, and is paid once the sale is final. You can't ask for a refund on this sale again.`}
+            {t("drf.withdrawBody", { who: cap(who) })}
           </ConfirmSheet>
         </div>
       );
     case "offered":
       return (
         <div className="space-y-2" data-refund-offer="">
-          <NextStep value={{ who: "you", text: "Take the offer or ask Louisiana Helpr to decide", by: r.offer_answer_by ? at(r.offer_answer_by) : null }} />
-          <p className="text-sm">{cap(who)} offered {refundDollars(r.offer_cents ?? 0)} back. You keep the item.</p>
+          <NextStep value={{ who: "you", text: t("drf.offerStep"), by: r.offer_answer_by ? at(r.offer_answer_by) : null }} />
+          <p className="text-sm">{t("drf.offered", { who: cap(who), amount: refundDollars(r.offer_cents ?? 0) })}</p>
           <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={offer.isPending} onClick={() => setAnswering("ask")}>Ask Louisiana Helpr to decide</Button>
+            <Button type="button" variant="outline" size="sm" disabled={offer.isPending} onClick={() => setAnswering("ask")}>{t("drf.askAdmin")}</Button>
             <Button type="button" variant="primary" size="sm" disabled={offer.isPending} onClick={() => setAnswering("take")}>
-              Take {refundDollars(r.offer_cents ?? 0)}
+              {t("drf.take", { amount: refundDollars(r.offer_cents ?? 0) })}
             </Button>
           </div>
           <ConfirmSheet
             open={answering !== null}
             pending={offer.isPending}
-            title={answering === "ask" ? "Ask Louisiana Helpr to decide?" : `Take ${refundDollars(r.offer_cents ?? 0)} back?`}
-            confirmLabel={answering === "ask" ? "Ask Louisiana Helpr" : `Take ${refundDollars(r.offer_cents ?? 0)}`}
-            cancelLabel="Not now"
+            title={answering === "ask" ? t("drf.askAdminTitle") : t("drf.takeTitle", { amount: refundDollars(r.offer_cents ?? 0) })}
+            confirmLabel={answering === "ask" ? t("drf.askAdminBtn") : t("drf.take", { amount: refundDollars(r.offer_cents ?? 0) })}
+            cancelLabel={t("drf.notNow")}
             onConfirm={() => offer.mutate(answering === "take", { onSettled: () => setAnswering(null) })}
             onClose={() => setAnswering(null)}
             testId="refund-offer-answer"
           >
             {answering === "ask"
-              ? `${cap(who)}'s offer of ${refundDollars(r.offer_cents ?? 0)} ends, and Louisiana Helpr decides what, if anything, comes back to you.`
-              : `${refundDollars(r.offer_cents ?? 0)} comes back to your card and you keep the item. This ends your refund request.`}
+              ? t("drf.askAdminBody", { who: cap(who), amount: refundDollars(r.offer_cents ?? 0) })
+              : t("drf.takeBody", { amount: refundDollars(r.offer_cents ?? 0) })}
           </ConfirmSheet>
-          {r.offer_answer_by && <p className="text-ds-12 text-muted-foreground">If you don't answer by then, Louisiana Helpr decides.</p>}
+          {r.offer_answer_by && <p className="text-ds-12 text-muted-foreground">{t("drf.youNoAnswer")}</p>}
         </div>
       );
     case "returning":
@@ -278,31 +284,31 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
         <div className="space-y-2" data-refund-returning="">
           <NextStep value={returnStep(r, who)} />
           <p className="text-sm">
-            {cap(who)} agreed to refund you {refundDollars(v.full_refund_cents)}. <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span>
-            {r.return_way ? "" : ` Give the item back; message ${who} from your order.`} Your refund is sent as soon as {who} confirms they have it.
+            {t("drf.agreedYou", { who: cap(who), amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span>
+            {r.return_way ? "" : ` ${t("drf.giveBackMsg", { who })}`} {t("drf.sentWhenConfirmed", { who })}
           </p>
           <DeclutterReturnBuyer v={v} who={who} />
-          {(r.return_deadline ?? r.return_by) && <p className="text-ds-12 text-muted-foreground">If {who} hasn't confirmed by {at(r.return_deadline ?? r.return_by ?? "")}, Louisiana Helpr decides.</p>}
+          {(r.return_deadline ?? r.return_by) && <p className="text-ds-12 text-muted-foreground">{t("drf.confirmBy", { who, when: at(r.return_deadline ?? r.return_by ?? "") })}</p>}
         </div>
       );
     case "agreed":
       return <DeclutterRefundSettled v={v} />;
     case "declined":
       // D2-5: Louisiana Helpr decided for the seller; the seller never said no.
-      if (r.admin_decided) return <p className="text-sm" data-refund-admin-decided="">Louisiana Helpr decided: {who} keeps the payment, and the sale is final.</p>;
+      if (r.admin_decided) return <p className="text-sm" data-refund-admin-decided="">{t("drf.adminSeller", { who })}</p>;
       return (
         <div className="space-y-2">
           <p className="text-sm">
-            {cap(who)} said no to a refund.{v.can_report && r.report_until ? ` If you still think something is wrong, ask Louisiana Helpr to look by ${at(r.report_until)}, and we decide.` : ""}
+            {t("drf.saidNo", { who: cap(who) })}{v.can_report && r.report_until ? ` ${t("drf.reportBy", { when: at(r.report_until) })}` : ""}
           </p>
           <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} />
           {v.can_report && problemForm}
         </div>
       );
     case "to_admin":
-      return <p className="text-sm" data-refund-to-admin="">We're looking at your refund request. We decide and tell you both.{decidesBy(r.decide_by)}</p>;
+      return <p className="text-sm" data-refund-to-admin="">{t("drf.toAdmin")}{decidesBy(r.decide_by)}</p>;
     case "withdrawn":
-      return <p className="text-sm text-muted-foreground">You took back your refund request.</p>;
+      return <p className="text-sm text-muted-foreground">{t("drf.youWithdrew")}</p>;
   }
 }
 
@@ -313,9 +319,9 @@ function DeclutterRefundBuyer({ v, who, problemForm }: { v: RefundRequestView; w
 function returnStep(r: NonNullable<RefundRequestView["request"]>, who: string): NextStepValue | null {
   const by = r.return_deadline ?? r.return_by;
   const byWords = by ? at(by) : null;
-  if (r.return_way === "collect") return { who: "them", text: `Waiting on ${who} to come for it`, by: r.return_at ? at(r.return_at) : null };
-  if (r.return_way === "drop_off" && r.return_dropped_off_at) return { who: "them", text: `Waiting on ${who} to confirm they have it`, by: byWords };
-  return { who: "you", text: "Bring the item back", by: byWords };
+  if (r.return_way === "collect") return { who: "them", text: t("drf.comeFor", { who }), by: r.return_at ? at(r.return_at) : null };
+  if (r.return_way === "drop_off" && r.return_dropped_off_at) return { who: "them", text: t("drf.confirmHave", { who }), by: byWords };
+  return { who: "you", text: t("drf.bringBack"), by: byWords };
 }
 
 /**
@@ -324,9 +330,9 @@ function returnStep(r: NonNullable<RefundRequestView["request"]>, who: string): 
  */
 function sellerReturnStep(r: NonNullable<RefundRequestView["request"]>, who: string): NextStepValue {
   const by = r.return_deadline ?? r.return_by;
-  if (r.return_way === "collect") return { who: "you", text: `Pick the item up from ${who}, then tap I got it back`, by: r.return_at ? at(r.return_at) : null };
-  if (r.return_dropped_off_at && r.return_way === "drop_off") return { who: "you", text: "Tap I got it back", by: null };
-  return { who: "them", text: `Waiting on ${who} to return it`, by: by ? at(by) : null };
+  if (r.return_way === "collect") return { who: "you", text: t("drf.pickUpFrom", { who }), by: r.return_at ? at(r.return_at) : null };
+  if (r.return_dropped_off_at && r.return_way === "drop_off") return { who: "you", text: t("drf.tapBack"), by: null };
+  return { who: "them", text: t("drf.waitReturn", { who }), by: by ? at(by) : null };
 }
 
 type Answer = "full" | "part" | "decline";
@@ -365,7 +371,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
       return answerRefund(r?.id ?? "", choice ?? "decline", choice === "part" ? offerCents : null, choice === "full" ? "" : sideNote, paths);
     },
     onSuccess: (r) => {
-      toast(r.result === "returning" ? "Agreed. Tap I got it back once you have the item." : r.result === "refunded" ? "Refund sent. The buyer is told." : r.result === "offered" ? "Offer sent." : "Answer sent.");
+      toast(t(r.result === "returning" ? "drf.agreedToast" : r.result === "refunded" ? "drf.refundSent" : r.result === "offered" ? "drf.offerSent" : "drf.answerSent"));
       setAskingSend(false);
       refresh();
     },
@@ -376,7 +382,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
   const { user } = useAuthReady();
   const back = useMutation({
     mutationFn: async () => confirmItemReturned(v.request?.id ?? "", await sellerReturnPhotoPath(user?.id, v.order_id, backPhoto)),
-    onSuccess: () => { toast("Refund sent. The buyer is told."); refresh(); },
+    onSuccess: () => { toast(t("drf.refundSent")); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const r = v.request;
@@ -386,58 +392,58 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
     return (
       <div className="space-y-2" data-refund-returning="">
         <NextStep value={sellerReturnStep(r, who)} />
-        <p className="text-sm">You agreed to a full refund. Once {who} gives the item back, tap I got it back and the refund is sent.</p>
+        <p className="text-sm">{t("drf.sellerReturning", { who })}</p>
         <DeclutterReturnSellerInfo v={v} who={who} />
         {r.return_way && <DeclutterReturnPhotoPick orderId={v.order_id} file={backPhoto} onFile={setBackPhoto} />}
-        <Button type="button" variant="primary" size="sm" disabled={back.isPending} onClick={() => setConfirmBack(true)}>I got it back</Button>
+        <Button type="button" variant="primary" size="sm" disabled={back.isPending} onClick={() => setConfirmBack(true)}>{t("drf.gotBack")}</Button>
         {/* Money review 2026-10-27: sending the refund can't be undone, so the tap asks once. Deep audit 2026-10-28 #59:
             in Declutter's one confirm style (ConfirmSheet), like every other "I got it". */}
         <ConfirmSheet
           open={confirmBack}
           pending={back.isPending}
-          title="You have the item back?"
-          confirmLabel={back.isPending ? "Sending…" : "Yes, send the refund"}
-          cancelLabel="Not yet"
+          title={t("drf.haveBackTitle")}
+          confirmLabel={back.isPending ? t("drf.sending") : t("drf.yesSend")}
+          cancelLabel={t("drf.notYet")}
           onConfirm={() => back.mutate(undefined, { onSettled: () => setConfirmBack(false) })}
           onClose={() => setConfirmBack(false)}
           testId="refund-item-back"
         >
-          {`This sends ${refundDollars(v.full_refund_cents)} back to ${who} now, and you get no payout for this sale. It can't be undone.`}
+          {t("drf.backBody", { amount: refundDollars(v.full_refund_cents), who })}
         </ConfirmSheet>
-        {(r.return_deadline ?? r.return_by) && <p className="text-ds-12 text-muted-foreground">Tap it by {at(r.return_deadline ?? r.return_by ?? "")}, or Louisiana Helpr decides. Your payout waits until then.</p>}
+        {(r.return_deadline ?? r.return_by) && <p className="text-ds-12 text-muted-foreground">{t("drf.tapBy", { when: at(r.return_deadline ?? r.return_by ?? "") })}</p>}
       </div>
     );
   }
-  if (r.status === "offered") return <p className="text-sm">You offered {refundDollars(r.offer_cents ?? 0)}. Waiting for {who} to answer.</p>;
-  if (r.status === "declined" && r.admin_decided) return <p className="text-sm" data-refund-admin-decided="">Louisiana Helpr decided: you keep the payment, and the sale is final.</p>;
+  if (r.status === "offered") return <p className="text-sm">{t("drf.youOffered", { amount: refundDollars(r.offer_cents ?? 0), who })}</p>;
+  if (r.status === "declined" && r.admin_decided) return <p className="text-sm" data-refund-admin-decided="">{t("drf.adminYou")}</p>;
   // Audit 12-1 #143 (Low): the "we" voice the rest of Declutter uses (#34), not "ask Louisiana Helpr".
-  if (r.status === "declined") return <p className="text-sm">You said no to the refund. {cap(who)} can still ask us to decide.</p>;
-  if (r.status === "to_admin") return <p className="text-sm" data-refund-to-admin="">{/* Audit 11-30 #34: "we", not "Louisiana Helpr" twice beside "we". */}We're looking at this refund request. Your payout waits until we decide.{decidesBy(r.decide_by)}</p>;
-  if (r.status === "withdrawn") return <p className="text-sm text-muted-foreground">{cap(who)} took back their refund request.</p>;
+  if (r.status === "declined") return <p className="text-sm">{t("drf.youSaidNo", { who: cap(who) })}</p>;
+  if (r.status === "to_admin") return <p className="text-sm" data-refund-to-admin="">{/* Audit 11-30 #34: "we", not "Louisiana Helpr" twice beside "we". */}{t("drf.toAdminSeller")}{decidesBy(r.decide_by)}</p>;
+  if (r.status === "withdrawn") return <p className="text-sm text-muted-foreground">{t("drf.theyWithdrew", { who: cap(who) })}</p>;
   const id = `dcl-answer-${r.id}`;
   return (
     <fieldset className="space-y-2 rounded-xl border border-border p-3" data-refund-answer="">
-      <legend className="px-1 text-sm font-semibold">Refund request</legend>
-      <NextStep value={{ who: "you", text: "Answer the refund request", by: at(r.answer_by) }} />
+      <legend className="px-1 text-sm font-semibold">{t("drf.legendSeller")}</legend>
+      <NextStep value={{ who: "you", text: t("drf.answerStep"), by: at(r.answer_by) }} />
       <p className="text-sm">
-        <span className="font-medium">{REFUND_REASON_WORDS[r.reason]}.</span> {cap(who)} says: "{r.note}"
+        <span className="font-medium">{reasonWords(r.reason)}.</span> {t("drf.says", { who: cap(who), note: r.note })}
       </p>
       <ProblemPhotos paths={r.photo_paths ?? []} />
       {/* D2-15: the app's one "pick one" list, not browser radios. */}
       <RadioCardList
-        label="Your answer"
+        label={t("drf.yourAnswer")}
         required
         options={[
           {
             value: "full",
-            label: "Refund in full",
+            label: t("drf.full"),
             sub: neverGotIt
-              ? `${cap(who)} gets ${refundDollars(neverGotItCents)} back now. There's nothing to bring back. You get no payout for this sale, and what the card network kept for the payment comes out of your next sale's payout.`
+              ? t("drf.fullSubNever", { who: cap(who), amount: refundDollars(neverGotItCents) })
               // Area 06 L10 (11-18): copy only. "$41 on a $40 item" read as a mistake; the amount now says what it is.
-              : `${cap(who)} returns it and gets ${refundDollars(v.full_refund_cents)} back once you have it (${v.delivery_kept_cents > 0 ? "what they paid for the item" : "what they paid"}, less the card network's small part). You get no payout.`,
+              : t(v.delivery_kept_cents > 0 ? "drf.fullSubItem" : "drf.fullSubAll", { who: cap(who), amount: refundDollars(v.full_refund_cents) }),
           },
-          { value: "part", label: "Offer part of it", sub: `${cap(who)} keeps the item; the amount comes out of your payout.` },
-          { value: "decline", label: "I don't agree", sub: `${cap(who)} can ask Louisiana Helpr to decide.` },
+          { value: "part", label: t("drf.part"), sub: t("drf.partSub", { who: cap(who) }) },
+          { value: "decline", label: t("drf.decline"), sub: t("drf.declineSub", { who: cap(who) }) },
         ]}
         value={choice ?? ""}
         onChange={(c, via) => { if (via === "click") hapticLight(); setChoice(c as Answer); }}
@@ -445,7 +451,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
       {choice === "full" && !neverGotIt && <DeclutterReturnWayPicker id={id} who={who} canDropOff={canDropOff} value={pick} onChange={setPick} />}
       {choice === "part" && (
         <div>
-          <label htmlFor={`${id}-amount`} className="block text-xs font-medium">How much back? (less than {refundDollars(v.items_cents)})</label>
+          <label htmlFor={`${id}-amount`} className="block text-xs font-medium">{t("drf.howMuch", { amount: refundDollars(v.items_cents) })}</label>
           <input id={`${id}-amount`} className={amountInput} inputMode="decimal" value={amount} placeholder="$" onChange={(e) => setAmount(e.target.value)} />
         </div>
       )}
@@ -457,24 +463,24 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
         <p className="text-ds-12 text-muted-foreground" data-refund-answer-why="">{sendAnswerWhy(choice, offerCents, neverGotIt, !!pickArgs, v.items_cents)}</p>
       )}
       <Button type="button" variant="primary" size="sm" disabled={send.isPending || !choice || (choice === "part" && offerCents === null) || (choice === "full" && !neverGotIt && !pickArgs)} onClick={() => setAskingSend(true)}>
-        Send answer
+        {t("drf.sendAnswer")}
       </Button>
       <ConfirmSheet
         open={askingSend}
         pending={send.isPending}
-        title={choice === "full" ? "Refund in full?" : choice === "part" ? "Send this offer?" : "Say no to the refund?"}
-        confirmLabel={send.isPending ? "Sending…" : "Send answer"}
-        cancelLabel="Not yet"
+        title={t(choice === "full" ? "drf.titleFull" : choice === "part" ? "drf.titlePart" : "drf.titleNo")}
+        confirmLabel={send.isPending ? t("drf.sending") : t("drf.sendAnswer")}
+        cancelLabel={t("drf.notYet")}
         onConfirm={() => send.mutate(undefined, { onSettled: () => setAskingSend(false) })}
         onClose={() => setAskingSend(false)}
         testId="refund-answer"
       >
         {choice === "full"
-          ? (neverGotIt ? `This sends ${refundDollars(neverGotItCents)} back to ${who} now, and you get no payout for this sale. What the card network kept for the payment comes out of your next sale's payout. It can't be undone.` : `Once you have the item back, ${who} gets ${refundDollars(v.full_refund_cents)} and you get no payout for this sale.`)
-          : choice === "part" ? `${cap(who)} can take ${refundDollars(offerCents ?? 0)}, which comes out of your payout, or ask Louisiana Helpr to decide.`
-          : `${cap(who)} can still ask Louisiana Helpr to decide. Your payout waits until then.`}
+          ? (neverGotIt ? t("drf.bodyFullNever", { amount: refundDollars(neverGotItCents), who }) : t("drf.bodyFull", { who, amount: refundDollars(v.full_refund_cents) }))
+          : choice === "part" ? t("drf.bodyPart", { who: cap(who), amount: refundDollars(offerCents ?? 0) })
+          : t("drf.bodyNo", { who: cap(who) })}
       </ConfirmSheet>
-      <p className="text-ds-12 text-muted-foreground">If you don't answer by then, Louisiana Helpr decides. Your payout waits until then.</p>
+      <p className="text-ds-12 text-muted-foreground">{t("drf.youNoAnswerPayout")}</p>
     </fieldset>
   );
 }

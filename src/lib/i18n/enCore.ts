@@ -107,4 +107,6 @@ export const enCore = {
   "signup.workSubtitle": "Sign up to apply for paid local jobs. Next, we'll show you open jobs near you.",
   // Fix queue Q3-05 FTU-0081: the Home skeleton's screen-reader line.
   "home.loading": "Loading…",
+  // Fix queue Q3-16 FTU-1705: the Inbox icon's name when only notifications are unread (it opens that tab).
+  "inbox.unreadNotifs": "{name}, {n} unread notifications",
 } as const;

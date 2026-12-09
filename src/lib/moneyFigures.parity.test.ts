@@ -154,7 +154,9 @@ describe("Form 1099-K threshold — one number for the whole product", () => {
     // anywhere later in the file. `blankComments` is a single left-to-right scan that
     // knows whether it is inside a string first, and BLANKS rather than deletes, so
     // every offset and line number still matches the input. Measured 2026-09-21.
-    const rendered = blankComments(tab);
+    // Q3-24 (V-311): the tax note is its own component (MoneyTaxNote.tsx) that EarningsTab draws; both are read.
+    expect(blankComments(tab)).toContain("<MoneyTaxNote />");
+    const rendered = blankComments(tab) + blankComments(readFileSync(resolve(process.cwd(), "src/components/profile/earningsTab/MoneyTaxNote.tsx"), "utf8"));
     expect(rendered).not.toMatch(/form1099kGrossLabel\(\)/);
     expect(rendered).not.toMatch(/FORM_1099K_TRANSACTION_THRESHOLD/);
     expect(rendered).not.toMatch(/\$20,000/);

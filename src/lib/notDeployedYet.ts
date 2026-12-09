@@ -7,7 +7,7 @@
  * answers a function that exists with other arguments, a real failure.
  *
  * Its own module (B87, 11-01) so Home's schedule reads (scheduleChange.ts, scheduleClashes.ts) do not import
- * seriesDates.ts and, through it, the age gate, the award gate and lifecycleErrors' chunk. seriesDates re-exports it.
+ * seriesDates.ts and, through it, the age gate, the award gate and lifecycleErrors' chunk. Import it from here, not seriesDates.
  */
 export function isNotDeployedYet(error: { code?: string | null; message?: string | null } | null | undefined): boolean {
   if (!error) return false;

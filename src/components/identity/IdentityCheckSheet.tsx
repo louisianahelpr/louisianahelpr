@@ -122,6 +122,14 @@ export function IdentityCheckHost() {
   }, [open, refresh]);
 
   const view: IdentityView = override ?? identityView(profile?.idv_status);
+  // FTU-0755: our team asked for new photos (admin_idv_request_reupload sets
+  // not_started plus the note; it resets idv_attempt_count, so that can't tell).
+  const retakeNote = profile?.idv_status === "not_started"
+    ? ((profile as { idv_failure_reason?: string | null }).idv_failure_reason ?? "").trim()
+    : "";
+  const retake = retakeNote.length > 0;
+  // The RPC's own words when the admin left no note: not a note to show.
+  const retakeShown = retakeNote === "ID document was unclear. Please re-upload." ? "" : retakeNote.replace(/[.\s]+$/, "");
   const profileUpdatedAt = (profile as { updated_at?: string | null } | null)?.updated_at ?? null;
   useEffect(() => {
     if (!open || view !== "with_team" || !user?.id) return;
@@ -217,11 +225,13 @@ export function IdentityCheckHost() {
     <>
     <Sheet open={open} onOpenChange={(o) => (o ? undefined : closeIdentityCheck())}>
       <SheetContent side="bottom" data-testid="identity-check-sheet" data-view={view}>
-        <SheetHero title={view === "start" ? t("idv.startTitle") : t(copy!.title)} />
+        <SheetHero title={view === "start" ? t(retake ? "idv.retakeTitle" : "idv.startTitle") : t(copy!.title)} />
         {view === "start" ? (
           <div className="space-y-4">
             <p className="text-ds-15 text-foreground">
-              {t(LEAD[reason])} {t("idv.startTail")}
+              {retake
+                ? t("idv.retakeLead", { note: retakeShown ? `: ${retakeShown}` : "" })
+                : <>{t(LEAD[reason])} {t("idv.startTail")}</>}
             </p>
             <ul className="space-y-3" aria-label={t("idv.needAria")}>
               <Step icon={<IdCard className="w-4 h-4" />} text={t("idv.needId")} />

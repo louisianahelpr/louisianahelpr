@@ -115,12 +115,21 @@ test(guestTitle, async ({ browser, request, journey }) => {
     // headed to Post a job (src/lib/profileGateRoutes.ts isCommitmentPath).
     await page.goto(COMPLETE_PROFILE_FORM);
     // First/last name are asked only when a provider gave no full name (owner
-    // 2026-10-26, CompleteProfile.tsx providerGaveName); the seed carries one,
-    // so the always-present field is the ZIP.
-    await expect(page.locator("#zipCode")).toBeVisible({ timeout: 60_000 });
+    // 2026-10-26, CompleteProfile.tsx providerGaveName); the seed carries one.
+    // City, ZIP and About sit behind "Add more (optional)" (FTU-0114) while all
+    // three are empty, as they are on the seed (prod-seed.mjs: location null).
+    // So the form is walked twice: closed (Add more and Finish are keyboard
+    // stops), then opened (City, ZIP and About join the walk).
+    const addMore = page.locator("[data-profile-add-more]");
+    await expect(addMore.or(page.locator("#zipCode")).first()).toBeVisible({ timeout: 60_000 });
+    await expect(addMore, "City, ZIP and About start behind Add more on the empty seed").toBeVisible();
     const focusables = page.locator(
       'main [tabindex="0"], main button:not([disabled]):not([tabindex="-1"]), main input:not([disabled]):not([tabindex="-1"]):not([type=hidden]), main textarea:not([disabled]), main select:not([disabled]):not([tabindex="-1"]), main [role="checkbox"]:not([tabindex="-1"])',
     );
+    const closed = await unpaintedFocusables(page, focusables);
+    expect(closed.unpainted, "focused with nothing painted (Add more closed)").toEqual([]);
+    await addMore.click();
+    await expect(page.locator("#zipCode")).toBeVisible({ timeout: 10_000 });
     const invisible = await unpaintedFocusables(page, focusables);
     expect(invisible.checked, "Complete Profile has no keyboard stops at all").toBeGreaterThan(3);
     await journey.milestone(page, "complete-profile-focus");

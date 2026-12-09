@@ -44,6 +44,9 @@ export const enIdentity = {
   "idv.err.start": "We couldn't start the ID check. Try again in a moment.",
   "idv.err.startShort": "We couldn't start the ID check",
   "idv.verified.bodyOffer": "Your ID check is done. Send your offer again.",
+  // FTU-0755 (12-7): after our team asks for new photos.
+  "idv.retakeTitle": "Retake your ID photos",
+  "idv.retakeLead": "Our team couldn't read your last photos{note}. Stripe will ask for a new photo of your ID and a selfie.",
 } as const;
 
 addEnglish(enIdentity);

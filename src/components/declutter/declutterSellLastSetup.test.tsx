@@ -168,7 +168,7 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
   // bold sentence, no "Uses your settings · Settings" line, no repeated "Pickup at Home", no lone short day.
   // @mutate src/components/declutter/SellSummaryCard.tsx |         {settingsRows}\n |
   // (Sell one's value; Sell a bunch's is guarded in src/test/listingDefaultsInSpanish.test.tsx, the old bunch mutate here never rendered it.)
-  // @mutate src/components/declutter/SellingSettingsRows.tsx |   return t(starting ? "lp.sr.dropsStart" : "lp.sr.dropsFloor", { pct: choice.dropPct, floor: formatPrice(choice.floorCents) }); |   return `Price drops: on, ${choice.dropPct}% each evening, never below ${formatPrice(choice.floorCents)}.`;
+  // @mutate src/components/declutter/SellingSettingsRows.tsx |   return t(starting ? "lp.sr.dropsStart" : "lp.sr.dropsFloor", { pct: choice.dropPct, floor }); |   return `Price drops: on, ${choice.dropPct}% each evening, never below ${formatPrice(choice.floorCents)}.`;
   it("the settings are labeled rows of Your listing, below Details, with one Change link (owner 2026-11-01)", async () => {
     places.value = [PLACE];
     open();

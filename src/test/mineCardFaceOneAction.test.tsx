@@ -164,7 +164,11 @@ describe("the Posted card face (board 14)", () => {
     renderCard(base);
     const row = document.querySelector("[data-mine-face] [data-job-face-meta]") as HTMLElement;
     expect(row, "the Posted face prints only the bare date").not.toBeNull();
-    expect(row.className).toContain("flex-nowrap");
+    // V-123: the row is one line tall and clips (only a category that does not fit wraps away, out of sight); the
+    // town, day and time sit in a box that never wraps.
+    expect(row.className).toContain("max-h-[1lh]");
+    expect(row.className).toContain("overflow-hidden");
+    expect(row.querySelector("[data-meta-where]")?.className).toContain("flex-nowrap");
     expect(row.querySelector(".job-cat-label")?.textContent).toBe("Cleaning");
     expect(row.querySelector("[data-meta-place]")?.textContent).toBe("Lafayette");
     expect(row.querySelector("[data-meta-day]")?.textContent).toMatch(/^\w{3} \d{1,2}\/\d{1,2}$/);

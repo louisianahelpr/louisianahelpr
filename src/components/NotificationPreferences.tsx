@@ -3,8 +3,7 @@ import "@/lib/i18n/enNotifPrefs";
 import type { ReactNode } from "react";
 // Quiet-hours window stored here is enforced server-side by the
 // send-push-notification edge function (PR #446).
-import { NotificationGroupHeader } from "@/components/notificationPreferences/NotificationGroupHeader";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { supabase } from "@/integrations/supabase/client";
 import { Label } from "@/components/ui/label";
@@ -14,13 +13,13 @@ import {
   Bell, Mail, Smartphone, Lock,
 } from "lucide-react";
 import type { Prefs, Row } from "./notificationPreferences/types";
-import { defaultPrefs, trimTime, rows } from "./notificationPreferences/constants";
+import { defaultPrefs, trimTime, rows, declutterRows, shopsRows } from "./notificationPreferences/constants";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { promotionsEmailOn } from "@/lib/promotionsEmail";
 import { SwitchSlot } from "./notificationPreferences/SwitchSlot";
-import { QuoteRemindersRow } from "./notificationPreferences/QuoteRemindersRow";
-import { MessagePreviewRow } from "./notificationPreferences/MessagePreviewRow";
-import { ALL_PRESENT, columnsPresentIn, declutterColumnsPresent, shopsColumnsPresent, adminActivityColumnsPresent, giveawayColumnsPresent, stripMissingColumns, type ColumnPresence } from "./notificationPreferences/deployLagColumns";
+import { MainRowGroups } from "./notificationPreferences/MainRowGroups";
+import { groupOffCount } from "./notificationPreferences/groupOffCount";
+import { ALL_PRESENT, columnsPresentIn, declutterColumnsPresent, shopsColumnsPresent, adminActivityColumnsPresent, stripMissingColumns, type ColumnPresence } from "./notificationPreferences/deployLagColumns";
 import { CategoryRow } from "./notificationPreferences/CategoryRow";
 import { DeclutterNotificationGroup } from "./notificationPreferences/DeclutterNotificationGroup";
 import { ShopsNotificationGroup } from "./notificationPreferences/ShopsNotificationGroup";
@@ -31,8 +30,8 @@ import { PushDeviceHint } from "./notificationPreferences/PushDeviceHint";
 import { useSendTestPush } from "./notificationPreferences/useSendTestPush";
 import { readPushDeviceCount } from "./notificationPreferences/pushDeviceCount";
 import { QuietHoursCard } from "./notificationPreferences/QuietHoursCard";
-import { SavedHelprNudgeCard } from "./notificationPreferences/SavedHelprNudgeCard";
 import { TestSendCard } from "./notificationPreferences/TestSendCard";
+import { NotificationSummary, summaryOffCount } from "./notificationPreferences/NotificationSummary";
 
 /**
  * `textAlerts`: the Text alerts card (SmsAlertsCard). M11 (owner 11-16: "ask for PUSH notifications before TEXT
@@ -227,7 +226,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
     if (error) {
       setPrefs(prefs);
       hapticError();
-      toast.error("We couldn't save that preference — please try again.");
+      toast.error(t("np.saveFailed"));
     }
   };
 
@@ -250,7 +249,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
     if (error) {
       setPrefs(prefs);
       hapticError();
-      toast.error("We couldn't save quiet hours — please try again.");
+      toast.error(t("np.quietSaveFailed"));
     }
   };
 
@@ -347,6 +346,9 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
     <>
     {/* M11 (owner 11-16): push first, as its own titled section with a full-width button, while no phone or browser
         is registered; then the Text alerts card; then the switches. */}
+    {/* V-358 review: only once the member's settings are in; until then `prefs` is only the defaults. The early
+        return above already holds the placeholder while !loaded; this keeps the line honest if that ever changes. */}
+    {!loadFailed && loaded && <NotificationSummary off={summaryOffCount(prefs, columns, shownOn)} noPushDevice={pushTokenCount === 0} />}
     {!loadFailed && pushTokenCount === 0 && <PushDeviceHint />}
     {textAlerts}
     {/* Area 08 M16: overflow-clip, not overflow-hidden, so the App / Email header below can stick (a hidden overflow
@@ -454,7 +456,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
             checked={prefs.push_enabled}
             onCheckedChange={() => toggle("push_enabled")}
             disabled={locked}
-            ariaLabel="Push notifications master toggle"
+            ariaLabel={t("np.masterPushAria")}
             savingId="push_enabled"
           />
           <SwitchSlot
@@ -463,7 +465,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
             checked={emailMasterEnabled}
             onCheckedChange={toggleEmailMaster}
             disabled={locked}
-            ariaLabel="Email notifications master toggle"
+            ariaLabel={t("np.masterEmailAria")}
             // `toggle()` names its spinner after the column it writes, so the
             // id has to follow which path toggleEmailMaster took.
             savingId={emailMasterColumn ? "email_enabled" : "email_master"}
@@ -475,61 +477,17 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
       {/* Quiet hours (notificationPreferences/QuietHoursCard.tsx): non-critical pushes wait; security alerts always fire. */}
       <QuietHoursCard prefs={prefs} quietEnabled={quietEnabled} toggleQuiet={toggleQuiet} patchPrefs={patchPrefs} locked={locked} saving={saving} savingKey={savingKey} loaded={loaded} />
 
-      {/* "Show message text in alerts" sits right under Messages (Messages audit M6). F103 (owner UI audit 11-09): a
-          header where the group changes (Messages, Jobs, Money, Account), the way the Declutter group has one. */}
-      {rows.map((item, i) => {
-        // The Giveaway reminders row (20261119200128) waits for its columns, like the Declutter and Shops groups.
-        if (item.key === "giveaway_reminders" && !giveawayColumnsPresent(columns)) return null;
-        const header = item.group && item.group !== rows[i - 1]?.group ? <NotificationGroupHeader key={`group-${item.group}`} title={item.group} /> : null;
-        // FTU-0507 (audit 12-3): the poster-side rows sit inside the Jobs group, not floating after Job reminders:
-        // quote reminders right after "Job offers", the saved-Helpr nudge (a push-only opt-in) right after "Helpr's progress".
-        if (item.key === "new_offers") return (
-          <Fragment key={item.key}>
-            {header}
-            {renderRow(item)}
-            <QuoteRemindersRow
-              loaded={loaded}
-              savingKey={savingKey}
-              checked={prefs.email_quote_reminders && emailMasterEnabled}
-              onToggle={() => toggle("email_quote_reminders")}
-              disabled={locked || !emailMasterEnabled || !columns.email_quote_reminders}
-              dimmed={!emailMasterEnabled}
-              saving={saving}
-            />
-          </Fragment>
-        );
-        if (item.key === "work_status") return (
-          <Fragment key={item.key}>
-            {header}
-            {renderRow(item)}
-            <SavedHelprNudgeCard prefs={prefs} toggle={toggle} locked={locked} saving={saving} savingKey={savingKey} loaded={loaded} />
-          </Fragment>
-        );
-        return item.key !== "messages" ? <Fragment key={item.key}>{header}{renderRow(item)}</Fragment> : (
-        <Fragment key={item.key}>
-          {header}
-          {renderRow(item)}
-          {columns.message_preview && (
-            <MessagePreviewRow
-              loaded={loaded}
-              savingKey={savingKey}
-              checked={prefs.message_preview && prefs.messages && prefs.push_enabled}
-              onToggle={() => void toggle("message_preview")}
-              disabled={locked || !prefs.messages || !prefs.push_enabled}
-              dimmed={!prefs.messages || !prefs.push_enabled}
-              saving={saving}
-            />
-          )}
-        </Fragment>
-        );
-      })}
+      {/* The main rows in their F103 groups (Messages, Jobs, Money, Account, News), each folding under a header that
+          says how many of its switches are off (V-358 review, notificationPreferences/MainRowGroups.tsx). */}
+      <MainRowGroups prefs={prefs} columns={columns} renderRow={renderRow} shownOn={shownOn} emailMasterEnabled={emailMasterEnabled}
+        toggle={toggle} loaded={loaded} savingKey={savingKey} locked={locked} saving={saving} />
       {!loadFailed && <JobRemindersGroup prefs={prefs} loaded={loaded} savingKey={savingKey} locked={locked} columnsReady={(key) => columns[key]} onToggle={(key) => void toggle(key)} />}
 
       {/* The Declutter group (owner 2026-10-28): once its columns are deployed (a missing column could not save). Last,
           after the Jobs rows, so nothing that is not Declutter sits under it (NIGHT-SET-Declutterse-4). */}
-      {declutterColumnsPresent(columns) && <DeclutterNotificationGroup renderRow={renderRow} />}
+      {declutterColumnsPresent(columns) && <DeclutterNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, declutterRows, shownOn)} />}
       {/* The Shops group (shops audit 11-08 #6): once its columns are deployed, like Declutter's. */}
-      {shopsColumnsPresent(columns) && <ShopsNotificationGroup renderRow={renderRow} />}
+      {shopsColumnsPresent(columns) && <ShopsNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, shopsRows, shownOn)} />}
       {/* Admins only (owner 11-12): the bell's member-activity notices; push and email off by default. */}
       {adminActivityColumnsPresent(columns) && <AdminActivityNotificationGroup renderRow={renderRow} />}
 

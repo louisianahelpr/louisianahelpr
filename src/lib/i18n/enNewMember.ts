@@ -70,6 +70,9 @@ export const enNewMember = {
   "home.ns.noJobs": "No open jobs near you yet. We'll let you know when one is posted.",
   // FTU-0069 (Q3-05 review): Home knows no place for the member (no device fix, no position, ZIP or parish on file).
   "home.ns.noJobsLa": "No open jobs in Louisiana yet. We'll let you know when one is posted.",
+  // FTU-0071 (Q3-05 review): the Get started card's footer links to /fees and /safety.
+  "home.gs.fees": "How fees work",
+  "home.gs.safety": "Staying safe",
 } as const;
 
 addEnglish(enNewMember);

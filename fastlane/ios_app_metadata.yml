@@ -56,7 +56,7 @@ app_store:
 permission_strings:
   NSCameraUsageDescription: "Louisiana Helpr uses your camera to take photos for your listings, your profile and your jobs."
   NSFaceIDUsageDescription: "Helpr uses Face ID to confirm it's you when you unlock the app and before sensitive actions like cashing out."
-  NSLocationWhenInUseUsageDescription: "Louisiana Helpr uses your location to show jobs and items near you. If you take a job, it shares your position with the poster only while you're on your way, even with the screen off, and stops when you arrive."
+  NSLocationWhenInUseUsageDescription: "Louisiana Helpr uses your location to show jobs and items near you. If you're hired for a job and tap I'm on my way, it shares where you are with the person who hired you, even with your screen off, until you tap I've arrived."
   # Present for TWO reasons, neither of which is that the app requests Always.
   # 1. App Store Connect rejected build 7101 (v1.0.4) with ITMS-90683 for its
   #    absence: Apple's static analysis reads the BINARY, and
@@ -67,7 +67,7 @@ permission_strings:
   # Helpr requests when-in-use only. Since BackgroundLocationPlugin.swift
   # shipped, background tracking DOES happen inside the en-route window, so the
   # old "does not track in the background" copy was false and had to go.
-  NSLocationAlwaysAndWhenInUseUsageDescription: "Helpr shares your position with the poster while you are on your way to a job, including when your screen is off, and stops as soon as you mark yourself arrived. Helpr never asks for Always access and never tracks you outside an active job."
+  NSLocationAlwaysAndWhenInUseUsageDescription: "Louisiana Helpr only uses your location in the background after you tap I'm on my way for a job, and stops when you tap I've arrived."
   NSMicrophoneUsageDescription: "Louisiana Helpr uses the microphone when you record a voice note or dictate a message in chat."
   NSSpeechRecognitionUsageDescription: "Helpr transcribes your voice so you can dictate chat messages instead of typing."
   NSPhotoLibraryAddUsageDescription: "Helpr can save downloaded receipts and shared images to your photo library."

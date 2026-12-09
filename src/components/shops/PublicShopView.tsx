@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMemo, useState } from "react";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import PublicShopItemSheet from "./PublicShopItemSheet";
+import { PublicShopGuestSoon } from "./PublicShopGuestSoon";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { fetchPublicShop, isPausedShop, isShopId, shareShop, shopLink, type PausedPublicShop, type PublicShop } from "@/lib/shops/publicShop";
@@ -56,6 +57,9 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
   const withOptions = useMemo(() => new Map(shop.items.filter((i) => i.has_options).map((i) => [i.id, true])), [shop.items]);
   const [openId, setOpenId] = useState<string | null>(null);
   const opened = shop.items.find((i) => i.id === openId) ?? null;
+  // FTU-0884 / FTU-1593 / FTU-0889: while Shops isn't open to everyone, a new account still can't order, so a guest is
+  // never promised ordering for signing up. Fails closed: no answer yet, or a failed read, reads "not open".
+  const ordersOpen = !!useOpenToEveryoneAnswer(true)?.has("shops");
   return (
     // S2-039 (Shops audit 2): at 1440 the page ran edge to edge (a 1,358px sign-up bar); it keeps a readable width.
     <div className="mx-auto w-full max-w-5xl space-y-4 pb-8" data-public-shop-body="">
@@ -86,6 +90,8 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
             <p className="w-full rounded-xl bg-muted/70 px-3 py-2.5 text-center text-ds-13 text-muted-foreground">
               {t("shb.pub.opensSoon")}
             </p>
+          ) : !ordersOpen ? (
+            <PublicShopGuestSoon back={back} />
           ) : (
             // S2-039: sized like other primaries from sm up (not a full-width bar); the text link has a 44px tap area.
             <div className="w-full space-y-1 sm:w-auto">
@@ -123,10 +129,13 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
         </ShopCard>
       )}
       <ShopGallery photos={shop.photos} />
+      {/* FTU-0884: its "Paying" line describes a checkout nobody can reach until ordering opens to everyone. */}
+      {ordersOpen && <>
       {shop.offers_selling && <ShopPolicies shopId={shop.id} />}
+      </>}
       <ShopFaqs shopId={shop.id} />
       <ShopReportShop shopId={shop.id} signedIn={signedIn} />
-      {!signedIn && <PublicShopItemSheet item={opened} signupTo={`/signup?redirect=${back}`} onClose={() => setOpenId(null)} />}
+      {!signedIn && <PublicShopItemSheet item={opened} signupTo={ordersOpen ? `/signup?redirect=${back}` : null} onClose={() => setOpenId(null)} />}
     </div>
   );
 }
@@ -140,7 +149,8 @@ export default function PublicShopView() {
   const shop = useQuery({ queryKey: ["shops", "public", id], queryFn: () => fetchPublicShop(id), enabled: isShopId(id) });
   return (
     // S2-039: the header says "Shop"; the card under it names the shop once (as the member page, S029).
-    <AppPage title={t("shb.pub.shop")} backTo={user ? "/home" : "/"}>
+    // Q3-47 (V-445): a link to no shop is titled "Shop not found", not "Shop".
+    <AppPage title={!isShopId(id) || (shop.isSuccess && !shop.data) ? t("shb.un.pageTitle") : t("shb.pub.shop")} backTo={user ? "/home" : "/"}>
       <ShopMeta shop={shop.data} id={id} />
       {!isShopId(id) ? (
         <ShopUnavailable />

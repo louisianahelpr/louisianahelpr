@@ -33,20 +33,20 @@ describe("MoneyHelp", () => {
     askSupportAi.mockResolvedValueOnce({ answer: "You're paid after the poster marks the job done.", unreachable: false });
     ask("When do I get paid after a job?");
     expect(await screen.findByText("You're paid after the poster marks the job done.")).toBeTruthy();
-    expect(screen.getByText(/Written by our AI assistant from our Help Center/)).toBeTruthy();
+    expect(screen.getByText(/Written by our AI assistant from our Help center/)).toBeTruthy();
     expect(askSupportAi).toHaveBeenCalledWith(MONEY_HELP_SUBJECT, "When do I get paid after a job?");
   });
   it("no answer points to Support", async () => {
     askSupportAi.mockResolvedValueOnce({ answer: null, unreachable: false });
     ask("Something the Help Center does not cover");
-    expect(await screen.findByText(/We couldn.t find that in our Help Center/)).toBeTruthy();
+    expect(await screen.findByText(/We couldn.t find that in our Help center/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Ask our team" }).getAttribute("href")).toBe("/support");
   });
   it("an outage or rate limit says the helper could not be reached, never 'not in the Help Center'", async () => {
     askSupportAi.mockResolvedValueOnce({ answer: null, unreachable: true });
     ask("When do I get paid after a job?");
     expect(await screen.findByText(/Couldn.t get an answer right now/)).toBeTruthy();
-    expect(screen.queryByText(/We couldn.t find that in our Help Center/)).toBeNull();
+    expect(screen.queryByText(/We couldn.t find that in our Help center/)).toBeNull();
     expect(screen.getByRole("link", { name: "contact support" }).getAttribute("href")).toBe("/support");
   });
   it("a too-short question cannot be sent", () => {

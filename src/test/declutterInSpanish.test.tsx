@@ -74,7 +74,7 @@ describe("F260q: Declutter Browse in Spanish", () => {
     draw();
     expect(screen.getAllByText("Free").length).toBeGreaterThan(0);
     // Owner 11-20 (site polish A2): porch pickup is the default and wears no tag; the trades tag is the card's word.
-    expect(screen.getByText("Trades OK")).toBeTruthy();
+    expect(screen.getByText("Open to trades")).toBeTruthy();
     expect(screen.getByText("Lightly used")).toBeTruthy();
     // #17: the distance shows twice in the DOM, the lg condition line and the phone price line (one per width).
     expect(screen.getAllByText("Under 1 mi")).toHaveLength(2);
@@ -94,7 +94,7 @@ describe("F260q: Declutter Browse in Spanish", () => {
     expect(screen.getByText("Muebles")).toBeTruthy();
     expect(screen.getByText("Bajadas de precio")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Buscar en Declutter" })).toBeTruthy();
-    expect(screen.queryByText("Trades OK")).toBeNull();
+    expect(screen.queryByText("Open to trades")).toBeNull();
   });
 
   it("the My Declutter menu and the tabs carry their dictionary keys", () => {

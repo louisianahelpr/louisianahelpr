@@ -13,6 +13,7 @@
  */
 // @mutate .github/workflows/db-deploy.yml |       - "scripts/audit/migration-provenance.json"\n | 
 // @mutate .github/workflows/db-deploy.yml |       - "src/integrations/supabase/types.ts"\n | 
+// @mutate .github/workflows/db-deploy.yml |       - "scripts/ci/definer-exec-allowlist.json"\n | 
 import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -32,6 +33,11 @@ function depsOf(script: string): string[] {
   const out: string[] = [];
   for (const m of src.matchAll(/from\s+"(\.\/lib\/[\w.-]+\.mjs)"/g)) out.push(join(dirname(script), m[1]));
   for (const m of src.matchAll(/"(scripts\/audit\/[\w.-]+\.json)"/g)) out.push(m[1]);
+  // A file the gate loads relative to itself (check-live-privileges reads its
+  // SQL and scripts/ci/definer-exec-allowlist.json through new URL("./ci/...")).
+  // 2026-12-07: the allowlist fix for db-deploy runs 47558625983..47887610797
+  // would not have re-run the deploy, because no ./ci/ file was in the list.
+  for (const m of src.matchAll(/(?:load\(|new URL\()"(\.\/ci\/[\w.-]+\.(?:sql|json))"/g)) out.push(join(dirname(script), m[1]));
   // A repo source file the gate compares prod against (check-types-fresh reads
   // src/integrations/supabase/types.ts). Q1307: the commit that regenerated
   // types.ts after db-deploy run 37249653489 went red never re-ran db-deploy,
@@ -55,6 +61,7 @@ describe("db-deploy.yml re-runs when a gate it runs changes", () => {
     expect(scripts.length).toBeGreaterThan(5);
     expect(paths.size).toBeGreaterThan(10);
     expect(depsOf("scripts/check-types-fresh.mjs")).toContain("src/integrations/supabase/types.ts");
+    expect(depsOf("scripts/check-live-privileges.mjs")).toContain("scripts/ci/definer-exec-allowlist.json");
   });
 
   it("every gate script and what it reads is in the push paths filter", () => {

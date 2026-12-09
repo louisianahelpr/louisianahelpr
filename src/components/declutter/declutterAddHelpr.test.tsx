@@ -8,12 +8,12 @@
  *
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx |     enabled: on, |     enabled: true,
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx |   const booked = info.data.jobs.filter(isBookedSetupJob); |   const booked = info.data.jobs;
- * @mutate src/components/declutter/DeclutterAddHelpr.tsx |     return <ErrorState variant="inline" title="We couldn't load the Helpr options." body={declutterErrorMessage(info.error)} onRetry={() => void info.refetch()} />; |     return null;
+ * @mutate src/components/declutter/DeclutterAddHelpr.tsx |     return <ErrorState variant="inline" title={t("ddw.add.loadErr")} body={declutterErrorMessage(info.error)} onRetry={() => void info.refetch()} />; |     return null;
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx |   if (info.isError && (info.error as { message?: string })?.message === "item_not_found") return null; | 
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx |             {...gatedProps("post")}\n | \n
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx |             onClick={(e) => { if (underAge) { e.preventDefault(); explain("post"); } }} |             onClick={() => {}}
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx |   const kinds = setupKindsFor(info.data.item_details, info.data.handover). |   const kinds = setupKindsFor(info.data.item_details, "pickup_home").
- * @mutate src/components/declutter/DeclutterAddHelpr.tsx | {kinds.includes("move") ? "Need help moving it?" : "Need a hand with it?"} | {"Need a hand with it?"}
+ * @mutate src/components/declutter/DeclutterAddHelpr.tsx | {kinds.includes("move") ? t("ddw.add.move") : t("ddw.add.hand")} | {t("ddw.add.hand")}
  * BUY-22 (audit, 11-03): once the buyer has the item, "Move it to my place" no longer fits; the set-up choices stay.
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | .filter((k) => !(handedOver && k === "move")) | 
  * @mutate src/lib/declutter/setupHelpr.ts |   if (canMove && details.some((d) => d.delivery_size === "large" \|\| d.delivery_size === "xl")) fit.add("move"); |   if (canMove) fit.add("move");

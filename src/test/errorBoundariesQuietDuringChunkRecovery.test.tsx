@@ -26,7 +26,7 @@
 // @mutate src/lib/chunkReload.ts | /undefined is not an object \(evaluating '[^']*\.default'\)/i.test(msg) \|\| | /never-matches-webkit/i.test(msg) \|\|
 // @mutate src/lib/chunkReload.ts | /Cannot read propert(y\|ies) of undefined \(reading 'default'\)/i.test(msg) \|\| | /never-matches-v8/i.test(msg) \|\|
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
@@ -34,6 +34,13 @@ import { lazy, Suspense, type ComponentType, type ReactElement, type ReactNode }
 
 import { walkSource } from "./helpers/walkSource";
 import { blankComments } from "./helpers/blankNonCode";
+import { resetConnectivityForTests, setConnectivity } from "@/lib/connectivity";
+
+/** FTU-1125: offline as connectivity.ts confirms it, with a probe that answers what the browser says (no network). */
+const confirmOffline = () => {
+  resetConnectivityForTests(async () => navigator.onLine);
+  setConnectivity(false);
+};
 
 const report = vi.fn();
 vi.mock("@/lib/errorLogger", () => ({
@@ -131,6 +138,9 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  // Unmount first: a card still on screen would retry when the reset below flips the state back online.
+  cleanup();
+  resetConnectivityForTests();
   __resetChunkReloadForTests();
   vi.restoreAllMocks();
   Object.defineProperty(window, "location", { value: originalLocation, configurable: true, writable: true });
@@ -199,6 +209,7 @@ describe.each(BOUNDARIES)("$file during stale-chunk recovery", (b) => {
 
   it("control: offline, recovery declines — the honest card and a report (none from a boundary that never reports)", () => {
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    confirmOffline(); // FTU-1125: recovery gives up only on a CONFIRMED offline
     render(b.wrap(<ChunkFail />));
     if (b.drawsNothing) expect(screen.getByTestId("quiet-host").innerHTML).toBe("");
     else expect(screen.getByText(b.card)).toBeTruthy();

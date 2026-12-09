@@ -144,6 +144,12 @@ export const enDeclBrowse = {
   "decl.tabHint.deliver": "Drop off items for neighbors and get paid.",
   "decl.tabHint.wanted": "Things neighbors are looking for.",
   "decl.tabHint.free": "Things people are giving away. Ask and pick them up.",
+  // DEC-391 / FTU-0710 / FTU-0711 / FTU-1304 / FTU-1329 (fix queue 12-03, Q3-37): the Free tab says how free works.
+  "decl.fv.intro": "Free from neighbors. Open one, pick a pickup time and ask. The giver picks who gets it. Nothing is charged.",
+  "decl.fv.giveAway": "Give something away",
+  "decl.fv.farther": "Farther away",
+  // DEC-003 follow-up: no position and no ZIP code on file; the link opens Profile.
+  "decl.mf.addZip": "Add your ZIP",
 } as const;
 
 addEnglish(enDeclBrowse);

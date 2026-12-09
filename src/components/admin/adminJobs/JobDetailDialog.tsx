@@ -14,6 +14,7 @@ import { useJobAccessNote } from "@/hooks/useJobAccessNote";
 import { EndSeriesSection } from "./EndSeriesSection";
 import { BillHelprFaultButton } from "../helprFault/BillHelprFaultButton";
 import { CancelHeldJobButton } from "./CancelHeldJobButton";
+import { PayStuckHelprButton, canPayStuckHelpr } from "./PayStuckHelprButton";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useViewerIsJobParty } from "../useViewerIsJobParty";
@@ -36,6 +37,8 @@ interface JobDetailDialogProps {
   onOpenRefund: () => void;
   /** Q2449: a held job was cancelled from here (the list reflects it). */
   onHeldJobCancelled?: (jobId: string) => void;
+  /** JOB-563: a stuck job's Helpr was paid from here (the list reflects it). */
+  onStuckHelprPaid?: (jobId: string) => void;
   /** Owner report 11-03: the job's open continue day ('set', not closed), shown under the first date. */
   continueDate?: string;
 }
@@ -54,6 +57,7 @@ export const JobDetailDialog = ({
   onOpenOverride,
   onOpenRefund,
   onHeldJobCancelled,
+  onStuckHelprPaid,
   continueDate,
 }: JobDetailDialogProps) => {
   // Owner answer 2 (2026-10-06): admins read the Access & Parking notes
@@ -265,6 +269,10 @@ export const JobDetailDialog = ({
                   >
                     <DollarSign className="w-3.5 h-3.5" /> Refund Poster
                   </Button>
+                )}
+                {/* JOB-563: a stuck job (past its end, nobody marked it done) can be paid to the Helpr. */}
+                {!viewerIsParty && onStuckHelprPaid && canPayStuckHelpr(detailJob) && (
+                  <PayStuckHelprButton job={detailJob} helperName={helperName} onPaid={onStuckHelprPaid} />
                 )}
                 {/* Q2449: a card only on hold was never charged: cancel the job and release the hold. */}
                 {detailJob.payment_status === "held" && detailJob.status === "open" && !detailJob.helper_id && onHeldJobCancelled && (

@@ -26,7 +26,7 @@ const ROOT = resolve(__dirname, "..");
 
 /** `<file under src>::<mapped expression>` -> why it may stay unbounded. */
 const SHORT_LISTS: Record<string, string> = {
-  "components/profile/ScheduleTab.tsx::UPCOMING_FILTERS": "3 fixed filters (All, Posted, Applied)",
+  "components/profile/ScheduleTab.tsx::UPCOMING_FILTERS": "3 fixed filters (All, Posted, Working)",
   "components/profile/ReviewsTab.tsx::sortOptions": "3 fixed sort orders",
   "components/profile/SavedHelpersTab.tsx::sortOptions": "the fixed sort orders in savedHelpersTab/types.ts",
   "components/profile/HelperTierBadge.tsx::progress.missing": "the next tier's missing signals from helperTier.ts, at most 3 lines",

@@ -275,20 +275,20 @@ describe("fix queue 12-03 Q4-31", () => {
     st.grants = [{ manager_id: "m1", manager_first_name: "Dana" }];
     const a = wrap(<PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} />);
     expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent)
-      .toBe("You get $32 ($40 minus $8 to Dana) after the handover. Details");
+      .toBe("You get $32 ($40 minus $8 to Dana) 24 hours after the handover, if the buyer reports no problem. Details");
     a.unmount();
     st.shares = [];
     st.owed = [{ id: "d1", kind: "seller", cents: 150 }, { id: "f1", kind: "fault", cents: 999 }];
     st.cart = [SOLD];
     const b = wrap(<PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} />);
     expect((await screen.findByText(/you owe from an earlier refund/)).closest("[data-money-note]")?.textContent)
-      .toBe("You get $38.50 ($40 minus $1.50 you owe from an earlier refund) after the handover. Details");
+      .toBe("You get $38.50 ($40 minus $1.50 you owe from an earlier refund) 24 hours after the handover, if the buyer reports no problem. Details");
     b.unmount();
     // Nothing to take off: the old line, word for word.
     st.owed = [];
     st.cart = [];
     const c = wrap(<PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} />);
-    expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent).toBe("You get $40 after the handover. Details");
+    expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent).toBe("You get $40 24 hours after the handover, if the buyer reports no problem. Details");
     c.unmount();
     // The prompt says the same net figure.
     st.shares = [share];
@@ -307,8 +307,8 @@ describe("fix queue 12-03 Q4-31", () => {
     await screen.findByText(/minus \$1\.50 you owe/);
     const notes = [...document.querySelectorAll("[data-money-note]")].map((n) => n.textContent ?? "");
     expect(notes).toEqual([
-      "You get $38.50 ($40 minus $1.50 you owe from an earlier refund) after the handover. Details",
-      "You get $25 after the handover. Details",
+      "You get $38.50 ($40 minus $1.50 you owe from an earlier refund) 24 hours after the handover, if the buyer reports no problem. Details",
+      "You get $25 24 hours after the handover, if the buyer reports no problem. Details",
     ]);
     expect(notes.filter((n) => /you owe/.test(n))).toHaveLength(1);
     const sum = [...document.querySelectorAll("[data-money-note] strong")].reduce((n, el) => n + Math.round(Number((el.textContent ?? "").replace("$", "")) * 100), 0);
@@ -326,7 +326,7 @@ describe("fix queue 12-03 Q4-31", () => {
       delivered_at: null, delivered_photo_path: null, confirmed_at: null, not_delivered_from: null };
     const card = wrap(<SellerDeliveryStatus orderId="o1" side="seller" itemsCents={4500} />);
     expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent)
-      .toBe("You get $55 ($45 + $10 delivery) after the handover. Details");
+      .toBe("You get $55 ($45 + $10 delivery) 24 hours after the handover, if the buyer reports no problem. Details");
     card.unmount();
     const prompt = wrap(<SellerPayoutPrompt />);
     expect(await screen.findByText("You sold Oak chair. Add your bank to get your $55.")).toBeInTheDocument();

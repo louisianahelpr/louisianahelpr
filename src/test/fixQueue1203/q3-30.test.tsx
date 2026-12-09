@@ -1,0 +1,212 @@
+/**
+ * Fix queue 12-03, packet Q3-30 (Jobs: crew jobs and repeating jobs, Posted / Working copy). One test per finding,
+ * each named by its id.
+ *
+ * @mutate src/lib/crewLifecycle.ts | proof_after_urls, poster_confirmed_completion_at, response_deadline"; | proof_after_urls, poster_confirmed_completion_at";
+ * @mutate src/lib/crewLifecycle.ts |     ...(slot.response_deadline ? { response_deadline: slot.response_deadline } : {}),\n |
+ * @mutate src/components/job-card/jobStatusLine.ts |     case "confirm_spot":\n | case "never_a_wait":\n
+ * @mutate src/components/tracker/crewPosterStep.ts | answerBy.getTime() > now ? instantLabel(answerBy.getTime()) : slotLabel | false ? instantLabel(answerBy.getTime()) : slotLabel
+ * @mutate src/hooks/useActivityData.ts | helper_completed_at, poster_confirmed_completion_at, response_deadline") | helper_completed_at, poster_confirmed_completion_at")
+ * @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx | {step === "confirm" && slot.response_deadline ? ( | {false ? (
+ * @mutate src/components/quotes/JobListQuotes.tsx |     return <NoRequestsYet focus={focus} className={className} />; |     return null;
+ * @mutate src/pages/post-job/usePostJobForm.ts | (searchParams.get("price") === "quotes" ? "quotes" : "price") | ("price" as PriceMode)
+ * @mutate src/components/quotes/JobListQuotes.tsx | className={focus ? "mb-2 text-page-title" : | className={focus ? "mb-2 text-sm font-semibold text-foreground" :
+ * @mutate src/components/quotes/JobListQuotes.tsx | className={focus ? `mb-4 rounded-2xl bg-primary/5 p-3 ring-1 ring-primary/20 ${className}` : | className={focus ? `mb-4 ${className}` :
+ * @mutate supabase/functions/_shared/notification-templates.ts |       const stamped = f.crewSlotDeadline ?? f.job.response_deadline; |       const stamped = f.job.response_deadline;
+ * @mutate src/components/job-card/ActivityEmptyState.tsx | wordInLang("jw.quotesEmptyNoneTitle", "No quote requests yet") | wordInLang("jw.emptyQuotesTitle", "Nothing here yet")
+ * @mutate src/components/job-card/ActivityEmptyState.tsx |           ) : quotesEmpty ? ( |           ) : false ? (
+ * @mutate src/components/job-card/ActivityEmptyState.tsx | wordInLang("jw.emptyWorkingTitle", "You haven't applied to any jobs yet") | "No jobs yet"
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { blankComments } from "../helpers/blankNonCode";
+
+vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_: string, fn: () => void) => fn, gatedProps: () => ({}) }) }));
+vi.mock("@/lib/quotes/api", () => ({ fetchMyQuoteRequests: async () => [], fetchMyJobQuotes: async () => [] }));
+
+import { CREW_SLOT_COLUMNS, withCrewSlotStamps, type CrewSlot } from "@/lib/crewLifecycle";
+import { helperDeadline } from "@/components/job-card/jobStatusLine";
+import { crewPosterStep } from "@/components/tracker/crewPosterStep";
+import { JobListQuotes, ASK_FOR_QUOTES_PATH } from "@/components/quotes/JobListQuotes";
+import { ActivityEmptyState } from "@/components/job-card/ActivityEmptyState";
+import { enJobWorking } from "@/lib/i18n/enJobWorking";
+import { esJobWorking } from "@/lib/i18n/esJobWorking";
+import type { Job } from "@/components/job-card/activityConstants";
+import { NOTIFICATION_TEMPLATES } from "../../../supabase/functions/_shared/notification-templates";
+
+const ROOT = resolve(__dirname, "../../..");
+const navigateSpy = vi.fn();
+const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
+
+const slot = (over: Partial<CrewSlot> = {}): CrewSlot => ({
+  id: "s1",
+  job_id: "j1",
+  helper_id: "h1",
+  status: "accepted",
+  helper_confirmed_at: null,
+  helper_on_the_way_at: null,
+  helper_arrived_at: null,
+  helper_arrival_verified_at: null,
+  poster_confirmed_arrival_at: null,
+  poster_confirmed_working_at: null,
+  helper_completed_at: null,
+  proof_before_urls: null,
+  proof_after_urls: null,
+  ...over,
+});
+
+const NEW_KEYS = [
+  "jw.crewSpotLeft", "jw.crewSpotExpired", "jw.crewSpotStart", "jw.crewSpotStarted", "jw.crewSpotNote",
+  "jw.quotesSectionTitle", "jw.quotesNoneTitle", "jw.quotesNoneBody", "jw.quotesAskButton",
+  "jw.emptyWorkingTitle", "jw.emptyPostedBody", "jw.emptyWorkingBody",
+  "jw.quotesEmptyNoneTitle", "jw.quotesEmptyNoneBody", "jw.quotesEmptyPostJob",
+] as const;
+
+const renderQuotes = (focus: boolean) =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <JobListQuotes tab="posted" focus={focus} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+
+describe("fix queue 12-03 Q3-30", () => {
+  it("JOB-504 FTU-0321: a crew member's card, strip and the poster's line show when the spot offer runs out", () => {
+    // The roster read carries the member's own answer-by.
+    expect(CREW_SLOT_COLUMNS.split(",").map((c) => c.trim())).toContain("response_deadline");
+    expect(src("src/hooks/useActivityData.ts")).toMatch(/\.from\("group_job_helpers"\)\s*\.select\("[^"]*\bresponse_deadline\b[^"]*"\)\s*\.in\("job_id", groupIds\)/);
+
+    // The collapsed strip: "Accept your spot" gets its clock from the member's row.
+    // A fixed Thu/Sat pair more than a year past, with `now` passed in: the job day never meets the real clock
+    // (jobDayFixtureTimezone's time-bomb guard).
+    const deadline = "2020-12-10T21:30:00Z";
+    const job = withCrewSlotStamps({ id: "j1", is_group_job: true, response_deadline: null } as unknown as Job, slot({ response_deadline: deadline }));
+    expect(job.response_deadline).toBe(deadline);
+    expect(helperDeadline("confirm_spot", job)).toMatchObject({ at: deadline, consequenceText: "left to accept", expiredText: "Spot expired" });
+    // A slot with no answer-by leaves the job alone.
+    expect(withCrewSlotStamps({ response_deadline: null } as unknown as Job, slot()).response_deadline).toBeNull();
+
+    // The poster's next step names the member's answer-by, not the job's start.
+    const now = Date.parse("2020-12-10T12:00:00Z");
+    const step = crewPosterStep(
+      [{ helper_id: "h1", status: "accepted", helper_confirmed_at: null, response_deadline: deadline }],
+      { h1: "Marcus Lee" },
+      { date_needed: "2020-12-12", start_time: "09:00" },
+      now,
+    );
+    expect(step?.text).toBe("Waiting on Marcus to confirm their spot");
+    expect(step?.by).toMatch(/^by Thu 3:30\sPM$/);
+    // No answer-by on the row: the job's start, as before.
+    const fallback = crewPosterStep([{ helper_id: "h1", status: "accepted", helper_confirmed_at: null }], { h1: "Marcus" }, { date_needed: "2020-12-12", start_time: "09:00" }, now);
+    expect(fallback?.by).toMatch(/^by Sat 9:00\sAM$/);
+
+    // The expanded card's confirm step draws the two-clock panel with the answer-by and the no-strike note.
+    const card = src("src/pages/jobs/appliedJobCard/CrewMemberSection.tsx");
+    expect(card).toContain('{step === "confirm" && slot.response_deadline ? (');
+    expect(card).toMatch(/\{ id: "answer", at: slot\.response_deadline, text: wordInLang\("jw\.crewSpotLeft", "left to accept"\)/);
+    expect(card).toContain('note={wordInLang("jw.crewSpotNote"');
+  });
+
+  it("V-124: the quotes explainer says what a quote is, that asking is free, and has an Ask for quotes button", async () => {
+    renderQuotes(true);
+    expect(await screen.findByText("Not sure what to pay? Ask for quotes.")).toBeTruthy();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("local people who do this kind of work send you their price. Asking is free");
+    expect(text).not.toContain("Budget step");
+    expect(screen.getByRole("button", { name: "Ask for quotes" })).toBeTruthy();
+    // The button opens Post a job with Get quotes already picked.
+    expect(ASK_FOR_QUOTES_PATH).toBe("/post-job?price=quotes");
+    expect(src("src/pages/post-job/usePostJobForm.ts")).toContain('useState<PriceMode>(() => (searchParams.get("price") === "quotes" ? "quotes" : "price"))');
+  });
+
+  it("V-131: arriving from a quotes link, the quotes heading is at the page-title size and the section is highlighted", async () => {
+    const focused = renderQuotes(true);
+    const h = await screen.findByRole("heading", { name: "Your quote requests" });
+    // The same token as the Jobs page title (PageHeader's h1), not the 20px section size.
+    expect(h.className.split(/\s+/)).toContain("text-page-title");
+    expect(h.className).not.toContain("text-headline-section");
+    expect(h.getAttribute("data-quotes-heading")).toBe("focus");
+    const section = h.closest("section")!;
+    expect(section.hasAttribute("data-quotes-highlight")).toBe(true);
+    expect(section.className).toContain("bg-primary/5");
+    expect(section.className).toContain("ring-primary/20");
+    focused.unmount();
+  });
+
+  const noPostsQuotes = () =>
+    render(
+      <MemoryRouter>
+        <ActivityEmptyState
+          tab="posted" loadError={false} postedJobsCount={0} appliedAppsCount={0} statusFilter="all" hasSearch={false}
+          onRetry={() => {}} onNavigate={navigateSpy} noQuoteRequests
+        />
+      </MemoryRouter>,
+    );
+
+  it("V-124 V-131: no posts and no quote requests, the quotes link names quotes, explains them and has Ask for quotes", () => {
+    navigateSpy.mockClear();
+    noPostsQuotes();
+    const text = document.body.textContent ?? "";
+    expect(screen.getByText("No quote requests yet")).toBeTruthy();
+    expect(text).toContain("Not sure what to pay? Ask for quotes. Describe the job, and local people who do this kind of work send you their price. Asking is free, and you don't have to accept any.");
+    expect(text).not.toContain("Budget step");
+    expect(text).not.toContain("Nothing here yet");
+    screen.getByRole("button", { name: "Ask for quotes" }).click();
+    expect(navigateSpy).toHaveBeenCalledWith("/post-job?price=quotes");
+    screen.getByRole("button", { name: "Post a job" }).click();
+    expect(navigateSpy).toHaveBeenLastCalledWith("/post-job");
+  });
+
+  it("JOB-504 FTU-0321: a crew offer notice says accept by the member's own answer-by when the job has none", () => {
+    const tpl = NOTIFICATION_TEMPLATES.job_offer;
+    expect(tpl.needs).toContain("crewSlot");
+    const now = new Date("2026-12-10T12:00:00Z");
+    const base = {
+      job: { id: "j1", title: "Move a couch", customer_id: "p1", helper_id: null, response_deadline: null, dispute_status: null },
+      senderRole: "poster" as const,
+      application: { status: "accepted", decline_reason: null },
+      senderFirstName: "Dana",
+      now,
+    };
+    const crew = tpl.build({ ...base, crewSlotDeadline: "2026-12-10T21:30:00Z" })!;
+    expect(crew.message).toMatch(/^Dana picked you for "Move a couch"\. Next: accept by Thu 3:30\sPM, or the offer expires\.$/);
+    // Without the slot's answer-by it is the old "soon" line, so the test above reads the slot.
+    expect(tpl.build(base)!.message).toContain("Next: accept soon, or the offer expires.");
+    // The edge function loads the member's row for it.
+    expect(src("supabase/functions/create-notification/index.ts")).toMatch(/needs\.includes\("crewSlot"\)[\s\S]{0,200}\.from\("group_job_helpers"\)\s*\.select\("response_deadline"\)\s*\.eq\("job_id", job\.id\)\s*\.eq\("helper_id", user_id\)/);
+  });
+
+  it("V-125 V-136: the empty Posted and Working tabs say what a job is, who does it and how the money works", () => {
+    const base = { loadError: false, postedJobsCount: 0, appliedAppsCount: 0, statusFilter: "all", hasSearch: false, onRetry: () => {}, onNavigate: () => {} };
+    const posted = render(<MemoryRouter><ActivityEmptyState tab="posted" {...base} /></MemoryRouter>);
+    let text = document.body.textContent ?? "";
+    expect(text).toContain("Need a hand? Post a job, like mowing, moving or cleaning, and local people can offer to do it.");
+    expect(text).toContain("You pay when you hire (by card) or when you post (by bank).");
+    expect(text).not.toContain("Post a job and Helprs near you can apply.");
+    posted.unmount();
+
+    render(<MemoryRouter><ActivityEmptyState tab="applied" {...base} /></MemoryRouter>);
+    text = document.body.textContent ?? "";
+    expect(text).toContain("You haven't applied to any jobs yet");
+    expect(text).toContain("Neighbors post paid jobs like moving furniture or yard work.");
+    expect(text).not.toContain("No jobs yet");
+    expect(text).not.toContain("Apply to jobs near you.");
+  });
+
+  it("JOB-504 V-124 V-125 V-136: every new string is in English and Spanish and reads like a person wrote it", () => {
+    expect(NEW_KEYS.length).toBeGreaterThan(10);
+    const en = enJobWorking as Record<string, string>;
+    const es = esJobWorking as Record<string, string>;
+    for (const k of NEW_KEYS) {
+      expect(en[k], k).toBeTruthy();
+      expect(es[k], k).toBeTruthy();
+      expect(es[k], k).not.toBe(en[k]);
+      expect(en[k], k).not.toMatch(/—|seamless|effortless|elevate|unlock|empower|journey|Whether you/i);
+    }
+  });
+});

@@ -1,5 +1,5 @@
 // @mutate src/components/HelperAvailability.tsx | disabled={!changesWeek(preset.apply)} | disabled={false}
-// @mutate src/components/HelperAvailability.tsx | label: "Turn weekends off" | label: "Weekends off"
+// @mutate src/components/HelperAvailability.tsx | label: wordInLang("jh.a.presetWeekendsOff", "Turn weekends off") | label: "Weekends off"
 /**
  * Q34: A "QUICK SET" PRESET THAT WOULD CHANGE NOTHING IS DISABLED.
  *
@@ -35,7 +35,14 @@ describe("HelperAvailability quick-set presets", () => {
     render(<HelperAvailability userId="u-1" />);
     await waitFor(() => expect(screen.getByRole("button", { name: "Copy Mon to all" })).toBeTruthy());
 
-    // Default week: every day 09:00-17:00. Copying Monday changes nothing.
+    // Default week (fix queue 1203 V-337): weekdays 09:00-17:00, weekends off. Weekdays 9-5 and Weekends off
+    // change nothing; copying Monday turns the weekend on.
+    expect(preset("Set weekdays 9–5")).toHaveProperty("disabled", true);
+    expect(preset("Turn weekends off")).toHaveProperty("disabled", true);
+    expect(preset("Copy Mon to all")).toHaveProperty("disabled", false);
+
+    // Every day 09:00-17:00. Copying Monday changes nothing.
+    fireEvent.click(preset("Copy Mon to all"));
     expect(preset("Copy Mon to all")).toHaveProperty("disabled", true);
     expect(preset("Set weekdays 9–5")).toHaveProperty("disabled", false);
     expect(preset("Turn weekends off")).toHaveProperty("disabled", false);

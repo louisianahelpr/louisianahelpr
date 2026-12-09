@@ -57,4 +57,6 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.ns.forSaleNew": "Nuevo en Declutter",
   "home.ns.noJobs": "Todavía no hay trabajos abiertos cerca de usted. Le avisamos cuando se publique uno.",
   "home.ns.noJobsLa": "Todavía no hay trabajos abiertos en Luisiana. Le avisamos cuando se publique uno.",
+  "home.gs.fees": "Cómo funcionan las tarifas",
+  "home.gs.safety": "Cómo cuidarse",
 };

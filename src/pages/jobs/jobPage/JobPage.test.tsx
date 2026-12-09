@@ -952,7 +952,8 @@ describe("job page, the hired Helpr", () => {
     expect(screen.getByLabelText(/^Job progress, step 5 of 6: Working, waiting on you\./)).toBeTruthy();
     expect(screen.getByText("Next: mark it done when you finish")).toBeTruthy();
     expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Open in Jobs" }));
+    // Fix queue 1203 FTU-0514: with Directions also on offer, Open in Jobs may sit in More options (one tap either way).
+    pressAction("Open in Jobs");
     // F10: Working's own card for THIS job, in its bucket and opened (`?job=`; `?highlight=` there is an application id).
     expect(screen.getByTestId("where").textContent).toBe(`/jobs?tab=working&job=${row().id}&open=1`);
   });
@@ -1717,7 +1718,7 @@ describe("the poster acts on the job page (LEAD-JOBPAGE-LAYOUT, owner 2026-10-31
   });
 
   // F300 (audit 11-10): the unpaid draft still offered "Copy a link to this job", a link to a job nobody can see.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx |   const canShare = open && !jobIsUnfundedDraft(job); |   const canShare = open;
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx |   const canShare = open && !jobIsUnfundedDraft(job) && |   const canShare = open &&
   it("an unpaid draft offers no share link; a paid open job does", () => {
     // L23 (audit 11-21): with nobody applied, the "No applicants yet" card's own button is the share.
     const shareName = /^(Share this job|Copy a link to this job|Copy link to this job|Copy job link|Share job)$/;
@@ -1822,7 +1823,7 @@ describe("one row of buttons at every stage (B93)", () => {
     // The review window is IN the next-step line (owner 11-01, live Done-stage screenshot), never a second panel.
     const line = document.querySelector("[data-next-step]") as HTMLElement;
     await waitFor(() => expect(line.textContent).toMatch(/Rhonda/));
-    expect(line.textContent).toMatch(/^Next: approve Rhonda's work · 23h 5\dm left to approve or ask for a change, then Helpr support steps in$/);
+    expect(line.textContent).toMatch(/^Next: approve Rhonda's work · 23h 5\dm left to tap Approve and release or Something's not right, then Helpr support steps in$/);
     expect(document.querySelector("[data-approve-by]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/to review — then Helpr support steps in/);
   });
@@ -1914,7 +1915,7 @@ describe("one row of buttons at every stage (B93)", () => {
   });
 
   // Audit 12-1 #71: the poster's page had SOS in More options; the hired Helpr's page for the same arrived job did not.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | waitingApproval ? null : work, ...helprExits.actions, sos.action] | waitingApproval ? null : work, ...helprExits.actions]
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | ...helprMore.actions, sos.action] | ...helprMore.actions]
   it("the hired Helpr on the way or on site has SOS in More options, which opens Are you safe?; none before setting out", async () => {
     state.job = row({ helper_id: ME, status: "in_progress", helper_on_the_way_at: "2026-10-28T12:00:00Z", helper_arrived_at: "2026-10-28T12:30:00Z" });
     state.party = true;
@@ -1936,7 +1937,7 @@ describe("one row of buttons at every stage (B93)", () => {
 
   // F287 (audit 11-10): a paid job's Helpr page said only "Approved and paid out to you." beside Message and an
   // "Open in Jobs" that only went back to the list. Now it names what was sent and when, and drops Open in Jobs.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, sos.action] | job.status === "cancelled" ? null : work, ...helprExits.actions, sos.action]
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action] | job.status === "cancelled" ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action]
   // @mutate src/pages/jobs/jobPage/JobPageParts.tsx |       {paid && job.payment_status === "released" ? <PaidOutLine jobId={job.id} fallback={paid} /> |       {paid && false ? <PaidOutLine jobId={job.id} fallback={paid} />
   it("F287: a paid job says 'Paid out $X on <when>' and offers no Open in Jobs", async () => {
     state.paidOut = { cents: 8340, at: "2026-11-09T20:10:00Z" };
@@ -1963,12 +1964,12 @@ describe("one row of buttons at every stage (B93)", () => {
 /*
  * JOB PAGE LAYOUT V2 (owner 2026-11-01 12:00 PM, mockups 4 and 5) and the next-step line (12:05 PM).
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1"> |         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-2">
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const detailsLong = posterDetails.length > 90 |   const detailsLong = posterDetails.length > 90000
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const detailsLong = posterDetails.length > 320 |   const detailsLong = posterDetails.length > 90000
  * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |   const stepRight = cardLead \|\| (!!lead && !plainLead); |   const stepRight = cardLead \|\| leadIsStep;
  * @mutate src/components/tracker/jobProgressState.ts |   if (status === "in_progress" && !job.is_group_job && (job.proof_after_urls |   if (false && status === "in_progress" && !job.is_group_job && (job.proof_after_urls
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const offerOut = isPoster && offerIsOut(job); |   const offerOut = false;
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |  && job.direct_offer_status !== "pending"; | ;
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | msg, job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, sos.action] | msg, job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, sos.action]
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) \|\| job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action] | msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action]
  */
 describe("job page layout V2 (owner 11-01, mockups 4 and 5)", () => {
   const LONG = "Mow and weed eat an empty lot in New Iberia. The edge of the bank near the water has become overgrown and needs to be weed eaten.";
@@ -2024,15 +2025,20 @@ describe("job page layout V2 (owner 11-01, mockups 4 and 5)", () => {
     expect(document.querySelector("[data-next-step]")?.textContent).toBe("Next: your after photos are in. Mark it done");
   });
 
-  it("details: two lines and Show more on a phone; a short description has no Show more", () => {
-    state.job = working();
+  // Fix queue 1203 V-114: up to eight lines on a phone (two hid what decides whether to apply), then Show more.
+  it("details: eight lines and Show more on a phone; a short or two-sentence description has no Show more", () => {
+    state.job = { ...working(), description: `${LONG} `.repeat(4) };
     state.party = true;
     renderPage();
     const text = document.querySelector("[data-details-text]")!;
-    expect(text.getAttribute("class")).toContain("line-clamp-2");
+    expect(text.getAttribute("class")).toContain("line-clamp-[8]");
     fireEvent.click(screen.getByRole("button", { name: "Show more" }));
-    expect(document.querySelector("[data-details-text]")!.getAttribute("class")).not.toContain("line-clamp-2");
+    expect(document.querySelector("[data-details-text]")!.getAttribute("class")).not.toContain("line-clamp-[8]");
     expect(screen.getByRole("button", { name: "Show less" })).toBeTruthy();
+    cleanup();
+    state.job = working();
+    renderPage();
+    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
     cleanup();
     state.job = row();
     renderPage();
@@ -2146,7 +2152,7 @@ describe("job page, no dead column at 1440", () => {
 
 /**
  * JA-49 (lead 11-01, B107): the poster's direct offer out names the offered Helpr and says until when it stands.
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |  ?? (offerPending ? offerTarget.data ?? null : null) : null; |  : null;
+ * @mutate src/pages/jobs/jobPage/usePosterHelperId.ts |  ?? (offerPending ? offerTarget.data ?? null : null) : null; |  : null;
  * @mutate src/components/tracker/jobNextStep.ts |     return { who: "them", text: t("ns.waitAccept", { name: other \|\| t("ns.theHelpr") }), by }; |     return { who: "them", text: t("ns.waitAccept", { name: other \|\| t("ns.theHelpr") }) };
  * @mutate src/pages/jobs/jobPage/useJobPage.ts |  completed_at, direct_offer_expires_at, response_deadline, has_active_dispute, |  completed_at, response_deadline, has_active_dispute,
  */
@@ -2296,7 +2302,7 @@ describe("job page: couldn't finish, continue another day (owner 2026-11-01, Yus
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |   const noShowLead = !job.is_group_job && NO_ARRIVAL_WAITS.has(posterWait ?? ""); |   const noShowLead = false;
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |     ? { label: t("jp.reportNoShow"), go: posterFlows.noShow, disabled: !posterFlows.ready, plain: true } |     ? { label: t("jp.reportNoShow"), go: posterFlows.finish, disabled: !posterFlows.ready, plain: true }
   // @mutate src/pages/jobs/jobPage/JobPage.tsx | go: posterFlows.noShow, disabled: !posterFlows.ready, plain: true } | go: posterFlows.noShow, disabled: !posterFlows.ready }
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | ...(noShowLead && posterFinish.lead ? | ...(false && posterFinish.lead ?
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | ...(posterFinish.inMenu ? | ...(false && posterFinish.inMenu ?
   it("a no-show job: Report no-show leads the bar and the release is never the primary action", async () => {
     continueState.row = null;
     state.job = underWay({ budget: 90, date_needed: jobLocalDateISO(-8), helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null });
@@ -2577,7 +2583,10 @@ describe("A3-44: Leave series sits in the hired Helpr's More options", () => {
     const sheet = document.querySelector("[data-row-options]") as HTMLElement;
     await within(sheet).findByRole("button", { name: "Leave series" });
     fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
-    expect(pageActions()).toEqual(expect.arrayContaining(["Message Rhonda", "Open in Jobs", "Leave series"]));
+    // Fix queue 1203 FTU-1737: beside the step (it opens the Working card), no "Open in Jobs".
+    const listed = pageActions();
+    expect(listed).toEqual(expect.arrayContaining(["Message Rhonda", "Leave series"]));
+    expect(listed).not.toContain("Open in Jobs");
     expect(within(document.querySelector("[data-job-series]") as HTMLElement).queryByRole("button", { name: "Leave series" })).toBeNull();
     pressAction("Leave series");
     expect(await screen.findByRole("alertdialog", { name: /Leave "Pressure wash driveway"\?/ })).toBeTruthy();

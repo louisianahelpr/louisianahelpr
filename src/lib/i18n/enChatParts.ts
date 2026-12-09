@@ -98,6 +98,14 @@ export const enChatParts = {
   "cp.sosShareNoLoc": "I have a Louisiana Helpr job going on. My phone couldn't share my location, so please check in with me.",
   // FTU-1147 (fix queue 12-03 Q3-15 review): the seller's manager (manager mode, the messages part) reads the order chat too.
   "cp.ot.manager": " {name} helps the seller and can read it.",
+  // FTU-0383: the safety sheet's support row names the team, not "Helpr" (the worker everywhere else).
+  "cp.sosTalk": "Talk to Louisiana Helpr support",
+  // FTU-0383 review: the sheet opens for the poster AND the Helpr, so the sub line fits both. FTU-0552: how fast we answer.
+  "cp.sosTalkSubBoth": "Our team reads every message. The other person on the job doesn't see it.",
+  "cp.sosReplyPromise": "We usually answer within a few hours.",
+  // FTU-0390 review: the poster's word for a fix they asked for (their button was Something's not right). The Helpr
+  // and admin keep "Revision requested".
+  "cp.chip.revision_requested.poster": "Fix asked",
 } as const;
 
 addEnglish(enChatParts);

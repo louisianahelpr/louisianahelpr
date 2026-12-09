@@ -193,6 +193,16 @@ function GrantSetup() {
   );
 }
 
+/**
+ * FTU-1181 (fix queue 12-03): the seller's line follows the parts she turned on. The manager never posts a listing
+ * (approveFirst), but with Offers on they accept or decline for her, and with Messages on they answer buyers.
+ */
+export function managedByWords(g: Pick<ManagerGrant, "manager_first_name" | "can_offers" | "can_messages">): string {
+  const name = g.manager_first_name;
+  return [t("dsl.mgr.approveFirst", { name }), g.can_offers && t("dsl.mgr.canOffers", { name }), g.can_messages && t("dsl.mgr.canMessages", { name })]
+    .filter(Boolean).join(" ");
+}
+
 /** The seller's card while an offer is out or a manager is active. */
 function ManagedBy({ g }: { g: ManagerGrant }) {
   const qc = useQueryClient();
@@ -219,7 +229,7 @@ function ManagedBy({ g }: { g: ManagerGrant }) {
       <h2 id="managed-by-title" className="text-base font-semibold">{offered ? `Asked ${name} to help` : `Managed by ${name}`}</h2>
       <NextStep className="mt-1" value={offered
         ? { who: "them", text: `Waiting on ${name} to accept` }
-        : { who: "info", text: t("dsl.mgr.approveFirst", { name }) }} />
+        : { who: "info", text: managedByWords(g) }} />
       <p className="mt-2 text-ds-14 text-muted-foreground">{shareWords(g)} · {on.join(", ")}</p>
       {editing ? (
         <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>

@@ -43,9 +43,9 @@ describe("11-20 #11: a card's photo wears one tag", () => {
   it("the order: Yours, then the rule tag, then trades; porch pickup (the default) never wears one", () => {
     expect(tagsOn({}, "demand", true)).toEqual(["Yours"]);
     expect(tagsOn({}, "demand")).toEqual(["In demand"]);
-    expect(tagsOn({}, "delivery")).toEqual(["Helpr delivery"]);
-    expect(tagsOn({}, null)).toEqual(["Trades OK"]);
-    expect(tagsOn({ porch_ok: false }, null)).toEqual(["Trades OK"]);
+    expect(tagsOn({}, "delivery")).toEqual(["Can be delivered"]);
+    expect(tagsOn({}, null)).toEqual(["Open to trades"]);
+    expect(tagsOn({ porch_ok: false }, null)).toEqual(["Open to trades"]);
     expect(tagsOn({ accepts_trades: false }, null)).toEqual([]);
     expect(tagsOn({ porch_ok: false, accepts_trades: false }, null)).toEqual([]);
     expect(photoTagOf({ accepts_trades: false }, null, false)).toBeNull();

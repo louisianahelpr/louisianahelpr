@@ -836,6 +836,8 @@ const giftGuidesEnglish = {
   kidAgeMonths: (min: number, max?: number) => (max === undefined ? `${min} months and up` : `${min} to ${max} months`),
   /** Q3-13 review: a part-year start with a whole-year end: "18 months to 5 years". */
   kidAgeMonthsTo: (minMonths: number, maxYears: number) => `${minMonths} months to ${maxYears} years`,
+  /** V-026 (fix queue 1203 Q3-13): the short word under each toolbar icon. Each sits inside its button's spoken name. */
+  toolWords: { search: "Search", sort: "Sort", filter: "Filter", saved: "Saved", share: "Share" },
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

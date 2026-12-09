@@ -1408,8 +1408,9 @@ export async function fetchReportedQuestions(questionIds: string[]): Promise<Rep
 }
 
 /** B48 (owner decision 10-31, App Store 1.2): an admin removes a reported question, or only its answer; the report resolves. */
-export async function removeReportedQuestion(questionId: string, part: "question" | "answer", reportId: string): Promise<string> {
-  const res = await supabase.rpc("declutter_admin_remove_question", { p_question_id: questionId, p_part: part, p_note: "", p_report_id: reportId });
+export async function removeReportedQuestion(questionId: string, part: "question" | "answer", reportId: string, note = ""): Promise<string> {
+  // DEC-575: the admin's reason; the server sends it to the asker (question) or the seller (answer).
+  const res = await supabase.rpc("declutter_admin_remove_question", { p_question_id: questionId, p_part: part, p_note: note, p_report_id: reportId });
   const admin = res.error ? await loadAdminRpcErrorCopy() : null;
   return rpcData(res, (e) => admin?.rpcErrorMessage("declutter_admin_remove_question", e) ?? null) as string;
 }
@@ -1428,8 +1429,9 @@ export async function fetchReportedReviews(reviewIds: string[]): Promise<Reporte
 }
 
 /** A3-75: an admin removes a reported Declutter review (members stop seeing it; it leaves the rating); the report resolves. */
-export async function removeReportedReview(reviewId: string, reportId: string): Promise<string> {
-  const res = await supabase.rpc("declutter_admin_remove_review", { p_review_id: reviewId, p_note: "", p_report_id: reportId });
+export async function removeReportedReview(reviewId: string, reportId: string, note = ""): Promise<string> {
+  // DEC-575: the admin's reason; the server sends it to the reviewer.
+  const res = await supabase.rpc("declutter_admin_remove_review", { p_review_id: reviewId, p_note: note, p_report_id: reportId });
   const admin = res.error ? await loadAdminRpcErrorCopy() : null;
   return rpcData(res, (e) => admin?.rpcErrorMessage("declutter_admin_remove_review", e) ?? null) as string;
 }

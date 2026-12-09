@@ -12,8 +12,8 @@
  * defects RED, incl. the old no-argument overload left in place, which makes
  * a no-argument call ambiguous).
  *
- * @mutate supabase/migrations/20261028194414_declutter_admin_pending_include_test.sql |        AND (COALESCE(p_include_test, false) OR NOT EXISTS (SELECT 1 FROM public.profiles sp WHERE sp.user_id = i.seller_id AND sp.is_seed)) |        AND true
- * @mutate supabase/migrations/20261028194414_declutter_admin_pending_include_test.sql | p_include_test boolean DEFAULT false) | p_include_test boolean DEFAULT true)
+ * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |        AND (COALESCE(p_include_test, false) OR NOT EXISTS (SELECT 1 FROM public.profiles sp WHERE sp.user_id = i.seller_id AND sp.is_seed)) |        AND true
+ * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql | declutter_admin_pending_items(p_include_test boolean DEFAULT false) | declutter_admin_pending_items(p_include_test boolean DEFAULT true)
  */
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";

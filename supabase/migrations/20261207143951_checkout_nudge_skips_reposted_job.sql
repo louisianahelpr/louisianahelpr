@@ -54,7 +54,7 @@ BEGIN
       AND newer.id <> this_job.id
       AND newer.created_at > this_job.created_at
       AND newer.created_at <= this_job.created_at + INTERVAL '24 hours'
-      AND newer.payment_status IN ('held', 'escrow', 'payout_pending', 'released')
+      AND newer.payment_status IN ('escrow', 'payout_pending', 'released', 'held')
       AND (lower(btrim(newer.title)) = lower(btrim(this_job.title)) OR newer.category = this_job.category)
     WHERE this_job.id = p_job_id
     LIMIT 1

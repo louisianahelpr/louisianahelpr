@@ -12,14 +12,15 @@
  * @mutate src/pages/info/giftGuides/printables/NameMaker.tsx |           swallowNextClick(); |           void 0;
  * @mutate src/pages/info/giftGuides/printables/NameMaker.tsx |     ev.stopPropagation(); |     void 0;
  * @mutate src/content/printables.ts |     if (seen.has(d.set)) return []; |     if (false) return [];
- * @mutate src/content/printables.ts |     : set.length > 1 ? set[(set.indexOf(chosen) + i) % set.length] |     : set.length > 99 ? set[0]
+ * @mutate src/content/printablesMaker.ts |     : set.length > 1 ? set[(set.indexOf(chosen) + i) % set.length] |     : set.length > 99 ? set[0]
  * @mutate src/pages/info/giftGuides/printables/NameMaker.tsx |         held.current = false;\n        e.preventDefault(); |         held.current = false;\n        void 0;
  * @mutate src/pages/info/giftGuides/printables/NameMaker.tsx | onClick={() => { setDesignId(zoomDesign.id); setZoomId(null); }} | onClick={() => { setZoomId(null); }}
  * @mutate src/pages/info/giftGuides/printables/NameMaker.tsx | src={zoomDesign.image} | src={zoomDesign.thumb ?? zoomDesign.image}
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { DESIGN_SETS, PRINTABLES, pickerDesigns, sheetPages, type OverlayProduct } from "@/content/printables";
+import { DESIGN_SETS, PRINTABLES, pickerDesigns, type OverlayProduct } from "@/content/printables";
+import { sheetPages } from "@/content/printablesMaker";
 import NameMaker from "@/pages/info/giftGuides/printables/NameMaker";
 
 const tags = PRINTABLES.find((p): p is OverlayProduct => p.kind === "overlay" && p.id === "gift-tags")!;

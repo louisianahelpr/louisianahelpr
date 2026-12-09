@@ -24,7 +24,7 @@
 // @mutate supabase/functions/shop-photo/index.ts |   const rl = await checkRateLimit(req, | const rl = { allowed: true, retryAfter: 0 }; void (req,
 // @mutate supabase/functions/shop-photo/index.ts |       if (og) {\n | if (false) {\n
 // @mutate supabase/functions/shop-photo/index.ts | !(length > 0 && length <= FALLBACK_MAX_BYTES) | false
-// @mutate supabase/functions/shop-photo/index.ts | &quality=80${square ? "" : "&format=origin"}` | &quality=80`
+// @mutate supabase/functions/shop-photo/index.ts | &quality=${quality}${cropped ? "" : "&format=origin"}` | &quality=${quality}`
 // @mutate supabase/functions/shop-photo/index.ts |     if (og && !type.startsWith("image/jpeg")) { |     if (false) {
 // @mutate supabase/functions/shop-photo/index.ts | maxRequests: 1200, ipMaxRequests: 6000, | maxRequests: 300, ipMaxRequests: 300,
 // @mutate supabase/functions/shop-photo/index.ts |   if (now - lastAlertAt < ALERT_EVERY_MS) return;\n |
@@ -114,8 +114,12 @@ describe("SH2b: shops_public_shop is the anon read, and only the page's fields",
     // and an og answer that is not image/jpeg is refused, so og:image:type is never false.
     // Every non-square answer (link cards, shop pages) keeps format=origin; only the sq=1 card thumbnail (never og)
     // lets storage pick WebP (M4, src/test/publicProfilePhotosHandle.test.tsx).
-    expect(edge).toMatch(/\/storage\/v1\/render\/image\/public\/job-photos\/[^`]*&quality=80\$\{square \? "" : "&format=origin"\}`/);
+    expect(edge).toMatch(/\/storage\/v1\/render\/image\/public\/job-photos\/[^`]*&quality=\$\{quality\}\$\{cropped \? "" : "&format=origin"\}`/);
     expect(edge).toContain('const square = !og && url.searchParams.get("sq") === "1";');
+    // SHO-020: only the sq=1 thumbnail and a Browse card's wide=1 cover are cropped (never og, never a by-id page photo).
+    expect(edge).toContain('const wide = !og && !square && url.searchParams.get("wide") === "1";');
+    expect(edge).toContain("const cropped = square || wide;");
+    expect(edge).toContain("const quality = byRef ? 55 : 80;");
     expect(edge).toMatch(/if \(og && !type\.startsWith\("image\/jpeg"\)\)/);
     // #4 a page bursts ~114 images: the per-address window fits it, the wide one is wider.
     const rate = /const RATE = \{ windowMs: 60_000, maxRequests: (\d+), ipMaxRequests: (\d+),/.exec(edge);

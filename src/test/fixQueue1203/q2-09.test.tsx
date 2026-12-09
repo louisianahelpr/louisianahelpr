@@ -3,8 +3,8 @@
  * SHO-011's database half is src/test/pglite/shopsBrowseSearch.pglite.mjs (CARD_MIGRATION=skip is red); SHO-015's screen
  * is src/pages/search/searchShops.test.tsx; SHO-010's step order is src/test/newMemberHome1114.test.tsx.
  *
- * @mutate src/components/shops/ShopBrowseCard.tsx |       src={shopCardPhotoUrl(path, width, height)} |       src={shopPhotoUrl(path)}
- * @mutate src/components/shops/ShopBrowseCard.tsx |       retrySrc={shopPhotoUrl(path)}\n |
+ * @mutate src/components/shops/ShopBrowseCard.tsx |       src={shopBrowsePhotoUrl(photoRef, width, shape)} |       src={shopBrowsePhotoUrl(photoRef, 1200, shape)}
+ * @mutate src/components/shops/ShopBrowseCard.tsx |       fallback={fallback}\n |
  * @mutate src/components/shops/ShopBrowseCard.tsx | openStatus(shop.hours ?? []) | openStatus([])
  * @mutate src/components/shops/ShopsHomeView.tsx |                 category={s.category_label ? shopCategoryWord(s.category, s.category_label) : categoryLabel(categories.data, s.category)} |                 category={categoryLabel(categories.data, s.category)}
  * @mutate src/components/shops/ShopsHomeView.tsx | (!!group && list.length === 0 && categories.isLoading) | categories.isLoading
@@ -30,6 +30,9 @@ import { resolve } from "node:path";
 
 const URL_BASE = "https://proj.supabase.co";
 const ME = "11111111-2222-4333-8444-555555555555";
+/** SHO-020: shops_browse answers signed refs ('<photo id>.<exp>.<sig>'), never the '<owner uid>/shops/...' path. */
+const LOGO_REF = `aaaaaaaa-0000-4000-8000-000000000001.1765303200.${"a".repeat(32)}`;
+const COVER_REF = `aaaaaaaa-0000-4000-8000-000000000002.1765303200.${"b".repeat(32)}`;
 const h = vi.hoisted(() => {
   vi.stubEnv("VITE_SUPABASE_URL", "https://proj.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "pk");
@@ -101,6 +104,7 @@ import { esPublic } from "@/lib/i18n/esPublic";
 import { esNewMember } from "@/lib/i18n/esNewMember";
 import { esSearch } from "@/lib/i18n/esSearch";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 
 const w = window as unknown as Record<string, unknown>;
 const ROOT = resolve(__dirname, "../../..");
@@ -111,7 +115,7 @@ const ALWAYS = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opens: "00:00"
 const shop = (over: Partial<ShopCard> = {}): ShopCard => ({
   id: "s1", name: "TEST Boudin shop", category: "bakery", area_label: "Broussard", pin_lat: 30, pin_lng: -92, paused: false, miles: 4,
   rating: null, review_count: 0, badges: { id_checked: false, licensed: false, insured: false, registered: false, permit: false },
-  logo_path: `${ME}/shops/logo.jpg`, cover_path: `${ME}/shops/cover.jpg`, hours: ALWAYS, category_label: "Bakery and cakes", group_slug: "food_to_order", ...over,
+  logo_ref: LOGO_REF, cover_ref: COVER_REF, hours: ALWAYS, category_label: "Bakery and cakes", group_slug: "food_to_order", ...over,
 });
 
 beforeEach(() => {
@@ -132,32 +136,33 @@ describe("SHO-016: a Browse card asks for card-sized photos", () => {
   const card = (s: ShopCard) => render(<MemoryRouter><ShopBrowseCard shop={s} category="Bakery" group={null} /></MemoryRouter>);
   const imgs = (c: HTMLElement) => [...c.querySelectorAll("img")];
 
-  it("SHO-016: every photo comes through the image resizer at the size it is drawn, logo and cover", () => {
+  // SHO-020 (20261209083627): the card-sized photo now comes from the shop-photo function by signed ref (it asks
+  // storage's resizer for the same crop at quality 55), never from a storage URL that names the owner's user id.
+  it("SHO-016: every photo comes card-sized at the size it is drawn, logo and cover (SHO-020: by signed ref)", () => {
     const { container } = card(shop());
     const list = imgs(container);
     expect(list).toHaveLength(3);
-    for (const i of list) expect(i.src).toContain("/storage/v1/render/image/public/job-photos/");
+    for (const i of list) expect(i.src.startsWith(`${URL_BASE}/functions/v1/shop-photo?r=`)).toBe(true);
     expect(list.map((i) => new URL(i.src).search)).toEqual([
-      "?width=112&height=112&resize=cover&quality=55",
-      "?width=640&height=320&resize=cover&quality=55",
-      "?width=112&height=112&resize=cover&quality=55",
+      `?r=${LOGO_REF}&w=112&sq=1`,
+      `?r=${COVER_REF}&w=640&wide=1`,
+      `?r=${LOGO_REF}&w=112&sq=1`,
     ]);
   });
 
   it("SHO-016: with no logo the phone row's small cover is small too", () => {
-    const { container } = card(shop({ logo_path: null }));
-    expect(new URL(imgs(container)[0].src).search).toContain("width=112");
-    expect(imgs(container)[0].src).toContain("cover.jpg");
+    const { container } = card(shop({ logo_ref: null }));
+    expect(new URL(imgs(container)[0].src).search).toBe(`?r=${COVER_REF}&w=112&sq=1`);
   });
 
-  it("SHO-016: a resize that fails shows the original, and an original that fails shows the shop's letter", () => {
-    const { container } = card(shop({ cover_path: null }));
+  it("SHO-016: a photo that fails shows the shop's letter (SHO-020: never a retry by storage path)", () => {
+    const { container } = card(shop({ cover_ref: null }));
     const row = container.querySelector("[data-shop-logo-row]") as HTMLElement;
-    fireEvent.error(row.querySelector("img")!);
-    expect(row.querySelector("img")!.src).toBe(`${URL_BASE}/storage/v1/object/public/job-photos/${ME}/shops/logo.jpg`);
     fireEvent.error(row.querySelector("img")!);
     expect(row.querySelector("img")).toBeNull();
     expect(row.textContent).toBe("T");
+    expect(container.innerHTML).not.toContain(ME);
+    expect(container.innerHTML).not.toContain("/storage/v1/");
   });
 });
 
@@ -178,7 +183,7 @@ describe("SHO-011: a Browse card's cover and hours come with its row", () => {
     });
     expect(link.querySelector("[data-card-hours]")!.textContent).toMatch(/^Open now/);
     expect(link.textContent).toContain("Bakery and cakes");
-    expect([...link.querySelectorAll("img")].some((i) => i.src.includes("cover.jpg"))).toBe(true);
+    expect([...link.querySelectorAll("img")].some((i) => i.src.includes(COVER_REF))).toBe(true);
     expect(h.calls).toContain("shops_browse");
     expect(h.calls).not.toContain("shop_photos");
     expect(h.calls).not.toContain("shop_hours");
@@ -197,15 +202,18 @@ describe("SHO-011: a Browse card's cover and hours come with its row", () => {
   });
 
   it("SHO-011: an older server's row (no hours, no cover) still draws", () => {
-    const old = shop({ logo_path: null, hours: undefined, cover_path: undefined, category_label: undefined, group_slug: undefined });
+    const old = shop({ logo_ref: null, hours: undefined, cover_ref: undefined, category_label: undefined, group_slug: undefined });
     const { container } = render(<MemoryRouter><ShopBrowseCard shop={old} category="Bakery" group={null} /></MemoryRouter>);
     expect(container.querySelector("[data-card-hours]")).toBeNull();
     expect(container.querySelector("img")).toBeNull();
   });
 
   it("SHO-011: the newest shops_browse returns them, behind the same switch, sign-in and visibility", () => {
-    const sql = blankSqlComments(src("supabase/migrations/20261207124247_shops_browse_returns_card_hours_and_cover.sql")).replace(/\s+/g, " ");
-    expect(sql).toContain("logo_path text, cover_path text, hours jsonb, category_label text, group_slug text )");
+    // The NEWEST definition (SHO-020, 20261209083627, answers the photos as signed refs in the same places).
+    const def = effectiveDefs(resolve(ROOT, "supabase/migrations")).get("shops_browse");
+    expect(def?.file).toBeTruthy();
+    const sql = blankSqlComments(src(`supabase/migrations/${def!.file}`)).replace(/\s+/g, " ");
+    expect(sql).toContain("logo_ref text, cover_ref text, hours jsonb, category_label text, group_slug text )");
     expect(sql).toContain("BEGIN PERFORM public.require_feature('shops'); IF v_uid IS NULL THEN");
     expect(sql).toContain("WHERE public.shop_visible_to(s.id, v_uid)");
     expect(sql).toContain("FROM PUBLIC, anon;");

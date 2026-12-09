@@ -32,8 +32,12 @@
  * @mutate supabase/functions/stripe-webhook/handlers/shopCheckout.ts |   if (pi.status !== "requires_capture") { |   if (false) {
  * @mutate supabase/functions/stripe-webhook/handlers/shopCheckout.ts |     p_livemode: event.livemode === true,\n  }); |     p_livemode: false,\n  });
  * @mutate supabase/functions/declutter-money/index.ts |     const swept = await admin.rpc("shop_order_sweep", {}); |     const swept = { error: null, data: {} };
- * @mutate supabase/functions/shop-checkout/index.ts |     if (addr === "missing") return json({ error: "pickup_address_missing" }, 409); |
- * @mutate supabase/functions/shop-checkout/index.ts |   if (!mode \|\| !taxAddress \|\| o.seller_id !== ownerId) { |   if (!mode \|\| !taxAddress) {
+ * @mutate supabase/functions/shop-checkout/index.ts |       if (!atHomeAsked) return json({ error: "pickup_address_missing" }, 409); |
+ * @mutate supabase/functions/shop-checkout/index.ts |       if (!atHomeAsked) return json({ error: "pickup_address_missing" }, 409); |       return json({ error: "pickup_address_missing" }, 409);
+ * @mutate supabase/functions/shop-checkout/index.ts |   if (!calcAddress) {
+    await closeFrozen("the shop has no pickup address"); |   if (false) {
+    await closeFrozen("the shop has no pickup address");
+ * @mutate supabase/functions/shop-checkout/index.ts |   if (!mode \|\| o.seller_id !== ownerId) { |   if (!mode) {
  * Q2105 step 2 (a gift card pays first):
  * @mutate supabase/functions/shop-checkout/index.ts |      p_credit_id: giftCardId, p_order_id: o.id, p_user_id: user.id, p_tax_cents: tax.cents, p_retired_session: null, |      p_credit_id: giftCardId, p_order_id: o.id, p_user_id: user.id, p_tax_cents: 0, p_retired_session: null,
  * @mutate supabase/functions/shop-checkout/index.ts |        \|\| applied <= 0 \|\| rest + applied !== chargedCents) { |        \|\| applied <= 0) {
@@ -66,9 +70,9 @@
  * @mutate supabase/functions/shop-checkout/index.ts |     calcAddress = { line1: serviceAddress.line1, | void { line1: serviceAddress.line1,
  * @mutate supabase/functions/shop-checkout/index.ts | \|\| !isLouisianaZip5(zip)) return "invalid"; | \|\| !/^7[01][0-9]{3}$/.test(zip)) return "invalid";
  * @mutate supabase/functions/shop-checkout/index.ts | description: atHome ? "Louisiana sales tax where the work is done" : | description: atHome ? "Louisiana sales tax where you pick up the order" :
- * @mutate supabase/functions/shop-checkout/index.ts |     if (atHome && askedLines.length > 1) return json({ error: "service_at_buyer_alone" }, 409); |
- * @mutate supabase/functions/shop-checkout/index.ts |     if (atHome && delivery) return json({ error: "at_buyer_no_delivery" }, 409); |
- * @mutate supabase/functions/shop-checkout/index.ts |     if (atHome && !serviceAddress) return json({ error: "service_address_needed" }, 400); |
+ * @mutate supabase/functions/shop-checkout/index.ts |     if (atHomeAsked && askedLines.length > 1) return json({ error: "service_at_buyer_alone" }, 409); |
+ * @mutate supabase/functions/shop-checkout/index.ts |     if (atHomeAsked && delivery) return json({ error: "at_buyer_no_delivery" }, 409); |
+ * @mutate supabase/functions/shop-checkout/index.ts |     if (atHomeAsked && !serviceAddress) return json({ error: "service_address_needed" }, 400); |
  * @mutate supabase/functions/shop-checkout/index.ts |   const atHome = lines.some((l) => l.at_buyer === true); |   const atHome = false;
  * @mutate supabase/functions/shop-checkout/index.ts |   if (serviceAddress === "invalid") return json({ error: "invalid_service_address" }, 400); |
  * @mutate supabase/functions/shop-checkout/index.ts |     if (unusable) return json({ error: atHome ? "service_address_unusable" : "pickup_address_unusable" }, 409); |     if (unusable) return json({ error: "pickup_address_unusable" }, 409);
@@ -195,6 +199,40 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
       { title: "Couch cleaning at your home", kind: "service", tax_kind: "fabric_cleaning", at_buyer: true, unit_cents: 12000, quantity: 1, line_cents: 12000 },
     ] };
   }
+
+  // SHO-353 follow-up: a shop that only works at the buyer's place (lawn care) has no pickup address and still takes
+  // an at-home order, taxed at the service address. A line that froze as ordinary still needs the shop's address.
+  it("SHO-353: a lawn shop with no pickup address takes an at-home order, taxed where the work is done", async () => {
+    const fn = await load();
+    frozenAtHome();
+    scenario.reads.shop_pickup_addresses = { rows: [] };
+    scenario.reads.shop_items = { rows: [{ id: ITEM, kind: "service", subtype: "lawn_care", at_buyer: true }] };
+    scenario.reads.shop_order_lines = { rows: [
+      { title: "Yard mowed", kind: "service", tax_kind: null, at_buyer: true, unit_cents: 12000, quantity: 1, line_cents: 12000 },
+    ] };
+    stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_shop", url: "https://checkout.stripe.test/shop", amount_subtotal: 12820 });
+    const res = await fn.fetch(askAtHome(fn));
+    expect(res.status).toBe(200);
+    expect(rpcs("shops_request_order")).toHaveLength(1);
+    expect(rpcs("shops_cancel_order_request")).toHaveLength(0);
+    const [calc] = stripeMock.tax.calculations.create.mock.calls[0];
+    expect(calc.customer_details.address).toEqual({ line1: "12 Oak St", city: "Lafayette", state: "LA", postal_code: "70501", country: "US" });
+  });
+
+  it("SHO-353: no pickup address and the line froze as ordinary (not at home): refused, the order closed, no tax", async () => {
+    const fn = await load();
+    frozenAtHome();
+    scenario.reads.shop_pickup_addresses = { rows: [] };
+    scenario.reads.shop_order_lines = { rows: [
+      { title: "Couch cleaning", kind: "service", tax_kind: "fabric_cleaning", at_buyer: false, unit_cents: 12000, quantity: 1, line_cents: 12000 },
+    ] };
+    const res = await fn.fetch(askAtHome(fn));
+    expect(res.status).toBe(409);
+    expect((await json(res)).error).toBe("pickup_address_missing");
+    expect(rpcs("shops_cancel_order_request")).toHaveLength(1);
+    expect(stripeMock.tax.calculations.create).not.toHaveBeenCalled();
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+  });
 
   it("H8 (b): an at-home cleaning is taxed at the buyer's service address, never the pickup address, and the address is kept for the order", async () => {
     const fn = await load();

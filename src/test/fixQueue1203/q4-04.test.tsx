@@ -224,7 +224,7 @@ describe("Q4-04: Home", () => {
     const home = blankComments(read("src/pages/home/HomeDashboard.tsx"));
     const g = home.indexOf('<GiftGuidesPromo where="home" kind="giveaway" />');
     expect(g).toBeGreaterThan(0);
-    expect(g).toBeLessThan(home.indexOf('<GiftGuidesPromo where="home" />'));
+    expect(g).toBeLessThan(home.indexOf('<GiftGuidesPromo where="home" giveawayLink='));
     expect(home).toContain("giveawayStripShows(user?.created_at, isNativePlatform)");
   });
 

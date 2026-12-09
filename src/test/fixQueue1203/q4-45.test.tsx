@@ -154,8 +154,8 @@ describe("DEC-150 / FTU-1060 / FTU-0770: no 'automatic charges' a Declutter buye
     const dir = join(REPO, "supabase/migrations");
     const newest = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /FUNCTION public\.declutter_save_card\s*\(/.test(readFileSync(join(dir, f), "utf8"))).pop() ?? "";
-    // Q4-25 V-284 (20261208010500) restates it to name the card; with no last 4 it sends these words unchanged.
-    expect(newest).toBe("20261208010500_q4_25_notices_say_what_happened.sql");
+    // Q4-25 V-284 (20261209122156) restates it to name the card; with no last 4 it sends these words unchanged.
+    expect(newest).toBe("20261209122156_q4_25_notices_say_what_happened.sql");
     const notice = /'Card saved',[\s\S]*?ELSE '((?:[^']|'')*)' END/.exec(readFileSync(join(dir, newest), "utf8"))?.[1].replace(/''/g, "'");
     expect(notice).toBe(consent.replace("We'll save this card", "We saved this card"));
     expect(read("supabase/functions/_shared/noticeEs.ts")).toContain(`["${notice}", "Guardamos esta tarjeta`);

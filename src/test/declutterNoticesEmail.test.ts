@@ -116,7 +116,7 @@ describe("M4: the card-save consent on the payment page and the notice match", (
     expect(consent.startsWith("We'll save this card so your next Declutter buy is quicker.")).toBe(true);
     expect(checkout).toContain("custom_text: { submit: { message: CARD_SAVE_CONSENT } }");
     expect(checkout).toMatch(/\.\.\.consentText,\s*expires_at: expiresAt/);
-    // Q4-25 V-284 (20261208010500): with a last 4 the notice names the card; without one it is these words unchanged.
+    // Q4-25 V-284 (20261209122156): with a last 4 the notice names the card; without one it is these words unchanged.
     const notice = /'Card saved',[\s\S]*?ELSE '((?:[^']|'')*)' END/.exec(body("declutter_save_card"))?.[1].replace(/''/g, "'") ?? "";
     expect(notice).toBe(consent.replace("We'll save this card", "We saved this card"));
     const named = /THEN 'We saved your ' \|\| v_brand \|\| ' ending in ' \|\| p_last4 \|\| '((?:[^']|'')*)'/.exec(body("declutter_save_card"))?.[1].replace(/''/g, "'") ?? "";

@@ -7,7 +7,7 @@
  * The tests here pin the migrations' text and the client halves.
  *
  * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |     IF v_helpr_blocks THEN\n      INSERT INTO public.job_cancel_id_waivers | IF false THEN\n      INSERT INTO public.job_cancel_id_waivers
- * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
+ * @mutate supabase/migrations/20261209122156_q4_25_notices_say_what_happened.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     !arrivalEstablished(job) && |     !job.helper_arrived_at &&
  * @mutate supabase/migrations/20261206163414_no_show_alert_reaches_hired_helpr.sql |       AND j.status IN ('accepted', 'in_progress') |       AND j.status = 'accepted'
  * @mutate src/components/notificationPanel/quickActions.ts |     return { label: seeApplicantsLabel, href: destinationOf(n) ?? "/posts" }; |     return { label: postAgainLabel, href: "/post-job" };
@@ -232,8 +232,8 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
     expect(started).not.toContain("poster_confirmed_arrival_at"); // Q423: the poster's own tap is never evidence in their cancel
     expect(started).not.toContain("helper_arrived_at");
     expect(started).toContain("t.status IN ('working', 'done')");
-    // Q4-25 (20261208010500) restates report_helper_no_show with only its warning words changed: read the newest.
-    const n = sql("supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql");
+    // Q4-25 (20261209122156) restates report_helper_no_show with only its warning words changed: read the newest.
+    const n = sql("supabase/migrations/20261209122156_q4_25_notices_say_what_happened.sql");
     const report = n.slice(n.indexOf("CREATE OR REPLACE FUNCTION public.report_helper_no_show"), n.indexOf("CREATE OR REPLACE FUNCTION public.declutter_save_card"));
     expect(report).toContain("IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN");
     expect(report).not.toMatch(/IF v_arrived_at IS NOT NULL OR/);

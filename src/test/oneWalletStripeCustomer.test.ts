@@ -24,7 +24,7 @@
  * @mutate supabase/functions/_shared/stripeCustomer.ts | query: `metadata['supabase_user_id']:'${userId}'` | query: `email:'${userId}'`
  * @mutate supabase/functions/pro-customer-portal/index.ts |     let customerId: string \| null = null; |     let customerId: string \| null = (await stripe.customers.list({ email: user.email, limit: 1 })).data[0]?.id ?? null;
  * @mutate supabase/functions/pro-customer-portal/index.ts |     const portalSession = await stripe.billingPortal.sessions.create({ |     await stripe.customers.update(customerId, { invoice_settings: { default_payment_method: "pm_x" } });\n    const portalSession = await stripe.billingPortal.sessions.create({
- * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql | 'We saved this card so your next Declutter buy is quicker. It''s only charged when you tap Pay, or for automatic tips or repeating jobs if you turn those on.' | 'Your card is saved for Declutter. It is never charged until you check out and pay.'
+ * @mutate supabase/migrations/20261209122156_q4_25_notices_say_what_happened.sql | 'We saved this card so your next Declutter buy is quicker. It''s only charged when you tap Pay, or for automatic tips or repeating jobs if you turn those on.' | 'Your card is saved for Declutter. It is never charged until you check out and pay.'
  * @mutate src/lib/i18n/enOffer.ts | We save your card now; you're only charged if the seller says yes and you check out. | We save your card now; your card is never charged until you check out and pay.
  */
 import { describe, it, expect } from "vitest";

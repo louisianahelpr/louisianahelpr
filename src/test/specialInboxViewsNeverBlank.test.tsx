@@ -7,8 +7,15 @@
  * state was gated on `conversations.length > 0`, so with zero conversations
  * neither drew.
  *
- * Class: every special inbox view (each entry of the options menu) renders its
- * own empty sentence when nothing is in it, whatever the default inbox holds.
+ * Class: every special inbox view (each entry of the options menu, and the
+ * Archived chip) renders its own empty sentence when nothing is in it, whatever
+ * the default inbox holds.
+ *
+ * FTU-0457 (fix queue 1203 Q4-25): the menu's "Archived" item was a second way
+ * into the archive beside the Archived chip (owner-approved 2026-11-20), so the
+ * menu offers Pinned only and Archived is checked through the chip's view
+ * (archivedView, what the chip sets). The chip row is not hidden by an empty
+ * inbox (ConversationList draws sectionTabs whatever it holds).
  *
  * @mutate src/components/messages/useConversationListState.ts |     !searchQuery.trim() && filteredConversations.length === 0 && (conversations.length > 0 \|\| isSpecialFilterView); |     !searchQuery.trim() && conversations.length > 0 && filteredConversations.length === 0;
  */
@@ -37,10 +44,11 @@ vi.mock("@/components/sections/AppTopBar", () => ({
 
 afterEach(cleanup);
 
-function renderEmptyInbox() {
+function renderEmptyInbox(archivedView = false) {
   return render(
     <MemoryRouter>
       <ConversationList
+        archivedView={archivedView}
         conversations={[]}
         loading={false}
         loadError={false}
@@ -66,9 +74,10 @@ function openOptions() {
 }
 
 const VIEWS: Array<[string, RegExp]> = [
-  ["Archived", /Nothing archived\. Archive a conversation from its/], // "Recently deleted" until 2026-11-20
   ["Pinned", /No pinned conversations\./],
 ];
+// The Archived chip's view ("Recently deleted" until 2026-11-20; a menu item too until FTU-0457).
+const ARCHIVED_SENTENCE = /Nothing archived\. Archive a conversation from its/;
 
 describe("special inbox views are never a blank panel", () => {
   it("the options menu offers exactly the views checked here (floor + two-way)", () => {
@@ -78,8 +87,17 @@ describe("special inbox views are never a blank panel", () => {
     // those are the inbox's tabs, not special views, so they are set aside.
     const tabs = INBOX_TAB_ORDER.map((k) => INBOX_TAB_LABEL[k]);
     const offered = screen.getAllByRole("menuitem").map((m) => (m.textContent ?? "").trim()).filter((t) => !tabs.includes(t));
-    expect(offered.length).toBeGreaterThan(1);
+    expect(offered.length).toBeGreaterThan(0);
     expect(offered.sort()).toEqual(VIEWS.map(([v]) => v).sort());
+    // FTU-0457: no second way into the archive in the menu.
+    expect(offered).not.toContain("Archived");
+  });
+
+  it("the Archived chip's view with zero conversations shows its own empty sentence", () => {
+    renderEmptyInbox(true);
+    expect(screen.getByText(ARCHIVED_SENTENCE)).toBeInTheDocument();
+    expect(screen.getByText("Nothing here right now")).toBeInTheDocument();
+    expect(screen.queryByText("No messages yet")).toBeNull();
   });
 
   it.each(VIEWS)("%s with zero conversations shows its own empty sentence", async (view, sentence) => {

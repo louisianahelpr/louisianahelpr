@@ -10,7 +10,7 @@
  *
  * @mutate src/pages/messages/Messages.tsx |       embedded={twoPane}\n      activeKey={ |       embedded={false}\n      activeKey={
  * @mutate src/pages/messages/Messages.tsx |       {twoPane ? ( |       {false ? (
- * @mutate src/pages/messages/useTwoPane.ts | export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[420px]"; | export const MESSAGES_LIST_PANE_CLASS = "w-[340px]";
+ * @mutate src/pages/messages/useTwoPane.ts | export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[480px]"; | export const MESSAGES_LIST_PANE_CLASS = "w-[340px]";
  * @mutate src/pages/messages/MessagesTwoPane.tsx |           ) : null} |           ) : <p>When you message someone, the conversation opens here.</p>}
  * @mutate src/pages/messages/useTwoPane.ts | export const TWO_PANE_MIN_WIDTH = 1140; | export const TWO_PANE_MIN_WIDTH = 900;
  * @mutate src/pages/messages/useTwoPane.ts |   return isWebDesktop && isWide; |   return isWide;

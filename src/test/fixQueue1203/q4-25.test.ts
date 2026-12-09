@@ -1,7 +1,7 @@
 /**
  * Fix queue 1203, packet Q4-25 (Messages and notifications), the findings the 12-3 build left open.
  * One test per finding, named with its id. Behaviour in real Postgres: src/test/pglite/q4-25Notices.pglite.mjs
- * (20261208010500: 22 PASS; NEW_MIGRATION=skip shows 11 FAIL).
+ * (20261209122156: 22 PASS; NEW_MIGRATION=skip shows 11 FAIL).
  *
  * V-278: the first off-platform warning says what it looked like and counts itself ("This is your first warning."),
  *   with no em dash; the ladder (three rungs, 7-day review) is unchanged.
@@ -14,9 +14,9 @@
  *   menu item did.
  * FTU-0457 review: the hamburger's comment no longer claims it opens Recently Deleted or is the only way back.
  *
- * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql | 'title', 'We hid your message', | 'title', 'Warning — keep it on Helpr',
- * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |   IF v_prev_pm IS NOT DISTINCT FROM p_payment_method\n |   IF false\n
- * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |      OR (p_last4 ~ '^[0-9]{4}$' AND v_prev_last4 = p_last4 |      OR (false AND v_prev_last4 = p_last4
+ * @mutate supabase/migrations/20261209122156_q4_25_notices_say_what_happened.sql | 'title', 'We hid your message', | 'title', 'Warning — keep it on Helpr',
+ * @mutate supabase/migrations/20261209122156_q4_25_notices_say_what_happened.sql |   IF v_prev_pm IS NOT DISTINCT FROM p_payment_method\n |   IF false\n
+ * @mutate supabase/migrations/20261209122156_q4_25_notices_say_what_happened.sql |      OR (p_last4 ~ '^[0-9]{4}$' AND v_prev_last4 = p_last4 |      OR (false AND v_prev_last4 = p_last4
  * @mutate supabase/functions/_shared/notification-templates.ts | A second no-show report from a different person who posted a job restricts | A second no-show report from a different poster restricts
  * @mutate supabase/functions/_shared/notification-templates.ts | : `The person who posted the job reported that you didn't show up for "${jobTitle(f)}". | : `You received a no-show warning for "${jobTitle(f)}".
  * @mutate src/components/messages/InboxMenus.tsx |           {wordInLang("msg.selectConversations", "Select conversations")} |           {wordInLang("msg.selectMessages", "Select messages")}
@@ -24,6 +24,7 @@
  * @mutate src/components/messages/ConversationListBody.tsx |           {!loading && inboxWindowFull() && ( |           {!loading && !searchQuery.trim() && inboxWindowFull() && (
  * @mutate src/pages/messages/useArchivedRefetch.ts |     if (opened && userId) void loadConversations(userId); |     if (false) void loadConversations(userId ?? "");
  * @mutate src/components/messages/useConversationListState.ts |   useArchivedRefetch(archivedView, userId, loadConversations); |   void 0;
+ * @mutate src/pages/messages/useTwoPane.ts | export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[480px]"; | export const MESSAGES_LIST_PANE_CLASS = "w-[360px] min-[1300px]:w-[420px]";
  */
 import { describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
@@ -38,12 +39,19 @@ import { enMessages } from "@/lib/i18n/enMessages";
 import { esMessages } from "@/lib/i18n/esMessages";
 import { NO_SHOW_LADDER_SENTENCE } from "@/lib/reliabilityLadder";
 import { INBOX_MESSAGE_WINDOW, inboxWindowFull, markInboxWindow } from "@/pages/messages/messagesData/inboxWindow";
+import {
+  CHAT_PANE_FLOOR_PX,
+  MESSAGES_LIST_PANE_CLASS,
+  MESSAGES_LIST_PANE_WIDE_FROM,
+  MESSAGES_LIST_PANE_WIDE_PX,
+  TWO_PANE_CHROME_PX,
+} from "@/pages/messages/useTwoPane";
 
 const REPO = join(__dirname, "../../..");
 const read = (p: string) => readFileSync(join(REPO, p), "utf8");
 const defs = effectiveDefs(join(REPO, "supabase/migrations"));
 const body = (fn: string) => blankSqlComments(defs.get(fn)?.stmt ?? "");
-const MIG = "20261208010500_q4_25_notices_say_what_happened.sql";
+const MIG = "20261209122156_q4_25_notices_say_what_happened.sql";
 
 describe("Q4-25: notices that say what happened", () => {
   it("is not vacuous: the newest definitions are this packet's", () => {
@@ -169,5 +177,15 @@ describe("Q4-25: the inbox", () => {
     // And the inbox list wires it to the chip's view (archivedView is section === "archived", Messages.tsx).
     expect(blankComments(read("src/components/messages/useConversationListState.ts"))).toContain("useArchivedRefetch(archivedView, userId, loadConversations);");
     expect(read("src/pages/messages/Messages.tsx")).toContain("archivedView={inbox.archivedView}");
+  });
+});
+
+describe("V-258: the desktop list is wide enough to read a job title", () => {
+  it("V-258 from 1300px the list pane is 480px, and the chat still keeps its 480px floor there", () => {
+    expect(MESSAGES_LIST_PANE_WIDE_PX).toBe(480);
+    expect(MESSAGES_LIST_PANE_CLASS).toBe(`w-[360px] min-[${MESSAGES_LIST_PANE_WIDE_FROM}px]:w-[480px]`);
+    // The narrowest width that gets the wide list leaves the chat its floor; at 1440 the chat keeps 662px.
+    expect(MESSAGES_LIST_PANE_WIDE_FROM - TWO_PANE_CHROME_PX - MESSAGES_LIST_PANE_WIDE_PX).toBeGreaterThanOrEqual(CHAT_PANE_FLOOR_PX);
+    expect(1440 - TWO_PANE_CHROME_PX - MESSAGES_LIST_PANE_WIDE_PX).toBeGreaterThan(600);
   });
 });

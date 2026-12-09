@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261208010500_q4_25_notices_say_what_happened.sql (fix queue 1203, packet Q4-25).
+ * PGlite proof for 20261209122156_q4_25_notices_say_what_happened.sql (fix queue 1203, packet Q4-25).
  *
  *   node src/test/pglite/q4-25Notices.pglite.mjs                     # GREEN: the migration applied 3x
  *   NEW_MIGRATION=skip node src/test/pglite/q4-25Notices.pglite.mjs  # RED: the newest earlier bodies
@@ -14,7 +14,7 @@
  */
 import { PGlite, readMigration, newestFunctionSql } from "./seriesWorld.mjs";
 
-const MIG = "20261208010500_q4_25_notices_say_what_happened.sql";
+const MIG = "20261209122156_q4_25_notices_say_what_happened.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 const before = MIG.slice(0, 14);
 const sql = skip

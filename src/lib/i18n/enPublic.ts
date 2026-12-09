@@ -389,6 +389,12 @@ export const enPublic = {
   "footer.whatWeDo": "Hire local help, find work, or buy and sell used things.",
   "footer.whatWeDoShops": "Hire local help, find work, buy and sell used things, or shop local stores.",
   "footer.hireLocal": "Hire local help",
+  // V-159 (fix queue 1203 Q4-50): /holidays/hire-a-helpr's trust row under its buttons (only lines that are true:
+  // the ID line shows only while the identity_check switch is on, as on the landing).
+  "pub.hol.trustId": "Photo ID checked before anyone hires or heads out",
+  "pub.hol.trustPick": "You pick who helps",
+  "pub.hol.trustPaid": "Your payment is held until you approve the work",
+  "pub.hol.trustSafety": "How we keep it safe",
 } as const;
 
 addEnglish(enPublic);

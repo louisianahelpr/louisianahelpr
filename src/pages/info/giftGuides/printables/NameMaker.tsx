@@ -492,22 +492,24 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
           </svg>
           {sample && <p className="pr-hint" data-printable-sample-note="">{W.sampleNote}</p>}
         </div>
-        <div>
+        <div className="pr-sheet-wrap">
           <p className="pr-k">{W.sheet} <span>({W.pages(pages.length)})</span></p>
           <PageSvg product={product} layout={layout} items={pages[0]} font={font} className="pr-page-thumb" label={W.sheet} />
         </div>
+        {/* V-536 (fix queue 1203 Q4-50): Print sits right under the one-tag Preview (left column), not under the tall page. */}
+        <div className="pr-print" data-printable-print-box="">
+          <div className="pr-actions">
+            {canPrintDocument && (
+              <Button type="button" className="btn-grad-primary" onClick={() => window.print()} data-printable-print="">{W.print}</Button>
+            )}
+            <Button type="button" variant={canPrintDocument ? "outline" : "default"} className={canPrintDocument ? "" : "btn-grad-primary"} disabled={saving} onClick={() => void savePdf()} data-printable-pdf="">
+              {saving ? W.saving : W.savePdf}
+            </Button>
+          </div>
+          {err && <p className="pr-err" role="alert">{err}</p>}
+          <p className="pr-note">{W.printTip(product.unit)}</p>
+        </div>
       </div>
-
-      <div className="pr-actions">
-        {canPrintDocument && (
-          <Button type="button" className="btn-grad-primary" onClick={() => window.print()} data-printable-print="">{W.print}</Button>
-        )}
-        <Button type="button" variant={canPrintDocument ? "outline" : "default"} className={canPrintDocument ? "" : "btn-grad-primary"} disabled={saving} onClick={() => void savePdf()} data-printable-pdf="">
-          {saving ? W.saving : W.savePdf}
-        </Button>
-      </div>
-      {err && <p className="pr-err" role="alert">{err}</p>}
-      <p className="pr-note">{W.printTip(product.unit)}</p>
 
       {typeof document !== "undefined" &&
         createPortal(
@@ -536,8 +538,8 @@ const MAKER_CSS = `${fontFaces}
 /* Owner 11-22 ("why does it click like this?"): each cell hugs its own tag (align-items:start), so a chosen tag's olive
    edge and soft fill never stretch to the row's tallest name with an empty gray box under it. */
 .pr-designs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px;padding:2px}
-@media (min-width:480px){.pr-designs{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
-.pr-design-cell{position:relative;min-width:0;border:2px solid transparent;border-radius:12px}
+@media (min-width:480px){.pr-designs{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}@media (min-width:1024px){.pr-designs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.pr-design img{height:112px}}
+.pr-design-cell{position:relative;min-width:0;border:2px solid transparent;border-radius:12px;display:flex;flex-direction:column;align-items:center}
 .pr-design-cell.is-on{border-color:var(--gg-olive);background:var(--gg-soft)}
 .pr-maker .pr-design{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px;cursor:pointer;font-size:12px;line-height:1.25;text-align:center;margin:0;font-weight:600;color:var(--gg-ink);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pr-design img{display:block;width:auto;height:72px;max-width:100%;object-fit:contain;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.12);-webkit-touch-callout:none;pointer-events:none}
@@ -545,8 +547,8 @@ const MAKER_CSS = `${fontFaces}
    tap shows only the chosen edge and fill (the hidden radio is :focus-visible from the keyboard only). */
 .pr-design-cell:has(.pr-design input:focus-visible){outline:2px solid var(--gg-olive);outline-offset:2px}
 .pr-chip:focus-within{outline:2px solid var(--gg-olive);outline-offset:2px}
-/* The magnifier: a 44 px hit box (the app's tap floor) drawn as a small 28 px dot in the cell's corner, so it never hides the tag. */
-.pr-maker .pr-zoom{position:absolute;top:-6px;right:-4px;background:transparent;color:var(--gg-ink)}
+/* The magnifier: a 44 px hit box (the app's tap floor) drawn as a small 28 px dot UNDER the tile (V-537: in the corner it hid the art). */
+.pr-maker .pr-zoom{position:static;margin-top:-6px;background:transparent;color:var(--gg-ink)}
 .pr-zoom-dot{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:hsl(var(--card));border:1px solid var(--gg-line);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .pr-zoom:hover .pr-zoom-dot{border-color:var(--gg-olive)}
 .pr-zoom:focus-visible{outline:none}
@@ -569,10 +571,10 @@ const MAKER_CSS = `${fontFaces}
 .pr-x{flex:none;color:var(--gg-muted);font-size:22px}
 /* Owner 2026-11-22: the maker's card spans the content column; the preview pair stops at 880px so the page preview does
    not grow taller than a screen on a wide desktop. */
-.pr-previews{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start;max-width:880px}
-.pr-previews.is-one{grid-template-columns:minmax(0,1fr);max-width:360px}
+.pr-previews{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto 1fr;gap:14px;align-items:start;max-width:880px}.pr-one-wrap{grid-column:1;grid-row:1}.pr-sheet-wrap{grid-column:2;grid-row:1/span 2}.pr-print{grid-column:1;grid-row:2;display:grid;gap:10px;align-content:start}
+.pr-previews.is-one{grid-template-columns:minmax(0,1fr);grid-template-rows:none;max-width:360px}.pr-previews.is-one>*{grid-column:1;grid-row:auto}
 .pr-previews.is-one .pr-one-wrap{display:none}
-@media (max-width:419px){.pr-previews{grid-template-columns:minmax(0,1fr)}.pr-one{max-width:260px;margin:0 auto}}
+@media (max-width:419px){.pr-previews{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.pr-previews>*{grid-column:1;grid-row:auto}.pr-one{max-width:260px;margin:0 auto}}
 .pr-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gg-muted);margin:0 0 6px}
 .pr-k span{text-transform:none;letter-spacing:0;font-weight:600}
 .pr-one{display:block;width:100%;height:auto;max-height:420px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12)}

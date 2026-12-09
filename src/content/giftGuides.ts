@@ -379,6 +379,8 @@ const giftGuidesEnglish = {
   sideHolidayHub: "Holiday Hub",
   /** V-541 (fix queue 12-03 Q3-08): the gray words under Holiday Hub, so a newcomer knows what it is. */
   sideHolidayHubSub: "Lights and events around Louisiana",
+  /** FTU-1506 (fix queue 1203 Q4-50): the holiday jobs page's row, under Holiday Hub. */
+  sideHolidayHire: "Holiday help (hire a Helpr)",
   /** V-541: a menu number's hover words ("224 gifts"); `gifts` false for printables and deals ("12 items"). */
   sideCount: (n: number, gifts: boolean) => `${n} ${gifts ? (n === 1 ? "gift" : "gifts") : n === 1 ? "item" : "items"}`,
   /**

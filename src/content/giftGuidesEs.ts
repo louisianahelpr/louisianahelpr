@@ -97,6 +97,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   sideHeads: { guides: "Guías", deals: "Ofertas", free: "Imprimibles gratis", louisiana: "Luisiana" },
   sideHolidayHub: "Centro navideño",
   sideHolidayHubSub: "Luces y eventos en Luisiana",
+  sideHolidayHire: "Ayuda para las fiestas (contrate a un Helpr)",
   sideCount: (n: number, gifts: boolean) => `${n} ${gifts ? (n === 1 ? "regalo" : "regalos") : n === 1 ? "artículo" : "artículos"}`,
   phoneMenuLabel: "Menú de guías",
   sideSponsorsLabel: "Patrocinadores de 25 Días de sorteos",

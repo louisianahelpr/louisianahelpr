@@ -553,6 +553,17 @@ export const FUN_WORDS = {
   plannerGuidesFailed: "The gifts didn't load. Close this and try again.",
   plannerGuidesDone: "Done",
   plannerShop: "Shop",
+  /** FTU-1015 / FTU-1501 (fix queue 1203 Q4-50): who a swipe round's saves are filed under in the planner. */
+  swipeNameLabel: "Their name (optional)",
+  swipeNamePlaceholder: (who: SwipeWho) => (who === "him" ? "Dad" : who === "kids" ? "Emma" : "Mom"),
+  /** FTU-1020 (Q4-50): the planner Totals use the person cards' rule (budget minus every idea added). */
+  plannerTotalPlanned: "Planned",
+  plannerTotalBoughtLine: (amount: string, b: number, n: number) => `Bought ${amount} (${b} of ${n} ${n === 1 ? "gift" : "gifts"})`,
+  /** FTU-1021 (Q4-50): the account copy didn't save or load; the device copy is kept. */
+  plannerSyncFailed: "Couldn't save to your account just now. It's kept on this device.",
+  plannerSyncRetry: "Try again",
+  /** FTU-1031 (Q4-50): under the match card, so a texted link reads as a real, free tool. */
+  revealAbout: "Someone in your group drew names with Louisiana Helpr's free Secret Santa tool. This link is just for you, and you don't need an account.",
 };
 
 /**

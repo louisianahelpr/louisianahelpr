@@ -165,4 +165,6 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund | keyof typeof enRef
   "drt.dropSend": "Enviar foto · ya lo devolví",
   "drt.dropFrom": "Puede entregarlo desde el {day}.",
   "drt.dropWhere": "Tome la foto en la dirección de {who}. Revisamos su ubicación, así que permítala cuando se lo pida.",
+  // Fix queue 12-03 Q4-54 DEC-235.
+  "drf.reportOther": "¿Se sintió inseguro, o hay otra cosa mal? Díganos aquí.",
 };

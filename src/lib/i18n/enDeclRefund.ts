@@ -170,6 +170,8 @@ export const enDeclRefund = {
   // DEC-253: the drop-off photo waits for the seller's day, and says the location is checked.
   "drt.dropFrom": "You can drop it off from {day}.",
   "drt.dropWhere": "Take the photo at {who}'s address. We check your location, so allow it when asked.",
+  // Fix queue 12-03 Q4-54 DEC-235: what a refund does not cover is reported with the problem form.
+  "drf.reportOther": "Felt unsafe, or something else wrong? Tell us here.",
 } as const;
 
 addEnglish(enDeclRefund);

@@ -314,4 +314,6 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddv.cf.lastTry": "Este era su último intento, así que vuelve al vendedor y se le paga el viaje.",
   "ddv.cf.whatHappened": "¿Qué pasó?",
   "ddv.cf.anythingToAdd": "¿Algo más que agregar? (opcional)",
+  // Fix queue 12-03 Q4-54 DEC-526.
+  "ddw.add.stillBooked": "Sigue reservado. Cancélelo en sus trabajos si ya no lo necesita.",
 };

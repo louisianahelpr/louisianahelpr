@@ -332,6 +332,8 @@ export const enDeclDeliver = {
   "ddv.cf.lastTry": "This was your one more try, so it goes back to the seller and you're paid for the trip.",
   "ddv.cf.whatHappened": "What happened?",
   "ddv.cf.anythingToAdd": "Anything to add? (optional)",
+  // Fix queue 12-03 Q4-54 DEC-526: a refunded order still shows the Helpr job already booked.
+  "ddw.add.stillBooked": "Still booked. Cancel it in your jobs if you no longer need it.",
 } as const;
 
 addEnglish(enDeclDeliver);

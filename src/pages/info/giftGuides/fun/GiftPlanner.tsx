@@ -261,6 +261,8 @@ export default function GiftPlanner() {
               <div><b data-plan-total-left="">{dollars(planLeft)}</b><span>{W.plannerTotalLeft}</span></div>
             ))}
           </div>
+          {/* FTU-1020 (Q4-50 review): Planned counts everyone, Left only the budgeted people, so say so when both kinds are here. */}
+          {total.budget > 0 && plan.people.some((p) => p.budget === undefined) && <p className="gg-fun-note text-center m-0 mt-1" data-plan-total-left-note="">{W.plannerTotalLeftNote}</p>}
           <p className="gg-fun-note text-center" data-plan-total-bought="">{W.plannerTotalBoughtLine(dollars(total.spent), total.bought, total.ideas)}</p>
         </div>
       )}

@@ -14,7 +14,7 @@ import { PickRow, PickThumb } from "../GiftGuideView";
 import { GiftOut } from "../GiftOut";
 import { addToWishList } from "../giftList";
 import { FunBody, funHeader } from "./FunPage";
-import { SwipeSaveFor } from "./SwipeSaveFor";
+import { SwipeSavedGrid } from "./SwipeSavedGrid";
 import { useAccountSync } from "./plannerSync";
 import { readSantaFor, saveIdeaToPlanner, saveSantaIdea } from "./santaIdeas";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
@@ -327,7 +327,8 @@ export default function SwipeGifts() {
           {startWaits && <p className="gg-fun-note mt-2 text-center" role="status" data-swipe-start-hint="">{startWaits}</p>}
           {/* V-525 (fix queue 12-03): the desktop page was blank under the button; three short steps say how it goes. */}
           <ol className="gg-fun-note mt-4 list-decimal pl-5" aria-label={W.swipeStepsLabel} data-swipe-steps="">
-            {W.swipeSteps.map((s) => <li key={s}>{s}</li>)}
+            {/* FTU-1015 (Q4-50 review): a signed-out Secret Santa save stays on this device, so no "gift planner" step there. */}
+            {(santa ? W.swipeSteps.slice(0, 2) : W.swipeSteps).map((s) => <li key={s}>{s}</li>)}
           </ol>
         </section>
       ) : loadFailed ? (
@@ -339,12 +340,14 @@ export default function SwipeGifts() {
         <section aria-labelledby="swipe-done" className="gg-swipe-done" data-swipe-done="">
           <h2 id="swipe-done">{!saved.length ? W.swipeDoneNone : santa ? W.santaSavedTitle(saved.length, santa.match) : forName ? W.swipeSavedFor(saved.length, forName) : W.swipeDoneTitle(saved.length)}</h2>
           {/* Owner 2026-11-22 #16 ("should show the pictures here"): each saved gift as the guides' own card (PickRow, as
-              in the Top 10: its cutout photo, name, price and link, the heart), 2 across on a phone, 4 from 768px. Not a guide
+              in the Top 10: its cutout photo, name, price and link), 2 across on a phone, 4 from 768px. Not a guide
               list, so no "shop similar" (owner 2026-11-24 10:36 AM: only in the guides, not the Top 10). */}
           {saved.length > 0 && (
             <>
-              <SwipeSaveFor />
-              <ul className="gg-list gg-top10 gg-swipe-saved" data-swipe-saved-grid="">{saved.map((p) => <PickRow key={p.href} pick={p} guide={p.guide} similar={false} />)}</ul>
+              {/* FTU-1501 (Q4-50 review): no heart here (it went to My Wish List); "Saved for <name>" and Remove instead. */}
+              {forName
+                ? <SwipeSavedGrid saved={saved} forName={forName} santa={santa} onRemoved={(href) => setSaved((s) => s.filter((c) => c.href !== href))} />
+                : <ul className="gg-list gg-top10 gg-swipe-saved" data-swipe-saved-grid="">{saved.map((p) => <PickRow key={p.href} pick={p} guide={p.guide} similar={false} />)}</ul>}
               <PricesAsOf picks={saved} />
             </>
           )}

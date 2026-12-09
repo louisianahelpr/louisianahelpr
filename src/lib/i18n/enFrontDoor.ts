@@ -393,6 +393,8 @@ export const enFrontDoor = {
   "fd.help.ans.security": "Open Account and security",
   // V-645 (Q3-17 review): Subject is optional; a blank one sends the topic's name.
   "fd.sup.subjectOptional": "Subject (optional)",
+  // FTU-0922/FTU-1533 (12-9): the Rules' short version, one timeline for a fix, a dispute and the Helpr Guarantee.
+  "fd.legal.rulesFixTimeline": "Before you approve: you have {a} hours after the Helpr marks it done to approve it or ask for a change. Ask for a change and the Helpr has {r} hours to fix it, then you have {r} hours to accept the fix or open a dispute. If a dispute isn’t settled, our team decides, and the money stays held until then. After you approve: a one-Helpr job is covered by the Helpr Guarantee for {g} hours. Tap Not done right on the job page.",
 } as const;
 
 addEnglish(enFrontDoor);

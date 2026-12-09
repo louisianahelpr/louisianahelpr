@@ -26,8 +26,12 @@ import { RELIABILITY_LADDER_RUNGS, NO_SHOW_LADDER_SENTENCE, CANCELLATION_LADDER_
 // DIFFERENT deadline (dispute_deadline / revision_acceptance_deadline).
 import {
   APPROVAL_WINDOW_HOURS,
+  REVISION_AND_DISPUTE_WINDOW_HOURS,
   STANDARD_PAYOUT_PHRASE,
 } from "../../../../supabase/functions/_shared/escrowTiming";
+import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 // Budget limits and cancellation percentages are binding money figures. They
 // were restated here as literals ("$10", "25%") while the app enforced
 // `moneyLimits.ts` — exactly the drift that file exists to prevent — so this
@@ -40,6 +44,32 @@ import {
   formatDollarsWhole,
 } from "@/lib/moneyLimits";
 
+/**
+ * FTU-0922/FTU-1533 (first-time audit 12-3): the one timeline Help and the Rules share. It said "request a revision
+ * first → file a dispute → admin decides. Each step has a 72-hour window", which left out the 24-hour approval window
+ * and the Helpr Guarantee after approval. Every number comes from the constant behind its clock.
+ */
+const FixTimeline = () => {
+  const { lang } = useLanguage();
+  const a = APPROVAL_WINDOW_HOURS;
+  const r = REVISION_AND_DISPUTE_WINDOW_HOURS;
+  const g = GUARANTEE_RULES.claimWindowHours;
+  if (lang === "es") return <>{wl("fd.legal.rulesFixTimeline", fixTimelineText(a, r, g), { a, r, g })}</>;
+  const b = (n: number) => <strong className="font-semibold">{n} hours</strong>;
+  return (
+    <span data-rules-fix-timeline="">
+      Before you approve: you have {b(a)} after the Helpr marks it done to approve it or ask for a change. Ask for a
+      change and the Helpr has {b(r)} to fix it, then you have {b(r)} to accept the fix or open a dispute. If a dispute
+      isn’t settled, our team decides, and the money stays held until then. After you approve: a one-Helpr job is
+      covered by the Helpr Guarantee for {b(g)}. Tap Not done right on the job page.
+    </span>
+  );
+};
+
+/** The same timeline as one plain string (the Spanish fallback, and what the guard compares the page to). */
+export const fixTimelineText = (a: number, r: number, g: number): string =>
+  `Before you approve: you have ${a} hours after the Helpr marks it done to approve it or ask for a change. Ask for a change and the Helpr has ${r} hours to fix it, then you have ${r} hours to accept the fix or open a dispute. If a dispute isn’t settled, our team decides, and the money stays held until then. After you approve: a one-Helpr job is covered by the Helpr Guarantee for ${g} hours. Tap Not done right on the job page.`;
+
 /* ─────────────────────  COMMUNITY RULES  ───────────────────── */
 export const CommunityContent = () => (
   <div className="space-y-3">
@@ -48,7 +78,7 @@ export const CommunityContent = () => (
         // F239 (audit 11-10): the numbers a first-timer scans for are bold; the words are unchanged.
         <>Cancel free <strong className="font-semibold">24+ hours</strong> ahead. Inside 24h, part of the job goes to the Helpr for their time, and you see the amount before you confirm. A no-show is a final warning, then a 7-day restriction an admin reviews.</>,
         <>Nothing is paid until the person who posted approves the work. If they haven’t answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it’s marked done, Helpr support steps in.</>,
-        <>If something’s wrong, request a revision first → file a dispute → admin decides. Each step has a <strong className="font-semibold">72-hour</strong> window.</>,
+        <FixTimeline />,
         // WAS "Three strikes = ban." — false, and the single most consequential
         // sentence on the page, sitting in the TL;DR a restricted user reads
         // first. No ladder in the app bans anyone: all four call

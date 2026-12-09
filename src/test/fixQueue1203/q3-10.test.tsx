@@ -2,7 +2,8 @@
  * Fix queue 1203, packet Q3-10 (Help, legal, info pages). Each test names its finding ids.
  *
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "What is Louisiana Helpr?", |         q: "What is this?",
- * @mutate src/pages/info/HelpCenter.tsx |           {!searching && sections.slice(0, 1).map(renderTopic)} |           {null}
+ * @mutate src/pages/info/HelpCenter.tsx |           {!searching && sections.slice(0, 1).map((s) => renderTopic(s, guest))} |           {null}
+ * @mutate src/pages/info/HelpCenter.tsx | sections.slice(0, 1).map((s) => renderTopic(s, guest)) | sections.slice(0, 1).map((s) => renderTopic(s))
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | it can't be disputed, but a one-Helpr job is still covered by the Helpr Guarantee | it's final and can't be disputed, and nothing covers it
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "What is the Helpr Guarantee?", |         q: "What is the promise?",
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | title: "Something I bought never arrived", | title: "My item never came",
@@ -10,15 +11,24 @@
  * @mutate src/pages/info/support/SupportFormParts.tsx | {selectedTopic?.key === "login" && ( | {false && (
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | q: "What does Louisiana Helpr charge?", | q: "What fees does Helpr charge?",
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "How do I use a gift card?", |         q: "Gift?",
+ * @mutate src/pages/info/HelpCenter.tsx |   const open = searching \|\| (manualOpen ?? defaultOpen) \|\| (targeted && !dismissed); |   const open = searching \|\| (manualOpen ?? false) \|\| (targeted && !dismissed);
+ * @mutate src/pages/info/HelpCenter.tsx |   const guest = !user && (isReady \|\| !hadSessionOnThisBrowser()); |   const guest = !user;
+ * @mutate src/pages/info/legal/CommunitySection.tsx |         <FixTimeline />, |         <>If something’s wrong, request a revision first → file a dispute → admin decides. Each step has a 72-hour window.</>,
+ * @mutate supabase/functions/_shared/escrowTiming.ts | export const REVISION_AND_DISPUTE_WINDOW_HOURS = 72; | export const REVISION_AND_DISPUTE_WINDOW_HOURS = 48;
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import HelpCenter, { HELP_INTRO } from "@/pages/info/HelpCenter";
 import { COMMON_PROBLEMS, DONE_IS_FINAL, FAQ_SECTIONS, TOPICS } from "@/pages/info/helpCenter/helpCenterContent";
 import { COMMON_PROBLEMS_ES, FAQ_SECTIONS_ES } from "@/pages/info/helpCenter/helpCenterContentEs";
 import { SupportTopicField } from "@/pages/info/support/SupportFormParts";
 import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
+import { CommunityContent, fixTimelineText } from "@/pages/info/legal/CommunitySection";
+import { APPROVAL_WINDOW_HOURS } from "../../../supabase/functions/_shared/escrowTiming";
+import { esFrontDoor } from "@/lib/i18n/esFrontDoor";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { HAD_SESSION_KEY } from "@/lib/hadSession";
 
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
@@ -27,11 +37,20 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) } },
 }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
+// V-640: who is looking at /help. Default: a guest whose auth has answered.
+const auth = vi.hoisted(() => ({ user: null as { id: string } | null, isReady: true }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => auth }));
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   window.history.replaceState({}, "", "/help");
+  auth.user = null;
+  auth.isReady = true;
+  window.localStorage.removeItem(HAD_SESSION_KEY);
 });
+
+const renderHelp = () => render(<MemoryRouter initialEntries={["/help"]}><HelpCenter /></MemoryRouter>);
+const gettingStartedPanel = (c: HTMLElement) => c.querySelector("#faq-panel-getting-started");
 
 const section = (topic: string) => FAQ_SECTIONS.find((s) => s.topic === topic)!;
 const questions = (topic: string) => section(topic).items.map((i) => i.q);
@@ -57,6 +76,34 @@ describe("Q3-10 Help center", () => {
     expect(intro!.compareDocumentPosition(gettingStarted!) & 4).toBe(4);
     expect(gettingStarted!.compareDocumentPosition(problems!) & 4).toBe(4);
     expect(screen.getAllByText(/New to Louisiana Helpr\? Start here\./).length).toBeGreaterThan(0);
+  });
+
+  it("V-640: a guest sees Getting started open with no tap; a member's stays closed", () => {
+    const guest = renderHelp();
+    const panel = gettingStartedPanel(guest.container);
+    expect(panel).not.toBeNull();
+    expect(panel!.textContent).toContain("What is Louisiana Helpr?");
+    const toggle = guest.container.querySelector('[aria-controls="faq-panel-getting-started"]')!;
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    // Only Getting started: every other topic still starts closed.
+    expect(guest.container.querySelectorAll('[aria-expanded="true"][aria-controls^="faq-panel-"]').length).toBe(1);
+    // A tap still closes it.
+    fireEvent.click(toggle);
+    expect(gettingStartedPanel(guest.container)).toBeNull();
+    guest.unmount();
+
+    auth.user = { id: "member-1" };
+    const member = renderHelp();
+    expect(member.container.querySelector("#faq-getting-started")).not.toBeNull();
+    expect(gettingStartedPanel(member.container)).toBeNull();
+    member.unmount();
+
+    // A browser that has held a session waits for auth before opening it, so a member never sees it flash open.
+    auth.user = null;
+    auth.isReady = false;
+    window.localStorage.setItem(HAD_SESSION_KEY, "1");
+    const restoring = renderHelp();
+    expect(gettingStartedPanel(restoring.container)).toBeNull();
   });
 
   it("FTU-1529 FTU-0919: Getting started opens with the basics; giveaways and trades live under Declutter", () => {
@@ -129,5 +176,36 @@ describe("Q3-10 Help center", () => {
     expect(a).toMatch(/link in the gift card email/);
     expect(a).toMatch(/never expires/);
     expect(a).toMatch(/comes back as gift card credit/);
+  });
+});
+
+describe("Q3-10 Rules short version", () => {
+  it("FTU-0922 FTU-1533: the Rules state the one timeline: approval window, fix, dispute, then the one-Helpr Guarantee", async () => {
+    const { container, unmount } = render(<MemoryRouter><CommunityContent /></MemoryRouter>);
+    const line = container.querySelector("[data-rules-fix-timeline]");
+    expect(line).not.toBeNull();
+    const text = line!.textContent!.replace(/\s+/g, " ").trim();
+    expect(text).toBe(fixTimelineText(APPROVAL_WINDOW_HOURS, 72, GUARANTEE_RULES.claimWindowHours));
+    expect(text).toContain(`you have ${APPROVAL_WINDOW_HOURS} hours after the Helpr marks it done`);
+    expect(text).toContain("the Helpr has 72 hours to fix it, then you have 72 hours to accept the fix or open a dispute");
+    expect(text).toContain(`a one-Helpr job is covered by the Helpr Guarantee for ${GUARANTEE_RULES.claimWindowHours} hours`);
+    expect(text).toContain("Tap Not done right");
+    expect(text).toContain("our team decides, and the money stays held until then");
+    const card = line!.closest("li")!.parentElement!;
+    expect(card.textContent).not.toMatch(/→|Each step has a/);
+    unmount();
+
+    // Spanish: the same numbers, filled from the same constants.
+    expect(esFrontDoor["fd.legal.rulesFixTimeline"]).not.toMatch(/\d/);
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      const es = render(<MemoryRouter><CommunityContent /></MemoryRouter>);
+      expect(es.container.textContent).toContain(`Antes de aprobar: tiene ${APPROVAL_WINDOW_HOURS} horas`);
+      expect(es.container.textContent).toContain("el Helpr tiene 72 horas para arreglarlo, y luego usted tiene 72 horas");
+      expect(es.container.textContent).toContain(`Garantía Helpr durante ${GUARANTEE_RULES.claimWindowHours} horas`);
+    } finally {
+      __resetLangForTests();
+    }
   });
 });

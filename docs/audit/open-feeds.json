@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-08T06:49Z",
+  "measured_at": "2026-12-09T04:14Z",
   "issues": {
     "readable": true,
     "open": [
@@ -43,7 +43,7 @@
         "number": 2436,
         "title": "nightly-red: e2e-journeys",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47349284787",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48108464002",
         "runTruncated": false
       },
       {
@@ -57,28 +57,28 @@
         "number": 3454,
         "title": "nightly-red: slow-network",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47344864561",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48054009181",
         "runTruncated": false
       },
       {
         "number": 3784,
         "title": "nightly-red: staleness-watch",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47955134332",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48176668330",
         "runTruncated": false
       },
       {
         "number": 3813,
         "title": "nightly-red: e2e-real-backend",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47558490260",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48082093414",
         "runTruncated": false
       },
       {
         "number": 4253,
         "title": "nightly-red: loading-states-refresh",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47996177209",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48214709361",
         "runTruncated": false
       },
       {
@@ -99,14 +99,14 @@
         "number": 5134,
         "title": "nightly-red: main: Sensitive review record",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48003935362",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48188790339",
         "runTruncated": false
       },
       {
         "number": 5167,
         "title": "nightly-red: race-runner",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47989340492",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48157612803",
         "runTruncated": false
       },
       {
@@ -114,13 +114,6 @@
         "title": "nightly-red: security-audit",
         "label": "nightly-red",
         "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47922449035",
-        "runTruncated": false
-      },
-      {
-        "number": 5188,
-        "title": "nightly-red: prod-freshness",
-        "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47942713743",
         "runTruncated": false
       },
       {
@@ -132,21 +125,14 @@
         "number": 5191,
         "title": "nightly-red: schedule-heartbeat",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47954880094",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48176454515",
         "runTruncated": false
       },
       {
-        "number": 5201,
-        "title": "nightly-red: db-backup",
+        "number": 5206,
+        "title": "nightly-red: e2e-abuse-notifications",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47986724313",
-        "runTruncated": false
-      },
-      {
-        "number": 5203,
-        "title": "nightly-red: main: Vitest",
-        "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47989340753",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/48164490786",
         "runTruncated": false
       }
     ]
@@ -169,14 +155,6 @@
         "status": "open",
         "title": "nightly-red: press-every-control",
         "issue": 2353
-      },
-      {
-        "fingerprint": "f22e3275d50ddd1256e44f7f38d27ba8",
-        "source_kind": "nightly_red",
-        "source": "nightly-red",
-        "status": "open",
-        "title": "nightly-red: main: vitest",
-        "issue": null
       },
       {
         "fingerprint": "db0fb15c4ec3c26e3384fa0ff595f797",
@@ -203,14 +181,6 @@
         "issue": null
       },
       {
-        "fingerprint": "42a784cb226e506d814a710c96d26487",
-        "source_kind": "nightly_red",
-        "source": "nightly-red",
-        "status": "open",
-        "title": "nightly-red: main: supabase db deploy",
-        "issue": 5152
-      },
-      {
         "fingerprint": "88ecf6e765df5c05f1ec82d9e93bb1e4",
         "source_kind": "nightly_red",
         "source": "nightly-red",
@@ -225,14 +195,6 @@
         "status": "open",
         "title": "nightly-red: nightly-red-age",
         "issue": 2244
-      },
-      {
-        "fingerprint": "8018e82cb1674eba274a494805d751d1",
-        "source_kind": "nightly_red",
-        "source": "nightly-red",
-        "status": "open",
-        "title": "nightly-red: db-drift-detect",
-        "issue": 5155
       },
       {
         "fingerprint": "3a3460b71be720e02fc185d0e8d8d408",
@@ -267,6 +229,14 @@
         "issue": 5167
       },
       {
+        "fingerprint": "4aa239aefeb61103e80bfe619710e65d",
+        "source_kind": "nightly_red",
+        "source": "nightly-red",
+        "status": "open",
+        "title": "nightly-red: schedule-heartbeat",
+        "issue": 5191
+      },
+      {
         "fingerprint": "e9576de5dfb0b5bf8cd0314ff14ff967",
         "source_kind": "nightly_red",
         "source": "nightly-red",
@@ -299,12 +269,28 @@
         "issue": 4733
       },
       {
+        "fingerprint": "8a5eda1d93db04a8bc5310caf5150938",
+        "source_kind": "nightly_red",
+        "source": "nightly-red",
+        "status": "open",
+        "title": "nightly-red: db-backup",
+        "issue": 5201
+      },
+      {
         "fingerprint": "7f88b9cc45dfe6718fac157d663f3d2e",
         "source_kind": "nightly_red",
         "source": "nightly-red",
         "status": "open",
         "title": "nightly-red: branch-prune",
         "issue": 2366
+      },
+      {
+        "fingerprint": "8a2e802edbe7bd772cfe6fec1ea6488b",
+        "source_kind": "nightly_red",
+        "source": "schedule-stalled",
+        "status": "open",
+        "title": "🔴 # scheduled workflow(s) have stopped running",
+        "issue": 5190
       },
       {
         "fingerprint": "905ec49763b55835fe7340b16107b79e",
@@ -320,14 +306,6 @@
         "source": "cron-http",
         "status": "open",
         "title": "cron http failure: void-cancelled-payments returned 500 (# defect(s) reported)",
-        "issue": null
-      },
-      {
-        "fingerprint": "95a0554486ebd14ed36618e23db7477f",
-        "source_kind": "nightly_red",
-        "source": "nightly-red",
-        "status": "open",
-        "title": "nightly-red: prod-deploy",
         "issue": null
       },
       {
@@ -409,6 +387,14 @@
         "status": "open",
         "title": "syntaxerror: identifier 'onetrust_version' has already been declared",
         "issue": null
+      },
+      {
+        "fingerprint": "c6c46886b0776af8bde76845106b13e1",
+        "source_kind": "sentry",
+        "source": "sentry:assets/NotFound",
+        "status": "open",
+        "title": "error: 404 — non-existent route: /holiday",
+        "issue": null
       }
     ]
   },
@@ -431,11 +417,9 @@
     "issue #5134": "Q1816",
     "issue #5167": "Q1816",
     "issue #5185": "Q1816",
-    "issue #5188": "Q1816",
     "issue #5190": "Q2800",
     "issue #5191": "Q1816",
-    "issue #5201": "Q1816",
-    "issue #5203": "Q1816",
+    "issue #5206": "Q1816",
     "ledger 0411d219f410": "Q1810",
     "ledger 043150ec3a63": "Q2853",
     "ledger 07e2a58f38a2": "Q2502",
@@ -468,9 +452,9 @@
     "ledger 4036914308ef": "Q2857",
     "ledger 41f88aeb227f": "Q1777",
     "ledger 428558972dc4": "Q2815",
-    "ledger 42a784cb226e": "Q1816",
     "ledger 43d77e26f272": "Q1816",
     "ledger 4840f1c5d1e7": "Q2823",
+    "ledger 4aa239aefeb6": "Q1816",
     "ledger 4b66669407a4": "Q2878",
     "ledger 4c89303184fb": "Q1816",
     "ledger 4fa3a43d27c0": "Q2798",
@@ -492,18 +476,17 @@
     "ledger 7b93cb70e1de": "Q2874",
     "ledger 7e141f206640": "Q1816",
     "ledger 7f88b9cc45df": "Q1816",
-    "ledger 8018e82cb167": "Q1816",
     "ledger 84b21d75aa6e": "Q2856",
     "ledger 84d67dfda60d": "Q2827",
     "ledger 88b4addefbcd": "Q2503",
     "ledger 88ecf6e765df": "Q1816",
     "ledger 8a2e802edbe7": "Q2800",
+    "ledger 8a5eda1d93db": "Q1816",
     "ledger 8bae8e44ea44": "Q2832",
     "ledger 8de0614772f1": "Q2834",
     "ledger 8f6eb3360000": "Q2507",
     "ledger 905ec49763b5": "Q2822",
     "ledger 9078a39b3304": "Q1615",
-    "ledger 95a0554486eb": "Q1816",
     "ledger 99390a68ded7": "Q1615",
     "ledger 9f56d7b943f4": "Q2858",
     "ledger a58a12c35341": "Q2828",
@@ -519,6 +502,7 @@
     "ledger bbdaee370c35": "Q1631",
     "ledger c540527c8265": "Q2517",
     "ledger c5d2aafd1f77": "Q2410",
+    "ledger c6c46886b077": "Q2884",
     "ledger cae29df0662b": "Q2351",
     "ledger ceb7b6589512": "Q2845",
     "ledger d13e663f2f12": "Q2820",
@@ -531,7 +515,6 @@
     "ledger e9576de5dfb0": "Q1816",
     "ledger ed932adeb57d": "Q2848",
     "ledger f1bfed973a2a": "Q2734",
-    "ledger f22e3275d50d": "Q1816",
     "ledger f3955cc7a60d": "Q2851",
     "ledger fad6897fcfae": "Q2802",
     "ledger fe4d0899c6ef": "Q2851"

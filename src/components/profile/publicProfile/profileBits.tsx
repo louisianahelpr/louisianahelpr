@@ -46,16 +46,18 @@ export function isUnnamedProfile(name: string | null | undefined): boolean {
  * the member does as a seller: stars and count from buyers, and how many they sold. A seller with none says so.
  */
 export function DeclutterSellerLine({ d }: { d: PublicDeclutter | undefined }) {
-  const total = d?.seller_total ?? 0;
-  const avg = d?.seller_avg ?? null;
+  // buyer_total/buyer_avg are reviews WRITTEN BY buyers (reviewer_side 'buyer'), so about this member as a seller.
+  const total = d?.buyer_total ?? 0;
+  const avg = d?.buyer_avg ?? null;
   const sold = d?.sold ?? 0;
+  const rated = total > 0 && avg != null;
   const parts: string[] = [];
-  if (total > 0 && avg != null) parts.push(total === 1 ? wordInLang("pub.pp.sellerRev1", "1 review from buyers") : wordInLang("pub.pp.sellerRevN", `${total} reviews from buyers`, { n: total }));
+  if (rated) parts.push(Number(avg).toFixed(1), total === 1 ? wordInLang("pub.pp.sellerRev1", "1 review from buyers") : wordInLang("pub.pp.sellerRevN", `${total} reviews from buyers`, { n: total }));
   if (sold > 0) parts.push(wordInLang("pub.pp.dcSold", `${sold} sold`, { n: sold }));
   return (
     <p className="mb-3 flex flex-wrap items-center gap-x-1.5 text-ds-14 text-foreground" data-pp-seller-line="">
       <span className="font-semibold">{wordInLang("pub.pp.sellerAs", "As a seller:")}</span>
-      {total > 0 && avg != null && <><Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden /><span className="font-semibold tabular-nums">{Number(avg).toFixed(1)}</span></>}
+      {rated && <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />}
       <span>{parts.length > 0 ? parts.join(" · ") : wordInLang("pub.pp.sellerNew", "new here, no reviews from buyers yet")}</span>
     </p>
   );

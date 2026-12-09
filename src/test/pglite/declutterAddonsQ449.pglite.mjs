@@ -130,6 +130,10 @@ check("DEC-527: a buyer-cancelled refund tells the buyer their paid setup job is
   told.some((b) => b.title === "Your Helpr job is still booked" && b.body.includes("Put the crib together") && b.link === `/jobs?job=${SJOB}`),
   JSON.stringify(told));
 check("DEC-527: exactly one notice (not the unpaid job, not the duplicate payment, not the seller-fault refund)", told.length === 1, String(told.length));
+// A late payment refunded on the order the first refund already ended ('order_closed') tells nobody again.
+await db.exec(`INSERT INTO public.declutter_refunds (order_id, reason, fee_policy) VALUES ('${ORDER}', 'order_closed', 'full_platform_absorbs');`);
+const toldAgain = await bell(`user_id = '${BUYER}'`);
+check("DEC-527: a later 'order_closed' refund of the same order sends no second notice", toldAgain.length === 1, String(toldAgain.length));
 check("DEC-527: nothing failed inside the trigger", (await db.query(`SELECT count(*)::int AS n FROM public.defects`)).rows[0].n === 0);
 
 // DEC-539: the link retry after Stripe.

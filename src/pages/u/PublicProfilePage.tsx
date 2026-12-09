@@ -121,8 +121,9 @@ function Section({ id, title, icon: Icon, children, headingOnPhone = false }: { 
 }
 
 /**
- * "Hire me" (owner 2026-11-04): Post a job with a direct offer to this Helpr, free for everyone. A guest signs up (or
- * logs in) and comes back here with ?hire=1, which continues the tap once; never on your own page. See src/lib/hireMe.ts.
+ * "Hire me" (owner 2026-11-04): Post a job with a direct offer to this Helpr, free for everyone. A guest's tap opens
+ * the offer form too and signs up at its last step (FTU-0201, owner 11-20; Find a Helpr does the same); ?hire=1 from
+ * an older sign-up link continues the tap once; never on your own page. See src/lib/hireMe.ts.
  */
 function HireMeButton({ handle, signedIn, note }: { handle: string; signedIn: boolean; note: string }) {
   const navigate = useNavigate();
@@ -134,6 +135,7 @@ function HireMeButton({ handle, signedIn, note }: { handle: string; signedIn: bo
     const r = await hireTargetByHandle(handle);
     setBusy(false);
     if (r.id) navigate(hireOfferPath(r.id));
+    else if (!signedIn && r.signIn) navigate(hireGuestHref(handle));
     else toast.error(r.error);
   };
   const resume = signedIn && params.get(HIRE_PARAM) === "1";
@@ -149,15 +151,9 @@ function HireMeButton({ handle, signedIn, note }: { handle: string; signedIn: bo
   const label = (<><Handshake className="mr-2 h-4 w-4" aria-hidden />Hire me</>);
   return (
     <div className="mt-4 max-lg:contents" data-testid="pp-hire">
-      {signedIn ? (
-        <Button type="button" size="phoneSm" className="btn-grad-primary w-full rounded-full max-lg:order-1 max-lg:w-auto max-lg:flex-1" disabled={busy} onClick={() => void hire()}>
-          {label}
-        </Button>
-      ) : (
-        <Button asChild size="phoneSm" className="btn-grad-primary w-full rounded-full max-lg:order-1 max-lg:w-auto max-lg:flex-1">
-          <Link to={hireGuestHref(handle)}>{label}</Link>
-        </Button>
-      )}
+      <Button type="button" size="phoneSm" className="btn-grad-primary w-full rounded-full max-lg:order-1 max-lg:w-auto max-lg:flex-1" disabled={busy} onClick={() => void hire()}>
+        {label}
+      </Button>
       {/* F231 (audit 11-10): free to look, pay only when you hire. FTU-0202 / FTU-0197 / V-175: the poster sets the price
           and the member can say no; 14px in full ink (it was small grey text nobody read). */}
       <p className="mt-2 text-ds-14 text-foreground max-lg:order-3 max-lg:mt-0 max-lg:w-full max-lg:text-ds-13" data-pp-hire-note="">{note}</p>

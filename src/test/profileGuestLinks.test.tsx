@@ -59,14 +59,16 @@ describe("the share profile brings a guest back where they were going (audit L3,
   // @mutate src/pages/u/PublicProfilePage.tsx |       {/* Polish audit 11-27 #5: no "New here? | <p data-testid="pp-hire-join"><a href="/login">Log in</a></p>{/* x
   // Q3-09 (FTU-0197 / FTU-0202): the note moved to profileCopy.ts; Eli lists no skills and has done no jobs, so it says so.
   // @mutate src/components/profile/publicProfile/profileCopy.ts | You pay only when you hire, and your payment is held safely until the work is done.`, { First | Your payment is held safely.`, { First
-  it("a guest's Hire me is the one sign-up action, back to the hire; the line says it is free to look", async () => {
+  // FTU-0201 (Q4-29): a guest's Hire me opens the offer form like a member's and signs up at Post a job's last step,
+  // so it is a button, not a sign-up link (tests: fixQueue1203/q4-29.test.tsx, hireMeOnProfile.test.tsx).
+  it("a guest's Hire me is the one action, a button that starts the offer; the line says it is free to look", async () => {
     show();
     const hire = await screen.findByTestId("pp-hire");
     expect(screen.queryByTestId("pp-hire-join")).toBeNull();
     expect(screen.queryByTestId("pp-hire-login")).toBeNull();
     expect(hire.textContent).not.toMatch(/New here\?|Have an account\?/);
-    const go = hire.querySelector('a[href^="/signup"]')!;
-    expect(go.getAttribute("href")).toContain(encodeURIComponent("/u/eli-b?hire=1"));
+    expect(hire.querySelector('a[href^="/signup"]')).toBeNull();
+    expect(hire.querySelector("button")?.textContent).toContain("Hire me");
     expect(hire.textContent).toContain(
       "Eli hasn’t listed skills yet. Offer a job at your price and they can say yes or no. You pay only when you hire, and your payment is held safely until the work is done.",
     );

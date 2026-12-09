@@ -17599,6 +17599,13 @@ export type Database = {
           views_today: number
         }[]
       }
+      declutter_my_bundle_buyer_names: {
+        Args: never
+        Returns: {
+          buyer_display: string
+          request_id: string
+        }[]
+      }
       declutter_my_trade_buyer_names: {
         Args: never
         Returns: {
@@ -19825,6 +19832,7 @@ export type Database = {
           amount_cents: number
           awaiting: string
           buyer_display: string
+          close_reason: string
           counter_count: number
           current_price_cents: number
           floor_price_cents: number | null

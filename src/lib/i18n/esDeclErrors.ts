@@ -319,4 +319,5 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.card_page_unavailable": "La página de la tarjeta no está disponible ahora. Vuelva a intentarlo en un minuto. No se cobró nada.",
   "de.review_window_closed": "Las reseñas se cierran 14 días después de la entrega.",
   "de.sale_refunded": "Esta venta se reembolsó completa, así que no se puede dejar una reseña.",
+  "de.item_in_review": "Estamos revisando este anuncio. Vuelva a intentarlo en unos minutos.",
 };

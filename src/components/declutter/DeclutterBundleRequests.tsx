@@ -240,31 +240,50 @@ function SellerRequest({ r }: { r: BundleRequest }) {
   const [confirm, setConfirm] = useState<string[] | null | undefined>(undefined);
   const confirmItems = confirm === undefined ? [] : confirm === null ? r.items : r.items.filter((i) => confirm.includes(i.item_id));
   const onPick = (id: string, on: boolean) => setPick((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
+  // DEC-092: saying no closes the ask for good, so it asks first too.
+  const [sayNo, setSayNo] = useState(false);
   return (
     <li data-bundle-request-seller={r.id} className="space-y-3 rounded-2xl border border-border bg-card p-4">
       <p className="text-sm">
-        <span className="font-semibold">{t("dof.bq.buyerWants", { n: r.items.length })}</span>{" "}
+        {/* DEC-092: the buyer by name ("Ann S."), as the notice names them; none across a block or ban. */}
+        <span className="font-semibold">
+          {r.buyer_display ? t("dof.bq.namedWants", { name: r.buyer_display, n: r.items.length }) : t("dof.bq.buyerWants", { n: r.items.length })}
+        </span>{" "}
         {t("dof.bq.inAll", { total: itemPriceLabel(bundleTotalCents(r.items)), when: whenWords(r.respond_by) })}
       </p>
       <ItemLines r={r} pick={pick} onPick={onPick} />
+      {/* DEC-092: with every item ticked there is nothing to "pick"; say how instead of a disabled button. */}
+      {all && <p className="text-sm text-muted-foreground" data-bundle-untick-hint="">{t("dof.bq.untickHint")}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" data-bundle-accept-all="" className="btn-grad-primary" disabled={answer.isPending} onClick={() => setConfirm(null)}>
           {t("dof.bq.acceptAll")}
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          data-bundle-accept-picked=""
-         
-          disabled={answer.isPending || all || pick.size === 0}
-          onClick={() => setConfirm([...pick])}
-        >
-          {all || pick.size === 0 ? t("dof.bq.pickSome") : t("dof.bq.acceptPicked", { n: pick.size })}
-        </Button>
-        <Button type="button" variant="ghost" data-bundle-decline="" disabled={answer.isPending} onClick={() => answer.mutate([])}>
-          {t("dof.bq.decline")}
+        {!all && (
+          <Button
+            type="button"
+            variant="outline"
+            data-bundle-accept-picked=""
+            disabled={answer.isPending || pick.size === 0}
+            onClick={() => setConfirm([...pick])}
+          >
+            {pick.size === 0 ? t("dof.bq.pickSome") : t("dof.bq.acceptPicked", { n: pick.size })}
+          </Button>
+        )}
+        <Button type="button" variant="ghost" data-bundle-decline="" disabled={answer.isPending} onClick={() => setSayNo(true)}>
+          {t("dof.bq.sayNo")}
         </Button>
       </div>
+      <ConfirmSheet
+        open={sayNo}
+        title={t("dof.bq.sayNoTitle")}
+        confirmLabel={t("dof.bq.sayNo")}
+        pending={answer.isPending}
+        testId="bundle-say-no-confirm"
+        onClose={() => setSayNo(false)}
+        onConfirm={() => { answer.mutate([]); setSayNo(false); }}
+      >
+        {t("dof.bq.sayNoBody")}
+      </ConfirmSheet>
       <ConfirmSheet
         open={confirm !== undefined}
         title={t(confirmItems.length === 1 ? "dof.br.confirmTitle1" : "dof.br.confirmTitle", { n: confirmItems.length, sum: itemPriceLabel(bundleTotalCents(confirmItems)) })}

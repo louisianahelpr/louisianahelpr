@@ -322,6 +322,7 @@ export const enDeclErrors = {
   "de.card_page_unavailable": "The card page isn't available right now. Try again in a minute. Nothing was charged.",
   "de.review_window_closed": "Reviews close 14 days after the handover.",
   "de.sale_refunded": "This sale was refunded in full, so it can't be reviewed.",
+  "de.item_in_review": "This listing is being checked. Try again in a few minutes.",
 } as const;
 
 addEnglish(enDeclErrors);

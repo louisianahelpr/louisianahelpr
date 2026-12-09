@@ -21,14 +21,14 @@
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |     IF public.declutter_active_strike_count(NEW.user_id) >= 3 THEN |     IF false THEN
  * @mutate supabase/migrations/20261204073355_declutter_free_no_times_tells_giver.sql |               WHERE public.declutter_seller_slot_open(it.seller_id, s.t)) THEN |               WHERE false) THEN
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |       {!date && <p | {false && <p
- * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |                               ELSE array_append(handovers, 'porch') END, |                               ELSE handovers END,
- * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql | Nothing was charged. Open it to ask for it.' | Nothing was charged. You can claim it.'
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |                               ELSE array_append(handovers, 'porch') END, |                               ELSE handovers END,
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | Nothing was charged. Open it to ask for it.' | Nothing was charged. You can claim it.'
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |        AND NOT public.declutter_member_out(r.requester_id)\n     ORDER BY r.created_at; |      ORDER BY r.created_at;
- * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |        SET status = 'withdrawn', closed_at = now()\n     WHERE status = 'open'\n       AND ((requester_id = NEW.blocker_id |        SET status = 'withdrawn', closed_at = now()\n     WHERE false\n       AND ((requester_id = NEW.blocker_id
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |        SET status = 'withdrawn', closed_at = now()\n     WHERE status = 'open'\n       AND ((requester_id = NEW.blocker_id |        SET status = 'withdrawn', closed_at = now()\n     WHERE false\n       AND ((requester_id = NEW.blocker_id
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -461,11 +461,18 @@ describe("Q4-64: free items", () => {
 
 // Behaviour on real Postgres: src/test/pglite/declutterFreeItemsPorchAndBannedAskers.pglite.mjs (3x replay, 4 mutants
 // fail). This binds the NEWEST definitions (comments blanked) to the same rules, so a later restatement can't drop them.
+/** The newest migration whose text creates `marker` (a trigger or a one-time backfill, which no function restates). */
+function ddlMigration(marker: string): string {
+  const dir = join(process.cwd(), "supabase/migrations");
+  const hits = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort().filter((f) => readFileSync(join(dir, f), "utf8").includes(marker));
+  expect(hits.length, marker).toBeGreaterThan(0);
+  return readFileSync(join(dir, hits[hits.length - 1]), "utf8");
+}
 describe("Q4-64: free items on the server (20261204004921)", () => {
   const flat = (x: string) => x.replace(/\s+/g, " ");
   it("DEC-387: the auto-free sweep gives a listing with no porch way the porch, as a new free listing has", () => {
     const fn = newestFunction("declutter_auto_free_due");
-    expect(fn.file).toBe("20261204004921_declutter_free_items_porch_and_banned_askers.sql");
+    expect(fn.file).toBe("20261209210000_q4_53_declutter_offers_bundles_recheck.sql"); // Q4-53 DEC-085 restated it: close_reason 'free' only
     expect(flat(fn.body)).toContain("ELSE array_append(handovers, 'porch') END");
     expect(flat(fn.body)).toContain("porch_ok = CASE WHEN 'porch' = ANY (COALESCE(handovers, ARRAY['porch']::text[])) THEN porch_ok ELSE true END");
     expect(enListingParts["lp.afExplainer"]).toContain("you pick who gets it, and they pick it up from your porch");
@@ -482,12 +489,14 @@ describe("Q4-64: free items on the server (20261204004921)", () => {
     expect(flat(list.body)).toContain("AND NOT public.declutter_member_out(r.requester_id)");
     const close = newestFunction("declutter_close_free_asks_on_ban");
     expect(flat(close.body)).toContain("UPDATE public.declutter_free_requests SET status = 'expired', closed_at = now() WHERE requester_id = NEW.user_id AND status = 'open';");
-    const mig = read("supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql");
+    // The trigger and the backfills are DDL, not functions: read from the migration that wrote them, found by its
+    // content (Q4-53, 20261209210000, restated two other functions of that file, so the file is no longer theirs).
+    const mig = ddlMigration("CREATE TRIGGER declutter_close_free_asks_on_ban");
     expect(mig).toContain("AFTER UPDATE OF ban_status ON public.profiles");
   });
   it("DEC-385: a block closes the open free asks between the two, either way round, so every count agrees with the item page", () => {
     const fn = newestFunction("declutter_close_offers_across_block");
-    expect(fn.file).toBe("20261204004921_declutter_free_items_porch_and_banned_askers.sql");
+    expect(fn.file).toBe("20261209210000_q4_53_declutter_offers_bundles_recheck.sql"); // Q4-53 DEC-091 / DEC-085 restated it: bundle asks close too, offers say 'blocked'
     const body = flat(fn.body);
     expect(body).toContain("UPDATE public.declutter_free_requests SET status = 'withdrawn', closed_at = now() WHERE status = 'open' AND ((requester_id = NEW.blocker_id AND seller_id = NEW.blocked_id) OR (requester_id = NEW.blocked_id AND seller_id = NEW.blocker_id));");
     // The offers it closed before are still closed (restated, not replaced).
@@ -498,7 +507,7 @@ describe("Q4-64: free items on the server (20261204004921)", () => {
   it("DEC-384 / DEC-385 (review pass): the third strike closes asks, and backfills close the ones already out or blocked", () => {
     const strike = newestFunction("declutter_close_free_asks_on_strike");
     expect(flat(strike.body)).toContain("IF public.declutter_active_strike_count(NEW.user_id) >= 3 THEN UPDATE public.declutter_free_requests SET status = 'expired', closed_at = now() WHERE requester_id = NEW.user_id AND status = 'open';");
-    const mig = flat(blankSqlComments(read("supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql")));
+    const mig = flat(blankSqlComments(ddlMigration("CREATE TRIGGER declutter_close_free_asks_on_strike")));
     expect(mig).toContain("AFTER INSERT ON public.declutter_strikes FOR EACH ROW EXECUTE FUNCTION public.declutter_close_free_asks_on_strike();");
     expect(mig).toContain("UPDATE public.declutter_free_requests SET status = 'expired', closed_at = now() WHERE status = 'open' AND public.declutter_member_out(requester_id);");
     expect(mig).toContain("UPDATE public.declutter_free_requests r SET status = 'withdrawn', closed_at = now() WHERE r.status = 'open' AND EXISTS (SELECT 1 FROM public.user_blocks b WHERE (b.blocker_id = r.requester_id AND b.blocked_id = r.seller_id) OR (b.blocker_id = r.seller_id AND b.blocked_id = r.requester_id));");

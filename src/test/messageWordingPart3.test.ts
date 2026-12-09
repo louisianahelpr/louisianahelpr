@@ -37,7 +37,7 @@
  * F197 + F198 + F193 (rest): one name for the card cost ("the card cost", never a fee name) and for who decides ("our team") across 32
  * Declutter / Shops / refund-request producers (20261109224952; proof src/test/pglite/noticesCardFeeOurTeam.pglite.mjs).
  * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | so we''re refunding your payment. You blocked the seller, so the card cost isn''t refunded.' | so your payment is coming back to your card, minus what your card company charged, because you blocked the seller.'
- * @mutate supabase/migrations/20261207110215_declutter_check_alerts_open_admin_declutter.sql | 'Our automatic check flagged "%s" (%s). Our team will look at it before you''re paid.' | 'Our automatic check flagged "%s" (%s). Someone from Louisiana Helpr will look at it before you''re paid.'
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | 'Our automatic check flagged "%s" (%s). Our team will look at it before you''re paid.' | 'Our automatic check flagged "%s" (%s). Someone from Louisiana Helpr will look at it before you''re paid.'
  * F177 (moved from Builder 4, lead 11-09): the dispute and warning notices say "our team", never "an admin"
  * (20261109215021; proof src/test/pglite/noticesOurTeamNoStrike.pglite.mjs).
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql | add your side so our team hears it.' | add your side so an admin hears it.'

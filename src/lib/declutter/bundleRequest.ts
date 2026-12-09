@@ -149,7 +149,8 @@ export function bundleCheckoutTotalCents(pricesCents: number[]): number {
 /** DEC-097: the small word beside an item on the buyer's card, from its outcome and its cart line. */
 export function bundleItemChip(i: BundleRequestItem): string | null {
   if (!i.outcome) return null;
-  if (i.outcome === "unavailable") return t("dof.bq.chipSold");
+  // DEC-091: paused, taken down or blocked closes an item too, so the chip never claims it sold.
+  if (i.outcome === "unavailable") return t("dof.bq.chipGone");
   if (i.outcome === "not_picked") return t("dof.bq.chipNotPicked");
   if (i.line_status === "paid") return t("dof.br.chipPaid");
   if (i.line_status === "missed") return t("dof.br.chipBack");

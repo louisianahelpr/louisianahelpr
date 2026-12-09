@@ -36,6 +36,7 @@ import { assertFreshCheckout } from "./lib/freshCheckout.mjs";
 const TAG = "[shops-ai-live]";
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KINDS = ["made", "home_food", "farm", "service", "rental", "digital"];
+const MAX_BODY_PHOTO_BYTES = 1_500_000; // ROOM_MAX_PHOTO_BYTES in supabase/functions/declutter-ai-draft/sanitize.ts
 
 /** Pure: a draft answer (saved-draft or photos-first) is usable. null when right, else the defect. */
 export function gradeDraft(label, status, body) {
@@ -153,6 +154,10 @@ async function main() {
   const flagB64 = fs.readFileSync(flagPhoto).toString("base64");
   if (!photoB64.startsWith("/9j/")) couldNot("the seed item's first photo is not a JPEG, which the photos-first draft takes");
   if (!flagB64.startsWith("/9j/")) couldNot("--flag-photo must be a JPEG");
+  // The function refuses a body photo over ROOM_MAX_PHOTO_BYTES (declutter-ai-draft/sanitize.ts) as item_photos_invalid,
+  // which would read as a wrong answer; say it could not check instead.
+  if (fs.statSync(flagPhoto).size > MAX_BODY_PHOTO_BYTES) couldNot("--flag-photo is over 1.5 MB; send a smaller JPEG");
+  if (photoB64.length * 0.75 > MAX_BODY_PHOTO_BYTES) couldNot("the seed item's first photo is over 1.5 MB, too big for the photos-first draft");
 
   let session;
   try {

@@ -9,6 +9,10 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+/** FTU-0486: the broadcast kinds (every member gets them) and how long they stay, read or not. */
+const BROADCAST_TYPES = ["job_match", "giveaway_reminders"];
+const BROADCAST_DAYS = 14;
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -42,8 +46,22 @@ serve(async (req) => {
 
     if (error) throw error;
 
-    const count = data?.length ?? 0;
-    console.log(`[CLEANUP] Deleted ${count} old read notifications`);
+    // FTU-0486 (audit 12-03): statewide "New job posted" notices and giveaway reminders were deleted only once read,
+    // so unread ones stayed forever and kept the Inbox badge high (313 job posts over 30 days old on 12-03). Those
+    // two broadcast kinds go after 14 days, read or not. Personal notices keep the read-only rule above.
+    const broadcastCutoff = new Date();
+    broadcastCutoff.setDate(broadcastCutoff.getDate() - BROADCAST_DAYS);
+    const { data: broadcast, error: broadcastError } = await supabase
+      .from("notifications")
+      .delete()
+      .in("type", BROADCAST_TYPES)
+      .lt("created_at", broadcastCutoff.toISOString())
+      .select("id");
+
+    if (broadcastError) throw broadcastError;
+
+    const count = (data?.length ?? 0) + (broadcast?.length ?? 0);
+    console.log(`[CLEANUP] Deleted ${data?.length ?? 0} old read notifications and ${broadcast?.length ?? 0} old broadcast notices`);
 
     // Nothing partial to report: the delete either applied or threw to the
     // catch. The value added here is `fn`, so the sweep attributes a failure to

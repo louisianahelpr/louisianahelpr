@@ -8,7 +8,9 @@
  * so the tab said nothing about what it holds. It now says there are no payouts yet in both
  * not-offered states, and the not-hired-yet notice still shows above it.
  *
- * @mutate src/pages/profile/PayoutHistory.tsx |           <p className="text-ds-13 px-1" style={quiet}>{moneyWord(NO_PAYOUTS_YET)}</p>\n        </> |         </>
+ * Fix queue 1203 V-369/V-370: both states draw ONE empty state (PayoutHistoryEmpty), titled "No payouts yet", that
+ * carries the not-hired-yet sentence itself instead of a second stacked note.
+ * @mutate src/pages/profile/PayoutHistory.tsx |         <PayoutHistoryEmpty />\n      ) : !stripeData?.connected ? ( |         null\n      ) : !stripeData?.connected ? (
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -25,7 +27,10 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 }));
 vi.mock("@/integrations/supabase/client", () => {
   const b: Record<string, unknown> = {};
-  for (const op of ["select", "eq", "order", "limit"]) b[op] = () => b;
+  // V-369: PayoutHistoryEmpty reads the section prefs row (useOpenActivitySections -> useSectionPrefs), so the
+  // chain also needs is/in and a maybeSingle that answers "no row".
+  for (const op of ["select", "eq", "is", "in", "order", "limit"]) b[op] = () => b;
+  b.maybeSingle = () => Promise.resolve({ data: null, error: null });
   b.then = (resolve: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(resolve);
   return {
     supabase: {
@@ -57,7 +62,7 @@ describe("payout history with no payout account while setup is not offered (#349
   it("setup switched off for everyone: says there are no payouts yet, not just its title", async () => {
     block.value = "paused";
     renderTab();
-    expect(await screen.findByText(/No payouts yet\./)).toBeInTheDocument();
+    expect(await screen.findByText("No payouts yet")).toBeInTheDocument();
     expect(screen.queryByText(/Set up payouts on the Money page/)).toBeNull();
   });
 
@@ -65,7 +70,7 @@ describe("payout history with no payout account while setup is not offered (#349
     block.value = "needs_hire";
     renderTab();
     expect(await screen.findByText("You'll set up payouts once you're hired or make your first sale.")).toBeInTheDocument();
-    expect(screen.getByText(/No payouts yet\./)).toBeInTheDocument();
+    expect(screen.getByText("No payouts yet")).toBeInTheDocument();
     expect(screen.queryByText(/Set up payouts on the Money page/)).toBeNull();
   });
 

@@ -5,7 +5,7 @@
  * @mutate src/App.tsx |       <Route path="/hire/:service/:town" element={<RouteErrorBoundary>{routeEl(<PageTransition><HireTownPage /></PageTransition>)}</RouteErrorBoundary>} /> |
  * F063: the 760px column and the chips.
  * @mutate src/pages/info/HireTownPage.tsx | const TOWN_COLUMN = NARROW_COLUMN; | const TOWN_COLUMN = "page-measure";
- * @mutate src/pages/info/HireTownPage.tsx | <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)}>{serviceIn(service, t.name)}</Link></Button></li> | <li key={t.slug}><Link className="link-standard text-ds-15" to={townPagePath(service, t)}>{serviceIn(service, t.name)}</Link></li>
+ * @mutate src/pages/info/HireTownPage.tsx | <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)} aria-label={serviceIn(service, t.name)}>{t.name}</Link></Button></li> | <li key={t.slug}><Link className="link-standard text-ds-15" to={townPagePath(service, t)} aria-label={serviceIn(service, t.name)}>{t.name}</Link></li>
  * @mutate src/pages/info/HireTownPage.tsx |   if (category) return <Navigate replace to={helprsFor(category, townSlug)} />; |   if (category) return <NotFound />;
  * @mutate src/pages/info/HireTownPage.tsx |   return (JOB_CATEGORY_VALUES as readonly string[]).includes(value) ? value : null; |   return value \|\| null;
  * @mutate src/pages/info/HireTownPage.tsx |   if (!page) return <NotFound />; |   if (!page) return <TownPage service={TOWN_PAGE_SERVICES[0]} town={TOWN_PAGE_TOWNS[0]} />;
@@ -25,7 +25,7 @@
  * @mutate scripts/generate-sitemap.mjs |   const included = [...new Set([...routeIncluded, ...extraLegalTabs, ...allTownPagePaths(), ...allGiftGuidePaths()])]; |   const included = [...new Set([...routeIncluded, ...extraLegalTabs, ...allGiftGuidePaths()])];
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -34,6 +34,7 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 const meta: { title?: string; canonical?: string; description?: string }[] = [];
 const who = { user: null as null | { id: string } };
 const age = { under: false, explained: [] as string[] };
+const rpcs: { name: string; args: Record<string, unknown> }[] = [];
 vi.mock("@/hooks/useAgeGate", () => ({
   useAgeGate: () => ({
     underAge: age.under,
@@ -48,6 +49,16 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ title, children }: { title: string; children: React.ReactNode }) => <main><h1>{title}</h1>{children}</main>,
 }));
 vi.mock("@/pages/info/NotFound", () => ({ default: () => <p>NOT FOUND</p> }));
+// V-154 (fix queue Q3-17 review): the lazy Helprs block (hireTown/TownHelprs) calls find_helprs. Without this the read
+// went out for real whenever its chunk loaded inside a test, and the network guard failed that test (1 run in 4).
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    rpc: (name: string, args: Record<string, unknown>) => {
+      rpcs.push({ name, args });
+      return Promise.resolve({ data: [], error: null });
+    },
+  },
+}));
 
 import HireTownPage from "./HireTownPage";
 import { TOWN_PAGE_SERVICES, TOWN_PAGE_TOWNS, allTownPagePaths } from "@/lib/townPages.mjs";
@@ -71,7 +82,7 @@ function at(path: string) {
   return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/hire/:service/:town" element={<HireTownPage />} /><Route path="/post-job" element={<p>THE FORM</p>} /><Route path="/browse" element={<BrowseAt />} /><Route path="/helprs" element={<HelprsAt />} /></Routes></MemoryRouter>);
 }
 
-afterEach(() => { cleanup(); meta.length = 0; who.user = null; age.under = false; age.explained.length = 0; });
+afterEach(() => { cleanup(); meta.length = 0; rpcs.length = 0; who.user = null; age.under = false; age.explained.length = 0; });
 
 describe("OPS-4: town + service pages", () => {
   it("the five first towns, in the lead's list, and no licensed trade among the services", () => {
@@ -82,14 +93,15 @@ describe("OPS-4: town + service pages", () => {
     expect(allTownPagePaths().length).toBeGreaterThan(20);
   });
 
-  it("/hire/handyman/baton-rouge: its own title, description and canonical; one way to post; links to the other towns and services", () => {
+  it("/hire/handyman/baton-rouge: its own title, description and canonical; one way to post; links to the other services (no far towns)", () => {
     at("/hire/handyman/baton-rouge");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Handyman in Baton Rouge");
     expect(meta[0]).toMatchObject({ title: "Handyman in Baton Rouge, LA — Helpr", canonical: "https://www.louisianahelpr.com/hire/handyman/baton-rouge" });
     expect(meta[0].description).toMatch(/Baton Rouge/);
     // Audit 11-21 (P0, owner 11-20/21): a guest starts the post itself and signs up at the end.
     expect(screen.getByRole("link", { name: "Post a job" })).toHaveAttribute("href", "/post-job?mm=1&cat=handyman&town=Baton+Rouge");
-    expect(screen.getByRole("link", { name: "Handyman in Lafayette" })).toHaveAttribute("href", "/hire/handyman/lafayette");
+    // V-156 (fix queue Q3-17): only nearby towns are listed, and none of the Acadiana towns is near Baton Rouge.
+    expect(screen.queryByRole("link", { name: "Handyman in Lafayette" })).toBeNull();
     expect(screen.getByRole("link", { name: "Cleaning in Baton Rouge" })).toHaveAttribute("href", "/hire/cleaning/baton-rouge");
     expect(screen.queryByRole("link", { name: "Handyman in Baton Rouge" })).toBeNull();
     // Nothing shown at zero: the page carries no count at all.
@@ -211,6 +223,16 @@ describe("OPS-4: town + service pages", () => {
 
   it("each service is a real job category under its own shown name", () => {
     for (const s of TOWN_PAGE_SERVICES) expect(s.label).toBe(JOB_CATEGORY_LABELS[s.category as JobCategory]);
+  });
+
+  // V-154 (fix queue Q3-17 review): the lazy Helprs block reads find_helprs. It goes through the mocked client, so
+  // the read never reaches the network, whenever its chunk loads (it failed 1 run in 4 when it went out for real).
+  it("V-154: the lazy Helprs block reads find_helprs through the mocked client, never the network", async () => {
+    at("/hire/cleaning/new-iberia");
+    await waitFor(() => expect(rpcs.map((r) => r.name)).toContain("find_helprs"));
+    expect(rpcs.find((r) => r.name === "find_helprs")?.args).toMatchObject({ p_skill: "Cleaning", p_town: "New Iberia" });
+    // Zero Helprs back: the block draws nothing, the page's own words stay.
+    expect(document.querySelector("[data-town-helprs-list]")).toBeNull();
   });
 
   it("the pre-JS head (api/share.ts reads publicPageMetaFor) and the sitemap carry every town page", () => {

@@ -35,4 +35,6 @@ export const esGuest: Record<keyof typeof enGuest, string> = {
   "g.reservedSignUp": "Regístrese gratis",
   "g.reservedFreeTitle": "Quien lo regala ya eligió a alguien para este artículo.",
   "g.reservedFreeBody": "Si esa persona no elige una hora de recogida a tiempo, vuelve a estar gratis. Regístrese gratis para guardarlo y enterarse si pasa.",
+  // V-052 (Q3-04)
+  "g.giveawayShort": "25 días",
 };

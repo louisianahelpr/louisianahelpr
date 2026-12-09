@@ -37,7 +37,8 @@ import { ShakeToReportCard } from "@/components/profile/ShakeToReportCard";
 /** Both sides of each section, the spec v2 §11 wording. */
 export const SECTION_BLURB: Record<SectionKey, string> = {
   jobs: "Hire help or find work",
-  declutter: "Sell or find a deal",
+  // Fix queue 1203 V-323: says what Declutter is (the word is not explained anywhere else on this page).
+  declutter: "Buy and sell used stuff with neighbors",
   shops: "Shop local or open a shop",
   homes: "Find a place or list one",
 };
@@ -178,6 +179,7 @@ export function SettingsTab({
   onRequestLogout,
   onRequestDelete,
   onBack,
+  pageHidden = false,
 }: {
   profile: Profile | null;
   onSelectTab: (key: string) => void;
@@ -185,6 +187,8 @@ export function SettingsTab({
   /** Fix queue 1203 V-320: Delete account is the last row on the page, below Log out (its dialog does the warning). */
   onRequestDelete?: () => void;
   onBack: () => void;
+  /** V-007 (fix queue 12-3 Q3-04): your /u page is hidden (useMyPageHidden), so no "Book me on Helpr" row. */
+  pageHidden?: boolean;
 }) {
   const idOn = useIdentityCheckOnStore();
   const navigate = useNavigate();
@@ -194,7 +198,7 @@ export function SettingsTab({
   const { prefs, setHidden } = useSectionPrefs();
   const live = useSectionTabs();
   const openKeys = useOpenSectionKeys();
-  const { menuGroups } = useProfileLandingDerived({ profile });
+  const { menuGroups } = useProfileLandingDerived({ profile, pageHidden });
   const byKey = new Map<string, MenuItem>(menuGroups.flatMap((g) => g.items).map((i) => [i.key, i]));
   const open = (item: MenuItem) => (item.href ? navigate(item.href) : onSelectTab(item.key));
   const more = MORE_KEYS.map((k) => byKey.get(k)).filter((i): i is MenuItem => !!i);
@@ -261,7 +265,7 @@ export function SettingsTab({
         {/* Fix queue 1203 V-318: where earnings go (bank account, payout setup and history live on Money). */}
         <Row testId="getting-paid" label="Getting paid" sub="Where your earnings go. Bank account and payout history." onClick={() => onSelectTab("earnings")} />
         {/* LEAD-PROFILE-LINK (owner 2026-10-31): the one shareable link; fetched only when opened. */}
-        {profile && <ProfileLinkRow name={profile.full_name?.trim().split(/\s+/)[0] ?? null} changedOnce={!!profile.handle_changed_at} />}
+        {profile && <ProfileLinkRow name={profile.full_name?.trim().split(/\s+/)[0] ?? null} changedOnce={!!profile.handle_changed_at} pageHidden={pageHidden} />}
         {/* Board 120: the row shows what is true now (your email and how you
             sign in) instead of a list of what is inside; each part only when known. */}
         <Row testId="security" label={TAB_TITLES.security} subLines={accountLines(user?.email, user?.identities)} sub="Email, password, sign-in" onClick={() => onSelectTab("security")} />

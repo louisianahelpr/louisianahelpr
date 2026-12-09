@@ -1,6 +1,7 @@
 import { BriefcaseBusiness } from "lucide-react";
 import { PAYOUT_SETUP_NEEDS_HIRE_COPY } from "@/lib/payoutSetupPaused";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The calm notice shown INSTEAD of starting payout setup. No button, no toast,
@@ -27,7 +28,7 @@ export function PayoutSetupPausedNotice({ compact = false, className = "" }: { c
         className="flex items-start gap-2.5"
       >
         {!compact && <BriefcaseBusiness className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />}
-        <p className="min-w-0">{PAYOUT_SETUP_NEEDS_HIRE_COPY}</p>
+        <p className="min-w-0">{wordInLang("mny.payNeedsHire", PAYOUT_SETUP_NEEDS_HIRE_COPY)}</p>
       </div>
     </div>
   );

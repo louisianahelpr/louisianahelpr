@@ -467,9 +467,9 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter, ageTags 
           <InlineTextButton onClick={kids.onClear} data-gift-kids-clear="">{G.kidsClear}</InlineTextButton>
         </p>
       )}
-      {/* Owner 11-24 (giftGuideThemeLayout1124): a themed guide has no "Jump to a section" row; Her, Him and Kids do (V-030). */}
-      {/* V-520 (Q3-13): a chip reads the same name as its section ("Under $10" on a search page, never "Stocking stuffers"). */}
-      {sortable && !isThemeGuide(guide.slug) && <PriceJumpNav slug={guide.slug} sections={[...sectionCount.keys()].map((id) => ({ id, title: picks.find((p) => p.sectionId === id)?.section ?? G.priceSection[id as keyof typeof G.priceSection] ?? id }))} onJump={(id) => { setFlipped(new Set()); settleScroll(`gg-sec-${id}`, "start"); }} />}
+      {/* Owner 11-24 (giftGuideThemeLayout1124): a themed guide has no "Jump to a section" row; Her, Him and Kids do (V-030).
+          V-520 / V-497: on a search page the chips use the same price-band names as the section heads. */}
+      {sortable && !isThemeGuide(guide.slug) && <PriceJumpNav slug={guide.slug} sections={[...sectionCount.keys()].map((id) => ({ id, title: under === undefined ? G.priceSection[id as keyof typeof G.priceSection] ?? id : searchSectionName(id, under) }))} onJump={(id) => { setFlipped(new Set()); settleScroll(`gg-sec-${id}`, "start"); }} />}
       {draw(0, upTo)}
       <PricesAsOf picks={picks.slice(0, upTo)} />
       <PrimeTrialLink picks={picks.slice(0, upTo)} />

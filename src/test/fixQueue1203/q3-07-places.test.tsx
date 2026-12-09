@@ -1,0 +1,88 @@
+/**
+ * Q3-07 V-242 (visual audit 12-3, Declutter settings): the page said "Pickup places" and "Meet spots", while the ways
+ * buyers get an item are called "Porch pickup" and "Safe meeting spot", so a newcomer saw two names for each idea.
+ * And it asked her to add meet spots while Safe meeting spot was not ticked. Now each card is named after its way, and
+ * the add button and police-spot suggestions show only while Safe meeting spot is ticked (the note under the card says
+ * how to turn it on).
+ *
+ * @mutate src/components/declutter/SellMeetupSpots.tsx |   const meetOff = defaults.isSuccess && !(defaults.data ?? SELLER_DEFAULTS).handovers.includes("meetup"); |   const meetOff = false;
+ */
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const h = vi.hoisted(() => ({ rpc: vi.fn(), defaults: vi.fn() }));
+vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: h.rpc } }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u-seller" }, profile: null }) }));
+vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/sellerDefaults")>()), fetchSellerDefaults: h.defaults }));
+vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/porchPlaces")>()), fetchMyPorchPlaces: async () => [] }));
+
+import { SellMeetupSpots } from "@/components/declutter/SellMeetupSpots";
+import { SELLER_DEFAULTS } from "@/lib/declutter/sellerDefaults";
+import { enListingParts } from "@/lib/i18n/enListingParts";
+import { esListingParts } from "@/lib/i18n/esListingParts";
+
+const POLICE = { id: "p1", name: "Iberia Sheriff Safe Zone", address: "300 Iberia St, New Iberia, LA", area: "New Iberia", lat: 30.01, lng: -91.81 };
+
+function wrap(ui: React.ReactNode) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>);
+}
+
+beforeEach(() => {
+  h.rpc.mockReset();
+  h.rpc.mockImplementation(async (fn: string) => {
+    if (fn === "declutter_my_meetup_spots") return { data: [], error: null };
+    if (fn === "declutter_meetup_spot_suggestions") return { data: [POLICE], error: null };
+    return { data: null, error: null };
+  });
+  h.defaults.mockReset();
+});
+
+describe("Q3-07 V-242: one name per idea on Declutter settings", () => {
+  it("V-242: the place cards carry the names of the ways they belong to, in English and Spanish", () => {
+    expect(enListingParts["lp.pp.title"]).toBe("Porch pickup places");
+    expect(enListingParts["lp.ms.title"]).toBe("Safe meeting spots");
+    expect(enListingParts["lp.ms.add"]).toBe("Add a safe meeting spot");
+    expect(enListingParts["lp.pp.title"].toLowerCase()).toContain(enListingParts["lp.way.porch"].toLowerCase());
+    expect(enListingParts["lp.ms.title"].toLowerCase()).toContain(enListingParts["lp.way.meetup"].toLowerCase());
+    expect(esListingParts["lp.pp.title"]).toBe("Lugares para recoger en el porche");
+    expect(esListingParts["lp.ms.title"]).toBe("Lugares de encuentro seguros");
+    expect(esListingParts["lp.ms.add"]).toBe("Agregar un lugar de encuentro seguro");
+    for (const k of ["lp.pp.title", "lp.ms.title", "lp.ms.add"] as const) {
+      expect(enListingParts[k]).not.toMatch(/—/);
+      expect(esListingParts[k]).not.toMatch(/—/);
+    }
+  });
+
+  it("V-242: with Safe meeting spot not ticked, the card asks for no meet spots (no add button, no police list)", async () => {
+    h.defaults.mockResolvedValue({ ...SELLER_DEFAULTS, handovers: ["porch"] });
+    wrap(<SellMeetupSpots />);
+    expect(await screen.findByRole("heading", { name: "Safe meeting spots" })).toBeTruthy();
+    await waitFor(() => expect(h.defaults).toHaveBeenCalledWith("u-seller"));
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith("declutter_meetup_spot_suggestions"));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("button", { name: "Add a safe meeting spot" })).toBeNull();
+    expect(document.querySelector("[data-meetup-suggestions]")).toBeNull();
+    cleanup();
+  });
+
+  it("V-242: a first-time seller with no saved defaults (porch only) is not asked for meet spots either", async () => {
+    h.defaults.mockResolvedValue(null);
+    wrap(<SellMeetupSpots />);
+    await waitFor(() => expect(h.defaults).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("button", { name: "Add a safe meeting spot" })).toBeNull();
+    cleanup();
+  });
+
+  it("V-242: with Safe meeting spot ticked, the add button and police spots show", async () => {
+    h.defaults.mockResolvedValue({ ...SELLER_DEFAULTS, handovers: ["porch", "meetup"] });
+    wrap(<SellMeetupSpots />);
+    expect(await screen.findByRole("button", { name: "Add a safe meeting spot" })).toBeTruthy();
+    expect(await screen.findByText("Iberia Sheriff Safe Zone")).toBeTruthy();
+    cleanup();
+  });
+});

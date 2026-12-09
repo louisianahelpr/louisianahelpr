@@ -148,8 +148,9 @@ describe("Q3-39", () => {
     render(wrap(<><YourActivity /><Where /></>, "/profile"));
     const tiles = screen.getAllByRole("button").map((b) => b.textContent);
     expect(tiles).toEqual([
-      "Jobs Posted · None yet · Post a job", "Jobs Working · None yet · Find work",
-      "Declutter Buying · None yet · Browse deals", "Declutter Selling · None yet · Sell something",
+      // Fix queue 1203 V-301 (Q3-21): the tiles read "I posted", "I'm doing", "I'm buying", "I'm selling".
+      "Jobs I posted · None yet · Post a job", "Jobs I'm doing · None yet · Find work",
+      "Declutter I'm buying · None yet · Browse deals", "Declutter I'm selling · None yet · Sell something",
     ]);
     fireEvent.click(screen.getAllByRole("button")[0]);
     await waitFor(() => expect(at).toBe("/post-job"));

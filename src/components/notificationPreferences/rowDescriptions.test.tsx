@@ -40,9 +40,11 @@ describe("the money rows' descriptions", () => {
     for (const r of rows) expect(r.description ?? "").not.toMatch(/escrow|\bfee\b/i);
   });
 
-  it("only the two money rows, Messages, Helpr's progress, Helpr on the way (F452) and New job alerts (FTU-0487) carry one (floor: the list still has its rows)", () => {
+  // FTU-0489 / V-363 (fix queue Q3-16): every main row carries one now (only 6 of 14 did); the giveaway row's text existed
+  // in enNotifPrefs but never showed.
+  it("FTU-0489: every main row carries a one-line description (floor: the list still has its rows)", () => {
     expect(rows.length).toBeGreaterThan(10);
-    expect(rows.filter((r) => r.description).map((r) => r.key).sort()).toEqual(["financial_alerts", "job_matches", "messages", "payments", "transit_updates", "work_status"]);
+    for (const r of rows) expect(r.description ?? "", r.key).toMatch(/^[A-Z].{15,}\.$/);
   });
 
   // F102 (owner UI audit 11-09): plain outcome names, not overlapping category words.
@@ -60,9 +62,9 @@ describe("the money rows' descriptions", () => {
     for (const old of ["Job updates", "Work status", "Job payments", "Payments and tips", "System alerts"]) expect(all).not.toContain(old);
   });
 
-  it("a row without one renders only its label", () => {
-    const { container } = show("reviews");
-    expect(container.querySelector("p")).toBeNull();
+  it("FTU-0489: Reviews draws its description under the label", () => {
+    show("reviews");
+    expect(screen.getByText("When someone reviews you, and reminders to leave yours.")).toBeInTheDocument();
   });
 
   // A3-105 (audit 11-01): the unread-message reminders (20261101183017, type 'message') had no mention; the Messages

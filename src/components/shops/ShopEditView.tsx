@@ -432,7 +432,7 @@ export default function ShopEditView() {
       </div>
       )}
     </fieldset>
-    <ShopHoursFields hours={form.hours} isNew={!myId.data} errors={errors} onChange={(h) => set("hours", h)} />
+    <ShopHoursFields hours={form.hours} isNew={!myId.data} storefront={form.storefront} errors={errors} onChange={(h) => set("hours", h)} />
     {showSos || form.sosNumber.trim() !== "" ? (
       <div className="space-y-1.5">
         <Label htmlFor="shop-sos">{t("sed.sos")}</Label>

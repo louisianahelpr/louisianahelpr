@@ -71,7 +71,7 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
     <section className="space-y-2 rounded-2xl border border-border bg-card p-4 shadow-sm" aria-labelledby="shop-items">
       <h2 id="shop-items" className="font-sans text-base font-bold not-italic text-foreground">{t("shb.items.title")}</h2>
       {listLoading ? (
-        <div role="status" aria-label="Loading items" className={SHOP_ITEMS_GRID}>
+        <div role="status" aria-label={t("shb.sp.loadingItems")} className={SHOP_ITEMS_GRID}>
           <Skeleton className="h-48 w-full rounded-2xl" />
           <Skeleton className="h-48 w-full rounded-2xl" />
         </div>

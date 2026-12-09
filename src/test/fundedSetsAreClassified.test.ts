@@ -74,6 +74,9 @@ const LISTED = [
   // JOB-054 (20261203200000): an open job's edit also tells the Helpr holding a pending direct offer, on a listed job
   // (its job_payment_is_listed, a held card included: an offer runs on a held card as on a funded one); no money moves.
   "jobs_open_edit_tells_applicants",
+  // FTU-0270 (20261207143951): the abandoned-checkout nudge is refused when the poster's newer re-post of the job is
+  // listed or paid, a held card included (a held re-post IS the finished posting); no money moves.
+  "claim_checkout_nudge",
   // the predicates themselves
   "job_payment_is_listed",
 ] as const;

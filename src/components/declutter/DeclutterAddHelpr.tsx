@@ -44,7 +44,7 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
   });
   if (!on) return null;
   // item_not_found = the offer's window closed (30 days after the handover) or
-  // the order was refunded: nothing to offer, so nothing shows (money review #5).
+  // the order was refunded with no job booked: nothing to offer, so nothing shows (money review #5).
   if (info.isError && (info.error as { message?: string })?.message === "item_not_found") return null;
   if (info.isError) {
     return <ErrorState variant="inline" title={t("ddw.add.loadErr")} body={declutterErrorMessage(info.error)} onRetry={() => void info.refetch()} />;
@@ -67,6 +67,9 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
           ))}
         </ul>
       )}
+      {/* DEC-526 (fix queue 12-03 Q4-54): a refunded order still lists the job booked for it (declutter_setup_helpr
+          answers with the jobs and nothing to offer), and says the job is not called off with the sale. */}
+      {booked.length > 0 && info.data.status === "refunded" && <p className="text-ds-13 text-muted-foreground" data-helpr-still-booked="">{t("ddw.add.stillBooked")}</p>}
       {kinds.length > 0 && !bookedOnly && (
         <>
         <p className="text-sm text-muted-foreground">

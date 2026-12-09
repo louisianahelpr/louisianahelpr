@@ -545,7 +545,7 @@ const ACTION_KEYS: Record<string, MsgKey> = {
   "Pick a time": "dbuy.act.pickTime",
   "Accept the new time": "dbuy.act.acceptTime",
   "It wasn't delivered": "dbuy.act.notDelivered",
-  "Add your side": "dbuy.act.addSide",
+  "Add your side": "dbuy.act.addSide", "Leave a review": "dbuy.act.review", // DEC-495: useReviewAction's REVIEW_ACTION
   [SEE_OFFER]: "dbuy.act.seeOffer",
 };
 const actionWords = (action: string) => (ACTION_KEYS[action] ? t(ACTION_KEYS[action]) : action);

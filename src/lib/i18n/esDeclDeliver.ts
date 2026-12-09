@@ -331,4 +331,6 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.q462.endFaultSeller": "Louisiana Helpr revisó esta entrega y decidió que la culpa fue de {who}.",
   "ddw.q462.endClosedBuyer": "Esta entrega se cerró antes de llegarle. Lo que pasa con su dinero aparece en este pedido.",
   "ddw.q462.endClosedSeller": "Esta entrega se cerró antes de llegar al comprador.",
+  // Fix queue 12-03 Q4-54 DEC-526.
+  "ddw.add.stillBooked": "Sigue reservado. Cancélelo en sus trabajos si ya no lo necesita.",
 };

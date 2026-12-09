@@ -350,6 +350,8 @@ export const enDeclDeliver = {
   "ddw.q462.endFaultSeller": "Louisiana Helpr looked into this delivery and found {who} at fault.",
   "ddw.q462.endClosedBuyer": "This delivery was closed before it got to you. What happens to your money shows on this order.",
   "ddw.q462.endClosedSeller": "This delivery was closed before it got to the buyer.",
+  // Fix queue 12-03 Q4-54 DEC-526: a refunded order still shows the Helpr job already booked.
+  "ddw.add.stillBooked": "Still booked. Cancel it in your jobs if you no longer need it.",
 } as const;
 
 addEnglish(enDeclDeliver);

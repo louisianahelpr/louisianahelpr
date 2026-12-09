@@ -55,6 +55,7 @@ import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclRefund";
 import type { MsgKey } from "@/lib/i18n/en";
 import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
+import { ProblemForm } from "./DeclutterProblemForm";
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 /** Audit 1028 part 2, D2-15: the amount is a few digits; a full-width box read as a text field. */
@@ -179,13 +180,18 @@ function DeclutterRefundBuyer({ v, who }: { v: RefundRequestView; who: string })
   // tap and final. Each asks first and says what ends.
   const [answering, setAnswering] = useState<null | "take" | "ask">(null);
   const r = v.request;
+  // DEC-235 (fix queue 12-03 Q4-54): a refund covers three reasons only. "I felt unsafe" or anything else is reported
+  // with the problem form (its safety help included) whenever the server takes a buyer's report (can_report), not only
+  // after the seller says no. problemForm is null while a problem is open (the card passes none then).
+  const reportOther = v.can_report && problemForm ? <ReportOther orderId={v.order_id} /> : null;
   if (!r) {
-    if (!v.can_ask) return null;
+    if (!v.can_ask) return reportOther;
     if (!open) {
       return (
         <div className="space-y-1">
           <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>{t("drf.ask")}</Button>
           {v.window_ends_at && <p className="text-ds-12 text-muted-foreground">{t("drf.askUntil", { when: at(v.window_ends_at) })}</p>}
+          {reportOther}
         </div>
       );
     }
@@ -308,8 +314,18 @@ function DeclutterRefundBuyer({ v, who }: { v: RefundRequestView; who: string })
     case "to_admin":
       return <p className="text-sm" data-refund-to-admin="">{t("drf.toAdmin")}{decidesBy(r.decide_by)}</p>;
     case "withdrawn":
-      return <p className="text-sm text-muted-foreground">{t("drf.youWithdrew")}</p>;
+      return <div className="space-y-1"><p className="text-sm text-muted-foreground">{t("drf.youWithdrew")}</p>{reportOther}</div>;
   }
+}
+
+/** DEC-235: the quiet way to report what a refund does not cover, after the handover. */
+function ReportOther({ orderId }: { orderId: string }) {
+  return (
+    <div className="pt-1" data-refund-report-other="">
+      <p className="text-ds-12 text-muted-foreground">{t("drf.reportOther")}</p>
+      <ProblemForm orderId={orderId} side="buyer" stage="handover" quiet />
+    </div>
+  );
 }
 
 /**

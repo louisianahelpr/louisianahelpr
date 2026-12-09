@@ -172,4 +172,6 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund | keyof typeof enRef
   "drf.askUsSend": "Pedírnoslo",
   "drf.askUsSent": "Enviado. Lo revisamos y les avisamos a los dos.",
   "drf.askUsNotYet": "Todavía no podemos recibir esto. Intente de nuevo en unos minutos.",
+  // Fix queue 12-03 Q4-54 DEC-235.
+  "drf.reportOther": "¿Se sintió inseguro, o hay otra cosa mal? Díganos aquí.",
 };

@@ -77,6 +77,10 @@ describe("/messages skeleton reserves the status chip (Q1695)", () => {
     expect(classes(group), "chip bone's group = the real chip's line 2 group").toEqual(classes(real.group));
     expect(group, "the chip bone's group is the skeleton's line 2").toBe(screen.getByTestId("skeleton-line-2"));
     expect(line.contains(chip), "no chip bone on line 1").toBe(false);
+    // Line 1's left group (the title's) still wears the real one's wrapping classes.
+    const nameGroup = screen.getByTestId("skeleton-name").parentElement!;
+    expect(classes(nameGroup), "the name box's group = the real title's group").toEqual(classes(real.name.parentElement));
+    expect(nameGroup.parentElement).toBe(line);
   });
 
   it("the name box sits on the real name's basis at the real name's line height", () => {

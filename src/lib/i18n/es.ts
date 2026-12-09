@@ -1014,4 +1014,18 @@ export const es: Record<MsgKey, string> = {
   "inbox.unreadNotifs": "{name}, {n} notificaciones sin leer",
   // FTU-0292.
   "postJob.finishLine": "Aquí está la publicación que empezó. Revísela, vuelva a agregar sus fotos si tenía, y luego siga al pago.",
+  // FTU-0290.
+  "postJob.pet.leaveTitle": "¿Agregar una mascota ahora?",
+  "postJob.pet.leaveBody": "Lo que escribió queda guardado, pero tendrá que volver a agregar sus fotos. También puede poner los detalles en Notas de acceso y estacionamiento.",
+  "postJob.pet.leaveGo": "Agregar una mascota",
+  "postJob.pet.leaveStay": "Seguir con mi publicación",
+  // FTU-0283 / FTU-1712.
+  "postJob.f.urgentToggle": "Agregar un bono por urgencia",
+  "postJob.f.urgentSameDay": "Los trabajos para hoy se llenan más rápido con un bono.",
+  // FTU-1128 / FTU-0091.
+  "route.slow": "Sigue cargando… ¿conexión lenta?",
+  "route.offlineTitle": "No tiene conexión.",
+  "route.offlineBody": "Esto carga en cuanto vuelva la conexión.",
+  "route.tooLong": "Esta página está tardando demasiado en cargar.",
+  "home.tooLong": "Inicio está tardando demasiado en cargar.",
 };

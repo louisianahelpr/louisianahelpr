@@ -331,6 +331,14 @@ export const enPostJob = {
   "postJob.guestNote": "Fill it in now. You'll make a free account before it goes live, and we'll keep what you typed.",
   // FTU-0292: a "Finish posting your job" link (finishPostLink.ts), not a repost.
   "postJob.finishLine": "Here's the post you started. Check it, add any photos again, then continue to checkout.",
+  // FTU-0290: "Add a pet" leaves Post a job; the photos don't come along.
+  "postJob.pet.leaveTitle": "Add a pet now?",
+  "postJob.pet.leaveBody": "Your words are saved, but your photos will need adding again. You can also put the details in Access & parking notes.",
+  "postJob.pet.leaveGo": "Add a pet",
+  "postJob.pet.leaveStay": "Stay on my post",
+  // FTU-0283 / FTU-1712: the price screen's bonus switch, named for what it is.
+  "postJob.f.urgentToggle": "Add an urgent bonus",
+  "postJob.f.urgentSameDay": "Same-day jobs fill faster with a bonus.",
 } as const;
 
 addEnglish(enPostJob);

@@ -130,7 +130,8 @@ describe("Notify me when work lands is push only (Q1313)", () => {
     const u = new URL(NOTIFY_SIGNUP_URL, "https://x.test");
     expect(u.pathname).toBe("/signup");
     expect(u.searchParams.get("reason")).toBe("notify");
-    expect(u.searchParams.get("redirect")).toBe("/jobs");
+    // FTU-0149 (12-3): back on the feed with ?notify=1, which turns the alerts on once (useNotifyFromSignup).
+    expect(u.searchParams.get("redirect")).toBe("/jobs?notify=1");
     expect(notifySignupSubtitle(u.searchParams.get("reason"))).toBe(NOTIFY_SIGNUP_SUBTITLE);
     expect(notifySignupSubtitle(null)).toBeUndefined();
     expect(notifySignupSubtitle("other")).toBeUndefined();

@@ -169,7 +169,9 @@ export function loginUrlFor(path?: string | null): string {
 }
 
 /** Signed-out "Notify Me When Work Lands" (Q1313): quick sign-up, back to the feed. */
-export const NOTIFY_SIGNUP_URL = `${signupUrlFor("/jobs")}&reason=notify`;
+// FTU-0149 (audit 12-03): back on /jobs with ?notify=1, the feed turns the alerts on (useNotifyFromSignup), so the
+// subtitle's "Sign up to get notified" is true once they're in.
+export const NOTIFY_SIGNUP_URL = `${signupUrlFor("/jobs?notify=1")}&reason=notify`;
 
 /** The line Signup step 1 shows when the visitor arrived from that button. */
 /** English, for tests and comparisons; the screen shows notifySignupSubtitle() in the member's language. */

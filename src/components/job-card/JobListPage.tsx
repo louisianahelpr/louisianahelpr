@@ -242,12 +242,11 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
     // answer, and honouring a frozen one is what defeated the last two sweeps.
     if (deepLinkHadFilter && !deepLinkJobId) bucket = null;
 
-    // THE LINKED JOB IS NOT ON THIS LIST (Q1668, e2e-journeys 38181872855: a
-    // notification about poster-e2e's cancelled, never-paid job opened My Posts
-    // on an empty "Needs You" with nothing said, while Waiting held a job).
-    // Say so, and set no bucket: the open-on-the-first-bucket rule below
-    // waits while a `?job=` link is unresolved, and once `job` leaves the URL
-    // it chooses exactly as it does for a plain open.
+    // THE LINKED JOB IS NOT ON THIS LIST (Q1668, e2e-journeys 38181872855: a notification about poster-e2e's cancelled,
+    // never-paid job opened My Posts on an empty "Needs You" with nothing said, while Waiting held a job). Say so, and
+    // set no bucket: the first-bucket rule below waits while `?job=` is unresolved, then chooses as for a plain open.
+    // FTU-0362: on Working, a job never held (tab-less legacy links land here) opens its own page instead.
+    if (deepLinkJobId && !onList && tab !== "posted") return void navigate(`/jobs/${encodeURIComponent(deepLinkJobId)}`, { replace: true });
     if (deepLinkJobId && !onList) {
       toast(`That job is no longer in ${tab === "posted" ? "Posted" : "Working"}.`);
     } else if (tab === "posted" && highlightJobId && !onList) {

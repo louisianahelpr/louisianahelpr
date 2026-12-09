@@ -117,4 +117,10 @@ export const enCore = {
   "core.stillStuck": "Still stuck? Tell us what happened",
   // FTU-1609: ErrorState's default line, one plain voice for every failed load.
   "core.errStateBody": "Try again. If it keeps happening, it’s on our end.",
+  // FTU-1128 / FTU-0091: every route skeleton's slow and stuck words (RouteWaitNotice). Slow is not broken.
+  "route.slow": "Still loading… slow connection?",
+  "route.offlineTitle": "You're offline.",
+  "route.offlineBody": "This loads as soon as you're back.",
+  "route.tooLong": "This page is taking too long to load.",
+  "home.tooLong": "Home is taking too long to load.",
 } as const;

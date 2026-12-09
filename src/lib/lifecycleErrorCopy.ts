@@ -241,12 +241,16 @@ export const RPC_ERROR_COPY = {
     helper_not_confirmed: "Accept your spot first, then mark yourself on the way.",
     // JOB-498 (20261206175918): the single job's window, 2 hours before the start.
     on_the_way_too_early: "I'm on my way turns on 2 hours before the job starts.",
+    // FTU-0743 (audit 12-03): the ID check opens its sheet (crewLifecycle.ts); the toast says the same, not "try again".
+    identity_required_to_start: "Verify your ID with Stripe first. It takes about 2 minutes, once.",
   },
   rpc_group_member_mark_arrival: {
     not_authenticated: "Sign in again to check in.",
     not_on_this_crew: NO_LONGER_BOOKED_STATUS,
     job_not_active: "You can check in once the job is booked. At the start time it goes ahead with whoever's on the crew.",
     helper_not_confirmed: "Accept your spot first, then check in.",
+    // FTU-0743 (audit 12-03): the ID check opens its sheet (crewLifecycle.ts); the toast says the same, not "try again".
+    identity_required_to_start: "Verify your ID with Stripe first. It takes about 2 minutes, once.",
   },
   rpc_group_member_mark_done: {
     not_authenticated: "Sign in again to mark your part done.",

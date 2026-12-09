@@ -32,7 +32,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const data = vi.hoisted(() => ({ postedJobs: [] as unknown[], appliedApps: [] as unknown[] }));
@@ -136,9 +136,22 @@ describe("Q1668: a ?job= link to a job not on the list", () => {
     expect(toastShown).toHaveBeenCalledWith("That job is no longer in Posted.");
   });
 
-  it("Working says it with its own name", async () => {
-    renderAt("/jobs?job=not-applied", "applied");
-    await waitFor(() => expect(toastShown).toHaveBeenCalledWith("That job is no longer in Working."));
+  // FTU-0362 (12-03): Working no longer says "no longer in Working" for a job the member never had; it opens the
+  // job's own page (q4-40.test.tsx pins the landing).
+  it("Working sends a job it does not hold to the job's page, with no notice", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/jobs?job=not-applied"]}>
+          <Routes>
+            <Route path="/jobs" element={<Activity defaultTab="applied" embeddedHeader={<div />} />} />
+            <Route path="/jobs/:id" element={<div data-testid="job-page" />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByTestId("job-page")).toBeInTheDocument();
+    expect(toastShown).not.toHaveBeenCalled();
   });
 
   it("a job that IS on the list opens its bucket with no notice", async () => {

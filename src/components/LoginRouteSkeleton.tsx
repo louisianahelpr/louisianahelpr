@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { RouteWaitNotice } from "@/components/RouteWaitNotice";
 
 /**
  * Suspense fallback for the `/login` route's lazy chunk.
@@ -46,6 +47,8 @@ const LoginRouteSkeleton = () => (
     className="min-h-screen bg-premium-page relative overflow-hidden"
     data-testid="login-route-skeleton"
   >
+    {/* FTU-1128: the same slow / offline / too-long stages every route skeleton shows (RouteWaitNotice). */}
+    <RouteWaitNotice />
     {/* No desktop wash: AuthShell draws none since polish audit 11-27 #140, so the skeleton matches its plain white. */}
     <div className="relative z-10 flex flex-col items-center justify-start min-h-screen px-5 sm:px-8 lg:px-12 pb-10 sm:pb-8 lg:pb-6 pt-[calc(var(--safe-area-top,0px)_+_var(--shell-gap))] sm:pt-8 lg:pt-6">
       <div className="w-full max-w-sm">

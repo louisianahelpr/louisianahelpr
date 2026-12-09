@@ -63,6 +63,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // JOB-610 (fix queue 12-03 Q4-61): the Helpr's Running late, told to the poster (helper_running_late).
   ["Running late", "Va tarde"],
   ['{name} is running about {n} min late on "{q}". They expect to arrive around {time}.', '{name} va unos {n} min tarde a "{q}". Espera llegar como a las {time}.'],
+  // JOB-610 review (20261209231600): a job with no start time names no arrival time.
+  ['{name} is running about {n} min late on "{q}".', '{name} va unos {n} min tarde a "{q}".'],
   // FTU-1574: the 25 Days giveaway reminder push and bell title (20261203231300).
   ["Today's giveaway", "El sorteo de hoy"],
   ["New message about your order", "Nuevo mensaje sobre su pedido"],

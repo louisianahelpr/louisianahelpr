@@ -16,7 +16,6 @@
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['You accepted {name}\'s {amount} price for "{q}". | ['You accepted {name}\'s {amount} offer for "{q}".
  * @mutate supabase/functions/_shared/noticeEs.ts |       if (tok === "wd") vals[tok] = DAYS[m[i + 1]] ?? m[i + 1]; |       if (tok === "wd") vals[tok] = m[i + 1];
  * @mutate supabase/functions/_shared/noticeEs.ts |   "your helpr": "su Helpr", |   "your helprs": "su Helpr",
- * @mutate src/hooks/useRealtimePush.ts | showLocalNotification(noticeInSpanish(notification.title), noticeInSpanish(notification.message), notification.link) | showLocalNotification(notification.title, notification.message, notification.link)
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -169,7 +168,10 @@ describe("F260q: server-written notices in Spanish", () => {
     expect(push).toContain('const say = (text: string | undefined) => (text && getLang() === "es" ? noticeInSpanish(text) : text);');
     expect(push).toContain('toast(say(notification.title) || t("notif.toastNew"), {');
     expect(push).toContain("description: say(notification.body) || undefined,");
+    // JOB-607 (Q4-61): the website's background notification is the server's web push alone (the page's own local
+    // pop-up is gone), and the push sender writes it in the reader's language (pushInRecipientLanguage.test.ts).
     const web = blankComments(readFileSync("src/hooks/useRealtimePush.ts", "utf8"));
-    expect(web).toContain("showLocalNotification(noticeInSpanish(notification.title), noticeInSpanish(notification.message), notification.link)");
+    expect(web).not.toContain("showLocalNotification");
+    expect(blankComments(readFileSync("supabase/functions/send-push-notification/index.ts", "utf8"))).toContain("pushTextInLanguage(");
   });
 });

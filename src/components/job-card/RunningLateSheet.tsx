@@ -95,8 +95,9 @@ export function RunningLateSheet({
             </FilterChip>
           )}
         </div>
-        {/* JOB-610: helper_running_late's notice tells the poster the new arrival time ("They expect to arrive around"). */}
-        <p className="mt-3 text-ds-13 text-muted-foreground">{`${first || "They"} get${first ? "s" : ""} an alert right away with your new arrival time.`}</p>
+        {/* JOB-610: helper_running_late's notice always says how late; it names an arrival time only when the job has a
+            start time (20261209231600), so the sheet promises how late, never a time. */}
+        <p className="mt-3 text-ds-13 text-muted-foreground">{first || "They"} get{first ? "s" : ""} an alert right away saying you're about {minutes} minutes late.</p>
         <SheetFooter>
           <SheetPrimaryAction disabled={sending} onClick={() => void send()}>
             {sending ? "Sending…" : first ? `Tell ${first}` : "Send it"}

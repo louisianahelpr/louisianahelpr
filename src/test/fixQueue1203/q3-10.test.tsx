@@ -13,13 +13,15 @@
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "How do I use a gift card?", |         q: "Gift?",
  * @mutate src/pages/info/HelpCenter.tsx |   const open = searching \|\| (manualOpen ?? defaultOpen) \|\| (targeted && !dismissed); |   const open = searching \|\| (manualOpen ?? false) \|\| (targeted && !dismissed);
  * @mutate src/pages/info/HelpCenter.tsx |   const guest = !user && (isReady \|\| !hadSessionOnThisBrowser()); |   const guest = !user;
- * @mutate src/pages/info/legal/CommunitySection.tsx |         <FixTimeline />, |         <>If something’s wrong, request a revision first → file a dispute → admin decides. Each step has a 72-hour window.</>,
+ * @mutate src/pages/info/legal/CommunitySection.tsx | <FixTimeline /></>, | <>If something’s wrong, request a revision first → file a dispute → admin decides. Each step has a 72-hour window.</></>,
  * @mutate supabase/functions/_shared/escrowTiming.ts | export const REVISION_AND_DISPUTE_WINDOW_HOURS = 72; | export const REVISION_AND_DISPUTE_WINDOW_HOURS = 48;
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Ask for a change and the Helpr has ${REVISION_AND_DISPUTE_WINDOW_HOURS} hours to fix it | The Helpr gets time to fix it
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "How do I find work?", |         q: "Earning?",
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "Is it safe?", |         q: "Safety?",
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | ${identityCheckOn() ? " We check each person's ID once | ${false ? " We check each person's ID once
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "I came from a Facebook giveaway post. What is this site?", |         q: "Giveaway?",
+ * @mutate src/pages/info/legal/CommunitySection.tsx | <strong className="font-semibold">If you do the work:</strong> | <strong className="font-semibold">Helprs:</strong>
+ * @mutate src/pages/info/legal/CommunitySection.tsx | paying outside the app, and pretending to be someone else go straight to our team. | off-platform payments, and identity fraud skip the ladder and go straight to an admin.
  * @mutate src/components/marketing/FaqRow.tsx |             <AnswerText text={a} /> |             {a}
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -271,5 +273,29 @@ describe("Q3-10 Rules short version", () => {
     } finally {
       __resetLangForTests();
     }
+  });
+});
+
+describe("Q3-10 Rules short version in plain words", () => {
+  it("V-609: the short version is grouped by who it is for, in plain words, with the same facts", () => {
+    const { container, unmount } = render(<MemoryRouter><CommunityContent /></MemoryRouter>);
+    const card = container.querySelector("[data-tldr-heading]")!.closest("div.rounded-\\[20px\\]") as HTMLElement;
+    const items = [...card.querySelectorAll("li")].map((li) => (li.textContent ?? "").replace(/\s+/g, " ").trim());
+    expect(items.length).toBe(4);
+    const labels = [...card.querySelectorAll("li")].map((li) => li.querySelector("strong")?.textContent);
+    expect(labels).toEqual(["If you hire someone:", "If you do the work:", "If something goes wrong:", "For everyone:"]);
+    const all = items.join(" ");
+    for (const insider of [/Inside 24h/, /ladder/i, /off-platform/i, /\badmin\b/i, /Strikes/, /federal thresholds/, /Helpr support/])
+      expect(all).not.toMatch(insider);
+    expect(items[0]).toContain("Cancel for free up to 24 hours before the job starts.");
+    expect(items[0]).toContain("you see how much before you confirm");
+    expect(items[0]).toContain(`If you haven’t answered ${APPROVAL_WINDOW_HOURS} hours after it’s marked done, our team steps in.`);
+    expect(items[1]).toContain("independent contractor");
+    expect(items[1]).toContain("Our payment partner Stripe sends you a 1099-K tax form if you earn enough to need one.");
+    expect(items[1]).toContain("A second one, from a different person, pauses your account for 7 days");
+    expect(items[3]).toContain("No one is ever banned automatically.");
+    expect(items[3]).toContain("paying outside the app");
+    expect(all).not.toMatch(/—/);
+    unmount();
   });
 });

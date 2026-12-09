@@ -572,25 +572,25 @@ describe("the handover: the buyer confirms, the shop never finishes its own orde
 describe("the dashboard entries", () => {
   // @mutate src/components/sections/SectionTabs.tsx | { value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map | ...tabs.map
   // V-438 (fix queue 12-03): the phone shows the tabs row too, as Jobs and Declutter do (F152/F153, owner 11-09).
-  it("phone: Shops opens on Browse with its tabs row; My orders and My shop are also in My Shops", async () => {
+  it("phone: Shops opens on Browse with its tabs row; Orders and Shop are also in My Shops", async () => {
     api.fetchMyShopId.mockResolvedValue("s1");
     renderAt("/shops", "/shops", <ShopsPage />);
     const mine = await screen.findByRole("navigation", { name: "My Shops" });
-    expect(within(mine).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["My orders", "/shops?tab=orders"], ["My shop", "/shops?tab=shop"]]);
+    expect(within(mine).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Orders", "/shops?tab=orders"], ["Shop", "/shops?tab=shop"]]);
     const tabs = await screen.findAllByRole("tab");
-    expect(tabs.map((t) => t.textContent)).toEqual(["Browse", "My orders", "My shop"]);
+    expect(tabs.map((t) => t.textContent)).toEqual(["Browse", "Orders", "Shop"]);
     expect(tabs[0].getAttribute("aria-selected")).toBe("true");
     expect(document.querySelector("[data-section-list-back]")).toBeNull();
     cleanup();
     renderAt("/shops?tab=orders", "/shops", <ShopsPage />);
-    expect((await screen.findByRole("tab", { name: "My orders" })).getAttribute("aria-selected")).toBe("true");
+    expect((await screen.findByRole("tab", { name: "Orders" })).getAttribute("aria-selected")).toBe("true");
   });
-  it("desktop: Shops opens on Browse, leftmost, then My orders and My shop (owner, 2026-10-19; V-438)", async () => {
+  it("desktop: Shops opens on Browse, leftmost, with one-word tabs (owner, 2026-10-19)", async () => {
     desktop.on = true;
     api.fetchMyShopId.mockResolvedValue("s1");
     renderAt("/shops", "/shops", <ShopsPage />);
     const tabs = await screen.findAllByRole("tab");
-    expect(tabs.map((t) => t.textContent)).toEqual(["Browse", "My orders", "My shop"]);
+    expect(tabs.map((t) => t.textContent)).toEqual(["Browse", "Orders", "Shop"]);
     expect(tabs[0].getAttribute("aria-selected")).toBe("true");
     expect(tabs.length).toBeGreaterThan(2);
   });

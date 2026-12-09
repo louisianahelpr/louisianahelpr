@@ -28,6 +28,7 @@ import { isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
 import { jobDayLabelShort } from "@/lib/jobDateWindow";
 import { JobFaceMeta } from "@/components/job/JobFaceMeta";
 import { shortTime } from "@/components/job/JobMetaLine";
+import { PosterDealPrice } from "./PosterDealPrice";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
 import "@/lib/i18n/enMessages";
@@ -352,10 +353,8 @@ export function DealCard({ convo, userId, hasMessages = false, keyboardOpen = fa
           <HelprDealPrice job={{ ...job, budget: job.budget }} />
         )}
         {typeof job.budget === "number" && job.budget > 0 && viewerIsPoster && (
-          // Owner 11-01 (A3-87): no "held safely" line under a paid job's price, as on the job page.
-          <div className="shrink-0 text-right" data-deal-paid="">
-            <p className="font-sans font-bold text-ds-16 tabular-nums" style={{ color: "hsl(var(--ink-deep))" }}>${formatPrice(job.budget)}</p>
-          </div>
+          // Owner 11-01 (A3-87): no "held safely" line under a paid job's price, as on the job page. V-270: the state line.
+          <PosterDealPrice budget={job.budget} status={job.status} paymentStatus={job.payment_status} />
         )}
       </div>
 

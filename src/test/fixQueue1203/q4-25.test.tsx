@@ -141,14 +141,15 @@ describe("V-257 + V-272: nothing cut off at 375", () => {
   it("V-272: the chat job card's details row is its own full-width row, not squeezed beside the price", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../../components/messages/chatView/DealCard.tsx"), "utf8"));
     const header = src.indexOf('<div className="flex items-start gap-3">');
-    const priceEnd = src.indexOf("data-deal-paid");
+    // V-270: the poster's price box is PosterDealPrice (it carries data-deal-paid).
+    const priceEnd = src.indexOf("<PosterDealPrice");
     const meta = src.indexOf('data-deal-meta=""');
     expect(header).toBeGreaterThan(-1);
     expect(priceEnd).toBeGreaterThan(header);
     // After the header row (icon, title, price) closes: a sibling of it, so it spans the card.
     expect(meta).toBeGreaterThan(priceEnd);
     const raw = readFileSync(resolve(__dirname, "../../components/messages/chatView/DealCard.tsx"), "utf8");
-    expect(raw.slice(raw.indexOf("data-deal-paid"))).toMatch(/^[^]*?<\/div>\s*\)\}\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*<div className="-mt-2 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">/);
+    expect(raw.slice(raw.indexOf("<PosterDealPrice"))).toMatch(/^[^]*?\/>\s*\)\}\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*<div className="-mt-2 font-sans text-ds-12 text-muted-foreground" data-deal-meta="">/);
   });
 });
 

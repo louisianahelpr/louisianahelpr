@@ -7,7 +7,7 @@
  *
  * @mutate src/components/messages/chatView/DealCard.tsx |         {typeof job.budget === "number" && job.budget > 0 && viewerIsPoster && ( |         {typeof job.budget === "number" && job.budget > 0 && (
  * @mutate src/components/messages/chatView/DealCard.tsx |   const { net } = useHelprTakeHome(job); |   const net = job.budget;
- * @mutate src/components/messages/chatView/DealCard.tsx | <div className="shrink-0 text-right" data-deal-paid=""> | <div className="shrink-0 text-right" data-deal-paid="">{stage.held && <p>held safely</p>}
+ * @mutate src/components/messages/chatView/PosterDealPrice.tsx | <div className="shrink-0 text-right" data-deal-paid=""> | <div className="shrink-0 text-right" data-deal-paid="">{paymentStatus === "escrow" && <p>held safely</p>}
  *
  * Owner 11-01 (A3-87): the card's figure stands alone ("You take home" gone; an sr-only "Your pay"), and the
  * poster's price has no "held safely" line, as on the job page. Owner 2026-11-22 ("One number, small label"):

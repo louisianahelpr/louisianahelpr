@@ -60,6 +60,8 @@ export interface ConversationListProps {
   sectionTabs?: ReactNode;
   /** A section tab with no conversations yet: its own empty state, and no Active / All (job states). */
   sectionEmpty?: SectionEmpty | null;
+  /** FTU-0457: false on a section with no job threads (Buy & sell, Shops, Homes): no Hired & working item, filter off. */
+  jobFilter?: boolean;
   /** The All / Unread empty inbox's line (messageSections.mainInboxEmptyBody): names Declutter when it is on. */
   mainEmptyBody?: string;
   /** FTU-1133: Declutter is on, so the empty All / Unread inbox also offers a quiet Browse Declutter link. */

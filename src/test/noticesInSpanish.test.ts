@@ -6,7 +6,7 @@
  *
  * @mutate src/components/NotificationPanelView.tsx |   const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)); |   const say = (text: string) => (void lang, text);
  * @mutate src/components/NotificationPanelView.tsx |                                 {sayTitle(n)} |                                 {n.title}
- * @mutate src/components/NotificationPanelView.tsx | <NotificationMessage text={say(n.message)} /> | <NotificationMessage text={n.message} />
+ * @mutate src/components/NotificationPanelView.tsx | <NotificationMessage text={say(n.message)} time={notifTime} /> | <NotificationMessage text={n.message} time={notifTime} />
  * @mutate supabase/functions/_shared/noticeEs.ts |       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1]; |       vals[tok] = m[i + 1];
  * @mutate supabase/functions/_shared/noticeEs.ts |     return { re: new RegExp(`^${body}$`), tokens, spanish }; |     return { re: new RegExp(body), tokens, spanish };
  * @mutate src/lib/nativePush.ts |           toast(say(notification.title) \|\| t("notif.toastNew"), { |           toast(notification.title \|\| t("notif.toastNew"), {
@@ -161,7 +161,7 @@ describe("F260q: server-written notices in Spanish", () => {
     // Q3-46 V-282 review: the English title is read with its message ("Checkout closed" means two things).
     expect(view).toContain('const sayTitle = (n: Notification) => (lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message));');
     expect(view).toContain("{sayTitle(n)}");
-    expect(view).toContain("<NotificationMessage text={say(n.message)} />");
+    expect(view).toContain("<NotificationMessage text={say(n.message)} time={notifTime} />");
   });
 
   it("the foreground push toast and the web's background notification follow the language too", () => {

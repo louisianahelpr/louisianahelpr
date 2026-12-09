@@ -277,6 +277,8 @@ export function NotificationPanelView({
                           borderBottom: "0.5px solid hsl(var(--olivewood) / 0.08)",
                         },
                       };
+                      // V-283: the time (12px grey) sits under the text beside More, so the title keeps the row's width.
+                      const notifTime = <span data-notif-time="" className="shrink-0 font-sans text-ds-12 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{timeAgo(n.created_at)}</span>;
                       const body = (
                         <div className="flex gap-3">
                           <NotificationLeading n={n} face={n.actor_id ? faces.get(n.actor_id) : undefined} />
@@ -292,10 +294,6 @@ export function NotificationPanelView({
                                 {!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}
                                 {sayTitle(n)}
                               </p>
-                              {/* Polish audit 11-27 #13: the time ends the title line (12px grey), not a line of its own. */}
-                              <span data-notif-time="" className="shrink-0 self-start font-sans text-ds-12 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                                {timeAgo(n.created_at)}
-                              </span>
                               {/* Colour alone cannot carry "unread": the title says it (sr-only "Unread, " above). FTU-0508:
                                   the dot itself is no live region, so loading rows no longer announce "Unread" over and over. */}
                               {!n.read && (
@@ -307,7 +305,7 @@ export function NotificationPanelView({
                                 />
                               )}
                             </div>
-                            <NotificationMessage text={say(n.message)} />
+                            <NotificationMessage text={say(n.message)} time={notifTime} />
                             {/* Inline quick-action pills — only for actionable
                                 types so chat/review/payment rows stay clean. */}
                             {(() => {

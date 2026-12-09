@@ -1,4 +1,5 @@
 import "@/lib/i18n/enMessages";
+import { useEffect } from "react";
 import { t } from "@/lib/i18n/language";
 import { MessagesSearchRow } from "./MessagesSearchRow";
 import "@/lib/i18n/enScreens";
@@ -54,6 +55,7 @@ export function ConversationList({
   resetSelectionNonce = 0,
   sectionTabs,
   sectionEmpty = null,
+  jobFilter = true,
   mainEmptyBody = mainInboxEmptyBody(false),
   browseDeclutter = false,
   orderTalks = null,
@@ -186,13 +188,16 @@ export function ConversationList({
     </button>
   );
 
+  // FTU-0457: entering a section without job threads (Buy & sell) turns Hired & working off, so its rows all show.
+  useEffect(() => { if (!jobFilter && inboxTab === "active") setInboxFilter(UNFILTERED_INBOX_TAB); }, [jobFilter, inboxTab, setInboxFilter]);
+
   /* The views both menus open (InboxMenus.tsx). FTU-0457: the archive is the Archived chip's, not a menu item too. */
   const inboxViewItems = {
     canSelect: hasThreads,
     onSelect: enterSelectMode,
     onPinned: () => setInboxFilter("pinned"),
-    // FTU-0457: the one filter; on a section with no threads there is nothing to narrow.
-    hiredWorking: sectionEmpty ? null : { on: inboxTab === "active", onToggle: () => setInboxFilter(inboxTab === "active" ? UNFILTERED_INBOX_TAB : "active") },
+    // FTU-0457: the one filter; on a section with no threads there is nothing to narrow, and Buy & sell has nobody hired.
+    hiredWorking: sectionEmpty || !jobFilter ? null : { on: inboxTab === "active", onToggle: () => setInboxFilter(inboxTab === "active" ? UNFILTERED_INBOX_TAB : "active") },
   };
 
   /* Everything in the cluster that is NOT the magnifier. Stays mounted in both

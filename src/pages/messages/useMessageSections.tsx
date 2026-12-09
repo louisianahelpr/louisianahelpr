@@ -227,6 +227,8 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   return {
     section, strip, talkSheet, conversations: shown, allConversations: shownAll, sectionEmpty: empty, orderTalks: orderTalkInbox, inboxLead,
     archivedView: section === "archived", setSection,
+    // FTU-0457: Hired & working means a hired Helpr at work; Buy & sell, Shops and Homes chats have none.
+    jobFilter: section !== "declutter" && section !== "shops" && section !== "homes",
     mainEmptyBody: mainInboxEmptyBody(live.declutter),
     browseDeclutter: live.declutter, // FTU-1133: the empty inbox's quiet Browse Declutter link
   };

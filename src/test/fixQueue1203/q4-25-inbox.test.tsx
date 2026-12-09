@@ -18,9 +18,16 @@
  * @mutate src/components/messages/ConversationListBody.tsx |               <InboxWindowNote />\n            </div>\n          ) : ( |             </div>\n          ) : (
  * @mutate src/components/messages/ConversationListBody.tsx |               <InboxWindowNote />\n            </div>\n          )} |             </div>\n          )}
  * @mutate src/components/messages/InboxWindowNote.tsx |   if (!inboxWindowFull()) return null; |   if (inboxWindowFull()) return null;
+ * FTU-0457 (third review): on Buy & sell (Declutter), Shops and Homes nobody is hired, so the menu has no "Hired &
+ * working" item there, and entering such a section turns the filter off.
+ * @mutate src/components/messages/ConversationList.tsx |     hiredWorking: sectionEmpty \|\| !jobFilter ? null : { |     hiredWorking: sectionEmpty ? null : {
+ * @mutate src/components/messages/ConversationList.tsx |   useEffect(() => { if (!jobFilter && inboxTab === "active") setInboxFilter(UNFILTERED_INBOX_TAB); }, [jobFilter, inboxTab, setInboxFilter]); |
+ * @mutate src/pages/messages/useMessageSections.tsx |     jobFilter: section !== "declutter" && section !== "shops" && section !== "homes", |     jobFilter: true,
  * @mutate src/pages/messages/logViolation.ts |       getLang() === "es" ? t("msg.vio.first") : FIRST_WARNING, |       "Sharing contact info or taking business off-platform isn't allowed. This is your first warning — a second one is a final warning.",
  * @mutate src/pages/messages/logViolation.ts |       getLang() === "es" ? t("msg.vio.final") : FINAL_WARNING, |       FINAL_WARNING,
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, afterEach, vi } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -95,10 +102,11 @@ const MIXED: Conversation[] = [
 /** The section chips the real inbox draws above the list, first chip "All". */
 const CHIPS = <div role="group" aria-label="Sections"><button type="button">All</button><button type="button">Unread</button></div>;
 
-function renderInbox(conversations: Conversation[]) {
+function renderInbox(conversations: Conversation[], jobFilter?: boolean) {
   return render(
     <MemoryRouter>
       <ConversationList
+        jobFilter={jobFilter}
         conversations={conversations}
         loading={false}
         loadError={false}
@@ -166,6 +174,55 @@ describe("FTU-0457: no 'Any status' beside the All chip", () => {
     expect(esMessages["msg.noneHiredWorking"]).not.toMatch(/Cualquier estado|—/);
     expect(esMessages["msg.tab.hiredWorking"]).toBe("Contratados y trabajando");
     expect(enMessages["msg.tab.hiredWorking"]).toBe("Hired & working");
+  });
+});
+
+describe("FTU-0457: no Hired & working on Buy & sell", () => {
+  it("FTU-0457 the Buy & sell section's menu has no Hired & working item, on phone and desktop", () => {
+    for (const webDesktop of [false, true]) {
+      setWebDesktop(webDesktop);
+      renderInbox(MIXED, false);
+      expect(screen.getAllByTestId("row-name")).toHaveLength(3);
+      openMenu();
+      // Not vacuous: the menu is open (Select conversations is in it).
+      expect(screen.getByRole("menuitem", { name: /Select conversations/ })).toBeTruthy();
+      expect(screen.queryByRole("menuitemcheckbox", { name: "Hired & working" })).toBeNull();
+      expect(document.body.textContent).not.toMatch(/Hired & working|Nobody is hired/);
+      cleanup();
+    }
+  });
+
+  it("FTU-0457 entering Buy & sell with the filter on turns it off, so every order chat shows", () => {
+    setWebDesktop(false);
+    const view = renderInbox(MIXED);
+    openMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Hired & working" }));
+    expect(screen.getAllByTestId("row-name")).toHaveLength(1);
+    view.rerender(
+      <MemoryRouter>
+        <ConversationList
+          jobFilter={false}
+          conversations={MIXED}
+          loading={false}
+          loadError={false}
+          retryInbox={vi.fn()}
+          userId="user-1"
+          loadConversations={vi.fn(async () => {})}
+          openConvo={vi.fn()}
+          setDeleteConvoConfirm={vi.fn()}
+          onBatchArchive={vi.fn()}
+          sectionTabs={CHIPS}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByTestId("row-name")).toHaveLength(3);
+    expect(document.body.textContent).not.toMatch(/Nobody is hired|hidden by Hired & working/);
+  });
+
+  it("FTU-0457 the page turns the job filter off on Declutter, Shops and Homes only", () => {
+    const src = readFileSync(resolve(__dirname, "../../pages/messages/useMessageSections.tsx"), "utf8");
+    expect(src).toMatch(/jobFilter: section !== "declutter" && section !== "shops" && section !== "homes",/);
+    expect(readFileSync(resolve(__dirname, "../../pages/messages/Messages.tsx"), "utf8")).toMatch(/jobFilter=\{inbox\.jobFilter\}/);
   });
 });
 

@@ -320,4 +320,8 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.vio.first": "Su mensaje parecía un número de teléfono, un correo o un plan para pagar fuera de Louisiana Helpr. Esta es su primera advertencia. Una segunda será su advertencia final.",
   "msg.vio.final": "Advertencia final. Es su segundo mensaje marcado. Uno más y su cuenta queda restringida por 7 días mientras un administrador la revisa.",
   "msg.vio.restricted": "Su cuenta está restringida por 7 días mientras un administrador la revisa. Si cree que fue un error, escriba a admin@louisianahelpr.com.",
+  "msg.dc.payPaid": "Pagado",
+  "msg.dc.payRefunded": "Reembolsado",
+  "msg.dc.payPrice": "Su precio",
+  "msg.dc.completed": "Completado",
 };

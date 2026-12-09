@@ -31,6 +31,9 @@ import {
  * chip. Nothing stands in for the unread dot (it rides the avatar and costs
  * no height). What has to match is the RESERVATION.
  *
+ * V-258 (visual audit 12-3): the real chip is on LINE 2 now, beside the name and role, so line 1 holds only the
+ * title and the time; the chip bone moved with it (the Q1695 note below describes the old line-1 chip).
+ *
  * Q1695 (lead, 2026-11-04, by recommendation; owner rule "nothing jumps"):
  * the skeleton reserves the status chip's room. Almost every real thread is
  * on a job and carries the chip, and at 375 the chip does not fit beside the
@@ -71,13 +74,6 @@ export function MessageThreadSkeleton() {
                 style={{ background: "hsl(var(--olivewood) / 0.14)" }}
               />
             </div>
-            {/* Status chip — the real chip's height and a typical label's
-                width ("In progress" at ds-11 is about 72px). */}
-            <Skeleton
-              data-testid="skeleton-status-chip"
-              className="h-5 w-[4.5rem] rounded-full shrink-0"
-              style={{ background: "hsl(var(--olivewood) / 0.10)" }}
-            />
           </div>
           {/* Timestamp, pinned to the top-right corner like the real row's;
               w-10 is an "Oct 28"-wide time. */}
@@ -88,10 +84,21 @@ export function MessageThreadSkeleton() {
             />
           </div>
         </div>
-        <Skeleton
-          className="mt-1 h-3.5 w-24 rounded"
-          style={{ background: "hsl(var(--olivewood) / 0.10)" }}
-        />
+        {/* LINE 2 — V-258: the real row's line 2 (name and role, then the status chip). The chip moved here from
+            line 1 so the title keeps line 1; the bone sits in a group wearing the real line 2's classes. */}
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5" data-testid="skeleton-line-2">
+          <Skeleton
+            className="h-3.5 w-24 rounded"
+            style={{ background: "hsl(var(--olivewood) / 0.10)" }}
+          />
+          {/* Status chip — the real chip's height and a typical label's
+              width ("In progress" at ds-11 is about 72px). */}
+          <Skeleton
+            data-testid="skeleton-status-chip"
+            className="h-5 w-[4.5rem] rounded-full shrink-0"
+            style={{ background: "hsl(var(--olivewood) / 0.10)" }}
+          />
+        </div>
         <Skeleton
           className="mt-1 h-3.5 w-[80%] rounded"
           style={{ background: "hsl(var(--olivewood) / 0.10)" }}

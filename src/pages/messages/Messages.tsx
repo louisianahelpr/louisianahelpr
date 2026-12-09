@@ -433,7 +433,7 @@ const Messages = () => {
       conversations={inbox.conversations}
       allConversations={inbox.allConversations}
       sectionTabs={inbox.strip}
-      sectionEmpty={inbox.sectionEmpty}
+      sectionEmpty={inbox.sectionEmpty} jobFilter={inbox.jobFilter}
       mainEmptyBody={inbox.mainEmptyBody} browseDeclutter={inbox.browseDeclutter} orderTalks={inbox.orderTalks} inboxLead={inbox.inboxLead}
       archivedView={inbox.archivedView} onArchivedViewChange={(on) => inbox.setSection(on ? "archived" : "all")} onDeleteForMe={requestDeleteForMe}
       loading={loading}

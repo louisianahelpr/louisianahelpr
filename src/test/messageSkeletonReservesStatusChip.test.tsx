@@ -21,7 +21,10 @@
  * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0 flex-1"> | <div className="flex items-center gap-x-1.5 gap-y-0.5 min-w-0 flex-1">
  * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | className="min-w-0 basis-[7.5rem] grow h-6 flex items-center" | className="min-w-0 basis-[5rem] grow h-6 flex items-center"
  * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | className="h-5 w-[4.5rem] rounded-full shrink-0" | className="h-4 w-[4.5rem] rounded-full shrink-0"
- * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | className="mt-1 h-3.5 w-24 rounded" | className="mt-1.5 h-4 w-24 rounded"
+ * @mutate src/components/ui/skeletons/MessageThreadSkeleton.tsx | <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5" data-testid="skeleton-line-2"> | <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1" data-testid="skeleton-line-2">
+ *
+ * V-258 (visual audit 12-3): the real status chip moved to LINE 2 (beside the name and role) so line 1 is the title
+ * and the time only. The bone moved with it: it sits in a group that wears the real line 2's classes.
  */
 import { describe, expect, it, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
@@ -63,15 +66,17 @@ function realRow() {
 }
 
 describe("/messages skeleton reserves the status chip (Q1695)", () => {
-  it("line 1 and its wrapping group wear the real row's classes", () => {
+  it("line 1 wears the real row's classes, and the chip bone sits in the real chip's line 2 group (V-258)", () => {
     const real = realRow();
     render(<MessageThreadSkeleton />);
     const line = screen.getByTestId("skeleton-line-1");
     const chip = screen.getByTestId("skeleton-status-chip");
     const group = chip.parentElement!;
     expect(classes(line), "skeleton line 1 = real row-line-1").toEqual(classes(real.line).filter((c) => c !== "transition-colors"));
-    expect(classes(group), "chip bone's group = the real chip's wrapping group").toEqual(classes(real.group));
-    expect(group.parentElement, "the group is line 1's own child").toBe(line);
+    expect(real.line.contains(real.group), "the real chip is not on line 1").toBe(false);
+    expect(classes(group), "chip bone's group = the real chip's line 2 group").toEqual(classes(real.group));
+    expect(group, "the chip bone's group is the skeleton's line 2").toBe(screen.getByTestId("skeleton-line-2"));
+    expect(line.contains(chip), "no chip bone on line 1").toBe(false);
   });
 
   it("the name box sits on the real name's basis at the real name's line height", () => {
@@ -83,14 +88,13 @@ describe("/messages skeleton reserves the status chip (Q1695)", () => {
     expect(has(name, ...basis, "h-6", "min-w-0")).toEqual([]);
   });
 
-  it("the chip bone has the chip's height, shrinks never, and the column still totals 60px unwrapped", () => {
+  it("the chip bone has the chip's height and never shrinks; line 2 then the preview follow line 1", () => {
     render(<MessageThreadSkeleton />);
     const chip = screen.getByTestId("skeleton-status-chip");
     expect(has(chip, "h-5", "shrink-0")).toEqual([]);
     const col = screen.getByTestId("skeleton-line-1").parentElement!;
     const [, second, third] = [...col.children];
-    // 24 (h-6 line 1) + 4 + 14 + 4 + 14 = 60, the unwrapped real column.
-    expect(has(second, "mt-1", "h-3.5")).toEqual([]);
+    expect(second).toBe(screen.getByTestId("skeleton-line-2"));
     expect(has(third, "mt-1", "h-3.5")).toEqual([]);
     expect(col.children.length).toBeGreaterThan(2);
   });

@@ -36,7 +36,7 @@
  * and this file asserts that rather than mutating the held branch.
  *
  * @mutate src/lib/inboxDefault.ts | return "all"; | return "active";
- * @mutate src/components/messages/ConversationList.tsx | hiredWorking: sectionEmpty ? null : { on: inboxTab === "active", | hiredWorking: sectionEmpty ? null : { on: inboxTab === "all",
+ * @mutate src/components/messages/ConversationList.tsx | hiredWorking: sectionEmpty \|\| !jobFilter ? null : { on: inboxTab === "active", | hiredWorking: sectionEmpty \|\| !jobFilter ? null : { on: inboxTab === "all",
  * @mutate src/components/messages/ConversationListBody.tsx | hiddenUnreadCount > dismissedHiddenUnread && ( | false && (
  * @mutate src/components/messages/ConversationListBody.tsx | hiddenUnreadCount > dismissedHiddenUnread && ( | hiddenUnreadCount > 0 && (
  * @mutate src/components/messages/HiddenUnreadBar.tsx | if (loading \|\| !userId \|\| count >= dismissedHiddenUnread) return; | return;

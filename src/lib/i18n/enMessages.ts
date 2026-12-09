@@ -335,6 +335,11 @@ export const enMessages = {
   "msg.vio.first": "Your message looked like a phone number, email or a plan to pay outside Louisiana Helpr. This is your first warning. A second one is your final warning.",
   "msg.vio.final": "Final warning. That's your second flagged message. One more and your account is restricted for 7 days while an admin reviews it.",
   "msg.vio.restricted": "Your account is restricted for 7 days while an admin reviews it. If you think this was a mistake, email admin@louisianahelpr.com.",
+  // V-270: the poster's deal card says what its price is and whether it was paid.
+  "msg.dc.payPaid": "Paid",
+  "msg.dc.payRefunded": "Refunded",
+  "msg.dc.payPrice": "Your price",
+  "msg.dc.completed": "Completed",
 } as const;
 
 addEnglish(enMessages);

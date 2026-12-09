@@ -53,8 +53,9 @@ describe("Messages row: the time stays on line 1, top right", () => {
       expect(line.className.split(/\s+/), "line 1 never wraps").not.toContain("flex-wrap");
       expect(time.parentElement, "the time cluster is line 1's own child").toBe(line);
       expect(line.lastElementChild, "…and its LAST child: the top-right corner").toBe(time);
-      expect(chip!.parentElement, "the chip wraps inside the left group, not line 1").not.toBe(line);
-      expect(line.contains(chip!)).toBe(true);
+      // V-258 (visual audit 12-3): the chip is on line 2, beside the name and role, so line 1 is the title and the time.
+      expect(line.contains(chip!), "the chip is not on line 1").toBe(false);
+      expect(chip!.parentElement?.querySelector("[data-thread-caption]"), "the chip shares line 2 with the name").not.toBeNull();
       expect(time.querySelector("[data-testid=\"pinned-chip\"]"), "the pin sits beside the time").not.toBeNull();
     });
   }

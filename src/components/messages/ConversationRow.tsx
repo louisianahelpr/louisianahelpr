@@ -371,7 +371,7 @@ const ConversationRowBase = ({
                 beside a "Completed" chip. The basis is now 7.5rem (120px, about
                 14 characters at ds-15), so a two-word name keeps its last
                 letters and the chip drops under it when both don't fit. */}
-            {/* LINE 1 = name (+ status chip) on the left, pin + time pinned to
+            {/* LINE 1 = the title on the left (V-258: the status chip is on line 2), pin + time pinned to
                 the TOP-RIGHT corner (owner, 2026-10-19: an IN PROGRESS chip used
                 to push the pin and "30m" down to a second line, unlike every
                 other row). Only the LEFT group wraps: when name + chip do not
@@ -398,22 +398,6 @@ const ConversationRowBase = ({
               >
                 {headline}
               </p>
-              {statusChip && (
-                // Plain inert label for every status, cancelled included.
-                // The chip lives inside the row's open-thread <button>, so a
-                // tap anywhere on the row — chip included — opens the thread.
-                // (A cancelled thread is still fully readable/replyable, and
-                // the thread itself renders a "Job cancelled" system event,
-                // so the chip doesn't need to intercept taps to explain it.)
-                <span
-                  data-testid="row-status-chip"
-                  // Sentence case, readable size (audit #53): no tiny uppercase.
-                  className="text-ds-11 font-sans font-semibold px-1.5 py-0.5 rounded-full shrink-0"
-                  style={{ color: statusChip.color, backgroundColor: statusChip.bg }}
-                >
-                  {statusChip.label}
-                </span>
-              )}
             </div>
               {/* Right cluster: the relative timestamp in the row's TOP-RIGHT
                   corner, on the name line (as iOS Messages), still inside the
@@ -490,6 +474,25 @@ const ConversationRowBase = ({
                 </span>
                 {roleCaption ? ` · ${roleCaption}` : null}
               </p>
+              )}
+              {/* V-258 (visual audit 12-3): the status chip sat on line 1 and cut phone titles to about 15 letters; it
+                  sits on line 2 now, after the name and role, so line 1 is the title and the time (the 16px pin
+                  stays beside the time: owner 10-07, Q1090). */}
+              {statusChip && (
+                // Plain inert label for every status, cancelled included.
+                // The chip lives inside the row's open-thread <button>, so a
+                // tap anywhere on the row — chip included — opens the thread.
+                // (A cancelled thread is still fully readable/replyable, and
+                // the thread itself renders a "Job cancelled" system event,
+                // so the chip doesn't need to intercept taps to explain it.)
+                <span
+                  data-testid="row-status-chip"
+                  // Sentence case, readable size (audit #53): no tiny uppercase.
+                  className="text-ds-11 font-sans font-semibold px-1.5 py-0.5 rounded-full shrink-0"
+                  style={{ color: statusChip.color, backgroundColor: statusChip.bg }}
+                >
+                  {statusChip.label}
+                </span>
               )}
               {/* Muted bell-slash — quiet visual mark that this thread
                   has notifications off for the current user. iMessage

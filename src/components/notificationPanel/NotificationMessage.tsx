@@ -5,7 +5,7 @@
  * p95 220 characters, longest 1166, so the clamp stays for the list and the toggle shows the whole text.
  * "More" stops the tap from reaching the row, like the row's other pills. Guard: notificationMessageShowsAll.test.tsx.
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifications";
@@ -18,7 +18,12 @@ import { listNoticeText } from "./notificationPanelHelpers";
  */
 const MESSAGE_FITS_THREE_LINES = 100;
 
-export function NotificationMessage({ text: raw }: { text: string }) {
+/**
+ * V-283 (visual audit 12-3, the rest): the time sat in its own column at the end of the title row, so phone titles
+ * wrapped ("Your card was / not charged"). It rides the line under the text now, with More, and the title has the
+ * row's full width. Guard: src/test/fixQueue1203/q4-25.test.tsx.
+ */
+export function NotificationMessage({ text: raw, time }: { text: string; time?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
   // V-279: no Stripe id in the list text.
@@ -33,6 +38,8 @@ export function NotificationMessage({ text: raw }: { text: string }) {
       >
         {text}
       </p>
+      <div data-notif-foot="" className="flex items-center gap-3 mt-1">
+      {time}
       {long && (
         <Button
           type="button"
@@ -50,6 +57,7 @@ export function NotificationMessage({ text: raw }: { text: string }) {
           {open ? t("notif.less") : t("notif.more")}
         </Button>
       )}
+      </div>
     </>
   );
 }

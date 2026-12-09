@@ -33,10 +33,8 @@ import { AgeChips } from "./GiftGuideAges";
 import { GiftGuideLoadError } from "./GiftGuideLoadError";
 import { PeopleChips } from "./GiftGuidePeopleChips";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
-import { SmallBizLink } from "./GiftGuideSmallBizLink";
 import { PrintablesLink } from "./printables/PrintablesLink";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
-import { SHOP_SMALL_GUIDE } from "@/content/giftGuideSmallBiz.mjs";
 import { deadlineChip, louisianaToday } from "@/content/giftGuideExtras1120";
 import { LazyGuideBackToTop } from "./LazyGuideBackToTop";
 import { LazyGuideQa, QA_CATALOG_GUIDES } from "./LazyGuideQa";
@@ -528,8 +526,6 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       {/* For Her + For Him (owner pop-up 11-20): Mom, Wife ... chips filter the same list (each its own page). */}
       {/* Owner 11-21: For Her is her own 25 saves, one flat list: no relationship chips. */}
       {!isOwnerList(guide.slug) && <PeopleChips guide={guide} />}
-      {/* Big batch 1120: Shop Small Louisiana opens with the way to the Small Business Saturday page. */}
-      {guide.slug === SHOP_SMALL_GUIDE && <SmallBizLink />}
       {/* Owner 2026-11-20: the free printables this guide links to (gift tags on Gift Wrap & Cards), once each is ready. */}
       <PrintablesLink slug={guide.slug} />
       {/* Holistic review 11-18 L3: the gift count once the list is in (guideItemCount.ts); a phone draws it in GiftGuides countRow. */}

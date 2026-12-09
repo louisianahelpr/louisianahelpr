@@ -459,6 +459,9 @@ export function SignupStep1({
       >
         {loading ? t("signup.creating") : t("signup.create")}
       </Button>
+      {/* Exec review 12-07 E11: say what happens after "Create account" (the confirm email), before it is tapped.
+          Under the email button only, above "or": Apple and Google sign-ups get no confirm email. */}
+      <p className="-mt-2 text-center text-ds-13 text-muted-foreground" data-testid="signup-next-step">{t("signup.nextStep")}</p>
 
       {SOCIAL_SIGN_IN_ENABLED && (
         <>

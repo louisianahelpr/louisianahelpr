@@ -9,7 +9,7 @@
 import { useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Flag, Star } from "lucide-react";
-import { fetchGuestSellerCard, pickupsLabel } from "@/lib/declutter/api";
+import { fetchGuestSellerCard, fetchGuestSellerFirstName, pickupsLabel } from "@/lib/declutter/api";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,19 @@ const gw = (k: keyof typeof enGuest | keyof typeof CORE_GUEST) =>
 
 function here(location: { pathname: string; search: string }): string {
   return encodeURIComponent(location.pathname + location.search);
+}
+
+/**
+ * Exec review 12-07 E10: a guest on a free item saw only "Sign up to ask for it", so nothing said asking is a request
+ * and the giver picks who gets it (not first come, first served). Members read it in free.rulesLine. One quiet line in
+ * the price block (never under the sticky button: polish audit 11-27 #5). The giver's first name is the same read
+ * (and query key) ItemPickupBlock and DeclutterQuestions already make for a guest, so no new request.
+ */
+export function DeclutterGuestFreeHow({ itemId }: { itemId: string }) {
+  const name = useQuery({ queryKey: ["declutter", "guest-seller", itemId], queryFn: () => fetchGuestSellerFirstName(itemId) });
+  const giver = name.data?.trim() || gw("g.theGiver");
+  const line = wordInLang("g.freeHow", enGuest["g.freeHow"], { giver }).replace("{giver}", giver);
+  return <p data-guest-free-how="" className="text-ds-13 text-muted-foreground">{line}</p>;
 }
 
 /**

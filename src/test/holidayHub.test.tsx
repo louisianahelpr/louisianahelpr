@@ -41,6 +41,7 @@
  * @mutate src/content/holidayHub/holidayHub.mjs |     if (today && isOver(e, today)) return false; |
  * @mutate src/components/Footer.tsx |               <Link to="/holidays" className={FOOTER_LINK}> |               <Link to="/help" className={FOOTER_LINK}>
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx |         <li><Link to="/holidays" {...current("/holidays")} data-gift-side-holiday-hub=""> |         <li><Link to="/help" {...current("/holidays")} data-gift-side-holiday-hub="">
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | pressed={region === o.value} onClick={() => set("region", o.value)} data-holiday-region-chip={o.value}> | pressed={region === o.value} onClick={() => undefined} data-holiday-region-chip={o.value}>
  * @mutate src/pages/info/holidays/holidayParts.tsx | data-holiday-maps={item.id}\n          onClick={() => track("holiday_maps_click", { kind, id: item.id, region: item.region })} | data-holiday-maps={item.id}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -1031,5 +1032,40 @@ describe("Holiday Hub: Pick a day (owner 2026-11-22 7:46 PM)", () => {
     fireEvent.click(c.querySelector('[data-holiday-day="2026-11-23"]')!);
     expect(c.querySelector("[data-holiday-search]")).toBeNull();
     expect(c.querySelector("[data-holiday-day-list]")!.getAttribute("data-holiday-day-list")).toBe("2026-11-23");
+  });
+});
+
+/**
+ * Exec review 12-07 E13: Region sat only inside the Filter panel (its third group, below the fold), so nothing on the
+ * page said you could narrow ~200 listings to your area. A row of region chips now sits right under the day chips, the same
+ * ?region= filter as the panel's Region group.
+ */
+describe("Exec review 12-07 E13: a visible region row up top", () => {
+  const today = "2026-11-20";
+  const at = (path: string, el: React.ReactElement) => render(<MemoryRouter initialEntries={[path]}>{el}</MemoryRouter>);
+  const shownIds = (c: HTMLElement) => [...c.querySelectorAll("[data-holiday-item]")].map((el) => el.getAttribute("data-holiday-item")!);
+  it("E13: All regions plus every region, right under the day chips; a chip filters the list and the URL", () => {
+    const { container } = at("/holidays", <HolidayHub />);
+    const row = container.querySelector<HTMLElement>("[data-holiday-region-row]")!;
+    expect(row).not.toBeNull();
+    const chips = [...row.querySelectorAll<HTMLElement>("[data-holiday-region-chip]")];
+    expect(chips.map((c) => c.textContent)).toEqual(["All regions", ...HOLIDAY_REGIONS.map((r) => r.label)]);
+    expect(chips.length).toBeGreaterThan(5);
+    expect(chips[0].getAttribute("aria-pressed")).toBe("true");
+    // Right under the day chips (the day chips stay right under the count, search and filter row: owner 11-22).
+    expect(container.querySelector("[data-holiday-days]")!.nextElementSibling).toBe(row);
+    const before = shownIds(container).length;
+    fireEvent.click(row.querySelector('[data-holiday-region-chip="baton-rouge"]')!);
+    const expected = filterHolidayItems(HOLIDAY_LIGHTS, HOLIDAY_EVENTS, { region: "baton-rouge" }, today);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(shownIds(container).sort()).toEqual(onPage(expected, today).sort());
+    expect(shownIds(container).length).toBeLessThan(before);
+    expect(new URLSearchParams(window.location.search).get("region")).toBe("baton-rouge");
+    expect(row.querySelector('[data-holiday-region-chip="baton-rouge"]')!.getAttribute("aria-pressed")).toBe("true");
+    // The same filter as the panel: its chip shows under the row; All regions takes it off.
+    expect([...container.querySelectorAll("[data-holiday-active-chip]")].map((c) => c.textContent)).toEqual(["Baton Rouge"]);
+    fireEvent.click(row.querySelector('[data-holiday-region-chip="all"]')!);
+    expect(new URLSearchParams(window.location.search).get("region")).toBeNull();
+    expect(shownIds(container).length).toBe(before);
   });
 });

@@ -311,6 +311,7 @@ export const es: Record<MsgKey, string> = {
   "signup.about": "Sobre usted",
   "signup.creating": "Creando la cuenta…",
   "signup.create": "Crear cuenta",
+  "signup.nextStep": "Después le enviaremos un enlace por correo para confirmar su dirección.",
   "signup.referralAsk": "¿Tiene un código de referido?",
   "signup.referral": "Código de referido",
   "signup.referralExample": "p. ej. FUHNW3",

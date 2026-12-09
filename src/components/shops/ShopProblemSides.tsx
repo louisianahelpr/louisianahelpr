@@ -39,7 +39,7 @@ export function ShopProblemSide({ order, h, userId, canAnswer, onChanged }: {
   const send = useMutation({
     mutationFn: () => addProblemSide(order.id, note, photo ? { userId, file: photo } : null),
     onSuccess: () => {
-      toast.success(tr("sho.side.sentToast"));
+      toast(tr("sho.side.sentToast"));
       setOpen(false);
       setNote("");
       setPhoto(null);
@@ -115,7 +115,7 @@ export function BuyerProblemNotice({ order, h, onChanged }: { order: ShopOrder; 
   const takeBack = useMutation({
     mutationFn: () => withdrawProblem(order.id),
     onSuccess: () => {
-      toast.success(tr("sho.withdraw.doneToast"));
+      toast(tr("sho.withdraw.doneToast"));
       setConfirming(false);
       onChanged();
     },

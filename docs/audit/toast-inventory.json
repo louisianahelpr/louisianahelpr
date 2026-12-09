@@ -3,17 +3,17 @@
   "summary": {
     "calls": 1354,
     "files": 400,
-    "rendering": 1277,
-    "suppressedByPolicy": 77,
+    "rendering": 1279,
+    "suppressedByPolicy": 75,
     "byKind": {
       "confirmConsequential": 48,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 289,
+      "toast": 291,
       "toast.error": 879,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 84,
+      "toast.success": 82,
       "toast.warning": 28
     },
     "copyPiecesByForm": {
@@ -16978,7 +16978,7 @@
     {
       "file": "src/components/shops/ShopProblemSides.tsx",
       "line": 42,
-      "kind": "toast.success",
+      "kind": "toast",
       "title": {
         "form": "dynamic",
         "text": "tr(\"sho.side.sentToast\")",
@@ -17000,7 +17000,7 @@
           }
         ]
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopProblemSides.tsx",
@@ -17015,7 +17015,7 @@
     {
       "file": "src/components/shops/ShopProblemSides.tsx",
       "line": 118,
-      "kind": "toast.success",
+      "kind": "toast",
       "title": {
         "form": "dynamic",
         "text": "tr(\"sho.withdraw.doneToast\")",
@@ -17037,7 +17037,7 @@
           }
         ]
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopProblemSides.tsx",

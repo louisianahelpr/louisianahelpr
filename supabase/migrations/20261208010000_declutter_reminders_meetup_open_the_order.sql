@@ -236,8 +236,8 @@ BEGIN
     RETURN 0;
   END IF;
   FOR r IN
-    -- CHANGED (Q4-18, DEC-164): what the buyer paid, so the words say what comes back.
-    SELECT o.id, o.buyer_id, o.seller_id, o.handover, o.book_by, o.paid_with, o.premium_cents
+    -- CHANGED (Q4-18, DEC-164): how the buyer paid, so the words say what comes back.
+    SELECT o.id, o.buyer_id, o.seller_id, o.handover, o.book_by, o.paid_with
       FROM public.declutter_orders o
      WHERE o.status = 'paid'
        -- CHANGED (A3-72): a seller-delivered order whose delivery has no time (needs_time) is reminded too.
@@ -297,15 +297,14 @@ BEGIN
       -- the handover sweep's step (b) closes it as a buyer no-show (declutter_close_paid_order 'buyer_no_show', strike
       -- side 'buyer'), refunds the item price but keeps the buyer fee (keep_buyer_fee), and gives the buyer a strike.
       -- A free claim had no charge, so it says only the strike.
+      -- Owner 2026-10-25 (review of DEC-164): the words say only what comes back, never a fee name.
       PERFORM public.declutter_pickup_remind(r.buyer_id,
         CASE WHEN v_last THEN CASE WHEN r.handover = 'meetup' THEN 'Book a time to meet: 2 hours left' ELSE 'Pick a pickup time: 2 hours left' END
              ELSE CASE WHEN r.handover = 'meetup' THEN 'Book a time to meet by ' ELSE 'Pick a pickup time by ' END
                   || to_char(r.book_by AT TIME ZONE 'America/Chicago', 'Dy FMHH12:MI AM') END,
         format('%s for %s by %s. If you don''t, the order is cancelled%s and it counts as a strike on your account. Open your order in Buying.',
                upper(left(v_step, 1)) || substr(v_step, 2), v_what, v_by,
-               CASE WHEN r.paid_with = 'free' THEN ''
-                    WHEN COALESCE(r.premium_cents, 0) > 0 THEN ', you get the item price back (not the fee),'
-                    ELSE ', you get the item price back,' END),
+               CASE WHEN r.paid_with = 'free' THEN '' ELSE ', you get the item price back,' END),
         '/declutter?tab=buying', r.seller_id);
     END IF;
     PERFORM public.declutter_notice_about(NULL);

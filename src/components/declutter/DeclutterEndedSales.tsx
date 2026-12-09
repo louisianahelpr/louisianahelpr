@@ -52,10 +52,12 @@ function endedSaleWords(l: Pick<CartLine, "status" | "order_status" | "price_cen
 
 /** The rows, inside Selling history (DeclutterTakenDown's section). */
 export function EndedSaleRows({ lines }: { lines: CartLine[] }) {
-  // DEC-174: a sale refunded on the seller's side leaves the card fee as their debt, taken from the next payout.
+  // DEC-174: a sale refunded on the seller's side leaves the card fee as their debt, taken from the next payout. Not
+  // only 'cancelled_by_seller': a seller who is out (banned, suspended, 3 strikes) has the order closed with its lines
+  // 'missed' and the fee booked as their debt too. fetchOrderFeeDebts returns only debts still owed.
   const { user } = useCurrentUser();
   const uid = user?.id ?? "";
-  const orderIds = [...new Set(lines.filter((l) => l.order_id && l.order_status === "refunded" && l.status === "cancelled_by_seller").map((l) => l.order_id as string))].sort();
+  const orderIds = [...new Set(lines.filter((l) => l.order_id && l.order_status === "refunded").map((l) => l.order_id as string))].sort();
   const debts = useQuery({ queryKey: ["declutter", "order-fee-debts", uid, orderIds.join(",")], queryFn: () => fetchOrderFeeDebts(uid, orderIds), enabled: !!uid && orderIds.length > 0 });
   const owed = (l: CartLine) => (l.order_id ? debts.data?.get(l.order_id) ?? 0 : 0);
   return (

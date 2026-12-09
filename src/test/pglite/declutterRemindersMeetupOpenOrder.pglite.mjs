@@ -159,11 +159,14 @@ const meetBy = await order({ handover: "meetup", title: "Bike rack", bookByHours
 const r2 = await q(`SELECT public.declutter_book_by_reminder_sweep($1::timestamptz) AS n`, [NOW]);
 ok(Array.isArray(r2) && r2[0].n === 3, `the book-by sweep sends 3 (${Array.isArray(r2) ? r2[0].n : r2.error})`);
 const bs = (await rows(BUYER, /Bar stools/))[0];
-ok(/not the fee/.test(bs?.message ?? "") && /strike/.test(bs?.message ?? ""),
-  `DEC-164 the book-by reminder says the fee is kept and it counts as a strike (${bs?.message})`);
+ok(/you get the item price back,/.test(bs?.message ?? "") && /strike/.test(bs?.message ?? ""),
+  `DEC-164 the book-by reminder says the item price comes back and it counts as a strike (${bs?.message})`);
 ok(bs?.link === `/declutter?tab=buying&order=${paid}`, `DEC-163 the book-by reminder opens the order (${bs?.link})`);
 const be = await emails(BUYER, /Bar stools/);
 ok(be[0]?.link === `/declutter?tab=buying&order=${paid}`, `DEC-163 the book-by EMAIL opens the order (${be[0]?.link})`);
+// Owner 2026-10-25: members see only the amount, never a fee name (the bell and the email).
+ok(!/\bfee\b/i.test(bs?.message ?? "") && be.length === 1 && !/\bfee\b/i.test(be[0]?.message ?? ""),
+  `DEC-164 the book-by reminder names no fee, bell or email (${be[0]?.message})`);
 const fc = (await rows(BUYER, /Free crib/))[0];
 ok(/strike/.test(fc?.message ?? "") && !/fee|price back|refund/.test(fc?.message ?? ""),
   `DEC-164 a free claim's reminder says only the strike, no money words (${fc?.message})`);

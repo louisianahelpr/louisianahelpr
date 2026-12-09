@@ -490,5 +490,5 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.tabHint.free": "Cosas que la gente está regalando. Pídalas y recójalas.",
   "decl.memberIntro": "Cosas usadas a la venta de gente cerca de usted en Luisiana. Recójalas, encuéntrese con el vendedor o pida que se las lleven. Se paga en la app.",
   "decl.memberIntroHow": "Cómo funciona",
-  "dsl.end.feeDebt": "{amount} de esta venta se descuenta de su próximo pago de Declutter.",
+  "dsl.end.feeDebt": "Como la venta no se hizo por su parte, se descuentan {amount} de su próximo pago de Declutter.",
 };

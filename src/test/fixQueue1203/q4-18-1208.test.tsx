@@ -97,7 +97,11 @@ describe("Q4-18 second pass: reminders", () => {
   it("DEC-164: the book-by reminder says the fee is kept and it is a strike; the card says it under the picker", () => {
     const book = newest("declutter_book_by_reminder_sweep");
     expect(book).toMatch(/it counts as a strike on your account/);
-    expect(book).toMatch(/you get the item price back \(not the fee\)/);
+    expect(book).toMatch(/you get the item price back,/);
+    // Owner 2026-10-25: members see only the amount, never a fee name. The reminder's words are the format string.
+    const words = book.match(/format\('%s for %s by %s\.[\s\S]*?'\/declutter\?tab=buying'/)?.[0] ?? "";
+    expect(words).toMatch(/it counts as a strike/);
+    expect(words).not.toMatch(/\bfee\b/);
     expect(book).toMatch(/'Book a time to meet: 2 hours left'/);
     expect(book).not.toMatch(/or the order is cancelled and the item price refunded/);
     const next = buyerNextStep({ handover: "pickup_home" } as OrderFacts, null, null, null, null, { chosen: null, by: "Fri 12/11, 5:00 PM" });
@@ -136,7 +140,7 @@ describe("Q4-18 second pass: the card and the admin case", () => {
   it("DEC-174: the seller's cancelled note and ended row say the amount owed comes out of the next payout", async () => {
     state.debts = new Map([["o1", 310]]);
     render(wrap(<CancelledOrderNote side="seller" userId="s1" orderId="o1" itemIds={["i1"]} />));
-    expect(await screen.findByText(/\$3\.10 for it comes out of your next Declutter payout\./)).toBeTruthy();
+    expect(await screen.findByText(/Since the sale fell through on your side, \$3\.10 comes out of your next Declutter payout\./)).toBeTruthy();
     cleanup();
     const line = {
       line_id: "l1", item_id: "i1", item_title: "Wicker basket", my_side: "seller", seller_id: "s1", price_cents: 2000,
@@ -144,7 +148,13 @@ describe("Q4-18 second pass: the card and the admin case", () => {
       premium_cents: 150, total_cents: 2150, porch_ok: true,
     } as unknown as CartLine;
     render(wrap(<ul><EndedSaleRows lines={[line]} /></ul>));
-    expect(await screen.findByText(/\$3\.10 for it comes out of your next Declutter payout\./)).toBeTruthy();
+    expect(await screen.findByText(/Since the sale fell through on your side, \$3\.10 comes out of your next Declutter payout\./)).toBeTruthy();
+    cleanup();
+    // A seller who is out (banned, suspended, 3 strikes) has the order closed as 'missed' with the fee as their debt.
+    state.debts = new Map([["o2", 120]]);
+    const out = { ...line, line_id: "l2", order_id: "o2", status: "missed" } as unknown as CartLine;
+    render(wrap(<ul><EndedSaleRows lines={[out]} /></ul>));
+    expect(await screen.findByText(/Since the sale fell through on your side, \$1\.20 comes out of your next Declutter payout\./)).toBeTruthy();
   });
 
   it("DEC-174: a refunded paid order's ended line says how much comes back, and a no-show says the strike", () => {
@@ -168,6 +178,11 @@ describe("Q4-18 second pass: the card and the admin case", () => {
       [enDeclRefund, esDeclRefund, ["drf.cx.feeDebt"]],
       [enDeclutter, esDeclutter, ["dsl.end.feeDebt"]],
     ];
+    // DEC-174 (review): the seller's debt line says why, and never right after "no payout" without a reason.
+    for (const [en, es, k] of [[enDeclRefund, esDeclRefund, "drf.cx.feeDebt"], [enDeclutter, esDeclutter, "dsl.end.feeDebt"]] as const) {
+      expect(en[k]).toBe("Since the sale fell through on your side, {amount} comes out of your next Declutter payout.");
+      expect(es[k]).toBe("Como la venta no se hizo por su parte, se descuentan {amount} de su próximo pago de Declutter.");
+    }
     for (const [en, es, keys] of pairs) {
       for (const k of keys) {
         expect(en[k], k).toBeTruthy();

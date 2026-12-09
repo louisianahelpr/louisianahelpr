@@ -20,7 +20,7 @@
  * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopSetupCard shopId={myId.data} />}\n | \n
  * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
  * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
- * @mutate supabase/migrations/20261204072422_shops_get_shop_takes_orders_via_helper.sql |   SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id); |   SELECT true;
+ * @mutate supabase/migrations/20261209051000_shops_service_only_no_pickup_address.sql |   SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id)\n |   SELECT true\n
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |   UPDATE public.shops SET closed_at = now(), paused = true, updated_at = now() WHERE id = v_shop.id; |   DELETE FROM public.shops WHERE id = v_shop.id;
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |        AND s.closed_at IS NULL\n       AND NOT (s.is_seed AND |        AND NOT (s.is_seed AND
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |     closed_at = NULL,\n | \n

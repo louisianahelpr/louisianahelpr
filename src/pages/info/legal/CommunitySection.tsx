@@ -30,8 +30,6 @@ import {
   STANDARD_PAYOUT_PHRASE,
 } from "../../../../supabase/functions/_shared/escrowTiming";
 import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
-import { wordInLang as wl } from "@/lib/i18n/inLang";
-import { useLanguage } from "@/lib/i18n/language";
 // Budget limits and cancellation percentages are binding money figures. They
 // were restated here as literals ("$10", "25%") while the app enforced
 // `moneyLimits.ts` — exactly the drift that file exists to prevent — so this
@@ -47,14 +45,15 @@ import {
 /**
  * FTU-0922/FTU-1533 (first-time audit 12-3): the one timeline Help and the Rules share. It said "request a revision
  * first → file a dispute → admin decides. Each step has a 72-hour window", which left out the 24-hour approval window
- * and the Helpr Guarantee after approval. Every number comes from the constant behind its clock.
+ * and the Helpr Guarantee after approval. Every number comes from the constant behind its clock. Help's "I'm not happy
+ * with the work" steps (helpCenterContent.ts COMMON_PROBLEMS) tell the same clocks in the same order.
+ * English for every reader, like the rest of the Rules body (Q3-10 review: one card, one language), so the
+ * fd.legal.rulesFixTimeline key is not read here.
  */
 const FixTimeline = () => {
-  const { lang } = useLanguage();
   const a = APPROVAL_WINDOW_HOURS;
   const r = REVISION_AND_DISPUTE_WINDOW_HOURS;
   const g = GUARANTEE_RULES.claimWindowHours;
-  if (lang === "es") return <>{wl("fd.legal.rulesFixTimeline", fixTimelineText(a, r, g), { a, r, g })}</>;
   const b = (n: number) => <strong className="font-semibold">{n} hours</strong>;
   return (
     <span data-rules-fix-timeline="">
@@ -66,7 +65,7 @@ const FixTimeline = () => {
   );
 };
 
-/** The same timeline as one plain string (the Spanish fallback, and what the guard compares the page to). */
+/** The same timeline as one plain string (what the guard compares the page to). */
 export const fixTimelineText = (a: number, r: number, g: number): string =>
   `Before you approve: you have ${a} hours after the Helpr marks it done to approve it or ask for a change. Ask for a change and the Helpr has ${r} hours to fix it, then you have ${r} hours to accept the fix or open a dispute. If a dispute isn’t settled, our team decides, and the money stays held until then. After you approve: a one-Helpr job is covered by the Helpr Guarantee for ${g} hours. Tap Not done right on the job page.`;
 

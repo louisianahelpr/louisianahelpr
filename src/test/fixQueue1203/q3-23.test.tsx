@@ -27,6 +27,7 @@
  * @mutate src/components/job-card/jobStatusLine.ts |   applied: (n) => inLang("cl.hn.applied", `Waiting for ${n} to pick a Helpr`, { name: n }), |   applied: (n) => `${n} hasn't replied yet`,
  * @mutate src/components/tracker/jobNextStep.ts |     if (o.noShowRepostedOn != null && o.noShowStartPassed) return | if (false) return
  * @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | if (ms <= 0) return t("jl.approveLateV2"); | if (ms <= 0) return t("jl.approveLate");
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | label: t("jp.notRight"), go: posterActions.notRight | label: "Something's not right", go: posterActions.notRight
  * @mutate src/components/reviewPanel/ReviewQuestionCard.tsx |         placeholder={wordInLang("rv.placeholderPublic", "Add a few words (shown on their profile)")} |         placeholder="Add a few words (optional)"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -329,10 +330,19 @@ describe("FTU-1714: the 'done, waiting for you' line past the approve window", (
     const line = reviewTimeLeft(now - 60_000, now);
     expect(line).toBe("You can still approve. Check the work first. Something wrong? Tap More, then Something's not right.");
     expect(line).not.toMatch(/payment stays held/);
-    // The line's promise holds: the page's More list carries "Something's not right" (NOT_RIGHT_LABEL).
-    expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain('{ key: "not-right", label: NOT_RIGHT_LABEL, go: posterActions.notRight, inMenu: true }');
+    // The line's promise holds: the page's More list carries "Something's not right", in the reader's language.
+    expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain('{ key: "not-right", label: t("jp.notRight"), go: posterActions.notRight, inMenu: true }');
+    const { t: say } = await import("@/lib/i18n/language");
+    await import("@/lib/i18n/enJobPoster"); // the page loads this table; so does the reader's English here
+    const { NOT_RIGHT_LABEL } = await import("@/lib/releaseCopy");
+    expect(say("jp.notRight")).toBe(NOT_RIGHT_LABEL);
     setLang("es");
     await ensureLangLoaded("es");
     expect(reviewTimeLeft(now - 60_000, now)).toBe("Todavía puede aprobar. Revise el trabajo primero. ¿Algo está mal? Toque Más y luego Algo no está bien.");
+    // FTU-1714 (review): the Spanish line names "Algo no está bien", so the Spanish menu item must read exactly that.
+    const { esJobPoster } = await import("@/lib/i18n/esJobPoster");
+    expect(esJobPoster["jp.notRight"]).toBe("Algo no está bien");
+    expect(say("jp.notRight")).toBe(esJobPoster["jp.notRight"]);
+    expect(reviewTimeLeft(now - 60_000, now)).toContain(esJobPoster["jp.notRight"]);
   });
 });

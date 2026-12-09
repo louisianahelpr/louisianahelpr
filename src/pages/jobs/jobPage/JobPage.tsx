@@ -76,7 +76,6 @@ import "@/lib/i18n/enJobWorking";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { jobIsOverdue, jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { isSellForMeJob, SELL_FOR_ME_DONE_NOTE } from "@/lib/declutter/sellForMe";
-import { NOT_RIGHT_LABEL } from "@/lib/releaseCopy";
 import { crewPosterStep } from "@/components/tracker/crewPosterStep";
 import { crewMemberLine, withCrewSlotStamps } from "@/components/tracker/crewMemberLine";
 import { useCrewSlot } from "@/hooks/useCrewSlot";
@@ -549,7 +548,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               ...continueDay.posterExtras,
               // Area 03 H1: on a no-show the release is a menu row, never the lead; FTU-0381: nor while the job is under way.
               ...(posterFinish.inMenu ? [{ key: "finish", label: t("jp.markDoneRelease"), go: posterFinish.inMenu.go, disabled: posterFinish.inMenu.disabled, inMenu: true }] : []),
-              ...(posterActions.notRight ? [{ key: "not-right", label: NOT_RIGHT_LABEL, go: posterActions.notRight, inMenu: true }] : []),
+              ...(posterActions.notRight ? [{ key: "not-right", label: t("jp.notRight"), go: posterActions.notRight, inMenu: true }] : []),
               ...(continueDay.setDay ? [continueDay.setDay] : []),
             ], { noCardSteps: continueDay.doneAhead, menuHost })}
             {continueDay.sheet}{continueDay.missedSheet}{posterFinish.sheet}{hiredFace && helprExits.dialogs}{hiredFace && helprMore.dialogs}

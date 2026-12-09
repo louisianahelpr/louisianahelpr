@@ -773,7 +773,7 @@ describe("job page, the poster confirms the arrival here (F14)", () => {
   // Owner pick 11-08 (JP2): it is in the bar's "..." menu (`inMenu`), Approve still the lead; at other steps not at all.
   // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const notRight = posterWait === "approve" && flows.ready && !disputeOpen ? flows.notRight : null; |   const notRight = null;
   // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const notRight = posterWait === "approve" && flows.ready && !disputeOpen ? flows.notRight : null; |   const notRight = flows.ready && !disputeOpen ? flows.notRight : null;
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | label: NOT_RIGHT_LABEL, go: posterActions.notRight, inMenu: true | label: NOT_RIGHT_LABEL, go: posterActions.edit, inMenu: true
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | label: t("jp.notRight"), go: posterActions.notRight, inMenu: true | label: t("jp.notRight"), go: posterActions.edit, inMenu: true
   it("A3-8: 'Something's not right' is one tap from Approve (in More options) and opens the fix form; not before the Helpr marks it done", async () => {
     state.job = { ...arrived(), poster_confirmed_arrival_at: "2026-10-28T12:40:00Z", helper_completed_at: "2026-10-28T15:00:00Z" };
     state.party = true;

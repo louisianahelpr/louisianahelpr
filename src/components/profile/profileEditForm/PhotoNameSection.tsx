@@ -42,11 +42,11 @@ export function avatarCaption(rejection: AvatarPhotoRejection | null, uploadedTh
       // it uploaded, so blaming the photo without saying what to do next
       // leaves them with no move. Naming the outcome ("came through blank")
       // and the fix ("pick another") is one short line that does both.
-      return wordInLang("pef.photoBlank", "That photo came through blank — tap to pick another.");
+      return wordInLang("pef.photoBlank", "That photo came through blank. Tap to pick another.");
     case "load-error":
       // Not the member's fault and not fixable by them, so this does not
       // scold; it offers the one thing that might work.
-      return wordInLang("pef.photoLoadError", "We couldn't load your photo — tap to try another.");
+      return wordInLang("pef.photoLoadError", "We couldn't load your photo. Tap to try another.");
     default:
       // F099 (owner UI audit 11-09): the screen is used on a computer too, so it says click or tap.
       return wordInLang("pef.photoTap", "Tap your photo to change it."); // design audit 11-17 #29
@@ -226,7 +226,7 @@ export function PhotoNameSection({
           >
             <Globe className="w-3.5 h-3.5 shrink-0 mt-[3px]" aria-hidden />
             <span className="min-w-0">
-              {wordInLang("pef.photoPublic", "Anyone can see this photo — never use a photo of an ID, license or document.")}
+              {wordInLang("pef.photoPublic", "Anyone can see this photo. Never use a photo of an ID, license or document.")}
             </span>
           </p>
         </div>

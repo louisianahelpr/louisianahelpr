@@ -1,7 +1,9 @@
 /**
  * Fix queue 12-3 Q3-28, FTU-0595 / FTU-1411: Edit profile, its parts (photo and name, checks card, recent work, save
  * bar), the photo crop dialog and Settings' version line were English for a member who picked Español. They now read
- * their words from enAccount/esAccount through wordInLang, and follow a language switch.
+ * their words from enAccount/esAccount through wordInLang, and follow a language switch. The phone field's error and
+ * the save bar's "fix the phone first" line read pef.phoneError. FTU-1411 is only partly covered here (its Edit profile
+ * part); Schedule, Work record, Home history, Wrapped, Pets and Host automation are a follow-up packet.
  *
  * @mutate src/components/profile/ProfileEditForm.tsx | mb-1.5 block">{wordInLang("pef.phone", "Phone")}</Label> | mb-1.5 block">Phone</Label>
  * @mutate src/components/profile/ProfileEditForm.tsx | className="text-ds-11 block">{wordInLang("pef.aboutYou", "About you")}</Label> | className="text-ds-11 block">About you</Label>
@@ -9,11 +11,13 @@
  * @mutate src/components/profile/profileEditForm/RecentWorkSection.tsx | {wordInLang("pef.recentWork", "Recent work")} | Recent work
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |   const phoneLabel = wordInLang("pef.trustPhone", "Phone"); |   const phoneLabel = "Phone";
  * @mutate src/components/profile/AvatarCropDialogView.tsx | <DialogHero title={wordInLang("pef.cropTitle", "Position your photo")} /> | <DialogHero title="Position your photo" />
- * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | {wordInLang("pef.photoPublic", "Anyone can see this photo — never use a photo of an ID, license or document.")} | Anyone can see this photo — never use a photo of an ID, license or document.
+ * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | {wordInLang("pef.photoPublic", "Anyone can see this photo. Never use a photo of an ID, license or document.")} | Anyone can see this photo. Never use a photo of an ID, license or document.
+ * @mutate src/components/profile/ProfileEditForm.tsx | <FieldError id="phone-error">{phoneErrorText}</FieldError> | <FieldError id="phone-error">{phoneError}</FieldError>
+ * @mutate src/components/profile/ProfileEditForm.tsx | `Fix the phone first: ${phoneErrorText}`, { why: phoneErrorText ?? "" }) | `Fix the phone first: ${phoneError}`, { why: phoneError ?? "" })
  * @mutate src/components/profile/ProfileEditForm.tsx |   useLanguage(); // FTU-0595 (Q3-28): the form's words follow a language switch |
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import { enAccount } from "@/lib/i18n/enAccount";
@@ -105,15 +109,35 @@ describe("FTU-0595 FTU-1411: Edit profile and its parts in Spanish (Q3-28)", () 
     expect(words()).toContain(esAccount["pef.aboutYou"]);
   });
 
+  it("FTU-0595: a short phone shows its error in Spanish, under the field and in the save sentence", async () => {
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    render(<MemoryRouter><ProfileEditForm {...props} phone="555" /></MemoryRouter>);
+    fireEvent.blur(document.getElementById("phone") as HTMLElement);
+    const err = document.getElementById("phone-error");
+    expect(err?.textContent).toBe(esAccount["pef.phoneError"]);
+    const w = words();
+    expect(w).not.toContain("Enter a 10-digit");
+    expect(w).toContain(esAccount["pef.phoneError"]);
+    const why = document.querySelector("[data-save-reason]")?.textContent;
+    expect(why).toBe(esAccount["pef.fixPhoneFirst"].replace("{why}", esAccount["pef.phoneError"]));
+  });
+
+  it("FTU-0595: in English the short-phone error still reads the same words", () => {
+    render(<MemoryRouter><ProfileEditForm {...props} phone="555" /></MemoryRouter>);
+    fireEvent.blur(document.getElementById("phone") as HTMLElement);
+    expect(document.getElementById("phone-error")?.textContent).toBe("Enter a 10-digit phone number.");
+  });
+
   it("FTU-0595 FTU-1411: every new key has Spanish of its own, with no em dash and the same {placeholders}", () => {
     const keys = (Object.keys(enAccount) as (keyof typeof enAccount)[]).filter((k) =>
-      /^pef\.(preview|phone|area|zip|zipError|fixPhoneFirst|fixZipFirst|areaNote|aboutYou|looksGood|bioPlaceholder|bioNote|canHelpWith|onlyIfWork|nListed|somethingElse\w*|skillsNote|saveNote\w*|saveChanges|saving|saved|discard\w*|photo\w*|changePhoto|yourName|publicName|trust(Phone|PhotoId|Added|Add|Verified|Checking|SetUp|Later)|recentWork\w*|workSample|removePhotoAria|crop\w*)$|^acct\.(showSection|appVersion|appUpdated)$/.test(k),
+      /^pef\.(preview|phone|phoneError|area|zip|zipError|fixPhoneFirst|fixZipFirst|areaNote|aboutYou|looksGood|bioPlaceholder|bioNote|canHelpWith|onlyIfWork|nListed|somethingElse\w*|skillsNote|saveNote\w*|saveChanges|saving|saved|discard\w*|photo\w*|changePhoto|yourName|publicName|trust(Phone|PhotoId|Added|Add|Verified|Checking|SetUp|Later)|recentWork\w*|workSample|removePhotoAria|crop\w*)$|^acct\.(showSection|appVersion|appUpdated)$/.test(k),
     );
     expect(keys.length).toBeGreaterThan(45);
     for (const k of keys) {
       const es = esAccount[k];
       expect(es, k).toBeTruthy();
       expect(es, k).not.toMatch(/—/);
+      expect(enAccount[k], k).not.toMatch(/—/);
       const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
       expect(holes(es), k).toBe(holes(enAccount[k]));
     }

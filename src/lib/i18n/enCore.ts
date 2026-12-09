@@ -12,7 +12,6 @@ export const enCore = {
   "lang.spanish": "Español",
   "lang.saved": "Language saved: English",
   "lang.switchTo": "Switch language to {lang}",
-  "lang.legalInEnglish": "The legal terms are in English. A Spanish summary is on the Terms page.",
 
   // The guest's way in on the public header and Declutter's guest cards (design audit r2 #37). Boot words, so the
   // public header pays for no extra chunk.
@@ -49,15 +48,6 @@ export const enCore = {
   "nav.comingSoon": "{label}, coming soon",
   "nav.isComingSoon": "{label} is coming soon",
 
-  "common.timedOut": "{label} timed out. Please check your connection and try again.",
-  "signup.notifySubtitle": "Sign up to get notified when paid work lands.",
-  "signup.itemSubtitle": "Sign up and we'll take you straight back to this item.",
-  "signup.jobSubtitle": "Sign up to apply, and we'll take you straight back to this job.",
-  // Owner 11-20 (ease batch): a guest who started a job post (src/lib/guestPostDraft.ts).
-  "signup.postSubtitle": "Your job post is saved in this browser. After you confirm your email, come back here and log in to post it.",
-  // Owner 11-21: a guest who filled a Declutter listing (src/lib/guestSellDraft.ts).
-  "signup.sellSubtitle": "Your listing is saved in this browser. After you confirm your email, come back here and log in to post it.",
-  "signup.saveItemSubtitle": "Sign up and we'll save it for you. We'll take you straight back to where you were.",
   "zip.unknown": "We don't recognize that as a Louisiana ZIP code. What shows near you goes by parish, so double-check it, or nearby posts won't reach you.",
   // Jobs browse (the section tabs)
   "tabs.browse": "Browse",
@@ -100,8 +90,6 @@ export const enCore = {
   "chunk.stillLoading": "Still loading.",
   "chunk.reloadNow": "Reload now",
   "nav.toDo": "to do", // FTU-0182: a dock or rail to-do badge's name, "3 Jobs to do"
-  // FTU-1530: /become-a-helpr and /become-a-helper land on sign-up with reason=work (vercel.json), then on /browse.
-  "signup.workSubtitle": "Sign up to apply for paid local jobs. Next, we'll show you open jobs near you.",
   // Fix queue Q3-05 FTU-0081: the Home skeleton's screen-reader line.
   "home.loading": "Loading…",
   // Fix queue Q3-18 FTU-0174: what Posted and Working hold (My Jobs menu caption, tab hover title).

@@ -383,6 +383,9 @@ export const enScreens = {
   "route.offlineBody": "This loads as soon as you're back.",
   "route.tooLong": "This page is taking too long to load.",
   "home.tooLong": "Home is taking too long to load.",
+  // Sign-up and Finish your profile only (land #5223, Q178: off enCore, every page's first download).
+  "lang.legalInEnglish": "The legal terms are in English. A Spanish summary is on the Terms page.",
+  "common.timedOut": "{label} timed out. Please check your connection and try again.",
 } as const;
 
 addEnglish(enScreens);

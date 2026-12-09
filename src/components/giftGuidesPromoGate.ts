@@ -63,3 +63,13 @@ export function giveawayLandingShows(now = new Date()): boolean {
   const today = todayIso(now);
   return today >= GIVEAWAY_FIRST_DAY && !giftPromoOver(now) && !giveawayPromoClosedBefore();
 }
+
+/**
+ * V-052 (fix queue 12-3 Q3-04): a short "25 Days" link that can always be found, Dec 1 to Dec 25, website only (the iOS
+ * app waits for the owner's OK, Apple 5.3.2). In the public top bar beside "Holiday gift guides", and on Home inside
+ * the gift guides strip for every member who is not shown the 25 Days strip itself. Not tied to a closed strip: a
+ * link in a bar is not a banner to dismiss.
+ */
+export function giveawayLinkShows(native: boolean, now = new Date()): boolean {
+  return !native && todayIso(now) >= GIVEAWAY_FIRST_DAY && !giftPromoOver(now);
+}

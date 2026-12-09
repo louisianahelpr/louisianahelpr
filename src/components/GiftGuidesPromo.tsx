@@ -25,7 +25,7 @@ const GIFT_STRIP_HEIGHT = "h-14 sm:h-12";
  * chunk loads. Declutter keeps the card, LAST in its Browse list after the end card, so nothing below it moves.
  * Guard: src/test/giftGuidesPromo.test.tsx.
  */
-export default function GiftGuidesPromo({ where, now = new Date(), kind = "guides" }: { where: "home" | "declutter" | "landing"; now?: Date; kind?: "guides" | "giveaway" }) {
+export default function GiftGuidesPromo({ where, now = new Date(), kind = "guides", giveawayLink = false }: { where: "home" | "declutter" | "landing"; now?: Date; kind?: "guides" | "giveaway"; giveawayLink?: boolean }) {
   const giveaway = kind === "giveaway";
   const [closed, setClosed] = useState(giveaway ? giveawayPromoClosedBefore : giftPromoClosedBefore);
   // Audit 11-30 High #8: the tile in the member's language (the guides page it opens is English).
@@ -75,6 +75,14 @@ export default function GiftGuidesPromo({ where, now = new Date(), kind = "guide
           </span>
           <ChevronRight className="h-4 w-4 shrink-0" style={{ color: "hsl(var(--muted-foreground))" }} aria-hidden />
         </Link>
+        {/* V-052 (fix queue 12-3 Q3-04): Home's gift strip carries a "25 Days" link, Dec 1 to 25 on the website, for every
+            member not shown the 25 Days strip (that one is only for members who joined in December). Above the strip's
+            own link layer (z-10), so it opens the giveaway, not the guides. */}
+        {giveawayLink && !giveaway && (
+          <Button asChild variant="ghost" size="sm" className="relative z-10 shrink-0 rounded-full px-2.5 font-semibold" style={{ color: "hsl(var(--cat-tint-rose-fg))" }}>
+            <Link to="/25days" data-gift-promo-giveaway-link="">{wordInLang("g.giveawayShort", "25 Days")}</Link>
+          </Button>
+        )}
         {closeButton}
       </aside>
     );

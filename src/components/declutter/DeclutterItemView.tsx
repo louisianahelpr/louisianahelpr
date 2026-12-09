@@ -108,9 +108,6 @@ function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   return <Suspense fallback={null}><FreeRequestsForGiverLazy item={item} /></Suspense>;
 }
 
-/** What a pressed Buy or Offer says in the seller's own preview. */
-const PREVIEW_ACTION_NOTE = "This is your listing. Buyers can press this; you can't buy your own.";
-
 export default function ItemView({ itemId }: { itemId: string }) {
   const { user } = useCurrentUser();
   const navigate = useNavigate();
@@ -344,7 +341,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
               <nav aria-label={t("ip.breadcrumb")} data-item-breadcrumb="" className="mb-1 hidden flex-wrap items-center gap-x-1.5 text-ds-13 text-muted-foreground lg:flex">
                 <Link to="/declutter" data-item-breadcrumb-home="" className="inline-flex min-h-11 items-center gap-1 font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
                   <ArrowLeft className="h-4 w-4" aria-hidden />
-                  Declutter
+                  {wordInLang("nav.declutter", "Declutter")}
                 </Link>
                 <span aria-hidden>·</span>
                 <Link to={`/declutter?cat=${encodeURIComponent(it.category)}`} data-item-breadcrumb-category="" className="inline-flex min-h-11 items-center font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
@@ -466,7 +463,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
 
           {/* The banner's note after a buyer action is pressed stays here, beside the actions it answers. */}
           {preview && previewPressed && (
-            <p role="status" className="text-ds-14 font-semibold text-foreground" data-preview-note="">{wordInLang("ip.previewNote", PREVIEW_ACTION_NOTE)}</p>
+            <p role="status" className="text-ds-14 font-semibold text-foreground" data-preview-note="">{/* What a pressed Buy or Offer says in the seller's own preview. */}{wordInLang("ip.previewNote", "This is your listing. Buyers can press this; you can't buy your own.")}</p>
           )}
 
           {/* The Free change (Q2487): the giver sees who asked and picks one. */}

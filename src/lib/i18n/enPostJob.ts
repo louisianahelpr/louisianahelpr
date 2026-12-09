@@ -339,6 +339,15 @@ export const enPostJob = {
   // FTU-0283 / FTU-1712: the price screen's bonus switch, named for what it is.
   "postJob.f.urgentToggle": "Add an urgent bonus",
   "postJob.f.urgentSameDay": "Same-day jobs fill faster with a bonus.",
+  // FTU-0287 (fix queue Q4-67).
+  "postJob.resume.photosTitle": "Your post is saved. Want to add photos?",
+  "postJob.resume.photosBody": "Photos help Helprs see the job. Add them now, before you post.",
+  "postJob.resume.addPhotos": "Add photos",
+  "postJob.resume.skip": "Skip",
+  // JOB-050 (fix queue Q4-67).
+  "postJob.zip.unknown": "We don't know ZIP {zip} in Louisiana. Check it, or pick your address from the list.",
+  "postJob.zip.short": "Enter the 5-digit ZIP.",
+  "postJob.checkZip": "Check the ZIP to continue",
 } as const;
 
 addEnglish(enPostJob);

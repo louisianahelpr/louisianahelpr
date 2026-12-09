@@ -98,6 +98,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your job starts in 2 hours", "Su trabajo empieza en 2 horas"],
   ["Revision completed — review needed", "Corrección hecha: falta su revisión"],
   ["{name} will fix it", "{name} lo va a arreglar"],
+  // JOB-291 (fix queue Q4-67): create-payment resolve_revision's notice, by the Helpr's first name.
+  ["{name} sent the fix", "{name} envió la corrección"],
   ["New jobs in {place}", "Nuevos trabajos en {place}"],
   ["Manually verified", "Verificado a mano"],
   ["You lost a job offer", "Perdió una oferta de trabajo"],
@@ -282,6 +284,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} started work on "{q}". Next: check it and confirm it\'s done once they mark it done.', '{name} empezó a trabajar en "{q}". Siguiente: revíselo y confirme que está terminado cuando lo marquen.'],
   ['{name} started working on "{q}".', '{name} empezó a trabajar en "{q}".'],
   ['The helpr has fixed the revision for "{q}". You have 72 hours to approve it or open a dispute. If we don\'t hear from you by then, Helpr support will reach out. Your payment stays held until it\'s approved.', 'El Helpr hizo la corrección de "{q}". Tiene 72 horas para aprobarla o abrir una disputa. Si no sabemos de usted para entonces, el equipo de ayuda de Helpr se comunicará. Su pago sigue retenido hasta que lo apruebe.'],
+  ['{name} sent the fix for "{q}". Check it, then tap Approve and release, or Something\'s not right if it still isn\'t right. If we don\'t hear from you in 72 hours, our team steps in. Your payment stays held until then.', '{name} envió la corrección de "{q}". Revísela y toque Aprobar y liberar, o Algo no está bien si todavía no está bien. Si no sabemos de usted en 72 horas, nuestro equipo interviene. Su pago sigue retenido hasta entonces.'],
   ['{name} reviewed you for "{q}". It unlocks once you review them too, or in 14 days.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o en 14 días.'],
   // DEC-496 / FTU-0426 (Q4-34): a Declutter review tells the person it is about (declutter_review_notify_reviewee).
   ['{name} reviewed you for "{q}". It shows once you review them too, or 14 days after the handover.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o 14 días después de la entrega.'],

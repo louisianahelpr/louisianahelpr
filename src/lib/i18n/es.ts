@@ -1035,4 +1035,13 @@ export const es: Record<MsgKey, string> = {
   "safety.call911First": "Llame al 911 primero.",
   // FTU-1450.
   "jobPage.streetAfterAccept": "La dirección, después de aceptar",
+  // FTU-0287 (fix queue Q4-67).
+  "postJob.resume.photosTitle": "Su publicación está guardada. ¿Quiere agregar fotos?",
+  "postJob.resume.photosBody": "Las fotos ayudan a los Helprs a ver el trabajo. Agréguelas ahora, antes de publicar.",
+  "postJob.resume.addPhotos": "Agregar fotos",
+  "postJob.resume.skip": "Omitir",
+  // JOB-050 (fix queue Q4-67).
+  "postJob.zip.unknown": "No conocemos el código postal {zip} en Luisiana. Revíselo o elija su dirección de la lista.",
+  "postJob.zip.short": "Escriba el código postal de 5 dígitos.",
+  "postJob.checkZip": "Revise el código postal para seguir",
 };

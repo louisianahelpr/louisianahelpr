@@ -327,7 +327,11 @@ serve(async (req) => {
     // deno-lint-ignore no-explicit-any
     const approvedJobs: any[] = [];
     for (const j of jobs || []) {
-      if (j.poster_completed_at || instantIds.has(j.id)) approvedJobs.push(j);
+      // JOB-288 (deep audit 12-03): an approval counts only on top of the Helpr's done. A poster stamp with no Helpr
+      // stamp (a plain release before the Helpr finished, refused by create-payment since) is never paid from here:
+      // no arrival, no photos, maybe before the job's day. It stays held for the stalled-completion sweep.
+      if ((j.poster_completed_at && j.helper_completed_at) || instantIds.has(j.id)) approvedJobs.push(j);
+      else if (j.poster_completed_at) console.warn(`[auto-release-payment] job ${j.id} approved by the poster with no done from the Helpr: not released`);
       else escalate.push({ job: j, reason: "approval" });
     }
 

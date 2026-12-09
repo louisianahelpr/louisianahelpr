@@ -10,7 +10,7 @@
  *
  * @mutate src/pages/post-job/FormStep.tsx | if (form.isGuest) {\n            e.preventDefault(); | if (false) {\n            e.preventDefault();
  * @mutate src/lib/guestPostDraft.ts | export const GUEST_POST_RESUME_PATH = "/post-job?resume=draft"; | export const GUEST_POST_RESUME_PATH = "/post-job";
- * @mutate src/pages/post-job/usePostJobForm.ts |     setFormPage(loadDraftAndContinue() ? 4 : 1); |     setFormPage(1);
+ * @mutate src/pages/post-job/usePostJobForm.ts |     setFormPage(resumed ? 4 : 1); |     setFormPage(1);
  * @mutate src/App.tsx | <ProtectedRoute fullProfile allowGuest><PostJob /></ProtectedRoute> | <ProtectedRoute fullProfile><PostJob /></ProtectedRoute>
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -116,7 +116,7 @@ describe("a guest's job post survives sign-up and email verification (owner 11-2
     expect(form).toMatch(/const finishAsGuest = useCallback\(\(\) => \{\s*saveDraftNow\(\);[\s\S]*?navigate\(guestPostSignupUrl\(\)\);/);
     // Back signed in: the draft loads once and opens Budget (page 4), the last step.
     expect(form).toMatch(/if \(resumeDone\.current \|\| !user \|\| !draftLoaded \|\| !wantsDraftResume\(searchParams\)\) return;/);
-    expect(form).toContain("setFormPage(loadDraftAndContinue() ? 4 : 1);");
+    expect(form).toContain("const resumed = loadDraftAndContinue();\n    setFormPage(resumed ? 4 : 1);");
     expect(read("src/pages/post-job/useJobFormEffects.ts")).toMatch(/const saveDraftNow = useCallback\(\(\) => \{ autoSave\(\); flushDraft\(\); \}/);
   });
 

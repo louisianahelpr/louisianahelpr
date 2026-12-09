@@ -8,8 +8,8 @@
  * @mutate src/components/admin/AdminBanReview.tsx |       return withoutTestRows(collapsed).sort(bySoonestRestrictionEnd); |       return withoutTestRows(collapsed);
  * @mutate src/components/admin/userDetail/ActionsTab.tsx |             disabled={isBannedStanding}\n |
  * @mutate src/components/admin/AdminJobs.tsx | as ${jobStatusLabel(overrideStatus).toLowerCase()}. | as ${overrideStatus}.
- * @mutate supabase/migrations/20261209120000_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       IF v_case_opened IS NOT NULL THEN | IF false THEN
- * @mutate supabase/migrations/20261209120000_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       AND p_action IN ('warning', 'formal_warning', 'final_warning', 'suspension')) | AND false)
+ * @mutate supabase/migrations/20261209120100_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       IF v_case_opened IS NOT NULL THEN | IF false THEN
+ * @mutate supabase/migrations/20261209120100_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       AND p_action IN ('warning', 'formal_warning', 'final_warning', 'suspension')) | AND false)
  * @mutate supabase/functions/admin-user-actions/index.ts | if (/already_banned/.test(applyErr.message)) return json(409, { error: ALREADY_BANNED_MESSAGE, code: 'already_banned' }) |
  * @mutate src/components/admin/BanDialog.tsx | .filter((opt) => !(opt.key === "temporary" && temporaryBlocked)) | .filter(() => true)
  * @mutate src/components/admin/FormalWarningDialog.tsx |             disabled={busy \|\| !note.trim() \|\| banned} |             disabled={busy \|\| !note.trim()}

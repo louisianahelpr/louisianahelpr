@@ -392,7 +392,7 @@ describe("Q1324: a ban keeps every key, and each key does what the owner decided
 // the expiry sweep. Proven in banEvasionCardBankName.pglite.mjs; pinned here so
 // a later restatement cannot drop them.
 // @mutate supabase/migrations/20261015051417_phone_match_flags_not_bans.sql |     IF v_new_rank > v_cur_rank | IF true OR v_new_rank > v_cur_rank
-// @mutate supabase/migrations/20261209120000_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       PERFORM set_config('app.ban_expiry_sweep', 'on', true); |       NULL;
+// @mutate supabase/migrations/20261209120100_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       PERFORM set_config('app.ban_expiry_sweep', 'on', true); |       NULL;
 describe("the retained-ban path never softens a ban, and only the sweep finishes a caller-less unban", () => {
   it("enforce_retained_ban sets its flag before the profile write and applies only a stricter judgment", () => {
     const fn = body("enforce_retained_ban");

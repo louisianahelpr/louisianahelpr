@@ -80,7 +80,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('has_role',                      'allow',    'user holds role (admin gates)'),
   ('payout_setup_hire_allowed',     'allow',    'may this member open a payout account: chosen for a job that holds money, or owed money (owner 2026-10-25, 20261025162003)'),
   ('payout_setup_hire_allowed_for_me','noarg',  'reads auth.uid() only: payout_setup_hire_allowed for the caller (20261025162003)'),
-  ('my_ban_review_is_open',         'noarg',    'reads auth.uid() only: is the caller''s own ban-review case open (FTU-1633, 20261209120000)'),
+  ('my_ban_review_is_open',         'noarg',    'reads auth.uid() only: is the caller''s own ban-review case open (FTU-1633, 20261209120100)'),
   ('payout_waits_on_identity',      'deny',     'TRUE = hold this Helpr''s payout claim until the ID check is done (payout_after_hire + identity_check, 20261025162003); a NULL member is never held, and its only caller (refuse_payout_claim_while_held) asks only for a non-NULL helper_id'),
   ('profile_page_hidden',           'deny',     'TRUE = this member has no public /u page, so none of their job photos show (20261105172514); NOT (EXISTS ...), so a NULL member is TRUE (hidden)'),
   ('job_photos_withheld',           'deny',     'TRUE = this job''s photos stay off public pages: no poster, no Helpr, or someone on it turned off sharing (20261105172514); a NULL job is TRUE (withheld)'),

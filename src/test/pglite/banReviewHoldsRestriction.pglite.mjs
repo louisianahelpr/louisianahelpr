@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Fix queue 12-03 Q3-36 (review round) PGlite proof for
- * 20261209120000_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql.
+ * 20261209120100_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql.
  *
  *   node src/test/pglite/banReviewHoldsRestriction.pglite.mjs
  *   NEW_MIGRATION=skip node src/test/pglite/banReviewHoldsRestriction.pglite.mjs   # RED: the definitions before it
@@ -30,7 +30,7 @@ import { readdirSync, readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const UNDER_TEST = "20261209120000_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql";
+const UNDER_TEST = "20261209120100_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql";
 const FIXED = (process.env.NEW_MIGRATION ?? "") !== "skip";
 if (!FIXED) console.log("NEW_MIGRATION=skip: the definitions before the fix (expect FAILs)");
 

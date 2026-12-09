@@ -79,7 +79,7 @@ const INTENDED_LINK_CHANGES = new Set([
   // FTU-1633 (fix queue 12-03 Q3-36 review): the sweep holds an open ban-review case instead of lifting it, and tells
   // the member once that the pause is still on ('/account-banned', where a restricted member lands). The release
   // branch keeps its '/home' notice. Proof: src/test/pglite/banReviewHoldsRestriction.pglite.mjs.
-  "20261209120000_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql::sweep_expired_auto_bans",
+  "20261209120100_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql::sweep_expired_auto_bans",
   // JOB-054 (audit 12-03): the Helpr holding a funded direct offer gets the same edit notice the applicants get, a
   // second INSERT with the same '/jobs/<id>' link.
   "20261203200000_passed_notice_and_offered_helpr_hears_edits.sql::jobs_open_edit_tells_applicants",

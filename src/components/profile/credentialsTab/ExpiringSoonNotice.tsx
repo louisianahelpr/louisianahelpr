@@ -1,7 +1,9 @@
 /**
- * FTU-0658 (fix queue 12-3 Q3-03, review 2): the warning before a badge lapses. A verified license or insurance whose
- * expiry date (profiles.license_expires_at / insurance_expires_at, the same dates the card's "until {date}" reads) is
- * within 30 days and still ahead says so, and says what to do, so the Helpr isn't surprised when the badge comes off.
+ * FTU-0658 (fix queue 12-3 Q3-03, review 2/3): the warning before a credential stops counting. A verified license or
+ * insurance whose expiry date (profiles.license_expires_at / insurance_expires_at, the same dates the card's "until {date}"
+ * reads) is within 30 days and still ahead says so, and says what to do. On that date get_user_credential_tier stops
+ * counting it (license_expires_at > current_date), so "Licensed pros only" / "Licensed & insured only" jobs close to the
+ * Helpr. Nothing removes the profile badge at expiry, so the copy promises the jobs, not the badge.
  */
 import { CalendarClock } from "lucide-react";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -32,11 +34,11 @@ export function ExpiringSoonNotice({
   const lines: string[] = [];
   if (licVerified && expiresSoon(licenseExpiresAt)) {
     const date = formatShortDate(licenseExpiresAt!);
-    lines.push(wordInLang("cred.expiresSoonLicense", `Your license expires ${date}. Send the new one to keep your badge.`, { date }));
+    lines.push(wordInLang("cred.expiresSoonLicense", `Your license expires ${date}. Send the new one so you can keep applying to licensed jobs.`, { date }));
   }
   if (insVerified && expiresSoon(insuranceExpiresAt)) {
     const date = formatShortDate(insuranceExpiresAt!);
-    lines.push(wordInLang("cred.expiresSoonInsurance", `Your insurance expires ${date}. Send the new one to keep your badge.`, { date }));
+    lines.push(wordInLang("cred.expiresSoonInsurance", `Your insurance expires ${date}. Send the new one so you can keep applying to licensed and insured jobs.`, { date }));
   }
   if (lines.length === 0) return null;
   return (

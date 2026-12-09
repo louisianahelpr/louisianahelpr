@@ -64,7 +64,7 @@ const noun = KIND_NOUN[kind];
             ? wordInLang("cred.inReview", `Sent. In review. We usually check it ${CREDENTIAL_REVIEW_WINDOW}.`, { sla: getLang() === "es" ? CREDENTIAL_REVIEW_WINDOW_ES : CREDENTIAL_REVIEW_WINDOW })
             : on && !draft && url && state === "verified"
               ? expiresAt
-                ? wordInLang("cred.verifiedUntil", `Verified. Your badge shows on your profile until ${formatShortDate(expiresAt)}.`, { date: formatShortDate(expiresAt) })
+                ? wordInLang("cred.verifiedUntil", `Verified. It counts for licensed jobs until ${formatShortDate(expiresAt)}.`, { date: formatShortDate(expiresAt) })
                 : wordInLang("cred.verified", "Verified. Your badge shows on your profile.")
               : !on
             // V-342 (fix queue 12-3 Q3-28): which license counts, which insurance, and that a photo or PDF works.

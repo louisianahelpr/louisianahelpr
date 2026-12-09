@@ -68,7 +68,7 @@ describe("Fix queue 1203 Q5-118: public profile pages", () => {
   const pp = read("src/pages/u/PublicProfilePage.tsx");
 
   it("V-183: desktop item titles get two lines before they are cut", () => {
-    const title = pp.match(/<p className="[^"]*" title=\{l\.title\}>/)?.[0] ?? "";
+    const title = pp.match(/<p className="[^"]*"(?: data-pp-list-title="")? title=\{l\.title\}>/)?.[0] ?? "";
     expect(title).toContain("line-clamp-2");
     expect(title).not.toMatch(/\btruncate\b/);
   });

@@ -170,7 +170,7 @@ export const enMessages = {
   "msg.nReactions": ", {n} reactions",
   "msg.date": "Date: {date}",
   "msg.sectionEmpty": "No {noun} messages yet",
-  "msg.empty.declutter.body": "When you buy or sell an item, your chats with the other person will show up here.",
+  "msg.empty.declutter.body": "Order chats start once an item is paid for. Questions about your items are answered on the item page, and offers are in Selling.",
   "msg.empty.declutter.browse": "Browse Declutter",
   "msg.empty.declutter.orderBody": "To message a seller, open the order in Buying.",
   "msg.empty.declutter.goBuying": "Go to Buying",
@@ -292,6 +292,8 @@ export const enMessages = {
   "msg.shop.blockCancel": "Cancel",
   "msg.shop.blocked": "Blocked. This chat is closed now.",
   "msg.shop.blockSharedJob": "You have a job with this person, so nothing changed. To block them, open that job. You'll see any fee first.",
+  // Fix queue Q3-16 FTU-0472: a seller with a live listing goes to Selling from the empty Declutter chip.
+  "msg.empty.declutter.goSelling": "Go to Selling",
   "msg.notifWaitingOne": "You have 1 new notification.",
   "msg.notifWaitingN": "You have {n} new notifications.",
   "msg.seeNotifications": "See notifications",

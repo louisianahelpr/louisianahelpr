@@ -291,6 +291,12 @@ export const enMoneyPages = {
   "mny.s.giftsBought": "Gift cards you bought",
   "mny.s.giftsOne": "1 gift card",
   "mny.s.giftsN": "{n} gift cards",
+  "mny.ph.emptyTitle": "No payouts yet",
+  "mny.ph.emptyBody": "When you earn money here, from a job or something you sold, it goes to your bank and shows up on this list.",
+  "mny.ph.emptyStripe": "Stripe, the payment company we use, sends it to your bank.",
+  "mny.ph.findJob": "Find a job",
+  "mny.ph.sellDeclutter": "Sell on Declutter",
+  "mny.ph.needsHire": "You'll set up payouts once you're hired or make your first sale.",
 } as const;
 
 addEnglish(enMoneyPages);

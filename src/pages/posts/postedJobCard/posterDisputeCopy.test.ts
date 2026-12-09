@@ -68,13 +68,14 @@ const PROMISES: Array<{
 }> = [
   {
     label: "escalate to an admin",
-    matcher: /escalat/i,
+    // FTU-0392: the chip's own name, "Ask support to decide", counts as the same promise.
+    matcher: /escalat|ask support to decide/i,
     flag: (c) => c.canEscalate,
   },
   {
     label: "resolve the dispute / release the payment yourself",
-    // "Resolve & Pay" (the chip's own name) or "Resolve this and release".
-    matcher: /resolve (?:&|this)/i,
+    // "Resolve & Pay" / "Resolve this and release", or since FTU-0392 the chip's own name "Close and release".
+    matcher: /resolve (?:&|this)|close and release/i,
     flag: (c) => c.canResolve,
   },
 ];
@@ -153,9 +154,9 @@ describe("poster dispute card — copy may not promise a control it doesn't rend
       );
       expect(c.canEscalate).toBe(true);
       expect(c.canResolve).toBe(false);
-      expect(c.consequenceText).toMatch(/escalat/i);
+      expect(c.consequenceText).toMatch(/escalat|ask support to decide/i);
       // The specific lie: it must not tell a non-opener to confirm/resolve.
-      expect(c.consequenceText).not.toMatch(/resolve (?:&|this)/i);
+      expect(c.consequenceText).not.toMatch(/resolve (?:&|this)|close and release/i);
     });
 
     it("the poster filed and the helper replied — both controls survive", () => {

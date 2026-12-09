@@ -345,6 +345,13 @@ export const enPublic = {
   "pub.pp.emptyJobs": "No open jobs from {first} right now.",
   "pub.pp.emptyReviewsTitle": "Reviews",
   "pub.pp.emptyReviews": "No reviews yet. {First} is new here.",
+  "pub.pp.sellerAs": "As a seller:",
+  "pub.pp.sellerRev1": "1 review from buyers",
+  "pub.pp.sellerRevN": "{n} reviews from buyers",
+  "pub.pp.sellerNew": "new here, no reviews from buyers yet",
+  "pub.pp.bioReach": "To reach {first}, tap Hire me and send a job offer. Once it’s sent, you can message each other about the job.",
+  "pub.pp.jobsFeeNote": "Pay shown is what you’d take home, the same as on the Jobs list.",
+  "pub.pp.feesLink": "What are the fees?",
 } as const;
 
 addEnglish(enPublic);

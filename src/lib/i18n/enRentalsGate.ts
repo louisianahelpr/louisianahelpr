@@ -12,6 +12,13 @@ export const enRentalsGate = {
   "homes.soon.body": "Homes is where you'll find a house or apartment to rent from its local owner, or list your own. It opens soon. Until then, hire help in Jobs or buy and sell in Declutter.",
   "homes.soon.browseJobs": "Browse Jobs",
   "homes.soon.browseDeclutter": "Browse Declutter",
+  // Fix queue 12-03 Q3-08 (V-479, V-480): Homes Browse says what Homes is, and an empty Browse says why it is empty.
+  "homes.browse.subtitle": "Houses and apartments from local owners in Louisiana. Free to browse.",
+  "homes.empty.previewRent": "Homes isn't open to everyone yet, so no homes for rent are listed. Own a rental? You can add it now.",
+  "homes.empty.previewSale": "Homes isn't open to everyone yet, so no homes for sale are listed.",
+  "homes.empty.newRent": "New homes for rent show up here as local owners list them.",
+  "homes.empty.newSale": "New homes for sale show up here as local owners list them.",
+  "homes.empty.addProperty": "Add a property",
 } as const;
 
 addEnglish(enRentalsGate);

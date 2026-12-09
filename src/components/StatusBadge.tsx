@@ -24,17 +24,20 @@
  */
 import { cn } from "@/lib/utils";
 import { jobStatusLabel } from "@/lib/statusLabels";
+import { posterJobStatusLabel } from "@/lib/posterJobStatusLabel";
 import { jobStatusColor, jobStatusColorClasses } from "@/lib/statusColors";
 
 interface StatusBadgeProps {
   status: string;
   className?: string;
+  /** The viewer posted this job: the poster's words (FTU-0390, "Fix asked"). */
+  poster?: boolean;
 }
 
-export function StatusBadge({ status, className }: StatusBadgeProps) {
+export function StatusBadge({ status, className, poster = false }: StatusBadgeProps) {
   const { bg, text } = jobStatusColor(status);
   const colorClass = jobStatusColorClasses(status);
-  const label = jobStatusLabel(status);
+  const label = poster ? posterJobStatusLabel(status) : jobStatusLabel(status);
 
   return (
     // Inline-style for the tinted background so the exact HSL values from

@@ -309,4 +309,11 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.emptyJobs": "No hay trabajos abiertos de {first} por ahora.",
   "pub.pp.emptyReviewsTitle": "Reseñas",
   "pub.pp.emptyReviews": "Todavía no hay reseñas. {First} está empezando aquí.",
+  "pub.pp.sellerAs": "En sus ventas:",
+  "pub.pp.sellerRev1": "1 reseña de compradores",
+  "pub.pp.sellerRevN": "{n} reseñas de compradores",
+  "pub.pp.sellerNew": "todavía sin reseñas de compradores",
+  "pub.pp.bioReach": "Para comunicarse con {first}, toque Hire me y envíe una oferta de trabajo. Ya enviada, pueden escribirse sobre el trabajo.",
+  "pub.pp.jobsFeeNote": "El pago que se ve es lo que le queda, igual que en la lista de trabajos.",
+  "pub.pp.feesLink": "¿Cuáles son las tarifas?",
 };

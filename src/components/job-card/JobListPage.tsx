@@ -550,7 +550,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
           </PullToRefreshWrapper>
       </PageScaffold>
 
-      <ActivityDialogs
+      <Suspense fallback={null}><ActivityDialogs
         user={user ? { id: user.id } : null}
         editJob={actions.editJob}
         setEditJob={actions.setEditJob}
@@ -583,7 +583,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
         groupHelpersByJob={groupHelpersByJob}
         helperNames={helperNames}
         onRefresh={refresh}
-      />
+      /></Suspense>
       <ActivityOfferDialogs actions={actions} />
       {reportJobId && <JobReportDialog jobId={reportJobId} onClose={() => setReportJobId(null)} />}
     </>

@@ -98,7 +98,11 @@ function useGuaranteeAction(jobId: string) {
 
 function AskForFix({ job, userId }: { job: GuaranteeJob; userId: string }) {
   const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
+  // JOB-461: the Done card's "Not done right" lands here with #guarantee-fix: the form is already open, and in view.
+  const [open, setOpen] = useState(() => typeof window !== "undefined" && window.location.hash === "#guarantee-fix");
+  useEffect(() => {
+    if (window.location.hash === "#guarantee-fix") document.getElementById("guarantee")?.scrollIntoView({ block: "center" });
+  }, []);
   const [note, setNote] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const action = useGuaranteeAction(job.id);

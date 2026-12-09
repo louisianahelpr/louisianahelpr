@@ -265,6 +265,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
               revieweeId: doneJob.customer_id,
               // FTU-0425: "" = unknown; the prompt says "them", never "the".
               revieweeName: app?.posterName || "",
+              isHelper: true,
             });
           }
         } else {
@@ -278,6 +279,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
               revieweeId: postedJob.helper_id,
               revieweeName: helperName,
               tipped: completedJobMeta[jobId]?.tipped === true,
+              isHelper: false,
             });
           }
         }

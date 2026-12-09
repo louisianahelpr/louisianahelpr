@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { formatPriceExact } from "@/lib/format";
 import { tipChargeBreakdown, TIP_MAX_CENTS, TIP_MIN_CENTS, type TipChargeBreakdown } from "../../supabase/functions/_shared/tipFees";
 
 /** The server's breakdown for a tip entered in dollars (rounded to whole cents, as create-payment does). */
@@ -200,4 +201,15 @@ export function useTipJob(jobId: string): { title: string; shareDollars: number;
   if (!data || data.budget == null) return null;
   const crew = data.is_group_job && (data.helpers_needed ?? 0) > 1 ? data.helpers_needed! : 1;
   return { title: data.title, shareDollars: Number(data.budget) / crew, helperId: data.helper_id ?? null };
+}
+
+/**
+ * JOB-388: the line above the tip pills. It used to read "Optional. Lawn mowing · $80", and the job price sat right
+ * over the amounts like a suggested tip. Now it names the job price as the job's, and says tips are final (Q781,
+ * owner 2026-09-27: nothing refunds a tip, even a later dispute). Both tip sheets (TipDialog, CompletionPrompts) use it.
+ */
+export function tipForJobLine(tipJob: { title: string; shareDollars: number } | null): string {
+  if (!tipJob) return wordInLang("jp.tipOptionalFinal", "Tips are optional and final.");
+  const price = formatPriceExact(tipJob.shareDollars);
+  return wordInLang("jp.tipForJob", `For "${tipJob.title}" ($${price} job). Tips are optional and final.`, { title: tipJob.title, price });
 }

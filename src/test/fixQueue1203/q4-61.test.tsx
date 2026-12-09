@@ -6,7 +6,7 @@
  * Backend proofs (real Postgres, each migration applied 3x; red on the definition before it and on each planted defect):
  *   JOB-541 JOB-542 JOB-606 src/test/pglite/q461MessageAlerts.pglite.mjs
  *   JOB-609                 src/test/pglite/q461TextsFollowReminderSwitches.pglite.mjs
- *   JOB-610                 src/test/pglite/q461RunningLate.pglite.mjs
+ *   JOB-610                 src/test/pglite/q461RunningLate.pglite.mjs, src/test/pglite/q461RunningLateTime.pglite.mjs
  *   JOB-608                 src/test/pglite/q461PushDevices.pglite.mjs
  *   JOB-611                 src/test/pglite/q461TestPush.pglite.mjs (+ src/test/fixQueue1203/q4-61.edge.test.ts)
  *
@@ -24,7 +24,9 @@
  * @mutate src/components/notificationPanel/arrivalCategory.ts |   if (reminder && reminder.always_on === true) return true; |
  * @mutate src/components/notificationPanel/arrivalCategory.ts |   if (reminder && reminder.pref_column) return prefs[reminder.pref_column] === true; |
  * @mutate src/components/notificationPanel/arrivalCategory.ts |   if (n.type === "info" && n.title === "Test from Helpr") return true; |
- * @mutate src/components/job-card/RunningLateSheet.tsx | an alert right away with your new arrival time. | a message right away.
+ * @mutate src/components/job-card/RunningLateSheet.tsx | an alert right away saying you're about {minutes} minutes late. | an alert right away with your new arrival time.
+ * @mutate supabase/migrations/20261209231600_q4_61_running_late_counts_from_the_start.sql | GREATEST(now(), v_start) + make_interval | now() + make_interval
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} is running about {n} min late on "{q}".', '{name} va unos {n} min tarde a "{q}".'],\n |
  * @mutate src/lib/nativePush.ts |       if (isNativePlatform && !currentDeviceToken) return; |
  * @mutate src/lib/authSignOut.ts |     if (userId && push && options.scope === "global") await push.revokePushDevices("none");\n |
  * @mutate supabase/migrations/20261209214121_q4_61_test_push_checks_the_device.sql |   ELSIF NEW.type = 'info' AND NEW.title = 'Test from Helpr' THEN |   ELSIF false THEN
@@ -182,9 +184,16 @@ describe("JOB-610: Running late reaches the poster", () => {
     expect(h.rpc).toHaveBeenCalledWith("helper_running_late", { p_job_id: "j1", p_minutes: 20 });
     expect(h.inserts).toHaveLength(0);
     expect(toast).toHaveBeenCalledWith("Sent to Lexi.");
-    // The sheet line says what the poster now gets: helper_running_late's notice carries the arrival time.
-    expect(code("src/components/job-card/RunningLateSheet.tsx")).toContain('`${first || "They"} get${first ? "s" : ""} an alert right away with your new arrival time.`');
-    expect(newest("helper_running_late").body).toContain("'\". They expect to arrive around ' || v_at || '.'");
+    // JOB-610 review: the sheet promises only what every notice says (how late). A job with no start time gets no
+    // arrival time, so "your new arrival time" would be a promise the alert cannot always keep.
+    expect(screen.getByText("Lexi gets an alert right away saying you're about 20 minutes late.")).toBeTruthy();
+    expect(screen.queryByText(/new arrival time/)).toBeNull();
+    // The arrival time counts from the start time (or from now, once the start passed), never from the tap alone.
+    const fn = newest("helper_running_late");
+    expect(fn.file).toBe(migration("_q4_61_running_late_counts_from_the_start.sql"));
+    expect(fn.body).toContain("v_start := (v_job.date_needed + v_job.start_time) AT TIME ZONE 'America/Chicago';");
+    expect(fn.body).toContain("GREATEST(now(), v_start) + make_interval(mins => p_minutes)");
+    expect(fn.body).toMatch(/IF v_job\.start_time IS NOT NULL THEN[\s\S]*' They expect to arrive around '/);
     expect(vi.mocked(toast).mock.calls.flat().join(" ")).not.toMatch(/knows/);
   });
 
@@ -193,6 +202,8 @@ describe("JOB-610: Running late reaches the poster", () => {
     expect(noticeInSpanish("Running late")).toBe("Va tarde");
     expect(noticeInSpanish('Yusef B. is running about 20 min late on "Mow the yard". They expect to arrive around 9:38 AM.'))
       .toBe('Yusef B. va unos 20 min tarde a "Mow the yard". Espera llegar como a las 9:38 AM.');
+    // No start time: no arrival time, in both languages.
+    expect(noticeInSpanish('Yusef B. is running about 30 min late on "Wash the car".')).toBe('Yusef B. va unos 30 min tarde a "Wash the car".');
     const { enNotifPrefs } = await import("@/lib/i18n/enNotifPrefs");
     const { esNotifPrefs } = await import("@/lib/i18n/esNotifPrefs");
     expect(enNotifPrefs["np.jr.l.running_late"]).toBe("Running late");

@@ -22050,6 +22050,10 @@ export type Database = {
         Args: { p_job_id: string; p_lat?: number; p_lng?: number }
         Returns: string
       }
+      helper_running_late: {
+        Args: { p_job_id: string; p_minutes: number }
+        Returns: undefined
+      }
       helpr_booking_clashes: {
         Args: { p_helper_id: string }
         Returns: {
@@ -23629,6 +23633,10 @@ export type Database = {
       revoke_gift_card_for_refund: {
         Args: { p_payment_intent_id: string; p_reason?: string }
         Returns: Json
+      }
+      revoke_push_devices: {
+        Args: { p_keep_endpoint?: string; p_keep_token?: string }
+        Returns: number
       }
       rpc_add_dispute_evidence: {
         Args: { _dispute_id: string; _evidence_urls: string[] }

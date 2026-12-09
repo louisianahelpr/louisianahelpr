@@ -262,4 +262,10 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.s.giftsBought": "Tarjetas de regalo que compró",
   "mny.s.giftsOne": "1 tarjeta de regalo",
   "mny.s.giftsN": "{n} tarjetas de regalo",
+  "mny.ph.emptyTitle": "Todavía no hay pagos",
+  "mny.ph.emptyBody": "Cuando gane dinero aquí, por un trabajo o algo que vendió, va a su banco y aparece en esta lista.",
+  "mny.ph.emptyStripe": "Stripe, la compañía de pagos que usamos, lo envía a su banco.",
+  "mny.ph.findJob": "Buscar un trabajo",
+  "mny.ph.sellDeclutter": "Vender en Declutter",
+  "mny.ph.needsHire": "Configurará sus pagos cuando lo contraten o haga su primera venta.",
 };

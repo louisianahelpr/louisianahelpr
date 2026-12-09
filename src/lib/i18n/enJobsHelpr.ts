@@ -275,6 +275,8 @@ export const enJobsHelpr = {
   "jh.a.loadFailedTitle": "We couldn't load your hours.",
   "jh.a.loadFailedBody": "Your saved schedule is still safe. We just couldn't read it right now.",
   "jh.a.partialSave": "Only part of your week was saved. Please try again.",
+  "jh.r.findJob": "Find a job near you",
+  "jh.a.saveHint": "Tap Save availability to keep your weekly hours. Available right now and Show me in Helprs near you save as soon as you flip them.",
 } as const;
 
 addEnglish(enJobsHelpr);

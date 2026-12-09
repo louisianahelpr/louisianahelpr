@@ -782,7 +782,7 @@ export const es: Record<MsgKey, string> = {
   "settings.shops": "Tiendas",
   "settings.homes": "Casas",
   "settings.jobsBlurb": "Contrate ayuda o encuentre trabajo",
-  "settings.declutterBlurb": "Venda o encuentre una oferta",
+  "settings.declutterBlurb": "Compre y venda cosas usadas con sus vecinos",
   "settings.shopsBlurb": "Compre local o abra una tienda",
   "settings.homesBlurb": "Encuentre un lugar o publique uno",
   "settings.comingSoon": "Muy pronto",

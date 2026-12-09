@@ -273,6 +273,8 @@ export const enShopOrders = {
   "sho.withdraw.saving": "Saving…",
   "sho.withdraw.notNow": "Not now",
   "sho.withdraw.doneToast": "Done. Your report is taken back.",
+  // SHO-255 review: the shop's card on a handed-over order has no "Tell us your side" button, so no invitation.
+  "sho.side.bodyWait": "Your money waits until Louisiana Helpr decides.",
 } as const;
 
 addEnglish(enShopOrders);

@@ -15,6 +15,10 @@
  *            Louisiana Helpr reads it; shops_add_problem_side) and the buyer can take their own report back ("I got
  *            it after all": shops_withdraw_problem runs their own "I got it"). The admin card shows the shop's side.
  *            20261209061500; behaviour: src/test/pglite/shopsProblemSideWithdraw.pglite.mjs. Support stays linked.
+ *            Review: a download's card (ShopOrderCard -> DigitalOrderCard -> ShopDigitalOrder) shows the same two pieces,
+ *            drawn through the card the app renders; a handed-over shop card with no button carries no invitation; and
+ *            Download My Data never hands the buyer the shop's side (20261209061600; behaviour:
+ *            src/test/pglite/exportShopProblemSide.pglite.mjs).
  *
  * @mutate src/components/shops/ShopHandoverActions.tsx |   const porch = order.handover_mode === "porch" && order.fulfillment === "pickup"; |   const porch = order.handover_mode === "porch";
  * @mutate src/components/shops/ShopHandoverActions.tsx |     if (h?.problem_at && !h.confirmed_at) return | if (h?.problem_at) return
@@ -22,6 +26,9 @@
  * @mutate src/components/shops/ShopProblemSides.tsx | <Link to="/support" | <Link to="/help"
  * @mutate src/components/shops/ShopProblemSides.tsx |       {canAnswer && ( |       {false && (
  * @mutate src/components/shops/ShopProblemSides.tsx |       {theirs && ( |       {false && (
+ * @mutate src/components/shops/ShopProblemSides.tsx | : canAnswer ? tr("sho.side.body") : tr("sho.side.bodyWait")} | : tr("sho.side.body")}
+ * @mutate src/components/shops/ShopDigitalOrder.tsx |       {reported && order.seller_id && <ShopProblemSide | {false && order.seller_id && <ShopProblemSide
+ * @mutate src/components/shops/ShopDigitalOrder.tsx |           <BuyerProblemNotice order={order} h={handover.data ?? null} onChanged={refresh} /> |
  * @mutate src/lib/shops/handover.ts |   return !note.startsWith("Nobody has said anything about this handover for 60 days") |   return true
  * @mutate src/components/admin/AdminShopsOrders.tsx |         {p.shop_side_at && ( |         {false && (
  * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |   PERFORM public.shops_confirm_pickup(o.id); |   NULL;
@@ -70,6 +77,8 @@ const handover = vi.hoisted(() => ({
   withdrawProblem: vi.fn(async () => undefined),
 }));
 vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/handover")>()), ...handover }));
+const dl = vi.hoisted(() => ({ fetchOrderDigitalFiles: vi.fn(async () => [{ file_id: "f1", file_name: "pattern.pdf", byte_size: 2048 }]) }));
+vi.mock("@/lib/shops/digitalFiles", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/digitalFiles")>()), ...dl }));
 const TALK = "11111111-1111-4111-8111-111111111111";
 const talkView = vi.hoisted(() => ({ current: null as null | Record<string, unknown> }));
 const talk = vi.hoisted(() => ({ block: vi.fn(async () => undefined) }));
@@ -84,6 +93,7 @@ vi.mock("@/lib/shops/talk", () => ({
 }));
 
 import { ShopHandoverActions } from "@/components/shops/ShopHandoverActions";
+import { ShopOrderCard } from "@/components/shops/ShopOrderCard";
 import { orderStatusLabel } from "@/lib/shops/orders";
 import { ShopTalkFromLink } from "@/components/shops/ShopTalk";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
@@ -112,6 +122,20 @@ function show(o: ShopOrder, side: "buyer" | "shop", payout?: ShopPayout | null) 
         <Routes>
           <Route path="/support" element={<p data-testid="support-page">Support</p>} />
           <Route path="*" element={<ShopHandoverActions order={o} side={side} userId="u2" payout={payout} />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+/** SHO-255 review: the card the app renders (a download goes ShopOrderCard -> DigitalOrderCard -> ShopDigitalOrder). */
+function showCard(o: ShopOrder, side: "buyer" | "shop") {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={["/shops/dashboard"]}>
+        <Routes>
+          <Route path="*" element={<ul><ShopOrderCard order={o} side={side} heading="Quilt pattern"><ShopHandoverActions order={o} side={side} userId="u2" /></ShopOrderCard></ul>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -333,8 +357,12 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
   it("SHO-255 a handed-over order still waiting on the report holds the shop's card, with no side to send", async () => {
     handover.fetchHandovers.mockImplementation(async () => new Map([["o1", problem]]));
     show(order({ status: "handed_over" }), "shop");
-    expect((await screen.findByTestId("shop-handover-problem")).textContent).toContain("The buyer reported a problem");
+    const card = await screen.findByTestId("shop-handover-problem");
+    expect(card.textContent).toContain("The buyer reported a problem");
     expect(screen.queryByTestId("shop-problem-side-open")).toBeNull();
+    // Review: no "Tell us your side" invitation without the button to do it.
+    expect(card.textContent).toContain("Your money waits until Louisiana Helpr decides.");
+    expect(card.textContent).not.toContain("Tell us your side");
     expect(screen.getByRole("link", { name: SUPPORT }).getAttribute("href")).toBe("/support");
   });
 
@@ -353,14 +381,47 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
     expect(toast.success).toHaveBeenCalledWith("Done. Your report is taken back.");
   });
 
-  it("SHO-255 a service reads 'It's done after all'; a download 'Take back my report'", async () => {
+  it("SHO-255 a service reads 'It's done after all'", async () => {
     handover.fetchHandovers.mockImplementation(async () => new Map([["o1", problem]]));
-    const svc = show(order({ handover_mode: "in_person", shop_order_lines: [{ id: "l1", item_id: "i1", title: "Lawn", kind: "service", unit_cents: 2400, quantity: 1, line_cents: 2400 }] } as Partial<ShopOrder>), "buyer");
+    show(order({ handover_mode: "in_person", shop_order_lines: [{ id: "l1", item_id: "i1", title: "Lawn", kind: "service", unit_cents: 2400, quantity: 1, line_cents: 2400 }] } as Partial<ShopOrder>), "buyer");
     expect(await screen.findByRole("button", { name: "It's done after all" })).toBeTruthy();
-    svc.unmount();
-    show(order({ handover_mode: "in_person", is_digital: true }), "buyer");
-    fireEvent.click(await screen.findByRole("button", { name: "Take back my report" }));
+  });
+
+  // Review: a download's card is DigitalOrderCard, which drops ShopHandoverActions, so the pieces live in
+  // ShopDigitalOrder. Drawn through ShopOrderCard, as My orders and the shop dashboard do.
+  const download = () => order({ handover_mode: "in_person", is_digital: true, captured_at: new Date(Date.now() - 2 * 3_600_000).toISOString() } as Partial<ShopOrder>);
+
+  it("SHO-255 a download the buyer reported: one notice and 'Take back my report' on the card the app renders", async () => {
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", problem]]));
+    showCard(download(), "buyer");
+    const notices = await screen.findAllByTestId("shop-handover-problem");
+    expect(notices).toHaveLength(1);
+    expect(notices[0].textContent).toContain("You reported a problem");
+    expect(screen.queryByRole("button", { name: "Report a problem with the file" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Take back my report" }));
     expect(screen.getByRole("dialog", { name: "Take back your report?" }).textContent).toContain("The shop gets paid and the sale is final.");
+    fireEvent.click(screen.getByRole("button", { name: "confirm Take it back" }));
+    await waitFor(() => expect(handover.withdrawProblem).toHaveBeenCalledWith("o1"));
+  });
+
+  it("SHO-255 a download the buyer reported: the shop can tell its side on the card the app renders", async () => {
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", problem]]));
+    showCard(download(), "shop");
+    const notices = await screen.findAllByTestId("shop-handover-problem");
+    expect(notices).toHaveLength(1);
+    expect(notices[0].textContent).toContain("The buyer reported a problem");
+    expect(screen.getByTestId("shop-digital-order-shop").textContent).not.toMatch(/72 hours after the sale/);
+    fireEvent.click(screen.getByRole("button", { name: "Tell us your side" }));
+    fireEvent.change(screen.getByLabelText("What happened?"), { target: { value: "The file opens fine in Acrobat." } });
+    fireEvent.click(screen.getByRole("button", { name: "confirm Send" }));
+    await waitFor(() => expect(handover.addProblemSide).toHaveBeenCalledWith("o1", "The file opens fine in Acrobat.", null));
+  });
+
+  it("SHO-255 a download with no report shows neither piece", async () => {
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", { ...problem, problem_at: null }]]));
+    showCard(download(), "buyer");
+    expect(await screen.findByRole("button", { name: "Report a problem with the file" })).toBeTruthy();
+    expect(screen.queryByTestId("shop-handover-problem")).toBeNull();
   });
 
   it("SHO-255 a Spanish shop and buyer read both in Spanish", async () => {

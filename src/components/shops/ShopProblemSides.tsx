@@ -51,7 +51,7 @@ export function ShopProblemSide({ order, h, userId, canAnswer, onChanged }: {
   return (
     <div className="space-y-2" data-testid="shop-handover-problem">
       <ShopsNotice tone="warn" title={problemIsBuyers(h) ? tr("sho.side.titleBuyer") : tr("sho.side.titleHelpr")}>
-        <p>{sent ? tr("sho.side.sent") : tr("sho.side.body")}</p>
+        <p>{sent ? tr("sho.side.sent") : canAnswer ? tr("sho.side.body") : tr("sho.side.bodyWait")}</p>
       </ShopsNotice>
       {canAnswer && (
         <Button type="button" size="sm" variant={sent ? "outline" : "default"} className={sent ? undefined : "btn-grad-primary"}

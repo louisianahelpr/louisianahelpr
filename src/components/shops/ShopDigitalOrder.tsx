@@ -3,6 +3,8 @@
  * Buyer: one Download button per file (a fresh 10-minute link per tap, from shop-digital), for as long as the account
  * exists; and, in the 72 hours after buying, "Report a problem with the file" (broken or not as described only).
  * Shop: what it gets and when (72 hours after the sale unless the buyer reports a problem).
+ * SHO-255 review: once the buyer reported a problem with the file, the shop can tell its side (ShopProblemSide) and the
+ * buyer can take the report back (BuyerProblemNotice), as on every other Shops order. One notice per side.
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,8 +27,7 @@ import {
 } from "@/lib/shops/digitalFiles";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchHandovers } from "@/lib/shops/handover";
-import { formatShortDate } from "@/lib/format";
-import { useLanguage } from "@/lib/i18n/language";
+import { BuyerProblemNotice, ShopProblemSide } from "@/components/shops/ShopProblemSides";
 import "@/lib/i18n/enShopOrders";
 
 export default function ShopDigitalOrder({ order, side }: { order: ShopOrder; side: "buyer" | "shop" }) {
@@ -54,21 +55,33 @@ function useDigitalHandover(order: ShopOrder) {
   });
 }
 
+/** SHO-255 review: refresh the queries that draw a download's card (its handover row and the side's order list). */
+function useRefreshDigital(order: ShopOrder, side: "buyer" | "shop") {
+  const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: ["shops", "handover", order.id] });
+    void qc.invalidateQueries({ queryKey: ["shops", side === "shop" ? "shop-orders" : "my-orders"] });
+  };
+}
+
 function ShopSide({ order }: { order: ShopOrder }) {
-  const { t } = useLanguage();
   const handover = useDigitalHandover(order);
-  const reported = order.status === "accepted" && !!handover.data?.problem_at;
+  const refresh = useRefreshDigital(order, "shop");
+  const h = handover.data ?? null;
+  const reported = order.status === "accepted" && !!h?.problem_at;
   return (
-    <p className="text-ds-11 text-muted-foreground" data-testid="shop-digital-order-shop">
-      Digital download. Your price: {formatCents(order.items_cents)}
-      {reported ? `. ${t("sho.dl.reportedShop")}`
-        : order.status === "accepted" ? ", 72 hours after the sale unless the buyer reports a problem with the file." : "."}
-    </p>
+    <div className="space-y-2">
+      <p className="text-ds-11 text-muted-foreground" data-testid="shop-digital-order-shop">
+        Digital download. Your price: {formatCents(order.items_cents)}
+        {reported ? "." : order.status === "accepted" ? ", 72 hours after the sale unless the buyer reports a problem with the file." : "."}
+      </p>
+      {/* The shop viewing its own order is its seller, so the side's photo goes under the seller's own folder. */}
+      {reported && order.seller_id && <ShopProblemSide order={order} h={h} userId={order.seller_id} canAnswer onChanged={refresh} />}
+    </div>
   );
 }
 
 function BuyerFiles({ order }: { order: ShopOrder }) {
-  const qc = useQueryClient();
   const files = useQuery({ queryKey: ["shops", "order-digital-files", order.id], queryFn: () => fetchOrderDigitalFiles(order.id) });
   const open = useMutation({
     // A fresh link each tap (SHO-352): the same tab saves it on the web, the in-app browser sheet opens it in the app.
@@ -79,14 +92,10 @@ function BuyerFiles({ order }: { order: ShopOrder }) {
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState<"broken" | "not_as_described">("broken");
   const [note, setNote] = useState("");
-  const { t } = useLanguage();
   const handover = useDigitalHandover(order);
   const reportedAt = handover.data?.problem_at ?? null;
   // SHO-354: refresh the queries that draw this card (My orders and its handover row), so the link goes away.
-  const refresh = () => {
-    void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
-    void qc.invalidateQueries({ queryKey: ["shops", "handover", order.id] });
-  };
+  const refresh = useRefreshDigital(order, "buyer");
   const report = useMutation({
     mutationFn: () => reportDigitalProblem(order.id, reason, note),
     onSuccess: () => {
@@ -127,9 +136,9 @@ function BuyerFiles({ order }: { order: ShopOrder }) {
         ))}
       </ul>
       {order.status === "accepted" && reportedAt && (
-        <p className="text-ds-11 font-semibold" data-testid="shop-digital-reported">
-          {t("sho.dl.reportedBuyer", { date: formatShortDate(reportedAt) })}
-        </p>
+        <div data-testid="shop-digital-reported">
+          <BuyerProblemNotice order={order} h={handover.data ?? null} onChanged={refresh} />
+        </div>
       )}
       {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !handover.isLoading && (
         <InlineTextButton onClick={() => setReporting(true)}>Report a problem with the file</InlineTextButton>

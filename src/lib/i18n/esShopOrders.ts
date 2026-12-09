@@ -262,4 +262,5 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.withdraw.saving": "Guardando…",
   "sho.withdraw.notNow": "Ahora no",
   "sho.withdraw.doneToast": "Listo. Su reporte quedó retirado.",
+  "sho.side.bodyWait": "Su dinero espera hasta que Louisiana Helpr decida.",
 };

@@ -666,6 +666,8 @@ export const enDeclSell = {
   "ddv.q411.stars": "{rating} stars, {n} reviews",
   "ddv.q411.starsOne": "{rating} stars, 1 review",
   "dsl.exactSpot.whoSees": "We need the exact spot, because pickups are checked there. If you're at this address now, use your location. It only marks the spot on our map. Only your buyer sees the address you typed.",
+  // DEC-177 (fix queue 1203, Q4-18): the folded day-and-time picker's close button (porch "Out until a time").
+  "dho.foldedCancel": "Cancel",
 } as const;
 
 addEnglish(enDeclSell);

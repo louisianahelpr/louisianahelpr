@@ -18,6 +18,7 @@ import { CATEGORIES } from "@/lib/declutter/categoryIcons";
 import { CONDITION_LABEL, SIZE_LABEL } from "@/components/declutter/declutterUi";
 import { formatPrice } from "@/lib/declutter/distance";
 import { posterFirstName } from "@/lib/deletedPerson";
+import { getCity } from "@/lib/locationUtils";
 import { requestAiDraftFromPhotos, type DeliverySize } from "@/lib/declutter/api";
 import { AiPriceLine, SellAiDraftPanel, useSellAiDraft, withCoverFile, type AiFields } from "@/components/declutter/SellAiDraft";
 import {
@@ -45,9 +46,11 @@ const dollars = (s: string) => Math.round(Number(s.replace(/[^0-9.]/g, "")) * 10
 const cents = (n: number) => (n % 100 === 0 ? String(n / 100) : (n / 100).toFixed(2));
 type Err = Error & { userMessage?: string };
 
-/** The Helpr's add form, and the edit form of an unsent draft (`editing`): the area is kept as first written. */
-function ListingForm({ jobId, helprId, seller, editing, onDone, onFailed }: {
-  jobId: string; helprId: string; seller: string; editing?: HelprJobListing; onDone: () => void; onFailed: () => void;
+/** The Helpr's add form, and the edit form of an unsent draft (`editing`): the area is kept as first written.
+ *  FTU-0549: a new listing's area starts as the job's own town (`town`, the job's location), so it isn't asked again;
+ *  the Helpr can still change it. */
+function ListingForm({ jobId, helprId, seller, town, editing, onDone, onFailed }: {
+  jobId: string; helprId: string; seller: string; town?: string | null; editing?: HelprJobListing; onDone: () => void; onFailed: () => void;
 }) {
   const [title, setTitle] = useState(editing?.title ?? "");
   const [description, setDescription] = useState(editing?.description ?? "");
@@ -57,7 +60,7 @@ function ListingForm({ jobId, helprId, seller, editing, onDone, onFailed }: {
     editing && editing.delivery_size in SIZE_LABEL ? (editing.delivery_size as keyof typeof SIZE_LABEL) : "small");
   const [price, setPrice] = useState(editing ? cents(editing.price_cents) : "");
   const [lowest, setLowest] = useState(editing && editing.floor_price_cents !== editing.price_cents ? cents(editing.floor_price_cents) : "");
-  const [area, setArea] = useState("");
+  const [area, setArea] = useState(() => (editing ? "" : getCity(town ?? "")));
   const [photos, setPhotos] = useState<File[]>([]);
   // DEC-529: a save that failed part way keeps the listing it made and the photos already up, so Save again finishes
   // that listing (update + the photos not yet attached) and never makes a second draft.
@@ -186,11 +189,11 @@ function ListingForm({ jobId, helprId, seller, editing, onDone, onFailed }: {
 
 export type PanelProps = {
   jobId: string;
-  job: { category?: string | null; helper_completed_at?: string | null };
+  job: { category?: string | null; helper_completed_at?: string | null; location?: string | null };
   posterName?: string | null;
 };
 
-export default function ListForSellerPanelOpen({ jobId, posterName }: PanelProps) {
+export default function ListForSellerPanelOpen({ jobId, job, posterName }: PanelProps) {
   const { user } = useCurrentUser();
   const qc = useQueryClient();
   const [adding, setAdding] = useState(false);
@@ -227,7 +230,7 @@ export default function ListForSellerPanelOpen({ jobId, posterName }: PanelProps
       {/* The two actions come first, above the list, so on a phone they are on screen without scrolling past every
           listing (b55's 375 check: below the fold, under the bottom bar). */}
       {adding || editing
-        ? <ListingForm key={editing?.item_id ?? "new"} jobId={jobId} helprId={user.id} seller={seller} editing={editing} onDone={close} onFailed={refresh} />
+        ? <ListingForm key={editing?.item_id ?? "new"} jobId={jobId} helprId={user.id} seller={seller} town={job.location} editing={editing} onDone={close} onFailed={refresh} />
         : (
           <div className="space-y-2" data-list-for-seller-actions="">
             {drafts > 0 && (
@@ -255,7 +258,9 @@ export default function ListForSellerPanelOpen({ jobId, posterName }: PanelProps
                 <>
                   <Button variant="ghost" className="px-2" aria-label={t("lfs.editAria", { title: r.title })} disabled={adding || !!editing}
                     onClick={() => setEditingId(r.item_id)}>{t("lfs.edit")}</Button>
-                  <Button variant="ghost" className="px-2" aria-label={t("lfs.deleteAria", { title: r.title })} disabled={remove.isPending}
+                  {/* DEC-529: no Delete while a form is open (as Edit): a failed Save keeps its half-made draft in this
+                      list, and deleting it there would leave Save again updating a listing that is gone. */}
+                  <Button variant="ghost" className="px-2" aria-label={t("lfs.deleteAria", { title: r.title })} disabled={remove.isPending || adding || !!editing}
                     onClick={() => setAsking(r)}>{t("lfs.delete")}</Button>
                 </>
               )}

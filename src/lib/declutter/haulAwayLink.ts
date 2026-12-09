@@ -32,9 +32,14 @@ export function finishBookingIds(row: HaulAwayRow, rows: readonly HaulAwayRow[] 
   return ids.includes(row.item_id) ? ids : [row.item_id, ...ids];
 }
 
-/** DEC-541: the first unpaid row on its job carries Finish booking / Put back; the others say they're part of it. */
-export function haulJobLead(row: HaulAwayRow, rows: readonly HaulAwayRow[] = []): { lead: boolean; n: number } {
+/**
+ * DEC-541: the first unpaid row on its job carries Finish booking / Put back; the others say they're part of it.
+ * `shown` (the item ids on screen, e.g. a Selling search's matches) picks the lead from the rows the seller can see,
+ * so a search that hides the job's first item never leaves the job without its buttons. `n` counts the whole job.
+ */
+export function haulJobLead(row: HaulAwayRow, rows: readonly HaulAwayRow[] = [], shown?: ReadonlySet<string>): { lead: boolean; n: number } {
   if (!row.job_id) return { lead: true, n: 1 };
   const same = rows.filter((r) => r.job_id === row.job_id && r.state === "unpaid");
-  return { lead: same.length === 0 || same[0].item_id === row.item_id, n: Math.max(same.length, 1) };
+  const first = same.find((r) => !shown || shown.has(r.item_id));
+  return { lead: !first || first.item_id === row.item_id, n: Math.max(same.length, 1) };
 }

@@ -25,14 +25,16 @@ import { getLang, t, useLanguage } from "@/lib/i18n/language";
 export default function YourMovingSaleCard({ userId }: { userId: string }) {
   useLanguage();
   const qc = useQueryClient();
-  // The same reads (and keys) as Sell a bunch's moving sale, so the two never disagree.
+  // The date read shares Sell a bunch's key. The sale read shares the other fetchSellerMovingSale readers' key
+  // (MovingSaleBanner, SellingNowRow, PublicProfileMovingSale): ["declutter","my-moving-sale"] holds
+  // fetchMyMovingSale's {saleName, startsOn} (DeclutterMovingSaleDetails), a different shape (FTU-1200).
   const myDate = useQuery({ queryKey: ["declutter", "my-move-date", userId], queryFn: fetchMyMoveOutDate });
   const date = myDate.data ?? null;
-  const sale = useQuery({ queryKey: ["declutter", "my-moving-sale", userId], queryFn: () => fetchSellerMovingSale(userId), enabled: !!date });
+  const sale = useQuery({ queryKey: ["declutter", "moving-sale", userId], queryFn: () => fetchSellerMovingSale(userId), enabled: !!date });
   const [askEnd, setAskEnd] = useState(false);
   const [ending, setEnding] = useState(false);
   if (!date) return null;
-  const n = sale.data?.items.length ?? 0;
+  const n = sale.data?.items?.length ?? 0;
   const items = n === 0 ? null : n === 1 && !sale.data?.more ? t("lp.mv.items1") : t("lp.mv.itemsN", { n: sale.data?.more ? `${n}+` : n });
   const line = [sale.data?.saleName?.trim() || t("lp.mv.defaultName"), t("lp.mv.endsOn", { date: formatMoveDate(date, getLang() === "es") }), items]
     .filter(Boolean).join(" · ");

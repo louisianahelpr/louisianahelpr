@@ -191,8 +191,9 @@ describe("JOB-181: an offer clock that runs to the start never promises a reopen
     const body = blankSqlComments(effectiveDefs("supabase/migrations").get("expire_unanswered_offers")?.stmt ?? "");
     expect(body).toMatch(/CASE WHEN v_cap_ended\s+THEN '" when the job started, so the offer closed\. No strike\.'/);
     expect(body).not.toMatch(/when the job started, so it went back to everyone/);
-    expect(noticeInSpanish('The deadline passed on "Rake" when the job started, so the offer closed. No strike.'))
-      .toBe('El plazo de "Rake" pasó cuando empezó el trabajo, así que la oferta se cerró. Sin falta.');
+    const es = noticeInSpanish('The deadline passed on "Rake" when the job started, so the offer closed. No strike.');
+    expect(es).toBe('El plazo de "Rake" pasó cuando empezó el trabajo, así que la oferta se cerró. No cuenta como falta.');
+    expect(es).not.toMatch(/sin falta/i);
   });
 });
 

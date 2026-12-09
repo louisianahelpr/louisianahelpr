@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
-import { endSentence } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { confirmConsequential } from "@/lib/toastPolicy";
@@ -24,6 +22,9 @@ import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { requireBiometric } from "@/lib/biometricGate";
 import { ProblemDecisionConfirm, type ProblemDecision } from "./DeclutterProblemConfirm";
+import { ProblemPeople } from "./DeclutterProblemPeople";
+import { SignedProblemPhoto } from "./SignedProblemPhoto";
+import { RefundRequestBlock, safetyFirst } from "./DeclutterProblemRefundRequest";
 
 /**
  * Declutter problems waiting for an admin (spec rows 15, 67, 96; B54):
@@ -79,9 +80,8 @@ function ProblemDetail({ d }: { d: AdminProblemDetail }) {
           {d.total_cents != null && (
             <p className="text-ds-13">Paid {formatPrice(d.total_cents)}{money ? <span className="text-muted-foreground"> ({money})</span> : null}</p>
           )}
-          <p className="text-ds-13 text-muted-foreground">
-            Buyer: {endSentence(d.buyer_name ?? ADMIN_DELETED_ACCOUNT_LABEL)} Seller: {endSentence(d.seller_name ?? ADMIN_DELETED_ACCOUNT_LABEL)}
-          </p>
+          {/* DEC-577: each name opens the profile, with that side's strikes and a message button. */}
+          <ProblemPeople d={d} />
         </div>
       </div>
       {d.confirmed_at ? (
@@ -118,16 +118,19 @@ function systemHeading(note: string): string {
   return isCheckProblem({ reporter_side: "system", note }) ? "Failed its check after it sold · sent by an admin" : "Held 60 days · nobody has said anything";
 }
 
-/** D2-3: a buyer's or seller's problem photo (the private declutter-handover bucket, a signed link). */
+/**
+ * D2-3: a buyer's or seller's problem photo (the private declutter-handover bucket, a signed link). DEC-582: it shows a
+ * placeholder while loading, says when it couldn't load (with Try again), and opens in the photo viewer.
+ */
 function SidePhoto({ path, alt }: { path: string; alt: string }) {
-  const url = useQuery({ queryKey: ["declutter", "problem-photo", path], queryFn: () => handoverPhotoUrl(path), staleTime: 5 * 60_000 });
-  if (!url.data) return null;
-  return <img loading="lazy" src={url.data} alt={alt} className="h-32 w-32 rounded-lg object-cover" />;
+  return <SignedProblemPhoto queryKey={["declutter", "problem-photo", path]} sign={() => handoverPhotoUrl(path)} alt={alt} />;
 }
 
 function ProblemItem({ row }: { row: ProblemRow }) {
   const qc = useQueryClient();
-  const [fault, setFault] = useState<"seller" | "buyer" | "none" | "helpr">("none");
+  // DEC-581: no fault is picked to start with. "Nobody's" used to be preselected, so a forgotten choice kept the card fee
+  // from a buyer the seller let down. Every decision that uses the fault waits until one is picked.
+  const [fault, setFault] = useState<"" | "seller" | "buyer" | "none" | "helpr">("");
   const [strike, setStrike] = useState(false);
   const [note, setNote] = useState("");
   const [falseReport, setFalseReport] = useState(false);
@@ -146,6 +149,8 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   // LEAD-ADMIN-HELPR-FAULT (owner rule 10-30 "Helpr's fault, Helpr bears it"): on a Helpr delivery the Helpr can be at
   // fault, which is a full refund only (the server refuses the rest: helpr_fault_not_possible).
   const helprFault = fault === "helpr" && !falseOn;
+  const faultPicked = falseOn || fault !== "";
+  const sentFault = falseOn ? (reporter as "buyer" | "seller") : fault === "" ? "none" : fault;
   // B42 (BUY-36 screen check): the two Helpr decisions fit different moments, and the server refuses each outside its
   // own: "The Helpr's" fault while the Helpr has the job but never picked it up (helpr_fault_not_possible), the
   // can't-finish decision only once the Helpr has it (not_a_delivery_in_transit). The order's steps (the same read
@@ -157,7 +162,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   const helprHasIt = helprDelivery && (steps ? !!steps.helpr_picked_up_at && !steps.helpr_delivered_at : true);
   const decide = useMutation({
     mutationFn: (decision: "refund_buyer" | "pay_seller" | "refund_part") => {
-      const args = [row.id, decision, falseOn ? (reporter as "buyer" | "seller") : fault, falseOn ? false : strike, note.trim() || null, falseOn] as const;
+      const args = [row.id, decision, sentFault, falseOn ? false : strike, note.trim() || null, falseOn] as const;
       return decision === "refund_part" ? adminDecideProblem(...args, partCents) : adminDecideProblem(...args);
     },
     onSuccess: (_r, decision) => {
@@ -204,35 +209,52 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   };
   // "Damaged in delivery" is for an order a Helpr carries; audit2 SH2-4 saw it offered on a seller delivery.
   // Without the detail (server not updated) it stays offered, as before.
-  const deliveryReason = (row.reason === "damaged" || row.reason === "not_received") && row.detail?.helpr_delivery !== false;
+  // DEC-580: the server decides damage only once the Helpr picked it up and while the order is still 'paid'
+  // (_delivery_damage), so the button shows only then.
+  const damagedOrMissing = row.reason === "damaged" || row.reason === "not_received";
+  const deliveryReason = damagedOrMissing && helprDelivery && !!steps?.helpr_picked_up_at && row.detail?.order_status === "paid";
+  // DEC-580: a plain refund is refused once the Helpr picked up a damaged or missing item (picked up or delivered), and
+  // on a delivery the Helpr said they can't finish (declutter_admin_decide_problem, delivery_decision_needed).
+  const refundRefused = helprDelivery && !!steps?.helpr_picked_up_at
+    && (damagedOrMissing || (!steps.helpr_delivered_at && !!steps.helpr_stuck_at));
   const id = (k: string) => `dcl-prob-${k}-${row.id}`;
   // declutter_answer_no_show: the buyer's report, with the seller's answer as the other side.
   const noShowAnswered = row.reason === "no_show" && row.reporter_side === "buyer" && !!row.detail?.other_side_note;
   return (
     <li className="rounded-xl border border-border p-3 space-y-2">
-      <p className="font-semibold">{row.reporter_side === "system" ? systemHeading(row.note) : noShowAnswered ? "The seller didn't show · reported by the buyer · the seller answered" : <>{REASON_WORDS[row.reason] ?? row.reason} · reported by the {row.reporter_side === "helpr" ? "Helpr" : row.reporter_side}</>}</p>
+      <p className="font-semibold">{row.reporter_side === "system" ? systemHeading(row.note) : noShowAnswered ? "The seller didn't show · reported by the buyer · the seller answered" : <>{row.reason === "safety" ? <span className="mr-1 rounded bg-destructive px-1.5 py-0.5 text-ds-11 font-semibold text-destructive-foreground" data-safety-tag="">Safety</span> : null}{REASON_WORDS[row.reason] ?? row.reason} · reported by the {row.reporter_side === "helpr" ? "Helpr" : row.reporter_side}</>}</p>
       <p className="text-ds-11 text-muted-foreground"><a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {row.order_id.slice(0, 8)}</a> · {new Date(row.created_at).toLocaleString()}</p>
       {row.decide_by && (
         <p className={new Date(row.decide_by).getTime() < Date.now() ? "text-ds-11 font-semibold text-destructive-ink" : "text-ds-11 text-muted-foreground"} data-decide-by="">
           {new Date(row.decide_by).getTime() < Date.now() ? "Overdue · " : ""}Decide by {decideByWords(row.decide_by)}
         </p>
       )}
+      {/* DEC-582: whose words these are. */}
+      {row.reporter_side === "buyer" || row.reporter_side === "seller" ? (
+        <p className="text-ds-11 font-medium" data-reporter-said="">The {row.reporter_side} said:</p>
+      ) : null}
       <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{row.note}</p>
+      {/* DEC-257: what the buyer asked for, as the seller sees it. */}
+      {row.detail?.buyer_wants ? (
+        <p className="text-ds-13" data-buyer-wants="">The buyer asks for: {row.detail.buyer_wants === "refund" ? "a refund" : "a swap or a fix"}</p>
+      ) : null}
       {/* DEC-569 review: the note both sides read has no flag in it, and deciding here never lifts the check's payout
           hold (declutter_admin_decide_problem does not touch payout_holds), which freezes all the seller's pay. */}
       {isCheckProblem(row) && <p className="text-ds-11 text-muted-foreground" data-check-hold-note="">The check's flag is on Sales waiting on a check, below. Deciding here doesn't lift the seller's payout hold, and it holds all their pay, Helpr jobs too. Lift it in Payouts, Other payout holds, once you're done.</p>}
       {row.detail ? <ProblemDetail d={row.detail} /> : null}
+      {/* DEC-244: the refund request behind it: the buyer's words and photos, the return proof, the seller's answer. */}
+      {row.detail ? <RefundRequestBlock d={row.detail} /> : null}
       {/* AL-4: the order's steps and both sides' handover photos, side by side with their times and places. */}
       {row.detail ? <ProblemCaseView problemId={row.id} d={row.detail} /> : null}
       {row.reporter_side === "helpr" && (row.photo_paths ?? []).map((p) => <HelprPhoto key={p} path={p} />)}
       {/* D2-3: the reporter's photos, and the other side's words and photos. */}
-      {row.reporter_side !== "helpr" && row.reporter_side !== "system" && (row.photo_paths ?? []).map((p) => <SidePhoto key={p} path={p} alt={`The ${row.reporter_side}'s photo`} />)}
+      {row.reporter_side !== "helpr" && row.reporter_side !== "system" && (row.photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The ${row.reporter_side}'s photo ${i + 1}`} />)}
       {row.detail?.other_side_note ? (
         <div className="space-y-1" data-admin-other-side="">
           <p className="text-ds-13 [overflow-wrap:anywhere]">
             <span className="font-semibold">{noShowAnswered ? "The seller's answer:" : `The ${row.reporter_side === "seller" ? "buyer" : "seller"}'s side:`}</span> {row.detail.other_side_note}
           </p>
-          {(row.detail.other_side_photo_paths ?? []).map((p) => <SidePhoto key={p} path={p} alt="The other side's photo" />)}
+          {(row.detail.other_side_photo_paths ?? []).map((p, i) => <SidePhoto key={p} path={p} alt={`The other side's photo ${i + 1}`} />)}
         </div>
       ) : null}
       {/* AL-6: the buyer and seller's chat and the item questions, kept whole, as sides only. */}
@@ -260,18 +282,20 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       <NativeSelect id={id("fault")}
         value={falseOn ? (reporter as string) : fault} disabled={falseOn}
         onChange={(e) => { const f = e.target.value as "seller" | "buyer" | "none" | "helpr"; setFault(f); if (f === "none") setStrike(false); }}>
+        <option value="" disabled>Choose whose fault…</option>
         <option value="none">Nobody's</option>
         <option value="seller">The seller's</option>
         <option value="buyer">The buyer's</option>
         {helprNeverPickedUp ? <option value="helpr">The Helpr's</option> : null}
       </NativeSelect>
+      {!faultPicked ? <p className="text-ds-11 font-medium" data-pick-fault-first="">Pick whose fault it was first. It decides who pays the card fee.</p> : null}
       <p className="text-ds-11 text-muted-foreground">
         If you refund: the seller's fault = the whole payment back (the seller owes the card fee); the buyer's fault = the
         item price back (the buyer's fee is kept); nobody's = the payment back minus the card fee.
         {helprNeverPickedUp ? " The Helpr's fault (they took it and never picked it up) = the whole payment back, delivery included; the Helpr isn't paid and owes the card fee." : ""}
       </p>
       <label className="flex min-h-11 items-center gap-2 text-ds-13">
-        <input type="checkbox" className="h-[18px] w-[18px] min-h-0 min-w-0 shrink-0" style={{ accentColor: "hsl(var(--primary))" }} checked={strike && !falseOn} disabled={fault === "none" || falseOn} onChange={(e) => setStrike(e.target.checked)} />
+        <input type="checkbox" className="h-[18px] w-[18px] min-h-0 min-w-0 shrink-0" style={{ accentColor: "hsl(var(--primary))" }} checked={strike && !falseOn} disabled={fault === "none" || fault === "" || falseOn} onChange={(e) => setStrike(e.target.checked)} />
         Give the at-fault side a strike
       </label>
       {/* B48 (lead 10-31): the seller's no-show report already struck this Helpr for this delivery (one per delivery),
@@ -289,21 +313,29 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       <Textarea id={id("note")} data-admin-note="" rows={3} maxLength={1000} className="min-h-[72px]"
         value={note} onChange={(e) => setNote(e.target.value)} />
       <ProblemDecisionConfirm busy={busy} onCancel={() => setAsk(null)} onConfirm={(d) => void confirmed(d)}
-        facts={ask ? { decision: ask, fault: falseOn ? (reporter as "buyer" | "seller") : fault, strike: falseOn ? false : strike, falseReporter: falseOn ? reporter : null, partCents, detail: row.detail ?? null } : null} />
+        facts={ask ? { decision: ask, fault: sentFault, strike: falseOn ? false : strike, falseReporter: falseOn ? reporter : null, partCents, detail: row.detail ?? null } : null} />
       <fieldset disabled={busy} className="contents">
       <div data-admin-decide="" className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => setAsk("pay_seller")} disabled={decide.isPending || helprFault || (falseOn && againstReporter !== "pay_seller")}>Pay the seller</Button>
-        <Button onClick={() => setAsk("refund_buyer")} disabled={decide.isPending || (falseOn && againstReporter !== "refund_buyer")}>Refund the buyer</Button>
+        {/* DEC-580: the server always refuses "Pay the seller" on a Helpr's report (delivery_decision_needed). */}
+        {row.reporter_side !== "helpr" && (
+          <Button variant="outline" onClick={() => setAsk("pay_seller")} disabled={decide.isPending || !faultPicked || helprFault || (falseOn && againstReporter !== "pay_seller")}>Pay the seller</Button>
+        )}
+        {!refundRefused && (
+          <Button onClick={() => setAsk("refund_buyer")} disabled={decide.isPending || !faultPicked || (falseOn && againstReporter !== "refund_buyer")}>Refund the buyer</Button>
+        )}
       </div>
       </fieldset>
-      {canPart && !falseOn && !helprFault && (
+      {refundRefused && !falseOn ? (
+        <p className="text-ds-11 text-muted-foreground" data-refund-refused="">The Helpr has this item, so decide it with the delivery buttons below.</p>
+      ) : null}
+      {canPart && !falseOn && !helprFault && !refundRefused && (
         <div className="space-y-1" data-admin-part-refund="">
           <label htmlFor={id("part")} className="block text-ds-11 font-medium">Or refund part of the price (the buyer keeps the item)</label>
           {offer ? <p className="text-ds-11 text-muted-foreground">The seller offered {formatPrice(offer)}.</p> : null}
           <div data-admin-part-row="" className="flex flex-wrap gap-2">
             <input id={id("part")} inputMode="decimal" className="w-32 rounded-lg border border-input bg-background px-3 py-2 text-ds-13"
               value={part} onChange={(e) => setPart(e.target.value)} placeholder="$" />
-            <Button variant="outline" onClick={() => setAsk("refund_part")} disabled={busy || !partOk}>Refund part</Button>
+            <Button variant="outline" onClick={() => setAsk("refund_part")} disabled={busy || !partOk || !faultPicked}>Refund part</Button>
           </div>
           {part.trim() && !partOk ? (
             <p className="text-ds-11 text-destructive-ink" role="alert">Enter an amount above $0 and below the item price{itemsCents ? ` (${formatPrice(itemsCents)})` : ""}.</p>
@@ -312,7 +344,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       )}
       {/* DEC-204: a Helpr's "the seller wasn't there" on a delivery not picked up yet can go to another Helpr. */}
       {row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && (
-        <DeclutterRedeliver problemId={row.id} fault={fault} strike={strike} note={note.trim() || null} busy={busy} />
+        <DeclutterRedeliver problemId={row.id} fault={sentFault} strike={strike} note={note.trim() || null} busy={busy || !faultPicked} />
       )}
       {/* BUY-36: a delivery the Helpr still has and can't finish is decided by fault. */}
       {helprHasIt && !falseOn && (
@@ -349,7 +381,8 @@ export function DeclutterProblemsCard({ includeTest = false }: { includeTest?: b
     // ["declutter", "admin-problems"] stays the prefix a decision invalidates.
     queryKey: ["declutter", "admin-problems", includeTest ? "with-test" : "real-only"],
     // A3-74: each with its decide-by, the overdue ones first.
-    queryFn: async () => withDecideBy(await fetchOpenProblemsWithDetail(includeTest)),
+    // DEC-257: safety reports first, then the overdue ones, then the rest.
+    queryFn: async () => safetyFirst(await withDecideBy(await fetchOpenProblemsWithDetail(includeTest))),
   });
   // Row 62: paid sales (and their problems) carry on with the switch off, so an open problem always shows
   // (lh-authz-rls review 4.1); with the switch off and nothing open, the card stays hidden.

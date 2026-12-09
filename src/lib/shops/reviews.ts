@@ -94,8 +94,8 @@ export async function fetchReportedShopReviews(reviewIds: string[]): Promise<Rep
 }
 
 /** Q1948: an admin removes a reported Shops review (members stop seeing it; it leaves the shop's rating); the report resolves. */
-export async function removeReportedShopReview(reviewId: string, reportId: string): Promise<string> {
-  const res = await supabase.rpc("shops_admin_remove_review", { p_review_id: reviewId, p_note: "", p_report_id: reportId });
+export async function removeReportedShopReview(reviewId: string, reportId: string, note = ""): Promise<string> {
+  const res = await supabase.rpc("shops_admin_remove_review", { p_review_id: reviewId, p_note: note, p_report_id: reportId });
   const admin = res.error ? await loadAdminRpcErrorCopy() : null;
   return rpcData(res, (e) => admin?.rpcErrorMessage("shops_admin_remove_review", e) ?? null) as string;
 }

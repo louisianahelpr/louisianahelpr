@@ -619,6 +619,22 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // DEC-256 (fix queue 1203 Q4-46, 20261209171446): declutter_report_problem's notice to the other side. The item part
   // is declutter_order_items_named: "X", "X" and "Y", "X" and N more items, or your item. Two items before one, so
   // the one-item shape never takes "X" and "Y" whole.
+  // DEC-575 (fix queue 12-03 Q4-55, 20261209205500): an admin removed a reported question, answer or review.
+  ["Your question was removed", "Se quitó su pregunta"],
+  ["Your answer was removed", "Se quitó su respuesta"],
+  ["Your review was removed", "Se quitó su reseña"],
+  ['Louisiana Helpr removed your question on "{q}". Why: {any}', 'Louisiana Helpr quitó su pregunta en "{q}". Motivo: {any}'],
+  ['Louisiana Helpr removed your question on "{q}".', 'Louisiana Helpr quitó su pregunta en "{q}".'],
+  ['Louisiana Helpr removed your answer on "{q}". Why: {any}', 'Louisiana Helpr quitó su respuesta en "{q}". Motivo: {any}'],
+  ['Louisiana Helpr removed your answer on "{q}".', 'Louisiana Helpr quitó su respuesta en "{q}".'],
+  ['Louisiana Helpr removed your review on "{q}" and "{q2}". Why: {any}', 'Louisiana Helpr quitó su reseña sobre "{q}" y "{q2}". Motivo: {any}'],
+  ['Louisiana Helpr removed your review on "{q}" and {n} more items. Why: {any}', 'Louisiana Helpr quitó su reseña sobre "{q}" y {n} artículos más. Motivo: {any}'],
+  ['Louisiana Helpr removed your review on "{q}". Why: {any}', 'Louisiana Helpr quitó su reseña sobre "{q}". Motivo: {any}'],
+  ["Louisiana Helpr removed your review on your item. Why: {any}", "Louisiana Helpr quitó su reseña sobre su artículo. Motivo: {any}"],
+  ['Louisiana Helpr removed your review on "{q}" and "{q2}".', 'Louisiana Helpr quitó su reseña sobre "{q}" y "{q2}".'],
+  ['Louisiana Helpr removed your review on "{q}" and {n} more items.', 'Louisiana Helpr quitó su reseña sobre "{q}" y {n} artículos más.'],
+  ['Louisiana Helpr removed your review on "{q}".', 'Louisiana Helpr quitó su reseña sobre "{q}".'],
+  ["Louisiana Helpr removed your review on your item.", "Louisiana Helpr quitó su reseña sobre su artículo."],
   ["A problem was reported on your sale", "Se reportó un problema con su venta"],
   ["A problem was reported on your purchase", "Se reportó un problema con su compra"],
   ['The buyer reported a problem with "{q}" and "{q2}". Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', 'El comprador reportó un problema con "{q}" y "{q2}". Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.'],

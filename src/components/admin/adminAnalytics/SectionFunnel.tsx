@@ -108,7 +108,8 @@ export function SectionFunnel() {
   });
   if (q.data === null) return null;
   const data = q.data;
-  const noun = section === "jobs" ? "Jobs" : "Declutter";
+  // DEC-585: Admin > Declutter has its own buyers' funnel, so this one says which Declutter funnel it is.
+  const cardTitle = section === "jobs" ? "Jobs funnel" : "Declutter listings: listed to handed over";
 
   const controls = (
     <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Funnel filters">
@@ -140,7 +141,7 @@ export function SectionFunnel() {
 
   if (q.isError) {
     return (
-      <AdminCard title={`${noun} funnel`} action={controls}>
+      <AdminCard title={cardTitle} action={controls}>
         <ErrorState title="Couldn't load the funnel" onRetry={() => void q.refetch()} />
       </AdminCard>
     );
@@ -157,7 +158,7 @@ export function SectionFunnel() {
   return (
     <div className="flex flex-col gap-4" data-testid="section-funnel">
       <AdminCard
-        title={`${noun} funnel`}
+        title={cardTitle}
         subtitle={`Last ${days} days · every number from real ${section === "jobs" ? "jobs" : "listings"}`}
         action={controls}
         surface="none"

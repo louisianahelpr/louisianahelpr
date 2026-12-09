@@ -608,6 +608,23 @@ export interface AdminProblemDetail {
    * clears set_out_photo_path for the rebooked pickup and keeps the old photo here as evidence. Absent before.
    */
   missed_set_out_photo_path?: string | null;
+  /** DEC-577 (20261209205500): the two people's ids (for their profiles and a message) and active Declutter strikes. */
+  buyer_id?: string | null;
+  seller_id?: string | null;
+  buyer_strikes?: number | null;
+  seller_strikes?: number | null;
+  /** DEC-257: what the buyer asked for on their report. Absent before 20261209205500. */
+  buyer_wants?: "refund" | "swap_fix" | null;
+  /** DEC-244: the refund request behind the problem (its words, photos, state, return proof, the seller's answer). */
+  refund_reason?: string | null;
+  refund_note?: string | null;
+  refund_photo_paths?: string[] | null;
+  refund_status?: string | null;
+  return_way?: string | null;
+  return_dropped_off_at?: string | null;
+  return_photo_path?: string | null;
+  returned_photo_path?: string | null;
+  refund_seller_note?: string | null;
 }
 export interface AdminProblem {
   id: string;

@@ -5,8 +5,8 @@
  * NEW_MIGRATION=skip 6 FAIL).
  *
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | format('The buyer asked for a refund on %s. | format('The buyer asked for a refund%s.
- * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql | format('The %s reported a problem with %s. Add your side | format('The %s reported a problem%s. Add your side
- * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'buying' ELSE 'selling' END, v_uid);
+ * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql | format('The %s reported a problem with %s. Add your side | format('The %s reported a problem%s. Add your side
+ * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); |     '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'buying' ELSE 'selling' END, v_uid);
  */
 import { describe, expect, it } from "vitest";
 import { newestFunction } from "./helpers/parityReaders";
@@ -21,7 +21,8 @@ describe("BUY-30: problem and refund notices name the item and open the recipien
       // with their not-found as PT404 only.
       // Part 3 F197/F193 (20261109224952) restated it from LIVE, wording only. (declutter_ask_refund only)
       // DEC-256 (Q4-46, 20261209171446) restated declutter_report_problem: the notice names the recipient's side.
-      expect(newestFunction(n).file, n).toContain(n === "declutter_ask_refund" ? "20261109224952" : "20261209171446");
+      // DEC-257 (Q4-55, 20261209205500) restated it again: a safety report's admin notice says SAFETY.
+      expect(newestFunction(n).file, n).toContain(n === "declutter_ask_refund" ? "20261109224952" : "20261209205500");
       expect(flat(n).length, n).toBeGreaterThan(1500);
     }
   });

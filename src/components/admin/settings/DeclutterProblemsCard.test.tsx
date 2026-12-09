@@ -7,14 +7,14 @@
  * are proven in src/test/pglite/declutterDelivery.pglite.mjs.
  *
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.reporter_side === "helpr" && (row.photo_paths ?? []).map((p) => <HelprPhoto key={p} path={p} />)} |
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |   const deliveryReason = (row.reason === "damaged" \|\| row.reason === "not_received") && row.detail?.helpr_delivery !== false; |   const deliveryReason = false;
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |   const deliveryReason = damagedOrMissing && helprDelivery && !!steps?.helpr_picked_up_at && row.detail?.order_status === "paid"; |   const deliveryReason = false;
  *
  * A2-13 (audit2 SH2-4, 2026-10-28): the card showed only "Order d07a84de" and
  * the note. With declutter_admin_open_problems it shows the item, what was
  * paid, both names and the handover photos with time and place, and offers
  * "Damaged in delivery" only on an order a Helpr carries.
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.detail ? <ProblemDetail d={row.detail} /> : null} |
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |  && row.detail?.helpr_delivery !== false; | ;
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |  && helprDelivery && !!steps?.helpr_picked_up_at && row.detail?.order_status === "paid"; | ;
  * @mutate src/components/admin/settings/DeclutterProblemCase.tsx |   if (d.picked_up_photo_path) { |   if (false) {
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |     mutationFn: () => adminDecideDeliveryDamage(row.id, note.trim() \|\| null), |     mutationFn: () => adminDecideProblem(row.id, "refund_buyer", "none", false, null),
  *
@@ -44,7 +44,7 @@
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | adminDecideProblem(...args, partCents) : | adminDecideProblem(...args, null) :
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.detail?.other_side_note ? ( |       {false ? (
  * A3-74 (lead 11-01): each problem shows its decide-by, and an overdue one says so (withDecideBy sorts them first).
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |     queryFn: async () => withDecideBy(await fetchOpenProblemsWithDetail(includeTest)), |     queryFn: async () => fetchOpenProblemsWithDetail(includeTest),
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |     queryFn: async () => safetyFirst(await withDecideBy(await fetchOpenProblemsWithDetail(includeTest))), |     queryFn: async () => safetyFirst(await fetchOpenProblemsWithDetail(includeTest)),
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | {new Date(row.decide_by).getTime() < Date.now() ? "Overdue · " : ""}Decide by | Decide by
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -86,6 +86,11 @@ const detail = (over: Record<string, unknown> = {}) => ({
   confirmed_at: null, confirmed_by: null, helpr_delivery: false, ...over,
 });
 
+/** DEC-581 (Q4-55): "Whose fault?" starts unpicked; the decisions that use it wait for a pick. */
+async function pickFault(value: "none" | "seller" | "buyer" | "helpr") {
+  fireEvent.change(await screen.findByLabelText("Whose fault?"), { target: { value } });
+}
+
 /** DEC-576: a money decision opens a confirm with the dollars; nothing is sent until "Yes, ..." is pressed. */
 async function confirmDecision() {
   fireEvent.click(await screen.findByRole("button", { name: /^Yes, / }));
@@ -107,7 +112,7 @@ beforeEach(() => {
 });
 
 // Audit 1028 part 2, D2-4: with "Show test listings" on, the card asks the server for test accounts' problems too.
-// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | withDecideBy(await fetchOpenProblemsWithDetail(includeTest)), | withDecideBy(await fetchOpenProblemsWithDetail()),
+// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | withDecideBy(await fetchOpenProblemsWithDetail(includeTest))), | withDecideBy(await fetchOpenProblemsWithDetail())),
 describe("DeclutterProblemsCard: test accounts' problems (D2-4)", () => {
   it("off by default; on, the read asks for them and the card says so", async () => {
     const off = show();
@@ -121,8 +126,13 @@ describe("DeclutterProblemsCard: test accounts' problems (D2-4)", () => {
 });
 
 describe("DeclutterProblemsCard: the delivery decision", () => {
+  // DEC-580 (Q4-55): offered only once the Helpr picked it up and while the order is paid (_delivery_damage's rule).
+  const helprHasIt = () => {
+    state.kase = { helpr_accepted_at: "2026-10-16T08:00:00Z", helpr_picked_up_at: "2026-10-16T09:00:00Z", helpr_delivered_at: null };
+    return detail({ helpr_delivery: true, handover: "delivery", order_status: "paid" });
+  };
   it("a damaged item offers \"Damaged in delivery\", which sends the damage decision with the note", async () => {
-    state.rows = [row("damaged")];
+    state.rows = [row("damaged", "buyer", [], helprHasIt())];
     show();
     fireEvent.change(await screen.findByLabelText("Note for our records. We don't send it to the buyer or seller, but it's in their data download if they ask for one."), { target: { value: "Broken in the truck." } });
     fireEvent.click(screen.getByRole("button", { name: "Damaged in delivery" }));
@@ -131,7 +141,7 @@ describe("DeclutterProblemsCard: the delivery decision", () => {
   });
 
   it("so does an item not received", async () => {
-    state.rows = [row("not_received")];
+    state.rows = [row("not_received", "buyer", [], helprHasIt())];
     show();
     expect(await screen.findByRole("button", { name: "Damaged in delivery" })).toBeInTheDocument();
   });
@@ -143,6 +153,7 @@ describe("DeclutterProblemsCard: the delivery decision", () => {
     // The evidence the report needs is shown to the admin (lh-silent-failure re-review #1).
     expect(await screen.findByAltText("The Helpr's photo at the pickup address")).toHaveAttribute("src", "https://signed.test/h1/task/t1/away.jpg");
     expect(screen.queryByRole("button", { name: "Damaged in delivery" })).toBeNull();
+    await pickFault("none");
     fireEvent.click(screen.getByRole("button", { name: "Refund the buyer" }));
     await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls[0]?.[0]).toBe("decide"));
@@ -156,7 +167,9 @@ describe("DeclutterProblemsCard: what the admin decides from (A2-13)", () => {
     expect(await screen.findByText("Oak side table and 1 more")).toBeInTheDocument();
     expect(screen.getByText(/Paid \$36\.80/)).toBeInTheDocument();
     expect(screen.getByText(/items \$32(\.00)?, buyer fee \$4\.80/)).toBeInTheDocument();
-    expect(screen.getByText("Buyer: Hallie B. Seller: Sam S.")).toBeInTheDocument();
+    // DEC-577 (Q4-55): each name is a link to the member's profile.
+    expect(document.querySelector('[data-problem-person="buyer"]')?.textContent).toMatch(/^Buyer: Hallie B/);
+    expect(document.querySelector('[data-problem-person="seller"]')?.textContent).toMatch(/^Seller: Sam S/);
     expect(await screen.findByAltText("Seller set it out")).toHaveAttribute("src", "https://signed.test/s1/declutter/handover/o1/out.jpg");
     expect(await screen.findByAltText("Buyer picked it up")).toHaveAttribute("src", "https://signed.test/b1/declutter/handover/o1/got.jpg");
     expect(screen.getByText("12 m from the pickup address")).toBeInTheDocument();
@@ -170,7 +183,8 @@ describe("DeclutterProblemsCard: what the admin decides from (A2-13)", () => {
   });
 
   it("on a Helpr delivery it does", async () => {
-    state.rows = [row("damaged", "buyer", [], detail({ helpr_delivery: true }))];
+    state.kase = { helpr_accepted_at: "2026-10-16T08:00:00Z", helpr_picked_up_at: "2026-10-16T09:00:00Z", helpr_delivered_at: null };
+    state.rows = [row("damaged", "buyer", [], detail({ helpr_delivery: true, order_status: "paid" }))];
     show();
     expect(await screen.findByRole("button", { name: "Damaged in delivery" })).toBeInTheDocument();
   });
@@ -178,8 +192,8 @@ describe("DeclutterProblemsCard: what the admin decides from (A2-13)", () => {
 
 // AL-5 (20261029000048): a strike for a proven false report, as its own explicit question.
 // @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | falseOn ? false : strike, note.trim() \|\| null, falseOn] as const; | falseOn ? false : strike, note.trim() \|\| null, false] as const;
-// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       const args = [row.id, decision, falseOn ? (reporter as "buyer" \| "seller") : fault, |       const args = [row.id, decision, fault,
-// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |  disabled={decide.isPending \|\| (falseOn && againstReporter !== "refund_buyer")}>Refund the buyer</Button> |  disabled={decide.isPending}>Refund the buyer</Button>
+// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |   const sentFault = falseOn ? (reporter as "buyer" \| "seller") : fault === "" ? "none" : fault; |   const sentFault = fault === "" ? "none" : fault;
+// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |  disabled={decide.isPending \|\| !faultPicked \|\| (falseOn && againstReporter !== "refund_buyer")}>Refund the buyer</Button> |  disabled={decide.isPending \|\| !faultPicked}>Refund the buyer</Button>
 // @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {reporter ? (\n        <fieldset className="space-y-1"> |       {false ? (\n        <fieldset className="space-y-1">
 describe("DeclutterProblemsCard: a false report (AL-5)", () => {
   it("a buyer's false report: the fault is the buyer's, only \"Pay the seller\" is left, and the call says false_report", async () => {
@@ -209,6 +223,7 @@ describe("DeclutterProblemsCard: a false report (AL-5)", () => {
   it("by default the report is not called false, and a Helpr's report never offers it", async () => {
     state.rows = [row("not_as_described", "buyer", [], detail())];
     const v = show();
+    await pickFault("none");
     fireEvent.click(await screen.findByRole("button", { name: "Pay the seller" }));
     await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["decide", "p1", "pay_seller", "none", false, null, false]]));
@@ -325,7 +340,7 @@ describe("DeclutterProblemsCard: one dispute screen (AL-4)", () => {
     state.kase = kase({ handover: "delivery", helpr_accepted_at: "2026-10-16T08:00:00Z", helpr_picked_up_at: "2026-10-16T09:30:00Z",
       helpr_pickup_photo_path: "h1/task/t1/pickup.jpg", helpr_delivered_at: "2026-10-16T11:00:00Z", helpr_dropoff_photo_path: "h1/task/t1/dropoff.jpg",
       helpr_dropoff_distance_m: 18 });
-    state.rows = [row("damaged", "buyer", [], detail({ handover: "delivery", helpr_delivery: true, set_out_photo_path: null, picked_up_photo_path: null }))];
+    state.rows = [row("damaged", "buyer", [], detail({ handover: "delivery", helpr_delivery: true, order_status: "paid", set_out_photo_path: null, picked_up_photo_path: null }))];
     show();
     const grid = await screen.findByLabelText("Handover photos, side by side");
     const [seller, buyer] = Array.from(grid.children) as HTMLElement[];
@@ -348,6 +363,7 @@ describe("DeclutterProblemsCard: one dispute screen (AL-4)", () => {
     fireEvent.change(box, { target: { value: "32" } });
     expect(screen.getByRole("button", { name: "Refund part" })).toBeDisabled();
     fireEvent.change(box, { target: { value: "7.25" } });
+    await pickFault("none");
     fireEvent.click(screen.getByRole("button", { name: "Refund part" }));
     await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["decide", "p1", "refund_part", "none", false, null, false, 725]]));
@@ -364,23 +380,23 @@ describe("DeclutterProblemsCard: one dispute screen (AL-4)", () => {
     state.rows = [row("damaged", "buyer", ["b1/declutter/problem/o1/a.jpg"], detail({ order_status: "handed_over",
       other_side_note: "It left here in one piece.", other_side_photo_paths: ["s1/declutter/problem/o1/b.jpg"] }))];
     show();
-    expect(await screen.findByAltText("The buyer's photo")).toHaveAttribute("src", "https://signed.test/b1/declutter/problem/o1/a.jpg");
+    expect(await screen.findByAltText("The buyer's photo 1")).toHaveAttribute("src", "https://signed.test/b1/declutter/problem/o1/a.jpg");
     expect(screen.getByText(/The seller's side:/).closest("p")?.textContent).toBe("The seller's side: It left here in one piece.");
-    expect(await screen.findByAltText("The other side's photo")).toHaveAttribute("src", "https://signed.test/s1/declutter/problem/o1/b.jpg");
+    expect(await screen.findByAltText("The other side's photo 1")).toHaveAttribute("src", "https://signed.test/s1/declutter/problem/o1/b.jpg");
   });
 });
 
 // LEAD-ADMIN-HELPR-FAULT (owner rule 10-30 "Helpr's fault, Helpr bears it"; 20261101000817): a disputed "the Helpr
 // didn't come" can be decided as the Helpr's fault, on a Helpr delivery only, and only as a full refund.
 // @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |         {helprNeverPickedUp ? <option value="helpr">The Helpr's</option> : null} |
-// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | disabled={decide.isPending \|\| helprFault \|\| (falseOn | disabled={decide.isPending \|\| (falseOn
+// @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | disabled={decide.isPending \|\| !faultPicked \|\| helprFault \|\| (falseOn | disabled={decide.isPending \|\| !faultPicked \|\| (falseOn
 // @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |         {helprNeverPickedUp ? <option value="helpr">The Helpr's</option> : null} |         <option value="helpr">The Helpr's</option>
 describe("DeclutterProblemsCard: the Helpr's fault (LEAD-ADMIN-HELPR-FAULT)", () => {
   it("on a Helpr delivery: the Helpr's fault refunds the buyer in full, with a strike; Pay the seller is off", async () => {
     state.rows = [row("other", "buyer", [], detail({ helpr_delivery: true }))];
     show();
     const fault = await screen.findByLabelText("Whose fault?");
-    expect([...(fault as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(["Nobody's", "The seller's", "The buyer's", "The Helpr's"]);
+    expect([...(fault as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(["Choose whose fault…", "Nobody's", "The seller's", "The buyer's", "The Helpr's"]);
     fireEvent.change(fault, { target: { value: "helpr" } });
     expect(screen.getByRole("button", { name: "Pay the seller" })).toBeDisabled();
     expect(screen.getByText(/The Helpr's fault \(they took it and never picked it up\) = the whole payment back, delivery included/)).toBeInTheDocument();
@@ -394,7 +410,7 @@ describe("DeclutterProblemsCard: the Helpr's fault (LEAD-ADMIN-HELPR-FAULT)", ()
     state.rows = [row("other", "buyer", [], detail({ helpr_delivery: false }))];
     show();
     const fault = await screen.findByLabelText("Whose fault?");
-    expect([...(fault as HTMLSelectElement).options].map((o) => o.value)).toEqual(["none", "seller", "buyer"]);
+    expect([...(fault as HTMLSelectElement).options].map((o) => o.value)).toEqual(["", "none", "seller", "buyer"]);
   });
 });
 
@@ -417,7 +433,7 @@ describe("DeclutterProblemsCard: which Helpr decision fits (B42)", () => {
     state.rows = [row("no_show", "seller", [], detail({ helpr_delivery: true }))];
     show();
     const fault = await screen.findByLabelText("Whose fault?");
-    await waitFor(() => expect([...(fault as HTMLSelectElement).options].map((o) => o.value)).toEqual(["none", "seller", "buyer", "helpr"]));
+    await waitFor(() => expect([...(fault as HTMLSelectElement).options].map((o) => o.value)).toEqual(["", "none", "seller", "buyer", "helpr"]));
     expect(document.querySelector("[data-admin-stuck-delivery]")).toBeNull();
   });
 
@@ -426,7 +442,7 @@ describe("DeclutterProblemsCard: which Helpr decision fits (B42)", () => {
     state.rows = [row("damaged", "helpr", [], detail({ helpr_delivery: true }))];
     show();
     const fault = await screen.findByLabelText("Whose fault?");
-    await waitFor(() => expect([...(fault as HTMLSelectElement).options].map((o) => o.value)).toEqual(["none", "seller", "buyer"]));
+    await waitFor(() => expect([...(fault as HTMLSelectElement).options].map((o) => o.value)).toEqual(["", "none", "seller", "buyer"]));
     const stuck = document.querySelector("[data-admin-stuck-delivery]") as HTMLElement;
     expect(stuck).not.toBeNull();
     fireEvent.click(within(stuck).getByRole("button", { name: "The Helpr's fault" }));
@@ -439,7 +455,7 @@ describe("DeclutterProblemsCard: which Helpr decision fits (B42)", () => {
     state.rows = [row("damaged", "buyer", [], detail({ helpr_delivery: true }))];
     show();
     const fault = await screen.findByLabelText("Whose fault?");
-    await waitFor(() => expect([...(fault as HTMLSelectElement).options].map((o) => o.value)).toEqual(["none", "seller", "buyer"]));
+    await waitFor(() => expect([...(fault as HTMLSelectElement).options].map((o) => o.value)).toEqual(["", "none", "seller", "buyer"]));
     expect(document.querySelector("[data-admin-stuck-delivery]")).toBeNull();
   });
 

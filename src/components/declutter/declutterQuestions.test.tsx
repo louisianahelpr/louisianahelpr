@@ -257,7 +257,7 @@ describe("board 162: public questions", () => {
 
   // AUD31-29 (audit 2026-10-31): two buttons that post publicly at once had two names ("Send" on the suggested reply,
   // "Post answer" under the box). Both say Post now, and no "Send" is left in the sheet.
-  // @mutate src/components/declutter/DeclutterSuggestedReply.tsx |             Post this answer\n |             Send\n
+  // @mutate src/components/declutter/DeclutterSuggestedReply.tsx |             {wordInLang("ip.ai.post", "Post this answer")}\n |             {wordInLang("ip.ai.post", "Send")}\n
   it("the suggested reply's button and the sheet's button both say Post (AUD31-29)", async () => {
     const sheet = await openAnswerSheet();
     await within(sheet).findByText("Suggested reply");

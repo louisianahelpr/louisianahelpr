@@ -33,6 +33,7 @@ import { facebookShareUrl, groupPostText, listingUrl, plainSharePath, readShareE
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
 import { FallbackImg } from "./FallbackImg";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export interface ShareableListing {
   id: string;
@@ -158,7 +159,7 @@ export function ListingLinkCard({ item }: { item: ShareableListing }) {
         <p className="truncate text-ds-14 font-semibold" title={item.title}>
           {item.title} · <span className="tabular-nums">{sharePrice(item.current_price_cents)}</span>
         </p>
-        <p className="truncate text-ds-13 text-muted-foreground">{item.area_label} · on Louisiana Helpr</p>
+        <p className="truncate text-ds-13 text-muted-foreground">{item.area_label} · {wordInLang("ip.onHelpr", "on Louisiana Helpr")}</p>
       </div>
     </div>
   );

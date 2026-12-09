@@ -224,7 +224,7 @@ describe("Declutter loading frame (DeclutterGate)", () => {
   });
 
   // Q2565: the unavailable item page is not a dead end: it is titled Declutter and offers the way on.
-  // @mutate src/components/declutter/DeclutterSkeletons.tsx |         <Link to="/declutter">See more on Declutter</Link> |         <span>See more on Declutter</span>
+  // @mutate src/components/declutter/DeclutterSkeletons.tsx |         <Link to="/declutter">{wordInLang("ip.gone.seeMore", "See more on Declutter")}</Link> |         <span>{wordInLang("ip.gone.seeMore", "See more on Declutter")}</span>
   // @mutate src/components/declutter/DeclutterSkeletons.tsx |     <AppPage title="Declutter" backTo="/declutter"> |     <AppPage title="Item" backTo="/declutter">
   it("a sold or taken-down item offers a way on to Declutter (Q2565)", () => {
     at("/declutter/item/test", <DeclutterItemPage />, "/declutter/item/:id");

@@ -20,6 +20,7 @@ import { useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchMyCart, type CartLine } from "@/lib/declutter/api";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const KEY = "declutter:paying-seller";
 /** How often the cart is read while the payment settles. */
@@ -122,16 +123,16 @@ export function PaySettlingNotice({ s }: { s: PaySettling }) {
   if (!s.settling) return null;
   return (
     <div role="status" data-pay-settling={s.slow ? "slow" : ""} className="rounded-2xl border border-border bg-card p-4 text-sm">
-      <p className="font-semibold">Payment received.</p>
+      <p className="font-semibold">{wordInLang("ip.paid", "Payment received.")}</p>
       <p className="mt-1 text-muted-foreground">
         {s.slow
-          ? "Confirming it is taking longer than usual. Don't pay again: the order moves to Buying once it's confirmed."
-          : "We're confirming your order. This takes a few seconds."}
+          ? wordInLang("ip.paidSlow", "Confirming it is taking longer than usual. Don't pay again: the order moves to Buying once it's confirmed.")
+          : wordInLang("ip.paidConfirming", "We're confirming your order. This takes a few seconds.")}
       </p>
       {/* Not an error screen (nothing failed; the card was charged): a plain notice with a way to look again. */}
       {s.slow && (
         <Button type="button" variant="outline" size="sm" onClick={s.check} className="mt-3 text-sm font-semibold">
-          Check again
+          {wordInLang("ip.paidCheckAgain", "Check again")}
         </Button>
       )}
     </div>

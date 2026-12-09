@@ -21,6 +21,7 @@ import { PhotoDotButton } from "@/components/ui/PhotoDotButton";
 import { PHOTO_THUMB_IMG, PhotoThumbButton } from "@/components/ui/PhotoThumbButton";
 import { PHONE_PHOTO_MEDIA, PHONE_PHOTO_SIZES, pageThumbUrl } from "@/lib/declutter/pagePhoto";
 import { safePhotoSrc } from "@/lib/declutter/safePhotoSrc";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // The full-screen viewer opens on a tap, so it loads then, not with every cold item page (2.9 KB gz on its critical
 // path, 11-11). Closed, it rendered nothing, so mounting it only while open changes nothing on screen.
@@ -122,7 +123,7 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
                 // Item page speed (11-09): a phone's square frame gets the square crop (pagePhoto.ts).
                 phone={display?.[i]?.phoneSrcSet ? { media: PHONE_PHOTO_MEDIA, srcSet: display[i]!.phoneSrcSet!, sizes: PHONE_PHOTO_SIZES } : undefined}
                 retrySrc={display?.[i] ? url : undefined}
-                alt={`Photo ${i + 1} of ${urls.length}`}
+                alt={wordInLang("ip.photoOf", `Photo ${i + 1} of ${urls.length}`, { n: i + 1, total: urls.length })}
                 loading={i === 0 ? "eager" : "lazy"}
                 onLoad={measure(url)}
                 // L015 (landing audit 11-09): from sm the frame is 4:3 and capped in height, so a portrait photo lost its
@@ -138,11 +139,11 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
         {urls.length > 1 && (
           <>
             <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold tabular-nums text-white" aria-live="polite">
-              <span className="sr-only">Photo </span>{at + 1}/{urls.length}
+              <span className="sr-only">{wordInLang("ip.photo", "Photo")} </span>{at + 1}/{urls.length}
             </span>
             {/* Arrows for a mouse (no swipe on a desktop); a phone swipes. */}
             <PhotoArrowButton
-              aria-label="Previous photo"
+              aria-label={wordInLang("ip.prevPhoto", "Previous photo")}
               disabled={at === 0}
               onClick={() => go(at - 1)}
               className="left-3"
@@ -150,7 +151,7 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
               <ChevronLeft className="h-5 w-5" aria-hidden />
             </PhotoArrowButton>
             <PhotoArrowButton
-              aria-label="Next photo"
+              aria-label={wordInLang("ip.nextPhoto", "Next photo")}
               disabled={at === urls.length - 1}
               onClick={() => go(at + 1)}
               className="right-3"
@@ -167,7 +168,7 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
         // Owner 11-20 #2: on a computer the thumbnails below replace the dots (an item; the job banner keeps its dots).
         <div className={`flex justify-center ${item ? "lg:hidden" : ""}`} data-gallery-dots="">
           {urls.map((url, i) => (
-            <PhotoDotButton key={url} current={i === at} aria-label={`Show photo ${i + 1} of ${urls.length}`} onClick={() => go(i)} />
+            <PhotoDotButton key={url} current={i === at} aria-label={wordInLang("ip.showPhotoOf", `Show photo ${i + 1} of ${urls.length}`, { n: i + 1, total: urls.length })} onClick={() => go(i)} />
           ))}
         </div>
       )}
@@ -176,7 +177,7 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
         // image is never fetched, so a phone loads none of them; each is a ~160px square crop (pageThumbUrl).
         <div className="hidden flex-wrap gap-2 lg:flex" data-gallery-thumbs="">
           {urls.map((url, i) => (
-            <PhotoThumbButton key={url} current={i === at} aria-label={`Show photo ${i + 1} of ${urls.length}`} onClick={() => go(i)}>
+            <PhotoThumbButton key={url} current={i === at} aria-label={wordInLang("ip.showPhotoOf", `Show photo ${i + 1} of ${urls.length}`, { n: i + 1, total: urls.length })} onClick={() => go(i)}>
               <FallbackImg
                 src={pageThumbUrl(url) ?? display?.[i]?.src ?? url}
                 retrySrc={display?.[i]?.src ?? url}

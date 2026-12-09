@@ -20,6 +20,8 @@
  * @mutate src/pages/home/applyErrorCopy.ts |   if (message === "applications_paused") return applicationsPausedCopy(detail); |
  * @mutate supabase/migrations/20261209120500_applications_paused_names_its_end.sql |     RAISE EXCEPTION 'applications_paused' |     RAISE EXCEPTION 'Your account is temporarily restricted. Please try again later.'
  * @mutate src/components/admin/userDetail/ActionsTab.tsx |                 Lift the ban first\n |
+ * @mutate src/components/admin/RestrictApplicationsDialog.tsx |               It ends on its own, and no one has to lift it. | Please try again later.
+ * @mutate supabase/functions/admin-user-actions/accountActionNotice.ts |       preheader: `Your account is suspended until ${end}.`, |       preheader: `Your account is paused until ${end}.`,
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -313,6 +315,22 @@ describe("Q3-36 admin ban tools", () => {
   it("FTU-1658: the applications restriction no longer says 'try again later' (old sentence kept as a fallback)", () => {
     const copy = resolveApplyErrorCopy("Your account is temporarily restricted. Please try again later.");
     expect(copy).toBe("You can't apply to jobs for now. Questions? Message our team from Help.");
+  });
+
+  it("FTU-1658: the admin's Restrict applications dialog quotes what the Helpr now reads, not 'try again later'", () => {
+    const dialog = src("src/components/admin/RestrictApplicationsDialog.tsx");
+    expect(dialog).not.toMatch(/try again later/i);
+    expect(dialog).toContain("You can&rsquo;t apply to jobs until &lt;the end date&gt;. Questions? Message our team from Help.");
+    expect(dialog).toContain("It ends on its own, and no one has to lift it.");
+  });
+
+  it("FTU-1640: a temporary ban says 'suspended' in the bell and the email, and never promises it opens on its own", () => {
+    const n = accountActionNotice("temporary", "x", new Date("2026-12-09T21:00:00Z"));
+    for (const line of [n.title, n.bellMessage, n.preheader, n.lead]) {
+      expect(line).toContain("suspended until Wed, Dec 9, 3:00 PM CT");
+      expect(line).not.toMatch(/\bpaused\b|on its own/i);
+    }
+    expect(n.lead).toContain("We'll let you know when it opens again.");
   });
 
   it("FTU-1658: applications_paused names its end date in CT", () => {

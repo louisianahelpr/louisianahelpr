@@ -639,4 +639,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.appVersion": "Versión {v}",
   "acct.appUpdated": " · Actualizada {when}",
   "pef.phoneError": "Escriba un número de teléfono de 10 dígitos.",
+  // FTU-1658 (Q3-36): an admin's "Restrict applications", on Warnings and strikes (ApplicationsPausedRow).
+  "acct.appsPausedUntil": "Solicitudes en pausa hasta el {when}",
+  "acct.appsPausedBody": "Nuestro equipo pausó sus solicitudes de trabajo. La pausa termina sola a esa hora. ¿Preguntas? Escríbanos desde Ayuda.",
 };

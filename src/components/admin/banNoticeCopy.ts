@@ -5,7 +5,7 @@
 export const MEMBER_REASON_MAX = 300;
 
 /** "Tue, Dec 9, 3:00 PM CT": the member and the admin both read Central time. */
-export function formatCtDateTime(date: Date | string): string {
+function formatCtDateTime(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
   const text = d.toLocaleString("en-US", {
     timeZone: "America/Chicago",

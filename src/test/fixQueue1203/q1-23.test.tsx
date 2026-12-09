@@ -34,6 +34,8 @@ import { esAccount } from "@/lib/i18n/esAccount";
 
 const profileBox = vi.hoisted(() => ({ value: null as { ban_status?: string | null; auto_suspended_until?: string | null } | null }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: profileBox.value }) }));
+// FTU-1658 (Q3-36): the Warnings tab also reads the member's own applications restriction; none here.
+vi.mock("@/lib/applicationsPausedRead", () => ({ fetchMyApplicationsPausedUntil: async () => null }));
 vi.mock("@/lib/declutter/strikes", () => ({
   fetchMyActiveStrikeEnds: vi.fn(async () => []),
   fetchMyActiveStrikes: vi.fn(async () => 0),

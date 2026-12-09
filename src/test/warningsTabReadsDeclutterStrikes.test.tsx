@@ -24,6 +24,8 @@ import { blankComments } from "./helpers/blankNonCode";
 
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: null }) }));
 const ends = vi.hoisted(() => ({ value: [] as string[] }));
+// FTU-1658 (Q3-36): the Warnings tab also reads the member's own applications restriction; none here.
+vi.mock("@/lib/applicationsPausedRead", () => ({ fetchMyApplicationsPausedUntil: async () => null }));
 vi.mock("@/lib/declutter/strikes", () => ({
   fetchMyActiveStrikeEnds: vi.fn(async () => ends.value),
   fetchMyActiveStrikes: vi.fn(async () => ends.value.length),

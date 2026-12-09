@@ -681,6 +681,9 @@ export const enAccount = {
   "acct.appVersion": "Version {v}",
   "acct.appUpdated": " · Updated {when}",
   "pef.phoneError": "Enter a 10-digit phone number.",
+  // FTU-1658 (Q3-36): an admin's "Restrict applications", on Warnings and strikes (ApplicationsPausedRow).
+  "acct.appsPausedUntil": "Applications paused until {when}",
+  "acct.appsPausedBody": "Our team paused your job applications. It ends on its own at that time. Questions? Message our team from Help.",
 } as const;
 
 addEnglish(enAccount);

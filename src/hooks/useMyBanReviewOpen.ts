@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { report } from "@/lib/errorLogger";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 /**
  * FTU-1633: is the signed-in member's own ban-review case still open?
@@ -30,7 +31,7 @@ export function useMyBanReviewOpen(userId: string | null | undefined, enabled: b
         const { supabase } = await import("@/integrations/supabase/client");
         const { data, error } = await supabase.rpc("my_ban_review_is_open");
         if (error) {
-          if (error.code !== "PGRST202") report(error, { severity: "warning", tags: { source: "useMyBanReviewOpen" } });
+          if (!isMissingRpcNamed(error, "my_ban_review_is_open")) report(error, { severity: "warning", tags: { source: "useMyBanReviewOpen" } });
           if (live) setOpen({ userId, open: false });
           return;
         }

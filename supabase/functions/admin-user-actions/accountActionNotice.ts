@@ -16,7 +16,7 @@ export type AccountActionKind = 'warning' | 'temporary' | 'permanent'
 export const ACCOUNT_ACTION_MISTAKE_LINE = 'Think this is a mistake? Reply to this email.'
 
 /** "Tue, Dec 9, 3:00 PM CT": the same shape BanDialog shows the admin (banNoticeCopy.formatCtDateTime). */
-export function ctDateTime(when: Date): string {
+function ctDateTime(when: Date): string {
   const text = when.toLocaleString('en-US', {
     timeZone: 'America/Chicago',
     weekday: 'short',
@@ -64,8 +64,10 @@ export function accountActionNotice(kind: AccountActionKind, reason: string, unt
       title: `Account suspended until ${end}`,
       bellMessage: why ? `Your account is suspended until ${end}. Reason: ${why}` : `Your account is suspended until ${end}.`,
       link: '/profile?tab=warnings',
-      preheader: `Your account is paused until ${end}.`,
-      lead: `Your account is paused until ${end}. Until then you can't post, apply or send messages. It opens again on its own after that.`,
+      // One word for it in the bell and the email ('suspended'). No promise that it opens on its own: an open
+      // ban-review case holds it past this date (FTU-1633, sweep_expired_auto_bans).
+      preheader: `Your account is suspended until ${end}.`,
+      lead: `Your account is suspended until ${end}. Until then you can't post, apply or send messages. We'll let you know when it opens again.`,
       ctaPath: '/account-banned',
       ctaLabel: 'See your account',
     }

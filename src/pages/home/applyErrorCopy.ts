@@ -26,7 +26,7 @@
  */
 
 import { wordInLang } from "@/lib/i18n/inLang";
-import { getLang } from "@/lib/i18n/language";
+import { pausedEndLabel } from "@/lib/applicationsPaused";
 
 const EXACT: Record<string, string> = {
   "Already applied to this job": "You've already applied to this job.",
@@ -124,19 +124,10 @@ const EXACT: Record<string, string> = {
  * unreadable DETAIL still gets a sentence, just without the date.
  */
 function applicationsPausedCopy(detail: string | null | undefined): string {
-  const end = detail ? new Date(detail) : null;
-  if (!end || Number.isNaN(end.getTime())) {
+  const when = pausedEndLabel(detail);
+  if (!when) {
     return wordInLang("fd.apply.paused", "You can't apply to jobs for now. Questions? Message our team from Help.");
   }
-  const es = getLang() === "es";
-  const when = `${end.toLocaleString(es ? "es-US" : "en-US", {
-    timeZone: "America/Chicago",
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  })} CT`;
   return wordInLang("fd.apply.pausedUntil", `You can't apply to jobs until ${when}. Questions? Message our team from Help.`, { when });
 }
 

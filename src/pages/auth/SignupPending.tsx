@@ -12,7 +12,7 @@ import { runWithCaptcha } from "@/hooks/useCaptcha";
 import { AUTH_RATE_LIMIT_MESSAGE, authConnectionTrouble, isAuthNetworkFailure, recognizedAuthError } from "@/lib/authErrors";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
-import { getSignupConfirmRedirect, isPhoneBrowser } from "@/lib/authRedirects";
+import { getSignupConfirmRedirect, isInNativeApp, isPhoneBrowser } from "@/lib/authRedirects";
 import { peekJobIntent, peekSignupRedirectItem, peekSignupRedirectJob, postAuthDestination } from "@/lib/jobIntent";
 import { peekSignupResume } from "@/lib/signupResume";
 import { report } from "@/lib/errorLogger";
@@ -25,6 +25,7 @@ import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { Button } from "@/components/ui/button";
 import { ConfirmLinkPanel } from "./signupPending/ConfirmLinkPanel";
+import { OpenMailButton } from "./signupPending/OpenMailButton";
 import { CONFIRM_LINK_RESUME_PATHS, confirmLinkFromApp, confirmLinkItem, confirmLinkJob, confirmLinkResume, readConfirmLink } from "../../../supabase/functions/_shared/confirmLink";
 
 // How long to disable the resend button after each send. Supabase's own
@@ -69,6 +70,8 @@ const SignupPending = () => {
   };
   // FTU-0141: this browser holds a guest's kept post or listing: step 2 says to come back here.
   const keptHere = peekSignupResume();
+  // FTU-0166: the job this sign-up started from (the same reads the resend's confirm link uses).
+  const pendingJob = peekJobIntent() ?? peekSignupRedirectJob() ?? confirmLinkJob(location.search);
   // Q1586(c): Start a post opens /post-job (a pending member with a saved birthday under 18 gets the line instead).
   const { underAge: ageUnder, explain: explainAge, gatedProps: ageGatedProps } = useAgeGate();
   // The address arrives in router state (Signup does navigate(..., { state }))
@@ -285,6 +288,10 @@ const SignupPending = () => {
   // only on the person's tap, so a mail scanner's pre-fetch cannot use it up.
   // An expired or already-used link lands here too, with a way to get a new one.
   const confirmLink = readConfirmLink(location.search, location.hash);
+  // FTU-0015 (audit 12-3): the link may open in a different browser than the sign-up; say it worked here, and where to go.
+  // FTU-0002: the AASA now opens the ?token_hash= link in the app, where "Started in the app? Open it" makes no sense.
+  const sayConfirmedHere = () => toast.success(isInNativeApp() ? wl("fd.pend.confirmedInApp", "Email confirmed. You’re logged in.")
+    : wl("fd.pend.confirmedHere", "Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in."), { id: "email-confirmed" });
   if (backToApp) {
     return (
       <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
@@ -307,12 +314,12 @@ const SignupPending = () => {
     return (
       <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
         <div className="liquid-glass auth-card p-card space-y-section">
-          <AuthCardHead testId="signup-pending-confirm-head" title={wl("fd.pend.confirmTitle", "Confirm your email")} />
+          {/* FTU-0014: the heading lives in ConfirmLinkPanel so it follows the panel's state (One more tap / expired). */}
           <ConfirmLinkPanel
             token={confirmLink.kind === "token" ? { tokenHash: confirmLink.tokenHash, type: confirmLink.type } : null}
             email={prefillEmail}
             setEmail={setPrefillEmail}
-            onConfirmed={() => { clearPendingSignup(); navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }}
+            onConfirmed={() => { clearPendingSignup(); sayConfirmedHere(); navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }}
             // FTU-1572: an app sign-up confirmed in a browser says go back to the app instead (this later prop wins).
             {...backToAppProps}
             onResend={handleResend}
@@ -351,12 +358,26 @@ const SignupPending = () => {
           {/* Audit 11-30 Low #63: "Tap the link in it", the words step 2 uses (was "Click it"). */}
           {wl("fd.pend.sentTail", ". Tap the link in it to confirm your account.")}
         </p>
+        {/* V-071 (audit 12-3): the wrong-address way out sits right under the address, not at the bottom. Re-entering
+            the address is the only practical fix once the auth row exists against a typo. */}
+        <p className="-mt-4 text-ds-13 font-sans text-center" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+          {wl("fd.pend.wrongAddress", "Wrong address?")}{" "}
+          {/* FTU-0012: forget the mistyped address first, or /signup opens its "Check your email" card for it. */}
+          <Link to="/signup" onClick={forgetPendingAddress} data-pending-start-over="" className="tap-44 font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
+            {wl("fd.pend.changeIt", "Change it")}
+          </Link>
+        </p>
 
         <div className="border-t pt-6 grid gap-4 text-left" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }}>
           <div className="flex items-start gap-3">
             {stepIcon(1)}
             <div>
-              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="1">{wl("fd.pend.step1", "Open the email we sent.")}</p>
+              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="1">{wl("fd.pend.step1From", "Open the email from Louisiana Helpr.")}</p>
+              {/* V-072 / FTU-0010 / FTU-1694 (audit 12-3): who it's from, its subject, and where it hides. */}
+              <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-pending-find-email="">
+                {wl("fd.pend.step1Find", "It’s from noreply@louisianahelpr.com, subject “Confirm your email for Louisiana Helpr”. Not there? Check Spam or Promotions.")}
+              </p>
+              <OpenMailButton email={prefillEmail} />
             </div>
           </div>
 
@@ -412,24 +433,19 @@ const SignupPending = () => {
                   between "you're all set" and a promise we break later. */}
               {/* F030 (owner UI audit 11-09): the steps are short, and step 3 no longer says "you'll land straight in
                   the app", which confused someone signing up on the website. */}
-              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="3">{wl("fd.pend.step3", "You’re in.")}</p>
+              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="3">{wl("fd.pend.step3Then", "Then you’re in: post, apply, buy or sell.")}</p>
+              {/* FTU-0166 (audit 12-3): someone who signed up from a job hears they'll land back on it. */}
+              {pendingJob && (
+                <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-pending-back-to-job="">
+                  {wl("fd.pend.backToJob", "Then we’ll take you back to the job you picked.")}
+                </p>
+              )}
               {/* Audit 11-20 night #20/#25 (owner 11-20): no ID talk on a sign-up screen. The check comes later
                   (a poster's first offer, a Helpr's first hire, a delivery) and is explained there. */}
             </div>
           </div>
         </div>
 
-        {/* Owner 11-20 (ease batch, item 6): nothing waits on the email but the final step. Browse, or start a post;
-            posting live, messaging and paying say "Check your email to finish" (PendingSignupCard on /signup). */}
-        <nav aria-label={tv("verify.whileWait")} className="border-t pt-4 space-y-2" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }} data-testid="pending-while-you-wait">
-          <p className="text-ds-13 font-sans font-semibold text-center" style={{ color: "hsl(var(--ink-deep))" }}>{tv("verify.whileWait")}</p>
-          {/* V-073 (audit 12-3): small buttons in one row, so they don't outweigh the real step (open your email). */}
-          <div className="flex flex-wrap justify-center gap-2" data-pending-while-row="">
-            <Button asChild variant="outline" size="sm"><Link to="/browse">{tv("verify.browseJobs")}</Link></Button>
-            <Button asChild variant="outline" size="sm"><Link to="/post-job" onClick={(e) => { if (ageUnder) { e.preventDefault(); explainAge("post"); } }} {...ageGatedProps("post")}>{tv("verify.startPost")}</Link></Button>
-            <Button asChild variant="outline" size="sm"><Link to="/declutter">{tv("verify.browseDeclutter")}</Link></Button>
-          </div>
-        </nav>
 
         {/* The escape hatches (resend, start over, log in), stacked and
             centred: the card is /login's 384px column now, too narrow to
@@ -469,29 +485,35 @@ const SignupPending = () => {
               </Button>
             </div>
           )}
-          {/* Wrong-address escape hatch — re-entering the address is the only
-              practical fix once the auth row exists against a typo. */}
-          <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            {wl("fd.pend.wrongAddress", "Wrong address?")}{" "}
-            {/* FTU-0012: forget the mistyped address first, or /signup opens its "Check your email" card for it. */}
-            <Link to="/signup" onClick={forgetPendingAddress} data-pending-start-over="" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
-              {wl("fd.pend.startOver", "Start over")}
-            </Link>
-          </p>
+          {/* FTU-0011 (audit 12-3): confirmed already? A real button, right after Resend. */}
+          {!resent && (
+            <div className="flex items-center justify-center gap-2 text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+              <span>{wl("fd.pend.confirmedQ", "Confirmed?")}</span>
+              <Button asChild variant="outline" size="sm" data-pending-login-button="">
+                <Link to="/login" state={prefillEmail ? { email: prefillEmail.trim() } : undefined}>{wl("fd.pend.logIn", "Log in")}</Link>
+              </Button>
+            </div>
+          )}
           {/* F260a (audit 11-10): a person whose email never comes had no way on but waiting. */}
           <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-pending-support="">
-            {wl("fd.pend.stillNothing", "Still nothing after a few minutes?")}{" "}
+            {wl("fd.pend.stillNothingShort", "Still nothing?")}{" "}
             <Link to={`/support?topic=login&subject=${encodeURIComponent(wl("fd.pend.supportSubject", "My confirmation email didn’t arrive"))}`} className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
               {wl("fd.pend.contactSupport", "Contact support")}
             </Link>
           </p>
-          <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            {wl("fd.pend.verified", "Verified?")}{" "}
-            <Link to="/login" className="font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
-              {wl("fd.pend.logIn", "Log in")}
-            </Link>
-          </p>
         </div>
+        {/* FTU-0011 (audit 12-3): last, below the ways to fix a stuck email. Owner 11-20 (ease batch, item 6): nothing waits on the email but the final step. Browse, or start a post;
+            posting live, messaging and paying say "Check your email to finish" (PendingSignupCard on /signup). */}
+        <nav aria-label={tv("verify.whileWait")} className="border-t pt-4 space-y-2" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }} data-testid="pending-while-you-wait">
+          <p className="text-ds-13 font-sans font-semibold text-center" style={{ color: "hsl(var(--ink-deep))" }}>{tv("verify.whileWait")}</p>
+          {/* V-073 (audit 12-3): small buttons in one row, so they don't outweigh the real step (open your email). */}
+          <div className="flex flex-wrap justify-center gap-2" data-pending-while-row="">
+            <Button asChild variant="outline" size="sm"><Link to="/browse">{tv("verify.browseJobs")}</Link></Button>
+            {/* FTU-1694: a guest whose post is kept here is not offered a fresh one. */}
+            {!keptHere && <Button asChild variant="outline" size="sm"><Link to="/post-job" onClick={(e) => { if (ageUnder) { e.preventDefault(); explainAge("post"); } }} {...ageGatedProps("post")}>{tv("verify.startPost")}</Link></Button>}
+            <Button asChild variant="outline" size="sm"><Link to="/declutter">{tv("verify.browseDeclutter")}</Link></Button>
+          </div>
+        </nav>
         <TurnstileField ref={turnstileRef} action="signup_resend" className="mt-3" />
       </div>
       {/* Walk 12-1 #24/#100: English / Español under the card, as on Log in, Sign up, Forgot and Reset. */}

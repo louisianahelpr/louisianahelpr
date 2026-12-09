@@ -8,7 +8,7 @@
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |     profile?.stripe_payouts_enabled\n      ? { key: "bank" |     false\n      ? { key: "bank"
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx | const idUnderWay = idOn && (view === "checking" \|\| view === "with_team"); | const idUnderWay = true;
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |     phone.trim() |     ""
- * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | Neighbors see &ldquo;{formatName(`${firstName} ${lastName}`)}&rdquo; | Neighbors see &ldquo;{`${firstName} ${lastName}`}&rdquo;
+ * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | const publicName = formatName(`${firstName} ${lastName}`); | const publicName = `${firstName} ${lastName}`;
  * @mutate src/components/profile/ProfileEditForm.tsx |     else navigate(memberProfilePath(profile.user_id)); |     else navigate(`/profile`);
  * @mutate src/components/profile/ProfileEditForm.tsx |         <TrustMarksCard profile={profile} phone={profile?.phone ?? ""} /> |
  */

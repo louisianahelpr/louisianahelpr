@@ -6,7 +6,7 @@
  *
  * @mutate src/components/shops/ShopHandoverActions.tsx |     mutationFn: () => reportNotReceived(order.id, note, problemPhoto ? { userId, file: problemPhoto } : null), |     mutationFn: () => reportNotReceived(order.id, note, null),
  * @mutate src/lib/shops/handover.ts |     ...(photoPath ? { p_photo_path: photoPath } : {}), |
- * @mutate src/lib/shops/handover.ts |       const removed = await supabase.storage.from(SHOP_HANDOVER_BUCKET).remove([photoPath]); |       const removed = { error: null };
+ * @mutate src/lib/shops/handover.ts |       const removed = await supabase.storage.from(SHOP_HANDOVER_BUCKET).remove([photoPath]);\n      if (removed.error) console.warn("[shops] unsent problem photo |       const removed = { error: null };\n      if (removed.error) console.warn("[shops] unsent problem photo
  * @mutate src/lib/shops/handover.ts |   const path = `${userId}/shops/problem/${orderId}/${nonce}.jpg`; |   const path = `${userId}/shops/handover/${orderId}/${nonce}.jpg`;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

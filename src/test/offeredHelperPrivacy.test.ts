@@ -35,7 +35,7 @@
 // statement text. Every group-(b) and group-(d) assertion now reads the
 // comment-BLANKED form (`DbObject.code`, `maskComments(...)`), and the
 // registered mutation below IS the comment shape, so both doors are pinned.
-// @mutate supabase/migrations/20261120221545_browse_and_detail_change_address_after_accept.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
+// @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | CASE\n            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id\n            ELSE NULL::uuid\n        END AS offered_to_helper_id, | offered_to_helper_id, -- CASE WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id ELSE NULL::uuid END AS offered_to_helper_id
 
 import { describe, it, expect } from "vitest";
 import { walkSource, readSource } from "./helpers/walkSource";
@@ -345,7 +345,8 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     const text = def!.code.replace(/\s+/g, " ");
     // 20261006023437 (Q1409) restates it verbatim but for one more visibility branch (a booked crew's re-listed spot);
     // 20261105102419 (Q2742) adds the private-columns override after the offeree one.
-    expect(def!.file, "the latest definition must carry the offer-privacy rule").toBe("20261105102419_applicant_jobs_hide_private_columns.sql");
+    // 20261208035957 (JOB-154) restates it verbatim but for one more override (the job text masked for a non-party).
+    expect(def!.file, "the latest definition must carry the offer-privacy rule").toBe("20261208035957_job_text_masked_for_everyone_but_the_poster.sql");
     expect(
       text,
       "the RPC returns SETOF jobs, so it must override the column rather than pass the row through",

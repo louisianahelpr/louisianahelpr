@@ -35,7 +35,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { OrderSteps, orderStepAt, type OrderFacts } from "./OrderSteps";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { useMyPaidCents } from "./useMyPaidCents";
-import { pickupTimeOver, porchDayIsNow, porchDayWords, porchPhotoDay } from "./DeclutterPorchDay";
+import { pickupTimeOver, porchDayIsNow, porchDayNear, porchDayWords, porchPhotoDay } from "./DeclutterPorchDay";
 import { problemOnHold } from "./DeclutterProblemOpen";
 import { GOOD_NEWS_NOTE } from "./goodNews";
 import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
@@ -78,8 +78,9 @@ export function useMyHandover(orderId: string) {
  */
 /** "today", "tomorrow", "on Thu, Oct 30". */
 export function onDay(day: string): string {
-  const w = porchDayWords(day);
-  return w === "Today" ? t("dho.today") : w === "Tomorrow" ? t("dho.tomorrow") : t("dho.onDay", { day: w });
+  // FTU-0825: porchDayWords now speaks the member's language, so today/tomorrow are told apart by the day, not the word.
+  const near = porchDayNear(day);
+  return near === "today" ? t("dho.today") : near === "tomorrow" ? t("dho.tomorrow") : t("dho.onDay", { day: porchDayWords(day) });
 }
 
 /** A3-18 (lead 11-01 5:01 PM): the checkout time once booked ("Sat 11/2, 3–5 PM"), or "by <book_by>" while nothing is. */
@@ -502,6 +503,8 @@ export function SellerDeliveryMoney({ itemsCents, problemOpen = false }: { items
  * Audit 11-10 F378: the buyer's caption said "Report it before you take your pickup photo" with no Report button in
  * sight (the card's own "Report a problem" waits for the pickup time to pass). `onProblem` puts a text button right
  * under that sentence, opening the card's one problem form; the card leaves it out while a problem is already open.
+ * Q3-18 FTU-1146: the card finishes a porch pickup with "I got it" only (the pickup photo sits inside that sheet), so the
+ * buyer's caption says report it before you tap I got it, not before a pickup photo step the card no longer has.
  */
 export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; side: "buyer" | "seller"; onProblem?: () => void }) {
   const h = useMyHandover(orderId);
@@ -532,7 +535,7 @@ export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; s
       {h.data.set_out_note && <p className="text-ds-14 [overflow-wrap:anywhere]" data-porch-note="">"{h.data.set_out_note}"</p>}
       <figcaption className="text-ds-13 text-muted-foreground">
         {side === "buyer"
-          ? "This photo shows where it is. Something wrong? Report it before you take your pickup photo."
+          ? t("dho.porchOutBuyerCap")
           : "The buyer sees this photo."}
       </figcaption>
       {side === "buyer" && onProblem && (

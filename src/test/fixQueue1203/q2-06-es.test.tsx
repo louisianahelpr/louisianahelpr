@@ -13,6 +13,8 @@
  * @mutate src/components/shops/shopEditForm.tsx | out.name = shopsErrorMessage("invalid_name"); | out.name = "Give your shop a name of 2 to 60 characters.";
  * @mutate src/lib/shops/shopFlyer.ts | ctx.fillText(wordInLang("shb.flyer.order", "Order and message us on Louisiana Helpr"), W / 2, y); | ctx.fillText("Order and message us on Louisiana Helpr", W / 2, y);
  * @mutate src/components/shops/ShopProfile.tsx | {props.storefront ? ` · ${t("shb.profile.storefront")}` : ""} | {props.storefront ? " · Storefront" : ""}
+ * @mutate src/pages/shops/ShopEditPage.tsx | <ShopsGate title={t("sed.title.mine")} backTo="/shops"> | <ShopsGate title="My shop" backTo="/shops">
+ * @mutate src/components/shops/shopsUi.tsx | <p className="sr-only" role="status">{tr("shb.loadingMore")}</p> | <p className="sr-only" role="status">Loading</p>
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -26,7 +28,11 @@ import type { ShopPage as ShopPageData } from "@/lib/shops/api";
 
 const sb = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: sb }));
-vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
+const feature = vi.hoisted(() => ({ on: true }));
+vi.mock("@/hooks/useFeature", () => ({
+  useFeature: () => feature.on,
+  useFeatureStatus: () => ({ on: feature.on, settled: true, lastAnswer: feature.on, failed: false, tryAgain: () => undefined }),
+}));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
 const account = { user: { id: "u1" }, profile: {}, isLoading: false };
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => account }));
@@ -109,6 +115,7 @@ import { validate } from "@/components/shops/shopEditForm";
 import { EMPTY } from "@/components/shops/shopEditForm";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { blankComments } from "../helpers/blankNonCode";
+import { featureSwitchBatchKey } from "@/lib/featureSwitchQuery";
 
 /** Words that read the same in both languages, or are names and data, not copy. */
 const SAME_IN_BOTH = new Set(["Instagram", "Facebook", "TikTok", "Logo", "Lafayette", "Broussard", "Pan Dulce", "Pan.", "@yourshop", "facebook.com/yourshop", "Kolache", "Go back"]);
@@ -158,6 +165,7 @@ beforeEach(() => {
   orders.mode = "off";
   items.fetchShopItems.mockResolvedValue([itemRow]);
   strikes.fetchMyShopStrikes.mockResolvedValue([]);
+  feature.on = true;
   permits.list = [{ kind: "food_permit", status: "verified", expires_on: "2027-06-01", review_note: null, sent_at: "2026-11-01", expired: false }];
 });
 
@@ -210,5 +218,39 @@ describe("SHO-049: Open a shop / Edit my shop in Español", () => {
     const flyer = blankComments(readFileSync(resolve(__dirname, "../../lib/shops/shopFlyer.ts"), "utf8"));
     expect(flyer).toContain('wordInLang("shb.flyer.order", "Order and message us on Louisiana Helpr")');
     expect(flyer).toContain('wordInLang("shb.flyer.search", `Or search');
+  });
+});
+
+/** /shops/mine before the 'shops' switch answers, and once it answered "not yet" (ShopsGate's own frames). */
+async function drawGate(lang: "en" | "es", answered: boolean): Promise<string> {
+  cleanup();
+  __resetLangForTests();
+  setLang(lang);
+  await ensureLangLoaded();
+  feature.on = false;
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  if (answered) qc.setQueryData(featureSwitchBatchKey("u1"), { shops: false });
+  render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={["/shops/mine"]}>
+        <Routes><Route path="/shops/mine" element={<ShopEditPage />} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  return screen.getByRole("heading", { level: 1 }).textContent ?? "";
+}
+
+describe("SHO-049: /shops/mine's loading and Coming soon frames in Español", () => {
+  it("SHO-049 while Shops loads, the title and the screen reader's loading line read in Spanish", async () => {
+    expect(await drawGate("en", false)).toBe(enShopEdit["sed.title.mine"]);
+    expect(await drawGate("es", false)).toBe(esShopEdit["sed.title.mine"]);
+    expect(screen.getByRole("status").textContent).toBe(esShopsBrowse["shb.loadingMore"]);
+    expect(document.body.textContent).not.toMatch(/My shop|Loading/);
+  });
+
+  it("SHO-049 Coming soon on /shops/mine: the title over the Spanish body is Spanish too", async () => {
+    expect(await drawGate("es", true)).toBe(esShopEdit["sed.title.mine"]);
+    expect(document.body.textContent).toContain(esShopsBrowse["shb.soonBody"]);
+    expect(document.body.textContent).not.toContain("My shop");
   });
 });

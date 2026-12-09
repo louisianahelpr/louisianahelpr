@@ -1,4 +1,5 @@
 import { useEffect, useCallback, useMemo } from "react";
+import { guaranteeClaimMap, withGuaranteeClaim } from "@/lib/guarantee/cardClaim";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { subscribeWithRecovery } from "@/lib/realtimeRecovery";
@@ -303,13 +304,20 @@ export async function fetchPostedActivity(userId: string, opts: { lean?: boolean
   const seriesState = await fetchJobSeriesState(
     rows.filter((j) => !j.parent_job_id && (j.recurrence_days?.length ?? 0) > 0).map((j) => j.id),
   );
-  const postedJobs: Job[] = rows.map((j) => ({
-    ...onContinueDay(j, continueDays),
-    series_ended_on: null,
-    series_split_ok: false,
-    ...seriesState.get(j.id),
-    offered_to_helper_id: offerTargets.get(j.id) ?? null,
-  }));
+  // JOB-502: crews where a member waits on my Confirm arrived / Confirm work (the cores payload; absent = none known).
+  const crewMoveDue = new Set(cores?.crew_poster_move_due ?? []);
+  const posterClaims = guaranteeClaimMap(cores?.poster_guarantee_claims);
+  const postedJobs: Job[] = rows.map((j) => {
+    const row: Job = {
+      ...onContinueDay(j, continueDays),
+      series_ended_on: null,
+      series_split_ok: false,
+      ...seriesState.get(j.id),
+      offered_to_helper_id: offerTargets.get(j.id) ?? null,
+    };
+    // JOB-457: an open Helpr Guarantee request rides on its job (the buckets and the card's line read it).
+    return withGuaranteeClaim(crewMoveDue.has(j.id) ? Object.assign(row, { crew_poster_move_due: true }) : row, posterClaims);
+  });
 
   return {
     postedJobs,
@@ -619,10 +627,12 @@ export async function fetchAppliedActivity(userId: string): Promise<AppliedActiv
       [...jobMap.values()].filter((j) => !j.parent_job_id && (j.recurrence_days?.length ?? 0) > 0).map((j) => j.id),
     );
     // JOBS-12: a job closed to this Helpr has no row above; its title and date come from their own applications.
+    const helprClaims = guaranteeClaimMap(cores?.helpr_guarantee_claims);
     const closedLabels = await fetchClosedJobLabels(apps.some((a) => !jobMap.has(a.job_id)));
     appliedApps = apps.map((a) => {
       const job = jobMap.get(a.job_id);
-      return { ...a, job: job ? { ...onContinueDay(job, continueDays), ...appliedSeries.get(job.id) } : null, closed_job_label: job ? null : closedLabels.get(a.job_id) ?? null };
+      // JOB-457: an open Helpr Guarantee request on the job rides on it (the buckets and the card's line read it).
+      return { ...a, job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays), ...appliedSeries.get(job.id) }, helprClaims) : null, closed_job_label: job ? null : closedLabels.get(a.job_id) ?? null };
     });
   }
 

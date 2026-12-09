@@ -112,7 +112,7 @@ describe("the share links", () => {
   it("the group post is short and plain: the item, its price, the town and the link; no affiliate, ID or fee words", () => {
     const paid = groupPostText(ITEM, ITEM_URL);
     // Audit 11-30 #42 (owner 11-30): the buyer's ONE price, fee included ($85 + $4.25 + 70c), as the link card shows it.
-    expect(paid).toBe(`Selling my Brass table lamp for $89.95 in Delcambre. Message me here: ${ITEM_URL}`);
+    expect(paid).toBe(`Selling my Brass table lamp for $89.95 in Delcambre. Buy it or make an offer here: ${ITEM_URL}`);
     const free = groupPostText({ ...ITEM, current_price_cents: 0, area_label: null }, ITEM_URL);
     expect(free).toBe(`Giving away my Brass table lamp, free to a good home. Grab it here: ${ITEM_URL}`);
     for (const p of [paid, free]) {
@@ -128,7 +128,7 @@ describe("audit 11-30 #42: the share post in Spanish", () => {
     setLang("es");
     await ensureLangLoaded();
     try {
-      expect(groupPostText(ITEM, ITEM_URL)).toBe(`Vendo mi Brass table lamp por $89.95 en Delcambre. Escríbame aquí: ${ITEM_URL}`);
+      expect(groupPostText(ITEM, ITEM_URL)).toBe(`Vendo mi Brass table lamp por $89.95 en Delcambre. Cómprelo o haga una oferta aquí: ${ITEM_URL}`);
       expect(groupPostText({ ...ITEM, current_price_cents: 0, area_label: null }, ITEM_URL)).toBe(
         `Regalo mi Brass table lamp, gratis para quien lo aproveche. Búsquelo aquí: ${ITEM_URL}`,
       );

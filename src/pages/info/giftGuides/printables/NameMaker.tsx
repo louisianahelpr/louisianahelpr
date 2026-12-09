@@ -8,6 +8,7 @@ import { NativeRadio } from "@/components/ui/NativeRadio";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { Dialog, DialogContent, DialogFooter, DialogHero, DialogPrimaryAction, DialogSecondaryAction } from "@/components/ui/dialog";
 import { canPrintDocument, saveOrShareFile } from "@/lib/fileExport";
+import { pickerDesigns, type OverlayDesign, type OverlayProduct, type SheetLayout } from "@/content/printables";
 import {
   NAME_FONTS,
   PAGE,
@@ -17,17 +18,13 @@ import {
   fitLine,
   layoutFor,
   pageSlots,
-  pickerDesigns,
   sheetPages,
   slotTransform,
   MAX_NAME,
   type NameFontId,
   type Names,
-  type OverlayDesign,
-  type OverlayProduct,
   type SheetItem,
-  type SheetLayout,
-} from "@/content/printables";
+} from "@/content/printablesMaker";
 
 /**
  * The name-overlay maker (owner 2026-11-20), its own lazy chunk: gift tags, the Santa letter / Nice List and the

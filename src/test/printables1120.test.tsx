@@ -12,13 +12,13 @@
  *   - the page's head says "free printable Christmas gift tags with names".
  *
  * @mutate src/content/printables.ts |   if (!p.ready) return false; |   if (false) return false;
- * @mutate src/content/printables.ts |   if (at > w && at > 0) size = Math.max(max * 0.45, size * (w / at)); |   if (false) size = Math.max(max * 0.45, size * (w / at));
- * @mutate src/content/printables.ts |     squeeze: final > w + 0.5 ? w / final : 1, |     squeeze: 1,
- * @mutate src/content/printables.ts |  : opts.rows.filter(filled); |  : opts.rows;
- * @mutate src/content/printables.ts |   return s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").slice(0, MAX_NAME); |   return s.slice(0, MAX_NAME);
+ * @mutate src/content/printablesMaker.ts |   if (at > w && at > 0) size = Math.max(max * 0.45, size * (w / at)); |   if (false) size = Math.max(max * 0.45, size * (w / at));
+ * @mutate src/content/printablesMaker.ts |     squeeze: final > w + 0.5 ? w / final : 1, |     squeeze: 1,
+ * @mutate src/content/printablesMaker.ts |  : opts.rows.filter(filled); |  : opts.rows;
+ * @mutate src/content/printablesMaker.ts |   return s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").slice(0, MAX_NAME); |   return s.slice(0, MAX_NAME);
  * @mutate src/pages/info/giftGuides/printables/NameMaker.tsx |       {site && ( |       {false && (
  * @mutate src/pages/info/giftGuides/printables/NameMaker.tsx |       {layout.cutLines && |       {false &&
- * @mutate src/content/printables.ts |   if (layout.fit && feet.length) { |   if (false) {
+ * @mutate src/content/printablesMaker.ts |   if (layout.fit && feet.length) { |   if (false) {
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -26,21 +26,15 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { MemoryRouter } from "react-router-dom";
 import {
-  PAGE,
-  layoutFor,
   PRINTABLES,
-  cleanName,
-  designSize,
-  fitLine,
   isShown,
   printablesForGuide,
   printablesRedirect,
-  sheetPages,
-  sheetSlots,
   shownPrintables,
   type DownloadProduct,
   type OverlayProduct,
 } from "@/content/printables";
+import { PAGE, layoutFor, cleanName, designSize, fitLine, sheetPages, sheetSlots } from "@/content/printablesMaker";
 import { PUBLIC_PAGE_META, NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import NameMaker from "@/pages/info/giftGuides/printables/NameMaker";
 import Printables from "@/pages/info/giftGuides/printables/Printables";
@@ -302,7 +296,7 @@ describe("printables audit 1121 area 5: previews, covers, page counts", () => {
     for (const cover of covers) expect(existsSync(join("public", cover!))).toBe(true);
     expect([...card.querySelectorAll(".pr-card-title")].map((t) => t.textContent)).toEqual(["Girls coloring book", "Boys coloring book"]);
     const buttons = [...card.querySelectorAll("[data-printable-download]")].map((b) => b.getAttribute("aria-label"));
-    expect(buttons).toEqual(["Download the girls coloring book (PDF)", "Download the boys coloring book (PDF)"]);
+    expect(buttons).toEqual(["Download free PDF (21 pages), girls coloring book", "Download free PDF (21 pages), boys coloring book"]);
     // The count is the PDFs' own (their page tree's /Count), so a re-exported book with more pages turns this red.
     for (const f of ["girls", "boys"]) {
       const pdf = readFileSync(join("public/printables/coloring-book", `christmas-coloring-book-${f}.pdf`), "latin1");

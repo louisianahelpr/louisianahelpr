@@ -21,9 +21,13 @@
  * @mutate src/components/shops/ShopEditView.tsx |  placeholder={t("sed.aboutPlaceholder")} |
  * @mutate src/components/shops/ShopOffersFields.tsx | {t("shb.edit.quotesServicesHint")} | {t("shb.edit.quotesHint")}
  * @mutate src/components/shops/ShopDashboardView.tsx | {` ${tr("shb.dash.welcomeCardFee")}`} | {""}
- * @mutate src/components/shops/ShopDashboardView.tsx | setupFeeKnown && setupFeeCents > 0 && idCheck.settled && idCheck.on | setupFeeKnown && setupFeeCents > 0
- * @mutate src/components/shops/ShopDashboardView.tsx |         <li>{tr("shb.dash.welcomePaid")}</li>\n |
+ * @mutate src/hooks/useSellerSetupFeeDue.ts | due: known && cents > 0 && idCheck.settled && idCheck.on, | due: known && cents > 0,
+ * @mutate src/components/shops/ShopDashboardView.tsx |         <li>{tr(setupPaused ? "shb.dash.welcomePaidPaused" : "shb.dash.welcomePaid")}</li>\n |
  * @mutate src/components/shops/ShopHoursFields.tsx | {t("sed.hours")} <OptionalMark /> | {t("sed.hours")}
+ * V-464: without "storefront" ticked the open days fold to one line ("Monday to Friday, 9 AM to 5 PM") with a Change
+ * button; ticking storefront, tapping Change, or a problem with the hours shows the day rows.
+ * @mutate src/components/shops/ShopHoursFields.tsx |   if (!storefront && !showDays && !errors.hours) { |   if (false) {
+ * @mutate src/components/shops/ShopHoursFields.tsx |     if (prevOpen && last && last.opens === h.opens && last.closes === h.closes) last.days.push(d); |     if (prevOpen && last) last.days.push(d);
  * @mutate src/components/shops/ShopEditView.tsx | <Label htmlFor="shop-about">{t("sed.about")} <OptionalMark /></Label> | <Label htmlFor="shop-about">{t("sed.about")}</Label><OptionalMark />
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -63,7 +67,7 @@ vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({
 }));
 vi.mock("@/components/shops/ShopFaqs", () => ({ default: () => null }));
 vi.mock("@/components/shops/ShopPolicies", () => ({ default: () => <section data-testid="shop-policies">Paying</section> }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() } }));
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/toastPolicy", () => ({ confirmConsequential: vi.fn() }));
 vi.mock("@/lib/shops/publicShop", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/publicShop")>()),
@@ -89,6 +93,8 @@ vi.mock("@/lib/shops/api", async (orig) => ({
 import PublicShopView from "@/components/shops/PublicShopView";
 import ShopEditPage from "@/pages/shops/ShopEditPage";
 import ShopDashboardView from "@/components/shops/ShopDashboardView";
+import { hoursSummary } from "@/components/shops/ShopHoursFields";
+import { t as tr } from "@/lib/i18n/language";
 
 function mount(path: string, route: string, el: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -152,7 +158,7 @@ describe("Q3-26 no-shop dashboard", () => {
     expect(screen.getByText("Sell what you make to neighbors near you")).toBeTruthy();
     expect(points).toEqual([
       "Cakes, crafts, plants, gifts: anything you make or sell locally.",
-      "Free to open, and you keep the full price you set. Buyers pay a small service fee on top. If you cancel an order after you accept it, its card fee comes out of your next payout.",
+      "Free to open, and you keep the full price you set. If you cancel an order after you accept it, the card cost comes out of your next payout.",
       "Buyers order and message you in the app. You choose pickup or delivery.",
       "We send your money to your bank after the buyer gets their order. You set up payouts once in Settings.",
     ]);
@@ -172,10 +178,13 @@ describe("Q3-26 no-shop dashboard", () => {
   it("V-458 V-461: an owed setup fee is named at the platform's live amount, from the first payout", async () => {
     fx.fee = 250;
     mount("/shops/dashboard", "/shops/dashboard", <ShopDashboardView embedded={false} />);
-    const fees = (await screen.findAllByTestId("shop-welcome-fees")).at(-1) as HTMLElement;
+    const feeNodes = await screen.findAllByTestId("shop-welcome-fees");
+    const fees = feeNodes[feeNodes.length - 1];
     expect(fees.textContent).toContain("A one-time $2.50 setup fee comes out of your first payout.");
     expect(fees.textContent).toContain("you keep the full price you set");
-    expect(fees.textContent).toContain("its card fee comes out of your next payout");
+    expect(fees.textContent).toContain("the card cost comes out of your next payout");
+    // Members never read a fee name (membersSeeNoFeeWords, owner 2026-10-25); Shops has no service-fee exception.
+    expect(fees.textContent).not.toMatch(/service fee|card fee/);
   });
 
   it.each([
@@ -185,7 +194,8 @@ describe("Q3-26 no-shop dashboard", () => {
   ])("V-458 V-461: %s: no setup fee is promised", async (_label, st) => {
     Object.assign(fx, st);
     mount("/shops/dashboard", "/shops/dashboard", <ShopDashboardView embedded={false} />);
-    const fees = (await screen.findAllByTestId("shop-welcome-fees")).at(-1) as HTMLElement;
+    const feeNodes = await screen.findAllByTestId("shop-welcome-fees");
+    const fees = feeNodes[feeNodes.length - 1];
     expect(fees.textContent).not.toMatch(/setup fee/);
     expect(fees.textContent).toContain("you keep the full price you set");
   });
@@ -263,6 +273,42 @@ describe("Q3-26 open-a-shop form", () => {
 
   it("V-466 V-467 V-468 V-469 V-470: every new form word is in Spanish, with no em dash in either language", () => {
     for (const k of ["sed.optional", "sed.categoryHint", "sed.aboutPlaceholder", "sed.sosHelp", "sed.openNext", "sed.aboutHint", "sed.sosAsk"] as const) {
+      expect(esShopEdit[k]).not.toBe(enShopEdit[k]);
+      expect(enShopEdit[k]).not.toMatch(/—/);
+      expect(esShopEdit[k]).not.toMatch(/—/);
+    }
+  });
+
+  it("V-464: with no storefront the open days are one line with a Change button, not seven rows of times", async () => {
+    await form();
+    expect(screen.queryAllByTestId("shop-hours-day")).toHaveLength(0);
+    expect(document.querySelectorAll('#shop-hours input[type="time"]')).toHaveLength(0);
+    expect(screen.getByTestId("shop-hours-summary").textContent).toBe("Monday to Friday, 9 AM to 5 PM");
+    expect(screen.getByText(enShopEdit["sed.hoursSummaryHint"])).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Change days and hours" }));
+    expect(screen.getAllByTestId("shop-hours-day")).toHaveLength(7);
+    expect(screen.queryByTestId("shop-hours-summary")).toBeNull();
+  });
+
+  it("V-464: ticking 'I have a storefront' shows the day rows at once", async () => {
+    await form();
+    fireEvent.click(document.getElementById("shop-storefront") as HTMLElement);
+    expect(screen.getAllByTestId("shop-hours-day")).toHaveLength(7);
+    expect(screen.queryByRole("button", { name: "Change days and hours" })).toBeNull();
+  });
+
+  it("V-464: the one-line summary groups days with the same times and says when no day is set", () => {
+    const h = (open: number[], times: Record<number, [string, string]> = {}) =>
+      Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, { open: open.includes(d), opens: times[d]?.[0] ?? "09:00", closes: times[d]?.[1] ?? "17:00" }]));
+    expect(hoursSummary(tr, h([1, 2, 3, 4, 5]))).toBe("Monday to Friday, 9 AM to 5 PM");
+    expect(hoursSummary(tr, h([1, 2, 3, 6], { 3: ["10:00", "14:30"] }))).toBe("Monday, Tuesday, 9 AM to 5 PM; Wednesday, 10 AM to 2:30 PM; Saturday, 9 AM to 5 PM");
+    expect(hoursSummary(tr, h([6, 0]))).toBe("Saturday, Sunday, 9 AM to 5 PM");
+    expect(hoursSummary(tr, h([]))).toBe("");
+  });
+
+  it("V-464: the new hours words are in Spanish, with no em dash in either language", () => {
+    for (const k of ["sed.hoursDays", "sed.hoursSummaryHint", "sed.hoursChange", "sed.hoursNoneSet"] as const) {
+      expect(esShopEdit[k]).toBeTruthy();
       expect(esShopEdit[k]).not.toBe(enShopEdit[k]);
       expect(enShopEdit[k]).not.toMatch(/—/);
       expect(esShopEdit[k]).not.toMatch(/—/);

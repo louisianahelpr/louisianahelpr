@@ -115,7 +115,7 @@ describe("BUY-31: the order card agrees with a refund", () => {
   it("no refund: handed over, and it's yours, with the review and the help offer", async () => {
     show();
     expect(await screen.findByText("Handed over. It's yours.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Pickup|Order) details$/ }));
     expect(await screen.findByText("Review form")).toBeInTheDocument();
     expect(await screen.findByText("Help panel (offers)")).toBeInTheDocument();
   });
@@ -130,20 +130,20 @@ describe("BUY-31: the order card agrees with a refund", () => {
     const { container } = show();
     expect(await screen.findByText(words)).toBeInTheDocument();
     expect(container.textContent).not.toContain("It's yours");
-    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Pickup|Order) details$/ }));
     expect(await screen.findByText(`Help panel (${help})`)).toBeInTheDocument();
   });
 
   it.each([
     ["succeeded", "Returned. You got $43.34 back."],
-    ["pending", "Returned. $43.34 is on its way back to your card."],
+    ["pending", "Returned. $43.34 is on its way back to you."],
   ])("AUD31-36: a full refund with the item given back (agreed, returned_at; refund %s) says Returned, never that it's yours, and offers no help moving it", async (refundStatus, words) => {
     state.refund = "agreed";
     state.refundExtra = { returned_at: "2026-10-22T15:00:00Z", refund_cents: 4334, refund_status: refundStatus };
     const { container } = show();
     expect(await screen.findByText(words)).toBeInTheDocument();
     expect(container.textContent).not.toContain("It's yours");
-    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Pickup|Order) details$/ }));
     expect(await screen.findByText("Help panel (booked only)")).toBeInTheDocument();
   });
 
@@ -152,7 +152,7 @@ describe("BUY-31: the order card agrees with a refund", () => {
     state.refundExtra = { returned_at: null, refund_cents: 2000, refund_status: "succeeded" };
     show();
     expect(await screen.findByText("Handed over. It's yours.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Pickup|Order) details$/ }));
     expect(await screen.findByText("Help panel (offers)")).toBeInTheDocument();
   });
 
@@ -161,7 +161,7 @@ describe("BUY-31: the order card agrees with a refund", () => {
     state.problems = [{ id: "p1", order_id: "o1", opener_side: "buyer" }];
     show();
     expect(await screen.findByText("On hold until the problem is decided.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Pickup|Order) details$/ }));
     expect(await screen.findByText("Review form (problem open)")).toBeInTheDocument();
     expect(await screen.findByText("Help panel (booked only)")).toBeInTheDocument();
   });
@@ -178,7 +178,7 @@ describe("BUY-31: the order card agrees with a refund", () => {
     state.cart = [line({ handover, delivery_task_id: handover === "delivery" ? "t1" : null })];
     const { container } = show();
     await screen.findByText("Handed over. It's yours.");
-    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Pickup|Order) details$/ }));
     await waitFor(() => expect(container.querySelector("[data-order-body]")).not.toBeNull());
     expect(container.textContent?.match(/Handed over/g)).toHaveLength(1);
   });
@@ -215,7 +215,7 @@ describe("F382: the refund panel's report button asks Louisiana Helpr to look", 
     state.refund = "declined";
     const { container } = show();
     await screen.findByText("Oak chair");
-    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Pickup|Order) details$/ }));
     const panel = await waitFor(() => { const p = container.querySelector("[data-refund-panel]"); if (!p) throw new Error("no panel"); return p as HTMLElement; });
     expect(panel.textContent).toContain("Ask Louisiana Helpr to look");
     expect(panel.textContent).not.toContain("Report a problem");

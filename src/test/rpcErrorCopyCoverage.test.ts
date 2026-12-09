@@ -91,6 +91,11 @@ const UNREACHABLE: Allowlist = {
   // never shows a batch error; any refusal falls back to the per-order read, whose own code and copy stand.
   declutter_my_order_cards: Object.fromEntries(["feature_disabled", "item_not_found", "not_authenticated", "problem_not_found", "too_many_orders"]
     .map((code) => [code, { reason: "orderCards never shows a batch error: it asks the per-order read instead, whose own code and copy stand (and sends at most 200 ids a call)" }])),
+  // Q4-33 DEC-319 (20261208031747): attachStagedPhotos (src/lib/declutter/api.ts) never shows a refusal of the one-call
+  // attach: any refusal falls back to the one-photo path (addPhotoSteadily -> declutter_add_item_photo), whose own codes
+  // and copy stand; only a dropped connection is said, in the screen's photo-trouble panel.
+  declutter_add_item_photos: Object.fromEntries(["account_restricted", "declutter_strikes_blocked", "feature_disabled", "item_not_editable", "item_not_found", "not_authenticated", "photo_not_uploaded", "too_many_photos", "under_18"]
+    .map((code) => [code, { reason: "attachStagedPhotos never shows the one-call attach's refusal: it attaches each photo with declutter_add_item_photo instead, whose own code and copy stand" }])),
   // Sponsor giveaway page view counter (20261109162829, 2026-11-09): the page calls it only after sponsor_public_state said on=true for the
   // same visitor, it shows nothing, and a failure is dropped (src/pages/sponsor/SponsorPage.tsx): no words to show.
   sponsor_log_visit: { feature_disabled: { reason: "a page-view counter with no screen; called only after the page read on=true, and a refusal is dropped silently" } },
@@ -116,6 +121,13 @@ const UNREACHABLE: Allowlist = {
     unknown_task_source: { reason: "the task was found by source_kind = 'shop_delivery', which helpr_task_source_event dispatches, so it never falls through to unknown_task_source" },
     delivery_made: { reason: "only the collecting path calls shop_delivery_refund, right after it set the task to 'failed', so shop_delivery_reserved_cents is 0 (no refund row yet, no task picked_up/delivered/confirmed) and delivery_made cannot fire" },
   },
+  // SHO-255 (20261209061500): the buyer's take-back runs shops_confirm_pickup itself, so the same unreachable codes.
+  shops_withdraw_problem: {
+    ...Object.fromEntries(["already_paid_out", "item_not_found", "order_not_paid", "refund_amount_unknown", "refund_payment_unknown"]
+      .map((code) => [code, { reason: SHOP_TASK_NOT_DECLUTTER }])),
+    unknown_task_source: { reason: "shops_confirm_pickup finds the task by source_kind = 'shop_delivery', which helpr_task_source_event dispatches, so it never falls through to unknown_task_source" },
+    delivery_made: { reason: "only the collecting path calls shop_delivery_refund, right after it set the task to 'failed', so shop_delivery_reserved_cents is 0 and delivery_made cannot fire" },
+  },
   // Owner 11-07 (20261107232700): fetchSaveCounts (src/lib/declutter/saveCounts.ts) sends at most PER_READ = 200 ids a
   // call (it chunks), which is exactly the RPC's limit, so its 'invalid_request' (more than 200) cannot come from there.
   declutter_item_save_counts: {
@@ -136,6 +148,12 @@ const UNREACHABLE: Allowlist = {
   declutter_seller_on_time_handovers: {
     feature_disabled: { reason: "no code's words at this site: a failed read shows no badge on the seller card" },
     not_authenticated: { reason: ANON_REVOKED },
+  },
+  // FTU-1147 (20261207163629): useOrderTalkHelper asks only while declutter_manager is on for the viewer, and the order
+  // chat reads `.data ?? null`: a failed read (a mid-session switch-off included) leaves the chat's own rule line without
+  // the "{name} helps the seller" line, so no code's words exist at that site.
+  declutter_order_talk_helper: {
+    feature_disabled: { reason: "no code's words at this site: a failed read leaves the order chat's rule line without the manager line (DeclutterOrderTalk reads .data ?? null)" },
   },
   // Q2104 (20261106170629): fetchShopOrderBuyerNames feeds the Shop dashboard's card headings ("New order from Ana");
   // a failed read leaves the plain heading ("New order") and the orders still show, so no code's words exist there.
@@ -256,6 +274,11 @@ const UNREACHABLE: Allowlist = {
   },
   get_applicant_category_counts: {
     feature_disabled: { reason: "no message exists at this site: useApplicantCategoryCounts runs only while applicant_proof is on, and any error leaves the proof line out." },
+  },
+  // JOB-454 (20261209043205): a display read behind the chip; it runs only inside the refunds switch provider's on
+  // branch, and any error leaves the chip hidden with no words (never a form the server may then refuse).
+  refund_request_helpr_can_receive: {
+    feature_disabled: { reason: "no message exists at this site: RefundAskChip renders only while refund_requests is on for the poster, and any error leaves the chip hidden." },
   },
   // Dispute settlement RPCs (20260915034822). These codes ARE user-reachable,
   // but their copy is rendered by each caller's own dispute-copy path, not the

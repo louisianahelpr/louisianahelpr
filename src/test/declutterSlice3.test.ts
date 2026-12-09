@@ -9,11 +9,11 @@
  * Concurrency (two real sessions, 6 races x 20 rounds, red on a planted
  * unlocked copy): scripts/declutter/race-accept.mjs.
  *
- * @mutate supabase/migrations/20261107174801_declutter_buy_now_one_page.sql |    WHERE i.id = p_item_id\n   FOR UPDATE; |    WHERE i.id = p_item_id;
- * @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql |    WHERE id = p_item_id AND status = 'live'\n  RETURNING seller_id, title INTO v_seller, v_title; |    WHERE id = p_item_id\n  RETURNING seller_id, title INTO v_seller, v_title;
+ * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |    WHERE i.id = p_item_id\n   FOR UPDATE; |    WHERE i.id = p_item_id;
+ * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |    WHERE id = p_item_id AND status = 'live'\n  RETURNING seller_id, title INTO v_seller, v_title; |    WHERE id = p_item_id\n  RETURNING seller_id, title INTO v_seller, v_title;
  * @mutate supabase/migrations/20261014210518_declutter_slice3_offers_checkout.sql | CREATE UNIQUE INDEX IF NOT EXISTS declutter_offers_one_accepted | CREATE INDEX IF NOT EXISTS declutter_offers_one_accepted
  * @mutate supabase/migrations/20261014210518_declutter_slice3_offers_checkout.sql | CREATE UNIQUE INDEX IF NOT EXISTS declutter_cart_one_active | CREATE INDEX IF NOT EXISTS declutter_cart_one_active
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   SELECT * INTO o FROM public.declutter_orders WHERE id = p_order_id FOR UPDATE;\n  v_found := FOUND; |   SELECT * INTO o FROM public.declutter_orders WHERE id = p_order_id;\n  v_found := FOUND;
+ * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql |   SELECT * INTO o FROM public.declutter_orders WHERE id = p_order_id FOR UPDATE;\n  v_found := FOUND; |   SELECT * INTO o FROM public.declutter_orders WHERE id = p_order_id;\n  v_found := FOUND;
  * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF p_amount_cents * 2 < v_item.o_price_cents THEN |   IF false THEN
  * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF COALESCE(v_rules.auto_offers, false) AND v_rules.floor_price_cents < v_item.o_price_cents THEN |   IF v_rules.floor_price_cents < v_item.o_price_cents THEN
  * @mutate supabase/migrations/20261120014036_declutter_shop_sale.sql |        SET current_price_cents = greatest(p.floor_price_cents, (ceil(COALESCE(p.drop_stop_cents, p.floor_price_cents) / 100.0) * 100)::integer, |        SET current_price_cents = greatest(
@@ -168,7 +168,7 @@ describe("Declutter slice 3: offers, price drops, checkout records, strikes (202
     const policy = newestItemsReadPolicy();
     expect(policy).toContain("AND NOT seller_hidden");
     expect(policy).not.toContain("declutter_seller_hidden(");
-    expect(flat(body("declutter_lock_buyable_item"))).toContain("OR public.declutter_seller_out(o_seller_id) OR (v_seed AND public.seed_hidden_for(p_buyer)) THEN RAISE EXCEPTION 'item_not_found'");
+    expect(flat(body("declutter_lock_buyable_item"))).toContain("OR public.declutter_seller_out(o_seller_id) OR (v_seed AND public.seed_hidden_for(p_buyer)) OR public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(o_seller_id) THEN RAISE EXCEPTION 'item_not_found'"); // + DEC-127 (20261208001000)
     // The policy helper answers only for a member with a live listing (no ban/strike oracle for any id).
     expect(flat(body("declutter_seller_hidden"))).toContain("WHERE i.seller_id = p_seller AND i.status IN ('live', 'reserved')) AND public.declutter_seller_out(p_seller);");
     // B32/B33: an under-18 or business-like seller cannot sell.

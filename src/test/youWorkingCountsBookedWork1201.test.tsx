@@ -64,7 +64,7 @@ describe("12-1 #8: the You page's Working tile counts every booked job, under wa
     applied.value = [UNDER_WAY, SUBMITTED, STILL_APPLIED];
     render(<MemoryRouter><YourActivity /></MemoryRouter>);
     const tiles = screen.getAllByRole("button").map((t) => t.textContent);
-    expect(tiles).toContain("Jobs Working · 2 booked");
-    expect(tiles).not.toContain("Jobs Working · None yet");
+    expect(tiles).toContain("Jobs I'm doing · 2 booked");
+    expect(tiles).not.toContain("Jobs I'm doing · None yet");
   });
 });

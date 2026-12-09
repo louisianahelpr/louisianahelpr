@@ -28,7 +28,7 @@ import { blankComments } from "./helpers/blankNonCode";
 // @mutate src/pages/auth/signup/SignupStep1.tsx | size="iconCompact" onClick={() => setShowPassword(!showPassword)} | size="icon" onClick={() => setShowPassword(!showPassword)}
 // @mutate src/pages/info/Legal.tsx | size="iconCompact" onClick={closeSearch} | size="icon" onClick={closeSearch}
 // @mutate src/pages/search/SearchPage.tsx | size="iconCompact" onClick={() => setDraft("")} | size="icon" onClick={() => setDraft("")}
-// @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx |       className={`relative shrink-0 btn-press | className={`relative h-10 w-10 shrink-0 btn-press
+// @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx |       className={`relative shrink-0 ${word ? "gap-1.5 px-2" : ""} btn-press | className={`relative h-10 w-10 shrink-0 ${word ? "gap-1.5 px-2" : ""} btn-press
 
 const REPO = resolve(__dirname, "../..");
 const code = (f: string) => blankComments(readFileSync(resolve(REPO, f), "utf8"));

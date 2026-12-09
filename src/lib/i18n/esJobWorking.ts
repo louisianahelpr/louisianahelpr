@@ -207,4 +207,15 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.page.applyNextName": "Postularse es gratis. {name} elige a quién contratar y le avisaremos si es usted.",
   "jw.done.payoutSetup": "Termine de configurar sus pagos",
   "jw.done.payoutSetupDetail": "Su pago espera hasta que agregue su banco",
+  // Fix queue 1203 Q3-27 JOB-522 / FTU-0397: la segunda línea de la serie.
+  "jw.seriesEnded": "Terminada. No hay visitas nuevas",
+  "jw.seriesNeedsOkLine": "La próxima visita necesita su aprobación {date}",
+  "jw.seriesNextChargeFor": "Próximo cobro {date} (por la visita del {visit})",
+  "jw.seriesNextVisit": "Próxima visita {date}",
+  "jw.seriesPaused": "En pausa hasta que contrate a un Helpr",
+  "jw.seriesNoMoreVisits": "No quedan visitas",
+  "jw.setDayChip": "¿No terminó? Fije un día",
+  "jw.setDayAskDifferent": "Pedir otro día",
+  "jw.setDayHint": "¿No pudo terminar hoy? Más → ¿No terminó? Fije un día.",
+  "jw.weeklyHoursLink": "Fije sus horas de la semana",
 };

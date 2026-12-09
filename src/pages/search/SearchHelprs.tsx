@@ -5,6 +5,7 @@ import { skillChipLabel, type JobCategory } from "@/lib/jobCategories";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enSearch";
 import { t } from "@/lib/i18n/language";
+import { useAgeGate } from "@/hooks/useAgeGate";
 
 const LINK_CLASS = "font-semibold underline underline-offset-2";
 const LINK_STYLE = { color: "hsl(var(--bark))" } as const;
@@ -15,10 +16,13 @@ const LINK_STYLE = { color: "hsl(var(--bark))" } as const;
  * find a Helpr who does it. It shows with the words (no read waits on it), so nothing below moves when results land.
  */
 export function SearchHireLine({ helprsHref }: { helprsHref: string }) {
+  // Q1586(c): under 18, Post a job is greyed and a tap says why instead of opening the form.
+  const { underAge, explain, gatedProps } = useAgeGate();
   return (
     <p className="font-sans text-ds-13 text-muted-foreground px-1" data-search-hire-line="">
       {t("srch.where")} {t("srch.hireLead")}{" "}
-      <Link to="/post-job" className={LINK_CLASS} style={LINK_STYLE} data-search-hire-post="">{t("srch.postJob")}</Link>
+      <Link to="/post-job" className={LINK_CLASS} style={LINK_STYLE} data-search-hire-post=""
+        onClick={(e) => { if (underAge) { e.preventDefault(); explain("post"); } }} {...gatedProps("post")}>{t("srch.postJob")}</Link>
       {" "}{t("srch.or")}{" "}
       <Link to={helprsHref} className={LINK_CLASS} style={LINK_STYLE} data-search-hire-helprs="">{t("srch.findHelprLower")}</Link>.
     </p>

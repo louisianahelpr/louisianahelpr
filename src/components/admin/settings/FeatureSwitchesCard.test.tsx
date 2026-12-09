@@ -29,11 +29,13 @@ vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown
 let audience = "testers";
 let withDeclutter = false;
 let withPaypal = false;
+let withShops = false;
 let declutterOn = false;
 const rpc = vi.fn(async (fn: string, args?: { p_key?: string; p_audience?: string; p_keys?: string[] }) => {
   if (fn === "admin_list_feature_switches") {
     const rows = [{ key: "switch_canary", audience, description: "Gates no feature.", created_at: "", updated_at: "" }];
     if (withPaypal) rows.push({ key: "paypal_payments", audience: "off", description: "PayPal.", created_at: "", updated_at: "" });
+    if (withShops) rows.push({ key: "shops", audience: "off", description: "Shops.", created_at: "", updated_at: "" });
     if (withDeclutter) rows.push({ key: "declutter", audience: "off", description: "Declutter.", created_at: "", updated_at: "" });
     return { data: rows, error: null };
   }
@@ -61,6 +63,7 @@ beforeEach(() => {
   audience = "testers";
   withDeclutter = false;
   withPaypal = false;
+  withShops = false;
   declutterOn = false;
   rpc.mockClear();
   requireBiometricMock.mockReset();
@@ -133,6 +136,18 @@ describe("FeatureSwitchesCard", () => {
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
+  // SHO-004 (fix queue 12-03 Q1-04, review 2): the admin is told what Off does to orders already placed.
+  // @mutate src/components/admin/settings/FeatureSwitchesCard.tsx |               {s.key === "shops" && ( |               {false && (
+  it("SHO-004 the Shops switch says open orders still finish when it is off, and only the Shops switch says it", async () => {
+    withShops = true;
+    withDeclutter = true;
+    render(wrap(<FeatureSwitchesCard />));
+    const line = await screen.findByTestId("shops-switch-off-line");
+    expect(line.textContent).toBe("Off: open orders still finish. No new shops or orders.");
+    expect(screen.getAllByTestId("shops-switch-off-line")).toHaveLength(1);
+    expect(line.closest("li")?.querySelector("[data-switch-key]")?.textContent).toBe("shops");
+  });
+
   it("a passed confirmation calls admin_set_feature_switch once and re-reads the list", async () => {
     requireBiometricMock.mockResolvedValue(true);
     await askForEveryone();
@@ -152,4 +167,5 @@ describe("FeatureSwitchesCard", () => {
     expect(toastSuccess).not.toHaveBeenCalled();
     rpc.mockImplementation(original);
   });
+
 });

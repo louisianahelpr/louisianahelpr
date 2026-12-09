@@ -27,6 +27,10 @@ import { formatPrice } from "@/lib/declutter/distance";
 // the reading).
 // DEC-200 (Q1-18): the Deliver screens read the one-time setup fee; none owed here.
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
+// FTU-1266 (Q3-18): a signed-out viewer reads the platform's fee instead; this card is a signed-in member's, and the
+// platform read is stubbed so the card renders without a query client or the network.
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: null }) }));
+vi.mock("@/hooks/useOnboardingFee", () => ({ useOnboardingFeeQuery: () => ({ data: undefined, isSuccess: false }), useOnboardingFeeCents: () => null }));
 vi.mock("@/components/browseMap/useMapJobs", () => ({ useMapJobs: () => ({ jobs: [{ parish: "Vermilion" }], loadError: null }) }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 
@@ -46,7 +50,7 @@ describe("the Deliver tab explains itself", () => {
     // (2026-10-28 rule: less 5% + 70c, rounded down).
     expect([small, large]).toEqual(["$12", "$31"]);
     // Design audit 11-17 #18: two short lines up front; the steps and rules behind "How deliveries work".
-    expect(pay).toBe(`A ${EXAMPLE_MILES}-mile trip pays you ${small}, or ${large} for a large item. Tips are all yours.`);
+    expect(pay).toBe(`A ${EXAMPLE_MILES}-mile trip (seller to buyer) pays you ${small}, or ${large} for a large item. Tips are all yours.`);
     expect(container.querySelector("[data-deliver-what]")?.textContent).toBe("Pick up from a neighbor, drop at the buyer's door.");
     const how = container.querySelector("details[data-deliver-how]")!;
     expect(how.querySelector("summary")?.textContent).toBe("How deliveries work");

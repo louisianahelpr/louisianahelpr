@@ -29,7 +29,8 @@ import { useSidePanel } from "@/components/sidePanelOpen";
 import { useNavUnreadCount } from "@/components/mobileNav/useNavUnreadCount";
 import { useNeedsYouCounts } from "@/lib/needsYouStore";
 import { prefetchRoute } from "@/lib/routePrefetch";
-import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
+import { railShowsOn } from "@/lib/desktopNavRoutes";
+import { useNotFoundPathname } from "@/lib/notFoundPath";
 import { SoonPill } from "@/components/sections/SoonPill";
 import { PreviewPill } from "@/components/sections/PreviewPill";
 import { useLanguage } from "@/lib/i18n/language";
@@ -107,6 +108,7 @@ const DesktopSidebarRail = () => {
   const { t: tr } = useLanguage();
   const { open: sidePanelOpen } = useSidePanel();
   const location = useLocation();
+  const notFoundPath = useNotFoundPathname(); // V-005: a member's 404 keeps the rail
   const { user, isAdmin } = useCurrentUser();
   // Declutter (docs/specs/declutter-auctions.md row 1: its own tab) joins the
   // destinations after Messages only while the hidden switch is on for this
@@ -163,7 +165,7 @@ const DesktopSidebarRail = () => {
     youItem,
   ];
 
-  if (!isDesktopRailRoute(location.pathname)) return null;
+  if (!railShowsOn(location.pathname, notFoundPath)) return null;
   // The rail is authed app chrome — its destinations are ProtectedRoutes. On a
   // guest-reachable rail route (e.g. /browse, which redirects authed users to
   // /home, so its visitor is ALWAYS logged out) rendering the rail would

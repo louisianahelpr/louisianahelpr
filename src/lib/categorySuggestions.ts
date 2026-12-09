@@ -83,6 +83,14 @@ export async function reviewCategorySuggestion(id: string, approve: boolean, not
   return rpcResult(res, (e) => admin?.rpcErrorMessage("admin_review_category_suggestion", e) ?? null) as number;
 }
 
+/** SHO-457: an approved suggestion is in the app now; it (and every match) leaves the approved list. */
+export async function markCategorySuggestionAdded(id: string): Promise<number> {
+  const res = await supabase.rpc("admin_mark_category_suggestion_added", { p_id: id });
+  const admin = res.error ? await loadAdminRpcErrorCopy() : null;
+  // Never null on success: it returns how many rows it marked or raises.
+  return rpcResult(res, (e) => admin?.rpcErrorMessage("admin_mark_category_suggestion_added", e) ?? null) as number;
+}
+
 /** The words to show for any error these helpers threw. */
 export function suggestionErrorMessage(err: unknown): string {
   const m = (err as { userMessage?: unknown } | null)?.userMessage;

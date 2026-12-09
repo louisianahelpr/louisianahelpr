@@ -177,6 +177,11 @@ const Footer = (_props: { landing?: boolean } = {}) => {
             <br />
             {w("footer.taglineTail", "for Louisiana.")}
           </p>
+          {/* V-647 (audit 12-03): a newcomer doesn't know Declutter means buying and selling used things, or that a
+              Helpr is someone you hire. One plain line says it. */}
+          <p className="max-w-xs text-ds-13 leading-relaxed text-[hsl(var(--olivewood))]/80" data-footer-what-we-do="">
+            {shopsOpen ? w("footer.whatWeDoShops", "Hire local help, find work, buy and sell used things, or shop local stores.") : w("footer.whatWeDo", "Hire local help, find work, or buy and sell used things.")}
+          </p>
         </div>
 
         {/* Company */}
@@ -237,7 +242,8 @@ const Footer = (_props: { landing?: boolean } = {}) => {
               {/* L035 (landing audit 11-09): the Helpr directory (open to guests, F071) had no link from the landing or
                   the footer. */}
               <Link to="/helprs" className={FOOTER_LINK}>
-                {w("footer.findHelpr", "Find a Helpr")}
+                {/* V-647: "Find a Helpr" assumed the visitor knew what a Helpr is. */}
+                {w("footer.hireLocal", "Hire local help")}
               </Link>
             </li>
             <li>
@@ -322,9 +328,30 @@ const Footer = (_props: { landing?: boolean } = {}) => {
           </ul>
         </div>
 
-        {/* Follow — App Store icon (download) + Facebook + Instagram (socials).
-            Compact squircle chips, one row. */}
+        {/* FTU-0045 (fix queue Q3-34): the App Store link has its own group, "Get the app", with words on it (an
+            Apple glyph alone among the socials read as one more social icon). Follow keeps Facebook and Instagram. */}
         <div className="min-[620px]:col-span-3">
+          {APP_STORE_LISTING_LIVE && (
+            <>
+              <h2
+                className="text-ds-11 font-semibold mb-3 uppercase tracking-[0.18em]"
+                style={{ color: "hsl(var(--muted-foreground))" }}
+              >
+                {w("footer.getApp", "Get the app")}
+              </h2>
+              <a
+                href={APP_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-footer-app-store=""
+                className="mb-5 inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[hsl(var(--olivewood))] px-4 text-ds-13 font-semibold text-[hsl(var(--parchment))] shadow-sm transition-all duration-300 ease-out hover:brightness-110"
+              >
+                <Apple className="h-[18px] w-[18px] shrink-0" fill="currentColor" aria-hidden />
+                {w("footer.appStoreTitle", "Download on the App Store")}
+                <span className="sr-only">{w("footer.newTab", " (opens in a new tab)")}</span>
+              </a>
+            </>
+          )}
           <h2
             className="text-ds-11 font-semibold mb-3 uppercase tracking-[0.18em]"
             style={{ color: "hsl(var(--muted-foreground))" }}
@@ -340,22 +367,8 @@ const Footer = (_props: { landing?: boolean } = {}) => {
               the circles `rounded-full` implies. Height was never the problem —
               width was being taken away. */}
           <div className="flex items-center gap-2.5">
-            {/* The App Store chip was hidden while the listing 404'd (owner,
-                2026-10-04, Q1124); it is back since Apple released 1.0.4 on
-                2026-11-19 (Q1289). Facebook and Instagram are both real,
-                clickable accounts. */}
-            {APP_STORE_LISTING_LIVE && (
-              <a
-                href={APP_STORE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--olivewood))] text-[hsl(var(--parchment))] shadow-sm transition-all duration-300 ease-out hover:brightness-110"
-                aria-label={w("footer.appStore", "Download Helpr on the App Store (opens in a new tab)")}
-                title={w("footer.appStoreTitle", "Download on the App Store")}
-              >
-                <Apple className="h-[18px] w-[18px]" fill="currentColor" />
-              </a>
-            )}
+            {/* Facebook and Instagram are both real, clickable accounts. The App Store link (hidden while the listing
+                404'd, Q1124; back since 1.0.4, Q1289) is the "Get the app" group above. */}
             <a
               href={FACEBOOK_URL}
               target="_blank"

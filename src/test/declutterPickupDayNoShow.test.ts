@@ -4,7 +4,7 @@
  * didn't show." The pickup-day card now leaves out an order whose no-show report is waiting, as it already left out an
  * order on hold.
  *
- * @mutate src/components/declutter/BuyingOrders.tsx |   for (const [id, v] of views) if (v.facts.problem \|\| v.noShow) out.add(id); |   for (const [id, v] of views) if (v.facts.problem) out.add(id);
+ * @mutate src/components/declutter/BuyingOrders.tsx |   for (const [id, v] of views) if (v.facts.problem \|\| v.noShow \|\| v.facts.sellerConfirmed) out.add(id); |   for (const [id, v] of views) if (v.facts.problem \|\| v.facts.sellerConfirmed) out.add(id);
  * @mutate src/components/declutter/BuyingOrders.tsx |       noShow: !!noShow, |       noShow: false,
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx | held={pickupDayHeld(trk.views)} /> | held={new Set(trk.live.filter((o) => trk.views.get(o.orderId)?.facts.problem).map((o) => o.orderId))} />
  */

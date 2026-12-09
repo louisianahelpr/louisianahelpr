@@ -18,7 +18,7 @@ export const esCreateSheets: Record<keyof typeof enCreateSheets, string> = {
   "cs.openShop": "Abrir una tienda",
   "cs.listRent": "Poner en alquiler",
   "cz.title": "Personalizar secciones",
-  "cz.howTo": "Use las flechas para cambiar el orden. Las secciones ocultas salen de Inicio, de la barra de abajo y de Crear. No se borra nada.",
+  "cz.howTo": "Use las flechas para cambiar el orden. Las secciones ocultas salen de Inicio, de la barra de abajo y de Publicar o vender. No se borra nada.",
   "cz.alwaysOn": "{home} y {inbox} siempre están activos.",
   "cz.home": "Inicio",
   "cz.inbox": "Mensajes",

@@ -43,14 +43,14 @@ function usePreVerificationWipe(): boolean {
   return data === true;
 }
 
-/** /complete-profile's intro line, plus the wipe notice when it applies. */
-export function CompleteProfileIntro() {
+/** /complete-profile's intro line, plus the wipe notice when it applies. FTU-0114: says why the name is asked. */
+export function CompleteProfileIntro({ nameShown = false }: { nameShown?: boolean }) {
   const wiped = usePreVerificationWipe();
   const { t } = useLanguage();
   return (
     <>
       <p className="mt-3 font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        {t("profileGate.intro")}
+        {t(nameShown ? "profileGate.introName" : "profileGate.introRest")}
       </p>
       {wiped && (
         <p

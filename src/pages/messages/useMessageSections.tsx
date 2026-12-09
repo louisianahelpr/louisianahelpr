@@ -10,6 +10,7 @@ import { useSectionPrefs } from "@/components/sections/useSectionPrefs";
 import { useQuery } from "@tanstack/react-query";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { useFeature } from "@/hooks/useFeature";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useOpenToEveryoneAnswer } from "@/components/landing/useSectionsOpen";
 import type { Conversation } from "@/components/messages/types";
 import type { OrderTalkInbox } from "@/components/messages/DeclutterOrderTalkInbox";
@@ -96,6 +97,18 @@ export function useMessageSections(conversations: Conversation[], allConversatio
     staleTime: 30_000,
   });
   const hasOrderToMessage = (buyingOrders.data ?? []).some((l) => l.my_side === "buyer" && l.status === "paid" && !!l.order_id && l.order_status !== "refunded");
+  // FTU-0472 (audit 12-3): a seller with live listings expected buyer chats here, but questions are answered on the
+  // item and offers are in Selling, so the empty Declutter chip points there. The seller's own listings key (one read
+  // with Selling), in the Declutter reads' own chunk; only while the Declutter chip is empty and no order is paid.
+  const { user } = useCurrentUser();
+  const uid = user?.id ?? "";
+  const myListings = useQuery({
+    queryKey: ["declutter", "mine", uid],
+    queryFn: async () => ((await loadModule(() => import("@/lib/declutter/myReads"))) ?? (await untilReload())).fetchMyItems(uid),
+    enabled: !!uid && params.get("section") === "declutter" && orderTalks.isSuccess && !hasOrderTalks && buyingOrders.isSuccess && !hasOrderToMessage,
+    staleTime: 30_000,
+  });
+  const hasLiveListing = (myListings.data ?? []).some((i) => i.status === "live");
   // S2-016 (Shops audit 2): the member's shop chats count under All, Unread and the badge (same key as the badge, so
   // one request). Read whenever the member has the shops switch, so a tester reaches them before Shops opens.
   const shopSummary = useQuery({ queryKey: SHOP_TALKS_SUMMARY_KEY, queryFn: fetchShopTalkSummary, enabled: shopsOn, staleTime: 30_000 });
@@ -168,6 +181,10 @@ export function useMessageSections(conversations: Conversation[], allConversatio
       empty.body = t("msg.empty.declutter.orderBody");
       empty.action = { label: t("msg.empty.declutter.goBuying"), to: "/declutter?tab=buying" };
     }
+    // FTU-0472: questions live on the item page and offers in Selling; a seller with a live listing goes to Selling.
+    else if (section === "declutter" && hasLiveListing) {
+      empty.action = { label: t("msg.empty.declutter.goSelling"), to: "/declutter?tab=selling" };
+    }
     // D2-1: Declutter lists the member's order chats above its threads, in place of this empty state when it has any.
     // Q1947: Shops lists the member's shop chats the same way (shops_my_talks needs the switch, so only while it's on).
     if (section === "shops" && shopsOn) empty.Lead = ShopTalkLead;
@@ -211,5 +228,6 @@ export function useMessageSections(conversations: Conversation[], allConversatio
     section, strip, talkSheet, conversations: shown, allConversations: shownAll, sectionEmpty: empty, orderTalks: orderTalkInbox, inboxLead,
     archivedView: section === "archived", setSection,
     mainEmptyBody: mainInboxEmptyBody(live.declutter),
+    browseDeclutter: live.declutter, // FTU-1133: the empty inbox's quiet Browse Declutter link
   };
 }

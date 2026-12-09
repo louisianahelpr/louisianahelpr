@@ -1,5 +1,5 @@
 // Boards 22/170: pick 2-3 applicants, compare side by side from real row facts, hire through the card's own handler.
-// @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantCompare.tsx |   if (picked.length < 2) return null; |   if (picked.length < 1) return null;
+// @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantCompare.tsx |   if (picked.length < 1) return null; |   if (picked.length < 2) return null;
 // @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantCompare.tsx | : cur.length >= COMPARE_MAX ? cur : [...cur, id])); | : [...cur, id]));
 // @mutate src/pages/posts/postedJobs/ApplicantsPanel.tsx | {!wide && sortedApplications.slice(0, shown).map( | {!wide && sortedApplications.map(
 // @mutate src/pages/posts/postedJobs/ApplicantsPanel.tsx | <CompareBar apps={applications} ids={compare.ids} clear={compare.clear} onHire={onAcceptApplication} | <CompareBar apps={applications} ids={[]} clear={compare.clear} onHire={onAcceptApplication}
@@ -22,11 +22,12 @@ describe("boards 22/170: compare applicants", () => {
     expect(screen.getByRole("checkbox", { name: "Compare Dee" })).toBeDisabled();
   });
 
-  it("shows nothing for one pick; for two, a side-by-side of real facts and a Hire that uses the card's handler", () => {
+  it("FTU-0252: one pick says to pick one more (Compare disabled); for two, a side-by-side of real facts and a Hire that uses the card's handler", () => {
     const apps = [app("a", "Andre Lafleur"), app("b", "Bree Simon", { reviewCount: 0, flagged_hidden: true, profiles: { full_name: "Bree Simon", is_id_verified: false, is_payout_ready: false } })];
     const onHire = vi.fn();
     const { rerender } = render(<CompareBar apps={apps} ids={["a"]} clear={() => {}} distanceOf={() => null} onHire={onHire} />);
-    expect(screen.queryByText(/selected/)).toBeNull();
+    expect(screen.getByText("1 selected · pick 1 more to compare")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Compare side by side" })).toBeDisabled();
     rerender(<CompareBar apps={apps} ids={["a", "b"]} clear={() => {}} distanceOf={(x) => ((x as { id: string }).id === "a" ? "Under 5 mi" : null)} onHire={onHire} />);
     expect(screen.getByText("2 selected")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Compare side by side" }));
@@ -34,8 +35,9 @@ describe("boards 22/170: compare applicants", () => {
     const cards = document.querySelector("[data-compare-cards]") as HTMLElement;
     expect(cards.className.split(/\s+/)).toContain("sm:hidden");
     for (const text of ["4.8 from 4", "No reviews yet", "Under 5 mi"]) expect(within(cards).getByText(text)).toBeInTheDocument();
-    // The payout row says a poster can still hire (the gate is at the Helpr's accept), never "can't be hired now".
-    expect(within(cards).getByText("Not yet. You can still hire")).toBeInTheDocument();
+    // FTU-0252: no payout row at all (the Helpr's own bank setup means nothing to a poster; owner 2026-10-27).
+    expect(within(cards).queryByText("Payout set up")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Not yet\. You can still hire/);
     expect(document.body.textContent).not.toMatch(/Can be hired now|Payout setup not finished/);
     // The table no longer forces a 420px width in a 375 sheet.
     expect(document.querySelector("table")!.className).not.toMatch(/min-w-/);

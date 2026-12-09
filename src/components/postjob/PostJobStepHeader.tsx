@@ -33,6 +33,7 @@ export function PostJobStepHeader({ screen, question, helper, onPick, canPick, b
       {/* Desktop shows the step rail instead (board 166, PostJobStepRail). A screen with no rail (the first screen, the
           job groups) keeps this bar at every width: audit 11-21 P26 found no step indicator there at 1440. */}
       <div className={`flex items-center gap-3${barAtEveryWidth ? "" : " lg:hidden"}`} data-step-bar="">
+        <div className="min-w-0 flex-1 space-y-1">
         <div
           role="progressbar"
           aria-label={t("postJob.progress")}
@@ -66,6 +67,18 @@ export function PostJobStepHeader({ screen, question, helper, onPick, canPick, b
               </span>
             );
           })}
+        </div>
+        {/* V-118: the bar names its three steps, so a newcomer can see nothing else (sign-up, payment) is hidden in it. */}
+        <div className="flex gap-1.5" aria-hidden data-step-names="">
+          {POST_JOB_STEPS.slice(0, POST_JOB_STEP_COUNT).map((s, i) => (
+            <span
+              key={s.key}
+              className={`flex-1 basis-0 font-sans text-ds-13 leading-tight ${i + 1 === step && !ready ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+            >
+              {t(`postJob.rail.${s.key}`)}
+            </span>
+          ))}
+        </div>
         </div>
         <span className="shrink-0 font-sans text-ds-13 font-semibold tabular-nums text-muted-foreground" aria-hidden>
           {ready ? t("postJob.readyShort") : t("postJob.stepOf", { step, count: POST_JOB_STEP_COUNT })}

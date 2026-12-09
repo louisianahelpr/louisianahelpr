@@ -89,10 +89,13 @@ beforeEach(() => { invoke.mockReset(); takesTips = null; owedRows = []; forecast
 describe("Q5-144", () => {
   it("FTU-0697 FTU-1035: plain sentence-case export words, 'Name' not 'Helper', and 'Remove it' for one gift", () => {
     const exp = src("src/components/EarningsExport.tsx");
-    for (const s of ['>Date range</label>', '>This year so far<', '>One month<', '>Custom dates<', "`Name,${escape(helperName)}`",
+    for (const s of ['>{t("mny.x.exRange")}</label>', '>{t("mny.x.exYtd")}<', '>{t("mny.x.exMonth")}<', '>{t("mny.x.exCustom")}<', "`Name,${escape(helperName)}`",
       "Note,${escape(`${SALES_TAX_NOTE} Net payout does not include tips.`)}"]) {
       expect(exp).toContain(s);
     }
+    // FTU-1369 (Q3-24) moved the dialog's words into enMoneyPages; the same sentence-case English, word for word.
+    expect([enMoneyPages["mny.x.exRange"], enMoneyPages["mny.x.exYtd"], enMoneyPages["mny.x.exMonth"], enMoneyPages["mny.x.exCustom"]])
+      .toEqual(["Date range", "This year so far", "One month", "Custom dates"]);
     expect(exp).not.toMatch(/Date Range|Year-to-Date|Specific Month|Custom Range|Helper,|Helper: |"Note,Parish tax/);
     // The PDF header: the full name, sentence case, no em dash.
     expect(exp).toContain('doc.text("Louisiana Helpr earnings statement", 40, 50);');
@@ -264,7 +267,8 @@ describe("Q5-144", () => {
         tipsDollars={0} tipCount={0} inProgressCount={0} />,
     );
     expect(helpr.container.textContent).toMatch(/2 jobs/);
-    expect(helpr.container.textContent).toMatch(/in tips/);
+    // The tips column stays for a Helpr with jobs; at 0 tips its caption is "No tips yet" (Q3-24, FTU-0668).
+    expect(helpr.container.textContent).toMatch(/Tips\$0\.00No tips yet/);
     helpr.unmount();
     const data: StripePayoutData = { connected: true, payouts_enabled: true, available: [], pending: [], instant_available: [], payouts: [] };
     const wallet = (pendingTotal: number) => rtlRender(
@@ -305,9 +309,10 @@ describe("Q5-144", () => {
     const tab = src("src/components/profile/EarningsTab.tsx");
     expect(tab).toContain("const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;");
     expect(tab).toContain("hasExportable={hasExportable}");
-    // Right under the tax note (after its closing </p>, so the note still ends on Learn more), only with something to download.
-    const afterNote = tab.slice(tab.indexOf("</p>", tab.indexOf('{t("mny.learnMore")}')));
-    expect(afterNote).toMatch(/^<\/p>(?:\s|\{\s*\})*\{hasExportable && <TaxDownloadLink onClick=\{\(\) => setExportDialogOpen\(true\)\} \/>\}/);
+    // Right under the tax note (MoneyTaxNote since Q3-24 V-311, which still ends on its IRS link), only with something to download.
+    expect(tab.indexOf("<MoneyTaxNote />")).toBeGreaterThan(0);
+    const afterNote = tab.slice(tab.indexOf("<MoneyTaxNote />"));
+    expect(afterNote).toMatch(/^<MoneyTaxNote \/>(?:\s|\{\s*\})*\{hasExportable && <TaxDownloadLink onClick=\{\(\) => setExportDialogOpen\(true\)\} \/>\}/);
     const link = rtlRender(<TaxDownloadLink onClick={onTax} />);
     fireEvent.click(screen.getByRole("button", { name: "Download for taxes" }));
     expect(onTax).toHaveBeenCalledTimes(1);

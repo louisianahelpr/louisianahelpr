@@ -17,8 +17,8 @@ import { myItemsQuery } from "./myItemsQuery";
 import { ReopenListingButton } from "./DeclutterReopenListing";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+import "@/lib/i18n/enDeclRefund";
 
-const SELLER_NOTE = "This sale was cancelled before the handover and the buyer was refunded, so there's no payout for it.";
 
 /** What the seller's card adds about the order's listings, from their statuses (null: nothing to say yet). */
 function cancelledListingWords(items: readonly Pick<DeclutterItem, "status">[]): string | null {
@@ -26,8 +26,8 @@ function cancelledListingWords(items: readonly Pick<DeclutterItem, "status">[]):
   const live = items.filter((i) => i.status === "live").length;
   const down = items.filter((i) => i.status === "withdrawn").length;
   const parts: string[] = [];
-  if (live > 0) parts.push(live === 1 && items.length === 1 ? "Your listing is back up for sale." : `${live} of your listings ${live === 1 ? "is" : "are"} back up for sale.`);
-  if (down > 0) parts.push(down === 1 && items.length === 1 ? "Your listing is taken down; buyers can't see it." : `${down} of your listings ${down === 1 ? "is" : "are"} taken down; buyers can't see ${down === 1 ? "it" : "them"}.`);
+  if (live > 0) parts.push(live === 1 && items.length === 1 ? t("drf.cx.oneBack") : t(live === 1 ? "drf.cx.nBackOne" : "drf.cx.nBack", { n: live }));
+  if (down > 0) parts.push(down === 1 && items.length === 1 ? t("drf.cx.oneDown") : t(down === 1 ? "drf.cx.nDownOne" : "drf.cx.nDown", { n: down }));
   return parts.length > 0 ? parts.join(" ") : null;
 }
 
@@ -44,7 +44,7 @@ export function CancelledOrderNote({ side, userId = "", itemIds = [] }: { side: 
   const down = items.filter((i) => i.status === "withdrawn");
   return (
     <div className="space-y-2" data-cancelled-order="">
-      <p className="text-sm text-muted-foreground">{SELLER_NOTE}{listing ? ` ${listing}` : ""}</p>
+      <p className="text-sm text-muted-foreground">{t("drf.cx.sellerNote")}{listing ? ` ${listing}` : ""}</p>
       {down.length > 0 && (
         <div className="flex flex-wrap gap-2" data-cancelled-relist="">
           {down.map((i) => <ReopenListingButton key={i.id} itemId={i.id} quiet />)}

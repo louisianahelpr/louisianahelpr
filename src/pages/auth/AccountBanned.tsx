@@ -15,6 +15,7 @@ import { useLanguage } from "@/lib/i18n/language";
 // Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.ban.*`); English inline.
 import { wordInLang } from "@/lib/i18n/inLang";
 import { SUPPORT_REPLY_PROMISE } from "@/lib/supportTopics";
+import { BanHistoryList, isPendingBanReview, pendingReviewLine, useBanViolations, violationNote } from "./accountBanned/banHistory";
 
 // The same lazy import Profile uses: the dialog chunk and its confirm-flow
 // deps are fetched only if the user actually opens it.
@@ -108,7 +109,9 @@ const AccountBanned = () => {
   }, [user, profile, isLoading, navigate]);
 
   const banStatus = profile?.ban_status ?? null;
-  const banReason = ban?.reason?.trim() || null;
+  // FTU-1632: no user_bans row (ladder suspend/review rungs, 3rd strike) -> the newest violation's words for the member.
+  const { data: violations } = useBanViolations(user?.id);
+  const banReason = ban?.reason?.trim() || (violations?.[0] ? violationNote(violations[0]) : null);
   // `auto_suspended_until` FIRST because it is the column that actually governs
   // the lift: `sweep_expired_auto_bans` selects
   // `ban_status='temp_banned' AND auto_suspended_until < NOW()` and never looks
@@ -133,18 +136,6 @@ const AccountBanned = () => {
       ? wordInLang("fd.ban.tempTitle", "Account temporarily suspended")
       : wordInLang("fd.ban.suspTitle", "Account suspended");
 
-  // When we have the real reason we show it verbatim in its own block below,
-  // so the vague "due to a violation of our Platform Rules" tail is dropped —
-  // otherwise the screen asserts a generic cause immediately above the specific
-  // one, which reads as two different explanations for the same ban.
-  const subline = isPermanent
-    ? banReason
-      ? wordInLang("fd.ban.permBodyReason", "Your access to Louisiana Helpr has been permanently revoked.")
-      : wordInLang("fd.ban.permBody", "Your access to Louisiana Helpr has been permanently revoked due to a violation of our Platform Rules.")
-    : isTemp
-      ? wordInLang("fd.ban.tempBody", "Your account has been temporarily suspended. You’ll regain access once the suspension period ends.")
-      : wordInLang("fd.ban.suspBody", "Your account has been suspended pending review.");
-
   const formattedUntil = suspendedUntil
     ? new Date(suspendedUntil).toLocaleString(lang === "es" ? "es-US" : "en-US", {
         weekday: "short",
@@ -159,6 +150,20 @@ const AccountBanned = () => {
         timeZoneName: "short",
       })
     : null;
+
+  // When we have the real reason we show it verbatim in its own block below,
+  // so the vague "due to a violation of our Platform Rules" tail is dropped —
+  // otherwise the screen asserts a generic cause immediately above the specific
+  // one, which reads as two different explanations for the same ban.
+  const subline = !isPermanent && isPendingBanReview(violations)
+    ? pendingReviewLine(formattedUntil)
+    : isPermanent
+    ? banReason
+      ? wordInLang("fd.ban.permBodyReason", "Your access to Louisiana Helpr has been permanently revoked.")
+      : wordInLang("fd.ban.permBody", "Your access to Louisiana Helpr has been permanently revoked due to a violation of our Platform Rules.")
+    : isTemp
+      ? wordInLang("fd.ban.tempBody", "Your account has been temporarily suspended. You’ll regain access once the suspension period ends.")
+      : wordInLang("fd.ban.suspBody", "Your account has been suspended pending review.");
 
   // Don't paint the ban card for a visitor we're about to bounce — a
   // signed-out guest hitting this URL used to see a flash of "Account
@@ -260,6 +265,8 @@ const AccountBanned = () => {
           </div>
         )}
 
+        {violations && <BanHistoryList rows={violations} lang={lang} />}
+
         {isTemp && formattedUntil && (
           <div
             className="rounded-2xl p-4 text-left flex items-start gap-3"
@@ -287,7 +294,9 @@ const AccountBanned = () => {
           {/* FTU-0023: the appeal is the line that matters most here, so it is body size (it was 11px), and it says when we answer. */}
           <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-ban-appeal="">
             {wordInLang("fd.ban.appealLine", "If you think we got this wrong, contact our team with your account email and we’ll look again.")}{" "}
-            {wordInLang("fd.ban.replyPromise", SUPPORT_REPLY_PROMISE)}
+            {wordInLang("fd.ban.replyPromise", SUPPORT_REPLY_PROMISE)}{" "}
+            {/* FTU-1542: the app is closed to them, so the answer comes by email. */}
+            {wordInLang("fd.ban.replyByEmail", "Our reply comes by email to your account address.")}
           </p>
         </div>
 

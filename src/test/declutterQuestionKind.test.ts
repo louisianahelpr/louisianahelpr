@@ -7,8 +7,8 @@
  * (3x; red without the migration and on its planted defects). notificationTypeRegistries.test.ts keeps the six
  * type registries agreeing, so a missing create-notification or email-table entry fails there.
  */
-// @mutate supabase/migrations/20261030170443_declutter_question_kind.sql | public.declutter_notify(v_item.seller_id, 'declutter_questions', 'New question', | public.declutter_notify(v_item.seller_id, 'declutter_offers', 'New question',
-// @mutate supabase/migrations/20261030170443_declutter_question_kind.sql | public.declutter_notify(NEW.asker_id, 'declutter_questions', 'The seller answered', | public.declutter_notify(NEW.asker_id, 'declutter_offers', 'The seller answered',
+// @mutate supabase/migrations/20261208050000_declutter_question_notice_anchor.sql | public.declutter_notify(v_item.seller_id, 'declutter_questions', 'New question', | public.declutter_notify(v_item.seller_id, 'declutter_offers', 'New question',
+// @mutate supabase/migrations/20261208050000_declutter_question_notice_anchor.sql | public.declutter_notify(NEW.asker_id, 'declutter_questions', 'The seller answered', | public.declutter_notify(NEW.asker_id, 'declutter_offers', 'The seller answered',
 // @mutate supabase/migrations/20261207200500_declutter_meeting_notices_are_pickups.sql | WHEN p_title IN ('New question', 'The seller answered') | WHEN p_title IN ('The seller answered')
 // @mutate supabase/migrations/20261030170443_declutter_question_kind.sql | ('declutter_questions', 'declutter_questions', 'Declutter: | ('declutter_questions', 'declutter_offers', 'Declutter:
 // @mutate src/components/notificationPreferences/constants.tsx | { key: "declutter_questions", emailKey: "email_declutter_questions", label: "Questions", description: "Questions on your listings, and sellers' answers to yours.", icon: <MessageCircleQuestion className="w-3.5 h-3.5" /> }, |

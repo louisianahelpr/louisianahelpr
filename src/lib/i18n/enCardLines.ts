@@ -141,6 +141,19 @@ export const enCardLines = {
   "cl.passedRepost": "Confirm window passed. It's being reposted to other Helprs",
   "cl.helprNoReply": "No reply, so support checks it",
   "cl.firstVisitDone": "First visit done",
+  // Fix queue 12-03 Q3-27 JOB-502
+  "cl.p.crew_confirm": "A crew member needs your OK",
+  // Fix queue 12-03 Q4-12 V-128
+  "cl.ageDays": "{n} days ago",
+  "cl.ageWeeks": "{n} weeks ago",
+  // Fix queue 12-03 Q3-27 JOB-457: an open Helpr Guarantee request
+  "cl.p.guarantee_check": "Check the fix",
+  "cl.h.guarantee_answer": "Needs a fix · answer them",
+  "cl.h.guarantee_fix": "Fix it, then tap Mark fixed",
+  "cl.gu.checkBy": "Check the fix · tell us by {when}",
+  "cl.gu.checkByName": "{name} says it's fixed · tell us by {when}",
+  "cl.gu.answerBy": "Needs a fix · answer by {when}",
+  "cl.gu.fixOn": "Fix it on {day} · then Mark fixed",
 } as const;
 
 addEnglish(enCardLines);

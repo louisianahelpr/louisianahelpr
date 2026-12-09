@@ -17,7 +17,9 @@ describe("Notifications name only what the member has, in plain words (A3-C15)",
     expect(row).toContain('const quotesOn = useFeature("quotes");');
     expect(row).toMatch(/if \(!quotesOn\) return null;\s*return \(/);
     // The page mounts the row, and the row decides for itself.
-    expect(read("src/components/NotificationPreferences.tsx")).toMatch(/<QuoteRemindersRow\b/);
+    // V-358 review (Q3-16): the main rows moved to MainRowGroups.tsx, which NotificationPreferences draws.
+    expect(read("src/components/NotificationPreferences.tsx")).toContain("<MainRowGroups ");
+    expect(read("src/components/notificationPreferences/MainRowGroups.tsx")).toMatch(/<QuoteRemindersRow\b/);
   });
   it("the on-the-way row says so plainly", () => {
     const src = read("src/components/notificationPreferences/constants.tsx");

@@ -81,6 +81,13 @@ on:
       - "scripts/ci/null-uid-trust.sql"
       - "scripts/ci/null-arg-validators.sql"
       - "scripts/check-live-privileges.mjs"
+      # What check-live-privileges loads through new URL("./ci/..."): an
+      # allowlist edit must re-run the deploy whose red it answers (2026-12-07).
+      - "scripts/ci/definer-exec-inventory.sql"
+      - "scripts/ci/definer-exec-allowlist.json"
+      - "scripts/ci/rowtype-args-unreadable.sql"
+      - "scripts/ci/error-log-readers.sql"
+      - "scripts/ci/error-log-unfiltered-readers.json"
       - "scripts/ci/client-insert-columns.sql"
       - "scripts/ci/current-date-time-zone.sql"
       - "scripts/ci/unconfirmed-email-gate.sql"

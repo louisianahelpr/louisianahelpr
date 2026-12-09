@@ -94,12 +94,16 @@ CREATE TABLE public.declutter_cart_items (id uuid PRIMARY KEY DEFAULT gen_random
 CREATE TABLE public.declutter_refunds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), refund_cents int, status text);
 CREATE TABLE public.declutter_refund_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid UNIQUE, status text, refund_id uuid);
 CREATE TABLE public.declutter_strikes (user_id uuid, offender_side text, reason text, removed_at timestamptz, given_at timestamptz);
-CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, type text, title text, message text, link text, other uuid);
+CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, type text, title text, message text, link text);
+-- Stub-only (not a real table): the p_other each declutter_notify call got, kept beside its notice row so the real
+-- notifications columns stay the real ones (pgliteNotificationsFixtureIsReal).
+CREATE TABLE public.stub_notify_other (notification_id uuid, other uuid);
 -- Stubs, said so: the full refund is the order's one line price; notices land as written (declutter_notify's writer
 -- is tested on its own); features are on; no caller is banned; no contact details in a comment.
 CREATE FUNCTION public.declutter_full_refund_cents(o uuid) RETURNS integer LANGUAGE sql AS $$ SELECT coalesce((SELECT sum(price_cents)::int FROM public.declutter_cart_items WHERE order_id = o), 0) $$;
 CREATE FUNCTION public.declutter_notify(u uuid, ty text, ti text, m text, l text, oth uuid DEFAULT NULL) RETURNS void LANGUAGE sql
-  AS $$ INSERT INTO public.notifications (user_id, type, title, message, link, other) VALUES (u, ty, ti, m, l, oth) $$;
+  AS $$ WITH n AS (INSERT INTO public.notifications (user_id, type, title, message, link) VALUES (u, ty, ti, m, l) RETURNING id)
+        INSERT INTO public.stub_notify_other (notification_id, other) SELECT id, oth FROM n $$;
 CREATE FUNCTION public.require_feature(k text) RETURNS void LANGUAGE sql AS $$ SELECT $$;
 CREATE FUNCTION public.seed_hidden_for(u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
 CREATE FUNCTION public.is_caller_banned() RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
@@ -259,13 +263,13 @@ check("DEC-499: a sale refunded in full doesn't count", badge === false, `badge 
 const n1 = await order({ days: 1, title: "Oak desk" });
 await db.query(`DELETE FROM public.notifications`);
 r = await leave(BUYER, n1);
-let notes = (await db.query(`SELECT * FROM public.notifications WHERE user_id = $1`, [SELLER])).rows;
+let notes = (await db.query(`SELECT n.*, s.other FROM public.notifications n LEFT JOIN public.stub_notify_other s ON s.notification_id = n.id WHERE n.user_id = $1`, [SELLER])).rows;
 check("DEC-496: the seller is told they have a new review", notes.length === 1 && notes[0].title === "You have a new review"
   && notes[0].message === 'Bea B. reviewed you for "Oak desk". It shows once you review them too, or 14 days after the handover.'
   && notes[0].type === "declutter_sales" && notes[0].other === BUYER, JSON.stringify(notes));
 check("DEC-496: ...and the link opens their review sheet on Selling", notes[0]?.link === `/declutter?tab=selling&order=${n1}&review=1`, notes[0]?.link);
 r = await as(SELLER, `SELECT public.declutter_leave_review('${n1}', 5, NULL, '{}') AS id`);
-notes = (await db.query(`SELECT * FROM public.notifications WHERE user_id = $1`, [BUYER])).rows;
+notes = (await db.query(`SELECT n.*, s.other FROM public.notifications n LEFT JOIN public.stub_notify_other s ON s.notification_id = n.id WHERE n.user_id = $1`, [BUYER])).rows;
 check("DEC-496: once both reviewed, the first reviewer hears both are up", notes.length === 1 && notes[0].title === "New review from Sally S."
   && notes[0].message === 'Sally S. reviewed you for "Oak desk". You both left a review, so both are up now.' && notes[0].link === "/profile?tab=reviews",
   JSON.stringify(notes) + (r.error ?? ""));

@@ -183,7 +183,7 @@ describe("Q3-09 You > Receipts", () => {
   it("V-381: no receipts shows the empty card: a title, one plain line and Post a job", async () => {
     showAt(<Receipts />);
     expect(await screen.findByText("No receipts yet")).toBeTruthy();
-    expect(screen.getByText("When you pay for a job or buy something in Declutter (our local garage sale), your receipt shows up here.")).toBeTruthy();
+    expect(screen.getByText("When you pay for a job, buy something in Declutter (our local garage sale) or buy a gift card, your receipt shows up here.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Post a job" }).getAttribute("href")).toBe("/post-job");
     expect(document.body.textContent).not.toContain("Nothing paid by card yet");
   });

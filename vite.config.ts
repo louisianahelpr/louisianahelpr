@@ -1438,6 +1438,17 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
             },
+            // Money's Spent counts the gift cards a member bought (FTU-0676, src/lib/giftPurchases.ts). bootReach puts that
+            // module in signed-in-deep (Receipts and the gift card page share it), so Spent's static import put that whole
+            // chunk and its closure on /profile?tab=earnings: 7 rounds and 632 KB gz against 5 and 380 (#5202, Q178).
+            // Alone it is one small chunk; its imports (posterFees, earningsTabHelpers, utils, inLang) are already there.
+            {
+              name: "gift-purchases",
+              test: /[\\/]src[\\/]lib[\\/]giftPurchases\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
+            },
             // The small reads Home's first screen fires lazily (B87, 11-01): its Declutter tile and Coming up
             // (src/lib/declutter/myReads.ts, with B81's minePrefetchTake.ts it takes /declutter's boot reads from) and the schedule-change and clash reads useActivityData makes
             // (scheduleChange, scheduleClashes, notDeployedYet). bootReach puts them in signed-in-pages /

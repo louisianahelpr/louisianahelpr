@@ -223,7 +223,7 @@ export function giftPaidJobReceipts(
  * FTU-0676 / FTU-1354: the gift cards this member bought (src/lib/giftPurchases.ts). Each opens to "Total paid", the
  * card charge, with no fee line; a refunded one says "Refunded" on the row, as a refunded Declutter order does.
  */
-export function giftPurchaseReceipts(gifts: readonly GiftPurchase[]): Receipt[] {
+function giftPurchaseReceipts(gifts: readonly GiftPurchase[]): Receipt[] {
   return gifts.map((g) => ({
     key: `gift-${g.id}`,
     title: g.title,

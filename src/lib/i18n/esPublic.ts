@@ -30,11 +30,14 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "fees.setupFee": "Se cobra un pequeño cargo único de configuración en su primer trabajo pagado.",
   "fees.shownFirst": "Cualquier tarifa de servicio se muestra antes de pagar.",
   "fees.helprsSeePay": "Los Helprs ven su pago antes de postularse.",
+  "fees.termsLead": "Todos los detalles están en nuestros",
+  "fees.termsLink": "Términos",
   "fees.declutter": "En Declutter, el comprador paga el precio del artículo más un cargo de comprador del {pct}% del precio del artículo más {cents} centavos, una vez por compra. El vendedor recibe el precio completo del artículo.",
 
   "safety.title": "Seguridad",
   "safety.idChecked": "Se verifica la identidad de cada miembro que contrata o hace trabajos: una identificación con foto, una sola vez por cuenta, antes de enviar su primera oferta o ser contratado por primera vez.",
   "safety.moneyHeld": "Su dinero se guarda de forma segura hasta que usted apruebe el trabajo.",
+  "safety.notCovered": "No hacemos verificaciones de antecedentes ni aseguramos los trabajos. En una emergencia, llame primero al 911.",
   "safety.report": "Puede reportar un problema desde cualquier trabajo.",
   "safety.declutter": "En Declutter usted paga en la app. Después de recoger el artículo tiene 24 horas para pedirle un reembolso al vendedor, y puede reportar un problema hasta que la venta sea final.",
 

@@ -18,6 +18,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -64,7 +65,15 @@ import type { AdminProblem } from "@/lib/declutter/handover";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const root = resolve(__dirname, "../../..");
-const migration = readFileSync(resolve(root, "supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql"), "utf8");
+// Q4-78 (20261210004101) restated remove_question/remove_review; read each function's NEWEST definition, not the file.
+const Q455_FNS = ["declutter_admin_open_problems", "declutter_admin_problem_case", "declutter_admin_pending_items", "declutter_report_problem",
+  "declutter_admin_remove_question", "declutter_admin_remove_review"];
+const NEWEST = effectiveDefs(resolve(root, "supabase/migrations"));
+const migration = Q455_FNS.map((n) => {
+  const def = NEWEST.get(n);
+  if (!def) throw new Error(`no definition of ${n}`);
+  return def.stmt;
+}).join("\n");
 
 const detail = (over: Record<string, unknown> = {}) => ({
   handover: "porch", order_status: "paid", items_cents: 3200, bundle_discount_cents: 0, delivery_cents: 0, premium_cents: 480,

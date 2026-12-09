@@ -40,9 +40,9 @@ describe("item B: a listing goes live when posted; only a failed automatic check
     // DEC-569 review (20261207110215) restated it word for word; only the admin alert's link moved to Admin > Declutter.
     expect(newestFunction("declutter_record_ai_check").file).toContain("20261207110215");
     // Q2390 p35 (20261103220428) restated publish and the take-down with their not-found as PT404 only.
-    for (const n of ["declutter_admin_take_down_item", "declutter_publish_item"]) {
-      expect(newestFunction(n).file, n).toContain("20261103220428");
-    }
+    expect(newestFunction("declutter_publish_item").file).toContain("20261103220428");
+    // Q4-78 DEC-574 (20261210004101) restated the take-down: every open report on the listing is resolved with it.
+    expect(newestFunction("declutter_admin_take_down_item").file).toContain("20261210004101");
     // BUY-11 (20261031083708) restated the edit with the small-edit notice; the rules read here are unchanged.
     // Q2390 p38 (20261103224137) restated it verbatim with its not-found as PT404 only.
     expect(newestFunction("declutter_edit_listing").file).toContain("20261103224137");

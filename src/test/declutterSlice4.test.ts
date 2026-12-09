@@ -190,7 +190,8 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // problem_open for the three parties); the body checks below still read the newest definition.
     // Then audit 1c D3-5 (20261030031642: only the "Delivery done" words and link; the payout is as above).
     // Then 20261109224952 (Part 3 F193): restated from LIVE, wording only; the payout is as above.
-    expect(DEFS.get("helpr_task_confirm")?.file).toBe("20261109224952_notices_card_fee_and_our_team.sql");
+    // Then Q4-78 FTU-0978 (20261210004103): only the no-payout-account "Delivery done" words and link.
+    expect(DEFS.get("helpr_task_confirm")?.file).toBe("20261210004103_q4_78_delivery_done_points_to_earnings.sql");
     // helpr_task_view: restated by Q2390 packet 13 (20261103061500, ERRCODE-only) with every line kept.
     // Then DEC-202 (fix queue 12-03 Q1-07, 20261203175650): stuck_choice for the pickup contact too, every other line kept.
     // Then FTU-0982 (fix queue 12-03 Q4-15, 20261203235910): seller_moved_pickup for the seller, every other line kept.

@@ -83,7 +83,8 @@ describe("every Declutter handover photo is taken at the right address", () => {
     const body = flat(DEFS.get("declutter_porch_photo")?.stmt ?? "");
     const placed = body.indexOf("RAISE EXCEPTION 'not_at_pickup'");
     // The seller's WRITE branch (20261029201542 added an earlier seller-side refusal before the photo checks: no write).
-    const seller = body.indexOf("IF v_side = 'seller' THEN UPDATE public.declutter_handovers SET set_out_photo_path");
+    // Q4-78 DEC-171 (20261210004102): the branch opens with the retake check, so this is the FIRST set-out write.
+    const seller = body.indexOf("UPDATE public.declutter_handovers SET set_out_photo_path");
     expect(placed).toBeGreaterThan(0);
     expect(seller).toBeGreaterThan(placed);
     // And no seller answer of any kind ("set_out") comes before the check (an early seller return skipped it unseen).

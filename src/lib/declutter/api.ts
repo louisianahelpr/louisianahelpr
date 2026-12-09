@@ -1000,8 +1000,19 @@ export async function removePhoto(photoId: string): Promise<void> {
 
 /** A2-8: take a line out of the cart (the buyer's own, still in the cart). The item goes back on sale; no strike. */
 export async function removeCartItem(lineId: string): Promise<"removed" | "already"> {
-  return rpcData(await supabase.rpc("declutter_remove_cart_item", { p_line_id: lineId }),
-    (e) => rpcErrorMessage("declutter_remove_cart_item", e)) as "removed" | "already";
+  const first = await supabase.rpc("declutter_remove_cart_item", { p_line_id: lineId });
+  // DEC-129: a payment page the buyer opened and left stays open on Stripe for 31 minutes, and the RPC refuses while it
+  // can be paid. declutter-checkout's remove_line closes that page on Stripe, then removes the line as the buyer.
+  if (first.error?.message !== "checkout_open") {
+    return rpcData(first, (e) => rpcErrorMessage("declutter_remove_cart_item", e)) as "removed" | "already";
+  }
+  const { data, error } = await supabase.functions.invoke("declutter-checkout", { body: { action: "remove_line", line_id: lineId } });
+  if (error) throw new Error(await functionErrorMessage(error, "checkout_open"));
+  const body = data as { result?: unknown; paid?: unknown } | null;
+  // Paid on that page meanwhile: the line is no longer the buyer's to remove.
+  if (body?.paid === true) throw new Error("not_in_cart");
+  if (body?.result === "removed" || body?.result === "already") return body.result;
+  throw new Error("checkout_open");
 }
 
 export async function withdrawItem(itemId: string): Promise<void> {

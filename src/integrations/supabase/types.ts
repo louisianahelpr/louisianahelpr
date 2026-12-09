@@ -3564,6 +3564,7 @@ export type Database = {
           shipping_cents: number
           buyer_id: string | null
           card_fee_cents: number | null
+          checkout_page_open_until: string | null
           close_reason: string | null
           closed_at: string | null
           created_at: string
@@ -3605,6 +3606,7 @@ export type Database = {
           shipping_cents?: number
           buyer_id?: string | null
           card_fee_cents?: number | null
+          checkout_page_open_until?: string | null
           close_reason?: string | null
           closed_at?: string | null
           created_at?: string
@@ -3644,6 +3646,7 @@ export type Database = {
           shipping_cents?: number
           buyer_id?: string | null
           card_fee_cents?: number | null
+          checkout_page_open_until?: string | null
           close_reason?: string | null
           closed_at?: string | null
           created_at?: string
@@ -19173,6 +19176,10 @@ export type Database = {
       }
       declutter_check_sweep_give_back: { Args: { p_item_id: string }; Returns: number }
       declutter_checkout_free: { Args: { p_handover: string; p_seller_id: string }; Returns: string }
+      declutter_checkout_page_closed: {
+        Args: { p_order_id: string; p_session_id: string }
+        Returns: undefined
+      }
       declutter_choose_donation: {
         Args: { p_item_ids: string[]; p_partner_id: string }
         Returns: number

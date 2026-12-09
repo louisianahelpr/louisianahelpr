@@ -201,3 +201,75 @@ describe("DEC-135: the seller's You sold email names the porch photo", () => {
     expect(await sold({ handover: "meetup", ...SLOT })).not.toMatch(/photo/);
   });
 });
+
+/**
+ * DEC-129: "Remove" on a cart line whose payment page the buyer opened and left. declutter-checkout's remove_line
+ * closes the page on Stripe, tells the order its page is closed (declutter_checkout_page_closed, as the service), then
+ * removes the line AS THE BUYER. Backend proof: src/test/pglite/declutterRemoveAfterPageClosed.pglite.mjs.
+ *
+ * @mutate supabase/functions/declutter-checkout/index.ts |     if (body.action === "remove_line") return await removeLine(body, user, asMember, admin); |
+ * @mutate supabase/functions/declutter-checkout/index.ts |         if (again.status === "complete") return json({ paid: true, order_id: orderId }); |         if (again.status === "complete") return json({ error: "x" }, 409);
+ */
+describe("DEC-129: remove_line closes the left-open page, then removes the line as the buyer", () => {
+  const LINE = "0000000c-0000-4000-8000-0000000000c1";
+  const rpcs = (name: string) => (scenario.rpcCalls ?? []).filter((c) => c.name === name);
+  const clientOf = (call: { client?: number }) => scenario.clients?.[call.client ?? -1];
+  async function removeLine(lineRows: unknown[] = [{ order_id: ORDER }]) {
+    setEnv({
+      SUPABASE_URL: "https://x.supabase.co",
+      SUPABASE_ANON_KEY: "anon-key",
+      SUPABASE_SERVICE_ROLE_KEY: "service-key",
+      STRIPE_SECRET_KEY: "sk_live_declutter",
+      STRIPE_TEST_SECRET_KEY: "sk_test_declutter",
+    });
+    scenario.authUser = { id: BUYER, email: "buyer@test.dev" };
+    const fn = await loadEdgeFunction("declutter-checkout");
+    scenario.reads.declutter_cart_items = { rows: lineRows };
+    scenario.reads.declutter_orders = { rows: [{ status: "awaiting_payment", stripe_checkout_session_id: "cs_live_left" }] };
+    scenario.rpc.declutter_remove_cart_item = "removed";
+    const res = await fn.fetch(fn.request({ headers: { Authorization: "Bearer buyer-jwt" }, body: { action: "remove_line", line_id: LINE } }));
+    return { status: res.status, body: JSON.parse(await res.text()) as Record<string, unknown> };
+  }
+
+  it("DEC-129: the page is closed on Stripe, the order is told, and the line is removed as the buyer", async () => {
+    const r = await removeLine();
+    expect(r).toEqual({ status: 200, body: { result: "removed" } });
+    expect(stripeMock.checkout.sessions.expire).toHaveBeenCalledWith("cs_live_left");
+    const closed = rpcs("declutter_checkout_page_closed");
+    expect(closed.map((c) => c.args)).toEqual([{ p_order_id: ORDER, p_session_id: "cs_live_left" }]);
+    expect(clientOf(closed[0])?.key).toBe("service-key");
+    const removed = rpcs("declutter_remove_cart_item");
+    expect(removed.map((c) => c.args)).toEqual([{ p_line_id: LINE }]);
+    expect(clientOf(removed[0])?.key).toBe("anon-key");
+    const names = (scenario.rpcCalls ?? []).map((c) => c.name);
+    expect(names.indexOf("declutter_checkout_page_closed")).toBeLessThan(names.indexOf("declutter_remove_cart_item"));
+  });
+
+  it("DEC-129: a page that timed out on its own still lets the line go", async () => {
+    stripeMock.checkout.sessions.expire.mockRejectedValueOnce(new Error("session is expired"));
+    stripeMock.checkout.sessions.retrieve.mockResolvedValueOnce({ id: "cs_live_left", status: "expired" });
+    expect(await removeLine()).toEqual({ status: 200, body: { result: "removed" } });
+  });
+
+  it("DEC-129: a page paid meanwhile answers paid, and nothing is removed", async () => {
+    stripeMock.checkout.sessions.expire.mockRejectedValueOnce(new Error("session is complete"));
+    stripeMock.checkout.sessions.retrieve.mockResolvedValueOnce({ id: "cs_live_left", status: "complete" });
+    const r = await removeLine();
+    expect(r).toEqual({ status: 200, body: { paid: true, order_id: ORDER } });
+    expect(rpcs("declutter_checkout_page_closed")).toHaveLength(0);
+    expect(rpcs("declutter_remove_cart_item")).toHaveLength(0);
+  });
+
+  it("DEC-129: a page Stripe would not close and that is still open answers try again, and nothing is removed", async () => {
+    stripeMock.checkout.sessions.expire.mockRejectedValueOnce(new Error("stripe 500"));
+    stripeMock.checkout.sessions.retrieve.mockResolvedValueOnce({ id: "cs_live_left", status: "open" });
+    expect((await removeLine()).status).toBe(503);
+    expect(rpcs("declutter_remove_cart_item")).toHaveLength(0);
+  });
+
+  it("DEC-129: a line that is not the caller's is not found, and no page is touched", async () => {
+    expect(await removeLine([])).toEqual({ status: 404, body: { error: "item_not_found" } });
+    expect(stripeMock.checkout.sessions.expire).not.toHaveBeenCalled();
+    expect(rpcs("declutter_remove_cart_item")).toHaveLength(0);
+  });
+});

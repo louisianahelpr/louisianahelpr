@@ -241,9 +241,12 @@ describe("every pop-up title is sentence case", () => {
     // 263 (land #5187, measured 12-7 on land/fq-1207-1715): +1 "Leave without saving your hours?" (UnsavedHoursGuard's
     // BrandConfirmDialog, fix queue Q3-34 FTU-0654); +1 DeclutterProblemConfirm's `facts ? TITLES[facts.decision] : ""`
     // (Q3-37 DEC-576): the reader takes its "" branch as a title; the TITLES words are a map it does not read.
-    // 265 (fix queue Q1-25 SHO-255, 12-8): +2 ShopProblemSides' "Tell us your side" (tr("sho.side.tell")) and
-    // "Take back your report?" (tr("sho.withdraw.confirmTitle")).
-    expect(all.length).toBe(265);
+    // 264 (land #5202, measured 12-7 on land/fq-1207-2312): +1 "Retake your ID photos" (IdentityCheckSheet's SheetHero
+    // ternary gains its retake branch, fix queue Q4-42 FTU-0755: an admin's "retake your ID" sends the member here).
+    // 267 (fix queue Q1-25 SHO-255, 12-8): train already counted 265 real titles against its own 264 here (1 title its
+    // count missed); +2 ShopProblemSides' "Tell us your side" (tr("sho.side.tell")) and "Take back your report?"
+    // (tr("sho.withdraw.confirmTitle")).
+    expect(all.length).toBe(267);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

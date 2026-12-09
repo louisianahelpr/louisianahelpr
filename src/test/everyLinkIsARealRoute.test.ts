@@ -82,6 +82,16 @@ const OWNER_REDIRECT_ROUTES: Record<string, string> = {
     "owner's whole-app audit 11-10, finding F455 (fix list the owner sent to Builder 2): \"Redirect /profile/security to /profile?tab=security\" — old links and emails that say 'security' dead-ended",
   "/quotes":
     "owner 2026-10-19: the quotes hub is retired into Post a job / Jobs / My Jobs / Posts and old hub links (stored quote notices, Q2177) send the person to the new home (QuotesHubRedirect)",
+  "/jobs/new":
+    "exec review E1 (owner 12-7: \"fix what Muse found\"): a guessed post-a-job address opened /jobs/:id's \"This job isn't available\"; it opens Post a job instead (vercel.json redirects the same path on a cold load)",
+  "/jobs/post":
+    "exec review E1 (owner 12-7: \"fix what Muse found\"): a guessed post-a-job address opened /jobs/:id's \"This job isn't available\"; it opens Post a job instead (vercel.json redirects the same path on a cold load)",
+  "/job/new":
+    "exec review E1 (owner 12-7: \"fix what Muse found\"): a guessed post-a-job address opened /jobs/:id's \"This job isn't available\"; it opens Post a job instead (vercel.json redirects the same path on a cold load)",
+  "/new-job":
+    "exec review E1 (owner 12-7: \"fix what Muse found\"): a guessed post-a-job address opened /jobs/:id's \"This job isn't available\"; it opens Post a job instead (vercel.json redirects the same path on a cold load)",
+  "/post-a-job":
+    "exec review E1 (owner 12-7: \"fix what Muse found\"): a guessed post-a-job address opened /jobs/:id's \"This job isn't available\"; it opens Post a job instead (vercel.json redirects the same path on a cold load)",
 };
 
 /** App.tsx routes: path pattern → element source. */

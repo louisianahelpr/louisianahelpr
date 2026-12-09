@@ -8,16 +8,16 @@
  *
  * Kept apart from DeclutterTradeViews (the component-size ratchet). Guard: src/test/declutterCheckoutSummary.test.tsx.
  */
-import type { ReactNode } from "react";
+import { forwardRef, lazy, Suspense, useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatPrice } from "@/lib/declutter/distance";
 import type { Handover } from "@/lib/declutter/api";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 import type { MsgKey } from "@/lib/i18n/en";
+import { loadModule, untilReload } from "@/lib/loadModule";
 
 /** Area 05 #1: a tip in the member's language (dbuy.tip.<key>; the English is SUMMARY_TIPS word for word). */
 const tipWords = (k: keyof typeof SUMMARY_TIPS) => t(`dbuy.tip.${k}` as MsgKey);
@@ -42,20 +42,28 @@ export const SUMMARY_TIPS = {
   gift: "Your gift card pays first. Anything left on it stays yours.",
 } as const;
 
-/** A small (i) that opens one sentence about a line. A 44 px tap, drawn small. */
+// Radix's popover (~12 KB gz with its popper) loads beside Buying's first screen, not on it (Q178; SummaryInfoPopover.tsx).
+const loadTipPopover = () => loadModule(() => import("./SummaryInfoPopover"));
+const SummaryInfoPopover = lazy(async () => (await loadTipPopover()) ?? untilReload());
+
+/** The (i) button. A 44 px tap, drawn small. */
+const TipButton = forwardRef<HTMLButtonElement, { label: string } & ComponentPropsWithoutRef<"button">>(({ label, ...rest }, ref) => (
+  <Button ref={ref} type="button" variant="ghost" size="iconCompact" aria-label={t("dbuy.sum.about", { label })} data-summary-tip={label}
+    className="-my-3 -ml-1.5 text-muted-foreground [&_svg]:size-3.5" {...rest}>
+    <Info aria-hidden />
+  </Button>
+));
+TipButton.displayName = "TipButton";
+
+/** A small (i) that opens one sentence about a line. Until the popover's chunk is in, the same button stands in, and a
+ *  tap on it opens the tip once it arrives. */
 function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+  const [wantOpen, setWantOpen] = useState(false);
+  useEffect(() => { void loadTipPopover(); }, []);
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button type="button" variant="ghost" size="iconCompact" aria-label={t("dbuy.sum.about", { label })} data-summary-tip={label}
-          className="-my-3 -ml-1.5 text-muted-foreground [&_svg]:size-3.5">
-          <Info aria-hidden />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" aria-label={t("dbuy.sum.about", { label })} className="w-72 text-ds-13 leading-relaxed text-muted-foreground">
-        {children}
-      </PopoverContent>
-    </Popover>
+    <Suspense fallback={<TipButton label={label} onClick={() => setWantOpen(true)} />}>
+      <SummaryInfoPopover label={label} defaultOpen={wantOpen} trigger={<TipButton label={label} />}>{children}</SummaryInfoPopover>
+    </Suspense>
   );
 }
 

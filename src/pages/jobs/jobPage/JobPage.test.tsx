@@ -23,7 +23,7 @@
  * @mutate src/pages/jobs/jobPage/usePageConfirmArrival.ts |       await confirmPosterArrival(job); |       void job;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const hiredFace = isHired && viewer.action.kind === "open_working" |   const hiredFace = false && viewer.action.kind === "open_working"
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |     workUnderway: helperProgress(job as unknown as Job, trackingStatus).workUnderway, |     workUnderway: undefined,
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |             {isHired && job.location && job.status !== "cancelled" ? ( |             {false && job.location && job.status !== "cancelled" ? (
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx |             {streetOpen && job.location && job.status !== "cancelled" ? ( |             {false && job.location && job.status !== "cancelled" ? (
  * @mutate src/pages/jobs/JobDetail.tsx |         <JobPage id={id} userId={user.id} /> |         <Navigate to={`/home?quickApply=${id}`} replace />
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |             ? { label: t("jw.page.apply"), go: ageGate("apply", () => void apply.flow.handleApplyRequest(job.id)), gated: ageGatedProps("apply") } |             ? { label: t("jw.page.apply"), go: () => navigate(`/home?quickApply=${encodeURIComponent(job.id)}`) }
  * @mutate src/pages/jobs/jobPage/PageApplySheet.tsx | posterName: formatName(poster?.name, "A neighbor"), | posterName: undefined,
@@ -987,7 +987,7 @@ describe("job page, the hired Helpr", () => {
   const booked = () => row({ helper_id: ME, status: "accepted", helper_confirmed_at: "2026-10-27T12:00:00Z", date_needed: TOMORROW, start_time: "09:00" });
 
   // JA-20 / JA-25 (audit 11-01): the address opens Maps; a cancelled job's Helpr no longer sees it.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx |             {isHired && job.location && job.status !== "cancelled" ? ( |             {isHired && job.location ? (
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx |             {streetOpen && job.location && job.status !== "cancelled" ? ( |             {streetOpen && job.location ? (
   // @mutate src/pages/jobs/jobPage/JobPage.tsx | <a href={mapsSearchUrl(job.location)} target="_blank" | <a target="_blank"
   it("the hired Helpr's address opens Maps, and is gone once the job is cancelled", () => {
     state.job = booked();

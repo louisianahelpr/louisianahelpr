@@ -41,7 +41,7 @@
 // @mutate public/robots.txt | Allow: /shops/ | Allow: /shopz/
 // @mutate src/lib/shops/publicShop.ts |     url: shopLink(shop.id), |     url: SHOP_LINK_ORIGIN,
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql |                  'id', ph.id, 'kind', ph.photo_kind, 'position', ph.position) |                  'id', ph.id, 'kind', ph.photo_kind, 'storage_path', ph.storage_path, 'position', ph.position)
-// @mutate supabase/migrations/20261019042744_shops_public_page.sql |        WHERE ph.id = p_photo_id AND public.shop_link_visible(ph.shop_id)) |        WHERE ph.id = p_photo_id)
+// @mutate supabase/migrations/20261209084500_shops_member_photos_while_paused.sql |                   AND public.shop_owner_in_good_standing(s.owner_id))))\n    WHEN 'item' |                   AND true)))\n    WHEN 'item'
 // @mutate api/share.ts | return respond(withGuideShellFor(page, url), meta.cdnCache, 200, meta.noindexHeader === true); | return respond(withGuideShellFor(page, url), undefined, 200, meta.noindexHeader === true);
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -86,7 +86,11 @@ describe("SH2b: shops_public_shop is the anon read, and only the page's fields",
     expect(pathFn).toBeTruthy();
     const sql = migSql(pathFn!.file);
     expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.shops_public_photo_path\(uuid, text\) FROM PUBLIC, anon, authenticated;/);
-    expect(blankSqlComments(pathFn!.stmt)).toMatch(/shop_link_visible\(ph\.shop_id\)/);
+    // SHO-047: both branches ask the member rule (shop_state_ok, or a test shop passing it apart from the seed clause,
+    // owner in good standing included), so a paused shop's photos still show to the members who can see it.
+    const rules = blankSqlComments(pathFn!.stmt).replace(/\s+/g, " ")
+      .match(/public\.shop_state_ok\(s\.id\) OR \(s\.is_seed AND s\.hidden_at IS NULL AND s\.closed_at IS NULL AND public\.shop_owner_in_good_standing\(s\.owner_id\)\)/g);
+    expect(rules).toHaveLength(2);
     expect(blankSqlComments(pathFn!.stmt)).toMatch(/i\.status = 'live' AND s\.offers_selling/);
     const edge = blankComments(read("supabase/functions/shop-photo/index.ts"));
     expect(edge).toMatch(/rpc\("shops_public_photo_path"/);

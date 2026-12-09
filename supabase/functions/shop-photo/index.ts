@@ -29,10 +29,13 @@ import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 // Served only while open_jobs_browse (the guest page's own public view) still
 // has the job, and only a photo in this project's job-photos bucket.
 //
-// It serves a photo only while its shop passes shop_link_visible (not hidden,
-// not paused, owner in good standing, Shops not switched off), and an item
-// photo only while the item is live and the shop sells: the same rule as the
-// page. Anything else is a 404, one answer for every refusal.
+// It serves a photo only while its shop is one a member may see (not hidden,
+// not closed, owner in good standing, Shops not switched off; paused shops
+// included, since members still see them: SHO-047, 20261209084500), and an
+// item photo only while the item is live and the shop sells. The link page
+// itself still refuses a paused shop (shop_link_visible), so it never hands
+// out a paused shop's photo ids. Anything else is a 404, one answer for every
+// refusal.
 //
 // verify_jwt is false in config.toml BY NECESSITY: an <img> sends no
 // Authorization header, and the page is for signed-out visitors. So it is

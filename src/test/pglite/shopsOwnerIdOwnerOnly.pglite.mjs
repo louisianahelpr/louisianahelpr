@@ -4,6 +4,7 @@
  *
  *   node src/test/pglite/shopsOwnerIdOwnerOnly.pglite.mjs                    # ALL PASS (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsOwnerIdOwnerOnly.pglite.mjs # RED: the definitions and grants before it
+ *   PHOTO_MIGRATION=skip node src/test/pglite/shopsOwnerIdOwnerOnly.pglite.mjs # RED: a paused shop's photos 404
  *
  * A member who is not the owner reads a shop (shops_get_shop), its items (shops_shop_items), its Browse card
  * (shops_browse) and the four tables by REST, all as the authenticated role, and nothing they get carries the owner's
@@ -17,6 +18,13 @@
  * shop_publicly_visible, shop_takes_custom, shop_takes_orders, shop_owner_rating and shop_badges are fixed stubs. The
  * grants and row policies before it are the real statements (20261017061155, 20261017061157 and the later column
  * grants), restated here; the "before" definitions are read out of the migrations that last defined them.
+ *
+ * The photo lookup (20261209084500_shops_member_photos_while_paused.sql): the shop-photo function serves a member's
+ * photos by id through shops_public_photo_path. Here shop_state_ok, shop_link_visible and shops_public_photo_path are
+ * the REAL definitions (read from the migrations that last defined them, then this one); only
+ * seed_jobs_hidden_publicly and shop_owner_in_good_standing are stubs driven by test settings. A paused shop's logo and
+ * live item photo still resolve; a hidden, closed or poor-standing shop's do not; shop_link_visible (the signed-out
+ * link page) still refuses a paused shop.
  */
 import os from "node:os";
 import { readFileSync } from "node:fs";
@@ -26,6 +34,8 @@ const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261209084126_shops_owner_id_to_owner_only.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
+const PHOTO_MIG = MIG_DIR + "20261209084500_shops_member_photos_while_paused.sql";
+const photoSkip = skip || process.env.PHOTO_MIGRATION === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };
 const U = (n) => `9b0b9b0d-0000-0000-0000-${String(n).padStart(12, "0")}`;
@@ -70,6 +80,12 @@ CREATE FUNCTION public.shop_takes_custom(uuid) RETURNS boolean LANGUAGE sql AS '
 CREATE FUNCTION public.shop_takes_orders(uuid) RETURNS boolean LANGUAGE sql AS 'SELECT true';
 CREATE FUNCTION public.shop_owner_rating(uuid) RETURNS TABLE (rating numeric, review_count integer) LANGUAGE sql AS 'SELECT NULL::numeric, 0';
 CREATE FUNCTION public.shop_badges(uuid) RETURNS jsonb LANGUAGE sql AS $f$ SELECT '[]'::jsonb $f$;
+CREATE TABLE public.feature_switches (key text PRIMARY KEY, audience text NOT NULL);
+INSERT INTO public.feature_switches VALUES ('shops', 'testers');
+CREATE FUNCTION public.seed_jobs_hidden_publicly() RETURNS boolean LANGUAGE sql STABLE
+  AS $f$ SELECT coalesce(nullif(current_setting('test.seeds_hidden', true), ''), 'true')::boolean $f$;
+CREATE FUNCTION public.shop_owner_in_good_standing(uuid) RETURNS boolean LANGUAGE sql STABLE
+  AS $f$ SELECT $1::text <> coalesce(current_setting('test.bad_owner', true), '') $f$;
 
 -- The grants and row policies before it (20261017061155:253-270, :294-300; 20261017061157:144, :183-199, :249-255;
 -- the later single-column grants on shops), restated.
@@ -217,5 +233,75 @@ try {
   })();
   check(/permission denied/.test(anon), "anon cannot run shops_own_open_shop_id", anon);
 } catch (e) { check(false, `threw: ${e.message}`); }
+
+// --- the photo lookup the shop-photo function asks (SHO-047 follow-up) ---
+try {
+  await db.exec(fnFrom("20261207103734_shops_close_keeps_reviews.sql", "shop_state_ok"));
+  await db.exec(fnFrom("20261019042744_shops_public_page.sql", "shop_link_visible"));
+  await db.exec(fnFrom("20261019042744_shops_public_page.sql", "shops_public_photo_path"));
+  await db.exec(`
+REVOKE ALL ON FUNCTION public.shops_public_photo_path(uuid, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.shops_public_photo_path(uuid, text) TO service_role;`);
+  if (!photoSkip) {
+    const mig = readFileSync(PHOTO_MIG, "utf8");
+    for (let k = 1; k <= 3; k++) await db.exec(mig);
+  }
+  const P = { OWNER2: U(3), SHOP2: U(11), ITEM2: U(21), LOGO2: U(32), IPH2: U(41) };
+  await db.exec(`
+UPDATE public.shops SET closed_at = NULL, paused = false WHERE id = '${SHOP}';
+INSERT INTO public.shops (id, owner_id, name, is_seed) VALUES ('${P.SHOP2}', '${P.OWNER2}', 'Test Pralines', true);
+INSERT INTO public.shop_photos (id, shop_id, owner_id, photo_kind, storage_path)
+  VALUES ('${P.LOGO2}', '${P.SHOP2}', '${P.OWNER2}', 'logo', '${P.OWNER2}/shops/logo.jpg');
+INSERT INTO public.shop_items (id, shop_id, owner_id) VALUES ('${P.ITEM2}', '${P.SHOP2}', '${P.OWNER2}');
+INSERT INTO public.shop_item_photos (id, item_id, owner_id, storage_path)
+  VALUES ('${P.IPH2}', '${P.ITEM2}', '${P.OWNER2}', '${P.OWNER2}/shop-items/${P.ITEM2}/a.jpg');`);
+  const path = async (id, kind) =>
+    (await db.query(`SELECT public.shops_public_photo_path('${id}', '${kind}') AS v`)).rows[0].v;
+  const set = (sql) => db.exec(sql);
+  const logoPath = `${OWNER}/shops/logo.jpg`, itemPath = `${OWNER}/shop-items/${ITEM}/a.jpg`;
+
+  check(await path(LOGO, "shop") === logoPath && await path(IPH, "item") === itemPath,
+    "SHO-047 an open shop's logo and live item photo resolve by id");
+  await set(`UPDATE public.shops SET paused = true WHERE id = '${SHOP}'`);
+  const pausedLogo = await path(LOGO, "shop"), pausedCover = await path(COVER, "shop"), pausedItem = await path(IPH, "item");
+  check(pausedLogo === logoPath && pausedCover === `${OWNER}/shops/cover.jpg`,
+    "SHO-047 a PAUSED shop's logo and cover still resolve (members still see the shop)", `${pausedLogo} ${pausedCover}`);
+  check(pausedItem === itemPath, "SHO-047 a PAUSED shop's live item photo still resolves", String(pausedItem));
+  const linkPaused = (await db.query(`SELECT public.shop_link_visible('${SHOP}') AS v`)).rows[0].v;
+  check(linkPaused === false, "shop_link_visible still refuses a paused shop (the signed-out link page is unchanged)", String(linkPaused));
+
+  await set(`UPDATE public.shop_items SET status = 'paused' WHERE id = '${ITEM}'`);
+  check(await path(IPH, "item") == null, "an item that is not live: its photo is NULL");
+  await set(`UPDATE public.shop_items SET status = 'live' WHERE id = '${ITEM}'; UPDATE public.shops SET offers_selling = false WHERE id = '${SHOP}'`);
+  check(await path(IPH, "item") == null, "a shop that stopped selling: its item photo is NULL");
+  await set(`UPDATE public.shops SET offers_selling = true, hidden_at = now() WHERE id = '${SHOP}'`);
+  check(await path(LOGO, "shop") == null && await path(IPH, "item") == null, "SHO-047 a HIDDEN shop's photo ids resolve to NULL");
+  await set(`UPDATE public.shops SET hidden_at = NULL, closed_at = now() WHERE id = '${SHOP}'`);
+  check(await path(LOGO, "shop") == null && await path(IPH, "item") == null, "SHO-047 a CLOSED shop's photo ids resolve to NULL");
+  await set(`UPDATE public.shops SET closed_at = NULL WHERE id = '${SHOP}'; SELECT set_config('test.bad_owner', '${OWNER}', false)`);
+  check(await path(LOGO, "shop") == null && await path(IPH, "item") == null,
+    "SHO-047 a shop whose owner is in poor standing: its photo ids resolve to NULL");
+  await set(`SELECT set_config('test.bad_owner', '', false); UPDATE public.feature_switches SET audience = 'off' WHERE key = 'shops'`);
+  check(await path(LOGO, "shop") == null && await path(IPH, "item") == null, "Shops switched off for everyone: NULL");
+  await set(`UPDATE public.feature_switches SET audience = 'everyone' WHERE key = 'shops'`);
+  check(await path(LOGO, "shop") === logoPath, "Shops open to everyone: a paused shop's logo resolves");
+  check(await path(LOGO, "item") == null && await path(IPH, "shop") == null && await path(LOGO, "nope") == null,
+    "a photo id asked as the wrong kind is NULL");
+
+  // Test shops: the ids reach only test accounts, so a test shop's photos are served by id while seeds are hidden.
+  check(await path(P.LOGO2, "shop") === `${P.OWNER2}/shops/logo.jpg` && await path(P.IPH2, "item") === `${P.OWNER2}/shop-items/${P.ITEM2}/a.jpg`,
+    "SHO-047 a test shop's logo and item photo resolve by id while seed data is hidden");
+  await set(`UPDATE public.shops SET hidden_at = now() WHERE id = '${P.SHOP2}'`);
+  check(await path(P.LOGO2, "shop") == null && await path(P.IPH2, "item") == null, "a HIDDEN test shop's photo ids are NULL");
+  await set(`UPDATE public.shops SET hidden_at = NULL, closed_at = now() WHERE id = '${P.SHOP2}'`);
+  check(await path(P.LOGO2, "shop") == null, "a CLOSED test shop's photo ids are NULL");
+  await set(`UPDATE public.shops SET closed_at = NULL WHERE id = '${P.SHOP2}'; SELECT set_config('test.bad_owner', '${P.OWNER2}', false)`);
+  check(await path(P.LOGO2, "shop") == null, "a test shop whose owner is in poor standing: NULL");
+  await set(`SELECT set_config('test.bad_owner', '', false)`);
+
+  const pacl = (await db.query(`SELECT proacl::text a FROM pg_proc WHERE proname = 'shops_public_photo_path'`)).rows[0]?.a ?? "";
+  check(/service_role=X/.test(pacl) && !/(^|[{,])(anon|authenticated)=/.test(pacl) && !/(^|[{,])=X/.test(pacl),
+    "grants: shops_public_photo_path is service_role only", pacl);
+} catch (e) { check(false, `photo lookup threw: ${e.message}`); }
 console.log(failures ? `\n${failures} FAIL` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

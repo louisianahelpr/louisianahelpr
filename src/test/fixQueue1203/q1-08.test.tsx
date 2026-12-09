@@ -50,6 +50,9 @@
  * @mutate src/components/shops/ShopBrowseCard.tsx |  : shopPhotoProxyUrl(pic.id, "shop", width, width === height)} |  : undefined}
  * @mutate src/pages/search/SearchPage.tsx | src={(s.logo_path ?? s.cover_path) ? null : shopThumbSrc(s.logo_id ?? s.cover_id)} | src={null}
  * @mutate src/lib/shops/api.ts |   if (!isMissingRpcNamed(res.error, "shops_own_open_shop_id")) { |   if (false) {
+ * SHO-047 follow-up, a paused shop's photos (PGlite: same file; PHOTO_MIGRATION=skip RED on the paused case):
+ * @mutate supabase/migrations/20261209084500_shops_member_photos_while_paused.sql |        WHERE ph.id = p_photo_id\n         AND EXISTS | WHERE ph.id = p_photo_id AND public.shop_link_visible(ph.shop_id)\n         AND EXISTS
+ * @mutate supabase/migrations/20261209084500_shops_member_photos_while_paused.sql |        WHERE ph.id = p_photo_id AND i.status = 'live' AND s.offers_selling\n | WHERE ph.id = p_photo_id AND i.status = 'live' AND s.offers_selling AND NOT s.paused\n
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -473,6 +476,23 @@ describe("fix queue 12-03 Q1-08", () => {
       expect(t, f).not.toMatch(/GRANT SELECT ON (TABLE )?public\.(shops|shop_items)\b/);
       expect(t, f).not.toMatch(/CREATE POLICY[^;]*ON public\.shop_(item_)?photos[^;]*FOR SELECT/);
     }
+  });
+
+  it("SHO-047 the newest shops_public_photo_path serves a member-visible shop's photos by id, paused or not", () => {
+    const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+    const def = defs.get("shops_public_photo_path");
+    expect(def?.file).toBe("20261209084500_shops_member_photos_while_paused.sql");
+    const fn = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
+    expect(fn.length).toBeGreaterThan(600);
+    // Both branches (shop photo, item photo) use the member rule; neither asks shop_link_visible or 'paused'.
+    const rule = "AND EXISTS (SELECT 1 FROM public.feature_switches f WHERE f.key = 'shops' AND f.audience IN ('testers', 'everyone')) "
+      + "AND (public.shop_state_ok(s.id) OR (s.is_seed AND s.hidden_at IS NULL AND s.closed_at IS NULL "
+      + "AND public.shop_owner_in_good_standing(s.owner_id)))";
+    expect(fn.split(rule)).toHaveLength(3);
+    expect(fn).toContain("WHERE ph.id = p_photo_id AND i.status = 'live' AND s.offers_selling AND EXISTS");
+    expect(fn).not.toMatch(/shop_link_visible|paused/);
+    // The signed-out link page still refuses a paused shop.
+    expect(blankSqlComments(defs.get("shop_link_visible")?.stmt ?? "")).toContain("NOT s.paused");
   });
 
   it("SHO-047 a Browse card for another member's shop draws its logo and cover by id through shop-photo, never a path", () => {

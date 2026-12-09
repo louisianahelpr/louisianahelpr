@@ -16,6 +16,8 @@
  * @mutate src/pages/profile/Receipts.tsx | <EmptyState variant="inline" icon={ReceiptText} title={t("mny.rc.emptyTitle")} | <EmptyState variant="inline" icon={ReceiptText} title=""
  * @mutate src/pages/profile/Receipts.tsx | ) : phase === "offline-empty" && receipts.length === 0 ? ( | ) : false ? (
  * @mutate src/pages/profile/strSettings/AddCalendarForm.tsx |           aria-describedby="str-cleaning-notes-help" |
+ * @mutate src/pages/u/PublicProfilePage.tsx | text-foreground max-lg:line-clamp-1 max-lg:text-ds-13 max-lg:font-medium max-lg:leading-tight max-lg:text-white" data-pp-list-title="" | text-foreground max-lg:sr-only" data-pp-list-title=""
+ * @mutate src/pages/u/PublicProfilePage.tsx | {!isMe && search.get("from") === "declutter" && <DeclutterSellerLine d={p.declutter} />} | {null}
  * @mutate src/pages/post-job/turnoverPrefill.ts | "Standard turnover clean." | "Standard turnover clean — please message for door code."
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -80,11 +82,11 @@ const PAGE = {
   wanted: [],
 };
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
-const showProfile = (page: Record<string, unknown> = PAGE) => {
+const showProfile = (page: Record<string, unknown> = PAGE, url = "/u/eli-b") => {
   profilePage.data = page;
   return render(
     <QueryClientProvider client={client()}>
-      <MemoryRouter initialEntries={["/u/eli-b"]}><Routes><Route path="/u/:handle" element={<PublicProfilePage />} /></Routes></MemoryRouter>
+      <MemoryRouter initialEntries={[url]}><Routes><Route path="/u/:handle" element={<PublicProfilePage />} /></Routes></MemoryRouter>
     </QueryClientProvider>,
   );
 };
@@ -162,6 +164,37 @@ describe("Q3-09 public profile /u/<handle>", () => {
     const line = (t: string) => flat(screen.getByText(t).nextElementSibling?.textContent);
     expect(line("Mow my yard")).toMatch(/ · Pays \$\d+$/);
     expect(line("Fix the fence")).toMatch(/ · Quote$/);
+  });
+});
+
+describe("Q3-09 public profile, second pass", () => {
+  it("V-178: a phone item tile shows the item's name on the photo, one line above the price, not only to screen readers", async () => {
+    showProfile();
+    const grid = await screen.findByTestId("pp-listings-grid");
+    const title = grid.querySelector("[data-pp-list-title]")!;
+    expect(flat(title.textContent)).toBe("Oak dresser");
+    const cls = title.className.split(/\s+/);
+    expect(cls).not.toContain("max-lg:sr-only");
+    expect(cls).toEqual(expect.arrayContaining(["max-lg:line-clamp-1", "max-lg:text-white", "max-lg:text-ds-13"]));
+    expect(grid.querySelectorAll("[data-pp-list-title]").length).toBeGreaterThan(0);
+  });
+
+  it("FTU-0196: a buyer who taps the seller from Declutter lands on For sale with the seller's stars, count and sold", async () => {
+    const page = { ...PAGE, declutter: { sold: 12, review_total: 7, avg_rating: 4.8, buyer_total: 1, buyer_avg: 5, seller_total: 6, seller_avg: 4.8, reviews: [] } };
+    const first = showProfile(page, "/u/eli-b?from=declutter");
+    const bar = await screen.findByTestId("pp-tabs");
+    await waitFor(() => expect(within(bar).getAllByRole("tab").find((t) => t.getAttribute("aria-selected") === "true")?.getAttribute("data-pp-tab")).toBe("sale"));
+    const line = document.querySelector("section[aria-labelledby=\"pp-listings\"] [data-pp-seller-line]");
+    expect(flat(line?.textContent)).toBe("As a seller:4.86 reviews from buyers · 12 sold");
+    first.unmount();
+    // A seller with nothing yet says so; the line is only for a buyer who came from Declutter.
+    const fresh = showProfile({ ...PAGE, declutter: { sold: 0, review_total: 0, avg_rating: null, buyer_total: 0, buyer_avg: null, seller_total: 0, seller_avg: null, reviews: [] } }, "/u/eli-b?from=declutter");
+    await screen.findByTestId("pp-listings-grid");
+    expect(flat(document.querySelector("[data-pp-seller-line]")?.textContent)).toBe("As a seller:new here, no reviews from buyers yet");
+    fresh.unmount();
+    showProfile(page);
+    await screen.findByTestId("pp-listings-grid");
+    expect(document.querySelector("[data-pp-seller-line]")).toBeNull();
   });
 });
 

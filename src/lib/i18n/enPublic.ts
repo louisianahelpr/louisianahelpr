@@ -345,6 +345,10 @@ export const enPublic = {
   "pub.pp.emptyJobs": "No open jobs from {first} right now.",
   "pub.pp.emptyReviewsTitle": "Reviews",
   "pub.pp.emptyReviews": "No reviews yet. {First} is new here.",
+  "pub.pp.sellerAs": "As a seller:",
+  "pub.pp.sellerRev1": "1 review from buyers",
+  "pub.pp.sellerRevN": "{n} reviews from buyers",
+  "pub.pp.sellerNew": "new here, no reviews from buyers yet",
 } as const;
 
 addEnglish(enPublic);

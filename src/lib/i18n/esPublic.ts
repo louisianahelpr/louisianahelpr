@@ -309,4 +309,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.emptyJobs": "No hay trabajos abiertos de {first} por ahora.",
   "pub.pp.emptyReviewsTitle": "Reseñas",
   "pub.pp.emptyReviews": "Todavía no hay reseñas. {First} está empezando aquí.",
+  "pub.pp.sellerAs": "Como vendedor:",
+  "pub.pp.sellerRev1": "1 reseña de compradores",
+  "pub.pp.sellerRevN": "{n} reseñas de compradores",
+  "pub.pp.sellerNew": "nuevo aquí, todavía sin reseñas de compradores",
 };

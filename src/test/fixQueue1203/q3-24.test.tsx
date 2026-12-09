@@ -151,10 +151,11 @@ describe("Q3-24 money pages", () => {
     expect(src("src/components/profile/earningsTab/EarningsPageSkeleton.tsx")).toContain('{wordInLang("mny.payNeedsHire", PAYOUT_SETUP_NEEDS_HIRE_COPY)}');
   });
 
-  it("V-311: the tax note is two body-size lines capped at 700px, Stripe introduced, no '(IRS)', and an underlined 'Learn more on IRS.gov' link", () => {
+  it("V-311: the tax note is two body-size lines capped at a readable measure, Stripe introduced, no '(IRS)', and an underlined 'Learn more on IRS.gov' link", () => {
     const { container } = render(<MoneyTaxNote />);
     const note = container.querySelector("[data-money-tax-note]") as HTMLElement;
-    expect(note.className.split(/\s+/)).toEqual(expect.arrayContaining(["text-ds-14", "max-w-[700px]"]));
+    // A text measure, not a page one: a Profile tab sets no page measure of its own (onePageColumn.test.ts).
+    expect(note.className.split(/\s+/)).toEqual(expect.arrayContaining(["text-ds-14", "max-w-prose"]));
     expect(note.querySelectorAll("p")).toHaveLength(2);
     expect(note.textContent).toContain("Taxes: Stripe, the company that handles our payments, sends you a 1099-K tax form if you earn over the IRS limit in a year.");
     expect(note.textContent).toContain("Either way, money you earn here counts as income on your taxes.");

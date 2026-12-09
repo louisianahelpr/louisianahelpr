@@ -287,7 +287,7 @@ export const enShopEdit = {
   "she.invalid_subtype": "Pick a type from the list. Some things can't be sold in Shops yet: plate lunches and other foods that need a health permit, plants, children's items, and soap or lotion.",
   "she.invalid_title": "Give the item a title of 3 to 80 characters.",
   "she.description_too_long": "Keep the description under 2,000 characters.",
-  "she.invalid_price": "Set a price from $1 to $5,000.",
+  "she.invalid_price": "Set a price from $1 to {max}.",
   "she.invalid_lead_time": "Set how many days you need, from 0 (same day) to 60.",
   "she.invalid_stock": "Set how many you have ready, from 0 to 9,999, or leave it blank if you make each order.",
   "she.shop_not_selling": "Turn on 'Buy from your price list' for your shop first (Edit my shop, What buyers can do).",

@@ -338,7 +338,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.sms.popup": "También podemos mostrar el mismo cuadro una vez, en una ventana titulada “Agregue su teléfono para no perderse nada” (o “Active los mensajes de texto para no perderse nada”), después de publicar su primer trabajo, después de que lo contraten por primera vez, o en Inicio si su perfil tiene un número de teléfono. Es el mismo cuadro sin marcar y con las mismas palabras. Si lo cierra o toca Ahora no, no se activa nada.",
   "pub.guestJoin.lead": "¿Es nuevo en Louisiana Helpr?",
   "pub.guestJoin.join": "Únase gratis",
-  "pub.guestJoin.login": "Iniciar sesión",
+  "pub.guestCard.logIn": "Iniciar sesión",
   "pub.town.helprsCount": "{n} Helprs en {town} hacen este trabajo",
   "pub.town.helprsOne": "1 Helpr en {town} hace este trabajo",
   "pub.town.helprsAll": "Ver todos",

@@ -224,8 +224,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const hasVideo = !!safeScopeVideoUrl(job.scope_video_url);
   // A crew member is hired through the roster (helper_id is null on a crew job, A2-B8): street, tracker, Working card.
   const isHired = !isPoster && ((!!job.helper_id && job.helper_id === userId) || onCrew);
-  // FTU-1450 (owner 11-20): the street only once they accepted (helper_confirmed_at, or a confirmed crew seat); the
-  // server masks it to the town before then, so an offered Helpr reads the town and when the street comes.
+  // FTU-1450 (owner 11-20): the street once accepted (or a confirmed crew seat); before that the town and when it comes.
   const streetOpen = isHired && (onCrew ? crewConfirmed : !!job.helper_confirmed_at);
   const eyebrow = jobEyebrow(job.category);
   // The offered or hired Helpr (helper_id is set from the offer on): the street, as on their Working card.
@@ -425,13 +424,9 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
                 here, for the hired Helpr (F7, JOBS2-39); the town for everyone else. */}
             {streetOpen && job.location && job.status !== "cancelled" ? (
               <FactRow label="Address" data-job-address="">
-                <a href={mapsSearchUrl(job.location)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-                  {job.location}
-                </a>
+                <a href={mapsSearchUrl(job.location)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{job.location}</a>
               </FactRow>
-            ) : town ? <FactRow label={t("jobPage.whereRow")} data-job-town="">{town}{isHired && !streetOpen && job.status !== "cancelled" && (
-              <span data-job-street-later="" className="block text-ds-13 text-muted-foreground">{t("jobPage.streetAfterAccept")}</span>
-            )}</FactRow> : null}
+            ) : town ? <FactRow label={t("jobPage.whereRow")} data-job-town="">{town}{isHired && !streetOpen && job.status !== "cancelled" && <span data-job-street-later="" className="block text-ds-13 text-muted-foreground">{t("jobPage.streetAfterAccept")}</span>}</FactRow> : null}
             {/* JOBS-18: every visit, before they apply or answer; the hired Helpr and the poster read it in HiredSeriesSection (A3-44). */}
             {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesSummary(job)}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />}
           </dl>

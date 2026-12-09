@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1350,
+    "calls": 1351,
     "files": 398,
-    "rendering": 1274,
+    "rendering": 1275,
     "suppressedByPolicy": 76,
     "byKind": {
       "confirmConsequential": 48,
       "errorToast": 15,
       "successToast": 9,
       "toast": 290,
-      "toast.error": 875,
+      "toast.error": 876,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 83,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 416,
       "template": 89,
-      "dynamic": 905,
+      "dynamic": 906,
       "jsx": 0
     }
   },
@@ -2260,7 +2260,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 102,
+      "line": 104,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2270,7 +2270,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 211,
+      "line": 213,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2280,7 +2280,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 222,
+      "line": 224,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2290,7 +2290,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 233,
+      "line": 235,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -2300,7 +2300,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 279,
+      "line": 281,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2310,7 +2310,34 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 377,
+      "line": 291,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"jp.adminOverrideNoReopen\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/AdminJobs.tsx",
+      "line": 384,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

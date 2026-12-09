@@ -22,7 +22,9 @@ import { RefundJobDialog } from "./adminJobs/RefundJobDialog";
 import { toastHelprFaultOutcome } from "./helprFault/helprFault";
 import { useHelprFaultForm } from "./helprFault/useHelprFaultForm";
 import { StatusOverrideDialog } from "./adminJobs/StatusOverrideDialog";
-import { adminCancelJob } from "./adminJobs/adminCancelJob";
+import { adminCancelJob, adminCanReopenJob } from "./adminJobs/adminCancelJob";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobPoster";
 import { activityLinkFor, notifyJobParty } from "./adminJobs/notifyJobParty";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { requireBiometric } from "@/lib/biometricGate";
@@ -284,6 +286,11 @@ const AdminJobs = () => {
 
   const handleStatusOverride = async () => {
     if (!detailJob || !overrideReason.trim() || !overrideStatus) return;
+    // JOB-563 review: the same rule the dialog offers Re-open by (refunded, settled or Helpr-held money can't re-open).
+    if (overrideStatus === "open" && !adminCanReopenJob(detailJob)) {
+      toast.error(t("jp.adminOverrideNoReopen"));
+      return;
+    }
     setOverriding(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();

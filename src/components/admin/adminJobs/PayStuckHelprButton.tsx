@@ -22,7 +22,7 @@ import type { Job } from "./types";
  * JOB-563 (deep audit 12-03): a job on the Stuck Jobs list (in progress, past its end, NEITHER side marked it done)
  * had no admin path that paid the Helpr. Override's "Mark complete" left the money held, and the approval list needs
  * the Helpr's done. This is the one: it calls create-payment release with forPoster + stalled, which the server allows
- * only while the job's stalled escalation is open (job_completion_nudges), never for an admin on the job, solo jobs
+ * while the job is escalated on the Stuck Jobs list, open or already marked reviewed (job_completion_nudges), never for an admin on the job, solo jobs
  * only, and audits as approve_for_poster_stalled. The confirm names the amount and who gets it.
  *
  * Shown only on a job the sweep would have escalated (the same rule, _shared/stalledCompletion.ts); the server

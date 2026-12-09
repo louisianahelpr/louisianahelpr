@@ -1837,8 +1837,10 @@ serve(async (req) => {
       // it done, escalated by the stalled-completion sweep) had no admin path that paid the Helpr: Override's
       // "Mark complete" left the money in escrow, and the approval above needs the Helpr's done. An admin may now
       // pay the Helpr for it: the poster's approval with the Helpr's half counted as done (posterFinishes' write),
-      // allowed only while that job's stalled escalation is open, solo jobs only, audited as approve_for_poster_stalled.
+      // allowed while that job is escalated on the Stuck Jobs list (open or marked reviewed), solo jobs only, audited as approve_for_poster_stalled.
       const stalledPay = forPoster && body.stalled === true;
+      // Set below when the job's Stuck Jobs flag was already closed with Mark reviewed (it still pays; see there).
+      let stalledFlagAlreadyReviewed = false;
 
       const { data: firstRead, error: jobError } = await supabaseAdmin
         .from("jobs").select("*").eq("id", jobId).single();
@@ -1890,9 +1892,14 @@ serve(async (req) => {
           console.error("[create-payment] release stalled nudge read failed:", nudgeErr.message);
           throw new PublicError("We couldn't check the Stuck Jobs list right now, so nothing was paid. Try again in a minute.");
         }
-        if (!nudge || !nudge.escalated_at || nudge.resolved_at != null) {
+        // Escalated by the sweep, open OR already closed with Mark reviewed (resolve_stalled_job_flag, which moves no
+        // money): the sweep escalates a job only once, so a reviewed flag used to leave the Helpr with no way to be
+        // paid (the JOB-566 failure on the approval queue). The pins above and the release write's own pins (in
+        // progress, neither done stamp, held escrow) are what stop a second payment, not resolved_at.
+        if (!nudge || !nudge.escalated_at) {
           throw new PublicError("This job isn't waiting on the Stuck Jobs list, so it can't be paid this way.");
         }
+        stalledFlagAlreadyReviewed = nudge.resolved_at != null;
       } else if (forPoster) {
         // JOB-566 (fix queue 12-03): an open request, or one an admin closed with Mark reviewed (resolution
         // 'reviewed', which moves no money). Mark reviewed used to end the admin's way to pay the Helpr, while
@@ -2317,21 +2324,24 @@ serve(async (req) => {
         }
       }
       if (stalledPay) {
-        // JOB-563: take the job off the Stuck Jobs list in the same request (resolve_stalled_job_flag's write), and
-        // audit the payment. Neither failure undoes it (the money write above is done); each is logged and paged.
-        const { data: cleared, error: clearErr } = await supabaseAdmin
-          .from("job_completion_nudges")
-          .update({ resolved_at: new Date().toISOString(), resolved_by: user.id })
-          .eq("job_id", job.id).not("escalated_at", "is", null).is("resolved_at", null).select("job_id");
-        if (clearErr || !cleared || cleared.length === 0) {
-          console.error(`[create-payment] stalled flag for job ${job.id} not cleared:`, clearErr?.message ?? "matched 0 rows");
-          await postSlackOpsAlert({
-            kind: "custom",
-            severity: "warning",
-            title: "Paid the Helpr on a stuck job, but it stayed on the Stuck Jobs list",
-            message: `An admin paid the Helpr on stuck job ${job.id} and the payout is scheduled, but its job_completion_nudges row was not marked resolved. Clear it with Mark Reviewed; no money is affected.`,
-            fields: { job_id: job.id, db_error: (clearErr?.message ?? "matched 0 rows").slice(0, 200) },
-          });
+        if (!stalledFlagAlreadyReviewed) {
+          // JOB-563: take the job off the Stuck Jobs list in the same request (resolve_stalled_job_flag's write). A flag
+          // an admin already marked reviewed is off the list and keeps its reviewer, so it is not written (matching nothing
+          // would be expected there, and is not an alert). Neither failure undoes the payment; each is logged and paged.
+          const { data: cleared, error: clearErr } = await supabaseAdmin
+            .from("job_completion_nudges")
+            .update({ resolved_at: new Date().toISOString(), resolved_by: user.id })
+            .eq("job_id", job.id).not("escalated_at", "is", null).is("resolved_at", null).select("job_id");
+          if (clearErr || !cleared || cleared.length === 0) {
+            console.error(`[create-payment] stalled flag for job ${job.id} not cleared:`, clearErr?.message ?? "matched 0 rows");
+            await postSlackOpsAlert({
+              kind: "custom",
+              severity: "warning",
+              title: "Paid the Helpr on a stuck job, but it stayed on the Stuck Jobs list",
+              message: `An admin paid the Helpr on stuck job ${job.id} and the payout is scheduled, but its job_completion_nudges row was not marked resolved. Clear it with Mark Reviewed; no money is affected.`,
+              fields: { job_id: job.id, db_error: (clearErr?.message ?? "matched 0 rows").slice(0, 200) },
+            });
+          }
         }
         await logAdminMoneyAction(supabaseAdmin, {
           adminId: user.id,

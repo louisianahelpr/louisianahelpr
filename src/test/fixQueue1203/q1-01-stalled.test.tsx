@@ -10,6 +10,8 @@
  * @mutate src/components/admin/adminJobs/PayStuckHelprButton.tsx |   return Number.isFinite(hours) && hours >= STALLED_ESCALATE_AFTER_HOURS; |   return Number.isFinite(hours);
  * @mutate src/components/admin/adminJobs/PayStuckHelprButton.tsx |         body: { action: "release", jobId: job.id, forPoster: true, stalled: true }, |         body: { action: "release", jobId: job.id, forPoster: true },
  * @mutate src/components/admin/adminStalledJobs/stalledQueue.ts |   "If the work was clearly done, open the job in Jobs and tap Pay the Helpr. " + |   "" +
+ * @mutate src/components/admin/adminStalledJobs/stalledQueue.ts |   "You can still pay the Helpr from Jobs after that."; |   "";
+ * @mutate src/lib/i18n/enJobPoster.ts | the ${amount} job price (plus any rush bonus) goes to {name}, | the ${amount} held goes to {name},
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -79,10 +81,10 @@ describe("Q1-01 JOB-563: Admin > Jobs can pay the Helpr on a stuck job", () => {
     invokeMock.mockResolvedValue({ data: { success: true, bothDone: true }, error: null });
     const onPaid = vi.fn();
     render(<JobDetailDialog {...props(stuck(), onPaid)} />);
-    expect(screen.getByTestId("admin-job-stuck-note").textContent).toMatch(/Stuck Jobs list/);
+    expect(screen.getByTestId("admin-job-stuck-note").textContent).toBe("This job is past its end and nobody marked it done, so it went on the Stuck Jobs list. If the work was done, you can pay the Helpr here.");
     fireEvent.click(screen.getByRole("button", { name: "Pay the Helpr" }));
     expect(await screen.findByText("Pay Hallie Boudreaux for this job?")).toBeTruthy();
-    expect(screen.getByText(/the \$120 held goes to Hallie Boudreaux, less the Helpr fee, and is sent in 3 days/)).toBeTruthy();
+    expect(screen.getByText(/the \$120 job price \(plus any rush bonus\) goes to Hallie Boudreaux, less the Helpr fee, and is sent in 3 days/)).toBeTruthy();
     expect(invokeMock).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Pay Hallie Boudreaux" }));
     await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("create-payment", {
@@ -128,6 +130,8 @@ describe("Q1-01 JOB-563: Admin > Jobs can pay the Helpr on a stuck job", () => {
   it("JOB-563: Stuck Jobs names the Pay the Helpr path in Jobs and still moves no money itself", () => {
     expect(STALLED_NO_MONEY_NOTE).toMatch(/If the work was clearly done, open the job in Jobs and tap Pay the Helpr\./);
     expect(STALLED_NO_MONEY_NOTE).toMatch(/Nothing here moves money\./);
+    // JOB-563 review: create-payment pays a reviewed flag too, so the note says Mark reviewed doesn't end that path.
+    expect(STALLED_NO_MONEY_NOTE).toMatch(/Marking one reviewed only records that a person looked\. You can still pay the Helpr from Jobs after that\.$/);
     expect(STALLED_NO_MONEY_NOTE).not.toMatch(/—/);
   });
 

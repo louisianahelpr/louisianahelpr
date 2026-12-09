@@ -262,7 +262,7 @@ describe("admin job-page preview", () => {
   // and just opening the cancel sheet said "Preview: this would create payment." (its quote is a read).
   it("the poster's Cancel · pay $30 finishes and the page moves to Late cancel by poster; the quote is silent and says $90 back", async () => {
     renderPreview("cancel_sheet", "poster");
-    const btn = await screen.findByRole("button", { name: /Cancel · pay \$30/ }, { timeout: 10000 });
+    const btn = await screen.findByRole("button", { name: /Cancel job · \$30 to / }, { timeout: 10000 }); // JOB-432 (Q4-60)
     const sheet = btn.closest('[role="dialog"], [role="alertdialog"]') as HTMLElement;
     await waitFor(() => expect(sheet.textContent ?? "").toMatch(/\$90/));
     expect(toasts.filter((t) => /create payment/.test(t))).toEqual([]);

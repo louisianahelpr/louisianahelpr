@@ -14,6 +14,7 @@
  * table not deployed" skip could never fire on a table write, which answers
  * PGRST205/42P01 for a missing table, and the table is on prod).
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { storageExtFor } from "@/lib/storageExt";
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -333,6 +334,12 @@ export function CompletionChoiceSheet({
                 {jobPrice ? <>the <strong className="tabular-nums" style={{ color: "hsl(var(--sienna-ink))" }}>${formatPriceExact(jobPrice)}</strong> job price is</> : "your payment is"}{" "}
                 released to {endSentence(groupJob ? "your Helprs" : helperName)} Their pay goes out {STANDARD_PAYOUT_PHRASE}. If something isn't right, tap "Something's not right" and the money stays held.
               </p>
+              {/* JOB-461: approving does not end the Helpr Guarantee; say so before the tap (one-Helpr jobs only). */}
+              {groupJob ? null : (
+                <p className="font-sans text-ds-13 leading-snug text-muted-foreground" data-approve-guarantee="">
+                  {wordInLang("jp.approveGuarantee", "Approved and then found a problem? You have 48 hours to tell us (Helpr Guarantee).")}
+                </p>
+              )}
               {/* Full width on the phone (board 65): the shell's commit button sizes to its label. */}
               <div className="flex flex-col [&>button]:w-full">
                 <SheetPrimaryAction onClick={handleConfirm}>

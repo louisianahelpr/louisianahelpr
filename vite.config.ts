@@ -1,8 +1,10 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { entryBootPreloads, trimEntryRouteDeps, trimLoadedDeps, type EntryRouteBundle } from "./scripts/perf/entryRouteDeps.mjs";
 import { stripHtmlComments } from "./scripts/perf/stripHtmlComments.mjs";
+import { isCssStringModule, stripCssStringComments } from "./scripts/perf/stripCssStringComments.mjs";
 import { PRICE_FEED_FILE, buildPriceFeed } from "./scripts/lib/giftGuidePriceFeed.mjs";
 import { buildLiveData } from "./scripts/lib/giftGuideLiveData.mjs";
+import { APP_DROPPED_GUIDE_DIRS, APP_GUIDE_PHOTO_MODULE_RE, absoluteGuidePhotos } from "./scripts/lib/appGuidePhotos.mjs";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { createRequire } from "module";
@@ -27,7 +29,7 @@ const I18N_SCREEN_DICTS = readdirSync(path.join(process.cwd(), "src/lib/i18n"))
  * enBoughtWhatNext (land #5196, Q178): the on-demand "What next" sheet after paying; in enDeclBuy its words sat on
  * /declutter?tab=buying's critical path.
  */
-const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enItemPage", "enGuest", "enBoughtWhatNext"]);
+const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enItemPage", "enGuest", "enBoughtWhatNext", "enSignupWhy", "enZipWords"]);
 
 // Build identity — baked into the bundle at build time so any running app
 // can show exactly which commit it was built from without any API calls.
@@ -280,7 +282,12 @@ const PULL_TO_REFRESH = /[\\/]src[\\/](hooks[\\/]usePullToRefresh\.ts|components
 // (DeclutterSkeletons) draws them too, and in browse-first-screen they put that whole chunk and its closure on
 // /declutter/item/:id (393 -> 421 KB gz, measured on this build). They ride outside it.
 // Guard: src/test/firstLaunchPolish1203.test.tsx.
-const BROWSE_GROUP_SKIPS = /[\\/]src[\\/](components[\\/]ui[\\/]skeleton\.tsx|hooks[\\/](useMembershipsOn|useArrivalGate|usePullToRefresh)\.ts|components[\\/]dashboard[\\/]browseTasksToolbar[\\/]BrowseViewToggle\.tsx|components[\\/]PullToRefreshWrapper\.tsx|components[\\/]ui[\\/]ScreenHeaderRow\.tsx|components[\\/]sections[\\/]GuestIntro(Lines)?\.tsx)$/;
+// Land #5223 (12-09): and GuestSectionSwitch (the guest's Jobs / Declutter switch). DeclutterGuestHome draws it, and
+// DeclutterPage reaches DeclutterGuestHome statically for members too (DeclutterHomeEntry), so in browse-guest-screen it
+// put that chunk, and through GuestBrowseSkeleton's JobCardSkeleton the whole browse-first-screen chunk and the parish
+// tables, on every member's Selling and Buying first screen (Q178: /declutter?tab=selling 514 KB gz of 487 + 5%).
+// It rides outside both. Guard: src/test/declutterMemberSkipsGuestBrowse.test.ts.
+const BROWSE_GROUP_SKIPS = /[\\/]src[\\/](components[\\/]ui[\\/]skeleton\.tsx|hooks[\\/](useMembershipsOn|useArrivalGate|usePullToRefresh)\.ts|components[\\/]dashboard[\\/]browseTasksToolbar[\\/]BrowseViewToggle\.tsx|components[\\/]PullToRefreshWrapper\.tsx|components[\\/]ui[\\/]ScreenHeaderRow\.tsx|components[\\/]sections[\\/]GuestSectionSwitch\.tsx|components[\\/]sections[\\/]GuestIntro(Lines)?\.tsx)$/;
 // Builder 3, 11-04: the dialog primitives guest /browse shares with Money (EarningsTab) and other signed-in screens. In
 // browse-first-screen, Money's static import of them put that whole 28.9 KB gz guest-browse chunk on its critical path.
 const DECLUTTER_CATEGORY_ICONS = /[\\/]src[\\/]lib[\\/]declutter[\\/]categoryIcons\.ts$/;
@@ -418,6 +425,14 @@ export default defineConfig(({ mode, command }) => ({
       enforce: "post",
       transformIndexHtml: { order: "post", handler: (html: string) => stripHtmlComments(html) },
     } satisfies Plugin,
+    // Land #5221 (12-09): a comment inside a CSS-in-a-string module is string text the minifier keeps, so the gift
+    // guide look's 81 rule histories (23.8 KB raw) rode every /gift-guides/:slug visit. Lines keep their numbers.
+    {
+      name: "css-string-strip-comments",
+      apply: "build",
+      enforce: "pre",
+      transform: (code: string, id: string) => (isCssStringModule(id) ? { code: stripCssStringComments(code, id), map: null } : null),
+    } satisfies Plugin,
     isAnalyze && visualizer({
       filename: "dist/stats.html",
       open: false,
@@ -441,6 +456,18 @@ export default defineConfig(({ mode, command }) => ({
       apply: "build",
       closeBundle() {
         rmSync(path.resolve(__dirname, "dist/ota"), { recursive: true, force: true });
+        // FTU-1577: the guide photo folders (cutouts alone are 123 MB) made the App Store download ~190 MB.
+        // The app reads them from the live site instead (ios-guide-photos-from-site below).
+        for (const dir of APP_DROPPED_GUIDE_DIRS) rmSync(path.resolve(__dirname, "dist", dir), { recursive: true, force: true });
+      },
+    } satisfies Plugin,
+    isCapacitorBuild && {
+      name: "ios-guide-photos-from-site",
+      enforce: "pre",
+      transform(code, id) {
+        if (!APP_GUIDE_PHOTO_MODULE_RE.test(id.split("?")[0])) return null;
+        const out = absoluteGuidePhotos(code);
+        return out === code ? null : { code: out, map: null };
       },
     } satisfies Plugin,
     !isCapacitorBuild && {

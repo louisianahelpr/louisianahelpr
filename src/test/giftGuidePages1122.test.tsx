@@ -42,7 +42,7 @@
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-book{align-items:center} | .pr-book{flex-direction:column;padding:16px}
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx |               <h2 className="pr-card-title">{b.title}</h2>\n |               <h2 className="pr-card-title">{b.title}</h2>\n              <p>A cover and 20 Christmas pages to color.</p>\n
  * @mutate src/pages/info/giftGuides/fun/SecretSanta.tsx |           <p className="gg-fun-lead">{W.santaLead}</p>\n |           <p className="gg-fun-lead">{W.santaLead}</p>\n          <p data-gift-hint="fun-santa">Tip: we never ask for emails or phone numbers. You send each link yourself.</p>\n
- * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | {saved.map((p) => <PickRow key={p.href} pick={p} guide={p.guide} similar={false} />)} | {saved.map((p) => <li key={p.href}>{p.name}</li>)}
+ * @mutate src/pages/info/giftGuides/fun/SwipeSavedGrid.tsx |             <PickThumb pick={p} /> |
  * @mutate src/pages/info/giftGuides/fun/FunPage.tsx | @media (min-width:768px){.gg .gg-top10.gg-swipe-saved{grid-template-columns:repeat(4,minmax(0,1fr)); | @media (min-width:768px){.gg .gg-top10.gg-swipe-saved{grid-template-columns:repeat(5,minmax(0,1fr));
  * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | {savedTo === "planner" && <Button asChild variant="link" size="inline" className="gg-link"> | {savedTo === "planner" && <Button asChild variant="outline">
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-card-btns>.pr-link{flex:none;white-space:nowrap} | .pr-card-btns>.pr-link{flex:none}

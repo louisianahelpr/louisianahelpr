@@ -55,6 +55,16 @@ describe("shouldShowDisputeLink", () => {
     expect(shouldShowDisputeLink(job, "helper", NOW)).toBe(false);
   });
 
+  it("hides while a dispute is open (has_active_dispute), even after the fix window ran out", () => {
+    const job = makeJob({
+      status: "revision_requested",
+      poster_completed_at: null,
+      revision_deadline: new Date(NOW.getTime() - HOURS(1)).toISOString(),
+      has_active_dispute: true,
+    });
+    expect(shouldShowDisputeLink(job, "customer", NOW)).toBe(false);
+  });
+
   it("hides when status is 'disputed' (defensive against stale data)", () => {
     const job = makeJob({ status: "disputed" });
     expect(shouldShowDisputeLink(job, "customer", NOW)).toBe(false);

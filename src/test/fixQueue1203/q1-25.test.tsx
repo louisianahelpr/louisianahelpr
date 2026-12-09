@@ -340,7 +340,9 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
     fireEvent.change(screen.getByLabelText("What happened?"), { target: { value: "I left it on the porch at 3." } });
     fireEvent.click(screen.getByRole("button", { name: "confirm Send" }));
     await waitFor(() => expect(handover.addProblemSide).toHaveBeenCalledWith("o1", "I left it on the porch at 3.", null));
-    expect(toast.success).toHaveBeenCalledWith("Sent. Louisiana Helpr reads both sides before it decides.");
+    // A bare toast, which renders (toast.success renders nothing under toastPolicy).
+    expect(toast).toHaveBeenCalledWith("Sent. Louisiana Helpr reads both sides before it decides.");
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it("SHO-255 once the shop answered, its card says so and offers to change its side; Support stays linked", async () => {
@@ -392,7 +394,7 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
     expect(esShopsBrowse["shb.err.problemNotYours"]).toBe(es);
     const rpc = vi.fn(async () => ({ data: null, error: { message: "problem_not_yours", code: "55000", details: null, hint: "Louisiana Helpr opened this one, so our team decides it." } }));
     Object.assign(supabase, { rpc });
-    handover.withdrawProblem.mockImplementationOnce(() => real.withdrawProblem("o1"));
+    handover.withdrawProblem.mockImplementationOnce(() => real.withdrawProblem("o1").then(() => undefined));
     try {
       setLang("es");
       await ensureLangLoaded();
@@ -402,6 +404,7 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
       fireEvent.click(screen.getByRole("button", { name: "confirm Retirarlo" }));
       await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith(es));
       expect(rpc).toHaveBeenCalledWith("shops_withdraw_problem", { p_order_id: "o1" });
+      expect(toast).not.toHaveBeenCalled();
       expect(toast.success).not.toHaveBeenCalled();
     } finally {
       __resetLangForTests();
@@ -455,7 +458,9 @@ describe("SHO-255: a problem report gives the shop its say and lets the buyer ta
     expect(handover.withdrawProblem).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "confirm Take it back" }));
     await waitFor(() => expect(handover.withdrawProblem).toHaveBeenCalledWith("o1"));
-    expect(toast.success).toHaveBeenCalledWith("Done. Your report is taken back.");
+    // A bare toast, which renders (toast.success renders nothing under toastPolicy).
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("Done. Your report is taken back."));
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it("SHO-255 a service reads 'It's done after all'", async () => {

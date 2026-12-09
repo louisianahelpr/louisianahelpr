@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { hapticError } from "@/lib/haptics";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { functionErrorMessage } from "@/lib/supabaseResult";
-import { emailSkipCopy, joinList, type TestSendResult } from "./testNotificationCopy";
+import { emailSkipCopy, joinList, pushHeldCopy, type TestSendResult } from "./testNotificationCopy";
 import { t } from "@/lib/i18n/language"; // FTU-0502: the toasts in the member's language
 import "@/lib/i18n/enNotifPrefs";
 
@@ -63,13 +63,15 @@ export function useSendTestPush(userId: string | null, setPushTokenCount: (n: nu
       }
 
       const devices = channels.push?.devices ?? 0;
+      // JOB-611: Push off or quiet hours held the push back: it is not "pushed to 1 device".
+      const pushHeld = pushHeldCopy(channels.push);
 
       const landed: string[] = [];
       if (channels.in_app?.status === "sent") landed.push(t("np.tr.inbox"));
       if (channels.email?.status === "sent") {
         landed.push(channels.email.detail ? t("np.tr.emailTo", { to: channels.email.detail }) : t("np.tr.email"));
       }
-      if (devices > 0) {
+      if (devices > 0 && !pushHeld) {
         landed.push(devices === 1 ? t("np.tr.pushOne") : t("np.tr.pushMany", { n: devices }));
       }
 
@@ -80,6 +82,7 @@ export function useSendTestPush(userId: string | null, setPushTokenCount: (n: nu
       } else if (channels.email?.status === "failed") {
         issues.push(t("np.tr.emailFailed"));
       }
+      if (pushHeld) issues.push(pushHeld);
       // Zero registered devices is a stated fact, not a surprise — the row's
       // own subtitle already says so. It is worth repeating in the result so
       // "nothing buzzed my phone" has an answer, but it does not by itself

@@ -166,10 +166,10 @@ export const PUBLIC_PAGE_META = {
   },
   "/safety": {
     title: "Safety — Helpr",
-    description: "How Louisiana Helpr keeps members safe: money held until you approve the work, and a problem can be reported from any job.",
+    description: "How Louisiana Helpr keeps members safe: Stripe holds your money until you approve the work, and you can report a problem during a job or before you approve.",
     canonical: `${SITE_ORIGIN}/safety`,
     ogTitle: "Safety on Louisiana Helpr",
-    ogDescription: "Money held until you approve the work. Report a problem from any job.",
+    ogDescription: "Stripe holds your money until you approve the work. Report a problem during a job or before you approve.",
   },
   // Owner 2026-10-23: the Terms and the Privacy Policy as one open page each, for Twilio's A2P review (LegalFullText).
   "/terms/full": {

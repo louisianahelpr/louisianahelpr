@@ -308,7 +308,7 @@ describe("DEC-082: an automatic answer is said as it happened", () => {
 // @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |   AFTER INSERT OR UPDATE OF status ON public.declutter_items |   AFTER INSERT ON public.declutter_items
 // @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |   AFTER UPDATE OF ai_flag_reason, ai_check_attempts ON public.declutter_item_private |   AFTER UPDATE OF ai_checked_at ON public.declutter_item_private
 // @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |                         AND n.read = false); |                         AND true);
-// @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |       ('declutter listings waiting for you',        'declutter-held-listings') |       ('declutter listings waiting',                'declutter-held-listing')
+// @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |       ('declutter listings waiting for you',        'declutter-held-listings') |       ('declutter listings waiting',                'declutter-held-listing')
 // @mutate src/components/admin/adminRailBadges.ts | + (declutterOn ? (held.data ?? 0) : 0); | ;
 describe("DEC-568: a listing held for an admin reaches the admin", () => {
   const HELD_FILE = "20261203191654_declutter_held_listings_reach_the_admin.sql";
@@ -337,9 +337,10 @@ describe("DEC-568: a listing held for an admin reaches the admin", () => {
   });
 
   it("DEC-568: the alert closes itself once no real listing is held, and the Declutter badge counts held listings", () => {
-    expect(defs.get("admin_alert_close_rule")?.file).toContain(HELD_FILE);
+    // Both restated verbatim plus one line by 20261209233500 (Q4-67 JOB-288); the Declutter lines are unchanged.
+    expect(defs.get("admin_alert_close_rule")?.file).toMatch(new RegExp(`${HELD_FILE}|20261209233500_q4_67_review_followup\\.sql`));
     expect(def("admin_alert_close_rule")).toMatch(/\('declutter listings waiting for you',\s+'declutter-held-listings'\)/);
-    expect(defs.get("admin_queue_still_pending")?.file).toContain(HELD_FILE);
+    expect(defs.get("admin_queue_still_pending")?.file).toMatch(new RegExp(`${HELD_FILE}|20261209233500_q4_67_review_followup\\.sql`));
     expect(def("admin_queue_still_pending")).toMatch(/ELSIF p_rule = 'declutter-held-listings' THEN\s+RETURN EXISTS \(/);
     const rail = code("src/components/admin/adminRailBadges.ts");
     const hook = rail.slice(rail.indexOf("function useDeclutterQueueCount("), rail.indexOf("export function useAdminPendingCounts("));

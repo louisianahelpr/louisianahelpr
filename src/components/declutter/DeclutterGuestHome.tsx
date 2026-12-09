@@ -28,8 +28,9 @@ import "@/lib/i18n/enDeclBrowse";
 const DeclutterBrowse = lazy(() => loadModule(() => import("./DeclutterBrowseView")).then((m) => (m ? { default: m.DeclutterBrowse } : untilReload())));
 // First launch 12-03: the text "How it works" after the end card, loaded after the list (its own small chunk). Optional
 // (review 12-03): a failed load draws nothing rather than putting the error screen over the whole of guest Declutter.
-// FTU-1266: a guest's Deliver for pay link shows the Deliver explainer on top (its own chunk, only for that link).
-const GuestDeliverIntroLazy = optionalLazy(() => import("./GuestDeliverIntro").then((m) => ({ default: m.GuestDeliverIntro })), "GuestDeliverIntro");
+// FTU-1266: a guest's Deliver for pay link shows the Deliver explainer on top (its own chunk, only for that link). Through
+// guestDeliverIntroLoad.ts, so the explainer's preload list rides that tiny chunk, not every member's Declutter page.
+const GuestDeliverIntroLazy = optionalLazy(() => loadModule(() => import("./guestDeliverIntroLoad")).then((m) => (m ? m.loadGuestDeliverIntro() : untilReload())), "GuestDeliverIntro");
 const GuestHowItWorksLazy = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");
 
 /**

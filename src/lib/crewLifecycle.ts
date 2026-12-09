@@ -163,8 +163,10 @@ export function crewMemberStatusLabel(slot: StepStamps): string {
   if (slot.poster_confirmed_arrival_at || (slot.helper_arrived_at && slot.helper_arrival_verified_at)) return "Working";
   if (slot.helper_arrived_at) return "Arrived";
   if (slot.helper_on_the_way_at) return "On the way";
-  if (slot.helper_confirmed_at) return "Confirmed";
-  return "Not confirmed yet";
+  // JOB-510: the member's step is "Accept my spot" (CREW_ACCEPT_COPY), so the poster reads accepted, and an
+  // unanswered seat reads as the member's move, not something the poster must confirm.
+  if (slot.helper_confirmed_at) return "Accepted";
+  return "Hasn't accepted yet";
 }
 
 /**

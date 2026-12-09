@@ -48,12 +48,12 @@ beforeEach(() => rpc.mockReset());
 afterEach(() => cleanup());
 
 describe("FTU-1658 a series claim refused by the applications restriction", () => {
-  it("FTU-1658: says 'You can't apply to jobs until … CT', not the bare code", async () => {
+  it("FTU-1658: says 'You can’t apply to jobs until … CT', not the bare code", async () => {
     rpcAnswers({ claim_series_dates: { data: null, error: pausedRefusal } });
     const err = await claimSeriesDates("job-1", ["2030-03-10"]).catch((e: Error) => e);
     expect(err).toBeInstanceOf(Error);
     expect((err as Error).message).toBe(
-      "You can't apply to jobs until Mon, Mar 4, 3:00 PM CT. Questions? Message our team from Help.",
+      "You can’t apply to jobs until Mon, Mar 4, 3:00 PM CT. Questions? Message our team from Help.",
     );
     expect((err as Error).message).not.toContain("applications_paused");
   });
@@ -61,7 +61,7 @@ describe("FTU-1658 a series claim refused by the applications restriction", () =
   it("FTU-1658 control: a refusal with no date still gets a sentence", async () => {
     rpcAnswers({ claim_series_dates: { data: null, error: { ...pausedRefusal, details: "" } } });
     const err = await claimSeriesDates("job-1", ["2030-03-10"]).catch((e: Error) => e);
-    expect((err as Error).message).toBe("You can't apply to jobs for now. Questions? Message our team from Help.");
+    expect((err as Error).message).toBe("You can’t apply to jobs for now. Questions? Message our team from Help.");
   });
 });
 

@@ -72,7 +72,9 @@ describe("Q1-01 JOB-563: Admin > Jobs can pay the Helpr on a stuck job", () => {
     // date_needed is typed non-null on Job; a row without one still has to be refused, so the test builds it anyway.
     expect(canPayStuckHelpr(stuck({ date_needed: null } as unknown as Partial<Job>))).toBe(false);
     expect(canPayStuckHelpr(stuck({ helper_completed_at: "2026-11-02T00:00:00Z" } as Partial<Job>))).toBe(false);
-    expect(canPayStuckHelpr(stuck({ poster_completed_at: "2026-11-02T00:00:00Z" } as Partial<Job>))).toBe(false);
+    // Q4-67 JOB-288: approved by the poster before the Helpr marked it done is filed on Stuck Jobs too, and payable.
+    expect(canPayStuckHelpr(stuck({ poster_completed_at: "2026-11-02T00:00:00Z" } as Partial<Job>))).toBe(true);
+    expect(canPayStuckHelpr(stuck({ poster_completed_at: "2026-11-02T00:00:00Z", helper_completed_at: "2026-11-02T00:00:00Z" } as Partial<Job>))).toBe(false);
     expect(canPayStuckHelpr(stuck({ is_group_job: true, helper_id: null } as Partial<Job>))).toBe(false);
     expect(canPayStuckHelpr(stuck({ has_active_dispute: true } as Partial<Job>))).toBe(false);
     expect(canPayStuckHelpr(stuck({ payment_status: "payout_pending" } as Partial<Job>))).toBe(false);

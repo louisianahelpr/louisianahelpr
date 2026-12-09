@@ -96,6 +96,9 @@ const CAPTURED = [
   // payout_after_hire off, a Helpr with no payout account could not complete a held hire (the accept waits on payout
   // setup, which waits on the capture); the switch is 'everyone' on prod since 2026-10-25.
   "payout_setup_hire_allowed", "claim_payout_setup_reminders",
+  // FTU-0243 (20261209120006): the too-late offer notice's wording only. A held card has its own branch ("your card
+  // isn't charged"); the funded triple is CAPTURED money, whose refund notice names the amounts. Nothing else reads it.
+  "expire_unanswered_offers",
 ] as const;
 
 /** Trigger WHENs (newest CREATE TRIGGER of each name) that read the funded set: all four are the Helpr fan-outs. */

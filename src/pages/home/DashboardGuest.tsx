@@ -40,6 +40,7 @@ const GuestJobPreview = lazy(() => loadGuestJobPreview().then((m) => (m ? { defa
 // replacing the whole page (job list included) with the error screen; loadModule, as the loader above. Guard: src/test/firstLaunchPolish1203.test.tsx.
 const loadGuestListEnd = () => loadModule(() => import("@/components/sections/GuestListEnd"));
 const GuestListEnd = optionalLazy(() => loadGuestListEnd().then((m) => (m ? { default: m.GuestListEnd } : untilReload())), "GuestListEnd");
+const MapShowListPill = lazy(() => import("@/components/dashboard/MapShowListPill").then((m) => ({ default: m.MapShowListPill })));
 const GuestHowItWorks = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");
 import { queryKeys } from "@/lib/queryKeys";
 import { whenPageSettled } from "@/lib/pageSettled";
@@ -50,7 +51,7 @@ import { TIER_PERKS } from "@/lib/subscriptionTiers";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
-import { signupUrlFor, NOTIFY_SIGNUP_URL, guestLogInUrl } from "@/lib/jobIntent";
+import { signupUrlFor, NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
@@ -118,9 +119,11 @@ const DashboardGuest = () => {
     geoPlacename: "Louisiana",
   });
 
-  const [view, setView] = usePersistedBrowseView("list");
+  const [storedView, setView] = usePersistedBrowseView("list");
   // Q2836: the in-app look on phone web and in the app alike; only the wide desktop browser gets the site frame.
   const appLook = !useIsWebDesktop();
+  // JOB-021: the app look has no map (owner 08-19), so a Map remembered from a signed-in session never strands a guest.
+  const view = appLook ? "list" : storedView;
 
   // Public open-jobs feed — no auth required (open_jobs_browse view is RLS-public).
   // TWO queries, deliberately, not one. One queryFn that awaited the list THEN poster names + rating stats kept the
@@ -308,7 +311,8 @@ const DashboardGuest = () => {
       }
     >
       <BrowseMap
-        onJobAction={requireSignup}
+        // JOB-020: a pin's job opens the same preview a list tap does (look first), not the sign-up form.
+        onJobAction={(id) => { const j = jobs.find((x) => x.id === id); if (j) openDetailJob(j); else navigate(`/jobs/${id}`); }}
         filters={filters.mapFilter}
         onClearFilters={filters.clearFilters}
         // Guests have no tier, so they see the free-plan rate — the same
@@ -406,7 +410,7 @@ const DashboardGuest = () => {
             body={
               filters.hasFilters
                 ? browseFilteredEmptyCopy({ searchQuery: filters.searchQuery, activeFilterCount: filters.activeFilterCount, nearbyActive, currentMiles, nextMiles }).body
-                : wordInLang("pub.guest.emptyBody", "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.")
+                : wordInLang("pub.guest.emptyBody", "Jobs show up here as soon as neighbors post them.")
             }
             action={
               <GuestEmptyStateActions
@@ -451,7 +455,6 @@ const DashboardGuest = () => {
               onApply={requireSignup}
               onReport={requireSignup}
               onSelect={openDetailJob}
-              onToggleSave={requireSignup}
               index={idx}
             />
           ))}
@@ -467,7 +470,7 @@ const DashboardGuest = () => {
 
   const detailDialog = detailJob && (
     <Suspense fallback={null}>
-      <GuestJobPreview job={detailJob} onClose={closeDetailJob} onSignUp={requireSignup} onLogIn={(id) => navigate(guestLogInUrl(id))} />
+      <GuestJobPreview job={detailJob} onClose={closeDetailJob} onSignUp={requireSignup} />
     </Suspense>
   );
 
@@ -566,7 +569,9 @@ const DashboardGuest = () => {
       <div className="mx-auto page-measure">
         {toolbar}
         {view === "map" ? (
-          <div className="h-[70vh] min-h-[420px] overflow-hidden rounded-2xl mt-3">
+          <div className="relative h-[70vh] min-h-[420px] overflow-hidden rounded-2xl mt-3">
+            {/* JOB-021: the members' List pill, so the map has a way back besides Filters > View. */}
+            <Suspense fallback={null}><MapShowListPill onClick={() => setView("list")} /></Suspense>
             {mapView}
           </div>
         ) : (

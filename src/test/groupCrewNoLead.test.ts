@@ -107,6 +107,7 @@ const SINGLE_HELPER_ONLY: Record<string, string> = {
   helper_abort_job: "the single Helpr aborting; a crew member leaves through helper_cancel_booking's crew branch",
   helper_mark_on_the_way: "single-helper tracking; a crew uses rpc_group_member_on_the_way",
   mark_helper_arrival: "single-helper arrival; a crew uses rpc_group_member_mark_arrival",
+  my_applications_paused_until: "FTU-1658 (20261209121000): reads the CALLER's own helper_shadowbans end (helper_shadowbans.helper_id is the paused member, not a job's Helpr); it authorises nothing on any job, and a crew member's pause is that same row",
   prevent_job_field_escalation: "a crew member cannot write jobs at all",
   respond_job_detail_change: "Q1254: matches job_detail_change_answers.helper_id (the caller's own answer row); who is booked comes from job_booked_helpr_ids, which reads the crew roster, so a crew's every member answers",
   enforce_jobs_proof_arrays_only_grow: "Q2839 (20261130030041): only the single assigned Helpr may remove a path from jobs.proof_before_urls / proof_after_urls; a crew member's proof is its own group_job_helpers row, appended only through rpc_group_member_set_proof (SECURITY DEFINER), and a crew member matches no jobs UPDATE policy",

@@ -37,7 +37,7 @@ import { removeMessageAttachment } from "@/lib/storageCleanup";
 import { report } from "@/lib/errorLogger";
 import { useMessagesTwoPane } from "./useTwoPane";
 import { MessagesTwoPane } from "./MessagesTwoPane";
-import { useMessagesPageSetup } from "./useMessagesPageSetup";
+import { setOpenChat, useMessagesPageSetup } from "./useMessagesPageSetup";
 
 const Messages = () => {
   useMessagesPageSetup(); // tab title + Q2705 B: removes index.html's #lh-messages-shell once painted
@@ -218,11 +218,11 @@ const Messages = () => {
     otherUserId: activeConvo?.otherUserId || "",
   });
 
-  // Keep the realtime-handler mirror of `activeConvo` current. The
-  // subscription effect closes over `activeConvoRef`, not `activeConvo`,
-  // so it stays mounted for the page's lifetime instead of churning.
+  // Keep the realtime-handler mirror of `activeConvo` current. The subscription effect closes over `activeConvoRef`,
+  // not `activeConvo`, so it stays mounted for the page's lifetime instead of churning.
   useEffect(() => {
     activeConvoRef.current = activeConvo;
+    return setOpenChat(activeConvo); // JOB-607: the open chat's own messages never chime (arrivalGate.ts)
   }, [activeConvo]);
 
   // Seed from cache for instant render. No explicit fetch here any more —

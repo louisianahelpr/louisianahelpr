@@ -290,7 +290,7 @@ describe("G20: a phone toast never sits on the bottom edge", () => {
 describe("S34: a guest can share the job from its page", () => {
   it("the guest job page carries the shared Share button with the job's own link", () => {
     const job = { id: "3f0c9a4e-0000-4000-8000-000000000000", title: "Mow the lawn", category: "yard_work", location: "Lafayette, LA", budget: 60 } as unknown as GuestJob;
-    render(<MemoryRouter><GuestJobPage job={job} onSignUp={() => {}} onLogIn={() => {}} onBrowse={() => {}} /></MemoryRouter>);
+    render(<MemoryRouter><GuestJobPage job={job} onSignUp={() => {}} onBrowse={() => {}} /></MemoryRouter>);
     const slot = document.querySelector("[data-guest-share]")!;
     expect(slot).toBeTruthy();
     // "Share" where the device has a share sheet, "Copy link" elsewhere (jsdom); the same component either way.

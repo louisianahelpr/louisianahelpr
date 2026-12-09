@@ -1,4 +1,6 @@
 import { linkTurnoverJob } from "./turnoverPrefill";
+import { zipBlocks, zipProblem, zipProblemWords } from "./zipCheck";
+import { clearPrefillMarks } from "./prefillOnce";
 import { lifecycleErrorMessage } from "@/lib/lifecycleErrors";
 import { isPosterIdRefusal, openPosterIdCheckFor, posterIdAtOfferCopy } from "@/lib/posterIdAtOffer";
 import { isUnder18Refusal, UNDER_18_POST_COPY } from "@/lib/ageGate";
@@ -343,6 +345,8 @@ export interface UseJobSubmitParams {
   setSaving: (v: boolean) => void;
   setRedirecting: (v: boolean) => void;
   setStep: (s: Step) => void;
+  /** JOB-050: opens a form page (3 = When and where) when the server refuses the address. */
+  setFormPage?: (page: number) => void;
   setConfirmed: (v: boolean) => void;
   // Draft
   flushDraft: () => void;
@@ -359,6 +363,8 @@ export interface UseJobSubmitParams {
   city: string;
   addrState: string;
   zipCode: string;
+  /** JOB-050: the ZIP Louisiana has no parish for (zipCheck.ts). */
+  zipNotFound?: string | null;
   parish: string | null;
   dateNeeded: string;
   startTime: string;
@@ -508,6 +514,9 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     if (!city.trim()) { toast.error("Add a city."); scrollToField("city"); return; }
     if (!addrState.trim()) { toast.error("Add a state."); scrollToField("state"); return; }
     if (!zipCode.trim()) { toast.error("Add a zip code."); scrollToField("zipCode"); return; }
+    // JOB-050: the same ZIP rule as When and where's Continue.
+    const zipIssue = zipProblem(zipCode, params.zipNotFound ?? null);
+    if (zipIssue && zipBlocks(zipIssue)) { toast.error(zipProblemWords(zipIssue, zipCode)); scrollToField("zipCode"); return; }
     if (!dateNeeded) { toast.error("Pick a date for the job."); scrollToField("date"); return; }
     // Validate date is not in the past
     const today = new Date();
@@ -918,11 +927,12 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // the trigger writes it for the user and names the field.
       const isPolicyRefusal = (error as { code?: string } | null)?.code === "42501";
       const leakRejection = contactLeakRejectionMessage(error);
+      const notLouisiana = !leakRejection && /job_address_not_louisiana/.test((error as { message?: string } | null)?.message ?? "");
       toast.error(
         leakRejection
           ? leakRejection
           // Q2291: the server's Louisiana-only address rule, in its own words.
-          : /job_address_not_louisiana/.test((error as { message?: string } | null)?.message ?? "")
+          : notLouisiana
             ? (lifecycleErrorMessage(error) ?? "Helpr is in Louisiana only for now. Use a Louisiana address.")
           // Q1586(c): the server's under-18 refusal (also 42501) in its own words.
           : isUnder18Refusal(error)
@@ -941,12 +951,20 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       );
       setSaving(false);
       submittingRef.current = false;
+      // JOB-050: back to the Where step, on the ZIP the server could not place in Louisiana.
+      if (notLouisiana) {
+        setStep("form");
+        params.setFormPage?.(3);
+        setTimeout(() => scrollToField("zipCode"), 60);
+      }
       return;
     }
 
     // Set cooldown timestamp immediately after successful insert
     safeStorage.setItem(COOLDOWN_KEY, Date.now().toString());
     attempt.jobId = jobData.id;
+    // JOB-063: the post went through, so no link's mark stands (a later Repost of it fills the form again).
+    clearPrefillMarks();
 
     /* ACCESS & PARKING (Q1461) — private to the booked Helpr, so it is not on
        the job row. Written like the pets below: the job exists and is paid

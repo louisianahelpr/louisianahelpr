@@ -109,12 +109,12 @@ describe("free items follow the member's language (F260q)", () => {
     const { fireEvent } = await import("@testing-library/react");
     show(<FreeClaimPanel item={ITEM} />);
     fireEvent.click(await screen.findByRole("button", { name: "How it works" }));
-    expect(await screen.findByText(/^Free, nothing is charged\. When you ask, you pick a pickup time from the giver's times\..* to pick it up at their home or from their porch\. You can ask for up to 3 free items at a time\.$/)).toBeTruthy();
+    expect(await screen.findByText(/^Free, nothing is charged\. When you ask, you pick a pickup time from the giver's times\..* to pick it up at their home or from their porch\. If they haven't picked by your time, your ask ends\. You can ask for up to 3 free items at a time\. If you're picked and miss the pickup, free asks pause for 30 days\.$/)).toBeTruthy();
     cleanup();
     await spanish();
     show(<FreeClaimPanel item={ITEM} />);
     fireEvent.click(await screen.findByRole("button", { name: "Cómo funciona" }));
-    expect(await screen.findByText(/^Gratis, no se cobra nada\. Al pedirlo.* para recogerlo en su casa o en su porche\. Puede pedir hasta 3 artículos gratis a la vez\.$/)).toBeTruthy();
+    expect(await screen.findByText(/^Gratis, no se cobra nada\. Al pedirlo.* para recogerlo en su casa o en su porche\. Si no ha elegido antes de su hora, su pedido termina\. Puede pedir hasta 3 artículos gratis a la vez\. Si le eligen y falta a la recogida, no podrá pedir artículos gratis por 30 días\.$/)).toBeTruthy();
   });
 
   it("pickup day words: English word for word, Spanish day names", async () => {

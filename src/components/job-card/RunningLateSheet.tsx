@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrapMutation, mutationErrorMessage } from "@/lib/mutationResult";
+import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 
@@ -14,6 +15,7 @@ export function runningLateMessage(minutes: number): string {
 }
 
 /**
+ * JOB-610: the alert now goes through helper_running_late (a chat row plus an always-on notice), not a plain message.
  * Board 187: a one-tap "Running late" for the Helpr on the day: 10 / 20 / 30
  * minutes, and the poster gets a message in their chat with this job right
  * away (an ordinary message from the Helpr, the same row Messages sends, so
@@ -46,19 +48,27 @@ export function RunningLateSheet({
   const send = async () => {
     setSending(true);
     try {
-      unwrapMutation(
-        await supabase
-          .from("messages")
-          .insert({ job_id: jobId, sender_id: userId, receiver_id: posterId, content: runningLateMessage(minutes), client_id: crypto.randomUUID() })
-          .select("id"),
-        { action: "tell them you're running late" },
-      );
+      // JOB-610 (fix queue 12-03 Q4-61): the server sends the chat row AND an always-on "Running late" notice with the
+      // new arrival time, so a muted chat or a recent message alert never swallows it. Before that RPC is deployed
+      // (PGRST202), the chat row alone, as before.
+      const { error } = await supabase.rpc("helper_running_late", { p_job_id: jobId, p_minutes: minutes });
+      if (error?.code === "PGRST202") {
+        unwrapMutation(
+          await supabase
+            .from("messages")
+            .insert({ job_id: jobId, sender_id: userId, receiver_id: posterId, content: runningLateMessage(minutes), client_id: crypto.randomUUID() })
+            .select("id"),
+          { action: "tell them you're running late" },
+        );
+      } else if (error) {
+        throw error;
+      }
       hapticSuccess();
-      toast(first ? `${first} knows you're about ${minutes} minutes late.` : `Sent: about ${minutes} minutes late.`);
+      toast(first ? `Sent to ${first}.` : `Sent: about ${minutes} minutes late.`);
       onOpenChange(false);
     } catch (err) {
       hapticError();
-      toast.error(mutationErrorMessage(err, "That didn't send. Check your connection and try again."));
+      toast.error(rpcErrorMessage("helper_running_late", err) ?? mutationErrorMessage(err, "That didn't send. Check your connection and try again."));
     } finally {
       setSending(false);
     }
@@ -85,8 +95,9 @@ export function RunningLateSheet({
             </FilterChip>
           )}
         </div>
-        {/* FTU-0517: the message says how late, not a new arrival time (runningLateMessage). */}
-        <p className="mt-3 text-ds-13 text-muted-foreground">{first || "They"} get{first ? "s" : ""} a message right away saying you're about {minutes} minutes late.</p>
+        {/* JOB-610: helper_running_late's notice always says how late; it names an arrival time only when the job has a
+            start time (20261209231600), so the sheet promises how late, never a time. */}
+        <p className="mt-3 text-ds-13 text-muted-foreground">{first || "They"} get{first ? "s" : ""} an alert right away saying you're about {minutes} minutes late.</p>
         <SheetFooter>
           <SheetPrimaryAction disabled={sending} onClick={() => void send()}>
             {sending ? "Sending…" : first ? `Tell ${first}` : "Send it"}

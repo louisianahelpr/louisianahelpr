@@ -56,4 +56,11 @@ export const esListForSeller: Record<keyof typeof enListForSeller, string> = {
   "lfs.ap.statementsTitle": "Antes de que algo salga a la venta",
   "lfs.ap.tickFirst": "Marque la casilla de arriba para aprobar.",
   "lfs.ap.loadFailed": "No pudimos cargar las publicaciones que lo esperan.",
+  "lfs.moreDetails": "Más detalles",
+  "lfs.miss.photo": "Agregue una foto para guardar.",
+  "lfs.miss.title": "Agregue un título para guardar.",
+  "lfs.miss.price": "Ponga un precio de al menos $1 para guardar.",
+  "lfs.miss.area": "Agregue el barrio o pueblo para guardar.",
+  "lfs.deleteQ": "¿Borrar esta publicación?",
+  "lfs.deleteBody": "Sus fotos también se borran.",
 };

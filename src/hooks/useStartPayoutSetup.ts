@@ -9,6 +9,8 @@ import { getMoneyReturnUrl } from "@/lib/authRedirects";
 import { track, AhaEvent } from "@/lib/analytics";
 import { userFacingError } from "@/lib/userFacingError";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { requireBiometric } from "@/lib/biometricGate";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Start (or finish) Stripe payout setup in one step: Stripe's own ID check and
@@ -25,23 +27,39 @@ import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
  * web the page leaves for Stripe; in the app Stripe opens over it and
  * `onOpened` runs once it is up.
  *
+ * JOB-340 / FTU-0683: the same two things PayoutSetupForm does for this Account Link. The "registered business (LLC or
+ * corporation)" choice (`business`, the props for PayoutBusinessFields; shown by the caller only while no account
+ * exists, since an account already on file keeps its type) goes to stripe-connect as business_type/company_name; and
+ * Face ID / Touch ID is asked first (requireBiometric), because this link sets where every payout lands.
+ *
  * FTU-1447: Stripe sends the member back to You > Money (getMoneyReturnUrl), not the page they started on. Money is
  * where the "back from Stripe" line lives (ConnectReturnBanner), and where the button it names is.
  */
 export function useStartPayoutSetup(source: string, onOpened?: () => void) {
   const setupPaused = usePayoutSetupPaused();
   const [loading, setLoading] = useState(false);
+  const [isBusiness, setIsBusiness] = useState(false);
+  const [businessName, setBusinessName] = useState("");
   const start = async () => {
     if (setupPaused || loading) return;
+    const name = businessName.trim();
+    if (isBusiness && name.length < 2) {
+      toast.error(wordInLang("mny.ps.bizNameNeeded", "Enter your business's legal name, as it appears on its tax papers."));
+      return;
+    }
+    // Before track(): a member who fails the prompt never started setup.
+    const ok = await requireBiometric(wordInLang("mny.ps.bioConfirm", "Confirm changes to your payout account"));
+    if (!ok) return;
     setLoading(true);
     try {
       track(AhaEvent.PayoutSetupStarted, { action: source });
+      const business = isBusiness ? { business_type: "company", company_name: name } : {};
       const { data, error } = await supabase.functions.invoke("stripe-connect", {
-        body: { action: "onboard", return_url: getMoneyReturnUrl(), collect: "eventually_due" },
+        body: { action: "onboard", return_url: getMoneyReturnUrl(), collect: "eventually_due", ...business },
       });
-      if (error) throw new Error(await functionErrorMessage(error, "Couldn't open Stripe"));
+      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.cantOpenStripe", "Couldn't open Stripe")));
       if (data?.error) throw new Error(data.error);
-      if (!data?.url) throw new Error("Stripe didn't return a setup link — try again in a moment.");
+      if (!data?.url) throw new Error(wordInLang("mny.ps.noSetupLink", "Stripe didn't return a setup link. Try again in a moment."));
       await openExternalUrl(data.url);
       if (isNativePlatform) {
         onOpened?.();
@@ -49,9 +67,10 @@ export function useStartPayoutSetup(source: string, onOpened?: () => void) {
       }
     } catch (e: unknown) {
       hapticError();
-      toast.error(userFacingError(e, "Couldn't open Stripe — try again in a moment."));
+      toast.error(userFacingError(e, wordInLang("mny.ps.cantOpenStripeRetry", "Couldn't open Stripe. Try again in a moment.")));
       setLoading(false);
     }
   };
-  return { start, loading, setupPaused };
+  const business = { isBusiness, onIsBusiness: setIsBusiness, businessName, onBusinessName: setBusinessName, disabled: loading };
+  return { start, loading, setupPaused, business };
 }

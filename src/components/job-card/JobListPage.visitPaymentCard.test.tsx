@@ -79,7 +79,7 @@ describe("Q1465: a visit waiting on payment shows on an empty Posts bucket", () 
     visitRows.value = [{ id: "vp-1", visit_date: "2099-10-08", amount_cents: 33600, parent_job_id: "p-1", jobs: { title: "Weekly yard care" } }];
     renderPosts();
     expect(await screen.findByText(/^Pay for your .+ visit$/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Pay \$336\.00/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Pay \$336$/ })).toBeInTheDocument();
     expect(screen.queryByTestId("posted-tab")).toBeNull();
   });
 

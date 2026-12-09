@@ -92,26 +92,35 @@ export function helperDisputeCopy(
   // See `canWithdraw` above. Same two values the poster's `canResolve` reads.
   const disputeLive = disputeStatus === "open" || disputeStatus === "helper_responded";
 
+  // JOB-459: guarantee_escalate and the fix-deadline sweep file with no opener (disputed_by NULL). Nobody on
+  // the job opened it, so "Both sides are talking it out" was not true.
+  const platformFiled = !job.disputed_by;
+
   return {
     disputeStatus,
     awaitingAdmin,
     iOpenedIt,
     headline: awaitingAdmin
-      ? "Helpr support is deciding this one."
+      ? "Our team is deciding this one."
       : iOpenedIt
         ? // JOB-456: the poster can add their side and photos from the dispute's "What's been sent".
           t("jw.dispute.openedOtherCanAnswer")
-        : "Both sides are talking it out.",
+        : platformFiled
+          ? t("jw.dispute.platformOpened")
+          : "Both sides are talking it out.",
     reasonLabel: iOpenedIt ? "Your reason: " : "Reason: ",
     consequenceText: iOpenedIt
       ? // Names the move the panel actually offers. The old tail ("Talk it
         // through, or ask an admin to decide") was written when withdrawing
         // was not reachable from this card, and sent a helper whose issue was
         // already settled to an admin for no reason.
-        `Waiting it out isn't a win — if nobody settles this by the deadline, Helpr support decides it and the payment stays on hold until then. Talk it through, ${
+        // JOB-470: "Ask support to decide" is a chip on this card now (DisputedSection), so the line names it.
+        `Waiting it out isn't a win. If nobody settles this by the deadline, our team decides it and the payment stays on hold until then. Talk it through, ${
           disputeLive ? "withdraw it if it's sorted, " : ""
-        }or ask Helpr support to decide.`
-      : "If nobody settles this by the deadline, Helpr support decides it. The payment stays on hold until then.",
+        }or tap Ask support to decide.`
+      : platformFiled
+        ? t("jw.dispute.platformOpenedNext")
+        : "If nobody settles this by the deadline, our team decides it. The payment stays on hold until then.",
     canRespond: respondableStatus && !iOpenedIt,
     canWithdraw: iOpenedIt && disputeLive,
   };

@@ -29,7 +29,7 @@ describe("Q2614: one rule for the street address on Post a job", () => {
     // Audit 11-21 (P25): the header no longer repeats the rule; the shield card under the address is its one place.
     expect(enPostJob["postJob.whereH"]).toBe("Pick the day, then the place.");
     expect(enPostJob["postJob.whereH"]).not.toMatch(/address/i);
-    expect(STREET_ADDRESS_RULE).toMatch(/offer the job/);
+    expect(STREET_ADDRESS_RULE).toMatch(/accepts your offer/); // FTU-1450: owner 11-20, the street goes out at the accept
   });
 
   it("the Location help says the same rule, from the same constant", () => {

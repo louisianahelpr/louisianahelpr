@@ -2030,6 +2030,8 @@ describe("create-payment edge function", () => {
             // and could never elapse. Seeding helper_confirmed_at here would now prove
             // nothing: it is no longer the anchor.
             helper_arrived_at: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+            // JOB-288: the poster approves only on top of the Helpr's done (marked just now).
+            helper_completed_at: new Date().toISOString(),
           },
         ],
       };
@@ -2056,6 +2058,8 @@ describe("create-payment edge function", () => {
             status: "in_progress",
             helper_arrived_at: new Date(Date.now() - 40 * 60 * 1000).toISOString(),
             poster_confirmed_working_at: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+            // JOB-288: the poster approves only on top of the Helpr's done.
+            helper_completed_at: new Date().toISOString(),
           },
         ],
       };
@@ -2069,8 +2073,10 @@ describe("create-payment edge function", () => {
       expect(String((await json(res)).error ?? "")).not.toMatch(/at least 30 minutes/i);
     });
 
+    // JOB-288 (fix queue Q4-67): the first party is the Helpr now; the poster's Approve before the Helpr's done is
+    // refused (src/test/fixQueue1203/q4-67.edge.test.ts).
     it("first party to confirm: marks not-both-done, no payout scheduled", async () => {
-      seedAuth(scenario, POSTER);
+      seedAuth(scenario, HELPER);
       scenario.reads.jobs = {
         rows: [
           {
@@ -2082,6 +2088,8 @@ describe("create-payment edge function", () => {
             helper_confirmed_at: longAgo,
             poster_completed_at: null,
             helper_completed_at: null,
+            helper_arrived_at: longAgo, poster_confirmed_arrival_at: longAgo, helper_arrival_verified: true,
+            proof_before_urls: ["b.jpg"], proof_after_urls: ["a.jpg"],
           },
         ],
       };
@@ -2698,7 +2706,8 @@ describe("create-payment edge function", () => {
       const names = args.line_items.map((li: { price_data: { product_data: { name: string; description?: string } } }) =>
         `${li.price_data.product_data.name} ${li.price_data.product_data.description ?? ""}`);
       expect(names.join(" ")).not.toMatch(/card processing|processing|card fee|service fee/i);
-      expect(names[0]).toContain("Your Helpr receives your whole $15.00 tip.");
+      // JOB-386: the line says it is the total; the tip itself is in the description (no name to show here).
+      expect(names[0]).toBe(`Your tip for your Helpr (total) Your Helpr receives your whole $15.00 tip, for "Mow lawn".`);
       expect(args.payment_intent_data.application_fee_amount).toBe(76);
       const charged = units.reduce((a: number, b: number) => a + b, 0);
       expect(charged - args.payment_intent_data.application_fee_amount).toBe(1500);

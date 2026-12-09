@@ -30,6 +30,9 @@ const loadBuyingViews = () => loadModule(() => import("./DeclutterBuyingViews"))
 const LazyBuying = lazy(() => loadBuyingViews().then((m) => (m ? { default: m.BuyingDash } : untilReload())));
 const LazySelling = lazy(() => loadMineViews().then((m) => (m ? { default: m.SellingDash } : untilReload())));
 
+/** FTU-1200: Selling's "Your moving sale" card, only while the moving-out switch is on; its moving-out code loads then. */
+export const YourMovingSaleCard = lazy(() => import("./YourMovingSaleCard"));
+
 export function BuyingDash(props: ComponentProps<BuyingViews["BuyingDash"]>) {
   const [Impl] = useState(() => loadedBuying?.BuyingDash ?? LazyBuying);
   return <Impl {...props} />;

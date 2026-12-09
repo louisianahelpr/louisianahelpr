@@ -102,7 +102,6 @@ const RAW_SVG_STROKE_FILES: string[] = [
 const DRAWN_ICON_FILES: string[] = [
   "src/components/ChunkRecoveringState.tsx",
   "src/components/RouteErrorBoundary.tsx",
-  "src/components/ErrorBoundary.tsx",
   "src/components/Footer.tsx",
   "src/components/feedback/SuccessMoment.tsx",
   "src/pages/admin/preview/previewParts.tsx",

@@ -106,4 +106,6 @@ export const esJobLines: Record<keyof typeof enJobLines, string> = {
   "jl.petCaringOne": "La mascota que cuida",
   "jl.petCaringMany": "Las mascotas que cuida ({n})",
   "jl.approveLeftV2": "Le quedan {left} para tocar Aprobar y pagar o Algo no está bien; después interviene el soporte de Helpr",
+  "jl.nowOnWayBack": "{name} va de regreso en camino",
+  "jl.nowArrivedBack": "{name} ya regresó",
 };

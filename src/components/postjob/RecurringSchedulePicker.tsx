@@ -1,5 +1,6 @@
 import { Repeat, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { seriesDateBack } from "@/lib/crewMoneyCopy";
 
 import { Label } from "@/components/ui/label";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
@@ -209,7 +210,7 @@ export function RecurringSchedulePicker({
         />
         <p className="text-ds-11 text-muted-foreground leading-snug">
           {splitOk
-            ? "The first Helpr you hire picks the dates they want, and you offer the rest to the next Helpr you choose. A date nobody takes isn't charged, or most of it comes back to your card if it was already paid."
+            ? `The first Helpr you hire picks the dates they want, and you offer the rest to the next Helpr you choose. ${seriesDateBack()}`
             : "The Helpr you hire does every visit. If they give up a date, you can offer it to someone else."}
         </p>
       </div>

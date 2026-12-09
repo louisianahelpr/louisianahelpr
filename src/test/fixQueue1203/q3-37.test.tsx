@@ -140,6 +140,8 @@ describe("Q3-37 DEC-576 / FTU-1635: Declutter problem decisions confirm first", 
   it("DEC-576: Cancel in the confirm sends nothing", async () => {
     st.rows = [problem()];
     mount(<DeclutterProblemsCard />);
+    // DEC-581 (Q4-55): "Whose fault?" starts unpicked; Pay the seller waits for a pick.
+    fireEvent.change(await screen.findByLabelText("Whose fault?"), { target: { value: "none" } });
     fireEvent.click(await screen.findByRole("button", { name: "Pay the seller" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText(/The seller is paid for this sale\. The buyer gets none of the \$36\.80 back\./)).toBeTruthy();

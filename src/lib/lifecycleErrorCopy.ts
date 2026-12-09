@@ -585,6 +585,14 @@ export const RPC_ERROR_COPY = {
     dispute_refile_cooldown: "You withdrew a dispute on this job recently. Wait before filing again: 10 minutes after your first withdrawal, an hour after the second, a full day after that. Or message the other party.",
   },
   // JobTracking — "I'm on my way" and arrival check-in.
+  // JOB-610 (Q4-61, 20261209214119): RunningLateSheet's "Tell <name>".
+  helper_running_late: {
+    not_authenticated: "You're signed out. Sign in and try again.",
+    invalid_minutes: "Pick 10, 20 or 30 minutes and try again.",
+    not_your_job: NO_LONGER_BOOKED_STATUS,
+    job_not_active: JOB_NOT_ACTIVE_STATUS,
+    no_poster: "The person who posted this job closed their account, so there's nobody to tell.",
+  },
   helper_mark_on_the_way: {
     job_not_found: JOB_GONE,
     not_the_assigned_helper: NO_LONGER_BOOKED_STATUS,
@@ -805,6 +813,11 @@ export const RPC_ERROR_COPY = {
   },
   // Deep audit #2 + #58 (20261028195840): the seller's pickup windows, for a listing or an order.
   declutter_item_pickup_windows: {
+    feature_disabled: DC.feature_disabled,
+    item_not_found: DC.item_not_found,
+    not_authenticated: DC.not_authenticated,
+  },
+  declutter_free_ask_weekdays: {
     feature_disabled: DC.feature_disabled,
     item_not_found: DC.item_not_found,
     not_authenticated: DC.not_authenticated,

@@ -24,7 +24,7 @@
  *
  * @mutate src/components/postjob/CheckoutStep.tsx |   const totalWithTax = totalCharge + (salesTax ?? 0); |   const totalWithTax = hasGift ? totalCharge : totalCharge + (salesTax ?? 0);
  * @mutate src/components/postjob/CheckoutStep.tsx |   const giftCoversEverything = hasGift && totalCharge <= 0 && !(taxableLine && salesTax !== 0); |   const giftCoversEverything = hasGift && totalCharge <= 0;
- * @mutate src/components/postjob/CheckoutStep.tsx | disabled={saving \|\| uploading \|\| !confirmed \|\| giftLoading \|\| underAge \|\| giftTaxTooSmall} | disabled={saving \|\| uploading \|\| !confirmed \|\| giftLoading \|\| underAge}
+ * @mutate src/components/postjob/CheckoutStep.tsx | disabled={saving \|\| uploading \|\| giftLoading \|\| underAge \|\| giftTaxTooSmall} | disabled={saving \|\| uploading \|\| giftLoading \|\| underAge}
  * @mutate src/components/postjob/CheckoutStep.tsx |   const taxedUrgent = isUrgent && urgentFeeNum > 0 ? urgentFeeNum : 0; |   const taxedUrgent = 0;
  * @mutate src/components/postjob/CheckoutStep.tsx |                     {taxableLine && !giftCoversEverything ? ( |                     {taxableLine ? (
  * @mutate src/components/postjob/CheckoutStep.tsx | tr("postJob.gift.taxPartial2", { | tr("postJob.gift.partial", {
@@ -222,10 +222,11 @@ describe("Q1-01: paying to post", () => {
     expect(screen.getByText(/tax applies to the/i).textContent).toContain("$120 (the job budget and urgent bonus)");
   });
 
-  it("JOB-094: with the tax known, the Estimated Total includes the bonus's tax (what Stripe charges)", () => {
+  it("JOB-094: with the tax known, the Total includes the bonus's tax (what Stripe charges)", () => {
     mockTax = 12;
     render(<CheckoutStepView form={makeForm({ isUrgent: true, urgentFeeNum: 20, totalCharge: 120 })} />);
-    expect(document.body.textContent).toMatch(/Estimated Total\s*\$132(?!\d)/);
+    // Q4-68 (JOB-105 / FTU-0274): the figure is exact, so the label is "Total", not "Estimated Total".
+    expect(document.body.textContent).toMatch(/Total\s*\$132(?!\d)/);
     expect(screen.getByText(/so tax applies to the/i).textContent).toContain("$120 (the job budget and urgent bonus)");
   });
 });

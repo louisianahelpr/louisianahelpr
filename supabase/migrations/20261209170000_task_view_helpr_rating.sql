@@ -8,6 +8,8 @@
 --   helpr_rating  {avg, count} from get_public_profile_stats(ARRAY[helpr_id]): the one public star rating the profile
 --                 shows (job reviews + public Declutter reviews, every exclusion that function already makes). NULL
 --                 when the Helpr has no public review, and for the Helpr and a candidate.
+-- CHANGED (land #5223): helpr_deliveries_done leaves out seed deliveries and those for a test customer (is_test_member, the
+-- rule every displayed count follows: src/test/statAggregatesExcludeTestData.test.ts).
 -- Everything else (caller checks, every other key and its role rule, grants) is verbatim. The new key is joined on with
 -- || jsonb_build_object(...): the existing call already passes 100 arguments (50 keys), the most Postgres allows.
 --
@@ -120,7 +122,9 @@ BEGIN
     -- confirmed on its own), so the seller and the buyer can tell a first-timer from someone who has done this before.
     'helpr_deliveries_done', CASE WHEN v_role IN ('customer', 'pickup_contact') AND t.helpr_id IS NOT NULL
                               AND NOT public.are_users_blocked(v_uid, t.helpr_id) THEN
-      (SELECT count(*)::integer FROM public.helpr_tasks d WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed') END)
+      -- Test data never counts (20261030015205): a delivery for a test or seed customer is left out.
+      (SELECT count(*)::integer FROM public.helpr_tasks d WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed'
+          AND d.is_seed IS NOT TRUE AND NOT public.is_test_member(d.customer_id)) END)
     -- DEC-207 (new, 20261209170000): the Helpr's public star rating, the same numbers their profile shows
     -- (get_public_profile_stats: published job reviews and public Declutter reviews, test data and same-person reviews
     -- left out, nothing for a banned or unverified profile). NULL when they have no public review yet, never 0.

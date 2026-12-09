@@ -9,8 +9,8 @@
  *
  * @mutate src/components/shops/ShopView.tsx |   const ownerEmpty = s.mine && s.offers_selling && ownItems.isSuccess && !ownItems.data.some((i) => i.status === "live"); |   const ownerEmpty = false;
  * @mutate src/components/shops/ShopView.tsx | onClick={() => navigate("/shops/mine#add-item")} | onClick={() => navigate("/shops/mine")}
- * @mutate src/components/shops/ShopItemsSection.tsx | useState<string \| "new" \| null>(startAdding ? "new" : null) | useState<string \| "new" \| null>(null)
- * @mutate src/components/shops/ShopEditView.tsx |   if (startAdding && myId.data && user?.id) { |   if (false) {
+ * @mutate src/components/shops/ShopItemsSection.tsx | useState<string \| "new" \| null>(startEditing ?? (startAdding ? "new" : null)) | useState<string \| "new" \| null>(startEditing ?? null)
+ * @mutate src/components/shops/ShopEditView.tsx |   if (itemScreen && myId.data && user?.id) { |   if (false) {
  * @mutate src/components/shops/ShopItemsSection.tsx | onClick={onAdd ?? (() => navigate("/shops/mine#add-item"))} | onClick={() => {}}
  * @mutate src/components/shops/ShopView.tsx |       title={s.mine ? t("shv.myShop") : t("shv.title")} |       title={t("shv.title")}
  */

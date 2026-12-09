@@ -27,7 +27,7 @@
  * reason it is not member copy. ALLOWED is exact both ways: an entry nobody
  * hits any more fails too, so the list can only shrink.
  *
- * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx | for the cancelled job — on its way | as a cancellation fee — processing
+ * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx | for the cancelled job is on its way, usually within the hour. | as a cancellation fee is on its way.
  * @mutate src/components/TipCostBreakdown.tsx |         {row("You pay", q.chargeCents, true)} |         {row("Card processing", q.feeCents)}{row("You pay", q.chargeCents, true)}
  * @mutate supabase/functions/void-cancelled-payments/index.ts |           message: `You received $${formatPayoutDollars(helperPayout)} for "${job.title}", which was cancelled.`, |           message: `You received a $${formatPayoutDollars(helperPayout)} cancellation fee for "${job.title}" (${commissionPercent}% commission deducted).`,
  * @mutate supabase/functions/_shared/refundNotice.ts |     if (feeCents > 0) parts.push(`${refundDollars(feeCents)} for your Helpr's time`); |     if (feeCents > 0) parts.push(`${refundDollars(feeCents)} cancellation fee paid to your Helpr`);

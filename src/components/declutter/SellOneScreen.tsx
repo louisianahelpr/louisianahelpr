@@ -89,10 +89,8 @@ function postProblems(s: SellFlow, first: FirstSale): { message: string; at: Whe
   const member = !s.isGuest;
   if (member && first.timesProblem) out.push({ message: first.timesProblem, at: "pickup" });
   if (member && s.savedWays.length === 0 && !out.some((p) => p.at === "settings")) out.push({ message: tr("sf.chooseWay"), at: "settings" });
-  // Nobody buys a give-away (audit 1110 F340): that form names the person picking it up.
-  // FTU-0883: a guest is asked only the owner's six before sign-up. The size is asked after it, with the Pickup box and
-  // the tax box, on this same screen (never guessed as chosen, audit single-free #15).
-  if (!writing && !s.sizeKnown && member) out.push({ message: tr(s.form.free ? "sf.sizeProblemFree" : "sf.sizeProblem"), at: "size" });
+  // DEC-313: the size is not one of the owner's six, so it never blocks Post. Until it is answered it follows the
+  // category and its row says it is our guess (useSellFlowState, SellSummaryCard).
   if (member && !s.attested) out.push({ message: tr("sf.tickBox"), at: "tax" });
   return out;
 }

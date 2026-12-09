@@ -228,7 +228,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.page.spotOpen": "1 lugar libre",
   "jw.page.spotsOpen": "{n} lugares libres",
   "jw.page.helprsNeeded": "{n} Helprs",
-  "jw.page.whoCanApply": "Quién puede aplicar",
+  "jw.page.whoCanApply": "Quién puede postularse",
   "jw.page.licensedPros": "Solo profesionales con licencia",
   "jw.page.licensedInsured": "Solo con licencia y seguro",
   "jw.page.urgentRow": "Urgente",

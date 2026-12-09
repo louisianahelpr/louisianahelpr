@@ -476,6 +476,8 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
       refund_requests: [],
       // Q2701: the refunded-amount line reads the ledger; no row keeps its words without a number.
       payment_refunds: [],
+      // FTU-0359: an open job's page shows the sheet's Save bookmark, which reads the viewer's saved list; none saved.
+      saved_jobs: [],
       ...extraTables,
     },
     // Both sides' cancel sheets: the poster's on the job page, the Helpr's on their Working card.

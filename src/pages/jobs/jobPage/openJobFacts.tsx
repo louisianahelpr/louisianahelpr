@@ -26,14 +26,14 @@ export function OpenJobFacts({ job }: { job: JobPageRow }) {
   // The sheet's rule (A3-94): the start or the listing's close, whichever is first.
   const deadline = listingDeadline(job);
   const crew = job.is_group_job && (job.helpers_needed ?? 0) > 1;
-  const open = crew ? openCrewSpots(job.helpers_needed, job.crew_spots_open) : null;
+  const open = job.is_group_job && crew ? openCrewSpots(job.helpers_needed, job.crew_spots_open) : null;
   const tier = job.credential_tier ?? 0;
   return (
     <>
       {deadline && (
         <FactRow label={deadline.startsFirst ? t("jw.page.startsRow") : t("jw.page.closesRow")} data-job-closes="">{timeLeftInLang(deadline.at)}</FactRow>
       )}
-      {crew && (
+      {job.is_group_job && crew && (
         <FactRow label={t("jw.page.helprsRow")} data-job-spots="">
           {open == null ? t("jw.page.helprsNeeded", { n: job.helpers_needed ?? 0 }) : t(open === 1 ? "jw.page.spotOpen" : "jw.page.spotsOpen", { n: open })}
         </FactRow>

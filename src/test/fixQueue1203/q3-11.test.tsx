@@ -8,7 +8,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {guide.slug === SPONSORS_PAGE && <GiveawayCard day={giveawayDayLine(louisianaToday(new Date()), Date.now())} sponsorsPage />} | {null}
  * @mutate src/pages/info/giftGuides/guideItemCount.ts | (slug === "25-days-sponsors" ? G.sponsorCount(n) : G.itemCount(n)) | G.itemCount(n)
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span | <small className="gg-nm-meta" data-gift-prize=""><span
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | data-gift-type="">{G.sponsorPrizeType[giftType] ?? giftType}</span> | data-gift-type="">{giftType}</span>
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | data-gift-type="">{G.sponsorPrizeNamed[pick.name] ?? G.sponsorPrizeType[giftType] ?? giftType}</span> | data-gift-type="">{giftType}</span>
  * @mutate src/content/giftGuideSponsorGiftTypes.ts |   "GoodWolf Power Yoga": "Classes", |   "GoodWolf Power Yoga": "Gift card",
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |           {toOurPage && <small className="gg-nm-meta gg-nm-note" data-gift-no-site="">{G.sponsorNoSite}</small>} | {null}
  * @mutate src/pages/info/giftGuides/GiftGuideHelpr.tsx |         <Link to="/holidays/hire-a-helpr" className="gg-helpr-link gg-helpr-sub" data-gift-helpr-jobs="">{G.helprJobs} ›</Link> | {null}
@@ -121,7 +121,11 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
     // FTU-0908 (3) / V-544: every prize type reads "Giving away: <type>", never a bare word in the price slot.
     const prizes = [...c.querySelectorAll<HTMLElement>("[data-gift-prize]")];
     expect(prizes.length).toBe(Object.keys(SPONSOR_GIFT_TYPES).length);
-    for (const p of prizes) expect(p.textContent).toMatch(/^Giving away: (Gift card|Experience|Photo session|Classes|Wellness sessions|Gift set|One of their products)$/);
+    // Q4-13 (V-548): the one sponsor shown by a person's name says the prize itself.
+    for (const p of prizes) {
+      if (p.closest("[data-gift-pick]")!.textContent!.includes("Tevin Lewis, District 2 Alderman")) expect(p.textContent).toBe("Giving away: A gift card to Shucks");
+      else expect(p.textContent).toMatch(/^Giving away: (Gift card|Experience|Photo session|Classes|Wellness sessions|Gift set|One of their products)$/);
+    }
     expect(giftGuidesEs.sponsorPrizeLead).toBe("Regala: ");
     expect(giftGuidesEs.sponsorCount?.(2)).toBe("2 patrocinadores");
   });

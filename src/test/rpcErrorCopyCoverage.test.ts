@@ -91,6 +91,11 @@ const UNREACHABLE: Allowlist = {
   // never shows a batch error; any refusal falls back to the per-order read, whose own code and copy stand.
   declutter_my_order_cards: Object.fromEntries(["feature_disabled", "item_not_found", "not_authenticated", "problem_not_found", "too_many_orders"]
     .map((code) => [code, { reason: "orderCards never shows a batch error: it asks the per-order read instead, whose own code and copy stand (and sends at most 200 ids a call)" }])),
+  // Q4-33 DEC-319 (20261208031747): attachStagedPhotos (src/lib/declutter/api.ts) never shows a refusal of the one-call
+  // attach: any refusal falls back to the one-photo path (addPhotoSteadily -> declutter_add_item_photo), whose own codes
+  // and copy stand; only a dropped connection is said, in the screen's photo-trouble panel.
+  declutter_add_item_photos: Object.fromEntries(["account_restricted", "declutter_strikes_blocked", "feature_disabled", "item_not_editable", "item_not_found", "not_authenticated", "photo_not_uploaded", "too_many_photos", "under_18"]
+    .map((code) => [code, { reason: "attachStagedPhotos never shows the one-call attach's refusal: it attaches each photo with declutter_add_item_photo instead, whose own code and copy stand" }])),
   // Sponsor giveaway page view counter (20261109162829, 2026-11-09): the page calls it only after sponsor_public_state said on=true for the
   // same visitor, it shows nothing, and a failure is dropped (src/pages/sponsor/SponsorPage.tsx): no words to show.
   sponsor_log_visit: { feature_disabled: { reason: "a page-view counter with no screen; called only after the page read on=true, and a refusal is dropped silently" } },

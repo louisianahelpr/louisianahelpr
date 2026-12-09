@@ -482,6 +482,12 @@ export interface PendingShopItem {
    * the server could not place.
    */
   hold_reason: ShopItemHoldReason | null;
+  /**
+   * SHO-117 (20261208005306): the option lists and the combinations a buyer can pick, with their prices, so an approval
+   * covers the words and prices the admin saw. Absent on an older server.
+   */
+  option_names?: string[] | null;
+  variants?: { values: string[]; price_cents: number }[] | null;
 }
 
 export type ShopItemHoldReason = "ai_flag" | "text_flag" | "resent_after_rejection" | "recent_rejection" | "ai_not_run";

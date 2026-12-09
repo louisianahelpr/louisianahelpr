@@ -8,7 +8,7 @@ Generated from findings.jsonl as of its newest entry: 2026-11-05T02:21:25.579Z
 
 - **Lanes:** 46 total — **38 reported**, 1 ran without filing a report, **7 not started**
 - **Findings:** 0 open (0 open launch blockers), 357 fixed, 4 wontfix, 22 obsolete, 14 retracted, 32 duplicate, 429 filed all time — same fold and definitions as ROLLUP.md
-- **Surface:** 2351 auditable surfaces (956 navigable, 1395 copy) per SURFACE.md
+- **Surface:** 2368 auditable surfaces (967 navigable, 1401 copy) per SURFACE.md
 
 **A lane that filed nothing either found nothing or never ran, and those are
 very different.** `RAN — no report` means findings exist in the bus with no
@@ -63,7 +63,7 @@ lane report on disk — treat it as incomplete, not as covered.
 | — | `lh-mkt-instagram` | NOT STARTED | – | – | – |
 | — | `lh-mkt-orchestrator` | NOT STARTED | – | – | – |
 
-## Surface coverage — 2351 auditable surfaces, not 46 lanes
+## Surface coverage — 2368 auditable surfaces, not 46 lanes
 
 Routes are 3% of the surface. Coverage is measured against SURFACE.md classes,
 each naming the lane accountable for it.
@@ -71,16 +71,16 @@ each naming the lane accountable for it.
 | Surface class | Count | Owning lane(s) | Status |
 |---|---:|---|---|
 | Routes (non-redirect) | 80 | `lh-route-walker` | COVERED |
-| Redirect-only routes | 5 | `lh-route-walker` | COVERED |
+| Redirect-only routes | 10 | `lh-route-walker` | COVERED |
 | `?tab=` variants | 35 | `lh-route-walker` · `lh-state-matrix` | COVERED |
 | `?view=` variants | 30 | `lh-route-walker` · `lh-state-matrix` | COVERED |
-| Overlay surfaces | 270 | `lh-state-matrix` · `lh-visual-critic` | COVERED |
-| Toast messages | 1335 | `lh-copy-content` | COVERED |
+| Overlay surfaces | 272 | `lh-state-matrix` · `lh-visual-critic` | COVERED |
+| Toast messages | 1341 | `lh-copy-content` | COVERED |
 | Multi-step flows — confirmed | 62 | `lh-e2e-journeys` | COVERED |
-| Multi-step flows — probable | 40 | `lh-e2e-journeys` | COVERED |
+| Multi-step flows — probable | 41 | `lh-e2e-journeys` | COVERED |
 | Back/next navigation only | 72 | `lh-e2e-journeys` · `lh-state-matrix` | COVERED |
-| Forms (submittable) | 156 | `lh-input-boundary` | COVERED |
-| Admin components (components/admin + pages/admin/Admin*) | 206 | `lh-admin-moderation` | COVERED |
+| Forms (submittable) | 157 | `lh-input-boundary` | COVERED |
+| Admin components (components/admin + pages/admin/Admin*) | 208 | `lh-admin-moderation` | COVERED |
 | Email templates | 28 | `lh-email-delivery` | COVERED |
 | Notification types (defined in notification_type_pref_map) | 32 | `lh-notifications` | COVERED |
 

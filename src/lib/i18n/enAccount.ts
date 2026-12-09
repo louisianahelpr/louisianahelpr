@@ -596,6 +596,16 @@ export const enAccount = {
   "acct.wr.footIdChecked": "This member's ID was checked by Stripe, our secure payment partner.",
   "acct.wr.footIdNot": "This member's ID has not been checked yet. ID checks are done by Stripe, our secure payment partner.",
   "acct.wr.footAbout": "Louisiana Helpr is a Louisiana app where neighbors hire each other for everyday jobs. Questions:",
+  // Fix queue 1203 V-402: one outline pill per row action on Account and security.
+  "sec.changeEmail": "Change email",
+  "sec.changePassword": "Change password",
+  "sim.connect": "Connect",
+  // Fix queue 1203 FTU-0679 / FTU-1370: the gift recipient search tells two people with one name apart.
+  "gc.rp.since": "since {date}",
+  "gc.rp.checkPerson": "Check it's the right person before you pay.",
+  // DEC-506 (Q4-34): at 3 or more Declutter strikes, the day Declutter opens again (not the next strike's day).
+  "acct.declutterStrikesMany": "Declutter: {n} strikes",
+  "acct.declutterOpensOn": "Declutter opens again for you on {day}, when you're back under 3 strikes.",
 } as const;
 
 addEnglish(enAccount);

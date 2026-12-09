@@ -17,11 +17,11 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
  * Behaviour: src/test/pglite/applicantJobsHidePrivateColumns.pglite.mjs (RED 2/2 with --before, all green after,
  * migration applied 3x).
  *
- * @mutate supabase/migrations/20261105102419_applicant_jobs_hide_private_columns.sql |                 'stripe_session_id', NULL,\n | \n
- * @mutate supabase/migrations/20261105102419_applicant_jobs_hide_private_columns.sql |                 'removal_reason', NULL,\n | \n
- * @mutate supabase/migrations/20261105102419_applicant_jobs_hide_private_columns.sql |                 'payout_scheduled_at', NULL,\n | \n
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |                 'stripe_session_id', NULL,\n | \n
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |                 'removal_reason', NULL,\n | \n
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |                 'payout_scheduled_at', NULL,\n | \n
  * @mutate src/integrations/supabase/types.ts | Row: {\n          accepted_at: string \| null\n          boost_auto_extended: boolean | Row: {\n          brand_new_column: string \| null\n          accepted_at: string \| null\n          boost_auto_extended: boolean
- * @mutate supabase/migrations/20261105102419_applicant_jobs_hide_private_columns.sql |            \|\| CASE WHEN e.ok OR j.customer_id = v_uid OR j.helper_id = v_uid THEN |            \|\| CASE WHEN true THEN
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |            \|\| CASE WHEN e.ok OR j.customer_id = v_uid OR j.helper_id = v_uid THEN |            \|\| CASE WHEN true THEN
  */
 
 const MIGRATIONS = resolve(__dirname, "../../supabase/migrations");

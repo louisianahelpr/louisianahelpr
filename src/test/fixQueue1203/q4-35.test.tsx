@@ -274,9 +274,10 @@ describe("Q4-35 Jobs Browse", () => {
     expect(f(mapJob({ description: "Clean the gutters" }))).toBe(true);
     expect(f(mapJob({ description: "Wash a car" }))).toBe(false);
     const map = newest("get_open_jobs_for_map");
-    expect(defs.get("get_open_jobs_for_map")!.file).toBe(NEW_MIGRATION);
+    // JOB-154 (Q4-38) restated the map RPC after this packet, masking the description for every caller (a guest too).
+    expect([NEW_MIGRATION, "20261208035957_job_text_masked_for_everyone_but_the_poster.sql"]).toContain(defs.get("get_open_jobs_for_map")!.file);
     expect(map).toMatch(/RETURNS TABLE\([^)]*\bdescription text\)/);
-    expect(map).toMatch(/CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END AS description/);
+    expect(map).toMatch(/(?:CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END|public\.mask_guest_contact\(j\.description\)) AS description/);
     const sql = readFileSync(`${MIG}/${NEW_MIGRATION}`, "utf8");
     expect(sql).toMatch(/DROP FUNCTION IF EXISTS public\.get_open_jobs_for_map\(\);/);
     expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.get_open_jobs_for_map\(\) TO anon, authenticated, service_role;/);
@@ -458,7 +459,7 @@ describe("Q4-35 saved-search alert in Spanish", () => {
     expect(noticeInSpanish('A new job matches "Yard stuff": Rake leaves · Urgent'))
       .toBe('Un trabajo nuevo coincide con "Yard stuff": Rake leaves · Urgente');
     // The message these shapes read is the one the newest migration writes.
-    const sql = readFileSync("supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql", "utf8");
+    const sql = defs.get("deliver_saved_search_alert")!.stmt;
     expect(sql).toContain("v_title TEXT := 'New job matches your saved search';");
     expect(sql).toContain("'A new job matches '");
     expect(sql).toContain("|| CASE WHEN v_is_urgent THEN ' · Urgent' ELSE '' END;");

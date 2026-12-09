@@ -557,4 +557,13 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.wr.footIdChecked": "Stripe, nuestro socio de pagos seguro, revisó la identificación de este miembro.",
   "acct.wr.footIdNot": "La identificación de este miembro aún no se ha revisado. Stripe, nuestro socio de pagos seguro, hace esas revisiones.",
   "acct.wr.footAbout": "Louisiana Helpr es una app de Luisiana donde los vecinos se contratan para trabajos de todos los días. Preguntas:",
+  // Fix queue 1203 V-402: one outline pill per row action on Account and security.
+  "sec.changeEmail": "Cambiar correo",
+  "sec.changePassword": "Cambiar contraseña",
+  "sim.connect": "Conectar",
+  // Fix queue 1203 FTU-0679 / FTU-1370: the gift recipient search tells two people with one name apart.
+  "gc.rp.since": "desde {date}",
+  "gc.rp.checkPerson": "Revise que sea la persona correcta antes de pagar.",
+  "acct.declutterStrikesMany": "Declutter: {n} faltas",
+  "acct.declutterOpensOn": "Declutter se vuelve a abrir para usted el {day}, cuando tenga menos de 3 faltas.",
 };

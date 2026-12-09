@@ -15,7 +15,6 @@ import { assertWritable } from "@/hooks/useImpersonation";
 import { track, AhaEvent } from "@/lib/analytics";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import { requireOnline } from "@/lib/requireOnline";
-import { checkApplicationRate, recordApplicationAttempt } from "@/lib/applyRateLimit";
 // The refusal→copy map moved to its own module on 2026-09-07: the
 // daily-application-limit entry can no longer be an exact string (the cap is
 // an admin setting now and the trigger interpolates it), and a lookup with a
@@ -169,18 +168,10 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
         if (Date.parse(row.created_at) < firstStart - CLOCK_SLACK_MS) return null;
         return row.id;
       };
-      // Server-side rate limit check BEFORE any
-      // attachment uploads — don't waste storage bandwidth on a blocked
-      // attempt. The windows are no longer 10/min, 50/hr, 200/day: every rung
-      // is an admin setting on `platform_settings` and every one defaults to
-      // unlimited (owner decision 2026-09-07), so this returns allowed unless
-      // an operator has deliberately configured a cap. The helper falls back to "allowed" if the RPC isn't
-      // deployed yet (PGRST202), so this doesn't break apply on prod
-      // between merge and the manual supabase db push.
-      const gate = await checkApplicationRate({ applicantId: helperId });
-      if (gate.allowed === false) {
-        throw Object.assign(new Error(gate.message), { code: "RATE_LIMITED" });
-      }
+      // JOB-145 (12-03): no separate rate check before the apply. apply_to_job reads the same
+      // platform_settings caps and counts the same rows under its advisory lock (20261027185146), and
+      // refuses with rate_limit_minute/hour/day, read below; the pre-check was a round trip that
+      // answered "allowed" every time (every cap defaults to unlimited).
       // Upload attachments first (store storage paths; resolve signed URLs at view time).
       const attachmentUrls: string[] = [];
       for (const file of files) {
@@ -280,10 +271,6 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
           toast.warning("Your application was sent, but the attachments didn't save — add them from Activity.");
         }
       }
-      // Insert succeeded — bump the rate-limit counter. Best-effort: a
-      // failed record call shouldn't surface to the user since the apply
-      // already landed. PGRST202 is silently no-op'd inside the helper.
-      void recordApplicationAttempt({ applicantId: helperId });
     },
     onMutate: async ({ jobId, helperId }) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.dashboard.context(helperId) });
@@ -315,7 +302,7 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
           onRetry: () => applyMutation.mutate(vars),
         });
       } else if (code === "RATE_LIMITED") {
-        // Use the warm, window-specific message from applyRateLimit.
+        // The window-specific message from apply_to_job's refusal (lifecycleErrorCopy).
         // No retry — by definition the user has to wait the window out.
         toast.error(userFacingError(err, "Couldn't send your application — try again?"));
       } else if (resolveApplyErrorCopy((err as { message?: string } | null)?.message)) {
@@ -380,19 +367,28 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
       // both times. Activity resolves `?job=` to whichever bucket the job is
       // in right now (see the deep-link effect in components/job-card/JobListPage.tsx), so the
       // card is on screen and pulsing whatever state it is in.
+      // A POP-UP, NOT A TOAST (owner, 2026-10-08, Q1550). Its View goes to
+      // `/jobs?job=` for the reason above.
+      const sentJob = allJobs.find((j) => j.id === vars.jobId) ?? (confirmApplyJob?.id === vars.jobId ? confirmApplyJob : null);
+      setApplicationSent({
+        jobId: vars.jobId,
+        title: sentJob?.title ?? confirmApplyJob?.title ?? null,
+        noteWithheld: false,
+        posterName: sentJob?.posterName ?? null,
+        dateNeeded: sentJob?.date_needed ?? null,
+        dateWindowEnd: sentJob?.date_window_end ?? null,
+        job: sentJob,
+      });
+      toast.dismiss(APPLY_PENDING_TOAST_ID);
       // THE SERVER CAN STILL WITHHOLD THE NOTE, and the sender has to be told.
       // The contact filter runs server-side on insert; when it fires it sets
-      // `flagged_hidden` and the poster never sees the note. The helper got
-      // "Application sent!" and waited for a reply to a sentence nobody read.
-      // ApplyBody now runs the same scanner BEFORE sending, which catches the
-      // ordinary case — but the client scanner is a MIRROR of the server rules,
-      // not the same code, so it can be behind. This reads the outcome back and
-      // says so when the two disagree.
-      //
-      // Best-effort by design: the application has already landed. A failed or
-      // RLS-blocked readback must not turn a successful apply into an error, so
-      // it falls through to the ordinary confirmation.
-      let noteWithheld = false;
+      // `flagged_hidden` and the poster never sees the note. ApplyBody runs the
+      // same scanner BEFORE sending, which catches the ordinary case, but the
+      // client scanner is a MIRROR of the server rules, so it can be behind.
+      // This reads the outcome back and says so when the two disagree.
+      // JOB-145 (12-03): read AFTER the pop-up opens, so "Application sent"
+      // waits on the apply alone; a withheld note updates the open pop-up.
+      // Best-effort: a failed readback leaves the ordinary confirmation.
       if (vars.message?.trim()) {
         try {
           const { data: row, error: flagErr } = await supabase
@@ -401,25 +397,14 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
             .eq("job_id", vars.jobId)
             .eq("helper_id", vars.helperId)
             .maybeSingle();
-          if (!flagErr && row?.flagged_hidden) noteWithheld = true;
+          if (!flagErr && row?.flagged_hidden) {
+            setApplicationSent((prev) => (prev && prev.jobId === vars.jobId ? { ...prev, noteWithheld: true } : prev));
+          }
         } catch {
-          // Swallowed on purpose — see above. The apply succeeded; this only
-          // decides which of two success messages to show.
+          // Swallowed on purpose: the apply succeeded; this only decides
+          // which of two success messages the pop-up shows.
         }
       }
-
-      // A POP-UP, NOT A TOAST (owner, 2026-10-08, Q1550). Its View goes to
-      // `/jobs?job=` for the reason above.
-      const sentJob = allJobs.find((j) => j.id === vars.jobId) ?? (confirmApplyJob?.id === vars.jobId ? confirmApplyJob : null);
-      setApplicationSent({
-        jobId: vars.jobId,
-        title: sentJob?.title ?? confirmApplyJob?.title ?? null,
-        noteWithheld,
-        posterName: sentJob?.posterName ?? null,
-        dateNeeded: sentJob?.date_needed ?? null,
-        dateWindowEnd: sentJob?.date_window_end ?? null,
-        job: sentJob,
-      });
       // First-application funnel event — strictly best-effort analytics, so
       // it must never break (or block) the apply flow. Isolated in its own
       // try/catch and we explicitly inspect the Supabase `error` instead of
@@ -485,9 +470,10 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
     // set it true here so a fast double-tap can't enqueue twice.
     setApplyLoading(true);
     applyInFlight.current = true;
-    // The dialog is gone this frame and the outcome toast waits on two round
-    // trips (rate check, apply_to_job): 1.07s of blank screen on 3G in live
-    // slow-network run 35936336468 (Q324). Say it is sending until it settles.
+    // The dialog is gone this frame and the outcome waits on the apply round
+    // trip (two, with the old rate check: 1.07s of blank screen on 3G in live
+    // slow-network run 35936336468, Q324; JOB-145 dropped that check). Say it
+    // is sending until the pop-up opens or the apply fails.
     toast.loading("Sending your application…", { id: APPLY_PENDING_TOAST_ID });
     applyMutation.mutate(
       { jobId, helperId: user.id, message, files, suggestion },

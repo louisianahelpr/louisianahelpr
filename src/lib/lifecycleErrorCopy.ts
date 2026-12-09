@@ -451,6 +451,8 @@ export const RPC_ERROR_COPY = {
     suggestion_not_allowed: "This job keeps one time for everyone, so a different time can't be suggested. Choose \"Yes, that works\" to apply.",
     suggestion_date_invalid: "Pick a day from today to 90 days out for the time you suggest.",
     suggestion_same_as_job: "That's the job's own day and time. Choose \"Yes, that works\" instead.",
+    // JOB-135 (12-03, 20261208001500): the hire's own 2-hour floor, refused at apply.
+    suggestion_too_soon: "Pick a time at least 2 hours from now.",
   },
   // src/lib/phoneSave.ts — the one way a member saves their phone (Q1586(a)).
   save_my_phone: {
@@ -728,6 +730,10 @@ export const RPC_ERROR_COPY = {
   declutter_i_reviewed: {
     not_authenticated: DC.not_authenticated,
   },
+  // Q4-34 DEC-505 (20261208035019): did both sides of this order review it (the caller's own first).
+  declutter_both_reviewed: {
+    not_authenticated: DC.not_authenticated,
+  },
   // A1-B2 (20261029161237): what the buyer's card was charged, read for at most 200 of their own orders at once.
   declutter_my_paid_cents: {
     feature_disabled: DC.feature_disabled,
@@ -819,6 +825,8 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     not_handed_over: DC.not_handed_over,
     review_contact_info: DC.review_contact_info,
+    review_window_closed: DC.review_window_closed,
+    sale_refunded: DC.sale_refunded,
   },
   declutter_porch_photo: {
     account_restricted: DC.account_restricted,

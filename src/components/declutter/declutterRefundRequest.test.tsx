@@ -146,7 +146,7 @@ describe("DeclutterRefundPanel: answering a part refund asks first (BUY-10)", ()
     fireEvent.click(await screen.findByRole("button", { name: "Take $15" }));
     const sheet = await screen.findByRole("dialog");
     expect(sheet).toHaveTextContent("Take $15 back?");
-    expect(sheet).toHaveTextContent("$15 comes back to your card and you keep the item. This ends your refund request.");
+    expect(sheet).toHaveTextContent("$15 comes back to you the way you paid, and you keep the item. This ends your refund request.");
     fireEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(state.offers).toEqual([]);

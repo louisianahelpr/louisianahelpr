@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollText } from "lucide-react";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
+import { manualVerifyToast, type AdminEmailResult } from "./adminActionToasts";
 import { formatName } from "@/lib/utils";
 import type { Database } from "@/integrations/supabase/types";
 import { userFacingError } from "@/lib/userFacingError";
@@ -45,7 +47,7 @@ export function ManualVerifyDialog({ profile, onClose, onSuccess }: ManualVerify
     inFlight.current = true;
     setBusy(true);
     try {
-      const { error } = await supabase.functions.invoke("admin-user-actions", {
+      const { data, error } = await supabase.functions.invoke("admin-user-actions", {
         body: {
           action: "manual_verify",
           userId: profile.user_id,
@@ -55,6 +57,8 @@ export function ManualVerifyDialog({ profile, onClose, onSuccess }: ManualVerify
         },
       });
       if (error) throw await functionInvokeError(error);
+      // FTU-1639: say what happened, and whether the email queued.
+      confirmConsequential(manualVerifyToast(data as AdminEmailResult | null));
       onSuccess?.();
       onClose();
     } catch (err) {

@@ -454,10 +454,10 @@ export function ProfileEditForm({
               the free-text "Other" under "Something else". Guard: src/test/profileSkillsGrouped.test.tsx. */}
           <div className="space-y-3">
             {SKILL_GROUPS.map((g) => (
-              <div key={g.id} role="group" aria-label={g.label} data-skill-group={g.id} className="space-y-1.5">
+              <div key={g.id} role="group" aria-label={wordInLang(`postJob.group.${g.id}`, g.label)} data-skill-group={g.id} className="space-y-1.5">
                 {/* Design audit 11-17 #9: a sub-label under the "I can help with" field, in sentence case, not a second eyebrow
                     style beside the card headers. */}
-                <p data-skill-group-head="" className="text-ds-13 font-medium text-muted-foreground">{g.label}</p>
+                <p data-skill-group-head="" className="text-ds-13 font-medium text-muted-foreground">{wordInLang(`postJob.group.${g.id}`, g.label)}</p>
                 {g.skills.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {g.skills.map(({ value, label }) => {
@@ -477,7 +477,7 @@ export function ProfileEditForm({
                           ) : (
                             <CategoryIcon category={value} aria-hidden className="w-3 h-3 shrink-0" />
                           )}
-                          <span className="font-sans whitespace-nowrap">{label}</span>
+                          <span className="font-sans whitespace-nowrap">{wordInLang(`jc.${value}`, label)}</span>
                         </ToggleChip>
                       );
                     })}

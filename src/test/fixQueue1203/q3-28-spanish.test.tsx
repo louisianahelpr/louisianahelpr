@@ -15,6 +15,10 @@
  * @mutate src/components/profile/ProfileEditForm.tsx | <FieldError id="phone-error">{phoneErrorText}</FieldError> | <FieldError id="phone-error">{phoneError}</FieldError>
  * @mutate src/components/profile/ProfileEditForm.tsx | `Fix the phone first: ${phoneErrorText}`, { why: phoneErrorText ?? "" }) | `Fix the phone first: ${phoneError}`, { why: phoneError ?? "" })
  * @mutate src/components/profile/ProfileEditForm.tsx |   useLanguage(); // FTU-0595 (Q3-28): the form's words follow a language switch |
+ * @mutate src/components/profile/ProfileEditForm.tsx | text-muted-foreground">{wordInLang(`postJob.group.${g.id}`, g.label)}</p> | text-muted-foreground">{g.label}</p>
+ * @mutate src/components/profile/ProfileEditForm.tsx | aria-label={wordInLang(`postJob.group.${g.id}`, g.label)} data-skill-group | aria-label={g.label} data-skill-group
+ * @mutate src/components/profile/ProfileEditForm.tsx | whitespace-nowrap">{wordInLang(`jc.${value}`, label)}</span> | whitespace-nowrap">{label}</span>
+ * @mutate src/components/profile/ProfileEditForm.tsx | onClick={() => toggleSkillPreset(label)} | onClick={() => toggleSkillPreset(wordInLang(`jc.${value}`, label))}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -22,6 +26,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
+import { es } from "@/lib/i18n/es";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null }));
@@ -120,6 +125,37 @@ describe("FTU-0595 FTU-1411: Edit profile and its parts in Spanish (Q3-28)", () 
     expect(w).toContain(esAccount["pef.phoneError"]);
     const why = document.querySelector("[data-save-reason]")?.textContent;
     expect(why).toBe(esAccount["pef.fixPhoneFirst"].replace("{why}", esAccount["pef.phoneError"]));
+  });
+
+  it("FTU-0595: the I can help with group headings and skill chips read Spanish, and a tap still saves the English skill", async () => {
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    const setSkills = vi.fn();
+    render(<MemoryRouter><ProfileEditForm {...props} setSkills={setSkills} /></MemoryRouter>);
+    const heads = [...document.querySelectorAll("[data-skill-group-head]")].map((el) => el.textContent?.trim());
+    expect(heads.length).toBeGreaterThan(3);
+    for (const e of ["Something else", "Home", "Yard", "Moving & errands"]) expect(heads, e).not.toContain(e);
+    expect(heads).toContain(es["postJob.group.home"]);
+    expect(heads).toContain(es["postJob.group.other"]);
+    const groupNames = [...document.querySelectorAll("[data-skill-group]")].map((el) => el.getAttribute("aria-label"));
+    expect(groupNames).not.toContain("Home");
+    expect(groupNames).toContain(es["postJob.group.home"]);
+    const chips = [...document.querySelectorAll("[data-skill-group] button")].map((el) => el.textContent?.trim());
+    for (const e of ["Cleaning", "Yard work", "Handyman"]) expect(chips, e).not.toContain(e);
+    expect(chips).toContain(es["jc.cleaning"]);
+    expect(chips).toContain(es["jc.yard_work"]);
+    const cleaning = [...document.querySelectorAll("[data-skill-group] button")].find((el) => el.textContent?.trim() === es["jc.cleaning"]);
+    fireEvent.click(cleaning as HTMLElement);
+    expect(setSkills).toHaveBeenCalledWith("Cleaning");
+  });
+
+  it("FTU-0595: in English the group headings and chips keep their English words", () => {
+    render(<MemoryRouter><ProfileEditForm {...props} /></MemoryRouter>);
+    const heads = [...document.querySelectorAll("[data-skill-group-head]")].map((el) => el.textContent?.trim());
+    expect(heads).toContain("Home");
+    expect(heads).toContain("Something else");
+    const chips = [...document.querySelectorAll("[data-skill-group] button")].map((el) => el.textContent?.trim());
+    expect(chips).toContain("Cleaning");
+    expect(chips).toContain("Yard work");
   });
 
   it("FTU-0595: in English the short-phone error still reads the same words", () => {

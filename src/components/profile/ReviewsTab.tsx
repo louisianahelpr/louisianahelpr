@@ -244,7 +244,7 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
                 align="center"
               >
                 <p className="font-display font-bold leading-tight mb-2 text-ds-16" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}>
-                  {wordInLang("jh.r.howTitle", "After every job, both sides leave one overall rating.")}
+                  {wordInLang("jh.r.howTitle", "After every job, both sides can leave one overall rating.")}
                 </p>
                 <ul className="space-y-1.5 font-sans text-ds-11 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                   <li><span className="font-sans not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("jh.r.overall", "Overall")}</span> · {wordInLang("jh.r.overallHint", "a 1–5 star summary of the whole job")}</li>

@@ -20,6 +20,10 @@
  * @mutate supabase/functions/_shared/cardHoldCopy.ts | : ""} You're only charged when you hire someone. Paying by bank? | : ""}: you're only charged when you hire someone. Paying by bank?
  * @mutate supabase/functions/create-payment/index.ts |         ...(holdPlan ? { submit_type: "book" as const } : {}), |
  * @mutate src/pages/profile/AutoTip.tsx | const INSTANT_RELEASE_TITLE = "Approve finished jobs for me"; | const INSTANT_RELEASE_TITLE = "Instant release";
+ * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | "You turned on Approve finished jobs for me, so we approve it for you once your Helpr sends photo proof. Something wrong? Ask for a fix now.", | "Instant Release is on — the work is approved for you within minutes. Request a revision now if something's wrong.",
+ * @mutate supabase/functions/auto-release-payment/index.ts | was approved for you (Approve finished jobs for me is on). | was approved by your Instant Release setting.
+ * @mutate supabase/functions/_shared/payoutSetupReminder.ts | Add your bank with Stripe so your pay can reach you. It takes a few minutes." | Add your bank with Stripe, a few minutes once, so your pay can reach you."
+ * @mutate src/lib/i18n/enJobsHelpr.ts | both sides can leave one overall rating. | both sides leave one overall rating.
  * @mutate src/pages/profile/AutoTip.tsx |     const ok = await writeNow(\n      c.mode === "fixed" | const ok = true; void (\n      c.mode === "fixed"
  * @mutate src/pages/profile/AutoTip.tsx | {saved.mode !== "off" && savedTip.example != null && saved.value != null ? (saved.mode === "percent" ? `Tips ${saved.value}% | {mode !== "off" && example != null && saved.value != null ? (saved.mode === "percent" ? `Tips ${numericValue}%
  * @mutate supabase/functions/stripe-payouts/payoutPages.ts |     .autoPagingToArray({ limit: YEAR_PAGE_LIMIT }); |     .autoPagingToArray({ limit: 20 });
@@ -67,6 +71,8 @@ import { payoutsForYear, yearArrivalWindow, isPayoutYear } from "../../../supaba
 import { pageMayMissYear } from "@/components/profile/earningsTab/payoutPagesRead";
 import { usePayoutsCsvExport } from "@/components/profile/earningsTab/usePayoutsCsvExport";
 import { enMoneyPages } from "@/lib/i18n/enMoneyPages";
+import { enJobPoster } from "@/lib/i18n/enJobPoster";
+import { esJobPoster } from "@/lib/i18n/esJobPoster";
 import { esMoneyPages } from "@/lib/i18n/esMoneyPages";
 
 const { default: AutoTip } = await import("@/pages/profile/AutoTip");
@@ -92,11 +98,18 @@ describe("Q3-06", () => {
     expect(payoutSetupReminderCopy("hired", null).message).toBe(appCopy.HIRED_PAYOUT_BODY);
     expect(payoutSetupReminderCopy("money", "Mow").message).toMatch(/^Your pay from "Mow" /);
     expect(payoutSetupReminderCopy("day1", null).message).toMatch(/^You have a job on Helpr\./);
+    // Plain sentences: no "a few minutes once".
+    expect(payoutSetupReminderCopy("day3", null).message).toBe("You have a job on Helpr. Add your bank with Stripe so your pay can reach you. It takes a few minutes.");
+    expect(payoutSetupReminderCopy("money", "Mow").message).toBe('Your pay from "Mow" is held until your payout account is ready. Add your bank with Stripe so it can reach you. It takes a few minutes.');
+    for (const s of all) expect(s, s).not.toMatch(/a few minutes once/);
+    expect(readFileSync("src/test/pglite/jobReminderChoices.pglite.mjs", "utf8")).not.toMatch(/a few minutes once/);
   });
 
   it("JOB-381 / FTU-0418: Reviews speak to both sides and say when a review shows (English and Spanish)", () => {
     expect(enJobsHelpr["jh.r.noneBody"]).toBe("After a job or a Declutter sale, the other person can rate you. Reviews show here once you've both reviewed, or after 14 days.");
-    expect(enJobsHelpr["jh.r.howTitle"]).toBe("After every job, both sides leave one overall rating.");
+    expect(enJobsHelpr["jh.r.howTitle"]).toBe("After every job, both sides can leave one overall rating.");
+    expect(esJobsHelpr["jh.r.howTitle"]).toBe("Después de cada trabajo, las dos partes pueden dejar una calificación general.");
+    expect(code("src/components/profile/ReviewsTab.tsx")).toContain('wordInLang("jh.r.howTitle", "After every job, both sides can leave one overall rating.")');
     expect(enJobsHelpr["jh.r.written"]).toBe("Reviews stay private until you've both reviewed, or for 14 days. Then they show here and on your profile.");
     expect(esJobsHelpr["jh.r.written"]).toContain("14 días");
     expect(esJobsHelpr["jh.r.written"]).not.toMatch(/en minutos/);
@@ -125,6 +138,32 @@ describe("Q3-06", () => {
     const toast = code("src/components/job-card/activityActions/useLifecycleHandlers.ts");
     expect(toast).toContain('wordInLang("mny.at.toastAction", "Turn it on")');
     expect(toast).not.toMatch(/Turn It On|Instant Release/);
+  });
+
+  it("V-333 / FTU-0431: the job card and the approval notice use the setting's one name, never 'Instant Release'", () => {
+    const LINE = "You turned on Approve finished jobs for me, so we approve it for you once your Helpr sends photo proof. Something wrong? Ask for a fix now.";
+    const card = code("src/pages/posts/postedJobCard/steps/InProgressStep.tsx");
+    expect(card).toContain(`"jp.instantReleaseOn",\n                  "${LINE}",`);
+    expect(enJobPoster["jp.instantReleaseOn"]).toBe(LINE);
+    expect(esJobPoster["jp.instantReleaseOn"]).toContain("Aprobar por mí los trabajos terminados");
+    const notice = code("supabase/functions/auto-release-payment/index.ts");
+    expect(notice).toContain('was approved for you (Approve finished jobs for me is on).');
+    // Every poster-facing place that names the setting (comments blanked).
+    const posterFacing = [
+      card,
+      notice,
+      code("src/pages/profile/AutoTip.tsx"),
+      code("src/components/job-card/activityActions/useLifecycleHandlers.ts"),
+      JSON.stringify(enJobPoster),
+      JSON.stringify(enMoneyPages),
+    ];
+    expect(posterFacing.length).toBeGreaterThan(5);
+    for (const s of posterFacing) {
+      // Capital I: the setting's old name. Server logs say "instant release" for the code path, never to a poster.
+      expect(s).not.toMatch(/Instant [Rr]elease/);
+      expect(s).not.toMatch(/approved for you within minutes/);
+    }
+    expect(LINE).not.toMatch(/\u2014|within minutes|instant/i);
   });
 
   it("FTU-0419: a tapped tip pill saves at once, and the switch line reads what is saved", async () => {

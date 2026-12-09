@@ -11,7 +11,8 @@
  * Nit: the Money menu's plain CSV item names its year beside last year's.
  *
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |   const showIdStep = !delivery && needsIdentityCheck(me); |   const showIdStep = false;
- * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | onClick={() => openIdentityCheckOrSay("accept")} | onClick={() => undefined}
+ * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | onClick={() => { onOpenChange(false); openIdentityCheckOrSay("accept"); }} | onClick={() => undefined}
+ * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx | onClick={() => { onOpenChange(false); openIdentityCheckOrSay("accept"); }} | onClick={() => { openIdentityCheckOrSay("accept"); }}
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |     ...(needsId |     ...(false
  * @mutate src/components/job-card/activityActions/useLifecycleHandlers.ts |                     if (deps.navigate) deps.navigate(AFTER_A_JOB_PATH); |                     if (false) deps.navigate?.(AFTER_A_JOB_PATH);
  * @mutate src/components/profile/earningsTab/EarningsToolsMenu.tsx | {thisYear != null ? t("mny.tools.csvYear", { year: thisYear }) : t("mny.tools.csv")} | {t("mny.tools.csv")}
@@ -93,13 +94,18 @@ describe("Q3-06 review: JOB-176 / FTU-0317 / FTU-1435, the ID step after a job h
     S.openId.mockReset();
   });
 
-  it("JOB-176: You're hired names the ID step with its own Verify, which opens the ID check", () => {
-    render(<HiredPayoutSetupDialog open onOpenChange={vi.fn()} />);
+  it("JOB-176: You're hired names the ID step with its own Verify, which closes the dialog, then opens the ID check", () => {
+    const order: string[] = [];
+    const onOpenChange = vi.fn((o: boolean) => { order.push(`open:${o}`); });
+    S.openId.mockImplementation(() => { order.push("id"); });
+    render(<HiredPayoutSetupDialog open onOpenChange={onOpenChange} />);
     expect(screen.getByText(ID_LINE)).toBeTruthy();
     // The bank button is still the main one; Verify is its own.
     expect(screen.getByRole("button", { name: /Finish payout setup/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Verify my ID" }));
     expect(S.openId).toHaveBeenCalledWith("accept");
+    // Like AwardGateDialog: the dialog closes first, so the ID sheet never stacks on it.
+    expect(order).toEqual(["open:false", "id"]);
   });
 
   it("FTU-0317: a verified Helpr sees no ID step", () => {

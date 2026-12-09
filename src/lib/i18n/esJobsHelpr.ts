@@ -77,7 +77,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.r.noneTitle": "Aún no tiene reseñas",
   "jh.r.noneBody": "Después de un trabajo o una venta en Declutter, la otra persona puede calificarle. Las reseñas aparecen aquí cuando ambos hayan dejado una, o después de 14 días.",
   "jh.r.how": "Cómo funcionan las reseñas",
-  "jh.r.howTitle": "Después de cada trabajo, las dos partes dejan una calificación general.",
+  "jh.r.howTitle": "Después de cada trabajo, las dos partes pueden dejar una calificación general.",
   "jh.r.overall": "General",
   "jh.r.overallHint": "un resumen de 1 a 5 estrellas de todo el trabajo",
   "jh.r.written": "Las reseñas quedan privadas hasta que los dos se califiquen, o por 14 días. Luego aparecen aquí y en su perfil.",

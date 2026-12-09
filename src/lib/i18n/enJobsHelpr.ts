@@ -83,7 +83,7 @@ export const enJobsHelpr = {
   "jh.r.noneTitle": "No reviews yet",
   "jh.r.noneBody": "After a job or a Declutter sale, the other person can rate you. Reviews show here once you've both reviewed, or after 14 days.",
   "jh.r.how": "How reviews work",
-  "jh.r.howTitle": "After every job, both sides leave one overall rating.",
+  "jh.r.howTitle": "After every job, both sides can leave one overall rating.",
   "jh.r.overall": "Overall",
   "jh.r.overallHint": "a 1–5 star summary of the whole job",
   "jh.r.written": "Reviews stay private until you've both reviewed, or for 14 days. Then they show here and on your profile.",

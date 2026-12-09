@@ -236,7 +236,10 @@ export function InProgressStep(ctx: PosterStepCtx) {
             >
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               <span className="font-medium">
-                Instant Release is on — the work is approved for you within minutes. Request a revision now if something's wrong.
+                {wordInLang(
+                  "jp.instantReleaseOn",
+                  "You turned on Approve finished jobs for me, so we approve it for you once your Helpr sends photo proof. Something wrong? Ask for a fix now.",
+                )}
               </span>
             </div>
           )}

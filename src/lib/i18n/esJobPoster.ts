@@ -112,4 +112,5 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.adminPayStuck.theHelpr": "el Helpr",
   "jp.adminPayStuck.thisJob": "este trabajo",
   "jp.adminOverrideNoReopen": "Aquí no hay Reabrir porque el dinero de este trabajo se reembolsó o se pagó, o está retenido para su Helpr. Quien lo publicó puede publicarlo otra vez como un trabajo nuevo.",
+  "jp.instantReleaseOn": "Usted activó Aprobar por mí los trabajos terminados, así que lo aprobamos por usted cuando su Helpr manda las fotos de prueba. ¿Algo salió mal? Pida un arreglo ahora.",
 };

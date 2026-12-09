@@ -36,7 +36,9 @@ import "@/lib/i18n/enDeclPayout";
  * Helpr still needs it (needsIdentityCheck), a job hire also shows that step,
  * with its own Verify button, so it is no surprise on the job day when
  * "I'm on my way" is refused. A delivery keeps its own words (the delivery
- * gate asks for the ID at the take).
+ * gate asks for the ID at the take). Verify closes this dialog first, like
+ * AwardGateDialog, so the ID sheet never stacks on it; the job card's payout
+ * notice is the way back to payout setup.
  *
  * While setup is not offered (usePayoutSetupPaused: paused for everyone), the
  * button gives way to the paused notice; the pay is still held safely.
@@ -75,7 +77,7 @@ export function HiredPayoutSetupDialog({
               <IdCard className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
               <div className="min-w-0 space-y-2">
                 <p>{t("dpo.hiredId.line")}</p>
-                <Button variant="outline" size="sm" className="rounded-full" onClick={() => openIdentityCheckOrSay("accept")} disabled={loading}>
+                <Button variant="outline" size="sm" className="rounded-full" onClick={() => { onOpenChange(false); openIdentityCheckOrSay("accept"); }} disabled={loading}>
                   {t("dpo.hiredId.verify")}
                 </Button>
               </div>

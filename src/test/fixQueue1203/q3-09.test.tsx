@@ -18,6 +18,9 @@
  * @mutate src/pages/profile/strSettings/AddCalendarForm.tsx |           aria-describedby="str-cleaning-notes-help" |
  * @mutate src/pages/u/PublicProfilePage.tsx | text-foreground max-lg:line-clamp-1 max-lg:text-ds-13 max-lg:font-medium max-lg:leading-tight max-lg:text-white" data-pp-list-title="" | text-foreground max-lg:sr-only" data-pp-list-title=""
  * @mutate src/pages/u/PublicProfilePage.tsx | {!isMe && search.get("from") === "declutter" && <DeclutterSellerLine d={p.declutter} />} | {null}
+ * @mutate src/components/profile/publicProfile/profileBits.tsx | const total = d?.buyer_total ?? 0; | const total = d?.seller_total ?? 0;
+ * @mutate src/components/profile/publicProfile/profileBits.tsx | const avg = d?.buyer_avg ?? null; | const avg = d?.seller_avg ?? null;
+ * @mutate src/components/profile/publicProfile/profileBits.tsx | if (rated) parts.push(Number(avg).toFixed(1), | if (rated) parts.push(
  * @mutate src/pages/post-job/turnoverPrefill.ts | "Standard turnover clean." | "Standard turnover clean — please message for door code."
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -180,12 +183,12 @@ describe("Q3-09 public profile, second pass", () => {
   });
 
   it("FTU-0196: a buyer who taps the seller from Declutter lands on For sale with the seller's stars, count and sold", async () => {
-    const page = { ...PAGE, declutter: { sold: 12, review_total: 7, avg_rating: 4.8, buyer_total: 1, buyer_avg: 5, seller_total: 6, seller_avg: 4.8, reviews: [] } };
+    const page = { ...PAGE, declutter: { sold: 12, review_total: 7, avg_rating: 4.8, buyer_total: 6, buyer_avg: 4.8, seller_total: 1, seller_avg: 5, reviews: [] } };
     const first = showProfile(page, "/u/eli-b?from=declutter");
     const bar = await screen.findByTestId("pp-tabs");
     await waitFor(() => expect(within(bar).getAllByRole("tab").find((t) => t.getAttribute("aria-selected") === "true")?.getAttribute("data-pp-tab")).toBe("sale"));
     const line = document.querySelector("section[aria-labelledby=\"pp-listings\"] [data-pp-seller-line]");
-    expect(flat(line?.textContent)).toBe("As a seller:4.86 reviews from buyers · 12 sold");
+    expect(flat(line?.textContent)).toBe("As a seller:4.8 · 6 reviews from buyers · 12 sold");
     first.unmount();
     // A seller with nothing yet says so; the line is only for a buyer who came from Declutter.
     const fresh = showProfile({ ...PAGE, declutter: { sold: 0, review_total: 0, avg_rating: null, buyer_total: 0, buyer_avg: null, seller_total: 0, seller_avg: null, reviews: [] } }, "/u/eli-b?from=declutter");

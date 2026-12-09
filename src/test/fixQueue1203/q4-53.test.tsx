@@ -45,6 +45,8 @@ import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
 import { enDeclErrors } from "@/lib/i18n/enDeclErrors";
 import { esDeclErrors } from "@/lib/i18n/esDeclErrors";
 import { offerChipWords } from "@/components/declutter/DeclutterOffersSection";
+import { oneItemTotalDollars } from "@/components/declutter/BuyerPrice";
+import { itemPriceLabel } from "@/lib/declutter/distance";
 
 const REPO = resolve(__dirname, "..", "..", "..");
 const defs = effectiveDefs(resolve(REPO, "supabase/migrations"));
@@ -191,6 +193,16 @@ describe("Q4-53", () => {
     for (const k of ["dof.bq.namedWants", "dof.bq.sayNo", "dof.bq.sayNoTitle", "dof.bq.sayNoBody", "dof.bq.untickHint"] as const) {
       expect(esDeclOffers[k], k).toBeTruthy();
       expect(enDeclOffers[k], k).not.toMatch(/—|!/);
+    }
+  });
+
+  it("DEC-092: the buyer's own bundle list prices each item with the fee, the same as its page and card", async () => {
+    h.rows = [req({ buyer_id: "b1", status: "declined", closed_at: soon })];
+    wrap(<BundleRequestsSection side="buyer" userId="b1" />);
+    for (const cents of [2000, 1500]) {
+      expect(oneItemTotalDollars(cents)).not.toBe(itemPriceLabel(cents));
+      expect(await screen.findByText(oneItemTotalDollars(cents))).toBeTruthy();
+      expect(screen.queryByText(itemPriceLabel(cents))).toBeNull();
     }
   });
 });

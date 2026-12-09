@@ -9,6 +9,7 @@ import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { composeJobAddress } from "@/lib/geocode";
+import { formatName } from "@/lib/utils";
 import type { ReactNode } from "react";
 import type { PostJobScreen } from "./postJobScreens";
 
@@ -17,7 +18,7 @@ export function CheckoutGlanceCard({
   title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd, startTime,
   isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, visitCount, seriesEndDate, imagePreviews,
   scopeVideoUrl, specialRequirements, credentialTier = 0, requirePhotoProof = false, crewSize = 1, petCount = 0, petNames,
-  isUrgent = false, onEdit,
+  isUrgent = false, onEdit, offerToHelperName = null, offerResponseHours = 24,
 }: {
   title: string; category?: string; categoryLabel: string; description: string; streetAddress: string; city: string; addrState: string;
   zipCode: string; dateNeeded: string; dateWindowEnd: string | null; startTime: string; isFlexibleSchedule: boolean;
@@ -30,6 +31,9 @@ export function CheckoutGlanceCard({
   isUrgent?: boolean;
   /** FTU-0296: each row's label opens the form screen that sets it (CheckoutStepView's step-bar pick). Absent: plain labels. */
   onEdit?: (screen: PostJobScreen) => void;
+  /** FTU-0275: a direct offer's Helpr (raw name), or null when the post is open to all; with its first-look hours. */
+  offerToHelperName?: string | null;
+  offerResponseHours?: number;
 }) {
   const { t: tr } = useLanguage();
   const names = (petNames ?? []).filter((n) => n.trim());
@@ -48,6 +52,13 @@ export function CheckoutGlanceCard({
       <span className={`${className} text-muted-foreground flex items-center gap-1`}>{icon}{label}</span>
     );
   const settingRows: Array<{ key: string; screen: PostJobScreen; label: string; value: string }> = [
+    // FTU-0275: who gets the job first, and for how long, as the form's DirectOfferBanner says it.
+    ...(offerToHelperName !== null
+      ? [{
+          key: "offer", screen: "details" as const, label: tr("postJob.f.row.offer"),
+          value: tr(offerResponseHours === 1 ? "postJob.f.offerValueOne" : "postJob.f.offerValue", { name: formatName(offerToHelperName, "this Helpr"), hours: offerResponseHours }),
+        }]
+      : []),
     ...(credentialTier >= 3
       ? [{ key: "who", screen: "details" as const, label: tr("postJob.f.row.whoApplies"), value: tr("postJob.f.whoLicensedInsured") }]
       : credentialTier >= 2

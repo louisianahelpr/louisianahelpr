@@ -19,10 +19,10 @@ import { blankComments } from "./helpers/blankNonCode";
  */
 // @mutate src/components/postjob/AddressBlock.tsx | >Street address</Label> | >Street Address</Label>
 // @mutate src/components/postjob/CurrentLocationPill.tsx | "Use my location" | "Use My Location"
-// @mutate src/components/postjob/CheckoutStep.tsx | <CheckoutSummaryRow label="Job budget" amount | <CheckoutSummaryRow label="Job Budget" amount
-// @mutate src/components/postjob/CheckoutStep.tsx | <>One-time account setup <span className="text-ds-12">(first job only)</span></> | <>One-Time Account Setup <span className="text-ds-12">(First Job Only)</span></>
+// @mutate src/components/postjob/CheckoutStep.tsx | <CheckoutSummaryRow label={tr("postJob.co.jobBudget")} amount | <CheckoutSummaryRow label="Job Budget" amount
+// @mutate src/components/postjob/CheckoutStep.tsx | <>{tr("postJob.co.setupFee")} <span className="text-ds-12">{tr("postJob.co.firstJobOnly")}</span></> | <>One-Time Account Setup <span className="text-ds-12">(First Job Only)</span></>
 // @mutate src/components/postjob/LogisticsSection.tsx | { value: "once", label: "One-time" }, | { value: "once", label: "One-Time" },
-// @mutate src/components/postjob/CheckoutStep.tsx | /> Payment breakdown | /> Payment Breakdown
+// @mutate src/components/postjob/CheckoutStep.tsx | /> {tr("postJob.co.breakdown")} | /> Payment Breakdown
 const ROOTS = ["src/components/postjob", "src/pages/post-job"];
 /** Proper nouns that keep their capital mid-label. */
 const PROPER = new Set(["Helpr", "Helprs", "Helpr's", "Louisiana", "I", "I'll", "I'm"]);

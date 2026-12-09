@@ -5,7 +5,7 @@
 // @mutate src/pages/post-job/FormStep.tsx | form.hasGift ? | false ?
 // @mutate src/pages/post-job/FormStep.tsx | : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) | : false ? postPromiseInLang(CARD_HOLD_COPY.postPromise)
 // audit 11-10 F299: one money promise on the price step, the review step and the Stripe page.
-// @mutate src/pages/post-job/CheckoutStepView.tsx | ? tr("postJob.m.checkJob", { rest: postPromiseInLang(CARD_HOLD_COPY.postPromise) }) | ? tr("postJob.m.checkThenPost")
+// @mutate src/pages/post-job/CheckoutStepView.tsx | ? tr("postJob.m.checkJob", { rest: wordInLang("postJob.m.postPromiseCharge", CARD_HOLD_COPY.postPromiseCharge) }) | ? tr("postJob.m.checkThenPost")
 // @mutate supabase/functions/create-payment/index.ts | ...(holdPlan ? { custom_text: { submit: { message: CARD_HOLD_COPY.checkout(threeDSCents, owesOnboardingFee ? onboardingFeeCents : 0) } } } : {}), |
 // @mutate src/components/postjob/CheckoutStep.tsx | `${payNextInLang()} ${tr("postJob.m.heldDone")}` | tr("postJob.m.heldDone")
 import { describe, expect, it } from "vitest";
@@ -22,7 +22,8 @@ describe("board 186: the pay line names only live wallets", () => {
     expect(payNextLine([])).toBe("Next: pay by card or bank on a secure page.");
     // Audit 12-1 High #4: the drawn line goes through the dictionary; English is the same words.
     expect(payNextInLang()).toBe(payNextLine());
-    expect(enPostJob["postJob.m.heldDone"]).toBe("Held safely until the job's done.");
+    // FTU-0286 / JOB-114 (Q4-68): every hold line on Review ends "until you approve the work".
+    expect(enPostJob["postJob.m.heldDone"]).toBe("Held safely until you approve the work.");
   });
 
   it("the Post a Job pay button carries it (not on a gift-covered post, which has no payment page)", () => {
@@ -44,14 +45,17 @@ describe("board 186: the pay line names only live wallets", () => {
     // screen does; with it on, the card is charged at the hire, never "when you post".
     expect(form).toContain(': form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")');
     const review = blankComments(readFileSync("src/pages/post-job/CheckoutStepView.tsx", "utf8"));
-    expect(review).toContain('tr("postJob.m.checkChargedAtPost")');
-    expect(enPostJob["postJob.m.checkChargedAtPost"]).toBe("Check your job. You're charged when you post, and the money is held until the job is done.");
+    // FTU-0286 / JOB-114 (Q4-68): Review's header says when; the hold is said once lower down.
+    expect(review).toContain('tr("postJob.m.checkChargedAtPostReview")');
+    expect(enPostJob["postJob.m.checkChargedAtPostReview"]).toBe("Check your job. You're charged when you post.");
   });
 
   it("with the card hold on, the price step, the review step and the Stripe page make ONE promise (audit 11-10 F299)", () => {
-    expect(CARD_HOLD_COPY.postPromise).toBe("Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until the job is done.");
+    expect(CARD_HOLD_COPY.postPromise).toBe("Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until you approve the work.");
+    expect(CARD_HOLD_COPY.postPromise.startsWith(CARD_HOLD_COPY.postPromiseCharge)).toBe(true);
     const review = blankComments(readFileSync("src/pages/post-job/CheckoutStepView.tsx", "utf8"));
-    expect(review).toContain('? tr("postJob.m.checkJob", { rest: postPromiseInLang(CARD_HOLD_COPY.postPromise) })');
+    expect(review).toContain('? tr("postJob.m.checkJob", { rest: wordInLang("postJob.m.postPromiseCharge", CARD_HOLD_COPY.postPromiseCharge) })');
+    expect(enPostJob["postJob.m.postPromiseCharge"]).toBe(CARD_HOLD_COPY.postPromiseCharge);
     expect(enPostJob["postJob.m.checkJob"]).toBe("Check your job. {rest}");
     // The Spanish twin is a translation; the English is the shared constant itself (postPromiseInLang).
     expect(enPostJob["postJob.m.postPromise"]).toBe(CARD_HOLD_COPY.postPromise);
@@ -59,7 +63,7 @@ describe("board 186: the pay line names only live wallets", () => {
     const form = blankComments(readFileSync("src/pages/post-job/FormStep.tsx", "utf8"));
     expect(form).not.toMatch(/isn't charged until/);
     // The Stripe page: under the Pay button, the real hold, card and bank told apart.
-    expect(CARD_HOLD_COPY.checkout(2500)).toBe("Pay by card and it's held for $25, not charged: you're only charged when you hire someone. Pay by bank and it's charged now. Either way the money is held until the job is done.");
+    expect(CARD_HOLD_COPY.checkout(2500)).toBe("Pay by card and it's held for $25, not charged: you're only charged when you hire someone. Pay by bank and it's charged now. Either way the money is held until you approve the work.");
     expect(CARD_HOLD_COPY.checkout(4200, 200)).toContain("held for $42, including the one-time $2 setup fee, not charged");
     const edge = blankComments(readFileSync("supabase/functions/create-payment/index.ts", "utf8"));
     expect(edge).toContain("...(holdPlan ? { custom_text: { submit: { message: CARD_HOLD_COPY.checkout(threeDSCents, owesOnboardingFee ? onboardingFeeCents : 0) } } } : {}),");

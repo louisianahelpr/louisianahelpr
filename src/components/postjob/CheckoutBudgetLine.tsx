@@ -1,6 +1,8 @@
 import { formatPriceExact } from "@/lib/format";
 import { allocateCents } from "../../../supabase/functions/_shared/crewShares";
 import { seriesLaterVisitsCharged, seriesVisitsSuffix } from "@/lib/seriesMoneyCopy";
+import "@/lib/i18n/enPostJob";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * The review step's secondary line under the Total: the budget, and what sits on top of it.
@@ -33,12 +35,13 @@ export function CheckoutBudgetLine({
   /** JOB-506: one visit's total in dollars (budget, fee and tax). $300 and up is paid by hand, visit by visit. */
   visitTotal?: number;
 }) {
+  const { t: tr } = useLanguage();
   const series = visitCount > 1;
   const crew = crewSize > 1;
   const crewShare = crew ? allocateCents(Math.round(budgetNum * 100), crewSize, crewSize - 1) / 100 : 0;
   const crewLine = crew && budgetNum > 0 ? (
     <p className="text-ds-12 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-      {crewSize} Helprs, about ${formatPriceExact(crewShare)} each
+      {tr("postJob.co.crewEach", { n: crewSize, amount: formatPriceExact(crewShare) })}
     </p>
   ) : null;
   if (series && budgetNum > 0) {
@@ -67,9 +70,10 @@ export function CheckoutBudgetLine({
           bonus and the one-time setup fee can sit on top. On a
           gift-funded post the number above is what's left after
           the gift, so name the gift instead. */}
+      {/* JOB-107: in the reader's language. */}
       {hasGift
-        ? ` budget · $${formatPriceExact(giftAppliedAmount)} gift applied`
-        : ` budget${isUrgent && urgentFeeNum > 0 ? " + urgent bonus" : ""}${onboardingFeeAmount > 0 ? " + one-time setup" : ""}`}
+        ? ` ${tr("postJob.co.lineGift", { gift: formatPriceExact(giftAppliedAmount) })}`
+        : ` ${tr("postJob.co.lineBudget")}${isUrgent && urgentFeeNum > 0 ? ` ${tr("postJob.co.plusUrgent")}` : ""}${onboardingFeeAmount > 0 ? ` ${tr("postJob.co.plusSetup")}` : ""}`}
     </p>
     {crewLine}
     </>

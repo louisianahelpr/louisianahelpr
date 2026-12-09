@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { entryBootPreloads, trimEntryRouteDeps, trimLoadedDeps, type EntryRouteBundle } from "./scripts/perf/entryRouteDeps.mjs";
 import { stripHtmlComments } from "./scripts/perf/stripHtmlComments.mjs";
+import { isCssStringModule, stripCssStringComments } from "./scripts/perf/stripCssStringComments.mjs";
 import { PRICE_FEED_FILE, buildPriceFeed } from "./scripts/lib/giftGuidePriceFeed.mjs";
 import { buildLiveData } from "./scripts/lib/giftGuideLiveData.mjs";
 import react from "@vitejs/plugin-react-swc";
@@ -417,6 +418,14 @@ export default defineConfig(({ mode, command }) => ({
       apply: "build",
       enforce: "post",
       transformIndexHtml: { order: "post", handler: (html: string) => stripHtmlComments(html) },
+    } satisfies Plugin,
+    // Land #5221 (12-09): a comment inside a CSS-in-a-string module is string text the minifier keeps, so the gift
+    // guide look's 81 rule histories (23.8 KB raw) rode every /gift-guides/:slug visit. Lines keep their numbers.
+    {
+      name: "css-string-strip-comments",
+      apply: "build",
+      enforce: "pre",
+      transform: (code: string, id: string) => (isCssStringModule(id) ? { code: stripCssStringComments(code, id), map: null } : null),
     } satisfies Plugin,
     isAnalyze && visualizer({
       filename: "dist/stats.html",

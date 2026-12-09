@@ -169,7 +169,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.set.helprOn": "Ofrecerla",
   "shb.set.helprOnSub": "Los compradores pueden pedir que un Helpr lo lleve.",
   "shb.set.cancelTitle": "Su regla de cancelación",
-  "shb.set.cancelSub": "Los compradores la leen antes de pagar. Los pedidos ya hechos mantienen la regla con la que se hicieron.",
+  "shb.set.cancelSub": "Cuánto tiempo pueden cancelar los compradores y recibir su dinero de vuelta. La ven antes de pagar. Un cambio aplica solo a pedidos nuevos.",
   "shb.set.cancelLabel": "Regla de cancelación",
   "shb.set.cancelLoadFailed": "No pudimos cargar su regla de cancelación.",
   "shb.set.customTitle": "Pedidos personalizados",

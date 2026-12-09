@@ -78,7 +78,8 @@ vi.mock("@/integrations/supabase/client", () => {
   };
 });
 
-const OLD_CALLS = ["rpc:declutter_my_cart", "rpc:declutter_my_offers", "rpc:declutter_my_refund_todos", "from:declutter_free_requests", "from:backout_notices", "from:shop_orders"];
+const OLD_CALLS = ["rpc:declutter_my_cart", "rpc:declutter_my_offers", "rpc:declutter_my_refund_todos", "from:declutter_free_requests", "from:backout_notices", "from:shop_orders", "from:shop_orders"];
+// SHO-230 (Q4-76): the shop's own read is two (every open order, then the newest 100), so the fallback sends both.
 const WANT_TODOS = ["Answer a refund request", "Pick who gets Patio chairs"];
 
 function run(opts: { appRetry?: boolean } = {}) {

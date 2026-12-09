@@ -39,7 +39,7 @@ export default function HandoverModePicker({ shopId }: { shopId: string }) {
       ) : (
         <RadioCardList
           label={t("shb.set.howTitle")}
-          options={HANDOVER_MODES.map((m) => ({ value: m, label: HANDOVER_MODE_TEXT[m].label, sub: HANDOVER_MODE_TEXT[m].detail }))}
+          options={HANDOVER_MODES.map((m) => ({ value: m, label: shopWords(HANDOVER_MODE_TEXT[m].label), sub: shopWords(HANDOVER_MODE_TEXT[m].detail) }))}
           value={mode.data ?? ""}
           onChange={(m) => { if (m !== mode.data && !save.isPending) save.mutate(m as HandoverMode); }}
         />

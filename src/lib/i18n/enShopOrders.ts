@@ -338,6 +338,11 @@ export const enShopOrders = {
   "sho.withdraw.doneToast": "Done. Your report is taken back.",
   // SHO-255 review: the shop's card on a handed-over order has no "Tell us your side" button, so no invitation.
   "sho.side.bodyWait": "Your money waits until Louisiana Helpr decides.",
+  // SHO-274 (12-03): when the shop is open, under the buyer's pickup address.
+  "sho.hoursRange": "{opens} to {closes}",
+  "sho.openOn": "Open {day} {hours}",
+  "sho.openToday": "Open today {hours}",
+  "sho.noHours": "No hours listed. Message the shop to pick a time.",
 } as const;
 
 addEnglish(enShopOrders);

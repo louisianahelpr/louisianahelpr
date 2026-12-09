@@ -326,4 +326,8 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.withdraw.notNow": "Ahora no",
   "sho.withdraw.doneToast": "Listo. Su reporte quedó retirado.",
   "sho.side.bodyWait": "Su dinero espera hasta que Louisiana Helpr decida.",
+  "sho.hoursRange": "{opens} a {closes}",
+  "sho.openOn": "Abierto el {day} de {hours}",
+  "sho.openToday": "Abierto hoy de {hours}",
+  "sho.noHours": "No tiene horario. Escríbale a la tienda para escoger una hora.",
 };

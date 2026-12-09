@@ -37,6 +37,7 @@ import {
   shopDashboardOrdersKey,
   formatCents,
   timeLeftText,
+  buyerNameInLang,
   type ShopOrder,
 } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
@@ -78,7 +79,8 @@ function orderTitle(o: Pick<ShopOrder, "shop_order_lines">, name: string | null 
   const [first, ...rest] = o.shop_order_lines ?? [];
   const one = first ? tr("shb.dash.item", { qty: first.quantity, title: first.title }) : tr("shb.dash.order");
   const item = rest.length > 0 ? tr("shb.dash.more", { item: one, n: rest.length }) : one;
-  return name ? tr("shb.dash.title", { name, item }) : item;
+  const who = buyerNameInLang(name);
+  return who ? tr("shb.dash.title", { name: who, item }) : item;
 }
 
 const REASON_MAX = 200;

@@ -81,3 +81,12 @@ export async function saveMyPickupAddress(a: { line1: string; line2?: string | n
     throw Object.assign(new Error(error.message), error, words ? { userMessage: words } : {});
   }
 }
+
+/**
+ * SHO-274 (12-03): a shop's weekly hours for its buyer's pickup card (shop_hours: readable with its shop, by any
+ * signed-in member). Each slot as stored ("HH:MM:SS"), named as shops_get_shop names them.
+ */
+export async function fetchShopHoursForOrder(shopId: string): Promise<Array<{ weekday: number; opens: string; closes: string }>> {
+  const rows = unwrap(await supabase.from("shop_hours").select("weekday, opens:opens_local, closes:closes_local").eq("shop_id", shopId).order("opens_local"));
+  return (rows ?? []) as Array<{ weekday: number; opens: string; closes: string }>;
+}

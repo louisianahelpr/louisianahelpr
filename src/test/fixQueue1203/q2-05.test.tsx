@@ -102,7 +102,7 @@ describe("Q2-05 SHO-228: Home's shop to-do shows what the shop gets", () => {
     }
     const badge = flat("my_badge_reads");
     expect(badge).toMatch(/'fulfillment', so\.fulfillment, 'delivery_cents', so\.delivery_cents/);
-    expect(DEFS.get("my_badge_reads")?.file).toMatch(/_shops_badge_reads_shop_price\.sql$/);
+    expect(DEFS.get("my_badge_reads")?.file).toMatch(/_shops_badge_reads_open_orders_uncapped\.sql$/); // Q4-76 SHO-230 restates it with the two keys
   });
 });
 

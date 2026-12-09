@@ -176,7 +176,7 @@ export const enShopsBrowse = {
   "shb.set.helprOn": "Offer it",
   "shb.set.helprOnSub": "Buyers can have a Helpr bring it.",
   "shb.set.cancelTitle": "Your cancel rule",
-  "shb.set.cancelSub": "Buyers read it before they pay. Orders already placed keep the rule they were placed under.",
+  "shb.set.cancelSub": "How long buyers can cancel and get their money back. Buyers see it before they pay. A change applies to new orders only.",
   "shb.set.cancelLabel": "Cancel rule",
   "shb.set.cancelLoadFailed": "We couldn't load your cancel rule.",
   "shb.set.customTitle": "Custom orders",

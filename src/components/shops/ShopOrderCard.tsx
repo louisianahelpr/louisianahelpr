@@ -20,7 +20,7 @@ import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchOrderPickupAddress, fetchOrderServiceAddress } from "@/lib/shops/pickupAddress";
 import { fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
 import { fetchTaskView } from "@/lib/helprTasks/api";
-import { fetchHandovers } from "@/lib/shops/handover";
+import { fetchHandovers, problemIsBuyers } from "@/lib/shops/handover";
 import { toast } from "sonner";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { isServiceOrder } from "@/lib/shops/handoverWords";
@@ -29,6 +29,7 @@ import { ShopOrderMessageButton } from "./ShopTalk";
 import { ShopOrderReview } from "./ShopReviews";
 import ShopDigitalOrder from "./ShopDigitalOrder";
 import ShopOrderRefundLine from "./ShopOrderRefundLine";
+import ShopOrderPickupHours from "./ShopOrderPickupHours";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 import { ShopsNotice } from "./shopsUi";
@@ -251,12 +252,15 @@ export function ShopOrderCard({
   // Helpr delivery (20261106194913): a Helpr picks up at the shop; if none took it, it became a pickup.
   const byHelpr = order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at;
   // SHO-254: a finished order Louisiana Helpr closed by paying the shop says so (the handover card's own query key,
-  // so one request per card).
+  // so one request per card). SHO-269: a paid open order's pill says its stage (ready, handed over, a problem); the
+  // same key and the same orders as ShopHandoverActions' read, so it adds no request.
   const handover = useQuery({
     queryKey: ["shops", "handover", order.id],
     queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
-    enabled: order.status === "handed_over" && !order.is_digital,
+    enabled: (order.status === "handed_over" || (order.status === "accepted" && !!order.captured_at)) && !order.is_digital,
   });
+  const h = handover.data;
+  const stage = h ? { ready_at: h.ready_at, shop_confirmed_at: h.shop_confirmed_at, problem_at: h.problem_at, problemByBuyer: problemIsBuyers(h) } : null;
   // Work done at the buyer's place never needs the shop's private pickup address (shops audit 11-08 #2; the server
   // read, shops_order_pickup_address, refuses it too).
   const atBuyer = order.shop_order_lines.some((l) => l.at_buyer);
@@ -274,7 +278,7 @@ export function ShopOrderCard({
         <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{heading}</p>
         <p className="shrink-0 text-ds-13 font-semibold">{formatCents(side === "buyer" ? buyerPaidCents(order) : shopGets)}</p>
       </div>
-      <OrderStatusPill text={orderStatusLabel(order, side, handover.data?.confirmed_how)} />
+      <OrderStatusPill text={orderStatusLabel(order, side, h?.confirmed_how, stage)} />
       <p className="text-ds-13">{orderDateLine(order)}</p>
       {/* Area 07 L9: the moved-date note is the shared warning notice (it was bold body text). */}
       {order.preorder_item_id && order.preorder_moved_at && order.status === "accepted" && (
@@ -294,6 +298,10 @@ export function ShopOrderCard({
       {order.note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{t("sho.note", { note: order.note })}</p>}
       {order.decline_reason && <p className="text-ds-13 [overflow-wrap:anywhere]">{t("sho.shopReason", { reason: order.decline_reason })}</p>}
       {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && <PickupAddress orderId={order.id} service={isServiceOrder(order)} />}
+      {/* SHO-274: when the shop is open to pick up (the ready date's day, or today once it's ready). */}
+      {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && order.shop_id && (
+        <ShopOrderPickupHours shopId={order.shop_id} readyDate={order.ready_date} ready={!!h?.ready_at} />
+      )}
       {order.shop_order_lines.some((l) => l.at_buyer) && (side === "buyer" || SERVICE_VISIBLE_TO_SHOP.has(order.status)) && (
         <ServiceAddress orderId={order.id} />
       )}

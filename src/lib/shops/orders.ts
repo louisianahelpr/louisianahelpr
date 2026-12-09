@@ -36,8 +36,10 @@ export const CANCEL_POLICY_TEXT: Record<CancelPolicy, { label: string; detail: s
     label: "Cancel for a refund until 24 hours before the ready date",
     detail: "After the shop accepts, you can cancel for a refund of the price until 24 hours before the ready date. A small card processing cost isn't refunded.",
     shop: {
-      label: "Refund until 24 hours before the ready date",
-      hint: "After you accept, buyers can cancel for a refund of the price until 24 hours before the ready date.",
+      // SHO-079 (12-03): the shop's words say what it is paid either way, the real cutoff (12:00 AM the day before,
+      // shop_order_free_cancel_until) and which rule is the default (shops.cancel_policy's DB default).
+      label: "Refund until the day before the ready date (default)",
+      hint: "After you accept, buyers can cancel and get the price back until 12:00 AM the day before their ready date. You aren't paid for an order cancelled in time. After that, a cancel gets no refund and you're still paid.",
     },
   },
   until_accept: {
@@ -45,7 +47,7 @@ export const CANCEL_POLICY_TEXT: Record<CancelPolicy, { label: string; detail: s
     detail: "Once the shop accepts, the order is final.",
     shop: {
       label: "Free cancel until you accept",
-      hint: "Buyers can cancel for free until you accept. Once you accept, the order is final.",
+      hint: "Buyers can cancel for free until you accept. After you accept, a cancel gets no refund and you're still paid.",
     },
   },
   // Owner 2026-10-18 ~22:30Z (Q2155): free cancel closes when the ready date begins, or earlier when the shop
@@ -55,8 +57,8 @@ export const CANCEL_POLICY_TEXT: Record<CancelPolicy, { label: string; detail: s
     label: "Cancel for a refund until your order is ready",
     detail: "After the shop accepts, you can cancel for a refund of the price until your ready date begins, or until the shop marks your order ready if its rule says so. A small card processing cost isn't refunded.",
     shop: {
-      label: "Refund until the order is ready",
-      hint: "After you accept, buyers can cancel for a refund of the price until the ready date begins. Below, choose whether marking an order ready ends it sooner.",
+      label: "Refund until the ready date",
+      hint: "Buyers can cancel after you accept and get the price back until 12:00 AM on their ready date. You aren't paid for an order cancelled in time. After that, a cancel gets no refund and you're still paid. Next, choose whether marking it ready ends refunds sooner.",
     },
   },
 };
@@ -306,13 +308,22 @@ export async function fetchHasOpenShopOrder(userId: string): Promise<boolean> {
  */
 export const shopDashboardOrdersKey = (uid: string | null) => ["shops", "shop-orders", uid, "full"] as const;
 
+/**
+ * SHO-230 (12-03): every order the shop still has to answer or finish (held, accepted) is read with no newest-100 cut,
+ * (up to PostgREST's 1000-row ceiling), so a busy shop's older "To make" orders never fall off the dashboard; the newest 100 of all its orders fill the rest
+ * (Done). One list, newest first, each order once.
+ */
 export async function fetchShopOrders(userId: string): Promise<ShopOrder[]> {
-  const rows = unwrap(
-    await supabase.from("shop_orders").select(ORDER_COLUMNS).eq("seller_id", userId)
-      .not("status", "in", "(awaiting_hold,superseded)").or(SHOP_SIDE_REACHED)
-      .order("created_at", { ascending: false }).limit(100),
-  );
-  return (rows ?? []) as unknown as ShopOrder[];
+  const base = () => supabase.from("shop_orders").select(ORDER_COLUMNS).eq("seller_id", userId)
+    .not("status", "in", "(awaiting_hold,superseded)").or(SHOP_SIDE_REACHED);
+  const [open, recent] = await Promise.all([
+    // 1000: PostgREST's own row ceiling, far past any shop's open orders; never the old newest-100 cut.
+    base().in("status", ["held", "accepted"]).order("created_at", { ascending: false }).limit(1000),
+    base().order("created_at", { ascending: false }).limit(100),
+  ]);
+  const byId = new Map<string, ShopOrder>();
+  for (const o of [...((unwrap(open) ?? []) as unknown as ShopOrder[]), ...((unwrap(recent) ?? []) as unknown as ShopOrder[])]) byId.set(o.id, o);
+  return [...byId.values()].sort((x, y) => (x.created_at < y.created_at ? 1 : x.created_at > y.created_at ? -1 : 0));
 }
 
 /**
@@ -323,6 +334,12 @@ export async function fetchShopOrderBuyerNames(orderIds: string[]): Promise<Reco
   if (orderIds.length === 0) return {};
   const rows = unwrap(await supabase.rpc("shops_my_order_buyer_names", { p_order_ids: orderIds.slice(0, 100) }));
   return Object.fromEntries((rows ?? []).map((r) => [r.order_id, r.first_name]));
+}
+
+/** SHO-231 (12-03): the server's no-name stand-in ("A shopper") in the member's language; a real first name as it is. */
+export function buyerNameInLang(name: string | null | undefined): string | undefined {
+  if (!name) return undefined;
+  return name === "A shopper" ? shopWords(name) : name;
 }
 
 /** The RPC's error with its plain-words copy (read at each call site) as userMessage. */
@@ -521,10 +538,27 @@ export async function payOrderRest(orderId: string): Promise<string> {
   return data.url;
 }
 
+/**
+ * SHO-229 (12-03): Accept's refusals the shop can act on, in the shop's words. The same codes on the buyer's order
+ * path read "Lower the number" / "Pick another day" (SHOPS_ERROR_COPY), which the shop cannot do.
+ */
+export const ACCEPT_REFUSAL_WORDS: Readonly<Record<string, string>> = {
+  out_of_stock: "You don't have enough left for this order. Decline it so the buyer's hold is released, or add stock and accept.",
+  day_full: "You already accepted your most orders for that day. Decline it, or raise your daily limit in Shop settings.",
+  cottage_limit_reached: "Accepting this order would go over your yearly home-food sales limit. Decline it so the buyer's hold is released.",
+};
+
 /** The shop accepts: the hold is charged. charged=false means the charge finishes within minutes. */
 export async function acceptOrder(orderId: string): Promise<{ charged: boolean }> {
-  const data = await invokeShopCheckout({ action: "accept", order_id: orderId });
-  return { charged: data.charged === true };
+  try {
+    const data = await invokeShopCheckout({ action: "accept", order_id: orderId });
+    return { charged: data.charged === true };
+  } catch (err) {
+    const code = (err as { message?: unknown }).message;
+    const words = typeof code === "string" && Object.prototype.hasOwnProperty.call(ACCEPT_REFUSAL_WORDS, code) ? ACCEPT_REFUSAL_WORDS[code] : null;
+    if (words) throw Object.assign(err as Error, { userMessage: wordInLang(`shw.accept.${code}`, words) });
+    throw err;
+  }
 }
 
 export async function declineOrder(orderId: string, reason: string): Promise<void> {
@@ -634,11 +668,47 @@ export function orderStatusLabel(...args: Parameters<typeof orderStatusWords>): 
   return shopWords(orderStatusWords(...args));
 }
 
+/**
+ * SHO-269 (12-03): where a paid order really is, from its handover row (ShopOrderCard reads it). `problemByBuyer` is
+ * handover.ts's problemIsBuyers (read there: handover.ts imports this file).
+ */
+export interface OrderStage {
+  ready_at?: string | null;
+  shop_confirmed_at?: string | null;
+  problem_at?: string | null;
+  problemByBuyer?: boolean;
+}
+
+type StageOrder = Partial<Pick<ShopOrder, "fulfillment" | "handover_mode" | "helpr_unfilled_at" | "shop_order_lines">>;
+
+/** The accepted, paid order's stage in each side's words, or null while nothing has happened since the accept. */
+function stageWords(o: StageOrder, side: "buyer" | "shop", stage: OrderStage | null | undefined): string | null {
+  if (!stage) return null;
+  if (stage.problem_at) {
+    return side === "shop" && stage.problemByBuyer ? "Buyer reported a problem. Money on hold" : "Problem reported. Money on hold";
+  }
+  const service = (o.shop_order_lines ?? []).some((l) => l.kind === "service" || !!l.at_buyer);
+  if (stage.shop_confirmed_at) {
+    if (side === "shop") return service ? "Marked done. Paid in 48 hours unless there's a problem" : "Handed over. Paid in 48 hours unless there's a problem";
+    return service ? "The shop says it's done" : "The shop says you have it";
+  }
+  if (stage.ready_at && !service) {
+    const helpr = o.fulfillment === "helpr_delivers" && !o.helpr_unfilled_at;
+    if (o.fulfillment === "shop_delivers") return side === "shop" ? "Ready to deliver" : "Ready. The shop delivers it";
+    if (helpr) return side === "shop" ? "Ready. Waiting for the Helpr" : "Ready. A Helpr delivers it";
+    if (side === "shop") return "Ready. Waiting for the buyer";
+    return o.handover_mode === "porch" ? "Left out for you" : "Ready for pickup";
+  }
+  return null;
+}
+
 function orderStatusWords(
-  o: Pick<ShopOrder, "status" | "close_reason" | "captured_at"> & Partial<Pick<ShopOrder, "preorder_item_id">> & { is_digital?: boolean },
+  o: Pick<ShopOrder, "status" | "close_reason" | "captured_at"> & Partial<Pick<ShopOrder, "preorder_item_id">> & { is_digital?: boolean } & StageOrder,
   side: "buyer" | "shop" = "buyer",
   /** SHO-254: the handover's confirmed_how; 'admin' = Louisiana Helpr decided a problem report and paid the shop. */
   confirmedHow?: "buyer" | "auto" | "admin" | null,
+  /** SHO-269: the handover row of an accepted order (ready, handed over, a problem). */
+  stage?: OrderStage | null,
 ): string {
   const closed = o.close_reason ? CLOSE_WORDS[o.close_reason] : undefined;
   // Digital downloads (20261108185110): paid means delivered; nothing is picked up.
@@ -655,6 +725,10 @@ function orderStatusWords(
     // S2-037 (Shops audit 2): the shop reads its own words; "Waiting for the shop" read as if someone else was waiting on it.
     case "held": return side === "buyer" ? "Waiting for the shop (card held, not charged)" : "Waiting for your answer (card held, not charged)";
     case "accepted":
+      if (o.captured_at) {
+        const now = stageWords(o, side, stage);
+        if (now) return now;
+      }
       if (o.preorder_item_id) return o.captured_at ? (side === "buyer" ? "Preorder, paid in full" : "Preorder, paid") : "Preorder (charging the card)";
       return o.captured_at ? "Accepted and paid" : side === "buyer" ? "Accepted (charging your card)" : "Accepted (charging the buyer's card)";
     case "declined": return "Declined (nothing charged)";
@@ -684,7 +758,10 @@ export function timeLeftText(acceptBy: string | null, now: number = Date.now()):
   if (!(ms > 0)) return null;
   const h = Math.floor(ms / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
-  return h > 0 ? `${h} h ${m} min left to answer` : `${m} min left to answer`;
+  // SHO-231 (12-03): the one line a shop must read in time, in the member's language.
+  return h > 0
+    ? wordInLang("shw.timeLeft.hm", `${h} h ${m} min left to answer`, { h, m })
+    : wordInLang("shw.timeLeft.m", `${m} min left to answer`, { m });
 }
 
 const DAY_MS = 86_400_000;

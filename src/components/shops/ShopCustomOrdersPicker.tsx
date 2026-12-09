@@ -11,6 +11,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PICKABLE_CUSTOM_ORDER_MODES, CUSTOM_ORDER_TEXT, fetchCustomOrders, setCustomOrders, type CustomOrderMode } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { shopWords } from "@/lib/shops/shopWords";
 import { fetchShop } from "@/lib/shops/api";
 import { ShopSettingSaved } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
@@ -65,7 +66,7 @@ export default function CustomOrdersPicker({ shopId }: { shopId: string }) {
           ) : null}
           <RadioCardList
             label={t("shb.set.customTitle")}
-            options={PICKABLE_CUSTOM_ORDER_MODES.map((m) => ({ value: m, label: CUSTOM_ORDER_TEXT[m].label, sub: CUSTOM_ORDER_TEXT[m].hint }))}
+            options={PICKABLE_CUSTOM_ORDER_MODES.map((m) => ({ value: m, label: shopWords(CUSTOM_ORDER_TEXT[m].label), sub: shopWords(CUSTOM_ORDER_TEXT[m].hint) }))}
             value={current}
             onChange={(m) => { if (m !== current && !save.isPending) save.mutate(m as CustomOrderMode); }}
           />

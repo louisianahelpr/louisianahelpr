@@ -4,8 +4,10 @@
  * the toasts and the refusals it can show were English while the rest of Edit my shop read Spanish.
  *
  * Each screen is drawn in English and in Spanish; any text, label, placeholder or title left the same in both is
- * English left over. The tick-box statements and the home-kitchen notice stay as written: their Spanish wording is a
- * legal call for the owner (fix queue HOLD: legal wording), so they are the only English allowed.
+ * English left over. The tick-box statements (sed.stmt.*) and the yearly home-kitchen tick line read in Spanish too;
+ * only HOME_KITCHEN_NOTICE stays as written (it quotes the state rule word for word), so it is the only English allowed.
+ * The item's options (ShopItemOptionsEditor, under an open saved item) and the refusals Edit my shop and Edit item can
+ * show (shops_set_item_variants, shops_set_custom_orders, shops_set_paused) read in Spanish too.
  *
  * @mutate src/components/shops/ShopItemEditor.tsx | <Label htmlFor="item-title">{wordInLang("sed.ie.title", "Title")}</Label> | <Label htmlFor="item-title">Title</Label>
  * @mutate src/components/shops/ShopItemEditor.tsx | <option key={k} value={k}>{wordInLang(`sed.kind.${k}`, SHOP_ITEM_KIND_LABEL[k])}</option> | <option key={k} value={k}>{SHOP_ITEM_KIND_LABEL[k]}</option>
@@ -14,6 +16,10 @@
  * @mutate src/components/shops/ShopItemStartPhotos.tsx | {wordInLang("sed.ie.startPhotos", "Start with photos")} | Start with photos
  * @mutate src/components/shops/ShopItemPhotosSection.tsx | {wordInLang("sed.ie.photosTitle", "Photos (3 to 12)")} | Photos (3 to 12)
  * @mutate src/components/shops/ShopDigitalFiles.tsx | {wordInLang("sed.ie.notChecked", "Not checked yet")} | Not checked yet
+ * @mutate src/components/shops/ShopItemEditor.tsx | leading-snug">{wordInLang(`sed.stmt.${k}`, SHOP_ITEM_STATEMENTS[k])}</Label> | leading-snug">{SHOP_ITEM_STATEMENTS[k]}</Label>
+ * @mutate src/components/shops/ShopItemOptionsEditor.tsx | font-semibold">{wordInLang("sed.io.title", "Options (optional)")}</h4> | font-semibold">Options (optional)</h4>
+ * @mutate src/components/shops/ShopItemOptionsEditor.tsx | secondaryLabel={wordInLang("sed.io.keep", "Keep them")} | secondaryLabel="Keep them"
+ * @mutate src/components/shops/ShopItemOptionsEditor.tsx | return wordInLang("sed.io.typePrice", "Type a price, like 12.50."); | return "Type a price, like 12.50.";
  * @mutate src/lib/shops/errors.ts | ...Object.entries(SHOP_CHECKOUT_COPY), ...Object.entries(SHOP_ITEM_AI_COPY)]) { | ...Object.entries(SHOP_CHECKOUT_COPY)]) {
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,21 +39,23 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/shops/items", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/items")>()), ...api, itemPhotoUrl: (p: string) => `https://cdn/${p}` }));
 const files = vi.hoisted(() => ({ list: [] as unknown[] }));
+const opts = vi.hoisted(() => ({ map: new Map<string, unknown>() }));
+vi.mock("@/lib/shops/variants", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/variants")>()), fetchItemOptions: async () => opts.map }));
 vi.mock("@/lib/shops/digitalFiles", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/digitalFiles")>()), fetchMyDigitalFiles: async () => files.list }));
 
 import ShopItemEditor, { publishBlockers } from "@/components/shops/ShopItemEditor";
+import ShopItemOptionsEditor, { optionPriceProblem, optionStockProblem } from "@/components/shops/ShopItemOptionsEditor";
+import { fireEvent } from "@testing-library/react";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { enShopEdit } from "@/lib/i18n/enShopEdit";
 import { esShopEdit } from "@/lib/i18n/esShopEdit";
 import { HOME_KITCHEN_NOTICE, SHOP_ITEM_KIND_LABEL, SHOP_ITEM_STATEMENTS } from "@/lib/shops/items";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 
-/** Held for the owner: the tick-box statements and the home-kitchen notice (legal wording, fix queue HOLD). */
-const HELD_ENGLISH = new Set<string>([...Object.values(SHOP_ITEM_STATEMENTS), HOME_KITCHEN_NOTICE]);
-/** The home-kitchen yearly-limit tick box is a statement too (R.S. 40:4.9), held with them. */
-const HELD_LINE = /^My home-kitchen food sales this year, in the app and outside it, are under \$[\d,]+ \(the Louisiana limit\)\.$/;
+/** Only the home-kitchen notice stays as written: it quotes the state rule word for word. */
+const HELD_ENGLISH = new Set<string>([HOME_KITCHEN_NOTICE]);
 /** Names and data, not copy. */
-const SAME_IN_BOTH = new Set(["Fig candle", "Soy wax.", "pattern.pdf", "coloring.zip", "$18.00", "1.0 MB", "2 MB"]);
+const SAME_IN_BOTH = new Set(["Fig candle", "Soy wax.", "pattern.pdf", "coloring.zip", "$18.00", "1.0 MB", "2 MB", "Small", "Large"]);
 /** English words a Spanish line may not carry. */
 const ENGLISH_WORD = /\b(the|your|you|and|with|shop|item|items|photos?|files?|save|add|price|title|ready|publish|check|remove|days?)\b/i;
 
@@ -58,7 +66,7 @@ function wordsOnScreen(): Set<string> {
     let s = (raw ?? "").trim();
     for (const held of HELD_ENGLISH) s = s.split(held).join("").trim();
     s = s.replace(/^[^:]*: “”$/, "").trim(); // "Shown on this item: “<notice>”" keeps only its own words
-    if (/[A-Za-z]{4,}/.test(s) && !SAME_IN_BOTH.has(s) && !HELD_LINE.test(s)) out.add(s);
+    if (/[A-Za-z]{4,}/.test(s) && !SAME_IN_BOTH.has(s)) out.add(s);
   };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) add(n.textContent);
@@ -74,7 +82,7 @@ const item = (over: Partial<ShopItem> = {}): ShopItem => ({
   photos: [{ id: "p1", storage_path: "a.jpg" }, { id: "p2", storage_path: "b.jpg" }] as ShopItem["photos"], ...over,
 });
 
-async function drawIn(lang: "en" | "es", ui: ReactNode, ready: () => boolean): Promise<Set<string>> {
+async function drawIn(lang: "en" | "es", ui: ReactNode, ready: () => boolean, then?: (lang: "en" | "es") => void): Promise<Set<string>> {
   cleanup();
   __resetLangForTests();
   setLang(lang);
@@ -83,13 +91,17 @@ async function drawIn(lang: "en" | "es", ui: ReactNode, ready: () => boolean): P
   render(<QueryClientProvider client={qc}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
   await waitFor(() => expect(ready()).toBe(true), { timeout: 8000 });
   await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
+  if (then) {
+    then(lang);
+    await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
+  }
   return wordsOnScreen();
 }
 
-async function leftInEnglish(ui: () => ReactNode, ready: () => boolean, expectEnglish: string[]) {
-  const english = await drawIn("en", ui(), ready);
+async function leftInEnglish(ui: () => ReactNode, ready: () => boolean, expectEnglish: string[], then?: (lang: "en" | "es") => void) {
+  const english = await drawIn("en", ui(), ready, then);
   for (const e of expectEnglish) expect(english, e).toContain(e);
-  const spanish = await drawIn("es", ui(), ready);
+  const spanish = await drawIn("es", ui(), ready, then);
   return { english, sameInBoth: [...spanish].filter((s) => english.has(s)), englishWords: [...spanish].filter((s) => ENGLISH_WORD.test(s)), spanish };
 }
 
@@ -98,6 +110,7 @@ const cottage = (over: Partial<CottageStatus> = {}) => ({ year: 2026, cap_cents:
 beforeEach(() => {
   vi.clearAllMocks();
   files.list = [];
+  opts.map = new Map();
   api.fetchCottageStatus.mockResolvedValue(cottage());
 });
 
@@ -126,6 +139,9 @@ describe("SHO-049: Add an item / Edit item in Español", () => {
     expect(r.englishWords).toEqual([]);
     expect(r.spanish).toContain(esShopEdit["sed.ie.addPhoto1"]);
     expect(r.spanish).toContain("Marque las 5 confirmaciones de arriba.");
+    // The tick-box statements are no longer held in English.
+    expect(r.english).toContain(SHOP_ITEM_STATEMENTS.made_by_me);
+    expect(r.spanish).toContain(esShopEdit["sed.stmt.made_by_me"]);
   });
 
   it("SHO-049 Edit item (home-kitchen food near the yearly limit): the limit notice and hints read in Spanish", async () => {
@@ -137,6 +153,48 @@ describe("SHO-049: Add an item / Edit item in Español", () => {
     expect(r.sameInBoth).toEqual([]);
     expect(r.englishWords).toEqual([]);
     expect(r.spanish).toContain("Sus ventas de cocina casera en la app este año: $27,000 de $30,000.");
+    expect(r.english).toContain("My home-kitchen food sales this year, in the app and outside it, are under $30,000 (the Louisiana limit).");
+    expect(r.spanish).toContain("Mis ventas de comida de cocina casera este año, en la app y fuera de ella, están por debajo de $30,000 (el límite de Louisiana).");
+  });
+
+  it("SHO-049 Edit item options (a saved item with an option list, and the Remove all options dialog): every word reads in Spanish", async () => {
+    opts.map = new Map([["it1", { item_id: "it1", option_names: ["Size"], variants: [
+      { id: "v1", values: ["Small"], price_cents: 50, stock_count: 2, active: true },
+      { id: "v2", values: ["Large"], price_cents: 2200, stock_count: null, active: true },
+    ] }]]);
+    const pressRemoveAll = (lang: "en" | "es") => {
+      const label = (lang === "en" ? enShopEdit : esShopEdit)["sed.io.removeAll"];
+      const button = Array.from(document.querySelectorAll("button")).find((b) => b.textContent?.trim() === label);
+      expect(button, label).toBeTruthy();
+      fireEvent.click(button as HTMLButtonElement);
+    };
+    const r = await leftInEnglish(
+      () => <ShopItemOptionsEditor shopId="sh1" itemId="it1" basePriceCents={1800} />,
+      () => !!document.getElementById("option-name-0"),
+      ["Options (optional)", "Option name", "Choices, separated by commas", "Add an option list", "Price ($)", "Stock", "Made to order",
+        "Save options", "Remove all options", "Leave stock blank if you make each one to order.", "From $1 to $5,000.",
+        "Remove all options?", "Keep them", "Combinations"],
+      pressRemoveAll,
+    );
+    expect(r.english.size).toBeGreaterThan(12);
+    expect(r.sameInBoth).toEqual([]);
+    expect(r.englishWords).toEqual([]);
+    expect(r.spanish).toContain(esShopEdit["sed.io.title"]);
+    expect(r.spanish).toContain(esShopEdit["sed.io.confirmTitle"]);
+    // "De $1 a $5,000." has no 4-letter word, so the walk leaves it out; the line checks below read it.
+    expect(r.spanish).toContain(esShopEdit["sed.io.keep"]);
+  });
+
+  it("SHO-049 the options line checks read in Spanish, English word for word what it was", async () => {
+    __resetLangForTests();
+    expect(optionPriceProblem("")).toBe("Type a price, like 12.50.");
+    expect(optionPriceProblem("0.5")).toBe("From $1 to $5,000.");
+    expect(optionStockProblem("2.5")).toBe("A whole number from 0 to 9999, or leave it empty.");
+    setLang("es");
+    await ensureLangLoaded();
+    expect(optionPriceProblem("")).toBe("Escriba un precio, como 12.50.");
+    expect(optionPriceProblem("0.5")).toBe("De $1 a $5,000.");
+    expect(optionStockProblem("2.5")).toBe("Un número entero de 0 a 9999, o déjelo vacío.");
   });
 
   it("SHO-049 Edit item (a live service and a download with a file waiting): every part reads in Spanish", async () => {
@@ -186,8 +244,8 @@ describe("SHO-049: Add an item / Edit item in Español", () => {
   });
 
   it("SHO-049 every Add an item word has its Spanish, and the photo helper's and file check's refusals read in Spanish", async () => {
-    const keys = Object.keys(enShopEdit).filter((k) => k.startsWith("sed.ie.") || k.startsWith("sed.kind."));
-    expect(keys.length).toBeGreaterThan(90);
+    const keys = Object.keys(enShopEdit).filter((k) => ["sed.ie.", "sed.kind.", "sed.io.", "sed.stmt."].some((p) => k.startsWith(p)));
+    expect(keys.length).toBeGreaterThan(140);
     const en = enShopEdit as Record<string, string>;
     const es = esShopEdit as Record<string, string>;
     for (const k of keys) {
@@ -196,6 +254,8 @@ describe("SHO-049: Add an item / Edit item in Español", () => {
       // Every {var} in the English is in the Spanish.
       for (const v of en[k].match(/\{\w+\}/g) ?? []) expect(es[k], `${k} ${v}`).toContain(v);
     }
+    // Every tick-box statement has its Spanish, and its English is the statement word for word.
+    for (const [k, statement] of Object.entries(SHOP_ITEM_STATEMENTS)) expect(en[`sed.stmt.${k}`], k).toBe(statement);
     for (const kind of Object.keys(SHOP_ITEM_KIND_LABEL)) expect(en[`sed.kind.${kind}`], kind).toBe(SHOP_ITEM_KIND_LABEL[kind as keyof typeof SHOP_ITEM_KIND_LABEL]);
     __resetLangForTests();
     setLang("es");
@@ -203,5 +263,17 @@ describe("SHO-049: Add an item / Edit item in Español", () => {
     for (const code of ["ai_unavailable", "ai_busy", "item_photos_invalid", "upload_missing", "zip_has_program", "invalid_title", "photos_required", "shop_not_selling"]) {
       expect(shopsErrorMessage({ message: code }), code).toBe(es[`she.${code}`]);
     }
+    // The refusals shops_set_item_variants (Edit item options), shops_set_custom_orders and shops_set_paused (Edit my
+    // shop) can raise, read from their newest definitions: each reads in Spanish, with no English word left.
+    const editRefusals = ["invalid_option_name", "invalid_option_value", "too_many_option_lists", "too_many_option_values", "too_many_variants",
+      "invalid_variants", "options_not_for_downloads", "invalid_custom_orders", "deposit_orders_closed", "invalid_paused"];
+    for (const code of editRefusals) {
+      const words = shopsErrorMessage({ message: code });
+      expect(words, code).toBe(es[`she.${code}`]);
+      expect(words, code).not.toBe(en[`she.${code}`]);
+      expect(words, code).not.toMatch(ENGLISH_WORD);
+    }
+    __resetLangForTests();
+    for (const code of editRefusals) expect(shopsErrorMessage({ message: code }), code).toBe(en[`she.${code}`]);
   });
 });

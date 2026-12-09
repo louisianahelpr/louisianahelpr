@@ -809,6 +809,11 @@ export const RPC_ERROR_COPY = {
     item_not_found: DC.item_not_found,
     not_authenticated: DC.not_authenticated,
   },
+  declutter_free_ask_weekdays: {
+    feature_disabled: DC.feature_disabled,
+    item_not_found: DC.item_not_found,
+    not_authenticated: DC.not_authenticated,
+  },
   declutter_item_pickup_places: {
     feature_disabled: DC.feature_disabled,
     item_not_found: DC.item_not_found,

@@ -314,7 +314,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.sellerRevN": "{n} reseñas de compradores",
   "pub.pp.sellerNew": "todavía sin reseñas de compradores",
   "pub.pp.bioReach": "Para comunicarse con {first}, toque Hire me y envíe una oferta de trabajo. Ya enviada, pueden escribirse sobre el trabajo.",
-  "pub.pp.jobsFeeNote": "El pago que se ve es lo que le queda después de las tarifas, igual que en la lista de trabajos.",
+  "pub.pp.jobsFeeNote": "El pago que se ve es lo que le queda, igual que en la lista de trabajos.",
   "pub.pp.feesLink": "¿Cuáles son las tarifas?",
   "safety.beforeHire": "Antes de contratar, lea las reseñas del Helpr y los trabajos que ha terminado, y mantenga todos los mensajes en la app.",
   "safety.atHome": "Cuando alguien venga a su casa, toque Confirmar que llegó cuando ya esté ahí. Guarde sus cosas de valor y sus mascotas, y no tiene que estar solo en casa. En un trabajo activo, el botón SOS puede llamar al 911, compartir su ubicación o comunicarse con nuestro equipo.",

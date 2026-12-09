@@ -26,7 +26,7 @@
  * @mutate src/components/notificationPanel/NotificationListStates.tsx |         {isOnline() ? t("notif.loadFailedOurSide") : t("notif.loadFailedOffline")} |         {t("notif.loadFailedOurSide")}
  * @mutate src/pages/messages/useMessageSections.tsx |     else if (section === "declutter" && hasLiveListing) { |     else if (false) {
  * @mutate src/components/notificationPanel/notificationPanelHelpers.tsx | n.type === "job_match" && n.title === JOB_POSTED_BROADCAST_TITLE && | n.type === "job_match" &&
- * @mutate src/lib/i18n/enNotifPrefs.ts | "Warnings about payments and payouts, disputes, account holds and ID check results." | "Disputes, account holds, expired jobs and last-chance review reminders."
+ * @mutate src/lib/i18n/enNotifPrefs.ts | "Warnings about payments and payouts, disputes and account holds." | "Disputes, account holds, expired jobs and last-chance review reminders."
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -240,8 +240,11 @@ describe("Q3-16 Notification settings", () => {
   it("FTU-0490: already blocked in the browser shows where to change it at once, with no button", async () => {
     PERMISSION = "denied";
     render(<PushDeviceHint />);
-    expect((await screen.findByTestId("push-device-hint-result")).textContent).toBe(enNotifPrefs["np.push.blockedBrowser"]);
-    await waitFor(() => expect(screen.queryByRole("button")).toBeNull());
+    // Wait for the blocked answer itself (a first paint has none), and with it on screen, no button.
+    await waitFor(() => {
+      expect(screen.getByTestId("push-device-hint-result").textContent).toBe(enNotifPrefs["np.push.blockedBrowser"]);
+      expect(screen.queryByRole("button")).toBeNull();
+    });
   });
 
   it("FTU-0491: one line says where notices go before the switches", () => {
@@ -299,16 +302,18 @@ describe("Q3-16 Notification settings", () => {
   });
 
   it("FTU-0489 review: Account and safety alerts names what that switch really sends, in both languages", () => {
-    const en = "Warnings about payments and payouts, disputes, account holds and ID check results.";
+    const en = "Warnings about payments and payouts, disputes and account holds.";
     expect(rows.find((r) => r.key === "system_alerts")?.description).toBe(en);
     expect(enNotifPrefs["np.d.system_alerts"]).toBe(en);
-    expect(esNotifPrefs["np.d.system_alerts"]).toBe("Avisos sobre pagos y depósitos, disputas, suspensiones de cuenta y resultados de la verificación de identidad.");
+    expect(esNotifPrefs["np.d.system_alerts"]).toBe("Avisos sobre pagos y depósitos, disputas y suspensiones de cuenta.");
     // Expired jobs go to Job updates and the last review reminder to Reviews (_shared/notificationTypes.ts), not here.
     const routes = src("supabase/functions/_shared/notificationTypes.ts");
     expect(routes).toMatch(/expired:\s*\{ prefCol: 'email_job_updates'/);
     expect(routes).toMatch(/review:\s*\{ prefCol: 'email_reviews'/);
     for (const w of [enNotifPrefs["np.d.system_alerts"], esNotifPrefs["np.d.system_alerts"]]) {
       expect(w).not.toMatch(/expired|review|vencid|reseña/i);
+      // The ID check is switched off (identity_check): a settings line never promises its results (identityCheckOffEntryPoints).
+      expect(w).not.toMatch(/\bID check|identidad/i);
     }
   });
 

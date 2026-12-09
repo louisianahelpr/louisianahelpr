@@ -22,7 +22,7 @@
  * @mutate src/components/profile/publicProfile/profileBits.tsx | const avg = d?.buyer_avg ?? null; | const avg = d?.seller_avg ?? null;
  * @mutate src/components/profile/publicProfile/profileBits.tsx | if (rated) parts.push(Number(avg).toFixed(1), | if (rated) parts.push(
  * @mutate src/pages/u/PublicProfilePage.tsx |         {ctaReady && !isMe && !team && bioInvitesContact(p.bio) && <BioReachLine first={first} />} | {null}
- * @mutate src/components/profile/publicProfile/profileBits.tsx | const REACH_OUT = /\b(reach out| | const REACH_OUT = /\b(xreach outx|
+ * @mutate src/components/profile/publicProfile/profileBits.tsx | const REACH_OUT = /\b(reach out\| | const REACH_OUT = /\b(xreach outx\|
  * @mutate src/pages/u/PublicProfilePage.tsx | paysLabel(jobPrice(j), isMe \|\| j.customer_id != null) | paysLabel(j.budget == null ? null : `$${j.budget}`, isMe \|\| j.customer_id != null)
  * @mutate src/pages/u/PublicProfilePage.tsx |             {!isMe && <JobsFeeNote />} | {null}
  * @mutate src/pages/u/PublicProfilePage.tsx |       {p.listings.length === 0 && !isMe && search.get("from") === "declutter" && <Pane hidden={hide("reviews")}><DeclutterSellerLine d={p.declutter} /></Pane>} | {null}
@@ -248,7 +248,7 @@ describe("Q3-09 public profile, review pass", () => {
       expect(flat(within(view.container).getByText("Help move furniture").nextElementSibling?.textContent)).toBe(`Moving · New Orleans · Pays ${browse}`);
     });
     const note = view.container.querySelector("[data-pp-jobs-fee-note]")!;
-    expect(flat(note.textContent)).toBe("Pay shown is what you’d take home after fees, the same as on the Jobs list. What are the fees?");
+    expect(flat(note.textContent)).toBe("Pay shown is what you’d take home, the same as on the Jobs list. What are the fees?");
     expect(within(note as HTMLElement).getByRole("link", { name: "What are the fees?" }).getAttribute("href")).toBe("/fees");
   });
 

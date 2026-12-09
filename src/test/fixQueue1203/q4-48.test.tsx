@@ -1,0 +1,376 @@
+/**
+ * Fix queue 1203, packet Q4-48: Declutter notices, emails, push, Messages and badges.
+ *
+ * DEC-462  reading an order chat re-reads the chat lists, so Messages drops the unread row (useMarkTalkRead).
+ * DEC-463  the order chat sheet stays open when a reply turns the last unread row read (ConversationListBody).
+ * DEC-459  a notice the server marks read lowers the bell (and the app-icon badge, which reads the same store) at
+ *          once; coming back to the app after the reuse window re-reads the count (notificationFeed, userRealtimeBus).
+ * FTU-0495 one chat message is counted once: its type 'message' notice stays off the bell (confirmed: JOB-544).
+ * DEC-470  held, needs-a-change and came-down listing notices are emailed; Listings has a real Email switch
+ *          (behaviour in real Postgres: src/test/pglite/noticeSwitchesMatch.pglite.mjs).
+ * DEC-485 / FTU-0500  the Listings description names what the row sends.
+ * FTU-0488 info/success notices (support replies) follow Account and safety alerts, push and email; the money rows'
+ *          descriptions say which one switches card holds.
+ * V-359    Job reminders switches line up on the right edge, under their own "App + email + text" head; Always on is
+ *          a grey pill with a lock.
+ * V-360    the phone box asks for "Your mobile number" in a lighter grey; the sample number sits under it.
+ * V-364    every switch row's description runs full width under the title and switches on a phone.
+ *
+ * @mutate src/components/declutter/useMarkTalkRead.ts |       await qc.invalidateQueries({ queryKey: kind === "order" ? MY_ORDER_TALKS_KEY : ["declutter", "handover-talks"] }); |       void qc;
+ * @mutate src/components/messages/ConversationListBody.tsx |           <OrderTalkFromLink /> |           {null}
+ * @mutate src/components/notificationPanel/notificationFeed.ts |     if (delta !== 0) setUnreadTotal((t) => (t === null ? t : Math.max(0, t + delta))); |     void delta;
+ * @mutate src/components/notificationPanel/notificationFeed.ts |     if (lastLoadFailed \|\| (lastLoadedAt > 0 && Date.now() - lastLoadedAt >= LIST_REUSE_MS)) void load(); |     if (lastLoadFailed) void load();
+ * @mutate src/components/notificationPanel/notificationFeed.ts |       recount = setTimeout(() => void load(), UPDATE_RECOUNT_MS); |       void 0;
+ * @mutate src/components/notificationPanel/notificationFeed.ts |       clearTimeout(recount);\n      recount = setTimeout(() => void load(), UPDATE_RECOUNT_MS); |       recount = setTimeout(() => void load(), UPDATE_RECOUNT_MS);
+ * @mutate src/lib/userRealtimeBus.ts |       dispatch("notifications:update"), |       () => {},
+ * @mutate src/components/notificationPreferences/constants.tsx | { key: "declutter_listings", emailKey: "email_declutter_listings", label: "Listings", | { key: "declutter_listings", emailKey: "email_declutter_listings", noEmailSwitch: NO_EMAIL, label: "Listings",
+ * @mutate supabase/functions/_shared/notificationTypes.ts |   info:              { prefCol: 'email_system_alerts',    category: 'system' }, |   info:              { prefCol: 'email_work_status',      category: 'work_status' },
+ * @mutate src/components/notificationPreferences/JobRemindersGroup.tsx |             {t("np.jr.colHead")} |             {null}
+ * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |                 placeholder={t("np.sms.phonePlaceholder")} |                 placeholder="(225) 555-0123"
+ * @mutate src/components/notificationPreferences/rowLayout.ts | export const NOTIF_ROW_DESC = "col-span-2 md:col-span-1 md:col-start-1 min-[360px]:pl-[38px]"; | export const NOTIF_ROW_DESC = "";
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider, focusManager, onlineManager } from "@tanstack/react-query";
+import { MemoryRouter, useSearchParams } from "react-router-dom";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "@/test/helpers/trackedFiles";
+import type { ReactNode } from "react";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+
+/* ---- shared mocks ---- */
+const rig = vi.hoisted(() => ({
+  unreadRows: [] as Record<string, unknown>[],
+  unreadCount: 0,
+  limitCalls: 0,
+  reminders: [] as Record<string, unknown>[],
+  handlers: new Map<string, (p: { new: Record<string, unknown> }) => void>(),
+  markGate: null as null | Promise<void>,
+  marks: [] as string[],
+}));
+
+vi.mock("@/integrations/supabase/client", () => {
+  const chain = (table: string) => {
+    const q: Record<string, unknown> = {};
+    for (const k of ["select", "eq", "neq", "or", "in", "order"]) q[k] = () => q;
+    q.limit = async () => {
+      rig.limitCalls += 1;
+      return { data: rig.unreadRows, error: null, count: rig.unreadCount };
+    };
+    q.then = (resolve: (v: unknown) => unknown) =>
+      resolve(table === "job_reminder_types" ? { data: rig.reminders, error: null } : { data: [], error: null, count: 0 });
+    return q;
+  };
+  return {
+    supabase: {
+      from: (t: string) => chain(t),
+      rpc: async () => ({ data: null, error: null }),
+      auth: { getUser: async () => ({ data: { user: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) },
+    },
+  };
+});
+vi.mock("@/lib/userRealtimeBus", () => ({
+  subscribeUserRealtime: (_u: string, topic: string, h: (p: { new: Record<string, unknown> }) => void) => {
+    rig.handlers.set(topic, h);
+    return () => { rig.handlers.delete(topic); };
+  },
+}));
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+vi.mock("@/lib/declutter/talkRead", () => ({
+  markTalkRead: async (kind: string, ref: string) => {
+    if (rig.markGate) await rig.markGate;
+    rig.marks.push(`${kind}:${ref}`);
+  },
+}));
+// ConversationList's harness (as in src/components/messages/declutterOrderTalkInbox.test.tsx).
+vi.mock("@/components/VirtualList", () => ({
+  VirtualList: <T,>({ items, getKey, renderItem }: {
+    items: T[]; getKey: (item: T, i: number) => string; renderItem: (item: T, i: number) => ReactNode;
+  }) => <div data-testid="inbox-rows">{items.map((it, i) => <div key={getKey(it, i)}>{renderItem(it, i)}</div>)}</div>,
+}));
+vi.mock("@/lib/pinnedConversations", async (io) => {
+  const actual = await io<typeof import("@/lib/pinnedConversations")>();
+  const none = new Set<string>();
+  return { ...actual, loadPins: async () => none, getPinnedSet: () => none };
+});
+vi.mock("@/lib/archivedConversations", async (io) =>
+  (await import("@/test/helpers/threadStoresOffline")).archivedConversationsOffline(io));
+vi.mock("@/lib/haptics", () => ({
+  hapticLight: vi.fn(), hapticError: vi.fn(), hapticSuccess: vi.fn(),
+  hapticMedium: vi.fn(), hapticSelection: vi.fn(), hapticWarning: vi.fn(), hapticHeavy: vi.fn(),
+}));
+vi.mock("@/components/sections/AppTopBar", () => ({
+  AppTopBar: ({ title, search }: { title?: string; search?: ReactNode }) => <header><h1>{title}</h1>{search}</header>,
+}));
+vi.mock("@/components/declutter/DeclutterOrderTalk", () => ({
+  OrderTalkFromLink: function Stub() {
+    const [p] = useSearchParams();
+    return p.get("order_talk") ? <div data-testid="order-talk-sheet">{p.get("order_talk")}</div> : null;
+  },
+}));
+
+import { useMarkTalkRead } from "@/components/declutter/useMarkTalkRead";
+import { MY_ORDER_TALKS_KEY, type OrderTalkListRow } from "@/lib/declutter/orderTalk";
+import { ConversationList } from "@/components/messages/ConversationList";
+import type { OrderTalkInbox } from "@/components/messages/DeclutterOrderTalkInbox";
+import { useNotificationFeed, __resetNotificationFeedLoad, LIST_REUSE_MS, bellSkips } from "@/components/notificationPanel/notificationFeed";
+import { getNotificationSnapshot, bellUnreadCount, __resetNotificationStore } from "@/components/notificationPanel/notificationStore";
+import { declutterRows, rows, defaultPrefs } from "@/components/notificationPreferences/constants";
+import { CategoryRow } from "@/components/notificationPreferences/CategoryRow";
+import { JobRemindersGroup } from "@/components/notificationPreferences/JobRemindersGroup";
+import { NOTIF_ROW_DESC } from "@/components/notificationPreferences/rowLayout";
+import { enNotifPrefs } from "@/lib/i18n/enNotifPrefs";
+import { esNotifPrefs } from "@/lib/i18n/esNotifPrefs";
+import { NOTIFICATION_TYPE_MAP } from "../../../supabase/functions/_shared/notificationTypes";
+
+const src = (p: string) => blankComments(readFileSync(p, "utf8"));
+const MIG = "supabase/migrations";
+/** The newest migration that writes the given SQL pattern. */
+const newestWith = (re: RegExp) =>
+  readdirSync(MIG).filter((f) => f.endsWith(".sql")).sort()
+    .map((f) => blankSqlComments(readFileSync(`${MIG}/${f}`, "utf8")))
+    .filter((sql) => re.test(sql)).pop() ?? "";
+
+afterEach(() => cleanup());
+
+describe("DEC-462: reading an order chat clears it in Messages", () => {
+  const wrap = (qc: QueryClient) => ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
+
+  it("DEC-462: once the read mark is in, the order chat list is re-read (not before)", async () => {
+    const qc = new QueryClient();
+    const spy = vi.spyOn(qc, "invalidateQueries");
+    let open!: () => void;
+    rig.markGate = new Promise<void>((r) => { open = r; });
+    renderHook(() => useMarkTalkRead("order", "order-1", 3), { wrapper: wrap(qc) });
+    await act(async () => { await Promise.resolve(); });
+    expect(spy).not.toHaveBeenCalled();
+    await act(async () => { open(); await rig.markGate; });
+    await waitFor(() => expect(spy).toHaveBeenCalledWith({ queryKey: MY_ORDER_TALKS_KEY }));
+    expect(rig.marks).toContain("order:order-1");
+    rig.markGate = null;
+  });
+
+  it("DEC-462: a handover chat re-reads the handover chat list", async () => {
+    const qc = new QueryClient();
+    const spy = vi.spyOn(qc, "invalidateQueries");
+    renderHook(() => useMarkTalkRead("handover", "h-1", 1), { wrapper: wrap(qc) });
+    await waitFor(() => expect(spy).toHaveBeenCalledWith({ queryKey: ["declutter", "handover-talks"] }));
+  });
+});
+
+describe("DEC-463: the order chat stays open when its row stops being unread", () => {
+  const A = "00000000-0000-4000-8000-0000000000a1";
+  const row: OrderTalkListRow = { order_id: A, side: "buyer", title: "Brass lamp", last_at: "2026-12-03T10:00:00Z", last_mine: false, open: true } as OrderTalkListRow;
+  const inbox = (rs: OrderTalkListRow[]): OrderTalkInbox => ({ rows: rs, pending: false, error: null, reload: vi.fn() });
+  const list = (orderTalks: OrderTalkInbox | null) => (
+    <ConversationList conversations={[]} loading={false} loadError={false} retryInbox={vi.fn()} userId="user-1"
+      loadConversations={vi.fn(async () => {})} openConvo={vi.fn()} setDeleteConvoConfirm={vi.fn()} onBatchArchive={vi.fn()}
+      orderTalks={orderTalks} />
+  );
+
+  it("DEC-463: on Unread, a reply that makes the last row read (no rows, then no order-chat list at all) keeps the sheet", async () => {
+    const { rerender } = render(<MemoryRouter initialEntries={[`/messages?section=unread&order_talk=${A}`]}>{list(inbox([row]))}</MemoryRouter>);
+    expect(await screen.findByTestId("order-talk-sheet")).toHaveTextContent(A);
+    // The refetch after Send: the row is read, so Unread has no order rows and the list shows its empty state.
+    rerender(<MemoryRouter initialEntries={[`/messages?section=unread&order_talk=${A}`]}>{list(inbox([]))}</MemoryRouter>);
+    expect(screen.getByTestId("order-talk-sheet")).toHaveTextContent(A);
+    // useMessageSections hands Unread no order-chat list once none is unread.
+    rerender(<MemoryRouter initialEntries={[`/messages?section=unread&order_talk=${A}`]}>{list(null)}</MemoryRouter>);
+    expect(screen.getByTestId("order-talk-sheet")).toHaveTextContent(A);
+  });
+});
+
+describe("DEC-459 / FTU-0495: the bell count follows the server", () => {
+  const U = "33333333-3333-3333-3333-333333333333";
+  const unread = { id: "n1", user_id: U, type: "declutter_sales", title: "Reserved: check out within 30 minutes", message: "", read: false, created_at: "2026-12-03T10:00:00Z", link: null };
+
+  beforeEach(() => {
+    __resetNotificationFeedLoad();
+    __resetNotificationStore();
+    rig.unreadRows = [unread];
+    rig.unreadCount = 1;
+    rig.limitCalls = 0;
+    vi.useFakeTimers();
+    focusManager.setFocused(true);
+    onlineManager.setOnline(true);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    focusManager.setFocused(undefined);
+  });
+
+  async function mount() {
+    const hook = renderHook(() => useNotificationFeed(U));
+    await act(async () => { await vi.advanceTimersByTimeAsync(900); });
+    expect(bellUnreadCount(getNotificationSnapshot())).toBe(1);
+    return hook;
+  }
+
+  it("DEC-459: a stored unread notice the server marks read lowers the bell (and so the app badge) at once", async () => {
+    const hook = await mount();
+    const onUpdate = rig.handlers.get("notifications:update");
+    expect(onUpdate, "the feed listens for notice updates").toBeTruthy();
+    act(() => onUpdate!({ new: { ...unread, read: true } }));
+    expect(bellUnreadCount(getNotificationSnapshot())).toBe(0);
+    expect(getNotificationSnapshot().notifications.find((n) => n.id === "n1")?.read).toBe(true);
+    // The same update again (or the bell's own mark arriving back) does not count twice.
+    act(() => onUpdate!({ new: { ...unread, read: true } }));
+    expect(bellUnreadCount(getNotificationSnapshot())).toBe(0);
+    hook.unmount();
+  });
+
+  it("DEC-459 review: a retired notice past the loaded page re-reads the count once (not ignored, not per event)", async () => {
+    // The server counts 2 unread; only n1 is in the loaded page. n9 (not loaded) is retired.
+    rig.unreadCount = 2;
+    const hook = renderHook(() => useNotificationFeed(U));
+    await act(async () => { await vi.advanceTimersByTimeAsync(900); });
+    expect(bellUnreadCount(getNotificationSnapshot())).toBe(2);
+    const before = rig.limitCalls;
+    rig.unreadCount = 1;
+    const onUpdate = rig.handlers.get("notifications:update")!;
+    act(() => {
+      onUpdate({ new: { ...unread, id: "n9", read: true } });
+      onUpdate({ new: { ...unread, id: "n10", read: true } });
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    expect(rig.limitCalls - before, "one re-read for the burst").toBe(1);
+    expect(bellUnreadCount(getNotificationSnapshot())).toBe(1);
+    // A chat-message notice (never on the bell) or an unread flip outside the page re-reads nothing.
+    act(() => {
+      onUpdate({ new: { ...unread, id: "m7", type: "message", title: "New message", read: true } });
+      onUpdate({ new: { ...unread, id: "n11", read: false } });
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    expect(rig.limitCalls - before).toBe(1);
+    hook.unmount();
+  });
+
+  it("DEC-459: coming back to the app after the reuse window re-reads the count (a deleted notice sends no event)", async () => {
+    const hook = await mount();
+    const before = rig.limitCalls;
+    rig.unreadRows = [];
+    rig.unreadCount = 0;
+    await act(async () => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(rig.limitCalls, "no re-read inside the window").toBe(before);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(LIST_REUSE_MS + 1);
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(rig.limitCalls).toBeGreaterThan(before);
+    expect(bellUnreadCount(getNotificationSnapshot())).toBe(0);
+    hook.unmount();
+  });
+
+  it("DEC-459: the shared realtime channel binds notice UPDATEs for this member only", () => {
+    const bus = src("src/lib/userRealtimeBus.ts");
+    expect(bus).toMatch(/const ownNotices = `user_id=eq\.\$\{userId\}`;/);
+    expect(bus).toMatch(/\{ event: "UPDATE", schema: "public", table: "notifications", filter: ownNotices \},\s*dispatch\("notifications:update"\)/);
+    expect(bus).not.toMatch(/event: "DELETE"/);
+  });
+
+  it("FTU-0495: a chat-message notice never reaches the bell's count (Messages counts it)", async () => {
+    const hook = await mount();
+    expect(bellSkips({ type: "message", title: "New message" })).toBe(true);
+    act(() => rig.handlers.get("notifications:insert")!({ new: { ...unread, id: "m1", type: "message", title: "New message" } }));
+    expect(bellUnreadCount(getNotificationSnapshot())).toBe(1);
+    expect(src("src/components/notificationPanel/notificationFeed.ts").match(/\.or\(BELL_ROWS_FILTER\)/g)?.length).toBe(2);
+    hook.unmount();
+  });
+});
+
+describe("DEC-470 / DEC-485 / FTU-0500 / FTU-0488: each switch says what it sends, and sends it", () => {
+  it("DEC-470: held, needs-a-change and came-down listing notices are emailed, and only those", () => {
+    const trg = newestWith(/CREATE TRIGGER trg_email_declutter_notice\s/);
+    expect(trg).toMatch(/OR \(NEW\.type = 'declutter_listings'\s+AND NEW\.title IN \('Your listing is waiting for a check', 'Your listing needs a change',\s+'Your listing came down', 'Your listing was taken down'\)\)\)/);
+    const listings = declutterRows.find((r) => r.key === "declutter_listings");
+    expect(listings?.noEmailSwitch, "Listings has a real Email switch").toBeUndefined();
+    expect(declutterRows.filter((r) => r.noEmailSwitch).length).toBe(0);
+    expect(declutterRows.length).toBeGreaterThan(4);
+  });
+
+  it("DEC-485 / FTU-0500: the Listings line names live, renew, down, checks, price tips, haul-away and free-item checks", () => {
+    const en = enNotifPrefs["np.d.declutter_listings"];
+    expect(declutterRows.find((r) => r.key === "declutter_listings")?.description).toBe(en);
+    for (const w of ["goes live", "renews", "comes down", "needs a check", "price tips", "haul-away", "still available?"]) expect(en).toContain(w);
+    const es = esNotifPrefs["np.d.declutter_listings"];
+    for (const w of ["se publica", "se renueva", "se retira", "revisión", "consejos de precio", "llevarse lo que no se vendió", "sigue disponible"]) expect(es).toContain(w);
+    // Review: haul-away is not "retiro" (it clashed with "se retira", comes down, in the same line).
+    expect(es).not.toMatch(/\bretiro\b/);
+  });
+
+  it("DEC-485 review: the Listings line says email covers only checks and take-downs (what the trigger emails)", () => {
+    expect(enNotifPrefs["np.d.declutter_listings"]).toMatch(/Emails only come when a listing needs a check or comes down\.$/);
+    expect(esNotifPrefs["np.d.declutter_listings"]).toMatch(/Solo le llega un correo cuando un anuncio necesita una revisión o se retira\.$/);
+  });
+
+  it("FTU-0488: info and success notices follow Account and safety alerts for push and email", () => {
+    expect(NOTIFICATION_TYPE_MAP.info).toEqual({ prefCol: "email_system_alerts", category: "system" });
+    expect(NOTIFICATION_TYPE_MAP.success).toEqual({ prefCol: "email_system_alerts", category: "system" });
+    const seed = newestWith(/INSERT INTO public\.notification_type_pref_map[\s\S]*\('info',/);
+    expect(seed).toMatch(/\('info',\s+'system_alerts'/);
+    expect(seed).toMatch(/\('success',\s+'system_alerts'/);
+  });
+
+  it("FTU-0488: the rows say which switch covers card holds and support replies", () => {
+    const d = (k: string) => rows.find((r) => r.key === k)?.description ?? "";
+    expect(d("payments")).toBe("Job receipts and refunds.");
+    expect(d("financial_alerts")).toMatch(/hold and charge on your card/);
+    expect(d("system_alerts")).toMatch(/replies from our support team/);
+    expect(esNotifPrefs["np.d.system_alerts"]).toMatch(/respuestas de nuestro equipo de ayuda/);
+    for (const k of ["payments", "financial_alerts", "system_alerts"]) expect(enNotifPrefs[`np.d.${k}` as keyof typeof enNotifPrefs]).toBe(d(k));
+  });
+});
+
+describe("V-359 / V-360 / V-364: Notification settings layout", () => {
+  it("V-359: Job reminders switches sit on the right edge under their own head; Always on is a pill with a lock", async () => {
+    rig.reminders = [
+      { kind: "starting_soon", label: "Starting soon", description: "About 30 minutes before a job starts.", always_on: false, pref_column: "remind_starting_soon", sort_order: 1 },
+      { kind: "approve", label: "Approve the work", description: "When a job needs your OK.", always_on: true, pref_column: null, sort_order: 2 },
+    ];
+    render(<JobRemindersGroup prefs={defaultPrefs} loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
+    await screen.findByText("Starting soon");
+    const head = document.querySelector("[data-reminder-column-head]");
+    expect(head?.textContent).toBe("App + email + text");
+    expect(esNotifPrefs["np.jr.colHead"]).toBe("App + correo + texto");
+    const cells = [...document.querySelectorAll<HTMLElement>("[data-reminder-switch-cell]")];
+    expect(cells.length).toBe(2);
+    for (const c of cells) expect(c.className).toMatch(/(^| )justify-end( |$)/);
+    const pill = document.querySelector("[data-always-on-pill]");
+    expect(pill?.textContent).toBe("Always on");
+    expect(pill?.className).toMatch(/rounded-full/);
+    expect(pill?.querySelector("svg")).not.toBeNull();
+  });
+
+  it("V-360: the phone box asks for their number in light grey; the sample sits under it", () => {
+    const card = src("src/components/notificationPreferences/SmsAlertsCard.tsx");
+    expect(card).not.toMatch(/placeholder="\(225\) 555-0123"/);
+    expect(card).toMatch(/placeholder=\{t\("np\.sms\.phonePlaceholder"\)\}\s+className="placeholder:text-muted-foreground\/60"/);
+    expect(card).toMatch(/data-sms-phone-example=""[^>]*>\s*\{t\("np\.sms\.phoneExample"\)\}/);
+    expect(enNotifPrefs["np.sms.phonePlaceholder"]).toBe("Your mobile number");
+    expect(enNotifPrefs["np.sms.phoneExample"]).toBe("Example: (225) 555-0123");
+    expect(esNotifPrefs["np.sms.phonePlaceholder"]).toBe("Su número de celular");
+    expect(esNotifPrefs["np.sms.phoneExample"]).toBe("Ejemplo: (225) 555-0123");
+  });
+
+  it("V-364: a row's description sits outside the title column, full width under the switches on a phone", () => {
+    const item = rows.find((r) => r.key === "financial_alerts")!;
+    render(<CategoryRow item={item} prefs={defaultPrefs} emailMasterEnabled emailShownOn saving={false} loaded savingKey={null} locked={false} onToggle={() => {}} />);
+    const row = document.querySelector<HTMLElement>('[data-notif-row="financial_alerts"]')!;
+    expect(row.className).toMatch(/(^| )grid( |$)/);
+    const desc = row.querySelector<HTMLElement>("[data-notif-row-desc]")!;
+    expect(desc.parentElement).toBe(row);
+    expect(desc.className).toContain("col-span-2");
+    expect(desc.className).toContain("md:col-span-1");
+    expect(NOTIF_ROW_DESC).toMatch(/col-span-2/);
+    // Every switch row on the screen shares the layout.
+    for (const f of ["JobRemindersGroup", "QuoteRemindersRow", "MessagePreviewRow", "CategoryRow"]) {
+      expect(src(`src/components/notificationPreferences/${f}.tsx`), f).toMatch(/\$\{NOTIF_ROW_DESC\}/);
+    }
+  });
+});

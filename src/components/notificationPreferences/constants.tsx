@@ -160,7 +160,7 @@ export const declutterRows: Row[] = [
   { key: "declutter_pickups", emailKey: "email_declutter_pickups", label: "Pickups", description: "Pickup and delivery times, reminders and updates.", icon: <CalendarClock className="w-3.5 h-3.5" /> },
   { key: "declutter_refunds", emailKey: "email_declutter_refunds", label: "Refunds", description: "Refund requests, reported problems and strikes (warnings for breaking the rules). Refund receipts are always emailed.", icon: <Undo2 className="w-3.5 h-3.5" /> },
   { key: "declutter_price_drops", emailKey: "email_declutter_price_drops", label: "Price drops", description: "An item you watch got cheaper or free.", icon: <TrendingDown className="w-3.5 h-3.5" /> },
-  { key: "declutter_wanted", emailKey: "email_declutter_wanted", label: "Wanted matches", description: "Your Wanted posts and saved Declutter searches.", icon: <Search className="w-3.5 h-3.5" /> },
+  { key: "declutter_wanted", emailKey: "email_declutter_wanted", label: "Wanted and saved searches", description: "Your Wanted posts and saved Declutter searches.", icon: <Search className="w-3.5 h-3.5" /> },
 ];
 
 // ── The "Member activity" group, admins only (owner 11-12, 20261112061000) ──

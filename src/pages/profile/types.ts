@@ -64,7 +64,8 @@ export const TAB_TITLES: Record<Exclude<Tab, "landing">, string> = {
   // should not be a stand alone tab").
   work_record: "Work record",
   home_history: "Home history",
-  str_settings: "Host automation",
+  // Fix queue 1203 V-410: says who it is for ("Host automation" was jargon).
+  str_settings: "Airbnb & VRBO cleanings",
   auto_tip: "After a job",
   // ONE ANSWER IN BOTH PLACES, and it is computed, not typed.
   //

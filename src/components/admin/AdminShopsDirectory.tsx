@@ -137,10 +137,10 @@ export default function AdminShopsDirectory({ onRecord }: { onRecord: (orderId: 
           <Button type="submit" size="sm" className="btn-grad-primary">Search</Button>
           {search && <Button type="button" size="sm" variant="outline" onClick={() => { setDraft(""); setSearch(""); }}>Clear</Button>}
         </form>
-        <div className="flex items-center gap-2">
+        <label htmlFor={hiddenId} className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium">
           <Checkbox id={hiddenId} checked={hiddenOnly} onCheckedChange={(v) => setHiddenOnly(v === true)} />
-          <Label htmlFor={hiddenId}>Hidden shops only</Label>
-        </div>
+          Hidden shops only
+        </label>
         {body}
       </div>
     </AdminCard>

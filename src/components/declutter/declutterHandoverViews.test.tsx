@@ -168,6 +168,7 @@ import { MemoryRouter } from "react-router-dom";
 import { PaidOrdersSection } from "./DeclutterHandoverViews";
 import { pickupDays } from "@/lib/declutter/pickupSlots";
 import { orderWhen } from "@/lib/declutter/timeLeft";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 /** Q2634 (owner 11-02): the seller's payout rule sits under the money note's "Details"; opens it and returns its words. */
 async function openPayoutRule(): Promise<string> {
@@ -258,7 +259,7 @@ describe("Q2425: a safe-spot meetup order", () => {
   });
 
   // Audit 1028 D1-13: before a time is booked, only the buyer is told to book one; the seller waits to be told.
-  // @mutate src/components/declutter/DeclutterMeetup.tsx | : side === "buyer" ? "Book a time to meet first." : "The buyer books the time; we'll tell you."} | : "Book a time to meet first."}
+  // @mutate src/components/declutter/DeclutterMeetup.tsx | : side === "buyer" ? t("dmt.bookFirst") : t("dmt.buyerBooks")} | : t("dmt.bookFirst")}
   it("no time booked yet: the buyer is told to book one, the seller that the buyer books it (D1-13)", async () => {
     state.bookings = [];
     const { unmount } = show([line({ handover: "meetup", my_side: "seller" })]);
@@ -417,7 +418,7 @@ describe("Declutter slice 4: paid-order cards", () => {
 
   // A3-78 (audit 11-01): a handed-over sale whose refund request waits on the seller says so in its next-step line,
   // with the deadline, instead of "Handed over."
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |         : side === "seller" && refundAwaitsSeller(refund.data) ? sellerRefundStep(refund.data!) : doneWhen} /> |         : doneWhen} />
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |         : side === "seller" && refundAwaitsSeller(refund.data) ? sellerRefundStep(refund.data!) : nextLine} /> |         : nextLine} />
   it("A3-78: the seller's handed-over card says 'Next: answer the refund request · by …'", async () => {
     state.features = ["declutter_refund_requests"];
     state.handover = { status: "handed_over", side: "seller", confirmed_at: "2026-10-31T15:00:00Z" };
@@ -474,9 +475,8 @@ describe("Declutter slice 4: paid-order cards", () => {
     expect(buyerTips.textContent).toMatch(/Bring someone with you\./);
     v.unmount();
     // Porch, booked for tomorrow: "Put it out tomorrow" is said once (the status line), not again under it.
-    const today = new Date();
-    const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const tomorrow = key(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
+    // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
+    const tomorrow = jobLocalDateISO(1);
     state.porchDays = [tomorrow];
     state.bookings = [{ ...slot(-60 * 24), pickup_day: tomorrow }];
     state.handover = { side: "seller" };
@@ -536,10 +536,10 @@ describe("Declutter slice 4: paid-order cards", () => {
     // LEAD-DOOR-PAYLINE: said once, in the money note, with the owner's 10-30 rule; never "24 hours after you tap Picked up".
     // Q2634 (owner 11-02): one line; the rule, word for word, under Details.
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | {ruleOpen && <span className="mt-1 block" data-payout-rule=""> | {true && <span className="mt-1 block" data-payout-rule="">
-    // @mutate src/lib/i18n/enDeclSell.ts | "dsl.youGetAfter": "You get {amount}{parts} after the handover.", | "dsl.youGetAfter": "You get {amount}{parts}. Paid after you tap Picked up.",
+    // @mutate src/lib/i18n/enDeclSell.ts | "dsl.youGetAfter": "You get {amount}{parts} 24 hours after the handover, if the buyer reports no problem.", | "dsl.youGetAfter": "You get {amount}{parts}. Paid after you tap Picked up.",
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | onClick={() => setRuleOpen((o) => !o)}> | onClick={() => undefined}>
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | <InlineTextButton className="font-semibold underline underline-offset-2" aria-expanded={ruleOpen} | <InlineTextButton aria-expanded={ruleOpen}
-    expect((await screen.findByText(/^You get/)).textContent).toBe("You get $40 after the handover. Details");
+    expect((await screen.findByText(/^You get/)).textContent).toBe("You get $40 24 hours after the handover, if the buyer reports no problem. Details");
     // It reads as a control: underlined, as the other in-line text links on Declutter cards ("How it works").
     expect(document.querySelector("[data-payout-details]")!.className).toMatch(/\bunderline\b/);
     expect(await openPayoutRule()).toBe('You\'re paid 24 hours after the buyer taps "I got it", unless they ask for a refund. If you tap "Picked up" and the buyer says nothing, you\'re paid about 48 hours later. Tap "Picked up" after the handover so you get paid.');
@@ -590,8 +590,8 @@ describe("Declutter slice 4: paid-order cards", () => {
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const payWords = !free && !held; |   const payWords = !free;
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} held={!!problem} /> | who={who} held={false} />
   it("LEAD-PORCH-SR: with a problem open, the porch photo's label and hint promise no pay, on either side", async () => {
-    const today = new Date();
-    const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
+    const day = jobLocalDateISO();
     state.porchDays = [day];
     state.bookings = [{ ...slot(-60), pickup_day: day }];
     state.handover = { side: "seller" };
@@ -893,7 +893,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     // Deep audit #31: one payout rule, the live one, never "when the buyer marks it". LEAD-DOOR-PAYLINE: the porch rule.
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | {sellerPayoutRule(kind)} | You're paid when the buyer marks it picked up.
     // VERIFY 11-20: a paid card mounts once its booking is in, so its own money read starts then (wait for it).
-    expect((await screen.findByText(/You get/)).textContent).toBe("You get $40 after the handover. Details");
+    expect((await screen.findByText(/You get/)).textContent).toBe("You get $40 24 hours after the handover, if the buyer reports no problem. Details");
     expect(await openPayoutRule()).toBe('You\'re paid 24 hours after the buyer taps "I got it" or takes their pickup photo, unless they ask for a refund. If the buyer says nothing, you\'re paid about 48 hours after the later of the pickup time and your porch photo. With no porch photo, the money stays held until the buyer confirms.');
   });
 
@@ -904,9 +904,8 @@ describe("Declutter slice 4: paid-order cards", () => {
   // @mutate src/components/declutter/DeclutterPorchDay.tsx |   const putOut = side === "seller" && !!out.data?.set_out_at; |   const putOut = false;
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const notYet = seller && !posted && !!photoDay && !porchDayIsNow(photoDay); |   const notYet = false;
   it("the seller's porch card: the day before it's due, then the photo, then no more asking (D1-5)", async () => {
-    const today = new Date();
-    const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const tomorrow = key(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
+    // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
+    const tomorrow = jobLocalDateISO(1);
     state.porchDays = [tomorrow];
     const seller = () => show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
     // 1. Booked for tomorrow: a line with the day, no photo button yet.
@@ -917,7 +916,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     expect(screen.queryByRole("button", { name: "Take the porch photo" })).toBeNull();
     v.unmount();
     // 2. On the day, not out yet: the photo is asked for.
-    state.bookings = [{ ...slot(-60), pickup_day: key(today) }];
+    state.bookings = [{ ...slot(-60), pickup_day: jobLocalDateISO() }];
     v = seller();
     expect(await screen.findByRole("button", { name: "Take the porch photo" })).toBeInTheDocument();
     expect(screen.getByText(/You need it before you can be paid automatically/)).toBeInTheDocument();
@@ -943,8 +942,8 @@ describe("Declutter slice 4: paid-order cards", () => {
   // @mutate src/components/declutter/DeclutterPorchDay.tsx |   return booking.slot_start ? louisianaDayKey(new Date(booking.slot_start)) : null; |   return null;
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | photoDay: handover === "porch" ? porchPhotoDay({ pickup_day: day, slot_start: slot }) : null | photoDay: null
   it("Q2626: a porch time booked for tomorrow: the day, and no photo button until then", async () => {
-    const now = new Date();
-    const at = (days: number, h: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, h, 11);
+    // h:11 (CST, UTC-6; an hour later in CDT, the same day) on Louisiana's day `days` from today.
+    const at = (days: number, h: number) => { const [y, m, d] = jobLocalDateISO(days).split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, h + 6, 11)); };
     const timed = (start: Date) => ({ order_id: "o1", slot_start: start.toISOString(), slot_end: new Date(start.getTime() + 60 * 60_000).toISOString(), porch_mode: null, porch_until: null });
     state.handover = { side: "seller" };
     state.bookings = [timed(at(1, 6))];
@@ -1054,10 +1053,9 @@ describe("Declutter slice 4: paid-order cards", () => {
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | {order.side === "seller" && !booking.pickup_day && <PorchOutTime | {order.side === "seller" && <PorchOutTime
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} | slotStart={booking.slot_start}
   it("owner 10-28 / 10-31: a new porch pickup books a time; a day already booked: told not to go until it's out, then 'Pick it up today'", async () => {
-    const today = new Date();
-    const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const tomorrow = key(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
-    const later = key(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3));
+    // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
+    const tomorrow = jobLocalDateISO(1);
+    const later = jobLocalDateISO(3);
     state.porchDays = [tomorrow, later];
     // 1. Not booked (LEAD-PLACE-TIMES): the buyer picks a time inside the place's hours, never a bare day.
     const first = show([line({ handover: "porch", porch_ok: true })]);
@@ -1068,7 +1066,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     first.unmount();
 
     // 2. Booked, not out yet: don't go; no "They didn't show" while the day is not over.
-    state.bookings = [{ ...slot(-60), pickup_day: key(today) }];
+    state.bookings = [{ ...slot(-60), pickup_day: jobLocalDateISO() }];
     const second = show([line({ handover: "porch", porch_ok: true })]);
     expect(await screen.findByText("Not out yet. We'll tell you when it's on the porch. Don't go before then.")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Step 2 of 4: Time booked" })).toBeInTheDocument();
@@ -1090,7 +1088,7 @@ describe("Declutter slice 4: paid-order cards", () => {
 
     // 3. The porch photo is in on the pickup day: pick it up today.
     state.handover = { set_out_at: new Date().toISOString(), set_out_photo_path: "s1/declutter/handover/o1/out.jpg" };
-    state.bookings = [{ ...slot(-60), pickup_day: key(today) }];
+    state.bookings = [{ ...slot(-60), pickup_day: jobLocalDateISO() }];
     const third = show([line({ handover: "porch", porch_ok: true })]);
     expect(await screen.findByText("Next: pick it up today")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Step 3 of 4: On the porch" })).toBeInTheDocument();
@@ -1110,7 +1108,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
     expect(await screen.findByText("Next: put it out tomorrow and post the porch photo")).toBeInTheDocument();
     // A1-C3: the seller is never told "once the seller posts the porch photo".
-    // @mutate src/components/declutter/DeclutterPorchDay.tsx | {side === "seller" ? "The buyer can come any time that day once you post the porch photo." : | {false ? "" :
+    // @mutate src/components/declutter/DeclutterPorchDay.tsx | {side === "seller" ? t("dpk.sellerDay") : | {false ? "" :
     expect((await screen.findByText(/Pickup day:/)).textContent).toMatch(/The buyer can come any time that day once you post the porch photo\./);
     expect(document.body.textContent).not.toMatch(/once the seller posts/);
     expect(screen.queryByRole("button", { name: "Out all day" })).toBeNull();
@@ -1433,11 +1431,13 @@ describe("#2: the buyer books from the seller's pickup times", () => {
 // @mutate src/components/declutter/DeclutterPorchDay.tsx |   return !!from && now >= new Date(from).getTime() + 15 * 60_000; |   return !!from && now >= new Date(from).getTime();
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? <ProblemForm | noTimes={false ? <ProblemForm
 describe("D2-9: no Report a problem while the order waits for pickup", () => {
-  const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  // Louisiana's days: a porch day, and the porch seller's slot day, end at Louisiana's midnight as the server ends them
+  // (noShowFrom, FTU-0832), whatever the device's zone.
+  const key = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
   const now = new Date();
-  const today = key(now);
-  const yesterday = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
-  const tomorrow = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  const today = jobLocalDateISO(0, now);
+  const yesterday = jobLocalDateISO(-1, now);
+  const tomorrow = jobLocalDateISO(1, now);
   beforeEach(() => {
     state.calls = [];
     state.payouts = [];
@@ -1448,7 +1448,7 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
 
   it("each pickup kind and side: hidden before booking and during the booked time, shown once it is over", async () => {
     // Q2627: the porch SELLER's moment is the end of the porch window (no "out until": the end of the slot's day).
-    // A slot that began on the device's previous day has its porch window over at midnight, so within 16 minutes after
+    // A slot that began on Louisiana's previous day has its porch window over at midnight, so within 16 minutes after
     // midnight even the "5 min in" slot is over for the porch seller (CI, UTC, 00:03Z on 2026-11-08). Read "today" now,
     // not when the file loaded, and give both slots the same day test.
     const todayNow = key(new Date());
@@ -1520,7 +1520,7 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
   // LEAD-PLACE-TIMES: a new porch order books a TIME, so "none left" is the time picker's "No pickup times are open"
   // (the place has no hours before the deadline); the buyer, who cannot book, can still report it there.
   // @mutate src/components/declutter/DeclutterBookingPanel.tsx | noTimes={booked ? null : noTimes} | noTimes={null}
-  // @mutate src/components/declutter/DeclutterPickupWindows.tsx | : "No pickup times are open before the pickup deadline. Message the seller to agree a time."}</p>{noTimes}</div>; | : "No pickup times are open before the pickup deadline. Message the seller to agree a time."}</p></div>;
+  // @mutate src/components/declutter/DeclutterPickupWindows.tsx | : t("dpk.w.none")}</p>{noTimes}</div>; | : t("dpk.w.none")}</p></div>;
   it("no pickup times left at the place: the porch buyer, who cannot book, can still report it", async () => {
     state.windows = { windows: [], latestPickupAt: new Date(Date.now() + 60_000).toISOString() };
     state.bookings = [];
@@ -1871,7 +1871,7 @@ describe("DC-16: one sale card on the seller's side, every handover kind", () =>
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    await waitFor(() => expect(document.querySelector("[data-money-note]")?.textContent).toMatch(/^You get \$[\d.]+.* after the handover\. Details$/));
+    await waitFor(() => expect(document.querySelector("[data-money-note]")?.textContent).toMatch(/^You get \$[\d.]+.* 24 hours after the handover, if the buyer reports no problem\. Details$/));
     expect(await openPayoutRule()).toMatch(/^You're paid 24 hours after the buyer taps "I got it"/);
     return steps;
   };
@@ -1918,7 +1918,7 @@ describe("DC-16: one sale card on the seller's side, every handover kind", () =>
     state.sd = { order_id: "o1", side: "seller", order_status: "paid", status: "booked", slot_start: "2026-10-31T14:00:00Z", slot_end: "2026-10-31T15:00:00Z", delivered_at: null, delivery_cents: 1000 };
     show([line({ handover: "seller_delivery", my_side: "seller", price_cents: 4500, delivery_cents: 1000 })]);
     const note = await screen.findByText(/^You get/);
-    expect(note.textContent).toMatch(/^You get \$55 \(\$45 \+ \$10 delivery\) after the handover\./);
+    expect(note.textContent).toMatch(/^You get \$55 \(\$45 \+ \$10 delivery\) 24 hours after the handover, if the buyer reports no problem\./);
     expect(await openPayoutRule()).toMatch(/^You're paid 24 hours after the buyer taps "I got it"/);
   });
 
@@ -1929,7 +1929,7 @@ describe("DC-16: one sale card on the seller's side, every handover kind", () =>
     state.sd = { order_id: "o1", side: "seller", order_status: "paid", status: "booked", slot_start: "2026-10-31T14:00:00Z", slot_end: "2026-10-31T15:00:00Z", delivered_at: null, delivery_cents: 1000 };
     show([line({ handover: "seller_delivery", my_side: "seller", price_cents: 4500, delivery_cents: 1000 })]);
     const note = await screen.findByText(/^You get/);
-    expect(note.textContent).toMatch(/^You get \$55 \(\$45 \+ \$10 delivery\) after the handover\./);
+    expect(note.textContent).toMatch(/^You get \$55 \(\$45 \+ \$10 delivery\) 24 hours after the handover, if the buyer reports no problem\./);
     expect(note.textContent).not.toMatch(/fee/i);
   });
 
@@ -2256,9 +2256,8 @@ describe("F407 / #46: the paid orders list is the tab's width, its cards a readi
 // Audit 11-20 night Low 6: the card's own words (title, porch photo, timing, the "I got it" rule) were English only.
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | <h2 className="text-base font-semibold">{t("dho.paidTitle")}</h2> | <h2 className="text-base font-semibold">Paid: pickup and handover</h2>
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | (posted ? t("dho.retake") : t("dho.takePorch")) | (posted ? "Retake the porch photo" : "Take the porch photo")
-// @mutate src/components/declutter/DeclutterPorchHandover.tsx | w === "Tomorrow" ? t("dho.tomorrow") | w === "Tomorrow" ? "tomorrow"
+// @mutate src/components/declutter/DeclutterPorchHandover.tsx | near === "tomorrow" ? t("dho.tomorrow") | near === "tomorrow" ? "tomorrow"
 describe("Low 6: the paid-order card in Spanish", () => {
-  const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   beforeEach(async () => {
     const lang = await import("@/lib/i18n/language");
     lang.__resetLangForTests();
@@ -2269,8 +2268,8 @@ describe("Low 6: the paid-order card in Spanish", () => {
   afterEach(async () => { (await import("@/lib/i18n/language")).__resetLangForTests(); state.handover = null; state.porchDays = []; });
 
   it("the seller's porch card: title, the day line, the photo button and its hint", async () => {
-    const today = new Date();
-    const tomorrow = key(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
+    // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
+    const tomorrow = jobLocalDateISO(1);
     state.porchDays = [tomorrow];
     state.bookings = [{ ...slot(-60 * 24), pickup_day: tomorrow }];
     const seller = () => show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
@@ -2279,7 +2278,7 @@ describe("Low 6: the paid-order card in Spanish", () => {
     expect(screen.getByRole("heading", { name: "Pagado: recogida y entrega" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Vendidos y pagados" })).toBeInTheDocument();
     v.unmount();
-    state.bookings = [{ ...slot(-60), pickup_day: key(today) }];
+    state.bookings = [{ ...slot(-60), pickup_day: jobLocalDateISO() }];
     seller();
     expect(await screen.findByRole("button", { name: "Tomar la foto del porche" })).toBeInTheDocument();
     expect(screen.getByText(/La necesita para que le paguemos automáticamente/)).toBeInTheDocument();

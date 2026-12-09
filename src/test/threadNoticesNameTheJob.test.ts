@@ -6,8 +6,8 @@
  * Reads the EFFECTIVE definitions (newest CREATE, any dollar tag, comments blanked). Behaviour (real Postgres):
  * src/test/pglite/threadNoticesNameTheJob.pglite.mjs (9 PASS; 5 FAIL with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261111194802_thread_notices_name_the_job.sql |       preview := preview \|\| ': "' \|\| v_job_title \|\| '"'; |       preview := preview;
- * @mutate supabase/migrations/20261111194802_thread_notices_name_the_job.sql |   IF COALESCE(NEW.is_system, false) AND NEW.job_id IS NOT NULL THEN | IF false THEN
+ * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |       preview := preview \|\| ': "' \|\| v_job_title \|\| '"'; |       preview := preview;
+ * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |   IF COALESCE(NEW.is_system, false) AND NEW.job_id IS NOT NULL THEN | IF false THEN
  * @mutate supabase/migrations/20261206162525_block_stops_message_reminders.sql |         \|\| COALESCE(' about "' \|\| v_job_title \|\| '"', '') \|\| '. Next: open the message and reply.', |         \|\| '. Next: open the message and reply.',
  */
 import { describe, expect, it } from "vitest";

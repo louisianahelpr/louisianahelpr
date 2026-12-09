@@ -198,11 +198,17 @@ describe("holiday audit 1121: gift lists Mediums", () => {
     );
     await waitFor(() => expect(document.querySelector("[data-savefor-ready]")).not.toBeNull());
     fireEvent.click(view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!);
+    // Q4-13 (FTU-0906): the heart saved it; the note's "Save for someone else" opens the sheet with Me ticked. A tap on
+    // Me takes it off, and the next tap saves it again from inside the sheet.
+    fireEvent.click(document.body.querySelector<HTMLButtonElement>("[data-gift-hint-save-for]")!);
     const me = await waitFor(() => {
       const b = document.querySelector<HTMLButtonElement>("[data-savefor-picker] [data-savefor-me]");
       expect(b).not.toBeNull();
       return b!;
     });
+    expect(me.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(me);
+    expect(giftListNow().picks.map((p) => p.href)).not.toContain(her[0].href);
     fireEvent.click(me);
     // Saved to My Wish List (the row says so) ...
     expect(giftListNow().picks.map((p) => p.href)).toContain(her[0].href);

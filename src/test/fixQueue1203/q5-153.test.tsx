@@ -53,7 +53,9 @@ describe("Q5-153", () => {
     expect(dot).toContain('aria-hidden="true"');
     expect(dot).not.toContain('role="status"');
     expect(panel).toContain('{!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}');
-    expect(panel.indexOf('<span className="sr-only">{t("notif.unreadDot")}')).toBeLessThan(panel.indexOf("{say(n.title)}"));
+    // V-282 (Q3-46): the title renders through sayTitle(n); the sr-only span must still come first.
+    expect(panel.indexOf("{sayTitle(n)}")).toBeGreaterThan(-1);
+    expect(panel.indexOf('<span className="sr-only">{t("notif.unreadDot")}')).toBeLessThan(panel.indexOf("{sayTitle(n)}"));
   });
 
   it("FTU-0507: marketing rows sit under News; poster rows sit inside the Jobs group", () => {

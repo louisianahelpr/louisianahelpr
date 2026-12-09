@@ -10,6 +10,7 @@ import { JOB_CATEGORIES } from "@/lib/jobCategories";
 import { CATEGORIES } from "@/lib/declutter/categoryIcons";
 import { getRecentSearches } from "@/lib/searchHistory";
 import { SEARCH_PARAM } from "@/components/landing/heroSearch";
+import { helprsHrefFor } from "./useHelprHits";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
 import "@/lib/i18n/enSearch";
@@ -61,9 +62,16 @@ export function SearchStart({ userId, declutterOn, signedIn = true }: { userId: 
         report(err, { tags: { source: "SearchStart.markSeen" } });
       });
   };
-  const groups: { key: string; title: string; chips: { key: string; label: string; to: string }[] }[] = [
-    { key: "jobs", title: t("nav.jobs"), chips: JOB_CATEGORIES.slice(0, START_CHIPS_PER_SECTION).map((c) => ({ key: `jobs-${c.value}`, label: wordInLang(`jc.${c.value}`, c.label), to: jobsCategoryHref(c.value, signedIn) })) },
-    ...(declutterOn ? [{ key: "declutter", title: t("nav.declutter"), chips: CATEGORIES.slice(0, START_CHIPS_PER_SECTION).map((c) => ({ key: `declutter-${c.key}`, label: t(`decl.cat.${c.key}` as MsgKey), to: `/declutter?cat=${c.key}` })) }] : []),
+  const groups: { key: string; title: string; chips: { key: string; label: string; to: string; aria?: string }[] }[] = [
+    // V-088 / FTU-0193 (fix queue 12-03): "Jobs" did not say whether these were jobs to do or help to hire, and
+    // "Declutter" did not say it is used items for sale. Each row says what its chips open, and a third row hires.
+    { key: "jobs", title: t("srch.startJobs"), chips: JOB_CATEGORIES.slice(0, START_CHIPS_PER_SECTION).map((c) => ({ key: `jobs-${c.value}`, label: wordInLang(`jc.${c.value}`, c.label), to: jobsCategoryHref(c.value, signedIn) })) },
+    ...(declutterOn ? [{ key: "declutter", title: t("srch.startDeclutter"), chips: CATEGORIES.slice(0, START_CHIPS_PER_SECTION).map((c) => ({ key: `declutter-${c.key}`, label: t(`decl.cat.${c.key}` as MsgKey), to: `/declutter?cat=${c.key}` })) }] : []),
+    { key: "hire", title: t("srch.startHire"), chips: JOB_CATEGORIES.slice(0, START_CHIPS_PER_SECTION).map(({ value, label }) => {
+      const word = wordInLang(`jc.${value}`, label);
+      // Its own name for a screen reader, so it is never a second "Cleaning" beside the Jobs row's.
+      return { key: `hire-${value}`, label: word, to: helprsHrefFor(value), aria: t("srch.hireChipAria", { skill: word.toLowerCase() }) };
+    }) },
   ];
   // Read once per visit: the list only changes when a search is run, which leaves this screen.
   const [recent] = useState(getRecentSearches);
@@ -120,6 +128,7 @@ export function SearchStart({ userId, declutterOn, signedIn = true }: { userId: 
                 <Link
                   key={c.key}
                   to={c.to}
+                  aria-label={c.aria}
                   className="inline-flex items-center rounded-full px-4 min-h-11 border border-border font-sans font-semibold text-ds-13 ctl-tint"
                   style={{ background: "hsl(var(--card))", color: "hsl(var(--ink-deep))" }}
                 >

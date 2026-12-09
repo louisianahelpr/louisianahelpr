@@ -42,6 +42,8 @@ export const enNotifications = {
   "notif.jobsPosted": "{n} new jobs posted",
   "notif.jobsPostedBody": "Tap to browse jobs near you.",
   "notif.fold.showAllJobs": "Show all {n}",
+  "notif.choosePickup": "Choose pickup time",
+  "notif.setUpPayouts": "Set up payouts",
 } as const;
 
 addEnglish(enNotifications);

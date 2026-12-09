@@ -324,10 +324,10 @@ describe("stripe-webhook: Declutter order paid", () => {
     expect(sold.subject).toBe('You sold "Lamp <b>"');
     const r = renderedEmail('You sold "Lamp <b>"');
     expect(r?.type.name).toBe("NotificationEmail");
-    expect(r?.props.message).toMatch(/^You sold "Lamp <b>" for \$30\.00\. The buyer has paid\..*you get paid after the handover\./);
+    expect(r?.props.message).toMatch(/^You sold "Lamp <b>" for \$30\.00\. The buyer has paid\..*You're paid 24 hours after the handover if the buyer reports no problem\./);
     expect(r?.props.userName).toBe("Sam");
-    expect(r?.props.actionUrl).toMatch(/\/declutter\?tab=selling$/);
-    expect(r?.props.actionLabel).toBe("Open Selling");
+    expect(r?.props.actionUrl).toMatch(/\/declutter\?tab=selling&order=0000000a-0000-4000-8000-0000000000aa$/);
+    expect(r?.props.actionLabel).toBe("See the sale");
     expect(r?.props.prefsUrl).toMatch(/\/profile\?tab=notifications$/);
     // Both parts are the render's (the mock's), never a hand-built raw paragraph.
     expect(sold.html).toBe("<p>mock</p>");
@@ -338,15 +338,15 @@ describe("stripe-webhook: Declutter order paid", () => {
   // F260q (owner 11-11 "Spanish everything"): a seller who picked Spanish (profiles.language 'es') reads "You sold" in
   // Spanish, button and the email's own words too; the amounts are the same figures.
   // @mutate supabase/functions/_shared/declutterSellerEmail.ts | !langErr && (langRow as { language?: string \| null } \| null)?.language === "es" ? "es" : "en"; | "en" as "en" \| "es";
-  // @mutate supabase/functions/_shared/declutterSellerEmail.ts | : "/declutter?tab=selling", actionLabel, fullName, lang, | : "/declutter?tab=selling", actionLabel, fullName,
+  // @mutate supabase/functions/_shared/declutterSellerEmail.ts | title: subject, message: body, path, actionLabel, fullName, lang, | title: subject, message: body, path, actionLabel, fullName,
   it("F260q: a Spanish seller's \"You sold\" email is in Spanish, with the same amounts", async () => {
     scenario.rpc.declutter_order_items_named = '"Lamp"';
     await deliver({ result: "paid" }, { orderRow: { buyer_id: BUYER, seller_id: SELLER, items_cents: 4500, delivery_cents: 1000, handover: "seller_delivery" }, sellerEmail: "seller@test.dev", sellerLang: "es" });
     const sold = queuedEmails.find((e) => e.templateName === "declutter_sold") as Record<string, string>;
     expect(sold.subject).toBe('Vendió "Lamp"');
     const r = renderedEmail('Vendió "Lamp"');
-    expect(r?.props.message).toBe('Vendió "Lamp" por $45.00, más $10.00 por entregarlo. El comprador ya pagó. Entréguelo como acordaron; recibe su pago después de la entrega.');
-    expect(r?.props.actionLabel).toBe("Abrir Vendiendo");
+    expect(r?.props.message).toBe('Vendió "Lamp" por $45.00, más $10.00 por entregarlo. El comprador ya pagó. Usted lo entrega. Abra la venta para ver el día y la hora. Le pagamos 24 horas después de la entrega si el comprador no reporta ningún problema. Configure sus pagos ahora para que podamos enviárselo.');
+    expect(r?.props.actionLabel).toBe("Ver la venta");
     expect(r?.props.lang).toBe("es");
     resetEmailMocks();
     // Anything but an exact 'es' stays English.

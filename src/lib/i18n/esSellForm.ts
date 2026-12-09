@@ -138,7 +138,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.t.whereFree": "{why} Puede elegir cuándo pasa a ser gratis desde Administrar anuncio.",
   "sf.t.sentAt": "Anunciado y enviado a {price}. Tienen 48 horas para aceptar.",
   "sf.t.checking": "Anunciado. Lo estamos revisando primero; responda a su Se busca desde Se busca cerca de usted cuando esté publicado.",
-  "sf.t.freeNoWanted": "Anunciado gratis. Un anuncio gratis no puede responder a un Se busca; lo pueden encontrar en Explorar.",
+  "sf.t.freeNoWanted": "Anunciado gratis. Un anuncio gratis no puede responder a una publicación de Se busca; lo pueden encontrar en Explorar.",
   "sf.t.answerFailed": "Anunciado, pero la respuesta no se envió: {why}",
   "sf.fs.head": "Recogida",
   "sf.fs.address": "Dirección de recogida",
@@ -211,4 +211,25 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.pickCondition": "Elija el estado, para que los compradores sepan qué esperar.",
   "sf.pickConditionFree": "Elija el estado, para que quien lo recoja sepa qué esperar.",
   "sf.howPaid": "Publicar es gratis y usted recibe su precio completo. Los compradores pagan en la app. Si todavía no agregó su banco, se lo pedimos después de su primera venta. Le enviamos su dinero como un día después de que el comprador tenga el artículo.",
+  "sf.gu.aiOffer": "Cree una cuenta gratis y escribimos esta publicación con su foto. Sus fotos se quedan en este dispositivo.",
+  "sf.fs.porchMeans": "Recogida en el porche: usted lo deja afuera en esta dirección y el comprador lo recoge. Solo el comprador que paga recibe la dirección.",
+  "sf.fs.safeSpotAsk": "¿Prefiere verse en un lugar público?",
+  "sf.fs.safeSpotLink": "Elija un lugar seguro para verse",
+  "sf.hl.hireBody": "Vienen a su casa, toman las fotos y escriben los anuncios en la app por usted. Usted aprueba cada uno antes de que salga a la venta. Usted decide cuánto les paga.",
+  "sf.hl.title": "Que un Helpr lo publique",
+  "sf.hl.sheetTitle": "Cómo funciona que un Helpr lo publique",
+  "sf.hl.whoTitle": "Quién le ayuda",
+  "sf.hl.whoLine": "Un Helpr local: alguien cerca de usted que usted contrata y le paga por Louisiana Helpr, como cualquier trabajo.",
+  "sf.fs.porchMeansShort": "Recogida en el porche: usted lo deja afuera en esta dirección y el comprador lo recoge.",
+  "sf.fs.porchShort": "La recogida es en su porche.",
+  "sf.fs.settingsAsk": "Cambie sus ajustes de venta cuando quiera en",
+  "sf.fs.settingsLink": "los ajustes de Declutter",
+  // Fix queue 12-03 Q3-35 (FTU-1227 / FTU-0874)
+  "sf.gu.body2": "Su anuncio está guardado en este navegador. Regístrese y confirme su correo, y luego vuelva aquí en este mismo navegador para publicarlo.",
+  // Fix queue 12-03 Q4-33 (DEC-322)
+  "sf.gu.ctaWrite": "Regístrese y nosotros lo escribimos",
+  // Q4-33 review (DEC-322)
+  "sf.gu.aiNote2": "Agregue sus fotos y regístrese. Nosotros escribimos el resto con ellas, y puede cambiar lo que quiera antes de publicar.",
+  // V-229 (audit 12-03)
+  "sf.taxWhy": "Por qué preguntamos",
 };

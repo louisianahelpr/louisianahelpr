@@ -113,6 +113,7 @@ const CLASSIFIED: Record<string, string> = {
   "pages/info/giftGuides/ManageList.tsx::i.href": "a list gift's link: looked up against the guides' own picks to find its photo, and (FTU-1029) ItemOut's prop, drawn only through GiftOut, which forces the https:// scheme; cleanPlan keeps an idea's href only when it starts with https://",
   "pages/info/giftGuides/ManageList.tsx::s.href": "a My Wish List gift's link: looked up against the guides' own picks to find its photo and price, and (FTU-1029) ItemOut's prop, drawn only through GiftOut, which forces the https:// scheme; the wish list keeps only https guide links",
   "pages/info/giftGuides/ManageList.tsx::href": "ItemOut (FTU-1029): its href goes only to GiftOut, which forces the https:// scheme; an empty link or our own /25days page draws no link",
+  "pages/auth/signupPending/OpenMailButton.tsx::box.href": "mailboxFor() (same file, FTU-0010): one of four fixed https:// inbox addresses in MAILBOXES, picked by the typed address's domain; the address itself is never put in the link",
   "components/admin/AdminWishLinks.tsx::pasted": "the link a shopper pasted, shown to an admin only; openableDocumentUrl (src/lib/storagePath.ts) returns it only when it is a safe http(s) or data: url, and the server stored it only when https to a public host (wish_link_url_ok)",
   "pages/info/giftGuides/GiftOut.tsx::url": "GiftOut itself: url is built as `https://` + href with any leading https:// removed, so the scheme is always https",
   "pages/info/giftGuides/GiftGuideView.tsx::cart": "GiftOut's prop: amazonCartUrl([pick.href]) (src/lib/retailerCart.ts) returns the fixed Amazon cart https:// origin plus URLSearchParams of the ASIN read from our content file's Amazon link, or null (no link drawn); GiftOut forces the https:// scheme",
@@ -151,6 +152,7 @@ const CLASSIFIED: Record<string, string> = {
   "components/sponsor/Sections.tsx::enterUrl": "EntrantHero's entry link (20261119200128): SponsorPage passes giveaway_entry_url() through safeEntryUrl() (^https://\\S+$ only; the column is CHECK-constrained to https too), else the constant C.links.facebookPage",
   "components/sponsor/Sections.tsx::group": "filledUrl(C.links.facebookGroup): our content file value, only when it matches ^https?:// with no placeholder",
   "components/sponsor/Sections.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts",
+  "components/sponsor/EntrantAbout.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts",
   "pages/sponsor/SponsorPage.tsx::C.links.facebookPage": "FTU-1143 ended state: a constant https:// URL in src/content/sponsorPage.ts",
   "components/sponsor/Sections.tsx::C.links.website": "a constant https:// URL in src/content/sponsorPage.ts",
   "components/sponsor/Sections.tsx::site": "filledUrl(sponsor website): a sponsor-entered value shown only after an admin confirms the sponsor, and only when it matches ^https?:// (no javascript:/data:); rel noopener noreferrer nofollow",
@@ -166,7 +168,11 @@ const CLASSIFIED: Record<string, string> = {
   // Q2425: a fixed https://maps.apple.com/?ll=<number>,<number>&q=<encodeURIComponent(name)> for an admin-curated public spot.
   "components/declutter/DeclutterMeetup.tsx::meetupMapUrl(m)": "meetupMapUrl(): a fixed https://maps.apple.com prefix + Number() coordinates + encodeURIComponent(spot name)",
   "components/declutter/DeclutterRefundReturn.tsx::meetupMapUrl({ spot_lat: r.return_lat, spot_lng: r.return_lng, spot_name: r.return_address })": "meetupMapUrl(): a fixed https://maps.apple.com prefix + Number() coordinates + encodeURIComponent(return address) (returns, Q2486)",
+  // Q3-29: Search's Find a Helpr link. helprsHrefFor() returns the fixed in-app "/helprs" path, plus ?skill= encodeURIComponent(skill chip label) for a matched category.
+  "pages/search/SearchPage.tsx::helprsHref": "helprsHrefFor(): the fixed in-app path \"/helprs\" + optional ?skill=encodeURIComponent(skillChipLabel(category))",
   "pages/jobs/appliedJobCard/DirectionsButton.tsx::href": MAPS,
+  // FTU-0514 (fix queue 1203 Q3-33): openMapsLink clicks a real anchor with mapsSearchUrl(address) (empty: no click).
+  "lib/mapsLink.ts::href": MAPS,
   "pages/jobs/jobPage/JobPage.tsx::mapsSearchUrl(job.location)": MAPS,
   // Louisiana Holiday Hub (owner-approved 2026-11-20): "Open in Maps" on a public light display or event.
   "pages/info/holidays/holidayParts.tsx::maps": MAPS + " (holidayMapsQuery(item): the place's name and address from src/content/holidayHub)",

@@ -193,7 +193,7 @@ describe("Q5-135 Home dashboard", () => {
   });
 
   it("FTU-0186 FTU-1752: the desktop top bar draws no + Post a job on Jobs > Working", () => {
-    expect(code("src/pages/jobs/JobsSection.tsx")).toContain('section="jobs" desktopGap={false} showAdd={tab !== "working"} />');
+    expect(code("src/pages/jobs/JobsSection.tsx")).toContain('section="jobs" desktopGap={false} showAdd={tab !== "working"} subtitle={newcomer} />');
   });
 });
 

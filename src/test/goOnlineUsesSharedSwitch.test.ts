@@ -23,7 +23,7 @@ describe("Go online uses the shared Switch (Q2709)", () => {
     expect(sw, "the online toggle is not the shared Switch").toBeDefined();
     expect(sw!).toContain("aria-labelledby={`${id}-label`}");
     // FTU-1284 (12-3): the name is now a visible label beside the switch, under the For / Within choices.
-    expect(src).toContain('<span id={`${id}-label`} className="text-ds-14 font-semibold">Online for deliveries</span>');
+    expect(src).toContain('<span id={`${id}-label`} className="text-ds-14 font-semibold">{tl("ddw.on.switch")}</span>');
     expect(sw!).toContain("disabled={flip.isPending || status.isLoading}");
     expect(src, "a hand-made switch is back").not.toMatch(/<button\b[^>]*role="switch"/);
   });

@@ -36,4 +36,6 @@ export const esNotifications: Record<keyof typeof enNotifications, string> = {
   "notif.jobsPosted": "{n} trabajos nuevos publicados",
   "notif.jobsPostedBody": "Toque para ver trabajos cerca de usted.",
   "notif.fold.showAllJobs": "Ver los {n}",
+  "notif.choosePickup": "Elegir la hora de recogida",
+  "notif.setUpPayouts": "Configurar los pagos",
 };

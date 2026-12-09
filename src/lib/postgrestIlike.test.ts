@@ -10,7 +10,7 @@
  */
 // @mutate src/lib/postgrestIlike.ts | return `"%${quoted}%"`; | return `%${quoted}%`;
 // @mutate src/lib/postgrestIlike.ts | const quoted = like.replace(/[\\"]/g, (ch) => `\\${ch}`); | const quoted = like;
-// @mutate src/hooks/useDashboardJobsCount.ts | query.or(`title.ilike.${q},description.ilike.${q}${ | query.or(`title.ilike.%${q}%,description.ilike.%${q}%${
+// @mutate src/lib/browseSearch.ts | return `title.ilike.${q},description.ilike.${q}, | return `title.ilike.%${q}%,description.ilike.%${q}%,
 // @mutate src/components/admin/AdminSettings.tsx | .or(`full_name.ilike.${ilikeContains(q)},email.ilike.${ilikeContains(q)}`) | .or(`full_name.ilike.%${q}%,email.ilike.%${q}%`)
 import { relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -64,17 +64,19 @@ describe("Q2350: the exact search filter Browse's count sends", () => {
     return search[0];
   };
 
+  // JOB-002 (fix queue 12-03 Q3-27): the same quoted value goes to the title, the description, the town and the parish.
+  const fields = (v: string) => ["title", "description", "location", "parish"].map((c) => `${c}.ilike.${v}`).join(",");
   it.each([
     // [typed, the .or() string PostgREST receives]
-    ["zzqq", 'title.ilike."%zzqq%",description.ilike."%zzqq%"'],
-    ["zz, qq", 'title.ilike."%zz, qq%",description.ilike."%zz, qq%"'],
-    ["zz)qq(", 'title.ilike."%zz)qq(%",description.ilike."%zz)qq(%"'],
+    ["zzqq", fields('"%zzqq%"')],
+    ["zz, qq", fields('"%zz, qq%"')],
+    ["zz)qq(", fields('"%zz)qq(%"')],
     // An embedded double quote: escaped once, for PostgREST.
-    ['say "zz"', String.raw`title.ilike."%say \"zz\"%",description.ilike."%say \"zz\"%"`],
+    ['say "zz"', fields(String.raw`"%say \"zz\"%"`)],
     // One typed backslash: doubled for LIKE (literal), then each doubled again for PostgREST.
-    ["zz\\", String.raw`title.ilike."%zz\\\\%",description.ilike."%zz\\\\%"`],
+    ["zz\\", fields(String.raw`"%zz\\\\%"`)],
     // A typed %: escaped for LIKE (literal, never a wildcard), that backslash doubled for PostgREST.
-    ["50%zz", String.raw`title.ilike."%50\\%zz%",description.ilike."%50\\%zz%"`],
+    ["50%zz", fields(String.raw`"%50\\%zz%"`)],
   ])("search %j sends %s", async (typed, expected) => {
     expect(categoriesMatchingSearch(typed)).toEqual([]);
     expect(await searchFilterFor(typed)).toBe(expected);
@@ -87,9 +89,10 @@ describe("Q2350: no .or() ilike filter interpolates typed text bare", () => {
   const sites: { file: string; template: string }[] = [];
   for (const file of files) {
     const raw = readSource(file);
-    if (raw === null || !raw.includes(".or(`")) continue;
+    if (raw === null || !(raw.includes(".or(`") || raw.includes("function jobSearchOr("))) continue;
     const src = blankComments(raw);
-    for (const m of src.matchAll(/\.or\(`([^`]*)`/g)) {
+    // JOB-002: Browse's count and /search send jobSearchOr (src/lib/browseSearch.ts), whose return builds the string.
+    for (const m of src.matchAll(/(?:\.or\(|return )`([^`]*)`/g)) {
       if (m[1].includes("ilike.")) sites.push({ file: relative(process.cwd(), file), template: m[1] });
     }
   }
@@ -104,7 +107,8 @@ describe("Q2350: no .or() ilike filter interpolates typed text bare", () => {
   });
 
   it("Browse's count builds its search value with ilikeContains", () => {
-    const src = blankComments(readSource("src/hooks/useDashboardJobsCount.ts") ?? "");
-    expect(src).toMatch(/const q = ilikeContains\(searchQuery\.trim\(\)\)/);
+    // JOB-002: through jobSearchOr, the one predicate /search sends too.
+    expect(blankComments(readSource("src/hooks/useDashboardJobsCount.ts") ?? "")).toMatch(/query = query\.or\(jobSearchOr\(searchQuery\)\)/);
+    expect(blankComments(readSource("src/lib/browseSearch.ts") ?? "")).toMatch(/const q = ilikeContains\(raw\.trim\(\)\)/);
   });
 });

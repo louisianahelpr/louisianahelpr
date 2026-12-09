@@ -1,3 +1,7 @@
+import { t } from "@/lib/i18n/language";
+import { getLang } from "@/lib/i18n/currentLang";
+import "@/lib/i18n/enDeclRefund";
+
 /**
  * A3-74 (lead 11-01): a refund Louisiana Helpr decides usually by decide_by (when it reached Louisiana Helpr + 48 h,
  * 20261102041000). Display only: nothing happens on its own at that time.
@@ -24,6 +28,7 @@ export function decideByWords(iso: string, lang: "en" | "es" = "en"): string {
 export function decidesBy(decideBy: string | null | undefined, now: number = Date.now()): string {
   if (!decideBy) return "";
   const at = Date.parse(decideBy);
-  if (Number.isFinite(at) && at < now) return " This is taking longer than usual; we'll message you both.";
-  return ` We usually decide within 2 days (by ${decideByWords(decideBy)}).`;
+  // DEC-230: in the member's language (drf.decide*), the date too.
+  if (Number.isFinite(at) && at < now) return ` ${t("drf.decideLate")}`;
+  return ` ${t("drf.decideBy", { when: decideByWords(decideBy, getLang()) })}`;
 }

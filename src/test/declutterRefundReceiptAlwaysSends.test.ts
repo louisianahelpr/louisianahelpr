@@ -23,7 +23,9 @@ describe("the Declutter refund receipt always sends, and says so", () => {
     const fn = money.slice(start, end);
     expect(fn.length).toBeGreaterThan(400);
     // DEC-468: the subject follows the buyer's language; the English one is still the default.
-    expect(fn).toContain('subject: es ? "Su reembolso de Declutter" : "Your Declutter refund"');
+    // DEC-270: the subject is the title, which names the item ("Your refund for Lamp") and falls back to the old words.
+    expect(fn).toContain('subject: title,');
+    expect(fn).toContain(': (es ? "Su reembolso de Declutter" : "Your Declutter refund");');
     expect(fn).toContain("await queueEmail(admin, {");
     expect(fn).not.toMatch(/notification_preferences|email_declutter_refunds|send-notification-email/);
   });

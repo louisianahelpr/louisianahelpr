@@ -10,7 +10,7 @@
  * @mutate index.html |         setTimeout(slowHint, EARLY_MS); |
  * @mutate index.html |             var ink = dark ? "#F1EEE7" : "#2E2F22"; |             var ink = "#2E2F22";
  * @mutate src/components/auth/SocialAuthButtons.tsx |       <p data-in-app-way-out="">{t("auth.inAppWayOut")}</p> |
- * @mutate src/pages/info/helpCenter/helpCenterContent.ts | The full list is on our Fees page at louisianahelpr.com/fees. | The Fees page, linked at the bottom of every page, lists them all.
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | The full list is on our Fees page (louisianahelpr.com/fees). | The Fees page, linked at the bottom of every page, lists them all.
  * @mutate src/components/landing/LandingProof.tsx | "Mowed 2 yards in New Iberia") | "2 yards in New Iberia")
  */
 import { readFileSync } from "node:fs";

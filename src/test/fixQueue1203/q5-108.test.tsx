@@ -169,7 +169,9 @@ describe("fix queue Q5-108: Admin > Shops orders", () => {
     expect(strikes[1].textContent).toContain("A member with no name (buyer) · Didn't pick up · 2 of 3");
     for (const s of strikes) expect(s.textContent).not.toMatch(/3f2a9c1b|9a8b7c6d|_/);
     const refund = screen.getByTestId("admin-shops-refund");
-    expect(refund.textContent).toContain("$23.70 · Nobody's fault · Waiting for Stripe");
+    // SHO-447 (Q4-20): the state reads as what Stripe is doing and the next try.
+    expect(refund.textContent).toContain("$23.70 · Nobody's fault");
+    expect(refund.textContent).toContain("Stripe hasn't confirmed it; not tried yet.");
     expect(refund.textContent).not.toMatch(/problem_no_fault|tries|order|7e6d5c4b/);
     // A held payout's reason key reads as words; a reason with no known key shows as written.
     expect(screen.getByText(/Held for review: Refunded by hand in Stripe \(re_abc\)\./)).toBeTruthy();

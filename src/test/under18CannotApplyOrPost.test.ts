@@ -109,11 +109,16 @@ const NOT_AN_ENTRY: Record<string, string> = {
   "src/lib/bookMe.ts": "builds the Book me link's /post-job?offerTo= target (B66); no button of its own, and the /post-job form it opens is gated (FormStep)",
   "src/pages/book/BookHelprPage.tsx": "the public /book page (B66): signed out its Post a job goes to sign-up first (no saved birthday, no gate yet); signed in it opens the gated /post-job form (FormStep)",
   "src/lib/hireMe.ts": "builds the profile Hire me target /post-job?offerTo= (B113); no button of its own (PublicProfilePage navigates to it after the handle read), and the /post-job form it opens is gated (FormStep)",
+  "src/lib/quotes/homes.ts": "data only: ASK_FOR_QUOTES_PATH (Ask for quotes, moved here from JobListQuotes in fix queue Q3-30); both buttons that open it (JobListQuotes, ActivityEmptyState) read useAgeGate and grey it, and the /post-job form it opens is gated (FormStep)",
   "src/lib/bookAgain.ts": "builds the Book <Helpr> again link (Q2471 #3, a finished job's poster); no button of its own, and the /post-job form it opens is gated",
   "src/lib/guestPostDraft.ts": "the guest post draft (owner 11-20, ease): GUEST_POST_RESUME_PATH is the sign-up redirect back to /post-job; no button of its own, and the form it reopens is gated (FormStep)",
   "src/pages/info/holidays/HolidayHire.tsx": "the public Holiday Hub hire page (2026-11-20): signed out its Post a job / Post this job go to sign-up first (redirect back to the form); signed in they open the gated /post-job form (FormStep)",
   "src/pages/u/PublicProfilePage.tsx": "Post a job on your OWN empty /u page (fix queue 1203 FTU-0220; only you see it, signed in); opens the gated form (FormStep)",
   "src/lib/guestPublicFrame.ts": "the list of routes a guest sees in the public frame (owner 11-20 adds /post-job); a route list, no button",
+  "src/components/dashboard/GuestJobPage.tsx": "a shared job link opened SIGNED OUT (F268a): Need help like this? Post a job (FTU-0142, fix queue 1203) opens the guest post draft (/post-job allowGuest, owner 11-20); no saved birthday, no gate yet, and the form it reaches signed in is gated (FormStep)",
+  "src/components/profile/profileLanding/YourActivity.tsx": "the Posted tile's \"None yet · Post a job\" next step (fix queue 1203 Q3-39 FTU-0602); opens the gated form (FormStep)",
+  "src/pages/profile/WrappedEmptyYear.tsx": "Post a job on an empty Year in review (fix queue 1203 V-432); opens the gated form (FormStep)",
+  "src/components/landing/SectionsShowcase.tsx": "the signed-out landing's Jobs card start link (FTU-0030, fix queue 1203): opens the guest post draft (/post-job allowGuest, owner 11-20); no saved birthday, no gate yet, and the form it reaches signed in is gated (FormStep)",
 };
 
 /** Call sites that only need the server's refusal in words (no button of their own). */

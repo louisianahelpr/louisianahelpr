@@ -35,7 +35,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { OrderSteps, orderStepAt, type OrderFacts } from "./OrderSteps";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { useMyPaidCents } from "./useMyPaidCents";
-import { pickupTimeOver, porchDayIsNow, porchDayWords, porchPhotoDay } from "./DeclutterPorchDay";
+import { pickupTimeOver, porchDayIsNow, porchDayNear, porchDayWords, porchPhotoDay } from "./DeclutterPorchDay";
 import { problemOnHold } from "./DeclutterProblemOpen";
 import { GOOD_NEWS_NOTE } from "./goodNews";
 import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
@@ -78,8 +78,9 @@ export function useMyHandover(orderId: string) {
  */
 /** "today", "tomorrow", "on Thu, Oct 30". */
 export function onDay(day: string): string {
-  const w = porchDayWords(day);
-  return w === "Today" ? t("dho.today") : w === "Tomorrow" ? t("dho.tomorrow") : t("dho.onDay", { day: w });
+  // FTU-0825: porchDayWords now speaks the member's language, so today/tomorrow are told apart by the day, not the word.
+  const near = porchDayNear(day);
+  return near === "today" ? t("dho.today") : near === "tomorrow" ? t("dho.tomorrow") : t("dho.onDay", { day: porchDayWords(day) });
 }
 
 /** A3-18 (lead 11-01 5:01 PM): the checkout time once booked ("Sat 11/2, 3–5 PM"), or "by <book_by>" while nothing is. */
@@ -170,12 +171,23 @@ export function sellerPickupStep(base: NextStepValue,
   return base;
 }
 
+/**
+ * DEC-179 (deep audit 12-03): the seller reported the buyer missed the pickup (declutter_report_no_show set
+ * buyer_missed_at and cleared the booking). Until a new time is booked the seller's line keeps a note of it, on the card
+ * (PickupStatus) and in the order chat (OrderTalkStep) alike. The buyer's own line is buyerNextStep's (OrderFacts.rebook).
+ */
+export function sellerMissedStep(base: NextStepValue, missedAt: string | null | undefined, slot: string | null, buyer: string | null): NextStepValue {
+  if (!missedAt || slot) return base;
+  return { ...base, body: t("dsl.nx.waitRebook", { buyer: buyer || t("dsl.nx.theBuyer") }) };
+}
+
 export function PickupStatus({
   orderId,
   handover,
   side,
   slot,
   day = null,
+  missedAt = null,
   itemsCents,
   problemOpen = false,
   refunded = false,
@@ -190,6 +202,8 @@ export function PickupStatus({
   slot: string | null;
   /** The porch pickup DAY (yyyy-mm-dd), when one is booked. */
   day?: string | null;
+  /** DEC-179: when the seller reported the buyer missed the pickup (the booking's buyer_missed_at). */
+  missedAt?: string | null;
   /** The items' price: what the seller keeps. */
   itemsCents: number;
   /** Audit 1b D2-2: a problem is open, so the order is on hold and the money is held until Louisiana Helpr decides. */
@@ -250,11 +264,12 @@ export function PickupStatus({
   // the buyer's no-show report open the line is the seller's deadline (as a late delivery's: deliveryStanding); with
   // nothing marked it points at the two buttons below, which show from the same moment (pickupTimeOver).
   const doneWhen = sellerPickupStep(doneWhen1, h.data, { slot_start: slot, pickup_day: day }, { side, handover, at, done });
+  const nextLine = side === "seller" && at === 0 ? sellerMissedStep(doneWhen, missedAt, slot, other.first) : doneWhen; // DEC-179
   return (
     <div className="space-y-2" data-pickup-status={at}>
       <OrderSteps facts={facts} />
       <NextStep className="!text-ds-14" value={refunded && done ? { who: "info", text: REFUNDED_IN_FULL[side] } : problemOpen && !done ? { who: "info", text: problemOnHold() }
-        : side === "seller" && refundAwaitsSeller(refund.data) ? sellerRefundStep(refund.data!) : doneWhen} />
+        : side === "seller" && refundAwaitsSeller(refund.data) ? sellerRefundStep(refund.data!) : nextLine} />
       {part === "all" && money}
     </div>
   );

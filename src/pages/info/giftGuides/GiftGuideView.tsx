@@ -15,7 +15,7 @@ import { Heart, isSaved, itemId, togglePick, useGiftList } from "./giftList";
 import { START_OPEN } from "./startOpen";
 import { GuideSectionHead } from "./GuideSectionHead";
 import { heartTapped } from "./GiftGuideHints";
-import { onAnyList, requestSaveFor, saveItemOf } from "./saveForPeople";
+import { heartTap, onAnyList, saveItemOf } from "./saveForPeople";
 import { usePlan } from "./fun/plannerStore";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { ToggleChip } from "@/components/ui/ToggleChip";
@@ -25,7 +25,8 @@ import { sortByPrice } from "@/content/giftGuidePriceSort";
 import { EARN_RANKS, earnFirstInGroups, type GuideOrder } from "@/content/giftGuideEarnOrder";
 import { ownerAddsFirst } from "@/content/giftGuideOwnerOrder";
 import { pickNote } from "@/content/giftGuidePickNotes";
-import { PickPrice, PricesAsOf, showsPrice } from "@/components/giftGuides/PickPrice";
+import { GuideAbout, PickPrice, PricesAsOf, showsPrice } from "@/components/giftGuides/PickPrice";
+import { GuideIconsKey } from "@/components/giftGuides/GuideIconsKey";
 import { PRICE_SECTIONS, STOCKING_SECTION_ID, priceSectionId } from "@/lib/pickPriceShown.mjs";
 import { PICK_ANCHOR_PREFIX, pickAnchor } from "@/content/giftGuidePickAnchor";
 import { PrimeTrialLink } from "@/components/giftGuides/PrimeTrialLink";
@@ -33,10 +34,8 @@ import { AgeChips } from "./GiftGuideAges";
 import { GiftGuideLoadError } from "./GiftGuideLoadError";
 import { PeopleChips } from "./GiftGuidePeopleChips";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
-import { SmallBizLink } from "./GiftGuideSmallBiz";
 import { PrintablesLink } from "./printables/PrintablesLink";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
-import { SHOP_SMALL_GUIDE } from "@/content/giftGuideSmallBiz.mjs";
 import { deadlineChip, louisianaToday } from "@/content/giftGuideExtras1120";
 import { LazyGuideBackToTop } from "./LazyGuideBackToTop";
 import { LazyGuideQa, QA_CATALOG_GUIDES } from "./LazyGuideQa";
@@ -50,6 +49,7 @@ import { sectionsOf, sectionNav } from "./guideSections";
 import { settleScroll } from "./settleScroll";
 import { notMonsterJam } from "./notMonsterJam";
 import { StoreDeals } from "./GiftGuideStoreDeals";
+import { PriceJumpNav } from "./GuideJumpNav";
 
 export { sectionNav };
 
@@ -204,9 +204,9 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
           {notMonsterJam(guide, pick.name) && <small className="gg-nm-meta gg-nm-note" data-gift-not-brand="">{G.notMonsterJam}</small>}
           {/* FTU-0908 / V-544: the prize type reads as a prize ("Giving away: Gift card"), never as a price; the shown words
               come from G.sponsorPrizeType ("Product" reads "One of their products"; "Session" is now Photo session, Classes
-              or Wellness sessions). */}
+              or Wellness sessions). V-548: a sponsor shown by a person's name says the prize itself (G.sponsorPrizeNamed). */}
           {toOurPage && <small className="gg-nm-meta gg-nm-note" data-gift-no-site="">{G.sponsorNoSite}</small>}
-          {giftType ? <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span className="gg-price" data-gift-type="">{G.sponsorPrizeType[giftType] ?? giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
+          {giftType ? <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span className="gg-price" data-gift-type="">{G.sponsorPrizeNamed[pick.name] ?? G.sponsorPrizeType[giftType] ?? giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (
             <span className="gg-badges">
               {badges?.map((b) => <i key={b} className={`gg-bdg gg-bdg-${b}`} data-gift-badge={b}>{G.badges[b]}</i>)}
@@ -218,7 +218,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
         </span>
         {!toOurPage && <span className="sr-only"> ({G.newTab})</span>}
       </PickLink>
-      <Heart saved={saved} label={WISH.saveForLabel(pick.name)} onToggle={() => { if (!requestSaveFor(saveItemOf(pick, guide))) heartTapped(togglePick({ href: pick.href, name: pick.name, ...(guide ? { guide } : {}) })); }} className="gg-heart-pick" />
+      <Heart saved={saved} label={WISH.saveLabel(pick.name)} onToggle={() => heartTap(saveItemOf(pick, guide), saved, () => togglePick({ href: pick.href, name: pick.name, ...(guide ? { guide } : {}) }), heartTapped)} className="gg-heart-pick" />
       {/* Owner 2026-11-21 (Amazon Buy Now): an Amazon item gets a small cart icon that puts it straight in the shopper's
           Amazon cart, credited to our tag (src/lib/retailerCart.ts). Its own 44px link, outside the card link, like the
           heart; nothing for other stores. Owner 2026-11-22: it sits right under the heart on the photo's top-right; on a
@@ -423,6 +423,10 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
       ));
   return (
     <>
+      {/* V-011, V-024 (audit 12-3): who picked these, where a tap goes and what "~$24" means, before the list. */}
+      <GuideAbout picks={picks.slice(0, upTo)} />
+      {/* V-025 (fix queue 1203 Q3-11): what the heart, the cart and "shop similar" do, once, before the list. */}
+      <GuideIconsKey picks={picks.slice(0, upTo)} />
       {!filter && nav.length > 1 && (
         <nav aria-label={G.sectionNavLabel} className="gg-secnav" data-gift-section-nav="">
           <span className="gg-secnav-label" aria-hidden="true">{G.sectionNavLabel}:</span>
@@ -448,6 +452,8 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
           <InlineTextButton onClick={kids.onClear} data-gift-kids-clear="">{G.kidsClear}</InlineTextButton>
         </p>
       )}
+      {/* Owner 11-24 (giftGuideThemeLayout1124): a themed guide has no "Jump to a section" row; Her, Him and Kids do (V-030). */}
+      {sortable && !isThemeGuide(guide.slug) && <PriceJumpNav slug={guide.slug} sections={[...sectionCount.keys()].map((id) => ({ id, title: G.priceSection[id as keyof typeof G.priceSection] ?? id }))} onJump={(id) => { setFlipped(new Set()); settleScroll(`gg-sec-${id}`, "start"); }} />}
       {draw(0, upTo)}
       <PricesAsOf picks={picks.slice(0, upTo)} />
       <PrimeTrialLink picks={picks.slice(0, upTo)} />
@@ -523,8 +529,6 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       {/* For Her + For Him (owner pop-up 11-20): Mom, Wife ... chips filter the same list (each its own page). */}
       {/* Owner 11-21: For Her is her own 25 saves, one flat list: no relationship chips. */}
       {!isOwnerList(guide.slug) && <PeopleChips guide={guide} />}
-      {/* Big batch 1120: Shop Small Louisiana opens with the way to the Small Business Saturday page. */}
-      {guide.slug === SHOP_SMALL_GUIDE && <SmallBizLink />}
       {/* Owner 2026-11-20: the free printables this guide links to (gift tags on Gift Wrap & Cards), once each is ready. */}
       <PrintablesLink slug={guide.slug} />
       {/* Holistic review 11-18 L3: the gift count once the list is in (guideItemCount.ts); a phone draws it in GiftGuides countRow. */}
@@ -550,6 +554,8 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       {guide.slug !== GIFT_WRAP_GUIDE && <GiftGuideHelpr />}
       {/* V-493 (audit 12-3): a themed guide is a long scroll; Back to top shows after about two screens (lazy). */}
       {isThemeGuide(guide.slug) && <LazyGuideBackToTop />}
+      {/* Fix queue 1203 Q4-13 (V-030): Her, Him, Kids and their price views are just as long, so they get it too. */}
+      {!isThemeGuide(guide.slug) && isOwnerList(guide.slug) && <LazyGuideBackToTop />}
     </article>
   );
 }

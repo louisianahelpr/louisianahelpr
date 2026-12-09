@@ -115,7 +115,8 @@ describe("Q1-13 Day of the job", () => {
     }
     // Copy: "The pet", not "Your charge" (a card charge in a money app); US spelling; "3 yrs", not "3y".
     withClient(<JobPetCareSheet jobId="job-1" />);
-    expect(await screen.findByText("The pet")).toBeTruthy();
+    // FTU-0529 (Q3-22): a sentence-case heading that says whose pet it is.
+    expect(await screen.findByText("Pet you're caring for")).toBeTruthy();
     expect(screen.queryByText(/Your charge/)).toBeNull();
     expect(screen.getByText(/Behavior:/)).toBeTruthy();
     expect(screen.queryByText(/Behaviour/)).toBeNull();
@@ -158,8 +159,10 @@ describe("Q1-13 Day of the job", () => {
   });
 
   it("JOB-253: a job with no map pin never counts as a GPS-verified arrival (solo and crew), and the Helpr is told the poster confirms", () => {
+    // The crew RPC was restated by Q1-29's 20261206175918 (crew GPS arrival notices); its no-pin branch is unchanged.
+    const newest: Record<string, RegExp> = { mark_helper_arrival: /^20261203220648_/, rpc_group_member_mark_arrival: /^20261206175918_/ };
     for (const fn of ["mark_helper_arrival", "rpc_group_member_mark_arrival"]) {
-      expect(defs.get(fn)?.file, fn).toMatch(/^20261203220648_/);
+      expect(defs.get(fn)?.file, fn).toMatch(newest[fn]);
       const b = body(fn);
       const branch = b.slice(b.indexOf("v_job.latitude IS NULL OR v_job.longitude IS NULL"), b.indexOf("v_basis := 'no_job_coordinates'"));
       expect(branch, fn).toContain("v_verified := false");

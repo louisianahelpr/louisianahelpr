@@ -94,7 +94,11 @@ export function CredentialsSummaryCard({
           </h2>
           <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {/* FTU-0658 / FTU-1403 (fix queue 12-3 Q3-03): what a license opens, and that insurance alone opens nothing. */}
-            {wordInLang("cred.whyItMatters", "Some posters only take licensed Helprs for trade jobs like electrical or plumbing. A verified license lets you apply to \"Licensed pros only\" jobs. License plus insurance also opens \"Licensed & insured only\" jobs. Insurance alone doesn't open either. Badges last until the expiry date on your document.")}
+            {/* V-342 (fix queue 12-3 Q3-28): optional, free, and how long the check takes, before anything else. */}
+            <span data-credentials-optional="" className="block mb-1">
+              {wordInLang("cred.optionalFree", `Optional and free. We usually check it ${CREDENTIAL_REVIEW_WINDOW}.`, { sla: getLang() === "es" ? CREDENTIAL_REVIEW_WINDOW_ES : CREDENTIAL_REVIEW_WINDOW })}
+            </span>
+            {wordInLang("cred.whyItMatters", "Some trade jobs, like electrical or plumbing, are open only to licensed pros. A verified license lets you apply to \"Licensed pros only\" jobs. License plus insurance also opens \"Licensed & insured only\" jobs. Insurance alone doesn't open either. Badges last until the expiry date on your document.")}
           </p>
         </div>
       </div>

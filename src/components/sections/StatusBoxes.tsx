@@ -1,4 +1,5 @@
 import { ListRow } from "@/components/ui/ListRow";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useSearchParams } from "react-router-dom";
@@ -75,7 +76,7 @@ export function StatusBoxes<K extends string>({
   end,
   emptyLine = true,
   fade = false,
-  allLabel = "All",
+  allLabel = wordInLang("sys.status.all", "All"),
 }: {
   boxes: readonly StatusBoxDef<K>[];
   value: K | null;
@@ -130,6 +131,8 @@ export function StatusBoxes<K extends string>({
       {count > 0 && <span className="tabular-nums" data-chip-count="">{`\u00a0· ${count}`}</span>}
     </ChoiceChip>
   );
+  // FTU-0176: "Nothing in {label} right now" in the reader's language, the label still bold.
+  const nothingIn = wordInLang("sys.status.nothingIn", "Nothing in {label} right now").split("{label}");
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
@@ -140,7 +143,7 @@ export function StatusBoxes<K extends string>({
         // clear of the fade (lead, 390, 2026-10-25).
         className={`-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${end ? "pl-1 pr-11 [mask-image:linear-gradient(to_right,#000_calc(100%-44px),transparent)]" : fade ? "pl-1 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)]" : "px-1"}`}
         role="group"
-        aria-label="Filter by status"
+        aria-label={wordInLang("sys.status.filterBy", "Filter by status")}
       >
         {chip(ALL, allLabel, allCount ?? 0, value === null, () => { if (value !== null) onToggle(value); })}
         {boxes.map((b) => chip(b.key, b.label, b.count, b.key === value, () => onToggle(b.key)))}
@@ -149,7 +152,7 @@ export function StatusBoxes<K extends string>({
       </div>
       {emptyLine && active && active.count === 0 && (
         <p className="text-ds-13 text-muted-foreground px-1" aria-live="polite">
-          Nothing in <b className="text-foreground">{active.label}</b> right now
+          {nothingIn[0]}<b className="text-foreground">{active.label}</b>{nothingIn[1]}
         </p>
       )}
     </div>
@@ -161,7 +164,7 @@ export function GroupSection({
   title,
   count,
   onSeeAll,
-  seeAllLabel = "See all",
+  seeAllLabel = wordInLang("sys.status.seeAll", "See all"),
   links,
   children,
 }: {

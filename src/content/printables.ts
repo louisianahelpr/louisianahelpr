@@ -194,8 +194,8 @@ export type NameFontId = (typeof NAME_FONTS)[number]["id"];
 const SITE_RED = "#8f2f2a";
 
 const TO_FROM: OverlayField[] = [
-  { key: "to", label: "To", prefix: "To:", placeholder: "Mia" },
-  { key: "from", label: "From", prefix: "From:", placeholder: "Aunt Lexi" },
+  { key: "to", label: "To", prefix: "To:", placeholder: "Type a name (e.g. Mia)" },
+  { key: "from", label: "From", prefix: "From:", placeholder: "Type a name (e.g. Aunt Lexi)" },
 ];
 
 export const PRINTABLES: Printable[] = [
@@ -268,10 +268,11 @@ export const PRINTABLES: Printable[] = [
     preview: "/printables/coloring-book/preview-girls.webp",
     // Owner 2026-11-22 #14 ("separate each book in its own box take them out of the 1 box"): each book is its own card,
     // its cover, title and download link (owner 11-22 later: "You can remove a cover and whatever else it said. Not
-    // needed", so no line under the title). Both PDFs: 21 pages, a cover and 20 to color.
+    // needed", so no line under the title). Both PDFs: 21 pages, a cover and 20 to color. V-542 (audit 12-3): the link
+    // itself says it is free, a PDF and how many pages (no line under the title, per the owner).
     files: [
-      { label: "Download", href: "/printables/coloring-book/christmas-coloring-book-girls.pdf", title: "Girls coloring book", preview: "/printables/coloring-book/preview-girls.webp" },
-      { label: "Download", href: "/printables/coloring-book/christmas-coloring-book-boys.pdf", title: "Boys coloring book", preview: "/printables/coloring-book/preview-boys.webp" },
+      { label: "Download free PDF (21 pages)", href: "/printables/coloring-book/christmas-coloring-book-girls.pdf", title: "Girls coloring book", preview: "/printables/coloring-book/preview-girls.webp" },
+      { label: "Download free PDF (21 pages)", href: "/printables/coloring-book/christmas-coloring-book-boys.pdf", title: "Boys coloring book", preview: "/printables/coloring-book/preview-boys.webp" },
     ],
     // Owner 2026-11-21: not linked from Kids (it reversed holiday audit 1121 #49); the Coloring books page has them.
     guides: [],
@@ -618,4 +619,8 @@ export const PRINTABLES_WORDS = {
   loading: "Loading the maker…",
   free: "Free",
   site: "louisianahelpr.com",
+  // V-535 (audit 12-3): the boxes are hints, blank prints a line to write on, and the preview shows the name style.
+  blankHint: "Leave blank to write names by hand.",
+  sampleName: "Name",
+  sampleNote: "Sample name shown so you can see the style. Blank boxes print blank.",
 } as const;

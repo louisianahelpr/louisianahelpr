@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { PageScaffold } from "@/components/ui/PageScaffold";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { MESSAGES_LIST_PANE_CLASS } from "./useTwoPane";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MessagesSquare } from "lucide-react";
@@ -34,12 +35,12 @@ export function MessagesTwoPane({ list, chat, hasConversations, empty = false }:
           className={`min-h-0 flex flex-col ${spanAll ? "flex-1 min-w-0" : `shrink-0 border-r border-border ${MESSAGES_LIST_PANE_CLASS}`}`}
         >
           <div className={`flex-1 min-h-0 flex flex-col px-4 pt-2${spanAll ? " mx-auto w-full max-w-2xl" : ""}`}>
-            <SectionBoundary label="conversations">{list}</SectionBoundary>
+            <SectionBoundary label={wordInLang("sys.sect.conversations", "conversations")}>{list}</SectionBoundary>
           </div>
         </div>
         {!spanAll && <div data-testid="messages-chat-pane" className="flex-1 min-w-0 min-h-0 flex flex-col">
           {chat ? (
-            <SectionBoundary label="this conversation">{chat}</SectionBoundary>
+            <SectionBoundary label={wordInLang("sys.sect.thisConversation", "this conversation")}>{chat}</SectionBoundary>
           ) : hasConversations ? (
             // The shared empty state (owner-approved polish 2026-11-20), not a hand-made one: a friendly resting pane.
             <div data-testid="messages-chat-resting" className="flex-1 flex flex-col items-center justify-center px-8">

@@ -116,7 +116,8 @@ describe("Admin > Shops Orders (M4)", () => {
     renderView();
     expect(await screen.findByText(/"Nobody was there"/)).toBeTruthy();
     expect(screen.getAllByTestId("admin-shops-problem")).toHaveLength(1);
-    expect(screen.getAllByTestId("admin-shops-refund")[0].textContent).toMatch(/\$23\.70 · Shop cancelled · Failed, trying again \(2 tries\)/);
+    // SHO-447 (fix queue Q4-20): the refund's state reads as what Stripe is doing, never a raw status.
+    expect(screen.getAllByTestId("admin-shops-refund")[0].textContent).toMatch(/\$23\.70 · Shop cancelledStripe hasn't confirmed it; tried 2 times\./);
     // SHO-456: the on-hold and held-for-review payouts need a person; the pending one is a count line.
     expect(screen.getAllByTestId("admin-shops-payout")).toHaveLength(2);
     expect(screen.getByTestId("admin-shops-payouts-on-their-way").textContent).toBe("1 payout on its way (nothing to do).");

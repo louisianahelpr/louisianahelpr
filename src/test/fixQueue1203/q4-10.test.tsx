@@ -9,6 +9,22 @@
  * @mutate src/components/declutter/OrderSteps.tsx | ((!!f.gotItOpen \|\| !!f.sellerConfirmed) && !f.pickedUp) | (!!f.gotItOpen && !f.pickedUp)
  * @mutate src/components/declutter/BuyingOrders.tsx | .sort((a, b) => a.r - b.r \|\| b.n - a.n \|\| a.i - b.i) | .sort((a, b) => a.r - b.r \|\| a.i - b.i)
  * @mutate src/components/declutter/BuyingOrders.tsx |   if (!closedAfterPaying && back != null && back > 0 && !trade && !free) { |   if (false) {
+ * @mutate src/lib/i18n/enDeclBuy.ts |   "dbuy.cx.statement": " It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.", |   "dbuy.cx.statement": " It shows on your statement in 5-10 business days.",
+ * @mutate src/lib/i18n/enDeclBuy.ts |   "dbuy.cx.refunded": "Cancelled. {amount} was refunded.", |   "dbuy.cx.refunded": "Cancelled. {amount} was refunded to your card.",
+ * @mutate src/lib/i18n/enDeclBuy.ts | so {amount} is coming back to you the way you paid." | so {amount} is coming back to your card. It shows in 5-10 business days."
+ * @mutate src/lib/i18n/enDeclDeliver.ts | you paid for delivery is coming back to you the way you paid. | you paid for delivery is coming back to your card.
+ * @mutate src/lib/i18n/esDeclDeliver.ts | que pagó por la entrega le vuelven por donde pagó. | que pagó por la entrega vuelven a su tarjeta.
+ * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |      OR public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(o_seller_id) THEN |      THEN
+ * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |                 AND public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(i.seller_id)) THEN |                 AND false) THEN
+ * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |   IF public.is_test_subject(v_uid) IS DISTINCT FROM public.is_test_subject(v_ok.o_seller_id) THEN |   IF false THEN
+ * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql |         THEN 'A Helpr picks it up from you and brings it to them. Open Selling to see when.' |         THEN NULL
+ * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | CASE WHEN v_payouts_on THEN '' ELSE ' Add your bank | CASE WHEN true THEN '' ELSE ' Add your bank
+ * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | ELSE '/profile?tab=payment' END, o.buyer_id); | ELSE '/declutter?view=selling' END, o.buyer_id);
+ * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql |   IF NOT public.declutter_names_hidden(o.buyer_id, o.seller_id) THEN |   IF true THEN
+ * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | format('%s paid %s for %s. | format('The buyer paid %s for %s.%s
+ * @mutate supabase/functions/_shared/noticeEs.ts | '{name} pagó {amount} por "{q}". Un Helpr lo recoge en su casa y se lo lleva. Abra Vendiendo para ver cuándo. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que nada | '{name} pagó {amount} por "{q}". Un Helpr lo recoge en su casa y se lo lleva. Abra Vendiendo para ver cuándo. Le pagamos 24 horas después de la entrega. Add your bank with Stripe now (unos 5 minutos) para que nada
+ * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | so nothing holds up your payout.' END), | so your money goes out right after the handover.' END),
+ * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql |         THEN 'Once it''s out, post a photo of it from Selling. That photo is how you get paid.' |         THEN NULL
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -18,6 +34,8 @@ import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
 import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
 import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
+import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
+import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 import { enDeclPayout } from "@/lib/i18n/enDeclPayout";
 import { esDeclPayout } from "@/lib/i18n/esDeclPayout";
 import { CreditCard } from "@/pages/profile/giftCards/CreditCard";
@@ -25,6 +43,15 @@ import type { GiftCardRow } from "@/pages/profile/giftCards/types";
 import { BuyerOrderHead, EndedLine, buyerNextAction, buyerNextStep, buyerOrderFacts, byBucket, finishesByItself, type BuyerOrderView } from "@/components/declutter/BuyingOrders";
 import { orderBucket, orderWaitsOnYou, type OrderFacts } from "@/components/declutter/OrderSteps";
 import type { CartLine } from "@/lib/declutter/api";
+import { enDeclRefund } from "@/lib/i18n/enDeclRefund";
+import { enRefundedInFull } from "@/lib/i18n/enDeclPanels";
+import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
+import { esDeclRefund } from "@/lib/i18n/esDeclRefund";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "@/test/helpers/blankNonCode";
 
 const AI_TELLS = /—|seamless|effortless|elevate|unlock|empower|journey/i;
 
@@ -162,17 +189,140 @@ describe("DEC-137: an ended line never says 'Nothing was charged' over a charge 
     checkout_by: "2026-12-01T10:00:00Z", order_id: "o1", order_status: "expired", handover: "pickup_home", premium_cents: null,
     total_cents: 3745, porch_ok: false, ...over,
   });
-  it("DEC-137: paid after the hold ended: the amount is coming back to the card", () => {
+  it("DEC-137: paid after the hold ended: the amount is coming back the way they paid", () => {
     render(<EndedLine line={line()} back={3745} />);
-    expect(screen.getByText(/Paid after the hold ended, so \$37\.45 is coming back to your card\. It shows in 5-10 business days\./)).toBeInTheDocument();
+    expect(screen.getByText("Paid after the hold ended, so $37.45 is coming back to you the way you paid.")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Nothing was charged/);
   });
   it("DEC-137: paid after the seller called it off says so", () => {
     render(<EndedLine line={line({ status: "cancelled_by_seller" })} back={3745} />);
-    expect(screen.getByText(/The seller called off the sale\. \$37\.45 is coming back to your card\./)).toBeInTheDocument();
+    expect(screen.getByText("The seller called off the sale. $37.45 is coming back to you the way you paid.")).toBeInTheDocument();
   });
   it("DEC-137: never paid: still 'Nothing was charged'", () => {
     render(<EndedLine line={line()} back={null} />);
     expect(screen.getByText(/The time to check out ran out\. Nothing was charged\./)).toBeInTheDocument();
+  });
+});
+
+describe("FTU-1155: a refund that went back to a gift balance is never called a card refund on a statement", () => {
+  const keys = ["dbuy.cx.refundedOn", "dbuy.cx.refunded", "dbuy.cx.paymentOn", "dbuy.cx.payment", "dbuy.rf.returnedOnWay", "dbuy.rf.partGot", "dbuy.rf.partOnWay"] as const;
+  it("FTU-1155: the cancelled line and the refund lines say where each kind of money goes, English and Spanish", () => {
+    for (const k of keys) {
+      expect(enDeclBuy[k], k).not.toMatch(/your card|statement/);
+      expect(esDeclPanels[k], k).not.toMatch(/su tarjeta|estado de cuenta/);
+    }
+    // Review of bd5557d: the full-refund line and the two DEC-137 ended lines were still "to your card".
+    for (const k of ["dbuy.end.paidLate", "dbuy.end.paidCalledOff"] as const) {
+      expect(enDeclBuy[k], k).not.toMatch(/card|statement|business days/);
+      expect(esDeclPanels[k], k).not.toMatch(/tarjeta|estado de cuenta|días hábiles/);
+    }
+    expect(enDeclBuy["dbuy.end.paidLate"]).toBe("Paid after the hold ended, so {amount} is coming back to you the way you paid.");
+    expect(enDeclBuy["dbuy.end.paidCalledOff"]).toBe("The seller called off the sale. {amount} is coming back to you the way you paid.");
+    expect(enRefundedInFull["drf.inFull.buyer"]).toBe("Refunded in full. It goes back the way you paid.");
+    expect(esDeclRefund["drf.inFull.buyer"]).toBe("Reembolsado completo. Vuelve por donde pagó.");
+    expect(REFUNDED_IN_FULL.buyer).not.toMatch(/your card/);
+    expect(enDeclBuy["dbuy.cx.statement"]).toBe(" It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.");
+    expect(esDeclPanels["dbuy.cx.statement"]).toMatch(/saldo de regalo/);
+    expect(enDeclRefund["drf.takeBody"]).toBe("{amount} comes back to you the way you paid, and you keep the item. This ends your refund request.");
+    expect(esDeclRefund["drf.takeBody"]).not.toMatch(/a su tarjeta/);
+    expect(enDeclSell["dpr.dec.refundAmt.buyer"]).toMatch(/goes back the way you paid; a card refund shows/);
+    expect(esDeclSell["dpr.dec.refundAmt.buyer"]).toMatch(/Vuelve por donde pagó/);
+    for (const k of [...keys, "dbuy.cx.statement"] as const) expect(enDeclBuy[k]).not.toMatch(AI_TELLS);
+  });
+
+  it("FTU-1155 (second review): the no-Helpr delivery panel says the delivery money comes back the way you paid", () => {
+    expect(enDeclDeliver["dnh.body"]).toMatch(/^The \{delivery\} you paid for delivery is coming back to you the way you paid\. /);
+    expect(esDeclDeliver["dnh.body"]).toMatch(/^Los \{delivery\} que pagó por la entrega le vuelven por donde pagó\. /);
+    expect(enDeclDeliver["dnh.body"]).not.toMatch(/your card/);
+    expect(esDeclDeliver["dnh.body"]).not.toMatch(/su tarjeta/);
+  });
+
+  it("FTU-1155: the order card's cancelled step reads the new words", () => {
+    const step = buyerNextStep({ handover: "pickup_home", side: "buyer", cancelled: true } as OrderFacts, null);
+    expect(step.text).toBe("Cancelled. Your payment was refunded. It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.");
+  });
+});
+
+describe("DEC-127: a test account never holds, takes or trades for a real member's item", () => {
+  const defs = effectiveDefs("supabase/migrations");
+  const body = (n: string) => blankSqlComments(defs.get(n)?.stmt ?? "");
+  it("DEC-127: the lock (Buy now, offers, bundle asks) refuses a test-vs-real pair as item_not_found", () => {
+    expect(body("declutter_lock_buyable_item")).toMatch(/OR public\.is_test_subject\(p_buyer\) IS DISTINCT FROM public\.is_test_subject\(o_seller_id\) THEN\s+RAISE EXCEPTION 'item_not_found' USING ERRCODE = 'PT404'/);
+  });
+  it("DEC-127: declutter_take_item (accepted offers, free claims) refuses it before the item is reserved", () => {
+    const b = body("declutter_take_item");
+    const guard = b.search(/public\.is_test_subject\(p_buyer\) IS DISTINCT FROM public\.is_test_subject\(i\.seller_id\)\) THEN\s+RAISE EXCEPTION 'item_not_found'/);
+    expect(guard).toBeGreaterThan(0);
+    expect(guard).toBeLessThan(b.indexOf("SET status = 'reserved'"));
+  });
+  it("DEC-127: declutter_offer_swap refuses it before any trade row is written", () => {
+    const b = body("declutter_offer_swap");
+    const guard = b.search(/IF public\.is_test_subject\(v_uid\) IS DISTINCT FROM public\.is_test_subject\(v_ok\.o_seller_id\) THEN\s+RAISE EXCEPTION 'item_not_found'/);
+    expect(guard).toBeGreaterThan(0);
+    expect(guard).toBeLessThan(b.indexOf("INSERT INTO public.declutter_swap_offers"));
+  });
+});
+
+describe("DEC-135: the seller's Buyer paid bell says what to do next for every handover", () => {
+  const paid = blankSqlComments(effectiveDefs("supabase/migrations").get("declutter_mark_order_paid")?.stmt ?? "");
+  const STEPS = [
+    "Once it''s out, post a photo of it from Selling. That photo is how you get paid.",
+    "They pick a time to meet next, and we''ll tell you when they do.",
+    "They pick a pickup time next, and we''ll tell you when they do.",
+    "A Helpr picks it up from you and brings it to them. Open Selling to see when.",
+    "You deliver it. Open Selling to see the day and time.",
+    "Ship it as shown in Selling.",
+  ];
+  it("DEC-135: the newest declutter_mark_order_paid has one next step per handover, before the Buyer paid notice", () => {
+    for (const step of STEPS) {
+      const at = paid.indexOf(`'${step}'`);
+      expect(at, step).toBeGreaterThan(0);
+      expect(at).toBeLessThan(paid.indexOf("'Buyer paid'"));
+    }
+  });
+  it("DEC-135: each new bell reads in Spanish too, and the English reads plain", () => {
+    const en = (step: string) => `The buyer paid $30 for "Lamp". ${step.replace(/''/g, "'")} You're paid 24 hours after the handover.`;
+    for (const step of STEPS.slice(1)) {
+      const es = noticeInSpanish(en(step));
+      expect(es, step).toMatch(/^El comprador pagó \$30 por "Lamp"\. .+ Le pagamos 24 horas después de la entrega\.$/);
+      expect(en(step)).not.toMatch(AI_TELLS);
+    }
+    expect(noticeInSpanish(en(`Pickup Thu 12/4, 3–5 PM. Have it ready on the porch. ${STEPS[0]}`))).toMatch(/Cuando lo deje afuera, suba una foto desde Vendiendo\. Esa foto es la que le permite cobrar\./);
+  });
+
+  // Review of bd5557d (two merged duplicates): the bell never told a no-bank seller to add a bank, and never named the buyer.
+  const BANK = "Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout.";
+  it("DEC-135 review: a seller with no payouts set up is told to add a bank, and the bell opens the payment tab", () => {
+    expect(paid).toMatch(/v_payouts_on := EXISTS \(SELECT 1 FROM public\.profiles sp WHERE sp\.user_id = o\.seller_id AND sp\.stripe_payouts_enabled IS TRUE\);/);
+    expect(paid).toContain(`CASE WHEN v_payouts_on THEN '' ELSE ' ${BANK}' END`);
+    expect(paid).toContain("CASE WHEN v_payouts_on THEN '/declutter?view=selling' ELSE '/profile?tab=payment' END, o.buyer_id);");
+    expect(paid.indexOf("v_payouts_on :=")).toBeLessThan(paid.indexOf("'Buyer paid'"));
+    expect(BANK).not.toMatch(AI_TELLS);
+    // DEC-135 second review: "24 hours after the handover" then "right after the handover" contradicted itself, and a
+    // first payout to a new bank can take 7 to 14 days (DEC-295), so the bank line makes no timing promise.
+    expect(paid).not.toContain("right after the handover");
+    expect(BANK).not.toMatch(/right after|right away|instantly|same day/i);
+  });
+  it("DEC-135 review: the bell names the buyer unless a block or a ban hides them, as declutter_take_item does", () => {
+    expect(paid).toMatch(/IF NOT public\.declutter_names_hidden\(o\.buyer_id, o\.seller_id\) THEN\s+SELECT public\.member_display_name\(bp\.full_name, NULL\) INTO v_buyer_name FROM public\.profiles bp WHERE bp\.user_id = o\.buyer_id;/);
+    expect(paid).toContain("format('%s paid %s for %s. %sYou''re paid 24 hours after the handover.%s', COALESCE(NULLIF(v_buyer_name, ''), 'The buyer'),");
+    expect(paid).not.toContain("format('The buyer paid %s for %s.");
+  });
+  it("DEC-135 review: the named and the add-your-bank bells read whole in Spanish", () => {
+    const en = (who: string, step: string, bank: boolean) =>
+      `${who} paid $30 for "Lamp". ${step ? `${step.replace(/''/g, "'")} ` : ""}You're paid 24 hours after the handover.${bank ? ` ${BANK}` : ""}`;
+    const ENGLISH = /paid|Selling|handover|bank|They pick|Helpr picks|You deliver|Ship it/;
+    for (const step of ["", ...STEPS.slice(1)]) {
+      for (const bank of [false, true]) {
+        const es = noticeInSpanish(en("Nikki B.", step, bank));
+        expect(es, `${step} ${bank}`).toMatch(/^Nikki B\. pagó \$30 por "Lamp"\. (.+ )?Le pagamos 24 horas después de la entrega\./);
+        expect(es, `${step} ${bank}`).not.toMatch(ENGLISH);
+        expect(es.endsWith("Agregue su banco con Stripe ahora (unos 5 minutos) para que nada detenga su pago."), `${step} ${bank}`).toBe(bank);
+        // "The buyer" (a hidden name) still reads as El comprador.
+        expect(noticeInSpanish(en("The buyer", step, bank)), `${step} ${bank}`).toMatch(/^El comprador pagó \$30 por "Lamp"\./);
+      }
+    }
+    const porch = noticeInSpanish(en("Nikki B.", `Pickup: Sat, Dec 12 at 9:00 AM. ${STEPS[0]}`, true));
+    expect(porch).toMatch(/Esa foto es la que le permite cobrar\. Le pagamos 24 horas después de la entrega\. Agregue su banco/);
   });
 });

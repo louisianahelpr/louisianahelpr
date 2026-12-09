@@ -5,7 +5,7 @@
  * no-address rule are proven in SQL (src/test/pglite/helprRouteSuggestions.pglite.mjs).
  *
  * @mutate src/components/declutter/RouteSuggestions.tsx |     mutationFn: () => acceptTask(s.task_id, s.pickup_slot_start), |     mutationFn: () => acceptTask(s.task_id, new Date().toISOString()),
- * @mutate src/components/declutter/RouteSuggestions.tsx |         <span className="font-normal">{feeKnown ? ", about" : "About"} {s.extra_minutes} extra {s.extra_minutes === 1 ? "minute" : "minutes"}</span> |         <span className="font-normal" />
+ * @mutate src/components/declutter/RouteSuggestions.tsx |         <span className="font-normal">{s.extra_minutes === 1 ? t(feeKnown ? "ddw.sug.extra1" : "ddw.sug.extra1Alone") : t(feeKnown ? "ddw.sug.extraN" : "ddw.sug.extraNAlone", { n: s.extra_minutes })}</span> |         <span className="font-normal" />
  * @mutate src/components/declutter/RouteSuggestions.tsx |   const pay = firstDeliveryPay(s.take_home_cents, feeCents); |   const pay = firstDeliveryPay(s.take_home_cents, 0);
  * @mutate src/components/declutter/RouteSuggestions.tsx |         {feeKnown && <span className="tabular-nums | {true && <span className="tabular-nums
  * @mutate src/components/declutter/RouteSuggestions.tsx |   if (data.reason === "too_many_taken" && !withTaskId) { |   if (false) {

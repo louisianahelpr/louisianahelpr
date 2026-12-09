@@ -6,7 +6,7 @@
  * aspect-ratio photo box, incl. skeletons) wears it.
  * @mutate src/index.css |   --photo-empty: 60 4% 82%; |   --photo-empty: 220 13% 91%;
  * @mutate src/components/declutter/DeclutterItemCard.tsx | overflow-hidden rounded-xl bg-photo-empty lg:aspect-[4/5]"> | overflow-hidden rounded-xl bg-muted lg:aspect-[4/5]">
- * @mutate src/components/declutter/itemPhotoFrame.ts | item: "aspect-square max-h-[52dvh] max-sm:rounded-none sm:max-h-[max(55dvh,calc(100dvh-400px))] sm:aspect-[4/3] bg-photo-empty" | item: "aspect-square max-h-[52dvh] max-sm:rounded-none sm:max-h-[max(55dvh,calc(100dvh-400px))] sm:aspect-[4/3] bg-muted"
+ * @mutate src/components/declutter/itemPhotoFrame.ts | item: "aspect-square max-h-[52dvh] max-sm:rounded-none sm:max-h-[max(55dvh,calc(100dvh-400px))] sm:aspect-[4/3] lg:mx-auto lg:aspect-[4/5] lg:h-[min(calc(100dvh-200px),125cqw)] lg:w-auto lg:max-w-full lg:max-h-none bg-photo-empty" | item: "aspect-square max-h-[52dvh] max-sm:rounded-none sm:max-h-[max(55dvh,calc(100dvh-400px))] sm:aspect-[4/3] lg:mx-auto lg:aspect-[4/5] lg:h-[min(calc(100dvh-200px),125cqw)] lg:w-auto lg:max-w-full lg:max-h-none bg-muted"
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

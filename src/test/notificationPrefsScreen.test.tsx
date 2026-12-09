@@ -183,7 +183,7 @@ describe("the Declutter group", () => {
     PREFS_ROW = withDeclutterColumns();
     render(<NotificationPreferences />);
     await waitFor(() => expect(screen.getByTestId("declutter-notification-group")).toBeTruthy());
-    expect(screen.getByLabelText("Wanted matches push")).toBeTruthy();
+    expect(screen.getByLabelText("Wanted and saved searches push")).toBeTruthy(); // DEC-035 renamed the row
     expect(screen.getByLabelText("Offers push")).toBeTruthy();
   });
 

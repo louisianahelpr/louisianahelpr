@@ -308,7 +308,7 @@ serve(async (req) => {
         }
         if (/ban_review_open/.test(applyErr.message)) {
           return json(409, {
-            error: 'This account is under a ban settlement review. Confirm or lift it in the Fraud console first. Nothing was changed.',
+            error: 'This account is under a ban settlement review. Confirm or lift it under Fraud → Ban settlement reviews first. Nothing was changed.',
             code: 'ban_review_open',
           })
         }
@@ -522,8 +522,10 @@ serve(async (req) => {
 
       await notifyUser({
         user_id: targetUserId,
-        title: 'Please upload a clearer ID photo',
-        message: note || 'Your ID photo was a bit blurry. Snap a clearer one so we can get you started.',
+        // FTU-0755: the check takes live photos (nothing to "upload"), and only
+        // the ID step waits on this, not the whole account.
+        title: 'Please retake your ID photos',
+        message: note || "We couldn't read your last ID photos. Stripe will ask for a new photo of your ID and a selfie.",
         type: 'warning',
         // F465 (audit 11-10): straight to the ID step, like the email's button.
         link: '/home?verify_id=1',
@@ -531,11 +533,11 @@ serve(async (req) => {
 
       const { html, text } = await renderEmail(
         React.createElement(AdminActionEmail, {
-          preheader: 'Your ID photo was hard to read — please upload a clearer one.',
-          title: 'Quick fix needed on your ID',
+          preheader: "We couldn't read your last ID photos. Please retake them.",
+          title: 'Please retake your ID photos',
           greetingName: fullName,
           paragraphs: [
-            'Your ID photo was a bit hard to read on our end. Can you snap a clearer one so we can finish setting you up?',
+            "Our team couldn't read the photos from your last ID check. Stripe will ask for a new photo of your ID and a selfie. It takes about 2 minutes.",
           ],
           // `note` is admin-authored free text landing in an HTML document. It
           // used to be interpolated raw, then hand-escaped; as a JSX child
@@ -546,12 +548,12 @@ serve(async (req) => {
           // F185 (owner's message review 11-09): straight to the ID step (the ?verify_id=1 entry link every ID-check
           // notice uses), not the top of the profile; F184: "Note from our team", not staff jargon.
           ctaUrl: `${appUrl}/home?verify_id=1`,
-          ctaLabel: 'Upload a clearer photo',
+          ctaLabel: 'Retake my ID photos',
         }),
       )
       const emailResult = await queueEmail(admin, {
         to: profile.email,
-        subject: 'Louisiana Helpr: please upload a clearer ID photo',
+        subject: 'Louisiana Helpr: please retake your ID photos',
         html,
         text,
         templateName: 'admin_id_reupload',
@@ -643,9 +645,62 @@ serve(async (req) => {
         )
       }
 
-      // If admin chose to bypass the next strike (one-time courtesy), keep
-      // strike number at the current level (still log the warning, but don't escalate).
-      const effectivePriorStrikes = bypassStrike ? Math.max(0, (priorStrikes || 0) - 1) : (priorStrikes || 0)
+      // FTU-1638: "warn without a strike" (bypass) used to save a COUNTED row
+      // while the email named a lower strike, so a member told "strike 2 of 3"
+      // was really at 3 and their next strike suspended them. A bypass now
+      // writes no strike row and changes no standing (strike rows are written
+      // only by admin_apply_account_action, Q1494); the warning is recorded in
+      // the audit log with strike_added: false, and the member is told plainly
+      // that no strike was added.
+      if (bypassStrike) {
+        const { error: noteAuditErr } = await admin.from('admin_audit_log').insert({
+          admin_id: userData.user.id,
+          action: 'formal_warning',
+          target_id: targetUserId,
+          target_type: 'user',
+          details: { note, reason_category: reasonCategory, strike_number: priorStrikes || 0, prior_strikes: priorStrikes || 0, bypass_strike: true, strike_added: false },
+        })
+        // The audit row is the only record of a no-strike warning: fail loudly.
+        if (noteAuditErr) throw new Error(`Failed to record the warning: ${noteAuditErr.message}`)
+        const noteTitle = 'A warning from our team (no strike added)'
+        await notifyUser({
+          user_id: targetUserId,
+          title: noteTitle,
+          message: `${note || "Our team noticed something that breaks a community rule."} No strike was added this time.`,
+          type: 'warning',
+          link: '/rules',
+        }, 'formal_warning(no strike)')
+        const noteEmail = await renderEmail(
+          React.createElement(AdminActionEmail, {
+            preheader: 'A warning from our team. No strike was added to your account.',
+            title: noteTitle,
+            greetingName: fullName,
+            paragraphs: [note ? 'We\'re writing about something on your account that breaks our community rules:' : STRIKE_NO_NOTE_LINE],
+            callouts: [
+              ...(note ? [{ tone: 'note' as const, body: note }] : []),
+              { tone: 'plain' as const, body: ['No strike was added this time. ', STRIKE_RULE] },
+            ],
+            ctaUrl: `${appUrl}/rules`,
+            ctaLabel: 'Read the community rules',
+          }),
+        )
+        const noteEmailResult = await queueEmail(admin, {
+          to: profile.email,
+          subject: 'Louisiana Helpr: a warning from our team (no strike added)',
+          html: noteEmail.html,
+          text: noteEmail.text,
+          templateName: 'admin_formal_warning',
+          replyTo: SUPPORT_EMAIL,
+        })
+        if (!noteEmailResult.ok) console.error('[admin-user-actions] formal_warning(no strike) email not queued:', noteEmailResult.error)
+        return new Response(JSON.stringify({
+          success: true,
+          strike_number: priorStrikes || 0,
+          action_taken: 'note',
+          ...emailStatusFields(noteEmailResult),
+        }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      }
+      const effectivePriorStrikes = priorStrikes || 0
       const strikeNumber = effectivePriorStrikes + 1
       let actionTaken: 'warning' | 'final_warning' | 'suspension' = 'warning'
       let cancelBidsAfterStrike = false
@@ -760,7 +815,7 @@ serve(async (req) => {
         }
         if (/ban_review_open/.test(applyErr.message)) {
           return new Response(JSON.stringify({
-            error: 'This account is under a ban settlement review. Confirm or lift it in the Fraud console first. Nothing was changed.',
+            error: 'This account is under a ban settlement review. Confirm or lift it under Fraud → Ban settlement reviews first. Nothing was changed.',
             code: 'ban_review_open',
           }), { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
         }
@@ -916,7 +971,7 @@ serve(async (req) => {
           }
           if (/ban_review_open/.test(applyErr.message)) {
             return new Response(JSON.stringify({
-              error: 'This account is under a ban settlement review. Confirm or lift it in the Fraud console first. Nothing was changed.',
+              error: 'This account is under a ban settlement review. Confirm or lift it under Fraud → Ban settlement reviews first. Nothing was changed.',
               code: 'ban_review_open',
             }), { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
           }

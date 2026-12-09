@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { ilikeContains } from "@/lib/postgrestIlike";
+import { jobSearchOr } from "@/lib/browseSearch";
 import { earlyAccessDelayMs } from "@/lib/earlyAccess";
 import { jobWhenRange } from "@/lib/jobWhenFilter";
 import { categoriesForFilter } from "@/lib/jobCategoryGroups";
-import { categoriesMatchingSearch } from "@/lib/jobCategories";
 
 // True total of jobs matching the current Browse filters — NOT "how many
 // have loaded into memory so far."
@@ -177,10 +176,9 @@ export async function fetchDashboardJobsCount(filters: DashboardJobsCountFilters
   if (boostedOnly) query = query.gt("boost_expires_at", now.toISOString());
   if (searchQuery.trim()) {
     // Q2350: a quoted value, so a comma or ")" in the search cannot break the `.or()` list (src/lib/postgrestIlike.ts).
-    const q = ilikeContains(searchQuery.trim());
-    // The category a job sits under matches too ("yard" counts "Yard work", A2-C22), as the list does.
-    const cats = categoriesMatchingSearch(searchQuery);
-    query = query.or(`title.ilike.${q},description.ilike.${q}${cats.length ? `,category.in.(${cats.join(",")})` : ""}`);
+    // The category a job sits under matches too ("yard" counts "Yard work", A2-C22), and the town and parish on the
+    // card (JOB-002), as the list does: /search's own predicate (jobSearchOr).
+    query = query.or(jobSearchOr(searchQuery));
   }
   if (expiresWithin) {
     const hoursMap: Record<string, number> = { "24h": 24, "3d": 72, "7d": 168 };

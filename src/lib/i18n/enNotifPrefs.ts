@@ -32,7 +32,7 @@ export const enNotifPrefs = {
   "np.l.declutter_pickups": "Pickups",
   "np.l.declutter_refunds": "Refunds",
   "np.l.declutter_price_drops": "Price drops",
-  "np.l.declutter_wanted": "Wanted matches",
+  "np.l.declutter_wanted": "Wanted and saved searches", // DEC-035: was "Wanted matches"; the save-search sheet names this row
   "np.l.admin_activity": "Member activity",
   "np.l.shops_orders": "Orders",
   "np.l.shops_messages": "Shop messages",

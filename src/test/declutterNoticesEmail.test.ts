@@ -14,7 +14,7 @@
  *   - M4: the "Card saved" notice and the payment page's consent line say the same thing.
  *
  * @mutate supabase/migrations/20261206145639_declutter_question_emails.sql |   WHEN (NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_refunds', 'declutter_questions') |   WHEN (NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_questions')
- * @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Someone''s buying your item',\n      -- CHANGED 20261112023602 |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Sold: waiting for the buyer to pay',\n      -- CHANGED 20261112023602
+ * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Someone''s buying your item',\n      -- CHANGED 20261112023602 |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Sold: waiting for the buyer to pay',\n      -- CHANGED 20261112023602
  * @mutate supabase/migrations/20261108202546_declutter_notices_email_and_honest_sold.sql |             OR (q.pickup_at IS NULL AND q.created_at <= p_now - interval '48 hours')) |             OR false)
  * @mutate supabase/functions/declutter-checkout/index.ts |   "We'll save this card so your next Declutter buy is quicker. It's only charged when you tap Pay | "We'll save this card. It's only charged when you tap Pay
  * @mutate supabase/functions/declutter-checkout/index.ts |       ...consentText, |

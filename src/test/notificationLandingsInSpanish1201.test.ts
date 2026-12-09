@@ -6,7 +6,7 @@
  *
  * @mutate src/components/job-card/useManageDeepLink.ts |     : wordInLang("dl.notOnPosted", "That job is no longer in Posted."); |     : "That job is no longer in Posted.";
  * @mutate src/pages/messages/messagesData/loadConversations.ts |   if (!res.data) return { problem: wordInLang("dl.threadGone", "This conversation isn't available.") }; |   if (!res.data) return { problem: "This conversation isn't available." };
- * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) }); |   const title = `You have ${Math.min(n, 3)} of 3 strikes.`;
+ * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n }); |   const title = n > 3 ? t("dsl.strike.many", { n }) : `You have ${n} of 3 strikes.`;
  * @mutate src/components/declutter/useLinkedOrder.ts |     toast(wordInLang("dl.orderMissing", LINKED_ORDER_MISSING)); |     toast(LINKED_ORDER_MISSING);
  */
 import { afterEach, describe, expect, it } from "vitest";
@@ -46,6 +46,7 @@ describe("audit 12-1 #66 (part): notification landings in Spanish", () => {
     expect(load.match(/wordInLang\("dl\.threadFailed"/g)?.length).toBe(2);
     expect(load).not.toMatch(/problem: "/);
     expect(src("src/components/declutter/useLinkedOrder.ts")).toContain('toast(wordInLang("dl.orderMissing", LINKED_ORDER_MISSING));');
-    expect(src("src/components/declutter/DeclutterTabHeads.tsx")).toContain('t("dsl.sw.strikesNow", { n: Math.min(n, 3) })');
+    // Q4-34 (DEC-506): past 3 strikes the title is dsl.strike.many, up to 3 dsl.sw.strikesNow.
+    expect(src("src/components/declutter/DeclutterTabHeads.tsx")).toContain('t("dsl.sw.strikesNow", { n })');
   });
 });

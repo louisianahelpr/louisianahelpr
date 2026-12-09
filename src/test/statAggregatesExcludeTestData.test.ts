@@ -85,6 +85,8 @@ const ALLOWED: Record<string, string> = {
   // 20261101230519 (A3-18/A3-50): count(*) - 1 over ONE order's own cart lines, for "<item> and N more" in that
   // order's own book-by reminder; a service_role cron sweep, not a number over members.
   declutter_book_by_reminder_sweep: "counts one order's own cart lines for the words of that order's own reminder, not a stat over members",
+  // Q4-53 DEC-091 (20261209210000): the expiry notice names one bundle ask's first item and counts its others ("and 2 more").
+  declutter_bundle_sweep: "counts one bundle ask's own items for the words of that ask's own expiry notice, not a stat over members",
   // 20261102002217 (A3-81): count(*) over ONE order's own cart lines (item_count on the caller's own refund step);
   // every row is an order where the caller is the buyer or the seller (lh-authz-rls, lead verdict b124).
   // A3-112 follow-up (20261102033426): sums the refunds on the CALLER's own orders (buyer_id = auth.uid()) for Money >

@@ -1493,6 +1493,8 @@ export interface MyOffer {
   /** F356 (20261111223500, owner 11-11): on the SELLER's row, the buyer as first name + last initial ("Ann S.").
    *  Null on the buyer's own row and on a reply to a Wanted post; absent before that migration is on prod. */
   buyer_display?: string | null;
+  /** DEC-085 (20261209210000): why a voided offer closed; null for older rows and before that migration is on prod. */
+  close_reason?: "hold" | "sold" | "paused" | "taken_down" | "came_down" | "blocked" | "free" | null;
 }
 
 export interface CartLine {

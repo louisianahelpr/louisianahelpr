@@ -363,6 +363,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   invalid_status: "That delivery can't be closed that way.",
   unknown_task_source: "That delivery's source isn't known.",
   // Haul-away (20261017070827): its words are in ./haulAwayErrors (loaded only with the haul-away code, Q178).
+  // DEC-093 (20261209210000): accept or counter while an edited listing is re-checked.
+  item_in_review: "This listing is being checked. Try again in a few minutes.",
 };
 
 /**

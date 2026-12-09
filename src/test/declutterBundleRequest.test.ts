@@ -8,7 +8,7 @@
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql | IF NOT FOUND OR v_req.seller_id <> v_uid THEN | IF NOT FOUND THEN
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql | EXCEPTION WHEN SQLSTATE '55000' OR SQLSTATE 'PT404' OR SQLSTATE 'P0002' OR SQLSTATE '22023' THEN | EXCEPTION WHEN SQLSTATE 'XX999' THEN
  * @mutate supabase/migrations/20261104103528_declutter_bundle_request.sql | GRANT EXECUTE ON FUNCTION public.declutter_bundle_sweep() TO service_role; | GRANT EXECUTE ON FUNCTION public.declutter_bundle_sweep() TO authenticated;
- * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |     SELECT * INTO v_item FROM public.declutter_lock_buyable_item(v_item_id, v_uid); |     SELECT seller_id AS o_seller_id, current_price_cents AS o_price_cents INTO v_item FROM public.declutter_items WHERE id = v_item_id;
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |     SELECT * INTO v_item FROM public.declutter_lock_buyable_item(v_item_id, v_uid); |     SELECT seller_id AS o_seller_id, current_price_cents AS o_price_cents INTO v_item FROM public.declutter_items WHERE id = v_item_id;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

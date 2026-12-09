@@ -386,6 +386,8 @@ export const enScreens = {
   // Sign-up and Finish your profile only (land #5223, Q178: off enCore, every page's first download).
   "lang.legalInEnglish": "The legal terms are in English. A Spanish summary is on the Terms page.",
   "common.timedOut": "{label} timed out. Please check your connection and try again.",
+  // useSectionTabs' coming-soon toast (wordInLang: the English is inline; this line keeps the key a MsgKey).
+  "nav.isComingSoon": "{label} is coming soon",
 } as const;
 
 addEnglish(enScreens);

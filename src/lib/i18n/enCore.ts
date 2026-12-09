@@ -46,9 +46,7 @@ export const enCore = {
   "nav.primary": "Primary",
   "nav.bottom": "Bottom navigation",
   "nav.comingSoon": "{label}, coming soon",
-  "nav.isComingSoon": "{label} is coming soon",
 
-  "zip.unknown": "We don't recognize that as a Louisiana ZIP code. What shows near you goes by parish, so double-check it, or nearby posts won't reach you.",
   // Jobs browse (the section tabs)
   "tabs.browse": "Browse",
   "tabs.nToDo": "{n} to do",

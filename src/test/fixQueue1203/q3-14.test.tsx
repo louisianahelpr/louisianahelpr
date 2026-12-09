@@ -8,6 +8,7 @@
  * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | {!santa && <span data-swipe-saved-where="">{W.swipeSavedWhere}</span>} |
  * @mutate src/pages/info/holidays/HolidayHub.tsx |     ...(undatedLights.length ? [{ key: "undated-lights", day: null, items: undatedLights }] : []), |
  * @mutate src/content/giftGuides.ts | "/holidays": { lead: "Louisiana Holiday Hub", title: "Christmas lights & holiday events", tint: "green" }, | "/holidays": { lead: "lights & events", title: "Louisiana Holiday Hub", tint: "green" },
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | data-holiday-region-row="" | data-holiday-region-gone=""
  * @mutate src/content/printables.ts | { label: "Download free PDF (21 pages)", href: "/printables/coloring-book/christmas-coloring-book-girls.pdf" | { label: "Download", href: "/printables/coloring-book/christmas-coloring-book-girls.pdf"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -194,6 +195,20 @@ describe("Q3-14: Holiday Hub and holiday help", () => {
     const h1 = container.querySelector("[data-gift-words] h1#gift-guide-title");
     expect(h1?.querySelector(".gg-banner-fit")?.textContent).toBe("Christmas lights & holiday events");
     expect(container.querySelector("[data-gift-words] .gg-lead")?.textContent).toBe("Louisiana Holiday Hub");
+  });
+
+  it("V-553: a visible region row (All regions first) sits on the page, outside the Filter panel, and a chip narrows the list", () => {
+    vi.setSystemTime(new Date("2026-11-20T18:00:00Z"));
+    const { container } = render(<MemoryRouter initialEntries={["/holidays"]}><HolidayHub /></MemoryRouter>);
+    const row = container.querySelector<HTMLElement>("[data-holiday-region-row]");
+    expect(row).not.toBeNull();
+    const chips = [...row!.querySelectorAll<HTMLElement>("[data-holiday-region-chip]")];
+    expect(chips[0].textContent).toBe("All regions");
+    expect(chips.length).toBeGreaterThan(5);
+    const before = container.querySelector("[data-holiday-count]")!.textContent;
+    fireEvent.click(chips[1]);
+    expect(chips[1].getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector("[data-holiday-count]")!.textContent).not.toBe(before);
   });
 
   it("V-160: How it works comes before the job cards, right under Find work / Post a job", () => {

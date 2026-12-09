@@ -20,7 +20,7 @@
  *
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     const photo = h === "porch" ? " Once it's out, post a photo of it from the sale. That photo is how you get paid." : ""; |     const photo = "";
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadEdgeFunction } from "../edge/harness";
 import { resetEnv, setEnv } from "../edge/mocks/deno-runtime";
 import { resetStripeMock, stripeMock } from "../edge/mocks/stripe";
@@ -185,6 +185,9 @@ describe("DEC-135: the seller's You sold email names the porch photo", () => {
     return (emailRenders as Rendered[]).find((e) => /^(You sold|Vendió) /.test(e.props.title))?.props.message ?? "";
   }
   const SLOT = { pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" };
+  // Q3-38 FTU-0572 review: the email names only a slot still ahead, so the clock sits before SLOT (Date only).
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-04T12:00:00Z")); });
+  afterEach(() => { vi.useRealTimers(); });
 
   it("DEC-135: a booked porch pickup says the photo is how the seller gets paid, English and Spanish", async () => {
     expect(await sold({ handover: "porch", ...SLOT })).toMatch(/Pickup: Sat, Dec 5 from 9:00 AM to 11:00 AM Central\. Once it's out, post a photo of it from the sale\. That photo is how you get paid\. You're paid 24 hours/);

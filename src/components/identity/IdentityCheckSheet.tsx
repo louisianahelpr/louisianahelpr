@@ -16,6 +16,7 @@ import { report } from "@/lib/errorLogger";
 import "@/lib/i18n/enIdentity";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+import { idvMissLine } from "./idvMissLine";
 import {
   closeIdentityCheck,
   identityReviewIsStale,
@@ -144,6 +145,10 @@ export function IdentityCheckHost() {
 
   const canRestart = view === "with_team" && !restartOff;
   const staleReview = canRestart && identityReviewIsStale(reviewSince);
+  // FTU-1443: a photo Stripe could not use is a retake, so its line shows and "Try again with Stripe" leads.
+  const missKey = canRestart ? idvMissLine((profile as { idv_failure_code?: string | null } | null)?.idv_failure_code) : null;
+  const retryLeads = staleReview || missKey !== null;
+  const waitLine = canRestart && !staleReview;
   const copy =
     view === "start" ? null
     : view === "with_team" ? (restartOff ? REVIEW_ONLY : staleReview ? STALE_REVIEW : COPY.with_team)
@@ -244,10 +249,12 @@ export function IdentityCheckHost() {
             <span className="mt-0.5 shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-primary/10 text-primary" aria-hidden>
               {view === "verified" ? <ShieldCheck className="w-5 h-5" /> : view === "failed" ? <UserRound className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
             </span>
-            <p className="text-ds-15 text-foreground">{t(copy!.body)}</p>
+            <p className="text-ds-15 text-foreground">
+              {missKey ? `${t(missKey)} ` : ""}{t(copy!.body)}{waitLine ? ` ${t("idv.with_team.wait")}` : ""}
+            </p>
           </div>
         )}
-        {canRestart && !staleReview ? (
+        {canRestart && !retryLeads ? (
           // Under 48 h: "with our team" leads, and a fresh check is offered second.
           <SheetFooter className="pt-5">
             <SheetSecondaryAction onClick={start} disabled={loading} data-testid="identity-check-restart">
@@ -259,7 +266,7 @@ export function IdentityCheckHost() {
             </SheetPrimaryAction>
           </SheetFooter>
         ) : canRestart ? (
-          // Stale (over 48 h, no decision): the fresh check leads.
+          // Stale (over 48 h, no decision), or a photo Stripe could not use (FTU-1443): the fresh check leads.
           <SheetFooter className="pt-5">
             <SheetSecondaryAction onClick={closeIdentityCheck} disabled={loading}>
               {t("idv.btn.notNow")}

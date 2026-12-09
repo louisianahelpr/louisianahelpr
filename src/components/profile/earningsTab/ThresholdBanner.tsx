@@ -1,6 +1,8 @@
 import { FileCheck2, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FORM_1099K_TRANSACTION_THRESHOLD, form1099kGrossLabel } from "@/lib/moneyLimits";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 
 interface ThresholdBannerProps {
   ytdYear: number;
@@ -17,6 +19,7 @@ interface ThresholdBannerProps {
 // tax note at the bottom of the same tab said $20,000 / 200 transactions.
 // One screen, two answers about the same tax form.
 export function ThresholdBanner({ ytdYear, onOpenExport, onDismiss }: ThresholdBannerProps) {
+  const { t } = useLanguage(); // FTU-1369: in the member's language.
   return (
     <div
       className="rounded-2xl p-4 flex items-start gap-3"
@@ -45,18 +48,18 @@ export function ThresholdBanner({ ytdYear, onOpenExport, onDismiss }: ThresholdB
           className="font-display font-bold leading-tight text-ds-16"
           style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
         >
-          You've crossed the {form1099kGrossLabel()} mark for {ytdYear}.
+          {t("mny.x.thTitle", { amount: form1099kGrossLabel(), year: ytdYear })}
         </h3>
         <p
           className="font-sans mt-1 leading-snug text-ds-12"
           style={{ color: "hsl(var(--olivewood) / 0.8)" }}
         >
-          With {FORM_1099K_TRANSACTION_THRESHOLD}+ transactions you may receive a 1099-K from Stripe. Download a payout statement now so you're not scrambling in April.
+          {t("mny.x.thBody", { n: FORM_1099K_TRANSACTION_THRESHOLD })}
         </p>
         <div className="mt-2 flex items-center gap-2">
           <Button type="button" variant="primary" size="sm" onClick={onOpenExport} className="text-ds-13">
             <FileText className="w-3.5 h-3.5" />
-            Download tax statement
+            {t("mny.x.thCta")}
           </Button>
         </div>
       </div>
@@ -65,7 +68,7 @@ export function ThresholdBanner({ ytdYear, onOpenExport, onDismiss }: ThresholdB
         variant="ghost"
         size="iconCompact"
         onClick={onDismiss}
-        aria-label="Dismiss"
+        aria-label={t("mny.x.thDismiss")}
         className="shrink-0 -mr-1 -mt-1 ctl-exit text-muted-foreground hover:text-foreground"
       >
         <X className="w-4 h-4" />

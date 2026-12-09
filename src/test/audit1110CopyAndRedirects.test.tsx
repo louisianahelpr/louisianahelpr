@@ -18,7 +18,7 @@
  * @mutate src/pages/messages/messagesData/sendHandlers.ts |     if (!requireOnline(OFFLINE_MESSAGE_KEPT)) return false; |     if (!requireOnline()) return false;
  * @mutate src/components/notificationPreferences/PushDeviceHint.tsx | wordInLang("np.push.ctaWeb", "Turn on alerts in this browser") | wordInLang("np.push.ctaWeb", "Turn on app notifications")
  * @mutate src/components/messages/ConversationList.tsx |         placeholder={`${t("chat.searchHint")}…`} |         placeholder={`${t("chat.search")}…`}
- * @mutate src/components/profile/ProfileEditForm.tsx |               <p className="text-ds-11 text-muted-foreground" data-skills-hint="">Only if you want to work jobs.</p>\n |
+ * @mutate src/components/profile/ProfileEditForm.tsx |               <p className="text-ds-11 text-muted-foreground" data-skills-hint="">{wordInLang("pef.onlyIfWork", "Only if you want to work jobs.")}</p>\n |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -117,6 +117,7 @@ describe("audit 11-10: inbox search placeholder (F480) and the help-with hint (F
 
   it("F458: one line under 'I can help with' says it is for working jobs", () => {
     const form = read("src/components/profile/ProfileEditForm.tsx");
-    expect(form).toContain('data-skills-hint="">Only if you want to work jobs.</p>');
+    // FTU-0595 (Q3-28): the line is drawn through wordInLang so it reads in Spanish too.
+    expect(form).toContain('data-skills-hint="">{wordInLang("pef.onlyIfWork", "Only if you want to work jobs.")}</p>');
   });
 });

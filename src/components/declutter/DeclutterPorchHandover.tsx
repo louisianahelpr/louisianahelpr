@@ -503,6 +503,8 @@ export function SellerDeliveryMoney({ itemsCents, problemOpen = false }: { items
  * Audit 11-10 F378: the buyer's caption said "Report it before you take your pickup photo" with no Report button in
  * sight (the card's own "Report a problem" waits for the pickup time to pass). `onProblem` puts a text button right
  * under that sentence, opening the card's one problem form; the card leaves it out while a problem is already open.
+ * Q3-18 FTU-1146: the card finishes a porch pickup with "I got it" only (the pickup photo sits inside that sheet), so the
+ * buyer's caption says report it before you tap I got it, not before a pickup photo step the card no longer has.
  */
 export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; side: "buyer" | "seller"; onProblem?: () => void }) {
   const h = useMyHandover(orderId);
@@ -533,7 +535,7 @@ export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; s
       {h.data.set_out_note && <p className="text-ds-14 [overflow-wrap:anywhere]" data-porch-note="">"{h.data.set_out_note}"</p>}
       <figcaption className="text-ds-13 text-muted-foreground">
         {side === "buyer"
-          ? "This photo shows where it is. Something wrong? Report it before you take your pickup photo."
+          ? t("dho.porchOutBuyerCap")
           : "The buyer sees this photo."}
       </figcaption>
       {side === "buyer" && onProblem && (

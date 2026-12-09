@@ -11266,6 +11266,7 @@ export type Database = {
           idv_attempt_count: number
           idv_attempted_at: string | null
           idv_confidence: number | null
+          idv_failure_code: string | null
           idv_failure_reason: string | null
           idv_session_id: string | null
           idv_status: string | null
@@ -11379,6 +11380,7 @@ export type Database = {
           idv_attempt_count?: number
           idv_attempted_at?: string | null
           idv_confidence?: number | null
+          idv_failure_code?: string | null
           idv_failure_reason?: string | null
           idv_session_id?: string | null
           idv_status?: string | null
@@ -11492,6 +11494,7 @@ export type Database = {
           idv_attempt_count?: number
           idv_attempted_at?: string | null
           idv_confidence?: number | null
+          idv_failure_code?: string | null
           idv_failure_reason?: string | null
           idv_session_id?: string | null
           idv_status?: string | null
@@ -14290,9 +14293,13 @@ export type Database = {
           problem_at: string | null
           problem_note: string | null
           problem_photo_path: string | null
+          problem_withdrawn_at: string | null
           ready_at: string | null
           ready_photo_path: string | null
           shop_confirmed_at: string | null
+          shop_side_at: string | null
+          shop_side_note: string | null
+          shop_side_photo_path: string | null
         }
         Insert: {
           confirmed_at?: string | null
@@ -14305,9 +14312,13 @@ export type Database = {
           problem_at?: string | null
           problem_note?: string | null
           problem_photo_path?: string | null
+          problem_withdrawn_at?: string | null
           ready_at?: string | null
           ready_photo_path?: string | null
           shop_confirmed_at?: string | null
+          shop_side_at?: string | null
+          shop_side_note?: string | null
+          shop_side_photo_path?: string | null
         }
         Update: {
           confirmed_at?: string | null
@@ -14320,9 +14331,13 @@ export type Database = {
           problem_at?: string | null
           problem_note?: string | null
           problem_photo_path?: string | null
+          problem_withdrawn_at?: string | null
           ready_at?: string | null
           ready_photo_path?: string | null
           shop_confirmed_at?: string | null
+          shop_side_at?: string | null
+          shop_side_note?: string | null
+          shop_side_photo_path?: string | null
         }
         Relationships: [
           {
@@ -24341,6 +24356,11 @@ export type Database = {
         Args: { p_note: string; p_order_id: string; p_photo_path?: string | null }
         Returns: Json
       }
+      shops_add_problem_side: {
+        Args: { p_note: string; p_order_id: string; p_photo_path?: string | null }
+        Returns: Json
+      }
+      shops_withdraw_problem: { Args: { p_order_id: string }; Returns: Json }
       shops_set_handover_mode: { Args: { p_mode: string }; Returns: string }
       shops_set_delivery: { Args: { p_delivers: boolean; p_fee_cents: number; p_radius_miles: number }; Returns: Json }
       shops_set_custom_orders: { Args: { p_mode: string }; Returns: string }

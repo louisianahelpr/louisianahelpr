@@ -206,12 +206,13 @@ export function SectionCreateFab({ section, text: given, add: own, round = false
       {...(add ? {} : { "aria-haspopup": "dialog" as const, "aria-expanded": sheetOpen })}
       onClick={isPost ? gate.gate("post", go) : go}
       {...(isPost ? gate.gatedProps("post") : {})}
-      className={`fixed bottom-safe-nav ${round ? FAB_ROUND_RIGHT : "right-4"} z-40 rounded-full font-semibold shadow-lg [&>svg]:h-5 [&>svg]:w-5 ${folded ? "w-12 px-0" : "gap-1.5 pl-4 pr-5"} transition-[opacity,transform] duration-200 ${away ? "pointer-events-none translate-y-4 opacity-0" : ""}`}
+      className={`fixed bottom-safe-nav ${round ? FAB_ROUND_RIGHT : "right-4"} z-40 rounded-full font-semibold shadow-lg [&>svg]:h-5 [&>svg]:w-5 ${round ? "w-12 flex-col gap-0 px-0 leading-none [&>svg]:!h-4 [&>svg]:!w-4" : folded ? "w-12 px-0" : "gap-1.5 pl-4 pr-5"} transition-[opacity,transform] duration-200 ${away ? "pointer-events-none translate-y-4 opacity-0" : ""}`}
       data-lifted={scroll.lift > 0 ? "" : undefined}
       style={{ marginRight: "var(--safe-area-right, 0px)", marginBottom: scroll.lift > 0 ? scroll.lift : undefined }}
     >
       <Plus aria-hidden />
-      {!folded && text}
+      {/* FTU-1061 (fix queue 12-03): the always-round button says its word under the "+" ("+ Sell"), at the same size and spot. */}
+      {round ? <span aria-hidden className="text-ds-11 font-semibold leading-none" data-fab-word="">{text}</span> : !folded && text}
     </Button>,
     document.body,
   );

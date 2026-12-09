@@ -340,16 +340,23 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
  */
 export const EXTRA_SECTIONS: Record<string, { table: string; scope: string; stripped: string[]; noPersonColumn?: true }> = {
   // Shops audit 11-12 S014 (20261112081700): the handover steps of each order the member is a side of (no person column), without
-  // the problem note; the buyer who wrote a problem note gets it in its own section.
+  // the problem note or the shop's side of it (SHO-255); the buyer who wrote a problem note gets it in its own section.
   shop_handovers: {
     table: "shop_handovers",
     scope: "WHERE EXISTS (SELECT 1 FROM public.shop_orders o WHERE o.id = t.order_id AND v_uid IN (o.buyer_id, o.seller_id))",
-    stripped: ["problem_note"],
+    stripped: ["problem_note", "shop_side_note", "shop_side_photo_path"],
     noPersonColumn: true,
   },
   shop_handover_problem_notes: {
     table: "shop_handovers",
     scope: "WHERE t.problem_note IS NOT NULL AND EXISTS (SELECT 1 FROM public.shop_orders o WHERE o.id = t.order_id AND o.buyer_id = v_uid)",
+    stripped: [],
+    noPersonColumn: true,
+  },
+  // SHO-255 (20261209061600): the shop's side of a buyer's problem report goes back to the shop only, never the buyer.
+  shop_handover_problem_sides: {
+    table: "shop_handovers",
+    scope: "WHERE t.shop_side_note IS NOT NULL AND EXISTS (SELECT 1 FROM public.shop_orders o WHERE o.id = t.order_id AND o.seller_id = v_uid)",
     stripped: [],
     noPersonColumn: true,
   },

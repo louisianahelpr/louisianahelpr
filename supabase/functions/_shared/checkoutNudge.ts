@@ -39,9 +39,12 @@ export function checkoutNudgeMessage(jobTitle: string | null | undefined): strin
   return `${what} isn't posted yet because checkout wasn't finished, and you weren't charged. Open it to check the details and pay when you're ready.`;
 }
 
-/** Back to Post a job with this job's details filled in (the rebook loader reads the poster's own row). */
-function checkoutNudgeLink(jobId: string): string {
-  return `/post-job?rebook=${encodeURIComponent(jobId)}`;
+/**
+ * Back to Post a job with this job's details filled in, day and time too, opening at Review (FTU-0292: a distinct
+ * finish link, src/pages/post-job/finishPostLink.ts; the repost link called it "your last job" and dropped the date).
+ */
+export function checkoutNudgeLink(jobId: string): string {
+  return `/post-job?finish=${encodeURIComponent(jobId)}`;
 }
 
 type CheckoutNudgeStatus =

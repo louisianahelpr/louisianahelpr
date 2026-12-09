@@ -326,7 +326,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
       expect(primaries, c.id).toEqual(c.action ? [c.action] : []);
       // The rest of the card waits under Details.
       expect(el.querySelector("[data-order-body]"), c.id).toBeNull();
-      expect(within(el).getByRole("button", { name: "Details" })).toHaveAttribute("aria-expanded", "false");
+      expect(within(el).getByRole("button", { name: /^(Pickup|Order) details$/ })).toHaveAttribute("aria-expanded", "false");
       checked++;
     }
     expect(checked).toBe(CASES.length);
@@ -549,7 +549,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
     await waitFor(() => expect(card("hd3").querySelector("[data-order-step]")?.getAttribute("data-order-step")).toBe("3"));
     fireEvent.click(within(card("hd3")).getByRole("button", { name: "I got it" }));
     expect(await within(card("hd3")).findByText("Delivery card t-hd3 (asking: Do you have it?)")).toBeInTheDocument();
-    fireEvent.click(within(card("hd1")).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(card("hd1")).getByRole("button", { name: /^(Pickup|Order) details$/ }));
     expect(await within(card("hd1")).findByText("Delivery card t-hd1")).toBeInTheDocument();
   });
 

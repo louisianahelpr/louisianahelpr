@@ -38,7 +38,8 @@ export default function MySectionSheet({ menu, open, onOpenChange }: { menu: Sec
               <li key={i.key}>
                 <Link to={i.to} onClick={close} data-mine-item={i.key} className={ROW}
                   aria-label={i.count && i.count > 0 ? `${i.label}, ${formatUnreadBadge(i.count)} to do` : i.label}>
-                  <span className="min-w-0 flex-1 text-ds-16 font-semibold text-foreground">{i.label}</span>
+                  <span className="min-w-0 flex-1 text-ds-16 font-semibold text-foreground">{i.label}
+                    {i.caption && <span className="block text-ds-13 font-normal text-muted-foreground" data-mine-caption={i.key}>{i.caption}</span>}</span>
                   {i.quiet !== undefined && i.quiet > 0 && <span aria-hidden className="tabular-nums text-ds-14 text-muted-foreground">{i.quiet}</span>}
                   {i.count !== undefined && i.count > 0 && (
                     <span aria-hidden data-mine-count={i.key} className="min-w-[20px] h-5 rounded-full px-1.5 text-ds-11 font-bold leading-5 text-center" style={{ background: "hsl(var(--alert))", color: "#fff" }}>

@@ -26,7 +26,7 @@ import { DeclutterGallery } from "@/components/declutter/DeclutterGallery";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { getCity } from "@/lib/locationUtils";
 import { formatJobDate, hasJobStarted } from "@/lib/dateUtils";
-import { FactRow, whenLine } from "./jobFacts";
+import { FactRow, whenLine } from "./jobFacts"; import { OpenJobFacts, SaveJobControl } from "./openJobFacts";
 import { jobEyebrow } from "./jobEyebrow";
 import { useJobPage, useMyInstantBooking, useOfferedToMe, useOwesReview } from "./useJobPage";
 import { seriesSummary } from "@/lib/format";
@@ -401,7 +401,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     <AppPage
       title={job.title}
       backTo={isPoster ? "/posts" : "/jobs"}
-      titleActions={<>{share}{!isPoster && <ReportJobControl jobId={job.id} posterId={job.customer_id ?? null} posterFirst={posterFirst} hired={isHired} job={job} />}<span ref={setMenuHost} data-job-menu-host="" className="contents" /></>}
+      titleActions={<>{share}{!isPoster && !isHired && job.status === "open" && <SaveJobControl jobId={job.id} userId={userId} />}{!isPoster && <ReportJobControl jobId={job.id} posterId={job.customer_id ?? null} posterFirst={posterFirst} hired={isHired} job={job} />}<span ref={setMenuHost} data-job-menu-host="" className="contents" /></>}
     >
       <div data-job-page="" data-layout="v2" className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-x-6 lg:gap-y-5">
         {/* Audit 11-21 (G14): two real columns from 1024 up, head / Details / tracker / main LEFT, the side card RIGHT from
@@ -428,7 +428,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               </FactRow>
             ) : town ? <FactRow label={t("jobPage.whereRow")} data-job-town="">{town}</FactRow> : null}
             {/* JOBS-18: every visit, before they apply or answer; the hired Helpr and the poster read it in HiredSeriesSection (A3-44). */}
-            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesSummary(job)}</FactRow>}
+            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesSummary(job)}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />}
           </dl>
         </section>
 

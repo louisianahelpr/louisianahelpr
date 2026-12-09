@@ -592,4 +592,14 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.strike.many": "Tiene {n} faltas.",
   "dsl.strike.opensOn": "Declutter se vuelve a abrir para usted el {date}, cuando tenga menos de 3 faltas. Cada falta se borra 1 año después de recibirla.",
   "dsl.strike.pausedUnder3": "Declutter está pausado para usted hasta que tenga menos de 3 faltas. Cada falta se borra 1 año después de recibirla.",
+  "dho.addPickupPhoto": "Agregar una foto de la recogida (opcional)",
+  "dho.porchOutBuyerCap": "Esta foto muestra dónde está. ¿Algo está mal? Repórtelo antes de tocar Lo recibí.",
+  // Q3-31 review (FTU-1181)
+  "dsl.mgr.sellBodyTold": "\"{title}\": se cierran todas las demás ofertas y el comprador tiene 24 horas para pagar. {seller} recibe un aviso.",
+  "dsl.mgr.noBodyTold": "\"{title}\": esta oferta termina y se le avisa al comprador que es un no. {seller} también recibe un aviso.",
+  // Fix queue 1203 Q3-19 (FTU-1275, FTU-0998).
+  "ddv.q319.idVerified": "Identidad verificada",
+  "ddv.q319.truck": "Camioneta",
+  "ddv.q319.car": "Carro",
+  "ddv.q319.checkWho": "Confirme que es {who} antes de entregárselo.",
 };

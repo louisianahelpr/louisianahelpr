@@ -23,6 +23,7 @@
  * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx | ariaLabel="Close and release: close this dispute | ariaLabel="Close this dispute
  * @mutate e2e/journeys/02-marketplace.spec.ts | await pp.getByRole("button", { name: /^Send to / }).click(); | await pp.getByRole("button", { name: "Send revision request" }).click();
  * @mutate e2e/happy-path/state-matrix/stateMatrix.ts | Close and release + Ask support to decide row visible | Resolve & Pay + Escalate row visible
+ * @mutate supabase/functions/instant-job-match/index.ts |         message: `${job.title} in ${displayLocation}. Open it to see the details and apply.`, |         message: `${job.title} in ${displayLocation} · $${job.budget}. Tap to review and apply.`,
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsCompareCard.tsx |                 variant="outline" |                 variant={a === picked[0] ? "primary" : "outline"}
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -292,5 +293,19 @@ describe("Q3-12", () => {
     const card = src("src/pages/posts/postedJobs/applicantsPanel/ApplicantsCompareCard.tsx");
     expect(card).toMatch(/<Button\s+key=\{a\.id\}\s+variant="outline"/);
     expect(card).not.toMatch(/i === 0 \? "primary"/);
+  });
+
+  it("FTU-0347 / FTU-0562: job-match alerts and the daily parish list print no posted price, in English or Spanish", () => {
+    const edge = blankComments(readFileSync("supabase/functions/instant-job-match/index.ts", "utf8"));
+    const line = edge.split("\n").find((l) => /^\s*message: `\$\{job\.title\}/.test(l)) ?? "";
+    expect(line).toContain("Open it to see the details and apply.");
+    expect(line).not.toMatch(/budget|\$\$\{/);
+    expect(edge).not.toMatch(/\$\$\{job\.budget\}/);
+    const digest = blankSqlComments(effectiveDefs("supabase/migrations").get("sweep_daily_job_digest")?.stmt ?? "");
+    expect(digest.length).toBeGreaterThan(200);
+    expect(digest).toContain("'%s new %s posted in the last 24 hours.'");
+    expect(digest).not.toMatch(/budget_lo|budget_hi|\$%s/);
+    expect(noticeInSpanish("Mow the yard in Lafayette, LA. Open it to see the details and apply.")).toMatch(/Ábralo para ver los detalles y postularse/);
+    expect(noticeInSpanish("2 new jobs posted in the last 24 hours.")).toBe("2 trabajos nuevos en las últimas 24 horas.");
   });
 });

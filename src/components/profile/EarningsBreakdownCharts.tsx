@@ -29,6 +29,7 @@ import { CHART_TICK_PX, CHART_TOOLTIP_PX } from "@/lib/chartText";
 import { salesEarnedIn, type SalePayout } from "@/lib/declutter/salePayouts";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 
 // jobs.offered_to_helper_id is not client-selectable (20260915045110).
 type Job = ReadableJobRow;
@@ -78,7 +79,7 @@ const completionTime = (job: Job): number => {
 
 export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firstPayoutFee, ledger, salePayouts = [] }: EarningsBreakdownChartsProps) {
   // Re-renders (and re-names the sales bucket) when the reader switches language.
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   // Same definition as the Earned card these charts sit under — `isEarnedJob`,
   // not `status === "completed"`. Two money figures on one screen totalling
   // different sets of jobs is the defect this screen keeps producing; a
@@ -121,7 +122,7 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
     const shown = sorted.length > 6 ? sorted.slice(0, 5) : sorted;
     const restValue = sorted.slice(shown.length).reduce((s, d) => s + d.value, 0);
     return {
-      pieData: restValue > 0 ? [...shown, { name: "Everything else", value: Math.round(restValue * 100) / 100 }] : shown,
+      pieData: restValue > 0 ? [...shown, { name: t("mny.x.chRest"), value: Math.round(restValue * 100) / 100 }] : shown,
       categoriesTotal: sorted.reduce((s, d) => s + d.value, 0),
     };
   }, [completed, byJob, sales, lang]);
@@ -154,7 +155,8 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
 
     const ytd = cumul(ytdYear);
     const prior = cumul(priorYtdYear);
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    // FTU-1369: month names in the member's language ("ene" in Spanish).
+    const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "short" }));
     const currentMonth = now.getMonth();
     return months.map((m, i) => ({
       month: m,
@@ -164,7 +166,7 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
       ytd: i <= currentMonth ? ytd[i] : null,
       prior: prior[i],
     }));
-  }, [completed, ytdYear, priorYtdYear, now, byJob, sales]);
+  }, [completed, ytdYear, priorYtdYear, now, byJob, sales, lang]);
 
   const ytdTotal = trendData[now.getMonth()]?.ytd ?? 0;
   const priorAtSameMonth = trendData[now.getMonth()]?.prior ?? 0;
@@ -188,7 +190,7 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
   if (!hasPieData && !hasTrendData) {
     return (
       <p className="rounded-[20px] liquid-glass p-card text-ds-13 text-muted-foreground" data-insights-empty="">
-        Nothing to chart yet. Once a job or a sale pays you, this shows where your money comes from, by category and month.
+        {wordInLang("mny.x.chEmpty", "Nothing to chart yet. Once a job or a sale pays you, this shows where your money comes from, by category and month.")}
       </p>
     );
   }
@@ -196,12 +198,12 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
   return (
     <section className="space-y-3">
       <h2 className="font-sans font-bold leading-tight text-ds-17 text-foreground px-1">
-        Where your money comes from
+        {t("mny.x.chTitle")}
       </h2>
 
       {hasPieData && (
         <div className="rounded-[20px] liquid-glass p-card">
-          <ul className="space-y-3" aria-label="Take-home by job category">
+          <ul className="space-y-3" aria-label={t("mny.x.chByCat")}>
             {pieData.map((d) => (
               <li key={d.name} className="space-y-1">
                 <div className="flex items-baseline justify-between gap-3 text-ds-13">
@@ -224,11 +226,11 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
           {feeOwed > 0 && (
             <dl className="mt-3 pt-3 border-t border-border/60 space-y-1 text-ds-13" data-testid="insights-reconcile">
               <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">One-time setup fee, from your next payout</dt>
+                <dt className="text-muted-foreground">{t("mny.x.chSetupFee")}</dt>
                 <dd className="tabular-nums font-semibold whitespace-nowrap" style={{ color: "hsl(var(--accent-ink))" }}>−${formatPriceExact(feeOwed)}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="font-semibold text-foreground">Earned, all time</dt>
+                <dt className="font-semibold text-foreground">{t("mny.x.chEarnedAll")}</dt>
                 <dd className="tabular-nums font-bold" style={{ color: "hsl(var(--accent-ink))" }}>${formatPriceExact(categoriesTotal - feeOwed)}</dd>
               </div>
             </dl>
@@ -240,11 +242,11 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
         <div className="rounded-[20px] liquid-glass p-card">
           <div className="flex items-baseline justify-between gap-2 mb-1 flex-wrap">
             <p className="font-sans text-ds-13 font-semibold text-foreground">
-              {hasPriorYear ? `${ytdYear} vs ${priorYtdYear}, running total` : `${ytdYear}, running total`}
+              {hasPriorYear ? t("mny.x.chVs", { year: ytdYear, prior: priorYtdYear }) : t("mny.x.chRunning", { year: ytdYear })}
             </p>
             {hasPriorYear && yoyPct !== null && (
               <span className="font-sans font-bold tabular-nums text-ds-13 text-foreground">
-                {yoyDelta >= 0 ? "+" : ""}{yoyPct}% vs {priorYtdYear}
+                {yoyDelta >= 0 ? "+" : ""}{t("mny.x.chYoy", { pct: yoyPct, prior: priorYtdYear })}
               </span>
             )}
           </div>

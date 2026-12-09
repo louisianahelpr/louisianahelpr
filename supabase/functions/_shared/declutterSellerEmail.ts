@@ -176,7 +176,7 @@ async function itemsNamed(db: Db, orderId: string, log: Log): Promise<string> {
  * FTU-0572 / FTU-0814 / FTU-1198 (fix queue 12-03, Q3-38): "You sold" said "Hand it over as planned; you get paid after
  * the handover", with no time, no way and no next step, and left out the 24 hours (declutter_refund_requests
  * 20261026155251: the payout waits 24 hours after the handover unless the buyer asks for a refund). Now it says how
- * the item goes (declutter_orders.handover), the pickup or meetup time when one is booked (pickup_slot_start/end), the
+ * the item goes (declutter_orders.handover), the pickup or meetup time when one is booked and still ahead (pickup_slot_start/end), the
  * 24 hours, and a payout-setup line when the seller has no payout account ready.
  */
 interface SoldNext {
@@ -307,7 +307,16 @@ async function soldNextFor(db: Db, orderId: string, payout: PayoutCols | null, l
       return { handover: null, slotStart: null, slotEnd: null, needsPayoutSetup };
     }
     const o = data as { handover?: string | null; pickup_slot_start?: string | null; pickup_slot_end?: string | null };
-    return { handover: o.handover ?? null, slotStart: o.pickup_slot_start ?? null, slotEnd: o.pickup_slot_end ?? null, needsPayoutSetup };
+    // FTU-0572 review: on a late payment declutter_mark_order_paid books no slot that has already started (it needs
+    // pickup_slot_start > now()); the buyer picks a new time. A requested time that is not in the future is not named.
+    const startMs = o.pickup_slot_start ? Date.parse(o.pickup_slot_start) : NaN;
+    const upcoming = Number.isFinite(startMs) && startMs > Date.now();
+    return {
+      handover: o.handover ?? null,
+      slotStart: upcoming ? o.pickup_slot_start ?? null : null,
+      slotEnd: upcoming ? o.pickup_slot_end ?? null : null,
+      needsPayoutSetup,
+    };
   } catch (e) {
     log("Declutter seller email: order read threw, general next step", { orderId, error: String(e) });
     return { handover: null, slotStart: null, slotEnd: null, needsPayoutSetup };

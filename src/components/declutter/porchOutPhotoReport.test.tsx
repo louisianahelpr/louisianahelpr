@@ -32,7 +32,7 @@ describe("F378: Report a problem sits under the porch photo's sentence", () => {
   it("the buyer gets the button right after the caption, and it opens the card's problem form", async () => {
     const onProblem = vi.fn();
     show("buyer", onProblem);
-    const caption = await screen.findByText(/Report it before you take your pickup photo/);
+    const caption = await screen.findByText(/Report it before you tap I got it/);
     const button = screen.getByRole("button", { name: "Report a problem" });
     expect(button).toHaveAttribute("data-porch-report");
     expect(caption.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -45,7 +45,7 @@ describe("F378: Report a problem sits under the porch photo's sentence", () => {
     await screen.findByText("The buyer sees this photo.");
     expect(screen.queryByRole("button", { name: "Report a problem" })).toBeNull();
     show("buyer");
-    await screen.findByText(/Report it before you take your pickup photo/);
+    await screen.findByText(/Report it before you tap I got it/);
     expect(screen.queryByRole("button", { name: "Report a problem" })).toBeNull();
   });
 

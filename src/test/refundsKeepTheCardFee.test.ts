@@ -797,7 +797,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // refusal added before any write (request_time_passed when the ask's own pickup time has passed); the free order,
       // its $0 amounts and card_fee_cents 0 are verbatim. Still records no refund and moves no money.
       // Q2390 p39 (20261103224955): restated with its not-found as PT404 only (ERRCODE only); no refund logic changed.
-      declutter_pick_free_request: "20261120184430_declutter_no_id_no_setup_fee.sql ce86f279bfc09f76", // owner 2026-11-20: only the ID condition on booking the asked time removed
+      declutter_pick_free_request: "20261209105001_free_pick_books_the_time_beside_a_pending_checkout.sql 761a9710b544d1db", // FTU-1761 (12-03 Q3-19): the $0 free order is made already paid and a pending checkout no longer blocks booking the asked time; records no refund
       // A3-112 (20261102033426, read by Builder 151): STABLE read of the CALLER's own orders (buyer_id = auth.uid(), at
       // most 200): sums what came back (succeeded declutter_refunds not settled by hand + live hand refunds + succeeded
       // delivery refunds) on the order's own payment. Writes nothing; decides no amount or fee.
@@ -1229,7 +1229,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // S001 (20261112074135, lh-money-escrow PASS-with-notes): hiding a shop refunds every charged open order IN FULL as
       // 'shop_removed' (full_shop_pays_fee: the shop pays the card fee) through shop_write_refund; it decides no amount.
       shops_admin_set_hidden: "20261206204013_shops_hide_always_tells_owner.sql f79dce7bca8b92d7", // SHO-041 (fix queue 12-03 Q2-06, 20261206204013): restated byte for byte but the owner notice on every hide and on Show again (v_was_hidden); the refund lines are unchanged (PGlite shopsHideTellsOwner: the order step still refunds and declines)
-      shops_admin_queue: "20261208005306_shops_admin_queue_links_refunds_files.sql 8a4d6260df879bfe", // SHO-447/453/372 (fix queue Q4-20): open refunds only, names, problem_source, a download's files; still the read-only STABLE queue (before: 20261206203140 20d06be5e7f78046, SHO-445), // SHO-445 (fix queue 12-03 Q2-05): only the problem's buyer name, lines and is_digital added to the read-only STABLE queue (before: SHO-464's names and waits); records no refund
+      shops_admin_queue: "20261209061500_shops_problem_side_and_withdraw.sql defa374275e9f7dd", // SHO-255 (fix queue Q1-25): only the shop's side columns and the two Helpr problem_source labels added to the read-only STABLE queue; records no refund (before: 20261208005306 8a4d6260df879bfe), // SHO-447/453/372 (fix queue Q4-20): open refunds only, names, problem_source, a download's files; still the read-only STABLE queue (before: 20261206203140 20d06be5e7f78046, SHO-445), // SHO-445 (fix queue 12-03 Q2-05): only the problem's buyer name, lines and is_digital added to the read-only STABLE queue (before: SHO-464's names and waits); records no refund
       // SHO-298 (fix queue 12-03 Q2-05): a read-only STABLE admin preview of shop_refund_amounts' refund_cents for the three dialog reasons; records and sends no refund.
       shops_admin_refund_preview: "20261206202338_shops_admin_refund_preview.sql e84cb3b2c6c75829",
       shops_admin_record_hand_refund: "20261208005306_shops_admin_queue_links_refunds_files.sql 2604c567caa2a28e", // SHO-448 (fix queue Q4-20): the cap is the whole charge (total + the setup fee it carried); records a Stripe refund, sets no amount

@@ -117,9 +117,9 @@ export function CodeChip({ code }: { code: string }) {
     <>
       <InlineTextButton className="gg-code-chip" onClick={(e) => copy(e.currentTarget)} aria-label={CARD_WORDS.copyCode(code)} data-gift-code-copy={code}>
         <code>{code}</code>
-        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        {copied ? <Check aria-hidden="true" /> : <span className="gg-code-act" aria-hidden="true"><Copy />{G.copyCode}</span>}
       </InlineTextButton>
-      <span className="gg-code-copied" aria-live="polite" data-gift-code-copied={copied ? "" : undefined}>{copied ? CARD_WORDS.copied : ""}</span>
+      <span className="gg-code-copied" aria-live="polite" data-gift-code-copied={copied ? "" : undefined}>{copied ? G.copiedCode : ""}</span>
     </>
   );
 }
@@ -239,6 +239,7 @@ export const CARD_CSS = `
 .gg-code-chip{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 6px;width:100%;min-height:44px;min-width:0;padding:4px 8px;border:0;border-radius:10px;background:var(--gg-soft);color:var(--gg-ink);cursor:pointer}
 .gg-code-chip code{font-size:12.5px;font-weight:700;letter-spacing:0;white-space:nowrap;text-align:left}
 .gg-code-chip svg{width:15px;height:15px;flex:none;color:var(--gg-olive)}
+.gg-code-act{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--gg-olive)}
 .gg-code-copied{font-size:12px;font-weight:700;color:var(--gg-olive)}
 .gg-code-copied:empty{display:none}
 .gg-card-codes{gap:8px}

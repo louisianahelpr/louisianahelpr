@@ -5,6 +5,7 @@ import { identityCheckOn } from "@/lib/identityCheckSwitch";
 // restating the numbers as literals.
 import {
   APPROVAL_WINDOW_HOURS,
+  REVISION_AND_DISPUTE_WINDOW_HOURS,
   STANDARD_PAYOUT_DAYS_AFTER_APPROVAL,
   STANDARD_PAYOUT_PHRASE,
 } from "../../../../supabase/functions/_shared/escrowTiming";
@@ -128,9 +129,10 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     title: "I'm not happy with the work", // V-642
     steps: [
       `Don't tap ${RELEASE_ACTION}. Under the job, tap ${NOT_RIGHT_LABEL} and describe what needs to be redone; you can add photos.`,
-      `The Helpr gets time to fix it, and the money stays on hold. You have ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change.`,
+      // FTU-1533: the same clocks, in the same order, as the Rules short version (CommunitySection FixTimeline).
+      `You have ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change, and the money stays on hold. Ask for a change and the Helpr has ${REVISION_AND_DISPUTE_WINDOW_HOURS} hours to fix it, then you have ${REVISION_AND_DISPUTE_WINDOW_HOURS} hours to accept the fix or open a dispute.`,
       // FTU-0922/FTU-1528: the step for a poster who already approved names the Guarantee (the Terms row's rules).
-      `If it still isn't right once that time has run out, open a dispute from the job's card and our team decides; the money stays held until then. Already approved it? A one-Helpr job is covered by the Helpr Guarantee for ${GUARANTEE_RULES.claimWindowHours} hours after it's done: open the job and tap Not done right.`,
+      `If it still isn't right, open a dispute from the job's card and our team decides; the money stays held until then. Already approved it? A one-Helpr job is covered by the Helpr Guarantee for ${GUARANTEE_RULES.claimWindowHours} hours after it's done: open the job and tap Not done right.`,
     ],
   },
   {
@@ -228,6 +230,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "How does hiring work?",
         a: "Post your job for free and set your price. Neighbors apply, you see who applied and chat, then hire the one you want. You pay when you hire (by card) or when you post (by bank), and Louisiana Helpr holds the money until you approve the work.",
       },
+      // FTU-1529: a newcomer who wants to earn, in the app's own steps (HelprPrice shows the take-home; PageApplySheet's Apply).
+      {
+        q: "How do I find work?",
+        a: `Sign up free, then open Jobs to see jobs near you. Each job shows the pay you take home, so you know what you get before you apply. Tap Apply on one you want. The person who posted it chats with the people who applied and hires one. Once they approve the finished work, you're paid ${STANDARD_PAYOUT_PHRASE}.`,
+      },
       {
         q: "What is Declutter?",
         a: "Neighbors selling their own used household things at garage-sale prices. Each listing says how you can get it: porch pickup, a safe meeting spot, or delivery.",
@@ -235,6 +242,19 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         q: "What does it cost?",
         a: "Joining, browsing and posting a job are free. Any fee is shown before you pay. The full list is on our Fees page (louisianahelpr.com/fees).",
+      },
+      // FTU-0919: is it safe, and what is this site for someone who came from the 25 Days Facebook giveaway (no rules
+      // here: owner 12-01, how to enter is on the Facebook post only). The ID clause reads the identity_check switch
+      // like the answer below; HelpCenter subscribes (useIdentityCheckOnStore) so the getter is re-read.
+      {
+        q: "Is it safe?",
+        get a() {
+          return `Your money is held until you approve the work (on Declutter, until the sale is final), so no one is paid for a job that wasn't done.${identityCheckOn() ? " We check each person's ID once: when they send a Helpr an offer, when they're hired, or when they take a delivery." : ""} You can report or block anyone from their profile or your chat, and we review every report. More on our Safety page (louisianahelpr.com/safety).`;
+        },
+      },
+      {
+        q: "I came from a Facebook giveaway post. What is this site?",
+        a: "That post is our 25 Days of Louisiana Giveaways, run by the Louisiana Helpr Facebook page. This site is Louisiana Helpr, where Louisiana neighbors hire each other for local jobs and buy and sell used things on Declutter. How to enter is on the Facebook post. The giveaways and the local businesses giving prizes are on our 25 Days page (louisianahelpr.com/25days).",
       },
       {
         q: "Do I need an account to browse jobs?",

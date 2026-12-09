@@ -10,7 +10,7 @@
  *
  * @mutate src/components/profile/EarningsTab.tsx | !ledgerPending && salesSettled,\n  ); | !ledgerPending,\n  );
  * @mutate src/components/profile/EarningsTab.tsx | streakState.settled && !ledgerPending && salesSettled); | streakState.settled && !ledgerPending);
- * @mutate src/components/profile/EarningsTab.tsx | {!salesSettled ? <EarningsSummaryBones /> : brandNew ? | {brandNew ?
+ * @mutate src/components/profile/EarningsTab.tsx | {earnedFailed ? null : !salesSettled ? <EarningsSummaryBones /> : brandNew ? | {earnedFailed ? null : brandNew ?
  * @mutate src/components/profile/EarningsTab.tsx | tips.length === 0 && salesKnown && (salePayouts | tips.length === 0 && (salePayouts
  * @mutate src/components/profile/earningsTab/useEarningsData.ts | const salesSettled = !helperId \|\| (readSettled(sales) && beforeHandover.settled); | const salesSettled = true;
  * @mutate src/components/profile/earningsTab/useSalesBeforeHandover.ts | return { settled: readSettled(cart) && readSettled(shares) && readSettled(owed), | return { settled: true,

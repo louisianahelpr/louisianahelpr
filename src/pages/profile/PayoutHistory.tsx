@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { getLang } from "@/lib/i18n/currentLang";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
-import { moneyWord } from "@/components/profile/earningsTab/moneyWords";
+import { moneyWord, payoutLineWord } from "@/components/profile/earningsTab/moneyWords";
 
 /**
  * Board 177, PAYOUT HISTORY and ONE PAYOUT (You → Money → Payout history).
@@ -176,11 +176,11 @@ function PayoutDetailView({ payoutId }: { payoutId: string }) {
             {data.lines.map((l, i) => (
               <li key={`${l.kind}-${i}`} className="flex items-center justify-between gap-3 text-ds-13 min-h-11">
                 {l.href ? (
-                  <InlineTextButton className="text-left min-w-0 truncate" style={ink} title={l.label} onClick={() => navigate(l.href!)}>
-                    {l.label}
+                  <InlineTextButton className="text-left min-w-0 truncate" style={ink} title={payoutLineWord(l.kind, l.label, lang)} onClick={() => navigate(l.href!)}>
+                    {payoutLineWord(l.kind, l.label, lang)}
                   </InlineTextButton>
                 ) : (
-                  <span className="min-w-0 truncate" style={ink}>{l.label}</span>
+                  <span className="min-w-0 truncate" style={ink}>{payoutLineWord(l.kind, l.label, lang)}</span>
                 )}
                 <span className="shrink-0 font-semibold tabular-nums" style={rust}>
                   {l.amount_cents < 0 ? `−${formatCents(-l.amount_cents, data.currency)}` : formatCents(l.amount_cents, data.currency)}

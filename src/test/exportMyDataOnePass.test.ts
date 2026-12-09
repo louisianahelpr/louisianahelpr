@@ -12,8 +12,8 @@
  * and fails if any section is written the copying way again, if v_out stops being an array, or if the timeout comes
  * back to hide a slow export. A new section copies the one-pass line.
  *
- * @mutate supabase/migrations/20261130033223_export_my_data_one_pass.sql |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('app_installs', |   v_out := v_out \|\| jsonb_build_object('app_installs',
- * @mutate supabase/migrations/20261130033223_export_my_data_one_pass.sql |   v_out   jsonb[] := '{}'::jsonb[]; |   v_out   jsonb := '{}'::jsonb;
+ * @mutate supabase/migrations/20261209061600_export_my_data_shop_side.sql |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('app_installs', |   v_out := v_out \|\| jsonb_build_object('app_installs',
+ * @mutate supabase/migrations/20261209061600_export_my_data_shop_side.sql |   v_out   jsonb[] := '{}'::jsonb[]; |   v_out   jsonb := '{}'::jsonb;
  */
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

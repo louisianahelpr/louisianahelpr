@@ -13,7 +13,10 @@
  * @mutate src/components/declutter/SellItForMe.tsx | <SheetHero title={t("sf.hl.title")} /> | <SheetHero title={t("sf.sifm.title")} />
  * @mutate src/components/declutter/SellItForMe.tsx | {t("sf.hl.title")}</span> | {t("sf.sifm.title")}</span>
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <MoreText title={t("sf.hl.title")} | <MoreText title="Have a Helpr list it"
- * @mutate src/components/declutter/FirstSalePickup.tsx | {tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeans")} | {tr("sf.fs.porchMeans")}
+ * @mutate src/components/declutter/FirstSalePickup.tsx | {tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeansSaved")} | {tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeans")}
+ * @mutate src/components/declutter/ManagerActForSeller.tsx | {t("dsl.mgr.sellBodyTold", { title, seller: g.seller_first_name })} | {t("dsl.mgr.sellBody", { title })}
+ * @mutate supabase/migrations/20261209082211_declutter_manager_offer_answer_tells_seller.sql | IF p_action = 'respond_offer' AND (v_result #>> '{}') IN ('accepted', 'declined') THEN | IF false THEN
+ * @mutate supabase/migrations/20261209082211_declutter_manager_offer_answer_tells_seller.sql |       PERFORM public.declutter_notify(p_seller, 'declutter_offers', 'Offer accepted for you', |       PERFORM public.declutter_notify(v_mgr, 'declutter_offers', 'Offer accepted for you',
  * @mutate src/components/declutter/FirstSalePickup.tsx |           {form.free && `${tr("sf.fs.porchShort")} `}{tr("sf.fs.settingsAsk")}{" "} |           {tr("sf.fs.defaultsPorch")}{" "}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -56,7 +59,8 @@ import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
 import type { ManagedOverview, ManagerGrant } from "@/lib/declutter/managerMode";
 import { __resetLangForTests, ensureLangLoaded, setLang, t } from "@/lib/i18n/language";
-import { blankComments } from "@/test/helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
 const SRC = join(__dirname, "..", "..");
 const wrap = (ui: ReactNode) => render(
@@ -87,16 +91,20 @@ describe("Q3-31", () => {
     expect(within(defaults).getByRole("link", { name: "Declutter settings" }).getAttribute("href")).toBe("/declutter/settings?from=sell");
     expect(document.querySelector("[data-first-sale]")!.textContent!.match(/[Pp]orch/g)).toHaveLength(1);
     cleanup();
-    // Address already saved: no address box, so the porch line keeps the privacy sentence.
+    // Address already saved: no address box, so the porch line keeps the privacy sentence and never says "this
+    // address" (Q3-31 review: there is no address on screen to point at).
     wrap(<FirstSalePickup s={s} needs={{ pickup: false, times: true, defaults: true }} problem={null} />);
-    expect(document.querySelector("[data-first-sale-porch] p")!.textContent).toBe(enSellForm["sf.fs.porchMeans"]);
+    const savedLine = document.querySelector("[data-first-sale-porch] p")!.textContent;
+    expect(savedLine).toBe("Porch pickup: you leave it outside your pickup address and the buyer picks it up. Only the buyer who pays gets the address.");
+    expect(savedLine).not.toContain("this address");
+    expect(esSellForm["sf.fs.porchMeansSaved" as keyof typeof esSellForm]).not.toMatch(/esta dirección/);
     cleanup();
     // A free item has no porch box, so the defaults line still says where pickup is.
     const free = { ...s, form: { ...s.form, free: true } } as SellFlow;
     wrap(<FirstSalePickup s={free} needs={{ pickup: true, times: false, defaults: true }} problem={null} />);
     expect(document.querySelector("[data-first-sale-porch]")).toBeNull();
     expect(document.querySelector("[data-first-sale-defaults]")!.textContent).toBe("Pickup is from your porch. Change your selling settings any time in Declutter settings.");
-    for (const k of ["sf.fs.porchMeans", "sf.fs.porchMeansShort", "sf.fs.porchShort", "sf.fs.settingsAsk", "sf.fs.settingsLink", "sf.fs.safeSpotAsk", "sf.fs.safeSpotLink"] as const) {
+    for (const k of ["sf.fs.porchMeansSaved", "sf.fs.porchMeansShort", "sf.fs.porchShort", "sf.fs.settingsAsk", "sf.fs.settingsLink", "sf.fs.safeSpotAsk", "sf.fs.safeSpotLink"] as const) {
       expect(enSellForm[k]).toBeTruthy();
       expect(esSellForm[k as keyof typeof esSellForm]).toBeTruthy();
     }
@@ -125,12 +133,14 @@ describe("Q3-31", () => {
     expect(h.managed).toEqual([]);
     const sheet = await waitFor(() => { const el = document.querySelector("[data-confirm-sheet='manager-accept-offer']"); if (!el) throw new Error("no sheet"); return el as HTMLElement; });
     expect(sheet.textContent).toContain("Sell Kaci's Lamp for $30?");
-    expect(sheet.textContent).toContain("\"Lamp\": every other offer on it closes, and the buyer gets 24 hours to pay.");
+    // The seller now gets a notice naming the manager (20261209082211), so the sheet says she is told.
+    expect(sheet.textContent).toContain("\"Lamp\": every other offer on it closes, and the buyer gets 24 hours to pay. Kaci is told.");
     fireEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
     expect(h.managed).toEqual([]);
     fireEvent.click(within(row).getByRole("button", { name: "Say no" }));
     const no = await waitFor(() => { const el = document.querySelector("[data-confirm-sheet='manager-decline-offer']"); if (!el) throw new Error("no sheet"); return el as HTMLElement; });
     expect(no.textContent).toContain("Say no to $30?");
+    expect(no.textContent).toContain("\"Lamp\": this offer ends, and the buyer is told it's a no. Kaci is told too.");
     expect(h.managed).toEqual([]);
     fireEvent.click(within(no).getByRole("button", { name: "Say no" }));
     await waitFor(() => expect(h.managed).toEqual([["k1", "respond_offer", { offer_id: "f1", action: "decline" }]]));
@@ -138,10 +148,29 @@ describe("Q3-31", () => {
     expect(managedByWords({ manager_first_name: "Dana", can_offers: false, can_messages: false })).toBe("Dana can't put a new listing up. You approve each one first.");
     expect(managedByWords({ manager_first_name: "Dana", can_offers: true, can_messages: true }))
       .toBe("Dana can't put a new listing up. You approve each one first. Dana can accept or decline offers for you. Dana can answer buyers' questions for you.");
-    for (const k of ["dsl.mgr.sellFor", "dsl.mgr.sellBody", "dsl.mgr.noBody", "dsl.mgr.canOffers", "dsl.mgr.canMessages"] as const) {
+    for (const k of ["dsl.mgr.sellFor", "dsl.mgr.sellBodyTold", "dsl.mgr.noBodyTold", "dsl.mgr.canOffers", "dsl.mgr.canMessages"] as const) {
       expect(enDeclSell[k]).toBeTruthy();
       expect(esDeclSell[k as keyof typeof esDeclSell]).toBeTruthy();
     }
+  });
+
+  it("FTU-1181: the seller gets a notice when her manager accepts or says no to an offer", () => {
+    // Behaviour (real roles, names hidden, the charged amount, counters quiet):
+    // src/test/pglite/declutterManagerOfferAnswerTellsSeller.pglite.mjs (NEW_MIGRATION=skip is red). This pins the newest
+    // declutter_manage: after respond_offer, an accept and a decline each notify p_seller, naming the manager.
+    const defs = effectiveDefs(join(SRC, "..", "supabase", "migrations"));
+    const def = defs.get("declutter_manage");
+    expect(def?.file).toBe("20261209082211_declutter_manager_offer_answer_tells_seller.sql");
+    const body = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
+    expect(body.length).toBeGreaterThan(5000);
+    const after = body.slice(body.indexOf("act_as_seller_not_restored"));
+    const block = /IF p_action = 'respond_offer' AND \(v_result #>> '\{\}'\) IN \('accepted', 'declined'\) THEN([\s\S]*?) END IF; END IF;/.exec(after)?.[1] ?? "";
+    expect(block).toContain("PERFORM public.declutter_notify(p_seller, 'declutter_offers', 'Offer accepted for you',");
+    expect(block).toContain("PERFORM public.declutter_notify(p_seller, 'declutter_offers', 'Offer declined for you',");
+    expect(block.match(/public\.declutter_manager_first_name\(v_mgr\)/g)).toHaveLength(2);
+    expect(block).toContain("The buyer has 24 hours to pay.");
+    // The buyer's name is hidden as declutter_respond_offer hides it: on a Wanted reply and across a block or a ban.
+    expect(block).toContain("v_offer.wanted_id IS NULL AND NOT public.declutter_names_hidden(v_offer.buyer_id, p_seller)");
   });
 
   it("FTU-0777 FTU-1765: the item page says what porch pickup and a safe spot mean, under each way", async () => {

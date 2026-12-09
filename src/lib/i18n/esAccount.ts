@@ -568,4 +568,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.declutterOpensOn": "Declutter se vuelve a abrir para usted el {day}, cuando tenga menos de 3 faltas.",
   "sh.saved.howHiring": "Cómo funciona contratar",
   "acct.workRecordWhat": "Un resumen de los trabajos pagados que ha hecho por Louisiana Helpr. Puede compartirlo como prueba de su trabajo y sus ganancias, por ejemplo con un arrendador o un futuro empleador.",
+  "acct.goodBodyHasHistory": "Sin sanción por ahora. Su historial está abajo.",
+  "cred.expiresSoonLicense": "Su licencia vence el {date}. Envíe la nueva para mantener su insignia.",
+  "cred.expiresSoonInsurance": "Su seguro vence el {date}. Envíe el nuevo para mantener su insignia.",
 };

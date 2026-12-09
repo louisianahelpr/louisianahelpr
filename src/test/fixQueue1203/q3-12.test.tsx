@@ -7,7 +7,7 @@
  * @mutate src/pages/post-job/EntryChoice.tsx |         {form.isGuest ? ` ${t("postJob.guestNote")}` : ""} |         {""}
  * @mutate src/components/postjob/PostJobStepHeader.tsx |               {t(`postJob.rail.${s.key}`)} |               {null}
  * @mutate supabase/migrations/20261207143951_checkout_nudge_skips_reposted_job.sql |       AND newer.payment_status IN ('held', 'escrow', 'payout_pending', 'released') |       AND newer.payment_status IN ('nope')
- * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | detail="Date, place, category or details" | detail="Budget, date, category or detail"
+ * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | detail="Date, time, category or details" | detail="Budget, date, category or detail"
  * @mutate src/pages/posts/EditJobDialog.tsx | {job.payment_status === "held" ? | {false ?
  * @mutate src/pages/posts/postedJobCard/posterDisputeControls.ts |     ? "Tap Close and release if it's settled, or Ask support to decide. If nobody | ? "Resolve & pay to close this out, or escalate to an admin. If nobody
  * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx |             label="Close and release" |             label="Resolve & pay"

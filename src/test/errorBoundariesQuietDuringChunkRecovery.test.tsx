@@ -87,7 +87,7 @@ const BOUNDARIES: Boundary[] = [
   },
   {
     file: "src/components/RouteErrorBoundary.tsx",
-    card: /We couldn’t load this page|You're offline/,
+    card: /We couldn’t load this page|You’re offline/,
     wrap: (c) => (
       <MemoryRouter initialEntries={["/browse"]}>
         <Routes>

@@ -47,7 +47,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { ErrorState } from "@/components/ui/ErrorState";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import FaqRow from "@/components/marketing/FaqRow";
-import { helpAnswerLinks } from "@/pages/info/helpCenter/helpAnswerLinks";
+import { helpAnswerTextLinks as helpAnswerLinks } from "@/pages/info/helpCenter/helpAnswerLinks";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
 import { FAQ_SECTIONS_ES } from "@/pages/info/helpCenter/helpCenterContentEs";
 import { enCore } from "@/lib/i18n/enCore";
@@ -308,6 +308,6 @@ describe("Q4-28: Help answers", () => {
   it("FTU-1548: while a search is on, the matching answers open (one tap less)", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../../pages/info/HelpCenter.tsx"), "utf8"));
     expect(src).toContain("defaultOpen={n === targetedQuestion || searching}");
-    expect(src).toContain("links={helpAnswerLinks(item.a)}");
+    expect(src).toContain("links={answerLinks(anchor, item.a)}");
   });
 });

@@ -678,6 +678,8 @@ describe("gift guides: links and disclosures on every view", () => {
           if (href === "/" && a.hasAttribute("data-gift-greet-about")) continue;
           // The menu's Louisiana Holiday Hub entry (owner 11-21: moved from the landing's card to the left panel), and only that.
           if (href === "/holidays" && a.hasAttribute("data-gift-side-holiday-hub")) continue;
+          // FTU-1506 (Q4-50): the menu's Holiday help entry under Holiday Hub, the holiday jobs page, and only that.
+          if (href === "/holidays/hire-a-helpr" && a.hasAttribute("data-gift-side-holiday-hire")) continue;
           // The menu's printables entries open one part of that page at its top (owner 11-21: "not the middle").
           if (/^\/gift-guides\/printables\?show=(tags|coloring|banners)$/.test(href) && a.hasAttribute("data-gift-side-printables")) continue;
           // 1120: a merged guide's section link carries its anchor ("/gift-guides/girls#girls-babies").

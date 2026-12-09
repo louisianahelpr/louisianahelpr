@@ -22,7 +22,8 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { join, relative, resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
@@ -77,9 +78,11 @@ function NextParam() {
 function relativePhotoModules(): string[] {
   const out: string[] = [];
   const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
+    // Dirent types, not a stat per path: no check-then-read window (CodeQL js/file-system-race).
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const name = entry.name;
       const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p);
+      if (entry.isDirectory()) walk(p);
       else if (/\.(json|ts|tsx|mjs)$/.test(name) && !/\.test\.tsx?$/.test(name) && !p.includes(`${join("src", "test")}`)) {
         if (/["'`]\/gift-guides\/(cutouts|og-wide|og|deals)\//.test(readFileSync(p, "utf8"))) out.push(p);
       }

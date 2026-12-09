@@ -38,12 +38,12 @@ describe("the section top bar never repeats the desktop header (Q2221)", () => {
   it("phone: a section and Dashboard both show the Inbox (owner 11-15) and the avatar, nothing else (Dashboard: the logo too; F148)", async () => {
     draw(<AppTopBar title="Jobs" />);
     await screen.findByRole("button", { name: "Inbox" });
-    expect(labels()).toEqual(["Inbox", "Profile, TP"]);
+    expect(labels()).toEqual(["Inbox", "You, TP"]);
     cleanup();
     draw(<AppTopBar />);
     expect(screen.getByTestId("app-top-bar")).toBeTruthy();
     await screen.findByRole("button", { name: "Inbox" });
-    expect(labels()).toEqual(["Inbox", "Profile, TP"]);
+    expect(labels()).toEqual(["Inbox", "You, TP"]);
   });
 
   it("desktop: a section keeps its title and its soft '+ Post a job' (no second bell, no avatar)", () => {

@@ -304,6 +304,8 @@
     "mark_helper_arrival(uuid, numeric, numeric)": "client",
     "my_credential_tier()": "reviewed 2026-10-05 (Q14): read inside the open_jobs_browse view; answers for auth.uid() only.",
     "my_schedule_clashes()": "client",
+    "my_applications_paused_until()": "reviewed 2026-12-09 (land #5223): fix queue Q3-36 (20261209121000); acts for auth.uid() only, takes no argument, returns only the end time of the caller's own active helper_shadowbans pause (NULL signed out or none).",
+    "my_ban_review_is_open()": "reviewed 2026-12-09 (land #5223): fix queue Q3-36 ban review (20261209120100); acts for auth.uid() only, takes no argument, returns only whether the caller's own user_violations has a pending_ban_review row (false signed out).",
     "nudge_confirm(uuid)": "client",
     "withdraw_job_schedule_change(uuid)": "client",
     "offer_series_dates(uuid, uuid)": "client",

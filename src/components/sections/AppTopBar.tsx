@@ -157,6 +157,7 @@ export function AppTopBar({
   subtitle?: ReactNode;
 }) {
   const navigate = useNavigate();
+  // FTU-0146: the guest bar's Join comes back to the page the guest was reading.
   const routeAt = useLocation();
   const { user, profile } = useCurrentUser();
   // Audit 11-21 (P8): every section screen remembers itself for /explore (members per account, guests per device).
@@ -210,7 +211,6 @@ export function AppTopBar({
           start never flashes them. */}
       {guestBar && (
         <div className="flex items-center" data-testid="top-bar-guest">
-          {/* FTU-0146: Join comes back to the page the guest was reading. */}
           <GuestAuthActions onSignup={() => navigate(signupUrlFor(routeAt.pathname + routeAt.search))} />
         </div>
       )}

@@ -4,7 +4,7 @@
  * sheet's other cases; FTU-0746 / FTU-1458 in q4-28-idsheet.test.tsx and q4-28-idv.edge.test.ts.
  *
  * @mutate src/components/RouteErrorBoundary.tsx |   const target = signedIn ? "/home" : "/"; |   const target = "/";
- * @mutate src/components/RouteErrorBoundary.tsx |   const onGoHome = () => (location.pathname === target ? window.location.assign(target) : navigate(target)); |   const onGoHome = () => navigate(target);
+ * @mutate src/components/RouteErrorBoundary.tsx |   const onGoHome = () => (location.pathname !== target ? navigate(target) : signedIn ? window.location.assign("/home") : window.location.assign("/")); |   const onGoHome = () => navigate(target);
  * @mutate src/components/RouteErrorBoundary.tsx |     if (!this.props.guest) return card; |     return card;
  * @mutate src/components/RouteErrorBoundary.tsx |     if (this.state.reloadInstead) { |     if (false) {
  * @mutate src/components/ErrorBoundary.tsx |     if (this.lastReset !== null && Date.now() - this.lastReset < RETRY_WINDOW_MS && !this.state.reloadInstead) { |     if (false) {

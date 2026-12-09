@@ -115,11 +115,11 @@ const listHeldFor = (userId: string) => {
    titled 'Job update' (notify_message_recipient, 20261207173929). Messages leaves system rows out of its count,
    so those stay on the bell (owner rule: the bell stays, never trim Helpr reminders). */
 export const BELL_SKIPS_TYPE = "message";
-export const BELL_KEEPS_MESSAGE_TITLE = "Job update";
+const BELL_KEEPS_MESSAGE_TITLE = "Job update";
 /** PostgREST filter: every row except a real chat-message notice. */
 const BELL_ROWS_FILTER = `type.neq.${BELL_SKIPS_TYPE},title.eq."${BELL_KEEPS_MESSAGE_TITLE}"`;
 /** True for a chat-message notice that Messages counts instead of the bell. */
-export const bellSkips = (n: Pick<Notification, "type" | "title">): boolean =>
+const bellSkips = (n: Pick<Notification, "type" | "title">): boolean =>
   n.type === BELL_SKIPS_TYPE && n.title !== BELL_KEEPS_MESSAGE_TITLE;
 
 const unreadPage = (userId: string) =>

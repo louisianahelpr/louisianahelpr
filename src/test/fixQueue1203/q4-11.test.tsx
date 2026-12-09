@@ -26,7 +26,7 @@
  * @mutate src/components/declutter/BuyingOrders.tsx | view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p | false && <p
  * @mutate src/components/declutter/HelprComing.tsx |         {done && <span className="text-muted-foreground" data-helpr-deliveries-done="">· {done}</span>}\n |
  * @mutate src/components/declutter/HelprComing.tsx | n === 0 ? tl("ddv.q411.doneFirst") | n === 0 ? null
- * @mutate supabase/migrations/20261209170000_task_view_helpr_rating.sql | WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed') END) | WHERE d.helpr_id = t.helpr_id) END)
+ * @mutate supabase/migrations/20261209170000_task_view_helpr_rating.sql | WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed' | WHERE d.helpr_id = t.helpr_id
  * @mutate supabase/migrations/20261209170000_task_view_helpr_rating.sql | (SELECT CASE WHEN s.review_count > 0 AND s.avg_rating IS NOT NULL | (SELECT CASE WHEN true
  * @mutate src/components/declutter/HelprComing.tsx |         {stars && <span className="text-muted-foreground" data-helpr-rating="">· {stars}</span>}\n |
  * @mutate src/components/declutter/HelprComing.tsx | r.count === 1 ? "ddv.q411.starsOne" : "ddv.q411.stars" | "ddv.q411.stars"
@@ -657,7 +657,8 @@ describe("Q4-11: DEC-207 who is coming to the door", () => {
     const key = body.slice(body.indexOf("'helpr_deliveries_done'"));
     expect(key.length, "helpr_task_view returns helpr_deliveries_done").toBeGreaterThan(30);
     expect(key).toMatch(/^'helpr_deliveries_done', CASE WHEN v_role IN \('customer', 'pickup_contact'\) AND t\.helpr_id IS NOT NULL\s+AND NOT public\.are_users_blocked\(v_uid, t\.helpr_id\) THEN/);
-    expect(key).toMatch(/count\(\*\)::integer FROM public\.helpr_tasks d WHERE d\.helpr_id = t\.helpr_id AND d\.status = 'confirmed'\) END\)/);
+    // Test data never counts (land #5223): seed deliveries and those for a test customer are left out.
+    expect(key).toMatch(/count\(\*\)::integer FROM public\.helpr_tasks d WHERE d\.helpr_id = t\.helpr_id AND d\.status = 'confirmed'\s+AND d\.is_seed IS NOT TRUE AND NOT public\.is_test_member\(d\.customer_id\)\) END\)/);
   });
 
   it("DEC-207: the seller and the buyer see how many deliveries the Helpr has done, in English and Spanish", async () => {

@@ -345,7 +345,7 @@ const RouteErrorBoundary = ({ children }: RouteErrorBoundaryProps) => {
   // FTU-1607: a member's home is /home (no hop through MarketingRedirect). When home itself crashed, navigating to the
   // same path changes nothing (the error only clears on a new pathname), so load it fresh.
   const target = signedIn ? "/home" : "/";
-  const onGoHome = () => (location.pathname === target ? window.location.assign(target) : navigate(target));
+  const onGoHome = () => (location.pathname !== target ? navigate(target) : signedIn ? window.location.assign("/home") : window.location.assign("/"));
   return (
     <RouteErrorBoundaryInner
       pathname={location.pathname}

@@ -132,7 +132,9 @@ describe("Q3-10 Help center", () => {
   it("FTU-1529: Getting started says how to find work, in the app's real steps (EN + ES)", () => {
     const a = answer("How do I find work?");
     expect(a).toMatch(/^Sign up free, then open Jobs to see jobs near you\./);
-    expect(a).toContain("your pay after fees, so you know what you take home before you apply");
+    // Owner 11-27 (noAfterFeesAnywhere1127): the pay a job shows is the take-home, never worded "after fees".
+    expect(a).toContain("shows the pay you take home, so you know what you get before you apply");
+    expect(a).not.toMatch(/after fees/i);
     expect(a).toContain("Tap Apply");
     expect(a).toContain(`you're paid ${STANDARD_PAYOUT_PHRASE}`);
     const es = FAQ_SECTIONS_ES[0].items.find((i) => i.q === "¿Cómo encuentro trabajo?")!.a;

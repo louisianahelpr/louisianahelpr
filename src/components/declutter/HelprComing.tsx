@@ -1,4 +1,4 @@
-import { BadgeCheck } from "lucide-react";
+import { ID_VERIFIED_PILL_STYLE, IdVerifiedShield } from "@/components/profile/IdVerifiedPill";
 import UserAvatar from "@/components/UserAvatar";
 import { t as tl } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
@@ -20,8 +20,9 @@ export function HelprComing({ v, side }: { v: TaskView; side: "buyer" | "seller"
         <UserAvatar userId={null} src={v.helpr_avatar_url ?? null} name={v.helpr_first_name} pixelSize={32} className="h-8 w-8 shrink-0" aria-hidden />
         <span className="font-semibold text-foreground">{v.helpr_first_name}</span>
         {v.helpr_id_verified === true && (
-          <span className="inline-flex items-center gap-1 text-primary" data-helpr-id-verified="">
-            <BadgeCheck className="h-4 w-4" aria-hidden />{tl("ddv.q319.idVerified")}
+          // Q987: ID verification's one form, the gold pill with the shield (IdVerifiedPill.tsx), its word in the reader's language.
+          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={ID_VERIFIED_PILL_STYLE} data-helpr-id-verified="">
+            <IdVerifiedShield className="h-3.5 w-3.5" />{tl("ddv.q319.idVerified")}
           </span>
         )}
         {vehicle && <span className="text-muted-foreground" data-helpr-vehicle="">· {vehicle}</span>}

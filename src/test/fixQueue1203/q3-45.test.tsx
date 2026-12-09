@@ -21,6 +21,8 @@ import { TAB_TITLES } from "@/pages/profile/types";
 import { JOBS_SETTINGS_GROUPS } from "@/components/profile/profileLanding/jobsSettingsGroups";
 import { WorkRecordFooter } from "@/pages/profile/workRecord/WorkRecordFooter";
 import { WrappedEmptyYear } from "@/pages/profile/WrappedEmptyYear";
+import { queryClient } from "@/lib/queryClient";
+import { queryKeys } from "@/lib/queryKeys";
 
 const root = join(__dirname, "..", "..", "..");
 const code = (p: string) => blankComments(readFileSync(join(root, p), "utf8"));
@@ -134,6 +136,30 @@ describe("Q3-45", () => {
     expect(screen.getByText("post page")).toBeTruthy();
     for (const k of ["acct.wrapped.emptyHead", "acct.wrapped.emptyBody", "acct.wrapped.postJob", "acct.wrapped.findJobs"] as const) {
       expect(esAccount[k], k).toBeTruthy();
+    }
+  });
+
+  it("V-433 review: an under-18 member sees Post a job greyed out, and a tap explains instead of opening the post page", () => {
+    const tenYearsAgo = new Date();
+    tenYearsAgo.setFullYear(tenYearsAgo.getFullYear() - 10);
+    queryClient.setQueryData(queryKeys.currentUser.byId("member-q345"), { profile: { date_of_birth: tenYearsAgo.toISOString().slice(0, 10) }, isAdmin: false });
+    try {
+      render(
+        <MemoryRouter initialEntries={["/profile?tab=wrapped"]}>
+          <Routes>
+            <Route path="/profile" element={<WrappedEmptyYear year={2026} />} />
+            <Route path="/post-job" element={<p>post page</p>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      const post = screen.getByRole("button", { name: "Post a job" });
+      expect(post.getAttribute("aria-disabled")).toBe("true");
+      expect(post.getAttribute("data-age-gated")).toBe("post");
+      fireEvent.click(post);
+      expect(screen.queryByText("post page")).toBeNull();
+      expect(screen.getByRole("button", { name: "Find jobs near you" }).getAttribute("aria-disabled")).toBeNull();
+    } finally {
+      queryClient.removeQueries({ queryKey: queryKeys.currentUser.byId("member-q345") });
     }
   });
 

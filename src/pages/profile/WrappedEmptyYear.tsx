@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
+import { useAgeGate } from "@/hooks/useAgeGate";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
@@ -9,6 +10,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
  */
 export function WrappedEmptyYear({ year }: { year: number }) {
   const navigate = useNavigate();
+  const { gate: ageGate, gatedProps: ageGatedProps } = useAgeGate();
   return (
     <>
       <p className="text-ds-15 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
@@ -18,7 +20,7 @@ export function WrappedEmptyYear({ year }: { year: number }) {
         {wordInLang("acct.wrapped.emptyBody", "As you post jobs and help neighbors, we'll add up your jobs done, the people you worked with, and what you earned or paid for help this year.")}
       </p>
       <div className="!mt-4 flex flex-wrap justify-center gap-2" data-wrapped-empty-actions="">
-        <BarkPillButton onClick={() => navigate("/post-job")}>{wordInLang("acct.wrapped.postJob", "Post a job")}</BarkPillButton>
+        <BarkPillButton onClick={ageGate("post", () => navigate("/post-job"))} {...ageGatedProps("post")}>{wordInLang("acct.wrapped.postJob", "Post a job")}</BarkPillButton>
         <BarkPillButton variant="outline" onClick={() => navigate("/jobs?tab=browse")}>{wordInLang("acct.wrapped.findJobs", "Find jobs near you")}</BarkPillButton>
       </div>
     </>

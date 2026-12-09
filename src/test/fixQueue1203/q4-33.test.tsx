@@ -119,6 +119,7 @@ import { SELL_ONE_KEY } from "@/lib/declutter/bunchSaved";
 import { GUEST_SELL_RESUME_PATH } from "@/lib/guestSellDraft";
 import { t } from "@/lib/i18n/language";
 import { enSellForm } from "@/lib/i18n/enSellForm";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esSellForm } from "@/lib/i18n/esSellForm";
 import { enDeclPayout } from "@/lib/i18n/enDeclPayout";
 import { esDeclPayout } from "@/lib/i18n/esDeclPayout";
@@ -448,8 +449,10 @@ describe("Q4-64: free items", () => {
     expect(enSellForm["sf.freeNote"]).toBe("People nearby ask for it and pick a pickup time from your times. You pick who gets it, and they pick it up from your porch. No offers, no price drops, nothing charged.");
     expect(enSellForm["sf.freeNote"]).not.toMatch(/claim/i);
     expect(esSellForm["sf.freeNote"]).toMatch(/Usted escoge quién/);
-    expect(read("src/components/declutter/DeclutterSellChooser.tsx")).toContain('line="Neighbors ask, you pick who gets it."');
-    expect(read("src/components/declutter/DeclutterSellChooser.tsx")).not.toContain("Someone nearby picks it up.");
+    // Q4-56 (DEC-314): the chooser's card line is the dsc.freeLine key now.
+    expect(read("src/components/declutter/DeclutterSellChooser.tsx")).toContain('title={t("dsc.free")} line={t("dsc.freeLine")}');
+    expect(enDeclSell["dsc.freeLine"]).toBe("Neighbors ask, you pick who gets it.");
+    expect(read("src/components/declutter/DeclutterSellChooser.tsx") + enDeclSell["dsc.freeLine"]).not.toContain("Someone nearby picks it up.");
     // The other give-away words that said "claim" (sf.ds.freeBody, lp.b.freeNote, decl.lwn.askFree), in both languages.
     expect(enSellForm["sf.ds.freeBody"]).toBe("Free: people ask, you pick who gets it. No offers or price drops.");
     expect(enListingParts["lp.b.freeNote"]).toBe("Free items: people nearby ask, you pick who gets it, and they pick it up from your porch. No offers, no price drops.");

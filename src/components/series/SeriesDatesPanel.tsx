@@ -127,6 +127,7 @@ export function SeriesDatesPanel({
   // never booked. Their card said only "Visit dates · 0 yours · 11 open", folded: open it and say the step.
   const mustPick = !isPoster && view.offered && mine.length === 0 && takeable.length > 0;
   const open = openChoice ?? mustPick;
+  const pickLine = wordInLang("jw.seriesPickYourDates", `Pick your visit dates · ${takeable.length} open`, { n: takeable.length });
 
   const refresh = async () => {
     setPicked([]);
@@ -218,7 +219,7 @@ export function SeriesDatesPanel({
       >
         <CalendarDays className="w-3.5 h-3.5 shrink-0" aria-hidden />
         {mustPick ? (
-          <span className="truncate flex-1 min-w-0">{wordInLang("jw.seriesPickYourDates", `Pick your visit dates · ${takeable.length} open`, { n: takeable.length })}</span>
+          <span className="truncate flex-1 min-w-0" title={pickLine}>{pickLine}</span>
         ) : (
           <span className="truncate flex-1 min-w-0" title={`Visit dates · ${summary}`}>Visit dates · {summary}</span>
         )}

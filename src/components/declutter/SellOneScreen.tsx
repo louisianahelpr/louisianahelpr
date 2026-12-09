@@ -60,6 +60,10 @@ function postProblems(s: SellFlow, first: FirstSale): { message: string; at: Whe
   const out: { message: string; at: Where }[] = [];
   if (s.photoTotal < DECLUTTER_MIN_PHOTOS) out.push({ message: DECLUTTER_MIN_PHOTOS === 1 ? tr("sf.addPhotoOne") : tr("sf.addPhotos", { n: DECLUTTER_MIN_PHOTOS }), at: "photos" });
   const writing = s.ai.state.status === "busy";
+  // DEC-322: a guest with a photo is never made to hand-type what the writer does for members. The title, details,
+  // price, category, condition and size are written from the kept photos once they sign up (useSellFlowState runs the
+  // writer on the brought-back listing), and only what is still missing then is marked.
+  if (s.isGuest && s.photoTotal >= 1) return out;
   // formProblem says the first thing wrong; each answered in turn, so all of them are marked at once (audit posting 1030 #19).
   let probe = writing ? { ...s.form, title: s.form.title.trim() || "Being written", price: s.form.price || "100", floor: s.form.floor || "1" } : s.form;
   for (let code = formProblemCode(probe); code; code = formProblemCode(probe)) {
@@ -214,6 +218,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   // DEC-320: a signed-in member with no photo and nothing brought back sees the card folded (a guest has no AI, so theirs stays open).
   const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored;
   const bad = problems[0] ?? null;
+  // DEC-322: photos in and nothing typed yet, so sign-up is where the writing happens.
+  const guestCta = s.photoTotal >= 1 && !form.title.trim() ? "sf.gu.ctaWrite" : "sf.gu.cta";
   /** The words for what blocks Post, shown in the row they belong to once Post was tapped. */
   const problemAt = (at: Where): ReactNode => {
     const here = tried ? problems.find((p) => p.at === at) : null;
@@ -410,7 +416,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
         {s.isGuest && !askSignup && <p className="text-ds-14 text-muted-foreground" data-sell-guest-kept="">{tr("sf.gu.keepNote")}</p>}
         {s.isGuest && askSignup ? <SellGuestSignup onCreate={s.finishAsGuest} /> : (
         <Button type="button" className="w-full rounded-full" disabled={s.publishing || s.saving || !!postWhenWritten || settingUp} onClick={() => void post()}>
-          {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr("sf.gu.cta") : tr("sf.postIt")}
+          {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : tr("sf.postIt")}
         </Button>
         )}
         <p role="status" className="sr-only" data-post-step="">{s.publishing ? s.postStep : ""}</p>

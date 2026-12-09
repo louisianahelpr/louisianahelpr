@@ -70,6 +70,7 @@ import { esShopOrders } from "./esShopOrders";
 import { esShopWords } from "./esShopWords";
 import { esShopsBrowse } from "./esShopsBrowse";
 import { esShopEdit } from "./esShopEdit";
+import { esDeclReview } from "./esDeclReview";
 
 // The server-written notices' Spanish shapes ride this chunk, so they arrive with the words (language.ts, no flash)
 // and never sit on an English boot path.
@@ -140,6 +141,7 @@ export const es: Record<MsgKey, string> = {
   ...esPermission,
   ...esReferral,
   ...esDeclDeliver,
+  ...esDeclReview,
   "chat.back": "Volver a las conversaciones",
   "chat.options": "Opciones de la conversación",
   "chat.cancelReply": "Cancelar la respuesta",
@@ -991,4 +993,6 @@ export const es: Record<MsgKey, string> = {
   // Fix queue 12-03 Q4-14 review: appended, never reworded.
   "login.tooManyTries": "Demasiados intentos. Espere {minutes} min, o restablezca su contraseña ahora.",
   "signup.pleaseWait": "Espere {seconds} s y vuelva a intentarlo.",
+  // Fix queue 12-03 Q4-37 review (JOB-516): appended, never reworded.
+  "postJob.more.subNoCrew": "Opcional: repetirlo cada semana, mascotas, notas de acceso y estacionamiento.",
 };

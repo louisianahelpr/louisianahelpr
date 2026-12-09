@@ -205,7 +205,7 @@ describe("Q2585: /admin/preview/declutter", () => {
   // @mutate src/pages/admin/preview/declutterPreviewSamples.ts |             id: REFUND_ID, status: offered ? "offered" : "open", | id: REFUND_ID, status: "open",
   // @mutate src/pages/admin/preview/declutterPreviewSamples.ts |         handovers: { [ORDER_ID]: handover(side, { no_show_reported_at: hoursFrom(now, -1), no_show_answer_by: hoursFrom(now, 23) }) }, |         handovers: { [ORDER_ID]: handover(side) },
   // @mutate src/pages/admin/preview/declutterPreviewSamples.ts |           proposals_left: 2, delivered_at: hoursFrom(now, -1), delivered_photo_path: "sample/delivered.jpg", | proposals_left: 2, delivered_at: null, delivered_photo_path: null,
-  // @mutate src/pages/admin/preview/declutterPreviewSamples.ts |         { declutter_i_reviewed: true, declutter_refund_request_view: noRefundAsked(side, now) }); |         { declutter_i_reviewed: false, declutter_refund_request_view: noRefundAsked(side, now) });
+  // @mutate src/pages/admin/preview/declutterPreviewSamples.ts |         { declutter_i_reviewed: true, declutter_both_reviewed: false, declutter_refund_request_view: noRefundAsked(side, now) }); |         { declutter_i_reviewed: false, declutter_both_reviewed: false, declutter_refund_request_view: noRefundAsked(side, now) });
   // @mutate src/pages/admin/preview/declutterPreviewSamples.ts |         { declutter_refund_request_view: noRefundAsked(side, now), declutter_i_reviewed: false }); |         { declutter_i_reviewed: false });
   it("Q2624: the added stages draw their own state", async () => {
     const want: [string, string, RegExp][] = [

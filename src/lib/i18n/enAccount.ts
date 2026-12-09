@@ -600,6 +600,12 @@ export const enAccount = {
   "sec.changeEmail": "Change email",
   "sec.changePassword": "Change password",
   "sim.connect": "Connect",
+  // Fix queue 1203 FTU-0679 / FTU-1370: the gift recipient search tells two people with one name apart.
+  "gc.rp.since": "since {date}",
+  "gc.rp.checkPerson": "Check it's the right person before you pay.",
+  // DEC-506 (Q4-34): at 3 or more Declutter strikes, the day Declutter opens again (not the next strike's day).
+  "acct.declutterStrikesMany": "Declutter: {n} strikes",
+  "acct.declutterOpensOn": "Declutter opens again for you on {day}, when you're back under 3 strikes.",
 } as const;
 
 addEnglish(enAccount);

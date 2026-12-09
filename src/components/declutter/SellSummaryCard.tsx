@@ -127,8 +127,9 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
       {heading}
       {offerWriter ? <SellGuestAiOffer onCreate={s.finishAsGuest} onSelf={() => { setSelfFill(true); setOpen(() => "title"); }} /> : (
       <p className="text-ds-14 text-muted-foreground">
-        {/* Owner 11-21: a guest's photos are never sent, so nothing is written for them until they have an account. */}
-        {s.isGuest ? t("sf.gu.aiNote") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
+        {/* Owner 11-21: a guest's photos are never sent, so nothing is written for them until they have an account.
+            Q4-33 DEC-322: the note says sign-up writes it (as the "Sign up and we'll write it" button does), not "fill it in yourself". */}
+        {s.isGuest ? t("sf.gu.aiNote2") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
       </p>
       )}
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" aria-busy={busy} data-sell-summary={busy ? "busy" : draft ? "done" : "empty"}>

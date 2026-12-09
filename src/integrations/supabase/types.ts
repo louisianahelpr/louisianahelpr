@@ -18577,6 +18577,10 @@ export type Database = {
         Args: { p_item_id: string; p_storage_path: string }
         Returns: string
       }
+      declutter_add_item_photos: {
+        Args: { p_item_id: string; p_paths: string[] }
+        Returns: string[]
+      }
       declutter_add_wanted_photo: {
         Args: { p_storage_path: string; p_wanted_id: string }
         Returns: number
@@ -19467,6 +19471,10 @@ export type Database = {
       declutter_has_agreed_sales: { Args: never; Returns: boolean }
       declutter_haul_job_hold: { Args: { p_job_id: string }; Returns: string }
       declutter_i_reviewed: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
+      declutter_both_reviewed: {
         Args: { p_order_id: string }
         Returns: boolean
       }
@@ -23755,6 +23763,8 @@ export type Database = {
         Returns: {
           avatar_url: string
           full_name: string
+          location: string
+          member_since: string
           user_id: string
         }[]
       }

@@ -214,7 +214,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
           {tr("ddw.v.gotIt")}
         </Button>
       )}
-      {!sellerPickup && ["accepted", "picked_up", "delivered"].includes(v.status) && <DeliveryTalkButton taskId={taskId} />}
+      {!sellerPickup && ["accepted", "picked_up", "delivered"].includes(v.status) && <DeliveryTalkButton taskId={taskId} side={side} />}
       {side === "buyer" && v.status === "picked_up" && <BuyerCantFinishPanel taskId={taskId} view={v} who={who} />}
       {side === "seller" && v.status === "picked_up" && <SellerReturnPanel taskId={taskId} view={v} who={who} />}
       {sellerPickup ? (
@@ -228,7 +228,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1" data-seller-delivery-actions="">
             {/* BUY-42: until it is handed over, the seller may move the Helpr's pickup once. */}
             {!v.handed_over_at && <SellerMoveHelprPickup taskId={taskId} orderId={orderId} who={who} current={v.pickup_slot_start} movedAlready={v.seller_moved_pickup} quiet />}
-            <DeliveryTalkButton taskId={taskId} quiet />
+            <DeliveryTalkButton taskId={taskId} side="seller" quiet />
             {/* soldstates-5 (owner 10-31): the seller's "The Helpr didn't come"; the Helpr has 24 hours to answer. */}
             {v.pickup_slot_start && !v.handed_over_at && <HelprNoShowReportButton orderId={orderId} taskId={taskId} slotStart={v.pickup_slot_start} who={who} quiet />}
             {problemForm && <ProblemForm orderId={orderId} side={side} stage="delivery" trigger={deliveryProblemTimeCame(v)} quiet />}
@@ -357,7 +357,7 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
           )}
           {(v.status === "accepted" || v.status === "picked_up") && <HelprNoShowAnswer taskId={t.task_id} sourceKind={v.source_kind} userId={userId} />}
           {v.status === "picked_up" && toRoute}
-          {["accepted", "picked_up", "delivered"].includes(v.status) && <DeliveryTalkButton taskId={t.task_id} />}
+          {["accepted", "picked_up", "delivered"].includes(v.status) && <DeliveryTalkButton taskId={t.task_id} side="helpr" />}
           <TaskPhotos view={v} />
         </>
       )}

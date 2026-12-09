@@ -25,6 +25,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Job cancelled", "Trabajo cancelado"],
   ["Payment secured", "Pago asegurado"],
   ["Payment secured in escrow", "Pago asegurado y retenido"],
+  // FTU-0755 / FTU-1638 (12-7): admin notices.
+  ["Please retake your ID photos", "Vuelva a tomar las fotos de su identificación"],
+  ["We couldn't read your last ID photos. Stripe will ask for a new photo of your ID and a selfie.", "No pudimos leer sus últimas fotos de identificación. Stripe le pedirá una foto nueva de su identificación y una selfie."],
+  ["A warning from our team (no strike added)", "Una advertencia de nuestro equipo (sin falta agregada)"],
   ["{name} accepted your offer", "{name} aceptó su oferta"],
   ["{name} marked the job complete", "{name} marcó el trabajo como terminado"],
   ["Job complete", "Trabajo terminado"],
@@ -273,6 +277,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} started working on "{q}".', '{name} empezó a trabajar en "{q}".'],
   ['The helpr has fixed the revision for "{q}". You have 72 hours to approve it or open a dispute. If we don\'t hear from you by then, Helpr support will reach out. Your payment stays held until it\'s approved.', 'El Helpr hizo la corrección de "{q}". Tiene 72 horas para aprobarla o abrir una disputa. Si no sabemos de usted para entonces, el equipo de ayuda de Helpr se comunicará. Su pago sigue retenido hasta que lo apruebe.'],
   ['{name} reviewed you for "{q}". It unlocks once you review them too, or in 14 days.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o en 14 días.'],
+  // DEC-496 / FTU-0426 (Q4-34): a Declutter review tells the person it is about (declutter_review_notify_reviewee).
+  ['{name} reviewed you for "{q}". It shows once you review them too, or 14 days after the handover.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o 14 días después de la entrega.'],
+  ['{name} reviewed you for "{q}". You both left a review, so both are up now.', '{name} le dejó una reseña por "{q}". Los dos dejaron una reseña, así que las dos ya se ven.'],
   ['{name} saw your fix request on "{q}" and will fix it. Payment stays held until you confirm. Next: confirm it\'s done once it\'s fixed.', '{name} vio su pedido de arreglo en "{q}" y lo va a arreglar. El pago sigue retenido hasta que usted confirme. Siguiente: confirme cuando esté arreglado.'],
   ['"{q}" is live. Buyers can see it now.', '"{q}" está publicado. Los compradores ya lo ven.'],
   ['"{q}" is approved. Buyers can see it now.', '"{q}" está aprobado. Los compradores ya lo ven.'],

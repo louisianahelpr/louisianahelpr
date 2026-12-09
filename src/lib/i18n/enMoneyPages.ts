@@ -110,7 +110,7 @@ export const enMoneyPages = {
   // Receipts
   "mny.rc.failed": "We couldn't load your receipts.",
   "mny.rc.failedBody": "Your money is fine; the page just couldn't reach it. Tap Try again.",
-  "mny.rc.empty": "Nothing paid by card yet. Jobs and Declutter buys you pay for show here.",
+  "mny.rc.empty": "Nothing paid by card yet. Jobs, Declutter buys and gift cards you pay for show here.",
   "mny.rc.noJob": "No card receipt for this job yet.",
   "mny.rc.refunded": "Refunded",
   "mny.rc.refundedInFull": "Refunded in full",
@@ -268,7 +268,7 @@ export const enMoneyPages = {
   "mny.rc.kindTip": "Tip",
   "mny.rc.kindBought": "Bought",
   "mny.rc.emptyTitle": "No receipts yet",
-  "mny.rc.emptyBody": "When you pay for a job or buy something in Declutter (our local garage sale), your receipt shows up here.",
+  "mny.rc.emptyBody": "When you pay for a job, buy something in Declutter (our local garage sale) or buy a gift card, your receipt shows up here.",
   "mny.rc.postJob": "Post a job",
   "mny.rc.offlineTitle": "You're offline.",
   "mny.rc.offlineBody": "Your receipts will load here as soon as you're back online.",
@@ -284,6 +284,13 @@ export const enMoneyPages = {
   "mny.giftCardsSub": "Send one, or use one sent to you",
   "mny.referrals": "Referrals",
   "mny.referralsSub": "Your code and $5 credits",
+  // FTU-0676 / FTU-1354 (fix queue Q4-24): gift cards the member bought, on Receipts and Spent.
+  "mny.gift.title": "{amount} gift card for {who}",
+  "mny.rc.kindGift": "Gift card",
+  "mny.rc.seeGiftCards": "See your gift cards",
+  "mny.s.giftsBought": "Gift cards you bought",
+  "mny.s.giftsOne": "1 gift card",
+  "mny.s.giftsN": "{n} gift cards",
 } as const;
 
 addEnglish(enMoneyPages);

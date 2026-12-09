@@ -730,6 +730,10 @@ export const RPC_ERROR_COPY = {
   declutter_i_reviewed: {
     not_authenticated: DC.not_authenticated,
   },
+  // Q4-34 DEC-505 (20261208035019): did both sides of this order review it (the caller's own first).
+  declutter_both_reviewed: {
+    not_authenticated: DC.not_authenticated,
+  },
   // A1-B2 (20261029161237): what the buyer's card was charged, read for at most 200 of their own orders at once.
   declutter_my_paid_cents: {
     feature_disabled: DC.feature_disabled,
@@ -821,6 +825,8 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     not_handed_over: DC.not_handed_over,
     review_contact_info: DC.review_contact_info,
+    review_window_closed: DC.review_window_closed,
+    sale_refunded: DC.sale_refunded,
   },
   declutter_porch_photo: {
     account_restricted: DC.account_restricted,

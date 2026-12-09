@@ -10,7 +10,8 @@
  * from the original flow. Anything else is treated as a name query and
  * debounced against `search_profiles_by_name`. That RPC is intentionally
  * privacy-narrow (see its migration comment): it returns only `user_id`,
- * `full_name`, `avatar_url` — never email. Selecting a result here only
+ * `full_name`, `avatar_url`, plus the public town and join date already on the
+ * member's profile page (FTU-0679) — never email. Selecting a result here only
  * carries `user_id` forward; the edge function resolves the real email
  * server-side with its service-role client.
  */
@@ -24,11 +25,16 @@ import UserAvatar from "@/components/UserAvatar";
 import { formatName } from "@/lib/utils";
 import { report } from "@/lib/errorLogger";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
+import { recipientDetail } from "./recipientDetail";
 
 export interface RecipientMatch {
   user_id: string;
   full_name: string | null;
   avatar_url: string | null;
+  /** FTU-0679: the member's public town line, as on their profile page. */
+  location?: string | null;
+  /** FTU-0679: when they joined, for "since Oct 2026". */
+  member_since?: string | null;
 }
 
 const MIN_QUERY_LEN = 2;
@@ -160,6 +166,7 @@ export function RecipientPicker({
       </p>
 
       {selected ? (
+        <div>
         <div
           className="w-full rounded-ds-sm py-2 px-3 flex items-center gap-2.5"
           style={{
@@ -184,9 +191,16 @@ export function RecipientPicker({
             className="w-7 h-7 shrink-0"
             fallbackClassName="text-ds-11 ring-0"
           />
-          <p className="flex-1 font-sans text-ds-13 font-semibold truncate" style={{ color: "hsl(var(--ink-deep))" }}>
-            {formatName(selected.full_name)}
-          </p>
+          <div className="flex-1 min-w-0">
+            <p className="font-sans text-ds-13 font-semibold truncate" style={{ color: "hsl(var(--ink-deep))" }}>
+              {formatName(selected.full_name)}
+            </p>
+            {recipientDetail(selected) && (
+              <p className="font-sans text-ds-12 truncate" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-gift-recipient-detail="">
+                {recipientDetail(selected)}
+              </p>
+            )}
+          </div>
           <button
             type="button"
             aria-label={wordInLang("gc.rp.clear", "Clear selected recipient")}
@@ -196,6 +210,11 @@ export function RecipientPicker({
           >
             <XIcon className="w-4 h-4" />
           </button>
+        </div>
+        {/* FTU-1370: a gift can only be claimed by the account it was sent to, so ask for one look first. */}
+        <p className="font-sans text-ds-12 mt-1.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-gift-check-person="">
+          {wordInLang("gc.rp.checkPerson", "Check it's the right person before you pay.")}
+        </p>
         </div>
       ) : (
         <div>
@@ -303,9 +322,17 @@ export function RecipientPicker({
                           className="w-7 h-7 shrink-0"
                           fallbackClassName="text-ds-11 ring-0"
                         />
-                        <p className="font-sans text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
-                          {formatName(r.full_name)}
-                        </p>
+                        <div className="min-w-0">
+                          <p className="font-sans text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
+                            {formatName(r.full_name)}
+                          </p>
+                          {/* FTU-0679: town and join month tell two "Ashley B." apart. */}
+                          {recipientDetail(r) && (
+                            <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-gift-recipient-detail="">
+                              {recipientDetail(r)}
+                            </p>
+                          )}
+                        </div>
                       </ListRow>
                     ))
                   )}

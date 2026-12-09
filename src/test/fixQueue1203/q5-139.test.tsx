@@ -89,7 +89,8 @@ describe("Q5-136 Jobs", () => {
     expect(HELPER_WAIT.not_selected.detail).toBe("Not picked this time");
     expect(key("cl.h.not_selected")).toBe("Not picked this time");
     expect(esKey("cl.h.not_selected")).toBe(esKey("jl.notPicked"));
-    expect(code("src/pages/jobs/jobPage/viewerState.ts")).toContain('status: "Not picked this time" }');
+    // JOB-148 (Q4-38): the page reads the card's own words (closedCardLabel), whose fallback is this name.
+    expect(code("src/pages/jobs/jobPage/viewerState.ts")).toContain("status: closedCardLabel(app) }");
     expect(code("src/pages/jobs/AppliedJobCard.tsx")).toContain('wordInLang("jl.notPicked", "Not picked this time")');
   });
 

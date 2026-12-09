@@ -389,7 +389,7 @@ describe("Q4-11: Helpr delivery and seller delivers", () => {
     expect(screen.getByText("Hand it to Yusef at the pickup, then tap Handed over.")).toBeInTheDocument();
     const row = document.querySelector<HTMLElement>("[data-seller-delivery-actions]")!;
     expect(row.className).toContain("flex-wrap");
-    for (const name of ["Move pickup time", "Message about this delivery"]) {
+    for (const name of ["Move pickup time", "Message the Helpr and buyer"]) {
       const b = within(row).getByRole("button", { name });
       expect(b.className).not.toMatch(/(^|\s)border(\s|$)/);
     }

@@ -1,11 +1,11 @@
 // @mutate supabase/migrations/20261007033530_seed_switch_hides_test_profiles.sql |         OR NOT public.seed_review_hidden(reviewer_id, reviewee_id, job_id) |         OR true
-// @mutate supabase/migrations/20261021131322_member_names_first_and_initial.sql |     AND (p.is_seed IS NOT TRUE OR NOT public.seed_hidden_in_discovery()) |     AND true
+// @mutate supabase/migrations/20261208023012_gift_recipient_search_town_and_since.sql |     AND (p.is_seed IS NOT TRUE OR NOT public.seed_hidden_in_discovery()) |     AND true
 // @mutate supabase/migrations/20261101160649_store_reviewer_sees_no_seed_data.sql |          AND NOT COALESCE(public.has_role((SELECT auth.uid()), 'admin'::app_role), false) |          AND true
 // @mutate supabase/migrations/20261007033530_seed_switch_hides_test_profiles.sql | REVOKE ALL ON FUNCTION public.seed_review_hidden(uuid, uuid, uuid) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.seed_review_hidden(uuid, uuid, uuid) FROM authenticated;
 // @mutate supabase/migrations/20261101160649_store_reviewer_sees_no_seed_data.sql |           WHERE me.user_id = p_user_id AND me.is_seed IS TRUE\n            AND EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = me.user_id) |           WHERE me.user_id = p_user_id AND me.is_seed IS TRUE
 // @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql | AND public.seed_hidden_for(NEW.helper_id) THEN | AND public.seed_jobs_hidden_publicly() THEN
 // @mutate supabase/migrations/20261007033530_seed_switch_hides_test_profiles.sql | GRANT EXECUTE ON FUNCTION public.seed_hidden_for(uuid) TO service_role; | GRANT EXECUTE ON FUNCTION public.seed_hidden_for(uuid) TO authenticated, service_role;
-// @mutate supabase/migrations/20261120221545_browse_and_detail_change_address_after_accept.sql | NOT is_seed OR NOT public.seed_hidden_in_discovery() | NOT is_seed OR NOT public.seed_jobs_hidden_publicly()
+// @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | NOT is_seed OR NOT public.seed_hidden_in_discovery() | NOT is_seed OR NOT public.seed_jobs_hidden_publicly()
 //
 // Q552 (owner, 2026-10-07: "hide test profiles and test jobs NOW"): the launch
 // switch hides test ACCOUNTS too. The four profile read functions are held to

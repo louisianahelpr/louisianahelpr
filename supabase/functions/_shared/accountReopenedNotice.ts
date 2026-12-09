@@ -15,3 +15,32 @@ export function accountReopenedMessage(why: string, advice?: string): string {
   const base = `${why.replace(/[.\s]+$/, '')}. ${ACCOUNT_REOPENED_TAIL}`
   return advice ? `${base} ${advice}` : base
 }
+
+/**
+ * FTU-1648: an admin lifting a ban (the Users "Lift Ban" button or a ban
+ * settlement review lift) also emails the member, since a banned member may
+ * never open the app again. A settlement review is opened by an automatic
+ * card, bank, email or ID match, so lifting one means the match was wrong:
+ * say so, and say sorry.
+ */
+export const BAN_LIFT_FALSE_MATCH_WHY =
+  'Your account was linked to another account by mistake, so our team lifted the ban'
+export const BAN_LIFT_SORRY = 'Sorry for the trouble.'
+
+/** Bell body for a lifted ban settlement review (the false-match case). */
+export function banLiftFalseMatchMessage(): string {
+  return accountReopenedMessage(BAN_LIFT_FALSE_MATCH_WHY, BAN_LIFT_SORRY)
+}
+
+/** The email an admin ban lift queues. Plain sentences, no em dashes. */
+export function banLiftEmail(falseMatch: boolean): { subject: string; preheader: string; paragraphs: string[] } {
+  return {
+    subject: ACCOUNT_REOPENED_TITLE,
+    preheader: 'Your Louisiana Helpr account is open again.',
+    paragraphs: [
+      `Your Louisiana Helpr account is open again. ${BAN_LIFT_SORRY}`,
+      ...(falseMatch ? ['It was linked to another account by mistake.'] : []),
+      ACCOUNT_REOPENED_TAIL,
+    ],
+  }
+}

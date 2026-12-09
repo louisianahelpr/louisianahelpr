@@ -52,3 +52,14 @@ export function giveawayStripShows(joinedAt: string | null | undefined, native: 
   if (today < GIVEAWAY_FIRST_DAY || giftPromoOver(now)) return false;
   return todayIso(joined) >= GIVEAWAY_FIRST_DAY && !giveawayPromoClosedBefore();
 }
+
+/**
+ * V-052 (fix queue 12-3 Q3-04): many visitors come from the 25 Days posts on Facebook, and the signed-out landing never
+ * named the giveaway. From Dec 1 to Dec 25 the landing shows the same 25 Days strip under the hero (never above it:
+ * the first screen is just the headline, subhead and search, owner 11-02). Web only (the native app never draws the
+ * landing). Closed once, it stays closed on this device (the same key as Home's strip).
+ */
+export function giveawayLandingShows(now = new Date()): boolean {
+  const today = todayIso(now);
+  return today >= GIVEAWAY_FIRST_DAY && !giftPromoOver(now) && !giveawayPromoClosedBefore();
+}

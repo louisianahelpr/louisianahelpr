@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentTyp
 import { removeShellOncePainted } from "@/components/landing/landingShell";
 import { HOME_SHELL_ID } from "@/components/landing/homeShell";
 import { greetingDate, greetingFor, readGreetingName, saveGreetingName } from "@/lib/homeGreetingShell.mjs";
-import { YourPageLink, publicPageQuery } from "@/components/profile/YourPageLink";
+import { YourPageLink } from "@/components/profile/YourPageLink";
+import { publicPageQuery } from "@/components/profile/publicPageQuery";
 import { fetchPublicProfile } from "@/lib/profileLink/api";
 import { takeHomeOwnPagePrefetch } from "./homeDashboard/homePrefetchTake";
 import { TourReplayHost } from "@/components/tour/TourReplayHost";

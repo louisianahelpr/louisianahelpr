@@ -7,7 +7,7 @@
  *  - The profile line and Your sections sit in ONE liquid-glass card, like Needs you; the money tiles follow it.
  *
  * @mutate src/components/GiftGuidesPromo.tsx | const GIFT_PROMO_LINE_EN = "Gifts, deals and codes"; | const GIFT_PROMO_LINE_EN = "Gifts, deals and codes, picked by a Louisiana nurse";
- * @mutate src/components/GiftGuidesPromo.tsx |   if (where === "home") { |   if (false) {
+ * @mutate src/components/GiftGuidesPromo.tsx |   if (where === "home" \|\| where === "landing") { |   if (false) {
  * @mutate src/pages/home/HomeDashboard.tsx |         {promoShows && <Suspense fallback={<div aria-hidden data-gift-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="home" /></Suspense>}\n | \n
  * @mutate src/pages/home/HomeDashboard.tsx | <Suspense fallback={<div aria-hidden data-gift-promo-hold="" className="h-14 sm:h-12" />}> | <Suspense fallback={null}>
  * @mutate src/pages/home/HomeDashboard.tsx | <div data-home-side-card="" className="liquid-glass p-card flex flex-col gap-2 min-w-0 empty:hidden"> | <div data-home-side-card="" className="flex flex-col gap-2 min-w-0">

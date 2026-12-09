@@ -32,9 +32,11 @@
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | {t("dhs.weLookTap")} | {"We'll look at it before anyone is paid."}
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | porch ? t("dhs.nothingOnPorch") :  |
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |  porch={porchBuyer} |
+ * @mutate src/components/declutter/DeclutterPorchHandover.tsx | ? t("dho.porchOutBuyerCap") | ? "This photo shows where it is. Something wrong? Report it before you take your pickup photo."
+ * @mutate src/lib/helprTasks/deliverFirstPay.ts |   if (guest) return { feeCents: platform.data ?? 0, feeKnown: platform.isSuccess };\n |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
@@ -43,10 +45,21 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 
 const hand = vi.hoisted(() => ({ setOutAt: null as string | null, places: [] as unknown[], ways: ["porch"] as string[] | null, calls: [] as string[] }));
 
+// FTU-1266: `guest.on` makes the viewer a signed-out visitor (auth has answered, no user), and `guest.fee` the
+// platform's setup-fee read (not loaded unless a test sets it; never the network).
+const guest = vi.hoisted(() => ({ on: false, fee: null as { data: number | null | undefined; isSuccess: boolean } | null }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_k: string, f: () => void) => f, gatedProps: () => ({}) }) }));
 vi.mock("@/lib/haptics", () => ({ hapticMedium: () => {}, hapticLight: () => {} }));
-vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: guest.on ? null : { id: "u1" }, profile: undefined }) }));
+vi.mock("@/hooks/useAuthReady", async (orig) => {
+  const real = await orig<typeof import("@/hooks/useAuthReady")>();
+  return { ...real, useAuthReady: () => (guest.on ? { user: null, isReady: true } : real.useAuthReady()) };
+});
+vi.mock("@/hooks/useOnboardingFee", async (orig) => {
+  const real = await orig<typeof import("@/hooks/useOnboardingFee")>();
+  return { ...real, useOnboardingFeeQuery: (() => guest.fee ?? { data: undefined, isSuccess: false }) as unknown as typeof real.useOnboardingFeeQuery };
+});
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/declutter/handover", async (orig) => ({
@@ -93,9 +106,12 @@ import { GotItPickupPhoto } from "@/components/declutter/GotItPickupPhoto";
 import { ItemTotalPickupNote, offersPickup } from "@/components/declutter/ItemTotalPickupNote";
 import { NoShowButton } from "@/components/declutter/DeclutterNoShowAnswer";
 import { ItemPickupBlock } from "@/components/declutter/ItemPickupBlock";
+import { PorchOutPhoto } from "@/components/declutter/DeclutterPorchHandover";
+import { DeliverExplainer } from "@/components/declutter/DeclutterDeliverExplainer";
+import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import type { PaidOrder } from "@/components/declutter/paidOrders";
 
-afterEach(() => { cleanup(); hand.setOutAt = null; hand.places = []; hand.ways = ["porch"]; hand.calls = []; });
+afterEach(() => { cleanup(); guest.on = false; guest.fee = null; hand.setOutAt = null; hand.places = []; hand.ways = ["porch"]; hand.calls = []; });
 
 function show(el: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -426,5 +442,38 @@ describe("Q3-18 the item page", () => {
   it("the no-Helpr card's words live only in the delivery dictionary, never on the Buying tab's first load", () => {
     expect(Object.keys(enDeclBuy).filter((k) => k.startsWith("dnh."))).toEqual([]);
     expect(Object.keys(enDeclBuy).length).toBeGreaterThan(20);
+  });
+});
+
+describe("Q3-18 review follow-ups", () => {
+  it("FTU-1146: the buyer's porch-photo caption points at I got it, the card's one way to finish, in both languages", async () => {
+    expect(enDeclSell["dho.porchOutBuyerCap"]).toBe("This photo shows where it is. Something wrong? Report it before you tap I got it.");
+    expect(esDeclSell["dho.porchOutBuyerCap"]).toBe("Esta foto muestra dónde está. ¿Algo está mal? Repórtelo antes de tocar Lo recibí.");
+    plain(enDeclSell["dho.porchOutBuyerCap"]);
+    hand.setOutAt = "2026-12-01T15:00:00Z";
+    show(<PorchOutPhoto orderId="o1" side="buyer" onProblem={() => {}} />);
+    const cap = await waitFor(() => { const c = document.querySelector("[data-porch-photo] figcaption"); expect(c).not.toBeNull(); return c as HTMLElement; });
+    expect(cap.textContent).toBe(enDeclSell["dho.porchOutBuyerCap"]);
+    expect(document.body.textContent).not.toMatch(/pickup photo\./);
+  });
+
+  it("FTU-1266: a signed-out visitor gets the platform's setup fee, like a new member, once it has loaded", () => {
+    guest.on = true;
+    guest.fee = { data: 250, isSuccess: true };
+    const wrap = ({ children }: { children: ReactNode }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
+    expect(renderHook(() => useDeliverFirstPayFee(), { wrapper: wrap }).result.current).toEqual({ feeCents: 250, feeKnown: true });
+    guest.fee = { data: undefined, isSuccess: false };
+    expect(renderHook(() => useDeliverFirstPayFee(), { wrapper: wrap }).result.current.feeKnown).toBe(false);
+    // A member still reads their own profile's answer (mocked here as nothing owed).
+    guest.on = false;
+    guest.fee = { data: 250, isSuccess: true };
+    expect(renderHook(() => useDeliverFirstPayFee(), { wrapper: wrap }).result.current).toEqual({ feeCents: 0, feeKnown: true });
+  });
+
+  it("FTU-1266: the guest Deliver explainer shows the first-payout fee line a new member sees", () => {
+    guest.on = true;
+    guest.fee = { data: 250, isSuccess: true };
+    show(<DeliverExplainer />);
+    expect(document.querySelector("[data-deliver-pay-fee]")?.textContent).toBe("Your first delivery pays $2.50 less, for the one-time setup fee.");
   });
 });

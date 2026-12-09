@@ -593,4 +593,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.strike.opensOn": "Declutter se vuelve a abrir para usted el {date}, cuando tenga menos de 3 faltas. Cada falta se borra 1 año después de recibirla.",
   "dsl.strike.pausedUnder3": "Declutter está pausado para usted hasta que tenga menos de 3 faltas. Cada falta se borra 1 año después de recibirla.",
   "dho.addPickupPhoto": "Agregar una foto de la recogida (opcional)",
+  "dho.porchOutBuyerCap": "Esta foto muestra dónde está. ¿Algo está mal? Repórtelo antes de tocar Lo recibí.",
 };

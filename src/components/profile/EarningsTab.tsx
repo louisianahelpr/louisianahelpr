@@ -1,16 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate } from "react-router-dom";
-import { Info, ChevronRight, ChevronDown } from "lucide-react";
+import { ChevronRight, ChevronDown } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { helperTakeHomeDollars, sumHelperTipDollars } from "@/lib/helperEarnings";
 import { tierFeePercent, profileHasPerk } from "@/lib/subscriptionTiers";
-import { EarningsExport } from "@/components/EarningsExport";
 import { use1099kBanner } from "@/components/profile/earningsTab/use1099kBanner";
 import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate";
 import { EarningsForecastCard } from "@/components/profile/EarningsForecastCard";
-import { EarningsNoAccountHold, EarningsPageSkeleton, EarningsPayoutAccountBones, EarningsPayoutSetupSkeleton, EarningsWalletBones } from "@/components/profile/earningsTab/EarningsPageSkeleton";
+import { EarningsNoAccountHold, EarningsPageSkeleton, EarningsPayoutAccountBones, EarningsPayoutSetupSkeleton, EarningsSummaryBones, EarningsWalletBones } from "@/components/profile/earningsTab/EarningsPageSkeleton";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { HelperStreakBadge, streakShows, useHelperStreak } from "@/components/profile/HelperStreakBadge";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
@@ -47,6 +46,8 @@ import { useHomeMoney } from "@/pages/home/homeDashboard/homeMoney";
 import { MoneyViewSwitcher } from "@/components/profile/earningsTab/MoneyViewSwitcher";
 import { useMoneyOpenView } from "@/components/profile/earningsTab/useMoneyOpenView";
 import { SpentSection } from "@/components/profile/earningsTab/SpentSection";
+import { MoneyTaxNote } from "@/components/profile/earningsTab/MoneyTaxNote";
+import { MoneyNewMemberCard } from "@/components/profile/earningsTab/MoneyNewMemberCard";
 import { OpenOnSpent } from "@/components/profile/earningsTab/OpenOnSpent";
 import { MoneyRecordRows } from "@/components/profile/earningsTab/MoneyRecordRows";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -86,6 +87,10 @@ import "@/lib/i18n/enMoneyPages";
 const PayoutCelebration = lazy(() => import("@/components/wallet/PayoutCelebration").then(m => ({ default: m.PayoutCelebration })));
 const EarningsBreakdownCharts = lazy(() => import("@/components/profile/EarningsBreakdownCharts").then(m => ({ default: m.EarningsBreakdownCharts })));
 const PaymentTab = lazy(() => import("@/components/PaymentTab").then(m => ({ default: m.PaymentTab })));
+// The tax export dialog (Radix Select, its date pickers, the PDF and CSV writers) loads the first time it opens, then
+// stays mounted so it closes with its animation. Static, it put Radix Select on Money's first paint
+// for a dialog most visits never open (Q178 critical path, land #5209: /profile?tab=earnings 382 vs 381 KB).
+const EarningsExport = lazy(() => import("@/components/EarningsExport").then(m => ({ default: m.EarningsExport })));
 
 export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, helperName, onSettled, sectionError }: EarningsTabProps) {
   const navigate = useNavigate();
@@ -110,7 +115,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // here; Cash out is the standard payout only.
   const membershipsOn = useMembershipsOn();
 
-  const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover } = useEarningsData(helperId);
+  const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover, salesSettled, salesKnown } = useEarningsData(helperId);
   // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Set up payouts").
   // DEC-293: the "On its way" tile counts the Declutter payouts still to send, from the same rows as Declutter sales,
   // and the paid sales not handed over yet; the Earned card treats either as a seller's sales.
@@ -135,7 +140,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // CLS 0.54 at 375 was that card arriving late and growing).
   const [connectSettled, setConnectSettled] = useState(false);
   const markConnectSettled = useCallback(() => setConnectSettled(true), []);
-  const pageReady = useArrivalGate(!loading, streakState.settled && !ledgerPending);
+  // Q3-24 review (FTU-1345): and the sales reads, which decide the new-member card, so it never swaps for the summary.
+  const pageReady = useArrivalGate(!loading, streakState.settled && !ledgerPending && salesSettled);
   const hasStripeAccount = !!profile?.stripe_account_id;
   // Q2708: which shape the connect slot's bones take (the connect card, or the not-hired-yet note). The same query
   // PayoutSetupForm reads, so starting it here adds no request and the answer is usually in before the bones paint.
@@ -151,7 +157,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // falls back to its own bones, as before.
   const noAccountBodyReady = useArrivalGate(
     !loading,
-    !stripeLoading && payoutHireSettled && (!showConnect || connectSettled) && streakState.settled && !ledgerPending,
+    !stripeLoading && payoutHireSettled && (!showConnect || connectSettled) && streakState.settled && !ledgerPending && salesSettled,
   );
   const holdBody = !hasStripeAccount && !noAccountBodyReady;
 
@@ -165,6 +171,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // FTU-1377: anything to download (earned job, sale payout, Stripe payout); with none the download items stay hidden.
   const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;
   const feeDue = firstPayoutFeeDueFrom(completedJobs, firstPayoutFee);
+  // Q3-24: no job rows, tips, sales or Stripe account at all (data, never role). "No sales" only once both sales reads
+  // answered (salesKnown): a failed or unfinished read is not "no sales".
+  const brandNew = earningsJobs.length === 0 && tips.length === 0 && salesKnown && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount;
   const inProgressJobs = earningsJobs.filter((j) => j.status === "in_progress");
   // Take-home per job: helperEarnings.ts (a group helper sees only their share,
   // #114). The one-time fee comes off a total only while a payout is still to come (Q753).
@@ -189,6 +198,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   });
 
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [exportMounted, setExportMounted] = useState(false);
+  if (exportDialogOpen && !exportMounted) setExportMounted(true);
   /* Which slice of time the summary's numbers cover. Opens on "lifetime" —
      the wallet balance is always lifetime; selecting "week" or "month" opts
      into the forward-looking cards those ranges fold in (see EarningsRangeToggle). */
@@ -243,14 +254,18 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         }
       />
       {sectionError}
-      {/* Hidden controlled export dialog (PDF + CSV by date range) */}
-      <EarningsExport
-        helperId={helperId}
-        helperName={helperName}
-        open={exportDialogOpen}
-        onOpenChange={setExportDialogOpen}
-        hideTrigger
-      />
+      {/* Hidden controlled export dialog (PDF + CSV by date range), loaded on its first open */}
+      {exportMounted && (
+        <Suspense fallback={null}>
+          <EarningsExport
+            helperId={helperId}
+            helperName={helperName}
+            open={exportDialogOpen}
+            onOpenChange={setExportDialogOpen}
+            hideTrigger
+          />
+        </Suspense>
+      )}
 
       {/* FTU-0670 / DEC-291: "back from Stripe", above the tiles so it is seen whether the bank card is at the top or the floor. */}
       <ConnectReturnBanner />
@@ -377,7 +392,10 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             </div>
           )}
 
-          <EarningsSummaryCard
+          {/* Q3-24 (FTU-1345 / FTU-0668 / V-314): nothing earned, sold or tipped yet, no payout account: one card with what
+              this page is for and the next steps, decided inside this half's own gate (pageReady, which waits on the sales
+              reads). Past the gate's cap with a sales read still out, the card's bones hold the slot until it answers. */}
+          {!salesSettled ? <EarningsSummaryBones /> : brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard
             loading={loading}
             range={range}
             onRangeChange={setRange}
@@ -389,7 +407,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             tipCount={rangeTipRows.length}
             inProgressCount={inProgressJobs.length}
             weekProjectionShown={weekProjectionShown}
-          />
+          />}
 
           <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} onSetUp={scrollToPayoutAccount} payoutChecking={salesPayoutChecking} />
 
@@ -503,36 +521,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             </>
           )}
 
-          {/* The tax note closes the Earned half.
-
-              IT NO LONGER STATES THE THRESHOLD (2026-09-06 rewrite). It read
-              "exceed $20,000 in gross payments and 200 transactions" — a bare,
-              undated number rendered as tax guidance. The federal 1099-K
-              threshold has moved repeatedly (a $600 rule scheduled, deferred by
-              the IRS twice, then repealed), so a typed number goes stale and a
-              helper under the stated line concludes nothing is coming. The
-              honest version says what we know and sends anyone who needs the
-              current number to the IRS. The threshold constants stay in
-              `moneyLimits.ts` because ThresholdBanner still needs a level. */}
-          <p className="text-ds-11 text-muted-foreground leading-relaxed pt-2 flex gap-1.5">
-            <Info className="w-3 h-3 mt-0.5 shrink-0" />
-            <span>
-              {/* Polish audit 11-27 #72: two lines and "Learn more" (it was 8 lines with an em dash and a forced break
-                  before the link). Still no typed threshold, still the IRS rule and the IRS link. */}
-              <strong className="text-muted-foreground">{t("mny.taxLead")}</strong> {t("mny.taxBody")}{" "}
-              <a
-                href="https://www.irs.gov/businesses/understanding-your-form-1099-k"
-                target="_blank"
-                rel="noopener noreferrer"
-                // Audit 11-30 #92: a 44px target in the link colour, not a faint 18px word. Polish 12-02 #174/#201:
-                // the 44px comes from `tap-44` (an ::after hit area), so the line keeps its height and the note's
-                // spacing stays even (min-h-11 on an inline-flex link stretched that one line).
-                className="link-standard whitespace-nowrap tap-44 font-semibold"
-              >
-                {t("mny.learnMore")}
-              </a>
-            </span>
-          </p>
+          {/* The tax note closes the Earned half (MoneyTaxNote says why it states no threshold). */}
+          <MoneyTaxNote />
           {/* FTU-1377: the tax download, on its own line under the note, only with something to download. */}
           {hasExportable && <TaxDownloadLink onClick={() => setExportDialogOpen(true)} />}
         </section>

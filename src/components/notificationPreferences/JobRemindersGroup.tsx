@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { SwitchSlot } from "./SwitchSlot";
 import { useShowFollowScroll } from "./useShowFollowScroll";
+import { NotificationGroupSection } from "./NotificationGroupSection";
 import type { Prefs } from "./types";
 
 /**
@@ -97,22 +98,10 @@ export function JobRemindersGroup({
   // ?show=job-reminders: open at this group, about 20 rows down, not the top of the screen, and light it for a moment.
   const { ref: heading, highlighted } = useShowFollowScroll<HTMLDivElement>("job-reminders", state !== "absent");
   if (state === "absent") return null;
+  // V-358 review (Q3-16): the header says how many shown reminder switches are off.
+  const off = (types ?? []).filter((r) => !r.always_on && isReminderKey(r.pref_column) && columnsReady(r.pref_column) && prefs[r.pref_column] !== true).length;
   return (
-    <>
-      <div
-        ref={heading}
-        className="px-3 min-[360px]:px-4 pt-3 pb-1.5 shrink-0 transition-colors duration-500"
-        style={{ borderBottom: "0.5px solid hsl(var(--olivewood) / 0.08)", ...(highlighted ? { background: "hsl(var(--bark) / 0.08)" } : {}) }}
-        data-testid="job-reminders-group"
-        data-highlighted={highlighted ? "" : undefined}
-      >
-        <h2 className="font-sans font-semibold text-ds-13 mb-0" style={{ color: "hsl(var(--ink-deep))" }}>
-          {t("np.jr.title")}
-        </h2>
-        <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          {t("np.jr.desc")}
-        </p>
-      </div>
+    <NotificationGroupSection group="job-reminders" label={t("np.jr.title")} off={off} description={t("np.jr.desc")} headerRef={heading} testId="job-reminders-group" highlighted={highlighted}>
       {state === "failed" ? (
         <div className="px-3 min-[360px]:px-4 py-2.5">
           <ErrorState
@@ -174,6 +163,6 @@ export function JobRemindersGroup({
           );
         })
       )}
-    </>
+    </NotificationGroupSection>
   );
 }

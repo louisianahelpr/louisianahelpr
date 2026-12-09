@@ -566,4 +566,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.rp.checkPerson": "Revise que sea la persona correcta antes de pagar.",
   "acct.declutterStrikesMany": "Declutter: {n} faltas",
   "acct.declutterOpensOn": "Declutter se vuelve a abrir para usted el {day}, cuando tenga menos de 3 faltas.",
+  "sh.saved.howHiring": "Cómo funciona contratar",
+  "acct.workRecordWhat": "Un resumen de los trabajos pagados que ha hecho por Louisiana Helpr. Puede compartirlo como prueba de su trabajo y sus ganancias, por ejemplo con un arrendador o un futuro empleador.",
 };

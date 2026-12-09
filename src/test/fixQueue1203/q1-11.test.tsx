@@ -31,7 +31,7 @@
  * @mutate src/pages/jobs/appliedJobCard/helperDisputeCopy.ts |           t("jw.dispute.openedOtherCanAnswer") |           "You opened this. The person who posted this job can answer it."
  * @mutate src/components/DisputeTimelineDialog.tsx | <Link to={supportLink} onClick={onClose} | <Link to="/support?topic=message" onClick={onClose}
  * @mutate src/components/refund/RefundAskChip.tsx |  \|\| helprCanReceive !== true) return null; | ) return null;
- * @mutate src/lib/refundRequests/index.ts |   return data === true;\n} |   return true;\n}
+ * @mutate src/lib/refundRequests/index.ts |   return unwrap(result) === true;\n} |   return true;\n}
  * @mutate supabase/migrations/20261209043205_refund_ask_helpr_can_receive.sql |   RETURN COALESCE(public.feature_enabled_for_user('refund_requests', v_helper), false); |   RETURN true;
  */
 import { readFileSync } from "node:fs";

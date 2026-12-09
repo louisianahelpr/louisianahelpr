@@ -192,7 +192,8 @@ describe("OrderDeliveryPanel (the buyer's and the seller's card)", () => {
   it("the seller sees progress only", async () => {
     state.view = { ...VIEW, role: "pickup_contact", status: "accepted", pickup_slot_start: "2026-10-17T20:00:00Z" };
     show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" />);
-    expect(await screen.findByText(/Have it ready/)).toBeInTheDocument();
+    // FTU-0983 (Q3-19): the seller's line is the pickup time; how to hand it over is handHint's (before the time).
+    expect(await screen.findByText(/ picks it up .+\.$/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "I got it" })).toBeNull();
   });
 

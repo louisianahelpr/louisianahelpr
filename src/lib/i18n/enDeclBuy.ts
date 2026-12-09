@@ -14,7 +14,7 @@ export const enDeclBuy = {
   "dbuy.reservedUnpaid": "Reserved for you, not paid yet. ",
   "dbuy.confirmBy": "Confirm it by {by}. If you don't, it goes back up. No strike.",
   "dbuy.heldUntil": "Held for you until {by}. Not ready? Remove it anytime, no strike.",
-  "dbuy.checkOutBy": "Check out by {by}. If you don't, you get a strike and the item goes back up for sale.",
+  "dbuy.checkOutBy": "Check out by {by}. If you don't, you get a strike and the item goes back up for sale. 3 strikes pause buying and selling until one goes away.",
   "dbuy.bundleHint": " Add more from this seller first to save with their bundle discount. ",
   "dbuy.seeOther": "See their other items",
   "dbuy.cart.claimed": "Claimed",

@@ -101,8 +101,8 @@ describe("dispute release — same-frame double click sends one request", () => 
         />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole("button", { name: /Resolve & pay/i }));
-    doubleClick(await screen.findByRole("button", { name: "Release Payment" }));
+    fireEvent.click(screen.getByRole("button", { name: /Close and release|Close this dispute and release/i }));
+    doubleClick(await screen.findByRole("button", { name: /^Release payment$/i }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalled());
     await settle();
     expect(rpcMock).toHaveBeenCalledTimes(1);
@@ -149,8 +149,8 @@ describe("dispute release — same-frame double click sends one request", () => 
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Resolve & pay/i }));
-    fireEvent.click(await screen.findByRole("button", { name: "Release Payment" }));
+    fireEvent.click(screen.getByRole("button", { name: /Close and release|Close this dispute and release/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Release payment$/i }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledTimes(1));
     await settle();
 
@@ -160,10 +160,10 @@ describe("dispute release — same-frame double click sends one request", () => 
     // or the open flag flips back inside the same unmount and renders nothing.
     await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Resolve & pay/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Close and release|Close this dispute and release/i }));
       await new Promise((r) => setTimeout(r, 300));
     });
-    fireEvent.click(await screen.findByRole("button", { name: "Release Payment" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Release payment$/i }));
     await settle();
     expect(
       rpcMock.mock.calls.length,
@@ -180,7 +180,7 @@ describe("dispute release — same-frame double click sends one request", () => 
     }];
     render(<AdminDisputes />);
     fireEvent.click(await screen.findByRole("button", { name: /Quick: Release to Helpr/ }));
-    doubleClick(await screen.findByRole("button", { name: "Release Payment" }));
+    doubleClick(await screen.findByRole("button", { name: /^Release payment$/i }));
     await waitFor(() => expect(invokeMock).toHaveBeenCalled());
     await settle();
     expect(invokeMock).toHaveBeenCalledTimes(1);

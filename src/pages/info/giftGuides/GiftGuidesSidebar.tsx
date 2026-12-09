@@ -66,7 +66,7 @@ const sideGuides = () => SIDE_GUIDES.flatMap((x) => {
  * gifts"). Tools with no list (All guides, the finder, the fun tools, My Wish List) get none.
  * Guard: src/test/giftGuideRailCounts1122.test.tsx.
  */
-const N = ({ n, noun = "items" }: { n?: number; noun?: string }) => (n ? <span className="gg-side-n">{" "}{n}<span className="sr-only"> {noun}</span></span> : null);
+const N = ({ n, noun = "items" }: { n?: number; noun?: string }) => (n ? <span className="gg-side-n" title={G.sideCount(n, noun === "gifts")}>{" "}{n}<span className="sr-only"> {noun}</span></span> : null);
 
 /**
  * The numbers that change with the date or live (Black Friday, Cyber Monday, the Holiday Hub, and Small Business
@@ -168,7 +168,7 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
       <p className="gg-side-h" id={`${idPrefix}-la`}>{G.sideHeads.louisiana}</p>
       <ul data-gift-side-more="" aria-labelledby={`${idPrefix}-la`}>
         {/* Guide consistency audit 1122 #2: the Hub is marked open on its own page, as every other entry is. */}
-        <li><Link to="/holidays" {...current("/holidays")} data-gift-side-holiday-hub="">{G.sideHolidayHub}<N n={n["/holidays"]} /></Link></li>
+        <li><Link to="/holidays" {...current("/holidays")} data-gift-side-holiday-hub="">{G.sideHolidayHub}<N n={n["/holidays"]} /></Link><span className="gg-side-sub" data-gift-side-holiday-hub-sub="">{G.sideHolidayHubSub}</span></li>
         <li><Link to={`/gift-guides/${SPONSORS_SLUG}`} {...current(SPONSORS_SLUG)} data-gift-side-sponsors="">{G.sideSponsorsLabel}<N n={CHUNK_PICK_COUNTS[SPONSORS_SLUG]} noun="gifts" /></Link></li>
       </ul>
     </>

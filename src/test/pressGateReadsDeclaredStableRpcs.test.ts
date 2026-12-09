@@ -111,8 +111,13 @@ describe("a bell-panel row is gated by its chain, not its own words", () => {
     }
     // The words the app's bell actually carries: both names, then the unread tail.
     const trigger = readFileSync(resolve(__dirname, "../components/notificationPanel/NotificationTrigger.tsx"), "utf8");
-    expect(trigger).toContain('const name = withMessages ? "Notifications and messages" : "Notifications";');
-    expect(trigger).toContain("`${name}, ${formatUnreadBadge(count)} unread`");
+    // FTU-0502 (fix queue Q3-16): the words moved into enNotifications.ts; the harness runs in English.
+    expect(trigger).toContain('const name = withMessages ? t("notif.bellWithMessages") : t("notif.title");');
+    expect(trigger).toContain('t("notif.bellUnread", { name, n: formatUnreadBadge(count) })');
+    const en = readFileSync(resolve(__dirname, "../lib/i18n/enNotifications.ts"), "utf8");
+    expect(en).toContain('"notif.bellWithMessages": "Notifications and messages",');
+    expect(en).toContain('"notif.title": "Notifications",');
+    expect(en).toContain('"notif.bellUnread": "{name}, {n} unread",');
   });
 
   it("the other writes run 42362289081 pressed ungated are mutating now (Q1816)", () => {

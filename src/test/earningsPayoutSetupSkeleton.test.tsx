@@ -134,7 +134,7 @@ describe("the connect slot's bones are the shape that is coming (Q2708)", () => 
     const block = screen.getByTestId("earnings-payout-setup-skeleton");
     expect(block.getAttribute("data-shape")).toBe("needs-hire");
     const text = (block.textContent ?? "").replace(/\s+/g, " ");
-    expect(text).toContain("You'll set up payouts once you're hired or make your first sale.");
+    expect(text).toContain("When you're hired for a job or sell something, we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments.");
     expect(text).not.toContain("Where should we send your money?");
     cleanup();
     render(<MemoryRouter><EarningsPayoutSetupSkeleton /></MemoryRouter>);

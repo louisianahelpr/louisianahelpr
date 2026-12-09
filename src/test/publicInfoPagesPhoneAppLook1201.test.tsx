@@ -10,10 +10,10 @@
  *
  * Red first (2026-12-01): each registered change below, planted one at a time, fails this file (counts in the commit body).
  *
- * @mutate src/pages/info/Fees.tsx | <PublicHeaderPage phoneAppChrome title={t("fees.title")} | <PublicHeaderPage title={t("fees.title")}
- * @mutate src/pages/info/Safety.tsx | <PublicHeaderPage phoneAppChrome title={t("safety.title")} | <PublicHeaderPage title={t("safety.title")}
- * @mutate src/pages/info/SmsOptIn.tsx | <PublicHeaderPage phoneAppChrome title={SMS_OPT_IN_TITLE} | <PublicHeaderPage title={SMS_OPT_IN_TITLE}
- * @mutate src/pages/info/Support.tsx | <PublicHeaderPage phoneAppChrome title={wl("fd.sup.title", "Contact support")} | <PublicHeaderPage title={wl("fd.sup.title", "Contact support")}
+ * @mutate src/pages/info/Fees.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={t("fees.title")} | <PublicHeaderPage title={t("fees.title")}
+ * @mutate src/pages/info/Safety.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={t("safety.title")} | <PublicHeaderPage title={t("safety.title")}
+ * @mutate src/pages/info/SmsOptIn.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={SMS_OPT_IN_TITLE} | <PublicHeaderPage title={SMS_OPT_IN_TITLE}
+ * @mutate src/pages/info/Support.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={wl("fd.sup.title", "Contact support")} | <PublicHeaderPage title={wl("fd.sup.title", "Contact support")}
  * @mutate src/pages/info/NotFound.tsx |     <PublicLayout phoneAppChrome> |     <PublicLayout>
  * @mutate src/components/marketing/PublicLayout.tsx | const useAppChrome = !!user \|\| (phoneAppChrome ? !isWebDesktop : isNativePlatform); | const useAppChrome = !!user \|\| (phoneAppChrome ? isWebDesktop : isNativePlatform);
  */

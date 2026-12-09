@@ -23,7 +23,7 @@
  */
 // @mutate src/components/profile/EarningsTab.tsx | earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, firstPayoutFee, payoutLedger) | earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, 0, payoutLedger)
 // @mutate src/components/profile/EarningsTab.tsx | const rangeTips = sumHelperTipDollars(rangeTipRows); | const rangeTips = 0;
-// @mutate src/components/profile/EarningsTab.tsx | const pageReady = useArrivalGate(!loading, streakState.settled && !ledgerPending); | const pageReady = useArrivalGate(!loading && !stripeLoading, streakState.settled && !ledgerPending);
+// @mutate src/components/profile/EarningsTab.tsx | const pageReady = useArrivalGate(!loading, streakState.settled && !ledgerPending && salesSettled); | const pageReady = useArrivalGate(!loading && !stripeLoading, streakState.settled && !ledgerPending && salesSettled);
 // @mutate src/components/profile/EarningsTab.tsx | ) : stripeBones ? <EarningsWalletBones /> : null} | ) : null}
 // @mutate src/components/profile/earningsTab/useMoneyOpenView.ts | useState<MoneyView>(() => moneyViewFromSearch(searchParams)) | useState<MoneyView>("earned")
 // @mutate src/components/profile/EarningsTab.tsx |       {view === "spent" && <SpentSection />} |       {false && <SpentSection />}
@@ -125,7 +125,8 @@ const stripeData: StripePayoutData = {
 };
 
 let earningsData: Record<string, unknown>;
-vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => earningsData }));
+// Q3-24 review: both sales reads answered (EarningsTab holds its gates on them).
+vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => ({ salesSettled: true, salesKnown: true, ...earningsData }) }));
 // DEC-287 (Q4-31): the Money page asks whether Stripe is checking a new bank; these cases never reach Stripe.
 vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => false }));
 vi.mock("@/components/payouts/usePayoutAccountState", () => ({ usePayoutAccountState: () => null })); // Q1-21: the wallet line's card state (a read)
@@ -281,7 +282,7 @@ describe("Money: wallet, then Earned | Spent, no payouts list (owner, 2026-10-08
       at("Your next payout is $2.00 less"),
       at("More insights"),
       at("bank account section"),
-      at("Tax reporting:"),
+      at("Taxes:"),
     ];
     for (let i = 1; i < order.length; i++) expect(order[i]).toBeGreaterThan(order[i - 1]);
   });

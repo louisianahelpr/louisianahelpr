@@ -41,7 +41,15 @@ const appSrc = readFileSync(resolve(repoRoot, "src/App.tsx"), "utf8");
 
 const detail = aasa.applinks.details[0];
 const paths: string[] = detail.paths;
-const components: { "/": string; exclude?: boolean }[] = detail.components;
+const components: { "/": string; "?"?: Record<string, string>; exclude?: boolean }[] = detail.components;
+/**
+ * FTU-0002: a claim scoped to a query ("?") has no legacy `paths` form (legacy paths match the path only), and
+ * neither does the bare exclusion of the same path right below it. The pair lives in `components` alone, which is
+ * all iOS 13+ reads (the app's floor is iOS 15). Pinned exactly below, so this cannot quietly widen.
+ */
+const queryScoped = (c: (typeof components)[number], i: number): boolean =>
+  !!c["?"] || (c.exclude === true && i > 0 && !!components[i - 1]["?"] && components[i - 1]["/"] === c["/"]);
+const legacyComponents = components.filter((c, i) => !queryScoped(c, i));
 
 /**
  * Every `path=` registered in the router, MINUS the `*` catch-all. Matching the
@@ -84,7 +92,7 @@ describe("AASA ↔ router parity", () => {
    */
   it("the AASA actually claims something", () => {
     expect(claims.length).toBeGreaterThan(22);
-    expect(components.length).toBe(paths.length);
+    expect(legacyComponents.length).toBe(paths.length);
   });
 
   /**
@@ -121,7 +129,10 @@ describe("AASA ↔ router parity", () => {
   });
 
   it("paths and components describe the same list, in the same order", () => {
-    expect(components.map((c) => (c.exclude ? `NOT ${c["/"]}` : c["/"]))).toEqual(paths);
+    expect(legacyComponents.map((c) => (c.exclude ? `NOT ${c["/"]}` : c["/"]))).toEqual(paths);
+    // The only query-scoped entries: the confirm link's token_hash claim, then the bare page's exclusion (FTU-0002).
+    expect(components.filter(queryScoped).map((c) => `${c.exclude ? "NOT " : ""}${c["/"]}${c["?"] ? `?${Object.keys(c["?"]).join("&")}` : ""}`))
+      .toEqual(["/signup-pending?token_hash", "NOT /signup-pending"]);
   });
 
   it("every NOT rule precedes every claim", () => {
@@ -160,7 +171,18 @@ describe("AASA ↔ router parity", () => {
     // Delete this test in the same commit that adds it — not before.
     expect(paths).toContain("NOT /reset-password");
     // The signup-confirmation landing (Signup.tsx emailRedirectTo) — it was
-    // /account-pending until Q193 deleted that screen.
-    expect(paths).toContain("NOT /signup-pending");
+    // /account-pending until Q193 deleted that screen. FTU-0002: the BARE page
+    // (GoTrue's link, session in the fragment) stays excluded, in components,
+    // directly under the one claim on it: the scanner-safe link, whose
+    // token_hash rides in the query and is spent by verifyOtp in whichever
+    // client shows the page. No legacy `paths` entry claims it at all.
+    const pending = components.filter((c) => c["/"] === "/signup-pending");
+    expect(pending).toHaveLength(2);
+    expect(pending[0]["?"]).toEqual({ token_hash: "?*" });
+    expect(pending[0].exclude).toBeUndefined();
+    expect(pending[1].exclude).toBe(true);
+    expect(pending[1]["?"]).toBeUndefined();
+    expect(components.indexOf(pending[1])).toBe(components.indexOf(pending[0]) + 1);
+    expect(paths.filter((p) => p.replace(/^NOT /, "").startsWith("/signup-pending"))).toEqual([]);
   });
 });

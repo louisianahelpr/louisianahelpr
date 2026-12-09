@@ -297,7 +297,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             {payout.status === "failed" && (payout.attempts ?? 0) < PAYOUT_TRIES && <FailedPayoutLink />}</p>}
           {refundRequests && items > 0 && (
             <Suspense fallback={null}>
-              <DeclutterRefundPanel orderId={order.orderId} who={who} problemForm={problem ? null : <ProblemForm orderId={order.orderId} side={order.side} stage="handover" triggerLabel={t("dho.askLook")} />} />
+              <DeclutterRefundPanel orderId={order.orderId} who={who} />
             </Suspense>
           )}
           {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />}

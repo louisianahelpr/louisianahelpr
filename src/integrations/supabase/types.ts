@@ -20211,6 +20211,10 @@ export type Database = {
         }
         Returns: Json
       }
+      declutter_refund_ask_admin: {
+        Args: { p_note?: string; p_request_id: string }
+        Returns: Json
+      }
       declutter_refund_request_sweep: { Args: never; Returns: Json }
       declutter_refund_request_to_admin: {
         Args: { p_request_id: string; p_why: string }

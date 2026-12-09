@@ -17,8 +17,8 @@
  * Audit 11-10 F366 (rest): with a refund still being worked out (no problem row) the card's step bar ended on "Done".
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} |  refundOffered={refundStatus === "offered"} open={open}
  *
- * Owner 11-11 F382: after a seller says no, the refund panel's report button reads "Ask Louisiana Helpr to look".
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  stage="handover" triggerLabel={t("dho.askLook")} />} /> |  stage="handover" />} />
+ * Owner 11-11 F382 / DEC-250: after a seller says no, the refund panel asks us itself; no report form beside it.
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | <DeclutterRefundPanel orderId={order.orderId} who={who} /> | <DeclutterRefundPanel orderId={order.orderId} who={who} /><ProblemForm orderId={order.orderId} side={order.side} stage="handover" triggerLabel={t("dho.askLook")} />
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -66,8 +66,8 @@ vi.mock("./DeclutterReviewForm", () => ({ DeclutterReviewForm: ({ problemOpen }:
 vi.mock("./DeclutterDeliveryViews", () => ({ OrderDeliveryPanel: () => null }));
 vi.mock("./SellerDeliveryOrder", () => ({ SellerDeliveryOrderPanel: () => null }));
 vi.mock("./DeclutterAddHelpr", () => ({ AddHelprPanel: ({ bookedOnly }: { bookedOnly?: boolean }) => <p>Help panel{bookedOnly ? " (booked only)" : " (offers)"}</p> }));
-// F382: the panel's own words are tested in declutterRefundRequest; here it shows the problem form it is handed.
-vi.mock("./DeclutterRefundRequest", () => ({ DeclutterRefundPanel: ({ problemForm }: { problemForm: React.ReactNode }) => <div data-refund-panel="">{problemForm}</div> }));
+// F382 / DEC-250: the panel's own words (and its one-tap Ask us to decide) are tested in declutterRefundRequest.
+vi.mock("./DeclutterRefundRequest", () => ({ DeclutterRefundPanel: () => <div data-refund-panel="">REFUND PANEL</div> }));
 
 import { fetchMyCart } from "@/lib/declutter/api";
 import { PaidOrdersSection } from "./DeclutterHandoverViews";
@@ -210,14 +210,14 @@ describe("F366 (rest): the step bar never ends on Done over a refund still being
   });
 });
 
-describe("F382: the refund panel's report button asks Louisiana Helpr to look", () => {
-  it("the problem form handed to the refund panel opens from Ask Louisiana Helpr to look", async () => {
+describe("F382 / DEC-250: a declined refund shows the refund panel, not a second report form", () => {
+  it("the refund panel is drawn and no Report a problem form sits beside it", async () => {
     state.refund = "declined";
     const { container } = show();
     await screen.findByText("Oak chair");
     fireEvent.click(screen.getByRole("button", { name: /^(Pickup|Order) details$/ }));
     const panel = await waitFor(() => { const p = container.querySelector("[data-refund-panel]"); if (!p) throw new Error("no panel"); return p as HTMLElement; });
-    expect(panel.textContent).toContain("Ask Louisiana Helpr to look");
-    expect(panel.textContent).not.toContain("Report a problem");
+    expect(panel.textContent).toBe("REFUND PANEL");
+    expect(container.textContent).not.toContain("Ask Louisiana Helpr to look");
   });
 });

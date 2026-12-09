@@ -409,7 +409,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/pages/auth/Login.tsx` | input×3 | text, email | 6 | login-card-head · mfa-login-code · email · login-email-error · login-password-field · password · login-password-error |
 
-## /login, /signup, /signup-pending, /forgot-password, /jobs, /payment-success, /admin, /admin/sponsors, /messages, /declutter/sell, /quotes, /book/:userId, /u/:handle, /support, /legal, /terms, /privacy, /search, /rules, /help, /gift-guides, /gift-guides/draw-names, /gift-guides/secret-santa/:code/:token, /gift-guides/swipe, /gift-guides/planner, /gift-guides/:slug, /gift-guides/list/:code, *
+## /login, /signup, /signup-pending, /forgot-password, /jobs, /payment-success, /admin, /admin/sponsors, /messages, /declutter/sell, /quotes, /book/:userId, /u/:handle, /support, /legal, /terms, /privacy, /search, /rules, /help, /sms-opt-in, /gift-guides, /gift-guides/draw-names, /gift-guides/secret-santa/:code/:token, /gift-guides/swipe, /gift-guides/planner, /gift-guides/:slug, /gift-guides/list/:code, *
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
@@ -595,10 +595,10 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/components/shops/ShopEditView.tsx` | input×3, textarea×1, checkbox/switch/radio×1 | text | 60, 2000, 80, 20 | shop-name · shop-category · shop-about · shop-area · shop-parishes · shop-sos · shop-open-next · shop-save-paused |
 | `src/components/shops/ShopFaqsEditor.tsx` | input×1, textarea×1 | text |  | shop-faqs-editor · shop-faqs-heading · shop-faqs-locked · shop-faqs-saved |
-| `src/components/shops/ShopHoursFields.tsx` | input×2, checkbox/switch/radio×1, date/calendar×2 | time |  | shop-hours · shop-hours-day · shop-hours-times · shop-hours-copy |
+| `src/components/shops/ShopHoursFields.tsx` | input×2, checkbox/switch/radio×1, date/calendar×2 | time |  | shop-hours · shop-hours-folded · shop-hours-summary · shop-hours-day · shop-hours-times · shop-hours-copy |
 | `src/components/shops/ShopItemEditor.tsx` | input×4, textarea×1, checkbox/switch/radio×3 | text, number | 80, 2000 | item-editor-title · item-waiting-save-note · item-kind · item-type · item-title · item-title-error · item-description · item-price-per-option |
-| `src/components/shops/ShopItemOptionsEditor.tsx` | input×4, checkbox/switch/radio×1 | text, number | 30 | item-options-title · Size · Small, Medium, Large · Combinations · Made to order |
-| `src/components/shops/ShopItemPreorderEditor.tsx` | input×2, checkbox/switch/radio×2 | number |  | shop-item-preorder · shop-item-preorder-ended · Pick the new date · shop-item-preorder-blocked · Pick the day it will be ready · 20 · Goal date · 30 |
+| `src/components/shops/ShopItemOptionsEditor.tsx` | input×4, checkbox/switch/radio×1 | text, number | 30 | item-options-title |
+| `src/components/shops/ShopItemPreorderEditor.tsx` | input×2, checkbox/switch/radio×2 | number |  | shop-item-preorder · shop-item-preorder-ended · shop-item-preorder-blocked · 20 · 30 · shop-item-preorder-rules |
 | `src/components/shops/ShopOffersFields.tsx` | checkbox/switch/radio×3 |  |  | shop-storefront · shop-selling · shop-selling-off-warning · shop-quotes · custom-orders-need-setup |
 | `src/components/shops/ShopPermitSection.tsx` | input×2, select×1, date/calendar×1 | file, date |  | shop-permit · shop-permit-heading · shop-permit-row · shop-permit-locked |
 | `src/components/shops/ShopPickupAddressSection.tsx` | input×4 | text | 120, 60, 5 | shop-pickup-address · shop-pickup-heading · pickup-address-refused · pickup-line1 · pickup-line2 · pickup-city · pickup-zip · shop-pickup-locked |

@@ -30,7 +30,6 @@ const ALLOWED: Record<string, number> = {
   "DeclutterSellView.tsx": 1, // the seller's own draft cover while listing
   "DeclutterHandoverSheets.tsx": 3, // the porch photo and buyer pickup photo previews (object URLs, BUY-5) and the signed "where it was left" photo
   "DeclutterPorchHandover.tsx": 1, // the signed "where it was left" photo (evidence)
-  "DeclutterReturnDropSheet.tsx": 1, // the buyer's return drop-off photo before it is sent: the blob: preview of the file just taken (FTU-0818)
   "DeliveryTaskPhotos.tsx": 1, // the signed delivery proof photo (evidence; moved out of DeclutterDeliveryViews.tsx unchanged, Q2615)
 };
 

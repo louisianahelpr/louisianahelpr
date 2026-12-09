@@ -213,6 +213,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_refund_cancels_setup_jobs: "alerts",
   declutter_refund_tells_setup_booked: "alerts", // 20261209180500 (Q4-49 DEC-527): a seed refund's failed notice is logged under a '-seed' source that never pages
   declutter_refund_gave_up_check: "alerts",
+  declutter_offer_tells_manager: "hides", // 20261209235900 (Q4-49 DEC-533): a test offer never tells the seller's manager
+  declutter_question_tells_manager: "hides", // 20261209235900 (Q4-49 DEC-533): a question on a test listing never tells the seller's manager
   // board 141d (20261026155251): a refund request follows its order's is_seed
   declutter_refund_requests_seed: "tags",
   declutter_seller_delivery_seed: "tags",

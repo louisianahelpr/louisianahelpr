@@ -1,6 +1,8 @@
 /**
  * Fix queue 12-03, Q4-49 (Declutter: Helpr add-ons, manager mode and moving sale).
  *
+ * DEC-533 (server): migration 20261209235900_declutter_manager_told_of_offers_questions.sql, proof
+ * src/test/pglite/declutterManagerToldQ449.pglite.mjs (ALL PASS applied 3x; 6 FAIL with NEW_MIGRATION=skip).
  * DEC-535, DEC-527, DEC-539 (server): migration 20261209180500_declutter_addons_q4_49.sql. Behaviour proof is
  * src/test/pglite/declutterAddonsQ449.pglite.mjs (ALL PASS applied 3x; 5 FAIL with NEW_MIGRATION=skip). This file pins
  * the newest definitions so a later restatement cannot quietly drop them.
@@ -16,6 +18,9 @@
  * @mutate src/pages/post-job/useTellPendingSetupLink.ts | "Your Helpr job is posted" | "Your job posted, but it isn't showing on your Declutter purchase"
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx | label={wordInLang("jw.page.tipOptional", "Tip (optional)")} | label="Tip"
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |       ) : offerTip ? ( |       ) : false ? (
+ * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |     IF NOT FOUND OR o.status <> 'open' OR o.awaiting <> 'seller' OR o.is_seed THEN |     IF NOT FOUND THEN
+ * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |   IF v_manager IS NULL OR v_manager = p_other THEN |   IF v_manager IS NULL THEN
+ * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |   DEFERRABLE INITIALLY DEFERRED\n |   DEFERRABLE INITIALLY IMMEDIATE\n
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -91,6 +96,25 @@ describe("Q4-49 server fixes (newest definitions)", () => {
     expect(body).toContain("'Your Helpr job is still booked'");
     expect(body).toContain("log_cron_defect"); // never blocks the refund
     expect(body).toMatch(/payment_status::text, 'unpaid'\) = 'escrow'/);
+  });
+
+  it("DEC-533 the seller's active manager is told of new offers, buyer counters, questions and paid orders", () => {
+    const helper = fn("declutter_notify_manager").text;
+    expect(helper).toMatch(/g\.seller_id = p_seller AND g\.status = 'active'/);
+    expect(helper).toMatch(/WHEN 'offers' THEN g\.can_offers/);
+    expect(helper).toMatch(/WHEN 'messages' THEN g\.can_messages/);
+    expect(helper).toMatch(/WHEN 'pickups' THEN g\.can_pickups/);
+    expect(helper).toContain("v_manager = p_other"); // the manager's own offer or question tells nobody
+    // Offers are read at commit, so an offer the seller's rules answered in the same transaction tells nobody.
+    const offerTrg = newest(/CREATE\s+CONSTRAINT\s+TRIGGER\s+trg_declutter_offer_tells_manager\b/gi, false).text;
+    expect(offerTrg).toMatch(/AFTER INSERT OR UPDATE ON public\.declutter_offers\s+DEFERRABLE INITIALLY DEFERRED/);
+    const offer = fn("declutter_offer_tells_manager").text;
+    expect(offer).toContain("o.status <> 'open' OR o.awaiting <> 'seller' OR o.is_seed");
+    expect(offer).toContain("declutter_notify_manager(o.seller_id, 'offers'");
+    expect(trigger("trg_declutter_question_tells_manager").text).toMatch(/AFTER INSERT ON public\.declutter_questions/);
+    expect(fn("declutter_question_tells_manager").text).toContain("declutter_notify_manager(v_item.seller_id, 'messages'");
+    expect(trigger("trg_declutter_order_paid_tells_manager").text).toMatch(/WHEN \(NEW\.status = 'paid' AND OLD\.status IS DISTINCT FROM 'paid' AND NOT NEW\.is_seed\)/);
+    expect(fn("declutter_order_paid_tells_manager").text).toContain("declutter_notify_manager(NEW.seller_id, 'pickups'");
   });
 
   it("DEC-539 the PaymentSuccess retry can link a job the caller just paid for; older or released jobs stay refused", () => {

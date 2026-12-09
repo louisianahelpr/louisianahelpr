@@ -59,7 +59,7 @@ BEGIN
       IF v_status = 'ended' AND r.prior_status = 'live'
          AND (SELECT count(*) FROM public.declutter_item_photos ph WHERE ph.item_id = r.item_id) BETWEEN 1 AND 12 THEN
         UPDATE public.declutter_items SET status = 'live', updated_at = now() WHERE id = r.item_id;
-        PERFORM public.declutter_notify(i.seller_id, 'info', 'Back on sale',
+        PERFORM public.declutter_notify(i.seller_id, 'declutter_listings', 'Back on sale',
           CASE WHEN v_voided
             THEN format('Your haul-away job was cancelled and nothing was charged, so "%s" is back on sale. If it is gone, take it down in My listings.', i.title)
             WHEN v_fee_kept
@@ -71,7 +71,7 @@ BEGIN
         -- It was for sale before, but it cannot go back without the 1-12
         -- photos a listing needs (DEC-518): say so (lh-silent-failure review of
         -- bf3cd5730 #4), never leave the seller guessing.
-        PERFORM public.declutter_notify(i.seller_id, 'info', CASE WHEN v_voided OR v_fee_kept THEN 'Haul-away cancelled' ELSE 'Haul-away refunded' END,
+        PERFORM public.declutter_notify(i.seller_id, 'declutter_listings', CASE WHEN v_voided OR v_fee_kept THEN 'Haul-away cancelled' ELSE 'Haul-away refunded' END,
           CASE WHEN v_voided
             THEN format('Your haul-away job was cancelled and nothing was charged. "%s" stays off sale until it has a photo.', i.title)
             WHEN v_fee_kept

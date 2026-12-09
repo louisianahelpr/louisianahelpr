@@ -17,6 +17,13 @@
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |      AND NOT (v_payment = 'escrow' AND v_created > now() - interval '2 hours') THEN |      THEN
  * @mutate src/pages/post-job/useTellPendingSetupLink.ts | "Your Helpr job is posted" | "Your job posted, but it isn't showing on your Declutter purchase"
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx | label={wordInLang("jw.page.tipOptional", "Tip (optional)")} | label="Tip"
+ * @mutate src/components/job-card/jobStepMenu.tsx |     const full = p.aloneLabel ?? p.label; |     const full = p.label;
+ * V-139: on the job page the card's lone Tip fills the bar from md (no 240px pill on the right) and wears its full
+ * words, "Add a tip for Hallie (optional)"; beside another button it reads "Tip".
+ * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx | const LONE_CARD_LEAD_ROW = "flex w-full items-center gap-2 [&>[data-row-cell]]:min-w-0 [&>[data-row-cell]]:flex-1"; | const LONE_CARD_LEAD_ROW = "flex w-full items-center gap-2 [&>[data-row-cell]]:min-w-0 [&>[data-row-cell]]:flex-1 md:justify-end md:[&>[data-row-cell]]:max-w-[240px]";
+ * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |   const cardLeadAlone = cardLead && !rowHasSecond(extras, cardCount, cardInMenu); |   const cardLeadAlone = false;
+ * @mutate src/components/job-card/JobStepCard.tsx | <MenuAction chip={menuLead} lead pair={!menu.leadAlone} className="w-full" /> | <MenuAction chip={menuLead} lead pair className="w-full" />
+ * @mutate src/components/ui/pairLabel.ts |   [/^Tip \(optional\)$/, "Tip"],\n |
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |       ) : offerTip ? ( |       ) : false ? (
  * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |     IF NOT FOUND OR o.status <> 'open' OR o.awaiting <> 'seller' OR o.is_seed THEN |     IF NOT FOUND THEN
  * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |   IF v_manager IS NULL OR v_manager = p_other THEN |   IF v_manager IS NULL THEN
@@ -49,6 +56,9 @@ vi.mock("@/hooks/useHelprTakesTips", async (importOriginal) => ({
 import { rememberPendingSetupLink } from "@/lib/declutter/setupLinkPending";
 import { useTellPendingSetupLink } from "@/pages/post-job/useTellPendingSetupLink";
 import { CompletedStep } from "@/pages/posts/postedJobCard/steps/CompletedStep";
+import { JobPageActionRow } from "@/pages/jobs/jobPage/JobPageActionRow";
+import { JobStepMenuContext } from "@/components/job-card/jobStepMenu";
+import { pairLabel } from "@/components/ui/pairLabel";
 
 const ROOT = join(__dirname, "../../..");
 const MIG = join(ROOT, "supabase/migrations");
@@ -143,7 +153,7 @@ describe("DEC-539 PaymentSuccess tells the buyer their job is posted, not that i
   });
 
   it("DEC-539 V-140 the new words are in English and Spanish", () => {
-    for (const k of ["jw.page.setupLinkBooked", "jw.page.setupLinkLater", "jw.page.tipOptional", "jw.page.tipGoesTo"] as const) {
+    for (const k of ["jw.page.setupLinkBooked", "jw.page.setupLinkLater", "jw.page.tipOptional", "jw.page.tipGoesTo", "jw.page.tipFor"] as const) {
       expect(enJobWorking[k]).toBeTruthy();
       expect((esJobWorking as Record<string, string>)[k]).toBeTruthy();
     }
@@ -169,11 +179,83 @@ describe("V-140 the finished job's Tip says it is optional and who gets it", () 
     setEscalateConfirmOpen: vi.fn(), escalateDispute: vi.fn(), resolveDisputeAndRelease: vi.fn(),
   };
 
-  it("V-140 V-139 the button reads 'Tip (optional)' and a line says the whole tip goes to the Helpr", () => {
+  it("V-140 V-139 the card's button reads 'Tip (optional)' and a line says the whole tip goes to the Helpr", () => {
     const { container } = wrap(<CompletedStep {...ctx} />);
     expect(screen.getAllByText("Tip (optional)").length).toBeGreaterThan(0);
     expect(screen.queryByText(/^Tip$/)).toBeNull();
     const line = container.querySelector("[data-tip-goes-to]");
     expect(line?.textContent).toBe("Tips are up to you. The whole tip goes to Hallie.");
+  });
+});
+
+describe("V-139 the job page's lone Tip fills the bar and names the Helpr", () => {
+  const go = vi.fn();
+  const CAP = ["md:justify-end", "md:[&>[data-row-cell]]:max-w-[240px]"];
+  const rowCls = () => document.querySelector<HTMLElement>("[data-job-row]")!.className.split(/\s+/);
+
+  it("V-139 the card's lead alone: full width at every size, and the row says it stands alone", () => {
+    const alone = vi.fn();
+    render(<JobPageActionRow tag="poster" lead={null} leadIsStep={false} cardLead cardCount={0} extras={[]} setCardLeadHost={() => {}} setCardLeadAlone={alone} />);
+    for (const c of CAP) expect(rowCls()).not.toContain(c);
+    expect(rowCls()).toEqual(expect.arrayContaining(["flex", "w-full", "[&>[data-row-cell]]:flex-1"]));
+    expect(document.querySelectorAll("[data-job-row] > [data-row-cell]")).toHaveLength(1);
+    expect(alone).toHaveBeenLastCalledWith(true);
+  });
+
+  it("V-139 the card's lead beside Message, or two actions in the menu: the pair keeps its 240px cap only when paired", () => {
+    const alone = vi.fn();
+    render(<JobPageActionRow tag="poster" lead={null} leadIsStep={false} cardLead cardCount={0} extras={[{ key: "message", label: "Message", go }]} setCardLeadHost={() => {}} setCardLeadAlone={alone} />);
+    expect(rowCls()).toEqual(expect.arrayContaining(CAP));
+    expect(alone).toHaveBeenLastCalledWith(false);
+    document.body.innerHTML = "";
+    // Message and Edit share More options: the Tip is alone in the bar again.
+    render(<JobPageActionRow tag="poster" lead={null} leadIsStep={false} cardLead cardCount={0} extras={[{ key: "message", label: "Message", go }, { key: "edit", label: "Edit", go }]} setCardLeadHost={() => {}} setCardLeadAlone={alone} />);
+    for (const c of CAP) expect(rowCls()).not.toContain(c);
+    expect(alone).toHaveBeenLastCalledWith(true);
+  });
+
+  it("V-139 a page step alone keeps A3-13's 240px cap (only the card's lone lead fills the row)", () => {
+    render(<JobPageActionRow tag="poster" lead={{ key: "step", label: "Approve", go }} leadIsStep extras={[]} />);
+    expect(rowCls()).toEqual(expect.arrayContaining(CAP));
+  });
+
+  it("V-139 in a pair the Tip reads 'Tip' / 'Propina'; alone it keeps every word", () => {
+    expect(pairLabel("Tip (optional)")).toBe("Tip");
+    expect(pairLabel("Propina (opcional)")).toBe("Propina");
+    expect(esJobWorking["jw.page.tipFor"]).toBe("Dar propina a {name} (opcional)");
+    expect(enJobWorking["jw.page.tipFor"]).toBe("Add a tip for {name} (optional)");
+  });
+
+  const POSTER = "00000000-0000-4000-8000-000000000002";
+  const HELPR = "00000000-0000-4000-8000-000000000003";
+  const job = {
+    id: "job-1", title: "Move a couch", customer_id: POSTER, helper_id: HELPR, is_group_job: false, helpers_needed: 1,
+    status: "completed", payment_status: "released", proof_before_urls: [], proof_after_urls: [], date_needed: "2024-10-01",
+  } as unknown as Job;
+  const ctx = {
+    job, userId: POSTER, helperNames: { [HELPR]: "Hallie" }, completedJobMeta: { "job-1": { tipped: false, reviewed: true } },
+    completingJobId: null, confirmingArrivalJobId: null, confirmingWorkingJobId: null, instantReleaseOn: false, navigate: vi.fn(),
+    onBoost: vi.fn(), onEdit: vi.fn(), crewBooked: false, onCancel: vi.fn(), onComplete: vi.fn(), onNoShow: vi.fn(),
+    onTip: vi.fn(), onReview: vi.fn(), onDispute: vi.fn(), onReport: vi.fn(), onViewDispute: vi.fn(), onConfirmArrival: vi.fn(),
+    onConfirmWorking: vi.fn(), onActionComplete: vi.fn(), completionSheetOpen: false, setCompletionSheetOpen: vi.fn(),
+    disputeActing: false, resolveConfirmOpen: false, setResolveConfirmOpen: vi.fn(), escalateConfirmOpen: false,
+    setEscalateConfirmOpen: vi.fn(), escalateDispute: vi.fn(), resolveDisputeAndRelease: vi.fn(),
+  } as PosterStepCtx;
+  const onPage = (leadAlone: boolean) => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const menu = { secondHost: null, listHost: null, leadHost: host, leadAlone, setCount: () => {}, setLeadCount: () => {}, setLoneSos: () => {} };
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>
+      <JobStepMenuContext.Provider value={menu}><CompletedStep {...ctx} /></JobStepMenuContext.Provider>
+    </MemoryRouter></QueryClientProvider>);
+    return host;
+  };
+
+  it("V-139 on the page the card's lone Tip says 'Add a tip for Hallie (optional)'; beside another button, 'Tip'", () => {
+    expect(onPage(true).querySelector("button")?.textContent).toBe("Add a tip for Hallie (optional)");
+    document.body.innerHTML = "";
+    const host = onPage(false);
+    expect(host.querySelector("button")?.textContent).toBe("Tip");
+    expect(host.querySelector("button")?.getAttribute("aria-label")).toMatch(/^Add a tip for Hallie \(optional\)/);
   });
 });

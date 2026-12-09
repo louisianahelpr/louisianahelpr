@@ -263,6 +263,8 @@ const { browseOnly, homeShared: browseHomeShared } = guestBrowseSplit(process.cw
 // first screens (check-deferred-vendors).
 const HOME_DECLUTTER_READS = /[\\/]src[\\/]lib[\\/]declutter[\\/](myReads|minePrefetchTake)\.ts$/;
 const HOME_SCHEDULE_READS = /[\\/]src[\\/]lib[\\/](scheduleChange|scheduleClashes|notDeployedYet)\.ts$/;
+// The per-user realtime channel (userRealtimeBus, realtimeRecovery, realtimeChannel): rides jobs-signed-in (see there).
+const REALTIME_BUS = /[\\/]src[\\/]lib[\\/](userRealtimeBus|realtimeRecovery|realtimeChannel)\.ts$/;
 // Q2706 (B98): Home's shop-order reads (useHomeSummary / useNeedsYouTodos import("@/lib/shops/orders")). In signed-in-deep
 // they fetched that chunk and its closure (browse-first-screen, declutter-first-screen, signed-in-pages, ...) ~180 KB gz
 // the moment the feature switches answered, before /home's money tile drew. src/test/homeLazyReadsStayLight.test.ts.
@@ -1957,9 +1959,14 @@ export default defineConfig(({ mode, command }) => ({
             // Q2705 pass 2 (11-17): the part of signed-in-shared signed-in /jobs' Browse screen runs. In one chunk, /jobs
             // downloaded the rest too (Profile's tab reads, poster spend, Declutter to-dos, the share sheet: ~33 KB raw).
             // Home and the other screens fetch this beside signed-in-shared, in the same round.
+            // Land #5225 (12-09): and the per-user realtime channel (REALTIME_BUS). /jobs' Browse reached it through
+            // useRealtimePush until Q4-61 dropped that hook's page pop-up; without it the channel fell into signed-in-shared,
+            // and /admin (its alert badges and bell bind the channel) fetched that whole chunk and browse-home-shared behind
+            // it: 286 -> 324 KB gz over its critical-path budget. In a chunk of its own it cost /home a chunk more (294.7 KB,
+            // over by rounding). Here it rides where it rode on main. src/test/adminMoneyFirstScreenCuts.test.ts.
             {
               name: "jobs-signed-in",
-              test: (id: string) => signedInOnly.has(norm(id)) && jobsReach.has(norm(id)),
+              test: (id: string) => signedInOnly.has(norm(id)) && (jobsReach.has(norm(id)) || REALTIME_BUS.test(norm(id))),
               minShareCount: 2,
               priority: 15.05,
               minSize: 0,

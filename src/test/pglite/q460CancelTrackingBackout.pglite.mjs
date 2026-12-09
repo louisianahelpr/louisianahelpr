@@ -122,12 +122,12 @@ await db.exec(`CREATE TRIGGER trg_job_tracking_arrival_gate BEFORE INSERT OR UPD
 await db.exec(cut("20261019020032_backout_notices_close_on_closed_job.sql", "sweep_backout_notice_reminders"));
 
 // JOB-418 backfill: rows that already exist in prod before this migration runs. Seeded in the "before" world.
-//   20 cancelled job, Helpr's row still has a position      -> cleared
-//   21 no-show reopen (helper_id NULL, open), old Helpr row -> cleared
-//   22 reassigned to HELPER2, the departed HELPER's row     -> cleared (HELPER2's own row kept)
-//   23 live job, the hired Helpr's row                      -> kept
-//   24 completed job                                        -> kept
-//   25 crew job, a member's row (not jobs.helper_id)        -> kept
+//   #20 cancelled job, Helpr's row still has a position      -> cleared
+//   #21 no-show reopen (helper_id NULL, open), old Helpr row -> cleared
+//   #22 reassigned to HELPER2, the departed HELPER's row     -> cleared (HELPER2's own row kept)
+//   #23 live job, the hired Helpr's row                      -> kept
+//   #24 completed job                                        -> kept
+//   #25 crew job, a member's row (not jobs.helper_id)        -> kept
 await db.exec(`INSERT INTO public.jobs (id, customer_id, helper_id, status, title, is_group_job) VALUES
   ('${id(20)}', '${POSTER}', '${HELPER}', 'cancelled', 'Old cancel', false),
   ('${id(21)}', '${POSTER}', NULL, 'open', 'Old no-show', false),

@@ -73,7 +73,15 @@ const MIG = join(__dirname, "..", "..", "supabase", "migrations");
  * two-way: each must exist, insert into messages, write sender_id from
  * auth.uid() and never write is_system (`personSendGaps`).
  */
-export const PERSON_SEND_RPCS: readonly string[] = ["admin_send_team_message", "send_team_reply"];
+export const PERSON_SEND_RPCS: readonly string[] = [
+  "admin_send_team_message",
+  "send_team_reply",
+  // JOB-610 (fix queue 12-03 Q4-61, 20261209214119): the Helpr's own "Running about N minutes late" chat row, the
+  // same row RunningLateSheet used to INSERT from the client (it still does before the RPC is deployed), sent as the
+  // caller with is_system false. The RPC adds the poster's always-on notice beside it; the chat row itself must be
+  // refused by the block, ban and send-cap gates exactly as the client INSERT was.
+  "helper_running_late",
+];
 
 /** Why a PERSON_SEND_RPCS function is not the caller's own send, [] when it is. */
 export function personSendGaps(stmt: string): string[] {

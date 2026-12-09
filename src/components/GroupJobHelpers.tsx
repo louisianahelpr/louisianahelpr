@@ -147,7 +147,7 @@ export function GroupJobHelpers({
       setHelpers(
         rows.map((h) => ({
           ...h,
-          avatar_url: h.helper_id ? avatarMap.get(h.helper_id) ?? null : null,
+          helperAvatarUrl: h.helper_id ? avatarMap.get(h.helper_id) ?? null : null,
           helperName: h.helper_id
             ? nameMap.get(h.helper_id) || "Helpr"
             : FORMER_MEMBER_LABEL,
@@ -395,10 +395,10 @@ export function GroupJobHelpers({
                 {/* JOB-513: the member's photo (the shared avatar, the initial as its fallback), tappable to their profile. */}
                 {h.helper_id && inRouter ? (
                   <Link to={memberProfilePath(h.helper_id)} aria-label={`${h.helperName || "Helpr"}'s profile`} className="shrink-0 rounded-full" onClick={(e) => e.stopPropagation()}>
-                    <UserAvatar userId={h.helper_id} src={h.avatar_url ?? null} name={h.helperName} pixelSize={40} alt="" className="w-10 h-10" fallbackClassName="text-ds-13" />
+                    <UserAvatar userId={h.helper_id} src={h.helperAvatarUrl ?? null} name={h.helperName} pixelSize={40} alt="" className="w-10 h-10" fallbackClassName="text-ds-13" />
                   </Link>
                 ) : (
-                  <UserAvatar userId={h.helper_id} src={h.avatar_url ?? null} name={h.helperName} pixelSize={40} alt="" className="shrink-0 w-10 h-10" fallbackClassName="text-ds-13" />
+                  <UserAvatar userId={h.helper_id} src={h.helperAvatarUrl ?? null} name={h.helperName} pixelSize={40} alt="" className="shrink-0 w-10 h-10" fallbackClassName="text-ds-13" />
                 )}
                 <span className="text-ds-15 font-semibold text-foreground">{h.helperName}</span>
                 <span className={`text-ds-11 px-1.5 py-0.5 rounded-full ${

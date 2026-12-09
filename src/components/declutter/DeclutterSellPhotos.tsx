@@ -120,9 +120,11 @@ export function SellPhotos({
             {...reorder.handlers(i)}>
             {/* The chips and X sit on the photo; Make cover sits under it, so its height never moves them. */}
             <div className={`relative rounded-2xl ${reorder.dragging === i ? "ring-2 ring-[hsl(var(--bark)/0.45)]" : reorder.dragging !== null && reorder.over === i ? "ring-2 ring-[hsl(var(--bark))]" : ""}`}>
-            {/* Only a local blob: preview is drawn (CodeQL js/xss-through-dom; the PhotoProof pattern). */}
+            {/* Only a local blob: preview is drawn, through FallbackImg, the shared photo <img> whose src passes
+                safePhotoSrc (CodeQL js/xss-through-dom #673, as the return drop-off preview does): no raw <img src>
+                sink for a picked file. */}
             {url.startsWith("blob:") && (
-              <img src={url} alt={t("sf.ph.photo", { n: uploaded.length + i + 1 })} draggable={false} className="aspect-square w-full select-none object-cover rounded-2xl bg-photo-empty [-webkit-touch-callout:none]" />
+              <FallbackImg src={url} alt={t("sf.ph.photo", { n: uploaded.length + i + 1 })} draggable={false} className="aspect-square w-full select-none object-cover rounded-2xl bg-photo-empty [-webkit-touch-callout:none]" />
             )}
             {heldFailed ? (
               <span data-photo-failed="" className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full bg-background/95 px-2 py-0.5 text-ds-12 font-semibold text-destructive-ink">

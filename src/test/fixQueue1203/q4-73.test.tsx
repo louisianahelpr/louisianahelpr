@@ -222,7 +222,7 @@ describe("fix queue 12-03 Q4-73", () => {
     expect(rowActions()).toContain("Ask support to decide");
     fireEvent.click(screen.getByText("Ask support to decide"));
     expect(await screen.findByText("Ask Helpr support to decide?")).toBeTruthy();
-    const confirm = screen.getAllByRole("button", { name: "Ask support to decide" }).at(-1)!;
+    const confirm = screen.getAllByRole("button", { name: "Ask support to decide" }).slice(-1)[0]!;
     fireEvent.click(confirm);
     await waitFor(() => expect(mocks.rpcCalls).toEqual([{ fn: "rpc_escalate_dispute", args: { _job_id: "job-1" } }]));
     cleanup();
@@ -305,13 +305,15 @@ describe("fix queue 12-03 Q4-73", () => {
     expect(screen.getByRole("button", { name: "Open dispute" })).toBeTruthy();
     expect(screen.queryByText("Send to Helpr support")).toBeNull();
     cleanup();
-    wrap(<DisputeDialog jobId="job-1" side="customer" open onClose={vi.fn()} onDisputed={vi.fn()} />);
+    wrap(<DisputeDialog jobId="job-1" side="poster" open onClose={vi.fn()} onDisputed={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Dispute this job" })).toBeTruthy();
     expect(screen.getByText("Our team looks at what happened and decides who gets the money. Tell us what went wrong.")).toBeTruthy();
 
+    // The job and its dispute are separate rows, so each literal is graded against its own table.
+    const job = { id: "j", status: "in_progress", title: "Move a couch", customer_id: "c", helper_id: "s", dispute_status: "open", dispute_helper_response: "I did it", payment_status: "released" };
+    const dispute = { status: "withdrawn", opener_id: "s" };
     const base = {
-      job: { id: "j", status: "in_progress", title: "Move a couch", customer_id: "c", helper_id: "s", dispute_status: "open", dispute_helper_response: "I did it", payment_status: "released" },
-      senderRole: "helper", senderId: "s", dispute: { status: "withdrawn", opener_id: "s" }, senderFirstName: "Dana", posterFirstName: "Dana", now: new Date(),
+      job, senderRole: "helper", senderId: "s", dispute, senderFirstName: "Dana", posterFirstName: "Dana", now: new Date(),
     } as unknown as TemplateFacts;
     const withdrawn = NOTIFICATION_TEMPLATES.dispute_withdrawn.build(base)!;
     const answered = NOTIFICATION_TEMPLATES.dispute_response.build(base)!;
@@ -328,7 +330,7 @@ describe("fix queue 12-03 Q4-73", () => {
   });
 
   it("JOB-476 filing says what can come back, and a whole-price refund reads Refunded with the card-cost line", () => {
-    wrap(<DisputeDialog jobId="job-1" side="customer" open onClose={vi.fn()} onDisputed={vi.fn()} />);
+    wrap(<DisputeDialog jobId="job-1" side="poster" open onClose={vi.fn()} onDisputed={vi.fn()} />);
     expect(screen.getByText("Our team can refund some or all of the job price. The card cost, and a first job's one-time setup fee, aren't refunded.")).toBeTruthy();
     cleanup();
     expect(outcomeHeadline("poster", { poster: 1, helper: 0 }, true)).toBe("Refunded");

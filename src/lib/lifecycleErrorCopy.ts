@@ -1116,6 +1116,19 @@ export const RPC_ERROR_COPY = {
     refund_answer_late: DC.refund_answer_late,
     refund_not_found: DC.refund_not_found,
   },
+  // DEC-250 (20261209231500): the buyer asks Louisiana Helpr to decide a refund the seller said no to.
+  declutter_refund_ask_admin: {
+    account_restricted: DC.account_restricted,
+    feature_disabled: DC.feature_disabled,
+    item_not_found: DC.item_not_found,
+    not_authenticated: DC.not_authenticated,
+    note_too_long: DC.note_too_long,
+    problem_open: DC.problem_open,
+    problem_taken_back: DC.problem_taken_back,
+    refund_already_answered: DC.refund_already_answered,
+    refund_not_found: DC.refund_not_found,
+    sale_final: DC.sale_final,
+  },
   declutter_withdraw_refund: {
     account_restricted: DC.account_restricted,
     feature_disabled: DC.feature_disabled,
@@ -1577,6 +1590,7 @@ export const RPC_ERROR_COPY = {
     invalid_items: DC.invalid_items,
     invalid_location: DC.invalid_location,
     invalid_move_out_date: DC.invalid_move_out_date,
+    item_not_editable: DC.item_not_editable,
     item_not_found: DC.item_not_found,
     move_draft_limit: DC.move_draft_limit,
     not_authenticated: DC.not_authenticated,

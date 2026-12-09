@@ -10,7 +10,8 @@
 --   end_reason  damaged | helpr_fault | buyer_collected | back_with_seller | returned_paid | NULL, the exact CASE of
 --               helpr_my_tasks' end_reason. For the Helpr, the buyer and the seller; NULL for a candidate (who can only
 --               read an open task anyway). The close notes are fixed server words, never anyone's free text.
--- Everything else (caller checks, every other key and its role rule, grants) is verbatim.
+-- Everything else (caller checks, every other key and its role rule, grants) is verbatim, including land #5223's
+-- test-data exclusion on helpr_deliveries_done (restored by land #5225 after the restatement dropped it).
 --
 -- MONEY: none. AUTHZ: unchanged (same party checks; the new key is for the three parties only).
 -- REPLAY-SAFE: CREATE OR REPLACE; helpr_tasks.close_note exists since the table's first migrations.
@@ -120,7 +121,9 @@ BEGIN
     -- confirmed on its own), so the seller and the buyer can tell a first-timer from someone who has done this before.
     'helpr_deliveries_done', CASE WHEN v_role IN ('customer', 'pickup_contact') AND t.helpr_id IS NOT NULL
                               AND NOT public.are_users_blocked(v_uid, t.helpr_id) THEN
-      (SELECT count(*)::integer FROM public.helpr_tasks d WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed') END)
+      -- Test data never counts (20261030015205): a delivery for a test or seed customer is left out.
+      (SELECT count(*)::integer FROM public.helpr_tasks d WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed'
+          AND d.is_seed IS NOT TRUE AND NOT public.is_test_member(d.customer_id)) END)
     -- DEC-207 (new, 20261209170000): the Helpr's public star rating, the same numbers their profile shows
     -- (get_public_profile_stats: published job reviews and public Declutter reviews, test data and same-person reviews
     -- left out, nothing for a banned or unverified profile). NULL when they have no public review yet, never 0.

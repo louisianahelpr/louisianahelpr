@@ -216,14 +216,23 @@ export async function answerRefundOffer(requestId: string, accept: boolean): Pro
   ) as unknown as { result: string };
 }
 
+/** declutter_refund_ask_admin is not on the server yet; DeclutterRefundAskUs words it (drf.askUsNotYet). */
+export class RefundAskNotDeployed extends Error {
+  constructor() {
+    super("declutter_refund_ask_admin is not deployed yet");
+    this.name = "RefundAskNotDeployed";
+  }
+}
+
 /**
  * DEC-250: after the seller says no, the buyer asks Louisiana Helpr to decide in one tap. The server sends the
  * request itself (its reason, words and photos) with the buyer's optional note (declutter_refund_ask_admin).
  */
 export async function askAdminAfterNo(requestId: string, note: string): Promise<{ result: string }> {
   const res = await supabase.rpc("declutter_refund_ask_admin", { p_request_id: requestId, p_note: note.trim() });
-  // A client ahead of its migration: say so plainly instead of a raw "function not found".
-  if (res.error && isMissingRpcNamed(res.error, "declutter_refund_ask_admin")) throw new Error(t("drf.askUsNotYet"));
+  // A client ahead of its migration: the sheet says so plainly (drf.askUsNotYet, in enDeclRefund, which this file does
+  // not load: Q178) instead of a raw "function not found".
+  if (res.error && isMissingRpcNamed(res.error, "declutter_refund_ask_admin")) throw new RefundAskNotDeployed();
   return rpcData(res, (e) => rpcErrorMessage("declutter_refund_ask_admin", e)) as unknown as { result: string };
 }
 

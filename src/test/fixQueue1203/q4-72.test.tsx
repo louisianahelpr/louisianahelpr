@@ -52,6 +52,7 @@ import { HelprGuaranteePanel } from "@/components/guarantee/HelprGuaranteePanel"
 import { ReviewQuestionCard } from "@/components/reviewPanel/ReviewQuestionCard";
 import { enJobPoster } from "@/lib/i18n/enJobPoster";
 import { esJobPoster } from "@/lib/i18n/esJobPoster";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 const src = (p: string) => blankComments(readFileSync(resolve(__dirname, "../../..", p), "utf8"));
 
@@ -83,7 +84,7 @@ function dialogProps(over: Partial<DialogProps>): DialogProps {
 const crewJob = {
   id: "job-crew", title: "Move a piano", customer_id: POSTER, helper_id: null, is_group_job: true, helpers_needed: 2,
   status: "completed", payment_status: "payout_pending", budget: 200, category: "moving", proof_before_urls: [],
-  proof_after_urls: [], date_needed: "2026-12-01", start_time: null, recurrence_days: null, parent_job_id: null,
+  proof_after_urls: [], date_needed: jobLocalDateISO(-8), start_time: null, recurrence_days: null, parent_job_id: null,
 } as unknown as Job;
 
 beforeEach(() => {
@@ -126,14 +127,14 @@ describe("JOB-367: a crew member who finishes the job gets the Helpr's Job done 
     const target: CompletionPromptTarget = { job: crewJob, revieweeId: POSTER, revieweeName: "Dana", isHelper: true };
     render(<ActivityDialogs {...dialogProps({ user: { id: HELPR }, completionPromptJob: target })} />);
     await screen.findByText("job-done-prompt");
-    expect(s.promptProps.at(-1)?.isHelper).toBe(true);
+    expect(s.promptProps.slice(-1)[0]?.isHelper).toBe(true);
   });
 
   it("JOB-367: the poster's own tap still opens the poster's prompt", async () => {
     const target: CompletionPromptTarget = { job: { ...crewJob, helper_id: HELPR } as Job, revieweeId: HELPR, revieweeName: "Eli", isHelper: false };
     render(<ActivityDialogs {...dialogProps({ user: { id: POSTER }, completionPromptJob: target })} />);
     await screen.findByText("job-done-prompt");
-    expect(s.promptProps.at(-1)?.isHelper).toBe(false);
+    expect(s.promptProps.slice(-1)[0]?.isHelper).toBe(false);
   });
 
   it("JOB-367: both setters say which side tapped", () => {
@@ -181,7 +182,7 @@ const hoursAgo = (h: number) => new Date(Date.now() - h * 3600e3).toISOString();
 const doneJob = (doneHoursAgo: number) => ({
   id: "job-1", title: "Lawn mowing", customer_id: POSTER, helper_id: HELPR, is_group_job: false, status: "completed",
   payment_status: "payout_pending", completed_at: hoursAgo(doneHoursAgo), proof_before_urls: [], proof_after_urls: [],
-  date_needed: "2026-12-01", category: "yard",
+  date_needed: jobLocalDateISO(-8), category: "yard",
 }) as unknown as Job;
 
 describe("JOB-461 / FTU-0400: the Helpr Guarantee on the poster's Done card", () => {

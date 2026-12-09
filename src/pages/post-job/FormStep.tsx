@@ -10,7 +10,7 @@ import { isSellForMeJob } from "@/lib/declutter/sellForMe";
 import { DirectOfferBanner } from "./DirectOfferBanner";
 import { OpenJobLimitNotice } from "./OpenJobLimitNotice";
 import { ResumePhotosCard } from "./ResumePhotosCard";
-import { zipBlocks, zipProblemWords } from "./zipCheck";
+import { zipBlocks } from "./zipCheck";
 // formatPriceExact, not formatPrice: this button quotes the CHARGE. See the
 // note at the render site — `formatPrice` rounds to whole dollars, which
 // silently understated every total whose fee carried cents.
@@ -410,7 +410,7 @@ export function FormStep({ form }: FormStepProps) {
             setHelpersNeeded={form.setHelpersNeeded}
             budgetNum={form.budgetNum}
             logisticsComplete={form.logisticsComplete}
-            zipWarning={form.zipIssue ? zipProblemWords(form.zipIssue, form.zipCode) : null}
+            zipWarning={form.zipWarning}
             category={form.category}
             selectedPetIds={form.selectedPetIds}
             onTogglePet={form.togglePet}

@@ -161,6 +161,8 @@ function renderStep(over: Record<string, unknown>, page: number) {
     offerToHelperName: null, clearOffer: noop, offerResponseHours: 24, setOfferResponseHours: noop, openJobCount: 0,
     formPage: page, setFormPage, setQuoteReview: noop, handleReview: noop, isGuest: false, finishAsGuest: noop,
     dismissResumePhotos,
+    // The hook's own derivation (usePostJobForm: zipWarning from zipIssue and the ZIP typed).
+    zipWarning: over.zipIssue ? zipProblemWords(over.zipIssue as "short" | "unknown", String(over.zipCode ?? FILLED.zipCode)) : null,
     ...over,
   } as unknown as ReturnType<typeof usePostJobForm>;
   render(<FormStep form={form} />);

@@ -6,12 +6,12 @@
  * backend half (helpr_task_view end_reason) is proven in src/test/pglite/taskViewEndReason.pglite.mjs.
  * V-204: a guest who followed a Wanted link saw only the for-sale grid with no word why.
  *
- * @mutate src/lib/declutter/deliveryCustomerEndLine.ts |       return t(buyer ? "ddw.q462.endBackBuyer" : "ddw.q462.endBackSeller"); |       return damaged;
+ * @mutate src/lib/declutter/deliveryCustomerEndLine.ts |         ? wordInLang("ddw.q462.endBackBuyer", |         ? damaged \|\| wordInLang("ddw.q462.endBackBuyer",
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     line = customerEndLine(v, side, who, |     line = customerEndLine({ end_reason: "damaged" }, side, who,
  * @mutate src/lib/declutter/deliveryHeadStep.ts | customerEndLine(task, "buyer", who, | customerEndLine({ end_reason: "damaged" }, "buyer", who,
  * @mutate supabase/migrations/20261209210500_task_view_end_reason.sql |       CASE WHEN t.status = 'failed' AND t.close_note = 'Damaged in delivery' THEN 'damaged' |       CASE WHEN t.status = 'failed' THEN 'damaged'
- * @mutate src/components/declutter/DeclutterGuest.tsx |         <h2 className="text-ds-16 font-semibold">{gw("g.q462.wantedHead")}</h2>\n |
- * @mutate src/components/declutter/DeclutterGuest.tsx |         <h2 data-guest-for-sale="" className="mt-3 text-ds-16 font-semibold">{gw("g.q462.forSaleHead")}</h2>\n |
+ * @mutate src/components/declutter/DeclutterGuest.tsx |         <h2 className="text-base font-semibold">{gw("g.q462.wantedHead")}</h2>\n |
+ * @mutate src/components/declutter/DeclutterGuest.tsx |         <h2 data-guest-for-sale="" className="text-base font-semibold mt-3">{gw("g.q462.forSaleHead")}</h2>\n |
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";

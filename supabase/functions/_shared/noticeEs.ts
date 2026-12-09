@@ -697,7 +697,7 @@ const TOKEN_RE: Record<string, string> = {
 };
 
 /** "Fri, Nov 6" / "Mon Nov 9" -> "vie 6 nov". */
-export function dateInSpanish(d: string): string {
+function dateInSpanish(d: string): string {
   const m = d.match(/^(\w{3}),? (\w{3}) (\d{1,2})$/);
   return m ? `${DAYS[m[1]] ?? m[1]} ${m[3]} ${MONTHS[m[2]] ?? m[2]}` : d;
 }

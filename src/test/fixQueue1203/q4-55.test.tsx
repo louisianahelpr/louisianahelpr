@@ -258,7 +258,7 @@ describe("Q4-55 reported questions, answers and reviews", () => {
     fireEvent.click(remove);
     await waitFor(() => expect(state.removed).toEqual([["question", "q1", "answer", "r1", "Phone numbers stay in the app"]]));
     expect(migration).toContain("format('Louisiana Helpr removed your %s on \"%s\".', p_part, v_item.title)");
-    expect(migration).toContain("PERFORM public.declutter_notify(r.reviewer_id, 'warning', 'Your review was removed',");
+    expect(migration).toContain("PERFORM public.declutter_notify(r.reviewer_id, 'declutter_sales', 'Your review was removed',");
     // The member reads it in Spanish too.
     expect(noticeInSpanish("Your answer was removed")).toBe("Se quitó su respuesta");
     expect(noticeInSpanish('Louisiana Helpr removed your answer on "Oak chair". Why: Phone numbers stay in the app'))

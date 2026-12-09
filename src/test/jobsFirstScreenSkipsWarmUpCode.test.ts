@@ -17,7 +17,7 @@
  * checks the built graph). This file reads the same source walk vite.config.ts splits by (bootReach.mjs).
  *
  * @mutate src/hooks/usePrefetchUserData.ts | import { isConstrainedNetwork, prefetchRoute, whenPageSettled } from "@/lib/routePrefetch"; | import "@/hooks/useActivityData"; import { isConstrainedNetwork, prefetchRoute, whenPageSettled } from "@/lib/routePrefetch";
- * @mutate vite.config.ts |               test: (id: string) => signedInOnly.has(norm(id)) && jobsReach.has(norm(id)), |               test: (id: string) => signedInOnly.has(norm(id)) && false,
+ * @mutate vite.config.ts |               test: (id: string) => signedInOnly.has(norm(id)) && (jobsReach.has(norm(id)) \|\| REALTIME_BUS.test(norm(id))), |               test: (id: string) => signedInOnly.has(norm(id)) && false,
  * @mutate vite.config.ts |               priority: 10.5, |               priority: 9.5,
  * @mutate vite.config.ts |               priority: 15.35, |               priority: 15.25,
  * @mutate vite.config.ts |               priority: 15.85, // above leaves (15.8); native-push sits at 18 |               priority: 15.75, // above leaves (15.8); native-push sits at 16.7

@@ -127,8 +127,12 @@ describe("Q4-54 Declutter free items and donations", () => {
     old.unmount();
     fx.pickupTimes = [{ id: "o1", pickup_slot_start: "2026-12-12T21:00:00Z", pickup_slot_end: "2026-12-12T23:00:00Z", book_by: null }];
     const windowed = wrap(<PorchOutTime order={order} booking={booking} posted={false} />);
-    await waitFor(() => expect(windowed.container.querySelector("[data-porch-out-line]")).toBeNull());
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Out all day" })).toBeNull());
+    // Wait for the DATA (the order's checkout window reached the cache), then assert the question is gone: the first
+    // paint, before the window arrives, is no proof (waitForEmptyIsVacuous).
+    const windowArrived = () => qc.getQueryCache().findAll().some((q) => q.state.status === "success" && q.state.data === fx.pickupTimes);
+    await waitFor(() => expect(windowArrived()).toBe(true));
+    expect(windowed.container.querySelector("[data-porch-out-line]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Out all day" })).toBeNull();
   });
 
   it("FTU-1159: under the buyer's I got it at a door pickup or meetup, a line says it asks first and nobody is paid on a problem", () => {

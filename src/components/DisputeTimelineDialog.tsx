@@ -55,6 +55,10 @@ import { disputeSupportSubject } from "@/lib/supportSubject";
 import type { DisputeRow } from "./disputeTimelineRow";
 import { DisputeAnswerBox } from "@/components/disputeTimeline/DisputeAnswerBox";
 import { fetchGuaranteeClaim } from "@/lib/guarantee";
+import { readJobsAheadOfDb } from "@/lib/jobColumns";
+import { getLang, useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 
 interface DisputeTimelineDialogProps {
   jobId: string;
@@ -75,6 +79,11 @@ interface DisputeTimelineDialogProps {
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
+/** JOB-471: the settle-by clock in the reader's language ("Thu 3:00 PM" / "jue, 3:00 p. m."). */
+function settleByTime(iso: string): string {
+  return new Date(iso).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", hour: "numeric", minute: "2-digit" });
+}
+
 export const DisputeTimelineDialog = ({
   jobId,
   jobTitle,
@@ -84,6 +93,8 @@ export const DisputeTimelineDialog = ({
   onClose,
   onUpdated,
 }: DisputeTimelineDialogProps) => {
+  // Re-render when the language or the Spanish words arrive (JOB-471's lines).
+  const { t } = useLanguage();
   // FTU-0384 (audit 12-03): the dialog's support link opens a report about THIS case (the subject names the job), the
   // same place the Disputed card's "Ask support to decide" chip goes, so a side or photos sent there reach the case.
   const supportLink = `/support?topic=report&subject=${encodeURIComponent(disputeSupportSubject({ id: jobId, title: jobTitle }))}`;
@@ -100,6 +111,9 @@ export const DisputeTimelineDialog = ({
   // JOB-471: who has it now. jobs.dispute_status says whether our team has it (escalated); dispute_deadline is the
   // settle-it-yourselves clock while it does not.
   const [jobDispute, setJobDispute] = useState<{ status: string | null; deadline: string | null }>({ status: null, deadline: null });
+  // JOB-476: a first job's one-time setup fee is kept on a dispute refund too (execute-dispute-split's
+  // setupFeeKeptCents reads jobs.onboarding_fee_amount). null = not known (column not deployed, or the read failed).
+  const [setupFeeKept, setSetupFeeKept] = useState<boolean | null>(null);
   // JOB-459: a dispute with no opener that came from a Helpr Guarantee request: its photos live on the request.
   const [guaranteePhotos, setGuaranteePhotos] = useState<string[] | null>(null);
   // A failed dispute read shows an error, never an "under review" view built
@@ -141,12 +155,18 @@ export const DisputeTimelineDialog = ({
 
       // The viewer's side. A failed read falls back to the neutral two-line
       // view (reported, never silent), so a miss costs wording, not money.
-      const { data: job, error: jobErr } = await supabase
-        .from("jobs")
-        .select("customer_id, helper_id, payment_status, dispute_status, dispute_deadline")
-        .eq("id", jobId)
-        .maybeSingle();
+      // onboarding_fee_amount is ahead of db-deploy (JOB_COLUMNS_AHEAD_OF_DB): retried without it.
+      const { data: jobData, error: jobErr } = await readJobsAheadOfDb(
+        "customer_id, helper_id, payment_status, dispute_status, dispute_deadline, onboarding_fee_amount",
+        (columns) => supabase.from("jobs").select(columns).eq("id", jobId).maybeSingle(),
+      );
       if (cancelled) return;
+      const job = jobData as {
+        customer_id: string | null; helper_id: string | null; payment_status: string | null;
+        dispute_status: string | null; dispute_deadline: string | null; onboarding_fee_amount?: number | string | null;
+      } | null;
+      const setupFee = job && "onboarding_fee_amount" in job ? Number(job.onboarding_fee_amount ?? 0) : null;
+      setSetupFeeKept(setupFee == null || !Number.isFinite(setupFee) ? null : setupFee > 0);
       if (jobErr) report(jobErr, { tags: { source: "DisputeTimelineDialog.side" } });
       setSide(job?.customer_id === userId ? "poster" : job?.helper_id === userId ? "helpr" : null);
       setPaymentStatus((job?.payment_status as string | null | undefined) ?? null);
@@ -378,7 +398,7 @@ export const DisputeTimelineDialog = ({
             to decide), card digits and bank timing (not stored for jobs), a
             named staff member (lead 10-21: members see "Helpr Support"),
             and "ask for a second look" (only an admin can reopen). */}
-        <DialogHero title={loadError ? "Dispute" : decidedAt ? "Decision" : withdrawn ? "Withdrawn" : withOurTeam ? "Our team is deciding" : "Dispute open"} />
+        <DialogHero title={loadError ? "Dispute" : decidedAt ? "Decision" : withdrawn ? "Withdrawn" : withOurTeam ? wordInLang("jw.dispute.decidingTitle", "Our team is deciding") : wordInLang("jw.dispute.openTitle", "Dispute open")} />
 
         {loading ? (
           <DialogBody><p>Loading…</p></DialogBody>
@@ -411,13 +431,13 @@ export const DisputeTimelineDialog = ({
                   : dispute && dispute.opener_id === null
                     // No opener and not a re-open: our team filed it from a Helpr Guarantee request (JOB-459), or the
                     // filer's account is gone.
-                    ? guaranteePhotos ? "opened by our team from the Helpr Guarantee request" : "filed on this job"
+                    ? guaranteePhotos ? wordInLang("jw.dispute.openedFromGuarantee", "opened by our team from the Helpr Guarantee request") : "filed on this job"
                     : isOpener ? "filed by you" : "filed by the other person"}
               </p>
               {!withdrawn && <DisputeTrack step={decidedAt ? 2 : 1} />}
               {settleBy && (
                 <p className="font-sans text-ds-12 mt-2 text-muted-foreground">
-                  You both have until {format(new Date(settleBy), "EEE h:mm a")} to settle it. After that, our team decides.
+                  {t("jw.dispute.settleBy", { time: settleByTime(settleBy) })}
                 </p>
               )}
               {reason && (
@@ -442,6 +462,7 @@ export const DisputeTimelineDialog = ({
                 executed={executed}
                 closeReason={closeReason}
                 decisionText={decisionText}
+                setupFeeKept={setupFeeKept}
               />
             )}
 

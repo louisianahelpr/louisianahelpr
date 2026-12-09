@@ -66,10 +66,10 @@ export function DisputedStep(ctx: PosterStepCtx) {
           <AlertTriangle className="w-4 h-4 text-[hsl(var(--alert-ink))]" aria-hidden />
           {/* JOB-471: nobody at Helpr reviews it until it is escalated, so it reads "Dispute open" until then. */}
           {disputeStatus === "escalated"
-            ? "With our team to decide"
+            ? t("jw.dispute.posterWithTeam")
             : disputeStatus === "resolved"
               ? "Dispute resolved"
-              : "Dispute open"}
+              : t("jw.dispute.openTitle")}
         </p>
         {awaitingAdmin && (
           <p className="text-ds-12 text-muted-foreground mt-1">

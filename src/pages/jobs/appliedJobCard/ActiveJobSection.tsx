@@ -372,7 +372,7 @@ export function ActiveJobSection({
         title="Cancel this job?"
         // FTU-0532: the old callout said telling us "costs exactly the same as going quiet", which read as no reason
         // to cancel here. Same shape as the pre-start dialog now: a description, the strike callout, a reason box.
-        description={`We tell the person who posted "${job.title}" right away.`}
+        description={wordInLang("jw.cx.midJobDescription", `We tell the person who posted "${job.title}" right away.`, { title: job.title })}
         callout={{
           icon: CalendarX2,
           text: `Cancelling now counts as a reliability strike: ${RELIABILITY_LADDER_SENTENCE}. Please cancel here instead of not showing up. The person who posted it hears right away and can find someone else.`,

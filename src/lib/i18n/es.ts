@@ -996,4 +996,11 @@ export const es: Record<MsgKey, string> = {
   "signup.pleaseWait": "Espere {seconds} s y vuelva a intentarlo.",
   // Fix queue 12-03 Q4-37 review (JOB-516): appended, never reworded.
   "postJob.more.subNoCrew": "Opcional: repetirlo cada semana, mascotas, notas de acceso y estacionamiento.",
+  // Fix queue 12-03 Q3-08 (V-479, V-480): appended, never reworded.
+  "homes.browse.subtitle": "Casas y apartamentos de dueños locales en Luisiana. Ver es gratis.",
+  "homes.empty.previewRent": "Casas todavía no está abierto para todos, así que no hay casas en alquiler. ¿Tiene una casa que alquila? Puede agregarla ahora.",
+  "homes.empty.previewSale": "Casas todavía no está abierto para todos, así que no hay casas en venta.",
+  "homes.empty.newRent": "Las casas nuevas en alquiler salen aquí cuando los dueños locales las publican.",
+  "homes.empty.newSale": "Las casas nuevas en venta salen aquí cuando los dueños locales las publican.",
+  "homes.empty.addProperty": "Agregar una propiedad",
 };

@@ -376,6 +376,10 @@ const giftGuidesEnglish = {
   /** The left menu's group headings (owner 11-21: "guides, deals, free, make it fun should all be their own section"). */
   sideHeads: { guides: "Guides", deals: "Deals", free: "Free printables", louisiana: "Louisiana" },
   sideHolidayHub: "Holiday Hub",
+  /** V-541 (fix queue 12-03 Q3-08): the gray words under Holiday Hub, so a newcomer knows what it is. */
+  sideHolidayHubSub: "Lights and events around Louisiana",
+  /** V-541: a menu number's hover words ("224 gifts"); `gifts` false for printables and deals ("12 items"). */
+  sideCount: (n: number, gifts: boolean) => `${n} ${gifts ? (n === 1 ? "gift" : "gifts") : n === 1 ? "item" : "items"}`,
   /**
    * The phone's head row (owner 2026-11-22: "Remove everything under the holiday gift guides on the phone view ... Only
    * thing that will stay is the 3 line with no circle around it"; later: the heart goes "by the search and icons filter.

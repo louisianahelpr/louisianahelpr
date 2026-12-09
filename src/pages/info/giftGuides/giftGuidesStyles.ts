@@ -31,7 +31,9 @@ color:var(--gg-ink)}
 .gg-shop-btn{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin:-4px 0 8px 100px;padding:0 6px 0 0;border:0;border-radius:0;background:none;font-size:14px;font-weight:700;color:var(--gg-olive);text-decoration:none}
 .gg-shop-btn:hover,.gg-shop-btn:focus-visible{text-decoration:underline}
 .gg summary{list-style:none;cursor:pointer;display:flex;align-items:center;border-radius:8px}.gg summary>a{flex:1}
-.gg-side-n{margin-left:auto;padding-left:8px;font-size:12px;font-weight:400;color:var(--gg-muted);font-variant-numeric:tabular-nums}
+.gg-side-n{margin-left:auto;padding-left:8px;min-width:32px;text-align:right;font-size:12px;font-weight:400;color:var(--gg-muted);font-variant-numeric:tabular-nums}
+.gg li>details>summary{position:relative}.gg li>details>summary::after{position:absolute;top:0;bottom:0;right:34px;display:flex;align-items:center;justify-content:center;width:28px;padding:0}
+.gg-side-sub{display:block;margin:-12px 10px 6px 10px;font-size:12px;line-height:1.4;color:var(--gg-muted)}
 .gg-side-h{margin:14px 10px 4px;padding-top:12px;border-top:1px solid var(--gg-line);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gg-muted)}
 .gg summary::-webkit-details-marker{display:none}
 .gg summary::after{content:"+";padding:0 17px;font-size:15px}

@@ -146,7 +146,7 @@ describe("Q4-74 one money-back sentence", () => {
       expect(src, f).not.toMatch(/unfilled shares back|most of that share|most of their share comes back to you|or most of it comes back to your card if it was already paid|share is refunded/i);
     }
     const def = blankSqlComments(effectiveDefs(join(ROOT, "supabase/migrations")).get("start_underfilled_crews")?.stmt ?? "");
-    expect(def).toContain(CREW_SHARE_BACK.replaceAll("'", "''"));
+    expect(def).toContain(CREW_SHARE_BACK.replace(/'/g, "''"));
     expect(def).not.toContain("refunded to you once the job is done");
     expect(enJobWorking["jw.crewShareBack"]).toBe(CREW_SHARE_BACK);
     expect(enJobWorking["jw.seriesDateBack"]).toBe(SERIES_DATE_BACK);

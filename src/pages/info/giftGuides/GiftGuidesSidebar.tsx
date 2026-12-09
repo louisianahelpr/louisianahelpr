@@ -131,9 +131,10 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
   // on the guide page's first paint (the /gift-guides/:slug critical-path budget, Q178).
   // Guard: src/test/giftGuideSideThemes1124.test.tsx.
   const onKids = open === "kids" || isKidsTheme(open ?? "");
-  // V-029 (Q4-50): a themed guide under Kids shows no number (Lego's 300 under "Kids 262" read as counts that don't add up).
-  const row = (g: (typeof guides)[number], count = true) => (
-    <Link to={`/gift-guides/${g.slug}`} {...current(g.slug)} data-gift-side={g.slug}><i className={`gg-dot gg-${g.dot}`} aria-hidden="true" data-gift-side-dot={g.dot} />{G.guideTitle(g.title)}{count && <N n={CHUNK_PICK_COUNTS[g.slug]} noun="gifts" />}</Link>
+  // V-029 (Q4-50 review): every row, a themed guide under Kids too, keeps its page's own count (owner 11-22 "Number on the
+  // right"). Whether Kids' number should cover its themes is Lexi's call (HOLD "Kids count vs its themes").
+  const row = (g: (typeof guides)[number]) => (
+    <Link to={`/gift-guides/${g.slug}`} {...current(g.slug)} data-gift-side={g.slug}><i className={`gg-dot gg-${g.dot}`} aria-hidden="true" data-gift-side-dot={g.dot} />{G.guideTitle(g.title)}<N n={CHUNK_PICK_COUNTS[g.slug]} noun="gifts" /></Link>
   );
   const themes = guides.filter((g) => isKidsTheme(g.slug));
   // A store deals guide (Sam's Club Black Friday, owner 11-25) is a deals page: its row sits in Deals, right after Black
@@ -146,7 +147,7 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
         <li><Link to="/gift-guides" {...current(null)} data-gift-side="">{G.allGuidesLabel}</Link></li>
         {guides.filter((g) => !isThemeGuide(g.slug)).map((g) => (
           <li key={g.slug}>{g.slug === "kids" ? (
-            <details open={onKids}><summary>{row(g)}</summary><ul data-gift-side-themes="">{themes.map((t) => <li key={t.slug}>{row(t, false)}</li>)}</ul></details>
+            <details open={onKids}><summary>{row(g)}</summary><ul data-gift-side-themes="">{themes.map((t) => <li key={t.slug}>{row(t)}</li>)}</ul></details>
           ) : row(g)}</li>
         ))}
         {wishList && <li><Link to={`/gift-guides/${MY_LIST_SLUG}`} {...(mine ? ({ "aria-current": "page" } as const) : {})} data-gift-side-wish-list="">{G.menuTool("wishList", WISH.title)}</Link></li>}

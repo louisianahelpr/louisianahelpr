@@ -28,7 +28,7 @@ const MENU_TOOLS: Record<string, string> = {
   "/gift-guides/printables/coloring-books": "Libros para colorear",
   "/gift-guides/printables/banners": "Banderines",
   finder: "Encuentre un regalo",
-  fun: "Hágalo divertido",
+  fun: "Extras divertidos",
   wishList: "Mi lista de deseos",
 };
 

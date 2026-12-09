@@ -359,7 +359,7 @@ export const giveawayTieInOn = (now: Date, flagOn: boolean) => {
 // Words
 
 export const FUN_WORDS = {
-  toolsTitle: "Make it fun",
+  toolsTitle: "Fun extras",
   tools: [
     { to: "/gift-guides/swipe", title: "Swipe to find gifts", body: "Swipe right to save, left to skip." },
     // Holiday audit 1121: the same name as the page itself (santaTitle; "drawer" read as furniture, audit C15e).
@@ -493,7 +493,7 @@ export const FUN_WORDS = {
   swipeFew: (n: number, budget: string) => `${n} ${n === 1 ? "gift" : "gifts"} ${budget.toLowerCase()}`,
   swipeNextBudget: (budget: string) => `See ${budget}`,
   swipeSavedOne: (name: string) => `Saved ${name}.`,
-  swipeHelp: "Swipe right or tap Save to keep it. Swipe left or tap Skip to pass.",
+  swipeHelp: "Swipe right or tap Save to keep it for them (it goes in your gift planner). Swipe left or tap Skip to pass.",
   swipeDoneTitle: (n: number) => (n === 1 ? "You saved 1 gift" : `You saved ${n} gifts`),
   swipeDoneNone: "Nothing caught your eye? Try another round.",
   swipeMore: "Another round",

@@ -268,6 +268,11 @@ const UNREACHABLE: Allowlist = {
   get_applicant_category_counts: {
     feature_disabled: { reason: "no message exists at this site: useApplicantCategoryCounts runs only while applicant_proof is on, and any error leaves the proof line out." },
   },
+  // JOB-454 (20261209043205): a display read behind the chip; it runs only inside the refunds switch provider's on
+  // branch, and any error leaves the chip hidden with no words (never a form the server may then refuse).
+  refund_request_helpr_can_receive: {
+    feature_disabled: { reason: "no message exists at this site: RefundAskChip renders only while refund_requests is on for the poster, and any error leaves the chip hidden." },
+  },
   // Dispute settlement RPCs (20260915034822). These codes ARE user-reachable,
   // but their copy is rendered by each caller's own dispute-copy path, not the
   // central RPC_ERROR_COPY / rpcErrorMessage: DisputedSection + PostedJobActions

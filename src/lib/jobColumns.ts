@@ -187,7 +187,7 @@ export const JOB_SERIES_STATE_COLUMNS = ["series_ended_on", "series_split_ok", "
 // quote_unhireable_cancelled_at: server-owned stamp on a paid quote job cancelled because its quoter can never be
 // hired (20261209211846); void-cancelled-payments reads it to refund in full. Listed for coverage only; no client reads
 // it, and naming it in a client select before db-deploy adds it would fail the whole read (42703).
-export const JOB_COLUMNS_AHEAD_OF_DB = ["materials_note", "onboarding_fee_amount", "last_edit_notice_at", "poster_marked_done_at", "tax_kind", "date_window_end", "quote_unhireable_cancelled_at"] as const;
+export const JOB_COLUMNS_AHEAD_OF_DB = ["materials_note", "onboarding_fee_amount", "last_edit_notice_at", "poster_marked_done_at", "quote_unhireable_cancelled_at", "tax_kind", "date_window_end"] as const;
 
 /**
  * Columns the BROWSE VIEW (open_jobs_browse) gains in a newer migration though

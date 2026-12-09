@@ -571,5 +571,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.goodBodyHasHistory": "Sin sanción por ahora. Su historial está abajo.",
   "cred.expiresSoonLicense": "Su licencia vence el {date}. Envíe la nueva para seguir postulándose a trabajos con licencia.",
   "cred.expiresSoonInsurance": "Su seguro vence el {date}. Envíe el nuevo para seguir postulándose a trabajos con licencia y seguro.",
-  "acct.rungAdminSuspension": "una suspensión de nuestro equipo",
+  "acct.rungAdminSuspension": "una suspensión",
+  "cred.verifiedUntilInsurance": "Verificado. Con su licencia, cuenta para trabajos con licencia y seguro hasta el {date}.",
 };

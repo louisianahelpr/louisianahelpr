@@ -612,7 +612,8 @@ export const enAccount = {
   "acct.goodBodyHasHistory": "No penalty right now. Your past record is below.",
   "cred.expiresSoonLicense": "Your license expires {date}. Send the new one so you can keep applying to licensed jobs.",
   "cred.expiresSoonInsurance": "Your insurance expires {date}. Send the new one so you can keep applying to licensed and insured jobs.",
-  "acct.rungAdminSuspension": "a suspension from our team",
+  "acct.rungAdminSuspension": "a suspension",
+  "cred.verifiedUntilInsurance": "Verified. With your license, it counts for licensed and insured jobs until {date}.",
 } as const;
 
 addEnglish(enAccount);

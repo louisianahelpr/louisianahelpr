@@ -219,7 +219,8 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
             // The rungs come from accountStanding (keys tied to reliabilityLadder.ts), not from here: three surfaces
             // used to hand-type a ladder, and "five strikes is a ban" shipped for weeks after the RPC moved.
             // `nowKey` is the rung the account is ON; `nextKey` is what the one after it costs.
-            if (standing.kind === "suspended") return renderHero(AlertTriangle, "orange", t("acct.suspended"), standing.type ? standingBody(standing) : "", true);
+            // FTU-1630 (Q3-03 review 4): a one-rung ladder (a ban from our team) is not a strike, so no "1 of 1" meter.
+            if (standing.kind === "suspended") return renderHero(AlertTriangle, "orange", t("acct.suspended"), standing.type ? standingBody(standing) : "", standing.of > 1);
             // FTU-0587 (Q3-03 review): ban_status final_warning reads "Final warning", as StrikeBanner does.
             if (standing.kind === "final") return renderHero(AlertTriangle, "amber", t("acct.actFinalWarning"), t("acct.finalBody"), false);
             if (standing.kind === "strike") return renderHero(

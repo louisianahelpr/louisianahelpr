@@ -451,6 +451,32 @@ describe("Q3-03 You, profiles, settings", () => {
     expect(code("src/components/profile/credentialsTab/CredentialCard.tsx")).toContain("`Verified. It counts for licensed jobs until ${formatShortDate(expiresAt)}.`");
   });
 
+  it("FTU-0657 (review 4): verified insurance says it counts only with the license", () => {
+    expect(enAccount["cred.verifiedUntilInsurance"]).toBe("Verified. With your license, it counts for licensed and insured jobs until {date}.");
+    expect(esAccount["cred.verifiedUntilInsurance"]).toBe("Verificado. Con su licencia, cuenta para trabajos con licencia y seguro hasta el {date}.");
+    const props = {
+      kind: "insurance" as const,
+      url: "u1/insurance.pdf",
+      reason: null,
+      draft: undefined,
+      on: true,
+      removing: false,
+      addInputRefs: { current: {} },
+      attachDoc: () => true,
+      setIntent: () => {},
+      discardDraft: () => {},
+      openDoc: () => {},
+      setPullBack: () => {},
+    };
+    const ins = render(<CredentialCard {...props} state="verified" expiresAt="2027-03-01T12:00:00Z" />);
+    expect(ins.container.textContent).toMatch(/Verified\. With your license, it counts for licensed and insured jobs until Mar 1, 2027\./);
+    expect(ins.container.textContent).not.toMatch(/It counts for licensed jobs until/);
+    cleanup();
+    const lic = render(<CredentialCard {...props} kind="license" url="u1/license.pdf" state="verified" expiresAt="2027-03-01T12:00:00Z" />);
+    expect(lic.container.textContent).toMatch(/Verified\. It counts for licensed jobs until Mar 1, 2027\./);
+    cleanup();
+  });
+
   it("FTU-1630 (review 3): a BanDialog ban that has ended is history, not 'Strike 3 of 3' and a 7-day pause", async () => {
     const ban = { violation_type: "admin_action", action_taken: "temp_ban", created_at: "2026-10-01T00:00:00Z" };
     const over = accountStanding([ban], { ban_status: "active" });
@@ -460,8 +486,8 @@ describe("Q3-03 You, profiles, settings", () => {
     const later = new Date(Date.now() + 20 * 86_400_000).toISOString();
     const on = accountStanding([ban], { ban_status: "temp_banned", auto_suspended_until: later });
     expect(on).toMatchObject({ kind: "suspended", type: "admin_action", n: 1, of: 1, nowKey: "acct.rungAdminSuspension", nextKey: null });
-    expect(enAccount["acct.rungAdminSuspension"]).toBe("a suspension from our team");
-    expect(esAccount["acct.rungAdminSuspension"]).toBe("una suspensión de nuestro equipo");
+    expect(enAccount["acct.rungAdminSuspension"]).toBe("a suspension");
+    expect(esAccount["acct.rungAdminSuspension"]).toBe("una suspensión");
     // Another ladder's strike still leads when the ban is over.
     const withStrike = accountStanding([ban, { violation_type: "cancel_with_helper", action_taken: "warning", created_at: "2026-09-01T00:00:00Z" }], { ban_status: "active" });
     expect(withStrike).toMatchObject({ kind: "strike", type: "cancel_with_helper", n: 1 });
@@ -470,6 +496,15 @@ describe("Q3-03 You, profiles, settings", () => {
     wrap(<WarningsTab violations={[row({ violation_type: "admin_action", action_taken: "temp_ban", created_at: "2026-10-01T00:00:00Z" })]} loading={false} onBack={() => {}} />);
     expect(await screen.findByText(enAccount["acct.goodBodyHasHistory"])).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Strike 3 of 3|7-day pause/);
+    cleanup();
+
+    // Review 4: a ban still running reads "From our team: a suspension." with no "1 of 1 strikes" meter.
+    profileBox.value = { ban_status: "temp_banned", auto_suspended_until: later };
+    const running = wrap(<WarningsTab violations={[row({ violation_type: "admin_action", action_taken: "temp_ban", created_at: "2026-10-01T00:00:00Z" })]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByRole("heading", { name: "Suspended" })).toBeTruthy();
+    expect(screen.getByText(/From our team: a suspension\./)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/suspension from our team|1 of 1/);
+    expect(running.container.querySelector("[data-strikes-line]")).toBeNull();
   });
 
   it("FTU-1403 (review nit): the business name hint says insurance, not COI", () => {

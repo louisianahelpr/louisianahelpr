@@ -3,7 +3,7 @@
  * on Working the poster's row was [SOS | Message] (the card's ONE action drawn as the page's second button), while on
  * Arrived SOS sat inside More options. Now a lone SOS is never the second button: the row shows "More options" and the
  * sheet lists SOS, so it is in one place on every live stage.
- * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |   const menuOnly = cardInMenu && cardCount > 0; |   const menuOnly = false;
+ * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |  never a peer button.\n  const menuOnly = cardInMenu && cardCount > 0; |  never a peer button.\n  const menuOnly = false;
  * @mutate src/components/job-card/JobStepCard.tsx | menu?.secondHost && menuCount === 1 && !loneSos ? createPortal( | menu?.secondHost && menuCount === 1 ? createPortal(
  * @mutate src/components/job-card/JobStepCard.tsx |   useEffect(() => { setMenuLoneSos?.(loneSos); }, [setMenuLoneSos, loneSos]); |   useEffect(() => { setMenuLoneSos?.(false); }, [setMenuLoneSos, loneSos]);
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx | cardInMenu={cardSteps && flows.loneSos} | cardInMenu={false}

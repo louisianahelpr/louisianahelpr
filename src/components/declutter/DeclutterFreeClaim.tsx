@@ -36,7 +36,8 @@ import { HoldChecking, myHoldOn, ReservedForYou } from "./DeclutterYourOffer";
 import { cn, formatName } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { NativeRadio } from "@/components/ui/NativeRadio";
-import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
+import { pickupTimeLabel } from "@/lib/declutter/freePickupTime";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enFree";
 
@@ -48,14 +49,7 @@ const NoWayWorks = lazy(() => import("./DeclutterHandoverTalk").then((m) => ({ d
 
 /** "Today 3 PM" for a time the asker picked (the sheet's own words), without loading the sheet. */
 function pickedTimeLabel(iso: string): string {
-  const zone = "America/Chicago";
-  // F260q: day and clock words in the viewer's language.
-  const locale = getLang() === "es" ? "es-US" : "en-US";
-  const d = new Date(iso);
-  const day = (x: Date) => new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" }).format(x);
-  const time = new Intl.DateTimeFormat(locale, { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(d).replace(":00", "");
-  if (day(d) === day(new Date())) return tr("free.today", { time });
-  return `${new Intl.DateTimeFormat(locale, { timeZone: zone, weekday: "short", month: "numeric", day: "numeric" }).format(d)}, ${time}`;
+  return pickupTimeLabel(iso, (time) => tr("free.today", { time }));
 }
 
 

@@ -873,6 +873,8 @@ export const enDeclSell = {
   "dsl.haul.payingOpen": "Your haul-away checkout is still open. Finish paying on the job, or wait about an hour for it to close. Then you can book again or put it back on sale.",
   "dsl.haul.payingWait": "Your haul-away checkout is still open. Wait about an hour for it to close, then you can book again or put it back on sale.",
   "dsl.haul.finishPaying": "Finish paying",
+  "dsl.free.firstPickup": "first pickup {time}",
+  "dsl.free.today": "today {time}",
 } as const;
 
 addEnglish(enDeclSell);

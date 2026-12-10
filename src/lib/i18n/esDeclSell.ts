@@ -844,4 +844,6 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.haul.payingOpen": "Su pago para que se lo lleven sigue abierto. Termine de pagar en el trabajo, o espere más o menos una hora a que se cierre. Luego puede reservar otra vez o volver a ponerlo a la venta.",
   "dsl.haul.payingWait": "Su pago para que se lo lleven sigue abierto. Espere más o menos una hora a que se cierre, y luego puede reservar otra vez o volver a ponerlo a la venta.",
   "dsl.haul.finishPaying": "Terminar de pagar",
+  "dsl.free.firstPickup": "primera recogida {time}",
+  "dsl.free.today": "hoy {time}",
 };

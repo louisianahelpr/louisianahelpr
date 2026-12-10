@@ -1,6 +1,1 @@
-• Tap the heart on any Declutter photo to save it.
-• Sellers can send an offer to everyone who saved their item, or turn on automatic offers for new savers.
-• One clear price on Declutter items, fee included.
-• Cleaner Jobs lists and easier filters.
-• Holiday gift guides with Cyber Monday deals and stocking stuffers.
-• Faster gift guides and lots of fixes.
+Bug fixes and improvements.

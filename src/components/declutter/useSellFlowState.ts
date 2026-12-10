@@ -693,7 +693,8 @@ export function useSellFlowState(urlItemId: string | null) {
       }
       // Board 80: the Selling tab opens the "What next" sheet (ListedWhatNext) instead of a toast.
       if (flaggedAtPost) {
-        navigate("/declutter?tab=selling", { state: { justListed: { itemId: id, status, flagged: true } } });
+        const sellingTab = "/declutter?tab=selling";
+        navigate(sellingTab, { state: { justListed: { itemId: id, status, flagged: true } } });
         return;
       }
       navigate("/declutter?tab=selling", { state: { justListed: { itemId: id, status } } });

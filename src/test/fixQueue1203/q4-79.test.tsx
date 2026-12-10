@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/ListedWhatNext.tsx |   const shareable = live && it.status === "live" && !listed.flagged; |   const shareable = live && it.status === "live";
  * @mutate src/components/declutter/DeclutterBunchResults.tsx |   const shareable = listed.some((r) => r.status === "live" && !r.flagged); |   const shareable = live > 0;
  * @mutate src/components/declutter/useSellFlowState.ts |       if (flaggedAtPost) { |       if (false) {
- * @mutate src/lib/declutter/bunch.ts | , ...(items[p.at]?.flagged ? { flagged: true } : {}) }); |  });
+ * @mutate src/lib/declutter/bunch.ts | ...(items[p.at]?.flagged ? { flagged: true } : {}), ...(p.tradesFailed | ...(p.tradesFailed
  * DEC-331: Sell a bunch's item card uses the one-item form's controls (CategoryDrillDown, the card-look Input).
  * @mutate src/components/declutter/DeclutterBunchCard.tsx |           <Input look="card" id={`title-${id}`} |           <input id={`title-${id}`}
  * @mutate src/components/declutter/DeclutterBunchCard.tsx |               <Input look="card" id={`price-${id}`} |               <input id={`price-${id}`}
@@ -148,7 +148,7 @@ describe("Q4-79: Declutter sell screens", () => {
   it("DEC-308: Post hands the flag to the What next sheet, and Sell a bunch hides Share when only flagged items went live", () => {
     const flow = blankComments(readFileSync(resolve(REPO, "src/components/declutter/useSellFlowState.ts"), "utf8"));
     expect(flow).toContain('const flaggedAtPost = ai.state.status === "done" && ai.state.draft.flagged === true;');
-    expect(flow).toMatch(/if \(flaggedAtPost\) \{\s*navigate\("\/declutter\?tab=selling", \{ state: \{ justListed: \{ itemId: id, status, flagged: true \} \} \}\);\s*return;/);
+    expect(flow).toMatch(/if \(flaggedAtPost\) \{\s*const sellingTab = "\/declutter\?tab=selling";\s*navigate\(sellingTab, \{ state: \{ justListed: \{ itemId: id, status, flagged: true \} \} \}\);\s*return;/);
     expect(flow).toContain("...(answerOffer.flagged ? { flagged: true } : {})");
     expect(blankComments(readFileSync(resolve(REPO, "src/lib/declutter/bunch.ts"), "utf8"))).toContain("...(items[p.at]?.flagged ? { flagged: true } : {})");
     const results = (out: BunchOutcome[]) =>

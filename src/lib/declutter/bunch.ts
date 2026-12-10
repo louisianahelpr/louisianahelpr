@@ -1135,7 +1135,7 @@ export async function listBunch(
           offersFailed = true;
         }
       }
-      out.set(p.key, { key: p.key, title: p.title, status: r.status, id: p.id, ...(p.keepUpFailed ? { keepUpFailed: true } : {}), ...(offersFailed ? { offersFailed: true } : {}), ...(p.tradesFailed ? { tradesFailed: true } : {}), ...(items[p.at]?.flagged ? { flagged: true } : {}) });
+      out.set(p.key, { key: p.key, title: p.title, status: r.status, id: p.id, ...(p.keepUpFailed ? { keepUpFailed: true } : {}), ...(offersFailed ? { offersFailed: true } : {}), ...(items[p.at]?.flagged ? { flagged: true } : {}), ...(p.tradesFailed ? { tradesFailed: true } : {}) });
     }
   }
   onProgress(total, total);

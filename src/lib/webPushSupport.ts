@@ -42,6 +42,18 @@ export async function subscribeWebPushOnUse(): Promise<"saved" | "no_permission"
   }
 }
 
+/** JOB-608: this browser's endpoint (null: none; undefined: could not tell), loading webPush.ts first. Never throws. */
+export async function currentWebPushEndpointOnUse(): Promise<string | null | undefined> {
+  if (isNativePlatform) return null;
+  try {
+    const { currentWebPushEndpoint } = await import("@/lib/webPush");
+    return await currentWebPushEndpoint();
+  } catch (err) {
+    report(err, { severity: "warning", tags: { area: "push", op: "webPushChunk" } });
+    return undefined;
+  }
+}
+
 /** Sign-out: remove this browser's subscription, loading webPush.ts first. Never throws; never blocks sign-out. */
 export async function removeWebPushSubscriptionOnUse(): Promise<void> {
   // removeWebPushSubscription checks hasWebPushApis itself.

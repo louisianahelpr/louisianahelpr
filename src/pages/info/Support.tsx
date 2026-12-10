@@ -6,6 +6,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { useGuestHelpSuggestions } from "./support/useSpanishHelpSections";
+import { DangerCallLine } from "@/components/safety/DangerCallLine";
 import { BugReportAttachments, useBugReportContext } from "@/components/support/BugReportAttachments";
 import { withBugReport } from "@/lib/bugReportContext";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
@@ -502,6 +503,7 @@ const Support = () => {
                   <SupportSuggestions items={guestSuggestions} />
                 )}
 
+                {/* FTU-0930: call 911 first */ draft.topic === "report_someone" && <DangerCallLine />}
                 {/* Message */}
                 <div>
                   <div className="flex items-baseline justify-between gap-3">

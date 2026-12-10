@@ -54,7 +54,7 @@
  * @mutate supabase/migrations/20261102070622_late_cancel_notice_whole_dollars.sql |            v_job.id\n           WHERE public.job_payment_is_funded(v_job.payment_status); |            v_job.id\n           WHERE true;
  * @mutate supabase/migrations/20261102070622_late_cancel_notice_whole_dollars.sql |          CASE WHEN public.job_payment_is_funded(v_job.payment_status) THEN\n            format('The person you offered |          CASE WHEN true THEN\n            format('The person you offered
  * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |              CASE WHEN public.job_payment_is_listed(NEW.payment_status) THEN |              CASE WHEN true THEN
- * @mutate supabase/migrations/20261103075222_offer_closed_on_cancel.sql |          CASE WHEN public.job_payment_is_listed(payment_status) THEN\n           'Your direct offer |          CASE WHEN true THEN\n           'Your direct offer
+ * @mutate supabase/migrations/20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql |          CASE WHEN public.job_payment_is_listed(payment_status) THEN\n           'Your direct offer |          CASE WHEN true THEN\n           'Your direct offer
  * @mutate supabase/migrations/20261202015407_support_cancel_says_helpr_support.sql |      AND public.job_payment_is_listed(NEW.payment_status) THEN | AND true THEN
  * Behaviour (real Postgres): src/test/pglite/offerNoticesWaitForFunding.pglite.mjs
  * (12 PASS on the fix; with --before U1-U5 FAIL, and G: the fixture grants

@@ -9,7 +9,11 @@ export function shellBlock(html: string, id: string): string | null;
 export function shellVocabulary(shellHtml: string): { classes: Set<string>; ids: Set<string>; tags: Set<string> };
 export function shellDocuments(shellHtml: string, htmlAttr?: string): Document[];
 export function selectorNeeded(sel: string, docs: Document[]): boolean;
-export function shellCriticalCss(shellHtml: string | readonly { html: string; htmlAttr: string }[], css: string): string;
+export function shellCriticalCss(
+  shellHtml: string | readonly { html: string; htmlAttr: string }[],
+  css: string,
+  opts?: { allRanges?: boolean },
+): string;
 export function inlineShellCss(html: string, css: string): { html: string; bytes: number };
 export const DECLUTTER_PHOTO_MARKUP: string;
 export const DECLUTTER_GUEST_JOIN_RULE: string;

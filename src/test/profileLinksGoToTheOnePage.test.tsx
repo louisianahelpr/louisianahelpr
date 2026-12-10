@@ -102,9 +102,9 @@ describe("a member on someone else's /u page has the full set of member actions"
     expect(document.querySelectorAll(".btn-grad-primary")).toHaveLength(1);
   });
 
-  it("a guest gets none of them; Hire me still goes through sign-up", async () => {
+  it("a guest gets none of them; Hire me is a button that starts the offer (FTU-0201)", async () => {
     show();
-    expect((await screen.findByTestId("pp-hire")).querySelector("a")?.getAttribute("href")).toContain("/signup");
+    expect(within(await screen.findByTestId("pp-hire")).getByRole("button", { name: "Hire me" })).toBeTruthy();
     expect(screen.queryByTestId("pp-member-actions")).toBeNull();
     expect(rpc).not.toHaveBeenCalledWith("rpc_hire_target_by_handle", expect.anything());
   });

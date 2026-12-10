@@ -3564,6 +3564,7 @@ export type Database = {
           shipping_cents: number
           buyer_id: string | null
           card_fee_cents: number | null
+          checkout_page_open_until: string | null
           close_reason: string | null
           closed_at: string | null
           created_at: string
@@ -3605,6 +3606,7 @@ export type Database = {
           shipping_cents?: number
           buyer_id?: string | null
           card_fee_cents?: number | null
+          checkout_page_open_until?: string | null
           close_reason?: string | null
           closed_at?: string | null
           created_at?: string
@@ -3644,6 +3646,7 @@ export type Database = {
           shipping_cents?: number
           buyer_id?: string | null
           card_fee_cents?: number | null
+          checkout_page_open_until?: string | null
           close_reason?: string | null
           closed_at?: string | null
           created_at?: string
@@ -8733,6 +8736,85 @@ export type Database = {
           },
         ]
       }
+      job_visit_reminder_sends: {
+        Row: {
+          kind: string
+          sent_at: string
+          visit_id: string
+        }
+        Insert: {
+          kind: string
+          sent_at?: string
+          visit_id: string
+        }
+        Update: {
+          kind?: string
+          sent_at?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_visit_reminder_sends_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "job_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_visits: {
+        Row: {
+          cancelled_by: string | null
+          created_at: string
+          decided_at: string | null
+          helper_id: string
+          id: string
+          job_id: string
+          note: string | null
+          slots: string[]
+          status: string
+          suggested_at: string | null
+          updated_at: string
+          visit_at: string | null
+        }
+        Insert: {
+          cancelled_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+          helper_id: string
+          id?: string
+          job_id: string
+          note?: string | null
+          slots: string[]
+          status?: string
+          suggested_at?: string | null
+          updated_at?: string
+          visit_at?: string | null
+        }
+        Update: {
+          cancelled_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+          helper_id?: string
+          id?: string
+          job_id?: string
+          note?: string | null
+          slots?: string[]
+          status?: string
+          suggested_at?: string | null
+          updated_at?: string
+          visit_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_visits_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           accepted_at: string | null
@@ -8826,6 +8908,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null
@@ -8955,6 +9038,7 @@ export type Database = {
           proof_after_urls?: string[] | null
           proof_before_urls?: string[] | null
           protection_fee?: number | null
+          quote_unhireable_cancelled_at?: string | null
           recurrence_days?: number[] | null
           recurrence_end_date?: string | null
           recurrence_interval?: string | null
@@ -9084,6 +9168,7 @@ export type Database = {
           proof_after_urls?: string[] | null
           proof_before_urls?: string[] | null
           protection_fee?: number | null
+          quote_unhireable_cancelled_at?: string | null
           recurrence_days?: number[] | null
           recurrence_end_date?: string | null
           recurrence_interval?: string | null
@@ -9966,6 +10051,7 @@ export type Database = {
           quiet_start: string | null
           remind_finish_job: boolean
           remind_head_out: boolean
+          remind_job_visit: boolean
           remind_morning_of: boolean
           remind_payout_followups: boolean
           remind_starting_soon: boolean
@@ -10040,6 +10126,7 @@ export type Database = {
           quiet_start?: string | null
           remind_finish_job?: boolean
           remind_head_out?: boolean
+          remind_job_visit?: boolean
           remind_morning_of?: boolean
           remind_payout_followups?: boolean
           remind_starting_soon?: boolean
@@ -10114,6 +10201,7 @@ export type Database = {
           quiet_start?: string | null
           remind_finish_job?: boolean
           remind_head_out?: boolean
+          remind_job_visit?: boolean
           remind_morning_of?: boolean
           remind_payout_followups?: boolean
           remind_starting_soon?: boolean
@@ -18386,6 +18474,10 @@ export type Database = {
         Args: { p_item_id: string }
         Returns: boolean
       }
+      declutter_free_ask_weekdays: {
+        Args: { p_item_id: string }
+        Returns: number[]
+      }
       declutter_item_pickup_windows: {
         Args: { p_item_id: string }
         Returns: { ends: string; starts: string; weekday: number }[]
@@ -18486,6 +18578,7 @@ export type Database = {
         Args: { p_other: string }
         Returns: string
       }
+      declutter_order_other_first_name: { Args: { p_order_id: string }; Returns: string }
       declutter_order_pickup_windows: {
         Args: { p_order_id: string }
         Returns: {
@@ -18638,6 +18731,7 @@ export type Database = {
           helpr_has_delivery_strike: boolean
           helpr_picked_up_at: string
           helpr_pickup_photo_path: string
+          helpr_stuck_at: string
           order_status: string
           pickup_day: string
           seller_delivered_at: string
@@ -18653,6 +18747,7 @@ export type Database = {
           answered_at: string
           body: string
           kind: string
+          photo_path: string
           removed: boolean
           said_at: string
           side: string
@@ -18682,6 +18777,8 @@ export type Database = {
           bundle_discount_cents: number
           buyer_id: string
           buyer_name: string
+          buyer_strikes: number
+          buyer_wants: string
           confirmed_at: string
           confirmed_by: string
           delivery_cents: number
@@ -18704,11 +18801,21 @@ export type Database = {
           problem_id: string
           problem_photo_paths: string[]
           reason: string
+          refund_note: string
           refund_offer_cents: number
+          refund_photo_paths: string[]
+          refund_reason: string
+          refund_seller_note: string
+          refund_status: string
           reported_at: string
           reporter_side: string
+          return_dropped_off_at: string
+          return_photo_path: string
+          return_way: string
+          returned_photo_path: string
           seller_id: string
           seller_name: string
+          seller_strikes: number
           set_out_at: string
           set_out_photo_path: string
           tax_cents: number
@@ -18809,8 +18916,10 @@ export type Database = {
           photo_paths: string[]
           price_cents: number
           seller_id: string
+          seller_name: string
           submitted_at: string
           title: string
+          was_live: boolean
         }[]
       }
       declutter_admin_reported_items: {
@@ -19173,6 +19282,10 @@ export type Database = {
       }
       declutter_check_sweep_give_back: { Args: { p_item_id: string }; Returns: number }
       declutter_checkout_free: { Args: { p_handover: string; p_seller_id: string }; Returns: string }
+      declutter_checkout_page_closed: {
+        Args: { p_order_id: string; p_session_id: string }
+        Returns: undefined
+      }
       declutter_choose_donation: {
         Args: { p_item_ids: string[]; p_partner_id: string }
         Returns: number
@@ -20185,6 +20298,10 @@ export type Database = {
           p_order_id: string
           p_payment_intent_id: string
         }
+        Returns: Json
+      }
+      declutter_refund_ask_admin: {
+        Args: { p_note?: string; p_request_id: string }
         Returns: Json
       }
       declutter_refund_request_sweep: { Args: never; Returns: Json }
@@ -21509,6 +21626,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null
@@ -21670,6 +21788,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null
@@ -22017,6 +22136,10 @@ export type Database = {
       helper_mark_on_the_way: {
         Args: { p_job_id: string; p_lat?: number; p_lng?: number }
         Returns: string
+      }
+      helper_running_late: {
+        Args: { p_job_id: string; p_minutes: number }
+        Returns: undefined
       }
       helpr_booking_clashes: {
         Args: { p_helper_id: string }
@@ -23534,6 +23657,42 @@ export type Database = {
         Args: { p_date: string; p_time: string }
         Returns: string
       }
+      request_job_visit: {
+        Args: { p_job_id: string; p_note?: string; p_slots: string[] }
+        Returns: Json
+      }
+      answer_job_visit: {
+        Args: { p_action: string; p_time?: string; p_visit_id: string }
+        Returns: Json
+      }
+      cancel_job_visit: {
+        Args: { p_visit_id: string }
+        Returns: Json
+      }
+      get_job_visits: {
+        Args: { p_job_id: string }
+        Returns: Json
+      }
+      job_visit_label: { Args: { p_at: string }; Returns: string }
+      job_visit_parse_local: { Args: { p_local: string }; Returns: string }
+      job_visit_parse_time: { Args: { p_local: string }; Returns: string }
+      job_visit_first_name: {
+        Args: { p_fallback: string; p_user: string }
+        Returns: string
+      }
+      job_visit_member_banned: { Args: { p_user: string }; Returns: boolean }
+      job_visit_pair_blocked: {
+        Args: { p_a: string; p_b: string }
+        Returns: boolean
+      }
+      job_visit_chat_open: {
+        Args: { p_job_id: string }
+        Returns: boolean
+      }
+      sweep_job_visit_reminders: {
+        Args: { p_now?: string }
+        Returns: number
+      }
       propose_job_continue_day: {
         Args: { p_date: string; p_job_id: string; p_note?: string; p_start_time: string }
         Returns: Json
@@ -23597,6 +23756,10 @@ export type Database = {
       revoke_gift_card_for_refund: {
         Args: { p_payment_intent_id: string; p_reason?: string }
         Returns: Json
+      }
+      revoke_push_devices: {
+        Args: { p_keep_endpoint?: string; p_keep_token?: string }
+        Returns: number
       }
       rpc_add_dispute_evidence: {
         Args: { _dispute_id: string; _evidence_urls: string[] }

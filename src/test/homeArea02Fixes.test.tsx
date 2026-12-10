@@ -3,7 +3,7 @@
  *
  * #1 (High): with Home's reads failing, a signed-in visitor at `/` sat on the route skeleton forever (no error, no
  *    Try again), and on the desktop website the bones spanned the whole window with no rail.
- * @mutate src/components/DashboardRouteSkeleton.tsx | const id = setTimeout(() => setStuck(true), ms); | const id = setTimeout(() => setStuck(false), ms);
+ * @mutate src/components/RouteWaitNotice.tsx | const stuck = setTimeout(() => setStage("stuck"), ROUTE_STUCK_MS); | const stuck = setTimeout(() => setStage("slow"), ROUTE_STUCK_MS);
  * @mutate src/components/DashboardRouteSkeleton.tsx | const railBones = desktop && typeof window !== "undefined" && !isDesktopRailRoute(window.location.pathname); | const railBones = false;
  *
  * #2 (High): the Create and Customize sheets were English in Español.
@@ -40,7 +40,8 @@ vi.mock("@/components/sections/useSectionPrefs", async (orig) => ({
   useSectionPrefs: () => ({ prefs: { order: ["jobs", "declutter", "shops", "homes"], hidden: [] }, visible: [], setHidden: () => true, move: () => {} }),
 }));
 
-import DashboardRouteSkeleton, { HOME_SKELETON_STUCK_MS } from "@/components/DashboardRouteSkeleton";
+import DashboardRouteSkeleton from "@/components/DashboardRouteSkeleton";
+import { ROUTE_SLOW_MS, ROUTE_STUCK_MS } from "@/components/RouteWaitNotice";
 import { CustomizeSheet } from "@/components/sections/CustomizeSheet";
 import { CreateSheet, waysLine } from "@/components/create/CreateSheet";
 import { SearchStart } from "@/pages/search/SearchStart";
@@ -65,12 +66,14 @@ describe("area 02 #1: Home's bones do not outlive the wait", () => {
   it("after the wait the skeleton shows an error card with Try again", () => {
     vi.useFakeTimers();
     render(wrap(<DashboardRouteSkeleton />));
-    expect(screen.queryByTestId("home-stuck-card")).toBeNull();
-    act(() => { vi.advanceTimersByTime(HOME_SKELETON_STUCK_MS + 10); });
-    expect(screen.getByTestId("home-stuck-card")).toBeInTheDocument();
+    // FTU-1128 (12-03): slow is not broken. A quiet line at 10 s, the card with Try again at 30 s.
+    expect(screen.queryByTestId("route-wait-card")).toBeNull();
+    act(() => { vi.advanceTimersByTime(ROUTE_SLOW_MS + 10); });
+    expect(screen.queryByTestId("route-wait-card")).toBeNull();
+    act(() => { vi.advanceTimersByTime(ROUTE_STUCK_MS - ROUTE_SLOW_MS); });
+    expect(screen.getByTestId("route-wait-card")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
-    expect(HOME_SKELETON_STUCK_MS).toBeGreaterThan(4000);
-    expect(HOME_SKELETON_STUCK_MS).toBeLessThanOrEqual(10_000);
+    expect(ROUTE_STUCK_MS).toBeLessThanOrEqual(30_000);
   });
   it("off a rail route the desktop bones draw the rail's place", () => {
     sw.desktop = true;

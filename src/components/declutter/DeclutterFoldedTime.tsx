@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { DateTimeField } from "@/components/DateTimeField";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 
 /** `<input type="datetime-local">` value -> ISO (the device's own time zone). */
@@ -50,7 +52,7 @@ export function FoldedTimePicker({ id, openLabel, title, fieldLabel, confirmLabe
         <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" disabled={pending || !iso} onClick={() => { if (iso) { onConfirm(iso); close(); } }}>
           {confirmLabel}
         </Button>
-        <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" onClick={close}>Cancel</Button>
+        <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" onClick={close}>{t("dho.foldedCancel")}</Button>
       </div>
     </div>
   );

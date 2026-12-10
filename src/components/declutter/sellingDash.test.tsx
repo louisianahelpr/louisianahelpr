@@ -38,7 +38,7 @@
  * @mutate src/components/declutter/DeclutterHomeView.tsx | end={<>{browse?.end}<SectionSettingsButton settings={DECLUTTER_SETTINGS} /></>} | end={<><SectionSettingsButton settings={DECLUTTER_SETTINGS} />{browse?.end}</>}
  * @mutate src/components/declutter/declutterSellingParts.tsx | path: "/declutter/settings" } as const; | path: "/declutter" } as const;
  * @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("taken") && <TakenDownSection items={takenDown} ended={ended} />} |
- * @mutate src/components/declutter/DeclutterMineViews.tsx | (i) => i.status === "withdrawn" \|\| i.status === "sold_elsewhere") | (i) => i.status === "never" \|\| i.status === "sold_elsewhere")
+ * @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)); | .filter((i) => i.status === "sold_elsewhere");
  * @mutate src/components/declutter/declutterUi.tsx |   if (item.current_price_cents === 0 && item.status === "sold") return tr("decl.st.claimedWaiting"); |   void 0;
  * @mutate src/components/declutter/declutterUi.tsx |   if (item.current_price_cents === 0 && item.status === "reserved") return tr("decl.st.claimed"); |   void 0;
  * @mutate src/components/declutter/DeclutterItemView.tsx | title={t("decl.yourListing", { status: sellerStatusLabel(it, tradedFor.get(it.id) ?? null) })} | title={t("decl.yourListing", { status: t(`decl.st.${it.status}` as MsgKey) })}
@@ -90,6 +90,7 @@ vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => screenMode.de
 // Desktop Browse opens its map by default; these tests never need it (no MapKit token read).
 beforeEach(() => { localStorage.setItem("helpr.declutterMapVisible", "0"); screenMode.desktop = true; });
 vi.mock("@/components/profile/YourPageLink", () => ({ YourPageLink: () => null }));
+vi.mock("@/lib/declutter/moves", async (orig) => ({ ...(await orig<object>()), fetchMyMoveOutDate: async () => null })); // FTU-1200: no moving sale here
 vi.mock("@/lib/declutter/bundleRequest", async (orig) => ({ ...(await orig<object>()), fetchBundleRequests: async () => [] }));
 // Declutter trades slice 3: the trade cards' read (none here).
 vi.mock("@/lib/declutter/tradesPrompt", async (orig) => ({ ...(await orig<object>()), fetchTradesPromptDue: async () => false })); // owner 11-08 card
@@ -133,6 +134,8 @@ vi.mock("@/hooks/useFeature", () => ({
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
 // The payout prompt is its own test (sellerPayoutPrompt.test.tsx); it reads prod-only hooks.
 vi.mock("@/components/declutter/SellerPayoutPrompt", () => ({ SellerPayoutPrompt: () => null }));
+// DEC-174: the seller's card fee still owed for a cancelled order (its own proof: src/test/fixQueue1203/q4-18-1208.test.tsx).
+vi.mock("@/lib/declutter/orderFeeDebts", () => ({ fetchOrderFeeDebts: async () => new Map<string, number>() }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: state.profile, isLoading: false }) }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: () => {}, gatedProps: () => ({}) }) }));
@@ -222,6 +225,10 @@ vi.mock("@/lib/declutter/api", () => ({
 import DeclutterPage from "@/pages/declutter/DeclutterPage";
 import { featureSwitchBatchKey } from "@/lib/featureSwitchQuery";
 import { statusHelp } from "./declutterUi";
+import { isListingsRow } from "./myItemsQuery";
+import { listingNextStep } from "./listingStatusLine";
+import { nextStepWords } from "@/lib/nextStepWords";
+import type { DeclutterItem } from "@/lib/declutter/api";
 
 function at(path: string) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -382,8 +389,10 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
       return row.querySelector("[data-listing-status]") as HTMLElement;
     };
     expect(line("Desk").textContent).toBe("Next: finish it to sell it");
-    expect(line("Mirror").textContent).toBe("Next: open it to see why it wasn't approved");
-    for (const t of ["Desk", "Mirror"]) {
+    // Q4-65 FTU-1189: a rejected listing is in Selling history now, where its line says to open it for why.
+    expect(nextStepWords(listingNextStep({ ...ITEM, status: "rejected" } as DeclutterItem))).toBe("Next: open it to see why it wasn't approved");
+    expect(screen.getByText("Not approved. Open it to see why.")).toBeInTheDocument();
+    for (const t of ["Desk"]) {
       expect(line(t).getAttribute("data-next-step"), t).toBe("you");
       expect(line(t).className, t).toMatch(/text-foreground/);
     }
@@ -399,8 +408,9 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
     await screen.findByText("Oak rocking chair");
     await screen.findByText("Mirror");
     const rows = Array.from(container.querySelectorAll("[data-listing-row]"));
-    expect(rows.length).toBe(EVERY_STATUS.length);
-    expect(rows.length).toBeGreaterThan(4);
+    // Q4-65 FTU-1189: the rejected one (Mirror) is in Selling history, not a row.
+    expect(rows.length).toBe(EVERY_STATUS.filter((i) => isListingsRow(i as DeclutterItem)).length);
+    expect(rows.length).toBeGreaterThan(3);
     for (const r of rows) {
       expect(r.querySelectorAll("[data-listing-thumb]")).toHaveLength(1);
       expect(r.querySelectorAll("[data-listing-status]")).toHaveLength(1);
@@ -447,6 +457,12 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
       checkout_by: new Date(Date.now() + 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: 0, total_cents: null }];
     try {
       at("/declutter?tab=selling");
+      // Q4-65 DEC-362: a reserved item is its "To be paid" card only; a search of the seller's own listings still draws it.
+      await screen.findByRole("heading", { name: /^Your listings/ });
+      expect(document.querySelector("[data-listing-price]")).toBeNull();
+      const icon = screen.queryByRole("button", { name: "Search your listings" });
+      if (icon) fireEvent.click(icon);
+      fireEvent.change(screen.getByRole("searchbox", { name: "Search your listings" }), { target: { value: "Oak" } });
       await waitFor(() => expect(document.querySelector("[data-listing-price]")?.textContent).toBe("$36"));
       expect(document.querySelectorAll("[data-listing-row]").length).toBeGreaterThan(0);
     } finally {
@@ -666,9 +682,16 @@ describe("Selling tab: Taken down, with Relist", () => {
     // The statuses a seller's listing can sit in without a sale (sold / completed show as orders under Sold).
     const statuses = ["draft", "pending_review", "live", "paused", "reserved", "rejected", "withdrawn", "sold_elsewhere"] as const;
     state.mine = statuses.map((s, n) => ({ ...ITEM, id: `s${n}`, status: s, title: `Item ${s}` }));
-    at("/declutter?tab=selling");
-    expect(statuses.length).toBeGreaterThan(5);
-    for (const s of statuses) expect(await screen.findByText(`Item ${s}`)).toBeInTheDocument();
+    // Q4-65 DEC-362: a reserved item shows as its waiting card (its cart line), not as a row as well.
+    state.cart = [{ line_id: "l-s4", item_id: "s4", item_title: "Item reserved", my_side: "seller", seller_id: "u1", price_cents: 3600, status: "in_cart",
+      checkout_by: new Date(Date.now() + 3_600_000).toISOString(), order_id: null, order_status: null, handover: null, premium_cents: 0, total_cents: null }];
+    try {
+      at("/declutter?tab=selling");
+      expect(statuses.length).toBeGreaterThan(5);
+      for (const s of statuses) expect((await screen.findAllByText(new RegExp(`^Item ${s}\\b`))).length).toBeGreaterThan(0);
+    } finally {
+      state.cart = [];
+    }
   });
 
   // NIGHT-SELL-Sellinglist-2 (night audit 2026-10-30): "Listed · 7" opened 9 rows. The chip counted only on-sale statuses while
@@ -685,11 +708,15 @@ describe("Selling tab: Taken down, with Relist", () => {
     state.mine = statuses.map((s, n) => ({ ...ITEM, id: `c${n}`, status: s, title: `Row ${s}` }));
     const { container } = at("/declutter?tab=selling");
     const listings = await screen.findByRole("region", { name: "Your listings" });
-    await within(listings).findByText("Row rejected");
+    await within(listings).findByText("Row draft");
     expect(within(listings).queryByText("Row sold")).toBeNull();
+    // Q4-65: a reserved item is its waiting card (DEC-362) and a rejected one is history (FTU-1189), so neither is a row.
+    expect(within(listings).queryByText("Row reserved")).toBeNull();
+    expect(within(listings).queryByText("Row rejected")).toBeNull();
     expect(within(listings).queryByText("Row completed")).toBeNull();
     const rows = listings.querySelectorAll("[data-selling-list] > li").length;
-    expect(rows).toBeGreaterThan(5);
+    expect(rows).toBe(statuses.filter((st) => isListingsRow({ status: st })).length); // draft, pending_review, live, paused
+    expect(rows).toBeGreaterThan(3);
     const chip = container.querySelector('[data-status-box="listings"]') as HTMLElement;
     expect(chip.textContent).toBe(`Listings · ${rows}`);
   });
@@ -752,9 +779,9 @@ describe("Selling tab: Taken down, with Relist", () => {
 
   // A2-5 (audit 2 SE2-1): "Mark sold elsewhere" keeps the listing as 'sold_elsewhere'. It belongs in the seller's
   // history, reads "Sold elsewhere.", has no Relist (it was sold), and is off the live listings.
-  // @mutate src/components/declutter/DeclutterMineViews.tsx | i.status === "withdrawn" \|\| i.status === "sold_elsewhere") | i.status === "withdrawn")
+  // @mutate src/components/declutter/DeclutterMineViews.tsx | .filter((i) => PAST_LISTING.has(i.status)); | .filter((i) => i.status === "withdrawn");
   // @mutate src/components/declutter/DeclutterTakenDown.tsx | {item.status === "withdrawn" && <ReopenListingButton itemId={item.id} quiet />} | {true && <ReopenListingButton itemId={item.id} quiet />}
-  // @mutate src/components/declutter/myItemsQuery.ts | new Set(["withdrawn", "sold_elsewhere"]) | new Set(["withdrawn"])
+  // @mutate src/components/declutter/myItemsQuery.ts | new Set(["withdrawn", "sold_elsewhere", "removed", "rejected"]) | new Set(["withdrawn", "removed", "rejected"])
   it("a listing sold elsewhere is in Selling history, reads Sold elsewhere, has no Relist, and is off Your listings (A2-5)", async () => {
     const SOLD = { ...ITEM, id: "i8", status: "sold_elsewhere", title: "Brass lamp", current_price_cents: 2000 };
     state.mine = [ITEM, SOLD];
@@ -1223,7 +1250,7 @@ describe("Selling's search finds the seller's own listings in place (owner 11-13
       const view = at("/declutter?tab=selling");
       await screen.findByRole("heading", { name: /^Your listings/ });
       const box = field();
-      expect(rows()).toHaveLength(6);
+      expect(rows()).toHaveLength(5); // Q4-65 FTU-1189: the rejected Mirror is in Selling history
       fireEvent.change(box, { target: { value: "rug" } });
       // Still Selling: its heading and rows, never Browse.
       expect(screen.getByRole("heading", { name: /^Your listings/ })).toBeInTheDocument();
@@ -1255,7 +1282,7 @@ describe("Selling's search finds the seller's own listings in place (owner 11-13
     expect(screen.getByText("No listings match \u201czzz\u201d")).toBeInTheDocument();
     expect(rows()).toHaveLength(0);
     fireEvent.click(document.querySelector("[data-selling-search-clear]") as HTMLElement);
-    expect(rows()).toHaveLength(6);
+    expect(rows()).toHaveLength(5); // Q4-65 FTU-1189: the rejected Mirror is in Selling history
     expect(field()).toHaveValue("");
   });
 
@@ -1293,6 +1320,6 @@ describe("Selling's search finds the seller's own listings in place (owner 11-13
     fireEvent.click(screen.getByRole("tab", { name: /^Selling/ }));
     await screen.findByRole("heading", { name: /^Your listings/ });
     expect(field()).toHaveValue("");
-    expect(rows()).toHaveLength(6);
+    expect(rows()).toHaveLength(5); // Q4-65 FTU-1189: the rejected Mirror is in Selling history
   });
 });

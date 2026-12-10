@@ -427,6 +427,9 @@ describe("every fixture literal could be inserted", () => {
     // Fix queue 12-03 Q3-05 (land #5177, 2026-12-07): the same supabase client mock answer (`{ data, count, error: null,
     // status: 200 }`), an HTTP status, not an ops_alert_ledger row.
     { file: "src/test/fixQueue1203/q3-05.test.tsx", keys: ["data", "count", "error", "status"] },
+    // Fix queue 12-03 Q3-41 (land #5223, 2026-12-09): the same supabase client mock answer (`{ data: [], count: 0,
+    // error: null, status: 200 }`), an HTTP status, not an ops_alert_ledger row.
+    { file: "src/test/fixQueue1203/q3-41.test.tsx", keys: ["data", "count", "error", "status"] },
     // Fix queue 12-03 Q4-23 DEC-097: a buyer's bundle request as the client reads it (`{ status: "answered", items: [{
     // ..., line_status, checkout_by }] }`); 'answered' is the declutter_bundle_requests status, and the cart line's own
     // status is `line_status`. Not a declutter_cart_items row, though `checkout_by` is distinctive there.

@@ -27,6 +27,7 @@ import { formatPrice, formatShortDate } from "@/lib/format";
 import type { usePostJobForm } from "./usePostJobForm";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
 import { useDraftCheckout } from "./useDraftCheckoutState";
+import { useQueuedEntryTap, type EntryTapHandlers } from "./useQueuedEntryTap";
 
 /**
  * The entry column while its data rows settle: one collapsed-card shell per
@@ -105,9 +106,9 @@ function EntryChoiceSkeleton({ draftCard, links, grid }: { draftCard: boolean; l
           </div>
         </div>
       )}
-      {/* The real grid, inert until the column lands: same tiles, same place, no jump. */}
-      {/* React 18's types have no `inert` prop: the attribute is set on the element. */}
-      <div ref={(el) => el?.setAttribute("inert", "")} aria-hidden>{grid}</div>
+      {/* The real grid, same tiles, same place, no jump. JOB-061: no longer inert. A tap while the column waits is
+          kept and runs when it lands (useQueuedEntryTap); the search box takes typing. */}
+      <div data-entry-waiting-grid="">{grid}</div>
       <div className="flex flex-col">
         {Array.from({ length: links }).map((_, i) => (
           <div key={i} data-entry-bone="" className="flex min-h-[44px] items-center" aria-hidden>
@@ -166,6 +167,8 @@ export function EntryChoice({ form }: EntryChoiceProps) {
   const allTemplates = [...inSeason, ...sampleJobs];
   const quickTemplates = allTemplates.slice(0, 4);
   const [showAllTemplates, setShowAllTemplates] = useState(false);
+  // JOB-061: the category search text, kept from the waiting grid to the ready one.
+  const [gridQuery, setGridQuery] = useState("");
   const visibleTemplates = showAllTemplates ? allTemplates : quickTemplates;
 
   // Last 3 jobs this poster has created — shown as "Repost" tiles so a
@@ -268,24 +271,34 @@ export function EntryChoice({ form }: EntryChoiceProps) {
     notice?.scrollIntoView?.({ behavior: "smooth", block: "center" });
     notice?.focus({ preventScroll: true });
   };
+  const liveTap: EntryTapHandlers = {
+    setCategory: form.setCategory,
+    setTitle: form.setTitle,
+    setGroup: (g) => {
+      if (atOpenJobLimit) return showLimitNotice();
+      if (!g) return;
+      form.startFresh({ keepCategory: false });
+      form.setFormPage(1);
+      form.setCategoryGroup(g);
+    },
+    onPicked: () => {
+      if (atOpenJobLimit) return showLimitNotice();
+      form.startFresh({ keepCategory: true });
+      form.setFormPage(2);
+    },
+  };
+  const firstTap = useQueuedEntryTap(entryReady, liveTap);
+  const tapHandlers = entryReady ? liveTap : firstTap.waiting;
   const groupGrid = (
     <JobCategoryGroups
-      category={form.category}
-      setCategory={form.setCategory}
-      setTitle={form.setTitle}
+      category={entryReady ? form.category : firstTap.pressedCategory ?? form.category}
+      setCategory={tapHandlers.setCategory}
+      setTitle={tapHandlers.setTitle}
       group={null}
-      setGroup={(g) => {
-        if (atOpenJobLimit) return showLimitNotice();
-        if (!g) return;
-        form.startFresh({ keepCategory: false });
-        form.setFormPage(1);
-        form.setCategoryGroup(g);
-      }}
-      onPicked={() => {
-        if (atOpenJobLimit) return showLimitNotice();
-        form.startFresh({ keepCategory: true });
-        form.setFormPage(2);
-      }}
+      setGroup={tapHandlers.setGroup}
+      onPicked={tapHandlers.onPicked}
+      query={gridQuery}
+      setQuery={setGridQuery}
     />
   );
   if (!entryReady) {

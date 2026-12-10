@@ -486,6 +486,17 @@ describe("review-turnaround promises come from reviewSla", () => {
       "src/lib/i18n/enDeclSell.ts":
         "the Helpr delivery missed-pickup window, 'within 2 hours of the pickup time', delivered by public.helpr_task_sweep " +
         "(accepted AND pickup_slot_start + interval '2 hours' <= now() records the delivery strike); not an admin review turnaround",
+      // The payout-schedule lines (Money > How you get paid): they match SURFACE only for "after the job is approved".
+      // Their 'within 2 business days' is NOT a review turnaround: it is the standard bank leg after Stripe pays the
+      // balance out (STANDARD_PAYOUT_WINDOW in src/lib/payoutTiming.ts), delivered by the connected account's Stripe
+      // payout schedule.
+      "src/lib/i18n/enMoneyPages.ts":
+        "mny.ps.pt3 and mny.ps.autoRun: the standard bank payout window, 'within 2 business days' (STANDARD_PAYOUT_WINDOW, " +
+        "src/lib/payoutTiming.ts), delivered by Stripe's payout schedule; not an admin review turnaround",
+      "src/components/payouts/payoutSourcesLine.ts":
+        "mny.ps.pt3's English fallback: the same standard bank payout window as enMoneyPages.ts; not an admin review turnaround",
+      "src/components/PayoutSetupForm.tsx":
+        "mny.ps.autoRun's English fallback: the same standard bank payout window as enMoneyPages.ts; not an admin review turnaround",
       // src/pages/info/helpCenter/helpCenterContent.ts was the fourth entry. Its
       // "reviews all reports within 24 hours" is GONE, not renumbered, so the
       // file correctly dropped out of `hits` and the `stale` assertion below

@@ -45,7 +45,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
-import { todayLocalISO } from "@/lib/dateUtils";
 
 const POSTER = "11111111-1111-1111-1111-111111111111";
 const HELPR = "22222222-2222-2222-2222-222222222222";
@@ -195,9 +194,9 @@ describe("Q3-33 poster", () => {
 
 describe("Q3-33 hired Helpr", () => {
   it("FTU-1737 FTU-0514: before I'm on my way, Message sits beside the step (no Open in Jobs); More options has Directions and Running late", async () => {
-    // Running late reads the device's own today (canSayLate: todayLocalISO, as ConfirmedSection does), so these two
-    // Helpr cases date the job on the device's day; 23:59 Central that day is still ahead in any zone at or east of it.
-    renderPage("helpr", { status: "accepted", helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: todayLocalISO() });
+    // Running late reads the job's day in Louisiana (canSayLate: isJobDayInLouisiana, as ConfirmedSection does), so
+    // these two Helpr cases date the job on today's Central day; 23:59 Central that day is still ahead.
+    renderPage("helpr", { status: "accepted", helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: jobLocalDateISO() });
     await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
     const { row, menu } = rowAndMenu();
     expect([...row, ...menu]).not.toContain("Open in Jobs");
@@ -208,7 +207,7 @@ describe("Q3-33 hired Helpr", () => {
   });
 
   it("FTU-0514: once on the way, More options has Report a problem (the dispute dialog) and Directions", async () => {
-    renderPage("helpr", { status: "accepted", helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: todayLocalISO() });
+    renderPage("helpr", { status: "accepted", helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: jobLocalDateISO() });
     await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
     const { menu } = rowAndMenu();
     expect(menu).toEqual(expect.arrayContaining(["Directions", "Running late", "Report a problem"]));

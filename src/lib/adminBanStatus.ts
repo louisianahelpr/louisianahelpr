@@ -26,7 +26,7 @@ export async function setProfileBanStatus(opts: {
   banStatus: AdminBanStatus;
   suspendedUntil?: string | null;
   rejectedMessage: string;
-}): Promise<{ appliedBanStatus: string | null; appliedSuspendedUntil: string | null }> {
+}): Promise<{ appliedBanStatus: string | null; appliedSuspendedUntil: string | null; liftedReview: boolean }> {
   const body: Record<string, unknown> = {
     action: "set_ban_status",
     userId: opts.userId,
@@ -46,10 +46,13 @@ export async function setProfileBanStatus(opts: {
   }
   // Q1413: a lift can keep a standing earned during a ban review; callers
   // name what was applied rather than assume their own choice.
-  const d = data as { appliedBanStatus?: unknown; appliedSuspendedUntil?: unknown };
+  const d = data as { appliedBanStatus?: unknown; appliedSuspendedUntil?: unknown; liftedReview?: unknown };
   return {
     appliedBanStatus: typeof d.appliedBanStatus === "string" ? d.appliedBanStatus : null,
     appliedSuspendedUntil: typeof d.appliedSuspendedUntil === "string" ? d.appliedSuspendedUntil : null,
+    // FTU-1648: the server closed a ban settlement review and wrote the
+    // member's bell row itself; the caller must not write a second one.
+    liftedReview: d.liftedReview === true,
   };
 }
 

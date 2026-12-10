@@ -13,7 +13,7 @@
  *
  * @mutate supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql | WHERE t.job_id = p_job_id AND t.status IN ('working', 'done')) | WHERE false)
  * @mutate supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql | OR j.status::text = 'revision_requested')) | OR j.status::text IN ('revision_requested', 'in_progress')))
- * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |     IF public.job_work_started(v_job.id) THEN\n      INSERT INTO public.notifications |     IF false THEN\n      INSERT INTO public.notifications
+ * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |     IF public.job_work_started(v_job.id) THEN\n      INSERT INTO public.notifications |     IF false THEN\n      INSERT INTO public.notifications
  * @mutate supabase/migrations/20261108200000_poster_cancel_refused_once_work_started.sql | CASE WHEN v_helper_cut > 0 THEN 'payment' ELSE 'job_updates' END,\n      '/jobs?job=' | CASE WHEN v_helper_cut > 0 THEN 'payment' ELSE 'warning' END,\n      '/jobs?job='
  * @mutate src/lib/lifecycleErrorCopy.ts |     work_started:\n | 
  * @mutate supabase/functions/_shared/notification-templates.ts |         type: "work_status",\n        link: jobPage(f),\n      };\n    },\n  },\n  arrival_confirmed | type: "warning",\n        link: jobPage(f),\n      };\n    },\n  },\n  arrival_confirmed
@@ -54,7 +54,7 @@ describe("a poster cannot cancel a job the Helpr started (Jobs audit 11-08 #1)",
   });
   it("a block never settles a worked-on job: the admins decide", () => {
     const b = flat(body("block_user_and_settle"));
-    expect(defs.get("block_user_and_settle")?.file).toMatch(/^20261206163412_/); // JOB-406 restated it (waiver insert)
+    expect(defs.get("block_user_and_settle")?.file).toMatch(/^20261209162206_/); // JOB-413 (Q4-70) restated it after JOB-406
     const held = b.indexOf("IF public.job_work_started(v_job.id) THEN");
     expect(held).toBeGreaterThan(0);
     expect(held).toBeLessThan(b.indexOf("UPDATE public.jobs SET status = 'cancelled'"));

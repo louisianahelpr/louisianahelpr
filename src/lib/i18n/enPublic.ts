@@ -46,10 +46,10 @@ export const enPublic = {
 
   "safety.title": "Safety",
   "safety.idChecked": "Every member who hires or does jobs is ID checked: a photo ID, once per account, before they first send an offer or get hired.",
-  "safety.moneyHeld": "Your money is held safely until you approve the work.",
+  "safety.moneyHeld": "When you pay, Stripe, our payment company, holds your money until you approve the work. Then it goes to your Helpr.",
   // Owner 12-7 (exec review H2): what Helpr does not cover, next to the ID-check and money-held lines.
   "safety.notCovered": "We don't run background checks or insure jobs. In an emergency, call 911 first.",
-  "safety.report": "You can report a problem from any job.",
+  "safety.report": "Something wrong on a job? While it’s going on, tap Report a problem. Once it’s marked done, tap Something’s not right before you approve.",
   // Design audit areas 11-18 #9: the Declutter side of the same promises.
   "safety.declutter": "On Declutter you pay in the app. After pickup you have 24 hours to ask the seller for a refund, and you can report a problem until the sale is final.",
 
@@ -84,7 +84,7 @@ export const enPublic = {
   "pub.job.seeOpen": "See open jobs",
   "pub.job.postedOrWorking": "Posted it or working it? Log in",
   "pub.job.unavailable": "This job isn’t available",
-  "pub.job.unavailableBody": "It may have been filled, expired, or removed. New jobs are posted across Louisiana every day.",
+  "pub.job.unavailableBody": "It may have been filled, expired, or removed. See what’s open now.",
   "pub.fact.Category": "Category",
   "pub.fact.Town": "Town",
   "pub.fact.Parish": "Parish",
@@ -126,7 +126,7 @@ export const enPublic = {
   "pub.browse.groupTitle": "No {group} jobs near you yet.",
   // Polish 12-2: guest /browse's no-jobs, offline and map words (DashboardGuest.tsx).
   "pub.guest.emptyTitle": "Nothing today, neighbor.",
-  "pub.guest.emptyBody": "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.",
+  "pub.guest.emptyBody": "Jobs show up here as soon as neighbors post them.",
   "pub.guest.offlineTitle": "You’re offline.",
   "pub.guest.offlineBody": "Open jobs will load here as soon as you’re back online.",
   "pub.guest.notifyCta": "Notify me when work lands",
@@ -331,7 +331,7 @@ export const enPublic = {
   "sys.status.nothingIn": "Nothing in {label} right now",
   "sys.status.seeAll": "See all",
   "sys.scrollTop": "Scroll to top",
-  "sys.sect.couldntLoad": "Couldn't load {label}.",
+  "sys.sect.couldntLoad": "Couldn’t load {label}.",
   // FTU-1130 / FTU-1610 review: the member-facing section names that fill {label} above.
   "sys.sect.yourPosts": "your posts",
   "sys.sect.yourJobs": "your jobs",
@@ -389,6 +389,17 @@ export const enPublic = {
   "footer.whatWeDo": "Hire local help, find work, or buy and sell used things.",
   "footer.whatWeDoShops": "Hire local help, find work, buy and sell used things, or shop local stores.",
   "footer.hireLocal": "Hire local help",
+  // V-159 (fix queue 1203 Q4-50): /holidays/hire-a-helpr's trust row under its buttons (only lines that are true:
+  // the ID line shows only while the identity_check switch is on, as on the landing).
+  "pub.hol.trustId": "Photo ID checked before anyone hires or heads out",
+  "pub.hol.trustPick": "You pick who helps",
+  "pub.hol.trustPaid": "Your payment is held until you approve the work",
+  "pub.hol.trustSafety": "How we keep it safe",
+  // V-637 / FTU-0925 (audit 12-03): the Safety page's opening line, and where the report rules live.
+  "safety.intro": "How we help keep you safe when you hire someone or buy and sell locally.",
+  "safety.reportHelpLink": "How reporting works",
+  // JOB-012 (fix queue 1203): the guest save button.
+  "pub.job.saveGuest": "Save this job. You’ll sign up to keep it.",
 } as const;
 
 addEnglish(enPublic);

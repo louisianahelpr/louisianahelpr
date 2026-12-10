@@ -37,7 +37,7 @@ import { removeMessageAttachment } from "@/lib/storageCleanup";
 import { report } from "@/lib/errorLogger";
 import { useMessagesTwoPane } from "./useTwoPane";
 import { MessagesTwoPane } from "./MessagesTwoPane";
-import { useMessagesPageSetup } from "./useMessagesPageSetup";
+import { setOpenChat, useMessagesPageSetup } from "./useMessagesPageSetup";
 
 const Messages = () => {
   useMessagesPageSetup(); // tab title + Q2705 B: removes index.html's #lh-messages-shell once painted
@@ -218,11 +218,11 @@ const Messages = () => {
     otherUserId: activeConvo?.otherUserId || "",
   });
 
-  // Keep the realtime-handler mirror of `activeConvo` current. The
-  // subscription effect closes over `activeConvoRef`, not `activeConvo`,
-  // so it stays mounted for the page's lifetime instead of churning.
+  // Keep the realtime-handler mirror of `activeConvo` current. The subscription effect closes over `activeConvoRef`,
+  // not `activeConvo`, so it stays mounted for the page's lifetime instead of churning.
   useEffect(() => {
     activeConvoRef.current = activeConvo;
+    return setOpenChat(activeConvo); // JOB-607: the open chat's own messages never chime (arrivalGate.ts)
   }, [activeConvo]);
 
   // Seed from cache for instant render. No explicit fetch here any more —
@@ -393,7 +393,7 @@ const Messages = () => {
       .from("messages")
       .update({ content: trimmed })
       .eq("id", messageId)
-      .select("id, edited_at");
+      .select("id, edited_at, flagged_hidden");
     if (error || !data || data.length === 0) {
       hapticError();
       toast.error(t("msg.editFailed"));
@@ -401,7 +401,7 @@ const Messages = () => {
     }
     const editedAt = data[0].edited_at ?? new Date().toISOString();
     const updated = messages.map((m) =>
-      m.id === messageId ? { ...m, content: trimmed, edited_at: editedAt } : m,
+      m.id === messageId ? { ...m, content: trimmed, edited_at: editedAt, flagged_hidden: data[0].flagged_hidden ?? m.flagged_hidden } : m,
     );
     setMessages(updated);
     // Mirror deleteMessage: only the thread's latest real message drives
@@ -435,7 +435,7 @@ const Messages = () => {
       sectionTabs={inbox.strip}
       sectionEmpty={inbox.sectionEmpty}
       mainEmptyBody={inbox.mainEmptyBody} browseDeclutter={inbox.browseDeclutter} orderTalks={inbox.orderTalks} inboxLead={inbox.inboxLead}
-      archivedView={inbox.archivedView} onArchivedViewChange={(on) => inbox.setSection(on ? "archived" : "all")} onDeleteForMe={requestDeleteForMe}
+      archivedView={inbox.archivedView} onArchivedViewChange={(on) => inbox.setSection(on ? "archived" : "all")} onDeleteForMe={requestDeleteForMe} rowMute={{ snooze: handleSnoozeMute, unmute: handleUnmute }}
       loading={loading}
       loadError={loadError}
       retryInbox={retryInbox}

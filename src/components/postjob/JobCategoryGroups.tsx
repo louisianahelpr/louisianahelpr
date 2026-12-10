@@ -64,6 +64,9 @@ interface Props {
   setTitle?: (v: string) => void;
   /** FTU-0294: the title so far; a picked search match fills it only while it is empty. Absent reads as empty. */
   title?: string;
+  /** JOB-061: the search text, when the screen keeps it across the waiting grid and the ready one. */
+  query?: string;
+  setQuery?: (q: string) => void;
 }
 
 /** FTU-0294: what was typed in the search box as a job title: first letter capital, cut on a word end at TITLE_MAX. */
@@ -92,8 +95,10 @@ export function titleFromSearch(query: string): string {
  * (`categoryFromTitle`) and SEARCH_HINTS ("wash my driveway" offers Pressure washing and Concrete & masonry); a match is a tile, and its
  * tap goes on too. Nothing is picked without a tap.
  */
-export function JobCategoryGroups({ category, setCategory, group, setGroup, onPicked, setTitle, title }: Props) {
-  const [query, setQuery] = useState("");
+export function JobCategoryGroups({ category, setCategory, group, setGroup, onPicked, setTitle, title, query: keptQuery, setQuery: keepQuery }: Props) {
+  const [ownQuery, setOwnQuery] = useState("");
+  const query = keptQuery ?? ownQuery;
+  const setQuery = keepQuery ?? setOwnQuery;
   // Post a job in Spanish (A3-3): the grid's words follow the member's language.
   const { t } = useLanguage();
 

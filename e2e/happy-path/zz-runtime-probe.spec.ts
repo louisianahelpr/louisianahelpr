@@ -705,7 +705,7 @@ test("an offline lazy-route navigation shows chunk/offline copy", async ({
   // The OfflineBanner DOES appear (good). But the route card underneath still
   // blames the page — "We couldn’t load this page. We've logged it." — for what is
   // just a missing network, and in production `report()` really does fire.
-  expect(body).toContain("You're offline");
+  expect(body).toContain("You’re offline");
   expect(body, "offline must not be reported to the user as a page defect")
     .not.toContain("We couldn’t load this page.");
 });
@@ -728,7 +728,7 @@ test("2c · section-level crash is contained by SectionBoundary", async ({
 
   // FTU-1611 (12-03): a Profile tab's boundary is the whole screen (SectionBoundary `alone`), so it names the tab by
   // its title and never claims "the rest of the page is still fine": nothing else is there.
-  const inline = page.getByText("Couldn't load Legal and policies.", { exact: false });
+  const inline = page.getByText("Couldn’t load Legal and policies.", { exact: false });
   await expect(inline).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Try again to load it.", { exact: false })).toBeVisible();
   await expect(page.getByText("The rest of the page", { exact: false })).toHaveCount(0);
@@ -754,7 +754,7 @@ test("2d · offline: OfflineBanner appears and the app degrades honestly", async
   // before it loads would only prove the chunk can't be fetched.
   await page.goto("/home", { waitUntil: "load" });
   await page.waitForTimeout(1500);
-  await expect(page.getByText("You're offline", { exact: false })).toHaveCount(0);
+  await expect(page.getByText("You’re offline", { exact: false })).toHaveCount(0);
 
   // The app confirms "offline" with a probe to the auth health endpoint (src/lib/connectivity.ts); the mocked
   // backend's catch-all route would answer it even offline, so the probe fails here the way a real one does.
@@ -763,10 +763,11 @@ test("2d · offline: OfflineBanner appears and the app degrades honestly", async
   await context.setOffline(true);
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
 
-  const banner = page.getByRole("status").filter({ hasText: "You're offline" });
+  // FTU-1129 / FTU-0181 (Q4-51): the banner says sends won't go through; Q4-28 gave the app's words curly apostrophes.
+  const banner = page.getByRole("status").filter({ hasText: "You’re offline" });
   await expect(banner).toBeVisible({ timeout: 10_000 });
   await expect(
-    page.getByText("You're offline. Reconnect to load anything new."),
+    page.getByText("You’re offline. Anything you send or post won’t go through until you reconnect."),
   ).toBeVisible();
   await shot(page, "2d-offline-banner");
 
@@ -780,7 +781,7 @@ test("2d · offline: OfflineBanner appears and the app degrades honestly", async
   await page.unroute(HEALTH);
   await context.setOffline(false);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
-  await expect(page.getByText("You're offline. Reconnect to load anything new.")).toHaveCount(0, {
+  await expect(page.getByText("You’re offline. Anything you send or post won’t go through until you reconnect.")).toHaveCount(0, {
     timeout: 10_000,
   });
 });

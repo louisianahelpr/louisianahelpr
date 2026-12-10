@@ -216,7 +216,7 @@ function HomeDashboardScreen() {
   // Get started, jobs and items near them) in place of "You're all caught up" and an empty "Coming up". Same "new" rule
   // as the first-job checklist below. (Its welcome card went on 2026-11-24, owner.)
   const welcome = !!firstJob?.isNew && !summary.usesDeclutter && !summary.declutterPending && !next && !summary.todosLoading && !summary.waiting;
-  const sellOpen = visible.filter(isLive).some((v) => v.key === "declutter");
+  const sellOpen = visible.filter(isLive).some((v) => v.key === "declutter"), jobsOpen = visible.some((v) => v.key === "jobs"); // FTU-0104: hidden Jobs leaves Home
   // FTU-0092: once the reads behind `welcome` have answered, remember which Home this was for the route skeleton.
   const welcomeSettled = firstJob !== null && !summary.todosLoading && !summary.declutterPending;
   useEffect(() => {
@@ -226,7 +226,7 @@ function HomeDashboardScreen() {
   const hasTown = profileHasTown(profile);
   // Get started (owner 11-14): starts on the new-member block and stays, while steps are left, once the member acts.
   const guide = (fresh: boolean) => (
-    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} photoSrc={profile?.avatar_url ?? null} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} tour shop noTown={!!profile && !hasTown} />
+    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} jobsOpen={jobsOpen} hasPhoto={!!profile?.avatar_url} photoSrc={profile?.avatar_url ?? null} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} tour shop emailsOff={!!profile && profile.marketing_consent !== true} noTown={!!profile && !hasTown} />
   );
   const rest = Math.max(0, todoCount - Math.max(1, listed.length));
   // Owner 2026-11-17 (item 4): a quiet day (nothing needs you, nothing booked) showed "Near you" under Coming up, its
@@ -308,7 +308,7 @@ function HomeDashboardScreen() {
                 to-do carries a real amount. "See all" is the ONE control for the full list. */}
             {/* Owner 11-14: a new member's Home leads with the Get started guide (its rows are the starting actions)
                 and the real jobs and items near them (NewMemberHome), not an empty "Nothing booked yet". */}
-            {welcome ? <NewMemberHome userId={user?.id} sell={sellOpen} guide={guide(true)} /> : (
+            {welcome ? <NewMemberHome userId={user?.id} sell={sellOpen} jobsOpen={jobsOpen} guide={guide(true)} /> : (
             // F083 (owner UI audit 11-09): the card is named "Needs you" here as everywhere else (it was "Next up").
             <section ref={nextUpRef} data-testid="next-up" aria-label={t(NEEDS_YOU_KEY)} className="liquid-glass p-card flex flex-col gap-1.5" style={summary.todosLoading && nextUpReserve ? { minHeight: nextUpReserve } : undefined}>
               <div className="flex items-center justify-between gap-3">
@@ -464,7 +464,7 @@ function HomeDashboardScreen() {
                 <div className="px-4 py-4 flex flex-col gap-3">
                   <p data-testid="coming-up-empty" className="text-ds-14 text-muted-foreground">{summary.hasBookedJob || summary.upcomingInNeedsYou > 0 ? t("home.nothingElse") : t("home.nothingYet")}</p>
                   {/* Its own chunk (homeFirstExtras); a 44px placeholder holds its row until it lands, so nothing moves. */}
-                  {extras ? <extras.ComingUpCta sell={sellOpen} /> : <div aria-hidden data-coming-up-cta-hold="" className="h-11" />}
+                  {extras ? <extras.ComingUpCta sell={sellOpen} jobs={jobsOpen} /> : <div aria-hidden data-coming-up-cta-hold="" className="h-11" />}
                 </div>
               ) : (
                 summary.upcoming.map((c, i) => {
@@ -513,12 +513,12 @@ function HomeDashboardScreen() {
                 late arrival moves nothing above them. Gated on the page settling ONLY (it fires within 4 s): the parent's
                 1440 shot showed nothing here while the near-you counts (same settle) had drawn. */}
             {pageSettled && <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} skipJobId={summary.waiting?.jobId ?? null} /></Suspense>}
-            {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} appliedJobIds={summary.appliedJobIds} />}
+            {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} jobsOpen={jobsOpen} appliedJobIds={summary.appliedJobIds} />}
 
             {/* Design audit A D2 (owner approved 11-08): "Needs you" comes first, the first-week checklist after it as one
                 progress line. Board 189: before a member's first job, the first-job checklist and jobs near them.
                 A3-82: not for a member who came to sell or buy on Declutter. */}
-            {firstJob?.isNew && !summary.usesDeclutter && !summary.declutterPending && <FirstJobHome profile={profile} alertsOff={firstJob.alertsOff} withGuide={welcome} />}
+            {jobsOpen && firstJob?.isNew && !summary.usesDeclutter && !summary.declutterPending && <FirstJobHome profile={profile} alertsOff={firstJob.alertsOff} withGuide={welcome} />}
             </>}
           </div>
 

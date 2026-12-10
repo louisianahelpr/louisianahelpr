@@ -47,7 +47,9 @@ describe("a poster who cancelled while the bank debit was pending keeps the stri
     // @two-way src/test/failedBankPaymentKeepsCancelStrike.test.ts:expect(found).toEqual(ALLOWED)
     // rpc_poster_report_member_no_show (JOBS-3, 20261101031804): like report_helper_no_show, it only stamps reported_by on
     // the no-show strike the ladder just wrote for that member on that job; it removes or lowers no strike.
-    const ALLOWED = ["admin_reverse_violation", "purge_user_data", "report_helper_no_show", "rpc_poster_report_member_no_show"];
+    // sweep_expired_auto_bans (FTU-1633, 20261209120100): only stamps review_due_at, once, on an open
+    // 'pending_ban_review' case (the original end of its restriction); it removes or rewrites no strike.
+    const ALLOWED = ["admin_reverse_violation", "purge_user_data", "report_helper_no_show", "rpc_poster_report_member_no_show", "sweep_expired_auto_bans"];
     const found = [...defs.keys()].filter((n) => REMOVES_STRIKE.test(body(n))).sort();
     expect(defs.size).toBeGreaterThan(500);
     expect(found).toEqual(ALLOWED);

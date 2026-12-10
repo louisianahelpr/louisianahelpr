@@ -100,15 +100,15 @@ describe("Q4-39: gift guides", () => {
     expect(read("src/pages/info/GiftGuides.tsx")).toContain('{(guide || deals?.kind === "deals" || sidePage === "finder") && <LazySaveForSomeone />}');
   });
 
-  it("FTU-1016: the Swipe done grid mounts the Save for someone picker (its own chunk), so its hearts open the same sheet", () => {
+  it("FTU-1016: the Swipe done grid has no heart that could write to My Wish List (Q4-50 review FTU-1501: Saved for + Remove)", () => {
+    // The grid's hearts used to save a planner gift to My Wish List until the picker loaded. FTU-1501 took the heart off
+    // the grid (each card says who it is saved for, with Remove), so no tap there reaches My Wish List at all.
     const sw = read("src/pages/info/giftGuides/fun/SwipeGifts.tsx");
-    const grid = sw.indexOf("data-swipe-saved-grid");
-    expect(grid).toBeGreaterThan(0);
-    expect(sw.slice(grid - 200, grid)).toContain("<SwipeSaveFor />");
-    expect(sw).toContain('import { SwipeSaveFor } from "./SwipeSaveFor";');
-    const lazy = read("src/pages/info/giftGuides/fun/SwipeSaveFor.tsx");
-    expect(lazy).toContain('const loadSaveFor = () => loadModule(() => import("../SaveForSomeone"));');
-    for (const f of [sw, lazy]) expect(f).not.toMatch(/^import [^;]*from "\.\.\/SaveForSomeone"/m);
+    expect(sw).toContain("? <SwipeSavedGrid saved={saved} forName={forName} santa={santa}");
+    const grid = read("src/pages/info/giftGuides/fun/SwipeSavedGrid.tsx");
+    expect(grid).toContain('data-swipe-saved-grid=""');
+    expect(grid).not.toMatch(/Heart|PickRow|togglePick|addToWishList|heartTap/);
+    for (const f of [sw, grid]) expect(f).not.toMatch(/^import [^;]*from "\.\.\/SaveForSomeone"/m);
   });
 });
 

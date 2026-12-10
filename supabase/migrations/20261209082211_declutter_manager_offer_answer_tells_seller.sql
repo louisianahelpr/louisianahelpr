@@ -260,12 +260,12 @@ BEGIN
         WHERE e.offer_id = v_target AND e.action = 'accept' ORDER BY e.created_at DESC LIMIT 1),
       v_offer.amount_cents));
     IF (v_result #>> '{}') = 'accepted' THEN
-      PERFORM public.declutter_notify(p_seller, 'new_offers', 'Offer accepted for you',
+      PERFORM public.declutter_notify(p_seller, 'declutter_offers', 'Offer accepted for you',
         format('%s accepted %s %s offer on "%s". The buyer has 24 hours to pay.',
                public.declutter_manager_first_name(v_mgr), COALESCE(v_buyer || '''s', 'the buyer''s'), v_price, v_offer.title),
         '/declutter?tab=selling', v_mgr);
     ELSE
-      PERFORM public.declutter_notify(p_seller, 'new_offers', 'Offer declined for you',
+      PERFORM public.declutter_notify(p_seller, 'declutter_offers', 'Offer declined for you',
         format('%s said no to %s %s offer on "%s".%s',
                public.declutter_manager_first_name(v_mgr), COALESCE(v_buyer || '''s', 'the buyer''s'), v_price, v_offer.title,
                CASE WHEN v_offer.status = 'live' THEN ' Your listing is still up.' ELSE '' END),

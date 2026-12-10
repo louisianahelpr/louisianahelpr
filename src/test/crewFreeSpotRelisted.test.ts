@@ -93,10 +93,27 @@ const TAKES_APPLICANTS: Record<string, string> = {
   get_jobs_for_my_applications: "OR (j.status = 'accepted' AND j.is_group_job IS TRUE AND public.crew_spots_open(j.id) > 0)",
 };
 
+/**
+ * Places that apply the browse clock but decided a booked crew's free spot is NOT theirs, with why. Two-way: each must
+ * still apply the clock (else it is stale here) and must still refuse a job that is not 'open'.
+ */
+const NOT_FOR_BOOKED_CREWS: Record<string, string> = {
+  // Job visits (20261209235000, decided 12-09): a visit is asked and kept only while the job is 'open' (answer_job_visit,
+  // the messaging gates and the street read all require it, and close_job_visits_on_job_change closes every visit when
+  // the job leaves 'open'), so a booked crew, whose day and team are set, takes no visits; its free spot is still
+  // relisted for applicants by the surfaces above.
+  request_job_visit: "IF v_job.customer_id IS NULL OR v_job.status::text <> 'open'",
+};
+
 describe("Q1409: a booked crew's free spot is re-listed until its start", () => {
+  it.each(Object.entries(NOT_FOR_BOOKED_CREWS))("%s applies the browse clock and still refuses a job that is not open", (fn, rule) => {
+    expect(body(fn)).toMatch(/\bearly_access_cutoff\s*\(\)/);
+    expect(body(fn).replace(/\s+/g, " ")).toContain(rule.replace(/\s+/g, " "));
+  });
+
   it("every discovery surface and the insert gate is in the inventory (exact, two-way)", () => {
     const clock = [...EFFECTIVE.keys()]
-      .filter((n) => n !== "early_access_cutoff" && /\bearly_access_cutoff\s*\(\)/.test(body(n)))
+      .filter((n) => n !== "early_access_cutoff" && !(n in NOT_FOR_BOOKED_CREWS) && /\bearly_access_cutoff\s*\(\)/.test(body(n)))
       .sort();
     expect(clock.length, "the inventory read nothing: the parser is broken").toBeGreaterThan(3);
     expect(clock, "a new place applies the browse clock: decide whether it lists a booked crew's free spot").toEqual(

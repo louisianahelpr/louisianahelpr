@@ -52,8 +52,17 @@ export type SyncState = "device" | "account" | "error";
  * is known.
  */
 export function useAccountSync(userId: string | null, authReady: boolean): SyncState {
+  return useAccountSyncRetry(userId, authReady).state;
+}
+
+/**
+ * useAccountSync with a Try again (FTU-1021, fix queue 1203 Q4-50): after a failed load or save, `retry` loads the
+ * account copy again, merges it with this device's and uploads the result, the way My Wish List's retry works.
+ */
+export function useAccountSyncRetry(userId: string | null, authReady: boolean): { state: SyncState; retry: () => void } {
   const plan = usePlan();
   const [state, setState] = useState<SyncState>("device");
+  const [attempt, setAttempt] = useState(0);
   const ready = useRef<string | null>(null);
   useEffect(() => {
     setPlanViewer(authReady ? userId : undefined);
@@ -93,7 +102,7 @@ export function useAccountSync(userId: string | null, authReady: boolean): SyncS
     return () => {
       live = false;
     };
-  }, [userId, authReady]);
+  }, [userId, authReady, attempt]);
   useEffect(() => {
     if (!userId || ready.current !== userId) return;
     const t = window.setTimeout(() => {
@@ -107,5 +116,5 @@ export function useAccountSync(userId: string | null, authReady: boolean): SyncS
     }, 800);
     return () => window.clearTimeout(t);
   }, [plan, userId]);
-  return state;
+  return { state, retry: () => setAttempt((n) => n + 1) };
 }

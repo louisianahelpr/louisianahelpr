@@ -9,6 +9,8 @@ import { SellForMeBlanks, SellForMePriceSuggestion } from "@/components/postjob/
 import { isSellForMeJob } from "@/lib/declutter/sellForMe";
 import { DirectOfferBanner } from "./DirectOfferBanner";
 import { OpenJobLimitNotice } from "./OpenJobLimitNotice";
+import { ResumePhotosCard } from "./ResumePhotosCard";
+import { zipBlocks } from "./zipCheck";
 // formatPriceExact, not formatPrice: this button quotes the CHARGE. See the
 // note at the render site — `formatPrice` rounds to whole dollars, which
 // silently understated every total whose fee carried cents.
@@ -32,6 +34,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPostJob";
 import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
 import { postPromiseInLang } from "@/lib/postPromiseInLang";
+import { todayYmd } from "@/lib/jobDate";
 import type { MsgKey } from "@/lib/i18n/en";
 import {
   PriceModeChoice,
@@ -94,6 +97,7 @@ export function FormStep({ form }: FormStepProps) {
   if (!form.logisticsComplete) {
     if (!form.streetAddress.trim() || !form.city.trim() || !form.addrState.trim() || !form.zipCode.trim())
       logisticsBlock = t("postJob.addAddress");
+    else if (form.zipIssue && zipBlocks(form.zipIssue)) logisticsBlock = t("postJob.checkZip"); // JOB-050
     else if (!form.dateNeeded) logisticsBlock = t("postJob.pickDate");
     // Only ask for a time when the poster has not said they don't have one.
     // Ticking "Flexible Schedule" IS the answer to this question, so keeping
@@ -150,6 +154,8 @@ export function FormStep({ form }: FormStepProps) {
   });
   const rootRef = useRef<HTMLDivElement>(null);
   const [placeholdersRefused, setPlaceholdersRefused] = useState(false);
+  // FTU-0287: "Add photos" on the resumed post's card opens Details with the photos fold open.
+  const [photosAsked, setPhotosAsked] = useState(false);
   // scrollToField (postJobFormHelpers) asks a hidden screen to open when the
   // submit pass refuses a field on it.
   useEffect(() => {
@@ -355,6 +361,7 @@ export function FormStep({ form }: FormStepProps) {
             scopeVideoUrl={form.scopeVideoPreviewUrl}
             onVideoSelect={form.isGuest ? undefined : form.handleVideoSelect}
             photosAfterSignup={form.isGuest}
+            openExtras={photosAsked}
             onClearVideo={form.clearVideo}
             placeholdersRefused={placeholdersRefused}
           />
@@ -403,6 +410,7 @@ export function FormStep({ form }: FormStepProps) {
             setHelpersNeeded={form.setHelpersNeeded}
             budgetNum={form.budgetNum}
             logisticsComplete={form.logisticsComplete}
+            zipWarning={form.zipWarning}
             category={form.category}
             selectedPetIds={form.selectedPetIds}
             onTogglePet={form.togglePet}
@@ -417,7 +425,13 @@ export function FormStep({ form }: FormStepProps) {
 
         {/* PAGE 4: BUDGET, step 3 of 3 (board 3; owner 11-20 moved it after When), or the quote window with "Get quotes" picked */}
         <div data-form-page="4" hidden={page !== 4} className="space-y-section">
-          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? "Your gift card pays first. Anything left is charged when you post, and held until the job is done." : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} />
+          <PostJobStepHeader screen="price" question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : form.hasGift ? "Your gift card pays first. Anything left is charged when you post, and held until you approve the work." : form.cardHoldOn ? postPromiseInLang(CARD_HOLD_COPY.postPromise) : t("postJob.m.chargedAtPost")} canPick={canPickStep} onPick={pickStep} />
+          {form.resumeOffersPhotos && form.imagePreviews.length === 0 && (
+            <ResumePhotosCard
+              onAddPhotos={() => { setPhotosAsked(true); form.dismissResumePhotos(); setPage?.(2); }}
+              onSkip={form.dismissResumePhotos}
+            />
+          )}
           {quotesShape && quotes.settled && (
             <PriceModeChoice value={priceMode} onChange={setPriceMode} quotesComingSoon={!quotesOn} />
           )}
@@ -441,6 +455,7 @@ export function FormStep({ form }: FormStepProps) {
             visitCount={form.isRecurring ? recurringVisitDates(form.dateNeeded, form.recurrenceDays, form.recurrenceWeeks).length : 0}
             isGroupJob={form.isGroupJob}
             helpersNeeded={parseInt(form.helpersNeeded) || 0}
+            sameDay={!form.isRecurring && form.dateNeeded === todayYmd()}
             guidance={form.category ? (
               <>
                 {/* POST-H2 (owner 10-31): a Have-a-Helpr-list-it job suggests a range from its item count; still editable. */}

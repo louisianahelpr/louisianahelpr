@@ -246,12 +246,13 @@ export function ActiveJobSection({
   // — so removing that control never removes the PATH. Never on a job already
   // in dispute (no double-file) and never once the job is done (owner,
   // 2026-09-14, VN-28: no report once done).
-  const disputedAt = (job as { disputed_at?: string | null }).disputed_at ?? null;
+  // JOB-463: an OPEN dispute hides it, not disputed_at (a withdraw keeps that
+  // stamp, and the withdraw dialog promises "You can file again").
   const showReport =
     !aborted &&
     onTheWay &&
     !!onOpenDispute &&
-    !disputedAt &&
+    !job.has_active_dispute &&
     job.status !== "disputed" &&
     job.status !== "completed" &&
     !job.poster_completed_at;
@@ -369,10 +370,16 @@ export function ActiveJobSection({
         open={abortOpen}
         onOpenChange={(next) => { if (!aborting) setAbortOpen(next); }}
         title="Cancel this job?"
-        description=""
+        // FTU-0532: the old callout said telling us "costs exactly the same as going quiet", which read as no reason
+        // to cancel here. Same shape as the pre-start dialog now: a description, the strike callout, a reason box.
+        description={wordInLang("jw.cx.midJobDescription", `We tell the person who posted "${job.title}" right away.`, { title: job.title })}
         callout={{
           icon: CalendarX2,
-          text: `Cancelling a job you committed to counts as a reliability strike — ${RELIABILITY_LADDER_SENTENCE}. Telling us costs exactly the same as going quiet, and going quiet costs the person who posted it their whole day.`,
+          text: wordInLang(
+            "jw.cx.midJobCallout",
+            `Cancelling now counts as a reliability strike: ${RELIABILITY_LADDER_SENTENCE}. Please cancel here instead of not showing up. The person who posted it hears right away and can find someone else.`,
+            { ladder: wordInLang("jw.cx.reliabilityLadder", RELIABILITY_LADDER_SENTENCE) },
+          ),
         }}
         primaryLabel={aborting ? "Sending…" : "Cancel job"}
         primaryTone="sienna"

@@ -19,7 +19,7 @@ import { fetchWatching, noteFreeNoTimes, requestFreeAt, type DeclutterItem } fro
 import { toastWatching } from "./declutterLightActions";
 import { useWatchToggle } from "./useWatchToggle";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { fetchItemPickupWindows } from "@/lib/declutter/handover";
+import { fetchFreeAskWeekdays, fetchItemPickupWindows } from "@/lib/declutter/handover";
 import { pickupDays, type SellerWindow } from "@/lib/declutter/pickupSlots";
 import { fetchItemPickupPlaces } from "@/lib/declutter/porchPlaces";
 import { Chip } from "./DeclutterFilterPanel";
@@ -68,9 +68,17 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
     queryFn: () => fetchItemPickupWindows(item.id),
     enabled: open && places.isSuccess && !hasPlaces,
   });
+  // DEC-386: with no places, only the weekdays the giver's pick can book (a porch-only item books on porch days only;
+  // declutter_request_free_at refuses the rest). Null from an older server keeps every day.
+  const bookable = useQuery({
+    queryKey: ["declutter", "free-ask-weekdays", item.id],
+    queryFn: () => fetchFreeAskWeekdays(item.id),
+    enabled: open && places.isSuccess && !hasPlaces,
+  });
+  const okDays = bookable.data ?? null;
   const windows: SellerWindow[] | null = hasPlaces
     ? placeList.flatMap((p) => p.windows ?? [])
-    : usual.data ?? null;
+    : usual.data && bookable.isSuccess ? usual.data.filter((w) => !okDays || okDays.includes(w.weekday)) : null;
   // The next 7 days; on-the-hour starts keep the chips few (the server takes any 30-minute start inside the hours).
   const days = useMemo(() => {
     if (!windows) return [];
@@ -92,8 +100,8 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
-  const loading = places.isLoading || (!hasPlaces && places.isSuccess && usual.isLoading);
-  const failed = places.isError ? places.error : usual.isError ? usual.error : null;
+  const loading = places.isLoading || (!hasPlaces && places.isSuccess && (usual.isLoading || bookable.isLoading));
+  const failed = places.isError ? places.error : usual.isError ? usual.error : bookable.isError ? bookable.error : null;
   const onOpenChange = (o: boolean) => { if (!o && !ask.isPending) onClose(); };
   // FTU-0714: with no times this week, the main action is the item's own heart (the same watchlist read, key and write
   // as the item page), so the asker can come back to it.
@@ -140,7 +148,7 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
           <p className="text-ds-13 text-muted-foreground">{giverFirstName === tr("free.theGiver") ? t("fask.fromGiver", { where }) : t("fask.fromName", { name: giverFirstName, where })}</p>
           {failed ? (
             <ErrorState variant="inline" title={t("fask.loadFailed")} body={declutterErrorMessage(failed)}
-              onRetry={() => { void places.refetch(); void usual.refetch(); }} />
+              onRetry={() => { void places.refetch(); void usual.refetch(); void bookable.refetch(); }} />
           ) : loading ? (
             <p className="text-sm text-muted-foreground" role="status">{t("fask.loading")}</p>
           ) : days.length === 0 || !day ? (
@@ -177,6 +185,8 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
               no ID check first. */}
           {t("fask.noteLead", { name: giverFirstName })}
           {slot ? <strong>{askTimeLabel(slot)}</strong> : t("fask.theTimeYouPick")}{t("fask.noteTail")}
+          {/* FTU-1301: what happens if the giver doesn't pick in time; the 30-day rule is the line under the button. */}
+          {" "}{t("fask.noteIfNot", { name: giverFirstName })}
         </p>
         )}
         <SheetFooter className="mt-4">

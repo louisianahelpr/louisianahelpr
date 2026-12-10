@@ -77,9 +77,11 @@ afterEach(cleanup);
 /** Each menu row by its link target: the rows with a list (a number), and the tools (none). */
 // Owner 2026-11-29: Black Friday, Sam's Club Black Friday and Small Business Saturday are over (no menu row;
 // giftGuideLive.mjs ENDED_PAGES_1129).
+// The holiday help page (FTU-1506, fix queue 1203 Q4-50) is a page with no list. The themed guides under Kids keep
+// their own count (owner 11-22; Q4-50 review put them back, "Kids count vs its themes" is a HOLD for Lexi).
 const COUNTED = ["/gift-guides/her", "/gift-guides/him", "/gift-guides/kids", ...THEME_GUIDES_1124.filter((s) => !isEndedPage(s)).map((s) => `/gift-guides/${s}`),
   "/gift-guides/cyber-monday", ...PRINTABLE_PAGES.map((p) => p.path), "/holidays", "/gift-guides/25-days-sponsors"];
-const NO_NUMBER = ["/gift-guides", `/gift-guides#${FINDER_ANCHOR}`, `/gift-guides/${MY_LIST_SLUG}`, ...FUN_TOOLS.map((t) => t.to)];
+const NO_NUMBER = ["/gift-guides", `/gift-guides#${FINDER_ANCHOR}`, `/gift-guides/${MY_LIST_SLUG}`, ...FUN_TOOLS.map((t) => t.to), "/holidays/hire-a-helpr"];
 
 const rowNumber = (a: Element) => {
   const n = a.querySelector(".gg-side-n");

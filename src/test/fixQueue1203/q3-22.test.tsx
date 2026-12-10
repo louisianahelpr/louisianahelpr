@@ -20,7 +20,7 @@
  * @mutate src/pages/jobs/appliedJobCard/HelperDonePayLine.tsx |   } else if (!job.disputed_at && pending && payoutAccountReady(profile)) { |   } else if (false) {
  * @mutate src/components/messages/jobStatusAnnouncement.ts |   { matches: /\bawarded\b\|^hired\b/i, jobStatus: "accepted", closesAt: null }, |   { matches: /\bawarded\b/i, jobStatus: "accepted", closesAt: null },
  * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |   IF NEW.status::text = 'in_progress' AND OLD.status::text = 'accepted' THEN v_content := NULL; END IF; |
- * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |   v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false); |   v_email_on := COALESCE(v_email_on, true);
+ * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |   v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false)\n |   v_email_on := COALESCE(v_email_on, true)\n
  * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql |     v_link := '/posts?job=' \|\| NEW.job_id::text \|\| '&applicants=1'; |     v_link := '/posts?job=' \|\| NEW.job_id::text;
  * @mutate supabase/migrations/20261207174354_declutter_booked_notice_names_the_item.sql |     CASE WHEN o.handover = 'meetup' THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END |     CASE WHEN false THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END
  * @mutate src/pages/home/HomeDashboard.tsx | t(l.arrived ? "home.arrivedAt" : "home.onWaySince", { time: started }) | t("home.started", { time: started })
@@ -30,7 +30,7 @@
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Job update", "Novedad del trabajo"], |
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} sent you a message about "{q}" on Louisiana Helpr. Open the conversation to read it and reply.', |   ['{name} sent you a message regarding "{q}" on Louisiana Helpr. Open the conversation to read it and reply.',
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["{any}: Pickup is {win}. Put it out by then and post the porch photo.", |   ["{any}: Pickup at {win}. Put it out by then and post the porch photo.",
- * @mutate supabase/migrations/20261207200500_declutter_meeting_notices_are_pickups.sql |                      'Meeting booked', 'Meeting time changed', |                      'Meeting time changed',
+ * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql |                      'Meeting booked', 'Meeting time changed', |                      'Meeting time changed',
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -232,9 +232,11 @@ describe("Q3-22 job-status rows and their alerts", () => {
     expect(normalizeStoredSystemMessage("✓ Hired").icon).toBe(normalizeStoredSystemMessage("✓ Job awarded").icon);
     expect(normalizeStoredSystemMessage("✓ Hired").icon.displayName ?? "").not.toBe("Info");
     const n = fnBody("notify_message_recipient");
-    expect(n.file).toBe("20261207173929_job_status_rows_hired_not_on_the_way.sql");
+    // Restated by Q4-61 (20261209214117, JOB-542): a job chat is emailed with the first reminder, not per message; a
+    // status row still sends no email.
+    expect(n.file).toBe("20261209214117_q4_61_message_alerts_follow_the_chat.sql");
     expect(n.body).toContain("WHEN COALESCE(NEW.is_system, false) AND NEW.job_id IS NOT NULL THEN 'Job update'");
-    expect(n.body).toContain("v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false);");
+    expect(n.body).toContain("v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false)");
     expect(n.body).toMatch(/INSERT INTO public\.notifications \(user_id, title, message, type, link, read\) VALUES \( NEW\.receiver_id, v_bell_title,/);
   });
 
@@ -298,7 +300,8 @@ describe("Q3-22 review: the new notice words in Spanish, and their kind", () => 
 
   it("FTU-0813: 'Meeting booked' and 'Meeting time changed' are listed as pickups notices in the newest declutter_notice_type", () => {
     const { file, body } = fnBody("declutter_notice_type");
-    expect(file).toBe("20261207200500_declutter_meeting_notices_are_pickups.sql");
+    // Restated verbatim by 20261209120008 (FTU-1310 adds the Wanted reply's title); the meeting titles hold.
+    expect(file).toBe("20261209120008_wanted_reply_notice_says_offer.sql");
     const pickups = body.match(/WHEN p_title IN \('Pickup booked',[^)]*\) THEN 'declutter_pickups'/)?.[0] ?? "";
     expect(pickups).toContain("'Meeting booked'");
     expect(pickups).toContain("'Meeting time changed'");

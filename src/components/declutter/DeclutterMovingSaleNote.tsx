@@ -8,6 +8,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { fetchItemInMovingSale } from "@/lib/declutter/movingSale";
 import { DeclutterNotice } from "./declutterUi";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export function DeclutterMovingSaleNote({ itemId, sellerId }: { itemId: string; sellerId: string }) {
   const on = useFeature("declutter_moving_out");
@@ -15,8 +16,8 @@ export function DeclutterMovingSaleNote({ itemId, sellerId }: { itemId: string; 
   if (!on || !inSale.data) return null;
   return (
     <div data-item-moving-sale="">
-      <DeclutterNotice title="Part of a moving sale.">
-        <Link to={memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })} className="font-semibold underline underline-offset-2">See the whole sale</Link>.
+      <DeclutterNotice title={wordInLang("ip.movingSale", "Part of a moving sale.")}>
+        <Link to={memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })} className="font-semibold underline underline-offset-2">{wordInLang("ip.movingSaleSee", "See the whole sale")}</Link>.
       </DeclutterNotice>
     </div>
   );

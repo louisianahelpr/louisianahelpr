@@ -189,7 +189,7 @@ describe("RouteErrorBoundary while a recovery reload is in flight", () => {
     renderRoute();
     onLine.mockRestore();
     // Offline changes the wording, not the fact that this is a reported failure.
-    expect(screen.getByText(/We couldn’t load this page|You're offline/)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load this page|You’re offline/)).toBeTruthy();
     expect(report).toHaveBeenCalledTimes(1);
   });
 

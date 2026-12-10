@@ -8,9 +8,9 @@
  * defects: no admin check, decided problems shown, test orders shown, not the first photo, full names, a wrong
  * Helpr flag, a switch gate, newest first, anon granted).
  */
-// @mutate supabase/migrations/20261203201746_declutter_admin_problem_keeps_missed_porch_photo.sql |   IF NOT public.has_role((SELECT auth.uid()), 'admin'::public.app_role) THEN | IF false THEN
-// @mutate supabase/migrations/20261203201746_declutter_admin_problem_keeps_missed_porch_photo.sql |        AND (COALESCE(p_include_test, false) OR NOT o.is_seed) |        AND true
-// @mutate supabase/migrations/20261203201746_declutter_admin_problem_keeps_missed_porch_photo.sql |      WHERE p.status = 'open' |      WHERE true
+// @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |   IF NOT public.has_role((SELECT auth.uid()), 'admin'::public.app_role) THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  RETURN QUERY\n    SELECT p.id, p.order_id |   IF false THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  RETURN QUERY\n    SELECT p.id, p.order_id
+// @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |        AND (COALESCE(p_include_test, false) OR NOT o.is_seed) |        AND true
+// @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |      WHERE p.status = 'open' |      WHERE true
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -27,7 +27,11 @@ const COLUMNS = ["problem_id", "order_id", "reporter_side", "reason", "note", "p
   // D2-3 / D2-14 (20261029231235): the other side's words and photos, and the seller's last part offer.
   "other_side_note", "other_side_photo_paths", "refund_offer_cents",
   // DEC-155 (fix queue 12-03 Q1-06 review, 20261203201746): the porch photo from a missed pickup.
-  "missed_set_out_photo_path"];
+  "missed_set_out_photo_path",
+  // DEC-257 / DEC-244 / DEC-577 (fix queue 12-03 Q4-55, 20261209205500): what the buyer asked for, the refund request
+  // behind the problem, and each side's active Declutter strikes.
+  "buyer_wants", "refund_reason", "refund_note", "refund_photo_paths", "refund_status", "return_way", "return_dropped_off_at",
+  "return_photo_path", "returned_photo_path", "refund_seller_note", "buyer_strikes", "seller_strikes"];
 
 describe("admin Declutter problems: one admin-only read with the whole case", () => {
   it("reads the definition (floor)", () => {
@@ -46,10 +50,11 @@ describe("admin Declutter problems: one admin-only read with the whole case", ()
   });
 
   it("open problems only, test orders only on request, names as the app shows them", () => {
-    expect(flat).toContain("WHERE p.status = 'open' AND (COALESCE(p_include_test, false) OR NOT o.is_seed) ORDER BY p.created_at, p.id;");
+    // DEC-257 (Q4-55): safety reports first, then oldest first.
+    expect(flat).toContain("WHERE p.status = 'open' AND (COALESCE(p_include_test, false) OR NOT o.is_seed) ORDER BY (p.reason = 'safety') DESC, p.created_at, p.id;");
     expect(flat).toContain("public.member_display_name(bp.full_name)");
     expect(flat).toContain("public.member_display_name(sp.full_name)");
-    expect(flat).toContain("o.handover = 'delivery', p.other_side_note, p.other_side_photo_paths, rr.offer_cents, h.missed_set_out_photo_path FROM public.declutter_problems p");
+    expect(flat).toContain("o.handover = 'delivery', p.other_side_note, p.other_side_photo_paths, rr.offer_cents, h.missed_set_out_photo_path, p.buyer_wants, rr.reason, rr.note, rr.photo_paths, rr.status, rr.return_way, rr.return_dropped_off_at, rr.return_photo_path, rr.returned_photo_path, rr.seller_note, CASE WHEN o.buyer_id IS NULL THEN NULL ELSE public.declutter_active_strike_count(o.buyer_id) END, CASE WHEN o.seller_id IS NULL THEN NULL ELSE public.declutter_active_strike_count(o.seller_id) END FROM public.declutter_problems p");
     expect(flat).toContain("LEFT JOIN public.declutter_refund_requests rr ON rr.order_id = o.id");
   });
 });

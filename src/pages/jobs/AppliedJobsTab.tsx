@@ -298,7 +298,7 @@ export const AppliedJobsTab = ({
           icon={Briefcase}
           illustration={<EmptyStateIllustration variant="jobs" />}
           title="Nothing in this view yet"
-          body="New jobs are posted across Louisiana every day."
+          body="Jobs show up as soon as neighbors post them."
           action={
             <>
               <Button onClick={() => navigate("/jobs")} className="btn-press">

@@ -322,7 +322,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     // a result haptic (fires even under Reduce Motion); the overlay itself
     // self-respects reduced motion (static check, no draw-in).
     hapticSuccess();
-    fireSuccessMoment({ label: "Applicant hired" });
+    // JOB-510: a hire is an offer until the Helpr accepts (crew or solo), so the moment says so.
+    fireSuccessMoment({ label: "Offer sent" });
     // First-hire aha (Q222): the poster's jobs that now have a Helpr picked.
     // <= 1 covers the job this offer just assigned (same shape as the
     // FirstJobAccepted count below). Analytics must never break the flow.

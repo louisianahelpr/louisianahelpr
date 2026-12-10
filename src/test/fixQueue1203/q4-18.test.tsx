@@ -69,7 +69,7 @@ function showRefund(view: RefundRequestView) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   // The card's handover row is already read (same key), so the reasons reflect it from the first frame.
   qc.setQueryData(["declutter", "handover", "o1"], { order_id: "o1", ...state.handover });
-  return render(<QueryClientProvider client={qc}><DeclutterRefundPanel orderId="o1" who="Nikki" problemForm={null} /></QueryClientProvider>);
+  return render(<QueryClientProvider client={qc}><DeclutterRefundPanel orderId="o1" who="Nikki" /></QueryClientProvider>);
 }
 
 beforeEach(() => {

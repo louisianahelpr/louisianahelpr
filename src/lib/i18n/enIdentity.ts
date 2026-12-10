@@ -54,6 +54,23 @@ export const enIdentity = {
   "idv.miss.docType": "Stripe can't check that kind of ID. Try a different one.",
   "idv.miss.selfieMatch": "Stripe couldn't match your selfie to the ID.",
   "idv.miss.selfie": "Stripe couldn't use your selfie.",
+  // FTU-0759: the ID line on a hired Helpr's job card (IdentityPromptCard), and the toast when the sheet can't open.
+  "idv.card.startTitle": "Verify your ID with Stripe",
+  "idv.card.startBody": "Before your next job, Stripe checks a photo ID and a selfie. It takes about 2 minutes, once.",
+  "idv.card.startCta": "Verify my ID",
+  "idv.card.continueTitle": "Finish your ID check",
+  "idv.card.continueBody": "You started it with Stripe. Pick up where you left off.",
+  "idv.card.continueCta": "Continue",
+  "idv.card.checkingTitle": "Stripe is checking your ID",
+  "idv.card.checkingBody": "This usually takes a few minutes. We'll let you know.",
+  "idv.card.teamTitle": "Your ID check is with our team",
+  "idv.card.teamBody": "We'll let you know when it's done, usually within 24 hours. You can also start a fresh check.",
+  "idv.card.teamCta": "See options",
+  "idv.card.failedTitle": "We couldn't verify this ID",
+  "idv.card.failedBody": "Get in touch and we'll help you sort it out.",
+  "idv.card.failedCta": "See what to do",
+  "idv.card.aria": "Verify your ID",
+  "idv.err.unavailable": "We couldn't open the ID check. Reload the page and try again.",
 } as const;
 
 addEnglish(enIdentity);

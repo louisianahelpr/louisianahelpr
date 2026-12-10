@@ -107,12 +107,13 @@ export const makeAdminUserActions = ({
     // by the admin-user-actions edge function (Q304: authenticated holds no
     // UPDATE on it), which reports a zero-row write as a rejection rather than
     // letting the ban read as lifted while the user stayed locked out.
+    let liftedReview: boolean;
     try {
-      await setProfileBanStatus({
+      ({ liftedReview } = await setProfileBanStatus({
         userId: profile.user_id,
         banStatus: "active",
         rejectedMessage: "Ban row cleared, but the account status didn't update — re-check this user.",
-      });
+      }));
     } catch (profileErr) {
       if (!isWriteRejected(profileErr)) {
         report(profileErr, { tags: { source: "AdminUsers.unbanUser.profile" } });
@@ -131,7 +132,9 @@ export const makeAdminUserActions = ({
     // The user-facing notification is best-effort: the ban IS lifted at this
     // point, so a failed notify must not report the unban as failed. Reported,
     // not silent.
-    const { error: notifyErr } = await supabase.from("notifications").insert({
+    // FTU-1648: when the unban closed a ban settlement review, the server
+    // already wrote the member's notice (the match was a mistake); no second one.
+    const { error: notifyErr } = liftedReview ? { error: null } : await supabase.from("notifications").insert({
       // FTU-1649: the one shared "account open again" notice.
       user_id: profile.user_id, title: ACCOUNT_REOPENED_TITLE,
       message: accountReopenedMessage("Our team lifted the ban on your account"),

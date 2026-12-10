@@ -130,7 +130,7 @@ describe("Q1-12", () => {
     expect(screenEl, "the root boundary draws its full-screen fallback").not.toBeNull();
     expect(screenEl.className).toContain("min-h-[100dvh]");
     expect(screenEl.getAttribute("style") ?? "").toMatch(/--safe-area-top/);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Something went wrong.");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("We couldn’t load this page.");
     expect(document.body.textContent).not.toContain("sideways");
     expect(screen.queryByText(/—/)).toBeNull();
     expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/");
@@ -158,12 +158,13 @@ describe("Q1-12", () => {
     try {
       await act(async () => { setLang("es"); await ensureLangLoaded(); });
       const { unmount } = render(<ErrorBoundary><Boom /></ErrorBoundary>);
-      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Algo salió mal.");
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("No pudimos cargar esta página.");
       expect(screen.getByRole("button", { name: "Volver a cargar" })).toBeTruthy();
       unmount();
       render(<ErrorBoundary resetKey="/x"><Boom /></ErrorBoundary>);
-      expect(screen.getByRole("heading", { level: 3 }).textContent).toBe("Algo salió mal.");
-      expect(screen.getByText("Toque Intentar de nuevo. Ya lo anotamos.")).toBeTruthy();
+      // FTU-1609: the routed card's title is an h1 with the route card's words, like every crash card.
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("No pudimos cargar esta página.");
+      expect(screen.getByText("Intente de nuevo. Ya lo anotamos.")).toBeTruthy();
       expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeTruthy();
       expect(document.body.textContent).not.toMatch(/Something went|Try again/);
     } finally {

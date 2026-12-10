@@ -174,6 +174,7 @@ describe("every poster checkout charges the card cost only (owner, 2026-10-11)",
 });
 
 // The class, planted back: escrow prices the poster's tier percent again.
-// @mutate supabase/functions/create-payment/index.ts |         .select("onboarding_fee_paid")\n        .eq("user_id", user.id) |         .select("onboarding_fee_paid, subscription_tier")\n        .eq("user_id", user.id)
+// (The poster profile read this used to plant into is gone: posters pay no setup fee, owner 2026-12-09.)
+// @mutate supabase/functions/create-payment/index.ts |       const owesOnboardingFee = false as boolean; |       const owesOnboardingFee = false as boolean; void "subscription_tier";
 // A recurring visit reads the poster's tier again.
 // @mutate supabase/functions/charge-recurring-visits/index.ts |           .select("email") |           .select("email, subscription_tier")

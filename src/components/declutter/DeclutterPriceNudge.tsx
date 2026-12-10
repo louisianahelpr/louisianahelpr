@@ -8,17 +8,24 @@
  */
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { dropOutlook, type DropState } from "@/lib/declutter/browseFilters";
 import { PRICE_NUDGE_FIRST, priceNudgeDue, readPriceNudgeLink } from "@/lib/declutter/priceNudge";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclTop5";
+import { sellingHomeQuery } from "@/lib/declutter/sellingHomeQuery";
 
 /** The listings the nudge is for, in list order. "Drops on" is a drop the nightly sweep has planned (the screen's own
- *  rule, dropOutlook): with no drop planned the price stays where it is, and the nudge is the way down. */
-export function priceNudgeItems(items: DeclutterItem[], dropStates: Map<string, DropState> | undefined): DeclutterItem[] {
-  return items.filter((item) => priceNudgeDue(item, dropOutlook(item, dropStates?.get(item.id)).planned));
+ *  rule, dropOutlook): with no drop planned the price stays where it is, and the nudge is the way down.
+ *  DEC-354: nothing until the drop plans are in (every old listing looked due while they loaded). `serverIds` is the
+ *  Selling home's todo.price_drop_ids (20261209190000): the server leaves out a listing in a running shop sale or at
+ *  its lowest price (the lowest price is private to that read), so when it is given only those listings count. */
+export function priceNudgeItems(items: DeclutterItem[], dropStates: Map<string, DropState> | undefined, serverIds?: readonly string[] | null): DeclutterItem[] {
+  if (!dropStates) return [];
+  return items.filter((item) => (!serverIds || serverIds.includes(item.id)) && priceNudgeDue(item, dropOutlook(item, dropStates.get(item.id)).planned));
 }
 
 export function PriceNudgeSummary({ due, onOpen, hidden = false }: { due: DeclutterItem[]; onOpen: (itemId: string) => void; hidden?: boolean }) {
@@ -41,7 +48,10 @@ export function usePriceNudgeLink(items: DeclutterItem[] | undefined, open: (ite
   const itemId = readPriceNudgeLink(params);
   useEffect(() => {
     if (!itemId || !items) return;
-    if (items.some((i) => i.id === itemId && i.status === "live")) open(itemId);
+    const item = items.find((i) => i.id === itemId);
+    if (item?.status === "live") open(itemId);
+    // DEC-354: a listing Away mode paused is only paused; one that sold, was reserved or came down since says so.
+    else toast(t(item?.status === "paused" ? "dt5.nudge.paused" : "dt5.nudge.gone"));
     setParams((p) => {
       const next = new URLSearchParams(p);
       next.delete("manage");
@@ -85,8 +95,14 @@ export function useSellingNudge(
   drops: { data?: Map<string, DropState>; isPending: boolean },
   liveCount: number,
   open: (itemId: string) => void,
-): boolean {
-  usePriceNudgeFirst(items && (liveCount === 0 || !drops.isPending) ? priceNudgeItems(items, drops.data) : undefined, open);
+): { onWholeTab: boolean; ids: readonly string[] | null } {
+  // DEC-354: the server's list of listings it counts (shop sale and lowest price left out); null when the read failed
+  // or the server is older (the screen's own rule then). The same read and key as the To do card, so no extra request.
+  const home = useQuery({ ...sellingHomeQuery, enabled: liveCount > 0 });
+  // While it loads nothing is counted ([]), so the summary never names a listing the server will leave out.
+  const ids = home.isPending ? [] : (home.data?.todo.price_drop_ids ?? null);
+  const settled = liveCount === 0 || (!drops.isPending && !home.isPending);
+  usePriceNudgeFirst(items && settled ? priceNudgeItems(items, drops.data ?? new Map(), liveCount === 0 ? null : ids) : undefined, open);
   const [params] = useSearchParams();
-  return !params.get("status");
+  return { onWholeTab: !params.get("status"), ids };
 }

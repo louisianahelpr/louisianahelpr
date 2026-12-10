@@ -38,7 +38,6 @@ const VIEW_LINKS_LEFT: Record<string, string> = {
   declutter_book_pickup: "<dynamic>",
   declutter_checkout_free: "cart",
   declutter_close_paid_order: "cart,sales",
-  declutter_complete_handover: "cart",
   declutter_delivery_raise_paid: "cart",
   declutter_delivery_raises_on_task_close: "cart,sales",
   declutter_donation_job_completed: "mine",

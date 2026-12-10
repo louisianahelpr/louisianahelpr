@@ -4,7 +4,7 @@
  * plain fetch (the entry must not import Supabase), so its URLs are hand-built; this builds the same reads with
  * supabase-js itself and requires the same URLs, so the copies cannot drift.
  */
-// @mutate src/boot/declutterPrefetch.ts |   startDeclutterMinePrefetch(base, key, session); |
+// @mutate src/boot/declutterPrefetch.ts |   startDeclutterMinePrefetch(base, key, session, location.search); |
 // @mutate src/lib/declutter/minePrefetchTake.ts |   s.taken.add(part); |
 // @mutate src/lib/declutter/minePrefetchTake.ts |   if (!userId \|\| s.userId !== userId) return null; |   if (!userId) return null;
 // @mutate src/lib/declutter/myReads.ts |   const prefetched = await takeMinePrefetch("cart", signedInUserId); |   const prefetched = null;
@@ -90,7 +90,7 @@ describe("/declutter's tab-row reads start from the entry (B81)", () => {
   });
 
   it("only the first-screen boot module starts it, and only the entry reaches that", () => {
-    expect(code("src/boot/declutterPrefetch.ts")).toContain("startDeclutterMinePrefetch(base, key, session);");
+    expect(code("src/boot/declutterPrefetch.ts")).toContain("startDeclutterMinePrefetch(base, key, session, location.search);");
     expect(code("src/lib/declutter/minePrefetchTake.ts")).toContain(`const KEY = "${DECLUTTER_MINE_PREFETCH_KEY}";`);
     const importers = walkSource([resolve(ROOT, "src")])
       .filter((f) => !/\.test\.tsx?$/.test(f))

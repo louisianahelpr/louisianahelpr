@@ -5,7 +5,7 @@ import { writeAdminAudit } from '../_shared/adminAuditLog.ts'
 import { getAppUrl } from '../_shared/appUrl.ts'
 import { queueEmail, SUPPORT_EMAIL } from '../_shared/resend.ts'
 import { banConfirmedMessage, banDismissedMessage, banReviewCopy } from './banReviewCopy.ts'
-import { ACCOUNT_REOPENED_LINK, ACCOUNT_REOPENED_TITLE } from '../_shared/accountReopenedNotice.ts'
+import { ACCOUNT_REOPENED_LINK, ACCOUNT_REOPENED_TITLE, banLiftEmail, banLiftFalseMatchMessage } from '../_shared/accountReopenedNotice.ts'
 import { AdminActionEmail, type AdminActionCallout } from '../_shared/email-templates/admin-action.tsx'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { checkRateLimit, rateLimitResponse } from '../_shared/rate-limit.ts'
@@ -221,6 +221,14 @@ serve(async (req) => {
       // database refuses any other unban while a review is open, so this is
       // the only way an admin unban reaches such an account. Not deployed yet
       // (PGRST202): carry on as before.
+      // FTU-1648: the standing before this write, so a lift OUT of a ban can
+      // email the member below.
+      const { data: before, error: beforeErr } = await admin.from('profiles')
+        .select('ban_status').eq('user_id', targetUserId).maybeSingle()
+      if (beforeErr) console.error('[admin-user-actions] set_ban_status: prior standing not read; no lift email:', beforeErr.message)
+      const wasBanned = ['banned', 'temp_banned', 'permanently_banned'].includes(String(before?.ban_status ?? ''))
+      let liftedReview = false
+
       if (banStatus === 'active' || banStatus === 'final_warning') {
         const { data: lifted, error: liftErr } = await admin.rpc('lift_ban_settlement_review', {
           p_user_id: targetUserId,
@@ -235,6 +243,7 @@ serve(async (req) => {
         // warning). Write what it applied, never this request's own choice
         // over it (lh-authz-rls review: the plain update below undid it).
         const applied = (lifted ?? null) as { lifted?: boolean; ban_status?: string; suspended_until?: string | null } | null
+        liftedReview = applied?.lifted === true
         if (applied?.lifted && typeof applied.ban_status === 'string') {
           update.ban_status = applied.ban_status
           update.auto_suspended_until = applied.suspended_until ?? null
@@ -257,9 +266,62 @@ serve(async (req) => {
       })
       if (auditErr) console.error('[admin-user-actions] audit log write FAILED — privileged action has no trail:', auditErr.message)
 
+      // FTU-1648: a lift out of a ban emails the member (a banned member may
+      // never open the bell). A lifted settlement review means the automatic
+      // match was wrong: the email says so, and the bell row is written here
+      // (the review's Lift button wrote none). The Users unban and the
+      // auto-restrict reverse write their own bell rows. Nothing is sent when
+      // the account stays suspended (Q1413).
+      let liftEmail: { ok: boolean; error?: string } | null = null
+      let notified: boolean | undefined
+      const reopened = update.ban_status === 'active' || update.ban_status === 'final_warning'
+      if (wasBanned && reopened && liftedReview) {
+        notified = await notifyUser({
+          user_id: targetUserId,
+          title: ACCOUNT_REOPENED_TITLE,
+          message: banLiftFalseMatchMessage(),
+          type: 'success',
+          link: ACCOUNT_REOPENED_LINK,
+        }, 'set_ban_status(lifted review)')
+      }
+      if (wasBanned && reopened) {
+        if (profile.email) {
+          const copy = banLiftEmail(liftedReview)
+          const { html, text } = await renderEmail(
+            React.createElement(AdminActionEmail, {
+              preheader: copy.preheader,
+              title: copy.subject,
+              greetingName: profile.full_name || 'there',
+              paragraphs: copy.paragraphs,
+              ctaUrl: `${getAppUrl()}${ACCOUNT_REOPENED_LINK}`,
+              ctaLabel: 'Open Louisiana Helpr',
+            }),
+          )
+          liftEmail = await queueEmail(admin, {
+            to: profile.email,
+            subject: copy.subject,
+            html,
+            text,
+            templateName: 'admin_ban_lifted',
+            replyTo: SUPPORT_EMAIL,
+          })
+          if (!liftEmail.ok) console.error('[admin-user-actions] set_ban_status lift email not queued:', liftEmail.error)
+        } else {
+          liftEmail = { ok: false, error: 'no email on file' }
+          console.error('[admin-user-actions] set_ban_status: the member has no email on file; no lift email sent')
+        }
+      }
+
       // Q1413: what was actually applied (a lift can keep a standing the
       // strike ladder earned during the review).
-      return json(200, { success: true, appliedBanStatus: update.ban_status, appliedSuspendedUntil: update.auto_suspended_until ?? null })
+      return json(200, {
+        success: true,
+        appliedBanStatus: update.ban_status,
+        appliedSuspendedUntil: update.auto_suspended_until ?? null,
+        liftedReview,
+        ...(notified === undefined ? {} : { notified }),
+        ...(liftEmail ? emailStatusFields(liftEmail) : {}),
+      })
     }
 
     // ---- apply_account_action (Q1494) ----

@@ -41,6 +41,19 @@ vi.mock("@/lib/nativeInit", () => ({
   },
 }));
 
+// FTU-1624: the support action opens the website's support form in an in-app browser sheet (a mailto does nothing in
+// the app). Captured here, so the test reads the URL the member would land on.
+const openExternalUrl = vi.fn<(url: string) => Promise<void>>(async () => {});
+vi.mock("@/lib/openExternalUrl", () => ({ openExternalUrl: (url: string) => openExternalUrl(url) }));
+
+/** Tap Contact support and return the support form URL it opened (decoded). */
+const supportUrlOpened = async () => {
+  openExternalUrl.mockClear();
+  (await screen.findByRole("button", { name: /Contact support/i })).click();
+  await waitFor(() => expect(openExternalUrl).toHaveBeenCalledTimes(1));
+  return decodeURIComponent(openExternalUrl.mock.calls[0][0]);
+};
+
 import { ForceUpdateGate } from "./ForceUpdateGate";
 import { resetMinSupportedBuildCache } from "@/lib/minSupportedBuild";
 import { __resetDeniedSeenForTests } from "@/hooks/useVersionCheck";
@@ -178,7 +191,7 @@ describe("ForceUpdateGate — the block screen is not a dead end", () => {
     // Owner 2026-10-04: every App Store link is hidden while the listing 404s;
     // the support address is the way out until then.
     if (!APP_STORE_LISTING_LIVE) {
-      await screen.findByRole("link", { name: /admin@louisianahelpr\.com/i });
+      await screen.findByRole("button", { name: /Contact support/i });
       expect(screen.queryByRole("link", { name: /App Store/i })).toBeNull();
       return;
     }
@@ -193,11 +206,14 @@ describe("ForceUpdateGate — the block screen is not a dead end", () => {
 
   it("offers support with the diagnosis pre-filled, so the block is reachable past", async () => {
     renderGate();
-    const support = await screen.findByRole("link", { name: /admin@louisianahelpr\.com/i });
-    const href = support.getAttribute("href") ?? "";
-    expect(href.startsWith("mailto:admin@louisianahelpr.com")).toBe(true);
-    expect(decodeURIComponent(href)).toContain("Installed build: 5906");
-    expect(decodeURIComponent(href)).toContain("Required build: 6000");
+    // FTU-1624: the website's support form (topic "other"), never a mailto, with the numbers in the subject.
+    const url = await supportUrlOpened();
+    expect(url.startsWith("https://www.louisianahelpr.com/support?topic=other&subject=")).toBe(true);
+    expect(url).toContain("build 5906");
+    expect(url).toContain("needs 6000");
+    expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
+    // The address stays on screen as plain text anyone can copy.
+    expect(screen.getByText("admin@louisianahelpr.com")).toBeInTheDocument();
   });
 
   it("shows the installed build in plain text for a user reading it out (FTU-1583: the required number is in the email)", async () => {
@@ -253,8 +269,8 @@ describe("ForceUpdateGate — the schema lever (client_compat_floor, 2026-10-05 
     expect(screen.queryByText(APP_MARKER)).not.toBeInTheDocument();
     expect(screen.getByText(/Build 5906 · a newer version is needed/)).toBeInTheDocument();
     // FTU-1583: the compat detail goes to support in the email, not on screen.
-    const href = screen.getByRole("link", { name: /admin@louisianahelpr\.com/i }).getAttribute("href") ?? "";
-    expect(decodeURIComponent(href)).toContain(`Data version: ${CLIENT_COMPAT_EPOCH} (requires ${CLIENT_COMPAT_EPOCH + 1})`);
+    const url = await supportUrlOpened();
+    expect(url).toContain(`data ${CLIENT_COMPAT_EPOCH} needs ${CLIENT_COMPAT_EPOCH + 1}`);
   });
 
   // Audit NL-05 (2026-11-23): 1.0.4 (build 8502) shipped to the App Store with

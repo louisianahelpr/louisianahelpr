@@ -24,6 +24,8 @@ import type { CheckoutStepProps } from "./checkoutStepProps";
 import { HelprActivityNote } from "./HelprActivityNote";
 import { QuoteAskButton } from "@/components/quotes/QuoteAskButton";
 import "@/lib/i18n/enPostJob";
+import { useRef, useState } from "react";
+import { FieldError } from "@/components/ui/FieldError";
 import { useLanguage } from "@/lib/i18n/language";
 
 export function CheckoutStep({
@@ -77,9 +79,17 @@ export function CheckoutStep({
   uploading,
   uploadProgress,
   onSubmit,
-  quoteAsk, beforeConfirm,
+  quoteAsk, beforeConfirm, offerToHelperName = null, offerResponseHours,
 }: CheckoutStepProps) {
   const { t: tr } = useLanguage();
+  // FTU-0280 / FTU-1708: Continue stays tappable; a tap with the box unticked says so under the box and brings it into view.
+  const [confirmNeeded, setConfirmNeeded] = useState(false);
+  const confirmRef = useRef<HTMLLabelElement>(null);
+  const onContinue = () => {
+    if (confirmed) { onSubmit(); return; }
+    setConfirmNeeded(true);
+    confirmRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+  };
   const holdSave = cardHoldOn && !isRecurring;
   // Q1586(c): a saved birthday under 18 greys the post button out (the server
   // refuses the jobs insert too).
@@ -144,7 +154,7 @@ export function CheckoutStep({
       <CheckoutGlanceCard {...{ title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd,
         startTime, isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, seriesEndDate, imagePreviews,
         scopeVideoUrl, specialRequirements, credentialTier, requirePhotoProof, petCount, petNames, isUrgent }} visitCount={seriesDates.length}
-        crewSize={isGroupJob ? helpersNeeded : 1} onEdit={onEditRow} />
+        crewSize={isGroupJob ? helpersNeeded : 1} onEdit={onEditRow} offerToHelperName={offerToHelperName} offerResponseHours={offerResponseHours} />
 
       <HelprActivityNote activity={helprActivity} />
 
@@ -153,34 +163,34 @@ export function CheckoutStep({
         {!plainYouPay && (
         <div className="px-5 py-4 border-b border-border">
           <h3 className="font-display font-semibold text-foreground flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-primary" /> Payment breakdown
+            <CreditCard className="w-4 h-4 text-primary" /> {tr("postJob.co.breakdown")}
           </h3>
         </div>
         )}
         <div className="p-5 space-y-3">
           {/* What the customer pays. A3-96: only over lines to break down; a plain job's Total stands alone. */}
-          {budgetRowShown && <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">Your charges</p>}
+          {budgetRowShown && <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">{tr("postJob.co.yourCharges")}</p>}
           <CheckoutGiftNotices unavailable={giftUnavailable} loading={giftLoading} />
           {budgetRowShown && (
-            <CheckoutSummaryRow label="Job budget" amount={formatPriceExact(budgetNum)} />
+            <CheckoutSummaryRow label={tr("postJob.co.jobBudget")} amount={formatPriceExact(budgetNum)} />
           )}
           {/* Roadmap F3 (owner 2026-10-14/15): the poster pays exactly the job
               price. No service fee and no card-cost line; the row shows only
               if a fee is ever passed in (never for a post made today, since
               useJobDerived prices it at 0 like create-payment). */}
           {customerFeeAmount > 0 && (
-            <CheckoutSummaryRow label="Service fee" amount={formatPriceExact(customerFeeAmount)} />
+            <CheckoutSummaryRow label={tr("postJob.co.serviceFee")} amount={formatPriceExact(customerFeeAmount)} />
           )}
           {isUrgent && urgentFeeNum > 0 && (
-            <CheckoutSummaryRow labelClassName="flex items-center gap-1" label={<><Zap className="w-3 h-3 text-accent" /> Urgent bonus</>} amount={formatPriceExact(urgentFeeNum)} />
+            <CheckoutSummaryRow labelClassName="flex items-center gap-1" label={<><Zap className="w-3 h-3 text-accent" /> {tr("postJob.co.urgentBonus")}</>} amount={formatPriceExact(urgentFeeNum)} />
           )}
           {/* F3: the urgent bonus is part of the job price, with no card-fee
               line of its own (owner 2026-10-15); shown only if one is passed. */}
           {isUrgent && urgentCardFeeAmount > 0 && (
-            <CheckoutSummaryRow label="Urgent bonus card fee" amount={formatPriceExact(urgentCardFeeAmount)} />
+            <CheckoutSummaryRow label={tr("postJob.co.urgentCardFee")} amount={formatPriceExact(urgentCardFeeAmount)} />
           )}
           {onboardingFeeAmount > 0 && (
-            <CheckoutSummaryRow label={<>One-time account setup <span className="text-ds-12">(first job only)</span></>} amount={formatPriceExact(onboardingFeeAmount)} />
+            <CheckoutSummaryRow label={<>{tr("postJob.co.setupFee")} <span className="text-ds-12">{tr("postJob.co.firstJobOnly")}</span></>} amount={formatPriceExact(onboardingFeeAmount)} />
           )}
           {/* ── Gift applied ────────────────────────────────────────────────
               The line this screen was missing. `redeem_gift_card` applies the
@@ -193,7 +203,7 @@ export function CheckoutStep({
                 className="flex items-center gap-1"
                 style={{ color: "hsl(var(--success-ink))" }}
               >
-                <Gift className="w-3 h-3" aria-hidden /> Gift applied
+                <Gift className="w-3 h-3" aria-hidden /> {tr("postJob.co.giftApplied")}
               </span>
               <span className="font-semibold" style={{ color: "hsl(var(--success-ink))" }}>
                 −${formatPriceExact(giftAppliedAmount)}
@@ -247,7 +257,7 @@ export function CheckoutStep({
                   <div className="h-px bg-border" />
                   <div className="flex justify-between items-baseline">
                     <span className="font-semibold text-foreground">
-                      {giftCoversEverything ? "You pay" : "Total"}
+                      {giftCoversEverything ? tr("postJob.f.youPay") : tr("postJob.co.total")}
                     </span>
                     <span className="text-ds-20 font-bold text-foreground">
                       ${formatPriceExact(giftTax === null ? totalCharge : totalWithTax)}
@@ -291,7 +301,7 @@ export function CheckoutStep({
                   {/* Owner 11-10: a plain job's Total stands alone, so no rule above it (the rule left an empty band). */}
                   {budgetRowShown && <div className="h-px bg-border" data-total-rule="" />}
                   <div className="flex justify-between items-baseline">
-                    <span className="font-semibold text-foreground">Total</span>
+                    <span className="font-semibold text-foreground">{tr("postJob.co.total")}</span>
                     <span className="text-ds-20 font-bold text-foreground">
                       ${formatPriceExact(totalWithTax)}
                     </span>
@@ -305,14 +315,14 @@ export function CheckoutStep({
               return (
                 <>
                   <div className="flex justify-between text-ds-13">
-                    <span className="text-muted-foreground">State &amp; Parish Sales Tax</span>
+                    <span className="text-muted-foreground">{tr("postJob.gift.taxRow")}</span>
                     <span className="font-medium text-muted-foreground">
-                      {taxLoading ? "checking…" : "calculated at payment"}
+                      {tr(taxLoading ? "postJob.gift.taxChecking" : "postJob.gift.taxAtPayment")}
                     </span>
                   </div>
                   <div className="h-px bg-border" />
                   <div className="flex justify-between items-baseline">
-                    <span className="font-semibold text-foreground">Total Before Tax</span>
+                    <span className="font-semibold text-foreground">{tr("postJob.co.totalBeforeTax")}</span>
                     <span className="text-ds-20 font-bold text-foreground">
                       ${formatPriceExact(totalCharge)}
                     </span>
@@ -322,21 +332,14 @@ export function CheckoutStep({
                         different copy: the parish is still being looked up, or
                         there is no parish to look up yet. Telling someone who
                         already typed their ZIP to "add your ZIP" reads as a
-                        failure of their input. */}
-                    {tr(taxLoading ? "postJob.tax.noteChecking" : "postJob.tax.noteNoZip", { subject: taxedSubject, what: taxedWhat })}
+                        failure of their input. FTU-0297 / JOB-105: a failed or refused lookup with the ZIP there says so. */}
+                    {tr(taxLoading ? "postJob.tax.noteChecking" : zipCode.trim() ? "postJob.tax.noteFailed" : "postJob.tax.noteNoZip", { subject: taxedSubject, what: taxedWhat })}
                   </p>
                 </>
               );
             }
-            // Taxable category with a known parish rate. This IS an estimate,
-            // and the word is load-bearing: we compute from the JOB's parish,
-            // but Stripe Tax computes from the billing address the poster
-            // enters at checkout (`customer_update: {address: "auto"}`). Those
-            // usually agree — you post a job where you live — but a poster
-            // billing from another parish gets a different rate, and calling
-            // this figure "Total" would be the same overclaim in miniature that
-            // the invented 9-11% range was. Only the assembly path can differ:
-            // the exempt branch above is an exact, address-independent $0.
+            // Taxable category with a known rate. FTU-0274 / JOB-105: since Q2083(b) create-payment taxes at the JOB's
+            // address with automatic_tax off, the same call calculate-tax quotes, so this figure is the charge: "Total".
             return (
               <>
                 <div className="flex justify-between text-ds-13">
@@ -345,13 +348,13 @@ export function CheckoutStep({
                         this address now, the same calculation that charges. The
                         jurisdiction comes back from Stripe too, so the label can
                         no longer name a parish the rate did not come from. */}
-                    Sales tax{jurisdiction ? ` (${jurisdiction})` : ""}
+                    {tr("postJob.gift.taxRow")}{jurisdiction ? ` (${jurisdiction})` : ""}
                   </span>
                   <span className="font-medium text-foreground">${formatPriceExact(tax)}</span>
                 </div>
                 <div className="h-px bg-border" />
                 <div className="flex justify-between items-baseline">
-                  <span className="font-semibold text-foreground">Estimated Total</span>
+                  <span className="font-semibold text-foreground">{tr("postJob.co.total")}</span>
                   <span className="text-ds-20 font-bold text-foreground">
                     ${formatPriceExact(totalWithTax)}
                   </span>
@@ -382,8 +385,8 @@ export function CheckoutStep({
               The screen sounded nervous about its own payment flow.
 
               ONE survives (owner decision): the microline under the CTA —
-              "Held safely until the job's done." It is the best writing on the
-              screen and says the whole thing in six words.
+              "Held safely until you approve the work." (FTU-0286 / JOB-114: the
+              plain job's card says it instead, F304, so the CTA line skips it there.)
 
               The three-step EscrowFlowExplainer panel went with the rest. The
               tradeoff is real and was accepted knowingly: a first-time poster
@@ -452,19 +455,23 @@ export function CheckoutStep({
           tap target the full card height (well above 44px) instead of the ~20px Checkbox element alone (WCAG 2.5.5, SE). */}
       {beforeConfirm}
       <label
+        ref={confirmRef}
         htmlFor="confirm-details"
         className="flex items-start gap-3 rounded-ds-md liquid-glass p-card cursor-pointer min-h-[44px]"
       >
         <Checkbox
           id="confirm-details"
           checked={confirmed}
-          onCheckedChange={(checked) => setConfirmed(checked === true)}
+          onCheckedChange={(checked) => { setConfirmed(checked === true); if (checked === true) setConfirmNeeded(false); }}
+          aria-invalid={confirmNeeded && !confirmed ? true : undefined}
+          aria-describedby={confirmNeeded && !confirmed ? "confirm-details-error" : undefined}
           className="mt-0.5 shrink-0"
         />
         <span className="text-ds-13 text-foreground leading-snug">
-          {/* JA-45 (audit 11-01): only what is true. The old words promised payout "after both parties confirm job completion", which is not the rule when the poster does not answer. */}I've checked the details above, and they're right.
+          {/* JA-45 (audit 11-01): only what is true. The old words promised payout "after both parties confirm job completion", which is not the rule when the poster does not answer. */}{tr("postJob.co.confirm")}
         </span>
       </label>
+      {confirmNeeded && !confirmed && <FieldError id="confirm-details-error">{tr("postJob.co.confirmNeeded")}</FieldError>}
 
       {/* Action Buttons.
           `giftLoading` gates the CTA: a gift id is in the URL and hasn't
@@ -476,8 +483,8 @@ export function CheckoutStep({
           variant="primary"
           className="w-full"
           size="lg"
-          onClick={onSubmit}
-          disabled={saving || uploading || !confirmed || giftLoading || underAge || giftTaxTooSmall}
+          onClick={onContinue}
+          disabled={saving || uploading || giftLoading || underAge || giftTaxTooSmall}
         >
           {saving || uploading ? (
             <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden />
@@ -489,18 +496,18 @@ export function CheckoutStep({
             <CheckCircle2 className="w-4 h-4 mr-2" />
           )}
           {uploadProgress
-            ? `Uploading photo ${uploadProgress.done + 1} of ${uploadProgress.total}…`
+            ? tr("postJob.co.uploadingN", { n: uploadProgress.done + 1, total: uploadProgress.total })
             : uploading
-              ? "Uploading photos…"
+              ? tr("postJob.co.uploading")
               : saving
-                ? "Processing…"
+                ? tr("postJob.co.processing")
                 : giftLoading
-                  ? "Checking your gift…"
+                  ? tr("postJob.co.checkingGift")
                   // A3-96: the checkbox above is the one ask; the button never repeats it ("Confirm details to continue").
                   // "Continue to payment" before a $0.00 total argues with itself: a covered job has no payment
                     // step (create-payment returns straight to /payment-success).
                     : giftCoversEverything
-                      ? "Post job, covered by your gift"
+                      ? tr("postJob.co.giftPost")
                       : tr("postJob.f.continuePay")}
         </Button>
         {underAge && <AgeGateNote kind="post" className="text-center" />}

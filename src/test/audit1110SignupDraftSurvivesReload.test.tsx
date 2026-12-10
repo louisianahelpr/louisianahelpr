@@ -56,7 +56,7 @@ describe("F259c: the sign-up draft survives a reload", () => {
 
   it("sign-out clears the draft", () => {
     const s = code("lib/authSignOut.ts");
-    const body = s.slice(s.indexOf("export async function signOutWithPushCleanup"), s.indexOf("export async function signOutOtherDevices"));
+    const body = s.slice(s.indexOf("export async function signOutWithPushCleanup"));
     expect(body).toContain("clearSignupDraft();");
   });
 });

@@ -113,7 +113,7 @@ export function startDeclutterPrefetch(pathname: string): void {
     });
   }
   // B81: the tab row's three reads (every tab waits on them), beside this one.
-  startDeclutterMinePrefetch(base, key, session);
+  startDeclutterMinePrefetch(base, key, session, location.search);
 }
 
 /** Copies of src/lib/declutter (api.ts DECLUTTER_PHOTO_BUCKET, CARD_PHOTO_PX; photoSizes.ts CARD_PHOTO_SMALL_PX, CARD_PHOTO_SIZES): the test pins them. */

@@ -24,6 +24,7 @@ import { MemoryRouter } from "react-router-dom";
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
 
 import Navbar from "@/components/Navbar";
+import { giveawayLinkShows } from "@/components/giftGuidesPromoGate";
 
 afterEach(cleanup);
 
@@ -148,6 +149,9 @@ describe("owner 11-22: the phone bar is icons (gift guides included), the same o
     const { nav } = bar("/gift-guides/her", false);
     const rows = [768, 1024, 1440].map((w) => [...nav.querySelectorAll("a")].filter((a) => shown(a, w)).map((a) =>
       [...a.querySelectorAll("span")].filter((s) => s.children.length === 0 && s.textContent && shown(s, w) && !srOnly(s, w)).map((s) => s.textContent!.trim()).join(" ") || a.textContent!.trim()));
-    for (const r of rows) expect(r).toEqual(["", "Jobs", "Declutter", "Holiday gift guides", "Log in", "Join free"]);
+    // V-052 (fix queue 12-3 Q3-04): Dec 1 to 25 the website adds a "25 Days" link beside the gift guides, from lg up only.
+    const giveaway = giveawayLinkShows(false);
+    [768, 1024, 1440].forEach((w, i) =>
+      expect(rows[i], `${w}px`).toEqual(["", "Jobs", "Declutter", "Holiday gift guides", ...(giveaway && w >= 1024 ? ["25 Days"] : []), "Log in", "Join free"]));
   });
 });

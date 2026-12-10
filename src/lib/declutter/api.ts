@@ -1707,6 +1707,20 @@ export async function fetchFreeRequestsForItem(itemId: string): Promise<FreeRequ
   ) ?? []) as FreeRequester[];
 }
 
+/**
+ * FTU-1763 (fix queue 1203 Q4-80 review): the giver's own free item, 'reserved' after a pick with no booked time: the
+ * picked person's first name (null across a block or a ban, or for a gone account) and when their 48 hours to choose a
+ * pickup end (declutter_free_picked_for_item, 20261211005000). Null when nobody is waiting, and before the read is on
+ * the server (PGRST202). A failed read throws.
+ */
+export async function fetchFreePickedForItem(itemId: string): Promise<{ first: string | null; chooseBy: string } | null> {
+  const res = await supabase.rpc("declutter_free_picked_for_item", { p_item_id: itemId });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_free_picked_for_item")) return null;
+  const row = ((unwrap(res) ?? []) as { first_name: string | null; choose_by: string }[])[0];
+  if (!row) return null;
+  return { first: typeof row.first_name === "string" && row.first_name.trim() !== "" ? row.first_name.trim() : null, chooseBy: row.choose_by };
+}
+
 /** The giver picks one person; everyone else who asked is told. Returns the picked person's cart line id. */
 export async function pickFreeRequest(requestId: string): Promise<string> {
   return rpcData(

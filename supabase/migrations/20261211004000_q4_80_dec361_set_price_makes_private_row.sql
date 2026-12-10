@@ -7,7 +7,9 @@
 --     private UPDATE finds no row. It INSERTs one ... ON CONFLICT (item_id) DO UPDATE, with the lowest price the seller
 --     typed. The row's pickup address (NOT NULL) is the seller's own saved address for this same spot: their newest
 --     other listing whose address rounds to this listing's area_lat/area_lng (two places, as every listing's public
---     spot is made from its address). No such listing: listing_no_pickup_spot (55000), and nothing is written.
+--     spot is made from its address), used only when ALL such listings share ONE address. No such listing, or two
+--     different addresses at that spot (home and work, a neighbor's porch): listing_no_pickup_spot (55000), and
+--     nothing is written, so a buyer is never sent to an address the seller did not set for this listing.
 --   Every other check, its order and the drop-stop handling are as before.
 --
 -- MONEY: no money moves; the same price and lowest-price rules apply. AUTHZ: seller's own listing only, as before
@@ -28,6 +30,7 @@ DECLARE
   v_item public.declutter_items%ROWTYPE;
   v_stopped boolean;
   v_spot record;
+  v_addresses integer;
 BEGIN
   PERFORM public.require_feature('declutter');
   IF public.is_caller_banned() THEN
@@ -90,7 +93,19 @@ BEGIN
   -- CHANGED 20261211004000 (DEC-361): a listing with no private row gets one here, instead of item_not_found. Its
   -- pickup address is the seller's own saved one for this same spot: their newest other listing whose address rounds
   -- to this listing's area_lat/area_lng (how a listing's public spot is made). With none, it says so.
+  -- DEC-361 review: only when every such listing has the SAME address. Two different ones at that spot (about 1 km
+  -- across) and the right one can't be known, so it says so instead of guessing.
   IF NOT FOUND THEN
+    SELECT count(DISTINCT lower(btrim(p.pickup_address))) INTO v_addresses
+      FROM public.declutter_item_private p
+     WHERE p.seller_id = v_uid
+       AND p.item_id <> p_item_id
+       AND round(p.pickup_lat::numeric, 2) = v_item.area_lat
+       AND round(p.pickup_lng::numeric, 2) = v_item.area_lng;
+    IF v_addresses <> 1 THEN
+      RAISE EXCEPTION 'listing_no_pickup_spot' USING ERRCODE = '55000',
+        HINT = 'This listing has no pickup address saved. Take it down and post it again to change its price.';
+    END IF;
     SELECT p.pickup_address, p.pickup_lat, p.pickup_lng INTO v_spot
       FROM public.declutter_item_private p
      WHERE p.seller_id = v_uid

@@ -22,7 +22,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import {
   checkoutFree, fetchFreeRequestsForItem, fetchSellerCard, fetchItemHandovers, fetchMyCart, fetchMyFreePause, fetchMyFreeRequests, fetchPhotos, pickFreeRequest,
-  pickupsLabel, withdrawFreeRequest, fetchMySales, type CartLine, type DeclutterItem, type Handover, type MyFreeRequest,
+  pickupsLabel, withdrawFreeRequest, fetchMySales, fetchFreePickedForItem, type CartLine, type DeclutterItem, type Handover, type MyFreeRequest,
 } from "@/lib/declutter/api";
 import { fetchMyBookings } from "@/lib/declutter/handover";
 import { fetchOrderOtherFirstName } from "@/lib/declutter/reviews";
@@ -341,12 +341,16 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
  * who they picked and the pickup time, with the way to the pickup (Message and Cancel are there). Same reads as the
  * Selling tab: the paid cart line's order, its booking, and the other side's first name.
  */
-export function FreeGiverPicked({ itemId, userId }: { itemId: string; userId: string }) {
+export function FreeGiverPicked({ itemId, userId, waiting = false }: { itemId: string; userId: string; waiting?: boolean }) {
   const { t } = useLanguage();
-  const sales = useQuery({ queryKey: ["declutter", "sales", userId], queryFn: () => fetchMySales(userId) });
+  const sales = useQuery({ queryKey: ["declutter", "sales", userId], queryFn: () => fetchMySales(userId), enabled: !waiting });
   const orderId = sales.data?.get(itemId)?.orderId ?? null;
+  // FTU-1763 review: picked with no booked time (declutter_take_item's path), the item is 'reserved' and there is no
+  // order yet; the waiting line says who and until when they can choose a pickup time.
+  const picked = useQuery({ queryKey: ["declutter", "free-picked", itemId], queryFn: () => fetchFreePickedForItem(itemId), enabled: waiting });
   const name = useQuery({ queryKey: ["declutter", "order-other-name", orderId], queryFn: () => fetchOrderOtherFirstName(orderId as string), enabled: !!orderId });
   const booking = useQuery({ queryKey: ["declutter", "bookings", orderId ?? ""], queryFn: () => fetchMyBookings([orderId as string]), enabled: !!orderId });
+  if (waiting) return picked.data ? <FreeGiverWaiting first={picked.data.first} chooseBy={picked.data.chooseBy} /> : null;
   if (!orderId) return null;
   const first = name.data?.first ?? null;
   const slot = booking.data?.[0]?.slot_start ?? null;
@@ -359,6 +363,24 @@ export function FreeGiverPicked({ itemId, userId }: { itemId: string; userId: st
       <p className="text-ds-13 text-muted-foreground">{t("free.pickedThere")}</p>
       <Button asChild variant="outline" size="sm" className="rounded-full">
         <Link to={`/declutter?tab=selling&order=${encodeURIComponent(orderId)}`} data-free-picked-open="">{t("free.pickedOpen")}</Link>
+      </Button>
+    </section>
+  );
+}
+
+/** FTU-1763 review: the giver's page while the person they picked has not chosen a pickup time yet. */
+function FreeGiverWaiting({ first, chooseBy }: { first: string | null; chooseBy: string }) {
+  const { t } = useLanguage();
+  const time = pickedTimeLabel(chooseBy);
+  return (
+    <section className="space-y-2 rounded-2xl border border-border bg-card p-4" data-free-picked="" data-free-picked-waiting="">
+      <p className="text-ds-15 font-semibold text-foreground">{first ? t("free.youPicked", { name: first }) : t("free.youPickedSomeone")}</p>
+      <p className="text-ds-14 text-foreground" data-free-picked-choose-by="">
+        {first ? t("free.pickedChooseBy", { name: first, time }) : t("free.pickedChooseBySomeone", { time })}
+      </p>
+      <p className="text-ds-13 text-muted-foreground">{t("free.pickedWaitThere")}</p>
+      <Button asChild variant="outline" size="sm" className="rounded-full">
+        <Link to="/declutter?tab=selling&status=waiting" data-free-picked-open="">{t("free.pickedWaitOpen")}</Link>
       </Button>
     </section>
   );

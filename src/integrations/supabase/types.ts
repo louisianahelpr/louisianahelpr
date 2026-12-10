@@ -19336,6 +19336,10 @@ export type Database = {
         }[]
       }
       declutter_pick_free_request: { Args: { p_request_id: string }; Returns: string }
+      declutter_free_picked_for_item: {
+        Args: { p_item_id: string }
+        Returns: { choose_by: string; first_name: string | null }[]
+      }
       declutter_my_free_pause: { Args: never; Returns: string }
       declutter_open_to_guests: { Args: never; Returns: boolean }
       declutter_cancel_after_no_helpr: { Args: { p_order_id: string }; Returns: Json }

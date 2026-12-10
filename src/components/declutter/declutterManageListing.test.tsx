@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterManageListing.tsx |         {view === "edit" && <DeclutterEditListing item={item} onDone={close} />} |
  *
  * @mutate src/components/declutter/DeclutterManageListing.tsx |   const deployed = state.data !== "not_deployed"; |   const deployed = true;
- * @mutate src/components/declutter/DeclutterManageListing.tsx |                   onCheckedChange={(on) => drops.mutate(on)} |                   onCheckedChange={(on) => drops.mutate(!on)}
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | : drops.mutate(on))} | : drops.mutate(!on))}
  * @mutate src/components/declutter/DeclutterManageListing.tsx |       if (relist) await relistListing(item.id); |
  * @mutate src/components/declutter/DeclutterManageListing.tsx |         if (!problem) save.mutate(undefined); |         save.mutate(undefined);
  * @mutate src/components/declutter/DeclutterManageListing.tsx | const raising = priceCents != null && priceCents > item.price_cents && priceCents <= 100_000; | const raising = false;

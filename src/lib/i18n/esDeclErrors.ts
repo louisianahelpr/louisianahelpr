@@ -32,7 +32,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.pickup_windows_required": "Agregue al menos una hora de recogida para que los compradores sepan cuándo pueden ir.",
   "de.invalid_pickup_windows": "Cada hora de recogida necesita un día y una hora de inicio antes de su hora de fin.",
   "de.invalid_input": "Algo en esa solicitud no estaba bien. Vuelva a intentarlo.",
-  "de.price_above_listed": "Puede bajar el precio, o subirlo de nuevo hasta el precio con el que lo publicó.",
+  "de.price_above_listed": "Alguien ya tiene una oferta o un precio más bajo, así que no puede subir por encima del precio con que lo publicó. Puede pausarlo.",
   "de.invalid_price": "El precio debe estar entre $1 y $1,000.",
   "de.invalid_floor_price": "Su precio más bajo debe ser de al menos $1 y no más que su precio pedido.",
   "de.invalid_location": "No encontramos esa dirección de recogida. Revísela y vuelva a intentarlo.",

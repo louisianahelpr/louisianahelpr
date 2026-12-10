@@ -11,7 +11,7 @@
  * @mutate src/components/declutter/DeclutterManageListing.tsx |                   onCheckedChange={(on) => drops.mutate(on)} |                   onCheckedChange={(on) => drops.mutate(!on)}
  * @mutate src/components/declutter/DeclutterManageListing.tsx |       if (relist) await relistListing(item.id); |
  * @mutate src/components/declutter/DeclutterManageListing.tsx |         if (!problem) save.mutate(undefined); |         save.mutate(undefined);
- * @mutate src/components/declutter/DeclutterManageListing.tsx |       : priceCents > item.price_cents | : false
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | const raising = priceCents != null && priceCents > item.price_cents && priceCents <= 100_000; | const raising = false;
  * @mutate src/lib/i18n/enListingParts.ts |   "lp.m.pauseBody": "Hide it without losing it. Open offers close.", |   "lp.m.pauseBody": "Hide it without losing it.",
  * OWN-FREE "make it free after __ days" (AutoFreeRow, replacing Q2430's "Free on day 12"; backend proof
  * src/test/pglite/declutterAutoFreeDays.pglite.mjs).
@@ -432,14 +432,17 @@ describe("Manage a listing (board 158)", () => {
   });
 });
 
-describe("Never above the listed price (authz/money review, 2026-10-20)", () => {
-  it("a price above the one it was listed at is refused before any call (no fake 'was' price)", async () => {
+describe("Above the listed price (authz/money review 2026-10-20; FTU-0854 fix queue 1203 Q4-65)", () => {
+  // FTU-0854: a price listed too low can go up. The server (20261210230000) takes it as the new listed price while
+  // no buyer has acted on the listing, so there is still no fake "was" price, and refuses it otherwise.
+  it("a price above the one it was listed at says so, is not an error, and is sent to the server", async () => {
     sheet();
     fireEvent.click(await screen.findByText("Change price or lowest price"));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "45" } });
+    expect(screen.getByText("This is more than the $40 you listed it at. If no one has made an offer yet, it becomes the new price.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Save price" }));
-    expect((await screen.findByRole("alert")).textContent).toMatch(/raise it back up to \$40/);
-    expect(calls).toEqual([]);
+    expect(screen.queryByRole("alert")).toBeNull();
+    await waitFor(() => expect(calls).toContainEqual(["price", "i1", 4500, 3000]));
   });
 });
 

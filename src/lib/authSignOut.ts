@@ -9,7 +9,7 @@ import { clearPendingSetupLink } from "@/lib/declutter/setupLinkPending";
 import { clearPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { markIntentionalSignOut } from "@/lib/unexpectedSignOut";
 import { clearNativeSessionMirror } from "@/integrations/supabase/keychainStorageAdapter";
-import { resetProofPhotoSignCache } from "@/lib/proofPhotoStorage";
+import { resetProofPhotoSignCache } from "@/lib/proofPhotoSignCache";
 import { resetSentItemViews } from "@/lib/declutter/itemViewsSent";
 import { purgeApiCache } from "@/lib/apiCachePurge";
 import { beginSignOutAbortScope, endSignOutAbortScope } from "@/lib/signOutAbort";

@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-Dt5leOU7.js"])))=>i.map(i=>d[i]);
+import{Gi as e}from"./app-shared-IZ04LdFm.js";import{t}from"./synapse-I42WLusp.js";import{c as n}from"./preload-helper-DodJttzY.js";var r=e(`Geolocation`,{web:()=>n(()=>import(`./web-Dt5leOU7.js`).then(e=>new e.GeolocationWeb),__vite__mapDeps([0]))});t();export{r as Geolocation};

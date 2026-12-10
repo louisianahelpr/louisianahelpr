@@ -93,6 +93,13 @@ export const enFree = {
   "free.atLimit": "You have 3 free items asked for or waiting.",
   "free.atLimitBody": "Take back an ask or pick one up, then you can ask for this one.",
   "free.seeBuying": "See them in Buying",
+  // FTU-1763 (fix queue 1203 Q4-80): the giver's own page after the pick.
+  "free.youPicked": "You picked {name}.",
+  "free.youPickedSomeone": "You picked someone for it.",
+  "free.pickedPickup": "Pickup {time}.",
+  "free.pickedNoTime": "No pickup time yet.",
+  "free.pickedThere": "Message them or cancel from the pickup.",
+  "free.pickedOpen": "Open the pickup",
 } as const;
 
 addEnglish(enFree);

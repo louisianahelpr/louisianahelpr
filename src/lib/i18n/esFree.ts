@@ -86,4 +86,10 @@ export const esFree: Record<keyof typeof enFree, string> = {
   "free.atLimit": "Tiene 3 artículos gratis pedidos o en espera.",
   "free.atLimitBody": "Retire un pedido o recoja uno, y luego podrá pedir este.",
   "free.seeBuying": "Verlos en Comprando",
+  "free.youPicked": "Eligió a {name}.",
+  "free.youPickedSomeone": "Eligió a alguien para esto.",
+  "free.pickedPickup": "Recogida: {time}.",
+  "free.pickedNoTime": "Todavía no hay hora de recogida.",
+  "free.pickedThere": "Desde la recogida puede escribirle o cancelar.",
+  "free.pickedOpen": "Abrir la recogida",
 };

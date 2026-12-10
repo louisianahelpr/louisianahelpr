@@ -22,8 +22,10 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import {
   checkoutFree, fetchFreeRequestsForItem, fetchSellerCard, fetchItemHandovers, fetchMyCart, fetchMyFreePause, fetchMyFreeRequests, fetchPhotos, pickFreeRequest,
-  pickupsLabel, withdrawFreeRequest, type CartLine, type DeclutterItem, type Handover, type MyFreeRequest,
+  pickupsLabel, withdrawFreeRequest, fetchMySales, type CartLine, type DeclutterItem, type Handover, type MyFreeRequest,
 } from "@/lib/declutter/api";
+import { fetchMyBookings } from "@/lib/declutter/handover";
+import { fetchOrderOtherFirstName } from "@/lib/declutter/reviews";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListingThumb } from "./ListingThumb";
@@ -330,6 +332,34 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
           ? t("free.giveBodyAt", { name: picking.display_name, time: pickedTimeLabel(picking.pickup_at) })
           : t("free.giveBody48", { name: picking?.display_name ?? "" })}
       </ConfirmSheet>
+    </section>
+  );
+}
+
+/**
+ * FTU-1763 (fix queue 1203 Q4-80): after the pick, the giver's own page said only "Your listing: Claimed". It now says
+ * who they picked and the pickup time, with the way to the pickup (Message and Cancel are there). Same reads as the
+ * Selling tab: the paid cart line's order, its booking, and the other side's first name.
+ */
+export function FreeGiverPicked({ itemId, userId }: { itemId: string; userId: string }) {
+  const { t } = useLanguage();
+  const sales = useQuery({ queryKey: ["declutter", "sales", userId], queryFn: () => fetchMySales(userId) });
+  const orderId = sales.data?.get(itemId)?.orderId ?? null;
+  const name = useQuery({ queryKey: ["declutter", "order-other-name", orderId], queryFn: () => fetchOrderOtherFirstName(orderId as string), enabled: !!orderId });
+  const booking = useQuery({ queryKey: ["declutter", "bookings", orderId ?? ""], queryFn: () => fetchMyBookings([orderId as string]), enabled: !!orderId });
+  if (!orderId) return null;
+  const first = name.data?.first ?? null;
+  const slot = booking.data?.[0]?.slot_start ?? null;
+  return (
+    <section className="space-y-2 rounded-2xl border border-border bg-card p-4" data-free-picked="">
+      <p className="text-ds-15 font-semibold text-foreground">{first ? t("free.youPicked", { name: first }) : t("free.youPickedSomeone")}</p>
+      {booking.isSuccess && (
+        <p className="text-ds-14 text-foreground" data-free-picked-time="">{slot ? t("free.pickedPickup", { time: pickedTimeLabel(slot) }) : t("free.pickedNoTime")}</p>
+      )}
+      <p className="text-ds-13 text-muted-foreground">{t("free.pickedThere")}</p>
+      <Button asChild variant="outline" size="sm" className="rounded-full">
+        <Link to={`/declutter?tab=selling&order=${encodeURIComponent(orderId)}`} data-free-picked-open="">{t("free.pickedOpen")}</Link>
+      </Button>
     </section>
   );
 }

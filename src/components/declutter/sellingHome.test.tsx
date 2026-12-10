@@ -126,7 +126,7 @@ describe("Declutter top 5 #2: Selling home", () => {
       </QueryClientProvider>,
     );
     expect(await screen.findByText("Answer 2 offers")).toBeTruthy();
-    expect(screen.getByText("1 paused listing to put back up")).toBeTruthy();
+    expect(screen.getByText("1 paused listing: put it back on sale")).toBeTruthy();
     // 11-20 #1: the label fills the row, so ListRow's trailing chevron sits at the right edge, not after the words.
     const label = screen.getByText("Answer 2 offers");
     expect(label.className.split(/\s+/)).toContain("flex-1");
@@ -149,7 +149,7 @@ describe("Declutter top 5 #2: Selling home", () => {
     );
     expect(await screen.findByText("Answer 2 offers")).toBeTruthy();
     await new Promise((r) => setTimeout(r, 20));
-    expect(screen.queryByText("1 paused listing to put back up")).toBeNull();
+    expect(screen.queryByText("1 paused listing: put it back on sale")).toBeNull();
     awayState.away = null;
   });
 });

@@ -235,7 +235,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.help.pending_review": "Nuestra revisión automática marcó algo, o no terminó, así que alguien de Louisiana Helpr lo está revisando antes de que lo vean los compradores. Recibirá un aviso cuando termine.",
   "decl.help.rejected": "Este anuncio no fue aprobado. El motivo está abajo.",
   "decl.help.removed": "Louisiana Helpr retiró este anuncio después de un reporte. El motivo está abajo.",
-  "decl.help.paused": "Oculto para los compradores. Vuelva a publicarlo cuando quiera.",
+  "decl.help.paused": "Oculto para los compradores. Vuelva a ponerlo a la venta cuando quiera.",
   "decl.help.withdrawn": "Los compradores no lo ven. Vuelva a publicarlo para ponerlo de nuevo con fotos nuevas.",
   "decl.yourListing": "Su anuncio: {status}",
   "decl.line.pending_review": "En revisión. Le enviaremos un aviso cuando termine.",

@@ -22,8 +22,8 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           if (reviewNext) markReviewPrompt(view.orderId);\n |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | view={reviewNext ? { ...view, action: REVIEW_ACTION } : view} | view={view}
  * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |   IF FOUND AND o.status = 'refunded'\n | IF false\n
- * @mutate supabase/migrations/20261210130000_q4_34_review_asks_on_the_newest_handover.sql | not the bare Buying tab.\n      format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id); | not the bare Buying tab.\n      '/declutter?view=cart', o.seller_id);
- * @mutate supabase/migrations/20261210130000_q4_34_review_asks_on_the_newest_handover.sql |     format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);\n  END IF; |     '/declutter?view=cart', o.seller_id);\n  END IF;
+ * @mutate supabase/migrations/20261210200527_q4_34_block_preview_free_and_seller_review_links.sql | not the bare Buying tab.\n      format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id); | not the bare Buying tab.\n      '/declutter?view=cart', o.seller_id);
+ * @mutate supabase/migrations/20261210200527_q4_34_block_preview_free_and_seller_review_links.sql |     format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);\n  END IF; |     '/declutter?view=cart', o.seller_id);\n  END IF;
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -223,7 +223,8 @@ describe("Q4-54 Declutter free items and donations", () => {
     // (run verbatim in src/test/pglite/q454EnjoyNoticeOpensTheReview.pglite.mjs).
     const def = effectiveDefs(join(root, "supabase/migrations")).get("declutter_complete_handover");
     // Q4-34 (20261210130000) restated it next, verbatim plus the seller's and giver's review asks.
-    expect(def?.file).toBe("20261210130000_q4_34_review_asks_on_the_newest_handover.sql");
+    // Q4-34 review (20261210200527) restated it again: the seller-side links open the review sheet too.
+    expect(def?.file).toBe("20261210200527_q4_34_block_preview_free_and_seller_review_links.sql");
     const body = def?.stmt ?? "";
     expect(body).toMatch(/Leave the giver a review\.', public\.declutter_order_items_named\(o\.id\)\),\s*(?:--[^\n]*\n\s*)?format\('\/declutter\?tab=buying&order=%s&review=1', o\.id\), o\.seller_id\)/);
     expect(body).toMatch(/You can add a tip for your Helpr in Buying\.' ELSE '' END,\s*(?:--[^\n]*\n\s*)?format\('\/declutter\?tab=buying&order=%s&review=1', o\.id\), o\.seller_id\)/);

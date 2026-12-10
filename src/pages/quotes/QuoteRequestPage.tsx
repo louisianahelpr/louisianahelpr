@@ -164,6 +164,8 @@ function SetMyOwnPrice({ request }: { request: MyQuoteRequest }) {
 /** Q1874: only a job whose money is held or paid out reads "paid". */
 function bookedNoticeTitle(p: Exclude<BookedJobPayment, "not_paid">, ownPrice: boolean): string {
   if (p === "paid") return ownPrice ? "Posted and paid" : "Booked and paid";
+  // Q2116: paid, nobody hired yet. A request posted at the poster's own price is an open job, so that is "Posted and paid".
+  if (p === "paid_not_booked") return ownPrice ? "Posted and paid" : "Paid, waiting on your Helpr";
   if (p === "refunded") return "Refunded";
   if (p === "cancelled") return "Cancelled";
   if (p === "cancelling") return "Being cancelled";
@@ -275,7 +277,9 @@ function RequestView({ id }: { id: string }) {
       )}
       {bookedJobId && paid.data && paid.data !== "not_paid" && (
         <QuotesNotice title={bookedNoticeTitle(paid.data, ownPrice)}>
-          {BOOKED_NOTICE_BODY[paid.data] ? <p>{BOOKED_NOTICE_BODY[paid.data]}</p> : null}
+          {paid.data === "paid_not_booked" && !ownPrice
+            ? <p data-quote-paid-not-booked="">Your payment arrived. We'll tell you as soon as your Helpr is booked.</p>
+            : BOOKED_NOTICE_BODY[paid.data] ? <p>{BOOKED_NOTICE_BODY[paid.data]}</p> : null}
           <Link to={`/jobs/${bookedJobId}`} className="font-medium text-foreground underline underline-offset-2">
             Open the job
           </Link>

@@ -19,7 +19,7 @@
 // @mutate supabase/migrations/20261103075222_offer_closed_on_cancel.sql |      WHERE public.job_payment_is_listed(OLD.payment_status) |      WHERE true
 // @mutate supabase/migrations/20261103075222_offer_closed_on_cancel.sql |   AFTER UPDATE OF status ON public.jobs | AFTER UPDATE OF title ON public.jobs
 // @mutate supabase/migrations/20261103075222_offer_closed_on_cancel.sql |   ELSIF NEW.status::text = 'open' AND NEW.direct_offer_status = 'withdrawn' THEN | ELSIF false THEN
-// @mutate supabase/migrations/20261103075222_offer_closed_on_cancel.sql |   IF v_offer_status = 'withdrawn' AND v_job_status IS DISTINCT FROM 'open' THEN | IF false THEN
+// @mutate supabase/migrations/20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql |   IF v_offer_status = 'withdrawn' AND v_job_status IS DISTINCT FROM 'open' THEN | IF false THEN
 import { describe, it, expect } from "vitest";
 import { join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";

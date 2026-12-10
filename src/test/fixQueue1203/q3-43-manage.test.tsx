@@ -48,7 +48,7 @@ function sheet() {
 const group = (title: string) => document.querySelector(`[data-manage-group="${title}"]`) as HTMLElement | null;
 
 describe("Manage listing regrouped (FTU-0853 FTU-1195 FTU-1776)", () => {
-  it("FTU-1776: Edit, Price, Pause, Mark sold elsewhere and Delete show first; the rest wait under Selling extras", async () => {
+  it("FTU-1776: Edit, Price, Pause, Mark sold elsewhere and Take down show first; the rest wait under Selling extras", async () => {
     sheet();
     expect(await screen.findByText("Lower the price over time")).toBeTruthy();
     // The Delete row reads "Take down" since fix queue Q4-65 (it takes the listing down).

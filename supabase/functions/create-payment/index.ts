@@ -87,6 +87,7 @@ import { withWalletCustomer, StripeCustomerUnavailable } from "../_shared/stripe
 import { withSavedCardLimit, withoutSave, TooManySavedCards, isTooManySavedCardsError, TOO_MANY_SAVED_CARDS_COPY } from "../_shared/savedCardLimit.ts";
 import { clawBackReleasedPayout } from "../_shared/chargebackClawback.ts";
 import { loadBanReviewUsers } from "../_shared/banReview.ts";
+import { quoteJobPayRefusal } from "../_shared/quoteJobPayable.ts";
 import { paymentMethodFromCharge, refundNoticeProblem, sendRefundNotice, type RefundNoticeInput } from "../_shared/refundNotice.ts";
 import {
   giftCardStripeMode,
@@ -308,7 +309,7 @@ async function refuseQuoteJobPriceMismatch(
   budget: unknown,
   /** jobs.offered_to_helper_id: the quoter a quote-booked job is offered to. */
   offeredToHelperId?: string | null,
-): Promise<void> {
+): Promise<boolean> {
   const { data: links, error: linkErr } = await db
     .from("job_quote_requests").select("id").eq("job_id", jobId).limit(5);
   if (linkErr) {
@@ -316,7 +317,7 @@ async function refuseQuoteJobPriceMismatch(
     throw new PublicError("Could not check this job's agreed quote. Please try again in a moment.");
   }
   const ids = ((links ?? []) as Array<{ id: string }>).map((r) => r.id);
-  if (ids.length === 0) return;
+  if (ids.length === 0) return false;
   const { data: accepted, error: acceptedErr } = await db
     .from("job_quotes").select("price_cents").in("request_id", ids).eq("status", "accepted");
   if (acceptedErr) {
@@ -344,6 +345,8 @@ async function refuseQuoteJobPriceMismatch(
     console.error(`[create-payment] job ${jobId} budget ${budgetCents} != accepted quote price; refusing escrow`);
     throw new PublicError("This job's price doesn't match the quote you agreed, so it can't be paid for. Contact support.");
   }
+  // Q2116: true = a job linked to a quote request (the caller then checks the quoter's offer is still payable).
+  return true;
 }
 
 /**
@@ -643,7 +646,15 @@ serve(async (req) => {
       // future server path that writes jobs.budget: when an accepted quote is
       // linked to this job, round(budget * 100) must equal its price_cents.
       // FAIL CLOSED on an unreadable quote table, as the dispute read above.
-      await refuseQuoteJobPriceMismatch(supabaseAdmin, jobId, job.budget, job.offered_to_helper_id);
+      const quoteLinked = await refuseQuoteJobPriceMismatch(supabaseAdmin, jobId, job.budget, job.offered_to_helper_id);
+      // Q2116 (lh-money-escrow@28a5ed3d7#2): a job booked as a direct offer to its quoter is paid only while that
+      // offer can still be taken (job open, offer pending, start not passed). Paid after, nobody can be hired into it
+      // and the money would only come back by a cancel; refused here first, before any Stripe call.
+      const quotePayRefusal = quoteLinked ? quoteJobPayRefusal(job, Date.now()) : null;
+      if (quotePayRefusal) {
+        console.warn(`[create-payment] refusing escrow for quote job ${jobId}: status=${job.status} offer=${job.direct_offer_status}`);
+        throw new PublicError(quotePayRefusal);
+      }
 
       // ─── Where a cancelled checkout lands (Q1862) ───
       // Post a Job by default; the quote screens send their own request page.
@@ -1312,25 +1323,12 @@ serve(async (req) => {
       const helperFeePercent = isPosterFee ? 0 : HELPR_FLAT_FEE_PERCENT;
       const onboardingFeeCents = settings.onboarding_fee_cents; // NOT NULL DEFAULT 200 in schema
 
-      // Check if the poster owes the one-time onboarding fee (first job post).
-      // Owner, 2026-10-11: the poster's tier no longer prices anything at
-      // checkout (posters pay no platform percentage on any tier; the service
-      // fee is Stripe's card cost only, `posterCardCostFeeCents`), so the
-      // tier columns are not read here any more.
-      const { data: posterProfile, error: posterProfileErr } = await supabaseAdmin
-        .from("profiles")
-        .select("onboarding_fee_paid")
-        .eq("user_id", user.id)
-        .single();
-      if (posterProfileErr) {
-        // Don't fail the charge, but make the failure findable, never silent.
-        // Critically, only bill the one-time onboarding fee when we can PROVE
-        // it's unpaid: a read failure leaves posterProfile null, so guarding on
-        // `!!posterProfile` prevents re-charging onboarding to someone who
-        // already paid it.
-        console.error(`[create-payment] poster profile read failed — skipping onboarding charge:`, posterProfileErr);
-      }
-      const owesOnboardingFee = !!posterProfile && !posterProfile.onboarding_fee_paid && onboardingFeeCents > 0;
+      // Owner 2026-12-09 ~4:20 PM: "Posters don't pay a fee... the fee would come out of the helpr's payout."
+      // A poster's checkout is the job price (plus any sales tax) and nothing else: no service fee, no card fee and
+      // NO one-time setup fee. The $2 setup fee is taken from the Helpr's first payout (release-payout, on
+      // profiles.onboarding_fee_paid), never charged to a poster here. Before this, a first-time poster's checkout
+      // carried a "One-time account setup" line (6 jobs on prod, the last 2026-10-30; those rows are left as they are).
+      const owesOnboardingFee = false as boolean;
       // Stamped on the job (platform_fee_percent, the poster-side column) and
       // on the PaymentIntent metadata, so the row records which pricing it was
       // charged under: 0 = card cost only (owner, 2026-10-11).

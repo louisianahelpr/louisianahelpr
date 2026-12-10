@@ -12,9 +12,9 @@
  *   - the admins' "Job disputed" is never on it (test disputes must never mail the owner);
  *   - the three restated senders never skip the in-app row on a switch (#6).
  *
- * @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql |       'Date or time request withdrawn', 'New date or time not applied', 'Your new time wasn''t answered') THEN 'job_updates' |       'Date or time request withdrawn', 'New date or time not applied') THEN 'job_updates'
- * @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work') THEN 'work_status' |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work', 'Job disputed') THEN 'work_status'
- * @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!') THEN p_type |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!', 'Nobody sends this') THEN p_type
+ * @mutate supabase/migrations/20261209235000_job_visits.sql |       'Date or time request withdrawn', 'New date or time not applied', 'Your new time wasn''t answered') THEN 'job_updates' |       'Date or time request withdrawn', 'New date or time not applied') THEN 'job_updates'
+ * @mutate supabase/migrations/20261209235000_job_visits.sql |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work') THEN 'work_status' |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work', 'Job disputed') THEN 'work_status'
+ * @mutate supabase/migrations/20261209235000_job_visits.sql |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!') THEN p_type |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!', 'Nobody sends this') THEN p_type
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -54,8 +54,9 @@ describe("Jobs notices email (Jobs audit 11-08 #2)", () => {
     // reminders to the 20261203183925 (JOB-371) set, which added
     // review-nag-cron's two reminders to the 20261110205345 (F508) set. 20261207154035 (FTU-0567) restates it with
     // 'You''re booked' in place of 'Job funded'. 20261209214119 (Q4-61 JOB-610) restates that with the 'Running late'
-    // notice on the Job updates switch.
-    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261209214119_/);
+    // notice on the Job updates switch. 20261209235000 (job visits, owner 12-09) restates that with the visit notices'
+    // titles on the Job updates switch.
+    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261209235000_/);
   });
   it("every listed title is written by a live sender (SQL or edge)", () => {
     const missing = listed.filter((t) => !ALL_SQL.includes(`'${t.replace(/'/g, "''")}'`) && !EDGE.includes(`"${t}"`));

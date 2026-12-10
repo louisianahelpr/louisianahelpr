@@ -955,7 +955,10 @@ describe("create-payment edge function", () => {
       });
     });
 
-    it("appends the $2 onboarding line item for a poster who has not paid it", async () => {
+    // Owner 2026-12-09 ~4:20 PM: "Posters don't pay a fee... the fee would come out of the helpr's payout."
+    // Was: a first-time poster's checkout carried a $2 "One-time account setup" line. Now the poster pays the job
+    // price only, even when their account has not paid the setup fee (release-payout takes it from a first payout).
+    it("never charges a poster the $2 setup fee, even one whose account has not paid it", async () => {
       seedAuth(scenario, POSTER);
       scenario.reads.jobs = {
         rows: [
@@ -989,15 +992,18 @@ describe("create-payment edge function", () => {
         (li: { price_data: { product_data: { name: string } } }) =>
           li.price_data.product_data.name === "One-time account setup",
       );
-      expect(setupItem).toBeDefined();
-      expect(setupItem.price_data.unit_amount).toBe(200);
-      expect(args.metadata.onboarding_fee_charged).toBe("true");
-      // Q1346: stripe-webhook stamps jobs.onboarding_fee_amount from this
-      // metadata, so it must be exactly the line item the card was billed.
-      expect(args.metadata.onboarding_fee_cents).toBe(String(setupItem.price_data.unit_amount));
+      expect(setupItem).toBeUndefined();
+      // stripe-webhook (settleOnboardingFee / cardHoldCheckout) claims and records the fee only on this flag.
+      expect(args.metadata.onboarding_fee_charged).toBe("false");
+      // Only the job price is billed: every line is the job's own (no fee line of any kind).
+      const total = args.line_items.reduce(
+        (sum: number, li: { price_data: { unit_amount: number }; quantity: number }) => sum + li.price_data.unit_amount * li.quantity,
+        0,
+      );
+      expect(total).toBe(5000);
       expect(args.metadata.job_id).toBe("job-1");
     });
-    // @mutate supabase/functions/create-payment/index.ts | onboarding_fee_charged: owesOnboardingFee ? "true" : "false", onboarding_fee_cents: String(onboardingFeeCents), | onboarding_fee_charged: owesOnboardingFee ? "true" : "false", onboarding_fee_cents: String(onboardingFeeCents + 1),
+    // @mutate supabase/functions/create-payment/index.ts | const owesOnboardingFee = false as boolean; | const owesOnboardingFee = true as boolean;
 
     it("flags an auto repair job as LA-taxable labor (tax_code txcd_20080005, Repair of Tangible Personal Property)", async () => {
       seedAuth(scenario, POSTER);

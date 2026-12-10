@@ -1667,9 +1667,13 @@ export default defineConfig(({ mode, command }) => ({
             // Declutter closure (decl-item-first, declutter-item-pages, signed-in-late, ...) before the Hub could run (guide
             // speed 1124, speed-1122n S2/S8; local build, Slow 4G + 4x, 375). Its own tiny chunk, ranked above every Declutter
             // group. Guard: src/test/publicPagesSkipSignedInChunks.test.ts.
+            // 12-7: storagePath.ts (its openableDocumentUrl checks the Hub's organizer links; import-free) joins it. It was boot
+            // code while authSignOut.ts imported proofPhotoStorage.ts; with the sign cache split out (Q178, /home's budget)
+            // bootReach calls it signed-in-only (Declutter, Messages), so a cold /holidays would have fetched a signed-in chunk
+            // for it. The Hub already loads this chunk; Declutter's and Messages' screens get one ~1 KB leaf chunk.
             {
               name: "maps-link",
-              test: /[\\/]src[\\/]lib[\\/]mapsLink\.ts$/,
+              test: /[\\/]src[\\/]lib[\\/](mapsLink|storagePath)\.ts$/,
               priority: 18 /* rolldown reads priority as a whole number: 17.5 tied the 17.x Declutter groups, which come first */,
               minSize: 0,
               includeDependenciesRecursively: false /* the module alone (maps-link) */,
@@ -2098,6 +2102,11 @@ export default defineConfig(({ mode, command }) => ({
               test: (id: string) => SHARED_DIR_RE.test(id) && homeOnly(norm(id)) && reachesClient.has(norm(id)),
               minShareCount: 2,
               priority: 11,
+              // Land #5229 (12-09): with the proof-photo signer off Home's reach the group fell under the global
+              // minSize (30_000 above), was not formed, and its modules (authSignOut, useFeature...) joined home-shared, which
+              // the guest landing imports: the Supabase client went onto Index's first paint (check-deferred-vendors,
+              // CI 48437688225). The split is by what a module imports, never by size.
+              minSize: 0,
               includeDependenciesRecursively: false /* the modules alone, as in home-shared */,
             },
             {

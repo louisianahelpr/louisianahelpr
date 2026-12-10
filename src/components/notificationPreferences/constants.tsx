@@ -51,6 +51,7 @@ export const defaultPrefs: Prefs = {
   remind_two_hours: true,
   remind_morning_of: true,
   remind_head_out: true,
+  remind_job_visit: true,
   quiet_start: null,
   quiet_end: null,
 };

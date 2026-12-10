@@ -9,7 +9,7 @@
 // Q1169: the trigger's count charges the platform's notices to the poster again.
 // @mutate supabase/migrations/20261004001242_messages_status_notices_and_sender_writes.sql | AND NOT is_system\n |
 // Q1169: the INSERT policy's copy of the count charges them again (the two counts disagree).
-// @mutate supabase/migrations/20261004001242_messages_status_notices_and_sender_writes.sql | AND NOT m.is_system\n |
+// @mutate supabase/migrations/20261209235001_job_visits_open_messaging.sql | AND NOT m.is_system\n |
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

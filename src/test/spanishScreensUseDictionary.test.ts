@@ -251,6 +251,23 @@ const CONVERTED = [
   // Q4-71 review (JOB-345): the tax export's dialog and files, and the payout account card.
   "src/components/EarningsExport.tsx",
   "src/components/PayoutSetupForm.tsx",
+  // FTU-0776 (fix queue Q3-43): the offer, hold, checkout and after-purchase screens.
+  "src/components/declutter/DeclutterYourOffer.tsx",
+  "src/components/declutter/OfferSuggestion.tsx",
+  "src/components/declutter/DeclutterItemRows.tsx",
+  "src/components/declutter/DeclutterBundleRow.tsx",
+  "src/components/declutter/DeclutterMovingSaleNote.tsx",
+  "src/components/declutter/DeclutterBundleRequests.tsx",
+  "src/components/declutter/DeclutterMeetup.tsx",
+  "src/components/declutter/SellerDeliveryChoice.tsx",
+  "src/components/declutter/DropoffAddressField.tsx",
+  "src/components/declutter/BoughtWhatNext.tsx",
+  "src/components/declutter/DeclutterPaySettling.tsx",
+  "src/components/declutter/DeclutterReportListing.tsx",
+  "src/components/declutter/DeclutterSkeletons.tsx",
+  "src/components/declutter/DeclutterGallery.tsx",
+  "src/components/declutter/DeclutterGuest.tsx",
+  "src/components/declutter/DeclutterItemView.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
@@ -262,6 +279,11 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/money/MoneyHelp.tsx": ["How does this work? (payments, payouts, fees and refunds)"],
   // The time zone the review dates are read in (Intl), not words.
   "src/components/shops/ShopReviews.tsx": ["America/Chicago"],
+  // FTU-0776 (Q3-43): the meeting time's time zone (Intl), not words.
+  "src/components/declutter/DeclutterMeetup.tsx": ["America/Chicago"],
+  // FTU-0776 (Q3-43): CORE_GUEST is enCore's g.logIn / g.signUp English, read through wordInLang (es.ts has both);
+  // q5-120 holds that line word for word, so the two words sit in a table instead of beside each call.
+  "src/components/declutter/DeclutterGuest.tsx": ["Log in", "Join free"],
   // A report tag (ReportErrorScreen source), never shown.
   "src/components/shops/PublicShopView.tsx": ["PublicShopView.load"],
   // Social pages (12-03, L2): the error report's source tag when the in-app browser sheet fails to open, never shown.

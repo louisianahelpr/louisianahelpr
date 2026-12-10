@@ -15,7 +15,7 @@
  *
  * #3 (High): /search was English in Español. #5 (Medium): it searched only on Enter.
  * @mutate src/pages/search/SearchStart.tsx | text-muted-foreground px-1">{t("srch.everySection")}</p> | text-muted-foreground px-1">Search every section at once.</p>
- * @mutate src/components/savedSearches/SaveSearchButton.tsx |         {t("srch.save")}\n |         Save this search\n
+ * @mutate src/components/savedSearches/SaveSearchButton.tsx |         {compact ? t("srch.saveShort") : t("srch.save")}\n |         {compact ? t("srch.saveShort") : "Save this search"}\n
  * @mutate src/pages/search/SearchPage.tsx |     if (next === q) return;\n |     return;\n
  *
  * #4 (High): the Needs-you Declutter to-dos were English in Español ("Pick up ...", "Open order").

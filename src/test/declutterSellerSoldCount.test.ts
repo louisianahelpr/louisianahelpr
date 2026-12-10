@@ -6,8 +6,8 @@
  * without the migration; RED on 5 planted defects: paid-not-handed counted, free counted, seed shown, no switch
  * gate, anon granted).
  */
-// @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | o.status = 'handed_over' AND c.price_cents > 0 | o.status IN ('handed_over', 'paid')
-// @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |      AND public.seed_hidden_for(v_uid) THEN\n    RETURN 0; |      AND false THEN\n    RETURN 0;
+// @mutate supabase/migrations/20261210211744_declutter_sold_items_on_profile.sql | o.status = 'handed_over' AND c.price_cents > 0\n             -- DEC-499 | o.status IN ('handed_over', 'paid') AND c.price_cents > 0\n             -- DEC-499
+// @mutate supabase/migrations/20261210211744_declutter_sold_items_on_profile.sql |      AND public.seed_hidden_for(v_uid) THEN\n    RETURN 0; |      AND false THEN\n    RETURN 0;
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

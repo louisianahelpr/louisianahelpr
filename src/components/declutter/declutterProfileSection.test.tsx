@@ -16,6 +16,14 @@
  * @mutate src/components/declutter/DeclutterProfileSection.tsx | queryFn: () => fetchSellerSoldCount(userId), enabled: on }); | queryFn: () => fetchSellerSoldCount(userId), enabled: true });
  * @mutate src/lib/declutter/profile.ts |   if (res.error && isMissingRpcNamed(res.error, "declutter_seller_sold_count")) return null; |   void isMissingRpcNamed;
  * @mutate src/lib/declutter/profile.ts |   const res = await supabase.rpc("declutter_seller_sold_count", { p_seller_id: sellerId }); |   const res = await supabase.rpc("declutter_seller_sold_count", { p_seller_id: "me" });
+ * Owner 12-10 ("all my sold things should show on my profile"): a "Sold" grid of Declutter sales AND items marked
+ * sold elsewhere (declutter_seller_sold_items, 20261210211744), photo + title + price + date only, twelve then See all.
+ * Server side (both kinds, the count equals the list, no private column): src/test/pglite/declutterSoldItemsOnProfile.pglite.mjs
+ * @mutate src/components/declutter/DeclutterProfileSection.tsx |       {soldCount > 0 && <SoldItemsGrid userId={userId} count={soldCount} />} |       {soldCount < 0 && <SoldItemsGrid userId={userId} count={soldCount} />}
+ * @mutate src/components/declutter/DeclutterProfileSection.tsx |         {count > SOLD_ITEMS_FIRST && ( |         {count > 99999 && (
+ * @mutate src/components/declutter/DeclutterProfileSection.tsx | queryFn: () => fetchSellerSoldItems(userId, SOLD_ITEMS_ALL), enabled: all }); | queryFn: () => fetchSellerSoldItems(userId, SOLD_ITEMS_FIRST), enabled: all });
+ * @mutate src/lib/declutter/profile.ts |   if (res.error && isMissingRpcNamed(res.error, "declutter_seller_sold_items")) return null; |   void isMissingRpcNamed;
+ * @mutate src/lib/declutter/profile.ts | export const SOLD_ITEMS_FIRST = 12; | export const SOLD_ITEMS_FIRST = 200;
  * A3-75 (audit 11-01): each review shown has Report, which opens the shared ReportDialog for that review.
  * @mutate src/components/declutter/DeclutterProfileSection.tsx | onClick={() => setReporting(r.id)} data-report="declutter_review" | onClick={() => setReporting(null)} data-report="declutter_review"
  * @mutate src/components/declutter/DeclutterProfileSection.tsx | reportedType="declutter_review" reportedId={reporting} | reportedType="review" reportedId={reporting}
@@ -30,12 +38,14 @@ const state = vi.hoisted(() => ({
   sold: 0 as number | "missing",
   failReviews: 0,
   failSold: 0,
+  soldItems: [] as unknown[] | "missing",
   calls: [] as unknown[],
 }));
 
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => state.on }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    storage: { from: () => ({ getPublicUrl: (p: string) => ({ data: { publicUrl: `/storage/v1/object/public/declutter/${p}` } }) }) },
     rpc: async (name: string, args: unknown) => {
       state.calls.push([name, args]);
       if (name === "declutter_seller_sold_count") {
@@ -47,6 +57,13 @@ vi.mock("@/integrations/supabase/client", () => ({
           return { data: null, error: { message: "feature_disabled", code: "42501" } };
         }
         return { data: state.sold, error: null };
+      }
+      if (name === "declutter_seller_sold_items") {
+        if (state.soldItems === "missing") {
+          return { data: null, error: { message: "Could not find the function public.declutter_seller_sold_items(p_limit, p_seller_id) in the schema cache", code: "PGRST202" }, status: 404 };
+        }
+        const limit = (args as { p_limit: number }).p_limit;
+        return { data: state.soldItems.slice(0, limit), error: null };
       }
       if (state.failReviews > 0) {
         state.failReviews--;
@@ -62,6 +79,7 @@ vi.mock("@/components/ReportDialog", () => ({
 }));
 
 import { DeclutterProfileSection } from "./DeclutterProfileSection";
+import { fetchSellerSoldItems } from "@/lib/declutter/profile";
 
 const review = (id: string, side: "buyer" | "seller", stars: number, comment: string | null, tags: string[] = [], day = 21) => ({
   id, reviewer_side: side, stars, comment, created_at: `2026-10-${day}T15:00:00Z`, tags,
@@ -80,6 +98,7 @@ beforeEach(() => {
   state.sold = 0;
   state.failReviews = 0;
   state.failSold = 0;
+  state.soldItems = [];
   state.calls = [];
 });
 
@@ -177,5 +196,71 @@ describe("Declutter sales and reviews on a profile (#61)", () => {
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveAttribute("data-type", "declutter_review");
     expect(dialog).toHaveAttribute("data-id", "r1");
+  });
+
+  describe("owner 12-10: the Sold grid", () => {
+    const sold = (n: number, kind: "declutter" | "elsewhere", day: number, photo = true) => ({
+      item_id: `i${n}`, title: `${kind === "declutter" ? "Declutter sale" : "Sold elsewhere"} ${n}`, price_cents: 1000 + n,
+      sold_at: `2026-11-${String(day).padStart(2, "0")}T15:00:00Z`, cover_path: photo ? `s1/declutter/i${n}/a.jpg` : null,
+    });
+    const grid = () => waitFor(() => {
+      const g = document.querySelector("[data-profile-sold-items]");
+      expect(g).not.toBeNull();
+      return g!;
+    });
+
+    it("shows both Declutter sales and sold-elsewhere items, newest first, with photo, title, price and date; the count matches", async () => {
+      state.soldItems = [sold(1, "elsewhere", 28), sold(2, "declutter", 20), sold(3, "elsewhere", 5, false)];
+      state.sold = 3;
+      show();
+      const g = await grid();
+      const cards = [...g.querySelectorAll("[data-sold-item]")];
+      expect(cards).toHaveLength(3);
+      expect(cards.map((c) => c.querySelector("[title]")?.textContent)).toEqual(["Sold elsewhere 1", "Declutter sale 2", "Sold elsewhere 3"]);
+      expect(cards[0].querySelector("img")?.getAttribute("src")).toContain("s1/declutter/i1/a.jpg");
+      expect(cards[2].querySelector("img")).toBeNull();
+      expect(cards[0]).toHaveTextContent("Sold Nov 28");
+      expect(cards[0]).toHaveTextContent("$");
+      // The heading's "N sold" and the grid are the same server rows: 3 and 3.
+      expect(document.querySelector("[data-profile-sold]")).toHaveTextContent("3 sold");
+      expect(state.calls).toContainEqual(["declutter_seller_sold_items", { p_seller_id: "u1", p_limit: 12 }]);
+      expect(g.querySelector("[data-profile-sold-all]")).toBeNull();
+      expect(g.querySelector("a")).toBeNull();
+    });
+
+    it("nothing private: a card renders only the public fields even if the server sent more", async () => {
+      state.soldItems = [{ ...sold(1, "declutter", 2), buyer_id: "buyer-secret", total_cents: 777, address: "12 Secret Ln", buyer_name: "Bobby Buyer" }];
+      state.sold = 1;
+      show();
+      const g = await grid();
+      expect(g).toHaveTextContent("Declutter sale 1");
+      expect(g.textContent).not.toMatch(/buyer-secret|Secret Ln|Bobby|7\.77/);
+    });
+
+    it("twelve at first; See all reads the rest (limit 200) and Show fewer goes back", async () => {
+      state.soldItems = Array.from({ length: 15 }, (_, i) => sold(i + 1, i % 2 ? "declutter" : "elsewhere", 28 - i));
+      state.sold = 15;
+      show();
+      const all = await screen.findByRole("button", { name: "See all" });
+      expect(document.querySelectorAll("[data-sold-item]")).toHaveLength(12);
+      fireEvent.click(all);
+      await waitFor(() => expect(document.querySelectorAll("[data-sold-item]")).toHaveLength(15));
+      expect(state.calls).toContainEqual(["declutter_seller_sold_items", { p_seller_id: "u1", p_limit: 200 }]);
+      fireEvent.click(screen.getByRole("button", { name: "Show fewer" }));
+      await waitFor(() => expect(document.querySelectorAll("[data-sold-item]")).toHaveLength(12));
+    });
+
+    it("the list read not deployed yet: the sold line stays, no grid, no error", async () => {
+      state.soldItems = "missing";
+      state.sold = 2;
+      show();
+      await screen.findByRole("region", { name: "Declutter" });
+      await settle();
+      expect(document.querySelector("[data-profile-sold]")).toHaveTextContent("2 sold");
+      expect(document.querySelector("[data-profile-sold-items]")).toBeNull();
+      expect(screen.queryByText(/couldn't load/)).toBeNull();
+      // Not an error (which the query cache would log as a defect): the read answers null until it is deployed.
+      await expect(fetchSellerSoldItems("u1")).resolves.toBeNull();
+    });
   });
 });

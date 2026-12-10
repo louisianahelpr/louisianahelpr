@@ -57,6 +57,10 @@ export const enDeclReview = {
   "dcr.profile.reviews": "{n} reviews",
   "dcr.profile.starsFrom": "stars from",
   "dcr.profile.noneYet": "No Declutter reviews yet",
+  "dcr.profile.soldTitle": "Sold",
+  "dcr.profile.soldOn": "Sold {date}",
+  "dcr.profile.soldAll": "See all",
+  "dcr.profile.soldFewer": "Show fewer",
 } as const;
 
 addEnglish(enDeclReview);

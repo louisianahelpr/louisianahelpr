@@ -107,6 +107,8 @@ function FreeClaimPanel({ item }: { item: DeclutterItem }) {
 function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   return <Suspense fallback={null}><FreeRequestsForGiverLazy item={item} /></Suspense>;
 }
+// FTU-1763: after the pick, who is coming and when (DeclutterFreeClaim's chunk, loaded only on the giver's own page).
+const FreeGiverPicked = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeGiverPicked })));
 
 export default function ItemView({ itemId }: { itemId: string }) {
   const { user } = useCurrentUser();
@@ -470,6 +472,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
           {isSeller && it.status === "live" && free && <FreeRequestsForGiver item={it} />}
           {isSeller && (it.status === "live" || it.status === "paused") && <Suspense fallback={null}><SellerListingPanel item={it} coverUrl={urls[0] ?? null} onDeleted={() => navigate("/declutter?tab=selling")} /></Suspense>}
           {isSeller && user && it.status === "live" && it.accepts_trades === true && <Suspense fallback={null}><ItemTradeOffers itemId={it.id} userId={user.id} /></Suspense>}
+          {isSeller && user && free && it.status === "sold" && <Suspense fallback={null}><FreeGiverPicked itemId={it.id} userId={user.id} /></Suspense>}
           {isSeller && it.status !== "live" && it.status !== "paused" && (
             <DeclutterNotice title={t("decl.yourListing", { status: sellerStatusLabel(it, tradedFor.get(it.id) ?? null) })}>
               {it.status === "pending_seller_approval" ? t("ip.helpPendingApproval") : statusHelp(it.status)}

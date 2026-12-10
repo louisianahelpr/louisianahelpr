@@ -1,0 +1,122 @@
+/**
+ * Fix queue 1203 Q4-80: pieces of the Manage listing sheet (DeclutterManageListing.tsx), kept here so that file stays
+ * under the component size limit.
+ *   DEC-364: a paused listing's one main action, "Put back on sale", right under its summary.
+ *   DEC-379 / FTU-1194: Pause asks first, in the bulk bar's words (it closes buyers' open offers).
+ *   DEC-355: "How much each evening" (Off/5/10/15/20%), and turning drops on for a listing posted with them off or whose
+ *            lowest price is its price: it first asks for a lowest price under the price, then turns drops on.
+ */
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { ChoicePill } from "@/components/ui/ChoicePill";
+import { SheetFooter, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { DROP_PCT_CHOICES } from "@/lib/declutter/priceDrop";
+import { setDropPct, setListingDrops, setListingPrice, type DeclutterItem } from "@/lib/declutter/api";
+import { SELLER_DEFAULTS, fetchSellerDefaults, floorFromPct } from "@/lib/declutter/sellerDefaults";
+import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { formatPrice } from "@/lib/declutter/distance";
+import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
+import "@/lib/i18n/enListingParts";
+import { t } from "@/lib/i18n/language";
+
+/** DEC-364: the paused listing's primary, with what it does. */
+export function PutBackOnSale({ onClick, pending }: { onClick: () => void; pending: boolean }) {
+  return (
+    <div className="space-y-1.5" data-manage-put-back="">
+      <Button type="button" className="w-full rounded-full" onClick={onClick} disabled={pending}>
+        {pending ? t("lp.m.relisting") : t("lp.m.relist")}
+      </Button>
+      <p className="px-1 text-ds-13 text-muted-foreground">{t("lp.m.backLine")}</p>
+    </div>
+  );
+}
+
+/** DEC-379: the same ask as the bulk bar's Pause. */
+export function PauseConfirm({ open, pending, onConfirm, onClose }: { open: boolean; pending: boolean; onConfirm: () => void; onClose: () => void }) {
+  return (
+    <ConfirmSheet open={open} title={t("lp.m.pauseTitle")} confirmLabel={t("lp.m.pauseGo")} pending={pending}
+      onConfirm={onConfirm} onClose={onClose} plain pair testId="manage-pause">
+      {t("lp.m.pauseWords")}
+    </ConfirmSheet>
+  );
+}
+
+/**
+ * DEC-355: choosing a drop step. Off turns drops off; a percent sets the step and turns drops on. When the lowest price
+ * is not under the price (posted with drops off saves lowest = price), nothing could drop, so it asks for a lowest price
+ * first, prefilled from the seller's default lowest-price share, and saves it with the price unchanged.
+ */
+export function useDropChoice(item: DeclutterItem, floorCents: number | null, stopped: boolean) {
+  const qc = useQueryClient();
+  const [askPct, setAskPct] = useState<number | null>(null);
+  const defaults = useQuery({ queryKey: ["declutter", "seller-defaults", item.seller_id], queryFn: () => fetchSellerDefaults(item.seller_id), enabled: askPct !== null });
+  const price = item.current_price_cents;
+  const run = useMutation({
+    mutationFn: async ({ pct, floor }: { pct: number; floor: number | null }) => {
+      if (pct === 0) return setListingDrops(item.id, false);
+      if (floor !== null) await setListingPrice(item.id, price, floor);
+      await setDropPct(item.id, pct);
+      return setListingDrops(item.id, true);
+    },
+    onSuccess: (_d, v) => {
+      toast(v.pct === 0 ? t("lp.m.tDropsOff", { price: formatPrice(price) }) : t("lp.m.tDropPct", { pct: v.pct }));
+      setAskPct(null);
+      void qc.invalidateQueries({ queryKey: ["declutter"] });
+    },
+    onError: (err) => toast.error(declutterErrorMessage(err)),
+  });
+  const choose = (pct: number) => {
+    if (pct === 0) { if (!stopped) run.mutate({ pct: 0, floor: null }); setAskPct(null); return; }
+    if (floorCents === null || floorCents >= price) { setAskPct(pct); return; }
+    run.mutate({ pct, floor: null });
+  };
+  const floorPct = defaults.data?.floorPct ?? SELLER_DEFAULTS.floorPct;
+  const floorAsk = askPct === null ? null : (
+    <FloorAsk key={`${askPct}-${floorPct}`} priceCents={price} prefill={floorFromPct(centsToDollars(price), floorPct)} pending={run.isPending}
+      onCancel={() => setAskPct(null)} onSave={(floor) => run.mutate({ pct: askPct, floor })} />
+  );
+  // A $1 listing has no lowest price under it, so it cannot drop.
+  return { choose, floorAsk, askPct, pending: run.isPending, canDrop: price >= 200 };
+}
+
+function FloorAsk({ priceCents, prefill, pending, onCancel, onSave }: {
+  priceCents: number; prefill: string; pending: boolean; onCancel: () => void; onSave: (floorCents: number) => void;
+}) {
+  const [floor, setFloor] = useState(prefill);
+  const cents = dollarsToCents(floor);
+  const ok = cents !== null && cents >= 100 && cents < priceCents;
+  return (
+    <div className="space-y-2 pt-2" data-manage-floor-ask="">
+      <label htmlFor="manage-drop-floor" className="block text-ds-13 text-foreground">{t("lp.m.floorAsk", { price: formatPrice(priceCents) })}</label>
+      <div className="flex h-[52px] items-center gap-1 rounded-[14px] border border-border bg-card px-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring" data-field-edge="">
+        <span className="text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
+        <input id="manage-drop-floor" inputMode="decimal" value={floor} onChange={(e) => setFloor(e.target.value.replace(/[^0-9.]/g, ""))}
+          className="w-full bg-transparent text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))] outline-none focus-visible:outline-none focus-visible:ring-0" />
+      </div>
+      {!ok && floor !== "" && <p role="alert" className="text-ds-13 text-[hsl(var(--alert,4_71%_41%))]">{t("lp.m.pFloor")}</p>}
+      <SheetFooter>
+        <SheetSecondaryAction type="button" onClick={onCancel} disabled={pending}>{t("lp.m.back")}</SheetSecondaryAction>
+        <SheetPrimaryAction type="button" onClick={() => ok && onSave(cents)} disabled={pending || !ok}>{t("lp.m.floorSave")}</SheetPrimaryAction>
+      </SheetFooter>
+    </div>
+  );
+}
+
+/** DEC-355: the "How much each evening" chips under the drops switch. */
+export function DropPctChips({ value, disabled, onChoose }: { value: number; disabled: boolean; onChoose: (pct: number) => void }) {
+  return (
+    <div className="space-y-2" role="radiogroup" aria-label={t("lp.ld.howMuch")} data-manage-drop-pct="">
+      <p className="text-ds-14 font-semibold text-foreground">{t("lp.ld.howMuch")}</p>
+      <div className="flex flex-wrap gap-2">
+        {[0, ...DROP_PCT_CHOICES].map((p) => (
+          <ChoicePill key={p} selected={value === p} disabled={disabled} className="px-3" data-chip-compact="" onClick={() => onChoose(p)}>
+            {p === 0 ? t("lp.m.dropOff") : `${p}%`}
+          </ChoicePill>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -148,8 +148,8 @@ export const enDeclSell = {
   "dsl.haul.whereMany": "The Helpr's pick of a donation center, or the dump if they won't take something. The Helpr sends a photo at drop-off.",
   "dsl.haul.postedOne": "Posted as a job: you pick the day and price, and pay like any job. Booking takes it off sale.",
   "dsl.haul.postedMany": "Posted as a job: you pick the day and price, and pay like any job. Booking takes them off sale.",
-  "dsl.haul.pausedCard": "Paused items can't be hauled away. Relist an item first to add it.",
-  "dsl.haul.pausedItem": "Paused items can't be hauled away. Relist it first to add it to a haul-away.",
+  "dsl.haul.pausedCard": "Paused items can't be hauled away. Put an item back on sale first to add it.",
+  "dsl.haul.pausedItem": "Paused items can't be hauled away. Put it back on sale first to add it to a haul-away.",
   "dsl.haul.postOne": "Post a haul-away job",
   "dsl.haul.postMany": "Post a haul-away job for {n} items",
   "dsl.haul.finish": "Finish booking",
@@ -694,9 +694,6 @@ export const enDeclSell = {
   "dsl.exactSpot.btnAria": "I'm at this address, use my location",
   "dsl.exactSpot.finding": "Finding you…",
   "dsl.exactSpot.used": "Got it. We'll use where you are now.",
-  // DEC-250 review (Q4-63): the why the one-tap "ask us to decide" after the seller's no sends (declutter_refund_ask_admin).
-  "dpr.why.declined": "the seller said no and the buyer asked us to decide",
-  "dpr.why.declinedAdds": "the seller said no and the buyer asked us to decide. The buyer adds: {note}",
 } as const;
 
 addEnglish(enDeclSell);

@@ -127,7 +127,7 @@ export const enDeclutter = {
   "decl.help.pending_review": "Our automatic check flagged something, or it didn't finish, so someone from Louisiana Helpr is looking at it before buyers see it. You'll get a notice when it's done.",
   "decl.help.rejected": "This listing wasn't approved. The reason is below.",
   "decl.help.removed": "Louisiana Helpr took this listing down after a report. The reason is below.",
-  "decl.help.paused": "Hidden from buyers. Relist it any time.",
+  "decl.help.paused": "Hidden from buyers. Put it back on sale any time.",
   "decl.help.withdrawn": "Buyers can't see it. Relist it to put it up again with new photos.",
   "decl.yourListing": "Your listing: {status}",
   "decl.line.pending_review": "Being checked. We'll send you a notice when it's done.",

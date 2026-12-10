@@ -77,6 +77,13 @@ export const enFree = {
   // FTU-1334 (audit 12-03): the giver's list heading; the count only once someone asked (no "Requests (0)").
   "free.whoAsked": "Who asked",
   "free.whoAskedN": "Who asked ({n})",
+  // FTU-1763 (fix queue 1203 Q4-80): the giver's own page after the pick.
+  "free.youPicked": "You picked {name}.",
+  "free.youPickedSomeone": "You picked someone for it.",
+  "free.pickedPickup": "Pickup {time}.",
+  "free.pickedNoTime": "No pickup time yet.",
+  "free.pickedThere": "Message them or cancel from the pickup.",
+  "free.pickedOpen": "Open the pickup",
 } as const;
 
 addEnglish(enFree);

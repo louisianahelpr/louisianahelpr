@@ -324,6 +324,8 @@ export const enDeclErrors = {
   "de.sale_refunded": "This sale was refunded in full, so it can't be reviewed.",
   "de.item_in_review": "This listing is being checked. Try again in a few minutes.",
   "de.free_pickup_time_came": "The pickup time has come, so it can't be cancelled now. Message them on the order.",
+  // DEC-348 (fix queue 1203 Q4-80).
+  "de.away_seller_out": "You can't sell on Declutter right now, so your listings stay paused.",
 } as const;
 
 addEnglish(enDeclErrors);

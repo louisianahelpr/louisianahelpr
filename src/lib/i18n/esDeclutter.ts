@@ -90,7 +90,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.empty.filters": "Nada coincide con estos filtros.",
   "decl.empty.none": "Todavía no hay nada a la venta cerca de usted.",
   "decl.empty.close": "No hay nada a la venta tan cerca.",
-  "decl.emptyBody.zip": "La búsqueda mira las palabras del anuncio. Indique dónde está en Filtros > Distancia > Usar mi ubicación.",
+  "decl.emptyBody.zip": "La búsqueda mira las palabras del anuncio. Use este código postal para ver artículos cerca.",
   "decl.emptyBody.search": "Pruebe con otra palabra.",
   "decl.emptyBody.free": "Vuelva pronto, o regale algo usted.",
   "decl.emptyBody.trades": "Vuelva pronto, o abra sus propios anuncios a cambios.",
@@ -494,4 +494,8 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   // Fix queue 1203 Q4-65 (FTU-1189).
   "dsl.hist.removed": "Retirado después de un reporte. Ábralo para ver por qué.",
   "dsl.hist.rejected": "No se aprobó. Ábralo para ver por qué.",
+  // Fix queue 1203 Q4-93 (FTU-0717, DEC-018).
+  "decl.zipNear": "Ver artículos cerca de {zip}",
+  "decl.zipNotFound": "No encontramos ese código postal. Pruebe otro.",
+  "decl.sortNow": "Ordenar: {sort}",
 };

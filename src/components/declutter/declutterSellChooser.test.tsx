@@ -31,7 +31,7 @@
  * @mutate src/lib/declutter/sellChooser.ts |   return params.get("mode") === "choose"; |   return params.get("mode") !== "bunch";
  * @mutate src/components/sections/sectionsConfig.ts | add: { label: "Sell an item", path: SELL_START_PATH } | add: { label: "Sell an item", path: SELL_CHOOSER_PATH }
  * @mutate src/components/create/CreateSheet.tsx |       { label: t("cs.sellItem"), path: SELL_START_PATH }, |       { label: t("cs.sellItem"), path: "/declutter/sell" },
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | { label: t("decl.sellSomething"), to: SELL_START_PATH } | { label: t("decl.sellSomething"), to: "/declutter/sell" }
+ * @mutate src/components/declutter/DeclutterBrowseWanted.tsx | { label: t("decl.sellSomething"), to: SELL_START_PATH } | { label: t("decl.sellSomething"), to: "/declutter/sell" }
  * @mutate src/lib/declutter/sellChooser.ts | export const SELL_START_PATH = "/declutter/sell"; | export const SELL_START_PATH = "/declutter/sell?mode=choose";
  * @mutate src/components/declutter/SellChooserEntry.tsx |       to={SELL_CHOOSER_PATH} |       to="/declutter/sell"
  * @mutate src/components/mobileNav/mobileNavHelpers.ts | "/post-job", "/declutter/sell"]; | "/post-job"];
@@ -250,7 +250,7 @@ describe("every Sell button opens one item; the chooser is one tap away (ease ba
     expect(stale, "stale baseline entry in the bare-path list: remove it").toEqual([]);
     // The Sell buttons this guard was built for each name one item (SELL_START_PATH); the "More ways" rows name the
     // chooser. DeclutterHomeView's Sell buttons moved into SellChooserEntry (the phone card) and TabletSellRow (B77).
-    for (const f of ["src/components/create/CreateSheet.tsx", "src/components/declutter/DeclutterBrowseView.tsx", "src/components/sections/sectionsConfig.ts"]) {
+    for (const f of ["src/components/create/CreateSheet.tsx", "src/components/declutter/DeclutterBrowseWanted.tsx", "src/components/sections/sectionsConfig.ts"]) {
       expect(blankComments(readFileSync(join(process.cwd(), f), "utf8")), f).toMatch(/SELL_START_PATH/);
     }
     for (const f of ["src/components/declutter/SellChooserEntry.tsx", "src/components/declutter/TabletSellRow.tsx", "src/components/declutter/SellOneScreen.tsx"]) {

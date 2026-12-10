@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/DeclutterShareCard.tsx |   if (!win) void shareNative({ text: url, url }); |
  * @mutate src/lib/declutter/newThisWeek.ts |     .filter((i) => i.status === "live" && i.is_seed !== true && i.seller_id !== viewerId) |     .filter((i) => i.status === "live" && i.seller_id !== viewerId)
  * @mutate src/lib/declutter/newThisWeek.ts |       return Number.isFinite(t) && t >= since && t <= now + 60_000; |       return Number.isFinite(t);
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const showFresh = !searched && !preview && freshRows.length > 0; |   const showFresh = !preview && freshRows.length > 0;
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const showFresh = !searched && !preview && !hadPreview && freshRows.length > 0; |   const showFresh = !preview && !hadPreview && freshRows.length > 0;
  * @mutate src/lib/declutter/listingShare.ts |   track(SHARE_CLICK_EVENT, { method, surface }); |   track(SHARE_CLICK_EVENT, { method });
  * @mutate src/components/declutter/ListedWhatNext.tsx |           <ShareListingRow item={it} surface="listed" facebook={false} /> |
  */

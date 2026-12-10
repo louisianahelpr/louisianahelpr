@@ -1,0 +1,73 @@
+/**
+ * Browse's two ways to the Wanted tab, moved out of DeclutterBrowseView.tsx so that file stays under the component-size
+ * threshold (Q4-93).
+ *
+ * FTU-0705 (fix queue 1203, Q4-93): a guest gets them too. useFeature is false for every signed-out viewer, so a guest's
+ * empty search was a dead end. Declutter_wanted is on for everyone (feature_switches audience 'everyone', read on prod
+ * 12-10), and a guest only sees Browse while Declutter is open to everyone. A guest's link goes to sign-up, which comes
+ * back to the open Wanted form with the search words (wantedAskHref, or ?tab=wanted&post=1 with no words).
+ */
+import { Link } from "react-router-dom";
+import { Search } from "lucide-react";
+import { EmptyStateActions } from "@/components/ui/EmptyStateActions";
+import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
+import { useFeature } from "@/hooks/useFeature";
+import { SELL_START_PATH, wantedAskHref } from "@/lib/declutter/sellChooser";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclutter";
+import "@/lib/i18n/enDeclBrowse";
+
+/** Sign-up first, then back to `to` (a guest has no Wanted tab of their own yet). */
+const viaSignup = (to: string) => `/signup?redirect=${encodeURIComponent(to)}`;
+
+/**
+ * "Can't find it? Post what you're looking for" (owner 2026-10-28: "add a wanted link at the bottom of browse"): a
+ * quiet row under the list and inside the no-results state, to the Wanted tab. For a member only while
+ * 'declutter_wanted' is on for them, so it is never a link to a view that is not there.
+ * Guard: src/components/declutter/declutterTabs.test.tsx.
+ */
+export function WantedLink({ query = "", category = null, guest = false }: { query?: string; category?: string | null; guest?: boolean }) {
+  const on = useFeature("declutter_wanted");
+  const { t } = useLanguage();
+  if (!on && !guest) return null;
+  // A3-99: the search words go with it, into the open form (wantedAskHref).
+  const what = query.trim();
+  const to = what || category ? wantedAskHref(what, category) : "/declutter?tab=wanted";
+  return (
+    <p className="flex min-h-11 items-center justify-center text-center">
+      {/* One run of text (it wraps as a sentence at 320); link-standard's ::before gives it the 44px tap height. */}
+      <Link
+        to={guest ? viaSignup(what || category ? to : "/declutter?tab=wanted&post=1") : to}
+        data-testid="declutter-wanted-link"
+        className="link-standard text-ds-15 font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+      >
+        <span className="font-normal text-muted-foreground">{t("decl.cantFind")}</span> {what ? t("decl.askFor", { what }) : t("decl.postWanted")}
+      </Link>
+    </p>
+  );
+}
+
+/**
+ * Browse with nothing for sale near the member at all (owner 2026-10-30, via the lead). It said "Opens soon" to the
+ * owner and admins, who already HAVE Declutter, because the only live listings were test accounts' (hidden from real
+ * accounts). Now the two ways forward, as the app's pill buttons: Sell something (the sell form) and, while Wanted is
+ * on for the viewer (or for a guest, through sign-up), Post what you're looking for (the Wanted tab).
+ */
+export function NothingForSaleActions({ guest }: { guest: boolean }) {
+  const wanted = useFeature("declutter_wanted");
+  const { t } = useLanguage();
+  // Owner 11-02 (1.0.4): the same layout as Jobs' empty Browse (EmptyStateActions): "+ Sell something", then the quiet
+  // "Post what you're looking for" link. Deep audit 11-22 #11: a guest gets "Sell something" too (since 11-21 a guest
+  // fills in the listing first and signs up at the end), not "Sign up to sell".
+  return (
+    <div data-nothing-for-sale="">
+      {/* A member's own "+ Sell something" is here: the floating "+ Sell" steps aside (owner via the lead, 11-08). */}
+      <HideSectionCreateFab active={!guest} />
+      <EmptyStateActions
+        primary={{ label: t("decl.sellSomething"), to: SELL_START_PATH }}
+        secondary={guest ? { label: t("decl.postWanted"), to: viaSignup("/declutter?tab=wanted&post=1") } : wanted ? { label: t("decl.postWanted"), to: "/declutter?tab=wanted" } : null}
+        secondaryIcon={Search}
+      />
+    </div>
+  );
+}

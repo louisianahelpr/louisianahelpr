@@ -5,6 +5,7 @@
  *   DEC-379 / FTU-1194: Pause asks first, in the bulk bar's words (it closes buyers' open offers).
  *   DEC-355: "How much each evening" (Off/5/10/15/20%), and turning drops on for a listing posted with them off or whose
  *            lowest price is its price: it first asks for a lowest price under the price, then turns drops on.
+ *   DEC-350: the start "free after N days" counts from, with days paused left out (as declutter_auto_free_due does).
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,7 +15,7 @@ import { ChoicePill } from "@/components/ui/ChoicePill";
 import { SheetFooter, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { DROP_PCT_CHOICES } from "@/lib/declutter/priceDrop";
-import { setDropPct, setListingDrops, setListingPrice, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchPausedSeconds, setDropPct, setListingDrops, setListingPrice, type DeclutterItem } from "@/lib/declutter/api";
 import { SELLER_DEFAULTS, fetchSellerDefaults, floorFromPct } from "@/lib/declutter/sellerDefaults";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -119,4 +120,19 @@ export function DropPctChips({ value, disabled, onChoose }: { value: number; dis
       </div>
     </div>
   );
+}
+
+/**
+ * DEC-350: when the listing's "free after N days" clock started, as the evening sweep counts it: live_at (else
+ * created_at) moved later by the time it spent paused. While the paused time is loading, or can't be read, live_at.
+ */
+export function useOnSaleSince(item: Pick<DeclutterItem, "id" | "live_at" | "created_at">, enabled: boolean): string | null {
+  const paused = useQuery({ queryKey: ["declutter", "paused-seconds", item.id], queryFn: () => fetchPausedSeconds(item.id), enabled });
+  return onSaleSince(item.live_at ?? item.created_at, paused.data ?? 0);
+}
+
+export function onSaleSince(startedAt: string | null, pausedSeconds: number): string | null {
+  if (!startedAt) return null;
+  const t0 = Date.parse(startedAt);
+  return Number.isFinite(t0) ? new Date(t0 + pausedSeconds * 1000).toISOString() : startedAt;
 }

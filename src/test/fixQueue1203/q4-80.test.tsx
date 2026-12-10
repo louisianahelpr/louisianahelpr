@@ -1,6 +1,7 @@
 /**
  * Fix queue 1203 Q4-80: Declutter Selling tab and seller tools (DeclutterManageListing, away mode, the paused clock).
- * Server behaviour: src/test/pglite/q4-80AwayAndPausedClock.pglite.mjs (12 PASS applied 3x; NEW_MIGRATION=skip RED, 8 FAIL).
+ * Server behaviour: src/test/pglite/q4-80AwayAndPausedClock.pglite.mjs (18 PASS applied 3x; NEW_MIGRATION=skip RED, 14 FAIL)
+ * and src/test/pglite/q4-80SetPriceMakesPrivateRow.pglite.mjs (DEC-361: 12 PASS applied 3x; NEW_MIGRATION=skip RED, 7 FAIL).
  *
  * @mutate src/components/declutter/DeclutterManageListing.tsx | onClick={() => setPauseAsk(true)} | onClick={() => pause.mutate(undefined)}
  * @mutate src/components/declutter/DeclutterManageListing.tsx |             {paused && deployed && <PutBackOnSale | {false && deployed && <PutBackOnSale
@@ -8,7 +9,9 @@
  * @mutate src/components/declutter/ManageListingParts.tsx |     if (floorCents === null \|\| floorCents >= price) { setAskPct(pct); return; } |     if (floorCents === null) { setAskPct(pct); return; }
  * @mutate src/components/declutter/AwayMode.tsx | toast(n === 0 ? t("dt5.away.returnedNone") : n === 1 ? t("dt5.away.returned1") : t("dt5.away.returnedN", { n })) | toast(t("dt5.away.returned"))
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |     RAISE EXCEPTION 'pickup_windows_required' USING ERRCODE = '22023'; |     NULL;
- * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |   BEFORE UPDATE OF status ON public.declutter_items | BEFORE UPDATE OF title ON public.declutter_items
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |       AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now() |       AND i.live_at + interval '14 days' <= now()
+ * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     ON CONFLICT (item_id) DO UPDATE SET floor_price_cents = EXCLUDED.floor_price_cents, updated_at = now(); |     ON CONFLICT (item_id) DO NOTHING;
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | useState(floorCents > 0 ? centsToDollars(floorCents) : "") | useState(centsToDollars(floorCents))
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -39,6 +42,7 @@ vi.mock("@/lib/declutter/api", () => ({
   withdrawItem: async () => undefined,
   markSoldElsewhere: async () => undefined,
   fetchAutoFreeDays: async () => null,
+  fetchPausedSeconds: async () => 0,
   fetchItemDropState: async () => ({ sale_mode: "offers", last_price_drop_on: null, drop_pct: st.dropPct }),
   setAutoFreeDays: async () => null,
   fetchKeepUp: async () => false,
@@ -60,6 +64,7 @@ vi.mock("@/components/declutter/SellPorchDays", () => ({ SellPorchDays: () => nu
 
 import { ManageListingSheet } from "@/components/declutter/DeclutterManageListing";
 import { AwayCard } from "@/components/declutter/AwayMode";
+import { onSaleSince } from "@/components/declutter/ManageListingParts";
 
 const item = (over: Record<string, unknown> = {}) => ({
   id: "i1", seller_id: "me", status: "live", title: "Mid-century lamp", description: "", category: "home_decor",
@@ -108,11 +113,21 @@ describe("Q4-80 Manage listing", () => {
     await waitFor(() => expect(calls).toEqual([["relist", "i1"]]));
   });
 
-  it("DEC-361: Change price on a listing with no lowest-price row says so instead of loading forever", async () => {
+  it("DEC-361: Change price on a listing with no lowest-price row opens the editor with an empty lowest price, and saving sets one", async () => {
     st.noFloor = true;
     const v = sheet({}, "price");
-    expect(await screen.findByText("This listing has no lowest price saved, so its price can't be changed here.")).toBeTruthy();
+    expect(await screen.findByText("Set a lowest price to change this listing's price.")).toBeTruthy();
     expect(v.container.ownerDocument.querySelector('[data-manage-listing] .animate-pulse')).toBeNull();
+    const floor = screen.getByLabelText("Lowest you'll take") as HTMLInputElement;
+    expect(floor.value).toBe("");
+    expect((screen.getByLabelText("Price") as HTMLInputElement).value).toBe("38");
+    // Saving with no lowest price says what is missing and sends nothing.
+    fireEvent.click(screen.getByRole("button", { name: "Save price" }));
+    expect(await screen.findByText("Your lowest price must be at least $1 and no more than your price.")).toBeTruthy();
+    expect(calls).toEqual([]);
+    fireEvent.change(floor, { target: { value: "20" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save price" }));
+    await waitFor(() => expect(calls).toEqual([["price", "i1", 3800, 2000]]));
   });
 
   it("DEC-355: a listing posted with drops off can turn them on: it asks for a lowest price under the price, then sets the step", async () => {
@@ -184,11 +199,39 @@ describe("Q4-80 away mode and the paused clock", () => {
     expect(ret.indexOf("declutter_notify")).toBeLessThan(ret.indexOf("DELETE FROM public.declutter_seller_away"));
   });
 
-  it("DEC-350: going live after a pause moves live_at forward by the paused span (auto-free, nudge and price drops count from it)", () => {
+  it("DEC-350: paused time is kept apart (paused_seconds) and only auto-free, the nudge and price_drops leave it out; live_at is never moved", () => {
     const clock = flat(newestFunction("declutter_items_paused_clock").body);
     expect(clock).toContain("NEW.paused_at := now();");
-    expect(clock).toContain("NEW.live_at := least(now(), COALESCE(OLD.live_at, OLD.submitted_at, OLD.created_at) + (now() - OLD.paused_at));");
+    expect(clock).toContain("NEW.paused_seconds := COALESCE(OLD.paused_seconds, 0) + greatest(0, floor(extract(epoch FROM now() - OLD.paused_at)))::integer;");
+    // live_at keeps meaning "when it was listed" (saved-search new matches, Browse newest, owner counts).
+    expect(clock).not.toMatch(/NEW\.live_at\s*:=/);
     expect(clock).not.toMatch(/security definer/i);
-    for (const fn of ["declutter_auto_free_due", "declutter_price_nudge_sweep"]) expect(flat(newestFunction(fn).body), fn).toMatch(/live_at/);
+    const due = newestFunction("declutter_auto_free_due");
+    expect(due.file).toContain("20261211003000");
+    expect(flat(due.body)).toContain("COALESCE(i.live_at, i.submitted_at, i.created_at) + make_interval(secs => i.paused_seconds) + make_interval(days => p.auto_free_days) <= now()");
+    expect(flat(newestFunction("declutter_price_nudge_sweep").body)).toContain("AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now()");
+    const home = flat(newestFunction("declutter_selling_home").body);
+    expect(home.split("i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= v_now").length - 1).toBe(2);
+    expect(home).not.toMatch(/i\.live_at \+ interval '14 days'/);
+  });
+
+  it("DEC-355: the Spanish drop words match the rest of the Spanish copy (cada tarde, Apagado)", () => {
+    expect(esListingParts["lp.m.tDropPct"]).toBe("Ahora baja {pct}% cada tarde.");
+    expect(esListingParts["lp.m.dropOff"]).toBe("Apagado");
+  });
+
+  it("DEC-350: the Manage sheet's free-after age leaves paused time out too", () => {
+    expect(onSaleSince("2026-12-01T00:00:00.000Z", 3 * 86_400)).toBe("2026-12-04T00:00:00.000Z");
+    expect(onSaleSince(null, 100)).toBeNull();
+  });
+
+  it("DEC-361: the newest declutter_set_listing_price makes the missing private row, from the seller's own address for that spot", () => {
+    const fn = newestFunction("declutter_set_listing_price");
+    expect(fn.file).toContain("20261211004000");
+    const b = flat(fn.body);
+    expect(b).toContain("ON CONFLICT (item_id) DO UPDATE SET floor_price_cents = EXCLUDED.floor_price_cents");
+    expect(b).toContain("WHERE p.seller_id = v_uid");
+    expect(b).toContain("RAISE EXCEPTION 'listing_no_pickup_spot'");
+    expect(b).not.toMatch(/IF NOT FOUND THEN RAISE EXCEPTION 'item_not_found' USING ERRCODE = 'PT404'; END IF; -- Prod CHECK/);
   });
 });

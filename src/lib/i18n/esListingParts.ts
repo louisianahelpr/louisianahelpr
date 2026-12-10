@@ -612,9 +612,9 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.m.pauseTitle": "¿Pausar este anuncio?",
   "lp.m.pauseWords": "Deja de mostrarse a los compradores hasta que lo vuelva a poner a la venta. Las ofertas abiertas se cierran y se avisa a los compradores.",
   "lp.m.pauseGo": "Pausar",
-  "lp.m.dropOff": "No",
+  "lp.m.dropOff": "Apagado",
   "lp.m.floorAsk": "Para bajar el precio necesita un precio más bajo menor que {price}. Elija lo menos que aceptaría.",
   "lp.m.floorSave": "Guardar y activar",
-  "lp.m.tDropPct": "Ahora baja {pct}% cada noche.",
-  "lp.m.noFloorPrice": "Este anuncio no tiene un precio más bajo guardado, así que su precio no se puede cambiar aquí.",
+  "lp.m.tDropPct": "Ahora baja {pct}% cada tarde.",
+  "lp.m.noFloorPrice": "Ponga un precio más bajo para cambiar el precio de este anuncio.",
 };

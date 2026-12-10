@@ -323,4 +323,6 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.free_pickup_time_came": "Ya llegó la hora de recogida, así que no se puede cancelar ahora. Escríbale en el pedido.",
   // DEC-348 (fix queue 1203 Q4-80).
   "de.away_seller_out": "Ahora no puede vender en Declutter, así que sus anuncios siguen en pausa.",
+  // DEC-361 (fix queue 1203 Q4-80).
+  "de.listing_no_pickup_spot": "Este anuncio no tiene una dirección de recogida guardada. Quítelo y publíquelo otra vez para cambiar su precio.",
 };

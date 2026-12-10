@@ -7,7 +7,12 @@
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {v.can_report && <DeclutterRefundAskUs requestId={r.id} who={who} onDone={refresh} />} |           {null}
  * @mutate src/components/declutter/DeclutterRefundAskUs.tsx |     mutationFn: () => askAdminAfterNo(requestId, note), |     mutationFn: () => askAdminAfterNo(requestId, ""),
  * @mutate src/components/declutter/DeclutterRefundAskUs.tsx |         onConfirm={() => ask.mutate(undefined, { onSettled: () => setConfirming(false) })} |         onConfirm={() => setConfirming(false)}
- * @mutate supabase/migrations/20261209231500_dec250_declutter_refund_ask_admin.sql |   IF r.status <> 'declined' OR r.problem_id IS NOT NULL THEN |   IF r.problem_id IS NOT NULL THEN
+ * @mutate supabase/migrations/20261210231500_q4_63_dec250_refund_note_tag_stays_whole.sql |   IF r.status <> 'declined' OR r.problem_id IS NOT NULL THEN |   IF r.problem_id IS NOT NULL THEN
+ * DEC-250 review: the one tap's why is said in the reader's language, with no doubled stop, and a ']' in the note can't
+ * break the tag (the server half: case 5 of src/test/pglite/declutterRefundAskAdmin.pglite.mjs).
+ * @mutate src/components/declutter/DeclutterProblemSides.tsx |   if (declined) return declined[1] ? t("dpr.why.declinedAdds", { note: declined[1].trim() }) : t("dpr.why.declined"); |   if (declined) return why;
+ * @mutate src/components/declutter/DeclutterProblemSides.tsx |   return t("dpr.refundWhy", { why: refundWhyWords(why, t) }).replace(/([.!?…])\.$/, "$1"); |   return t("dpr.refundWhy", { why: refundWhyWords(why, t) });
+ * @mutate supabase/migrations/20261210231500_q4_63_dec250_refund_note_tag_stays_whole.sql | '. The buyer adds: ' \|\| replace(v_note, ']', ')') | '. The buyer adds: ' \|\| v_note
  * @mutate src/lib/i18n/enDeclPanels.ts |   "drr.buyerSent": "{amount} was refunded.", |   "drr.buyerSent": "{amount} was refunded to your card.",
  * @mutate src/lib/i18n/enDeclRefund.ts |   "drf.takeBody": "{amount} comes back to you the way you paid, and you keep the item. This ends your refund request.", |   "drf.takeBody": "{amount} comes back to your card, and you keep the item. This ends your refund request.",
  */
@@ -17,14 +22,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankSqlComments } from "@/test/helpers/blankNonCode";
+import { trackedFiles } from "@/test/helpers/trackedFiles";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
+import ts from "typescript";
 import type { RefundRequestView } from "@/lib/declutter/refundRequests";
 
-const state = vi.hoisted(() => ({ view: null as unknown, askedUs: [] as unknown[][] }));
+const state = vi.hoisted(() => ({ view: null as unknown, askedUs: [] as unknown[][], problem: null as unknown }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/lib/declutter/problemPhotos", () => ({ PROBLEM_PHOTO_MAX: 3, PROBLEM_FORM_PHOTOS_READY: false, REFUND_FORM_PHOTOS_READY: false }));
 vi.mock("@/lib/declutter/handover", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/handover")>()),
   fetchMyHandover: async (orderId: string) => ({ order_id: orderId, confirmed_by: "auto", picked_up_at: null, seller_confirmed_at: null }),
+  fetchOrderProblem: async () => state.problem,
+  handoverPhotoUrl: async () => null,
 }));
 vi.mock("@/lib/declutter/refundRequests", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/refundRequests")>()),
@@ -33,6 +43,8 @@ vi.mock("@/lib/declutter/refundRequests", async (orig) => ({
 }));
 
 import { DeclutterRefundPanel, settledRefundWords } from "@/components/declutter/DeclutterRefundRequest";
+import { DeclutterProblemSides } from "@/components/declutter/DeclutterProblemSides";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { enDeclRefund } from "@/lib/i18n/enDeclRefund";
 import { esDeclRefund } from "@/lib/i18n/esDeclRefund";
 import { enDeclPanels } from "@/lib/i18n/enDeclPanels";
@@ -84,7 +96,7 @@ describe("Q4-63", () => {
   });
 
   it("DEC-250: the server sends only a declined, undecided request of the caller's own, inside the problem window", () => {
-    const sql = blankSqlComments(read("supabase/migrations/20261209231500_dec250_declutter_refund_ask_admin.sql"));
+    const sql = blankSqlComments(read("supabase/migrations/20261210231500_q4_63_dec250_refund_note_tag_stays_whole.sql"));
     expect(sql).toMatch(/IS DISTINCT FROM 'buyer' THEN\s+RAISE EXCEPTION 'refund_not_found'/);
     expect(sql).toMatch(/IF r\.status <> 'declined' OR r\.problem_id IS NOT NULL THEN/);
     expect(sql).toMatch(/IF NOT public\.declutter_problem_window_open\(o\.id\) THEN/);
@@ -109,5 +121,110 @@ describe("Q4-63", () => {
     // A failed or held refund never says it is coming back.
     for (const s of ["failed", "held_for_review"]) expect(settledRefundWords("buyer", { refund_cents: 1200, refund_status: s })).not.toMatch(/on its way|coming back/);
     expect(read("src/components/declutter/CancelledOrderNote.tsx")).not.toMatch(/refunded to your card/);
+  });
+});
+
+/**
+ * DEC-607 (ratchet): Declutter screens that print English words straight from JSX, outside t(), stay English when a
+ * member picks Español. 43 files on 12-03; 12 on 12-10 (the refund, problem and cancelled-order files of this packet
+ * are clean). The list below is exact: a file that moves its words into the enDecl and esDecl dictionaries comes off it,
+ * and a new file with English-only JSX text fails.
+ */
+// @mutate src/components/declutter/CancelledOrderNote.tsx | return ( | return (<><span>This is plain English text</span></>) \|\| (
+const ENGLISH_JSX_FILES = [
+  "src/components/declutter/DeclutterMovingSaleDetails.tsx",
+  "src/components/declutter/DeclutterWantedReplies.tsx",
+  "src/components/declutter/DeclutterWantedViews.tsx",
+  "src/components/declutter/ListedForYouCard.tsx",
+  "src/components/declutter/ManagerPanel.tsx",
+  "src/components/declutter/ManagerWaitingForOk.tsx",
+  "src/components/declutter/MeetupTimesCard.tsx",
+  "src/components/declutter/MovingSaleBanner.tsx",
+  "src/components/declutter/SellerAddressField.tsx",
+  "src/components/declutter/SellerSetup.tsx",
+  "src/components/declutter/ShipOrderPanel.tsx",
+  "src/components/declutter/ShipToMe.tsx",
+];
+
+/** JSX text nodes of three or more words (parsed, so comments and strings inside {} do not count). */
+export function englishJsxText(source: string): string[] {
+  const sf = ts.createSourceFile("f.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const hits: string[] = [];
+  const visit = (n: ts.Node) => {
+    if (n.kind === ts.SyntaxKind.JsxText) {
+      const text = n.getText(sf).replace(/\s+/g, " ").trim();
+      if ((text.match(/[A-Za-z']+/g) ?? []).length >= 3) hits.push(text);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return hits;
+}
+
+describe("Q4-63 DEC-607", () => {
+  it("DEC-607: the scan sees English JSX text and ignores t() calls and comments", () => {
+    expect(englishJsxText("const A = () => <p>Prices hold for 30 minutes.</p>;")).toEqual(["Prices hold for 30 minutes."]);
+    expect(englishJsxText('const A = () => <p>{t("drf.ask")} {/* a comment of many words */}</p>;')).toEqual([]);
+  });
+
+  it("DEC-607: only the known Declutter files still print English-only JSX text; refunds, problems and cancelled orders are clean", () => {
+    const files = trackedFiles("src/components/declutter").filter((f) => /\.tsx$/.test(f) && !/\.test\.tsx$/.test(f) && !f.slice("src/components/declutter/".length).includes("/"));
+    expect(files.length).toBeGreaterThan(100);
+    const offenders = files.filter((f) => englishJsxText(read(f)).length > 0);
+    expect(offenders).toEqual(ENGLISH_JSX_FILES);
+    for (const f of ["DeclutterRefundRequest", "CancelledOrderNote", "DeclutterProblemForm"]) {
+      expect(englishJsxText(read(`src/components/declutter/${f}.tsx`))).toEqual([]);
+    }
+  });
+});
+
+// DEC-250 review: declutter_refund_ask_admin sends "the seller said no and the buyer asked Louisiana Helpr to decide" (and
+// ". The buyer adds: <note>") into the problem note's "[Refund request: ...]" tag. Both sides' open-problem box said it
+// as raw English, in Spanish too, and ended "twice.." when the note had its own stop.
+describe("Q4-63 DEC-250 review: the one tap's why on the open problem", () => {
+  const TAGGED = (why: string) => ({
+    id: "p1", reporter_side: "buyer", reason: "not_received", status: "open", photo_paths: [], created_at: "2026-12-09T18:00:00Z",
+    note: `Nothing was on the porch.\n\n[Refund request: ${why}]`,
+  });
+  const ASKED = "the seller said no and the buyer asked Louisiana Helpr to decide";
+  function sides(why: string, side: "buyer" | "seller" = "seller") {
+    state.problem = TAGGED(why);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(<QueryClientProvider client={qc}><DeclutterProblemSides orderId="o1" side={side} /></QueryClientProvider>);
+  }
+  const whyLine = async () => { await screen.findByText(/Nothing was on the porch\./); return document.querySelector("[data-problem-refund-why]")?.textContent; };
+  afterEach(() => { __resetLangForTests(); });
+
+  it("DEC-250: English, with and without the buyer's note; one stop at the end, the buyer's words as written", async () => {
+    sides(`${ASKED}. The buyer adds: I checked twice.`);
+    expect(await whyLine()).toBe("Sent to us as a refund request: the seller said no and the buyer asked us to decide. The buyer adds: I checked twice.");
+    cleanup();
+    sides(ASKED, "buyer");
+    expect(await whyLine()).toBe("Sent to us as a refund request: the seller said no and the buyer asked us to decide.");
+    cleanup();
+    sides(`${ASKED}. The buyer adds: Did you look?`);
+    expect(await whyLine()).toBe("Sent to us as a refund request: the seller said no and the buyer asked us to decide. The buyer adds: Did you look?");
+    expect(document.body.textContent).not.toContain("Louisiana Helpr to decide");
+    expect(document.body.textContent).not.toContain("[Refund request");
+  });
+
+  it("DEC-250: Spanish says it in Spanish, and keeps the buyer's own note", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    sides(`${ASKED}. The buyer adds: Lo revisé dos veces.`);
+    expect(await whyLine()).toBe("Nos llegó como solicitud de reembolso: el vendedor dijo que no y el comprador nos pidió decidir. El comprador agrega: Lo revisé dos veces.");
+    cleanup();
+    sides(ASKED);
+    expect(await whyLine()).toBe("Nos llegó como solicitud de reembolso: el vendedor dijo que no y el comprador nos pidió decidir.");
+    expect(document.body.textContent).not.toMatch(/seller said no|buyer adds/);
+  });
+
+  it("DEC-250: the newest declutter_refund_ask_admin sends a ']' in the note as ')', so the tag can't end early", () => {
+    const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+    const ask = defs.get("declutter_refund_ask_admin");
+    expect(ask?.file).toContain("20261210231500_q4_63_dec250_refund_note_tag_stays_whole.sql");
+    expect(blankSqlComments(ask?.stmt ?? "")).toContain("'. The buyer adds: ' || replace(v_note, ']', ')')");
+    // The request's own words give way to the tag, so left(..., 1000) can't cut its closing bracket.
+    expect(blankSqlComments(defs.get("declutter_refund_request_to_admin")?.stmt ?? "")).toContain("btrim(left(btrim(r.note), 1000 - char_length(v_tag))) || v_tag");
   });
 });

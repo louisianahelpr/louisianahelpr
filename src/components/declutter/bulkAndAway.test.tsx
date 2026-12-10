@@ -58,8 +58,9 @@ describe("Declutter top 5 #5: bulk actions and away mode", () => {
   it("review 11-19 #3 and #7: no price cut on top of a running sale; the public away date follows the listings' visibility", () => {
     expect(flat(newestFunction("declutter_bulk_discount").body)).toContain("RAISE EXCEPTION 'sale_running'");
     const slp = newestFunction("declutter_set_listing_price");
-    // Restated with the same no-cut-during-a-sale check by 20261210230000 (Q4-65 FTU-0854, a raise above the listed price).
-    expect(slp.file).toContain("20261210230000");
+    // Restated with the same no-cut-during-a-sale check by 20261210230000 (Q4-65 FTU-0854, a raise above the listed price)
+    // and 20261211004000 (Q4-80 DEC-361, the missing private row is made).
+    expect(slp.file).toContain("20261211004000");
     expect(flat(slp.body)).toContain("IF p_price_cents < v_item.current_price_cents AND EXISTS ( SELECT 1 FROM public.declutter_shop_sale_items x JOIN public.declutter_shop_sales s ON s.id = x.sale_id AND s.status = 'on'");
     const until = flat(newestFunction("declutter_seller_away_until").body);
     expect(until).toContain("WHEN v_uid IS NULL THEN NOT public.declutter_open_to_guests()");

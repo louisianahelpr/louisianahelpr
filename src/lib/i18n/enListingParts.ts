@@ -627,7 +627,7 @@ export const enListingParts = {
   "lp.m.floorAsk": "Price drops need a lowest price under {price}. Pick the lowest you'll take.",
   "lp.m.floorSave": "Save and turn on",
   "lp.m.tDropPct": "It drops {pct}% each evening now.",
-  "lp.m.noFloorPrice": "This listing has no lowest price saved, so its price can't be changed here.",
+  "lp.m.noFloorPrice": "Set a lowest price to change this listing's price.",
 } as const;
 
 addEnglish(enListingParts);

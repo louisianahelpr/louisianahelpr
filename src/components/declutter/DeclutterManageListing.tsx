@@ -65,7 +65,7 @@ import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 import { focusSheetItself } from "./focusSheetItself";
 import { ItemPageAutoLikerOfferRow } from "./SaverOffer";
-import { DropPctChips, PauseConfirm, PutBackOnSale, useDropChoice } from "./ManageListingParts";
+import { DropPctChips, PauseConfirm, PutBackOnSale, useDropChoice, useOnSaleSince } from "./ManageListingParts";
 
 type View = "menu" | "price" | "sold" | "delete" | "edit";
 
@@ -153,6 +153,8 @@ export function ManageListingSheet({
   const drops = useListingAction((on: boolean) => setListingDrops(item.id, on), stopped ? t("lp.m.tDropsOn") : t("lp.m.tDropsOff", { price: formatPrice(item.current_price_cents) }));
   // DEC-355: the drop step, and turning drops on where the lowest price sits at the price (asks for a lower one first).
   const pct = useDropChoice(item, manage?.floor_price_cents ?? null, stopped);
+  // DEC-350: "free after N days" counts time on sale only (days paused left out), as the evening sweep does.
+  const onSaleSince = useOnSaleSince(item, open);
   // DEC-379: Pause asks first (it closes buyers' open offers), as the bulk bar does.
   const [pauseAsk, setPauseAsk] = useState(false);
   const pause = useListingAction(() => pauseListing(item.id), t("lp.m.tPaused"), () => { setPauseAsk(false); close(); });
@@ -291,7 +293,7 @@ export function ManageListingSheet({
                 {!free && (<>
               {/* OWN-FREE: make it free after Never/7/14/21/30 days if unsold (only while it is live or paused and still priced). */}
               <AutoFreeRow itemId={item.id} rowClassName={ROW}
-                listing={{ title: item.title, startedAt: item.live_at ?? item.created_at, priceCents: item.current_price_cents }} />
+                listing={{ title: item.title, startedAt: onSaleSince, priceCents: item.current_price_cents }} />
               {/* Owner 2026-11-20: haul-away is offered only when the seller turns this on (off by default). */}
               <HaulAwayOptInRow itemId={item.id} rowClassName={ROW} />
                 </>)}
@@ -314,8 +316,14 @@ export function ManageListingSheet({
           state.isError ? (
             <p role="alert" className="text-ds-13 text-[hsl(var(--alert,4_71%_41%))]">{declutterErrorMessage(state.error)}</p>
           ) : noFloor ? (
-            // DEC-361: no lowest-price row is a finished answer, not a load that never ends.
-            <p className="text-ds-15" data-manage-no-floor="">{t("lp.m.noFloorPrice")}</p>
+            // DEC-361: no lowest price saved: the editor opens with an empty lowest-price box, and saving sets one
+            // (declutter_set_listing_price makes the missing row, 20261211004000).
+            <div className="space-y-3" data-manage-no-floor="">
+              <p className="text-ds-15">{t("lp.m.noFloorPrice")}</p>
+              <PriceEditor item={item} floorCents={0} relist={paused && startOn === "price"}
+                onBack={() => (startOn === "price" ? close() : setView("menu"))}
+                onSaved={() => (startOn === "price" ? close() : setView("menu"))} />
+            </div>
           ) : (
             <Skeleton className="h-40 w-full rounded-[20px]" />
           )
@@ -402,7 +410,8 @@ function PriceEditor({
   onSaved: () => void;
 }) {
   const [price, setPrice] = useState(centsToDollars(initialCents ?? item.current_price_cents));
-  const [floor, setFloor] = useState(centsToDollars(floorCents));
+  // DEC-361: 0 = no lowest price saved yet; the box starts empty.
+  const [floor, setFloor] = useState(floorCents > 0 ? centsToDollars(floorCents) : "");
   const [touched, setTouched] = useState(false);
   const priceCents = dollarsToCents(price);
   const floorC = dollarsToCents(floor);

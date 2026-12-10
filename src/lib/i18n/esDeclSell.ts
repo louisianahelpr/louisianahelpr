@@ -666,5 +666,6 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.exactSpot.btn": "Estoy en esta dirección",
   "dsl.exactSpot.btnAria": "Estoy en esta dirección, usar mi ubicación",
   "dsl.exactSpot.finding": "Buscando su ubicación…",
-  "dsl.exactSpot.used": "Listo. Usaremos donde está ahora.",
+  "dsl.exactSpot.used": "Listo. Usaremos donde está ahora.",  "dpr.why.declined": "el vendedor dijo que no y el comprador nos pidió decidir",
+  "dpr.why.declinedAdds": "el vendedor dijo que no y el comprador nos pidió decidir. El comprador agrega: {note}",
 };

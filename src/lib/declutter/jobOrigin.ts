@@ -1,6 +1,6 @@
 /**
  * DEC-534 (fix queue 1203, Q4-49): which Declutter listings a haul-away job takes, or which purchase an "Add a Helpr"
- * setup job is for. declutter_job_origin (20261210180000) answers the job's poster and hired Helpr only; the order id
+ * setup job is for. declutter_job_origin (20261210180100) answers the job's poster and hired Helpr only; the order id
  * goes to the buyer only and item ids to the poster only. Null for anyone else, a job with no link, or before the
  * function is deployed (PGRST202: the job page then shows no line, as before).
  */

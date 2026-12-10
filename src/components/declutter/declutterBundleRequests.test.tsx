@@ -3,7 +3,7 @@
  * items) or Decline ([]); the buyer asks for 2+ of one seller's live items and sees what became of each ask.
  *
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => setConfirm(null)}> | onClick={() => setConfirm([...pick])}>
- * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => answer.mutate([])} | onClick={() => answer.mutate(null)}
+ * @mutate src/components/declutter/DeclutterBundleRequests.tsx | answer.mutate([]); setSayNo(false); | answer.mutate(null); setSayNo(false);
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | disabled={pickedItems.length < BUNDLE_MIN_ITEMS \|\| ask.isPending} | disabled={ask.isPending}
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | return it.status === "live" && it.current_price_cents >= 100; | return it.status === "live";
  * Q2731: when every picked item sold meanwhile the seller is told so, never "Accepted 0."
@@ -91,18 +91,23 @@ describe("Q2268 bundle requests", () => {
   it("Pick some: untick one, Accept 2 picked sends just those two", async () => {
     h.rows = [req()];
     wrap(<BundleRequestsSection side="seller" userId="s1" />);
-    const picked = await screen.findByRole("button", { name: "Pick some" });
-    expect(picked).toBeDisabled(); // all ticked = Accept all, never a second button for the same thing
+    // DEC-092: all ticked = Accept all and a line saying how to pick, never a disabled second button.
+    expect(await screen.findByText("Untick any you want to keep, then accept the rest.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Pick some" })).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Vase" }));
     fireEvent.click(screen.getByRole("button", { name: "Accept 2 picked" }));
     fireEvent.click(await screen.findByRole("button", { name: "Accept" })); // DEC-092: the confirm sheet
     await waitFor(() => expect(h.answered).toEqual([["i1", "i2"]]));
   });
 
-  it("Decline sends an empty list", async () => {
+  it("Say no sends an empty list, after its confirm (DEC-092)", async () => {
     h.rows = [req()];
     wrap(<BundleRequestsSection side="seller" userId="s1" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Decline" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Say no" }));
+    expect(h.answered).toEqual([]);
+    expect(await screen.findByText("Say no to this bundle request?")).toBeTruthy();
+    const sayNo = screen.getAllByRole("button", { name: "Say no" });
+    fireEvent.click(sayNo[sayNo.length - 1]); // the confirm sheet's own button
     await waitFor(() => expect(h.answered).toEqual([[]]));
   });
 
@@ -115,7 +120,7 @@ describe("Q2268 bundle requests", () => {
     wrap(<BundleRequestsSection side="buyer" userId="b1" />);
     expect(await screen.findByText(/accepted 1 of 3 \(1 sold meanwhile\)\. They are in your cart: pay within 24 hours/)).toBeInTheDocument();
     expect(screen.getByText("In your cart")).toBeInTheDocument();
-    expect(screen.getByText("Sold meanwhile")).toBeInTheDocument();
+    expect(screen.getByText("No longer for sale")).toBeInTheDocument();
     expect(screen.getByText("Not picked")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Take it back" })).toBeNull();
   });

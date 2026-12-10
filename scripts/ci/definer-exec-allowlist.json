@@ -700,6 +700,7 @@
     "declutter_guest_seller_card(uuid)": "client",
     "declutter_seller_pickup_count(uuid)": "client",
     "declutter_my_trade_buyer_names()": "client",
+    "declutter_my_bundle_buyer_names()": "client",
     "declutter_no_helpr_choice(uuid)": "reviewed 2026-10-31 (Q1284): BUY-2, Builder 83 (20261031133938); read only: (SELECT auth.uid()), NULL for a signed-out caller and for anyone but the order's buyer; answers only an order no Helpr took (declutter_no_helpr_refusal) with the refund sums.",
     "declutter_cancel_after_no_helpr(uuid)": "reviewed 2026-10-31 (Q1284): BUY-2, Builder 83 (20261031133938); refuses no caller and a banned caller, locks the order, buyer only (declutter_order_side; a stranger gets item_not_found), only an order no Helpr took with no pickup booked, nothing handed over and no open problem; closes through declutter_close_paid_order (buyer_cancelled: the buyer bears the card fee, no strike).",
     "declutter_report_helpr_no_show(uuid)": "reviewed 2026-10-31 (Q1284): soldstates-5, Builder 83 (20261031134217); refuses no caller and a banned caller, locks the order, seller only (declutter_order_side; a stranger gets item_not_found), a paid Helpr delivery whose Helpr is booked and 15 minutes late; starts the Helpr's 24 hours, moves no money.",

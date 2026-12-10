@@ -102,6 +102,17 @@ function counterProblem(o: Pick<MyOffer, "my_side" | "current_price_cents" | "am
 /** An ended offer's chip: dof.st.<status> (Waiting, Accepted, Declined, Ran out of time, Taken back, went to someone else). */
 const offerStatusWords = (status: MyOffer["status"]) => tr(`dof.st.${status}` as MsgKey);
 
+/**
+ * DEC-085: a voided offer says why it closed (paused, taken down, on hold, a block...), never "Item went to someone
+ * else" for all of them. The seller's own pause or take-down reads "You ..."; an older row with no reason keeps the old words.
+ */
+export function offerChipWords(o: Pick<MyOffer, "status" | "my_side" | "close_reason">): string {
+  const why = o.status === "voided" ? o.close_reason : null;
+  if (!why) return offerStatusWords(o.status);
+  if (o.my_side === "seller" && (why === "paused" || why === "taken_down")) return tr(`dof.st.voidedYou.${why}` as MsgKey);
+  return tr(`dof.st.voided.${why}` as MsgKey);
+}
+
 const noop = () => {};
 
 /**
@@ -141,7 +152,7 @@ function OfferStatusChip({ o }: { o: MyOffer }) {
   const lapsed = offerLapsed(o, cart.data);
   return (
     <span className={`inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium${lapsed ? " text-muted-foreground" : ""}`} data-offer-lapsed={lapsed ? "" : undefined}>
-      {lapsed ? tr("dof.st.lapsed") : offerStatusWords(o.status)}
+      {lapsed ? tr("dof.st.lapsed") : offerChipWords(o)}
     </span>
   );
 }

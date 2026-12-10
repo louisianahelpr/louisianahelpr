@@ -23,7 +23,7 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       <HelprComing v={v} side={side} />\n |
  * @mutate src/components/declutter/HelprComing.tsx |         {v.helpr_id_verified === true && ( |         {(v.helpr_id_verified ?? true) && (
  * @mutate src/components/declutter/HelprComing.tsx | (side === "buyer" && v.status === "picked_up") | v.status === "picked_up"
- * @mutate supabase/migrations/20261209105001_free_pick_books_the_time_beside_a_pending_checkout.sql | 'free', 'paid', 0) | 'free', 'awaiting_payment', 0)
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | 'free', 'paid', 0) | 'free', 'awaiting_payment', 0)
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           {t.photo_path && <FallbackImg |           {false && <FallbackImg
  * @mutate supabase/migrations/20261210200000_helpr_open_deliveries_item_photo.sql |          (public.helpr_task_items(t.source_kind, t.source_id) -> 0 ->> 'photo_path') |          NULL::text
  */
@@ -428,7 +428,8 @@ describe("Q3-19: Declutter delivery and Browse", () => {
   // Proof with the DB rules: src/test/pglite/freePickBesidePendingCheckout.pglite.mjs (MUTANT=awaiting, insertawaiting).
   it("FTU-1761: the giver's pick books the asked time even when the asker has a checkout with them waiting on its payment page", () => {
     const def = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("declutter_pick_free_request");
-    expect(def?.file).toMatch(/_free_pick_books_the_time_beside_a_pending_checkout\.sql$/);
+    // Restated by Q4-53 (20261209210000, DEC-085): only close_reason on the offers it closes.
+    expect(def?.file).toMatch(/_q4_53_declutter_offers_bundles_recheck\.sql$/);
     const body = blankSqlComments(def?.stmt ?? "");
     // The confirmed-time path is still there and still books the time.
     expect(body).toMatch(/INSERT INTO public\.declutter_bookings/);

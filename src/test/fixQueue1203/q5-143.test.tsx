@@ -289,12 +289,12 @@ describe("Q5-143 Declutter seller copy", () => {
   });
 
   // Behaviour runs verbatim in src/test/pglite/fixQueueQ5143.pglite.mjs (ALL PASS; 3 FAILED with NEW_MIGRATION=skip).
-  // @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql | IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN | IF false THEN
+  // @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN | IF false THEN
   it("FTU-1335: the giver's own fallback pick sends the giver nothing and tells the asker why they choose again", () => {
     const dir = path.join(ROOT, "supabase/migrations");
     const newest = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /CREATE OR REPLACE FUNCTION public\.declutter_take_item\(/i.test(fs.readFileSync(path.join(dir, f), "utf8"))).pop()!;
-    expect(newest).toMatch(/_declutter_test_accounts_off_real_items\.sql$/); // Q4-10 DEC-127 restated it verbatim plus one refusal
+    expect(newest).toMatch(/_q4_53_declutter_offers_bundles_recheck\.sql$/); // Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason
     const sql = blankSqlComments(fs.readFileSync(path.join(dir, newest), "utf8"));
     const free = sql.slice(sql.indexOf("IF p_price = 0 THEN"), sql.indexOf("ELSIF p_source = 'buy' THEN"));
     expect(free.length).toBeGreaterThan(200);

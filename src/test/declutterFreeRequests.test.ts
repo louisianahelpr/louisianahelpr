@@ -6,7 +6,7 @@
  * @mutate supabase/migrations/20261030064021_declutter_free_requests.sql |   RETURN public.declutter_request_free(p_item_id); |   RETURN public.declutter_take_item(p_item_id, auth.uid(), 0, 'buy', NULL);
  * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |   SELECT (SELECT count(*) FROM public.declutter_free_requests r WHERE r.requester_id = v_uid AND r.status = 'open')\n       + (SELECT | SELECT (SELECT 0)\n       + (SELECT
  * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |  WHERE p.user_id = v_uid AND p.free_blocked_until > now(); |  WHERE false;
- * @mutate supabase/migrations/20261030064021_declutter_free_requests.sql |   IF NEW.status <> 'live' OR NEW.current_price_cents <> 0 THEN |   IF NEW.status <> 'live' THEN
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   IF (NEW.status <> 'live' OR NEW.current_price_cents <> 0)\n |   IF (NEW.status <> 'live')\n
  * @mutate src/components/declutter/DeclutterHomeView.tsx | data-free-request-count="">{t("decl.sl.requests", { n: asks })} | data-free-request-count="">View
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx |       <MyFreeAsks />\n | \n
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx |       <FreePauseLine />\n | \n
@@ -45,7 +45,8 @@ describe("free items are asked for, not grabbed", () => {
   });
 
   it("open asks close when the item stops being live or free", () => {
-    expect(body("declutter_free_requests_close_on_item_change")).toContain("IF NEW.status <> 'live' OR NEW.current_price_cents <> 0 THEN");
+    // 20261209210000 (Q4-53 DEC-351): except an edit's re-check (live -> pending_review), which keeps them open.
+    expect(body("declutter_free_requests_close_on_item_change").replace(/\s+/g, " ")).toContain("IF (NEW.status <> 'live' OR NEW.current_price_cents <> 0) AND NOT (NEW.status = 'pending_review'");
     // DEC-381 (fix queue 12-03 Q1-06, 20261203175522): the pause trigger watched a close_reason nothing writes and was
     // dropped; the close of a missed free pickup writes the pause itself (src/test/fixQueue1203/q1-06.test.tsx).
     expect(body("declutter_close_paid_order")).toContain("INSERT INTO public.declutter_free_pauses (user_id, free_blocked_until, order_id)");

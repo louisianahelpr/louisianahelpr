@@ -3,12 +3,12 @@
  * or purchase they came from, on the job page, the posted card and PaymentSuccess; "Book again" never copies a
  * haul-away job as a plain moving job.
  *
- * Server: migration 20261210180000_declutter_job_origin.sql, behaviour proof
+ * Server: migration 20261210180100_declutter_job_origin.sql, behaviour proof
  * src/test/pglite/declutterJobOriginQ449.pglite.mjs (ALL PASS applied 3x; 9 FAIL with NEW_MIGRATION=skip). This file
  * pins the newest definition's privacy rules and renders the client pieces against a stubbed RPC.
  *
- * @mutate supabase/migrations/20261210180000_declutter_job_origin.sql |   IF NOT v_is_poster AND v_helper IS DISTINCT FROM v_uid THEN |   IF false THEN
- * @mutate supabase/migrations/20261210180000_declutter_job_origin.sql |     'order_id', CASE WHEN v_is_poster AND v_buyer IS NOT DISTINCT FROM v_uid THEN v_order END, |     'order_id', v_order,
+ * @mutate supabase/migrations/20261210180100_declutter_job_origin.sql |   IF NOT v_is_poster AND v_helper IS DISTINCT FROM v_uid THEN |   IF false THEN
+ * @mutate supabase/migrations/20261210180100_declutter_job_origin.sql |     'order_id', CASE WHEN v_is_poster AND v_buyer IS NOT DISTINCT FROM v_uid THEN v_order END, |     'order_id', v_order,
  * @mutate src/components/declutter/DeclutterJobOrigin.tsx |       {it.id && o.kind === "haul_away" ? <Link | {false ? <Link
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |         haulAway ? null :\n |
  * @mutate src/pages/posts/postedJobCard/PostedJobDetails.tsx |       {origin}\n |

@@ -41,6 +41,8 @@ export interface BundleRequest {
   created_at: string;
   closed_at: string | null;
   items: BundleRequestItem[];
+  /** DEC-092: the buyer as the seller's card names them ("Ann S."), seller side only; null across a block or ban. */
+  buyer_display?: string | null;
 }
 
 /** The fewest and most items one ask may hold (the server's bundle_size bound). */
@@ -74,11 +76,12 @@ export async function fetchBundleRequests(side: "buyer" | "seller", userId: stri
   q = side === "seller"
     ? q.eq("status", "open").gt("respond_by", new Date().toISOString())
     : q.gt("created_at", new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString());
-  const res = await q;
+  const [res, names] = await Promise.all([q, side === "seller" ? fetchBundleBuyerNames() : Promise.resolve(new Map<string, string>())]);
   if (tableMissing(res.error)) return null;
   const data = unwrap(res);
   return ((data ?? []) as unknown as Row[]).map(({ declutter_bundle_request_items: lines, ...r }) => ({
     ...r,
+    buyer_display: names.get(r.id) ?? null,
     items: (lines ?? [])
       .map((l) => ({
         item_id: l.item_id, price_cents: l.price_cents, outcome: l.outcome, title: l.declutter_items?.title ?? null,
@@ -86,6 +89,19 @@ export async function fetchBundleRequests(side: "buyer" | "seller", userId: stri
       }))
       .sort((a, b) => b.price_cents - a.price_cents || a.item_id.localeCompare(b.item_id)),
   }));
+}
+
+/**
+ * DEC-092: request id -> "Ann S." for the caller's own open asks as seller (declutter_my_bundle_buyer_names). Empty
+ * before the function is deployed (the card then says "A buyer", as before); any other failure is thrown.
+ */
+async function fetchBundleBuyerNames(): Promise<Map<string, string>> {
+  const res = await supabase.rpc("declutter_my_bundle_buyer_names");
+  if (res.error && isMissingRpcNamed(res.error, "declutter_my_bundle_buyer_names")) return new Map();
+  const rows = (unwrap(res) ?? []) as { request_id: string; buyer_display: string | null }[];
+  const out = new Map<string, string>();
+  for (const r of rows) if (typeof r.buyer_display === "string" && r.buyer_display.trim() !== "") out.set(r.request_id, r.buyer_display.trim());
+  return out;
 }
 
 /** The buyer's ask: 2 to 20 live items of one seller, at today's prices. Returns the request id. */
@@ -133,7 +149,8 @@ export function bundleCheckoutTotalCents(pricesCents: number[]): number {
 /** DEC-097: the small word beside an item on the buyer's card, from its outcome and its cart line. */
 export function bundleItemChip(i: BundleRequestItem): string | null {
   if (!i.outcome) return null;
-  if (i.outcome === "unavailable") return t("dof.bq.chipSold");
+  // DEC-091: paused, taken down or blocked closes an item too, so the chip never claims it sold.
+  if (i.outcome === "unavailable") return t("dof.bq.chipGone");
   if (i.outcome === "not_picked") return t("dof.bq.chipNotPicked");
   if (i.line_status === "paid") return t("dof.br.chipPaid");
   if (i.line_status === "missed") return t("dof.br.chipBack");

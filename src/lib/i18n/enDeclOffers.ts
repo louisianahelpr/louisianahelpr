@@ -212,6 +212,23 @@ export const enDeclOffers = {
   "dof.card.toAccept": "To accept, add a card first. It's charged only when you check out.",
   // DEC-051 (fix queue 1203, Q4-44): the price the buyer owes on a reserved item (an accepted offer, or Buy now).
   "dof.yo.yourPrice": "Your price: {amount}",
+  // DEC-092 (fix queue 1203, Q4-53): the seller's bundle card names the buyer, asks before saying no, and says how to pick.
+  "dof.bq.namedWants": "{name} wants {n} of your items",
+  "dof.bq.sayNo": "Say no",
+  "dof.bq.sayNoTitle": "Say no to this bundle request?",
+  "dof.bq.sayNoBody": "The buyer is told. Nothing is charged, and your items stay up.",
+  "dof.bq.untickHint": "Untick any you want to keep, then accept the rest.",
+  // DEC-085 (fix queue 1203, Q4-53): why an offer closed without an answer.
+  "dof.st.voided.hold": "On hold for another buyer",
+  "dof.st.voided.sold": "Item went to someone else",
+  "dof.st.voided.paused": "Seller paused it",
+  "dof.st.voided.taken_down": "Seller took it down",
+  "dof.st.voided.came_down": "Listing came down",
+  "dof.st.voided.blocked": "Closed",
+  "dof.st.voided.free": "It's free now",
+  "dof.st.voidedYou.paused": "You paused it",
+  "dof.st.voidedYou.taken_down": "You took it down",
+  "dof.bq.chipGone": "No longer for sale",
 } as const;
 
 addEnglish(enDeclOffers);

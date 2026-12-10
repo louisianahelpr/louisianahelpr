@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-09T20:45:53.587Z",
-  "guards": 5129,
-  "registered": 5117,
+  "generated": "2026-12-10T01:38:19.439Z",
+  "guards": 5135,
+  "registered": 5122,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -14,7 +14,8 @@
     "src/test/fixQueue1203/q5-145-boost.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
     "src/test/fixQueue1203/q5-156-notices.test.ts",
-    "src/test/fixQueue1203/q5-156.test.tsx"
+    "src/test/fixQueue1203/q5-156.test.tsx",
+    "src/test/sponsorHttpsPageUrl.test.ts"
   ],
   "classA_noInventoryFloor": [
     "e2e/happy-path/state-matrix/state-sweep.spec.ts",
@@ -43,6 +44,7 @@
     "src/test/fixQueue1203/q3-21.test.tsx",
     "src/test/fixQueue1203/q3-24-spanish.test.tsx",
     "src/test/fixQueue1203/q3-28-own.test.tsx",
+    "src/test/fixQueue1203/q3-43-checkout.test.tsx",
     "src/test/fixQueue1203/q3-45.test.tsx",
     "src/test/fixQueue1203/q4-03.test.tsx",
     "src/test/fixQueue1203/q4-06.test.tsx",

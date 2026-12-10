@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261210180000_declutter_job_origin (fix queue 12-03, Q4-49, DEC-534):
+ * PGlite proof for 20261210180100_declutter_job_origin (fix queue 12-03, Q4-49, DEC-534):
  *   declutter_job_origin(job) tells the job's poster and its hired Helpr which Declutter listings a haul-away job takes,
  *   or which purchase a setup job is for; the order id goes to the buyer only and item ids to the poster only; a
  *   stranger, a signed-out caller, a job with no link and a NULL argument all get NULL; anon cannot call it.
@@ -16,7 +16,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW_FILE = "20261210180000_declutter_job_origin.sql";
+const NEW_FILE = "20261210180100_declutter_job_origin.sql";
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running without the new function (expect FAILs)`);
 

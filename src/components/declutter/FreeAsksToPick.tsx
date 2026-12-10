@@ -10,7 +10,7 @@ import { ChevronRight } from "lucide-react";
 import { fetchFreeAsksToPick, type FreeAskToPick } from "@/lib/declutter/api";
 import { SectionHeading } from "./DeclutterTabHeads";
 import { pickupTimeLabel } from "@/lib/declutter/freePickupTime";
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 
 /** Read only while the giver has a free listing up (anyFreeLive), as the row's "Requests (n)" read is. */
@@ -32,10 +32,11 @@ export function firstPickupWords(iso: string): string {
 }
 
 export function FreeAsksToPick({ rows }: { rows: FreeAskToPick[] }) {
+  useLanguage(); // FTU-1311: in the reader's language
   if (rows.length === 0) return null;
   return (
-    <section className="space-y-2" aria-label="Free items to give" data-free-asks-to-pick="">
-      <SectionHeading title="Free items to give" todo={rows.length} todoWords="to pick" />
+    <section className="space-y-2" aria-label={t("dsl.free.toGive")} data-free-asks-to-pick="">
+      <SectionHeading title={t("dsl.free.toGive")} todo={rows.length} todoWords={t("dsl.free.toPick")} />
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
         {rows.map((r) => (
           <li key={r.item_id}>
@@ -43,12 +44,12 @@ export function FreeAsksToPick({ rows }: { rows: FreeAskToPick[] }) {
               <span className="min-w-0 flex-1">
                 <span className="block text-ds-15 font-semibold text-foreground [overflow-wrap:anywhere]">{r.title}</span>
                 <span className="block text-ds-13 text-muted-foreground" data-free-ask-sub="">
-                  Free · {r.asked} asked
+                  {t("dsl.free.asked", { n: r.asked })}
                   {/* FTU-1300: an ask ends at its pickup time, so the row says when the first one is. */}
                   {r.first_pickup_at ? ` · ${firstPickupWords(r.first_pickup_at)}` : null}
                 </span>
               </span>
-              <span className="shrink-0 text-ds-14 font-bold text-[hsl(var(--sage-ink))]">Pick</span>
+              <span className="shrink-0 text-ds-14 font-bold text-[hsl(var(--sage-ink))]">{t("dsl.free.pick")}</span>
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
           </li>

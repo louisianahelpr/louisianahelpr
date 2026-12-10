@@ -127,21 +127,11 @@ describe("Q4-63", () => {
 /**
  * DEC-607 (ratchet): Declutter screens that print English words straight from JSX, outside t(), stay English when a
  * member picks Español. 43 files on 12-03; 12 on 12-10 (the refund, problem and cancelled-order files of this packet
- * are clean). The list below is exact: a file that moves its words into the enDecl and esDecl dictionaries comes off it,
+ * are clean); 2 measured 12-10 on fx/Q4-97-1205 (FTU-1311 took the Wanted cards and I have this sheet off; the other eight were already clean on train/ftux-1203). The list below is exact: a file that moves its words into the enDecl and esDecl dictionaries comes off it,
  * and a new file with English-only JSX text fails.
  */
 // @mutate src/components/declutter/CancelledOrderNote.tsx | return ( | return (<><span>This is plain English text</span></>) \|\| (
 const ENGLISH_JSX_FILES = [
-  "src/components/declutter/DeclutterMovingSaleDetails.tsx",
-  "src/components/declutter/DeclutterWantedReplies.tsx",
-  "src/components/declutter/DeclutterWantedViews.tsx",
-  "src/components/declutter/ListedForYouCard.tsx",
-  "src/components/declutter/ManagerPanel.tsx",
-  "src/components/declutter/ManagerWaitingForOk.tsx",
-  "src/components/declutter/MeetupTimesCard.tsx",
-  "src/components/declutter/MovingSaleBanner.tsx",
-  "src/components/declutter/SellerAddressField.tsx",
-  "src/components/declutter/SellerSetup.tsx",
   "src/components/declutter/ShipOrderPanel.tsx",
   "src/components/declutter/ShipToMe.tsx",
 ];

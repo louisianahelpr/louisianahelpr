@@ -5,8 +5,8 @@
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | disabled={busy \|\| !ticked \|\| !times.ready \|\| !!times.problem} onClick={() => approve.mutate(r.item_id)} | disabled={busy \|\| !times.ready \|\| !!times.problem} onClick={() => approve.mutate(r.item_id)}
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | sendBack.mutate({ id: r.item_id, note: note.trim() }) | sendBack.mutate({ id: r.item_id, note: "" })
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx |   if (rows.length === 0) return null; |
- * @mutate src/components/declutter/ManagerWaitingForOk.tsx | approve to put {rows.length === 1 ? "it" : "each"} on sale | approve to put it on sale
- * @mutate src/components/declutter/ManagerWaitingForOk.tsx | {ticked ? "" : "tick the statements above, then "} | {""}
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | (rows.length === 1 ? "lfs.mw.nextTick" : "lfs.mw.nextTickN") | ("lfs.mw.nextTick")
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | {t(ticked ? ( | {t(true ? (
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | flex flex-wrap items-center justify-end gap-x-3 | flex flex-wrap items-center gap-x-3
  * @mutate src/components/declutter/DeclutterHomeView.tsx |       <ManagerWaitingForOkGate userId={userId} />\n |
  * @mutate src/components/declutter/ManagerWaitingForOkGate.tsx |   if (!on) return null;\n  return <Suspense | return <Suspense

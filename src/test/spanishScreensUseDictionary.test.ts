@@ -274,11 +274,17 @@ const CONVERTED = [
   "src/components/declutter/AddressNeedsExactSpot.tsx",
   "src/components/declutter/SellerAddressField.tsx",
   "src/components/declutter/DeclutterMovingSaleDetails.tsx",
+  // FTU-1233: the cards a seller approves a Helpr's or a manager's listings on, and the suggest-a-category link.
+  "src/components/declutter/ListedForYouCard.tsx",
+  "src/components/declutter/ManagerWaitingForOk.tsx",
+  "src/components/SuggestCategory.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  // The keyboard key the suggestion box submits on, not words.
+  "src/components/SuggestCategory.tsx": ["Enter"],
   // Round 2 (12-01): YES is the carrier keyword the phone texts back; it stays English in both languages (like STOP/HELP).
   "src/components/notificationPreferences/SmsAlertsCard.tsx": ["YES"],
   // Audit 11-30 High #8: the subject MoneyHelp sends the Help Center helper (so the answer is about money), never shown.

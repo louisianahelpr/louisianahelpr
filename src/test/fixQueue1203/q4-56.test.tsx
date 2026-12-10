@@ -16,6 +16,11 @@
  * @mutate src/lib/declutter/movingSale.ts |   return wordInLang("dms.outOn", `Moving out ${date}. ${items}.`, { date, items }); |   return `Moving out ${date}. ${items}.`;
  * @mutate src/lib/declutter/moves.ts | return wordInLang("dms.rowPrice", "Give each item a price between $1 and $1,000."); | return "Give each item a price between $1 and $1,000.";
  * @mutate src/lib/declutter/photos.ts |   return wordInLang("dph.uncleanable", LISTING_PHOTO_UNCLEANABLE); |   return LISTING_PHOTO_UNCLEANABLE;
+ * @mutate src/components/declutter/ListedForYouCard.tsx |                 {t("lfs.ap.notThis")} |                 Not this one
+ * @mutate src/components/declutter/ListedForYouCard.tsx | {rows.length === 1 ? t("lfs.ap.wroteOne", { who }) : t("lfs.ap.wroteN", { who, n: rows.length })} | {who} wrote these listings for you.
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | className="text-base font-semibold">{t("lfs.ap.title")}</h2> | className="text-base font-semibold">Waiting for your OK</h2>
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | placeholder={t("lfs.mw.notePh")} | placeholder="What to change"
+ * @mutate src/components/declutter/DeclutterSellSteps.tsx |           {t("lfs.rv.edit")} |           Edit
  * @mutate src/components/declutter/sellForm.ts |   return wordInLang("dsu.noCity", NO_CITY_IN_ADDRESS); |   return NO_CITY_IN_ADDRESS;
  * @mutate src/components/declutter/useSavedPickup.ts | line: usable.length === 1 ? wordInLang("dsv.pickupAt", `Pickup at ${first.label}`, { place: first.label }) | line: usable.length === 1 ? `Pickup at ${first.label}`
  * @mutate src/components/declutter/useSellSaved.ts | notSaved: wordInLang("dsv.notSaved", NOT_SAVED), | notSaved: NOT_SAVED,
@@ -42,11 +47,22 @@ const h = vi.hoisted(() => ({
   aiFails: false,
   // Q4-56: the AI answers with this draft.
   aiDraft: null as unknown,
+  // FTU-1233: listings a Helpr wrote, and drafts a manager sent, waiting for the seller's OK.
+  listed: [] as unknown[],
+  // DEC-314: the device refuses to keep the work (private mode, a full phone).
+  diskFails: false,
+  waiting: [] as unknown[],
+}));
+vi.mock("@/lib/declutter/listForSeller", async (orig) => ({ ...(await orig<object>()), fetchListedForMe: async () => h.listed }));
+vi.mock("@/lib/declutter/managerMode", async (orig) => ({
+  ...(await orig<object>()),
+  fetchWaitingDrafts: async () => h.waiting,
+  useMyManagerGrants: () => ({ data: [{ role: "seller", status: "active", manager_first_name: "Rae" }] }),
 }));
 
 vi.mock("idb-keyval", () => ({
   get: async (k: string) => h.disk.get(k),
-  set: async (k: string, v: unknown) => void h.disk.set(k, v),
+  set: async (k: string, v: unknown) => { if (h.diskFails) throw new Error("QuotaExceededError"); h.disk.set(k, v); },
   del: async (k: string) => void h.disk.delete(k),
   delMany: async (ks: string[]) => ks.forEach((k) => h.disk.delete(k)),
   keys: async () => [...h.disk.keys()],
@@ -123,6 +139,13 @@ import { moveRowProblem } from "@/lib/declutter/moves";
 import { unusablePhotosNote } from "@/lib/declutter/photos";
 import { noCityInAddress, NO_CITY_IN_ADDRESS } from "@/components/declutter/sellForm";
 import { pickupFromPlaces } from "@/components/declutter/useSavedPickup";
+import { ListedForYouCard } from "@/components/declutter/ListedForYouCard";
+import ManagerWaitingForOk from "@/components/declutter/ManagerWaitingForOk";
+import { ReviewRow } from "@/components/declutter/DeclutterSellSteps";
+import { enListForSeller } from "@/lib/i18n/enListForSeller";
+import { esListForSeller } from "@/lib/i18n/esListForSeller";
+import { enSuggest } from "@/lib/i18n/enSuggest";
+import { esSuggest } from "@/lib/i18n/esSuggest";
 
 function open(entry = "/declutter/sell") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -151,6 +174,9 @@ beforeEach(() => {
   h.windows = [];
   h.aiFails = false;
   h.aiDraft = null;
+  h.listed = [];
+  h.waiting = [];
+  h.diskFails = false;
   let n = 0;
   URL.createObjectURL = vi.fn(() => `blob:preview-${++n}`);
   URL.revokeObjectURL = vi.fn();
@@ -294,6 +320,8 @@ describe("Q4-56: the rest of selling reads in Spanish (DEC-314)", () => {
     expect(unusablePhotosNote([{ name: "a.heic", error: new Error("x") }])).toMatch(/^Esta foto no se agregó \(a\.heic\):/);
     const realPhotos = await vi.importActual<typeof import("@/lib/declutter/photos")>("@/lib/declutter/photos");
     await expect(realPhotos.cleanListingPhoto(new File(["x"], "a.txt", { type: "text/plain" }))).rejects.toThrow(esDeclSell["dph.onlyPhotos"]);
+    // Bytes that are not a picture cannot be cleaned: said in Spanish too.
+    await expect(realPhotos.cleanListingPhoto(new File(["not a picture"], "a.jpg", { type: "image/jpeg" }))).rejects.toThrow(esDeclSell["dph.uncleanable"]);
     expect(noCityInAddress()).toBe(esDeclSell["dsu.noCity"]);
     expect(pickupFromPlaces([{ id: "p", label: "Casa", address: "1 Main St, Baton Rouge, LA", area: "Baton Rouge", lat: 30, lng: -91, position: 0, weekdays: [] }])?.line).toBe("Recogida en Casa");
     const { AlreadyPosted } = await vi.importActual<typeof import("@/lib/declutter/api")>("@/lib/declutter/api");
@@ -302,6 +330,16 @@ describe("Q4-56: the rest of selling reads in Spanish (DEC-314)", () => {
     __resetLangForTests();
     expect(noCityInAddress()).toBe(NO_CITY_IN_ADDRESS);
     expect(movingSaleLine("2026-12-07", 2, "2026-12-07")).toBe("Moving out today. 2 items for sale.");
+  });
+
+  it("DEC-314: a listing this device could not keep says so in Spanish", async () => {
+    h.diskFails = true;
+    await spanish();
+    open();
+    await waitFor(() => expect(document.getElementById("sell-files")).not.toBeNull());
+    addPhotos("a.jpg");
+    await screen.findByText(esDeclSell["dsv.notSaved"], {}, { timeout: 4000 });
+    expect(screen.queryByText(enDeclSell["dsv.notSaved"])).toBeNull();
   });
 
   it("DEC-314: every new selling word has a Spanish twin and reads plainly", () => {
@@ -313,5 +351,57 @@ describe("Q4-56: the rest of selling reads in Spanish (DEC-314)", () => {
       expect(enDeclSell[k], k).not.toMatch(/\u2014|!/);
       expect(esDeclSell[k], k).not.toMatch(/\u2014/);
     }
+  });
+});
+
+describe("Q4-56: the approval cards and review rows read in Spanish (FTU-1233)", () => {
+  const wrap = (ui: React.ReactNode) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(<QueryClientProvider client={qc}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
+  };
+
+  it("FTU-1233: a Helpr's listings waiting for the seller's OK read in Spanish", async () => {
+    h.listed = [
+      { item_id: "i1", job_id: "j1", title: "Mesa", price_cents: 2000, floor_price_cents: 2000, helpr_first_name: "Ana", sent_at: null },
+      { item_id: "i2", job_id: "j1", title: "Silla", price_cents: 1000, floor_price_cents: 1000, helpr_first_name: "Ana", sent_at: null },
+    ];
+    setLang("es");
+    await ensureLangLoaded();
+    const { container } = wrap(<ListedForYouCard userId="u1" />);
+    await screen.findByText("Mesa");
+    for (const w of ["Ana escribió estas 2 publicaciones por usted.", "Esta no", "Aprobar las 2"]) expect(container.textContent, w).toContain(w);
+    for (const w of ["wrote these", "Not this one", "Approve all"]) expect(container.textContent, w).not.toContain(w);
+  });
+
+  it("FTU-1233: a manager's drafts waiting for the seller's OK read in Spanish", async () => {
+    h.waiting = [{ item_id: "i1", title: "Mesa", price_cents: 0, submitted_at: "2026-12-07T10:00:00Z" }];
+    setLang("es");
+    await ensureLangLoaded();
+    const { container } = wrap(<ManagerWaitingForOk userId="u1" />);
+    await screen.findByText("Mesa");
+    expect(screen.getByRole("heading", { name: esListForSeller["lfs.ap.title"] })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: esListForSeller["lfs.mw.sendBack"] }));
+    expect(screen.getByPlaceholderText(esListForSeller["lfs.mw.notePh"])).toBeTruthy();
+    expect(container.textContent).toContain(esListForSeller["lfs.mw.nextTick"]);
+    for (const w of ["Waiting for your OK", "Send back", "Approve", "Next:", "Free"]) expect(container.textContent, w).not.toContain(w);
+  });
+
+  it("FTU-1233: the review rows' Edit button reads in Spanish", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    wrap(<ul><ReviewRow title="Fotos" body="2 fotos" onEdit={() => {}} /></ul>);
+    expect(screen.getByRole("button", { name: "Editar fotos" }).textContent).toBe("Editar");
+  });
+
+  it("FTU-1233: every new approval word has a Spanish twin and reads plainly", () => {
+    const keys = (Object.keys(enListForSeller) as (keyof typeof enListForSeller)[]).filter((k) => /^lfs\.(ap\.(notYet|approved|removed|removeFailed|yourHelpr|wrote|notThis|approve)|mw\.|rv\.)/.test(k));
+    expect(keys.length).toBeGreaterThan(20);
+    for (const k of keys) {
+      expect(esListForSeller[k], k).toBeTruthy();
+      expect(esListForSeller[k], `${k} still English`).not.toBe(enListForSeller[k]);
+      expect(enListForSeller[k], k).not.toMatch(/\u2014|!/);
+    }
+    expect(esSuggest["sug.thanks"]).toBeTruthy();
+    expect(esSuggest["sug.thanks"]).not.toBe(enSuggest["sug.thanks"]);
   });
 });

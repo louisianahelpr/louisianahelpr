@@ -33,7 +33,7 @@ const KEY = LISTED_FOR_ME_KEY;
 
 /** Why one approval stayed waiting, in the words publishing already uses. */
 function waitingWhy(r: ApprovalResult): string {
-  return rpcErrorMessage("declutter_publish_item", { message: r.error ?? "" }) ?? "It couldn't go up yet. Open it to finish it.";
+  return rpcErrorMessage("declutter_publish_item", { message: r.error ?? "" }) ?? t("lfs.ap.notYet");
 }
 
 /** "$40 · drops each evening, never below $25" or "$40 · price stays the same" (DEC-522: "Lowest $25" said neither). */
@@ -78,7 +78,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
       const up = out.filter((r) => r.status);
       for (const r of up) void requestAiCheckWithRetry(r.item_id);
       const stuck = out.filter((r) => r.error);
-      if (up.length) toast(up.length === 1 ? "Approved. It's on sale now." : `Approved. ${up.length} listings are on sale now.`);
+      if (up.length) toast(up.length === 1 ? t("lfs.ap.approvedOne") : t("lfs.ap.approvedN", { n: up.length }));
       setWhy(Object.fromEntries(stuck.map((r) => [r.item_id, waitingWhy(r)])));
       if (stuck.length) toast(stuck.length === 1 ? waitingWhy(stuck[0]) : t("lfs.ap.someWaiting", { n: stuck.length }));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
@@ -98,14 +98,14 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
   });
   const decline = useMutation({
     mutationFn: (id: string) => declineListedForMe(id),
-    onSuccess: () => { toast("Removed. It won't go on sale."); void qc.invalidateQueries({ queryKey: ["declutter"] }); },
-    onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? "We couldn't remove that. Try again."),
+    onSuccess: () => { toast(t("lfs.ap.removed")); void qc.invalidateQueries({ queryKey: ["declutter"] }); },
+    onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? t("lfs.ap.removeFailed")),
   });
 
   // DEC-537: a failed read used to hide the card, though the seller was just told listings wait for her OK.
   if (listed.isError) return <ErrorState variant="inline" title={t("lfs.ap.loadFailed")} onRetry={() => void listed.refetch()} />;
   if (rows.length === 0) return null;
-  const who = rows[0].helpr_first_name || "Your Helpr";
+  const who = rows[0].helpr_first_name || t("lfs.ap.yourHelpr");
   const busy = approve.isPending || decline.isPending || edit.isPending;
   const canApprove = times.ready && !times.problem;
   const tryApprove = (ids: string[]) => {
@@ -117,7 +117,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
     <section aria-labelledby="listed-for-you-title" data-listed-for-you="" className="rounded-[20px] border border-border bg-card p-4">
       <h2 id="listed-for-you-title" className="text-base font-semibold">{t("lfs.ap.title")}</h2>
       <p className="mt-1 text-ds-13 text-muted-foreground">
-        {who} wrote {rows.length === 1 ? "this listing" : `these ${rows.length} listings`} for you. Nothing goes on sale until you approve it.
+        {rows.length === 1 ? t("lfs.ap.wroteOne", { who }) : t("lfs.ap.wroteN", { who, n: rows.length })}
       </p>
       {/* DEC-537 / FTU-1183: the seller's statements come first, above the rows, not under every one of them. */}
       <ApprovalStatements id="listed-for-you-tax" checked={ticked} onChange={setTicked} need={need} free={rows.every((r) => r.price_cents === 0)} />
@@ -144,14 +144,14 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
                 </span>
               </Link>
               <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => decline.mutate(r.item_id)}>
-                Not this one
+                {t("lfs.ap.notThis")}
               </Button>
               <Button variant="outline" className="rounded-full" disabled={busy} aria-label={t("lfs.ap.editAria", { title: r.title })}
                 onClick={() => edit.mutate(r.item_id)} data-listed-edit="">
                 {t("lfs.ap.edit")}
               </Button>
               <Button className="rounded-full" disabled={busy || !canApprove} onClick={() => tryApprove([r.item_id])}>
-                Approve
+                {t("lfs.ap.approve")}
               </Button>
             </div>
             {why[r.item_id] && <p role="alert" className="mt-2 text-ds-13 font-medium text-destructive-ink" data-listed-why="">{why[r.item_id]}</p>}
@@ -161,7 +161,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
       <ApprovePickupTimesRow p={times} id="listed-for-you" />
       {rows.length > 1 && (
         <Button className="mt-3 w-full rounded-full" disabled={busy || !canApprove} onClick={() => tryApprove(rows.map((r) => r.item_id))}>
-          Approve all {rows.length}
+          {t("lfs.ap.approveAll", { n: rows.length })}
         </Button>
       )}
     </section>

@@ -554,6 +554,9 @@ export const enDeclBuy = {
   "dfc.seller.gone": "It's gone",
   "dfc.seller.keep": "Keep the pickup",
   "dfc.done": "Pickup cancelled.",
+  // DEC-249 / FTU-0809: Report a problem points to the no-show button while it is on the card.
+  "dpf.useNoShow": "Nobody showed up? Use \"They didn't show\" instead. They get 24 hours to answer.",
+  "dpf.useNotPutOut": "It wasn't on the porch? Use \"It wasn't put out\" instead. The seller gets 24 hours to answer.",
 } as const;
 
 addEnglish(enDeclBuy);

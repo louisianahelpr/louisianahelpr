@@ -8,10 +8,11 @@ import { orderWhen } from "@/lib/declutter/timeLeft";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { answerNoShow, fetchMyHandover, reportNoShow } from "@/lib/declutter/handover";
+import { answerNoShow, fetchMyHandover, reportNoShow, type MyBooking, type MyHandover } from "@/lib/declutter/handover";
 import { toast } from "sonner";
 import { NoShowSheet } from "./DeclutterHandoverSheets";
 import { invalidate, type PaidOrder } from "./paidOrders";
+import { noShowFrom } from "./DeclutterPorchDay";
 import { Textarea } from "@/components/ui/textarea";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
@@ -64,6 +65,29 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
       </Button>
     </div>
   );
+}
+
+/**
+ * DEC-249 / FTU-0809 (deep audit 12-03): whether "They didn't show" (or a porch buyer's "It wasn't put out") is on
+ * screen for this viewer, the same rules NoShowButton follows. The order card reads it so "Report a problem" leaves out
+ * its own no-show reason while this button is there: one claim, one way to make it.
+ */
+type NoShowRow = Pick<MyHandover, "no_show_reported_at" | "seller_confirmed_at" | "set_out_at">;
+export function noShowButtonShows(order: Pick<PaidOrder, "side" | "handover">, slotStart: string, row: Partial<NoShowRow> | null | undefined, now: number): boolean {
+  // Row 94: from 15 minutes after the booked time. The server checks again.
+  if (now < new Date(slotStart).getTime() + 15 * 60_000) return false;
+  // One report at a time; after the seller's "Picked up" it is a problem report (seller_confirmed).
+  if (row?.no_show_reported_at || row?.seller_confirmed_at) return false;
+  // DEC-156: a porch seller waits for the porch photo. FTU-1146: a porch buyer can't once it is up.
+  if (order.handover === "porch" && (order.side === "seller" ? !row?.set_out_at : !!row?.set_out_at)) return false;
+  return true;
+}
+
+/** What Report a problem is told on the order card: which no-show button is on screen now ("porch": the porch buyer's "It wasn't put out"), or none. */
+export function noShowKind(order: Pick<PaidOrder, "side" | "handover">, booking: MyBooking | null, porchSeller: boolean, row: Partial<NoShowRow> | null | undefined, problemOpen: boolean): "show" | "porch" | undefined {
+  const slot = booking?.slot_start && !problemOpen ? noShowFrom(booking, porchSeller) ?? booking.slot_start : null;
+  if (!slot || !noShowButtonShows(order, slot, row, Date.now())) return undefined;
+  return order.side === "buyer" && order.handover === "porch" ? "porch" : "show";
 }
 
 /** `quiet` (polish audit 11-27 #12): a 14px text button in the seller card's one row of secondary actions. */

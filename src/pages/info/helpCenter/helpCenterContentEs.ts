@@ -137,7 +137,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     steps: [
       "Abra el pedido en Declutter › Comprando. Toda recogida o entrega se hace dentro de los 7 días después de pagar.",
       "Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge en la puerta del vendedor o cancela la venta con reembolso.",
-      "Si el vendedor no se presenta, reporte un problema desde el pedido antes de que la venta sea definitiva. El dinero sigue retenido mientras revisamos las dos partes, y si el vendedor no se presenta, se le devuelve todo a costa del vendedor.",
+      "Si el vendedor no se presenta, toque No se presentó en el pedido 15 minutos después de la hora. El vendedor tiene 24 horas para responder. Si no responde, se le devuelve todo.",
     ],
   },
   {

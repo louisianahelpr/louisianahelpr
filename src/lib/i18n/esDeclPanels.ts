@@ -705,4 +705,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dfc.seller.gone": "Ya no lo tengo",
   "dfc.seller.keep": "Mantener la recogida",
   "dfc.done": "Recogida cancelada.",
+  "dpf.useNoShow": "¿No se presentaron? Use \"No se presentó\" en su lugar. Tienen 24 horas para responder.",
+  "dpf.useNotPutOut": "¿No estaba en el porche? Use \"No lo dejaron afuera\" en su lugar. El vendedor tiene 24 horas para responder.",
 };

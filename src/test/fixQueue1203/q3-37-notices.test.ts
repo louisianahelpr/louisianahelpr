@@ -15,8 +15,8 @@
  * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql | Pick a new date to keep it. Otherwise it closes once the start time passes' | '
  * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql | THEN ', and your card isn''t charged.' | THEN '.'
  * @mutate supabase/functions/auto-expire-jobs/index.ts | message: `${helprName} didn't confirm "${job.title}" in time, so it's open again. Pick another applicant or share it.`, | message: `"${job.title}" was automatically re-opened because the Helpr didn't confirm they were still on by the deadline.`,
- * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | PERFORM public.declutter_notify(w.user_id, 'new_offers', 'Offer on your Wanted post', | PERFORM public.declutter_notify(w.user_id, 'new_offers', 'A seller has a match',
- * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql |     PERFORM public.declutter_notice_ref(v_id);\n | \n
+ * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql | PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'Offer on your Wanted post', | PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'A seller has a match',
+ * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |     PERFORM public.declutter_notice_ref(v_id);\n | \n
  * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql | WHEN p_title IN ('A seller has a match', 'Offer on your Wanted post') | WHEN p_title IN ('A seller has a match')
  */
 import { beforeEach, describe, expect, it } from "vitest";
@@ -110,8 +110,9 @@ describe("Q3-37 FTU-0243: auto-expire-jobs' re-open notice names the Helpr and t
 describe("Q3-37 FTU-1310: a Wanted reply reads as an offer with a deadline", () => {
   it("FTU-1310: titled as an offer, names the seller, shows the buyer's price, opens the offer, emails the same", () => {
     const r = body("declutter_wanted_reply");
-    expect(r).toContain("PERFORM public.declutter_notice_ref(v_id); PERFORM public.declutter_notify(w.user_id, 'new_offers', 'Offer on your Wanted post', v_message, '/declutter?tab=buying', v_uid);");
-    expect(r).toContain("PERFORM public.declutter_wanted_email(w.user_id, 'Offer on your Wanted post', v_message, '/declutter?tab=buying');");
+    // DEC-421 (Q4-96): filed under the Offers switch; trg_email_declutter_notice sends the same words by email.
+    expect(r).toContain("PERFORM public.declutter_notice_ref(v_id); PERFORM public.declutter_notify(w.user_id, 'declutter_offers', 'Offer on your Wanted post', v_message, '/declutter?tab=buying', v_uid);");
+    expect(r).not.toContain("declutter_wanted_email(");
     expect(r).toContain("'%s offers \"%s\" for $%s with the fee. Open Buying to accept, decline or send a different price within 48 hours.'");
     expect(r).toContain("p_amount_cents + public.declutter_buyer_fee_cents(p_amount_cents)");
     expect(r).not.toContain("A seller has a match");

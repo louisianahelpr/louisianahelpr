@@ -18935,6 +18935,7 @@ export type Database = {
           was_live: boolean
         }[]
       }
+      declutter_admin_item: { Args: { p_item_id: string }; Returns: Json }
       declutter_admin_reported_items: {
         Args: { p_item_ids: string[] }
         Returns: { is_seed: boolean; item_id: string; seller_id: string; status: string; title: string }[]

@@ -53,6 +53,20 @@ export const ANON_CALL_SITES = {
   "src/pages/home/useGuestPosterEnrichment.ts": "the guest dashboard (DashboardGuest) is the signed-out browse surface; its poster enrichment reads as anon",
 };
 
+/**
+ * rpc name → why the client only ever calls it signed out. These RPCs are granted to anon ONLY on purpose
+ * (authenticated has no EXECUTE), so they are checked as `anon` alone; every other call site keeps `authenticated`.
+ * An entry names the migration that grants it and the signed-out gate at its only call site.
+ */
+export const ANON_ONLY_RPCS = {
+  declutter_guest_item_questions:
+    "20261204054627 grants anon only; fetchGuestQuestions runs only when DeclutterQuestions gets guest={!user} (DeclutterItemView)",
+  declutter_guest_item_pickup_windows:
+    "20261204054627 grants anon only; fetchItemPickupWindows takes this branch only when ItemPickupBlock gets guest={!user} (DeclutterItemView)",
+  declutter_guest_item_pickup_places:
+    "20261204054627 grants anon only; fetchItemPickupPlaces takes this branch only when ItemPickupBlock gets guest={!user} (DeclutterItemView)",
+};
+
 // ---------------------------------------------------------------------------
 // 1. Inventory
 // ---------------------------------------------------------------------------
@@ -277,7 +291,7 @@ export function extractWrites(root = ROOT) {
             if (!isStorageOrOther) {
               if (name) {
                 const payload = node.arguments[1] ? describePayload(node.arguments[1], sf) : { keys: {}, open: false, resolved: true };
-                writes.push({ kind: "rpc", target: name, file: rel, line, roles: role, payload });
+                writes.push({ kind: "rpc", target: name, file: rel, line, roles: ANON_ONLY_RPCS[name] ? ["anon"] : role, payload });
               } else if (receiver.length) {
                 unresolved.push({ kind: "rpc", file: rel, line, reason: "non-literal function name" });
               }

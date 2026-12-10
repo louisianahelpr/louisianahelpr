@@ -8,7 +8,7 @@
  * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |   const shown = pair ? pairLabel(a.label) : buttonLabel(a.label); |   const shown = pair ? a.label : buttonLabel(a.label);
  * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx | const PAIR_BTN = `min-w-0 w-full rounded-full leading-tight ${PAIR_TEXT}`; | const PAIR_BTN = BTN;
  * @mutate src/components/ui/pairLabel.ts |   [/^Approve and release$/, "Approve"], |
- * @mutate src/components/job-card/jobStepMenu.tsx |     const shown = pair ? pairLabel(p.label) : buttonLabel(p.label); |     const shown = pair ? p.label : buttonLabel(p.label);
+ * @mutate src/components/job-card/jobStepMenu.tsx |     const shown = pair ? pairLabel(p.label) : buttonLabel(full); |     const shown = pair ? p.label : buttonLabel(full);
  */
 import { describe, expect, it, vi } from "vitest";
 import { MessageCircle } from "lucide-react";

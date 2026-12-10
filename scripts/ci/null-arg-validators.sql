@@ -199,7 +199,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('helpr_task_source_held',        'deny',     'TRUE = the source holds the money (an open problem): no confirm or payout (20261017055505)'),
   ('helpr_task_source_slot_ok',     'allow',    'TRUE = the task''s source accepts this pickup time (20261017055505)'),
   ('helpr_task_vehicle_fits',       'allow',    'TRUE = this Helpr''s vehicle can carry this size (row 41; 20261017055505)'),
-  ('declutter_link_setup_job',      'action',   'VOLATILE: links the caller''s own open, not-yet-paid job (any category) to their own paid Declutter order and reports whether it did; a NULL job matches no job and raises not your open job, a NULL order matches no order and answers FALSE ("Add a Helpr"; 20261017073146)'),
+  ('declutter_link_setup_job',      'action',   'VOLATILE: links the caller''s own open job that is not paid yet or was paid in the last 2 hours (any category) to their own paid Declutter order and reports whether it did; a NULL job matches no job and raises not your open job, a NULL order matches no order and answers FALSE ("Add a Helpr"; 20261017073146)'),
   ('declutter_seller_out',          'deny',     'TRUE = the seller cannot sell now (out, under 18, business-like): refused (20261014210518)'),
   ('shop_order_is_service',         'classify', 'S017 (20261112081213): TRUE = the order has a service or at-home line, so its notices say done instead of handed over / picked up; a NULL order matches no line (FALSE: the goods words)'),
   ('shop_cottage_would_reach',      'deny',     'S033 follow-up (20261112080238): TRUE = this amount would bring the owner''s home-food year to the limit, so the custom price or order is refused; a NULL owner or amount is TRUE (fails safe)'),

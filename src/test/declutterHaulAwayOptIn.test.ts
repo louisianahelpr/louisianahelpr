@@ -48,7 +48,9 @@ const BOOKED_HAUL_NOTICES: Record<string, number> = {
   // Part C: "Back on sale" / "Haul-away not booked" for a link the seller made, and its cron-defect lines.
   declutter_haul_away_sweep: 6,
   // "Haul-away refunded": the seller's own haul-away job was refunded.
-  declutter_haul_away_job_refunded: 4,
+  // Q4-49 DEC-535 (20261209180500): the same two notices again for a voided hold ("cancelled and nothing was charged"),
+  // and the two kept-fee "was cancelled" lines that name no money (Q4-49 review, 20261209180500).
+  declutter_haul_away_job_refunded: 9,
 };
 /** Maps notice titles to their kind (the bell's filter); sends nothing, so its title list is not an offer. */
 const TITLE_CLASSIFIERS = new Set(["declutter_notice_type"]);

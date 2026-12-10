@@ -18928,6 +18928,7 @@ export type Database = {
           was_live: boolean
         }[]
       }
+      declutter_admin_item: { Args: { p_item_id: string }; Returns: Json }
       declutter_admin_reported_items: {
         Args: { p_item_ids: string[] }
         Returns: { is_seed: boolean; item_id: string; seller_id: string; status: string; title: string }[]
@@ -19560,6 +19561,7 @@ export type Database = {
           review_count: number
         }[]
       }
+      declutter_job_origin: { Args: { p_job_id: string }; Returns: Json }
       declutter_guest_seller_first_name: {
         Args: { p_item_id: string }
         Returns: string
@@ -20119,6 +20121,17 @@ export type Database = {
           p_title: string
           p_type: string
           p_user: string
+        }
+        Returns: undefined
+      }
+      declutter_notify_manager: {
+        Args: {
+          p_link: string
+          p_message: string
+          p_other?: string
+          p_part: string
+          p_seller: string
+          p_title: string
         }
         Returns: undefined
       }

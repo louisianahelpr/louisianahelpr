@@ -495,7 +495,7 @@ export function JobStepCard({
         {escape}
         {dialogs}
         {menu?.askHost && ask ? createPortal(ask, menu.askHost) : null}
-        {menu?.leadHost && menuLead ? createPortal(<MenuAction chip={menuLead} lead pair className="w-full" />, menu.leadHost) : null}
+        {menu?.leadHost && menuLead ? createPortal(<MenuAction chip={menuLead} lead pair={!menu.leadAlone} className="w-full" />, menu.leadHost) : null}
         {menu?.textHost && menuText.length > 0 ? createPortal(<>{menuText.map((c, i) => <MenuTextAction key={i} chip={c} />)}</>, menu.textHost) : null}
         {menu?.secondHost && menuCount === 1 && !loneSos ? createPortal(<MenuAction chip={menuChips[0]} pair className="w-full" />, menu.secondHost) : null}
         {menu?.listHost && menuCount >= 1

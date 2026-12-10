@@ -274,7 +274,7 @@ describe("PaymentSuccess", () => {
     });
 
     // F141 (owner UI audit 11-09): Declutter uses checkout too, so a page with no job reference offers both lists.
-    // @mutate src/pages/post-job/PaymentSuccess.tsx |               {!resolvedJobId && (\n                <Button\n                  type="button"\n                  variant="outline"\n                  data-testid="payment-success-declutter-orders" |               {false && (\n                <Button\n                  type="button"\n                  variant="outline"\n                  data-testid="payment-success-declutter-orders"
+    // @mutate src/pages/post-job/PaymentSuccess.tsx |               {(!resolvedJobId \|\| declutterOrderId) && (\n                <Button\n                  type="button"\n                  variant="outline"\n                  data-testid="payment-success-declutter-orders" |               {false && (\n                <Button\n                  type="button"\n                  variant="outline"\n                  data-testid="payment-success-declutter-orders"
     it("offers 'Something I bought (Declutter)' beside 'A job I posted', and it opens Buying", async () => {
       renderAt("");
       await screen.findByText(/double-checking your payment/i);

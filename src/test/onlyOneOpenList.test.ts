@@ -113,7 +113,7 @@ describe("docs/OPEN.md is the only open-work list (Q58e)", () => {
   });
 
   it("no file outside docs/archive/ is NAMED like an open list (TODO, OPEN_ITEMS, backlog)", () => {
-    const all = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
+    const all = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean);
     expect(all.length).toBeGreaterThan(1000);
     const named = all.filter((f) => !f.startsWith("docs/archive/") && listNamed(f));
     expect(named, "move its open items into docs/OPEN.md, then git mv it to docs/archive/ or delete it").toEqual([]);

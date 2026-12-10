@@ -83,7 +83,8 @@ const mode = args.includes("--all") ? "all" : "diff";
 const baseIdx = args.indexOf("--base");
 const base = baseIdx >= 0 ? args[baseIdx + 1] : null;
 
-const git = (a) => execFileSync("git", a, { encoding: "utf8" });
+// maxBuffer: the whole-tree `ls-files -z` passed Node's 1 MiB default on 2026-12-09 (OTA files): ENOBUFS in CI.
+const git = (a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 26 });
 
 const capFor = (p) => {
   for (const [prefix, kb] of CAPS) if (p.startsWith(prefix)) return kb;

@@ -51,7 +51,7 @@ const run = (...a: string[]) => {
 };
 
 describe("which paths are money / authz / data-model (this repo's own tree)", () => {
-  const tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
+  const tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean);
   const sensitive = tracked.filter(isSensitive);
 
   it("covers every migration and every edge function source, and no test", () => {

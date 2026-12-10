@@ -24,7 +24,6 @@ const ROOT = join(__dirname, "..", "..");
 const NEVER_ENDS_IN_A_PERIOD: Record<string, string> = {
   "src/components/admin/AdminPayoutBatches.tsx::${batch.helper_name}.": "an admin view; helper_name is the Helpr's full legal name from the payout row, not First L.",
   "src/components/admin/AdminSettings.tsx::${confirmRemove?.name || \"this user\"}.": "an admin's full name from the admin list (admins see full names, Q2365)",
-  "src/components/admin/AdminReports.tsx::{messageTarget?.name}.": "an admin view; the reported member's full name",
   "src/components/profile/profileEditForm/usePortfolio.ts::${file.name}.": "a file name, not a person",
   "src/components/admin/adminJobs/RemoveJobDialog.tsx::{detailJob?.helper_id ? \" and assigned Helpr\" : \"\"}.": "two string literals, neither ends in a period",
   "src/components/refund/RefundRequestDialog.tsx::${first}.": "firstNameOf(): the first name only",

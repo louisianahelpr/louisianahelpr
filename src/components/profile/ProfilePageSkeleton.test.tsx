@@ -16,8 +16,8 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ isAdmin: fal
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 // FTU-0601: the tile count's own rule (useOpenActivitySections) is covered in fixQueue1203/q4-41; this file draws none.
 vi.mock("@/components/profile/profileLanding/openActivitySections", () => ({ useOpenActivitySections: () => ({ open: [], closed: [] }), TILES_PER_SECTION: 2 }));
-// FTU-0600 / FTU-1412: the payout reserve is drawn while payout setup is offered or the hire answer is still loading,
-// and not once we know setup is not offered (the real slot draws nothing then).
+// FTU-0600 / FTU-1412: the payout reserve is drawn only once payout setup is known to be offered. Not while the
+// answer is still loading (the landing's arrival gate waits for it) and not once we know setup is not offered.
 const payout = vi.hoisted(() => ({ row: "offered" as "hidden" | "pending" | "offered" }));
 vi.mock("@/hooks/usePayoutRowState", () => ({ usePayoutRowState: () => payout.row }));
 
@@ -37,7 +37,7 @@ vi.mock("@/hooks/usePayoutRowState", () => ({ usePayoutRowState: () => payout.ro
 // @mutate src/components/profile/ProfilePageSkeleton.tsx | <YouMenuList captions={youStaticCaptions()} last={GIFT_GUIDES_ROW} /> | <Skeleton className="h-[224px] rounded-ds-lg" />
 // @mutate src/components/profile/ProfilePageSkeleton.tsx | <AppTopBar title={profilePageTitle()} showProfile={false} /> | <AppTopBar title=" " showProfile={false} />
 // @mutate src/components/profile/profileLanding/YouMenu.tsx | disabled={!onSelect} | disabled={false}
-// @mutate src/components/profile/ProfilePageSkeleton.tsx | const payoutHidden = usePayoutRowState() === "hidden"; | const payoutHidden = usePayoutRowState() !== "offered";
+// @mutate src/components/profile/ProfilePageSkeleton.tsx | const payoutHidden = usePayoutRowState() !== "offered"; | const payoutHidden = usePayoutRowState() === "hidden";
 
 const renderSkeleton = () =>
   render(
@@ -63,13 +63,12 @@ describe("the Profile landing skeleton draws what is known before data (Q1173)",
     }
   });
 
-  it("FTU-1412: the payout reserve stays while the hire answer is still loading", () => {
+  it("FTU-1412: no payout reserve while the answer is still loading, so a band never appears and then goes", () => {
     payout.row = "pending";
     try {
       const { container } = renderSkeleton();
-      const reserve = [...container.querySelectorAll("button")].filter((b) => b.querySelector("[data-payout-copy]"));
-      expect(reserve.length).toBe(1);
-      expect(container.querySelectorAll("button").length).toBe(YOU_ROWS.length + 1);
+      expect(container.querySelectorAll("[data-payout-copy]").length).toBe(0);
+      expect(container.querySelectorAll("button").length).toBe(YOU_ROWS.length);
     } finally {
       payout.row = "offered";
     }

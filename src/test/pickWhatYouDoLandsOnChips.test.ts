@@ -36,6 +36,7 @@ describe('"Pick what you do" lands on the "I can help with" chips (A3-C11)', () 
     // The ref sits on the card whose label is "I can help with" (the next few lines).
     const at = form.indexOf("ref={skillsCardRef}");
     expect(at).toBeGreaterThan(0);
-    expect(form.slice(at, at + 400)).toMatch(/<Label htmlFor="skills"[^>]*>I can help with</);
+    // FTU-0595 (fix queue 1203 Q3-28): the label's English rides through wordInLang so it reads in Spanish too.
+    expect(form.slice(at, at + 400)).toMatch(/<Label htmlFor="skills"[^>]*>(?:I can help with|\{wordInLang\("pef\.canHelpWith", "I can help with"\)\})</);
   });
 });

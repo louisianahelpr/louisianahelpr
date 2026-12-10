@@ -12,7 +12,7 @@ export const enHome = {
   "home.evening": "Good evening",
   "home.h1": "Home",
   "home.searchNoun": "jobs and items",
-  "home.loadingAria": "Loading your Dashboard",
+  "home.loadingAria": "Loading your Home",
   "home.loadingSr": "Loading your Home",
   "home.needsYou": "Needs you",
   "home.needsYouN": "Needs you · {n}",

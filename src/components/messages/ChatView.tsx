@@ -13,6 +13,7 @@ import { MESSAGE_MAX_LENGTH } from "@/lib/messageLimits";
 import { isThreadClosed, serverNow } from "@/lib/messagingLockout";
 import { useRecipientRestricted } from "@/lib/recipientGate";
 import { useOffJobState } from "@/lib/offJobGate";
+import { useJobVisitChatOpen } from "@/lib/jobVisitChat";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import { MessageActionSheet } from "./MessageActionSheet";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -34,6 +35,8 @@ import { DealCard } from "./chatView/DealCard";
 import { ChatIntroLine } from "./chatView/ChatIntroLine";
 import { Textarea } from "@/components/ui/textarea";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
+import { ViolationDialog } from "@/components/richMessageInput/ViolationDialog";
 
 /**
  * The reading column for the safety banner and the message scroller, NOT the composer's (VN-25, owner 09-14). Owner
@@ -160,12 +163,17 @@ export function ChatView({
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, [editingMessage]);
+  const [editViolations, setEditViolations] = useState<DetectedViolation[] | null>(null);
   const saveEdit = async () => {
     if (!editingMessage) return;
     if (editDraft.length > MESSAGE_MAX_LENGTH) {
       toast.error(t("chat.limit", { count: MESSAGE_MAX_LENGTH.toLocaleString() }));
       return;
     }
+    // FTU-0460: an edit runs the same contact check as a new message. Before, adding a number in an edit
+    // went straight through and the server quietly hid the message from the other person.
+    const violations = scanMessage(editDraft);
+    if (violations.length > 0) { setEditViolations(violations); return; }
     setSavingEdit(true);
     await onEditMessage(editingMessage.id, editDraft);
     setSavingEdit(false);
@@ -253,7 +261,9 @@ export function ChatView({
   // send RLS refuses. Checked before the poster-first lock: someone off the
   // job is not waiting to be contacted. See src/lib/offJobGate.ts.
   const offJobState = useOffJobState({ activeConvo, userId, skip: threadClosed });
-  const composerLocked = isApplicant && !posterHasMessaged && !offJobState;
+  // Job visits (owner 12-09): a Helpr whose visit the poster accepted may write first (job_visit_chat_open).
+  const visitChatOpen = useJobVisitChatOpen(activeConvo.jobId, !isApplicant || posterHasMessaged || !!offJobState);
+  const composerLocked = isApplicant && !posterHasMessaged && !offJobState && !visitChatOpen;
 
   // Receiver gate (only the poster may message applicants and an offered
   // Helpr): asked of the server for the open thread, so an existing thread
@@ -525,6 +535,7 @@ export function ChatView({
           </p>
         )}
       </BrandConfirmDialog>
+      <ViolationDialog violations={editViolations} onOpenChange={(open) => { if (!open) setEditViolations(null); }} />
     </ChatPaneShell>
   );
 }

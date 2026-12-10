@@ -105,6 +105,7 @@ import type { DeclutterItem } from "@/lib/declutter/api";
 import type { OpenTask } from "@/lib/helprTasks/api";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE } from "@/components/profile/IdVerifiedPill";
 import { enCore } from "@/lib/i18n/enCore";
 import { es } from "@/lib/i18n/es";
 import { enGuest } from "@/lib/i18n/enGuest";
@@ -179,6 +180,9 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     const row = await waitFor(() => { const el = document.querySelector("[data-helpr-coming]"); expect(el).not.toBeNull(); return el as HTMLElement; });
     expect(row.textContent).toContain("Yusef");
     expect(row.querySelector("[data-helpr-id-verified]")?.textContent).toBe("ID verified");
+    // Q987: the one ID-verified form, the gold pill with its shield; its English word is ID_VERIFIED_LABEL itself.
+    expect(enDeclSell["ddv.q319.idVerified"]).toBe(ID_VERIFIED_LABEL);
+    expect((row.querySelector("[data-helpr-id-verified]") as HTMLElement).style.background).toBe(ID_VERIFIED_PILL_STYLE.background);
     expect(row.querySelector("[data-helpr-vehicle]")?.textContent).toBe("· Truck");
     expect(row.querySelector("[data-helpr-check-who]")?.textContent).toBe("Check it's Yusef before you hand it over.");
     seller.unmount();
@@ -263,7 +267,11 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     fireEvent.change(await screen.findByLabelText(/Pickup time \(inside/), { target: { value: "2099-10-20T10:00" } });
     fireEvent.click(screen.getByRole("button", { name: "Accept delivery" }));
     await waitFor(() => expect(state.calls[0]?.[0]).toBe("accept"));
-    await waitFor(() => expect(screen.queryByText("Lamp")).toBeNull());
+    // Waits for BOTH: the taken row has left the list and the payout prompt is up (an absence alone passes on poll #1).
+    await waitFor(() => {
+      expect(screen.queryByText("Lamp")).toBeNull();
+      expect(document.querySelector("[data-hired-payout-setup]")).not.toBeNull();
+    });
     expect(document.querySelector("[data-hired-payout-setup]")?.getAttribute("data-hired-payout-setup")).toBe("delivery");
     // The delivery words (DEC-210), not "You're hired".
     const en = src("src/lib/i18n/enDeclPayout.ts");

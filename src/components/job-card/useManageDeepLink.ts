@@ -60,6 +60,10 @@ export function useReviewApplicantsDeepLink(
   const [params] = useSearchParams();
   const [target, setTarget] = useState(() => idFromUrl ?? params.get(APPLICANTS_PANEL_PARAM));
   const [fromLink] = useState(() => !!idFromUrl);
+  // FTU-0476: `#applicant-<helperId>` (the chat card's "Review Ana's application") names the one to scroll to. Read on
+  // the first render: Posts strips its params (and the hash with them) right after.
+  const { hash } = useLocation();
+  const [applicant] = useState(() => (idFromUrl && hash.startsWith(APPLICANT_HASH) ? decodeURIComponent(hash.slice(APPLICANT_HASH.length)) : null));
   const done = useRef<string | null>(null);
   useEffect(() => {
     if (!target || done.current === target) return;
@@ -70,8 +74,19 @@ export function useReviewApplicantsDeepLink(
     if (!isOnList(job)) return;
     // FTU-0237: a panel a link opened (the job page's "See applicants") goes back to where the link was tapped.
     if (fromLink) panelOpenedByLink = target;
+    linkedApplicant = applicant ? { jobId: target, helperId: applicant } : null;
     void open(job as never);
-  }, [target, postedJobs, open, isOnList, fromLink]);
+  }, [target, postedJobs, open, isOnList, fromLink, applicant]);
+}
+
+const APPLICANT_HASH = "#applicant-";
+/** FTU-0476: the applicant a link asked to scroll to, for the panel that link opened; read once (takeLinkedApplicant). */
+let linkedApplicant: { jobId: string; helperId: string } | null = null;
+/** The Helpr id the link named for this job's panel, once; null after the first read or for any other job. */
+export function takeLinkedApplicant(jobId: string): string | null {
+  const hit = linkedApplicant?.jobId === jobId ? linkedApplicant.helperId : null;
+  if (hit) linkedApplicant = null;
+  return hit;
 }
 
 /** The URL param that holds the open Applicants panel's job id (FTU-1710). */

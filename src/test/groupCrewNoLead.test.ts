@@ -82,6 +82,10 @@ const HELPER_ID_KEYED =
  * roster-aware one fails until it is taken off.
  */
 const SINGLE_HELPER_ONLY: Record<string, string> = {
+  answer_job_visit: "Job visits (20261209235000): the helper_id it keys on is job_visits.helper_id, the Helpr who asked to SEE an open job before applying, never jobs.helper_id; a visit grants nothing on the job and exists before any hire, crew or not",
+  cancel_job_visit: "Job visits (20261209235000): the helper_id it keys on is job_visits.helper_id, the Helpr who asked to SEE an open job before applying, never jobs.helper_id; a visit grants nothing on the job and exists before any hire, crew or not",
+  get_job_visits: "Job visits (20261209235000): the helper_id it keys on is job_visits.helper_id, the Helpr who asked to SEE an open job before applying, never jobs.helper_id; a visit grants nothing on the job and exists before any hire, crew or not",
+  request_job_visit: "Job visits (20261209235000): the helper_id it keys on is job_visits.helper_id, the Helpr who asked to SEE an open job before applying, never jobs.helper_id; a visit grants nothing on the job and exists before any hire, crew or not",
   rpc_guarantee_helpr_answer: "Helpr Guarantee (Q2450, 20261027200455): a request opens only on a one-Helpr job (rpc_guarantee_open refuses j.is_group_job), so its Helpr is the job's single helper_id; a crew member is never granted anything",
   rpc_guarantee_mark_fixed: "Helpr Guarantee (Q2450): the same one-Helpr request as rpc_guarantee_helpr_answer (rpc_guarantee_open refuses a crew job), answered by the job's single Helpr",
   rpc_admin_end_recurring_series: "reads helper_id only to REFUSE an admin who worked the series (admin_is_party); it grants nothing, and a recurring series is a one-Helpr booking",
@@ -107,6 +111,7 @@ const SINGLE_HELPER_ONLY: Record<string, string> = {
   helper_abort_job: "the single Helpr aborting; a crew member leaves through helper_cancel_booking's crew branch",
   helper_mark_on_the_way: "single-helper tracking; a crew uses rpc_group_member_on_the_way",
   mark_helper_arrival: "single-helper arrival; a crew uses rpc_group_member_mark_arrival",
+  my_applications_paused_until: "FTU-1658 (20261209121000): reads the CALLER's own helper_shadowbans end (helper_shadowbans.helper_id is the paused member, not a job's Helpr); it authorises nothing on any job, and a crew member's pause is that same row",
   prevent_job_field_escalation: "a crew member cannot write jobs at all",
   respond_job_detail_change: "Q1254: matches job_detail_change_answers.helper_id (the caller's own answer row); who is booked comes from job_booked_helpr_ids, which reads the crew roster, so a crew's every member answers",
   enforce_jobs_proof_arrays_only_grow: "Q2839 (20261130030041): only the single assigned Helpr may remove a path from jobs.proof_before_urls / proof_after_urls; a crew member's proof is its own group_job_helpers row, appended only through rpc_group_member_set_proof (SECURITY DEFINER), and a crew member matches no jobs UPDATE policy",

@@ -40,6 +40,10 @@ const posterReplies: QuickReply[] = [
   { label: "msg.qr.address", icon: MapPin, message: "msg.qr.address.m" },
 ];
 
+// FTU-0463: before anyone is hired the poster is talking to an applicant, who gets the street address only once they
+// are hired (owner, 2026-11-20). So no door or address chips then.
+const posterRepliesPreHire: QuickReply[] = posterReplies.filter((qr) => qr.label !== "msg.qr.door" && qr.label !== "msg.qr.address");
+
 // ── Status-aware smart-replies (handoff item #15) ─────────────────────
 //
 // Only the helper sees these — the poster doesn't drive to the job.
@@ -92,10 +96,14 @@ export interface QuickRepliesProps {
   onMarkDone?: () => void;
   /** JOB-537: sets the job on the way on the server first (helper_mark_on_the_way); true only when it took. */
   markOnTheWay?: () => Promise<boolean>;
+  /** FTU-0463: the other person in the thread is the job's hired Helpr. Only then, and only while the job is booked
+   *  or under way, does the poster get the door and address chips. */
+  otherIsHired?: boolean;
 }
 
 export const QuickReplies = ({
   onSelect, onSend, audience = "helper", jobStatus, wrap = false, hiredHelpr = false, jobDateNeeded, onMarkDone, markOnTheWay,
+  otherIsHired = false,
 }: QuickRepliesProps) => {
   const [showEta, setShowEta] = useState(false);
   // FTU-0454: the late chip is for the hired Helpr only, and only while the job is hired and not started (an applicant,
@@ -111,7 +119,7 @@ export const QuickReplies = ({
         : [];
   const replies =
     audience === "poster"
-      ? posterReplies
+      ? otherIsHired && (jobStatus === "accepted" || jobStatus === "in_progress") ? posterReplies : posterRepliesPreHire
       : helperReplies.filter(
           (qr) =>
             qr.label !== "msg.qr.late5" ||

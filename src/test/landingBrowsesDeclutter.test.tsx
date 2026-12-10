@@ -165,7 +165,7 @@ describe("the landing lets a guest browse Declutter (owner 11-04)", () => {
     const nav = read("src/components/Navbar.tsx");
     const jobs = nav.indexOf('to="/browse"');
     const declutter = nav.indexOf('to="/declutter"');
-    const login = nav.indexOf('to="/login"');
+    const login = nav.indexOf('to={loginUrlFor(guestBack)}'); // FTU-0146: Log in carries the guest's page
     expect(jobs).toBeGreaterThan(-1);
     expect(declutter).toBeGreaterThan(jobs);
     expect(login).toBeGreaterThan(declutter);

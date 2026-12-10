@@ -73,13 +73,14 @@ vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => screenMode.de
 // Desktop Browse opens its map by default; these tests never need it (no MapKit token read).
 beforeEach(() => { localStorage.setItem("helpr.declutterMapVisible", "0"); screenMode.desktop = true; });
 vi.mock("@/components/profile/YourPageLink", () => ({ YourPageLink: () => null }));
+vi.mock("@/lib/declutter/moves", async (orig) => ({ ...(await orig<object>()), fetchMyMoveOutDate: async () => null })); // FTU-1200: no moving sale here
 vi.mock("@/lib/declutter/bundleRequest", async (orig) => ({ ...(await orig<object>()), fetchBundleRequests: async () => [] }));
 // The cards' save counts (none here): the F311 emoji test lists a live item.
 vi.mock("@/lib/declutter/saveCounts", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/saveCounts")>()), fetchSaveCounts: async () => new Map<string, number>() }));
 // Declutter trades slice 3: the trade cards' read (none here).
 vi.mock("@/lib/declutter/tradesPrompt", async (orig) => ({ ...(await orig<object>()), fetchTradesPromptDue: async () => false })); // owner 11-08 card
 vi.mock("@/lib/declutter/trades", async (orig) => ({ ...(await orig<object>()), fetchMyTrades: async () => [] }));
-vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyMissedCheckoutStrikeItems: async () => new Set<string>() })); // FTU-1175
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyMissedCheckoutStrikeItems: async () => new Set<string>(), fetchMyEndedLineStrikes: async () => new Set<string>() })); // FTU-1175
 vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} }));
 vi.mock("@/lib/declutter/refundRequests", async (orig) => ({ ...(await orig<object>()), fetchMyRefundTodos: async () => [] })); // F363 option b: the Needs you group reads it
 vi.mock("@/lib/declutter/bundle", async (orig) => ({

@@ -7,6 +7,7 @@
  * photos from declutter_admin_open_problems. No names, ids, addresses or codes here.
  */
 import { useQuery } from "@tanstack/react-query";
+import { SignedProblemPhoto } from "./SignedProblemPhoto";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchProblemCase, type ProblemCase } from "@/lib/declutter/adminProblemCase";
 import { handoverPhotoUrl, type AdminProblemDetail } from "@/lib/declutter/handover";
@@ -18,20 +19,14 @@ import { OrderSteps } from "@/components/declutter/OrderSteps";
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : null);
 
-/** A handover photo (private declutter-handover bucket, signed URL; admins may read it). */
+/** A handover photo (private declutter-handover bucket, signed URL; admins may read it). DEC-582: opens in the viewer. */
 function HandoverPhoto({ path, alt }: { path: string; alt: string }) {
-  const url = useQuery({ queryKey: ["declutter", "handover-photo", path], queryFn: () => handoverPhotoUrl(path), staleTime: 5 * 60_000 });
-  if (url.isError || url.data === null) return <p className="text-ds-11" role="alert">This photo couldn't load.</p>;
-  if (!url.data) return <div className="aspect-square w-full rounded-lg bg-muted" aria-hidden />;
-  return <img loading="lazy" src={url.data} alt={alt} className="aspect-square w-full rounded-lg object-cover" />;
+  return <SignedProblemPhoto queryKey={["declutter", "handover-photo", path]} sign={() => handoverPhotoUrl(path)} alt={alt} className="aspect-square w-full" />;
 }
 
-/** A Helpr's task photo (private helpr-tasks bucket, signed URL; admins may read it). */
+/** A Helpr's task photo (private helpr-tasks bucket, signed URL; admins may read it). DEC-582: loading, error, viewer. */
 export function HelprPhoto({ path, alt = "The Helpr's photo at the pickup address", square = false }: { path: string; alt?: string; square?: boolean }) {
-  const url = useQuery({ queryKey: ["helpr-tasks", "photo", path], queryFn: () => taskPhotoUrl(path), staleTime: 5 * 60_000 });
-  if (url.isError) return <p className="text-ds-11" role="alert">The Helpr's photo couldn't load.</p>;
-  if (!url.data) return null;
-  return <img loading="lazy" src={url.data} alt={alt} className={square ? "aspect-square w-full rounded-lg object-cover" : "h-32 w-32 rounded-lg object-cover"} />;
+  return <SignedProblemPhoto queryKey={["helpr-tasks", "photo", path]} sign={() => taskPhotoUrl(path)} alt={alt} className={square ? "aspect-square w-full" : "h-32 w-32"} />;
 }
 
 type Shot = { key: string; path: string; label: string; at: string | null; place: string | null; helpr: boolean };

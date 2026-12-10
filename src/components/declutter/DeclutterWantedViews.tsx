@@ -31,6 +31,9 @@ import { useAnswerLinkWithoutArea } from "./useWantedAnswerLink";
 import { DECLUTTER_OFFLINE_COPY, declutterErrorMessage } from "@/lib/declutter/errors";
 import { CONNECTION_TROUBLE_COPY } from "@/lib/networkFailure";
 import { formatPrice } from "@/lib/declutter/distance";
+// DEC-415 (owner 11-27, "One price, fee included"): the poster's card shows a seller's reply and a match at the buyer's
+// one fee-included figure, the same number Buying and the item page show. The budget ("up to") stays what they typed.
+import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { checkoutAmounts } from "@/lib/declutter/money";
@@ -289,12 +292,12 @@ function firstReplyToAnswer(replies: WantedReply[]): WantedReply | undefined {
 
 /** The sellers' replies to one of your posts: which listing, which seller (First L.), what price, where it stands. */
 function WantedReplies({ replies }: { replies: WantedReply[] }) {
-  if (replies.length === 0) return <p className="text-xs text-muted-foreground" data-wanted-replies="none">No replies from sellers yet.</p>;
+  if (replies.length === 0) return <p className="text-xs text-muted-foreground" data-wanted-replies="none">No offers from sellers yet.</p>;
   const yourTurn = replies.some((r) => r.status === "open" && r.awaiting === "buyer");
   const first = firstReplyToAnswer(replies);
   return (
     <div className="space-y-1" data-wanted-replies="">
-      <p className="text-xs font-medium">{replies.length === 1 ? "1 reply from a seller:" : `${replies.length} replies from sellers:`}</p>
+      <p className="text-xs font-medium">{replies.length === 1 ? "1 offer from a seller:" : `${replies.length} offers from sellers:`}</p>
       <ul className="space-y-1">
         {replies.map((r) => (
           <li key={r.offer_id} className="flex min-w-0 items-center gap-2 text-sm" data-wanted-reply={r.offer_id}>
@@ -302,13 +305,13 @@ function WantedReplies({ replies }: { replies: WantedReply[] }) {
             {r.photo_path && <FallbackImg src={photoPublicUrl(r.photo_path)} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-photo-empty object-cover" data-wanted-reply-photo="" />}
             <span className="min-w-0 [overflow-wrap:anywhere]">
               <Link to={`/declutter/item/${r.item_id}`} className="link-standard inline-flex min-h-11 items-center">{r.item_title}</Link>
-              {" · "}{r.seller_name}{" · "}{formatPrice(r.amount_cents)}{" · "}
+              {" · "}{r.seller_name}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}
               <span className="text-muted-foreground">{replyStatus(r)}</span>
             </span>
           </li>
         ))}
       </ul>
-      {first && <NextStep className="!text-ds-14" value={{ who: "you", text: `Answer ${first.seller_name}'s ${formatPrice(first.amount_cents)} offer · by ${byWords(first.respond_by!)}` }} />}
+      {first && <NextStep className="!text-ds-14" value={{ who: "you", text: `Answer ${first.seller_name}'s ${oneItemTotalDollars(first.amount_cents)} offer · by ${byWords(first.respond_by!)}` }} />}
       {yourTurn && <Link to="/declutter?tab=buying" className="link-standard inline-flex min-h-11 items-center text-sm font-semibold">Answer in Buying</Link>}
     </div>
   );
@@ -335,7 +338,7 @@ function wantedNextStep(post: WantedPost, gotIt: boolean, payBy: string | null =
   if (payBy) return { who: "you", text: `Check out by ${byWords(payBy)}: choose pickup or delivery and pay` };
   if (gotIt) return { who: "you", text: "Close this post if you got what you needed" };
   // F349 (audit 11-10): the days left sit on the card's own line, so this line says only who it waits on.
-  return { who: "them", text: "Waiting on sellers near you to answer" };
+  return { who: "them", text: "Waiting on sellers near you to send an offer" };
 }
 
 /** Your post's photos: each with Remove, and Add a photo while it is open and has fewer than 3. */
@@ -474,8 +477,8 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
             <ul className="space-y-1">
               {matches.map((m) => (
                 <li key={m.id} className="min-w-0">
-                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-sm" title={`${m.title}, ${formatPrice(m.price_cents)}`}>
-                    {m.title} · {formatPrice(m.price_cents)}
+                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-sm" title={`${m.title}, ${buyerPriceLabel(m.price_cents)}`}>
+                    {m.title} · {buyerPriceLabel(m.price_cents)}
                   </Link>
                 </li>
               ))}
@@ -505,10 +508,10 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
         </div>
       )}
       <ConfirmSheet open={confirmStop} title="Stop looking?" confirmLabel="Stop looking" pending={close.isPending} onConfirm={() => close.mutate()} onClose={() => setConfirmStop(false)} testId="wanted-stop">
-        Sellers near you stop seeing it and you get no more alerts. Any answer you already have stays in Buying.
+        Sellers near you stop seeing it and you get no more alerts. Any offer you already have stays in Buying.
       </ConfirmSheet>
       <ConfirmSheet open={confirmRemove} title="Remove this post?" confirmLabel="Remove" pending={remove.isPending} onConfirm={() => remove.mutate()} onClose={() => setConfirmRemove(false)} testId="wanted-remove">
-        It comes off your list for good, with its photos. Any answer you already have stays in Buying.
+        It comes off your list for good, with its photos. Any offer you already have stays in Buying.
       </ConfirmSheet>
     </li>
   );

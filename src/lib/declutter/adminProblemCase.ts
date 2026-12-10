@@ -17,6 +17,8 @@ export interface ProblemTalkRow {
   answer: string | null;
   answered_at: string | null;
   removed: boolean;
+  /** DEC-168 (20261208010100): an order-chat message's photo; null for words only and for the other kinds. */
+  photo_path?: string | null;
 }
 
 /** The chat and the questions for one problem, oldest first. Null before the read is on the server (PGRST202). */
@@ -43,6 +45,8 @@ export interface ProblemCase {
   helpr_dropoff_distance_m: number | null;
   /** B48: the Helpr this delivery would fault (on it, or released) already has its one strike for it. Absent on an older server. */
   helpr_has_delivery_strike?: boolean | null;
+  /** DEC-580 (20261209205500): the Helpr said they can't finish; the server then refuses a plain refund. Absent before. */
+  helpr_stuck_at?: string | null;
 }
 
 /** The order's step facts and the Helpr's photos for one problem. Null before the read is on the server (PGRST202). */

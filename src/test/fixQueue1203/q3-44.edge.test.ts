@@ -12,6 +12,14 @@
  * work" / "has been waiting 2 hours" and never named the Helpr.
  *
  * @mutate supabase/functions/arrival-confirm-reminder/index.ts |       if (working.has(job.id)) continue; |       if (working.has("never")) continue;
+ *
+ * FTU-1650 (first-time user audit 12-03, Medium, first-time clarity): every team-strike push carried the whole
+ * two-ladder STRIKE_RULE paragraph (cut off on a lock screen) and opened /rules, not the member's own record. The push
+ * now reads "<reason>. This is strike N of 3. Tap to see what happens next." and opens /profile?tab=warnings.
+ * Red before (origin/train/ftux-1203 11a3cff0ee): the push held "Strikes from our team: ..." and linked /rules.
+ *
+ * @mutate supabase/functions/admin-user-actions/index.ts |         link: STRIKE_PUSH_LINK, |         link: '/rules',
+ * @mutate supabase/functions/admin-user-actions/index.ts |       let notifMsg = strikePushBody(note \|\| 'You\'ve received a formal warning for breaking a community rule.', 1) |       let notifMsg = (note \|\| 'You\'ve received a formal warning for breaking a community rule.') + ' ' + STRIKE_RULE
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadEdgeFunction } from "../edge/harness";
@@ -106,5 +114,53 @@ describe("Q3-44 arrival-confirm-reminder (FTU-0385)", () => {
     await run();
     expect(notifs()).toEqual([]);
     expect(scenario.writes.filter((w) => w.table === "job_arrival_confirm_nudges")).toEqual([]);
+  });
+});
+
+describe("Q3-44 team strike push (FTU-1650)", () => {
+  beforeEach(() => {
+    resetSupabaseMock();
+    resetSharedMocks();
+    resetEnv();
+  });
+
+  async function warn(priorStrikes: number, note: string) {
+    setEnv({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service-key", SUPABASE_ANON_KEY: "anon" });
+    scenario.authUser = { id: "admin-1", email: "admin@example.test" };
+    scenario.rpc.has_role = true;
+    scenario.rpc.admin_apply_account_action = { ban_status: "warned", suspended_until: null, state_changed: true, ban_row_written: true };
+    scenario.reads.profiles = { rows: [{ user_id: HELPR, email: "h@example.test", full_name: "H" }] };
+    scenario.reads.user_violations = { rows: [], count: priorStrikes };
+    scenario.writeSelectRows.admin_audit_log = [{ id: "audit-1" }];
+    const fn = await loadEdgeFunction("admin-user-actions");
+    await fn.fetch(fn.request({ headers: { Authorization: "Bearer admin-jwt" }, body: { userId: HELPR, action: "formal_warning", note } }));
+    const pushes = scenario.writes
+      .filter((w) => w.table === "notifications" && w.op === "insert")
+      .map((w) => w.payload as { user_id: string; title: string; message: string; link: string });
+    expect(pushes).toHaveLength(1);
+    return pushes[0];
+  }
+
+  it("FTU-1650: strike 1 and 2 pushes say the strike number and open the member's Warnings tab, with no two-ladder paragraph", async () => {
+    const first = await warn(0, "Rude messages to a poster");
+    expect(first.user_id).toBe(HELPR);
+    expect(first.message).toBe("Rude messages to a poster. This is strike 1 of 3. Tap to see what happens next.");
+    expect(first.link).toBe("/profile?tab=warnings");
+
+    resetSupabaseMock();
+    const second = await warn(1, "Late again.");
+    expect(second.message).toBe("Late again. A warning banner now shows at the top of your app. This is strike 2 of 3. Tap to see what happens next.");
+    expect(second.link).toBe("/profile?tab=warnings");
+    for (const p of [first, second]) {
+      expect(p.message).not.toMatch(/Strikes from our team|Automatic flags/);
+      expect(p.message.length).toBeLessThan(140);
+    }
+  });
+
+  it("FTU-1650: the 3rd strike push states the pause and opens the record, without the two-ladder paragraph", async () => {
+    const third = await warn(2, "No-shows");
+    expect(third.message).toMatch(/^Your account is paused until .+\. Reason: No-shows\. Your open job applications were withdrawn\. Tap to see your record\.$/);
+    expect(third.message).not.toMatch(/Strikes from our team|Automatic flags/);
+    expect(third.link).toBe("/profile?tab=warnings");
   });
 });

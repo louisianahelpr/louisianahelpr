@@ -10,6 +10,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const report = vi.fn();
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
@@ -22,13 +23,17 @@ function Where() {
   return <p data-testid="where">{l.pathname + l.search + l.hash}</p>;
 }
 
+// The app's own QueryClientProvider: a signed-out phone visitor's 404 draws the guest top row (AppTopBar, FTU-1122),
+// which reads the current user through React Query.
 const app = (entry: string) => (
-  <MemoryRouter initialEntries={[entry]}>
-    <Routes>
-      <Route path="/sponsor" element={<Where />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
-  </MemoryRouter>
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <MemoryRouter initialEntries={[entry]}>
+      <Routes>
+        <Route path="/sponsor" element={<Where />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </MemoryRouter>
+  </QueryClientProvider>
 );
 
 beforeEach(() => report.mockReset());

@@ -9,7 +9,7 @@
  * buckets (activityFilters), the card's line (jobStatusLine) and Home's to-dos (needsYouTodos) read it from there.
  * No money and no rule here: the server's statuses and clocks, read as they are.
  */
-export type GuaranteeCardStatus = "awaiting_helpr" | "fix_scheduled" | "fixed";
+type GuaranteeCardStatus = "awaiting_helpr" | "fix_scheduled" | "fixed";
 
 export interface GuaranteeCardClaim {
   job_id: string;

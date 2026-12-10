@@ -163,7 +163,9 @@ export function ActivityDialogs(props: ActivityDialogsProps) {
           shown here has to turn on the same thing — otherwise the dialog
           promises a fee and a strike the server will not apply. Same predicate
           as helperIsCommitted() in _shared/cancellationFee.ts. */}
+      {/* JOB-429: every lazy sheet has its own boundary; without one the first open blanked the whole list. */}
       {props.cancelDialogJob && props.user && (
+        <Suspense fallback={null}>
         <CancellationDialog
           jobId={props.cancelDialogJob.id} jobTitle={props.cancelDialogJob.title}
           jobDate={props.cancelDialogJob.date_needed}
@@ -208,22 +210,27 @@ export function ActivityDialogs(props: ActivityDialogsProps) {
           helperName={props.cancelDialogJob.helper_id ? (props.helperNames?.[props.cancelDialogJob.helper_id] || "the Helpr") : undefined}
           open={!!props.cancelDialogJob} onClose={() => props.setCancelDialogJob(null)} onCancelled={props.onRefresh}
         />
+        </Suspense>
       )}
 
       {/* Completion Prompts */}
       {props.completionPromptJob && props.user && (
+        <Suspense fallback={null}>
         <CompletionPrompts
           jobId={props.completionPromptJob.job.id} jobTitle={props.completionPromptJob.job.title}
           revieweeId={props.completionPromptJob.revieweeId} revieweeName={props.completionPromptJob.revieweeName}
           userId={props.user.id} onDone={() => props.setCompletionPromptJob(null)}
-          isHelper={props.user.id === props.completionPromptJob.job.helper_id}
+          // JOB-367: the side the finishing tap came from. A crew has no lead (helper_id NULL), so comparing to it made a member the poster.
+          isHelper={props.completionPromptJob.isHelper}
           alreadyTipped={props.completionPromptJob.tipped === true}
           jobCategory={props.completionPromptJob.job.category}
         />
+        </Suspense>
       )}
 
       {/* Response Deadline Dialog */}
       {props.deadlineDialogApp && (
+        <Suspense fallback={null}>
         <ResponseDeadlineDialog
           open={!!props.deadlineDialogApp}
           helperName={formatName(props.deadlineDialogApp.profiles?.full_name, "Helpr")}
@@ -244,10 +251,12 @@ export function ActivityDialogs(props: ActivityDialogsProps) {
           onClose={() => props.setDeadlineDialogApp(null)}
           draftKey={props.deadlineDialogApp.id}
         />
+        </Suspense>
       )}
 
       {/* Dispute Dialog */}
       {props.disputeJob && props.user && (
+        <Suspense fallback={null}>
         <DisputeDialog
           jobId={props.disputeJob.id}
           /* Which card this was opened from decides which five reasons the
@@ -261,6 +270,7 @@ export function ActivityDialogs(props: ActivityDialogsProps) {
           onClose={() => props.setDisputeJob(null)} onDisputed={props.onRefresh}
           jobTitle={props.disputeJob.title}
         />
+        </Suspense>
       )}
 
       {/* Dispute Timeline Dialog — viewed once a dispute is already

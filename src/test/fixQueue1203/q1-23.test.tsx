@@ -6,7 +6,7 @@
  *   JOB-407  node src/test/pglite/q123NoShowAlertHiredHelpr.pglite.mjs     (NEW_MIGRATION=skip for red)
  * The tests here pin the migrations' text and the client halves.
  *
- * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |     IF v_helpr_blocks THEN\n      INSERT INTO public.job_cancel_id_waivers | IF false THEN\n      INSERT INTO public.job_cancel_id_waivers
+ * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |     IF v_helpr_blocks THEN\n      INSERT INTO public.job_cancel_id_waivers | IF false THEN\n      INSERT INTO public.job_cancel_id_waivers
  * @mutate supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     !arrivalEstablished(job) && |     !job.helper_arrived_at &&
  * @mutate supabase/migrations/20261206163414_no_show_alert_reaches_hired_helpr.sql |       AND j.status IN ('accepted', 'in_progress') |       AND j.status = 'accepted'
@@ -24,6 +24,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
+import { effectiveDefs, migrationFiles } from "../helpers/effectiveFunctionDefs";
 import { quickActionFor } from "@/components/notificationPanel/quickActions";
 import { accountStanding, STANDING_LADDERS } from "@/components/profile/accountStanding";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
@@ -34,6 +35,8 @@ import { esAccount } from "@/lib/i18n/esAccount";
 
 const profileBox = vi.hoisted(() => ({ value: null as { ban_status?: string | null; auto_suspended_until?: string | null } | null }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: profileBox.value }) }));
+// FTU-1658 (Q3-36): the Warnings tab also reads the member's own applications restriction; none here.
+vi.mock("@/lib/applicationsPausedRead", () => ({ fetchMyApplicationsPausedUntil: async () => null }));
 vi.mock("@/lib/declutter/strikes", () => ({
   fetchMyActiveStrikeEnds: vi.fn(async () => []),
   fetchMyActiveStrikes: vi.fn(async () => 0),
@@ -53,11 +56,19 @@ afterEach(() => {
 
 describe("Q1-23 cancellations, no-shows and expired listings", () => {
   it("JOB-406: a Helpr who blocks the poster leaves a waiver row, so the sweep pays them $0", () => {
-    const m = sql("supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql");
-    // The reason check allows the new reason, replay-safely.
-    expect(m).toContain("DROP CONSTRAINT IF EXISTS job_cancel_id_waivers_reason_check");
-    expect(m).toContain("CHECK (reason IN ('id_check', 'payee_frozen', 'helpr_blocked'))");
-    // The waiver is written after the cancel landed (v_updated > 0) and only in the Helpr-blocks seat.
+    // The reason check allows the new reason, replay-safely: the newest migration that sets it.
+    const migs = migrationFiles(resolve(ROOT, "supabase/migrations"));
+    const checkFile = migs.filter((f) => sql(`supabase/migrations/${f}`).includes("ADD CONSTRAINT job_cancel_id_waivers_reason_check")).pop()!;
+    const c = sql(`supabase/migrations/${checkFile}`);
+    expect(c).toContain("DROP CONSTRAINT IF EXISTS job_cancel_id_waivers_reason_check");
+    // The newest check (a later migration may add reasons) still allows the three JOB-406 relies on.
+    expect(c).toMatch(/CHECK \(reason IN \(([^)]*)\)\)/);
+    const allowed = /CHECK \(reason IN \(([^)]*)\)\)/.exec(c)![1];
+    for (const r of ["'id_check'", "'payee_frozen'", "'helpr_blocked'"]) expect(allowed).toContain(r);
+    // The waiver is written after the cancel landed (v_updated > 0) and only in the Helpr-blocks seat, in the
+    // definition the database runs (Q4-70's JOB-413 restated it after JOB-406).
+    const def = effectiveDefs(resolve(ROOT, "supabase/migrations")).get("block_user_and_settle")!;
+    const m = sql(`supabase/migrations/${def.file}`);
     const fn = m.slice(m.indexOf("CREATE OR REPLACE FUNCTION public.block_user_and_settle"));
     const landed = fn.indexOf("IF v_updated = 0 THEN\n      CONTINUE;");
     const waiver = fn.indexOf("IF v_helpr_blocks THEN\n      INSERT INTO public.job_cancel_id_waivers (job_id, reason) VALUES (v_job.id, 'helpr_blocked')");

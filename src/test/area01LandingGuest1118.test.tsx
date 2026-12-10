@@ -259,6 +259,6 @@ describe("Help, support, legal, auth", () => {
     expect(src("src/pages/u/PublicProfilePage.tsx")).not.toContain("Go to Louisiana Helpr");
     expect(src("src/components/profile/PublicProfileForward.tsx")).not.toContain("Go to Louisiana Helpr");
     expect(src("src/pages/info/NotFound.tsx")).toContain('title: "Not found — Helpr",');
-    expect(src("src/components/declutter/DeclutterSkeletons.tsx")).toContain('notFound ? "Not found — Helpr"');
+    expect(src("src/components/declutter/DeclutterSkeletons.tsx")).toContain('notFound ? wordInLang("dck.sk.notFoundTitle", "Not found — Helpr")');
   });
 });

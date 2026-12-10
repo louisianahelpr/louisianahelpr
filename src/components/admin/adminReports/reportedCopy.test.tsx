@@ -7,7 +7,7 @@
  * @mutate src/components/admin/adminReports/ReportedCopy.tsx | {removable && open && !gone && ( | {removable && open && (
  * @mutate src/components/admin/adminReports/reportedQuestions.ts | type === "declutter_answer" ? q.seller_id : q.asker_id; | q.asker_id;
  * A3-75 (audit 11-01): a reported Declutter review shows its stars and words and "Remove Review".
- * @mutate src/components/admin/adminReports/ReportedCopy.tsx |       if (part === "review") await removeReportedReview(report.reported_id, report.id); |       if (part === "review") await removeReportedQuestion(report.reported_id, "question", report.id);
+ * @mutate src/components/admin/adminReports/ReportedCopy.tsx |       else if (part === "review") await removeReportedReview(report.reported_id, report.id, why); |       else if (part === "review") await removeReportedQuestion(report.reported_id, "question", report.id, why);
  * @mutate src/components/admin/adminReports/ReportedCopy.tsx | {isReview ? "This review was removed." : "This question was removed."} | {"This question was removed."}
  * @mutate src/components/admin/adminReports/reportedQuestions.ts | !q ? null : isReview(q) ? q.reviewer_id : | !q ? null :
  * @mutate src/components/admin/adminReports/reportedQuestions.ts | const QUESTION_REPORTS: readonly string[] = ["declutter_question", "declutter_answer", REVIEW_REPORT, SHOP_REVIEW_REPORT]; | const QUESTION_REPORTS: readonly string[] = ["declutter_question", "declutter_answer", SHOP_REVIEW_REPORT];
@@ -36,6 +36,12 @@ const base = { id: "r1", reported_id: "q1", status: "pending", reported_content:
 
 beforeEach(() => { calls.removed = []; calls.reviewsRemoved = []; calls.reviewReads = []; });
 
+/** DEC-575 (Q4-55): every removal asks first, with the reason the author reads. */
+function giveReason(why = "Phone numbers stay in the app") {
+  fireEvent.change(screen.getByLabelText("Reason they read"), { target: { value: why } });
+  fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+}
+
 describe("a reported Declutter question or answer in the queue", () => {
   it("an answer report: the words, and Remove Answer clears only the answer", async () => {
     const done = vi.fn();
@@ -43,7 +49,8 @@ describe("a reported Declutter question or answer in the queue", () => {
     expect(screen.getByText(/Reported answer:/)).toBeInTheDocument();
     expect(screen.getByText(/Call me at 555/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove Answer" }));
-    await waitFor(() => expect(calls.removed).toEqual([["q1", "answer", "r1"]]));
+    giveReason();
+    await waitFor(() => expect(calls.removed).toEqual([["q1", "answer", "r1", "Phone numbers stay in the app"]]));
     expect(done).toHaveBeenCalled();
   });
 
@@ -51,7 +58,8 @@ describe("a reported Declutter question or answer in the queue", () => {
     render(<ReportedCopy report={{ ...base, reported_type: "declutter_question" }} onDone={() => undefined} />);
     expect(screen.queryByRole("button", { name: "Remove Answer" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Remove Question" }));
-    await waitFor(() => expect(calls.removed).toEqual([["q1", "question", "r1"]]));
+    giveReason();
+    await waitFor(() => expect(calls.removed).toEqual([["q1", "question", "r1", "Phone numbers stay in the app"]]));
   });
 
   it("already removed, or a closed report: no take-down", () => {
@@ -82,7 +90,8 @@ describe("a reported Declutter question or answer in the queue", () => {
     expect(screen.getByText(/Reported review:/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Remove Question" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Remove Review" }));
-    await waitFor(() => expect(calls.reviewsRemoved).toEqual([["rv1", "r1"]]));
+    giveReason("Name-calling");
+    await waitFor(() => expect(calls.reviewsRemoved).toEqual([["rv1", "r1", "Name-calling"]]));
     expect(calls.removed).toEqual([]);
     expect(done).toHaveBeenCalled();
   });

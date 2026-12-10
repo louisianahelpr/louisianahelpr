@@ -43,7 +43,7 @@
  * @mutate supabase/migrations/20261012185742_ban_actions_atomic_and_remaining_strikes.sql |      AND COALESCE(current_setting('app.ban_review_lift', true), '') <> 'on' |      AND false
  * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |      OR EXISTS (SELECT 1 FROM public.ban_settlement_queue q WHERE q.user_id = v_job.customer_id AND q.review_state = 'open')\n     -- Q2275: Jobs Browse |      -- Q2275: Jobs Browse
  * @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql |   IF EXISTS (SELECT 1 FROM public.ban_settlement_queue q\n              WHERE q.user_id = v_job.customer_id AND q.review_state = 'open') THEN | IF false THEN
- * @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |       ('ban settlement review',                     'ban-settlement-review') |       ('ban settlement reviewx',                    'ban-settlement-review')
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |       ('ban settlement review',                     'ban-settlement-review') |       ('ban settlement reviewx',                    'ban-settlement-review')
  * @mutate supabase/migrations/20261015051417_phone_match_flags_not_bans.sql |           v_own_reason,\n           p_user_id, |           v_row.reason,\n           p_user_id,
  */
 import { describe, expect, it } from "vitest";
@@ -392,7 +392,7 @@ describe("Q1324: a ban keeps every key, and each key does what the owner decided
 // the expiry sweep. Proven in banEvasionCardBankName.pglite.mjs; pinned here so
 // a later restatement cannot drop them.
 // @mutate supabase/migrations/20261015051417_phone_match_flags_not_bans.sql |     IF v_new_rank > v_cur_rank | IF true OR v_new_rank > v_cur_rank
-// @mutate supabase/migrations/20261204003000_account_reopened_one_notice.sql |       PERFORM set_config('app.ban_expiry_sweep', 'on', true); |       NULL;
+// @mutate supabase/migrations/20261209120100_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       PERFORM set_config('app.ban_expiry_sweep', 'on', true); |       NULL;
 describe("the retained-ban path never softens a ban, and only the sweep finishes a caller-less unban", () => {
   it("enforce_retained_ban sets its flag before the profile write and applies only a stricter judgment", () => {
     const fn = body("enforce_retained_ban");

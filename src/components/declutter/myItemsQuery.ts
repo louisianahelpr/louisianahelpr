@@ -14,7 +14,8 @@ import { subscribeUserRealtime } from "@/lib/userRealtimeBus";
  * Listings that are history, not for sale: taken down, or sold elsewhere (A2-5). They live in Selling history; every
  * other listing is a row under Your listings, and the Listed chip counts exactly those rows (NIGHT-SELL-Sellinglist-2).
  */
-export const PAST_LISTING: ReadonlySet<DeclutterItem["status"]> = new Set(["withdrawn", "sold_elsewhere"]);
+// Fix queue 1203 Q4-65 (FTU-1189): a rejected or reported-and-removed listing is history too, never a live row forever.
+export const PAST_LISTING: ReadonlySet<DeclutterItem["status"]> = new Set(["withdrawn", "sold_elsewhere", "removed", "rejected"]);
 
 /**
  * Deep audit 11-22 #49 (owner rule: a listing never shows twice; lead 11-22 Option A): an item sold on Declutter is its
@@ -22,7 +23,8 @@ export const PAST_LISTING: ReadonlySet<DeclutterItem["status"]> = new Set(["with
  * price, "Claimed", payout and "held" words are the card's (src/components/declutter/declutterHandoverViews.test.tsx "#49"). A
  * search of the seller's own listings still finds it (the sale cards step aside then, #53).
  */
-const ON_A_SALE_CARD: ReadonlySet<DeclutterItem["status"]> = new Set(["sold", "completed"]);
+// Fix queue 1203 Q4-65 (DEC-362): a reserved item (waiting to be paid, claimed, traded) is its SalesWaiting card only.
+const ON_A_SALE_CARD: ReadonlySet<DeclutterItem["status"]> = new Set(["reserved", "sold", "completed"]);
 
 /** A row under Your listings: not history, and (unless searching) not shown as a sale card. */
 export const isListingsRow = (i: Pick<DeclutterItem, "status">, searching = false) =>

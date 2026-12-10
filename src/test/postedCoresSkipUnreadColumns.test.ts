@@ -13,7 +13,7 @@
  *
  * @mutate src/components/job-card/jobStatusLine.ts | sanitizeCancellationReason(job.cancellation_reason); | sanitizeCancellationReason(job.cancellation_reason ?? job.removal_reason);
  * @mutate src/lib/activityCores.ts |   "start_reminder_sent_at",\n]; |   "start_reminder_sent_at", "title",\n];
- * @mutate src/lib/activityCores.ts | [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at"]; | [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at", "status"];
+ * @mutate src/lib/activityCores.ts | [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at", "quote_unhireable_cancelled_at"]; | [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at", "quote_unhireable_cancelled_at", "status"];
  */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, statSync } from "node:fs";

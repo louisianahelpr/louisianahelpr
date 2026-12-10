@@ -396,7 +396,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dhs.ns.secondPaid": "Una segunda falta cancela la venta. {Who} recibe de vuelta el precio del artículo, y su artículo vuelve a estar a la venta.",
   "dhs.ns.againstBuyer": "Las recogidas perdidas cuentan en contra del comprador, no de usted.",
   "dhs.ns.weTell": "Ahora le avisamos; {who} tiene 24 horas para responder.",
-  "dhs.ns.ifNotFree": "Si no responde, su pedido se cancela. No se cobró nada.",
+  "dhs.ns.ifNotFree": "Si no responde, esta recogida se cancela. No se cobró nada.",
   "dhs.ns.ifNotPaid": "Si no responde, la venta se cancela y usted recibe todo de vuelta.",
   "dhs.ns.bothSidesFree": "Si dice que sí estuvo, revisamos las dos versiones.",
   "dhs.ns.bothSidesPaid": "Si dice que sí estuvo, revisamos las dos versiones, y su dinero queda retenido hasta entonces.",
@@ -681,4 +681,15 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dhs.nothingOnPorch": "¿No hay nada en el porche?",
   // FTU-1782 (Q5-143).
   "dpk.w.giver": "Las horas de recogida de quien lo regala",
+  "dbuy.end.saleCancelledBack": "Esta venta se canceló. {amount} le vuelve por donde pagó.",
+  "dbuy.end.saleCancelledByBack": "El vendedor canceló esta venta. {amount} le vuelve por donde pagó.",
+  "dbuy.end.saleCancelledBackStruck": "No llegó a recoger, así que esta venta se canceló. {amount} le vuelve por donde pagó. Esto contó como una falta.",
+  "dbuy.nx.byStrike": "Si no reserva una hora para entonces, el pedido se cancela y cuenta como una falta.",
+  // Fix queue 12-03 Q4-54 (DEC-166, FTU-1159, DEC-495).
+  "dbk.meet.daylight": "Encuéntrense de día, donde las cámaras o la puerta del lugar los puedan ver.",
+  "dbk.meet.check": "Revise el artículo antes de tocar Lo recibí.",
+  "dbk.meet.payInApp": "Nunca pague fuera de la app.",
+  "dbk.meet.takeInApp": "Nunca acepte pagos fuera de la app.",
+  "dho.gotItAsks": "Lo recibí le pregunta primero. Si algo está mal con el artículo, dígalo ahí y nadie recibe el pago.",
+  "dbuy.act.review": "Dejar una reseña",
 };

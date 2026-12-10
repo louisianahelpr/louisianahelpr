@@ -1,6 +1,6 @@
 import { Bell, Gift, Headphones, LogOut, Settings, ShieldAlert, Wallet } from "lucide-react";
 import { ListRow, ListRowLink } from "@/components/ui/ListRow";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -9,7 +9,7 @@ import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers
 import "@/lib/i18n/enYourPage";
 import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
-import { adminPendingTotal, useAdminPendingCounts } from "@/components/admin/adminRailBadges";
+import { optionalLazy } from "@/lib/optionalLazy";
 import { formatUnreadBadge } from "@/lib/format";
 
 /**
@@ -168,9 +168,18 @@ export function YouAdminCountPill({ count }: { count: number }) {
   );
 }
 
-/** The same counts and cache the desktop rail reads (adminRailBadges). Mounted only for an admin, so nobody else fetches. */
+/**
+ * The same counts and cache the desktop rail reads (adminRailBadges), in YouAdminCount.tsx. Mounted only for an admin,
+ * so nobody else fetches, and loaded only for an admin, so nobody else downloads the queue reads (land #5223, Q178).
+ * Optional: a failed load draws no pill, never an error screen over You.
+ */
+const YouAdminCountLazy = optionalLazy(() => import("./YouAdminCount"), "YouAdminCount");
 function YouAdminCount() {
-  return <YouAdminCountPill count={adminPendingTotal(useAdminPendingCounts(true).data)} />;
+  return (
+    <Suspense fallback={null}>
+      <YouAdminCountLazy />
+    </Suspense>
+  );
 }
 
 export function YouMenu({

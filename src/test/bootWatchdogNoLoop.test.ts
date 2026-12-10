@@ -83,7 +83,7 @@ describe("index.html boot watchdog: no reload loop", () => {
     // Floor: the probe sees reloads at all, so the cap below is not a probe that counts nothing.
     expect(reloads()).toBeGreaterThan(0);
     expect(reloads()).toBe(4);
-    expect(document.getElementById("boot-loader")?.textContent).toMatch(/Helpr couldn't load\./);
+    expect(document.getElementById("boot-loader")?.textContent).toMatch(/Helpr didn’t load\./);
     expect(sessionStorage.getItem("helpr_chunk_reload_count")).toBe("4");
   });
 
@@ -95,7 +95,7 @@ describe("index.html boot watchdog: no reload loop", () => {
     new Function(watchdog.body)();
     await vi.advanceTimersByTimeAsync(25_000);
     expect(reloads()).toBe(0);
-    expect(document.getElementById("boot-loader")?.textContent).toMatch(/Helpr couldn't load\./);
+    expect(document.getElementById("boot-loader")?.textContent).toMatch(/Helpr didn’t load\./);
     window.history.replaceState(null, "", "/sponsor");
   });
 

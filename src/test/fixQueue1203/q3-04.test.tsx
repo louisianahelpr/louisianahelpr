@@ -260,7 +260,7 @@ describe("Q3-04 boot screen (index.html, the real inline script)", () => {
     s.dispatchEvent(new Event("error"));
     await new Promise((r) => setTimeout(r, 0));
     const box = document.getElementById("boot-loader")!;
-    expect(box.textContent).toMatch(/Helpr couldn't load\./);
+    expect(box.textContent).toMatch(/Helpr didn’t load\./);
     expect(box.innerHTML).toContain("color:#F1EEE7");
     expect(box.innerHTML).not.toContain("color:#2E2F22");
     const btn = document.getElementById("boot-retry")!;

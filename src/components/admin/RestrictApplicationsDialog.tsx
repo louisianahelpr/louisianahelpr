@@ -16,8 +16,8 @@
 // something false about its own behaviour. A shadowban is defined by the target
 // not knowing: the action appears to succeed and the result is quietly hidden.
 // `block_shadowbanned_applications()` does the opposite — it RAISES
-// 'Your account is temporarily restricted. Please try again later.', so the
-// helper is told, immediately and in as many words, every time they apply. That
+// 'applications_paused' with the end date (20261209120500), so the helper is
+// told, immediately and in as many words, every time they apply. That
 // is a visible, time-boxed restriction. The label here describes what the
 // button does; the gap between the column name and the behaviour is filed
 // separately rather than papered over with a euphemism in the UI.
@@ -201,13 +201,15 @@ export function RestrictApplicationsDialog({
           </div>
 
           {/* Says plainly what the helper experiences, because an operator
-              choosing this needs to know it is not silent. The string is the
-              trigger's own message. */}
+              choosing this needs to know it is not silent. The quote is what
+              the app shows for the trigger's 'applications_paused'
+              (src/pages/home/applyErrorCopy.ts, FTU-1658). */}
           <div className="rounded-ds-sm bg-accent/10 border border-accent/20 p-3">
             <DialogBody>
-              This is not silent. Each time they apply they are told
-              “Your account is temporarily restricted. Please try again later.”
-              It lapses on its own — no one has to lift it.
+              This is not silent. Each time they apply they&rsquo;re told
+              &ldquo;You can&rsquo;t apply to jobs until &lt;the end date&gt;. Questions? Message our team from Help.&rdquo;
+              It ends on its own, and no one has to lift it. The end date also shows on their
+              Warnings and strikes page.
             </DialogBody>
           </div>
         </div>

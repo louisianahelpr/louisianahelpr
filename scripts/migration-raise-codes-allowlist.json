@@ -234,6 +234,12 @@
       "function": "public.find_helprs",
       "code": "email_not_confirmed",
       "reason": "Same F071 change: a guest has no email to confirm, so the confirmed-email refusal cannot apply to the anonymous view; the list it serves is the masked public directory, and every action from it still goes through sign-up."
+    },
+    {
+      "migration": "20261209122721_hire_target_by_handle_guests.sql",
+      "function": "public.rpc_hire_target_by_handle",
+      "code": "not_signed_in",
+      "reason": "Dropped on purpose, FTU-0201 (fix queue 12-03 Q4-29): owner 11-20 lets a guest start a post and sign up at its last step, and Find a Helpr already hands guests the same user id (find_helprs, anon). The function returns one id for a handle whose public page anon can already open; it writes nothing. Every other refusal stays for a signed-in caller (account_restricted, hire_self, hire_unavailable for a block or no page); the job itself still needs sign-up, the insert policy, the ban gate and the poster ID check at offer. Proof src/test/pglite/hireTargetGuests.pglite.mjs."
     }
   ]
 }

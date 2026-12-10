@@ -1,25 +1,37 @@
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck } from "lucide-react";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import { identityView, openIdentityCheckOrSay, type IdentityCheckReason } from "@/lib/identityCheck";
 
-/** The prompt's line, honest about where the check stands (the sheet's states). */
-const LINE: Record<string, { title: string; body: string; cta: string | null }> = {
-  start: {
-    title: "Verify your ID with Stripe",
-    body: "Before your next job, Stripe checks a photo ID and a selfie. It takes about 2 minutes, once.",
-    cta: "Verify my ID",
-  },
-  continue: { title: "Finish your ID check", body: "You started it with Stripe. Pick up where you left off.", cta: "Continue" },
-  checking: { title: "Stripe is checking your ID", body: "This usually takes a few minutes. We'll let you know.", cta: null },
-  // Not a dead end (owner report 2026-10-21): the sheet offers a fresh Stripe check.
-  with_team: {
-    title: "Your ID check is with our team",
-    body: "We'll let you know when it's done, usually within 24 hours. You can also start a fresh check.",
-    cta: "See options",
-  },
-  failed: { title: "We couldn't verify this ID", body: "Get in touch and we'll help you sort it out.", cta: "See what to do" },
-};
+/**
+ * The prompt's line, honest about where the check stands (the sheet's states). FTU-0759: in the member's language
+ * (idv.card.* in enIdentity.ts / esIdentity.ts); the English here is what an English reader sees.
+ */
+function lineFor(view: string): { title: string; body: string; cta: string | null } {
+  switch (view) {
+    case "continue":
+      return { title: wl("idv.card.continueTitle", "Finish your ID check"), body: wl("idv.card.continueBody", "You started it with Stripe. Pick up where you left off."), cta: wl("idv.card.continueCta", "Continue") };
+    case "checking":
+      return { title: wl("idv.card.checkingTitle", "Stripe is checking your ID"), body: wl("idv.card.checkingBody", "This usually takes a few minutes. We'll let you know."), cta: null };
+    // Not a dead end (owner report 2026-10-21): the sheet offers a fresh Stripe check.
+    case "with_team":
+      return {
+        title: wl("idv.card.teamTitle", "Your ID check is with our team"),
+        body: wl("idv.card.teamBody", "We'll let you know when it's done, usually within 24 hours. You can also start a fresh check."),
+        cta: wl("idv.card.teamCta", "See options"),
+      };
+    case "failed":
+      return { title: wl("idv.card.failedTitle", "We couldn't verify this ID"), body: wl("idv.card.failedBody", "Get in touch and we'll help you sort it out."), cta: wl("idv.card.failedCta", "See what to do") };
+    default:
+      return {
+        title: wl("idv.card.startTitle", "Verify your ID with Stripe"),
+        body: wl("idv.card.startBody", "Before your next job, Stripe checks a photo ID and a selfie. It takes about 2 minutes, once."),
+        cta: wl("idv.card.startCta", "Verify my ID"),
+      };
+  }
+}
 
 /**
  * The Stripe Identity line on a hired Helpr's job card (owner 2026-10-30: never
@@ -38,9 +50,10 @@ export function IdentityPromptCard({
 }) {
   // ID check off (switch `identity_check`, owner 2026-10-23): no prompt at all.
   const idOn = useIdentityCheckOnStore();
+  useLanguage(); // re-draws when the language (or the Spanish words) arrive
   const view = identityView(idvStatus);
   if (!idOn || view === "verified") return null;
-  const line = LINE[view];
+  const line = lineFor(view);
   const open = () => openIdentityCheckOrSay(reason);
   if (compact) {
     return (
@@ -56,7 +69,7 @@ export function IdentityPromptCard({
     );
   }
   return (
-    <section data-testid="identity-prompt" aria-label="Verify your ID" className="liquid-glass p-card flex flex-col gap-1.5">
+    <section data-testid="identity-prompt" aria-label={wl("idv.card.aria", "Verify your ID")} className="liquid-glass p-card flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
         <ShieldCheck className="w-5 h-5 shrink-0 text-primary" aria-hidden />
         <h2 className="text-ds-16 font-bold text-foreground">{line.title}</h2>

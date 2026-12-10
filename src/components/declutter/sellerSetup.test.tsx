@@ -116,7 +116,9 @@ describe("one-time setup before posting", () => {
     expect(document.querySelector("[data-way-tiles]")).toBeNull();
     expect(screen.queryByText("If it doesn't sell right away")).toBeNull();
     expect(screen.queryByText("How buyers can get your things")).toBeNull();
-    expect(document.querySelector("[data-setup-defaults]")!.textContent).toContain("5% each evening down to half your asking price, offers on, trades off");
+    // V-236 (fix queue 12-03, Q3-38): the price drops moved out of this fine print into a visible switch (q3-38.test.tsx).
+    expect(document.querySelector("[data-setup-defaults]")!.textContent).toContain("We set the rest for you: porch pickup, offers on, trades off, and it never turns free on its own.");
+    expect(document.querySelector("[data-setup-drops]")!.textContent).toContain("Lowers 5% each evening, never below half your asking price.");
     expect(screen.getByRole("link", { name: "Change these in Declutter settings" }).getAttribute("href")).toBe("/declutter/settings");
     expect(screen.queryByText("the posting form")).toBeNull();
     // Audit single-free #16: no day chosen for them, and no "Area buyers see" box.

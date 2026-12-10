@@ -22,6 +22,8 @@ import { TIER_PERKS } from "@/lib/subscriptionTiers";
 import { userFacingError } from "@/lib/userFacingError";
 import { useMembershipsOn } from "@/hooks/useMembershipsOn";
 import { runtimePlatform } from "@/lib/storePurchasePause";
+import "@/lib/i18n/enJobPoster";
+import { t } from "@/lib/i18n/language";
 
 interface JobBoostDialogProps {
   jobId: string;
@@ -211,7 +213,8 @@ export function JobBoostDialog({ jobId, open, onClose, onBoosted }: JobBoostDial
             {[
               "Featured placement at the top of the browse feed",
               "Gold \"Boosted\" badge on your post",
-              "More applicants to choose from",
+              // FTU-1713 / FTU-0258 (audit 12-03): $3 can't promise more applicants, only more eyes.
+              t("jp.boostPerkSeen", { hours: BOOST_DURATION_HOURS }),
             ].map((perk) => (
               <li
                 key={perk}

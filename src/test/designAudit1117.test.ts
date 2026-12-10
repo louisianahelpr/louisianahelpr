@@ -97,7 +97,8 @@ describe("design audit 11-17", () => {
     const h = src("src/components/declutter/DeclutterHomeView.tsx");
     // Deep audit 11-22 #40: off Buying and Selling it shows only at 3 strikes (pausedOnly; src/test/declutterStrikeWhy.test.tsx).
     expect(h).toContain('<StrikeCount userId={user.id} full={view === "selling"} pausedOnly={view !== "selling" && view !== "buying"} />');
-    expect(h).toContain("top={<StrikeCount userId={user.id} full={false} pausedOnly />}");
+    // Browse's top also carries the new member's one-line intro (FTU-0703, Q3-19) ahead of the one strike line.
+    expect(h).toContain("top={<><DeclutterMemberIntro /><StrikeCount userId={user.id} full={false} pausedOnly /></>}");
     expect((h.match(/<StrikeCount /g) ?? []).length).toBe(2);
   });
 

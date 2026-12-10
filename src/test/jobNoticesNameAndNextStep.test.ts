@@ -18,7 +18,7 @@
  *
  * The direct offer (SQL, notify_helper_on_direct_offer) is proved in
  * src/test/pglite/directOfferNoticeNextStep.pglite.mjs; this reads its NEWEST definition.
- * @mutate supabase/functions/_shared/notification-templates.ts |       title: "Issue resolved", |       title: "Dispute resolved ✓",
+ * @mutate supabase/functions/_shared/notification-templates.ts |       title: "Dispute resolved", |       title: "Dispute resolved ✓",
  * @mutate supabase/functions/_shared/notification-templates.ts |       message: `${sender(f, "The person who posted this job")} confirmed you've arrived for "${jobTitle(f)}". Next: start the work, and mark it done when you finish.`, |       message: `${sender(f, "The person who posted this job")} confirmed you've arrived for "${jobTitle(f)}".`,
  */
 import { describe, it, expect } from "vitest";
@@ -86,7 +86,7 @@ describe("job notices name people, say what's next, and open the job (JA-57/58/6
 
   it("issue resolved says whose pay, with no symbol", () => {
     const out = NOTIFICATION_TEMPLATES.dispute_resolved.build(facts("dispute_resolved"))!;
-    expect(out.title).toBe("Issue resolved");
+    expect(out.title).toBe("Dispute resolved");
     expect(out.message).toContain("your pay is on its way");
   });
 

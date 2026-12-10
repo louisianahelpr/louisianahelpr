@@ -18,7 +18,7 @@
  * @mutate src/components/shops/shopOrderSheetWords.ts |     if (o.needsHelprPrice) return tr("sho.need.helprPrice"); |
  * @mutate src/components/shops/shopOrderSheetWords.ts |     if (o.atHome && !o.workAddressOk) return tr("sho.need.workAddress"); |
  * @mutate src/lib/shops/shopWords.ts |   return wordInLang(shopWordKey(english), english); |   return english;
- * @mutate src/lib/shops/errors.ts |     const words = wordInLang(`she.${code}`, text); |     const words = text;
+ * @mutate src/lib/shops/errors.ts |     const words = wordInLang(`she.${code}`, text, code === |     const words = ((_k: string, english: string, _v: unknown) => english)(`she.${code}`, text, code ===
  * @mutate src/lib/i18n/es.ts |   ...esShopWords, |
  * @mutate src/components/shops/ShopOrderCancel.tsx |   if (!q.can_cancel) return tr("sho.cx.cannot"); |   if (!q.can_cancel) return "This order can't be cancelled any more.";
  * @mutate src/components/shops/ShopOrderCancel.tsx | title={tr("sho.cx.title")} | title="Cancel this order?"

@@ -23,7 +23,7 @@
  * @mutate src/components/GroupJobHelpers.tsx |     noShowReportOpen(dateNeeded, startTime); |     hasJobStarted(dateNeeded, startTime);
  * @mutate src/lib/crewLifecycle.ts |   if (!d \|\| d.helper_id !== memberId) { |   if (!d) {
  * @mutate src/lib/crewLifecycle.ts |     if (isMissingRpcNamed(error, "rpc_poster_report_member_no_show")) { |     if (false) {
- * @mutate src/components/GroupJobHelpers.tsx |  If someone never shows, tap Didn&apos;t show: they aren&apos;t paid and most of their share comes back to you. | 
+ * @mutate src/components/job-card/CrewHowItWorks.tsx | wordInLang("jw.crewHow4", "If someone doesn't come, tap No-show 30 minutes after the start. They aren't paid.") | ""
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -93,7 +93,7 @@ describe("the poster's crew roster offers \"Didn't show\"", () => {
           initialHelpers={[member(props.h)]} dateNeeded="2032-10-30" startTime={props.startTime ?? "09:00"} />
       </QueryClientProvider>,
     );
-  const chip = () => screen.queryByRole("button", { name: /didn't show up/i });
+  const chip = () => screen.queryByRole("button", { name: /was a no-show/i });
 
   it("after the start, on a confirmed member who has not checked in", () => {
     roster({});
@@ -103,7 +103,8 @@ describe("the poster's crew roster offers \"Didn't show\"", () => {
     roster({ startTime: "12:30" });
     expect(chip()).toBeInTheDocument();
     // "How crew jobs work" says what the chip does.
-    expect(document.body.textContent).toContain("If someone never shows, tap Didn't show: they aren't paid and most of their share comes back to you.");
+    // JOB-512: the chip is "No-show" (owner 12-01), and the steps name it.
+    expect(document.body.textContent).toContain("If someone doesn't come, tap No-show 30 minutes after the start. They aren't paid.");
   });
   it.each([
     ["before the start", { startTime: "15:00" }],

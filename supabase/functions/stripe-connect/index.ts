@@ -16,6 +16,7 @@ import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { isRejectedAccount, isRejectedAccountError } from "../_shared/livePayoutGate.ts";
 import { memberHasJobPayWaiting, memberHasMoneyHistory, recordConnectChange, recordConnectFailure } from "../_shared/connectRecord.ts";
 import { connectBusinessFrom, type ConnectBusiness } from "../_shared/connectBusinessType.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 
 /** DEC-285: the bell notice after a clear when sale money is waiting (the Money card says the same: mny.ps.cleared). */
 const CLEARED_ACCOUNT_NOTICE = "Set up payouts again to get paid. Your earlier payout account can no longer be used.";
@@ -315,6 +316,10 @@ serve(async (req) => {
     const body = await req.json();
     const { action } = body;
     failedAction = typeof action === "string" ? action.slice(0, 40) : null;
+
+    // JOB-338: every action is rate limited per member, keyed on the VERIFIED caller (never a body id).
+    const rl = await checkRateLimit(req, { windowMs: 60_000, maxRequests: 30, keyPrefix: "stripe-connect", subject: user.id });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfter ?? 60, corsHeaders);
 
     // prod error_logs 2026-11-11 and 11-13: two members with NO payout account got the generic 500 from `status` and
     // `list_payout_methods`. Nothing on that path needs Stripe: answer the empty state from the caller's own row BEFORE
@@ -975,6 +980,16 @@ serve(async (req) => {
       // Refused BEFORE anything is deleted at Stripe: a reset deletes the
       // seat's account (the sanctioned fixture included) and creates a new one.
       if (callerIsTestSeat) throw new TestSeatConnectRefused(user.id, "reset");
+      // JOB-338: at most 3 resets a day per member, counted BEFORE anything is deleted. Each reset makes a new live
+      // Express account, and the create's idempotency chain gives out after about 3 a day: a 4th reset used to delete
+      // and unlink the live account and only then fail, leaving the member with no account at all.
+      const resetCap = await checkRateLimit(req, { windowMs: 24 * 60 * 60_000, maxRequests: 3, keyPrefix: "stripe-connect-reset", subject: user.id });
+      if (!resetCap.allowed) {
+        return new Response(
+          JSON.stringify({ error: "You've reset your payout account a few times today. Nothing was changed. Try again tomorrow, or contact support.", code: "reset_limit" }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(resetCap.retryAfter ?? 3600) }, status: 429 },
+        );
+      }
       const { return_url } = body;
       // Read before anything is deleted, so a bad business name changes nothing.
       const business = businessOrRefusal(body);

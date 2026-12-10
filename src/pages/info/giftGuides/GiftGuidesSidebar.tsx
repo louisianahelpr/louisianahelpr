@@ -10,9 +10,12 @@ import { THEME_GUIDE_NAMES_1124, isDealTheme, isKidsTheme, isThemeGuide } from "
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { MY_LIST_SLUG } from "./giftList";
+import { searchPageGuides } from "@/content/guideSearchIndex.mjs";
 
 /** The 25 Days sponsors page: an entry of its own in the menu's second block. */
 const SPONSORS_SLUG = "25-days-sponsors";
+/** The holiday jobs page (HOLIDAY_HIRE_PATH in holidayHub.mjs, spelled here so the Hub's 23 KB of words stay off the guides' first paint). */
+const HOLIDAY_HIRE = "/holidays/hire-a-helpr";
 /**
  * The three guides, each with a dot in its cover's colour (owner 11-21: "since it's just 3 guides now you don't really
  * need to filter it, maybe just do for her, him, kids with their color"; then the covers swapped to Her beige, Him
@@ -97,8 +100,16 @@ const useLiveCounts = () => {
   return live;
 };
 
-/** Which menu entry is open: a page key, a relationship view's guide (Mom -> Her), or the guide itself. */
-const openEntry = ({ active, page }: MenuProps) => page ?? active?.view?.of ?? active?.slug ?? null;
+/**
+ * Which menu entry is open: a page key, a relationship view's guide (Mom -> Her), or the guide itself. V-029 (fix queue
+ * 1203 Q4-50): a search page that reads more than one guide (Coworkers, Secret Santa, Stocking stuffers, Louisiana
+ * Christmas) marks no entry; it used to mark Her, its first guide.
+ */
+const openEntry = ({ active, page }: MenuProps) => {
+  if (page) return page;
+  if (active?.view?.rel === "search" && (searchPageGuides(active.slug)?.length ?? 1) > 1) return "";
+  return active?.view?.of ?? active?.slug ?? null;
+};
 
 /**
  * The grouped menu's body, shared by the desktop sidebar and the phone's menu sheet (owner 11-21: "We need a way to
@@ -120,6 +131,8 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
   // on the guide page's first paint (the /gift-guides/:slug critical-path budget, Q178).
   // Guard: src/test/giftGuideSideThemes1124.test.tsx.
   const onKids = open === "kids" || isKidsTheme(open ?? "");
+  // V-029 (Q4-50 review): every row, a themed guide under Kids too, keeps its page's own count (owner 11-22 "Number on the
+  // right"). Whether Kids' number should cover its themes is Lexi's call (HOLD "Kids count vs its themes").
   const row = (g: (typeof guides)[number]) => (
     <Link to={`/gift-guides/${g.slug}`} {...current(g.slug)} data-gift-side={g.slug}><i className={`gg-dot gg-${g.dot}`} aria-hidden="true" data-gift-side-dot={g.dot} />{G.guideTitle(g.title)}<N n={CHUNK_PICK_COUNTS[g.slug]} noun="gifts" /></Link>
   );
@@ -169,6 +182,8 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
       <ul data-gift-side-more="" aria-labelledby={`${idPrefix}-la`}>
         {/* Guide consistency audit 1122 #2: the Hub is marked open on its own page, as every other entry is. */}
         <li><Link to="/holidays" {...current("/holidays")} data-gift-side-holiday-hub="">{G.sideHolidayHub}<N n={n["/holidays"]} /></Link><span className="gg-side-sub" data-gift-side-holiday-hub-sub="">{G.sideHolidayHubSub}</span></li>
+        {/* FTU-1506 (Q4-50): the holiday jobs page had no menu entry (owner 11-21 took it off the Hub's own list). */}
+        <li><Link to={HOLIDAY_HIRE} {...current(HOLIDAY_HIRE)} data-gift-side-holiday-hire="">{G.sideHolidayHire}</Link></li>
         <li><Link to={`/gift-guides/${SPONSORS_SLUG}`} {...current(SPONSORS_SLUG)} data-gift-side-sponsors="">{G.sideSponsorsLabel}<N n={CHUNK_PICK_COUNTS[SPONSORS_SLUG]} noun="gifts" /></Link></li>
       </ul>
     </>

@@ -24,10 +24,10 @@ import { resolve } from "node:path";
  *
  * Shown able to fail: the first mutation re-opens H-001 by writing the floor
  * the VACUOUS way (true on a NULL fee); the second strips the job-membership
- * EXISTS back to the old self-identity-only WITH CHECK (AUTHZ-01); the third
+ * EXISTS's assigned-helper binding from the live INSERT policy (AUTHZ-01: any job would do); the third
  * un-floors the fee create-payment actually charges.
  * @mutate supabase/migrations/20260915055413_fix_urgent_placement_requires_paid_fee.sql | OR (urgent_fee IS NOT NULL AND urgent_fee >= 5) | OR (urgent_fee >= 5)
- * @mutate supabase/migrations/20260915055415_job_tracking_checkins_require_job_membership.sql | FOR INSERT\n      WITH CHECK (\n        auth.uid() = helper_id\n        AND EXISTS (\n          SELECT 1 FROM public.jobs j\n          WHERE j.id = job_tracking.job_id\n            AND j.helper_id = auth.uid()\n        )\n      ); | FOR INSERT\n      WITH CHECK (auth.uid() = helper_id);
+ * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql |       FOR INSERT\n      WITH CHECK (\n        (SELECT auth.uid()) = helper_id\n        AND EXISTS (\n          SELECT 1 FROM public.jobs j\n          WHERE j.id = job_tracking.job_id\n            AND j.helper_id = (SELECT auth.uid())\n |       FOR INSERT\n      WITH CHECK (\n        (SELECT auth.uid()) = helper_id\n        AND EXISTS (\n          SELECT 1 FROM public.jobs j\n          WHERE j.id = job_tracking.job_id\n
  * @mutate supabase/migrations/20260915055415_job_tracking_checkins_require_job_membership.sql |         auth.uid() = user_id\n        AND EXISTS (\n          SELECT 1 FROM public.jobs j\n          WHERE j.id = job_checkins.job_id\n            AND (j.customer_id = auth.uid() OR j.helper_id = auth.uid())\n        )\n |         auth.uid() = user_id\n
  * @mutate supabase/functions/create-payment/index.ts | const URGENT_FEE_FLOOR_CENTS = 500; | const URGENT_FEE_FLOOR_CENTS = 0;
  */
@@ -113,24 +113,30 @@ describe("urgent placement requires a paid fee (H-001)", () => {
 });
 
 describe("job-scoped writes require job membership (AUTHZ-01 / AUTHZ-03)", () => {
-  const sql = flat(newestMigrationContaining('CREATE POLICY "Helpers can insert tracking"'));
+  /**
+   * Each policy's LIVE text: the newest migration that creates THAT policy (the rule in the header), since
+   * 20261209212000 (JOB-418) restates the two job_tracking policies without touching job_checkins'. Postgres plans
+   * `(SELECT auth.uid())` (the initplan form) as the same value as `auth.uid()`, so it reads as auth.uid() here.
+   */
+  const live = (name: string) =>
+    policyBody(flat(newestMigrationContaining(name)).replace(/\(\s*SELECT\s+auth\.uid\(\)\s*\)/gi, "auth.uid()"), name);
 
   it("job_tracking INSERT binds the caller to the job's ASSIGNED helper, not just self-identity", () => {
     // The old policy was WITH CHECK (auth.uid() = helper_id) alone.
-    const insert = policyBody(sql, 'CREATE POLICY "Helpers can insert tracking"');
+    const insert = live('CREATE POLICY "Helpers can insert tracking"');
     expect(insert).toContain("auth.uid() = helper_id");
     expect(insert).toMatch(/EXISTS \( SELECT 1 FROM public\.jobs j WHERE j\.id = job_tracking\.job_id AND j\.helper_id = auth\.uid\(\)/i);
   });
 
   it("job_tracking UPDATE carries the same membership guard on both USING and WITH CHECK", () => {
-    const upd = policyBody(sql, 'CREATE POLICY "Helpers can update their tracking"');
+    const upd = live('CREATE POLICY "Helpers can update their tracking"');
     // Two membership EXISTS blocks (USING + WITH CHECK) reference jobs.helper_id.
     const matches = upd.match(/j\.id = job_tracking\.job_id AND j\.helper_id = auth\.uid\(\)/gi) || [];
     expect(matches.length).toBeGreaterThanOrEqual(2);
   });
 
   it("job_checkins INSERT requires the caller be a PARTY to the job (poster or assigned helper)", () => {
-    const chk = policyBody(sql, 'CREATE POLICY "Users can create their own checkins"');
+    const chk = live('CREATE POLICY "Users can create their own checkins"');
     expect(chk).toContain("auth.uid() = user_id");
     expect(chk).toMatch(/j\.id = job_checkins\.job_id AND \(j\.customer_id = auth\.uid\(\) OR j\.helper_id = auth\.uid\(\)\)/i);
   });

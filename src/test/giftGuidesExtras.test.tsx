@@ -268,15 +268,16 @@ describe("gift guides: hearts save to My list (aria-pressed, never opening the g
     const { container } = renderAt("/gift-guides/him");
     const link = container.querySelector("[data-gift-my-list-link]")!;
     expect(link.getAttribute("aria-label")).toBe("My Wish List, 0 saved");
-    // No "0" badge on an empty list (pre-launch audit 11-18 PM).
-    expect(link.textContent).toBe("");
+    // No "0" badge on an empty list (pre-launch audit 11-18 PM): the icon's only words are its V-026 label (fix queue
+    // 12-3 Q3-13), "Saved".
+    expect(link.textContent).toBe("Saved");
     const heart = container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!;
     expect(heart.getAttribute("aria-pressed")).toBe("false");
     expect(heart.closest("a")).toBeNull();
     await tapHeart(heart);
     expect(heart.getAttribute("aria-pressed")).toBe("true");
     expect(link.getAttribute("aria-label")).toBe("My Wish List, 1 saved");
-    expect(link.textContent).toBe("1");
+    expect(link.textContent).toBe("Saved1");
     await tapHeart(heart);
     expect(heart.getAttribute("aria-pressed")).toBe("false");
     expect(link.getAttribute("aria-label")).toBe("My Wish List, 0 saved");

@@ -113,6 +113,7 @@ interface LogisticsSectionProps {
   setHelpersNeeded: (v: string) => void;
   budgetNum: number;
   logisticsComplete: boolean;
+  zipWarning?: string | null; // JOB-050: the ZIP field's warning (post-job/zipCheck.ts)
   /** Active category — drives whether the "I'll provide materials" toggle shows,
       and whether the pet picker appears at all. */
   category?: string;
@@ -172,6 +173,7 @@ export function LogisticsSection({
   setHelpersNeeded,
   budgetNum,
   logisticsComplete,
+  zipWarning,
   category,
   selectedPetIds,
   onTogglePet,
@@ -494,6 +496,7 @@ export function LogisticsSection({
             setAddrState={setAddrState}
             zipCode={zipCode}
             setZipCode={setZipCode}
+            zipWarning={zipWarning}
             privacyLine={false}
           />
         )}

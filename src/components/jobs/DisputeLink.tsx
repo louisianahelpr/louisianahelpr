@@ -16,9 +16,10 @@
  *     VN-28: "they can't report a job once it's done"). This replaces the
  *     issue-#113 7-day post-completion window. Client-only: the server
  *     dispute RPC is not changed here.
- *   - Always hidden once `status === 'disputed'` (dispute already
- *     filed: we never want to encourage double-filing) or
- *     `disputed_at` is set.
+ *   - Always hidden while a dispute is OPEN: `status === 'disputed'` or
+ *     `has_active_dispute` (no double-filing). `disputed_at` alone does not
+ *     hide it: withdrawing never clears that stamp, and the withdraw dialog
+ *     promises "You can file again" (JOB-463).
  */
 
 /** The minimal slice of `jobs` row this component cares about. */
@@ -28,8 +29,10 @@ export interface DisputeLinkJob {
   poster_completed_at: string | null;
   /** Helper-side completion timestamp — fallback if poster_completed_at isn't set yet. */
   helper_completed_at: string | null;
-  /** Set the moment any party files a dispute — hide unconditionally. */
+  /** Set the first time anyone files. Never cleared by a withdraw, so it does not gate. */
   disputed_at: string | null;
+  /** True only while a dispute is open (cleared on withdraw or decision). */
+  has_active_dispute?: boolean | null;
   /** Set when the customer asks for a fix — keeps the link visible for the customer side. */
   revision_requested_at: string | null;
   /** When the helpr's window to fix it runs out. Dispute waits for this. */
@@ -47,8 +50,9 @@ export function shouldShowDisputeLink(
   side: DisputeLinkSide,
   now: Date = new Date(),
 ): boolean {
-  // Already filed → never show; we don't want a double-file path.
-  if (job.disputed_at) return false;
+  // An OPEN dispute → never show; we don't want a double-file path. A
+  // withdrawn one leaves disputed_at stamped, and filing again is allowed.
+  if (job.has_active_dispute) return false;
   if (job.status === "disputed") return false;
 
   // ESCALATION, IN ORDER. A dispute is only reachable once a revision has been

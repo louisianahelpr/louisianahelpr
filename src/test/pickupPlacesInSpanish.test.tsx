@@ -115,7 +115,7 @@ describe("the draft form's pickup cards follow the member's language (F260q)", (
     show();
     expect(await screen.findByText(`${esListingParts["lp.pp.bothKinds"]} ${esListingParts["lp.pp.allListings"]}`)).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.pp.daysRule"])).toBeTruthy();
-    expect(screen.getByText("Lugares para recoger en el porche")).toBeTruthy();
+    expect(screen.getByText("Sus direcciones de recogida")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Editar Casa" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Quitar Casa" })).toBeTruthy();
     expect(screen.getByText("sáb 9:00 AM–12:00 PM")).toBeTruthy();

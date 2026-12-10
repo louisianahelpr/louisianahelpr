@@ -30,6 +30,8 @@ export const REMINDER_PREF_KEYS = [
   "remind_starting_soon", "remind_finish_job", "remind_payout_followups",
   // Q2483 (20261030035326): the 2-hour, 8 AM and head-out start reminders.
   "remind_two_hours", "remind_morning_of", "remind_head_out",
+  // Owner 12-09 (20261209235000): 2 hours before a visit to see a job.
+  "remind_job_visit",
 ] as const;
 export type ReminderPrefKey = (typeof REMINDER_PREF_KEYS)[number];
 const isReminderKey = (c: string | null): c is ReminderPrefKey => (REMINDER_PREF_KEYS as readonly string[]).includes(c ?? "");

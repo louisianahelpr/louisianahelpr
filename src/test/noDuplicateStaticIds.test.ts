@@ -28,6 +28,10 @@ const KNOWN: Record<string, string> = {
   // mapKitReady's), and the id must stay the literal "streetAddress": useJobSubmit's
   // scrollToField("streetAddress") and scripts/perf/inp-lab.mjs ("#streetAddress") find the field by it.
   "src/components/postjob/AddressBlock.tsx: streetAddress": "exclusive branches; literal id is the scrollToField target",
+  // Read 2026-12-09 (land #5218): the folded hours summary is an early return (no storefront, days not opened, no
+  // hours error), so it never renders with the day rows; both are the fieldset shopEditForm's FIELD_ID sends a
+  // save error to (hours: "shop-hours"), so the literal id stays on each.
+  "src/components/shops/ShopHoursFields.tsx: shop-hours": "early return vs the day rows; literal id is the hours error's focus target",
 };
 
 export function duplicateIds(source: string): string[] {

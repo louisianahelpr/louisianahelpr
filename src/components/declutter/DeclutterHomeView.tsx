@@ -38,7 +38,7 @@ import { PriceNudgeSummary, priceNudgeItems, usePriceNudgeLink, useSellingNudge 
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyDropsTonight } from "./useMyDropsTonight";
 import { SectionHeading, StrikeCount, useDeclutterTodo } from "./DeclutterTabHeads";
-import { BuyingDash, SellingDash, useWarmMineViews } from "./DeclutterMineLazy";
+import { BuyingDash, SellingDash, useWarmMineViews, YourMovingSaleCard } from "./DeclutterMineLazy";
 import { OrdersUpdating } from "./OrdersUpdating";
 import { useUnansweredQuestions } from "./SellerQuestionsToAnswer";
 import { liveListingCount } from "@/lib/declutter/liveListingCount";
@@ -153,7 +153,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const freeIds = useMemo(() => new Set((mine.data ?? []).filter((i) => i.current_price_cents === 0).map((i) => i.id)), [mine.data]);
   // DEC-518 review: an ended listing no haul-away holds (the server decides which) gets "Put back on sale".
   const endedPutBack = useEndedPutBack(userId, (mine.data ?? []).some((i) => i.status === "ended"));
-  const { putBack, finishBooking } = useHaulRowActions(); // a haul-away row's Put back on sale / Finish booking
+  const { putBack, finishBooking } = useHaulRowActions(haul.data?.rows); // Put back on sale / Finish booking (DEC-541: the job's items)
   // An id, not a snapshot (money review 5): the sheet always shows the freshly read listing.
   const [managingId, setManagingId] = useState<string | null>(null);
   const managing = (mine.data ?? []).find((i) => i.id === managingId) ?? null;
@@ -162,7 +162,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const openNudge = (id: string) => { setSuggestDrop(true); setManagingId(id); };
   usePriceNudgeLink(mine.data, openNudge);
   // FTU-0867 / FTU-1204: To do's "drops" row opens the first nudged listing; on the whole tab the To do card carries it.
-  const todoShowsNudge = useSellingNudge(mine.data, myDrops, mineIds.length, openNudge);
+  const nudge = useSellingNudge(mine.data, myDrops, mineIds.length, openNudge);
   // #18: "Take this item off sale?" asks in the app (ConfirmSheet), never window.confirm.
   const [asking, setAsking] = useState<DeclutterItem | null>(null);
   const takeDown = useMutation({
@@ -220,7 +220,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   }
   return (
     <section className="space-y-3" aria-label={t("decl.sl.yours")}>
-      <BulkHeading title={t("decl.sl.yours")} items={list} bulk={bulk} />
+      <BulkHeading title={t("decl.sl.yours")} items={list} bulk={bulk} action={!searching && <SectionActionPill onClick={() => navigate(sectionByKey("declutter").add.path)}>{sectionByKey("declutter").add.label}</SectionActionPill>} />
       {/* Deep audit 11-22 #53: what the search found, right under the search box (the rest of the tab steps aside). */}
       {searching && <p role="status" className="text-ds-13 text-muted-foreground" data-selling-search-count="">
         {t(list.length === 1 ? "decl.sl.matchOne" : "decl.sl.matchMany", { n: list.length, q: search.trim() })}</p>}
@@ -236,7 +236,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
       {haulOn && !haul.isError && <HaulAwayTooSoonTip rows={haul.data?.rows ?? []} isFree={(id) => freeIds.has(id)} />}
       {/* Polish audit 11-27 #11: the "drop the price?" nudge once above the list, not on every row. */}
       {!searching && !anySold && <SellingHowSteps />}
-      {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} hidden={todoShowsNudge} />}
+      {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data, nudge.ids)} onOpen={openNudge} hidden={nudge.onWholeTab} />}
       {/* Board 26: one card of rows; each row = thumb (the Browse card's photo or category icon), title, ONE status
           line, the price in money ink; the actions sit at the row's right end from sm up (owner 2026-10-28). */}
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" data-selling-list="">
@@ -323,7 +323,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
                 )}
                 {haulOn && (
                   <HaulAwayItemActions
-                    row={haulById.get(item.id)}
+                    row={haulById.get(item.id)} rows={haul.data?.rows} shown={list}
                     onFinishBooking={(row) => finishBooking.mutate(row)}
                     onPutBack={(row) => putBack.mutate(row)}
                     pending={putBack.isPending || finishBooking.isPending}
@@ -341,7 +341,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
       </ul>
       {bulk.selecting && <BulkBar items={list} picked={bulk.picked} onDone={bulk.stop} onKeep={bulk.keep} />}
       <ConfirmSheet open={!!asking} title={asking?.status === "draft" ? t("decl.sl.deleteQ") : t("decl.sl.takeDownQ")}
-        confirmLabel={asking?.status === "draft" ? t("decl.sl.delete") : t("decl.sl.takeDown")} pending={takeDown.isPending} testId="declutter-take-down"
+        confirmLabel={asking?.status === "draft" ? t("decl.sl.delete") : t("decl.sl.takeDown")} pending={takeDown.isPending} testId="declutter-take-down" destructive={asking?.status === "draft"}
         onConfirm={() => asking && takeDown.mutate(asking.id)} onClose={() => setAsking(null)}>
         {asking?.status === "draft" ? t("decl.sl.draftWords") : t("decl.sl.takeDownWords")}
       </ConfirmSheet>
@@ -387,7 +387,7 @@ function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch 
         <ListedForYouCard userId={userId} />
         <ManagerWaitingForOkGate userId={userId} />
         <ManagerPanelGate only="status" />
-        <TabletSellRow />
+        <TabletSellRow />{movingOutOn && <Suspense fallback={null}><YourMovingSaleCard userId={userId} /></Suspense>}
       </>}
       <Suspense fallback={<DeclutterTabBones />}><SellingDash
         todo={todo}

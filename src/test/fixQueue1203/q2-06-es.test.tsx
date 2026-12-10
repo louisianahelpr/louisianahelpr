@@ -109,7 +109,7 @@ import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/langu
 import { enShopEdit } from "@/lib/i18n/enShopEdit";
 import { esShopEdit } from "@/lib/i18n/esShopEdit";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
-import { SHOPS_ERROR_COPY, shopsErrorMessage } from "@/lib/shops/errors";
+import { SHOP_ITEM_MAX_PRICE_CENTS, SHOPS_ERROR_COPY, shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopHero } from "@/components/shops/ShopProfile";
 import { validate } from "@/components/shops/shopEditForm";
 import { EMPTY } from "@/components/shops/shopEditForm";
@@ -197,11 +197,13 @@ describe("SHO-049: Open a shop / Edit my shop in Español", () => {
     expect(refusals.length).toBeGreaterThan(20);
     __resetLangForTests();
     // The English is the sentence the code already shows (SHOPS_ERROR_COPY, or the pickup point's checkout copy).
-    for (const k of refusals) expect(shopsErrorMessage({ message: k.slice(4) }), k).toBe(enShopEdit[k as keyof typeof enShopEdit]);
+    // she.invalid_price names the item price cap as {max} (SHOP_ITEM_MAX_PRICE_CENTS), never typed in (Q210(e)).
+    const filled = (w: string) => w.replace("{max}", `$${(SHOP_ITEM_MAX_PRICE_CENTS / 100).toLocaleString("en-US")}`);
+    for (const k of refusals) expect(shopsErrorMessage({ message: k.slice(4) }), k).toBe(filled(enShopEdit[k as keyof typeof enShopEdit]));
     expect(validate({ ...EMPTY, name: "" }).name).toBe(SHOPS_ERROR_COPY.invalid_name);
     setLang("es");
     await ensureLangLoaded();
-    for (const k of refusals) expect(shopsErrorMessage({ message: k.slice(4) }), k).toBe(esShopEdit[k as keyof typeof esShopEdit]);
+    for (const k of refusals) expect(shopsErrorMessage({ message: k.slice(4) }), k).toBe(filled(esShopEdit[k as keyof typeof esShopEdit]));
     const errs = validate({ ...EMPTY, name: "", areaLabel: "" , offersSelling: false });
     expect([errs.name, errs.area, errs.offers, errs.category]).toEqual([esShopEdit["she.invalid_name"], esShopEdit["she.invalid_area"], esShopEdit["she.offers_required"], esShopEdit["she.invalid_category"]]);
   });

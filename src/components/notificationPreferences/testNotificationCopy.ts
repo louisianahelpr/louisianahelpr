@@ -17,6 +17,8 @@ type TestChannel = {
   pref_column?: string;
   /** Push only: how many devices this account has registered. */
   devices?: number;
+  /** Push only (JOB-611): when quiet hours held the push, the time they end ("07:00"). */
+  until?: string;
 };
 
 export type TestSendResult = {
@@ -66,4 +68,19 @@ export const emailSkipCopy = (ch: TestChannel): string => {
     default:
       return t("np.tr.skipped");
   }
+};
+
+/** "07:00" -> "7:00 AM" (quiet hours are wall-clock Louisiana times). */
+const clock = (hhmm: string): string => {
+  const [h, m] = hhmm.split(":").map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return hhmm;
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};
+
+/** JOB-611: why the server held the test push back, or null when it did not. */
+export const pushHeldCopy = (ch: TestChannel | undefined): string | null => {
+  if (ch?.status !== "skipped") return null;
+  if (ch.reason === "push_off") return t("np.tr.pushOff");
+  if (ch.reason === "quiet_hours") return t("np.tr.quietHours", { time: ch.until ? clock(ch.until) : "" });
+  return null;
 };

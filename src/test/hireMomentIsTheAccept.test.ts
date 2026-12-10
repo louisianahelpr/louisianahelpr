@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261004193450_hire_moment_is_the_accept.sql | AS $function$ SELECT false $function$; | AS $function$ SELECT true $function$;
  * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |   IF v_job.helper_confirmed_at IS NULL THEN\n    RAISE EXCEPTION 'offer_not_accepted' |   IF false THEN\n    RAISE EXCEPTION 'offer_not_accepted'
  * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |     IF v_slot_confirmed_at IS NULL THEN | IF false THEN
- * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |      IF v_crew.member_confirmed_at IS NOT NULL\n         AND public.is_late_cancellation | IF public.is_late_cancellation
+ * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |      IF v_crew.member_confirmed_at IS NOT NULL\n         AND public.is_late_cancellation | IF public.is_late_cancellation
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";

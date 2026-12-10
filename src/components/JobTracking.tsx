@@ -16,6 +16,7 @@ import { useInJobStepRow } from "@/components/job-card/jobStepRow";
 import { JobTrackingView } from "./JobTrackingView";
 import { trackingLocation } from "./trackingLocation";
 import { statusUpdate } from "./statusUpdate";
+import { useEnRouteJobGate } from "@/components/tracker/enRouteJobGate";
 
 import { STATUSES, PRE_STATUSES } from "@/components/job-card/trackerSteps";
 
@@ -281,6 +282,7 @@ function useJobTrackingModel({
   }, [jobId, helperId]);
 
   const jobTerminal = jobStatus === "completed" || jobStatus === "cancelled";
+  const { jobLeftHelper, onJobRow } = useEnRouteJobGate(jobId, helperId); // JOB-418: stop the en-route watch
   useEffect(() => {
     if (!helperId) return;
     // Only fall back to a per-card fetch when the parent did NOT supply
@@ -314,6 +316,7 @@ function useJobTrackingModel({
       (payload) => {
         if (payload.new && typeof payload.new === "object") {
           const updated = payload.new as Partial<Tables<"jobs">>;
+          onJobRow(updated);
           if (updated.helper_confirmed_at !== undefined) setHelperConfirmedAt(updated.helper_confirmed_at);
           if (updated.poster_confirmed_at !== undefined) setPosterConfirmedAt(updated.poster_confirmed_at);
           setJobStamps((prev) => ({
@@ -333,7 +336,7 @@ function useJobTrackingModel({
     // `initialTracking` is read once when the effect runs to decide whether
     // to skip the fallback fetch. Subsequent prop changes flow through the
     // sync-effect above, not here — so it intentionally stays out of deps.
-  }, [jobId, helperId, loadTracking, jobTerminal]);
+  }, [jobId, helperId, loadTracking, jobTerminal, onJobRow]);
 
   // LIVE position updates while the helper is EN ROUTE.
   //
@@ -371,7 +374,7 @@ function useJobTrackingModel({
   useEffect(() => {
     setEnRouteMode(null);
     if (!isHelper) return;
-    if (tracking?.status !== "on_the_way") return;
+    if (tracking?.status !== "on_the_way" || jobTerminal || jobLeftHelper) return;
     const trackingId = tracking?.id;
     if (!trackingId || trackingId === "temp") return;
 
@@ -415,7 +418,7 @@ function useJobTrackingModel({
       cancelled = true;
       watch.stop();
     };
-  }, [isHelper, tracking?.status, tracking?.id, enRouteRetry]);
+  }, [isHelper, tracking?.status, tracking?.id, enRouteRetry, jobTerminal, jobLeftHelper]);
 
   // JOB-256: while Location is denied, coming back to the app (from the phone's settings, most likely) starts the
   // watch again, the same as tapping "Try again".

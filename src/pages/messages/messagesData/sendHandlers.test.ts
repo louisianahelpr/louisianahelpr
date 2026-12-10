@@ -91,16 +91,17 @@ describe("sendMessage — client-flagged content, honest strike wording", () => 
     rpcMock.mockResolvedValue({ data: { action: "not_flagged" }, error: null });
     const { sendMessage } = makeHandlers({ userId: "user-client-only" });
 
-    const sent = await sendMessage("here is my number, use it");
+    const sent = await sendMessage("here is my number 504-555-0100");
 
     expect(sent).toBe(false);
     // The RPC (apply_message_violation_consequence) really was asked, and
     // really answered "not_flagged" — the server never recorded anything.
-    // ("my number" is deliberately CLIENT-ONLY — F-TRUST-01, messageScanner.ts
-    // — the server's contact_leak_reason has no such phrase.)
+    // (F-TRUST-01, messageScanner.ts: "my number" now warns only beside a
+    // phone number or email (FTU-0461). The mock still answers not_flagged,
+    // so this proves the client notice never turns into a strike toast.)
     expect(rpcMock).toHaveBeenCalledWith(
       "apply_message_violation_consequence",
-      expect.objectContaining({ p_content: "here is my number, use it" }),
+      expect.objectContaining({ p_content: "here is my number 504-555-0100" }),
     );
 
     const calls = toastError().mock.calls.map((c) => String(c[0]));

@@ -141,9 +141,12 @@ export function refundTookItBack(request: RefundTookItBack | null | undefined): 
 export interface MyRefundTodo {
   request_id: string;
   order_id: string;
-  /** "seller": an open request to answer (by answer_by). "buyer": a part offer to answer (by offer_answer_by). */
+  /**
+   * "seller": an open request to answer (by answer_by). "buyer": a part offer to answer (by offer_answer_by).
+   * DEC-243 "returning": the item coming back waits on this side (due at the return's backstop).
+   */
   my_side: "buyer" | "seller";
-  status: "open" | "offered";
+  status: "open" | "offered" | "returning";
   due_at: string;
   title: string | null;
   item_count: number;
@@ -211,6 +214,26 @@ export async function answerRefundOffer(requestId: string, accept: boolean): Pro
     await supabase.rpc("declutter_answer_refund_offer", { p_request_id: requestId, p_accept: accept }),
     (e) => rpcErrorMessage("declutter_answer_refund_offer", e),
   ) as unknown as { result: string };
+}
+
+/** declutter_refund_ask_admin is not on the server yet; DeclutterRefundAskUs words it (drf.askUsNotYet). */
+export class RefundAskNotDeployed extends Error {
+  constructor() {
+    super("declutter_refund_ask_admin is not deployed yet");
+    this.name = "RefundAskNotDeployed";
+  }
+}
+
+/**
+ * DEC-250: after the seller says no, the buyer asks Louisiana Helpr to decide in one tap. The server sends the
+ * request itself (its reason, words and photos) with the buyer's optional note (declutter_refund_ask_admin).
+ */
+export async function askAdminAfterNo(requestId: string, note: string): Promise<{ result: string }> {
+  const res = await supabase.rpc("declutter_refund_ask_admin", { p_request_id: requestId, p_note: note.trim() });
+  // A client ahead of its migration: the sheet says so plainly (drf.askUsNotYet, in enDeclRefund, which this file does
+  // not load: Q178) instead of a raw "function not found".
+  if (res.error && isMissingRpcNamed(res.error, "declutter_refund_ask_admin")) throw new RefundAskNotDeployed();
+  return rpcData(res, (e) => rpcErrorMessage("declutter_refund_ask_admin", e)) as unknown as { result: string };
 }
 
 /**

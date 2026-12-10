@@ -71,7 +71,7 @@ describe("the crew page's \"Didn't show\" is a quiet one-line button (walk 3 12-
           }]} />
       </QueryClientProvider>,
     );
-  const chip = () => screen.getByRole("button", { name: /didn't show up/i });
+  const chip = () => screen.getByRole("button", { name: /was a no-show/i });
 
   it("on the job page: no fill, the danger ink, a hairline outline", () => {
     roster(() => {});

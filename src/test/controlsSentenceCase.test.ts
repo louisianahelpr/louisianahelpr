@@ -103,7 +103,9 @@ const TITLE_PROPS_WL = /<(PageHeader|PublicHeaderPage|EmptyState|ProfileTabHeade
 // shown whole on the thread row's badge exactly as the thread is titled everywhere else.
 // "Open Yahoo Mail" / "Open iCloud Mail" (FTU-0010, fix queue Q3-40, Check your email's open-your-inbox button): Yahoo Mail and
 // iCloud Mail are the providers' product names, written as they write them.
-const NAMES = new Set(["Open Yahoo Mail", "Open iCloud Mail", "Louisiana Helpr Team", "You › Notifications", "Join / Log in", "Licensed & Insured", "Licensed & Insured Only", "Top Rated", "Terms of Service", "Answer in Buying", "Your Wanted posts", "Share your Book me link", "Find something in Browse", "Post a Wanted", "See it in Buying"]);
+// "25 Days" (V-052, fix queue 12-3 Q3-04, the nav and Home gift strip's giveaway link): the short name of the "25 Days of
+// Louisiana Giveaways" event, written as the event's own posts and pages write it.
+const NAMES = new Set(["25 Days", "Open Yahoo Mail", "Open iCloud Mail", "Louisiana Helpr Team", "You › Notifications", "Join / Log in", "Licensed & Insured", "Licensed & Insured Only", "Top Rated", "Terms of Service", "Answer in Buying", "Your Wanted posts", "Share your Book me link", "Find something in Browse", "Post a Wanted", "See it in Buying"]);
 
 function findings(): string[] {
   const bad: string[] = [];

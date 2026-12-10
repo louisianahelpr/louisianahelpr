@@ -24,7 +24,12 @@ export type AfterCardAction = "buy" | "offer";
  * It is remembered like Buy and Offer but rides back under its own state key (afterBundle / bundleCancelled), so the
  * offer panel never sees it as one of its actions.
  */
-export type RememberedAction = AfterCardAction | "bundle";
+/**
+ * DEC-077 (Declutter deep audit 12-03): Accept on a seller's offer or counter in Buying also needs a card
+ * (declutter_respond_offer raises card_required). It remembers the offer and comes back to that offer's card on Buying
+ * (/declutter?tab=buying&offer=<id>), which opens Accept again once the card is saved.
+ */
+export type RememberedAction = AfterCardAction | "bundle" | "answer";
 
 const KEY = "declutter.afterCard";
 /** Long enough to fill in a card on Stripe's page; a stale intent is dropped. */
@@ -46,11 +51,14 @@ export function isAfterCardAction(v: unknown): v is AfterCardAction {
   return v === "buy" || v === "offer";
 }
 
-export function rememberAfterCard(itemId: string, action: RememberedAction, now = Date.now(), offerAmount?: string, bundleIds?: string[]): void {
+export function rememberAfterCard(itemId: string, action: RememberedAction, now = Date.now(), offerAmount?: string, bundleIds?: string[], offerId?: string): void {
   // FTU-0769: a bundle ask also remembers the items ticked, so the ask comes back as the buyer left it.
   const ids = action === "bundle" ? cleanBundleIds(bundleIds) : null;
+  // DEC-077: an answer remembers which offer to come back to; without a well-formed id there is nothing to resume.
+  if (action === "answer" && !(typeof offerId === "string" && UUID.test(offerId))) return;
+  const answer = action === "answer" ? { offerId } : {};
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ itemId, action, at: now, ...(offerAmount ? { offerAmount } : {}), ...(ids ? { bundleIds: ids } : {}) }));
+    sessionStorage.setItem(KEY, JSON.stringify({ itemId, action, at: now, ...(offerAmount ? { offerAmount } : {}), ...(ids ? { bundleIds: ids } : {}), ...answer }));
   } catch {
     // Storage unavailable (private mode): the member lands on Declutter and taps again.
   }
@@ -61,7 +69,7 @@ function cleanOfferAmount(v: unknown): string | null {
 }
 
 /** The remembered item and action, once (it is cleared), or null when none, stale or malformed. */
-export function takeAfterCard(now = Date.now()): { itemId: string; action: RememberedAction; offerAmount?: string; bundleIds?: string[] } | null {
+export function takeAfterCard(now = Date.now()): { itemId: string; action: RememberedAction; offerAmount?: string; bundleIds?: string[]; offerId?: string } | null {
   let raw: string | null;
   try {
     raw = sessionStorage.getItem(KEY);
@@ -72,12 +80,13 @@ export function takeAfterCard(now = Date.now()): { itemId: string; action: Remem
   }
   if (!raw) return null;
   try {
-    const v = JSON.parse(raw) as { itemId?: unknown; action?: unknown; at?: unknown; offerAmount?: unknown; bundleIds?: unknown };
-    if (typeof v.itemId !== "string" || !UUID.test(v.itemId) || !(isAfterCardAction(v.action) || v.action === "bundle")) return null;
+    const v = JSON.parse(raw) as { itemId?: unknown; action?: unknown; at?: unknown; offerAmount?: unknown; bundleIds?: unknown; offerId?: unknown };
+    if (typeof v.itemId !== "string" || !UUID.test(v.itemId) || !(isAfterCardAction(v.action) || v.action === "bundle" || v.action === "answer")) return null;
+    if (v.action === "answer" && !(typeof v.offerId === "string" && UUID.test(v.offerId))) return null;
     if (typeof v.at !== "number" || now - v.at > AFTER_CARD_TTL_MS || now < v.at) return null;
     const offerAmount = cleanOfferAmount(v.offerAmount);
     const bundleIds = v.action === "bundle" ? cleanBundleIds(v.bundleIds) : null;
-    return { itemId: v.itemId, action: v.action, ...(offerAmount ? { offerAmount } : {}), ...(bundleIds ? { bundleIds } : {}) };
+    return { itemId: v.itemId, action: v.action, ...(offerAmount ? { offerAmount } : {}), ...(bundleIds ? { bundleIds } : {}), ...(v.action === "answer" ? { offerId: v.offerId as string } : {}) };
   } catch {
     // Not our JSON (another writer, or truncated): resume nothing.
     return null;
@@ -85,7 +94,9 @@ export function takeAfterCard(now = Date.now()): { itemId: string; action: Remem
 }
 
 /** Where /declutter?card=saved (or =cancelled) sends a member who left an item to save a card. */
-export function afterCardPath(itemId: string): string {
+export function afterCardPath(itemId: string, next?: { action: RememberedAction; offerId?: string }): string {
+  // DEC-077: an answer goes back to the offer's own card on Buying, not to the item page (whose box only links back).
+  if (next?.action === "answer" && next.offerId && UUID.test(next.offerId)) return `/declutter?tab=buying&offer=${encodeURIComponent(next.offerId)}`;
   return `/declutter/item/${encodeURIComponent(itemId)}`;
 }
 
@@ -93,10 +104,14 @@ export function afterCardPath(itemId: string): string {
 export type AfterCardState = {
   afterCard?: AfterCardAction; cardCancelled?: AfterCardAction; offerAmount?: string;
   afterBundle?: "saved" | "cancelled"; afterBundleIds?: string[];
+  /** DEC-077: back from the card page to an offer's Accept on Buying. */
+  afterAnswer?: "saved" | "cancelled";
 };
 
 /** Which state a return from Stripe's card page brings: the action only when the card was saved. */
 export function afterCardReturnState(saved: boolean, next: { action: RememberedAction; offerAmount?: string; bundleIds?: string[] }): AfterCardState | null {
+  // DEC-077: the offer's card on Buying opens Accept again when the card saved, or its card step when it did not.
+  if (next.action === "answer") return { afterAnswer: saved ? "saved" : "cancelled" };
   // FTU-0769: the bundle ask opens again on the item, saying whether the card saved, with the same items ticked.
   if (next.action === "bundle") {
     const ids = cleanBundleIds(next.bundleIds);
@@ -131,4 +146,10 @@ export function bundleReturnFromState(state: unknown): "saved" | "cancelled" | n
 /** FTU-0769: the bundle items the buyer had ticked before the card page, or null. */
 export function bundleIdsFromState(state: unknown): string[] | null {
   return cleanBundleIds(typeof state === "object" && state !== null ? (state as { afterBundleIds?: unknown }).afterBundleIds : null);
+}
+
+/** DEC-077: back from Stripe's card page to an offer's Accept: "saved", "cancelled", or null when this is no such return. */
+export function answerReturnFromState(state: unknown): "saved" | "cancelled" | null {
+  const a = typeof state === "object" && state !== null ? (state as { afterAnswer?: unknown }).afterAnswer : null;
+  return a === "saved" || a === "cancelled" ? a : null;
 }

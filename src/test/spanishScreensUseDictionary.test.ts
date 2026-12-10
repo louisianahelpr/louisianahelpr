@@ -278,6 +278,11 @@ const CONVERTED = [
   "src/components/declutter/ListedForYouCard.tsx",
   "src/components/declutter/ManagerWaitingForOk.tsx",
   "src/components/SuggestCategory.tsx",
+  // Fix queue 1203 Q4-56 (FTU-1233): the "How having a Helpr list it works" sheet and the sell-for-me job's blanks;
+  // DEC-314: the moving-sale banner on a seller's profile.
+  "src/components/declutter/HelprListExplainSheet.tsx",
+  "src/components/postjob/SellForMeBlanks.tsx",
+  "src/components/declutter/MovingSaleBanner.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */

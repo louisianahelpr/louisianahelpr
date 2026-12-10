@@ -25,6 +25,11 @@
  * @mutate src/components/declutter/useSavedPickup.ts | line: usable.length === 1 ? wordInLang("dsv.pickupAt", `Pickup at ${first.label}`, { place: first.label }) | line: usable.length === 1 ? `Pickup at ${first.label}`
  * @mutate src/components/declutter/useSellSaved.ts | notSaved: wordInLang("dsv.notSaved", NOT_SAVED), | notSaved: NOT_SAVED,
  * @mutate src/lib/declutter/api.ts | readonly userMessage = wordInLang("dsv.alreadyPosted", "Already posted. It's under Selling."); | readonly userMessage = "Already posted. It's under Selling.";
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line) }))]; | ...HELPR_LIST_ROWS];
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | {t("sf.hl.notNow")} | Not now
+ * @mutate src/components/postjob/SellForMeBlanks.tsx | {t("sf.bl.missing")} | Answer this to continue.
+ * @mutate src/components/postjob/SellForMeBlanks.tsx | placeholder={t("sf.bl.howMany")} | placeholder="About how many?"
+ * @mutate src/components/postjob/SellForMeBlanks.tsx | {SIZE_CHOICE[j] ? t(SIZE_CHOICE[j]) : c} | {c}
  * @mutate src/components/declutter/sellForm.ts |   return category === "furniture" \|\| category === "appliances" ? "large" : "small"; |   return "small";
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -146,6 +151,9 @@ import { enListForSeller } from "@/lib/i18n/enListForSeller";
 import { esListForSeller } from "@/lib/i18n/esListForSeller";
 import { enSuggest } from "@/lib/i18n/enSuggest";
 import { esSuggest } from "@/lib/i18n/esSuggest";
+import { HelprListExplainSheet, HELPR_LIST_ROWS } from "@/components/declutter/HelprListExplainSheet";
+import { SellForMeBlanks, SellForMePriceSuggestion } from "@/components/postjob/SellForMeBlanks";
+import { SELL_FOR_ME_BLANKS } from "@/lib/declutter/sellForMe";
 
 function open(entry = "/declutter/sell") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -403,5 +411,60 @@ describe("Q4-56: the approval cards and review rows read in Spanish (FTU-1233)",
     }
     expect(esSuggest["sug.thanks"]).toBeTruthy();
     expect(esSuggest["sug.thanks"]).not.toBe(enSuggest["sug.thanks"]);
+  });
+});
+
+describe("Q4-56: the Helpr-list-it sheet and the sell-for-me blanks read in Spanish (FTU-1233)", () => {
+  const blanks = SELL_FOR_ME_BLANKS.map((b) => `${b.label}: ${b.placeholder}`).join("\n");
+  const english = ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell", "Not now", "Continue"];
+
+  it("FTU-1233: 'How having a Helpr list it works' has no English row or button for a Spanish member", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    render(<MemoryRouter><HelprListExplainSheet open onClose={() => {}} /></MemoryRouter>);
+    const sheet = await waitFor(() => { const el = document.querySelector("[data-helpr-explain]"); expect(el).not.toBeNull(); return el!; });
+    const titles = [...sheet.querySelectorAll("dt")].map((d) => d.textContent);
+    expect(titles).toEqual(["sf.hl.whoTitle", "sf.hl.r1Title", "sf.hl.r2Title", "sf.hl.r3Title", "sf.hl.r4Title", "sf.hl.r5Title"].map((k) => esSellForm[k as keyof typeof esSellForm]));
+    expect(sheet.textContent).toContain(esSellForm["sf.hl.r2Line"]);
+    expect(screen.getByRole("button", { name: esSellForm["sf.hl.notNow"] })).toBeTruthy();
+    expect(screen.getByRole("button", { name: esSellForm["sf.hl.continue"] })).toBeTruthy();
+    for (const w of english) expect(screen.queryByText(w), w).toBeNull();
+    for (const r of HELPR_LIST_ROWS) expect(sheet.textContent, r.line).not.toContain(r.line);
+  });
+
+  it("FTU-1233: English readers keep the exact English rows and buttons", () => {
+    render(<MemoryRouter><HelprListExplainSheet open onClose={() => {}} /></MemoryRouter>);
+    for (const w of english) expect(screen.getAllByText(w).length, w).toBeGreaterThan(0);
+    expect(HELPR_LIST_ROWS.map((r) => r.title)).toEqual(english.slice(0, 5));
+  });
+
+  it("FTU-1233: the sell-for-me blanks and price suggestion read in Spanish, and the answer stays the English line", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    let desc = blanks;
+    const { container } = render(<SellForMeBlanks description={desc} setDescription={(v) => { desc = v; }} refused />);
+    expect(screen.getAllByText(esSellForm["sf.bl.missing"]).length).toBe(2);
+    expect(screen.getByPlaceholderText(esSellForm["sf.bl.howMany"])).toBeTruthy();
+    for (const k of ["sf.bl.countLabel", "sf.bl.sizeLabel", "sf.bl.small", "sf.bl.furniture", "sf.bl.mix"] as const) expect(container.textContent, k).toContain(esSellForm[k]);
+    for (const w of ["Answer this to continue.", "How many items", "Rough size", "Small things", "Furniture", "A mix"]) expect(container.textContent, w).not.toContain(w);
+    fireEvent.click(screen.getByRole("button", { name: esSellForm["sf.bl.furniture"] }));
+    expect(desc).toContain("Rough size: Furniture");
+    cleanup();
+    const price = render(<SellForMePriceSuggestion description={"How many items: 12"} budget={0} onUse={() => {}} />);
+    expect(price.container.textContent).toContain("Sugerido para unos 12 artículos");
+    expect(screen.getByRole("region", { name: esSellForm["sf.bl.suggestedAria"] })).toBeTruthy();
+    expect(price.container.textContent).toMatch(/Usar \$\d+/);
+    expect(price.container.textContent).not.toMatch(/Suggested|About 10 minutes|Use \$/);
+  });
+
+  it("FTU-1233: every new sheet and blank word has a Spanish twin and reads plainly", () => {
+    const keys = (Object.keys(enSellForm) as (keyof typeof enSellForm)[]).filter((k) => /^sf\.(hl\.(r\d|notNow|continue)|bl\.)/.test(k));
+    expect(keys.length).toBeGreaterThan(20);
+    for (const k of keys) {
+      expect(esSellForm[k], k).toBeTruthy();
+      expect(esSellForm[k], `${k} still English`).not.toBe(enSellForm[k]);
+      expect(enSellForm[k], k).not.toMatch(/\u2014|!/);
+      expect(esSellForm[k], k).not.toMatch(/\u2014/);
+    }
   });
 });

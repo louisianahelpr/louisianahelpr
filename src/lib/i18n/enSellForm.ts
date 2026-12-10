@@ -275,6 +275,32 @@ export const enSellForm = {
   // V-236 (fix queue 12-03, Q3-38): Set up selling shows the price drops as a switch, in normal text, not in the fine print.
   "sf.fs.setupDropsOn": "Lowers {pct}% each evening, never below half your asking price. Turn it off to keep your price.",
   "sf.fs.setupDefaultsRest": "We set the rest for you: porch pickup, offers on, trades off, and it never turns free on its own.",
+  // FTU-1233 (fix queue 12-03, Q4-56): the "How having a Helpr list it works" sheet's rows and buttons, and the
+  // "Have a Helpr list it for me" job's blanks and price suggestion, in both languages.
+  "sf.hl.r1Title": "What the Helpr does",
+  "sf.hl.r1Line": "Comes to you and helps take the photos and write the listings.",
+  "sf.hl.r2Title": "What you do",
+  "sf.hl.r2Line": "Be there, and approve each listing before it goes on sale. The Helpr writes them in the app for you; they never need your password.",
+  "sf.hl.r3Title": "What you pay",
+  "sf.hl.r3Line": "You set a price for the Helpr's time, like any job, and see the total before you pay. The Helpr gets that price, not a share of your sales.",
+  "sf.hl.r4Title": "Who keeps the sale money",
+  "sf.hl.r4Line": "You keep the whole price of what sells.",
+  "sf.hl.r5Title": "What doesn't sell",
+  "sf.hl.r5Line": "It stays yours. You can lower the price, give it away free or book a haul-away.",
+  "sf.hl.notNow": "Not now",
+  "sf.hl.continue": "Continue",
+  "sf.bl.missing": "Answer this to continue.",
+  "sf.bl.howMany": "About how many?",
+  "sf.bl.countLabel": "How many items?",
+  "sf.bl.sizeLabel": "Rough size?",
+  "sf.bl.small": "Small things",
+  "sf.bl.furniture": "Furniture",
+  "sf.bl.mix": "A mix",
+  "sf.bl.suggestedAria": "Suggested price",
+  "sf.bl.suggestedOne": "Suggested for about 1 item",
+  "sf.bl.suggestedN": "Suggested for about {n} items",
+  "sf.bl.perItem": "About 10 minutes an item to photograph and list. You can set any price.",
+  "sf.bl.use": "Use ${n}",
 } as const;
 
 addEnglish(enSellForm);

@@ -33,6 +33,8 @@
  * @mutate src/components/declutter/DeclutterQuestions.tsx | text-muted-foreground">{t("dq.none")}</p> | text-muted-foreground">No questions yet.</p>
  * @mutate src/components/declutter/DeclutterOfferTrade.tsx | label={t("dp.tradeListLabel")} | label="Your listing to trade"
  * @mutate src/components/declutter/SellSummaryCard.tsx | placeholder={t("sell.detailsPlaceholder")} | placeholder="Anything else buyers should know (optional)"
+ * @mutate src/components/declutter/ManagerActForSeller.tsx | font-semibold">{t("dsl.mgr.draftsHead")}</h3> | font-semibold">Drafts</h3>
+ * @mutate src/components/declutter/MeetupTimesCard.tsx | {save.isPending ? t("dsl.mt.saving") : t("dsl.mt.save")} | {save.isPending ? "Saving…" : "Save times"}
  * @mutate src/components/messages/ConversationListBody.tsx |                 {t("msg.noneMatch")}\n |                 No conversations match\n
  */
 import { describe, it, expect } from "vitest";
@@ -283,6 +285,16 @@ const CONVERTED = [
   "src/components/declutter/HelprListExplainSheet.tsx",
   "src/components/postjob/SellForMeBlanks.tsx",
   "src/components/declutter/MovingSaleBanner.tsx",
+  // Fix queue 1203 Q4-56 (FTU-0849): the manager cards (ask a friend, Managed by, the offer, Managing, acting for the
+  // seller, the sale's split), Meetup times, and the settings and Selling cards that were already worded through t().
+  "src/components/declutter/ManagerPanel.tsx",
+  "src/components/declutter/ManagerActForSeller.tsx",
+  "src/components/declutter/ManagerSaleShare.tsx",
+  "src/components/declutter/managerWords.ts",
+  "src/components/declutter/MeetupTimesCard.tsx",
+  "src/components/declutter/SellerDeliverySettings.tsx",
+  "src/components/declutter/DeclutterTradesPrompt.tsx",
+  "src/components/declutter/DeclutterPriceNudge.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */

@@ -5,6 +5,7 @@
  * Loaded only while declutter_manager is on (ManagerSaleShareGate).
  */
 import { shareCentsOf, useMyManagerGrants, useOrderManagerShares } from "@/lib/declutter/managerMode";
+import "@/lib/i18n/enDeclSell";
 import { t } from "@/lib/i18n/language";
 import { splitLine } from "./managerWords";
 

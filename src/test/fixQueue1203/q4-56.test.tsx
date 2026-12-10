@@ -11,7 +11,7 @@
  * @mutate src/components/declutter/SellProgress.tsx | {t(STEP_WORDS[r.step])} | {STEP_WORDS[r.step] === "sf.pg.photos" ? "Uploading photos" : t(STEP_WORDS[r.step])}
  * @mutate src/components/declutter/SellProgress.tsx | {t("sf.pg.readingNow")} | Reading your photos…
  * @mutate src/components/declutter/SellerSetup.tsx | {save.isPending ? tr("dsu.saving") : tr("dsu.save")} | {save.isPending ? "Saving…" : "Save and continue"}
- * @mutate src/components/declutter/AddressNeedsExactSpot.tsx | <p className="font-semibold">{t("dad.foundArea")}</p> | <p className="font-semibold">We found your area, but not your house on the map.</p>
+ * @mutate src/components/declutter/AddressNeedsExactSpot.tsx | <p className="font-semibold">{t("dsl.exactSpot.head")}</p> | <p className="font-semibold">We found your area, but not your house on the map.</p>
  * @mutate src/components/declutter/DeclutterMovingSaleDetails.tsx | {t("dms.name")} <span | Sale name <span
  * @mutate src/lib/declutter/movingSale.ts |   return wordInLang("dms.outOn", `Moving out ${date}. ${items}.`, { date, items }); |   return `Moving out ${date}. ${items}.`;
  * @mutate src/lib/declutter/moves.ts | return wordInLang("dms.rowPrice", "Give each item a price between $1 and $1,000."); | return "Give each item a price between $1 and $1,000.";
@@ -310,8 +310,8 @@ describe("Q4-56: the rest of selling reads in Spanish (DEC-314)", () => {
   it("DEC-314: the exact-spot note and the moving sale's details read in Spanish", async () => {
     await spanish();
     const note = wrap(<AddressNeedsExactSpot typedAddress="1 Main St" inexact={{ address: "1 Main St" }} locating={false} shareMyLocation={async () => {}} />);
-    expect(note.container.textContent).toContain(esDeclSell["dad.foundArea"]);
-    expect(note.container.textContent).toContain(esDeclSell["dad.atAddress"]);
+    expect(note.container.textContent).toContain(esDeclSell["dsl.exactSpot.head"]);
+    expect(note.container.textContent).toContain(esDeclSell["dsl.exactSpot.btn"]);
     expect(note.container.textContent).not.toMatch(/We found your area|I'm at this address/);
     cleanup();
     const sale = wrap(<MovingSaleDetails userId="u1" moveOutOn="2026-12-20" today="2026-12-07" />);

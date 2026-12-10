@@ -21,6 +21,7 @@ import { FallbackImg } from "./FallbackImg";
 import { ProblemPhotoPicker, uploadProblemPhotos } from "./DeclutterProblemPhotos";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { Textarea } from "@/components/ui/textarea";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -45,6 +46,8 @@ export function ProblemPhotos({ paths }: { paths: string[] }) {
   const { t } = useLanguage();
   const { open, viewer } = useInAppPhotoViewer(srcs, srcs.map((_, i) => t("dpr.photo", { n: i + 1 })));
   if (paths.length === 0) return null;
+  // DEC-247 (fix queue 12-03 Q4-95): failed photo links showed no photos and no word.
+  if (urls.isError) return <ErrorState variant="inline" title={t("dpr.photosErr")} body={declutterErrorMessage(urls.error)} onRetry={() => void urls.refetch()} />;
   return (
     <div className="flex flex-wrap gap-2" data-problem-photos="">
       {(urls.data ?? []).map((u, i) => u
@@ -68,7 +71,9 @@ const DECIDED_WORDS: Record<NonNullable<OrderProblem["decision"]>, Record<"buyer
   redeliver: { buyer: "dpr.dec.redeliver.buyer", seller: "dpr.dec.redeliver.seller" },
 };
 
-export function DeclutterProblemDecided({ orderId, side }: { orderId: string; side: "buyer" | "seller" }) {
+export function DeclutterProblemDecided({ orderId, side, errorShownBelow = false }: { orderId: string; side: "buyer" | "seller";
+  /** DEC-247 (Q4-95): the card's open body holds DeclutterProblemSides, which already says the read failed. */
+  errorShownBelow?: boolean }) {
   const { t } = useLanguage();
   const problem = useQuery({ queryKey: ["declutter", "problem", orderId], queryFn: () => fetchOrderProblem(orderId) });
   const p = problem.data;
@@ -82,6 +87,8 @@ export function DeclutterProblemDecided({ orderId, side }: { orderId: string; si
     queryFn: () => fetchMyRefundedCents([orderId]),
     enabled: side === "buyer" && p?.status === "decided" && refundDecision,
   });
+  // DEC-247 (Q4-95): a failed read hid the decision line with no word.
+  if (problem.isError && !errorShownBelow) return <ErrorState variant="inline" title={t("dpr.loadErr")} body={declutterErrorMessage(problem.error)} onRetry={() => void problem.refetch()} />;
   if (!words) return null;
   const back = refundDecision && side === "buyer" ? refunded.data?.get(orderId) ?? 0 : 0;
   const line = back > 0 ? t("dpr.dec.refundAmt.buyer", { amount: formatPrice(back) }) : t(words);
@@ -144,6 +151,9 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const p = problem.data;
+  // DEC-247 (Q4-95): a failed read hid "Take back my report" and "Add your side" with no word. This box is on every order
+  // card (DeclutterHandoverViews), so it says so once; DeclutterProblemDecided reads the same query and stays quiet.
+  if (problem.isError) return <ErrorState variant="inline" title={t("dpr.loadErr")} body={declutterErrorMessage(problem.error)} onRetry={() => void problem.refetch()} />;
   if (!p || p.status !== "open") return null;
   const mine = p.reporter_side === side;
   // NIGHT-BUYINGopenpr-8: this box said "You reported a problem: It's damaged." under the note's "Damaged, reported by

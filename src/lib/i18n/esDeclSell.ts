@@ -846,4 +846,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.haul.finishPaying": "Terminar de pagar",
   "dsl.free.firstPickup": "primera recogida {time}",
   "dsl.free.today": "hoy {time}",
+  // Fix queue 12-03 Q4-95 DEC-247.
+  "dpr.loadErr": "No pudimos cargar el reporte del problema.",
+  "dpr.photosErr": "No pudimos cargar las fotos.",
 };

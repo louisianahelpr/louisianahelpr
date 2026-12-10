@@ -705,4 +705,18 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dfc.seller.gone": "Ya no lo tengo",
   "dfc.seller.keep": "Mantener la recogida",
   "dfc.done": "Recogida cancelada.",
+  // Fix queue 12-03 Q4-95 (DEC-185, DEC-241, DEC-247, FTU-0810, DEC-173).
+  "dns.missedPaid": "¿No pudo ir? No tiene que responder. El {when} al comprador se le devuelve todo y usted recibe una falta. Para no perder la venta, escríbale al comprador primero.",
+  "dns.missedFree": "¿No pudo ir? No tiene que responder. El {when} esta recogida se cancela y usted recibe una falta. Para seguir adelante, escríbale primero.",
+  "dns.missedBtnPaid": "No fui, devuélvale el dinero ahora",
+  "dns.missedBtnFree": "No fui, cancélela ahora",
+  "dns.missedTitlePaid": "¿Devolverle el dinero al comprador ahora?",
+  "dns.missedTitleFree": "¿Cancelar esta recogida ahora?",
+  "dns.missedBodyPaid": "Al comprador se le devuelve todo ahora, y usted recibe una falta de Declutter.",
+  "dns.missedBodyFree": "La recogida se cancela ahora, y usted recibe una falta de Declutter.",
+  "dns.missedConfirmPaid": "Devolverle el dinero",
+  "dns.missedConfirmFree": "Cancelar la recogida",
+  "dns.missedKeep": "Ahora no",
+  "dns.loadErr": "No pudimos cargar cómo va esta recogida.",
+  "dns.sellerOut": "Este vendedor no puede vender por ahora. Si la recogida no se hace, le devolvemos su dinero y usted no recibe ninguna falta.",
 };

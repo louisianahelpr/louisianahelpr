@@ -20451,6 +20451,7 @@ export type Database = {
       declutter_search_stem: { Args: { p_word: string }; Returns: string }
       declutter_seller_cancel_delivery: { Args: { p_order_id: string }; Returns: Json }
       declutter_seller_cancel_sale: { Args: { p_item_id: string }; Returns: number }
+      declutter_seller_missed_it: { Args: { p_order_id: string }; Returns: Json }
       declutter_seller_delivered: {
         Args: {
           p_lat?: number

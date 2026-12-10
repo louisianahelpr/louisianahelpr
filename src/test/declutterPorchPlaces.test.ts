@@ -13,7 +13,7 @@
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   IF NOT public.declutter_order_is_porch_day(o.id, extract(dow FROM p_day)::smallint) THEN |   IF NOT public.declutter_is_porch_day(o.seller_id, extract(dow FROM p_day)::smallint) THEN
  * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF v_place.id IS NOT NULL THEN\n    INSERT INTO public.declutter_order_porch_places (order_id, seller_id, place_id, label, address, area, lat, lng, weekdays)\n    VALUES (v_order, p_seller_id, v_place.id, v_place.label, v_place.address, v_place.area, v_place.lat, v_place.lng, v_place.weekdays);\n  END IF;\n\n  IF p_handover = 'meetup' THEN | \n  IF p_handover = 'meetup' THEN
  * @mutate supabase/migrations/20261030164712_declutter_porch_places.sql |     v_area := v_pp.area; |     v_area := v_area;
- * @mutate supabase/migrations/20261103050349_declutter_orders_talk_admin_not_found_is_404.sql |   v_open := v_side = 'seller' OR o.status IN ('paid', 'handed_over'); |   v_open := true;
+ * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql |   v_open := v_side = 'seller' OR o.status = 'paid'; |   v_open := true;
  * @mutate supabase/migrations/20261030164712_declutter_porch_places.sql | REVOKE ALL ON FUNCTION public.declutter_order_pickup_points(uuid) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.declutter_order_pickup_points(uuid) FROM PUBLIC, anon;
  * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |     FROM public.declutter_order_pickup_points(o.id) pt;\n  IF v_m IS NULL OR v_m > 200 THEN\n    RAISE EXCEPTION 'not_at_pickup' USING ERRCODE = '22023', HINT = 'Take the photo at the seller''s pickup address.'; |     FROM (SELECT p.pickup_lat AS lat, p.pickup_lng AS lng FROM public.declutter_cart_items c JOIN public.declutter_item_private p ON p.item_id = c.item_id WHERE c.order_id = o.id) pt;\n  IF v_m IS NULL OR v_m > 200 THEN\n    RAISE EXCEPTION 'not_at_pickup' USING ERRCODE = '22023', HINT = 'Take the photo at the seller''s pickup address.';
  * @mutate supabase/migrations/20261209061600_export_my_data_shop_side.sql | ELSE to_jsonb(t) - 'address' - 'lat' - 'lng' - 'seller_id' - 'label' END) | ELSE to_jsonb(t) END)
@@ -83,7 +83,8 @@ describe("porch places: every pickup reader reads the order's place", () => {
 
   it("the buyer gets the chosen address only after paying; Helpr delivery picks up at the place", () => {
     expect(body("declutter_item_address")).toMatch(/IF v_access = 'paid_buyer' THEN SELECT pp\.\* INTO v_pp/);
-    expect(body("declutter_order_place")).toMatch(/v_open := v_side = 'seller' OR o\.status IN \('paid', 'handed_over'\)/);
+    // Q4-95 DEC-169: the buyer's exact address ends at the handover (it read status IN ('paid', 'handed_over')).
+    expect(body("declutter_order_place")).toMatch(/v_open := v_side = 'seller' OR o\.status = 'paid';/);
     expect(body("declutter_seller_porch_places")).not.toMatch(/pl\.address|pl\.lat|pl\.lng/);
     expect(body("declutter_delivery_compute")).toMatch(/v_addr := v_place\.address; v_lat := v_place\.lat; v_lng := v_place\.lng;/);
     expect(body("declutter_delivery_open_task")).toMatch(/v_addr := v_pp\.address; v_lat := v_pp\.lat; v_lng := v_pp\.lng; v_area := v_pp\.area;/);

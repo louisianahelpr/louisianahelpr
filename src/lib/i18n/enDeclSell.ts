@@ -875,6 +875,9 @@ export const enDeclSell = {
   "dsl.haul.finishPaying": "Finish paying",
   "dsl.free.firstPickup": "first pickup {time}",
   "dsl.free.today": "today {time}",
+  // Fix queue 12-03 Q4-95 DEC-247: a failed read says so, with Try again.
+  "dpr.loadErr": "We couldn't load the problem report.",
+  "dpr.photosErr": "We couldn't load the photos.",
 } as const;
 
 addEnglish(enDeclSell);

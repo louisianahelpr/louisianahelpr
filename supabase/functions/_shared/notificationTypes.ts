@@ -56,7 +56,7 @@ export const NOTIFICATION_TYPE_MAP: Record<string, { prefCol: string; category: 
   job_match:         { prefCol: 'email_job_matches',      category: 'job_matches' },
   expired:           { prefCol: 'email_job_updates',      category: 'job_updates' },
   // FTU-0488 (audit 12-03): info and success carry support replies, application results and "Payout account verified",
-  // not the Helpr's work, so they follow "Account and safety alerts" (20261209200000 moves the push side the same way).
+  // not the Helpr's work, so they follow "Account and safety alerts" (20261210150000 moves the push side the same way).
   info:              { prefCol: 'email_system_alerts',    category: 'system' },
   success:           { prefCol: 'email_system_alerts',    category: 'system' },
   warning:           { prefCol: 'email_system_alerts',    category: 'system' },

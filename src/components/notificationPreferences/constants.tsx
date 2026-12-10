@@ -153,7 +153,7 @@ const NO_EMAIL = "In the app only, no email for this";
 // off thinking it is the seller's. No buyer-only category exists; splitting one out would be a new preference column
 // (SQL), not done here.
 export const declutterRows: Row[] = [
-  // DEC-470 (20261209200000): a held, needs-a-change or came-down listing is emailed too, so Email is real.
+  // DEC-470 (20261210150000): a held, needs-a-change or came-down listing is emailed too, so Email is real.
   { key: "declutter_listings", emailKey: "email_declutter_listings", label: "Listings", description: "When your listing goes live, renews, comes down or needs a check. Also price tips, haul-away and \"still available?\" checks on your free items. Emails only come when a listing needs a check or comes down.", icon: <Tag className="w-3.5 h-3.5" /> },
   { key: "declutter_offers", emailKey: "email_declutter_offers", label: "Offers", description: "Offers and counteroffers, asks for your free items, and changes to items you offered on.", icon: <HandCoins className="w-3.5 h-3.5" /> },
   // FTU-0561 (20261206145639): questions and answers are emailed now (naming the item, never the words), so Email is real.

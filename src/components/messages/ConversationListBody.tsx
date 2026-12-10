@@ -237,8 +237,8 @@ export function ConversationListBody({
               style={{ color: "hsl(var(--olivewood) / 0.7)" }}
             >
               {agedOutCount === 1
-                ? `1 finished conversation is older than ${THREAD_AGE_OUT_DAYS} days and is tucked away. It's still here — search for the person or the job to open it.`
-                : `${agedOutCount} finished conversations are older than ${THREAD_AGE_OUT_DAYS} days and are tucked away. They're still here — search for the person or the job to open one.`}
+                ? t("msg.agedOut1", { days: THREAD_AGE_OUT_DAYS })
+                : t("msg.agedOutN", { n: agedOutCount, days: THREAD_AGE_OUT_DAYS })}
             </p>
           )}
           {/* ── THE HIDDEN-UNREAD BANNER ────────────────────────────────────
@@ -486,7 +486,7 @@ export function ConversationListBody({
                     onClick={() => setShowAllConvos(true)}
                     className="text-ds-13 font-medium text-[hsl(var(--bark))]"
                   >
-                    Show all {items.length} conversations
+                    {t("msg.showAllN", { n: items.length })}
                   </Button>
                 </div>
               )}

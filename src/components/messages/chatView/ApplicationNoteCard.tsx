@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
 import type { Conversation } from "../types";
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enMessages";
 
 /**
@@ -114,11 +114,11 @@ export function ApplicationNoteCard({
     >
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-ds-11 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
-          Their application
+          {t("msg.dc.theirApplication")}
         </h2>
         {!Number.isNaN(applied.getTime()) && (
           <span className="text-ds-11 shrink-0" style={{ color: "hsl(var(--olivewood) / 0.75)" }}>
-            Applied {applied.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+            {t("msg.appliedOn", { date: applied.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" }) })}
           </span>
         )}
       </div>

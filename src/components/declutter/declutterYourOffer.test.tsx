@@ -222,7 +222,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     const firstTime = within(times).getAllByRole("button")[0];
     fireEvent.click(firstTime);
     const note = document.querySelector("[data-sheet-note]")!;
-    expect(note.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\.$/);
+    expect(note.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
     expect(state.claimed).toBe(0);
     const send = screen.getByRole("button", { name: /^Ask for it · / });
     expect(send.textContent).toContain(note.querySelector("strong")!.textContent!);
@@ -255,7 +255,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(within(times).getAllByRole("button")[0]);
-    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\.$/);
+    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
     fireEvent.click(screen.getByRole("button", { name: /^Ask for it · / }));
     await waitFor(() => expect(state.claimed).toBe(1));
   });
@@ -268,7 +268,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(within(times).getAllByRole("button")[0]);
-    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\.$/);
+    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
   });
 
   // B106 (item page shots 11-01): the note under Ask for it had a tall gap between its two lines (noteH 60 for two
@@ -588,5 +588,31 @@ describe("r2 #16: offer tiles, and the phone bar while the offer box is open", (
     fireEvent.click(screen.getByRole("button", { name: "Make offer" }));
     await screen.findByRole("button", { name: "Send offer" });
     expect(document.querySelector('[data-declutter-buybar][data-sticky-action-bar="inline"]')).not.toBeNull();
+  });
+});
+
+// V-216 (fix queue 12-03, packet Q4-17): the audit's signed-in phone shot showed Make offer / Buy now only under
+// "Similar near you", while the guest shot had it on the first screen. The signed-in bar is the same StickyActionBar as
+// the guest's (DeclutterGuest): on a phone it is fixed on the bottom edge, portaled to <body>, from the first render,
+// with no press first. (A full-page capture stretches the viewport, so a fixed bar lands at the image's foot.)
+// @mutate src/components/ui/StickyActionBar.tsx |   if (!phone) { |   if (true) {
+// @mutate src/components/ui/StickyActionBar.tsx | className="fixed inset-x-0 bottom-0 z-40 border-t | className="border-t
+describe("V-216: a signed-in buyer's Make offer / Buy now sit on the phone's bottom edge from the start", () => {
+  const realMatch = window.matchMedia;
+  afterEach(() => { window.matchMedia = realMatch; });
+
+  it("V-216: the bar is fixed on the bottom edge, outside the page, before anything is pressed", async () => {
+    window.matchMedia = ((q: string) => ({ matches: q === "(max-width: 639px)", media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    const r = show(<OfferPanel item={ITEM} userId="u1" />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Buy now" })).toBeEnabled());
+    const bar = document.querySelector("[data-declutter-buybar]") as HTMLElement;
+    expect(bar).not.toBeNull();
+    expect(bar.getAttribute("data-sticky-action-bar")).toBe("fixed");
+    expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["fixed", "inset-x-0", "bottom-0"]));
+    // Portaled to <body>: not in the page's own flow, so it never waits at the end of a long page.
+    expect(r.container.contains(bar)).toBe(false);
+    expect(bar.parentElement).toBe(document.body);
+    expect(within(bar).getByRole("button", { name: "Make offer" })).toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: "Buy now" })).toBeInTheDocument();
   });
 });

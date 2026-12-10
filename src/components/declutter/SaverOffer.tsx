@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { fetchSaverOfferState, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchManageState, fetchSaverOfferState, type DeclutterItem } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -31,6 +31,23 @@ import { t } from "@/lib/i18n/language";
 export function saverOfferPriceLine(priceCents: number, pct: number): string {
   const offer = saverOfferCents(priceCents, pct);
   return `${t("dt5.so.theySee", { price: buyerPriceLabel(offer), was: buyerPriceLabel(priceCents) })} ${t("dt5.so.youGet", { amount: formatPrice(offer) })}`;
+}
+
+/**
+ * DEC-079: the seller's own lowest price for a listing, read only while a sheet is open (same key as the Manage sheet,
+ * so an open Manage sheet already has it). On prod most listings store lowest = price (drops off), and the server
+ * refuses any offer under it (below_your_lowest), so the sheets pass it to saverOfferAllowed and say why when no
+ * discount fits. Null while loading, before the read is deployed, or with no row: the server still decides.
+ */
+function useSaverFloor(itemId: string): number | null {
+  const q = useQuery({ queryKey: ["declutter", "manage", itemId], queryFn: () => fetchManageState(itemId) });
+  const d = q.data;
+  return d && typeof d === "object" ? d.floor_price_cents : null;
+}
+
+/** DEC-079: the line that replaces the percent chips when the lowest price leaves room for none of them. */
+function NoRoomLine({ floor }: { floor: number }) {
+  return <span className="block text-ds-13 text-muted-foreground" data-saver-offer-no-room="">{t("dt5.so.noRoom", { floor: formatPrice(floor) })}</span>;
 }
 
 export function useSaverOfferData(userId: string, items: DeclutterItem[] | undefined) {
@@ -106,8 +123,10 @@ export function AutoLikerOfferRow({ item, pct }: { item: DeclutterItem; pct: num
 function AutoLikerOfferSheet({ item, current, onClose }: { item: DeclutterItem; current: number | null; onClose: () => void }) {
   const qc = useQueryClient();
   const price = item.current_price_cents;
-  const first = current ?? SAVER_OFFER_PERCENTS.find((p) => saverOfferAllowed(price, p, null)) ?? SAVER_OFFER_PERCENTS[0];
-  const [pct, setPct] = useState<number>(first);
+  const floor = useSaverFloor(item.id);
+  const allowed = SAVER_OFFER_PERCENTS.filter((p) => saverOfferAllowed(price, p, floor));
+  const [picked, setPct] = useState<number | null>(current);
+  const pct = picked ?? allowed[0] ?? SAVER_OFFER_PERCENTS[0];
   const save = useMutation({
     mutationFn: (to: number | null) => setAutoLikerOffer(item.id, to),
     onSuccess: (r) => {
@@ -125,16 +144,17 @@ function AutoLikerOfferSheet({ item, current, onClose }: { item: DeclutterItem; 
       title={t("dt5.ao.title", { title: item.title })}
       confirmLabel={t("dt5.ao.confirm")}
       pending={save.isPending}
-      confirmDisabled={!saverOfferAllowed(price, pct, null)}
+      confirmDisabled={!saverOfferAllowed(price, pct, floor)}
       onConfirm={() => save.mutate(pct)}
       onClose={onClose}
       testId="declutter-auto-liker-offer"
     >
       <span className="block space-y-3">
         <span className="block">{t("dt5.ao.body")}</span>
+        {allowed.length === 0 && floor !== null ? <NoRoomLine floor={floor} /> : (<>
         <span role="group" aria-label={t("dt5.ao.turnOn")} className="flex flex-wrap gap-2">
           {SAVER_OFFER_PERCENTS.map((p) => (
-            <ToggleChip key={p} pressed={pct === p} disabled={!saverOfferAllowed(price, p, null)} onClick={() => setPct(p)} data-auto-liker-offer-pct={p}>
+            <ToggleChip key={p} pressed={pct === p} disabled={!saverOfferAllowed(price, p, floor)} onClick={() => setPct(p)} data-auto-liker-offer-pct={p}>
               {t("dt5.so.pctOff", { pct: p })}
             </ToggleChip>
           ))}
@@ -142,6 +162,7 @@ function AutoLikerOfferSheet({ item, current, onClose }: { item: DeclutterItem; 
         <span className="block font-semibold tabular-nums text-foreground" data-auto-liker-offer-price="">
           {saverOfferPriceLine(price, pct)}
         </span>
+        </>)}
         {current !== null && (
           <Button type="button" variant="ghost" size="sm" className="-ml-3" disabled={save.isPending} onClick={() => save.mutate(null)} data-auto-liker-offer-off="">
             {t("dt5.ao.turnOff")}
@@ -155,8 +176,10 @@ function AutoLikerOfferSheet({ item, current, onClose }: { item: DeclutterItem; 
 function SaverOfferSheet({ item, onClose }: { item: DeclutterItem; onClose: () => void }) {
   const qc = useQueryClient();
   const price = item.current_price_cents;
-  const first = SAVER_OFFER_PERCENTS.find((p) => saverOfferAllowed(price, p, null)) ?? SAVER_OFFER_PERCENTS[0];
-  const [pct, setPct] = useState<number>(first);
+  const floor = useSaverFloor(item.id);
+  const allowed = SAVER_OFFER_PERCENTS.filter((p) => saverOfferAllowed(price, p, floor));
+  const [picked, setPct] = useState<number | null>(null);
+  const pct = picked ?? allowed[0] ?? SAVER_OFFER_PERCENTS[0];
   const send = useMutation({
     mutationFn: () => sendSaverOffer(item.id, pct),
     onSuccess: (r) => {
@@ -175,16 +198,17 @@ function SaverOfferSheet({ item, onClose }: { item: DeclutterItem; onClose: () =
       title={t("dt5.so.title", { title: item.title })}
       confirmLabel={t("dt5.so.confirm")}
       pending={send.isPending}
-      confirmDisabled={!saverOfferAllowed(price, pct, null)}
+      confirmDisabled={!saverOfferAllowed(price, pct, floor)}
       onConfirm={() => send.mutate()}
       onClose={onClose}
       testId="declutter-saver-offer"
     >
       <span className="block space-y-3">
         <span className="block">{t("dt5.so.body")}</span>
+        {allowed.length === 0 && floor !== null ? <NoRoomLine floor={floor} /> : (<>
         <span role="group" aria-label={t("dt5.so.send")} className="flex flex-wrap gap-2">
           {SAVER_OFFER_PERCENTS.map((p) => (
-            <ToggleChip key={p} pressed={pct === p} disabled={!saverOfferAllowed(price, p, null)} onClick={() => setPct(p)} data-saver-offer-pct={p}>
+            <ToggleChip key={p} pressed={pct === p} disabled={!saverOfferAllowed(price, p, floor)} onClick={() => setPct(p)} data-saver-offer-pct={p}>
               {t("dt5.so.pctOff", { pct: p })}
             </ToggleChip>
           ))}
@@ -192,6 +216,7 @@ function SaverOfferSheet({ item, onClose }: { item: DeclutterItem; onClose: () =
         <span className="block font-semibold tabular-nums text-foreground" data-saver-offer-price="">
           {saverOfferPriceLine(price, pct)}
         </span>
+        </>)}
       </span>
     </ConfirmSheet>
   );

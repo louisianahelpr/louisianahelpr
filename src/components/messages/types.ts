@@ -118,6 +118,9 @@ export type Conversation = {
   /** True when the current user posted the job — drives poster-specific
       quick reply set in the chat composer. */
   viewerIsPoster?: boolean;
+  /** FTU-0463: the other person in the thread is the job's hired Helpr (`jobs.helper_id`). The poster's door and
+      address quick replies show only to them, never to an applicant. */
+  otherIsHiredHelper?: boolean;
   /** True when the current user is the job's assigned (`helper_id`) or
       offered (`offered_to_helper_id`) helper. Mirrors case 2 of the
       `can_message_in_job` RLS check, so the client's poster-first lock

@@ -11,12 +11,19 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useFeature } from "@/hooks/useFeature";
 import { useAgeGate } from "@/hooks/useAgeGate";
-import { JOB_STATUS_LABELS, type JobStatus } from "@/lib/statusLabels";
 import { fetchSetupHelpr, isBookedSetupJob, setupKindsFor } from "@/lib/declutter/setupHelpr";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { t, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclDeliver";
+
+/** DEC-538: a booked job is already paid for, so "Open" read like nothing happened; each status says where it stands. */
+const BOOKED_WORDS: Record<string, MsgKey> = {
+  open: "ddw.add.st.waiting", accepted: "ddw.add.st.booked", in_progress: "ddw.add.st.working", completed: "ddw.add.st.done",
+  pending_approval: "ddw.add.st.check", revision_requested: "ddw.add.st.redo", disputed: "ddw.add.st.problem",
+  cancelled: "ddw.add.st.cancelled",
+};
 
 const btn = "inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-sm font-semibold";
 
@@ -50,13 +57,13 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
   if (booked.length === 0 && (bookedOnly || kinds.length === 0)) return null;
   return (
     <section className="space-y-2 rounded-xl border border-border p-3" aria-label={t("ddw.add.aria")}>
-      {!bookedOnly && <p className="text-sm font-semibold">{kinds.includes("move") ? t("ddw.add.move") : t("ddw.add.hand")}</p>}
+      {!bookedOnly && <h3 className="text-sm font-semibold">{kinds.includes("move") ? t("ddw.add.move") : t("ddw.add.hand")}</h3>}
       {booked.length > 0 && (
         <ul className="space-y-1 text-sm">
           {booked.map((j) => (
             <li key={j.job_id}>
               <Link to={`/jobs/${j.job_id}`} className="font-medium underline underline-offset-2">{j.title}</Link>
-              {" · "}{JOB_STATUS_LABELS[j.status as JobStatus] ?? t("ddw.add.posted")}
+              {" · "}{BOOKED_WORDS[j.status] ? t(BOOKED_WORDS[j.status]) : t("ddw.add.posted")}
             </li>
           ))}
         </ul>
@@ -68,8 +75,8 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
         <>
         <p className="text-sm text-muted-foreground">
           {kinds.includes("move")
-            ? t("ddw.add.moveBody")
-            : t("ddw.add.handBody")}
+            ? t("ddw.add.moveBody2")
+            : t("ddw.add.handBody2")}
         </p>
         <div className="flex flex-wrap gap-2">
           {kinds.map((k) => (

@@ -252,6 +252,29 @@ export const enSellForm = {
   "sf.taxWhy": "Why we ask",
   // Q3-31 review (FTU-1228): the address is already saved, so no address box is on screen to call "this address".
   "sf.fs.porchMeansSaved": "Porch pickup: you leave it outside your pickup address and the buyer picks it up. Only the buyer who pays gets the address.",
+  "sf.sizeGuess": ", our guess",
+  // Fix queue 1203 Q4-56 (DEC-314 / FTU-1233): the photo tiles and the progress card in both languages.
+  "sf.ph.cover": "Cover",
+  "sf.ph.group": "Photos",
+  "sf.ph.photo": "Photo {n}",
+  "sf.ph.remove": "Remove photo {n}",
+  "sf.ph.notUp": "Didn't upload",
+  "sf.ph.makeCover": "Make cover",
+  "sf.ph.makeCoverAria": "Make photo {n} the cover",
+  "sf.pg.waiting": "Waiting",
+  "sf.pg.photos": "Uploading photos",
+  "sf.pg.checking": "Checking",
+  "sf.pg.live": "Live",
+  "sf.pg.added": "Photos added",
+  "sf.pg.adding": "Adding photos ({n} of {total})",
+  "sf.pg.sortingFound": "Sorting into items ({n} found so far)",
+  "sf.pg.sorting": "Sorting into items",
+  "sf.pg.writing": "Writing each listing",
+  "sf.pg.reading": "Reading your photos",
+  "sf.pg.readingNow": "Reading your photos…",
+  // V-236 (fix queue 12-03, Q3-38): Set up selling shows the price drops as a switch, in normal text, not in the fine print.
+  "sf.fs.setupDropsOn": "Lowers {pct}% each evening, never below half your asking price. Turn it off to keep your price.",
+  "sf.fs.setupDefaultsRest": "We set the rest for you: porch pickup, offers on, trades off, and it never turns free on its own.",
 } as const;
 
 addEnglish(enSellForm);

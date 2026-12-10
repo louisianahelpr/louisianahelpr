@@ -14,6 +14,10 @@
  *     20261207234000) says the 24 hours too, in English and Spanish. Backend proof:
  *     src/test/pglite/q338PaidNotice24Hours.pglite.mjs (3x replay, RED with NEW_MIGRATION=skip).
  *   V-239: the times picker shows the hours before a day is picked; the first day picked takes them.
+ *   V-236: Set up selling shows the price drops a first-timer gets as a switch in normal text (on, as SELLER_DEFAULTS),
+ *     and what the switch says is what is saved; the fine print no longer carries the drops.
+ *   FTU-1734: payout_payee_wait_seen's reminder (English fixed by DEC-290, 20261203231748: "You › Money") had no Spanish
+ *     shapes, so a Spanish member got it in English. Every title and message it can write now reads in Spanish.
  *
  * Stripe is LIVE on prod: the edge part runs the REAL stripe-webhook source through the edge harness with Stripe and
  * Supabase doubled, so nothing reaches either.
@@ -29,6 +33,9 @@
  * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
  * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
+ * @mutate src/components/declutter/SellerSetup.tsx | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops }); | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc });
+ * @mutate src/lib/declutter/sellerSetupSave.ts | drops: drops ?? SELLER_DEFAULTS.drops, | drops: SELLER_DEFAULTS.drops,
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ["Your payout account needs help", "Su cuenta de pagos necesita ayuda"],\n |
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -56,6 +63,7 @@ const state = vi.hoisted(() => ({
   row: null as unknown,
   windows: [] as unknown[],
 }));
+const saveDefaults = vi.hoisted(() => vi.fn(async (_u: string, _d: unknown) => undefined));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
@@ -63,10 +71,12 @@ vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false }) }
 vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title: string; children: React.ReactNode }) => (<main><h1>{title}</h1>{children}</main>) }));
 vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => null }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => state.places }));
-vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<object>()), fetchSellerDefaults: async () => state.row }));
-vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), fetchMyPickupWindows: async () => state.windows }));
+vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<object>()), fetchSellerDefaults: async () => state.row, saveSellerDefaults: saveDefaults }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), fetchMyPickupWindows: async () => state.windows, setPickupWindows: async () => undefined }));
 
 import { SellerSetupGate } from "@/components/declutter/SellerSetup";
+import { enSellForm } from "@/lib/i18n/enSellForm";
+import { esSellForm } from "@/lib/i18n/esSellForm";
 import { PickupTimesEditor } from "@/components/declutter/DeclutterPickupTimes";
 
 const BUYER = "0000003e-0000-4000-8000-000000000001";
@@ -237,5 +247,81 @@ describe("Q3-38 Set up selling's times", () => {
     // Removing the last day keeps its hours for the next pick.
     fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
     expect((document.getElementById("pw-first-from") as HTMLSelectElement).value).toBe("17:00");
+  });
+});
+
+describe("Q3-38 Set up selling's price drops", () => {
+  beforeEach(() => {
+    saveDefaults.mockClear();
+    // A saved place, no times and no settings yet: the screen asks the times and saves the settings with them.
+    Object.assign(state, { places: [{ id: "p1", label: "Home", address: "1 Main St", area: "Baton Rouge", lat: 30.45, lng: -91.18, position: 0, weekdays: [] }], row: null, windows: [] });
+  });
+  afterEach(cleanup);
+
+  const open = async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><MemoryRouter><SellerSetupGate><p>form</p></SellerSetupGate></MemoryRouter></QueryClientProvider>);
+    await screen.findByRole("heading", { name: "Set up selling" });
+  };
+
+  it("V-236: the drops are a visible switch in normal text, on, and the fine print no longer carries them", async () => {
+    await open();
+    const row = document.querySelector("[data-setup-drops]");
+    expect(row?.getAttribute("data-setup-drops")).toBe("on");
+    const sw = screen.getByRole("switch", { name: /Lower the price over time/ });
+    expect(sw.getAttribute("aria-checked")).toBe("true");
+    const line = row?.querySelector("[data-setup-drops-line]");
+    expect(line?.textContent).toBe("Lowers 5% each evening, never below half your asking price. Turn it off to keep your price.");
+    // Normal text, not the 13px grey fine print.
+    expect(line?.className).toContain("text-foreground");
+    expect(line?.className).not.toContain("text-muted-foreground");
+    expect(line?.className).not.toContain("text-ds-13");
+    const fine = document.querySelector("[data-setup-defaults]")?.textContent ?? "";
+    expect(fine).toContain("porch pickup, offers on, trades off");
+    expect(fine).not.toMatch(/5%|lowers|half/);
+    fireEvent.click(sw);
+    expect(document.querySelector("[data-setup-drops]")?.getAttribute("data-setup-drops")).toBe("off");
+    expect(document.querySelector("[data-setup-drops-line]")?.textContent).toBe("It stays at your price until you change it.");
+    expect(esSellForm["sf.fs.setupDropsOn"]).toMatch(/^Baja \{pct\}% cada tarde, nunca menos de la mitad/);
+    expect(enSellForm["sf.fs.setupDefaultsRest"]).not.toMatch(/—/);
+  });
+
+  it("V-236: what the switch says is what is saved (off saves drops off; left on saves them on)", async () => {
+    await open();
+    fireEvent.click(screen.getByRole("switch", { name: /Lower the price over time/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
+    expect(saveDefaults.mock.calls[0][1]).toMatchObject({ drops: false, dropPct: 5, floorPct: 50, acceptsTrades: false });
+    cleanup();
+    saveDefaults.mockClear();
+    await open();
+    fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
+    expect(saveDefaults.mock.calls[0][1]).toMatchObject({ drops: true });
+  });
+});
+
+describe("Q3-38 payout reminder in Spanish", () => {
+  it("FTU-1734: every title and message payout_payee_wait_seen writes says You › Money (no Earnings tab) and reads in Spanish", () => {
+    const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
+    const body = blankSqlComments(defs.get("payout_payee_wait_seen")?.stmt ?? "");
+    expect(body).toContain("declutter_notify");
+    expect(body).not.toMatch(/Earnings tab/);
+    const texts = [...body.matchAll(/format\('((?:[^']|'')*)',\s*v_amount\)/g)].map((m) => m[1]);
+    const titles = [...body.matchAll(/(?:THEN|ELSE) '((?:[^']|'')*)'/g)].map((m) => m[1]).filter((x) => !x.startsWith("/"));
+    expect(texts.length).toBeGreaterThan(7);
+    expect(titles.length).toBeGreaterThan(4);
+    const missing: string[] = [];
+    for (const raw of [...texts, ...titles]) {
+      const en = raw.replace(/''/g, "'").replace(/%s/g, "40.00");
+      const es = noticeInSpanish(en);
+      if (es === en) missing.push(en);
+      if (en.includes("You › Money")) expect(es).toContain("Perfil › Dinero");
+    }
+    expect(missing).toEqual([]);
+    expect(noticeInSpanish("$40.00 from your sale is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour."))
+      .toBe("Le esperan $40.00 de su venta. Agregue su banco con Stripe en Perfil › Dinero (unos 5 minutos) y se los enviamos en más o menos una hora.");
   });
 });

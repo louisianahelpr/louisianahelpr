@@ -126,7 +126,7 @@ beforeEach(() => {
   strikes.fetchMyShopStrikes.mockResolvedValue([]);
 });
 
-const ready = () => screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
+const ready = () => screen.findByRole("button", { name: "Save shop details" }, { timeout: 8000 });
 
 describe("SHO-044: the storefront box", () => {
   it("SHO-044 promises no map pin, and says what the shop page shows", async () => {
@@ -203,7 +203,7 @@ describe("SHO-041: Shops strikes and a hidden shop", () => {
     expect((screen.getByRole("button", { name: "Close my shop" }) as HTMLButtonElement).disabled).toBe(true);
     // Name, About, town and hours still save (the server lets them).
     fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and pies." } });
-    await waitFor(() => expect((screen.getByRole("button", { name: "Save my shop" }) as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() => expect((screen.getByRole("button", { name: "Save shop details" }) as HTMLButtonElement).disabled).toBe(false));
   });
 
   it("SHO-041 a hidden shop's link boxes are off and say why, and Save never sends them", async () => {
@@ -225,7 +225,7 @@ describe("SHO-041: Shops strikes and a hidden shop", () => {
     api.fetchShop.mockResolvedValue(page({ hidden: true, hidden_reason: "Selling alcohol." }));
     await act(async () => { await qc.invalidateQueries({ queryKey: ["shops", "page"] }); });
     await screen.findByTestId("shop-social-locked");
-    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
     expect(await screen.findByText("Shop page")).toBeTruthy();
     expect(api.saveMyShopAll).toHaveBeenCalledTimes(1);
     expect(api.setMyShopLinks).not.toHaveBeenCalled();
@@ -359,9 +359,9 @@ describe("SHO-048: one save call, and no save of nothing", () => {
     const save = await ready();
     expect((save as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and pies." } });
-    expect((screen.getByRole("button", { name: "Save my shop" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "Save shop details" }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches." } });
-    expect((screen.getByRole("button", { name: "Save my shop" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Save shop details" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("SHO-048 the shop, its hours and the custom-orders switch go in ONE call", async () => {
@@ -371,7 +371,7 @@ describe("SHO-048: one save call, and no save of nothing", () => {
     // V-464 (Q3-26): with no storefront the days fold to one line; Change shows the day rows.
     fireEvent.click(screen.getByRole("button", { name: "Change days and hours" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Monday" }));
-    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
     expect(await screen.findByText("Shop page")).toBeTruthy();
     expect(api.saveMyShopAll).toHaveBeenCalledTimes(1);
     const [fields, hours, custom] = api.saveMyShopAll.mock.calls[0] as unknown as [Record<string, unknown>, unknown[], string | null];

@@ -58,15 +58,19 @@ export function BulkPick({ item, selecting, picked, onToggle, children }: { item
 }
 
 /** Your listings' heading, with Select / Done once two or more listings can be ticked. */
-export function BulkHeading({ title, items, bulk }: { title: string; items: DeclutterItem[]; bulk: ReturnType<typeof useBulkSelect> }) {
+/** FTU-1768: `action` sits at the heading's right (Selling's "+ Sell an item" pill, the empty state's own). */
+export function BulkHeading({ title, items, bulk, action }: { title: string; items: DeclutterItem[]; bulk: ReturnType<typeof useBulkSelect>; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <SectionHeading title={title} />
-      {items.filter(bulkPickable).length > 1 && (
-        <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={bulk.selecting ? bulk.stop : bulk.start} data-bulk-toggle="">
-          {bulk.selecting ? t("dt5.bulk.done") : t("dt5.bulk.select")}
-        </Button>
-      )}
+      <div className="flex items-center gap-2">
+        {items.filter(bulkPickable).length > 1 && (
+          <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={bulk.selecting ? bulk.stop : bulk.start} data-bulk-toggle="">
+            {bulk.selecting ? t("dt5.bulk.done") : t("dt5.bulk.select")}
+          </Button>
+        )}
+        {!bulk.selecting && action}
+      </div>
     </div>
   );
 }

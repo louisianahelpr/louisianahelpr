@@ -91,6 +91,7 @@ import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { useOrderControlScroll } from "./orderControlScroll";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclBuy";
 const AddHelprPanel = lazy(() => import("./DeclutterAddHelpr").then((m) => ({ default: m.AddHelprPanel }))); // Add a Helpr: the buyer's card only (Q178).
 
 /** Deep audit 11-22 #46: the sale cards, one column on a phone and two from lg (each card a reading width, F407). */
@@ -300,7 +301,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             {payout.status === "failed" && (payout.attempts ?? 0) < PAYOUT_TRIES && <FailedPayoutLink />}</p>}
           {refundRequests && items > 0 && (
             <Suspense fallback={null}>
-              <DeclutterRefundPanel orderId={order.orderId} who={who} problemForm={problem ? null : <ProblemForm orderId={order.orderId} side={order.side} stage="handover" triggerLabel={t("dho.askLook")} />} />
+              <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} />
             </Suspense>
           )}
           {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />}

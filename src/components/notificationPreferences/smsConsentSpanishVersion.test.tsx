@@ -52,7 +52,7 @@ async function optIn() {
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  const phone = await screen.findByPlaceholderText("(225) 555-0123");
+  const phone = await screen.findByLabelText(/^(Mobile number|Número de celular)$/); // V-360: the box no longer holds a sample number
   fireEvent.change(phone, { target: { value: "3375550123" } });
   fireEvent.click(screen.getByRole("checkbox"));
   const turnOn = screen.getAllByRole("button").find((b) => !(b as HTMLButtonElement).disabled && /w-full/.test(b.className));

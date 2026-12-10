@@ -3,7 +3,6 @@ import { AddPhotoTile } from "@/components/ui/AddPhotoTile";
 import { storageExtFor } from "@/lib/storageExt";
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { confirmConsequential } from "@/lib/toastPolicy";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Dialog,
@@ -33,7 +32,7 @@ import { quickTagsFor, safeImageSrc, type ReviewFormProps } from "./types";
 import { insertReviewWithTags } from "@/lib/reviewTags";
 import { userFacingError } from "@/lib/userFacingError";
 import { recordReviewInActivityCache } from "@/lib/reviewActivityCache";
-import { reviewIsLiveNow } from "./reviewLiveNow";
+import { sayReviewSent } from "./reviewLiveNow";
 import { offerTipAfterReview } from "./afterReview";
 import { firstNameOr } from "@/lib/firstNameOr";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -258,13 +257,8 @@ export const ReviewForm = ({ open, onClose, jobId, revieweeId, revieweeName, can
       // reviewer who checked the profile and saw nothing believe the review
       // had failed — and this is the one screen that can explain the wait.
       // A2-C34: when the other side had already reviewed, the trigger made BOTH live at once; say so, not "held".
-      if (await reviewIsLiveNow(inserted[0].id)) {
-        confirmConsequential("Your reviews are both live now.");
-      } else {
-        confirmConsequential(
-          "Review posted. It goes live once they review you too — or in 14 days, whichever comes first.",
-        );
-      }
+      // JOB-382: the same localized line as the Job done prompt (no em dash, Spanish for a Spanish reader).
+      await sayReviewSent(inserted[0].id);
       // F29: never offer a tip the server will refuse (payout setup not finished).
       // FTU-0422: one rule with the Job done prompt, 4 or 5 stars.
       if (offerTipAfterReview(rating) && canTip && takesTips !== false && posterTip?.state === "ask") {

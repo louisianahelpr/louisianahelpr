@@ -417,7 +417,7 @@ export const enAccount = {
   // FTU-0637: Host automation's address field (it becomes the drafted job's location).
   "str.addr.label": "Property street address",
   "str.addr.placeholder": "123 Main St, Lafayette",
-  "str.addr.help": "Helprs see only the town. Your street address goes only to the Helpr you offer the job to.", // = STREET_ADDRESS_RULE (dictionaries are plain literals)
+  "str.addr.help": "Helprs see only the town. Your street address goes only to the Helpr who accepts your offer.", // = STREET_ADDRESS_RULE (dictionaries are plain literals)
   // DEC-009: a saved Declutter search keeps Open to trades and the ways.
   "ss.trades": "open to trades",
   "ss.meetup": "meet at a safe spot",

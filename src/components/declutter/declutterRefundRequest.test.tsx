@@ -22,7 +22,7 @@
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(r.offer_cents ?? 0) })}</p>\n          <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} /> | amount: refundDollars(r.offer_cents ?? 0) })}</p>
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | : ""}\n          </p>\n          <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} /> | : ""}\n          </p>
  * @mutate src/lib/i18n/enDeclRefund.ts | "drf.decideBy": "We usually decide within 2 days (by {when}).", | "drf.decideBy": "We decide soon.",
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {v.can_report && problemForm} |           {problemForm}
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {v.can_report && <DeclutterRefundAskUs | {true && <DeclutterRefundAskUs
  * D2-5 (audit 1b #5): a request Louisiana Helpr decided says so on both sides, never "is looking" or "said no".
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       if (r.admin_decided) return <p | if (false) return <p
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   if (r.status === "declined" && r.admin_decided) return | if (false) return
@@ -102,7 +102,7 @@ function show(view: RefundRequestView, who = "Nikki") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
-      <DeclutterRefundPanel orderId="o1" who={who} problemForm={<p>PROBLEM FORM</p>} />
+      <DeclutterRefundPanel orderId="o1" who={who} />
     </QueryClientProvider>,
   );
 }
@@ -412,15 +412,15 @@ describe("DeclutterRefundPanel", () => {
     expect(document.body.textContent).not.toMatch(/can still ask Louisiana Helpr to decide/);
   });
 
-  it("buyer: Report a problem shows only after the seller says no, while the server allows it", async () => {
+  it("buyer: Ask us to decide shows only after the seller says no, while the server allows it", async () => {
     const { unmount } = show({ ...BASE, can_ask: false, request: { ...REQ, status: "declined", declined_at: "2026-10-23T19:00:00Z", report_until: "2026-10-24T19:00:00Z" } });
-    expect(await screen.findByText("PROBLEM FORM")).toBeTruthy();
-    // Owner 11-11 F382: the buyer is told to ask Louisiana Helpr to look (the report path; no refund on its own).
-    expect(screen.getByText(/If you still think something is wrong, ask Louisiana Helpr to look by .+, and we decide\./)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Ask us to decide" })).toBeTruthy();
+    // Owner 11-11 F382 / DEC-250: the buyer is told they can ask us to decide (no refund on its own).
+    expect(screen.getByText(/Think something's still wrong\? Ask us to decide by .+\./)).toBeTruthy();
     unmount();
     show({ ...BASE, can_ask: false, can_report: false, request: { ...REQ, status: "declined", declined_at: "2026-10-23T19:00:00Z", report_until: null } });
     expect(await screen.findByText(/Nikki said no to a refund\./)).toBeTruthy();
-    expect(screen.queryByText("PROBLEM FORM")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ask us to decide" })).toBeNull();
   });
 
   // #3558 answer 2 (owner 2026-10-23): a full refund waits for the item; only the seller's "I got it back" sends it.

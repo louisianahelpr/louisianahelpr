@@ -24,6 +24,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAgeGate } from "@/hooks/useAgeGate";
@@ -37,13 +38,11 @@ import { SellerAddressField } from "./SellerAddressField";
 import { NO_CITY_IN_ADDRESS } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { useSavedPickup } from "./useSavedPickup";
+import { SELLER_DEFAULTS } from "@/lib/declutter/sellerDefaults";
 import "@/lib/i18n/enSellForm";
+import "@/lib/i18n/enListingParts";
 import { t as tr } from "@/lib/i18n/language";
 
-
-/** F124: what a first-timer gets without being asked, in plain words, with where to change it. */
-const SETUP_DEFAULTS_WORDS =
-  "We set the rest for you: porch pickup, the price lowers 5% each evening down to half your asking price, offers on, trades off, and it never turns free on its own.";
 
 function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: SetupNeeds; savedWindows: PickupWindow[] }) {
   const qc = useQueryClient();
@@ -53,12 +52,14 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
   // No day is picked for them (audit single-free #16): a guessed pickup time would be a promise they never made.
   const [windows, setWindows] = useState<PickupWindow[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
+  // V-236 (fix queue 12-03, Q3-38): the price drops are a switch the seller sees, on as before (SELLER_DEFAULTS).
+  const [drops, setDrops] = useState(SELLER_DEFAULTS.drops);
 
   const save = useMutation({
     mutationFn: async () => {
       if (needs.pickup && address.trim().length < 5) throw new Error("setup_address");
       if (needs.times && pickupWindowsProblem(windows)) throw new Error("setup_times");
-      await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc });
+      await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops });
     },
     onError: (err) => {
       const code = err instanceof Error ? err.message : "";
@@ -114,9 +115,22 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
             </p>
           </section>
         )}
+        {/* V-236: F124 still asks nothing here, but the drops a first-timer gets are a visible switch in normal text, not
+            in the fine print below, so no one is surprised to see their price lower. */}
+        {needs.defaults && (
+          <section className="flex items-start gap-3 rounded-[20px] border border-border bg-card p-4" data-setup-drops={drops ? "on" : "off"}>
+            <label htmlFor="setup-drops" className="min-w-0 flex-1">
+              <span className="block text-ds-15 font-semibold text-foreground">{tr("lp.dropsSwitch")}</span>
+              <span className="block text-ds-14 text-foreground" data-setup-drops-line="">
+                {drops ? tr("sf.fs.setupDropsOn", { pct: SELLER_DEFAULTS.dropPct }) : tr("lp.ld.dropsOff")}
+              </span>
+            </label>
+            <Switch id="setup-drops" checked={drops} onCheckedChange={(v) => setDrops(v === true)} />
+          </section>
+        )}
         {needs.defaults && (
           <p className="text-ds-13 text-muted-foreground" data-setup-defaults="">
-            {SETUP_DEFAULTS_WORDS}{" "}
+            {tr("sf.fs.setupDefaultsRest")}{" "}
             <Link to="/declutter/settings" className="font-semibold text-foreground underline underline-offset-2">Change these in Declutter settings</Link>
           </p>
         )}

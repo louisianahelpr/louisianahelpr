@@ -367,6 +367,27 @@ export const enScreens = {
   // Fix queue 12-03 Q4-14 review: appended, never reworded (login.tooManyAttempts and signup.tooManyAttempts keep their words).
   "login.tooManyTries": "Too many tries. Wait {minutes} min, or reset your password now.", // FTU-0007: the reset link sits under it
   "signup.pleaseWait": "Please wait {seconds}s, then try again.", // FTU-0009: a wait, not a count
+  // Drawn only through wordInLang, which gives an English reader the English beside the key and a Spanish one es.ts, so
+  // they are not boot words (land #5223, Q178: in enCore they rode every page's first download).
+  // FTU-1606: the crash cards (ErrorBoundary, RouteErrorBoundary) after Try again crashed again, and their way to a person.
+  "core.reloadPage": "Reload page",
+  "core.stillStuck": "Still stuck? Tell us what happened",
+  // FTU-1609: ErrorState's default line, one plain voice for every failed load.
+  "core.errStateBody": "Try again. If it keeps happening, it’s on our end.",
+  "offline.banner": "You’re offline. Anything you send or post won’t go through until you reconnect.", // FTU-1129: the offline banner says sends fail too (there is no offline queue)
+  "safety.inDanger": "In danger right now?", // FTU-0930: Report someone and the threat report reasons
+  "safety.call911First": "Call 911 first.", // FTU-0930
+  // FTU-1128 / FTU-0091: every route skeleton's slow and stuck words (RouteWaitNotice, wordInLang). Slow is not broken.
+  "route.slow": "Still loading… slow connection?",
+  "route.offlineTitle": "You're offline.",
+  "route.offlineBody": "This loads as soon as you're back.",
+  "route.tooLong": "This page is taking too long to load.",
+  "home.tooLong": "Home is taking too long to load.",
+  // Sign-up and Finish your profile only (land #5223, Q178: off enCore, every page's first download).
+  "lang.legalInEnglish": "The legal terms are in English. A Spanish summary is on the Terms page.",
+  "common.timedOut": "{label} timed out. Please check your connection and try again.",
+  // useSectionTabs' coming-soon toast (wordInLang: the English is inline; this line keeps the key a MsgKey).
+  "nav.isComingSoon": "{label} is coming soon",
 } as const;
 
 addEnglish(enScreens);

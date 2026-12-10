@@ -17,6 +17,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
+import { enMessages } from "@/lib/i18n/enMessages";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -72,7 +73,9 @@ describe("Q1465: Recently deleted's Restore sits in the row's flow, never over t
     expect(list).toMatch(/const restore = isRecentlyDeletedView && userId \? <RestoreConversationButton /);
     expect(list).toMatch(/trailing=\{restore \?\? /); // Restore first; the desktop ⋯ menu (2026-11-20) only where there is no Restore
     const button = blankComments(fs.readFileSync(path.join(ROOT, "src/components/messages/RestoreConversationButton.tsx"), "utf8"));
-    expect(button).toMatch(/Restore conversation with/);
+    // FTU-0473 (Q4-48): the label is a t() key now; it still names the person, in English and Spanish.
+    expect(button).toMatch(/aria-label=\{t\("msg\.restoreWith", \{ name: /);
+    expect(enMessages["msg.restoreWith"]).toBe("Restore conversation with {name}");
     expect(button).not.toMatch(/\babsolute\b/);
   });
 });

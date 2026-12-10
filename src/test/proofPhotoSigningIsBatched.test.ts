@@ -16,9 +16,9 @@
  * @mutate src/lib/proofPhotoStorage.ts |   return hit && hit.expiresAt - now >= (expiresInSeconds * 1000) / 2 ? hit.url : null; |   return null;
  * @mutate src/lib/proofPhotoStorage.ts | !usable(p, expiresInSeconds, now) && !inFlight.has(p) | !usable(p, expiresInSeconds, now)
  * @mutate src/lib/proofPhotoStorage.ts |       .createSignedUrls(objectPaths, expiresInSeconds); |       .createSignedUrls(objectPaths.slice(0, 1), expiresInSeconds);
- * @mutate src/lib/proofPhotoStorage.ts |     if (startedIn !== generation) return; |     void startedIn;
- * @mutate src/lib/proofPhotoStorage.ts |     const batch = enqueue(toSign, expiresInSeconds) |     const batch = signBatch(toSign, expiresInSeconds, generation)
- * @mutate src/lib/proofPhotoStorage.ts |   pending.clear(); |   void 0;
+ * @mutate src/lib/proofPhotoStorage.ts |     if (startedIn !== signGeneration()) return; |     void startedIn;
+ * @mutate src/lib/proofPhotoStorage.ts |     const batch = enqueue(toSign, expiresInSeconds) |     const batch = signBatch(toSign, expiresInSeconds, signGeneration())
+ * @mutate src/lib/proofPhotoSignCache.ts |   pending.clear(); |   void 0;
  *
  * run 36275729414: one load of the poster's "done" tab still sent 84 sign
  * POSTs, one per gallery, because each gallery's photos were disjoint. Galleries
@@ -53,7 +53,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 const report = vi.fn();
 vi.mock("@/lib/errorLogger", () => ({ report: (...a: unknown[]) => report(...a) }));
 
-import { resetProofPhotoSignCache, signProofPhotoUrls } from "@/lib/proofPhotoStorage";
+import { signProofPhotoUrls } from "@/lib/proofPhotoStorage";
+import { resetProofPhotoSignCache } from "@/lib/proofPhotoSignCache";
 import { readdirSync } from "./helpers/trackedFiles";
 
 const ROOT = resolve(__dirname, "..", "..");

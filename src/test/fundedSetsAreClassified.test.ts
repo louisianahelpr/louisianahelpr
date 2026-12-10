@@ -77,6 +77,9 @@ const LISTED = [
   // FTU-0270 (20261207143951): the abandoned-checkout nudge is refused when the poster's newer re-post of the job is
   // listed or paid, a held card included (a held re-post IS the finished posting); no money moves.
   "claim_checkout_nudge",
+  // Job visits (20261209235000): a Helpr may ask to see a listed job, a held card included (the same set apply_to_job
+  // takes); no money moves, nothing is hired.
+  "request_job_visit",
   // the predicates themselves
   "job_payment_is_listed",
 ] as const;
@@ -96,6 +99,9 @@ const CAPTURED = [
   // payout_after_hire off, a Helpr with no payout account could not complete a held hire (the accept waits on payout
   // setup, which waits on the capture); the switch is 'everyone' on prod since 2026-10-25.
   "payout_setup_hire_allowed", "claim_payout_setup_reminders",
+  // FTU-0243 (20261209120006): the too-late offer notice's wording only. A held card has its own branch ("your card
+  // isn't charged"); the funded triple is CAPTURED money, whose refund notice names the amounts. Nothing else reads it.
+  "expire_unanswered_offers",
 ] as const;
 
 /** Trigger WHENs (newest CREATE TRIGGER of each name) that read the funded set: all four are the Helpr fan-outs. */

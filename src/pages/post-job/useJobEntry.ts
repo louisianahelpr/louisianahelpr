@@ -9,6 +9,7 @@ import { aiDayToDate, aiStartTime } from "./aiJobDay";
 import { todayYmd } from "@/lib/jobDate";
 import { readDraftExtras, type PostTaxKind } from "./draftExtras";
 import { fetchOfferHelperName } from "./offerHelperName";
+import { clearPrefillMarks } from "./prefillOnce";
 
 /**
  * useJobEntry — owns the "populate the form from an external source"
@@ -239,6 +240,7 @@ export function useJobEntry(params: UseJobEntryParams) {
    */
   const startFresh = ({ keepCategory = true }: { keepCategory?: boolean } = {}) => {
     track("post_job_entry_choice", { choice: "start_fresh" });
+    clearPrefillMarks(); // JOB-063: a reload after Start fresh never reopens an older draft for a link
     // A category tile sets the category just before this call (JobCategoryGroups pick), so it stays. A group tile
     // (keepCategory: false) has not picked one yet, so a prefilled draft's old category is cleared with the rest.
     // Nothing prefilled: the category and what the poster typed stay (they backed up to change the category).

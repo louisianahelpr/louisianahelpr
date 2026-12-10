@@ -66,7 +66,9 @@ function openOptions() {
 }
 
 const VIEWS: Array<[string, RegExp]> = [
-  ["Archived", /Nothing archived\. Archive a conversation from its/], // "Recently deleted" until 2026-11-20
+  // "Recently deleted" until 2026-11-20. This renders as a phone (jsdom is not the desktop website), so the Archived
+  // sentence is the phone's (FTU-0464: press and hold, or swipe); the desktop's "from its ⋯ menu" is q4-16-review's.
+  ["Archived", /Nothing archived\. Press and hold a conversation, then tap Archive, or swipe it left\./],
   ["Pinned", /No pinned conversations\./],
 ];
 

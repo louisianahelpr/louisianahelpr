@@ -83,6 +83,11 @@ export const EMPTY: FormState = {
   pickupAddress: "",
 };
 
+/** DEC-313: the size a listing gets before anyone answers it. Furniture and appliances need a truck; the rest fits a car. */
+export function sizeFromCategory(category: string): DeliverySize {
+  return category === "furniture" || category === "appliances" ? "large" : "small";
+}
+
 /** A house number then a street word (declutter_area_label_problem's first rule; the server also checks the pickup street). */
 export const AREA_ADDRESS_RE =
   /(^|[^0-9a-z-])[0-9]+[a-z]?\s+([a-z.'-]+\s+){0,3}(street|st|avenue|ave|road|rd|drive|dr|lane|ln|blvd|boulevard|parkway|pkwy|hwy|highway|cir|circle|court|ct|way|place|pl|trail|trl)\b/i;

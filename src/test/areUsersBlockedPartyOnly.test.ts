@@ -48,6 +48,9 @@ const EXPECTED_CALLERS = [
   "accept_group_application",
   // Continue another day (20261101231015): the caller (auth.uid()) and the job's other party (poster or Helpr).
   "answer_job_continue_day",
+  // Job visits (20261209235000): (the job's poster, the visit's Helpr) only after the caller was proven one of the two
+  // (a stranger gets visit_not_found first).
+  "answer_job_visit",
   // Quotes on jobs (20261015091114): each sets v_uid := auth.uid() and passes
   // it, or a party it has just pinned to it, as one argument.
   // book_accepted_quote / get_quotes_for_request: v_uid is the poster (checked
@@ -207,6 +210,8 @@ const EXPECTED_CALLERS = [
   "rentals_open_talk",
   "rentals_send_talk_message",
   "rentals_talk_view",
+  // Job visits (20261209235000): (the job's poster, v_uid := auth.uid()).
+  "request_job_visit",
   "respond_to_direct_offer",
   "respond_to_job_quote",
   // Shops M1 (20261018164442): each passes v_uid := auth.uid() as one

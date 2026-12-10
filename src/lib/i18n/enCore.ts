@@ -12,7 +12,6 @@ export const enCore = {
   "lang.spanish": "Español",
   "lang.saved": "Language saved: English",
   "lang.switchTo": "Switch language to {lang}",
-  "lang.legalInEnglish": "The legal terms are in English. A Spanish summary is on the Terms page.",
 
   // The guest's way in on the public header and Declutter's guest cards (design audit r2 #37). Boot words, so the
   // public header pays for no extra chunk.
@@ -47,18 +46,7 @@ export const enCore = {
   "nav.primary": "Primary",
   "nav.bottom": "Bottom navigation",
   "nav.comingSoon": "{label}, coming soon",
-  "nav.isComingSoon": "{label} is coming soon",
 
-  "common.timedOut": "{label} timed out. Please check your connection and try again.",
-  "signup.notifySubtitle": "Sign up to get notified when paid work lands.",
-  "signup.itemSubtitle": "Sign up and we'll take you straight back to this item.",
-  "signup.jobSubtitle": "Sign up to apply, and we'll take you straight back to this job.",
-  // Owner 11-20 (ease batch): a guest who started a job post (src/lib/guestPostDraft.ts).
-  "signup.postSubtitle": "Your job post is saved on this device. Sign up and verify your email, and we'll bring you right back to post it.",
-  // Owner 11-21: a guest who filled a Declutter listing (src/lib/guestSellDraft.ts).
-  "signup.sellSubtitle": "Your listing is saved on this device. Sign up and verify your email, and we'll bring you right back to post it.",
-  "signup.saveItemSubtitle": "Sign up and we'll save it for you. We'll take you straight back to where you were.",
-  "zip.unknown": "We don't recognize that as a Louisiana ZIP code. What shows near you goes by parish, so double-check it, or nearby posts won't reach you.",
   // Jobs browse (the section tabs)
   "tabs.browse": "Browse",
   "tabs.nToDo": "{n} to do",
@@ -78,9 +66,6 @@ export const enCore = {
   "next.lead": "Next: {step}",
   // The shared confirm sheet's default way out (DeclutterConfirmSheet), on every Declutter screen.
   "core.notNow": "Not now",
-  // Home's route skeleton when the page never arrives (design audit area 02 #1): drawn before Home's chunk, so boot words.
-  "home.stuckTitle": "We couldn't load your Home.",
-  "home.stuckBody": "Tap Try again. If it sticks, our end is having a hiccup, not yours.",
   "core.tryAgain": "Try again",
   "core.skipToContent": "Skip to content", // audit 11-30 High #1: App.tsx's keyboard skip link
   // App lock and update-required covers (FTU-1582, FTU-1139, FTU-1583): boot words, both covers can be React's first screen.
@@ -103,8 +88,6 @@ export const enCore = {
   "chunk.stillLoading": "Still loading.",
   "chunk.reloadNow": "Reload now",
   "nav.toDo": "to do", // FTU-0182: a dock or rail to-do badge's name, "3 Jobs to do"
-  // FTU-1530: /become-a-helpr and /become-a-helper land on sign-up with reason=work (vercel.json), then on /browse.
-  "signup.workSubtitle": "Sign up to apply for paid local jobs. Next, we'll show you open jobs near you.",
   // Fix queue Q3-05 FTU-0081: the Home skeleton's screen-reader line.
   "home.loading": "Loading…",
   // Fix queue Q3-18 FTU-0174: what Posted and Working hold (My Jobs menu caption, tab hover title).
@@ -112,15 +95,6 @@ export const enCore = {
   "jobs.cap.working": "Jobs you applied to or are doing",
   // Fix queue Q3-16 FTU-1705: the Inbox icon's name when only notifications are unread (it opens that tab).
   "inbox.unreadNotifs": "{name}, {n} unread notifications",
-  // FTU-1606: the route error card (RouteErrorBoundary, on the boot path) after Try again crashed again, and its way to a person.
-  "core.reloadPage": "Reload page",
-  "core.stillStuck": "Still stuck? Tell us what happened",
-  // FTU-1609: ErrorState's default line, one plain voice for every failed load.
-  "core.errStateBody": "Try again. If it keeps happening, it’s on our end.",
-  // FTU-1128 / FTU-0091: every route skeleton's slow and stuck words (RouteWaitNotice). Slow is not broken.
-  "route.slow": "Still loading… slow connection?",
-  "route.offlineTitle": "You're offline.",
-  "route.offlineBody": "This loads as soon as you're back.",
-  "route.tooLong": "This page is taking too long to load.",
-  "home.tooLong": "Home is taking too long to load.",
+  "update.contactSupport": "Contact support", // FTU-1624: the forced-update screen's way to a person (a mailto does nothing in the app)
+  "update.forSupport": "For support: {diagnosis}", // FTU-1138: says who the build line is for
 } as const;

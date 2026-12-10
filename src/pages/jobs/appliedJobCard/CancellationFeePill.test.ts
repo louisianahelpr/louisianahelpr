@@ -7,7 +7,7 @@
  *
  * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx |   if (row?.status === "paid") { |   if (row?.status === "paid" \|\| jobStatus === "charged") {
  * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx | if (jobStatus === "waived" \|\| row?.status === "waived" \|\| row?.status === "reversed") { | if (jobStatus === "waived" \|\| row?.status === "waived") {
- * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx |   const { label, sent: isCharged } = cancellationFeeLine(status, feeRow, netAmt); |   const { label, sent: isCharged } = cancellationFeeLine(status, null, netAmt);
+ * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx |   const { label, sent: isCharged, finishSetup } = cancellationFeeLine(status, feeRow, netAmt, payoutReady); |   const { label, sent: isCharged, finishSetup } = cancellationFeeLine(status, null, netAmt, payoutReady);
  * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx |         .from("cancellation_fee_transfers") |         .from("jobs")
  */
 import { describe, expect, it } from "vitest";
@@ -28,7 +28,7 @@ describe("Q1916: the Helpr's cancellation line follows their own fee row", () =>
   it("pending, while the poster's charge reads 'charged': on its way, not received", () => {
     const line = cancellationFeeLine("charged", { status: "pending", helper_amount: 132 }, EST);
     expect(line.sent).toBe(false);
-    expect(line.label).toBe(`You'll receive about ${EST} for the cancelled job — on its way`);
+    expect(line.label).toBe(`About ${EST} for the cancelled job is on its way, usually within the hour.`); // JOB-430 (Q4-60)
   });
 
   it("failed (no payout account, transfer refused): not received", () => {
@@ -60,7 +60,7 @@ describe("Q1916: the Helpr's cancellation line follows their own fee row", () =>
     expect(src).toContain('.from("cancellation_fee_transfers")');
     expect(src).toContain('.select("status, helper_amount")');
     expect(src).toContain('.eq("helper_id", helperId as string)');
-    expect(src).toContain("cancellationFeeLine(status, feeRow, netAmt)");
+    expect(src).toContain("cancellationFeeLine(status, feeRow, netAmt, payoutReady)");
     // The old map from the poster's charge to "You received" is gone.
     expect(src).not.toMatch(/charged:\s*`You received/);
   });

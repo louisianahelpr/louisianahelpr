@@ -136,11 +136,13 @@ const PICKERS: Record<string, { bucket: string; constSrc?: string }> = {
   "src/components/postjob/detailsSection/VideoScope.tsx": { bucket: "job-photos" },
   // The listing photo picker moved to the photo-first step 1 (DeclutterSellPhotos, 2026-10-19).
   "src/components/declutter/DeclutterSellPhotos.tsx": { bucket: "job-photos" },
-  "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx": { bucket: "job-photos" },
+  // ListForSellerPanelOpen (the Helpr lists for a seller) uses DeclutterSellPhotos's picker since Q4-57 (DEC-548).
   // Sell a bunch (owner 2026-10-29): the photos go up as listing photos through addPhotoSteadily (src/lib/declutter/bunch.ts listBunch).
   "src/components/declutter/DeclutterBunchPhotos.tsx": { bucket: "job-photos" },
   "src/components/declutter/DeclutterBunchView.tsx": { bucket: "job-photos" },
   "src/components/declutter/DeclutterHandoverViews.tsx": { bucket: "declutter-handover" },
+  // FTU-1146 (fix queue 12-03 Q3-18): the porch buyer's pickup photo in the "I got it" sheet goes up through uploadHandoverPhoto.
+  "src/components/declutter/GotItPickupPhoto.tsx": { bucket: "declutter-handover" },
   // Audit 1b D2-7: problem and refund photos go up through uploadProblemPhoto (cleaned to JPEG), the handover bucket's problem folder.
   "src/components/declutter/DeclutterProblemPhotos.tsx": { bucket: "declutter-handover" },
   "src/components/declutter/OrderTalkPhotoParts.tsx": { bucket: "declutter-handover" },

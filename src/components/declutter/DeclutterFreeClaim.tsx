@@ -13,7 +13,7 @@ import { PorchPlacePicker, useSellerPorchPlaces } from "./DeclutterPorchPlaces";
 import { lazy, Suspense, useState } from "react";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
@@ -391,14 +391,20 @@ export function FreeCheckoutForSeller({ sellerId, porchOk, ways = null, onDone, 
   const atPlace = chosen === "porch" || chosen === "pickup_home";
   const porchPlaces = useSellerPorchPlaces(sellerId, 0, atPlace);
   const placeReady = !atPlace || porchPlaces.ready;
+  const [, setParams] = useSearchParams();
+  // FTU-1777: the new order opens in Buying (?order=, the notice link's scroll and open), not under a dozen older
+  // ones. Set after the cart is read again so the order is on the list ("We couldn't find that order" otherwise).
+  const showNewOrder = (orderId: string) =>
+    setParams((p) => { const n = new URLSearchParams(p); n.delete("paid"); n.set("tab", "buying"); n.set("order", orderId); return n; }, { replace: true });
   const confirm = useMutation({
     mutationFn: async () => {
       await porchPlaces.whenPicked();
       return checkoutFree(sellerId, chosen);
     },
-    onSuccess: () => {
+    onSuccess: async (orderId) => {
       toast(t("free.setNext"));
-      void qc.invalidateQueries({ queryKey: ["declutter"] });
+      await qc.invalidateQueries({ queryKey: ["declutter"] });
+      showNewOrder(orderId);
       onDone();
     },
     onError: (err) => {

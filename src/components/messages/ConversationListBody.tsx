@@ -237,8 +237,8 @@ export function ConversationListBody({
               style={{ color: "hsl(var(--olivewood) / 0.7)" }}
             >
               {agedOutCount === 1
-                ? `1 finished conversation is older than ${THREAD_AGE_OUT_DAYS} days and is tucked away. It's still here — search for the person or the job to open it.`
-                : `${agedOutCount} finished conversations are older than ${THREAD_AGE_OUT_DAYS} days and are tucked away. They're still here — search for the person or the job to open one.`}
+                ? t("msg.agedOut1", { days: THREAD_AGE_OUT_DAYS })
+                : t("msg.agedOutN", { n: agedOutCount, days: THREAD_AGE_OUT_DAYS })}
             </p>
           )}
           {/* ── THE HIDDEN-UNREAD BANNER ────────────────────────────────────
@@ -476,8 +476,6 @@ export function ConversationListBody({
                   />
                 );
               })()}
-              {/* F420: the chat sheet for a tapped order row (?order_talk=<order id>), over Messages; closing it takes the parameter off. */}
-              {orderTalks && <OrderTalkFromLink />}
               {!showAllConvos && items.length > CONVO_LIMIT && (
                 <div className="flex justify-center py-3">
                   {/* The shared Button (outline, sm; Q2709 11-05), bark ink. */}
@@ -488,7 +486,7 @@ export function ConversationListBody({
                     onClick={() => setShowAllConvos(true)}
                     className="text-ds-13 font-medium text-[hsl(var(--bark))]"
                   >
-                    Show all {items.length} conversations
+                    {t("msg.showAllN", { n: items.length })}
                   </Button>
                 </div>
               )}
@@ -497,6 +495,10 @@ export function ConversationListBody({
           </div>
           </PullToRefreshWrapper>
           )}
+          {/* F420: the chat sheet for a tapped order row (?order_talk=<order id>), over Messages; closing it takes the
+              parameter off. DEC-463: mounted once, outside the list/empty ternary, so the sheet stays open when a
+              reply turns the last unread row read (it returns null with no ?order_talk). */}
+          <OrderTalkFromLink />
 
           {/* Multi-select action bar.
               

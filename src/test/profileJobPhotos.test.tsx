@@ -61,15 +61,25 @@ describe("job photos on the shareable profile (owner 11-05, H4)", () => {
   });
 
   it("anon executes the visitor read only (grants in the migration)", () => {
-    const sql = blankSqlComments(readFileSync(join(ROOT, "supabase/migrations/20261105172514_profile_job_photos.sql"), "utf8"));
-    const anonGrants = [...sql.matchAll(/GRANT EXECUTE ON FUNCTION public\.(\w+)\([^)]*\) TO ([^;]+);/g)]
-      .filter((m) => /\banon\b/.test(m[2])).map((m) => m[1]);
+    // Each function's grants are read from the NEWEST migration that defines it (Q1-07 restated profile_page_hidden).
+    const FNS = ["job_photos_withheld", "profile_page_hidden", "helpr_job_after_photos", "my_job_photos", "set_job_photo_shown",
+      "profile_job_photo_visible", "public_profile_work_photos", "profile_work_photo_object"];
+    const fileSql = (f: string) => blankSqlComments(readFileSync(join(ROOT, "supabase/migrations", f), "utf8"));
+    const last = (sql: string, re: RegExp) => [...sql.matchAll(re)].at(-1)?.[1];
+    const anonGrants: string[] = [];
+    const revokes: { fn: string; from: string | undefined }[] = [];
+    for (const fn of FNS) {
+      const sql = fileSql(defs.get(fn)!.file);
+      const to = last(sql, new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${fn}\\([^)]*\\) TO ([^;]+);`, "g"));
+      if (to && /\banon\b/.test(to)) anonGrants.push(fn);
+      revokes.push({ fn, from: last(sql, new RegExp(`REVOKE ALL ON FUNCTION public\\.${fn}\\([^)]*\\) FROM ([^;]+);`, "g")) });
+    }
     expect(anonGrants).toEqual(["public_profile_work_photos"]);
-    const revoked = [...sql.matchAll(/REVOKE ALL ON FUNCTION public\.(\w+)\([^)]*\) FROM ([^;]+);/g)];
-    expect(revoked.length).toBeGreaterThan(6);
+    expect(revokes.filter((r) => r.from).length).toBe(FNS.length);
     // Every REVOKE names both roles (CLAUDE.md: FROM PUBLIC alone leaves anon's grant); the names of any that do not.
-    expect(revoked.filter((m) => !/\bPUBLIC, anon\b/.test(m[2])).map((m) => m[1])).toEqual([]);
-    expect(sql).toMatch(/REVOKE ALL ON TABLE public\.profile_job_photos FROM PUBLIC, anon, authenticated;/);
+    expect(revokes.filter((r) => !/\bPUBLIC, anon\b/.test(r.from ?? "")).map((r) => r.fn)).toEqual([]);
+    // The table is created (and its grants set) alongside its only writer, set_job_photo_shown.
+    expect(fileSql(defs.get("set_job_photo_shown")!.file)).toMatch(/REVOKE ALL ON TABLE public\.profile_job_photos FROM PUBLIC, anon, authenticated;/);
   });
 
   it("the image is served re-encoded as WebP with its EXIF and XMP chunks dropped, never by path", () => {

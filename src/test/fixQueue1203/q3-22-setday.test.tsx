@@ -29,6 +29,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { MessageCircle } from "lucide-react";
 import { blankComments } from "../helpers/blankNonCode";
 import { jobLocalDateISO } from "../helpers/jobLocalDate";
 import type { Job } from "@/components/job-card/activityConstants";
@@ -86,7 +87,7 @@ const workingJob = (over: Partial<Job> = {}): Job =>
     ...over,
   }) as unknown as Job;
 
-const chipNamed = (key: string, label: string) => <JobActionChip key={key} label={label} tone="neutral" onClick={() => undefined} />;
+const chipNamed = (key: string, label: string) => <JobActionChip key={key} icon={MessageCircle} label={label} tone="neutral" onClick={() => undefined} />;
 // The real card shell, as WorkingStep / OnSiteStep mount it: the hint in `notice`, the chip among `actions`.
 function Harness({ job, status, others = [] }: { job: Job; status: string; others?: ReactNode[] }) {
   const s = useHelprSetDay({ job, posterName: "Lexi Lombas", initialTracking: tracking(status) });

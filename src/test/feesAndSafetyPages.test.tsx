@@ -82,18 +82,18 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     for (const v of [enPublic["fees.termsLead"], esPublic["fees.termsLead"]]) expect(v).not.toMatch(/[\u2014\u2013]/);
   });
 
-  it("/safety: ID check (switch on), money held until you approve, report from any job", () => {
+  it("/safety: ID check (switch on), Stripe holds the money until you approve, where to report a problem", () => {
     idOn.value = true;
     const { container, unmount } = render(<MemoryRouter><Safety /></MemoryRouter>);
     const items = [...container.querySelectorAll("[data-safety-body] li")].map((li) => li.textContent);
     expect(items.length).toBeGreaterThan(2);
     // Owner 2026-11-20: the ID check is for posting and doing jobs, never Declutter.
     expect(items[0]).toMatch(/^Every member who hires or does jobs is ID checked/);
-    expect(items).toContain("Your money is held safely until you approve the work.");
-    expect(items).toContain("You can report a problem from any job.");
+    expect(items).toContain("When you pay, Stripe, our payment company, holds your money until you approve the work. Then it goes to your Helpr.");
+    expect(items).toContain("Something wrong on a job? While it’s going on, tap Report a problem. Once it’s marked done, tap Something’s not right before you approve. How reporting works");
     // Owner 12-7 (H2): what Helpr does not cover, right after the money-held line.
     const nc = "We don't run background checks or insure jobs. In an emergency, call 911 first.";
-    expect(items[items.indexOf("Your money is held safely until you approve the work.") + 1]).toBe(nc);
+    expect(items[items.indexOf("When you pay, Stripe, our payment company, holds your money until you approve the work. Then it goes to your Helpr.") + 1]).toBe(nc);
     expect(esPublic["safety.notCovered"]).toBe("No hacemos verificaciones de antecedentes ni aseguramos los trabajos. En una emergencia, llame primero al 911.");
     for (const v of [enPublic["safety.notCovered"], esPublic["safety.notCovered"]]) expect(v).not.toMatch(/[\u2014\u2013]/);
     unmount();
@@ -101,7 +101,7 @@ describe("F255: /fees and /safety (owner 2026-11-11)", () => {
     idOn.value = false;
     render(<MemoryRouter><Safety /></MemoryRouter>);
     expect(screen.queryByText(/ID checked/)).toBeNull();
-    expect(screen.getByText("You can report a problem from any job.")).toBeTruthy();
+    expect(document.querySelector("[data-safety-report]")?.textContent).toBe("Something wrong on a job? While it’s going on, tap Report a problem. Once it’s marked done, tap Something’s not right before you approve. How reporting works");
     idOn.value = true;
   });
 

@@ -51,9 +51,9 @@ describe("RecurringVisitPayments", () => {
 
   it("Q749 (2): says the visit date the way every job surface does, never the raw column", async () => {
     renderCard();
-    expect(await screen.findByText(/"Weekly yard" on Thu, Oct 8 is \$336\.00\./)).toBeInTheDocument();
+    expect(await screen.findByText(/"Weekly yard" on Thu, Oct 8 is \$336\./)).toBeInTheDocument();
     expect(screen.queryByText(/2026-10-08/)).toBeNull();
-    expect(screen.getByRole("button", { name: /Pay \$336\.00/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Pay \$336$/ })).toBeInTheDocument();
   });
 
   it("Q1247 (b): asks only for live series' visits after today's LOUISIANA date", async () => {

@@ -23,7 +23,7 @@ import { useFeedPhase, useProfileWaitPhase } from "@/hooks/useFeedPhase";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Button } from "@/components/ui/button";
 import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
-import { guestLogInUrl, type GuestJob } from "@/components/dashboard/GuestJobPreview";
+import type { GuestJob } from "@/components/dashboard/GuestJobPreview";
 import { GuestJobPage } from "@/components/dashboard/GuestJobPage";
 import { jobShareDescription } from "@/lib/jobShareLine.mjs";
 import { wordInLang as w } from "@/lib/i18n/inLang";
@@ -280,7 +280,7 @@ const JobDetail = () => {
                 variant="inline"
                 icon={Briefcase}
                 title={w("pub.job.unavailable", "This job isn't available")}
-                body={w("pub.job.unavailableBody", "It may have been filled, expired, or removed. New jobs are posted across Louisiana every day.")}
+                body={w("pub.job.unavailableBody", "It may have been filled, expired, or removed. See what’s open now.")}
                 action={
                   <div className="flex flex-col items-center gap-3 w-full">
                     <Button asChild variant="primary" size="lg" className="w-full max-w-[280px] rounded-full">
@@ -292,7 +292,7 @@ const JobDetail = () => {
             </div>
           ) : (
             /* F268a (owner 11-12): the job's own read-only page, not the sheet over a blur. */
-            <GuestJobPage job={job} onBrowse={() => navigate("/browse")} onSignUp={requireSignup} onLogIn={(id) => navigate(guestLogInUrl(id))} />
+            <GuestJobPage job={job} onBrowse={() => navigate("/browse")} onSignUp={requireSignup} />
           )}
         </div>
       </div>

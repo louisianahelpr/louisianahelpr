@@ -233,6 +233,9 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     "function:block_user_and_settle": "no-return",
     "function:can_message_in_job": "no-return",
     "function:can_send_message_to_in_job": "no-return",
+    // Job visits (20261209235000): reads the offeree only to refuse a visit behind another Helpr's pending direct
+    // offer (the apply gate's C4 rule); returns {visit_id, status}, never the column.
+    "function:request_job_visit": "no-return",
     // V-008: re-checks the job is not under a live direct offer; returns boolean.
     "function:deliver_saved_search_alert": "no-return",
     "function:enforce_application_job_state": "no-return",

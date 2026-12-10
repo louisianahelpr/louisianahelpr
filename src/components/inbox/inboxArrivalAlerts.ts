@@ -1,5 +1,5 @@
 import { onNotificationArrival } from "@/components/notificationPanel/notificationFeed";
-import { alertNotificationArrival } from "@/components/notificationPanel/arrivalAlert";
+import { alertNotificationArrival, setArrivalNavigate } from "@/components/notificationPanel/arrivalAlert";
 import { isPushSupported, registerServiceWorker } from "@/lib/pushNotifications";
 
 /**
@@ -11,8 +11,10 @@ import { isPushSupported, registerServiceWorker } from "@/lib/pushNotifications"
 let holders = 0;
 let stop: (() => void) | null = null;
 
-export function holdArrivalAlerts(): () => void {
+export function holdArrivalAlerts(navigate?: (path: string) => void): () => void {
   holders += 1;
+  // JOB-607 / FTU-0498: the arrival toast's View button opens the row's page through the app's router.
+  if (navigate) setArrivalNavigate(navigate);
   if (holders === 1) {
     stop = onNotificationArrival(alertNotificationArrival);
     if (isPushSupported()) void registerServiceWorker();
@@ -25,6 +27,7 @@ export function holdArrivalAlerts(): () => void {
     if (holders === 0) {
       stop?.();
       stop = null;
+      setArrivalNavigate(null);
     }
   };
 }

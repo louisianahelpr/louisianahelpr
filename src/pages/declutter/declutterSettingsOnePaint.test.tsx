@@ -72,7 +72,7 @@ async function release(name: string) {
   await flush();
 }
 const painted = () => screen.queryByTestId("declutter-settings") !== null
-  || screen.queryByText("Porch pickup places") !== null
+  || screen.queryByText("Your pickup addresses") !== null
   || document.querySelector("[data-testid='sell-meetup-spots'],[data-listing-defaults],[data-porch-places-card]") !== null;
 
 beforeEach(() => {

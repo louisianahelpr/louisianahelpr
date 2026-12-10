@@ -6,7 +6,7 @@
  * The REAL JobTracking, on the way, with the watch reporting each mode. "Try again" re-runs the watch.
  *
  * @mutate src/components/JobTracking.tsx |   const [enRouteMode, setEnRouteMode] = useState<EnRouteMode \| null>(null); |   const [, setEnRouteMode] = useState<EnRouteMode \| null>(null); const enRouteMode = null as EnRouteMode \| null;
- * @mutate src/components/JobTracking.tsx |   }, [isHelper, tracking?.status, tracking?.id, enRouteRetry]); |   }, [isHelper, tracking?.status, tracking?.id]);
+ * @mutate src/components/JobTracking.tsx |   }, [isHelper, tracking?.status, tracking?.id, enRouteRetry, jobTerminal, jobLeftHelper]); |   }, [isHelper, tracking?.status, tracking?.id, jobTerminal, jobLeftHelper]);
  * @mutate src/components/JobTracking.tsx |     return whenAppReturns(() => setEnRouteRetry((n) => n + 1)); |     return undefined;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

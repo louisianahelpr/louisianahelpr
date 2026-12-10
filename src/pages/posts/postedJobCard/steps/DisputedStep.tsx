@@ -64,15 +64,16 @@ export function DisputedStep(ctx: PosterStepCtx) {
       <div className="p-3 rounded-ds-sm border border-border bg-card">
         <p className="text-ds-13 text-foreground font-semibold flex items-center gap-1.5">
           <AlertTriangle className="w-4 h-4 text-[hsl(var(--alert-ink))]" aria-hidden />
+          {/* JOB-471: nobody at Helpr reviews it until it is escalated, so it reads "Dispute open" until then. */}
           {disputeStatus === "escalated"
-            ? "With Helpr support to decide"
+            ? t("jw.dispute.posterWithTeam")
             : disputeStatus === "resolved"
               ? "Dispute resolved"
-              : "Dispute under review"}
+              : t("jw.dispute.openTitle")}
         </p>
         {awaitingAdmin && (
           <p className="text-ds-12 text-muted-foreground mt-1">
-            Helpr support is reviewing this dispute. You'll be told the outcome, and nothing is charged or released until then.
+            Our team is deciding this dispute. You'll be told the outcome, and nothing is charged or released until then.
           </p>
         )}
         {job.dispute_reason && <p className="text-ds-11 text-muted-foreground mt-1">"{job.dispute_reason}"</p>}
@@ -91,7 +92,7 @@ export function DisputedStep(ctx: PosterStepCtx) {
         {showDeadline && job.dispute_deadline && (
           <div className="mt-2 space-y-1">
             {/* A clock line, not a second box. */}
-            <DeadlineCountdown compact deadline={job.dispute_deadline} expiredText="Deadline passed: Helpr support is deciding" consequenceText="left" />
+            <DeadlineCountdown compact deadline={job.dispute_deadline} expiredText="Deadline passed: our team is deciding" consequenceText="left" />
             {/* Derived from the controls actually on this card, not from the
                 happy path — each wording names only moves THIS poster can make,
                 and every one still answers "what happens if I do nothing". */}
@@ -110,7 +111,7 @@ export function DisputedStep(ctx: PosterStepCtx) {
               inside it. Three copies of "72 hours" in one paragraph would also
               trip escrowTiming.copyParity.test.ts. */}
           <p className="text-ds-10 text-muted-foreground leading-relaxed">
-            <strong>Policy:</strong> {policyText} You have 72 hours; if nobody settles it, Helpr support decides and the payment stays on hold until then.
+            <strong>Policy:</strong> {policyText} You have 72 hours; if nobody settles it, our team decides and the payment stays on hold until then.
           </p>
         </div>
       )}
@@ -271,7 +272,7 @@ export function DisputedStep(ctx: PosterStepCtx) {
               open={escalateConfirmOpen}
               onOpenChange={setEscalateConfirmOpen}
               title="Ask Helpr support to decide?"
-              description="Helpr support will look at the dispute and decide the outcome. Nothing is charged or released until they do, and you won't be able to settle it yourself afterwards."
+              description="Our team will look at the dispute and decide the outcome. Nothing is charged or released until they do, and you won't be able to settle it yourself afterwards."
               callout={{ icon: AlertTriangle, text: "Use this when you and your Helpr can't settle it between you." }}
               primaryLabel="Ask support to decide"
               primaryTone="sienna"

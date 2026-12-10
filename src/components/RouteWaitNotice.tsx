@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { getConnectivity, subscribeConnectivity } from "@/lib/connectivity";
 import { useLanguage } from "@/lib/i18n/language";
-import type { MsgKey } from "@/lib/i18n/en";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * FTU-1128 / FTU-0091 (audit 12-03): one way every route skeleton (Home, Jobs, Messages, Profile, Declutter, Log in)
@@ -30,7 +30,17 @@ function useWaitStage(): WaitStage {
   return stage;
 }
 
-export function RouteWaitNotice({ titleKey = "route.tooLong", offsetLeft }: { titleKey?: MsgKey; offsetLeft?: string }) {
+/**
+ * The stuck card's title per screen. Words through wordInLang, the English here and the Spanish in es.ts, so none of
+ * them rides boot (land #5223, Q178: in enCore they were on every page's first download, though only these bones,
+ * lazy, draw them).
+ */
+const STUCK_TITLES = {
+  "route.tooLong": "This page is taking too long to load.",
+  "home.tooLong": "Home is taking too long to load.",
+} as const;
+
+export function RouteWaitNotice({ titleKey = "route.tooLong", offsetLeft }: { titleKey?: keyof typeof STUCK_TITLES; offsetLeft?: string }) {
   const stage = useWaitStage();
   const { online } = useSyncExternalStore(subscribeConnectivity, getConnectivity, getConnectivity);
   const { t } = useLanguage();
@@ -40,8 +50,8 @@ export function RouteWaitNotice({ titleKey = "route.tooLong", offsetLeft }: { ti
     return (
       <div className={wrap} style={style}>
         <div data-testid="route-wait-card" data-wait="offline" className="liquid-glass p-card flex w-full max-w-md flex-col items-start gap-2 shadow-lg">
-          <p className="text-ds-18 font-bold leading-snug">{t("route.offlineTitle")}</p>
-          <p className="text-ds-14 text-muted-foreground">{t("route.offlineBody")}</p>
+          <p className="text-ds-18 font-bold leading-snug">{wordInLang("route.offlineTitle", "You're offline.")}</p>
+          <p className="text-ds-14 text-muted-foreground">{wordInLang("route.offlineBody", "This loads as soon as you're back.")}</p>
         </div>
       </div>
     );
@@ -50,7 +60,7 @@ export function RouteWaitNotice({ titleKey = "route.tooLong", offsetLeft }: { ti
     return (
       <div className={wrap} style={style}>
         <div data-testid="route-wait-card" data-wait="stuck" className="liquid-glass p-card flex w-full max-w-md flex-col items-start gap-2 shadow-lg">
-          <p className="text-ds-18 font-bold leading-snug">{t(titleKey)}</p>
+          <p className="text-ds-18 font-bold leading-snug">{wordInLang(titleKey, STUCK_TITLES[titleKey])}</p>
           <Button size="sm" onClick={() => window.location.reload()} className="mt-1 px-5 font-semibold">
             {t("core.tryAgain")}
           </Button>
@@ -61,7 +71,7 @@ export function RouteWaitNotice({ titleKey = "route.tooLong", offsetLeft }: { ti
   if (stage === "slow") {
     return (
       <div className={wrap} style={style}>
-        <p data-testid="route-wait-slow" className="text-ds-13 text-muted-foreground text-center">{t("route.slow")}</p>
+        <p data-testid="route-wait-slow" className="text-ds-13 text-muted-foreground text-center">{wordInLang("route.slow", "Still loading… slow connection?")}</p>
       </div>
     );
   }

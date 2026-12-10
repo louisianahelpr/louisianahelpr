@@ -17,7 +17,7 @@
  * @mutate src/pages/messages/useMessagesData.ts |       setDeepLinkPerson(await fetchDeepLinkPerson(deepLinkUserId)); |
  * @mutate src/pages/messages/messagesData/personOnlyLink.ts |     .filter((c) => c.otherUserId === userId && !c.teamThread) |     .filter((c) => !c.teamThread)
  * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |     AND NOT public.is_off_job(NEW.id, p.participant)\n |
- * @mutate supabase/migrations/20261206162525_block_stops_message_reminders.sql | WHERE (ub.blocker_id = m.receiver_id AND ub.blocked_id = m.sender_id) | WHERE (ub.blocker_id = m.receiver_id AND ub.blocked_id = m.receiver_id)
+ * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql | WHERE (ub.blocker_id = m.receiver_id AND ub.blocked_id = m.sender_id) | WHERE (ub.blocker_id = m.receiver_id AND ub.blocked_id = m.receiver_id)
  * @mutate supabase/migrations/20261206162933_job_talk_not_objectionable.sql |   IF NEW.flag_reason = 'objectionable' THEN | IF false THEN
  */
 import { readFileSync } from "node:fs";
@@ -259,7 +259,9 @@ describe("JOB-539: job-status rows reach only people on the job", () => {
 describe("JOB-604: a block ends the reminders and the alerts about that person", () => {
   it("JOB-604: the newest reminder sweep skips a conversation with a block either way, and a block clears the unread alerts", () => {
     const sweep = newest("sweep_unread_message_reminders");
-    expect(sweep.file).toBe(migration("_block_stops_message_reminders.sql"));
+    // Restated by Q4-61 (20261209214117: JOB-606 skips a closed or left chat, JOB-542 emails the first reminder); the
+    // JOB-604 block filter is verbatim.
+    expect(sweep.file).toBe(migration("_q4_61_message_alerts_follow_the_chat.sql"));
     expect(sweep.body).toMatch(/NOT EXISTS \(\s*SELECT 1 FROM public\.user_blocks ub\s+WHERE \(ub\.blocker_id = m\.receiver_id AND ub\.blocked_id = m\.sender_id\)\s+OR \(ub\.blocker_id = m\.sender_id AND ub\.blocked_id = m\.receiver_id\)\)/);
     const clear = newest("clear_message_alerts_across_block");
     expect(clear.body).toMatch(/DELETE FROM public\.notifications n\s+WHERE n\.type = 'message'\s+AND n\.read IS NOT TRUE/);

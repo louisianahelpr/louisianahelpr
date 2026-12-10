@@ -159,8 +159,10 @@ export type EnrichedApplication = Application & {
 };
 
 /** Who the after-completion prompt (CompletionPrompts) reviews, and whether
- *  this poster already tipped (then the tip step is skipped; UX-7). */
-export type CompletionPromptTarget = { job: Job; revieweeId: string; revieweeName: string; tipped?: boolean };
+ *  this poster already tipped (then the tip step is skipped; UX-7).
+ *  JOB-367: `isHelper` is the side whose tap finished the job, set where that is known. A crew has no lead
+ *  (jobs.helper_id NULL), so it can never be worked out again from the job row. */
+export type CompletionPromptTarget = { job: Job; revieweeId: string; revieweeName: string; tipped?: boolean; isHelper: boolean };
 
 export type AppliedApp = Application & {
   /** JOBS-12: what is left to read of a job closed to this Helpr (get_closed_application_job_labels). */

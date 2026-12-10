@@ -29,6 +29,7 @@ import { CHART_TICK_PX, CHART_TOOLTIP_PX } from "@/lib/chartText";
 import { salesEarnedIn, type SalePayout } from "@/lib/declutter/salePayouts";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 
 // jobs.offered_to_helper_id is not client-selectable (20260915045110).
 type Job = ReadableJobRow;

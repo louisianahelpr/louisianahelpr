@@ -376,6 +376,13 @@ describe("fixture-job visibility — one switch, every surface", () => {
     // payment it is reacting to. 'open' is a precondition in both, never a feed.
     ["public.cancel_quote_request", "single-job mutation on the caller's own quote job; status is a precondition"],
     ["public.quote_job_funded_hires_quoter", "AFTER-trigger re-reading the one job being funded; status is a precondition"],
+    // Job visits (20261209235000, 20261209235001): each reads ONE job's 'open' status as a precondition for a visit
+    // the caller is party to (the poster or that Helpr), or, in the sweep, for a reminder on an ACCEPTED visit; none
+    // lists jobs to anyone. Who may ASK to visit a seed job is request_job_visit's seed_hidden_for check (the apply gate's).
+    ["public.get_job_visits", "the visits on ONE job, to its poster or that Helpr only; 'open' gates the street, not a feed"],
+    ["public.sweep_job_visit_reminders", "service-only reminder for accepted visits; 'open' is a precondition, not a feed"],
+    ["public.job_visit_chat_open", "authorisation check on one job (the caller's own accepted visit)"],
+    ["public.can_send_message_to_in_job", "authorisation check on one job and one receiver"],
   ]);
 
   it("every migration object that SELECTS open jobs is gated or declared not-a-feed", () => {

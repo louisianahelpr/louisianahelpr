@@ -127,6 +127,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_admin_record_ship_claim: "tags", // train 7 (20261103213005): the claim payout row copies the order's is_seed
   declutter_admin_request_return_label: "tags", // train 7 (20261103212046): the return-label row copies the order's is_seed
   declutter_ship_problem_scan: "alerts", // train 7 (20261103204805): the opened problem copies is_seed; a test order raises no admin alert
+  declutter_admin_item: "tags", // DEC-573 (20261210211000): the admin's read of one reported listing returns is_seed so the dialog says "a test listing"; admin-only, gates no money
   declutter_admin_pending_items: "hides",
   declutter_admin_reported_questions: "tags", // B48 (20261101021934): the admin's read returns is_seed so the queue drops test questions and answers
   declutter_admin_reported_reviews: "tags", // A3-75 (20261102040000): the admin's read returns is_seed so the queue drops test reviews
@@ -134,6 +135,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_block_wanted_poster: "hides", // posting audit #8: a test post reads as not found to a member
   declutter_wanted_hold_photos: "alerts", // posting audit #8: a test post's held photo files no report for admin
   report_message_party_and_copy: "hides", // posting audit #8: a member can't report a test post they can't see
+  report_declutter_item_copy: "hides", // DEC-573 (20261210211000): a member can't report a test listing they can't see (the question branch's rule)
   declutter_admin_reported_items: "tags", // B77 (20261030071816): the admin's reported-listings read returns is_seed so a test listing is labelled; admin-only, it hides nothing and gates no money
   shops_admin_reported_reviews: "tags", // Q1948 (20261112094500): the admin's reported shop reviews return is_seed (review, order or either person) so the queue drops test rows; admin-only, gates no money
   shops_check_sweep_claim: "hides", // S2-001 (20261112223654): the server photo-check sweep never claims a seed item, a test account's item or a hidden shop's; service_role only, gates no money

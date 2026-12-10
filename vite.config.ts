@@ -2098,6 +2098,11 @@ export default defineConfig(({ mode, command }) => ({
               test: (id: string) => SHARED_DIR_RE.test(id) && homeOnly(norm(id)) && reachesClient.has(norm(id)),
               minShareCount: 2,
               priority: 11,
+              // Land #5229 (12-09): with the proof-photo signer off Home's reach the group fell under the global
+              // minSize (30_000 above), was not formed, and its modules (authSignOut, useFeature...) joined home-shared, which
+              // the guest landing imports: the Supabase client went onto Index's first paint (check-deferred-vendors,
+              // CI 48437688225). The split is by what a module imports, never by size.
+              minSize: 0,
               includeDependenciesRecursively: false /* the modules alone, as in home-shared */,
             },
             {

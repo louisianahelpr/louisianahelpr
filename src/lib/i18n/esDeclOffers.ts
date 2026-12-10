@@ -198,5 +198,6 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.card.opening": "Abriendo…",
   "dof.card.notNow": "Ahora no",
   "dof.card.notSaved": "No se guardó ninguna tarjeta, así que todavía no pasó nada.",
+  "dof.card.toAccept": "Para aceptar, agrega una tarjeta primero. Solo se cobra cuando pagas.",
   "dof.yo.yourPrice": "Su precio: {amount}",
 };

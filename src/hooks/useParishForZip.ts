@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { MsgKey } from "@/lib/i18n/en";
+import "@/lib/i18n/enZipWords"; // registers UNKNOWN_ZIP_MESSAGE's English with t()
 import { resolveCityByZip, resolveParishByZip, type ParishResolution } from "@/lib/parishLookup";
 
 /**
@@ -63,7 +64,7 @@ export function useParishForZip(zipCode: string, town?: string, setTown?: (town:
 /**
  * The one sentence every ZIP field shows for an unrecognised ZIP. Shared so the
  * three surfaces cannot drift into three different explanations of the same
- * thing. It is the dictionary key (en.ts / es.ts): render it as t(UNKNOWN_ZIP_MESSAGE).
+ * thing. It is the dictionary key (enZipWords.ts, imported above / es.ts): render it as t(UNKNOWN_ZIP_MESSAGE).
  * Deliberately does NOT say "invalid": an out-of-state ZIP is a real ZIP,
  * it is just not one this Louisiana-only app can place.
  */

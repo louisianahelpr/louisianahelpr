@@ -14,6 +14,7 @@ import { formatJobDate } from "@/lib/dateUtils";
 import { cn } from "@/lib/utils";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { formatPriceExact } from "@/lib/format";
 
 /** The day before a "YYYY-MM-DD" visit, at noon UTC so the shift never lands a day early. */
 function dayBefore(ymd: string): string {
@@ -121,7 +122,8 @@ export function RecurringVisitPayments({ userId, className }: { userId: string; 
   return (
     <section aria-label="Visits waiting on payment" className={cn("flex flex-col gap-2", className)}>
       {data.map((row) => {
-        const dollars = (row.amount_cents / 100).toFixed(2);
+        // JOB-525: the app's money format ("$350", "$350.50"), not toFixed's "$350.00".
+        const dollars = formatPriceExact(row.amount_cents / 100);
         const busy = payingId === row.id;
         return (
           <div key={row.id} className="rounded-ds-md border border-border bg-card p-3 flex flex-col gap-2">
@@ -134,7 +136,8 @@ export function RecurringVisitPayments({ userId, className }: { userId: string; 
                 {row.jobs?.title ? `"${row.jobs.title}"` : "Your repeating job"} on {formatJobDate(row.visit_date)} is ${dollars}.{" "}
                 {wordInLang(
                   "jw.visitPayBody",
-                  `Payments this size need your OK. Pay by ${formatJobDate(dayBefore(row.visit_date))} or this visit isn't booked, and you won't be charged for it.`,
+                  // JOB-525: name the $300 rule (charge-recurring-visits never charges these off-session) and why.
+                  `Payments of $300 or more need your OK, so your bank can check it's you. Pay by ${formatJobDate(dayBefore(row.visit_date))} or this visit isn't booked, and you won't be charged for it.`,
                   { deadline: formatJobDate(dayBefore(row.visit_date)) },
                 )}
               </p>

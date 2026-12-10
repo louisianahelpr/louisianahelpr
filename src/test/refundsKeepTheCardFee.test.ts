@@ -448,6 +448,9 @@ const TS_MONEY_TOUCHES: string[] = [
   'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders") .select("buyer_id, seller_id").eq("id", orderId).maybeSingle()',
   "supabase/functions/declutter-checkout/index.ts: if (!raise?.raise_id || raise.raise_cents !== raiseCents || raise.raise_cents + raise.card_fee_cents !== raise.total_cents) {",
   'supabase/functions/declutter-checkout/index.ts: { quantity: 1, price_data: { currency: "usd", unit_amount: raise.raise_cents + raise.card_fee_cents,',
+  // DEC-129 (Q4-10) remove_line: READS the cart line's order status and its open page id, to close that Stripe page
+  // before the buyer's own declutter_remove_cart_item runs. No money column, no refund, no fee, no write here.
+  'supabase/functions/declutter-checkout/index.ts: .from("declutter_orders") .select("status, stripe_checkout_session_id").eq("id", orderId).maybeSingle()',
   // Q1934: the seller payout READS whether the order's damaged-in-delivery refund already went (then it is sent from
   // the platform balance, no source_transaction). No money column, no write.
   'supabase/functions/declutter-money/index.ts: .from("declutter_refunds").select("id") .eq("order_id", p.order_id).eq("reason", "delivery_damage").eq("status", "succeeded").limit(1)',
@@ -826,9 +829,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // S016 (20261112075428, Shops audit 11-12): one more needs-you step (shop_order) dropped at claim when answered; no refund, amount or fee.
       // SHO-474 (20261206172242, fix queue Q1-27, read 12-6): the step_done check also covers the stored type 'shops_orders',
       // and the claim returns the fixed link '/shops/dashboard' for a Shops needs-you text; no refund, amount or fee.
-      sms_claim_due: "20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql a4a9f749e5c61dad", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
+      // JOB-609 (fix queue 12-03 Q4-61, 20261209214118): a job reminder text follows that reminder's own switch; no refund, amount or fee.
+      sms_claim_due: "20261209214118_q4_61_texts_follow_job_reminder_switches.sql a433e74189165755", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
       // 20261108200000 (Jobs audit 11-08, lander read): only adds work_status / job_updates to two SMS kind rows; no amount or fee.
-      sms_kind_for: "20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql 781a58578831d976", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
+      // JOB-610 (fix queue 12-03 Q4-61, 20261209214119): the 'Running late' notice texts as starting_soon; no refund, amount or fee.
+      sms_kind_for: "20261209214119_q4_61_running_late_reaches_the_poster.sql 706f396adadc693c", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
       // A3-85 (20261102002011, read by Builder 151): deadline reminders for an open offer or refund request; reads the
       // request's answer-by times, writes needs_you_reminder_sends and sends a notice of kind 'declutter_refunds'. No
       // refund row, amount or fee is read or written.
@@ -850,7 +855,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Re-pinned (Q3-22 review FTU-0813, 12-07): 20261207200500 restates 20261206124327 verbatim plus two titles
       // ('Meeting booked', 'Meeting time changed' under declutter_pickups), checked by a line diff; still a title-to-kind
       // map, no amount.
-      declutter_notice_type: "20261207200500_declutter_meeting_notices_are_pickups.sql 15f0af2a117a6d11",
+      // Re-pinned (land #5223, 12-09): 20261209120008 restates 20261207200500 verbatim plus four titles ('Offer accepted
+      // for you', 'Offer declined for you' under declutter_offers; 'Offer on your Wanted post' under declutter_wanted;
+      // 'A problem was reported on your purchase' under declutter_refunds, the kind its 'warning' fallback already
+      // gave), checked by a line diff; still a title-to-kind map, no amount.
+      declutter_notice_type: "20261209120008_wanted_reply_notice_says_offer.sql c0319ba41db311c7",
       // Q2307 (20261021204947), reviewed: a payment on an order a party has left is refunded in full as 'order_closed'
       // (full_platform_absorbs: nobody at the table did anything wrong); a replay answers the same refund row, and the
       // payment that already paid a settled order answers already_paid (money re-review R1).
@@ -887,6 +896,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       declutter_seller_on_time_handovers: "20261208040000_declutter_reviews_badges_close_and_notify.sql f845c0ab236fd435",
       get_public_profile_stats: "20261208040000_declutter_reviews_badges_close_and_notify.sql e27789b6b12346f3",
       public_profile_by_handle: "20261208040000_declutter_reviews_badges_close_and_notify.sql 8f7c6316dfb07cc0",
+      // Q4-34 part 2 (20261209150000, DEC-496; reviewed 12-09): read-only of refunds, the same "refunded in full" test as
+      // leave_review, to send no review ask for a sale refunded in full. Its only writes are the two *_review_asked_at
+      // stamps on declutter_orders and the notice; no refund, amount, fee or payout is read or written.
+      declutter_review_reminders: "20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql 0a81d3263f0961af",
       // B100 (20261030134109): take back a problem report. Records no refund: it only marks the problem and the buyer's own
       // to_admin refund request 'withdrawn'; no amount, fee or payout is read or written.
       // T9 (20261031004529): taking back the buyer's no-show report also clears it, so the sweep can't refund on it; verdict owed.

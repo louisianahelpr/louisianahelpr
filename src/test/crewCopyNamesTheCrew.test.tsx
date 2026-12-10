@@ -17,7 +17,7 @@
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | release the money to ${crew ? "your crew" : "your Helpr"} | release the money to ${"your Helpr"}
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | helperName={crew ? "Your crew" : job.helper_id | helperName={job.helper_id
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |   const reviewAria = crew && nextCrewMember |   const reviewAria = false && nextCrewMember
- * @mutate src/components/GroupJobHelpers.tsx | When you approve, every Helpr on the crew is paid their share. | Each Helpr is paid on their own when you confirm.
+ * @mutate src/components/job-card/CrewHowItWorks.tsx | "When the whole crew is done, Approve pays anyone you haven't confirmed yet." | "Each Helpr is paid on their own when you confirm."
  * @mutate supabase/functions/create-payment/index.ts | `Thanks for approving "${job.title}". ${isCrew ? "Every Helpr on your crew is" : "Your Helpr is"} paid | `Thanks for approving "${job.title}". Your Helpr is paid
  * @mutate supabase/functions/auto-release-payment/index.ts | You approved it, so ${job.is_group_job === true ? "every Helpr on your crew is" : "your Helpr is"} paid | You approved it, so your Helpr is paid
  */
@@ -86,8 +86,9 @@ describe("a crew job's words name the crew", () => {
   });
 
   it("B10: 'How crew jobs work' says one approval pays the whole crew", () => {
-    const crew = code("src/components/GroupJobHelpers.tsx");
-    expect(crew).toContain("When you approve, every Helpr on the crew is paid their share.");
+    // JOB-512 (Q4-74): the box is numbered steps in CrewHowItWorks; its last line says Approve pays the rest of the crew.
+    const crew = code("src/components/job-card/CrewHowItWorks.tsx");
+    expect(crew).toContain("When the whole crew is done, Approve pays anyone you haven't confirmed yet.");
     expect(crew).not.toContain("paid on their own when you confirm");
   });
 });

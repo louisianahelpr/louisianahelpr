@@ -1,5 +1,7 @@
 import { formatUsd } from "@/components/money/MoneyNote";
 import { DISPUTE_CLOSE_COPY, type disputeCloseReason } from "@/components/disputeCloseReason";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 
 /**
  * Board 142's decision card and its helpers, out of DisputeTimelineDialog
@@ -40,16 +42,35 @@ export function outcomeHeadline(
     return poster >= 1 ? "Decision: full refund" : poster <= 0 ? "Decision: paid to the Helpr" : "Decision: split";
   }
   if (side === "helpr") return poster >= 1 ? "No payment" : poster <= 0 ? "Paid in full" : "Partial payment";
-  if (side === "poster") return poster >= 1 ? "Full refund" : poster <= 0 ? "No refund" : "Partial refund";
+  // JOB-476: the card cost is kept on every refund (refundAmount.ts, owner 2026-10-14), so "Full refund" sat over
+  // less than was charged. "Refunded" plus refundedNote() under the amount says what came back.
+  if (side === "poster") return poster >= 1 ? wordInLang("jw.dispute.refunded", REFUNDED_HEADLINE) : poster <= 0 ? "No refund" : "Partial refund";
   return poster >= 1 ? "Full refund" : poster <= 0 ? "Paid to the Helpr" : "Split decision";
 }
 
-const TRACK = ["Filed", "Reviewing", "Decided"] as const;
+const REFUNDED_HEADLINE = "Refunded";
+export const REFUNDED_NOTE = "Everything except the card cost.";
+export const REFUNDED_NOTE_SETUP_FEE = "Everything except the card cost and the one-time setup fee.";
+
+/**
+ * JOB-476 review: what "Refunded" kept. execute-dispute-split keeps the card cost on every refund and, on a poster's
+ * first job, the one-time setup fee too (setupFeeKeptCents reads jobs.onboarding_fee_amount). `setupFeeKept` null
+ * means not known, so no line rather than a guess.
+ */
+function refundedNote(setupFeeKept: boolean | null): string | null {
+  if (setupFeeKept === null) return null;
+  return setupFeeKept
+    ? wordInLang("jw.dispute.refundedNoteSetupFee", REFUNDED_NOTE_SETUP_FEE)
+    : wordInLang("jw.dispute.refundedNote", REFUNDED_NOTE);
+}
+
+// JOB-471: nobody at Helpr "reviews" an open dispute in its first 72 hours; the middle step says who decides.
+const TRACK = ["Filed", "Our team decides", "Decided"] as const;
 
 /** The one tracker shape (spec v2 §3): olive segments, the current step labelled. */
 export function DisputeTrack({ step }: { step: 0 | 1 | 2 }) {
   return (
-    <div className="mt-3" aria-label={`Step ${step + 1} of 3 · ${TRACK[step]}`} role="img">
+    <div className="mt-3" aria-label={`Step ${step + 1} of 3 · ${step === 1 ? wordInLang("jw.dispute.trackDecides", TRACK[1]) : TRACK[step]}`} role="img">
       <div className="grid grid-cols-3 gap-1.5">
         {TRACK.map((t, i) => (
           <span
@@ -62,7 +83,7 @@ export function DisputeTrack({ step }: { step: 0 | 1 | 2 }) {
       <div className="grid grid-cols-3 gap-1.5 mt-1.5">
         {TRACK.map((t, i) => (
           <span key={t} className={`text-ds-11 ${i === step ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
-            {t}
+            {i === 1 ? wordInLang("jw.dispute.trackDecides", t) : t}
           </span>
         ))}
       </div>
@@ -78,6 +99,7 @@ export function DisputeDecisionCard({
   executed,
   closeReason,
   decisionText,
+  setupFeeKept,
 }: {
   dispute: DecisionDispute | null;
   side: "poster" | "helpr" | null;
@@ -85,7 +107,10 @@ export function DisputeDecisionCard({
   executed: boolean;
   closeReason: ReturnType<typeof disputeCloseReason>;
   decisionText: string | null;
+  /** JOB-476: did this job keep a one-time setup fee (jobs.onboarding_fee_amount > 0)? null = not known. */
+  setupFeeKept: boolean | null;
 }) {
+  const note = headline === wordInLang("jw.dispute.refunded", REFUNDED_HEADLINE) ? refundedNote(setupFeeKept) : null;
   return (
         <div className={cardCls} style={cardStyle} data-dispute-decision="">
           {headline && (
@@ -99,9 +124,12 @@ export function DisputeDecisionCard({
           {executed && (
             side === "poster" ? (
               dispute?.execution_refund_cents != null && (
-                <p className="font-sans font-bold text-ds-22 mt-1 tabular-nums" style={{ color: "hsl(var(--accent-ink))" }}>
-                  {formatUsd(dispute.execution_refund_cents)} back to you
-                </p>
+                <>
+                  <p className="font-sans font-bold text-ds-22 mt-1 tabular-nums" style={{ color: "hsl(var(--accent-ink))" }}>
+                    {formatUsd(dispute.execution_refund_cents)} back to you
+                  </p>
+                  {note && <p className="font-sans text-ds-12 mt-0.5 text-muted-foreground">{note}</p>}
+                </>
               )
             ) : side === "helpr" ? (
               dispute?.execution_helper_cents != null && (
@@ -147,7 +175,8 @@ export function DisputeDecisionCard({
               {/* A person decided (decided_by set) or the 72-hour policy
                   did (auto-resolve-disputes, decided_by null). Never a
                   staff name (lead 10-21). */}
-              <span className="text-muted-foreground">{dispute?.decided_by ? <>— Helpr Support</> : <>— Helpr</>}</span>
+              {/* JOB-467: the decider is "our team" everywhere in this flow. */}
+              <span className="text-muted-foreground">{dispute?.decided_by ? wordInLang("jw.dispute.decidedByTeam", "From our team") : wordInLang("jw.dispute.decidedAfterDeadline", "From our team, after the deadline")}</span>
             </p>
           )}
         </div>

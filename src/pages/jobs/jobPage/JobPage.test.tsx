@@ -239,6 +239,9 @@ vi.mock("@/lib/jobOfferTargets", () => ({
   fetchJobOfferTargets: async (ids: string[]) => { offerTargetCalls.push(ids); return new Map(ids.map((i) => [i, "33333333-3333-3333-3333-333333333333"])); },
 }));
 vi.mock("@/hooks/useFeedPhase", () => ({ useFeedPhase: () => "ready", useProfileWaitPhase: () => "ready" }));
+// Job visits (owner 12-09): the open job's visit panel reads get_job_visits; no visit is asked on these jobs (the panel's
+// own behaviour is src/test/jobVisits1209/JobVisitPanel.test.tsx).
+vi.mock("@/lib/jobVisits", async (orig) => ({ ...(await orig<typeof import("@/lib/jobVisits")>()), fetchJobVisits: async () => [] }));
 // JA-17: the Working list's own read (fetchAppliedActivity) and handlers (useActivityActions), recorded here; the
 // handlers' own behaviour is useActivityActions.*.test.tsx and the offer card's tests.
 const workingApps = vi.hoisted(() => ({ rows: [] as Array<Record<string, unknown>> }));
@@ -1667,7 +1670,7 @@ describe("the poster acts on the job page (LEAD-JOBPAGE-LAYOUT, owner 2026-10-31
     renderPage();
     const crew = document.querySelector("[data-job-crew]") as HTMLElement;
     expect(crew).toBeTruthy();
-    expect(crew.textContent).toContain("Your crew · 2 of 2 hired");
+    expect(crew.textContent).toContain("Your crew · 2 of 2 accepted"); // JOB-510: both members accepted their spot
     expect(crew.querySelectorAll("[data-crew-member]").length).toBe(2);
     expect(screen.getByRole("button", { name: /Confirm Ann B\.'s work/ })).toBeTruthy();
     // A3-32 (audit 11-01): the line names the poster's step from the roster, never "Waiting on your crew to finish".

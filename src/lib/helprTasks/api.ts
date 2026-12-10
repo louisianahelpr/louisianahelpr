@@ -39,6 +39,8 @@ export interface OpenTask {
   take_home_cents: number;
   open_until: string;
   latest_pickup_at: string;
+  /** FTU-0979: the first item's first listing photo (public listing bucket), as the route's stop card shows; null for a shop delivery or a removed item. */
+  photo_path?: string | null;
 }
 
 /** A task as the caller may see it (helpr_task_view): fields the caller may not see are null. */

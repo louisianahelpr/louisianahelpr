@@ -1,4 +1,6 @@
 import { FINISH_POST_PARAM, isFinishLink, useOpenReviewWhenFinishLoaded } from "./finishPostLink";
+import { endPrefillFirstMount, wasPrefilled } from "./prefillOnce";
+import { zipBlocks, zipProblem, zipProblemWords } from "./zipCheck";
 import { useFeature } from "@/hooks/useFeature";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -54,6 +56,12 @@ export function usePostJobForm() {
   // listings, the buyer from the order card.
   // Read once per mount (Q1963): tapping Post drops the link from the URL but not the form.
   const { noDraft, declutterOrderId } = useDeclutterIntent(searchParams);
+  // JOB-063: this tab already filled the form from this link (read once per mount). Until the kept draft is known
+  // the prefill waits; with one, the draft opens (the edits) instead; with none, the link fills the form again.
+  const [prefilledBefore] = useState(() => wasPrefilled(searchParams));
+  const skipPrefill = prefilledBefore && (!draftLoaded || hasDraft);
+  // A later Post a job screen in this page load is an SPA visit, never a reload of the link (prefillOnce.ts).
+  useEffect(() => endPrefillFirstMount, []);
   const saveDraft = useCallback<typeof saveAnyDraft>((d) => { if (!noDraft) saveAnyDraft(d); }, [noDraft, saveAnyDraft]);
   const flushDraft = useCallback(() => { if (!noDraft) flushAnyDraft(); }, [noDraft, flushAnyDraft]);
   const [saving, setSaving] = useState(false);
@@ -181,6 +189,8 @@ export function usePostJobForm() {
   const [addrState, setAddrState] = useState("LA");
   const [zipCode, setZipCode] = useState("");
   const [parish, setParish] = useState<string | null>(null);
+  // JOB-050: the ZIP Louisiana has no parish for (zipCheck.ts).
+  const [zipNotFound, setZipNotFound] = useState<string | null>(null);
   const [dateNeeded, setDateNeeded] = useState("");
   // NO default. A pre-filled time (09:00 for a while, and before that a
   // blank that the wheel rendered as 12:00 AM) let the Logistics card flip to
@@ -333,6 +343,7 @@ export function usePostJobForm() {
   // dependency array is unchanged.
   const { saveDraftNow } = useJobFormEffects({
     searchParams,
+    skipPrefill,
     profile,
     saveDraft,
     flushDraft,
@@ -360,6 +371,7 @@ export function usePostJobForm() {
     setDateWindowEnd,
     onFinishLoaded: () => setFinishLoaded(true),
     setParish,
+    setZipNotFound,
     setOfferToHelperId,
     setOfferToHelperName,
     // JOB-046: a repost keeps these.
@@ -523,10 +535,19 @@ export function usePostJobForm() {
     })();
   }, [user, draftLoaded, hasDraft, searchParams, loadDraftAndContinue]);
 
+  // JOB-063: a reload of a prefilled link opens the kept draft (what the poster changed), once.
+  const reloadDraftDone = useRef(false);
+  useEffect(() => {
+    if (reloadDraftDone.current || !prefilledBefore || !draftLoaded || !hasDraft) return;
+    reloadDraftDone.current = true;
+    loadDraft();
+  }, [prefilledBefore, draftLoaded, hasDraft, loadDraft]);
+
   const resumeDone = useRef(false);
   // FTU-0141: the verified sign-up came back to a browser that doesn't have the guest's post (the confirm email
   // opened in Safari, the post was typed inside Facebook): the entry screen says where it is, never a blank start.
   const [resumeMissing, setResumeMissing] = useState(false);
+  const [resumeOffersPhotos, setResumeOffersPhotos] = useState(false);
   useEffect(() => {
     if (resumeDone.current || !user || !draftLoaded || !wantsDraftResume(searchParams)) return;
     resumeDone.current = true;
@@ -535,7 +556,11 @@ export function usePostJobForm() {
       return;
     }
     track("post_job_guest_signup", { step: "resumed" });
-    setFormPage(loadDraftAndContinue() ? 4 : 1);
+    const resumed = loadDraftAndContinue();
+    setFormPage(resumed ? 4 : 1);
+    // FTU-0287: the guest was told "You can add photos after you sign up", and the post reopens on Budget, past the
+    // photos. Budget then offers them once (ResumePhotosCard).
+    if (resumed) setResumeOffersPhotos(true);
   }, [user, draftLoaded, hasDraft, searchParams, loadDraftAndContinue]);
 
   // Review-gate + pre-submit checks + job-insert/payment flow. Extracted
@@ -551,6 +576,7 @@ export function usePostJobForm() {
   const cardHoldSwitch = useFeature("card_hold_at_post");
   const cardHoldOn = cardHoldSwitch || isGuest;
   const { handleReview, handleSubmit } = useJobSubmit({
+    zipNotFound,
     posterFeeOn,
     // JOB-096: a paid checkout sheet's helpr:// bounce closes the sheet (which lands here too) and opens
     // payment-success itself; don't push it a second time. Replace: Back from a paid job never reopens its form.
@@ -562,6 +588,7 @@ export function usePostJobForm() {
     setSaving,
     setRedirecting,
     setStep,
+    setFormPage,
     setConfirmed,
     flushDraft,
     title,
@@ -629,6 +656,7 @@ export function usePostJobForm() {
     budgetComplete,
     helprActivity,
   } = useJobDerived({
+    zipBlocked: zipBlocks(zipProblem(zipCode, zipNotFound)),
     budget,
     isUrgent,
     urgentFee,
@@ -717,6 +745,7 @@ export function usePostJobForm() {
   // query and cache key as the entry screen; unknown (still loading) counts as not first.
   const isFirstPost = usePostedBefore(useRecentPostedJobs(3)) === false;
 
+  const zipIssue = zipProblem(zipCode, zipNotFound);
   return {
     isFirstPost,
     cardHoldOn,
@@ -766,6 +795,13 @@ export function usePostJobForm() {
       setSearchParams(next, { replace: true, state: location.state });
     },
     resumeMissing,
+    /** JOB-050: what is wrong with the ZIP ("short" / "unknown"), or null. */
+    zipIssue,
+    /** JOB-050: the ZIP field's own warning line for that problem, or null (LogisticsSection's zipWarning). */
+    zipWarning: zipIssue ? zipProblemWords(zipIssue, zipCode) : null,
+    /** FTU-0287: a guest's post reopened after sign-up; Budget offers the photos they were told to add later. */
+    resumeOffersPhotos,
+    dismissResumePhotos: () => setResumeOffersPhotos(false),
     // JOB-049: came back from Stripe's page without paying (Review and the draft card say nothing was charged).
     // True from the first render of the return (the URL), so the draft card never flashes "You started paying".
     checkoutCancelled: checkoutCancelled || readCheckoutCancelReturn(searchParams) !== null,

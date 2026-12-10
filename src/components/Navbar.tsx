@@ -349,7 +349,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               className="hidden md:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"
             >
               <Link
-                to={guestBack ? loginUrlFor(guestBack) : "/login"}
+                to={loginUrlFor(guestBack)}
                 onMouseEnter={() => prefetchRoute("/login")}
                 onFocus={() => prefetchRoute("/login")}
               >

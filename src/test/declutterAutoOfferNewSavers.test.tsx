@@ -30,6 +30,12 @@ vi.mock("@/lib/declutter/sellerTools", async (orig) => ({
   setAutoLikerOffer: async (id: string, pct: number | null) => { calls.push([id, pct]); return pct === null ? null : { percent_off: pct, amount_cents: 1800 }; },
 }));
 
+// DEC-079: the sheets read the listing's lowest price (the Manage read); none set here, so every percent is offered.
+vi.mock("@/lib/declutter/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/api")>()),
+  fetchManageState: async () => null,
+}));
+
 import { AutoLikerOfferRow, SaverOfferLine, saverOfferPriceLine } from "@/components/declutter/SaverOffer";
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { blankComments } from "./helpers/blankNonCode";

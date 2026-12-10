@@ -272,6 +272,9 @@ export const enSellForm = {
   "sf.pg.writing": "Writing each listing",
   "sf.pg.reading": "Reading your photos",
   "sf.pg.readingNow": "Reading your photos…",
+  // V-236 (fix queue 12-03, Q3-38): Set up selling shows the price drops as a switch, in normal text, not in the fine print.
+  "sf.fs.setupDropsOn": "Lowers {pct}% each evening, never below half your asking price. Turn it off to keep your price.",
+  "sf.fs.setupDefaultsRest": "We set the rest for you: porch pickup, offers on, trades off, and it never turns free on its own.",
 } as const;
 
 addEnglish(enSellForm);

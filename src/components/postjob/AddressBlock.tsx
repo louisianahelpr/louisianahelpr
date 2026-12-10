@@ -29,6 +29,8 @@ interface AddressBlockProps {
   setAddrState: (v: string) => void;
   zipCode: string;
   setZipCode: (v: string) => void;
+  /** JOB-050: the ZIP is short, or one Louisiana doesn't have (post-job/zipCheck.ts): said under the fields. */
+  zipWarning?: string | null;
   /** The "Only your city is shown" line. Off where the screen draws its own
    *  privacy note (Post a job's WHERE, board 45). */
   privacyLine?: boolean;
@@ -45,7 +47,7 @@ interface AddressBlockProps {
  * without a city or ZIP, so nothing is ever unreachable. The e2e journeys type ZIP 99999 through
  * that path on purpose (no parish, so no real Helpr is notified).
  */
-export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, addrState, setAddrState, zipCode, setZipCode, privacyLine = true }: AddressBlockProps) {
+export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, addrState, setAddrState, zipCode, setZipCode, zipWarning = null, privacyLine = true }: AddressBlockProps) {
   const mapKitReady = useMapKitJs() === "ready";
   const [manual, setManual] = useState(false);
   const [changing, setChanging] = useState(false);
@@ -176,7 +178,7 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
             </div>
             <div className="space-y-1.5 min-w-0">
               <Label htmlFor="zipCode" className="text-ds-11 text-muted-foreground">ZIP</Label>
-              <Input id="zipCode" value={zipCode} onChange={(e) => setZipCode(e.target.value)} required maxLength={10} inputMode="numeric" autoComplete="postal-code" aria-label="ZIP code" aria-invalid={streetAddress.trim().length > 0 && !zipCode.trim()} className="px-3 text-ds-14" />
+              <Input id="zipCode" value={zipCode} onChange={(e) => setZipCode(e.target.value)} required maxLength={10} inputMode="numeric" autoComplete="postal-code" aria-label="ZIP code" aria-invalid={(streetAddress.trim().length > 0 && !zipCode.trim()) || !!zipWarning} className="px-3 text-ds-14" />
             </div>
           </div>
           {/* Address-gate hint — the submit button stays disabled until Zip is
@@ -192,6 +194,8 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
           )}
           </>
         )}
+        {/* JOB-050: under the fields, or under the picked address's line (a pick can carry a ZIP we don't know). */}
+        {zipWarning && <FieldError>{zipWarning}</FieldError>}
         {/* Parish is silently looked up from zip for Louisiana sales tax (admin-only). */}
         {privacyLine && (
           <p className="text-ds-11 text-muted-foreground flex items-center gap-1.5">

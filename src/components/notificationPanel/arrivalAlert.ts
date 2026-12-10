@@ -1,14 +1,27 @@
-import { getPushPermission, showLocalNotification } from "@/lib/pushNotifications";
+import { report } from "@/lib/errorLogger";
+import { isNativePlatform } from "@/lib/nativeInit";
 import { notificationDestination } from "./notificationDestination";
+import { arrivalMayAlert } from "./arrivalGate";
 import type { Notification } from "./types";
 
 /**
- * What a mounted bell adds to a live arrival: the chime, a vibration, and a
- * local notification while the tab is hidden. Moved verbatim out of
- * NotificationPanel.tsx (its god-component ratchet, Q104 landing).
+ * What a mounted bell adds to a live arrival on the website: a toast that says what arrived, with a View button, plus
+ * the chime and a vibration. Moved out of NotificationPanel.tsx (its god-component ratchet, Q104 landing).
+ *
+ * JOB-607 / FTU-0498 (fix queue 12-03 Q4-61): no local system pop-up any more. The server's web push delivers the
+ * alert while the tab is in the background, and it is the one that honours the member's Push switch, category
+ * switches and quiet hours, so the old hidden-tab pop-up made every alert arrive twice and ignored all of those. The
+ * chime and toast now play only on a visible tab, with Push on, outside quiet hours, never for job matches or
+ * giveaway reminders, and never for the chat the member is reading (arrivalGate.ts).
  */
-export function alertNotificationArrival(n: Notification) {
-  // Play notification chime + vibrate
+let goTo: ((path: string) => void) | null = null;
+
+/** The Inbox icon hands over its router navigate, so the toast's View opens the row's page in the app. */
+export function setArrivalNavigate(navigate: ((path: string) => void) | null): void {
+  goTo = navigate;
+}
+
+function chime() {
   try {
     const ctx = new (window.AudioContext || (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)();
     const osc = ctx.createOscillator();
@@ -29,10 +42,30 @@ export function alertNotificationArrival(n: Notification) {
     // Best effort, never reported: no AudioContext (old WebView, autoplay policy) just means no chime;
     // the badge and the row itself still arrive. Same as when this lived in NotificationPanel.tsx.
   }
+}
+
+export function alertNotificationArrival(n: Notification): void {
+  arrivalAlerted(n).catch((err: unknown) => report(err, { severity: "warning", tags: { area: "notifications", op: "arrivalAlert" } }));
+}
+
+/** Resolves true when it chimed (and, on the website, showed the toast). The realtime listener does not wait on it. */
+export async function arrivalAlerted(n: Notification): Promise<boolean> {
+  if (!(await arrivalMayAlert(n))) return false;
+  chime();
   if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-  if (document.hidden && getPushPermission() === "granted") {
-    // Same resolution as a tap in the panel — a realtime row must
-    // not open somewhere different from the row it just inserted.
-    showLocalNotification(n.title, n.message, notificationDestination(n) ?? undefined);
-  }
+  // JOB-607: in the iPhone/Android app the push listener (nativePush.ts pushNotificationReceived) already shows this
+  // toast when the push lands with the app open, so a second one here would make every notice arrive twice.
+  if (isNativePlatform) return true;
+  // The same toast the app shows for a push that lands while it is open (nativePush.ts), in the reader's language.
+  const [{ toast }, { t, getLang }, { noticeInSpanish }] = await Promise.all([
+    import("sonner"), import("@/lib/i18n/language"), import("@/lib/i18n/noticeEs"), import("@/lib/i18n/enNotifications"),
+  ]);
+  const say = (text: string | undefined) => (text && getLang() === "es" ? noticeInSpanish(text) : text);
+  // Same resolution as a tap in the panel: a realtime row never opens somewhere different from the row itself.
+  const to = notificationDestination(n);
+  toast(say(n.title) || t("notif.toastNew"), {
+    description: say(n.message) || undefined,
+    action: to && goTo ? { label: t("notif.view"), onClick: () => goTo?.(to) } : undefined,
+  });
+  return true;
 }

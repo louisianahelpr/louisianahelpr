@@ -91,6 +91,22 @@ export async function subscribeWebPush(): Promise<WebPushSyncResult> {
 }
 
 /**
+ * JOB-608: this browser's push endpoint, so a password reset keeps this browser while it removes the others. null
+ * when this browser has no subscription; undefined when it could not tell (then nothing is removed).
+ */
+export async function currentWebPushEndpoint(): Promise<string | null | undefined> {
+  if (!hasWebPushApis()) return null;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    return sub?.endpoint ?? null;
+  } catch (err) {
+    report(err, { severity: "warning", tags: { area: "push", op: "webPushEndpoint" } });
+    return undefined;
+  }
+}
+
+/**
  * Sign-out: delete this browser's row (while the session still exists, so the
  * signed-in caller's unregister_push_subscription call is allowed) and drop the browser subscription, so
  * the next person to sign in on this browser is never sent the last one's

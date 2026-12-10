@@ -45,7 +45,10 @@ await db.exec(`
     dropoff_lat numeric, dropoff_lng numeric, pickup_photo_path text, dropoff_photo_path text, handed_over_at timestamptz,
     handed_over_to uuid, stuck_stage text, stuck_reason text, stuck_note text, stuck_fault text, stuck_fix_by timestamptz,
     stuck_fix_note text, stuck_return_by timestamptz, stuck_choice text, stuck_choice_by timestamptz, stuck_collect_note text,
-    returned_at timestamptz, return_photo_path text, return_answer_by timestamptz, close_note text);
+    returned_at timestamptz, return_photo_path text, return_answer_by timestamptz, close_note text,
+    is_seed boolean not null default false);
+  -- helpr_deliveries_done leaves out test data (land #5223): no test members in this world.
+  create function public.is_test_member(uuid) returns boolean language sql stable as $f$ select false $f$;
   create table public.helpr_task_events (task_id uuid, actor_id uuid, task_event text, created_at timestamptz default now());
   create table public.profiles (user_id uuid primary key, full_name text, avatar_url text, idv_status text,
     stripe_identity_verified boolean not null default false);

@@ -20,7 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 
 /** Columns written on tap. Only these two: the upsert leaves every other preference exactly as the member set it. */
-export const EMAILS_ON_PATCH = { email_promotions: true, email_enabled: true } as const;
+const EMAILS_ON_PATCH = { email_promotions: true, email_enabled: true } as const;
 
 export async function optInToEmails(userId: string): Promise<void> {
   const prefs = await supabase

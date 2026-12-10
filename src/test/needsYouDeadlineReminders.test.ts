@@ -70,10 +70,10 @@ describe("needs-you deadline reminders (A3-85)", () => {
     expect(quiet).toContain("< time '08:00'");
   });
 
-  // @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |     WHEN p_type = 'payment' AND p_title IN ('Check out within 24 hours', '2 hours left to check out') THEN 'needs_you' |     WHEN p_type = 'payment' AND p_title IN ('Check out within 24 hours') THEN 'needs_you'
-  // @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'needs_you' |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'job_update'
+  // @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql |     WHEN p_type = 'payment' AND p_title IN ('Check out within 24 hours', '2 hours left to check out') THEN 'needs_you' |     WHEN p_type = 'payment' AND p_title IN ('Check out within 24 hours') THEN 'needs_you'
+  // @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'needs_you' |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'job_update'
   // @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'shops_orders')) |                      'declutter_refunds', 'declutter_pickups', 'shops_orders'))
-  // @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |       OR (r.kind = 'needs_you' AND n.created_at < v_now - interval '1 hour') |       OR false
+  // @mutate supabase/migrations/20261209214118_q4_61_texts_follow_job_reminder_switches.sql |       OR (r.kind = 'needs_you' AND n.created_at < v_now - interval '1 hour') |       OR false
   it("every needs-you notice is texted as 'needs_you', the trigger wakes for its types, and a late text is dropped", () => {
     const kind = newestFunctionBody("sms_kind_for");
     expect(kind).toContain("WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'needs_you'");
@@ -94,9 +94,9 @@ describe("needs-you deadline reminders (A3-85)", () => {
   // 20261102034632 (B137): a needs-you text whose step was done while it waited is dropped at claim time ('step_done'),
   // matched to its reminder's claim row; behaviour (6 scenarios, planted defects) is
   // src/test/pglite/smsNeedsYouStepDone.pglite.mjs. These are the rule's anchors in the newest sms_claim_due.
-  // @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |         v_reason := 'step_done'; |         v_reason := NULL;
-  // @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql | o.status = 'open' AND o.respond_by = s.deadline | o.status = 'open'
-  // @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql | q.status = 'offered' AND q.offer_answer_by = s.deadline | q.status = 'open' AND q.offer_answer_by = s.deadline
+  // @mutate supabase/migrations/20261209214118_q4_61_texts_follow_job_reminder_switches.sql |         v_reason := 'step_done'; |         v_reason := NULL;
+  // @mutate supabase/migrations/20261209214118_q4_61_texts_follow_job_reminder_switches.sql | o.status = 'open' AND o.respond_by = s.deadline | o.status = 'open'
+  // @mutate supabase/migrations/20261209214118_q4_61_texts_follow_job_reminder_switches.sql | q.status = 'offered' AND q.offer_answer_by = s.deadline | q.status = 'open' AND q.offer_answer_by = s.deadline
   it("a needs-you text whose step is already done is dropped at claim time, matched to its own claim", () => {
     const claim = newestFunctionBody("sms_claim_due").replace(/\s+/g, " ");
     expect(claim).toContain("v_reason := 'step_done';");

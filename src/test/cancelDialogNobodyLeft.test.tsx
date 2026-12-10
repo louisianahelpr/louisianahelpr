@@ -49,7 +49,7 @@ describe("cancel dialog for a crew where nobody came", () => {
 
   it("says all of the money comes back, shows no step, and Back to you is the server's number", async () => {
     render(<CancellationDialog {...props} nobodyLeft />);
-    expect(screen.getByTestId("cancel-nobody-left")).toHaveTextContent("Cancel now and all of your money comes back to your card.");
+    expect(screen.getByTestId("cancel-nobody-left")).toHaveTextContent("Cancel now and most of your money comes back to your card.") // JOB-421 (Q4-60);
     expect(document.body.textContent).not.toMatch(/YOU ARE HERE/);
     expect(document.body.textContent).not.toMatch(/Most of your payment/);
     expect(document.body.textContent).not.toMatch(/Before a Helpr is selected/);

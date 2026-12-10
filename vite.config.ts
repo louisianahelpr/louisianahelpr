@@ -29,7 +29,7 @@ const I18N_SCREEN_DICTS = readdirSync(path.join(process.cwd(), "src/lib/i18n"))
  * enBoughtWhatNext (land #5196, Q178): the on-demand "What next" sheet after paying; in enDeclBuy its words sat on
  * /declutter?tab=buying's critical path.
  */
-const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enItemPage", "enGuest", "enBoughtWhatNext"]);
+const I18N_PANEL_DICTS = new Set(["enOffer", "enQuestions", "enFree", "enOfferTrade", "enSellSummary", "enFreeAsk", "enChatEvents", "enPorchPlaces", "enSellingNow", "enJobSteps", "enNextStep", "enAiDraft", "enItemPage", "enGuest", "enBoughtWhatNext", "enSignupWhy", "enZipWords"]);
 
 // Build identity — baked into the bundle at build time so any running app
 // can show exactly which commit it was built from without any API calls.
@@ -263,6 +263,8 @@ const { browseOnly, homeShared: browseHomeShared } = guestBrowseSplit(process.cw
 // first screens (check-deferred-vendors).
 const HOME_DECLUTTER_READS = /[\\/]src[\\/]lib[\\/]declutter[\\/](myReads|minePrefetchTake)\.ts$/;
 const HOME_SCHEDULE_READS = /[\\/]src[\\/]lib[\\/](scheduleChange|scheduleClashes|notDeployedYet)\.ts$/;
+// The per-user realtime channel (userRealtimeBus, realtimeRecovery, realtimeChannel): rides jobs-signed-in (see there).
+const REALTIME_BUS = /[\\/]src[\\/]lib[\\/](userRealtimeBus|realtimeRecovery|realtimeChannel)\.ts$/;
 // Q2706 (B98): Home's shop-order reads (useHomeSummary / useNeedsYouTodos import("@/lib/shops/orders")). In signed-in-deep
 // they fetched that chunk and its closure (browse-first-screen, declutter-first-screen, signed-in-pages, ...) ~180 KB gz
 // the moment the feature switches answered, before /home's money tile drew. src/test/homeLazyReadsStayLight.test.ts.
@@ -282,7 +284,12 @@ const PULL_TO_REFRESH = /[\\/]src[\\/](hooks[\\/]usePullToRefresh\.ts|components
 // (DeclutterSkeletons) draws them too, and in browse-first-screen they put that whole chunk and its closure on
 // /declutter/item/:id (393 -> 421 KB gz, measured on this build). They ride outside it.
 // Guard: src/test/firstLaunchPolish1203.test.tsx.
-const BROWSE_GROUP_SKIPS = /[\\/]src[\\/](components[\\/]ui[\\/]skeleton\.tsx|hooks[\\/](useMembershipsOn|useArrivalGate|usePullToRefresh)\.ts|components[\\/]dashboard[\\/]browseTasksToolbar[\\/]BrowseViewToggle\.tsx|components[\\/]PullToRefreshWrapper\.tsx|components[\\/]ui[\\/]ScreenHeaderRow\.tsx|components[\\/]sections[\\/]GuestIntro(Lines)?\.tsx)$/;
+// Land #5223 (12-09): and GuestSectionSwitch (the guest's Jobs / Declutter switch). DeclutterGuestHome draws it, and
+// DeclutterPage reaches DeclutterGuestHome statically for members too (DeclutterHomeEntry), so in browse-guest-screen it
+// put that chunk, and through GuestBrowseSkeleton's JobCardSkeleton the whole browse-first-screen chunk and the parish
+// tables, on every member's Selling and Buying first screen (Q178: /declutter?tab=selling 514 KB gz of 487 + 5%).
+// It rides outside both. Guard: src/test/declutterMemberSkipsGuestBrowse.test.ts.
+const BROWSE_GROUP_SKIPS = /[\\/]src[\\/](components[\\/]ui[\\/]skeleton\.tsx|hooks[\\/](useMembershipsOn|useArrivalGate|usePullToRefresh)\.ts|components[\\/]dashboard[\\/]browseTasksToolbar[\\/]BrowseViewToggle\.tsx|components[\\/]PullToRefreshWrapper\.tsx|components[\\/]ui[\\/]ScreenHeaderRow\.tsx|components[\\/]sections[\\/]GuestSectionSwitch\.tsx|components[\\/]sections[\\/]GuestIntro(Lines)?\.tsx)$/;
 // Builder 3, 11-04: the dialog primitives guest /browse shares with Money (EarningsTab) and other signed-in screens. In
 // browse-first-screen, Money's static import of them put that whole 28.9 KB gz guest-browse chunk on its critical path.
 const DECLUTTER_CATEGORY_ICONS = /[\\/]src[\\/]lib[\\/]declutter[\\/]categoryIcons\.ts$/;
@@ -1660,9 +1667,13 @@ export default defineConfig(({ mode, command }) => ({
             // Declutter closure (decl-item-first, declutter-item-pages, signed-in-late, ...) before the Hub could run (guide
             // speed 1124, speed-1122n S2/S8; local build, Slow 4G + 4x, 375). Its own tiny chunk, ranked above every Declutter
             // group. Guard: src/test/publicPagesSkipSignedInChunks.test.ts.
+            // 12-7: storagePath.ts (its openableDocumentUrl checks the Hub's organizer links; import-free) joins it. It was boot
+            // code while authSignOut.ts imported proofPhotoStorage.ts; with the sign cache split out (Q178, /home's budget)
+            // bootReach calls it signed-in-only (Declutter, Messages), so a cold /holidays would have fetched a signed-in chunk
+            // for it. The Hub already loads this chunk; Declutter's and Messages' screens get one ~1 KB leaf chunk.
             {
               name: "maps-link",
-              test: /[\\/]src[\\/]lib[\\/]mapsLink\.ts$/,
+              test: /[\\/]src[\\/]lib[\\/](mapsLink|storagePath)\.ts$/,
               priority: 18 /* rolldown reads priority as a whole number: 17.5 tied the 17.x Declutter groups, which come first */,
               minSize: 0,
               includeDependenciesRecursively: false /* the module alone (maps-link) */,
@@ -1952,9 +1963,14 @@ export default defineConfig(({ mode, command }) => ({
             // Q2705 pass 2 (11-17): the part of signed-in-shared signed-in /jobs' Browse screen runs. In one chunk, /jobs
             // downloaded the rest too (Profile's tab reads, poster spend, Declutter to-dos, the share sheet: ~33 KB raw).
             // Home and the other screens fetch this beside signed-in-shared, in the same round.
+            // Land #5225 (12-09): and the per-user realtime channel (REALTIME_BUS). /jobs' Browse reached it through
+            // useRealtimePush until Q4-61 dropped that hook's page pop-up; without it the channel fell into signed-in-shared,
+            // and /admin (its alert badges and bell bind the channel) fetched that whole chunk and browse-home-shared behind
+            // it: 286 -> 324 KB gz over its critical-path budget. In a chunk of its own it cost /home a chunk more (294.7 KB,
+            // over by rounding). Here it rides where it rode on main. src/test/adminMoneyFirstScreenCuts.test.ts.
             {
               name: "jobs-signed-in",
-              test: (id: string) => signedInOnly.has(norm(id)) && jobsReach.has(norm(id)),
+              test: (id: string) => signedInOnly.has(norm(id)) && (jobsReach.has(norm(id)) || REALTIME_BUS.test(norm(id))),
               minShareCount: 2,
               priority: 15.05,
               minSize: 0,
@@ -2086,6 +2102,11 @@ export default defineConfig(({ mode, command }) => ({
               test: (id: string) => SHARED_DIR_RE.test(id) && homeOnly(norm(id)) && reachesClient.has(norm(id)),
               minShareCount: 2,
               priority: 11,
+              // Land #5229 (12-09): with the proof-photo signer off Home's reach the group fell under the global
+              // minSize (30_000 above), was not formed, and its modules (authSignOut, useFeature...) joined home-shared, which
+              // the guest landing imports: the Supabase client went onto Index's first paint (check-deferred-vendors,
+              // CI 48437688225). The split is by what a module imports, never by size.
+              minSize: 0,
               includeDependenciesRecursively: false /* the modules alone, as in home-shared */,
             },
             {

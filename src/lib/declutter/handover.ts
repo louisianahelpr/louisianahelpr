@@ -494,6 +494,15 @@ export async function fetchItemPickupWindows(itemId: string, guest = false): Pro
   return (rpcData(res, (e) => rpcErrorMessage("declutter_item_pickup_windows", e)) ?? []) as SellerWindow[];
 }
 
+/** DEC-386: the weekdays (0 = Sunday .. 6 = Saturday, Central) on which the giver's pick can book a free ask for this
+ *  item (declutter_free_ask_weekdays, 20261209211500; declutter_request_free_at refuses any other day). Null on an
+ *  older server (every day, as before). */
+export async function fetchFreeAskWeekdays(itemId: string): Promise<number[] | null> {
+  const res = await supabase.rpc("declutter_free_ask_weekdays", { p_item_id: itemId });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_free_ask_weekdays")) return null;
+  return (rpcData(res, (e) => rpcErrorMessage("declutter_free_ask_weekdays", e)) ?? []) as number[];
+}
+
 export async function fetchOrderPickupWindows(orderId: string): Promise<{ windows: SellerWindow[]; latestPickupAt: string | null } | null> {
   const res = await supabase.rpc("declutter_order_pickup_windows", { p_order_id: orderId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_order_pickup_windows")) return null;
@@ -694,4 +703,16 @@ export async function fetchOpenProblemsForAdmin() {
       .order("created_at", { ascending: true }),
   );
   return rows ?? [];
+}
+
+/**
+ * DEC-383 (fix queue 12-03, small call S3): either side calls off a booked free pickup before its time, with no strike
+ * and no pause (declutter_cancel_free_pickup, 20261210180000). The giver chooses whether the item goes back up
+ * (`backUp`, so the others who asked can be picked) or stays down ("It's gone").
+ */
+export async function cancelFreePickup(orderId: string, backUp = true): Promise<{ result: "cancelled"; side: "buyer" | "seller"; back_up: boolean }> {
+  return rpcData(
+    await supabase.rpc("declutter_cancel_free_pickup", { p_order_id: orderId, p_back_up: backUp }),
+    (e) => rpcErrorMessage("declutter_cancel_free_pickup", e),
+  ) as unknown as { result: "cancelled"; side: "buyer" | "seller"; back_up: boolean };
 }

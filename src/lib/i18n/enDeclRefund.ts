@@ -178,6 +178,8 @@ export const enDeclRefund = {
   "drf.askUsSend": "Ask us",
   "drf.askUsSent": "Sent. We'll look and tell you both.",
   "drf.askUsNotYet": "We can't take this yet. Try again in a few minutes.",
+  // Fix queue 12-03 Q4-54 DEC-235: what a refund does not cover is reported with the problem form.
+  "drf.reportOther": "Felt unsafe, or something else wrong? Tell us here.",
 } as const;
 
 addEnglish(enDeclRefund);

@@ -10,7 +10,11 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ITEM_SIGNUP_SUBTITLE, NOTIFY_SIGNUP_SUBTITLE, signupSubtitle } from "@/lib/jobIntent";
+import { signupSubtitle } from "@/lib/jobIntent";
+import { enSignupWhy } from "@/lib/i18n/enSignupWhy";
+
+const ITEM_SIGNUP_SUBTITLE = enSignupWhy["signup.itemSubtitle"];
+const NOTIFY_SIGNUP_SUBTITLE = enSignupWhy["signup.notifySubtitle"];
 import { es } from "@/lib/i18n/es";
 import { loginNotice } from "@/pages/auth/loginNotice";
 

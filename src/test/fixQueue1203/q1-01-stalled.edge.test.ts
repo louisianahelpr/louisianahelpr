@@ -168,7 +168,8 @@ describe("Q1-01 JOB-563: an admin can pay the Helpr on a stuck job", () => {
     const cases: [Record<string, unknown>, RegExp][] = [
       [{ is_group_job: true, helper_id: null, helpers_needed: 2 }, /crew job or has no Helpr/],
       [{ helper_completed_at: longAgo }, /already marked done, so it isn.t stuck/],
-      [{ poster_completed_at: longAgo }, /already marked done, so it isn.t stuck/],
+      // (Q4-67 JOB-288: the poster's stamp alone no longer refuses; that job is filed here by auto-release-payment and
+      // paid the same way. Proved in src/test/fixQueue1203/q4-67.edge.test.ts.)
       [{ has_active_dispute: true }, /open dispute/],
       [{ status: "accepted" }, /isn't in progress anymore/],
     ];

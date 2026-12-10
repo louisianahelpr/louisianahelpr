@@ -66,12 +66,16 @@ export function seriesVisitTotal(job: SeriesVisitMoneyJob): number {
  *  pay-by-hand words when the per-visit total (dollars) is $300 or more. */
 export function seriesLaterVisitsCharged(taxable: boolean, visitTotal = 0): string {
   if (seriesVisitPaidByHand(visitTotal)) return wordInLang("jw.seriesPaidByHand", SERIES_LATER_VISITS_PAID_BY_HAND);
-  return taxable ? SERIES_LATER_VISITS_CHARGED_TAXED : SERIES_LATER_VISITS_CHARGED;
+  // JOB-107 (review 12-09): a Spanish reader gets these in Spanish too; English readers keep the English above.
+  return taxable
+    ? wordInLang("postJob.co.seriesLaterTaxed", SERIES_LATER_VISITS_CHARGED_TAXED)
+    : wordInLang("postJob.co.seriesLater", SERIES_LATER_VISITS_CHARGED);
 }
 
 /** "a visit · 4 visits": what follows the per-visit amount. */
 export function seriesVisitsSuffix(visitCount: number): string {
-  return ` a visit · ${visitCount} visit${visitCount === 1 ? "" : "s"}`;
+  const english = `a visit · ${visitCount} visit${visitCount === 1 ? "" : "s"}`;
+  return ` ${wordInLang(visitCount === 1 ? "postJob.co.seriesSuffixOne" : "postJob.co.seriesSuffix", english, { n: visitCount })}`;
 }
 
 /** "$40 a visit · 4 visits. Each later visit is charged to your saved card about 3 days before it."

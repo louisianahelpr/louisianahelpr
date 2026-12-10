@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/SellMeetupSpots.tsx |       const point = d.point && d.point.address.trim() === address ? d.point : await place.locate(address); |       const point = await place.locate(address);
  * @mutate src/components/declutter/SellMeetupSpots.tsx |       return saveMyMeetupSpot({ id: null, name: d.name.trim(), address, area: d.area.trim(), lat: point.lat, lng: point.lng, windows: d.windows }); |       return saveMyMeetupSpot({ id: null, name: d.name.trim(), address, area: d.area.trim(), lat: point.lat, lng: point.lng, windows: null });
  * @mutate src/components/declutter/SellMeetupSpots.tsx |   if (q.data === MEETUP_SPOTS_NOT_DEPLOYED) return null; |
- * @mutate src/components/declutter/DeclutterMeetup.tsx |   seller: "Seller's spot · public place", |   seller: "Public place · Louisiana Helpr checked",
+ * @mutate src/components/declutter/DeclutterMeetup.tsx |     default: return wordInLang("decl.mk.seller", "Seller's spot · public place"); |     default: return wordInLang("decl.mk.other", "Public place · Louisiana Helpr checked");
  * @mutate src/components/declutter/handoverCopy.ts |   meetup: "Meet at a public place: the seller's own spot, or a police safe exchange spot Louisiana Helpr checked. No home address is shared.", |   meetup: "Meet at a public place Louisiana Helpr checked, like a police safe exchange spot. No address is shared.",
  * @mutate src/components/declutter/DeclutterMeetup.tsx | {spots.every((s) => s.kind !== "seller") | {true
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | porchPlaces.places.find((p) => p.chosen)?.windows : spotHours.data; | porchPlaces.places.find((p) => p.chosen)?.windows : null;

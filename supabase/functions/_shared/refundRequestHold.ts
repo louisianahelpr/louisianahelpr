@@ -27,7 +27,7 @@ const REFUND_REQUEST_OPEN_CODE = "refund_request_open";
 
 /** What the release button says when the database refused it for a live request. */
 export const REFUND_REQUEST_RELEASE_MESSAGE =
-  "There's a refund request on this job, so its payment waits for the answer. Once it's agreed, or Helpr decides, the money moves on its own.";
+  "There's a refund request on this job, so its payment waits for the answer. Once it's agreed, or our team decides, the money moves on its own.";
 
 /**
  * The execution_error refund_agreements_due (SQL, 20261021102943) records on

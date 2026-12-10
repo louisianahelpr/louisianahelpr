@@ -41,7 +41,7 @@ import { useNotifyFromSignup } from "@/hooks/useNotifyFromSignup";
 import { NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
 import { RPC_ERROR_COPY } from "@/lib/lifecycleErrorCopy";
 import { enPostJob } from "@/lib/i18n/enPostJob";
-import { enCore } from "@/lib/i18n/enCore";
+import { enScreens } from "@/lib/i18n/enScreens";
 import { enHome } from "@/lib/i18n/enHome";
 import { enJobPoster } from "@/lib/i18n/enJobPoster";
 import { es } from "@/lib/i18n/es";
@@ -89,7 +89,7 @@ describe("Q4-40", () => {
     expect(document.body.textContent).not.toMatch(/our end/);
     expect(enHome["home.loadingAria"]).toBe("Loading your Home");
     for (const k of ["route.slow", "route.offlineTitle", "route.offlineBody", "route.tooLong", "home.tooLong"] as const) {
-      expect(enCore[k]).toBeTruthy();
+      expect(enScreens[k]).toBeTruthy();
       expect(es[k]).toBeTruthy();
     }
   });

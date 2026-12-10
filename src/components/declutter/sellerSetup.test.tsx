@@ -13,7 +13,7 @@
  * @mutate src/lib/declutter/sellerSetupSave.ts |     pickup: !s.hasPickup, |     pickup: false,
  * @mutate src/lib/declutter/sellerSetupSave.ts |     defaults: !s.hasSettings, |     defaults: false,
  * @mutate src/lib/declutter/sellerSetupSave.ts | export const anyNeeded = (n: SetupNeeds) => n.pickup \|\| n.times; | export const anyNeeded = (n: SetupNeeds) => n.pickup \|\| n.times \|\| n.defaults;
- * @mutate src/lib/declutter/sellerSetupSave.ts |     const defaults: SellerDefaults = { ...SELLER_DEFAULTS, acceptsTrades: false }; |     const defaults: SellerDefaults = { ...SELLER_DEFAULTS, freeAfterDays: 30, acceptsTrades: false };
+ * @mutate src/lib/declutter/sellerSetupSave.ts |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, acceptsTrades: false }; |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, freeAfterDays: 30, acceptsTrades: false };
  * @mutate src/pages/declutter/DeclutterSellPage.tsx |         <SellerSetupGate>\n          <Suspense fallback={<DeclutterSellSkeleton />}>\n            <BunchFlow moving={params.get("mode") === "moving"} />\n          </Suspense>\n        </SellerSetupGate> |         <BunchFlow moving={params.get("mode") === "moving"} />
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -116,7 +116,9 @@ describe("one-time setup before posting", () => {
     expect(document.querySelector("[data-way-tiles]")).toBeNull();
     expect(screen.queryByText("If it doesn't sell right away")).toBeNull();
     expect(screen.queryByText("How buyers can get your things")).toBeNull();
-    expect(document.querySelector("[data-setup-defaults]")!.textContent).toContain("5% each evening down to half your asking price, offers on, trades off");
+    // V-236 (fix queue 12-03, Q3-38): the price drops moved out of this fine print into a visible switch (q3-38.test.tsx).
+    expect(document.querySelector("[data-setup-defaults]")!.textContent).toContain("We set the rest for you: porch pickup, offers on, trades off, and it never turns free on its own.");
+    expect(document.querySelector("[data-setup-drops]")!.textContent).toContain("Lowers 5% each evening, never below half your asking price.");
     expect(screen.getByRole("link", { name: "Change these in Declutter settings" }).getAttribute("href")).toBe("/declutter/settings");
     expect(screen.queryByText("the posting form")).toBeNull();
     // Audit single-free #16: no day chosen for them, and no "Area buyers see" box.

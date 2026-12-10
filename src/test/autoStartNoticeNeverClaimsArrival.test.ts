@@ -9,7 +9,7 @@
  *
  * The body is read as the migrations leave it (effectiveDefs: the newest CREATE, any dollar-quote tag).
  *
- * @mutate supabase/migrations/20261203233936_arrival_notice_says_when_the_poster_must_confirm.sql |     IF NEW.helper_arrived_at IS NULL AND NEW.poster_confirmed_arrival_at IS NULL THEN |     IF false THEN
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |     IF NEW.helper_arrived_at IS NULL AND NEW.poster_confirmed_arrival_at IS NULL THEN |     IF false THEN
  */
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";

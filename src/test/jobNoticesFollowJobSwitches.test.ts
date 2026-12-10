@@ -7,8 +7,8 @@
  * src/test/pglite/jobNoticesFollowJobSwitches.pglite.mjs; these are the anchors, built from the newest definitions.
  *
  * @mutate supabase/migrations/20261208013948_job_cancelled_follows_job_switch.sql | 'Your Helpr cancelled', 'Your Helpr didn''t confirm', 'Offer declined', | 'Your Helpr didn''t confirm', 'Offer declined',
- * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql | WHEN p_type IN ('warning', 'job_updates') AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute' | WHEN p_type = 'warning' AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute'
- * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql | WHEN p_type = 'job_updates' AND p_title IN ('Offer declined', 'Offer expired', | WHEN p_type = 'job_updates' AND p_title IN ('Offer never',
+ * @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql | WHEN p_type IN ('warning', 'job_updates') AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute' | WHEN p_type = 'warning' AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute'
+ * @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql | WHEN p_type = 'job_updates' AND p_title IN ('Offer declined', 'Offer expired', | WHEN p_type = 'job_updates' AND p_title IN ('Offer never',
  * @mutate supabase/functions/_shared/notification-templates.ts |         type: "new_offers",\n        link: jobPage(f), |         type: "info",\n        link: jobPage(f),
  * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Your Helpr cancelled") { |   if (n.type === "warning" && n.title === "Your Helpr cancelled") {
  */

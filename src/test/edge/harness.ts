@@ -258,6 +258,13 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/helprFlatFee.ts";`,
   );
 
+  // Q2116: `_shared/quoteJobPayable.ts` imports only `./cancellationFee.ts` (no Deno imports), so the generated
+  // file points at the REAL module and create-payment's quote-checkout refusal stays under test.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/quoteJobPayable\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/quoteJobPayable.ts";`,
+  );
+
   // Jobs poster fee (owner 2026-10-18): `_shared/posterJobFee.ts` has ZERO
   // imports, so the generated file points at the REAL module.
   out = out.replace(

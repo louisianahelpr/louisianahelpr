@@ -39,10 +39,13 @@ export const CARD_HOLD_COPY = {
   // Audit 11-21 (G3): "held until a Helpr accepts" (here), "isn't charged until a Helpr accepts" (the job page)
   // and "saved; we'll hold it about 4 days before" (payment success) read as three promises. The one true line on
   // every screen: you're only charged when you hire (held now, or saved and held later for a job far out).
-  postPromise: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until the job is done.",
+  // FTU-0286 / JOB-114 (audit 12-03): every hold line ends the same way, "until you approve the work" (escrowTiming.ts).
+  // Review shows `postPromiseCharge` alone, since its card or pay button says the hold once.
+  postPromise: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until you approve the work.",
+  postPromiseCharge: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post.",
   checkout: (amountCents: number, feeCents = 0) => {
     const note = setupFeeNote(amountCents, feeCents);
-    return `Pay by card and it's held for ${holdDollars(amountCents)}${note.including}, not charged: you're only charged when you hire someone${note.once}. Pay by bank and it's charged now. Either way the money is held until the job is done.`;
+    return `Pay by card and it's held for ${holdDollars(amountCents)}${note.including}, not charged: you're only charged when you hire someone${note.once}. Pay by bank and it's charged now. Either way the money is held until you approve the work.`;
   },
   heldTitle: "Your card is on hold",
   held: (amountCents: number, feeCents = 0) => {

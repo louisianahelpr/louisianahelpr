@@ -147,6 +147,8 @@ vi.mock("@/lib/declutter/api", () => ({
   setOfferRules: async (id: string, accepts: boolean, auto: boolean) => { calls.push(`offers:${id}:${accepts}:${auto}`); },
 }));
 
+// DEC-309 (Q4-79): the strikes gate in front of every sell route has its own test (src/test/fixQueue1203/q4-79.test.tsx).
+vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import * as api from "@/lib/declutter/api";
 import { featureSwitchBatchKey } from "@/lib/featureSwitchQuery";

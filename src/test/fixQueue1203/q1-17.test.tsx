@@ -13,8 +13,8 @@
  * @mutate src/lib/declutter/declutterTodos.ts | const buyerDollars = (cents: number) => formatCents(buyNowTotalCents(cents)); | const buyerDollars = (cents: number) => dollars(cents);
  * @mutate src/lib/declutter/declutterTodos.ts |         money: priced.length === 1 ? formatCents(checkoutAmounts(priced).totalCents) : undefined, |         money: dollars(lines.reduce((s, l) => s + l.price_cents, 0)),
  * @mutate src/lib/declutter/declutterTodos.ts |         money: priced.length === 1 ? formatCents(checkoutAmounts(priced).totalCents) : undefined, |         money: priced.length >= 1 ? formatCents(checkoutAmounts(priced).totalCents) : undefined,
- * @mutate supabase/migrations/20261206150101_declutter_saved_search_alert_free_word.sql |   v_price := CASE WHEN v_total <= 0 THEN 'Free' |   v_price := CASE WHEN v_total < 0 THEN 'Free'
- * @mutate supabase/migrations/20261206150101_declutter_saved_search_alert_free_word.sql | ELSE '$' \|\| to_char(v_total / 100.0, 'FM999999990.00') END; | ELSE '$' \|\| CASE WHEN v_total % 100 = 0 THEN (v_total / 100)::text ELSE to_char(v_total / 100.0, 'FM999999990.00') END END;
+ * @mutate supabase/migrations/20261209172403_declutter_alerts_wait_for_photo_check.sql |   v_price := CASE WHEN v_total <= 0 THEN 'Free' |   v_price := CASE WHEN v_total < 0 THEN 'Free'
+ * @mutate supabase/migrations/20261209172403_declutter_alerts_wait_for_photo_check.sql | ELSE '$' \|\| to_char(v_total / 100.0, 'FM999999990.00') END; | ELSE '$' \|\| CASE WHEN v_total % 100 = 0 THEN (v_total / 100)::text ELSE to_char(v_total / 100.0, 'FM999999990.00') END END;
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | !hasPersistedAuthToken() && !guestFrame && <DeclutterGuestSwitchBones /> | !hasPersistedAuthToken() && <DeclutterGuestSwitchBones />
  */
 import { describe, it, expect, vi } from "vitest";
@@ -112,7 +112,7 @@ describe("Q1-17: Declutter to-dos and notices say the price the buyer pays", () 
   it("DEC-002: the saved-search alert prints the card's label, 'Free' at $0 and two decimals otherwise", () => {
     const defs = effectiveDefs(resolve(REPO, "supabase/migrations"));
     const def = defs.get("deliver_saved_search_item_alerts");
-    expect(def?.file).toBe("20261206150101_declutter_saved_search_alert_free_word.sql");
+    expect(def?.file).toBe("20261209172403_declutter_alerts_wait_for_photo_check.sql"); // Q4-79 DEC-307 restated it verbatim plus the check gate
     const fn = blankSqlComments(def?.stmt ?? "");
     const set = fn.slice(fn.indexOf("v_price :="), fn.indexOf(";", fn.indexOf("v_price :=")) + 1).replace(/\s+/g, " ");
     expect(set).toBe("v_price := CASE WHEN v_total <= 0 THEN 'Free' ELSE '$' || to_char(v_total / 100.0, 'FM999999990.00') END;");

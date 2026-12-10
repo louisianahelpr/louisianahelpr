@@ -29,6 +29,8 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | data-wanted-free-note="">{t("dsl.wr.freeNote")}</p> | data-wanted-free-note="">Free listings can't answer a Wanted, because there's no price to offer.</p>
  * @mutate supabase/migrations/20261207163627_wanted_notices_say_wanted_post.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql | format('Your Wanted post for "%s" was taken down: %s' | format('Your Wanted for "%s" was taken down: %s'
+ * @mutate supabase/migrations/20261209172403_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
+ * @mutate supabase/migrations/20261207163627_wanted_notices_say_wanted_post.sql | format('Your Wanted post for "%s" was taken down: %s' | format('Your Wanted for "%s" was taken down: %s'
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |               {helper && <span data-order-talk-manager="">{tr("cp.ot.manager", { name: helper })}</span>}\n |
  * @mutate supabase/migrations/20261207163629_declutter_order_talk_helper.sql | WHERE g.seller_id = v_seller AND g.status = 'active' AND g.can_messages | WHERE g.seller_id = v_seller AND g.status = 'active'
  * @mutate supabase/migrations/20261207163629_declutter_order_talk_helper.sql | WHERE o.id = p_order_id AND (o.buyer_id = v_uid OR o.seller_id = v_uid); | WHERE o.id = p_order_id;
@@ -190,7 +192,7 @@ describe("Q3-15", () => {
     const down = fn("declutter_admin_take_down_wanted");
     expect(down).toContain("format('Your Wanted post for \"%s\" was taken down: %s', w.what, v_note)");
     for (const body of [sweep, down]) expect(body).not.toMatch(/'Your Wanted (?!post)/);
-    expect(DEFS.get("declutter_wanted_sweep")?.file).toBe("20261207163627_wanted_notices_say_wanted_post.sql");
+    expect(DEFS.get("declutter_wanted_sweep")?.file).toBe("20261209172403_declutter_alerts_wait_for_photo_check.sql"); // Q4-79 DEC-307 restated it verbatim plus the check gate
   });
 
   it("FTU-1147 review: a buyer whose seller has a manager with the messages part is told who else reads the order chat (en + es)", () => {

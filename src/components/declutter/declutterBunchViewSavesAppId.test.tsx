@@ -97,6 +97,8 @@ vi.mock("@/lib/declutter/bunch", async (orig) => {
   };
 });
 
+// DEC-309 (Q4-79): the strikes gate in front of every sell route has its own test (src/test/fixQueue1203/q4-79.test.tsx).
+vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 
 beforeAll(() => {

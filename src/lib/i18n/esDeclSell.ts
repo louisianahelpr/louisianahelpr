@@ -943,4 +943,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dpr.takeBackBody.seller": "Dejamos de revisarlo, y el dinero del comprador ya no queda retenido por él. No puede volver a reportar esta venta.",
   "dpr.returnAgreed": "Se acordó una devolución en esta venta, así que nosotros lo decidimos.",
   "dsl.strike.r.problem_decided": "Nuestro equipo revisó un problema en una venta de Declutter y decidió que fue responsabilidad suya.",
+  "dsl.strike.sellTitle": "Vender",
+  "dsl.strike.cantSell": "Ahora no puede publicar nada en Declutter. Abajo están sus faltas y cuándo se borra cada una.",
+  "dsl.strike.toSelling": "Volver a sus publicaciones",
 };

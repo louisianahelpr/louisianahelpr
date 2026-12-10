@@ -211,6 +211,8 @@ vi.mock("@/lib/declutter/api", () => ({
 import * as api from "@/lib/declutter/api";
 
 import DeclutterPage from "@/pages/declutter/DeclutterPage";
+// DEC-309 (Q4-79): the strikes gate in front of every sell route has its own test (src/test/fixQueue1203/q4-79.test.tsx).
+vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import DeclutterItemPage from "@/pages/declutter/DeclutterItemPage";
 import { rememberAfterCard } from "@/lib/declutter/afterCard";

@@ -7,7 +7,7 @@
  * Backend proof: src/test/pglite/savedSearchKeepsDeclutterFilters.pglite.mjs (3x replay; NEW_MIGRATION=skip RED; 4
  * MUTANTs fail). This guard reads the NEWEST function definitions (effectiveDefs).
  *
- * @mutate supabase/migrations/20261206150101_declutter_saved_search_alert_free_word.sql |       AND (NOT s.free_only OR v_item.current_price_cents = 0)\n |
+ * @mutate supabase/migrations/20261209172403_declutter_alerts_wait_for_photo_check.sql |       AND (NOT s.free_only OR v_item.current_price_cents = 0)\n |
  * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |                 OR (s.porch_only AND i.porch_ok)\n |
  * @mutate supabase/migrations/20261031222115_saved_search_keeps_declutter_filters.sql |   AND (section = 'declutter' OR (NOT free_only | AND (true OR (NOT free_only
  * @mutate src/lib/savedSearches.ts |     if (e.freeOnly) p.set("free", "1"); |     if (e.freeOnly) p.set("free", "0");

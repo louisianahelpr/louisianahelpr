@@ -364,7 +364,7 @@ export const enListingParts = {
   "lp.bv.pickAll": "Pick them all at once, up to {max}. Take a few of each thing, one thing at a time.",
   "lp.bv.addPhotos": "Add photos",
   "lp.bv.addMore": "Add more photos",
-  "lp.bv.privacy": "Smaller copies, with location data removed, are sent to sort them and write your listings. Nothing is saved or shown to buyers until you list.",
+  "lp.bv.privacy": "Smaller copies, with location data removed, are sent to sort them and write your listings. Your photos start uploading while you check them, so listing is quick. Buyers see nothing until you list.",
   "lp.bv.checkHead": "{step}. Check each item",
   "lp.bv.checkHeadN": "{step}. Check each item ({ready} of {total} ready)",
   "lp.bv.fixIt": "Fix anything we got wrong. Tap an item to open it. If two items are the same thing, merge them; if one holds two things, split it.",

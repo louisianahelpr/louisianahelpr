@@ -974,6 +974,9 @@ export const enDeclSell = {
   "dpr.returnAgreed": "A return was agreed on this sale, so we decide it.",
   // DEC-237: the strike reason for an admin decision that isn't a no-show or an item not as described.
   "dsl.strike.r.problem_decided": "Our team looked at a problem on a Declutter sale and decided it was on you.",
+  "dsl.strike.sellTitle": "Sell",
+  "dsl.strike.cantSell": "You can't list anything on Declutter right now. Your strikes are below, with when each one goes away.",
+  "dsl.strike.toSelling": "Back to your listings",
 } as const;
 
 addEnglish(enDeclSell);

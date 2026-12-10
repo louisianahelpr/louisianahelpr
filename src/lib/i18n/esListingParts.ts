@@ -357,7 +357,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.bv.pickAll": "Elíjalas todas a la vez, hasta {max}. Tome algunas de cada cosa, una cosa a la vez.",
   "lp.bv.addPhotos": "Agregar fotos",
   "lp.bv.addMore": "Agregar más fotos",
-  "lp.bv.privacy": "Se envían copias más pequeñas, sin datos de ubicación, para ordenarlas y escribir sus publicaciones. Nada se guarda ni se muestra a los compradores hasta que publique.",
+  "lp.bv.privacy": "Se envían copias más pequeñas, sin datos de ubicación, para ordenarlas y escribir sus publicaciones. Sus fotos empiezan a subirse mientras las revisa, así publicar es rápido. Los compradores no ven nada hasta que publique.",
   "lp.bv.checkHead": "{step}. Revise cada artículo",
   "lp.bv.checkHeadN": "{step}. Revise cada artículo ({ready} de {total} listos)",
   "lp.bv.fixIt": "Corrija lo que hayamos hecho mal. Toque un artículo para abrirlo. Si dos artículos son lo mismo, únalos; si uno tiene dos cosas, sepárelo.",

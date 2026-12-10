@@ -73,6 +73,8 @@ vi.mock("@/components/AppPage", () => ({
 vi.mock("@/components/declutter/DeclutterSellView", () => ({ default: () => <p>one item form</p> }));
 vi.mock("@/components/declutter/DeclutterBunchView", () => ({ default: () => <p>bunch form</p> }));
 
+// DEC-309 (Q4-79): the strikes gate in front of every sell route has its own test (src/test/fixQueue1203/q4-79.test.tsx).
+vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import DeclutterMovePage from "@/pages/declutter/DeclutterMovePage";
 import { sectionByKey } from "@/components/sections/sectionsConfig";

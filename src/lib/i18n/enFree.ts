@@ -84,6 +84,11 @@ export const enFree = {
   "free.pickedNoTime": "No pickup time yet.",
   "free.pickedThere": "Message them or cancel from the pickup.",
   "free.pickedOpen": "Open the pickup",
+  // FTU-1763 review: picked with no booked time yet (the item is set aside, no order).
+  "free.pickedChooseBy": "{name} has until {time} to choose a pickup time.",
+  "free.pickedChooseBySomeone": "They have until {time} to choose a pickup time.",
+  "free.pickedWaitThere": "If plans change, you can cancel it from Selling.",
+  "free.pickedWaitOpen": "See it in Selling",
 } as const;
 
 addEnglish(enFree);

@@ -472,7 +472,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
           {isSeller && it.status === "live" && free && <FreeRequestsForGiver item={it} />}
           {isSeller && (it.status === "live" || it.status === "paused") && <Suspense fallback={null}><SellerListingPanel item={it} coverUrl={urls[0] ?? null} onDeleted={() => navigate("/declutter?tab=selling")} /></Suspense>}
           {isSeller && user && it.status === "live" && it.accepts_trades === true && <Suspense fallback={null}><ItemTradeOffers itemId={it.id} userId={user.id} /></Suspense>}
-          {isSeller && user && free && it.status === "sold" && <Suspense fallback={null}><FreeGiverPicked itemId={it.id} userId={user.id} /></Suspense>}
+          {isSeller && user && free && (it.status === "sold" || it.status === "reserved") && <Suspense fallback={null}><FreeGiverPicked itemId={it.id} userId={user.id} waiting={it.status === "reserved"} /></Suspense>}
           {isSeller && it.status !== "live" && it.status !== "paused" && (
             <DeclutterNotice title={t("decl.yourListing", { status: sellerStatusLabel(it, tradedFor.get(it.id) ?? null) })}>
               {it.status === "pending_seller_approval" ? t("ip.helpPendingApproval") : statusHelp(it.status)}
@@ -563,7 +563,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             areaLabel={it.area_label}
             free={free}
             isSeller={isSeller}
-            showAddressNote={forSale && !boughtByMe}
+            showAddressNote={forSale && !boughtByMe && !(isSeller && free && it.status !== "live")}
             readTimes={forSale}
           />
 

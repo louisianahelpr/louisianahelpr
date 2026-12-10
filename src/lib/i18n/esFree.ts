@@ -78,4 +78,8 @@ export const esFree: Record<keyof typeof enFree, string> = {
   "free.pickedNoTime": "Todavía no hay hora de recogida.",
   "free.pickedThere": "Desde la recogida puede escribirle o cancelar.",
   "free.pickedOpen": "Abrir la recogida",
+  "free.pickedChooseBy": "{name} tiene hasta {time} para elegir una hora de recogida.",
+  "free.pickedChooseBySomeone": "Tiene hasta {time} para elegir una hora de recogida.",
+  "free.pickedWaitThere": "Si algo cambia, puede cancelarlo desde Vendiendo.",
+  "free.pickedWaitOpen": "Verlo en Vendiendo",
 };

@@ -3,7 +3,8 @@
  * PGlite proof for 20261211004000_q4_80_dec361_set_price_makes_private_row (fix queue 1203 Q4-80, DEC-361).
  *   A listing with no declutter_item_private row: declutter_set_listing_price makes the row (the price and lowest
  *   price the seller typed, the seller's own saved pickup address for the same spot) instead of item_not_found.
- *   With no saved address for that spot: listing_no_pickup_spot, nothing written. Another seller's address is never used.
+ *   With no saved address for that spot, or two different ones there: listing_no_pickup_spot, nothing written.
+ *   Another seller's address is never used.
  *
  *   node src/test/pglite/q4-80SetPriceMakesPrivateRow.pglite.mjs
  *   NEW_MIGRATION=skip node src/test/pglite/q4-80SetPriceMakesPrivateRow.pglite.mjs   # RED: the 20261210230000 definition
@@ -104,6 +105,28 @@ ok(!Array.isArray(r6) && /invalid_floor_price/.test(r6.error), `invalid_floor_pr
 // 7. A listing with its row is unchanged.
 await asUser(S1, `SELECT public.declutter_set_listing_price('${A}', 3800, 1900)`);
 ok(Number((await row(A))?.f) === 1900, "a listing with its row saves as before");
+
+// 8. DEC-361 review: two listings at this spot with the SAME address (any case or spacing): that address is used.
+const E = "bbbbbbbb-0000-0000-0000-00000000000e"; // S1, row, same spot, same address as A
+const F = "bbbbbbbb-0000-0000-0000-00000000000f"; // S1, no row, same spot
+await db.exec(`INSERT INTO public.declutter_items (id, seller_id, area_lat, area_lng) VALUES ('${E}', '${S1}', 30.22, -92.02), ('${F}', '${S1}', 30.22, -92.02);
+         INSERT INTO public.declutter_item_private (item_id, seller_id, floor_price_cents, pickup_address, pickup_lat, pickup_lng)
+           VALUES ('${E}', '${S1}', 2000, '  101 OAK St, Lafayette ', 30.2241, -92.0198)`);
+const r8 = await asUser(S1, `SELECT public.declutter_set_listing_price('${F}', 3000, 1000) AS p`);
+ok(Array.isArray(r8) && (await row(F))?.a?.trim().toLowerCase() === "101 oak st, lafayette",
+  `DEC-361 one address at the spot (written twice) is still used (got ${JSON.stringify(r8)})`);
+
+// 9. DEC-361 review: two DIFFERENT addresses at this spot (home and work): it can't know which, so it says so.
+const G = "bbbbbbbb-0000-0000-0000-000000000010"; // S1, row, same spot, another address
+const H = "bbbbbbbb-0000-0000-0000-000000000011"; // S1, no row, same spot
+await db.exec(`INSERT INTO public.declutter_items (id, seller_id, area_lat, area_lng) VALUES ('${G}', '${S1}', 30.22, -92.02), ('${H}', '${S1}', 30.22, -92.02);
+         INSERT INTO public.declutter_item_private (item_id, seller_id, floor_price_cents, pickup_address, pickup_lat, pickup_lng)
+           VALUES ('${G}', '${S1}', 2000, '450 Johnston St, Lafayette', 30.2189, -92.0233)`);
+const r9 = await asUser(S1, `SELECT public.declutter_set_listing_price('${H}', 3000, 1000)`);
+ok(!Array.isArray(r9) && /listing_no_pickup_spot/.test(r9.error), `DEC-361 two different addresses at the spot says so (got ${JSON.stringify(r9)})`);
+ok((await row(H)) === null, "...and no row is made, so no buyer is sent to a guessed address");
+const h9 = (await q(`SELECT current_price_cents AS c FROM public.declutter_items WHERE id = '${H}'`))[0];
+ok(Number(h9?.c) === 4000, `...and the price is unchanged (got ${JSON.stringify(h9)})`);
 
 const acl = (await q(`SELECT proacl::text AS acl FROM pg_proc WHERE proname = 'declutter_set_listing_price'`))[0];
 ok(!/(^|[{,])anon=X\//.test(acl?.acl ?? "") && /authenticated=X\//.test(acl?.acl ?? ""), `grants as before (${acl?.acl})`);

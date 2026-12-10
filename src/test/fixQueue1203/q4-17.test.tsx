@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterItemView.tsx |     : it.status === "draft" ? { to: `/declutter/sell?item=${it.id}`, label: "ip.finishListing" } |     : it.status === "draft" ? null
  * @mutate src/components/declutter/DeclutterItemView.tsx |                 {soldCents !== null ? ( |                 {false ? (
  * @mutate src/components/declutter/DeclutterItemView.tsx |                 {it.current_price_cents > 0 && isSeller && forSale && ( |                 {it.current_price_cents > 0 && isSeller && (
- * @mutate src/components/declutter/DeclutterItemView.tsx |             showAddressNote={forSale && !boughtByMe} |             showAddressNote={!boughtByMe}
+ * @mutate src/components/declutter/DeclutterItemView.tsx |             showAddressNote={forSale && !boughtByMe && | showAddressNote={!boughtByMe &&
  * @mutate src/components/declutter/DeclutterItemView.tsx |           {!free && user && !boughtByMe && <PriceHint |           {!free && user && <PriceHint
  * @mutate src/components/declutter/DeclutterItemView.tsx |     placeholderData: () => seedItemFromBrowse(qc, itemId) }); |     });
  * @mutate src/components/declutter/DeclutterItemView.tsx |                 <Link to="/help#faq-declutter" data-item-protection-how="" | <Link to="/help" data-item-protection-how=""

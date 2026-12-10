@@ -180,6 +180,7 @@ vi.mock("@/lib/declutter/api", async () => {
     fetchSellerCard: async () => state.seller,
     fetchSellerReviewTags: async () => state.tags,
     fetchMyCard: async () => null,
+    fetchFreePickedForItem: async () => ({ first: "Eli", chooseBy: "2026-12-12T16:00:00Z" }),
     photoPublicUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, photoCardUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, CARD_PHOTO_PX: 480,
     setWatch: async () => "watching",
     askQuestion: async () => "q",
@@ -386,6 +387,22 @@ describe("the photo-first Declutter item page", () => {
     state.item = { ...ITEM, seller_id: "u1", price_cents: 0, current_price_cents: 0 };
     open();
     await waitFor(() => expect(document.querySelector("[data-item-address-note]")?.textContent).toBe("They'll see your exact address only once you pick them"));
+  });
+
+  // FTU-1763 review (fix queue 1203 Q4-80): once the giver picked someone (the item is 'reserved', no time booked yet),
+  // the page says who and until when they can choose a time, and drops "they'll see your exact address only once you
+  // pick them", which no longer fits.
+  // @mutate src/components/declutter/DeclutterItemView.tsx | showAddressNote={forSale && !boughtByMe && !(isSeller && free && it.status !== "live")} | showAddressNote={forSale && !boughtByMe}
+  // @mutate src/components/declutter/DeclutterItemView.tsx | (it.status === "sold" \|\| it.status === "reserved") && <Suspense | it.status === "sold" && <Suspense
+  it("FTU-1763: the giver's reserved free item names who they picked and hides the before-the-pick address note", async () => {
+    state.item = { ...ITEM, seller_id: "u1", price_cents: 0, current_price_cents: 0, status: "reserved" };
+    open();
+    expect(await screen.findByText("You picked Eli.")).toBeInTheDocument();
+    expect(document.querySelector("[data-free-picked-choose-by]")?.textContent).toMatch(/^Eli has until Sat,? 12\/12, 10 AM to choose a pickup time\.$/);
+    expect(screen.getByRole("link", { name: "See it in Selling" }).getAttribute("href")).toBe("/declutter?tab=selling&status=waiting");
+    await waitFor(() => expect(document.querySelector("[data-item-pickup-block] [data-pickup-ways] li")).not.toBeNull());
+    expect(document.querySelector("[data-item-address-note]")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/only once you pick them/);
   });
 
   // Deep audit #23: a free item is claimed, never offered on; its page must not end with "Make an offer".

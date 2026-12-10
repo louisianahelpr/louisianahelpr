@@ -1,7 +1,8 @@
 /**
  * Fix queue 1203 Q4-80: Declutter Selling tab and seller tools (DeclutterManageListing, away mode, the paused clock).
  * Server behaviour: src/test/pglite/q4-80AwayAndPausedClock.pglite.mjs (18 PASS applied 3x; NEW_MIGRATION=skip RED, 14 FAIL)
- * and src/test/pglite/q4-80SetPriceMakesPrivateRow.pglite.mjs (DEC-361: 12 PASS applied 3x; NEW_MIGRATION=skip RED, 7 FAIL).
+ * and src/test/pglite/q4-80SetPriceMakesPrivateRow.pglite.mjs (DEC-361: 16 PASS applied 3x; NEW_MIGRATION=skip RED, 9 FAIL;
+ * the review's two-addresses case is RED, 3 FAIL, on the copy-the-newest version).
  *
  * @mutate src/components/declutter/DeclutterManageListing.tsx | onClick={() => setPauseAsk(true)} | onClick={() => pause.mutate(undefined)}
  * @mutate src/components/declutter/DeclutterManageListing.tsx |             {paused && deployed && <PutBackOnSale | {false && deployed && <PutBackOnSale
@@ -11,6 +12,7 @@
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |     RAISE EXCEPTION 'pickup_windows_required' USING ERRCODE = '22023'; |     NULL;
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |       AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now() |       AND i.live_at + interval '14 days' <= now()
  * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     ON CONFLICT (item_id) DO UPDATE SET floor_price_cents = EXCLUDED.floor_price_cents, updated_at = now(); |     ON CONFLICT (item_id) DO NOTHING;
+ * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     IF v_addresses <> 1 THEN |     IF v_addresses < 1 THEN
  * @mutate src/components/declutter/DeclutterManageListing.tsx | useState(floorCents > 0 ? centsToDollars(floorCents) : "") | useState(centsToDollars(floorCents))
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -233,5 +235,12 @@ describe("Q4-80 away mode and the paused clock", () => {
     expect(b).toContain("WHERE p.seller_id = v_uid");
     expect(b).toContain("RAISE EXCEPTION 'listing_no_pickup_spot'");
     expect(b).not.toMatch(/IF NOT FOUND THEN RAISE EXCEPTION 'item_not_found' USING ERRCODE = 'PT404'; END IF; -- Prod CHECK/);
+  });
+
+  it("DEC-361: the address is copied only when every listing at that spot has the same one; two different ones say so", () => {
+    const b = flat(newestFunction("declutter_set_listing_price").body);
+    expect(b).toContain("SELECT count(DISTINCT lower(btrim(p.pickup_address))) INTO v_addresses");
+    expect(b).toMatch(/IF v_addresses <> 1 THEN RAISE EXCEPTION 'listing_no_pickup_spot'/);
+    expect(b.indexOf("IF v_addresses <> 1")).toBeLessThan(b.indexOf("INSERT INTO public.declutter_item_private"));
   });
 });

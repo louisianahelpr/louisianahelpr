@@ -17,6 +17,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankSqlComments } from "@/test/helpers/blankNonCode";
+import { trackedFiles } from "@/test/helpers/trackedFiles";
+import ts from "typescript";
 import type { RefundRequestView } from "@/lib/declutter/refundRequests";
 
 const state = vi.hoisted(() => ({ view: null as unknown, askedUs: [] as unknown[][] }));
@@ -109,5 +111,59 @@ describe("Q4-63", () => {
     // A failed or held refund never says it is coming back.
     for (const s of ["failed", "held_for_review"]) expect(settledRefundWords("buyer", { refund_cents: 1200, refund_status: s })).not.toMatch(/on its way|coming back/);
     expect(read("src/components/declutter/CancelledOrderNote.tsx")).not.toMatch(/refunded to your card/);
+  });
+});
+
+/**
+ * DEC-607 (ratchet): Declutter screens that print English words straight from JSX, outside t(), stay English when a
+ * member picks Español. 43 files on 12-03; 12 on 12-10 (the refund, problem and cancelled-order files of this packet
+ * are clean). The list below is exact: a file that moves its words into the enDecl and esDecl dictionaries comes off it,
+ * and a new file with English-only JSX text fails.
+ */
+// @mutate src/components/declutter/CancelledOrderNote.tsx | return ( | return (<><span>This is plain English text</span></>) \|\| (
+const ENGLISH_JSX_FILES = [
+  "src/components/declutter/DeclutterMovingSaleDetails.tsx",
+  "src/components/declutter/DeclutterWantedReplies.tsx",
+  "src/components/declutter/DeclutterWantedViews.tsx",
+  "src/components/declutter/ListedForYouCard.tsx",
+  "src/components/declutter/ManagerPanel.tsx",
+  "src/components/declutter/ManagerWaitingForOk.tsx",
+  "src/components/declutter/MeetupTimesCard.tsx",
+  "src/components/declutter/MovingSaleBanner.tsx",
+  "src/components/declutter/SellerAddressField.tsx",
+  "src/components/declutter/SellerSetup.tsx",
+  "src/components/declutter/ShipOrderPanel.tsx",
+  "src/components/declutter/ShipToMe.tsx",
+];
+
+/** JSX text nodes of three or more words (parsed, so comments and strings inside {} do not count). */
+export function englishJsxText(source: string): string[] {
+  const sf = ts.createSourceFile("f.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const hits: string[] = [];
+  const visit = (n: ts.Node) => {
+    if (n.kind === ts.SyntaxKind.JsxText) {
+      const text = n.getText(sf).replace(/\s+/g, " ").trim();
+      if ((text.match(/[A-Za-z']+/g) ?? []).length >= 3) hits.push(text);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return hits;
+}
+
+describe("Q4-63 DEC-607", () => {
+  it("DEC-607: the scan sees English JSX text and ignores t() calls and comments", () => {
+    expect(englishJsxText("const A = () => <p>Prices hold for 30 minutes.</p>;")).toEqual(["Prices hold for 30 minutes."]);
+    expect(englishJsxText('const A = () => <p>{t("drf.ask")} {/* a comment of many words */}</p>;')).toEqual([]);
+  });
+
+  it("DEC-607: only the known Declutter files still print English-only JSX text; refunds, problems and cancelled orders are clean", () => {
+    const files = trackedFiles("src/components/declutter").filter((f) => /\.tsx$/.test(f) && !/\.test\.tsx$/.test(f) && !f.slice("src/components/declutter/".length).includes("/"));
+    expect(files.length).toBeGreaterThan(100);
+    const offenders = files.filter((f) => englishJsxText(read(f)).length > 0);
+    expect(offenders).toEqual(ENGLISH_JSX_FILES);
+    for (const f of ["DeclutterRefundRequest", "CancelledOrderNote", "DeclutterProblemForm"]) {
+      expect(englishJsxText(read(`src/components/declutter/${f}.tsx`))).toEqual([]);
+    }
   });
 });

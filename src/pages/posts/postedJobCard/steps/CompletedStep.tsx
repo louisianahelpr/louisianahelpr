@@ -9,6 +9,7 @@ import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { bookAgainLabel, bookAgainLink } from "@/lib/bookAgain";
 import { isSellForMeJob, SELL_FOR_ME_LISTINGS_PATH } from "@/lib/declutter/sellForMe";
+import { useDeclutterJobOrigin } from "@/lib/declutter/jobOrigin";
 import { YourReviewDialog } from "./YourReviewDialog";
 import { askForFixPath, DoneCardGuaranteeLine, useDoneCardGuarantee } from "./DoneCardGuarantee";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -103,6 +104,8 @@ export function CompletedStep({
   // A crew has no lead (Q407): the poster reviews each member, one at a time,
   // and the chip names the next one. `reviewed` means every member is done.
   const crew = job.is_group_job === true;
+  // DEC-534: a haul-away job is booked from its listings (/post-job?haulAway=), never copied as a plain moving job.
+  const haulAway = useDeclutterJobOrigin(job.id).data?.kind === "haul_away";
   const nextCrewMember = crew ? meta?.crewToReview?.[0] : undefined;
   const reviewName = crew ? nextCrewMember?.name ?? "your crew" : helperName;
   // The Review button on a crew names the crew it belongs to, not only the next member (audit 2026-10-28 A2-C35:
@@ -247,6 +250,7 @@ export function CompletedStep({
            date) as a direct offer to this Helpr, opening at When and where; every field stays editable there, so a
            different job for the same Helpr starts here too. A crew job has no one Helpr: Re-Post.
            Guard: src/test/bookAgainOneTap.test.tsx ("one book-again"). */
+        haulAway ? null :
         job.helper_id && !crew ? (
           <JobActionChip
             key="again"

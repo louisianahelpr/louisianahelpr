@@ -46,6 +46,8 @@ import { optionalLazy } from "@/lib/optionalLazy";
 import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enPostJob";
+import { declutterOrderPath, useDeclutterJobOrigin } from "@/lib/declutter/jobOrigin";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * TRUTHFULNESS CONTRACT FOR THIS SCREEN
@@ -167,6 +169,7 @@ const PaymentSuccess = () => {
   usePageTitle(paymentPageTitle(confirmState, live));
   // Q1942: a Declutter "Add a Helpr" job whose order link failed at posting is linked again, and told here if not.
   useTellPendingSetupLink(resolvedJobId);
+  const declutterOrderId = useDeclutterJobOrigin(resolvedJobId).data?.orderId ?? null; // DEC-534: back to the purchase
 
   /**
    * Share the just-posted job so a neighbour can see it and apply.
@@ -553,15 +556,15 @@ const PaymentSuccess = () => {
               </Button>
               {/* F141 (owner UI audit 11-09): opened with no job reference, this page cannot tell a job's checkout from
                   a Declutter one, so it offers both lists. */}
-              {!resolvedJobId && (
+              {(!resolvedJobId || declutterOrderId) && (
                 <Button
                   type="button"
                   variant="outline"
                   data-testid="payment-success-declutter-orders"
-                  onClick={() => navigate("/declutter?tab=buying")}
+                  onClick={() => navigate(declutterOrderId ? declutterOrderPath(declutterOrderId) : "/declutter?tab=buying")}
                   className="w-full rounded-full"
                 >
-                  {t("postJob.ret.boughtDeclutter")}
+                  {declutterOrderId ? wordInLang("jw.page.seeDeclutterOrder", "See your Declutter order") : t("postJob.ret.boughtDeclutter")}
                 </Button>
               )}
               {resolvedJobId && confirmState !== "not_held" && confirmState !== "bank_pending" && (

@@ -30,7 +30,7 @@ import { FactRow, whenLine } from "./jobFacts"; import { OpenJobFacts, SaveJobCo
 import { jobEyebrow } from "./jobEyebrow";
 import { useJobPage, useMyInstantBooking, useOfferedToMe, useOwesReview } from "./useJobPage";
 import { seriesSummary } from "@/lib/format";
-import { JobTracker, PosterPrice, PosterMoneyNotes, HelprPrice, HelprMoneyNotes, PostedBy, HiredHelpr, RevisionAsk, HiredPetCare } from "./JobPageParts";
+import { JobTracker, PosterPrice, PosterMoneyNotes, HelprPrice, HelprMoneyNotes, PostedBy, HiredHelpr, RevisionAsk, HiredPetCare, DeclutterJobOrigin } from "./JobPageParts";
 import { OnTheWayNow, showsNow } from "./OnTheWayNow";
 import { JobPageActionRow, type RowAction } from "./JobPageActionRow";
 import { useHelprSos } from "./useHelprSos";
@@ -521,7 +521,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {!isPoster && instantUntil && <InstantBookingCard jobId={job.id} title={job.title} declineUntil={instantUntil} sticky />}
             {viewer.status && !(!isPoster && instantUntil) && <p data-viewer-status="" className="text-ds-14 font-semibold text-foreground">{viewer.status}</p>}
             {/* Owner 2026-11-01: the other person's card sits ABOVE the buttons. */}
-            {isPoster && job.helper_id && !job.is_group_job && HAS_HELPR.has(job.status ?? "") && <HiredHelpr helprId={job.helper_id} />}
+            {isPoster && job.helper_id && !job.is_group_job && HAS_HELPR.has(job.status ?? "") && <HiredHelpr helprId={job.helper_id} />}<DeclutterJobOrigin jobId={job.id} show={isPoster || isHired} />{/* DEC-534 */}
             {/* Q2599 (Jobs audit 1102b row 13): every Helpr, hired or not, sees the poster's card here. On Posted it sat
                 alone in the main column, so the page split in two at 1440 (a short card left, pay and Apply right)
                 while every other stage is one full-width card. */}

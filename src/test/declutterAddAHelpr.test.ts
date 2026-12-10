@@ -34,7 +34,7 @@
  * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   v_created timestamptz;\nBEGIN\n  PERFORM public.require_feature('declutter');\n |   v_created timestamptz;\nBEGIN\n
  * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |   o public.declutter_orders;\nBEGIN\n  PERFORM public.require_feature('declutter');\n |   o public.declutter_orders;\nBEGIN\n
  * @mutate scripts/ci/null-arg-validators.sql |   ('declutter_link_setup_job',      'action', |   ('declutter_link_setup_job',      'allow',
- * @mutate scripts/ci/null-arg-validators.sql | links the caller''s own open, not-yet-paid job (any category) | links the caller''s own open assembly/handyman job
+ * @mutate scripts/ci/null-arg-validators.sql | links the caller''s own open job that is not paid yet or was paid in the last 2 hours (any category) | links the caller''s own open assembly/handyman job
  * @mutate src/integrations/supabase/types.ts |       declutter_order_jobs: {\n        Row: {\n          created_at: string\n          job_id: string\n |       declutter_order_jobs: {\n        Row: {\n          created_at: string\n
  * @mutate src/test/pglite/declutterAddAHelpr.pglite.mjs |   if (refs.length === 0 \|\| bad.length) { |   if (false) {
  * @mutate src/pages/post-job/useJobSubmit.ts |     description: result.why ?? "Find it under your posted jobs.", |     description: "Find it under your posted jobs.",

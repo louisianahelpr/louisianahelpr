@@ -322,4 +322,9 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.page.tipGoesTo": "La propina es opcional. Toda la propina es para {name}.",
   "jw.page.approxArea": "Zona aproximada",
   "jw.page.tipFor": "Dar propina a {name} (opcional)",
+  "jw.page.originHaul": "Se lleva:",
+  "jw.page.originPurchase": "De su compra en Declutter:",
+  "jw.page.originForPurchase": "Para una compra en Declutter:",
+  "jw.page.originSeeOrder": "Ver el pedido",
+  "jw.page.seeDeclutterOrder": "Ver su pedido de Declutter",
 };

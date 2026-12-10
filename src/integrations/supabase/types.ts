@@ -19561,6 +19561,7 @@ export type Database = {
           review_count: number
         }[]
       }
+      declutter_job_origin: { Args: { p_job_id: string }; Returns: Json }
       declutter_guest_seller_first_name: {
         Args: { p_item_id: string }
         Returns: string

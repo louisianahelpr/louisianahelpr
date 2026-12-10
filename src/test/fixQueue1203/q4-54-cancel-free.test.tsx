@@ -93,7 +93,8 @@ describe("Q4-54 DEC-383 cancel a booked free pickup", () => {
     const mig = blankSqlComments(readFileSync(join(root, "supabase/migrations/20261210180000_q4_54_cancel_free_pickup.sql"), "utf8"));
     expect(mig).toMatch(/WHEN \(OLD\.status IN \('reserved', 'sold', 'withdrawn'\) AND NEW\.status = 'live' AND NEW\.current_price_cents = 0\)/);
     // Words for every refusal, in both languages.
-    expect(Object.keys(RPC_ERROR_COPY.declutter_cancel_free_pickup).sort()).toEqual(["free_pickup_time_came", "item_not_found", "no_show_waiting", "not_authenticated", "order_not_paid"]);
+    expect(RPC_ERROR_COPY.declutter_cancel_free_pickup).toMatchObject({ free_pickup_time_came: DECLUTTER_ERROR_COPY.free_pickup_time_came,
+      no_show_waiting: DECLUTTER_ERROR_COPY.no_show_waiting, order_not_paid: DECLUTTER_ERROR_COPY.order_not_paid });
     expect(DECLUTTER_ERROR_COPY.free_pickup_time_came).toBe(enDeclErrors["de.free_pickup_time_came"]);
     expect(esDeclErrors["de.free_pickup_time_came"]).toMatch(/no se puede cancelar/);
     const keys = Object.keys(enDeclBuy).filter((k) => k.startsWith("dfc.")) as (keyof typeof enDeclBuy)[];

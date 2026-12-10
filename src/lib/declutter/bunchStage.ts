@@ -17,6 +17,7 @@
  */
 import type { BunchItem } from "@/lib/declutter/bunch";
 import { dropStagedPhotos, stageBunchPhoto } from "@/lib/declutter/api";
+import { keptCopyFresh } from "@/lib/declutter/photos";
 
 /** What listBunch asks of the early uploads. */
 export interface EarlyUploads {
@@ -88,9 +89,10 @@ export class BunchStager implements EarlyUploads {
         const at = slot(id, k);
         wanted.add(at);
         if (this.staged.has(at)) continue;
-        // DEC-305: already up in this folder from before the screen opened again: that copy, not a new one.
+        // DEC-305: already up in this folder from before the screen opened again: that copy, not a new one. A copy past
+        // keptCopyFresh's age may be gone (the server sweep), so that photo goes up again.
         const kept = it.staged?.[k];
-        if (kept && kept.split("/")[2] === id) {
+        if (kept && kept.split("/")[2] === id && keptCopyFresh(kept)) {
           this.staged.set(at, Promise.resolve(kept));
           continue;
         }

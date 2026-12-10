@@ -154,6 +154,23 @@ export function listingPhotoPath(sellerId: string, itemId: string, nonce: string
   return `${sellerId}/declutter/${itemId}/${safe}.jpg`;
 }
 
+/**
+ * DEC-305: an early copy (a photo sent up before Post) carries the time it went up in its name, so a copy kept on the
+ * device is reused only while the server still has it. declutter_queue_unattached_photo_objects removes copies no
+ * listing names once they are 24 hours old; a kept copy past this age is sent again instead (20 h leaves room for a
+ * phone clock that is off).
+ */
+export const KEPT_COPY_MAX_AGE_MS = 20 * 3_600_000;
+export const stagedPhotoNonce = (now = Date.now()): string =>
+  `s${now.toString(36)}-${typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2)}`;
+/** A kept early copy's path is still safe to attach: named by stagedPhotoNonce and younger than KEPT_COPY_MAX_AGE_MS. */
+export function keptCopyFresh(path: string, now = Date.now()): boolean {
+  const m = /^s([0-9a-z]{1,12})-/.exec(path.split("/")[3] ?? "");
+  if (!m) return false;
+  const at = parseInt(m[1], 36);
+  return at <= now + 3_600_000 && now - at < KEPT_COPY_MAX_AGE_MS;
+}
+
 /** Which photos weren't added and why, in one line; null when none. */
 export function unusablePhotosNote(unusable: readonly { name: string; error: unknown }[]): string | null {
   if (unusable.length === 0) return null;

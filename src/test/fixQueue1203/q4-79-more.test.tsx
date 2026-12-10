@@ -11,9 +11,11 @@
  *
  * @mutate src/components/declutter/SellerSetup.tsx |   const [windows, setWindows] = useState<PickupWindow[]>(FIRST_SALE_WINDOWS); |   const [windows, setWindows] = useState<PickupWindow[]>([]);
  * @mutate src/components/declutter/SellerSetup.tsx |             {changing && <PickupTimesEditor windows={windows} setWindows={pickTimes} />} |             <PickupTimesEditor windows={windows} setWindows={pickTimes} />
- * @mutate src/lib/declutter/bunchStage.ts |         if (kept && kept.split("/")[2] === id) { |         if (false) {
+ * @mutate src/lib/declutter/bunchStage.ts |         if (kept && kept.split("/")[2] === id && keptCopyFresh(kept)) { |         if (false) {
  * @mutate src/lib/declutter/bunchStage.ts |           if (path && this.staged.has(at)) this.onStaged?.(itemKey, k, path); |           if (false) this.onStaged?.(itemKey, k, path);
- * @mutate src/lib/declutter/bunchStage.ts |         if (kept && kept.split("/")[2] === id) { |         if (kept) {
+ * @mutate src/lib/declutter/bunchStage.ts |         if (kept && kept.split("/")[2] === id && keptCopyFresh(kept)) { |         if (kept && keptCopyFresh(kept)) {
+ * @mutate src/lib/declutter/bunchStage.ts |         if (kept && kept.split("/")[2] === id && keptCopyFresh(kept)) { |         if (kept && kept.split("/")[2] === id) {
+ * @mutate src/lib/declutter/photos.ts |   return at <= now + 3_600_000 && now - at < KEPT_COPY_MAX_AGE_MS; |   return at <= now + 3_600_000;
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -45,6 +47,7 @@ vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title:
 import { SellerSetupGate } from "@/components/declutter/SellerSetup";
 import { blankItem, type BunchItem } from "@/lib/declutter/bunch";
 import { BunchStager } from "@/lib/declutter/bunchStage";
+import { KEPT_COPY_MAX_AGE_MS, keptCopyFresh, stagedPhotoNonce } from "@/lib/declutter/photos";
 
 function item(key: string, photoKeys: string[], appId: string): BunchItem {
   return { ...blankItem(photoKeys), key, appId, title: `Item ${key}`, category: "home", price: "10" };
@@ -79,7 +82,7 @@ describe("Q4-79 second pass: Declutter sell screens", () => {
   });
 
   it("DEC-305: the bunch screen opened twice with the same kept items sends each photo once, and attaches the kept copy", async () => {
-    const stageOne = vi.fn(async (_s: string, id: string, f: File): Promise<string | null> => `seller/declutter/${id}/${f.name}-${stageOne.mock.calls.length}`);
+    const stageOne = vi.fn(async (_s: string, id: string, f: File): Promise<string | null> => `seller/declutter/${id}/${stagedPhotoNonce()}-${f.name}-${stageOne.mock.calls.length}`);
     const drop = vi.fn(async () => {});
     let items = [item("a", ["a1", "a2"], "11111111-1111-4111-8111-111111111111"), item("b", ["b1"], "22222222-2222-4222-8222-222222222222")];
     const files = new Map(["a1", "a2", "b1"].map((k) => [k, new File([k], `${k}.jpg`, { type: "image/jpeg" })]));
@@ -109,11 +112,26 @@ describe("Q4-79 second pass: Declutter sell screens", () => {
 
   it("DEC-305: a kept copy from another folder (the item got another id) is never attached; the photo goes up again", async () => {
     const stageOne = vi.fn(async (_s: string, id: string, f: File): Promise<string | null> => `seller/declutter/${id}/${f.name}`);
-    const it1 = { ...item("a", ["a1"], "33333333-3333-4333-8333-333333333333"), staged: { a1: "seller/declutter/44444444-4444-4444-8444-444444444444/a1.jpg" } };
+    const it1 = { ...item("a", ["a1"], "33333333-3333-4333-8333-333333333333"), staged: { a1: `seller/declutter/44444444-4444-4444-8444-444444444444/${stagedPhotoNonce()}.jpg` } };
     const files = new Map([["a1", new File(["a1"], "a1.jpg", { type: "image/jpeg" })]]);
     const s = new BunchStager("seller", stageOne, vi.fn(async () => {}), () => "unused");
     s.sync([it1], files);
     expect(await s.path(it1.appId!, "a1")).toBe("seller/declutter/33333333-3333-4333-8333-333333333333/a1.jpg");
+    expect(stageOne).toHaveBeenCalledTimes(1);
+  });
+
+  it("DEC-305: a kept copy past its age (the server sweep may have removed it) is never attached; the photo goes up again", async () => {
+    const old = `seller/declutter/55555555-5555-4555-8555-555555555555/${stagedPhotoNonce(Date.now() - KEPT_COPY_MAX_AGE_MS - 60_000)}.jpg`;
+    expect(keptCopyFresh(old)).toBe(false);
+    // A name with no time in it (not made by stagedPhotoNonce) is never trusted either.
+    expect(keptCopyFresh("seller/declutter/55555555-5555-4555-8555-555555555555/0f0e0d0c-0b0a-4908-8706-0504030201ff.jpg")).toBe(false);
+    expect(keptCopyFresh(`seller/declutter/55555555-5555-4555-8555-555555555555/${stagedPhotoNonce()}.jpg`)).toBe(true);
+    const stageOne = vi.fn(async (_s: string, id: string): Promise<string | null> => `seller/declutter/${id}/${stagedPhotoNonce()}.jpg`);
+    const it1 = { ...item("a", ["a1"], "55555555-5555-4555-8555-555555555555"), staged: { a1: old } };
+    const s = new BunchStager("seller", stageOne, vi.fn(async () => {}), () => "unused");
+    s.sync([it1], new Map([["a1", new File(["a1"], "a1.jpg", { type: "image/jpeg" })]]));
+    const path = await s.path(it1.appId!, "a1");
+    expect(path).not.toBe(old);
     expect(stageOne).toHaveBeenCalledTimes(1);
   });
 });

@@ -18653,6 +18653,10 @@ export type Database = {
           storage_path: string
         }[]
       }
+      declutter_queue_unattached_photo_objects: {
+        Args: { p_limit?: number }
+        Returns: number
+      }
       declutter_place_windows_fill: {
         Args: { p_days: number[]; p_seller: string; p_windows: Json }
         Returns: Json

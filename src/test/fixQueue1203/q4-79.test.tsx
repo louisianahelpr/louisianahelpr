@@ -40,12 +40,12 @@ import { esDeclSell } from "@/lib/i18n/esDeclSell";
 
 const h = vi.hoisted(() => ({ strikes: 0, user: { id: "u1" } as { id: string } | null }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: h.user, isReady: true }) }));
-const LAMP = vi.hoisted(() => ({ id: "a", title: "Mid-century lamp", status: "live", sale_mode: "fixed", category: "home", area_label: "Delcambre", current_price_cents: 4000, live_at: new Date().toISOString() }));
+const LAMP = vi.hoisted(() => ({ id: "a", title: "Mid-century lamp", status: "live", sale_mode: "auction", category: "home", area_label: "Delcambre", current_price_cents: 4000, live_at: new Date().toISOString() }));
 vi.mock("@/lib/declutter/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/declutter/api")>()),
   fetchMyActiveStrikes: async () => h.strikes,
   fetchItem: async () => LAMP,
-  fetchItemDropState: async () => ({ sale_mode: "fixed", last_price_drop_on: null }),
+  fetchItemDropState: async () => ({ sale_mode: "auction", last_price_drop_on: null }),
   fetchPhotos: async () => [],
 }));
 vi.mock("@/components/declutter/DeclutterPriceHint", () => ({ default: () => null }));

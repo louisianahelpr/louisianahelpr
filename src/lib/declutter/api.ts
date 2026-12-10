@@ -14,7 +14,7 @@ import { loadAdminRpcErrorCopy, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { wordInLang } from "@/lib/i18n/inLang";
 import type { ShipOptions, ShipPreset } from "@/lib/declutter/shipOptions";
-import { blobToBase64, cleanListingPhoto, listingPhotoPath, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
+import { blobToBase64, cleanListingPhoto, listingPhotoPath, LISTING_PHOTO_UPLOAD_TYPES, stagedPhotoNonce } from "@/lib/declutter/photos";
 import { AI_DRAFT_PHOTOS } from "@/lib/declutter/photoRules";
 import { LANDING_CARD_PHOTO } from "@/lib/declutter/landingCardPhoto";
 import { CARD_PHOTO_SMALL_PX, squarePhotoUrl } from "@/lib/declutter/photoSizes";
@@ -932,7 +932,8 @@ const photoNonce = () => (typeof crypto !== "undefined" && "randomUUID" in crypt
 export async function stageListingPhoto(sellerId: string, itemId: string, cleaned: File): Promise<string | null> {
   try {
     if (!LISTING_PHOTO_UPLOAD_TYPES.includes(cleaned.type)) return null;
-    const path = listingPhotoPath(sellerId, itemId, photoNonce());
+    // DEC-305: the name carries when it went up, so a copy kept on the device is reused only while it is still there.
+    const path = listingPhotoPath(sellerId, itemId, stagedPhotoNonce());
     const { error } = await supabase.storage
       .from(DECLUTTER_PHOTO_BUCKET)
       .upload(path, cleaned, { contentType: "image/jpeg", upsert: false, cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL });

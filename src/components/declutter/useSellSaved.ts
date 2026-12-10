@@ -30,10 +30,17 @@ export interface SellOneWork {
   /** FTU-0839: the category and condition came from the AI or the seller (absent on work kept before). */
   categoryKnown?: boolean;
   conditionKnown?: boolean;
+  /** DEC-305: the id the early photo copies went up under (absent on work kept before). */
+  newItemId?: string | null;
+  /** DEC-305: each kept photo's early copy already in storage, by photo key, so a reopened screen attaches it, never sends it again. */
+  staged?: Record<string, string>;
 }
+/** What a kept listing brings back: the work, its photos, and each photo's early copy (DEC-305). */
+export type BroughtBack = SellOneWork & { held: File[]; stagedFiles?: ReadonlyMap<File, string> };
 type SavedSellOne = SavedPhotos & SellOneWork;
 
 const store = deviceStore<SavedSellOne>(SELL_ONE_KEY);
+const NONE_STAGED: ReadonlyMap<File, string> = new Map();
 const NOT_SAVED = "We couldn't save your listing on this device, so keep this page open until you've posted it.";
 
 /** `userId` undefined: nothing is kept (a saved draft, or a listing answering a Wanted post). */
@@ -42,7 +49,9 @@ export function useSellSaved(
   work: SellOneWork,
   held: File[],
   /** Returns `"hold"` to keep saving off until `release()` (the seller is still choosing what to open). */
-  onRestore: (back: SellOneWork & { held: File[] }) => void | "hold",
+  onRestore: (back: BroughtBack) => void | "hold",
+  /** DEC-305: each held photo's early copy once it is up (useSellFlowState's stage), kept with the work. */
+  stagedPaths: ReadonlyMap<File, string> = NONE_STAGED,
 ) {
   const keys = useRef(new WeakMap<File, string>());
   const nextKey = useRef(0);
@@ -58,12 +67,20 @@ export function useSellSaved(
   const [restored, setRestored] = useState(false);
   const finished = useRef(false);
   const { form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId } = work;
+  const staged = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const p of photos) {
+      const path = stagedPaths.get(p.file);
+      if (path) out[p.key] = path;
+    }
+    return out;
+  }, [photos, stagedPaths]);
   const hasWork = photos.length > 0 || !!createdId || !!form.title.trim() || !!form.description.trim() || !!form.price.trim();
   const { note, flush, clearSaved, release, nothingKept } = useDeviceSaved<SellOneWork & { photos: BunchPhoto[] }, SavedSellOne>({
     store,
     userId,
-    snapshot: { ...work, photos },
-    watch: [form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, work.sizeKnown, work.categoryKnown, work.conditionKnown, photos],
+    snapshot: { ...work, staged, photos },
+    watch: [form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, work.sizeKnown, work.categoryKnown, work.conditionKnown, photos, work.newItemId, staged],
     plan: ({ photos: keep, ...rest }) => {
       const empty = keep.length === 0 && !rest.createdId && !rest.form.title.trim() && !rest.form.description.trim() && !rest.form.price.trim();
       return finished.current || empty ? null : { photos: keep, meta: rest };
@@ -99,7 +116,9 @@ export function useSellSaved(
         sizeKnown: saved.sizeKnown,
         categoryKnown: saved.categoryKnown,
         conditionKnown: saved.conditionKnown,
+        newItemId: saved.newItemId ?? null,
         held: back.map((p) => p.file),
+        stagedFiles: new Map(back.flatMap((p): [File, string][] => (saved.staged?.[p.key] ? [[p.file, saved.staged[p.key]]] : []))),
       });
     },
     warn: hasWork && !finished.current,

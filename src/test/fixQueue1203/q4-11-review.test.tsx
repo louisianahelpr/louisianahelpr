@@ -11,6 +11,10 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       markHelprReviewPrompt(taskId);\n |
  * @mutate src/components/declutter/HelprDeliveryReview.tsx |   const [expanded, setExpanded] = useState(() => helprReviewPromptWaiting(taskId)); |   const [expanded, setExpanded] = useState(false);
  * @mutate src/components/declutter/HelprDeliveryReview.tsx |   if (reviewOpen.data !== true) return null; |   if (reviewOpen.isLoading) return null;
+ * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql | ELSE to_jsonb(t) - 'reviewer_id' END\n          ORDER BY t.created_at, t.id), '[]'::jsonb) FROM public.helpr_task_reviews t | ELSE to_jsonb(t) END\n          ORDER BY t.created_at, t.id), '[]'::jsonb) FROM public.helpr_task_reviews t
+ *
+ * Export (Q4-11 review): 20261211020100 puts helpr_task_reviews in Download My Data. DB proof:
+ * src/test/pglite/exportHelprTaskReviews.pglite.mjs (applied 3x green; NEW_MIGRATION=skip 5 FAIL).
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -18,18 +22,28 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const state = vi.hoisted(() => ({ open: true as boolean, sent: [] as unknown[][] }));
+const state = vi.hoisted(() => ({ open: true as boolean, sent: [] as unknown[][], rpcError: null as string | null }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
-vi.mock("@/lib/helprTasks/api", () => ({
-  fetchHelprReviewOpen: async () => state.open,
-  leaveHelprReview: async (...a: unknown[]) => { state.sent.push(a); },
+// The refusal case runs the REAL leaveHelprReview (api.ts: unwrap + the helpr_* rpcErrorMessage) over a refused rpc.
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { rpc: async () => ({ data: null, error: { message: state.rpcError ?? "", code: "P0001", details: null, hint: null } }) },
 }));
+vi.mock("@/lib/helprTasks/api", async () => {
+  const real = await vi.importActual<typeof import("@/lib/helprTasks/api")>("@/lib/helprTasks/api");
+  return {
+    fetchHelprReviewOpen: async () => state.open,
+    leaveHelprReview: async (...a: [string, number]) => (state.rpcError ? real.leaveHelprReview(...a) : void state.sent.push(a)),
+  };
+});
 
 import { HelprDeliveryReview } from "@/components/declutter/HelprDeliveryReview";
 import { clearHelprReviewPrompt, markHelprReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { toast } from "sonner";
+import { rpcErrorMessage } from "@/lib/helprTasks/errorCopy";
+import { esDeclErrors } from "@/lib/i18n/esDeclErrors";
 import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
 import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 
@@ -42,6 +56,8 @@ const show = (ui: React.ReactElement) =>
 beforeEach(() => {
   state.open = true;
   state.sent = [];
+  state.rpcError = null;
+  vi.mocked(toast.error).mockClear();
   clearHelprReviewPrompt("t1");
 });
 
@@ -76,15 +92,17 @@ describe("Q4-11: DEC-207 the buyer rates the delivery Helpr after \"I got it\"",
     expect(arm).toMatch(/^JOIN public\.helpr_task_reviews hr ON hr\.reviewee_id = t\.user_id\s+JOIN public\.helpr_tasks ht ON ht\.id = hr\.task_id\s+WHERE ht\.status = 'confirmed'\s+AND ht\.confirmed_at <= now\(\) - interval '14 days'\s+AND hr\.removed_at IS NULL/);
   });
 
-  it("DEC-207: right after \"I got it\" the stars are open; the rating is sent with the words", async () => {
+  it("DEC-207: right after \"I got it\" the stars are open; the rating is sent (stars only: no screen reads a note yet)", async () => {
     markHelprReviewPrompt("t1");
     show(<HelprDeliveryReview taskId="t1" helprFirstName="Yusef" />);
     expect(await screen.findByText("How was Yusef's delivery?")).toBeInTheDocument();
+    // Q4-11 review: no note box, so the buyer never writes words nobody reads.
+    expect(screen.queryByRole("textbox")).toBeNull();
     fireEvent.click(screen.getAllByRole("radio")[3]);
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "  Careful with the dresser. " } });
     fireEvent.click(screen.getByRole("button", { name: "Send rating" }));
-    await waitFor(() => expect(state.sent).toEqual([["t1", 4, "Careful with the dresser."]]));
-    expect(await screen.findByText("Thanks for rating Yusef. It shows on their profile in 14 days.")).toBeInTheDocument();
+    await waitFor(() => expect(state.sent).toEqual([["t1", 4]]));
+    // Q4-11 review: the stars count 14 days after the DELIVERY (get_public_profile_stats reads confirmed_at), not the rating.
+    expect(await screen.findByText("Thanks for rating Yusef. It counts in their stars 14 days after the delivery.")).toBeInTheDocument();
   });
 
   it("DEC-207: on a later visit it is one quiet button; nothing when the server says it is not this buyer's to rate", async () => {
@@ -98,6 +116,15 @@ describe("Q4-11: DEC-207 the buyer rates the delivery Helpr after \"I got it\"",
     const { container } = show(<HelprDeliveryReview taskId="t1" helprFirstName="Yusef" />);
     await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
     expect(container.textContent).toBe("");
+  });
+
+  it("DEC-207: Download My Data carries the buyer's own Helpr reviews, and the Helpr's once public without the writer", () => {
+    const exp = body("export_my_data");
+    const sec = exp.slice(exp.indexOf("jsonb_build_object('helpr_task_reviews'"));
+    expect(sec.length, "export_my_data has a helpr_task_reviews section").toBeGreaterThan(40);
+    expect(sec.slice(0, sec.indexOf("));") + 3).replace(/\s+/g, " ")).toContain(
+      "CASE WHEN t.reviewer_id = v_uid THEN to_jsonb(t) ELSE to_jsonb(t) - 'reviewer_id' END ORDER BY t.created_at, t.id), '[]'::jsonb) FROM public.helpr_task_reviews t WHERE t.reviewer_id = v_uid OR (t.reviewee_id = v_uid AND EXISTS (SELECT 1 FROM public.helpr_tasks ht WHERE ht.id = t.task_id AND ht.status = 'confirmed' AND ht.confirmed_at <= now() - interval '14 days'))",
+    );
   });
 
   it("DEC-207: \"I got it\" on a Helpr delivery marks the Helpr's rating, and the done card shows it beside the tip", () => {
@@ -114,6 +141,26 @@ describe("Q4-11: DEC-207 the buyer rates the delivery Helpr after \"I got it\"",
       await act(async () => { await ensureLangLoaded(); });
       show(<HelprDeliveryReview taskId="t1" helprFirstName="Yusef" />);
       expect(await screen.findByRole("button", { name: "Califique la entrega de Yusef" })).toBeInTheDocument();
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
+  it("DEC-207: a Spanish buyer reads helpr_task_leave_review's refusals in Spanish (the real rpcErrorMessage path)", async () => {
+    try {
+      setLang("es");
+      await act(async () => { await ensureLangLoaded(); });
+      state.rpcError = "review_contact_info";
+      markHelprReviewPrompt("t1");
+      show(<HelprDeliveryReview taskId="t1" helprFirstName="Yusef" />);
+      fireEvent.click((await screen.findAllByRole("radio"))[4]);
+      fireEvent.click(screen.getByRole("button", { name: "Enviar calificación" }));
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Las reseñas no pueden incluir números de teléfono, correos ni enlaces."));
+      // Every DC line the RPC can raise, in Spanish through the same table.
+      const codes = ["account_restricted", "comment_too_long", "feature_disabled", "invalid_stars", "not_authenticated", "review_contact_info", "task_not_found"] as const;
+      for (const code of codes) {
+        expect(rpcErrorMessage("helpr_task_leave_review", { message: code }), code).toBe(esDeclErrors[`de.${code}`]);
+      }
     } finally {
       __resetLangForTests();
     }

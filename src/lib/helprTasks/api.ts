@@ -433,9 +433,9 @@ export async function fetchHelprReviewOpen(taskId: string): Promise<boolean> {
   return data<boolean | null>(await supabase.rpc("helpr_task_review_open", { p_task_id: taskId }), (e) => rpcErrorMessage("helpr_task_review_open", e)) === true;
 }
 
-/** DEC-207: the buyer's 1 to 5 stars (and optional words) about the delivery Helpr, after "I got it". */
-export async function leaveHelprReview(taskId: string, stars: number, comment: string | null): Promise<void> {
-  data(await supabase.rpc("helpr_task_leave_review", { p_task_id: taskId, p_stars: stars, p_comment: comment }), (e) => rpcErrorMessage("helpr_task_leave_review", e));
+/** DEC-207: the buyer's 1 to 5 stars about the delivery Helpr, after "I got it" (stars only: no screen reads a note yet). */
+export async function leaveHelprReview(taskId: string, stars: number): Promise<void> {
+  data(await supabase.rpc("helpr_task_leave_review", { p_task_id: taskId, p_stars: stars, p_comment: null }), (e) => rpcErrorMessage("helpr_task_leave_review", e));
 }
 
 function nonce(): string {

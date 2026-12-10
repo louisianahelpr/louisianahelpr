@@ -7,12 +7,14 @@
  * Right after this buyer's "I got it" (markHelprReviewPrompt) the stars are already open; any later visit shows the
  * quiet "Rate <name>'s delivery" button instead. The rating joins the Helpr's one star rating 14 days after the
  * delivery (the Declutter review's blind rule), so the sent line says so.
+ *
+ * Stars only (Q4-11 review): no screen reads a written note yet (no profile list, no admin read or report flow), so the
+ * card asks for none rather than taking words nobody sees.
  */
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { StarRow } from "@/components/reviewPanel/StarRow";
 import { fetchHelprReviewOpen, leaveHelprReview } from "@/lib/helprTasks/api";
 import { clearHelprReviewPrompt, helprReviewPromptWaiting } from "@/lib/declutter/reviewPrompt";
@@ -28,12 +30,11 @@ export function HelprDeliveryReview({ taskId, helprFirstName }: { taskId: string
   const reviewOpen = useQuery({ queryKey: ["helpr-tasks", "review-open", taskId], queryFn: () => fetchHelprReviewOpen(taskId) });
   const [expanded, setExpanded] = useState(() => helprReviewPromptWaiting(taskId));
   const [stars, setStars] = useState(0);
-  const [comment, setComment] = useState("");
   const [sent, setSent] = useState(false);
   const who = helprFirstName ?? t("ddw.tip.yourHelprLow");
   useEffect(() => { if (expanded || sent) clearHelprReviewPrompt(taskId); }, [expanded, sent, taskId]);
   const send = useMutation({
-    mutationFn: () => leaveHelprReview(taskId, stars, comment.trim() || null),
+    mutationFn: () => leaveHelprReview(taskId, stars),
     onSuccess: () => {
       setSent(true);
       toast(t("ddw.hr.thanks", { who }));
@@ -65,10 +66,6 @@ export function HelprDeliveryReview({ taskId, helprFirstName }: { taskId: string
       <p className="text-ds-13 text-muted-foreground" aria-live="polite">
         {stars === 0 ? t("dcr.tapStar") : t(`dcr.star.${stars}` as MsgKey)}
       </p>
-      <label className="block space-y-1">
-        <span className="text-ds-13 font-medium">{t("ddw.hr.noteLabel")}</span>
-        <Textarea value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} rows={3} placeholder={t("ddw.hr.note")} />
-      </label>
       <Button type="button" size="sm" className="w-full sm:w-auto" disabled={send.isPending} onClick={sendIt}>
         {send.isPending ? t("ddw.hr.sending") : t("ddw.hr.send")}
       </Button>

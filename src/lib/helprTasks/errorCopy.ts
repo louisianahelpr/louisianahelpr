@@ -437,7 +437,9 @@ export type HelprTaskRpc = keyof typeof HELPR_TASK_RPC_ERROR_COPY;
 
 /**
  * FTU-0999: lines written for this table (not DC's) that have Spanish, by "<rpc>.<code>", keyed in enDeclSell /
- * esDeclSell (es.ts carries them). A Spanish reader gets the Spanish; English readers, and a Spanish reader whose
+ * esDeclSell (es.ts carries them). DEC-207 (Q4-11 review): helpr_task_leave_review's DC lines are named here too, by
+ * their de.<code> key (enDeclErrors / esDeclErrors): leaveHelprReview's error carries the words but no designedCode,
+ * so declutterErrorMessage would otherwise show a Spanish buyer the English. A Spanish reader gets the Spanish; English readers, and a Spanish reader whose
  * Spanish has not loaded yet, get the table's English.
  */
 const SPANISH_KEY: Partial<Record<string, MsgKey>> = {
@@ -445,6 +447,13 @@ const SPANISH_KEY: Partial<Record<string, MsgKey>> = {
   "helpr_task_leave_review.already_reviewed": "ddw.hr.errAlready",
   "helpr_task_leave_review.not_handed_over": "ddw.hr.errNotYet",
   "helpr_task_leave_review.review_window_closed": "ddw.hr.errClosed",
+  "helpr_task_leave_review.account_restricted": "de.account_restricted",
+  "helpr_task_leave_review.comment_too_long": "de.comment_too_long",
+  "helpr_task_leave_review.feature_disabled": "de.feature_disabled",
+  "helpr_task_leave_review.invalid_stars": "de.invalid_stars",
+  "helpr_task_leave_review.not_authenticated": "de.not_authenticated",
+  "helpr_task_leave_review.review_contact_info": "de.review_contact_info",
+  "helpr_task_leave_review.task_not_found": "de.task_not_found",
 };
 
 function inLang(rpc: HelprTaskRpc, code: string, english: string): string {

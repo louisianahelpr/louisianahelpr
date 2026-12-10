@@ -167,6 +167,9 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   helpr_task_payouts: { by: ["helpr_id"] },
   // Q2453 (20261028014848): tips on deliveries, the tipper's and the Helpr's.
   helpr_task_tips: { by: ["tipper_id", "helpr_id"] },
+  // DEC-207 (20261210130000; exported by 20261211020100): the buyer's reviews of a delivery Helpr, and the Helpr's own
+  // once public (14 days after "I got it"), without the writer's id, as declutter_reviews is.
+  helpr_task_reviews: { by: ["reviewer_id", "reviewee_id"] },
   declutter_delivery_dropoffs: { by: ["buyer_id"] },
   // Declutter seller delivery (20261027153244, exported by 20261027153245): the seller's setting,
   // windows, days off and per-item switch; each delivery either side is on (a seller's copy drops
@@ -677,8 +680,6 @@ export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
   "job_missed_returns.reported_by": { reason: "Owner #4 (20261108214605): the member who reported a missed continue day (side, note, photos). OWED: added to export_my_data at its next restatement (lander 11-08, flagged to the lead), as shop_item_files and declutter_funnel_events are" },
   "job_visits.helper_id": { reason: "Job visits (20261209235000, owner 12-09): the Helpr who asked to see the job (times, short note, status). OWED: added to export_my_data at its next restatement (flagged to the lead), as job_missed_returns is" },
   "job_visits.cancelled_by": { reason: "Job visits (20261209235000): which of the two called the visit off, on the same row as job_visits.helper_id. OWED with it to export_my_data at its next restatement" },
-  "helpr_task_reviews.reviewer_id": { reason: "DEC-207 (20261210130000): the buyer's stars and words about a delivery Helpr. OWED: added to export_my_data at its next restatement (the writer's own rows; flagged to the lead), as job_visits is" },
-  "helpr_task_reviews.reviewee_id": { reason: "DEC-207 (20261210130000): a review about the delivery Helpr, theirs once public (14 days after the delivery), without the writer's id, as declutter_reviews is. OWED with helpr_task_reviews.reviewer_id to export_my_data at its next restatement" },
   "job_missed_returns.resolved_by": { reason: "the staff member who closed a missed continue day report (20261108214605), like job_approval_escalations.resolved_by; the job is the parties', exported with their jobs" },
   "shops.sos_verified_by": { reason: "the staff member who checked a shop's Secretary of State number; the shop is the member's (exported by shops.owner_id, 20261017061157, with this staff id dropped)", stripped: true },
   "job_helpr_fault_rulings.admin_id": { reason: "the staff member who ruled the Helpr at fault (Q2082 (b)); the ruling is the Helpr's (exported by job_helpr_fault_rulings.helper_id, 20261019015302, with this staff id dropped)", stripped: true },

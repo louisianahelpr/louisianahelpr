@@ -11,8 +11,8 @@
  * DEC-159's booked notice names the door place (declutterBookedNoticeNamesDoorPlace); DEC-158 / FTU-1144's seller line.
  * Here: the live (newest) bodies keep those lines, and the screens say and show what the server now does.
  *
- * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |     IF h.set_out_at IS NULL THEN\n      RAISE EXCEPTION 'porch_photo_first' |     IF false THEN\n      RAISE EXCEPTION 'porch_photo_first'
- * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |              set_out_at = NULL, set_out_photo_path = NULL, set_out_note = NULL, set_out_distance_m = NULL |              set_out_note = NULL
+ * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |     IF h.set_out_at IS NULL THEN\n      RAISE EXCEPTION 'porch_photo_first' |     IF false THEN\n      RAISE EXCEPTION 'porch_photo_first'
+ * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |              set_out_at = NULL, set_out_photo_path = NULL, set_out_note = NULL, set_out_distance_m = NULL |              set_out_note = NULL
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |                               OR h.missed_set_out_photo_path = p_name)) | ))
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |     IF p_reason = 'buyer_no_show' AND o.buyer_id IS NOT NULL\n | IF false\n
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders; |
@@ -37,6 +37,7 @@
  * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterWaitingOrdersCard includeTest={showTest} />\n |
  */
 import { readFileSync } from "node:fs";
+import { readdirSync } from "@/test/helpers/trackedFiles";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -164,8 +165,16 @@ describe("fix queue 12-03 Q1-06", () => {
     expect(free).not.toContain("close_reason = 'buyer_no_show'");
     // The dead trigger and its function are gone.
     expect(DEFS.has("declutter_free_pause_on_no_show")).toBe(false);
-    const mig = readFileSync(join(process.cwd(), "supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql"), "utf8");
-    expect(blankSqlComments(mig)).toContain("DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders;");
+    // Q4-54: found by content, not pinned by name (20261209200500 restated declutter_report_no_show from that file).
+    // The newest migration that names the trigger ends by dropping it (no CREATE TRIGGER after the drop).
+    const migDir = join(process.cwd(), "supabase/migrations");
+    const trig = "trg_declutter_orders_free_pause_on_no_show";
+    const naming = readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort()
+      .map((f) => blankSqlComments(readFileSync(join(migDir, f), "utf8"))).filter((sql) => sql.includes(trig));
+    expect(naming.length).toBeGreaterThan(1);
+    const newest = naming[naming.length - 1];
+    expect(newest).toContain(`DROP TRIGGER IF EXISTS ${trig} ON public.declutter_orders;`);
+    expect(newest.lastIndexOf(`DROP TRIGGER IF EXISTS ${trig}`)).toBeGreaterThan(newest.lastIndexOf(`CREATE TRIGGER ${trig}`));
     // The first-miss notice to a free asker speaks of the giver and the pause, not a sale.
     const noShow = body("declutter_report_no_show");
     expect(noShow).toContain("IF o.paid_with = 'free' THEN");

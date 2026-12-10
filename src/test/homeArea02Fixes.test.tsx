@@ -3,7 +3,7 @@
  *
  * #1 (High): with Home's reads failing, a signed-in visitor at `/` sat on the route skeleton forever (no error, no
  *    Try again), and on the desktop website the bones spanned the whole window with no rail.
- * @mutate src/components/DashboardRouteSkeleton.tsx | const id = setTimeout(() => setStuck(true), ms); | const id = setTimeout(() => setStuck(false), ms);
+ * @mutate src/components/RouteWaitNotice.tsx | const stuck = setTimeout(() => setStage("stuck"), ROUTE_STUCK_MS); | const stuck = setTimeout(() => setStage("slow"), ROUTE_STUCK_MS);
  * @mutate src/components/DashboardRouteSkeleton.tsx | const railBones = desktop && typeof window !== "undefined" && !isDesktopRailRoute(window.location.pathname); | const railBones = false;
  *
  * #2 (High): the Create and Customize sheets were English in Español.

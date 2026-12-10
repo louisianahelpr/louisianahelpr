@@ -23,7 +23,8 @@ export const GUARANTEE_PROMISE_BODY =
   "If it still isn't right, our team reviews it and decides what's fair.";
 
 /** Payment is held, not paid out, until the person who posted approves the work (owner 2026-10-23). */
-export const PAYMENT_HELD_LINE = "Your payment is held safely until you confirm the work is done.";
+// FTU-0286 / JOB-114: the same ending as every other hold line on Review and the price step.
+export const PAYMENT_HELD_LINE = "Your payment is held safely until you approve the work.";
 
 /** The Helpr Guarantee row's anchor on the Terms tab (kept in rules.ts so the Terms page imports it with GUARANTEE_RULES). */
 export { GUARANTEE_ROW_ANCHOR };

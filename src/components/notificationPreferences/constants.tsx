@@ -51,6 +51,7 @@ export const defaultPrefs: Prefs = {
   remind_two_hours: true,
   remind_morning_of: true,
   remind_head_out: true,
+  remind_job_visit: true,
   quiet_start: null,
   quiet_end: null,
 };
@@ -110,7 +111,7 @@ export const trimTime = (v: string | null | undefined): string | null => {
 // FTU-0489 / V-363 (audit 12-3, fix queue Q3-16): every main row says what it sends, in one line.
 // FTU-0507 (audit 12-3): Promotions and Giveaway reminders are news, not account settings, so they sit under "News".
 export const rows: Row[] = [
-  { key: "messages", emailKey: "email_messages", label: "New messages", description: "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts.", icon: <MessageSquare className="w-3.5 h-3.5" />, group: "Messages" },
+  { key: "messages", emailKey: "email_messages", label: "New messages", description: "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts. A job chat is emailed with the first reminder.", icon: <MessageSquare className="w-3.5 h-3.5" />, group: "Messages" },
   { key: "new_offers", emailKey: "email_new_offers", label: "Job offers", description: "When someone offers you a job directly.", icon: <Briefcase className="w-3.5 h-3.5" />, group: "Jobs" },
   { key: "job_applications", emailKey: "email_job_applications", label: "Applications", description: "When someone applies to a job you posted, or withdraws.", icon: <Users className="w-3.5 h-3.5" />, group: "Jobs" },
   { key: "job_updates", emailKey: "email_job_updates", label: "Changes to my jobs", description: "New times, cancellations, expiring posts and other changes to jobs you posted or are booked on.", icon: <RefreshCw className="w-3.5 h-3.5" />, group: "Jobs" },
@@ -125,10 +126,10 @@ export const rows: Row[] = [
   // DEFAULT false since 20260418215317, a live "heading your way" notice is for push), so the row says so.
     { key: "transit_updates", emailKey: "email_transit_updates", label: "Helpr on the way", description: "As your Helpr heads your way. Email is off unless you turn it on.", icon: <Navigation className="w-3.5 h-3.5" />, group: "Jobs" },
   { key: "work_status", emailKey: "email_work_status", label: "Helpr's progress", description: "When the work starts and when it's marked done.", icon: <CheckCircle2 className="w-3.5 h-3.5" />, group: "Jobs" },
-  { key: "payments", emailKey: "email_payments", label: "Receipts and refunds", description: "Finished jobs, refunds and saved cards.", icon: <Receipt className="w-3.5 h-3.5" />, group: "Money" },
-  { key: "financial_alerts", emailKey: "email_financial_alerts", label: "Payouts and tips", description: "Money held for a job, payout setup, payouts and tips.", icon: <DollarSign className="w-3.5 h-3.5" />, group: "Money" },
+  { key: "payments", emailKey: "email_payments", label: "Receipts and refunds", description: "Job receipts and refunds.", icon: <Receipt className="w-3.5 h-3.5" />, group: "Money" },
+  { key: "financial_alerts", emailKey: "email_financial_alerts", label: "Payouts and tips", description: "The hold and charge on your card for a job you post, payout setup, payouts and tips.", icon: <DollarSign className="w-3.5 h-3.5" />, group: "Money" },
   { key: "reviews", emailKey: "email_reviews", label: "Reviews", description: "When someone reviews you, and reminders to leave yours.", icon: <Star className="w-3.5 h-3.5" />, group: "Account" },
-  { key: "system_alerts", emailKey: "email_system_alerts", label: "Account and safety alerts", description: "Warnings about payments and payouts, disputes and account holds.", icon: <ShieldAlert className="w-3.5 h-3.5" />, group: "Account" },
+  { key: "system_alerts", emailKey: "email_system_alerts", label: "Account and safety alerts", description: "Warnings about payments and payouts, disputes, account holds and replies from our support team.", icon: <ShieldAlert className="w-3.5 h-3.5" />, group: "Account" },
   { key: "promotions", emailKey: "email_promotions", label: "Promotions", description: "News and offers from Louisiana Helpr. Turning this off never stops job or sale updates.", icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" },
   // 25 Days of Louisiana Giveaways (owner 11-19, 20261119200128): a few reminders, Nov 30 to Dec 23. On for everyone;
   // push and the bell only. Shown once its columns are deployed (giveawayColumnsPresent).
@@ -140,8 +141,8 @@ export const rows: Row[] = [
 // Declutter is on for the member; Wanted matches too, as it also governs saved Declutter searches (Q2464).
 // Labels are one or two short words, inside the 375px budget described above.
 // H1 (Declutter buy audit 11-08, 20261108202546): Offers, Buying & selling, Pickups and Refunds notices are emailed
-// too (trg_email_declutter_notice), so those rows have a real Email switch; Questions too since FTU-0561. Listings sends no
-// notice email, so it shows a dash in the Email column rather than a switch that does nothing. (A Declutter refund's receipt email, declutter-money's
+// too (trg_email_declutter_notice), so those rows have a real Email switch; Questions too since FTU-0561, and Listings since
+// DEC-470 (held, needs-a-change and came-down notices only). (A Declutter refund's receipt email, declutter-money's
 // tellBuyerRefunded, is a receipt and always goes; the Refunds dash says so. So do the seller's
 // "You sold" and "Your payout is on its way", _shared/declutterSellerEmail.ts; the Sales dash says so,
 // NIGHT-SET-Declutterse-3.)
@@ -152,7 +153,8 @@ const NO_EMAIL = "In the app only, no email for this";
 // off thinking it is the seller's. No buyer-only category exists; splitting one out would be a new preference column
 // (SQL), not done here.
 export const declutterRows: Row[] = [
-  { key: "declutter_listings", emailKey: "email_declutter_listings", label: "Listings", description: "When a listing waits for a check or is taken down.", icon: <Tag className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
+  // DEC-470 (20261210150000): a held, needs-a-change or came-down listing is emailed too, so Email is real.
+  { key: "declutter_listings", emailKey: "email_declutter_listings", label: "Listings", description: "When your listing goes live, renews, comes down or needs a check. Also price tips, haul-away and \"still available?\" checks on your free items. Emails only come when a listing needs a check or comes down.", icon: <Tag className="w-3.5 h-3.5" /> },
   { key: "declutter_offers", emailKey: "email_declutter_offers", label: "Offers", description: "Offers and counteroffers, asks for your free items, and changes to items you offered on.", icon: <HandCoins className="w-3.5 h-3.5" /> },
   // FTU-0561 (20261206145639): questions and answers are emailed now (naming the item, never the words), so Email is real.
   { key: "declutter_questions", emailKey: "email_declutter_questions", label: "Questions", description: "Questions on your listings, and sellers' answers to yours.", icon: <MessageCircleQuestion className="w-3.5 h-3.5" /> },

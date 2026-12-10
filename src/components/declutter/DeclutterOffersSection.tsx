@@ -5,7 +5,7 @@
  */
 import { NextStep } from "@/components/ui/NextStep";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -41,6 +41,8 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import "@/lib/i18n/enDeclOffers";
 import "@/lib/i18n/enDeclTop5";
 import { isSaverOffer } from "@/lib/declutter/sellerTools";
+import { answerReturnFromState } from "@/lib/declutter/afterCard";
+import { BundleCardStep } from "./BundleCardStep";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 
@@ -100,6 +102,17 @@ function counterProblem(o: Pick<MyOffer, "my_side" | "current_price_cents" | "am
 /** An ended offer's chip: dof.st.<status> (Waiting, Accepted, Declined, Ran out of time, Taken back, went to someone else). */
 const offerStatusWords = (status: MyOffer["status"]) => tr(`dof.st.${status}` as MsgKey);
 
+/**
+ * DEC-085: a voided offer says why it closed (paused, taken down, on hold, a block...), never "Item went to someone
+ * else" for all of them. The seller's own pause or take-down reads "You ..."; an older row with no reason keeps the old words.
+ */
+export function offerChipWords(o: Pick<MyOffer, "status" | "my_side" | "close_reason">): string {
+  const why = o.status === "voided" ? o.close_reason : null;
+  if (!why) return offerStatusWords(o.status);
+  if (o.my_side === "seller" && (why === "paused" || why === "taken_down")) return tr(`dof.st.voidedYou.${why}` as MsgKey);
+  return tr(`dof.st.voided.${why}` as MsgKey);
+}
+
 const noop = () => {};
 
 /**
@@ -139,7 +152,7 @@ function OfferStatusChip({ o }: { o: MyOffer }) {
   const lapsed = offerLapsed(o, cart.data);
   return (
     <span className={`inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium${lapsed ? " text-muted-foreground" : ""}`} data-offer-lapsed={lapsed ? "" : undefined}>
-      {lapsed ? tr("dof.st.lapsed") : offerStatusWords(o.status)}
+      {lapsed ? tr("dof.st.lapsed") : offerChipWords(o)}
     </span>
   );
 }
@@ -172,6 +185,20 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
   // BUY-29 (lead decision 10-31): after accepting a reply to their Wanted post, the buyer is asked whether to close it
   // (the owner prefers asking over a silent change). Only the poster's own row carries the open post's id (20261031095146).
   const [askClose, setAskClose] = useState(false);
+  // DEC-077: the buyer's Accept with no card on file (declutter_respond_offer raises card_required) opens the shared card
+  // step under the card, never a bare toast. Back from Stripe's page (afterCard.ts "answer") to this linked card,
+  // Accept opens again when the card saved, and the step again (saying so) when it did not.
+  const answerReturn = useLocation().state;
+  const [needCard, setNeedCard] = useState<false | "ask" | "notSaved">(false);
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current || !linked || o.my_side !== "buyer") return;
+    const back = answerReturnFromState(answerReturn);
+    if (!back) return;
+    resumed.current = true;
+    if (back === "saved") setAccepting(true);
+    else setNeedCard("notSaved");
+  }, [answerReturn, linked, o.my_side]);
   const wantedId = o.my_side === "buyer" ? o.open_wanted_id ?? null : null;
   const close = useMutation({
     mutationFn: (id: string) => closeWanted(id),
@@ -194,7 +221,13 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
       invalidateTrades(qc);
       if (res === "accepted" && wantedId) setAskClose(true);
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err, v) => {
+      if (o.my_side === "buyer" && v.action === "accept" && String((err as { message?: unknown } | null)?.message ?? "").trim() === "card_required") {
+        setNeedCard("ask");
+        return;
+      }
+      toast.error(declutterErrorMessage(err));
+    },
   });
   const myTurn = o.status === "open" && o.awaiting === o.my_side;
   const underFloor = o.my_side === "seller" && myTurn && o.floor_price_cents !== null && o.floor_price_cents < o.current_price_cents && o.amount_cents < o.floor_price_cents;
@@ -296,6 +329,16 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
             {t("dof.accept")}
           </Button>
         </div>
+      )}
+      {myTurn && o.my_side === "buyer" && needCard && (
+        <BundleCardStep
+          body={t("dof.card.toAccept")}
+          itemId={o.item_id}
+          offerId={o.offer_id}
+          note={needCard === "notSaved" ? t("dof.card.notSaved") : undefined}
+          onReturned={() => { setNeedCard(false); setAccepting(true); }}
+          onCancel={() => setNeedCard(false)}
+        />
       )}
       {myTurn && countering && (
         <form

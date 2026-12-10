@@ -360,7 +360,7 @@ function PostedJobCardInner({
                     <PaymentProblemNotice job={job} posterJobId={job.id} />
                   </div>
                 )}
-                <PostedJobDetails description={hasDescription ? job.description : null} notes={notes} photos={job.photos || []} />
+                <PostedJobDetails jobId={job.id} description={hasDescription ? job.description : null} notes={notes} photos={job.photos || []} />
               </div>
               <div className="pt-3" data-job-card-tracker-gap="">{trackerBlock}</div>
 

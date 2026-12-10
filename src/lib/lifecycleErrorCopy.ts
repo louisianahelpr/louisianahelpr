@@ -585,6 +585,14 @@ export const RPC_ERROR_COPY = {
     dispute_refile_cooldown: "You withdrew a dispute on this job recently. Wait before filing again: 10 minutes after your first withdrawal, an hour after the second, a full day after that. Or message the other party.",
   },
   // JobTracking — "I'm on my way" and arrival check-in.
+  // JOB-610 (Q4-61, 20261209214119): RunningLateSheet's "Tell <name>".
+  helper_running_late: {
+    not_authenticated: "You're signed out. Sign in and try again.",
+    invalid_minutes: "Pick 10, 20 or 30 minutes and try again.",
+    not_your_job: NO_LONGER_BOOKED_STATUS,
+    job_not_active: JOB_NOT_ACTIVE_STATUS,
+    no_poster: "The person who posted this job closed their account, so there's nobody to tell.",
+  },
   helper_mark_on_the_way: {
     job_not_found: JOB_GONE,
     not_the_assigned_helper: NO_LONGER_BOOKED_STATUS,
@@ -923,6 +931,24 @@ export const RPC_ERROR_COPY = {
     problem_open: DC.problem_open,
     wrong_side: "Only the buyer can cancel this sale.",
   },
+  // DEC-383 (20261210180000): either side calls off a booked free pickup before its time.
+  declutter_cancel_free_pickup: {
+    free_pickup_time_came: DC.free_pickup_time_came,
+    item_not_found: DC.item_not_found,
+    no_show_waiting: DC.no_show_waiting,
+    not_authenticated: DC.not_authenticated,
+    order_not_paid: DC.order_not_paid,
+    // From the close (declutter_close_paid_order): a free order takes its own branch and returns before the payout,
+    // refund and Helpr-task steps, so these are not reached; if one is, the order is not one this cancel can close.
+    already_paid_out: DC.already_paid_out,
+    delivery_not_done: DC.order_not_paid,
+    invalid_method: DC.order_not_paid,
+    invalid_payout: DC.invalid_payout,
+    invalid_status: DC.order_not_paid,
+    problem_open: DC.problem_open,
+    refund_amount_unknown: DC.refund_amount_unknown,
+    refund_payment_unknown: DC.refund_payment_unknown,
+  },
   declutter_report_helpr_no_show: {
     account_restricted: DC.account_restricted,
     already_handed_over: DC.already_handed_over,
@@ -1107,6 +1133,19 @@ export const RPC_ERROR_COPY = {
     refund_amount_unknown: DC.refund_amount_unknown,
     refund_answer_late: DC.refund_answer_late,
     refund_not_found: DC.refund_not_found,
+  },
+  // DEC-250 (20261209231500): the buyer asks Louisiana Helpr to decide a refund the seller said no to.
+  declutter_refund_ask_admin: {
+    account_restricted: DC.account_restricted,
+    feature_disabled: DC.feature_disabled,
+    item_not_found: DC.item_not_found,
+    not_authenticated: DC.not_authenticated,
+    note_too_long: DC.note_too_long,
+    problem_open: DC.problem_open,
+    problem_taken_back: DC.problem_taken_back,
+    refund_already_answered: DC.refund_already_answered,
+    refund_not_found: DC.refund_not_found,
+    sale_final: DC.sale_final,
   },
   declutter_withdraw_refund: {
     account_restricted: DC.account_restricted,
@@ -1569,6 +1608,7 @@ export const RPC_ERROR_COPY = {
     invalid_items: DC.invalid_items,
     invalid_location: DC.invalid_location,
     invalid_move_out_date: DC.invalid_move_out_date,
+    item_not_editable: DC.item_not_editable,
     item_not_found: DC.item_not_found,
     move_draft_limit: DC.move_draft_limit,
     not_authenticated: DC.not_authenticated,
@@ -1784,6 +1824,7 @@ export const RPC_ERROR_COPY = {
     invalid_price: DC.invalid_price,
     invalid_status: DC.invalid_status,
     item_id_taken: "That listing already exists. Refresh and try again.",
+    item_in_review: DC.item_in_review,
     item_not_available: DC.item_not_available,
     item_not_editable: DC.item_not_editable,
     item_not_found: DC.item_not_found,
@@ -1885,6 +1926,7 @@ export const RPC_ERROR_COPY = {
     feature_disabled: DC.feature_disabled,
     invalid_action: DC.invalid_action,
     invalid_offer_amount: DC.invalid_offer_amount,
+    item_in_review: DC.item_in_review,
     item_not_available: DC.item_not_available,
     item_not_found: DC.item_not_found,
     not_authenticated: DC.not_authenticated,

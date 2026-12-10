@@ -23,6 +23,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
 import { firstNameOr, capitalizeFirst } from "@/lib/firstNameOr";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useDeclutterJobOrigin } from "@/lib/declutter/jobOrigin";
 
 /**
  * The top of the Job done screen (boards 35 poster / 36 Helpr), under the
@@ -89,6 +90,8 @@ export function JobDoneSummary({
 }) {
   // Q1586(c): "Hire again" opens Post a Job, so it is greyed out under 18.
   const { underAge, explain, gatedProps } = useAgeGate();
+  // DEC-534: a haul-away job is never copied as a plain moving job by "Book <Helpr> again".
+  const haulAway = useDeclutterJobOrigin(jobId).data?.kind === "haul_away";
   const { data: job } = useQuery({
     queryKey: ["job-done-summary", jobId],
     queryFn: async () =>
@@ -130,7 +133,24 @@ export function JobDoneSummary({
   const { t } = useLanguage();
 
   // The review card keeps one keyed place, so it is not remounted (losing focus or a half-typed note) when the job arrives.
-  if (!job) return children ? <div className="space-y-3 min-w-0"><Fragment key="review">{children}</Fragment></div> : null;
+  // JOB-304 (audit 12-03): until the job arrives, the title, the two photos and the money note hold their places, so the
+  // stars do not drop ~250 px (onto a photo) just as people go to tap them.
+  if (!job) {
+    return children ? (
+      <div className="space-y-3 min-w-0">
+        <div aria-hidden="true" data-job-done-skeleton="" className="space-y-3">
+          <div className="h-5 w-2/3 rounded-ds-sm bg-muted" />
+          <div className="grid grid-cols-2 gap-2">
+            <div className="aspect-[16/10] rounded-ds-lg bg-muted" />
+            <div className="aspect-[16/10] rounded-ds-lg bg-muted" />
+          </div>
+          <div className="h-16 rounded-ds-lg bg-muted" />
+        </div>
+        {/* The same key as the loaded tree's review place, so the stars are not remounted when the job arrives. */}
+        <Fragment key={"review"}>{children}</Fragment>
+      </div>
+    ) : null;
+  }
 
   const released = job.status === "completed" && RELEASED.has(job.payment_status ?? "");
   // FTU-0425: an unknown name ("") reads "your Helpr" / "them", never a first word of a phrase.
@@ -236,7 +256,7 @@ export function JobDoneSummary({
           {/* Book <Helpr> again (Q2471 #3, owner 2026-10-29): THIS job copied, never its date, as a direct
               offer to the same Helpr; Post a job opens at When and where, so only the date is asked. */}
           <div className="w-full pl-14 flex flex-wrap gap-2">
-          <Link
+          {!haulAway && <Link
             to={bookAgainLink(jobId, job.helper_id)}
             data-testid="book-again"
             aria-label={`${bookAgainLabel(otherName)} — the same job for ${otherName}, you pick the date`}
@@ -251,7 +271,7 @@ export function JobDoneSummary({
             style={{ background: "hsl(var(--card))", color: "hsl(var(--ink-deep))", border: "1px solid hsl(var(--olivewood) / 0.22)" }}
           >
             {bookAgainLabel(otherName)}
-          </Link>
+          </Link>}
           {/* ONE "again" button (audit 11-01 JA-53): "Hire again" (a blank post offered to the same Helpr) sat beside
               "Book <Helpr> again" and read the same. The blank route stays one tap away on Post a job's "Offer to a
               saved Helpr" (the heart above saves them). */}

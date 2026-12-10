@@ -12,6 +12,7 @@ import { parseUsAddress } from "../../../supabase/functions/_shared/addressMatch
 import { WRITER_WARNING_RE } from "@/lib/declutter/writerWarning";
 import type { MsgKey } from "@/lib/i18n/en";
 import { t as tr } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 
 /**
@@ -103,6 +104,10 @@ export function areaFromAddress(address: string): string {
 
 /** An address with no city in it: said at Save, since there is no box to ask in. */
 export const NO_CITY_IN_ADDRESS = "We couldn't tell the city from that address. Pick it from the list, or type it as street, city, ZIP.";
+/** DEC-314: NO_CITY_IN_ADDRESS in the reader's language (a Spanish member got the English). */
+export function noCityInAddress(): string {
+  return wordInLang("dsu.noCity", NO_CITY_IN_ADDRESS);
+}
 
 /**
  * What is wrong with the form, as a code, or null. Mirrors the server's checks. The row that gets marked keys off the

@@ -51,7 +51,7 @@ describe("the cancel sheet is calm (design audit A CS1)", () => {
     expect(policy).toBeGreaterThan(dialog.indexOf("<CancelHelprToldAndPaid "));
     expect(policy).toBeLessThan(dialog.indexOf('id="cancel-reason"'));
     const inside = dialog.slice(policy, dialog.indexOf("</details>", policy));
-    expect(inside).toContain("Full Cancellation Policy");
+    expect(inside).toContain('"Full cancellation policy"'); // JOB-424 (Q4-60): named once, by the link
     expect(inside).toContain("CANCELLATION_LADDER_RUNGS.map");
   });
 });

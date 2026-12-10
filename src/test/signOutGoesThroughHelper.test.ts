@@ -35,8 +35,15 @@ describe("sign-out goes through the scoped helper", () => {
     // vanished is an involuntary end, not a user's Log Out, so it must not go through signOutWithPushCleanup
     // (that marks the sign-out intentional and imports this client). Exactly this one line is exempt.
     const VANISHED_LOCAL_SIGN_OUT = "src/integrations/supabase/client.ts: const { error } = await supabase.auth.signOut({ scope: 'local' });";
-    expect(hits.filter((h) => h !== VANISHED_LOCAL_SIGN_OUT), "use signOutWithPushCleanup({ scope }) instead").toEqual([]);
+    // OA-006 (land #5225, 2026-12-09): "Sign out other devices" after a password change moved out of authSignOut.ts
+    // into its own module (only ResetPassword uses it; /home's critical-path budget). It names scope "others"
+    // explicitly, so it can never inherit the "global" default this guard exists for, and it keeps this device
+    // signed in, so signOutWithPushCleanup (local/global, wipes this device) is the wrong path. Exactly this line.
+    const OTHERS_SIGN_OUT = "src/lib/authSignOutOthers.ts: const { error } = await supabase.auth.signOut({ scope: \"others\" });";
+    const exempt = [VANISHED_LOCAL_SIGN_OUT, OTHERS_SIGN_OUT];
+    expect(hits.filter((h) => !exempt.includes(h)), "use signOutWithPushCleanup({ scope }) instead").toEqual([]);
     expect(hits.filter((h) => h === VANISHED_LOCAL_SIGN_OUT).length, "the Q1596 exemption still names a real line").toBe(1);
+    expect(hits.filter((h) => h === OTHERS_SIGN_OUT).length, "the OA-006 exemption still names a real line").toBe(1);
   });
 });
 

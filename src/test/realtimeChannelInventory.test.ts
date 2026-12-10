@@ -147,6 +147,7 @@ const CHANNEL_INVENTORY = [
   "lib/userRealtimeBus.ts | user-realtime-${userId} | jobs * | customer_id=eq.${userId}",
   "lib/userRealtimeBus.ts | user-realtime-${userId} | messages * | receiver_id=eq.${userId}",
   "lib/userRealtimeBus.ts | user-realtime-${userId} | notifications INSERT | user_id=eq.${userId}",
+  "lib/userRealtimeBus.ts | user-realtime-${userId} | notifications UPDATE | user_id=eq.${userId}",
   "pages/admin/Admin.tsx | admin-realtime | jobs * | is_seed=eq.false",
   "pages/admin/Admin.tsx | admin-realtime | reports * | (none)",
   "pages/messages/useMessagesRealtime.ts | messages-realtime-${userId} | messages DELETE | (none)",
@@ -240,9 +241,9 @@ describe("realtime channel inventory (Q105)", () => {
     expect(stale, "stale overlap entry: it no longer overlaps, remove it").toEqual([]);
   });
 
-  it("the shared user channel is the ONLY place its four subscriptions are bound", () => {
+  it("the shared user channel is the ONLY place its five subscriptions are bound", () => {
     const bus = all().filter((b) => b.file === "lib/userRealtimeBus.ts");
-    expect(bus.length).toBe(4);
+    expect(bus.length).toBe(5);
     const busKeys = new Set(bus.map((b) => `${b.table} ${b.filter}`));
     const elsewhere = all().filter((b) => b.file !== "lib/userRealtimeBus.ts" && busKeys.has(`${b.table} ${b.filter}`));
     expect(elsewhere.map(key)).toEqual([]);
@@ -253,7 +254,6 @@ describe("realtime channel inventory (Q105)", () => {
       "components/mobileNav/useNavUnreadCount.ts",
       "components/notificationPanel/notificationFeed.ts",
       "hooks/useActivityData.ts",
-      "hooks/useRealtimePush.ts",
       "pages/home/homeDashboard/useNeedsYouTodos.ts",
       "pages/messages/useMessagesRealtime.ts",
     ]);

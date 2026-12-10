@@ -46,7 +46,9 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase: { from: () => chain() } };
 });
 vi.mock("@/lib/userRealtimeBus", () => ({
-  subscribeUserRealtime: (_u: string, _key: string, handler: (payload: { new: unknown }) => void) => {
+  // The feed also listens for notice UPDATEs (DEC-459, Q4-48); this test drives the INSERT listener only.
+  subscribeUserRealtime: (_u: string, key: string, handler: (payload: { new: unknown }) => void) => {
+    if (key !== "notifications:insert") return () => {};
     realtime = handler;
     return () => { realtime = null; };
   },

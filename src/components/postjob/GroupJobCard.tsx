@@ -1,5 +1,7 @@
 import { Minus, Plus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { crewShareBack } from "@/lib/crewMoneyCopy";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatPriceExact } from "@/lib/format";
@@ -72,7 +74,7 @@ export function GroupJobCard({
       {/* A3-60: what a short crew means, from the server's rule (process-scheduled-payouts: every roster
           member is paid their share; refundUnfilledCrewShares returns the unfilled shares to the poster). */}
       <p data-crew-short="" className="text-ds-11 text-muted-foreground">
-        If fewer Helprs sign up, the ones hired still do the job, and you get the unfilled shares back when they're paid.
+        {wordInLang("jw.crewShortPost", "If fewer Helprs sign up, the ones hired still do the job.")} {crewShareBack()}
       </p>
     </div>
   );

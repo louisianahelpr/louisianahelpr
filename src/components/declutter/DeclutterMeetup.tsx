@@ -26,15 +26,17 @@ import { getLang } from "@/lib/i18n/currentLang";
 import "@/lib/i18n/enDeclBuy";
 
 // A3-52 (audit 11-01): only the spots Louisiana Helpr curated are called checked; a seller's own spot never is.
-const KIND_WORDS: Record<MeetupSpotNear["kind"], string> = {
-  police: "Police safe exchange spot · Louisiana Helpr checked",
-  store: "Busy store · Louisiana Helpr checked",
-  other: "Public place · Louisiana Helpr checked",
-  // B110: a public place the seller added themselves (not reviewed).
-  seller: "Seller's spot · public place",
+// FTU-1784: in the member's language (decl.mk.* in enDeclutter / esDeclutter); FTU-0776 (fix queue 12-03 Q3-43): each
+// key sits beside its own English, so spanishScreensUseDictionary can check it against the dictionary.
+const kindWords = (kind: MeetupSpotNear["kind"]): string => {
+  switch (kind) {
+    case "police": return wordInLang("decl.mk.police", "Police safe exchange spot · Louisiana Helpr checked");
+    case "store": return wordInLang("decl.mk.store", "Busy store · Louisiana Helpr checked");
+    case "other": return wordInLang("decl.mk.other", "Public place · Louisiana Helpr checked");
+    // B110: a public place the seller added themselves (not reviewed).
+    default: return wordInLang("decl.mk.seller", "Seller's spot · public place");
+  }
 };
-/** FTU-1784: the same words in the member's language (decl.mk.* in enDeclutter / esDeclutter). */
-const kindWords = (kind: MeetupSpotNear["kind"]) => wordInLang(`decl.mk.${kind}`, KIND_WORDS[kind]);
 
 export function MeetupSpotPicker({ sellerId, spots, onChosen }: { sellerId: string; spots: MeetupSpotNear[]; onChosen: () => void }) {
   useLanguage(); // FTU-0825 (fix queue 12-03 Q3-43): the picker and the panel in the member's language (dmt.*).

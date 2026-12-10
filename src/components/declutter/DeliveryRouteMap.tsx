@@ -197,7 +197,12 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
           const { Geolocation } = await import("@capacitor/geolocation");
           const watchId = await Geolocation.watchPosition({ enableHighAccuracy: true, maximumAge: 5_000, timeout: 20_000 }, (p, err) => {
             if (cancelled) return;
-            if (err || !p) { setLocError(/denied|permission/i.test(String((err as { message?: string } | undefined)?.message ?? "")) ? denied : tr("ddw.map.notFound")); return; }
+            if (err || !p) {
+              // FTU-1276: in the app too, a refusal stops sharing, so the button goes back to "Start driving".
+              if (/denied|permission/i.test(String((err as { message?: string } | undefined)?.message ?? ""))) { setLocError(denied); setTracking(false); }
+              else setLocError(tr("ddw.map.notFound"));
+              return;
+            }
             setLocError(null);
             setHere({ lat: p.coords.latitude, lng: p.coords.longitude });
           });
@@ -205,7 +210,8 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
           if (cancelled) stop();
         } catch (e) {
           console.warn("[route map] native location failed:", e);
-          if (!cancelled) setLocError(denied);
+          // FTU-1276: nothing is being shared, so the button must not keep saying "Stop sharing".
+          if (!cancelled) { setLocError(denied); setTracking(false); }
         }
       })();
       return () => { cancelled = true; stop?.(); };

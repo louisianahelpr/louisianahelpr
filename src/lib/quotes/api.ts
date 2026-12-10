@@ -270,18 +270,27 @@ export async function withdrawJobQuote(quoteId: string): Promise<void> {
  * released read as paid: a refunded, cancelled or charged-back job is named
  * as such, and a status this list does not know is never called paid.
  */
-export type BookedJobPayment = "not_paid" | "paid" | "refunded" | "cancelled" | "cancelling" | "disputed" | "unknown";
+export type BookedJobPayment = "not_paid" | "paid" | "paid_not_booked" | "refunded" | "cancelled" | "cancelling" | "disputed" | "unknown";
 
 const PAID_STATUSES: readonly string[] = ["escrow", "payout_pending", "released"];
 
-function bookedJobPayment(status: string | null | undefined, jobStatus?: string | null): BookedJobPayment {
+/**
+ * Q2116 (part 4): paid is not hired. A paid job still open with nobody hired is "paid_not_booked" (the quoter has not
+ * accepted yet), never "Booked and paid"; a paid job that was cancelled (its refund on the way: a quote hire that could
+ * not complete is cancelled for a refund, 20261209203135) is "cancelling", never paid.
+ */
+export function bookedJobPayment(status: string | null | undefined, jobStatus?: string | null, helperId?: string | null): BookedJobPayment {
   const s = status ?? "unpaid";
   // A job that closed unpaid (auto-expire cancels an open job whose time
   // passed and leaves payment_status 'unpaid') can no longer be paid for:
   // create-payment refuses it, so it never offers Pay (lh-money-escrow review, should-fix 1).
   if (jobStatus === "cancelled" && (NEVER_PAID_STATUSES as readonly string[]).includes(s)) return "cancelled";
   if ((NEVER_PAID_STATUSES as readonly string[]).includes(s)) return "not_paid";
-  if (PAID_STATUSES.includes(s)) return "paid";
+  if (PAID_STATUSES.includes(s)) {
+    if (jobStatus === "cancelled") return "cancelling";
+    if (jobStatus === "open" && !helperId) return "paid_not_booked";
+    return "paid";
+  }
   if (s === "refunded") return "refunded";
   if (s === "cancelled") return "cancelled";
   if (s === "cancelling") return "cancelling";
@@ -290,8 +299,8 @@ function bookedJobPayment(status: string | null | undefined, jobStatus?: string 
 }
 
 export async function fetchBookedJobPayment(jobId: string): Promise<BookedJobPayment> {
-  const row = unwrap(await supabase.from("jobs").select("payment_status, status").eq("id", jobId).maybeSingle());
-  return bookedJobPayment(row?.payment_status, row?.status);
+  const row = unwrap(await supabase.from("jobs").select("payment_status, status, helper_id").eq("id", jobId).maybeSingle());
+  return bookedJobPayment(row?.payment_status, row?.status, row?.helper_id);
 }
 
 /** Whole dollars, no cents: every quote price is a whole-dollar amount. */

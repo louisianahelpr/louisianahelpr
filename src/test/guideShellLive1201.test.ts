@@ -96,9 +96,9 @@ describe("the live shell, round 2 (review of audit 12-1 #26/#27)", () => {
     localStorage.removeItem(LANG_KEY);
   });
 
-  it("a visitor whose app starts in Spanish gets no English shell (saved choice first, else the browser's language)", () => {
+  it("a visitor whose app starts in Spanish gets no English shell (only a saved es; owner 12-09: a Spanish phone still opens in English)", () => {
     expect(readFileSync("src/boot/startsSpanish.ts", "utf8")).toContain(`const LANG_KEY = "${LANG_KEY}";`); // shared since review 12-03
-    const cases: [string | null, string, boolean][] = [[null, "en-US", true], [null, "es-US", false], ["es", "en-US", false], ["en", "es-MX", true]];
+    const cases: [string | null, string, boolean][] = [[null, "en-US", true], [null, "es-US", true], ["es", "en-US", false], ["en", "es-MX", true]];
     for (const [saved, browser, kept] of cases) {
       boot();
       if (saved) localStorage.setItem(LANG_KEY, saved); else localStorage.removeItem(LANG_KEY);

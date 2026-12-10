@@ -13,6 +13,8 @@ export const enSuggest = {
   "sug.max": "Up to {n} characters.",
   "sug.cancel": "Cancel",
   "sug.send": "Send suggestion",
+  // Fix queue 1203 Q4-56 (FTU-1233).
+  "sug.thanks": "Thanks, we'll look at your suggestion. Pick \"Something else\" for now.",
 } as const;
 
 addEnglish(enSuggest);

@@ -20,6 +20,8 @@ export const enDeclTop5 = {
   "dt5.so.confirm": "Send offer",
   "dt5.so.toast1": "Offer sent to 1 person.",
   "dt5.so.toastN": "Offer sent to {n} people.",
+  // DEC-079: the listing's lowest price leaves no room for any of the discounts (most drops-off listings store lowest = price).
+  "dt5.so.noRoom": "Your lowest price is {floor}, so there's no room for a discount. To send an offer, lower your lowest price in Manage listing.",
   "dt5.so.cardTag": "The seller's offer",
   "dt5.so.cardWhy": "You saved this, so the seller sent you a lower price.",
   // Auto-offer new savers (owner 11-25, Depop-style, 20261126002822).

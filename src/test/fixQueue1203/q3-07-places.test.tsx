@@ -4,7 +4,10 @@
  * And it asked her to add meet spots while Safe meeting spot was not ticked. Now each card is named after its way, and
  * the add button and police-spot suggestions show only while Safe meeting spot is ticked (the note under the card says
  * how to turn it on).
+ * Review 12-10: the pickup places are also where a Helpr picks up for Helpr delivery (the sell form shows them with
+ * porch unticked, helprOnly), so their card is "Your pickup addresses", not "Porch pickup places".
  *
+ * @mutate src/lib/i18n/enListingParts.ts | "lp.pp.title": "Your pickup addresses", | "lp.pp.title": "Your porch pickup addresses",
  * @mutate src/components/declutter/SellMeetupSpots.tsx |   const meetOff = defaults.isSuccess && !(defaults.data ?? SELLER_DEFAULTS).handovers.includes("meetup"); |   const meetOff = false;
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -18,8 +21,10 @@ vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), succe
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u-seller" }, profile: null }) }));
 vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/sellerDefaults")>()), fetchSellerDefaults: h.defaults }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/porchPlaces")>()), fetchMyPorchPlaces: async () => [] }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyPickupWindows: async () => [] }));
 
 import { SellMeetupSpots } from "@/components/declutter/SellMeetupSpots";
+import { SellPorchPlaces } from "@/components/declutter/SellPorchPlaces";
 import { SELLER_DEFAULTS } from "@/lib/declutter/sellerDefaults";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
@@ -43,18 +48,27 @@ beforeEach(() => {
 
 describe("Q3-07 V-242: one name per idea on Declutter settings", () => {
   it("V-242: the place cards carry the names of the ways they belong to, in English and Spanish", () => {
-    expect(enListingParts["lp.pp.title"]).toBe("Porch pickup places");
+    expect(enListingParts["lp.pp.title"]).toBe("Your pickup addresses");
     expect(enListingParts["lp.ms.title"]).toBe("Safe meeting spots");
     expect(enListingParts["lp.ms.add"]).toBe("Add a safe meeting spot");
-    expect(enListingParts["lp.pp.title"].toLowerCase()).toContain(enListingParts["lp.way.porch"].toLowerCase());
     expect(enListingParts["lp.ms.title"].toLowerCase()).toContain(enListingParts["lp.way.meetup"].toLowerCase());
-    expect(esListingParts["lp.pp.title"]).toBe("Lugares para recoger en el porche");
+    expect(esListingParts["lp.pp.title"]).toBe("Sus direcciones de recogida");
     expect(esListingParts["lp.ms.title"]).toBe("Lugares de encuentro seguros");
     expect(esListingParts["lp.ms.add"]).toBe("Agregar un lugar de encuentro seguro");
     for (const k of ["lp.pp.title", "lp.ms.title", "lp.ms.add"] as const) {
       expect(enListingParts[k]).not.toMatch(/—/);
       expect(esListingParts[k]).not.toMatch(/—/);
     }
+  });
+
+  it("V-242: on the sell form with porch unticked (Helpr delivery only), the places card does not say Porch", async () => {
+    wrap(<SellPorchPlaces helprOnly />);
+    await waitFor(() => expect(document.querySelector("[data-porch-places]")).not.toBeNull());
+    const box = document.querySelector("[data-porch-places]");
+    expect(box?.textContent).toContain(enListingParts["lp.pp.title"]);
+    expect(box?.textContent).toContain(enListingParts["lp.pp.helprNone"]);
+    expect(box?.textContent ?? "").not.toMatch(/porch/i);
+    cleanup();
   });
 
   it("V-242: with Safe meeting spot not ticked, the card asks for no meet spots (no add button, no police list)", async () => {

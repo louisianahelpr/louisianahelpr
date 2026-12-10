@@ -15,7 +15,7 @@
  * @mutate src/lib/declutter/tabs.ts |   return tab === "managing" ? "selling" : null; |   return null;
  * @mutate src/components/declutter/DeclutterHomeView.tsx | asked === "buying" \|\| asked === "selling" ? asked : tabFromOldTabLink(params.get("tab")); | asked === "buying" \|\| asked === "selling" ? asked : null;
  * @mutate supabase/migrations/20261203174219_declutter_manager_invite_opens_selling.sql |     '/declutter?tab=selling', v_uid); |     '/declutter?tab=managing', v_uid);
- * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |                v_title, v_buyer_price), -- CHANGED 20261203173255 (DEC-124) |                v_title, v_price), -- CHANGED 20261203173255 (DEC-124)
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |                v_title, v_buyer_price), -- CHANGED 20261203173255 (DEC-124) |                v_title, v_price), -- CHANGED 20261203173255 (DEC-124)
  * @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |     IF v_floor IS NULL OR v_price IS NULL OR v_floor >= v_price THEN |     IF false THEN
  * @mutate src/components/declutter/DeclutterOfferRules.tsx | disabled={busy \|\| !priv.isSuccess \|\| (!auto && !floorUsable)} | disabled={busy \|\| !priv.isSuccess}
  * @mutate src/components/declutter/DeclutterOfferRules.tsx |   const floorUsable = floorCents != null && floorCents < priceCents; |   const floorUsable = floorCents != null;
@@ -105,7 +105,7 @@ describe("DEC-517: the manager invite opens the Accept / Decline card", () => {
 describe("DEC-124: buyer notices say the one price the app shows", () => {
   it("DEC-124: every buyer notice in declutter_take_item formats price + buyer fee; the seller's keep the item price", () => {
     const fn = def("declutter_take_item");
-    expect(defs.get("declutter_take_item")?.file).toContain("20261208001000"); // Q4-10 DEC-127 restated it verbatim plus one refusal
+    expect(defs.get("declutter_take_item")?.file).toContain("20261209210000"); // Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason 'hold'
     expect(fn).toContain("v_buyer_price text := public.declutter_price_text(p_price + public.declutter_buyer_fee_cents(p_price));");
     // The three buyer branches with a price, cut at their declutter_notify(p_buyer, ...) calls.
     const buyerCalls = [...fn.matchAll(/declutter_notify\(p_buyer, 'declutter_sales',[\s\S]*?'\/declutter\?view=cart', v_seller\);/g)].map((m) => m[0]);
@@ -126,7 +126,7 @@ describe("DEC-124: buyer notices say the one price the app shows", () => {
 
 // ── FTU-0767 / FTU-1760 / DEC-122 SQL (review 12-03: 20261203181503) ─────────────────────────────────────────────────
 // Behaviour runs verbatim in src/test/pglite/fixQueueQ105Review.pglite.mjs (ALL PASS; 16 FAILED with NEW_MIGRATION=skip).
-// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents + public.declutter_buyer_fee_cents(p_amount_cents) |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents
+// @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents + public.declutter_buyer_fee_cents(p_amount_cents) |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents
 // @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |              to_char((v_rules.floor_price_cents + public.declutter_buyer_fee_cents(v_rules.floor_price_cents)) / 100.0, 'FM999990.00'), |              to_char(v_rules.floor_price_cents / 100.0, 'FM999990.00'),
 // @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |                                 public.declutter_price_text(NEW.current_price_cents + public.declutter_buyer_fee_cents(NEW.current_price_cents))) END; |                                 public.declutter_price_text(NEW.current_price_cents)) END;
 // @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |                   OR (c2.order_id = v_existing.id AND v_existing.stripe_checkout_session_id IS NOT NULL)) |                   OR false)
@@ -135,9 +135,11 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
   const fee = (x: string) => `${x} + public.declutter_buyer_fee_cents(${x})`;
 
   it("FTU-0767: the counter to the buyer, the automatic counter and both saver offers add the buyer fee; seller notices do not", () => {
-    for (const n of ["declutter_respond_offer", "declutter_make_offer", "declutter_send_saver_offer", "declutter_auto_offer_new_saver"]) {
+    for (const n of ["declutter_make_offer", "declutter_auto_offer_new_saver"]) {
       expect(defs.get(n)?.file, n).toContain(FIX);
     }
+    // Restated by Q4-53 (20261209210000: DEC-093 item_in_review, DEC-087 one saver bell); the buyer-fee words verbatim.
+    for (const n of ["declutter_respond_offer", "declutter_send_saver_offer"]) expect(defs.get(n)?.file, n).toContain("20261209210000");
     const respond = def("declutter_respond_offer");
     const counter = respond.slice(respond.indexOf("'New counteroffer'"), respond.indexOf("RETURN 'countered';"));
     expect(counter).toContain(`CASE WHEN v_side = 'seller' THEN ${fee("p_amount_cents")}`);
@@ -306,7 +308,7 @@ describe("DEC-082: an automatic answer is said as it happened", () => {
 // @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |   AFTER INSERT OR UPDATE OF status ON public.declutter_items |   AFTER INSERT ON public.declutter_items
 // @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |   AFTER UPDATE OF ai_flag_reason, ai_check_attempts ON public.declutter_item_private |   AFTER UPDATE OF ai_checked_at ON public.declutter_item_private
 // @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |                         AND n.read = false); |                         AND true);
-// @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |       ('declutter listings waiting for you',        'declutter-held-listings') |       ('declutter listings waiting',                'declutter-held-listing')
+// @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |       ('declutter listings waiting for you',        'declutter-held-listings') |       ('declutter listings waiting',                'declutter-held-listing')
 // @mutate src/components/admin/adminRailBadges.ts | + (declutterOn ? (held.data ?? 0) : 0); | ;
 describe("DEC-568: a listing held for an admin reaches the admin", () => {
   const HELD_FILE = "20261203191654_declutter_held_listings_reach_the_admin.sql";
@@ -335,9 +337,10 @@ describe("DEC-568: a listing held for an admin reaches the admin", () => {
   });
 
   it("DEC-568: the alert closes itself once no real listing is held, and the Declutter badge counts held listings", () => {
-    expect(defs.get("admin_alert_close_rule")?.file).toContain(HELD_FILE);
+    // Both restated verbatim plus one line by 20261209233500 (Q4-67 JOB-288); the Declutter lines are unchanged.
+    expect(defs.get("admin_alert_close_rule")?.file).toMatch(new RegExp(`${HELD_FILE}|20261209233500_q4_67_review_followup\\.sql`));
     expect(def("admin_alert_close_rule")).toMatch(/\('declutter listings waiting for you',\s+'declutter-held-listings'\)/);
-    expect(defs.get("admin_queue_still_pending")?.file).toContain(HELD_FILE);
+    expect(defs.get("admin_queue_still_pending")?.file).toMatch(new RegExp(`${HELD_FILE}|20261209233500_q4_67_review_followup\\.sql`));
     expect(def("admin_queue_still_pending")).toMatch(/ELSIF p_rule = 'declutter-held-listings' THEN\s+RETURN EXISTS \(/);
     const rail = code("src/components/admin/adminRailBadges.ts");
     const hook = rail.slice(rail.indexOf("function useDeclutterQueueCount("), rail.indexOf("export function useAdminPendingCounts("));

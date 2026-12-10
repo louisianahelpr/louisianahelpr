@@ -10,6 +10,8 @@ import { PickupStatus } from "./DeclutterPorchHandover";
 import { isFreeClaim, isTradeOrder, type PaidOrder } from "./paidOrders";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+// DEC-383: re-exported so the card imports it beside its other self-contained bits.
+export { CancelFreePickup } from "./DeclutterCancelFreePickup";
 
 /**
  * The exact address is stored per ITEM, so a multi-item order can have more
@@ -59,6 +61,22 @@ export function DoorPickupTips({ side }: { side: "buyer" | "seller" }) {
         <li>{side === "seller" ? t("dbk.someoneHome") : t("dbk.bringSomeone")}</li>
         <li>{t("dbk.meetDoor")}</li>
         {/* Audit 11-10 F384: no "Add a Helpr below" promise here; the Add a Helpr panel carries its own heading when it applies. */}
+      </ul>
+    </div>
+  );
+}
+
+/** DEC-166 (deep audit 12-03): the same short tips as the door, for a paid meetup at a safe spot (both sides). */
+export function MeetupTips({ side }: { side: "buyer" | "seller" }) {
+  useLanguage();
+  return (
+    <div className="text-ds-14 text-muted-foreground" data-meetup-tips="">
+      <p className="font-medium text-foreground" data-meetup-tips-head="">{t("dbk.door")}</p>
+      <ul className="mt-1 list-disc space-y-0.5 pl-4">
+        <li>{t("dbk.meet.daylight")}</li>
+        <li>{t("dbk.bringSomeone")}</li>
+        {side === "buyer" && <li>{t("dbk.meet.check")}</li>}
+        <li>{side === "buyer" ? t("dbk.meet.payInApp") : t("dbk.meet.takeInApp")}</li>
       </ul>
     </div>
   );

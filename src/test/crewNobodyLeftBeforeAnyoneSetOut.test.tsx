@@ -70,12 +70,12 @@ describe("the roster on an accepted crew nobody came to", () => {
   it("before the start: no cancel block, and the open spots can still be filled", () => {
     view("2032-10-30");
     expect(button()).not.toBeInTheDocument();
-    expect(document.body.textContent).toContain("hire from your applicants before the start");
+    expect(document.body.textContent).toContain("Hire from your applicants before the start");
   });
   it("after the start with one member still on: no cancel block, and no 'before the start' line", () => {
     view("2020-01-06", [{ id: "s1", helper_id: "m1", status: "accepted", helperName: "Remy", helper_confirmed_at: "2019-12-30T12:00:00Z" }]);
     expect(button()).not.toBeInTheDocument();
-    expect(document.body.textContent).toContain("1 spot open. Most of that share comes back to you after the job.");
+    expect(document.body.textContent).toContain("1 spot open. Most of an empty spot's share comes back to your card after the job.");
   });
 });
 

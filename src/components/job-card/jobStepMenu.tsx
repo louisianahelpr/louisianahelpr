@@ -39,11 +39,13 @@ interface JobStepMenu {
   /** Q2592 (owner 11-02): the card's ONE action is SOS. SOS is never a peer of Message: it goes inside More options on
    *  every live stage (Working and Arrived alike), even alone. */
   setLoneSos?: (lone: boolean) => void;
+  /** V-139: the page's lead slot has no button beside it, so the card's lead there keeps its full words (not a pair). */
+  leadAlone?: boolean;
 }
 
 export const JobStepMenuContext = createContext<JobStepMenu | null>(null);
 
-type ChipProps = { label: string; onClick: (e: React.MouseEvent) => void; disabled?: boolean; tone?: string; ariaLabel?: string };
+type ChipProps = { label: string; onClick: (e: React.MouseEvent) => void; disabled?: boolean; tone?: string; ariaLabel?: string; aloneLabel?: string };
 
 /** The card's own primary buttons, one element each (a step may pass two in a fragment: Review and Tip). A "done"
  *  primary (already taken) is not an action. */
@@ -88,7 +90,9 @@ export function MenuAction({ chip, className = "", lead = false, pair = false }:
     const p = (chip as ReactElement<ChipProps>).props;
     const danger = p.tone === "danger";
     // A confirm reads just "Confirm" alone too (owner 11-01, pairLabel.ts buttonLabel); the full words stay its name.
-    const shown = pair ? pairLabel(p.label) : buttonLabel(p.label);
+    // V-139: a button alone (the page's lone lead, the sheet's row) wears its `aloneLabel` when it has one.
+    const full = p.aloneLabel ?? p.label;
+    const shown = pair ? pairLabel(p.label) : buttonLabel(full);
     return (
       <Button
         type="button"
@@ -97,7 +101,7 @@ export function MenuAction({ chip, className = "", lead = false, pair = false }:
         data-menu-action={p.label}
         className={`min-w-0 rounded-full ${pairCls} leading-tight ${danger ? "text-destructive-ink" : ""} ${className}`}
         disabled={p.disabled}
-        aria-label={composeAccessibleName(p.label, p.ariaLabel) ?? (shown !== p.label ? p.label : undefined)}
+        aria-label={composeAccessibleName(full, p.ariaLabel) ?? (shown !== full ? full : undefined)}
         onClick={p.onClick}
       >
         {shown}

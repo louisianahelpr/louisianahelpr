@@ -29,9 +29,11 @@ const NEVER_ENDS_IN_A_PERIOD: Record<string, string> = {
   "src/components/admin/adminJobs/RemoveJobDialog.tsx::{detailJob?.helper_id ? \" and assigned Helpr\" : \"\"}.": "two string literals, neither ends in a period",
   "src/components/refund/RefundRequestDialog.tsx::${first}.": "firstNameOf(): the first name only",
   "src/content/giftGuideFun1120.ts::${name}.": "swipeSavedOne (2026-11-20): a gift's product name from the swipe deck, never a member's First L. name",
-  "src/components/declutter/ManagerActForSeller.tsx::${g.seller_first_name}.": "declutter_manager_first_name(): the seller's first name only (manager mode, 20261101181005)",
-  "src/components/declutter/ManagerPanel.tsx::${g.seller_first_name}.": "declutter_manager_first_name(): the seller's first name only (manager mode, 20261101181005)",
-  "src/components/declutter/ManagerPanel.tsx::${name}.": "firstName(picked.full_name) or \"them\": a first name only",
+  // FTU-0849 (Q4-56): the manager cards' toasts moved into the dictionary (dsl.mgr.asked / managingFor / ended / sentTo).
+  "src/lib/i18n/enDeclSell.ts::{name}.": "dsl.mgr.asked / dsl.mgr.ended: {name} is firstName(picked.full_name) or declutter_manager_first_name(), a first name only (manager mode, 20261101181005)",
+  "src/lib/i18n/enDeclSell.ts::{seller}.": "dsl.mgr.managingFor / dsl.mgr.sentTo: {seller} is declutter_manager_first_name(), the seller's first name only (manager mode, 20261101181005)",
+  "src/lib/i18n/esDeclSell.ts::{name}.": "the same toasts in Spanish: a first name only",
+  "src/lib/i18n/esDeclSell.ts::{seller}.": "the same toasts in Spanish: the seller's first name only",
   "src/lib/i18n/enFrontDoor.ts::{who}.": "Unsubscribe's Spanish-ready copy (fd.unsub.*, round 2 12-01): {who} is an email address or \"this address\", never a person's name",
   "src/lib/i18n/enListingParts.ts::{name}.": "Sell a bunch's toasts (lp.bv.moved*/removed): {name} is an item's own title (nameOf), never a person",
   "src/lib/i18n/esAccount.ts::{name}.": "sim.cancelled (SignInMethodsCard): {name} is a sign-in provider's name (Google, Apple), never a person",
@@ -41,6 +43,10 @@ const NEVER_ENDS_IN_A_PERIOD: Record<string, string> = {
   "src/components/auth/LoginAlreadySignedInCard.tsx::${lastName[0]}.": "shortName() builds the First L. form itself: the period is the last-name initial's own, and it ends the name, never a sentence",
   "src/lib/i18n/enTracker.ts::{name}.": "trk.arrivalWayOut (FTU-0513): ArrivalWayOutNote passes the poster's first word only (posterName split on spaces, [0]) or trk.share.posterFallback (\"the person who posted it\"), never a First L. name",
   "src/lib/i18n/esTracker.ts::{name}.": "the same trk.arrivalWayOut in Spanish: the poster's first word only, or \"la persona que lo publicó\"",
+  "src/components/job-card/RunningLateSheet.tsx::${first}.": "JOB-610's sent toast (Q4-61): first is posterName's first word only (split on spaces, [0]), never a First L. name",
+  "src/lib/i18n/enDeclDeliver.ts::{who}.": "ddw.q462.endCollected*/endFault* (FTU-1274, Q4-62): customerEndLine's who is helpr_task_view's helpr_first_name (a first name only) or ddw.yourHelpr (\"Your Helpr\"), never a First L. name",
+  "src/lib/declutter/deliveryCustomerEndLine.ts::${who}.": "the English of the same ddw.q462.endCollected* lines, inlined for wordInLang (land #5225 bundle fix): who is helpr_task_view's helpr_first_name (a first name only) or ddw.yourHelpr (\"Your Helpr\"), never a First L. name",
+  "src/lib/i18n/esDeclDeliver.ts::{who}.":"the same ddw.q462 end lines in Spanish: the Helpr's first name only, or ddw.yourHelpr (\"Su Helpr\")",
   "src/lib/i18n/esDeclRefund.ts::{who}.": "drt.droppedToast in Spanish (Q3-42): DeclutterReturnBuyer's who is useOrderOtherPerson().who, the other person's first word only or their role (\"the seller\"), never a First L. name",
 };
 

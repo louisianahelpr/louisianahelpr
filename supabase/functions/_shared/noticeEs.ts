@@ -60,6 +60,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // JOB-605: the crew's day-before heads-up (20261203154839).
   ["Your crew job is tomorrow", "Su trabajo en equipo es mañana"],
   ["Your crew comes tomorrow", "Su equipo viene mañana"],
+  // JOB-610 (fix queue 12-03 Q4-61): the Helpr's Running late, told to the poster (helper_running_late).
+  ["Running late", "Va tarde"],
+  ['{name} is running about {n} min late on "{q}". They expect to arrive around {time}.', '{name} va unos {n} min tarde a "{q}". Espera llegar como a las {time}.'],
+  // JOB-610 review (20261209231600): a job with no start time names no arrival time.
+  ['{name} is running about {n} min late on "{q}".', '{name} va unos {n} min tarde a "{q}".'],
   // FTU-1574: the 25 Days giveaway reminder push and bell title (20261203231300).
   ["Today's giveaway", "El sorteo de hoy"],
   ["New message about your order", "Nuevo mensaje sobre su pedido"],
@@ -98,6 +103,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your job starts in 2 hours", "Su trabajo empieza en 2 horas"],
   ["Revision completed — review needed", "Corrección hecha: falta su revisión"],
   ["{name} will fix it", "{name} lo va a arreglar"],
+  // JOB-291 (fix queue Q4-67): create-payment resolve_revision's notice, by the Helpr's first name.
+  ["{name} sent the fix", "{name} envió la corrección"],
   ["New jobs in {place}", "Nuevos trabajos en {place}"],
   ["Manually verified", "Verificado a mano"],
   ["You lost a job offer", "Perdió una oferta de trabajo"],
@@ -122,6 +129,13 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Verify your ID with Stripe", "Verifique su identidad con Stripe"],
   ["New trade offer", "Nueva oferta de intercambio"],
   ["Finish payout setup to get paid", "Termine de configurar sus pagos para cobrar"],
+  // FTU-1734 (fix queue 12-03, Q3-38): payout_payee_wait_seen's reminder (newest 20261203231748, DEC-290: "You › Money",
+  // no "Earnings tab") had no Spanish, so a Spanish member read it in English.
+  ["Set up payouts again to get paid", "Configure sus pagos otra vez para cobrar"],
+  ["Verify your ID to get paid", "Verifique su identidad para cobrar"],
+  ["Stripe is reviewing your payout account", "Stripe está revisando su cuenta de pagos"],
+  ["Your payout account needs help", "Su cuenta de pagos necesita ayuda"],
+  ["Add your bank to get your {amount}", "Agregue su banco para recibir sus {amount}"],
   ["Reserved for you: check out within {n} minutes", "Reservado para usted: pague en menos de {n} minutos"],
   ["Reserved for you: check out within {n} hours", "Reservado para usted: pague en menos de {n} horas"],
   ["A dispute was opened", "Se abrió una disputa"],
@@ -246,6 +260,15 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['"{q}" was cancelled by the person who posted it.', 'La persona que publicó "{q}" lo canceló.'],
   ["{name} sent you a {amount} credit to use toward any job. Tap to redeem it.", "{name} le envió un crédito de {amount} para usar en cualquier trabajo. Toque para usarlo."],
   ["Stripe needs a few more details before your pay can be sent. Open Money to finish. It takes a few minutes.", "Stripe necesita unos datos más antes de poder enviarle su pago. Abra Dinero para terminar. Toma unos minutos."],
+  // FTU-1734 (Q3-38): payout_payee_wait_seen's messages, "You › Money" as the Spanish app names it ("Perfil › Dinero").
+  ["Your old payout account stopped working. Set up payouts again in You › Money and we send your {amount} within about an hour.", "Su cuenta de pagos anterior dejó de funcionar. Configure sus pagos otra vez en Perfil › Dinero y le enviamos sus {amount} en más o menos una hora."],
+  ["{amount} is waiting for you. Verify your ID once with Stripe and we send it within about an hour.", "Le esperan {amount}. Verifique su identidad una vez con Stripe y se los enviamos en más o menos una hora."],
+  ["{amount} is waiting for you. Stripe is reviewing your payout account; we send it as soon as they finish. Nothing to do unless Stripe asks you for something.", "Le esperan {amount}. Stripe está revisando su cuenta de pagos; se los enviamos en cuanto terminen. No tiene que hacer nada a menos que Stripe le pida algo."],
+  ["{amount} is waiting for you, but Stripe would not approve your payout account. Contact Louisiana Helpr support and we will help you sort it out.", "Le esperan {amount}, pero Stripe no aprobó su cuenta de pagos. Escríbale al equipo de ayuda de Louisiana Helpr y le ayudamos a resolverlo."],
+  ["{amount} is waiting for you, but your payout account can no longer be used. Set up payouts again in You › Money.", "Le esperan {amount}, pero su cuenta de pagos ya no se puede usar. Configure sus pagos otra vez en Perfil › Dinero."],
+  ["{amount} from your sale is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.", "Le esperan {amount} de su venta. Agregue su banco con Stripe en Perfil › Dinero (unos 5 minutos) y se los enviamos en más o menos una hora."],
+  ["{amount} is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.", "Le esperan {amount}. Agregue su banco con Stripe en Perfil › Dinero (unos 5 minutos) y se los enviamos en más o menos una hora."],
+  ["{amount} is waiting for you. Finish the last Stripe step in You › Money and we send it within about an hour.", "Le esperan {amount}. Termine el último paso de Stripe en Perfil › Dinero y se los enviamos en más o menos una hora."],
   ["{name} sent you a {amount} gift card to use on any job. Tap to claim it.", "{name} le envió una tarjeta de regalo de {amount} para usar en cualquier trabajo. Toque para reclamarla."],
   ["{n} new jobs posted in the last 24 hours — {amount} to {amount2}. Tap to browse.", "{n} trabajos nuevos en las últimas 24 horas: de {amount} a {amount2}. Toque para verlos."],
   ["1 new job posted in the last 24 hours — {amount}. Tap to browse.", "1 trabajo nuevo en las últimas 24 horas: {amount}. Toque para verlo."],
@@ -282,6 +305,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} started work on "{q}". Next: check it and confirm it\'s done once they mark it done.', '{name} empezó a trabajar en "{q}". Siguiente: revíselo y confirme que está terminado cuando lo marquen.'],
   ['{name} started working on "{q}".', '{name} empezó a trabajar en "{q}".'],
   ['The helpr has fixed the revision for "{q}". You have 72 hours to approve it or open a dispute. If we don\'t hear from you by then, Helpr support will reach out. Your payment stays held until it\'s approved.', 'El Helpr hizo la corrección de "{q}". Tiene 72 horas para aprobarla o abrir una disputa. Si no sabemos de usted para entonces, el equipo de ayuda de Helpr se comunicará. Su pago sigue retenido hasta que lo apruebe.'],
+  ['{name} sent the fix for "{q}". Check it, then tap Approve and release, or Something\'s not right if it still isn\'t right. If we don\'t hear from you in 72 hours, our team steps in. Your payment stays held until then.', '{name} envió la corrección de "{q}". Revísela y toque Aprobar y liberar, o Algo no está bien si todavía no está bien. Si no sabemos de usted en 72 horas, nuestro equipo interviene. Su pago sigue retenido hasta entonces.'],
   ['{name} reviewed you for "{q}". It unlocks once you review them too, or in 14 days.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o en 14 días.'],
   // DEC-496 / FTU-0426 (Q4-34): a Declutter review tells the person it is about (declutter_review_notify_reviewee).
   ['{name} reviewed you for "{q}". It shows once you review them too, or 14 days after the handover.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o 14 días después de la entrega.'],
@@ -437,6 +461,18 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The handover of "{q}" is done. {amount} is on its way to your payout account.', 'La entrega de "{q}" está hecha. {amount} va en camino a su cuenta de pagos.'],
   ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} ({n}%) · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} ({n} %) · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso.'],
   ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso.'],
+  // DEC-496 part 2 (fix queue 12-03, Q4-34): the seller's Handover done asks for a review (20261209150000).
+  ['The handover of "{q}" is done. We send your {amount} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund. Leave the buyer a review.', 'La entrega de "{q}" está hecha. Le enviamos sus {amount} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso. Déjele una reseña al comprador.'],
+  ['The handover of "{q}" is done. Set up payouts in Settings to get your {amount}. We send it once the sale is final, 24 hours after the handover, unless the buyer asks for a refund. Leave the buyer a review.', 'La entrega de "{q}" está hecha. Configure sus pagos en Ajustes para recibir sus {amount}. Se los enviamos cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso. Déjele una reseña al comprador.'],
+  ['The handover of "{q}" is done. {amount} is on its way to your payout account. Leave the buyer a review.', 'La entrega de "{q}" está hecha. {amount} va en camino a su cuenta de pagos. Déjele una reseña al comprador.'],
+  ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} ({n}%) · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund. Leave the buyer a review.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} ({n} %) · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso. Déjele una reseña al comprador.'],
+  ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund. Leave the buyer a review.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso. Déjele una reseña al comprador.'],
+  ['Thank you for giving away "{q}". It has a new home. Leave them a review.', 'Gracias por regalar "{q}". Ya tiene un nuevo hogar. Déjele una reseña.'],
+  // DEC-496 part 2: the day-7 review ask (declutter_review_reminders).
+  ["How did the handover go?", "¿Cómo le fue con la entrega?"],
+  // DEC-496 review: with no name on file the {name} slot holds "the seller" / "the buyer"; NAME_WORDS and the "a el" -> "al"
+  // rule read it as "Déjele una reseña al vendedor/comprador por ..." (no literal twin needed).
+  ['Leave {name} a review for "{q}". Reviews close 14 days after the handover.', 'Déjele una reseña a {name} por "{q}". Las reseñas se cierran 14 días después de la entrega.'],
   // ── Shops orders (SHO-191, 12-03 review; 20261203155133 shop_mark_order_held + shop_order_sweep). {day} is
   // to_char(ready_date, 'FMMonth FMDD'), "December 10". The literal "The shop" shapes come before their {name} twin. ──
   ["Order could not go through", "El pedido no se pudo hacer"],
@@ -645,6 +681,21 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The seller reported a problem with "{q}" and {n} more items. Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', 'El vendedor reportó un problema con "{q}" y {n} artículos más. Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.'],
   ['The seller reported a problem with "{q}". Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', 'El vendedor reportó un problema con "{q}". Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días.'],
   ["The seller reported a problem with your item. Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.", "El vendedor reportó un problema con su artículo. Añada su versión, con fotos, desde su pedido para que podamos leer las dos. El dinero sigue retenido hasta que decidamos, por lo general en 2 días."],
+  // Fix queue 12-03 Q4-54 (20261209200500, FTU-1160): a seller's first no-show report tells the buyer how to say they were there.
+  ["You missed your pickup", "No vino a recoger su compra"],
+  ["The seller says you did not show up. You can book one new time before your 7-day pickup deadline. Miss again and the sale is cancelled with a strike. If you were there, report it on your order.", "El vendedor dice que usted no llegó. Puede reservar una hora nueva antes de su plazo de 7 días para recoger. Si falta otra vez, la venta se cancela con una falta. Si usted sí fue, repórtelo en su pedido."],
+  ['The giver says you didn\'t come for "{q}". You can pick one new time. Miss again and it goes back up, you get a strike, and you can\'t ask for free items for 30 days. If you were there, report it on your order.', 'Quien lo regala dice que usted no vino por "{q}". Puede elegir una hora nueva. Si falta otra vez, vuelve a estar disponible, recibe una falta y no puede pedir artículos gratis por 30 días. Si usted sí fue, repórtelo en su pedido.'],
+  // Fix queue 12-03 Q4-73 (JOB-469, FTU-0527): the dispute notices say "dispute", the name on the card, not "issue".
+  ["Dispute withdrawn", "Disputa retirada"],
+  ["{name} added their side of the dispute", "{name} agregó su versión de la disputa"],
+  ["Dispute resolved", "Disputa resuelta"],
+  ['{name} withdrew the dispute on "{q}". The payment is back on its normal schedule. Next: nothing for you to do.', '{name} retiró la disputa sobre "{q}". El pago vuelve a su calendario normal. Siguiente: usted no tiene que hacer nada.'],
+  ['{name} added their side of the dispute on "{q}". Next: our team decides; nothing for you to do.', '{name} agregó su versión de la disputa sobre "{q}". Siguiente: nuestro equipo decide; usted no tiene que hacer nada.'],
+  ['{name} added their side of the dispute on "{q}". Next: read it, then mark it resolved or ask our team to step in.', '{name} agregó su versión de la disputa sobre "{q}". Siguiente: léala y luego márquela como resuelta o pida que nuestro equipo intervenga.'],
+  ['{name} marked the dispute on "{q}" resolved, and your pay is on its way to your payout account. Next: nothing for you to do; track it in Money.', '{name} marcó como resuelta la disputa sobre "{q}", y su pago va en camino a su cuenta de pagos. Siguiente: usted no tiene que hacer nada; sígalo en Dinero.'],
+  // Fix queue 12-03 Q4-23 (FTU-1279, 20261210202012): a paid raise pings online Helprs. The message is the same
+  // "{amount} for a {any}-mile trip · pickup in {place}" line as the first offer (Q5-154 above).
+  ["Delivery near you pays more", "Una entrega cerca de usted paga más"],
 ];
 
 const MONTHS: Record<string, string> = {
@@ -677,7 +728,7 @@ const TOKEN_RE: Record<string, string> = {
 };
 
 /** "Fri, Nov 6" / "Mon Nov 9" -> "vie 6 nov". */
-export function dateInSpanish(d: string): string {
+function dateInSpanish(d: string): string {
   const m = d.match(/^(\w{3}),? (\w{3}) (\d{1,2})$/);
   return m ? `${DAYS[m[1]] ?? m[1]} ${m[3]} ${MONTHS[m[2]] ?? m[2]}` : d;
 }

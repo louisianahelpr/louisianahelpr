@@ -46,5 +46,5 @@ export function useMyBanReviewOpen(userId: string | null | undefined, enabled: b
     };
   }, [ask, userId]);
 
-  return ask && open?.userId === userId && open.open;
+  return ask && open !== null && open.userId === userId && open.open;
 }

@@ -15,6 +15,7 @@ import { daysBetween, formatMoveDate, louisianaToday } from "@/lib/declutter/mov
 import { AlreadyPosted, attestItem, publishItem, readMyItem, requestAiCheckWithRetry, type DeclutterStatus, type DeliverySize } from "@/lib/declutter/api";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // The calendar helpers live in moveDates.ts (shared with the banner).
 export { daysBetween, formatMoveDate, louisianaToday };
@@ -46,11 +47,11 @@ export function moveDollarsToCents(v: string): number | null {
 
 /** What is wrong with one kept row, in plain words, or null. Mirrors declutter_create_item. */
 export function moveRowProblem(row: { title: string; price: string; floor: string }): string | null {
-  if (row.title.trim().length < 3) return "Give each item a name of at least 3 characters.";
+  if (row.title.trim().length < 3) return wordInLang("dms.rowName", "Give each item a name of at least 3 characters.");
   const price = moveDollarsToCents(row.price);
-  if (price === null || price < 100 || price > 100_000) return "Give each item a price between $1 and $1,000.";
+  if (price === null || price < 100 || price > 100_000) return wordInLang("dms.rowPrice", "Give each item a price between $1 and $1,000.");
   const floor = row.floor.trim() ? moveDollarsToCents(row.floor) : price;
-  if (floor === null || floor < 100 || floor > price) return "Each lowest price must be at least $1 and no more than its price.";
+  if (floor === null || floor < 100 || floor > price) return wordInLang("dms.rowFloor", "Each lowest price must be at least $1 and no more than its price.");
   return null;
 }
 

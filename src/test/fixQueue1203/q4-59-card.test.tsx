@@ -3,7 +3,7 @@
  * price is struck through with "Not paid", the same as a cancelled card (FTU-1750). Harness copied from
  * src/pages/jobs/AppliedJobCard.posterTile.test.tsx.
  *
- * @mutate src/pages/jobs/AppliedJobCard.tsx | {...(isMinimalCard && !isCancelled ? { moneyVoid: wordInLang("jw.notPaid", "Not paid") } : {})} | {...{}}
+ * @mutate src/pages/jobs/AppliedJobCard.tsx | isMinimalCard && !isCancelled ? { moneyVoid: | false ? { moneyVoid:
  */
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";

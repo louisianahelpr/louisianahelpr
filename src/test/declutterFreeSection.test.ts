@@ -15,7 +15,7 @@
  * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF v_items = 0 THEN\n    RAISE EXCEPTION 'free_order' |   IF false THEN\n    RAISE EXCEPTION 'free_order'
  * @mutate supabase/migrations/20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql |   IF v_open >= (public.declutter_free_rules() ->> 'max_open_claims')::integer THEN |   IF false THEN
  * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |   IF p_handover IS NULL OR p_handover NOT IN ('pickup_home', 'porch') THEN |   IF p_handover IS NULL THEN
- * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |   IF o.paid_with = 'free' THEN\n    PERFORM public.declutter_notify(o.seller_id | IF false THEN\n    PERFORM public.declutter_notify(o.seller_id
+ * @mutate supabase/migrations/20261210200527_q4_34_block_preview_free_and_seller_review_links.sql |   IF o.paid_with = 'free' THEN\n    PERFORM public.declutter_notify(o.seller_id | IF false THEN\n    PERFORM public.declutter_notify(o.seller_id
  * @mutate supabase/migrations/20261107174801_declutter_buy_now_one_page.sql |   IF v_item.o_price_cents = 0 THEN | IF false THEN
  * @mutate supabase/migrations/20261031214749_seller_setup_fee_from_payout_restated.sql |     IF NEW.current_price_cents = 0 THEN | IF false THEN
  * @mutate src/components/declutter/DeclutterItemView.tsx | (free ? <FreeClaimPanel item={it} /> : <OfferPanel item={it} userId={user.id} askSignal={offerAsk} footer={deliveredLine} />) | <OfferPanel item={it} userId={user.id} askSignal={offerAsk} />
@@ -55,7 +55,8 @@ describe("the Declutter Free section", () => {
     // 12-03 (20261203173255, fix queue 1203 Q1-05 DEC-124): restated with the buyer told the fee-included price; the free claim is kept.
     // 12-03 (20261204001900, fix queue 1203 Q5-143 FTU-1335): restated so the giver's own fallback pick sends the giver nothing; the free claim is kept.
     // 12-08 (20261208001000, fix queue 1203 Q4-10 DEC-127): restated so a test account never takes a real member's item; the free claim is kept.
-    expect(newestFunction("declutter_take_item").file).toContain("20261208001000_declutter_test_accounts_off_real_items.sql");
+    // 12-09 (20261209210000, fix queue 1203 Q4-53 DEC-085): restated so the offers a hold closes say why ('hold'); the free claim is kept.
+    expect(newestFunction("declutter_take_item").file).toContain("20261209210000_q4_53_declutter_offers_bundles_recheck.sql");
     // declutter_checkout_free: restated by #26 (20261028204431, its notice line), #37 (20261028223036, its seller link)
     // and the ways the giver ticked (20261028235247_declutter_handover_choices.sql: handover_not_offered).
     // Then D-NEW14 porch places (20261030164712: porch_place_needed and the frozen place, insertion only).
@@ -74,7 +75,12 @@ describe("the Declutter Free section", () => {
     // Part 3 F197/F193 (20261109224952) restated it from LIVE, wording only.
     // Then the seller ID check at the first payout (20261112065000, owner 11-12; the free branch is untouched).
     // Then owner 2026-11-20 (20261120184430): no ID and no setup-fee words in the seller's notice.
-    expect(newestFunction("declutter_complete_handover").file).toContain("20261120184430_declutter_no_id_no_setup_fee.sql");
+    // Then fix queue 12-03 Q4-54 (20261209213000, DEC-495): verbatim plus the buyer's "Enjoy your item" link (free and
+    // paid) opens the order's review sheet; the free branch's words and no-payout rule are unchanged.
+    // Then Q4-34 DEC-496 (20261210130000): Q4-54's body plus the seller's and giver's review asks; the free branch is
+    // otherwise untouched.
+    // Then the Q4-34 review (20261210200527): the seller-side links open the review sheet; the free words are unchanged.
+    expect(newestFunction("declutter_complete_handover").file).toContain("20261210200527_q4_34_block_preview_free_and_seller_review_links.sql");
     // declutter_claim_free: the Free change (20261030064021, Q2487) made it ask through declutter_request_free (asserted below).
     expect(newestFunction("declutter_claim_free").file).toContain("20261030064021_declutter_free_requests.sql");
     // declutter_close_paid_order: LEAD-ADMIN-HELPR-FAULT (20261101000817) restated its effective body plus the

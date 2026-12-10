@@ -5,7 +5,7 @@
  * Behaviour on real Postgres: src/test/pglite/declutterFreeAskBookableDays.pglite.mjs (3x replay, 2 mutants fail).
  *
  * @mutate src/components/declutter/FreeAskSheet.tsx |     : usual.data && bookable.isSuccess ? usual.data.filter((w) => !okDays \|\| okDays.includes(w.weekday)) : null; |     : usual.data ?? null;
- * @mutate supabase/migrations/20261209211500_declutter_free_ask_days_and_payout_words.sql |           = ANY (public.declutter_free_ask_weekdays(p_item_id))) THEN |           = ANY (ARRAY[0,1,2,3,4,5,6]::smallint[])) THEN
+ * @mutate supabase/migrations/20261209211500_declutter_free_ask_days_and_payout_words.sql |           = ANY (public.declutter_free_ask_weekdays(p_item_id))) IS NOT TRUE THEN |           = ANY (ARRAY[0,1,2,3,4,5,6]::smallint[])) IS NOT TRUE THEN
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -80,7 +80,7 @@ describe("Q4-64: free items", () => {
   it("DEC-386: the newest declutter_request_free_at refuses a day outside declutter_free_ask_weekdays, which follows the pick's rule", () => {
     const ask = blankSqlComments(newestFunction("declutter_request_free_at").body);
     expect(ask.replace(/\s+/g, " ")).toContain(
-      "IF NOT (extract(dow FROM p_pickup_at AT TIME ZONE 'America/Chicago')::smallint = ANY (public.declutter_free_ask_weekdays(p_item_id))) THEN RAISE EXCEPTION 'pickup_time_unavailable'");
+      "IF (extract(dow FROM p_pickup_at AT TIME ZONE 'America/Chicago')::smallint = ANY (public.declutter_free_ask_weekdays(p_item_id))) IS NOT TRUE THEN RAISE EXCEPTION 'pickup_time_unavailable'");
     const days = blankSqlComments(newestFunction("declutter_free_ask_weekdays").body).replace(/\s+/g, " ");
     // The pick's CASE (declutter_pick_free_request): porch on a porch day (or any day with places), else pickup at home.
     expect(days).toContain("AND (v_has_places OR COALESCE(public.declutter_is_porch_day(v_item.seller_id, g.d::smallint), false)))");

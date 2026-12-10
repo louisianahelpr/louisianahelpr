@@ -16,7 +16,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const view = vi.hoisted(() => ({ current: "list" as "list" | "map", native: false }));
+const view = vi.hoisted(() => ({ current: "list" as "list" | "map", native: false, desktop: false }));
 
 vi.mock("@/lib/nativeInit", async (orig) => ({
   ...(await orig<typeof import("@/lib/nativeInit")>()),
@@ -37,6 +37,8 @@ vi.mock("./useGuestSessionCheck", () => ({ useGuestSessionCheck: () => true }));
 vi.mock("./useGuestPosterEnrichment", () => ({ useGuestPosterEnrichment: (jobs: unknown[]) => ({ jobs, enrichmentSettled: true }) }));
 vi.mock("@/hooks/usePersistedBrowseView", () => ({ usePersistedBrowseView: () => [view.current, () => {}] }));
 vi.mock("@/components/BrowseMap", () => ({ BrowseMap: () => <div data-testid="browse-map-stub" /> }));
+// JOB-021 (fix queue 1203): only the wide desktop browser has a guest map; the app look is always the list.
+vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => view.desktop }));
 
 import DashboardGuest from "./DashboardGuest";
 
@@ -55,10 +57,12 @@ describe("DashboardGuest mounts its children", () => {
   beforeEach(() => {
     view.current = "list";
     view.native = false;
+    view.desktop = false;
   });
 
-  it("the map view draws BrowseMap", async () => {
+  it("the map view draws BrowseMap (desktop web, the only guest map: JOB-021)", async () => {
     view.current = "map";
+    view.desktop = true;
     mount();
     expect(await screen.findByTestId("browse-map-stub")).toBeTruthy();
   });

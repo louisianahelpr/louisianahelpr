@@ -371,7 +371,13 @@ describe("Q1-03", () => {
       return sql.slice(open, sql.indexOf("$fn$", open + 4)).replace(/\s+/g, " ");
     };
     for (const [fn, old] of Object.entries(before)) {
-      expect(newestFunction(fn).file, fn).toContain(NEW);
+      // Q4-49 (DEC-535) restated the refund trigger's function later; that newest body must keep the 1-12 rule too.
+      const newestFile = newestFunction(fn).file;
+      if (fn === "declutter_haul_away_job_refunded" && newestFile.includes("20261209180500_declutter_addons_q4_49.sql")) {
+        const later = bodyIn("20261209180500_declutter_addons_q4_49.sql", fn);
+        expect(later, fn).not.toContain("BETWEEN 3 AND 12");
+        expect(later.match(/BETWEEN 1 AND 12/g)?.length, fn).toBe(1);
+      } else expect(newestFile, fn).toContain(NEW);
       const now = bodyIn(NEW, fn);
       expect(now, fn).not.toContain("BETWEEN 3 AND 12");
       expect(now.match(/BETWEEN 1 AND 12/g)?.length, fn).toBe(1);

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261203175650_q1_07_delivery_address_strikes_profile (fix queue 12-03, packet Q1-07).
+ * PGlite proof for 20261203175650_q1_07_delivery_address_strikes_profile (fix queue 12-03, packet Q1-07) and its
+ * DEC-494 follow-up 20261210120000_q1_07_profile_page_hidden_no_declutter_strikes (NEW_MIGRATION=skip skips both).
  *
  *   node src/test/pglite/q107DeliveryAddressProfile.pglite.mjs                    # GREEN: applied 3x
  *   NEW_MIGRATION=skip node src/test/pglite/q107DeliveryAddressProfile.pglite.mjs # RED: the bodies before it
@@ -9,7 +10,8 @@
  *   home address); a pickup_home buyer and the seller still get it; a meetup buyer still doesn't.
  * DEC-202: helpr_task_view gives the seller (pickup_contact) the buyer's stuck_choice.
  * DEC-494: a member out of Declutter (3 strikes) still has a public page and a handle; a banned member still has
- *   neither, so public_profile_by_handle and handle_for_user keep agreeing.
+ *   neither, so public_profile_by_handle and handle_for_user keep agreeing. profile_page_hidden agrees too, so that
+ *   member's picked job after-photo still comes back from public_profile_work_photos and profile_work_photo_object.
  *
  * pglite is not a dependency (CLAUDE.md): loaded from ~/.lh-pglite (override with PGLITE_DIR). Each "before" body is
  * cut from its newest definition before this migration. Everything else those bodies call is stubbed and said so:
@@ -26,6 +28,7 @@ const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite
 const MIGDIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const read = (f) => readFileSync(f.startsWith("/") ? f : MIGDIR + f, "utf8");
 const NEW = read(process.env.MIGRATION_PATH ?? "20261203175650_q1_07_delivery_address_strikes_profile.sql");
+const FOLLOW_UP = read(process.env.FOLLOW_UP_PATH ?? "20261210120000_q1_07_profile_page_hidden_no_declutter_strikes.sql");
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 
@@ -55,6 +58,8 @@ const ITEM_D = "b0000000-0000-4000-8000-000000000001";
 const ITEM_H = "b0000000-0000-4000-8000-000000000002";
 const ITEM_M = "b0000000-0000-4000-8000-000000000003";
 const TASK = "c0000000-0000-4000-8000-000000000001";
+const OUT_JOB = "d0000000-0000-4000-8000-000000000001"; // a completed job OUT did, with one after photo OUT picked
+const POSTER = "a0000000-0000-4000-8000-000000000008";
 
 const db = new PGlite();
 await db.exec(`
@@ -131,6 +136,14 @@ CREATE FUNCTION public.is_test_member(u uuid) RETURNS boolean LANGUAGE sql AS $$
 CREATE FUNCTION public.member_display_name(n text) RETURNS text LANGUAGE sql AS $$ SELECT n $$;
 CREATE FUNCTION public.review_text(f text, t text[]) RETURNS text LANGUAGE sql AS $$ SELECT f $$;
 CREATE FUNCTION public.profile_review_same_person(a uuid, b uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+-- The job photo world of 20261105172514 (profile_job_photos without its auth.users FK; no auth.users here).
+ALTER TABLE public.jobs ADD COLUMN proof_after_urls text[], ADD COLUMN completed_at timestamptz, ADD COLUMN updated_at timestamptz DEFAULT now(),
+  ADD COLUMN is_group_job boolean DEFAULT false;
+ALTER TABLE public.profiles ADD COLUMN share_job_photos boolean DEFAULT false;
+CREATE TABLE public.group_job_helpers (job_id uuid, helper_id uuid, proof_after_urls text[]);
+CREATE TABLE public.profile_job_photos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, job_id uuid NOT NULL,
+  photo_path text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE FUNCTION public.job_booked_helpr_ids(j uuid) RETURNS uuid[] LANGUAGE sql AS $$ SELECT ARRAY[helper_id] FROM public.jobs WHERE id = j $$;
 CREATE FUNCTION public.get_public_profile_stats(ids uuid[]) RETURNS TABLE(user_id uuid, review_count int, avg_rating numeric,
   completed_jobs_as_helper int, completed_jobs_total int, posted_jobs_total int, on_time_rate numeric,
   repeat_hire_percent numeric, is_id_verified boolean, is_background_checked boolean)
@@ -145,15 +158,21 @@ await db.exec(cut("20261103052255_declutter_wanted_homes_admin_not_found_is_404.
 await db.exec(cut("20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql", "helpr_task_view"));
 await db.exec(cut("20261115073802_public_profile_hides_items_and_wanted_across_block.sql", "public_profile_by_handle"));
 await db.exec(cut("20261105171316_handle_for_user.sql", "handle_for_user"));
+for (const fn of ["job_photos_withheld", "profile_page_hidden", "helpr_job_after_photos", "profile_job_photo_visible",
+  "public_profile_work_photos", "profile_work_photo_object"]) {
+  await db.exec(cut("20261105172514_profile_job_photos.sql", fn));
+}
 // Supabase's default: a new function is EXECUTE-able by PUBLIC. Emulate, so the migration's REVOKEs have to bite.
 await db.exec(`GRANT EXECUTE ON FUNCTION public.declutter_item_address(uuid), public.helpr_task_view(uuid),
-  public.public_profile_by_handle(text), public.handle_for_user(uuid) TO PUBLIC, anon, authenticated, service_role;`);
+  public.public_profile_by_handle(text), public.handle_for_user(uuid), public.profile_page_hidden(uuid)
+  TO PUBLIC, anon, authenticated, service_role;`);
 
 let applied = 0;
 if (!skip) {
   for (let i = 0; i < 3; i++) {
     await db.exec(`SET check_function_bodies = false;`);
     await db.exec(NEW);
+    await db.exec(FOLLOW_UP);
     await db.exec(`RESET check_function_bodies;`);
     applied++;
   }
@@ -176,6 +195,13 @@ await db.query(`INSERT INTO public.helpr_tasks (id, status, customer_id, pickup_
   VALUES ($1, 'picked_up', $2, $3, $4, 'returned', 'helpr', 'repost')`, [TASK, DELIV_BUYER, SELLER, HELPR]);
 await db.query(`INSERT INTO public.jobs (title, customer_id) VALUES ('Oscar job', $1)`, [OUT]);
 await db.query(`INSERT INTO public.declutter_items (seller_id, title) VALUES ($1, 'Oscar lamp')`, [OUT]);
+// OUT was the booked Helpr on POSTER's completed job; both allow sharing; OUT picked its one after photo.
+await db.query(`INSERT INTO public.profiles (user_id, full_name, handle, share_job_photos) VALUES ($1, 'Pat Poster', 'pat', true)`, [POSTER]);
+await db.query(`UPDATE public.profiles SET share_job_photos = true WHERE user_id = $1`, [OUT]);
+await db.query(`INSERT INTO public.jobs (id, title, customer_id, helper_id, status, completed_at, proof_after_urls)
+  VALUES ($1, 'Pat yard', $2, $3, 'completed', '2026-11-20T18:00:00Z', ARRAY[$4])`, [OUT_JOB, POSTER, OUT, `${OUT_JOB}/after-1.jpg`]);
+const PICK = (await db.query(`INSERT INTO public.profile_job_photos (user_id, job_id, photo_path) VALUES ($1, $2, $3) RETURNING id`,
+  [OUT, OUT_JOB, `${OUT_JOB}/after-1.jpg`])).rows[0].id;
 
 async function as(role, sub, sql) {
   await db.exec(`RESET ROLE; SET request.jwt.claim.sub = '${sub ?? ""}'; SET ROLE ${role};`);
@@ -228,12 +254,32 @@ for (const [role, sub, who] of [["anon", null, "a guest"], ["authenticated", SEL
   check(`DEC-494: ...and no handle, so both functions still agree`, (await handleOf(role, sub, BANNED)) == null);
 }
 
+const hidden = async (u) => (await as("service_role", null, `SELECT public.profile_page_hidden('${u}') AS h`)).rows?.[0]?.h;
+check("DEC-494: profile_page_hidden is false for the member with 3 Declutter strikes", (await hidden(OUT)) === false, String(await hidden(OUT)));
+check("DEC-494: profile_page_hidden still hides a banned member", (await hidden(BANNED)) === true);
+check("DEC-494: profile_page_hidden still hides a NULL member",
+  (await as("service_role", null, `SELECT public.profile_page_hidden(NULL) AS h`)).rows?.[0]?.h === true);
+for (const [role, sub, who] of [["anon", null, "a guest"], ["authenticated", SELLER, "a member"]]) {
+  const w = (await as(role, sub, `SELECT public.public_profile_work_photos('oscar') AS w`)).rows?.[0]?.w;
+  check(`DEC-494: ${who} sees that member's picked job photo on their page`,
+    Array.isArray(w) && w.length === 1 && w[0].id === PICK && w[0].category === "yard" && w[0].month === "2026-11", JSON.stringify(w));
+}
+const obj = (await as("service_role", null, `SELECT public.profile_work_photo_object('${PICK}') AS o`)).rows?.[0]?.o;
+check("DEC-494: the edge function's lookup still serves that photo", obj === `${OUT_JOB}/after-1.jpg`, String(obj));
+await db.query(`UPDATE public.profiles SET ban_status = 'temp_banned' WHERE user_id = $1`, [OUT]);
+const wb = (await as("anon", null, `SELECT public.public_profile_work_photos('oscar') AS w`)).rows?.[0]?.w;
+check("DEC-494: once that member is temp banned, the photos are gone again", Array.isArray(wb) && wb.length === 0, JSON.stringify(wb));
+await db.query(`UPDATE public.profiles SET ban_status = NULL WHERE user_id = $1`, [OUT]);
+
 // ── Grants and settings, unchanged ──
 const acl = async (sig) => (await db.query(`SELECT proacl::text AS acl, prosecdef FROM pg_proc WHERE oid = '${sig}'::regprocedure`)).rows[0];
 const aa = await acl("public.declutter_address_access(uuid, uuid)");
 check("declutter_address_access: no grant to PUBLIC, anon or authenticated", !/(^|[{,])(=|anon=|authenticated=)X/.test(aa.acl ?? ""), aa.acl);
 const tv = await acl("public.helpr_task_view(uuid)");
 check("helpr_task_view: SECURITY DEFINER, authenticated + service_role only", tv.prosecdef && tv.acl.includes("authenticated=X") && !/[{,]=X/.test(tv.acl) && !tv.acl.includes("anon=X"), tv.acl);
+const ph = await acl("public.profile_page_hidden(uuid)");
+check("profile_page_hidden: SECURITY DEFINER, service_role only", ph.prosecdef && ph.acl.includes("service_role=X") &&
+  !/(^|[{,])(=|anon=|authenticated=)X/.test(ph.acl), ph.acl);
 for (const sig of ["public.public_profile_by_handle(text)", "public.handle_for_user(uuid)"]) {
   const a = await acl(sig);
   check(`${sig}: SECURITY DEFINER, anon + authenticated + service_role, never PUBLIC`,

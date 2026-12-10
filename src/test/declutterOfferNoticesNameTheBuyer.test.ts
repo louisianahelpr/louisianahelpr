@@ -7,9 +7,9 @@
  * Reads the EFFECTIVE definitions (helpers/effectiveFunctionDefs). Backend proof on a real database:
  * src/test/pglite/declutterOfferNoticesNameTheBuyer.pglite.mjs (3x; 6 FAIL without the migration).
  */
-// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql | IF o.wanted_id IS NULL AND NOT public.declutter_names_hidden(o.buyer_id, o.seller_id) THEN\n    SELECT public.member_display_name | IF NOT public.declutter_names_hidden(o.buyer_id, o.seller_id) THEN\n    SELECT public.member_display_name
+// @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | IF o.wanted_id IS NULL AND NOT public.declutter_names_hidden(o.buyer_id, o.seller_id) THEN\n    SELECT public.member_display_name | IF NOT public.declutter_names_hidden(o.buyer_id, o.seller_id) THEN\n    SELECT public.member_display_name
 // @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql | SELECT public.member_display_name(bp.full_name, NULL) INTO v_buyer FROM public.profiles bp WHERE bp.user_id = v_uid; | SELECT bp.full_name INTO v_buyer FROM public.profiles bp WHERE bp.user_id = v_uid;
-// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |       CASE WHEN v_side = 'buyer' AND v_buyer IS NOT NULL\n        THEN format('%s sent a | CASE WHEN v_buyer IS NOT NULL\n        THEN format('%s sent a
+// @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |       CASE WHEN v_side = 'buyer' AND v_buyer IS NOT NULL\n        THEN format('%s sent a | CASE WHEN v_buyer IS NOT NULL\n        THEN format('%s sent a
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -26,7 +26,8 @@ describe("F356 follow-up: the seller's offer notices name the buyer", () => {
     expect(respond.length).toBeGreaterThan(3000);
     // Both restated by 20261203181503 (FTU-0767: a counter to the buyer says item + buyer fee); the seller's words unchanged.
     expect(defs.get("declutter_make_offer")?.file).toMatch(/20261203181503_declutter_pay_window_and_buyer_price_notices\.sql$/);
-    expect(defs.get("declutter_respond_offer")?.file).toMatch(/20261203181503_declutter_pay_window_and_buyer_price_notices\.sql$/);
+    // declutter_respond_offer restated again by Q4-53 (DEC-093: item_in_review during a re-check); the words unchanged.
+    expect(defs.get("declutter_respond_offer")?.file).toMatch(/20261209210000_q4_53_declutter_offers_bundles_recheck\.sql$/);
   });
 
   it("the name is member_display_name only, and never on a Wanted reply", () => {

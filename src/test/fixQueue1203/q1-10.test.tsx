@@ -10,7 +10,7 @@
  * @mutate src/hooks/useImpersonation.ts | safeStorage.removeItem(IMPERSONATION_KEY);\n |
  * @mutate src/components/notificationPreferences/CategoryRow.tsx | item.key === "job_matches" ? "job-alerts" : null | null
  * @mutate src/components/notificationPreferences/useShowFollowScroll.ts |     setHighlighted(true);\n |
- * @mutate supabase/migrations/20261206145639_declutter_question_emails.sql | 'declutter_refunds', 'declutter_questions') | 'declutter_refunds')
+ * @mutate supabase/migrations/20261210150000_notice_switches_match_what_they_send.sql | 'declutter_refunds', 'declutter_questions') | 'declutter_refunds')
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => (card.none ? setNeedCard(true) : ask.mutate())} | onClick={() => ask.mutate()}
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx |       {live && card.none && <BundleCardStep | {false && <BundleCardStep
  * @mutate src/lib/declutter/afterCard.ts |     return { afterBundle: saved ? "saved" : "cancelled", ...(ids ? { afterBundleIds: ids } : {}) }; |     return null;
@@ -89,6 +89,7 @@ describe("Q1-10", () => {
     expect(to("/find-work")).toMatchObject({ destination: "/browse", permanent: false });
     expect(to("/work")).toMatchObject({ destination: "/browse", permanent: false });
     for (const s of ["/become-a-helpr", "/become-a-helper"]) expect(to(s)).toMatchObject({ destination: "/signup?redirect=%2Fbrowse&reason=work", permanent: false });
+    await import("@/lib/i18n/enSignupWhy"); // Signup registers signupSubtitle's words (land #5223)
     const { signupSubtitle } = await import("@/lib/jobIntent");
     expect(signupSubtitle("work", "/browse")).toBe("Sign up to apply for paid local jobs. Next, we'll show you open jobs near you.");
     const { es } = await import("@/lib/i18n/es");

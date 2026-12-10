@@ -31,6 +31,9 @@ import { useAnswerLinkWithoutArea } from "./useWantedAnswerLink";
 import { DECLUTTER_OFFLINE_COPY, declutterErrorMessage } from "@/lib/declutter/errors";
 import { CONNECTION_TROUBLE_COPY } from "@/lib/networkFailure";
 import { formatPrice } from "@/lib/declutter/distance";
+// DEC-415 (owner 11-27, "One price, fee included"): the poster's card shows a seller's reply and a match at the buyer's
+// one fee-included figure, the same number Buying and the item page show. The budget ("up to") stays what they typed.
+import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { checkoutAmounts } from "@/lib/declutter/money";
@@ -302,13 +305,13 @@ function WantedReplies({ replies }: { replies: WantedReply[] }) {
             {r.photo_path && <FallbackImg src={photoPublicUrl(r.photo_path)} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-photo-empty object-cover" data-wanted-reply-photo="" />}
             <span className="min-w-0 [overflow-wrap:anywhere]">
               <Link to={`/declutter/item/${r.item_id}`} className="link-standard inline-flex min-h-11 items-center">{r.item_title}</Link>
-              {" · "}{r.seller_name}{" · "}{formatPrice(r.amount_cents)}{" · "}
+              {" · "}{r.seller_name}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}
               <span className="text-muted-foreground">{replyStatus(r)}</span>
             </span>
           </li>
         ))}
       </ul>
-      {first && <NextStep className="!text-ds-14" value={{ who: "you", text: `Answer ${first.seller_name}'s ${formatPrice(first.amount_cents)} offer · by ${byWords(first.respond_by!)}` }} />}
+      {first && <NextStep className="!text-ds-14" value={{ who: "you", text: `Answer ${first.seller_name}'s ${oneItemTotalDollars(first.amount_cents)} offer · by ${byWords(first.respond_by!)}` }} />}
       {yourTurn && <Link to="/declutter?tab=buying" className="link-standard inline-flex min-h-11 items-center text-sm font-semibold">Answer in Buying</Link>}
     </div>
   );
@@ -474,8 +477,8 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
             <ul className="space-y-1">
               {matches.map((m) => (
                 <li key={m.id} className="min-w-0">
-                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-sm" title={`${m.title}, ${formatPrice(m.price_cents)}`}>
-                    {m.title} · {formatPrice(m.price_cents)}
+                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-sm" title={`${m.title}, ${buyerPriceLabel(m.price_cents)}`}>
+                    {m.title} · {buyerPriceLabel(m.price_cents)}
                   </Link>
                 </li>
               ))}

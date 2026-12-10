@@ -19,8 +19,9 @@
  * One title stays: "Helpr support approved your job" is matched by text in jobs_notice_email_type (20261108214605).
  * @mutate supabase/functions/auto-resolve-disputes/index.ts | so our team will decide it. | so Helpr support will decide it.
  * @mutate supabase/functions/auto-release-payment/index.ts | so our team is reaching out to them. | so Helpr support is reaching out to them.
- * F195: "confirm completion to release payment" is gone from both marked-done notices.
- * @mutate supabase/functions/create-payment/index.ts | marked "${job.title}" done. Check the work and approve it.` | marked "${job.title}" as complete. Please confirm completion to release payment.`
+ * F195: "confirm completion to release payment" is gone from both marked-done notices. JOB-298 (fix queue Q4-67): the
+ * poster's one is no longer written here (the status trigger sends it, by the Helpr's name), so the Helpr's is left.
+ * @mutate supabase/functions/create-payment/index.ts | marked it done. Check it and confirm it's finished.` | marked it done. Please confirm completion to release payment.`
  * F196: the referral cash-out notice names no Stripe account. F202: "Payout sent" (no "!") says where the money goes;
  * the ID check notice is "ID check done". F203: the test notice says the Louisiana time, 12-hour, never UTC.
  * @mutate supabase/functions/cash-out-credits/index.ts | in referral credit is on its way to your bank.` | in referral credits has been sent to your connected Stripe account.`
@@ -37,7 +38,7 @@
  * F197 + F198 + F193 (rest): one name for the card cost ("the card cost", never a fee name) and for who decides ("our team") across 32
  * Declutter / Shops / refund-request producers (20261109224952; proof src/test/pglite/noticesCardFeeOurTeam.pglite.mjs).
  * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | so we''re refunding your payment. You blocked the seller, so the card cost isn''t refunded.' | so your payment is coming back to your card, minus what your card company charged, because you blocked the seller.'
- * @mutate supabase/migrations/20261207110215_declutter_check_alerts_open_admin_declutter.sql | 'Our automatic check flagged "%s" (%s). Our team will look at it before you''re paid.' | 'Our automatic check flagged "%s" (%s). Someone from Louisiana Helpr will look at it before you''re paid.'
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | 'Our automatic check flagged "%s" (%s). Our team will look at it before you''re paid.' | 'Our automatic check flagged "%s" (%s). Someone from Louisiana Helpr will look at it before you''re paid.'
  * F177 (moved from Builder 4, lead 11-09): the dispute and warning notices say "our team", never "an admin"
  * (20261109215021; proof src/test/pglite/noticesOurTeamNoStrike.pglite.mjs).
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql | add your side so our team hears it.' | add your side so an admin hears it.'
@@ -114,7 +115,7 @@ describe("F193/F195/F196/F202/F203: the edge functions' member notices (Part 3)"
 
   it("F195: neither marked-done notice says 'confirm completion to release payment'", () => {
     const code = edge("create-payment/index.ts");
-    expect(code).toContain('marked "${job.title}" done. Check the work and approve it.`');
+    expect(code).not.toContain('marked "${job.title}" done. Check the work and approve it.`'); // JOB-298: not sent from here
     expect(code).toContain('marked it done. Check it and confirm it\'s finished.`');
     expect(code).not.toMatch(/confirm completion to release payment/);
   });

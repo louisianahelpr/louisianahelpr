@@ -49,7 +49,7 @@ export const enDeclRefund = {
   "drf.confirmBy": "If {who} hasn't confirmed by {when}, Louisiana Helpr decides.",
   "drf.adminSeller": "Louisiana Helpr decided: {who} keeps the payment, and the sale is final.",
   "drf.saidNo": "{who} said no to a refund.",
-  "drf.reportBy": "If you still think something is wrong, ask Louisiana Helpr to look by {when}, and we decide.",
+  "drf.reportBy": "Think something's still wrong? Ask us to decide by {when}.",
   "drf.toAdmin": "We're looking at your refund request. We decide and tell you both.",
   "drf.youWithdrew": "You took back your refund request.",
   "drf.comeFor": "Waiting on {who} to come for it",
@@ -170,6 +170,16 @@ export const enDeclRefund = {
   // DEC-253: the drop-off photo waits for the seller's day, and says the location is checked.
   "drt.dropFrom": "You can drop it off from {day}.",
   "drt.dropWhere": "Take the photo at {who}'s address. We check your location, so allow it when asked.",
+  // DEC-250: after the seller's no, one tap asks us to decide (declutter_refund_ask_admin), with an optional note.
+  "drf.askUs": "Ask us to decide",
+  "drf.askUsAdd": "Anything to add? (optional)",
+  "drf.askUsTitle": "Ask us to decide?",
+  "drf.askUsBody": "We read what you and {who} sent and decide. The money stays held until then.",
+  "drf.askUsSend": "Ask us",
+  "drf.askUsSent": "Sent. We'll look and tell you both.",
+  "drf.askUsNotYet": "We can't take this yet. Try again in a few minutes.",
+  // Fix queue 12-03 Q4-54 DEC-235: what a refund does not cover is reported with the problem form.
+  "drf.reportOther": "Felt unsafe, or something else wrong? Tell us here.",
 } as const;
 
 addEnglish(enDeclRefund);

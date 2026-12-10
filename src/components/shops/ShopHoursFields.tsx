@@ -5,6 +5,9 @@
  * on a phone) made the form feel endless. Without "storefront" ticked the days fold to one line ("Monday to Friday,
  * 9 AM to 5 PM") with a Change button. The days are still saved: they are the days an order can be ready
  * (open_weekdays), so a shop with none can't take orders. A problem with the hours opens the rows.
+ * SHO-056 (fix queue 12-03 Q4-75): the legend says what the days do (the days buyers can get their orders, and the
+ * only ready days they can pick), the rows always say so, and no day ticked says in red what that costs. Saving still
+ * goes through: a profile-only shop is allowed.
  */
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -58,7 +61,9 @@ export function ShopHoursFields({ hours, isNew, storefront, errors, onChange }: 
 }) {
   const { t } = useLanguage();
   const [showDays, setShowDays] = useState(false);
-  const legend = <legend className="text-ds-13 font-medium">{t("sed.hours")} <OptionalMark /></legend>;
+  const legend = <legend className="text-ds-13 font-medium">{t("sed.hoursLegend")} <OptionalMark /></legend>;
+  const noDays = !Object.values(hours).some((h) => h.open);
+  const noDaysNote = noDays && <p className="text-ds-13 text-destructive-ink" data-testid="shop-hours-none">{t("sed.hoursNoDays")}</p>;
   if (!storefront && !showDays && !errors.hours) {
     const summary = hoursSummary(t, hours);
     return (
@@ -66,6 +71,7 @@ export function ShopHoursFields({ hours, isNew, storefront, errors, onChange }: 
         {legend}
         <p className="text-ds-13" data-testid="shop-hours-summary">{summary || t("sed.hoursNoneSet")}</p>
         <p className="text-ds-11 text-muted-foreground">{t("sed.hoursSummaryHint")}</p>
+        {noDaysNote}
         <Button type="button" variant="outline" size="sm" aria-expanded={false} onClick={() => setShowDays(true)}>
           {t("sed.hoursChange")}
         </Button>
@@ -75,7 +81,9 @@ export function ShopHoursFields({ hours, isNew, storefront, errors, onChange }: 
   return (
     <fieldset id="shop-hours" tabIndex={-1} className="space-y-2" {...invalidProps("hours", errors)}>
       {legend}
-      {isNew && <p className="text-ds-11 text-muted-foreground">{t("sed.hoursNew")}</p>}
+      <p className="text-ds-11 text-muted-foreground" data-testid="shop-hours-help">
+        {t("sed.hoursHelp")}{isNew && <> {t("sed.hoursNewStart")}</>}
+      </p>
       {WEEKDAYS.map((key, i) => {
         const h = hours[i];
         const day = weekdayName(t, i);
@@ -134,6 +142,7 @@ export function ShopHoursFields({ hours, isNew, storefront, errors, onChange }: 
           </Button>
         );
       })()}
+      {noDaysNote}
       <FieldError field="hours" errors={errors} />
     </fieldset>
   );

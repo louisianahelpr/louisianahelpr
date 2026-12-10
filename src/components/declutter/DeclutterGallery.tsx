@@ -82,7 +82,7 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
           ref={track}
           role="group"
           aria-roledescription="carousel"
-          aria-label={`Photos of ${title}`}
+          aria-label={wordInLang("dck.gal.photosOf", `Photos of ${title}`, { title })}
           data-gallery-track=""
           className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           onScroll={(e) => {
@@ -95,7 +95,7 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
               key={url}
               type="button"
               className="relative h-full w-full shrink-0 snap-center overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              aria-label={`Open photo ${i + 1} of ${urls.length} full screen`}
+              aria-label={wordInLang("dck.gal.openPhoto", `Open photo ${i + 1} of ${urls.length} full screen`, { n: i + 1, total: urls.length })}
               onClick={() => setOpen(i)}
               data-photo-backdrop={backdrops[url] ? "" : undefined}
             >

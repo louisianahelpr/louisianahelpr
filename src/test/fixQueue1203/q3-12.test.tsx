@@ -167,7 +167,7 @@ describe("Q3-12", () => {
     expect(filer.policyText).toBe("Tap Close and release if it's settled, or Ask support to decide.");
     const helprFiled = posterDisputeControls({ disputed_by: "them", dispute_status: "open", dispute_deadline: "2026-12-10T00:00:00Z" }, "me");
     expect(helprFiled.canResolve).toBe(false);
-    expect(helprFiled.consequenceText).toMatch(/Tap Ask support to decide to have Helpr support decide now/);
+    expect(helprFiled.consequenceText).toMatch(/Tap Ask support to decide to have our team decide now/); // JOB-467 (Q4-73): the decider is "our team"
     expect(helprFiled.policyText).toMatch(/Tap Ask support to decide/);
     for (const c of [filer, helprFiled]) {
       for (const line of [c.consequenceText, c.policyText]) {

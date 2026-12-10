@@ -11,6 +11,8 @@ import { DatePickerField } from "@/components/DatePickerField";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchMyMovingSale, setMovingSale } from "@/lib/declutter/moves";
 import { Input } from "@/components/ui/input";
+import "@/lib/i18n/enDeclSell";
+import { t } from "@/lib/i18n/language";
 
 /** The server takes a start up to 30 days back (a sale already running). */
 function monthBefore(ymd: string): string {
@@ -34,8 +36,8 @@ export function MovingSaleDetails({ userId, moveOutOn, today }: { userId: string
   const save = useMutation({
     mutationFn: () => setMovingSale(name.trim(), startsOn || null),
     onSuccess: (n) => {
-      if (n === "not_deployed") toast.error("Sale names aren't available yet. Try again later.");
-      else toast(n === 0 ? "Saved. It shows once your items are listed." : "Saved. Buyers see it on your moving sale.");
+      if (n === "not_deployed") toast.error(t("dms.notDeployed"));
+      else toast(n === 0 ? t("dms.savedNone") : t("dms.saved"));
       void qc.invalidateQueries({ queryKey: ["declutter", "moving-sale"] });
       void qc.invalidateQueries({ queryKey: ["declutter", "my-moving-sale"] });
     },
@@ -46,7 +48,7 @@ export function MovingSaleDetails({ userId, moveOutOn, today }: { userId: string
       <SaleFields name={name} startsOn={startsOn} moveOutOn={moveOutOn} today={today}
         setName={(v) => { setTouched(true); setName(v); }} setStartsOn={(v) => { setTouched(true); setStartsOn(v); }} />
       <Button type="button" variant="outline" size="sm" disabled={save.isPending} onClick={() => save.mutate()}>
-        {save.isPending ? "Saving…" : "Save sale details"}
+        {save.isPending ? t("dms.saving") : t("dms.save")}
       </Button>
     </div>
   );
@@ -60,24 +62,24 @@ function SaleFields({ name, startsOn, moveOutOn, today, setName, setStartsOn }: 
     <>
       <div className="min-w-0 space-y-1">
         <label className="block text-sm font-medium" htmlFor="move-sale-name">
-          Sale name <span className="font-normal text-muted-foreground">(optional)</span>
+          {t("dms.name")} <span className="font-normal text-muted-foreground">{t("dms.optional")}</span>
         </label>
         <Input
           id="move-sale-name"
           className="w-full min-w-0"
           maxLength={60}
           value={name}
-          placeholder="Moving to Lafayette · everything goes"
+          placeholder={t("dms.namePlaceholder")}
           onChange={(e) => setName(e.target.value)}
         />
       </div>
       <div className="min-w-0 space-y-1">
         <label className="block text-sm font-medium" htmlFor="move-sale-start">
-          Sale starts <span className="font-normal text-muted-foreground">(optional, ends on your move-out date)</span>
+          {t("dms.starts")} <span className="font-normal text-muted-foreground">{t("dms.startsNote")}</span>
         </label>
-        <DatePickerField id="move-sale-start" value={startsOn} min={monthBefore(today)} max={moveOutOn ?? undefined} onChange={setStartsOn} placeholder="Pick a date" />
+        <DatePickerField id="move-sale-start" value={startsOn} min={monthBefore(today)} max={moveOutOn ?? undefined} onChange={setStartsOn} placeholder={t("dms.pickDate")} />
       </div>
-      <p className="text-xs text-muted-foreground">Buyers see the name and dates on your moving sale. Keep phone numbers and links out.</p>
+      <p className="text-xs text-muted-foreground">{t("dms.publicNote")}</p>
     </>
   );
 }

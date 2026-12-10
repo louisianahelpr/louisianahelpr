@@ -44,7 +44,7 @@ import { useBunchRunWatcher, useSavedBunchWindows } from "./useBunchRun";
 import { track } from "@/lib/analytics";
 import { DeclutterNotice } from "./declutterUi";
 import { SellerAddressField } from "./SellerAddressField";
-import { AREA_ADDRESS_RE, NO_CITY_IN_ADDRESS } from "./sellForm";
+import { AREA_ADDRESS_RE, noCityInAddress } from "./sellForm";
 import { useWhereFolded } from "./bunchWhereFold";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { BunchCard, bunchItemName } from "./DeclutterBunchCard";
@@ -164,7 +164,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   }
 
   const placeProblem = pickupAddress.trim().length < 5 ? t("lp.bv.addAddress")
-      : areaLabel.trim().length < 2 || AREA_ADDRESS_RE.test(areaLabel) ? NO_CITY_IN_ADDRESS
+      : areaLabel.trim().length < 2 || AREA_ADDRESS_RE.test(areaLabel) ? noCityInAddress()
         : null;
   // A3-69: a finished bunch (results shown, nothing left on the list) shows only its result until List more.
   const allListed = !!results && items.length === 0;

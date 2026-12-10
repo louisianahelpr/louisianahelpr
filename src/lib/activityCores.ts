@@ -50,7 +50,8 @@ export const POSTED_JOB_COLUMNS: readonly string[] = [...JOB_READABLE_COLUMN_LIS
  * series parents) and the two columns ahead of the readable list. src/test/appliedCoresKeepReadColumns.test.ts holds
  * every jobs column either here or proven unread.
  */
-export const APPLICATION_CORES_UNREAD_COLUMNS: readonly string[] = [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at"];
+// quote_unhireable_cancelled_at (20261209211846): server-owned refund marker, ahead of db, no client reads it.
+export const APPLICATION_CORES_UNREAD_COLUMNS: readonly string[] = [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at", "quote_unhireable_cancelled_at"];
 export const APPLICATION_JOB_COLUMNS: readonly string[] = [
   ...POSTED_JOB_COLUMNS, ...JOB_PRIVATE_COLUMNS, ...JOB_SERIES_STATE_COLUMNS, "tax_kind", "date_window_end",
 ];

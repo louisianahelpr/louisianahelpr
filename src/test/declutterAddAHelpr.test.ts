@@ -24,17 +24,17 @@
  * @mutate src/pages/post-job/useJobSubmit.ts | await backgroundImport(() => import("@/lib/declutter/setupHelpr"), "declutter-setup-helpr"); | await import("@/lib/declutter/setupHelpr");
  * @mutate src/pages/post-job/useDeclutterIntent.ts |   return { declutterOrderId, noDraft: !!(declutterOrderId \|\| searchParams.get("haulAway")) }; |   return { declutterOrderId, noDraft: !!searchParams.get("haulAway") };
  * @mutate src/pages/post-job/useJobSubmit.ts |           if ((!haulAwayItemIds \|\| haulAwayItemIds.length === 0) && !declutterOrderId) {\n            flushDraft(); |           if (!haulAwayItemIds \|\| haulAwayItemIds.length === 0) {\n            flushDraft();
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |    WHERE id = p_order_id AND buyer_id = v_uid; |    WHERE id = p_order_id;
- * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql |    WHERE j.id = p_job_id AND j.customer_id = v_uid AND j.status = 'open' |    WHERE j.id = p_job_id AND j.status = 'open'
- * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql |   IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n | \n
- * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql |   IF COALESCE(v_payment, 'unpaid') NOT IN ('unpaid', 'abandoned', 'failed') THEN |   IF v_payment IN ('escrow', 'payout_pending', 'released') THEN
- * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql |               WHERE l.job_id = p_job_id AND l.order_id = p_order_id\n                FOR SHARE) THEN\n    RETURN true; |               WHERE false) THEN\n    RETURN true;
- * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql |                     AND NOT public.declutter_seller_out(o.seller_id) |                     AND true
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |      OR public.declutter_seller_out(o.seller_id) THEN |      OR false THEN
- * @mutate supabase/migrations/20261017073146_declutter_add_a_helpr.sql |   v_payment text;\nBEGIN\n  PERFORM public.require_feature('declutter');\n |   v_payment text;\nBEGIN\n
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |   o public.declutter_orders;\nBEGIN\n  PERFORM public.require_feature('declutter');\n |   o public.declutter_orders;\nBEGIN\n
+ * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |    WHERE id = p_order_id AND buyer_id = v_uid; |    WHERE id = p_order_id;
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |    WHERE j.id = p_job_id AND j.customer_id = v_uid AND j.status = 'open' |    WHERE j.id = p_job_id AND j.status = 'open'
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n | \n
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   IF COALESCE(v_payment, 'unpaid') NOT IN ('unpaid', 'abandoned', 'failed')\n     AND NOT |   IF v_payment IN ('payout_pending', 'released')\n     AND NOT
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |               WHERE l.job_id = p_job_id AND l.order_id = p_order_id\n                FOR SHARE) THEN\n    RETURN true; |               WHERE false) THEN\n    RETURN true;
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |                     AND NOT public.declutter_seller_out(o.seller_id) |                     AND true
+ * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |      OR public.declutter_seller_out(o.seller_id) THEN |      OR false THEN
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   v_created timestamptz;\nBEGIN\n  PERFORM public.require_feature('declutter');\n |   v_created timestamptz;\nBEGIN\n
+ * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |   o public.declutter_orders;\nBEGIN\n  PERFORM public.require_feature('declutter');\n |   o public.declutter_orders;\nBEGIN\n
  * @mutate scripts/ci/null-arg-validators.sql |   ('declutter_link_setup_job',      'action', |   ('declutter_link_setup_job',      'allow',
- * @mutate scripts/ci/null-arg-validators.sql | links the caller''s own open, not-yet-paid job (any category) | links the caller''s own open assembly/handyman job
+ * @mutate scripts/ci/null-arg-validators.sql | links the caller''s own open job that is not paid yet or was paid in the last 2 hours (any category) | links the caller''s own open assembly/handyman job
  * @mutate src/integrations/supabase/types.ts |       declutter_order_jobs: {\n        Row: {\n          created_at: string\n          job_id: string\n |       declutter_order_jobs: {\n        Row: {\n          created_at: string\n
  * @mutate src/test/pglite/declutterAddAHelpr.pglite.mjs |   if (refs.length === 0 \|\| bad.length) { |   if (false) {
  * @mutate src/pages/post-job/useJobSubmit.ts |     description: result.why ?? "Find it under your posted jobs.", |     description: "Find it under your posted jobs.",
@@ -126,9 +126,10 @@ describe("Declutter Add a Helpr", () => {
     const ban = link.indexOf("IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';");
     expect(ban).toBeGreaterThan(link.indexOf("IF v_uid IS NULL"));
     expect(ban).toBeLessThan(link.indexOf("FROM public.jobs j\n   WHERE"));
-    expect(link).toMatch(/SELECT j\.payment_status INTO v_payment FROM public\.jobs j\n {3}WHERE j\.id = p_job_id AND j\.customer_id = v_uid AND j\.status = 'open'\n {3}FOR SHARE;/);
+    expect(link).toMatch(/SELECT j\.payment_status, j\.created_at INTO v_payment, v_created FROM public\.jobs j\n {3}WHERE j\.id = p_job_id AND j\.customer_id = v_uid AND j\.status = 'open'\n {3}FOR SHARE;/);
     // An ALLOWLIST of never-paid states (money review of 4f45a073f #3).
-    expect(link).toMatch(/IF COALESCE\(v_payment, 'unpaid'\) NOT IN \('unpaid', 'abandoned', 'failed'\) THEN\n {4}RAISE EXCEPTION 'job_already_funded'/);
+    // DEC-539 (Q4-49): plus the caller's own job paid in the last 2 hours (PaymentSuccess's retry runs after Stripe).
+    expect(link).toMatch(/IF COALESCE\(v_payment, 'unpaid'\) NOT IN \('unpaid', 'abandoned', 'failed'\)\n {5}AND NOT \(v_payment = 'escrow' AND v_created > now\(\) - interval '2 hours'\) THEN\n {4}RAISE EXCEPTION 'job_already_funded'/);
     // A job already linked to THIS order answers yes before the job-state checks (review #4: a retry after a lost answer).
     expect(link.indexOf("WHERE l.job_id = p_job_id AND l.order_id = p_order_id\n                FOR SHARE) THEN\n    RETURN true;")).toBeGreaterThan(ban);
     expect(link.indexOf("WHERE l.job_id = p_job_id AND l.order_id = p_order_id\n                FOR SHARE) THEN")).toBeLessThan(link.indexOf("FROM public.jobs j\n   WHERE j.id = p_job_id AND j.customer_id = v_uid AND j.status = 'open'"));
@@ -158,7 +159,8 @@ describe("Declutter Add a Helpr", () => {
     expect(row).toBeDefined();
     expect(row).toMatch(/^ {2}\('declutter_link_setup_job', +'action', +'VOLATILE: /);
     expect(row, "no category gate (silent-failure review #1)").toContain("(any category)");
-    expect(row).toContain("not-yet-paid");
+    // DEC-539 (Q4-49): the PaymentSuccess retry may also link a job paid in the last 2 hours.
+    expect(row).toContain("own open job that is not paid yet or was paid in the last 2 hours");
     expect(row).toContain("20261017073146");
     // The NULL behaviour it states is measured by H18 of the PGlite proof.
     expect(row).toContain("a NULL job matches no job and raises not your open job, a NULL order matches no order and answers FALSE");

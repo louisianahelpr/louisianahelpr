@@ -194,6 +194,7 @@ const READERS: Record<string, string> = {
   "src/components/AppShell.tsx": "via useStoredSessionHint(): the desktop top bar's 70px room follows the same hint the bar draws on (owner request 11-05), and is read again when the restore lands",
   "src/components/MobileNav.tsx": "via useStoredSessionHint()",
   "src/components/SignedInChrome.tsx": "via useStoredSessionHint(): before the restore the chrome waits, and the hint is read again when it lands",
+  "src/components/RouteErrorBoundary.tsx": "via useStoredSessionHint(): the crash card's guest bar and its Home target (FTU-1607 / FTU-1608) follow the same hint, read again when the restore lands",
   // Web only: the native app never reaches the read.
   "src/components/MarketingRedirect.tsx": "web only: gated on !isNativePlatform",
   "src/lib/prePaintShellClasses.ts": "web only: the value only matters with web-desktop, which native never sets",

@@ -195,6 +195,8 @@ function edgeOffenders(): Map<string, string> {
  */
 // @two-way src/test/notificationCopyIsServerBuilt.test.ts:SQL_EXEMPT entries the scan no longer flags
 const SQL_EXEMPT: Record<string, string> = {
+  answer_job_visit:
+    "job visits (20261209235000): the hit is v_at, the caller's p_time PARSED to a timestamptz (job_visit_parse_local / job_visit_parse_time raise visit_time_invalid on anything but 'YYYY-MM-DD HH:MM'); only its server-formatted label (job_visit_label, 'Thu 12/10 at 3 PM') is written, never the caller's text",
   helper_abort_job:
     "quotes the assigned Helpr's own reason, prefixed 'Your Helpr had to stop work on …:', written only by the abort transition it performs",
   report_continue_day_missed:

@@ -387,7 +387,7 @@ BEGIN
                   '/posts?job=' || NEW.id::text,
                   NEW.id);
         EXCEPTION WHEN OTHERS OR query_canceled THEN
-          RAISE WARNING 'quote_job_funded_hires_quoter: poster notice for job % failed: %', NEW.id, SQLERRM;
+          RAISE WARNING 'quote_job_funded_hires_quoter: the Booking not completed notice for job % failed: %', NEW.id, SQLERRM;
         END;
       END IF;
     END IF;

@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { addDays, format } from "date-fns";
-import { X } from "lucide-react";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
 import { TimePickerWheel } from "@/components/TimePickerWheel";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { ChoicePill } from "@/components/ui/ChoicePill";
+import { RemoveFilterChip } from "@/components/ui/RemoveFilterChip";
 import { formatJobDate } from "@/lib/dateUtils";
 import { visitLocal } from "@/lib/jobVisits";
 
@@ -112,12 +112,10 @@ export function VisitTimesSheet({
               {picked.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
                   {picked.map((p) => (
-                    <li key={p} className="flex items-center gap-1 rounded-full border border-border bg-card py-1 pl-3 pr-1 text-ds-13">
-                      {pickedLabel(p)}
-                      <button type="button" aria-label={`Remove ${pickedLabel(p)}`} onClick={() => setPicked((all) => all.filter((x) => x !== p))}
-                        className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-muted">
-                        <X className="h-4 w-4" aria-hidden />
-                      </button>
+                    <li key={p}>
+                      <RemoveFilterChip aria-label={`Remove ${pickedLabel(p)}`} onClick={() => setPicked((all) => all.filter((x) => x !== p))}>
+                        {pickedLabel(p)}
+                      </RemoveFilterChip>
                     </li>
                   ))}
                 </ul>
@@ -136,7 +134,7 @@ export function VisitTimesSheet({
                 placeholder="What you'd like to look at" />
             </label>
           )}
-          {error && <p role="alert" className="text-ds-13 text-destructive">{error}</p>}
+          {error && <p role="alert" className="text-ds-13 text-destructive-ink">{error}</p>}
           <SheetFooter>
             <SheetPrimaryAction disabled={busy || slots.length === 0} onClick={() => void send()}>
               {busy ? "Sending…" : sendLabel}

@@ -10,6 +10,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { unwrap } from "@/lib/supabaseResult";
 
 interface JobVisitSlot {
   /** ISO timestamp. */
@@ -47,49 +48,72 @@ export const ACTIVE_VISIT: ReadonlySet<JobVisitStatus> = new Set(["requested", "
 /** The button's words, one place (job page, tests). */
 export const ASK_TO_SEE_LABEL = "Ask to see the job first";
 
-/** Every refusal the RPCs raise, in plain words (never a raw code). */
-const VISIT_ERROR_COPY: Record<string, string> = {
-  visit_own_job: "This is your own job.",
-  visit_job_not_open: "This job isn't taking visits anymore.",
-  visit_already_asked: "You already asked to see this job.",
-  visit_too_many: "You've asked to see 10 jobs today. Try again tomorrow.",
-  visit_asked_twice: "You already asked to see this job twice. You can still apply or quote.",
-  visit_early_access: "This job is in its Early Access window. Pro and Elite members can ask first.",
-  visit_unavailable: "This visit can't go ahead.",
-  visit_slots_invalid: "Pick 1 to 3 different times.",
-  visit_time_invalid: "Pick a day and a time.",
-  visit_time_too_soon: "Pick a time at least an hour from now.",
-  visit_time_too_far: "Pick a day within the next 30 days.",
-  visit_time_not_offered: "Pick one of the times they offered, or suggest another.",
-  visit_time_passed: "That time has passed. Pick a new one.",
-  visit_note_too_long: "Keep the note under 300 characters.",
-  visit_not_your_turn: "This visit was already answered.",
-  visit_not_found: "This visit isn't available anymore.",
-  visit_action_invalid: "Couldn't save that. Try again.",
-  users_blocked: "You can't do that with this member.",
-  account_restricted: "Your account can't do that right now.",
-};
+const TIME_INVALID = "Pick a day and a time.";
+const TIME_TOO_SOON = "Pick a time at least an hour from now.";
+const TIME_TOO_FAR = "Pick a day within the next 30 days.";
+const JOB_NOT_OPEN = "This job isn't taking visits anymore.";
+const BLOCKED = "You can't do that with this member.";
+const RESTRICTED = "Your account can't do that right now.";
+const NOT_FOUND = "This visit isn't available anymore.";
+
+/**
+ * Every code each visit RPC raises, in plain words (never a raw code). Exact both ways with the migrations:
+ * src/test/rpcErrorCopyCoverage.test.ts (not_authenticated is unreachable there: EXECUTE is revoked from anon).
+ */
+export const JOB_VISIT_RPC_ERROR_COPY = {
+  request_job_visit: {
+    account_restricted: RESTRICTED,
+    job_not_found: "This job isn't available anymore.",
+    users_blocked: BLOCKED,
+    visit_own_job: "This is your own job.",
+    visit_job_not_open: JOB_NOT_OPEN,
+    visit_already_asked: "You already asked to see this job.",
+    visit_too_many: "You've asked to see 10 jobs today. Try again tomorrow.",
+    visit_asked_twice: "You already asked to see this job twice. You can still apply or quote.",
+    visit_early_access: "This job is in its Early Access window. Pro and Elite members can ask first.",
+    visit_slots_invalid: "Pick 1 to 3 different times.",
+    visit_time_invalid: TIME_INVALID,
+    visit_time_too_soon: TIME_TOO_SOON,
+    visit_time_too_far: TIME_TOO_FAR,
+    visit_note_too_long: "Keep the note under 300 characters.",
+  },
+  answer_job_visit: {
+    account_restricted: RESTRICTED,
+    users_blocked: BLOCKED,
+    visit_action_invalid: "Couldn't save that. Try again.",
+    visit_job_not_open: JOB_NOT_OPEN,
+    visit_not_found: NOT_FOUND,
+    visit_not_your_turn: "This visit was already answered.",
+    visit_unavailable: "This visit can't go ahead.",
+    visit_time_invalid: TIME_INVALID,
+    visit_time_too_soon: TIME_TOO_SOON,
+    visit_time_too_far: TIME_TOO_FAR,
+    visit_time_not_offered: "Pick one of the times they offered, or suggest another.",
+    visit_time_passed: "That time has passed. Pick a new one.",
+  },
+  cancel_job_visit: {
+    visit_not_found: NOT_FOUND,
+  },
+} satisfies Record<string, Record<string, string>>;
 
 export const VISIT_GENERIC_ERROR = "Couldn't save that. Check your connection and try again.";
 
-/** The plain-words refusal for a failed visit call. */
-function jobVisitError(error: unknown): string {
-  const msg = String((error as { message?: string } | null)?.message ?? "");
-  const code = Object.keys(VISIT_ERROR_COPY).find((c) => msg.includes(c));
-  return code ? VISIT_ERROR_COPY[code] : VISIT_GENERIC_ERROR;
-}
-
-function fail(error: unknown): never {
-  throw new Error(jobVisitError(error));
+/** The plain-words refusal for a failed visit call: its code's words (whole-token match), else the fallback. */
+function rpcErrorMessage(rpc: keyof typeof JOB_VISIT_RPC_ERROR_COPY, error: unknown): string {
+  const raw = String((error as { message?: string } | null)?.message ?? "");
+  const table: Record<string, string> = JOB_VISIT_RPC_ERROR_COPY[rpc];
+  for (const code of Object.keys(table)) {
+    if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return table[code];
+  }
+  return VISIT_GENERIC_ERROR;
 }
 
 /** The visits on a job the member may see. Not deployed yet (PGRST202): none, so the page still works. */
 export async function fetchJobVisits(jobId: string): Promise<JobVisit[]> {
-  const { data, error } = await supabase.rpc("get_job_visits", { p_job_id: jobId });
-  if (error) {
-    if (isMissingRpcNamed(error, "get_job_visits")) return [];
-    throw error;
-  }
+  const res = await supabase.rpc("get_job_visits", { p_job_id: jobId });
+  if (res.error && isMissingRpcNamed(res.error, "get_job_visits")) return [];
+  // Through unwrap(): the HTTP status rides along for the read-retry policy (src/lib/queryRetry.ts).
+  const data = unwrap(res);
   return Array.isArray(data) ? (data as unknown as JobVisit[]) : [];
 }
 
@@ -102,17 +126,17 @@ export async function requestJobVisit(jobId: string, slots: string[], note: stri
     p_slots: slots,
     p_note: note.trim() || undefined,
   });
-  if (error) fail(error);
+  if (error) throw new Error(rpcErrorMessage("request_job_visit", error));
 }
 
 export async function answerJobVisit(visitId: string, action: "accept" | "suggest" | "decline", time?: string): Promise<void> {
   const { error } = await supabase.rpc("answer_job_visit", { p_visit_id: visitId, p_action: action, p_time: time });
-  if (error) fail(error);
+  if (error) throw new Error(rpcErrorMessage("answer_job_visit", error));
 }
 
 export async function cancelJobVisit(visitId: string): Promise<void> {
   const { error } = await supabase.rpc("cancel_job_visit", { p_visit_id: visitId });
-  if (error) fail(error);
+  if (error) throw new Error(rpcErrorMessage("cancel_job_visit", error));
 }
 
 /** The Helpr's own visit to show: the live one, else the newest ended one (so a decline or cancel is explained). */

@@ -239,6 +239,9 @@ vi.mock("@/lib/jobOfferTargets", () => ({
   fetchJobOfferTargets: async (ids: string[]) => { offerTargetCalls.push(ids); return new Map(ids.map((i) => [i, "33333333-3333-3333-3333-333333333333"])); },
 }));
 vi.mock("@/hooks/useFeedPhase", () => ({ useFeedPhase: () => "ready", useProfileWaitPhase: () => "ready" }));
+// Job visits (owner 12-09): the open job's visit panel reads get_job_visits; no visit is asked on these jobs (the panel's
+// own behaviour is src/test/jobVisits1209/JobVisitPanel.test.tsx).
+vi.mock("@/lib/jobVisits", async (orig) => ({ ...(await orig<typeof import("@/lib/jobVisits")>()), fetchJobVisits: async () => [] }));
 // JA-17: the Working list's own read (fetchAppliedActivity) and handlers (useActivityActions), recorded here; the
 // handlers' own behaviour is useActivityActions.*.test.tsx and the offer card's tests.
 const workingApps = vi.hoisted(() => ({ rows: [] as Array<Record<string, unknown>> }));

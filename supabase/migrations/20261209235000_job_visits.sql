@@ -193,7 +193,7 @@ AS $fn$
 DECLARE
   v_uid uuid := auth.uid();
   v_job record;
-  v_note text := NULLIF(btrim(COALESCE(p_note, '')), '');
+  v_note text;
   v_slots timestamptz[] := ARRAY[]::timestamptz[];
   v_s text;
   v_at timestamptz;
@@ -205,6 +205,8 @@ BEGIN
   IF public.is_caller_banned() THEN
     RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';
   END IF;
+  -- The Helpr's note is stored on the visit only, never put in a notice (Q223).
+  v_note := NULLIF(btrim(COALESCE(p_note, '')), '');
 
   SELECT j.id, j.title, j.customer_id, j.helper_id, j.status, j.payment_status, j.parent_job_id,
          j.offered_to_helper_id, j.direct_offer_status, j.created_at, j.is_seed, j.credential_tier,
@@ -214,7 +216,7 @@ BEGIN
    WHERE j.id = p_job_id
    FOR UPDATE;
   IF v_job.id IS NULL THEN
-    RAISE EXCEPTION 'job_not_found' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION 'job_not_found' USING ERRCODE = 'PT404';
   END IF;
   IF v_job.customer_id = v_uid THEN
     RAISE EXCEPTION 'visit_own_job' USING ERRCODE = '42501', HINT = 'This is your own job.';
@@ -336,7 +338,7 @@ BEGIN
   -- Job first, then the row: the order request_job_visit takes.
   SELECT v.job_id INTO v_row FROM public.job_visits v WHERE v.id = p_visit_id;
   IF v_row.job_id IS NULL THEN
-    RAISE EXCEPTION 'visit_not_found' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION 'visit_not_found' USING ERRCODE = 'PT404';
   END IF;
   SELECT j.id, j.title, j.customer_id, j.status INTO v_job FROM public.jobs j WHERE j.id = v_row.job_id FOR UPDATE;
   SELECT v.* INTO v_row FROM public.job_visits v WHERE v.id = p_visit_id FOR UPDATE;
@@ -344,7 +346,7 @@ BEGIN
   v_poster := v_uid IS NOT DISTINCT FROM v_job.customer_id;
   IF NOT v_poster AND v_uid IS DISTINCT FROM v_row.helper_id THEN
     -- A stranger learns nothing about the visit.
-    RAISE EXCEPTION 'visit_not_found' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION 'visit_not_found' USING ERRCODE = 'PT404';
   END IF;
   IF public.are_users_blocked(v_job.customer_id, v_row.helper_id) THEN
     RAISE EXCEPTION 'users_blocked' USING ERRCODE = '42501';
@@ -396,7 +398,7 @@ BEGIN
     IF v_at <= now() THEN
       RAISE EXCEPTION 'visit_time_passed' USING ERRCODE = '22023', HINT = 'That time has passed. Suggest another.';
     END IF;
-    IF NOT (v_at = ANY (v_row.slots)) THEN
+    IF (v_at = ANY (v_row.slots)) IS NOT TRUE THEN
       RAISE EXCEPTION 'visit_time_not_offered' USING ERRCODE = '22023', HINT = 'Pick one of the times they offered, or suggest another.';
     END IF;
   ELSE
@@ -435,13 +437,13 @@ BEGIN
   END IF;
   SELECT v.job_id INTO v_row FROM public.job_visits v WHERE v.id = p_visit_id;
   IF v_row.job_id IS NULL THEN
-    RAISE EXCEPTION 'visit_not_found' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION 'visit_not_found' USING ERRCODE = 'PT404';
   END IF;
   SELECT j.id, j.title, j.customer_id INTO v_job FROM public.jobs j WHERE j.id = v_row.job_id FOR UPDATE;
   SELECT v.* INTO v_row FROM public.job_visits v WHERE v.id = p_visit_id FOR UPDATE;
   v_poster := v_uid IS NOT DISTINCT FROM v_job.customer_id;
   IF NOT v_poster AND v_uid IS DISTINCT FROM v_row.helper_id THEN
-    RAISE EXCEPTION 'visit_not_found' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION 'visit_not_found' USING ERRCODE = 'PT404';
   END IF;
   -- Cancelling is always allowed to a party (a banned or blocked member may still call a visit off).
   IF v_row.status NOT IN ('requested', 'suggested', 'accepted') THEN

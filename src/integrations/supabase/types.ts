@@ -8736,6 +8736,32 @@ export type Database = {
           },
         ]
       }
+      job_visit_reminder_sends: {
+        Row: {
+          kind: string
+          sent_at: string
+          visit_id: string
+        }
+        Insert: {
+          kind: string
+          sent_at?: string
+          visit_id: string
+        }
+        Update: {
+          kind?: string
+          sent_at?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_visit_reminder_sends_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "job_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_visits: {
         Row: {
           cancelled_by: string | null
@@ -8882,6 +8908,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null
@@ -9011,6 +9038,7 @@ export type Database = {
           proof_after_urls?: string[] | null
           proof_before_urls?: string[] | null
           protection_fee?: number | null
+          quote_unhireable_cancelled_at?: string | null
           recurrence_days?: number[] | null
           recurrence_end_date?: string | null
           recurrence_interval?: string | null
@@ -9140,6 +9168,7 @@ export type Database = {
           proof_after_urls?: string[] | null
           proof_before_urls?: string[] | null
           protection_fee?: number | null
+          quote_unhireable_cancelled_at?: string | null
           recurrence_days?: number[] | null
           recurrence_end_date?: string | null
           recurrence_interval?: string | null
@@ -21597,6 +21626,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null
@@ -21758,6 +21788,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null
@@ -23641,6 +23672,18 @@ export type Database = {
       get_job_visits: {
         Args: { p_job_id: string }
         Returns: Json
+      }
+      job_visit_label: { Args: { p_at: string }; Returns: string }
+      job_visit_parse_local: { Args: { p_local: string }; Returns: string }
+      job_visit_parse_time: { Args: { p_local: string }; Returns: string }
+      job_visit_first_name: {
+        Args: { p_fallback: string; p_user: string }
+        Returns: string
+      }
+      job_visit_member_banned: { Args: { p_user: string }; Returns: boolean }
+      job_visit_pair_blocked: {
+        Args: { p_a: string; p_b: string }
+        Returns: boolean
       }
       job_visit_chat_open: {
         Args: { p_job_id: string }

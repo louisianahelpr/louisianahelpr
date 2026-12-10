@@ -312,6 +312,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   rentals_public_listing_visible: "hides",
   report_continue_day_missed: "alerts", // owner #4 (20261108214605): a seed job or seed/test party never alerts the admins
   report_stale_dispute_settlement_claim: "alerts",
+  request_job_visit: "hides", // job visits (20261209235000): a seed job takes no visit from a member seed_hidden_for hides it from (the apply gate's C6 rule)
   // Closes a TEST-mode dispute without Stripe: test accounts only.
   // Takes back the admin join notice when an account is marked a test account (owner 2026-10-27).
   retract_new_member_notice_for_test_account: "hides",

@@ -692,4 +692,17 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbk.meet.takeInApp": "Nunca acepte pagos fuera de la app.",
   "dho.gotItAsks": "Lo recibí le pregunta primero. Si algo está mal con el artículo, dígalo ahí y nadie recibe el pago.",
   "dbuy.act.review": "Dejar una reseña",
+  // DEC-383
+  "dfc.buyer.open": "¿No puede ir? Cancele esta recogida",
+  "dfc.buyer.title": "¿Cancelar su recogida gratis?",
+  "dfc.buyer.body": "Vuelve a estar disponible para los demás que lo pidieron. Sin falta, y no se cobró nada.",
+  "dfc.buyer.go": "Cancelar recogida",
+  "dfc.buyer.keep": "Mantener mi recogida",
+  "dfc.seller.open": "Cancelar esta recogida",
+  "dfc.seller.title": "¿Cancelar esta recogida gratis?",
+  "dfc.seller.body": "Le avisamos. Sin falta. Vuelva a publicarlo para que otra persona que lo pidió lo reciba, o quítelo si ya no lo tiene.",
+  "dfc.seller.backUp": "Volver a publicarlo",
+  "dfc.seller.gone": "Ya no lo tengo",
+  "dfc.seller.keep": "Mantener la recogida",
+  "dfc.done": "Recogida cancelada.",
 };

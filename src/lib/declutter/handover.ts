@@ -704,3 +704,15 @@ export async function fetchOpenProblemsForAdmin() {
   );
   return rows ?? [];
 }
+
+/**
+ * DEC-383 (fix queue 12-03, small call S3): either side calls off a booked free pickup before its time, with no strike
+ * and no pause (declutter_cancel_free_pickup, 20261210180000). The giver chooses whether the item goes back up
+ * (`backUp`, so the others who asked can be picked) or stays down ("It's gone").
+ */
+export async function cancelFreePickup(orderId: string, backUp = true): Promise<{ result: "cancelled"; side: "buyer" | "seller"; back_up: boolean }> {
+  return rpcData(
+    await supabase.rpc("declutter_cancel_free_pickup", { p_order_id: orderId, p_back_up: backUp }),
+    (e) => rpcErrorMessage("declutter_cancel_free_pickup", e),
+  ) as unknown as { result: "cancelled"; side: "buyer" | "seller"; back_up: boolean };
+}

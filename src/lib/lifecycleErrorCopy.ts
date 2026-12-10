@@ -931,6 +931,14 @@ export const RPC_ERROR_COPY = {
     problem_open: DC.problem_open,
     wrong_side: "Only the buyer can cancel this sale.",
   },
+  // DEC-383 (20261210180000): either side calls off a booked free pickup before its time.
+  declutter_cancel_free_pickup: {
+    free_pickup_time_came: DC.free_pickup_time_came,
+    item_not_found: DC.item_not_found,
+    no_show_waiting: DC.no_show_waiting,
+    not_authenticated: DC.not_authenticated,
+    order_not_paid: DC.order_not_paid,
+  },
   declutter_report_helpr_no_show: {
     account_restricted: DC.account_restricted,
     already_handed_over: DC.already_handed_over,

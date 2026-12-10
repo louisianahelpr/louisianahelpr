@@ -19321,6 +19321,10 @@ export type Database = {
       declutter_my_free_pause: { Args: never; Returns: string }
       declutter_open_to_guests: { Args: never; Returns: boolean }
       declutter_cancel_after_no_helpr: { Args: { p_order_id: string }; Returns: Json }
+      declutter_cancel_free_pickup: {
+        Args: { p_back_up?: boolean; p_order_id: string }
+        Returns: Json
+      }
       declutter_cancel_haul_away: {
         Args: { p_item_id: string; p_job_id?: string }
         Returns: string

@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |     if (stars === 0) { toast(t("dcr.tapFirst")); return; } |     if (stars === 0) return;
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |   const low = stars > 0 && stars <= 2; |   const low = false;
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n }); |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });
- * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |     \|\| ' Leave the buyer a review.'\n |     \|\| ''\n
+ * @mutate supabase/migrations/20261210130000_q4_34_review_asks_on_the_newest_handover.sql |     \|\| ' Leave the buyer a review.'\n |     \|\| ''\n
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |     v_review_asks := public.declutter_review_reminders(); |     v_review_asks := 0;
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block_off
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |         IF public.declutter_end_line_across_block(r.id) THEN |         IF false THEN
@@ -330,11 +330,14 @@ describe("Q4-34 strike notice", () => {
 });
 
 describe("Q4-34 part 2: the seller is asked for a review, and a block ends a waiting sale", () => {
-  const NEWMIG = "supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql";
+  // The trigger lives next to the newest definition of its function (read from there, not a pinned file name).
+  const NEWMIG = `supabase/migrations/${defs.get("declutter_end_waiting_sales_across_block")?.file ?? "missing"}`;
 
   it("DEC-496 FTU-0426: the seller's Handover done asks for a review (paid and free), and the money lines stay", () => {
     const now = body("declutter_complete_handover");
-    expect(defs.get("declutter_complete_handover")?.file ?? "").toContain("20261209150000");
+    expect(defs.get("declutter_complete_handover")?.file ?? "").toContain("20261210130000");
+    // Q4-54's review link on the buyer's notices survives the restatement.
+    expect(now).toContain("format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);");
     expect(now).toContain("It has a new home. Leave them a review.");
     expect(now).toContain("END || ' Leave the buyer a review.' , '/declutter?tab=selling', o.buyer_id);");
     // The money lines it restates are unchanged (the payout row is proved in q434ReviewAsksAndBlockSales.pglite.mjs).

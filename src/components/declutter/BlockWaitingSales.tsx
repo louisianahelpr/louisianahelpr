@@ -24,13 +24,18 @@ export function useBlockWaitingSales(open: boolean, otherId: string): BlockWaiti
     let cancelled = false;
     setRows([]);
     (async () => {
-      const { data, error } = await supabase.rpc("declutter_block_preview", { p_other: otherId });
-      if (error) {
-        // PGRST202 while the web ships before db-deploy; anything else is logged. Either way the sheet stays quiet.
-        if (error.code !== "PGRST202") console.error("[BlockWaitingSales] preview failed:", error);
-        return;
+      try {
+        const { data, error } = await supabase.rpc("declutter_block_preview", { p_other: otherId });
+        if (error) {
+          // PGRST202 while the web ships before db-deploy; anything else is logged. Either way the sheet stays quiet.
+          if (error.code !== "PGRST202") console.error("[BlockWaitingSales] preview failed:", error);
+          return;
+        }
+        if (!cancelled) setRows((data ?? []) as BlockWaitingSale[]);
+      } catch (e) {
+        // A thrown read (offline, client not ready) is logged and the sheet stays quiet, never an unhandled rejection.
+        console.error("[BlockWaitingSales] preview threw:", e);
       }
-      if (!cancelled) setRows((data ?? []) as BlockWaitingSale[]);
     })();
     return () => {
       cancelled = true;

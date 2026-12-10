@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql (fix queue 12-03, Q4-34).
+ * PGlite proof for 20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql and
+ * 20261210130000_q4_34_review_asks_on_the_newest_handover.sql (fix queue 12-03, Q4-34).
  *
  *   node src/test/pglite/q434ReviewAsksAndBlockSales.pglite.mjs                    # GREEN: applied 3x
  *   NEW_MIGRATION=skip node src/test/pglite/q434ReviewAsksAndBlockSales.pglite.mjs # RED: the bodies before it
@@ -142,6 +143,11 @@ if (!skip) {
     applied++;
   }
 }
+// Q4-54 (20261209213000) restated declutter_complete_handover after this migration from the older body, so the replay
+// runs it next, then 20261210130000 puts the two review asks back on top of it (that file is part of this proof).
+await db.exec(cut("20261209213000_q4_54_enjoy_notice_opens_the_review.sql", "declutter_complete_handover"));
+const NEWEST = read("20261210130000_q4_34_review_asks_on_the_newest_handover.sql");
+if (!skip) for (let i = 0; i < 3; i++) await db.exec(NEWEST);
 check("the migration applies three times", skip || applied === 3, `applied ${applied}`);
 await db.exec(`GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO authenticated;
   GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO authenticated;`);
@@ -180,6 +186,8 @@ await q(`SELECT public.declutter_complete_handover($1, 'code')`, [free]);
 const fd = (await notes(SELLER2, "Handover done"))[0]?.message ?? "";
 check("DEC-496: the giver's Handover done asks for a review too",
   fd === 'Thank you for giving away "Lamp". It has a new home. Leave them a review.', fd);
+const fb = (await notes(BUYER2, "Enjoy your item"))[0]?.link ?? "";
+check("DEC-496: Q4-54's review link on the buyer's Enjoy your item is kept", fb === `/declutter?tab=buying&order=${free}&review=1`, fb);
 await db.exec(`DELETE FROM public.notifications; DELETE FROM public.stub_notify_other;`);
 
 // ── DEC-496 part 2: the day-7 ask ──

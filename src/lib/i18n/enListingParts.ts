@@ -245,7 +245,7 @@ export const enListingParts = {
   "lp.m.tSoldDone": "Marked sold elsewhere. It's off sale and in your selling history.",
   "lp.m.tDeleted": "Taken down. {title} is under History in Selling if you want it back.",
   "lp.m.pBetween": "The price must be between $1 and $1,000.",
-  "lp.m.pRaise": "You can lower the price, or raise it back up to {price}, the price you listed it at. Listed too low by mistake? Take it down and post it again.",
+  "lp.m.pRaise": "This is more than the {price} you listed it at. If no one has made an offer yet, it becomes the new price.",
   "lp.m.pUnder": "{price} is under your lowest price, {floor}.",
   "lp.m.pFloor": "Your lowest price must be at least $1 and no more than your price.",
   "lp.m.tBackAt": "Back on sale at {price}.",

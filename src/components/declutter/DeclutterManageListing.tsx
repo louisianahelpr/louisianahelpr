@@ -398,16 +398,17 @@ function PriceEditor({
   const problem =
     priceCents == null || priceCents < 100 || priceCents > 100_000
       ? t("lp.m.pBetween")
-      : priceCents > item.price_cents
-        ? t("lp.m.pRaise", { price: formatPrice(item.price_cents) })
-        : floorC != null && floorC >= 100 && floorC > priceCents
+      : floorC != null && floorC >= 100 && floorC > priceCents
         ? t("lp.m.pUnder", { price: formatPrice(priceCents), floor: formatPrice(floorC) })
         : floorC == null || floorC < 100 || floorC > priceCents
         ? t("lp.m.pFloor")
         : null;
   // NIGHT-SELL-Sellinglist-6: a price typed under the lowest is said at once (not only on Save), with a one-tap fix,
   // so the seller isn't left to find the second box they never touched.
-  const underFloor = priceCents != null && priceCents >= 100 && priceCents <= item.price_cents && floorC != null && floorC >= 100 && floorC > priceCents;
+  const underFloor = priceCents != null && priceCents >= 100 && priceCents <= 100_000 && floorC != null && floorC >= 100 && floorC > priceCents;
+  // FTU-0854: a price above the listed one is sent; the server takes it as the new listed price while no buyer has
+  // acted on the listing (20261210230000), and refuses it with price_above_listed otherwise.
+  const raising = priceCents != null && priceCents > item.price_cents && priceCents <= 100_000;
   const save = useListingAction(
     async () => {
       await setListingPrice(item.id, priceCents!, floorC!);
@@ -442,6 +443,9 @@ function PriceEditor({
         </div>
         <p className="text-ds-13 text-muted-foreground">{t("lp.m.lowestNote")}</p>
       </div>
+      {raising && !problem && (
+        <p className="text-ds-13 text-muted-foreground" data-raise-note="">{t("lp.m.pRaise", { price: formatPrice(item.price_cents) })}</p>
+      )}
       {(touched || underFloor) && problem && (
         <p role="alert" className="text-ds-13 text-[hsl(var(--alert,4_71%_41%))]">{problem}</p>
       )}

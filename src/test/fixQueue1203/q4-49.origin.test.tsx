@@ -14,9 +14,10 @@
  * @mutate src/pages/posts/postedJobCard/PostedJobDetails.tsx |       {origin}\n |
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { join } from "node:path";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactElement } from "react";
@@ -31,6 +32,8 @@ const rpc = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { rpc: (...a: unknown[]) => rpc(...a), from: vi.fn(() => { throw new Error("no table reads in this test"); }) },
 }));
+const declutterOn = { on: true };
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter" && declutterOn.on, useFeatureStatus: () => ({ on: false, settled: true, lastAnswer: false, failed: false, tryAgain: () => {} }) }));
 vi.mock("@/hooks/useHelprTakesTips", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks/useHelprTakesTips")>()),
   useHelprTakesTips: () => null,
@@ -39,6 +42,7 @@ vi.mock("@/hooks/useHelprTakesTips", async (importOriginal) => ({
 import { DeclutterJobOrigin } from "@/components/declutter/DeclutterJobOrigin";
 import { PostedJobDetails } from "@/pages/posts/postedJobCard/PostedJobDetails";
 import { CompletedStep } from "@/pages/posts/postedJobCard/steps/CompletedStep";
+import { useDeclutterOrderIdForJob } from "@/lib/declutter/jobOrigin";
 
 const ROOT = join(__dirname, "../../..");
 const MIG = join(ROOT, "supabase/migrations");
@@ -76,7 +80,7 @@ function answer(byJob: Record<string, unknown>) {
   });
 }
 
-beforeEach(() => rpc.mockReset());
+beforeEach(() => { rpc.mockReset(); declutterOn.on = true; });
 
 describe("DEC-534 the server tells only the job's two sides where it came from", () => {
   it("DEC-534 declutter_job_origin answers the poster and hired Helpr only; the order id to the buyer, item ids to the poster", () => {
@@ -127,6 +131,11 @@ describe("DEC-534 the job page and posted card say which Declutter things the jo
     const hidden = wrap(<DeclutterJobOrigin jobId={SJOB} show={false} />);
     expect(hidden.container.innerHTML).toBe("");
     expect(rpc).not.toHaveBeenCalled();
+    hidden.unmount();
+    declutterOn.on = false;
+    const off = wrap(<DeclutterJobOrigin jobId={SJOB} />);
+    expect(off.container.innerHTML).toBe("");
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it("DEC-534 the posted card's details carry the line, even on a job with no description or photos", async () => {
@@ -144,9 +153,21 @@ describe("DEC-534 the job page and posted card say which Declutter things the jo
     const page = blankComments(readFileSync(join(ROOT, "src/pages/jobs/jobPage/JobPage.tsx"), "utf8"));
     expect(page).toContain("<DeclutterJobOrigin jobId={job.id} show={isPoster || isHired} />");
     const paid = blankComments(readFileSync(join(ROOT, "src/pages/post-job/PaymentSuccess.tsx"), "utf8"));
-    expect(paid).toContain("const declutterOrderId = useDeclutterJobOrigin(resolvedJobId).data?.orderId ?? null;");
+    expect(paid).toContain("const declutterOrderId = useDeclutterOrderIdForJob(resolvedJobId, isHeld);");
     expect(paid).toContain("navigate(declutterOrderId ? declutterOrderPath(declutterOrderId) : \"/declutter?tab=buying\")");
     expect(paid).toContain("{(!resolvedJobId || declutterOrderId) && (");
+  });
+
+  it("DEC-534 PaymentSuccess reads the buyer's order once the job reads paid; a Helpr-side answer has no order", async () => {
+    answer({ [SJOB]: { kind: "setup", order_id: ORDER, items: [] }, [HJOB]: { kind: "setup", order_id: null, items: [] } });
+    const waiting = renderHook(() => useDeclutterOrderIdForJob(SJOB, false));
+    expect(waiting.result.current).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
+    const paid = renderHook(() => useDeclutterOrderIdForJob(SJOB, true));
+    await waitFor(() => expect(paid.result.current).toBe(ORDER));
+    const helpr = renderHook(() => useDeclutterOrderIdForJob(HJOB, true));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("declutter_job_origin", { p_job_id: HJOB }));
+    expect(helpr.result.current).toBeNull();
   });
 
   it("DEC-534 the new words are in English and Spanish", () => {

@@ -4,9 +4,11 @@
  * goes to the buyer only and item ids to the poster only. Null for anyone else, a job with no link, or before the
  * function is deployed (PGRST202: the job page then shows no line, as before).
  */
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { useFeature } from "@/hooks/useFeature";
 
 export type DeclutterJobOrigin = {
   kind: "haul_away" | "setup";
@@ -38,12 +40,31 @@ export async function fetchDeclutterJobOrigin(jobId: string): Promise<DeclutterJ
 
 /** One query key for the job page, the posted card, Book again and PaymentSuccess, so the read is shared. */
 export function useDeclutterJobOrigin(jobId: string | null | undefined, enabled = true) {
+  // Declutter switched off: no line and no read (every link it draws opens /declutter).
+  const declutterOn = useFeature("declutter");
   return useQuery({
     queryKey: ["declutter", "job-origin", jobId ?? null],
     queryFn: () => fetchDeclutterJobOrigin(jobId!),
-    enabled: !!jobId && enabled,
+    enabled: !!jobId && enabled && declutterOn,
     staleTime: 5 * 60_000,
   });
+}
+
+/**
+ * PaymentSuccess (no QueryClient on that page, as PaymentWhatsNext's read): the buyer's Declutter order for a job
+ * that was just paid, or null. A failed read is no order: the page keeps its "See your posted jobs" way on.
+ */
+export function useDeclutterOrderIdForJob(jobId: string | null, enabled: boolean): string | null {
+  const [orderId, setOrderId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!jobId || !enabled) return;
+    let live = true;
+    fetchDeclutterJobOrigin(jobId)
+      .then((o) => { if (live) setOrderId(o?.orderId ?? null); })
+      .catch(() => { /* No order link drawn: the posted-jobs button still leads to the job, so no report. */ });
+    return () => { live = false; };
+  }, [jobId, enabled]);
+  return orderId;
 }
 
 /** Where the buyer's order opens (useLinkedOrder reads &order=). */

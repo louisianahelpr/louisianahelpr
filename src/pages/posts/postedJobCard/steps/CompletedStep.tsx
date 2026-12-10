@@ -9,7 +9,7 @@ import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { bookAgainLabel, bookAgainLink } from "@/lib/bookAgain";
 import { isSellForMeJob, SELL_FOR_ME_LISTINGS_PATH } from "@/lib/declutter/sellForMe";
-import { useDeclutterJobOrigin } from "@/lib/declutter/jobOrigin";
+import { HaulAwayProbe } from "@/components/declutter/DeclutterJobOrigin";
 import { YourReviewDialog } from "./YourReviewDialog";
 import { askForFixPath, DoneCardGuaranteeLine, useDoneCardGuarantee } from "./DoneCardGuarantee";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -105,7 +105,7 @@ export function CompletedStep({
   // and the chip names the next one. `reviewed` means every member is done.
   const crew = job.is_group_job === true;
   // DEC-534: a haul-away job is booked from its listings (/post-job?haulAway=), never copied as a plain moving job.
-  const haulAway = useDeclutterJobOrigin(job.id).data?.kind === "haul_away";
+  const [haulAway, setHaulAway] = useState(false);
   const nextCrewMember = crew ? meta?.crewToReview?.[0] : undefined;
   const reviewName = crew ? nextCrewMember?.name ?? "your crew" : helperName;
   // The Review button on a crew names the crew it belongs to, not only the next member (audit 2026-10-28 A2-C35:
@@ -275,6 +275,7 @@ export function CompletedStep({
       ]}
       dialogs={
         <>
+          <HaulAwayProbe jobId={job.id} onChange={setHaulAway} />
           <PhotoProofDialog
             open={photosOpen}
             onOpenChange={setPhotosOpen}

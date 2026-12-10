@@ -1,10 +1,15 @@
 #!/usr/bin/env node
 /**
  * PGlite proof for 20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql and
- * 20261210130000_q4_34_review_asks_on_the_newest_handover.sql (fix queue 12-03, Q4-34).
+ * 20261210130000_q4_34_review_asks_on_the_newest_handover.sql and
+ * 20261210200527_q4_34_block_preview_free_and_seller_review_links.sql (fix queue 12-03, Q4-34).
  *
  *   node src/test/pglite/q434ReviewAsksAndBlockSales.pglite.mjs                    # GREEN: applied 3x
  *   NEW_MIGRATION=skip node src/test/pglite/q434ReviewAsksAndBlockSales.pglite.mjs # RED: the bodies before it
+ *   REVIEW_MIGRATION=skip node src/test/pglite/q434ReviewAsksAndBlockSales.pglite.mjs # RED: without 20261210200527 only
+ *
+ * Q4-34 review (20261210200527): declutter_block_preview marks a free claim (is_free), so the sheet never tells a giver
+ *   the claimer still has to pay; the seller's and giver's "Handover done" links open the order's review sheet.
  *
  * DEC-496 part 2: the seller's "Handover done" notice asks for a review (paid and free); the deadline sweep sends one
  *   review ask 7 days after the handover to a side that hasn't reviewed, once, and never to a test member, a blocked
@@ -148,6 +153,11 @@ if (!skip) {
 await db.exec(cut("20261209213000_q4_54_enjoy_notice_opens_the_review.sql", "declutter_complete_handover"));
 const NEWEST = read("20261210130000_q4_34_review_asks_on_the_newest_handover.sql");
 if (!skip) for (let i = 0; i < 3; i++) await db.exec(NEWEST);
+// The Q4-34 review migration restates declutter_complete_handover and declutter_block_preview on top of both.
+const REVIEW = read("20261210200527_q4_34_block_preview_free_and_seller_review_links.sql");
+const skipReview = skip || process.env.REVIEW_MIGRATION === "skip";
+if (process.env.REVIEW_MIGRATION === "skip") console.log("REVIEW_MIGRATION=skip: running WITHOUT 20261210200527 (expect FAILs)");
+if (!skipReview) for (let i = 0; i < 3; i++) await db.exec(REVIEW);
 check("the migration applies three times", skip || applied === 3, `applied ${applied}`);
 await db.exec(`GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO authenticated;
   GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO authenticated;`);
@@ -178,6 +188,9 @@ await q(`SELECT public.declutter_complete_handover($1, 'code')`, [paid]);
 const hd = (await notes(SELLER, "Handover done"))[0]?.message ?? "";
 check("DEC-496: the seller's Handover done ends with the review ask",
   hd === 'The handover of "Oak desk" is done. We send your $5.00 once the sale is final, 24 hours after the handover, unless the buyer asks for a refund. Leave the buyer a review.', hd);
+const hdLink = (await notes(SELLER, "Handover done"))[0]?.link ?? "";
+check("DEC-496 review: the seller's Handover done opens this order's review sheet",
+  hdLink === `/declutter?tab=selling&order=${paid}&review=1`, hdLink);
 check("DEC-496: the payout row is unchanged ($5.00 pending)",
   (await one(`SELECT amount_cents, status FROM public.declutter_payouts WHERE order_id = $1`, [paid]))?.amount_cents === 500);
 const free = await order({ seller: SELLER2, buyer: BUYER2, title: "Lamp", status: "paid", free: true });
@@ -186,6 +199,9 @@ await q(`SELECT public.declutter_complete_handover($1, 'code')`, [free]);
 const fd = (await notes(SELLER2, "Handover done"))[0]?.message ?? "";
 check("DEC-496: the giver's Handover done asks for a review too",
   fd === 'Thank you for giving away "Lamp". It has a new home. Leave them a review.', fd);
+const fdLink = (await notes(SELLER2, "Handover done"))[0]?.link ?? "";
+check("DEC-496 review: the giver's Handover done opens this order's review sheet",
+  fdLink === `/declutter?tab=selling&order=${free}&review=1`, fdLink);
 const fb = (await notes(BUYER2, "Enjoy your item"))[0]?.link ?? "";
 check("DEC-496: Q4-54's review link on the buyer's Enjoy your item is kept", fb === `/declutter?tab=buying&order=${free}&review=1`, fb);
 await db.exec(`DELETE FROM public.notifications; DELETE FROM public.stub_notify_other;`);
@@ -247,9 +263,24 @@ const asUser = async (uid, fn) => {
   await db.exec(`SET ROLE authenticated; SELECT set_config('request.jwt.claim.sub', '${uid ?? ""}', false);`);
   try { return await fn(); } finally { await db.exec(`RESET ROLE; SELECT set_config('request.jwt.claim.sub', '', false);`); }
 };
-const prevSeller = await asUser(SELLER, () => q(`SELECT title, my_side FROM public.declutter_block_preview($1)`, [BUYER])).catch((e) => e.message);
-check("DEC-501: the preview tells the seller their waiting sale (not the trade)",
-  Array.isArray(prevSeller) && prevSeller.length === 1 && prevSeller[0].title === "Desk lamp" && prevSeller[0].my_side === "seller", JSON.stringify(prevSeller));
+const prevSeller = await asUser(SELLER, () => q(`SELECT title, my_side, is_free FROM public.declutter_block_preview($1)`, [BUYER])).catch((e) => e.message);
+check("DEC-501: the preview tells the seller their waiting sale (not the trade), marked not free",
+  Array.isArray(prevSeller) && prevSeller.length === 1 && prevSeller[0].title === "Desk lamp" && prevSeller[0].my_side === "seller"
+  && prevSeller[0].is_free === false, JSON.stringify(prevSeller));
+// DEC-501 review: a free claim (price 0) waiting for pickup is marked is_free, for the giver and the claimer.
+const freeClaim = await waiting({ seller: SELLER2, buyer: BUYER2, title: "Free lamp", cents: 0 });
+const prevGiver = await asUser(SELLER2, () => q(`SELECT title, my_side, is_free FROM public.declutter_block_preview($1)`, [BUYER2])).catch((e) => e.message);
+check("DEC-501 review: the preview marks a free claim is_free for the giver",
+  Array.isArray(prevGiver) && prevGiver.length === 1 && prevGiver[0].title === "Free lamp" && prevGiver[0].my_side === "seller"
+  && prevGiver[0].is_free === true, JSON.stringify(prevGiver));
+const prevClaimer = await asUser(BUYER2, () => q(`SELECT my_side, is_free FROM public.declutter_block_preview($1)`, [SELLER2])).catch((e) => e.message);
+check("DEC-501 review: ...and for the claimer",
+  Array.isArray(prevClaimer) && prevClaimer.length === 1 && prevClaimer[0].my_side === "buyer" && prevClaimer[0].is_free === true, JSON.stringify(prevClaimer));
+const prevAcl = await one(`SELECT has_function_privilege('anon', 'public.declutter_block_preview(uuid)', 'EXECUTE') AS anon_x,
+  has_function_privilege('authenticated', 'public.declutter_block_preview(uuid)', 'EXECUTE') AS auth_x`).catch((e) => ({ error: e.message }));
+check("DEC-501 review: the re-created preview keeps its grants (authenticated yes, anon no)",
+  prevAcl?.anon_x === false && prevAcl?.auth_x === true, JSON.stringify(prevAcl));
+await q(`UPDATE public.declutter_cart_items SET status = 'removed' WHERE id = $1`, [freeClaim.line]);
 const prevBuyer = await asUser(BUYER, () => q(`SELECT title, my_side FROM public.declutter_block_preview($1)`, [SELLER])).catch((e) => e.message);
 check("DEC-501: the preview tells the buyer the same sale as theirs",
   Array.isArray(prevBuyer) && prevBuyer.length === 1 && prevBuyer[0].my_side === "buyer", JSON.stringify(prevBuyer));

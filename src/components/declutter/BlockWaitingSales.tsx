@@ -14,7 +14,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclReview";
 
-export type BlockWaitingSale = { title: string; my_side: string };
+// DEC-501 review: is_free marks a free claim (price 0), which waits to be picked up, not paid for.
+export type BlockWaitingSale = { title: string; my_side: string; is_free?: boolean };
 
 export function useBlockWaitingSales(open: boolean, otherId: string): BlockWaitingSale[] {
   const [rows, setRows] = useState<BlockWaitingSale[]>([]);
@@ -54,7 +55,7 @@ export function BlockSellerWaitingNotice({ rows, otherName }: { rows: BlockWaiti
     <div role="alert" data-block-cost-notice="" data-block-waiting-notice="" className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/40">
       {mine.map((r, i) => (
         <p key={i} data-block-waiting-sale="seller" className="not-italic font-sans font-semibold text-ds-15 leading-snug text-foreground">
-          {t("dcr.block.sellerWaiting", { title: r.title, name: otherName })}
+          {t(r.is_free ? "dcr.block.sellerWaitingFree" : "dcr.block.sellerWaiting", { title: r.title, name: otherName })}
         </p>
       ))}
     </div>

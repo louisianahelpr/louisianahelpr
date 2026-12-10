@@ -19617,7 +19617,7 @@ export type Database = {
       }
       declutter_block_preview: {
         Args: { p_other: string }
-        Returns: { my_side: string; title: string }[]
+        Returns: { is_free: boolean; my_side: string; title: string }[]
       }
       declutter_end_line_across_block: { Args: { p_line_id: string }; Returns: boolean }
       declutter_review_reminders: { Args: never; Returns: number }

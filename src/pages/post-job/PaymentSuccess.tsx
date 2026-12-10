@@ -46,7 +46,7 @@ import { optionalLazy } from "@/lib/optionalLazy";
 import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enPostJob";
-import { declutterOrderPath, useDeclutterJobOrigin } from "@/lib/declutter/jobOrigin";
+import { declutterOrderPath, useDeclutterOrderIdForJob } from "@/lib/declutter/jobOrigin";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
@@ -165,11 +165,11 @@ const PaymentSuccess = () => {
   // Board 56: "live" only while Helprs can find it (paymentReturnCopy.ts).
   const live = jobStatus === "open" && !alreadyReleased && !directOffer;
   const applicants = usePostedJobApplicants(resolvedJobId, isHeld && lifecycleStep === 0); // FTU-0282
+  const declutterOrderId = useDeclutterOrderIdForJob(resolvedJobId, isHeld); // DEC-534: back to the purchase
 
   usePageTitle(paymentPageTitle(confirmState, live));
   // Q1942: a Declutter "Add a Helpr" job whose order link failed at posting is linked again, and told here if not.
   useTellPendingSetupLink(resolvedJobId);
-  const declutterOrderId = useDeclutterJobOrigin(resolvedJobId).data?.orderId ?? null; // DEC-534: back to the purchase
 
   /**
    * Share the just-posted job so a neighbour can see it and apply.

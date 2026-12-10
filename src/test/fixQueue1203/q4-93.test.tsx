@@ -15,6 +15,8 @@
  * @mutate src/components/declutter/declutterZipOrigin.ts |   if (!place) return o; |   return o;
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |     setQuery("");\n  }, | \n  },
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |     if (!place) return void toast.error(t("decl.zipNotFound")); |     if (!place) return;
+ * @mutate src/components/declutter/declutterZipOrigin.ts |   if (resolved.status === "lookup-failed") throw new ZipLookupFailedError(zip); |   if (resolved.status === "lookup-failed") return null;
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |     toast.error(t("decl.zipLookupFailed")); |     toast.error(t("decl.zipNotFound"));
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -31,7 +33,7 @@ const state = {
   feature: true,
   desktop: false,
   origin: { status: "none", zipOnFile: false } as Origin,
-  zipPlace: null as { lat: number; lng: number; source: "zip"; approximate: boolean } | null,
+  zipLookup: { status: "unknown-zip", zip: "" } as import("@/lib/parishLookup").ParishResolution,
 };
 const toastError = vi.fn();
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (m: string) => toastError(m), success: vi.fn() }) }));
@@ -55,7 +57,7 @@ vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof impor
 vi.mock("@/components/declutter/useDeclutterOrigin", () => ({
   useDeclutterOrigin: () => ({ origin: state.origin, askDevice: () => undefined, asked: false, asking: false, canAskAgain: false, deviceNote: null, zip: null, fromSavedSearch: false }),
 }));
-vi.mock("@/hooks/useUserLocation", async (orig) => ({ ...(await orig<typeof import("@/hooks/useUserLocation")>()), deriveFallbackLocation: async () => state.zipPlace }));
+vi.mock("@/lib/parishLookup", async (orig) => ({ ...(await orig<typeof import("@/lib/parishLookup")>()), resolveParishByZip: async () => state.zipLookup }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => state.desktop }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => state.feature, useFeatureStatus: () => ({ on: state.feature, settled: true }) }));
 vi.mock("@/components/sections/SectionScreen", () => ({ SectionScreen: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
@@ -100,7 +102,7 @@ const card = (id: string) => document.querySelector(`[data-card="${id}"]`) as HT
 
 afterEach(() => {
   cleanup();
-  Object.assign(state, { live: [], liveWait: null, preview: null, ways: null, feature: true, desktop: false, origin: { status: "none", zipOnFile: false }, zipPlace: null });
+  Object.assign(state, { live: [], liveWait: null, preview: null, ways: null, feature: true, desktop: false, origin: { status: "none", zipOnFile: false }, zipLookup: { status: "unknown-zip", zip: "" } });
   toastError.mockClear();
 });
 
@@ -210,7 +212,7 @@ describe("Q4-93", () => {
 
   it("FTU-0717: Show items near 70560 measures from that ZIP, nearest first, and clears the search; an unknown ZIP says so", async () => {
     state.live = [item("a", { title: "Oak chair" })];
-    state.zipPlace = { lat: 30.0, lng: -91.8, source: "zip", approximate: true };
+    state.zipLookup = { status: "resolved", parish: "Iberia" };
     show("/declutter?q=70560");
     expect(await screen.findByText("Looking for items near 70560?")).toBeInTheDocument();
     expect(screen.getByText("Search looks at the words in a listing. Use this ZIP code to see items near it.")).toBeInTheDocument();
@@ -219,11 +221,21 @@ describe("Q4-93", () => {
     expect(screen.getByText("Miles from 70560")).toBeInTheDocument();
     expect(document.querySelector('[data-miles-origin="zip"]')).not.toBeNull();
     cleanup();
-    state.zipPlace = null;
+    state.zipLookup = { status: "unknown-zip", zip: "99999" };
     show("/declutter?q=99999");
     fireEvent.click(await screen.findByTestId("declutter-zip-near"));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("We couldn't find that ZIP code. Try another one."));
     expect(screen.getByText("Looking for items near 99999?")).toBeInTheDocument();
+  });
+
+  it("FTU-0717 review: when the ZIP lookup itself fails, the guest is told to try again, not that the ZIP is wrong", async () => {
+    state.live = [item("a", { title: "Oak chair" })];
+    state.zipLookup = { status: "lookup-failed", zip: "70560" };
+    show("/declutter?q=70560");
+    fireEvent.click(await screen.findByTestId("declutter-zip-near"));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("We couldn't look up that ZIP code just now. Try again in a minute."));
+    expect(toastError).not.toHaveBeenCalledWith("We couldn't find that ZIP code. Try another one.");
+    expect(screen.getByText("Looking for items near 70560?")).toBeInTheDocument();
   });
 
   it("FTU-1771: a claimed or held item wears On hold and sorts after the ones still available, on Browse and on Free", () => {

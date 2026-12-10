@@ -298,7 +298,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     setQuery("");
   }, (err: unknown) => {
     console.warn("[declutter] ZIP lookup failed", err);
-    toast.error(t("decl.zipNotFound"));
+    toast.error(t("decl.zipLookupFailed"));
   });
   // A search or a filter that found nothing is never "Opens soon" (lead walkthrough 2026-10-28, shot 04): it says
   // nothing matched, with a way to clear it and the Wanted link.

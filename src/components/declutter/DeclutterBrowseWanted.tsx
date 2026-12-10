@@ -6,6 +6,9 @@
  * empty search was a dead end. Declutter_wanted is on for everyone (feature_switches audience 'everyone', read on prod
  * 12-10), and a guest only sees Browse while Declutter is open to everyone. A guest's link goes to sign-up, which comes
  * back to the open Wanted form with the search words (wantedAskHref, or ?tab=wanted&post=1 with no words).
+ * The guest branch ASSUMES Wanted is on for everyone: it does not read the switch, because the app has no read of a
+ * switch's audience for a signed-out viewer. If declutter_wanted is ever narrowed or turned off, gate `guest` here
+ * too, or a guest is sent through sign-up to a tab they cannot see.
  */
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";

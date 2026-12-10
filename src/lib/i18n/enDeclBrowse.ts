@@ -157,6 +157,7 @@ export const enDeclBrowse = {
   "decl.zipNear": "Show items near {zip}",
   "decl.zipNotFound": "We couldn't find that ZIP code. Try another one.",
   "decl.sortNow": "Sort: {sort}",
+  "decl.zipLookupFailed": "We couldn't look up that ZIP code just now. Try again in a minute.",
 } as const;
 
 addEnglish(enDeclBrowse);

@@ -7,7 +7,8 @@
  * The typed ZIP holds until the member asks the device again ("Use my location"), which clears it.
  * Guard: src/test/fixQueue1203/q4-93.test.tsx.
  */
-import { deriveFallbackLocation } from "@/hooks/useUserLocation";
+import { resolveParishByZip } from "@/lib/parishLookup";
+import { getParishCentroid } from "@/lib/parishCentroids";
 import type { DeclutterOrigin } from "./useDeclutterOrigin";
 
 export interface TypedZipPlace {
@@ -16,10 +17,25 @@ export interface TypedZipPlace {
   zip: string;
 }
 
-/** The ZIP's area, or null when the lookup cannot place it (out of state, unknown, or the read failed). */
+/** Thrown by placeForZip when the lookup itself failed (network or RPC), so the ZIP may be fine. */
+export class ZipLookupFailedError extends Error {
+  constructor(zip: string) {
+    super(`ZIP lookup failed for ${zip}`);
+    this.name = "ZipLookupFailedError";
+  }
+}
+
+/**
+ * The ZIP's area (its parish's centre, the same answer deriveFallbackLocation gives a profile ZIP), or null when
+ * Louisiana has no such ZIP. A failed lookup throws ZipLookupFailedError instead of returning null, so Browse can say
+ * "try again" rather than telling the person their ZIP is wrong (FTU-0717 review).
+ */
 export async function placeForZip(zip: string): Promise<TypedZipPlace | null> {
-  const fb = await deriveFallbackLocation({ zip_code: zip });
-  return fb && fb.source === "zip" ? { lat: fb.lat, lng: fb.lng, zip } : null;
+  const resolved = await resolveParishByZip(zip);
+  if (resolved.status === "lookup-failed") throw new ZipLookupFailedError(zip);
+  if (resolved.status !== "resolved") return null;
+  const c = getParishCentroid(resolved.parish);
+  return c ? { lat: c.lat, lng: c.lng, zip } : null;
 }
 
 /** Browse's origin with a typed ZIP on top: miles from the ZIP's area, and "Use my location" clears it. */

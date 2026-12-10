@@ -14,6 +14,8 @@
 --    Each row carries ONLY what a stranger already saw on the listing: item id, title, the LISTED price (never what the
 --    buyer paid), the sold date and the cover photo's path. Never the buyer, the order, an address or an amount paid.
 --    Not links: a sold listing's page stays closed to buyers.
+-- A sold-elsewhere item the automatic check flagged (declutter_item_private.ai_flag_reason) is left out unless an admin
+-- approved it after that check, so held content never reaches the profile (security review 12-10).
 -- Proof: src/test/pglite/declutterSoldItemsOnProfile.pglite.mjs (RED with NEW_MIGRATION=skip, GREEN applied 3x).
 -- MONEY: none (reads only). AUTHZ: one new client read (definer-exec-allowlist.json), public-safe columns only.
 -- REPLAY-SAFE: CREATE OR REPLACE; grants restated.
@@ -68,7 +70,9 @@ BEGIN
        + (SELECT count(*)::integer
             FROM public.declutter_items i
            WHERE i.seller_id = p_seller_id AND i.status = 'sold_elsewhere' AND i.current_price_cents > 0
-             AND i.is_seed IS NOT TRUE);
+             AND i.is_seed IS NOT TRUE
+             AND NOT EXISTS (SELECT 1 FROM public.declutter_item_private pv WHERE pv.item_id = i.id AND pv.ai_flag_reason IS NOT NULL
+                  AND (i.admin_approved_at IS NULL OR pv.ai_checked_at IS NULL OR i.admin_approved_at < pv.ai_checked_at)));
 END;
 $fn$;
 
@@ -135,6 +139,8 @@ BEGIN
           FROM public.declutter_items i
            WHERE i.seller_id = p_seller_id AND i.status = 'sold_elsewhere' AND i.current_price_cents > 0
              AND i.is_seed IS NOT TRUE
+             AND NOT EXISTS (SELECT 1 FROM public.declutter_item_private pv WHERE pv.item_id = i.id AND pv.ai_flag_reason IS NOT NULL
+                  AND (i.admin_approved_at IS NULL OR pv.ai_checked_at IS NULL OR i.admin_approved_at < pv.ai_checked_at))
       ) s
      ORDER BY s.sold_at DESC NULLS LAST, s.item_id
      LIMIT LEAST(GREATEST(COALESCE(p_limit, 12), 1), 200);

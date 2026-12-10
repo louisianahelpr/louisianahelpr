@@ -63,7 +63,9 @@ CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, ban_status text, auto_su
 CREATE TABLE public.user_blocks (id uuid DEFAULT gen_random_uuid() PRIMARY KEY, blocker_id uuid NOT NULL, blocked_id uuid NOT NULL);
 CREATE TABLE public.declutter_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), seller_id uuid, title text,
   price_cents int DEFAULT 500, current_price_cents int DEFAULT 500, status text DEFAULT 'live', area_label text DEFAULT 'Lafayette',
-  is_seed boolean DEFAULT false, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
+  is_seed boolean DEFAULT false, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(),
+  admin_approved_at timestamptz);
+CREATE TABLE public.declutter_item_private (item_id uuid PRIMARY KEY, ai_flag_reason text, ai_checked_at timestamptz);
 CREATE TABLE public.declutter_item_photos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), item_id uuid, storage_path text, position int);
 CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), seller_id uuid, buyer_id uuid, status text,
   handed_over_at timestamptz, closed_at timestamptz, created_at timestamptz DEFAULT now(), is_seed boolean DEFAULT false,
@@ -135,25 +137,33 @@ const rf = (await db.query(`INSERT INTO public.declutter_refunds (refund_cents) 
 await db.query(`INSERT INTO public.declutter_refund_requests (order_id, status, refund_id) VALUES ($1, 'agreed', $2)`, [refunded, rf]);
 await item({ title: "Still live", status: "live" });
 await item({ seller: BANNED, title: "Banned seller's", status: "sold_elsewhere" });
+// Security review 12-10: held by the automatic check and never cleared = stays out; cleared by an admin after = counts.
+const flagged = await item({ title: "Flagged chair", status: "sold_elsewhere", daysAgo: 1 });
+await db.query(`INSERT INTO public.declutter_item_private (item_id, ai_flag_reason, ai_checked_at) VALUES ($1, 'Weapon', now() - interval '1 day')`, [flagged]);
+const cleared = await item({ title: "Cleared rug", status: "sold_elsewhere", daysAgo: 20 });
+await db.query(`INSERT INTO public.declutter_item_private (item_id, ai_flag_reason, ai_checked_at) VALUES ($1, 'Unsure', now() - interval '30 days')`, [cleared]);
+await db.query(`UPDATE public.declutter_items SET admin_approved_at = now() - interval '25 days' WHERE id = $1`, [cleared]);
 
 let r = await as(VIEWER, `SELECT * FROM public.declutter_seller_sold_items('${SELLER}')`);
 const rows = r.rows ?? [];
 check("the list answers a signed-in member", !r.error, r.error);
-check("both kinds show: a Declutter sale and the sold-elsewhere items", rows.length === 3
+check("both kinds show: a Declutter sale and the sold-elsewhere items", rows.length === 4
   && rows.some((x) => x.item_id === desk) && rows.some((x) => x.item_id === lamp) && rows.some((x) => x.item_id === boots),
   rows.map((x) => x.title).join(", "));
-check("newest first", rows.map((x) => x.title).join("|") === "Brass lamp|Oak desk|Rain boots", rows.map((x) => x.title).join("|"));
+check("newest first", rows.map((x) => x.title).join("|") === "Brass lamp|Oak desk|Rain boots|Cleared rug", rows.map((x) => x.title).join("|"));
 const cols = r.rows?.[0] ? Object.keys(r.rows[0]).sort().join(",") : "";
 check("only public-safe columns (no buyer, order, address or amount paid)", cols === "cover_path,item_id,price_cents,sold_at,title", cols);
 const deskRow = rows.find((x) => x.item_id === desk);
 check("a Declutter sale shows the listed price, not what was paid", deskRow?.price_cents === 2000, String(deskRow?.price_cents));
 check("the cover is the first photo by position", deskRow?.cover_path?.endsWith("/cover.jpg") === true, deskRow?.cover_path);
 check("an item with no photo still shows (cover null)", rows.find((x) => x.item_id === boots)?.cover_path === null);
+check("a listing the automatic check held (never cleared) stays out; one an admin cleared after shows",
+  !rows.some((x) => x.item_id === flagged) && rows.some((x) => x.item_id === cleared));
 check("free, test, refunded, test-buyer, twin and live items stay out",
   !rows.some((x) => [free, seedElsewhere].includes(x.item_id) || ["Tester sale", "Twin sale", "Seed order", "Not handed over", "Refunded", "Still live"].includes(x.title)));
 
 r = await as(VIEWER, `SELECT public.declutter_seller_sold_count('${SELLER}') AS n`);
-check("the count includes sold-elsewhere items and equals the list", r.rows?.[0]?.n === 3, `count ${r.rows?.[0]?.n ?? r.error}`);
+check("the count includes sold-elsewhere items and equals the list", r.rows?.[0]?.n === 4, `count ${r.rows?.[0]?.n ?? r.error}`);
 
 r = await as(VIEWER, `SELECT * FROM public.declutter_seller_sold_items('${SELLER}', 2)`);
 check("the limit caps the rows", r.rows?.length === 2, String(r.rows?.length ?? r.error));
@@ -173,7 +183,7 @@ await db.query(`DELETE FROM public.declutter_items WHERE id = $1`, [gone]);
 r = await as(VIEWER, `SELECT (SELECT json_agg(t) FROM public.declutter_seller_sold_items('${SELLER}') t) AS l, public.declutter_seller_sold_count('${SELLER}') AS n`);
 const l2 = r.rows?.[0]?.l ?? [];
 check("a sale whose listing was deleted still shows, with an id and its title, and the count still matches",
-  l2.length === 4 && r.rows?.[0]?.n === 4 && l2.some((x) => x.title === "Deleted later" && x.item_id), JSON.stringify(r.rows ?? r.error));
+  l2.length === 5 && r.rows?.[0]?.n === 5 && l2.some((x) => x.title === "Deleted later" && x.item_id), JSON.stringify(r.rows ?? r.error));
 
 console.log(failures ? `\n${failures} FAIL` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

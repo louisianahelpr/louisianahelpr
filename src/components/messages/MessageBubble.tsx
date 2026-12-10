@@ -326,7 +326,7 @@ export function MessageBubble({
               past the narrow reveal column rather than getting clipped —
               matches the meta row's " · Edited" below rather than inventing
               a second, cryptic indicator just for this narrower spot. */}
-          {m.edited_at && " · Edited"}
+          {m.edited_at && ` · ${t("msg.edited")}`}
         </span>
       )}
       {/* Meta row — timestamp / read-receipt plus the report (inbound) or
@@ -372,7 +372,7 @@ export function MessageBubble({
             {!hideTime ? (
               <span>
                 {new Date(m.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true })}
-                {m.edited_at && " · Edited"}
+                {m.edited_at && ` · ${t("msg.edited")}`}
               </span>
             ) : m.edited_at ? (
               <span>{t("msg.edited")}</span>

@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { hapticLight } from "@/lib/haptics";
 import { unarchiveConversation } from "@/lib/archivedConversations";
 import type { Conversation } from "./types";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 
 /**
  * Recently Deleted's "un-hide" control. Swiping isn't available in that view
@@ -27,13 +29,13 @@ export function RestoreConversationButton({ convo: c, userId }: { convo: Convers
         // THIS list — a toast closes that gap without adding a confirm step Restore doesn't
         // need (it's the non-destructive direction).
         hapticLight();
-        toast(`Restored conversation with ${c.otherUserName ?? "this person"}`);
+        toast(t("msg.restoredWith", { name: c.otherUserName ?? t("msg.thisPerson") }));
       }}
-      aria-label={`Restore conversation with ${c.otherUserName ?? "this person"}`}
+      aria-label={t("msg.restoreWith", { name: c.otherUserName ?? t("msg.thisPerson") })}
       className="gap-1 px-3 text-ds-13 text-[hsl(var(--bark))] [&_svg]:size-3"
     >
       <RotateCcw className="w-3 h-3" />
-      Restore
+      {t("msg.restore")}
     </Button>
   );
 }

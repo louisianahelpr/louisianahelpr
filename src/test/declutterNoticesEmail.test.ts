@@ -13,7 +13,7 @@
  *   - M3: the free-ask sweep closes an ask with no time;
  *   - M4: the "Card saved" notice and the payment page's consent line say the same thing.
  *
- * @mutate supabase/migrations/20261209200000_notice_switches_match_what_they_send.sql |   WHEN ((NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_refunds', 'declutter_questions') |   WHEN ((NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_questions')
+ * @mutate supabase/migrations/20261210150000_notice_switches_match_what_they_send.sql |   WHEN ((NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_refunds', 'declutter_questions') |   WHEN ((NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_questions')
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Someone''s buying your item',\n      -- CHANGED 20261112023602 |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Sold: waiting for the buyer to pay',\n      -- CHANGED 20261112023602
  * @mutate supabase/migrations/20261108202546_declutter_notices_email_and_honest_sold.sql |             OR (q.pickup_at IS NULL AND q.created_at <= p_now - interval '48 hours')) |             OR false)
  * @mutate supabase/functions/declutter-checkout/index.ts |   "We'll save this card so your next Declutter buy is quicker. It's only charged when you tap Pay | "We'll save this card. It's only charged when you tap Pay
@@ -88,7 +88,7 @@ describe("H1: Declutter action notices are emailed", () => {
   it("the Notifications screen has a real Email switch for each emailed kind (and a dash for the rest)", () => {
     const rows = new Map<string, (typeof declutterRows)[number]>(declutterRows.map((r) => [r.key, r]));
     for (const k of EMAILED) expect(rows.get(k)?.noEmailSwitch, k).toBeUndefined();
-    // DEC-470 (20261209200000): held, needs-a-change and came-down listing notices are emailed, so Listings has a
+    // DEC-470 (20261210150000): held, needs-a-change and came-down listing notices are emailed, so Listings has a
     // real switch too (src/test/pglite/noticeSwitchesMatch.pglite.mjs).
     expect(when).toMatch(/OR \(NEW\.type = 'declutter_listings'/);
     expect(rows.get("declutter_listings")?.noEmailSwitch).toBeUndefined();

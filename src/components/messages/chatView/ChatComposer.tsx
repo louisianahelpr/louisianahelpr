@@ -99,7 +99,7 @@ function UnsentDraft({ draft }: { draft: string }) {
         className="font-sans text-ds-11 uppercase tracking-wide mb-1"
         style={{ color: "hsl(var(--olivewood) / 0.7)" }}
       >
-        Not sent
+        {t("msg.notSent")}
       </p>
       <p
         className="font-sans text-ds-13 leading-relaxed whitespace-pre-wrap break-words select-text"
@@ -314,7 +314,7 @@ export function ChatComposer({
         >
           <Lock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood))" }} aria-hidden="true" />
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-            Your application's in. The person who posted it will reach out here if they're interested — you'll be able to reply as soon as they do.
+            {t("msg.appliedWait")}
           </p>
         </div>
       </div>

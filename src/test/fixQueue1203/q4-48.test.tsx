@@ -15,6 +15,8 @@
  *          a grey pill with a lock.
  * V-360    the phone box asks for "Your mobile number" in a lighter grey; the sample number sits under it.
  * V-364    every switch row's description runs full width under the title and switches on a phone.
+ * FTU-0473 (part) the Messages list, swipe, restore, edited mark, composer notes, application card and attach menu
+ *          read their words from enMessages / esMessages instead of English literals.
  *
  * @mutate src/components/declutter/useMarkTalkRead.ts |       await qc.invalidateQueries({ queryKey: kind === "order" ? MY_ORDER_TALKS_KEY : ["declutter", "handover-talks"] }); |       void qc;
  * @mutate src/components/messages/ConversationListBody.tsx |           <OrderTalkFromLink /> |           {null}
@@ -27,6 +29,8 @@
  * @mutate supabase/functions/_shared/notificationTypes.ts |   info:              { prefCol: 'email_system_alerts',    category: 'system' }, |   info:              { prefCol: 'email_work_status',      category: 'work_status' },
  * @mutate src/components/notificationPreferences/JobRemindersGroup.tsx |             {t("np.jr.colHead")} |             {null}
  * @mutate src/components/notificationPreferences/SmsAlertsCard.tsx |                 placeholder={t("np.sms.phonePlaceholder")} |                 placeholder="(225) 555-0123"
+ * @mutate src/components/messages/ConversationListBody.tsx | {t("msg.showAllN", { n: items.length })} | Show all {items.length} conversations
+ * @mutate src/components/richMessageInput/AttachSourceSheet.tsx | label: t("msg.att.library"), | label: "Photo library",
  * @mutate src/components/notificationPreferences/rowLayout.ts | export const NOTIF_ROW_DESC = "col-span-2 md:col-span-1 md:col-start-1 min-[360px]:pl-[38px]"; | export const NOTIF_ROW_DESC = "";
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -37,6 +41,8 @@ import { readFileSync } from "node:fs";
 import { readdirSync } from "@/test/helpers/trackedFiles";
 import type { ReactNode } from "react";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+import { enMessages } from "@/lib/i18n/enMessages";
+import { esMessages } from "@/lib/i18n/esMessages";
 
 /* ---- shared mocks ---- */
 const rig = vi.hoisted(() => ({
@@ -113,7 +119,7 @@ import { useMarkTalkRead } from "@/components/declutter/useMarkTalkRead";
 import { MY_ORDER_TALKS_KEY, type OrderTalkListRow } from "@/lib/declutter/orderTalk";
 import { ConversationList } from "@/components/messages/ConversationList";
 import type { OrderTalkInbox } from "@/components/messages/DeclutterOrderTalkInbox";
-import { useNotificationFeed, __resetNotificationFeedLoad, LIST_REUSE_MS, bellSkips } from "@/components/notificationPanel/notificationFeed";
+import { useNotificationFeed, __resetNotificationFeedLoad, LIST_REUSE_MS, BELL_SKIPS_TYPE } from "@/components/notificationPanel/notificationFeed";
 import { getNotificationSnapshot, bellUnreadCount, __resetNotificationStore } from "@/components/notificationPanel/notificationStore";
 import { declutterRows, rows, defaultPrefs } from "@/components/notificationPreferences/constants";
 import { CategoryRow } from "@/components/notificationPreferences/CategoryRow";
@@ -275,7 +281,7 @@ describe("DEC-459 / FTU-0495: the bell count follows the server", () => {
 
   it("FTU-0495: a chat-message notice never reaches the bell's count (Messages counts it)", async () => {
     const hook = await mount();
-    expect(bellSkips({ type: "message", title: "New message" })).toBe(true);
+    expect(BELL_SKIPS_TYPE).toBe("message");
     act(() => rig.handlers.get("notifications:insert")!({ new: { ...unread, id: "m1", type: "message", title: "New message" } }));
     expect(bellUnreadCount(getNotificationSnapshot())).toBe(1);
     expect(src("src/components/notificationPanel/notificationFeed.ts").match(/\.or\(BELL_ROWS_FILTER\)/g)?.length).toBe(2);
@@ -371,5 +377,43 @@ describe("V-359 / V-360 / V-364: Notification settings layout", () => {
     for (const f of ["JobRemindersGroup", "QuoteRemindersRow", "MessagePreviewRow", "CategoryRow"]) {
       expect(src(`src/components/notificationPreferences/${f}.tsx`), f).toMatch(/\$\{NOTIF_ROW_DESC\}/);
     }
+  });
+});
+
+describe("FTU-0473: Messages words reach Spanish members", () => {
+  const MOVED: Record<string, string[]> = {
+    "src/components/messages/ConversationListBody.tsx": ["finished conversation", "Show all"],
+    "src/components/messages/ConversationSwipeLayer.tsx": ['"Unpin"', '"Pin"'],
+    "src/components/messages/RestoreConversationButton.tsx": ["Restored conversation", "Restore conversation", "this person", ">Restore<", "      Restore\n"],
+    "src/components/messages/MessageBubble.tsx": [" · Edited\""],
+    "src/components/messages/chatView/ChatComposer.tsx": ["Not sent\n", "Your application's in"],
+    "src/components/messages/chatView/ApplicationNoteCard.tsx": ["Their application\n", "Applied {", 'toLocaleDateString("en-US"'],
+    "src/components/richMessageInput/AttachSourceSheet.tsx": ['"Camera"', '"Photo library"', '"Files"', '"Location"', '"Voice note"', "Records and sends", "Photos and PDFs up to"],
+  };
+  it("FTU-0473: the list, swipe, restore, edited mark, composer, application card and attach menu use t() words", () => {
+    let n = 0;
+    for (const [file, literals] of Object.entries(MOVED)) {
+      const code = src(file);
+      for (const lit of literals) {
+        expect(code.includes(lit), `${file} still has ${lit}`).toBe(false);
+        n += 1;
+      }
+    }
+    expect(n).toBeGreaterThan(20);
+  });
+  it("FTU-0473: every new Messages word has its own Spanish, with no em dash", () => {
+    const keys = ["msg.agedOut1", "msg.agedOutN", "msg.showAllN", "msg.restore", "msg.restoredWith", "msg.restoreWith",
+      "msg.thisPerson", "msg.notSent", "msg.appliedWait", "msg.appliedOn", "msg.att.camera", "msg.att.library",
+      "msg.att.files", "msg.att.location", "msg.att.voice", "msg.att.voiceHint", "msg.att.limit"] as const;
+    for (const k of keys) {
+      const en = (enMessages as Record<string, string>)[k];
+      const es = (esMessages as Record<string, string>)[k];
+      expect(en, k).toBeTruthy();
+      expect(es, k).toBeTruthy();
+      expect(es, k).not.toBe(en);
+      expect(`${en} ${es}`, k).not.toMatch(/\u2014/);
+    }
+    expect(esMessages["msg.showAllN"]).toContain("{n}");
+    expect(esMessages["msg.appliedOn"]).toContain("{date}");
   });
 });

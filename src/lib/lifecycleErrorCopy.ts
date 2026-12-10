@@ -913,6 +913,17 @@ export const RPC_ERROR_COPY = {
     order_not_paid: DC.order_not_paid,
     wrong_side: DC.wrong_side,
   },
+  // FTU-0810 (fix queue 12-03 Q4-95): the seller's "I missed it" (20261210231722), and what declutter_close_paid_order raises.
+  declutter_seller_missed_it: {
+    account_restricted: DC.account_restricted,
+    already_paid_out: DC.already_paid_out,
+    item_not_found: DC.item_not_found,
+    no_show_not_reported: DC.no_show_not_reported,
+    not_authenticated: DC.not_authenticated,
+    order_not_paid: DC.order_not_paid,
+    problem_open: DC.problem_open,
+    wrong_side: DC.wrong_side,
+  },
   declutter_cancel_after_no_helpr: {
     refund_payment_unknown: DC.refund_payment_unknown,
     // BUY-36 (20261031231150): reached through the steps it runs (the close, the confirm, the debt take, the lock).

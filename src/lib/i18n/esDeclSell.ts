@@ -946,4 +946,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.strike.sellTitle": "Vender",
   "dsl.strike.cantSell": "Ahora no puede publicar nada en Declutter. Abajo están sus faltas y cuándo se borra cada una.",
   "dsl.strike.toSelling": "Volver a sus publicaciones",
+  // Fix queue 12-03 Q4-95 DEC-247.
+  "dpr.loadErr": "No pudimos cargar el reporte del problema.",
+  "dpr.photosErr": "No pudimos cargar las fotos.",
 };

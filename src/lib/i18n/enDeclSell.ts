@@ -977,6 +977,9 @@ export const enDeclSell = {
   "dsl.strike.sellTitle": "Sell",
   "dsl.strike.cantSell": "You can't list anything on Declutter right now. Your strikes are below, with when each one goes away.",
   "dsl.strike.toSelling": "Back to your listings",
+  // Fix queue 12-03 Q4-95 DEC-247: a failed read says so, with Try again.
+  "dpr.loadErr": "We couldn't load the problem report.",
+  "dpr.photosErr": "We couldn't load the photos.",
 } as const;
 
 addEnglish(enDeclSell);

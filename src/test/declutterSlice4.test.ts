@@ -11,7 +11,7 @@
  * vs auto-pay vs problem vs no-show; two real sessions; the typed code is gone since 20261018183715): scripts/declutter/race-handover.mjs.
  *
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql | 'invalid_method' USING ERRCODE = '22023';\n  END IF;\n  o := public.declutter_lock_order(p_order_id); | 'invalid_method' USING ERRCODE = '22023';\n  END IF;\n  SELECT * INTO o FROM public.declutter_orders WHERE id = p_order_id;
- * @mutate supabase/migrations/20261103050349_declutter_orders_talk_admin_not_found_is_404.sql |     'order_id', o.id, 'status', o.status, 'side', v_side,\n    'confirmed_by' |     'order_id', o.id, 'status', o.status, 'side', v_side,\n    'code', h.code, 'confirmed_by'
+ * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql |     'order_id', o.id, 'status', o.status, 'side', v_side,\n    'confirmed_by' |     'order_id', o.id, 'status', o.status, 'side', v_side,\n    'code', h.code, 'confirmed_by'
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   IF p_method IS NULL OR p_method <> 'buyer' THEN |   IF p_method IS NULL OR p_method NOT IN ('code', 'buyer') THEN
  * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   IF v_side <> 'buyer' THEN\n    -- the seller cannot tap | IF false THEN\n    -- the seller cannot tap
  * @mutate supabase/migrations/20261018183715_declutter_handover_no_qr_no_code.sql |   CHECK (confirmed_by IS NULL OR confirmed_by IN ('code', 'buyer', 'seller', 'porch', 'auto', 'admin')); |   CHECK (confirmed_by IS NULL OR confirmed_by IN ('scan', 'code', 'buyer', 'porch', 'auto', 'admin'));
@@ -26,7 +26,7 @@
  * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |   v_debt := public.declutter_consume_fee_debt(o.seller_id, 'declutter_order_' \|\| o.id::text, o.items_cents + v_rate - v_share); |   v_debt := 0;
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql |                       WHEN reason IN ('buyer_no_show', 'admin_buyer_fault') THEN 'keep_buyer_fee' |                       WHEN reason IN ('buyer_no_show', 'admin_buyer_fault') THEN 'keep_card_fee'
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_kept := v_order.premium_cents; |     v_kept := 1;
- * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |                  ELSE b.slot_start + interval '15 minutes' END; |                  ELSE b.slot_start END;
+ * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql |                  ELSE b.slot_start + interval '15 minutes' END; |                  ELSE b.slot_start END;
  * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |     SELECT t.user_id, dr.stars::integer, false | SELECT t.user_id, dr.stars::integer, true
  * @mutate supabase/migrations/20261211004102_q4_78_porch_photo_by_the_day.sql |   v_done := public.declutter_complete_handover(o.id, 'porch'); |   v_done := '{}'::jsonb;
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql | REVOKE ALL ON FUNCTION public.declutter_complete_handover(uuid, text) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.declutter_complete_handover(uuid, text) FROM PUBLIC, anon;
@@ -127,7 +127,8 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // Q2266 restated it with the porch note (20261021023158); still no code, read from the newest body below.
     // The handover money ruling (20261031004529) added the seller's word and the no-show clock to the read.
     // Q2390 packet 9 (20261103050349) restated it verbatim but the not-found ERRCODE (P0002 -> PT404); still no code.
-    expect(DEFS.get("declutter_my_handover")?.file).toBe("20261103050349_declutter_orders_talk_admin_not_found_is_404.sql");
+    // Q4-95 (20261210231722) restated it verbatim plus the buyer's seller_out yes/no (DEC-173); still no code.
+    expect(DEFS.get("declutter_my_handover")?.file).toBe("20261210231722_q4_95_no_show_and_handover.sql");
     // #7 (20261028202844) restated it verbatim but the seller-delivery day check; still no code (checked below).
     // Shipping S2 (20261030000030) restated it verbatim but the shipped-order delivered-scan check; still no code.
     // Audit 1030 DB-3 (20261030061753) restated it verbatim but the meetup hour check; still no code.

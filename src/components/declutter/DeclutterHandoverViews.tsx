@@ -72,7 +72,7 @@ import { BuyerOrderHead, byBucket, refundStanding, type BuyerOrderView } from ".
 import { fetchRefundRequestView, refundedInFull, refundHoldsTheItem, refundTookItBack } from "@/lib/declutter/refundRequests";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { orderWhen } from "@/lib/declutter/timeLeft";
-import { DoorPickupTips, MeetupTips, PickupAddresses, SellerAfterActions } from "./DeclutterOrderBits";
+import { CancelFreePickup, DoorPickupTips, MeetupTips, PickupAddresses, SellerAfterActions } from "./DeclutterOrderBits";
 import { currentPosition } from "@/lib/declutter/position";
 import { useLinkedOrder, useScrollToLinkedOrder } from "./useLinkedOrder";
 // The delivery screens load on their own (Q178, 2026-10-17): imported statically from two Declutter screens, the shared
@@ -378,6 +378,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
               ? <>{answer}<SellerAfterActions order={order} booking={booking} itemsCents={items} problemOpen={!!problem} refunded={fullRefund}>{noShow}{report}</SellerAfterActions></>
               : <>{noShow}{answer}{report}</>;
           })()}
+          {order.status === "paid" && !problem && !noShowWaiting && isFreeClaim(order) && <CancelFreePickup orderId={order.orderId} side={order.side} booking={booking} /> /* DEC-383 */}
         </>
       )}
       {/* Area 05 #2 (design audit 11-18): a refunded or cancelled order has nothing to move, so no "Need help moving it?"

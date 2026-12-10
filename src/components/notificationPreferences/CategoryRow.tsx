@@ -2,6 +2,7 @@ import { Label } from "@/components/ui/label";
 import { notifPrefDescription, notifPrefLabel } from "@/lib/i18n/notifPrefWords";
 import { SwitchSlot } from "./SwitchSlot";
 import { useShowFollowScroll } from "./useShowFollowScroll";
+import { NOTIF_ROW_DESC, NOTIF_ROW_GRID, NOTIF_ROW_SWITCHES } from "./rowLayout";
 import type { Prefs, Row } from "./types";
 import "@/lib/i18n/enNotifPrefs";
 import { t } from "@/lib/i18n/language";
@@ -29,7 +30,7 @@ export function CategoryRow({
           ref={ref}
           data-notif-row={item.key}
           data-highlighted={highlighted ? "" : undefined}
-          className={`flex items-center justify-between px-3 min-[360px]:px-4 py-2.5 shrink-0 transition-[opacity,background-color] duration-500 ${
+          className={`${NOTIF_ROW_GRID} px-3 min-[360px]:px-4 py-2.5 shrink-0 transition-[opacity,background-color] duration-500 ${
             prefs.push_enabled || (!item.noEmailSwitch && emailMasterEnabled && emailShownOn) ? "" : "opacity-85"
           } ${saving ? "opacity-80 cursor-wait" : ""}`}
           style={{
@@ -54,14 +55,9 @@ export function CategoryRow({
               >
                 {notifPrefLabel(item.key, item.label)}
               </Label>
-              {item.description && (
-                <p className="font-sans text-ds-12 leading-snug mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  {notifPrefDescription(item.key, item.description)}
-                </p>
-              )}
             </div>
           </div>
-          <div className="flex items-center gap-3 min-[360px]:gap-6 shrink-0 ml-1.5 min-[360px]:ml-2">
+          <div className={`flex items-center gap-3 min-[360px]:gap-6 shrink-0 ml-1.5 min-[360px]:ml-2 ${NOTIF_ROW_SWITCHES}`}>
             <SwitchSlot
               loaded={loaded}
               savingKey={savingKey}
@@ -96,6 +92,12 @@ export function CategoryRow({
             />
             )}
           </div>
+          {/* V-364: under the title and the switches, full width on a phone (rowLayout.ts). */}
+          {item.description && (
+            <p className={`font-sans text-ds-12 leading-snug mt-0.5 ${NOTIF_ROW_DESC}`} data-notif-row-desc="" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+              {notifPrefDescription(item.key, item.description)}
+            </p>
+          )}
         </div>
   );
 }

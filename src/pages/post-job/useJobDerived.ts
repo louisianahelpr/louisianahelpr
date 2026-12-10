@@ -106,8 +106,6 @@ export function useJobDerived(params: UseJobDerivedParams) {
     budget,
     isUrgent,
     urgentFee,
-    onboardingFeePaid,
-    onboardingFeeCents,
     category,
     title,
     description,
@@ -182,7 +180,10 @@ export function useJobDerived(params: UseJobDerivedParams) {
   // function so the shown total equals the Stripe charge (see state above).
   // Waived on a gift-funded post: create-payment returns before this line
   // item exists, so quoting it would overstate the charge.
-  const onboardingFeeAmount = hasGift || onboardingFeePaid ? 0 : onboardingFeeCents / 100;
+  // Owner 2026-12-09 ~4:20 PM: "Posters don't pay a fee... the fee would come out of the helpr's payout."
+  // create-payment no longer adds the setup line to a poster's checkout, so neither does the shown total.
+  // (Kept as a named 0 so the checkout rows stay wired.)
+  const onboardingFeeAmount = 0;
   // Roadmap F3 (owner 2026-10-14/15): the poster pays exactly the job price.
   // No service fee, no card-cost line, and the urgent bonus is part of the
   // price with no card fee of its own (owner 2026-10-15). Stripe's card cost

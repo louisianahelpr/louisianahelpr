@@ -27,7 +27,7 @@ vi.mock("@/components/JobTracking", async (importOriginal) => ({
   JobTracking: () => <div data-testid="tracker" />,
 }));
 vi.mock("@/components/JobConfirmation", () => ({ JobConfirmation: () => null, helperDayOfConfirmation: () => true }));
-// The fee line reads the Helpr's own cancellation_fee_transfers row: none yet, so it says "about $X ... on its way".
+// The fee line reads the Helpr's own cancellation_fee_transfers row: none yet, so it says "About $X ... We'll tell you when it's sent".
 vi.mock("@/integrations/supabase/client", () => {
   const chain: Record<string, unknown> = {};
   for (const m of ["select", "eq", "in", "order", "limit"]) chain[m] = () => chain;
@@ -120,8 +120,9 @@ describe("JOB-202 / FTU-0316: Working's foot row reads Closed, and the cancellat
     // Collapsed: neither closed card is drawn yet.
     expect(within(foot!).queryByText(/for the cancelled job/)).toBeNull();
     fireEvent.click(head);
-    // The Helpr's pay for the cancelled job, under the Closed header. $40 less the 10% fee = $36.
-    await waitFor(() => expect(within(foot!).getByText(/You'll receive about \$36 for the cancelled job/)).toBeTruthy());
+    // The Helpr's pay for the cancelled job, under the Closed header. $40 less the 10% fee = $36. No transfer row yet, so
+    // it never says the money is on its way (Q4-60 Helpr fee line: jw.cx.feeUnknown).
+    await waitFor(() => expect(within(foot!).getByText(/^About \$36 for the cancelled job\. We'll tell you when it's sent\.$/)).toBeTruthy());
     // The application that lost says so in plain words.
     expect(within(foot!).getByText("Not picked this time")).toBeTruthy();
     expect(foot!.textContent).not.toContain("Not selected");

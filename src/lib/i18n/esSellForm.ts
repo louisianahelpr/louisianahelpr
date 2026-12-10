@@ -254,4 +254,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.pg.writing": "Escribiendo cada anuncio",
   "sf.pg.reading": "Leyendo sus fotos",
   "sf.pg.readingNow": "Leyendo sus fotos…",
+  // V-236 (fix queue 12-03, Q3-38).
+  "sf.fs.setupDropsOn": "Baja {pct}% cada tarde, nunca menos de la mitad de su precio. Apáguelo para dejar su precio como está.",
+  "sf.fs.setupDefaultsRest": "Lo demás lo dejamos listo: recogida en el porche, ofertas activadas, intercambios desactivados, y nunca se vuelve gratis por sí solo.",
 };

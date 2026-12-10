@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { isStorageObjectPath } from "@/lib/storagePath";
 import { report } from "@/lib/errorLogger";
+import { inFlight, pending, signed, signGeneration } from "@/lib/proofPhotoSignCache";
 
 /**
  * PROOF PHOTOS ARE STORED AS PATHS, SIGNED AT DISPLAY TIME.
@@ -67,12 +68,7 @@ export function extractProofPhotoPath(urlOrPath: string | null | undefined): str
  * life is left. A path that cannot be signed (deleted object, RLS) still comes
  * back null and is still reported, per path.
  */
-type SignedEntry = { url: string; expiresAt: number };
-const signed = new Map<string, SignedEntry>();
-const inFlight = new Map<string, Promise<void>>();
-// Bumped on every reset, so a batch that was already in flight when the
-// previous account signed out cannot write its signed URLs back afterwards.
-let generation = 0;
+// The caches (signed, inFlight, pending) and the sign-out generation live in proofPhotoSignCache.ts.
 
 /**
  * GALLERIES THAT MOUNT TOGETHER SHARE ONE REQUEST (#1582, run 36275729414).
@@ -85,14 +81,13 @@ let generation = 0;
  */
 const COALESCE_MS = 25;
 const SIGN_CHUNK = 100;
-const pending = new Map<number, { paths: Set<string>; flush: Promise<void> }>();
 
 function enqueue(paths: string[], expiresInSeconds: number): Promise<void> {
   let q = pending.get(expiresInSeconds);
   if (!q) {
     const set = new Set<string>();
     // The account that asked, not the one signed in when the timer fires.
-    const askedIn = generation;
+    const askedIn = signGeneration();
     const flush = new Promise<void>((r) => setTimeout(r, COALESCE_MS)).then(async () => {
       if (pending.get(expiresInSeconds)?.paths === set) pending.delete(expiresInSeconds);
       const all = [...set];
@@ -105,14 +100,6 @@ function enqueue(paths: string[], expiresInSeconds: number): Promise<void> {
   }
   for (const p of paths) q.paths.add(p);
   return q.flush;
-}
-
-/** Forget every signed URL and pending batch: sign-out (authSignOut.ts) and tests. */
-export function resetProofPhotoSignCache(): void {
-  generation += 1;
-  signed.clear();
-  inFlight.clear();
-  pending.clear();
 }
 
 function usable(path: string, expiresInSeconds: number, now: number): string | null {
@@ -137,7 +124,7 @@ async function signBatch(paths: string[], expiresInSeconds: number, startedIn: n
       return;
     }
     // Signed for an account that has since signed out: drop, never cache.
-    if (startedIn !== generation) return;
+    if (startedIn !== signGeneration()) return;
     for (const row of data ?? []) {
       if (row.error || !row.signedUrl || !row.path) {
         // One missing object (deleted, RLS) does not fail the batch; it is

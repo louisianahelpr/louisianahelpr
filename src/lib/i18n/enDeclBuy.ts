@@ -541,6 +541,19 @@ export const enDeclBuy = {
   "dbk.meet.takeInApp": "Never take payment outside the app.",
   "dho.gotItAsks": "I got it asks you first. If something's wrong with it, say so there and nobody is paid.",
   "dbuy.act.review": "Leave a review",
+  // DEC-383: call off a booked free pickup, with no strike.
+  "dfc.buyer.open": "Can't make it? Cancel this pickup",
+  "dfc.buyer.title": "Cancel your free pickup?",
+  "dfc.buyer.body": "It goes back up for the others who asked. No strike, and nothing was charged.",
+  "dfc.buyer.go": "Cancel pickup",
+  "dfc.buyer.keep": "Keep my pickup",
+  "dfc.seller.open": "Cancel this pickup",
+  "dfc.seller.title": "Cancel this free pickup?",
+  "dfc.seller.body": "We'll let them know. No strike. Put it back up so someone else who asked can get it, or take it down if it's gone.",
+  "dfc.seller.backUp": "Put it back up",
+  "dfc.seller.gone": "It's gone",
+  "dfc.seller.keep": "Keep the pickup",
+  "dfc.done": "Pickup cancelled.",
 } as const;
 
 addEnglish(enDeclBuy);

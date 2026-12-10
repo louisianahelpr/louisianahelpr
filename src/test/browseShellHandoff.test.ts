@@ -61,9 +61,9 @@ describe("adoptBrowseShell", () => {
     adoptBrowseShell("/browse", false, document, "?cat=moving");
     expect(shell()?.parentElement).toBe(document.body);
   });
-  it("review 12-03: an app that starts in Spanish gets no English overlay (saved choice first, else the browser's language)", () => {
+  it("review 12-03: an app that starts in Spanish gets no English overlay (only a saved es; owner 12-09: a Spanish phone still opens in English)", () => {
     const lang = vi.spyOn(window.navigator, "language", "get");
-    const cases: [string | null, string, boolean][] = [[null, "en-US", true], [null, "es-US", false], ["es", "en-US", false], ["en", "es-MX", true]];
+    const cases: [string | null, string, boolean][] = [[null, "en-US", true], [null, "es-US", true], ["es", "en-US", false], ["en", "es-MX", true]];
     try {
       for (const [saved, browser, kept] of cases) {
         if (saved) localStorage.setItem("helpr_lang", saved); else localStorage.removeItem("helpr_lang");

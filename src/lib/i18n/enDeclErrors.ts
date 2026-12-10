@@ -323,6 +323,7 @@ export const enDeclErrors = {
   "de.review_window_closed": "Reviews close 14 days after the handover.",
   "de.sale_refunded": "This sale was refunded in full, so it can't be reviewed.",
   "de.item_in_review": "This listing is being checked. Try again in a few minutes.",
+  "de.free_pickup_time_came": "The pickup time has come, so it can't be cancelled now. Message them on the order.",
 } as const;
 
 addEnglish(enDeclErrors);

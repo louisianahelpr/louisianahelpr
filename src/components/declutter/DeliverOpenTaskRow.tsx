@@ -5,6 +5,9 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { RouteSuggestions } from "./RouteSuggestions";
+import { FallbackImg } from "./FallbackImg";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { useDeliverPayoutOffer } from "./DeliverPayoutPrompt";
 import { TaskPickupTime } from "./DeclutterPickupWindows";
 import { invalidateTasks } from "./useTaskSteps";
@@ -14,6 +17,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
+import { photoPublicUrl } from "@/lib/declutter/api";
 import { t as tl, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclDeliver";
@@ -86,11 +90,19 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
   const miles = (n: number) => (n === 1 ? tl("ddw.open.mile") : tl("ddw.open.miles", { n }));
   return (
     <li className="rounded-2xl border border-border bg-card p-4 space-y-4">
-      <div className="space-y-1">
-        {/* FTU-1298: every card under "Deliveries you can take" is a Helpr delivery; only a shop's says where it's from. */}
-        {t.source_kind === "shop_delivery" && <p className="text-ds-12 font-semibold text-primary" data-open-task-source="">{tl("ddv.q319.shopOrder")}</p>}
-        <p className="text-ds-17 font-bold leading-snug line-clamp-2" title={t.title}>{t.title}</p>
-        <p className="text-ds-13 text-muted-foreground">{tl("ddw.open.by", { when: when(t.latest_pickup_at) })}</p>
+      <div className="flex items-start gap-3">
+        {/* FTU-0979: the item's photo, so a Helpr can judge the size and the trip before taking it (as the route's stop card). */}
+        {/* No photo (a shop delivery, a removed item) or a failed one: the tinted placeholder shows, never a blank box (DA-15). */}
+        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg" data-open-task-thumb="">
+          <PhotoPlaceholder icon={categoryIcon(null)} seed="delivery" className="absolute inset-0 h-full w-full" iconClassName="h-5 w-5" />
+          {t.photo_path && <FallbackImg src={photoPublicUrl(t.photo_path)} alt={t.title} className="absolute inset-0 h-full w-full object-cover" loading="lazy" data-open-task-photo="" />}
+        </div>
+        <div className="min-w-0 space-y-1">
+          {/* FTU-1298: every card under "Deliveries you can take" is a Helpr delivery; only a shop's says where it's from. */}
+          {t.source_kind === "shop_delivery" && <p className="text-ds-12 font-semibold text-primary" data-open-task-source="">{tl("ddv.q319.shopOrder")}</p>}
+          <p className="text-ds-17 font-bold leading-snug line-clamp-2" title={t.title}>{t.title}</p>
+          <p className="text-ds-13 text-muted-foreground">{tl("ddw.open.by", { when: when(t.latest_pickup_at) })}</p>
+        </div>
       </div>
       <ol className="space-y-3" aria-label={tl("ddw.open.route")}>
         <li className="relative flex gap-3">

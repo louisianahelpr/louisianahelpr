@@ -9,7 +9,7 @@ import { clearPendingSetupLink } from "@/lib/declutter/setupLinkPending";
 import { clearPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { markIntentionalSignOut } from "@/lib/unexpectedSignOut";
 import { clearNativeSessionMirror } from "@/integrations/supabase/keychainStorageAdapter";
-import { resetProofPhotoSignCache } from "@/lib/proofPhotoStorage";
+import { resetProofPhotoSignCache } from "@/lib/proofPhotoSignCache";
 import { resetSentItemViews } from "@/lib/declutter/itemViewsSent";
 import { purgeApiCache } from "@/lib/apiCachePurge";
 import { beginSignOutAbortScope, endSignOutAbortScope } from "@/lib/signOutAbort";
@@ -29,7 +29,7 @@ const resetOnlineHandoffModule = () => loadModule(() => import("@/lib/helprTasks
 
 // "others" is deliberately absent: everything below tears down THIS device
 // (push token, remembered route, caches). Ending only the other sessions is
-// signOutOtherDevices(), which touches none of it.
+// signOutOtherDevices() (src/lib/authSignOutOthers.ts), which touches none of it.
 type SignOutOptions = { scope?: "global" | "local" };
 
 // ── NO NETWORK CALL IN HERE MAY BE AWAITED UNBOUNDED ──────────────────────
@@ -59,15 +59,15 @@ export const ABORT_SETTLE_CAP_MS = 500;
 export const CACHE_WIPE_CAP_MS = 1_500;
 
 /** A cap that fired is reported, not only logged (severity warning). */
-function reportCap(message: string, area: "auth" | "push" | "cache") {
+export function reportCap(message: string, area: "auth" | "push" | "cache") {
   console.error(`[signOut] ${message}`);
   void errorLogger()
     .then((m) => m?.report(new Error(message), { severity: "warning", tags: { area, op: "signOutCap" } }))
     .catch(() => { /* Silent by design: the logger itself failed to load; the console line above still says it. */ });
 }
 
-const CAPPED = Symbol("capped");
-async function capped<T>(work: Promise<T>, ms: number): Promise<T | typeof CAPPED> {
+export const CAPPED = Symbol("capped");
+export async function capped<T>(work: Promise<T>, ms: number): Promise<T | typeof CAPPED> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
@@ -334,29 +334,4 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
   }
 
   return result;
-}
-
-/**
- * End every OTHER session of this account and keep this one: this device's
- * push token, cache and remembered route stay, because this device stays
- * signed in (ResetPassword after a password change, OA-006). Returns whether
- * the revoke succeeded; a throw (navigator-lock timeout) counts as failure.
- */
-export async function signOutOtherDevices(): Promise<boolean> {
-  // JOB-608: the other devices' push rows go too (this device's stay), while this session can still ask. Capped and
-  // best-effort: the session revoke below never waits on it for long. revokePushDevices reports its own failures.
-  const pushRevoke = (async () => {
-    const push = await loadModule(() => import("@/lib/nativePush"));
-    if (push) await push.revokePushDevices("this_device");
-  })().catch((e: unknown) => reportCap(`other devices' push rows not removed (${e instanceof Error ? e.message : String(e)})`, "push"));
-  if ((await capped(pushRevoke, PUSH_CLEANUP_CAP_MS)) === CAPPED) {
-    reportCap(`other devices' push cleanup did not finish in ${PUSH_CLEANUP_CAP_MS / 1000}s`, "push");
-  }
-  try {
-    const { error } = await supabase.auth.signOut({ scope: "others" });
-    return !error;
-  } catch (err) {
-    console.error("[signOut] revoking other sessions threw", err);
-    return false;
-  }
 }

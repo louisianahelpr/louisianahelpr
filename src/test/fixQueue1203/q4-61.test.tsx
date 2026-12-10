@@ -210,7 +210,7 @@ describe("JOB-610: Running late reaches the poster", () => {
     expect((esNotifPrefs as Record<string, string>)["np.jr.l.running_late"]).toBe("Va tarde");
     // The Settings row's English must match the server row word for word (jobReminderWords).
     const sql = readFileSync(join(MIG_DIR, migration("_q4_61_running_late_reaches_the_poster.sql")), "utf8");
-    expect(sql).toContain(enNotifPrefs["np.jr.d.running_late"].replace("'", "''"));
+    expect(sql).toContain(enNotifPrefs["np.jr.d.running_late"].replace(/'/g, "''"));
   });
 });
 
@@ -311,11 +311,14 @@ describe("JOB-607 / FTU-0498: the website's arrival alert", () => {
 describe("JOB-608: Log out everywhere and a password reset stop the other devices' pushes", () => {
   it("JOB-608: the global sign-out revokes every push device before the session ends; the reset keeps this one", () => {
     const src = code("src/lib/authSignOut.ts");
-    const helper = src.slice(src.indexOf("export async function signOutWithPushCleanup"), src.indexOf("export async function signOutOtherDevices"));
+    const helper = src.slice(src.indexOf("export async function signOutWithPushCleanup"));
     const revoke = helper.indexOf('if (userId && push && options.scope === "global") await push.revokePushDevices("none");');
     expect(revoke).toBeGreaterThan(0);
     expect(helper.indexOf("supabase.auth.signOut")).toBeGreaterThan(revoke);
-    const others = src.slice(src.indexOf("export async function signOutOtherDevices"));
+    // Land #5225: signOutOtherDevices lives in its own module (off every signed-in first screen).
+    const othersSrc = code("src/lib/authSignOutOthers.ts");
+    const others = othersSrc.slice(othersSrc.indexOf("export async function signOutOtherDevices"));
+    expect(others.length).toBeGreaterThan(100);
     const keep = others.indexOf('await push.revokePushDevices("this_device")');
     expect(keep).toBeGreaterThan(0);
     expect(others.indexOf('supabase.auth.signOut({ scope: "others" })')).toBeGreaterThan(keep);

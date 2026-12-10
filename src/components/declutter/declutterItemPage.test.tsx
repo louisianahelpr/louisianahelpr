@@ -51,7 +51,7 @@
  * Audit 11-10 F359f: the owner's item page shows the open trade offer for it with Accept / Decline.
  * @mutate src/components/declutter/DeclutterItemView.tsx |           {isSeller && user && it.status === "live" && it.accepts_trades === true && <Suspense fallback={null}><ItemTradeOffers itemId={it.id} userId={user.id} /></Suspense>}\n |
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | (t) => t.status === "open" && t.item?.id === itemId | (t) => t.status === "open"
- * @mutate src/components/declutter/DeclutterItemView.tsx |   const noteOwnListing = () => setPreviewPressed(true); |   const noteOwnListing = () => toast.info(PREVIEW_ACTION_NOTE);
+ * @mutate src/components/declutter/DeclutterItemView.tsx |   const noteOwnListing = () => setPreviewPressed(true); |   const noteOwnListing = () => toast.info(wordInLang("ip.previewNote", "This is your listing. Buyers can press this; you can't buy your own."));
  * @mutate src/components/declutter/DeclutterItemView.tsx |               onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); noteOwnListing(); }} |               onClickCapture={() => noteOwnListing()}
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";

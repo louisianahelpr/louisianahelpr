@@ -22,8 +22,8 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           if (reviewNext) markReviewPrompt(view.orderId);\n |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | view={reviewNext ? { ...view, action: REVIEW_ACTION } : view} | view={view}
  * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |   IF FOUND AND o.status = 'refunded'\n | IF false\n
- * @mutate supabase/migrations/20261209213000_q4_54_enjoy_notice_opens_the_review.sql | not the bare Buying tab.\n      format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id); | not the bare Buying tab.\n      '/declutter?view=cart', o.seller_id);
- * @mutate supabase/migrations/20261209213000_q4_54_enjoy_notice_opens_the_review.sql |     format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);\n  END IF; |     '/declutter?view=cart', o.seller_id);\n  END IF;
+ * @mutate supabase/migrations/20261210200527_q4_34_block_preview_free_and_seller_review_links.sql | not the bare Buying tab.\n      format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id); | not the bare Buying tab.\n      '/declutter?view=cart', o.seller_id);
+ * @mutate supabase/migrations/20261210200527_q4_34_block_preview_free_and_seller_review_links.sql |     format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);\n  END IF; |     '/declutter?view=cart', o.seller_id);\n  END IF;
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -127,8 +127,12 @@ describe("Q4-54 Declutter free items and donations", () => {
     old.unmount();
     fx.pickupTimes = [{ id: "o1", pickup_slot_start: "2026-12-12T21:00:00Z", pickup_slot_end: "2026-12-12T23:00:00Z", book_by: null }];
     const windowed = wrap(<PorchOutTime order={order} booking={booking} posted={false} />);
-    await waitFor(() => expect(windowed.container.querySelector("[data-porch-out-line]")).toBeNull());
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Out all day" })).toBeNull());
+    // Wait for the DATA (the order's checkout window reached the cache), then assert the question is gone: the first
+    // paint, before the window arrives, is no proof (waitForEmptyIsVacuous).
+    const windowArrived = () => qc.getQueryCache().findAll().some((q) => q.state.status === "success" && q.state.data === fx.pickupTimes);
+    await waitFor(() => expect(windowArrived()).toBe(true));
+    expect(windowed.container.querySelector("[data-porch-out-line]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Out all day" })).toBeNull();
   });
 
   it("FTU-1159: under the buyer's I got it at a door pickup or meetup, a line says it asks first and nobody is paid on a problem", () => {
@@ -218,7 +222,9 @@ describe("Q4-54 Declutter free items and donations", () => {
     // Review follow-up: the buyer's "Enjoy your item" notices (free and paid) open this order with the review sheet up
     // (run verbatim in src/test/pglite/q454EnjoyNoticeOpensTheReview.pglite.mjs).
     const def = effectiveDefs(join(root, "supabase/migrations")).get("declutter_complete_handover");
-    expect(def?.file).toBe("20261209213000_q4_54_enjoy_notice_opens_the_review.sql");
+    // Q4-34 (20261210130000) restated it next, verbatim plus the seller's and giver's review asks.
+    // Q4-34 review (20261210200527) restated it again: the seller-side links open the review sheet too.
+    expect(def?.file).toBe("20261210200527_q4_34_block_preview_free_and_seller_review_links.sql");
     const body = def?.stmt ?? "";
     expect(body).toMatch(/Leave the giver a review\.', public\.declutter_order_items_named\(o\.id\)\),\s*(?:--[^\n]*\n\s*)?format\('\/declutter\?tab=buying&order=%s&review=1', o\.id\), o\.seller_id\)/);
     expect(body).toMatch(/You can add a tip for your Helpr in Buying\.' ELSE '' END,\s*(?:--[^\n]*\n\s*)?format\('\/declutter\?tab=buying&order=%s&review=1', o\.id\), o\.seller_id\)/);

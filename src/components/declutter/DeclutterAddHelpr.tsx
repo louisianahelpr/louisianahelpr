@@ -22,6 +22,7 @@ import "@/lib/i18n/enDeclDeliver";
 const BOOKED_WORDS: Record<string, MsgKey> = {
   open: "ddw.add.st.waiting", accepted: "ddw.add.st.booked", in_progress: "ddw.add.st.working", completed: "ddw.add.st.done",
   pending_approval: "ddw.add.st.check", revision_requested: "ddw.add.st.redo", disputed: "ddw.add.st.problem",
+  cancelled: "ddw.add.st.cancelled",
 };
 
 const btn = "inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-sm font-semibold";

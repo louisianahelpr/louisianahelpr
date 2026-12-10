@@ -4,6 +4,7 @@ import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from 
 import { supabase } from "@/integrations/supabase/client";
 import { unwrapMutation, mutationErrorMessage } from "@/lib/mutationResult";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 
@@ -52,7 +53,7 @@ export function RunningLateSheet({
       // new arrival time, so a muted chat or a recent message alert never swallows it. Before that RPC is deployed
       // (PGRST202), the chat row alone, as before.
       const { error } = await supabase.rpc("helper_running_late", { p_job_id: jobId, p_minutes: minutes });
-      if (error?.code === "PGRST202") {
+      if (isMissingRpcNamed(error, "helper_running_late")) {
         unwrapMutation(
           await supabase
             .from("messages")

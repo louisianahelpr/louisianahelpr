@@ -67,7 +67,6 @@
     "press  src/components/BirthdayPopup.tsx:142 <Button>  active:opacity-70",
     "press  src/components/JobBoostDialog.tsx:186 <Link>  active:opacity-70",
     "press  src/components/PayoutSetupForm.tsx:301 <button>  active:opacity-70",
-    "press  src/components/PhotoProof.tsx:263 <button>  active:opacity-100",
     "press  src/components/SavedSearches.tsx:483 <button>  active:opacity-70",
     "press  src/components/dashboard/applyConfirmDialog/ApplyBody.tsx:297 <button>  active:opacity-70",
     "press  src/components/profile/HelperTierBadge.tsx:130 <button>  active:opacity-70",

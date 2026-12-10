@@ -665,7 +665,7 @@ export const enDeclSell = {
   // DEC-207 (S9): the Helpr's public star rating, the same numbers their profile shows.
   "ddv.q411.stars": "{rating} stars, {n} reviews",
   "ddv.q411.starsOne": "{rating} stars, 1 review",
-  "dsl.exactSpot.whoSees": "We need the exact spot, because pickups are checked there. If you're at this address now, use your location. It only marks the spot on our map. Only your buyer sees the address you typed.",
+  "dsl.exactSpot.whoSees": "We need the exact spot, because pickups are checked there. If you're at this address now, use your location. It only marks the spot on our map. Buyers only see the address you typed after they pay, and a delivery Helpr sees it when they take the job.",
   // DEC-177 (fix queue 1203, Q4-18): the folded day-and-time picker's close button (porch "Out until a time").
   "dho.foldedCancel": "Cancel",
   "dsl.haul.partOf": "Part of an unfinished haul-away with {n} items.",
@@ -687,6 +687,13 @@ export const enDeclSell = {
   "dsc.kept.bunchLine": "Your Sell a bunch items.",
   "dsc.kept.oneLine": "Your one item.",
   "dsc.notNow": "Not now",
+  // Q4-23 (FTU-1242 review): the rest of the exact-spot note, so a Spanish reader sees it all in Spanish.
+  "dsl.exactSpot.head": "We found your area, but not your house on the map.",
+  "dsl.exactSpot.notThere": "Not there right now? Check the address for a typo, or come back to this when you're home. No rush.",
+  "dsl.exactSpot.btn": "I'm at this address",
+  "dsl.exactSpot.btnAria": "I'm at this address, use my location",
+  "dsl.exactSpot.finding": "Finding you…",
+  "dsl.exactSpot.used": "Got it. We'll use where you are now.",
 } as const;
 
 addEnglish(enDeclSell);

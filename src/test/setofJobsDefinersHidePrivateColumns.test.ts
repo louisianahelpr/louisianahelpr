@@ -55,7 +55,10 @@ const APPLICANT_VISIBLE = [
   "late_cancellation", "materials_note", "no_show_alert_sent_at", "no_show_reported_at", "onboarding_fee_amount", "parent_job_id", "parish",
   "payment_confirm_notif_sent", "payment_status", "photos", "platform_fee_amount", "platform_fee_percent",
   "poster_completed_at", "poster_confirmed_arrival_at", "poster_confirmed_at", "poster_confirmed_working_at",
-  "poster_fee_flat_cents", "poster_marked_done_at", "pricing_mode", "protection_fee", "recurrence_days",
+  "poster_fee_flat_cents", "poster_marked_done_at", "pricing_mode", "protection_fee",
+  // 20261209211846: when a paid quote job was cancelled because its quoter can never be hired. A bare cancel stamp
+  // like cancelled_at (no reason text, no money, no person); client-readable in src/lib/jobColumns.ts.
+  "quote_unhireable_cancelled_at", "recurrence_days",
   "recurrence_end_date", "recurrence_interval", "recurrence_weeks", "recurring_helper_id",
   "release_last_chance_notif_sent_at", "removed_at", "require_photo_proof", "requires_w9", "response_deadline",
   "review_reminder_sent", "revision_acceptance_deadline", "revision_completed_at", "revision_count",

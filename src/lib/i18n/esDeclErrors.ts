@@ -320,4 +320,5 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.review_window_closed": "Las reseñas se cierran 14 días después de la entrega.",
   "de.sale_refunded": "Esta venta se reembolsó completa, así que no se puede dejar una reseña.",
   "de.item_in_review": "Estamos revisando este anuncio. Vuelva a intentarlo en unos minutos.",
+  "de.free_pickup_time_came": "Ya llegó la hora de recogida, así que no se puede cancelar ahora. Escríbale en el pedido.",
 };

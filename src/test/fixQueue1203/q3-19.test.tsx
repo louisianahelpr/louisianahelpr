@@ -24,6 +24,8 @@
  * @mutate src/components/declutter/HelprComing.tsx |         {v.helpr_id_verified === true && ( |         {(v.helpr_id_verified ?? true) && (
  * @mutate src/components/declutter/HelprComing.tsx | (side === "buyer" && v.status === "picked_up") | v.status === "picked_up"
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | 'free', 'paid', 0) | 'free', 'awaiting_payment', 0)
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           {t.photo_path && <FallbackImg |           {false && <FallbackImg
+ * @mutate supabase/migrations/20261210200000_helpr_open_deliveries_item_photo.sql |          (public.helpr_task_items(t.source_kind, t.source_id) -> 0 ->> 'photo_path') |          NULL::text
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -64,7 +66,8 @@ vi.mock("@/components/DateTimeField", () => ({
 }));
 vi.mock("@/integrations/supabase/client", () => {
   const profileRead = { select: () => profileRead, eq: () => profileRead, maybeSingle: async () => ({ data: { idv_status: null, is_seed: false }, error: null }) };
-  return { supabase: { rpc: async () => ({ data: null, error: null }), auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) }, from: () => profileRead } };
+  const storage = { from: () => ({ getPublicUrl: (path: string) => ({ data: { publicUrl: `/storage/v1/object/public/declutter/${path}` } }) }) };
+  return { supabase: { storage, rpc: async () => ({ data: null, error: null }), auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) }, from: () => profileRead } };
 });
 vi.mock("@/lib/helprTasks/api", async () => {
   const real = await vi.importActual<typeof import("@/lib/helprTasks/api")>("@/lib/helprTasks/api");
@@ -258,6 +261,24 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(document.querySelector("[data-open-task-source]")?.textContent).toBe("Shop order");
   });
 
+  it("FTU-0979: an open delivery card shows the item's photo before it is taken; the list read returns it", () => {
+    const one = show(<OpenTaskRow t={{ ...OPEN, photo_path: "items/lamp-front.jpg" }} />);
+    const img = document.querySelector<HTMLImageElement>("img[data-open-task-photo]");
+    expect(img?.getAttribute("src")).toBe("/storage/v1/object/public/declutter/items/lamp-front.jpg");
+    expect(img?.getAttribute("alt")).toBe("Lamp");
+    expect(img?.closest("[data-open-task-thumb]")?.className).toMatch(/\bh-16 w-16\b/);
+    one.unmount();
+    // No photo (a shop delivery, or the item was removed): the tinted placeholder tile, never a blank box.
+    show(<OpenTaskRow t={{ ...OPEN, photo_path: null }} />);
+    expect(document.querySelector("[data-open-task-photo]")).toBeNull();
+    expect(document.querySelector("[data-open-task-thumb]")?.children.length).toBe(1);
+    // The list read (newest helpr_tasks_open_near) returns the first item's first listing photo, as the route's stop card.
+    const def = blankSqlComments(effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("helpr_tasks_open_near")?.stmt ?? "");
+    expect(def.length).toBeGreaterThan(400);
+    expect(def).toMatch(/latest_pickup_at timestamptz, photo_path text\)/);
+    expect(def).toMatch(/\(public\.helpr_task_items\(t\.source_kind, t\.source_id\) -> 0 ->> 'photo_path'\)/);
+  });
+
   it("FTU-1271 / FTU-1462: after a take, the payout prompt stays open though the taken card leaves the list", async () => {
     state.open = [OPEN];
     // The take succeeds and the open list now comes back without it, so the row unmounts.
@@ -365,6 +386,10 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(esCreateSheets["cz.howTo"]).toBe("Use las flechas para cambiar el orden. Las secciones ocultas salen de Inicio, de la barra de abajo y de Publicar o vender. No se borra nada.");
     expect(enNewMember["home.gs.tourSub"]).toBe("See where Jobs, Declutter, Post or sell and your messages are.");
     expect(esNewMember["home.gs.tourSub"]).toBe("Vea dónde están Trabajos, Declutter, Publicar o vender y sus mensajes.");
+    // The phone's round "+" is not wordless: it says its word under the "+" (FTU-1061), and its name stays on aria-label.
+    const fab = src("src/components/sections/SectionCreateFab.tsx");
+    expect(fab).toMatch(/\{round \? <span aria-hidden className="text-ds-11 font-semibold leading-none" data-fab-word="">\{text\}<\/span>/);
+    expect(fab).toMatch(/aria-label=\{add \? add\.label : text\}/);
   });
 
   it("V-205: the signed-out Wanted line is plain words, styled as a link (already fixed by FTU-1305)", () => {

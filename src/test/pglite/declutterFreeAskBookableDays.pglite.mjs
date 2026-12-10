@@ -35,7 +35,7 @@ function newest(name, before = THIS) {
 
 const MUTANTS = {
   // The ask takes any day again (the pre-fix behaviour).
-  ask: ["  IF NOT (extract(dow FROM p_pickup_at AT TIME ZONE 'America/Chicago')::smallint\n          = ANY (public.declutter_free_ask_weekdays(p_item_id))) THEN",
+  ask: ["  IF (extract(dow FROM p_pickup_at AT TIME ZONE 'America/Chicago')::smallint\n          = ANY (public.declutter_free_ask_weekdays(p_item_id))) IS NOT TRUE THEN",
         "  IF false THEN"],
   // The days ignore porch days.
   days: ["AND (v_has_places OR COALESCE(public.declutter_is_porch_day(v_item.seller_id, g.d::smallint), false)))",

@@ -22,7 +22,7 @@ const MARK_PREFIX = "pj-prefilled:";
 let firstMountEnded = false;
 
 /** The link's prefill, as "<param>:<the whole link's query>" (a matchmaker link is always mm=1), or null when none. */
-export function prefillKey(searchParams: URLSearchParams): string | null {
+function prefillKey(searchParams: URLSearchParams): string | null {
   for (const param of PREFILL_PARAMS) {
     const value = searchParams.get(param);
     if (value) return `${param}:${searchParams.toString()}`;

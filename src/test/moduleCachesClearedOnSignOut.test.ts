@@ -71,15 +71,15 @@ const CLASSIFIED: Record<string, Kind> = {
   "src/components/profile/earningsTab/useEarningsData.ts:lastReported": { kind: "not-user-data", why: "the last payout-read warning sent per read name (error text + time, B77 2026-11-01), so one failure is reported once a minute; holds no rows, amounts or ids" },
   "src/components/sections/useSectionPrefs.ts:pulled": { kind: "not-user-data", why: "which account ids already read their Customize row this app run (Q2199), so each account reads its own once; holds no choice or other data" },
   "src/components/declutter/useLinkedOrder.ts:noticed": { kind: "not-user-data", why: "the raw order-link values already warned about once (audit 11-10), so a bad link logs one warning; holds no account data" },
-  "src/lib/proofPhotoStorage.ts:signed": { kind: "cleared-on-sign-out", reset: "resetProofPhotoSignCache" },
+  "src/lib/proofPhotoSignCache.ts:signed": { kind: "cleared-on-sign-out", reset: "resetProofPhotoSignCache" },
   "src/lib/declutter/itemViewsSent.ts:sent": { kind: "cleared-on-sign-out", reset: "resetSentItemViews" },
   "src/lib/activityCoreContinueDays.ts:kept": { kind: "cleared-on-sign-out", reset: "resetActiveContinueDays" },
   "src/lib/helprTasks/onlineHandoff.ts:answers": { kind: "cleared-on-sign-out", reset: "resetOnlineHandoff" },
   "src/lib/helprTasks/onlineHandoff.ts:done": { kind: "cleared-on-sign-out", reset: "resetOnlineHandoff" },
   "src/lib/helprTasks/onlineHandoff.ts:expected": { kind: "cleared-on-sign-out", reset: "resetOnlineHandoff" },
   "src/lib/helprTasks/onlineHandoff.ts:waiters": { kind: "cleared-on-sign-out", reset: "resetOnlineHandoff" },
-  "src/lib/proofPhotoStorage.ts:inFlight": { kind: "cleared-on-sign-out", reset: "resetProofPhotoSignCache" },
-  "src/lib/proofPhotoStorage.ts:pending": { kind: "cleared-on-sign-out", reset: "resetProofPhotoSignCache" },
+  "src/lib/proofPhotoSignCache.ts:inFlight": { kind: "cleared-on-sign-out", reset: "resetProofPhotoSignCache" },
+  "src/lib/proofPhotoSignCache.ts:pending": { kind: "cleared-on-sign-out", reset: "resetProofPhotoSignCache" },
   "src/lib/pinnedConversations.ts:cache": { kind: "keyed-by-user-id" },
   // Owner 11-14 new-member Home: the old "What brings you to Helpr?" picks, cached per account id (the raw value is in
   // safeStorage under helpr_first_run_picks_<userId>); read only since the picker went (owner 11-24, C11).
@@ -171,7 +171,7 @@ describe("module-level caches vs sign-out (Q724)", () => {
   const found = inventory();
 
   it("finds the module caches (inventory is not empty)", () => {
-    expect(found).toContain("src/lib/proofPhotoStorage.ts:signed");
+    expect(found).toContain("src/lib/proofPhotoSignCache.ts:signed");
   });
 
   it("every module Map/Set is classified, and nothing classified is gone", () => {

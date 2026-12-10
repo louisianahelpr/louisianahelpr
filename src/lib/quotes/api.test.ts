@@ -294,8 +294,9 @@ describe("past-work photos", () => {
 });
 
 describe("fetchBookedJobPayment", () => {
-  const read = async (payment_status: string | null, status: string | null = "open") => {
-    h.queue.push({ data: payment_status === undefined ? null : { payment_status, status } });
+  // Q2116 (part 4): a paid job is "paid" (Booked and paid) only once someone is hired; the default row here is hired.
+  const read = async (payment_status: string | null, status: string | null = "accepted", helper_id: string | null = "h1") => {
+    h.queue.push({ data: payment_status === undefined ? null : { payment_status, status, helper_id } });
     return fetchBookedJobPayment("j1");
   };
 
@@ -303,6 +304,10 @@ describe("fetchBookedJobPayment", () => {
     expect(await read("escrow")).toBe("paid");
     expect(await read("payout_pending")).toBe("paid");
     expect(await read("released")).toBe("paid");
+    // Q2116: paid and still open with nobody hired is not booked; paid and cancelled is a refund on its way.
+    expect(await read("escrow", "open", null)).toBe("paid_not_booked");
+    expect(await read("escrow", "cancelled", null)).toBe("cancelling");
+    expect(h.reads[h.reads.length - 1]?.ops).toContainEqual(["select", ["payment_status, status, helper_id"]]);
     expect(await read("unpaid")).toBe("not_paid");
     expect(await read(null)).toBe("not_paid");
     expect(await read("unpaid", "cancelled")).toBe("cancelled");

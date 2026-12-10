@@ -7,7 +7,7 @@ import "@/lib/i18n/enJobWorking";
 import { formatPriceExact } from "@/lib/format";
 
 /** The Helpr's first name, or null when the page passed none or only the "the Helpr" fallback. */
-export function cancelHelprFirstName(helperName: string | undefined): string | null {
+function cancelHelprFirstName(helperName: string | undefined): string | null {
   const first = (helperName ?? "").trim().split(/\s+/)[0] ?? "";
   if (!first || /^the$/i.test(first)) return null;
   return first;

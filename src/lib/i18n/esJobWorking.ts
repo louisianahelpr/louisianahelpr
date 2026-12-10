@@ -314,4 +314,6 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.dispute.decidedByTeam": "De nuestro equipo",
   "jw.dispute.decidedAfterDeadline": "De nuestro equipo, después del plazo",
   "jw.dispute.helprLede": "Esto abre una disputa sobre el trabajo. Cuéntenos qué salió mal. Nada se mueve mientras esté abierta.",
+  "jdn.tipPay": "Pagar {amount}",
+  "jdn.tipBtn": "Propina",
 };

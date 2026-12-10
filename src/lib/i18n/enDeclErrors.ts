@@ -324,6 +324,7 @@ export const enDeclErrors = {
   "de.sale_refunded": "This sale was refunded in full, so it can't be reviewed.",
   "de.item_in_review": "This listing is being checked. Try again in a few minutes.",
   "de.free_pickup_time_came": "The pickup time has come, so it can't be cancelled now. Message them on the order.",
+  "de.porch_day_over": "Your pickup day has passed. Pick another day with the buyer.",
 } as const;
 
 addEnglish(enDeclErrors);

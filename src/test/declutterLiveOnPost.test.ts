@@ -12,8 +12,8 @@
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |       UPDATE public.declutter_items\n         SET status = 'live', updated_at = v_at | UPDATE public.declutter_items\n         SET status = 'pending_review', updated_at = v_at
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |     PERFORM public.declutter_notify(r.buyer_id, 'declutter_offers', 'Listing updated',\n      format('The seller updated |     UPDATE public.declutter_offers SET status = 'voided' WHERE item_id = p_item_id AND status = 'open';\n    PERFORM public.declutter_notify(r.buyer_id, 'declutter_offers', 'Listing updated',\n      format('The seller updated
  * @mutate supabase/migrations/20261030225143_declutter_wanted_report_block_photo_check.sql |  'application'::text, 'declutter_item'::text, 'declutter_wanted'::text])); |  'application'::text, 'declutter_wanted'::text]));
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   IF v_uid IS NULL OR NOT public.has_role(v_uid, 'admin'::public.app_role) THEN |   IF v_uid IS NULL THEN
- * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |           jsonb_build_object('note', v_note, 'report_id', p_report_id, 'was', v_item.status)); |           jsonb_build_object('note', v_note, 'was', v_item.status));
+ * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |   IF v_uid IS NULL OR NOT public.has_role(v_uid, 'admin'::public.app_role) THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  IF v_note IS NULL THEN\n    RAISE EXCEPTION 'review_note_required'\n |   IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501';\n  END IF;\n  IF v_note IS NULL THEN\n    RAISE EXCEPTION 'review_note_required'\n
+ * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |           jsonb_build_object('note', v_note, 'report_id', p_report_id, 'was', v_item.status)); |           jsonb_build_object('note', v_note, 'was', v_item.status));
  * @mutate src/lib/declutter/api.ts |   for (let attempt = 1; attempt <= tries; attempt++) { |   for (let attempt = 1; attempt <= 1; attempt++) {
  * @mutate src/components/declutter/useSellFlowState.ts |       void requestAiCheckWithRetry(id); |       void id;
  * @mutate src/components/declutter/DeclutterEditListing.tsx |       await requestAiCheckWithRetry(item.id, { tries: 2 }); |       void item.id;
@@ -44,7 +44,8 @@ describe("item B: a listing goes live when posted; only a failed automatic check
     // Q2390 p35 (20261103220428) restated publish and the take-down with their not-found as PT404 only.
     expect(newestFunction("declutter_publish_item").file).toContain("20261103220428");
     // Q4-53 (20261209210000, DEC-085) restated the take-down verbatim plus close_reason on the offers it closes.
-    expect(newestFunction("declutter_admin_take_down_item").file).toContain("20261209210000");
+    // Q4-78 DEC-574 (20261211004101) restated the take-down: every open report on the listing is resolved with it.
+    expect(newestFunction("declutter_admin_take_down_item").file).toContain("20261211004101");
     // BUY-11 (20261031083708) restated the edit with the small-edit notice; the rules read here are unchanged.
     // Q2390 p38 (20261103224137) restated it verbatim with its not-found as PT404 only.
     // Q4-53 (20261209210000, DEC-351/DEC-093): the re-check keeps trades and free asks; the notice opens the offer.

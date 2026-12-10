@@ -202,6 +202,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   photo_too_old: "That photo was taken more than 10 minutes ago. Take a new one now with your camera.",
   // Audit 1a #4 (20261029201542): the seller puts it out on the buyer's booked day, never before.
   porch_day_not_yet: "Put it out on the day the buyer picked. You can post the porch photo from that day.",
+  // DEC-171 (fix queue 1203 Q4-78, 20261211004102): and never after it.
+  porch_day_over: "Your pickup day has passed. Pick another day with the buyer.",
   already_picked_up: "The buyer already picked up this item.",
   seller_set_out: "The seller set the item out. If it isn't there, report a problem.",
   // Fix queue 12-03 Q1-06 (DEC-156, 20261203175522): the porch seller reports a missed pickup only after the porch photo.

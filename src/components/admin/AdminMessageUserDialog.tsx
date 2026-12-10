@@ -33,8 +33,9 @@ import type { Database } from "@/integrations/supabase/types";
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 interface AdminMessageUserDialogProps {
-  /** Target profile. When null, the dialog is closed. */
-  profile: Profile | null;
+  /** Target profile. When null, the dialog is closed. Only the id and name are
+   *  read, so a report row can open it too (DEC-583). */
+  profile: Pick<Profile, "user_id" | "full_name"> | null;
   onClose: () => void;
 }
 

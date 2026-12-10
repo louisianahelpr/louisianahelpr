@@ -14,7 +14,7 @@
 --     longer live and drops out on the existing status check; one still live is alerted as before.
 -- Both functions are restated VERBATIM from their newest definitions
 -- (20261206150101_declutter_saved_search_alert_free_word.sql, 20261207163627_wanted_notices_say_wanted_post.sql);
--- only the lines marked "CHANGED 20261209172403" are new. No money moves; grants restated (service_role only).
+-- only the lines marked "CHANGED 20261210230500" are new. No money moves; grants restated (service_role only).
 -- Replay-safe: CREATE OR REPLACE of the same signatures.
 -- Proof: src/test/pglite/q479AlertsWaitForCheck.pglite.mjs (applied 3x; red with NEW_MIGRATION=skip).
 -- Guard: src/test/fixQueue1203/q4-79.test.tsx (DEC-307).
@@ -40,7 +40,7 @@ DECLARE
   v_rerun boolean;
   v_more integer;
   v_retry timestamptz;
-  -- CHANGED 20261209172403 (DEC-307): the listing's photo check.
+  -- CHANGED 20261210230500 (DEC-307): the listing's photo check.
   v_ai_checked timestamptz;
   v_ai_flag text;
 BEGIN
@@ -55,7 +55,7 @@ BEGIN
     RETURN 0;
   END IF;
 
-  -- CHANGED 20261209172403 (DEC-307): no alert goes out before the listing's photo check says it is fine. A listing
+  -- CHANGED 20261210230500 (DEC-307): no alert goes out before the listing's photo check says it is fine. A listing
   -- goes live at Post and is checked right after (LEAD-POST-SLOW); this queue runs every minute, so it used to alert
   -- before the check and a listing the check then took down had already been sent to members. Unless an admin
   -- approved it since it went live (their decision stands): a flagged listing is dropped, and an unchecked one waits
@@ -244,7 +244,7 @@ DECLARE
   q record;
   e record;
   h record;
-  g record; -- CHANGED 20261209172403 (DEC-307)
+  g record; -- CHANGED 20261210230500 (DEC-307)
   v_items integer := 0;
   v_alerts integer := 0;
   v_failed integer := 0;
@@ -292,7 +292,7 @@ BEGIN
   END LOOP;
   FOR q IN SELECT * FROM public.declutter_wanted_queue ORDER BY queued_at, item_id LIMIT 200 LOOP
     BEGIN
-      -- CHANGED 20261209172403 (DEC-307): Wanted matches wait for the listing's photo check, the same rule as
+      -- CHANGED 20261210230500 (DEC-307): Wanted matches wait for the listing's photo check, the same rule as
       -- deliver_saved_search_item_alerts: unless an admin approved it since it went live, a flagged listing is
       -- dropped from the queue, and an unchecked one stays queued for up to 30 minutes after it went live.
       SELECT i.live_at, i.admin_approved_at, pv.ai_checked_at, pv.ai_flag_reason INTO g

@@ -289,14 +289,13 @@ describe("Q3-38 Set up selling's price drops", () => {
   it("V-236: what the switch says is what is saved (off saves drops off; left on saves them on)", async () => {
     await open();
     fireEvent.click(screen.getByRole("switch", { name: /Lower the price over time/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
+    // FTU-1234: the times start at the shown every day 5-8 PM, so no day needs picking first.
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
     expect(saveDefaults.mock.calls[0][1]).toMatchObject({ drops: false, dropPct: 5, floorPct: 50, acceptsTrades: false });
     cleanup();
     saveDefaults.mockClear();
     await open();
-    fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
     expect(saveDefaults.mock.calls[0][1]).toMatchObject({ drops: true });

@@ -301,6 +301,8 @@ export const enSellForm = {
   "sf.bl.suggestedN": "Suggested for about {n} items",
   "sf.bl.perItem": "About 10 minutes an item to photograph and list. You can set any price.",
   "sf.bl.use": "Use ${n}",
+  // FTU-1234 (fix queue 12-03): Set up selling starts at the same shown times as the one-item screen.
+  "sf.fs.setupTimesNone": "No pickup times yet. If you save now, buyers can come:",
 } as const;
 
 addEnglish(enSellForm);

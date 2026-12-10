@@ -121,7 +121,7 @@ describe("Q4-43", () => {
     expect(fn).not.toContain("np.declutter_wanted");
     expect(fn).toContain("'type', 'declutter_wanted'");
     // The push and email gates stay in their senders. (Read from the newest restatement, Q1-17 DEC-002, then Q4-79 DEC-307.)
-    const mig = readFileSync(join(process.cwd(), "supabase/migrations/20261209172403_declutter_alerts_wait_for_photo_check.sql"), "utf8");
+    const mig = readFileSync(join(process.cwd(), "supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql"), "utf8");
     expect(mig).toContain("DEC-458");
   });
 });

@@ -9,8 +9,8 @@
  *
  * @mutate src/components/declutter/SellStrikesGate.tsx |   if ((strikes.data ?? 0) < 3) return <>{children}</>; |   if ((strikes.data ?? 0) < 4) return <>{children}</>;
  * @mutate src/pages/declutter/DeclutterSellPage.tsx |       <SellStrikesGate skeleton={<DeclutterSellSkeleton />}>\n |       <>\n
- * @mutate supabase/migrations/20261209172403_declutter_alerts_wait_for_photo_check.sql |     IF v_ai_checked IS NULL AND COALESCE(v_item.live_at, now()) > now() - interval '30 minutes' THEN |     IF false THEN
- * @mutate supabase/migrations/20261209172403_declutter_alerts_wait_for_photo_check.sql |         IF g.ai_flag_reason IS NOT NULL THEN |         IF false THEN
+ * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |     IF v_ai_checked IS NULL AND COALESCE(v_item.live_at, now()) > now() - interval '30 minutes' THEN |     IF false THEN
+ * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |         IF g.ai_flag_reason IS NOT NULL THEN |         IF false THEN
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";

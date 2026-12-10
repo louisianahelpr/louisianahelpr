@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAgeGate } from "@/hooks/useAgeGate";
@@ -32,7 +33,7 @@ import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { anyNeeded, saveSellerSetup, setupNeeds, type SetupNeeds } from "@/lib/declutter/sellerSetupSave";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
-import { PickupTimesEditor, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
+import { FIRST_SALE_WINDOWS, PickupTimesEditor, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
 import { SellerAddressField } from "./SellerAddressField";
 import { noCityInAddress } from "./sellForm";
@@ -51,8 +52,14 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
   const [address, setAddress] = useState("");
   const place = useExactAddressPoint();
   const [area, setArea] = useState("");
-  // No day is picked for them (audit single-free #16): a guessed pickup time would be a promise they never made.
-  const [windows, setWindows] = useState<PickupWindow[]>([]);
+  // FTU-1234 (fix queue 12-03): the times start at every day 5-8 PM, the same start the one-item screen uses
+  // (FirstSalePickup), SHOWN as one line with Change, never hidden (audit single-free #16), so a first-timer is not
+  // made to build a weekly schedule before any photo step.
+  const [windows, setWindows] = useState<PickupWindow[]>(FIRST_SALE_WINDOWS);
+  const [changing, setChanging] = useState(false);
+  // V-241: until the seller changes them, the starting times are a suggestion, said as "No pickup times yet".
+  const [picked, setPicked] = useState(false);
+  const pickTimes: typeof setWindows = (f) => { setPicked(true); setWindows(f); };
   const [problem, setProblem] = useState<string | null>(null);
   // V-236 (fix queue 12-03, Q3-38): the price drops are a switch the seller sees, on as before (SELLER_DEFAULTS).
   const [drops, setDrops] = useState(SELLER_DEFAULTS.drops);
@@ -101,10 +108,19 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-times="">
             <h2 className="text-ds-15 font-semibold text-foreground">{tr("dsu.when")}</h2>
             {/* V-241: with no day picked yet, it says so the same way Declutter settings and Sell do. */}
-            {windows.length === 0
-              ? <p className="text-ds-13 text-muted-foreground" data-setup-no-times="">{tr("sf.fs.setupNoTimes")}</p>
-              : <p className="text-ds-13 text-muted-foreground">{tr("dsu.pickOne")}</p>}
-            <PickupTimesEditor windows={windows} setWindows={setWindows} />
+            {windows.length === 0 && <p className="text-ds-13 text-muted-foreground" data-setup-no-times="">{tr("sf.fs.setupNoTimes")}</p>}
+            {/* FTU-1234: one line, as on the one-item screen; the day chips only behind Change. */}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <p className="min-w-0 flex-1 text-ds-14 text-foreground [overflow-wrap:anywhere]">
+                <span className="font-semibold" data-setup-times-label="">{tr(picked ? "sf.fs.times" : "sf.fs.setupTimesNone")}</span>{" "}
+                <span data-setup-times-line="">{daysAndHours(windows)}</span>
+              </p>
+              <InlineTextButton className="text-ds-14 font-semibold text-[hsl(var(--sage-ink))]" aria-expanded={changing} data-setup-times-change=""
+                onClick={() => setChanging((c) => !c)}>
+                {changing ? tr("sf.fs.done") : tr("sf.fs.change")}
+              </InlineTextButton>
+            </div>
+            {changing && <PickupTimesEditor windows={windows} setWindows={pickTimes} />}
           </section>
         )}
         {/* V-238 (fix queue 12-03, Q3-38): the intro says "where and when", so a seller whose times are already saved

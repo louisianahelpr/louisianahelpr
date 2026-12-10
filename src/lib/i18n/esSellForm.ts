@@ -282,4 +282,5 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.bl.suggestedN": "Sugerido para unos {n} artículos",
   "sf.bl.perItem": "Más o menos 10 minutos por artículo para tomar las fotos y publicarlo. Puede poner cualquier precio.",
   "sf.bl.use": "Usar ${n}",
+  "sf.fs.setupTimesNone": "Todavía no tiene horarios de recogida. Si guarda ahora, los compradores pueden venir:",
 };

@@ -92,6 +92,8 @@ vi.mock("@/integrations/supabase/client", () => {
   });
   return { supabase: deep("supabase") };
 });
+// Q4-79 DEC-309: the strikes gate has its own test (q4-79.test.tsx); here it lets the sell screen through.
+vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
 vi.mock("@/lib/declutter/api", () => {
   const rec = <T,>(name: string, v: T) => async () => { h.calls.push(name); return v; };
   return {

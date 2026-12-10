@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261209172403_declutter_alerts_wait_for_photo_check.sql (fix queue 12-03 Q4-79, DEC-307):
+ * PGlite proof for 20261210230500_declutter_alerts_wait_for_photo_check.sql (fix queue 12-03 Q4-79, DEC-307):
  * saved-search and Wanted alerts wait for the listing's photo check.
  *
  *   node src/test/pglite/q479AlertsWaitForCheck.pglite.mjs                     # applied 3x: ALL PASS
@@ -22,7 +22,7 @@ const BEFORE = ["20261031023451_saved_search_keeps_its_origin.sql", "20261031091
   "20261031220326_saved_search_price_drop_alerts.sql", "20261031222115_saved_search_keeps_declutter_filters.sql",
   "20261031224850_saved_search_price_drop_counts.sql", "20261102025235_declutter_saved_search_alerts_wanted_matches.sql",
   "20261204085617_declutter_saved_search_buyer_price_trades_ways.sql", "20261206150101_declutter_saved_search_alert_free_word.sql"];
-const THIS = "20261209172403_declutter_alerts_wait_for_photo_check.sql";
+const THIS = "20261210230500_declutter_alerts_wait_for_photo_check.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: the OLD functions (expect FAILs)");
 const MIGRATION = readFileSync(MIG_DIR + THIS, "utf8");

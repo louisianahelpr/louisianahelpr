@@ -17,7 +17,7 @@
  * @mutate src/pages/search/SearchPage.tsx | !seen.has(it.id) && matchesSearch(q, it) | !seen.has(it.id)
  * @mutate src/lib/declutter/searchMatch.ts |     const loose = w.length >= 3 && w.endsWith("y") ? w.slice(0, -1) : w; |     const loose = w;
  * @mutate src/lib/declutter/searchMatch.ts |     return `or(${t}.ilike.*${loose}*,${d}.ilike.*${loose}*,${c}.ilike.*${loose}*)`; |     return `or(${t}.ilike.*${loose}*)`;
- * @mutate supabase/migrations/20261209172403_declutter_alerts_wait_for_photo_check.sql |       AND public.declutter_search_matches(s.query, v_item.title, v_item.description, v_item.category) |       AND (s.query IS NULL OR strpos(lower(v_item.title), lower(btrim(s.query))) > 0)
+ * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |       AND public.declutter_search_matches(s.query, v_item.title, v_item.description, v_item.category) |       AND (s.query IS NULL OR strpos(lower(v_item.title), lower(btrim(s.query))) > 0)
  * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |           AND public.declutter_search_matches(s.query, i.title, i.description, i.category) |           AND (s.query IS NULL OR strpos(lower(i.title), lower(btrim(s.query))) > 0)
  */
 import { readFileSync } from "node:fs";

@@ -771,7 +771,7 @@ async function createDraftRow(f: DraftFields, withId?: string): Promise<string> 
  * "Already posted" and opens it (itemId).
  */
 export class AlreadyPosted extends Error {
-  readonly userMessage = "Already posted. It's under Selling.";
+  readonly userMessage = wordInLang("dsv.alreadyPosted", "Already posted. It's under Selling.");
   constructor(readonly itemId: string) {
     super("already_posted");
   }

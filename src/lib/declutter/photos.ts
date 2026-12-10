@@ -16,6 +16,7 @@
  */
 import { compressImage } from "@/lib/imageCompression";
 import { declutterErrorMessage, ListingPhotoError } from "./errors";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * What a listing photo is once cleaned: always a re-encoded JPEG. A subset of
@@ -26,6 +27,11 @@ export const LISTING_PHOTO_UPLOAD_TYPES: readonly string[] = ["image/jpeg"];
 
 export const LISTING_PHOTO_UNCLEANABLE =
   "We couldn't prepare this photo. Try a different photo, or take a new one with the camera.";
+
+/** DEC-314: LISTING_PHOTO_UNCLEANABLE in the reader's language. */
+function uncleanable(): string {
+  return wordInLang("dph.uncleanable", LISTING_PHOTO_UNCLEANABLE);
+}
 
 /** True when JPEG bytes carry an EXIF or XMP metadata block (APP1). */
 export function jpegHasMetadata(bytes: Uint8Array): boolean {
@@ -61,21 +67,21 @@ async function fileBytes(file: Blob): Promise<Uint8Array> {
  * moving-out mode pass a smaller size (they go to the photo tool only).
  */
 export async function cleanListingPhoto(file: File, maxDimension = 1920, quality = 0.82): Promise<File> {
-  if (!file.type.startsWith("image/")) throw new ListingPhotoError("Only photos can be added to a listing.");
+  if (!file.type.startsWith("image/")) throw new ListingPhotoError(wordInLang("dph.onlyPhotos", "Only photos can be added to a listing."));
   let cleaned: File;
   try {
     cleaned = await compressImage(file, maxDimension, quality, undefined, { tryHeic: true });
   } catch {
-    throw new ListingPhotoError(LISTING_PHOTO_UNCLEANABLE);
+    throw new ListingPhotoError(uncleanable());
   }
   // compressImage returns the original on no canvas / empty blob.
-  if (cleaned === file || cleaned.type !== "image/jpeg") throw new ListingPhotoError(LISTING_PHOTO_UNCLEANABLE);
+  if (cleaned === file || cleaned.type !== "image/jpeg") throw new ListingPhotoError(uncleanable());
   // Apple's JPEG encoder (iOS Safari / WKWebView, WebKit) writes its OWN APP1 and APP13 segments into a canvas
   // re-encode (measured 2026-10-28: markers e0, e1:76, ed:56, ...), so refusing any APP1 refused every photo on
   // an iPhone. The re-encode holds pixels only (the source file's EXIF/GPS never reaches the canvas), and every
   // APPn but APP0 (JFIF) and every comment is stripped here anyway; a header that cannot be walked is refused.
   const stripped = stripJpegAppSegments(await fileBytes(cleaned));
-  if (!stripped || jpegHasMetadata(stripped)) throw new ListingPhotoError(LISTING_PHOTO_UNCLEANABLE);
+  if (!stripped || jpegHasMetadata(stripped)) throw new ListingPhotoError(uncleanable());
   return new File([stripped as unknown as BlobPart], cleaned.name, { type: "image/jpeg", lastModified: cleaned.lastModified });
 }
 
@@ -151,8 +157,10 @@ export function listingPhotoPath(sellerId: string, itemId: string, nonce: string
 /** Which photos weren't added and why, in one line; null when none. */
 export function unusablePhotosNote(unusable: readonly { name: string; error: unknown }[]): string | null {
   if (unusable.length === 0) return null;
-  const shown = unusable.slice(0, 5).map((u) => u.name || "A photo").join(", ");
-  const more = unusable.length > 5 ? ` and ${unusable.length - 5} more` : "";
-  const subject = unusable.length === 1 ? `This photo wasn't added (${shown}):` : `${unusable.length} photos weren't added (${shown}${more}):`;
+  const names = unusable.slice(0, 5).map((u) => u.name || wordInLang("dph.aPhoto", "A photo")).join(", ");
+  const extra = unusable.length - 5;
+  const more = extra > 0 ? wordInLang("dph.more", ` and ${extra} more`, { n: extra }) : "";
+  const subject = unusable.length === 1 ? wordInLang("dph.one", `This photo wasn't added (${names}):`, { names })
+    : wordInLang("dph.many", `${unusable.length} photos weren't added (${names}${more}):`, { n: unusable.length, names, more });
   return `${subject} ${declutterErrorMessage(unusable[0].error)}`;
 }

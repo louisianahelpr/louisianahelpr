@@ -268,6 +268,12 @@ const CONVERTED = [
   "src/components/declutter/DeclutterGallery.tsx",
   "src/components/declutter/DeclutterGuest.tsx",
   "src/components/declutter/DeclutterItemView.tsx",
+  // Fix queue 1203 Q4-56 (DEC-314): the sell chooser, the selling setup screen, its address notes and the moving sale's details.
+  "src/components/declutter/DeclutterSellChooser.tsx",
+  "src/components/declutter/SellerSetup.tsx",
+  "src/components/declutter/AddressNeedsExactSpot.tsx",
+  "src/components/declutter/SellerAddressField.tsx",
+  "src/components/declutter/DeclutterMovingSaleDetails.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */

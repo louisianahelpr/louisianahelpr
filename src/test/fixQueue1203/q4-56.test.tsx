@@ -10,6 +10,16 @@
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |                 {t("sf.ph.makeCover")} |                 Make cover
  * @mutate src/components/declutter/SellProgress.tsx | {t(STEP_WORDS[r.step])} | {STEP_WORDS[r.step] === "sf.pg.photos" ? "Uploading photos" : t(STEP_WORDS[r.step])}
  * @mutate src/components/declutter/SellProgress.tsx | {t("sf.pg.readingNow")} | Reading your photos…
+ * @mutate src/components/declutter/SellerSetup.tsx | {save.isPending ? tr("dsu.saving") : tr("dsu.save")} | {save.isPending ? "Saving…" : "Save and continue"}
+ * @mutate src/components/declutter/AddressNeedsExactSpot.tsx | <p className="font-semibold">{t("dad.foundArea")}</p> | <p className="font-semibold">We found your area, but not your house on the map.</p>
+ * @mutate src/components/declutter/DeclutterMovingSaleDetails.tsx | {t("dms.name")} <span | Sale name <span
+ * @mutate src/lib/declutter/movingSale.ts |   return wordInLang("dms.outOn", `Moving out ${date}. ${items}.`, { date, items }); |   return `Moving out ${date}. ${items}.`;
+ * @mutate src/lib/declutter/moves.ts | return wordInLang("dms.rowPrice", "Give each item a price between $1 and $1,000."); | return "Give each item a price between $1 and $1,000.";
+ * @mutate src/lib/declutter/photos.ts |   return wordInLang("dph.uncleanable", LISTING_PHOTO_UNCLEANABLE); |   return LISTING_PHOTO_UNCLEANABLE;
+ * @mutate src/components/declutter/sellForm.ts |   return wordInLang("dsu.noCity", NO_CITY_IN_ADDRESS); |   return NO_CITY_IN_ADDRESS;
+ * @mutate src/components/declutter/useSavedPickup.ts | line: usable.length === 1 ? wordInLang("dsv.pickupAt", `Pickup at ${first.label}`, { place: first.label }) | line: usable.length === 1 ? `Pickup at ${first.label}`
+ * @mutate src/components/declutter/useSellSaved.ts | notSaved: wordInLang("dsv.notSaved", NOT_SAVED), | notSaved: NOT_SAVED,
+ * @mutate src/lib/declutter/api.ts | readonly userMessage = wordInLang("dsv.alreadyPosted", "Already posted. It's under Selling."); | readonly userMessage = "Already posted. It's under Selling.";
  * @mutate src/components/declutter/sellForm.ts |   return category === "furniture" \|\| category === "appliances" ? "large" : "small"; |   return "small";
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -105,6 +115,14 @@ import { esSellForm } from "@/lib/i18n/esSellForm";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { SellerSetupGate } from "@/components/declutter/SellerSetup";
+import { AddressNeedsExactSpot } from "@/components/declutter/AddressNeedsExactSpot";
+import { MovingSaleDetails } from "@/components/declutter/DeclutterMovingSaleDetails";
+import { movingSaleLine, movingSaleWhen } from "@/lib/declutter/movingSale";
+import { moveRowProblem } from "@/lib/declutter/moves";
+import { unusablePhotosNote } from "@/lib/declutter/photos";
+import { noCityInAddress, NO_CITY_IN_ADDRESS } from "@/components/declutter/sellForm";
+import { pickupFromPlaces } from "@/components/declutter/useSavedPickup";
 
 function open(entry = "/declutter/sell") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -234,5 +252,66 @@ describe("Q4-56: listing an item", () => {
     const reading = render(<ReadingPhotos adding={{ ready: 2, total: 5 }} sorting={{ done: 0, total: 3 }} found={0} />);
     for (const w of ["Leyendo sus fotos…", "Agregando fotos (2 de 5)", "Separando en artículos", "Escribiendo cada anuncio"]) expect(reading.container.textContent, w).toContain(w);
     expect(reading.container.textContent).not.toMatch(/Reading|Adding|Sorting|Writing/);
+  });
+});
+
+describe("Q4-56: the rest of selling reads in Spanish (DEC-314)", () => {
+  const wrap = (ui: React.ReactNode) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(<QueryClientProvider client={qc}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
+  };
+  const spanish = async () => { setLang("es"); await ensureLangLoaded(); };
+
+  it("DEC-314: the Set up selling screen reads in Spanish", async () => {
+    h.user = { id: "u1" };
+    await spanish();
+    const { container } = wrap(<SellerSetupGate><p>form</p></SellerSetupGate>);
+    // AppPage is mocked here (its title is checked in sellerSetup.test.tsx), so the screen's own words are read.
+    await screen.findByText(esDeclSell["dsu.intro"]);
+    for (const k of ["dsu.intro", "dsu.address", "dsu.addressPrivate", "dsu.when", "dsu.save"] as const) expect(container.textContent, k).toContain(esDeclSell[k]);
+    expect(screen.getByPlaceholderText(esDeclSell["dad.placeholder"])).toBeTruthy();
+    for (const w of ["Set up selling", "Pickup address", "When buyers can come", "Save and continue", "Buyers need to know"]) expect(container.textContent, w).not.toContain(w);
+  });
+
+  it("DEC-314: the exact-spot note and the moving sale's details read in Spanish", async () => {
+    await spanish();
+    const note = wrap(<AddressNeedsExactSpot typedAddress="1 Main St" inexact={{ address: "1 Main St" }} locating={false} shareMyLocation={async () => {}} />);
+    expect(note.container.textContent).toContain(esDeclSell["dad.foundArea"]);
+    expect(note.container.textContent).toContain(esDeclSell["dad.atAddress"]);
+    expect(note.container.textContent).not.toMatch(/We found your area|I'm at this address/);
+    cleanup();
+    const sale = wrap(<MovingSaleDetails userId="u1" moveOutOn="2026-12-20" today="2026-12-07" />);
+    for (const k of ["dms.name", "dms.starts", "dms.publicNote", "dms.save"] as const) expect(sale.container.textContent, k).toContain(esDeclSell[k]);
+    expect(sale.container.textContent).not.toMatch(/Sale name|Sale starts|Save sale details/);
+  });
+
+  it("DEC-314: the moving sale line, the row checks, the photo notes and the saved-work notes read in Spanish", async () => {
+    await spanish();
+    expect(movingSaleLine("2026-12-07", 1, "2026-12-07")).toBe("Se muda hoy. 1 artículo a la venta.");
+    expect(movingSaleLine("2026-12-14", 12, "2026-12-07")).toMatch(/^Se muda el .+\. 12 artículos a la venta\.$/);
+    expect(movingSaleWhen("2026-12-01", "2026-12-14", 3, "2026-12-07")).toContain("3 artículos a la venta");
+    expect(moveRowProblem({ title: "Chair", price: "5000", floor: "" })).toBe(esDeclSell["dms.rowPrice"]);
+    expect(unusablePhotosNote([{ name: "a.heic", error: new Error("x") }])).toMatch(/^Esta foto no se agregó \(a\.heic\):/);
+    const realPhotos = await vi.importActual<typeof import("@/lib/declutter/photos")>("@/lib/declutter/photos");
+    await expect(realPhotos.cleanListingPhoto(new File(["x"], "a.txt", { type: "text/plain" }))).rejects.toThrow(esDeclSell["dph.onlyPhotos"]);
+    expect(noCityInAddress()).toBe(esDeclSell["dsu.noCity"]);
+    expect(pickupFromPlaces([{ id: "p", label: "Casa", address: "1 Main St, Baton Rouge, LA", area: "Baton Rouge", lat: 30, lng: -91, position: 0, weekdays: [] }])?.line).toBe("Recogida en Casa");
+    const { AlreadyPosted } = await vi.importActual<typeof import("@/lib/declutter/api")>("@/lib/declutter/api");
+    expect(new AlreadyPosted("i1").userMessage).toBe(esDeclSell["dsv.alreadyPosted"]);
+    // English readers keep the exact English.
+    __resetLangForTests();
+    expect(noCityInAddress()).toBe(NO_CITY_IN_ADDRESS);
+    expect(movingSaleLine("2026-12-07", 2, "2026-12-07")).toBe("Moving out today. 2 items for sale.");
+  });
+
+  it("DEC-314: every new selling word has a Spanish twin and reads plainly", () => {
+    const keys = (Object.keys(enDeclSell) as (keyof typeof enDeclSell)[]).filter((k) => /^(dsu|dad|dms|dph|dsv)\./.test(k));
+    expect(keys.length).toBeGreaterThan(60);
+    for (const k of keys) {
+      expect(esDeclSell[k], k).toBeTruthy();
+      expect(esDeclSell[k], `${k} still English`).not.toBe(enDeclSell[k]);
+      expect(enDeclSell[k], k).not.toMatch(/\u2014|!/);
+      expect(esDeclSell[k], k).not.toMatch(/\u2014/);
+    }
   });
 });

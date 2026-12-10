@@ -13,6 +13,7 @@ import { SELL_ONE_KEY, deviceStore, type SavedPhotos } from "@/lib/declutter/bun
 import type { AiMemory } from "./SellAiDraft";
 import type { FormState } from "./sellForm";
 import { useDeviceSaved } from "./useDeviceSaved";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export interface SellOneWork {
   form: FormState;
@@ -102,7 +103,7 @@ export function useSellSaved(
       });
     },
     warn: hasWork && !finished.current,
-    notSaved: NOT_SAVED,
+    notSaved: wordInLang("dsv.notSaved", NOT_SAVED),
   });
 
   /** Posted, or the seller started over: nothing is left to bring back. */

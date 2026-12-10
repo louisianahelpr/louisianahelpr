@@ -16,6 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchLastSetup } from "@/lib/declutter/lastSetup";
 import { fetchMyPorchPlaces, MY_PORCH_PLACES_KEY, type MyPorchPlace } from "@/lib/declutter/porchPlaces";
 import { fetchSellerDefaults } from "@/lib/declutter/sellerDefaults";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export interface SavedPickup {
   areaLabel: string;
@@ -33,12 +34,14 @@ export function pickupFromPlaces(places: readonly MyPorchPlace[]): SavedPickup |
     .filter((p) => p.address.trim() && p.area.trim() && Number.isFinite(p.lat) && Number.isFinite(p.lng));
   const first = usable[0];
   if (!first) return null;
+  const names = usable.map((p) => p.label).join(", ");
   return {
     areaLabel: first.area.trim(),
     address: first.address.trim(),
     lat: first.lat,
     lng: first.lng,
-    line: usable.length === 1 ? `Pickup at ${first.label}` : `Pickup at ${usable.map((p) => p.label).join(", ")}. Buyers pick one.`,
+    line: usable.length === 1 ? wordInLang("dsv.pickupAt", `Pickup at ${first.label}`, { place: first.label })
+      : wordInLang("dsv.pickupAtMany", `Pickup at ${names}. Buyers pick one.`, { places: names }),
   };
 }
 
@@ -58,7 +61,7 @@ export function useSavedPickup(userId: string | undefined, apply: (p: SavedPicku
   const lastPoint = lastPickup && Number.isFinite(lastPickup.lat) && Number.isFinite(lastPickup.lng) ? lastPickup : null;
   const pickup: SavedPickup | null = fromPlaces
     ?? (lastPoint && lastPickup && (last.data?.areaLabel ?? "").trim()
-      ? { areaLabel: last.data!.areaLabel, address: lastPickup.address, lat: lastPickup.lat, lng: lastPickup.lng, line: `Pickup at ${lastPickup.address}` }
+      ? { areaLabel: last.data!.areaLabel, address: lastPickup.address, lat: lastPickup.lat, lng: lastPickup.lng, line: wordInLang("dsv.pickupAt", `Pickup at ${lastPickup.address}`, { place: lastPickup.address }) }
       : null);
   const applied = useRef(false);
   const applyNow = useRef(apply);

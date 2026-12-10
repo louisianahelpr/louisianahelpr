@@ -361,7 +361,7 @@ export const enDeclDeliver = {
   "ddw.hr.send": "Send rating",
   "ddw.hr.sending": "Sending...",
   "ddw.hr.thanks": "Thanks. Your rating of {who} is saved.",
-  "ddw.hr.shows": "Thanks for rating {who}. It shows on their profile in 14 days.",
+  "ddw.hr.shows": "Thanks for rating {who}. It counts in their stars 14 days after the delivery.",
   "ddw.hr.errAlready": "You already rated this delivery.",
   "ddw.hr.errNotYet": "You can rate the delivery once you tap I got it.",
   "ddw.hr.errClosed": "Ratings close 14 days after the delivery.",

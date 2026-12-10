@@ -342,7 +342,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.hr.send": "Enviar calificación",
   "ddw.hr.sending": "Enviando...",
   "ddw.hr.thanks": "Gracias. Su calificación de {who} quedó guardada.",
-  "ddw.hr.shows": "Gracias por calificar a {who}. Aparece en su perfil en 14 días.",
+  "ddw.hr.shows": "Gracias por calificar a {who}. Cuenta en sus estrellas 14 días después de la entrega.",
   "ddw.hr.errAlready": "Ya calificó esta entrega.",
   "ddw.hr.errNotYet": "Puede calificar la entrega cuando toque Lo recibí.",
   "ddw.hr.errClosed": "Las calificaciones cierran 14 días después de la entrega.",

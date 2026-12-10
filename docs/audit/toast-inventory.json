@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1371,
-    "files": 408,
-    "rendering": 1296,
+    "calls": 1374,
+    "files": 409,
+    "rendering": 1299,
     "suppressedByPolicy": 75,
     "byKind": {
       "confirmConsequential": 48,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 295,
-      "toast.error": 891,
+      "toast": 297,
+      "toast.error": 892,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 82,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 390,
       "template": 87,
-      "dynamic": 954,
+      "dynamic": 957,
       "jsx": 0
     }
   },
@@ -6359,7 +6359,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 120,
+      "line": 123,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6386,7 +6386,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 124,
+      "line": 127,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6396,7 +6396,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 299,
+      "line": 307,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6406,7 +6406,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 487,
+      "line": 495,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9472,6 +9472,70 @@
       "title": {
         "form": "dynamic",
         "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/HelprDeliveryReview.tsx",
+      "line": 40,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"ddw.hr.thanks\", { who })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/HelprDeliveryReview.tsx",
+      "line": 43,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/HelprDeliveryReview.tsx",
+      "line": 59,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"dcr.tapFirst\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },

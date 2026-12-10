@@ -25,9 +25,18 @@ const HELPR_CHOICE = "helpr";
 /**
  * Where the items on the card go (DEC-390, fix queue 12-03): one choice, the Helpr's pick or a partner charity near the
  * items. A charity hands the card its donation job link (`onPostPath`), so the card shows ONE button: the donation job
- * when a charity is picked, the plain haul-away job otherwise. Nothing when no charity is near.
+ * when a charity is picked, the plain haul-away job otherwise. Nothing when no charity is near. `onHasPartners` tells the
+ * card whether the choice shows, so the card drops its fixed "Where it goes" line and this list is the only answer.
  */
-export function DonatePicker({ itemIds, onPostPath }: { itemIds: string[]; onPostPath?: (path: string | null) => void }) {
+export function DonatePicker({
+  itemIds,
+  onPostPath,
+  onHasPartners,
+}: {
+  itemIds: string[];
+  onPostPath?: (path: string | null) => void;
+  onHasPartners?: (has: boolean) => void;
+}) {
   const qc = useQueryClient();
   const ids = itemIds.join(",");
   const key = ["declutter", "donation-partners", ids];
@@ -43,7 +52,11 @@ export function DonatePicker({ itemIds, onPostPath }: { itemIds: string[]; onPos
   useEffect(() => {
     onPostPath?.(chosenId ? donatePostJobPath(haulAwayPostJobPath(ids.split(","))) : null);
   }, [chosenId, ids, onPostPath]);
-  if (rows.length === 0) return null;
+  const hasPartners = rows.length > 0;
+  useEffect(() => {
+    onHasPartners?.(hasPartners);
+  }, [hasPartners, onHasPartners]);
+  if (!hasPartners) return null;
   return (
     <div className="min-w-0 space-y-2" data-donate-picker="">
       <p className="text-ds-15 font-semibold">{t("dsl.don.choose")}</p>

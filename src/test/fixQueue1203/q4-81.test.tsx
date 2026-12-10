@@ -19,6 +19,10 @@
  * @mutate src/components/declutter/DeclutterHaulAway.tsx | t("dsl.haul.jobOne", { n: pay }) | t("dsl.haul.postedOne")
  * @mutate src/lib/declutter/haulAwayLink.ts |   return Math.max(40, sum); |   return sum;
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |             {t("dsl.haul.finishPaying")} |             {t("dsl.haul.seeJob")}
+ * @mutate src/components/declutter/DeclutterHaulAway.tsx |         {!hasPartners && ( |         {true && (
+ * @mutate src/components/declutter/DeclutterDonate.tsx |     onHasPartners?.(hasPartners); |     onHasPartners?.(false);
+ * @mutate src/components/declutter/FreeAsksToPick.tsx | {r.first_pickup_at ? ` · ${firstPickupWords(r.first_pickup_at)}` : null} | {null}
+ * @mutate src/lib/declutter/freeAsks.ts |     if (at > now && (!had.first_pickup_at \|\| at < Date.parse(had.first_pickup_at))) |     if (at > 0 && !had.first_pickup_at)
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
@@ -33,6 +37,7 @@ const state = vi.hoisted(() => ({
   giverAsks: [] as unknown[],
   chosen: null as string | null,
   picks: [] as (string | null)[],
+  noPartners: false,
 }));
 
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false }) }));
@@ -51,9 +56,10 @@ vi.mock("@/lib/declutter/api", () => ({
   withdrawFreeRequest: async () => undefined,
   checkoutFree: async () => "o1",
   pickupsLabel: (n: number) => `${n} pickups`,
+  fetchFreeAsksToPick: async () => [],
 }));
 vi.mock("@/lib/declutter/donate", () => ({
-  fetchDonationPartnersNear: async () => [
+  fetchDonationPartnersNear: async () => state.noPartners ? [] : [
     { id: "p1", name: "St. Vincent de Paul", address: "220 St Vincent de Paul Pl", parish: "East Baton Rouge", takes: null, miles: 2, chosen: state.chosen === "p1" },
   ],
   chooseDonation: async (_ids: string[], id: string | null) => {
@@ -68,6 +74,8 @@ vi.mock("@/lib/declutter/donate", () => ({
 import { FreeClaimPanel, FreeRequestsForGiver, MyFreeAsks, freeWaitingCount } from "@/components/declutter/DeclutterFreeClaim";
 import { HaulAwayCard, HaulAwayItemLine } from "@/components/declutter/DeclutterHaulAway";
 import { haulAwaySuggestedPay } from "@/lib/declutter/haulAwayLink";
+import { FreeAsksToPick, firstPickupWords } from "@/components/declutter/FreeAsksToPick";
+import { groupFreeAsks } from "@/lib/declutter/freeAsks";
 import { haulAwayPayDollars } from "@/lib/declutter/haulAway";
 import type { CartLine, DeclutterItem, DeliverySize } from "@/lib/declutter/api";
 import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
@@ -99,6 +107,7 @@ beforeEach(() => {
   state.giverAsks = [];
   state.chosen = null;
   state.picks = [];
+  state.noPartners = false;
 });
 afterEach(cleanup);
 
@@ -273,5 +282,55 @@ describe("Q4-81 Haul it away", () => {
       expect((esDeclSell as Record<string, string>)[k], k).toBeTruthy();
       expect(enDeclSell[k]).not.toMatch(/—/);
     }
+  });
+
+  it("DEC-390 (review): with charities near, the choice list is the only \"where it goes\"; no fixed Helpr's-pick line", async () => {
+    const { container } = show(<HaulAwayCard group={[haulRow({})]} />);
+    const group = await screen.findByRole("radiogroup", { name: "Pick where it goes" });
+    await waitFor(() => expect(screen.queryByText(/The Helpr's pick of a donation center/)).toBeNull());
+    expect(screen.queryByText("Where it goes")).toBeNull();
+    expect(container.querySelector("[data-haul-where]")).toBeNull();
+    // The choice sits right after the "didn't sell" row, before the pay line and the one button.
+    const pay = screen.getByText(/we suggest \$40\)/);
+    expect(group.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    cleanup();
+    // No charity near: the fixed line is the answer, and there is no list.
+    state.noPartners = true;
+    show(<HaulAwayCard group={[haulRow({})]} />);
+    expect(await screen.findByText("Where it goes")).toBeTruthy();
+    expect(screen.getByText(/^The Helpr's pick of a donation center, or the dump if they won't take it\./)).toBeTruthy();
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+  });
+});
+
+describe("Q4-81 Selling's free items to give", () => {
+  it("FTU-1300: the Selling row says when the first pickup is (an ask ends then)", () => {
+    const soon = new Date(Date.now() + 5 * HOUR).toISOString();
+    show(<FreeAsksToPick rows={[{ item_id: "i1", title: "Crib", asked: 2, first_at: "2026-12-01T00:00:00Z", first_pickup_at: soon }]} />);
+    const sub = document.querySelector("[data-free-ask-sub]") as HTMLElement;
+    expect(sub.textContent).toBe(`Free · 2 asked · ${firstPickupWords(soon)}`);
+    expect(firstPickupWords(soon)).toMatch(/^first pickup (today \d{1,2}(:\d{2})?\s[AP]M|\w{3}, \d{1,2}\/\d{1,2}, \d{1,2}(:\d{2})?\s[AP]M)$/);
+    cleanup();
+    // No pickup time on file (an older ask): the line as before.
+    show(<FreeAsksToPick rows={[{ item_id: "i1", title: "Crib", asked: 1, first_at: "2026-12-01T00:00:00Z" }]} />);
+    expect((document.querySelector("[data-free-ask-sub]") as HTMLElement).textContent).toBe("Free · 1 asked");
+    for (const k of ["dsl.free.firstPickup", "dsl.free.today"] as const) {
+      expect(enDeclSell[k], k).toMatch(/\{time\}/);
+      expect((esDeclSell as Record<string, string>)[k], k).toMatch(/\{time\}/);
+    }
+  });
+
+  it("FTU-1300: the row's first pickup is the soonest one still ahead among the item's open asks", () => {
+    const now = Date.parse("2026-12-07T12:00:00Z");
+    const row = (pickup_at: string | null, created_at = "2026-12-07T08:00:00Z") => ({ item_id: "a", created_at, pickup_at, declutter_items: { title: "Crib" } });
+    const [g] = groupFreeAsks([
+      row("2026-12-07T20:00:00Z"),
+      row("2026-12-07T10:00:00Z"), // already past: not "first pickup"
+      row(null),
+      row("2026-12-07T15:00:00Z"),
+      row("2026-12-08T09:00:00Z"),
+    ], now);
+    expect(g).toMatchObject({ asked: 5, first_pickup_at: "2026-12-07T15:00:00Z" });
+    expect(groupFreeAsks([row(null)], now)[0].first_pickup_at).toBeUndefined();
   });
 });

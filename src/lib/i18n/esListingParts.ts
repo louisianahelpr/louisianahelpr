@@ -75,7 +75,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.f.cancel": "Cancelar",
   "lp.f.saving": "Guardando…",
   "lp.f.loading": "Cargando…",
-  "lp.pp.title": "Lugares para recoger en el porche",
+  "lp.pp.title": "Sus direcciones de recogida",
   "lp.pp.daysRule": "Los compradores vienen en los días y horas de cada lugar.",
   "lp.pp.bothKinds": "Los compradores eligen uno y reciben su dirección después de pagar, o cuando usted confirme en un artículo gratis.",
   "lp.pp.allListings": "Esto aplica a todas sus publicaciones.",

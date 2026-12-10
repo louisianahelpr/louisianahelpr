@@ -48,7 +48,7 @@ export function outcomeHeadline(
   return poster >= 1 ? "Full refund" : poster <= 0 ? "Paid to the Helpr" : "Split decision";
 }
 
-export const REFUNDED_HEADLINE = "Refunded";
+const REFUNDED_HEADLINE = "Refunded";
 export const REFUNDED_NOTE = "Everything except the card cost.";
 export const REFUNDED_NOTE_SETUP_FEE = "Everything except the card cost and the one-time setup fee.";
 
@@ -57,7 +57,7 @@ export const REFUNDED_NOTE_SETUP_FEE = "Everything except the card cost and the 
  * first job, the one-time setup fee too (setupFeeKeptCents reads jobs.onboarding_fee_amount). `setupFeeKept` null
  * means not known, so no line rather than a guess.
  */
-export function refundedNote(setupFeeKept: boolean | null): string | null {
+function refundedNote(setupFeeKept: boolean | null): string | null {
   if (setupFeeKept === null) return null;
   return setupFeeKept
     ? wordInLang("jw.dispute.refundedNoteSetupFee", REFUNDED_NOTE_SETUP_FEE)

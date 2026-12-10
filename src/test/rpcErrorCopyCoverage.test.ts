@@ -24,6 +24,7 @@ import { GIFT_WISH_RPC_ERROR_COPY } from "@/lib/giftWishListApi";
 import { GIFT_WISH_OWN_RPC_ERROR_COPY } from "@/lib/giftWishListOwnApi";
 import { SANTA_RPC_ERROR_COPY } from "@/lib/giftGuideFunApi";
 import { PRICE_ALERT_RPC_ERROR_COPY } from "@/lib/giftPriceAlertsApi";
+import { JOB_VISIT_RPC_ERROR_COPY } from "@/lib/jobVisits";
 import {
   anonExecuteRevoked,
   clientRpcCalls,
@@ -87,6 +88,12 @@ const SILENT_PET_READ = "no message exists at this site: JobPetCareSheet's query
 
 /** Codes a client cannot reach from the place it calls the RPC. Each says why. */
 const UNREACHABLE: Allowlist = {
+  // Job visits (20261209235000): EXECUTE on all four is revoked from anon. get_job_visits' read shows no words at all
+  // (a failed read hides the visit panel; JobVisitPanel).
+  get_job_visits: { not_authenticated: { reason: ANON_REVOKED } },
+  request_job_visit: { not_authenticated: { reason: ANON_REVOKED } },
+  answer_job_visit: { not_authenticated: { reason: ANON_REVOKED } },
+  cancel_job_visit: { not_authenticated: { reason: ANON_REVOKED } },
   // Declutter order cards in one read (20261115185143, builder4b-1115 1b): sendBatch (src/lib/declutter/orderCards.ts)
   // never shows a batch error; any refusal falls back to the per-order read, whose own code and copy stand.
   declutter_my_order_cards: Object.fromEntries(["feature_disabled", "item_not_found", "not_authenticated", "problem_not_found", "too_many_orders"]
@@ -534,7 +541,9 @@ const GIFT_WISH_OWN = GIFT_WISH_OWN_RPC_ERROR_COPY as CopyTable;
 const SANTA = SANTA_RPC_ERROR_COPY as CopyTable;
 // Saved-gift price alerts (src/lib/giftPriceAlertsApi.ts, *_gift_price_alerts.sql): the opt-in card shows these.
 const PRICE_ALERT = PRICE_ALERT_RPC_ERROR_COPY as CopyTable;
-const COPY: CopyTable = { ...SHARED, ...ADMIN, ...HELPR, ...SHOPS, ...HAUL, ...REFUND, ...SELLER_DELIVERY, ...GUARANTEE, ...MEETUP, ...DONATE, ...BUNDLE, ...PROFILE, ...PROFILE_LINK, ...HIRE_ME, ...TRADE, ...HOME_TALK, ...GIFT_WISH, ...GIFT_WISH_OWN, ...SANTA, ...PRICE_ALERT };
+// Job visits (src/lib/jobVisits.ts, 20261209235000): the job page's visit panel and its sheet show these.
+const JOB_VISIT = JOB_VISIT_RPC_ERROR_COPY as CopyTable;
+const COPY: CopyTable = { ...SHARED, ...ADMIN, ...HELPR, ...SHOPS, ...HAUL, ...REFUND, ...SELLER_DELIVERY, ...GUARANTEE, ...MEETUP, ...DONATE, ...BUNDLE, ...PROFILE, ...PROFILE_LINK, ...HIRE_ME, ...TRADE, ...HOME_TALK, ...GIFT_WISH, ...GIFT_WISH_OWN, ...SANTA, ...PRICE_ALERT, ...JOB_VISIT };
 /** An RPC that checks the admin role, read from its latest definition. */
 const ADMIN_GATE = /\bhas_role\s*\([^;]*?'admin'/i;
 /**
@@ -649,7 +658,7 @@ describe("every code a client-called RPC raises has copy at its call site", () =
 
   it("no copy or allowlist entry names a code the RPC does not raise, or an RPC no client calls", () => {
     const stale: string[] = [];
-    for (const [table, entries] of [["RPC_ERROR_COPY", SHARED], ["ADMIN_RPC_ERROR_COPY", ADMIN], ["SELLER_DELIVERY_RPC_ERROR_COPY", SELLER_DELIVERY], ["MEETUP_RPC_ERROR_COPY", MEETUP], ["DONATE_RPC_ERROR_COPY", DONATE], ["BUNDLE_RPC_ERROR_COPY", BUNDLE], ["PROFILE_RPC_ERROR_COPY", PROFILE], ["PROFILE_LINK_RPC_ERROR_COPY", PROFILE_LINK], ["HIRE_ME_RPC_ERROR_COPY", HIRE_ME], ["TRADE_RPC_ERROR_COPY", TRADE], ["GIFT_WISH_RPC_ERROR_COPY", GIFT_WISH], ["GIFT_WISH_OWN_RPC_ERROR_COPY", GIFT_WISH_OWN], ["SANTA_RPC_ERROR_COPY", SANTA], ["PRICE_ALERT_RPC_ERROR_COPY", PRICE_ALERT], ["UNREACHABLE", UNREACHABLE]] as const) {
+    for (const [table, entries] of [["RPC_ERROR_COPY", SHARED], ["ADMIN_RPC_ERROR_COPY", ADMIN], ["SELLER_DELIVERY_RPC_ERROR_COPY", SELLER_DELIVERY], ["MEETUP_RPC_ERROR_COPY", MEETUP], ["DONATE_RPC_ERROR_COPY", DONATE], ["BUNDLE_RPC_ERROR_COPY", BUNDLE], ["PROFILE_RPC_ERROR_COPY", PROFILE], ["PROFILE_LINK_RPC_ERROR_COPY", PROFILE_LINK], ["HIRE_ME_RPC_ERROR_COPY", HIRE_ME], ["TRADE_RPC_ERROR_COPY", TRADE], ["GIFT_WISH_RPC_ERROR_COPY", GIFT_WISH], ["GIFT_WISH_OWN_RPC_ERROR_COPY", GIFT_WISH_OWN], ["SANTA_RPC_ERROR_COPY", SANTA], ["PRICE_ALERT_RPC_ERROR_COPY", PRICE_ALERT], ["JOB_VISIT_RPC_ERROR_COPY", JOB_VISIT], ["UNREACHABLE", UNREACHABLE]] as const) {
       for (const [rpc, codes] of Object.entries(entries)) {
         if (!calls.has(rpc)) stale.push(`${table}.${rpc}: no client calls this RPC`);
         for (const code of Object.keys(codes)) {

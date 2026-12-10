@@ -19,6 +19,7 @@ import { isNativePlatform } from "@/lib/nativeInit";
 import { supabase } from "@/integrations/supabase/client";
 import { track, AhaEvent } from "@/lib/analytics";
 import { report } from "@/lib/errorLogger";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import {
   isPushSupported,
@@ -596,7 +597,7 @@ export async function revokePushDevices(keep: "none" | "this_device"): Promise<v
       keepToken = currentDeviceToken ?? undefined;
     }
     const { error } = await supabase.rpc("revoke_push_devices", { p_keep_token: keepToken, p_keep_endpoint: keepEndpoint });
-    if (error && error.code !== "PGRST202") {
+    if (error && !isMissingRpcNamed(error, "revoke_push_devices")) {
       report(error, { severity: "warning", tags: { area: "push", op: "revokePushDevices" } });
     }
   } catch (err) {

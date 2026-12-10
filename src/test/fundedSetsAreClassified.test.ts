@@ -77,6 +77,9 @@ const LISTED = [
   // FTU-0270 (20261207143951): the abandoned-checkout nudge is refused when the poster's newer re-post of the job is
   // listed or paid, a held card included (a held re-post IS the finished posting); no money moves.
   "claim_checkout_nudge",
+  // Job visits (20261209235000): a Helpr may ask to see a listed job, a held card included (the same set apply_to_job
+  // takes); no money moves, nothing is hired.
+  "request_job_visit",
   // the predicates themselves
   "job_payment_is_listed",
 ] as const;

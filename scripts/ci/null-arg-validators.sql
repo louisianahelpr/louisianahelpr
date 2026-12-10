@@ -44,6 +44,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('can_review_job',                'allow',    'may this party review this job'),
   ('can_send_message_in_job',       'allow',    'may the caller post in this job'),
   ('can_send_message_to_in_job',    'allow',    'may the caller message this receiver'),
+  ('job_visit_chat_open',           'allow',    'job visits (20261209235001): TRUE = the caller has an accepted visit on this open job, so ChatView lets them write first (the send gates re-check)'),
   ('check_dispute_velocity',        'allow',    'TRUE = under the dispute limit (no fraud flag)'),
   ('credential_document_path_ok',   'allow',    'profile credential URL is the member''s own object'),
   ('dispute_evidence_url_ok',       'allow',    'evidence URL is the uploader''s own object for this job'),
@@ -121,6 +122,8 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('declutter_handover_refused',    'deny',     'TRUE refuses this way at checkout (handover_not_offered; Q2462, 20261028235247); both checkouts refuse a NULL way before calling it, and NULL lines match no row (FALSE: nothing ticked to narrow)'),
   ('declutter_pair_talking',        'deny',     'TRUE holds back the "or you get a strike" checkout reminders while a handover chat is open (Q2462, 20261028235249); a NULL side matches no talk (FALSE: the reminders go out as before)'),
   ('are_users_blocked',             'deny',     'TRUE refuses the interaction'),
+  ('job_visit_pair_blocked',        'deny',     'job visits (20261209235000): TRUE = either member blocked the other, so get_job_visits withholds the address and sweep_job_visit_reminders sends nothing (NOT ...); one SQL EXISTS, so a NULL side matches no block (FALSE, never NULL); service_role only, and its callers pass the job''s poster and the visit''s helper_id (sweep: customer_id IS NOT NULL)'),
+  ('job_visit_member_banned',       'deny',     'job visits (20261209235000): TRUE = the member is banned, held or under-13 blocked, so answer_job_visit refuses the accept and get_job_visits / sweep_job_visit_reminders withhold the address and reminder (NOT ...); one SQL EXISTS, so a NULL member matches no profile (FALSE, never NULL); service_role only'),
   ('declutter_member_out',          'deny',     'TRUE = banned or 3 Declutter strikes: the trade is refused (20261014210518)'),
   ('declutter_seller_hidden',       'deny',     'TRUE hides a seller''s Declutter listings (20261014210518)'),
   ('declutter_pair_needs_talk',     'allow',    'TRUE = this buyer and seller have an agreed sale whose shared ways leave out every way that always works, so a handover chat may open and the missed-checkout strike waits (Q2462, 20261028235249); a NULL side matches no cart line and COALESCE makes it FALSE'),
@@ -310,6 +313,8 @@ INSERT INTO q140_case (fn, sub, args, null_at) VALUES
   ('can_review_job',                NULL, ARRAY['''00000000-0000-4000-8140-000000000102''::uuid', '''00000000-0000-4000-8140-00000000000a''::uuid'], ARRAY[1,2]),
   ('can_send_message_in_job',       '00000000-0000-4000-8140-00000000000a', ARRAY['''00000000-0000-4000-8140-000000000101''::uuid'], ARRAY[1]),
   ('can_send_message_to_in_job',    '00000000-0000-4000-8140-00000000000a', ARRAY['''00000000-0000-4000-8140-000000000101''::uuid', '''00000000-0000-4000-8140-00000000000b''::uuid'], ARRAY[1,2]),
+  -- Job visits (20261209235001): B's accepted visit on open job J (the 'job_visit' fixture step).
+  ('job_visit_chat_open',           '00000000-0000-4000-8140-00000000000b', ARRAY['''00000000-0000-4000-8140-000000000101''::uuid'], ARRAY[1]),
   ('check_dispute_velocity',        NULL, ARRAY['''00000000-0000-4000-8140-00000000000a''::uuid'], ARRAY[1]),
   ('credential_document_path_ok',   NULL, ARRAY['''00000000-0000-4000-8140-00000000000a''::uuid', '''insurance''', '''00000000-0000-4000-8140-00000000000a/credentials/insurance-1787168146999.png'''], ARRAY[1,2,3]),
   ('dispute_evidence_url_ok',       NULL, ARRAY['''00000000-0000-4000-8140-00000000000a/disputes/00000000-0000-4000-8140-000000000101/a.png''', '''00000000-0000-4000-8140-00000000000a''::uuid', '''00000000-0000-4000-8140-000000000101''::uuid'], ARRAY[1,2,3]),
@@ -466,14 +471,14 @@ BEGIN
   FOREACH step IN ARRAY ARRAY['public.profiles', 'public.user_roles', 'public.jobs', 'public.applications', 'public.group_job_helpers',
                               'public.declutter_items', 'public.declutter_cart_items', 'public.declutter_pickup_windows', 'public.declutter_meetup_spots',
                               'public.declutter_orders', 'public.declutter_payouts', 'public.shops', 'public.feature_switches',
-                              'public.shop_orders', 'public.shop_reviews', 'public.shop_pickup_addresses', 'public.shop_hours'] LOOP
+                              'public.shop_orders', 'public.shop_reviews', 'public.shop_pickup_addresses', 'public.shop_hours', 'public.job_visits'] LOOP
     BEGIN
       EXECUTE format('ALTER TABLE %s DISABLE TRIGGER USER', step);
     EXCEPTION WHEN OTHERS THEN
       RAISE NOTICE 'q140: triggers stay on for % (%)', step, SQLERRM;
     END;
   END LOOP;
-  FOR step IN SELECT unnest(ARRAY['users', 'profiles', 'role', 'jobs', 'application', 'roster', 'detail_change', 'declutter', 'meetup', 'delivery', 'handed_over', 'tip', 'ship', 'rentals', 'bucket', 'objects', 'shop', 'list_for_seller', 'availability']) LOOP
+  FOR step IN SELECT unnest(ARRAY['users', 'profiles', 'role', 'jobs', 'application', 'roster', 'detail_change', 'declutter', 'meetup', 'delivery', 'handed_over', 'tip', 'ship', 'rentals', 'bucket', 'objects', 'shop', 'list_for_seller', 'availability', 'job_visit']) LOOP
     BEGIN
       CASE step
       WHEN 'users' THEN
@@ -749,6 +754,14 @@ BEGIN
                            '00000000-0000-4000-8140-00000000000a', '00000000-0000-4000-8140-000000000401', 'handed_over',
                            CURRENT_DATE - 5, 'until_accept', 1000, 120, 0, 1120, 'pi_q140digital',
                            now() - interval '4 days', now() - interval '1 day', true)$q$;
+        END IF;
+      WHEN 'job_visit' THEN
+        -- Job visits (20261209235000): B's visit to see open job J, accepted for tomorrow, so
+        -- job_visit_chat_open(J) is TRUE for B (to_regclass: before 20261209235000 there is no table).
+        IF to_regclass('public.job_visits') IS NOT NULL THEN
+          EXECUTE $q$INSERT INTO public.job_visits (job_id, helper_id, slots, status, visit_at, decided_at)
+                   VALUES ('00000000-0000-4000-8140-000000000101', '00000000-0000-4000-8140-00000000000b',
+                           ARRAY[now() + interval '1 day'], 'accepted', now() + interval '1 day', now())$q$;
         END IF;
       WHEN 'availability' THEN
         -- Instant book (20261101063725): B is free a week from today, 09:00-17:00, so

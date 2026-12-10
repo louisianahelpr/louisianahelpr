@@ -228,6 +228,10 @@ const INTENDED_LINK_CHANGES = new Set([
   // sends one "Your crew finished" notice instead; both link the poster's own card ('/posts?job=<id>', where approve
   // is), with job_id. The roll-up wrote no notice before, so the links are added, none removed.
   "20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql::rpc_group_member_mark_done",
+  // JOB-505 (fix queue 12-03 Q4-74): an under-filled crew starting at its hire cutoff now also tells each member who
+  // accepted their spot, on the job's Working link ('/jobs?job=<id>'), with job_id. The poster's notice and its link
+  // are unchanged; nothing gone, one notice added. Proof: src/test/pglite/crewStartTellsMembers.pglite.mjs.
+  "20261209234500_crew_start_notice_tells_members.sql::start_underfilled_crews",
   // DEC-569 review: the Declutter check alerts to the team now open Admin > Declutter ('/admin?view=declutter'), where
   // the held listings are, instead of Admin > Payouts.
   "20261207110215_declutter_check_alerts_open_admin_declutter.sql::declutter_hold_unchecked_listings",

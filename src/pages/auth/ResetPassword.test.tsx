@@ -9,7 +9,7 @@
  * when that fails.
  *
  * @mutate src/pages/auth/ResetPassword.tsx | setOthersSignedOut(await signOutOtherDevices()); | setOthersSignedOut(true);
- * @mutate src/lib/authSignOut.ts | return !error; | return true;
+ * @mutate src/lib/authSignOutOthers.ts | return !error; | return true;
  *
  * OA-014: a `#type=recovery` fragment alone no longer unlocks the form; it
  * waits for a real session and calls the link dead if none arrives.

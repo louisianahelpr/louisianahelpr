@@ -82,7 +82,7 @@ export const enListingParts = {
   "lp.f.cancel": "Cancel",
   "lp.f.saving": "Saving…",
   "lp.f.loading": "Loading…",
-  "lp.pp.title": "Porch pickup places",
+  "lp.pp.title": "Your pickup addresses",
   "lp.pp.daysRule": "Buyers come on each place's own days and hours.",
   "lp.pp.bothKinds": "Buyers pick one and get its address after paying, or once you confirm on a free item.",
   "lp.pp.allListings": "This applies to all your listings.",

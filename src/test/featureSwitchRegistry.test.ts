@@ -100,6 +100,9 @@ export const OWNER_APPROVED_GO_LIVE: Readonly<Record<string, string>> = {
   // some you can easly answer or claude can", with the owner's standing rule that fixes and features ship on for
   // everyone (relayed by the lead 11-03).
   "20261103214000_ai_support_answers_on_for_everyone.sql": "ai_support_answers",
+  // quotes: owner 2026-12-09 ~2:45 PM (through the lead, offers workflow): "once Q2116 is fixed, Quotes go ON for
+  // everyone". Q2116's fix is 20261209203135, which runs first. Proof: src/test/pglite/quotesOnForEveryone.pglite.mjs.
+  "20261209204414_quotes_on_for_everyone.sql": "quotes",
 };
 
 export function readRegistryFromMigrations(

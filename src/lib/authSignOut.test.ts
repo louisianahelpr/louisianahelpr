@@ -326,7 +326,7 @@ describe("signOutWithPushCleanup", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     localStorage.setItem(TOKEN_KEY, JSON.stringify({ access_token: "x" }));
     signOut.mockResolvedValueOnce({ error: { name: "AuthApiError", message: "network" } as never });
-    const { signOutOtherDevices } = await import("./authSignOut");
+    const { signOutOtherDevices } = await import("./authSignOutOthers");
     await signOutOtherDevices();
     expect(localStorage.getItem(TOKEN_KEY)).not.toBeNull();
     localStorage.removeItem(TOKEN_KEY);
@@ -362,7 +362,7 @@ describe("signOutWithPushCleanup", () => {
 // @mutate src/lib/authSignOut.ts | const { data } = await supabase.auth.getSession(); | const { data: { user } } = await supabase.auth.getUser(); const data = { session: { user } };
 
 // "others" keeps THIS device signed in, so nothing of this device is torn down.
-// @mutate src/lib/authSignOut.ts | const { error } = await supabase.auth.signOut({ scope: "others" }); | const { error } = await signOutWithPushCleanup();
+// @mutate src/lib/authSignOutOthers.ts | const { error } = await supabase.auth.signOut({ scope: "others" }); | const { error } = await signOutWithPushCleanup();
 describe("signOutWithPushCleanup and Cache Storage (Q1174)", () => {
   const cachesDelete = vi.fn(async (_name: string) => true);
   beforeEach(() => {
@@ -395,7 +395,7 @@ describe("signOutWithPushCleanup and Cache Storage (Q1174)", () => {
 
 describe("signOutOtherDevices", () => {
   it("revokes other sessions and leaves this device's push token, route and cache alone", async () => {
-    const { signOutOtherDevices } = await import("./authSignOut");
+    const { signOutOtherDevices } = await import("./authSignOutOthers");
     expect(await signOutOtherDevices()).toBe(true);
     expect(signOut).toHaveBeenCalledWith({ scope: "others" });
     expect(unregisterPushOnSignOut).not.toHaveBeenCalled();
@@ -404,7 +404,7 @@ describe("signOutOtherDevices", () => {
     expect(removePersistedClient).not.toHaveBeenCalled();
   });
   it("reports failure on an error or a throw", async () => {
-    const { signOutOtherDevices } = await import("./authSignOut");
+    const { signOutOtherDevices } = await import("./authSignOutOthers");
     signOut.mockResolvedValueOnce({ error: { message: "x" } } as never);
     expect(await signOutOtherDevices()).toBe(false);
     signOut.mockRejectedValueOnce(new Error("lock"));

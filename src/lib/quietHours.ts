@@ -2,7 +2,7 @@
 // A copy of supabase/functions/send-push-notification/quietHours.ts (the edge function cannot import from src/,
 // and src/ cannot import Deno code). Same window, same zone: a chime never sounds when the push would be held.
 // src/test/fixQueue1203/q4-61.test.ts checks the two bodies stay the same.
-export const QUIET_HOURS_TIME_ZONE = 'America/Chicago'
+const QUIET_HOURS_TIME_ZONE = 'America/Chicago'
 
 // Parse a Postgres `time` value (typically `HH:MM:SS` or `HH:MM`) into
 // minutes-since-midnight. Returns NaN for unparseable input so the

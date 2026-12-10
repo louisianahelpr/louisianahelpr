@@ -323,6 +323,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.add.st.check": "El Helpr dice que ya terminó. Revíselo y apruébelo",
   "ddw.add.st.redo": "El Helpr está arreglando algo que usted pidió",
   "ddw.add.st.problem": "Se reportó un problema",
+  "ddw.add.st.cancelled": "Cancelado",
   "ddw.q462.endBackBuyer": "No se pudo terminar la entrega y el artículo volvió al vendedor. Lo que pasa con su dinero aparece en este pedido.",
   "ddw.q462.endBackSeller": "No se pudo terminar la entrega, así que el artículo volvió a usted.",
   "ddw.q462.endCollectedBuyer": "Usted lo recogió de {who}.",

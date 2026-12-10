@@ -93,6 +93,9 @@ describe("a listing closes at its start time (Q1401)", () => {
       "get_open_jobs_for_map",
       "get_public_open_jobs",
       "get_ranked_open_jobs",
+      // Job visits (20261209235000): asking to see a job is refused once its start passed (job_offer_cutoff), the
+      // apply gate's own rule.
+      "request_job_visit",
     ]);
   });
 

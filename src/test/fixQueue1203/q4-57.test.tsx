@@ -238,7 +238,7 @@ describe("Q4-57", () => {
     expect(lfs.helprDeleteListing).not.toHaveBeenCalled();
     expect(await screen.findByText("Delete this listing?")).toBeTruthy();
     expect(screen.getByText("Its photos are deleted too.")).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("button", { name: "Delete" }).at(-1)!);
+    fireEvent.click(screen.getAllByRole("button", { name: "Delete" }).slice(-1)[0]!);
     await waitFor(() => expect(lfs.helprDeleteListing).toHaveBeenCalledWith("helpr-1", "item-1"));
     // The add form.
     fireEvent.click(screen.getByRole("button", { name: "Add listing for Ann" }));

@@ -40,7 +40,7 @@ const h = vi.hoisted(() => ({
   order: [] as string[],
   invoke: null as unknown as ReturnType<typeof vi.fn>,
   rpc: null as unknown as ReturnType<typeof vi.fn>,
-  toast: null as unknown as ReturnType<typeof vi.fn>,
+  toast: null as unknown as ReturnType<typeof vi.fn> & { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> },
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: h.profile, isLoading: false }) }));
 vi.mock("@/lib/payoutAfterHireSwitch", () => ({ usePayoutAfterHireOn: () => true, payoutAfterHireOn: () => true }));
@@ -304,7 +304,7 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
     expect(pdfText.lines).toContain("Período: 2026");
     expect(pdfText.lines).toContain("Generado: 10 de febrero de 2027");
     expect(pdfText.head[0]).toEqual(["Fecha", "Trabajo", "Categoría", "Parroquia", "Impuesto", "Bruto", "Impuesto de la parroquia", "Pago neto"]);
-    expect(pdfText.lines.at(-1)).toContain(esMoneyPages["mny.x.pdfKeep"]);
+    expect(pdfText.lines.slice(-1)[0]).toContain(esMoneyPages["mny.x.pdfKeep"]);
     expect(pdfText.lines.join("\n")).not.toMatch(/earnings statement|Name:|Period:|Generated:|Keep this statement/);
   });
 

@@ -409,7 +409,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
     await screen.findByText("Mirror");
     const rows = Array.from(container.querySelectorAll("[data-listing-row]"));
     // Q4-65 FTU-1189: the rejected one (Mirror) is in Selling history, not a row.
-    expect(rows.length).toBe(EVERY_STATUS.filter((i) => isListingsRow(i)).length);
+    expect(rows.length).toBe(EVERY_STATUS.filter((i) => isListingsRow(i as DeclutterItem)).length);
     expect(rows.length).toBeGreaterThan(3);
     for (const r of rows) {
       expect(r.querySelectorAll("[data-listing-thumb]")).toHaveLength(1);

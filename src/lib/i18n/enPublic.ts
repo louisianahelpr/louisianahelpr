@@ -399,7 +399,7 @@ export const enPublic = {
   "safety.intro": "How we help keep you safe when you hire someone or buy and sell locally.",
   "safety.reportHelpLink": "How reporting works",
   // JOB-012 (fix queue 1203): the guest save button.
-  "pub.job.saveGuest": "Save this job. You'll sign up to keep it.",
+  "pub.job.saveGuest": "Save this job. You’ll sign up to keep it.",
 } as const;
 
 addEnglish(enPublic);

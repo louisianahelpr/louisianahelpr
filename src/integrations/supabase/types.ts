@@ -8736,6 +8736,85 @@ export type Database = {
           },
         ]
       }
+      job_visit_reminder_sends: {
+        Row: {
+          kind: string
+          sent_at: string
+          visit_id: string
+        }
+        Insert: {
+          kind: string
+          sent_at?: string
+          visit_id: string
+        }
+        Update: {
+          kind?: string
+          sent_at?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_visit_reminder_sends_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "job_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_visits: {
+        Row: {
+          cancelled_by: string | null
+          created_at: string
+          decided_at: string | null
+          helper_id: string
+          id: string
+          job_id: string
+          note: string | null
+          slots: string[]
+          status: string
+          suggested_at: string | null
+          updated_at: string
+          visit_at: string | null
+        }
+        Insert: {
+          cancelled_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+          helper_id: string
+          id?: string
+          job_id: string
+          note?: string | null
+          slots: string[]
+          status?: string
+          suggested_at?: string | null
+          updated_at?: string
+          visit_at?: string | null
+        }
+        Update: {
+          cancelled_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+          helper_id?: string
+          id?: string
+          job_id?: string
+          note?: string | null
+          slots?: string[]
+          status?: string
+          suggested_at?: string | null
+          updated_at?: string
+          visit_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_visits_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           accepted_at: string | null
@@ -8829,6 +8908,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null
@@ -8958,6 +9038,7 @@ export type Database = {
           proof_after_urls?: string[] | null
           proof_before_urls?: string[] | null
           protection_fee?: number | null
+          quote_unhireable_cancelled_at?: string | null
           recurrence_days?: number[] | null
           recurrence_end_date?: string | null
           recurrence_interval?: string | null
@@ -9087,6 +9168,7 @@ export type Database = {
           proof_after_urls?: string[] | null
           proof_before_urls?: string[] | null
           protection_fee?: number | null
+          quote_unhireable_cancelled_at?: string | null
           recurrence_days?: number[] | null
           recurrence_end_date?: string | null
           recurrence_interval?: string | null
@@ -9969,6 +10051,7 @@ export type Database = {
           quiet_start: string | null
           remind_finish_job: boolean
           remind_head_out: boolean
+          remind_job_visit: boolean
           remind_morning_of: boolean
           remind_payout_followups: boolean
           remind_starting_soon: boolean
@@ -10043,6 +10126,7 @@ export type Database = {
           quiet_start?: string | null
           remind_finish_job?: boolean
           remind_head_out?: boolean
+          remind_job_visit?: boolean
           remind_morning_of?: boolean
           remind_payout_followups?: boolean
           remind_starting_soon?: boolean
@@ -10117,6 +10201,7 @@ export type Database = {
           quiet_start?: string | null
           remind_finish_job?: boolean
           remind_head_out?: boolean
+          remind_job_visit?: boolean
           remind_morning_of?: boolean
           remind_payout_followups?: boolean
           remind_starting_soon?: boolean
@@ -21552,6 +21637,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null
@@ -21713,6 +21799,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null
@@ -23580,6 +23667,42 @@ export type Database = {
       continue_day_label: {
         Args: { p_date: string; p_time: string }
         Returns: string
+      }
+      request_job_visit: {
+        Args: { p_job_id: string; p_note?: string; p_slots: string[] }
+        Returns: Json
+      }
+      answer_job_visit: {
+        Args: { p_action: string; p_time?: string; p_visit_id: string }
+        Returns: Json
+      }
+      cancel_job_visit: {
+        Args: { p_visit_id: string }
+        Returns: Json
+      }
+      get_job_visits: {
+        Args: { p_job_id: string }
+        Returns: Json
+      }
+      job_visit_label: { Args: { p_at: string }; Returns: string }
+      job_visit_parse_local: { Args: { p_local: string }; Returns: string }
+      job_visit_parse_time: { Args: { p_local: string }; Returns: string }
+      job_visit_first_name: {
+        Args: { p_fallback: string; p_user: string }
+        Returns: string
+      }
+      job_visit_member_banned: { Args: { p_user: string }; Returns: boolean }
+      job_visit_pair_blocked: {
+        Args: { p_a: string; p_b: string }
+        Returns: boolean
+      }
+      job_visit_chat_open: {
+        Args: { p_job_id: string }
+        Returns: boolean
+      }
+      sweep_job_visit_reminders: {
+        Args: { p_now?: string }
+        Returns: number
       }
       propose_job_continue_day: {
         Args: { p_date: string; p_job_id: string; p_note?: string; p_start_time: string }

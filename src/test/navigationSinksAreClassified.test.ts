@@ -150,7 +150,7 @@ const CLASSIFIED: Record<string, string> = {
   "pages/admin/sponsors/AdminSponsorsPage.tsx::url": `${OBJECT_URL}: the CSV export, and the logo file the admin-only sponsor-25days function sent back (logoDownloadUrl)`,
   "pages/auth/completeProfile/ConsentStep.tsx::href": "link()'s prop: its only callers pass the fixed in-app paths \"/terms\", \"/rules\" and \"/privacy\"",
   "components/sponsor/Sections.tsx::href": "ExternalButton's prop: every caller passes C.links.* (our content file constants) or filledUrl() output (^https?:// only)",
-  "components/sponsor/Sections.tsx::p.page": "publicPartners(): a business's Facebook Page from the constant map sponsorPage.lineup.links, passed through safeDocumentUrl() (https only)",
+  "components/sponsor/Sections.tsx::p.page": "publicPartners(): a business's Facebook Page from the constant map sponsorPage.lineup.links, passed through httpsPageUrl() in src/lib/sponsor/placeholders.ts (https only, parsed as a URL; safeDocumentUrl's https rule without its data:image branch)",
   "components/sponsor/Sections.tsx::enterUrl": "EntrantHero's entry link (20261119200128): SponsorPage passes giveaway_entry_url() through safeEntryUrl() (^https://\\S+$ only; the column is CHECK-constrained to https too), else the constant C.links.facebookPage",
   "components/sponsor/Sections.tsx::group": "filledUrl(C.links.facebookGroup): our content file value, only when it matches ^https?:// with no placeholder",
   "components/sponsor/Sections.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts",
@@ -176,6 +176,8 @@ const CLASSIFIED: Record<string, string> = {
   // FTU-0514 (fix queue 1203 Q3-33): openMapsLink clicks a real anchor with mapsSearchUrl(address) (empty: no click).
   "lib/mapsLink.ts::href": MAPS,
   "pages/jobs/jobPage/JobPage.tsx::mapsSearchUrl(job.location)": MAPS,
+  // Job visits (20261209235000): the street of an accepted visit, from get_job_visits.
+  "components/jobs/jobVisits/JobVisitPanel.tsx::mapsSearchUrl(visit.address)": MAPS,
   // Louisiana Holiday Hub (owner-approved 2026-11-20): "Open in Maps" on a public light display or event.
   "pages/info/holidays/holidayParts.tsx::maps": MAPS + " (holidayMapsQuery(item): the place's name and address from src/content/holidayHub)",
   "pages/info/holidays/holidayParts.tsx::site": "openableDocumentUrl(item.url) (src/lib/storagePath.ts): the organizer's own https:// page from src/content/holidayHub, or null (the link renders only when non-null)",
@@ -186,6 +188,8 @@ const CLASSIFIED: Record<string, string> = {
   "components/declutter/DeclutterPickupDayCard.tsx::route.href": "routeMapsUrl() (src/lib/declutter/route.ts): a fixed https://www.google.com/maps/dir/?api=1 prefix + encodeURIComponent(address) per stop",
   "components/declutter/DeliveryRoute.tsx::maps.href": "routeMapsUrl() (src/lib/declutter/route.ts): a fixed https://www.google.com/maps/dir/?api=1 prefix + encodeURIComponent(address) per stop",
   "components/ReferralSection.tsx::href": "`sms:?&body=${encodeURIComponent(...)}` built on the line above",
+  "components/admin/settings/DeclutterProblemPeople.tsx::memberProfilePath(p.id)": "memberProfilePath (src/lib/profileLink/memberProfilePath.ts) returns the fixed in-app path `/user/${id}`; the id is the order's buyer_id or seller_id uuid from the admin problem read (DEC-575)",
+  "components/admin/settings/DeclutterReviewCard.tsx::memberProfilePath(row.seller_id)": "memberProfilePath returns the fixed in-app path `/user/${id}`; seller_id is the listing's uuid from the admin review queue (DEC-575)",
   "components/admin/AdminIDVReview.tsx::stripeSessionUrl(r.idv_session_id)": "fixed https://dashboard.stripe.com/... prefix + session id",
   "components/postjob/MaterialsPanel.tsx::amazonAffiliateUrl(item.searchUrl)": "src/lib/materialsGuide.ts static https://www.amazon.com/... literals with the Associates tag set (amazonAffiliateUrl keeps any non-amazon.com URL unchanged)",
   "pages/profile/strSettings/AddCalendarForm.tsx::helpUrl": "PLATFORM_HELP static literal map (pages/profile/strSettings/types)",

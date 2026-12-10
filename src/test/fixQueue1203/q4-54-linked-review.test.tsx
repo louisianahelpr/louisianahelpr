@@ -3,7 +3,7 @@
  * BuyerOrderHead > DeclutterReviewForm) with its reads stubbed at the lib layer.
  *
  * DEC-495: the buyer's "Enjoy your item" notice (20261209213000) links to /declutter?tab=buying&order=<id>&review=1.
- * Opened while the 24 hours to check it still run (checkOpen), the linked card opens its Details and the review sheet
+ * Opened while the 24-hour window to check it still runs (checkOpen), the linked card opens its Details and the review sheet
  * is up. The old link (the bare Buying tab) leaves the card folded with no review sheet.
  * FTU-1159: the folded card's "I got it" at a door pickup or meetup says it asks first; not on a porch, not on a free
  * claim, and not twice once Details is open (HandoverPanel says it there).

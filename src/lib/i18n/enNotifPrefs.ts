@@ -236,6 +236,8 @@ export const enNotifPrefs = {
   // JOB-610 (fix queue 12-03 Q4-61): the always-on Running late notice (job_reminder_types, 20261209214119).
   "np.jr.l.running_late": "Running late",
   "np.jr.d.running_late": "When your Helpr says they'll be late, with the new arrival time.",
+  "np.jr.l.job_visit": "Job visit",
+  "np.jr.d.job_visit": "2 hours before a visit to see a job, for you and the other person.",
   // JOB-611 (fix queue 12-03 Q4-61): why the test push was held back.
   "np.tr.pushOff": "the Push switch on the All notifications row is off",
   "np.tr.quietHours": "quiet hours are on until {time}",

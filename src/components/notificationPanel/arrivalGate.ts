@@ -17,7 +17,7 @@ import type { Notification } from "./types";
  */
 
 /** The broadcast kinds that never chime or pop up on the website. */
-export const QUIET_ARRIVAL_TYPES: ReadonlySet<string> = new Set(["job_match", "giveaway_reminders"]);
+const QUIET_ARRIVAL_TYPES: ReadonlySet<string> = new Set(["job_match", "giveaway_reminders"]);
 
 /** The member's whole notification_preferences row (the category columns are read by name, like the push). */
 type ArrivalPrefs = { push_enabled: boolean; quiet_start: string | null; quiet_end: string | null } & Record<string, unknown>;

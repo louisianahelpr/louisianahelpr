@@ -31,8 +31,8 @@ export function ShopParishesField({ parishes, errors, onChange }: {
           {parishes.map((name) => (
             <li key={name} className="inline-flex items-center gap-1 rounded-full border border-border bg-card pl-3 text-ds-13">
               {label(name)}
-              <button type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground"
-                aria-label={t("sed.parishRemove", { name: label(name) })} onClick={() => onChange(parishes.filter((x) => x !== name))}>×</button>
+              <Button type="button" variant="ghost" size="iconCompact" className="text-muted-foreground"
+                aria-label={t("sed.parishRemove", { name: label(name) })} onClick={() => onChange(parishes.filter((x) => x !== name))}>×</Button>
             </li>
           ))}
         </ul>

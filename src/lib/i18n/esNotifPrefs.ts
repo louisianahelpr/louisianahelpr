@@ -225,6 +225,8 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.tr.skipped": "se saltó el correo",
   "np.jr.l.running_late": "Va tarde",
   "np.jr.d.running_late": "Cuando su Helpr avisa que va a llegar tarde, con la nueva hora de llegada.",
+  "np.jr.l.job_visit": "Visita al trabajo",
+  "np.jr.d.job_visit": "2 horas antes de una visita para ver un trabajo, para usted y la otra persona.",
   "np.tr.pushOff": "el interruptor de Push en la fila Todas las notificaciones está apagado",
   "np.tr.quietHours": "las horas de silencio siguen hasta las {time}",
 };

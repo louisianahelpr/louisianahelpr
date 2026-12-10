@@ -52,7 +52,7 @@ export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } =
     // row, on a phone and on desktop alike.
     <SectionScreen
       section="declutter"
-      title="Declutter"
+      title={wordInLang("nav.declutter", "Declutter")}
       globalSearch={false}
       // Phone (owner 11-08, the Vinted header; just the icon, owner 11-21): the bar shows the real "Declutter" title, then
       // SectionSearchBar's closed row as bones (the magnifier and Filters, 44px each, gap-1). No chips' bones: owner
@@ -141,7 +141,7 @@ function DeclutterGuestSwitchBones() {
 export function DeclutterTabBones() {
   return (
     <div className="space-y-6" role="status" aria-busy="true" data-declutter-tab-bones="">
-      <span className="sr-only">Loading…</span>
+      <span className="sr-only">{wordInLang("home.loading", "Loading…")}</span>
       <div className="flex gap-2" aria-hidden>
         <Skeleton className="h-9 w-24 rounded-full" />
         <Skeleton className="h-9 w-20 rounded-full" />
@@ -224,7 +224,7 @@ export function DeclutterBrowseBones({ map = false, full = false }: { map?: bool
     </ul>
   );
   return (
-    <div className={map ? "grid grid-cols-[minmax(0,1fr)_48%] gap-6" : undefined} role="status" aria-label="Loading items">
+    <div className={map ? "grid grid-cols-[minmax(0,1fr)_48%] gap-6" : undefined} role="status" aria-label={wordInLang("dck.sk.loadingItems", "Loading items")}>
       <div className="min-w-0">{cards}</div>
       {map && <Skeleton className="h-[480px] rounded-2xl" />}
     </div>
@@ -242,8 +242,8 @@ export function DeclutterItemSkeleton() {
   // BELOW"); the real column is taller and grows below the fold.
   const { ref: columnRef, reserve } = useScreenfulBelow();
   return (
-    <AppPage title="Item" backTo="/declutter" desktopHidesHeader phoneHidesTitle hidesTitle stickyHeader phoneBleed>
-      <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8" role="status" aria-label="Loading the item">
+    <AppPage title={wordInLang("dck.sk.item", "Item")} backTo="/declutter" desktopHidesHeader phoneHidesTitle hidesTitle stickyHeader phoneBleed>
+      <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8" role="status" aria-label={wordInLang("dck.sk.loadingItem", "Loading the item")}>
         <div className={ITEM_PHOTO_BLEED}>
           <Skeleton className={`${ITEM_PHOTO_FRAME_BASE} ${ITEM_PHOTO_ASPECT.item}`} />
         </div>
@@ -267,8 +267,8 @@ export function DeclutterItemSkeleton() {
  */
 export function DeclutterSellSkeleton() {
   return (
-    <AppPage title="Sell an item" backTo="/declutter?view=selling">
-      <p role="status" className="sr-only">Loading the form</p>
+    <AppPage title={wordInLang("decl.sellSomething", "Sell an item")} backTo="/declutter?view=selling">
+      <p role="status" className="sr-only">{wordInLang("dck.sk.loadingForm", "Loading the form")}</p>
     </AppPage>
   );
 }
@@ -297,9 +297,9 @@ export function DeclutterItemUnavailable({ detail, more, top, notFound, onRetry 
   // Audit 11-10 F316: a link whose id is not an item id at all (/declutter/item/abc) is a broken link, not a sale:
   // "We couldn't find that item." and a tab titled for it, never "It sold". This effect runs after AppPage's own
   // usePageTitle (a child's effect runs first), so its title wins.
-  usePageTitle(notFound ? "Not found — Helpr" : "Declutter — Helpr");
+  usePageTitle(notFound ? wordInLang("dck.sk.notFoundTitle", "Not found — Helpr") : wordInLang("dck.sk.declutterTitle", "Declutter — Helpr"));
   return (
-    <AppPage title="Declutter" backTo="/declutter">
+    <AppPage title={wordInLang("nav.declutter", "Declutter")} backTo="/declutter">
       {/* F061 (lead rule 11-09): a sold item's greyed card (the item page passes SoldItemCard); nothing else of a
           listing that was pulled or removed. */}
       {top}
@@ -322,8 +322,8 @@ export function DeclutterItemUnavailable({ detail, more, top, notFound, onRetry 
 /** /declutter/settings while the 'declutter' switch is read. */
 export function DeclutterSettingsSkeleton() {
   return (
-    <AppPage title="Declutter settings" backTo="/declutter?tab=selling">
-      <p role="status" className="sr-only">Loading your settings</p>
+    <AppPage title={wordInLang("decl.hv.settings", "Declutter settings")} backTo="/declutter?tab=selling">
+      <p role="status" className="sr-only">{wordInLang("dck.sk.loadingSettings", "Loading your settings")}</p>
     </AppPage>
   );
 }
@@ -336,7 +336,7 @@ export function TabSkeleton() {
 /** Grey shimmer rows shaped like the listing cards (owner 2026-10-18, tweak 5). */
 export function ListingsSkeleton() {
   return (
-    <ul className="space-y-3" role="status" aria-label="Loading your listings">
+    <ul className="space-y-3" role="status" aria-label={wordInLang("dck.sk.loadingListings", "Loading your listings")}>
       {[0, 1, 2].map((i) => (
         <li key={i} className="rounded-2xl bg-card p-4 space-y-3">
           <div className="flex items-start justify-between gap-3">

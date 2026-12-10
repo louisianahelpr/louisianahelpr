@@ -217,7 +217,7 @@ describe("Q4-56: listing an item", () => {
   it("DEC-314 / FTU-1233: the photo tiles and the progress cards read in Spanish", async () => {
     setLang("es");
     await ensureLangLoaded();
-    const tiles = render(<SellPhotos uploaded={[]} held={[jpg("a.jpg"), jpg("b.jpg")]} onFiles={() => {}} onRemoveUploaded={() => {}} onRemoveHeld={() => {}} uploading={0} onMakeCover={() => {}} />);
+    const tiles = render(<SellPhotos uploaded={[]} held={[jpg("a.jpg"), jpg("b.jpg")]} aiPanel={null} onFiles={() => {}} onRemoveUploaded={() => {}} onRemoveHeld={() => {}} uploading={0} onMakeCover={() => {}} />);
     expect(tiles.container.textContent).toContain("Portada");
     expect(tiles.container.textContent).toContain("Hacer portada");
     expect(screen.getByRole("group", { name: "Fotos" })).toBeTruthy();
@@ -225,7 +225,7 @@ describe("Q4-56: listing an item", () => {
     expect(screen.getByRole("button", { name: "Hacer la foto 2 la portada" })).toBeTruthy();
     expect(tiles.container.textContent).not.toMatch(/Cover|Make cover/);
     cleanup();
-    const failed = render(<SellPhotos uploaded={[]} held={[jpg("a.jpg")]} heldFailed onFiles={() => {}} onRemoveUploaded={() => {}} onRemoveHeld={() => {}} uploading={0} />);
+    const failed = render(<SellPhotos uploaded={[]} held={[jpg("a.jpg")]} heldFailed aiPanel={null} onFiles={() => {}} onRemoveUploaded={() => {}} onRemoveHeld={() => {}} uploading={0} />);
     expect(failed.container.textContent).toContain("No se subió");
     cleanup();
     const prog = render(<SellProgress title="x" rows={[{ name: "a", step: "photos" }, { name: "b", step: "checking" }, { name: "c", step: "live" }, { name: "d", step: "waiting" }]} />);

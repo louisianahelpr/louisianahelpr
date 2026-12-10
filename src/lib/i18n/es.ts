@@ -71,6 +71,7 @@ import { esShopWords } from "./esShopWords";
 import { esShopsBrowse } from "./esShopsBrowse";
 import { esShopEdit } from "./esShopEdit";
 import { esDeclReview } from "./esDeclReview";
+import { esCheckoutLang } from "./esCheckoutLang";
 
 // The server-written notices' Spanish shapes ride this chunk, so they arrive with the words (language.ts, no flash)
 // and never sit on an English boot path.
@@ -142,6 +143,7 @@ export const es: Record<MsgKey, string> = {
   ...esReferral,
   ...esDeclDeliver,
   ...esDeclReview,
+  ...esCheckoutLang,
   "chat.back": "Volver a las conversaciones",
   "chat.options": "Opciones de la conversación",
   "chat.cancelReply": "Cancelar la respuesta",

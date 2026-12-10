@@ -286,14 +286,14 @@ export function DeclutterGuestBrowseJoin() {
     // Wanted posts are members-only (declutter_wanted_browse), so the guest is told that, then the grid gets its name.
     return (
       <section data-guest-wanted="" className="flex flex-col gap-1">
-        <h2 className="text-ds-16 font-semibold">{gw("g.q462.wantedHead")}</h2>
+        <h2 className="text-base font-semibold">{gw("g.q462.wantedHead")}</h2>
         <p className="text-ds-15 text-muted-foreground">{gw("g.q462.wantedMembers")}</p>
         <p data-guest-join="wanted" className="text-ds-15">
           <Link to={`/login?redirect=${here(location)}`} className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }}>
             {gw("g.want.wantedPost")}
           </Link>
         </p>
-        <h2 data-guest-for-sale="" className="mt-3 text-ds-16 font-semibold">{gw("g.q462.forSaleHead")}</h2>
+        <h2 data-guest-for-sale="" className="text-base font-semibold mt-3">{gw("g.q462.forSaleHead")}</h2>
       </section>
     );
   }

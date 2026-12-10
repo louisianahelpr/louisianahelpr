@@ -938,6 +938,16 @@ export const RPC_ERROR_COPY = {
     no_show_waiting: DC.no_show_waiting,
     not_authenticated: DC.not_authenticated,
     order_not_paid: DC.order_not_paid,
+    // From the close (declutter_close_paid_order): a free order takes its own branch and returns before the payout,
+    // refund and Helpr-task steps, so these are not reached; if one is, the order is not one this cancel can close.
+    already_paid_out: DC.already_paid_out,
+    delivery_not_done: DC.order_not_paid,
+    invalid_method: DC.order_not_paid,
+    invalid_payout: DC.invalid_payout,
+    invalid_status: DC.order_not_paid,
+    problem_open: DC.problem_open,
+    refund_amount_unknown: DC.refund_amount_unknown,
+    refund_payment_unknown: DC.refund_payment_unknown,
   },
   declutter_report_helpr_no_show: {
     account_restricted: DC.account_restricted,

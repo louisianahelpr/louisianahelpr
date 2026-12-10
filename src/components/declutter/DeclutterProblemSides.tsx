@@ -25,6 +25,7 @@ import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import type { MsgKey } from "@/lib/i18n/en";
 import { fetchMyRefundedCents } from "@/lib/declutter/refundedCents";
+import { fetchRefundRequestView } from "@/lib/declutter/refundRequests";
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { t as tNow, useLanguage } from "@/lib/i18n/language";
 // Audit 11-30 #7 (High): both sides' box, the decision, the toasts and the confirm in the reader's language ("dpr.*").
@@ -143,9 +144,14 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  // DEC-252: the order card's own refund read (same key; never fetched from here). A report that came with a refund
+  // request whose return was agreed stays with us (problem_has_return), so it can't be taken back.
+  const refund = useQuery({ queryKey: ["declutter", "refund-request", orderId], queryFn: () => fetchRefundRequestView(orderId), enabled: false });
   const p = problem.data;
   if (!p || p.status !== "open") return null;
   const mine = p.reporter_side === side;
+  const req = refund.data?.request;
+  const returnAgreed = !!req && req.status === "to_admin" && !!req.return_way && (req.problem_id ?? p.id) === p.id;
   // NIGHT-BUYINGopenpr-8: this box said "You reported a problem: It's damaged." under the note's "Damaged, reported by
   // you." The note (ProblemOpenNote) says what and who once; this box shows each side's own words and photos.
   const whose: MsgKey = mine ? "dpr.whose.you" : p.reporter_side === "buyer" ? "dpr.whose.buyer" : p.reporter_side === "seller" ? "dpr.whose.seller" : p.reporter_side === "system" ? "dpr.whose.system" : "dpr.whose.helpr";
@@ -166,14 +172,16 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
           <ProblemPhotos paths={p.other_side_photo_paths ?? []} />
         </div>
       )}
-      {mine && (p.reporter_side === "buyer" || p.reporter_side === "seller") && (
+      {mine && (p.reporter_side === "buyer" || p.reporter_side === "seller") && (returnAgreed
+        ? <p className="text-ds-13 text-muted-foreground" data-problem-return-agreed="">{t("dpr.returnAgreed")}</p>
+        : (
         <Button type="button" variant="outline" size="sm" disabled={takeBack.isPending} onClick={() => setTakingBack(true)}>
           {t("dpr.takeBack")}
         </Button>
-      )}
+      ))}
       <ConfirmSheet open={takingBack} title={t("dpr.takeBackTitle")} confirmLabel={t("dpr.takeBackConfirm")} cancelLabel={t("dpr.keepReport")}
         pending={takeBack.isPending} onConfirm={() => takeBack.mutate(p)} onClose={() => setTakingBack(false)} testId="take-back-report">
-        {t("dpr.takeBackBody")}
+        {t(side === "buyer" ? "dpr.takeBackBody.buyer" : "dpr.takeBackBody.seller")}
       </ConfirmSheet>
       {!mine && !open && (
         <Button type="button" variant="outline" size="sm" onClick={() => { setNote(p.other_side_note ?? ""); setOpen(true); }}>

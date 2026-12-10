@@ -875,6 +875,12 @@ export const enDeclSell = {
   "dsl.haul.finishPaying": "Finish paying",
   "dsl.free.firstPickup": "first pickup {time}",
   "dsl.free.today": "today {time}",
+  // DEC-252: Take back says what ends with it, for each side; a report with an agreed return stays with us.
+  "dpr.takeBackBody.buyer": "We stop looking at it, and the seller is paid once the sale is final. If you asked for a refund, that request ends too. You can't report this sale or ask for a refund on it again.",
+  "dpr.takeBackBody.seller": "We stop looking at it, and the buyer's money is no longer held for it. You can't report this sale again.",
+  "dpr.returnAgreed": "A return was agreed on this sale, so we decide it.",
+  // DEC-237: the strike reason for an admin decision that isn't a no-show or an item not as described.
+  "dsl.strike.r.problem_decided": "Our team looked at a problem on a Declutter sale and decided it was on you.",
 } as const;
 
 addEnglish(enDeclSell);

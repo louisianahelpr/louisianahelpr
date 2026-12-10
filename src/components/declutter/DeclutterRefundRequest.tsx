@@ -56,6 +56,7 @@ import "@/lib/i18n/enDeclRefund";
 import type { MsgKey } from "@/lib/i18n/en";
 import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
 import { ProblemForm } from "./DeclutterProblemForm";
+import { invalidateProblemReads } from "./paidOrders";
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 /** Audit 1028 part 2, D2-15: the amount is a few digits; a full-width box read as a text field. */
@@ -110,6 +111,8 @@ function useRefresh(orderId: string) {
     void qc.invalidateQueries({ queryKey: ["declutter", "my-cart"] });
     // A3-81: Home's "Answer a refund request" goes once it is answered.
     void qc.invalidateQueries({ queryKey: ["declutter", "my-refund-todos"] });
+    // DEC-240: "Ask Louisiana Helpr to decide" opens a problem; its note and sides box show at once.
+    invalidateProblemReads(qc, orderId);
   };
 }
 

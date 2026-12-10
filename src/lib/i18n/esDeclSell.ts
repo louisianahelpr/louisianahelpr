@@ -846,4 +846,8 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.haul.finishPaying": "Terminar de pagar",
   "dsl.free.firstPickup": "primera recogida {time}",
   "dsl.free.today": "hoy {time}",
+  "dpr.takeBackBody.buyer": "Dejamos de revisarlo, y al vendedor se le paga cuando la venta sea final. Si pidió un reembolso, esa solicitud también termina. No puede volver a reportar esta venta ni pedir un reembolso por ella.",
+  "dpr.takeBackBody.seller": "Dejamos de revisarlo, y el dinero del comprador ya no queda retenido por él. No puede volver a reportar esta venta.",
+  "dpr.returnAgreed": "Se acordó una devolución en esta venta, así que nosotros lo decidimos.",
+  "dsl.strike.r.problem_decided": "Nuestro equipo revisó un problema en una venta de Declutter y decidió que fue responsabilidad suya.",
 };

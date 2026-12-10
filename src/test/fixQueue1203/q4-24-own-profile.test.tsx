@@ -24,7 +24,8 @@ vi.mock("@/components/ProtectedRoute", () => ({ default: ({ children }: { childr
 vi.mock("@/components/RouteSuspenseFallback", () => ({ RouteSuspenseFallback: () => <p>loading</p> }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: signedIn, isReady: true }) }));
 
-const ME = "5af6ce6d-68a8-4f98-b9d4-4fab20f1a607";
+// Any member id: the shared test accounts' ids live only in scripts/test-signin-link.mjs (Q1650).
+const ME = "00000000-0000-4000-a000-0000000000b1";
 
 describe("Q4-24 own public profile", () => {
   beforeEach(() => {

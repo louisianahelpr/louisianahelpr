@@ -31,7 +31,7 @@
  * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | SET status = 'withdrawn', live_at = NULL, updated_at = now() | SET status = 'withdrawn', updated_at = now()
  * @mutate src/components/shops/ShopCustomRequestsList.tsx | r.status === "withdrawn" && r.closed_reason === "shop_closed"; | false;
  * @mutate supabase/functions/declutter-ai-draft/index.ts |     .is("closed_at", null).maybeSingle(); |     .maybeSingle();
- * @mutate src/components/shops/ShopEditView.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
+ * @mutate src/components/shops/ShopCloseCard.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
  * @mutate src/lib/shops/api.ts | .eq("owner_id", userId).is("closed_at", null).maybeSingle() | .eq("owner_id", userId).maybeSingle()
  * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |      AND s.closed_at IS NULL\n     AND (p_category IS NULL |      AND (p_category IS NULL
  * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
@@ -209,9 +209,9 @@ describe("fix queue 12-03 Q1-08", () => {
 
   it("SHO-040 a save that doesn't move the pin keeps the saved one and asks no map", async () => {
     mount(null, "/shops/mine");
-    await screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
+    await screen.findByRole("button", { name: "Save shop details" }, { timeout: 8000 });
     fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and boudin balls." } });
-    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
     await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
     expect((api.saveMyShopAll.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.15, pinLng: -91.96, areaLabel: "Broussard" });
     expect(look.lookUpAddress).not.toHaveBeenCalled();
@@ -221,10 +221,10 @@ describe("fix queue 12-03 Q1-08", () => {
   it("SHO-040 a lookup that can't answer says so for the whole form and never blames the town", async () => {
     look.lookUpAddress.mockResolvedValue({ status: "unavailable" });
     mount(null, "/shops/mine");
-    await screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
+    await screen.findByRole("button", { name: "Save shop details" }, { timeout: 8000 });
     const town = screen.getByLabelText("Town or neighborhood");
     fireEvent.change(town, { target: { value: "Youngsville" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
     const alert = await screen.findByText(enShopsBrowse["shb.edit.areaLookupUnavailable"]);
     expect(alert.getAttribute("role")).toBe("alert");
     expect(look.lookUpAddress).toHaveBeenCalledWith("Youngsville, LA");
@@ -236,14 +236,14 @@ describe("fix queue 12-03 Q1-08", () => {
   it("SHO-040 a town that really isn't found is named under the town field; a found one saves its point", async () => {
     look.lookUpAddress.mockResolvedValueOnce({ status: "not_found" });
     mount(null, "/shops/mine");
-    await screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
+    await screen.findByRole("button", { name: "Save shop details" }, { timeout: 8000 });
     const town = screen.getByLabelText("Town or neighborhood");
     fireEvent.change(town, { target: { value: "Nowhereville" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
     expect(await screen.findByText(`We couldn't find "Nowhereville" in Louisiana. Try the town name, like Broussard or Lafayette.`)).toBeTruthy();
     await waitFor(() => expect(town.getAttribute("aria-invalid")).toBe("true"));
     fireEvent.change(town, { target: { value: "Youngsville" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save shop details" }));
     await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
     expect((api.saveMyShopAll.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.2, pinLng: -92.0, areaLabel: "Youngsville" });
   });

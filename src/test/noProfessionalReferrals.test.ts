@@ -11,7 +11,7 @@
  * part of a legal definition, never a referral; that list is exact both ways.
  *
  * @mutate src/components/admin/dashboard/TaxReserveCard.tsx |         A set-aside, not the bill. | Confirm the exact rate with your CPA.
- * @mutate src/components/EarningsExport.tsx | Keep this statement for your taxes. | For tax-prep — provide this statement to your CPA.
+ * @mutate src/lib/i18n/enMoneyPages.ts | Keep this statement for your taxes. | For tax-prep, provide this statement to your CPA.
  * @mutate src/pages/info/legal/LegalChrome.tsx |     Tax laws change. The IRS explains | Consult an accountant. The IRS explains
  */
 import { describe, expect, it } from "vitest";

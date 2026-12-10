@@ -5,11 +5,11 @@
  * so Job payments no longer owns up to an overlap.
  *
  * @mutate src/components/notificationPreferences/CategoryRow.tsx | {item.description && ( | {false && (
- * @mutate src/components/notificationPreferences/constants.tsx |  description: "Finished jobs, refunds and saved cards.", |  description: "Finished jobs, refunds and saved cards. Some payouts and tips too.",
- * @mutate src/components/notificationPreferences/constants.tsx |  description: "Money held for a job, payout setup, payouts and tips.", |
+ * @mutate src/components/notificationPreferences/constants.tsx |  description: "Job receipts and refunds.", |  description: "Job receipts, refunds and saved cards. Some payouts and tips too.",
+ * @mutate src/components/notificationPreferences/constants.tsx |  description: "The hold and charge on your card for a job you post, payout setup, payouts and tips.", |
  * @mutate src/components/notificationPreferences/constants.tsx | label: "Buying & selling", | label: "Sales",
  * @mutate src/components/notificationPreferences/constants.tsx | label: "Pickups", description: "Pickup and delivery times, reminders and updates.", | label: "Pickups",
- * @mutate src/components/notificationPreferences/constants.tsx | label: "New messages", description: "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts.", | label: "New messages",
+ * @mutate src/components/notificationPreferences/constants.tsx | label: "New messages", description: "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts. A job chat is emailed with the first reminder.", | label: "New messages",
  */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -27,13 +27,15 @@ const show = (key: string) => {
 describe("the money rows' descriptions", () => {
   it("Receipts and refunds (payments) says refunds and finished jobs, and no longer claims payouts or tips", () => {
     show("payments");
-    expect(screen.getByText("Finished jobs, refunds and saved cards.")).toBeInTheDocument();
+    expect(screen.getByText("Job receipts and refunds.")).toBeInTheDocument();
+    // FTU-0488: card holds are switched by Payouts and tips, so this row no longer claims saved cards.
+    expect(screen.queryByText(/saved cards/i)).toBeNull();
     expect(screen.queryByText(/payouts|tips/i)).toBeNull();
   });
 
   it("Payouts and tips (financial_alerts) says held money, payouts and tips", () => {
     show("financial_alerts");
-    expect(screen.getByText("Money held for a job, payout setup, payouts and tips.")).toBeInTheDocument();
+    expect(screen.getByText("The hold and charge on your card for a job you post, payout setup, payouts and tips.")).toBeInTheDocument();
   });
 
   it("neither uses a word the notice rules bar", () => {

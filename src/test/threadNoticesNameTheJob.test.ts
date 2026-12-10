@@ -6,9 +6,9 @@
  * Reads the EFFECTIVE definitions (newest CREATE, any dollar tag, comments blanked). Behaviour (real Postgres):
  * src/test/pglite/threadNoticesNameTheJob.pglite.mjs (9 PASS; 5 FAIL with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |       preview := preview \|\| ': "' \|\| v_job_title \|\| '"'; |       preview := preview;
- * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |   IF COALESCE(NEW.is_system, false) AND NEW.job_id IS NOT NULL THEN | IF false THEN
- * @mutate supabase/migrations/20261206162525_block_stops_message_reminders.sql |         \|\| COALESCE(' about "' \|\| v_job_title \|\| '"', '') \|\| '. Next: open the message and reply.', |         \|\| '. Next: open the message and reply.',
+ * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |       preview := preview \|\| ': "' \|\| v_job_title \|\| '"'; |       preview := preview;
+ * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |   IF COALESCE(NEW.is_system, false) AND NEW.job_id IS NOT NULL THEN | IF false THEN
+ * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |         \|\| COALESCE(' about "' \|\| v_job_title \|\| '"', '') \|\| '. Next: open the message and reply.', |         \|\| '. Next: open the message and reply.',
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

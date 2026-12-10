@@ -18,7 +18,7 @@
  * Rebased onto train/ftux-1203 on 12-05: the train added the skills step (FTU-0074) and the JOB-201 hide rule, so the
  * step lists below include "skills", and the Hide button and the hidden counts use the JOB-201 rule.
  *
- * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (alertsOff === true && (picks.length === 0 \|\| picks.includes("earn"))) out.push("alerts"); |   if (picks.length === 0 \|\| picks.includes("earn")) out.push("alerts");
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (jobsOpen && alertsOff === true && (picks.length === 0 \|\| picks.includes("earn"))) out.push("alerts"); |   if (jobsOpen && (picks.length === 0 \|\| picks.includes("earn"))) out.push("alerts");
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (facts.isPending \|\| !alertsKnown \|\| (shop && declutterOpen && near.isPending)) { |   if (!facts.data \|\| alertsOff === null) {
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   const alertsKnown = alertsOff !== null \|\| firstJobFailed; |   const alertsKnown = alertsOff !== null;
  * @mutate supabase/functions/expiring-jobs-push/index.ts | yet, and it closes in less than 24 hours. Share the link so more Helprs see it.` | yet, and it closes in less than 24 hours. Boost it so more Helprs see it.`
@@ -32,7 +32,7 @@
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (noTown) out.push("town"); |
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | ${onBoost ? "Share the link or boost it" : "Share the link"} | Share the link or boost it
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx |         canSayLate ? <JobActionChip | false ? <JobActionChip
- * @mutate src/components/job-card/RunningLateSheet.tsx | a message right away saying you're about {minutes} minutes late. | a message right away with your new arrival time.
+ * @mutate src/components/job-card/RunningLateSheet.tsx | an alert right away saying you're about {minutes} minutes late. | an alert right away with your new arrival time.
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | ariaLabel={hired ? t("rep.listingAria") : "Report this job"} | ariaLabel="Report this job"
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | note={hired && cardShowsReportProblem(job) ? { | note={false ? {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst={posterFirst} hired={isHired} job={job} /> | posterFirst={posterFirst} job={job} />
@@ -153,11 +153,13 @@ describe("Q4-22", () => {
     expect(code("src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx")).toContain('${onBoost ? "Share the link or boost it" : "Share the link"} to reach more Helprs.');
   });
 
-  it("FTU-0517: Running late stays on the en-route card until arrival, and the sheet says how late, not a new time", () => {
+  it("FTU-0517: Running late stays on the en-route card until arrival, and the sheet only promises what the alert says", () => {
     render(<RunningLateSheet open onOpenChange={() => {}} jobId="j1" posterId="p1" posterName="Lexi Lambert" userId="h1" />);
-    expect(screen.getByText("Lexi gets a message right away saying you're about 10 minutes late.")).toBeTruthy();
+    // Since JOB-610 (Q4-61) the alert is helper_running_late's notice. It always says how late; it names an arrival
+    // time only when the job has a start time, so the sheet never promises one (Q4-61 review).
+    expect(screen.getByText("Lexi gets an alert right away saying you're about 10 minutes late.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "20 min" }));
-    expect(screen.getByText("Lexi gets a message right away saying you're about 20 minutes late.")).toBeTruthy();
+    expect(screen.getByText("Lexi gets an alert right away saying you're about 20 minutes late.")).toBeTruthy();
     expect(screen.queryByText(/new arrival time/)).toBeNull();
     const step = code("src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx");
     expect(step).toMatch(/const canSayLate = !!job\.customer_id && !job\.helper_arrived_at;/);
@@ -249,7 +251,8 @@ describe("Q4-22", () => {
     expect(cardShowsReportProblem({ status: "in_progress", helper_on_the_way_at: null })).toBe(false);
     expect(cardShowsReportProblem({ status: "disputed", helper_on_the_way_at: "t" })).toBe(false);
     expect(cardShowsReportProblem({ ...onWay, has_active_dispute: true })).toBe(false);
-    expect(cardShowsReportProblem({ ...onWay, disputed_at: "t" })).toBe(false);
+    // JOB-463 (Q4-73): a withdrawn dispute keeps disputed_at but the card offers Report a problem again.
+    expect(cardShowsReportProblem({ ...onWay, disputed_at: "t" })).toBe(true);
     expect(cardShowsReportProblem({ ...onWay, poster_completed_at: "t" })).toBe(false);
     expect(cardShowsReportProblem({ status: "completed", helper_on_the_way_at: "t" })).toBe(false);
     for (const job of [{ status: "accepted", helper_on_the_way_at: null }, { status: "disputed", helper_on_the_way_at: "t", has_active_dispute: true }]) {

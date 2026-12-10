@@ -27,7 +27,7 @@
  * reason it is not member copy. ALLOWED is exact both ways: an entry nobody
  * hits any more fails too, so the list can only shrink.
  *
- * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx | for the cancelled job — on its way | as a cancellation fee — processing
+ * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx | for the cancelled job is on its way, usually within the hour. | as a cancellation fee is on its way.
  * @mutate src/components/TipCostBreakdown.tsx |         {row("You pay", q.chargeCents, true)} |         {row("Card processing", q.feeCents)}{row("You pay", q.chargeCents, true)}
  * @mutate supabase/functions/void-cancelled-payments/index.ts |           message: `You received $${formatPayoutDollars(helperPayout)} for "${job.title}", which was cancelled.`, |           message: `You received a $${formatPayoutDollars(helperPayout)} cancellation fee for "${job.title}" (${commissionPercent}% commission deducted).`,
  * @mutate supabase/functions/_shared/refundNotice.ts |     if (feeCents > 0) parts.push(`${refundDollars(feeCents)} for your Helpr's time`); |     if (feeCents > 0) parts.push(`${refundDollars(feeCents)} cancellation fee paid to your Helpr`);
@@ -210,8 +210,8 @@ export const MEMBER_FEE_COPY_ALLOWED: Record<string, string> = {
   "sql:shops_shop_cancel_order::'You cancelled an accepted order. The buyer gets everything back, the card processing cost comes out of your next payout, and it counts as a Shops strike.'": "owner decision 2026-11-09 (UI audit F089, via the lead) and Builder 3's S010 (11-12): the shop is told in these plain words, no number, as its cancel dialog says (20261112200351)",
   "src/lib/i18n/enPostJob.ts::${amount} (the job budget and service fee)": "poster-fee model: the jobs_poster_fee switch stays off and the poster never pays a fee (owner 2026-10-25), so this line never renders",
   "src/lib/i18n/enPostJob.ts::${amount} (the job budget, urgent bonus and service fee)": "poster-fee model with an urgent bonus (JOB-094 names the bonus in the taxed amount): the jobs_poster_fee switch stays off and the poster never pays a fee (owner 2026-10-25), so this line never renders",
-  "src/components/postjob/CheckoutStep.tsx::Service fee": "poster-fee model: the jobs_poster_fee switch stays off and the poster never pays a fee (owner 2026-10-25), so this line never renders",
-  "src/components/postjob/CheckoutStep.tsx::Urgent bonus card fee": "poster-fee model: the jobs_poster_fee switch stays off and the poster never pays a fee (owner 2026-10-25), so this line never renders",
+  "src/lib/i18n/enPostJob.ts::Service fee": "postJob.co.serviceFee, drawn only by CheckoutStep under the poster-fee model: the jobs_poster_fee switch stays off and the poster never pays a fee (owner 2026-10-25), so this line never renders",
+  "src/lib/i18n/enPostJob.ts::Urgent bonus card fee": "postJob.co.urgentCardFee, drawn only by CheckoutStep under the poster-fee model: the jobs_poster_fee switch stays off and the poster never pays a fee (owner 2026-10-25), so this line never renders",
   "src/components/rentals/HomesBrowse.tsx::Homes listed by their verified owners. No commission. A title company or attorney handles the closing.": "Declutter, Shops or Rentals: paused, testers only; not reworded (owner 2026-10-25), listed in the fee-copy report",
   // S010 (Shops audit 11-12): Shops names no fee rate or fee number; the words below are the F089 plain words.
   "src/lib/i18n/enShopOrders.ts::The buyer gets everything back. The card processing cost comes out of your next payout, and it counts as a Shops strike (3 strikes pause Shops for you).": "S010 (Shops audit 11-12, lead: Shops follows the 10-25 rule): the plain words of owner decision 2026-11-09 (F089) \"card processing cost\", no number. The cancel quote gives the amount before that cost, so the exact refund needs a money change (left for the money lane)",

@@ -29,7 +29,9 @@ const st = vi.hoisted(() => ({
   offers: [] as Record<string, unknown>[],
 }));
 
-vi.mock("@/components/declutter/myItemsQuery", () => ({
+vi.mock("@/components/declutter/myItemsQuery", async (importOriginal) => ({
+  // Q4-65 FTU-1189: SellingDash reads the real PAST_LISTING set (taken-down rows go to Selling history).
+  PAST_LISTING: (await importOriginal<typeof import("@/components/declutter/myItemsQuery")>()).PAST_LISTING,
   isListingsRow: (i: { status: string }) => !["withdrawn", "sold_elsewhere", "sold"].includes(i.status),
   myItemsQuery: (userId: string) => ({ queryKey: ["declutter", "mine", userId], queryFn: async () => st.mine }),
 }));

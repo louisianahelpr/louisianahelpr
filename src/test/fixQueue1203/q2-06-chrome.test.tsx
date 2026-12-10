@@ -52,7 +52,7 @@ const WAYS: [string, string, () => Promise<void>][] = [
     fireEvent.click(screen.getByTestId("help-entry"));
     fireEvent.click(await screen.findByRole("button", { name: "Get help now" }));
   }],
-  ...([["Profile", "/profile"], ["Settings", "/profile?tab=settings"], ["Holiday gift guides", "/gift-guides"]] as const).map(
+  ...([["You", "/profile"], ["Settings", "/profile?tab=settings"], ["Holiday gift guides", "/gift-guides"]] as const).map(
     ([name, to]): [string, string, () => Promise<void>] => [`the photo menu's ${name}`, to, async () => {
       await act(async () => { fireEvent.keyDown(screen.getByTestId("desktop-top-profile"), { key: "Enter" }); });
       await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name })); });

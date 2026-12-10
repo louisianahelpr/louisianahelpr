@@ -115,11 +115,11 @@ const listHeldFor = (userId: string) => {
    titled 'Job update' (notify_message_recipient, 20261207173929). Messages leaves system rows out of its count,
    so those stay on the bell (owner rule: the bell stays, never trim Helpr reminders). */
 export const BELL_SKIPS_TYPE = "message";
-export const BELL_KEEPS_MESSAGE_TITLE = "Job update";
+const BELL_KEEPS_MESSAGE_TITLE = "Job update";
 /** PostgREST filter: every row except a real chat-message notice. */
 const BELL_ROWS_FILTER = `type.neq.${BELL_SKIPS_TYPE},title.eq."${BELL_KEEPS_MESSAGE_TITLE}"`;
 /** True for a chat-message notice that Messages counts instead of the bell. */
-export const bellSkips = (n: Pick<Notification, "type" | "title">): boolean =>
+const bellSkips = (n: Pick<Notification, "type" | "title">): boolean =>
   n.type === BELL_SKIPS_TYPE && n.title !== BELL_KEEPS_MESSAGE_TITLE;
 
 const unreadPage = (userId: string) =>
@@ -261,10 +261,16 @@ export const onFeedRecoveryLoad = (l: RecoveryListener) => {
   return () => { recoveryListeners.delete(l); };
 };
 
+/** The same notice again: what the bell shows (type, title, message, link) matches, under a new id. */
+const sameNotice = (a: Notification, b: Notification) =>
+  a.id !== b.id && a.type === b.type && a.title === b.title && a.message === b.message && a.link === b.link;
+
 type Feed = { refs: number; close: () => void };
 const feeds = new Map<string, Feed>();
 
 const INITIAL_LOAD_DELAY_MS = 800;
+/** DEC-459: how long a burst of read flips outside the loaded page waits before one count re-read. */
+export const UPDATE_RECOUNT_MS = 400;
 
 function openFeed(userId: string): Feed {
   setNotificationUser(userId);
@@ -278,16 +284,20 @@ function openFeed(userId: string): Feed {
   let lastLoadFailed = false;
   // Ids of chat-message notices already announced (chime, vibrate, local notice) on this feed.
   const announcedSkips = new Set<string>();
+  // DEC-459: when the newest load of this feed worked. A notice the server deleted (trg_*_drop_notices) sends no
+  // event the bell can hear, so coming back to the app after LIST_REUSE_MS re-reads the count.
+  let lastLoadedAt = 0;
   const load = (read: (id: string) => Promise<void> = loadBadgeFeed) =>
     read(userId).then(
-      () => { lastLoadFailed = false; },
+      () => { lastLoadFailed = false; lastLoadedAt = Date.now(); },
       (err) => {
         lastLoadFailed = true;
         report(err, { tags: { source: "notificationFeed.load" } });
       },
     );
   const reloadIfFailed = () => {
-    if (lastLoadFailed && focusManager.isFocused() && onlineManager.isOnline()) void load();
+    if (!focusManager.isFocused() || !onlineManager.isOnline()) return;
+    if (lastLoadFailed || (lastLoadedAt > 0 && Date.now() - lastLoadedAt >= LIST_REUSE_MS)) void load();
   };
   const unsubscribeFocus = focusManager.subscribe((focused) => { if (focused) reloadIfFailed(); });
   const unsubscribeOnline = onlineManager.subscribe((online) => { if (online) reloadIfFailed(); });
@@ -316,17 +326,25 @@ function openFeed(userId: string): Feed {
         return;
       }
       let added = false;
+      let repeatOfEarlier = false;
       // A realtime INSERT can race the initial fetch (both carry the row), so
       // dedupe on id; the total moves inside the dedupe branch so a row that
       // arrives twice counts once.
       setNotifications((prev) => {
         if (prev.some((x) => x.id === n.id)) return prev;
         added = true;
+        repeatOfEarlier = prev.some((x) => sameNotice(x, n));
         return [n, ...prev];
       });
       if (!added) return;
       if (!n.read) setUnreadTotal((t) => (t === null ? t : t + 1));
       for (const l of [...arrivalListeners]) l(n);
+      // JOB-423: a repeat reminder (sweep_backout_notice_reminders) deletes its earlier identical rows on the server.
+      // This binding hears INSERTs only, so re-read the server's rows and count rather than keep showing them.
+      if (repeatOfEarlier) {
+        void loadBadgeFeed(userId).catch((err: unknown) =>
+          report(err, { severity: "warning", tags: { source: "notificationFeed.repeatReload" } }));
+      }
     },
     {
       // This channel is the bell's only live feed. A drop leaves the badge
@@ -348,11 +366,40 @@ function openFeed(userId: string): Feed {
         ),
     },
   );
+  // DEC-459: a notice the server marked read (declutter_retire_ref_notices) lowers the count now, not at the next
+  // reload. A row read here first (the bell's own mark) is already read in the store, so it is not counted twice.
+  let recount: ReturnType<typeof setTimeout> | undefined;
+  const unsubscribeUpdate = subscribeUserRealtime(userId, "notifications:update", (payload) => {
+    if (!stillBound(userId)) return;
+    const n = payload.new as Partial<Notification> | null;
+    if (!n?.id || typeof n.read !== "boolean") return;
+    const read = n.read;
+    let delta = 0;
+    let missing = false;
+    setNotifications((prev) => {
+      const i = prev.findIndex((x) => x.id === n.id);
+      if (i < 0) { missing = true; return prev; }
+      if (prev[i].read === read) return prev;
+      delta = read ? -1 : 1;
+      const next = [...prev];
+      next[i] = { ...prev[i], read };
+      return next;
+    });
+    if (delta !== 0) setUnreadTotal((t) => (t === null ? t : Math.max(0, t + delta)));
+    // A notice past the loaded page turned read: the store cannot tell if it was counted, so the count is read
+    // again (once for a burst of them). Chat-message notices never count on the bell, so they skip this.
+    if (missing && read && !(n.type !== undefined && n.title !== undefined && bellSkips({ type: n.type, title: n.title }))) {
+      clearTimeout(recount);
+      recount = setTimeout(() => void load(), UPDATE_RECOUNT_MS);
+    }
+  });
   return {
     refs: 0,
     close: () => {
       clearTimeout(timer);
+      clearTimeout(recount);
       unsubscribe();
+      unsubscribeUpdate();
       unsubscribeFocus();
       unsubscribeOnline();
       // Last consumer out = signed out (or the app unmounted): drop this

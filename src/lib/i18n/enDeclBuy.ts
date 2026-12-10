@@ -534,6 +534,26 @@ export const enDeclBuy = {
   "dbuy.end.saleCancelledByBack": "The seller cancelled this sale. {amount} is coming back to you the way you paid.",
   "dbuy.end.saleCancelledBackStruck": "You missed the pickup, so this sale was cancelled. {amount} is coming back to you the way you paid. This counted as a strike.",
   "dbuy.nx.byStrike": "If no time is booked by then, the order is cancelled and it counts as a strike.",
+  // Fix queue 12-03 Q4-54. DEC-166: meetup safety tips. FTU-1159: the line under the buyer's I got it. DEC-495: the done card's review button.
+  "dbk.meet.daylight": "Meet in daylight, where the spot's cameras or front door can see you.",
+  "dbk.meet.check": "Look the item over before you tap I got it.",
+  "dbk.meet.payInApp": "Never pay outside the app.",
+  "dbk.meet.takeInApp": "Never take payment outside the app.",
+  "dho.gotItAsks": "I got it asks you first. If something's wrong with it, say so there and nobody is paid.",
+  "dbuy.act.review": "Leave a review",
+  // DEC-383: call off a booked free pickup, with no strike.
+  "dfc.buyer.open": "Can't make it? Cancel this pickup",
+  "dfc.buyer.title": "Cancel your free pickup?",
+  "dfc.buyer.body": "It goes back up for the others who asked. No strike, and nothing was charged.",
+  "dfc.buyer.go": "Cancel pickup",
+  "dfc.buyer.keep": "Keep my pickup",
+  "dfc.seller.open": "Cancel this pickup",
+  "dfc.seller.title": "Cancel this free pickup?",
+  "dfc.seller.body": "We'll let them know. No strike. Put it back up so someone else who asked can get it, or take it down if it's gone.",
+  "dfc.seller.backUp": "Put it back up",
+  "dfc.seller.gone": "It's gone",
+  "dfc.seller.keep": "Keep the pickup",
+  "dfc.done": "Pickup cancelled.",
 } as const;
 
 addEnglish(enDeclBuy);

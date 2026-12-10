@@ -397,9 +397,6 @@
     "src/components/shops/ShopDashboardView.tsx": {
       "button": 1
     },
-    "src/components/shops/ShopEditView.tsx": {
-      "button": 1
-    },
     "src/components/shops/ShopHandoverActions.tsx": {
       "input": 1
     },

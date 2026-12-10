@@ -29,7 +29,7 @@ export type ReportProblemJobState = {
  */
 export function cardShowsReportProblem(job: ReportProblemJobState | null | undefined): boolean {
   if (!job) return false;
-  return job.status === "in_progress" && !!job.helper_on_the_way_at && !job.disputed_at && !job.has_active_dispute && !job.poster_completed_at;
+  return job.status === "in_progress" && !!job.helper_on_the_way_at && !job.has_active_dispute && !job.poster_completed_at;
 }
 
 export function ReportJobControl({ jobId, posterId, posterFirst, hired = false, job }: { jobId: string; posterId: string | null; posterFirst: string | null; hired?: boolean; job?: ReportProblemJobState | null }) {

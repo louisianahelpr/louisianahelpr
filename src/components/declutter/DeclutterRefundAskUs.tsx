@@ -9,7 +9,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { askAdminAfterNo } from "@/lib/declutter/refundRequests";
+import { askAdminAfterNo, RefundAskNotDeployed } from "@/lib/declutter/refundRequests";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { t } from "@/lib/i18n/language";
@@ -24,7 +24,7 @@ export function DeclutterRefundAskUs({ requestId, who, onDone }: { requestId: st
   const ask = useMutation({
     mutationFn: () => askAdminAfterNo(requestId, note),
     onSuccess: () => { toast(t("drf.askUsSent")); onDone(); },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => toast.error(err instanceof RefundAskNotDeployed ? t("drf.askUsNotYet") : declutterErrorMessage(err)),
   });
   return (
     <div className="space-y-2" data-refund-ask-us="">

@@ -118,11 +118,12 @@ describe("Q4-59: day of the job", () => {
   it("JOB-268: on a set continue day the poster sees 'on the way back' with the live map, never day 1's arrival", async () => {
     const day1 = {
       id: "job-1", latitude: 30.2, longitude: -92.0, status: "in_progress",
-      helper_on_the_way_at: "2026-11-09T14:51:00Z", helper_arrived_at: "2026-11-09T15:04:00Z",
+      // A fixed day well over a year past (jobDayFixtureTimezone): day 1 is long gone, the continue day is the live one.
+      helper_on_the_way_at: "2024-11-09T14:51:00Z", helper_arrived_at: "2024-11-09T15:04:00Z",
       helper_arrival_verified_at: null, poster_confirmed_arrival_at: null, helper_completed_at: null, poster_confirmed_working_at: null,
-      date_needed: "2026-11-09", start_time: "09:00",
+      date_needed: "2024-11-09", start_time: "09:00",
     } as unknown as JobPageRow;
-    const row = { status: "set", new_date: "2026-11-12", new_start_time: "09:00:00" } as const;
+    const row = { status: "set", new_date: "2024-11-12", new_start_time: "09:00:00" } as const;
     const dayJob = jobOnContinueDay(day1, row, "on_the_way");
     mocks.position = { status: "on_the_way", latitude: 30.21, longitude: -92.01 };
     withClient(<OnTheWayNow job={dayJob} helperFirst="Yusef" trackingStatus="on_the_way" back />);

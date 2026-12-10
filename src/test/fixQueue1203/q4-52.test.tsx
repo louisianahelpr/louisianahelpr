@@ -24,7 +24,7 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 
 import { STREET_ADDRESS_RULE } from "@/lib/streetAddressRule";
 import { applyToastPolicy, failureToastDuration } from "@/lib/toastPolicy";
-import { enCore } from "@/lib/i18n/enCore";
+import { enSignupWhy } from "@/lib/i18n/enSignupWhy";
 import { es } from "@/lib/i18n/es";
 import { enAccount } from "@/lib/i18n/enAccount";
 import { enJobs } from "@/lib/i18n/enJobs";
@@ -90,13 +90,13 @@ describe("Q4-52", () => {
   });
 
   it("FTU-0013: the sign-up subtitle says the draft is in THIS browser and to come back here, not 'we'll bring you back'", () => {
-    expect(enCore["signup.postSubtitle"]).toBe("Your job post is saved in this browser. After you confirm your email, come back here and log in to post it.");
-    expect(enCore["signup.sellSubtitle"]).toBe("Your listing is saved in this browser. After you confirm your email, come back here and log in to post it.");
+    expect(enSignupWhy["signup.postSubtitle"]).toBe("Your job post is saved in this browser. After you confirm your email, come back here and log in to post it.");
+    expect(enSignupWhy["signup.sellSubtitle"]).toBe("Your listing is saved in this browser. After you confirm your email, come back here and log in to post it.");
     for (const k of ["signup.postSubtitle", "signup.sellSubtitle"] as const) {
-      expect(enCore[k]).not.toMatch(/this device|bring you right back/);
+      expect(enSignupWhy[k]).not.toMatch(/this device|bring you right back/);
       expect(es[k]).toMatch(/en este navegador/);
       expect(es[k]).not.toMatch(/dispositivo|le traeremos/);
-      plain(enCore[k]);
+      plain(enSignupWhy[k]);
     }
   });
 

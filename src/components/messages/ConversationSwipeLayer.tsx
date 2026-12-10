@@ -187,7 +187,7 @@ export default function ConversationSwipeLayer({
             className="text-ds-10 font-sans uppercase tracking-[0.18em]"
             style={{ color: "hsl(var(--foreground))" }}
           >
-            {isPinned ? "Unpin" : "Pin"}
+            {isPinned ? t("msg.unpin") : t("msg.pin")}
           </span>
         </motion.div>
       </motion.div>

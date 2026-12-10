@@ -482,8 +482,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
   refundOpen?: boolean;
   /** Area 05 #5: the seller offered part of the refund; the card's button is "See the offer" (it opens Details). */
   refundOffered?: boolean;
-  /** Says more than the tracker's sentence: a refund being worked out (refundStanding). */
-  standing?: string | null;
+  /** Says more than the tracker's sentence: a refund being worked out (refundStanding). */ standing?: string | null;
   /** The next-action button; defaults to opening Details (D3-7: a Helpr delivery's "I got it" also asks at once). */ onAction?: () => void;
 }) {
   useLanguage();
@@ -527,6 +526,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
             </Button>
             {talk}{details}
           </div>
+          {/* FTU-1159: the folded card's "I got it" at a door pickup or meetup says it asks first (as HandoverPanel). */}{action === "I got it" && (view.facts.handover === "meetup" || view.facts.handover === "pickup_home") && !view.facts.free && <p className="text-ds-13 text-muted-foreground" data-got-it-asks-head="">{t("dho.gotItAsks")}</p>}
         </>
       )}
     </div>
@@ -545,7 +545,7 @@ const ACTION_KEYS: Record<string, MsgKey> = {
   "Pick a time": "dbuy.act.pickTime",
   "Accept the new time": "dbuy.act.acceptTime",
   "It wasn't delivered": "dbuy.act.notDelivered",
-  "Add your side": "dbuy.act.addSide",
+  "Add your side": "dbuy.act.addSide", "Leave a review": "dbuy.act.review", // DEC-495: useReviewAction's REVIEW_ACTION
   [SEE_OFFER]: "dbuy.act.seeOffer",
 };
 const actionWords = (action: string) => (ACTION_KEYS[action] ? t(ACTION_KEYS[action]) : action);

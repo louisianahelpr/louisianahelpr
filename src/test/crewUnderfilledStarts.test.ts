@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { resolve } from "node:path";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -15,16 +16,21 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
  * Behaviour: src/test/pglite/crewUnderfilledStarts.pglite.mjs (4 RED before,
  * 8 PASS after, migration applied 3x).
  *
- * @mutate supabase/migrations/20261006225402_underfilled_crew_starts_with_who_is_hired.sql | WHERE g.job_id = j.id AND g.helper_id IS NOT NULL AND g.helper_confirmed_at IS NOT NULL) | WHERE g.job_id = j.id AND g.helper_id IS NOT NULL)
- * @mutate supabase/migrations/20261006225402_underfilled_crew_starts_with_who_is_hired.sql |              public.job_offer_cutoff(j.date_needed, j.start_time) <= now() + interval '15 minutes' |              FALSE
- * @mutate supabase/migrations/20261006225402_underfilled_crew_starts_with_who_is_hired.sql |        AND public.job_payment_is_funded(j.payment_status) |        AND TRUE
- * @mutate supabase/migrations/20261006225402_underfilled_crew_starts_with_who_is_hired.sql | GRANT EXECUTE ON FUNCTION public.start_underfilled_crews() TO service_role; | GRANT EXECUTE ON FUNCTION public.start_underfilled_crews() TO anon, authenticated, service_role;
+ * @mutate supabase/migrations/20261209234500_crew_start_notice_tells_members.sql | WHERE g.job_id = j.id AND g.helper_id IS NOT NULL AND g.helper_confirmed_at IS NOT NULL) | WHERE g.job_id = j.id AND g.helper_id IS NOT NULL)
+ * @mutate supabase/migrations/20261209234500_crew_start_notice_tells_members.sql |              public.job_offer_cutoff(j.date_needed, j.start_time) <= now() + interval '15 minutes' |              FALSE
+ * @mutate supabase/migrations/20261209234500_crew_start_notice_tells_members.sql |        AND public.job_payment_is_funded(j.payment_status) |        AND TRUE
+ * @mutate supabase/migrations/20261209234500_crew_start_notice_tells_members.sql | GRANT EXECUTE ON FUNCTION public.start_underfilled_crews() TO service_role; | GRANT EXECUTE ON FUNCTION public.start_underfilled_crews() TO anon, authenticated, service_role;
  * @mutate supabase/functions/auto-expire-jobs/index.ts |         if ((confirmed ?? 0) > 0) { |         if (false) {
  * @mutate supabase/functions/auto-expire-jobs/index.ts |       const { data: crewRpc, error: crewRpcErr } = await sweepRpc(() => supabase.rpc("start_underfilled_crews")); |       const { data: crewRpc, error: crewRpcErr } = { data: 0, error: null };
  */
 const ROOT = resolve(__dirname, "../..");
 const DEFS = effectiveDefs(resolve(ROOT, "supabase/migrations"));
-const MIGRATION = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261006225402_underfilled_crew_starts_with_who_is_hired.sql"), "utf8"));
+// The newest migration that (re)defines it carries its grants; the newest that schedules it carries the cron line
+// (fix queue Q4-74 restated the function in 20261209234500 without touching its schedule).
+const SQLS = readdirSync(resolve(ROOT, "supabase/migrations")).filter((f) => f.endsWith(".sql")).sort()
+  .map((f) => blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations", f), "utf8")));
+const MIGRATION = SQLS.filter((s) => /CREATE OR REPLACE FUNCTION public\.start_underfilled_crews\(\)/.test(s)).pop() ?? "";
+const SCHEDULE = SQLS.filter((s) => s.includes("cron.schedule('start-underfilled-crews'")).pop() ?? "";
 const EXPIRE = blankComments(readFileSync(resolve(ROOT, "supabase/functions/auto-expire-jobs/index.ts"), "utf8"));
 
 describe("Q1460: an under-filled crew starts with who is hired", () => {
@@ -42,7 +48,7 @@ describe("Q1460: an under-filled crew starts with who is hired", () => {
   it("it is server-only (no client grant)", () => {
     expect(MIGRATION).toMatch(/REVOKE ALL ON FUNCTION public\.start_underfilled_crews\(\) FROM PUBLIC, anon, authenticated;/);
     expect(MIGRATION).toMatch(/GRANT EXECUTE ON FUNCTION public\.start_underfilled_crews\(\) TO service_role;/);
-    expect(MIGRATION, "runs every 5 minutes, not only from the hourly sweep").toMatch(/cron\.schedule\('start-underfilled-crews', '2-59\/5 \* \* \* \*'/);
+    expect(SCHEDULE, "runs every 5 minutes, not only from the hourly sweep").toMatch(/cron\.schedule\('start-underfilled-crews', '2-59\/5 \* \* \* \*'/);
   });
   it("auto-expire-jobs books crews BEFORE its cancel step and never cancels a crew with anyone hired", () => {
     const call = EXPIRE.indexOf('supabase.rpc("start_underfilled_crews")');

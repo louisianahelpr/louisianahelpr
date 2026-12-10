@@ -446,7 +446,7 @@ describe("Q4-02 Declutter delivery", () => {
     // The admin card offers it only on a Helpr's no-show report.
     const card = code("src/components/admin/settings/DeclutterProblemsCard.tsx");
     expect(card).toContain('{row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && (');
-    expect(card).toContain("<DeclutterRedeliver problemId={row.id} fault={fault} strike={strike}");
+    expect(card).toContain("<DeclutterRedeliver problemId={row.id} fault={sentFault} strike={strike}");
     // The button: refused for the buyer's or the Helpr's fault, sends the seller's fault with its strike.
     h.redeliver = [];
     const off = wrap(<DeclutterRedeliver problemId="p9" fault="buyer" strike={false} note={null} busy={false} />);

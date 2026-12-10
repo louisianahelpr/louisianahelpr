@@ -26,9 +26,8 @@ DECLARE
   v_uid uuid := auth.uid();
   v_ends_at timestamptz;
 BEGIN
-  IF v_uid IS NULL THEN
-    RETURN NULL;
-  END IF;
+  -- No early return on a NULL uid (db-smoke's null-uid-trust check, 20260915101102):
+  -- helper_id = NULL matches no row, so a signed-out caller gets NULL from max() anyway.
   SELECT max(s.expires_at) INTO v_ends_at
     FROM public.helper_shadowbans s
    WHERE s.helper_id = v_uid

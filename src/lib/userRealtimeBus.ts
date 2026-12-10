@@ -25,10 +25,10 @@ import { subscribeWithRecovery, type RecoveringSubscription } from "@/lib/realti
  * `onRecovered` runs, so each consumer still re-reads what it owns.
  *
  * Guarded by src/test/realtimeChannelInventory.test.ts (the exact channel
- * inventory, and that no other file re-binds one of these four).
+ * inventory, and that no other file re-binds one of these five).
  */
 
-export type UserRealtimeTopic = "notifications:insert" | "jobs:customer" | "applications:helper" | "messages:inbound";
+export type UserRealtimeTopic = "notifications:insert" | "notifications:update" | "jobs:customer" | "applications:helper" | "messages:inbound";
 export type UserRealtimePayload = RealtimePostgresChangesPayload<Record<string, unknown>>;
 
 interface Listener {
@@ -67,6 +67,14 @@ function openBus(userId: string): Bus {
   const sub = subscribeWithRecovery(
     (name) => supabase
     .channel(name)
+    // DEC-459 (audit 12-03): a notice the server marks read (declutter_retire_ref_notices, when the thing it asked
+    // about moved on) lowers the bell and the app-icon badge at once. UPDATE only: a DELETE event cannot be filtered
+    // to the user, so deleted rows are caught by the feed's re-read on return (notificationFeed.ts).
+    .on(
+      "postgres_changes",
+      { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+      dispatch("notifications:update"),
+    )
     .on(
       "postgres_changes",
       { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },

@@ -39,6 +39,8 @@ export interface OpenTask {
   take_home_cents: number;
   open_until: string;
   latest_pickup_at: string;
+  /** FTU-0979: the first item's first listing photo (public listing bucket), as the route's stop card shows; null for a shop delivery or a removed item. */
+  photo_path?: string | null;
 }
 
 /** A task as the caller may see it (helpr_task_view): fields the caller may not see are null. */
@@ -102,6 +104,8 @@ export interface TaskView {
   helpr_deliveries_done?: number | null;
   /** DEC-207 (20261209170000): the Helpr's public star rating (get_public_profile_stats), null with no public review. */
   helpr_rating?: { avg: number; count: number } | null;
+  /** FTU-1274 (20261209210500): how a finished delivery ended (helpr_my_tasks' end_reason rule); absent before it. */
+  end_reason?: MyTask["end_reason"];
 }
 
 export type CantFinishReason = "wrong_address" | "cant_get_in" | "nobody_there" | "wont_fit" | "cant_finish" | "damaged" | "other";

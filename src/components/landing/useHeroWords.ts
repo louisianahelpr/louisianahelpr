@@ -25,7 +25,7 @@ function heroLangIsSpanish(): boolean {
     saved = null;
   }
   if (saved === "en" || saved === "es") return saved === "es";
-  return typeof navigator !== "undefined" && (navigator.language ?? "").toLowerCase().startsWith("es");
+  return false; // Owner 2026-12-09: always open in English unless the member picked Spanish.
 }
 
 export function useHeroWords(): HeroWords | null {

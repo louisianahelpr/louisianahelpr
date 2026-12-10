@@ -89,8 +89,8 @@ beforeEach(() => { invoke.mockReset(); takesTips = null; owedRows = []; forecast
 describe("Q5-144", () => {
   it("FTU-0697 FTU-1035: plain sentence-case export words, 'Name' not 'Helper', and 'Remove it' for one gift", () => {
     const exp = src("src/components/EarningsExport.tsx");
-    for (const s of ['>{t("mny.x.exRange")}</label>', '>{t("mny.x.exYtd")}<', '>{t("mny.x.exMonth")}<', '>{t("mny.x.exCustom")}<', "`Name,${escape(helperName)}`",
-      "Note,${escape(`${SALES_TAX_NOTE} Net payout does not include tips.`)}"]) {
+    for (const s of ['>{t("mny.x.exRange")}</label>', '>{t("mny.x.exYtd")}<', '>{t("mny.x.exMonth")}<', '>{t("mny.x.exCustom")}<', "`${escape(t(\"mny.x.csvName\"))},${escape(helperName)}`",
+      "`${escape(t(\"mny.x.csvNote\"))},${escape(`${SALES_TAX_NOTE} ${t(\"mny.x.csvNoTips\")}`)}`"]) {
       expect(exp).toContain(s);
     }
     // FTU-1369 (Q3-24) moved the dialog's words into enMoneyPages; the same sentence-case English, word for word.
@@ -98,8 +98,12 @@ describe("Q5-144", () => {
       .toEqual(["Date range", "This year so far", "One month", "Custom dates"]);
     expect(exp).not.toMatch(/Date Range|Year-to-Date|Specific Month|Custom Range|Helper,|Helper: |"Note,Parish tax/);
     // The PDF header: the full name, sentence case, no em dash.
-    expect(exp).toContain('doc.text("Louisiana Helpr earnings statement", 40, 50);');
+    // Q4-71 review (JOB-345) moved the file's words into enMoneyPages too: the same English, word for word.
+    expect(exp).toContain('doc.text(t("mny.x.pdfTitle"), 40, 50);');
+    expect([enMoneyPages["mny.x.pdfTitle"], enMoneyPages["mny.x.csvName"], enMoneyPages["mny.x.pdfName"], enMoneyPages["mny.x.csvNoTips"]])
+      .toEqual(["Louisiana Helpr earnings statement", "Name", "Name: {name}", "Net payout does not include tips."]);
     expect(exp).not.toContain("Earnings Statement");
+    expect(Object.values(enMoneyPages).join("\n")).not.toMatch(/Earnings Statement|^Helper$|Helper: /m);
     expect(WISH.clearMissing(1)).toBe("Remove it");
     expect(WISH.clearMissing(3)).toBe("Remove them");
     expect(WISH.sharedMissingGifts(1)).toBe("1 gift on this list isn't available anymore.");

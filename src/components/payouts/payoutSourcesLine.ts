@@ -7,7 +7,7 @@ import { useFeature } from "@/hooks/useFeature";
 export const PAYOUT_START_POINTS = [
   ["mny.ps.pt1", "Your bank login or routing and account number"],
   ["mny.ps.pt2", "Handled by our payments partner. Helpr never sees your login"],
-  ["mny.ps.pt3", "Payouts go out on the regular payout schedule"],
+  ["mny.ps.pt3", "Paid 3 days after the job is approved. Your bank shows it within 2 business days."],
 ] as const;
 
 /**

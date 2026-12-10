@@ -80,10 +80,10 @@ describe("DashboardRouteSkeleton mirrors the Home dashboard (Q2214)", () => {
     expect(bar).toMatch(/<TopBarInbox \/>/);
     expect(bar.match(/size="iconCompact"/g)?.length, "the avatar: 44px iconCompact (the Inbox icon is its own file)").toBe(1);
     expect(read("src/components/inbox/InboxButton.tsx")).toMatch(/size="iconCompact"/);
-    // A screen with no "My …" menu (Dashboard) names the avatar after the profile, as before.
+    // A screen with no "My …" menu (Dashboard) names the avatar You, as the rail and the page do (FTU-0171).
     // The initials the bare photo shows stay in its name either way (axe label-content-name-mismatch, WCAG 2.5.3).
     expect(bar).toMatch(/variant="ghost"\s+size="iconCompact"\s+(?:\/\/[^\n]*\s+)?aria-label=\{avatarButtonLabel\(mine \? /);
-    expect(bar).toContain(' : tr("nav.profile"), profile?.full_name)}');
+    expect(bar).toContain(' : tr("nav.you"), profile?.full_name)}');
   });
 
   it("then Home's body: the Next up card, Coming up, the section chips (board 7; design audit A D4; no phone greeting, owner 11-14)", () => {

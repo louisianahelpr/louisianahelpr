@@ -5,7 +5,7 @@
  * once Stripe closed the page.
  *
  *   node src/test/pglite/declutterRemoveAfterPageClosed.pglite.mjs                    # AFTER: migration applied 3x
- *   NEW_MIGRATION=skip node src/test/pglite/declutterRemoveAfterPageClosed.pglite.mjs # RED: the 20261108195151 RPC
+ *   NEW_MIGRATION=skip node src/test/pglite/declutterRemoveAfterPageClosed.pglite.mjs # RED: the 20261108195151 RPC (2026-12-09)
  *
  * The RPC runs verbatim on prod-shaped stubs (require_feature, declutter_seller_out, declutter_notify,
  * declutter_end_swap, the item, order, cart and swap tables). pglite is not a dependency (CLAUDE.md): loaded from

@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |     if (stars === 0) { toast(t("dcr.tapFirst")); return; } |     if (stars === 0) return;
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |   const low = stars > 0 && stars <= 2; |   const low = false;
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n }); |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });
- * @mutate supabase/migrations/20261210200527_q4_34_block_preview_free_and_seller_review_links.sql |     \|\| ' Leave the buyer a review.'\n |     \|\| ''\n
+ * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |     \|\| ' Leave the buyer a review.'\n |     \|\| ''\n
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |     v_review_asks := public.declutter_review_reminders(); |     v_review_asks := 0;
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block_off
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |         IF public.declutter_end_line_across_block(r.id) THEN |         IF false THEN
@@ -24,8 +24,8 @@
  * @mutate src/components/BlockUserDialog.tsx |                 <BlockBuyerWaitingSales rows={waitingSales} /> | {null}
  * @mutate src/components/BlockUserDialog.tsx |                 <BlockSellerWaitingNotice rows={waitingSales} otherName={blockedUserName} />\n                <ul | <ul
  * @mutate src/components/declutter/BlockWaitingSales.tsx |     <div role="alert" data-block-cost-notice="" data-block-waiting-notice="" | <div data-block-waiting-notice=""
- * @mutate supabase/migrations/20261210200527_q4_34_block_preview_free_and_seller_review_links.sql | Leave them a review.', public.declutter_order_items_named(o.id)),\n      -- CHANGED (Q4-34 DEC-496 review): the giver's link opens this order's review sheet, as the buyer's does.\n      format('/declutter?tab=selling&order=%s&review=1', o.id), o.buyer_id); | Leave them a review.', public.declutter_order_items_named(o.id)),\n      '/declutter?tab=selling', o.buyer_id);
- * @mutate supabase/migrations/20261210200527_q4_34_block_preview_free_and_seller_review_links.sql |     -- CHANGED (Q4-34 DEC-496 review): the seller's link opens this order's review sheet, as the buyer's does.\n    format('/declutter?tab=selling&order=%s&review=1', o.id), o.buyer_id); |     '/declutter?tab=selling', o.buyer_id);
+ * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | Leave them a review.', public.declutter_order_items_named(o.id)),\n      -- CHANGED (Q4-34 DEC-496 review): the giver's link opens this order's review sheet, as the buyer's does.\n      format('/declutter?tab=selling&order=%s&review=1', o.id), o.buyer_id); | Leave them a review.', public.declutter_order_items_named(o.id)),\n      '/declutter?tab=selling', o.buyer_id);
+ * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |     -- CHANGED (Q4-34 DEC-496 review): the seller's link opens this order's review sheet, as the buyer's does.\n    format('/declutter?tab=selling&order=%s&review=1', o.id), o.buyer_id); |     '/declutter?tab=selling', o.buyer_id);
  * @mutate supabase/migrations/20261210200527_q4_34_block_preview_free_and_seller_review_links.sql | END, (c.price_cents = 0) | END, false
  * @mutate src/components/declutter/BlockWaitingSales.tsx | {t(r.is_free ? "dcr.block.sellerWaitingFree" : "dcr.block.sellerWaiting", | {t("dcr.block.sellerWaiting",
  */
@@ -339,7 +339,8 @@ describe("Q4-34 part 2: the seller is asked for a review, and a block ends a wai
 
   it("DEC-496 FTU-0426: the seller's Handover done asks for a review (paid and free), and the money lines stay", () => {
     const now = body("declutter_complete_handover");
-    expect(defs.get("declutter_complete_handover")?.file ?? "").toContain("20261210200527");
+    // Q4-64 DEC-286 restated it (payout words say You › Money).
+    expect(defs.get("declutter_complete_handover")?.file ?? "").toContain("20261211001000");
     // Q4-54's review link on the buyer's notices survives the restatement.
     expect(now).toContain("format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);");
     expect(now).toContain("It has a new home. Leave them a review.");

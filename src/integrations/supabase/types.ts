@@ -20143,6 +20143,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      declutter_notify_rollup: {
+        Args: {
+          p_link: string
+          p_many_message: string
+          p_many_title: string
+          p_message: string
+          p_other?: string
+          p_title: string
+          p_title_like?: string
+          p_type: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       declutter_notify_strict: {
         Args: {
           p_link: string

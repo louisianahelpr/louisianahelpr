@@ -498,4 +498,5 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.zipNear": "Ver artículos cerca de {zip}",
   "decl.zipNotFound": "No encontramos ese código postal. Pruebe otro.",
   "decl.sortNow": "Ordenar: {sort}",
+  "decl.zipLookupFailed": "No pudimos buscar ese código postal ahora mismo. Inténtelo de nuevo en un minuto.",
 };

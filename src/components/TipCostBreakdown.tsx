@@ -31,7 +31,9 @@ const MONEY = "hsl(var(--burnt-sienna))";
  * never the tip alone ("Tip $18.00"), which differed from Stripe's charge. The tip itself is in "<name> receives".
  */
 export function tipPayLabel(tipDollars: number | undefined): string {
-  return tipDollars !== undefined && tipDollars > 0 ? `Pay ${centsLabel(tipQuoteForDollars(tipDollars).chargeCents)}` : "Tip";
+  if (tipDollars === undefined || !(tipDollars > 0)) return wordInLang("jdn.tipBtn", "Tip");
+  const amount = centsLabel(tipQuoteForDollars(tipDollars).chargeCents);
+  return wordInLang("jdn.tipPay", `Pay ${amount}`, { amount });
 }
 
 /**

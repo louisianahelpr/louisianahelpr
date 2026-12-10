@@ -681,6 +681,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} added their side of the dispute on "{q}". Next: our team decides; nothing for you to do.', '{name} agregó su versión de la disputa sobre "{q}". Siguiente: nuestro equipo decide; usted no tiene que hacer nada.'],
   ['{name} added their side of the dispute on "{q}". Next: read it, then mark it resolved or ask our team to step in.', '{name} agregó su versión de la disputa sobre "{q}". Siguiente: léala y luego márquela como resuelta o pida que nuestro equipo intervenga.'],
   ['{name} marked the dispute on "{q}" resolved, and your pay is on its way to your payout account. Next: nothing for you to do; track it in Money.', '{name} marcó como resuelta la disputa sobre "{q}", y su pago va en camino a su cuenta de pagos. Siguiente: usted no tiene que hacer nada; sígalo en Dinero.'],
+  // Fix queue 12-03 Q4-23 (FTU-1279, 20261210202012): a paid raise pings online Helprs. The message is the same
+  // "{amount} for a {any}-mile trip · pickup in {place}" line as the first offer (Q5-154 above).
+  ["Delivery near you pays more", "Una entrega cerca de usted paga más"],
 ];
 
 const MONTHS: Record<string, string> = {

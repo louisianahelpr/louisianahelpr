@@ -7,7 +7,7 @@
  *
  * A3-41 (audit 11-01): the button said "Tip $18.00" while the poster is charged $18.85; it now says "Pay $18.85"
  * (the "You pay" figure). A3-42: no divider over "You pay", the card's only row.
- * @mutate src/components/TipCostBreakdown.tsx | ? `Pay ${centsLabel(tipQuoteForDollars(tipDollars).chargeCents)}` : "Tip"; | ? `Tip ${centsLabel(Math.round(tipDollars * 100))}` : "Tip";
+ * @mutate src/components/TipCostBreakdown.tsx |   const amount = centsLabel(tipQuoteForDollars(tipDollars).chargeCents); |   const amount = centsLabel(Math.round(tipDollars * 100));
  * @mutate src/components/TipDialog.tsx |  : tipPayLabel(amount)} |  : "Tip"}
  * @mutate src/components/CompletionPrompts.tsx |  : tipPayLabel(customTip)} |  : "Tip"}
  * @mutate src/components/TipCostBreakdown.tsx |     <div className="flex items-baseline justify-between gap-4"> |     <div className="flex items-baseline justify-between gap-4 pt-2 mt-1 border-t">

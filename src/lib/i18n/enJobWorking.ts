@@ -338,6 +338,9 @@ export const enJobWorking = {
   "jw.dispute.decidedByTeam": "From our team",
   "jw.dispute.decidedAfterDeadline": "From our team, after the deadline",
   "jw.dispute.helprLede": "This opens a dispute on the job. Tell us what went wrong. Nothing moves while this is open.",
+  // Q4-23 (FTU-0430 review): the tip button (tipPayLabel) names the card charge in the reader's language.
+  "jdn.tipPay": "Pay {amount}",
+  "jdn.tipBtn": "Tip",
 } as const;
 
 addEnglish(enJobWorking);

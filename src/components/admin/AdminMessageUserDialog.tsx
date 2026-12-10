@@ -9,7 +9,7 @@
 // admin_audit_log row, so this dialog does not log a second one. The whole
 // conversation lives at /messages?teamThread=<user> for every admin.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -37,6 +37,9 @@ interface AdminMessageUserDialogProps {
    *  read, so a report row can open it too (DEC-583). */
   profile: Pick<Profile, "user_id" | "full_name"> | null;
   onClose: () => void;
+  /** A short opening line the box starts with, so the member knows what the
+   *  message is about (FTU-1644: "About your report:"). Sending it alone is off. */
+  initialText?: string;
 }
 
 /** The RPC's own codes read the shared copy (RPC_ERROR_COPY); the two
@@ -48,7 +51,7 @@ function sendErrorCopy(error: unknown): string {
   return refusal?.toast ?? "Couldn't send that message. Try again.";
 }
 
-export function AdminMessageUserDialog({ profile, onClose }: AdminMessageUserDialogProps) {
+export function AdminMessageUserDialog({ profile, onClose, initialText }: AdminMessageUserDialogProps) {
   const navigate = useNavigate();
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
@@ -58,9 +61,21 @@ export function AdminMessageUserDialog({ profile, onClose }: AdminMessageUserDia
   // send whose response was lost cannot land twice (messages_sender_client_id_key).
   const clientId = useRef<string>(crypto.randomUUID());
 
+  // Seeded each time the dialog opens for someone (keyed on the id, not the
+  // object, so a refetched profile does not wipe what the admin typed).
+  const openFor = profile?.user_id ?? null;
+  useEffect(() => {
+    if (openFor && initialText) {
+      setText(`${initialText} `);
+      clientId.current = crypto.randomUUID();
+    }
+  }, [openFor, initialText]);
+
   const name = formatName(profile?.full_name, "this user");
   const trimmed = text.trim();
   const tooLong = trimmed.length > MESSAGE_MAX_LENGTH;
+  // The opening line by itself says nothing yet.
+  const onlyOpener = !!initialText && trimmed === initialText.trim();
 
   const handleClose = () => {
     if (saving) return;
@@ -70,7 +85,7 @@ export function AdminMessageUserDialog({ profile, onClose }: AdminMessageUserDia
   };
 
   const send = async () => {
-    if (!profile || !trimmed || tooLong || inFlight.current) return;
+    if (!profile || !trimmed || onlyOpener || tooLong || inFlight.current) return;
     inFlight.current = true;
     setSaving(true);
     try {
@@ -122,6 +137,11 @@ export function AdminMessageUserDialog({ profile, onClose }: AdminMessageUserDia
             rows={5}
             maxLength={MESSAGE_MAX_LENGTH}
             autoFocus
+            onFocus={(e) => {
+              // Start typing after the opening line, not before it.
+              const end = e.currentTarget.value.length;
+              e.currentTarget.setSelectionRange(end, end);
+            }}
           />
           {trimmed.length > MESSAGE_MAX_LENGTH * 0.9 && (
             <p className={`text-ds-10 text-right ${tooLong ? "text-destructive-ink" : "text-muted-foreground"}`}>
@@ -131,7 +151,7 @@ export function AdminMessageUserDialog({ profile, onClose }: AdminMessageUserDia
         </div>
         <DialogFooter>
           <DialogSecondaryAction onClick={handleClose}>Cancel</DialogSecondaryAction>
-          <DialogPrimaryAction onClick={send} disabled={saving || !trimmed || tooLong}>
+          <DialogPrimaryAction onClick={send} disabled={saving || !trimmed || onlyOpener || tooLong}>
             {saving ? "Sending…" : "Send Message"}
           </DialogPrimaryAction>
         </DialogFooter>

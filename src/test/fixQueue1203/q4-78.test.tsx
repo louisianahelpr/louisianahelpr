@@ -16,8 +16,10 @@
  * FTU-0978: the Helpr's "Delivery done" with no payout account says "Set up payouts in Earnings" and opens
  * /profile?tab=payment (20261211004103). PGlite proof: src/test/pglite/q478DeliveryDoneSaysEarnings.pglite.mjs.
  *
- * @mutate src/components/admin/AdminReports.tsx |       <AdminMessageUserDialog profile={messageTarget} onClose={() => setMessageTarget(null)} /> |
- * @mutate src/components/admin/AdminReports.tsx | setMessageTarget({ user_id: report.reporter_id, full_name: report.reporter_name ?? null }); | setMessageTarget({ user_id: report.reported_id, full_name: report.reporter_name ?? null });
+ * @mutate src/components/admin/AdminReports.tsx |       <AdminMessageUserDialog profile={messageTarget} initialText={messageTarget?.opener} onClose={() => setMessageTarget(null)} /> |
+ * @mutate src/components/admin/AdminReports.tsx | initialText={messageTarget?.opener} |
+ * @mutate src/components/admin/AdminMessageUserDialog.tsx |  const onlyOpener = !!initialText && trimmed === initialText.trim(); |  const onlyOpener = false;
+ * @mutate src/components/admin/AdminReports.tsx | setMessageTarget({ user_id: report.reporter_id, full_name: report.reporter_name ?? null, opener: "About your report:" }); | setMessageTarget({ user_id: report.reported_id, full_name: report.reporter_name ?? null, opener: "About your report:" });
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |           OR (reported_type = 'declutter_item' AND reported_id = p_item_id AND status IN ('pending', 'new', 'investigating'))) |           OR false)
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |           OR (reported_type = 'declutter_wanted' AND reported_id = p_wanted_id AND status IN ('pending', 'new', 'investigating'))) |           OR false)
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |           OR (reported_type = 'declutter_review' AND reported_id = p_review_id AND status IN ('pending', 'new', 'investigating'))) |           OR false)
@@ -152,6 +154,26 @@ describe("Q4-78 DEC-583 / FTU-1644: Message on a report is the two-way team thre
     await waitFor(() => expect(toasts.error).toHaveBeenCalled());
     expect(toasts.success).not.toHaveBeenCalled();
     expect((screen.getByRole("textbox", { name: /Message to/ }) as HTMLTextAreaElement).value).toBe("Thanks for the report.");
+  });
+
+  it("FTU-1644: the box opens with what it's about, and the opening line alone can't be sent", async () => {
+    renderQueue();
+    fireEvent.click(await screen.findByRole("button", { name: /Message Hank/ }));
+    const box = (await screen.findByRole("textbox", { name: /Message to/ })) as HTMLTextAreaElement;
+    await waitFor(() => expect(box.value).toBe("About your report: "));
+    expect(screen.getByRole("button", { name: "Send Message" })).toBeDisabled();
+    fireEvent.change(box, { target: { value: "About your report: we took the post down." } });
+    expect(screen.getByRole("button", { name: "Send Message" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Send Message" }));
+    await waitFor(() => expect(toasts.success).toHaveBeenCalled());
+    expect(db.calls.find((c) => c.name === "admin_send_team_message")?.args.p_content).toBe("About your report: we took the post down.");
+  });
+
+  it("FTU-1644: the reported member's box says a report on your account", async () => {
+    renderQueue();
+    fireEvent.click(await screen.findByRole("button", { name: /Message Clementine/ }));
+    const box = (await screen.findByRole("textbox", { name: /Message to/ })) as HTMLTextAreaElement;
+    await waitFor(() => expect(box.value).toBe("About a report on your account: "));
   });
 });
 

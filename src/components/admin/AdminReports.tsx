@@ -65,7 +65,7 @@ const AdminReports = () => {
   const [updating, setUpdating] = useState<string | null>(null);
   // DEC-583 / FTU-1644: the same two-way "Louisiana Helpr Team" thread as Users > Message,
   // so the member can reply and the admin sees "Sent to <name>" or the real error.
-  const [messageTarget, setMessageTarget] = useState<{ user_id: string; full_name: string | null } | null>(null);
+  const [messageTarget, setMessageTarget] = useState<{ user_id: string; full_name: string | null; opener: string } | null>(null);
   const [deleteReviewTarget, setDeleteReviewTarget] = useState<Report | null>(null);
   const [deletingReview, setDeletingReview] = useState(false);
 
@@ -381,7 +381,14 @@ const AdminReports = () => {
                       variant="outline"
                       disabled={report.reported_exists === false}
                       title={report.reported_exists === false ? "This account no longer exists" : undefined}
-                      onClick={() => setMessageTarget({ user_id: report.subject_user_id ?? report.reported_id, full_name: report.reported_name ?? null })}
+                      onClick={() =>
+                        setMessageTarget({
+                          user_id: report.subject_user_id ?? report.reported_id,
+                          full_name: report.reported_name ?? null,
+                          // FTU-1644: say what it's about before the admin types.
+                          opener: report.reported_type === "user" ? "About a report on your account:" : "About a report on one of your posts:",
+                        })
+                      }
                     >
                       <Send className="w-3.5 h-3.5 mr-1" /> Message {report.reported_exists === false ? "Reported" : (report.reported_name?.split(" ")[0] || "Reported")}
                     </Button>
@@ -401,7 +408,7 @@ const AdminReports = () => {
                         // covers it — this keeps the two in step instead of
                         // leaning on that to hold forever.
                         if (!report.reporter_id) return;
-                        setMessageTarget({ user_id: report.reporter_id, full_name: report.reporter_name ?? null });
+                        setMessageTarget({ user_id: report.reporter_id, full_name: report.reporter_name ?? null, opener: "About your report:" });
                       }}
                     >
                       <Send className="w-3.5 h-3.5 mr-1" /> Message {report.reporter_exists === false ? "Reporter" : (report.reporter_name?.split(" ")[0] || "Reporter")}
@@ -443,7 +450,7 @@ const AdminReports = () => {
         </div>
       )}
 
-      <AdminMessageUserDialog profile={messageTarget} onClose={() => setMessageTarget(null)} />
+      <AdminMessageUserDialog profile={messageTarget} initialText={messageTarget?.opener} onClose={() => setMessageTarget(null)} />
 
       <Dialog open={!!deleteReviewTarget} onOpenChange={(open) => { if (!open) setDeleteReviewTarget(null); }}>
         <DialogContent role="alertdialog">

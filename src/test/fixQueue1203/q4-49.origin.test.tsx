@@ -131,9 +131,13 @@ describe("DEC-534 the job page and posted card say which Declutter things the jo
 
   it("DEC-534 the posted card's details carry the line, even on a job with no description or photos", async () => {
     answer({ [HJOB]: { kind: "haul_away", order_id: null, items: [{ id: ITEM, title: "Oak dresser" }] } });
-    const { container } = wrap(<PostedJobDetails jobId={HJOB} description={null} notes={null} photos={[]} />);
-    await waitFor(() => expect(container.querySelector("[data-declutter-job-origin]")).not.toBeNull());
-    expect(container.textContent).toBe("Hauling away: Oak dresser");
+    const bare = wrap(<PostedJobDetails jobId={HJOB} description={null} notes={null} photos={[]} />);
+    await waitFor(() => expect(bare.container.querySelector("[data-declutter-job-origin]")).not.toBeNull());
+    expect(bare.container.textContent).toBe("Hauling away: Oak dresser");
+    bare.unmount();
+    const full = wrap(<PostedJobDetails jobId={HJOB} description="Two pieces by the curb" notes={null} photos={[]} />);
+    await waitFor(() => expect(full.container.querySelector("[data-declutter-job-origin]")).not.toBeNull());
+    expect(full.container.textContent).toBe("Hauling away: Oak dresserTwo pieces by the curb");
   });
 
   it("DEC-534 the job page shows the line to the poster and the hired Helpr; PaymentSuccess opens the purchase", () => {

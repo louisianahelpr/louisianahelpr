@@ -2,7 +2,8 @@
  * Fix queue 1203, packet Q4-55 (Declutter: admin and moderation). One test per finding, named with its id.
  * The SQL side runs verbatim in PGlite: src/test/pglite/fixQueueQ455.pglite.mjs (ALL PASS; 14 FAILED with
  * NEW_MIGRATION=skip): DEC-244, DEC-257, DEC-575, DEC-577, DEC-578, DEC-580.
- * DEC-573 is skipped in this packet (too big: a new admin read, a report-copy branch and an admin view of the item page).
+ * DEC-573: a listing report keeps a copy and "View Listing" opens an admin read of the listing whatever its status;
+ * SQL proof src/test/pglite/dec573ReportedListing.pglite.mjs (ALL PASS; 10 FAILED with NEW_MIGRATION=skip).
  *
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |   const [fault, setFault] = useState<"" \| "seller" \| "buyer" \| "none" \| "helpr">(""); |   const [fault, setFault] = useState<"" \| "seller" \| "buyer" \| "none" \| "helpr">("none");
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |         {row.reporter_side !== "helpr" && ( |         {true && (
@@ -15,6 +16,10 @@
  * @mutate src/components/admin/settings/DeclutterReviewCard.tsx |       {facts ? <p | {false ? <p
  * @mutate src/components/admin/settings/DeclutterFunnelCard.tsx |     out.push({ step, detail: null, events: own?.events ?? 0, people: own?.people ?? 0, sub: false }); |     if (own) out.push({ ...own, sub: false });
  * @mutate src/components/admin/adminReports/ReportedCopy.tsx | onClick={() => { setReason(""); setAsking(part); }}> | onClick={() => { setReason("x"); void remove(part); }}>
+ * @mutate src/components/admin/adminReports/ReportSubjectButton.tsx |       <Button size="sm" variant="outline" onClick={() => setOpen(true)}> |       <Button size="sm" variant="outline" onClick={() => navigate(`/declutter/item/${itemId}`)}>
+ * @mutate src/components/admin/adminReports/ReportedCopy.tsx |   declutter_item: "Reported listing: ", |
+ * @mutate src/components/admin/adminReports/ReportedCopy.tsx | (report.reported_type.startsWith("declutter_") && !isListing) | report.reported_type.startsWith("declutter_")
+ * @mutate src/components/admin/adminReports/adminListing.ts |   return (l.status === "live" \|\| l.status === "reserved") && !l.seller_hidden; |   return true;
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -25,6 +30,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const state = {
   rows: [] as unknown[], kase: null as unknown, pending: [] as unknown[], funnel: [] as unknown[],
   failSign: new Set<string>(), removed: [] as unknown[][], notes: [] as unknown[],
+  adminItem: null as unknown, rpcs: [] as unknown[][],
 };
 
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
@@ -52,13 +58,21 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   removeReportedReview: async (...a: unknown[]) => { state.removed.push(["review", ...a]); return "removed"; },
 }));
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { rpc: async () => ({ data: state.funnel, error: null }) },
+  supabase: {
+    rpc: async (name: string, args: unknown) => {
+      state.rpcs.push([name, args]);
+      return name === "declutter_admin_item" ? { data: state.adminItem, error: null } : { data: state.funnel, error: null };
+    },
+  },
 }));
 
 import { DeclutterProblemsCard } from "@/components/admin/settings/DeclutterProblemsCard";
 import { DeclutterReviewCard } from "@/components/admin/settings/DeclutterReviewCard";
 import { DeclutterFunnelCard } from "@/components/admin/settings/DeclutterFunnelCard";
 import { ReportedCopy } from "@/components/admin/adminReports/ReportedCopy";
+import { ReportSubjectButton } from "@/components/admin/adminReports/ReportSubjectButton";
+import type { Report } from "@/components/admin/adminReports/reportType";
+import { MemoryRouter } from "react-router-dom";
 import { safetyFirst } from "@/components/admin/settings/DeclutterProblemRefundRequest";
 import type { AdminProblem } from "@/lib/declutter/handover";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
@@ -87,6 +101,7 @@ const button = (name: string | RegExp) => screen.queryByRole("button", { name })
 beforeEach(() => {
   state.rows = []; state.kase = null; state.pending = []; state.funnel = [];
   state.failSign = new Set(); state.removed = []; state.notes = [];
+  state.adminItem = null; state.rpcs = [];
 });
 
 describe("Q4-55 Declutter problems card", () => {
@@ -264,5 +279,55 @@ describe("Q4-55 reported questions, answers and reviews", () => {
     expect(noticeInSpanish('Louisiana Helpr removed your answer on "Oak chair". Why: Phone numbers stay in the app'))
       .toBe('Louisiana Helpr quitó su respuesta en "Oak chair". Motivo: Phone numbers stay in the app');
     expect(noticeInSpanish('Louisiana Helpr removed your review on "Oak chair" and "Lamp".')).toBe('Louisiana Helpr quitó su reseña sobre "Oak chair" y "Lamp".');
+  });
+});
+
+describe("Q4-55 reported listings", () => {
+  const listing = (over: Record<string, unknown> = {}) => ({
+    item_id: "i1", title: "Brass lamp", description: "Works fine, call me off the app", price_cents: 1550, status: "paused",
+    seller_id: "s-1", seller_hidden: false, is_seed: false, category: "home", condition_stars: 4,
+    review_note: "Paused after a report", photo_paths: ["s-1/lamp-1.jpg", "s-1/lamp-2.jpg"], ...over,
+  });
+  const listingReport = { id: "r9", reported_type: "declutter_item", reported_id: "i1", status: "pending" } as unknown as Report;
+
+  it("DEC-573: View Listing opens the listing as an admin sees it, whatever its status, with what members see", async () => {
+    state.adminItem = listing();
+    show(<MemoryRouter><ReportSubjectButton report={listingReport} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /View Listing/ }));
+    expect(await screen.findByText("Admin view: this listing is paused by the seller.")).toBeTruthy();
+    expect(state.rpcs).toContainEqual(["declutter_admin_item", { p_item_id: "i1" }]);
+    expect(screen.getByText("$15.50")).toBeTruthy();
+    expect(screen.getByText("Works fine, call me off the app")).toBeTruthy();
+    expect(screen.getByText("Paused after a report")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Open photo 2" })).toBeTruthy();
+    // Members can't see a paused listing, so there's no member page to open.
+    expect(button("Open Listing Page")).toBeNull();
+  });
+
+  it("DEC-573: a live listing also offers the member page; a hidden test one says so", async () => {
+    state.adminItem = listing({ status: "live" });
+    const { unmount } = show(<MemoryRouter><ReportSubjectButton report={listingReport} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /View Listing/ }));
+    expect(await screen.findByRole("button", { name: "Open Listing Page" })).toBeTruthy();
+    unmount();
+    state.adminItem = listing({ status: "live", seller_hidden: true, is_seed: true });
+    show(<MemoryRouter><ReportSubjectButton report={listingReport} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /View Listing/ }));
+    expect(await screen.findByText("Admin view: this listing is up for sale, hidden by the seller, a test listing.")).toBeTruthy();
+    expect(button("Open Listing Page")).toBeNull();
+  });
+
+  it("DEC-573: the report keeps the listing as it read, its photos open, and nothing offers to remove a question", () => {
+    show(<ReportedCopy report={{ id: "r9", reported_type: "declutter_item", reported_id: "i1", status: "pending",
+      reported_content: "Item: Brass lamp\nPrice: $15.50\nWorks fine\nPhotos: s-1/lamp-1.jpg, s-1/lamp-2.jpg" }} onDone={() => undefined} />);
+    expect(screen.getByText("Reported listing:", { exact: false })).toBeTruthy();
+    expect(screen.getByText(/Item: Brass lamp/).textContent).not.toContain("Photos:");
+    expect(screen.getByRole("list", { name: "Photos when it was reported" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Open photo 1" })).toBeTruthy();
+    expect(button("Remove Question")).toBeNull();
+    const sql = readFileSync(resolve(root, "supabase/migrations/20261210211000_q4_55_dec573_reported_listing_copy_and_admin_read.sql"), "utf8");
+    // Postgres runs BEFORE triggers in name order: the copy must run after report_message_party_and_copy clears it.
+    expect("trg_reports_declutter_item_copy" > "trg_report_message_party_and_copy").toBe(true);
+    expect(sql).toContain("CREATE TRIGGER trg_reports_declutter_item_copy\n  BEFORE INSERT ON public.reports");
   });
 });

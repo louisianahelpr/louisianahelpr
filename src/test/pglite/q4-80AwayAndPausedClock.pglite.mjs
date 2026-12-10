@@ -3,8 +3,9 @@
  * PGlite proof for 20261211003000_declutter_away_back_notice_and_paused_clock (fix queue 1203 Q4-80).
  *   DEC-348: the cron return tells the seller (what came back, or why nothing did); I'm back with no pickup time or while
  *            the seller is out refuses and KEEPS away mode; I'm back sends no bell notice (the app's toast says it).
- *   DEC-350: days paused (Pause or away) no longer count toward live_at, which auto-free, the price nudge and
- *            selling_home.price_drops count from.
+ *   DEC-350: days paused (Pause or away) no longer count toward auto-free or the price nudge: they count from
+ *            live_at + paused_seconds, and live_at itself is left alone (saved-search "new matches", Browse's newest
+ *            first and the owner's new-listing counts read it as "when it was listed").
  *
  *   node src/test/pglite/q4-80AwayAndPausedClock.pglite.mjs
  *   NEW_MIGRATION=skip node src/test/pglite/q4-80AwayAndPausedClock.pglite.mjs   # RED: the 20261120015456 definitions
@@ -26,6 +27,7 @@ const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite
 const S1 = "aaaaaaaa-0000-0000-0000-000000000001"; // has a pickup time
 const S2 = "aaaaaaaa-0000-0000-0000-000000000002"; // no pickup time
 const S3 = "aaaaaaaa-0000-0000-0000-000000000003"; // out of Declutter
+const S4 = "aaaaaaaa-0000-0000-0000-000000000004"; // a listing never paused (the sweeps still work)
 const db = new PGlite();
 await db.exec(`
   CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
@@ -37,7 +39,26 @@ await db.exec(`
   INSERT INTO auth.users VALUES ('${S1}'), ('${S2}'), ('${S3}');
   CREATE TABLE public.declutter_items (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(), seller_id uuid, title text DEFAULT 'Lamp', status text,
-    live_at timestamptz, submitted_at timestamptz, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
+    live_at timestamptz, submitted_at timestamptz, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(),
+    seller_hidden boolean NOT NULL DEFAULT false, price_cents integer DEFAULT 2000, current_price_cents integer DEFAULT 2000,
+    handovers text[] DEFAULT ARRAY['porch'], porch_ok boolean DEFAULT true, is_seed boolean DEFAULT false,
+    sale_mode text DEFAULT 'offers', drop_pct integer DEFAULT 0);
+  CREATE TABLE public.declutter_item_private (item_id uuid PRIMARY KEY, seller_id uuid, floor_price_cents integer DEFAULT 1000,
+    drop_stop_cents integer, auto_free_days smallint, auto_free_day12 boolean DEFAULT false, drops_stopped boolean DEFAULT false,
+    updated_at timestamptz DEFAULT now());
+  CREATE TABLE public.declutter_offers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), item_id uuid, buyer_id uuid, status text,
+    close_reason text, closed_at timestamptz, updated_at timestamptz);
+  CREATE TABLE public.declutter_offer_events (offer_id uuid, actor_side text, action text);
+  CREATE TABLE public.declutter_price_alerts (item_id uuid, user_id uuid, sent_at timestamptz);
+  CREATE TABLE public.declutter_cart_items (item_id uuid, status text);
+  CREATE TABLE public.declutter_shop_sale_items (item_id uuid, restored_at timestamptz);
+  CREATE TABLE public.declutter_price_nudges (item_id uuid PRIMARY KEY, notified_at timestamptz);
+  CREATE TABLE public.test_accounts (user_id uuid);
+  CREATE TABLE public.profiles (user_id uuid, is_seed boolean);
+  CREATE FUNCTION public.declutter_haul_away_opted_in(p uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+  CREATE FUNCTION public.feature_enabled_for_user(k text, u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+  CREATE FUNCTION public.declutter_member_out(u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+  CREATE FUNCTION public.declutter_price_nudge_cents(c integer, f integer) RETURNS integer LANGUAGE sql AS $$ SELECT c - 100 $$;
   CREATE TABLE public.declutter_pickup_windows (seller_id uuid);
   INSERT INTO public.declutter_pickup_windows VALUES ('${S1}'), ('${S3}');
   CREATE TABLE public.out_sellers (id uuid);
@@ -48,6 +69,7 @@ await db.exec(`
   CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
     RETURNS void LANGUAGE sql AS $$ INSERT INTO public.notices VALUES (p_user, p_type, p_title, p_message, p_link) $$;
   CREATE FUNCTION public.log_cron_defect(a text, b text, c text) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.defects VALUES (a, b, c) $$;
+  CREATE FUNCTION public.log_cron_defect(a text, b text, c text, d jsonb) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.defects VALUES (a, b, c) $$;
   CREATE FUNCTION public.require_feature(k text) RETURNS void LANGUAGE sql AS $$ SELECT $$;
   CREATE FUNCTION public.is_caller_banned() RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
   CREATE FUNCTION public.declutter_pause_listing(p uuid) RETURNS text LANGUAGE sql AS $$
@@ -55,6 +77,15 @@ await db.exec(`
 `);
 const section = OLD.slice(OLD.indexOf("-- 2. Away mode."), OLD.indexOf("-- 3. The cron"));
 await db.exec(section);
+// The sweeps' newest prior definitions (the RED run keeps them: they count paused days).
+const lastDef = (file, fn) => {
+  const sql = readFileSync(join(REPO, "supabase/migrations", file), "utf8");
+  const at = sql.lastIndexOf(`CREATE OR REPLACE FUNCTION public.${fn}(`);
+  const end = sql.indexOf("$fn$;", sql.indexOf("$fn$", sql.indexOf("AS $fn$", at) + 7)) + 5;
+  return sql.slice(at, end);
+};
+await db.exec(lastDef("20261209210000_q4_53_declutter_offers_bundles_recheck.sql", "declutter_auto_free_due"));
+await db.exec(lastDef("20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql", "declutter_price_nudge_sweep"));
 if (process.env.NEW_MIGRATION !== "skip") for (let i = 0; i < 3; i++) await db.exec(MIGRATION);
 
 let pass = 0;
@@ -64,16 +95,42 @@ const q = async (s) => { try { return (await db.query(s)).rows; } catch (e) { re
 const asUser = async (uid, s) => { await db.exec(`SELECT set_config('t.uid', '${uid}', false)`); return q(s); };
 const one = async (s) => (await q(s))[0] ?? {};
 
-// --- DEC-350: a listing live 4 days, then paused 10 days, comes back with only 4 days counted.
+// --- DEC-350: a listing live 4 days, then paused 10 days, comes back with only 4 days on sale counted, and live_at
+// unchanged (a listing back from Pause is not "new": saved searches and the owner's counts read live_at).
 const ITEM = "bbbbbbbb-0000-0000-0000-000000000001";
 await q(`INSERT INTO public.declutter_items (id, seller_id, status, live_at) VALUES ('${ITEM}', '${S1}', 'live', now() - interval '14 days')`);
+await q(`INSERT INTO public.declutter_item_private (item_id, seller_id, auto_free_days) VALUES ('${ITEM}', '${S1}', 7)`);
+const liveBefore = (await one(`SELECT live_at::text AS t FROM public.declutter_items WHERE id = '${ITEM}'`)).t;
 await q(`UPDATE public.declutter_items SET status = 'paused' WHERE id = '${ITEM}'`);
 // Pretend it was paused 10 days ago.
 await q(`UPDATE public.declutter_items SET paused_at = now() - interval '10 days' WHERE id = '${ITEM}'`);
 await q(`UPDATE public.declutter_items SET status = 'live' WHERE id = '${ITEM}'`);
-const age = await one(`SELECT round(extract(epoch FROM now() - live_at) / 86400) AS days, paused_at FROM public.declutter_items WHERE id = '${ITEM}'`);
-ok(Number(age.days) === 4, `DEC-350 paused days do not count: live for ${age.days} days (want 4, was 14)`);
+const age = await one(`SELECT round(extract(epoch FROM now() - (live_at + make_interval(secs => paused_seconds))) / 86400) AS days,
+  paused_at, live_at::text AS live FROM public.declutter_items WHERE id = '${ITEM}'`);
+ok(Number(age.days) === 4, `DEC-350 paused days do not count: on sale ${age.days} days (want 4, was 14)`);
 ok(age.paused_at === null, "DEC-350 paused_at clears on the way back");
+ok(age.live === liveBefore, `DEC-350 live_at is left alone, so it is not "new" to saved searches or the owner's counts (${age.live} vs ${liveBefore})`);
+// Free after 7 days: on sale 4 days, so the evening sweep leaves it priced.
+const freed = await q(`SELECT public.declutter_auto_free_due() AS n`);
+const price = await one(`SELECT current_price_cents AS c FROM public.declutter_items WHERE id = '${ITEM}'`);
+ok(Array.isArray(freed) && Number(freed[0].n) === 0 && Number(price.c) === 2000, `DEC-350 "free after 7 days" waits: 4 days on sale (got ${JSON.stringify(freed)}, price ${price.c})`);
+// The 14-day price nudge waits too (4 days on sale).
+const nudged = await one(`SELECT public.declutter_price_nudge_sweep() AS r`);
+ok(nudged.r && Number(nudged.r.told) === 0, `DEC-350 the price nudge waits: 4 days on sale (got ${JSON.stringify(nudged)})`);
+// A listing never paused, live 14 days, is freed and nudged as before (the sweeps still work).
+const OLDI = "bbbbbbbb-0000-0000-0000-000000000002";
+await q(`INSERT INTO public.declutter_items (id, seller_id, status, live_at) VALUES ('${OLDI}', '${S4}', 'live', now() - interval '15 days')`);
+await q(`INSERT INTO public.declutter_item_private (item_id, seller_id) VALUES ('${OLDI}', '${S4}')`);
+const nudged2 = await one(`SELECT public.declutter_price_nudge_sweep() AS r`);
+ok(nudged2.r && Number(nudged2.r.told) === 1, `the nudge still tells a listing 15 days on sale (got ${JSON.stringify(nudged2)})`);
+await q(`UPDATE public.declutter_item_private SET auto_free_days = 14 WHERE item_id = '${OLDI}'`);
+const freed2 = await q(`SELECT public.declutter_auto_free_due() AS n`);
+ok(Array.isArray(freed2) && Number(freed2[0].n) === 1, `auto-free still frees a listing 15 days on sale (got ${JSON.stringify(freed2)})`);
+// A fresh start (an update that sets live_at itself) zeroes the paused time.
+await q(`UPDATE public.declutter_items SET live_at = now() WHERE id = '${ITEM}'`);
+const fresh = await one(`SELECT paused_seconds AS s FROM public.declutter_items WHERE id = '${ITEM}'`);
+ok(Number(fresh.s) === 0, `DEC-350 a fresh live_at zeroes the paused time (got ${fresh.s})`);
+await q(`DELETE FROM public.notices`);
 
 // --- DEC-348 cron path: S1 returns (the DEC-350 listing above and two more), told once with the count.
 const I1 = "bbbbbbbb-0000-0000-0000-000000000011";

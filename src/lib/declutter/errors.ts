@@ -108,6 +108,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   not_away: "Your listings aren't paused.",
   // DEC-348 (fix queue 1203 Q4-80): I'm back refuses, keeping away mode, while the seller can't sell.
   away_seller_out: "You can't sell on Declutter right now, so your listings stay paused.",
+  // DEC-361 (fix queue 1203 Q4-80, 20261211004000): an older listing with no lowest price and no pickup address saved.
+  listing_no_pickup_spot: "This listing has no pickup address saved. Take it down and post it again to change its price.",
   // Review 11-19 #3: no price cut on top of a running shop sale.
   sale_running: "End your sale to change prices.",
   invalid_action: "That can't be done to this offer.",

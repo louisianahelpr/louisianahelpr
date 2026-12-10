@@ -2165,6 +2165,8 @@ export const RPC_ERROR_COPY = {
     item_not_editable: DC.item_not_editable,
     price_above_listed: DC.price_above_listed,
     item_not_found: DC.item_not_found,
+    // DEC-361 (20261211004000): no private row and no saved pickup address for this spot.
+    listing_no_pickup_spot: DC.listing_no_pickup_spot,
     not_authenticated: DC.not_authenticated,
     under_18: DC.under_18,
   },

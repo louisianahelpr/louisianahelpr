@@ -2424,6 +2424,8 @@ export type Database = {
           listed_until: string | null
           in_moving_sale: boolean
           porch_ok: boolean
+          paused_at: string | null
+          paused_seconds: number
           price_cents: number
           price_dropped_at: string | null
           relist_count: number
@@ -2461,6 +2463,8 @@ export type Database = {
           listed_until?: string | null
           in_moving_sale?: boolean
           porch_ok?: boolean
+          paused_at?: string | null
+          paused_seconds?: number
           price_cents: number
           price_dropped_at?: string | null
           relist_count?: number
@@ -2498,6 +2502,8 @@ export type Database = {
           listed_until?: string | null
           in_moving_sale?: boolean
           porch_ok?: boolean
+          paused_at?: string | null
+          paused_seconds?: number
           price_cents?: number
           price_dropped_at?: string | null
           relist_count?: number

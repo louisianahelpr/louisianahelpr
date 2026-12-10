@@ -1049,6 +1049,18 @@ export async function setListingPrice(itemId: string, priceCents: number, floorC
   ) as number;
 }
 
+/**
+ * DEC-350 (fix queue 1203 Q4-80, 20261211003000): seconds the seller's listing spent paused since it went live.
+ * declutter_auto_free_due counts "free after N days" from live_at plus this, so the Manage sheet counts the same.
+ * 0 before that migration reaches prod (42703: no such column).
+ */
+export async function fetchPausedSeconds(itemId: string): Promise<number> {
+  const r = await supabase.from("declutter_items").select("paused_seconds").eq("id", itemId).maybeSingle();
+  if (r.error?.code === "42703") return 0;
+  const row = unwrap(r) as { paused_seconds: number | null } | null;
+  return row?.paused_seconds ?? 0;
+}
+
 /** Board 158: stop (false) or restart (true) the nightly price drops. */
 export async function setListingDrops(itemId: string, on: boolean): Promise<boolean> {
   return rpcData(await supabase.rpc("declutter_set_listing_drops", { p_item_id: itemId, p_on: on }), (e) => rpcErrorMessage("declutter_set_listing_drops", e)) as boolean;

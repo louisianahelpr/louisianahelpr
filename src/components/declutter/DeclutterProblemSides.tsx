@@ -110,7 +110,16 @@ function refundWhyWords(why: string, t: typeof tNow): string {
   if (why === "the seller did not answer in 24 hours") return t("dpr.why.noAnswer");
   if (why === "the seller agreed to a full refund but did not confirm getting the item back within 3 days") return t("dpr.why.noReturn");
   const offered = /^the seller offered (\$[\d.,]+) back and the buyer asked Louisiana Helpr to decide$/.exec(why);
-  return offered ? t("dpr.why.offered", { amount: offered[1] }) : why;
+  if (offered) return t("dpr.why.offered", { amount: offered[1] });
+  // DEC-250 review (Q4-63): the one tap after the seller's no (declutter_refund_ask_admin), with the buyer's own note
+  // kept as they wrote it.
+  const declined = /^the seller said no and the buyer asked Louisiana Helpr to decide(?:\. The buyer adds: ([\s\S]*))?$/.exec(why);
+  if (declined) return declined[1] ? t("dpr.why.declinedAdds", { note: declined[1].trim() }) : t("dpr.why.declined");
+  return why;
+}
+/** "Sent to us ...: {why}." with no doubled stop when the buyer's note already ends in one ("twice.." / "twice?."). */
+function refundWhyLine(why: string, t: typeof tNow): string {
+  return t("dpr.refundWhy", { why: refundWhyWords(why, t) }).replace(/([.!?…])\.$/, "$1");
 }
 
 export function DeclutterProblemSides({ orderId, side }: { orderId: string; side: "buyer" | "seller" }) {
@@ -165,7 +174,7 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
       <p className="text-sm">
         <span className="font-semibold">{t(whose)}</span> "{reportNote.words}"
       </p>
-      {reportNote.why && <p className="text-ds-13 text-muted-foreground" data-problem-refund-why="">{t("dpr.refundWhy", { why: refundWhyWords(reportNote.why, t) })}</p>}
+      {reportNote.why && <p className="text-ds-13 text-muted-foreground" data-problem-refund-why="">{refundWhyLine(reportNote.why, t)}</p>}
       <ProblemPhotos paths={p.photo_paths ?? []} />
       {p.other_side_note && (
         <div className="space-y-1" data-problem-other-side="">

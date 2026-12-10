@@ -7,8 +7,8 @@
  * @mutate src/components/declutter/DeclutterTakenDown.tsx | : item.status === "removed" ? t("dsl.hist.removed") | : false ? t("dsl.hist.removed")
  * @mutate src/components/declutter/DeclutterHomeView.tsx |  destructive={asking?.status === "draft"} |
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <span className="block text-ds-13 text-muted-foreground">{t("lp.m.takeDownBody")}</span> |
- * @mutate supabase/migrations/20261210230000_q4_65_raise_a_price_listed_too_low.sql |      SET price_cents = greatest(price_cents, p_price_cents), |      SET
- * @mutate supabase/migrations/20261210230000_q4_65_raise_a_price_listed_too_low.sql |     OR EXISTS (SELECT 1 FROM public.declutter_item_price_drops d WHERE d.item_id = p_item_id) |
+ * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |      SET price_cents = greatest(price_cents, p_price_cents), |      SET
+ * @mutate supabase/migrations/20261211004000_q4_80_dec361_set_price_makes_private_row.sql |     OR EXISTS (SELECT 1 FROM public.declutter_item_price_drops d WHERE d.item_id = p_item_id) |
  *
  * FTU-0854's server half runs on PGlite in src/test/pglite/q465RaiseAPriceListedTooLow.pglite.mjs (NEW_MIGRATION=skip:
  * 6 FAIL on the previous definition; after: ALL PASS, applied 3x).
@@ -96,7 +96,8 @@ describe("Q4-65 FTU-0854: a price set too low can be raised", () => {
   const body = blankSqlComments(slp.body).replace(/\s+/g, " ");
 
   it("FTU-0854: the newest Change price takes a raise above the listed price as the new listed price", () => {
-    expect(slp.file).toContain("20261210230000_q4_65_raise_a_price_listed_too_low.sql");
+    // Restated with this rule kept by 20261211004000 (Q4-80 DEC-361: the missing private row is made).
+    expect(slp.file).toContain("20261211004000_q4_80_dec361_set_price_makes_private_row.sql");
     expect(body).toContain("SET price_cents = greatest(price_cents, p_price_cents), current_price_cents = p_price_cents,");
   });
 

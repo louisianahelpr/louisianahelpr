@@ -22272,6 +22272,7 @@ export type Database = {
           latest_pickup_at: string
           miles_to_pickup: number | null
           open_until: string
+          photo_path: string | null
           pickup_area: string
           size: string
           source_kind: string

@@ -243,7 +243,7 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
     expect(container.querySelector(".gg-main")!.querySelector("[data-gift-holiday-hub], [data-gift-sponsors], .gg-spons, [data-gift-tools], [data-gift-extras], a[data-gift-printables], a[data-gift-deals-link]"), "main column").toBeNull();
     // The left menu (owner 11-21: "guides, deals, free, make it fun should all be their own section"): five headed groups.
     const side = container.querySelector("[data-gift-sidebar]")!;
-    expect([...side.querySelectorAll(".gg-side-h")].map((h) => h.textContent)).toEqual(["Guides", "Deals", "Free printables", "Make it fun", "Louisiana"]);
+    expect([...side.querySelectorAll(".gg-side-h")].map((h) => h.textContent)).toEqual(["Guides", "Deals", "Free printables", "Fun extras", "Louisiana"]);
     for (const h of side.querySelectorAll(".gg-side-h")) expect(h.closest("a, button"), h.textContent!).toBeNull();
     // Owner 11-24 ~7:50 PM: the themed guides are Kids' subsections, a list nested in Kids' row (giftGuideSideThemes1124): each group's own list is labelled by its heading.
     for (const ul of side.querySelectorAll("ul:not([data-gift-side-themes])")) expect(side.querySelector(`#${ul.getAttribute("aria-labelledby")}`), ul.outerHTML.slice(0, 40)).not.toBeNull();
@@ -257,7 +257,7 @@ describe("only Her, Him and Kids are live (owner 11-21)", () => {
       ["Gift tags", `${PRINTABLES}/gift-tags`], ["Coloring books", `${PRINTABLES}/coloring-books`], ["Banners", `${PRINTABLES}/banners`],
     ]);
     // Owner 11-21: "remove shop small here, it's already listed with small business saturday".
-    expect(group("[data-gift-side-more]")).toEqual([["Holiday Hub", "/holidays"], ["25 Days of Giveaways: sponsors", `/gift-guides/${SPONSORS}`]]);
+    expect(group("[data-gift-side-more]")).toEqual([["Holiday Hub", "/holidays"], ["Holiday help (hire a Helpr)", "/holidays/hire-a-helpr"], ["25 Days of Giveaways: sponsors", `/gift-guides/${SPONSORS}`]]);
     expect([...container.querySelectorAll("[data-gift-side-tools] a")].map((a) => a.getAttribute("href"))).toEqual(["/gift-guides#gift-finder", ...TOOLS]);
     // The free printables show only what is ready (the gift tags and, owner 11-21 "boys coloring pages are ready for
     // site", the coloring book; owner 11-21 "add this to the free printables", the Thanksgiving banner; 11-22 the three

@@ -30,13 +30,15 @@ export const enFreeAsk = {
   "fask.askAt": "Ask for it · {time}",
   "fask.pickNew": "Pick a new time",
   "fask.pickToAsk": "Pick a time to ask",
-  "fask.upTo3": "You can ask for up to 3 free items at a time.",
+  "fask.upTo3": "You can ask for up to 3 free items at a time. If you're picked and miss the pickup, free asks pause for 30 days.",
   // Fix queue 1203 Q4-33 (DEC-394).
   "fask.askQuestion": "Ask {name} a question",
   "fask.askQuestionGiver": "Ask the giver a question",
   // FTU-0714.
   "fask.saveIt": "Save it",
   "fask.savedIt": "Saved",
+  // FTU-1301 (audit 12-03): the ask ends if the giver hasn't picked by the asker's time.
+  "fask.noteIfNot": "If {name} hasn't picked by then, your ask ends.",
 } as const;
 
 addEnglish(enFreeAsk);

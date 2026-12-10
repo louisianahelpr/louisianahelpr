@@ -29,6 +29,7 @@ import ShopItemPreorderEditor from "./ShopItemPreorderEditor";
 import { fetchItemOptions } from "@/lib/shops/variants";
 import { fetchItemPreorders } from "@/lib/shops/preorders";
 import ShopDailyCap from "./ShopDailyCap";
+import { useReportUnsaved } from "./unsavedSections";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import { refreshShopTakesOrders } from "./nudgePickupAddress";
@@ -72,11 +73,17 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopIte
  * SHO-041: `lockedNote` (a hidden shop, or Shops paused for the owner) disables adding and editing and says why (the
  * server refuses both); Take down still works. `capLockedNote` does the same for the daily limit. `onAdd` lets the
  * page ask about unsaved edits before "Add an item" leaves it (SHO-046).
+ * SHO-127 (fix queue 12-03 Q4-75): Edit is its own screen too (/shops/mine#edit-item=<id>): `onEdit` sends the row's
+ * Edit there, and `startEditing` opens that item's editor ALONE, as `startAdding` does. SHO-128: a new item's editor
+ * paints at once; it needs none of the list's reads.
+ * SHO-122: unsaved option lists or preorder settings count as unsaved edits for the page too (useReportUnsaved).
  */
-export default function ShopItemsSection({ shopId, ownerId, startAdding = false, onTitle, onLeave, lockedNote = null, capLockedNote = null, onAdd }: {
+export default function ShopItemsSection({ shopId, ownerId, startAdding = false, startEditing = null, onTitle, onLeave, lockedNote = null, capLockedNote = null, onAdd, onEdit }: {
   shopId: string;
   ownerId: string;
   startAdding?: boolean;
+  startEditing?: string | null;
+  onEdit?: (itemId: string) => void;
   onTitle?: (title: string) => void;
   onLeave?: () => void;
   lockedNote?: string | null;
@@ -94,16 +101,20 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   const preorders = useQuery({ queryKey: ["shops", "item-preorders", shopId], queryFn: () => fetchItemPreorders(shopId) });
   // One gate (oneLoadingGatePerScreen): the rows and which of them have options paint together.
   const listLoading = items.isLoading || options.isLoading;
-  const [editing, setEditing] = useState<string | "new" | null>(startAdding ? "new" : null);
+  const [editing, setEditing] = useState<string | "new" | null>(startEditing ?? (startAdding ? "new" : null));
+  // The item editor is this screen's only content (#add-item, #edit-item=<id>).
+  const ownScreen = startAdding || !!startEditing;
   const screenTitle = editing === "new" ? t("sed.it.add") : t("sed.it.editTitle");
   useEffect(() => {
-    if (startAdding) onTitle?.(screenTitle);
-  }, [startAdding, screenTitle, onTitle]);
+    if (ownScreen) onTitle?.(screenTitle);
+  }, [ownScreen, screenTitle, onTitle]);
   // Done on the "Add an item" screen: back to "Edit my shop" (its list shows the new item).
-  const stopEditing = () => (startAdding && onLeave ? onLeave() : setEditing(null));
+  const stopEditing = () => (ownScreen && onLeave ? onLeave() : setEditing(null));
   // SHO-109 (12-03): typed options or preorder settings not saved yet hold Publish (the editor names them).
   const [optionsDirty, setOptionsDirty] = useState(false);
   const [preorderDirty, setPreorderDirty] = useState(false);
+  useReportUnsaved(t("sed.it.optionsUnsaved"), optionsDirty);
+  useReportUnsaved(t("sed.it.preorderUnsaved"), preorderDirty);
   const publishHolds = [
     ...(optionsDirty ? [t("shb.edit.holdOptions")] : []),
     ...(preorderDirty ? [t("shb.edit.holdPreorder")] : []),
@@ -123,15 +134,15 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   const open = editing === "new" ? null : list.find((i) => i.id === editing) ?? null;
 
   return (
-    <section className="space-y-4 pb-8" aria-labelledby={startAdding ? undefined : "shop-my-items"} aria-label={startAdding ? t("sed.it.region") : undefined}>
-      {!startAdding && <h2 id="shop-my-items" className="text-base font-semibold">{t("shb.items.title")}</h2>}
-      {!startAdding && <ShopDailyCap shopId={shopId} lockedNote={capLockedNote} />}
-      {listLoading ? (
+    <section className="space-y-4 pb-8" aria-labelledby={ownScreen ? undefined : "shop-my-items"} aria-label={ownScreen ? t("sed.it.region") : undefined}>
+      {!ownScreen && <h2 id="shop-my-items" className="text-base font-semibold">{t("shb.items.title")}</h2>}
+      {!ownScreen && <ShopDailyCap shopId={shopId} lockedNote={capLockedNote} />}
+      {listLoading && editing !== "new" ? (
         <div role="status" aria-label={t("sed.it.loading")} className="space-y-2">
           <Skeleton className="h-16 w-full rounded-xl" />
           <Skeleton className="h-16 w-full rounded-xl" />
         </div>
-      ) : items.isError && !items.data ? (
+      ) : items.isError && !items.data && editing !== "new" ? (
         // Only when there is nothing to show: a failed background reload
         // keeps the list, and an open editor stays mounted with its unsaved
         // words (lh-silent-failure re-review).
@@ -175,7 +186,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
             hasOptions={!!open && !!options.data?.has(open.id)}
             onCreated={(itemId) => setEditing(itemId)}
             onDone={stopEditing}
-            titleHidden={startAdding}
+            titleHidden={ownScreen}
             publishHolds={publishHolds}
             beforePublish={open ? (
               <>
@@ -210,7 +221,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
           ) : (
             <ul className="space-y-2">
               {list.map((i) => (
-                <ItemRow key={i.id} item={i} busy={withdraw.isPending} editLocked={!!lockedNote} onEdit={() => setEditing(i.id)} onTakeDown={() => setTakeDown(i)} />
+                <ItemRow key={i.id} item={i} busy={withdraw.isPending} editLocked={!!lockedNote} onEdit={() => (onEdit ? onEdit(i.id) : setEditing(i.id))} onTakeDown={() => setTakeDown(i)} />
               ))}
             </ul>
           )}

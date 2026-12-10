@@ -58,6 +58,9 @@ export const SOURCE_EXEMPT: Record<string, string> = {
   "scripts/uptime-check.mjs": "The uptime probe itself (uptime.yml, exempt above).",
   "scripts/theme-guide-import.mjs":
     "Writes www.louisianahelpr.com as the prefix of cutout image URLs and sitemap/llms entries in the guide data; it never requests the site.",
+  "scripts/lib/appGuidePhotos.mjs":
+    "FTU-1577: the iOS build's Vite plugin writes www.louisianahelpr.com as the prefix of the guide photos the app bundle " +
+    "leaves out (cutouts, og, deals), as data in the bundled guide modules; it never requests the site, and no test loads it.",
   "scripts/gift-guide-picks.mjs":
     "The gift-guide importer writes our own hosted Sam's Club card photos (public/gift-guides/memberships/*.jpg) into the picks as https image URLs; it never requests the site.",
   "scripts/giftGuideCutouts1120.mjs":

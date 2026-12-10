@@ -258,7 +258,7 @@ export default function ShopView() {
           <ShopCard id="shop-parishes" title={t("shv.parishes")}>
             <ul className="flex flex-wrap gap-1.5">
               {s.parishes_served.map((p) => (
-                <li key={p} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-11">{p}</li>
+                <li key={p} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-11">{t("shv.parishLabel", { name: p })}</li>
               ))}
             </ul>
           </ShopCard>

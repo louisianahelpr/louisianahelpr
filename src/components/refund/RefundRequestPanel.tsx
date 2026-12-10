@@ -100,7 +100,7 @@ function RefundRequestPanelOpen({
     line = (
       <>
         You asked {other} for <Money cents={request.amount_cents} /> back. {other} has until {answerByLabel(request.answer_by)} to answer, or
-        Helpr decides.
+        our team decides.
       </>
     );
   } else if (request.status === "agreed" && !settled) {

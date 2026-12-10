@@ -1,12 +1,16 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { PawPrint, Plus, Check } from "lucide-react";
 
 import { fetchPetProfiles, petProfilesQueryKey } from "@/pages/profile/petProfiles/petProfilesQuery";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { report } from "@/lib/errorLogger";
 import { hapticLight } from "@/lib/haptics";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import "@/lib/i18n/enPostJob";
+import { t } from "@/lib/i18n/language";
 
 /**
  * "Which pet is this for?" — the START of the pet-care flow, which did not
@@ -46,6 +50,10 @@ export function PetPicker({
   onToggle: (petId: string) => void;
 }) {
   const { user } = useCurrentUser();
+  const navigate = useNavigate();
+  // FTU-0290 (audit 12-03): "Add a pet" leaves Post a job for the pets page, and the draft keeps the words but not
+  // the photos or the step. Say so before leaving, so nobody loses their photos by surprise.
+  const [leaveOpen, setLeaveOpen] = useState(false);
 
   // Same key and query as the pets page (VN-53): its save/delete
   // invalidation refreshes this list, and the default staleTime refetches on
@@ -85,12 +93,22 @@ export function PetPicker({
         </p>
         <Link
           to="/profile?tab=pets"
+          onClick={(e) => { e.preventDefault(); setLeaveOpen(true); }}
           className="text-ds-13 font-medium inline-flex min-h-11 items-center gap-1 px-1 btn-press"
           style={{ color: "hsl(var(--bark))" }}
         >
           <Plus className="w-3.5 h-3.5" aria-hidden /> Add a pet
         </Link>
       </div>
+      <BrandConfirmDialog
+        open={leaveOpen}
+        onOpenChange={setLeaveOpen}
+        title={t("postJob.pet.leaveTitle")}
+        description={t("postJob.pet.leaveBody")}
+        primaryLabel={t("postJob.pet.leaveGo")}
+        onPrimary={() => { setLeaveOpen(false); navigate("/profile?tab=pets"); }}
+        secondaryLabel={t("postJob.pet.leaveStay")}
+      />
 
       {isError ? (
         <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>

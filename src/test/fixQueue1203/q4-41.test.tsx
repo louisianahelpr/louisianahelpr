@@ -79,7 +79,7 @@ import { esJobWorking } from "@/lib/i18n/esJobWorking";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { enJobPoster } from "@/lib/i18n/enJobPoster";
 import { enScreens } from "@/lib/i18n/enScreens";
-import { enCore } from "@/lib/i18n/enCore";
+import { enZipWords } from "@/lib/i18n/enZipWords";
 
 const ROOT = resolve(__dirname, "../../..");
 const read = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8"));
@@ -413,9 +413,9 @@ describe("Q4-41: You, profile, settings", () => {
   it("FTU-0597: copy in this area talks to every member, not only Helprs", () => {
     expect(avatarCaption("no-photo")).toBe("Add a photo so neighbors know who they're dealing with.");
     expect(enScreens["deleteAccount.keptReviewsWritten"]).not.toMatch(/Helpr/);
-    expect(enCore["zip.unknown"]).not.toMatch(/work won't reach you/);
+    expect(enZipWords["zip.unknown"]).not.toMatch(/work won't reach you/);
     expect(read("src/components/profile/profileEditForm/RecentWorkSection.tsx")).toMatch(/data-recent-work-hint="">\{t\("profile\.recentWork\.onlyIfWork"\)\}/);
-    for (const s of [enScreens["deleteAccount.keptReviewsWritten"], enCore["zip.unknown"], enAccount["profile.photo.addCaption"]]) expect(s).not.toMatch(AI_TELLS);
+    for (const s of [enScreens["deleteAccount.keptReviewsWritten"], enZipWords["zip.unknown"], enAccount["profile.photo.addCaption"]]) expect(s).not.toMatch(AI_TELLS);
     expect(esAccount["profile.recentWork.onlyIfWork"]).toBeTruthy();
   });
 });

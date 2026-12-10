@@ -21,7 +21,7 @@ import { useSearchParams } from "react-router-dom";
 import { PRICE_NUDGE_FIRST } from "@/lib/declutter/priceNudge";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { useStatusFilter, type StatusBoxDef } from "@/components/sections/StatusBoxes";
-import { isListingsRow, myItemsQuery } from "./myItemsQuery";
+import { isListingsRow, myItemsQuery, PAST_LISTING } from "./myItemsQuery";
 import type { DeclutterTodo } from "@/lib/declutter/tabs";
 import { OffersSection } from "./DeclutterOffersSection";
 import { PaidOrders } from "./DeclutterTabParts";
@@ -102,7 +102,7 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
   const listed = (mine.data ?? []).filter((i) => isListingsRow(i)).length;
   // Owner 2026-10-28 (shots 48-49): a taken-down listing keeps its history here, with Relist; A2-5: so does one
   // marked sold elsewhere (no Relist: it was sold).
-  const takenDown = (mine.data ?? []).filter((i) => i.status === "withdrawn" || i.status === "sold_elsewhere");
+  const takenDown = (mine.data ?? []).filter((i) => PAST_LISTING.has(i.status)); // Q4-65 FTU-1189: rejected/removed too
   // A2-20: and every sale that ended without a handover (no-show, ran out, called off) from the last 30 days.
   const ended = useEndedSales();
   const history = takenDown.length + ended.length;

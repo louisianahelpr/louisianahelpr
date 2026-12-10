@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |         {own && !taskId && q.data?.latestPickupAt ? | {false && q.data?.latestPickupAt ?
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |         {actions}\n      </div>\n    );\n  } |         {fallback}{actions}\n      </div>\n    );\n  }
  * @mutate src/components/declutter/SellerMoveHelprPickup.tsx | onPick={setPick} own helpr current={current} | onPick={setPick} own current={current}
- * @mutate src/components/declutter/DeclutterPickupWindows.tsx |   return new Date(iso).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { |   return new Date(iso).toLocaleString("en-US", {
+ * @mutate src/components/declutter/DeclutterPickupWindows.tsx |   return orderWhen(iso); |   return new Date(iso).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
  *
  * Reviewer 12-03: a seller with none of their times open before the deadline (or none set) gets the deadline, "Add
  * pickup times" and the message-the-buyer line, never the free date-and-time box; the deadline reads in Spanish too.

@@ -219,7 +219,7 @@ describe("photo-first selling, one screen", () => {
   // Owner 2026-10-29: a new listing is ONE screen. No step walk ("Continue", "1 of 5"); the summary rows and one Post.
   // @mutate src/components/declutter/DeclutterSellView.tsx |   if (!itemId) return <SellOneScreen />; |   void SellOneScreen;
   // @mutate src/components/declutter/SellOneScreen.tsx |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : tr("sf.postIt")} |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : "Continue"}
-  // @mutate src/components/declutter/SellSummaryCard.tsx | <Row {...row("size")} title={t("sell.size")} value={sizePicked | <Row {...row("size")} field="title" title={t("sell.size")} value={sizePicked
+  // @mutate src/components/declutter/SellSummaryCard.tsx | <Row {...row("size")} title={t("sell.size")} value={SIZE_LABEL | <Row {...row("size")} field="title" title={t("sell.size")} value={SIZE_LABEL
   it("a NEW listing is one screen: photos, the summary rows, the tax box and Post it; no step walk, and no settings on it (owner 2026-10-30)", async () => {
     open();
     expect(await screen.findByRole("heading", { name: "Show it off" })).toBeInTheDocument();
@@ -230,8 +230,9 @@ describe("photo-first selling, one screen", () => {
     expect(screen.getByRole("button", { name: "Post it" })).toBeInTheDocument();
     const rows = [...document.querySelectorAll("[data-summary-row]")].map((r) => r.getAttribute("data-summary-row"));
     expect(rows).toEqual(["title", "price", "category", "condition", "size", "description"]);
-    // Size is asked only while nothing has answered it (audit single-free #15), with nothing picked for them.
-    expect(rowValue("size")).toBe("Add a size");
+    // DEC-313 (Q4-56): size is not one of the owner's six. Until something answers it, it follows the category and
+    // says it is our guess, so the seller sees what sets the delivery price.
+    expect(rowValue("size")).toBe("Small (fits in a car), our guess");
     expect(screen.queryByRole("heading", { name: "How buyers get it" })).toBeNull();
     expect(screen.queryByLabelText("Pickup address")).toBeNull();
     // The switches are the Price row's Accept offers (LEAD-OFFERS-CHOICE part (2), owner 2026-10-31) and "Open to trades?"
@@ -240,10 +241,12 @@ describe("photo-first selling, one screen", () => {
     expect(document.querySelector("[data-auto-free]")).toBeNull();
     expect(document.querySelector("[data-selling-settings]")).not.toBeNull();
     expect(document.querySelector("[data-sell-tax]")).not.toBeNull();
-    // Once the photo tool answers it, the owner's six are what is left.
+    // Once the photo tool answers, the size row stays in sight as our guess (DEC-321 / FTU-1769, Q4-56: it was hidden
+    // and a chair posted as "needs a truck"), since it sets the delivery price.
     addPhotos("a.jpg");
     await screen.findByText("We wrote your listing. Check it before you post");
-    expect([...document.querySelectorAll("[data-summary-row]")].map((r) => r.getAttribute("data-summary-row"))).toEqual(["title", "price", "category", "condition", "description"]);
+    expect([...document.querySelectorAll("[data-summary-row]")].map((r) => r.getAttribute("data-summary-row"))).toEqual(["title", "price", "category", "condition", "size", "description"]);
+    expect(rowValue("size")).toMatch(/, our guess$/);
   });
 
   // DA-5 (Declutter audit 2026-10-30): a free listing's private address said "Only the buyer who pays sees it".
@@ -883,7 +886,7 @@ describe("photo-first selling, one screen", () => {
     expect(calls).toEqual([]);
   });
 
-  it("the photo tool failed: Size is asked, not guessed, and Post waits for it (audit single-free #15)", async () => {
+  it("the photo tool failed: Size shows our guess and never holds up Post; the seller's pick is what posts (DEC-313)", async () => {
     aiAnswer.fails = true;
     open();
     await screen.findByRole("heading", { name: "Show it off" });
@@ -896,14 +899,16 @@ describe("photo-first selling, one screen", () => {
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
-    await screen.findByText("Pick a size, so buyers know what it takes to move it.");
+    // Post waits for the category and condition (FTU-0839), never for the size.
+    await screen.findAllByTestId("sell-form-problem");
+    expect(screen.queryByText("Pick a size, so buyers know what it takes to move it.")).toBeNull();
+    expect(screen.getAllByTestId("sell-form-problem").map((m) => m.getAttribute("data-problem-at"))).not.toContain("size");
     expect(calls).toEqual([]);
-    // Nothing is preselected for them.
     const row = document.querySelector('[data-summary-row="size"]') as HTMLElement;
-    // Post opens the first marked row, now the category (FTU-0839); open Size to answer it.
-    if (!within(row).queryAllByRole("radio").length) fireEvent.click(screen.getByRole("button", { name: "Add size" }));
-    expect(within(row).queryAllByRole("radio").filter((r) => r.getAttribute("aria-checked") === "true")).toHaveLength(0);
+    expect(rowValue("size")).toBe("Small (fits in a car), our guess");
+    if (!within(row).queryAllByRole("radio").length) fireEvent.click(screen.getByRole("button", { name: "Edit size" }));
     fireEvent.click(within(row).getByRole("radio", { name: /Large/ }));
+    expect(rowValue("size")).toBe("Large (needs a truck)");
     // FTU-0839 (Q3-07): with no AI answer the condition is asked too (the category "Other" is kept by picking it).
     fireEvent.click(screen.getByRole("button", { name: "Add condition" }));
     fireEvent.click(within(document.querySelector('[data-summary-row="condition"]') as HTMLElement).getByRole("radio", { name: /Used, some wear/ }));
@@ -917,9 +922,10 @@ describe("photo-first selling, one screen", () => {
     expect(calls).not.toContain("windows");
   });
 
-  // Nobody buys a give-away, so its Size nudge names the person picking it up (audit 1110 F340).
-  // @mutate src/components/declutter/SellOneScreen.tsx | message: tr(s.form.free ? "sf.sizeProblemFree" : "sf.sizeProblem"), | message: tr("sf.sizeProblem"),
-  it("the photo tool failed on a give-away: the Size nudge talks about the person picking it up, not buyers", async () => {
+  // A give-away is not held up by its size either (DEC-313, Q4-56; was a Size nudge naming the person picking it up,
+  // audit 1110 F340). The class: no size nudge, in either wording.
+  // @mutate src/components/declutter/SellOneScreen.tsx |   // DEC-313: the size is not one of the owner's six, so it never blocks Post. Until it is answered it follows the |   if (!s.sizeKnown) out.push({ message: tr(s.form.free ? "sf.sizeProblemFree" : "sf.sizeProblem"), at: "size" }); //
+  it("the photo tool failed on a give-away: no Size nudge holds it up (DEC-313)", async () => {
     aiAnswer.fails = true;
     open("/declutter/sell?free=1");
     await screen.findByRole("heading", { name: "Show it off" });
@@ -930,8 +936,9 @@ describe("photo-first selling, one screen", () => {
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Blue couch" } });
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
-    await screen.findByText("Pick a size, so the person picking it up knows what it takes to move it.");
-    expect(screen.queryByText(/so buyers know/)).toBeNull();
+    await screen.findAllByTestId("sell-form-problem");
+    expect(screen.queryByText(/^Pick a size/)).toBeNull();
+    expect(screen.getAllByTestId("sell-form-problem").map((m) => m.getAttribute("data-problem-at"))).not.toContain("size");
     expect(calls).toEqual([]);
   });
 

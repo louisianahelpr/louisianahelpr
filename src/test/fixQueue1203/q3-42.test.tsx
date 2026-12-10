@@ -284,7 +284,7 @@ describe("DEC-230 / FTU-0824: the refund and return panels follow the member's l
     setLang("es");
     await ensureLangLoaded();
     state.view = { ...BASE, request: REQ };
-    wrap(<DeclutterRefundPanel orderId="o1" who="Nikki" problemForm={null} />);
+    wrap(<DeclutterRefundPanel orderId="o1" who="Nikki" />);
     await screen.findByText("Pedido de reembolso");
     const panel = document.querySelector("[data-refund-answer]")!;
     expect(panel.textContent).toContain("Devolver todo");
@@ -304,7 +304,7 @@ describe("DEC-230 / FTU-0824: the refund and return panels follow the member's l
     setLang("es");
     await ensureLangLoaded();
     state.view = { ...BASE, side: "buyer", request: REQ };
-    wrap(<DeclutterRefundPanel orderId="o1" who="Nikki" problemForm={null} />);
+    wrap(<DeclutterRefundPanel orderId="o1" who="Nikki" />);
     await waitFor(() => expect(screen.getByRole("button", { name: "Cancelar mi pedido de reembolso" })).toBeTruthy());
     expect(document.body.textContent).toContain("Si Nikki no contesta para entonces, Louisiana Helpr decide.");
     expect(REFUNDED_IN_FULL.buyer).toBe("Reembolsado completo. Vuelve por donde pagó.");

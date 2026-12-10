@@ -22,7 +22,7 @@
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "I came from a Facebook giveaway post. What is this site?", |         q: "Giveaway?",
  * @mutate src/pages/info/legal/CommunitySection.tsx | <strong className="font-semibold">If you do the work:</strong> | <strong className="font-semibold">Helprs:</strong>
  * @mutate src/pages/info/legal/CommunitySection.tsx | paying outside the app, and pretending to be someone else go straight to our team. | off-platform payments, and identity fraud skip the ladder and go straight to an admin.
- * @mutate src/components/marketing/FaqRow.tsx |             <AnswerText text={a} /> |             {a}
+ * @mutate src/components/marketing/FaqRow.tsx |                 <AnswerText text={part} /> |                 {part}
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -132,7 +132,9 @@ describe("Q3-10 Help center", () => {
   it("FTU-1529: Getting started says how to find work, in the app's real steps (EN + ES)", () => {
     const a = answer("How do I find work?");
     expect(a).toMatch(/^Sign up free, then open Jobs to see jobs near you\./);
-    expect(a).toContain("your pay after fees, so you know what you take home before you apply");
+    // Owner 11-27 (noAfterFeesAnywhere1127): the pay a job shows is the take-home, never worded "after fees".
+    expect(a).toContain("shows the pay you take home, so you know what you get before you apply");
+    expect(a).not.toMatch(/after fees/i);
     expect(a).toContain("Tap Apply");
     expect(a).toContain(`you're paid ${STANDARD_PAYOUT_PHRASE}`);
     const es = FAQ_SECTIONS_ES[0].items.find((i) => i.q === "¿Cómo encuentro trabajo?")!.a;

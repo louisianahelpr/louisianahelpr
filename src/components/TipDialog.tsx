@@ -9,7 +9,6 @@ import {
   DialogSecondaryAction,
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
-import { formatPriceExact } from "@/lib/format";
 import { toast } from "sonner";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
@@ -19,7 +18,7 @@ import { isNativePlatform } from "@/lib/nativeInit";
 import { userFacingError } from "@/lib/userFacingError";
 import { report } from "@/lib/errorLogger";
 import { currentScreen } from "@/lib/currentScreen";
-import { TipCostBreakdown, TipPicker, tipPayLabel, useTipJob } from "@/components/TipCostBreakdown";
+import { TipCostBreakdown, TipPicker, tipForJobLine, tipPayLabel, useTipJob } from "@/components/TipCostBreakdown";
 import { TIP_MAX_CENTS, TIP_MIN_CENTS } from "../../supabase/functions/_shared/tipFees";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
@@ -142,7 +141,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
         <>
         <div className="space-y-3 min-w-0">
           <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Optional.{tipJob ? ` ${tipJob.title} · $${formatPriceExact(tipJob.shareDollars)}` : ""}
+            {tipForJobLine(tipJob)}
           </p>
           <TipPicker jobPriceDollars={tipJob?.shareDollars ?? null} valueDollars={amount} onChange={setAmount} />
           {tipValid && <TipCostBreakdown tipDollars={amount!} receiverName={helperName} feeSplit />}

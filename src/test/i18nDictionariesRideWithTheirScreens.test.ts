@@ -61,6 +61,9 @@ const RELY_ON_PARENT = [
   "src/pages/auth/completeProfile/saveCompletedProfile.ts enScreens",
   "src/pages/auth/loginForgotNudge.tsx enScreens",
   "src/components/declutter/ItemTotalPickupNote.tsx enItemPage", // rendered only inside DeclutterItemView, which imports enItemPage (fix queue Q3-18, V-211); enItemPage stays a one-importer panel dictionary
+  // signupSubtitle's t() runs only on Signup, which imports enSignupWhy; jobIntent.ts sits in Home's first-load chunk
+  // (home-shared), so importing it there would put Signup's words on Home (land #5223, Q178).
+  "src/lib/jobIntent.ts enSignupWhy",
   "src/lib/declutter/sellerDelivery.ts enListingParts", // deliveryTermsLabel: t() runs only when getLang() is "es", and es.ts carries every esListingParts line; English returns literals (fix queue Q4-02, DEC-357)
   "src/lib/shops/handover.ts enShopsBrowse", // payoutText: drawn only by ShopHandoverActions, which imports it (Q178, 12-03)
   "src/lib/shops/orders.ts enShopOrders", // orderStatusLabel's admin-closed pill (SHO-254): drawn only by ShopOrderCard, which imports it; Home's lazy shop reads reach orders.ts (homeLazyReadsStayLight)

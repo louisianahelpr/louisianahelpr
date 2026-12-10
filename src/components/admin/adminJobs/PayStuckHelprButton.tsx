@@ -31,7 +31,8 @@ import type { Job } from "./types";
 export function canPayStuckHelpr(job: Job, now: Date = new Date()): boolean {
   if (job.status !== "in_progress" || job.payment_status !== "escrow") return false;
   if (!job.helper_id || job.is_group_job === true || job.has_active_dispute === true) return false;
-  if (job.helper_completed_at || job.poster_completed_at) return false;
+  // JOB-288: a job the poster approved before the Helpr marked it done is filed on Stuck Jobs too (auto-release-payment).
+  if (job.helper_completed_at) return false;
   const hours = hoursPastScheduledEnd(
     {
       status: job.status,

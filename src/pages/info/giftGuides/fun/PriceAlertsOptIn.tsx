@@ -9,6 +9,7 @@ import {
   ALERT_WORDS as W,
   PriceAlertError,
   alertItemsFromPlan,
+  alertPromise,
   looksLikeEmail,
   pastedLinkCount,
   readAlertsOnDevice,
@@ -38,6 +39,7 @@ export function PriceAlertsOptIn() {
   const [err, setErr] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const ids = useId();
+  const promise = alertPromise();
 
   const typed = email ?? onDevice?.email ?? user?.email ?? "";
 
@@ -58,6 +60,7 @@ export function PriceAlertsOptIn() {
         <p className="gg-alerts-lead" role="status">{W.on(onDevice.email, onDevice.count)}</p>
         {more && <p className="gg-alerts-lead">{W.changed}</p>}
         {pasted > 0 && <p className="gg-alerts-small" data-price-alerts-pasted="">{W.pastedNotWatched}</p>}
+        <p className="gg-alerts-small" data-price-alerts-stop="">{W.stop}</p>
         <Button type="button" variant="link" size="inline" className="gg-link" onClick={() => setEditing(true)} data-price-alerts-update="">{W.update}</Button>
       </div>
     );
@@ -90,13 +93,13 @@ export function PriceAlertsOptIn() {
   return (
     <form className="gg-fun-card gg-alerts" onSubmit={submit} aria-labelledby={`${ids}-t`} data-price-alerts="form" noValidate>
       <p id={`${ids}-t`} className="gg-alerts-t">{W.title}</p>
-      <p className="gg-alerts-lead">{W.lead}</p>
+      <p className="gg-alerts-lead" data-price-alerts-lead="">{promise.lead}</p>
       {pasted > 0 && <p className="gg-alerts-small" data-price-alerts-pasted="">{W.pastedNotWatched}</p>}
       <Input type="email" inputMode="email" autoComplete="email" aria-label={W.email} placeholder={W.email} value={typed} maxLength={254}
         onChange={(e) => setEmail(e.target.value)} data-price-alerts-email="" />
       <label className="gg-alerts-consent min-h-11" htmlFor={`${ids}-c`}>
         <Checkbox id={`${ids}-c`} checked={consent} onCheckedChange={(v) => setConsent(v === true)} data-price-alerts-consent="" />
-        <span>{W.consent}</span>
+        <span>{promise.consent}</span>
       </label>
       <p className="gg-alerts-small">{W.unsubscribe}</p>
       <Button type="submit" className="btn-grad-primary gg-alerts-btn" disabled={busy} data-price-alerts-submit="">{busy ? W.sending : W.button}</Button>

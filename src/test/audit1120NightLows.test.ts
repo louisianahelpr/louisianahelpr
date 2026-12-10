@@ -2,7 +2,7 @@
 // @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterActiveFilters filters={filters} maxMiles={from ? maxMiles : null} | <DeclutterActiveFilters filters={filters} maxMiles={maxMiles}
 // @mutate src/pages/auth/signup/SignupStep1.tsx | <AuthModeTabs active="signup" loginHref={loginHref} | <AuthModeTabs active="signup" loginHref="/login"
 // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | , "Pickup places": "[data-porch-places-card]" | 
-// @mutate src/lib/i18n/enListingParts.ts | it's kept under History in Selling. | it's kept under Taken down in Selling.
+// @mutate src/lib/i18n/enListingParts.ts | is under History in Selling if you want it back. | is under Taken down in Selling if you want it back.
 /**
  * App audit 2026-11-20 night, quick Lows (findings 19, 13, 26, 7, 5):
  *  19 the applicants error button reads "Try again", as its own words say;
@@ -68,16 +68,16 @@ describe("audit 11-20 night quick Lows", () => {
   });
 
   it("4: the price-raise refusal says what to do about a typo, in both languages", () => {
-    expect(readSource("src/lib/i18n/enListingParts.ts")).toContain("Listed too low by mistake? Delete it and post again.");
-    expect(readSource("src/lib/i18n/esListingParts.ts")).toContain("Bórrelo y publíquelo de nuevo.");
+    expect(readSource("src/lib/i18n/enListingParts.ts")).toContain("Listed too low by mistake? Take it down and post it again.");
+    expect(readSource("src/lib/i18n/esListingParts.ts")).toContain("Retírelo y publíquelo de nuevo.");
   });
 
   it("5: the delete toast names History, not a Taken down section", () => {
     const en = readSource("src/lib/i18n/enListingParts.ts");
     const es = readSource("src/lib/i18n/esListingParts.ts");
-    expect(en).toContain("it's kept under History in Selling.");
+    expect(en).toContain("is under History in Selling if you want it back.");
     expect(en).not.toContain("Taken down in Selling");
-    expect(es).toContain("se guarda en Historial, en Vendiendo.");
+    expect(es).toContain("está en Historial, en Vendiendo, si la quiere de nuevo.");
     expect(es).not.toContain("Retirado, en Vendiendo");
   });
   it("27: Messages failure toasts come from the dictionary, with Spanish words", () => {

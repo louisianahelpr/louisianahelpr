@@ -16,7 +16,7 @@
  * @mutate src/components/declutter/FirstSalePickup.tsx | {tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeansSaved")} | {tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeans")}
  * @mutate src/components/declutter/ManagerActForSeller.tsx | {t("dsl.mgr.sellBodyTold", { title, seller: g.seller_first_name })} | {t("dsl.mgr.sellBody", { title })}
  * @mutate supabase/migrations/20261209082211_declutter_manager_offer_answer_tells_seller.sql | IF p_action = 'respond_offer' AND (v_result #>> '{}') IN ('accepted', 'declined') THEN | IF false THEN
- * @mutate supabase/migrations/20261209082211_declutter_manager_offer_answer_tells_seller.sql |       PERFORM public.declutter_notify(p_seller, 'new_offers', 'Offer accepted for you', |       PERFORM public.declutter_notify(v_mgr, 'new_offers', 'Offer accepted for you',
+ * @mutate supabase/migrations/20261209082211_declutter_manager_offer_answer_tells_seller.sql |       PERFORM public.declutter_notify(p_seller, 'declutter_offers', 'Offer accepted for you', |       PERFORM public.declutter_notify(v_mgr, 'declutter_offers', 'Offer accepted for you',
  * @mutate src/components/declutter/FirstSalePickup.tsx |           {form.free && `${tr("sf.fs.porchShort")} `}{tr("sf.fs.settingsAsk")}{" "} |           {tr("sf.fs.defaultsPorch")}{" "}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -165,8 +165,8 @@ describe("Q3-31", () => {
     expect(body.length).toBeGreaterThan(5000);
     const after = body.slice(body.indexOf("act_as_seller_not_restored"));
     const block = /IF p_action = 'respond_offer' AND \(v_result #>> '\{\}'\) IN \('accepted', 'declined'\) THEN([\s\S]*?) END IF; END IF;/.exec(after)?.[1] ?? "";
-    expect(block).toContain("PERFORM public.declutter_notify(p_seller, 'new_offers', 'Offer accepted for you',");
-    expect(block).toContain("PERFORM public.declutter_notify(p_seller, 'new_offers', 'Offer declined for you',");
+    expect(block).toContain("PERFORM public.declutter_notify(p_seller, 'declutter_offers', 'Offer accepted for you',");
+    expect(block).toContain("PERFORM public.declutter_notify(p_seller, 'declutter_offers', 'Offer declined for you',");
     expect(block.match(/public\.declutter_manager_first_name\(v_mgr\)/g)).toHaveLength(2);
     expect(block).toContain("The buyer has 24 hours to pay.");
     // The buyer's name is hidden as declutter_respond_offer hides it: on a Wanted reply and across a block or a ban.

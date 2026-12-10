@@ -150,6 +150,16 @@ export const enJobPoster = {
   "jp.shareMyJob": "Share my job",
   "jp.shareMyJobNote": "Post the link on Facebook or send it by text to reach more people.",
   "jp.noShowNote": "Report it and you can pick a new date or get a full refund.",
+  // FTU-1713 / FTU-0258: the Boost sheet's third perk says what Boost does, not an outcome it can't promise.
+  "jp.boostPerkSeen": "Shown to more Helprs near you for {hours} hours",
+  // JOB-388 (fix queue 12-03 Q4-72): the tip sheets name the job price as the job's and say tips are final (Q781).
+  "jp.tipForJob": "For \"{title}\" (${price} job). Tips are optional and final.",
+  "jp.tipOptionalFinal": "Tips are optional and final.",
+  // JOB-461 (Q4-72): the approve sheet says the 48-hour Helpr Guarantee still holds after approving.
+  "jp.notDoneRightAria": "Not done right: ask your Helpr to come back and fix it",
+  "jp.approveGuarantee": "Approved and then found a problem? You have 48 hours to tell us (Helpr Guarantee).",
+  // Q4-67 JOB-288: a dispute closed on a job the Helpr never marked done (nothing is released yet).
+  "jp.disputeClosedWaitsForDone": "Dispute closed. Your Helpr is paid once they mark the job done and you approve it.",
 } as const;
 
 addEnglish(enJobPoster);

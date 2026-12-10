@@ -28,8 +28,8 @@
  * @mutate src/pages/posts/postedJobs/ApplicantsPanel.tsx | {app.status !== "pending" && canMessageApplicant(app.status) && ( | {app.status !== "pending" && (
  * @mutate src/components/jobs/MessageApplicantButton.tsx | `/messages?jobId=${encodeURIComponent(jobId)}&userId=${id}` | `/messages?jobId=${encodeURIComponent(jobId)}`
  * @mutate src/components/jobs/MessageApplicantButton.tsx | ["pending", "accepted"] as const | ["pending", "accepted", "rejected"] as const
- * @mutate supabase/migrations/20260925230845_messaging_closes_both_ways_off_job.sql |             AND m.sender_id = j.customer_id\n            AND m.receiver_id = _sender | AND m.sender_id = _sender
- * @mutate supabase/migrations/20261004001242_messages_status_notices_and_sender_writes.sql |       OR (\n         EXISTS (\n           SELECT 1 FROM public.jobs j\n           WHERE j.id = _job_id AND j.customer_id = auth.uid()\n         )\n         AND ( |       OR (\n         (
+ * @mutate supabase/migrations/20261209235001_job_visits_open_messaging.sql |             AND m.sender_id = j.customer_id\n            AND m.receiver_id = _sender | AND m.sender_id = _sender
+ * @mutate supabase/migrations/20261209235001_job_visits_open_messaging.sql |       OR (\n         EXISTS (\n           SELECT 1 FROM public.jobs j\n           WHERE j.id = _job_id AND j.customer_id = auth.uid()\n         )\n         AND ( |       OR (\n         (
  */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";

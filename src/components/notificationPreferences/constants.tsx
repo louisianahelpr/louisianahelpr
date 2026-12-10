@@ -51,6 +51,7 @@ export const defaultPrefs: Prefs = {
   remind_two_hours: true,
   remind_morning_of: true,
   remind_head_out: true,
+  remind_job_visit: true,
   quiet_start: null,
   quiet_end: null,
 };
@@ -110,7 +111,7 @@ export const trimTime = (v: string | null | undefined): string | null => {
 // FTU-0489 / V-363 (audit 12-3, fix queue Q3-16): every main row says what it sends, in one line.
 // FTU-0507 (audit 12-3): Promotions and Giveaway reminders are news, not account settings, so they sit under "News".
 export const rows: Row[] = [
-  { key: "messages", emailKey: "email_messages", label: "New messages", description: "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts.", icon: <MessageSquare className="w-3.5 h-3.5" />, group: "Messages" },
+  { key: "messages", emailKey: "email_messages", label: "New messages", description: "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts. A job chat is emailed with the first reminder.", icon: <MessageSquare className="w-3.5 h-3.5" />, group: "Messages" },
   { key: "new_offers", emailKey: "email_new_offers", label: "Job offers", description: "When someone offers you a job directly.", icon: <Briefcase className="w-3.5 h-3.5" />, group: "Jobs" },
   { key: "job_applications", emailKey: "email_job_applications", label: "Applications", description: "When someone applies to a job you posted, or withdraws.", icon: <Users className="w-3.5 h-3.5" />, group: "Jobs" },
   { key: "job_updates", emailKey: "email_job_updates", label: "Changes to my jobs", description: "New times, cancellations, expiring posts and other changes to jobs you posted or are booked on.", icon: <RefreshCw className="w-3.5 h-3.5" />, group: "Jobs" },

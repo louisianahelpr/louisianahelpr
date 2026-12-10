@@ -78,7 +78,8 @@ export interface SetupJob {
 
 export interface SetupHelprInfo {
   order_id: string;
-  status: "paid" | "handed_over";
+  /** DEC-526 (20261209200500): a refunded order answers only when the buyer booked a job on it, with nothing to offer. */
+  status: "paid" | "handed_over" | "refunded";
   /** How the item reaches the buyer: pickup at the seller's home, porch pickup, Helpr delivery (20261017055505) or
    *  the seller's own delivery (20261027153244). */
   handover: "pickup_home" | "porch" | "delivery" | "seller_delivery";
@@ -167,7 +168,7 @@ export async function fetchSetupHelpr(orderId: string): Promise<SetupHelprInfo> 
   const raw = (result.data ?? {}) as unknown as Partial<SetupHelprInfo>;
   return {
     order_id: raw.order_id ?? orderId,
-    status: raw.status === "handed_over" ? "handed_over" : "paid",
+    status: raw.status === "handed_over" || raw.status === "refunded" ? raw.status : "paid",
     // Pass every handover the server has through as it is (money review of
     // a98e0049d6: 'delivery' was read as 'pickup_home'). An unknown value is
     // read as the plain seller's-home pickup, the original handover.

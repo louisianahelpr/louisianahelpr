@@ -6,7 +6,7 @@
  *
  * @mutate src/components/declutter/ListedWhatNext.tsx |   const shareable = live && it.status === "live"; |   const shareable = true;
  * @mutate src/components/declutter/DeclutterShareCard.tsx | const listingLink = (id: string) => listingUrl(getPublicOrigin(), id); | const listingLink = (id: string) => `${getPublicOrigin()}/declutter`;
- * @mutate src/components/declutter/DeclutterShareCard.tsx | <p className="truncate text-ds-13 text-muted-foreground">{item.area_label} · on Louisiana Helpr</p> | <p className="truncate text-ds-13 text-muted-foreground">on Louisiana Helpr</p>
+ * @mutate src/components/declutter/DeclutterShareCard.tsx | <p className="truncate text-ds-13 text-muted-foreground">{item.area_label} · {wordInLang("ip.onHelpr", "on Louisiana Helpr")}</p> | <p className="truncate text-ds-13 text-muted-foreground">{wordInLang("ip.onHelpr", "on Louisiana Helpr")}</p>
  * @mutate src/components/declutter/DeclutterShareCard.tsx |   if (await copyToClipboard(url)) { |   if (false) {
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";

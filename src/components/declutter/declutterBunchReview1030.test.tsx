@@ -36,7 +36,7 @@
  * @mutate src/components/declutter/DeclutterBunchCard.tsx |         {item.sizeUnknown && ( |         {true && (
  * @mutate src/lib/declutter/bunch.ts |   return it.sizeUnknown ? "size" : null; |   return null;
  * The moving sale:
- * @mutate src/lib/declutter/bunch.ts |           id = choices.moveOutOn\n            ? await deps.createMoveDraft(choices.moveOutOn, place, fields)\n            : await deps.createDraft(fields, appId); |           id = await deps.createDraft(fields, appId);
+ * @mutate src/lib/declutter/bunch.ts |           id = choices.moveOutOn\n            ? await deps.createMoveDraft(choices.moveOutOn, place, fields, appId)\n            : await deps.createDraft(fields, appId); |           id = await deps.createDraft(fields, appId);
  * @mutate src/components/declutter/DeclutterBunchView.tsx | { ...choices.choices, moveOutOn: moveDate \|\| null }, | choices.choices,
  * @mutate src/components/declutter/DeclutterBunchView.tsx |   const showMove = movingOpen && (moving \|\| !!moveDate); |   const showMove = false;
  * @mutate src/components/declutter/DeclutterBunchView.tsx |       ?? (moveDate ? moveDateProblem(moveDate, today) : null)\n |
@@ -505,7 +505,8 @@ describe("the moving sale is this page with an optional date", () => {
   it("a date makes the draft through the moving sale's call, and the price-drop step is still set (audit finding 17)", async () => {
     const deps = makeDeps();
     await (await realListBunch())("u1", [item], files, place, ["porch"], () => {}, deps as unknown as ListDeps, () => {}, { ...choices, moveOutOn: "2026-11-14" });
-    expect(deps.createMoveDraft).toHaveBeenCalledWith("2026-11-14", place, expect.objectContaining({ title: "Oak", priceCents: 4000, floorPriceCents: 2000 }));
+    // DEC-306 (Q4-56): with the item's id, so the draft is made in the folder its photos went up into.
+    expect(deps.createMoveDraft).toHaveBeenCalledWith("2026-11-14", place, expect.objectContaining({ title: "Oak", priceCents: 4000, floorPriceCents: 2000 }), expect.any(String));
     expect(deps.createDraft).not.toHaveBeenCalled();
     expect(deps.setDropPct).toHaveBeenCalledWith("moved", 5);
   });

@@ -115,6 +115,7 @@ export const enReport = {
   "rep.listingAria": "Report this listing",
   "rep.hiredNote": "Problem with the work or pay? Use Report a problem on your job card in Jobs, Working.",
   "rep.hiredGo": "Open my job",
+  "rep.addMore": "Add more to this report", // FTU-0930: the receipt's link to the support form (a mailto did nothing in the app)
 } as const;
 
 addEnglish(enReport);

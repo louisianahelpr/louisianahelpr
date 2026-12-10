@@ -55,7 +55,12 @@ export function showsNow(job: NowJob, trackingStatus: string | null = null): boo
   return showsOnTheWay(job) || showsArrived(job, trackingStatus);
 }
 
-export function OnTheWayNow({ job, helperFirst, trackingStatus = null }: { job: JobPageRow; helperFirst: string | null; trackingStatus?: string | null }) {
+/**
+ * JOB-268 (deep audit 12-03): `back` = a SET continue day. The job page hands in the day's job (jobOnContinueDay), so
+ * day 1's stamps count only once the tracking row reaches them, and the lines say "on the way back" with no time: the
+ * jobs row keeps day 1's stamps, so its clock would be the first day's.
+ */
+export function OnTheWayNow({ job, helperFirst, trackingStatus = null, back = false }: { job: JobPageRow; helperFirst: string | null; trackingStatus?: string | null; back?: boolean }) {
   const arrived = showsArrived(job, trackingStatus);
   const on = showsOnTheWay(job) || arrived;
   const pos = useQuery({
@@ -73,12 +78,12 @@ export function OnTheWayNow({ job, helperFirst, trackingStatus = null }: { job: 
     <section aria-label={arrived ? "Arrived" : "On the way"} data-on-the-way={arrived ? undefined : ""} data-arrived-now={arrived ? "" : undefined} className="space-y-2">
       {arrived && job.helper_arrived_at ? (
         <p className="text-ds-16 font-semibold text-foreground">
-          {t("jl.nowArrived", { name })} <span className="font-normal text-muted-foreground">· {onTheWaySince(job.helper_arrived_at)}</span>
+          {t(back ? "jl.nowArrivedBack" : "jl.nowArrived", { name })} {!back && <span className="font-normal text-muted-foreground">· {onTheWaySince(job.helper_arrived_at)}</span>}
         </p>
       ) : job.helper_on_the_way_at ? (
         <>
           <p className="text-ds-16 font-semibold text-foreground">
-            {t("jl.nowOnWay", { name })} <span className="font-normal text-muted-foreground">· {t("jl.nowSince", { when: onTheWaySince(job.helper_on_the_way_at) })}</span>
+            {t(back ? "jl.nowOnWayBack" : "jl.nowOnWay", { name })} {!back && <span className="font-normal text-muted-foreground">· {t("jl.nowSince", { when: onTheWaySince(job.helper_on_the_way_at) })}</span>}
           </p>
           <p className="text-ds-13 text-muted-foreground">{t("jl.nowConfirmNote")}</p>
         </>

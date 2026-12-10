@@ -43,6 +43,8 @@ CREATE TABLE public.test_accounts (user_id uuid);
 CREATE TABLE public.profiles (user_id uuid, is_seed boolean);
 CREATE TABLE public.declutter_offers (item_id uuid, status text);
 CREATE TABLE public.declutter_cart_items (item_id uuid, status text);
+-- DEC-354 (20261209190000): the sweep leaves out a listing with an open shop sale row (none here).
+CREATE TABLE public.declutter_shop_sale_items (sale_id uuid, item_id uuid, restored_at timestamptz);
 CREATE TABLE public.declutter_price_nudges (item_id uuid PRIMARY KEY, notified_at timestamptz);
 CREATE TABLE public.sent (title text);
 CREATE FUNCTION public.feature_enabled_for_user(k text, u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;

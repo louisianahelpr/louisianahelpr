@@ -63,6 +63,10 @@ const EXCEPTIONS: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: "the key of a once-per-UTC-day Slack alert on a storage failure (dedupe of ops pages); it is never compared with a job, visit or rent date.",
   },
+  "supabase/functions/_shared/quoteJobPayable.ts": {
+    count: 1,
+    reason: "quoteOfferCutoffMs adds one calendar day to a bare date_needed (Date.UTC on its own y/m/d, so the UTC slice is that date plus one, never an instant); the result is then placed in America/Chicago by jobLocalStartMs (public.job_offer_cutoff's twin: no start time = the Louisiana midnight after the date).",
+  },
   "supabase/functions/_shared/alertPolicy.ts": {
     count: 1,
     reason: "utcDayStartIso opens a once-per-day alert window (dedupe of ops pages); it is never compared with a job or visit date.",

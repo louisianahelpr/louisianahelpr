@@ -27,6 +27,7 @@ import { NativeSelect } from "@/components/ui/select";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { t } from "@/lib/i18n/language";
 import { orderWhen } from "@/lib/declutter/timeLeft";
+import { ReturnDropPhotoSheet } from "./DeclutterReturnDropSheet";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclRefund";
 
@@ -38,6 +39,9 @@ const input = "w-full rounded-lg border border-input bg-background px-3 py-2 tex
  * only a sentence's first word goes through this.
  */
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** DEC-253: today's Louisiana date (YYYY-MM-DD), the calendar the seller's return day is picked in. */
+export const louisianaToday = (now: Date = new Date()) => returnDayChoices(now)[0] ?? "";
 
 // FTU-0832: Central (orderWhen), like the rest of the order card.
 const at = orderWhen;
@@ -113,6 +117,8 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
   const { user } = useAuthReady();
   const refresh = useRefreshRefund(v.order_id);
   const [address, setAddress] = useState("");
+  // FTU-0818: the drop-off photo waits in a preview sheet until the buyer sends it.
+  const [shot, setShot] = useState<File | null>(null);
   const place = useExactAddressPoint("address_not_found");
   const drop = useMutation({
     mutationFn: async (file: File) => {
@@ -121,7 +127,7 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
       const path = await uploadReturnPhoto(user.id, v.order_id, file);
       return returnDroppedOff(r.id, path, where);
     },
-    onSuccess: () => { toast(t("drt.droppedToast", { who: cap(who) })); refresh(); },
+    onSuccess: () => { setShot(null); toast(t("drt.droppedToast", { who: cap(who) })); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const addr = useMutation({
@@ -147,16 +153,24 @@ export function DeclutterReturnBuyer({ v, who }: { v: RefundRequestView; who: st
       return <p className="text-sm" data-return-dropped="">{t("drt.youDropped", { when: at(r.return_dropped_off_at), who })}</p>;
     }
     const fileId = `dcl-return-${v.order_id}`;
+    // DEC-253: declutter_return_dropped_off refuses a photo before the seller's day (before_return_day), so the button
+    // waits for that Louisiana date instead of opening the camera, asking for location and uploading first.
+    const early = !!r.return_day && r.return_day > louisianaToday();
     return (
       <div className="space-y-2" data-return-drop-off="">
         <p className="text-sm">{r.return_day ? t("drt.bringToDay", { who, day: returnDayWords(r.return_day) }) : t("drt.bringTo", { who })}</p>
         {r.drop_off_address && <p className="text-sm" data-return-drop-address="">{t("drt.address")} <span className="font-medium">{r.drop_off_address}</span></p>}
+        {early
+          ? <p className="text-ds-12 text-muted-foreground" data-return-drop-from="">{t("drt.dropFrom", { day: returnDayWords(r.return_day as string) })}</p>
+          : <p className="text-ds-12 text-muted-foreground" data-return-drop-where="">{t("drt.dropWhere", { who })}</p>}
         <label htmlFor={fileId} className="sr-only">{t("drt.photoLabel")}</label>
-        <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1} disabled={drop.isPending}
-          onChange={(e) => { const f = e.target.files?.[0]; if (f) drop.mutate(f); e.target.value = ""; }} />
-        <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={drop.isPending} onClick={() => document.getElementById(fileId)?.click()}>
+        <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1} disabled={drop.isPending || early}
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) setShot(f); e.target.value = ""; }} />
+        <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={drop.isPending || early} onClick={() => document.getElementById(fileId)?.click()}>
           {drop.isPending ? t("drt.saving") : t("drt.takePhoto")}
         </Button>
+        <ReturnDropPhotoSheet file={shot} who={who} pending={drop.isPending}
+          onSend={(f) => drop.mutate(f)} onRetake={() => document.getElementById(fileId)?.click()} onClose={() => setShot(null)} />
       </div>
     );
   }

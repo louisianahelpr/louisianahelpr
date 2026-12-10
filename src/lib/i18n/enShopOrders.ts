@@ -338,6 +338,8 @@ export const enShopOrders = {
   "sho.withdraw.doneToast": "Done. Your report is taken back.",
   // SHO-255 review: the shop's card on a handed-over order has no "Tell us your side" button, so no invitation.
   "sho.side.bodyWait": "Your money waits until Louisiana Helpr decides.",
+  // SHO-057 (fix queue 12-03 Q4-75): a parish chip says "Parish", so "Lafayette" never reads like the town.
+  "shv.parishLabel": "{name} Parish",
 } as const;
 
 addEnglish(enShopOrders);

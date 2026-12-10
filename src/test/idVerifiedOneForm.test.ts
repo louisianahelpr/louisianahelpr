@@ -26,6 +26,7 @@ const EXEMPT: Record<string, string> = {
   "src/components/admin/adminUserHelpers.tsx": "admin-only console status badges, never shown to members",
   "src/components/admin/userDetail/ActionsTab.tsx": "admin-only action copy, never shown to members",
   "src/lib/workRecordDocument.ts": "the printable work-record PDF's table row, not an on-screen badge",
+  "src/lib/i18n/enDeclSell.ts": "FTU-1275 (fix queue 1203 Q3-19): ddv.q319.idVerified is the word inside HelprComing.tsx's gold pill (ID_VERIFIED_PILL_STYLE + IdVerifiedShield), the dictionary twin of ID_VERIFIED_LABEL so the pill reads in Spanish too; q3-19 pins it equal to ID_VERIFIED_LABEL",
   "src/components/TrustRow.tsx": "DEAD branch, reported 2026-10-06 not removed: its only caller (JobPosterCard.tsx) never passes idVerified; a caller that starts passing it must use the pill instead",
 };
 

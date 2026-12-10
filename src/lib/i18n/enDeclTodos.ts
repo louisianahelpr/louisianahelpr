@@ -33,4 +33,8 @@ export const enDeclTodos = {
   "dt.pick": "Pick",
   // DEC-095: the seller's offer to the people who saved an item is an offer, never a counter (the saver made none).
   "dt.saverOffer": "Answer the seller's {amount} offer",
+  // DEC-243: a return that waits on the member (declutter_my_refund_todos 'returning').
+  "dt.returnSeller": "Get the item back and confirm it",
+  "dt.returnBuyer": "Finish your part of the return",
+  "dt.openReturn": "Open return",
 } as const;

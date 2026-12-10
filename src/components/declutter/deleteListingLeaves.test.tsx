@@ -53,11 +53,11 @@ describe("F335: Delete listing leaves the item page and names what went", () => 
   it("Delete: the toast names the lamp and where it is kept, and the page's onDeleted runs once", async () => {
     const onDeleted = vi.fn();
     show(onDeleted);
-    fireEvent.click(await screen.findByText("Delete listing"));
-    fireEvent.click(screen.getByRole("button", { name: "Delete listing" }));
+    fireEvent.click(await screen.findByText("Take down"));
+    fireEvent.click(screen.getByRole("button", { name: "Take down" }));
     await waitFor(() => expect(calls).toContain("withdraw"));
     await waitFor(() => expect(onDeleted).toHaveBeenCalledTimes(1));
-    expect(toast).toHaveBeenCalledWith("Deleted. Mid-century lamp is gone from buyers; it's kept under History in Selling.");
+    expect(toast).toHaveBeenCalledWith("Taken down. Mid-century lamp is under History in Selling if you want it back.");
   });
 
   it("Mark sold elsewhere stays on the page", async () => {

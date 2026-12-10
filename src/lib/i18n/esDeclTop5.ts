@@ -15,6 +15,7 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.so.confirm": "Enviar oferta",
   "dt5.so.toast1": "Oferta enviada a 1 persona.",
   "dt5.so.toastN": "Oferta enviada a {n} personas.",
+  "dt5.so.noRoom": "Tu precio más bajo es {floor}, así que no queda espacio para un descuento. Para enviar una oferta, baja tu precio más bajo en Administrar anuncio.",
   "dt5.so.cardTag": "Oferta del vendedor",
   "dt5.so.cardWhy": "Usted guardó esto, así que el vendedor le envió un precio más bajo.",
   "dt5.ao.off": "Mandar una oferta más baja a quien lo guarde: apagado.",
@@ -147,4 +148,8 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.bulk.skipUnderN": "{n} cuestan menos de $2, muy poco para bajarlos.",
   "dt5.bulk.skipLowest1": "1 ya está en su precio más bajo.",
   "dt5.bulk.skipLowestN": "{n} ya están en su precio más bajo.",
+  // DEC-354: the price nudge's link for a listing that is no longer for sale.
+  "dt5.nudge.gone": "Ese anuncio ya no está a la venta.",
+  // DEC-354: the same link for a listing Away mode paused (it comes back, so not "anymore").
+  "dt5.nudge.paused": "Ese anuncio está en pausa ahora.",
 };

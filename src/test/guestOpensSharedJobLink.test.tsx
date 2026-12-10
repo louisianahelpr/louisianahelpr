@@ -29,7 +29,7 @@
  * @mutate src/pages/jobs/JobDetail.tsx | navigate(`/login?redirect=${encodeURIComponent(`/jobs/${id}`)}`) | navigate("/login")
  * @mutate src/pages/auth/loginNotice.ts | if (/^\/jobs\/[0-9a-f-]{36}$/i.test(path)) return JOB_LINK_NOTICE; | 
  * @mutate src/pages/auth/loginNotice.ts |   if (/^\/jobs\/[0-9a-f-]{36}$/i.test(path)) return JOB_LINK_NOTICE; |   if (/^\/jobs\/[0-9a-f-]{36}$/i.test(path)) return GENERIC_PAGE_NOTICE;
- * @mutate src/pages/jobs/JobDetail.tsx | onSignUp={requireSignup} onLogIn={(id) => navigate(guestLogInUrl(id))} /> | onSignUp={requireSignup} />
+ * @mutate src/pages/jobs/JobDetail.tsx | onBrowse={() => navigate("/browse")} onSignUp={requireSignup} /> | onBrowse={() => navigate("/browse")} onSignUp={() => navigate("/signup")} />
  * @mutate src/pages/auth/Login.tsx | const signupHref = signupUrlFor(pendingRedirect); | const signupHref = pendingRedirect?.match(/^\/jobs\/([^/?#]+)$/) ? signupUrlFor(pendingRedirect) : "/signup";
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";

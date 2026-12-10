@@ -9,6 +9,7 @@
  */
 import { AddressAutocomplete } from "@/components/postjob/AddressAutocomplete";
 import { CurrentLocationPill } from "@/components/postjob/CurrentLocationPill";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** "314 Lynn St, New Iberia, LA 70560": a pick's parts as one line, a town never said twice. */
 export function dropoffLine(street: string, city: string, state: string, zip: string): string {
@@ -35,14 +36,14 @@ export function DropoffAddressField({ id, value, onTyped, onPicked, invalid, des
   return (
     <div className="space-y-2" data-dropoff-address="">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={id} className="block text-xs font-medium">Deliver to</label>
+        <label htmlFor={id} className="block text-xs font-medium">{wordInLang("ip.deliverTo", "Deliver to")}</label>
         <CurrentLocationPill onResolved={take} />
       </div>
       <AddressAutocomplete
         id={id}
         value={value}
-        ariaLabel="Deliver to"
-        placeholder="Delivery address" // Area 05 #19 (11-18): the longer hint was cut off at 375
+        ariaLabel={wordInLang("ip.deliverTo", "Deliver to")}
+        placeholder={wordInLang("dck.addr.placeholder", "Delivery address")} // Area 05 #19 (11-18): the longer hint was cut off at 375
         className="w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm"
         plainWithoutMapKit
         keepListInView

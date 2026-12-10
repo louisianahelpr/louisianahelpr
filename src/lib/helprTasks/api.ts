@@ -102,6 +102,8 @@ export interface TaskView {
   helpr_deliveries_done?: number | null;
   /** DEC-207 (20261209170000): the Helpr's public star rating (get_public_profile_stats), null with no public review. */
   helpr_rating?: { avg: number; count: number } | null;
+  /** FTU-1274 (20261209210500): how a finished delivery ended (helpr_my_tasks' end_reason rule); absent before it. */
+  end_reason?: MyTask["end_reason"];
 }
 
 export type CantFinishReason = "wrong_address" | "cant_get_in" | "nobody_there" | "wont_fit" | "cant_finish" | "damaged" | "other";

@@ -160,9 +160,10 @@ describe("the Wanted hub", () => {
     open();
     const row = await screen.findByText("Red bike");
     const card = row.closest("li[data-wanted-post]")!;
-    expect(within(card as HTMLElement).getByText("2 replies from sellers:")).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText("2 offers from sellers:")).toBeInTheDocument();
     const first = card.querySelector('[data-wanted-reply="o1"]')!;
-    expect(first.textContent).toBe("Red bike · Sam G. · $25 · Waiting for you");
+    // DEC-415 (owner 12-09, one price): a $25 offer reads at the buyer's one fee-included price, $26.95.
+    expect(first.textContent).toBe("Red bike · Sam G. · $26.95 · Waiting for you");
     expect(within(first as HTMLElement).getByRole("link", { name: "Red bike" })).toHaveAttribute("href", "/declutter/item/i1");
     expect(card.querySelector('[data-wanted-reply="o2"]')!.textContent).toContain("Declined");
     expect(within(card as HTMLElement).getByRole("link", { name: "Answer in Buying" })).toHaveAttribute("href", "/declutter?tab=buying");
@@ -314,11 +315,11 @@ describe("the Wanted hub", () => {
     mine.rows = [{ ...POST, expires_at: in20, replies: [{ ...POST.replies[0], respond_by: due }] }];
     open();
     const card = (await screen.findByText("Red bike")).closest("li[data-wanted-post]") as HTMLElement;
-    expect(card.querySelector('[data-wanted-reply="o1"]')!.textContent).toBe(`Red bike · Sam G. · $25 · Answer by ${words}`);
-    expect(within(card).getByText(`Next: answer Sam G.'s $25 offer · by ${words}`)).toBeInTheDocument();
+    expect(card.querySelector('[data-wanted-reply="o1"]')!.textContent).toBe(`Red bike · Sam G. · $26.95 · Answer by ${words}`);
+    expect(within(card).getByText(`Next: answer Sam G.'s $26.95 offer · by ${words}`)).toBeInTheDocument();
     // Polish 12-2 #205: the step shows once, the specific line, not also "Next: answer the seller's reply in Buying".
     // @mutate src/components/declutter/DeclutterWantedViews.tsx |   const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies); |   const replyStepBelow = false;
-    expect([...card.querySelectorAll("[data-next-step]")].map((n) => n.textContent)).toEqual([`Next: answer Sam G.'s $25 offer · by ${words}`]);
+    expect([...card.querySelectorAll("[data-next-step]")].map((n) => n.textContent)).toEqual([`Next: answer Sam G.'s $26.95 offer · by ${words}`]);
     expect(card.textContent).not.toContain("answer the seller's reply in Buying");
     expect(card.textContent).toContain(" · 20 days left");
     cleanup();
@@ -367,14 +368,14 @@ describe("the Wanted hub", () => {
     expect(l.getAttribute("data-next-step")).toBe("info");
     const in12 = new Date(Date.now() + 12.5 * 86_400_000).toISOString();
     l = await line([{ ...POST, expires_at: in12, replies: [] }]);
-    expect(l.textContent).toBe("Waiting on sellers near you to answer");
+    expect(l.textContent).toBe("Waiting on sellers near you to send an offer");
     expect(l.getAttribute("data-next-step")).toBe("them");
   });
 
   it("a post with no replies says so", async () => {
     mine.rows = [{ ...POST, replies: [] }];
     open();
-    expect(await screen.findByText("No replies from sellers yet.")).toBeInTheDocument();
+    expect(await screen.findByText("No offers from sellers yet.")).toBeInTheDocument();
     expect(screen.getByText("Nothing for sale matches at or under your price right now.")).toBeInTheDocument();
   });
 

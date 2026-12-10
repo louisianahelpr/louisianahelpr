@@ -28,7 +28,7 @@ export const esFree: Record<keyof typeof enFree, string> = {
   "free.howHome": " para recogerlo en su casa",
   "free.howAgree": "; acuerde con esa persona cómo lo recibirá",
   "free.ifSet": "esa hora ya queda fijada y recibirá la dirección{how}",
-  "free.rulesLine": "{lead} Al pedirlo, elige una hora de recogida entre los horarios de quien lo regala. Esa persona elige quién se lo lleva; si es usted, {ifYou}. Puede pedir hasta 3 artículos gratis a la vez.",
+  "free.rulesLine": "{lead} Al pedirlo, elige una hora de recogida entre los horarios de quien lo regala. Esa persona elige quién se lo lleva; si es usted, {ifYou}. Si no ha elegido antes de su hora, su pedido termina. Puede pedir hasta 3 artículos gratis a la vez. Si le eligen y falta a la recogida, no podrá pedir artículos gratis por 30 días.",
   "free.theGiver": "Quien lo regala",
   "free.picked": "Elegido. Ya le avisamos.",
   "free.whoAskedFailed": "No pudimos cargar quién lo pidió.",

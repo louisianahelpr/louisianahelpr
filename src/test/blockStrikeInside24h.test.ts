@@ -6,9 +6,9 @@
  *    helper_cancel_booking: fee 0, and the Helpr's strike (apply_job_denial_consequence) inside 24 hours only.
  * Behaviour, red then green with planted defects: src/test/pglite/blockStrikeInside24h.pglite.mjs.
  *
- * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql | AND v_committed AND public.is_late_cancellation(v_committed, v_hours) THEN | AND v_committed THEN
- * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |       WHEN v_helpr_blocks THEN 0\n |
- * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |     v_helpr_blocks := v_job.helper_id = v_user; |     v_helpr_blocks := false;
+ * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql | AND v_committed AND public.is_late_cancellation(v_committed, v_hours) THEN | AND v_committed THEN
+ * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |       WHEN v_helpr_blocks THEN 0\n |
+ * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |     v_helpr_blocks := v_job.helper_id = v_user; |     v_helpr_blocks := false;
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
@@ -21,8 +21,9 @@ const body = blankSqlComments(def?.stmt ?? "");
 
 describe("a block strikes and charges like a cancel (Q2675, Q2692)", () => {
   it("reads the newest definition", () => {
-    // JOB-406 (20261206163412) restated it with one waiver insert for a Helpr's block; the rules below are unchanged.
-    expect(def?.file).toBe("20261206163412_helpr_block_waives_cancel_fee.sql");
+    // JOB-406 (20261206163412) restated it with one waiver insert for a Helpr's block; JOB-413 (20261209162206, Q4-70)
+    // added poster_cancel_job's ID / frozen waivers and the crew strike's 24-hour gate. The rules below still hold.
+    expect(def?.file).toBe("20261209162206_q4_70_block_honours_cancel_waivers.sql");
     expect(body.length).toBeGreaterThan(5000);
   });
 

@@ -229,6 +229,9 @@ export const enDeclOffers = {
   "dof.st.voidedYou.paused": "You paused it",
   "dof.st.voidedYou.taken_down": "You took it down",
   "dof.bq.chipGone": "No longer for sale",
+  // DEC-088: the offer closed because its own buyer took the item (Buy now, a bundle or a trade).
+  "dof.st.voided.own_hold": "You're getting this one",
+  "dof.st.voidedSeller.own_hold": "They're buying it",
 } as const;
 
 addEnglish(enDeclOffers);

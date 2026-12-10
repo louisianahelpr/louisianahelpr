@@ -15,10 +15,10 @@
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |   const low = stars > 0 && stars <= 2; |   const low = false;
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n }); |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });
  * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |     \|\| ' Leave the buyer a review.'\n |     \|\| ''\n
- * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |     v_review_asks := public.declutter_review_reminders(); |     v_review_asks := 0;
+ * @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |     v_review_asks := public.declutter_review_reminders(); |     v_review_asks := 0;
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block_off
- * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |         IF public.declutter_end_line_across_block(r.id) THEN |         IF false THEN
- * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql |       ELSIF v_line.swap_id IS NULL AND EXISTS (SELECT 1 FROM public.user_blocks b |       ELSIF EXISTS (SELECT 1 FROM public.user_blocks b
+ * @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |         IF public.declutter_end_line_across_block(r.id) THEN |         IF false THEN
+ * @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |       ELSIF v_line.swap_id IS NULL AND EXISTS (SELECT 1 FROM public.user_blocks b |       ELSIF EXISTS (SELECT 1 FROM public.user_blocks b
  * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CASE WHEN r.side = 'buyer' THEN 'the seller' ELSE 'the buyer' END); | 'A neighbor');
  * @mutate supabase/functions/_shared/noticeEs.ts | .replace(/\ba el (comprador\|vendedor)\b/g, "al $1") | .replace(/\ba el (comprador\|vendedor)\b/g, "a el $1")
  * @mutate src/components/BlockUserDialog.tsx |                 <BlockBuyerWaitingSales rows={waitingSales} /> | {null}

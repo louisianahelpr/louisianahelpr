@@ -152,4 +152,7 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.nudge.gone": "Ese anuncio ya no está a la venta.",
   // DEC-354: the same link for a listing Away mode paused (it comes back, so not "anymore").
   "dt5.nudge.paused": "Ese anuncio está en pausa ahora.",
+  "dt5.sale.startedAll": "Su oferta empezó. {n} anuncios tienen {pct}% de descuento.",
+  "dt5.sale.startedSome": "Su oferta empezó. {n} de {m} anuncios tienen {pct}% de descuento. Los demás ya están en su precio más bajo.",
+  "dt5.sale.startedNone": "Su oferta empezó, pero ningún precio bajó. Sus anuncios ya están en su precio más bajo. Puede bajarlo en Administrar anuncio.",
 };

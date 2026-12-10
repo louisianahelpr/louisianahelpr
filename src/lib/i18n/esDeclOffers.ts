@@ -215,4 +215,6 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.st.voidedYou.paused": "Usted lo pausó",
   "dof.st.voidedYou.taken_down": "Usted lo quitó",
   "dof.bq.chipGone": "Ya no está a la venta",
+  "dof.st.voided.own_hold": "Usted se lo lleva",
+  "dof.st.voidedSeller.own_hold": "Esa persona lo está comprando",
 };

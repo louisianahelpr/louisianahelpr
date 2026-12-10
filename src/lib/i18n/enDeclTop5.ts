@@ -161,6 +161,10 @@ export const enDeclTop5 = {
   "dt5.nudge.gone": "That listing isn't for sale anymore.",
   // DEC-354: the same link for a listing Away mode paused (it comes back, so not "anymore").
   "dt5.nudge.paused": "That listing is paused right now.",
+  // FTU-1193: the sale's toast says how many listings went down, and why the rest didn't.
+  "dt5.sale.startedAll": "Your sale is on. {n} listings are {pct}% off.",
+  "dt5.sale.startedSome": "Your sale is on. {n} of {m} listings are {pct}% off. The rest are already at their lowest price.",
+  "dt5.sale.startedNone": "Your sale is on, but no prices went down. Your listings are already at their lowest price. You can lower that in Manage listing.",
 } as const;
 
 addEnglish(enDeclTop5);

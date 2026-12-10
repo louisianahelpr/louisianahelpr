@@ -8,7 +8,7 @@
  * Owner 2026-11-17 (signed-in tweaks, item 3): no round check-mark disc (it read as a stray button); Jobs' line is its own.
  * @mutate src/components/sections/BrowseEndCard.tsx |     <div data-testid="browse-end-card" className="flex flex-col items-center gap-1 px-4 pt-4 pb-6 text-center"> |     <div data-testid="browse-end-card" className="flex flex-col items-center gap-1 px-4 pt-4 pb-6 text-center"><svg className="lucide-circle-check" />
  * @mutate src/components/dashboard/JobsEndCard.tsx |       title={says.title} |
- * @mutate src/components/shops/ShopsHomeView.tsx | && <BrowseEndCard />} | && null}
+ * @mutate src/components/shops/ShopsHomeView.tsx | && <ShopsBrowseEnd hasShop={!noShop} />} | && null}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |           onWiden={from && maxMiles !== null ? | onWiden={from ?
  */
 import { describe, it, expect, afterEach } from "vitest";
@@ -59,7 +59,7 @@ describe("each Browse list renders it", () => {
   const FILES: [string, RegExp][] = [
     ["src/components/dashboard/JobsEndCard.tsx", /<BrowseEndCard[\s\S]*?onAlerts=/],
     ["src/components/declutter/DeclutterBrowseView.tsx", /<BrowseEndCard[\s\S]*?onWiden=\{from && maxMiles !== null \?/],
-    ["src/components/shops/ShopsHomeView.tsx", /<BrowseEndCard \/>/],
+    ["src/components/shops/ShopsHomeView.tsx", /<ShopsBrowseEnd hasShop=\{!noShop\} \/>/], // V-441 (Q4-94): renders BrowseEndCard with the Shops words
     ["src/components/rentals/listings/RentBrowse.tsx", /<BrowseEndCard \/>/],
   ];
   // Vacuity floor (#2894): the four Browse lists (Jobs, Declutter, Shops, Homes), never an empty list.

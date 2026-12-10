@@ -14,11 +14,37 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Store } from "lucide-react";
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
+import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { Button } from "@/components/ui/button";
 import { safeStorage } from "@/lib/safeStorage";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+
+/**
+ * V-441: the end of the Shops list. "That's everything for now." under one or two cards read as a dead feature; it says
+ * Shops are new and offers somewhere to go: open a free shop (only without one) or Declutter's secondhand listings.
+ */
+export function ShopsBrowseEnd({ hasShop }: { hasShop: boolean }) {
+  const { t } = useLanguage();
+  return (
+    <BrowseEndCard
+      title={t("shb.end.title")}
+      footnote={
+        <span className="flex flex-wrap items-center justify-center gap-2" data-shops-browse-end="">
+          {!hasShop && (
+            <Button asChild size="sm" className="rounded-full">
+              <Link to="/shops/mine">{t("shb.end.open")}</Link>
+            </Button>
+          )}
+          <Button asChild size="sm" variant="outline" className="rounded-full">
+            <Link to="/declutter">{t("shb.end.declutter")}</Link>
+          </Button>
+        </span>
+      }
+    />
+  );
+}
 
 /** The search words and category group Browse opens with, from `?q=` and `?group=`. */
 export function browseParamsFrom(params: URLSearchParams): { q: string; group: string | null } {

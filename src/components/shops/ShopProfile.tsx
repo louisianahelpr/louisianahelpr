@@ -24,6 +24,8 @@ import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
 import type { ShopLinks } from "@/lib/shops/links";
 import { ShopSocialRow } from "./ShopSocialRow";
+import { ShopInitials, shopInitials } from "./ShopInitials";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 
 /** A member's read carries storage paths; the public read carries ids only (publicPhotoUrl). */
 type Photo = { id: string; kind: ShopPhotoKind; storage_path?: string };
@@ -105,14 +107,18 @@ export function ShopHero(props: {
   const logo = props.photos.find((p) => p.kind === "logo");
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="relative h-40 w-full bg-gradient-to-br from-primary/25 via-muted to-accent/25">
-        {cover ? <img src={shopSrc(cover, 1200)} alt="" className="h-full w-full object-cover" /> : null}
+      {/* V-440: with no cover, the shop's category tint and a store mark (the plain gradient read as a photo that failed). */}
+      <div className="relative h-40 w-full bg-muted">
+        {cover ? <img src={shopSrc(cover, 1200)} alt="" className="h-full w-full object-cover" /> : <PhotoPlaceholder icon={Store} seed={props.categoryLabel} className="h-full w-full" />}
         {props.coverAction ? <div className="absolute right-3 top-3">{props.coverAction}</div> : null}
       </div>
       <div className="relative px-4 pb-4">
         <div className="-mt-10 mb-2 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-card bg-muted shadow-md">
           {logo ? (
             <img src={shopSrc(logo, 160)} alt={t("shb.profile.logoAlt", { name: props.name })} className="h-full w-full object-cover" />
+          ) : shopInitials(props.name) ? (
+            // V-440: the shop's own initials on a tint, not a grey box with a store icon.
+            <ShopInitials name={props.name} className="text-2xl" />
           ) : (
             <Store className="h-8 w-8 text-muted-foreground" aria-hidden />
           )}

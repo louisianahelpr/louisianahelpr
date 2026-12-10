@@ -35,6 +35,11 @@ export function placeholderTone(seed: string | null | undefined): number {
   return h % TONES.length;
 }
 
+/** V-440: the tint classes for a seed, for a photo-less mark that is not a category icon (a shop's initials). */
+export function placeholderToneClass(seed: string | null | undefined): string {
+  return TONES[placeholderTone(seed)];
+}
+
 export function PhotoPlaceholder({
   icon: Icon,
   seed,

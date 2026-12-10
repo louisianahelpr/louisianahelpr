@@ -110,6 +110,8 @@ export function offerChipWords(o: Pick<MyOffer, "status" | "my_side" | "close_re
   const why = o.status === "voided" ? o.close_reason : null;
   if (!why) return offerStatusWords(o.status);
   if (o.my_side === "seller" && (why === "paused" || why === "taken_down")) return tr(`dof.st.voidedYou.${why}` as MsgKey);
+  // DEC-088: closed because this offer's own buyer took the item (Buy now, a bundle or a trade).
+  if (o.my_side === "seller" && why === "own_hold") return tr("dof.st.voidedSeller.own_hold");
   return tr(`dof.st.voided.${why}` as MsgKey);
 }
 

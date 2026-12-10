@@ -99,7 +99,7 @@ export function useSellFlowState(urlItemId: string | null) {
   const answerBlank = useMemo<FormState>(() => (answer?.what.trim() ? { ...EMPTY, title: answer.what.trim() } : EMPTY), [answer?.what]);
   const [form, setForm] = useState<FormState>(() => (!urlItemId && startsFree(params) ? { ...EMPTY, free: true } : answerBlank));
   // DEC-413: once a listing made from a Wanted post is live, the offer waits for the seller to see its price and say Send.
-  const [answerOffer, setAnswerOffer] = useState<{ itemId: string; status: "live"; limitCents: number; floorCents: number | null } | null>(null);
+  const [answerOffer, setAnswerOffer] = useState<{ itemId: string; status: "live"; limitCents: number; floorCents: number | null; flagged: boolean } | null>(null);
   const [answerSending, setAnswerSending] = useState(false);
   const place = useExactAddressPoint();
   const coords = place.point;
@@ -638,6 +638,9 @@ export function useSellFlowState(urlItemId: string | null) {
       // A photo didn't go up: nothing goes live until the seller says what to do (data-photo-trouble in SellOneScreen).
       if (failedPhotos.current > 0) return;
       setPostStep({ key: "sf.ps.puttingUp" });
+      // DEC-308: Claude's draft said it may not be allowed. It still goes up (LEAD-POST-SLOW) and the photo check takes
+      // it down in seconds, so the What next sheet never offers to share it.
+      const flaggedAtPost = ai.state.status === "done" && ai.state.draft.flagged === true;
       offersAfter.current = false;
       // LEAD-POST-SLOW (owner 2026-10-31: "nothing slow for users, under 2 s"; 20261031152545): the listing goes up at
       // once and the automatic photo check runs right after it. A flag takes it down and tells the seller why; a
@@ -681,7 +684,7 @@ export function useSellFlowState(urlItemId: string | null) {
         if (out.kind === "ask") {
           // The lowest price the listing was saved with, when its price drops (with drops off it is the price itself).
           const choice = priceChoiceToSave(form);
-          setAnswerOffer({ itemId: id, status: "live", limitCents: out.cents, floorCents: choice && choice.dropPct > 0 ? choice.floorCents : null });
+          setAnswerOffer({ itemId: id, status: "live", limitCents: out.cents, floorCents: choice && choice.dropPct > 0 ? choice.floorCents : null, flagged: flaggedAtPost });
           return;
         }
         toast(out.kind === "checking"
@@ -689,6 +692,10 @@ export function useSellFlowState(urlItemId: string | null) {
           : tr("sf.t.freeNoWanted"));
       }
       // Board 80: the Selling tab opens the "What next" sheet (ListedWhatNext) instead of a toast.
+      if (flaggedAtPost) {
+        navigate("/declutter?tab=selling", { state: { justListed: { itemId: id, status, flagged: true } } });
+        return;
+      }
       navigate("/declutter?tab=selling", { state: { justListed: { itemId: id, status } } });
     } catch (err) {
       toast.error(declutterErrorMessage(err));
@@ -717,7 +724,7 @@ export function useSellFlowState(urlItemId: string | null) {
   /** DEC-413: "Don't send": the listing stays up and nothing goes to the poster. */
   function skipAnswer(): void {
     if (!answerOffer) return;
-    const justListed = { itemId: answerOffer.itemId, status: answerOffer.status };
+    const justListed = { itemId: answerOffer.itemId, status: answerOffer.status, ...(answerOffer.flagged ? { flagged: true } : {}) };
     setAnswerOffer(null);
     // Board 80: the Selling tab's "What next" sheet, as after any Post.
     const sellingTab = "/declutter?tab=selling";

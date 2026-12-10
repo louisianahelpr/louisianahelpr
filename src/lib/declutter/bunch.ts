@@ -683,7 +683,8 @@ export function listingProgressLine(done: number, total: number, names: readonly
 export type BunchOutcome =
   /** `offersFailed`: listed, but taking offers although the seller turned them off (they can, from Manage listing). */
   /** `keepUpFailed`: it is listed, but "Keep it up" could not be turned on (the seller can, from Manage listing). `id`: its listing. */
-  | { key: string; title: string; status: "live" | "pending_review"; keepUpFailed?: boolean; offersFailed?: boolean; tradesFailed?: boolean; id?: string }
+  /** `flagged` (DEC-308): Claude said it may not be allowed; the photo check takes it down, so it is not offered for sharing. */
+  | { key: string; title: string; status: "live" | "pending_review"; keepUpFailed?: boolean; offersFailed?: boolean; tradesFailed?: boolean; flagged?: boolean; id?: string }
   /**
    * `draftId` set: the draft was made but a later step failed. `stays`: it failed getting ready (an upload, the phone
    * locking), so it stays on the list with its photos to try again; otherwise it is finished under Selling.
@@ -1134,7 +1135,7 @@ export async function listBunch(
           offersFailed = true;
         }
       }
-      out.set(p.key, { key: p.key, title: p.title, status: r.status, id: p.id, ...(p.keepUpFailed ? { keepUpFailed: true } : {}), ...(offersFailed ? { offersFailed: true } : {}), ...(p.tradesFailed ? { tradesFailed: true } : {}) });
+      out.set(p.key, { key: p.key, title: p.title, status: r.status, id: p.id, ...(p.keepUpFailed ? { keepUpFailed: true } : {}), ...(offersFailed ? { offersFailed: true } : {}), ...(p.tradesFailed ? { tradesFailed: true } : {}), ...(items[p.at]?.flagged ? { flagged: true } : {}) });
     }
   }
   onProgress(total, total);

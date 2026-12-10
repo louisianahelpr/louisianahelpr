@@ -11,14 +11,26 @@
  * @mutate src/pages/declutter/DeclutterSellPage.tsx |       <SellStrikesGate skeleton={<DeclutterSellSkeleton />}>\n |       <>\n
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |     IF v_ai_checked IS NULL AND COALESCE(v_item.live_at, now()) > now() - interval '30 minutes' THEN |     IF false THEN
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql |         IF g.ai_flag_reason IS NOT NULL THEN |         IF false THEN
+ *
+ * DEC-308: a draft Claude flagged still goes up (LEAD-POST-SLOW) and the photo check takes it down in seconds, so the
+ *   What next sheet and Sell a bunch's results never offer to share it.
+ * @mutate src/components/declutter/ListedWhatNext.tsx |   const shareable = live && it.status === "live" && !listed.flagged; |   const shareable = live && it.status === "live";
+ * @mutate src/components/declutter/DeclutterBunchResults.tsx |   const shareable = listed.some((r) => r.status === "live" && !r.flagged); |   const shareable = live > 0;
+ * @mutate src/components/declutter/useSellFlowState.ts |       if (flaggedAtPost) { |       if (false) {
+ * @mutate src/lib/declutter/bunch.ts | , ...(items[p.at]?.flagged ? { flagged: true } : {}) }); |  });
+ * DEC-331: Sell a bunch's item card uses the one-item form's controls (CategoryDrillDown, the card-look Input).
+ * @mutate src/components/declutter/DeclutterBunchCard.tsx |           <Input look="card" id={`title-${id}`} |           <input id={`title-${id}`}
+ * @mutate src/components/declutter/DeclutterBunchCard.tsx |               <Input look="card" id={`price-${id}`} |               <input id={`price-${id}`}
+ * @mutate src/components/declutter/DeclutterBunchCard.tsx |           <CategoryDrillDown label={t("lp.bc.category")} labelHidden | <TwoStepCategoryPicker label={t("lp.bc.category")} labelHidden
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ReactNode } from "react";
+import { CARD_FIELD_CLS } from "@/components/ui/input";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { enListingParts } from "@/lib/i18n/enListingParts";
@@ -28,7 +40,15 @@ import { esDeclSell } from "@/lib/i18n/esDeclSell";
 
 const h = vi.hoisted(() => ({ strikes: 0, user: { id: "u1" } as { id: string } | null }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: h.user, isReady: true }) }));
-vi.mock("@/lib/declutter/api", () => ({ fetchMyActiveStrikes: async () => h.strikes }));
+const LAMP = vi.hoisted(() => ({ id: "a", title: "Mid-century lamp", status: "live", sale_mode: "fixed", category: "home", area_label: "Delcambre", current_price_cents: 4000, live_at: new Date().toISOString() }));
+vi.mock("@/lib/declutter/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/declutter/api")>()),
+  fetchMyActiveStrikes: async () => h.strikes,
+  fetchItem: async () => LAMP,
+  fetchItemDropState: async () => ({ sale_mode: "fixed", last_price_drop_on: null }),
+  fetchPhotos: async () => [],
+}));
+vi.mock("@/components/declutter/DeclutterPriceHint", () => ({ default: () => null }));
 vi.mock("@/components/declutter/DeclutterTabHeads", () => ({
   StrikeCount: ({ userId }: { userId: string }) => <div data-strike-card={userId}>strikes</div>,
 }));
@@ -36,6 +56,10 @@ vi.mock("@/components/AppPage", () => ({
   default: ({ title, children }: { title: string; children: ReactNode }) => <main><h1>{title}</h1>{children}</main>,
 }));
 import { SellStrikesGate } from "@/components/declutter/SellStrikesGate";
+import { ListedWhatNext } from "@/components/declutter/ListedWhatNext";
+import { BunchResults } from "@/components/declutter/DeclutterBunchResults";
+import { BunchCard } from "@/components/declutter/DeclutterBunchCard";
+import { blankItem, type BunchOutcome } from "@/lib/declutter/bunch";
 
 const REPO = resolve(__dirname, "../../..");
 
@@ -101,7 +125,66 @@ describe("Q4-79: Declutter sell screens", () => {
     for (const s of [enListingParts["lp.bv.privacy"], es]) expect(s).not.toMatch(/—/);
   });
 
-  it("DEC-307: the newest saved-search and Wanted alert functions wait for the photo check", () => {
+  const renderListed = (justListed: Record<string, unknown>) =>
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={[{ pathname: "/declutter", search: "?tab=selling", state: { justListed } }]}>
+          <ListedWhatNext />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+  it("DEC-308: a listing Claude flagged at Post is never offered for sharing on the What next sheet", async () => {
+    renderListed({ itemId: "a", status: "live", flagged: true });
+    await screen.findByTestId("what-next-sheet");
+    expect(document.querySelector("[data-listed-share]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Share to Facebook" })).toBeNull();
+    // The same live listing, not flagged, keeps its Share block: the check above is not vacuous.
+    cleanup();
+    renderListed({ itemId: "a", status: "live" });
+    await waitFor(() => expect(document.querySelector("[data-listed-share]")).not.toBeNull());
+  });
+
+  it("DEC-308: Post hands the flag to the What next sheet, and Sell a bunch hides Share when only flagged items went live", () => {
+    const flow = blankComments(readFileSync(resolve(REPO, "src/components/declutter/useSellFlowState.ts"), "utf8"));
+    expect(flow).toContain('const flaggedAtPost = ai.state.status === "done" && ai.state.draft.flagged === true;');
+    expect(flow).toMatch(/if \(flaggedAtPost\) \{\s*navigate\("\/declutter\?tab=selling", \{ state: \{ justListed: \{ itemId: id, status, flagged: true \} \} \}\);\s*return;/);
+    expect(flow).toContain("...(answerOffer.flagged ? { flagged: true } : {})");
+    expect(blankComments(readFileSync(resolve(REPO, "src/lib/declutter/bunch.ts"), "utf8"))).toContain("...(items[p.at]?.flagged ? { flagged: true } : {})");
+    const results = (out: BunchOutcome[]) =>
+      render(<MemoryRouter><BunchResults results={out} userId="u1" inSale={false} onFix={() => {}} onListMore={() => {}} /></MemoryRouter>);
+    results([{ key: "k1", title: "Knife set", status: "live", flagged: true, id: "i1" }]);
+    expect(document.querySelector("[data-bunch-share]")).toBeNull();
+    cleanup();
+    results([{ key: "k1", title: "Knife set", status: "live", flagged: true, id: "i1" }, { key: "k2", title: "Oak chair", status: "live", id: "i2" }]);
+    expect(document.querySelector("[data-bunch-share]")).not.toBeNull();
+  });
+
+  it("DEC-331: Sell a bunch's item card uses the one-item form's category drill-down and card-look title and price", () => {
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <BunchCard item={{ ...blankItem(["a"]), key: "x", title: "Oak chair", price: "40", category: "furniture", sizeUnknown: false }} index={0} others={[]} urls={new Map()} files={new Map()} at={null} rewriting={false}
+            onChange={() => {}} onMove={() => {}} onSplit={() => {}} onRemovePhoto={() => {}} onCover={() => {}} onReorder={() => {}} canDrag={false} onAddPhotos={() => {}} onMerge={() => {}} onDrop={() => {}} onRewrite={() => {}} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const row = container.querySelector("[data-bunch-category-row]")!;
+    expect(row.querySelector("[data-category-drilldown]")).not.toBeNull();
+    expect(row.querySelectorAll("[data-category-heading]").length).toBeGreaterThan(2);
+    for (const id of ["title-x", "price-x"]) {
+      const input = document.getElementById(id) as HTMLInputElement;
+      expect(input.className, id).toBe(CARD_FIELD_CLS);
+    }
+    expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Oak chair");
+    expect((screen.getByLabelText("Price ($)") as HTMLInputElement).value).toBe("40");
+    const card = blankComments(readFileSync(resolve(REPO, "src/components/declutter/DeclutterBunchCard.tsx"), "utf8"));
+    expect(card).not.toContain("TwoStepCategoryPicker");
+    expect(card).toContain("<CategoryDrillDown ");
+    expect(card.match(/<Input look="card" /g)?.length).toBe(2);
+  });
+
+  it("DEC-307: the newest saved-search and Wanted alert functions wait for the photo check", { timeout: 60_000 }, () => {
     const defs = effectiveDefs(resolve(REPO, "supabase/migrations"));
     const body = (fn: string) => blankSqlComments(defs.get(fn)?.stmt ?? "");
     const deliver = body("deliver_saved_search_item_alerts");

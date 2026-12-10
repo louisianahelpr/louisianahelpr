@@ -894,7 +894,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       declutter_visible_reviews: "20261208040000_declutter_reviews_badges_close_and_notify.sql 623fadc6a3ff6000",
       declutter_seller_sold_count: "20261208040000_declutter_reviews_badges_close_and_notify.sql 348238a6475985b3",
       declutter_seller_on_time_handovers: "20261208040000_declutter_reviews_badges_close_and_notify.sql f845c0ab236fd435",
-      get_public_profile_stats: "20261208040000_declutter_reviews_badges_close_and_notify.sql e27789b6b12346f3",
+      // DEC-207 (20261210130000): the star rating also counts the buyer's public review of the delivery Helpr. Reviewed:
+      // a read of helpr_task_reviews and helpr_tasks only; it records no refund and reads no amount, fee or policy.
+      get_public_profile_stats: "20261210130000_helpr_task_reviews.sql 6193b972c148e0dc",
       public_profile_by_handle: "20261208040000_declutter_reviews_badges_close_and_notify.sql 8f7c6316dfb07cc0",
       // B100 (20261030134109): take back a problem report. Records no refund: it only marks the problem and the buyer's own
       // to_admin refund request 'withdrawn'; no amount, fee or payout is read or written.

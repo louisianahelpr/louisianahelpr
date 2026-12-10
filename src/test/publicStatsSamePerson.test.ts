@@ -1,5 +1,6 @@
-// @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |       AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)\n    UNION ALL |       AND true\n    UNION ALL
-// @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |       AND NOT public.profile_review_same_person(dr.reviewer_id, dr.reviewee_id) |       AND true
+// @mutate supabase/migrations/20261210130000_helpr_task_reviews.sql |       AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)\n    UNION ALL |       AND true\n    UNION ALL
+// @mutate supabase/migrations/20261210130000_helpr_task_reviews.sql |       AND NOT public.profile_review_same_person(dr.reviewer_id, dr.reviewee_id) |       AND true
+// @mutate supabase/migrations/20261210130000_helpr_task_reviews.sql |       AND NOT public.profile_review_same_person(hr.reviewer_id, hr.reviewee_id) |       AND true
 /*
  * Owner 11-05 (L4, pop-up after the share-profile audit): HIDE reviews between a person's own accounts. /u/<handle>
  * (public_profile_by_handle, 20261105165059) left them out of its list, total and stars, but get_public_profile_stats
@@ -28,6 +29,8 @@ describe("get_public_profile_stats leaves out reviews between one person's own a
     const want: Record<string, RegExp> = {
       "public.reviews r": /AND NOT public\.profile_review_same_person\(r\.reviewer_id, r\.reviewee_id\)/,
       "public.declutter_reviews dr": /AND NOT public\.profile_review_same_person\(dr\.reviewer_id, dr\.reviewee_id\)/,
+      // DEC-207 (20261210130000): the buyer's review of the delivery Helpr.
+      "public.helpr_task_reviews hr": /AND NOT public\.profile_review_same_person\(hr\.reviewer_id, hr\.reviewee_id\)/,
     };
     for (const half of halves) {
       const table = Object.keys(want).find((t) => half.includes(t));

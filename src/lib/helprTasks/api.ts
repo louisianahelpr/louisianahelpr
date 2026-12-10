@@ -426,6 +426,16 @@ export async function confirmReceived(taskId: string): Promise<void> {
   data(await supabase.rpc("helpr_task_customer_confirm", { p_task_id: taskId }), (e) => rpcErrorMessage("helpr_task_customer_confirm", e));
 }
 
+/** DEC-207: may the buyer rate this delivery's Helpr now (confirmed under 14 days ago, not rated yet). */
+export async function fetchHelprReviewOpen(taskId: string): Promise<boolean> {
+  return data<boolean | null>(await supabase.rpc("helpr_task_review_open", { p_task_id: taskId }), (e) => rpcErrorMessage("helpr_task_review_open", e)) === true;
+}
+
+/** DEC-207: the buyer's 1 to 5 stars (and optional words) about the delivery Helpr, after "I got it". */
+export async function leaveHelprReview(taskId: string, stars: number, comment: string | null): Promise<void> {
+  data(await supabase.rpc("helpr_task_leave_review", { p_task_id: taskId, p_stars: stars, p_comment: comment }), (e) => rpcErrorMessage("helpr_task_leave_review", e));
+}
+
 function nonce(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now());
 }

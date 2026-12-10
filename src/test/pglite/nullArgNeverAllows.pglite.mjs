@@ -260,6 +260,8 @@ CREATE TABLE public.helpr_tasks (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), 
   started_at timestamptz);
 -- Free ask's confirmed time (20261101174857): declutter_seller_slot_open reads the seller's places first.
 CREATE TABLE public.declutter_porch_places (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), seller_id uuid, weekdays smallint[], windows jsonb);
+-- DEC-207 (20261210130000): helpr_task_review_open reads whether the delivery already has its review.
+CREATE TABLE public.helpr_task_reviews (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_id uuid UNIQUE);
 -- A3-8 / A2-18: declutter_delivery_tip_open reads whether a Helpr with no payout account still has pay waiting.
 CREATE TABLE public.helpr_task_payouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_id uuid UNIQUE, helpr_id uuid, status text);
 -- Q1929: helpr_task_source_held (a deny helper the raise check calls) reads open problem reports.
@@ -418,6 +420,8 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   "instant_book_helper_free_on",
   // Free ask's confirmed time (20261101174857), after declutter_slot_in_windows which it calls; live position (20261101184555).
   "declutter_seller_slot_open", "helpr_task_position_viewer",
+  // DEC-207 (20261210130000): may the buyer review the delivery Helpr; after are_users_blocked (a HELPER), which it calls.
+  "helpr_task_review_open",
   // Shops H9 (20261105230819): may this shop review be shown (loaded after the stubs: see AFTER_STUBS).
   "shop_review_public",
   // Terms check (20261108154435): has this member accepted the current Terms; after its two helpers (HELPERS).

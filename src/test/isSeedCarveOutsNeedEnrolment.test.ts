@@ -274,6 +274,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   helper_award_block_reason: "money-gate",
   helpr_task_create: "tags",
   helpr_task_rows_seed: "tags",
+  helpr_task_reviews_seed: "tags", // DEC-207 (20261210130000): a review on a seed delivery task is seed at birth
   // Delivery tasks pay only between parties of one Stripe mode.
   helpr_task_same_stripe_mode: "money-gate",
   helpr_vehicles_seed: "tags",

@@ -36,6 +36,7 @@ import type { ReactNode } from "react";
 import { readFileSync } from "node:fs";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
+import { readdirSync } from "../helpers/trackedFiles";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const state = vi.hoisted(() => ({
@@ -149,7 +150,10 @@ describe("Q4-34 SQL (newest definitions)", () => {
     expect(b).toContain("It shows once you review them too, or 14 days after the handover.");
     expect(b).toContain("format('/declutter?tab=%s&order=%s&review=1'");
     expect(b).toContain("public.declutter_names_hidden(NEW.reviewer_id, NEW.reviewee_id)");
-    const trig = blankSqlComments(readFileSync("supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql", "utf8")).replace(/\s+/g, " ");
+    // The newest migration that creates the trigger (not one file by name: the file's other functions move on, DEC-207).
+    const trig = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort()
+      .map((f) => blankSqlComments(readFileSync(`supabase/migrations/${f}`, "utf8")).replace(/\s+/g, " "))
+      .filter((sql) => sql.includes("CREATE TRIGGER trg_declutter_reviews_notify_reviewee ")).at(-1) ?? "";
     expect(trig).toContain("CREATE TRIGGER trg_declutter_reviews_notify_reviewee AFTER INSERT ON public.declutter_reviews FOR EACH ROW EXECUTE FUNCTION public.declutter_review_notify_reviewee();");
   });
 

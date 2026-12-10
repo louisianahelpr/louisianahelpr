@@ -129,6 +129,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('declutter_pair_needs_talk',     'allow',    'TRUE = this buyer and seller have an agreed sale whose shared ways leave out every way that always works, so a handover chat may open and the missed-checkout strike waits (Q2462, 20261028235249); a NULL side matches no cart line and COALESCE makes it FALSE'),
   ('declutter_in_agreed_sale',      'allow',    'TRUE = this member is a side of an agreed sale (in a cart or paid) on this item: may read its pickup details (20261015042253)'),
   ('declutter_seller_slot_open',    'allow',    'TRUE = this pickup time fits one of the seller''s places'' windows (or, with no places, their pickup windows): the free ask''s time can be confirmed (20261101174857)'),
+  ('helpr_task_review_open',        'allow',    'DEC-207 (20261210130000): TRUE = the caller, the buyer of this confirmed delivery, may review its Helpr now (under 14 days, not blocked, not reviewed yet); helpr_task_leave_review checks again'),
   ('helpr_task_position_viewer',    'allow',    'TRUE = the caller may see the Helpr''s live position on this started delivery (the seller before pickup, the buyer on the road; 20261101184555)'),
   ('unread_reminder_quiet',         'classify', 'TRUE = this moment is in the 9 PM to 8 AM quiet hours for unread-message reminders; no access decision (20261101183017)'),
   ('needs_you_reminder_quiet',      'classify', 'TRUE = this moment is in the quiet hours (8:50 PM to 8 AM) for offer and refund deadline reminders; no access decision (20261102002011)'),
@@ -409,6 +410,8 @@ INSERT INTO q140_case (fn, sub, args, null_at) VALUES
   ('declutter_payout_unsent',       NULL, ARRAY['''00000000-0000-4000-8140-000000000502''::uuid'], ARRAY[1]),
   -- T (the 'tip' step): B's handed-over delivery from A, its task confirmed, Helpr D with a payout account.
   ('declutter_delivery_tip_open',   NULL, ARRAY['''00000000-0000-4000-8140-000000000503''::uuid'], ARRAY[1]),
+  -- Task 601 (the 'tip' step): confirmed just now, B its customer, D its Helpr, no review, so TRUE for B (DEC-207).
+  ('helpr_task_review_open',        '00000000-0000-4000-8140-00000000000b', ARRAY['''00000000-0000-4000-8140-000000000601''::uuid'], ARRAY[1]),
   ('declutter_problem_window_open', NULL, ARRAY['''00000000-0000-4000-8140-000000000502''::uuid'], ARRAY[1]),
   ('declutter_sale_final',          NULL, ARRAY['''00000000-0000-4000-8140-000000000501''::uuid'], ARRAY[1]),
   -- Instant book: B marked a week from today as a free day (the 'availability' step).

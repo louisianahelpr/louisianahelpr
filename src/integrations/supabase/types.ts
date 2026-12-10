@@ -6576,6 +6576,43 @@ export type Database = {
         Relationships: [
         ]
       }
+      helpr_task_reviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          is_seed: boolean
+          removed_at: string | null
+          reviewee_id: string | null
+          reviewer_id: string | null
+          stars: number
+          task_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          is_seed?: boolean
+          removed_at?: string | null
+          reviewee_id?: string | null
+          reviewer_id?: string | null
+          stars: number
+          task_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          is_seed?: boolean
+          removed_at?: string | null
+          reviewee_id?: string | null
+          reviewer_id?: string | null
+          stars?: number
+          task_id?: string
+        }
+        Relationships: [
+        ]
+      }
       helpr_task_tips: {
         Row: {
           attempt_id: string
@@ -19067,6 +19104,14 @@ export type Database = {
       helpr_task_position_viewer: {
         Args: { p_task_id: string }
         Returns: boolean
+      }
+      helpr_task_review_open: {
+        Args: { p_task_id: string }
+        Returns: boolean
+      }
+      helpr_task_leave_review: {
+        Args: { p_comment: string | null; p_stars: number; p_task_id: string }
+        Returns: string
       }
       needs_you_reminder_quiet: { Args: { p_at: string }; Returns: boolean }
       restore_gift_card_for_declutter_order: {

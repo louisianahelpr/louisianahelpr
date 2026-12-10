@@ -1,9 +1,10 @@
 // A3-96 (audit 11-01): Review showed a "Payment breakdown" with a "Your charges" header over nothing but the Total
 // (most posters: no fee lines), then asked the same confirmation twice: a required "I've checked the details above"
 // checkbox AND a button reading "Confirm details to continue". Now the header shows only over lines to break down,
-// and the button keeps its own words ("Continue to payment"), greyed until the one checkbox is ticked.
+// and the button keeps its own words ("Continue to payment"). Q4-68 (FTU-0280): it stays tappable; a tap with the box
+// unticked says so under the box.
 //
-// @mutate src/components/postjob/CheckoutStep.tsx |           {budgetRowShown && <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">Your charges</p>} |           <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">Your charges</p>
+// @mutate src/components/postjob/CheckoutStep.tsx |           {budgetRowShown && <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">{tr("postJob.co.yourCharges")}</p>} |           <p className="text-ds-12 font-semibold text-muted-foreground uppercase tracking-wide">Your charges</p>
 // @mutate src/components/postjob/CheckoutStep.tsx |                   // A3-96: the checkbox above is the one ask; | : !confirmed ? "Confirm details to continue" // A3-96: the checkbox above is the one ask;
 //
 // F304 (audit 11-10, owner 2026-11-11 morning pop-up): a plain job's card was "Payment breakdown", an empty divider
@@ -65,11 +66,12 @@ describe("A3-96: Review breaks down only what has parts, and asks once", () => {
     expect(screen.getByText("Job budget")).toBeTruthy();
   });
 
-  it("unticked: the button keeps its own words, greyed; it never repeats the checkbox", () => {
+  it("unticked: the button keeps its own words and stays tappable (FTU-0280, Q4-68); it never repeats the checkbox", () => {
     render(<CheckoutStepView form={makeForm()} />);
     expect(screen.getByLabelText(/I've checked the details above/)).toBeTruthy();
     const btn = screen.getByRole("button", { name: /Continue to secure checkout/ });
-    expect(btn).toBeDisabled();
+    // FTU-0280 / FTU-1708 (Q4-68): a greyed button took no tap and said nothing; a tap now says what's missing.
+    expect(btn).not.toBeDisabled();
     expect(screen.queryByText(/Confirm details to continue/)).toBeNull();
   });
 });

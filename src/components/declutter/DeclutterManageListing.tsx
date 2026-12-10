@@ -253,7 +253,7 @@ export function ManageListingSheet({
               </li>
               <li>
                 <ListRow variant="flush" onClick={() => setView("delete")} disabled={busy} trailing={<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}>
-                  <span className="flex-1 min-w-0 text-ds-15 font-semibold text-[hsl(var(--alert,4_71%_41%))]">{t("lp.m.delete")}</span>
+                  <span className="flex-1 min-w-0"><span className="block text-ds-15 font-semibold text-[hsl(var(--alert,4_71%_41%))]">{t("lp.m.delete")}</span><span className="block text-ds-13 text-muted-foreground">{t("lp.m.takeDownBody")}</span></span>
                 </ListRow>
               </li>
               </ManageGroup>

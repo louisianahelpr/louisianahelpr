@@ -50,6 +50,9 @@ import { payCrewBlockFees } from "../_shared/crewBlockFees.ts";
 import { readCrewBlockFees, crewBlockFeeCents, type CrewBlockFeeRow } from "../_shared/crewBlockFeeRead.ts";
 import { createStripeModeResolver, isPartyRefusal, jobMoneyMode, StripeModeRefused } from "../_shared/stripeMode.ts";
 
+/** Owner 12-09 "Full refund": the refund notice's (and email's) line for a quote booking that could not be completed. */
+const QUOTE_UNHIREABLE_REFUND_LINE = "We couldn't book your Helpr, so you got every cent back. Sorry about that!";
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -354,7 +357,7 @@ serve(async (req) => {
       job: { id: string; customer_id?: string | null },
       // deno-lint-ignore no-explicit-any
       pi: any,
-      n: { key: string; kind: "refund" | "release"; amountCents: number; keptCents: number; keptReason: string | null; keptUnnamed?: boolean },
+      n: { key: string; kind: "refund" | "release"; amountCents: number; keptCents: number; keptReason: string | null; keptUnnamed?: boolean; extra?: string | null },
     ) => {
       const charge = pi?.latest_charge && typeof pi.latest_charge === "object" ? pi.latest_charge : null;
       const result = await sendRefundNotice(supabaseAdmin, {
@@ -365,6 +368,7 @@ serve(async (req) => {
         keptCents: n.keptCents,
         keptReason: n.keptReason,
         keptUnnamed: n.keptUnnamed,
+        extra: n.extra ?? null,
         recipientId: job.customer_id ?? null,
         jobId: job.id,
         method: paymentMethodFromCharge(charge),
@@ -2367,6 +2371,37 @@ serve(async (req) => {
         }
       }
 
+      // ── Owner 12-09 ~3:45 PM ("Full refund"): a paid quote job whose quoter could never be hired ──
+      // quote_job_funded_hires_quoter cancels it the moment the money lands and stamps the server-owned marker
+      // jobs.quote_unhireable_cancelled_at (20261209211846; no client role writes it). Nobody was ever hired, so
+      // the refund is FULL exactly like F272's: no card fee, no service fee, no first job's setup fee, no tax on
+      // them (the business absorbs Stripe's fee). Every other cancel keeps today's rule. Read apart from the
+      // sweep's select so a function deployed before the column exists (42703) still settles every other job;
+      // any other read error moves no money this run.
+      // Review nits (lh-money-escrow 12-09): a solo job only (as F272), and the marker counts only for the cancel
+      // that stamped it (it is stamped with the same now() as cancelled_at): a job an admin reopened and that was
+      // later cancelled the ordinary way keeps today's rule.
+      let quoteUnhireableFullRefund = false;
+      if (job.is_group_job !== true && job.helper_confirmed_at == null) {
+        const { data: quRow, error: quErr } = await supabaseAdmin
+          .from("jobs")
+          .select("quote_unhireable_cancelled_at")
+          .eq("id", job.id)
+          .maybeSingle();
+        const quNotDeployed = !!quErr && (quErr.code === "42703" || quErr.code === "PGRST204" ||
+          (!quErr.code && /quote_unhireable_cancelled_at[^"]*does not exist|could not find the 'quote_unhireable_cancelled_at' column/i.test(quErr.message ?? "")));
+        if (quErr && !quNotDeployed) {
+          console.error(`[void-cancelled-payments] quote-unhireable read failed for job ${job.id}; not settling:`, quErr.message);
+          defects.record(`quote-unhireable read ${job.id}: ${quErr.message} — not settled`);
+          results.push({ job_id: job.id, title: job.title, status: "quote_unhireable_read_failed" });
+          continue;
+        }
+        const quAt = quErr ? null : (quRow as { quote_unhireable_cancelled_at?: string | null } | null)?.quote_unhireable_cancelled_at ?? null;
+        quoteUnhireableFullRefund = quAt != null && job.cancelled_at != null && Date.parse(quAt) >= Date.parse(job.cancelled_at);
+      }
+      // The F272 full-refund path below (no card, service or setup fee; no cancellation fee) serves both.
+      if (quoteUnhireableFullRefund) noShowFullRefund = true;
+
       // ── What this cancellation owes, priced before any money moves ───────
       // A single job: recomputed from trusted job fields (F-MONEY-32). A crew
       // (Q407): the sum of its ledger shares, each re-priced from the same job
@@ -3019,7 +3054,7 @@ serve(async (req) => {
               ? { payment_status: "cancelled", cancellation_fee_status: null, cancellation_fee: 0 }
               : { payment_status: "cancelled" }, "PI cancel");
             // Q1714: the whole hold went back; tell the poster.
-            await tellPosterMoneyBack(job, pi, { key: `release:${pi.id}`, kind: "release", amountCents: holdSplit.backCents, keptCents: 0, keptReason: null });
+            await tellPosterMoneyBack(job, pi, { key: `release:${pi.id}`, kind: "release", amountCents: holdSplit.backCents, keptCents: 0, keptReason: null, extra: quoteUnhireableFullRefund ? QUOTE_UNHIREABLE_REFUND_LINE : null });
             if (settledVoid) voided++;
             results.push({ job_id: job.id, title: job.title, status: settledVoid ? "voided" : "voided_not_settled", amount: pi.amount / 100 });
           }
@@ -3364,6 +3399,8 @@ serve(async (req) => {
                 keptCents: Math.max(0, chargeCapturedCents - chargeRefundedOnCardCents - refundedCents),
                 keptReason: (parts.length <= 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`) ?? null,
                 keptUnnamed: true,
+                // Owner 12-09 "Full refund": say plainly it is all of it.
+                extra: quoteUnhireableFullRefund ? QUOTE_UNHIREABLE_REFUND_LINE : null,
               };
             }
             // Ledger row (F-MONEY-04). Best-effort: the refund is already out,
@@ -3379,6 +3416,8 @@ serve(async (req) => {
               is_partial: cancellationFee > 0 || nonRefundableCents > 0,
               reason: sellerFault
                 ? `Declutter seller backed out: full refund, card fee billed to the seller${setupFeeKeptCents(job) > 0 && !noShowFullRefund ? " (the $2 setup fee kept)" : ""}`
+                : quoteUnhireableFullRefund
+                ? "Quote booking could not be completed, nobody hired (owner 12-09): everything paid for the job refunded"
                 : noShowFullRefund
                 ? "Helpr no-show, nobody new hired (F272): full refund, card fee and any setup fee included"
                 : raceChargedNobodyHired

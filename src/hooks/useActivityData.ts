@@ -96,6 +96,8 @@ export interface GroupHelperLite {
       shape, which never read this field. */
   joined_at: string | null;
   helperName: string;
+  /** JOB-513: the member's photo (get_safe_profiles avatar_url); null = none, the roster shows their initial. */
+  helperAvatarUrl?: string | null;
 }
 
 /** What My Posts needs before it can paint a correct card. */
@@ -483,9 +485,11 @@ export async function fetchPostedActivityDetail(
       report(groupHelperProfilesError, { severity: "warning", tags: { source: "useActivityData.groupHelperNames" } });
     }
     const nameMap = new Map(profiles?.map((p) => [p.user_id, formatName(p.full_name, "Helpr")]) ?? []);
+    const avatarMap = new Map(profiles?.map((p) => [p.user_id, p.avatar_url ?? null]) ?? []);
     for (const row of groupRows) {
       (groupHelpersByJob[row.job_id] ??= []).push({
         ...row,
+        helperAvatarUrl: row.helper_id ? avatarMap.get(row.helper_id) ?? null : null,
         helperName: row.helper_id
           ? nameMap.get(row.helper_id) || "Helpr"
           : FORMER_MEMBER_LABEL,

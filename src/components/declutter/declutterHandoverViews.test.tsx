@@ -83,7 +83,7 @@ vi.mock("@/lib/declutter/refundRequests", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/refundRequests")>()),
   fetchRefundRequestView: async (orderId: string) => ({ order_id: orderId, side: "seller", handed_over: true, full_refund_cents: 0, request: state.refundRequest }),
 }));
-vi.mock("./DeclutterRefundRequest", () => ({ DeclutterRefundPanel: ({ problemForm }: { problemForm: import("react").ReactNode }) => <div><p>Refund panel</p>{problemForm}</div> }));
+vi.mock("./DeclutterRefundRequest", () => ({ DeclutterRefundPanel: () => <div><p>Refund panel</p></div> }));
 
 // The shared day + time pickers are exercised in their own tests; here a plain input stands in, same value shape.
 vi.mock("@/components/DateTimeField", () => ({
@@ -92,6 +92,8 @@ vi.mock("@/components/DateTimeField", () => ({
   ),
 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+// DEC-174: the seller's card fee still owed for a cancelled order (its own proof: src/test/fixQueue1203/q4-18-1208.test.tsx).
+vi.mock("@/lib/declutter/orderFeeDebts", () => ({ fetchOrderFeeDebts: async () => new Map<string, number>() }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "me" } }) }));
 // Anti-lying #1 (20261028235709): every handover photo carries the device's position (the server checks the place).
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => ({ lat: 30.45, lng: -91.15 }) }));
@@ -772,26 +774,26 @@ describe("Declutter slice 4: paid-order cards", () => {
   // @mutate src/components/declutter/DeclutterProblemForm.tsx | PROBLEM_FORM_PHOTOS_READY && photos.length ? await uploadProblemPhotos(orderId, photos) : [] | []
   it("D2-7: the problem form's photos are uploaded and sent with the report once the server takes them; hidden before", async () => {
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:p", revokeObjectURL: () => undefined }));
-    state.features = ["declutter_refund_requests"];
-    state.handover = { status: "handed_over", confirmed_at: "2026-10-20T15:00:00Z" };
+    // DEC-250: a declined refund no longer opens this form (one tap asks us, DeclutterRefundAskUs), so the form is
+    // reached from Report a problem once the booked pickup is over (D2-9).
+    state.bookings = [slot(20)];
     state.problemPhotos = false;
-    const off = show([line({ order_status: "handed_over" })]);
-    fireEvent.click(await screen.findByRole("button", { name: "Ask Louisiana Helpr to look" }));
+    const off = show([line()]);
+    fireEvent.click(await screen.findByRole("button", { name: "Report a problem" }));
     expect(screen.queryByRole("group", { name: "Photos" })).toBeNull();
     off.unmount();
     state.problemPhotos = true;
-    const { container } = show([line({ order_status: "handed_over" })]);
-    fireEvent.click(await screen.findByRole("button", { name: "Ask Louisiana Helpr to look" }));
+    const { container } = show([line()]);
+    fireEvent.click(await screen.findByRole("button", { name: "Report a problem" }));
     const input = container.querySelector('[data-problem-photos] input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(["x"], "crack.jpg", { type: "image/jpeg" })] } });
     expect(within(screen.getByRole("group", { name: "Photos" })).getAllByRole("img")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("radio", { name: "It isn't as described" }));
-    fireEvent.change(screen.getByLabelText("Tell us what happened"), { target: { value: "Leg is cracked" } });
+    fireEvent.click(screen.getByRole("radio", { name: "I didn't get it" }));
+    fireEvent.change(screen.getByLabelText("Tell us what happened"), { target: { value: "Nobody was there" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await waitFor(() => expect(state.calls).toContainEqual(["problem", "o1", "not_as_described", "Leg is cracked", ["me/declutter/problem/o1/crack.jpg"]]));
+    await waitFor(() => expect(state.calls).toContainEqual(["problem", "o1", "not_received", "Nobody was there", ["me/declutter/problem/o1/crack.jpg"]]));
     expect(state.calls).toContainEqual(["problem_photo", "o1", "crack.jpg"]);
     state.problemPhotos = false;
-    state.features = [];
   });
 
   // Audit 1030 DB-12: after Louisiana Helpr paid the seller, the card said only "Handed over."; it now says what was
@@ -1028,7 +1030,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     expect(read).toBeGreaterThan(1);
   });
 
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | {done \|\| problemOpen ? "." : `. The seller is paid after you ${after}.`} | {done \|\| problemOpen ? "." : ` · the seller is paid after you ${after}.`}
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | `You paid ${amount}. The seller is paid after you pick it up.` | `You paid ${amount} · the seller is paid after you pick it up.`
   it("lead 10-28: every pickup step reads as plain sentences, and the buyer's card does not say \"You're buying\"", async () => {
     const STEPS: Record<"porch" | "pickup_home", Record<number, () => void>> = {
       porch: {
@@ -1079,8 +1081,8 @@ describe("Declutter slice 4: paid-order cards", () => {
   // a day booked under the 10-28 design keeps its day card (steps 2-4 below).
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | order.handover === "porch" && booking?.pickup_day\n            ? <PorchDayPanel | order.handover === "porch"\n            ? <PorchDayPanel
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | order.handover === "porch" && booking?.pickup_day\n            ? <PorchDayPanel | false\n            ? <PorchDayPanel
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return them("Not out yet. We'll tell you when it's on the porch. Don't go before then."); |       return them("Booked. Pick it up on your day.");
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return porchDayIsNow(day) ? you("Pick it up today") | return porchDayIsNow(day) ? you("Pick it up at your pickup time")
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return them(wl("dho.nx.notOutYetGo", "Not out yet. We'll tell you when it's on the porch. Don't go before then.")); |       return them("Booked. Pick it up on your day.");
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return porchDayIsNow(day) ? you(wl("dho.nx.pickUpToday", "Pick it up today")) | return porchDayIsNow(day) ? you("Pick it up at your pickup time")
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | {!booking.pickup_day && <PorchOutTime | {true && <PorchOutTime
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} | slotStart={booking.slot_start}
   it("owner 10-28 / 10-31: a new porch pickup books a time; a day already booked: told not to go until it's out, then 'Pick it up today'", async () => {
@@ -1630,7 +1632,7 @@ describe("D2-11 / D2-8: problem reasons fit the side and the stage", () => {
 // (The buyer's card WITH its Buying view, `problem && view`, is proved in buyingOrders.test.tsx: this file renders no views.)
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {problem && !view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} otherSideAdded={otherSideAdded} />} |
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {problem ? null : noShowWaiting ? <BookingPanel order={order} booking={booking} frozen /> : order.handover === "porch" |           {false ? null : noShowWaiting ? <BookingPanel order={order} booking={booking} frozen /> : order.handover === "porch"
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | problemForm={problem ? null : <ProblemForm | problemForm={false ? null : <ProblemForm
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx | <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} /> | <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} /><ProblemForm orderId={order.orderId} side={order.side} stage="handover" triggerLabel={t("dho.askLook")} />
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | const report = !problem ? <ProblemForm | const report = true ? <ProblemForm
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | const noShow = booking?.slot_start && !problem | const noShow = booking?.slot_start && true
 // @mutate src/components/declutter/declutterPayoutWords.ts | if (problemOpen && payout.status === "pending") return | if (false) return
@@ -1654,7 +1656,7 @@ describe("D2-2: an open problem shows on both cards", () => {
     state.features = ["declutter_refund_requests"];
   });
 
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | {done \|\| problemOpen ? "." : | {done ? "." :
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | done \|\| problemOpen ? null : after | done ? null : after
   it("the buyer: told a problem is open with its reason, and offered no booking and no second report", async () => {
     // Before: the same card books and reports.
     const before = show([line({ handover: "pickup_home" })]);
@@ -1738,7 +1740,8 @@ describe("D2-2: an open problem shows on both cards", () => {
     state.payouts = [{ order_id: "o1", amount_cents: 4000, items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, status: "pending" }];
     const before = show([line({ order_status: "handed_over" })]);
     await screen.findByText("Refund panel");
-    expect(screen.getByRole("button", { name: "Ask Louisiana Helpr to look" })).toBeInTheDocument();
+    // DEC-250: the panel asks us itself (one tap); no report form sits beside it.
+    expect(screen.queryByRole("button", { name: "Ask Louisiana Helpr to look" })).toBeNull();
     before.unmount();
     state.problems = [damaged];
     const buyer = show([line({ order_status: "handed_over" })]);

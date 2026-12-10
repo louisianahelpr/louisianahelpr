@@ -52,6 +52,20 @@ export function unansweredQuestionsUrl(supabaseUrl: string, itemIds: string[]): 
   return u.toString();
 }
 
+/**
+ * DEC-366 (deep audit 12-03): the URLs supabase-js builds for fetchSellingHome (rpc declutter_selling_home) and
+ * fetchMyAway(userId) (declutter_seller_away back_on for this seller) in src/lib/declutter/sellerTools.ts; the test
+ * holds them equal. Selling's first screen waits on both (useSellingTopSettled), which the page could only start after
+ * the app drew and the listings came back.
+ */
+export function sellingTopUrls(supabaseUrl: string, userId: string): { home: string; away: string } {
+  const rest = `${supabaseUrl.replace(/\/$/, "")}/rest/v1/`;
+  const away = new URL(`${rest}declutter_seller_away`);
+  away.searchParams.set("select", "back_on");
+  away.searchParams.set("seller_id", `eq.${userId}`);
+  return { home: `${rest}rpc/declutter_selling_home`, away: away.toString() };
+}
+
 /** A list answer, or null (a refusal, an error body, anything else). */
 const listOf = (r: Response): Promise<unknown[] | null> =>
   r.ok ? (r.json() as Promise<unknown>).then((x) => (Array.isArray(x) ? x : null)) : Promise.resolve(null);
@@ -60,7 +74,7 @@ const listOf = (r: Response): Promise<unknown[] | null> =>
  * Called from startDeclutterPrefetch (which already checked the route and read the session): every /declutter tab
  * waits on these, so it is not keyed on ?tab=.
  */
-export function startDeclutterMinePrefetch(base: string, key: string, session: { token: string; userId: string }): void {
+export function startDeclutterMinePrefetch(base: string, key: string, session: { token: string; userId: string }, search = ""): void {
   const urls = declutterMineUrls(base, session.userId);
   const auth = { apikey: key, Authorization: `Bearer ${session.token}` };
   const rpc = (url: string) =>
@@ -72,7 +86,17 @@ export function startDeclutterMinePrefetch(base: string, key: string, session: {
     offers: rpc(urls.offers),
     items: fetch(urls.items, { headers: { ...auth, Accept: "application/json" } }).then(listOf).catch(() => null),
     questions: Promise.resolve(null as { ids: string[]; rows: unknown[] } | null),
+    home: undefined as Promise<unknown> | undefined,
+    away: undefined as Promise<unknown[] | null> | undefined,
   };
+  // DEC-366: when the link opens on Selling, its two top reads start here too (not on any other tab).
+  if (new URLSearchParams(search).get("tab") === "selling") {
+    const top = sellingTopUrls(base, session.userId);
+    slot.home = fetch(top.home, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: "{}" })
+      .then((r) => (r.ok ? (r.json() as Promise<unknown>) : null))
+      .catch(() => null);
+    slot.away = fetch(top.away, { headers: { ...auth, Accept: "application/json" } }).then(listOf).catch(() => null);
+  }
   // B82: the questions on the listings on sale, as soon as the listings are in (the ids the page will ask about).
   slot.questions = slot.items
     .then((rows) => {

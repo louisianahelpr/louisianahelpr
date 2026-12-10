@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { declutterReopensOn, fetchMyActiveStrikeEnds } from "@/lib/declutter/strikes";
 import { strikeNoteForMember } from "@/components/profile/strikeNote";
+import { ApplicationsPausedRow } from "@/components/profile/ApplicationsPausedRow";
 
 type Violation = {
   id: string;
@@ -260,6 +261,9 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
           <p data-warnings-expiry="" className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {t("acct.strikesNoExpiry")}
           </p>
+
+          {/* FTU-1658 (Q3-36): an admin's "Restrict applications", with its end, before anyone tries to apply. */}
+          <ApplicationsPausedRow userId={user?.id} />
 
           {/* Deep audit 1122 #136: Declutter's own 3 strikes, on their own row (a separate ladder from the account's). */}
           {declutterStrikeEnds.length > 0 && (

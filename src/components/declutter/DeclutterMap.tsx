@@ -31,6 +31,7 @@ import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { IconActionButton } from "@/components/dashboard/IconActionButton";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const ITEM_NOUN = ["item", "items"] as const;
 
@@ -187,7 +188,7 @@ export default function DeclutterMap({
 
   return (
     <div data-declutter-map="" className={`relative h-full w-full overflow-hidden bg-card/40${shell}`}>
-      <div ref={setContainerEl} className="absolute inset-0" aria-label="Map of items for sale" role="region" />
+      <div ref={setContainerEl} className="absolute inset-0" aria-label={wordInLang("ip.mapRegion", "Map of items for sale")} role="region" />
       {/* F122 (UI audit 11-09): before the map's tiles are ready the half-clear veil showed MapKit's empty grid for
           seconds. Until then it is a soft solid panel that says "Loading map…"; once the map is up, only a pins
           reload keeps the light veil and spinner. */}

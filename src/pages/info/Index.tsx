@@ -18,6 +18,7 @@ const GiftGuidesPromo = optionalLazy(() => import("@/components/GiftGuidesPromo"
 
 import HeroSection from "@/components/landing/HeroSection";
 import { LandingBrowseSwitch } from "@/components/landing/LandingBrowseSwitch";
+import { LandingMeasure } from "@/components/landing/LandingMeasure";
 import HowItWorksSection from "@/components/landing/HowItWorksSection";
 import { SectionsShowcase, TrustAndJoin } from "@/components/landing/SectionsShowcase";
 import { LANDING_FAQ } from "@/components/landing/landingFaq";
@@ -134,9 +135,9 @@ const Index = () => {
       {giveawayShows && (
         <div data-landing-giveaway="" className="px-5 sm:px-8 lg:px-12" style={{ background: "var(--lp-ground)" }}>
           {/* Closed with its X, the strip draws nothing and this empty row takes no room. */}
-          <div className="mx-auto mt-6 w-full max-w-6xl empty:hidden">
+          <LandingMeasure className="mt-6 empty:hidden">
             <Suspense fallback={<div aria-hidden data-giveaway-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="landing" kind="giveaway" /></Suspense>
-          </div>
+          </LandingMeasure>
         </div>
       )}
 

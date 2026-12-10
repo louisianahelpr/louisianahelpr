@@ -23,11 +23,6 @@
  * (`checked`), sees it written out in full, and only then gets the times; Pay waits for it.
  */
 
-/** The door choice's words (owner 2026-10-22). */
-const HANDOFF_WORDS: Record<DeliveryHandoff, { title: string; words: string }> = {
-  leave: { title: "Leave it at my door", words: "The seller leaves it and takes a photo. You don't need to be home." },
-  hand: { title: "Hand it to me", words: "The seller hands it to you at the door, so be home at that time." },
-};
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -45,6 +40,17 @@ import {
   type SellerDeliveryOffer,
 } from "@/lib/declutter/sellerDelivery";
 import { sellerDeliveryErrorMessage } from "@/lib/declutter/sellerDeliveryErrors";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+
+/**
+ * The door choice's words (owner 2026-10-22), in the member's language (FTU-0776, fix queue 12-03 Q3-43: dso.handoff*
+ * and dck.sd.* with Spanish; the English stays beside each key, so checkout loads no extra dictionary).
+ */
+const handoffWords = (h: DeliveryHandoff): { title: string; words: string } =>
+  h === "leave"
+    ? { title: wordInLang("dso.handoffLeave", "Leave it at my door"), words: wordInLang("dck.sd.leaveWords", "The seller leaves it and takes a photo. You don't need to be home.") }
+    : { title: wordInLang("dso.handoffHand", "Hand it to me"), words: wordInLang("dck.sd.handWords", "The seller hands it to you at the door, so be home at that time.") };
 
 export type SellerDeliveryState = "hidden" | "address" | "out_of_range" | "no_times" | "pick";
 
@@ -62,8 +68,8 @@ export function sellerDeliveryState(offer: SellerDeliveryOffer | null | undefine
 
 /** The price side of the option card: what THIS order pays ("Free" when it pays nothing). */
 export function sellerDeliveryPriceWords(offer: SellerDeliveryOffer | null | undefined, state: SellerDeliveryState): string {
-  if (state === "no_times") return "No delivery times open";
-  if (offer?.rate_cents === 0) return "Free";
+  if (state === "no_times") return wordInLang("dck.sd.noTimesOpen", "No delivery times open");
+  if (offer?.rate_cents === 0) return wordInLang("dbuy.sum.free", "Free");
   return offer?.rate_cents ? formatPrice(offer.rate_cents) : "";
 }
 
@@ -76,7 +82,9 @@ export function sellerDeliveryTermsLine(offer: SellerDeliveryOffer | null | unde
   if (!offer || offer.base_rate_cents === null || offer.base_rate_cents === undefined) return "";
   const terms = `${deliveryTermsLabel(offer.base_rate_cents, offer.free_over_cents ?? null)}.`;
   if (offer.base_rate_cents <= 0 || offer.free_over_cents == null || offer.items_cents == null || offer.rate_cents == null) return terms;
-  return `${terms} Your order is ${formatPrice(offer.items_cents)}, so delivery is ${offer.rate_cents === 0 ? "free" : formatPrice(offer.rate_cents)}.`;
+  const items = formatPrice(offer.items_cents);
+  const rate = offer.rate_cents === 0 ? wordInLang("dck.sd.free", "free") : formatPrice(offer.rate_cents);
+  return `${terms} ${wordInLang("dck.sd.orderIs", `Your order is ${items}, so delivery is ${rate}.`, { items, rate })}`;
 }
 
 /**
@@ -99,6 +107,7 @@ export function SellerDeliveryPicker({ sellerId, offer, state, slot, onSlot, onO
   typed?: string;
   onTyped?: (address: string) => void;
 }) {
+  useLanguage();
   const [address, setAddress] = useState(checked ?? typed);
   const days = groupSlotsByDay(offer?.slots ?? []);
   const [day, setDay] = useState<string | null>(null);
@@ -123,42 +132,42 @@ export function SellerDeliveryPicker({ sellerId, offer, state, slot, onSlot, onO
           onPicked={(picked) => { setAddress(picked); onTyped?.(picked); setFailed(null); check.mutate(picked); }} />
         <Button type="button" variant="outline" size="sm" className="rounded-full"
           disabled={check.isPending || address.trim().length < 5} onClick={() => check.mutate(address.trim())}>
-          {check.isPending ? "Checking…" : "Check"}
+          {check.isPending ? wordInLang("dof.yo.checking", "Checking…") : wordInLang("dck.sd.check", "Check")}
         </Button>
         {failed ? (
           <p id={errorId} role="alert" className="rounded-lg px-3 py-2 text-sm text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.10)" }}
             data-sd-check-failed="">
-            {failed} Delivery can't be booked until the address checks out. Try again, or choose another way to get it.
+            {failed} {wordInLang("dck.sd.failedTail", "Delivery can't be booked until the address checks out. Try again, or choose another way to get it.")}
           </p>
         ) : checked !== null && state === "pick" ? (
           <p className="rounded-lg bg-muted px-3 py-2 text-sm" data-sd-deliver-to="">
-            Delivering to <span className="font-semibold">{checked}</span>. The seller sees this address only after you pay.
+            {wordInLang("dck.sd.deliveringTo", "Delivering to")} <span className="font-semibold">{checked}</span>. {wordInLang("dck.sd.seesAfterPay", "The seller sees this address only after you pay.")}
           </p>
         ) : (
-          <p className="text-xs text-muted-foreground" data-sd-address-needed="">Type the full address and tap Check to see the delivery times. The seller sees it only after you pay.</p>
+          <p className="text-xs text-muted-foreground" data-sd-address-needed="">{wordInLang("dck.sd.addressNeeded", "Type the full address and tap Check to see the delivery times. The seller sees it only after you pay.")}</p>
         )}
       </div>
       {state === "out_of_range" && (
-        <p className="rounded-lg bg-muted px-3 py-2 text-sm" role="status">The seller doesn't deliver that far. Choose another way to get it, or try another address.</p>
+        <p className="rounded-lg bg-muted px-3 py-2 text-sm" role="status">{wordInLang("dck.sd.outOfRange", "The seller doesn't deliver that far. Choose another way to get it, or try another address.")}</p>
       )}
       {state === "no_times" && (
-        <p className="rounded-lg bg-muted px-3 py-2 text-sm" role="status">No delivery times are open in the next two weeks. Choose another way to get it.</p>
+        <p className="rounded-lg bg-muted px-3 py-2 text-sm" role="status">{wordInLang("dck.sd.noTimes", "No delivery times are open in the next two weeks. Choose another way to get it.")}</p>
       )}
       {state === "pick" && !failed && sellerDeliveryTermsLine(offer) && (
         <p className="text-sm font-medium" data-sd-terms="">{sellerDeliveryTermsLine(offer)}</p>
       )}
       {state === "pick" && shownDay && checked !== null && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Pick a day</p>
-          <div role="radiogroup" aria-label="Delivery day" className="flex flex-wrap gap-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wordInLang("dck.sd.pickDay", "Pick a day")}</p>
+          <div role="radiogroup" aria-label={wordInLang("dck.sd.dayAria", "Delivery day")} className="flex flex-wrap gap-2">
             {days.map((d) => (
               <ChoicePill key={d.day} selected={d.day === shownDay.day} onClick={() => { setDay(d.day); if (!d.slots.some((s) => sameSlot(s, slot))) onSlot(null); }}>
                 {d.label}
               </ChoicePill>
             ))}
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Pick a time</p>
-          <div role="radiogroup" aria-label="Delivery time" className="flex flex-wrap gap-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wordInLang("dck.sd.pickTime", "Pick a time")}</p>
+          <div role="radiogroup" aria-label={wordInLang("dck.sd.timeAria", "Delivery time")} className="flex flex-wrap gap-2">
             {shownDay.slots.map((s) => (
               <ChoicePill key={s} selected={sameSlot(s, slot)} onClick={() => onSlot(s)}>
                 {slotTimeLabel(s, offer?.slot_minutes)}
@@ -166,15 +175,15 @@ export function SellerDeliveryPicker({ sellerId, offer, state, slot, onSlot, onO
             ))}
           </div>
           <p className="text-xs text-muted-foreground" role="status">
-            {slot ? `Delivery ${slotLabel(slot, offer?.slot_minutes)}. We hold this time while you pay.` : "Times are Louisiana time."}
+            {slot ? wordInLang("dck.sd.slotHeld", `Delivery ${slotLabel(slot, offer?.slot_minutes)}. We hold this time while you pay.`, { slot: slotLabel(slot, offer?.slot_minutes) }) : wordInLang("dck.sd.laTime", "Times are Louisiana time.")}
           </p>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">When the seller arrives</p>
-          <div role="radiogroup" aria-label="When the seller arrives" className="grid gap-2 sm:grid-cols-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wordInLang("dso.whenArrives", "When the seller arrives")}</p>
+          <div role="radiogroup" aria-label={wordInLang("dso.whenArrives", "When the seller arrives")} className="grid gap-2 sm:grid-cols-2">
             {(["leave", "hand"] as const).map((h) => (
               <ChoicePill key={h} selected={handoff === h} onClick={() => onHandoff(h)}
                 className="h-auto flex-col items-start rounded-2xl px-4 py-2.5 text-left">
-                <span className="block text-ds-14 font-semibold">{HANDOFF_WORDS[h].title}</span>
-                <span className="block text-ds-12 font-normal opacity-80">{HANDOFF_WORDS[h].words}</span>
+                <span className="block text-ds-14 font-semibold">{handoffWords(h).title}</span>
+                <span className="block text-ds-12 font-normal opacity-80">{handoffWords(h).words}</span>
               </ChoicePill>
             ))}
           </div>

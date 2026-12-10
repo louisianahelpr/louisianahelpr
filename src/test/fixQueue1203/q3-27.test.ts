@@ -19,6 +19,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 const h = vi.hoisted(() => ({
   row: null as Record<string, unknown> | null,
@@ -73,10 +74,14 @@ function effectParams(search: string) {
   return { params: p as never, spies };
 }
 
+// The unpaid post's day and window end: relative days ahead, so the fixture never ages into the past (jobDayFixtureTimezone).
+const DAY = jobLocalDateISO(11);
+const WINDOW_END = jobLocalDateISO(13);
+
 const UNPAID = {
   id: JOB, title: "Mow the back yard", description: "Front and back.", category: "lawn_care", location: "1 Main St, Houma, LA 70360",
   budget: 60, estimated_hours: 2, is_recurring: false, recurrence_interval: null,
-  date_needed: "2026-12-20", start_time: "09:30:00", is_flexible_schedule: false, date_window_end: "2026-12-22",
+  date_needed: DAY, start_time: "09:30:00", is_flexible_schedule: false, date_window_end: WINDOW_END,
 };
 
 beforeEach(() => {
@@ -104,10 +109,10 @@ describe("Q3-27 FTU-0292: Finish posting your job opens the post they started", 
     renderHook(() => useJobFormEffects(params));
     await waitFor(() => expect(spies.onFinishLoaded).toHaveBeenCalledTimes(1));
     expect(spies.setTitle).toHaveBeenCalledWith("Mow the back yard");
-    expect(spies.setDateNeeded).toHaveBeenCalledWith("2026-12-20");
+    expect(spies.setDateNeeded).toHaveBeenCalledWith(DAY);
     expect(spies.setStartTime).toHaveBeenCalledWith("09:30");
     expect(spies.setIsFlexibleSchedule).toHaveBeenCalledWith(false);
-    expect(spies.setDateWindowEnd).toHaveBeenCalledWith("2026-12-22");
+    expect(spies.setDateWindowEnd).toHaveBeenCalledWith(WINDOW_END);
     expect(h.selects.some((c) => /\bdate_window_end\b/.test(c))).toBe(true);
     // The address comes back too.
     expect(spies.setStreetAddress).toHaveBeenCalled();
@@ -127,8 +132,8 @@ describe("Q3-27 FTU-0292: Finish posting your job opens the post they started", 
   });
 
   it("FTU-0292: the saved time reads back as HH:MM for the time field; a flexible job stays flexible", () => {
-    expect(finishSchedule({ date_needed: "2026-12-20", start_time: "14:05:00", is_flexible_schedule: false })).toEqual({
-      dateNeeded: "2026-12-20", startTime: "14:05", isFlexibleSchedule: false, dateWindowEnd: null,
+    expect(finishSchedule({ date_needed: DAY, start_time: "14:05:00", is_flexible_schedule: false })).toEqual({
+      dateNeeded: DAY, startTime: "14:05", isFlexibleSchedule: false, dateWindowEnd: null,
     });
     expect(finishSchedule({ date_needed: null, start_time: null, is_flexible_schedule: true })).toEqual({
       dateNeeded: "", startTime: "", isFlexibleSchedule: true, dateWindowEnd: null,

@@ -377,6 +377,8 @@ describe("one footer convention", () => {
     "src/pages/info/giftGuides/DupePanel.tsx": "Shop similar: a read-only list of similar gifts, each row its own link; the X is the exit",
     // Area 03 M11 (11-18): the job card's More is the job page's same "More options" sheet.
     "src/components/job-card/JobActionRow.tsx": "More options: a menu, each row acts and closes; the sheet's X is the exit",
+    // FTU-0464 (Q4-16 review): the inbox row's long press is a bottom sheet now (Pin, Mute, Archive, Delete for me).
+    "src/components/messages/ConversationRowLongPress.tsx": "the inbox row's long-press menu: each row (Pin, Mute, Archive, Delete for me) acts and closes; the sheet's X is the exit",
     "src/components/declutter/DeclutterBunchPhotos.tsx": "a photo viewer: each action acts and closes, and Done sits in the same row",
     "src/components/create/CreateSheet.tsx": "a menu (board 1): each row's chips go straight to their flow; the sheet's close is the exit",
     "src/components/sections/MySectionSheet.tsx": "a menu (\"My …\" under the photo, owner 11-08): each row is a link that goes and closes; the sheet's X is the exit",

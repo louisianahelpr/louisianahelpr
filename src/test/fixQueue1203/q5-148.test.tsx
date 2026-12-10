@@ -293,7 +293,7 @@ describe("Q5-140", () => {
       expect(enDeclTop5["dt5.nudge.drop1"]).toBe("Drop the price");
       expect(esDeclTop5["dt5.nudge.many"]).toContain("{n}");
       expect(src("components/declutter/DeclutterPriceNudge.tsx")).not.toMatch(/listings haven't|"Drop prices"/);
-      expect(src("components/declutter/DeclutterHomeView.tsx")).toContain("onOpen={openNudge} hidden={todoShowsNudge} />");
+      expect(src("components/declutter/DeclutterHomeView.tsx")).toContain("onOpen={openNudge} hidden={nudge.onWholeTab} />");
     });
 
     it("the To do drops row opens Change price for the first listing due (manage=first), not the Listings chip", () => {

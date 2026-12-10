@@ -8,7 +8,11 @@
  * Reads the NEWEST trigger definition (effectiveDefs), comments blanked.
  *
  * @mutate supabase/migrations/20261110200605_strike_rule_one_wording.sql | the 2nd suspends your account for 7 days, and the 3rd suspends it for 30 days. Reach out to support if you think this is a mistake.', violation_count) | the 2nd suspends your account for 7 days. Reach out to support if you think this is a mistake.', violation_count)
- * @mutate supabase/functions/admin-user-actions/index.ts |             ' A warning banner now shows at the top of your app. ',\n            STRIKE_RULE, |             ' One more violation will result in an automatic 7-day suspension.',
+ * FTU-1650 (fix queue 1203, Q3-44): the team-strike pushes and emails no longer repeat the whole two-ladder rule (a
+ * lock screen cut it off). Each names only the next step on the team ladder (teamStrikeNextStep, in the same file as
+ * STRIKE_RULE) and the push opens the Warnings tab; the third test pins that, and that no other ladder summary is left.
+ *
+ * @mutate supabase/functions/admin-user-actions/index.ts |             ' A warning banner now shows at the top of your app. ',\n            teamStrikeNextStep(2), |             ' One more violation will result in an automatic 7-day suspension.',
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -42,13 +46,15 @@ describe("F466/F502: one strike rule, same words everywhere", () => {
     expect(code).not.toContain("Account suspended —");
   });
 
-  it("every team strike push and email (strikes 1, 2, 3) carries the rule, and no other ladder summary is left", () => {
+  it("every team strike email (strikes 1, 2, 3, and a warning with no strike) names the team ladder's next step, and no other ladder summary is left", () => {
     const src = blankComments(readFileSync(resolve(ROOT, "supabase/functions/admin-user-actions/index.ts"), "utf8"));
     const block = src.slice(src.indexOf("action === 'formal_warning'"), src.indexOf("admin_apply_account_action', {\n        p_user_id: targetUserId,\n        p_admin_id: userData.user.id,\n        p_action: actionTaken"));
     expect(block.length).toBeGreaterThan(2000);
-    // Three pushes and three email callouts, as the block stood on 2026-11-10; + the no-strike warning email's callout
-    // (FTU-1638, Q4-42 182964dd85: a warning without a strike writes no strike row and still states the rule).
-    expect((block.match(/STRIKE_RULE/g) ?? []).length).toBe(7);
+    // FTU-1650: three strike email callouts + the no-strike warning email's callout (FTU-1638) each state the next
+    // step from the one helper; the pushes say "strike N of 3" (their Warnings-tab link: fixQueue1203/q3-44).
+    expect((block.match(/teamStrikeNextStep\(/g) ?? []).length).toBe(4);
+    expect((block.match(/strikePushBody\(/g) ?? []).length).toBe(2);
+    expect(block).not.toContain("STRIKE_RULE");
     expect(block).not.toMatch(/One more violation will result/);
     expect(block).not.toMatch(/An automatic 7-day rule also applies/);
     expect(block).not.toMatch(/3-strike limit/);

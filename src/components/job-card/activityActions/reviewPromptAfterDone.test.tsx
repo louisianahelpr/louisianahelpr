@@ -112,7 +112,7 @@ describe("the review prompt opens right after the tap that finished the job (UX-
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
     await releaseAll();
     await waitFor(() => expect(result.current.completionPromptJob).not.toBeNull());
-    expect(result.current.completionPromptJob).toEqual({ job: HELPED_JOB, revieweeId: "poster-9", revieweeName: "Pat P." });
+    expect(result.current.completionPromptJob).toEqual({ job: HELPED_JOB, revieweeId: "poster-9", revieweeName: "Pat P.", isHelper: true }); // JOB-367: the side that tapped
   });
 
   it("control: a Mark done that still waits on the poster opens nothing (no review is allowed yet)", async () => {
@@ -131,6 +131,6 @@ describe("the review prompt opens right after the tap that finished the job (UX-
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
     await releaseAll();
     await waitFor(() => expect(result.current.completionPromptJob).not.toBeNull());
-    expect(result.current.completionPromptJob).toEqual({ job: POSTED_JOB, revieweeId: "helper-1", revieweeName: "Hallie H.", tipped: true });
+    expect(result.current.completionPromptJob).toEqual({ job: POSTED_JOB, revieweeId: "helper-1", revieweeName: "Hallie H.", tipped: true, isHelper: false });
   });
 });

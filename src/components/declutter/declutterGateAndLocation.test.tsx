@@ -28,7 +28,7 @@
  * @mutate src/components/declutter/useDeclutterOrigin.ts |     asked && device.status === "error" | false && device.status === "error"
  * @mutate src/pages/declutter/DeclutterItemPage.tsx | skeleton={isItemId(id) ? <DeclutterItemSkeleton /> : <DeclutterItemUnavailable notFound />} | skeleton={<DeclutterItemSkeleton />}
  * @mutate src/pages/declutter/DeclutterItemPage.tsx | skeleton={isItemId(id) ? <DeclutterItemSkeleton /> : <DeclutterItemUnavailable notFound />} | skeleton={isItemId(id) ? <DeclutterItemSkeleton /> : <DeclutterItemUnavailable />}
- * @mutate src/components/declutter/DeclutterSkeletons.tsx |   usePageTitle(notFound ? "Not found — Helpr" : "Declutter — Helpr"); |   usePageTitle("Declutter — Helpr");
+ * @mutate src/components/declutter/DeclutterSkeletons.tsx |   usePageTitle(notFound ? wordInLang("dck.sk.notFoundTitle", "Not found — Helpr") : wordInLang("dck.sk.declutterTitle", "Declutter — Helpr")); |   usePageTitle(wordInLang("dck.sk.declutterTitle", "Declutter — Helpr"));
  * @mutate src/hooks/usePermissionRationale.ts | body: "Declutter uses your location to show how far away each item is | body: "We use your location to show jobs near you, how far away each item is
  */
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
@@ -224,8 +224,8 @@ describe("Declutter loading frame (DeclutterGate)", () => {
   });
 
   // Q2565: the unavailable item page is not a dead end: it is titled Declutter and offers the way on.
-  // @mutate src/components/declutter/DeclutterSkeletons.tsx |         <Link to="/declutter">See more on Declutter</Link> |         <span>See more on Declutter</span>
-  // @mutate src/components/declutter/DeclutterSkeletons.tsx |     <AppPage title="Declutter" backTo="/declutter"> |     <AppPage title="Item" backTo="/declutter">
+  // @mutate src/components/declutter/DeclutterSkeletons.tsx |         <Link to="/declutter">{wordInLang("ip.gone.seeMore", "See more on Declutter")}</Link> |         <span>{wordInLang("ip.gone.seeMore", "See more on Declutter")}</span>
+  // @mutate src/components/declutter/DeclutterSkeletons.tsx |     <AppPage title={wordInLang("nav.declutter", "Declutter")} backTo="/declutter"> |     <AppPage title={wordInLang("dck.sk.item", "Item")} backTo="/declutter">
   it("a sold or taken-down item offers a way on to Declutter (Q2565)", () => {
     at("/declutter/item/test", <DeclutterItemPage />, "/declutter/item/:id");
     expect(screen.getByRole("heading", { name: "Declutter" })).toBeInTheDocument();

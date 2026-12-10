@@ -10,13 +10,12 @@ import { Link } from "react-router-dom";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { countdown } from "@/lib/sponsor/dates";
 import { giveawaysOver } from "../../../supabase/functions/_shared/sponsorSignup";
-import { filledUrl, hasPlaceholder, placeholderRuns, statNumber } from "@/lib/sponsor/placeholders";
+import { filledUrl, hasPlaceholder, httpsPageUrl, placeholderRuns, statNumber } from "@/lib/sponsor/placeholders";
 import { dedupePrizes, prizeWithoutBrand, withAlcoholNote } from "@/lib/sponsor/prizeText";
 import type { SponsorPublicState, SponsorStatKey } from "@/lib/sponsor/types";
 import { prefersReducedMotion } from "./confetti";
 import { FleurDeLis, Icon, Sparkle, StarRule } from "./Decor";
 import { Button } from "@/components/ui/button";
-import { safeDocumentUrl } from "@/lib/storagePath";
 
 /** Dev preview only: show [placeholders] highlighted instead of hiding them. */
 export const PlaceholderPreview = createContext(false);
@@ -437,7 +436,7 @@ export function publicPartners(days: typeof C.lineup.days = C.lineup.days): Publ
   }
   const links: Record<string, string> = C.lineup.links;
   return [...seen]
-    .map(([brand, prizes]) => ({ brand, prizes: dedupePrizes([...prizes]), page: safeDocumentUrl(links[brand]) }))
+    .map(([brand, prizes]) => ({ brand, prizes: dedupePrizes([...prizes]), page: httpsPageUrl(links[brand]) }))
     .sort((a, b) => a.brand.localeCompare(b.brand, "en", { sensitivity: "base" }));
 }
 

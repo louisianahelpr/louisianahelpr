@@ -9,9 +9,10 @@
  */
 export const ERROR_SCREEN_PATTERNS: { name: string; re: RegExp }[] = [
   { name: "route crash (RouteErrorBoundary)", re: /We couldn[’']t load this page|This page hit a problem/i },
-  // FTU-1121 (12-05): the crash title is "Something went wrong." (Spanish "Algo salió mal."), alone on its line as the
-  // heading. The old "Something went sideways" stays for a stale build still serving it.
-  { name: "app crash (ErrorBoundary)", re: /[Ss]omething went sideways|(?:^|\n)\s*Something went wrong\.\s*(?:\n|$)|Algo salió mal\./ },
+  // FTU-1121 (12-05): the crash title was "Something went wrong." (Spanish "Algo salió mal."), alone on its line as the
+  // heading. FTU-1609 (12-07): it now reads "We couldn’t load this page." like the route card (caught above), Spanish
+  // "No pudimos cargar esta página.". The older words stay for a stale build still serving them.
+  { name: "app crash (ErrorBoundary)", re: /[Ss]omething went sideways|(?:^|\n)\s*Something went wrong\.\s*(?:\n|$)|Algo salió mal\.|No pudimos cargar esta página\./ },
   /*
    * ANCHORED, and case-sensitive on the capital S. `/Something went wrong/i`
    * matched any prose containing the phrase, and on 2026-09-21 that made
@@ -37,9 +38,10 @@ export const ERROR_SCREEN_PATTERNS: { name: string; re: RegExp }[] = [
    */
   { name: "generic failure copy", re: /(?:^|[.!?]\s+|\n\s*)Something went wrong(?![^.!\n]{0,80}\?)/ },
   { name: "retired 'Update ready' screen", re: /Update ready|A newer version of the app/i },
-  { name: "boot watchdog failure", re: /Helpr couldn't load/i },
+  // FTU-1609: index.html now says "Helpr didn’t load."; the old words stay for a stale build.
+  { name: "boot watchdog failure", re: /Helpr couldn[’']t load|Helpr didn[’']t load/i },
   { name: "account load failure (ProtectedRoute)", re: /We couldn't load your account/i },
-  { name: "section/data load failure", re: /\bCouldn't load\b|\bWe couldn't load\b/i },
+  { name: "section/data load failure", re: /\bCouldn[’']t load\b|\bWe couldn[’']t load\b/i },
   { name: "404 on a real route", re: /Page Not Found/i },
   { name: "admin access gate (AdminRoute unknown)", re: /We couldn't verify your access|We couldn[’']t open this page/i },
 ];

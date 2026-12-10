@@ -11,7 +11,7 @@
  * @mutate src/components/shops/ShopEditView.tsx |     toast.dismiss(); // F2: no stale toast from an earlier try stays on screen |     // toast.dismiss() removed
  * @mutate src/components/shops/ShopEditView.tsx |       if (field) {\n        setErrors({ [field]: msg }); |       if (false) {\n        setErrors({ [field]: msg });
  * @mutate src/components/shops/shopEditForm.tsx |   Object.fromEntries(WEEKDAYS.map((_, i) => [i, { open: i >= 1 && i <= 5, opens: "09:00", closes: "17:00" }])); |   Object.fromEntries(WEEKDAYS.map((_, i) => [i, { open: false, opens: "09:00", closes: "17:00" }]));
- * @mutate src/components/shops/ShopEditView.tsx |     const fromTown = parishForCity(form.areaLabel)?.name ?? null; |     const fromTown = null;
+ * @mutate src/components/shops/ShopEditView.tsx |     const fromTown = parishForTown(form.areaLabel)?.name ?? null; |     const fromTown = null;
  * @mutate src/components/shops/ShopEditView.tsx |   const [showSos, setShowSos] = useState(false); |   const [showSos, setShowSos] = useState(true);
  * @mutate src/components/shops/ShopCategoryQuickPick.tsx | onClick={() => { setMore(false); onChange(c.slug); }} | onClick={() => { setMore(false); }}
  * @mutate src/components/shops/ShopEditView.tsx | placeholder={t("sed.areaPlaceholder")} | placeholder="Broussard"
@@ -118,11 +118,11 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
       expect((screen.getByLabelText(`${day} opens`) as HTMLInputElement).value).toBe("09:00");
     }
     expect(screen.getByRole("checkbox", { name: "Sunday" }).getAttribute("data-state")).toBe("unchecked");
-    expect(screen.queryByRole("checkbox", { name: "Lafayette" })).toBeNull(); // the long list waits behind the button
+    expect(screen.queryByRole("checkbox", { name: "Lafayette Parish" })).toBeNull(); // the long list waits behind the button
     fireEvent.change(screen.getByLabelText("Town or neighborhood"), { target: { value: "Broussard" } });
-    expect(await screen.findByRole("button", { name: "Remove Lafayette" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Remove Lafayette Parish" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Add other parishes" }));
-    expect(screen.getByRole("checkbox", { name: "Lafayette" }).getAttribute("data-state")).toBe("checked");
+    expect(screen.getByRole("checkbox", { name: "Lafayette Parish" }).getAttribute("data-state")).toBe("checked");
   });
 
   it("F6: the optional business number waits behind one tap", async () => {

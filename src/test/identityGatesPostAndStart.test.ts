@@ -14,8 +14,10 @@
  *      list, so a poster is never held by the Helpr's ID, and the day-of
  *      confirm (helper_dayof_confirmed_at) is never gated (confirm first).
  *   4. THE $2: stripe-idv-start no longer asks for the poster's setup fee first,
- *      and nothing on the Identity path writes onboarding_fee_paid, so the $2 is
- *      still charged once, at the first job's checkout (create-payment).
+ *      and nothing on the Identity path writes onboarding_fee_paid. Since owner
+ *      2026-12-09 ~4:20 PM ("Posters don't pay a fee", c71066a3c3) no poster's
+ *      checkout charges it either (create-payment owesOnboardingFee is false);
+ *      the $2 comes out of a Helpr's first payout (release-payout).
  *
  * Behaviour: src/test/pglite/identityBeforeAcceptPostAndStart.pglite.mjs
  * (13 [fix] checks red before the migration, all green after, 3x replay).
@@ -90,8 +92,10 @@ describe("Stripe Identity gates the first accept, a post and On the way (owner 2
       expect(blankComments(readFileSync(join(REPO, "supabase/functions", f), "utf8"))).not.toMatch(/onboarding_fee_paid/);
     }
     expect(body("claim_idv_attempt")).not.toMatch(/SET[^;]*onboarding_fee_paid/);
-    // ...and the first job's checkout still charges it from the same column.
+    // ...and no poster's checkout charges it (owner 2026-12-09, c71066a3c3): the $2 is taken from a Helpr's first
+    // payout instead, so the ID check has no fee of the poster's to ask for, write or skip.
     const pay = blankComments(readFileSync(join(REPO, "supabase/functions/create-payment/index.ts"), "utf8"));
-    expect(pay).toMatch(/const owesOnboardingFee = !!posterProfile && !posterProfile\.onboarding_fee_paid && onboardingFeeCents > 0;/);
+    expect(pay).toMatch(/const owesOnboardingFee = false as boolean;/);
+    expect(pay).not.toMatch(/const owesOnboardingFee = !!posterProfile/);
   });
 });

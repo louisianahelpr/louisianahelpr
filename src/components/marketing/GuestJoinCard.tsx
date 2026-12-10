@@ -21,7 +21,7 @@ export function GuestJoinCard() {
       <p className="flex flex-wrap items-center gap-x-1">
         <Link to={`/signup?redirect=${back}`} className="inline-flex min-h-11 items-center pr-2 font-semibold underline underline-offset-2">{w("pub.guestJoin.join", "Join free")}</Link>
         <span aria-hidden className="text-muted-foreground">·</span>
-        <Link to={`/login?redirect=${back}`} className="inline-flex min-h-11 items-center px-2 font-semibold underline underline-offset-2">{w("pub.guestJoin.login", "Log in")}</Link>
+        <Link to={`/login?redirect=${back}`} className="inline-flex min-h-11 items-center px-2 font-semibold underline underline-offset-2">{w("pub.guestCard.logIn", "Log in")}</Link>
       </p>
     </div>
   );
@@ -39,7 +39,7 @@ export function GuestHeaderLogin() {
   if (!isReady || user || isWebDesktop) return null;
   return (
     <Link to={`/login?redirect=${encodeURIComponent(pathname)}`} className="inline-flex min-h-11 items-center px-2 font-sans text-ds-15 font-semibold underline underline-offset-2" data-guest-header-login="">
-      {w("pub.guestJoin.login", "Log in")}
+      {w("pub.guestCard.logIn", "Log in")}
     </Link>
   );
 }

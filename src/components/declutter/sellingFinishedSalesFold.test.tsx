@@ -103,7 +103,7 @@ describe("soldstates-2: Selling folds finished sales", () => {
   // A3-78 (audit 11-01): a finished sale whose refund request waits on the seller (open, or the item dropped back
   // and not confirmed) stays in the list, never under "Show 1 finished sale".
   // @mutate src/components/declutter/DeclutterTabParts.tsx |  && !awaiting.has(l.order_id as string)).map( | ).map(
-  // @mutate src/components/declutter/useSellerReportsToAnswer.ts |   return r.status === "open" \|\| (r.status === "returning" && !!r.return_dropped_off_at && !r.returned_at); |   return false;
+  // @mutate src/components/declutter/useSellerReportsToAnswer.ts |   if (r.status === "open") return true; |   return false;
   it("A3-78: a refund request waiting on the seller keeps its sale out of the fold", async () => {
     state.cart = [line(2, "handed_over"), line(3, "handed_over"), line(4, "handed_over")];
     state.refunds = {

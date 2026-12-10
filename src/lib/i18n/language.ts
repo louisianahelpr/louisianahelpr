@@ -35,7 +35,9 @@ export function detectLang(browser: string | undefined | null): Lang {
 function initialLang(): Lang {
   const saved = safeStorage.getItem(LANG_KEY);
   if (saved === "en" || saved === "es") return saved;
-  return detectLang(typeof navigator !== "undefined" ? navigator.language : undefined);
+  // Owner 2026-12-09: "make sure everything always opens in English". No browser/phone-language guess:
+  // Spanish only once the member picks it in the language switcher (a saved "es").
+  return "en";
 }
 
 let lang: Lang = initialLang();

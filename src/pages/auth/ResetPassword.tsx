@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { Loader2, Check, X, Eye, EyeOff } from "lucide-react";
 import AuthShell from "@/components/auth/AuthShell";
 import { AuthCardHead } from "@/components/auth/AuthCardHead";
-import { signOutOtherDevices } from "@/lib/authSignOut";
+import { signOutOtherDevices } from "@/lib/authSignOutOthers";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { isWeakPasswordError, resetPasswordError, weakPasswordWords } from "@/lib/authErrors";

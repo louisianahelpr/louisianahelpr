@@ -12,8 +12,8 @@
  * Inventory: the series UI files and the SQL functions that write series
  * notifications (their newest definitions), comments blanked, strings kept.
  *
- * @mutate src/components/series/SeriesDatesPanel.tsx | Different Helprs can take different dates. A date nobody takes isn't charged, or most of it comes back to your card if it was already paid. | Different Helprs can take different dates. A date nobody takes is not charged.
- * @mutate src/components/postjob/RecurringSchedulePicker.tsx | A date nobody takes isn't charged, or most of it comes back to your card if it was already paid." | A date nobody takes isn't charged."
+ * JOB-511 (fix queue Q4-74): the series poster lines read ONE sentence, src/lib/crewMoneyCopy.ts's SERIES_DATE_BACK.
+ * @mutate src/lib/crewMoneyCopy.ts | A date nobody takes isn't charged. If it was already paid, most of it comes back to your card."; | A date nobody takes isn't charged.";
  * @mutate supabase/migrations/20261025203540_notices_never_name_the_helpr_fee.sql |            $q$or most of it comes back to your card if you already paid for it.$q$, '') | $q$.$q$, '')
  */
 import { describe, expect, it } from "vitest";
@@ -23,6 +23,7 @@ import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 
 const UI = [
+  "src/lib/crewMoneyCopy.ts",
   "src/components/postjob/RecurringSchedulePicker.tsx",
   "src/components/series/SeriesDatesPanel.tsx",
   "src/components/series/SeriesTermsLine.tsx",
@@ -57,7 +58,8 @@ describe("series copy: 'not charged' always names the refund of a paid date (LOW
       seen.push(...(code.match(NOT_CHARGED) ?? []));
       bad.push(...unqualified(code).map((s) => `${f}: ${s}`));
     }
-    expect(seen.length).toBeGreaterThanOrEqual(2);
+    // 1 since JOB-511 (fix queue Q4-74, 12-09): the picker and the panel both read crewMoneyCopy's ONE sentence.
+    expect(seen.length).toBeGreaterThanOrEqual(1);
     expect(bad).toEqual([]);
   });
 

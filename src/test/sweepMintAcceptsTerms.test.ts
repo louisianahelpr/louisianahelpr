@@ -70,6 +70,9 @@ const NO_ACCEPT: Record<string, string> = {
   // is read-only apart from the probe account, so it writes no consent rows to
   // the shared poster account either.
   "scripts/feature-switch-audience.mjs": "RPC-only monitor (feature_enabled_for), renders no page; read-only on the shared poster account",
+  // SHO-114 / Q1959: calls the declutter-ai-draft edge function (target shop_item) as the seed item's owner and reads
+  // REST; it renders no page, and declutter-ai-draft reads no consent column, so no Terms dialog can stand in its way.
+  "scripts/check-shops-ai-live.mjs": "edge-function + REST live check of the shop-item AI path (SHO-114); renders no page",
   // Stripe TEST-mode money loops (skipped under live Stripe); not audited for the dialog.
   "e2e/prod-gift-card.spec.ts": "Stripe test-mode money loop; not audited for the dialog (2026-10-07)",
   "e2e/prod-lifecycle.spec.ts": "Stripe test-mode money loop; not audited for the dialog (2026-10-07)",

@@ -5,6 +5,7 @@
 import type { NextStepValue } from "@/components/ui/NextStep";
 import type { TaskView } from "@/lib/helprTasks/api";
 import { cantFinishLine } from "@/lib/declutter/cantFinishWords";
+import { customerEndLine } from "@/lib/declutter/deliveryCustomerEndLine";
 import { orderWhen } from "@/lib/declutter/timeLeft";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
@@ -27,6 +28,7 @@ export function deliveryHeadStep(task: TaskView | null): NextStepValue | null {
     const by = new Date(new Date(task.delivered_at).getTime() + 24 * 3_600_000).toISOString();
     return { who: "you", text: t("dbuy.q4.dTapGotItBy", { when: orderWhen(by).replace(/\.$/, "") }) };
   }
-  if (task.status === "failed") return { who: "info", text: t("dbuy.q4.dDamaged") };
+  // FTU-1274: only a delivery decided as damaged says damaged; the others say how they ended.
+  if (task.status === "failed") return { who: "info", text: customerEndLine(task, "buyer", who, t("dbuy.q4.dDamaged")) };
   return null;
 }

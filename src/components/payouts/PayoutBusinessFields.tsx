@@ -7,6 +7,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 export function PayoutBusinessFields({ isBusiness, onIsBusiness, businessName, onBusinessName, disabled }: {
   isBusiness: boolean;
@@ -49,4 +50,14 @@ export function PayoutBusinessFields({ isBusiness, onIsBusiness, businessName, o
       )}
     </div>
   );
+}
+
+/**
+ * JOB-340 / FTU-0683: the same choice on the hire prompt, shown only while the member has no payout account yet (one
+ * already on file keeps its type at Stripe). `business` is useStartPayoutSetup's own state for the fields.
+ */
+export function BusinessChoiceBeforeAccount({ business }: { business: Parameters<typeof PayoutBusinessFields>[0] }) {
+  const { profile } = useCurrentUser();
+  if (!profile || profile.stripe_account_id) return null;
+  return <div className="mt-3"><PayoutBusinessFields {...business} /></div>;
 }

@@ -146,6 +146,20 @@ export function confirmConsequential(
   return (realSuccess ?? toast.success)(message, data);
 }
 
+/**
+ * FTU-1613 (audit 12-03): sonner's 4000 ms default gave a two-sentence money or job error 4 seconds, and a phone has
+ * no hover to pause it. A failure toast with no duration of its own stays 4 s plus 60 ms a character (message and
+ * description), never under 6 s or over 12 s. An explicit duration (and the critical Infinity one) is left alone.
+ */
+export function failureToastDuration(message: unknown, data?: unknown): number {
+  const text = (v: unknown) => (typeof v === "string" ? v.length : 0);
+  const description = typeof data === "object" && data !== null ? (data as { description?: unknown }).description : undefined;
+  return Math.min(12000, Math.max(6000, 4000 + 60 * (text(message) + text(description))));
+}
+
+/** The wrappers already applied, so a second applyToastPolicy (hot reload) does not wrap twice. */
+const readableWrapped = new WeakSet<object>();
+
 export function applyToastPolicy() {
   const noop = () => "" as unknown as string | number;
 
@@ -167,4 +181,16 @@ export function applyToastPolicy() {
   toast.success = suppressUnlessActionable(toast.success);
   toast.info = suppressUnlessActionable(toast.info);
   toast.message = suppressUnlessActionable(toast.message);
+
+  // FTU-1613: failures stay long enough to read (failureToastDuration). Only a payload with no duration of its own.
+  const readableLong = <T extends typeof toast.error>(real: T): T =>
+    ((message: unknown, data?: unknown) => {
+      const opts = typeof data === "object" && data !== null ? (data as { duration?: unknown }) : {};
+      const withTime = opts.duration === undefined ? { ...opts, duration: failureToastDuration(message, data) } : data;
+      return (real as (m: unknown, d?: unknown) => string | number)(message, withTime);
+    }) as T;
+  if (!readableWrapped.has(toast.error)) toast.error = readableLong(toast.error);
+  if (!readableWrapped.has(toast.warning)) toast.warning = readableLong(toast.warning);
+  readableWrapped.add(toast.error);
+  readableWrapped.add(toast.warning);
 }

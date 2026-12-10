@@ -16,7 +16,7 @@ import { lazy, Suspense, useState, type ReactNode } from "react";
 import { PayoutSetupJobNotice } from "@/components/payouts/PayoutSetupJobNotice";
 import { formatPriceFloor } from "@/lib/format";
 import { openMapsLink } from "@/lib/mapsLink";
-import { todayLocalISO } from "@/lib/dateUtils";
+import { isJobDayInLouisiana } from "@/lib/runningLateDay";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
 import { useHelprMoney } from "./JobPageParts";
@@ -47,7 +47,7 @@ export function useHelprPageMore({ job, userId, hired, posterName, onChanged }: 
     actions.push({ key: "directions", label: t("jw.page.directions"), go: () => openMapsLink(where), inMenu: true });
   }
   const posterId = job.customer_id;
-  const canSayLate = !!posterId && job.date_needed?.slice(0, 10) === todayLocalISO() && !job.helper_arrived_at;
+  const canSayLate = !!posterId && isJobDayInLouisiana(job.date_needed) && !job.helper_arrived_at;
   if (canSayLate) actions.push({ key: "running-late", label: t("jw.page.runningLate"), go: () => setLateOpen(true), inMenu: true });
   const canReport = !!job.helper_on_the_way_at && !job.has_active_dispute && !job.poster_completed_at;
   if (canReport) actions.push({ key: "report-problem", label: t("jw.page.reportProblem"), go: () => setReportOpen(true), danger: true, inMenu: true });

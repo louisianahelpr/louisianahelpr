@@ -546,7 +546,7 @@ const INFO_PAGES = {
   "/safety": {
     name: "Safety",
     h1: "Safety on Louisiana Helpr",
-    intro: "Your money is held until you approve the work, and a problem can be reported from any job. Here is how Louisiana Helpr keeps members safe.",
+    intro: "Stripe holds your money until you approve the work, and you can report a problem during a job or before you approve. Here is how Louisiana Helpr keeps members safe.",
     links: [["/fees", "Fees"], ["/help", "Help center"], ["/support", "Contact support"]],
   },
   "/25days": {

@@ -103,6 +103,7 @@ const VIOLATION_LABEL_KEYS: Readonly<Record<string, string>> = {
   "Payment app mentioned": "msg.vd.l.payApp",
   "Asking to pay outside Helpr": "msg.vd.l.directPay",
   "Asking to call": "msg.vd.l.call",
+  "Looks like contact info": "msg.vd.l.contact",
 };
 
 /** A long match is quoted, not dumped — 60 chars is enough to locate it. */

@@ -6,9 +6,9 @@
  * (Work status) while a direct offer was 'new_offers' (Job offers). The behaviour is proved in
  * src/test/pglite/jobNoticesFollowJobSwitches.pglite.mjs; these are the anchors, built from the newest definitions.
  *
- * @mutate supabase/migrations/20261030215251_job_notices_follow_job_switches.sql | 'Your Helpr cancelled', 'Your Helpr didn''t confirm', 'Offer declined', | 'Your Helpr didn''t confirm', 'Offer declined',
- * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql | WHEN p_type IN ('warning', 'job_updates') AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute' | WHEN p_type = 'warning' AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute'
- * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql | WHEN p_type = 'job_updates' AND p_title IN ('Offer declined', 'Offer expired', | WHEN p_type = 'job_updates' AND p_title IN ('Offer never',
+ * @mutate supabase/migrations/20261208013948_job_cancelled_follows_job_switch.sql | 'Your Helpr cancelled', 'Your Helpr didn''t confirm', 'Offer declined', | 'Your Helpr didn''t confirm', 'Offer declined',
+ * @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql | WHEN p_type IN ('warning', 'job_updates') AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute' | WHEN p_type = 'warning' AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute'
+ * @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql | WHEN p_type = 'job_updates' AND p_title IN ('Offer declined', 'Offer expired', | WHEN p_type = 'job_updates' AND p_title IN ('Offer never',
  * @mutate supabase/functions/_shared/notification-templates.ts |         type: "new_offers",\n        link: jobPage(f), |         type: "info",\n        link: jobPage(f),
  * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Your Helpr cancelled") { |   if (n.type === "warning" && n.title === "Your Helpr cancelled") {
  */
@@ -30,7 +30,18 @@ function newest(re: RegExp): string {
 const titlesIn = (sql: string): string[] => [...sql.matchAll(/'((?:[^']|'')+)'/g)].map((m) => m[1].replace(/''/g, "'"));
 
 const trigger = newest(/CREATE\s+TRIGGER\s+aa_notifications_job_notice_type\b[^;]*;/gi);
-const moved = titlesIn(trigger.slice(trigger.search(/NEW\.title IN/), trigger.search(/AND COALESCE/)));
+// The 'warning' title list (the back-out notices), read up to its closing parenthesis.
+const movedFrom = trigger.search(/NEW\.title IN \(/);
+const moved = titlesIn(trigger.slice(movedFrom, trigger.indexOf(")", movedFrom)));
+// JOB-550: titles moved one by one (NEW.title = '...'), e.g. every 'warning' or 'info' "Job cancelled".
+const movedOne = [...blankSqlComments(trigger).matchAll(/NEW\.title = '((?:[^']|'')+)'/g)].map((m) => m[1].replace(/''/g, "'"));
+// The newest match_type given to the job_cancelled reminder: its seed row, or a later UPDATE ... WHERE kind = 'job_cancelled'.
+const cancelledReminderType = (() => {
+  let found = "";
+  const re = /\('job_cancelled',[^\n]*?\b(?:true|false),\s*NULL,\s*'(\w+)'|SET match_type = '(\w+)'\s+WHERE kind = 'job_cancelled'/g;
+  for (const sql of migrations) for (const m of sql.matchAll(re)) found = m[1] ?? m[2];
+  return found;
+})();
 const backoutText = newest(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.backout_notice_text\s*\([\s\S]*?AS\s+(\$[A-Za-z_]*\$)[\s\S]*?\1/gi);
 const smsKind = newest(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.sms_kind_for\s*\([\s\S]*?AS\s+(\$[A-Za-z_]*\$)[\s\S]*?\1/gi).replace(/\s+/g, " ");
 
@@ -53,8 +64,10 @@ describe("job notices follow the job switches (#17)", () => {
   });
 
   it("the always-on reminders keep the type job_reminder_types matches them on", () => {
-    expect(moved).not.toContain("Job cancelled");
-    expect(moved).not.toContain("Job reposted");
+    // JOB-550 (12-07): "Job cancelled" is moved to job_updates, so its always-on reminder row is matched there.
+    expect(movedOne).toContain("Job cancelled");
+    expect(cancelledReminderType).toBe("job_updates");
+    expect([...moved, ...movedOne]).not.toContain("Job reposted");
   });
 
   it("moving a notice changes no text: disputes and cancellations still text, the quiet ones get an explicit NULL", () => {

@@ -44,6 +44,7 @@ export function DetailsSection({
   onClearVideo,
   placeholdersRefused,
   photosAfterSignup,
+  openExtras = false,
 }: DetailsSectionProps) {
   const { t: tr } = useLanguage();
   // Automatically reset to tier 0 when switching to a non-trade category
@@ -87,7 +88,7 @@ export function DetailsSection({
         icon={Camera}
         title={tr(tradeTier ? "postJob.extras.titleTrade" : "postJob.extras.title")}
         summary={imagePreviews.length > 0 ? tr(imagePreviews.length === 1 ? "postJob.extras.onePhoto" : "postJob.extras.photos", { n: imagePreviews.length }) : tr(tradeTier ? "postJob.extras.subTrade" : "postJob.extras.sub")}
-        filled={imagePreviews.length > 0 || credentialTier > 0 || !!scopeVideoUrl}
+        filled={imagePreviews.length > 0 || credentialTier > 0 || !!scopeVideoUrl || openExtras}
         testId="post-job-extras"
       >
       {/* FTU-0295: the step's subtitle pitches a photo, so the photos lead the fold, above who can apply and photo

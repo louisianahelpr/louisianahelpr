@@ -181,6 +181,23 @@ serve(async (req) => {
         const existing = await stripe.identity.verificationSessions.retrieve(profile.idv_session_id);
         previousReadable = true;
         previousStatus = existing.status;
+        // FTU-0746 / FTU-1458: the member just submitted and the processing/verified webhook has not landed, so the
+        // profile still says 'pending'. Stripe has the check: say so before any claim, and write NOTHING. Without this
+        // the claim hit attempt_limit_reached and the stranded-pending branch below moved a submitted check to manual review.
+        // A verified session is never recorded here: only stripe-idv-webhook may approve, because it runs the
+        // fingerprint + retained-ban check, restores retained strikes, flags near matches, applies the confidence
+        // threshold, stores identity_sha256 and sends the "ID check done" notice. The client keeps re-reading the
+        // profile while the sheet is open, so the webhook's write shows up by itself. A verified session naming
+        // someone else falls through to the old path (claim, then manual review), so a person sees it.
+        if (
+          profile.idv_status === "pending" &&
+          (existing.status === "processing" || (existing.status === "verified" && existing.metadata?.user_id === user.id))
+        ) {
+          return new Response(JSON.stringify({ processing: true }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            status: 200,
+          });
+        }
         if (profile.idv_status !== "manual_review" && existing.status === "requires_input" && existing.url) {
           return new Response(JSON.stringify({ url: existing.url, sessionId: existing.id }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -321,6 +338,8 @@ serve(async (req) => {
                 idv_status: "manual_review",
                 legacy_manual_review: true,
                 idv_failure_reason: "The earlier ID check could not be resumed",
+                // FTU-1443: an earlier attempt's Stripe code must not describe this one.
+                idv_failure_code: null,
               } as any)
               .eq("user_id", user.id)
               .eq("idv_status", "pending");

@@ -394,6 +394,7 @@ export async function fetchConversations(
     // Track whether the current user is the poster on this job so the
     // chat can render poster-specific quick replies (vs helper-specific).
     viewerIsPoster: jobMap.get(v.jobId)?.customer_id === uid,
+    otherIsHiredHelper: v.otherUserId !== null && jobMap.get(v.jobId)?.helper_id === v.otherUserId,
     // The receiver gate's control question (src/lib/recipientGate.ts). Null
     // for an ownerless job (poster deleted).
     posterId: jobMap.get(v.jobId)?.customer_id ?? null,
@@ -550,6 +551,7 @@ export async function buildDeepLinkPlaceholder(
     jobExpired: jobRes.data ? jobIsExpiredListing(jobRes.data) : false,
     messagingClosesAt: closesAtMap.get(deepLinkJobId) ?? null,
     viewerIsPoster: jobRes.data?.customer_id === uid,
+    otherIsHiredHelper: !counterpartyDeleted && !!jobRes.data?.helper_id && jobRes.data.helper_id === deepLinkUserId,
     posterId: jobRes.data?.customer_id ?? null,
     // Same rule as the list path above — see the comment there.
     viewerIsAssignedHelper:

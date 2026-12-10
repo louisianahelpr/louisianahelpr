@@ -13,7 +13,7 @@
  *
  * @mutate supabase/functions/create-payment/index.ts | helperDone = isHelper \|\| posterFinishes \|\| stalledPay ? true : !!job.helper_completed_at; | helperDone = isHelper \|\| stalledPay ? true : !!job.helper_completed_at;
  * @mutate supabase/functions/create-payment/index.ts |         if (refusal) throw new PublicError(posterFinishRefusalMessage(String(refusal))); |
- * @mutate supabase/functions/create-payment/index.ts |       await posterFinishRefusal(job);\n\n      // 3. MINIMUM JOB TIME |       // 3. MINIMUM JOB TIME
+ * @mutate supabase/functions/create-payment/index.ts |       await posterFinishRefusal(job);\n      posterApprovesBeforeHelprDone(job);\n\n      // 3. MINIMUM JOB TIME |       posterApprovesBeforeHelprDone(job);\n\n      // 3. MINIMUM JOB TIME
  * @mutate supabase/functions/create-payment/index.ts |       const posterFinishes = body.posterFinishes === true && !forPoster && isPoster && !isHelper; |       const posterFinishes = body.posterFinishes === true;
  * @mutate supabase/functions/create-payment/index.ts | const released = row.status === "completed" && !!row.poster_completed_at && (!!row.helper_completed_at \|\| posterFinishes \|\| stalledPay); | const released = row.status === "completed" && !!row.poster_completed_at && (!!row.helper_completed_at \|\| stalledPay);
  */
@@ -27,7 +27,7 @@ import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 /** The fixed clock the rule tests use (Tue 11/10 noon Central); the fixtures' days are relative to it, never literals. */
 const RUN_NOW = new Date("2026-11-10T18:00:00Z");
-import { posterFinishOpen, posterFinishRefusalMessage } from "../../../supabase/functions/_shared/posterFinish";
+import { posterFinishOpen, posterFinishRefusalMessage, POSTER_RELEASE_BEFORE_HELPR_DONE } from "../../../supabase/functions/_shared/posterFinish";
 
 const POSTER = { id: "poster-1", email: "poster@test.com" };
 const HELPR = { id: "helper-1", email: "helper@test.com" };
@@ -152,11 +152,13 @@ describe("create-payment release: the poster finishes the job (posterFinishes)",
     expect(jobUpdates()).toHaveLength(0);
   });
 
-  it("without the flag the poster's tap is unchanged: it still waits on the Helpr", async () => {
+  // JOB-288 (fix queue Q4-67): without the flag, the poster's plain Approve before the Helpr's done is refused (it used
+  // to stamp poster_completed_at with no gate, and auto-release paid it 24 hours later). The poster is pointed here.
+  it("without the flag the poster's tap before the Helpr's done is refused: no rule asked, no write", async () => {
     const { out } = await release(POSTER, yusefJob());
-    expect(out.bothDone).toBe(false);
+    expect(out.error).toBe(POSTER_RELEASE_BEFORE_HELPR_DONE);
     expect(scenario.rpcCalls?.some((c) => c.name === "poster_finish_job_refusal")).toBe(false);
-    expect((jobUpdates()[0]?.payload as Record<string, unknown>).status).not.toBe("completed");
+    expect(jobUpdates()).toHaveLength(0);
   });
 });
 

@@ -5,6 +5,7 @@ import { report } from "@/lib/errorLogger";
 import { currentScreen, USER_ERROR_SCREEN } from "@/lib/currentScreen";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 interface ErrorStateProps {
   /** Bold display-italic headline. */
@@ -32,9 +33,10 @@ interface ErrorStateProps {
   surfaceStyle?: CSSProperties;
 }
 
-const DEFAULT_BODY = "Tap Try again. If it sticks, our end is having a hiccup — not yours.";
-const OFFLINE_BODY = "You're offline. This reloads as soon as you're back.";
-const OFFLINE_BODY_NO_RETRY = "You're offline. Reconnect to load this.";
+/** FTU-1609: one plain voice for "something failed": no em dash, no "Tap" (wrong on desktop), no joke. */
+const DEFAULT_BODY = "Try again. If it keeps happening, it’s on our end.";
+const OFFLINE_BODY = "You’re offline. This reloads as soon as you’re back.";
+const OFFLINE_BODY_NO_RETRY = "You’re offline. Reconnect to load this.";
 
 /**
  * ErrorState — a thin specialization of EmptyState for failed data
@@ -45,7 +47,7 @@ const OFFLINE_BODY_NO_RETRY = "You're offline. Reconnect to load this.";
  * Like EmptyState, the caller supplies the flex wrapper that sizes it.
  */
 export function ErrorState({
-  title = "We couldn't load this.",
+  title = "We couldn’t load this.",
   // Default body avoids blaming the user's connection — many of the
   // failures we see in error_logs are server-side (RLS regressions, RPC
   // grant misses, edge-function timeouts), so "check your connection" sent
@@ -84,7 +86,7 @@ export function ErrorState({
     onRetry?.();
     // Only the flip back online retries; a new onRetry identity is not a reconnect.
   }, [online]);
-  const shownBody = body ?? (online ? DEFAULT_BODY : onRetry ? OFFLINE_BODY : OFFLINE_BODY_NO_RETRY);
+  const shownBody = body ?? (online ? wordInLang("core.errStateBody", DEFAULT_BODY) : onRetry ? OFFLINE_BODY : OFFLINE_BODY_NO_RETRY);
   return (
     <EmptyState
       icon={AlertTriangle}

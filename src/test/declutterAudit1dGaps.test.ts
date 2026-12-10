@@ -72,7 +72,7 @@ describe("D4-6: every Declutter link to Post a job is pre-filled", () => {
   it("Post a job reads the param: skips the start screen and fills the job", () => {
     expect(code("src/pages/post-job/usePostJobForm.ts")).toContain("searchParams.get(MATCHMAKER_PARAM) || searchParams.get(MOVING_DAY_PARAM));");
     const fx = code("src/pages/post-job/useJobFormEffects.ts");
-    expect(fx).toMatch(/const raw = searchParams\.get\(MOVING_DAY_PARAM\);\s*if \(!raw\) return;\s*const p = buildMovingDayPrefill\(raw, todayYmd\(\)\);\s*setCategory\(p\.category\);\s*setTitle\(p\.title\);\s*setDescription\(p\.description\);\s*if \(p\.dateNeeded\) setDateNeeded\?\.\(p\.dateNeeded\);/);
+    expect(fx).toMatch(/const raw = searchParams\.get\(MOVING_DAY_PARAM\);\s*if \(!raw\) return;\s*if \(skipPrefill\) return;[^\n]*\s*const p = buildMovingDayPrefill\(raw, todayYmd\(\)\);\s*setCategory\(p\.category\);\s*setTitle\(p\.title\);\s*setDescription\(p\.description\);\s*if \(p\.dateNeeded\) setDateNeeded\?\.\(p\.dateNeeded\);/);
   });
 });
 

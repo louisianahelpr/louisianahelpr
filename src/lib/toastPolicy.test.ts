@@ -63,8 +63,9 @@ describe("applyToastPolicy", () => {
     toast.error("Card declined");
     toast.warning("Payout failed — retry manually.");
 
-    expect(real.error).toHaveBeenCalledWith("Card declined");
-    expect(real.warning).toHaveBeenCalledWith("Payout failed — retry manually.");
+    // FTU-1613: never suppressed; given a readable duration when the caller set none.
+    expect(real.error).toHaveBeenCalledWith("Card declined", { duration: 6000 });
+    expect(real.warning).toHaveBeenCalledWith("Payout failed — retry manually.", { duration: 6000 });
   });
 });
 

@@ -26,6 +26,24 @@ export function filledUrl(url: string | null | undefined): string | null {
   return /^https?:\/\/[^\s[\]]+$/i.test(v) ? v : null;
 }
 
+/**
+ * A business's page link for the lineup: an `https:` URL that parses as one, else null (no `http:`, `data:`,
+ * `javascript:` or anything else). The same https rule as storagePath.ts's safeDocumentUrl, kept here, in the
+ * page's own import-free read, so /sponsor does not download storagePath.ts: that module is signed-in code (Declutter,
+ * Messages), and src/test/publicPagesSkipSignedInChunks.test.ts keeps signed-in chunks off the public pages (12-7).
+ */
+export function httpsPageUrl(url: string | null | undefined): string | null {
+  if (typeof url !== "string") return null;
+  const v = url.trim();
+  if (!/^https:\/\/[^\s]+$/i.test(v)) return null;
+  try {
+    return new URL(v).protocol === "https:" ? v : null;
+  } catch {
+    // Unparseable as a URL: refusing it IS the answer, not a swallowed error.
+    return null;
+  }
+}
+
 /** Keep only the items whose chosen text fields are all filled in. */
 export function onlyFilled<T>(items: readonly T[], fields: (item: T) => Array<string | null | undefined>): T[] {
   return items.filter((item) => fields(item).every((f) => !hasPlaceholder(f)));

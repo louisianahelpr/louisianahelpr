@@ -2,7 +2,7 @@ import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ComposerField } from "@/components/richMessageInput/ComposerField";
 import { Send, Plus, X, FileText, Loader2, Mic, MicOff, Square } from "lucide-react";
 import { toast } from "sonner";
 import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
@@ -433,7 +433,7 @@ export const RichMessageInput = ({
         </div>
       )}
 
-      <div className="flex gap-1.5 items-center">
+      <div className="flex gap-1.5 items-end">
         {/* One "+" instead of a row of source buttons.
         
             The composer used to lead with a paperclip AND a map pin, then
@@ -459,18 +459,17 @@ export const RichMessageInput = ({
           {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-5 h-5" />}
         </Button>
         )}
-        <Input
+        <ComposerField
           aria-label={t("chat.typeMessage")}
           placeholder={
             voice.isListening
               ? voice.interimText || t("chat.listening")
               : t("chat.placeholder") // short enough never to clip at 375 (audit #53)
           }
-          enterKeyHint="send"
           autoCapitalize="sentences"
           value={text}
           onChange={(e) => { setText(e.target.value); notifyTyping(); }}
-          onKeyDown={(e) => e.key === "Enter" && handleSend()}
+          onSendKey={() => void handleSend()}
           maxLength={MESSAGE_MAX_LENGTH}
           // `min-w-0` is load-bearing, not tidiness: a flex item's automatic
           // minimum size is its content size, so without it the field refuses

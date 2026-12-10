@@ -29,7 +29,7 @@
  * 20260923205635: (a) 8 functions, (b) the same 8 (14 links).
  *
  * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | v_link := '/home?job=' \|\| v_job.id::text; | v_link := '/home';
- * @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql | '/posts?job=' \|\| v_locked.id::text, | '/posts',
+ * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql | '/posts?job=' \|\| v_locked.id::text, | '/posts',
  * @mutate supabase/migrations/20260927060952_low_rating_alert_links_person.sql | '/admin?view=people&user=' \|\| p_reviewee_id, | '/admin?view=fraud&user=' \|\| p_reviewee_id,
  * @mutate src/test/helpers/effectiveFunctionDefs.ts | const next = pgRegexpReplace(cur.stmt, r.pattern, r.replacement, r.flags); | const next = cur.stmt;
  */
@@ -56,6 +56,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-542 (fix queue 12-03 Q4-61): a job chat is no longer emailed per message; the first unread reminder (15 min)
+  // emails it instead, so the sweep now posts to send-notification-email with the same chat link its bell row writes.
+  "20261209214117_q4_61_message_alerts_follow_the_chat.sql::sweep_unread_message_reminders",
   // FTU-0245 (fix queue 12-03 Q3-22): "<Name> applied ... Next: review and pick a Helpr" opens that job's applicants,
   // '/posts?job=<id>&applicants=1' (useManageDeepLink applicantsLinkJobId), not only its card ('/posts?job=<id>').
   "20261207173930_application_notice_opens_applicants.sql::notify_on_application",
@@ -76,6 +79,10 @@ const INTENDED_LINK_CHANGES = new Set([
   // (supabase/functions/_shared/accountReopenedNotice.ts), whose link is '/home' (ACCOUNT_REOPENED_LINK: the member can
   // post, apply and message again), not '/profile'. Proof: src/test/pglite/accountReopenedNotice.pglite.mjs.
   "20261204003000_account_reopened_one_notice.sql::sweep_expired_auto_bans",
+  // FTU-1633 (fix queue 12-03 Q3-36 review): the sweep holds an open ban-review case instead of lifting it, and tells
+  // the member once that the pause is still on ('/account-banned', where a restricted member lands). The release
+  // branch keeps its '/home' notice. Proof: src/test/pglite/banReviewHoldsRestriction.pglite.mjs.
+  "20261209120100_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql::sweep_expired_auto_bans",
   // JOB-054 (audit 12-03): the Helpr holding a funded direct offer gets the same edit notice the applicants get, a
   // second INSERT with the same '/jobs/<id>' link.
   "20261203200000_passed_notice_and_offered_helpr_hears_edits.sql::jobs_open_edit_tells_applicants",
@@ -221,6 +228,10 @@ const INTENDED_LINK_CHANGES = new Set([
   // sends one "Your crew finished" notice instead; both link the poster's own card ('/posts?job=<id>', where approve
   // is), with job_id. The roll-up wrote no notice before, so the links are added, none removed.
   "20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql::rpc_group_member_mark_done",
+  // JOB-505 (fix queue 12-03 Q4-74): an under-filled crew starting at its hire cutoff now also tells each member who
+  // accepted their spot, on the job's Working link ('/jobs?job=<id>'), with job_id. The poster's notice and its link
+  // are unchanged; nothing gone, one notice added. Proof: src/test/pglite/crewStartTellsMembers.pglite.mjs.
+  "20261209234500_crew_start_notice_tells_members.sql::start_underfilled_crews",
   // DEC-569 review: the Declutter check alerts to the team now open Admin > Declutter ('/admin?view=declutter'), where
   // the held listings are, instead of Admin > Payouts.
   "20261207110215_declutter_check_alerts_open_admin_declutter.sql::declutter_hold_unchecked_listings",

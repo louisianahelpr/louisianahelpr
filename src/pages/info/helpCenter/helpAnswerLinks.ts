@@ -37,11 +37,31 @@ export const HELP_ANSWER_LINKS: ReadonlyMap<string, readonly HelpAnswerLink[]> =
   }),
 );
 
-/** The links to draw under one answer, by its anchor id; members-only links left out for a guest. */
-export function useHelpAnswerLinks(): (anchor: string) => readonly HelpAnswerLink[] | undefined {
+/**
+ * FTU-1548: an answer that names a screen ("Go to You › Settings › Account and security", "contact support below")
+ * gets a link to that screen under it, so the reader does not have to back out and hunt for it. Read off the answer's
+ * own words (English or Spanish), so every answer that names one is covered, not only the listed questions.
+ */
+const NAMED_SCREENS: ReadonlyArray<{ re: RegExp; link: HelpAnswerLink }> = [
+  { re: /Account and security|Cuenta y seguridad/, link: { to: "/profile?tab=security", key: "fd.help.linkSecurity", en: "Account and security", membersOnly: true } },
+  { re: /Money › Receipts|Dinero › Recibos/, link: { to: "/profile?tab=receipts", key: "fd.help.linkReceipts", en: "Receipts", membersOnly: true } },
+  { re: /contact support|comuníquese con soporte/i, link: { to: "/support", key: "fd.help.linkSupport", en: "Contact support" } },
+];
+
+/** FTU-1548: the screens one answer names, by its own words. */
+export function helpAnswerTextLinks(answer: string): HelpAnswerLink[] {
+  return NAMED_SCREENS.filter((s) => s.re.test(answer)).map((s) => s.link);
+}
+
+/**
+ * The links to draw under one answer: the listed ones by its anchor id, then any screen its words name (one link per
+ * page); members-only links left out for a guest.
+ */
+export function useHelpAnswerLinks(): (anchor: string, answer?: string) => readonly HelpAnswerLink[] | undefined {
   const { user } = useAuthReady();
-  return (anchor) => {
-    const links = HELP_ANSWER_LINKS.get(anchor)?.filter((l) => !l.membersOnly || !!user);
-    return links && links.length > 0 ? links : undefined;
+  return (anchor, answer) => {
+    const all = [...(HELP_ANSWER_LINKS.get(anchor) ?? []), ...(answer ? helpAnswerTextLinks(answer) : [])];
+    const links = all.filter((l, i) => (!l.membersOnly || !!user) && all.findIndex((x) => x.to === l.to) === i);
+    return links.length > 0 ? links : undefined;
   };
 }

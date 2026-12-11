@@ -94,6 +94,14 @@ describe("DEC-416: a deal that fell through is not Accepted", () => {
     expect(wantedNextStep(post({ replies: [reply({ deal: "paid", paid: true })] }), true).text).not.toContain("fell through");
   });
 
+  it("DEC-416 a cancelled deal whose item is not a match never says the item is back up", () => {
+    const gone = wantedNextStep(post({ replies: [reply({ deal: "cancelled_by_seller" })], matches: [] }), false).text;
+    expect(gone).toContain("fell through");
+    expect(gone).not.toContain("back up");
+    const back = wantedNextStep(post({ replies: [reply({ deal: "cancelled_by_seller" })], matches: [{ id: "i1", title: "Red bike", price_cents: 2500 }] }), false).text;
+    expect(back).toContain("back up");
+  });
+
   it("DEC-416 the migration returns the newest cart line's status as deal", () => {
     const sql = read("supabase/migrations/20261211200000_q4_113_my_wanted_deal_and_photo_state.sql");
     expect(sql).toMatch(/'deal', \(SELECT c\.status FROM public\.declutter_cart_items c\s+WHERE c\.offer_id = o\.id AND c\.buyer_id = v_uid\s+ORDER BY c\.created_at DESC LIMIT 1\)/);

@@ -10,7 +10,8 @@ import { useCallback, useRef, useState } from "react";
 import { metresBetween } from "../../../supabase/functions/_shared/addressMatch";
 import { track } from "@/lib/analytics";
 
-export interface AddressPoint { lat: number; lng: number; address: string }
+/** `here`: the member set it by standing there ("I'm at this address"); the map can't find the address by its words. */
+export interface AddressPoint { lat: number; lng: number; address: string; here?: true }
 
 /** How far a shared location may be from the town or street we did find: a big rural parish, not a neighboring one. */
 const SHARED_LOCATION_MAX_METRES = 40_000;
@@ -37,7 +38,14 @@ export function useExactAddressPoint(notFoundCode: "invalid_location" | "address
   /** The saved point for this address, or throws Error(<code>) for declutterErrorMessage. */
   const locate = useCallback(async (raw: string, opts?: { allowApproximate?: boolean; forPickup?: boolean }): Promise<AddressPoint & { approximate?: boolean }> => {
     const address = raw.trim();
-    if (point && point.address === address) return point;
+    if (point && point.address === address) {
+      // FTU-0850: said to the server at Post or Save, never earlier: a guest fills the form before signing in.
+      if (opts?.forPickup && point.here) {
+        const { markSellerSetPoint } = await import("@/lib/declutter/confirmSpot");
+        await markSellerSetPoint(point.lat, point.lng);
+      }
+      return point;
+    }
     if (opts?.forPickup && rough.current?.address === address) return { ...rough.current, approximate: true };
     const { lookUpAddress } = await import("@/lib/addressLookup");
     const found = await lookUpAddress(address);
@@ -82,7 +90,7 @@ export function useExactAddressPoint(notFoundCode: "invalid_location" | "address
         track("address_location_refused", { reason: "too_far" });
         throw refused("location_far_from_address");
       }
-      const p = { lat: here.lat, lng: here.lng, address: inexact.address };
+      const p: AddressPoint = { lat: here.lat, lng: here.lng, address: inexact.address, here: true };
       setPoint(p);
       setInexact(null);
       track("address_location_used", {});

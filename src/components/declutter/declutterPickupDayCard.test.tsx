@@ -24,6 +24,7 @@ const state = vi.hoisted(() => ({
   calls: [] as string[],
   addressAsked: [] as string[],
   addressFails: false,
+  bySeller: [] as string[],
   errors: [] as string[],
   outAt: {} as Record<string, string | null>,
   times: {} as Record<string, { pickup_slot_start: string; pickup_slot_end: string }>,
@@ -44,6 +45,8 @@ vi.mock("@/lib/declutter/orderPickupTimes", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/orderPickupTimes")>()),
   fetchOrderPickupTimes: async (ids: string[]) => ids.filter((id) => state.times[id]).map((id) => ({ id, book_by: null, ...state.times[id] })),
 }));
+// FTU-0850: every address here is one the map found.
+vi.mock("@/lib/declutter/confirmSpot", () => ({ fetchSpotSetBySeller: async (id: string) => state.bySeller.includes(id) }));
 vi.mock("@/lib/declutter/meetup", () => ({
   fetchOrderMeetup: async () => ({ spot_name: "Central Library", spot_address: "7711 Goodwood Blvd", spot_lat: 30.44, spot_lng: -91.1 }),
   meetupMapUrl: (m: { spot_name: string }) => `https://maps.apple.com/?q=${encodeURIComponent(m.spot_name)}`,
@@ -71,6 +74,7 @@ beforeEach(() => {
   state.calls = [];
   state.addressAsked = [];
   state.addressFails = false;
+  state.bySeller = [];
   state.errors = [];
   state.outAt = {};
   state.times = {};
@@ -136,6 +140,18 @@ describe("the pickup-day card", () => {
     show([order("a", "pickup_home")], [booked("a", { buyer_on_way_at: new Date().toISOString() })]);
     expect(screen.getByRole("status")).toHaveTextContent("The seller knows you're on the way.");
     expect(screen.queryByRole("button", { name: "I'm on my way" })).toBeNull();
+  });
+
+  // @mutate src/components/declutter/DeclutterPickupDayCard.tsx | address: s.byPoint ? null : s.address | address: s.address
+  it("FTU-0850: a spot the seller set themselves stays out of the address-only route, and the card says so", async () => {
+    state.bySeller = ["item-b"];
+    show([order("a", "pickup_home"), order("b", "pickup_home"), order("c", "pickup_home")],
+      [booked("a", { slot_start: at(10) }), booked("b", { slot_start: at(12) }), booked("c", { slot_start: at(14) })]);
+    const href = (await screen.findByRole("link", { name: "Route for all 2" })).getAttribute("href") ?? "";
+    expect(href).not.toContain(encodeURIComponent("item-b Main St"));
+    expect(href).toContain(encodeURIComponent("item-c Main St"));
+    expect(screen.getByText(/isn't in this route/)).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Directions" })).toHaveLength(3);
   });
 
   it("several pickups: one route link through every place, in time order", async () => {

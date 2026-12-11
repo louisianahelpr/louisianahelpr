@@ -13,6 +13,9 @@
 --   declutter_mark_rough_pickup_point(lat, lng)     the app, before it saves such a point
 --   declutter_my_unconfirmed_spots()                the seller's addresses still to confirm, and the sales waiting on each
 --   declutter_confirm_pickup_spot(address, lat, lng) "I'm at this address"
+--   declutter_mark_seller_set_point(lat, lng)       the same tap while posting: kept as a spot the seller set themselves
+--   declutter_item_spot_set_by_seller(item)         the buyer's card: is the point I was given one the seller set? Only then
+--                                                   does Directions use the point; every other address goes as its words
 --   declutter_confirm_spot_reminder_sweep()         tells the seller once a sale waits on it, then once a day (6 at most)
 -- UNTIL IT IS CONFIRMED: the buyer gets the address with no map point (declutter_item_address, declutter_order_place),
 -- Helpr delivery is neither quoted nor ordered (declutter_refuse_rough_delivery, read by declutter_delivery_quote and by a
@@ -44,6 +47,25 @@ GRANT ALL ON TABLE public.declutter_rough_pickup_points TO service_role;
 COMMENT ON TABLE public.declutter_rough_pickup_points IS
   'Declutter FTU-0850: the street or town points a seller posted with because the map could not find the house. A stored '
   'pickup point equal to one of these is not confirmed yet. No client privilege.';
+
+-- The points a seller set by standing there. A maps app can't find these addresses by their words, so the buyer who
+-- already gets the point (declutter_item_address) is sent to it. Never read for any other address.
+CREATE TABLE IF NOT EXISTS public.declutter_seller_set_points (
+  seller_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  lat numeric(9,6) NOT NULL CHECK (lat BETWEEN -90 AND 90),
+  lng numeric(9,6) NOT NULL CHECK (lng BETWEEN -180 AND 180),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (seller_id, lat, lng)
+);
+ALTER TABLE public.declutter_seller_set_points ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.declutter_seller_set_points FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.declutter_seller_set_points TO service_role;
+COMMENT ON TABLE public.declutter_seller_set_points IS
+  'Declutter FTU-0850: pickup points a seller set with "I''m at this address", because the map could not find the house. '
+  'Directions go to the point for these only. No client privilege.';
+
+-- A return photo taken while the seller's spot was still rough: where it was taken proves nothing, so the admin is told.
+ALTER TABLE public.declutter_refund_requests ADD COLUMN IF NOT EXISTS return_spot_unchecked boolean NOT NULL DEFAULT false;
 
 -- Internal: the order's pickup points that are still rough (none = every point is exact or confirmed).
 CREATE OR REPLACE FUNCTION public.declutter_order_rough_spots(p_order_id uuid)
@@ -89,7 +111,34 @@ $fn$;
 REVOKE ALL ON FUNCTION public.declutter_mark_rough_pickup_point(numeric, numeric) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.declutter_mark_rough_pickup_point(numeric, numeric) TO authenticated, service_role;
 
--- The seller's own addresses still to confirm: saved pickup places, and paid sales the buyer comes to the house for.
+-- "I'm at this address" while posting: the app calls this before it saves the seller's own position as a pickup point.
+CREATE OR REPLACE FUNCTION public.declutter_mark_seller_set_point(p_lat numeric, p_lng numeric)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+DECLARE
+  v_uid uuid;
+BEGIN
+  PERFORM public.require_feature('declutter');
+  IF public.is_caller_banned() THEN
+    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';
+  END IF;
+  v_uid := public.declutter_assert_member(true);
+  IF p_lat IS NULL OR p_lng IS NULL OR p_lat NOT BETWEEN -90 AND 90 OR p_lng NOT BETWEEN -180 AND 180
+     OR (SELECT count(*) FROM public.declutter_seller_set_points k WHERE k.seller_id = v_uid) >= 200 THEN
+    RAISE EXCEPTION 'invalid_location' USING ERRCODE = '22023';
+  END IF;
+  INSERT INTO public.declutter_seller_set_points (seller_id, lat, lng) VALUES (v_uid, p_lat, p_lng)
+  ON CONFLICT (seller_id, lat, lng) DO NOTHING;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.declutter_mark_seller_set_point(numeric, numeric) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.declutter_mark_seller_set_point(numeric, numeric) TO authenticated, service_role;
+
+-- The seller's own addresses still to confirm: saved pickup places, paid sales the buyer comes to the house for, and
+-- sales whose item is on its way back (the return photo is checked at the address too).
 CREATE OR REPLACE FUNCTION public.declutter_my_unconfirmed_spots()
 RETURNS TABLE (address text, order_ids uuid[])
 LANGUAGE plpgsql
@@ -116,6 +165,12 @@ BEGIN
           CROSS JOIN LATERAL public.declutter_order_rough_spots(o.id) s
          WHERE o.seller_id = v_uid AND o.status = 'paid' AND o.handover IN ('porch', 'pickup_home')
            AND NOT EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o.id AND h.seller_confirmed_at IS NOT NULL)
+        UNION
+        SELECT btrim(s.address), o.id
+          FROM public.declutter_refund_requests rr
+          JOIN public.declutter_orders o ON o.id = rr.order_id
+          CROSS JOIN LATERAL public.declutter_order_rough_spots(o.id) s
+         WHERE o.seller_id = v_uid AND rr.status = 'returning' AND rr.return_way = 'drop_off' AND rr.return_dropped_off_at IS NULL
       ) m
      WHERE m.addr IS NOT NULL
      GROUP BY lower(regexp_replace(m.addr, '\s+', ' ', 'g'));
@@ -190,7 +245,12 @@ BEGIN
    WHERE t.seller_id = v_uid AND k.seller_id = v_uid AND k.lat = t.pickup_lat AND k.lng = t.pickup_lng
      AND lower(regexp_replace(btrim(t.pickup_address), '\s+', ' ', 'g')) = v_key;
   GET DIAGNOSTICS v_n = ROW_COUNT;
-  RETURN v_set + v_n;
+  v_set := v_set + v_n;
+  IF v_set > 0 THEN
+    INSERT INTO public.declutter_seller_set_points (seller_id, lat, lng) VALUES (v_uid, v_lat, v_lng)
+    ON CONFLICT (seller_id, lat, lng) DO NOTHING;
+  END IF;
+  RETURN v_set;
 END;
 $fn$;
 REVOKE ALL ON FUNCTION public.declutter_confirm_pickup_spot(text, numeric, numeric) FROM PUBLIC, anon;
@@ -305,6 +365,28 @@ BEGIN
      WHERE p.item_id = p_item_id;
 END;
 $function$;
+
+-- Is the point declutter_item_address gives this caller one the seller set themselves? It asks that function, so it
+-- answers nobody who isn't given the point, and false while the spot is not confirmed (no point is given then).
+CREATE OR REPLACE FUNCTION public.declutter_item_spot_set_by_seller(p_item_id uuid)
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+BEGIN
+  IF p_item_id IS NULL THEN
+    RETURN false;
+  END IF;
+  RETURN EXISTS (
+    SELECT 1 FROM public.declutter_item_address(p_item_id) a
+      JOIN public.declutter_items i ON i.id = p_item_id
+      JOIN public.declutter_seller_set_points k ON k.seller_id = i.seller_id AND k.lat = a.pickup_lat AND k.lng = a.pickup_lng);
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.declutter_item_spot_set_by_seller(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.declutter_item_spot_set_by_seller(uuid) TO authenticated, service_role;
 
 -- declutter_order_place, from 20261210231722_q4_95_no_show_and_handover.sql
 CREATE OR REPLACE FUNCTION public.declutter_order_place(p_order_id uuid)
@@ -584,19 +666,14 @@ BEGIN
         RAISE EXCEPTION 'not_at_meetup' USING ERRCODE = '22023', HINT = 'Take the photo at the meeting spot.';
       END IF;
     ELSE
-      -- CHANGED (FTU-0850): a photo is never measured from a point the seller has not confirmed.
-      IF EXISTS (SELECT 1 FROM public.declutter_order_rough_spots(o.id))
-         OR EXISTS (SELECT 1 FROM public.declutter_cart_items c
-                      JOIN public.declutter_item_private p ON p.item_id = c.item_id
-                      JOIN public.declutter_rough_pickup_points k ON k.seller_id = o.seller_id AND k.lat = p.pickup_lat AND k.lng = p.pickup_lng
-                     WHERE c.order_id = o.id) THEN
+      -- CHANGED (FTU-0850): a photo is never measured from a point the seller has not confirmed. Asked and measured on
+      -- the ORDER's points, as the porch photo: the place frozen at checkout, where the buyer comes, else the items' own.
+      IF EXISTS (SELECT 1 FROM public.declutter_order_rough_spots(o.id)) THEN
         RAISE EXCEPTION 'pickup_spot_needed' USING ERRCODE = '55000',
           HINT = 'Confirm your pickup spot first.';
       END IF;
-      SELECT min(public.helpr_task_distance_m(p_lat, p_lng, p.pickup_lat, p.pickup_lng)) INTO v_m
-        FROM public.declutter_cart_items c
-        JOIN public.declutter_item_private p ON p.item_id = c.item_id
-       WHERE c.order_id = o.id;
+      SELECT min(public.helpr_task_distance_m(p_lat, p_lng, pt.lat, pt.lng)) INTO v_m
+        FROM public.declutter_order_pickup_points(o.id) pt;
       IF v_m IS NULL OR v_m > 200 THEN
         RAISE EXCEPTION 'not_at_pickup' USING ERRCODE = '22023', HINT = 'Take the photo at the pickup address.';
       END IF;
@@ -709,14 +786,64 @@ BEGIN
   IF v_m IS NULL OR v_m > v_max THEN
     RAISE EXCEPTION 'not_at_pickup' USING ERRCODE = '22023', HINT = 'Take the photo at the seller''s pickup address.';
   END IF;
-  UPDATE public.declutter_refund_requests SET return_photo_path = p_photo_path, return_dropped_off_at = now()
+  -- v_max > 200: the photo's place could not be checked. The seller, and an admin if it comes to that, are told so.
+  UPDATE public.declutter_refund_requests SET return_photo_path = p_photo_path, return_dropped_off_at = now(),
+         return_spot_unchecked = v_max > 200
    WHERE id = r.id;
   PERFORM public.declutter_notify(o.seller_id, 'declutter_refunds', 'The buyer brought the item back',
-    'The buyer left the item at your pickup address and took a photo. Check it, then tap "I got it back" to send the refund.',
+    CASE WHEN v_max > 200
+      THEN 'The buyer says they left the item at your pickup address and took a photo. We couldn''t check the spot on the map, so look for it first. If it''s there, tap "I got it back" to send the refund.'
+      ELSE 'The buyer left the item at your pickup address and took a photo. Check it, then tap "I got it back" to send the refund.' END,
     '/declutter?view=selling', v_uid);
   RETURN jsonb_build_object('result', 'dropped_off', 'distance_m', v_m);
 END;
 $fn$;
+
+-- declutter_refund_request_sweep, from 20261030071818_declutter_returns.sql
+CREATE OR REPLACE FUNCTION public.declutter_refund_request_sweep()
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+DECLARE
+  d record;
+  r public.declutter_refund_requests;
+  v_n integer := 0;
+BEGIN
+  FOR d IN
+    SELECT x.id, x.order_id FROM public.declutter_refund_requests x
+     WHERE (x.status = 'open' AND x.answer_by <= now()) OR (x.status = 'offered' AND x.offer_answer_by <= now())
+        OR (x.status = 'returning' AND x.return_by <= now() AND public.declutter_return_backstop_at(x) <= now())
+     ORDER BY x.created_at
+     LIMIT 200
+  LOOP
+    BEGIN
+      PERFORM public.declutter_lock_order(d.order_id);
+      SELECT * INTO r FROM public.declutter_refund_requests WHERE id = d.id FOR UPDATE;
+      IF (r.status = 'open' AND r.answer_by <= now()) OR (r.status = 'offered' AND r.offer_answer_by <= now())
+         OR (r.status = 'returning' AND public.declutter_return_backstop_at(r) <= now()) THEN
+        PERFORM public.declutter_refund_request_to_admin(r.id,
+          CASE WHEN r.status = 'open' THEN 'the seller did not answer in 24 hours'
+               WHEN r.status = 'returning' AND r.return_dropped_off_at IS NOT NULL
+                 THEN 'the buyer dropped the item off with a photo but the seller did not confirm getting it back'
+                      -- CHANGED (FTU-0850): the photo's place proves nothing while the seller's spot was unconfirmed.
+                      || CASE WHEN r.return_spot_unchecked THEN '. Where the photo was taken was not checked: the map could not find the seller''s address'
+                              ELSE '' END
+               WHEN r.status = 'returning' THEN 'the seller agreed to a full refund but did not confirm getting the item back in time'
+               ELSE format('the seller offered $%s back and the buyer did not answer in 24 hours', to_char(r.offer_cents / 100.0, 'FM999990.00')) END);
+        v_n := v_n + 1;
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      -- One bad request never stops the rest; it is logged and retried next run (lh-money-escrow review, should-fix 3).
+      PERFORM public.log_cron_defect('declutter_refund_request_sweep', d.id::text, SQLERRM);
+    END;
+  END LOOP;
+  RETURN jsonb_build_object('to_admin', v_n);
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.declutter_refund_request_sweep() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.declutter_refund_request_sweep() TO service_role;
 
 REVOKE ALL ON FUNCTION public.declutter_item_address(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.declutter_item_address(uuid) TO authenticated, service_role;

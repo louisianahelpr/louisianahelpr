@@ -983,8 +983,8 @@ export const enDeclSell = {
   // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
   "dsl.exactSpot.postNow": "You can post now. Before your first pickup we'll ask you to confirm the spot from home.",
   "dsl.exactSpot.saveNow": "You can save it now. Before your first pickup we'll ask you to confirm the spot from home.",
-  "dsl.exactSpot.noDelivery": "Helpr delivery isn't offered until you confirm the spot.",
-  "dsl.exactSpot.hereNow": "At this address now? Use your location to set the spot today. It only marks our map. Buyers only see the address you typed after they pay, and a delivery Helpr sees it when they take the job. Or check the address for a typo.",
+  "dsl.exactSpot.noDelivery": "Buyers can't get Helpr delivery until you confirm the spot.",
+  "dsl.exactSpot.hereNow": "At this address now? Use your location to set the spot today. The buyer who pays gets the address and this spot for directions. A delivery Helpr gets them when they take the job. Or check the address for a typo.",
 } as const;
 
 addEnglish(enDeclSell);

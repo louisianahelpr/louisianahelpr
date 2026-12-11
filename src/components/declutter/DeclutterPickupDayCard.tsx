@@ -14,6 +14,8 @@ import { fetchItemAddress, fetchMyHandover, onMyWay, type MyBooking } from "@/li
 import { fetchOrderMeetup, meetupMapUrl } from "@/lib/declutter/meetup";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { routeMapsUrl } from "@/lib/declutter/route";
+import { fetchSpotSetBySeller } from "@/lib/declutter/confirmSpot";
+import { mapsSearchUrl } from "@/lib/mapsLink";
 import { pickupsToday, type PickupOrderLike, type PickupToday } from "@/lib/declutter/pickupDay";
 import { clockOnlyWords, fetchOrderPickupTimes, orderPickupTimesKey, type OrderPickupTimes } from "@/lib/declutter/orderPickupTimes";
 import { t, useLanguage } from "@/lib/i18n/language";
@@ -69,6 +71,19 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
       ? { queryKey: ["declutter", "order-meetup", p.order.orderId], queryFn: () => fetchOrderMeetup(p.order.orderId) }
       : { queryKey: ["declutter", "address", p.order.lines[0]?.item_id], queryFn: () => (p.order.lines[0]?.item_id ? fetchItemAddress(p.order.lines[0].item_id) : Promise.resolve(null)) }),
   });
+  // FTU-0850: a seller the map couldn't place set the spot by standing there, so a search of those words drops the pin in
+  // town. Asked only once the address came with a point; every other address goes to Maps as its words (mapsLink.ts).
+  const setBySeller = useQueries({
+    queries: today.map((p, i) => {
+      const itemId = p.order.handover === "meetup" ? null : p.order.lines[0]?.item_id ?? null;
+      const a = places[i]?.data as { pickup_lat?: number | null } | null | undefined;
+      return {
+        queryKey: ["declutter", "spot-set-by-seller", itemId],
+        queryFn: () => (itemId ? fetchSpotSetBySeller(itemId) : Promise.resolve(false)),
+        enabled: !!itemId && a?.pickup_lat != null,
+      };
+    }),
+  });
   // BUY-6 (buying audit 10-30 #6): a porch pickup offered "I'm on my way" and Directions before the seller put it
   // out, against the app's own "Don't go until we tell you it's on the porch". The porch photo (set_out_at) is on
   // the handover row, read with the order card's own key, so nothing is read twice.
@@ -92,19 +107,23 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
     const r = places[i]?.data as { spot_name?: string; spot_address?: string; spot_lat?: number; spot_lng?: number; pickup_address?: string; pickup_lat?: number | null; pickup_lng?: number | null } | null | undefined;
     if (p.order.handover === "meetup") {
       return r?.spot_name
-        ? { unconfirmed: false, name: r.spot_name, address: r.spot_address ?? null, map: meetupMapUrl({ spot_lat: r.spot_lat ?? 0, spot_lng: r.spot_lng ?? 0, spot_name: r.spot_name }) }
-        : { unconfirmed: false, name: null, address: null, map: null };
+        ? { unconfirmed: false, byPoint: false, reading: false, name: r.spot_name, address: r.spot_address ?? null, map: meetupMapUrl({ spot_lat: r.spot_lat ?? 0, spot_lng: r.spot_lng ?? 0, spot_name: r.spot_name }) }
+        : { unconfirmed: false, byPoint: false, reading: false, name: null, address: null, map: null };
     }
-    // FTU-0850: by the point the server gives, never a text search: a map that can't find the house drops the pin in the
-    // middle of town. No point yet (the seller has not confirmed the spot): the address, no Directions, and why.
+    // FTU-0850: no point yet (the seller has not confirmed the spot): the address, no Directions, and why. Until we know
+    // which kind of address it is, no Directions either: never a pin that may be wrong.
     const unconfirmed = !!r?.pickup_address && (r.pickup_lat == null || r.pickup_lng == null);
+    const bySeller = setBySeller[i]?.data;
     return {
-      unconfirmed, name: null, address: r?.pickup_address ?? null,
-      map: r?.pickup_address && r.pickup_lat != null && r.pickup_lng != null
-        ? meetupMapUrl({ spot_lat: r.pickup_lat, spot_lng: r.pickup_lng, spot_name: r.pickup_address }) : null,
+      unconfirmed, byPoint: bySeller !== false, reading: !unconfirmed && !!setBySeller[i]?.isLoading, name: null, address: r?.pickup_address ?? null,
+      map: !r?.pickup_address || r.pickup_lat == null || r.pickup_lng == null || bySeller === undefined ? null
+        : bySeller ? meetupMapUrl({ spot_lat: r.pickup_lat, spot_lng: r.pickup_lng, spot_name: r.pickup_address })
+          : mapsSearchUrl(r.pickup_address),
     };
   });
-  const route = routeMapsUrl(stops.map((s) => ({ address: s.unconfirmed ? null : s.address })));
+  // The route goes by addresses only, so a stop the map can't find by its address stays out of it.
+  const route = routeMapsUrl(stops.map((s) => ({ address: s.byPoint ? null : s.address })));
+  const routeSkips = stops.some((s) => s.byPoint && !s.reading && s.address);
   return (
     <section className="rounded-2xl border border-border bg-card p-4 space-y-4" aria-label={t("dpd.aria")}>
       <h2 className="text-base font-semibold flex items-center gap-2">
@@ -156,6 +175,7 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
           <p className="text-ds-12 text-muted-foreground">
             {t("dpd.routeOrder")}{route.left_out > 0 ? t("dpd.routeRest", { n: route.count }) : ""}
           </p>
+          {routeSkips && <p className="text-ds-12 text-muted-foreground" data-route-skips="">{t("dpd.routeSkips")}</p>}
         </div>
       )}
     </section>

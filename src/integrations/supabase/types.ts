@@ -3872,6 +3872,27 @@ export type Database = {
         }
         Relationships: []
       }
+      declutter_seller_set_points: {
+        Row: {
+          created_at: string
+          lat: number
+          lng: number
+          seller_id: string
+        }
+        Insert: {
+          created_at?: string
+          lat: number
+          lng: number
+          seller_id: string
+        }
+        Update: {
+          created_at?: string
+          lat?: number
+          lng?: number
+          seller_id?: string
+        }
+        Relationships: []
+      }
       declutter_rough_pickup_points: {
         Row: {
           created_at: string
@@ -4165,6 +4186,7 @@ export type Database = {
           return_lat: number | null
           return_lng: number | null
           return_photo_path: string | null
+          return_spot_unchecked: boolean
           return_way: string | null
           returned_at: string | null
           returned_photo_path: string | null
@@ -4200,6 +4222,7 @@ export type Database = {
           return_lat?: number | null
           return_lng?: number | null
           return_photo_path?: string | null
+          return_spot_unchecked?: boolean
           return_way?: string | null
           returned_at?: string | null
           returned_photo_path?: string | null
@@ -4234,6 +4257,7 @@ export type Database = {
           return_lat?: number | null
           return_lng?: number | null
           return_photo_path?: string | null
+          return_spot_unchecked?: boolean
           return_way?: string | null
           returned_at?: string | null
           returned_photo_path?: string | null
@@ -20158,6 +20182,8 @@ export type Database = {
         Returns: { address: string; area: string; label: string; lat: number; lng: number; weekdays: number[] }[]
       }
       declutter_mark_rough_pickup_point: { Args: { p_lat: number; p_lng: number }; Returns: undefined }
+      declutter_mark_seller_set_point: { Args: { p_lat: number; p_lng: number }; Returns: undefined }
+      declutter_item_spot_set_by_seller: { Args: { p_item_id: string }; Returns: boolean }
       declutter_my_unconfirmed_spots: { Args: never; Returns: { address: string; order_ids: string[] }[] }
       declutter_confirm_pickup_spot: { Args: { p_address: string; p_lat: number; p_lng: number }; Returns: number }
       declutter_order_rough_spots: { Args: { p_order_id: string }; Returns: { address: string; lat: number; lng: number }[] }

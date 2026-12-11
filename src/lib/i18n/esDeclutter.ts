@@ -303,7 +303,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.hv.moreWays": "Más formas de vender",
   "decl.hv.sellOne": "Vender un artículo",
   "decl.hv.otherWays": "¿Gratis, varios a la vez o mudanza?",
-  "decl.hv.ways": "Varios a la vez, gratis, o que Helpr lo publique",
+  "decl.hv.ways": "Varios a la vez, gratis, o pedir ayuda para vender",
   "decl.hv.waysMoving": "Varios a la vez, venta por mudanza, gratis, o pedir ayuda para vender",
   "decl.hv.deliver": "Entregar por pago",
   "decl.hv.deliverSub": "Lleve artículos de Declutter a compradores cerca de usted",

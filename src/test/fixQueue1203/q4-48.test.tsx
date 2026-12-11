@@ -6,7 +6,7 @@
  * DEC-459  a notice the server marks read lowers the bell (and the app-icon badge, which reads the same store) at
  *          once; coming back to the app after the reuse window re-reads the count (notificationFeed, userRealtimeBus).
  * FTU-0495 one chat message is counted once: its type 'message' notice stays off the bell (confirmed: JOB-544).
- * DEC-470  held, needs-a-change and came-down listing notices are emailed; Listings has a real Email switch
+ * DEC-470  held, needs-a-change, came-down and sale-waiting-for-a-check listing notices are emailed; Listings has a real Email switch
  *          (behaviour in real Postgres: src/test/pglite/noticeSwitchesMatch.pglite.mjs).
  * DEC-485 / FTU-0500  the Listings description names what the row sends.
  * FTU-0488 info/success notices (support replies) follow Account and safety alerts, push and email; the money rows'
@@ -15,8 +15,8 @@
  *          a grey pill with a lock.
  * V-360    the phone box asks for "Your mobile number" in a lighter grey; the sample number sits under it.
  * V-364    every switch row's description runs full width under the title and switches on a phone.
- * FTU-0473 (part) the Messages list, swipe, restore, edited mark, composer notes, application card and attach menu
- *          read their words from enMessages / esMessages instead of English literals.
+ * FTU-0473 the Messages list, swipe, restore, edited mark, composer notes, application card, attach menu, voice and
+ *          location toasts, read marks, block dialog, strike toasts and refusal toasts read their words from enMessages / esMessages instead of English literals.
  *
  * @mutate src/components/declutter/useMarkTalkRead.ts |       await qc.invalidateQueries({ queryKey: kind === "order" ? MY_ORDER_TALKS_KEY : ["declutter", "handover-talks"] }); |       void qc;
  * @mutate src/components/messages/ConversationListBody.tsx |           <OrderTalkFromLink /> |           {null}
@@ -290,9 +290,9 @@ describe("DEC-459 / FTU-0495: the bell count follows the server", () => {
 });
 
 describe("DEC-470 / DEC-485 / FTU-0500 / FTU-0488: each switch says what it sends, and sends it", () => {
-  it("DEC-470: held, needs-a-change and came-down listing notices are emailed, and only those", () => {
+  it("DEC-470: held, needs-a-change, came-down and sale-check listing notices are emailed, and only those", () => {
     const trg = newestWith(/CREATE TRIGGER trg_email_declutter_notice\s/);
-    expect(trg).toMatch(/OR \(NEW\.type = 'declutter_listings'\s+AND NEW\.title IN \('Your listing is waiting for a check', 'Your listing needs a change',\s+'Your listing came down', 'Your listing was taken down'\)\)\)/);
+    expect(trg).toMatch(/OR \(NEW\.type = 'declutter_listings'\s+AND NEW\.title IN \('Your listing is waiting for a check', 'Your listing needs a change',\s+'Your listing came down', 'Your listing was taken down',\s+'Your sale is waiting for a check'\)\)\)/);
     const listings = declutterRows.find((r) => r.key === "declutter_listings");
     expect(listings?.noEmailSwitch, "Listings has a real Email switch").toBeUndefined();
     expect(declutterRows.filter((r) => r.noEmailSwitch).length).toBe(0);
@@ -327,6 +327,9 @@ describe("DEC-470 / DEC-485 / FTU-0500 / FTU-0488: each switch says what it send
     expect(d("payments")).toBe("Job receipts and refunds.");
     expect(d("financial_alerts")).toMatch(/hold and charge on your card/);
     expect(d("system_alerts")).toMatch(/replies from our support team/);
+    // Review follow-up: application results ride the same switch ('info'), so the row says so in both languages.
+    expect(d("system_alerts")).toMatch(/application results/);
+    expect(esNotifPrefs["np.d.system_alerts"]).toMatch(/resultados de solicitudes/);
     expect(esNotifPrefs["np.d.system_alerts"]).toMatch(/respuestas de nuestro equipo de ayuda/);
     for (const k of ["payments", "financial_alerts", "system_alerts"]) expect(enNotifPrefs[`np.d.${k}` as keyof typeof enNotifPrefs]).toBe(d(k));
   });
@@ -388,12 +391,22 @@ describe("FTU-0473: Messages words reach Spanish members", () => {
     "src/components/messages/MessageBubble.tsx": [" · Edited\""],
     "src/components/messages/chatView/ChatComposer.tsx": ["Not sent\n", "Your application's in"],
     "src/components/messages/chatView/ApplicationNoteCard.tsx": ["Their application\n", "Applied {", 'toLocaleDateString("en-US"'],
+    "src/components/RichMessageInput.tsx": ["Voice dictation isn't", "Couldn't start a voice note", "too large", "Couldn't upload that", "can't share location", "Location access denied", "Recording…", "Voice note —", "Stop dictating", "Types what you say"],
+    "src/components/messages/chatView/ChatComposer.tsx#2": ["Replying to"],
+    "src/components/ChatPresence.tsx": ['aria-label="Delivered"', 'title="Delivered"', "            Delivered\n", '`Read ${', '"Read"', "`Read by"],
+    "src/components/BlockUserDialog.tsx": ["Block {blockedUserName}?", "Sign in to continue", "Couldn't block this person", "also cancels", "You will pay about", "You won&apos;t see", "They can&apos;t apply", "They won&apos;t be notified", "Open Declutter offers and trades", "Jobs cancelled:", "Show all {jobs.length}", "That covers", "You get most of the rest", "Mute instead", "Reason (optional", "Also report {blockedUserName}", "Blocking…", '"Block and report"', ">Cancel<"],
+    "src/pages/messages/logViolation.ts": ["Sharing contact info", "Final warning —", "Your account is restricted for 7 days"],
+    "src/pages/messages/messagesData/sendHandlers.ts": ["Message didn't go through", "Remove contact details", "DELETED_ACCOUNT_TOAST", "OFF_JOB_TOAST"],
+    "src/lib/offJobGate.ts": ["OFF_JOB_TOAST", "so the message wasn't sent"],
+    "src/lib/deletedCounterparty.ts": ["DELETED_ACCOUNT_TOAST", "so the message wasn't sent"],
+    "src/lib/recipientGate.ts": ["RECIPIENT_RESTRICTED_TOAST", "RECIPIENT_NOT_ON_JOB_TOAST", "so the message wasn't sent"],
+    "src/lib/messagingLockout.ts": ["THREAD_CLOSED_TOAST", "THREAD_CANCELLED_TOAST", "so the message wasn't sent"],
     "src/components/richMessageInput/AttachSourceSheet.tsx": ['"Camera"', '"Photo library"', '"Files"', '"Location"', '"Voice note"', "Records and sends", "Photos and PDFs up to"],
   };
   it("FTU-0473: the list, swipe, restore, edited mark, composer, application card and attach menu use t() words", () => {
     let n = 0;
     for (const [file, literals] of Object.entries(MOVED)) {
-      const code = src(file);
+      const code = src(file.replace(/#\d+$/, ""));
       for (const lit of literals) {
         expect(code.includes(lit), `${file} still has ${lit}`).toBe(false);
         n += 1;
@@ -404,7 +417,16 @@ describe("FTU-0473: Messages words reach Spanish members", () => {
   it("FTU-0473: every new Messages word has its own Spanish, with no em dash", () => {
     const keys = ["msg.agedOut1", "msg.agedOutN", "msg.showAllN", "msg.restore", "msg.restoredWith", "msg.restoreWith",
       "msg.thisPerson", "msg.notSent", "msg.appliedWait", "msg.appliedOn", "msg.att.camera", "msg.att.library",
-      "msg.att.files", "msg.att.location", "msg.att.voice", "msg.att.voiceHint", "msg.att.limit"] as const;
+      "msg.att.files", "msg.att.location", "msg.att.voice", "msg.att.voiceHint", "msg.att.limit",
+      "msg.dictateOff", "msg.voiceStartFail", "msg.fileTooBig", "msg.uploadFail", "msg.noLocation", "msg.locationDenied", "msg.recording",
+      "msg.voiceNoteLen", "msg.dictateStopTitle", "msg.dictateTitle", "msg.replyingSelf", "msg.replyingTo", "msg.replyingThem",
+      "msg.delivered", "msg.read", "msg.readAt", "msg.readBy", "msg.readByAt", "msg.readAtSr", "msg.strike1", "msg.strike2", "msg.strike3",
+      "msg.contactBlocked", "msg.sendFailedToast", "msg.toast.offJob", "msg.toast.deleted", "msg.toast.recipientRestricted",
+      "msg.toast.notOnJob", "msg.toast.threadClosed", "msg.toast.threadCancelled", "msg.blk.title", "msg.blk.cancels1", "msg.blk.cancelsN",
+      "msg.blk.pay1", "msg.blk.pay2", "msg.blk.noFee", "msg.blk.hiredStrike", "msg.blk.li1", "msg.blk.li2", "msg.blk.li3", "msg.blk.li4",
+      "msg.blk.jobsCancelled", "msg.blk.jobsAria", "msg.blk.late", "msg.blk.showAll", "msg.blk.coversOne", "msg.blk.covers1",
+      "msg.blk.coversN", "msg.blk.restBack", "msg.blk.mute", "msg.blk.reason", "msg.blk.reasonAria", "msg.blk.alsoReport",
+      "msg.blk.blocking", "msg.blk.blockReport", "msg.blk.block", "msg.blk.signIn", "msg.blk.failed"] as const;
     for (const k of keys) {
       const en = (enMessages as Record<string, string>)[k];
       const es = (esMessages as Record<string, string>)[k];

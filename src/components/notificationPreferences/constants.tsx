@@ -129,7 +129,7 @@ export const rows: Row[] = [
   { key: "payments", emailKey: "email_payments", label: "Receipts and refunds", description: "Job receipts and refunds.", icon: <Receipt className="w-3.5 h-3.5" />, group: "Money" },
   { key: "financial_alerts", emailKey: "email_financial_alerts", label: "Payouts and tips", description: "The hold and charge on your card for a job you post, payout setup, payouts and tips.", icon: <DollarSign className="w-3.5 h-3.5" />, group: "Money" },
   { key: "reviews", emailKey: "email_reviews", label: "Reviews", description: "When someone reviews you, and reminders to leave yours.", icon: <Star className="w-3.5 h-3.5" />, group: "Account" },
-  { key: "system_alerts", emailKey: "email_system_alerts", label: "Account and safety alerts", description: "Warnings about payments and payouts, disputes, account holds and replies from our support team.", icon: <ShieldAlert className="w-3.5 h-3.5" />, group: "Account" },
+  { key: "system_alerts", emailKey: "email_system_alerts", label: "Account and safety alerts", description: "Warnings about payments and payouts, disputes, account holds, application results and replies from our support team.", icon: <ShieldAlert className="w-3.5 h-3.5" />, group: "Account" },
   { key: "promotions", emailKey: "email_promotions", label: "Promotions", description: "News and offers from Louisiana Helpr. Turning this off never stops job or sale updates.", icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" },
   // 25 Days of Louisiana Giveaways (owner 11-19, 20261119200128): a few reminders, Nov 30 to Dec 23. On for everyone;
   // push and the bell only. Shown once its columns are deployed (giveawayColumnsPresent).

@@ -24,7 +24,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { ReactElement } from "react";
 import { ChatComposer } from "@/components/messages/chatView/ChatComposer";
 import type { Conversation } from "@/components/messages/types";
-import { OFF_JOB_TOAST, offJobNotice } from "./offJobGate";
+import { offJobToast, offJobNotice } from "./offJobGate";
 import { blankComments } from "@/test/helpers/blankNonCode";
 // FTU-0483: the off-job notice carries a Browse jobs link, so the composer renders inside a router.
 const render = (ui: ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
@@ -68,7 +68,7 @@ describe("off the job: the composer is a read-only notice", () => {
   });
 
   it("the copy names what happened, never a role", () => {
-    for (const text of [offJobNotice("self"), offJobNotice("other"), OFF_JOB_TOAST]) {
+    for (const text of [offJobNotice("self"), offJobNotice("other"), offJobToast()]) {
       expect(text).not.toMatch(/\b(poster|posted|helpr|helper|applicant|crew|offer)\b/i);
       expect(text.length).toBeGreaterThan(20);
     }
@@ -83,7 +83,7 @@ describe("off the job: source wiring", () => {
     const at = code.indexOf("const offJob = await fetchOffJobState(optimistic.job_id, receiverId);");
     expect(at, "the 42501 branch no longer asks the server whether the thread is off the job").toBeGreaterThan(0);
     const branch = code.slice(at, code.indexOf("return;", at) + "return;".length);
-    expect(branch).toContain("toast.error(OFF_JOB_TOAST)");
+    expect(branch).toContain("toast.error(offJobToast())");
     expect(branch).toContain('sendStatus: "refused"');
     expect(branch).toContain("offJobState: offJob");
     expect(at, "asked after the retryable fallback: a refused send would still offer a retry").toBeLessThan(

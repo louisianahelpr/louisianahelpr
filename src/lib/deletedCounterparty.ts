@@ -10,6 +10,8 @@
  * the PostgREST pair filter with `threadPairFilter`, which uses `is.null` for
  * the deleted side. Guard: src/test/messagesReceiverNullable.test.ts.
  */
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
@@ -34,7 +36,9 @@ export function threadPairFilter(me: string, other: string | null): string {
 }
 
 /** Toast when a send is refused because the other party has just deleted their account (Q334). */
-export const DELETED_ACCOUNT_TOAST = "This account has been deleted, so the message wasn't sent.";
+export function deletedAccountToast(): string {
+  return t("msg.toast.deleted");
+}
 
 /**
  * Q333/Q334: has the other party of this job thread deleted their account?

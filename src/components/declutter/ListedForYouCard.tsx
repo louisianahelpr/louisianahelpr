@@ -16,7 +16,8 @@ import { photoPublicUrl, requestAiCheckWithRetry } from "@/lib/declutter/api";
 import { squarePhotoUrl } from "@/lib/declutter/photoSizes";
 import { approveListedForMe, declineListedForMe, editListedForMe, fetchListedForMe, LISTED_FOR_ME_KEY, type ApprovalResult, type ListedForMe } from "@/lib/declutter/listForSeller";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
-import { CATEGORY_LABEL, CONDITION_LABEL } from "./declutterUi";
+import { CATEGORY_LABEL, CONDITION_LABEL, TaxByPosting } from "./declutterUi";
+import { useTaxTick } from "./useTaxTick";
 import { ApprovalStatements, focusApprovalStatements } from "./ApprovalStatements";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { FallbackImg } from "./FallbackImg";
@@ -58,7 +59,6 @@ function listedFacts(r: ListedForMe): string {
 
 export function ListedForYouCard({ userId }: { userId?: string }) {
   const qc = useQueryClient();
-  const [ticked, setTicked] = useState(false);
   // DEC-519: every reason a listing stayed waiting, on its own row (was: only the first, as a toast).
   const [why, setWhy] = useState<Record<string, string>>({});
   // FTU-1183: Approve stays tappable; tapped before the box is ticked, it says so and shows the box.
@@ -66,6 +66,8 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
   const listed = useQuery({ queryKey: KEY, queryFn: fetchListedForMe });
   const rows = listed.data ?? [];
   const times = useApprovePickupTimes(userId);
+  // TICK-1 (owner 12-11): the statements are asked only of a seller who never confirmed them on an earlier listing.
+  const tax = useTaxTick(rows.length > 0 ? userId : undefined);
 
   const approve = useMutation({
     mutationFn: async (ids: string[]) => {
@@ -106,10 +108,14 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
   if (listed.isError) return <ErrorState variant="inline" title={t("lfs.ap.loadFailed")} onRetry={() => void listed.refetch()} />;
   if (rows.length === 0) return null;
   const who = rows[0].helpr_first_name || t("lfs.ap.yourHelpr");
-  const busy = approve.isPending || decline.isPending || edit.isPending;
+  const busy = approve.isPending || decline.isPending || edit.isPending || tax.checking;
   const canApprove = times.ready && !times.problem;
-  const tryApprove = (ids: string[]) => {
-    if (!ticked) { setNeed(true); focusApprovalStatements("listed-for-you-tax"); return; }
+  const tryApprove = async (ids: string[]) => {
+    if (!(await tax.confirm())) {
+      setNeed(true);
+      requestAnimationFrame(() => focusApprovalStatements("listed-for-you-tax"));
+      return;
+    }
     approve.mutate(ids);
   };
 
@@ -120,7 +126,9 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
         {rows.length === 1 ? t("lfs.ap.wroteOne", { who }) : t("lfs.ap.wroteN", { who, n: rows.length })}
       </p>
       {/* DEC-537 / FTU-1183: the seller's statements come first, above the rows, not under every one of them. */}
-      <ApprovalStatements id="listed-for-you-tax" checked={ticked} onChange={setTicked} need={need} free={rows.every((r) => r.price_cents === 0)} />
+      {tax.askBox
+        ? <ApprovalStatements id="listed-for-you-tax" checked={tax.attested} onChange={tax.setAttested} need={need} free={rows.every((r) => r.price_cents === 0)} />
+        : <div className="mt-3"><TaxByPosting /></div>}
       <ul className="mt-3 divide-y divide-border">
         {rows.map((r) => (
           <li key={r.item_id} className="py-3" data-listed-row={r.item_id}>
@@ -150,7 +158,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
                 onClick={() => edit.mutate(r.item_id)} data-listed-edit="">
                 {t("lfs.ap.edit")}
               </Button>
-              <Button className="rounded-full" disabled={busy || !canApprove} onClick={() => tryApprove([r.item_id])}>
+              <Button className="rounded-full" disabled={busy || !canApprove} onClick={() => void tryApprove([r.item_id])}>
                 {t("lfs.ap.approve")}
               </Button>
             </div>
@@ -160,7 +168,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
       </ul>
       <ApprovePickupTimesRow p={times} id="listed-for-you" />
       {rows.length > 1 && (
-        <Button className="mt-3 w-full rounded-full" disabled={busy || !canApprove} onClick={() => tryApprove(rows.map((r) => r.item_id))}>
+        <Button className="mt-3 w-full rounded-full" disabled={busy || !canApprove} onClick={() => void tryApprove(rows.map((r) => r.item_id))}>
           {t("lfs.ap.approveAll", { n: rows.length })}
         </Button>
       )}

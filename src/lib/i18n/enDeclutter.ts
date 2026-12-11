@@ -364,6 +364,8 @@ export const enDeclutter = {
   // Fix queue 1203 Q4-65 (FTU-1189): a rejected or reported listing sits in Selling history, with why one tap away.
   "dsl.hist.removed": "Taken down after a report. Open it to see why.",
   "dsl.hist.rejected": "Not approved. Open it to see why.",
+  // TICK-1 (owner 12-11): shown by Post / Save instead of the four statements once the seller has confirmed them before.
+  "decl.tax.byPosting": "By posting, you're saying it's yours from your own household, you don't sell as a business, and you'll keep it until it's handed over.",
 } as const;
 
 addEnglish(enDeclutter);

@@ -49,6 +49,8 @@ const PLACE = { id: "p1", position: 1, label: "Home", address: "100 Main Street,
 
 // The porch places reads (D-NEW14; proved in porchPlacesUi.test.tsx): none saved.
 const places = vi.hoisted(() => ({ value: [] as unknown[] }));
+// TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
+vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
 // The one-time setup in front of posting is proved in sellerSetup.test.tsx; here, the form behind it.
 // Owner 11-11 ~3:25 PM: declutter_my_setup_fee not deployed in these specs (PGRST202): the client's own fee reading.
 vi.mock("@/components/declutter/SellerSetup", () => ({ SellerSetupGate: ({ children }: { children: React.ReactNode }) => children }));

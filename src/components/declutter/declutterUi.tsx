@@ -117,6 +117,15 @@ export function TaxStatementsCheck({ id, checked, onChange, free = false }: { id
 }
 
 /**
+ * The one line by Post, Save or Approve once a seller has confirmed the four statements on an earlier listing (TICK-1,
+ * owner 2026-12-11; useTaxTick's askBox is false). The same four facts are still recorded for every item.
+ */
+export function TaxByPosting() {
+  const { t } = useLanguage();
+  return <p className="text-ds-13 text-muted-foreground" data-tax-by-posting="">{t("decl.tax.byPosting")}</p>;
+}
+
+/**
  * An item's condition as a word chip ("Lightly used"), never stars (Cowork
  * design audit 2026-10-20, D5; HELPR-DESIGN-SPEC: stars are only for people's
  * ratings, and a gold star row next to the seller's star rating read as a

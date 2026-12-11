@@ -38,7 +38,7 @@ vi.mock("@/components/declutter/useSellFlowState", () => ({
     form: { title: "SEED oak rocking chair", description: "", category: "other", conditionStars: 3, deliverySize: "small", price: "20", floor: "", drops: false, dropPct: 5, free: false, areaLabel: "Lafayette", pickupAddress: "12 Oak St, Lafayette, LA" },
     set: () => {}, setForm: () => {}, priceCents: 2000, floorCents: null, hintAt: null,
     aiAsk: null, ai: { state: st.ai === "done" ? { status: "done", draft: null } : { status: st.ai }, run: () => {} },
-    savedWays: ["porch"], windows: [], autoFreeWanted: null, keepUpWanted: true, attested: true, setAttested: () => {},
+    savedWays: ["porch"], windows: [], autoFreeWanted: null, keepUpWanted: true, attested: true, setAttested: () => {}, tax: { attested: true, setAttested: () => {}, askBox: true, checking: false, confirm: async () => true },
     sizeKnown: true, sizePicked: false, setSizePicked: () => {},
     categoryKnown: st.categoryKnown, setCategoryKnown: () => {}, conditionKnown: st.conditionKnown, setConditionKnown: () => {},
     keptWork: { restored: false, nothingKept: false, note: null, finish: async () => {}, saveNow: async () => {} },

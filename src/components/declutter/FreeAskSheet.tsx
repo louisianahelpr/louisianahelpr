@@ -98,7 +98,12 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
       void qc.invalidateQueries({ queryKey: ["declutter"] });
       onClose();
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => {
+      toast.error(declutterErrorMessage(err));
+      // DEC-404: a refused time (pickup_time_unavailable) is not offered again: drop the pick and read the times again.
+      setSlot(null);
+      for (const k of ["item-pickup-places", "item-pickup-windows", "free-ask-weekdays"]) void qc.invalidateQueries({ queryKey: ["declutter", k, item.id] });
+    },
   });
   const loading = places.isLoading || (!hasPlaces && places.isSuccess && (usual.isLoading || bookable.isLoading));
   const failed = places.isError ? places.error : usual.isError ? usual.error : bookable.isError ? bookable.error : null;

@@ -51,7 +51,7 @@ const NoWayWorks = lazy(() => import("./DeclutterHandoverTalk").then((m) => ({ d
 
 /** "Today 3 PM" for a time the asker picked (the sheet's own words), without loading the sheet. */
 function pickedTimeLabel(iso: string): string {
-  return pickupTimeLabel(iso, (time) => tr("free.today", { time }));
+  return pickupTimeLabel(iso, (time) => tr("free.today", { time }), (time) => tr("free.tomorrow", { time }));
 }
 
 
@@ -221,11 +221,11 @@ export function FreeClaimPanel({ item }: { item: DeclutterItem }) {
         </Button>
       </StickyActionBar>
       {/* DEC-392: the note reads at the page's small size (was 12px). */}
-      <p className="text-ds-13 text-muted-foreground" data-free-ask-note="">
-        {t("free.freeNothing")} {t("free.pickWhenAsk")}{" "}
+      <p className="text-ds-14 text-foreground" data-free-ask-note="">
+        {t("free.pickWhenAsk")}{" "}
         {/* A text link inside the sentence (B106: as a <Button> it kept the global 44px button box, so the note's two
             lines sat 30px apart). InlineTextButton (the shared text link) gives it the 44px tap area as an overlay on a touch screen instead. */}
-        <InlineTextButton className="text-ds-13 font-semibold text-foreground underline underline-offset-2" onClick={() => setRules(true)} data-free-how="">
+        <InlineTextButton className="text-ds-14 font-semibold text-foreground underline underline-offset-2" onClick={() => setRules(true)} data-free-how="">
           {t("free.howItWorks")}
         </InlineTextButton>
       </p>
@@ -270,7 +270,12 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
       setPicking(null);
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => {
+      toast.error(declutterErrorMessage(err));
+      // DEC-404: a refused pick (not open, time passed, asker gone) leaves no dead row with a Pick button.
+      setPicking(null);
+      void qc.invalidateQueries({ queryKey: ["declutter", "free-requests", item.id] });
+    },
   });
   if (asks.isError) {
     return <ErrorState variant="inline" title={t("free.whoAskedFailed")} body={declutterErrorMessage(asks.error)} onRetry={() => void asks.refetch()} />;
@@ -518,7 +523,7 @@ export function FreeCheckoutForSeller({ sellerId, porchOk, ways = null, onDone, 
       <fieldset className="space-y-2">
         <legend className="text-sm font-semibold">{t("free.howGet")}</legend>
         {offered.map((h) => (
-          <label key={h} className="flex items-start gap-3 rounded-xl border border-border p-3 text-sm">
+          <label key={h} className={cn("flex min-h-11 cursor-pointer items-start gap-3 rounded-[20px] border px-4 py-3 text-ds-14", chosen === h ? "border-2 border-primary" : "border-border")}>
             <NativeRadio className="mt-1" name={`free-handover-${sellerId}`} value={h}
               checked={chosen === h} onChange={() => setHandover(h)} />
             <span className="min-w-0">
@@ -532,7 +537,7 @@ export function FreeCheckoutForSeller({ sellerId, porchOk, ways = null, onDone, 
       </fieldset>
       {atPlace && <PorchPlacePicker sellerId={sellerId} cartKey={0} places={porchPlaces.places} free refused={porchPlaces.refused} loadError={porchPlaces.query.error}
         onRetry={() => void porchPlaces.reread()} />}
-      <Button type="button" size="wrap" className="w-full rounded-full" disabled={confirm.isPending || offered.length === 0 || !placeReady} onClick={() => confirm.mutate()}>
+      <Button type="button" size="wrap" className="w-full" disabled={confirm.isPending || offered.length === 0 || !placeReady} onClick={() => confirm.mutate()}>
         {confirm.isPending ? t("free.confirming") : t("free.confirmPick")}
       </Button>
       <p className="text-xs text-muted-foreground">{t(trade ? TRADE_CHECKOUT_LINE : FREE_CHECKOUT_LINE)}</p>

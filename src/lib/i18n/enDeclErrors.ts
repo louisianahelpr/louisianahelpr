@@ -19,7 +19,7 @@ export const enDeclErrors = {
   "de.request_not_open": "That person took back their ask. Pick someone else.",
   "de.request_time_passed": "Their pickup time has passed. Pick someone else.",
   "de.requester_unavailable": "That person can't take items right now. Pick someone else.",
-  "de.free_order": "These items are free. Choose a pickup and tap Confirm and pick a time.",
+  "de.free_order": "These items are free. Choose a pickup and tap Confirm pickup.",
   "de.not_free_order": "Some of these items have a price. Check out to pay for them.",
   "de.checkout_page_open": "A payment page for this seller is still open. Close it, then try again in a few minutes.",
   "de.feature_disabled": "Declutter isn't open for your account yet.",

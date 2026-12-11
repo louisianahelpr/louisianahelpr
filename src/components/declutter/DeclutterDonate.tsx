@@ -9,6 +9,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HeartHandshake } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { chooseDonation, donatePostJobPath, fetchDonationPartnersNear, fetchMyDonations } from "@/lib/declutter/donate";
 import { haulAwayErrorMessage } from "@/lib/declutter/haulAwayErrors";
 import { haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
@@ -43,7 +44,12 @@ export function DonatePicker({
   const partners = useQuery({ queryKey: key, queryFn: () => fetchDonationPartnersNear(itemIds), enabled: itemIds.length > 0 });
   const choose = useMutation({
     mutationFn: (id: string | null) => chooseDonation(itemIds, id),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: key }),
+    onSuccess: (_done, id) => {
+      // DEC-406: say it saved, and what to do next.
+      const name = id ? partners.data?.find((p) => p.id === id)?.name : null;
+      toast(name ? t("dsl.don.savedCharity", { name }) : t("dsl.don.savedHelpr"));
+      void qc.invalidateQueries({ queryKey: key });
+    },
     onError: (err) => toast.error(haulAwayErrorMessage(err)),
   });
   const rows = partners.isError ? [] : partners.data ?? [];
@@ -56,6 +62,10 @@ export function DonatePicker({
   useEffect(() => {
     onHasPartners?.(hasPartners);
   }, [hasPartners, onHasPartners]);
+  // DEC-401: a failed read says so, with a retry, instead of hiding the choice. DEC-406: a box holds the choice's place
+  // while it loads, so the card doesn't jump when the charities arrive.
+  if (partners.isError) return <ErrorState variant="inline" title={t("dsl.don.pickerError")} body={haulAwayErrorMessage(partners.error)} onRetry={() => void partners.refetch()} />;
+  if (partners.isLoading) return <Skeleton className="h-[116px] w-full rounded-2xl" aria-hidden data-donate-picker-loading="" />;
   if (!hasPartners) return null;
   return (
     <div className="min-w-0 space-y-2" data-donate-picker="">
@@ -64,7 +74,7 @@ export function DonatePicker({
           tap while it saves is ignored. */}
       <RadioCardList
         label={t("dsl.don.choose")}
-        value={chosenId ?? HELPR_CHOICE}
+        value={choose.isPending ? choose.variables ?? HELPR_CHOICE : chosenId ?? HELPR_CHOICE}
         onChange={(id) => {
           const next = id === HELPR_CHOICE ? null : id;
           if (!choose.isPending && next !== chosenId) choose.mutate(next);

@@ -17,7 +17,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.request_not_open": "Esa persona retiró su pedido. Elija a otra persona.",
   "de.request_time_passed": "Su hora de recogida ya pasó. Elija a otra persona.",
   "de.requester_unavailable": "Esa persona no puede recibir artículos ahora. Elija a otra persona.",
-  "de.free_order": "Estos artículos son gratis. Elija una recogida y toque Confirmar y elegir una hora.",
+  "de.free_order": "Estos artículos son gratis. Elija una recogida y toque Confirmar recogida.",
   "de.not_free_order": "Algunos de estos artículos tienen precio. Pague para obtenerlos.",
   "de.checkout_page_open": "Todavía hay una página de pago abierta para este vendedor. Ciérrela y vuelva a intentarlo en unos minutos.",
   "de.feature_disabled": "Declutter aún no está abierto para su cuenta.",

@@ -963,4 +963,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.exactSpot.saveNow": "Puede guardarla ahora. Antes de su primera recogida le pediremos que confirme el lugar desde su casa.",
   "dsl.exactSpot.noDelivery": "Los compradores no pueden pedir entrega con Helpr hasta que confirme el lugar.",
   "dsl.exactSpot.hereNow": "¿Está en esta dirección ahora? Use su ubicación para marcar el lugar hoy. El comprador que paga recibe la dirección y este lugar para llegar. Un Helpr de entregas los recibe cuando acepta el trabajo. O revise que la dirección no tenga un error.",
+  "dsl.don.pickerError": "No pudimos cargar las organizaciones benéficas cerca de usted.",
+  "dsl.don.savedCharity": "Guardado: {name}. Publique el trabajo de donación para reservarlo.",
+  "dsl.don.savedHelpr": "Guardado. El Helpr elige a dónde va.",
 };

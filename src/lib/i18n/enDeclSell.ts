@@ -994,6 +994,9 @@ export const enDeclSell = {
   "dsl.exactSpot.saveNow": "You can save it now. Before your first pickup we'll ask you to confirm the spot from home.",
   "dsl.exactSpot.noDelivery": "Buyers can't get Helpr delivery until you confirm the spot.",
   "dsl.exactSpot.hereNow": "At this address now? Use your location to set the spot today. The buyer who pays gets the address and this spot for directions. A delivery Helpr gets them when they take the job. Or check the address for a typo.",
+  "dsl.don.pickerError": "We couldn't load charities near you.",
+  "dsl.don.savedCharity": "Saved: {name}. Post the donation job to book it.",
+  "dsl.don.savedHelpr": "Saved. The Helpr picks where it goes.",
 } as const;
 
 addEnglish(enDeclSell);

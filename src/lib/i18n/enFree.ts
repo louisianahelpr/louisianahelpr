@@ -65,7 +65,7 @@ export const enFree = {
   "free.howGet": "How you'll get it",
   "free.homeOnly": "The giver asked to meet at their home for this item, so porch pickup isn't available.",
   "free.confirming": "Confirming…",
-  "free.confirmPick": "Confirm and pick a time",
+  "free.confirmPick": "Confirm pickup",
   "free.howTitle": "How free items work",
   "free.giveTitle": "Give it to {name}?",
   "free.giveConfirm": "Give it to {name}",
@@ -105,6 +105,7 @@ export const enFree = {
   "free.pickedChooseBySomeone": "They have until {time} to choose a pickup time.",
   "free.pickedWaitThere": "If plans change, you can cancel it from Selling.",
   "free.pickedWaitOpen": "See it in Selling",
+  "free.tomorrow": "Tomorrow {time}",
 } as const;
 
 addEnglish(enFree);

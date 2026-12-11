@@ -100,6 +100,7 @@ export const enDeclDeliver = {
   "ddw.sug.add": "Add to my route",
   "ddw.sug.tooMany": "Pick up one of your deliveries to see more on your way.",
   "ddw.sug.tooManyReleases": "You backed out of 3 deliveries this week. You can take new ones again in a few days.",
+  "ddw.q519.tooManyTaken": "Pick up one of your deliveries before you take another.",
   "ddw.sug.title": "On your way",
   "ddw.addresses": "The pickup address shows when you accept. The drop-off shows 2 hours before the pickup time, or at once after your first finished delivery.",
   "ddw.on.on": "You're online. New deliveries near you are sent to you as a notification.",

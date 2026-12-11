@@ -89,6 +89,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.sug.add": "Agregar a mi ruta",
   "ddw.sug.tooMany": "Recoja una de sus entregas para ver más en su camino.",
   "ddw.sug.tooManyReleases": "Se retiró de 3 entregas esta semana. Puede tomar nuevas otra vez en unos días.",
+  "ddw.q519.tooManyTaken": "Recoja una de sus entregas antes de tomar otra.",
   "ddw.sug.title": "En su camino",
   "ddw.addresses": "La dirección de recogida aparece cuando acepta. La de entrega aparece 2 horas antes de la hora de recogida, o enseguida después de su primera entrega terminada.",
   "ddw.on.on": "Está en línea. Las entregas nuevas cerca de usted le llegan como notificación.",

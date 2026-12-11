@@ -95,7 +95,7 @@ describe("the Declutter Free section", () => {
     // Q?giftclose (20261118002340): verbatim plus a gift-only order (no payment intent, gift_cents > 0) counted as paid.
     // Fix queue 12-03 Q1-06 (20261203175522, DEC-381): verbatim plus, in the free branch, the 30-day pause and its notice
     // on a missed free pickup; the strike rules below are unchanged.
-    expect(newestFunction("declutter_close_paid_order").file).toContain("20261203175522_declutter_porch_no_show_and_free_pause.sql");
+    expect(newestFunction("declutter_close_paid_order").file).toContain("20261210231722_q4_95_no_show_and_handover.sql"); // restated by Q4-95 (DEC-185, DEC-241); the free pause of 20261203175522 is asserted below
     // declutter_buy_now: owner 11-07 (20261107174801, ONE Stripe page) restated it with only its lock call changed (no
     // saved card needed); the free-item refusal below still reads that newest definition.
     expect(newestFunction("declutter_buy_now").file).toContain("20261107174801_declutter_buy_now_one_page.sql");

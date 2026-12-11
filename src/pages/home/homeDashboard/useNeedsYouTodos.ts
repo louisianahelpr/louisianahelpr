@@ -294,7 +294,7 @@ export function useNeedsYouTodos(
     const out: SellerAsk[] = [];
     for (const r of (dAsks.data ?? []) as SellerAskRow[]) out.push({ kind: r.kind, id: r.id, itemId: r.item_id ?? undefined, title: r.title, due: r.due, count: r.count ?? undefined });
     const titleOf = new Map(sellerPaid.map((l) => [l.order_id as string, l.item_title]));
-    for (const id of dReports.data ?? []) out.push({ kind: "report", id, title: titleOf.get(id) ?? null, due: null });
+    for (const r of dReports.data ?? []) out.push({ kind: r.kind === "noshow" ? "noshow" : "report", id: r.id, title: titleOf.get(r.id) ?? null, due: null });
     return out.length ? out : EMPTY_ASKS;
   }, [declutterOn, dAsks.data, dReports.data, sellerPaid]);
   const continueDays = useContinueDays(inProgressJobIds([...postedJobs, ...apps.map((a) => a.job)]));

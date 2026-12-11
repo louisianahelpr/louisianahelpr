@@ -149,7 +149,7 @@ describe("Q4-98 DEC-465: the seller's questions, trade offers and bundle request
     expect(hook).toContain('enabled: !!uid && declutterOn && fallback("seller_asks")');
     expect(hook).toContain('...how("seller_asks")');
     // A buyer's report on a sale is read on the sale cards' own keys and becomes a "report" row.
-    expect(hook).toContain("for (const id of dReports.data ?? []) out.push({ kind: \"report\"");
+    expect(hook).toContain("for (const r of dReports.data ?? []) out.push({ kind: r.kind === \"noshow\" ? \"noshow\" : \"report\"");
     expect(hook).toContain("m.fetchSellerReportOrderIds(queryClient, sellerPaid, refundsOn)");
     expect(hook).not.toContain("fetchMyTrades");
     expect(hook).not.toContain("fetchUnansweredQuestions");
@@ -179,10 +179,28 @@ describe("Q4-98 DEC-465: the seller's questions, trade offers and bundle request
     expect(report?.title).toBe("Answer a problem report on Brass lamp");
     expect(report?.to).toBe("/declutter?tab=selling&order=o9");
   });
+  it("DEC-465 one row per order: a report on an order with a refund row adds no row, and a report replaces the handover", () => {
+    const withRefund = declutterTodos([line({ my_side: "seller" })], [], NOW, [refund({})], [], [], [ask({ kind: "report", id: ORDER, itemId: undefined })]);
+    expect(withRefund).toHaveLength(1);
+    expect(withRefund[0].item.title).toBe("Answer a refund request");
+    const noShow = declutterTodos([line({ my_side: "seller" })], [], NOW, [], [], [], [ask({ kind: "noshow", id: ORDER, itemId: undefined })]);
+    expect(noShow).toHaveLength(1);
+    expect(noShow[0].item.id).toBe(`da-noshow-${ORDER}`);
+    expect(noShow[0].item.title).toBe("Answer a no-show report on Brass lamp");
+    const handoverOnly = declutterTodos([line({ my_side: "seller" })], [], NOW);
+    expect(handoverOnly).toHaveLength(1);
+    expect(handoverOnly[0].item.id).toBe(`dh-${ORDER}`);
+  });
+  it("DEC-465 the badge read no longer turns refund requests into report rows", () => {
+    const src = readFileSync("src/components/declutter/useSellerReportsToAnswer.ts", "utf8");
+    const fn = src.slice(src.indexOf("export async function fetchSellerReportOrderIds"));
+    expect(fn).not.toContain("fetchRefundRequestView");
+    expect(fn).not.toContain("refundAwaitsSeller");
+  });
   it("DEC-465 every new row string exists in English and Spanish", () => {
     const en = readFileSync("src/lib/i18n/enDeclTodos.ts", "utf8");
     const es = readFileSync("src/lib/i18n/esDeclTodos.ts", "utf8");
-    for (const k of ["dt.yourItem", "dt.askQuestion", "dt.askQuestionAction", "dt.askTrade", "dt.askTradeAction", "dt.askBundle", "dt.askBundleAction", "dt.askReport", "dt.askReportAction"]) {
+    for (const k of ["dt.yourItem", "dt.askQuestion", "dt.askQuestionAction", "dt.askTrade", "dt.askTradeAction", "dt.askBundle", "dt.askBundleAction", "dt.askReport", "dt.askReportAction", "dt.askNoShow", "dt.askNoShowAction"]) {
       expect(en).toContain(`"${k}"`);
       expect(es).toContain(`"${k}"`);
     }

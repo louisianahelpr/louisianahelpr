@@ -55,4 +55,6 @@ export const enDeclTodos = {
   "dt.askBundleAction": "Answer request",
   "dt.askReport": "Answer a problem report on {item}",
   "dt.askReportAction": "Answer report",
+  "dt.askNoShow": "Answer a no-show report on {item}",
+  "dt.askNoShowAction": "Answer report",
 } as const;

@@ -13,10 +13,10 @@ export interface TodoProblem {
 /**
  * DEC-465: what a buyer asked the seller that is still waiting on the seller (the same three things Selling's "To answer"
  * chip counts besides offers and free asks): a question, an open trade offer, an open bundle request, and a buyer's
- * report on a sale (kind "report": id = the order id, which the row opens).
+ * report on a sale (kind "report", or "noshow" for a no-show report: id = the order id, which the row opens).
  */
 export interface SellerAsk {
-  kind: "question" | "trade" | "bundle" | "report";
+  kind: "question" | "trade" | "bundle" | "report" | "noshow";
   id: string;
   /** The listing's title (a bundle has none: its item count is in `count`). */
   title: string | null;
@@ -211,6 +211,15 @@ export function declutterTodos(
       },
     });
   }
+  // DEC-465 + F363: a buyer's report on a sale is that ORDER's one row, so it goes before the handover loop (the report
+  // row replaces the order's "Hand over" row) and never doubles a refund row already on the order.
+  const reportAsks = new Map<string, SellerAsk>();
+  for (const a of asks) {
+    if (a.kind !== "report" && a.kind !== "noshow") continue;
+    if (ordersWithRow.has(a.id)) continue;
+    ordersWithRow.add(a.id);
+    reportAsks.set(a.id, a);
+  }
   const orders = new Map<string, CartLine>();
   for (const l of cart) {
     if (l.status !== "paid" || !l.order_id || l.order_status !== "paid" || l.handover === "delivery") continue;
@@ -262,6 +271,7 @@ export function declutterTodos(
   // DEC-465: a buyer's question, trade offer or bundle request waiting on the seller (Selling's "To answer" counts them,
   // so the Selling dot, the dock badge and Home's To-do do too).
   for (const a of asks) {
+    if ((a.kind === "report" || a.kind === "noshow") && reportAsks.get(a.id) !== a) continue;
     const at = a.due ? Date.parse(a.due) : NaN;
     if (Number.isFinite(at) && at < now) continue;
     const due = Number.isFinite(at) ? at : null;
@@ -269,6 +279,8 @@ export function declutterTodos(
     const n = a.count ?? 0;
     const row = a.kind === "question"
       ? { title: w("dt.askQuestion", `Answer a question about ${title}`, { item: title }), to: `/declutter/item/${a.itemId ?? a.id}`, action: w("dt.askQuestionAction", "Answer") }
+      : a.kind === "noshow"
+        ? { title: w("dt.askNoShow", `Answer a no-show report on ${title}`, { item: title }), to: `/declutter?tab=selling&order=${a.id}`, action: w("dt.askNoShowAction", "Answer report") }
       : a.kind === "report"
         ? { title: w("dt.askReport", `Answer a problem report on ${title}`, { item: title }), to: `/declutter?tab=selling&order=${a.id}`, action: w("dt.askReportAction", "Answer report") }
       : a.kind === "trade"

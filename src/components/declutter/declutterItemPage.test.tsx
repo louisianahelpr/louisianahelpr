@@ -405,9 +405,14 @@ describe("the photo-first Declutter item page", () => {
   // @mutate src/components/declutter/DeclutterItemView.tsx | (it.status === "sold" \|\| it.status === "reserved") && <Suspense | it.status === "sold" && <Suspense
   it("FTU-1763: the giver's reserved free item names who they picked and hides the before-the-pick address note", async () => {
     state.item = { ...ITEM, seller_id: "u1", price_cents: 0, current_price_cents: 0, status: "reserved" };
+    // The time is Sat Dec 12: pin "today" so the label never reads "Tomorrow" on Fri Dec 11 (DEC-405 one style).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-08T18:00:00Z"));
+    try {
     open();
     expect(await screen.findByText("You picked Eli.")).toBeInTheDocument();
-    expect(document.querySelector("[data-free-picked-choose-by]")?.textContent).toMatch(/^Eli has until Sat,? 12\/12, 10 AM to choose a pickup time\.$/);
+    expect(document.querySelector("[data-free-picked-choose-by]")?.textContent).toMatch(/^Eli has until Sat,? Dec 12, 10 AM to choose a pickup time\.$/);
+    } finally { vi.useRealTimers(); }
     expect(screen.getByRole("link", { name: "See it in Selling" }).getAttribute("href")).toBe("/declutter?tab=selling&status=waiting");
     await waitFor(() => expect(document.querySelector("[data-item-pickup-block] [data-pickup-ways] li")).not.toBeNull());
     expect(document.querySelector("[data-item-address-note]")).toBeNull();

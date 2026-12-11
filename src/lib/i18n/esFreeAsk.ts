@@ -3,6 +3,7 @@ import type { enFreeAsk } from "./enFreeAsk";
 
 export const esFreeAsk: Record<keyof typeof enFreeAsk, string> = {
   "fask.today": "Hoy",
+  "fask.tomorrow": "Mañana",
   "fask.todayAt": "Hoy {time}",
   "fask.tomorrowAt": "Mañana {time}",
   "fask.changed": "Hora cambiada. Quien lo regala ve su nueva hora.",
@@ -11,8 +12,8 @@ export const esFreeAsk: Record<keyof typeof enFreeAsk, string> = {
   "fask.title": "Pedirlo",
   "fask.free": "Gratis",
   "fask.when": "¿Cuándo puede recogerlo?",
-  "fask.fromGiver": "Del horario de recogida de quien lo regala · {where}",
-  "fask.fromName": "Del horario de recogida de {name} · {where}",
+  "fask.fromGiver": "Del horario de recogida de quien lo regala. Se recoge en {where}.",
+  "fask.fromName": "Del horario de recogida de {name}. Se recoge en {where}.",
   "fask.or": " o ",
   "fask.loadFailed": "No pudimos cargar los horarios de recogida.",
   "fask.loading": "Cargando los horarios de recogida…",

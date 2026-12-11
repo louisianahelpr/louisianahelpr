@@ -13,7 +13,7 @@
  * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterOrderLookupCard includeTest={showTest} /> |       {null}
  * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |   const [query, setQuery] = useState(() => linkedFind().trim()); |   const [query, setQuery] = useState("");
  * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |     if (await copyToClipboard(o.order_id)) toast("Order id copied."); |     if (await copyToClipboard(o.order_id.slice(0, 8))) toast("Order id copied.");
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {row.order_id.slice(0, 8)}</a> | Order {row.order_id.slice(0, 8)}
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {orderCode(row.order_id)}</a> | Order {row.order_id.slice(0, 8)}
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
@@ -96,7 +96,7 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
 
   it("DEC-570: the Problems card's order link opens the lookup filtered to that order", async () => {
     const problems = blankComments(readFileSync("src/components/admin/settings/DeclutterProblemsCard.tsx", "utf8"));
-    expect(problems).toContain('<a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {row.order_id.slice(0, 8)}</a>');
+    expect(problems).toContain('<a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {orderCode(row.order_id)}</a>');
     window.history.replaceState(null, "", `/admin?view=declutter&find=${ORDER}`);
     renderCard();
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("declutter_admin_orders", { p_query: ORDER, p_include_test: false }));

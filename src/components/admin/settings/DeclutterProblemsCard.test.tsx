@@ -349,8 +349,8 @@ describe("DeclutterProblemsCard: one dispute screen (AL-4)", () => {
     expect(await within(seller).findByAltText("Helpr picked it up")).toHaveAttribute("src", "https://signed.test/h1/task/t1/pickup.jpg");
     expect(await within(buyer).findByAltText("Helpr dropped it off")).toHaveAttribute("src", "https://signed.test/h1/task/t1/dropoff.jpg");
     expect(within(buyer).getByText("18 m from the drop-off address")).toBeInTheDocument();
-    // DEC-596: Louisiana time, no seconds (09:30 UTC is 4:30 PM in Louisiana).
-    expect(seller.textContent).toContain("Fri 10/16, 4:30 PM");
+    // DEC-596: Louisiana time, no seconds (09:30 UTC is 4:30 AM in Louisiana).
+    expect(seller.textContent).toContain("Fri 10/16, 4:30 AM");
     // The decide buttons stay on the same card.
     expect(screen.getByRole("button", { name: "Damaged in delivery" })).toBeInTheDocument();
   });

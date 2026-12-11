@@ -23,7 +23,7 @@ export const MEETUP_ERROR_COPY: Record<string, string> = {
   // B110 (20261101194608): the seller's own meet spots.
   invalid_meetup_spot: "Give the spot a name and pick its address from the list (a public place in Louisiana).",
   invalid_meetup_times: "Each time needs a day and at least 30 minutes.",
-  too_many_meetup_spots: "You can save up to 10 meet spots.",
+  too_many_meetup_spots: "You can save up to 10 safe meeting spots.",
 };
 const M = MEETUP_ERROR_COPY;
 

@@ -857,7 +857,7 @@ export const enDeclSell = {
   "dsl.mt.title": "Police spot meetup times",
   "dsl.mt.loading": "Loading…",
   "dsl.mt.none": "None yet",
-  "dsl.mt.help": "When you can meet a buyer at a police safe exchange spot, or at one of your meet spots with no times of its own.",
+  "dsl.mt.help": "When you can meet a buyer at a police safe exchange spot, or at one of your safe meeting spots with no times of its own.",
   "dsl.mt.saving": "Saving…",
   "dsl.mt.save": "Save times",
   "dsl.mgr.yourManager": "your manager",

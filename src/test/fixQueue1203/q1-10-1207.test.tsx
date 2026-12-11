@@ -111,7 +111,7 @@ describe("Q1-10 (12-07)", () => {
     });
     expect(now.textContent).toBe(enListingParts["lp.pp.noTimes"]);
     expect(now.textContent).not.toMatch(/Sat|9:00 AM|Every day/);
-    expect(enListingParts["lp.pp.noTimes"]).toBe("No pickup times yet. You pick them on your first listing, or add a pickup place below.");
+    expect(enListingParts["lp.pp.noTimes"]).toBe("No pickup times yet. You pick them on your first listing, or add a pickup address below.");
     expect((esListingParts as Record<string, string>)["lp.pp.noTimes"]).toMatch(/^Todavía no tiene horarios de recogida/);
   });
 

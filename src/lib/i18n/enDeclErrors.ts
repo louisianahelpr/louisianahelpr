@@ -100,7 +100,7 @@ export const enDeclErrors = {
   "de.invalid_porch_choice": "Choose whether buyers can pick this item up from your porch.",
   "de.invalid_porch_days": "Pick porch days from Sunday to Saturday.",
   "de.invalid_porch_place": "Give the place a name and its full address.",
-  "de.porch_places_full": "You can save up to 5 pickup places.",
+  "de.porch_places_full": "You can save up to 5 pickup addresses.",
   "de.invalid_place_hours": "Each pickup time must end at least 30 minutes after it starts.",
   "de.porch_place_not_found": "We couldn't find that pickup place. It may have been removed.",
   "de.porch_place_unavailable": "That pickup place isn't available. Pick another.",

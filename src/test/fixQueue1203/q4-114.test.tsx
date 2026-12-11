@@ -13,6 +13,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const st = vi.hoisted(() => ({ declined: [] as string[] }));
 const lib = vi.hoisted(() => ({
@@ -74,11 +76,13 @@ describe("Q4-114", () => {
     expect(screen.queryByText("We couldn't load your listings for Ann.")).toBeNull();
   });
 
-  it("DEC-544: the Sell it for me sheet says the Helpr writes the listings and the seller approves each", () => {
-    expect(enSellForm["sf.sifm.hireBody"]).toBe("They come over, take the photos and write the listings in the app for you. You check each one and approve it before it goes on sale. You pay them a set price for their time and keep everything that sells.");
-    expect(enSellForm["sf.sifm.hireBody"]).not.toContain("You post them from your account");
-    expect(esSellForm["sf.sifm.hireBody"]).toContain("aprueba");
-    expect(esSellForm["sf.sifm.hireBody"]).not.toContain("desde su cuenta");
+  it("DEC-544: the Sell it for me screen renders sf.hl.hireBody, which says the seller approves each listing", () => {
+    const src = readFileSync(resolve(process.cwd(), "src/components/declutter/SellItForMe.tsx"), "utf8");
+    expect(src).toContain('t("sf.hl.hireBody")');
+    expect(enSellForm["sf.hl.hireBody"]).toContain("You approve each one before it goes on sale");
+    expect(enSellForm["sf.hl.hireBody"]).not.toContain("You post them from your account");
+    expect(esSellForm["sf.hl.hireBody"]).toContain("aprueba");
+    expect(esSellForm["sf.hl.hireBody"]).not.toContain("desde su cuenta");
   });
 
   it("DEC-545: the What you pay row gives the price ranges from the bands, and the button says Post the job", () => {

@@ -998,6 +998,7 @@ export const enDeclSell = {
   "dsl.wv.dealCancelled": "Seller cancelled",
   "dsl.wv.dealRemoved": "Removed from your cart",
   "dsl.wv.dealFellThrough": "That one fell through. The item is back up: buy it again or wait for other sellers",
+  "dsl.wv.dealFellThroughGone": "That one fell through. Waiting on other sellers near you",
   "dsl.wv.photoChecking": "Checking",
   "dsl.wv.photoHidden": "Hidden for a quick look",
   "dsl.wh.mineNoneExample": "Like \"a kids' bike, under $40, Lafayette area\"",

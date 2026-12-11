@@ -967,6 +967,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.wv.dealCancelled": "El vendedor la canceló",
   "dsl.wv.dealRemoved": "Quitada de su carrito",
   "dsl.wv.dealFellThrough": "Esa no se concretó. El artículo está disponible otra vez: cómprelo de nuevo o espere a otros vendedores",
+  "dsl.wv.dealFellThroughGone": "Esa no se concretó. Esperando a otros vendedores cerca de usted",
   "dsl.wv.photoChecking": "Revisando",
   "dsl.wv.photoHidden": "Oculta para una revisión rápida",
   "dsl.wh.mineNoneExample": "Por ejemplo, \"una bicicleta de niño, menos de $40, zona de Lafayette\"",

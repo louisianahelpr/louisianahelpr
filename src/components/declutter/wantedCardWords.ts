@@ -65,7 +65,12 @@ export function wantedNextStep(post: WantedPost, gotIt: boolean, payBy: string |
   if (payBy) return { who: "you", text: t("dsl.wv.checkOutBy", { time: byWords(payBy) }) };
   if (gotIt) return { who: "you", text: t("dsl.wv.closeIfGot") };
   // DEC-416: an accepted answer that was never paid is not "waiting on sellers".
-  if (post.replies.some(dealFellThrough)) return { who: "you", text: t("dsl.wv.dealFellThrough") };
+  // Only say "back up" when that item is still a match; a withdrawn or held one is not for sale.
+  const fell = post.replies.filter(dealFellThrough);
+  if (fell.length > 0) {
+    const back = fell.some((r) => post.matches.some((m) => m.id === r.item_id));
+    return { who: "you", text: t(back ? "dsl.wv.dealFellThrough" : "dsl.wv.dealFellThroughGone") };
+  }
   // F349 (audit 11-10): the days left sit on the card's own line, so this line says only who it waits on.
   return { who: "them", text: t("dsl.wv.waitingSellers") };
 }

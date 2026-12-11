@@ -19,7 +19,7 @@
  * @mutate src/components/declutter/DeclutterItemCard.tsx |       {ships && item.current_price_cents > 0 && <span data-card-ships="" |       {false && <span data-card-ships=""
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync, readdirSync } from "node:fs";
@@ -134,13 +134,15 @@ describe("FTUD-12 / FTUD-4: Louisiana, the same rule in the app and on the serve
     h.features.add("declutter_us_ship_only_sellers");
     wrap(<SellForLouisianaLine />);
     expect(screen.getByText(/Anywhere else in the US, you can list things you mail\./)).toBeTruthy();
-    expect(src("src/components/declutter/SellOneScreen.tsx")).toMatch(/data-sell-one-screen="">\s*<SellForLouisianaLine \/>/);
+    expect(src("src/components/declutter/SellOneScreen.tsx")).toMatch(/data-sell-one-screen="">\s*(\{\s*\}\s*)?<SellForLouisianaLine \/>/);
   });
 
   it("FTUD-12: a TYPED address in another state is said at once, not only a pick from the list", async () => {
     const place = { locate: vi.fn(async () => ({ lat: 32.78, lng: -96.8, address: "x" })), takePicked: vi.fn() };
-    wrap(<SellerAddressField id="a" ariaLabel="address" value="9 Elm St, Dallas, TX 75201" onChange={() => {}} place={place} />);
-    h.addressProps?.onBlurred?.();
+    const field = (v: string) => <QueryClientProvider client={new QueryClient()}><SellerAddressField id="a" ariaLabel="address" value={v} onChange={() => {}} place={place} /></QueryClientProvider>;
+    const { rerender } = render(field(""));
+    rerender(field("9 Elm St, Dallas, TX 75201"));
+    act(() => h.addressProps?.onBlurred?.());
     expect(await screen.findByText("Helpr works in Louisiana only. Pick a Louisiana address.")).toBeTruthy();
   });
 
@@ -170,12 +172,11 @@ describe("FTUD-27: ticking I'll deliver and the one Save turns delivery on", () 
     wrap(<ListingDefaultsCard userId="u1" />);
     await waitFor(() => expect(tile()).not.toBeChecked());
     fireEvent.click(tile());
-    await screen.findByText(/Free/, { selector: "button" });
     expect(screen.queryByRole("button", { name: "Save delivery" })).toBeNull();
     // No price yet: Save waits and says what is missing.
     const save = screen.getByRole("button", { name: "Save" });
     await waitFor(() => expect(save).toBeDisabled());
-    fireEvent.click(screen.getByRole("button", { name: /^Free/ }));
+    fireEvent.click(await screen.findByRole("radio", { name: /^Free/ }));
     await waitFor(() => expect(save).not.toBeDisabled());
     fireEvent.click(save);
     await waitFor(() => expect(h.saved).not.toBeNull());
@@ -198,7 +199,7 @@ describe("FTUD-28: turning I'll deliver off names the delivery-only listings and
     expect(screen.getByText("This listing is delivery only. How should buyers get it now?")).toBeTruthy();
     const save = screen.getByRole("button", { name: "Save" });
     expect(save).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Safe meeting spot" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Safe meeting spot" }));
     await waitFor(() => expect(save).not.toBeDisabled());
     fireEvent.click(save);
     await waitFor(() => expect(h.stopAs).toEqual([{ choice: "meetup", n: 1 }]));

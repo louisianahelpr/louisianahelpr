@@ -59,6 +59,8 @@ describe("LEAD-DELIVER-OFF-ALL: I'll deliver off stops it on live listings", () 
     expect(screen.queryByText(NOTE)).toBeNull();
     fireEvent.click(tile());
     expect(screen.getByText(NOTE)).toBeTruthy();
+    // FTUD-28: Save waits for the check of which listings are delivery only (none here).
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).not.toBeDisabled());
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(h.stops).toBe(1));
     expect((h.saved as SellerDefaults).handovers).toEqual(["porch"]);
@@ -71,6 +73,7 @@ describe("LEAD-DELIVER-OFF-ALL: I'll deliver off stops it on live listings", () 
     show();
     await waitFor(() => expect(tile()).toBeChecked());
     fireEvent.click(tile());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).not.toBeDisabled());
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(h.toasts).toEqual(["error:We couldn't stop delivery on your listings. Please try again."]));
     expect(h.stops).toBe(1);

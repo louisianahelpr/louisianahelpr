@@ -273,26 +273,37 @@ export interface OrderManagerShare {
   share_cents: number | null;
   /** The manager's payout row, once the sale is paid out: what was actually sent (after any refund). */
   paid_cents: number | null;
-  payout_status: "pending" | "succeeded" | "failed" | "nothing_due" | null;
+  /** DEC-278: every status the payout row can hold (the table's CHECK allows these six). */
+  payout_status: ManagerPayoutStatus | null;
+  /** DEC-278: tries so far; 12 is the last (no queue offers a failed row after that). Null when the column can't be read. */
+  payout_attempts?: number | null;
+  /** DEC-532: when the share was locked (the sale). */
+  locked_at?: string | null;
 }
+
+export type ManagerPayoutStatus = "pending" | "succeeded" | "failed" | "nothing_due" | "held_for_review" | "settled_by_hand";
 
 /** Every sale share the caller is a party to: the terms locked at paid, plus the manager payout once it exists. */
 /** The caller's sale shares (useOrderManagerShares; Home's lazy sales read, homeMoney.fetchSalesToSend). */
 export async function fetchOrderManagerShares(): Promise<OrderManagerShare[]> {
   const shares = unwrap(await supabase.from("declutter_order_manager_shares")
-    .select("order_id, seller_id, manager_id, share_type, share_pct, share_cents"));
-  const pays = unwrap(await supabase.from("declutter_manager_payouts").select("order_id, amount_cents, status"));
-  const byOrder = new Map(((pays ?? []) as { order_id: string; amount_cents: number; status: OrderManagerShare["payout_status"] }[])
-    .map((p) => [p.order_id, p]));
+    .select("order_id, seller_id, manager_id, share_type, share_pct, share_cents, locked_at"));
+  type Pay = { order_id: string; amount_cents: number; status: ManagerPayoutStatus; attempts?: number };
+  // DEC-278: attempts is a granted column from 20261211200000; until that is on this database the read still works without it.
+  const readPays = async (cols: string) =>
+    (await supabase.from("declutter_manager_payouts").select(cols)) as unknown as { data: Pay[] | null; error: { message: string } | null };
+  let pays = await readPays("order_id, amount_cents, status, attempts");
+  if (pays.error) pays = await readPays("order_id, amount_cents, status");
+  const byOrder = new Map((unwrap(pays) ?? []).map((p) => [p.order_id, p]));
   return ((shares ?? []) as Omit<OrderManagerShare, "paid_cents" | "payout_status">[]).map((s) => {
     const p = byOrder.get(s.order_id);
-    return { ...s, paid_cents: p ? p.amount_cents : null, payout_status: p ? p.status : null };
+    return { ...s, paid_cents: p ? p.amount_cents : null, payout_status: p ? p.status : null, payout_attempts: p?.attempts ?? null };
   });
 }
 
 /** The caller's sale shares; no request while the switch is off. */
-export function useOrderManagerShares() {
-  const on = useFeature("declutter_manager");
+export function useOrderManagerShares(enabled = true) {
+  const on = useFeature("declutter_manager") && enabled;
   return useQuery({ queryKey: ["declutter-manager-shares"], queryFn: fetchOrderManagerShares, enabled: on, staleTime: 60_000 });
 }
 

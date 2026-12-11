@@ -158,6 +158,12 @@ export const enDeclBrowse = {
   "decl.zipNotFound": "We couldn't find that ZIP code. Try another one.",
   "decl.sortNow": "Sort: {sort}",
   "decl.zipLookupFailed": "We couldn't look up that ZIP code just now. Try again in a minute.",
+  "decl.allItems": "All items",
+  "decl.own.one": "Your listing isn't shown here.",
+  "decl.own.many": "Your {n} listings aren't shown here.",
+  "decl.own.linkOne": "See it in Selling.",
+  "decl.own.link": "See them in Selling.",
+  "decl.empty.withinN": "Nothing for sale within {miles} mi.",
 } as const;
 
 addEnglish(enDeclBrowse);

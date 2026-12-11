@@ -507,7 +507,7 @@ function DeclutterMemberHome() {
   const sellingQ = mineSearch.tab === view ? mineSearch.q : "";
   const setSellingQ = (q: string) => setMineSearch({ tab: view, q });
   if (!user) return null;
-  if (!tabsReady) return <DeclutterHomeSkeleton />;
+  if (!tabsReady) return <DeclutterHomeSkeleton tab={view} />; // DEC-039: the bones of the tab the link opens
   const goTab = (v: string) =>
     setParams((p) => {
       const next = new URLSearchParams(p);

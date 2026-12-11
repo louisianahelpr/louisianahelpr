@@ -31,7 +31,7 @@ import { SectionNewcomerSubtitle } from "@/components/sections/sectionNewcomerLa
 import { fetchSaveCounts, shownSaves } from "@/lib/declutter/saveCounts";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { DISTANCE_CHOICES, nearestFirst } from "@/lib/declutter/distance";
-import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, savedNearFromParams, forSaleCount, browseStateInParams, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
+import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, savedNearFromParams, forSaleCount, browseStateInParams, browseMovedFrom, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { newThisWeek } from "@/lib/declutter/newThisWeek";
 import { closeSearch, searchWords } from "@/lib/declutter/searchMatch";
@@ -72,6 +72,7 @@ import "@/lib/i18n/enDeclBrowse";
 import { BROWSE_EMPTY_SLOT } from "@/components/sections/browseHeaderSpacing";
 import { DeclutterNewThisWeek } from "./declutterNewThisWeekLazy";
 import { DeclutterBrowseEnd } from "./DeclutterBrowseEnd";
+import { AllItemsHeading, OwnItemsNote } from "./DeclutterBrowseNotes";
 
 // The map (and the MapKit script it asks for) loads only when a map is shown.
 const DeclutterMap = lazy(() => import("./DeclutterMap"));
@@ -133,12 +134,16 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const [params, setParams] = useSearchParams();
   const [start] = useState(() => browseStateFromParams(params));
   // BUY-53: from a saved search, the listings its "N new" counted wear the New tag.
-  const [newSince] = useState(() => newSinceFromParams(params));
+  const [newSinceAtOpen] = useState(() => newSinceFromParams(params));
   // BUY-52: and the ones whose price dropped into its top price since then (the count's same rule).
-  const [droppedAsk] = useState(() => droppedQueryFromParams(params));
+  const [droppedAskAtOpen] = useState(() => droppedQueryFromParams(params));
   const [maxMiles, setMaxMiles] = useState<number | null>(start.maxMiles);
   const [query, setQuery] = useState(start.query);
   const [filters, setFilters] = useState<DeclutterFilters>(start.filters);
+  // DEC-029: the New tags describe the saved search as it opened; once the words, filters or distance change they go.
+  const moved = browseMovedFrom(start, { query, filters, maxMiles });
+  const newSince = moved ? null : newSinceAtOpen;
+  const droppedAsk = moved ? null : droppedAskAtOpen;
   // Checkout offers "Seller delivers" only while its switch is on (DeclutterTradeViews); the filter follows it.
   const sellerDeliveryOn = useFeature("declutter_seller_delivery");
   // BUY-13: what Save this search keeps beyond words, category, price and distance.
@@ -149,10 +154,11 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   useEffect(() => {
     const t = setTimeout(() => {
       const next = browseStateInParams(params, { query, filters, maxMiles });
+      if (moved) next.delete("new");
       if (next.toString() !== params.toString()) setParams(next, { replace: true, preventScrollReset: true });
     }, BROWSE_URL_WAIT_MS);
     return () => clearTimeout(t);
-  }, [query, filters, maxMiles, params, setParams]);
+  }, [query, filters, maxMiles, moved, params, setParams]);
   // Audit 11-30 #36 (search-after-scroll-out-375.png): searching or filtering after scrolling down left the shorter
   // results above the screen, so only the footer showed. When the words or filters change and the results' top is out
   // of view, bring it back under the search bar. Never on the first paint, and never when the top is already in view.
@@ -235,6 +241,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // Owner 2026-11-25 (phone audit #40, reverses 11-16): Browse is for other people's items. The viewer's own
   // listings are left out here; they show under Selling. Guard: src/test/declutterBrowseShowsOwn.test.tsx.
   const others = useMemo(() => (listed ?? []).filter((i) => !userId || i.seller_id !== userId), [listed, userId]);
+  const ownCount = member ? (listed ?? []).length - others.length : 0; // FTU-0736: how many of the viewer's own are left out
   // keepPreviousData: when the full list replaces the preview the ids change, and the cards on screen keep their photos
   // and tags instead of going back to the bones. Below them, a card's photo comes with the next read.
   const photos = useQuery({
@@ -303,10 +310,12 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // A search or a filter that found nothing is never "Opens soon" (lead walkthrough 2026-10-28, shot 04): it says
   // nothing matched, with a way to clear it and the Wanted link.
   const searched = q !== "" || filterCount > 0;
+  // DEC-037: a search narrowed only by distance gets the distance's own empty state and a one-step widen.
+  const distanceOnly = filterCount === 1 && from !== null && maxMiles !== null && q === "";
   // Selling boost (owner 11-20): "New this week", plain full list only. Owner 11-21 ("its listed twice"): cut from the
   // page's own rows, and its cards leave the grid, so no listing shows twice and the count stays rows.length.
   const freshRows = newThisWeek(rows.map((r) => r.item), userId, Date.now());
-  const showFresh = !searched && !preview && !hadPreview && freshRows.length > 0;
+  const showFresh = !searched && !preview && !hadPreview && filters.sort === NO_FILTERS.sort && freshRows.length > 0; // DEC-023: a price or Newest sort has no row above it
   const freshIds = new Set(showFresh ? freshRows.map((i) => i.id) : []);
   const gridRows = rows.filter((r) => !freshIds.has(r.item.id));
   // F310: a one-letter typo ("lamb") that finds nothing is offered the search that would ("lamp"), within the filters.
@@ -476,6 +485,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         {wordlessSearch && rows.length > 0 && (
           <p className="text-ds-13 text-muted-foreground" role="status" data-search-wordless="">{t("decl.wordless")}</p>
         )}
+        {member && !searched && !preview && <OwnItemsNote count={ownCount} />}
         {itemsPhase === "offline-empty" ? (
           <OfflineEmptyState body={t("decl.offline")} onRetry={() => void items.refetch()} />
         ) : rows.length === 0 ? (
@@ -485,10 +495,10 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
           <HideSectionCreateFab />
           <BrowseEmptyState
             icon={Sofa}
-            title={zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") : filters.freeOnly && filterCount === 1 ? t("decl.empty.free") : filters.tradesOnly && filterCount === 1 ? t("decl.empty.trades") : filters.category && filterCount === 1 ? t("decl.empty.category", { category: CATEGORY_LABEL[filters.category] ? t(`decl.cat.${filters.category}` as MsgKey) : t("decl.empty.thisCategory") }) : filterCount > 0 ? t("decl.empty.filters") : others.length === 0 ? (origin.status === "ready" ? t("decl.empty.none") : t("decl.empty.noneAnywhere")) : t("decl.empty.close")}
+            title={zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") : filters.freeOnly && filterCount === 1 ? t("decl.empty.free") : distanceOnly ? t("decl.empty.withinN", { miles: maxMiles }) : filters.tradesOnly && filterCount === 1 ? t("decl.empty.trades") : filters.category && filterCount === 1 ? t("decl.empty.category", { category: CATEGORY_LABEL[filters.category] ? t(`decl.cat.${filters.category}` as MsgKey) : t("decl.empty.thisCategory") }) : filterCount > 0 ? t("decl.empty.filters") : others.length === 0 ? (origin.status === "ready" ? t("decl.empty.none") : t("decl.empty.noneAnywhere")) : t("decl.empty.close")}
             // The category line no longer says "tap it again": the category chips left Browse for the filter sheet
             // (owner 2026-10-21); the Clear button below is the way back to everything.
-            body={zipSearch ? t("decl.emptyBody.zip") : q ? t("decl.emptyBody.search") : filters.freeOnly && filterCount === 1 ? t("decl.emptyBody.free") : filters.tradesOnly && filterCount === 1 ? t("decl.emptyBody.trades") : filters.category && filterCount === 1 ? t("decl.emptyBody.category") : filterCount > 0 ? t("decl.emptyBody.filters") : others.length === 0 ? t("decl.emptyBody.none") : t("decl.emptyBody.close")}
+            body={zipSearch ? t("decl.emptyBody.zip") : q ? t("decl.emptyBody.search") : filters.freeOnly && filterCount === 1 ? t("decl.emptyBody.free") : distanceOnly ? t("decl.emptyBody.close") : filters.tradesOnly && filterCount === 1 ? t("decl.emptyBody.trades") : filters.category && filterCount === 1 ? t("decl.emptyBody.category") : filterCount > 0 ? t("decl.emptyBody.filters") : others.length === 0 ? t("decl.emptyBody.none") : t("decl.emptyBody.close")}
             action={
               // Owner 2026-10-30 (via the lead): nothing for sale at all is a real empty state for everyone who has
               // Declutter, never "Opens soon": Sell something, and Post what you're looking for (NothingForSaleActions).
@@ -502,6 +512,11 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
                 {nearFinds && (
                   <Button type="button" size="sm" className="rounded-full" data-near-search={nearSearch} onClick={() => setQuery(nearSearch!)}>
                     {t("decl.searchInstead", { word: nearSearch ?? "" })}
+                  </Button>
+                )}
+                {distanceOnly && maxMiles !== null && (
+                  <Button type="button" size="sm" className="rounded-full" data-widen-distance="" onClick={() => setMaxMiles(widerMiles(maxMiles))}>
+                    {widerMiles(maxMiles) === null ? t("decl.anyDistance") : t("decl.widenTo", { miles: widerMiles(maxMiles) ?? "" })}
                   </Button>
                 )}
                 {/* FTU-0711: the free-only empty line says "give something away", so it carries the button for it. */}
@@ -522,6 +537,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         ) : (
           <>
           {showFresh && <Suspense fallback={null}><DeclutterNewThisWeek items={freshRows} full={fullGrid} card={(it, n) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, n, true)} /></Suspense>}
+          {showFresh && <AllItemsHeading />}
           <ul className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID}>
             {gridRows.map(({ item, miles }, index) => (
               <li key={item.id} className="min-w-0">{cardOf(item, miles, index + (showFresh ? firstRowN : 0))}</li>
@@ -535,7 +551,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
             // 2026-10-19).
             onWiden={from && maxMiles !== null ? () => setMaxMiles(widerMiles(maxMiles)) : undefined}
             widenLabel={from && maxMiles !== null ? (widerMiles(maxMiles) === null ? t("decl.anyDistance") : t("decl.widenTo", { miles: widerMiles(maxMiles) ?? "" })) : undefined}
-            footnote={<WantedLink query={query} category={filters.category} guest={!member} />}
+            // FTU-0738: after a search, the next step is an alert (the same Save button as above the cards).
+            footnote={<>{saveSearch(true)}<WantedLink query={query} category={filters.category} guest={!member} /></>}
           />
         )}
         {/* "How it works" not on a search, a filter (zip search included) or offline: those get the way out (spec 12-03

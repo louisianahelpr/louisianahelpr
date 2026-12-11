@@ -15,7 +15,7 @@ import { Search } from "lucide-react";
 import { EmptyStateActions } from "@/components/ui/EmptyStateActions";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { useFeature } from "@/hooks/useFeature";
-import { SELL_START_PATH, wantedAskHref } from "@/lib/declutter/sellChooser";
+import { SELL_START_PATH, WANTED_POST_PATH, wantedAskHref } from "@/lib/declutter/sellChooser";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
@@ -35,7 +35,7 @@ export function WantedLink({ query = "", category = null, guest = false }: { que
   if (!on && !guest) return null;
   // A3-99: the search words go with it, into the open form (wantedAskHref).
   const what = query.trim();
-  const to = what || category ? wantedAskHref(what, category) : "/declutter?tab=wanted";
+  const to = what || category ? wantedAskHref(what, category) : WANTED_POST_PATH; // DEC-451: the form, not the hub
   return (
     <p className="flex min-h-11 items-center justify-center text-center">
       {/* One run of text (it wraps as a sentence at 320); link-standard's ::before gives it the 44px tap height. */}
@@ -68,7 +68,7 @@ export function NothingForSaleActions({ guest }: { guest: boolean }) {
       <HideSectionCreateFab active={!guest} />
       <EmptyStateActions
         primary={{ label: t("decl.sellSomething"), to: SELL_START_PATH }}
-        secondary={guest ? { label: t("decl.postWanted"), to: viaSignup("/declutter?tab=wanted&post=1") } : wanted ? { label: t("decl.postWanted"), to: "/declutter?tab=wanted" } : null}
+        secondary={guest ? { label: t("decl.postWanted"), to: viaSignup("/declutter?tab=wanted&post=1") } : wanted ? { label: t("decl.postWanted"), to: WANTED_POST_PATH } : null}
         secondaryIcon={Search}
       />
     </div>

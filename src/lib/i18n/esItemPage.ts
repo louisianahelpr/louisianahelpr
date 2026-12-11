@@ -56,7 +56,7 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.gone.notFound": "No encontramos ese artículo.",
   "ip.gone.notFoundBody": "Puede que el enlace esté roto.",
   "ip.gone.title": "Ya no está disponible.",
-  "ip.gone.body": "Se vendió o ya no está en Declutter.",
+  "ip.gone.body": "No está a la venta ahora mismo. Puede que el vendedor lo haya vendido o lo haya quitado.",
   "ip.gone.seeMore": "Ver más en Declutter",
   "ip.givenBy": "Lo regala",
   "ip.soldBy": "Lo vende",
@@ -89,4 +89,5 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.paidCheckAgain": "Revisar otra vez",
   "ip.mapRegion": "Mapa de artículos a la venta",
   "ip.deliverTo": "Entregar en",
+  "ip.gone.offline": "Sin conexión. Revise su conexión e intente de nuevo.",
 };

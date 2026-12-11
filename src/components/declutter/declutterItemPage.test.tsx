@@ -1051,7 +1051,8 @@ describe("the photo-first Declutter item page", () => {
       open();
       expect(await screen.findByText("We couldn't load this item.")).toBeInTheDocument();
       expect(screen.queryByText("No longer available.")).toBeNull();
-      expect(screen.getByText(/Something went wrong on our end/)).toBeInTheDocument();
+      // DEC-071: the real reason shows (declutterErrorMessage), not a fixed "our end" line.
+      expect(screen.getByText("Couldn't do that just now. Check your connection and try again.")).toBeInTheDocument();
       state.itemFails = false;
       fireEvent.click(screen.getByRole("button", { name: "Try again" }));
       // Wait for the item itself (the data), then assert the error is gone (waitForEmptyIsVacuous).

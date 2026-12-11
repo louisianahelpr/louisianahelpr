@@ -501,4 +501,10 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.sortNow": "Ordenar: {sort}",
   "decl.zipLookupFailed": "No pudimos buscar ese código postal ahora mismo. Inténtelo de nuevo en un minuto.",
   "decl.tax.byPosting": "Al publicar, usted confirma que es suyo y de su propio hogar, que no vende como negocio y que lo guardará hasta entregarlo.",
+  "decl.allItems": "Todos los artículos",
+  "decl.own.one": "Su anuncio no aparece aquí.",
+  "decl.own.many": "Sus {n} anuncios no aparecen aquí.",
+  "decl.own.linkOne": "Véalo en Vendiendo.",
+  "decl.own.link": "Véalos en Vendiendo.",
+  "decl.empty.withinN": "No hay nada a la venta a menos de {miles} mi.",
 };

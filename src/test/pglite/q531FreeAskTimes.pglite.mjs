@@ -25,6 +25,7 @@ fnSql = fnSql.replace(/REVOKE ALL[^;]*;/, "");
 const MUTANTS = {
   twohours: ["IF p_pickup_at < now() + interval '2 hours' THEN", "IF false THEN"],
   notify: ["IF v_old IS NOT NULL AND v_old IS DISTINCT FROM p_pickup_at THEN", "IF false THEN"],
+  uuidcall: ["(SELECT public.member_display_name(p.full_name, NULL) FROM public.profiles p WHERE p.user_id = v_uid)", "public.member_display_name(v_uid)"],
   same: ["IF v_old IS NOT NULL AND v_old IS DISTINCT FROM p_pickup_at THEN", "IF v_old IS NOT NULL THEN"],
 };
 if (MUTANT) {
@@ -52,7 +53,10 @@ await db.exec(`
       return v; end $f$;
   create function public.declutter_seller_slot_open(s uuid, t timestamptz) returns boolean language sql as $f$ select true $f$;
   create function public.declutter_free_ask_weekdays(p uuid) returns smallint[] language sql as $f$ select array[0,1,2,3,4,5,6]::smallint[] $f$;
-  create function public.member_display_name(u uuid) returns text language sql as $f$ select 'Ann L.' $f$;
+  create table public.profiles (user_id uuid primary key, full_name text);
+  insert into public.profiles values ('11111111-0000-0000-0000-000000000002', 'Ann L.');
+  -- the REAL signature (the only one in the migrations): (p_full_name text, p_fallback text)
+  create function public.member_display_name(p_full_name text, p_fallback text default 'A neighbor') returns text language sql as $f$ select coalesce(p_full_name, p_fallback) $f$;
   create function public.declutter_notify(u uuid, k text, t text, m text, l text, a uuid default null) returns void language sql as $f$
     insert into public.notes values (u, k, t, m, l) $f$;
   insert into public.declutter_items values ('${ITEM}', '${GIVER}', 'Lamp');

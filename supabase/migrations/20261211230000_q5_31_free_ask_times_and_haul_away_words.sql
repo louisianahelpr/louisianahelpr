@@ -12,7 +12,7 @@
 --     (20261027222743): DEC-566, FTU-1214, FTU-1004 name the Selling tab, not "My listings" (links unchanged:
 --     declutter_notice_link already rewrites ?view=mine).
 -- Each function is restated from its newest definition; changes marked CHANGED Q5-31. REPLAY-SAFE: CREATE OR REPLACE.
--- Proof: src/test/pglite/q531FreeAskWords.pglite.mjs (and src/test/fixQueue1203/q5-31.test.ts).
+-- Proof: src/test/pglite/q531FreeAskTimes.pglite.mjs (and src/test/fixQueue1203/q5-31.test.ts).
 
 CREATE OR REPLACE FUNCTION public.declutter_request_free_at(p_item_id uuid, p_pickup_at timestamptz)
 RETURNS uuid
@@ -67,7 +67,7 @@ BEGIN
   -- CHANGED Q5-31 (DEC-399): an open ask whose time moved tells the giver (declutter_notify is the rule's own door).
   IF v_old IS NOT NULL AND v_old IS DISTINCT FROM p_pickup_at THEN
     SELECT i.title INTO v_title FROM public.declutter_items i WHERE i.id = p_item_id;
-    v_name := COALESCE(public.member_display_name(v_uid), 'Someone');
+    v_name := COALESCE((SELECT public.member_display_name(p.full_name, NULL) FROM public.profiles p WHERE p.user_id = v_uid), 'Someone');
     PERFORM public.declutter_notify(v_seller, 'declutter_offers', 'Pickup time changed',
       format('%s moved their pickup for "%s" to %s.', v_name, v_title,
              replace(to_char(p_pickup_at AT TIME ZONE 'America/Chicago', 'Dy, Mon FMDD, FMHH12:MI AM'), ':00 ', ' ')),

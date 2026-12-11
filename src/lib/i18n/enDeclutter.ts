@@ -344,9 +344,7 @@ export const enDeclutter = {
   // Fix queue 12-03 Q3-48 FTU-1149 / FTU-1078: Buying's never-bought empty card says how buying works.
   "decl.mv.noneBoughtHow": "Buy from neighbors near you. You pay in the app, then pick it up or have it brought to you. The seller is paid after the handover.",
   // FTU-1053 (fix queue 1203, Q4-44): on a phone the buy buttons are a bar at the bottom, so this line reads on its own.
-  "decl.item.deliveredAlone": "Want it delivered? A local driver can bring it to you, from {price}.",
-  // V-215 (owner 2026-12-11): the same line once we know how far the item is.
-  "decl.item.deliveredAbout": "Want it delivered? A local driver can bring it to you for about {price}.",
+  "decl.item.deliveredAlone": "Want it delivered? A local driver can bring it to you for {price}.",
   "decl.item.heldListPrice": "List price ", // DEC-051 (Q4-44): read before the struck list price beside the held offer price
   "decl.cap.buying": "What you're buying",
   "decl.cap.selling": "Your listings and offers",

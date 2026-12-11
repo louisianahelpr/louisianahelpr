@@ -17,9 +17,6 @@ import "@/lib/i18n/enDeliverFee"; // the delivery Helpr setup-fee words (ddv.q11
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 
-/** The example trip the card prices: 5 road miles. */
-export const EXAMPLE_MILES = 5;
-
 /**
  * `collapsed` (audit DD D1): once the Helpr has a car saved, the card folds to its title, a button that opens it again.
  */
@@ -30,8 +27,8 @@ export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean })
   const [opened, setOpened] = useState<boolean | null>(null);
   const open = opened ?? !collapsed;
   const title = t("ddv.title");
-  const small = helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["small"]));
-  const large = helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["large"]));
+  const small = helprTakeHomeCents(deliveryPriceCents(["small"]));
+  const large = helprTakeHomeCents(deliveryPriceCents(["large"]));
   // DEC-200: a Helpr whose first payout still owes the one-time setup fee is told the first one pays that much less.
   const { feeCents, feeKnown } = useDeliverFirstPayFee();
   const feeLine = feeKnown && firstDeliveryPay(small, feeCents).feeTaken;
@@ -55,7 +52,7 @@ export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean })
           the rules sit behind "How deliveries work". */}
       <p className="text-sm text-muted-foreground" data-deliver-what="">{t("ddv.what")}</p>
       <p className="text-sm text-foreground" data-deliver-pay="">
-        {t("ddv.payA", { miles: EXAMPLE_MILES })} <span className="font-semibold tabular-nums">{formatPrice(small)}</span>, {t("ddv.payOr")}{" "}
+        {t("ddv.payA")} <span className="font-semibold tabular-nums">{formatPrice(small)}</span>, {t("ddv.payOr")}{" "}
         <span className="font-semibold tabular-nums">{formatPrice(large)}</span> {t("ddv.payLarge")}
         {feeLine && <> <span data-deliver-pay-fee="">{t("ddv.q118.feeExample", { fee: formatPrice(feeCents) })}</span></>}
       </p>

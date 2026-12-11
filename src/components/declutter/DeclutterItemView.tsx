@@ -237,9 +237,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
   const drop = planned && !(sellerState && sellerStateStopsDrops(sellerState, it.current_price_cents)) ? planned : null;
   // Owner mockup 11-01: the delivery line sits under Make an offer / Buy now, inside their card.
   // Helpr delivery is offered on every bought item while Declutter is open (the cart's own rule); a free item is
-  // claimed, never bought. V-215 (owner 2026-12-11): one line with what delivering THIS item costs, from the miles the
-  // page shows; never an all-in total a member reads as the delivery charge ("from $70.20" on a $40 chair, A3-48).
-  const deliveredLine = canAct && !free ? <DeliveryEstimateLine size={it.delivery_size} miles={away ? miles : null} /> : null;
+  // claimed, never bought. V-215 (owner 2026-12-11): one line with what delivering THIS item costs; never an all-in total a member reads as the delivery charge ("from $70.20" on a $40 chair, A3-48).
+  const deliveredLine = canAct && !free ? <DeliveryEstimateLine size={it.delivery_size} /> : null;
   const actions = (<>
     {/* Owner mockup 11-01: Make an offer (left) and Buy now (right) sit right under the price and place. */}
     {/* The Free section (20261027170717): a free item is claimed, never bought or offered on, and has no price hint. */}

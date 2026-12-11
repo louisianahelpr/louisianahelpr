@@ -343,7 +343,7 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     st.user = null;
     open();
     await title();
-    expect(screen.getByText(/^Want it delivered\? A local driver can bring it to you, from \$5\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Want it delivered\? A local driver can bring it to you for \$5\.$/)).toBeTruthy();
     // Pickup hours: the pickup block reads the places and times for a guest too (the guest reads, 20261204054627).
     expect(st.pickupProps).toMatchObject({ guest: true, readTimes: true });
     // The questions and answers, read-only: the guest read, no ask box, no offer line.

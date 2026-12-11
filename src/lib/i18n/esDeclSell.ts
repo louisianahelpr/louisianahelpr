@@ -347,9 +347,9 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   // Audit 11-30 #41: the Deliver tab's top.
   "ddv.title": "Entregue artículos de Declutter y gane dinero",
   "ddv.what": "Recójalo en casa de un vecino y déjelo en la puerta del comprador.",
-  "ddv.payA": "Un viaje de {miles} millas (del vendedor al comprador) le paga",
+  "ddv.payA": "Una entrega de Declutter le paga",
   "ddv.payOr": "o",
-  "ddv.payLarge": "por un artículo grande. Las propinas son todas suyas.",
+  "ddv.payLarge": "si algún artículo es grande, a cualquier distancia. Las propinas son todas suyas.",
   "ddv.how": "Cómo funcionan las entregas",
   "ddv.howBody": "Cuando un vecino compra un artículo y elige la entrega de Helpr, un conductor cercano se lo lleva. Usted lo recoge en casa del vendedor, toma una foto allí y lo deja en la puerta del comprador con una foto. Necesita un carro, y una camioneta para los artículos grandes. Cada entrega muestra su pago antes de tomarla. El viaje hasta la recogida no se paga. Active la ubicación: las fotos de la recogida y la entrega se revisan en la dirección.",
   "ddv.rules": "Puede tener 2 entregas tomadas y todavía sin recoger a la vez. Recibe una falta de entrega si se retira menos de 2 horas antes de la recogida, si no la recoge dentro de las 2 horas después de la hora de recogida, si no puede terminar una entrega que ya recogió por su vehículo o sus planes, o si un artículo se daña mientras lo tiene usted. Las faltas no se borran. La primera es un aviso, la segunda es un último aviso y la tercera pone toda su cuenta en revisión. Si se retira o no recoge 3 entregas en 7 días, aunque sea con tiempo, no podrá tomar entregas nuevas por unos días.",

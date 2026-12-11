@@ -34,6 +34,7 @@ import { anyNeeded, saveSellerSetup, setupNeeds, type SetupNeeds } from "@/lib/d
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
 import { PickupTimesEditor, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
+import { SellerSetupWays, type SetupWay } from "./SellerSetupWays";
 import { SellerAddressField } from "./SellerAddressField";
 import { NO_CITY_IN_ADDRESS } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
@@ -54,12 +55,14 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
   const [problem, setProblem] = useState<string | null>(null);
   // V-236 (fix queue 12-03, Q3-38): the price drops are a switch the seller sees, on as before (SELLER_DEFAULTS).
   const [drops, setDrops] = useState(SELLER_DEFAULTS.drops);
+  // V-237: how buyers get the things; the saved ways follow it. Home pickup is what it always was.
+  const [way, setWay] = useState<SetupWay>("porch");
 
   const save = useMutation({
     mutationFn: async () => {
       if (needs.pickup && address.trim().length < 5) throw new Error("setup_address");
       if (needs.times && pickupWindowsProblem(windows)) throw new Error("setup_times");
-      await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops });
+      await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops, handovers: [way] });
     },
     onError: (err) => {
       const code = err instanceof Error ? err.message : "";
@@ -87,12 +90,13 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
         <p className="text-ds-15 text-foreground">
           Buyers need to know where and when they can get your things. Set this once and every listing uses it. You can change it any time in Settings.
         </p>
+        {needs.defaults && <SellerSetupWays value={way} onChange={setWay} />}
         {needs.pickup && (
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-pickup="">
-            <label htmlFor="setup-address" className="block text-ds-15 font-semibold text-foreground">Pickup address</label>
+            <label htmlFor="setup-address" className="block text-ds-15 font-semibold text-foreground">{way === "porch" ? "Pickup address" : "Your address"}</label>
             <SellerAddressField id="setup-address" ariaLabel="Pickup address" value={address} place={place} onChange={(a, city) => { setAddress(a); setArea(city); setProblem(null); }} />
             <AddressNeedsExactSpot typedAddress={address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} />
-            <p className="text-ds-13 text-muted-foreground">Private. Only the buyer who pays gets it. Other buyers see your town.</p>
+            <p className="text-ds-13 text-muted-foreground" data-setup-address-note="">{tr(way === "porch" ? "sf.fs.addrNoteHome" : "sf.fs.addrNoteOther")}</p>
           </section>
         )}
         {needs.times && (
@@ -130,7 +134,7 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
         )}
         {needs.defaults && (
           <p className="text-ds-13 text-muted-foreground" data-setup-defaults="">
-            {tr("sf.fs.setupDefaultsRest")}{" "}
+            {tr(way === "porch" ? "sf.fs.setupDefaultsRest" : "sf.fs.setupDefaultsRestOther")}{" "}
             <Link to="/declutter/settings" className="font-semibold text-foreground underline underline-offset-2">Change these in Declutter settings</Link>
           </p>
         )}

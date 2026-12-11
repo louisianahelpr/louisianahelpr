@@ -303,6 +303,53 @@ describe("Q3-38 Set up selling's price drops", () => {
   });
 });
 
+describe("Q3-38 Set up selling asks how buyers get the things", () => {
+  beforeEach(() => {
+    saveDefaults.mockClear();
+    Object.assign(state, { places: [{ id: "p1", label: "Home", address: "1 Main St", area: "Baton Rouge", lat: 30.45, lng: -91.18, position: 0, weekdays: [] }], row: null, windows: [] });
+  });
+  afterEach(cleanup);
+  const open = async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><MemoryRouter><SellerSetupGate><p>form</p></SellerSetupGate></MemoryRouter></QueryClientProvider>);
+    await screen.findByRole("heading", { name: "Set up selling" });
+  };
+
+  it("V-237: three ways are offered, home first, and the address label and note follow the pick", async () => {
+    await open();
+    const radios = [...document.querySelectorAll("[data-setup-way]")].map((r) => r.getAttribute("data-setup-way"));
+    expect(radios).toEqual(["porch", "meetup", "seller_delivery"]);
+    expect((document.querySelector("[data-setup-way='porch']") as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText("How should buyers get your things?")).toBeTruthy();
+    expect(enSellForm["sf.fs.wayHome"]).toMatch(/address stays private until they pay/);
+    expect(enSellForm["sf.fs.wayMeetup"]).toMatch(/police station lobby/);
+    for (const k of ["sf.fs.waysTitle", "sf.fs.wayHome", "sf.fs.wayMeetup", "sf.fs.wayDeliver", "sf.fs.addrNoteOther", "sf.fs.setupDefaultsRestOther"] as const) {
+      expect(esSellForm[k]).toBeTruthy();
+      expect(enSellForm[k]).not.toMatch(/—/);
+    }
+  });
+
+  it("V-237: what is picked is what is saved (meetup saves meetup, deliver saves seller_delivery, untouched saves porch)", async () => {
+    for (const [way, saved] of [["meetup", ["meetup"]], ["seller_delivery", ["seller_delivery"]], ["porch", ["porch"]]] as const) {
+      saveDefaults.mockClear();
+      await open();
+      fireEvent.click(document.querySelector(`[data-setup-way='${way}']`) as HTMLInputElement);
+      fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
+      fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+      await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
+      expect(saveDefaults.mock.calls[0][1]).toMatchObject({ handovers: saved });
+      cleanup();
+    }
+  });
+
+  it("V-237: choosing meetup drops \"porch pickup\" from the fine print", async () => {
+    await open();
+    expect(document.querySelector("[data-setup-defaults]")?.textContent).toContain("porch pickup");
+    fireEvent.click(document.querySelector("[data-setup-way='meetup']") as HTMLInputElement);
+    expect(document.querySelector("[data-setup-defaults]")?.textContent).not.toContain("porch");
+  });
+});
+
 describe("Q3-38 payout reminder in Spanish", () => {
   it("FTU-1734: every title and message payout_payee_wait_seen writes says You › Money (no Earnings tab) and reads in Spanish", () => {
     const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));

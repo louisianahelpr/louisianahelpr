@@ -36,7 +36,7 @@ export const anyNeeded = (n: SetupNeeds) => n.pickup || n.times;
  * that can't place it writes nothing; after that each save is its own step, so a failure part way never asks again for
  * what already went through.
  */
-export async function saveSellerSetup({ userId, needs, address, area, locate, windows, savedWindows, qc, drops }: {
+export async function saveSellerSetup({ userId, needs, address, area, locate, windows, savedWindows, qc, drops, handovers }: {
   userId: string;
   needs: SetupNeeds;
   address: string;
@@ -47,6 +47,8 @@ export async function saveSellerSetup({ userId, needs, address, area, locate, wi
   qc: QueryClient;
   /** V-236 (fix queue 12-03, Q3-38): the price-drop switch on Set up selling; left out = SELLER_DEFAULTS (on). */
   drops?: boolean;
+  /** V-237 (fix queue 12-03, Q3-38): how buyers get the things, from the choice on Set up selling; left out = SELLER_DEFAULTS (porch). */
+  handovers?: SellerDefaults["handovers"];
 }): Promise<void> {
   let pickup: { lat: number; lng: number; area: string } | null = null;
   if (needs.pickup) {
@@ -60,7 +62,7 @@ export async function saveSellerSetup({ userId, needs, address, area, locate, wi
   const saves = await Promise.allSettled([
     needs.defaults
       ? (async () => {
-          const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, acceptsTrades: false };
+          const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, handovers: handovers ?? SELLER_DEFAULTS.handovers, acceptsTrades: false };
           await saveSellerDefaults(userId, defaults);
           await qc.invalidateQueries({ queryKey: ["declutter", "seller-defaults", userId] });
         })()

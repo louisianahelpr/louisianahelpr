@@ -578,7 +578,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
 
   const head = chrome(header);
   // FTU-0167: Browse says what Declutter is until this member has listed or bought (lazy chunk, off first paint).
-  const newcomer = member ? <SectionNewcomerSubtitle section="declutter" /> : undefined;
+  const newcomer = <SectionNewcomerSubtitle section="declutter" />; // FTU-1688: a guest sees what Declutter is too
   return (
     <SectionScreen section="declutter" title="Declutter" subtitle={newcomer} globalSearch={false} search={head.search} mine={head.mine} fab={fab} tabs={head.tabs} homeBack={!member}>
       <div ref={fill.ref} className="contents" />

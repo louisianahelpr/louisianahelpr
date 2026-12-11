@@ -33,6 +33,8 @@ export const enCreateSheets = {
   "cz.inv.jobs": "Hire local help, or get paid to help",
   "cz.inv.declutter": "Buy and sell used stuff with neighbors",
   "cz.inv.shops": "Shop local or open a shop",
+  "cz.guest.jobs": "Paid jobs posted by Louisiana neighbors. Sign up free to apply. You get paid through Helpr when the work is approved.",
+  "cz.guest.declutter": "Used things for sale by Louisiana neighbors. Pay in the app, then pick up from the porch or meet up.",
   "cz.inv.homes": "Find a place or list one",
 } as const;
 

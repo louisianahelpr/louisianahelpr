@@ -58,6 +58,7 @@ import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 import { SectionAddLink } from "@/components/sections/SectionAddLink";
 import { GuestIntro } from "@/components/sections/GuestIntro";
 import { AppTopBar } from "@/components/sections/AppTopBar";
+import { SectionNewcomerSubtitle } from "@/components/sections/sectionNewcomerLazy";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { guestHasLandingPage } from "@/lib/guestHasLandingPage";
@@ -498,7 +499,7 @@ const DashboardGuest = () => {
         // where a member's Inbox and photo sit. Guest Declutter draws the same bar (SectionScreen).
         // Owner 11-21, restored 12-01: the back arrow to Home leads the row on phone web (the app has no landing page).
         titleCard={
-          <AppTopBar title={tr("nav.jobs")} desktopGap={false} backHome={guestHasLandingPage()}
+          <AppTopBar title={tr("nav.jobs")} subtitle={<SectionNewcomerSubtitle section="jobs" />} desktopGap={false} backHome={guestHasLandingPage()}
             search={<SectionSearchBar noun="jobs" home="/browse" value={filters.searchQuery} onChange={filters.setSearchQuery}
               // Owner 11-25 (lead): with the category chips moved into Filters, a signed-out visitor needs the Filters
               // icon to pick one, so the app's guest bar has it as member Jobs and Declutter do. Guard:

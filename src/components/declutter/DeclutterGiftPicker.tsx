@@ -12,7 +12,8 @@ import type { SpendableGift } from "@/hooks/useSpendableGiftCards";
 import { formatPrice } from "@/lib/declutter/distance";
 import { formatShortDate } from "@/lib/format";
 import { RadioCardList } from "@/components/ui/RadioCardList";
-import { t, useLanguage } from "@/lib/i18n/language";
+import { getLang, t, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclBuy";
 
 /** Stripe's smallest card charge (USD), the server's floor for what is left after a gift. */
@@ -69,9 +70,20 @@ const GIFT_REFUSALS: RegExp[] = [
   /^A card payment for this order is already open\. Finish it or wait a moment, then use the gift\.$/,
 ];
 
+/** The dictionary key for each GIFT_REFUSALS entry, in the same order (DEC-143). */
+const GIFT_REFUSAL_KEYS = [
+  "dbuy.gift.refuse.expired", "dbuy.gift.refuse.setAside", "dbuy.gift.refuse.notFunded", "dbuy.gift.refuse.unavailable",
+  "dbuy.gift.refuse.empty", "dbuy.gift.refuse.cantUse", "dbuy.gift.refuse.cantUse", "dbuy.gift.refuse.tooSmall", "dbuy.gift.refuse.cardOpen",
+] as const;
+
 export function giftPayErrorMessage(err: unknown): string | null {
   const message = typeof (err as { message?: unknown } | null)?.message === "string" ? (err as { message: string }).message.trim() : "";
-  if (!message || !GIFT_REFUSALS.some((re) => re.test(message))) return null;
+  const at = message ? GIFT_REFUSALS.findIndex((re) => re.test(message)) : -1;
+  if (at < 0) return null;
+  // DEC-143: the server's refusals are English sentences; a Spanish reader gets the same refusal in Spanish.
+  if (getLang() === "es") {
+    return t(GIFT_REFUSAL_KEYS[at] as MsgKey, { left: /\$(\d+\.\d{2})/.exec(message)?.[0] ?? "" });
+  }
   // Two refusals name no next step: give the buyer one.
   if (message === "Gift not found" || message === "This gift is not yours to redeem") return "This gift card can't be used here. Choose another, or pay by card.";
   return message;

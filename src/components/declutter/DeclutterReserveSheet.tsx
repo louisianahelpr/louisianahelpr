@@ -41,6 +41,12 @@ export function CartHold({ sellerId, checkoutBy, allFree, lines, timeLeft }: {
   useLanguage();
   const by = noEndDot(orderWhen(checkoutBy)); // F367
   const noStrike = holdHasNoStrike(lines);
+  // DEC-142: a Buy now line and an accepted offer in one checkout have two different deadlines; only the offer has a strike.
+  const buyLines = lines.filter((l) => l.source === "buy" && l.price_cents !== 0);
+  const offerLines = lines.filter((l) => l.source !== "buy" && l.price_cents !== 0);
+  const mixed = !allFree && buyLines.length > 0 && offerLines.length > 0;
+  const soonestOf = (ls: readonly CartLine[]) => noEndDot(orderWhen(ls.map((l) => l.checkout_by).sort()[0]));
+  const titlesOf = (ls: readonly CartLine[]) => ls.map((l) => l.item_title).join(", ");
   const ref = useRef<HTMLDivElement>(null);
   const [params] = useSearchParams();
   const focused = params.get("checkout") === sellerId;
@@ -53,12 +59,13 @@ export function CartHold({ sellerId, checkoutBy, allFree, lines, timeLeft }: {
           checkout under this line, with the time left as its deadline. */}
       <NextStep value={cartNextStep(allFree, timeLeft)} />
       <p className="text-ds-13 text-muted-foreground">
-        {allFree ? t("dbuy.reserved") : noStrike ? "" : t("dbuy.reservedUnpaid")}
+        {allFree ? t("dbuy.reserved") : noStrike || mixed ? "" : t("dbuy.reservedUnpaid")}
         {/* DA-12: a free item goes back up with no strike when its 48 hours run out (declutter_deadline_sweep).
             DB-5: so does a Buy now line; only an accepted offer still carries a strike.
             Audit 11-10 F351 (High): a Buy now hold read like a threat ("goes back up for sale") to a buyer who only
             wanted to see the total; it now says it is held, and that Remove (the line's button) costs nothing. */}
-        {allFree ? t("dbuy.confirmBy", { by })
+        {mixed ? `${t("dbuy.mixBuyHeld", { items: titlesOf(buyLines), by: soonestOf(buyLines) })} ${t("dbuy.mixOfferBy", { items: titlesOf(offerLines), by: soonestOf(offerLines) })}`
+          : allFree ? t("dbuy.confirmBy", { by })
           : noStrike ? t("dbuy.heldUntil", { by })
             : t("dbuy.checkOutBy", { by })}
         {/* BUY-12 (audit 10-30): the hint had no way to do it from the cart; the seller's profile lists what else they

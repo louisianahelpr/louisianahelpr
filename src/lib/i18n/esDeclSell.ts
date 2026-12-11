@@ -92,7 +92,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.tr.offers": "Ofertas de intercambio",
   "dsl.tr.yourOffers": "Sus ofertas de intercambio",
   "dsl.sw.paid.heading": "Esperando a que el comprador pague",
-  "dsl.sw.paid.line": "Esperando a que el comprador pague",
+  "dsl.sw.paid.line": "Tiene hasta {by} para pagar. Si no paga, el artículo vuelve a la venta.",
   "dsl.sw.paid.cancel": "Cancelar venta",
   "dsl.sw.paid.sheetTitle": "¿Cancelar esta venta?",
   "dsl.sw.paid.keep": "Mantener la venta",

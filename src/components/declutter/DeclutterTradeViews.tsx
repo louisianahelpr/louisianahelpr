@@ -74,7 +74,7 @@ import { CartThumb } from "./CartThumb";
 import { fetchItemPickupWindows } from "@/lib/declutter/handover";
 import { pickupDays, porchWindowDays } from "@/lib/declutter/pickupSlots";
 import { CheckoutPickupTime } from "./CheckoutPickupTime";
-import { CheckoutPriceSummary } from "./DeclutterCheckoutSummary";
+import { CheckoutPriceSummary, exact } from "./DeclutterCheckoutSummary";
 import { fetchCheckoutPorchDays, onPorchDays } from "@/lib/declutter/porchDays";
 import { fetchCheckoutSize } from "@/lib/declutter/checkoutSize";
 import { useSpendableGiftCards } from "@/hooks/useSpendableGiftCards";
@@ -478,7 +478,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
             names the step instead (it is disabled until then: payWaitsOn). */}
         {held ? t("dbuy.co.confirming") : opening ? t("dbuy.co.opening") : delivering && !liveQuote ? t("dbuy.co.deliveryFirst")
           : shipping && !shipQuote ? t("dbuy.co.shipFirst")
-          : split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: formatPrice(split ? split.onCardCents : payCents) })}
+          : split?.onCardCents === 0 ? t("dbuy.co.payGift") : t("dbuy.co.pay", { amount: exact(split ? split.onCardCents : payCents) })}
       </Button>
       </div>
       {/* Q2633 (owner rule: no line under the buttons): Pay is the last thing in the bill. The secure-page line went, and
@@ -536,7 +536,7 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
   return (
     <section className="space-y-3" aria-label={cartSectionWords(shown).title /* DA-4: "Claimed" when all free */}>
       <SectionHeading title={cartSectionWords(shown).title} todo={bySeller.size /* DEC-130: one per checkout card, like Home and the dock badge */} todoWords={cartSectionWords(shown).todoWords} />
-      <PaySettlingNotice s={settling} />
+      <PaySettlingNotice s={settling} holdBy={waiting.length > 0 ? groups.map(([, lines]) => lines.every((l) => l.price_cents === 0) ? lines.map((l) => l.checkout_by).sort()[0] : payUntilOf(lines)).sort()[0] : undefined} />
       {waiting.length === 0 ? (
         <DeclutterNotice title={t("dbuy.co.cartEmpty")}>{t("dbuy.co.cartEmptyBody")}</DeclutterNotice>
       ) : (

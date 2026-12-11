@@ -186,7 +186,7 @@ async function runReturns(admin: Db, record: (defect: string) => void, counts: C
  */
 async function runVoids(admin: Db, record: (defect: string) => void, counts: Counts): Promise<void> {
   const { data: rows, error } = await admin.from("shipments")
-    .select("id, declutter_order_id, label_mode, provider_shipment_id, tracking_status, accepted_at")
+    .select("id, declutter_order_id, label_mode, provider_shipment_id, tracking_status, accepted_at, created_at")
     .eq("label_state", "void_requested").not("declutter_order_id", "is", null).lte("next_attempt_at", new Date().toISOString())
     .order("next_attempt_at").limit(10);
   if (error) {
@@ -217,6 +217,11 @@ async function runVoids(admin: Db, record: (defect: string) => void, counts: Cou
             last_error: why.slice(0, 500), next_attempt_at: new Date(Date.now() + VOID_RETRY_MS).toISOString(),
           }).eq("id", id).eq("label_state", "void_requested").select("id");
           if (e) throw new Error(`void error record failed: ${e.message}`);
+        },
+        recordVoidWait: async (id, nextAttemptAt) => {
+          const { error: e } = await admin.from("shipments").update({ next_attempt_at: nextAttemptAt })
+            .eq("id", id).eq("label_state", "void_requested").select("id");
+          if (e) throw new Error(`void wait record failed: ${e.message}`);
         },
         page: pageWith(s.id, s.label_mode),
         closeOrder: async (orderId) => {

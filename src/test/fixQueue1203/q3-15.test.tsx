@@ -178,8 +178,8 @@ describe("Q3-15", () => {
     expect(code("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>');
     expect(enDeclSell["dsl.wr.freeNote"]).toBe("Free listings can't answer a Wanted post, because there's no price to offer.");
     expect(esDeclSell["dsl.wr.freeNote"]).toMatch(/publicación de Se busca/);
-    expect(enGuest["g.want.wantedPost"]).toBe("Log in to post what you’re looking for");
-    expect(esGuest["g.want.wantedPost"]).toBe("Inicie sesión para publicar lo que busca");
+    expect(enGuest["g.want.wantedPost"]).toBe("Looking for something? Join free to post what you want");
+    expect(esGuest["g.want.wantedPost"]).toBe("¿Busca algo? Únase gratis y publique lo que quiere");
     expect(enCreateSheets["cs.postWanted"]).toBe("Post what you're looking for");
     const lines = [enDeclSell["dsl.wh.post"], enDeclSell["dsl.wr.freeNote"], enGuest["g.want.wantedPost"], enCreateSheets["cs.postWanted"], enSellForm["sf.t.freeNoWanted"]];
     for (const line of lines) expect(line, line).not.toMatch(/\b(a|your) Wanted(?! post)/i);

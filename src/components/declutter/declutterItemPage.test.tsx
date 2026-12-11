@@ -1008,7 +1008,7 @@ describe("the photo-first Declutter item page", () => {
     const guestCard = seller.closest("[data-guest-seller]") as HTMLElement;
     expect(guestCard).not.toBeNull();
     // F359d: "12 pickups" (declutter_guest_seller_card.pickup_count, 20261112002528), a count and nothing else.
-    expect(guestCard.textContent).toBe("DRSold byDana R.4.5 stars from · 2 reviews12 pickups");
+    expect(guestCard.textContent).toBe("DRSellerDana R.4.5 stars from · 2 reviews12 pickups");
     expect(guestCard.querySelector("[data-guest-seller-pickups]")?.textContent).toBe("12 pickups");
     expect(guestCard.querySelector("[data-guest-seller-rating]")?.textContent).toBe("4.5 stars from · 2 reviews");
     expect(guestCard.querySelector("[data-guest-seller-id]")).toBeNull();
@@ -1110,7 +1110,7 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // F049 (UI audit 11-09): a free item said "Sold by Lexi" and "Exact address if the giver picks you".
-  // @mutate src/components/declutter/DeclutterGuest.tsx | {free ? wordInLang("ip.givenBy", "Given by") : wordInLang("ip.soldBy", "Sold by")} | {wordInLang("ip.soldBy", "Sold by")}
+  // @mutate src/components/declutter/DeclutterGuest.tsx | {free ? wordInLang("ip.givenBy", "Given by") : gw("g.sellerLabel")} | {gw("g.sellerLabel")}
   // @mutate src/components/declutter/ItemPickupBlock.tsx | t("pb.noteFree", { giver: giver ?? t("pb.theGiver") }) | "exact address if the giver picks you"
   it("F049: a guest on a free item reads 'Given by Dana R.' and 'You'll get the exact address if Dana picks you.'", async () => {
     guest.on = true;

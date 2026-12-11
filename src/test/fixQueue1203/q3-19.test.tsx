@@ -393,7 +393,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
   });
 
   it("V-205: the signed-out Wanted line is plain words, styled as a link (already fixed by FTU-1305)", () => {
-    expect(enGuest["g.want.wantedPost"]).toBe("Log in to post what you’re looking for");
+    expect(enGuest["g.want.wantedPost"]).toBe("Looking for something? Join free to post what you want");
     expect(enGuest["g.want.wantedPost"]).not.toMatch(/a Wanted/);
     expect(src("src/components/declutter/DeclutterGuest.tsx")).toMatch(/className="link-standard font-semibold"[^>]*>\s*\{gw\("g\.want\.wantedPost"\)\}/);
   });

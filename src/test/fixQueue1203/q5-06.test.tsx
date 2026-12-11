@@ -8,12 +8,10 @@
  * @mutate src/components/declutter/DeclutterGuest.tsx | gw("g.sellerLabel") | wordInLang("ip.soldBy", "Sold by")
  * @mutate src/components/declutter/DeclutterGuest.tsx | /signup?redirect=${encodeURIComponent("/declutter?tab=wanted&post=1")} | /login?redirect=${here(location)}
  */
-import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { blankComments } from "@/test/helpers/blankNonCode";
 import { enGuest } from "@/lib/i18n/enGuest";
 import { esGuest } from "@/lib/i18n/esGuest";
 
@@ -29,9 +27,10 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 import { DeclutterGuestBrowseJoin, DeclutterGuestSeller } from "@/components/declutter/DeclutterGuest";
 import { PriceDropBanner } from "@/components/declutter/DeclutterPriceDrop";
+import { YourOfferBox } from "@/components/declutter/DeclutterYourOffer";
+import type { MyOffer } from "@/lib/declutter/api";
 
 afterEach(cleanup);
-const src = (p: string) => blankComments(readFileSync(p, "utf8"));
 
 describe("Q5-06", () => {
   it("FTU-0731 + FTU-1337: a guest's Wanted link goes to sign-up, in plain words", () => {
@@ -74,6 +73,15 @@ describe("Q5-06", () => {
   });
 
   it("DEC-116: 'Answer it' carries the offer id so Buying scrolls to the card", () => {
-    expect(src("src/components/declutter/DeclutterYourOffer.tsx")).toContain("`${CHECKOUT_LINK}&offer=${encodeURIComponent(offer.offer_id)}`");
+    const offer = {
+      offer_id: "o-123", item_id: "i1", item_title: "Lamp", my_side: "buyer", amount_cents: 1200, awaiting: "buyer", status: "open",
+      respond_by: new Date(Date.now() + 20 * 3600_000).toISOString(), counter_count: 0, current_price_cents: 1500,
+    } as unknown as MyOffer;
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter><YourOfferBox offer={offer} onChange={() => undefined} /></MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Answer it" }).getAttribute("href")).toBe("/declutter?tab=buying&offer=o-123");
   });
 });

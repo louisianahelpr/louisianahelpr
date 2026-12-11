@@ -6,7 +6,7 @@
  *   1. rate-limited, confirmed email, the declutter_shipping switch on for this account (testers until the owner
  *      flips it; the shipping_quotes trigger refuses an ordinary account as well);
  *   2. the buyer's in-cart lines from that seller: every item small with a parcel preset, packed as ONE parcel
- *      (decision 10); the seller's ZIP from their pickup line; the buyer's address in Louisiana (decision 3);
+ *      (decision 10); the seller's ZIP from their pickup line; the buyer's address anywhere in the 50 states or DC (OWN-10, 2026-12-11; the seller still ships from Louisiana);
  *   3. TEST MODE ONLY for now (lead 2026-10-30): a pair of real accounts is refused with shipping_test_only, and only
  *      EASYPOST_TEST_API_KEY is ever read here. The response's own "mode" must say test;
  *   4. EasyPost POST /v2/shipments with address and parcel fields only: no member email or phone ever goes to

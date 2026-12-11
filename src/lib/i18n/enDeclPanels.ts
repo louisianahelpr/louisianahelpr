@@ -45,7 +45,7 @@ export const enDeclPanels = {
   "ho.words.seller_delivery": "The seller brings it to you at a time you pick.",
   "ho.words.delivery": "A local Helpr picks it up and leaves it at your door with a photo. You don't need to be home. You're told the day once a Helpr takes it, usually within 2 days. Best for big items.",
   "ho.words.meetup": "Meet at a public place: the seller's own spot, or a police safe exchange spot Louisiana Helpr checked. No home address is shared.",
-  "ho.words.ship": "The seller mails it to your Louisiana address. You pay the postage shown.",
+  "ho.words.ship": "The seller mails it to your address anywhere in the US. You pay the postage shown.",
 
   // The item page's pickup block (ItemPickupBlock.tsx).
   "pb.delivery": "Delivery",

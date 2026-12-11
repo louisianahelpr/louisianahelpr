@@ -11,8 +11,9 @@
  */
 
 /** Replaces "Shipping isn't offered." in Help's "How do I get the item?" (ship_preset needs delivery_size 'small',
- *  20261030012052; Louisiana ZIPs only, decision 3, checked by ship-rates). */
-export const HELP_SHIPPING_GET_ITEM = "Small items can also be shipped to a Louisiana address.";
+ *  20261030012052; OWN-10 2026-12-11: any of the 50 states or DC, checked by ship-rates; the seller ships from Louisiana).
+ *  The TERMS_ strings below still say "a Louisiana address": the Terms are changed only with the owner's OK (OWN-10). */
+export const HELP_SHIPPING_GET_ITEM = "Small items can also be shipped to an address anywhere in the US.";
 
 /** Replaces "Shipping is not offered." in the Terms' "What Declutter is" card. */
 export const TERMS_SHIPPING_GET_ITEM =
@@ -24,7 +25,7 @@ export const HELP_SHIPPING_ITEMS: { q: string; a: string }[] = [
     // can be bought (S3 6b4cd65f31, cddab0cac0); ship-by 3 business days (declutter_ship_by); shipped/delivered
     // notices (20261103201840).
     q: "How does shipping work when I buy?",
-    a: "Pick Ship it to me at checkout and enter a Louisiana street address. You see up to three postage choices, cheapest first, and shipping shows as its own line in your total. Your card is only held at first: if the label can't be bought, the hold is released and you're never charged. The seller has 3 business days to hand the package to the carrier, and you can track it on your order. We tell you when it ships and when it's delivered.",
+    a: "Pick Ship it to me at checkout and enter your street address (any of the 50 states or DC). You see up to three postage choices, cheapest first, and shipping shows as its own line in your total. Your buyer's fee is figured on the item price plus the postage. Your card is only held at first: if the label can't be bought, the hold is released and you're never charged. The seller has 3 business days to hand the package to the carrier, and you can track it on your order. We tell you when it ships and when it's delivered.",
   },
   {
     // Spec 5.3: never-shipped sweep (19be83ce1e) and ship_lost sweep (20261103203204) refund everything; a problem

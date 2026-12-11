@@ -1,6 +1,6 @@
 /**
  * Shipping S2/S3 buyer picker ("Ship it to me" in How you'll get it; docs/specs/shipping-draft.md section 4; Q2259).
- * The buyer types a Louisiana address, gets up to 3 postage options from ship-rates (cheapest first and pre-picked),
+ * The buyer types a US address (any of the 50 states or DC; OWN-10, 2026-12-11), gets up to 3 postage options from ship-rates (cheapest first and pre-picked),
  * and picks one. Checkout sends only the picked quote's id; the server reads its price and address again
  * (declutter_start_checkout p_quote_id). Shown only while declutter_shipping is on for this account (testers).
  * Kept out of DeclutterTradeViews (the component-size ratchet).
@@ -9,11 +9,12 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/select";
 import { RadioCardList } from "@/components/ui/RadioCardList";
 import { fetchShipRates, type ShipQuote } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
-import { isLouisianaZip } from "@/lib/shipping/policy";
+import { isUsShipTo, US_SHIP_STATES } from "@/lib/shipping/policy";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclShip";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -25,7 +26,7 @@ const SHIP_SERVICE_NAME: Record<ShipQuote["service"], string> = {
 };
 
 /** ship-rates' own refusals, in the buyer's words (its 5xx answers are already a sentence). */
-const SHIP_RATES_CODES = ["address_incomplete", "louisiana_only", "not_shippable", "parcel_too_big", "seller_zip_missing", "no_rates", "nothing_to_ship"];
+const SHIP_RATES_CODES = ["address_incomplete", "us_only", "not_shippable", "parcel_too_big", "seller_zip_missing", "no_rates", "nothing_to_ship"];
 
 function shipRatesMessage(err: unknown): string {
   const m = err instanceof Error ? err.message : "";
@@ -46,13 +47,15 @@ export function ShipToMe({ sellerId, picked, onPick }: {
 }) {
   const [street1, setStreet1] = useState("");
   const [city, setCity] = useState("");
+  // Louisiana first (most buyers are local); any of the 50 states or DC may be picked.
+  const [usState, setUsState] = useState("LA");
   const [zip, setZip] = useState("");
   const [quotes, setQuotes] = useState<ShipQuote[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const zipOk = isLouisianaZip(zip.trim());
+  const zipOk = isUsShipTo(usState, zip.trim());
   const ready = street1.trim().length >= 3 && city.trim().length >= 2 && zipOk;
   const getRates = useMutation({
-    mutationFn: () => fetchShipRates(sellerId, { street1: street1.trim(), city: city.trim(), state: "LA", zip: zip.trim() }),
+    mutationFn: () => fetchShipRates(sellerId, { street1: street1.trim(), city: city.trim(), state: usState, zip: zip.trim() }),
     onSuccess: (q) => {
       setError(null);
       setQuotes(q);
@@ -61,7 +64,7 @@ export function ShipToMe({ sellerId, picked, onPick }: {
     onError: (err) => { setQuotes([]); onPick(null); setError(shipRatesMessage(err)); },
   });
   // A changed address is a new price: the old options go.
-  const typed = (set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const typed = (set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     set(e.target.value);
     if (quotes.length > 0 || picked) { setQuotes([]); onPick(null); }
   };
@@ -70,17 +73,21 @@ export function ShipToMe({ sellerId, picked, onPick }: {
     <div className="space-y-2 rounded-xl border border-border p-3" data-ship-to-me="">
       <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-street`}>{t("ship.street")}</label>
       <Input id={`${id}-street`} autoComplete="address-line1" value={street1} onChange={typed(setStreet1)} />
-      <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
-        <div className="min-w-0">
-          <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-city`}>{t("ship.city")}</label>
-          <Input id={`${id}-city`} autoComplete="address-level2" value={city} onChange={typed(setCity)} />
-        </div>
+      <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-city`}>{t("ship.city")}</label>
+      <Input id={`${id}-city`} autoComplete="address-level2" value={city} onChange={typed(setCity)} />
+      <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
         <div>
+          <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-state`}>{t("ship.state")}</label>
+          <NativeSelect id={`${id}-state`} autoComplete="address-level1" value={usState} onChange={typed(setUsState)} className="pl-3 pr-7">
+            {[...US_SHIP_STATES].sort().map((s) => <option key={s} value={s}>{s}</option>)}
+          </NativeSelect>
+        </div>
+        <div className="min-w-0">
           <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-zip`}>{t("ship.zip")}</label>
           <Input id={`${id}-zip`} inputMode="numeric" autoComplete="postal-code" maxLength={10} value={zip} onChange={typed(setZip)} />
         </div>
       </div>
-      {zip.trim().length >= 5 && !zipOk && <p className="text-ds-12 text-destructive-ink">{t("ship.err.louisiana_only")}</p>}
+      {zip.trim().length >= 5 && !zipOk && <p className="text-ds-12 text-destructive-ink">{t("ship.err.zip5")}</p>}
       <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={!ready || getRates.isPending}
         onClick={() => getRates.mutate()}>
         {getRates.isPending ? t("ship.gettingPrices") : t("ship.getPrices")}

@@ -3,7 +3,7 @@ import type { enDeclShip } from "./enDeclShip";
 
 export const esDeclShip: Record<keyof typeof enDeclShip, string> = {
   "ship.loadingLabel": "Cargando la etiqueta.",
-  "ship.delivered": "Entregado. Le pagamos 24 horas después si todo está bien.",
+  "ship.delivered": "Entregado. Le pagamos unos 2 días después si todo está bien.",
   "ship.onItsWay": "En camino. {status}.",
   "ship.inTransit": "En tránsito",
   "ship.voided": "Esta etiqueta se canceló. No la envíe.",
@@ -22,7 +22,8 @@ export const esDeclShip: Record<keyof typeof enDeclShip, string> = {
   "ship.carrierTracking": "Seguimiento de {carrier}",
   "ship.track": "Rastrear",
   "ship.err.address_incomplete": "Escriba la calle, la ciudad y el código postal.",
-  "ship.err.louisiana_only": "El envío es solo para direcciones de Luisiana.",
+  "ship.err.us_only": "El envío es para direcciones en EE. UU. (los 50 estados y DC).",
+  "ship.err.zip5": "Escriba un código postal de 5 dígitos.",
   "ship.err.not_shippable": "Uno de estos artículos no se puede enviar. Elija otra forma de recibirlo.",
   "ship.err.parcel_too_big": "Estos artículos son demasiado grandes para enviarse juntos. Elija otra forma de recibirlos.",
   "ship.err.seller_zip_missing": "El vendedor aún no ha puesto desde dónde envía. Elija otra forma de recibirlo.",
@@ -33,6 +34,7 @@ export const esDeclShip: Record<keyof typeof enDeclShip, string> = {
   "ship.street": "Dirección",
   "ship.city": "Ciudad",
   "ship.zip": "Código postal",
+  "ship.state": "Estado",
   "ship.gettingPrices": "Buscando precios…",
   "ship.getPrices": "Ver precios",
   "ship.shipping": "Envío",

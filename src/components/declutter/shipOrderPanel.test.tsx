@@ -144,7 +144,9 @@ describe("the seller's label part", () => {
     await screen.findByText("On its way. In transit.");
     expect(screen.queryByRole("button")).toBeNull();
     unmount();
-    expect(nextStepWords(sellerShipNext(ready({ accepted_at: "a", delivered_at: "b" }) as never))).toBe("Delivered. You get paid 24 hours later if nothing's wrong.");
+    // OWN-10 2026-12-11: declutter_ship_sweep finishes the order 24 h after the delivered scan and declutter_sale_final
+    // pays 24 h after that (both read live with pg_get_functiondef), so the payout is about 2 days after delivery.
+    expect(nextStepWords(sellerShipNext(ready({ accepted_at: "a", delivered_at: "b" }) as never))).toBe("Delivered. You get paid about 2 days later if nothing's wrong.");
   });
 
   it("no label yet (hold not captured) or a voided label: nothing to print or pack", async () => {

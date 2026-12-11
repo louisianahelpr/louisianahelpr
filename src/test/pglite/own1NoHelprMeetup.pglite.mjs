@@ -25,6 +25,8 @@ const MIG_DIR = fileURLToPath(new URL("../../../supabase/migrations/", import.me
 const THIS = "20261211170000_declutter_no_helpr_becomes_a_meetup.sql";
 const MUTANT = process.env.MUTANT ?? "";
 const MUTANTS = {
+  // The seller's notice loses its pickup kind, so it files under sales.
+  kind: ["(o.seller_id, 'declutter_pickups', 'Set up a meetup", "(o.seller_id, 'payment', 'Set up a meetup"],
   // Back to a pickup at the seller's home whatever the listing says.
   home: ["      IF NOT v_home THEN", "      IF false THEN"],
   // Every fallback becomes a meetup, a porch or door listing too.
@@ -203,7 +205,7 @@ for (const [name, ways, opts] of [["meetup only", [["meetup"]], {}], ["meetup + 
   const ns = await notes();
   const b = ns.find((x) => x.user_id === BUYER), s = ns.find((x) => x.user_id === SELLER);
   check(ns.length === 2 && b?.title === "No Helpr took your delivery" && /\$18\.00 you paid for delivery is coming back to you\./.test(b.message) && /public place and a time/.test(b.message) && /cancel the sale for a refund/.test(b.message), `[${name}] the buyer is told: money back, meet up, or cancel`, b);
-  check(s?.title === "Set up a meetup with the buyer" && /public place and a time/.test(s.message) && /We don't show them your home address/.test(s.message), `[${name}] the seller is told the same`, s);
+  check(s?.kind === "declutter_pickups" && s.title === "Set up a meetup with the buyer" && /public place and a time/.test(s.message) && /We don't show them your home address/.test(s.message), `[${name}] the seller is told the same`, s);
   check(!ns.some((x) => /pick up at the seller's home|pickup at your home/.test(x.message)), `[${name}] nobody is told to go to the seller's home`, ns);
   const seen = await buyerSees(d);
   check(!seen.includes(HOME) && !seen.includes(PLACE), `[${name}] the buyer reads no address`, seen);

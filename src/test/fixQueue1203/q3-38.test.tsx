@@ -33,13 +33,13 @@
  * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
  * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
- * @mutate src/components/declutter/SellerSetup.tsx | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops, handovers: [way] }); | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops });
- * @mutate src/components/declutter/SellerSetup.tsx | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops, handovers: [way] }); | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, handovers: [way] });
+ * @mutate src/components/declutter/SellerSetup.tsx | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows: times, savedWindows, qc, drops, handovers: [way] }); | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows: times, savedWindows, qc, drops });
+ * @mutate src/components/declutter/SellerSetup.tsx | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows: times, savedWindows, qc, drops, handovers: [way] }); | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows: times, savedWindows, qc, handovers: [way] });
  * @mutate src/lib/declutter/sellerSetupSave.ts | handovers: handovers ?? SELLER_DEFAULTS.handovers, | handovers: SELLER_DEFAULTS.handovers,
  * @mutate src/components/declutter/SellerSetupWays.tsx | w.way !== "seller_delivery" \|\| sellerDeliveryOpen | true
- * @mutate src/components/declutter/SellerSetup.tsx | !delivery.data?.enabled \|\| delivery.data.rate_cents == null | false
+ * @mutate src/components/declutter/SellerSetup.tsx | !delivery.data?.enabled \|\| delivery.data.rate_cents == null \|\| delivery.data.windows.length === 0 | false
  * @mutate src/components/declutter/DeclutterBunchListStep.tsx | {sellerDeliveryOpen && savedWays.includes("seller_delivery") && <SellDeliveryOffNotice ticked />} | {null}
- * @mutate src/components/sections/GuestIntroLines.tsx | declutter: "Neighbors sell used things here. Buy now or make an offer, and pay in the app.", | declutter: "Used things for sale. Buy now or make an offer.",
+ * @mutate src/components/sections/GuestIntroLines.tsx | declutter: "Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.", | declutter: "Used things for sale. Buy now or make an offer.",
  * @mutate src/components/sections/GuestIntroLines.tsx | jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.", | jobsDesk: "Each price is what the job pays.",
  * @mutate src/components/declutter/SellerSetup.tsx | tr(way === "porch" ? "dsu.address" : "dsu.addressYours")}</label> | tr("dsu.address")}</label>
  * @mutate src/components/declutter/SellerSetup.tsx | ariaLabel={tr(way === "porch" ? "dsu.address" : "dsu.addressYours")} | ariaLabel={tr("dsu.address")}
@@ -73,6 +73,7 @@ const state = vi.hoisted(() => ({
   row: null as unknown,
   windows: [] as unknown[],
 }));
+const savePickup = vi.hoisted(() => vi.fn(async (_w: unknown) => undefined));
 const saveDefaults = vi.hoisted(() => vi.fn(async (_u: string, _d: unknown) => undefined));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 const flags = vi.hoisted(() => ({ sellerDelivery: true, delivery: { enabled: false, rate_cents: null as number | null, free_over_cents: null, radius_miles: 10, windows: [], days_off: [], items_off: [] } as Record<string, unknown> }));
@@ -84,7 +85,7 @@ vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title:
 vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => null }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => state.places }));
 vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<object>()), fetchSellerDefaults: async () => state.row, saveSellerDefaults: saveDefaults }));
-vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), fetchMyPickupWindows: async () => state.windows, setPickupWindows: async () => undefined }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), fetchMyPickupWindows: async () => state.windows, setPickupWindows: savePickup }));
 
 import { SellerSetupGate } from "@/components/declutter/SellerSetup";
 import { enSellForm } from "@/lib/i18n/enSellForm";
@@ -372,19 +373,24 @@ describe("Q3-38 Set up selling asks how buyers get the things", () => {
     expect(document.querySelector("[data-seller-delivery-details]")).toBeNull();
     fireEvent.click(document.querySelector("[data-setup-way='seller_delivery']") as HTMLInputElement);
     await vi.waitFor(() => expect(document.querySelector("[data-seller-delivery-details]")).toBeTruthy());
-    expect(screen.getByRole("heading", { name: "When you can deliver" })).toBeTruthy();
+    // V-237: one "When you can deliver" (the delivery card's); the pickup times card is hidden, not relabelled.
+    expect(screen.getAllByText("When you can deliver")).toHaveLength(1);
+    expect(document.querySelector("[data-setup-times]")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(document.querySelector("[data-setup-problem]")?.textContent).toMatch(/Save your delivery price and times/));
     expect(saveDefaults).not.toHaveBeenCalled();
     cleanup();
-    flags.delivery = { ...flags.delivery, enabled: true, rate_cents: 1000 };
+    flags.delivery = { ...flags.delivery, enabled: true, rate_cents: 1000, windows: [{ weekday: 1, starts: "18:00", ends: "20:00" }] };
     await open();
     fireEvent.click(document.querySelector("[data-setup-way='seller_delivery']") as HTMLInputElement);
     await vi.waitFor(() => expect(document.querySelector("[data-seller-delivery-details]")).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
     expect(saveDefaults.mock.calls[0][1]).toMatchObject({ handovers: ["seller_delivery"] });
-    flags.delivery = { ...flags.delivery, enabled: false, rate_cents: null };
+    // The times saved are the delivery times the seller gave, not the hidden every-day default.
+    await vi.waitFor(() => expect(savePickup).toHaveBeenCalledTimes(1));
+    expect(savePickup.mock.calls[0][0]).toEqual([{ weekday: 1, starts: "18:00", ends: "20:00" }]);
+    flags.delivery = { ...flags.delivery, enabled: false, rate_cents: null, windows: [] };
   });
 
   it("V-237: away from home pickup the address says who sees it and why, in both languages, and the label follows", async () => {
@@ -401,9 +407,13 @@ describe("Q3-38 Set up selling asks how buyers get the things", () => {
     expect(note).toMatch(/Buyers only see your town/);
     expect(note).toMatch(/meeting spots/);
     expect(note).toMatch(/Helpr delivery, the Helpr picks up here/);
+    expect(note).toMatch(/Free items are still picked up at your porch/);
+    expect(esDeclSell["dsu.addressPrivateMeetup"]).toMatch(/Las cosas gratis se recogen en su porche/);
+    expect(esDeclSell["dsu.addressPrivateDeliver"]).toMatch(/Las cosas gratis se recogen en su porche/);
+    expect(enDeclSell["dsu.addressPrivateDeliver"]).toMatch(/Free items are still picked up at your porch/);
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(document.querySelector("[data-setup-problem]")?.textContent).toBe("Add your address."));
-    for (const k of ["dsu.addressYours", "dsu.addressPrivateMeetup", "dsu.addressPrivateDeliver", "dsu.addAddressOther", "dsu.whenDeliver", "dsu.deliveryFirst"] as const) {
+    for (const k of ["dsu.addressYours", "dsu.addressPrivateMeetup", "dsu.addressPrivateDeliver", "dsu.addAddressOther", "dsu.deliveryFirst"] as const) {
       expect(esDeclSell[k]).toBeTruthy();
       expect(esDeclSell[k]).not.toBe(enDeclSell[k]);
       expect(enDeclSell[k]).not.toMatch(/—/);
@@ -461,6 +471,7 @@ describe("Q3-38 guests are told who posts and how pay works in the intro they al
     expect(GUEST_INTRO_EN.jobs).toMatch(/through Helpr/);
     expect(GUEST_INTRO_EN.declutter).toMatch(/Neighbors sell used things/);
     expect(GUEST_INTRO_EN.declutter).toMatch(/pay in the app/);
+    expect(GUEST_INTRO_EN.declutter).toMatch(/pick it up/);
     for (const l of [GUEST_INTRO_EN.jobs, GUEST_INTRO_EN.jobsDesk, GUEST_INTRO_EN.declutter]) expect(l).not.toMatch(/sign up|—/i);
     expect(enPublic["pub.guest.intro.jobs"]).toBe(GUEST_INTRO_EN.jobs);
     expect(enPublic["pub.guest.intro.jobsDesk"]).toBe(GUEST_INTRO_EN.jobsDesk);

@@ -280,8 +280,6 @@ export const enSellForm = {
   "sf.fs.wayHome": "Pickup at my home. My address stays private until they pay.",
   "sf.fs.wayMeetup": "Meet at a public spot, like a police station lobby.",
   "sf.fs.wayDeliver": "I'll deliver.",
-  "sf.fs.addrNoteHome": "Private. Only the buyer who pays gets it. Other buyers see your town.",
-  "sf.fs.addrNoteOther": "Private. Buyers only see your town. We need it to place your things on the map.",
   "sf.fs.setupDefaultsRestOther": "We set the rest for you: offers on, trades off, and it never turns free on its own.",
   // FTU-1233 (fix queue 12-03, Q4-56): the "How having a Helpr list it works" sheet's rows and buttons, and the
   // "Have a Helpr list it for me" job's blanks and price suggestion, in both languages.

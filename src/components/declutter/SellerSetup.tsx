@@ -74,9 +74,12 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
   const save = useMutation({
     mutationFn: async () => {
       if (needs.pickup && address.trim().length < 5) throw new Error("setup_address");
-      if (needs.times && pickupWindowsProblem(windows)) throw new Error("setup_times");
-      if (needs.defaults && way === "seller_delivery" && (!delivery.data?.enabled || delivery.data.rate_cents == null)) throw new Error("setup_delivery");
-      await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops, handovers: [way] });
+      const delivering = needs.defaults && way === "seller_delivery";
+      if (delivering && (!delivery.data?.enabled || delivery.data.rate_cents == null || delivery.data.windows.length === 0)) throw new Error("setup_delivery");
+      // V-237: while "I'll deliver" is chosen the times card is hidden; the times the seller gave under "When you can deliver" are the ones saved.
+      const times = delivering && delivery.data ? delivery.data.windows : windows;
+      if (needs.times && pickupWindowsProblem(times)) throw new Error("setup_times");
+      await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows: times, savedWindows, qc, drops, handovers: [way] });
     },
     onError: (err) => {
       const code = err instanceof Error ? err.message : "";
@@ -115,9 +118,9 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
             <p className="text-ds-13 text-muted-foreground" data-setup-address-note="">{tr(way === "porch" ? "dsu.addressPrivate" : way === "meetup" ? "dsu.addressPrivateMeetup" : "dsu.addressPrivateDeliver")}</p>
           </section>
         )}
-        {needs.times && (
+        {needs.times && !(needs.defaults && way === "seller_delivery") && (
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-times="">
-            <h2 className="text-ds-15 font-semibold text-foreground">{tr(way === "seller_delivery" ? "dsu.whenDeliver" : "dsu.when")}</h2>
+            <h2 className="text-ds-15 font-semibold text-foreground">{tr("dsu.when")}</h2>
             {/* V-241: with no day picked yet, it says so the same way Declutter settings and Sell do. */}
             {windows.length === 0 && <p className="text-ds-13 text-muted-foreground" data-setup-no-times="">{tr("sf.fs.setupNoTimes")}</p>}
             {/* FTU-1234: one line, as on the one-item screen; the day chips only behind Change. */}

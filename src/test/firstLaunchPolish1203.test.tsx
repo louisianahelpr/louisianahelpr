@@ -127,7 +127,7 @@ describe("the two intro lines", () => {
       leadJobsOnly: "Hire help or find work in Louisiana.",
       jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
       jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
-      declutter: "Neighbors sell used things here. Buy now or make an offer, and pay in the app.",
+      declutter: "Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.",
     });
     const { container } = render(<GuestIntro at="jobs" />);
     const ps = [...container.querySelectorAll("[data-guest-intro] p")];
@@ -637,9 +637,9 @@ describe("visual check 2 12-03", () => {
   });
 
   it("5. Declutter's line 2 names the item page's real button: 'Buy now' (en), 'Compre ya' beside 'Comprar ahora' (es)", () => {
-    expect(GUEST_INTRO_EN.declutter).toBe("Neighbors sell used things here. Buy now or make an offer, and pay in the app.");
+    expect(GUEST_INTRO_EN.declutter).toBe("Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.");
     expect(enPublic["pub.guest.intro.declutter"]).toBe(GUEST_INTRO_EN.declutter);
-    expect(esPublic["pub.guest.intro.declutter"]).toBe("Vecinos venden cosas usadas aquí. Compre ya o haga una oferta, y pague en la app.");
+    expect(esPublic["pub.guest.intro.declutter"]).toBe("Vecinos venden cosas usadas aquí. Compre ya o haga una oferta, pague en la app y recójalo o encuéntrense.");
     // The guest item page's button and the member's both say exactly "Buy now".
     expect(code("src/lib/i18n/enGuest.ts")).toContain('"g.buyNow": "Buy now",');
     expect(code("src/lib/i18n/enDeclutter.ts")).toContain('"decl.buy.now": "Buy now",');

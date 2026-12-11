@@ -97,7 +97,7 @@ export function DeclutterGuestHome() {
     // the row at y58 under the 54px bar, the same y as Jobs' row (one up overlapped the bar by 4px).
     tabs: siteBar ? undefined : <GuestSectionSwitch at="declutter" end={guestSell(true)} />,
   };
-  // First launch 12-03: the two intro lines on top ("Used things for sale. Buy now or make an offer."), the text "How it
+  // First launch 12-03: the two intro lines on top (GuestIntroLines: Jobs and Declutter, one line each), the text "How it
   // works" after the end card; phone web (site bar) and desktop too. Its Safety / Fees / Help row only in the app (no
   // site bar): on the web, phone and desktop, the site footer below already lists them (review 12-03). No Suspense of
   // its own: Browse reveals it and the gift banner under it together, so neither pushes the other (review 12-03).

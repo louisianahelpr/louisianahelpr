@@ -262,8 +262,6 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.fs.wayHome": "Recogida en mi casa. Mi dirección es privada hasta que paguen.",
   "sf.fs.wayMeetup": "Nos vemos en un lugar público, como el vestíbulo de la policía.",
   "sf.fs.wayDeliver": "Yo las entrego.",
-  "sf.fs.addrNoteHome": "Privada. Solo la recibe el comprador que paga. Los demás compradores ven su pueblo.",
-  "sf.fs.addrNoteOther": "Privada. Los compradores solo ven su pueblo. La necesitamos para ubicar sus cosas en el mapa.",
   "sf.fs.setupDefaultsRestOther": "Lo demás lo dejamos listo: ofertas activadas, intercambios desactivados, y nunca se vuelve gratis por sí solo.",
   // FTU-1233 (fix queue 12-03, Q4-56).
   "sf.hl.r1Title": "Lo que hace el Helpr",

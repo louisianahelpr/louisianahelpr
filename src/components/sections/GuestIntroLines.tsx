@@ -9,7 +9,7 @@ export const GUEST_INTRO_EN = {
   leadJobsOnly: "Hire help or find work in Louisiana.",
   jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
   jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
-  declutter: "Neighbors sell used things here. Buy now or make an offer, and pay in the app.",
+  declutter: "Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.",
 } as const;
 
 /**

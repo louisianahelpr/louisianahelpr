@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/RouteSuggestions.tsx |     return withTaskId ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none=""> |     return false ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none="">
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     case "held_for_review":\n      return tl("ddv.q4.payHeld"); |     case "held_for_review":\n      return "Delivered. Your pay is on its way.";
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       : tl("ddv.q4.sellerFinding", { when: when(v.open_until) }); |       : "Finding a Helpr. You'll be told the pickup time.";
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {inHand && yourDeliveries} |       {false && yourDeliveries}
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {inHand && showMine && yourDeliveries} |       {false && yourDeliveries}
  * @mutate src/components/declutter/SellerHandedOver.tsx | variant="primary" size="sm" className="text-sm font-semibold" disabled={handed.isPending} | variant="outline" size="sm" className="text-sm font-semibold" disabled={handed.isPending}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {at !== undefined && !inCard && <StepTracker | {at !== undefined && <StepTracker
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   const [picking, setPicking] = useState(restored !== null); |   const [picking, setPicking] = useState(true);

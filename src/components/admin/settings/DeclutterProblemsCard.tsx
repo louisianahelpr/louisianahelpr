@@ -5,6 +5,7 @@ import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { useFeature } from "@/hooks/useFeature";
 import { decideByWords } from "@/lib/declutter/decideBy";
+import { orderCode, problemWhen } from "@/lib/declutter/adminProblemWords";
 import { adminDecideDeliveryDamage, adminDecideStuckDelivery, adminDecideProblem, fetchOpenProblemsWithDetail, handoverPhotoUrl, withDecideBy, type AdminProblem, type AdminProblemDetail } from "@/lib/declutter/handover";
 import { isCheckProblem } from "@/lib/declutter/checkProblem";
 import { offerCentsFromInput } from "@/lib/declutter/refundRequests";
@@ -52,7 +53,7 @@ import { RefundRequestBlock, safetyFirst } from "./DeclutterProblemRefundRequest
  */
 type ProblemRow = AdminProblem;
 
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : null);
+const when = problemWhen;
 
 /**
  * A2-13 (audit2 SH2-4): the item, the money, both people and the handover
@@ -63,8 +64,8 @@ function ProblemDetail({ d }: { d: AdminProblemDetail }) {
   const title = d.item_titles[0] ?? "Item";
   const more = d.item_titles.length - 1;
   const money = [
-    d.items_cents != null && `items ${formatPrice(d.items_cents)}`,
-    d.bundle_discount_cents ? `bundle discount -${formatPrice(d.bundle_discount_cents)}` : null,
+    // DEC-589: items_cents is already net of the bundle discount, so the discount is a note on the items, never a minus.
+    d.items_cents != null && `items ${formatPrice(d.items_cents)}${d.bundle_discount_cents ? ` (after a ${formatPrice(d.bundle_discount_cents)} bundle discount)` : ""}`,
     d.delivery_cents ? `delivery ${formatPrice(d.delivery_cents)}` : null,
     d.premium_cents != null && `buyer fee ${formatPrice(d.premium_cents)}`,
     d.tax_cents ? `tax ${formatPrice(d.tax_cents)}` : null,
@@ -223,7 +224,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   return (
     <li className="rounded-xl border border-border p-3 space-y-2">
       <p className="font-semibold">{row.reporter_side === "system" ? systemHeading(row.note) : noShowAnswered ? "The seller didn't show · reported by the buyer · the seller answered" : <>{row.reason === "safety" ? <span className="mr-1 rounded bg-destructive px-1.5 py-0.5 text-ds-11 font-semibold text-destructive-foreground" data-safety-tag="">Safety</span> : null}{REASON_WORDS[row.reason] ?? row.reason} · reported by the {row.reporter_side === "helpr" ? "Helpr" : row.reporter_side}</>}</p>
-      <p className="text-ds-11 text-muted-foreground"><a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {row.order_id.slice(0, 8)}</a> · {new Date(row.created_at).toLocaleString()}</p>
+      <p className="text-ds-11 text-muted-foreground"><a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {orderCode(row.order_id)}</a> · {problemWhen(row.created_at)}</p>
       {row.decide_by && (
         <p className={new Date(row.decide_by).getTime() < Date.now() ? "text-ds-11 font-semibold text-destructive-ink" : "text-ds-11 text-muted-foreground"} data-decide-by="">
           {new Date(row.decide_by).getTime() < Date.now() ? "Overdue · " : ""}Decide by {decideByWords(row.decide_by)}

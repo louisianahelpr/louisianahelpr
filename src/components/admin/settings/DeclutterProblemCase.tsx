@@ -6,6 +6,7 @@
  * side). The facts and Helpr photos come from declutter_admin_problem_case (admin only); the seller's and buyer's
  * photos from declutter_admin_open_problems. No names, ids, addresses or codes here.
  */
+import { problemWhen } from "@/lib/declutter/adminProblemWords";
 import { useQuery } from "@tanstack/react-query";
 import { SignedProblemPhoto } from "./SignedProblemPhoto";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -17,7 +18,7 @@ import type { SellerDeliveryBooking } from "@/lib/declutter/sellerDelivery";
 import { buyerOrderFacts } from "@/components/declutter/BuyingOrders";
 import { OrderSteps } from "@/components/declutter/OrderSteps";
 
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : null);
+const when = problemWhen;
 
 /** A handover photo (private declutter-handover bucket, signed URL; admins may read it). DEC-582: opens in the viewer. */
 function HandoverPhoto({ path, alt }: { path: string; alt: string }) {

@@ -392,27 +392,30 @@ const AdminReports = () => {
                     >
                       <Send className="w-3.5 h-3.5 mr-1" /> Message {report.reported_exists === false ? "Reported" : (report.reported_name?.split(" ")[0] || "Reported")}
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={!report.reporter_id || report.reporter_exists === false}
-                      title={
-                        !report.reporter_id || report.reporter_exists === false
-                          ? "This account no longer exists"
-                          : undefined
-                      }
-                      onClick={() => {
-                        // Narrowed rather than asserted: `reporter_id` is null
-                        // once the reporter deletes their account, and there is
-                        // nobody to message. The `disabled` above already
-                        // covers it — this keeps the two in step instead of
-                        // leaning on that to hold forever.
-                        if (!report.reporter_id) return;
-                        setMessageTarget({ user_id: report.reporter_id, full_name: report.reporter_name ?? null, opener: "About your report:" });
-                      }}
-                    >
-                      <Send className="w-3.5 h-3.5 mr-1" /> Message {report.reporter_exists === false ? "Reporter" : (report.reporter_name?.split(" ")[0] || "Reporter")}
-                    </Button>
+                    {/* DEC-600: a Wanted post held by the automatic check has no reporter to message, so there is no button. */}
+                    {!(report.reported_type === WANTED_REPORT && !report.reporter_id) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={!report.reporter_id || report.reporter_exists === false}
+                        title={
+                          !report.reporter_id || report.reporter_exists === false
+                            ? "This account no longer exists"
+                            : undefined
+                        }
+                        onClick={() => {
+                          // Narrowed rather than asserted: `reporter_id` is null
+                          // once the reporter deletes their account, and there is
+                          // nobody to message. The `disabled` above already
+                          // covers it — this keeps the two in step instead of
+                          // leaning on that to hold forever.
+                          if (!report.reporter_id) return;
+                          setMessageTarget({ user_id: report.reporter_id, full_name: report.reporter_name ?? null, opener: "About your report:" });
+                        }}
+                      >
+                        <Send className="w-3.5 h-3.5 mr-1" /> Message {report.reporter_exists === false ? "Reporter" : (report.reporter_name?.split(" ")[0] || "Reporter")}
+                      </Button>
+                    )}
                     {report.reported_type === "review" && (
                       <Button
                         size="sm"

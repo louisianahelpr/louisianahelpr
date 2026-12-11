@@ -4,6 +4,7 @@
  * answers (declutter_admin_problem_talk, admin only). Who wrote each line is a side, never a name: "Buyer",
  * "Seller", or "Another member" for a question someone else asked. A question the app hid is kept and marked.
  */
+import { problemWhen } from "@/lib/declutter/adminProblemWords";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchProblemTalk, type ProblemTalkRow } from "@/lib/declutter/adminProblemCase";
@@ -11,7 +12,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { OrderTalkMessagePhoto } from "@/components/declutter/OrderTalkPhotoParts";
 
 const SIDE: Record<ProblemTalkRow["side"], string> = { buyer: "Buyer", seller: "Seller", another_member: "Another member" };
-const when = (iso: string) => new Date(iso).toLocaleString();
+const when = (iso: string) => problemWhen(iso) ?? "";
 
 export function ProblemTalk({ problemId }: { problemId: string }) {
   const talk = useQuery({ queryKey: ["declutter", "admin-problem-talk", problemId], queryFn: () => fetchProblemTalk(problemId) });

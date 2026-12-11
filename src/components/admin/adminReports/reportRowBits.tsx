@@ -2,7 +2,7 @@
  * Two small pieces of each report row in the Reports queue (split out of AdminReports.tsx, componentSizeRatchet,
  * batch 1030e): the SLA chip's words and tone, and the report type's icon.
  */
-import { Briefcase, Clock, MessageSquare, User } from "lucide-react";
+import { Briefcase, Clock, MessageSquare, Package, User } from "lucide-react";
 import { LISTING_REPORT } from "./reportedListings";
 import { WANTED_REPORT } from "@/components/admin/adminReports/reportedWanted";
 
@@ -27,7 +27,9 @@ export const slaInfo = (createdAt: string) => {
 
 export const typeIcon = (type: string) => {
   if (type === "user") return <User className="w-4 h-4" />;
-  if (type === "job" || type === "application" || type === LISTING_REPORT || type === WANTED_REPORT || type === "shop" || type === "shop_item" || type === "home_listing") return <Briefcase className="w-4 h-4" />;
+  // DEC-600: Declutter listings and Wanted posts wear the Package icon the Declutter admin tab uses, not the jobs one.
+  if (type === LISTING_REPORT || type === WANTED_REPORT) return <Package className="w-4 h-4" />;
+  if (type === "job" || type === "application" || type === "shop" || type === "shop_item" || type === "home_listing") return <Briefcase className="w-4 h-4" />;
   if (type === "review") return <Clock className="w-4 h-4" />;
   return <MessageSquare className="w-4 h-4" />;
 };

@@ -280,7 +280,7 @@ export function DeclutterGuestBrowseJoin() {
   // to something of theirs (F402, below) keeps the full card: there Log in is the main way in.
   // Guard: src/test/phoneCompactBrowse1125.test.tsx.
   // Polish audit 11-27 #5: the signed-out Wanted tab drew a boxed "Log in to see your Wanted posts. New here? [Log in]
-  // [Sign up]". It is one 15px link now, "Log in to post what you’re looking for" (FTU-1305); the header's Join / Log in covers sign-up.
+  // [Sign up]". It is one 15px link now, the g.want.wantedPost link, "Join free" (FTU-1337); the header's Join / Log in covers sign-up.
   if (new URLSearchParams(location.search).get("tab") === "wanted" && !new URLSearchParams(location.search).has("post")) {
     // V-204 (fix queue 1203, Q4-62): someone who followed a Wanted link saw only the for-sale grid with no word why.
     // Wanted posts are members-only (declutter_wanted_browse), so the guest is told that, then the grid gets its name.

@@ -421,7 +421,7 @@ describe("the item page knows the buyer's own open offer (#4)", () => {
     show(<OfferPanel item={ITEM} userId="u1" />);
     expect(await screen.findByText("The seller answered")).toBeInTheDocument();
     expect(screen.getByText("$34.30")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Answer it" })).toHaveAttribute("href", "/declutter?tab=buying");
+    expect(screen.getByRole("link", { name: "Answer it" })).toHaveAttribute("href", "/declutter?tab=buying&offer=o1");
     expect(screen.queryByRole("button", { name: "Make offer" })).toBeNull();
   });
 

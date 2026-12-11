@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/ManagerShares.tsx | if (status === "failed" && (attempts ?? 0) >= PAYOUT_MAX_TRIES) | if (false)
  * @mutate src/components/declutter/ManagerPanel.tsx | data-manager-stop="" onClick={() => setStopping(true)} | data-manager-stop="" onClick={() => undefined}
  * @mutate src/components/declutter/ManagerShares.tsx | \|\| stillManaging.has(s.seller_id) | 
- * @mutate supabase/migrations/20261211200000_q4_127_helpr_listings_get_handovers_on_approval.sql |         PERFORM public.declutter_set_handovers(v_id, v_ways); |         NULL;
+ * @mutate supabase/migrations/20261211200200_q4_127_helpr_listings_get_handovers_on_approval.sql |         PERFORM public.declutter_set_handovers(v_id, v_ways); |         NULL;
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
@@ -87,7 +87,7 @@ describe("DEC-278 every payout status has words", () => {
   it("DEC-278: the fetch can read the attempts column", () => {
     const src = readFileSync(resolve(__dirname, "../../lib/declutter/managerMode.ts"), "utf8");
     expect(src).toMatch(/order_id, amount_cents, status, attempts/);
-    const mig = readFileSync(resolve(__dirname, "../../../supabase/migrations/20261211200000_q4_127_helpr_listings_get_handovers_on_approval.sql"), "utf8");
+    const mig = readFileSync(resolve(__dirname, "../../../supabase/migrations/20261211200200_q4_127_helpr_listings_get_handovers_on_approval.sql"), "utf8");
     expect(mig).toMatch(/GRANT SELECT \(attempts\) ON TABLE public\.declutter_manager_payouts TO authenticated/);
   });
 });
@@ -146,7 +146,7 @@ describe("DEC-536 the Managed by line follows the parts", () => {
 
 describe("DEC-525 a Helpr-written listing gets its handovers on approval", () => {
   it("DEC-525: the migration sets handovers from the saved defaults (else porch) before publishing", () => {
-    const sql = readFileSync(resolve(__dirname, "../../../supabase/migrations/20261211200000_q4_127_helpr_listings_get_handovers_on_approval.sql"), "utf8");
+    const sql = readFileSync(resolve(__dirname, "../../../supabase/migrations/20261211200200_q4_127_helpr_listings_get_handovers_on_approval.sql"), "utf8");
     const set = sql.indexOf("PERFORM public.declutter_set_handovers(v_id, v_ways)");
     expect(set).toBeGreaterThan(0);
     expect(set).toBeLessThan(sql.indexOf("v_status := public.declutter_publish_item(v_id)"));

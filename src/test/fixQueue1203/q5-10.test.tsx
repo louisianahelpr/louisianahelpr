@@ -11,7 +11,7 @@
  * @mutate src/lib/declutter/aiReply.ts |     body: { mode: "offer", itemId, lang }, |     body: { mode: "offer", itemId },
  * @mutate src/lib/declutter/timeLeft.ts |   return `${timeLeft(iso, now)} ${t("dp.deadlineBy", { when: orderWhen(iso) })}`; |   return timeLeft(iso, now);
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | when: deadlineWords(r.respond_by) | when: orderWhen(r.respond_by)
- * @mutate supabase/migrations/20261211200000_q5_10_dec099_auto_accept_one_seller_notice.sql |       PERFORM set_config('declutter.auto_accept', 'on', true); |       PERFORM set_config('declutter.auto_accept', 'off', true);
+ * @mutate supabase/migrations/20261211200400_q5_10_dec099_auto_accept_one_seller_notice.sql |       PERFORM set_config('declutter.auto_accept', 'on', true); |       PERFORM set_config('declutter.auto_accept', 'off', true);
  * @mutate supabase/functions/declutter-ai-reply/index.ts | Write the reason in Spanish. | Write the reason in English.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -99,7 +99,7 @@ describe("Q5-10 offers", () => {
 describe("Q5-10 DEC-099 one seller notice for one auto-accept", () => {
   const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
   const flat = (n: string) => blankSqlComments(defs.get(n)?.stmt ?? "").replace(/\s+/g, " ");
-  const FILE = /20261211200000_q5_10_dec099_auto_accept_one_seller_notice\.sql$/;
+  const FILE = /20261211200400_q5_10_dec099_auto_accept_one_seller_notice\.sql$/;
 
   it("the three functions are restated by the new migration (floor)", () => {
     for (const n of ["declutter_take_item", "declutter_make_offer", "declutter_respond_offer"]) {

@@ -127,7 +127,7 @@ describe("Q5-09 Manage listing and the seller panel", () => {
   });
 
   it("DEC-368: the new migration floors both sale cuts to whole dollars and keeps the lowest price", () => {
-    const sql = readFileSync("supabase/migrations/20261211200000_q5_09_dec368_whole_dollar_sale_prices.sql", "utf8");
+    const sql = readFileSync("supabase/migrations/20261211200300_q5_09_dec368_whole_dollar_sale_prices.sql", "utf8");
     expect(sql.match(/floor\(r\.current_price_cents \* \(100 - (p_percent_off|v_sale\.percent_off)\) \/ 10000\.0\) \* 100/g)?.length).toBe(2);
     expect(sql).not.toMatch(/round\(r\.current_price_cents/);
     expect(sql).toContain("CREATE OR REPLACE FUNCTION public.declutter_bulk_discount");

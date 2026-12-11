@@ -5,7 +5,7 @@
  * below the lowest price, never above the listed price, a seller's own change kept, a reserved listing waits), and the
  * Selling card and the item page draw the sale.
  *
- * @mutate supabase/migrations/20261211200000_q5_09_dec368_whole_dollar_sale_prices.sql |     v_cents := greatest(100, (ceil(COALESCE(r.floor_price_cents, 100) / 100.0) * 100)::integer, |     v_cents := greatest(100,
+ * @mutate supabase/migrations/20261211200300_q5_09_dec368_whole_dollar_sale_prices.sql |     v_cents := greatest(100, (ceil(COALESCE(r.floor_price_cents, 100) / 100.0) * 100)::integer, |     v_cents := greatest(100,
  * @mutate supabase/migrations/20261120014036_declutter_shop_sale.sql |     IF r.seller_changed_at IS NULL AND r.status IN ('live', 'paused') AND r.current_price_cents = r.sale_cents THEN |     IF r.status IN ('live', 'paused') AND r.current_price_cents = r.sale_cents THEN
  * @mutate supabase/migrations/20261120014036_declutter_shop_sale.sql |          SET current_price_cents = least(r.before_cents, r.price_cents), updated_at = now() |          SET current_price_cents = r.before_cents, updated_at = now()
  * @mutate supabase/migrations/20261120014036_declutter_shop_sale.sql |        AND NOT EXISTS (SELECT 1 FROM public.declutter_shop_sale_items x\n                        WHERE x.item_id = i.id AND x.restored_at IS NULL)\n    RETURNING | AND true\n    RETURNING
@@ -42,7 +42,7 @@ const wrap = (ui: React.ReactNode) => render(<QueryClientProvider client={new Qu
 describe("Declutter top 5 #4: shop-wide sale", () => {
   it("the newest definitions keep the money rules", () => {
     // Q5-09 DEC-368 (20261211200000): apply writes whole dollars; the rest stay as 20261120014036 made them.
-    expect(newestFunction("declutter_shop_sale_apply").file).toContain("20261211200000");
+    expect(newestFunction("declutter_shop_sale_apply").file).toContain("20261211200300");
     for (const n of ["declutter_shop_sale_restore", "declutter_start_shop_sale", "declutter_end_shop_sale", "declutter_shop_sale_sweep"]) {
       expect(newestFunction(n).file, n).toContain("20261120014036");
     }

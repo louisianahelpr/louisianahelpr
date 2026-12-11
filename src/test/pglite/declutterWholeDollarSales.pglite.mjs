@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211200000_q5_09_dec368_whole_dollar_sale_prices (Q5-09 DEC-368): bulk % off and the shop sale
+ * PGlite proof for 20261211200300_q5_09_dec368_whole_dollar_sale_prices (Q5-09 DEC-368): bulk % off and the shop sale
  * write whole-dollar prices.
  *
  *   node src/test/pglite/declutterWholeDollarSales.pglite.mjs                     # ALL PASS (migration applied 3x)
@@ -20,7 +20,7 @@ const fnRe = (name) => new RegExp(`CREATE OR REPLACE FUNCTION public\\.${name}\\
 const sql = skip
   ? cut(readFileSync(`${MIG_DIR}20261120015456_declutter_bulk_and_away.sql`, "utf8"), fnRe("declutter_bulk_discount")) + "\n" +
     cut(readFileSync(`${MIG_DIR}20261120014036_declutter_shop_sale.sql`, "utf8"), fnRe("declutter_shop_sale_apply"))
-  : readFileSync(process.env.MIGRATION_PATH ?? `${MIG_DIR}20261211200000_q5_09_dec368_whole_dollar_sale_prices.sql`, "utf8");
+  : readFileSync(process.env.MIGRATION_PATH ?? `${MIG_DIR}20261211200300_q5_09_dec368_whole_dollar_sale_prices.sql`, "utf8");
 
 let pass = 0, fail = 0;
 const ok = (cond, what) => { if (cond) { pass++; console.log(`PASS ${what}`); } else { fail++; console.log(`FAIL ${what}`); } };

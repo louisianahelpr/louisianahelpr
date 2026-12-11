@@ -25,9 +25,9 @@ describe("F356 follow-up: the seller's offer notices name the buyer", () => {
     expect(make.length).toBeGreaterThan(3000);
     expect(respond.length).toBeGreaterThan(3000);
     // Both restated by 20261203181503 (FTU-0767: a counter to the buyer says item + buyer fee); the seller's words unchanged.
-    expect(defs.get("declutter_make_offer")?.file).toMatch(/20261211200000_q5_10_dec099_auto_accept_one_seller_notice\.sql$/);
+    expect(defs.get("declutter_make_offer")?.file).toMatch(/20261211200400_q5_10_dec099_auto_accept_one_seller_notice\.sql$/);
     // declutter_respond_offer restated again by Q4-53 (DEC-093: item_in_review during a re-check); the words unchanged.
-    expect(defs.get("declutter_respond_offer")?.file).toMatch(/20261211200000_q5_10_dec099_auto_accept_one_seller_notice\.sql$/); // Q4-112 restated it (Q4-53's body plus the seller's take-back)
+    expect(defs.get("declutter_respond_offer")?.file).toMatch(/20261211200400_q5_10_dec099_auto_accept_one_seller_notice\.sql$/); // Q4-112 restated it (Q4-53's body plus the seller's take-back)
   });
 
   it("the name is member_display_name only, and never on a Wanted reply", () => {

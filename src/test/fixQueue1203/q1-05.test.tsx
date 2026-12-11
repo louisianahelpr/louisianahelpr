@@ -106,7 +106,7 @@ describe("DEC-124: buyer notices say the one price the app shows", () => {
   it("DEC-124: every buyer notice in declutter_take_item formats price + buyer fee; the seller's keep the item price", () => {
     const fn = def("declutter_take_item");
     // Q4-94 (DEC-086/DEC-088) restated it, adding only its CHANGED lines.
-    expect(defs.get("declutter_take_item")?.file).toContain("20261211200000"); // Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason 'hold'
+    expect(defs.get("declutter_take_item")?.file).toContain("20261211200400"); // Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason 'hold'
     expect(fn).toContain("v_buyer_price text := public.declutter_price_text(p_price + public.declutter_buyer_fee_cents(p_price));");
     // The three buyer branches with a price, cut at their declutter_notify(p_buyer, ...) calls.
     const buyerCalls = [...fn.matchAll(/declutter_notify\(p_buyer, 'declutter_sales',[\s\S]*?'\/declutter\?view=cart', v_seller\);/g)].map((m) => m[0]);
@@ -137,10 +137,10 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
 
   it("FTU-0767: the counter to the buyer, the automatic counter and both saver offers add the buyer fee; seller notices do not", () => {
     expect(defs.get("declutter_auto_offer_new_saver")?.file).toContain(FIX);
-    expect(defs.get("declutter_make_offer")?.file).toContain("20261211200000"); // Q5-10 DEC-099 restated it with one seller notice
+    expect(defs.get("declutter_make_offer")?.file).toContain("20261211200400"); // Q5-10 DEC-099 restated it with one seller notice
     // Restated by Q4-53 (20261209210000: DEC-093 item_in_review, DEC-087 one saver bell); the buyer-fee words verbatim.
     expect(defs.get("declutter_send_saver_offer")?.file).toContain("20261209210000");
-    expect(defs.get("declutter_respond_offer")?.file).toContain("20261211200000"); // Q4-112 restated it after Q4-53, adding the seller's take-back
+    expect(defs.get("declutter_respond_offer")?.file).toContain("20261211200400"); // Q4-112 restated it after Q4-53, adding the seller's take-back
     const respond = def("declutter_respond_offer");
     const counter = respond.slice(respond.indexOf("'New counteroffer'"), respond.indexOf("RETURN 'countered';"));
     expect(counter).toContain(`CASE WHEN v_side = 'seller' THEN ${fee("p_amount_cents")}`);

@@ -23,7 +23,7 @@ describe("F359m: the seller's words when the buyer says no to their price", () =
     // 20261112003050 (F356 follow-up) restates it with the buyer's name; the words below are unchanged in shape.
     // 20261203181503 (FTU-0767) restates it again: only the counter to the buyer adds the buyer fee.
     // 20261209210000 (Q4-53 DEC-093) restates it: a listing in its re-check says item_in_review; the words unchanged.
-    expect(def?.file).toMatch(/20261211200000_q5_10_dec099_auto_accept_one_seller_notice\.sql$/); // Q4-112 restates it again, adding only the seller's take-back
+    expect(def?.file).toMatch(/20261211200400_q5_10_dec099_auto_accept_one_seller_notice\.sql$/); // Q4-112 restates it again, adding only the seller's take-back
   });
 
   it("a buyer's no tells the seller what happened; a seller's no keeps the buyer's words", () => {

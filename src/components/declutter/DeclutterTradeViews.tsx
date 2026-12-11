@@ -19,7 +19,7 @@
  * cart and their sales (FinishSalesView), nothing else.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import AppPage from "@/components/AppPage";
@@ -78,7 +78,7 @@ import { CheckoutPriceSummary, exact } from "./DeclutterCheckoutSummary";
 import { fetchCheckoutPorchDays, onPorchDays } from "@/lib/declutter/porchDays";
 import { fetchCheckoutSize } from "@/lib/declutter/checkoutSize";
 import { useSpendableGiftCards } from "@/hooks/useSpendableGiftCards";
-import { DeclutterGiftPicker, giftPayErrorMessage, giftSplit, giftsForCheckout, refusalRetiresGift } from "./DeclutterGiftPicker";
+import { DeclutterGiftPicker, giftPayErrorMessage, giftSplit, giftsForCheckout, invalidateGiftBalances, refusalRetiresGift, soonestUsableGift } from "./DeclutterGiftPicker";
 import { NativeRadio } from "@/components/ui/NativeRadio";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
@@ -111,6 +111,7 @@ function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = nu
 function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null }: PayForSellerProps) {
   const { t } = useLanguage();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const deliveryOpen = useFeature("declutter");
   // Phase W (owner 11-27): on the website, Stripe's form opens inside our own sheet (embedded_checkout switch).
   const embeddedOn = useFeature("embedded_checkout");
@@ -231,16 +232,6 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   const sdReady = sellerDelivering && sdState === "pick" && !!slot && !!handoff && sdChecked !== null;
   // BUY-8 (audit 10-30): Pay was grey with no reason given; name the first thing it waits on, right above it.
   const payOver = usePayOver(payUntil);
-  const payWaitsOn = payOver ? t("dbuy.co.payTimeOver")
-    : tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst })
-    : needsPlace && !placeReady && porchPlaces.places.length > 0 ? t("dbuy.co.waitPlace")
-      : delivering && !liveQuote ? t("dbuy.co.waitDelivery")
-        : shipping && !shipQuote ? t("dbuy.co.waitShip")
-        : sellerDelivering && sdState === "pick" && !sdReady ? t("dbuy.co.waitSd")
-          : !meetupReady ? t("dbuy.co.waitSpot")
-            : !pickupTimeReady ? (meetingUp ? t("dbuy.co.waitMeetTime") : t("dbuy.co.waitPickupTime"))
-              : null;
-  useOwnBottomBar(!payWaitsOn); // DEC-218: a pinned Pay bar keeps the floating Online chip off (DeliveryOnlinePill).
   const addressId = `dcl-dropoff-${sellerId}`;
   // Q2106 S5: the buyer's own gift card pays first (DeclutterGiftPicker); the split is from the total Pay carries,
   // and only once that total is whole (priced delivery or postage).
@@ -251,13 +242,25 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   const gifts = setAside ? [setAside, ...giftsForCheckout(spendable.cards)] : giftsForCheckout(spendable.cards);
   // undefined: the buyer has not chosen yet (the set-aside gift, if any); null: card only.
   const [giftChoice, setGiftPick] = useState<string | null | undefined>(undefined);
-  const giftPick = giftChoice === undefined ? setAside?.id ?? null : giftChoice;
-  const [giftError, setGiftError] = useState<string | null>(null);
   // Lead 12:36 AM: a gift the server refused stays unavailable here, so Pay never repeats the refusal.
   const [giftRefused, setGiftRefused] = useState<Record<string, string>>({});
-  const gift = gifts.find((g) => g.id === giftPick && !(g.id in giftRefused)) ?? null;
   const totalWhole = !(delivering && !liveQuote) && !(shipping && !shipQuote);
+  // FTU-0789: until the buyer chooses, the gift that expires first is applied; "Pay by card only" is one tap away.
+  const giftPick = giftChoice === undefined ? setAside?.id ?? (totalWhole ? soonestUsableGift(gifts, giftRefused, payCents)?.id : null) ?? null : giftChoice;
+  const [giftError, setGiftError] = useState<string | null>(null);
+  const gift = gifts.find((g) => g.id === giftPick && !(g.id in giftRefused)) ?? null;
   const split = gift && totalWhole ? giftSplit(payCents, gift.amountCents) : null;
+  const payWaitsOn = payOver ? t("dbuy.co.payTimeOver")
+    : tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst })
+    : offered.length === 0 ? t("dbuy.co.waitNoWay") // DEC-144
+    : needsPlace && !placeReady && porchPlaces.places.length > 0 ? t("dbuy.co.waitPlace")
+      : delivering && !liveQuote ? t("dbuy.co.waitDelivery")
+        : shipping && !shipQuote ? t("dbuy.co.waitShip")
+        : sellerDelivering && sdState === "pick" && !sdReady ? t("dbuy.co.waitSd")
+          : !meetupReady ? t("dbuy.co.waitSpot")
+            : !pickupTimeReady ? (meetingUp ? t("dbuy.co.waitMeetTime") : t("dbuy.co.waitPickupTime"))
+              : split?.cardPartTooSmall ? t("dbuy.co.waitGiftSmall") : null; // DEC-144
+  useOwnBottomBar(!payWaitsOn); // DEC-218: a pinned Pay bar keeps the floating Online chip off (DeliveryOnlinePill).
   return (
     // BUY-15 (audit 10-30): at 1440 this was one stretched column (Pay 1110 px wide, far down the page). From lg the
     // choices sit on the left and the bill with Pay beside them; a phone keeps the one column in the same order.
@@ -271,7 +274,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           <div key={h} className="space-y-2" data-handover-option={h}>
           <label
             // Q2637: not bg-card, whose T2 rule hid the chosen way's 2px primary border (measured transparent at 1440).
-            className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-[20px] border bg-[hsl(var(--card))] px-4 py-3.5 ${chosen === h ? "border-2 border-primary" : "border-border"}`}
+            className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border bg-[hsl(var(--card))] px-4 py-3.5 ${chosen === h ? "border-2 border-primary" : "border-border"}`}
           >
             <NativeRadio className="mt-1" name={`handover-${sellerId}`} value={h} checked={chosen === h} onChange={() => setPicked(h)} />
             <span className="min-w-0 flex-1">
@@ -292,7 +295,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           {/* Owner 2026-11-01 (1:02 PM): each way's details sit INSIDE it, shown while it is the one chosen: the seller's
               pickup places, the meeting spot, the day and time, the delivery address and price. */}
           {chosen === h && (needsPlace || meetingUp || timedPickup || h === "seller_delivery" || h === "delivery" || h === "ship") && (
-            <div className="space-y-3 pl-4" data-places-under={needsPlace ? h : undefined} data-details-under={h}>
+            <div className="space-y-3 lg:pl-4" data-places-under={needsPlace ? h : undefined} data-details-under={h}>
               {needsPlace && (
                 <PorchPlacePicker sellerId={sellerId} cartKey={itemsTotalCents} places={porchPlaces.places} refused={porchPlaces.refused} loadError={porchPlaces.query.error}
                   free={itemsTotalCents === 0} forDelivery={h === "delivery"} onRetry={() => void porchPlaces.reread()} onChosen={() => { setQuote(null); setPickupPick(null); }} />
@@ -328,6 +331,10 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           )}
           </div>
         ))}
+        {/* DEC-147: one row holds the place of the ways still being read, so the bill and Pay do not jump. */}
+        {(meetupSpots.isLoading || (sellerDeliveryOn && sdOffer.isLoading)) && (
+          <div className="h-[76px] animate-pulse rounded-2xl border border-border bg-muted" data-ways-loading="" aria-hidden="true" />
+        )}
         {!porchOk && ways === null && (
           <p className="text-xs text-muted-foreground">{t("dbuy.co.noPorch")}</p>
         )}
@@ -344,7 +351,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
       {/* Q2637 (measured 11-02 at 1440): with bg-card the T2 rule (index.css :where(.bg-card)) made the border
           transparent, so this white box on the white checkout card had no top edge (no clip: every clipping parent
           starts above it). The card colour without the bg-card class keeps the hairline on every side. */}
-      <div className="space-y-1.5 rounded-[20px] border border-border bg-[hsl(var(--card))] p-4 text-ds-14" data-checkout-breakdown="">
+      <div className="space-y-1.5 rounded-2xl border border-border bg-[hsl(var(--card))] p-4 text-ds-14" data-checkout-breakdown="">
       {/* Owner 11-07 (Vinted review): every line with a small info tip, the service fee on its own line (Declutter
           only, owner 11-07 ~5:10 PM), then the Total. The fee is the total less every other line, so they add up. */}
       <CheckoutPriceSummary itemCount={itemCount} itemsCents={itemsTotalCents} discountCents={discountCents} way={chosen}
@@ -407,11 +414,12 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
               sellerDelivering ? sdRate : delivering ? liveQuote?.delivery_cents ?? null : null, shipping ? shipQuote?.quote_id ?? null : null,
               gift?.id ?? null, asksForEmbeddedCheckout(embeddedOn));
             // The gift's balance moved (spent, or a leftover split off): the picker reads it again.
-            if (gift) void qc.invalidateQueries({ queryKey: ["gift-card-count"] });
+            if (gift) invalidateGiftBalances(qc);
             if (res.paid && res.giftCents > 0) {
               toast(t("dbuy.co.paidGift"));
               invalidateTrades(qc);
               setOpening(false);
+              navigate(`/declutter?view=cart&paid=1${res.orderId ? `&order=${encodeURIComponent(res.orderId)}` : ""}`);
               return;
             }
             if (res.paid) {
@@ -444,7 +452,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
               setGiftError(giftWords);
               // Back to card only: the split line goes and Pay shows the whole amount again.
               if (gift && refusalRetiresGift(giftWords)) { setGiftRefused((r) => ({ ...r, [gift.id]: giftWords })); setGiftPick(null); }
-              void qc.invalidateQueries({ queryKey: ["gift-card-count"] });
+              invalidateGiftBalances(qc);
             } else if (sellerDelivering) {
               // A time taken by someone else meanwhile: say so, show the times again, ask for a new pick.
               toast.error(sellerDeliveryErrorMessage(err));
@@ -468,7 +476,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
             // picked again (the server's words say to choose it) and the gifts are read again.
             if ((err as { message?: string } | null)?.message === "gift_set_aside_on_page") {
               setGiftPick(undefined);
-              void qc.invalidateQueries({ queryKey: ["gift-card-count"] });
+              invalidateGiftBalances(qc);
             }
             setOpening(false);
           }
@@ -552,7 +560,7 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
           // The Free section (20261027170717): an all-free group never reaches a payment page.
           const allFree = lines.every((l) => l.price_cents === 0);
           return (
-            <section key={key} className="rounded-2xl border border-border bg-card p-4 space-y-3 scroll-mt-4" aria-label={t("dbuy.co.checkoutN", { n: i + 1 })} data-checkout-seller={sellerId} data-checkout-kind={trade ? "trade" : "paid"}>
+            <section key={key} className="rounded-2xl border border-border bg-card p-4 space-y-3 scroll-mt-4 max-lg:border-0 max-lg:bg-transparent max-lg:p-0" aria-label={t("dbuy.co.checkoutN", { n: i + 1 })} data-checkout-seller={sellerId} data-checkout-kind={trade ? "trade" : "paid"}>
               {/* Board 161: several items from one seller are one checkout, one pickup and ONE buyer fee on the total. */}
               {/* Said once (lead 2026-10-28: the card read "From one seller · one checkout" then "One checkout, one pickup,
                   one payment."): the heading names the checkout, the line under it (2+ items) what they share. */}

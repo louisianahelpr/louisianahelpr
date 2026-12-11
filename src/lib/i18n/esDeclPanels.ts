@@ -273,6 +273,8 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.co.waitShip": "Pida arriba los precios de envío para pagar.",
   "dbuy.co.waitSd": "Termine arriba las opciones de entrega para pagar.",
   "dbuy.co.waitSpot": "Elija arriba un lugar de encuentro para pagar.",
+  "dbuy.co.waitNoWay": "Escríbale al vendedor arriba para acordar cómo lo recibirá.",
+  "dbuy.co.waitGiftSmall": "Elija otra tarjeta de regalo o Pagar solo con tarjeta para pagar.",
   "dbuy.co.waitPickupTime": "Elija arriba un día y una hora de recogida para pagar.",
   "dbuy.co.waitMeetTime": "Elija arriba cuándo se reunirán para pagar.",
   "dbuy.co.goToTrade": "Ir a mi intercambio",

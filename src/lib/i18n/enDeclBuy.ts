@@ -155,6 +155,8 @@ export const enDeclBuy = {
   "dbuy.co.waitShip": "Get shipping prices above to pay.",
   "dbuy.co.waitSd": "Finish the delivery choices above to pay.",
   "dbuy.co.waitSpot": "Choose a meeting spot above to pay.",
+  "dbuy.co.waitNoWay": "Message the seller above to agree how you'll get it.",
+  "dbuy.co.waitGiftSmall": "Choose another gift card or Pay by card only to pay.",
   "dbuy.co.waitPickupTime": "Choose a pickup day and time above to pay.",
   "dbuy.co.waitMeetTime": "Choose when you'll meet above to pay.",
   "dbuy.co.goToTrade": "Go to my trade",

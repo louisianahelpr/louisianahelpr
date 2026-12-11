@@ -251,6 +251,29 @@ async function pickupTimeRefused(admin: Db, orderId: string, sellerId: string, h
   return null;
 }
 
+/**
+ * DEC-141: has the buyer's cart with this seller changed since the open order was made (a line added or gone)?
+ * declutter_start_checkout replaces the order for different lines, so the open page must be closed FIRST, like a changed
+ * time or spot: a payment on a page whose order was superseded first is refunded as buyer_restarted_checkout, which keeps
+ * the card cost. Compares the paid-checkout lines now (in the cart, hold not over) with the lines the order carries.
+ * null = could not tell.
+ */
+async function linesChangedSinceOrder(admin: Db, buyerId: string, sellerId: string, orderId: string): Promise<boolean | null> {
+  const [now, onOrder] = await Promise.all([
+    admin.from("declutter_cart_items").select("id, item_id, price_cents, source, checkout_by")
+      .eq("buyer_id", buyerId).eq("seller_id", sellerId).eq("status", "in_cart").gt("checkout_by", new Date().toISOString()),
+    admin.from("declutter_cart_items").select("id").eq("order_id", orderId).eq("status", "in_cart"),
+  ]);
+  if (now.error || onOrder.error) {
+    console.error(`[declutter-checkout] cart lines read failed: ${(now.error ?? onOrder.error)!.message}`);
+    return null;
+  }
+  const current = paidCheckoutLines((now.data ?? []) as { id: string; item_id: string; price_cents: number; source: string | null; checkout_by: string | null }[])
+    .map((l) => l.id).sort();
+  const carried = ((onOrder.data ?? []) as { id: string }[]).map((l) => l.id).sort();
+  return current.length !== carried.length || current.some((id, i) => id !== carried[i]);
+}
+
 async function porchRefused(admin: Db, buyerId: string, sellerId: string): Promise<boolean | null> {
   const { data: lines, error: linesErr } = await admin.from("declutter_cart_items").select("item_id, price_cents, source, checkout_by")
     .eq("buyer_id", buyerId).eq("seller_id", sellerId).eq("status", "in_cart");
@@ -445,6 +468,7 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
     // an open page, after the retrieve (follow-up review notes 4-5: a paid page is answered first, and the gap
     // to checkout is as short as the slot and spot checks').
     let bundleChanged = false;
+    let linesChanged = false;
     if (page.status === "open") {
       const { data: off, error: offErr } = await asBuyer.rpc("declutter_bundle_preview", { p_seller_id: sellerId });
       if (offErr) {
@@ -452,6 +476,10 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
         return json({ error: TRY_AGAIN }, 503);
       }
       bundleChanged = Number(off ?? 0) !== Number(open.bundle_discount_cents ?? 0);
+      // DEC-141: a line added to (or gone from) the cart replaces the order too; close the page first.
+      const changed = await linesChangedSinceOrder(admin, user.id, sellerId, open.id);
+      if (changed === null) return json({ error: TRY_AGAIN }, 503);
+      linesChanged = changed;
     }
     // Q2403: the one-time setup fee the order froze is no longer the one checkout charges now, so
     // declutter_start_checkout replaces the order. Close the page FIRST, as for a changed time, spot or bundle: a payment
@@ -459,7 +487,7 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
     // (buyer_restarted_checkout keeps the card fee). Owner 2026-11-20: a Declutter checkout never carries the fee
     // (declutter_start_checkout freezes 0), so only an open order made before that, with a fee, is replaced.
     const feeChanged = page.status === "open" && Number(open.setup_fee_cents ?? 0) !== 0;
-    if (page.status === "open" && (open.handover !== handover || slotChanged || spotChanged || bundleChanged || pickupChanged || feeChanged || quoteChanged || deliveryChanged)) {
+    if (page.status === "open" && (open.handover !== handover || slotChanged || spotChanged || bundleChanged || linesChanged || pickupChanged || feeChanged || quoteChanged || deliveryChanged)) {
       // Owner 2026-10-28: a way the seller did not tick must not cost the buyer their open page either
       // (declutter_start_checkout refuses it: handover_not_offered; the RPC stays the protection).
       const notOffered = await handoverNotOffered(admin, user.id, sellerId, handover);

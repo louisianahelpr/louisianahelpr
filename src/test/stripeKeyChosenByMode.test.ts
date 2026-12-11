@@ -71,6 +71,7 @@ const ROUTED = [
   "auto-tip-charge/index.ts",
   "card-hold-sweep/index.ts",
   "cash-out-credits/index.ts",
+  "send-to-bank/index.ts",
   "charge-recurring-visits/index.ts",
   "create-bgc-payment/index.ts",
   "create-boost-payment/index.ts",

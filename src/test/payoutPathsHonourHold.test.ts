@@ -70,6 +70,8 @@ const HOLD_CALLS = new Set(["checkPayoutHold", "loadPayoutHolds"]);
  * EXACT: derived counts must equal these, in both directions.
  */
 const PAYOUT_PATHS: Record<string, number> = {
+  // OWN-8: the bank transfer fee (to the platform) and the standard payout; sendToBank checks the payout and ID holds first.
+  "supabase/functions/_shared/bankTransferSend.ts": 2,
   "supabase/functions/release-payout/index.ts": 1,
   "supabase/functions/process-scheduled-payouts/index.ts": 1,
   "supabase/functions/auto-release-payment/index.ts": 1,
@@ -106,6 +108,8 @@ const READ_ONLY_HOLD_READERS: Record<string, string> = {
     "the stuck-split sweep sets aside a split execute-dispute-split refused for a hold (PAYOUT_HOLD_SPLIT_ERROR) while the hold stands",
   "supabase/functions/instant-payout/index.ts":
     "bank only (owner 2026-12-11): it moves nothing and refuses every call; a held member reads why they are held instead",
+  "supabase/functions/send-to-bank/index.ts":
+    "OWN-8: reads the hold before a quote so a held member is told why; the send itself (bankTransferSend.ts, a PAYOUT_PATHS file) checks again",
   // Q2459: stripe-webhook's declutterCheckout.ts no longer reads the hold itself; a paid delivery tip goes
   // through heldTipRepay.holdBackPaidTip (a PAYOUT_PATHS file), as a job tip does.
 };

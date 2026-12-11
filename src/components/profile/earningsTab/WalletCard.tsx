@@ -9,6 +9,9 @@ import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../../supabase/functions/_shared/escrowTiming";
 import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
+import { lazy, Suspense, useState } from "react";
+
+const SendToBankDialog = lazy(() => import("./SendToBankDialog"));
 
 /**
  * A3-89 (lead 11-01): with no instant cash-out the Wallet said "$40.00 ready to pay out" with no button and no date.
@@ -29,7 +32,7 @@ export function twoBusinessDaysFrom(now: Date): Date {
   }
   return d;
 }
-export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false): string {
+export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false, bankTransfers = false): string {
   if (!stripeData.payouts_enabled) return tr("mny.w.afterSetup");
   // FTU-1344: a payout the bank refused is open, so nothing goes "on its own" until the bank is fixed.
   if (openFailure) return tr("mny.w.heldBank");
@@ -37,6 +40,8 @@ export function availableLine(stripeData: StripePayoutData, now: Date = new Date
     .filter((p) => p.status === "pending" || p.status === "in_transit")
     .sort((a, b) => a.arrival_date - b.arrival_date)[0];
   if (onWay) return tr("mny.w.onWay", { day: dayWords(new Date(onWay.arrival_date * 1000)) });
+  // OWN-8 (bank_transfer_fee on): Stripe no longer pays out daily; the balance waits for $100 or a paid send.
+  if (bankTransfers) return tr("mny.bt.waits");
   return tr("mny.w.usually", { day: dayWords(twoBusinessDaysFrom(now)) });
 }
 
@@ -59,6 +64,8 @@ interface WalletCardProps {
   accountState?: PayoutAccountState | null;
   /** FTU-1344: an open bank payout failure (useOpenPayoutFailures), so the Available line never promises a payout. */
   openPayoutFailure?: boolean;
+  /** OWN-8: bank_transfer_fee is on for this member (free at $100 or more, $2.25 under). */
+  bankTransfers?: boolean;
 }
 
 export function WalletCard({
@@ -70,8 +77,10 @@ export function WalletCard({
   onFinishSetup,
   accountState,
   openPayoutFailure = false,
+  bankTransfers = false,
 }: WalletCardProps) {
   const { t } = useLanguage();
+  const [sendOpen, setSendOpen] = useState(false);
   return (
     <div className="rounded-2xl liquid-glass p-card">
       <div className="flex items-center justify-between mb-3">
@@ -135,7 +144,7 @@ export function WalletCard({
               data-testid="wallet-available-line"
               style={{ color: openPayoutFailure && stripeData.payouts_enabled ? "hsl(var(--burnt-sienna))" : "hsl(var(--olivewood) / 0.8)" }}
             >
-              {availableLine(stripeData, new Date(), openPayoutFailure)}
+              {availableLine(stripeData, new Date(), openPayoutFailure, bankTransfers)}
             </p>
           )}
         </div>
@@ -162,6 +171,24 @@ export function WalletCard({
         <p className="mt-2 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-wallet-how-paid="">
           {t("mny.w.howPaid3", { n: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, bankDays: STANDARD_PAYOUT_WINDOW_DAYS })}
         </p>
+      )}
+
+      {/* OWN-8 (owner 2026-12-11), behind bank_transfer_fee: the rule, in the owner's words, and the send-money
+          screen, which shows the $2.25 and what reaches the bank before the member confirms. */}
+      {bankTransfers && stripeData.payouts_enabled && (
+        <div className="mt-3" data-wallet-bank-transfer="">
+          <p className="text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{t("mny.bt.rule")}</p>
+          {availableTotal > 0 && !openPayoutFailure && (
+            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => setSendOpen(true)}>
+              {t("mny.bt.send")}
+            </Button>
+          )}
+          {sendOpen && (
+            <Suspense fallback={null}>
+              <SendToBankDialog open={sendOpen} onOpenChange={setSendOpen} onSent={onRefresh} />
+            </Suspense>
+          )}
+        </div>
       )}
 
       {/* THE "Released, on its way" ROW MOVED TO <EarningsSummaryCard /> on

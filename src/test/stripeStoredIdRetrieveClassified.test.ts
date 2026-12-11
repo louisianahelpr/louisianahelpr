@@ -185,6 +185,8 @@ const READ_ONLY_QUOTE =
  * (and the split marked the dispute failed) and instant-payout 500'd.
  */
 const CONNECT_CLASSIFIED = [
+  "_shared/bankTransferSend.ts::stripe.accounts.retrieve(stripeAccount)",
+  "_shared/bankTransferSend.ts::stripe.balance.retrieve({ stripeAccount })",
   "_shared/connectReadiness.ts::stripe.accounts.retrieve(accountId)",
   // execute-dispute-split's read moved into _shared/livePayoutGate.ts (lead
   // 2026-10-23), which classifies it (CLASSIFIED: a sandbox id under the live
@@ -251,6 +253,7 @@ const EXEMPT: Record<string, string> = {
   // Declutter (slice 4): a Declutter order's PaymentIntent, read on the client its parties pick (the mode it was paid
   // in). No Declutter order predates the 2026-09-27 live switch (prod had no declutter_orders table, 2026-10-15); a
   // failed read is a failed payout attempt that backs off (declutter_payout_executed).
+  "_shared/bankTransferSend.ts::stripe.accounts.retrieve()": "OWN-8: the platform's own account (no id), read for the fee transfer's destination; no stored id",
   "declutter-money/index.ts::stripe.balance.retrieve()": "the platform's own balance (a probe that our key still works); no stored id",
   "declutter-money/index.ts::stripe.balance.retrieve()#2": "DEC-281: the platform's own available balance before a gift-paid payout; no stored id",
   "declutter-money/index.ts::stripe.paymentIntents.retrieve(paymentIntentId)": "a Declutter order's own payment (wholeCharge, before a seller or Helpr payout), on its parties' mode; minted after the live switch",

@@ -829,7 +829,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.mt.title": "Horarios de encuentro en puntos de policía",
   "dsl.mt.loading": "Cargando…",
   "dsl.mt.none": "Ninguno todavía",
-  "dsl.mt.help": "Cuándo puede encontrarse con un comprador en un punto de intercambio seguro de la policía, o en uno de sus puntos de encuentro que no tenga horario propio.",
+  "dsl.mt.help": "Cuándo puede encontrarse con un comprador en un punto de intercambio seguro de la policía, o en uno de sus lugares de encuentro seguros que no tenga horario propio.",
   "dsl.mt.saving": "Guardando…",
   "dsl.mt.save": "Guardar horarios",
   "dsl.mgr.yourManager": "su encargado",

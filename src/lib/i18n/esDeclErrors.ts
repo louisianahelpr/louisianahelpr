@@ -98,7 +98,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.invalid_porch_choice": "Elija si los compradores pueden recoger este artículo en su porche.",
   "de.invalid_porch_days": "Elija días de porche de domingo a sábado.",
   "de.invalid_porch_place": "Dele un nombre al lugar y su dirección completa.",
-  "de.porch_places_full": "Puede guardar hasta 5 lugares de recogida.",
+  "de.porch_places_full": "Puede guardar hasta 5 direcciones de recogida.",
   "de.invalid_place_hours": "Cada hora de recogida debe terminar al menos 30 minutos después de empezar.",
   "de.porch_place_not_found": "No encontramos ese lugar de recogida. Puede que se haya quitado.",
   "de.porch_place_unavailable": "Ese lugar de recogida no está disponible. Elija otro.",

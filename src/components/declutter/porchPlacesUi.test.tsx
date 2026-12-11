@@ -492,7 +492,7 @@ describe("the sell form says which address wins", () => {
     const { container } = wrap(<SellWaysFields s={flow(false)} />);
     const first = await waitFor(() => { const el = container.querySelector("[data-saved-places-first]"); expect(el).not.toBeNull(); return el!; });
     expect(first.textContent).toBe("You have saved pickup addresses. A buyer choosing porch pickup or Helpr delivery picks one and gets that address, not the one below.");
-    expect(note(container)).toBe("Private. Only used when a buyer gets it another way, or if you remove your saved places.");
+    expect(note(container)).toBe("Private. Only used when a buyer gets it another way, or if you remove your saved pickup addresses.");
     // It sits between the saved places and the address it is about.
     expect(first.compareDocumentPosition(screen.getByLabelText("Pickup address")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.querySelector("[data-porch-places]")!.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -503,7 +503,7 @@ describe("the sell form says which address wins", () => {
     const { container } = wrap(<SellWaysFields s={flow(true)} />);
     await waitFor(() => expect(container.querySelector("[data-saved-places-first]")).not.toBeNull());
     expect(container.querySelector("[data-saved-places-first]")!.textContent).toBe("You have saved pickup addresses, so the person who gets this picks one and gets that address, not the one below.");
-    expect(note(container)).toBe("Private. Only used if you remove your saved places.");
+    expect(note(container)).toBe("Private. Only used if you remove your saved pickup addresses.");
   });
 
   it("with none saved, the form reads as it always did", async () => {

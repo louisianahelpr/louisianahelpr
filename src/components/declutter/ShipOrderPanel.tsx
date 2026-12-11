@@ -66,7 +66,7 @@ function SellerShip({ orderId }: { orderId: string }) {
       toast(t("ship.markedPacked"));
       void qc.invalidateQueries({ queryKey: shipLabelKey(orderId) });
     },
-    onError: (e) => toastr.error(declutterErrorMessage(e)),
+    onError: (e) => toast.error(declutterErrorMessage(e)),
   });
   if (label.isPending) return <HelprSpinner />;
   if (label.isError) {

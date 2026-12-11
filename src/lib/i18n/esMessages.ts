@@ -323,7 +323,6 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.restore": "Recuperar",
   "msg.restoredWith": "Se recuperó la conversación con {name}",
   "msg.restoreWith": "Recuperar la conversación con {name}",
-  "msg.thisPerson": "esta persona",
   "msg.notSent": "No se envió",
   "msg.appliedWait": "Su solicitud ya se envió. La persona que publicó el trabajo le escribirá aquí si le interesa. Podrá responder en cuanto lo haga.",
   "msg.appliedOn": "Se postuló el {date}",

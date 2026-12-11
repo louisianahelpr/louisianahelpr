@@ -171,13 +171,13 @@ describe("Q4-57", () => {
     expect(detailsBlocker({ title: p.title, description: answered, category: p.category })).toBeNull();
   });
 
-  it("DEC-546: the paid option is 'Have a Helpr list it' everywhere it is offered, and each row says how the money works", () => {
-    expect(en["sf.hl.title"]).toBe("Have a Helpr list it");
+  it("DEC-546: the help option is 'Get help selling' everywhere it is offered, and each row says how the money works", () => {
+    expect(en["sf.hl.title"]).toBe("Get help selling");
     expect(src("src/components/declutter/SellItForMe.tsx")).toMatch(/font-semibold text-sm">\{t\("sf\.hl\.title"\)\}/);
     expect(src("src/components/declutter/SellItForMe.tsx")).toMatch(/<SheetHero title=\{t\("sf\.hl\.title"\)\}/);
     expect(src("src/components/declutter/DeclutterSellChooser.tsx")).toMatch(/data-sell-choice="helpr"[^\n]*title=\{t\("sf\.hl\.title"\)\}/);
-    expect(en["dsc.more.helprLine"]).toMatch(/you set what you pay them/i);
-    expect(en["dsc.more.friendLine"]).toMatch(/keeps the share you set/);
+    expect(en["gh.hireMoney"]).toMatch(/pay for their time and keep every sale/i);
+    expect(en["gh.friendMoney"]).toMatch(/keep the share you set/);
     for (const old of ["A Helpr lists it", "How a Helpr helps you list"]) {
       expect(Object.values(en).some((v) => v === old), old).toBe(false);
     }

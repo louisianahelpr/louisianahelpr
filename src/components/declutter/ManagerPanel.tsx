@@ -15,6 +15,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { SectionSearchRow } from "@/components/sections/SectionSearchRow";
@@ -26,11 +27,13 @@ import { userFacingError } from "@/lib/userFacingError";
 import { useStripeConnectStatus } from "@/hooks/useStripeConnectStatus";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import { GetHelpSellingSheet, useGetHelpLine } from "./SellItForMe";
 import { ManagerActForSeller } from "./ManagerActForSeller";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import UserAvatar from "@/components/UserAvatar";
 import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enSellForm";
 import {
   answerManageOffer, endManaging, fetchManagedOverview, grantParts, offerToManage, searchMembers,
   setManagerParts, splitOf, useMyManagerGrants, useOrderManagerShares,
@@ -82,9 +85,13 @@ function PartsPicker({ id, value, onChange, parts = OFFERED_PARTS }: {
 }
 
 /** The seller asks one member to manage her Declutter. */
-function GrantSetup() {
+function GrantSetup({ startOpen = false, onDone }: { startOpen?: boolean; onDone?: () => void }) {
   const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(startOpen);
+  // FTU-0843: opened from the Get help selling sheet, closing the form closes that sheet too.
+  const setOpen = (o: boolean) => { setOpenState(o); if (!o) onDone?.(); };
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpLine = useGetHelpLine();
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<MemberHit | null>(null);
   const [parts, setParts] = useState<ManagerParts>({ ...NO_PARTS, list: true, messages: true });
@@ -110,16 +117,15 @@ function GrantSetup() {
   });
 
   if (!open) {
+    if (startOpen) return null;
     return (
       <section className={card} data-manager-setup="closed">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-[12rem] flex-1">
-            <h2 className="text-base font-semibold">{t("dsl.mgr.title")}</h2>
-            <p className="text-ds-13 text-muted-foreground">{t("dsl.mgr.promoLine")}</p>
-          </div>
+          <p className="min-w-[12rem] flex-1 text-ds-13 text-muted-foreground">{helpLine}</p>
           {/* Walk 3 DS3-7: an outlined sm button, so it never outweighs the empty card's "Sell an item" (sm) above it. */}
-          <Button variant="outline" size="sm" className="rounded-full" data-manager-ask="" onClick={() => setOpen(true)}>{t("dsl.mgr.askSomeone")}</Button>
+          <Button variant="outline" size="sm" className="rounded-full" data-manager-ask="" onClick={() => setHelpOpen(true)}>{t("sf.hl.title")}</Button>
         </div>
+        <GetHelpSellingSheet open={helpOpen} onOpenChange={setHelpOpen} />
       </section>
     );
   }
@@ -127,6 +133,7 @@ function GrantSetup() {
   return (
     <section className={card} aria-labelledby="manager-setup-title" data-manager-setup="open">
       <h2 id="manager-setup-title" className="text-base font-semibold">{t("dsl.mgr.title")}</h2>
+      <p className="text-ds-13 text-muted-foreground">{t("dsl.mgr.promoLine")}</p>
       <NextStep className="mt-1" value={{ who: "you", text: picked ? t("dsl.mgr.stepChoose") : t("dsl.mgr.stepPick") }} />
       <form className="mt-3 space-y-4" onSubmit={(e) => { e.preventDefault(); if (picked && anyPart && valueOk) setConfirming(true); }}>
         {picked ? (
@@ -377,25 +384,33 @@ function Managing({ g }: { g: ManagerGrant }) {
 /**
  * Audit 11-10 F399: Selling draws the panel in two places. `only="status"` (top of the tab) is what is live: offers
  * to answer, sellers being managed, and the seller's own "Managed by". `only="setup"` (after the to-dos and lists)
- * is the "Let a friend sell for you" ask, a promo until it is used. Without `only`, both, in that order.
+ * is the "Get help selling" ask, a promo until it is used. Without `only`, both, in that order.
+ * `startOpen` (FTU-0843): inside the Get help selling sheet, straight to the friend form. The sheet is never left blank:
+ * a loading or failed read says so, and a seller who already has someone sees that card.
  */
-export default function ManagerPanel({ only }: { only?: "status" | "setup" }) {
-  const { data: grants } = useMyManagerGrants();
-  if (!grants) return null;
+export default function ManagerPanel({ only, startOpen, onDone }: { only?: "status" | "setup"; startOpen?: boolean; onDone?: () => void }) {
+  const { data: grants, isError, refetch } = useMyManagerGrants();
+  if (!grants) {
+    if (!startOpen) return null;
+    return isError
+      ? <ErrorState variant="inline" title={t("gh.friendLoadFailed")} onRetry={() => void refetch()} />
+      : <Skeleton className="h-40 w-full rounded-2xl" />;
+  }
   const open = grants.filter((g) => g.status === "offered" || g.status === "active");
   const mineAsSeller = open.find((g) => g.role === "seller");
   const offers = open.filter((g) => g.role === "manager" && g.status === "offered");
   const managing = open.filter((g) => g.role === "manager" && g.status === "active");
   const status = only !== "setup";
+  const managedBy = mineAsSeller && (status || startOpen) ? mineAsSeller : null;
   const setup = only !== "status";
   // Nothing at all rather than an empty box (Selling's column is a flex gap, so an empty child still takes a gap).
-  if (!(setup && !mineAsSeller) && !(status && (mineAsSeller || offers.length || managing.length))) return null;
+  if (!(setup && !mineAsSeller) && !managedBy && !(status && (offers.length || managing.length))) return null;
   return (
     <div className="space-y-4" data-manager-panel={only ?? ""}>
       {status && offers.map((g) => <OfferCard key={g.id} g={g} />)}
       {status && managing.map((g) => <Managing key={g.id} g={g} />)}
-      {status && mineAsSeller && <ManagedBy g={mineAsSeller} />}
-      {setup && !mineAsSeller && <GrantSetup />}
+      {managedBy && <ManagedBy g={managedBy} />}
+      {setup && !mineAsSeller && <GrantSetup startOpen={startOpen} onDone={onDone} />}
     </div>
   );
 }

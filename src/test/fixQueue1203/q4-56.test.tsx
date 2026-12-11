@@ -418,7 +418,7 @@ describe("Q4-56: the Helpr-list-it sheet and the sell-for-me blanks read in Span
   const blanks = SELL_FOR_ME_BLANKS.map((b) => `${b.label}: ${b.placeholder}`).join("\n");
   const english = ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell", "Not now", "Continue"];
 
-  it("FTU-1233: 'How having a Helpr list it works' has no English row or button for a Spanish member", async () => {
+  it("FTU-1233: 'How hiring a local Helpr works' has no English row or button for a Spanish member", async () => {
     setLang("es");
     await ensureLangLoaded();
     render(<MemoryRouter><HelprListExplainSheet open onClose={() => {}} /></MemoryRouter>);

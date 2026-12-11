@@ -591,7 +591,7 @@ export const enDeclSell = {
   "dsc.more.move": "Moving sale",
   "dsc.more.moveLine": "List everything before your move date. Buyers see it as one sale.",
   "dsc.more.helprLine": "Hire a local Helpr to take the photos and list it. You set what you pay them.",
-  "dsc.more.friend": "Let a friend sell it",
+  "dsc.more.friend": "Ask a friend",
   "dsc.more.friendLine": "Someone you trust lists it for you and keeps the share you set.",
   "dsc.more.wantedLine": "Looking to buy instead? Tell sellers near you what you want.",
   // FTU-1277 (fix queue 12-03 Q3-43): what counts as a car or a truck, and why the truck photo (only the Helpr and admins read it: helpr_task_photo_access).
@@ -766,8 +766,8 @@ export const enDeclSell = {
   "dsv.bunchNotSaved": "We couldn't save your work on this device, so keep this page open until you've listed your items.",
   "dsv.alreadyPosted": "Already posted. It's under Selling.",
   // Fix queue 1203 Q4-56 (FTU-0849): the manager cards (ManagerPanel, ManagerActForSeller) and Meetup times.
-  "dsl.mgr.title": "Let a friend sell for you",
-  "dsl.mgr.askSomeone": "Ask someone",
+  "dsl.mgr.title": "Ask a friend",
+  "dsl.mgr.askSomeone": "Get help selling",
   "dsl.mgr.stepPick": "Pick who helps you",
   "dsl.mgr.stepChoose": "Choose what they handle and their share",
   "dsl.mgr.whatHandle": "What they handle",

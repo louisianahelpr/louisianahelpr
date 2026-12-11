@@ -5,7 +5,7 @@
  * FTU-1195 and FTU-1776 are q3-43-manage.test.tsx.
  *
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |   const line = back > 0 ? t("dpr.dec.refundAmt.buyer", { amount: formatPrice(back) }) : t(words); |   const line = t(words);
- * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {manager && ( |               {false && (
+ * @mutate src/components/declutter/SellItForMe.tsx | onClick={() => setFriend(true)} | onClick={() => setFriend(false)}
  * @mutate src/components/declutter/DeliverVehicleForm.tsx |           <p className="text-ds-13 text-muted-foreground" data-vehicle-photo-why="">{t("ddv.v.photoWhy")}</p> |
  * @mutate src/components/declutter/DeclutterPorchDay.tsx |   if (near) return capital(t(near === "today" ? "dho.today" : "dho.tomorrow")); |   if (near) return near === "today" ? "Today" : "Tomorrow";
  */
@@ -102,19 +102,20 @@ describe("FTU-1236 FTU-1260: the sell chooser's More ways rows", () => {
     wrap(<DeclutterSellChooser />);
     const row = (k: string) => document.querySelector(`[data-sell-choice="${k}"]`)!;
     expect(row("move").textContent).toContain("List everything before your move date. Buyers see it as one sale.");
-    expect(row("helpr").textContent).toContain("Hire a local Helpr to take the photos and list it. You set what you pay them.");
+    expect(row("helpr").textContent).toContain("A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.");
     expect(row("wanted").textContent).toContain("Looking to buy instead? Tell sellers near you what you want.");
     expect(document.querySelector('[data-sell-choice="friend"]')).toBeNull();
   });
 
-  it("FTU-1260: with friend selling on, a 'Let a friend sell it' row opens the friend setup in place", () => {
+  it("FTU-1260 FTU-0843: with friend selling on, 'Ask a friend' is a choice in the one Get help selling sheet and opens the friend setup", async () => {
     state.switches = { declutter_manager: true };
     wrap(<DeclutterSellChooser />);
-    const friend = screen.getByRole("button", { name: /^Let a friend sell it/ });
-    expect(friend.textContent).toContain("keeps the share you set");
+    expect(screen.queryByRole("button", { name: /^Let a friend sell it/ })).toBeNull();
     expect(document.querySelector("[data-test-manager]")).toBeNull();
+    fireEvent.click(document.querySelector('[data-sell-choice="helpr"]')!);
+    const friend = await screen.findByTestId("get-help-friend");
+    expect(friend.textContent).toContain("keep the share you set");
     fireEvent.click(friend);
-    expect(friend.getAttribute("aria-expanded")).toBe("true");
     expect(document.querySelector('[data-test-manager="setup"]')).not.toBeNull();
   });
 });

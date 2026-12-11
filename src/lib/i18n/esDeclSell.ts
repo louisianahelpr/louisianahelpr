@@ -951,6 +951,6 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dpr.photosErr": "No pudimos cargar las fotos.",
   // DEC-171 (Q4-78 review): the seller's card after the booked porch day.
   "dsl.nx.dayPassed": "Ya pasó su día de recogida.",
-  "dho.dayOverMove": "Ya pasó su día de recogida. Elija otro día con el comprador.",
-  "dho.dayOverTalk": "Ya pasó su día de recogida. Envíe un mensaje al comprador para ver qué sigue.",
+  "dho.dayOverMove": "Elija otro día con el comprador.",
+  "dho.dayOverTalk": "Envíe un mensaje al comprador para ver qué sigue.",
 };

@@ -151,7 +151,7 @@ describe("NIGHT-SELL-soldstates-3: the seller's open sale leads with the next ac
   // ("Picked up") is the card's ONE full-width 48px filled button; Message the buyer, They didn't show and Report a
   // problem are one row of 14px text buttons (each keeps its own rules for when it shows); the date is said once.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | variant="primary" size="md" className="w-full" disabled={pickedUp.isPending} | variant="primary" size="sm" disabled={pickedUp.isPending}
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} quiet={sellerNextFirst} /> : null; | who={who} /> : null;
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} quiet={sellerNextFirst} photoDayOver= | who={who} photoDayOver=
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | porchSeller)} quiet={sellerNextFirst} /> : null; | porchSeller)} /> : null;
   // @mutate src/components/declutter/DeclutterOrderBits.tsx |         {children}\n |
   it("polish #12: a door pickup past its time has one full-width Picked up and one row of text buttons", async () => {

@@ -982,8 +982,8 @@ export const enDeclSell = {
   "dpr.photosErr": "We couldn't load the photos.",
   // DEC-171 (Q4-78 review): the seller's card after the booked porch day.
   "dsl.nx.dayPassed": "Your pickup day has passed.",
-  "dho.dayOverMove": "Your pickup day has passed. Pick another day with the buyer.",
-  "dho.dayOverTalk": "Your pickup day has passed. Message the buyer to sort out what happens next.",
+  "dho.dayOverMove": "Pick another day with the buyer.",
+  "dho.dayOverTalk": "Message the buyer to sort out what happens next.",
 } as const;
 
 addEnglish(enDeclSell);

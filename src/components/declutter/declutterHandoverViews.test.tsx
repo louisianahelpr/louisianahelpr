@@ -509,7 +509,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     state.bookings = [{ ...slot(60 * 24), pickup_day: yesterday, buyer_reschedules: 0, seller_reschedules: 0 }];
     state.handover = { side: "seller" };
     show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
-    expect(await screen.findByText("Your pickup day has passed. Pick another day with the buyer.")).toBeInTheDocument();
+    expect(await screen.findByText("Pick another day with the buyer.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Take the porch photo" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Retake the porch photo" })).toBeNull();
     expect(screen.getByText("Your pickup day has passed.")).toBeInTheDocument();
@@ -521,7 +521,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     state.bookings = [{ ...slot(60 * 24), pickup_day: jobLocalDateISO(-1), buyer_reschedules: 0, seller_reschedules: 1 }];
     state.handover = { side: "seller" };
     show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
-    expect(await screen.findByText("Your pickup day has passed. Message the buyer to sort out what happens next.")).toBeInTheDocument();
+    expect(await screen.findByText("Message the buyer to sort out what happens next.")).toBeInTheDocument();
   });
   it("DEC-171: the day after, photo already in: no Retake and no day-over line in its place", async () => {
     state.porchDays = [jobLocalDateISO(2)];
@@ -561,7 +561,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     state.bookings = [{ ...slot(60 * 30), buyer_reschedules: 0, seller_reschedules: 0 }];
     state.handover = { side: "seller" };
     show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
-    expect(await screen.findByText("Your pickup day has passed. Message the buyer to sort out what happens next.")).toBeInTheDocument();
+    expect(await screen.findByText("Message the buyer to sort out what happens next.")).toBeInTheDocument();
     expect(screen.queryByText(/Pick another day/)).toBeNull();
   });
   it("DEC-171: on the booked day itself the photo button is still there", async () => {
@@ -1218,7 +1218,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
     expect(await screen.findByText("Next: put it out tomorrow and post the porch photo")).toBeInTheDocument();
     // A1-C3: the seller is never told "once the seller posts the porch photo".
-    // @mutate src/components/declutter/DeclutterPorchDay.tsx | {side === "seller" ? t("dpk.sellerDay") : | {false ? "" :
+    // @mutate src/components/declutter/DeclutterPorchDay.tsx | {side === "seller" ? (porchPhotoDayOver({ pickup_day: booked }) && !putOut ? null : t("dpk.sellerDay")) : | {false ? "" :
     expect((await screen.findByText(/Pickup day:/)).textContent).toMatch(/The buyer can come any time that day once you post the porch photo\./);
     expect(document.body.textContent).not.toMatch(/once the seller posts/);
     expect(screen.queryByRole("button", { name: "Out all day" })).toBeNull();

@@ -529,15 +529,15 @@ describe("owner 11-07: offer chips, the total incl. fee, one Send offer", () => 
     await waitFor(() => expect(offerBtn).toBeEnabled());
     fireEvent.click(offerBtn);
     const chips = await within(region).findByRole("radiogroup", { name: "Quick offer amounts" });
-    expect(within(chips).getAllByRole("radio").map((r) => r.getAttribute("aria-label") ?? r.textContent)).toEqual(["10% off, an offer of $38.50", "20% off, an offer of $34.30", "Custom"]);
-    fireEvent.click(within(chips).getByRole("radio", { name: "10% off, an offer of $38.50" }));
+    expect(within(chips).getAllByRole("radio").map((r) => r.getAttribute("aria-label") ?? r.textContent)).toEqual(["An offer of $38.50", "An offer of $34.30", "Custom"]);
+    fireEvent.click(within(chips).getByRole("radio", { name: "An offer of $38.50" }));
     const box = screen.getByLabelText("Your offer") as HTMLInputElement;
     // Audit 11-30 #6: the box takes the fee-included figure the chip shows ($36 item price + fee = $38.50).
     expect(box.value).toBe("38.50");
-    expect(within(chips).getByRole("radio", { name: "10% off, an offer of $38.50" })).toHaveAttribute("aria-checked", "true");
+    expect(within(chips).getByRole("radio", { name: "An offer of $38.50" })).toHaveAttribute("aria-checked", "true");
     // Owner 11-27 (polish audit #2): the chip shows ONE price, what the buyer pays with the fee in it; no second line.
-    expect(within(chips).getByRole("radio", { name: /^10% off/ }).textContent).toBe("10% off$38.50");
-    const amt = within(chips).getByRole("radio", { name: /^10% off/ }).querySelector("[data-offer-chip-amount]")!;
+    expect(within(chips).getByRole("radio", { name: "An offer of $38.50" }).textContent).toBe("Offer$38.50");
+    const amt = within(chips).getByRole("radio", { name: "An offer of $38.50" }).querySelector("[data-offer-chip-amount]")!;
     expect(amt.textContent).toBe("$38.50");
     expect(amt.className).toContain("text-ds-13 font-bold");
     // $36 + round($36 x 5%) + 70c = $38.50, from the same rule as checkout.

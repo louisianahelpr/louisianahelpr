@@ -500,5 +500,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.zipNotFound": "No encontramos ese código postal. Pruebe otro.",
   "decl.sortNow": "Ordenar: {sort}",
   "decl.zipLookupFailed": "No pudimos buscar ese código postal ahora mismo. Inténtelo de nuevo en un minuto.",
+  "decl.buy.offerOnHold": "Su oferta de {amount} está en pausa. Si no pagan a tiempo, se abre de nuevo.",
   "decl.tax.byPosting": "Al publicar, usted confirma que es suyo y de su propio hogar, que no vende como negocio y que lo guardará hasta entregarlo.",
 };

@@ -100,6 +100,8 @@ const PROVEN: Record<string, string> = {
   declutter_refund_request_sweep: "declutterRefundRequestClock.pglite.mjs",
   declutter_ship_sweep: "declutterShipSweepClock.pglite.mjs",
   declutter_deadline_sweep: "declutterDeadlineSweepClock.pglite.mjs",
+  // Q5-08 (DEC-103), 12-11: the 12-hour answer reminder; NEW_MIGRATION=skip, REMIND_WINDOW_24=1 and REMIND_EVERY_RUN=1 go red.
+  declutter_answer_reminders: "declutterAnswerRemindersClock.pglite.mjs",
   declutter_haul_away_sweep: "declutterHaulAwayClock.pglite.mjs",
   helpr_task_sweep: "helprTaskSweepClock.pglite.mjs",
   declutter_handover_sweep: "declutterHandoverSweepClock.pglite.mjs",

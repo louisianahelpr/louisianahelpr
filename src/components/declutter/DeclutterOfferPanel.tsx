@@ -100,7 +100,9 @@ function AddCardStep({ action, itemId, offerAmount, onReturned, onCancel, note }
 }
 
 /** Back from saving a card: how long to wait for Stripe's webhook to file it, and how often to look. */
-const CARD_WAIT_MS = 10_000;
+const CARD_WAIT_MS = 60_000;
+/** FTU-0779: an offer's card read that is still empty after this long says Stripe is still confirming (it keeps looking). */
+const CARD_SLOW_MS = 10_000;
 const CARD_POLL_MS = 1_500;
 
 /**
@@ -213,7 +215,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
   // Deep audit #3/#4: the buyer's own hold or open offer on this item changes what the panel says. The same reads
   // (and keys) as Buying, so they are usually already in.
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: item.status === "reserved" });
-  const offers = useQuery({ queryKey: ["declutter", "my-offers"], queryFn: fetchMyOffers, enabled: item.status === "live" });
+  const offers = useQuery({ queryKey: ["declutter", "my-offers"], queryFn: fetchMyOffers, enabled: item.status === "live" || item.status === "reserved" });
   // Audit 1030 DB-4: the plain total is said for a way the seller offers (the item page's ItemPickupWays reads the same key).
   const ways = useQuery({ queryKey: ["declutter", "item-handovers", item.id], queryFn: () => fetchItemHandovers(item.id) });
   const way = noDeliveryWay(ways.data);
@@ -346,8 +348,17 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
       // Owner 11-07: only an offer has a card step to open again.
       setNeedCard(resume === "offer" ? resume : null);
       showPanel();
-    }, CARD_WAIT_MS);
+    }, resume === "offer" ? CARD_WAIT_MS : CARD_SLOW_MS);
     return () => window.clearTimeout(t);
+  }, [resume]);
+  // FTU-0779: a slow webhook is not "no card". After CARD_SLOW_MS the member is told we are still confirming, and the
+  // read keeps going (the timer above gives up at CARD_WAIT_MS); the card step does not open on top of a card in flight.
+  const [slowCard, setSlowCard] = useState(false);
+  useEffect(() => {
+    setSlowCard(false);
+    if (resume !== "offer") return;
+    const slow = window.setTimeout(() => setSlowCard(true), CARD_SLOW_MS);
+    return () => window.clearTimeout(slow);
   }, [resume]);
 
   const showCardStep = !!needCard && !resume && (!card.isError || serverNoCard);
@@ -376,7 +387,14 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
     return <ReservedForYou line={myHold} free={false} />;
   }
   if (item.status === "reserved") {
-    return <DeclutterNotice title={t("decl.buy.someoneBuying")}>{t("decl.buy.someoneBuyingBody")}</DeclutterNotice>;
+    // DEC-069: the buyer's own offer that the hold paused is told it comes back (the server reopens it if the hold runs out).
+    const paused = offers.data?.find((o) => o.item_id === item.id && o.my_side === "buyer" && o.status === "voided" && o.close_reason === "hold") ?? null;
+    return (
+      <DeclutterNotice title={t("decl.buy.someoneBuying")}>
+        {t("decl.buy.someoneBuyingBody")}
+        {paused && <span className="mt-1 block" data-offer-on-hold="">{t("decl.buy.offerOnHold", { amount: oneItemTotalDollars(paused.amount_cents) })}</span>}
+      </DeclutterNotice>
+    );
   }
   if (underAge) {
     return <DeclutterNotice tone="warn" title={t("decl.buy.underAge")} />;
@@ -454,9 +472,9 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
                 // Owner 11-27 (polish audit #2, "One price, fee included"): the tile shows ONE price, what the buyer would
                 // pay with the fee in it (the item page's figure is the same kind), no second "incl. fee" line. The bill
                 // under the field still itemizes the offer and the total. Display only: the offer sent is still `chip`.
-                <ChoicePill key={pct} selected={cents === chip} data-offer-chip={pct} aria-label={t("offer.chipAria", { pct, total: oneItemTotalDollars(chip) })}
+                <ChoicePill key={pct} selected={cents === chip} data-offer-chip={pct} aria-label={t("offer.chipAmountAria", { total: oneItemTotalDollars(chip) })}
                   className="flex-col justify-center rounded-2xl px-2 py-1 leading-tight" onClick={() => setAmount(buyerTotalInputDollars(chip))}>
-                  <span>{t("offer.pctOff", { pct })}</span>
+                  <span>{t("offer.chipLabel")}</span>
                   <span className="block text-ds-13 font-bold tabular-nums" data-offer-chip-amount="">{oneItemTotalDollars(chip)}</span>
                 </ChoicePill>
               );
@@ -524,7 +542,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
         <ErrorState variant="inline" title={t("offer.cardCheckFailed")} body={declutterErrorMessage(card.error)} onRetry={() => void card.refetch()} />
       )}
       {checkingCard && (
-        <p role="status" className="text-sm text-muted-foreground">{t("offer.checkingCard")}</p>
+        <p role="status" className="text-sm text-muted-foreground">{slowCard ? t("offer.stillConfirming") : t("offer.checkingCard")}</p>
       )}
       <OfferSentWhatNext way={way} cents={sentCents} returnFocusTo={panel} outcome={sentOutcome}
         onClose={() => setSentCents(null)}

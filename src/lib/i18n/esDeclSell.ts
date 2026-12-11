@@ -983,4 +983,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.wh.zipNotFound": "No pudimos ubicar su código postal en este momento.",
   "dsl.wh.tryAgain": "Intentar de nuevo",
   "dsl.wh.addZip": "Agregar mi código postal",
+  "dsl.don.pickerError": "No pudimos cargar las organizaciones benéficas cerca de usted.",
+  "dsl.don.savedCharity": "Guardado: {name}. Publique el trabajo de donación para reservarlo.",
+  "dsl.don.savedHelpr": "Guardado. El Helpr elige a dónde va.",
 };

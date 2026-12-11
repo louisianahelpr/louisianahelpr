@@ -1014,6 +1014,9 @@ export const enDeclSell = {
   "dsl.wh.zipNotFound": "We couldn't place your ZIP code just now.",
   "dsl.wh.tryAgain": "Try again",
   "dsl.wh.addZip": "Add my ZIP code",
+  "dsl.don.pickerError": "We couldn't load charities near you.",
+  "dsl.don.savedCharity": "Saved: {name}. Post the donation job to book it.",
+  "dsl.don.savedHelpr": "Saved. The Helpr picks where it goes.",
 } as const;
 
 addEnglish(enDeclSell);

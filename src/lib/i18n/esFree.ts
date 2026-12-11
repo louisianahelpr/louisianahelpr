@@ -61,7 +61,7 @@ export const esFree: Record<keyof typeof enFree, string> = {
   "free.howGet": "Cómo lo recibirá",
   "free.homeOnly": "Quien lo regala pidió verse en su casa para este artículo, así que la recogida en el porche no está disponible.",
   "free.confirming": "Confirmando…",
-  "free.confirmPick": "Confirmar y elegir una hora",
+  "free.confirmPick": "Confirmar recogida",
   "free.howTitle": "Cómo funcionan los artículos gratis",
   "free.giveTitle": "¿Dárselo a {name}?",
   "free.giveConfirm": "Dárselo a {name}",
@@ -96,4 +96,5 @@ export const esFree: Record<keyof typeof enFree, string> = {
   "free.pickedChooseBySomeone": "Tiene hasta {time} para elegir una hora de recogida.",
   "free.pickedWaitThere": "Si algo cambia, puede cancelarlo desde Vendiendo.",
   "free.pickedWaitOpen": "Verlo en Vendiendo",
+  "free.tomorrow": "Mañana {time}",
 };

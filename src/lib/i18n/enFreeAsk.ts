@@ -23,7 +23,7 @@ export const enFreeAsk = {
   "fask.noTimes": "{name} has no pickup times in the next week. Save it and check back, or ask {name} a question.",
   "fask.dayAria": "Pickup day",
   "fask.timeAria": "Pickup time on {day}",
-  "fask.noteLead": "Free, nothing is charged. {name} picks who gets it. If it's you, ",
+  "fask.noteLead": "{name} picks who gets it. If it's you, ",
   "fask.theTimeYouPick": "the time you pick",
   "fask.noteTail": " is already set, and you'll get the address.",
   "fask.changeTo": "Change to {time}",

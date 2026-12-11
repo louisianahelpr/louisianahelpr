@@ -211,7 +211,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     expect(screen.queryByText("The giver picked someone for this item.")).toBeNull();
   });
 
-  it("asking for a free item stays on the page (the giver picks), and the cart says Confirm and pick a time", async () => {
+  it("asking for a free item stays on the page (the giver picks), and the cart says Confirm pickup", async () => {
     show(<FreeClaimPanel item={{ ...ITEM, current_price_cents: 0, price_cents: 0 }} />);
     const ask = await screen.findByRole("button", { name: "Ask for it" });
     await waitFor(() => expect(ask).not.toBeDisabled());
@@ -223,7 +223,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     const firstTime = within(times).getAllByRole("button")[0];
     fireEvent.click(firstTime);
     const note = document.querySelector("[data-sheet-note]")!;
-    expect(note.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
+    expect(note.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
     expect(state.claimed).toBe(0);
     const send = screen.getByRole("button", { name: /^Ask for it · / });
     expect(send.textContent).toContain(note.querySelector("strong")!.textContent!);
@@ -235,7 +235,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     expect(where).not.toBe("/declutter?tab=buying");
     show(<FreeCheckoutForSeller sellerId="s1" porchOk onDone={() => undefined} />);
     // Porch comes first; it is picked by a time in the place's hours (LEAD-PLACE-TIMES; was a day, BUY-18).
-    expect(screen.getByRole("button", { name: "Confirm and pick a time" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirm pickup" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Ask for it" })).toHaveLength(1);
   });
 
@@ -256,7 +256,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(within(times).getAllByRole("button")[0]);
-    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
+    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
     fireEvent.click(screen.getByRole("button", { name: /^Ask for it · / }));
     await waitFor(() => expect(state.claimed).toBe(1));
   });
@@ -269,7 +269,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(within(times).getAllByRole("button")[0]);
-    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Free, nothing is charged\. Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
+    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If Lexi hasn't picked by then, your ask ends\.$/);
   });
 
   // B106 (item page shots 11-01): the note under Ask for it had a tall gap between its two lines (noteH 60 for two

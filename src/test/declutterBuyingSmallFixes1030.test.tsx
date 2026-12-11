@@ -63,7 +63,7 @@ describe("the buying audit's small findings", () => {
     expect(en["dof.bl.rowFree"]).toBe("Get them together: one pickup.");
     // F260q: the words are enFree.ts's (free.confirmPick); one label for every way.
     expect(code(`${D}DeclutterFreeClaim.tsx`)).toContain('{confirm.isPending ? t("free.confirming") : t("free.confirmPick")}');
-    expect(en["free.confirmPick"]).toBe("Confirm and pick a time");
+    expect(en["free.confirmPick"]).toBe("Confirm pickup");
     expect(code(`${D}DeclutterFreeClaim.tsx`)).not.toContain("pick a day");
   });
 

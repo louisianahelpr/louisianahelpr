@@ -5,7 +5,7 @@
  */
 import { getLang } from "@/lib/i18n/language";
 
-export function pickupTimeLabel(iso: string, today: (time: string) => string): string {
+export function pickupTimeLabel(iso: string, today: (time: string) => string, tomorrow?: (time: string) => string): string {
   const zone = "America/Chicago";
   // F260q: day and clock words in the viewer's language.
   const locale = getLang() === "es" ? "es-US" : "en-US";
@@ -13,5 +13,7 @@ export function pickupTimeLabel(iso: string, today: (time: string) => string): s
   const day = (x: Date) => new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" }).format(x);
   const time = new Intl.DateTimeFormat(locale, { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(d).replace(":00", "");
   if (day(d) === day(new Date())) return today(time);
+  // FTU-0727: a caller that passes its "tomorrow" words reads the day after today the way the ask sheet does.
+  if (tomorrow && day(d) === day(new Date(Date.now() + 86_400_000))) return tomorrow(time);
   return `${new Intl.DateTimeFormat(locale, { timeZone: zone, weekday: "short", month: "numeric", day: "numeric" }).format(d)}, ${time}`;
 }

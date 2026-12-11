@@ -23,9 +23,9 @@ import { join } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 
 const linkSetupJob = vi.fn<(orderId: string, jobId: string) => Promise<boolean>>();
-const toastError = vi.fn();
+const toastWarn = vi.fn();
 vi.mock("@/lib/declutter/setupHelpr", () => ({ linkSetupJob: (o: string, j: string) => linkSetupJob(o, j) }));
-vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a) }) }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { warning: (...a: unknown[]) => toastWarn(...a) }) }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/chunkReload", () => ({ backgroundImport: <T,>(load: () => Promise<T>) => load() }));
 
@@ -44,7 +44,7 @@ const refused = () => Object.assign(new Error("declutter_switch_off"), { userMes
 
 beforeEach(() => {
   linkSetupJob.mockReset();
-  toastError.mockReset();
+  toastWarn.mockReset();
   localStorage.clear();
 });
 
@@ -113,10 +113,10 @@ describe("PaymentSuccess links again and tells the buyer only when it still fail
     rememberPendingSetupLink({ orderId: ORDER, jobId: JOB });
     linkSetupJob.mockRejectedValue(refused());
     renderHook(() => useTellPendingSetupLink(JOB));
-    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(toastWarn).toHaveBeenCalledTimes(1));
     expect(linkSetupJob).toHaveBeenCalledWith(ORDER, JOB);
-    expect(toastError.mock.calls[0][0]).toBe("Your job posted, but it isn't showing on your Declutter purchase");
-    expect(toastError.mock.calls[0][1]).toMatchObject({ description: "Declutter is paused right now." });
+    expect(toastWarn.mock.calls[0][0]).toBe("Your Helpr job is posted"); // DEC-539: the job posted and paid; only the link is missing
+    expect(toastWarn.mock.calls[0][1]).toMatchObject({ description: "Declutter is paused right now." });
   });
 
   it("linked now: nothing to tell", async () => {
@@ -125,14 +125,14 @@ describe("PaymentSuccess links again and tells the buyer only when it still fail
     renderHook(() => useTellPendingSetupLink(JOB));
     await waitFor(() => expect(linkSetupJob).toHaveBeenCalledTimes(1));
     await new Promise((r) => setTimeout(r, 0));
-    expect(toastError).not.toHaveBeenCalled();
+    expect(toastWarn).not.toHaveBeenCalled();
   });
 
   it("nothing pending: no call", async () => {
     renderHook(() => useTellPendingSetupLink(JOB));
     await new Promise((r) => setTimeout(r, 0));
     expect(linkSetupJob).not.toHaveBeenCalled();
-    expect(toastError).not.toHaveBeenCalled();
+    expect(toastWarn).not.toHaveBeenCalled();
   });
 
   it("PaymentSuccess runs it for the job it resolved", () => {

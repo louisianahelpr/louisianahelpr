@@ -85,7 +85,7 @@ import { BookingPanel } from "./DeclutterBookingPanel";
 import { DeclutterProblemDecided, DeclutterProblemSides, DeclutterRefundPanel, OrderDeliveryPanel, ReturnLabelPanel, SellerDeliveryOrderPanel, ShipOrderPanel } from "./handoverLazyPanels";
 import type { CardAsk } from "./SellerDeliveryOrder";
 // Seller delivery (20261027153244) loads with its own orders only (Q178).
-import { NoShowAnswer, NoShowButton } from "./DeclutterNoShowAnswer";
+import { NoShowAnswer, NoShowButton, noShowKind } from "./DeclutterNoShowAnswer";
 import { NoHelprChoice } from "./DeclutterNoHelpr";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { useOrderControlScroll } from "./orderControlScroll";
@@ -245,7 +245,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   useScrollToLinkedOrder(cardRef, linked, () => setOpen(true));
   return (
     <article ref={cardRef} tabIndex={linked ? -1 : undefined} data-linked-order={linked ? "" : undefined} className="scroll-mt-3 rounded-[20px] border border-border bg-card p-4 space-y-3">
-      <OrderCardHead order={order} userId={userId} paidCents={view?.paidCents} />
+      <OrderCardHead order={order} userId={userId} paidCents={view?.paidCents} sellerOut={!!handoverRow.data?.seller_out} />
       {/* Boards 71/72: one tracker, where it stands and the money note, from the real handover row
           (delivery has its own, in OrderDeliveryPanel). */}
       {view && <BuyerOrderHead view={reviewNext ? { ...view, action: REVIEW_ACTION } : view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}
@@ -259,7 +259,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
         }} />}
       {problem && view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} otherSideAdded={otherSideAdded} />}
       {/* DEC-251: when we decided a refund request, the open refund panel already says so; the decision is said once. */}
-      {done && !problem && !(body && refundRequests && items > 0 && refund.data?.request?.admin_decided) && <Suspense fallback={null}><DeclutterProblemDecided orderId={order.orderId} side={order.side} /></Suspense>}
+      {done && !problem && !(body && refundRequests && items > 0 && refund.data?.request?.admin_decided) && <Suspense fallback={null}><DeclutterProblemDecided orderId={order.orderId} side={order.side} errorShownBelow={body} /></Suspense>}
       {/* Outside the folded body: the buyer's notice says "Print it from your order". */}
       {order.side === "buyer" && order.handover === "ship" && (order.status === "handed_over" || order.status === "refunded") && <Suspense fallback={null}><ReturnLabelPanel orderId={order.orderId} /></Suspense>}
       {done && order.side === "buyer" && order.handover === "delivery" && order.deliveryTaskId && <Suspense fallback={null}><OrderDeliveryPanel taskId={order.deliveryTaskId} side="buyer" orderId={order.orderId} tipOnly /></Suspense>}
@@ -371,7 +371,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             const noShow = booking?.slot_start && !problem
               ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} who={who} quiet={sellerNextFirst} /> : null;
             // D2-9 (owner 2026-10-29): no "Report a problem" button until the booked pickup is over (pickupTimeOver). D2-2: none while a problem is open.
-            const report = !problem ? <ProblemForm orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
+            const report = !problem ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
               onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> : null;
             const answer = booking?.slot_start && !problem ? <NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} free={order.lines.every((l) => l.price_cents === 0)} /> : null;
             return sellerNextFirst

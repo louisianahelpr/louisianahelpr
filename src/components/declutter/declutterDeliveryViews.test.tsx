@@ -271,7 +271,7 @@ describe("OrderDeliveryPanel: a tip for the delivery Helpr (Q2453)", () => {
   });
 
   // Audit 2026-10-28 A3-1: the handed-over order card shows only the tip (the card already says "Handed over.").
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   if (tipOnly) return side === "buyer" && v.status === "confirmed" ? |   if (false) return side === "buyer" && v.status === "confirmed" ?
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     if (side !== "buyer" \|\| v.status !== "confirmed") return null; |     if (false) return null;
   it("tipOnly (the handed-over card): just the tip once confirmed, nothing before or for the seller (A3-1)", async () => {
     state.view = done;
     const a = show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" tipOnly />);

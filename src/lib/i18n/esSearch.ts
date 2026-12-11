@@ -52,4 +52,7 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.ss.appJobs": "Un aviso en la app cuando aparezca un trabajo nuevo que coincida. Apáguelos en Ajustes › Notificaciones › Alertas de trabajos nuevos.",
   "srch.ss.paused": "En pausa",
   "srch.ss.pausedLine": "Vuelva a activar las alertas en Búsquedas guardadas.",
+  // Fix queue 1203 Q4-93 (DEC-018).
+  "srch.saveShort": "Guardar",
+  "srch.savedShort": "Guardada",
 } as const;

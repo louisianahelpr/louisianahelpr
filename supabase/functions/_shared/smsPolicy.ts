@@ -78,14 +78,15 @@ export function isSmsKind(v: unknown): v is SmsKind {
  * SHO-474: the fixed screens a claim's `link` may name (sms_claim_due, 20261206172242). Anything else in it is ignored,
  * so a notice's own link text can never reach a text.
  */
-const SMS_FIXED_LINKS = new Set(["/shops/dashboard"]);
+const SMS_FIXED_LINKS = new Set(["/shops/dashboard", "/declutter?tab=buying", "/declutter?tab=selling"]);
 
 /** The in-app path a text links to. Only a well-formed uuid or a fixed screen in SMS_FIXED_LINKS is ever embedded. */
 export function smsLinkPath(kind: SmsKind, jobId: unknown, link?: unknown): string {
   if (kind === "message") return "/messages";
   if (kind === "money_problem") return "/profile?tab=earnings";
   if (typeof jobId === "string" && UUID_RE.test(jobId)) return `/jobs?job=${jobId.toLowerCase()}`;
-  // SHO-474: a shop's "answer the new order" reminder opens the shop's order list.
+  // SHO-474: a shop's "answer the new order" reminder opens the shop's order list. DEC-457: a Declutter reminder opens
+  // the member's own Buying or Selling tab, not Browse.
   if (kind === "needs_you" && typeof link === "string" && SMS_FIXED_LINKS.has(link)) return link;
   // A needs-you reminder with no job is a Declutter step (offer, refund, checkout, pickup).
   if (kind === "needs_you") return "/declutter";

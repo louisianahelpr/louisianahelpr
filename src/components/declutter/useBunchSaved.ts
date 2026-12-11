@@ -12,6 +12,7 @@ import { addSorted, keepCleanablePhotos, keptItemIds, notSortedPile, pilePageClo
 import { fetchItemStatuses } from "@/lib/declutter/api";
 import { bunchStore, type SavedBunch } from "@/lib/declutter/bunchSaved";
 import { useDeviceSaved } from "./useDeviceSaved";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export interface BunchSnapshot {
   areaLabel: string;
@@ -90,7 +91,7 @@ export function useBunchSaved(
       onRestore({ areaLabel: found.saved.areaLabel, pickupAddress: found.saved.pickupAddress, coords: found.saved.coords, moveDate: found.saved.moveDate ?? "", photos: usable, items: back, unusable });
     },
     warn: (items.length > 0 || photos.length > 0) && !finished,
-    notSaved: BUNCH_NOT_SAVED,
+    notSaved: wordInLang("dsv.bunchNotSaved", BUNCH_NOT_SAVED),
   });
 
   clearOnDiskRef.current = clearOnDisk;

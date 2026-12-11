@@ -5,7 +5,7 @@
 // @mutate src/lib/jobIntent.ts |   if (reason === SAVE_ITEM_REASON) return t("signup.saveItemSubtitle"); |
 // @mutate src/components/declutter/DeclutterItemCard.tsx |             alt={photoLoaded ? item.title : ""} |             alt=""
 // @mutate src/lib/i18n/enDeclutter.ts | "decl.mv.pickups": "To hand over", | "decl.mv.pickups": "Hand over",
-// @mutate src/components/declutter/ManagerPanel.tsx |       <h2 id="manager-setup-title" className="text-base font-semibold">Let a friend sell for you</h2> |       <h2 id="manager-setup-title" className="text-base font-semibold">Get help selling</h2>
+// @mutate src/components/declutter/ManagerPanel.tsx |       <h2 id="manager-setup-title" className="text-base font-semibold">{t("dsl.mgr.title")}</h2> |       <h2 id="manager-setup-title" className="text-base font-semibold">Get help selling</h2>
 // @mutate src/App.tsx | <Route path="/declutter/wanted/new" element={<Navigate to="/declutter?tab=wanted&post=1" replace />} /> |
 // @mutate src/components/declutter/DeclutterListingDefaults.tsx | t("lp.ld.dropsOn", { pct: draft.dropPct }) | `It drops ${draft.dropPct}% each evening, to a whole dollar, never below your lowest price.`
 // @mutate src/components/declutter/DeclutterListingDefaults.tsx | <ChipGroup label={t("lp.ld.lowest")} | <ChipGroup label="Lowest you'll take"
@@ -102,7 +102,9 @@ describe("F128: Selling's unclear phrases are plain words", () => {
     const mgr = blankComments(readFileSync(join(SRC, "components/declutter/ManagerPanel.tsx"), "utf8"));
     expect(mine).toContain('{ key: "sold", label: t("decl.mv.pickups"), count: handOver ?? todo?.salesOpen ?? 0, hot: true },'); // 11-20 #6: the shared hand-over count (useSalesToHandOver)
     expect(readFileSync(join(SRC, "lib/i18n/enDeclutter.ts"), "utf8")).toContain('"decl.mv.pickups": "To hand over",');
-    expect((mgr.match(/>Let a friend sell for you</g) ?? []).length).toBe(2);
+    // FTU-0849 (Q4-56): both headings read the dictionary now; the English is the key's word.
+    expect((mgr.match(/>\{t\("dsl\.mgr\.title"\)\}</g) ?? []).length).toBe(2);
+    expect(readFileSync(join(SRC, "lib/i18n/enDeclSell.ts"), "utf8")).toContain('"dsl.mgr.title": "Let a friend sell for you",');
     expect(mgr).not.toMatch(/Get help selling|Have someone sell for you|, for a share\./);
     // FTU-1179 (fix queue 12-03): the line is an i18n key now, in both languages.
     expect(mgr).toContain('{t("dsl.mgr.promoLine")}');

@@ -15,6 +15,8 @@ import { readFileSync } from "node:fs";
 import { buildHandoverWorld, MIG_DIR } from "../../../scripts/declutter/handoverPhotoWorld.mjs";
 
 const NEW_FILE = "20261209231500_dec250_declutter_refund_ask_admin.sql";
+// Q4-63 review: the "[Refund request: ...]" tag stays whole (no ']' from the buyer's note, never cut by left(..., 1000)).
+const TAG_FILE = "20261210231500_q4_63_dec250_refund_note_tag_stays_whole.sql";
 const TO_ADMIN_FILE = "20261103173728_q2390_haul_price_withdraw_guarantee_raise_refund_admin_delivery_cart_shops_rent_not_found_is_404.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
@@ -47,6 +49,13 @@ if (!skip) {
     ok(!r?.error, `the migration applies (run ${i + 1} of 3)${r?.error ? `: ${r.error}` : ""}`);
   }
 }
+if (process.env.TAG_MIGRATION !== "skip") {
+  const sql = readFileSync(`${MIG_DIR}${TAG_FILE}`, "utf8");
+  for (let i = 0; i < 3; i++) {
+    const r = await run(sql);
+    ok(!r?.error, `the Q4-63 tag migration applies (run ${i + 1} of 3)${r?.error ? `: ${r.error}` : ""}`);
+  }
+} else console.log("TAG_MIGRATION=skip: running WITHOUT the Q4-63 tag migration (expect FAILs in 5)");
 
 const I = (n) => `25025025-0000-0000-0000-${String(n).padStart(12, "0")}`;
 async function handedOver(n, buyer, price) {
@@ -109,6 +118,24 @@ const errOf = (x) => (Array.isArray(x) ? "" : String(x?.error ?? ""));
   ok(!moved?.error, `fixture: the clocks moved back${moved?.error ? `: ${moved.error}` : ""}`);
   ok(/sale_final/.test(errOf(await ask(BUYER3, r0.id, null))), "after the 24 hours the sale is final and it is refused");
   ok((await req(o.order_id)).status === "declined", "  the request stays declined");
+}
+
+// 5. Q4-63 review: the tag the app splits off stays whole. A ']' in the buyer's note can't end it early, and the
+//    request's own long words (up to 1,000 characters) give way to it instead of cutting its closing bracket.
+{
+  const TAG = /\[Refund request: ([^\]]*)\]\s*$/;
+  const o = await handedOver(5, BUYER, 1100);
+  await me(BUYER, `SELECT public.declutter_ask_refund('${o.order_id}', 'not_received', '${"w".repeat(1000)}')`);
+  const r0 = await req(o.order_id);
+  ok(r0.note?.length === 1000, "fixture: the request's own words are 1,000 characters");
+  await me(SELLER, `SELECT public.declutter_answer_refund('${r0.id}', 'decline', NULL)`);
+  const out = await ask(BUYER, r0.id, "It was [not] there. I checked twice.");
+  ok(one(out)?.result === "to_admin", `sent to us${Array.isArray(out) ? "" : `: ${out?.error}`}`);
+  const p = (await svc(`SELECT note FROM public.declutter_problems WHERE order_id = '${o.order_id}'`))?.[0] ?? {};
+  const m = TAG.exec(p.note ?? "");
+  ok(!!m && m[1] === "the seller said no and the buyer asked Louisiana Helpr to decide. The buyer adds: It was [not) there. I checked twice.",
+    `  the tag is whole and the note's ']' is ')' (${JSON.stringify((p.note ?? "").slice(-130))})`);
+  ok((p.note ?? "").length <= 1000 && (p.note ?? "").startsWith("www"), "  the problem note fits 1,000 and keeps the start of the buyer's words");
 }
 
 // 4. Grants.

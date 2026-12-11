@@ -7,7 +7,7 @@
  *
  * @mutate src/components/AppPage.tsx |   const body = narrow ? <div className="mx-auto w-full max-w-xl" data-app-page-narrow="">{tabBody}</div> : tabBody; |   const body = narrow ? <div className="w-full max-w-xl" data-app-page-narrow="">{tabBody}</div> : tabBody;
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | backTo="/declutter?tab=selling" narrow> | backTo="/declutter?tab=selling">
- * @mutate src/components/declutter/SellerSetup.tsx | <AppPage title="Sell" backTo="/declutter?tab=selling" narrow> | <AppPage title="Sell" backTo="/declutter?tab=selling">
+ * @mutate src/components/declutter/SellerSetup.tsx | <AppPage title={tr("dsu.sell")} backTo="/declutter?tab=selling" narrow> | <AppPage title={tr("dsu.sell")} backTo="/declutter?tab=selling">
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

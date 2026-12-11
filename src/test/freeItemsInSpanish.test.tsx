@@ -4,7 +4,7 @@
  * sheet and the pickup day words. A Spanish member reads Spanish; an English member reads the old words, word for word.
  * The source of DeclutterFreeClaim.tsx and FreeAskSheet.tsx is checked by spanishScreensUseDictionary (CONVERTED).
  *
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx |   return tr("free.rulesLine", { lead: |   return "When you ask, you pick a pickup time."; tr("free.rulesLine", { lead:
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx | tr("free.step3", { ifSet: tr("free.ifSet", { how }) }) | "If it's you, that time is already set."
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |     : offered.length === 2 ? tr("free.howBoth") |     : offered.length === 2 ? " to pick it up at their home or from their porch"
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {t((trade ? TRADE_HANDOVER : FREE_HANDOVER)[h].title)} | {(trade ? TRADE_HANDOVER : FREE_HANDOVER)[h].title}
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {t("free.pick")} | Pick
@@ -41,6 +41,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchItemHandovers: vi.fn(async () => null),
   fetchSellerCard: vi.fn(async () => ({ name: "Gina Giver" })),
   fetchMyFreeRequests: vi.fn(async () => []),
+  fetchMyFreePause: vi.fn(async () => null),
   fetchMyCart: vi.fn(async () => []),
 }));
 
@@ -109,12 +110,17 @@ describe("free items follow the member's language (F260q)", () => {
     const { fireEvent } = await import("@testing-library/react");
     show(<FreeClaimPanel item={ITEM} />);
     fireEvent.click(await screen.findByRole("button", { name: "How it works" }));
-    expect(await screen.findByText(/^Free, nothing is charged\. When you ask, you pick a pickup time from the giver's times\..* to pick it up at their home or from their porch\. If they haven't picked by your time, your ask ends\. You can ask for up to 3 free items at a time\. If you're picked and miss the pickup, free asks pause for 30 days\.$/)).toBeTruthy();
+    // Q4-81 DEC-392 (fix queue 12-03): How it works is a numbered list of the rules, not one sentence.
+    expect(await screen.findByText(/^If it's you, that time is already set and you'll get the address to pick it up at their home or from their porch\. If they haven't picked by your time, your ask ends\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Pick it up at your time\. If you miss it, free asks pause for 30 days\.$/)).toBeTruthy();
+    expect(screen.getByText(/^You can have up to 3 free items asked for or waiting\./)).toBeTruthy();
     cleanup();
     await spanish();
     show(<FreeClaimPanel item={ITEM} />);
     fireEvent.click(await screen.findByRole("button", { name: "Cómo funciona" }));
-    expect(await screen.findByText(/^Gratis, no se cobra nada\. Al pedirlo.* para recogerlo en su casa o en su porche\. Si no ha elegido antes de su hora, su pedido termina\. Puede pedir hasta 3 artículos gratis a la vez\. Si le eligen y falta a la recogida, no podrá pedir artículos gratis por 30 días\.$/)).toBeTruthy();
+    expect(await screen.findByText(/^Si es usted, .* para recogerlo en su casa o en su porche\. Si no ha elegido antes de su hora, su pedido termina\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Recójalo a su hora\. Si falta, no podrá pedir artículos gratis por 30 días\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Puede tener hasta 3 artículos gratis pedidos o en espera\./)).toBeTruthy();
   });
 
   it("pickup day words: English word for word, Spanish day names", async () => {

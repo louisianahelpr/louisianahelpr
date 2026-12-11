@@ -62,6 +62,18 @@ export function localInputToIso(v: string): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
+/**
+ * DEC-240 (deep audit 12-03): after a problem report or "Ask Louisiana Helpr to decide", the order's own problem read
+ * (both sides, "Take back my report"), its refund request and Home's refund to-dos change too. The global staleTime is
+ * 60 s, so without this the card kept the old refund words and no sides box until it remounted.
+ */
+export function invalidateProblemReads(qc: QueryClient, orderId: string) {
+  void qc.invalidateQueries({ queryKey: ["declutter", "problem", orderId] });
+  void qc.invalidateQueries({ queryKey: ["declutter", "problems"] });
+  void qc.invalidateQueries({ queryKey: ["declutter", "refund-request", orderId] });
+  void qc.invalidateQueries({ queryKey: ["declutter", "my-refund-todos"] });
+}
+
 export function invalidate(qc: QueryClient, orderId: string) {
   void qc.invalidateQueries({ queryKey: ["declutter", "my-cart"] });
   void qc.invalidateQueries({ queryKey: ["declutter", "bookings"] });

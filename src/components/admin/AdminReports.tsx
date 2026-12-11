@@ -5,19 +5,16 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrapMutation, mutationErrorMessage } from "@/lib/mutationResult";
-import { createNotification } from "@/lib/notifications";
+import { AdminMessageUserDialog } from "@/components/admin/AdminMessageUserDialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
-  DialogBody,
   DialogContent,
   DialogDescription,
   DialogDestructiveAction,
   DialogFooter,
   DialogHero,
-  DialogPrimaryAction,
   DialogSecondaryAction,
 } from "@/components/ui/dialog";
 import { formatShortDate } from "@/lib/format";
@@ -66,9 +63,9 @@ const AdminReports = () => {
   // admin would expect under the old default.
   const [filter, setFilter] = useState<ReportFilter>("pending");
   const [updating, setUpdating] = useState<string | null>(null);
-  const [messageTarget, setMessageTarget] = useState<{ userId: string; name: string } | null>(null);
-  const [messageText, setMessageText] = useState("");
-  const [sendingMessage, setSendingMessage] = useState(false);
+  // DEC-583 / FTU-1644: the same two-way "Louisiana Helpr Team" thread as Users > Message,
+  // so the member can reply and the admin sees "Sent to <name>" or the real error.
+  const [messageTarget, setMessageTarget] = useState<{ user_id: string; full_name: string | null; opener: string } | null>(null);
   const [deleteReviewTarget, setDeleteReviewTarget] = useState<Report | null>(null);
   const [deletingReview, setDeletingReview] = useState(false);
 
@@ -210,25 +207,6 @@ const AdminReports = () => {
     }
     loadReports();
     setUpdating(null);
-  };
-
-  const handleSendMessage = async () => {
-    if (!messageTarget || !messageText.trim()) return;
-    setSendingMessage(true);
-    try {
-      await createNotification({
-        user_id: messageTarget.userId,
-        title: "Message from our team",
-        message: messageText.trim(),
-        type: "info",
-        link: "/profile",
-      });
-      setMessageTarget(null);
-      setMessageText("");
-    } catch {
-      toast.error("Couldn't send that message — try again.");
-    }
-    setSendingMessage(false);
   };
 
   // "New" is the label for the `pending` status because that is what the
@@ -394,7 +372,7 @@ const AdminReports = () => {
                         <Search className="w-3.5 h-3.5 mr-1" /> Investigating
                       </Button>
                     )}
-                    {/* Disabled for a deleted actor: createNotification would
+                    {/* Disabled for a deleted actor: a message would
                         write a row against a user_id with nothing behind it,
                         so the admin would get a success toast for a message
                         nobody can ever receive. */}
@@ -403,7 +381,14 @@ const AdminReports = () => {
                       variant="outline"
                       disabled={report.reported_exists === false}
                       title={report.reported_exists === false ? "This account no longer exists" : undefined}
-                      onClick={() => { setMessageTarget({ userId: report.subject_user_id ?? report.reported_id, name: report.reported_name || "User" }); setMessageText(""); }}
+                      onClick={() =>
+                        setMessageTarget({
+                          user_id: report.subject_user_id ?? report.reported_id,
+                          full_name: report.reported_name ?? null,
+                          // FTU-1644: say what it's about before the admin types.
+                          opener: report.reported_type === "user" ? "About a report on your account:" : "About a report on one of your posts:",
+                        })
+                      }
                     >
                       <Send className="w-3.5 h-3.5 mr-1" /> Message {report.reported_exists === false ? "Reported" : (report.reported_name?.split(" ")[0] || "Reported")}
                     </Button>
@@ -423,8 +408,7 @@ const AdminReports = () => {
                         // covers it — this keeps the two in step instead of
                         // leaning on that to hold forever.
                         if (!report.reporter_id) return;
-                        setMessageTarget({ userId: report.reporter_id, name: report.reporter_name || "User" });
-                        setMessageText("");
+                        setMessageTarget({ user_id: report.reporter_id, full_name: report.reporter_name ?? null, opener: "About your report:" });
                       }}
                     >
                       <Send className="w-3.5 h-3.5 mr-1" /> Message {report.reporter_exists === false ? "Reporter" : (report.reporter_name?.split(" ")[0] || "Reporter")}
@@ -466,31 +450,7 @@ const AdminReports = () => {
         </div>
       )}
 
-      {/* Message Dialog */}
-      <Dialog open={!!messageTarget} onOpenChange={(open) => { if (!open) setMessageTarget(null); }}>
-        <DialogContent role="alertdialog">
-          <DialogHero
-            title={`Message ${messageTarget?.name}`}
-          />
-          <div className="space-y-3">
-            <DialogBody>
-              <p>This will send an in-app notification to {messageTarget?.name}.</p>
-            </DialogBody>
-            <Textarea
-              aria-label="Message to user"
-              value={messageText}
-              onChange={(e) => setMessageText(e.target.value)}
-              rows={4}
-            />
-          </div>
-          <DialogFooter>
-            <DialogSecondaryAction onClick={() => setMessageTarget(null)}>Cancel</DialogSecondaryAction>
-            <DialogPrimaryAction onClick={handleSendMessage} disabled={sendingMessage || !messageText.trim()}>
-              {sendingMessage ? "Sending…" : "Send Message"}
-            </DialogPrimaryAction>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <AdminMessageUserDialog profile={messageTarget} initialText={messageTarget?.opener} onClose={() => setMessageTarget(null)} />
 
       <Dialog open={!!deleteReviewTarget} onOpenChange={(open) => { if (!open) setDeleteReviewTarget(null); }}>
         <DialogContent role="alertdialog">

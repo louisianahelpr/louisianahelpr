@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |     if (itemStatus !== "paused" \|\| !optedIn) return null; |     if (true) return null;
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |       {pausedCount > 0 && ( |       {false && (
  * @mutate src/lib/declutter/haulAwayErrors.ts |  If it's paused, relist it first.", | ",
- * @mutate supabase/migrations/20261103224955_q2390_move_drafts_haul_away_free_pick_ai_check_checkout_not_found_is_404.sql |     ELSIF v_item.status <> 'ended' THEN |     ELSIF v_item.status NOT IN ('ended', 'paused') THEN
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |     ELSIF v_item.status <> 'ended' THEN |     ELSIF v_item.status NOT IN ('ended', 'paused') THEN
  * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql | i.status IN ('live', 'ended') | i.status IN ('live', 'ended', 'paused')
  */
 import { describe, expect, it } from "vitest";
@@ -92,7 +92,7 @@ describe("Q2261: a paused listing is relisted before a haul-away (server half)",
 describe("Q2261: the seller is told to relist first (screen half)", () => {
   it("a paused listing (it has no haul-away row) says to relist it first, when the seller asked for a haul-away", () => {
     wrap(<HaulAwayItemLine row={undefined} itemStatus="paused" optedIn />);
-    expect(screen.getByText("Paused items can't be hauled away. Relist it first to add it to a haul-away.")).toBeTruthy();
+    expect(screen.getByText("Paused items can't be hauled away. Put it back on sale first to add it to a haul-away.")).toBeTruthy();
   });
 
   it("owner 2026-11-20: a paused listing whose seller did not ask for a haul-away says nothing about one", () => {
@@ -112,7 +112,7 @@ describe("Q2261: the seller is told to relist first (screen half)", () => {
 
   it("the Haul it away card says paused items were left out, only when there are some", () => {
     const { unmount } = wrap(<HaulAwayCard group={[row()]} pausedCount={2} />);
-    expect(screen.getByText("Paused items can't be hauled away. Relist an item first to add it.")).toBeTruthy();
+    expect(screen.getByText("Paused items can't be hauled away. Put an item back on sale first to add it.")).toBeTruthy();
     unmount();
     wrap(<HaulAwayCard group={[row()]} />);
     expect(screen.queryByText(/Paused items/)).toBeNull();

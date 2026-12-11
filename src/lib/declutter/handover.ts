@@ -256,6 +256,8 @@ export interface MyHandover {
   /** The buyer's no-show report, and when the seller's 24 hours to answer end. */
   no_show_reported_at?: string | null;
   no_show_answer_by?: string | null;
+  /** DEC-173 (Q4-95): the buyer's read only; the seller can't sell right now (declutter_seller_out). Absent before 20261210231722. */
+  seller_out?: boolean;
 }
 
 export async function fetchMyHandover(orderId: string): Promise<MyHandover> {
@@ -296,8 +298,17 @@ export async function handoverPhotoUrl(path: string): Promise<string | null> {
 
 /** "They didn't show", 15 minutes after the booked time (row 94). */
 /** The seller's answer to a buyer's no-show report: a problem for Louisiana Helpr, with the money held. */
-export async function answerNoShow(orderId: string, note: string): Promise<void> {
-  rpcData(await supabase.rpc("declutter_answer_no_show", { p_order_id: orderId, p_note: note }), (e) => rpcErrorMessage("declutter_answer_no_show", e));
+/** DEC-241 (fix queue 12-03 Q4-95): the seller's answer carries up to 3 photos from their problem folder, as the server takes. */
+export async function answerNoShow(orderId: string, note: string, photoPaths: string[] = []): Promise<void> {
+  rpcData(await supabase.rpc("declutter_answer_no_show", { p_order_id: orderId, p_note: note, p_photo_paths: photoPaths }), (e) => rpcErrorMessage("declutter_answer_no_show", e));
+}
+
+/**
+ * FTU-0810 (fix queue 12-03 Q4-95, 20261210231722): the seller who really missed it says so. The order closes now the
+ * way an unanswered report closes at its 24 hours: the buyer gets everything back and the seller gets the strike.
+ */
+export async function sellerMissedIt(orderId: string): Promise<void> {
+  rpcData(await supabase.rpc("declutter_seller_missed_it", { p_order_id: orderId }), (e) => rpcErrorMessage("declutter_seller_missed_it", e));
 }
 
 export async function reportNoShow(orderId: string): Promise<{ result: string }> {

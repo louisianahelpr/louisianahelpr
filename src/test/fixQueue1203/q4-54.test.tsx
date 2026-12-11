@@ -22,8 +22,8 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           if (reviewNext) markReviewPrompt(view.orderId);\n |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | view={reviewNext ? { ...view, action: REVIEW_ACTION } : view} | view={view}
  * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |   IF FOUND AND o.status = 'refunded'\n | IF false\n
- * @mutate supabase/migrations/20261209213000_q4_54_enjoy_notice_opens_the_review.sql | not the bare Buying tab.\n      format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id); | not the bare Buying tab.\n      '/declutter?view=cart', o.seller_id);
- * @mutate supabase/migrations/20261209213000_q4_54_enjoy_notice_opens_the_review.sql |     format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);\n  END IF; |     '/declutter?view=cart', o.seller_id);\n  END IF;
+ * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | not the bare Buying tab.\n      format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id); | not the bare Buying tab.\n      '/declutter?view=cart', o.seller_id);
+ * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |     format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);\n  END IF; |     '/declutter?view=cart', o.seller_id);\n  END IF;
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -222,7 +222,10 @@ describe("Q4-54 Declutter free items and donations", () => {
     // Review follow-up: the buyer's "Enjoy your item" notices (free and paid) open this order with the review sheet up
     // (run verbatim in src/test/pglite/q454EnjoyNoticeOpensTheReview.pglite.mjs).
     const def = effectiveDefs(join(root, "supabase/migrations")).get("declutter_complete_handover");
-    expect(def?.file).toBe("20261209213000_q4_54_enjoy_notice_opens_the_review.sql");
+    // Q4-34 (20261210130000) restated it next, verbatim plus the seller's and giver's review asks.
+    // Q4-34 review (20261210200527) restated it again: the seller-side links open the review sheet too.
+    // Q4-64 DEC-286 (20261211001000) restated it again: the payout words say You › Money.
+    expect(def?.file).toBe("20261211001000_q4_64_payout_notices_say_you_money.sql");
     const body = def?.stmt ?? "";
     expect(body).toMatch(/Leave the giver a review\.', public\.declutter_order_items_named\(o\.id\)\),\s*(?:--[^\n]*\n\s*)?format\('\/declutter\?tab=buying&order=%s&review=1', o\.id\), o\.seller_id\)/);
     expect(body).toMatch(/You can add a tip for your Helpr in Buying\.' ELSE '' END,\s*(?:--[^\n]*\n\s*)?format\('\/declutter\?tab=buying&order=%s&review=1', o\.id\), o\.seller_id\)/);

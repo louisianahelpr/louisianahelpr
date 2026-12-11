@@ -554,6 +554,23 @@ export const enDeclBuy = {
   "dfc.seller.gone": "It's gone",
   "dfc.seller.keep": "Keep the pickup",
   "dfc.done": "Pickup cancelled.",
+  // DEC-249 / FTU-0809: Report a problem points to the no-show button while it is on the card.
+  "dpf.useNoShow": "Nobody showed up? Use \"They didn't show\" instead. They get 24 hours to answer.",
+  "dpf.useNotPutOut": "It wasn't on the porch? Use \"It wasn't put out\" instead. The seller gets 24 hours to answer.",
+  // Fix queue 12-03 Q4-95: the seller's no-show answer (DEC-185, DEC-241, DEC-247, FTU-0810) and the buyer of an out seller (DEC-173).
+  "dns.missedPaid": "Missed it? You don't have to answer. On {when} the buyer gets everything back and you get a strike. To keep the sale, message the buyer first.",
+  "dns.missedFree": "Missed it? You don't have to answer. On {when} this pickup is cancelled and you get a strike. To keep it going, message them first.",
+  "dns.missedBtnPaid": "I missed it, refund the buyer now",
+  "dns.missedBtnFree": "I missed it, cancel it now",
+  "dns.missedTitlePaid": "Refund the buyer now?",
+  "dns.missedTitleFree": "Cancel this pickup now?",
+  "dns.missedBodyPaid": "The buyer gets everything back now, and you get a Declutter strike.",
+  "dns.missedBodyFree": "The pickup is cancelled now, and you get a Declutter strike.",
+  "dns.missedConfirmPaid": "Refund the buyer",
+  "dns.missedConfirmFree": "Cancel the pickup",
+  "dns.missedKeep": "Not now",
+  "dns.loadErr": "We couldn't load where this pickup stands.",
+  "dns.sellerOut": "This seller can't sell right now. If the pickup doesn't happen, your money comes back and you get no strike.",
 } as const;
 
 addEnglish(enDeclBuy);

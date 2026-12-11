@@ -10,8 +10,11 @@ import { ListingLinkCard, ShareListingRow, shareListingToFacebook } from "./Decl
 import "@/lib/i18n/enDeclutter";
 import { t } from "@/lib/i18n/language";
 
-/** Router state DeclutterSellView hands the Selling tab after a publish (board 80). */
-type JustListed = { itemId: string; status: string };
+/**
+ * Router state DeclutterSellView hands the Selling tab after a publish (board 80). `flagged` (DEC-308): Claude's draft
+ * said it may not be allowed, so the photo check is about to take it down; it is never offered for sharing.
+ */
+type JustListed = { itemId: string; status: string; flagged?: boolean };
 
 const Money = ({ cents }: { cents: number }) => (
   <span className="font-semibold tabular-nums text-[hsl(var(--accent-ink))]">{formatPrice(cents)}</span>
@@ -44,7 +47,7 @@ export function ListedWhatNext() {
   const free = it.current_price_cents === 0;
   const askOrGet = free ? t("decl.lwn.askFree") : t("decl.lwn.askPaid");
   const drop = live ? nextPriceDrop(it) : null;
-  const shareable = live && it.status === "live";
+  const shareable = live && it.status === "live" && !listed.flagged;
   const steps: WhatNextStep[] = live
     ? [
         { key: "listed", label: free ? t("decl.lwn.listedFree") : <>{t("decl.lwn.listedAt")} <Money cents={it.current_price_cents} /></>, detail: t("decl.lwn.today"), state: "done" },

@@ -14,6 +14,9 @@ import { fetchShipRates, type ShipQuote } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { isLouisianaZip } from "@/lib/shipping/policy";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclShip";
+import type { MsgKey } from "@/lib/i18n/en";
 
 const SHIP_SERVICE_NAME: Record<ShipQuote["service"], string> = {
   usps_ground_advantage: "USPS Ground Advantage",
@@ -22,26 +25,18 @@ const SHIP_SERVICE_NAME: Record<ShipQuote["service"], string> = {
 };
 
 /** ship-rates' own refusals, in the buyer's words (its 5xx answers are already a sentence). */
-const SHIP_RATES_COPY: Record<string, string> = {
-  address_incomplete: "Fill in the street, city and ZIP.",
-  louisiana_only: "Shipping is for Louisiana addresses only.",
-  not_shippable: "One of these items can't be shipped. Pick another way to get it.",
-  parcel_too_big: "These items are too big to ship together. Pick another way to get it.",
-  seller_zip_missing: "The seller hasn't set where it ships from yet. Pick another way to get it.",
-  no_rates: "No shipping options for this address. Check it, or pick another way to get it.",
-  nothing_to_ship: "Nothing from this seller is waiting for checkout.",
-};
+const SHIP_RATES_CODES = ["address_incomplete", "louisiana_only", "not_shippable", "parcel_too_big", "seller_zip_missing", "no_rates", "nothing_to_ship"];
 
 function shipRatesMessage(err: unknown): string {
   const m = err instanceof Error ? err.message : "";
-  if (Object.prototype.hasOwnProperty.call(SHIP_RATES_COPY, m)) return SHIP_RATES_COPY[m];
+  if (SHIP_RATES_CODES.includes(m)) return t(`ship.err.${m}` as MsgKey);
   if (/\s/.test(m) && m.endsWith(".")) return m;
   return declutterErrorMessage(err);
 }
 
 function daysWords(d: number | null): string | null {
   if (d === null || d <= 0) return null;
-  return d === 1 ? "about 1 day" : `about ${d} days`;
+  return d === 1 ? t("ship.day1") : t("ship.dayN", { n: d });
 }
 
 export function ShipToMe({ sellerId, picked, onPick }: {
@@ -73,29 +68,29 @@ export function ShipToMe({ sellerId, picked, onPick }: {
   const id = `ship-${sellerId}`;
   return (
     <div className="space-y-2 rounded-xl border border-border p-3" data-ship-to-me="">
-      <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-street`}>Street address</label>
+      <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-street`}>{t("ship.street")}</label>
       <Input id={`${id}-street`} autoComplete="address-line1" value={street1} onChange={typed(setStreet1)} />
       <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
         <div className="min-w-0">
-          <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-city`}>City</label>
+          <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-city`}>{t("ship.city")}</label>
           <Input id={`${id}-city`} autoComplete="address-level2" value={city} onChange={typed(setCity)} />
         </div>
         <div>
-          <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-zip`}>ZIP</label>
+          <label className="block text-ds-13 font-semibold text-foreground" htmlFor={`${id}-zip`}>{t("ship.zip")}</label>
           <Input id={`${id}-zip`} inputMode="numeric" autoComplete="postal-code" maxLength={10} value={zip} onChange={typed(setZip)} />
         </div>
       </div>
-      {zip.trim().length >= 5 && !zipOk && <p className="text-ds-12 text-destructive-ink">Shipping is for Louisiana addresses only.</p>}
+      {zip.trim().length >= 5 && !zipOk && <p className="text-ds-12 text-destructive-ink">{t("ship.err.louisiana_only")}</p>}
       <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={!ready || getRates.isPending}
         onClick={() => getRates.mutate()}>
-        {getRates.isPending ? "Getting prices…" : "Get prices"}
+        {getRates.isPending ? t("ship.gettingPrices") : t("ship.getPrices")}
       </Button>
       {error && <p role="alert" className="text-ds-13 text-destructive-ink">{error}</p>}
       {quotes.length > 0 && (
         <div className="space-y-2" data-ship-quotes="">
-          <p className="text-ds-12 font-semibold text-muted-foreground">Shipping</p>
+          <p className="text-ds-12 font-semibold text-muted-foreground">{t("ship.shipping")}</p>
           <RadioCardList
-            label="Shipping"
+            label={t("ship.shipping")}
             options={quotes.map((q) => ({
               value: q.quote_id,
               label: (
@@ -109,7 +104,7 @@ export function ShipToMe({ sellerId, picked, onPick }: {
             value={picked?.quote_id ?? ""}
             onChange={(v) => { const q = quotes.find((x) => x.quote_id === v); if (q) onPick(q); }}
           />
-          <p className="text-ds-12 text-muted-foreground">Prices hold for 30 minutes.</p>
+          <p className="text-ds-12 text-muted-foreground">{t("ship.holdsThirty")}</p>
         </div>
       )}
     </div>

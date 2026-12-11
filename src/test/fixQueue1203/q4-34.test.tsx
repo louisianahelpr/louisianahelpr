@@ -14,6 +14,20 @@
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |     if (stars === 0) { toast(t("dcr.tapFirst")); return; } |     if (stars === 0) return;
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |   const low = stars > 0 && stars <= 2; |   const low = false;
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n }); |   const title = t("dsl.sw.strikesNow", { n: Math.min(n, 3) });
+ * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |     \|\| ' Leave the buyer a review.'\n |     \|\| ''\n
+ * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |     v_review_asks := public.declutter_review_reminders(); |     v_review_asks := 0;
+ * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block | CREATE TRIGGER trg_declutter_end_waiting_sales_across_block_off
+ * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |         IF public.declutter_end_line_across_block(r.id) THEN |         IF false THEN
+ * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |       ELSIF v_line.swap_id IS NULL AND EXISTS (SELECT 1 FROM public.user_blocks b |       ELSIF EXISTS (SELECT 1 FROM public.user_blocks b
+ * @mutate supabase/migrations/20261209150000_declutter_review_asks_and_block_ends_waiting_sales.sql | CASE WHEN r.side = 'buyer' THEN 'the seller' ELSE 'the buyer' END); | 'A neighbor');
+ * @mutate supabase/functions/_shared/noticeEs.ts | .replace(/\ba el (comprador\|vendedor)\b/g, "al $1") | .replace(/\ba el (comprador\|vendedor)\b/g, "a el $1")
+ * @mutate src/components/BlockUserDialog.tsx |                 <BlockBuyerWaitingSales rows={waitingSales} /> | {null}
+ * @mutate src/components/BlockUserDialog.tsx |                 <BlockSellerWaitingNotice rows={waitingSales} otherName={blockedUserName} />\n                <ul | <ul
+ * @mutate src/components/declutter/BlockWaitingSales.tsx |     <div role="alert" data-block-cost-notice="" data-block-waiting-notice="" | <div data-block-waiting-notice=""
+ * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | Leave them a review.', public.declutter_order_items_named(o.id)),\n      -- CHANGED (Q4-34 DEC-496 review): the giver's link opens this order's review sheet, as the buyer's does.\n      format('/declutter?tab=selling&order=%s&review=1', o.id), o.buyer_id); | Leave them a review.', public.declutter_order_items_named(o.id)),\n      '/declutter?tab=selling', o.buyer_id);
+ * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |     -- CHANGED (Q4-34 DEC-496 review): the seller's link opens this order's review sheet, as the buyer's does.\n    format('/declutter?tab=selling&order=%s&review=1', o.id), o.buyer_id); |     '/declutter?tab=selling', o.buyer_id);
+ * @mutate supabase/migrations/20261210200527_q4_34_block_preview_free_and_seller_review_links.sql | END, (c.price_cents = 0) | END, false
+ * @mutate src/components/declutter/BlockWaitingSales.tsx | {t(r.is_free ? "dcr.block.sellerWaitingFree" : "dcr.block.sellerWaiting", | {t("dcr.block.sellerWaiting",
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -22,6 +36,7 @@ import type { ReactNode } from "react";
 import { readFileSync } from "node:fs";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
+import { readdirSync } from "../helpers/trackedFiles";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const state = vi.hoisted(() => ({
@@ -69,6 +84,8 @@ import { DECLUTTER_ERROR_COPY } from "@/lib/declutter/errors";
 import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
 import { pickupsLabel } from "@/lib/declutter/api";
 import { reviewTagLabel, topReviewTags } from "@/lib/declutter/reviewTags";
+import { BlockUserDialog } from "@/components/BlockUserDialog";
+import { supabase } from "@/integrations/supabase/client";
 
 const defs = effectiveDefs("supabase/migrations");
 const body = (fn: string) => blankSqlComments(defs.get(fn)?.stmt ?? "").replace(/\s+/g, " ");
@@ -133,7 +150,10 @@ describe("Q4-34 SQL (newest definitions)", () => {
     expect(b).toContain("It shows once you review them too, or 14 days after the handover.");
     expect(b).toContain("format('/declutter?tab=%s&order=%s&review=1'");
     expect(b).toContain("public.declutter_names_hidden(NEW.reviewer_id, NEW.reviewee_id)");
-    const trig = blankSqlComments(readFileSync("supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql", "utf8")).replace(/\s+/g, " ");
+    // The newest migration that creates the trigger (not one file by name: the file's other functions move on, DEC-207).
+    const trig = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort()
+      .map((f) => blankSqlComments(readFileSync(`supabase/migrations/${f}`, "utf8")).replace(/\s+/g, " "))
+      .filter((sql) => sql.includes("CREATE TRIGGER trg_declutter_reviews_notify_reviewee ")).at(-1) ?? "";
     expect(trig).toContain("CREATE TRIGGER trg_declutter_reviews_notify_reviewee AFTER INSERT ON public.declutter_reviews FOR EACH ROW EXECUTE FUNCTION public.declutter_review_notify_reviewee();");
   });
 
@@ -314,5 +334,125 @@ describe("Q4-34 strike notice", () => {
     wrap(<StrikeCount userId="me" />);
     expect(await screen.findByText("You have 3 of 3 strikes.")).toBeTruthy();
     expect(await screen.findByText(/Declutter opens again for you on Jan 10, 2027/)).toBeTruthy();
+  });
+});
+
+describe("Q4-34 part 2: the seller is asked for a review, and a block ends a waiting sale", () => {
+  // The trigger lives next to the newest definition of its function (read from there, not a pinned file name).
+  const NEWMIG = `supabase/migrations/${defs.get("declutter_end_waiting_sales_across_block")?.file ?? "missing"}`;
+
+  it("DEC-496 FTU-0426: the seller's Handover done asks for a review (paid and free), and the money lines stay", () => {
+    const now = body("declutter_complete_handover");
+    // Q4-64 DEC-286 restated it (payout words say You › Money).
+    expect(defs.get("declutter_complete_handover")?.file ?? "").toContain("20261211001000");
+    // Q4-54's review link on the buyer's notices survives the restatement.
+    expect(now).toContain("format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);");
+    expect(now).toContain("It has a new home. Leave them a review.");
+    // DEC-496 review: both seller-side asks open this order's review sheet, like the buyer's notice and the day-7 ask.
+    expect(now).toContain("END || ' Leave the buyer a review.' , format('/declutter?tab=selling&order=%s&review=1', o.id), o.buyer_id);");
+    expect(now).toContain("Leave them a review.', public.declutter_order_items_named(o.id)), format('/declutter?tab=selling&order=%s&review=1', o.id), o.buyer_id);");
+    expect(now).not.toContain("review.' , '/declutter?tab=selling', o.buyer_id);");
+    // The money lines it restates are unchanged (the payout row is proved in q434ReviewAsksAndBlockSales.pglite.mjs).
+    expect(now).toContain("v_debt := public.declutter_consume_fee_debt(o.seller_id, 'declutter_order_' || o.id::text, o.items_cents + v_rate - v_share);");
+    expect(now).toContain("VALUES (o.id, o.seller_id, o.items_cents, v_rate, v_share, v_debt, o.items_cents + v_rate - v_share - v_debt,");
+  });
+
+  it("DEC-496 FTU-0426: the deadline sweep sends one review ask 7 days after the handover to a side that hasn't reviewed", () => {
+    expect(body("declutter_deadline_sweep")).toContain("v_review_asks := public.declutter_review_reminders(); EXCEPTION WHEN OTHERS THEN");
+    const r = body("declutter_review_reminders");
+    for (const clause of ["o.handed_over_at <= now() - interval '7 days'", "o.handed_over_at > now() - interval '14 days'",
+      "NOT EXISTS (SELECT 1 FROM public.declutter_reviews rv WHERE rv.order_id = o.id AND rv.reviewer_side = s.side)",
+      "NOT public.is_test_member(o.buyer_id)", "NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)",
+      "rf.refund_cents >= public.declutter_full_refund_cents(o.id)", "'How did the handover go?'",
+      "format('/declutter?tab=%s&order=%s&review=1'"]) expect(r, clause).toContain(clause);
+    expect(noticeInSpanish('Leave Bea B. a review for "Oak desk". Reviews close 14 days after the handover.'))
+      .toBe('Déjele una reseña a Bea B. por "Oak desk". Las reseñas se cierran 14 días después de la entrega.');
+    expect(noticeInSpanish("How did the handover go?")).toBe("¿Cómo le fue con la entrega?");
+    expect(noticeInSpanish('The handover of "Oak desk" is done. $5.00 is on its way to your payout account. Leave the buyer a review.'))
+      .toBe('La entrega de "Oak desk" está hecha. $5.00 va en camino a su cuenta de pagos. Déjele una reseña al comprador.');
+    expect(noticeInSpanish('Thank you for giving away "Lamp". It has a new home. Leave them a review.'))
+      .toBe('Gracias por regalar "Lamp". Ya tiene un nuevo hogar. Déjele una reseña.');
+  });
+
+  it("DEC-501: a block ends the waiting sales between the two at once, and a buyer who blocked gets no missed_checkout strike", () => {
+    const sql = blankSqlComments(readFileSync(NEWMIG, "utf8")).replace(/\s+/g, " ");
+    expect(sql).toContain("CREATE TRIGGER trg_declutter_end_waiting_sales_across_block AFTER INSERT ON public.user_blocks FOR EACH ROW EXECUTE FUNCTION public.declutter_end_waiting_sales_across_block();");
+    const end = body("declutter_end_line_across_block");
+    expect(end).toMatch(/^CREATE OR REPLACE FUNCTION public\.declutter_end_line_across_block\(p_line_id uuid\) RETURNS boolean .* BEGIN IF p_line_id IS NULL THEN RETURN false; END IF;/);
+    expect(end).toContain("close_reason = 'seller_blocked'");
+    expect(end).toContain("public.declutter_give_strike(l.seller_id, 'seller', 'cancelled_after_offers'");
+    expect(end).toContain("SET status = 'removed'");
+    expect(end).not.toContain("missed_checkout");
+    const sweep = body("declutter_deadline_sweep");
+    const buyerBlocked = sweep.indexOf("WHERE b.blocker_id = v_line.buyer_id AND b.blocked_id = v_line.seller_id) THEN IF public.declutter_end_line_across_block(r.id) THEN");
+    expect(buyerBlocked).toBeGreaterThan(0);
+    expect(buyerBlocked).toBeLessThan(sweep.indexOf("'missed_checkout', v_line.item_id"));
+    const prev = body("declutter_block_preview");
+    expect(prev).toContain("RAISE EXCEPTION 'not_authenticated'");
+    expect(prev).toContain("((c.buyer_id = v_uid AND c.seller_id = p_other) OR (c.buyer_id = p_other AND c.seller_id = v_uid))");
+    // DEC-501 review: a free claim is marked so the sheet never says the claimer still has to pay.
+    expect(prev).toContain("RETURNS TABLE (title text, my_side text, is_free boolean)");
+    expect(prev).toContain("THEN 'seller' ELSE 'buyer' END, (c.price_cents = 0)");
+  });
+
+  it("DEC-501 review: a trade line where the buyer blocked the seller is not taken by the block branch; it falls to the $0 / end_swap branch", () => {
+    const sweep = body("declutter_deadline_sweep");
+    const branch = sweep.indexOf("ELSIF v_line.swap_id IS NULL AND EXISTS (SELECT 1 FROM public.user_blocks b WHERE b.blocker_id = v_line.buyer_id AND b.blocked_id = v_line.seller_id) THEN IF public.declutter_end_line_across_block(r.id) THEN");
+    expect(branch).toBeGreaterThan(0);
+    const swapEnd = sweep.indexOf("IF v_line.swap_id IS NOT NULL THEN PERFORM public.declutter_end_swap(v_line.swap_id, NULL);");
+    expect(swapEnd).toBeGreaterThan(branch);
+    // Behaviour (missed, item back up, declutter_end_swap called): q434ReviewAsksAndBlockSales.pglite.mjs.
+  });
+
+  it("DEC-496 review: the day-7 ask with no name on file says 'the seller' or 'the buyer', in English and Spanish", () => {
+    expect(body("declutter_review_reminders"))
+      .toContain("WHERE p.user_id = CASE WHEN r.side = 'buyer' THEN r.seller_id ELSE r.buyer_id END), CASE WHEN r.side = 'buyer' THEN 'the seller' ELSE 'the buyer' END);");
+    expect(noticeInSpanish('Leave the seller a review for "Oak desk". Reviews close 14 days after the handover.'))
+      .toBe('Déjele una reseña al vendedor por "Oak desk". Las reseñas se cierran 14 días después de la entrega.');
+    expect(noticeInSpanish('Leave the buyer a review for "Oak desk". Reviews close 14 days after the handover.'))
+      .toBe('Déjele una reseña al comprador por "Oak desk". Las reseñas se cierran 14 días después de la entrega.');
+  });
+
+  it("DEC-501: the block sheet says what the block does to each waiting sale, in English and Spanish", async () => {
+    const rpc = vi.spyOn(supabase, "rpc").mockImplementation(((fn: string) =>
+      Promise.resolve(fn === "declutter_block_preview"
+        ? { data: [{ title: "Oak desk", my_side: "seller" }, { title: "Lamp", my_side: "buyer" }], error: null }
+        : { data: null, error: null })) as unknown as typeof supabase.rpc);
+    vi.spyOn(supabase.auth, "getUser").mockResolvedValue({ data: { user: null }, error: null } as unknown as Awaited<ReturnType<typeof supabase.auth.getUser>>);
+    render(<BlockUserDialog open onClose={() => {}} blockedUserId="u2" blockedUserName="Lexi L." />);
+    const seller = await screen.findByText('"Oak desk" is waiting for Lexi L. to pay. Blocking cancels that sale, and it counts as a Declutter strike for you.');
+    // DEC-501 review: the seller's strike line is in the amber alert at the top of the sheet, ahead of the bullets.
+    const notice = seller.closest("[data-block-cost-notice]") as HTMLElement | null;
+    expect(notice).not.toBeNull();
+    expect(notice!.getAttribute("role")).toBe("alert");
+    expect(seller.closest("ul")).toBeNull();
+    const list = document.querySelector("[data-block-declutter]")!.closest("ul")!;
+    expect(notice!.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The buyer's line costs nothing, so it stays a bullet and is not in the alert.
+    const buyer = screen.getByText('"Lamp" comes out of your cart. No strike.');
+    expect(buyer.tagName).toBe("LI");
+    expect(buyer.closest("[data-block-cost-notice]")).toBeNull();
+    expect(rpc).toHaveBeenCalledWith("declutter_block_preview", { p_other: "u2" });
+    const { esDeclReview } = await import("@/lib/i18n/esDeclReview");
+    expect(esDeclReview["dcr.block.sellerWaiting"]).toBe('"{title}" está esperando a que {name} pague. Bloquear cancela esa venta y cuenta como una falta de Declutter para usted.');
+    expect(esDeclReview["dcr.block.buyerWaiting"]).toBe('"{title}" sale de su carrito. Sin falta.');
+    vi.restoreAllMocks();
+  });
+
+  it("DEC-501 review: a giver blocking someone who claimed a free item is told it waits to be picked up, not paid for", async () => {
+    vi.spyOn(supabase, "rpc").mockImplementation(((fn: string) =>
+      Promise.resolve(fn === "declutter_block_preview"
+        ? { data: [{ title: "Lamp", my_side: "seller", is_free: true }, { title: "Oak desk", my_side: "seller", is_free: false }], error: null }
+        : { data: null, error: null })) as unknown as typeof supabase.rpc);
+    vi.spyOn(supabase.auth, "getUser").mockResolvedValue({ data: { user: null }, error: null } as unknown as Awaited<ReturnType<typeof supabase.auth.getUser>>);
+    render(<BlockUserDialog open onClose={() => {}} blockedUserId="u2" blockedUserName="Lexi L." />);
+    const free = await screen.findByText('"Lamp" is waiting for Lexi L. to pick it up. Blocking cancels it, and it counts as a Declutter strike for you.');
+    expect(free.closest("[data-block-cost-notice]")).not.toBeNull();
+    // The paid line keeps the sale words; the free one never says "to pay" or "sale".
+    expect(screen.getByText('"Oak desk" is waiting for Lexi L. to pay. Blocking cancels that sale, and it counts as a Declutter strike for you.')).toBeTruthy();
+    expect(screen.queryByText(/"Lamp" is waiting for Lexi L\. to pay/)).toBeNull();
+    const { esDeclReview } = await import("@/lib/i18n/esDeclReview");
+    expect(esDeclReview["dcr.block.sellerWaitingFree"]).toBe('"{title}" está esperando a que {name} lo recoja. Bloquear lo cancela y cuenta como una falta de Declutter para usted.');
+    vi.restoreAllMocks();
   });
 });

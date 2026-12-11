@@ -5,8 +5,8 @@
 // read through SECURITY DEFINER functions (past RLS), so the rule is in their NEWEST definitions; the free asks read
 // under RLS with the item required (an inner join).
 //
-// @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql |      AND (NOT i.is_seed OR i.seller_id = v_uid OR NOT public.seed_hidden_in_discovery()) |      AND true
-// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |      AND (i.id IS NULL OR NOT i.is_seed OR c.seller_id = v_uid OR NOT public.seed_hidden_in_discovery()) |      AND true
+// @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |      AND (NOT i.is_seed OR i.seller_id = v_uid OR NOT public.seed_hidden_in_discovery()) |      AND true
+// @mutate supabase/migrations/20261211030100_q4_98_declutter_my_cart_pickup_booked.sql |      AND (i.id IS NULL OR NOT i.is_seed OR c.seller_id = v_uid OR NOT public.seed_hidden_in_discovery()) |      AND true
 // @mutate src/lib/declutter/api.ts | status, created_at, pickup_at, declutter_items!inner(title, category) | status, created_at, pickup_at, declutter_items(title, category)
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

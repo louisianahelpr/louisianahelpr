@@ -67,9 +67,11 @@ describe("audit 11-20 night quick Lows", () => {
     expect(readSource("src/lib/i18n/es.ts")).toContain('"nav.goHome": "Ir a Inicio"');
   });
 
-  it("4: the price-raise refusal says what to do about a typo, in both languages", () => {
-    expect(readSource("src/lib/i18n/enListingParts.ts")).toContain("Listed too low by mistake? Take it down and post it again.");
-    expect(readSource("src/lib/i18n/esListingParts.ts")).toContain("Retírelo y publíquelo de nuevo.");
+  // FTU-0854 (fix queue 1203 Q4-65): a price listed too low by mistake is now raised in place (no take-down), so
+  // the note says what a raise does, in both languages.
+  it("4: the price-raise note says what a raise above the listed price does, in both languages", () => {
+    expect(readSource("src/lib/i18n/enListingParts.ts")).toContain('"lp.m.pRaise": "This is more than the {price} you listed it at. If no one has made an offer yet, it becomes the new price."');
+    expect(readSource("src/lib/i18n/esListingParts.ts")).toContain('"lp.m.pRaise": "Esto es más que los {price} con que lo publicó. Si nadie ha hecho una oferta todavía, este será el nuevo precio."');
   });
 
   it("5: the delete toast names History, not a Taken down section", () => {

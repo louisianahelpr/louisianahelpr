@@ -55,7 +55,7 @@ describe("Home counts Declutter (A3-81)", () => {
   it("the audit's seller: a $30 offer due in 20 h is a to-do with its deadline, ranked under 24 h", () => {
     const todos = deriveNeedsYouTodos({ ...none, declutterOffers: [offer({})] }, NOW);
     expect(todos).toHaveLength(1);
-    expect(todos[0]).toMatchObject({ section: "declutter", title: "Answer a $30 offer", action: "Answer offer", to: "/declutter?tab=selling" });
+    expect(todos[0]).toMatchObject({ section: "declutter", title: "Answer a $30 offer", action: "Answer offer", to: "/declutter?tab=selling&offer=o1" }); // DEC-466: opens the offer
     // The amount is in the task: no money line repeats it as an "order total".
     expect(todos[0].money).toBeUndefined();
     expect(todos[0].meta).toMatch(/^Selling · Oak rocking chair · by Mon /);
@@ -95,7 +95,7 @@ describe("Home counts Declutter (A3-81)", () => {
   it("(a) a refund request waiting on the seller is a to-do with its answer-by deadline, under 24 h", () => {
     const todos = deriveNeedsYouTodos({ ...none, declutterRefunds: [refund({})] }, NOW);
     expect(todos).toHaveLength(1);
-    expect(todos[0]).toMatchObject({ section: "declutter", title: "Answer a refund request", action: "Answer request", to: "/declutter?tab=selling" });
+    expect(todos[0]).toMatchObject({ section: "declutter", title: "Answer a refund request", action: "Answer request", to: "/declutter?tab=selling&order=ord9" }); // DEC-466: opens the order
     // 16:00Z + 20 h = Mon 12:00Z = 6:00 AM in Louisiana (CST from Nov 1).
     expect(todos[0].meta).toBe("Selling · Oak rocking chair · by Mon 6:00 AM");
   });
@@ -109,7 +109,7 @@ describe("Home counts Declutter (A3-81)", () => {
       ],
     }, NOW);
     expect(todos).toHaveLength(1);
-    expect(todos[0]).toMatchObject({ title: "Answer the seller's refund offer", to: "/declutter?tab=buying" });
+    expect(todos[0]).toMatchObject({ title: "Answer the seller's refund offer", to: "/declutter?tab=buying&order=ord9" }); // DEC-466
     expect(todos[0].meta).toMatch(/^Buying · Lamp \+ 2 more · by Sun /);
   });
 

@@ -6,7 +6,7 @@
  *
  * @mutate src/components/declutter/OrderCardHead.tsx |       <OrderThumb path={order.lines.find((l) => l.photo_path)?.photo_path ?? undefined} />\n |
  * @mutate src/components/declutter/OrderCardHead.tsx | <OrderThumb path={order.lines.find((l) => l.photo_path)?.photo_path ?? undefined} /> | <OrderThumb path={undefined} />
- * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |            WHERE ph.item_id = c.item_id ORDER BY ph.position LIMIT 1) |            WHERE ph.item_id = c.item_id ORDER BY ph.position DESC LIMIT 1)
+ * @mutate supabase/migrations/20261211030100_q4_98_declutter_my_cart_pickup_booked.sql |            WHERE ph.item_id = c.item_id ORDER BY ph.position LIMIT 1) |            WHERE ph.item_id = c.item_id ORDER BY ph.position DESC LIMIT 1)
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
@@ -55,10 +55,10 @@ describe("F372: the order card shows its item photo", () => {
 
   it("the order read (declutter_my_cart) carries the item's first photo", () => {
     const def = effectiveDefs(resolve(__dirname, "../../../supabase/migrations")).get("declutter_my_cart");
-    // Restated with pay_until by 20261203181503 (DEC-122, fix queue 1203); photo_path kept.
-    expect(def?.file).toMatch(/20261203181503_declutter_pay_window_and_buyer_price_notices\.sql$/);
+    // Restated with pay_until by 20261203181503 (DEC-122), then pickup_booked / book_by / pickup_at by 20261211030100 (Q4-98 DEC-475); photo_path kept.
+    expect(def?.file).toMatch(/20261211030100_q4_98_declutter_my_cart_pickup_booked\.sql$/);
     const fn = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
-    expect(fn).toContain("source text, photo_path text, pay_until timestamp with time zone)");
+    expect(fn).toContain("source text, photo_path text, pay_until timestamp with time zone, pickup_booked boolean");
     expect(fn).toContain("(SELECT ph.storage_path FROM public.declutter_item_photos ph WHERE ph.item_id = c.item_id ORDER BY ph.position LIMIT 1)");
     expect(fn).toContain("WHERE (c.buyer_id = v_uid OR c.seller_id = v_uid)");
   });

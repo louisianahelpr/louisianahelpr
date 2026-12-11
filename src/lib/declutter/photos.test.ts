@@ -5,7 +5,7 @@
  * refuses those, and refuses any JPEG that still carries an APP1 (EXIF/XMP)
  * block.
  *
- * @mutate src/lib/declutter/photos.ts |   if (cleaned === file \|\| cleaned.type !== "image/jpeg") throw new ListingPhotoError(LISTING_PHOTO_UNCLEANABLE); |   if (cleaned.size < 0) throw new ListingPhotoError(LISTING_PHOTO_UNCLEANABLE);
+ * @mutate src/lib/declutter/photos.ts |   if (cleaned === file \|\| cleaned.type !== "image/jpeg") throw new ListingPhotoError(uncleanable()); |   if (cleaned.size < 0) throw new ListingPhotoError(uncleanable());
  * @mutate src/lib/declutter/photos.ts |     return await compressImage(file, BUNCH_THUMB_SIZE, 0.6); |     return file;
  * @mutate src/lib/declutter/photos.ts |     if (marker === 0xe1) return true; // APP1 = Exif or XMP |     if (marker === 0xe1) return false;
  */
@@ -53,7 +53,7 @@ describe("Declutter listing photos are cleaned before upload", () => {
   // every photo on an iPhone. Now every APPn but APP0 and every comment is stripped; the image data is kept.
   // @mutate src/lib/declutter/photos.ts |     if (!metadata) keep.push(bytes.subarray(i, i + 2 + len)); |     keep.push(bytes.subarray(i, i + 2 + len));
   // @mutate src/lib/declutter/photos.ts |     const metadata = (marker >= 0xe1 && marker <= 0xef) \|\| marker === 0xfe; |     const metadata = marker === 0xe1;
-  // @mutate src/lib/declutter/photos.ts |   if (!stripped \|\| jpegHasMetadata(stripped)) throw new ListingPhotoError(LISTING_PHOTO_UNCLEANABLE); |   if (!stripped) return cleaned;
+  // @mutate src/lib/declutter/photos.ts |   if (!stripped \|\| jpegHasMetadata(stripped)) throw new ListingPhotoError(uncleanable()); |   if (!stripped) return cleaned;
   it("a WebKit canvas JPEG (its own APP1 + APP13) is stripped to APP0 + the image, not refused", async () => {
     const seg = (marker: number, body: number[]) => [0xff, marker, 0x00, body.length + 2, ...body];
     const app0 = seg(0xe0, [0x4a, 0x46, 0x49, 0x46, 0x00, 1, 1, 0, 0, 1, 0, 1, 0, 0]);

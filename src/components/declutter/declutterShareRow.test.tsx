@@ -134,7 +134,7 @@ describe("the seller's own listing carries the share row (Q2426)", () => {
 
   it("a paused listing (buyers can't open it) shows no share row", async () => {
     await panel("paused");
-    expect(screen.getByRole("button", { name: "Relist" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Put back on sale" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Share to Facebook" })).toBeNull();
   });
 });

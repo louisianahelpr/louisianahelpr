@@ -16,6 +16,8 @@ import { Dialog, DialogContent, DialogDescription, DialogDestructiveAction, Dial
 import { removeReportedQuestion, removeReportedReview } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { removeReportedShopReview } from "@/lib/shops/reviews";
+import { splitCopyPhotos } from "./adminListing";
+import { ListingPhotoRow } from "./AdminListingDialog";
 
 const LABEL: Record<string, string> = {
   message: "Reported message: ",
@@ -25,6 +27,8 @@ const LABEL: Record<string, string> = {
   shop_review: "Reported shop review: ",
   // Q2209: a Homes chat message (20261106191100 keeps the listing headline and the words, never a name).
   home_talk_message: "Reported Homes message: ",
+  // DEC-573: a Declutter listing as it read when it was reported (20261210211000 keeps title, price, words, photos).
+  declutter_item: "Reported listing: ",
 };
 
 type Part = "question" | "answer" | "review";
@@ -56,7 +60,9 @@ export function ReportedCopy({ report, onDone, gone = false }: {
   const isShopReview = report.reported_type === "shop_review";
   const isReview = report.reported_type === "declutter_review" || isShopReview;
   // Only a Declutter question, answer or review, or a Shops review, can be taken down from here; a message's copy is read-only.
-  const removable = report.reported_type.startsWith("declutter_") || isShopReview;
+  const isListing = report.reported_type === "declutter_item";
+  const removable = (report.reported_type.startsWith("declutter_") && !isListing) || isShopReview;
+  const copy = isListing ? splitCopyPhotos(report.reported_content) : { text: report.reported_content, photos: [] };
   const remove = async (part: Part) => {
     const why = reason.trim();
     if (!why) return;
@@ -81,7 +87,8 @@ export function ReportedCopy({ report, onDone, gone = false }: {
   );
   return (
     <div className="space-y-2 rounded-ds-sm bg-muted/50 p-3 text-ds-11" data-reported-copy={report.reported_type}>
-      <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><span className="font-semibold">{label}</span>{report.reported_content}</p>
+      <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><span className="font-semibold">{label}</span>{copy.text}</p>
+      {copy.photos.length > 0 && <ListingPhotoRow paths={copy.photos} label="Photos when it was reported" />}
       {gone && removable && <p className="font-semibold">{isReview ? "This review was removed." : "This question was removed."}</p>}
       {removable && open && !gone && (
         <div className="flex flex-wrap gap-2">

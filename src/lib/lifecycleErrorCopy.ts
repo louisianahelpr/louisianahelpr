@@ -862,6 +862,8 @@ export const RPC_ERROR_COPY = {
     photo_too_old: DC.photo_too_old,
     // Audit 1a #4 (20261029201542): the seller's photo before the buyer's booked day.
     porch_day_not_yet: DC.porch_day_not_yet,
+    // DEC-171 (20261211004102): the seller's photo after the booked day.
+    porch_day_over: DC.porch_day_over,
     // BUY-17 (20261103202118): the buyer's pickup photo waits for the seller's porch photo.
     porch_photo_not_in: "The seller hasn't posted the porch photo yet. You can take your pickup photo once it's in.",
     problem_open: DC.problem_open,
@@ -909,6 +911,17 @@ export const RPC_ERROR_COPY = {
     no_show_not_reported: DC.no_show_not_reported,
     not_authenticated: DC.not_authenticated,
     order_not_paid: DC.order_not_paid,
+    wrong_side: DC.wrong_side,
+  },
+  // FTU-0810 (fix queue 12-03 Q4-95): the seller's "I missed it" (20261210231722), and what declutter_close_paid_order raises.
+  declutter_seller_missed_it: {
+    account_restricted: DC.account_restricted,
+    already_paid_out: DC.already_paid_out,
+    item_not_found: DC.item_not_found,
+    no_show_not_reported: DC.no_show_not_reported,
+    not_authenticated: DC.not_authenticated,
+    order_not_paid: DC.order_not_paid,
+    problem_open: DC.problem_open,
     wrong_side: DC.wrong_side,
   },
   declutter_cancel_after_no_helpr: {
@@ -1824,6 +1837,7 @@ export const RPC_ERROR_COPY = {
     invalid_price: DC.invalid_price,
     invalid_status: DC.invalid_status,
     item_id_taken: "That listing already exists. Refresh and try again.",
+    item_in_review: DC.item_in_review,
     item_not_available: DC.item_not_available,
     item_not_editable: DC.item_not_editable,
     item_not_found: DC.item_not_found,
@@ -1925,6 +1939,7 @@ export const RPC_ERROR_COPY = {
     feature_disabled: DC.feature_disabled,
     invalid_action: DC.invalid_action,
     invalid_offer_amount: DC.invalid_offer_amount,
+    item_in_review: DC.item_in_review,
     item_not_available: DC.item_not_available,
     item_not_found: DC.item_not_found,
     not_authenticated: DC.not_authenticated,
@@ -1934,6 +1949,15 @@ export const RPC_ERROR_COPY = {
     offer_not_open: DC.offer_not_open,
     offer_too_low: DC.offer_too_low,
     other_side_unavailable: DC.other_side_unavailable,
+    under_18: DC.under_18,
+  },
+  // Q4-112 (DEC-089, 20261211050000): the seller ends their own offer to savers on one item.
+  declutter_cancel_saver_offer: {
+    account_restricted: DC.account_restricted,
+    feature_disabled: DC.feature_disabled,
+    invalid_action: DC.invalid_action,
+    not_authenticated: DC.not_authenticated,
+    offer_not_found: DC.offer_not_found,
     under_18: DC.under_18,
   },
   declutter_my_handover: {
@@ -2132,6 +2156,9 @@ export const RPC_ERROR_COPY = {
     feature_disabled: DC.feature_disabled,
     not_authenticated: DC.not_authenticated,
     not_away: DC.not_away,
+    // DEC-348 (20261211003000): I'm back keeps away mode on and says why.
+    pickup_windows_required: DC.pickup_windows_required,
+    away_seller_out: DC.away_seller_out,
   },
   // Declutter top 5 #2 (20261120012050): the Selling home's read, members only.
   declutter_selling_home: {
@@ -2147,6 +2174,8 @@ export const RPC_ERROR_COPY = {
     item_not_editable: DC.item_not_editable,
     price_above_listed: DC.price_above_listed,
     item_not_found: DC.item_not_found,
+    // DEC-361 (20261211004000): no private row and no saved pickup address for this spot.
+    listing_no_pickup_spot: DC.listing_no_pickup_spot,
     not_authenticated: DC.not_authenticated,
     under_18: DC.under_18,
   },

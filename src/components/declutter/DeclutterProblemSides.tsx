@@ -21,10 +21,12 @@ import { FallbackImg } from "./FallbackImg";
 import { ProblemPhotoPicker, uploadProblemPhotos } from "./DeclutterProblemPhotos";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { Textarea } from "@/components/ui/textarea";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import type { MsgKey } from "@/lib/i18n/en";
 import { fetchMyRefundedCents } from "@/lib/declutter/refundedCents";
+import { fetchRefundRequestView } from "@/lib/declutter/refundRequests";
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { t as tNow, useLanguage } from "@/lib/i18n/language";
 // Audit 11-30 #7 (High): both sides' box, the decision, the toasts and the confirm in the reader's language ("dpr.*").
@@ -45,6 +47,8 @@ export function ProblemPhotos({ paths }: { paths: string[] }) {
   const { t } = useLanguage();
   const { open, viewer } = useInAppPhotoViewer(srcs, srcs.map((_, i) => t("dpr.photo", { n: i + 1 })));
   if (paths.length === 0) return null;
+  // DEC-247 (fix queue 12-03 Q4-95): failed photo links showed no photos and no word.
+  if (urls.isError) return <ErrorState variant="inline" title={t("dpr.photosErr")} body={declutterErrorMessage(urls.error)} onRetry={() => void urls.refetch()} />;
   return (
     <div className="flex flex-wrap gap-2" data-problem-photos="">
       {(urls.data ?? []).map((u, i) => u
@@ -68,7 +72,9 @@ const DECIDED_WORDS: Record<NonNullable<OrderProblem["decision"]>, Record<"buyer
   redeliver: { buyer: "dpr.dec.redeliver.buyer", seller: "dpr.dec.redeliver.seller" },
 };
 
-export function DeclutterProblemDecided({ orderId, side }: { orderId: string; side: "buyer" | "seller" }) {
+export function DeclutterProblemDecided({ orderId, side, errorShownBelow = false }: { orderId: string; side: "buyer" | "seller";
+  /** DEC-247 (Q4-95): the card's open body holds DeclutterProblemSides, which already says the read failed. */
+  errorShownBelow?: boolean }) {
   const { t } = useLanguage();
   const problem = useQuery({ queryKey: ["declutter", "problem", orderId], queryFn: () => fetchOrderProblem(orderId) });
   const p = problem.data;
@@ -82,6 +88,8 @@ export function DeclutterProblemDecided({ orderId, side }: { orderId: string; si
     queryFn: () => fetchMyRefundedCents([orderId]),
     enabled: side === "buyer" && p?.status === "decided" && refundDecision,
   });
+  // DEC-247 (Q4-95): a failed read hid the decision line with no word.
+  if (problem.isError && !errorShownBelow) return <ErrorState variant="inline" title={t("dpr.loadErr")} body={declutterErrorMessage(problem.error)} onRetry={() => void problem.refetch()} />;
   if (!words) return null;
   const back = refundDecision && side === "buyer" ? refunded.data?.get(orderId) ?? 0 : 0;
   const line = back > 0 ? t("dpr.dec.refundAmt.buyer", { amount: formatPrice(back) }) : t(words);
@@ -102,7 +110,16 @@ function refundWhyWords(why: string, t: typeof tNow): string {
   if (why === "the seller did not answer in 24 hours") return t("dpr.why.noAnswer");
   if (why === "the seller agreed to a full refund but did not confirm getting the item back within 3 days") return t("dpr.why.noReturn");
   const offered = /^the seller offered (\$[\d.,]+) back and the buyer asked Louisiana Helpr to decide$/.exec(why);
-  return offered ? t("dpr.why.offered", { amount: offered[1] }) : why;
+  if (offered) return t("dpr.why.offered", { amount: offered[1] });
+  // DEC-250 review (Q4-63): the one tap after the seller's no (declutter_refund_ask_admin), with the buyer's own note
+  // kept as they wrote it.
+  const declined = /^the seller said no and the buyer asked Louisiana Helpr to decide(?:\. The buyer adds: ([\s\S]*))?$/.exec(why);
+  if (declined) return declined[1] ? t("dpr.why.declinedAdds", { note: declined[1].trim() }) : t("dpr.why.declined");
+  return why;
+}
+/** "Sent to us ...: {why}." with no doubled stop when the buyer's note already ends in one ("twice.." / "twice?."). */
+function refundWhyLine(why: string, t: typeof tNow): string {
+  return t("dpr.refundWhy", { why: refundWhyWords(why, t) }).replace(/([.!?…])\.$/, "$1");
 }
 
 export function DeclutterProblemSides({ orderId, side }: { orderId: string; side: "buyer" | "seller" }) {
@@ -134,9 +151,17 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  // DEC-252: the order card's own refund read (same key; never fetched from here). A report that came with a refund
+  // request whose return was agreed stays with us (problem_has_return), so it can't be taken back.
+  const refund = useQuery({ queryKey: ["declutter", "refund-request", orderId], queryFn: () => fetchRefundRequestView(orderId), enabled: false });
   const p = problem.data;
+  // DEC-247 (Q4-95): a failed read hid "Take back my report" and "Add your side" with no word. This box is on every order
+  // card (DeclutterHandoverViews), so it says so once; DeclutterProblemDecided reads the same query and stays quiet.
+  if (problem.isError) return <ErrorState variant="inline" title={t("dpr.loadErr")} body={declutterErrorMessage(problem.error)} onRetry={() => void problem.refetch()} />;
   if (!p || p.status !== "open") return null;
   const mine = p.reporter_side === side;
+  const req = refund.data?.request;
+  const returnAgreed = !!req && req.status === "to_admin" && !!req.return_way && (req.problem_id ?? p.id) === p.id;
   // NIGHT-BUYINGopenpr-8: this box said "You reported a problem: It's damaged." under the note's "Damaged, reported by
   // you." The note (ProblemOpenNote) says what and who once; this box shows each side's own words and photos.
   const whose: MsgKey = mine ? "dpr.whose.you" : p.reporter_side === "buyer" ? "dpr.whose.buyer" : p.reporter_side === "seller" ? "dpr.whose.seller" : p.reporter_side === "system" ? "dpr.whose.system" : "dpr.whose.helpr";
@@ -149,7 +174,7 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
       <p className="text-sm">
         <span className="font-semibold">{t(whose)}</span> "{reportNote.words}"
       </p>
-      {reportNote.why && <p className="text-ds-13 text-muted-foreground" data-problem-refund-why="">{t("dpr.refundWhy", { why: refundWhyWords(reportNote.why, t) })}</p>}
+      {reportNote.why && <p className="text-ds-13 text-muted-foreground" data-problem-refund-why="">{refundWhyLine(reportNote.why, t)}</p>}
       <ProblemPhotos paths={p.photo_paths ?? []} />
       {p.other_side_note && (
         <div className="space-y-1" data-problem-other-side="">
@@ -157,14 +182,16 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
           <ProblemPhotos paths={p.other_side_photo_paths ?? []} />
         </div>
       )}
-      {mine && (p.reporter_side === "buyer" || p.reporter_side === "seller") && (
+      {mine && (p.reporter_side === "buyer" || p.reporter_side === "seller") && (returnAgreed
+        ? <p className="text-ds-13 text-muted-foreground" data-problem-return-agreed="">{t("dpr.returnAgreed")}</p>
+        : (
         <Button type="button" variant="outline" size="sm" disabled={takeBack.isPending} onClick={() => setTakingBack(true)}>
           {t("dpr.takeBack")}
         </Button>
-      )}
+      ))}
       <ConfirmSheet open={takingBack} title={t("dpr.takeBackTitle")} confirmLabel={t("dpr.takeBackConfirm")} cancelLabel={t("dpr.keepReport")}
         pending={takeBack.isPending} onConfirm={() => takeBack.mutate(p)} onClose={() => setTakingBack(false)} testId="take-back-report">
-        {t("dpr.takeBackBody")}
+        {t(side === "buyer" ? "dpr.takeBackBody.buyer" : "dpr.takeBackBody.seller")}
       </ConfirmSheet>
       {!mine && !open && (
         <Button type="button" variant="outline" size="sm" onClick={() => { setNote(p.other_side_note ?? ""); setOpen(true); }}>

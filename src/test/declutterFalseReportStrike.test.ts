@@ -9,11 +9,11 @@
  * 2026-10-28): src/test/pglite/declutterFalseReportStrike.pglite.mjs. The admin screen's explicit choice:
  * src/components/admin/settings/DeclutterProblemsCard.test.tsx.
  *
- * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |   IF p_false_report THEN\n    UPDATE public.declutter_problems SET strike_given = true | IF false THEN\n    UPDATE public.declutter_problems SET strike_given = true
- * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |     PERFORM public.declutter_give_strike(p.reporter_id, p.reporter_side, 'false_report', |     PERFORM public.declutter_give_strike(o.buyer_id, 'buyer', 'false_report',
- * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |                          OR p_fault IS DISTINCT FROM p.reporter_side\n | \n
- * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |                          OR p_decision IS DISTINCT FROM CASE p.reporter_side WHEN 'buyer' THEN 'pay_seller' ELSE 'refund_buyer' END) THEN | ) THEN
- * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |      OR p_false_report IS NULL OR (p_false_report AND p_strike) THEN |      OR (p_false_report AND p_strike) THEN
+ * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |   IF p_false_report THEN\n    UPDATE public.declutter_problems SET strike_given = true | IF false THEN\n    UPDATE public.declutter_problems SET strike_given = true
+ * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |     PERFORM public.declutter_give_strike(p.reporter_id, p.reporter_side, 'false_report', |     PERFORM public.declutter_give_strike(o.buyer_id, 'buyer', 'false_report',
+ * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |                          OR p_fault IS DISTINCT FROM p.reporter_side\n | \n
+ * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |                          OR p_decision IS DISTINCT FROM CASE p.reporter_side WHEN 'buyer' THEN 'pay_seller' ELSE 'refund_buyer' END) THEN | ) THEN
+ * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |      OR p_false_report IS NULL OR (p_false_report AND p_strike) THEN |      OR (p_false_report AND p_strike) THEN
  * @mutate supabase/migrations/20261029000048_declutter_false_report_strike.sql |     'not_as_described', 'fake_offer', 'false_report')); |     'not_as_described', 'fake_offer'));
  * @mutate supabase/migrations/20261029000048_declutter_false_report_strike.sql | boolean) FROM PUBLIC, anon; | boolean) FROM PUBLIC;
  * @mutate src/lib/declutter/handover.ts |     ...(falseReport ? { p_false_report: true } : {}), |
@@ -71,8 +71,9 @@ describe("a strike for a proven false report (AL-5)", () => {
     }
     const reasons = [...(last ?? "").matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort();
     expect(reasons.length).toBeGreaterThan(7);
+    // DEC-237 (Q4-96, 20261211000500) added 'problem_decided' for an admin decision that fits no other reason.
     expect(reasons).toEqual(["cancelled_after_offers", "fake_offer", "false_report", "item_gone_after_sale", "missed_checkout",
-      "not_as_described", "not_picked_up", "seller_no_show"]);
+      "not_as_described", "not_picked_up", "problem_decided", "seller_no_show"]);
   });
 
   it("one function for PostgREST, closed to anon, open to the signed-in admin screen", () => {

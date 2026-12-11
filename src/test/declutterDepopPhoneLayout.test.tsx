@@ -157,8 +157,11 @@ describe("B. The phone search results page (Depop/Vinted item 7)", () => {
   it("Browse shows the heading and the bar on a phone while a search is typed, the bar right before the cards", () => {
     const src = code("src/components/declutter/DeclutterBrowseView.tsx");
     expect(src).toContain('const phoneResults = !desktop && q !== "" && itemsPhase !== "offline-empty";');
-    expect(src).toContain("{phoneResults && <DeclutterResultsHead query={query}");
-    const bar = src.indexOf("{phoneResults && <DeclutterResultsBar filterCount={filterCount} onFilters={() => setFiltersOpen(true)}");
+    // DEC-018 (Q4-93): the heading and the bar sit in one phone-only block (heading row, chips, bar).
+    const block = src.indexOf("{phoneResults ? (");
+    expect(block).toBeGreaterThan(0);
+    expect(src.indexOf("<DeclutterResultsHead query={query}", block)).toBeGreaterThan(block);
+    const bar = src.indexOf("<DeclutterResultsBar filterCount={filterCount} onFilters={() => setFiltersOpen(true)}", block);
     expect(bar).toBeGreaterThan(0);
     expect(src.indexOf('{itemsPhase === "offline-empty" ? (', bar)).toBeGreaterThan(bar);
     expect(src).toContain("onSort={(sort) => setFilters((f) => ({ ...f, sort }))}");

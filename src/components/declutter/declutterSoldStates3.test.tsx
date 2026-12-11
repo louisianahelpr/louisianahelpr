@@ -41,6 +41,8 @@ vi.mock("@/lib/declutter/handover", () => ({
   fetchMyBookings: async () => state.bookings,
   fetchMyPayouts: async () => [],
   fetchOpenProblems: async () => [],
+  // Q4-95 DEC-247: a failed problem read now says so (DeclutterProblemSides); the card has no problem.
+  fetchOrderProblem: async () => null,
   fetchMyHandover: async (orderId: string) => state.handover(orderId),
   handoverPhotoUrl: async () => "",
   fetchItemAddress: async () => null,

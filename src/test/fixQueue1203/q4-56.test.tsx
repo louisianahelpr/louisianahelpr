@@ -10,6 +10,26 @@
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |                 {t("sf.ph.makeCover")} |                 Make cover
  * @mutate src/components/declutter/SellProgress.tsx | {t(STEP_WORDS[r.step])} | {STEP_WORDS[r.step] === "sf.pg.photos" ? "Uploading photos" : t(STEP_WORDS[r.step])}
  * @mutate src/components/declutter/SellProgress.tsx | {t("sf.pg.readingNow")} | Reading your photos…
+ * @mutate src/components/declutter/SellerSetup.tsx | {save.isPending ? tr("dsu.saving") : tr("dsu.save")} | {save.isPending ? "Saving…" : "Save and continue"}
+ * @mutate src/components/declutter/AddressNeedsExactSpot.tsx | <p className="font-semibold">{t("dsl.exactSpot.head")}</p> | <p className="font-semibold">We found your area, but not your house on the map.</p>
+ * @mutate src/components/declutter/DeclutterMovingSaleDetails.tsx | {t("dms.name")} <span | Sale name <span
+ * @mutate src/lib/declutter/movingSale.ts |   return wordInLang("dms.outOn", `Moving out ${date}. ${items}.`, { date, items }); |   return `Moving out ${date}. ${items}.`;
+ * @mutate src/lib/declutter/moves.ts | return wordInLang("dms.rowPrice", "Give each item a price between $1 and $1,000."); | return "Give each item a price between $1 and $1,000.";
+ * @mutate src/lib/declutter/photos.ts |   return wordInLang("dph.uncleanable", LISTING_PHOTO_UNCLEANABLE); |   return LISTING_PHOTO_UNCLEANABLE;
+ * @mutate src/components/declutter/ListedForYouCard.tsx |                 {t("lfs.ap.notThis")} |                 Not this one
+ * @mutate src/components/declutter/ListedForYouCard.tsx | {rows.length === 1 ? t("lfs.ap.wroteOne", { who }) : t("lfs.ap.wroteN", { who, n: rows.length })} | {who} wrote these listings for you.
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | className="text-base font-semibold">{t("lfs.ap.title")}</h2> | className="text-base font-semibold">Waiting for your OK</h2>
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | placeholder={t("lfs.mw.notePh")} | placeholder="What to change"
+ * @mutate src/components/declutter/DeclutterSellSteps.tsx |           {t("lfs.rv.edit")} |           Edit
+ * @mutate src/components/declutter/sellForm.ts |   return wordInLang("dsu.noCity", NO_CITY_IN_ADDRESS); |   return NO_CITY_IN_ADDRESS;
+ * @mutate src/components/declutter/useSavedPickup.ts | line: usable.length === 1 ? wordInLang("dsv.pickupAt", `Pickup at ${first.label}`, { place: first.label }) | line: usable.length === 1 ? `Pickup at ${first.label}`
+ * @mutate src/components/declutter/useSellSaved.ts | notSaved: wordInLang("dsv.notSaved", NOT_SAVED), | notSaved: NOT_SAVED,
+ * @mutate src/lib/declutter/api.ts | readonly userMessage = wordInLang("dsv.alreadyPosted", "Already posted. It's under Selling."); | readonly userMessage = "Already posted. It's under Selling.";
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line) }))]; | ...HELPR_LIST_ROWS];
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | {t("sf.hl.notNow")} | Not now
+ * @mutate src/components/postjob/SellForMeBlanks.tsx | {t("sf.bl.missing")} | Answer this to continue.
+ * @mutate src/components/postjob/SellForMeBlanks.tsx | placeholder={t("sf.bl.howMany")} | placeholder="About how many?"
+ * @mutate src/components/postjob/SellForMeBlanks.tsx | {SIZE_CHOICE[j] ? t(SIZE_CHOICE[j]) : c} | {c}
  * @mutate src/components/declutter/sellForm.ts |   return category === "furniture" \|\| category === "appliances" ? "large" : "small"; |   return "small";
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -32,11 +52,22 @@ const h = vi.hoisted(() => ({
   aiFails: false,
   // Q4-56: the AI answers with this draft.
   aiDraft: null as unknown,
+  // FTU-1233: listings a Helpr wrote, and drafts a manager sent, waiting for the seller's OK.
+  listed: [] as unknown[],
+  // DEC-314: the device refuses to keep the work (private mode, a full phone).
+  diskFails: false,
+  waiting: [] as unknown[],
+}));
+vi.mock("@/lib/declutter/listForSeller", async (orig) => ({ ...(await orig<object>()), fetchListedForMe: async () => h.listed }));
+vi.mock("@/lib/declutter/managerMode", async (orig) => ({
+  ...(await orig<object>()),
+  fetchWaitingDrafts: async () => h.waiting,
+  useMyManagerGrants: () => ({ data: [{ role: "seller", status: "active", manager_first_name: "Rae" }] }),
 }));
 
 vi.mock("idb-keyval", () => ({
   get: async (k: string) => h.disk.get(k),
-  set: async (k: string, v: unknown) => void h.disk.set(k, v),
+  set: async (k: string, v: unknown) => { if (h.diskFails) throw new Error("QuotaExceededError"); h.disk.set(k, v); },
   del: async (k: string) => void h.disk.delete(k),
   delMany: async (ks: string[]) => ks.forEach((k) => h.disk.delete(k)),
   keys: async () => [...h.disk.keys()],
@@ -105,6 +136,24 @@ import { esSellForm } from "@/lib/i18n/esSellForm";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { SellerSetupGate } from "@/components/declutter/SellerSetup";
+import { AddressNeedsExactSpot } from "@/components/declutter/AddressNeedsExactSpot";
+import { MovingSaleDetails } from "@/components/declutter/DeclutterMovingSaleDetails";
+import { movingSaleLine, movingSaleWhen } from "@/lib/declutter/movingSale";
+import { moveRowProblem } from "@/lib/declutter/moves";
+import { unusablePhotosNote } from "@/lib/declutter/photos";
+import { noCityInAddress, NO_CITY_IN_ADDRESS } from "@/components/declutter/sellForm";
+import { pickupFromPlaces } from "@/components/declutter/useSavedPickup";
+import { ListedForYouCard } from "@/components/declutter/ListedForYouCard";
+import ManagerWaitingForOk from "@/components/declutter/ManagerWaitingForOk";
+import { ReviewRow } from "@/components/declutter/DeclutterSellSteps";
+import { enListForSeller } from "@/lib/i18n/enListForSeller";
+import { esListForSeller } from "@/lib/i18n/esListForSeller";
+import { enSuggest } from "@/lib/i18n/enSuggest";
+import { esSuggest } from "@/lib/i18n/esSuggest";
+import { HelprListExplainSheet, HELPR_LIST_ROWS } from "@/components/declutter/HelprListExplainSheet";
+import { SellForMeBlanks, SellForMePriceSuggestion } from "@/components/postjob/SellForMeBlanks";
+import { SELL_FOR_ME_BLANKS } from "@/lib/declutter/sellForMe";
 
 function open(entry = "/declutter/sell") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -133,6 +182,9 @@ beforeEach(() => {
   h.windows = [];
   h.aiFails = false;
   h.aiDraft = null;
+  h.listed = [];
+  h.waiting = [];
+  h.diskFails = false;
   let n = 0;
   URL.createObjectURL = vi.fn(() => `blob:preview-${++n}`);
   URL.revokeObjectURL = vi.fn();
@@ -234,5 +286,185 @@ describe("Q4-56: listing an item", () => {
     const reading = render(<ReadingPhotos adding={{ ready: 2, total: 5 }} sorting={{ done: 0, total: 3 }} found={0} />);
     for (const w of ["Leyendo sus fotos…", "Agregando fotos (2 de 5)", "Separando en artículos", "Escribiendo cada anuncio"]) expect(reading.container.textContent, w).toContain(w);
     expect(reading.container.textContent).not.toMatch(/Reading|Adding|Sorting|Writing/);
+  });
+});
+
+describe("Q4-56: the rest of selling reads in Spanish (DEC-314)", () => {
+  const wrap = (ui: React.ReactNode) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(<QueryClientProvider client={qc}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
+  };
+  const spanish = async () => { setLang("es"); await ensureLangLoaded(); };
+
+  it("DEC-314: the Set up selling screen reads in Spanish", async () => {
+    h.user = { id: "u1" };
+    await spanish();
+    const { container } = wrap(<SellerSetupGate><p>form</p></SellerSetupGate>);
+    // AppPage is mocked here (its title is checked in sellerSetup.test.tsx), so the screen's own words are read.
+    await screen.findByText(esDeclSell["dsu.intro"]);
+    for (const k of ["dsu.intro", "dsu.address", "dsu.addressPrivate", "dsu.when", "dsu.save"] as const) expect(container.textContent, k).toContain(esDeclSell[k]);
+    expect(screen.getByPlaceholderText(esDeclSell["dad.placeholder"])).toBeTruthy();
+    for (const w of ["Set up selling", "Pickup address", "When buyers can come", "Save and continue", "Buyers need to know"]) expect(container.textContent, w).not.toContain(w);
+  });
+
+  it("DEC-314: the exact-spot note and the moving sale's details read in Spanish", async () => {
+    await spanish();
+    const note = wrap(<AddressNeedsExactSpot typedAddress="1 Main St" inexact={{ address: "1 Main St" }} locating={false} shareMyLocation={async () => {}} />);
+    expect(note.container.textContent).toContain(esDeclSell["dsl.exactSpot.head"]);
+    expect(note.container.textContent).toContain(esDeclSell["dsl.exactSpot.btn"]);
+    expect(note.container.textContent).not.toMatch(/We found your area|I'm at this address/);
+    cleanup();
+    const sale = wrap(<MovingSaleDetails userId="u1" moveOutOn="2026-12-20" today="2026-12-07" />);
+    for (const k of ["dms.name", "dms.starts", "dms.publicNote", "dms.save"] as const) expect(sale.container.textContent, k).toContain(esDeclSell[k]);
+    expect(sale.container.textContent).not.toMatch(/Sale name|Sale starts|Save sale details/);
+  });
+
+  it("DEC-314: the moving sale line, the row checks, the photo notes and the saved-work notes read in Spanish", async () => {
+    await spanish();
+    expect(movingSaleLine("2026-12-07", 1, "2026-12-07")).toBe("Se muda hoy. 1 artículo a la venta.");
+    expect(movingSaleLine("2026-12-14", 12, "2026-12-07")).toMatch(/^Se muda el .+\. 12 artículos a la venta\.$/);
+    expect(movingSaleWhen("2026-12-01", "2026-12-14", 3, "2026-12-07")).toContain("3 artículos a la venta");
+    expect(moveRowProblem({ title: "Chair", price: "5000", floor: "" })).toBe(esDeclSell["dms.rowPrice"]);
+    expect(unusablePhotosNote([{ name: "a.heic", error: new Error("x") }])).toMatch(/^Esta foto no se agregó \(a\.heic\):/);
+    const realPhotos = await vi.importActual<typeof import("@/lib/declutter/photos")>("@/lib/declutter/photos");
+    await expect(realPhotos.cleanListingPhoto(new File(["x"], "a.txt", { type: "text/plain" }))).rejects.toThrow(esDeclSell["dph.onlyPhotos"]);
+    // Bytes that are not a picture cannot be cleaned: said in Spanish too.
+    await expect(realPhotos.cleanListingPhoto(new File(["not a picture"], "a.jpg", { type: "image/jpeg" }))).rejects.toThrow(esDeclSell["dph.uncleanable"]);
+    expect(noCityInAddress()).toBe(esDeclSell["dsu.noCity"]);
+    expect(pickupFromPlaces([{ id: "p", label: "Casa", address: "1 Main St, Baton Rouge, LA", area: "Baton Rouge", lat: 30, lng: -91, position: 0, weekdays: [] }])?.line).toBe("Recogida en Casa");
+    const { AlreadyPosted } = await vi.importActual<typeof import("@/lib/declutter/api")>("@/lib/declutter/api");
+    expect(new AlreadyPosted("i1").userMessage).toBe(esDeclSell["dsv.alreadyPosted"]);
+    // English readers keep the exact English.
+    __resetLangForTests();
+    expect(noCityInAddress()).toBe(NO_CITY_IN_ADDRESS);
+    expect(movingSaleLine("2026-12-07", 2, "2026-12-07")).toBe("Moving out today. 2 items for sale.");
+  });
+
+  it("DEC-314: a listing this device could not keep says so in Spanish", async () => {
+    h.diskFails = true;
+    await spanish();
+    open();
+    await waitFor(() => expect(document.getElementById("sell-files")).not.toBeNull());
+    addPhotos("a.jpg");
+    await screen.findByText(esDeclSell["dsv.notSaved"], {}, { timeout: 4000 });
+    expect(screen.queryByText(enDeclSell["dsv.notSaved"])).toBeNull();
+  });
+
+  it("DEC-314: every new selling word has a Spanish twin and reads plainly", () => {
+    const keys = (Object.keys(enDeclSell) as (keyof typeof enDeclSell)[]).filter((k) => /^(dsu|dad|dms|dph|dsv)\./.test(k));
+    expect(keys.length).toBeGreaterThan(60);
+    for (const k of keys) {
+      expect(esDeclSell[k], k).toBeTruthy();
+      expect(esDeclSell[k], `${k} still English`).not.toBe(enDeclSell[k]);
+      expect(enDeclSell[k], k).not.toMatch(/\u2014|!/);
+      expect(esDeclSell[k], k).not.toMatch(/\u2014/);
+    }
+  });
+});
+
+describe("Q4-56: the approval cards and review rows read in Spanish (FTU-1233)", () => {
+  const wrap = (ui: React.ReactNode) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(<QueryClientProvider client={qc}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
+  };
+
+  it("FTU-1233: a Helpr's listings waiting for the seller's OK read in Spanish", async () => {
+    h.listed = [
+      { item_id: "i1", job_id: "j1", title: "Mesa", price_cents: 2000, floor_price_cents: 2000, helpr_first_name: "Ana", sent_at: null },
+      { item_id: "i2", job_id: "j1", title: "Silla", price_cents: 1000, floor_price_cents: 1000, helpr_first_name: "Ana", sent_at: null },
+    ];
+    setLang("es");
+    await ensureLangLoaded();
+    const { container } = wrap(<ListedForYouCard userId="u1" />);
+    await screen.findByText("Mesa");
+    for (const w of ["Ana escribió estas 2 publicaciones por usted.", "Esta no", "Aprobar las 2"]) expect(container.textContent, w).toContain(w);
+    for (const w of ["wrote these", "Not this one", "Approve all"]) expect(container.textContent, w).not.toContain(w);
+  });
+
+  it("FTU-1233: a manager's drafts waiting for the seller's OK read in Spanish", async () => {
+    h.waiting = [{ item_id: "i1", title: "Mesa", price_cents: 0, submitted_at: "2026-12-07T10:00:00Z" }];
+    setLang("es");
+    await ensureLangLoaded();
+    const { container } = wrap(<ManagerWaitingForOk userId="u1" />);
+    await screen.findByText("Mesa");
+    expect(screen.getByRole("heading", { name: esListForSeller["lfs.ap.title"] })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: esListForSeller["lfs.mw.sendBack"] }));
+    expect(screen.getByPlaceholderText(esListForSeller["lfs.mw.notePh"])).toBeTruthy();
+    expect(container.textContent).toContain(esListForSeller["lfs.mw.nextTick"]);
+    for (const w of ["Waiting for your OK", "Send back", "Approve", "Next:", "Free"]) expect(container.textContent, w).not.toContain(w);
+  });
+
+  it("FTU-1233: the review rows' Edit button reads in Spanish", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    wrap(<ul><ReviewRow title="Fotos" body="2 fotos" onEdit={() => {}} /></ul>);
+    expect(screen.getByRole("button", { name: "Editar fotos" }).textContent).toBe("Editar");
+  });
+
+  it("FTU-1233: every new approval word has a Spanish twin and reads plainly", () => {
+    const keys = (Object.keys(enListForSeller) as (keyof typeof enListForSeller)[]).filter((k) => /^lfs\.(ap\.(notYet|approved|removed|removeFailed|yourHelpr|wrote|notThis|approve)|mw\.|rv\.)/.test(k));
+    expect(keys.length).toBeGreaterThan(20);
+    for (const k of keys) {
+      expect(esListForSeller[k], k).toBeTruthy();
+      expect(esListForSeller[k], `${k} still English`).not.toBe(enListForSeller[k]);
+      expect(enListForSeller[k], k).not.toMatch(/\u2014|!/);
+    }
+    expect(esSuggest["sug.thanks"]).toBeTruthy();
+    expect(esSuggest["sug.thanks"]).not.toBe(enSuggest["sug.thanks"]);
+  });
+});
+
+describe("Q4-56: the Helpr-list-it sheet and the sell-for-me blanks read in Spanish (FTU-1233)", () => {
+  const blanks = SELL_FOR_ME_BLANKS.map((b) => `${b.label}: ${b.placeholder}`).join("\n");
+  const english = ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell", "Not now", "Continue"];
+
+  it("FTU-1233: 'How having a Helpr list it works' has no English row or button for a Spanish member", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    render(<MemoryRouter><HelprListExplainSheet open onClose={() => {}} /></MemoryRouter>);
+    const sheet = await waitFor(() => { const el = document.querySelector("[data-helpr-explain]"); expect(el).not.toBeNull(); return el!; });
+    const titles = [...sheet.querySelectorAll("dt")].map((d) => d.textContent);
+    expect(titles).toEqual(["sf.hl.whoTitle", "sf.hl.r1Title", "sf.hl.r2Title", "sf.hl.r3Title", "sf.hl.r4Title", "sf.hl.r5Title"].map((k) => esSellForm[k as keyof typeof esSellForm]));
+    expect(sheet.textContent).toContain(esSellForm["sf.hl.r2Line"]);
+    expect(screen.getByRole("button", { name: esSellForm["sf.hl.notNow"] })).toBeTruthy();
+    expect(screen.getByRole("button", { name: esSellForm["sf.hl.continue"] })).toBeTruthy();
+    for (const w of english) expect(screen.queryByText(w), w).toBeNull();
+    for (const r of HELPR_LIST_ROWS) expect(sheet.textContent, r.line).not.toContain(r.line);
+  });
+
+  it("FTU-1233: English readers keep the exact English rows and buttons", () => {
+    render(<MemoryRouter><HelprListExplainSheet open onClose={() => {}} /></MemoryRouter>);
+    for (const w of english) expect(screen.getAllByText(w).length, w).toBeGreaterThan(0);
+    expect(HELPR_LIST_ROWS.map((r) => r.title)).toEqual(english.slice(0, 5));
+  });
+
+  it("FTU-1233: the sell-for-me blanks and price suggestion read in Spanish, and the answer stays the English line", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    let desc = blanks;
+    const { container } = render(<SellForMeBlanks description={desc} setDescription={(v) => { desc = v; }} refused />);
+    expect(screen.getAllByText(esSellForm["sf.bl.missing"]).length).toBe(2);
+    expect(screen.getByPlaceholderText(esSellForm["sf.bl.howMany"])).toBeTruthy();
+    for (const k of ["sf.bl.countLabel", "sf.bl.sizeLabel", "sf.bl.small", "sf.bl.furniture", "sf.bl.mix"] as const) expect(container.textContent, k).toContain(esSellForm[k]);
+    for (const w of ["Answer this to continue.", "How many items", "Rough size", "Small things", "Furniture", "A mix"]) expect(container.textContent, w).not.toContain(w);
+    fireEvent.click(screen.getByRole("button", { name: esSellForm["sf.bl.furniture"] }));
+    expect(desc).toContain("Rough size: Furniture");
+    cleanup();
+    const price = render(<SellForMePriceSuggestion description={"How many items: 12"} budget={0} onUse={() => {}} />);
+    expect(price.container.textContent).toContain("Sugerido para unos 12 artículos");
+    expect(screen.getByRole("region", { name: esSellForm["sf.bl.suggestedAria"] })).toBeTruthy();
+    expect(price.container.textContent).toMatch(/Usar \$\d+/);
+    expect(price.container.textContent).not.toMatch(/Suggested|About 10 minutes|Use \$/);
+  });
+
+  it("FTU-1233: every new sheet and blank word has a Spanish twin and reads plainly", () => {
+    const keys = (Object.keys(enSellForm) as (keyof typeof enSellForm)[]).filter((k) => /^sf\.(hl\.(r\d|notNow|continue)|bl\.)/.test(k));
+    expect(keys.length).toBeGreaterThan(20);
+    for (const k of keys) {
+      expect(esSellForm[k], k).toBeTruthy();
+      expect(esSellForm[k], `${k} still English`).not.toBe(enSellForm[k]);
+      expect(enSellForm[k], k).not.toMatch(/\u2014|!/);
+      expect(esSellForm[k], k).not.toMatch(/\u2014/);
+    }
   });
 });

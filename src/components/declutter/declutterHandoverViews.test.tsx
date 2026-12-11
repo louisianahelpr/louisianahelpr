@@ -731,8 +731,9 @@ describe("Declutter slice 4: paid-order cards", () => {
   });
 
   it("Report a problem needs a note and sends the reason (rows 15, 67)", async () => {
-    // D2-9: offered once the booked time is over.
+    // D2-9: offered once the booked time is over. (DEC-249: after the seller's "Picked up", so "I didn't get it" is offered.)
     state.bookings = [slot(20)];
+    state.handover = { seller_confirmed_at: new Date(Date.now() - 10 * 60_000).toISOString() };
     show([line()]);
     fireEvent.click(await screen.findByRole("button", { name: "Report a problem" }));
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
@@ -750,7 +751,7 @@ describe("Declutter slice 4: paid-order cards", () => {
 
   // Q2627 (audit 1102c R2, lead 11-02): the seller's Report a problem opened with "The buyer didn't come" preselected,
   // though that path is "They didn't show". Nothing is preselected; Send waits for the seller's own pick.
-  // @mutate src/components/declutter/DeclutterProblemForm.tsx | reasons.some(([r]) => r === picked) ? picked : null; | reasons.some(([r]) => r === picked) ? picked : reasons[0][0];
+  // @mutate src/components/declutter/DeclutterProblemForm.tsx | shown.some(([r]) => r === picked) ? picked : null; | shown.some(([r]) => r === picked) ? picked : shown[0][0];
   // @mutate src/components/declutter/DeclutterProblemForm.tsx | disabled={send.isPending \|\| !reason \|\| note | disabled={send.isPending \|\| note
   it("Q2627: the seller's Report a problem preselects nothing; Send waits for a pick", async () => {
     state.bookings = [slot(20)];
@@ -778,6 +779,8 @@ describe("Declutter slice 4: paid-order cards", () => {
     // reached from Report a problem once the booked pickup is over (D2-9).
     state.bookings = [slot(20)];
     state.problemPhotos = false;
+    // DEC-249 (Q4-96): after the seller's "Picked up" there is no They didn't show, so "I didn't get it" is offered here.
+    state.handover = { seller_confirmed_at: new Date(Date.now() - 10 * 60_000).toISOString() };
     const off = show([line()]);
     fireEvent.click(await screen.findByRole("button", { name: "Report a problem" }));
     expect(screen.queryByRole("group", { name: "Photos" })).toBeNull();
@@ -798,7 +801,7 @@ describe("Declutter slice 4: paid-order cards", () => {
 
   // Audit 1030 DB-12: after Louisiana Helpr paid the seller, the card said only "Handed over."; it now says what was
   // decided (declutter_order_problem's decision, 20261030080104), on the card itself, not only in a notice.
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {done && !problem && !(body && refundRequests && items > 0 && refund.data?.request?.admin_decided) && <Suspense fallback={null}><DeclutterProblemDecided orderId={order.orderId} side={order.side} /></Suspense>}\n |
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {done && !problem && !(body && refundRequests && items > 0 && refund.data?.request?.admin_decided) && <Suspense fallback={null}><DeclutterProblemDecided orderId={order.orderId} side={order.side} errorShownBelow={body} /></Suspense>}\n |
   // NIGHT-BUYINGopenpr-8: the buyer's card read tracker, then the problem note; the seller's put the note above its
   // tracker. Both now read tracker, then the note (once), then each side's words.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {problem && view && <ProblemOpenNote | {problem && <ProblemOpenNote
@@ -1596,17 +1599,31 @@ describe("D2-11 / D2-8: problem reasons fit the side and the stage", () => {
   });
   const options = () => within(screen.getByRole("radiogroup", { name: "What went wrong?" })).getAllByRole("radio").map((o) => o.textContent);
 
+  // DEC-249 / FTU-0809 (Q4-96): while "They didn't show" is on the card the form leaves out the no-show reason (that
+  // button is the way to say it). Once it is gone (here: the seller's "Picked up", seller_confirmed_at) it is back.
   it("after the booked time, nothing handed over: the buyer's reasons start with I didn't get it, no damage words", async () => {
     state.bookings = [slot(20)];
+    state.handover = { seller_confirmed_at: new Date(Date.now() - 10 * 60_000).toISOString() };
     show([line()]);
     fireEvent.click(await screen.findByRole("button", { name: "Report a problem" }));
-    expect(options()).toEqual(["I didn't get it", "I felt unsafe", "Something else"]);
+    await waitFor(() => expect(options()).toEqual(["I didn't get it", "I felt unsafe", "Something else"]));
+  });
+
+  it("DEC-249: with They didn't show on the card, the buyer's form leaves out I didn't get it and points to the button", async () => {
+    state.bookings = [slot(20)];
+    show([line()]);
+    expect(await screen.findByRole("button", { name: "They didn't show" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Report a problem" }));
+    await waitFor(() => expect(options()).toEqual(["I felt unsafe", "Something else"]));
+    expect(document.querySelector("[data-problem-use-no-show]")).not.toBeNull();
   });
 
   it("the seller gets their own reasons, never the buyer's", async () => {
     state.bookings = [slot(20)];
+    state.handover = { seller_confirmed_at: new Date(Date.now() - 10 * 60_000).toISOString() };
     show([line({ my_side: "seller" })]);
     fireEvent.click(await screen.findByRole("button", { name: "Report a problem" }));
+    await waitFor(() => expect(options()[0]).toBe("The buyer didn't come"));
     const o = options();
     expect(o[0]).toBe("The buyer didn't come");
     for (const buyerReason of ["I didn't get it", "It's damaged", "It isn't as described"]) expect(o).not.toContain(buyerReason);

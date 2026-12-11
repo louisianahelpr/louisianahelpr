@@ -7,8 +7,8 @@
  * PGlite proof src/test/pglite/declutterListingRounds.pglite.mjs.
  *
  * @mutate supabase/migrations/20261028164424_declutter_listing_rounds.sql |     NEW.listed_until := now() + interval '30 days'; |     NEW.listed_until := now() + interval '60 days';
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |       ELSIF r.relist_count < 3 THEN |       ELSIF r.relist_count < 5 THEN
- * @mutate supabase/migrations/20261120152652_declutter_haul_away_opt_in.sql |        AND i.listed_until <= now() + interval '3 days' |        AND i.listed_until <= now() + interval '1 hour'
+ * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |       ELSIF r.relist_count < 3 THEN |       ELSIF r.relist_count < 5 THEN
+ * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |        AND i.listed_until <= now() + interval '3 days' |        AND i.listed_until <= now() + interval '1 hour'
  * @mutate supabase/migrations/20261028164424_declutter_listing_rounds.sql |     PERFORM cron.schedule('declutter-listing-rounds', '31 * * * *', |     PERFORM cron.schedule('declutter-listing-rounds-off', '31 * * * *',
  * @mutate src/lib/i18n/enListingParts.ts |   "lp.life": "30 days. If it hasn't sold, it goes back up by itself up to 3 more times (about 4 months). We'll remind you before each round ends.", |   "lp.life": "Until it sells or you take it down.",
  */
@@ -45,11 +45,13 @@ describe("Declutter listing rounds: the words match the rule the server runs", (
     expect(LISTING_LIFETIME).toContain("up to 3 more times");
   });
 
-  it("the seller is reminded 3 days before each round ends, once per round, through declutter_notify", () => {
+  it("the seller is reminded 3 days before each round ends, once per round, through declutter_notify (rolled up per run, Q4-64 DEC-347)", () => {
     const b = body("declutter_listing_rounds_sweep");
     expect(b).toContain("AND i.listed_until <= now() + interval '3 days'");
     expect(b).toContain("AND i.round_nudged IS DISTINCT FROM i.relist_count");
-    expect(b).toContain("PERFORM public.declutter_notify(it.seller_id, 'info',");
+    // Q4-64 DEC-347: through declutter_notify_rollup, which sends the single notice via declutter_notify.
+    expect(b).toContain("PERFORM public.declutter_notify_rollup(it.seller_id, 'info',");
+    expect(body("declutter_notify_rollup")).toContain("PERFORM public.declutter_notify(p_user, p_type, p_title, p_message, p_link, p_other);");
     expect(LISTING_LIFETIME).toContain("remind you before each round ends");
   });
 

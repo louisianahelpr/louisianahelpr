@@ -20,7 +20,8 @@ const read = (f: string) => blankComments(readFileSync(resolve(REPO, f), "utf8")
 const CARDS: Array<[file: string, title: string, extra: RegExp | null]> = [
   // DEC-357 (audit 12-03): "I can deliver" reads the dictionary now (lp.sd.title).
   ["src/components/declutter/SellerDeliverySettings.tsx", '{t("lp.sd.title")}', null],
-  ["src/components/declutter/MeetupTimesCard.tsx", '"Police spot meetup times"', /disabled=\{saved\.isLoading\}/],
+  // FTU-0849 (Q4-56): Meetup times reads the dictionary now (dsl.mt.title).
+  ["src/components/declutter/MeetupTimesCard.tsx", '{t("dsl.mt.title")}', /disabled=\{saved\.isLoading\}/],
 ];
 
 describe("folding settings cards open on the shared CardDisclosureHeader (Q2709)", () => {

@@ -60,6 +60,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 type Pickup = "porch" | "pickup_home" | "meetup";
 

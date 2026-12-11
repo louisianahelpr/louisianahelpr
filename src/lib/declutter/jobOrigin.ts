@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { unwrap } from "@/lib/supabaseResult";
 import { useFeature } from "@/hooks/useFeature";
 
 export type DeclutterJobOrigin = {
@@ -29,13 +30,10 @@ function parse(raw: unknown): DeclutterJobOrigin | null {
   return { kind: o.kind, orderId: typeof o.order_id === "string" ? o.order_id : null, items };
 }
 
-export async function fetchDeclutterJobOrigin(jobId: string): Promise<DeclutterJobOrigin | null> {
+async function fetchDeclutterJobOrigin(jobId: string): Promise<DeclutterJobOrigin | null> {
   const res = await supabase.rpc("declutter_job_origin", { p_job_id: jobId });
-  if (res.error) {
-    if (isMissingRpcNamed(res.error, "declutter_job_origin")) return null;
-    throw res.error;
-  }
-  return parse(res.data);
+  if (isMissingRpcNamed(res.error, "declutter_job_origin")) return null;
+  return parse(unwrap(res));
 }
 
 /** One query key for the job page, the posted card, Book again and PaymentSuccess, so the read is shared. */

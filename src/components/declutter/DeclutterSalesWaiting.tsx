@@ -22,7 +22,7 @@ import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
 import { HandCoins } from "lucide-react";
 import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 type Kind = "paid" | "free" | "swap";
 const FIELDS = ["heading", "line", "cancel", "sheetTitle", "keep", "done", "body"] as const;

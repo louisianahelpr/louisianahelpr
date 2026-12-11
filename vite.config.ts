@@ -1546,6 +1546,23 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
             },
+            // Q178 (12-11): every chunk of its own is one more hashed name in main's and index's preload maps, which every
+            // page downloads. These are leaves of a few hundred bytes the bundler had given a chunk each: seven that the
+            // Declutter item page and the Buying tab both load, and nine with no imports of their own.
+            {
+              name: "decl-leaves",
+              test: /[\\/]src[\\/]components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|itemPhotoFrame\.ts)$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            {
+              name: "tiny-leaves",
+              test: /[\\/]src[\\/](components[\\/](declutter[\\/]focusSheetItself|profile[\\/]strikeNote|landing[\\/](heroSearch|landingShell|hireSteps)|ui[\\/](chromeIcon|fieldSurface)|admin[\\/]adminEmptyState)|pages[\\/]info[\\/]shortInfoCard)\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
             // Its own chunk, not small-leaves: Profile's first screen also imports it, and must not reach the
             // signed-in-deep modules above (check-deferred-vendors).
             // + lib/feedPhase.ts (Builder 1, 11-11): useFeedPhase's only import. In browse-first-screen it made this chunk import

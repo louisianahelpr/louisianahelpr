@@ -117,6 +117,7 @@ const EXPECTED_CALLERS = [
   // prices as service_role) and it gets the real answer through the pg_trigger_depth() > 0 arm.
   "declutter_price_drop_alert",
     "declutter_question_notice",
+    "declutter_question_tells_manager",
   // The Free change (Q2487, 20261030064021): the caller (declutter_assert_member() / auth.uid()) and the seller or asker.
   "declutter_request_free",
   "declutter_respond_offer",

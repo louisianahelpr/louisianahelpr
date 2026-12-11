@@ -2886,6 +2886,7 @@ export type Database = {
           amount_cents: number
           awaiting: string
           buyer_id: string
+          close_reason: string | null
           closed_at: string | null
           counter_count: number
           created_at: string
@@ -2905,6 +2906,7 @@ export type Database = {
           amount_cents: number
           awaiting: string
           buyer_id: string
+          close_reason?: string | null
           closed_at?: string | null
           counter_count?: number
           created_at?: string
@@ -2924,6 +2926,7 @@ export type Database = {
           amount_cents?: number
           awaiting?: string
           buyer_id?: string
+          close_reason?: string | null
           closed_at?: string | null
           counter_count?: number
           created_at?: string

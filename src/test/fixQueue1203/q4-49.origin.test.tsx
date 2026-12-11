@@ -7,6 +7,7 @@
  * src/test/pglite/declutterJobOriginQ449.pglite.mjs (ALL PASS applied 3x; 9 FAIL with NEW_MIGRATION=skip). This file
  * pins the newest definition's privacy rules and renders the client pieces against a stubbed RPC.
  *
+ * @mutate supabase/migrations/20261210180100_declutter_job_origin.sql | WHERE j.id = p_job_id AND v_uid IS NOT NULL; | WHERE j.id = p_job_id;
  * @mutate supabase/migrations/20261210180100_declutter_job_origin.sql |   IF NOT v_is_poster AND v_helper IS DISTINCT FROM v_uid THEN |   IF false THEN
  * @mutate supabase/migrations/20261210180100_declutter_job_origin.sql |     'order_id', CASE WHEN v_is_poster AND v_buyer IS NOT DISTINCT FROM v_uid THEN v_order END, |     'order_id', v_order,
  * @mutate src/components/declutter/DeclutterJobOrigin.tsx |       {it.id && o.kind === "haul_away" ? <Link | {false ? <Link
@@ -86,7 +87,7 @@ describe("DEC-534 the server tells only the job's two sides where it came from",
   it("DEC-534 declutter_job_origin answers the poster and hired Helpr only; the order id to the buyer, item ids to the poster", () => {
     const body = newestFn("declutter_job_origin");
     expect(body).toMatch(/SECURITY DEFINER/);
-    expect(body).toContain("IF p_job_id IS NULL OR v_uid IS NULL THEN");
+    expect(body).toContain("WHERE j.id = p_job_id AND v_uid IS NOT NULL;");
     expect(body).toContain("IF NOT v_is_poster AND v_helper IS DISTINCT FROM v_uid THEN");
     expect(body).toContain("'order_id', CASE WHEN v_is_poster AND v_buyer IS NOT DISTINCT FROM v_uid THEN v_order END,");
     expect(body.match(/'id', CASE WHEN v_is_poster THEN i\.id END/g)?.length).toBe(2);

@@ -432,7 +432,14 @@ describe("Q137: a seed subject never notifies a real person", () => {
     ]);
     // D4-11 (2026-10-30): declutter_wanted_email only posts; its two callers write the row first and apply the boundary.
     expect(liveDef("declutter_wanted_notify")!.body).toMatch(/IF v_id IS NOT NULL THEN\s+PERFORM public\.declutter_wanted_email/);
-    expect(liveDef("declutter_wanted_reply")!.body).toMatch(/public\.declutter_notify\(w\.user_id[\s\S]*?IF NOT \(COALESCE\(\(SELECT o\.is_seed[\s\S]*?public\.declutter_wanted_email\(w\.user_id/);
+    // DEC-421 (20261211000500): declutter_wanted_reply no longer emails by itself. Its notice is a declutter_offers row
+    // written through declutter_notify with the seller as the actor (the seed boundary above), and
+    // trg_email_declutter_notice emails from that row.
+    const reply = liveDef("declutter_wanted_reply")!.body;
+    expect(reply).not.toMatch(/public\.declutter_wanted_email\s*\(/);
+    const replyNotices = [...reply.matchAll(/public\.declutter_notify\(w\.user_id,[\s\S]*?\);/g)].map((m) => m[0]);
+    expect(replyNotices.length).toBe(2);
+    for (const n of replyNotices) expect(n).toMatch(/v_uid\);$/);
     // Q1575: the back-out email rides beside the RPCs' own notifications row,
     // so it applies the row's seed boundary itself instead of writing a second row.
     // Q2275: the Declutter saved-search sender writes its row through declutter_notify (the seller as the seed actor).

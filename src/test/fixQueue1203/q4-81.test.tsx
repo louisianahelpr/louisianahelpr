@@ -262,8 +262,8 @@ describe("Q4-81 Haul it away", () => {
   it("DEC-540: an open haul-away checkout links to the job to finish paying, and says what happens if it closes", () => {
     show(<HaulAwayItemLine row={haulRow({ state: "paying", job_id: "j9" })} />);
     const line = document.querySelector("[data-haul-state=paying]") as HTMLElement;
-    expect(line.textContent).toMatch(/^Your haul-away checkout is still open\. Finish paying on the job, or wait about an hour for it to close\./);
-    expect(within(line).getByRole("link", { name: "Finish paying" }).getAttribute("href")).toBe("/jobs/j9");
+    expect(line.textContent).toMatch(/^Your haul-away checkout is still open\. Pay for the job, or wait about an hour for it to close\./);
+    expect(within(line).getByRole("link", { name: "Pay for the job" }).getAttribute("href")).toBe("/jobs/j9");
     expect(line.textContent).not.toMatch(/Pay there|that payment page/);
     cleanup();
     show(<HaulAwayItemLine row={haulRow({ state: "paying", job_id: null })} />);
@@ -287,7 +287,7 @@ describe("Q4-81 Haul it away", () => {
   it("DEC-390 (review): with charities near, the choice list is the only \"where it goes\"; no fixed Helpr's-pick line", async () => {
     const { container } = show(<HaulAwayCard group={[haulRow({})]} />);
     const group = await screen.findByRole("radiogroup", { name: "Pick where it goes" });
-    await waitFor(() => expect(screen.queryByText(/The Helpr's pick of a donation center/)).toBeNull());
+    expect(screen.queryByText(/The Helpr's pick of a donation center/)).toBeNull();
     expect(screen.queryByText("Where it goes")).toBeNull();
     expect(container.querySelector("[data-haul-where]")).toBeNull();
     // The choice sits right after the "didn't sell" row, before the pay line and the one button.

@@ -10,6 +10,7 @@ export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
   "declutter_admin_flagged_sales", "declutter_admin_open_problems", "declutter_admin_orders", "declutter_admin_pending_items", "declutter_admin_problem_case",
   "declutter_admin_problem_talk", "declutter_admin_reported_items", "declutter_admin_reported_questions",
   "declutter_admin_reported_reviews", "declutter_admin_reported_wanted", "declutter_admin_waiting_orders", "declutter_auto_free_days_state",
+  "declutter_block_preview", "declutter_free_picked_for_item", "declutter_job_origin",
   "declutter_both_reviewed", "declutter_bundle_applies", "declutter_bundle_preview", "declutter_bundle_rule", "declutter_bundle_sellers",
   "declutter_checkout_porch_days", "declutter_chosen_meetup_hours", "declutter_delivery_open_times",
   "declutter_delivery_raise_status", "declutter_donation_partners_near", "declutter_dropped_into_budget",
@@ -32,7 +33,7 @@ export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
   "declutter_seller_item_private", "declutter_seller_moving_sale", "declutter_seller_on_time_handovers", "declutter_seller_pickup_count", "declutter_seller_porch_places", "declutter_seller_away_until", "declutter_selling_home",
   "declutter_seller_sold_count", "declutter_setup_helpr", "declutter_sold_item_card", "declutter_visible_reviews", "declutter_wanted_browse", "declutter_wanted_for_answer",
   "get_public_profile_stats", "get_safe_profiles", "get_user_last_active", "helpr_my_delivery_strikes", "helpr_my_route", "helpr_my_tasks", "helpr_route_suggestions",
-  "helpr_task_no_show_report", "helpr_task_pickup_windows", "helpr_task_same_pickup_slot", "helpr_task_talk_view",
+  "helpr_task_no_show_report", "helpr_task_pickup_windows", "helpr_task_review_open", "helpr_task_same_pickup_slot", "helpr_task_talk_view",
   "helpr_task_view", "helpr_tasks_open_count", "helpr_tasks_open_near",
 ]);
 

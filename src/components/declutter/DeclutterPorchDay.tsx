@@ -20,7 +20,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { getLang } from "@/lib/i18n/currentLang";
 import "@/lib/i18n/enDeclBuy";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 /** "2026-10-29" -> a local date (never shifted by the device's time zone). */
 function localDay(day: string): Date {

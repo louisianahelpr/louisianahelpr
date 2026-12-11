@@ -64,10 +64,12 @@ const ROOT = join(__dirname, "../../..");
 const MIG = join(ROOT, "supabase/migrations");
 
 /** The newest CREATE matching `re` (a function: to its dollar-quote close; a trigger: to its `;`) across every migration, comments blanked. */
+// Read and blanked once: each lookup walked every migration again, and DEC-533's nine lookups ran past the timeout.
+let blanked: [string, string][] | null = null;
+const migrations = () => (blanked ??= readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort().map((f) => [f, blankSqlComments(readFileSync(join(MIG, f), "utf8"))]));
 function newest(re: RegExp, dollarBody: boolean): { file: string; text: string } {
   let hit: { file: string; text: string } | null = null;
-  for (const f of readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort()) {
-    const sql = blankSqlComments(readFileSync(join(MIG, f), "utf8"));
+  for (const [f, sql] of migrations()) {
     const m = [...sql.matchAll(re)].at(-1);
     if (!m) continue;
     const rest = sql.slice(m.index);
@@ -123,7 +125,7 @@ describe("Q4-49 server fixes (newest definitions)", () => {
     expect(offer).toContain("declutter_notify_manager(o.seller_id, 'offers'");
     expect(trigger("trg_declutter_question_tells_manager").text).toMatch(/AFTER INSERT ON public\.declutter_questions/);
     expect(fn("declutter_question_tells_manager").text).toContain("declutter_notify_manager(v_item.seller_id, 'messages'");
-    expect(trigger("trg_declutter_order_paid_tells_manager").text).toMatch(/WHEN \(NEW\.status = 'paid' AND OLD\.status IS DISTINCT FROM 'paid' AND NOT NEW\.is_seed\)/);
+    expect(trigger("trg_declutter_orders_paid_tells_manager").text).toMatch(/WHEN \(NEW\.status = 'paid' AND OLD\.status IS DISTINCT FROM 'paid' AND NOT NEW\.is_seed\)/);
     expect(fn("declutter_order_paid_tells_manager").text).toContain("declutter_notify_manager(NEW.seller_id, 'pickups'");
   });
 
@@ -185,6 +187,11 @@ describe("V-140 the finished job's Tip says it is optional and who gets it", () 
     expect(screen.queryByText(/^Tip$/)).toBeNull();
     const line = container.querySelector("[data-tip-goes-to]");
     expect(line?.textContent).toBe("Tips are up to you. The whole tip goes to Hallie.");
+  });
+
+  it("V-139 a First L. name ends that line with one period, never two", () => {
+    const { container } = wrap(<CompletedStep {...ctx} helperNames={{ [HELPR]: "Hallie H." }} />);
+    expect(container.querySelector("[data-tip-goes-to]")?.textContent).toBe("Tips are up to you. The whole tip goes to Hallie H.");
   });
 });
 

@@ -319,7 +319,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.page.setupLinkBooked": "Su trabajo para un Helpr está publicado",
   "jw.page.setupLinkLater": "Todavía no aparece en su pedido de Declutter. Lo encuentra en sus trabajos publicados.",
   "jw.page.tipOptional": "Propina (opcional)",
-  "jw.page.tipGoesTo": "La propina es opcional. Toda la propina es para {name}.",
+  "jw.page.tipGoesTo": "La propina es opcional. Toda la propina es para {name}",
   "jw.page.approxArea": "Zona aproximada",
   "jw.page.tipFor": "Dar propina a {name} (opcional)",
   "jw.page.originHaul": "Se lleva:",

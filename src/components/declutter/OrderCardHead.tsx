@@ -21,6 +21,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 function howItComes(order: Pick<PaidOrder, "handover" | "side">): string {
   switch (order.handover) {

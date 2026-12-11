@@ -49,6 +49,8 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 const ALLOWED: Record<string, string> = {
   // DEC-522 (20261203154627): the seller's "Waiting for your approval" rows count each listing's own photos.
   // DEC-518 review (20261203171627): put back an ended listing counts that one listing's own photos (1-12 or none).
+  // DEC-361 (20261211004000): one saved address near this listing, or it says so.
+  declutter_set_listing_price: "counts the different pickup addresses on the caller's own other listings at this listing's spot (seller_id = auth.uid()) to know which one to copy, never a cross-member stat",
   declutter_relist_listing: "counts the photos on the caller's own listing (seller_id = auth.uid()) to pick live or draft, never a cross-member stat",
   declutter_my_ended_put_back: "counts the photos on each of the caller's own ended listings (seller_id = auth.uid()), never a cross-member stat",
   declutter_listed_for_me: "counts the photos on the caller's own waiting listings (seller_id = auth.uid()): a photo count per item, never a cross-member stat",

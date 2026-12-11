@@ -17,9 +17,9 @@
  * @mutate src/components/declutter/OrderSteps.tsx |   ship: ["Paid", "Packed", "Shipped", "Delivered"], |   ship: ["Paid", "Time booked", "Picked up", "Done"],
  * @mutate src/components/declutter/BuyingOrders.tsx |       if (at === 1) return them(by ? t("dbuy.nx.packedBy", { by }) : t("dbuy.nx.packed")); |
  * @mutate src/components/declutter/ShipOrderPanel.tsx |   const canPack = !!l.label_url && !l.packed_at && !l.accepted_at; |   const canPack = !!l.label_url && !l.accepted_at;
- * @mutate src/components/declutter/ShipOrderPanel.tsx |     : { who: "you", text: "Print the label and pack it", by: by ? `Ship by ${by}` : null }; |     : { who: "you", text: "Print the label and pack it", by: null };
- * @mutate src/components/declutter/ShipOrderPanel.tsx |   if (l.accepted_at) return { who: "info", text: `On its way. ${trackingStatusWords(l.tracking_status) ?? "In transit"}.` }; |
- * @mutate src/components/declutter/ShipOrderPanel.tsx |  if (!l.label_url) return { who: "info", text: "Your shipping label is being made." }; |
+ * @mutate src/components/declutter/ShipOrderPanel.tsx |     : { who: "you", text: t("ship.printPack"), by: by ? t("ship.shipBy", { day: by }) : null }; |     : { who: "you", text: t("ship.printPack"), by: null };
+ * @mutate src/components/declutter/ShipOrderPanel.tsx |   if (l.accepted_at) return { who: "info", text: t("ship.onItsWay", { status: trackingStatusWords(l.tracking_status) ?? t("ship.inTransit") }) }; |
+ * @mutate src/components/declutter/ShipOrderPanel.tsx |  if (!l.label_url) return { who: "info", text: t("ship.making") }; |
  * @mutate src/lib/declutter/shipOrder.ts |   if (!at) throw new Error("label_not_ready"); |
  * @mutate src/lib/declutter/shipOrder.ts |   return service?.startsWith("ups_") ? "UPS" : "USPS"; |   return "USPS";
  * @mutate src/components/declutter/BoughtWhatNext.tsx |     case "ship": |     case "ship_never":

@@ -11,7 +11,7 @@ import { fetchFreeAsksToPick, type FreeAskToPick } from "@/lib/declutter/api";
 import { SectionHeading } from "./DeclutterTabHeads";
 import { pickupTimeLabel } from "@/lib/declutter/freePickupTime";
 import { t, useLanguage } from "@/lib/i18n/language";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 /** Read only while the giver has a free listing up (anyFreeLive), as the row's "Requests (n)" read is. */
 export function useFreeAsksToPick(userId: string | null, anyFreeLive: boolean): FreeAskToPick[] {

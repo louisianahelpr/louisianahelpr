@@ -15,7 +15,7 @@ import AppPage from "@/components/AppPage";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { fetchMyActiveStrikes } from "@/lib/declutter/api";
 import { StrikeCount } from "./DeclutterTabHeads";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 import { t } from "@/lib/i18n/language";
 
 export function SellStrikesGate({ children, skeleton }: { children: ReactNode; skeleton: ReactNode }) {

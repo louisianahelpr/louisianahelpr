@@ -10,7 +10,7 @@
 import { CONTENT_W, INK, MARGIN, MUTED, PAGE_H, createLetterheadPdf, finishPdf, type PdfFile } from "@/lib/pdfDocument";
 import type { MyDonation } from "./donate";
 import { getLang, t } from "@/lib/i18n/language";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 /** One receipt row, in the words the card on screen uses. */
 export interface DonationReceiptLine {

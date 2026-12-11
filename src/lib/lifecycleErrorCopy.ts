@@ -917,6 +917,12 @@ export const RPC_ERROR_COPY = {
   declutter_seller_missed_it: {
     account_restricted: DC.account_restricted,
     already_paid_out: DC.already_paid_out,
+    delivery_not_done: DC.delivery_not_done,
+    invalid_method: DC.invalid_method,
+    invalid_payout: DC.invalid_payout,
+    invalid_status: DC.invalid_status,
+    refund_amount_unknown: DC.refund_amount_unknown,
+    refund_payment_unknown: DC.refund_payment_unknown,
     item_not_found: DC.item_not_found,
     no_show_not_reported: DC.no_show_not_reported,
     not_authenticated: DC.not_authenticated,
@@ -1841,6 +1847,7 @@ export const RPC_ERROR_COPY = {
     item_not_available: DC.item_not_available,
     item_not_editable: DC.item_not_editable,
     item_not_found: DC.item_not_found,
+    listing_no_pickup_spot: DC.listing_no_pickup_spot,
     message_rate_limited: DC.message_rate_limited,
     no_delivery_fee: DC.no_delivery_fee,
     not_authenticated: DC.not_authenticated,
@@ -1954,6 +1961,7 @@ export const RPC_ERROR_COPY = {
   // Q4-112 (DEC-089, 20261211050000): the seller ends their own offer to savers on one item.
   declutter_cancel_saver_offer: {
     account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
     feature_disabled: DC.feature_disabled,
     invalid_action: DC.invalid_action,
     not_authenticated: DC.not_authenticated,

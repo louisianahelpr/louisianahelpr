@@ -74,6 +74,7 @@ CREATE TABLE public.notes (user_id uuid, title text, body text);
 CREATE FUNCTION public.declutter_order_side(b uuid, s uuid, u uuid) RETURNS text LANGUAGE sql AS $$ SELECT CASE WHEN u = b THEN 'buyer' WHEN u = s THEN 'seller' END $$;
 CREATE FUNCTION public.feature_enabled_for_user(text, uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
 CREATE FUNCTION public.declutter_free_rules() RETURNS jsonb LANGUAGE sql AS $$ SELECT '{"max_open_claims": 3}'::jsonb $$;
+CREATE FUNCTION public.is_caller_banned() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT coalesce(current_setting('test.banned', true), '') = 'yes' $$;
 CREATE FUNCTION public.declutter_member_out(uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
 CREATE FUNCTION public.declutter_give_strike(u uuid, side text, reason text, item uuid, why text, line uuid) RETURNS void
   LANGUAGE sql AS $$ INSERT INTO public.strikes VALUES (u) $$;
@@ -146,6 +147,13 @@ const r9 = await cancel(ASKER, 9);
 check("a porch day still to come can be cancelled", r9.v?.result === "cancelled", JSON.stringify(r9));
 const s4 = await state(4);
 check("refusals change nothing", s4.order === "paid" && s4.item === "sold", JSON.stringify(s4));
+// Ban gate: a banned giver may still call it off, but the item stays down even when they ask to put it back up.
+await booked(11);
+await db.exec(`SELECT set_config('test.banned', 'yes', false)`);
+const r11 = await cancel(GIVER, 11, true);
+await db.exec(`SELECT set_config('test.banned', '', false)`);
+const s11 = await state(11);
+check("a banned giver can cancel, but the item does not go back up", r11.v?.result === "cancelled" && r11.v.back_up === false && s11.order === "refunded" && s11.item === "withdrawn", JSON.stringify([r11, s11]));
 // A missed free pickup (the no-show close) now reopens the others' asks too (its notice says it went back up for others).
 await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, paid_with) VALUES ('${O(10)}', '${ASKER}', '${GIVER}', 'paid', 'free');
   INSERT INTO public.declutter_items VALUES ('${I(10)}', '${GIVER}', 'Lamp 10', 'sold', 0, now());

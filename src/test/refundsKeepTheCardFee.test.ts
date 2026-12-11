@@ -997,6 +997,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       declutter_seller_out_fee_notice: "20261017060455_declutter_seller_out_pays_fee.sql b469d8dcc79e1b10",
       // A10 (owner, 2026-10-17): the trigger on a seller-fault refund cancels the buyer's setup job (no fee) and
       // marks it; it records no refund and changes no refund amount.
+      // Q4-49 DEC-527 (read in full 12-11): the trigger on any other refund that ends an order tells the buyer their setup
+      // job is still booked (one notice, failures logged); it records no refund and changes no refund, fee or job.
+      declutter_refund_tells_setup_booked: "20261209180500_declutter_addons_q4_49.sql 7393127d39223a0e",
       declutter_refund_cancels_setup_jobs: "20261017073146_declutter_add_a_helpr.sql ac0eabd46005cf1d",
       // A10: the trigger's (and the admin hand tool's) body: reads the refund row, cancels and marks setup jobs.
       // Q1938 follow-up (20261103215616, Builder 71): only the Helpr notice changes (paid for their time or neutral); no refund amount.
@@ -1082,6 +1085,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q2106 S3b: gift_refund_cents, its 0..refund CHECK, the payment intent nullable only for an all-gift row, one such
       // row per order. No amount, fee or policy CHECK changes.
       // Q2838 (20261130030445): an AFTER INSERT trigger that takes back a referral credit; the refund row is already written.
+      // Q4-49 DEC-527: AFTER INSERT ... WHEN fee_policy <> 'full_seller_pays_fee' -> declutter_refund_tells_setup_booked
+      // (a notice only; the refund row is already written and never changed).
+      "declutter_refunds 20261209180500_declutter_addons_q4_49.sql": ["5b634c84644c4357"],
       "declutter_refunds 20261130030445_referral_bonus_reversed_on_refund.sql": ["aa98f4aaa9478965"],
       "declutter_refunds 20261105042758_declutter_gift_refund_rows.sql": ["01a4c9b634c92a93","81bb8bb4a3ee795a","ae954ccab6a92c38","d7f39ce10abc7070","86cf365eaf9d155b","2983c1cd97534153"],
       "declutter_refunds 20261103203204_shipping_lost_sweep.sql": ["1192c0e245b11665", "586eca928b6d3894", "afb94a44f9fb4011", "95c01ec626194161"],

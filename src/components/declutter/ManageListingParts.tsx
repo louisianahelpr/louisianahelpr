@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ChoicePill } from "@/components/ui/ChoicePill";
+import { Input } from "@/components/ui/input";
 import { SheetFooter, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { DROP_PCT_CHOICES } from "@/lib/declutter/priceDrop";
@@ -92,10 +93,10 @@ function FloorAsk({ priceCents, prefill, pending, onCancel, onSave }: {
   return (
     <div className="space-y-2 pt-2" data-manage-floor-ask="">
       <label htmlFor="manage-drop-floor" className="block text-ds-13 text-foreground">{t("lp.m.floorAsk", { price: formatPrice(priceCents) })}</label>
-      <div className="flex h-[52px] items-center gap-1 rounded-[14px] border border-border bg-card px-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring" data-field-edge="">
-        <span className="text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
-        <input id="manage-drop-floor" inputMode="decimal" value={floor} onChange={(e) => setFloor(e.target.value.replace(/[^0-9.]/g, ""))}
-          className="w-full bg-transparent text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))] outline-none focus-visible:outline-none focus-visible:ring-0" />
+      <div className="relative">
+        <span className="pointer-events-none absolute left-4 top-1/2 z-[1] -translate-y-1/2 text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
+        <Input look="card" id="manage-drop-floor" inputMode="decimal" value={floor} onChange={(e) => setFloor(e.target.value.replace(/[^0-9.]/g, ""))}
+          className="pl-8 font-semibold text-[hsl(var(--burnt-sienna))]" />
       </div>
       {!ok && floor !== "" && <p role="alert" className="text-ds-13 text-[hsl(var(--alert,4_71%_41%))]">{t("lp.m.pFloor")}</p>}
       <SheetFooter>

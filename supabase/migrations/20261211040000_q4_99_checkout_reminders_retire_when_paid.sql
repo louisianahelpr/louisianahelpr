@@ -55,7 +55,7 @@ BEGIN
     -- were sent no counter), and the seller gets no notice per saver: one send to 30 savers was up to 30 "did not answer
     -- your counteroffer" notices 48 hours later.
     IF r.seller_sent AND r.awaiting = 'buyer' THEN
-      PERFORM public.declutter_notify(r.buyer_id, 'expired', 'Offer ended',
+      PERFORM public.declutter_notify(r.buyer_id, 'declutter_offers', 'Offer ended',
         CASE WHEN r.title IS NULL THEN 'The seller''s offer ended. Nothing was charged.'
              ELSE format('The seller''s offer on "%s" ended. Nothing was charged.', r.title) END,
         '/declutter/item/' || r.item_id::text, r.seller_id);
@@ -305,7 +305,7 @@ BEGIN
           PERFORM public.declutter_notify(v_line.buyer_id, 'payment', 'Checkout closed',
             format('Declutter is paused on your account, so checkout for "%s" closed. You were not charged and this adds no strike.', v_line.title),
             '/declutter?tab=buying', v_line.seller_id);
-          PERFORM public.declutter_notify(v_line.seller_id, 'new_offers', 'Sale closed',
+          PERFORM public.declutter_notify(v_line.seller_id, 'declutter_sales', 'Sale closed',
             format('The buyer can''t check out right now, so "%s" is back up for sale.', v_line.title), '/declutter?tab=selling', v_line.buyer_id);
         END IF;
       ELSE

@@ -98,6 +98,13 @@ const UNREACHABLE: Allowlist = {
   // never shows a batch error; any refusal falls back to the per-order read, whose own code and copy stand.
   declutter_my_order_cards: Object.fromEntries(["feature_disabled", "item_not_found", "not_authenticated", "problem_not_found", "too_many_orders"]
     .map((code) => [code, { reason: "orderCards never shows a batch error: it asks the per-order read instead, whose own code and copy stand (and sends at most 200 ids a call)" }])),
+  // DEC-573 (20261210211000): the reported listing's read. AdminListingDialog shows one fixed load-error line with a
+  // Retry, inside the admin console, so no code's words exist at that site.
+  declutter_admin_item: Object.fromEntries(["feature_disabled", "item_not_found", "not_admin"]
+    .map((code) => [code, { reason: "no code's words at this site: AdminListingDialog (admin console only) shows one fixed load-error line and a Retry" }])),
+  // Q4-34 DEC-501 (20261210200527) and Q4-80 FTU-1763 (20261211005000): both reads are revoked from anon.
+  declutter_block_preview: { not_authenticated: { reason: ANON_REVOKED } },
+  declutter_free_picked_for_item: { not_authenticated: { reason: ANON_REVOKED } },
   // Q4-33 DEC-319 (20261208031747): attachStagedPhotos (src/lib/declutter/api.ts) never shows a refusal of the one-call
   // attach: any refusal falls back to the one-photo path (addPhotoSteadily -> declutter_add_item_photo), whose own codes
   // and copy stand; only a dropped connection is said, in the screen's photo-trouble panel.

@@ -125,19 +125,21 @@ async function openAndSend(button: RegExp, words: string) {
   const box = await screen.findByRole("textbox", { name: /Message to/ });
   fireEvent.change(box, { target: { value: words } });
   fireEvent.click(screen.getByRole("button", { name: "Send Message" }));
+  return box;
 }
 
 describe("Q4-78 DEC-583 / FTU-1644: Message on a report is the two-way team thread", () => {
   it("DEC-583 FTU-1644: Message <reporter> sends a team message the member can answer, and says Sent to <name>", async () => {
     renderQueue();
-    await openAndSend(/Message Hank/, "Thanks for the report. We took the post down.");
+    const box = await openAndSend(/Message Hank/, "Thanks for the report. We took the post down.");
     await waitFor(() => expect(toasts.success).toHaveBeenCalled());
     const sent = db.calls.filter((c) => c.name === "admin_send_team_message");
     expect(sent).toHaveLength(1);
     expect(sent[0].args).toMatchObject({ p_user_id: "u-2", p_content: "Thanks for the report. We took the post down." });
     expect(toasts.success.mock.calls[0][0]).toBe("Sent to Hank B.");
     expect(db.notified).toEqual([]);
-    await waitFor(() => expect(screen.queryByRole("textbox", { name: /Message to/ })).toBeNull());
+    await waitFor(() => expect(box.isConnected).toBe(false));
+    expect(screen.queryByRole("textbox", { name: /Message to/ })).toBeNull();
   });
 
   it("DEC-583 FTU-1644: Message <reported member> goes to the reported member", async () => {

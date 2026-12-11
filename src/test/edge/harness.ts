@@ -361,6 +361,11 @@ function rewriteExternalImports(src: string): string {
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/geocodeDropoff\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/geocodeDropoff.ts";`,
   );
+  // FTU-1761: `_shared/paidCheckoutLines.ts` has no imports, so the REAL module serves.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/paidCheckoutLines\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/paidCheckoutLines.ts";`,
+  );
   // Apple routes (Q1930): `_shared/appleRoutes.ts` imports only a TYPE (erased) and calls the `fetch` it is handed,
   // so the REAL module serves; with no MapKit key in tests it never asks Apple.
   out = out.replace(
@@ -1270,6 +1275,11 @@ function rewriteExternalImports(src: string): string {
   out = out.replace(
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/geocodeDropoff\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/geocodeDropoff.ts";`,
+  );
+  // FTU-1761: `_shared/paidCheckoutLines.ts` has no imports, so the REAL module serves.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/paidCheckoutLines\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/paidCheckoutLines.ts";`,
   );
   // Apple routes (Q1930): `_shared/appleRoutes.ts` imports only a TYPE (erased) and calls the `fetch` it is handed,
   // so the REAL module serves; with no MapKit key in tests it never asks Apple.

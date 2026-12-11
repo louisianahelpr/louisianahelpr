@@ -100,4 +100,7 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.youPaid": "Usted pagó {price}",
   "ip.pickedUp": "Ya lo recogió.",
   "ip.orderProblem": "¿Problema con su pedido? Repórtelo en Comprando",
+  "ip.rows.prev": "Artículos anteriores",
+  "ip.rows.next": "Artículos siguientes",
+  "ip.leaveReview": "Dejar una reseña",
 };

@@ -568,7 +568,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
           {/* FTU-0788: a buyer's problem with an order goes through Buying, not the moderation report. */}
           {!ownListing && user && (boughtByMe ? <ItemOrderProblemLink /> : <DeclutterReportListing itemId={itemId} />)}
           {/* DEC-590: an admin who is not the seller can take a listing down from its own page (no report needed). */}
-          {isAdmin && !ownListing && forSale && <Suspense fallback={null}><AdminTakeDownLazy itemId={it.id} title={shownTitle} onDone={() => void qc.invalidateQueries({ queryKey: ["declutter", "item", itemId] })} /></Suspense>}
+          {isAdmin && !ownListing && it.status === "live" && <Suspense fallback={null}><AdminTakeDownLazy itemId={it.id} title={shownTitle} onDone={() => void qc.invalidateQueries({ queryKey: ["declutter", "item", itemId] })} /></Suspense>}
           {canAct && !user && !signedOutOwner && <DeclutterGuestAskReport />}
         </div>
       </div>

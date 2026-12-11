@@ -5,7 +5,7 @@
  *
  * @mutate src/components/declutter/DeclutterItemView.tsx |     && item.data.status === "live"); | && (item.data.status === "live" \|\| item.data.status === "reserved"));
  * @mutate src/components/declutter/DeclutterItemView.tsx | (boughtByMe ? <ItemOrderProblemLink /> : <DeclutterReportListing itemId={itemId} />) | <DeclutterReportListing itemId={itemId} />
- * @mutate src/components/declutter/DeclutterItemView.tsx | {isAdmin && !ownListing && forSale && | {false && !ownListing && forSale &&
+ * @mutate src/components/declutter/DeclutterItemView.tsx | {isAdmin && !ownListing && it.status === "live" && | {false && !ownListing && it.status === "live" &&
  * @mutate src/components/declutter/DeclutterItemRows.tsx | lg:w-[calc((100%-3rem)/5)] | lg:w-[18%]
  * @mutate src/components/declutter/DeclutterItemRows.tsx | "More from this category" | "Similar items"
  */
@@ -48,7 +48,7 @@ describe("Q5-07", () => {
     h.cart = [line("handed_over")];
     wrap(<ItemBoughtNotice itemId="i1" free={false} />);
     expect(await screen.findByText(/Picked up\./)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Leave a review" }).getAttribute("href")).toBe("/declutter?tab=buying&order=o1");
+    expect(screen.getByRole("link", { name: "Leave a review" }).getAttribute("href")).toBe("/declutter?tab=buying&order=o1&review=1");
     expect(screen.queryByText(/your pickup and messages/i)).toBeNull();
   });
 
@@ -62,7 +62,7 @@ describe("Q5-07", () => {
 
   it("DEC-590: the item page shows the admin action only to an admin who is not the seller", () => {
     const s = src("src/components/declutter/DeclutterItemView.tsx");
-    expect(s).toContain("{isAdmin && !ownListing && forSale && ");
+    expect(s).toContain('{isAdmin && !ownListing && it.status === "live" && ');
     expect(s).toContain("AdminItemTakeDown");
   });
 
@@ -79,6 +79,20 @@ describe("Q5-07", () => {
 
   it("V-218: from lg the row shows five whole cards, never a sliced one", () => {
     expect(src("src/components/declutter/DeclutterItemRows.tsx")).toContain("lg:w-[calc((100%-3rem)/5)]");
+  });
+
+  it("V-218: the row has previous/next arrows from lg, shown only when there is more to scroll", () => {
+    const rows = src("src/components/declutter/DeclutterItemRows.tsx");
+    expect(rows).toContain("<DeclutterRowArrows scroller={scroller} />");
+    const arrows = src("src/components/declutter/DeclutterRowArrows.tsx");
+    expect(arrows).toContain("hidden h-9 w-9");
+    expect(arrows).toContain("lg:flex");
+    expect(arrows).toContain("scrollBy");
+    expect(esItemPage["ip.rows.next"]).toBeTruthy();
+  });
+
+  it("DEC-066: the bought notice does not pull in the checkout dictionary (first paint)", () => {
+    expect(src("src/components/declutter/ItemBoughtNotice.tsx")).not.toContain("enDeclBuy");
   });
 
   it("V-219: the row says what it is, not 'Similar items', in both languages", () => {

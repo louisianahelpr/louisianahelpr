@@ -113,6 +113,9 @@ export const enItemPage = {
   "ip.youPaid": "You paid {price}",
   "ip.pickedUp": "Picked up.",
   "ip.orderProblem": "Problem with your order? Report it in Buying",
+  "ip.rows.prev": "Previous items",
+  "ip.rows.next": "Next items",
+  "ip.leaveReview": "Leave a review",
 } as const;
 
 addEnglish(enItemPage);

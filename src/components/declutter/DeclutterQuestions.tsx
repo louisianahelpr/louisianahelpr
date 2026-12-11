@@ -65,11 +65,14 @@ function QuestionCard({
   canReport,
   isSeller,
   listingDown = false,
+  closed = false,
 }: {
   q: DeclutterQuestion;
   sellerName: string | null;
   /** Q2579: the seller's own taken-down listing; no buyer can see it, so nothing waits on an answer. */
   listingDown?: boolean;
+  /** DEC-068: the item is sold, removed or otherwise over: nobody can read an answer, so nothing waits on one. */
+  closed?: boolean;
   /** Manager mode: "Dana (helping Kaci)" when the seller's manager wrote the answer. */
   managerLabel?: string | null;
   onAnswer: (() => void) | null;
@@ -104,7 +107,7 @@ function QuestionCard({
         </>
       ) : (
         <p className="text-ds-13 text-muted-foreground">
-          {mine ? t("dq.yourQuestionAsked") : t("dq.asked")} {asked} · {listingDown && isSeller ? t("dq.relistToAnswer") : onAnswer ? t("dq.waitingForYou") : t("dq.waitingFor", { name: waitingOn })}
+          {mine ? t("dq.yourQuestionAsked") : t("dq.asked")} {asked} · {listingDown && isSeller ? t("dq.relistToAnswer") : closed ? t("dq.notAnswered") : onAnswer ? t("dq.waitingForYou") : t("dq.waitingFor", { name: waitingOn })}
         </p>
       )}
       {!q.answer && onAnswer && (
@@ -209,6 +212,7 @@ export function DeclutterQuestions({
   preview = false,
   onMakeOffer,
   listingDown = false,
+  closed = false,
   guest = false,
 }: {
   itemId: string;
@@ -222,6 +226,8 @@ export function DeclutterQuestions({
    * leaves taken-down listings out (SellerQuestionsToAnswer ASKABLE).
    */
   listingDown?: boolean;
+  /** DEC-068: the listing is sold, completed, removed, rejected, ended or sold elsewhere: no Answer button, no "waiting". */
+  closed?: boolean;
   /** A signed-in buyer on a live or reserved item. */
   canAsk: boolean;
   /** A free item is claimed, never offered on (deep audit #23): no "Make an offer" line. */
@@ -275,7 +281,8 @@ export function DeclutterQuestions({
     <section className="space-y-3" aria-labelledby="declutter-questions">
       <h2 id="declutter-questions" className="text-base font-semibold">
         {/* Owner mockup 11-01: "Questions (N)", the count always. */}
-        {t("dq.heading", { n: questions.isLoading ? 0 : list.length })}
+        {/* DEC-063: no "(0)" while the list is still loading. */}
+        {questions.isLoading ? t("dq.headingPlain") : t("dq.heading", { n: list.length })}
       </h2>
       {questions.isError ? (
         <ErrorState variant="inline" title={t("dq.loadFailed")} body={declutterErrorMessage(questions.error)} onRetry={() => void questions.refetch()} />
@@ -285,7 +292,7 @@ export function DeclutterQuestions({
       ) : (
         <ul className="space-y-2">
           {list.map((q) => (
-            <QuestionCard key={q.id} q={q} sellerName={sellerName} managerLabel={labels.data?.get(q.id) ?? null} onAnswer={isSeller && !listingDown ? () => setAnswering(q) : null} mine={!!myIds.data?.has(q.id)} canReport={!!user} isSeller={isSeller} listingDown={listingDown} />
+            <QuestionCard key={q.id} q={q} sellerName={sellerName} managerLabel={labels.data?.get(q.id) ?? null} onAnswer={isSeller && !listingDown && !closed ? () => setAnswering(q) : null} mine={!!myIds.data?.has(q.id)} canReport={!!user} isSeller={isSeller} listingDown={listingDown} closed={closed} />
           ))}
         </ul>
       )}

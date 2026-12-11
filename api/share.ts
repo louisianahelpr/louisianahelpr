@@ -545,7 +545,7 @@ function unavailableShopMeta(url: string): Meta {
   return {
     title: "This shop isn't available — Helpr",
     ogTitle: "This shop isn't available",
-    description: "This shop may be paused or closed. Find local shops and Helprs on Louisiana Helpr.",
+    description: "This shop may be paused or closed. Hire local help or buy and sell on Louisiana Helpr.",
     url,
     robots: SHOP_ROBOTS,
     noindexHeader: true,
@@ -596,6 +596,8 @@ interface PublicItemCard {
   title: string;
   price_cents: number;
   area_label: string | null;
+  /** DEC-070: false when the seller offers delivery only. Missing (an older answer) reads as true. */
+  pickup?: boolean;
   photo_id: string | null;
 }
 
@@ -628,7 +630,7 @@ async function fetchPublicItemCard(id: string): Promise<ItemLookup> {
   }
 }
 
-/** The item page is sign-in only: the card is public, the page is not, so it is never indexed. */
+/** The item page opens for a guest too (BUY-16), but it is never indexed: a sold or withdrawn item must not linger in search. */
 const DECLUTTER_ITEM_ROBOTS = "noindex, follow";
 /** Minutes, not a day: a sold or withdrawn item stops previewing as for sale. */
 const DECLUTTER_ITEM_CDN_CACHE = "public, s-maxage=60, stale-while-revalidate=60";
@@ -664,6 +666,18 @@ function unavailableItemMeta(url: string): Meta {
   };
 }
 
+function itemCardDescription(town: string, priceCents: number, pickup: boolean): string {
+  const from = town ? ` in ${town}` : "";
+  if (priceCents === 0) {
+    return pickup
+      ? `Free from a neighbor${from} on Louisiana Helpr. Ask for it, then pick it up.`
+      : `Free from a neighbor${from} on Louisiana Helpr. Ask for it and a local Helpr delivers it.`;
+  }
+  return pickup
+    ? `From a neighbor${from} on Louisiana Helpr. Pay securely on Louisiana Helpr, then pick it up.`
+    : `From a neighbor${from} on Louisiana Helpr. Pay securely on Louisiana Helpr and a local Helpr delivers it.`;
+}
+
 async function metaForDeclutterItem(id: string, url: string): Promise<Meta | null> {
   if (!UUID_RE.test(id)) return unavailableItemMeta(url);
   const lookup = await fetchPublicItemCard(id);
@@ -683,8 +697,9 @@ async function metaForDeclutterItem(id: string, url: string): Promise<Meta | nul
     title: `${title} — Helpr`,
     // Facebook shows og:title in bold on the card: the price rides on it so it is seen at a glance.
     ogTitle: clean(`${title} · ${price}`, 100),
-    // No "pay in the app" (F076): on the website a visitor can buy too.
-    description: clean(`From a neighbor${town ? ` in ${town}` : ""} on Louisiana Helpr. Pick it up nearby.`, 200),
+    // No "pay in the app" (F076): on the website a visitor can buy too. DEC-070 / FTU-1081: no "pick it up" on a
+    // delivery-only item, and a free item is asked for, not paid for.
+    description: clean(itemCardDescription(town, item.price_cents, item.pickup !== false), 200),
     url,
     robots: DECLUTTER_ITEM_ROBOTS,
     image: itemImage(id, item, title),
@@ -1562,13 +1577,14 @@ const NOINDEX_CARDS: Record<string, { path: string; alt: string }> = {
  * invoked directly with a real route path — which is how the local harness and
  * the unit-style checks exercise it.
  */
-function resolveRoute(url: URL): { kind: "job" | "signup" | "user" | "page" | "noindex" | "shop" | "declutter" | "book" | "matchmaker" | "profile" | "wishlist" | "santa"; id: string } | null {
+function resolveRoute(url: URL): { kind: "job" | "signup" | "user" | "page" | "noindex" | "shop" | "declutter" | "book" | "matchmaker" | "profile" | "wishlist" | "santa" | "helprs"; id: string } | null {
   const declared = url.searchParams.get("_og");
   if (declared === "job" || declared === "user" || declared === "page" || declared === "noindex" || declared === "shop" || declared === "declutter" || declared === "book" || declared === "profile") {
     return { kind: declared, id: url.searchParams.get("_id") ?? "" };
   }
   if (declared === "signup") return { kind: "signup", id: "" };
   if (declared === "matchmaker") return { kind: "matchmaker", id: "" };
+  if (declared === "helprs") return { kind: "helprs", id: "" };
   if (declared === "wishlist") return { kind: "wishlist", id: url.searchParams.get("_id") ?? "" };
   if (declared === "santa") return { kind: "santa", id: `${url.searchParams.get("_code") ?? ""}/${url.searchParams.get("_tok") ?? ""}` };
 
@@ -1576,6 +1592,7 @@ function resolveRoute(url: URL): { kind: "job" | "signup" | "user" | "page" | "n
   const jobMatch = pathname.match(/^\/jobs\/([^/]+)$/);
   if (jobMatch) return { kind: "job", id: decodeURIComponent(jobMatch[1]) };
   if (pathname === "/signup") return { kind: "signup", id: "" };
+  if (pathname === "/helprs") return { kind: "helprs", id: "" };
   const itemMatch = pathname.match(/^\/declutter\/item\/([^/]+)$/);
   if (itemMatch) return { kind: "declutter", id: decodeURIComponent(itemMatch[1]) };
   const bookMatch = pathname.match(/^\/book\/([^/]+)$/);
@@ -1640,6 +1657,17 @@ async function resolveMeta(url: URL): Promise<Meta | null> {
 
   if (route.kind === "signup") {
     return metaForSignup(url.searchParams.get("ref"));
+  }
+
+  // FTU-0219: the Helpr directory is behind the app's sign-in gate for the sitemap (ProtectedRoute allowGuest), so it is
+  // not one of the table's public pages; its link card is its own, the words FindHelprs.tsx sets once the app loads.
+  if (route.kind === "helprs") {
+    return {
+      title: "Find a Helpr — Helpr",
+      ogTitle: "Find a Helpr",
+      description: "Find a Louisiana Helpr by skill and town, see their reviews, and offer them a job at your price.",
+      url: `${SITE_ORIGIN}/helprs`,
+    };
   }
 
   if (route.kind === "page") {
@@ -1766,8 +1794,9 @@ function isDeclutterPage(url: URL): boolean {
 function notFoundPage(body: string, unknownAddress = false): string {
   const shell = withoutSiteEntities(withoutOtherShells(absolutiseIconLinks(SHELL_HTML), null));
   const head = applyMeta(shell, {
-    title: "Page not found — Louisiana Helpr",
-    ogTitle: "Page not found",
+    // FTU-1619: the same tab title the app draws once it loads (NotFound.tsx), so the tab does not change.
+    title: "Not found — Helpr",
+    ogTitle: "Not found",
     description: "We couldn't find that page on Louisiana Helpr. See holiday gift guides, Declutter and local jobs.",
     url: `${SITE_ORIGIN}/`,
     robots: "noindex, follow",

@@ -38,6 +38,7 @@ SET search_path TO 'public', 'pg_temp'
 AS $fn$
 DECLARE
   v_seller text;
+  v_trade boolean := false;
 BEGIN
   BEGIN
     -- The manager booked it themselves: they already know.
@@ -47,11 +48,29 @@ BEGIN
       RETURN NULL;
     END IF;
     v_seller := public.declutter_manager_first_name(NEW.seller_id);
-    PERFORM public.declutter_notify_manager(NEW.seller_id, 'pickups',
-      'New sale for ' || v_seller,
-      v_seller || ' has a new paid order. You''re handling ' || v_seller
-        || '''s pickups, so check the pickup time and get it handed over.',
-      '/declutter?tab=selling', NEW.buyer_id);
+    -- A free item or a $0 trade is not a sale: nothing was paid, so the words say pickup, not sale.
+    IF NEW.paid_with IS NOT DISTINCT FROM 'free' THEN
+      v_trade := EXISTS (SELECT 1 FROM public.declutter_cart_items c WHERE c.order_id = NEW.id AND c.swap_id IS NOT NULL);
+      IF v_trade THEN
+        PERFORM public.declutter_notify_manager(NEW.seller_id, 'pickups',
+          'Trade pickup for ' || v_seller,
+          v_seller || ' has a trade set. You''re handling ' || v_seller
+            || '''s pickups, so check the pickup time and get it handed over.',
+          '/declutter?tab=selling', NEW.buyer_id);
+      ELSE
+        PERFORM public.declutter_notify_manager(NEW.seller_id, 'pickups',
+          'Free item pickup for ' || v_seller,
+          v_seller || ' is giving away a free item. You''re handling ' || v_seller
+            || '''s pickups, so check the pickup time and get it handed over.',
+          '/declutter?tab=selling', NEW.buyer_id);
+      END IF;
+    ELSE
+      PERFORM public.declutter_notify_manager(NEW.seller_id, 'pickups',
+        'New sale for ' || v_seller,
+        v_seller || ' has a new paid order. You''re handling ' || v_seller
+          || '''s pickups, so check the pickup time and get it handed over.',
+        '/declutter?tab=selling', NEW.buyer_id);
+    END IF;
   EXCEPTION WHEN OTHERS THEN
     RAISE WARNING 'declutter_order_paid_tells_manager: order %: %', NEW.id, SQLERRM;
     PERFORM public.log_cron_defect('declutter_order_paid_tells_manager', NEW.id::text, SQLERRM);

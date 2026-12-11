@@ -7,11 +7,11 @@
  * Behaviour: src/test/pglite/declutterPriceNudgeSweep.pglite.mjs (26 PASS applied 3x; NEW_MIGRATION=skip RED; a
  * planted body without the test-account skip 4 FAIL).
  *
- * @mutate supabase/migrations/20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql |        AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = i.seller_id)\n |
- * @mutate supabase/migrations/20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql |        AND NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = i.seller_id AND pr.is_seed)\n |
- * @mutate supabase/migrations/20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql |        AND NOT COALESCE(i.is_seed, false)\n |
- * @mutate supabase/migrations/20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql |        AND i.live_at + interval '14 days' <= now()\n       AND NOT (i.sale_mode = 'offers' AND i.drop_pct > 0 AND NOT COALESCE(p.drops_stopped, false))\n |        AND i.live_at + interval '14 days' <= now()\n
- * @mutate supabase/migrations/20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql |                         WHERE n.item_id = i.id AND n.notified_at > now() - interval '14 days') |                         WHERE n.item_id = i.id)
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |        AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = i.seller_id)\n |
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |        AND NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = i.seller_id AND pr.is_seed)\n |
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |        AND NOT COALESCE(i.is_seed, false)\n |
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |        AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now()\n       AND NOT (i.sale_mode = 'offers' AND i.drop_pct > 0 AND NOT COALESCE(p.drops_stopped, false))\n |        AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now()\n
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |                         WHERE n.item_id = i.id AND n.notified_at > now() - interval '14 days') |                         WHERE n.item_id = i.id)
  * @mutate supabase/migrations/20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql | REVOKE ALL ON FUNCTION public.declutter_price_nudge_sweep() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.declutter_price_nudge_sweep() FROM PUBLIC;
  * @mutate src/lib/declutter/priceNudge.ts |   return `/declutter?tab=selling&manage=${encodeURIComponent(itemId)}&drop=1`; |   return `/declutter?tab=selling&manage=${encodeURIComponent(itemId)}`;
  */
@@ -29,7 +29,7 @@ const flat = (s: string) => blankSqlComments(s).replace(/\s+/g, " ");
 describe("CMP-5: the price nudge sweep", () => {
   it("reads the newest definitions", () => {
     expect(newestFunction("declutter_price_nudge_cents").file).toContain("20261030141656");
-    expect(newestFunction("declutter_price_nudge_sweep").file).toContain("20261209190000");
+    expect(newestFunction("declutter_price_nudge_sweep").file).toContain("20261211003000"); // Q4-80 DEC-350: paused days do not count
   });
 
   it("who is told: live 14+ days, priced, drops off, no sale or accepted offer, never test data", () => {
@@ -38,7 +38,7 @@ describe("CMP-5: the price nudge sweep", () => {
       "WHERE i.status = 'live' AND i.current_price_cents > 0 AND NOT COALESCE(i.is_seed, false)",
       "AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = i.seller_id)",
       "AND NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = i.seller_id AND pr.is_seed)",
-      "AND i.live_at + interval '14 days' <= now()",
+      "AND i.live_at + make_interval(secs => i.paused_seconds) + interval '14 days' <= now()",
       "AND NOT (i.sale_mode = 'offers' AND i.drop_pct > 0 AND NOT COALESCE(p.drops_stopped, false))",
       "AND NOT EXISTS (SELECT 1 FROM public.declutter_offers o WHERE o.item_id = i.id AND o.status = 'accepted')",
       "WHERE c.item_id = i.id AND c.status IN ('in_cart', 'paid'))",

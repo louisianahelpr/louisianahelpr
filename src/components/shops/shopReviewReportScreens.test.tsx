@@ -7,7 +7,7 @@
  * @mutate src/components/shops/ShopReviews.tsx | onClick={() => setReporting(r.id)} data-report="shop_review" | onClick={() => undefined} data-report="shop_review"
  * @mutate src/components/shops/ShopReviews.tsx | reportedType="shop_review" reportedId={reporting} | reportedType="declutter_review" reportedId={reporting}
  * @mutate src/components/admin/adminReports/ReportedCopy.tsx |       if (part === "review" && isShopReview) await removeReportedShopReview(report.reported_id, report.id, why);\n |
- * @mutate src/components/admin/adminReports/ReportedCopy.tsx |   const removable = report.reported_type.startsWith("declutter_") \|\| isShopReview; |   const removable = report.reported_type.startsWith("declutter_");
+ * @mutate src/components/admin/adminReports/ReportedCopy.tsx |   const removable = (report.reported_type.startsWith("declutter_") && !isListing) \|\| isShopReview; |   const removable = (report.reported_type.startsWith("declutter_") && !isListing);
  * @mutate src/components/admin/adminReports/reportedQuestions.ts |     for (const r of srs) questions.set(r.review_id, r); |     void srs;
  * @mutate src/components/admin/adminReports/reportedQuestions.ts | ${type === SHOP_REVIEW_REPORT ? "Shop" : "Declutter"} review | Declutter review
  * @mutate src/lib/shops/reviews.ts | supabase.rpc("shops_admin_remove_review", | supabase.rpc("declutter_admin_remove_review",

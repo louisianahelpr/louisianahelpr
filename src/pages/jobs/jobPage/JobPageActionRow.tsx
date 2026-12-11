@@ -19,7 +19,7 @@
  *
  * Guard: src/pages/jobs/jobPage/JobPage.test.tsx ("one row of buttons").
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -72,6 +72,19 @@ function MenuShareLine() {
   return a ? <ActionButton a={a} /> : null;
 }
 
+/** V-139: the card's lone lead fills the row at every width (no md cap), like the person's card above it. */
+const LONE_CARD_LEAD_ROW = "flex w-full items-center gap-2 [&>[data-row-cell]]:min-w-0 [&>[data-row-cell]]:flex-1";
+
+/** Whether the bar draws a second button beside its lead (the same counting as the row below: one other action is
+ *  its own button unless it is a menu-only SOS; exactly two share the menu; three or more give one standing action). */
+function rowHasSecond(extras: RowAction[], cardCount: number, cardInMenu: boolean): boolean {
+  const others = extras.length + cardCount;
+  const menuOnly = cardInMenu && cardCount > 0;
+  if (others === 1) return extras.length === 0 ? !menuOnly : true;
+  if (others === 2) return false;
+  return others > 2 && extras.some((a) => !a.inMenu);
+}
+
 export function JobPageActionRow({
   lead,
   leadIsStep,
@@ -82,6 +95,7 @@ export function JobPageActionRow({
   setCardLeadHost,
   setCardSecondHost,
   setCardListHost,
+  setCardLeadAlone,
   tag,
   plainLead = false,
   menuHost = null,
@@ -101,6 +115,8 @@ export function JobPageActionRow({
   setCardLeadHost?: (el: HTMLElement | null) => void;
   setCardSecondHost?: (el: HTMLElement | null) => void;
   setCardListHost?: (el: HTMLElement | null) => void;
+  /** V-139: told whether the card's lead stands alone in the bar (no button beside it), so it wears its full words. */
+  setCardLeadAlone?: (alone: boolean) => void;
   /** The row's data attribute, for tests and screenshots ("poster" or "helpr"). */
   tag: string;
   /** The lead is an ordinary action (outlined), not a step or Message. */
@@ -109,6 +125,10 @@ export function JobPageActionRow({
   menuHost?: HTMLElement | null;
 }) {
   const [open, setOpen] = useState(false);
+  // V-139 (fix queue 1203): the card's lead with nothing beside it (a finished job's lone Tip) is a button alone: its
+  // full words ("Add a tip for Hallie (optional)"), and from md it fills the row instead of a 240px pill on the right.
+  const cardLeadAlone = cardLead && !rowHasSecond(extras, cardCount, cardInMenu);
+  useEffect(() => { setCardLeadAlone?.(cardLeadAlone); }, [setCardLeadAlone, cardLeadAlone]);
   // Nothing leads (an open job with no applicants: Edit, Change, Cancel): the first action takes the left half, so
   // the row is never a lone "More options".
   if (!lead && !cardLead && extras.length > 0) {
@@ -153,7 +173,7 @@ export function JobPageActionRow({
         <StickyActionBar label="Job actions" data-job-bar={tag} spacer={false}>
           {/* A3-13 (audit 11-01): from md up each button is capped at 240px and the row sits right (step last), not
               ~547px a button across the page at 1440. The pair caps its columns, not the row (onePageColumn). */}
-          <div data-job-row={tag} className={`flex w-full items-center gap-2 [&>[data-row-cell]]:min-w-0 [&>[data-row-cell]]:flex-1 md:justify-end md:[&>[data-row-cell]]:max-w-[240px]`}>
+          <div data-job-row={tag} data-row-lead-alone={cardLeadAlone ? "" : undefined} className={cardLeadAlone ? LONE_CARD_LEAD_ROW : `flex w-full items-center gap-2 [&>[data-row-cell]]:min-w-0 [&>[data-row-cell]]:flex-1 md:justify-end md:[&>[data-row-cell]]:max-w-[240px]`}>
             {!menuHost && more}
             {cells.map((c, i) => <div key={i} data-row-cell="" className="flex">{c}</div>)}
           </div>

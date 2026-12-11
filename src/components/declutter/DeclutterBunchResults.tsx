@@ -41,7 +41,8 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
   const keepUpFailed = listed.filter((r) => r.keepUpFailed).length;
   const offersFailed = listed.filter((r) => r.offersFailed).length;
   const tradesFailed = listed.filter((r) => r.tradesFailed).length;
-  const shareable = live > 0;
+  // DEC-308: an item Claude flagged is taken down by the photo check in seconds, so it alone never makes the list shareable.
+  const shareable = listed.some((r) => r.status === "live" && !r.flagged);
   const next: NextStepValue | null = live > 0
     ? { who: "you", text: t("lp.rs.wait") }
     : review > 0 ? { who: "info", text: `${t("lp.rs.beingChecked")} ${beingChecked()}` } : null;

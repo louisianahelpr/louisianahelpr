@@ -4,9 +4,8 @@
  * Job pre-filled to drop them there. When that job is completed, each item has a receipt: the item, the date, the
  * charity. No value is ever stated.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
 import { HeartHandshake } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -20,52 +19,74 @@ import { shareFileNative } from "@/lib/nativeShare";
 import { report } from "@/lib/errorLogger";
 import "@/lib/i18n/enDeclSell";
 
-/** The charity choice for the items on the card, and the way to post the donation job. Nothing when none is near. */
-export function DonatePicker({ itemIds }: { itemIds: string[] }) {
+/** "Helpr's choice": no charity named, so the Helpr takes it to a donation center or the dump (no receipt). */
+const HELPR_CHOICE = "helpr";
+
+/**
+ * Where the items on the card go (DEC-390, fix queue 12-03): one choice, the Helpr's pick or a partner charity near the
+ * items. A charity hands the card its donation job link (`onPostPath`), so the card shows ONE button: the donation job
+ * when a charity is picked, the plain haul-away job otherwise. Nothing when no charity is near. `onHasPartners` tells the
+ * card whether the choice shows, so the card drops its fixed "Where it goes" line and this list is the only answer.
+ */
+export function DonatePicker({
+  itemIds,
+  onPostPath,
+  onHasPartners,
+}: {
+  itemIds: string[];
+  onPostPath?: (path: string | null) => void;
+  onHasPartners?: (has: boolean) => void;
+}) {
   const qc = useQueryClient();
-  const key = ["declutter", "donation-partners", itemIds.join(",")];
+  const ids = itemIds.join(",");
+  const key = ["declutter", "donation-partners", ids];
   const partners = useQuery({ queryKey: key, queryFn: () => fetchDonationPartnersNear(itemIds), enabled: itemIds.length > 0 });
   const choose = useMutation({
-    mutationFn: (id: string) => chooseDonation(itemIds, id),
+    mutationFn: (id: string | null) => chooseDonation(itemIds, id),
     onSuccess: () => void qc.invalidateQueries({ queryKey: key }),
     onError: (err) => toast.error(haulAwayErrorMessage(err)),
   });
-  const rows = partners.data ?? [];
-  if (partners.isError || rows.length === 0) return null;
+  const rows = partners.isError ? [] : partners.data ?? [];
   const chosen = rows.find((p) => p.chosen);
+  const chosenId = chosen?.id ?? null;
+  useEffect(() => {
+    onPostPath?.(chosenId ? donatePostJobPath(haulAwayPostJobPath(ids.split(","))) : null);
+  }, [chosenId, ids, onPostPath]);
+  const hasPartners = rows.length > 0;
+  useEffect(() => {
+    onHasPartners?.(hasPartners);
+  }, [hasPartners, onHasPartners]);
+  if (!hasPartners) return null;
   return (
-    <fieldset className="min-w-0 space-y-2 rounded-2xl border border-border p-3" data-donate-picker="">
-      <legend className="px-1 text-ds-15 font-semibold">{t("dsl.don.title")}</legend>
-      <p className="text-ds-13 text-muted-foreground">
-        {itemIds.length === 1 ? t("dsl.don.bodyOne") : t("dsl.don.bodyMany")}
-      </p>
+    <div className="min-w-0 space-y-2" data-donate-picker="">
+      <p className="text-ds-15 font-semibold">{t("dsl.don.choose")}</p>
       {/* The shared choice cards (deep audit #53: the bare radios read as bullets). A pick saves at once; a second
           tap while it saves is ignored. */}
       <RadioCardList
-        label={t("dsl.don.charity")}
-        value={chosen?.id ?? ""}
+        label={t("dsl.don.choose")}
+        value={chosenId ?? HELPR_CHOICE}
         onChange={(id) => {
-          if (!choose.isPending && id !== chosen?.id) choose.mutate(id);
+          const next = id === HELPR_CHOICE ? null : id;
+          if (!choose.isPending && next !== chosenId) choose.mutate(next);
         }}
-        options={rows.map((p) => ({
-          value: p.id,
-          label: <span className="[overflow-wrap:anywhere]">{p.name}</span>,
-          sub: (
-            <>
-              <span className="block [overflow-wrap:anywhere]">
-                {t(p.miles === 1 ? "dsl.don.aboutMile" : "dsl.don.aboutMiles", { address: p.address, n: p.miles })}
-              </span>
-              {p.takes && <span className="block [overflow-wrap:anywhere]">{t("dsl.don.takes", { what: p.takes })}</span>}
-            </>
-          ),
-        }))}
+        options={[
+          { value: HELPR_CHOICE, label: t("dsl.don.helpr"), sub: t("dsl.don.helprSub") },
+          ...rows.map((p) => ({
+            value: p.id,
+            label: <span className="[overflow-wrap:anywhere]">{p.name}</span>,
+            sub: (
+              <>
+                <span className="block [overflow-wrap:anywhere]">
+                  {t(p.miles === 1 ? "dsl.don.aboutMile" : "dsl.don.aboutMiles", { address: p.address, n: p.miles })}
+                </span>
+                {p.takes && <span className="block [overflow-wrap:anywhere]">{t("dsl.don.takes", { what: p.takes })}</span>}
+                <span className="block">{t("dsl.don.receipt")}</span>
+              </>
+            ),
+          })),
+        ]}
       />
-      {chosen && (
-        <Button asChild variant="outline" className="w-full sm:w-auto">
-          <Link to={donatePostJobPath(haulAwayPostJobPath(itemIds))}>{t("dsl.don.post")}</Link>
-        </Button>
-      )}
-    </fieldset>
+    </div>
   );
 }
 

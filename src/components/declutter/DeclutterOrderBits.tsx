@@ -10,6 +10,8 @@ import { PickupStatus } from "./DeclutterPorchHandover";
 import { isFreeClaim, isTradeOrder, type PaidOrder } from "./paidOrders";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+// DEC-383: re-exported so the card imports it beside its other self-contained bits.
+export { CancelFreePickup } from "./DeclutterCancelFreePickup";
 
 /**
  * The exact address is stored per ITEM, so a multi-item order can have more

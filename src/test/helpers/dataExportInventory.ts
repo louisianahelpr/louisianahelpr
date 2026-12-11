@@ -167,6 +167,9 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   helpr_task_payouts: { by: ["helpr_id"] },
   // Q2453 (20261028014848): tips on deliveries, the tipper's and the Helpr's.
   helpr_task_tips: { by: ["tipper_id", "helpr_id"] },
+  // DEC-207 (20261210130000; exported by 20261211020100): the buyer's reviews of a delivery Helpr, and the Helpr's own
+  // once public (14 days after "I got it"), without the writer's id, as declutter_reviews is.
+  helpr_task_reviews: { by: ["reviewer_id", "reviewee_id"] },
   declutter_delivery_dropoffs: { by: ["buyer_id"] },
   // Declutter seller delivery (20261027153244, exported by 20261027153245): the seller's setting,
   // windows, days off and per-item switch; each delivery either side is on (a seller's copy drops

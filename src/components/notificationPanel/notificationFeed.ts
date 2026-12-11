@@ -269,6 +269,8 @@ type Feed = { refs: number; close: () => void };
 const feeds = new Map<string, Feed>();
 
 const INITIAL_LOAD_DELAY_MS = 800;
+/** DEC-459: how long a burst of read flips outside the loaded page waits before one count re-read. */
+export const UPDATE_RECOUNT_MS = 400;
 
 function openFeed(userId: string): Feed {
   setNotificationUser(userId);
@@ -282,16 +284,20 @@ function openFeed(userId: string): Feed {
   let lastLoadFailed = false;
   // Ids of chat-message notices already announced (chime, vibrate, local notice) on this feed.
   const announcedSkips = new Set<string>();
+  // DEC-459: when the newest load of this feed worked. A notice the server deleted (trg_*_drop_notices) sends no
+  // event the bell can hear, so coming back to the app after LIST_REUSE_MS re-reads the count.
+  let lastLoadedAt = 0;
   const load = (read: (id: string) => Promise<void> = loadBadgeFeed) =>
     read(userId).then(
-      () => { lastLoadFailed = false; },
+      () => { lastLoadFailed = false; lastLoadedAt = Date.now(); },
       (err) => {
         lastLoadFailed = true;
         report(err, { tags: { source: "notificationFeed.load" } });
       },
     );
   const reloadIfFailed = () => {
-    if (lastLoadFailed && focusManager.isFocused() && onlineManager.isOnline()) void load();
+    if (!focusManager.isFocused() || !onlineManager.isOnline()) return;
+    if (lastLoadFailed || (lastLoadedAt > 0 && Date.now() - lastLoadedAt >= LIST_REUSE_MS)) void load();
   };
   const unsubscribeFocus = focusManager.subscribe((focused) => { if (focused) reloadIfFailed(); });
   const unsubscribeOnline = onlineManager.subscribe((online) => { if (online) reloadIfFailed(); });
@@ -360,11 +366,40 @@ function openFeed(userId: string): Feed {
         ),
     },
   );
+  // DEC-459: a notice the server marked read (declutter_retire_ref_notices) lowers the count now, not at the next
+  // reload. A row read here first (the bell's own mark) is already read in the store, so it is not counted twice.
+  let recount: ReturnType<typeof setTimeout> | undefined;
+  const unsubscribeUpdate = subscribeUserRealtime(userId, "notifications:update", (payload) => {
+    if (!stillBound(userId)) return;
+    const n = payload.new as Partial<Notification> | null;
+    if (!n?.id || typeof n.read !== "boolean") return;
+    const read = n.read;
+    let delta = 0;
+    let missing = false;
+    setNotifications((prev) => {
+      const i = prev.findIndex((x) => x.id === n.id);
+      if (i < 0) { missing = true; return prev; }
+      if (prev[i].read === read) return prev;
+      delta = read ? -1 : 1;
+      const next = [...prev];
+      next[i] = { ...prev[i], read };
+      return next;
+    });
+    if (delta !== 0) setUnreadTotal((t) => (t === null ? t : Math.max(0, t + delta)));
+    // A notice past the loaded page turned read: the store cannot tell if it was counted, so the count is read
+    // again (once for a burst of them). Chat-message notices never count on the bell, so they skip this.
+    if (missing && read && !(n.type !== undefined && n.title !== undefined && bellSkips({ type: n.type, title: n.title }))) {
+      clearTimeout(recount);
+      recount = setTimeout(() => void load(), UPDATE_RECOUNT_MS);
+    }
+  });
   return {
     refs: 0,
     close: () => {
       clearTimeout(timer);
+      clearTimeout(recount);
       unsubscribe();
+      unsubscribeUpdate();
       unsubscribeFocus();
       unsubscribeOnline();
       // Last consumer out = signed out (or the app unmounted): drop this

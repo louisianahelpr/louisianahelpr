@@ -3,7 +3,7 @@
  * a flex column there, which stretches its children), a small pill everywhere else. The pill sizes to its words in
  * any column (self-start). Class-level check (jsdom has no layout); a tester confirms it on screen.
  *
- * @mutate src/components/savedSearches/SaveSearchButton.tsx | className="self-start inline-flex | className="inline-flex
+ * @mutate src/components/savedSearches/SaveSearchButton.tsx | className={`self-start inline-flex | className={`inline-flex
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

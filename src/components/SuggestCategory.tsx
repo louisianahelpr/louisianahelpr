@@ -53,7 +53,7 @@ export function SuggestCategory({ area }: { area: SuggestionArea }) {
     setSending(true);
     try {
       await suggestCategory(area, text);
-      toast.success("Thanks, we'll look at your suggestion. Pick \"Something else\" for now.");
+      toast.success(tr("sug.thanks"));
       setOpen(false);
       setText("");
       setTouched(false);

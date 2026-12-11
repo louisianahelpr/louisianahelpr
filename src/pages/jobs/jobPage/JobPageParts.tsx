@@ -415,3 +415,6 @@ export function HiredHelpr({ helprId }: { helprId: string }) {
     </section>
   );
 }
+
+/** DEC-534: the Declutter listings or purchase a job came from (one line; nothing for other jobs). */
+export { DeclutterJobOrigin } from "@/components/declutter/DeclutterJobOrigin";

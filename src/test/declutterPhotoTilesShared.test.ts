@@ -35,7 +35,7 @@ describe("Declutter photo tiles are the shared controls (Q2709)", () => {
   });
 
   it("tap-to-see photos are PhotoTileButton", () => {
-    expect(read("src/components/declutter/DeclutterWantedReplies.tsx")).toMatch(/<PhotoTileButton className="block h-20 w-20 rounded-xl" aria-label=\{`See photo/);
+    expect(read("src/components/declutter/DeclutterWantedReplies.tsx")).toMatch(/<PhotoTileButton className="block h-20 w-20 rounded-xl" aria-label=\{t\("dsl\.wr\.seePhoto"/);
     expect(read("src/components/declutter/DeclutterBunchPhotos.tsx")).toMatch(/<PhotoTileButton aria-label=\{t\("lp\.bp\.see"/);
   });
 

@@ -1,7 +1,7 @@
 /**
  * Q2269: the moving sale's dates line and the seller's "name the sale" call.
  *
- * @mutate src/lib/declutter/movingSale.ts |   return `${short(startsOn)} – ${short(moveOutOn)} · ${items}`; |   return `${short(moveOutOn)} · ${items}`;
+ * @mutate src/lib/declutter/movingSale.ts |   return `${short(startsOn)} – ${short(moveOutOn)} · ${itemsForSale(count, more)}`; |   return `${short(moveOutOn)} · ${itemsForSale(count, more)}`;
  * @mutate src/lib/declutter/moves.ts |   if (error && isMissingRpcNamed(error, "declutter_set_moving_sale")) return "not_deployed"; |
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";

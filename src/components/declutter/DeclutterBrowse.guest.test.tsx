@@ -14,8 +14,8 @@
  * Browse join line keeps only its message there. Deep audit 11-22 #11: a guest's Declutter offers "+ Sell something" (the
  * sell form, which a guest fills in first and signs up at the end), in the empty state and on the screen itself.
  * @mutate src/components/declutter/DeclutterGuest.tsx |   // AUD31-67 follow-up (lead 10-31): the desktop guest top bar has the logo; the H stays on the phone only.\n  const barShown = useIsWebDesktop(); |   const barShown = false;
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |         primary={{ label: t("decl.sellSomething"), to: SELL_START_PATH }} |         primary={guest ? { label: t("decl.sellSomething"), to: "/signup" } : { label: t("decl.sellSomething"), to: SELL_START_PATH }}
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |         secondary={wanted ? { |         secondary={true ? {
+ * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |         primary={{ label: t("decl.sellSomething"), to: SELL_START_PATH }} |         primary={guest ? { label: t("decl.sellSomething"), to: "/signup" } : { label: t("decl.sellSomething"), to: SELL_START_PATH }}
+ * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |         secondary={guest ? { label | secondary={false ? { label
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |   return <SectionAddLink to={SELL_START_PATH} label= |   return <SectionAddLink to="/signup" label=
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | <GuestSectionSwitch at="declutter" end={guestSell(true)} /> | <GuestSectionSwitch at="declutter" />
  * @mutate src/components/declutter/DeclutterGuestHome.tsx |           {guestSell()}\n          {browse.end} |           {browse.end}
@@ -146,9 +146,9 @@ describe("BUY-16: guests browse Declutter", () => {
     expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     const empty = document.querySelector("[data-nothing-for-sale]") as HTMLElement;
     expect(within(empty).getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
-    // No Wanted for a guest, so no "Post what you're looking for" link under the pill.
+    // FTU-0705 (fix queue 1203, Q4-93): a guest gets "Post what you're looking for" too, through sign-up to the open form.
     expect(screen.getByText("New items show up here as people list them.")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Post what you're looking for" })).toBeNull();
+    expect(within(empty).getByRole("link", { name: "Post what you're looking for" })).toHaveAttribute("href", `/signup?redirect=${encodeURIComponent("/declutter?tab=wanted&post=1")}`);
     expect(screen.queryByRole("link", { name: /Sign up to sell/ })).toBeNull();
     g.unmount();
     show(<DeclutterBrowse userId="me" chrome={(h) => ({ tabs: <div>{h.end}{h.search}</div> })} />);

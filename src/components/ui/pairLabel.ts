@@ -40,6 +40,10 @@ const SHORT: ReadonlyArray<[RegExp, string]> = [
   [/^Report a problem$/, "Report"],
   [/^Ask for a fix$/, "Ask for fix"],
   [/^Find another job$/, "Find work"],
+  // V-139: "Tip (optional)" (14) is over the cap; beside another button the finished job's Tip is just "Tip" (the line
+  // above the row says it is optional and who gets it).
+  [/^Tip \(optional\)$/, "Tip"],
+  [/^Propina \(opcional\)$/, "Propina"],
 ];
 
 /** The label a button wears in a side-by-side pair: the short form, or the label itself when it is short already. */

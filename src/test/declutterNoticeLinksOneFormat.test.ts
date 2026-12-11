@@ -124,11 +124,13 @@ describe("Declutter notices link in one format (DC-17)", () => {
     const senders = Object.entries(links).filter(([name, v]) => name !== "declutter_notice_type" && v.split(",").some((x) => REWRITTEN.has(x)));
     expect(senders.length).toBeGreaterThan(20);
     expect(blankSqlComments(newestFunction("declutter_pickup_remind").body)).toMatch(/PERFORM public\.declutter_notify(_strict)?\(p_user, /);
+    expect(blankSqlComments(newestFunction("declutter_notify_rollup").body)).toMatch(/PERFORM public\.declutter_notify\(p_user, /);
     const defs = effectiveDefs("supabase/migrations");
     for (const [name] of senders) {
       const body = blankSqlComments(defs.get(name)?.stmt ?? "");
       // declutter_pickup_remind is the reminders' wrapper around declutter_notify (it also queues an email).
-      expect(body, name).toMatch(/public\.declutter_(notify|notify_strict|pickup_remind)\(/);
+      // declutter_notify_rollup (Q4-64 DEC-347) sends its single notice through declutter_notify (checked below).
+      expect(body, name).toMatch(/public\.declutter_(notify|notify_strict|pickup_remind|notify_rollup)\(/);
       expect(body, `${name} inserts a notice itself, around the writer`).not.toMatch(/INSERT INTO public\.notifications/i);
     }
   });

@@ -21,15 +21,15 @@
  * @mutate src/components/sections/SectionTabs.tsx |   const options = [{ value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map( |   const options = [...tabs.map(
  * @mutate src/components/declutter/DeclutterHomeView.tsx |         ...(wantedOn ? [{ value: "wanted" as const, label: "Wanted", labelKey: "decl.tab.wanted" as const }] : []), |         ...[],
  * @mutate src/components/declutter/DeclutterHomeView.tsx |         ...(wantedOn ? [{ value: "wanted" as const, label: "Wanted", labelKey: "decl.tab.wanted" as const }] : []), |         ...[{ value: "wanted" as const, label: "Wanted", labelKey: "decl.tab.wanted" as const }],
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |             footnote={<WantedLink query={query} category={filters.category} />} |             footnote={null}
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |   if (!on) return null; |   if (on === undefined) return null;
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 <WantedLink query={query} category={filters.category} />\n              </div> |                 {null}\n              </div>
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |             footnote={<WantedLink query={query} category={filters.category} guest={!member} />} |             footnote={null}
+ * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |   if (!on && !guest) return null; |   if (on === undefined && !guest) return null;
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 <WantedLink query={query} category={filters.category} guest={!member} />\n              </div> |                 {null}\n              </div>
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |             title={zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") : |             title={others.length === 0 ? "Opens soon" : zipSearch ? t("decl.empty.zip", { q }) : q ? t("decl.empty.search") :
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 {searched && ( |                 {false && (
  * Owner 2026-10-30: nothing for sale at all is a real empty state (Sell something, Post what you're looking for).
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | others.length === 0 ? (origin.status === "ready" ? t("decl.empty.none") | others.length === 0 ? (origin.status === "ready" ? "Opens soon"
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |               !searched && others.length === 0 ? <NothingForSaleActions guest={!member} /> : |               false ? <NothingForSaleActions guest={!member} /> :
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |         secondary={wanted ? { |         secondary={true ? {
+ * @mutate src/components/declutter/DeclutterBrowseWanted.tsx | : wanted ? { label: t("decl.postWanted") | : true ? { label: t("decl.postWanted")
  * @mutate src/components/declutter/DeclutterTabParts.tsx |   const lines = (cart.data ?? []).filter((l) => l.my_side === side && (!scope \|\| !l.order_id \|\| scope(l.order_id))); |   const lines = (cart.data ?? []).filter((l) => !scope \|\| !l.order_id \|\| scope(l.order_id));
  * @mutate src/lib/declutter/tabs.ts |   if (view === "mine" \|\| view === "sales") return "selling"; |   if (view === "mine" \|\| view === "sales") return "buying";
  * @mutate src/lib/declutter/tabs.ts |   return sellerWaiting > 0 && buyerWaiting === 0 ? "selling" : "buying"; |   return "buying";
@@ -420,15 +420,14 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
 
   // Audit 1110 F311: a zip code in the search box is a location question, answered with the way to Distance.
   // @mutate src/components/declutter/DeclutterBrowseView.tsx |   const zipSearch = /^\d{5}$/.test(q); |   const zipSearch = false;
-  it("searching a zip code points at Filters > Distance, with a button that opens the sheet", async () => {
+  // FTU-0717 (Q4-93): the ZIP itself is offered as where to look ("Show items near 70808"); the lookup and what it
+  // does are covered in src/test/fixQueue1203/q4-93.test.tsx.
+  it("searching a zip code offers to show items near that ZIP", async () => {
     at("/declutter?q=70808");
     expect(await screen.findByText("Looking for items near 70808?")).toBeInTheDocument();
-    expect(screen.getByText(/Filters > Distance > Use my location/)).toBeInTheDocument();
+    expect(screen.getByText("Search looks at the words in a listing. Use this ZIP code to see items near it.")).toBeInTheDocument();
     expect(screen.queryByText("Nothing matches that search.")).toBeNull();
-    expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(screen.getByTestId("declutter-open-distance"));
-    const sheet = await screen.findByRole("dialog");
-    expect(within(sheet).getByText("Distance")).toBeInTheDocument();
+    expect(screen.getByTestId("declutter-zip-near")).toHaveTextContent("Show items near 70808");
   });
 
   // Audit 11-10 F310: "lamb" found nothing while "lamp" had items; a one-typo search is offered the one that finds them.
@@ -505,9 +504,9 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   });
 
   // A3-99 (audit 7, 11-01): the link under an empty search carries the words into the open Wanted form.
-  // @mutate src/components/declutter/DeclutterBrowseView.tsx |         to={what \|\| category ? wantedAskHref(what, category) : "/declutter?tab=wanted"} |         to="/declutter?tab=wanted"
-  // @mutate src/components/declutter/DeclutterBrowseView.tsx | {what ? t("decl.askFor", { what }) : t("decl.postWanted")} | Post what you're looking for
-  // @mutate src/components/declutter/DeclutterBrowseView.tsx |                 <WantedLink query={query} category={filters.category} />\n |                 <WantedLink />\n
+  // @mutate src/components/declutter/DeclutterBrowseWanted.tsx |   const to = what \|\| category ? wantedAskHref(what, category) : "/declutter?tab=wanted"; |   const to = "/declutter?tab=wanted";
+  // @mutate src/components/declutter/DeclutterBrowseWanted.tsx | {what ? t("decl.askFor", { what }) : t("decl.postWanted")} | Post what you're looking for
+  // @mutate src/components/declutter/DeclutterBrowseView.tsx |                 <WantedLink query={query} category={filters.category} guest={!member} />\n |                 <WantedLink guest={!member} />\n
   it("A3-99: under a search that found nothing, the link reads Ask for “treadmill” and opens the form with the words", async () => {
     at("/declutter?q=Treadmill");
     expect(await screen.findByText("Nothing matches that search.")).toBeInTheDocument();

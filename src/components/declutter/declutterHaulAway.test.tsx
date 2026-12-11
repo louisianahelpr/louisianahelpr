@@ -103,7 +103,7 @@ describe("HaulAwayItemLine", () => {
         <HaulAwayItemActions row={row({ state: "paying" })} onFinishBooking={vi.fn()} onPutBack={vi.fn()} pending={false} />
       </>,
     );
-    expect(screen.getByText(/You started paying for this haul-away/)).toBeTruthy();
+    expect(screen.getByText(/Your haul-away checkout is still open/)).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
   it("hauled: says so and links the job", () => {

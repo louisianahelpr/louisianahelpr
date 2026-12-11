@@ -97,7 +97,7 @@ describe("D4-7: the haul-away and moving-day links open at Details and say what 
 describe("D4-13: Sell a bunch never shows a number where no price was set, and the title wraps", () => {
   it("the price box's placeholder holds no digit; the item name is not cut", () => {
     const src = code("src/components/declutter/DeclutterBunchCard.tsx");
-    const price = src.split("\n").find((l) => l.includes("<input id={`price-${id}`}")) ?? "";
+    const price = src.split("\n").find((l) => l.includes('<Input look="card" id={`price-${id}`}')) ?? "";
     expect(price).not.toBe("");
     // F260q: the placeholder is a dictionary word (lp.bc.pricePh): neither language's words hold a digit.
     expect(price).toContain('placeholder={t("lp.bc.pricePh")}');

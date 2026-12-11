@@ -33,6 +33,8 @@
  * @mutate src/components/declutter/DeclutterQuestions.tsx | text-muted-foreground">{t("dq.none")}</p> | text-muted-foreground">No questions yet.</p>
  * @mutate src/components/declutter/DeclutterOfferTrade.tsx | label={t("dp.tradeListLabel")} | label="Your listing to trade"
  * @mutate src/components/declutter/SellSummaryCard.tsx | placeholder={t("sell.detailsPlaceholder")} | placeholder="Anything else buyers should know (optional)"
+ * @mutate src/components/declutter/ManagerActForSeller.tsx | font-semibold">{t("dsl.mgr.draftsHead")}</h3> | font-semibold">Drafts</h3>
+ * @mutate src/components/declutter/MeetupTimesCard.tsx | {save.isPending ? t("dsl.mt.saving") : t("dsl.mt.save")} | {save.isPending ? "Saving…" : "Save times"}
  * @mutate src/components/messages/ConversationListBody.tsx |                 {t("msg.noneMatch")}\n |                 No conversations match\n
  */
 import { describe, it, expect } from "vitest";
@@ -268,11 +270,38 @@ const CONVERTED = [
   "src/components/declutter/DeclutterGallery.tsx",
   "src/components/declutter/DeclutterGuest.tsx",
   "src/components/declutter/DeclutterItemView.tsx",
+  // Fix queue 1203 Q4-56 (DEC-314): the sell chooser, the selling setup screen, its address notes and the moving sale's details.
+  "src/components/declutter/DeclutterSellChooser.tsx",
+  "src/components/declutter/SellerSetup.tsx",
+  "src/components/declutter/AddressNeedsExactSpot.tsx",
+  "src/components/declutter/SellerAddressField.tsx",
+  "src/components/declutter/DeclutterMovingSaleDetails.tsx",
+  // FTU-1233: the cards a seller approves a Helpr's or a manager's listings on, and the suggest-a-category link.
+  "src/components/declutter/ListedForYouCard.tsx",
+  "src/components/declutter/ManagerWaitingForOk.tsx",
+  "src/components/SuggestCategory.tsx",
+  // Fix queue 1203 Q4-56 (FTU-1233): the "How having a Helpr list it works" sheet and the sell-for-me job's blanks;
+  // DEC-314: the moving-sale banner on a seller's profile.
+  "src/components/declutter/HelprListExplainSheet.tsx",
+  "src/components/postjob/SellForMeBlanks.tsx",
+  "src/components/declutter/MovingSaleBanner.tsx",
+  // Fix queue 1203 Q4-56 (FTU-0849): the manager cards (ask a friend, Managed by, the offer, Managing, acting for the
+  // seller, the sale's split), Meetup times, and the settings and Selling cards that were already worded through t().
+  "src/components/declutter/ManagerPanel.tsx",
+  "src/components/declutter/ManagerActForSeller.tsx",
+  "src/components/declutter/ManagerSaleShare.tsx",
+  "src/components/declutter/managerWords.ts",
+  "src/components/declutter/MeetupTimesCard.tsx",
+  "src/components/declutter/SellerDeliverySettings.tsx",
+  "src/components/declutter/DeclutterTradesPrompt.tsx",
+  "src/components/declutter/DeclutterPriceNudge.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  // The keyboard key the suggestion box submits on, not words.
+  "src/components/SuggestCategory.tsx": ["Enter"],
   // Round 2 (12-01): YES is the carrier keyword the phone texts back; it stays English in both languages (like STOP/HELP).
   "src/components/notificationPreferences/SmsAlertsCard.tsx": ["YES"],
   // Audit 11-30 High #8: the subject MoneyHelp sends the Help Center helper (so the answer is about money), never shown.

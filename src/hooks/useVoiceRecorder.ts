@@ -13,6 +13,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 import { VOICE_NOTE_MIME_TYPES } from "@/lib/messageAttachments";
 
 const MAX_SECONDS_DEFAULT = 60;
@@ -137,10 +139,7 @@ export function useVoiceRecorder(
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       setState("error");
-      toast.error(
-        "Microphone access denied. Allow microphone access in Settings to record voice notes.",
-        { duration: 5000 },
-      );
+      toast.error(t("msg.voice.denied"), { duration: 5000 });
       setState("idle");
       return;
     }
@@ -163,7 +162,7 @@ export function useVoiceRecorder(
     } catch {
       cleanupStream();
       setState("idle");
-      toast.error("Voice recording is not supported on this device.");
+      toast.error(t("msg.voice.unsupported"));
       return;
     }
 

@@ -220,7 +220,7 @@ export function useConversationListState({
     const onPinRolledBack = (e: Event) => {
       setPinNonce((n) => n + 1);
       const detail = (e as CustomEvent<PinRolledBackDetail>).detail;
-      if (detail && !detail.gone) toast.error(detail.pinned ? "Couldn't pin that conversation. Try again." : "Couldn't unpin that conversation. Try again.");
+      if (detail && !detail.gone) toast.error(t(detail.pinned ? "msg.pin.failPin" : "msg.pin.failUnpin"));
     };
     window.addEventListener(PIN_ROLLED_BACK_EVENT, onPinRolledBack);
     return () => window.removeEventListener(PIN_ROLLED_BACK_EVENT, onPinRolledBack);

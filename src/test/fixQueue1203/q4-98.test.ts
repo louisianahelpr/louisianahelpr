@@ -14,11 +14,17 @@
  * @mutate src/lib/declutter/declutterTodos.ts |         to: `/declutter?tab=${seller ? "selling" : "buying"}&offer=${o.offer_id}`, |         to: `/declutter?tab=${seller ? "selling" : "buying"}`,
  * @mutate src/lib/declutter/declutterTodos.ts |     if (priced.length === 0) { |     if (priced.length === -1) {
  * @mutate src/lib/declutter/declutterTodos.ts |     if (l.pickup_booked === false) { |     if (l.pickup_booked === null) {
+ *   DEC-465  a buyer's question, an open trade offer and a bundle request waiting on the seller are to-do rows (so the Selling
+ *            dot, the dock badge and Home count them), read on the tab's own keys in useNeedsYouTodos.
+ *
+ * @mutate src/lib/declutter/declutterTodos.ts |   for (const a of asks) { |   for (const a of []) {
+ * @mutate src/pages/home/homeDashboard/needsYouTodos.ts | i.declutterProblems ?? [], i.declutterAsks ?? [] | i.declutterProblems ?? [], []
+ * @mutate src/pages/home/homeDashboard/useNeedsYouTodos.ts | declutterAsks: askRows, | declutterAsks: EMPTY_ASKS,
  * @mutate supabase/functions/_shared/smsPolicy.ts | "/declutter?tab=buying", "/declutter?tab=selling"]); | ]);
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
-import { declutterTodos } from "@/lib/declutter/declutterTodos";
+import { declutterTodos, type SellerAsk } from "@/lib/declutter/declutterTodos";
 import type { CartLine, MyOffer } from "@/lib/declutter/api";
 import type { MyRefundTodo } from "@/lib/declutter/refundRequests";
 import { buildSmsBody, smsLinkPath } from "../../../supabase/functions/_shared/smsPolicy";
@@ -106,6 +112,46 @@ describe("Q4-98 DEC-475: a paid pickup with no time booked", () => {
     const [r] = rows([line({})], [], NOW);
     expect(r.item.title).toBe("Pick up Brass lamp");
     expect(r.due).toBeNull();
+  });
+});
+
+describe("Q4-98 DEC-465: the seller's questions, trade offers and bundle requests are to-dos", () => {
+  const ask = (over: Partial<SellerAsk>): SellerAsk => ({ kind: "question", id: "q1", itemId: "i1", title: "Brass lamp", due: null, ...over });
+  const withAsks = (asks: SellerAsk[]) => declutterTodos([], [], NOW, [], [], [], asks);
+  it("DEC-465 a question opens its listing, on the selling side, with no deadline", () => {
+    const [r] = withAsks([ask({})]);
+    expect(r.item.title).toBe("Answer a question about Brass lamp");
+    expect(r.item.to).toBe("/declutter/item/i1");
+    expect(r.item.to).not.toContain("tab=buying");
+    expect(r.due).toBeNull();
+  });
+  it("DEC-465 a trade offer and a bundle request carry their answer-by and open Selling", () => {
+    const [t, b] = withAsks([ask({ kind: "trade", id: "t1", due: inHours(40) }), ask({ kind: "bundle", id: "b1", title: null, count: 3, due: inHours(30) })]);
+    expect(t.item.title).toBe("Answer a trade offer for Brass lamp");
+    expect(t.item.to).toBe("/declutter?tab=selling");
+    expect(t.item.meta).toMatch(/^Selling · by /);
+    expect(t.due).toBe(NOW + 40 * 3_600_000);
+    expect(b.item.title).toBe("Answer a bundle request for 3 items");
+    expect(b.item.id).toBe("da-bundle-b1");
+  });
+  it("DEC-465 an ask past its answer-by is not a to-do, and no asks means no rows", () => {
+    expect(withAsks([ask({ kind: "trade", due: inHours(-1) })])).toEqual([]);
+    expect(withAsks([])).toEqual([]);
+  });
+  it("DEC-465 the hook reads the three asks on Selling's own keys and hands them to the derive", () => {
+    const hook = readFileSync("src/pages/home/homeDashboard/useNeedsYouTodos.ts", "utf8");
+    expect(hook).toContain('["declutter", "trades", "seller", uid]');
+    expect(hook).toContain('["declutter", "bundle-requests", "seller", uid]');
+    expect(hook).toContain('"unanswered-questions", uid');
+    expect(readFileSync("src/pages/home/homeDashboard/needsYouTodos.ts", "utf8")).toContain("i.declutterAsks ?? []");
+  });
+  it("DEC-465 every new row string exists in English and Spanish", () => {
+    const en = readFileSync("src/lib/i18n/enDeclTodos.ts", "utf8");
+    const es = readFileSync("src/lib/i18n/esDeclTodos.ts", "utf8");
+    for (const k of ["dt.yourItem", "dt.askQuestion", "dt.askQuestionAction", "dt.askTrade", "dt.askTradeAction", "dt.askBundle", "dt.askBundleAction"]) {
+      expect(en).toContain(`"${k}"`);
+      expect(es).toContain(`"${k}"`);
+    }
   });
 });
 

@@ -46,4 +46,11 @@ export const enDeclTodos = {
   "dt.bookTimeAction": "Choose time",
   "dt.paidBy": "Buying · paid · {by}",
   "dt.paid": "Buying · paid",
+  "dt.yourItem": "your item",
+  "dt.askQuestion": "Answer a question about {item}",
+  "dt.askQuestionAction": "Answer",
+  "dt.askTrade": "Answer a trade offer for {item}",
+  "dt.askTradeAction": "Answer offer",
+  "dt.askBundle": "Answer a bundle request for {n} items",
+  "dt.askBundleAction": "Answer request",
 } as const;

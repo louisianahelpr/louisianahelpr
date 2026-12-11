@@ -10,6 +10,21 @@ export interface TodoProblem {
   /** The buyer has not added their side yet (declutter_order_problem's other_side_note is empty). Unknown = false. */
   awaits_buyer: boolean;
 }
+/**
+ * DEC-465: what a buyer asked the seller that is still waiting on the seller (the same three things Selling's "To answer"
+ * chip counts besides offers, reports and free asks): a question, an open trade offer, an open bundle request.
+ */
+export interface SellerAsk {
+  kind: "question" | "trade" | "bundle";
+  id: string;
+  /** The listing's title (a bundle has none: its item count is in `count`). */
+  title: string | null;
+  /** The answer-by (respond_by) when it has one; a question has none. */
+  due: string | null;
+  count?: number;
+  /** A question opens its listing. */
+  itemId?: string;
+}
 import { formatCents } from "@/lib/shops/formatCents";
 import { buyNowTotalCents, checkoutAmounts } from "@/lib/declutter/money";
 import type { TodoItem } from "@/pages/home/homeDashboard/needsYouTodos";
@@ -64,6 +79,7 @@ export function declutterTodos(
   refunds: readonly MyRefundTodo[] = [],
   freeAsks: readonly FreeAskToPick[] = [],
   problems: readonly TodoProblem[] = [],
+  asks: readonly SellerAsk[] = [],
 ): { item: TodoItem; due: number | null; waiting: boolean }[] {
   const out: { item: TodoItem; due: number | null; waiting: boolean }[] = [];
   // F363 side effect (owner 11-11): each ORDER is one to-do, even with two moves on it (a refund offer to answer AND
@@ -240,6 +256,25 @@ export function declutterTodos(
         to: `/declutter?tab=${seller ? "selling" : "buying"}&order=${id}`,
         action: seller ? w("dt.openSale", "Open sale") : w("dt.openOrder", "Open order"),
       },
+    });
+  }
+  // DEC-465: a buyer's question, trade offer or bundle request waiting on the seller (Selling's "To answer" counts them,
+  // so the Selling dot, the dock badge and Home's To-do do too).
+  for (const a of asks) {
+    const at = a.due ? Date.parse(a.due) : NaN;
+    if (Number.isFinite(at) && at < now) continue;
+    const due = Number.isFinite(at) ? at : null;
+    const title = a.title ?? w("dt.yourItem", "your item");
+    const n = a.count ?? 0;
+    const row = a.kind === "question"
+      ? { title: w("dt.askQuestion", `Answer a question about ${title}`, { item: title }), to: `/declutter/item/${a.itemId ?? a.id}`, action: w("dt.askQuestionAction", "Answer") }
+      : a.kind === "trade"
+        ? { title: w("dt.askTrade", `Answer a trade offer for ${title}`, { item: title }), to: "/declutter?tab=selling", action: w("dt.askTradeAction", "Answer offer") }
+        : { title: w("dt.askBundle", `Answer a bundle request for ${n} items`, { n }), to: "/declutter?tab=selling", action: w("dt.askBundleAction", "Answer request") };
+    out.push({
+      due,
+      waiting: true,
+      item: { id: `da-${a.kind}-${a.id}`, section: "declutter", title: row.title, meta: due !== null ? `${side(true)} · ${by(due)}` : side(true), to: row.to, action: row.action },
     });
   }
   // A3-81 (b): the free giver picks who gets the item (no deadline: the server sets none).

@@ -60,6 +60,9 @@ const declutterApi = () => loadModule(() => import("@/lib/declutter/api"));
 // F363 (owner 11-11): open problems on my purchases (the Buying tab's own read and key, useOpenProblems).
 const declutterProblemsApi = () => loadModule(() => import("@/lib/declutter/handover"));
 // Blockers 7: the badge's ONE read for six sections (src/lib/badgeReads.ts, my_badge_reads).
+// DEC-465: the seller's trade offers and bundle requests (the same keys and reads as Selling's sections).
+const tradesApi = () => loadModule(() => import("@/lib/declutter/trades"));
+const bundlesApi = () => loadModule(() => import("@/lib/declutter/bundleRequest"));
 const badgeReadsApi = () => loadModule(() => import("@/lib/badgeReads"));
 
 /** Run a to-do: leave its step request (if any), then go (Home's Next up button and its See all rows). */
@@ -80,6 +83,7 @@ const EMPTY_OFFERS: MyOffer[] = [];
 const EMPTY_REFUNDS: MyRefundTodo[] = [];
 const EMPTY_FREE_ASKS: FreeAskToPick[] = [];
 const EMPTY_PROBLEMS: import("@/lib/declutter/declutterTodos").TodoProblem[] = [];
+const EMPTY_ASKS: import("@/lib/declutter/declutterTodos").SellerAsk[] = [];
 const EMPTY_TODOS: TodoItem[] = [];
 const EMPTY_NAMES: Record<string, string> = {};
 
@@ -152,6 +156,27 @@ export function useNeedsYouTodos(
   // A3-81: refund requests waiting on the member (one member-wide read) and the giver's free asks, in the same wave.
   const dRefunds = useQuery({ queryKey: ["declutter", "my-refund-todos"], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyRefundTodos() : untilReload())), enabled: !!uid && declutterOn && refundsOn && fallback("refund_todos"), staleTime: CORE_STALE });
   const dFreeAsks = useQuery({ queryKey: ["declutter", "free-asks-to-pick", uid], queryFn: () => declutterApi().then((m) => (m ? m.fetchFreeAsksToPick(uid) : untilReload())), enabled: !!uid && declutterOn && fallback("free_asks"), staleTime: CORE_STALE });
+  // DEC-465: what Selling's "To answer" counts beyond offers, refunds and free asks, on the tab's own keys (one read serves both).
+  const dTrades = useQuery({ queryKey: ["declutter", "trades", "seller", uid], queryFn: () => tradesApi().then((m) => (m ? m.fetchMyTrades("seller", uid) : untilReload())), enabled: !!uid && declutterOn, staleTime: CORE_STALE });
+  const dBundles = useQuery({ queryKey: ["declutter", "bundle-requests", "seller", uid], queryFn: () => bundlesApi().then((m) => (m ? m.fetchBundleRequests("seller", uid) : untilReload())), enabled: !!uid && declutterOn, staleTime: CORE_STALE });
+  const dMine = useQuery({ queryKey: ["declutter", "mine", uid], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyItems(uid) : untilReload())), enabled: !!uid && declutterOn, staleTime: CORE_STALE });
+  const askable = useMemo(() => (dMine.data ?? []).filter((i) => i.status === "live" || i.status === "paused"), [dMine.data]);
+  const askIds = askable.map((i) => i.id).sort().join(",");
+  const dQuestions = useQuery({
+    queryKey: ["declutter", "unanswered-questions", uid, askIds],
+    queryFn: () => declutterApi().then((m) => (m ? m.fetchUnansweredQuestions(askIds.split(",")) : untilReload())),
+    enabled: !!uid && declutterOn && askIds.length > 0,
+    staleTime: CORE_STALE,
+  });
+  const askRows = useMemo(() => {
+    if (!declutterOn) return EMPTY_ASKS;
+    const titles = new Map(askable.map((i) => [i.id, i.title]));
+    const out: import("@/lib/declutter/declutterTodos").SellerAsk[] = [];
+    for (const q of dQuestions.data ?? []) if (titles.has(q.item_id)) out.push({ kind: "question", id: q.id, itemId: q.item_id, title: titles.get(q.item_id) ?? null, due: null });
+    for (const t of dTrades.data ?? []) if (t.status === "open") out.push({ kind: "trade", id: t.id, title: t.item?.title ?? null, due: t.respond_by });
+    for (const b of dBundles.data ?? []) out.push({ kind: "bundle", id: b.id, title: null, due: b.respond_by, count: b.items.length });
+    return out.length ? out : EMPTY_ASKS;
+  }, [declutterOn, askable, dQuestions.data, dTrades.data, dBundles.data]);
   const backout = useBackoutNotices(uid || null, { enabled: fallback("backout") });
   // The sections on their old call right now: the live refresh refetches those keys itself (see refresh below).
   const onOldCall = useRef(new Set<BadgeSection>());
@@ -181,6 +206,10 @@ export function useNeedsYouTodos(
       queryClient.invalidateQueries({ queryKey: ["declutter", "my-offers"], ...how("offers") });
       queryClient.invalidateQueries({ queryKey: ["declutter", "my-refund-todos"], ...how("refund_todos") });
       queryClient.invalidateQueries({ queryKey: ["declutter", "free-asks-to-pick", uid], ...how("free_asks") });
+      queryClient.invalidateQueries({ queryKey: ["declutter", "trades", "seller", uid] });
+      queryClient.invalidateQueries({ queryKey: ["declutter", "bundle-requests", "seller", uid] });
+      queryClient.invalidateQueries({ queryKey: ["declutter", "mine", uid] });
+      queryClient.invalidateQueries({ queryKey: ["declutter", "unanswered-questions", uid] });
     };
     const schedule = () => {
       if (hidden()) {
@@ -270,8 +299,8 @@ export function useNeedsYouTodos(
   const derive = useHomeDerive();
   const helperNames = opts.helperNames ?? EMPTY_NAMES;
   const todos = useMemo(
-    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, continueDays, helperNames }) : EMPTY_TODOS),
-    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, continueDays, helperNames],
+    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, declutterAsks: askRows, continueDays, helperNames }) : EMPTY_TODOS),
+    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, askRows, continueDays, helperNames],
   );
   // onOldCall: whether a section is on its old single call right now. Home's own reads of the same keys
   // (useHomeSummary's cart and shop orders) wait on it too, so the badge's one read is not repeated on Home.

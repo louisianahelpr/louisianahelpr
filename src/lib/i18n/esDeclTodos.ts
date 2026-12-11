@@ -41,4 +41,11 @@ export const esDeclTodos: Record<keyof typeof enDeclTodos, string> = {
   "dt.bookTimeAction": "Elegir hora",
   "dt.paidBy": "Comprando · pagado · {by}",
   "dt.paid": "Comprando · pagado",
+  "dt.yourItem": "su artículo",
+  "dt.askQuestion": "Responda una pregunta sobre {item}",
+  "dt.askQuestionAction": "Responder",
+  "dt.askTrade": "Responda una oferta de intercambio por {item}",
+  "dt.askTradeAction": "Responder oferta",
+  "dt.askBundle": "Responda una solicitud de paquete de {n} artículos",
+  "dt.askBundleAction": "Responder solicitud",
 } as const;

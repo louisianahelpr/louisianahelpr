@@ -10,7 +10,7 @@ export const isTradeLine = (l: Pick<CartLine, "source">): boolean => l.source ==
 /**
  * One checkout card per seller (the cart). A line still waiting for checkout always has its seller (an account with a line
  * in flight cannot be deleted). Trades audit 11-08 #8: a seller's $0 lines check out apart (declutter_checkout_free takes
- * only them) when one of them is a trade; a priced line from the same seller is its own card checkout, after the trade
+ * only them whenever one is waiting, a trade or a free claim; a priced line from the same seller is its own card checkout, after the trade
  * pickup. FTU-1761: a seller's free claims (not trades) never share a card with their priced lines either: the paid
  * checkout leaves them out (declutter_start_checkout), so they get their own all-free card, with none of the paid card's
  * deadline or strike words.

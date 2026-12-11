@@ -1,7 +1,7 @@
 -- FTU-1761 follow-up: a free claim is never merged into a paid checkout.
 --
 -- The cart screen now shows a seller's non-trade $0 lines as their own free card when that seller also has priced lines
--- waiting (declutter_checkout_free takes them). But declutter_start_checkout still took every in_cart line of the seller,
+-- waiting (declutter_checkout_free takes them, fixed in 20261211060200). But declutter_start_checkout still took every in_cart line of the seller,
 -- $0 ones too, into the paid order (items_cents summed the priced lines only, yet the free line sat on the order and its
 -- deadline and strike words). Here the paid checkout leaves those $0 lines out whenever a priced line is waiting. Trades
 -- (source 'swap') stay, as before (F350: the server links the trade line into the order). A cart of only free lines still

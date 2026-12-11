@@ -444,6 +444,8 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.map.rough": "Los puntos muestran el área aproximada, no el lugar exacto.",
   "decl.map.closePreview": "Cerrar vista previa",
   "decl.showList": "Ver lista",
+  "decl.fv.asksOne": "Alguien pidió uno de sus artículos gratis. Escoja a quién se lo da en Vendiendo.",
+  "decl.fv.asksMany": "{n} de sus artículos gratis tienen pedidos. Escoja a quién se los da en Vendiendo.",
   "decl.fv.failed": "No pudimos cargar los artículos gratis.",
   "decl.fv.offline": "Los artículos gratis aparecerán aquí cuando vuelva a tener conexión.",
   "decl.meetWhere": "Dónde se van a ver",

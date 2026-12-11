@@ -8,7 +8,7 @@
 import { useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
-import { sellForMePostJobPath } from "@/lib/declutter/sellForMe";
+import { SELL_FOR_ME_PRICE_BANDS, sellForMePostJobPath } from "@/lib/declutter/sellForMe";
 import { focusSheetItself } from "./focusSheetItself";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { enSellForm } from "@/lib/i18n/enSellForm";
@@ -24,16 +24,26 @@ const HELPR_LIST_KEYS = [
   { title: "sf.hl.r5Title", line: "sf.hl.r5Line" },
 ] as const;
 
+/** DEC-545: the two example price ranges come from SELL_FOR_ME_PRICE_BANDS, never typed by hand. */
+const [BAND1, BAND2] = SELL_FOR_ME_PRICE_BANDS;
+const PRICE_PARAMS = { low1: `$${BAND1.low}`, high1: `$${BAND1.high}`, n1: BAND1.upTo, low2: `$${BAND2.low}`, high2: `$${BAND2.high}`, n2: BAND2.upTo };
+const fillParams = (line: string) => line.split("{").map((part, i) => {
+  if (i === 0) return part;
+  const end = part.indexOf("}");
+  const name = part.slice(0, end) as keyof typeof PRICE_PARAMS;
+  return end > 0 && name in PRICE_PARAMS ? String(PRICE_PARAMS[name]) + part.slice(end + 1) : "{" + part;
+}).join("");
+
 /** The rows in English (what the tests and other readers compare against). */
 export const HELPR_LIST_ROWS: readonly { title: string; line: string }[] =
-  HELPR_LIST_KEYS.map((k) => ({ title: enSellForm[k.title], line: enSellForm[k.line] }));
+  HELPR_LIST_KEYS.map((k) => ({ title: enSellForm[k.title], line: fillParams(enSellForm[k.line]) }));
 
 export function HelprListExplainSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const webDesktop = useIsWebDesktop();
   const navigate = useNavigate();
   useLanguage(); // FTU-1235 / FTU-1233: every row and button is in both languages
   // FTU-1235 (fix queue 12-03): a newcomer from Facebook doesn't know what a Helpr is, so the sheet says it first.
-  const rows = [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line) }))];
+  const rows = [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_KEYS.map((k) => ({ title: t(k.title), line: t(k.line, PRICE_PARAMS) }))];
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent side="bottom" floor={!webDesktop} onOpenAutoFocus={focusSheetItself}
@@ -49,7 +59,7 @@ export function HelprListExplainSheet({ open, onClose }: { open: boolean; onClos
         </dl>
         <SheetFooter className="mt-4">
           <SheetSecondaryAction onClick={onClose}>{t("sf.hl.notNow")}</SheetSecondaryAction>
-          <SheetPrimaryAction onClick={() => { onClose(); navigate(sellForMePostJobPath()); }}>{t("sf.hl.continue")}</SheetPrimaryAction>
+          <SheetPrimaryAction onClick={() => { onClose(); navigate(sellForMePostJobPath()); }}>{t("sf.hl.postJob")}</SheetPrimaryAction>
         </SheetFooter>
       </SheetContent>
     </Sheet>

@@ -66,7 +66,7 @@ import { GotItSheet, GotItWaitsForPorchPhoto, PickedUpSheet, PutItOutSheet } fro
 import { GotItPickupPhoto } from "./GotItPickupPhoto";
 import { MeetupPanel } from "./DeclutterMeetup";
 import { noShowFrom, pickupTimeOver, porchDayIsNow, PorchDayPanel, porchPhotoDay, porchPhotoDayOver } from "./DeclutterPorchDay";
-import { OrderPorchPlace } from "./DeclutterPorchPlaces";
+import { AfterSpotConfirmed, OrderPorchPlace } from "./DeclutterPorchPlaces";
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
 import { BuyerOrderHead, byBucket, refundStanding, type BuyerOrderView } from "./BuyingOrders";
 import { fetchRefundRequestView, refundedInFull, refundHoldsTheItem, refundTookItBack } from "@/lib/declutter/refundRequests";
@@ -363,7 +363,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {order.handover === "meetup" && !problem && !noShowWaiting && <MeetupTips side={order.side} /> /* DEC-166: the meetup's own tips */}
           {/* F378: the buyer's "Report it before you tap I got it" has its button; it opens the card's form below. */}
           {order.handover === "porch" && <PorchOutPhoto orderId={order.orderId} side={order.side} onProblem={problem ? undefined : () => { setAtHandover(true); setProblemOpen(true); }} />}
-          {booking?.slot_start && order.handover === "porch" && order.side === "seller" && <PorchPanel order={order} userId={userId} booking={booking} who={who} held={!!problem} />}
+          {booking?.slot_start && order.handover === "porch" && order.side === "seller" && <AfterSpotConfirmed orderId={order.orderId}><PorchPanel order={order} userId={userId} booking={booking} who={who} held={!!problem} /></AfterSpotConfirmed>}
           {booking?.slot_start && <HandoverPanel order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />}
           {/* Polish audit 11-27 #12: on the seller's open pickup sale, They didn't show and Report a problem join Message the
               buyer in ONE row of text buttons (SellerAfterActions), each with its own rules unchanged. */}

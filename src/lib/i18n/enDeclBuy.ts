@@ -578,6 +578,8 @@ export const enDeclBuy = {
   "dpk.w.chatMeet": "Pick the time you two agreed on",
   "dbk.remindFree": "We'll remind you 1 hour before. If you miss it, you get one new time. Miss that too and the item goes back up for others, you get a strike, and you can't ask for free items for 30 days. 3 strikes pause Declutter for you, and each one goes away after a year.",
   "dbk.remindTrade": "We'll remind you 1 hour before. If you miss it, you get one new time. Miss that too and the trade is cancelled, you get a strike, and you can't ask for free items for 30 days. 3 strikes pause Declutter for you, and each one goes away after a year.",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "dpd.spotUnconfirmed": "The seller still has to confirm the exact spot on the map. Directions show here once they do.",
 } as const;
 
 addEnglish(enDeclBuy);

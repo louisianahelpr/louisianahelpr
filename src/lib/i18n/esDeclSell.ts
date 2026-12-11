@@ -953,4 +953,9 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.nx.dayPassed": "Ya pasó su día de recogida.",
   "dho.dayOverMove": "Elija otro día con el comprador.",
   "dho.dayOverTalk": "Envíe un mensaje al comprador para ver qué sigue.",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "dsl.exactSpot.postNow": "Puede publicar ahora. Antes de su primera recogida le pediremos que confirme el lugar desde su casa.",
+  "dsl.exactSpot.saveNow": "Puede guardarla ahora. Antes de su primera recogida le pediremos que confirme el lugar desde su casa.",
+  "dsl.exactSpot.noDelivery": "La entrega con Helpr no se ofrece hasta que confirme el lugar.",
+  "dsl.exactSpot.hereNow": "¿Está en esta dirección ahora? Use su ubicación para marcar el lugar hoy. Solo lo marca en nuestro mapa. Los compradores solo ven la dirección que escribió después de pagar, y un Helpr de entregas la ve cuando acepta el trabajo. O revise que la dirección no tenga un error.",
 };

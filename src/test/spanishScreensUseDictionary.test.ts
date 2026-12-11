@@ -105,6 +105,7 @@ const CONVERTED = [
   "src/components/declutter/DeclutterFreeClaim.tsx",
   "src/components/declutter/FreeAskSheet.tsx",
   "src/components/declutter/DeclutterPorchPlaces.tsx",
+  "src/components/declutter/ConfirmPickupSpot.tsx",
   "src/components/declutter/DeclutterOfferRules.tsx",
   "src/components/declutter/DeclutterTradeRules.tsx",
   "src/components/declutter/ShipItRow.tsx",

@@ -15,7 +15,6 @@ import { fetchOrderMeetup, meetupMapUrl } from "@/lib/declutter/meetup";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { routeMapsUrl } from "@/lib/declutter/route";
 import { pickupsToday, type PickupOrderLike, type PickupToday } from "@/lib/declutter/pickupDay";
-import { mapsSearchUrl } from "@/lib/mapsLink";
 import { clockOnlyWords, fetchOrderPickupTimes, orderPickupTimesKey, type OrderPickupTimes } from "@/lib/declutter/orderPickupTimes";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { orderClock } from "@/lib/declutter/timeLeft";
@@ -90,15 +89,22 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
   });
   if (today.length === 0) return null;
   const stops = today.map((p, i) => {
-    const r = places[i]?.data as { spot_name?: string; spot_address?: string; spot_lat?: number; spot_lng?: number; pickup_address?: string } | null | undefined;
+    const r = places[i]?.data as { spot_name?: string; spot_address?: string; spot_lat?: number; spot_lng?: number; pickup_address?: string; pickup_lat?: number | null; pickup_lng?: number | null } | null | undefined;
     if (p.order.handover === "meetup") {
       return r?.spot_name
-        ? { name: r.spot_name, address: r.spot_address ?? null, map: meetupMapUrl({ spot_lat: r.spot_lat ?? 0, spot_lng: r.spot_lng ?? 0, spot_name: r.spot_name }) }
-        : { name: null, address: null, map: null };
+        ? { unconfirmed: false, name: r.spot_name, address: r.spot_address ?? null, map: meetupMapUrl({ spot_lat: r.spot_lat ?? 0, spot_lng: r.spot_lng ?? 0, spot_name: r.spot_name }) }
+        : { unconfirmed: false, name: null, address: null, map: null };
     }
-    return { name: null, address: r?.pickup_address ?? null, map: r?.pickup_address ? mapsSearchUrl(r.pickup_address) : null };
+    // FTU-0850: by the point the server gives, never a text search: a map that can't find the house drops the pin in the
+    // middle of town. No point yet (the seller has not confirmed the spot): the address, no Directions, and why.
+    const unconfirmed = !!r?.pickup_address && (r.pickup_lat == null || r.pickup_lng == null);
+    return {
+      unconfirmed, name: null, address: r?.pickup_address ?? null,
+      map: r?.pickup_address && r.pickup_lat != null && r.pickup_lng != null
+        ? meetupMapUrl({ spot_lat: r.pickup_lat, spot_lng: r.pickup_lng, spot_name: r.pickup_address }) : null,
+    };
   });
-  const route = routeMapsUrl(stops);
+  const route = routeMapsUrl(stops.map((s) => ({ address: s.unconfirmed ? null : s.address })));
   return (
     <section className="rounded-2xl border border-border bg-card p-4 space-y-4" aria-label={t("dpd.aria")}>
       <h2 className="text-base font-semibold flex items-center gap-2">
@@ -116,6 +122,7 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
               {places[i]?.isError
                 ? <p className="text-ds-13" role="alert">{t("dbuy.pd.placeFailed")}</p>
                 : (s.name || s.address) && <p className="text-ds-13 font-medium break-words">{[s.name, s.address].filter(Boolean).join(", ")}</p>}
+              {s.unconfirmed && <p className="text-ds-13" data-spot-unconfirmed="">{t("dpd.spotUnconfirmed")}</p>}
               {notOut ? (
                 <p className="text-ds-13 text-muted-foreground" data-porch-not-out="">{t("dpd.notOut")}</p>
               ) : (

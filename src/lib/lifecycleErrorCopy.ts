@@ -860,6 +860,7 @@ export const RPC_ERROR_COPY = {
     order_not_paid: DC.order_not_paid,
     photo_not_uploaded: DC.photo_not_uploaded,
     photo_too_old: DC.photo_too_old,
+    pickup_spot_needed: DC.pickup_spot_needed,
     // Audit 1a #4 (20261029201542): the seller's photo before the buyer's booked day.
     porch_day_not_yet: DC.porch_day_not_yet,
     // DEC-171 (20261211004102): the seller's photo after the booked day.
@@ -899,6 +900,7 @@ export const RPC_ERROR_COPY = {
     order_not_paid: DC.order_not_paid,
     photo_not_uploaded: DC.photo_not_uploaded,
     photo_too_old: DC.photo_too_old,
+    pickup_spot_needed: DC.pickup_spot_needed,
     problem_open: DC.problem_open,
     wrong_side: DC.wrong_side,
   },
@@ -2267,6 +2269,24 @@ export const RPC_ERROR_COPY = {
     porch_place_not_found: DC.porch_place_not_found,
     porch_places_full: DC.porch_places_full,
     under_18: DC.under_18,
+  },
+  // FTU-0850 (20261211171158): a pickup spot the map couldn't find, posted as rough and confirmed from home.
+  declutter_mark_rough_pickup_point: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_location: DC.invalid_location,
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
+  declutter_my_unconfirmed_spots: {
+    not_authenticated: DC.not_authenticated,
+  },
+  declutter_confirm_pickup_spot: {
+    account_restricted: DC.account_restricted,
+    location_required: "Turn on location so we can set the spot.",
+    not_authenticated: DC.not_authenticated,
+    spot_far_from_address: DC.spot_far_from_address,
   },
   declutter_delete_porch_place: {
     account_restricted: DC.account_restricted,

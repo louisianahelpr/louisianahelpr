@@ -9,9 +9,9 @@
  * Backend proof: src/test/pglite/declutterHandoverPhotosAtAddress.pglite.mjs (3x; RED without it and on 11 plants).
  */
 // @mutate supabase/migrations/20261103215645_q2390_landlord_id_handover_talk_delivery_time_no_show_delivered_not_found_is_404.sql |     v_m := public.helpr_task_distance_m(p_lat, p_lng, d.dropoff_lat, d.dropoff_lng); |     v_m := 0;
-// @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |       SELECT public.helpr_task_distance_m(p_lat, p_lng, m.spot_lat, m.spot_lng) INTO v_m |       SELECT 0 INTO v_m
-// @mutate supabase/migrations/20261211060050_q4_78_porch_photo_closed_after_the_day.sql |   END IF;\n  IF p_photo_path IS NULL\n     OR split_part(p_photo_path, '/', 1) |   END IF;\n  IF v_side = 'seller' THEN RETURN jsonb_build_object('result', 'set_out'); END IF;\n  IF p_photo_path IS NULL\n     OR split_part(p_photo_path, '/', 1)
-// @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | CREATE OR REPLACE FUNCTION public.declutter_seller_picked_up(p_order_id uuid, p_photo_path text,\n  p_lat numeric DEFAULT NULL, p_lng numeric DEFAULT NULL) | CREATE OR REPLACE FUNCTION public.declutter_seller_picked_up(p_order_id uuid, p_photo_path text)
+// @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |       SELECT public.helpr_task_distance_m(p_lat, p_lng, m.spot_lat, m.spot_lng) INTO v_m |       SELECT 0 INTO v_m
+// @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   END IF;\n  IF p_photo_path IS NULL\n     OR split_part(p_photo_path, '/', 1) |   END IF;\n  IF v_side = 'seller' THEN RETURN jsonb_build_object('result', 'set_out'); END IF;\n  IF p_photo_path IS NULL\n     OR split_part(p_photo_path, '/', 1)
+// @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql | CREATE OR REPLACE FUNCTION public.declutter_seller_picked_up(p_order_id uuid, p_photo_path text,\n  p_lat numeric DEFAULT NULL, p_lng numeric DEFAULT NULL) | CREATE OR REPLACE FUNCTION public.declutter_seller_picked_up(p_order_id uuid, p_photo_path text)
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
@@ -74,7 +74,9 @@ describe("every Declutter handover photo is taken at the right address", () => {
       expect(head).toMatch(/\bp_lat numeric\b/);
       expect(head).toMatch(/\bp_lng numeric\b/);
       expect(body).toContain("RAISE EXCEPTION 'location_required'");
-      expect(body).toMatch(/IF v_m IS NULL OR v_m > 200 THEN RAISE EXCEPTION 'not_at_(pickup|dropoff|meetup)'/);
+      expect(body).toMatch(/IF v_m IS NULL OR v_m > (200|v_max) THEN RAISE EXCEPTION 'not_at_(pickup|dropoff|meetup)'/);
+      // FTU-0850: a wider distance only from a point the seller never confirmed; 200 m everywhere else.
+      if (/v_max/.test(body)) expect(body).toMatch(/v_max integer := 200;.*IF EXISTS \(SELECT 1 FROM public\.declutter_order_rough_spots\(o\.id\)\) THEN v_max := 40000; END IF;/);
       for (const col of PLACE[name]) expect(body, `${name} measures to ${col}`).toMatch(new RegExp(`\\(p_lat - ${col.replace(".", "\\.")}\\)|p_lat, p_lng, ${col.replace(".", "\\.")}`));
     });
   }

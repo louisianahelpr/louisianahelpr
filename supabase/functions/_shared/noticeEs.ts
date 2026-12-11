@@ -519,6 +519,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by {date} at {time}.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
   // Fix queue 12-03 Q1-06 (20261203175522, 20261203175523): a missed free pickup, the door place, the quiet porch alert.
   ["You missed your free pickup", "No vino a recoger su artículo gratis"],
+  // FTU-0850 (20261211171158): a pickup spot the map couldn't find, to confirm from home.
+  ["Confirm your pickup spot", "Confirme su lugar de recogida"],
+  ['The map couldn\'t find your house, and a buyer is coming for {any}. When you\'re home, open the sale and tap "I\'m at this address".', 'El mapa no encontró su casa y un comprador viene por {any}. Cuando esté en casa, abra la venta y toque "Estoy en esta dirección".'],
   ["Porch pickup with no photo", "Recogida en el porche sin foto"],
   // Fix queue 12-03 Q1-06 (20261203191532, DEC-158): an unbooked order whose seller had no pickup time open.
   ["No pickup time was open", "No había ninguna hora de recogida abierta"],

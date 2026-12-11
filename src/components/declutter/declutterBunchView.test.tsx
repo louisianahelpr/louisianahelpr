@@ -1,5 +1,5 @@
 /**
- * @mutate src/components/declutter/DeclutterBunchView.tsx |       const c = await place.locate(pickupAddress);\n      // Only a change is saved | const c = { lat: 0, lng: 0 };\n      // Only a change is saved
+ * @mutate src/components/declutter/DeclutterBunchView.tsx |       const c = await place.locate(pickupAddress, { forPickup: true });\n      // Only a change is saved | const c = { lat: 0, lng: 0 };\n      // Only a change is saved
  * "Sell a bunch" screen (owner 2026-10-29: "upload all pictures for everything
  * they want to sell, ai does the forms and they review all at once before
  * submission"). /declutter/sell?mode=bunch:
@@ -45,6 +45,8 @@ const calls = { listed: [] as string[][] };
 // The one-time setup in front of posting is proved in sellerSetup.test.tsx; here, the form behind it.
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/components/declutter/SellerSetup", () => ({ SellerSetupGate: ({ children }: { children: React.ReactNode }) => children }));
+// FTU-0850: the server here can't mark a street or town point yet, so nothing may list on one (own-3.test.tsx: it can).
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), markRoughPickupPoint: async () => false }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [], fetchSellerPorchPlaces: async () => [], fetchOrderPorchPlace: async () => null }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));

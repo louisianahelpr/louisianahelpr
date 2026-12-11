@@ -41,7 +41,7 @@ export async function saveSellerSetup({ userId, needs, address, area, locate, wi
   needs: SetupNeeds;
   address: string;
   area: string;
-  locate: (address: string) => Promise<{ lat: number; lng: number }>;
+  locate: (address: string, opts: { forPickup: true }) => Promise<{ lat: number; lng: number }>;
   windows: PickupWindow[];
   savedWindows: PickupWindow[];
   qc: QueryClient;
@@ -50,7 +50,8 @@ export async function saveSellerSetup({ userId, needs, address, area, locate, wi
 }): Promise<void> {
   let pickup: { lat: number; lng: number; area: string } | null = null;
   if (needs.pickup) {
-    const found = await locate(address);
+    // FTU-0850: a house the map can't find is saved with the area's point, marked, and confirmed before the first pickup.
+    const found = await locate(address, { forPickup: true });
     // The city from the pick, or as typed. An address with none says so; nothing is guessed.
     if (!area.trim()) throw new Error("setup_area");
     pickup = { lat: found.lat, lng: found.lng, area: area.trim() };

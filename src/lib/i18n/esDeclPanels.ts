@@ -732,4 +732,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dpk.w.chatMeet": "Elija la hora que acordaron",
   "dbk.remindFree": "Le recordaremos 1 hora antes. Si no llega, le damos una nueva hora. Si tampoco llega, el artículo vuelve a publicarse, usted recibe una falta y no puede pedir artículos gratis durante 30 días. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
   "dbk.remindTrade": "Le recordaremos 1 hora antes. Si no llega, le damos una nueva hora. Si tampoco llega, se cancela el intercambio, usted recibe una falta y no puede pedir artículos gratis durante 30 días. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "dpd.spotUnconfirmed": "El vendedor todavía tiene que confirmar el lugar exacto en el mapa. Las indicaciones aparecen aquí cuando lo haga.",
 };

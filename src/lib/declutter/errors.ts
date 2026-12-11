@@ -210,6 +210,9 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   porch_day_over: "Your pickup day has passed. Pick another day with the buyer.",
   // DEC-171 (Q4-78 review, 20261211060000): the photo is already in, so there is no other day to pick: a retake is closed.
   porch_photo_closed: "Your pickup day has passed, so the porch photo can't be changed now.",
+  // FTU-0850 (owner 2026-12-11, 20261211171158): a spot the map couldn't find is confirmed before the pickup is ready.
+  pickup_spot_needed: "Confirm your pickup spot first. When you're at the address, open the sale and tap \"I'm at this address\".",
+  spot_far_from_address: "You look far from this address. Try again when you're there.",
   already_picked_up: "The buyer already picked up this item.",
   seller_set_out: "The seller set the item out. If it isn't there, report a problem.",
   // Fix queue 12-03 Q1-06 (DEC-156, 20261203175522): the porch seller reports a missed pickup only after the porch photo.

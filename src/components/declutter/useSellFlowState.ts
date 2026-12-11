@@ -420,7 +420,7 @@ export function useSellFlowState(urlItemId: string | null) {
     }
     setSaving(true);
     try {
-      const c = await place.locate(form.pickupAddress);
+      const c = await place.locate(form.pickupAddress, { forPickup: true });
       const fields: DraftFields = {
         title: form.title.trim(),
         description: form.description.trim(),

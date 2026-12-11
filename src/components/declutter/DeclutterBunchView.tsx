@@ -395,7 +395,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     const total = toList.length * 2;
     setListing({ done: 0, total });
     const started = startBunchRun(user!.id, watcher, total, async (onProgress, onStep, onPhoto) => {
-      const c = await place.locate(pickupAddress);
+      const c = await place.locate(pickupAddress, { forPickup: true });
       // Only a change is saved: the times on screen may be older than the seller's saved ones (another tab, Settings).
       if (!samePickupWindows(windows, savedWindows.data ?? [])) await setPickupWindows(windows);
       const saleDate = await moveRunningSale(qc, user!.id, moveDate); // DEC-327: one sale, one date

@@ -1,12 +1,13 @@
 /**
- * Only a house-level point or the member's own position at the address is ever handed back: a street or town point
- * would fail the 200 m handover checks after the sale (lead 2026-10-30). Made-up places only.
+ * Only a house-level point or the member's own position at the address is handed back as the point: a street or town one
+ * would fail the 200 m handover checks after the sale (lead 2026-10-30). Post alone may take one, marked as rough on the
+ * server (FTU-0850, src/test/fixQueue1203/own-3.test.tsx). Made-up places only.
  *
  * @mutate src/components/declutter/useExactAddressPoint.ts |       if (metresBetween(here, inexact.near) > SHARED_LOCATION_MAX_METRES) { |       if (false) {
  * @mutate src/components/declutter/useExactAddressPoint.ts |       throw refused("address_not_exact"); |       return { lat: found.lat, lng: found.lng, address };
  * @mutate src/components/declutter/useExactAddressPoint.ts |     throw found.status === "unavailable" ? new Error("address_lookup_unavailable") : refused(notFoundCode); |     throw refused(notFoundCode);
- * @mutate src/components/declutter/useSellFlowState.ts |       const c = await place.locate(form.pickupAddress); |       const c = { lat: 0, lng: 0 };
- * @mutate src/components/declutter/DeclutterBunchView.tsx |       const c = await place.locate(pickupAddress);\n      // Only a change is saved |       const c = { lat: 0, lng: 0 };\n      // Only a change is saved
+ * @mutate src/components/declutter/useSellFlowState.ts |       const c = await place.locate(form.pickupAddress, { forPickup: true }); |       const c = { lat: 0, lng: 0 };
+ * @mutate src/components/declutter/DeclutterBunchView.tsx |       const c = await place.locate(pickupAddress, { forPickup: true });\n      // Only a change is saved |       const c = { lat: 0, lng: 0 };\n      // Only a change is saved
  * @mutate src/components/declutter/DeclutterRefundReturn.tsx |       const g = await place.locate(address, { allowApproximate: true }); |       const g = await place.locate(address);
  * @mutate src/components/declutter/useExactAddressPoint.ts |     if (found.status === "approximate" && opts?.allowApproximate) return { lat: found.lat, lng: found.lng, address, approximate: true }; |     if (found.status === "approximate") return { lat: found.lat, lng: found.lng, address, approximate: true };
  */
@@ -106,7 +107,7 @@ describe("AddressNeedsExactSpot", () => {
     const inexact = { address: TYPED };
     const { rerender } = render(<AddressNeedsExactSpot typedAddress={TYPED} inexact={inexact} locating={false} shareMyLocation={share} />);
     expect(screen.getByText(/not your house on the map/)).toBeInTheDocument();
-    expect(screen.getByText(/come back to this when you're home/)).toBeInTheDocument();
+    expect(screen.getByText(/You can post now\. Before your first pickup/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "I'm at this address, use my location" }));
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     rerender(<AddressNeedsExactSpot typedAddress="102 Sample Bayou Rd" inexact={inexact} locating={false} shareMyLocation={share} />);
@@ -158,7 +159,7 @@ describe("the four callers share it", () => {
   it("the one-item listing's save sends the looked-up point, not a placeholder", () => {
     // Vacuity (l102 --only): replacing the lookup with { lat: 0, lng: 0 } stayed green; the import check alone cannot see it.
     const src = blankComments(readFileSync("src/components/declutter/useSellFlowState.ts", "utf8"));
-    const at = src.indexOf("const c = await place.locate(form.pickupAddress);");
+    const at = src.indexOf("const c = await place.locate(form.pickupAddress, { forPickup: true });");
     expect(at).toBeGreaterThan(-1);
     const fields = src.slice(at, src.indexOf("};", at));
     expect(fields).toContain("pickupLat: c.lat");
@@ -171,7 +172,7 @@ describe("the four callers share it", () => {
     const at = src.indexOf("startBunchRun(");
     expect(at).toBeGreaterThan(-1);
     const run = src.slice(at, src.indexOf("pickupLat: c.lat, pickupLng: c.lng", at));
-    expect(run).toContain("const c = await place.locate(pickupAddress);");
+    expect(run).toContain("const c = await place.locate(pickupAddress, { forPickup: true });");
     expect(src.slice(at)).toContain("pickupLat: c.lat, pickupLng: c.lng");
   });
   it("the hook import()s the lookup rather than bundling it", () => {

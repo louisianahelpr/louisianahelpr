@@ -331,6 +331,9 @@ export const enDeclErrors = {
   "de.listing_no_pickup_spot": "This listing has no pickup address saved. Take it down and post it again to change its price.",
   // DEC-171 (Q4-78 review): a retake after the booked day.
   "de.porch_photo_closed": "Your pickup day has passed, so the porch photo can't be changed now.",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "de.pickup_spot_needed": "Confirm your pickup spot first. When you're at the address, open the sale and tap \"I'm at this address\".",
+  "de.spot_far_from_address": "You look far from this address. Try again when you're there.",
 } as const;
 
 addEnglish(enDeclErrors);

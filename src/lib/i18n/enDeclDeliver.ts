@@ -157,8 +157,8 @@ export const enDeclDeliver = {
   "ddw.v.sellerDelivered": "{who} left it at the buyer's address. {rule}",
   "ddw.v.delivered": "Delivered.",
   "ddw.v.unfilled": "No Helpr took this delivery. What you paid for delivery was refunded.",
-  "ddw.v.failedBuyer": "Louisiana Helpr decided this delivery as damaged on the way. What happens to your money shows on this order.",
-  "ddw.v.failedSeller": "Louisiana Helpr decided this delivery as damaged on the way.",
+  "ddw.v.failedBuyer": "Our team found the item was damaged during delivery. What happens to your money shows on this order.",
+  "ddw.v.failedSeller": "Our team found the item was damaged during delivery.",
   "ddw.v.cancelledBuyer": "This delivery was cancelled. What happens to your money shows on this order.",
   "ddw.v.cancelledSeller": "This delivery was cancelled.",
   "ddw.v.closed": "This delivery was closed.",
@@ -371,6 +371,7 @@ export const enDeclDeliver = {
   "ddw.q518.endClosedNoPay": "Closed. No pay.",
   "ddw.q518.payCheck": "Check payouts",
   "ddw.q518.noneBusy": "None you can take right now. Busy areas below show where deliveries are waiting. Some need a truck or are farther away. Go online above and we'll tell you when one near you is booked.",
+  "ddw.q518.noneBusyFar": "None you can take right now. Busy areas below show where deliveries are waiting. Some are farther away. Go online above and we'll tell you when one near you is booked.",
   "ddw.q518.toVehicle": "Go to Your vehicle",
   "dnh.bodyMeet": "Your {delivery} for delivery is coming back the way you paid. You and the seller can meet up instead. Message them to agree on a public place and a time, then book that time by {date}. Or cancel the sale. Once you book a time, the sale goes ahead.",
 } as const;

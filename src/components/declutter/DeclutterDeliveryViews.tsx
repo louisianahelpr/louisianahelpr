@@ -526,7 +526,8 @@ function DeliverViewBody() {
   const toVehicle = () => document.getElementById("your-vehicle")?.scrollIntoView({ block: "start" });
   const toVehicleLink = <> <InlineTextButton className="text-ds-13 font-semibold underline" data-to-vehicle="" onClick={toVehicle}>{tr("ddw.q518.toVehicle")}</InlineTextButton></>;
   // FTU-1293: no empty box for deliveries the Helpr has not taken (a failed or loading read still shows).
-  const showMine = mine.isError || mine.isLoading || myList.length > 0;
+  const hasStrikes = strikes.isSuccess && strikes.data > 0;
+  const showMine = mine.isError || mine.isLoading || myList.length > 0 || hasStrikes;
   const yourDeliveries = (
     <section className="space-y-3" aria-label={tr("ddv.mine")} data-your-deliveries="">
       <h2 className="text-base font-semibold">{tr("ddv.mine")}</h2>
@@ -536,7 +537,7 @@ function DeliverViewBody() {
       ) : mine.isLoading ? (
         <p className="text-sm text-muted-foreground" role="status">{tr("ddv.mineLoading")}</p>
       ) : myList.length === 0 ? (
-        <DeclutterEmptyCard icon={PackageCheck} title={tr("ddv.mineNone")} data-deliver-mine-empty="">{tr("ddv.mineNoneBody")}</DeclutterEmptyCard>
+        hasStrikes ? null : <DeclutterEmptyCard icon={PackageCheck} title={tr("ddv.mineNone")} data-deliver-mine-empty="">{tr("ddv.mineNoneBody")}</DeclutterEmptyCard>
       ) : (
         <>
           <DeliveryPayoutHeld tasks={myList} />
@@ -575,7 +576,7 @@ function DeliverViewBody() {
         ) : open.isLoading ? (
           <p className="text-sm text-muted-foreground" role="status">{tr("ddv.loading")}</p>
         ) : openList.length === 0 ? (
-          <DeclutterEmptyCard icon={Truck} title={tr("ddv.noneTitle")} data-deliver-open-empty="">{busyRows.length > 0 ? tr("ddw.q518.noneBusy") : vehicle.data?.has_truck ? tr("ddv.noneTruck") : <>{tr("ddv.noneCar")}{toVehicleLink}</>}</DeclutterEmptyCard>
+          <DeclutterEmptyCard icon={Truck} title={tr("ddv.noneTitle")} data-deliver-open-empty="">{busyRows.length > 0 ? tr(vehicle.data?.has_truck ? "ddw.q518.noneBusyFar" : "ddw.q518.noneBusy") : vehicle.data?.has_truck ? tr("ddv.noneTruck") : <>{tr("ddv.noneCar")}{toVehicleLink}</>}</DeclutterEmptyCard>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3" data-open-list="">{openList.map((t) => <OpenTaskRow key={t.task_id} t={t} />)}</ul>
         )}

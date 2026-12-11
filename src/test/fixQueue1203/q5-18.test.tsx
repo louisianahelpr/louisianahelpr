@@ -22,6 +22,7 @@ const state = vi.hoisted(() => ({
   open: [] as unknown[],
   mine: [] as unknown[],
   counts: null as null | { pickup_area: string; open_count: number }[],
+  strikes: 0,
 }));
 
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
@@ -32,7 +33,7 @@ vi.mock("@/components/busyAreas/BusyAreasCard", () => ({ BusyAreasCard: () => <s
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => ({ lat: 30.5, lng: -91.15 }) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false, usePayoutSetupBlock: () => null }));
 vi.mock("@/lib/helprTasks/api", () => ({
-  fetchMyDeliveryStrikes: async () => 0,
+  fetchMyDeliveryStrikes: async () => state.strikes,
   fetchTaskView: async () => null,
   fetchOpenTasks: async () => state.open,
   fetchMyTasks: async () => state.mine,
@@ -72,7 +73,7 @@ function show() {
 }
 
 beforeEach(() => {
-  state.vehicle = null; state.open = []; state.mine = []; state.counts = null;
+  state.vehicle = null; state.open = []; state.mine = []; state.counts = null; state.strikes = 0;
   Element.prototype.scrollIntoView = vi.fn();
 });
 
@@ -100,6 +101,30 @@ describe("Q5-18 Deliver tab", () => {
     show();
     expect(await screen.findByText(/None you can take right now/)).toBeInTheDocument();
     expect(screen.queryByText("You haven't taken a delivery yet")).toBeNull();
+  });
+
+  it("FTU-1293: a Helpr with a strike and no deliveries in hand still sees the strike line, and no empty card", async () => {
+    state.vehicle = CAR; state.strikes = 1;
+    show();
+    expect(await screen.findByText(/You have 1 delivery strike/)).toBeInTheDocument();
+    expect(screen.queryByText("You haven't taken a delivery yet")).toBeNull();
+  });
+
+  it("FTU-1293 note: with a truck saved, the busy-areas line does not say some need a truck", async () => {
+    state.vehicle = { ...CAR, has_truck: true }; state.counts = [{ pickup_area: "Downtown, Baton Rouge", open_count: 2 }];
+    show();
+    expect(await screen.findByText(/None you can take right now/)).toBeInTheDocument();
+    expect(screen.queryByText(/need a truck/)).toBeNull();
+    expect(en["ddw.q518.noneBusyFar"]).toBeTruthy(); expect(es["ddw.q518.noneBusyFar"]).toBeTruthy();
+  });
+
+  it("FTU-1005: damaged-delivery words and the not-your-fault refund line", () => {
+    expect(en["ddw.v.failedBuyer"]).toMatch(/^Our team found the item was damaged during delivery\./);
+    expect(en["ddv.q11.nobodysFault"]).toMatch(/^You get back what you paid/);
+  });
+
+  it("FTU-1001: the truck refusal's toast carries a way to Your vehicle", () => {
+    expect(src("src/components/declutter/DeliverOpenTaskRow.tsx")).toContain('code === "vehicle_too_small"');
   });
 
   it("FTU-1292: saving the first car does not fold the explainer", async () => {

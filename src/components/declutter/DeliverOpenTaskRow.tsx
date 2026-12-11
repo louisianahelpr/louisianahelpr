@@ -85,7 +85,12 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
         savePendingPick(t.task_id, iso);
         return;
       }
-      toast.error(declutterErrorMessage(err));
+      // FTU-1001: "Add your truck under Your vehicle" carries a way to that form.
+      const e = err as { designedCode?: unknown; message?: unknown } | null;
+      const code = typeof e?.designedCode === "string" && e.designedCode ? e.designedCode : typeof e?.message === "string" ? e.message.trim() : "";
+      toast.error(declutterErrorMessage(err), code === "vehicle_too_small"
+        ? { action: { label: tl("ddw.q518.toVehicle"), onClick: () => document.getElementById("your-vehicle")?.scrollIntoView({ block: "start" }) } }
+        : undefined);
     },
   });
   const miles = (n: number) => (n === 1 ? tl("ddw.open.mile") : tl("ddw.open.miles", { n }));

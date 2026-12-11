@@ -342,6 +342,7 @@ export const enListingParts = {
   "lp.bv.cantReadN": "We couldn't read these {n} photos. Tap Sort again to try once more.",
   "lp.bv.notSorted1": "1 photo isn't sorted yet: {why} It's kept together below. Tap Sort again.",
   "lp.bv.notSortedN": "{n} photos aren't sorted yet: {why} They're kept together below. Tap Sort again.",
+  "lp.bv.thatItem": "that item",
   "lp.bv.alreadyListed": "\"{name}\" was already listed, so it's still up. You can take it down under Selling.",
   "lp.bv.draftNotRemoved": "We couldn't remove the draft of \"{name}\": {why} You can take it down under Selling.",
   "lp.bv.cantWrite": "We couldn't write \"{name}\": {why}",

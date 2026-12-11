@@ -269,6 +269,7 @@ export const enSellForm = {
   "sf.pg.adding": "Adding photos ({n} of {total})",
   "sf.pg.sortingFound": "Sorting into items ({n} found so far)",
   "sf.pg.sorting": "Sorting into items",
+  "sf.pg.photosSorting": "Photos being sorted",
   "sf.pg.writing": "Writing each listing",
   "sf.pg.reading": "Reading your photos",
   "sf.pg.readingNow": "Reading your photos…",

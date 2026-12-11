@@ -10,6 +10,7 @@
  *   - an order turning 'paid' tells a manager with Pickups on; a test order tells nobody.
  *
  *   node src/test/pglite/declutterManagerToldQ449.pglite.mjs                    # AFTER: migration applied 3x
+ *   NEW_MIGRATION=old-only node src/test/pglite/declutterManagerToldQ449.pglite.mjs # RED: follow-up migration missing
  *   NEW_MIGRATION=skip node src/test/pglite/declutterManagerToldQ449.pglite.mjs # RED: without it
  *
  * Real, read from the migrations: declutter_manager_grants (table), member_display_name, declutter_manager_first_name,
@@ -23,14 +24,16 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW_FILE = "20261209235900_declutter_manager_told_of_offers_questions.sql";
+const OLD_FILE = "20261209235900_declutter_manager_told_of_offers_questions.sql";
+const NEW_FILE = "20261211060000_q4_49_declutter_manager_told_only_when_new.sql";
 const SKIP = process.env.NEW_MIGRATION === "skip";
+const OLD_ONLY = process.env.NEW_MIGRATION === "old-only"; // RED for the follow-up: only the 12-09 migration
 if (SKIP) console.log("NEW_MIGRATION=skip: running without the migration (expect FAILs)");
 
 /** The newest statement before NEW_FILE matching `re`, through the `;` after its dollar-quoted body (or its line). */
 function before(re, dollar = true) {
   let found = null;
-  for (const f of readdirSync(MIG).filter((x) => x.endsWith(".sql") && x < NEW_FILE).sort()) {
+  for (const f of readdirSync(MIG).filter((x) => x.endsWith(".sql") && x < OLD_FILE).sort()) {
     const sql = readFileSync(MIG + f, "utf8");
     const m = [...sql.matchAll(re)].at(-1);
     if (!m) continue;
@@ -63,6 +66,7 @@ const db = new PGlite();
 await db.exec(`
 CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
 CREATE SCHEMA auth;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('t.uid', true), '')::uuid $$;
 CREATE TABLE auth.users (id uuid PRIMARY KEY);
 INSERT INTO auth.users VALUES ('${KACI}'), ('${LEXI}'), ('${BEN}'), ('${NORA}'), ('${OTHER_SELLER}'), ('${OTHER_MGR}');
 CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, full_name text);
@@ -73,11 +77,13 @@ INSERT INTO public.declutter_items VALUES ('${ITEM}', '${KACI}', 'Lamp', false),
   ('${ITEM_OTHER}', '${OTHER_SELLER}', 'Chair', false);
 CREATE TABLE public.declutter_offers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), item_id uuid NOT NULL, buyer_id uuid NOT NULL,
   seller_id uuid NOT NULL, amount_cents integer NOT NULL, awaiting text NOT NULL, status text NOT NULL DEFAULT 'open',
-  counter_count integer NOT NULL DEFAULT 0, is_seed boolean NOT NULL DEFAULT false);
+  counter_count integer NOT NULL DEFAULT 0, is_seed boolean NOT NULL DEFAULT false,
+  respond_by timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE public.declutter_questions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), item_id uuid NOT NULL, asker_id uuid NOT NULL,
   question text NOT NULL, removed_at timestamptz);
 CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), buyer_id uuid NOT NULL, seller_id uuid NOT NULL,
-  status text NOT NULL DEFAULT 'awaiting_payment', is_seed boolean NOT NULL DEFAULT false);
+  status text NOT NULL DEFAULT 'awaiting_payment', is_seed boolean NOT NULL DEFAULT false, paid_with text);
+CREATE TABLE public.declutter_cart_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, swap_id uuid);
 CREATE TABLE public.bell (user_id uuid, type text, title text, message text, link text, other uuid);
 CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
   RETURNS void LANGUAGE sql AS $$ INSERT INTO public.bell VALUES (p_user, p_type, p_title, p_message, p_link, p_other) $$;
@@ -98,8 +104,10 @@ VALUES ('${KACI}', '${LEXI}', 'active', 'percent', 10, true, true, true),
 `);
 
 if (!SKIP) {
-  const sql = readFileSync(MIG + NEW_FILE, "utf8");
-  for (let i = 0; i < 3; i++) await db.exec(sql);
+  for (const file of OLD_ONLY ? [OLD_FILE] : [OLD_FILE, NEW_FILE]) {
+    const sql = readFileSync(MIG + file, "utf8");
+    for (let i = 0; i < 3; i++) await db.exec(sql);
+  }
   console.log("migration applied 3x");
 }
 
@@ -124,6 +132,14 @@ check("the seller's counter (waiting on the buyer) tells nobody", (await bell(LE
 await db.exec(`UPDATE public.declutter_offers SET amount_cents = 4200, awaiting = 'seller', counter_count = 2 WHERE id = '${offerId}'`);
 b = await bell(LEXI);
 check("a buyer's counter tells the manager", b.length === 1 && /^\$42 offer/.test(b[0]?.message ?? ""), JSON.stringify(b));
+await reset();
+// The listing re-check only moves respond_by/updated_at, in its own transaction: not new, tell nobody.
+await db.exec(`BEGIN; UPDATE public.declutter_offers SET respond_by = respond_by + interval '3 seconds', updated_at = now() WHERE id = '${offerId}'; COMMIT;`);
+check("a respond_by/updated_at-only update in its own transaction tells nobody", (await bell(LEXI)).length === 0, JSON.stringify(await bell(LEXI)));
+// Reopened offer (status leaves and returns to open) waiting on the seller: told once.
+await db.exec(`UPDATE public.declutter_offers SET status = 'declined' WHERE id = '${offerId}'`);
+await db.exec(`UPDATE public.declutter_offers SET status = 'open' WHERE id = '${offerId}'`);
+check("a reopened offer tells the manager once", (await bell(LEXI)).length === 1, JSON.stringify(await bell(LEXI)));
 await reset();
 
 // 3. Answered automatically in the same transaction: nobody told.
@@ -163,6 +179,28 @@ b = await bell(LEXI);
 check("a paid order tells a manager with Pickups on, once (the test order tells nobody)",
   b.length === 1 && b[0].title === "New sale for Kaci" && b[0].type === "declutter_sales", JSON.stringify(b));
 await reset();
+// Inserted as 'paid' (the free-pick path): tells the manager; a test order and the manager's own booking tell nobody.
+await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status) VALUES ('${id(33)}', '${BEN}', '${KACI}', 'paid')`);
+b = await bell(LEXI);
+check("an order inserted as 'paid' tells a manager with Pickups on", b.length === 1 && b[0].title === "New sale for Kaci", JSON.stringify(b));
+await reset();
+await reset();
+await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, paid_with) VALUES ('${id(36)}', '${BEN}', '${KACI}', 'paid', 'free')`);
+b = await bell(LEXI);
+check("a free item picked by the giver says free pickup, not sale or paid",
+  b.length === 1 && b[0].title === "Free item pickup for Kaci" && !/sale|paid/i.test(b[0].title + b[0].message), JSON.stringify(b));
+await reset();
+await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, paid_with) VALUES ('${id(37)}', '${BEN}', '${KACI}', 'awaiting_payment', 'free');
+  INSERT INTO public.declutter_cart_items (order_id, swap_id) VALUES ('${id(37)}', '${id(38)}');
+  UPDATE public.declutter_orders SET status = 'paid' WHERE id = '${id(37)}'`);
+b = await bell(LEXI);
+check("a $0 trade says trade pickup, not sale or paid",
+  b.length === 1 && b[0].title === "Trade pickup for Kaci" && !/sale|paid/i.test(b[0].title + b[0].message), JSON.stringify(b));
+await reset();
+await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, is_seed) VALUES ('${id(34)}', '${BEN}', '${KACI}', 'paid', true)`);
+check("a test order inserted as 'paid' tells nobody", (await bell(LEXI)).length === 0);
+await db.exec(`SELECT set_config('t.uid', '${LEXI}', false); INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status) VALUES ('${id(35)}', '${BEN}', '${KACI}', 'paid'); SELECT set_config('t.uid', '', false);`);
+check("a booking the manager made themselves tells nobody", (await bell(LEXI)).length === 0);
 
 // 7. An ended grant: nobody.
 await db.exec(`UPDATE public.declutter_manager_grants SET status = 'ended' WHERE seller_id = '${KACI}';

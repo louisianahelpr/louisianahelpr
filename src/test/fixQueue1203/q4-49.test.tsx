@@ -27,7 +27,9 @@
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |       ) : offerTip ? ( |       ) : false ? (
  * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |     IF NOT FOUND OR o.status <> 'open' OR o.awaiting <> 'seller' OR o.is_seed THEN |     IF NOT FOUND THEN
  * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |   IF v_manager IS NULL OR v_manager = p_other THEN |   IF v_manager IS NULL THEN
- * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |   DEFERRABLE INITIALLY DEFERRED\n |   DEFERRABLE INITIALLY IMMEDIATE\n
+ * @mutate supabase/migrations/20261211060000_q4_49_declutter_manager_told_only_when_new.sql |   AFTER UPDATE ON public.declutter_offers\n  DEFERRABLE INITIALLY DEFERRED |   AFTER UPDATE ON public.declutter_offers\n  DEFERRABLE INITIALLY IMMEDIATE
+ * @mutate supabase/migrations/20261211060000_q4_49_declutter_manager_told_only_when_new.sql |     AND (OLD.status IS DISTINCT FROM NEW.status OR |     AND (true OR
+ * @mutate supabase/migrations/20261211060000_q4_49_declutter_manager_told_only_when_new.sql |   WHEN (NEW.status = 'paid' AND NOT NEW.is_seed)\n  EXECUTE | 
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -64,16 +66,20 @@ const ROOT = join(__dirname, "../../..");
 const MIG = join(ROOT, "supabase/migrations");
 
 /** The newest CREATE matching `re` (a function: to its dollar-quote close; a trigger: to its `;`) across every migration, comments blanked. */
+const MIGRATIONS = readdirSync(MIG)
+  .filter((x) => x.endsWith(".sql"))
+  .sort()
+  .map((file) => ({ file, sql: blankSqlComments(readFileSync(join(MIG, file), "utf8")) }));
+
 function newest(re: RegExp, dollarBody: boolean): { file: string; text: string } {
   let hit: { file: string; text: string } | null = null;
-  for (const f of readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort()) {
-    const sql = blankSqlComments(readFileSync(join(MIG, f), "utf8"));
+  for (const { file, sql } of MIGRATIONS) {
     const m = [...sql.matchAll(re)].at(-1);
     if (!m) continue;
     const rest = sql.slice(m.index);
     const tag = dollarBody ? /\bAS\s+(\$\w*\$)/i.exec(rest) : null;
     const end = tag ? rest.indexOf(tag[1], tag.index + tag[0].length) : 0;
-    hit = { file: f, text: rest.slice(0, rest.indexOf(";", end) + 1) };
+    hit = { file, text: rest.slice(0, rest.indexOf(";", end) + 1) };
   }
   if (!hit) throw new Error(`no migration matches ${re}`);
   return hit;
@@ -116,8 +122,24 @@ describe("Q4-49 server fixes (newest definitions)", () => {
     expect(helper).toMatch(/WHEN 'pickups' THEN g\.can_pickups/);
     expect(helper).toContain("v_manager = p_other"); // the manager's own offer or question tells nobody
     // Offers are read at commit, so an offer the seller's rules answered in the same transaction tells nobody.
-    const offerTrg = newest(/CREATE\s+CONSTRAINT\s+TRIGGER\s+trg_declutter_offer_tells_manager\b/gi, false).text;
-    expect(offerTrg).toMatch(/AFTER INSERT OR UPDATE ON public\.declutter_offers\s+DEFERRABLE INITIALLY DEFERRED/);
+    // Follow-up (20261211060000): two deferred triggers, so a respond_by/updated_at-only update tells nobody.
+    const offerIns = newest(/CREATE\s+CONSTRAINT\s+TRIGGER\s+trg_declutter_offer_tells_manager_insert\b/gi, false).text;
+    expect(offerIns).toMatch(/AFTER INSERT ON public\.declutter_offers\s+DEFERRABLE INITIALLY DEFERRED/);
+    const offerUpd = newest(/CREATE\s+CONSTRAINT\s+TRIGGER\s+trg_declutter_offer_tells_manager_update\b/gi, false).text;
+    expect(offerUpd).toMatch(/AFTER UPDATE ON public\.declutter_offers\s+DEFERRABLE INITIALLY DEFERRED/);
+    for (const col of ["status", "awaiting", "amount_cents", "counter_count"]) {
+      expect(offerUpd).toContain(`OLD.${col} IS DISTINCT FROM NEW.${col}`);
+    }
+    // The free-pick path inserts the order as 'paid': the notice fires on insert too.
+    expect(trigger("trg_declutter_order_paid_tells_manager_insert").text).toMatch(/AFTER INSERT ON public\.declutter_orders\s+FOR EACH ROW\s+WHEN \(NEW\.status = 'paid' AND NOT NEW\.is_seed\)/);
+    expect(fn("declutter_order_paid_tells_manager").text).toContain("g.manager_id = auth.uid()");
+    // A free item or $0 trade is not a sale: its own words, no "sale" or "paid".
+    const paidFn = fn("declutter_order_paid_tells_manager").text;
+    expect(paidFn).toContain("NEW.paid_with IS NOT DISTINCT FROM 'free'");
+    expect(paidFn).toContain("'Free item pickup for ' || v_seller");
+    expect(paidFn).toContain("'Trade pickup for ' || v_seller");
+    const freeBranch = paidFn.slice(paidFn.indexOf("'Trade pickup for '"), paidFn.indexOf("ELSE\n      PERFORM"));
+    expect(freeBranch).not.toMatch(/sale|paid order/i);
     const offer = fn("declutter_offer_tells_manager").text;
     expect(offer).toContain("o.status <> 'open' OR o.awaiting <> 'seller' OR o.is_seed");
     expect(offer).toContain("declutter_notify_manager(o.seller_id, 'offers'");
@@ -257,5 +279,28 @@ describe("V-139 the job page's lone Tip fills the bar and names the Helpr", () =
     const host = onPage(false);
     expect(host.querySelector("button")?.textContent).toBe("Tip");
     expect(host.querySelector("button")?.getAttribute("aria-label")).toMatch(/^Add a tip for Hallie \(optional\)/);
+  });
+});
+
+describe("DEC-533 manager notices speak Spanish (all 10 texts)", () => {
+  const cases: [string, string][] = [
+    ["New offer for Kaci", "Nueva oferta para Kaci"],
+    ["New question for Kaci", "Nueva pregunta para Kaci"],
+    ["New sale for Kaci", "Nueva venta de Kaci"],
+    ["Free item pickup for Kaci", "Recogida de un artículo gratis de Kaci"],
+    ["Trade pickup for Kaci", "Recogida de un intercambio de Kaci"],
+    [`$25 offer on Kaci's "Oak table". You're handling Kaci's offers, so this one is yours to answer within 48 hours.`,
+      `Oferta de $25 por "Oak table" de Kaci. Usted maneja las ofertas de Kaci, así que le toca contestar esta en menos de 48 horas.`],
+    [`Someone asked about Kaci's "Oak table": "Is it still here?"`, `Alguien preguntó por "Oak table" de Kaci: "Is it still here?"`],
+    [`Kaci has a new paid order. You're handling Kaci's pickups, so check the pickup time and get it handed over.`,
+      `Kaci tiene un pedido nuevo pagado. Usted maneja las recogidas de Kaci, así que revise la hora de recogida y haga la entrega.`],
+    [`Kaci is giving away a free item. You're handling Kaci's pickups, so check the pickup time and get it handed over.`,
+      `Kaci está regalando un artículo gratis. Usted maneja las recogidas de Kaci, así que revise la hora de recogida y haga la entrega.`],
+    [`Kaci agreed to a trade. You're handling Kaci's pickups, so check the pickup time and get it handed over.`,
+      `Kaci aceptó un intercambio. Usted maneja las recogidas de Kaci, así que revise la hora de recogida y haga la entrega.`],
+  ];
+  it.each(cases)("DEC-533 %s", async (en, es) => {
+    const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
+    expect(noticeInSpanish(en)).toBe(es);
   });
 });

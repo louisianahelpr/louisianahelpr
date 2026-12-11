@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211210200_q5_32_free_alert_and_reopen.sql (fix queue 12-03, packet Q5-32).
+ * PGlite proof for 20261211210250_q5_32_free_alert_and_reopen.sql (fix queue 12-03, packet Q5-32).
  *
  *   node src/test/pglite/q5_32FreeAlertAndReopen.pglite.mjs                 # GREEN
  *   MUTANT=<name> node src/test/pglite/q5_32FreeAlertAndReopen.pglite.mjs   # a planted defect: must FAIL
@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
-const MIG = new URL("../../../supabase/migrations/20261211210200_q5_32_free_alert_and_reopen.sql", import.meta.url).pathname;
+const MIG = new URL("../../../supabase/migrations/20261211210250_q5_32_free_alert_and_reopen.sql", import.meta.url).pathname;
 const MUTANT = process.env.MUTANT ?? "";
 const MUTANTS = {
   freeCapped: ["AND (v_free OR (SELECT count(*) FROM public.declutter_price_alerts a", "AND ((SELECT count(*) FROM public.declutter_price_alerts a"],

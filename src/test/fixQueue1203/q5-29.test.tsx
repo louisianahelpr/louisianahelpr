@@ -9,7 +9,7 @@
 // @mutate src/components/declutter/BulkActions.tsx | className="sticky bottom-safe-nav z-10 | className="sticky bottom-2 z-10
 // @mutate src/components/declutter/hauledAway.ts | i.status === "ended" && hauled.has(i.id) | i.status === "ended" && false
 // @mutate src/components/declutter/ManagerWaitingForOk.tsx | ?.result === "pending_review" ? "lfs.ap.approvedCheck" | ?.result === "never" ? "lfs.ap.approvedCheck"
-// @mutate supabase/migrations/20261211210000_q5_29_manager_withdrawn_notice_and_bundle_member_out.sql | OR public.declutter_member_out(v_req.buyer_id) | OR false
+// @mutate supabase/migrations/20261211210050_q5_29_manager_withdrawn_notice_and_bundle_member_out.sql | OR public.declutter_member_out(v_req.buyer_id) | OR false
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -118,7 +118,7 @@ describe("Q5-29", () => {
 
   it("DEC-102 / DEC-550: the new migration refuses an out buyer, tells the invitee, retires the old notice", () => {
     const dir = resolve(__dirname, "../../../supabase/migrations");
-    const sql = blankSqlComments(readFileSync(resolve(dir, "20261211210000_q5_29_manager_withdrawn_notice_and_bundle_member_out.sql"), "utf8"));
+    const sql = blankSqlComments(readFileSync(resolve(dir, "20261211210050_q5_29_manager_withdrawn_notice_and_bundle_member_out.sql"), "utf8"));
     expect(sql).toContain("IF public.member_under_18(v_req.buyer_id) OR public.declutter_member_out(v_req.buyer_id) THEN");
     expect(sql).toContain("IF v_to = 'withdrawn' THEN");
     expect(sql).toContain("PERFORM public.declutter_notice_ref(v_id);");

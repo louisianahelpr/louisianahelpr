@@ -230,10 +230,12 @@ describe("Q3-31", () => {
     expect(panel).toContain("onConfirm={() => send.mutate()}");
   });
 
-  it("FTU-1696: Help says the lowest price starts at half the asking price and drops never go below it; the collapsed More options row is not built", () => {
+  it("FTU-1696 (Help part only): Help says the lowest price starts at half the asking price and drops never go below it, in English and Spanish", () => {
     const help = readFileSync(join(process.cwd(), "src/pages/info/helpCenter/helpCenterContent.ts"), "utf8");
     expect(help).toContain("never goes below your lowest price, which starts at half your asking price");
     expect(help).not.toContain("stopping above your lowest price");
+    const es = readFileSync(join(process.cwd(), "src/pages/info/helpCenter/helpCenterContentEs.ts"), "utf8");
+    expect(es).toContain("nunca baja de su precio mínimo, que empieza en la mitad de su precio");
   });
 
   it("FTU-1235: the Declutter home ways line ends in have a Helpr list it, Spanish matches", () => {

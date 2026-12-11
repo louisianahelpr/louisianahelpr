@@ -276,6 +276,12 @@ export const enSellForm = {
   // V-236 (fix queue 12-03, Q3-38): Set up selling shows the price drops as a switch, in normal text, not in the fine print.
   "sf.fs.setupDropsOn": "Lowers {pct}% each evening, never below half your asking price. Turn it off to keep your price.",
   "sf.fs.setupDefaultsRest": "We set the rest for you: porch pickup, offers on, trades off, and it never turns free on its own.",
+  // V-237 (fix queue 12-03, Q3-38).
+  "sf.fs.waysTitle": "How should buyers get your things?",
+  "sf.fs.wayHome": "Pickup at my home. My address stays private until they pay.",
+  "sf.fs.wayMeetup": "Meet at a public spot, like a police station lobby.",
+  "sf.fs.wayDeliver": "I'll deliver.",
+  "sf.fs.setupDefaultsRestOther": "We set the rest for you: offers on, trades off, and it never turns free on its own.",
   // FTU-1233 (fix queue 12-03, Q4-56): the "How hiring a local Helpr works" sheet's rows and buttons, and the
   // "Have a Helpr list it for me" job's blanks and price suggestion, in both languages.
   "sf.hl.r1Title": "What the Helpr does",

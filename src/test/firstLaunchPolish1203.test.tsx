@@ -15,7 +15,7 @@
  * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} />\n |
  * @mutate src/pages/home/DashboardGuest.tsx |     {!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />} |
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | {!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin /> | <DeclutterGuestBrowseJoin />
- * @mutate src/components/sections/GuestIntroLines.tsx |   jobs: "Each price is what the job pays. Tap one for details.", |   jobs: "Each price is what the job pays. Sign up to apply.",
+ * @mutate src/components/sections/GuestIntroLines.tsx |   jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.", |   jobs: "Each price is what the job pays. Sign up to apply.",
  * @mutate src/components/sections/GuestHowItWorks.tsx |   const sides: Side[] = at === "jobs" ? (declutterClosed ? ["work", "hire"] : ["work", "hire", "sell"]) | const sides: Side[] = at === "jobs" ? ["work", "hire", "sell"]
  * @mutate src/components/sections/GuestHowItWorks.tsx |       {links && ( |       {true && (
  * @mutate src/components/sections/GuestListEnd.tsx |   return listed > 0 && readCount < GUEST_JOBS_LIMIT; |   return listed > 0;
@@ -125,9 +125,9 @@ describe("the two intro lines", () => {
     expect(GUEST_INTRO_EN).toEqual({
       lead: "Hire help, find work, or buy and sell in Louisiana.",
       leadJobsOnly: "Hire help or find work in Louisiana.",
-      jobs: "Each price is what the job pays. Tap one for details.",
-      jobsDesk: "Each price is what the job pays.",
-      declutter: "Used things for sale. Buy now or make an offer.",
+      jobs: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
+      jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
+      declutter: "Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.",
     });
     const { container } = render(<GuestIntro at="jobs" />);
     const ps = [...container.querySelectorAll("[data-guest-intro] p")];
@@ -557,7 +557,7 @@ describe("visual check 12-03", () => {
     expect(code("src/pages/home/GuestBrowseHeaderRow.tsx")).toContain('<SectionAddLink to="/post-job" label={wordInLang("cs.postJob", "Post a job")}');
   });
 
-  it("desktop zero jobs holds 'Each price is what the job pays.' invisible (box kept), as the phone does", () => {
+  it("desktop zero jobs holds the price line invisible (box kept), as the phone does", () => {
     expect(code("src/pages/home/DashboardGuest.tsx")).toContain('{!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />}');
     const hidden = render(<GuestIntroLines at="jobs" desktop hidePriceLine />);
     const span = hidden.container.querySelector("p[data-guest-intro] span.invisible");
@@ -637,9 +637,9 @@ describe("visual check 2 12-03", () => {
   });
 
   it("5. Declutter's line 2 names the item page's real button: 'Buy now' (en), 'Compre ya' beside 'Comprar ahora' (es)", () => {
-    expect(GUEST_INTRO_EN.declutter).toBe("Used things for sale. Buy now or make an offer.");
+    expect(GUEST_INTRO_EN.declutter).toBe("Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.");
     expect(enPublic["pub.guest.intro.declutter"]).toBe(GUEST_INTRO_EN.declutter);
-    expect(esPublic["pub.guest.intro.declutter"]).toBe("Cosas usadas a la venta. Compre ya o haga una oferta.");
+    expect(esPublic["pub.guest.intro.declutter"]).toBe("Vecinos venden cosas usadas aquí. Compre ya o haga una oferta, pague en la app y recójalo o encuéntrense.");
     // The guest item page's button and the member's both say exactly "Buy now".
     expect(code("src/lib/i18n/enGuest.ts")).toContain('"g.buyNow": "Buy now",');
     expect(code("src/lib/i18n/enDeclutter.ts")).toContain('"decl.buy.now": "Buy now",');

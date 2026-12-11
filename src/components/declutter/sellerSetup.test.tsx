@@ -14,7 +14,7 @@
  * @mutate src/lib/declutter/sellerSetupSave.ts |     pickup: !s.hasPickup, |     pickup: false,
  * @mutate src/lib/declutter/sellerSetupSave.ts |     defaults: !s.hasSettings, |     defaults: false,
  * @mutate src/lib/declutter/sellerSetupSave.ts | export const anyNeeded = (n: SetupNeeds) => n.pickup \|\| n.times; | export const anyNeeded = (n: SetupNeeds) => n.pickup \|\| n.times \|\| n.defaults;
- * @mutate src/lib/declutter/sellerSetupSave.ts |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, acceptsTrades: false }; |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, freeAfterDays: 30, acceptsTrades: false };
+ * @mutate src/lib/declutter/sellerSetupSave.ts |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, handovers: handovers ?? SELLER_DEFAULTS.handovers, acceptsTrades: false }; |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, handovers: handovers ?? SELLER_DEFAULTS.handovers, freeAfterDays: 30, acceptsTrades: false };
  * @mutate src/pages/declutter/DeclutterSellPage.tsx |         <SellerSetupGate>\n          <Suspense fallback={<DeclutterSellSkeleton />}>\n            <BunchFlow moving={params.get("mode") === "moving"} />\n          </Suspense>\n        </SellerSetupGate> |         <BunchFlow moving={params.get("mode") === "moving"} />
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

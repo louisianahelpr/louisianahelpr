@@ -35,6 +35,9 @@ import { anyNeeded, saveSellerSetup, setupNeeds, type SetupNeeds } from "@/lib/d
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
 import { FIRST_SALE_WINDOWS, PickupTimesEditor, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
+import { SellerSetupWays, type SetupWay } from "./SellerSetupWays";
+import { SellerDeliveryDetails, MY_SELLER_DELIVERY_KEY } from "./SellerDeliverySettings";
+import { fetchMySellerDelivery } from "@/lib/declutter/sellerDelivery";
 import { SellerAddressField } from "./SellerAddressField";
 import { SellHowPaid } from "./SellFormParts";
 import { noCityInAddress } from "./sellForm";
@@ -64,19 +67,28 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
   const [problem, setProblem] = useState<string | null>(null);
   // V-236 (fix queue 12-03, Q3-38): the price drops are a switch the seller sees, on as before (SELLER_DEFAULTS).
   const [drops, setDrops] = useState(SELLER_DEFAULTS.drops);
+  // V-237: how buyers get the things; the saved ways follow it. Home pickup is what it always was.
+  const [way, setWay] = useState<SetupWay>("porch");
+  // Buyers are only offered "I'll deliver" once "I can deliver" is on with a price, so Save waits for it (same read as the card).
+  const delivery = useQuery({ queryKey: MY_SELLER_DELIVERY_KEY, queryFn: fetchMySellerDelivery, enabled: way === "seller_delivery" });
 
   const save = useMutation({
     mutationFn: async () => {
       if (needs.pickup && address.trim().length < 5) throw new Error("setup_address");
-      if (needs.times && pickupWindowsProblem(windows)) throw new Error("setup_times");
-      await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops });
+      const delivering = needs.defaults && way === "seller_delivery";
+      if (delivering && (!delivery.data?.enabled || delivery.data.rate_cents == null || delivery.data.windows.length === 0)) throw new Error("setup_delivery");
+      // V-237: while "I'll deliver" is chosen the times card is hidden; the times the seller gave under "When you can deliver" are the ones saved.
+      const times = delivering && delivery.data ? delivery.data.windows : windows;
+      if (needs.times && pickupWindowsProblem(times)) throw new Error("setup_times");
+      await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows: times, savedWindows, qc, drops, handovers: [way] });
     },
     onError: (err) => {
       const code = err instanceof Error ? err.message : "";
       // The note under the address says what to do, with "I'm at this address".
       if (code === "address_not_exact") return;
       const said: Record<string, string> = {
-        setup_address: tr("dsu.addAddress"),
+        setup_address: tr(way === "porch" ? "dsu.addAddress" : "dsu.addAddressOther"),
+        setup_delivery: tr("dsu.deliveryFirst"),
         setup_times: pickupWindowsProblem(windows) ?? "",
         invalid_location: tr("dsu.notFound"),
         // The lookup itself is down: the address may be fine, so this never reads as "not found".
@@ -99,15 +111,17 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
         </p>
         {/* V-226: the same free-to-list, how-and-when-paid line the sell screens carry. */}
         <SellHowPaid />
+        {needs.defaults && <SellerSetupWays value={way} onChange={setWay} />}
+        {needs.defaults && way === "seller_delivery" && <SellerDeliveryDetails />}
         {needs.pickup && (
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-pickup="">
-            <label htmlFor="setup-address" className="block text-ds-15 font-semibold text-foreground">{tr("dsu.address")}</label>
-            <SellerAddressField id="setup-address" ariaLabel={tr("dsu.address")} value={address} place={place} onChange={(a, city) => { setAddress(a); setArea(city); setProblem(null); }} />
+            <label htmlFor="setup-address" className="block text-ds-15 font-semibold text-foreground">{tr(way === "porch" ? "dsu.address" : "dsu.addressYours")}</label>
+            <SellerAddressField id="setup-address" ariaLabel={tr(way === "porch" ? "dsu.address" : "dsu.addressYours")} value={address} place={place} onChange={(a, city) => { setAddress(a); setArea(city); setProblem(null); }} />
             <AddressNeedsExactSpot typedAddress={address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} saving />
-            <p className="text-ds-13 text-muted-foreground">{tr("dsu.addressPrivate")}</p>
+            <p className="text-ds-13 text-muted-foreground" data-setup-address-note="">{tr(way === "porch" ? "dsu.addressPrivate" : way === "meetup" ? "dsu.addressPrivateMeetup" : "dsu.addressPrivateDeliver")}</p>
           </section>
         )}
-        {needs.times && (
+        {needs.times && !(needs.defaults && way === "seller_delivery") && (
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-times="">
             <h2 className="text-ds-15 font-semibold text-foreground">{tr("dsu.when")}</h2>
             {/* V-241: with no day picked yet, it says so the same way Declutter settings and Sell do. */}
@@ -151,7 +165,7 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
         )}
         {needs.defaults && (
           <p className="text-ds-13 text-muted-foreground" data-setup-defaults="">
-            {tr("sf.fs.setupDefaultsRest")}{" "}
+            {tr(way === "porch" ? "sf.fs.setupDefaultsRest" : "sf.fs.setupDefaultsRestOther")}{" "}
             <Link to="/declutter/settings" className="font-semibold text-foreground underline underline-offset-2">{tr("dsu.changeDefaults")}</Link>
           </p>
         )}

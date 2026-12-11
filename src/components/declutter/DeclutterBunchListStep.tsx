@@ -13,6 +13,7 @@ import { SellProgress, bunchItemSteps } from "./SellProgress";
 import { BunchSection } from "./DeclutterBunchSection";
 import { PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { SellHandoverChoices } from "./SellHandoverChoices";
+import { SellDeliveryOffNotice } from "./SellDeliveryOffNotice";
 import { TaxByPosting, TaxStatementsCheck } from "./declutterUi";
 import type { TaxTick } from "./useTaxTick";
 import type { useSavedPickup } from "./useSavedPickup";
@@ -57,10 +58,10 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
     <>
       <span id="bunch-list-step" tabIndex={-1} className="block focus:outline-none" />
       <BunchSection id="bunch-list" title={t(readyCount === 0 ? "lp.b.titleNone" : readyCount === 1 ? "lp.b.title1" : "lp.b.titleN", { step, n: readyCount })}>
-          {savedSetup.hasSettings && savedWindows.isSuccess && savedWays.length > 0 && !pickupWindowsProblem(windows) ? (
-            // The seller's settings as the summary's rows, the same as Sell one's (owner 2026-11-01), with ONE Change (to
-            // Settings). LEAD-BUNCH-PCT-LABEL (owner 2026-10-31): price drops can still be switched for this bunch alone,
-            // by the switch in its row (remembered, as every choice made here).
+          {savedSetup.hasSettings && savedWindows.isSuccess && savedWays.length > 0 && !pickupWindowsProblem(windows) ? (<>
+            {/* The seller's settings as the summary's rows, the same as Sell one's (owner 2026-11-01), with ONE Change (to
+                Settings). LEAD-BUNCH-PCT-LABEL (owner 2026-10-31): price drops can still be switched for this bunch alone,
+                by the switch in its row (remembered, as every choice made here). */}
             <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" data-bunch-list-saved="">
               <SellingSettingsRows
                 pickup={pickup}
@@ -72,6 +73,9 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
                 ) : undefined}
               />
             </ul>
+            {/* V-237: set up saved "I'll deliver" as a way, but buyers don't see it until "I can deliver" is on with a price. */}
+            {sellerDeliveryOpen && savedWays.includes("seller_delivery") && <SellDeliveryOffNotice ticked />}
+            </>
           ) : (<>
           <h3 className="text-sm font-semibold">{t("lp.b.usualHead")}</h3>
           <p className="text-xs text-muted-foreground">{t("lp.b.usualBody")}</p>

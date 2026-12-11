@@ -113,6 +113,6 @@ describe("Q3-35", () => {
     const { container } = render(<GuestIntroLines at="jobs" />);
     expect(container.textContent).toContain("Hire help, find work, or buy and sell in Louisiana.");
     const decl = render(<GuestIntroLines at="declutter" />);
-    expect(decl.container.textContent).toContain("Used things for sale.");
+    expect(decl.container.textContent).toContain("Neighbors sell used things here.");
   });
 });

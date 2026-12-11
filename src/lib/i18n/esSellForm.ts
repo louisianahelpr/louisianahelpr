@@ -258,6 +258,12 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   // V-236 (fix queue 12-03, Q3-38).
   "sf.fs.setupDropsOn": "Baja {pct}% cada tarde, nunca menos de la mitad de su precio. Apáguelo para dejar su precio como está.",
   "sf.fs.setupDefaultsRest": "Lo demás lo dejamos listo: recogida en el porche, ofertas activadas, intercambios desactivados, y nunca se vuelve gratis por sí solo.",
+  // V-237 (fix queue 12-03, Q3-38).
+  "sf.fs.waysTitle": "¿Cómo recogerán los compradores sus cosas?",
+  "sf.fs.wayHome": "Recogida en mi casa. Mi dirección es privada hasta que paguen.",
+  "sf.fs.wayMeetup": "Nos vemos en un lugar público, como el vestíbulo de la policía.",
+  "sf.fs.wayDeliver": "Yo las entrego.",
+  "sf.fs.setupDefaultsRestOther": "Lo demás lo dejamos listo: ofertas activadas, intercambios desactivados, y nunca se vuelve gratis por sí solo.",
   // FTU-1233 (fix queue 12-03, Q4-56).
   "sf.hl.r1Title": "Lo que hace el Helpr",
   "sf.hl.r1Line": "Va a su casa y le ayuda a tomar las fotos y escribir los anuncios.",

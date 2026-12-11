@@ -134,9 +134,9 @@ export const enPublic = {
   // wordInLang), its "+ Post a job" short label, and the text "How it works" under the list (GuestHowItWorks).
   "pub.guest.intro.lead": "Hire help, find work, or buy and sell in Louisiana.",
   "pub.guest.intro.leadJobsOnly": "Hire help or find work in Louisiana.",
-  "pub.guest.intro.jobs": "Each price is what the job pays. Tap one for details.",
-  "pub.guest.intro.jobsDesk": "Each price is what the job pays.",
-  "pub.guest.intro.declutter": "Used things for sale. Buy now or make an offer.",
+  "pub.guest.intro.jobs": "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
+  "pub.guest.intro.jobsDesk": "Neighbors post these jobs. Each price is what the job pays, through Helpr.",
+  "pub.guest.intro.declutter": "Neighbors sell used things here. Buy now or make an offer, pay in the app, then pick it up or meet up.",
   "pub.guest.postShort": "Post a job",
   "pub.how.sellSide": "Buy or sell on Declutter",
   "pub.how.helpr": "A Helpr is the neighbor who does the job.",

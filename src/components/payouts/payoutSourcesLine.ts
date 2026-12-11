@@ -6,7 +6,7 @@ import { useFeature } from "@/hooks/useFeature";
 // card's other line, to keep PayoutSetupForm.tsx under the 600-line component ratchet.
 export const PAYOUT_START_POINTS = [
   ["mny.ps.pt1", "Your bank login or routing and account number"],
-  ["mny.ps.pt2", "Handled by our payments partner. Helpr never sees your login"],
+  ["mny.ps.pt2", "Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login"],
   ["mny.ps.pt3", "Paid 3 days after the job is approved. Your bank shows it within 2 business days."],
 ] as const;
 

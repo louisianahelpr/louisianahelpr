@@ -91,12 +91,12 @@ describe("Q3-24 FTU-1369: the money pages in Spanish", () => {
   it("FTU-1369: the owed line reads Spanish", async () => {
     await spanish();
     owed.rows = [{ id: "a", kind: "seller", cents: 500 }];
-    render(<FeesOwedLine />);
-    expect(text()).toContain("Le debe a Helpr");
-    expect(text()).toContain("Monto que debe por una venta que se reembolsó");
+    withQuery(<FeesOwedLine />);
+    expect(text()).toContain("Le debe a Louisiana Helpr");
+    expect(text()).toContain("Monto que debe por una venta reembolsada");
     expect(text()).toContain("Se descuenta de su próximo pago por una venta");
-    expect(text()).toContain("No tiene que hacer nada.");
-    for (const w of ["You owe Helpr", "Nothing to do.", "Comes out of", "Amount owed"]) expect(text(), w).not.toContain(w);
+    expect(text()).toContain("Por ahora no tiene que hacer nada.");
+    for (const w of ["You owe Louisiana Helpr", "Nothing to do now.", "Comes out of", "Amount owed"]) expect(text(), w).not.toContain(w);
   });
 
   it("FTU-1369: the 1099-K banner reads Spanish", async () => {

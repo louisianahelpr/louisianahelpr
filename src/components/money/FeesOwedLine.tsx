@@ -1,5 +1,6 @@
 import { formatUsd } from "@/components/money/MoneyNote";
 import { useFeesOwed, type FeeOwed } from "@/components/money/payoutProblems";
+import { useFeeDebtNames, type FeeDebtName } from "@/components/money/feeDebtNames";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enMoneyPages";
@@ -12,8 +13,17 @@ import "@/lib/i18n/enMoneyPages";
  */
 export function FeesOwedLine() {
   const { data } = useFeesOwed();
-  const { t } = useLanguage();
   if (!data || data.length === 0) return null;
+  // DEC-299: only a seller debt needs the names read; a job debt (or none) never starts that read.
+  return data.some((d) => d.kind === "seller") ? <FeesOwedWithNames data={data} /> : <FeesOwedBody data={data} />;
+}
+
+function FeesOwedWithNames({ data }: { data: FeeOwed[] }) {
+  return <FeesOwedBody data={data} names={useFeeDebtNames(true).data} />;
+}
+
+function FeesOwedBody({ data, names }: { data: FeeOwed[]; names?: Record<string, FeeDebtName> }) {
+  const { t } = useLanguage();
   const fault = data.filter((d) => d.kind === "fault");
   const seller = data.filter((d) => d.kind === "seller");
   // Where each debt is taken from (the payout runs, not this screen):
@@ -21,7 +31,11 @@ export function FeesOwedLine() {
   // in the Declutter/Shops SALE payout paths.
   // Fix queue 12-3 FTU-0557: a fault row names its job when we can read the title.
   const label = (r: { label: string }, d: FeeOwed) =>
-    d.kind === "fault" && d.jobTitle ? t("mny.rc.owedFaultJob", { title: d.jobTitle }) : r.label;
+    d.kind === "fault" && d.jobTitle ? t("mny.rc.owedFaultJob", { title: d.jobTitle })
+      // DEC-299: a seller debt says what it is for: the refund on the item, or the shipping label.
+      : d.kind === "seller" && names?.[d.id]?.items ? t("mny.x.owedRefundOn", { items: names[d.id].items! })
+      : d.kind === "seller" && names?.[d.id]?.kind?.startsWith("ship_") ? t("mny.x.owedShipLabel")
+      : r.label;
   const rows: { label: string; when: string; items: typeof data }[] = [
     // FTU-1369: in the member's language.
     { label: wordInLang("mny.rc.owedFault", "Card cost owed after a ruling on one of your jobs"), when: t("mny.x.owedFaultWhen"), items: fault },

@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/BulkActions.tsx | {!allFree && <Button | {true && <Button
  * @mutate src/lib/i18n/enDeclTop5.ts | "dt5.away.go": "Turn on away mode" | "dt5.away.go": "Go away"
  * @mutate src/pages/declutter/DeclutterSettingsPage.tsx | name !== "Meetup times" \|\| meetupOffered | true
- * @mutate supabase/migrations/20261211210000_q5_30_shop_sale_notices.sql | 'Your sale ended. Prices are back.' | 'ended'
+ * @mutate supabase/migrations/20261211210200_q5_30_shop_sale_notices.sql | 'Your sale ended. Prices are back.' | 'ended'
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -113,14 +113,14 @@ describe("Q5-30", () => {
   });
 
   it("DEC-377: the settings entry names only sections that exist, and the index has a Meetup times chip", () => {
-    expect(enDeclutter["decl.hv.settingsSub"]).toBe("Pickup places, meet spots, listing defaults, bundle discount, notifications");
+    expect(enDeclutter["decl.hv.settingsSub"]).toBe("Pickup places, meet spots, meetup times, listing defaults, delivery, bundle discount, notifications");
     const page = readFileSync("src/pages/declutter/DeclutterSettingsPage.tsx", "utf8");
     expect(page).toContain('"Meetup times": "dsl.mt.title"');
     expect(page).toContain('name !== "Meetup times" || meetupOffered');
   });
 
   it("DEC-370: the sweep tells the seller when a sale starts and ends", () => {
-    const sql = readFileSync("supabase/migrations/20261211210000_q5_30_shop_sale_notices.sql", "utf8");
+    const sql = readFileSync("supabase/migrations/20261211210200_q5_30_shop_sale_notices.sql", "utf8");
     expect(sql).toContain("'Your sale is on'");
     expect(sql).toContain("'Your sale ended. Prices are back.'");
     expect(sql.match(/declutter_notify\(/g)?.length).toBe(2);

@@ -5,7 +5,7 @@
  * definitions keep the rules, and the bar, the away card and the public banner behave.
  *
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |         WHERE id = v_id AND seller_id = p_seller AND status = 'paused'; |         WHERE seller_id = p_seller AND status = 'paused';
- * @mutate supabase/migrations/20261120015456_declutter_bulk_and_away.sql |     v_cents := greatest(100, COALESCE(r.floor_price_cents, 100),\n                        round(r.current_price_cents * (100 - p_percent_off) / 100.0)::integer); |     v_cents := greatest(100,\n                        round(r.current_price_cents * (100 - p_percent_off) / 100.0)::integer);
+ * @mutate supabase/migrations/20261211200000_q5_09_dec368_whole_dollar_sale_prices.sql |     v_cents := greatest(100, (ceil(COALESCE(r.floor_price_cents, 100) / 100.0) * 100)::integer,\n                        (floor(r.current_price_cents * (100 - p_percent_off) / 10000.0) * 100)::integer); |     v_cents := greatest(100,\n                        (floor(r.current_price_cents * (100 - p_percent_off) / 10000.0) * 100)::integer);
  * @mutate supabase/migrations/20261120015456_declutter_bulk_and_away.sql |     ELSE v_uid <> p_seller_id\n         AND p_seller_id = ANY | ELSE false\n         AND p_seller_id = ANY
  * Post-merge check 11-20 (~/.lh-shots/declutter-top5-1120): #7 bulk Pause asks first; #4 the floating "+ Sell" steps
  * aside while the bar is up; #3 the tick sits beside the photo in the row; #2 "1 week", never "1 weeks"; #13 the away

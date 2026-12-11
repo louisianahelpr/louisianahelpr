@@ -126,7 +126,7 @@ describe("DeclutterShippingClaimsCard", () => {
     await screen.findByText(/Nothing to send/);
     fireEvent.change(screen.getByLabelText("Order id"), { target: { value: "12345" } });
     fireEvent.click(screen.getByRole("button", { name: "Record claim" }));
-    expect(toastError).toHaveBeenCalledWith("Paste the full order id. Find an order shows it, with Copy order id.");
+    expect(toastError).toHaveBeenCalledWith("Paste the order id, or the first 8 characters of it. Find an order shows it, with Copy order id.");
     fireEvent.change(screen.getByLabelText("Order id"), { target: { value: ORDER } });
     fireEvent.change(screen.getByLabelText("Claim number"), { target: { value: "CLM-9" } });
     fireEvent.change(screen.getByLabelText("Amount the claim paid"), { target: { value: "5" } });

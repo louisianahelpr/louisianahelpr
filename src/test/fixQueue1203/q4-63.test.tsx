@@ -16,7 +16,7 @@
  * @mutate src/lib/i18n/enDeclPanels.ts |   "drr.buyerSent": "{amount} was refunded.", |   "drr.buyerSent": "{amount} was refunded to your card.",
  * @mutate src/lib/i18n/enDeclRefund.ts |   "drf.takeBody": "{amount} comes back to you the way you paid, and you keep the item. This ends your refund request.", |   "drf.takeBody": "{amount} comes back to your card, and you keep the item. This ends your refund request.",
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -99,8 +99,8 @@ describe("Q4-63", () => {
     // Q5-16: read the live definition (a later migration restates declutter_refund_request_to_admin in the same family), and
     // the REVOKE from the migrations as a whole, so no one file is pinned.
     const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
-    const sql = blankSqlComments(defs.get("declutter_refund_ask_admin")?.stmt ?? "")
-      + blankSqlComments(readdirSync(resolve(ROOT, "supabase/migrations")).filter((n) => n.endsWith(".sql")).map((n) => read(`supabase/migrations/${n}`)).join("\n"));
+    const def = defs.get("declutter_refund_ask_admin");
+    const sql = blankSqlComments(def?.stmt ?? "") + blankSqlComments(read(`supabase/migrations/${def?.file}`));
     expect(sql).toMatch(/IS DISTINCT FROM 'buyer' THEN\s+RAISE EXCEPTION 'refund_not_found'/);
     expect(sql).toMatch(/IF r\.status <> 'declined' OR r\.problem_id IS NOT NULL THEN/);
     expect(sql).toMatch(/IF NOT public\.declutter_problem_window_open\(o\.id\) THEN/);

@@ -1,6 +1,6 @@
 /**
  * Under a Declutter item (owner, 2026-10-19, as on Marketplace / OfferUp /
- * Mercari): "More from this seller" and "Similar items", each a sideways row
+ * Mercari): "More from this seller" and "More from this category", each a sideways row
  * of the same card Browse uses. Both rows and their photos arrive in one
  * paint (one loading gate); an empty row is left out, never shown empty.
  * Never the member's own items (Browse leaves them out the same way).
@@ -29,7 +29,7 @@ const BundleAsk = lazy(() => import("./DeclutterBundleRequests").then((m) => ({ 
 type From = { lat: number; lng: number; approximate: boolean } | null;
 
 /** A row card's width: two and a bit on a phone (the next card peeks), more as the screen widens. */
-const ROW_CARD = "w-[42%] min-w-[132px] shrink-0 snap-start sm:w-[28%] lg:w-[18%]";
+const ROW_CARD = "w-[42%] min-w-[132px] shrink-0 snap-start sm:w-[28%] lg:w-[calc((100%-3rem)/5)]";
 
 /** A sideways row of Browse's card (the item page's rows; Browse's "New this week" row draws the grid's own card since owner 11-21). */
 function Row({ title, items, cover, from }: { title: string; items: DeclutterItem[]; cover: Map<string, string>; from: From }) {
@@ -150,7 +150,7 @@ export function DeclutterItemRows({ item, viewerId, from, bundleSaveShown = fals
   });
   const notMine = (rows: DeclutterItem[] | undefined) => (rows ?? []).filter((r) => r.seller_id !== viewerId);
   const moreRows = notMine(more.data);
-  // F121 (UI audit 11-09): "Similar near you": with a known position the same-category row is nearest first.
+  // F121 (UI audit 11-09): "More from this category near you": with a known position the same-category row is nearest first.
   const similarRows = from ? nearestOf(notMine(similar.data), from) : notMine(similar.data);
   const ids = [...moreRows, ...similarRows].map((r) => r.id);
   const photos = useQuery({
@@ -185,7 +185,7 @@ export function DeclutterItemRows({ item, viewerId, from, bundleSaveShown = fals
           <BundleAsk item={item} others={moreRows} viewerId={viewerId} saveBoxShown={bundleSaveShown} />
         </Suspense>
       )}
-      {similarRows.length > 0 && <Row title={from ? wordInLang("ip.rows.similarNear", "Similar near you") : wordInLang("ip.rows.similar", "Similar items")} items={similarRows} cover={cover} from={from} />}
+      {similarRows.length > 0 && <Row title={from ? wordInLang("ip.rows.similarNear", "More from this category near you") : wordInLang("ip.rows.similar", "More from this category")} items={similarRows} cover={cover} from={from} />}
     </div>
   );
 }

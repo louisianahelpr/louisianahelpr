@@ -211,7 +211,7 @@ describe("F121: Similar near you (same category, nearest first when we know wher
   });
   it("the row is titled 'Similar near you' with a position, 'Similar items' without", () => {
     const rowsSrc = blankComments(readFileSync(join(SRC, "components/declutter/DeclutterItemRows.tsx"), "utf8"));
-    expect(rowsSrc).toContain('title={from ? wordInLang("ip.rows.similarNear", "Similar near you") : wordInLang("ip.rows.similar", "Similar items")}');
+    expect(rowsSrc).toContain('title={from ? wordInLang("ip.rows.similarNear", "More from this category near you") : wordInLang("ip.rows.similar", "More from this category")}');
     expect(rowsSrc).toContain("const similarRows = from ? nearestOf(notMine(similar.data), from) : notMine(similar.data);");
   });
 });

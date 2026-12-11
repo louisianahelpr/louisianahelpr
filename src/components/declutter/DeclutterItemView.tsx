@@ -64,6 +64,7 @@ import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop"
 import { shareListing } from "./DeclutterShareCard";
 import { PutBackOnSaleButton, ReopenListingButton, useEndedPutBack } from "./DeclutterReopenListing";
 import { DeclutterReportListing } from "./DeclutterReportListing";
+import { ItemBoughtNotice, ItemOrderProblemLink } from "./ItemBoughtNotice";
 import { toastWatching } from "./declutterLightActions";
 import { useWatchToggle } from "./useWatchToggle";
 import { pagePhoto } from "@/lib/declutter/pagePhoto";
@@ -95,6 +96,8 @@ const OfferTradeButton = lazy(() => import("./DeclutterOfferTrade").then((m) => 
 // Q178 (11-20): the "In demand" / shop-sale line (#4779) loads on use. It waits on its own read after the page is up and
 // draws nothing below its thresholds, so it never needed to ride the item page's first chunk.
 const DemandLine = lazy(() => import("./DemandLine").then((m) => ({ default: m.DemandLine })));
+// DEC-590: the admin's take-down (a dialog with a reason) loads only for an admin viewing someone else's listing.
+const AdminTakeDownLazy = lazy(() => import("@/components/admin/adminReports/DeclutterTakeDown").then((m) => ({ default: m.AdminItemTakeDown })));
 const FreeClaimPanelLazy = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeClaimPanel })));
 const FreeRequestsForGiverLazy = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeRequestsForGiver })));
 function FreeClaimPanel({ item }: { item: DeclutterItem }) {
@@ -111,7 +114,7 @@ function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
 const FreeGiverPicked = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeGiverPicked })));
 
 export default function ItemView({ itemId }: { itemId: string }) {
-  const { user } = useCurrentUser();
+  const { user, isAdmin } = useCurrentUser();
   const navigate = useNavigate();
   // F260q (owner 11-11): the item page's own words from the dictionary (enDeclutter.ts / esDeclutter.ts).
   const { t } = useLanguage();
@@ -176,7 +179,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
   const endedPutBack = useEndedPutBack(user?.id, isSeller && item.data?.status === "ended");
   // Owner mockup 11-01: "12+ more items · check out together" folded into the seller card (the same reads as before).
   const bundle = useBundleSummary(item.data ?? null, user?.id ?? null, !!user && !!item.data && item.data.seller_id !== user.id
-    && (item.data.status === "live" || item.data.status === "reserved"));
+    && item.data.status === "live");
   const isWatching = watching.data?.has(itemId) ?? false;
   // SS-5: a new heart says where to find the item again. The heart fills on the tap (Q2018).
   const toggleWatch = useWatchToggle(user?.id, () => toastWatching(navigate));
@@ -487,14 +490,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             </DeclutterNotice>
           )}
 
-          {boughtByMe && (
-            <div data-item-bought="">
-              <DeclutterNotice title={free ? t("decl.item.claimed") : t("decl.item.bought")}>
-                {free ? t("decl.item.pickupIn") : t("ip.paidPickupIn")}{" "}
-                <Link to="/declutter?tab=buying" className="font-semibold underline underline-offset-2">{t("decl.tab.buying")}</Link>.
-              </DeclutterNotice>
-            </div>
-          )}
+          {boughtByMe && <ItemBoughtNotice itemId={it.id} free={free} />}
 
           {/* A preview shows what a buyer would press; pressing it only says whose listing this is (the server refuses
               a seller's own listing anyway). Capture: no click or submit reaches the real panels. */}
@@ -569,7 +565,10 @@ export default function ItemView({ itemId }: { itemId: string }) {
           )}
 
           {/* Item B (owner 2026-10-29): listings go live when posted; a member's report is what reaches an admin. */}
-          {!ownListing && user && <DeclutterReportListing itemId={itemId} />}
+          {/* FTU-0788: a buyer's problem with an order goes through Buying, not the moderation report. */}
+          {!ownListing && user && (boughtByMe ? <ItemOrderProblemLink /> : <DeclutterReportListing itemId={itemId} />)}
+          {/* DEC-590: an admin who is not the seller can take a listing down from its own page (no report needed). */}
+          {isAdmin && !ownListing && forSale && <Suspense fallback={null}><AdminTakeDownLazy itemId={it.id} title={shownTitle} onDone={() => void qc.invalidateQueries({ queryKey: ["declutter", "item", itemId] })} /></Suspense>}
           {canAct && !user && !signedOutOwner && <DeclutterGuestAskReport />}
         </div>
       </div>

@@ -69,6 +69,7 @@ CREATE TABLE public.declutter_questions (id uuid PRIMARY KEY DEFAULT gen_random_
 CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), buyer_id uuid NOT NULL, seller_id uuid NOT NULL,
   status text NOT NULL DEFAULT 'awaiting_payment', is_seed boolean NOT NULL DEFAULT false, paid_with text NOT NULL DEFAULT 'card',
   paid_at timestamptz);
+CREATE TABLE public.declutter_cart_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, swap_id uuid);
 CREATE TABLE public.bell (user_id uuid, type text, title text, message text, link text, other uuid);
 CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
   RETURNS void LANGUAGE sql AS $$ INSERT INTO public.bell VALUES (p_user, p_type, p_title, p_message, p_link, p_other) $$;
@@ -113,6 +114,14 @@ await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, pai
   UPDATE public.declutter_orders SET status = 'paid', paid_at = now() WHERE id = '${id(33)}'`);
 b = await bell();
 check("a free order made through checkout_free tells once, with the free words", b.length === 1 && b[0].title === "Free item claimed for Kaci", JSON.stringify(b));
+await reset();
+// 3b. A trade (a free-paid order whose line carries a swap) says trade, never "free item" (trades #2). Lines are linked before it turns paid.
+await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, paid_with) VALUES ('${id(35)}', '${BEN}', '${KACI}', 'free');
+  INSERT INTO public.declutter_cart_items (order_id, swap_id) VALUES ('${id(35)}', '${id(90)}');
+  UPDATE public.declutter_orders SET status = 'paid', paid_at = now() WHERE id = '${id(35)}'`);
+b = await bell();
+check("a trade pickup tells once with trade words, not 'free item'",
+  b.length === 1 && b[0].title === "Trade pickup for Kaci" && !/free item/i.test(`${b[0].title} ${b[0].message}`), JSON.stringify(b));
 await reset();
 // 4. A test order tells nobody.
 await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, paid_with, status, is_seed) VALUES ('${id(34)}', '${BEN}', '${KACI}', 'free', 'paid', true);

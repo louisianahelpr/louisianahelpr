@@ -22,7 +22,16 @@ DECLARE
 BEGIN
   BEGIN
     v_seller := public.declutter_manager_first_name(NEW.seller_id);
-    IF NEW.paid_with IS NOT DISTINCT FROM 'free' THEN
+    -- CHANGED (FTU-1761 review): an accepted trade is also paid_with 'free'; its lines are linked to the order before it
+    -- turns paid. A trade pickup says trade, never "free item" (trades #2).
+    IF NEW.paid_with IS NOT DISTINCT FROM 'free' AND EXISTS (
+         SELECT 1 FROM public.declutter_cart_items c WHERE c.order_id = NEW.id AND c.swap_id IS NOT NULL) THEN
+      PERFORM public.declutter_notify_manager(NEW.seller_id, 'pickups',
+        'Trade pickup for ' || v_seller,
+        v_seller || ' has a trade to hand over. You''re handling ' || v_seller
+          || '''s pickups, so check the pickup time and get it handed over.',
+        '/declutter?tab=selling', NEW.buyer_id);
+    ELSIF NEW.paid_with IS NOT DISTINCT FROM 'free' THEN
       PERFORM public.declutter_notify_manager(NEW.seller_id, 'pickups',
         'Free item claimed for ' || v_seller,
         'Someone is picking up a free item of ' || v_seller || '''s. You''re handling ' || v_seller

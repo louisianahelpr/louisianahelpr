@@ -413,6 +413,11 @@ describe("FTU-0473: Messages words reach Spanish members", () => {
     "src/components/messages/useConversationListState.ts": ["can't be hidden"],
     "src/components/richMessageInput/AttachSourceSheet.tsx#2": ['aria-label="Attach"'],
     "src/components/messages/PinnedChip.tsx": ['aria-label="Pinned"'],
+    // Review round 3: refusal toasts and bubble lines, voice note toasts, pin toasts, the block failure text.
+    "src/lib/messageSendRefusal.ts": ["hourly message limit", "You can't message this person", "Your account is restricted", "Confirm your email", "Not sent \u2014"],
+    "src/hooks/useVoiceRecorder.ts": ["Microphone access denied", "is not supported on this device"],
+    "src/components/messages/useConversationListState.ts#2": ["Couldn't pin", "Couldn't unpin"],
+    "src/lib/userBlocks.ts": ["Blocking is briefly unavailable", "try again?"],
   };
   it("FTU-0473: the list, swipe, restore, edited mark, composer, application card and attach menu use t() words", () => {
     let n = 0;
@@ -437,7 +442,10 @@ describe("FTU-0473: Messages words reach Spanish members", () => {
       "msg.blk.pay1", "msg.blk.pay2", "msg.blk.noFee", "msg.blk.hiredStrike", "msg.blk.li1", "msg.blk.li2", "msg.blk.li3", "msg.blk.li4",
       "msg.blk.jobsCancelled", "msg.blk.jobsAria", "msg.blk.late", "msg.blk.showAll", "msg.blk.coversOne", "msg.blk.covers1",
       "msg.blk.coversN", "msg.blk.restBack", "msg.blk.mute", "msg.blk.reason", "msg.blk.reasonAria", "msg.blk.alsoReport",
-      "msg.blk.blocking", "msg.blk.blockReport", "msg.blk.block", "msg.blk.signIn", "msg.blk.failed"] as const;
+      "msg.blk.blocking", "msg.blk.blockReport", "msg.blk.block", "msg.blk.signIn", "msg.blk.failed",
+      "msg.refuse.rate.toast", "msg.refuse.blocked.toast", "msg.refuse.restricted.toast", "msg.refuse.email.toast", "msg.refuse.rate.bubble",
+      "msg.refuse.blocked.bubble", "msg.refuse.restricted.bubble", "msg.refuse.email.bubble", "msg.voice.denied", "msg.voice.unsupported",
+      "msg.pin.failPin", "msg.pin.failUnpin", "msg.blk.unavailable"] as const;
     for (const k of keys) {
       const en = (enMessages as Record<string, string>)[k];
       const es = (esMessages as Record<string, string>)[k];
@@ -502,8 +510,39 @@ describe("FTU-0473 review: the notices on a refused send read Spanish, notice an
       setLang("en");
     }
   });
+  it("FTU-0473: the Messages list previews a stored job-status row in Spanish, never a member's own text", async () => {
+    const { setLang, ensureLangLoaded } = await import("@/lib/i18n/language");
+    const { storedSystemPreview } = await import("@/components/messages/storedSystemLabel");
+    const es = esMessages as Record<string, string>;
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      expect(storedSystemPreview("\u2713 Job completed")).toBe(es["msg.sys.completed"]);
+      expect(storedSystemPreview("\u2713 Hired")).toBe(es["msg.sys.hired"]);
+      expect(src("src/pages/messages/messagesData/loadConversations.ts")).toMatch(/lastMessageIsSystem: last\.is_system === true/);
+      expect(src("src/components/messages/ConversationRow.tsx")).toMatch(/c\.lastMessageIsSystem\s*\?\s*storedSystemPreview/);
+    } finally {
+      setLang("en");
+    }
+  });
+  it("FTU-0473: refusal toasts, bubble lines, the voice toasts and the block failure read Spanish", async () => {
+    const { setLang, ensureLangLoaded } = await import("@/lib/i18n/language");
+    const { classifySendRefusal, REFUSAL_BUBBLE_LABEL } = await import("@/lib/messageSendRefusal");
+    const es = esMessages as Record<string, string>;
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      expect(classifySendRefusal({ message: "You are sending messages too quickly" })?.toast).toBe(es["msg.refuse.rate.toast"]);
+      expect(classifySendRefusal({ message: "email_unconfirmed" })?.toast).toBe(es["msg.refuse.email.toast"]);
+      expect(REFUSAL_BUBBLE_LABEL.blocked).toBe(es["msg.refuse.blocked.bubble"]);
+      expect(REFUSAL_BUBBLE_LABEL.rate_limited).not.toMatch(/\u2014/);
+    } finally {
+      setLang("en");
+    }
+    expect(src("src/lib/userBlocks.ts")).toMatch(/t\("msg\.blk\.unavailable"\)/);
+  });
   it("the new words have Spanish and no em dash", () => {
-    const keys = Object.keys(enMessages).filter((k) => /^msg\.(notice|exp|dict|cam|sys)\./.test(k) || ["msg.typing", "msg.teamNoHide", "msg.attach", "msg.pinnedOne"].includes(k));
+    const keys = Object.keys(enMessages).filter((k) => /^msg\.(notice|exp|dict|cam|sys|refuse|voice|pin)\./.test(k) || ["msg.typing", "msg.teamNoHide", "msg.attach", "msg.pinnedOne"].includes(k));
     expect(keys.length).toBeGreaterThan(30);
     for (const k of keys) {
       const en = (enMessages as Record<string, string>)[k];
@@ -532,6 +571,10 @@ describe("DEC-470 review: the emailed listing notices have Spanish", () => {
     }
     expect(noticeInSpanish('Our automatic check flagged "Oak table" (Mentions a brand). Our team will look at it before you\'re paid.'))
       .toBe('Nuestra revisión automática marcó "Oak table" (Mentions a brand). Nuestro equipo lo revisará antes de que le paguen.');
+    expect(noticeInSpanish('Our automatic check flagged "Oak table" (Mentions a brand). Our team will look at it. Buyers can\'t see it until then.'))
+      .toBe('Nuestra revisión automática marcó "Oak table" (Mentions a brand). Nuestro equipo lo va a revisar. Los compradores no lo ven hasta entonces.');
+    expect(noticeInSpanish('Our automatic check of "Oak table" didn\'t finish, so someone from Louisiana Helpr will look at it before you\'re paid.'))
+      .toBe('Nuestra revisión automática de "Oak table" no terminó, así que alguien de Louisiana Helpr lo va a revisar antes de que le paguen.');
     expect(noticeInSpanish('"Oak table" wasn\'t approved: the photo is too dark')).toBe('"Oak table" no fue aprobado: the photo is too dark');
     expect(noticeInSpanish('"Oak table" was taken down: it broke a rule')).toBe('"Oak table" fue retirado: it broke a rule');
     expect(noticeInSpanish('"Oak table" was up four times without a buyer, so it\'s off sale now.'))

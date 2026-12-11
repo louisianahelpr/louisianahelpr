@@ -10,7 +10,7 @@
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | ? t("srch.ss.appDecl") : t("srch.ss.appJobs") | ? t("srch.ss.appJobs") : t("srch.ss.appJobs")
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | : t("srch.ss.appJobs")} | : "Always on for saved searches"}
  * @mutate src/components/notificationPreferences/constants.tsx | label: "New job alerts", description: | label: "Job matches", description:
- * @mutate src/components/notificationPreferences/constants.tsx | description: "Your Wanted posts and saved Declutter searches.", |
+ * @mutate src/components/notificationPreferences/constants.tsx | description: "Matches for your Wanted posts and saved searches, and when someone near you wants an item like one you're selling.", |
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | AND NOT COALESCE(np.saved_searches_paused, false) | AND COALESCE(np.declutter_wanted, true) IS TRUE AND NOT COALESCE(np.saved_searches_paused, false)
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | PERFORM public.declutter_notify(r.user_id, 'declutter_wanted', | PERFORM public.declutter_notify(r.user_id, 'job_match',
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | 'type', 'declutter_wanted', | 'type', 'job_match',
@@ -49,6 +49,6 @@ describe("saved-search alerts name the setting that controls them", () => {
   it("the settings rows say what each switch covers", () => {
     const c = src("src/components/notificationPreferences/constants.tsx");
     expect(c).toContain('{ key: "job_matches", emailKey: "email_job_matches", label: "New job alerts"');
-    expect(c).toContain('label: "Wanted and saved searches", description: "Your Wanted posts and saved Declutter searches.",');
+    expect(c).toContain("label: \"Wanted and saved searches\", description: \"Matches for your Wanted posts and saved searches, and when someone near you wants an item like one you're selling.\",");
   });
 });

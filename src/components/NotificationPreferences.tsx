@@ -351,6 +351,10 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
     {!loadFailed && loaded && <NotificationSummary off={summaryOffCount(prefs, columns, shownOn)} noPushDevice={pushTokenCount === 0} />}
     {!loadFailed && pushTokenCount === 0 && <PushDeviceHint />}
     {textAlerts}
+    {/* V-368: "Send a test" sits with the push and text setup it tests, as its own card above the switches. */}
+    <div className="rounded-2xl liquid-glass overflow-clip shadow-sm mb-3">
+      <TestSendCard loaded={loaded} sendingTest={sendingTest} sendTestPush={sendTestPush} pushTokenCount={pushTokenCount} />
+    </div>
     {/* Area 08 M16: overflow-clip, not overflow-hidden, so the App / Email header below can stick (a hidden overflow
         makes this card the sticky's scroller, and it never scrolls). It still clips the rounded corners. */}
     <div className="rounded-2xl liquid-glass overflow-clip shadow-sm">
@@ -485,20 +489,12 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
 
       {/* The Declutter group (owner 2026-10-28): once its columns are deployed (a missing column could not save). Last,
           after the Jobs rows, so nothing that is not Declutter sits under it (NIGHT-SET-Declutterse-4). */}
-      {declutterColumnsPresent(columns) && <DeclutterNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, declutterRows, shownOn)} />}
-      {/* The Shops group (shops audit 11-08 #6): once its columns are deployed, like Declutter's. */}
-      {shopsColumnsPresent(columns) && <ShopsNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, shopsRows, shownOn)} />}
-      {/* Admins only (owner 11-12): the bell's member-activity notices; push and email off by default. */}
-      {adminActivityColumnsPresent(columns) && <AdminActivityNotificationGroup renderRow={renderRow} />}
-
-      {/* Send a test (notificationPreferences/TestSendCard.tsx + useSendTestPush.ts): push, email and the in-app bell. */}
-      <TestSendCard loaded={loaded} sendingTest={sendingTest} sendTestPush={sendTestPush} pushTokenCount={pushTokenCount} />
-
+      {/* V-368: the safety note sits right under "All notifications", in normal-size text, not in the last line of the list. */}
       <div
         className="flex items-start gap-1.5 px-4 py-2 shrink-0"
         style={{
           background: "hsl(var(--ivory-sand) / 0.4)",
-          borderTop: "0.5px solid hsl(var(--olivewood) / 0.10)",
+          borderBottom: "0.5px solid hsl(var(--olivewood) / 0.10)",
         }}
       >
         {/* ── This used to read "Critical security alerts — logins, disputes —
@@ -534,14 +530,22 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
             them and no switch on this screen claims to. */}
         <Lock className="w-3 h-3 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} />
         <p
-          className="font-sans leading-snug text-ds-11"
+          className="font-sans leading-snug text-ds-12"
           style={{ color: "hsl(var(--olivewood) / 0.8)" }}
         >
           {/* Area 08 M17 (design audit 11-18): named a "System Alerts" row that does not exist, in system words. */}
           {t("np.footer.safety")}{" "}
-          {t("np.footer.auth")}
+          {t("np.footer.auth")}{" "}
+          {t("np.dashLegend")}
         </p>
       </div>
+
+      {declutterColumnsPresent(columns) && <DeclutterNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, declutterRows, shownOn)} />}
+      {/* The Shops group (shops audit 11-08 #6): once its columns are deployed, like Declutter's. */}
+      {shopsColumnsPresent(columns) && <ShopsNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, shopsRows, shownOn)} />}
+      {/* Admins only (owner 11-12): the bell's member-activity notices; push and email off by default. */}
+      {adminActivityColumnsPresent(columns) && <AdminActivityNotificationGroup renderRow={renderRow} />}
+
     </div>
     </>
   );

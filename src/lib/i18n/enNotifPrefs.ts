@@ -39,7 +39,7 @@ export const enNotifPrefs = {
   "np.l.shops_updates": "Shop updates",
   "np.l.shops_following": "Shops you follow",
   "np.l.giveaway_reminders": "Giveaway reminders",
-  "np.d.messages": "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts. A job chat is emailed with the first reminder.",
+  "np.d.messages": "Job messages, plus a reminder after 15 minutes and again after 2 hours if you haven't read one. Declutter order chats are under Buying & selling. Texts only come if Text alerts are on. A job chat is emailed with the first reminder.",
   "np.d.transit_updates": "As your Helpr heads your way. Email is off unless you turn it on.",
   "np.d.work_status": "When the work starts and when it's marked done.",
   "np.d.payments": "Job receipts and refunds.",
@@ -51,7 +51,7 @@ export const enNotifPrefs = {
   "np.d.declutter_pickups": "Pickup and delivery times, reminders and updates.",
   "np.d.declutter_refunds": "Refund requests, reported problems and strikes (warnings for breaking the rules). Refund receipts are always emailed.",
   "np.d.declutter_price_drops": "An item you watch got cheaper or free.",
-  "np.d.declutter_wanted": "Your Wanted posts and saved Declutter searches.",
+  "np.d.declutter_wanted": "Matches for your Wanted posts and saved searches, and when someone near you wants an item like one you're selling.",
   "np.d.admin_activity": "Listings, offers, sales, jobs and Shops orders by members. Always in your Inbox; push and email are off unless you turn them on.",
   "np.d.shops_orders": "New orders, accepted and ready orders, handovers, payments, refunds and custom orders. Emails: new orders, accepted, ready, refunds and payouts.",
   "np.d.shops_messages": "New messages in a shop chat.",
@@ -161,11 +161,11 @@ export const enNotifPrefs = {
   "np.jr.l.payout_followups": "Payout setup follow-ups",
   "np.jr.d.payout_followups": "A day, 3 days and a week after you're hired, until payouts are set up.",
   "np.jr.l.morning_of": "You have a job today",
-  "np.jr.d.morning_of": "8 AM on the day of a job that starts at 10 AM or later. Skipped when the 2-hour one comes then.",
+  "np.jr.d.morning_of": "At 8 AM on the day of a job that starts at 10 AM or later.",
   "np.jr.l.two_hours": "Your job starts in 2 hours",
   "np.jr.d.two_hours": "2 hours before, with the address and directions.",
   "np.jr.l.head_out": "Time to head out",
-  "np.jr.d.head_out": "When it's time to leave: your drive time before the start, or 30 minutes with no estimate, if you haven't tapped On my way. Comes as Starting soon when that is at the same time.",
+  "np.jr.d.head_out": "Tells you when to leave, based on your drive time (or 30 minutes before if we can't tell). Not sent once you tap On my way.",
   "np.jr.l.dayof_crew": "Your crew job is tomorrow",
   "np.jr.d.dayof_crew": "The day before a crew job you're on.",
   "np.jr.l.dayof_crew_poster": "Your crew comes tomorrow",
@@ -245,6 +245,9 @@ export const enNotifPrefs = {
   "np.jr.colHead": "App + email + text",
   "np.sms.phonePlaceholder": "Your mobile number",
   "np.sms.phoneExample": "Example: (225) 555-0123",
+  // V-365 / V-367 (fix queue Q5-37)
+  "np.dashLegend": "A dash (—) means that alert isn't sent that way.",
+  "np.quiet.offHint": "Turn it on to pick the hours. It starts at 10 PM to 7 AM.",
 } as const;
 
 addEnglish(enNotifPrefs);

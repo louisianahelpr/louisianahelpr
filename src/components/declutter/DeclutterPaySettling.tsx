@@ -16,13 +16,16 @@
  */
 import { useEffect, useState } from "react";
 import { trackStripeReturn } from "@/lib/declutter/stripeReturn";
-import { useLocation } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { t } from "@/lib/i18n/language";
+import { orderWhen } from "@/lib/declutter/timeLeft";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchMyCart, type CartLine } from "@/lib/declutter/api";
 import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 const KEY = "declutter:paying-seller";
+const PAY_TAP_EVENT = "declutter:pay-tap";
 /** How often the cart is read while the payment settles. */
 const SETTLE_POLL_MS = 2_000;
 /** After this, an unknown checkout stops holding every Pay, and the notice says it is slow. */
@@ -30,6 +33,8 @@ const SETTLE_SLOW_MS = 60_000;
 
 /** Called on the Pay tap, just before the payment page opens. */
 export function rememberPaying(sellerId: string) {
+  // DEC-153: the "Not paid" line from a Back is gone the moment Pay is tapped again.
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(PAY_TAP_EVENT));
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ sellerId, at: Date.now() }));
   } catch {
@@ -70,6 +75,8 @@ export type PaySettling = {
   sellerId: string | null;
   /** Past SETTLE_SLOW_MS without the cart catching up. */
   slow: boolean;
+  /** DEC-153: the buyer is back from Stripe's page without paying (?back=1); shown once, until Pay is tapped again. */
+  back: boolean;
   check: () => void;
 };
 
@@ -87,6 +94,20 @@ export function usePaySettling(): PaySettling {
       setSellerId(payingSeller());
     }
   }, [paid, returnedAt]);
+  // DEC-153 / FTU-0781 / FTU-1079: ?back=1 is latched into a notice and then dropped from the address.
+  const [, setParams] = useSearchParams();
+  const backParam = new URLSearchParams(location.search).get("back") === "1";
+  const [back, setBack] = useState(backParam);
+  useEffect(() => {
+    if (!backParam) return;
+    setBack(true);
+    setParams((p) => { const n = new URLSearchParams(p); n.delete("back"); return n; }, { replace: true });
+  }, [backParam, setParams]);
+  useEffect(() => {
+    const off = () => setBack(false);
+    window.addEventListener(PAY_TAP_EVENT, off);
+    return () => window.removeEventListener(PAY_TAP_EVENT, off);
+  }, []);
   const qc = useQueryClient();
   useEffect(() => {
     // Never the saved cache: the cart, the orders and their handovers are all read again.
@@ -114,12 +135,21 @@ export function usePaySettling(): PaySettling {
     settling: !settled && !(slow && sellerId === null),
     sellerId,
     slow,
+    back: back && returnedAt === null,
     check: () => void cart.refetch(),
   };
 }
 
 /** What the buyer sees on the return while the payment settles. */
-export function PaySettlingNotice({ s }: { s: PaySettling }) {
+export function PaySettlingNotice({ s, holdBy }: { s: PaySettling; /** The checkout's end (ISO), for the "still held until" half of the back notice. */ holdBy?: string }) {
+  if (!s.settling && s.back) {
+    // DEC-153: Back from Stripe's page without paying: say it plainly, and how long the hold lasts.
+    return (
+      <div role="status" data-pay-back="" className="rounded-2xl border border-border bg-card p-4 text-sm">
+        <p className="font-semibold">{holdBy ? t("dbuy.back.held", { by: orderWhen(holdBy) }) : t("dbuy.back.plain")}</p>
+      </div>
+    );
+  }
   if (!s.settling) return null;
   return (
     <div role="status" data-pay-settling={s.slow ? "slow" : ""} className="rounded-2xl border border-border bg-card p-4 text-sm">

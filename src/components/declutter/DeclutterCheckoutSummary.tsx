@@ -11,7 +11,6 @@
 import { forwardRef, lazy, Suspense, useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/declutter/distance";
 import type { Handover } from "@/lib/declutter/api";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
@@ -23,7 +22,7 @@ import { loadModule, untilReload } from "@/lib/loadModule";
 const tipWords = (k: keyof typeof SUMMARY_TIPS) => t(`dbuy.tip.${k}` as MsgKey);
 
 /** Exact cents with two decimals, as a receipt prints them ("$0.85", "$12.00"). */
-const exact = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+export const exact = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 /** The words each info tip holds, in the buyer's words. */
 export const SUMMARY_TIPS = {
@@ -119,7 +118,7 @@ export function CheckoutPriceSummary({
       <div className="flex items-baseline justify-between gap-3 border-t border-border pt-2.5" data-summary-line="total">
         <dt className="text-ds-16 font-bold text-foreground">{t("dbuy.sum.total")}</dt>
         <dd className="text-right text-ds-24 font-bold tabular-nums text-foreground">
-          {formatPrice(payCents)}
+          {exact(payCents)}
           {/* Delivery chosen but not priced yet: the total is not complete, so say so (money review #4). */}
           {unpriced && <span className="ml-1 text-ds-14 font-semibold text-muted-foreground">{way === "ship" ? t("dbuy.sum.plusShipping") : t("dbuy.sum.plusDelivery")}</span>}
         </dd>

@@ -1247,9 +1247,10 @@ describe("Declutter slice 3 screens", () => {
     expect(hold.textContent).toMatch(/Held for you until .+\. Not ready\? Remove it anytime, no strike\.$/);
     expect(hold.textContent).not.toMatch(/you get a strike|goes back up|Reserved for you, not paid yet/);
     first.unmount();
+    // DEC-142: the Buy now line has no strike at its own deadline; only the offer line does.
     state.cart = [line, { ...line, line_id: "l2", item_id: "i2", item_title: "Rug", source: "offer" }];
     show(<CartView />);
-    await waitFor(() => expect(document.querySelector("[data-cart-hold]")?.textContent).toMatch(/If you don't, you get a strike and the item goes back up for sale\. 3 strikes pause buying and selling until one goes away\.$/));
+    await waitFor(() => expect(document.querySelector("[data-cart-hold]")?.textContent).toMatch(/Lamp is held for you until .+\. Not ready\? Remove it anytime, no strike\. Check out Rug by .+\. If you don't, you get a strike and it goes back up for sale\. 3 strikes pause buying and selling until one goes away\.$/));
   });
 
   // DB-5: Buy now lands on /declutter?tab=buying&checkout=<seller>; that seller's checkout is scrolled into view.

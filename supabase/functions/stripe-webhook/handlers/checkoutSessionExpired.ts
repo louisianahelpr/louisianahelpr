@@ -78,7 +78,7 @@ export async function handleCheckoutSessionExpired(
         // and notificationDestination keeps "/post-job" (not an Activity path).
         job_id: released.id,
         title: "Payment failed",
-        message: `Your payment for "${released.title}" didn't go through, so the job isn't posted. Open Post a Job and load your draft to try again with another card.`,
+        message: `Your payment for "${released.title}" didn't go through, so the job isn't posted. Open Post a job and tap Pick up your draft to try again with another card.`,
         type: "warning",
         // Post a Job, never My Posts: a never-paid job does not exist in Posts
         // (owner, 2026-09-27), and the draft is kept through checkout.
@@ -168,6 +168,29 @@ export async function handleCheckoutSessionExpired(
         : "Expired checkout — gift purchase already paid or not pre-registered, left alone",
       { sessionId: session.id },
     );
+  }
+
+  // ── A Declutter order's page timed out unpaid (DEC-139) ──
+  // The order stays awaiting_payment and any gift card set aside for it stays 'reserved' until the buyer taps Pay again
+  // or the deadline sweep runs (about 23 hours on an accepted offer). declutter_retire_order only matches an awaiting
+  // order still holding THIS session, so a re-delivered event is a no-op. Only a page that timed out on its own is
+  // retired: declutter-checkout also expires pages itself (pay() then redeems the gift on the same order), and
+  // retiring under it would make that redeem refuse an order that was about to be paid.
+  if ((meta?.kind as string | undefined) === "declutter_order" && meta?.order_id && meta?.buyer_id) {
+    const timedOutOnItsOwn = typeof session.expires_at === "number" && session.expires_at * 1000 <= Date.now() + 5_000;
+    if (!timedOutOnItsOwn) {
+      logStep("Expired Declutter checkout was closed by the app, order left to it", { orderId: meta.order_id, sessionId: session.id });
+      return;
+    }
+    const { error: retireErr } = await supabase.rpc("declutter_retire_order", {
+      p_order_id: meta.order_id, p_buyer: meta.buyer_id, p_session_id: session.id,
+    });
+    if (retireErr) {
+      // Throw so Stripe retries: a plain return acks 200 and the gift stays set aside until the sweep.
+      throw new Error(`Failed to retire Declutter order ${meta.order_id} on expired checkout ${session.id}: ${retireErr.message}`);
+    }
+    logStep("Expired Declutter checkout — order retired, gift card returned", { orderId: meta.order_id, sessionId: session.id });
+    return;
   }
 
   const giftCardId = meta?.gift_card_id;

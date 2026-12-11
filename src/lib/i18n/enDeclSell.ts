@@ -97,7 +97,7 @@ export const enDeclSell = {
   "dsl.tr.offers": "Trade offers",
   "dsl.tr.yourOffers": "Your trade offers",
   "dsl.sw.paid.heading": "Waiting for the buyer to pay",
-  "dsl.sw.paid.line": "Waiting on the buyer to pay",
+  "dsl.sw.paid.line": "They have until {by} to pay. If they don't, it goes back up for sale.",
   "dsl.sw.paid.cancel": "Cancel sale",
   "dsl.sw.paid.sheetTitle": "Cancel this sale?",
   "dsl.sw.paid.keep": "Keep the sale",

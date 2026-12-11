@@ -735,4 +735,17 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
   "dpd.routeSkips": "Una recogida que el mapa no encuentra por su dirección no está en esta ruta. Aparece arriba.",
   "dpd.spotUnconfirmed": "El vendedor todavía tiene que confirmar el lugar exacto en el mapa. Las indicaciones aparecen aquí cuando lo haga.",
+  // Q5-13 (DEC-142, DEC-153 / FTU-0781 / FTU-1079, DEC-143)
+  "dbuy.back.held": "No se pagó. No se le cobró nada. Sigue apartado para usted hasta {by}.",
+  "dbuy.back.plain": "No se pagó. No se le cobró nada.",
+  "dbuy.mixBuyHeld": "{items} está apartado para usted hasta {by}. ¿No está listo? Quítelo cuando quiera, sin falta.",
+  "dbuy.mixOfferBy": "Pague {items} antes de {by}. Si no, recibe una falta y vuelve a la venta. 3 faltas pausan comprar y vender hasta que una se borre.",
+  "dbuy.gift.refuse.expired": "Esta tarjeta de regalo venció.",
+  "dbuy.gift.refuse.setAside": "Esta tarjeta de regalo está apartada para otra cosa.",
+  "dbuy.gift.refuse.notFunded": "Esta tarjeta de regalo todavía no tiene saldo.",
+  "dbuy.gift.refuse.unavailable": "Esta tarjeta de regalo ya no está disponible.",
+  "dbuy.gift.refuse.empty": "A esta tarjeta de regalo ya no le queda saldo.",
+  "dbuy.gift.refuse.cantUse": "Esta tarjeta de regalo no se puede usar aquí. Elija otra, o pague con tarjeta.",
+  "dbuy.gift.refuse.tooSmall": "Su tarjeta de regalo cubre todo menos {left} de este pedido, y un pago con tarjeta tiene que ser de al menos $0.50. Use otra tarjeta de regalo o pague con tarjeta.",
+  "dbuy.gift.refuse.cardOpen": "Ya hay un pago con tarjeta abierto para este pedido. Termínelo o espere un momento, y luego use la tarjeta de regalo.",
 };

@@ -581,6 +581,19 @@ export const enDeclBuy = {
   // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
   "dpd.routeSkips": "A pickup the map can't find by its address isn't in this route. It's listed above.",
   "dpd.spotUnconfirmed": "The seller still has to confirm the exact spot on the map. Directions show here once they do.",
+  // Q5-13 (DEC-142, DEC-153 / FTU-0781 / FTU-1079, DEC-143)
+  "dbuy.back.held": "Not paid. Nothing was charged. It's still held for you until {by}.",
+  "dbuy.back.plain": "Not paid. Nothing was charged.",
+  "dbuy.mixBuyHeld": "{items} is held for you until {by}. Not ready? Remove it anytime, no strike.",
+  "dbuy.mixOfferBy": "Check out {items} by {by}. If you don't, you get a strike and it goes back up for sale. 3 strikes pause buying and selling until one goes away.",
+  "dbuy.gift.refuse.expired": "This gift has expired.",
+  "dbuy.gift.refuse.setAside": "This gift is set aside for something else.",
+  "dbuy.gift.refuse.notFunded": "This gift has not been funded yet.",
+  "dbuy.gift.refuse.unavailable": "This gift is no longer available.",
+  "dbuy.gift.refuse.empty": "This gift has nothing left to spend.",
+  "dbuy.gift.refuse.cantUse": "This gift card can't be used here. Choose another, or pay by card.",
+  "dbuy.gift.refuse.tooSmall": "Your gift covers all but {left} of this order, and a card payment has to be at least $0.50. Use a different gift or pay by card.",
+  "dbuy.gift.refuse.cardOpen": "A card payment for this order is already open. Finish it or wait a moment, then use the gift.",
 } as const;
 
 addEnglish(enDeclBuy);

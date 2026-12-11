@@ -2,7 +2,7 @@
  * FTU-0850 (DEC-310, owner yes Fri Dec 11 2026): a seller whose house the map can't find posts from anywhere; they
  * confirm the spot from home before the first pickup. Until then the buyer gets no map point, Helpr delivery isn't
  * priced and the pickup can't be marked ready. The database side runs for real in
- * src/test/pglite/declutterRoughPickupSpot.pglite.mjs (3x; NEW_MIGRATION=skip and eight planted defects red).
+ * src/test/pglite/declutterRoughPickupSpot.pglite.mjs (3x; NEW_MIGRATION=skip and thirteen planted defects red).
  *
  * @mutate src/components/declutter/useExactAddressPoint.ts |         if (await markRoughPickupPoint(found.lat, found.lng)) { |         if (true) {
  * @mutate src/components/declutter/useExactAddressPoint.ts |     if (opts?.forPickup && rough.current?.address === address) return { ...rough.current, approximate: true }; |

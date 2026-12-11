@@ -63,14 +63,31 @@ import { settleJobForward } from "../scripts/e2e/settleForward.mjs";
 // BLAST RADIUS — every mitigation below is structural, not a convention, and
 // each was verified against the live database rather than assumed.
 //
-//  1. ZERO NOTIFICATION FAN-OUT — the job is posted with `parish = null`.
-//     `notify_helpers_on_job_post` opens with
-//         IF NEW.parish IS NULL OR NEW.status <> 'open' THEN RETURN NEW;
-//     so a parish-less job cannot reach the fan-out loop at all. This does not
-//     depend on who is signed up: it is the first statement in the trigger.
-//     (The demographic argument — 0 rows in `helper_preferred_parishes`, all 17
-//     real profiles with `parish = null` — happens to hold too, but it would
-//     stop holding the moment someone sets a ZIP, so it is not relied on.)
+//  1. ZERO NOTIFICATION FAN-OUT. Two layers, re-verified on prod 2026-12-10.
+//     (a) THE GATE: `notify_helpers_on_job_post` and
+//         `notify_saved_searches_on_new_job` both return before queueing anyone
+//         when `NEW.is_seed AND seed_jobs_hidden_publicly()`. This job's
+//         `is_seed` is derived from the @mailinator.com poster (control 3), and
+//         `seed_jobs_hidden_publicly()` read TRUE on prod on 2026-12-10. The
+//         helper fan-out has had NO parish filter since 2026-10-09 ("every
+//         member, any parish"), so the null parish below is NOT the gate; it
+//         was described as one here until 2026-12-10, when that text was stale.
+//     (b) A NULL PARISH, kept as defence in depth: `notify_saved_searches_on_new_job`
+//         matches on `parish` (a search's parish, its query text, and the
+//         radius fallback), so a parish-less job matches none of those even if
+//         (a) were ever switched off.
+//         20261209233500 (JOB-050) made `jobs_location_rederives_place` fill a
+//         parish the client did not send from the ZIP (the `zip_code` column,
+//         else the trailing five digits of `location`). Sending `parish: null`
+//         with "..., LA 70808" therefore came back "East Baton Rouge" and this
+//         run went red at the parish assertion (first seen: e2e-real-backend
+//         run 48527046991, 2026-12-10; BEFORE
+//         funding, so nothing was queued; checked on prod 2026-12-10: zero
+//         parish_match_alert_queue, saved_search_alert_queue, job_match_queue,
+//         notification_logs or sms rows for any non-seed recipient). The
+//         insert below now sends a ZIP-less Louisiana address and no
+//         `zip_code`, so the trigger has nothing to derive from.
+//         src/test/moneyLoopJobNeverFansOut.test.ts holds both layers.
 //
 //  2. EFFECTIVELY ZERO BROWSE EXPOSURE — all four guest surfaces
 //     (`open_jobs_browse`, `get_ranked_open_jobs`, `get_open_jobs_for_map`,
@@ -79,9 +96,9 @@ import { settleJobForward } from "../scripts/e2e/settleForward.mjs";
 //     caller. All 17 real profiles are free tier. So a job younger than 20
 //     minutes is invisible to every real account, and this suite moves the job
 //     off `status = 'open'` within seconds of funding it. The `is_seed` flag is
-//     deliberately NOT what is relied on here: `seed_jobs_hidden_publicly()`
-//     returns false in prod (the owner is keeping fixtures visible), which
-//     makes `is_seed` a launch switch rather than an isolation mechanism.
+//     deliberately NOT what is relied on here: `seed_jobs_hidden_publicly()` is
+//     a launch switch in platform_settings, not an isolation mechanism. (It
+//     read false when this was written and TRUE on prod on 2026-12-10.)
 //
 //  3. THE MONEY SWEEPS DO SKIP IT — as of `is_seed_derived_from_the_account`
 //     (20260908015405). This control used NOT to exist, and the note here used
@@ -630,9 +647,9 @@ test.describe("full money loop against production", () => {
 
     // --- 1. POST ------------------------------------------------------------
     // Created over REST rather than through the post-job form, deliberately.
-    // The form derives `parish` from the ZIP, and a null parish IS the
-    // blast-radius control that works — a UI-posted job would notify real
-    // helpers. `is_seed` is sent for intent only; the column lock will force
+    // The form derives `parish` from the ZIP, and so does the database since
+    // 20261209233500 when the client sends none — hence the ZIP-less address
+    // below (header control 1b). `is_seed` is sent for intent only; the column lock will force
     // it false and control 3 above explains why that is correct. The form's
     // own coverage lives in the mocked happy-path suite
     // (customer-post-job.spec.ts, retired into the prod journeys 2026-11-04, Q1035); what is unmocked here is everything
@@ -658,7 +675,10 @@ test.describe("full money loop against production", () => {
           "if you are reading this in the app, something has gone wrong with the test harness.",
         category: "cleaning",
         budget: 25,
-        location: "4412 Highland Rd, Baton Rouge, LA 70808",
+        // NO ZIP, and no `zip_code` key: jobs_location_rederives_place fills a
+        // null parish from either one (header control 1b). "LA" keeps
+        // jobs_address_in_louisiana satisfied without a ZIP.
+        location: "4412 Highland Rd, Baton Rouge, LA",
         /* TODAY, because the helper's ladder is LOCKED until the job's day
            arrives and this journey's whole subject is walking that ladder.
 
@@ -694,10 +714,10 @@ test.describe("full money loop against production", () => {
     if (job?.id) attemptJob = { id: job.id, poster, helper };
     expect(job.id, "insert returned no row").toBeTruthy();
 
-    // These are not decoration. If `parish` came back non-null the fan-out
-    // trigger is live for this row, and the run must stop before funding it —
-    // funding is what arms the notification.
-    expect(job.parish, "parish must be null or the helper fan-out fires").toBeNull();
+    // These are not decoration. If `parish` came back non-null this row matches
+    // parish-scoped alerts (header control 1b), and the run must stop before
+    // funding it: funding is what arms every notification.
+    expect(job.parish, "parish must be null or parish-scoped alerts can match this job (did the insert regain a ZIP?)").toBeNull();
     // NOT a hardcoded literal, in either direction. `is_seed` was sent above
     // "for intent" and the column lock discards it — that has never changed and
     // is the control being asserted. What changed (20260908015405) is the

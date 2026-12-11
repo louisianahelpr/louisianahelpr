@@ -216,6 +216,12 @@ export function FreshDeclutterSection({ shell = DECLUTTER_SHELL }: { shell?: Bro
         setState({ kind: "failed" });
       }
     };
+    // PD-009 (12-10): an entry that only TOUCHES the edge is not on screen. The phone hero is one screen tall, so with
+    // no open job (LiveJobsSection draws nothing) this spot's top sits exactly on the fold, and IntersectionObserver
+    // calls an edge-adjacent target intersecting with a ratio of 0. The grid then read 3 tables and 6 photos at every
+    // landing visit with no scroll at all, and a route change with those photos still loading kept the whole old
+    // landing in memory. A test's stub that gives no ratio still counts as on screen.
+    const onScreen = (e: IntersectionObserverEntry) => e.isIntersecting && e.intersectionRatio !== 0;
     const watchers: IntersectionObserver[] = [];
     let started = false;
     const stopWatching = () => {
@@ -225,7 +231,7 @@ export function FreshDeclutterSection({ shell = DECLUTTER_SHELL }: { shell?: Bro
     const watchWithin = (rootMargin: string) => {
       const io = new IntersectionObserver(
         (entries) => {
-          if (started || !entries.some((e) => e.isIntersecting)) return;
+          if (started || !entries.some(onScreen)) return;
           started = true;
           stopWatching();
           void load();

@@ -20,7 +20,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { readFileSync } from "node:fs";
-import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { effectiveDefs, migrationFiles } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
@@ -133,7 +133,9 @@ describe("Q4-34 SQL (newest definitions)", () => {
     expect(b).toContain("It shows once you review them too, or 14 days after the handover.");
     expect(b).toContain("format('/declutter?tab=%s&order=%s&review=1'");
     expect(b).toContain("public.declutter_names_hidden(NEW.reviewer_id, NEW.reviewee_id)");
-    const trig = blankSqlComments(readFileSync("supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql", "utf8")).replace(/\s+/g, " ");
+    const trigs = migrationFiles("supabase/migrations").map((f) => blankSqlComments(readFileSync(`supabase/migrations/${f}`, "utf8")).replace(/\s+/g, " "))
+      .filter((s) => s.includes("CREATE TRIGGER trg_declutter_reviews_notify_reviewee"));
+    const trig = trigs[trigs.length - 1] ?? "";
     expect(trig).toContain("CREATE TRIGGER trg_declutter_reviews_notify_reviewee AFTER INSERT ON public.declutter_reviews FOR EACH ROW EXECUTE FUNCTION public.declutter_review_notify_reviewee();");
   });
 

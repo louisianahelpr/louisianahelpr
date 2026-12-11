@@ -52,4 +52,8 @@ export const esDeclReview: Record<keyof typeof enDeclReview, string> = {
   "dcr.profile.reviews": "{n} reseñas",
   "dcr.profile.starsFrom": "estrellas de",
   "dcr.profile.noneYet": "Todavía no tiene reseñas de Declutter",
+  "dcr.profile.soldTitle": "Vendidos",
+  "dcr.profile.soldOn": "Vendido {date}",
+  "dcr.profile.soldAll": "Ver todos",
+  "dcr.profile.soldFewer": "Ver menos",
 };

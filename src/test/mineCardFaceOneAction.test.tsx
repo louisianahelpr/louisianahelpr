@@ -153,6 +153,12 @@ describe("the Posted card face (board 14)", () => {
     const name = words(link.getAttribute("aria-label") ?? "");
     expect(seen.length).toBeGreaterThan(2);
     expect(name.join(" ")).toContain(seen.join(" "));
+    // On a narrow phone the category wraps out of sight (V-123): the words left must still sit together in the name.
+    const narrow = link.cloneNode(true) as HTMLElement;
+    const cat = narrow.querySelector("[data-meta-cat]");
+    expect(cat, "the face drew no category").not.toBeNull();
+    cat!.remove();
+    expect(name.join(" ")).toContain(words(narrow.textContent ?? "").join(" "));
     // The Home tile and the rail's closed section keep their two labels apart the same way (a space text node).
     // Home's section chip (design audit A D4, 11-08): the count line starts with its own " · ", so the name and the line
     // never run together.

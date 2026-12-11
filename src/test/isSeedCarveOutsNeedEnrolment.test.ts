@@ -142,6 +142,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_item_save_counts: "hides", // Vinted browse (20261107232700): a seed item counts no saves for a member while test data is hidden (NOT is_seed / seed_hidden_in_discovery); display only
   declutter_seller_on_time_handovers: "hides", // Vinted item (20261107235110): a seed seller gets no badge while test data is hidden from the caller (seed_hidden_for); display only
   declutter_seller_sold_count: "hides",
+  declutter_seller_sold_items: "hides", // owner 12-10 (20261210211744): the profile's Sold grid lists the count's rows; test orders, test buyers, test items and a test seller (seed_hidden_for) never show; display only
   declutter_free_requests_for_item: "hides", // F359d asker half (20261112053500): test orders, test sellers and test askers never count toward pickup_count; display only
   declutter_seller_pickup_count: "hides", // F359d (20261112002528): test orders, test buyers and test sellers never count (is_seed / is_test_member); display only
   declutter_guest_seller_first_name: "hides", // BUY-16 (20261031062900): a seed listing or seed seller gives a guest no name

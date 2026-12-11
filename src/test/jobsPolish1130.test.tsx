@@ -56,9 +56,9 @@ describe("audit 11-30 Jobs polish", () => {
 
   it("#69: a finished card's face row is category and town, no second date", () => {
     const base = { category: "yard_work", date_needed: "2037-11-28", start_time: "13:00", is_flexible_schedule: false };
-    expect(jobFaceRow({ ...base, status: "completed" }, "Lafayette").words).toMatch(/^[A-Z][\w &]+, Lafayette$/);
+    expect(jobFaceRow({ ...base, status: "completed" }, "Lafayette").words).toMatch(/^Lafayette, [A-Z][\w &]+$/);
     expect(jobFaceRow({ ...base, status: "completed" }, "Lafayette").words).not.toMatch(/11\/28|1 PM/);
-    expect(jobFaceRow({ ...base, status: "in_progress" }, "Lafayette").words).toMatch(/Sat 11\/28, 1 PM$/);
+    expect(jobFaceRow({ ...base, status: "in_progress" }, "Lafayette").words).toMatch(/^Lafayette, Sat 11\/28, 1 PM, [A-Z][\w &]+$/);
   });
 
   it("#70: Tip is the outline face button, like Leave a review", () => {

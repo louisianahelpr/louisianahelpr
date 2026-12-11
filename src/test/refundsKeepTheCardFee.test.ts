@@ -892,10 +892,14 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // policy; the only write is leave_review's INSERT into declutter_reviews.
       declutter_leave_review: "20261208040000_declutter_reviews_badges_close_and_notify.sql bad4ae9ee471a74b",
       declutter_visible_reviews: "20261208040000_declutter_reviews_badges_close_and_notify.sql 623fadc6a3ff6000",
-      declutter_seller_sold_count: "20261208040000_declutter_reviews_badges_close_and_notify.sql 348238a6475985b3",
+      // Owner 12-10 (20261210211744): N sold adds the items marked sold elsewhere, and declutter_seller_sold_items lists
+      // the same rows on the profile. Both read refunds only as above (a sale refunded in full is left out); neither
+      // records a refund or reads or changes its amount, fee or policy; neither writes anything.
+      declutter_seller_sold_count: "20261210211744_declutter_sold_items_on_profile.sql f9a97c70a82ad4ec",
+      declutter_seller_sold_items: "20261210211744_declutter_sold_items_on_profile.sql bcfaea86e0a17743",
       declutter_seller_on_time_handovers: "20261208040000_declutter_reviews_badges_close_and_notify.sql f845c0ab236fd435",
       get_public_profile_stats: "20261208040000_declutter_reviews_badges_close_and_notify.sql e27789b6b12346f3",
-      public_profile_by_handle: "20261208040000_declutter_reviews_badges_close_and_notify.sql 8f7c6316dfb07cc0",
+      public_profile_by_handle: "20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql 5168e8fb0d9924ed",
       // B100 (20261030134109): take back a problem report. Records no refund: it only marks the problem and the buyer's own
       // to_admin refund request 'withdrawn'; no amount, fee or payout is read or written.
       // T9 (20261031004529): taking back the buyer's no-show report also clears it, so the sweep can't refund on it; verdict owed.

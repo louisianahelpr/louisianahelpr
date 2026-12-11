@@ -383,10 +383,15 @@ describe("Q1-03", () => {
     for (const [fn, old] of Object.entries(before)) {
       // Q4-49 (DEC-535) restated the refund trigger's function later; that newest body must keep the 1-12 rule too.
       const newestFile = newestFunction(fn).file;
-      if (fn === "declutter_haul_away_job_refunded" && newestFile.includes("20261209180500_declutter_addons_q4_49.sql")) {
-        const later = bodyIn("20261209180500_declutter_addons_q4_49.sql", fn);
+      if (fn === "declutter_haul_away_job_refunded" && /20261209180500_declutter_addons_q4_49|20261211230000_q5_31/.test(newestFile)) {
+        // Q5-31 (DEC-566) restated it again, only its notices' words changed (the Selling tab).
+        const later = bodyIn(newestFile, fn);
         expect(later, fn).not.toContain("BETWEEN 3 AND 12");
         expect(later.match(/BETWEEN 1 AND 12/g)?.length, fn).toBe(1);
+      } else if (fn === "declutter_haul_away_sweep" && newestFile.includes("20261211230000_q5_31")) {
+        // Q5-31 (DEC-566) restated the sweep with only its notices' words changed: the Selling tab, not My listings.
+        const later = bodyIn("20261211230000_q5_31_free_ask_times_and_haul_away_words.sql", fn);
+        expect(later, fn).toBe(bodyIn(NEW, fn).replaceAll("from My listings.", "from the Selling tab.").replaceAll("take it down in My listings.", "take it down in the Selling tab."));
       } else expect(newestFile, fn).toContain(NEW);
       const now = bodyIn(NEW, fn);
       expect(now, fn).not.toContain("BETWEEN 3 AND 12");

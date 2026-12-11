@@ -7,6 +7,7 @@ import { addEnglish } from "./enRegistry";
 
 export const enFreeAsk = {
   "fask.today": "Today",
+  "fask.tomorrow": "Tomorrow",
   "fask.todayAt": "Today {time}",
   "fask.tomorrowAt": "Tomorrow {time}",
   "fask.changed": "Time changed. The giver sees your new time.",
@@ -15,8 +16,8 @@ export const enFreeAsk = {
   "fask.title": "Ask for it",
   "fask.free": "Free",
   "fask.when": "When can you pick it up?",
-  "fask.fromGiver": "From the giver's pickup times · {where}",
-  "fask.fromName": "From {name}'s pickup times · {where}",
+  "fask.fromGiver": "From the giver's pickup times. Pickup is in {where}.",
+  "fask.fromName": "From {name}'s pickup times. Pickup is in {where}.",
   "fask.or": " or ",
   "fask.loadFailed": "We couldn't load the pickup times.",
   "fask.loading": "Loading the pickup times…",

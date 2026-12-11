@@ -112,7 +112,7 @@ for (const title of ["Your listing is waiting for a check", "Your listing needs 
     mail[0]?.body.type === "declutter_listings" && mail[0]?.body.title === title, JSON.stringify(mail[0]?.body ?? {}));
 }
 // Every other listing notice stays in the app.
-for (const title of ["Your listing is live", "Your listing goes back up soon", "Haul-away is open", "Back up for another 30 days", "Someone wants your free item"]) {
+for (const title of ["Your listing is live", "Your listing renews soon", "Haul-away is open", "Back up for another 30 days", "Someone wants your free item"]) {
   const n0 = await count();
   await notify(SELLER, "declutter_listings", title);
   check(`DEC-470: "${title}" is not emailed`, (await count()) - n0 === 0);

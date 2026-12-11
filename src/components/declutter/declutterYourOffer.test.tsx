@@ -56,6 +56,10 @@ const state = {
 // Q2471: the offer box asks declutter-ai-reply for a suggested amount; no suggestion here (the box works without it).
 vi.mock("@/lib/declutter/aiReply", async (orig) => ({ ...(await orig<object>()), requestSuggestedOffer: async () => null }));
 // The Ask sheet's read (owner 11-01, Mockup 3): one place, open 7 AM to 9 PM every day.
+// DEC-412: the sheet reads the usual times and weekdays together with the places, so a test that mocks the places mocks these too.
+vi.mock("@/lib/declutter/handover", async (orig) => ({
+  ...(await orig<object>()), fetchItemPickupWindows: async () => [], fetchFreeAskWeekdays: async () => null,
+}));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
   ...(await orig<object>()), fetchMyPorchPlaces: async () => [], fetchSellerPorchPlaces: async () => [], fetchOrderPorchPlace: async () => null,
   fetchItemPickupPlaces: async () => [{
@@ -343,7 +347,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     state.asks = [{ id: "r1", item_id: "i1", status: "open", created_at: "2026-10-30T00:00:00Z", pickup_at: "2027-11-13T16:00:00Z" }];
     show(<FreeClaimPanel item={{ ...ITEM, current_price_cents: 0, price_cents: 0 }} />);
     expect(await screen.findByText("You asked for this.")).toBeInTheDocument();
-    expect(document.querySelector("[data-my-ask-time]")?.textContent).toBe("Pickup Sat, 11/13, 10 AM");
+    expect(document.querySelector("[data-my-ask-time]")?.textContent).toBe("Pickup Sat, Nov 13, 10 AM");
   });
 
   // Audit 1110 F359c: Change time opens the same sheet; the new time goes to declutter_request_free_at, which moves the

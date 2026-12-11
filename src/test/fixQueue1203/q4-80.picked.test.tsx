@@ -6,7 +6,7 @@
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | if (waiting) return picked.data ? <FreeGiverWaiting | if (waiting) return false ? <FreeGiverWaiting
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | const orderId = sales.data?.get(itemId)?.orderId ?? null; | const orderId = null as string \| null;
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -46,19 +46,23 @@ const show = (waiting = false) =>
     </MemoryRouter>,
   );
 
+// The slot is Sat Dec 12: pin "today" so it never reads "Tomorrow" on Fri Dec 11 (the label says Today/Tomorrow, DEC-405).
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-08T18:00:00Z"));
   cleanup();
   st.order = "o1";
   st.first = "Eli";
   st.slot = "2026-12-12T16:00:00Z";
   st.picked = { first: "Eli", chooseBy: "2026-12-12T16:00:00Z" };
-});
+});afterEach(() => { vi.useRealTimers(); });
+
 
 describe("Q4-80 FTU-1763 the giver's page after the pick", () => {
   it("FTU-1763: names who was picked and the pickup time, and links to that pickup", async () => {
     show();
     expect(await screen.findByText("You picked Eli.")).toBeTruthy();
-    expect((await screen.findByText(/^Pickup Sat,? 12\/12, 10 AM\.$/)).getAttribute("data-free-picked-time")).toBe("");
+    expect((await screen.findByText(/^Pickup Sat,? Dec 12, 10 AM\.$/)).getAttribute("data-free-picked-time")).toBe("");
     expect(screen.getByText("Message them or cancel from the pickup.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open the pickup" }).getAttribute("href")).toBe("/declutter?tab=selling&order=o1");
   });
@@ -82,7 +86,7 @@ describe("Q4-80 FTU-1763 the giver's page after the pick", () => {
     st.order = null;
     show(true);
     expect(await screen.findByText("You picked Eli.")).toBeTruthy();
-    expect((await screen.findByText(/^Eli has until Sat,? 12\/12, 10 AM to choose a pickup time\.$/)).getAttribute("data-free-picked-choose-by")).toBe("");
+    expect((await screen.findByText(/^Eli has until Sat,? Dec 12, 10 AM to choose a pickup time\.$/)).getAttribute("data-free-picked-choose-by")).toBe("");
     expect(screen.getByText("If plans change, you can cancel it from Selling.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "See it in Selling" }).getAttribute("href")).toBe("/declutter?tab=selling&status=waiting");
   });
@@ -91,7 +95,7 @@ describe("Q4-80 FTU-1763 the giver's page after the pick", () => {
     st.picked = { first: null, chooseBy: "2026-12-12T16:00:00Z" };
     const first = show(true);
     expect(await screen.findByText("You picked someone for it.")).toBeTruthy();
-    expect(screen.getByText(/^They have until Sat,? 12\/12, 10 AM to choose a pickup time\.$/)).toBeTruthy();
+    expect(screen.getByText(/^They have until Sat,? Dec 12, 10 AM to choose a pickup time\.$/)).toBeTruthy();
     first.unmount();
     st.picked = null;
     const { container } = show(true);

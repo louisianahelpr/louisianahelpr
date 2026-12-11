@@ -39,6 +39,10 @@ vi.mock("@/lib/declutter/haulAwayLink", () => ({ haulAwayPostJobPath: () => "/po
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
 vi.mock("@/components/mobileNav/useDockYield", () => ({ useDockYield: () => undefined }));
+// DEC-412: the sheet reads the usual times and weekdays together with the places, so a test that mocks the places mocks these too.
+vi.mock("@/lib/declutter/handover", async (orig) => ({
+  ...(await orig<object>()), fetchItemPickupWindows: async () => [], fetchFreeAskWeekdays: async () => null,
+}));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
   ...(await orig<object>()), fetchMyPorchPlaces: async () => [], fetchSellerPorchPlaces: async () => [], fetchOrderPorchPlace: async () => null,
   fetchItemPickupPlaces: async () => {

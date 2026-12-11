@@ -35,6 +35,9 @@ export interface WantedPost {
   public?: boolean;
   /** 20261030064727: up to 3 photos of what the poster wants (job-photos paths). */
   photo_paths: string[];
+  /** DEC-423: which of photo_paths sellers cannot see (held for a look) and which they can (absent before 20261211200000). */
+  photos_held?: string[];
+  photos_cleared?: string[];
   /** 20261030064727: the sellers' replies to this post (each an offer to the poster), newest first. */
   replies: WantedReply[];
 }
@@ -58,6 +61,8 @@ export interface WantedReply {
   checkout_by?: string | null;
   /** A3-77: the accepted offer's order is paid (Close this post waits for it). */
   paid?: boolean;
+  /** DEC-416: the newest cart line's state for this offer and buyer; null with no line (absent before 20261211200000). */
+  deal?: "in_cart" | "paid" | "missed" | "cancelled_by_seller" | "removed" | null;
 }
 
 /** Q2267: a public Wanted post near the reader. Never a user id or coordinates (declutter_wanted_browse). */

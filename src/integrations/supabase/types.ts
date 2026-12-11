@@ -20205,6 +20205,8 @@ export type Database = {
           matches: Json
           max_price_cents: number
           photo_paths: string[]
+          photos_cleared: string[]
+          photos_held: string[]
           public: boolean
           radius_miles: number
           replies: Json

@@ -47,7 +47,7 @@
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const payBy = accepted.find((r) => r.checkout_by && !r.paid); |   const payBy = undefined as WantedReply \| undefined;
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | r.respond_by ? t("dsl.wv.answerBy", { time: byWords(r.respond_by) }) : t("dsl.wv.waitingYou") | t("dsl.wv.waitingYou")
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | {post.status === "open" && post.expires_at && postTimeLeft(post.expires_at) && | {false &&
- * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const matches = post.matches.filter((m) => !answered.has(m.id)); |   const matches = post.matches;
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const matches = unansweredMatches(post); // DEC-416: a deal that fell through is a match again |   const matches = post.matches;
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | onConfirm={() => remove.mutate()} | onConfirm={() => {}}
  * Audit 10-30 #13: the address drops post=1 once the form is open, and what was typed survives a reload.
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |     next.delete(WANTED_POST_PARAM);\n |
@@ -185,10 +185,10 @@ describe("the Wanted hub", () => {
     closed.length = 0;
     vi.mocked(toast).mockClear();
     open();
-    fireEvent.click(await screen.findByRole("button", { name: "Stop looking" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Close post" }));
     const sheet = await screen.findByRole("dialog");
     expect(sheet.getAttribute("data-confirm-sheet")).toBe("wanted-stop");
-    fireEvent.click(within(sheet).getByRole("button", { name: "Stop looking" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close post" }));
     await waitFor(() => expect(closed).toEqual(["w9"]));
     await waitFor(() => expect(vi.mocked(toast)).toHaveBeenCalledWith(
       "Closed. No more alerts or answers. The answer you already have stays in Buying until you accept or decline."));
@@ -287,7 +287,7 @@ describe("the Wanted hub", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Post again" }));
     await waitFor(() => expect(lifecycle).toEqual([["reopen", "w9"]]));
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Stop looking" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Close post" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     const confirm = await screen.findByRole("dialog");
     expect(lifecycle).toHaveLength(1);
@@ -417,7 +417,7 @@ describe("the Wanted hub", () => {
     expect(await screen.findByRole("button", { name: "Post what you're looking for" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Item"), "the form is not inline").toBeNull();
     expect(screen.getByRole("heading", { name: "Your Wanted posts" })).toBeInTheDocument();
-    expect(await screen.findByText("Post what you want and the most you'd pay. Sellers near you can answer for 30 days.")).toBeInTheDocument();
+    expect(await screen.findByText("Post what you want and the most you'd pay. Sellers near you can answer for 30 days. Like \"a kids' bike, under $40, Lafayette area\"")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Wanted near you" })).toBeInTheDocument();
     expect(await screen.findByText(/No Wanted posts near you yet/)).toBeInTheDocument();
     // Q2568: each empty is Selling's empty card (icon, title, what shows here).
@@ -499,7 +499,7 @@ describe("the Wanted hub", () => {
   // and "Stop looking" asks first.
   // @mutate src/components/declutter/DeclutterWantedViews.tsx |         {post.status !== "open" && ( |         {true && (
   // @mutate src/components/declutter/DeclutterWantedViews.tsx | onClick={() => setConfirmStop(true)}> | onClick={() => close.mutate()}>
-  it("F349: an open post says the days left once, with no Open chip; Stop looking asks before closing", async () => {
+  it("F349: an open post says the days left once, with no Open chip; Close post asks before closing", async () => {
     const in29 = new Date(Date.now() + 29.5 * 86_400_000).toISOString();
     mine.rows = [{ ...POST, expires_at: in29, replies: [] }];
     closed.length = 0;
@@ -509,12 +509,12 @@ describe("the Wanted hub", () => {
     expect(card.textContent).not.toMatch(/Open until/);
     expect(card.textContent?.match(/29 days left/g)).toHaveLength(1);
     expect(within(card).queryByRole("button", { name: "Close" })).toBeNull();
-    fireEvent.click(within(card).getByRole("button", { name: "Stop looking" }));
+    fireEvent.click(within(card).getByRole("button", { name: "Close post" }));
     const sheet = await screen.findByRole("dialog");
     expect(sheet.getAttribute("data-confirm-sheet")).toBe("wanted-stop");
-    expect(sheet.textContent).toContain("Stop looking?");
+    expect(sheet.textContent).toContain("Close this post?");
     expect(closed).toEqual([]);
-    fireEvent.click(within(sheet).getByRole("button", { name: "Stop looking" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close post" }));
     await waitFor(() => expect(closed).toEqual(["w9"]));
     cleanup();
     mine.rows = [{ ...POST, status: "closed", replies: [] }];

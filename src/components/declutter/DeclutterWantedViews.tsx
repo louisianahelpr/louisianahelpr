@@ -34,12 +34,12 @@ import { formatPrice } from "@/lib/declutter/distance";
 // DEC-415 (owner 11-27, "One price, fee included"): the poster's card shows a seller's reply and a match at the buyer's
 // one fee-included figure, the same number Buying and the item page show. The budget ("up to") stays what they typed.
 import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
-import { timeLeft } from "@/lib/declutter/timeLeft";
-import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
+import { NextStep } from "@/components/ui/NextStep";
 import { checkoutAmounts } from "@/lib/declutter/money";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { useWantedKeepUp } from "./useWantedKeepUp";
+import { byWords, dealWords, photoStateWords, postTimeLeft, unansweredMatches, wantedNextStep } from "./wantedCardWords";
 import "@/lib/i18n/enDeclSell";
 import { photoPublicUrl } from "@/lib/declutter/api";
 import { WANTED_CATEGORY_PARAM, WANTED_POST_PARAM, WANTED_WHAT_PARAM } from "@/lib/declutter/sellChooser";
@@ -186,7 +186,7 @@ function WantedFormFields({ form, setForm, problems, onSubmit, photos, where }: 
 }
 
 /** "Post what you're looking for": the form in the shared bottom sheet (a side panel on the desktop website). */
-function WantedFormSheet({ open, at, userId, onClose, where, editing = null, prefill = null }: { open: boolean; at: { lat: number; lng: number }; userId: string; onClose: () => void; where: string; editing?: WantedPost | null; prefill?: Partial<WantedForm> | null }) {
+function WantedFormSheet({ open, at, userId, onClose, where, editing = null, prefill = null }: { open: boolean; at: { lat: number; lng: number } | null; userId: string; onClose: () => void; where: string; editing?: WantedPost | null; prefill?: Partial<WantedForm> | null }) {
   const webDesktop = useIsWebDesktop();
   useLanguage();
   const qc = useQueryClient();
@@ -206,6 +206,7 @@ function WantedFormSheet({ open, at, userId, onClose, where, editing = null, pre
         await updateWanted(editing.id, form);
         return 0;
       }
+      if (!at) throw new Error("no_area"); // DEC-431: only a new post needs the area; an edit does not
       const id = await createWanted(form, at);
       let failed = 0;
       for (const f of files.slice(0, WANTED_PHOTO_MAX)) {
@@ -274,13 +275,11 @@ function WantedFormSheet({ open, at, userId, onClose, where, editing = null, pre
   );
 }
 
-/** "Mon 2:00 PM": a reply's answer-by and an accepted reply's pay-by (A3-77). */
-const byWords = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
-
 /** Where one reply stands, from the poster's side (the offer card in Buying is where it is answered). */
 function replyStatus(r: WantedReply): string {
   // A3-77: the seller's offer closes at respond_by; the poster's row says by when.
   if (r.status === "open") return r.awaiting === "buyer" ? (r.respond_by ? t("dsl.wv.answerBy", { time: byWords(r.respond_by) }) : t("dsl.wv.waitingYou")) : t("dsl.wv.waitingSeller");
+  if (r.status === "accepted" && dealWords(r)) return dealWords(r)!; // DEC-416
   return t({ accepted: "dsl.wv.accepted", declined: "dsl.wv.declined", expired: "dsl.wv.expired", withdrawn: "dsl.wv.withdrawn", voided: "dsl.wv.ended" }[r.status] as "dsl.wv.ended");
 }
 
@@ -317,30 +316,6 @@ function WantedReplies({ replies }: { replies: WantedReply[] }) {
   );
 }
 
-/** "28 days left" while more than two days remain; then the hours ("19 hours left"). A Wanted post lasts 30 days. */
-function postTimeLeft(expiresAt: string, now = Date.now()): string | null {
-  const ms = Date.parse(expiresAt) - now;
-  if (Number.isNaN(ms) || ms <= 0) return null;
-  return ms > 2 * 86_400_000 ? t("dp.daysLeft", { n: Math.floor(ms / 86_400_000) }) : timeLeft(expiresAt, now);
-}
-
-/**
- * The next-step line on your Wanted post (owner 2026-11-01: "people aren't told what to do next"): your move when a
- * seller's reply waits on you (answered in Buying), when you accepted one (close the post) or when it ran out (post it
- * again); otherwise who it waits on (sellers near you) and how long it stays up.
- */
-function wantedNextStep(post: WantedPost, gotIt: boolean, payBy: string | null = null): NextStepValue {
-  if (post.status === "closed") return { who: "info", text: t("dsl.wv.closed") };
-  if (post.status === "expired") return { who: "you", text: t("dsl.wv.postAgainStep") };
-  const yours = post.replies.filter((r) => r.status === "open" && r.awaiting === "buyer").length;
-  if (yours > 0) return { who: "you", text: yours === 1 ? t("dsl.wv.answerOne") : t("dsl.wv.answerMany", { n: yours }) };
-  // A3-77: an accepted answer still in the cart is "check out by <time>", never "close this post".
-  if (payBy) return { who: "you", text: t("dsl.wv.checkOutBy", { time: byWords(payBy) }) };
-  if (gotIt) return { who: "you", text: t("dsl.wv.closeIfGot") };
-  // F349 (audit 11-10): the days left sit on the card's own line, so this line says only who it waits on.
-  return { who: "them", text: t("dsl.wv.waitingSellers") };
-}
-
 /** Your post's photos: each with Remove, and Add a photo while it is open and has fewer than 3. */
 /** Audit 10-30 #8: runs behind the screen, because the post is already up. The poster hears only about a held photo. */
 function checkPhotosInBackground(wantedId: string) {
@@ -361,8 +336,9 @@ function WantedPostPhotos({ post, userId }: { post: WantedPost; userId: string }
   return (
     <ul className="flex flex-wrap gap-2" aria-label={t("dsl.wr.photos")} data-wanted-photos="">
       {post.photo_paths.map((p, i) => (
-        <li key={p} className="relative h-20 w-20">
-          <FallbackImg src={photoPublicUrl(p)} alt={t("dsl.wv.photoOf", { n: i + 1, what: post.what })} className="h-full w-full rounded-xl bg-photo-empty object-cover" />
+        <li key={p} className="relative w-20">
+          <FallbackImg src={photoPublicUrl(p)} alt={t("dsl.wv.photoOf", { n: i + 1, what: post.what })} className="h-20 w-full rounded-xl bg-photo-empty object-cover" />
+          {photoStateWords(post, p) && <p className="mt-1 text-ds-12 leading-tight text-muted-foreground" data-wanted-photo-state="">{photoStateWords(post, p)}</p>}
           {open && (
             <Button type="button" variant="ghost" size="iconCompact" aria-label={t("dsl.wv.removePhoto", { n: i + 1 })} disabled={busy}
               className="absolute -right-2 -top-2 [&_svg]:size-4" onClick={() => remove.mutate(p)}>
@@ -439,8 +415,7 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   // Audit 10-30 #19: a listing that already answered is shown as its answer, not a second time as a match.
-  const answered = new Set(post.replies.map((r) => r.item_id));
-  const matches = post.matches.filter((m) => !answered.has(m.id));
+  const matches = unansweredMatches(post); // DEC-416: a deal that fell through is a match again
   // wantedNextStep's "answer the reply" step (not closed or expired, a reply waits on you) that WantedReplies words exactly.
   const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies);
   return (
@@ -568,7 +543,8 @@ export function WantedView() {
         </div>
       ) : (
         <DeclutterNotice title={t("dsl.wh.needArea")}>
-          <p>{asked ? t("dsl.wh.zipThenBack") : t("dsl.wh.locOrZip")}</p>
+          {/* DEC-431: a ZIP on file that did not place is not "add your ZIP"; no ZIP gets a way to the profile. */}
+          <p>{origin.status === "none" && origin.zipOnFile ? t("dsl.wh.zipNotFound") : asked ? t("dsl.wh.zipThenBack") : t("dsl.wh.locOrZip")}</p>
           {deviceNote && <p className="mt-1" role="status">{deviceNote}</p>}
           {asking && <p className="mt-1" role="status">{t("dsl.wh.findingYou")}</p>}
           {!asked && (
@@ -576,6 +552,9 @@ export function WantedView() {
               {t("dsl.wh.useLoc")}
             </Button>
           )}
+          {origin.status === "none" && (origin.zipOnFile
+            ? <Button type="button" variant="outline" size="sm" className="mt-2 ml-2 rounded-full" onClick={() => window.location.reload()}>{t("dsl.wh.tryAgain")}</Button>
+            : <Button asChild variant="outline" size="sm" className="mt-2 ml-2 rounded-full"><Link to="/profile/edit">{t("dsl.wh.addZip")}</Link></Button>)}
         </DeclutterNotice>
       )}
       <section className="space-y-2" aria-labelledby="wanted-mine-title">
@@ -585,7 +564,9 @@ export function WantedView() {
         ) : mine.isLoading ? (
           <p className="text-sm text-muted-foreground" role="status">{t("dsl.wh.mineLoading")}</p>
         ) : (mine.data ?? []).length === 0 ? (
-          <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">{t("dsl.wh.mineNoneBody")}</DeclutterEmptyCard>
+          <DeclutterEmptyCard icon={Search} title={t("dsl.wh.mineNone")} data-wanted-mine-empty="">
+            {t("dsl.wh.mineNoneBody")} {t("dsl.wh.mineNoneExample")}
+          </DeclutterEmptyCard>
         ) : (
           <ul className="space-y-3">
             {(mine.data ?? []).map((w) => <WantedRow key={w.id} post={w} userId={user?.id ?? null} onEdit={setEditing} />)}
@@ -593,8 +574,8 @@ export function WantedView() {
         )}
       </section>
       {/* Q2267: other members' open posts near you that you can answer with one of your listings. */}
-      {!underAge && user && at && <WantedNearSection at={at} userId={user.id} />}
-      {at && user && <WantedFormSheet key={editing?.id ?? "new"} open={posting || !!editing} editing={editing} at={at} userId={user.id} prefill={editing ? null : prefill} onClose={() => { setPosting(false); setEditing(null); }} where={wantedWhereWords(origin.status === "ready" ? origin.source : null)} />}
+      {!underAge && user && <WantedNearSection at={at} userId={user.id} />}
+      {user && (at || editing) && <WantedFormSheet key={editing?.id ?? "new"} open={posting || !!editing} editing={editing} at={at} userId={user.id} prefill={editing ? null : prefill} onClose={() => { setPosting(false); setEditing(null); }} where={wantedWhereWords(origin.status === "ready" ? origin.source : null)} />}
     </div>
   );
 }

@@ -152,7 +152,7 @@ describe("JOB-541 / JOB-542 / JOB-606: message alerts follow the chat", () => {
 describe("JOB-609: texts follow the Job reminders switches", () => {
   it("JOB-609: sms_claim_due reads job_reminder_kind before the category, like the push", () => {
     const fn = newest("sms_claim_due");
-    expect(fn.file).toBe(migration("_q4_61_texts_follow_job_reminder_switches.sql"));
+    expect(fn.file).toBe(migration("_q4_98_declutter_checkout_texts_open_the_step.sql")); // Q4-98 restated it verbatim plus the link, over Q4-61's switches
     const reminder = fn.body.indexOf("FROM public.job_reminder_kind(n.type, n.title, n.message) k");
     const category = fn.body.indexOf("FROM public.notification_type_pref_map WHERE type = n.type");
     expect(reminder).toBeGreaterThan(0);

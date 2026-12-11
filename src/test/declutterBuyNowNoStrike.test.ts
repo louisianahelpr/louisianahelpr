@@ -75,7 +75,7 @@ describe("Buy now gives no strike for not paying (DB-5)", () => {
     const sql = blankSqlComments(readFileSync(`supabase/migrations/${cart.file}`, "utf8"));
     const heads = [...sql.matchAll(/FUNCTION public\.declutter_my_cart\(\)\s+RETURNS TABLE\s*\(([^)]*)\)/gi)];
     expect(heads.length).toBeGreaterThan(0);
-    expect(heads[heads.length - 1][1]).toMatch(/\bsource text, photo_path text, pay_until timestamp with time zone\s*$/); // + DEC-122's pay_until (20261203181503)
+    expect(heads[heads.length - 1][1]).toMatch(/\bsource text, photo_path text, pay_until timestamp with time zone, pickup_booked boolean, book_by timestamp with time zone, pickup_at timestamp with time zone\s*$/); // + DEC-122's pay_until (20261203181503), then Q4-98 DEC-475's booking state (20261211030100)
     // Audit 11-10 F351: the cart hold says it is held and that Remove costs nothing; the item page keeps its line.
     const files: [string, string][] = [
       // Area 05 #1 (11-18): the cart hold's words moved to the dictionary (dbuy.heldUntil) for Spanish.

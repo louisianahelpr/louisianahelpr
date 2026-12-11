@@ -9,7 +9,7 @@
  * The seller's Helpr-delivery links are src/test/declutterSellerNoticesOpenSelling.test.ts. Backend proof:
  * src/test/pglite/declutterAudit3Server.pglite.mjs (3x; 10 FAIL without the migration; 5 planted defects RED).
  */
-// @mutate supabase/migrations/20261103173728_q2390_haul_price_withdraw_guarantee_raise_refund_admin_delivery_cart_shops_rent_not_found_is_404.sql |     RETURN jsonb_build_object('available', false, 'reason', 'cart_empty', |     RAISE EXCEPTION 'cart_empty' USING ERRCODE = '55000'; RETURN jsonb_build_object('available', false, 'reason', 'cart_empty',
+// @mutate supabase/migrations/20261211060200_ftu1761_free_card_checkout_and_pricing.sql |     RETURN jsonb_build_object('available', false, 'reason', 'cart_empty', |     RAISE EXCEPTION 'cart_empty' USING ERRCODE = '55000'; RETURN jsonb_build_object('available', false, 'reason', 'cart_empty',
 // @mutate supabase/migrations/20261209083513_free_items_not_sales_ftu1782.sql |     IF v_prior IS NOT NULL THEN\n      -- A named notice |     IF v_prior IS NOT NULL THEN\n      RETURN NULL;\n      -- A named notice
 // @mutate supabase/migrations/20261103221614_q2390_review_refund_withdraw_no_show_cancel_book_not_found_is_404.sql | 'Your listing is live',\n      '"' \|\| COALESCE(v_title, 'Your item') \|\| '" is approved. Buyers can see it now.',\n      '/declutter?tab=selling' | 'Your listing is live',\n      '"' \|\| COALESCE(v_title, 'Your item') \|\| '" is approved. Buyers can see it now.',\n      '/declutter?view=selling'
 import { describe, it, expect } from "vitest";

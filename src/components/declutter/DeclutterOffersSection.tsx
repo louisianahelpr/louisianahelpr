@@ -12,6 +12,10 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { noDeliveryWay, totalPhrase } from "@/lib/declutter/pickupWords";
 import { cancelSaverOffer, fetchItemHandovers, fetchMyCart, fetchMyOffers, respondOffer, type CartLine, type MyOffer } from "@/lib/declutter/api";
 import { offerBucket, underChip } from "@/lib/declutter/buyingBucket";
+import { offerLive } from "@/lib/declutter/tabs";
+import { acceptedOutcome, offerPastDue } from "@/lib/declutter/offerAcceptedOutcome";
+import { fetchBundleRule } from "@/lib/declutter/bundle";
+import { useAuthReady } from "@/hooks/useAuthReady";
 import type { OrderBucket } from "./OrderSteps";
 import { closeWanted } from "@/lib/declutter/wanted";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -152,9 +156,15 @@ export function offerLapsed(o: Pick<MyOffer, "status" | "item_id" | "my_side">, 
 function OfferStatusChip({ o }: { o: MyOffer }) {
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: o.status === "accepted" });
   const lapsed = offerLapsed(o, cart.data);
+  const outcome = acceptedOutcome(o, cart.data);
+  const ended = outcome === "letGo" || outcome === "tookDown";
+  const words = ended ? tr(`dof.st.${outcome}.${o.my_side}` as MsgKey)
+    : lapsed ? tr("dof.st.lapsed")
+      : offerPastDue(o) ? tr("dof.st.expired")
+        : offerChipWords(o);
   return (
-    <span className={`inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium${lapsed ? " text-muted-foreground" : ""}`} data-offer-lapsed={lapsed ? "" : undefined}>
-      {lapsed ? tr("dof.st.lapsed") : offerChipWords(o)}
+    <span className={`inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium${lapsed || ended || offerPastDue(o) ? " text-muted-foreground" : ""}`} data-offer-lapsed={lapsed ? "" : undefined} data-offer-ended-accept={ended ? outcome : undefined}>
+      {words}
     </span>
   );
 }
@@ -231,7 +241,8 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
       toast.error(declutterErrorMessage(err));
     },
   });
-  const myTurn = o.status === "open" && o.awaiting === o.my_side;
+  const myTurn = offerLive(o) && o.awaiting === o.my_side;
+  const pastDue = offerPastDue(o);
   const underFloor = o.my_side === "seller" && myTurn && o.floor_price_cents !== null && o.floor_price_cents < o.current_price_cents && o.amount_cents < o.floor_price_cents;
   // D4-3: a seller's answer to the buyer's Wanted post (stored as a seller counter) is a reply, never "their counter".
   const wantedReply = o.from_wanted === true && o.my_side === "buyer";
@@ -242,6 +253,10 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
   // What accepting really sells for: least(offer, price now) (live declutter_respond_offer -> declutter_take_item).
   const takeCents = Math.min(o.amount_cents, o.current_price_cents);
   // Audit 1030 DB-4: the counter's plain total is said for a way the seller offers (the item page's read and key).
+  // DEC-107: a bundle discount (the seller's own rule) can come off an accepted price when the buyer checks out a second item.
+  const { user: self } = useAuthReady();
+  const rule = useQuery({ queryKey: ["declutter", "bundle-rule", self?.id], queryFn: () => fetchBundleRule(self?.id as string), enabled: myTurn && o.my_side === "seller" && !!self?.id });
+  const bundlePct = typeof rule.data === "number" && rule.data > 0 ? rule.data : null;
   const ways = useQuery({ queryKey: ["declutter", "item-handovers", o.item_id], queryFn: () => fetchItemHandovers(o.item_id), enabled: myTurn && o.my_side === "buyer" });
   return (
     // Boards 68-70: the offer as a card (Declutter has no pre-purchase chat): the amount in money ink with who set it,
@@ -269,7 +284,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           </p>
         </div>
       </div>
-      {o.status !== "open" && (
+      {(o.status !== "open" || pastDue) && (
         <OfferStatusChip o={o} />
       )}
       {o.status === "accepted" && <AcceptedOfferNext o={o} />}
@@ -282,7 +297,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
         </p>
       )}
       {underFloor && <p className="text-xs text-amber-700 dark:text-amber-300">{t("dof.underFloor", { price: formatPrice(o.floor_price_cents as number) })}</p>}
-      {o.status === "open" && (
+      {o.status === "open" && !pastDue && (
         // The shared next-step line (owner 11-01 12:02 PM, "Next: <what> · <deadline>"; replaces lead 10-28's "Your turn to
         // answer. 3 hours left."): the viewer's move, or who it waits on, with the time left.
         <NextStep
@@ -296,7 +311,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
         // Sellers keep the whole price (spec v2 §9.11). Members never see a fee name or number (owner 2026-10-25).
         // Good news, so the sage tint, not the rust one problems use (audit 1030 DC-13).
         <p className={GOOD_NEWS_NOTE} data-offer-note="" data-tone="good">
-          {t("dof.keepA")}<strong className="tabular-nums">{formatPrice(takeCents)}</strong>{t("dof.keepB")}
+          {t("dof.keepA")}<strong className="tabular-nums">{formatPrice(takeCents)}</strong>{bundlePct ? t("dof.keepBundle", { n: bundlePct }) : t("dof.keepB")}
         </p>
       )}
       {myTurn && o.my_side === "buyer" && (
@@ -318,9 +333,12 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           <Button type="button" variant="link" size="sm" className="text-muted-foreground" disabled={act.isPending} onClick={() => setDeclining(true)} data-offer-say-no="">
             {t("dof.sayNo")}
           </Button>
-          <Button type="button" variant="outline" size="sm" disabled={act.isPending} onClick={openCounter} aria-expanded={countering} data-offer-counter="">
-            {t("dof.answerPrice")}
-          </Button>
+          {/* DEC-101: the seller turned offers off, so a buyer's price is refused; no button to type one for nothing. */}
+          {!(o.my_side === "buyer" && o.accepts_offers === false) && (
+            <Button type="button" variant="outline" size="sm" disabled={act.isPending} onClick={openCounter} aria-expanded={countering} data-offer-counter="">
+              {t("dof.answerPrice")}
+            </Button>
+          )}
           {/* Area 06 M8: while the seller is writing a counter, Accept steps aside: the whole row gives way to the price box. */}
           <Button
             type="button"
@@ -492,6 +510,8 @@ function SaverOfferGroup({ rows, saidNo }: { rows: MyOffer[]; saidNo: number }) 
 export function OffersSection({ side, onlyMyTurn = false, only = null, quietWhenEmpty = false }: { side: "buyer" | "seller"; onlyMyTurn?: boolean; only?: OrderBucket | null; quietWhenEmpty?: boolean }) {
   const { t } = useLanguage();
   const offers = useQuery({ queryKey: ["declutter", "my-offers"], queryFn: fetchMyOffers });
+  // DEC-113: Buying folds an accepted offer once it is paid or dead; the cart read the cards already share.
+  const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: side === "buyer" });
   const seller = side === "seller";
   const title = seller ? t("dof.onYourItems") : t("dof.yourOffers");
   const linkedOffer = useLinkedOffer();
@@ -503,10 +523,10 @@ export function OffersSection({ side, onlyMyTurn = false, only = null, quietWhen
   if (offers.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dof.loading")}</p>;
   const mine = underChip((offers.data ?? []).filter((o) => o.my_side === side), only, (o) => offerBucket(o, side));
   if ((only || quietWhenEmpty) && mine.length === 0) return null;
-  const myTurn = (o: MyOffer) => o.status === "open" && o.awaiting === side;
+  const myTurn = (o: MyOffer) => offerLive(o) && o.awaiting === side;
   const toAnswer = mine.filter(myTurn).length;
   if (onlyMyTurn) {
-    const waiting = mine.filter((o) => o.status === "open" && o.awaiting === side);
+    const waiting = mine.filter(myTurn);
     if (waiting.length === 0) return null;
     return (
       <section className="space-y-2" aria-label={title} data-offers-my-turn="">
@@ -520,7 +540,9 @@ export function OffersSection({ side, onlyMyTurn = false, only = null, quietWhen
   // Audit 11-10 F360d: Buying folds its finished offers the same way (said no, taken back, ran out, sold). An accepted
   // offer stays out: it is in the buyer's cart with a check-out-by time. A chosen chip already picked its rows, so
   // nothing folds under one, and an offer waiting on this member's answer comes first.
-  const folds = (o: MyOffer) => (seller ? o.status !== "open" : only === null && o.status !== "open" && o.status !== "accepted");
+  // DEC-113: a paid or let-go accepted offer folds too (a bare "Accepted" beside its order card read as a second thing). DEC-105: so does a late one.
+  const acceptedDone = (o: MyOffer) => { const r = acceptedOutcome(o, cart.data); return r === "paid" || r === "letGo" || r === "tookDown"; };
+  const folds = (o: MyOffer) => (seller ? o.status !== "open" || offerPastDue(o) : only === null && ((o.status !== "open" && o.status !== "accepted") || offerPastDue(o) || acceptedDone(o)));
   const shown = mine.filter((o) => !folds(o)).sort((a, b) => Number(myTurn(b)) - Number(myTurn(a)));
   const closed = mine.filter(folds);
   // Q2660: a notice's offer that has since closed opens the fold, so the card it names is on screen.

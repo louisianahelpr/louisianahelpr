@@ -91,9 +91,19 @@ export function openCheckouts(cart: readonly CartLine[], now = Date.now()): Map<
   return checkouts;
 }
 
+/**
+ * DEC-105: an offer is live only while it is open AND its answer-by time has not passed. The deadline sweep closes a
+ * late one within about 10 minutes; until then it must not keep Accept, "Answer with a price" or a to-answer count.
+ */
+export function offerLive(o: Pick<MyOffer, "status" | "respond_by">, now = Date.now()): boolean {
+  if (o.status !== "open") return false;
+  const by = Date.parse(o.respond_by);
+  return Number.isNaN(by) || by > now;
+}
+
 export function declutterTodo(cart: readonly CartLine[], offers: readonly MyOffer[], now = Date.now()): DeclutterTodo {
   const toPay = openCheckouts(cart, now).size;
-  const myTurn = (o: MyOffer) => o.status === "open" && o.awaiting === o.my_side;
+  const myTurn = (o: MyOffer) => offerLive(o, now) && o.awaiting === o.my_side;
   const buyerOffers = offers.filter((o) => o.my_side === "buyer" && myTurn(o)).length;
   const sellerOffers = offers.filter((o) => o.my_side === "seller" && myTurn(o)).length;
   const purchasesOpen = openPickupOrders(cart, "buyer");

@@ -20072,6 +20072,7 @@ export type Database = {
       declutter_my_offers: {
         Args: never
         Returns: {
+          accepts_offers: boolean
           amount_cents: number
           awaiting: string
           buyer_display: string

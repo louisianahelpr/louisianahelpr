@@ -29,7 +29,9 @@ import "@/lib/i18n/enDeclSell";
 
 /** Selling's "To answer" chip counts the open trade offers too (the same read and key the section uses). */
 export function useTradeOffersToAnswer(userId: string | null): number {
-  return (useMyTrades("seller", userId).data ?? []).filter((t) => t.status === "open").length;
+  // DEC-105: a trade past its answer-by time has no buttons (TradeCard), so it is not counted as waiting either.
+  const now = Date.now();
+  return (useMyTrades("seller", userId).data ?? []).filter((t) => t.status === "open" && new Date(t.respond_by).getTime() > now).length;
 }
 
 /** F360c: the cart checkout holding this trade's item, scrolled to and focused; false when it is not on this page. */

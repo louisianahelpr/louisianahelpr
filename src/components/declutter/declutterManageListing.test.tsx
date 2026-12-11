@@ -92,6 +92,7 @@ vi.mock("@/lib/declutter/aiReply", () => ({
   suggestedReplyErrorMessage: () => "unavailable",
 }));
 
+import { enListingParts } from "@/lib/i18n/enListingParts";
 import { ManageListingSheet, SellerListingPanel } from "./DeclutterManageListing";
 
 const item = (over: Record<string, unknown> = {}) => ({
@@ -301,7 +302,7 @@ describe("Manage a listing (board 158)", () => {
     keepUp = false;
     const a = sheetAll();
     const sw = await screen.findByRole("switch", { name: "Keep it up until it sells" });
-    expect(screen.getByText("It renews every 30 days until someone buys it. You can turn this off anytime.")).toBeInTheDocument();
+    expect(screen.getByText(enListingParts["lp.keepUpOff"])).toBeInTheDocument();
     await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     await waitFor(() => expect(calls).toContainEqual(["keep_up", "i1", true]));

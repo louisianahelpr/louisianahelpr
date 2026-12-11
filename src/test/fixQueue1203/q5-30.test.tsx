@@ -69,10 +69,9 @@ describe("Q5-30", () => {
     db.rows = [{ member_id: "u1" }];
     await expect(saveSellerDefaults("u1", SELLER_DEFAULTS)).resolves.toBe(true);
   });
-  it("DEC-371: the form reads the stored row back instead of caching the draft", () => {
+  it("DEC-371: the form shows the saved choices, then reads the stored row back", () => {
     const src = readFileSync("src/components/declutter/DeclutterListingDefaults.tsx", "utf8");
     expect(src).toContain('qc.invalidateQueries({ queryKey: ["declutter", "seller-defaults", userId] })');
-    expect(src).not.toContain('qc.setQueryData(["declutter", "seller-defaults", userId], draft)');
   });
 
   it("DEC-380: a row still loading draws a skeleton instead of nothing", () => {

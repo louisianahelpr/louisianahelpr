@@ -39,14 +39,14 @@ describe("the settings rows say it in full words", () => {
   it("Price drops and Make it free, with no sentence around them", () => {
     // FTU-0847: a price of $20 or more keeps the percent words (under $20 they are in dollars, q3-31.test.tsx).
     const f = { ...EMPTY, price: "40", floor: "8", drops: true, dropPct: 5 };
-    expect(dropsValue(f)).toBe("5% each evening, lowest $8");
+    expect(dropsValue(f)).toBe("Lowers 5% each evening until it sells, never below $8");
     expect(dropsValue({ ...f, drops: false })).toBe("Off");
     expect(dropsValue({ ...f, floor: "" })).toBe("5% each evening. Set the lowest you'll take.");
     expect(dropsValue({ ...f, free: true })).toBeNull();
     expect(dropsValue({ ...f, price: "" })).toBeNull();
     expect(bunchDropsValue({ drops: true, dropPct: 5, floorPct: 50 })).toBe("5% each evening, lowest 50% of each price");
     expect(bunchDropsValue({ drops: false, dropPct: 5, floorPct: 50 })).toBe("Off");
-    expect(makeFreeValue(null)).toBe("Off"); // design audit 11-17 #21
-    expect(makeFreeValue(14)).toBe("After 14 days");
+    expect(makeFreeValue(null)).toBe("Stays at its price"); // design audit 11-17 #21
+    expect(makeFreeValue(14)).toBe("Free after 14 days");
   });
 });

@@ -27,6 +27,8 @@ const { enListingParts } = await import("@/lib/i18n/enListingParts");
 const { esListingParts } = await import("@/lib/i18n/esListingParts");
 const { enDeclutter } = await import("@/lib/i18n/enDeclutter");
 const { enSellForm } = await import("@/lib/i18n/enSellForm");
+const { enDeclSell } = await import("@/lib/i18n/enDeclSell");
+const { esDeclSell } = await import("@/lib/i18n/esDeclSell");
 
 afterEach(cleanup);
 
@@ -43,9 +45,15 @@ describe("Q5-28 copy", () => {
   it("FTU-1244: one name for each way to sell", () => {
     expect(enListingParts["lp.bv.title"]).toBe("Several at once");
     expect(enListingParts["lp.bv.moveTitle"]).toBe("Moving sale");
-    expect(enDeclutter["decl.hv.ways"]).toBe("Several at once, free, or a Helpr lists it");
+    expect(enDeclutter["decl.hv.ways"]).toBe("Several at once, free, or get help selling");
     expect(enDeclutter["decl.hv.otherWays"]).toBe("Free, several at once, or moving?");
     expect(enSellForm["sf.continueBunch"]).toBe("Continue your items from last time");
+    expect(enDeclutter["decl.hv.waysMoving"]).toBe("Several at once, a moving sale, free, or get help selling");
+    expect(enDeclSell["dsc.kept.bunch"]).toBe("Several at once");
+    expect(enDeclSell["dsc.kept.move"]).toBe("Moving sale");
+    expect(enDeclSell["dsc.kept.bunchLine"]).toBe("Your items from last time.");
+    expect(enDeclSell["dsc.kept.moveLine"]).toBe("Your moving sale.");
+    expect(esDeclSell["dsc.kept.bunch"]).toBe("Varios a la vez");
   });
 });
 

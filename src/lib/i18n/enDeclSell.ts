@@ -693,10 +693,10 @@ export const enDeclSell = {
   "dsc.freeLine": "Neighbors ask, you pick who gets it.",
   "dsc.moreWays": "More ways",
   "dsc.kept.move": "Moving sale",
-  "dsc.kept.bunch": "Sell a bunch",
+  "dsc.kept.bunch": "Several at once",
   "dsc.kept.moveLine": "Your moving sale.",
-  "dsc.kept.bunchLine": "Your Sell a bunch items.",
-  "dsc.kept.oneLine": "The item you started.",
+  "dsc.kept.bunchLine": "Your items from last time.",
+  "dsc.kept.oneLine": "Your one item.",
   "dsc.notNow": "Not now",
   // Q4-23 (FTU-1242 review): the rest of the exact-spot note, so a Spanish reader sees it all in Spanish.
   "dsl.exactSpot.head": "We found your area, but not your house on the map.",

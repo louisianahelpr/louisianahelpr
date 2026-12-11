@@ -548,7 +548,7 @@ describe("the moving sale is this page with an optional date", () => {
   it("the plain page has no date; a seller with a sale adds to it on its date, and can end it", async () => {
     await open(false);
     expect(document.querySelector("[data-bunch-move]")).toBeNull();
-    expect(screen.getByRole("heading", { level: 1, name: "Sell a bunch" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Several at once" })).toBeTruthy();
     cleanup();
 
     state.moveOutOn = "2026-11-20";

@@ -82,13 +82,13 @@ describe("listing settings rows, Sell a bunch and Listing defaults follow the me
     expect(enListingParts["lp.ld.tradesOff"]).toBe("Let buyers offer one of their listings as a swap instead of cash.");
     expect(dayWords([6, 0])).toBe("Sundays and Saturdays");
     expect(dayWords([1, 3, 5])).toBe("Mondays, Wednesdays and Fridays");
-    expect(makeFreeValue(null)).toBe("Off"); // design audit 11-17 #21
+    expect(makeFreeValue(null)).toBe("Stays at its price"); // design audit 11-17 #21
     expect(pickupLines({ ways: ["porch", "meetup"], places: [], areaLabel: "Lafayette", windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }] }))
       .toEqual(["Porch, Safe meeting spot · Lafayette · Saturdays 9:00 AM–12:00 PM"]);
     show();
     expect(screen.getByText("From your settings")).toBeTruthy();
     expect(screen.getByText("10% each evening, lowest 50% of each price")).toBeTruthy();
-    expect(screen.getByText("After 14 days")).toBeTruthy();
+    expect(screen.getByText("Free after 14 days")).toBeTruthy();
     expect(screen.getAllByText("Each priced item stays at its price.").length).toBeGreaterThan(0);
     expect(screen.getByText("3. Post 2 items")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Post 2 items" })).toBeTruthy();
@@ -102,16 +102,16 @@ describe("listing settings rows, Sell a bunch and Listing defaults follow the me
     await ensureLangLoaded();
     expect(dayWords([6, 0])).toBe("domingos y sábados");
     expect(dayWords([0, 1, 2, 3, 4, 5, 6])).toBe("Todos los días");
-    expect(makeFreeValue(null)).toBe("Apagado");
+    expect(makeFreeValue(null)).toBe("Se queda en su precio");
     expect(pickupLines({ ways: ["porch", "meetup"], places: [], areaLabel: "Lafayette", windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }] }))
       .toEqual(["Porche, Lugar de encuentro seguro · Lafayette · sábados 9:00 AM–12:00 PM"]);
     show();
     expect(screen.getByText("De sus ajustes")).toBeTruthy();
     expect(screen.getByText("Bajadas de precio")).toBeTruthy();
-    expect(screen.getByText("Hacerlo gratis")).toBeTruthy();
+    expect(screen.getByText("Si no se vende")).toBeTruthy();
     expect(screen.getByText("Aún sin fijar")).toBeTruthy();
     expect(screen.getByText("10% cada tarde, mínimo 50% de cada precio")).toBeTruthy();
-    expect(screen.getByText("Después de 14 días")).toBeTruthy();
+    expect(screen.getByText("Gratis después de 14 días")).toBeTruthy();
     expect(screen.getAllByText(esListingParts["lp.b.dropsOff"]).length).toBeGreaterThan(0);
     expect(screen.getAllByText(esListingParts["lp.keepUpTitle"]).length).toBeGreaterThan(0);
     expect(screen.getByText("3. Publicar 2 artículos")).toBeTruthy();

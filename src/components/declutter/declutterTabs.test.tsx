@@ -893,7 +893,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     await screen.findByRole("heading", { name: /^Your listings/ });
     const row = document.querySelector("[data-selling-sell]")!;
     expect(within(row as HTMLElement).getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
-    expect(within(row as HTMLElement).getByRole("link", { name: "Sell a bunch, give away, or a moving sale?" })).toHaveAttribute("href", "/declutter/sell?mode=choose");
+    expect(within(row as HTMLElement).getByRole("link", { name: "Free, several at once, or moving?" })).toHaveAttribute("href", "/declutter/sell?mode=choose");
   });
 
   // LEAD-SELLING-NO-SELL-BTN-PHONE (owner 2026-10-31): on a phone the + covers it, so the row is off below sm (640px)

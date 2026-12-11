@@ -16,6 +16,7 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { FieldError } from "@/components/ui/FieldError";
 import { AddressAutocomplete } from "@/components/postjob/AddressAutocomplete";
 import { areaFromAddress } from "./sellForm";
+import { addressSaysOutsideLouisiana, inLouisiana } from "@/lib/declutter/louisiana";
 import type { useExactAddressPoint } from "./useExactAddressPoint";
 import "@/lib/i18n/enDeclSell";
 import { t } from "@/lib/i18n/language";
@@ -27,7 +28,7 @@ function wholeAddress(street: string, city: string, state: string, zip: string):
   return [sameAsCity ? "" : street, city, stateZip].map((s) => s.trim()).filter(Boolean).join(", ");
 }
 
-export function SellerAddressField({ id, ariaLabel, value, onChange, place, className, onBlurred }: {
+export function SellerAddressField({ id, ariaLabel, value, onChange, place, className, onBlurred, outsideOk = false }: {
   id: string;
   ariaLabel: string;
   value: string;
@@ -35,9 +36,16 @@ export function SellerAddressField({ id, ariaLabel, value, onChange, place, clas
   place: Pick<ReturnType<typeof useExactAddressPoint>, "locate" | "takePicked">;
   className?: string;
   onBlurred?: () => void;
+  /**
+   * The US ship-only switch (declutter_us_ship_only_sellers) is on and this is a listing's own address: a place outside
+   * Louisiana is kept and the note says it can only be shipped. Pickup places and setup never pass it.
+   */
+  outsideOk?: boolean;
 }) {
   // As Post a Job: Helpr works in Louisiana only, so a pick elsewhere is refused rather than kept.
   const [outOfState, setOutOfState] = useState(false);
+  // FTUD-12: a TYPED address was checked too (the server refuses one outside Louisiana: pickup_address_not_in_louisiana).
+  const [typedOutside, setTypedOutside] = useState(false);
   const desktop = useIsWebDesktop();
   const boxRef = useRef<HTMLDivElement>(null);
   // FTU-0850: a typed address is looked up when the box is left, so the note about the map shows before Post or Save.
@@ -51,9 +59,12 @@ export function SellerAddressField({ id, ariaLabel, value, onChange, place, clas
     const typed = value.trim();
     clearTimeout(wait.current);
     if (typed.length < 5 || typed === given.current.trim()) return;
+    if (addressSaysOutsideLouisiana(typed)) setTypedOutside(true);
     wait.current = setTimeout(() => {
       if (latest.current.trim() !== typed) return;
-      place.locate(typed).catch((e: unknown) => console.warn("[address] lookup of a typed address:", e instanceof Error ? e.message : "unknown"));
+      place.locate(typed).then((c) => {
+        if (latest.current.trim() === typed && !inLouisiana(c.lat, c.lng, typed)) setTypedOutside(true);
+      }).catch((e: unknown) => console.warn("[address] lookup of a typed address:", e instanceof Error ? e.message : "unknown"));
     }, 400);
   };
   const bringUp = () => {
@@ -81,15 +92,17 @@ export function SellerAddressField({ id, ariaLabel, value, onChange, place, clas
         plainWithoutMapKit
         keepListInView
         onBlurred={onBlurred ?? lookUpTyped}
-        onChange={(typed) => { setOutOfState(false); onChange(typed, areaFromAddress(typed)); }}
+        onChange={(typed) => { setOutOfState(false); setTypedOutside(false); onChange(typed, areaFromAddress(typed)); }}
         onPick={({ street, city, state, zipCode, point }) => {
           const st = state.trim();
-          if (st && !/^(la|louisiana)$/i.test(st)) {
+          const outside = !!st && !/^(la|louisiana)$/i.test(st);
+          if (outside && !outsideOk) {
             setOutOfState(true);
             onChange("", "");
             return;
           }
-          const address = wholeAddress(street, city, st && "LA", zipCode);
+          setTypedOutside(outside);
+          const address = wholeAddress(street, city, outside ? st.toUpperCase() : st && "LA", zipCode);
           onChange(address, city.trim() || areaFromAddress(address));
           if (point) {
             place.takePicked({ ...point, address });
@@ -100,6 +113,9 @@ export function SellerAddressField({ id, ariaLabel, value, onChange, place, clas
         }}
       />
       {outOfState && <FieldError>{t("dad.laOnly")}</FieldError>}
+      {typedOutside && (outsideOk
+        ? <p role="note" className="text-ds-13 font-semibold text-foreground" data-address-ship-only="">{t("dad.shipOnly")}</p>
+        : <FieldError>{t("dad.laOnly")}</FieldError>)}
     </div>
   );
 }

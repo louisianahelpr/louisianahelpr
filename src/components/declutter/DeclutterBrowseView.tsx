@@ -25,7 +25,7 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useFeature } from "@/hooks/useFeature";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { safeStorage } from "@/lib/safeStorage";
-import { fetchDropStates, fetchDroppedIntoBudget, fetchItemWays, fetchLiveItems, fetchMapPins, fetchPhotos, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchDropStates, fetchDroppedIntoBudget, fetchItemShips, fetchItemWays, fetchLiveItems, fetchMapPins, fetchPhotos, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
 import { useWatchToggle } from "./useWatchToggle";
 import { SectionNewcomerSubtitle } from "@/components/sections/sectionNewcomerLazy";
 import { fetchSaveCounts, shownSaves } from "@/lib/declutter/saveCounts";
@@ -268,6 +268,14 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     enabled: needWays && others.length > 0,
     placeholderData: keepPreviousData,
   });
+  // FTUD-3: which listings can be mailed ("Can ship" on the card, the Ships filter), only while shipping is on.
+  const shippingOn = useFeature("declutter_shipping");
+  const itemShips = useQuery({
+    queryKey: ["declutter", "item-ships", others.map((i) => i.id).join(",")],
+    queryFn: () => fetchItemShips(others.map((i) => i.id)),
+    enabled: shippingOn && others.length > 0,
+    placeholderData: keepPreviousData,
+  });
   // D-NEW12: the sellers on this page with a bundle discount on (one read; no chip until it is deployed).
   const sellerIds = useMemo(() => [...new Set(others.map((i) => i.seller_id))].sort(), [others]);
   const bundles = useQuery({ queryKey: ["declutter", "bundle-sellers", sellerIds.join(",")], queryFn: () => fetchBundleSellers(sellerIds), enabled: member && sellerIds.length > 0, placeholderData: keepPreviousData });
@@ -286,7 +294,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // F205: a tie (one spot, one live_at) keeps the first answer's order when the full list replaces it, so nothing moves.
   const firstOrder = useMemo(() => (capped ? new Map(capped.items.map((it, n) => [String(it.id), n])) : undefined), [capped]);
   const nearest = nearestFirst(others, from, from ? maxMiles : null, firstOrder);
-  const rows = applyBrowseFilters(nearest, filters, query, drops.data, now, itemWays.data);
+  const rows = applyBrowseFilters(nearest, filters, query, drops.data, now, itemWays.data, itemShips.data);
   const q = query.trim().toLowerCase();
   // Audit 1110 F311: a zip code in the search box finds no listing (location lives in Filters > Distance), and a search
   // with no words in it (an emoji alone) matches everything; each gets told so instead of a blank "Nothing matches".
@@ -320,7 +328,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const gridRows = rows.filter((r) => !freshIds.has(r.item.id));
   // F310: a one-letter typo ("lamb") that finds nothing is offered the search that would ("lamp"), within the filters.
   const nearSearch = rows.length === 0 && q !== "" && !zipSearch ? closeSearch(query, others) : null;
-  const nearFinds = nearSearch !== null && applyBrowseFilters(nearest, filters, nearSearch, drops.data, now, itemWays.data).length > 0;
+  const nearFinds = nearSearch !== null && applyBrowseFilters(nearest, filters, nearSearch, drops.data, now, itemWays.data, itemShips.data).length > 0;
   // ONE gate for the list and its cover photos, so the cards arrive in one paint instead of the list first and its
   // photos in a second wave (oneLoadingGatePerScreen.test.ts). The photos query is disabled (never loading) when
   // there is nothing to show.
@@ -363,7 +371,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     <ItemCard item={item} photoPath={cover.get(item.id)} miles={miles} approximate={origin.status === "ready" && origin.approximate}
       firstRow={slot < firstRowN} aboveFold={slot < (inRow ? firstRowN : declutterAboveFoldCount(fullGrid, window.innerWidth, window.innerHeight))}
       tag={isNewSince(item, newSince, droppedIn.data) ? "new" : outlook.get(item.id)?.tonight ? "drop" : saveCounts.data?.inDemand?.has(item.id) ? "demand" : item.delivery_size !== "small" && item.current_price_cents > 0 ? "delivery" : null /* DEC-015: free items are never delivered */}
-      bundle={item.seller_id !== userId && (bundles.data?.has(item.seller_id) ?? false)} mine={!!userId && item.seller_id === userId} saves={savesOf(item.id)}
+      bundle={item.seller_id !== userId && (bundles.data?.has(item.seller_id) ?? false)} mine={!!userId && item.seller_id === userId} saves={savesOf(item.id)} ships={itemShips.data?.has(item.id) ?? false}
       save={member ? { on: !!watching.data?.has(item.id), toggle: () => toggleWatch.mutate({ id: item.id, on: !watching.data?.has(item.id) }), pending: toggleWatch.isPending && toggleWatch.variables?.id === item.id } : undefined}
       guestSaveTo={guestSaveTo} />
   );
@@ -410,7 +418,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
       open={filtersOpen}
       onOpenChange={setFiltersOpen}
       anchorRef={filtersButtonRef}
-      sections={declutterFilterSections({ filters, onChange: setFilters, maxMiles, onMaxMiles: setMaxMiles, ask, showDrops, sellerDelivery: sellerDeliveryOn })}
+      sections={declutterFilterSections({ filters, onChange: setFilters, maxMiles, onMaxMiles: setMaxMiles, ask, showDrops, sellerDelivery: sellerDeliveryOn, shipping: shippingOn })}
       filterCount={filterCount}
       shown={listLoading || preview ? null : forSaleCount(rows)}
       onClearAll={clearAll}

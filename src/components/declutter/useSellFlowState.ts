@@ -51,7 +51,9 @@ import {
   updateDraft,
   type DraftFields,
   type PickupWindow,
+  setShipOptions,
 } from "@/lib/declutter/api";
+import { SHIP_PICKUP_ONLY_CATEGORIES, type ShipPreset } from "@/lib/declutter/shipOptions";
 import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
 import { cleanListingPhoto, keptCopyFresh, unusablePhotosNote } from "@/lib/declutter/photos";
@@ -323,6 +325,11 @@ export function useSellFlowState(urlItemId: string | null) {
   const [offersWanted, setOffersWanted] = useState(true);
   // Owner 11-08: a new priced listing's "Open to trades?", from the saved default (OFF unless turned on).
   const [tradesWanted, setTradesWanted] = useState(false);
+  // FTUD-3: "Can you mail it? Pick the box it fits in", asked once on a NEW small priced listing while declutter_shipping
+  // is on (SellShipAsk). Sent at Post with the seller's restricted-items tick (declutter_set_ship_options); never before.
+  const [shipBox, setShipBox] = useState<ShipPreset | null>(null);
+  const [shipTicked, setShipTicked] = useState(false);
+  const shipChosen = shipBox !== null && shipTicked && !form.free && form.deliverySize === "small" && !SHIP_PICKUP_ONLY_CATEGORIES.has(form.category);
   // The seller's remembered choices pre-fill a NEW listing and are saved again at Post (owner 2026-10-30).
   const prefs = useSellerDefaultsPrefill(prefillFor, { form, setForm, ways, setWays, setKeepUpWanted, setAutoFreeWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, keptFor: !urlItemId && broughtBack !== "no" ? user?.id : undefined });
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
@@ -633,14 +640,15 @@ export function useSellFlowState(urlItemId: string | null) {
 
   /** A setting that never blocks Post: if it fails it is said, with where to set it, and Post goes on. The words are
    *  written here (not passed in) so the toast check can read that the sentence ends. */
-  async function notBlocking(run: () => Promise<unknown>, setting: "keepUp" | "autoFree" | "offers" | "trades"): Promise<void> {
+  async function notBlocking(run: () => Promise<unknown>, setting: "keepUp" | "autoFree" | "offers" | "trades" | "ship"): Promise<void> {
     try {
       await run();
     } catch (err) {
       const where: MsgKey = setting === "keepUp"
         ? "sf.t.whereKeepUp"
         : setting === "offers" ? "sf.t.whereOffers"
-        : setting === "trades" ? "sf.t.whereTrades" : "sf.t.whereFree";
+        : setting === "trades" ? "sf.t.whereTrades"
+        : setting === "ship" ? "sf.t.whereShip" : "sf.t.whereFree";
       toast.error(tr(where, { why: declutterErrorMessage(err) }));
     }
   }
@@ -692,6 +700,9 @@ export function useSellFlowState(urlItemId: string | null) {
         // A new listing uses the times saved in setup and Settings; only a saved draft's step form edits them.
         urlItemId ? setPickupWindows(windows) : null,
         attestItem(id),
+        // FTUD-3: the box picked here. In Louisiana a failure is said and Post goes on (pickup still works); outside
+        // Louisiana (US ship only) Post needs it, and the server says so (ship_only_outside_louisiana).
+        !urlItemId && shipChosen && shipBox ? notBlocking(() => setShipOptions(id, shipBox, true), "ship") : null,
       ]);
       const status = await publishItem(id);
       // FTU-1232: the end of the sell funnel (no title, price or address).
@@ -778,6 +789,7 @@ export function useSellFlowState(urlItemId: string | null) {
   return {
     saved, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown, user, isGuest, finishAsGuest, underAge, itemId, item, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
     tax, attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
+    shipBox, setShipBox, shipTicked, setShipTicked, newListing: !urlItemId,
     aiAsk, ai, usedLastSetup, problem, keepUp, keepUpWanted, setKeepUpWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, autoFreeWanted, setAutoFreeWanted, photoCount, photoTotal, priceCents,
     floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, onFiles, onRemovePhoto, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,
   };

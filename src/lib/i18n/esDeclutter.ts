@@ -68,6 +68,8 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.within": "A menos de {miles} mi",
   "decl.filter.drops": "Bajadas de precio",
   "decl.filter.trades": "Acepta cambios",
+  "decl.filter.ships": "Se envía",
+  "decl.canShip": "Se puede enviar",
   "decl.filtersOn": "Filtros activos",
   "decl.removeFilter": "Quitar filtro: {label}",
   "decl.filters": "Filtros",

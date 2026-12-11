@@ -41,6 +41,11 @@ export interface DeclutterFilters {
   freeOnly: boolean;
   /** Trades audit 11-08 #3: only listings Open to trades (accepts_trades). */
   tradesOnly: boolean;
+  /**
+   * FTUD-3: "Ships", one of the "How you get it" ways (an item offering any picked way passes): the seller picked a box
+   * (declutter_items.ship_preset; Browse reads it while declutter_shipping is on). Optional: a saved search has none.
+   */
+  shipsOnly?: boolean;
 }
 
 export const NO_FILTERS: DeclutterFilters = {
@@ -54,6 +59,7 @@ export const NO_FILTERS: DeclutterFilters = {
   dropsOnly: false,
   freeOnly: false,
   tradesOnly: false,
+  shipsOnly: false,
 };
 
 export const SORT_LABEL: Record<DeclutterSort, string> = {
@@ -117,7 +123,7 @@ export function browseStateFromParams(p: URLSearchParams): BrowseState {
     query: p.get("q") ?? "",
     filters: { ...NO_FILTERS, category: p.get("cat") || null, minDollars: positive(p.get("min")), maxDollars: positive(p.get("max")),
       // FTU-1312 / FTU-0706: a shared /declutter?tab=free link (a member's Free tab address) opens Browse on free items.
-      freeOnly: p.get("free") === "1" || p.get("tab") === "free", tradesOnly: p.get("trades") === "1", porchOnly: p.get("porch") === "1", dropsOnly: p.get("drops") === "1",
+      freeOnly: p.get("free") === "1" || p.get("tab") === "free", tradesOnly: p.get("trades") === "1", shipsOnly: p.get("ships") === "1", porchOnly: p.get("porch") === "1", dropsOnly: p.get("drops") === "1",
       ways: OTHER_WAYS.filter((w) => (p.get("ways") ?? "").split(",").includes(w)),
       sort: sort && SORTS.includes(sort) ? sort : NO_FILTERS.sort,
       conditions: (p.get("cond") ?? "").split(",").map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 5) },
@@ -177,6 +183,7 @@ export function browseStateInParams(current: URLSearchParams, s: BrowseState): U
   put("mi", s.maxMiles);
   put("free", s.filters.freeOnly ? "1" : null);
   put("trades", s.filters.tradesOnly ? "1" : null);
+  put("ships", s.filters.shipsOnly ? "1" : null);
   put("porch", s.filters.porchOnly ? "1" : null);
   put("ways", s.filters.ways.length ? s.filters.ways.join(",") : null);
   put("drops", s.filters.dropsOnly ? "1" : null);
@@ -205,7 +212,7 @@ export function activeFilterCount(f: DeclutterFilters, maxMiles: number | null):
     + (f.minDollars !== null || f.maxDollars !== null ? 1 : 0)
     + (f.conditions.length > 0 ? 1 : 0)
     + (f.category ? 1 : 0)
-    + (f.porchOnly || f.ways.length > 0 ? 1 : 0)
+    + (f.porchOnly || f.ways.length > 0 || f.shipsOnly ? 1 : 0)
     + (f.dropsOnly ? 1 : 0)
     + (f.freeOnly ? 1 : 0)
     + (f.tradesOnly ? 1 : 0)
@@ -226,9 +233,11 @@ function offersWay(item: BrowseItem, way: "porch" | OtherWay, ticks: string[] | 
 }
 
 /** Whether the "How you get it" group is on and this item offers none of the ways picked. */
-function failsWays(item: BrowseItem & { id: string }, f: DeclutterFilters, ways: ItemWays | undefined): boolean {
+function failsWays(item: BrowseItem & { id: string }, f: DeclutterFilters, ways: ItemWays | undefined, ships: ReadonlySet<string> | undefined): boolean {
   const picked: ("porch" | OtherWay)[] = [...(f.porchOnly ? (["porch"] as const) : []), ...f.ways];
-  if (picked.length === 0) return false;
+  if (picked.length === 0 && !f.shipsOnly) return false;
+  // FTUD-3: Ships is one more way; a box not read yet (undefined) counts as not shipping, never a guess.
+  if (f.shipsOnly && item.current_price_cents > 0 && ships?.has(item.id) === true) return false;
   return !picked.some((w) => offersWay(item, w, ways?.get(item.id)));
 }
 
@@ -244,6 +253,7 @@ export function applyBrowseFilters<T extends BrowseItem & { id: string; title: s
   drops: Map<string, DropState> | undefined,
   now: Date = new Date(),
   ways?: ItemWays,
+  ships?: ReadonlySet<string>,
 ): { item: T; miles: number | null }[] {
   // A min above the max (audit 1110 F312) is read as the range the member meant: the lower bound is the min, the
   // higher the max, so the list keeps showing items in between while the sheet points out the mix-up.
@@ -259,7 +269,7 @@ export function applyBrowseFilters<T extends BrowseItem & { id: string; title: s
     if (minC !== null && shown < minC) return false;
     if (maxC !== null && shown > maxC) return false;
     if (f.conditions.length > 0 && !f.conditions.includes(item.condition_stars)) return false;
-    if (failsWays(item, f, ways)) return false;
+    if (failsWays(item, f, ways, ships)) return false;
     if (f.freeOnly && item.current_price_cents !== 0) return false;
     if (f.tradesOnly && item.accepts_trades !== true) return false;
     if (f.dropsOnly && !dropOutlook(item, drops?.get(item.id), now).planned) return false;

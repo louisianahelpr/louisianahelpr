@@ -100,6 +100,7 @@ export function declutterFilterSections({
   ask,
   showDrops,
   sellerDelivery = false,
+  shipping = false,
 }: {
   filters: DeclutterFilters;
   onChange: (f: DeclutterFilters) => void;
@@ -109,6 +110,8 @@ export function declutterFilterSections({
   showDrops: boolean;
   /** The declutter_seller_delivery switch: checkout offers "Seller delivers" only while it is on. */
   sellerDelivery?: boolean;
+  /** FTUD-3: the declutter_shipping switch: the Ships chip shows only while it is on. */
+  shipping?: boolean;
 }): FilterSheetSection[] {
   const otherWays = OTHER_WAYS.filter((w) => w !== "seller_delivery" || sellerDelivery);
   const toggleWay = (w: OtherWay) =>
@@ -159,7 +162,7 @@ export function declutterFilterSections({
       key: "handover",
       title: t("decl.sheet.howYouGetIt"),
       more: true,
-      active: filters.porchOnly || filters.ways.length > 0,
+      active: filters.porchOnly || filters.ways.length > 0 || !!filters.shipsOnly,
       content: (
         // DA-19 (audit 2026-10-30): the one square checkbox among the pills; now the same Chip as every filter.
         // A3-109: every way checkout offers, in its words; pick any and an item offering one of them shows.
@@ -168,6 +171,8 @@ export function declutterFilterSections({
           {otherWays.map((w) => (
             <Chip key={w} on={filters.ways.includes(w)} onClick={() => toggleWay(w)}>{HANDOVER_TITLE[w] ? t(`decl.way.${w}` as MsgKey) : w}</Chip>
           ))}
+          {/* FTUD-3: far-away buyers find what can be mailed to them. */}
+          {shipping && <Chip on={!!filters.shipsOnly} onClick={() => onChange({ ...filters, shipsOnly: !filters.shipsOnly })}>{t("decl.filter.ships")}</Chip>}
         </Row>
       ),
     },

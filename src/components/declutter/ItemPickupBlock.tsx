@@ -15,7 +15,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchGuestSellerFirstName, fetchItemHandovers, fetchSellerCard, type SellerHandover } from "@/lib/declutter/api";
+import { fetchGuestSellerFirstName, fetchItemHandovers, fetchItemShip, fetchSellerCard, type SellerHandover } from "@/lib/declutter/api";
+import { useFeature } from "@/hooks/useFeature";
 import { formatName } from "@/lib/utils";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchItemPickupWindows } from "@/lib/declutter/handover";
@@ -31,7 +32,7 @@ const ORDER: SellerHandover[] = ["porch", "meetup", "seller_delivery", "delivery
 
 /** What a way means for the buyer: the checkout's line, without "Address after you pay" where the note says it. */
 function wayWords(way: string): string {
-  if (way === "porch" || way === "pickup_home") return t(`pb.words.${way}`);
+  if (way === "porch" || way === "pickup_home" || way === "ship") return t(`pb.words.${way}`);
   return handoverWords(way as SellerHandover);
 }
 
@@ -93,6 +94,9 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   const places = useQuery({ queryKey: ["declutter", "item-pickup-places", itemId, ...who], queryFn: () => fetchItemPickupPlaces(itemId, guest), enabled: readTimes, retryOnMount: false });
   const hasPlaces = !readTimes ? false : places.isPending ? null : Array.isArray(places.data) && places.data.length > 0;
   const plan = itemTimesPlan(ways.data, hasPlaces);
+  // FTUD-3: "Can ship" when the seller picked a box, only while declutter_shipping is on (a free item never ships).
+  const shippingOn = useFeature("declutter_shipping");
+  const ship = useQuery({ queryKey: ["declutter", "item-ship", itemId, ...who], queryFn: () => fetchItemShip(itemId), enabled: shippingOn && !free });
   const usual = useQuery({
     queryKey: ["declutter", "item-pickup-windows", itemId, ...who],
     queryFn: () => fetchItemPickupWindows(itemId, guest),
@@ -128,6 +132,11 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   // FTU-1053 (fix queue 1203, Q4-44): checkout always offers Helpr delivery on a paid item, so the block says so too,
   // not only the ways the seller ticked (a porch-only listing read "no delivery" here and a delivery price table above).
   if (deliveryAlways && !free && !rows.some((r) => r.way === "delivery")) rows.push({ way: "delivery", title: handoverTitle("delivery"), hours: t("pb.deliveryPriced") });
+  // FTUD-3: shipping is one more way. A ship-only listing (posted from outside Louisiana, 20261211233944) has no other.
+  const ships = shippingOn && !free && !!ship.data?.box;
+  const shipOnly = ships && ship.data?.shipOnly === true;
+  if (shipOnly) rows.splice(0, rows.length);
+  if (ships) rows.push({ way: "ship", title: t("decl.canShip"), hours: shipOnly ? t("pb.shipOnly") : "" });
   // Said once, last, and only for a way that goes to the seller's place (never under delivery: A3-55).
   const note = showAddressNote && rows.some((r) => r.way === "porch" || r.way === "pickup_home") ? addressNote(free, isSeller, giver) : "";
   const cap = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
@@ -151,7 +160,7 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
 
   return (
     <section className="space-y-0.5" aria-labelledby="declutter-pickup" data-item-pickup-block="">
-      <h2 id="declutter-pickup" className="text-base font-semibold">{heading}</h2>
+      <h2 id="declutter-pickup" className="text-base font-semibold">{shipOnly ? t("decl.canShip") : heading}</h2>
       {noWays ? (
         <p className="text-sm" data-pickup-ways="">{t("pb.noWays")}</p>
       ) : (

@@ -49,6 +49,7 @@ export function activeFilterPills(f: DeclutterFilters, maxMiles: number | null):
   for (const w of f.ways) {
     out.push({ key: `way-${w}`, label: HANDOVER_TITLE[w] ? t(`decl.way.${w}` as MsgKey) : w, clear: (x, m) => ({ filters: { ...x, ways: x.ways.filter((y) => y !== w) }, maxMiles: m }) });
   }
+  if (f.shipsOnly) out.push({ key: "ships", label: t("decl.filter.ships"), clear: (x, m) => ({ filters: { ...x, shipsOnly: false }, maxMiles: m }) });
   if (f.dropsOnly) out.push({ key: "drops", label: t("decl.filter.drops"), clear: (x, m) => ({ filters: { ...x, dropsOnly: false }, maxMiles: m }) });
   if (f.tradesOnly) out.push({ key: "trades", label: t("decl.filter.trades"), clear: (x, m) => ({ filters: { ...x, tradesOnly: false }, maxMiles: m }) });
   return out;

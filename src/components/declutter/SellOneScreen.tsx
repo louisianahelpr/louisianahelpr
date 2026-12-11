@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
 import { StepHead } from "./DeclutterSellSteps";
+import { SellForLouisianaLine } from "./SellForLouisiana";
+import { SellShipAsk } from "./SellShipAsk";
 import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { SellItForMeEntry } from "./SellItForMe";
@@ -280,6 +282,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     // away ("<- Give it away"): the arrow beside the page's title at every width, the step head below it.
     <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow>
       <div className="space-y-6" data-sell-one-screen="">
+        {/* FTUD-12: who selling here is for, before any photo or sign-up. */}
+        <SellForLouisianaLine />
         {/* DEC-413: which Wanted post this listing answers; after Post the seller sees the offer and says Send. */}
         {s.answer && <WantedAnswerCard answer={s.answer} />}
         {s.answer && <WantedAnswerConfirm answer={s.answer} offer={s.answerOffer} sending={s.answerSending} onSend={(c) => void s.sendAnswer(c)} onSkip={s.skipAnswer} />}
@@ -384,6 +388,9 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           <FirstSalePickup s={s} needs={first.needs} saved={pickup}
             problem={<>{problemAt("pickup")}{setupNote && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-first-sale-problem="">{setupNote}</p>}</>} />
         )}
+
+        {/* FTUD-3: a small item's one-time "Can you mail it?" (hidden unless declutter_shipping is on). */}
+        {!folded && <SellShipAsk s={s} />}
 
         {!s.isGuest && !folded && s.tax.askBox && <div className="space-y-2" data-sell-row="tax"><SellTaxBox s={s} />{problemAt("tax")}</div>}
 

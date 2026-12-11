@@ -25,6 +25,9 @@ export const enDeclBrowse = {
   "decl.within": "Within {miles} mi",
   "decl.filter.drops": "Price drops",
   "decl.filter.trades": "Open to trades",
+  // FTUD-3: shipping on Browse and the item page.
+  "decl.filter.ships": "Ships",
+  "decl.canShip": "Can ship",
   "decl.filtersOn": "Filters on",
   "decl.removeFilter": "Remove filter: {label}",
 

@@ -95,7 +95,7 @@ function PhotoCorner({ children }: { children: ReactNode }) {
   return <span data-card-photo-corner="" className="pointer-events-none absolute inset-x-0 top-0 block aspect-[3/4] lg:aspect-[4/5]">{children}</span>;
 }
 
-export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, saves, tag, bundle, firstRow, aboveFold, guestSaveTo: guestSaveToProp, mine, noPhotoTags = false }: { item: DeclutterItem; photoPath?: string; miles: number | null; approximate: boolean; save?: CardSave; saves?: number | null; tag?: CardTag | null; bundle?: boolean; firstRow?: boolean; aboveFold?: boolean;
+export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, saves, tag, bundle, firstRow, aboveFold, guestSaveTo: guestSaveToProp, mine, noPhotoTags = false, ships = false }: { item: DeclutterItem; photoPath?: string; miles: number | null; approximate: boolean; save?: CardSave; saves?: number | null; tag?: CardTag | null; bundle?: boolean; firstRow?: boolean; aboveFold?: boolean;
   /** Design audit 11-17 #35: a carousel-size card (the item page's rows) wears no photo tags; they truncated to "Porch pick…". */
   noPhotoTags?: boolean;
   /** F052 (UI audit 11-09): a guest's heart, a link to sign-up ("Sign up and we'll save it for you.") that comes back here and saves the item (FTU-0160). */
@@ -105,7 +105,9 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
    * "Yours" tag tops the photo's tags and the card has no heart (you don't save your own item); the card still opens
    * the item page, which for its seller is the manage view (DeclutterItemView isSeller: no buy, offer or message).
    */
-  mine?: boolean }) {
+  mine?: boolean;
+  /** FTUD-3: the seller picked a box (declutter_items.ship_preset), read by Browse while declutter_shipping is on. */
+  ships?: boolean }) {
   const save = mine ? undefined : saveProp;
   const photoTag = photoTagOf(item, tag, mine);
   const guestSaveTo = mine ? undefined : guestSaveToProp;
@@ -233,6 +235,8 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
       </span>
       {/* D-NEW12 (lead 2026-10-30): the seller has a bundle discount on. Under the text, never a second photo tag.
           Trades audit 11-08 #3 ("Trades OK", guests too) is a PhotoTag on the photo since owner pick 4 (11-08). */}
+      {/* FTUD-3: a far-away buyer sees it can be mailed before opening it. */}
+      {ships && item.current_price_cents > 0 && <span data-card-ships="" className="ml-0.5 mt-0.5 text-ds-11 font-semibold text-foreground/80">{t("decl.canShip")}</span>}
       {bundle && <Badge variant="sienna" data-card-bundle="" className="ml-0.5 mt-1 w-fit text-ds-11 leading-none">{t("decl.card.bundle")}</Badge>}
     </Link>
   );

@@ -164,6 +164,11 @@ export const FEATURE_SWITCH_KEYS = [
   // calls requireFeature and the shipping_quotes trigger reads feature_enabled_for_user per buyer. Read by the
   // checkout's "Ship it to me" (DeclutterTradeViews, useFeature("declutter_shipping"); B131).
   "declutter_shipping",
+  // Declutter sellers outside Louisiana (owner 2026-12-11, FTUD lane): they may post items they SHIP ONLY; pickup and
+  // Helpr delivery stay Louisiana only. Created OFF by 20261211233944; the posting trigger reads
+  // feature_enabled_for_user for the seller. Read by the first Sell screen's "For sellers in Louisiana" line and the
+  // sell form's address box (SellForLouisiana.tsx).
+  "declutter_us_ship_only_sellers",
   // AI help on support requests (owner 2026-11-03 3:30 PM; B70). Created 'testers' by 20261103212413, on for
   // everyone by 20261103214000 (owner rule 2026-10-25 via the lead; the switch is the off button);
   // support-ai-answer calls requireFeature. Read by /support's suggested answer (Support.tsx) and Admin

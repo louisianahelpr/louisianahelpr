@@ -23,6 +23,8 @@ export const esQuestions: Record<keyof typeof enQuestions, string> = {
   "dq.postAnswer": "Publicar respuesta",
   "dq.questionPosted": "Pregunta publicada. La respuesta aparecerá aquí.",
   "dq.heading": "Preguntas ({n})",
+  "dq.headingPlain": "Preguntas",
+  "dq.notAnswered": "sin responder",
   "dq.loadFailed": "No pudimos cargar las preguntas.",
   "dq.none": "Todavía no hay preguntas.",
   "dq.askLabel": "Hacer una pregunta",

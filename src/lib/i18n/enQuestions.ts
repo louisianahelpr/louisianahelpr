@@ -26,6 +26,8 @@ export const enQuestions = {
   "dq.postAnswer": "Post answer",
   "dq.questionPosted": "Question posted. The answer will show here.",
   "dq.heading": "Questions ({n})",
+  "dq.headingPlain": "Questions",
+  "dq.notAnswered": "not answered",
   "dq.loadFailed": "We couldn't load the questions.",
   "dq.none": "No questions yet.",
   "dq.askLabel": "Ask a question",

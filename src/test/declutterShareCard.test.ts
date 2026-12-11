@@ -15,7 +15,8 @@
  * @mutate api/share.ts |     ogTitle: clean(`${title} · ${price}`, 100), |     ogTitle: title,
  *
  * The owner's UI audit 11-09, F076: its line said "pay in the app" on a website where a visitor can buy; it says "From
- * a neighbor in <town> on Louisiana Helpr. Pick it up nearby."
+ * a neighbor in <town> on Louisiana Helpr. Pick it up nearby." (Q5-05, DEC-070 / FTU-1081: now "Pay securely on
+ * Louisiana Helpr, then pick it up.", or "a local Helpr delivers it" on a delivery-only item; src/test/fixQueue1203/q5-05.test.ts)
  * Owner 11-20 (site polish E): product:price:amount / currency; the title in the item page's smart title case ("Vintage Duck Touch
  * Lamp", titleCase.mjs); and its ONE og:image is api/og-item.ts's safe-crop card (src/test/declutterOgItemCard.test.ts).
  * Owner 11-30 3:15 PM (audit 11-30 #42, supersedes 11-20's seller's price): the card's price is the buyer's ONE price,
@@ -54,7 +55,9 @@ describe("Q2426: the Declutter item link card (SQL)", () => {
   it("the three functions are defined in 20261027194426 and read one visibility rule", () => {
     const names = ["declutter_item_link_visible", "declutter_public_item_card", "declutter_public_photo_path"];
     // F061 (20261109194234) restates the photo path (+ a sold item's cover); the other two stay in 20261027194426.
-    for (const n of names.slice(0, 2)) expect(newestFunction(n).file, n).toContain("20261027194426");
+    expect(newestFunction("declutter_item_link_visible").file).toContain("20261027194426");
+    // Q5-05 (20261211190100) restates the card to add `pickup`.
+    expect(newestFunction("declutter_public_item_card").file).toContain("20261211190100");
     expect(newestFunction("declutter_public_photo_path").file).toContain("20261109194234");
     expect(names.length).toBeGreaterThan(2);
     const rule = code("declutter_item_link_visible");
@@ -67,20 +70,22 @@ describe("Q2426: the Declutter item link card (SQL)", () => {
   it("the card returns only title, price, town and the cover photo id: never the seller, description, floor or a path", () => {
     const card = code("declutter_public_item_card");
     const keys = [...card.matchAll(/'([a-z_]+)', /g)].map((m) => m[1]).sort();
-    expect(keys).toEqual(["area_label", "photo_id", "price_cents", "title"]);
-    expect(card).not.toMatch(/seller_id'|description|floor|pickup|storage_path/);
+    // Q5-05 (DEC-070): `pickup` is a yes/no for the preview's words, never the pickup address.
+    expect(keys).toEqual(["area_label", "photo_id", "pickup", "price_cents", "title"]);
+    expect(card).not.toMatch(/seller_id'|description|floor|pickup_|storage_path/);
   });
 
   it("anon may run the card; the photo path and the rule are service_role only", () => {
     // The card's and the rule's grants live where they are newest (20261027194426); the photo path's newest is below.
-    const cardFile = newestFunction("declutter_public_item_card").file;
-    const sql = blankSqlComments(read(cardFile.includes("/") ? cardFile : `supabase/migrations/${cardFile}`));
-    expect(sql).toContain("GRANT EXECUTE ON FUNCTION public.declutter_public_item_card(uuid) TO anon, authenticated, service_role;");
-    expect(sql).toContain("REVOKE ALL ON FUNCTION public.declutter_public_photo_path(uuid) FROM PUBLIC, anon, authenticated;");
+    const fileOf = (fn: string) => {
+      const f = newestFunction(fn).file;
+      return blankSqlComments(read(f.includes("/") ? f : `supabase/migrations/${f}`));
+    };
+    expect(fileOf("declutter_public_item_card")).toContain("GRANT EXECUTE ON FUNCTION public.declutter_public_item_card(uuid) TO anon, authenticated, service_role;");
+    const sql = fileOf("declutter_item_link_visible");
     expect(sql).toContain("REVOKE ALL ON FUNCTION public.declutter_item_link_visible(uuid) FROM PUBLIC, anon, authenticated;");
-    expect(sql).not.toMatch(/GRANT EXECUTE ON FUNCTION public\.declutter_public_photo_path\(uuid\) TO [^;]*\b(anon|authenticated)\b/);
-    // The newest restatement (F061) keeps the photo path service_role only.
-    const newest = blankSqlComments(read("supabase/migrations/20261109194234_declutter_sold_item_card.sql"));
+    // The newest restatement of the photo path (F061) keeps it service_role only.
+    const newest = fileOf("declutter_public_photo_path");
     expect(newest).toContain("REVOKE ALL ON FUNCTION public.declutter_public_photo_path(uuid) FROM PUBLIC, anon, authenticated;");
     expect(newest).not.toMatch(/GRANT EXECUTE ON FUNCTION public\.declutter_public_photo_path\(uuid\) TO [^;]*\b(anon|authenticated)\b/);
   });
@@ -127,7 +132,7 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
     expect(html).toContain('<meta property="og:title" content="Oak Rocking Chair · $26.95"');
     expect(html).toContain('<meta property="product:price:amount" content="26.95" />');
     expect(html).toContain('<meta property="product:price:currency" content="USD" />');
-    expect(html).toContain('<meta property="og:description" content="From a neighbor in Mid-City, Baton Rouge on Louisiana Helpr. Pick it up nearby."');
+    expect(html).toContain('<meta property="og:description" content="From a neighbor in Mid-City, Baton Rouge on Louisiana Helpr. Pay securely on Louisiana Helpr, then pick it up."');
     expect(html).not.toMatch(/pay in the app/i);
     expect(html).toContain('<meta name="robots" content="noindex, follow"');
     expect(html).toContain(`<meta property="og:url" content="https://www.louisianahelpr.com/declutter/item/${ITEM}"`);
@@ -151,12 +156,12 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
     let html = await (await page(ITEM)).text();
     expect(html).toContain('<meta property="og:title" content="Kids&#39; Bike · Free"');
     expect(html).not.toContain("product:price:amount");
-    expect(html).toContain('<meta property="og:description" content="From a neighbor in Lafayette on Louisiana Helpr. Pick it up nearby."');
+    expect(html).toContain('<meta property="og:description" content="Free from a neighbor in Lafayette on Louisiana Helpr. Ask for it, then pick it up."');
     answer = { title: "vintage duck touch Lamp", price_cents: 1250, area_label: null, photo_id: null };
     html = await (await page(ITEM)).text();
     expect(html).toContain('<meta property="og:title" content="Vintage Duck Touch Lamp · $13.83"');
     expect(html).toContain('<meta property="product:price:amount" content="13.83" />');
-    expect(html).toContain('<meta property="og:description" content="From a neighbor on Louisiana Helpr. Pick it up nearby."');
+    expect(html).toContain('<meta property="og:description" content="From a neighbor on Louisiana Helpr. Pay securely on Louisiana Helpr, then pick it up."');
   });
 
   it("the fee-included price (owner 11-30, #42) and the title case rules (owner 11-20)", () => {

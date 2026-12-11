@@ -1,6 +1,6 @@
 /**
  * Audit DC-9: Selling's "To answer" counted only offers, so a buyer's question on a live listing never showed there.
- * This is the questions half: every unanswered question on the seller's listings that are on sale (live or paused),
+ * This is the questions half: every unanswered question on the seller's listings that are on sale (live, paused or reserved),
  * oldest first, each linking to its item page, where the answer (and Claude's suggested reply) already lives
  * (DeclutterQuestions). Same read key for the Selling tab badge, the chip count and the list, so they always agree and
  * it is one cached read; it is only made for a member with a listing on sale.
@@ -15,7 +15,7 @@ import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
 
 /** Listings a buyer can still ask about. */
-const ASKABLE = new Set(["live", "paused"]);
+const ASKABLE = new Set(["live", "paused", "reserved"]);
 
 export function useUnansweredQuestions(userId: string | undefined) {
   const mine = useQuery({ ...myItemsQuery(userId ?? ""), enabled: !!userId });

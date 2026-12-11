@@ -137,7 +137,7 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund | keyof typeof enRef
   "drt.pickupAddr": "Dirección de recogida:",
   "drt.wherePick": "¿Dónde lo deben recoger?",
   "drt.sendAddr": "Enviar la dirección",
-  "drt.sellerDropped": "{who} lo dejó en su dirección de recogida el {when}, con una foto.",
+  "drt.sellerDropped": "{who} dice que lo dejó en su dirección de recogida el {when} y tomó una foto.",
   "drt.sellerBrings": "{who} lo trae a su dirección de recogida.",
   "drt.sellerBringsDay": "{who} lo trae a su dirección de recogida el {day} o después.",
   "drt.youPick": "Usted lo recoge.",

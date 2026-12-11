@@ -25,7 +25,7 @@ const flat = (s: string) => blankSqlComments(s).replace(/\s+/g, " ");
 // Each handover photo RPC -> the column(s) its distance is measured to (every one of them must be read).
 const PLACE: Record<string, string[]> = {
   declutter_porch_photo: ["pt.lat"], // both sides: the order's nearest pickup point (declutter_order_pickup_points, D-NEW14)
-  declutter_seller_picked_up: ["m.spot_lat", "p.pickup_lat"], // a safe meeting spot, or a door pickup's pickup point
+  declutter_seller_picked_up: ["m.spot_lat", "pt.lat"], // a safe meeting spot, or the order's pickup point (declutter_order_pickup_points, FTU-0850: the frozen place the buyer comes to)
   declutter_seller_delivered: ["d.dropoff_lat"], // the buyer's drop-off point (seller delivery)
   helpr_task_picked_up: ["t.pickup_lat"],
   helpr_task_delivered: ["t.dropoff_lat"],
@@ -77,6 +77,7 @@ describe("every Declutter handover photo is taken at the right address", () => {
       expect(body).toMatch(/IF v_m IS NULL OR v_m > (200|v_max) THEN RAISE EXCEPTION 'not_at_(pickup|dropoff|meetup)'/);
       // FTU-0850: a wider distance only from a point the seller never confirmed; 200 m everywhere else.
       if (/v_max/.test(body)) expect(body).toMatch(/v_max integer := 200;.*IF EXISTS \(SELECT 1 FROM public\.declutter_order_rough_spots\(o\.id\)\) THEN v_max := 40000; END IF;/);
+      if (PLACE[name].includes("pt.lat")) expect(body).toContain("FROM public.declutter_order_pickup_points(o.id) pt;");
       for (const col of PLACE[name]) expect(body, `${name} measures to ${col}`).toMatch(new RegExp(`\\(p_lat - ${col.replace(".", "\\.")}\\)|p_lat, p_lng, ${col.replace(".", "\\.")}`));
     });
   }

@@ -2279,6 +2279,18 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     under_18: DC.under_18,
   },
+  declutter_mark_seller_set_point: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_location: DC.invalid_location,
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
+  declutter_item_spot_set_by_seller: {
+    feature_disabled: DC.feature_disabled,
+    item_not_found: DC.item_not_found,
+  },
   declutter_my_unconfirmed_spots: {
     not_authenticated: DC.not_authenticated,
   },

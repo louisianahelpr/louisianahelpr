@@ -140,7 +140,7 @@ export const enDeclRefund = {
   "drt.pickupAddr": "Pickup address:",
   "drt.wherePick": "Where should they pick it up?",
   "drt.sendAddr": "Send the address",
-  "drt.sellerDropped": "{who} dropped it off at your pickup address {when}, with a photo.",
+  "drt.sellerDropped": "{who} says they left it at your pickup address {when}, and took a photo.",
   "drt.sellerBrings": "{who} brings it to your pickup address.",
   "drt.sellerBringsDay": "{who} brings it to your pickup address on {day} or after.",
   "drt.youPick": "You pick it up.",

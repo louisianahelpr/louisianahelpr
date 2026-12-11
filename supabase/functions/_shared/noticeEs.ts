@@ -522,6 +522,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // FTU-0850 (20261211171158): a pickup spot the map couldn't find, to confirm from home.
   ["Confirm your pickup spot", "Confirme su lugar de recogida"],
   ['The map couldn\'t find your house, and a buyer is coming for {any}. When you\'re home, open the sale and tap "I\'m at this address".', 'El mapa no encontró su casa y un comprador viene por {any}. Cuando esté en casa, abra la venta y toque "Estoy en esta dirección".'],
+  ["The buyer brought the item back", "El comprador trajo el artículo de vuelta"],
+  ['The buyer left the item at your pickup address and took a photo. Check it, then tap "I got it back" to send the refund.', 'El comprador dejó el artículo en su dirección de recogida y tomó una foto. Revíselo y luego toque "Ya lo tengo de vuelta" para enviar el reembolso.'],
+  ['The buyer says they left the item at your pickup address and took a photo. We couldn\'t check the spot on the map, so look for it first. If it\'s there, tap "I got it back" to send the refund.', 'El comprador dice que dejó el artículo en su dirección de recogida y tomó una foto. No pudimos revisar el lugar en el mapa, así que búsquelo primero. Si está ahí, toque "Ya lo tengo de vuelta" para enviar el reembolso.'],
   ["Porch pickup with no photo", "Recogida en el porche sin foto"],
   // Fix queue 12-03 Q1-06 (20261203191532, DEC-158): an unbooked order whose seller had no pickup time open.
   ["No pickup time was open", "No había ninguna hora de recogida abierta"],

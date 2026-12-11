@@ -77,7 +77,7 @@ describe("useExactAddressPoint", () => {
     await act(async () => { await result.current.shareMyLocation(); });
     expect(result.current.inexact).toBeNull();
     lookup.fn.mockClear();
-    await act(async () => { expect(await result.current.locate(TYPED)).toEqual({ lat: 30.52, lng: -92.12, address: TYPED }); });
+    await act(async () => { expect(await result.current.locate(TYPED)).toEqual({ lat: 30.52, lng: -92.12, address: TYPED, here: true }); });
     expect(lookup.fn).not.toHaveBeenCalled();
   });
 

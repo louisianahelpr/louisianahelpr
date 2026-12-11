@@ -1,7 +1,7 @@
 /**
  * A pickup spot the map could not place (FTU-0850 / DEC-310, owner 2026-12-11; migration 20261211171158): the seller
  * posts with the street or town point, the server keeps it marked as rough, and the seller confirms the real spot from
- * home before the first pickup. Every rule is the server's; these are the three calls a member makes.
+ * home before the first pickup. Every rule is the server's; these are the calls a member makes.
  */
 import { supabase } from "@/integrations/supabase/client";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
@@ -19,6 +19,23 @@ export async function markRoughPickupPoint(lat: number, lng: number): Promise<bo
   if (r.error && isMissingRpcNamed(r.error, "declutter_mark_rough_pickup_point")) return false;
   rpcData(r, (e) => rpcErrorMessage("declutter_mark_rough_pickup_point", e));
   return true;
+}
+
+/**
+ * "I'm at this address" while posting: keeps the point as one the seller set, so the buyer's Directions go to it. Before
+ * the migration is on the server there is nothing to keep it in, and Directions search the address as they always did.
+ */
+export async function markSellerSetPoint(lat: number, lng: number): Promise<void> {
+  const r = await supabase.rpc("declutter_mark_seller_set_point", { p_lat: lat, p_lng: lng });
+  if (r.error && isMissingRpcNamed(r.error, "declutter_mark_seller_set_point")) return;
+  rpcData(r, (e) => rpcErrorMessage("declutter_mark_seller_set_point", e));
+}
+
+/** The buyer's card: is the point this item's address came with one the seller set themselves (the map can't find the words)? */
+export async function fetchSpotSetBySeller(itemId: string): Promise<boolean> {
+  const r = await supabase.rpc("declutter_item_spot_set_by_seller", { p_item_id: itemId });
+  if (r.error && isMissingRpcNamed(r.error, "declutter_item_spot_set_by_seller")) return false;
+  return rpcData(r, (e) => rpcErrorMessage("declutter_item_spot_set_by_seller", e)) === true;
 }
 
 export async function fetchUnconfirmedSpots(): Promise<UnconfirmedSpot[]> {

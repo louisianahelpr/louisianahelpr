@@ -33,7 +33,7 @@ describe("F356 follow-up part 2: more seller notices name the buyer", () => {
     // Restated with the block/ban rule (20261112010100).
     // Then Q4-34 DEC-501 / DEC-496 (20261209150000), restated with the buyer-blocked branch and the review asks.
     // Then Q4-94 DEC-086 / DEC-500 (20261210233000): the saver-offer expiry and the buyer-out branch.
-    expect(defs.get("declutter_deadline_sweep")?.file).toMatch(/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out\.sql$/);
+    expect(defs.get("declutter_deadline_sweep")?.file).toMatch(/20261211040000_q4_99_checkout_reminders_retire_when_paid\.sql$/); // Q4-99 DEC-472 restated it after Q4-94
   });
 
   it("bundle request", () => {

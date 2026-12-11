@@ -186,9 +186,9 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
     expect(start.match(/OR \(c2?\.order_id = v_existing\.id AND v_existing\.stripe_checkout_session_id IS NOT NULL\)/g)?.length).toBe(2);
     // The BUY-1 window itself is kept for every other line.
     expect(start.match(/now\(\) <= c2?\.created_at \+ public\.declutter_hold_length\(c2?\.price_cents, c2?\.source\) \+ interval '10 minutes'/g)?.length).toBe(2);
-    expect(defs.get("declutter_my_cart")?.file).toContain(FIX);
+    expect(defs.get("declutter_my_cart")?.file).toContain("20261211030100"); // Q4-98 DEC-475 restated it after DEC-122 (FIX), adding the booking state
     const cart = def("declutter_my_cart");
-    expect(cart).toContain("pay_until timestamp with time zone)");
+    expect(cart).toContain("pay_until timestamp with time zone, pickup_booked boolean");
     expect(cart).toContain("WHEN o.status = 'awaiting_payment' AND o.stripe_checkout_session_id IS NOT NULL THEN c.checkout_by");
     expect(DECLUTTER_ERROR_COPY.new_page_too_late).toMatch(/^There isn't time left/);
   });

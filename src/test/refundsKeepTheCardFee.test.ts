@@ -830,10 +830,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // SHO-474 (20261206172242, fix queue Q1-27, read 12-6): the step_done check also covers the stored type 'shops_orders',
       // and the claim returns the fixed link '/shops/dashboard' for a Shops needs-you text; no refund, amount or fee.
       // JOB-609 (fix queue 12-03 Q4-61, 20261209214118): a job reminder text follows that reminder's own switch; no refund, amount or fee.
-      sms_claim_due: "20261209214118_q4_61_texts_follow_job_reminder_switches.sql a433e74189165755", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
+      sms_claim_due: "20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql 7936268adbad3aad", // Q4-98 (DEC-456 DEC-457): texts the checkout reminders and links the member's own tab; sends texts only, records no refund. DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
       // 20261108200000 (Jobs audit 11-08, lander read): only adds work_status / job_updates to two SMS kind rows; no amount or fee.
       // JOB-610 (fix queue 12-03 Q4-61, 20261209214119): the 'Running late' notice texts as starting_soon; no refund, amount or fee.
-      sms_kind_for: "20261209214119_q4_61_running_late_reaches_the_poster.sql 706f396adadc693c", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
+      sms_kind_for: "20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql 0786e25a58581397", // Q4-98 (DEC-456): files the four checkout reminder titles as needs-you texts; no refund. DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
       // A3-85 (20261102002011, read by Builder 151): deadline reminders for an open offer or refund request; reads the
       // request's answer-by times, writes needs_you_reminder_sends and sends a notice of kind 'declutter_refunds'. No
       // refund row, amount or fee is read or written.

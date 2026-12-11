@@ -40,7 +40,7 @@ CREATE FUNCTION public.log_cron_defect(a text, b text, c text) RETURNS void LANG
 `);
 
 if (process.env.NEW_MIGRATION !== "skip") {
-  const mig = readFileSync(new URL("../../../supabase/migrations/20261211200000_q5_08_declutter_answer_reminders.sql", import.meta.url), "utf8");
+  const mig = readFileSync(new URL("../../../supabase/migrations/20261211200100_q5_08_declutter_answer_reminders.sql", import.meta.url), "utf8");
   // The two ALTERs, the function and its grants (the cron block needs the cron schema, which PGlite does not have: it is guarded).
   for (let k = 0; k < 3; k++) await db.exec(mig);
   check("the migration applies 3x", true);

@@ -4,7 +4,7 @@
 // "seen" receipt). This is the item's own check: each piece, mounted or wired, fails if it is dropped.
 //
 // @mutate src/lib/i18n/enMessages.ts | "msg.qr.onMyWay": "On my way", | "msg.qr.onMyWay": "Omw",
-// @mutate src/components/ChatPresence.tsx |     typing…\n  </div> |     \n  </div>
+// @mutate src/components/ChatPresence.tsx |     {t("msg.typing")}\n  </div> |     \n  </div>
 // @mutate src/components/messages/chatView/ChatTimeline.tsx |       {isOtherTyping && <TypingIndicator />} |       {false && <TypingIndicator />}
 // @mutate src/components/messages/chatView/ChatComposer.tsx |         onTyping={broadcastTyping} |         onTyping={() => {}}
 // @mutate src/components/RichMessageInput.tsx |           accept="image/*" |           accept="audio/*"

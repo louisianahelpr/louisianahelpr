@@ -4,7 +4,7 @@
  * given name: the read receipt (drawn "MT" / "Read 12:00 PM") and the thread header's profile button (drawn
  * avatar, name, presence and subtitle).
  *
- * @mutate src/components/ChatPresence.tsx | ? `Read by ${recipientName}${readAtLabel ? ` at ${readAtLabel}` : ""}` | ? recipientName
+ * @mutate src/lib/i18n/enMessages.ts | "msg.readBy": "Read by {name}", | "msg.readBy": "{name}",
  * @mutate src/components/ChatPresence.tsx | <span aria-hidden="true" className="text-ds-9 font-sans" | <span className="text-ds-9 font-sans"
  * @mutate src/components/messages/ChatHeader.tsx |         aria-describedby={subtitleId} |         aria-label={`View ${activeConvo.otherUserName}'s profile`} aria-describedby={subtitleId}
  * @mutate src/components/messages/ChatHeader.tsx |         <span aria-hidden="true" className="min-w-0 flex-1 flex flex-col"> |         <span className="min-w-0 flex-1 flex flex-col">

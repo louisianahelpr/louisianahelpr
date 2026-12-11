@@ -65,6 +65,8 @@ const HELPR_PAYOUT_SITES: Record<string, PayoutSite> = {
 
 /** Transfers that are not a Helpr's job payout, with the reason. */
 const NOT_A_JOB_PAYOUT: Record<string, string> = {
+  "supabase/functions/_shared/bankTransferSend.ts":
+    "moves the bank-transfer fee (OWN-8, owner 2026-12-11) from the member's own connected balance to the platform, like the old instant-payout fee; not a job payout",
   "supabase/functions/cash-out-credits/index.ts":
     "cashes out referral/credit balance the user already holds, at its exact value",
   "supabase/functions/_shared/chargebackClawback.ts":
@@ -77,6 +79,7 @@ const NOT_A_JOB_PAYOUT: Record<string, string> = {
 
 /** EXACT per-file count of `transfers.create(` (comments blanked). */
 const EXPECTED_TRANSFER_CALLS: Record<string, number> = {
+  "supabase/functions/_shared/bankTransferSend.ts": 1,
   "supabase/functions/cash-out-credits/index.ts": 1,
   "supabase/functions/create-payment/index.ts": 1,
   "supabase/functions/declutter-money/index.ts": 5, // + Shops M2 shop payouts (20261018211820); + the Declutter manager's share (20261101230509, owner 11-01 manager mode); + the rest leg of a Shops 50% deposit order paid in two charges (20261107162454)
@@ -120,7 +123,7 @@ describe("Helpr payouts are whole dollars, rounded down (Q236)", () => {
       if (n > 0) found[f] = n;
     }
     expect(found).toEqual(EXPECTED_TRANSFER_CALLS);
-    expect(Object.values(found).reduce((a, b) => a + b, 0)).toBe(15); // 15: instant-payout moves no fee any more (bank only, owner 2026-12-11); 16: + the rest leg of a Shops deposit order paid in two charges (20261107162454); 15: + the Declutter manager's share (20261101230509)
+    expect(Object.values(found).reduce((a, b) => a + b, 0)).toBe(16); // 16: + the bank-transfer fee (bankTransferSend, OWN-8, owner 2026-12-11); 15: instant-payout moves no fee any more (bank only, owner 2026-12-11); 16: + the rest leg of a Shops deposit order paid in two charges (20261107162454); 15: + the Declutter manager's share (20261101230509)
     // Every file is classified exactly once.
     for (const f of Object.keys(found)) {
       const classes = [f in HELPR_PAYOUT_SITES, f in NOT_A_JOB_PAYOUT].filter(Boolean).length;

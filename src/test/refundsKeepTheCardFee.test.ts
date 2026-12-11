@@ -695,7 +695,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Still $0, paid_with free, and still records no refund. Was 20261103224955 9c02ae4e05056074.
       // Lander l135: the two trade pickup notices pass declutter_pickups instead of payment (declutterNoticeKinds);
       // notice kind only, no refund logic changed. Was f158cbe68eca2a71.
-      declutter_checkout_free: "20261120184430_declutter_no_id_no_setup_fee.sql 3470563c5eb772cf", // owner 2026-11-20: only the ID / fee gate call removed; records no refund
+      declutter_checkout_free: "20261211060200_ftu1761_free_card_checkout_and_pricing.sql 9efe0221095cd102", // FTU-1761 (12-11, reviewed by the Dec 11 lander): $0 order beside the paid card's open order; supersedes only a free-line order with no payment page; records no refund. Was 20261120184430 (only the ID / fee gate call removed)
       // Q1929 (20261021185418), reviewed: a delivery-pay raise is its OWN charge and never a declutter_refunds row.
       // _start writes an unpaid raise row (its card fee is the buyer's to pay, grossed up); _status reads the
       // buyer's own raises; the close trigger moves applied raises to refunding: everything paid, except a sale

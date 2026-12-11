@@ -63,7 +63,7 @@ import { OpenTaskRow } from "@/components/declutter/DeliverOpenTaskRow";
 import { invalidateTasks } from "@/components/declutter/useTaskSteps";
 
 const task = (id: string, over: Partial<OpenTask> = {}): OpenTask => ({
-  task_id: id, source_kind: "declutter_order", size: "small", title: `Lamp ${id}`, pickup_area: "Scott", dropoff_area: "Lafayette",
+  task_id: id, source_kind: "declutter_delivery", size: "small", title: `Lamp ${id}`, pickup_area: "Scott", dropoff_area: "Lafayette",
   trip_miles: 7, miles_to_pickup: 4, take_home_cents: 405, open_until: "2026-12-20T18:00:00Z", latest_pickup_at: "2026-12-20T18:00:00Z", photo_path: null, ...over,
 });
 const filters = (over: Record<string, unknown> = {}) => ({

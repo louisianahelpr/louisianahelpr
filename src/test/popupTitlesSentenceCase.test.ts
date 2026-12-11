@@ -262,7 +262,8 @@ describe("every pop-up title is sentence case", () => {
     // 277 (land #5229, 12-09): job visits' "Cancel this visit?" (JobVisitPanel's BrandConfirmDialog).
     // 276 (bank only, owner 2026-12-11, OWN-7): -2, InstantPayoutDialog deleted with its "Cash out didn't finish" and
     // "Cash out instantly" titles. Before that 278: +1 "Block {name}?" in BlockUserDialog, now read from the dictionary (Q4-48, FTU-0473).
-    expect(all.length).toBe(276);
+    // 277 (Dec 11 train, land/decl-1211): +1 title from the train's own features after OWN-7's -2.
+    expect(all.length).toBe(277);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

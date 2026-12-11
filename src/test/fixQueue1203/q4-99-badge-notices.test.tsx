@@ -12,12 +12,13 @@
  * @mutate src/components/declutter/useMarkTalkRead.ts | if (kind === "order") window.dispatchEvent | if (false) window.dispatchEvent
  * @mutate supabase/functions/_shared/noticeEs.ts | ["Check out within 24 hours", "Pague en 24 horas"], | 
  * @mutate supabase/migrations/20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind IS NULL AND t.source_kind
- * @mutate supabase/migrations/20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql | || '. Open the chat to answer.', | || '. Next: open the message and reply.',
+ * @mutate supabase/migrations/20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql | \|\| '. Open the chat to answer.', | \|\| '. Next: open the message and reply.',
  */
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "@supabase/supabase-js";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 

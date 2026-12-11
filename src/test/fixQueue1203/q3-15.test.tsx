@@ -29,7 +29,7 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | data-wanted-free-note="">{t("dsl.wr.freeNote")}</p> | data-wanted-free-note="">Free listings can't answer a Wanted, because there's no price to offer.</p>
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql | format('Your Wanted post for "%s" was taken down: %s' | format('Your Wanted for "%s" was taken down: %s'
- * @mutate supabase/migrations/20261209172403_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
+ * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
  * @mutate supabase/migrations/20261210230500_declutter_alerts_wait_for_photo_check.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql | format('Your Wanted post for "%s" was taken down: %s' | format('Your Wanted for "%s" was taken down: %s'
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |               {helper && <span data-order-talk-manager="">{tr("cp.ot.manager", { name: helper })}</span>}\n |

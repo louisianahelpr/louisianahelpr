@@ -61,6 +61,27 @@ describe("Q3-07 V-242: one name per idea on Declutter settings", () => {
     }
   });
 
+  it("V-242: the seller's address card uses one word, address, in the title, button, hints and errors (English and Spanish)", async () => {
+    wrap(<SellPorchPlaces />);
+    await waitFor(() => expect(document.querySelector("[data-porch-places]")).not.toBeNull());
+    const box = document.querySelector("[data-porch-places]");
+    expect(box?.textContent).toContain("Your pickup addresses");
+    expect(box?.textContent ?? "").not.toMatch(/pickup place|save place|remove place/i);
+    expect(screen.getByRole("button", { name: "Add a pickup address" })).toBeTruthy();
+    cleanup();
+    for (const k of Object.keys(enListingParts).filter((x) => x.startsWith("lp.pp.") || x.startsWith("lp.placesFirst"))) {
+      expect((enListingParts as Record<string, string>)[k]).not.toMatch(/pickup place|\bplace\b/i);
+    }
+    for (const k of ["lp.pp.add", "lp.pp.save", "lp.pp.removeBtn", "lp.pp.loadFail", "lp.pp.addToChange"] as const) {
+      expect((esListingParts as Record<string, string>)[k]).toMatch(/direcci/i);
+      expect((esListingParts as Record<string, string>)[k]).not.toMatch(/lugar/i);
+    }
+    expect(esListingParts["lp.pp.paidHas"]).toMatch(/una de estas direcciones/);
+    expect(enListingParts["lp.ms.saved"]).toBe("Safe meeting spot saved.");
+    expect(enListingParts["lp.ms.loadFail"]).toBe("We couldn't load your safe meeting spots.");
+    expect(esListingParts["lp.ms.loadFail"]).toMatch(/lugares de encuentro seguros/);
+  });
+
   it("V-242: on the sell form with porch unticked (Helpr delivery only), the places card does not say Porch", async () => {
     wrap(<SellPorchPlaces helprOnly />);
     await waitFor(() => expect(document.querySelector("[data-porch-places]")).not.toBeNull());

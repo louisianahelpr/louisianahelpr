@@ -190,7 +190,7 @@ describe("Q3-07 selling settings", () => {
 
   it("V-243 V-245 V-246: plain pickup note, bundle discount says it differs from the defaults, delivery says where its price is set", () => {
     expect(enListingParts["lp.pp.nowEach"]).toBe("Right now, buyers pick up at the address on each listing, {hours}.");
-    expect(enListingParts["lp.pp.addToChange"]).toBe("Add a pickup place to set other days or hours.");
+    expect(enListingParts["lp.pp.addToChange"]).toBe("Add a pickup address to set other days or hours.");
     expect(esListingParts["lp.pp.nowEach"]).toMatch(/^Por ahora/);
     const places = src("src/components/declutter/SellPorchPlaces.tsx");
     const note = places.match(/<p className="([^"]*)" data-pickup-now="">/)?.[1] ?? "";

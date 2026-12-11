@@ -202,7 +202,7 @@ export const enDeclutter = {
   "decl.hv.deliver": "Deliver for pay",
   "decl.hv.deliverSub": "Carry Declutter items for buyers near you",
   "decl.hv.settings": "Declutter settings",
-  "decl.hv.settingsSub": "Listing defaults, pickup places, pickup times, delivery, bundle discount, notifications",
+  "decl.hv.settingsSub": "Listing defaults, pickup addresses, pickup times, delivery, bundle discount, notifications",
   "decl.hv.view": "Declutter view",
   "decl.hv.sell": "Sell",
   "decl.sl.backOnSale": "Back on sale.",

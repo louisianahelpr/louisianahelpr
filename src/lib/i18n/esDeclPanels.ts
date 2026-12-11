@@ -729,4 +729,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dmt.chatPlace": "Elijan juntos un lugar público en el chat del pedido, como una tienda concurrida o el estacionamiento de la policía. No compartimos la dirección de nadie.",
   "dbuy.nx.chatMeet": "Escríbale al vendedor para acordar un lugar y una hora, y luego resérvela",
   "dpk.w.chatMeet": "Elija la hora que acordaron",
+  "dbk.remindFree": "Le recordaremos 1 hora antes. Si no llega, le damos una nueva hora. Si tampoco llega, el artículo vuelve a publicarse, usted recibe una falta y no puede pedir artículos gratis durante 30 días. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
+  "dbk.remindTrade": "Le recordaremos 1 hora antes. Si no llega, le damos una nueva hora. Si tampoco llega, se cancela el intercambio, usted recibe una falta y no puede pedir artículos gratis durante 30 días. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
 };

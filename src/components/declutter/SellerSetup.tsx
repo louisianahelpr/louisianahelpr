@@ -36,6 +36,7 @@ import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
 import { FIRST_SALE_WINDOWS, PickupTimesEditor, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
 import { SellerAddressField } from "./SellerAddressField";
+import { SellHowPaid } from "./SellFormParts";
 import { noCityInAddress } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { useSavedPickup } from "./useSavedPickup";
@@ -96,6 +97,8 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
         <p className="text-ds-15 text-foreground">
           {tr("dsu.intro")}
         </p>
+        {/* V-226: the same free-to-list, how-and-when-paid line the sell screens carry. */}
+        <SellHowPaid />
         {needs.pickup && (
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-pickup="">
             <label htmlFor="setup-address" className="block text-ds-15 font-semibold text-foreground">{tr("dsu.address")}</label>

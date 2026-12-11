@@ -12,7 +12,7 @@ import { bookPickup, type MyBooking } from "@/lib/declutter/handover";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { BookedTimeLine, usePorchWindowWords } from "./DeclutterBookedTimeLine";
 import { PickupSlotPicker, SellerNoOpenTimes, formatDeadline } from "./DeclutterPickupWindows";
-import { invalidate, isFreeClaim, localInputToIso, meetsFromChat, type PaidOrder } from "./paidOrders";
+import { invalidate, isFreeClaim, isTradeOrder, localInputToIso, meetsFromChat, type PaidOrder } from "./paidOrders";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
 
@@ -68,7 +68,7 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
   // Q2432: the no-show rule (declutter_report_no_show) where the buyer books, plus the reminder. Q2635 (audit 1102c
   // R10): before a time is booked the picker comes first, and the rule follows it once a time is chosen.
   const noShowRule = order.side === "buyer" && <p className="text-xs text-muted-foreground" data-testid="declutter-no-show-warning">
-    {t("dbk.remind")}</p>;
+    {t(isTradeOrder(order) ? "dbk.remindTrade" : isFreeClaim(order) ? "dbk.remindFree" : "dbk.remind")}</p>;
   return (
     <div className="space-y-2">
       {booked && timeLine(meet ? t("dbk.meeting") : t("dbk.pickup"))}

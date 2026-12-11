@@ -16,8 +16,8 @@
  * @mutate src/lib/declutter/bundleRequest.ts | t("dof.br.acceptedHead", { a: accepted, n }) | `The seller accepted ${accepted} of ${n}.`
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeliveryTalkButton taskId={t.task_id} side="helpr" />} | <DeliveryTalkButton taskId={t.task_id} />}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeliveryTalkButton taskId={taskId} side={side} />} | <DeliveryTalkButton taskId={taskId} />}
- * @mutate src/lib/i18n/enDeclSell.ts | Buyers only see the address you typed after they pay, and a delivery Helpr sees it when they take the job. | Only your buyer sees the address you typed.
- * @mutate src/components/declutter/AddressNeedsExactSpot.tsx | <p>{t("dsl.exactSpot.notThere")}</p> | <p>Not there right now? Check the address for a typo, or come back to this when you're home. No rush.</p>
+ * @mutate src/lib/i18n/enDeclSell.ts | The buyer who pays gets the address and this spot for directions. A delivery Helpr gets them when they take the job. | It only marks our map. Only your buyer sees the address you typed.
+ * @mutate src/components/declutter/AddressNeedsExactSpot.tsx | <p>{t("dsl.exactSpot.noDelivery")}</p> | <p>Buyers can't get Helpr delivery until you confirm the spot.</p>
  * @mutate supabase/migrations/20261210202012_delivery_raise_pings_online_helprs.sql | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF raised_cents | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF status
  * @mutate supabase/migrations/20261210202012_delivery_raise_pings_online_helprs.sql |                                        AND n.created_at > now() - interval '1 hour')) |                                        AND false))
  * @mutate src/components/TipCostBreakdown.tsx |   return wordInLang("jdn.tipPay", `Pay ${amount}`, { amount }); |   return `Pay ${amount}`;
@@ -414,10 +414,10 @@ describe("Q4-23 / Q4-53", () => {
   it("FTU-1242 (note part): the exact-spot note says when the buyer and the delivery Helpr see the typed address", () => {
     render(<AddressNeedsExactSpot typedAddress="12 Bayou Rd" inexact={{ address: "12 Bayou Rd" }} locating={false} shareMyLocation={async () => null} />);
     const box = document.querySelector("[data-address-needs-exact-spot]") as HTMLElement;
-    expect(box.textContent).toContain("Buyers only see the address you typed after they pay, and a delivery Helpr sees it when they take the job.");
-    expect(box.textContent).not.toMatch(/people still see|Only your buyer sees/i);
-    expect(esDeclSell["dsl.exactSpot.whoSees"]).toContain("Los compradores solo ven la dirección que escribió después de pagar, y un Helpr de entregas la ve cuando acepta el trabajo.");
-    expect(enDeclSell["dsl.exactSpot.whoSees"]).not.toMatch(/\u2014/);
+    expect(box.textContent).toContain("The buyer who pays gets the address and this spot for directions. A delivery Helpr gets them when they take the job.");
+    expect(box.textContent).not.toMatch(/people still see|Only your buyer sees|only marks/i);
+    expect(esDeclSell["dsl.exactSpot.hereNow"]).toContain("El comprador que paga recibe la dirección y este lugar para llegar. Un Helpr de entregas los recibe cuando acepta el trabajo.");
+    expect(enDeclSell["dsl.exactSpot.hereNow"]).not.toMatch(/\u2014/);
   });
 
   it("FTU-1242 (review): in Spanish the whole exact-spot note is Spanish, heading, help line and button included", async () => {
@@ -426,13 +426,13 @@ describe("Q4-23 / Q4-53", () => {
       await ensureLangLoaded();
       render(<AddressNeedsExactSpot typedAddress="12 Bayou Rd" inexact={{ address: "12 Bayou Rd" }} locating={false} shareMyLocation={async () => null} />);
       const box = document.querySelector("[data-address-needs-exact-spot]") as HTMLElement;
-      for (const k of ["dsl.exactSpot.head", "dsl.exactSpot.whoSees", "dsl.exactSpot.notThere", "dsl.exactSpot.btn"] as const) expect(box.textContent).toContain(esDeclSell[k]);
+      for (const k of ["dsl.exactSpot.head", "dsl.exactSpot.postNow", "dsl.exactSpot.noDelivery", "dsl.exactSpot.hereNow", "dsl.exactSpot.btn"] as const) expect(box.textContent).toContain(esDeclSell[k]);
       expect(screen.getByRole("button", { name: esDeclSell["dsl.exactSpot.btnAria"] })).toBeTruthy();
-      expect(box.textContent).not.toMatch(/We found|Not there|I'm at this address/);
+      expect(box.textContent).not.toMatch(/We found|You can post|Helpr delivery|I'm at this address/);
     } finally {
       __resetLangForTests();
     }
-    for (const k of ["dsl.exactSpot.head", "dsl.exactSpot.notThere", "dsl.exactSpot.btn", "dsl.exactSpot.btnAria", "dsl.exactSpot.finding", "dsl.exactSpot.used"] as const) {
+    for (const k of ["dsl.exactSpot.head", "dsl.exactSpot.postNow", "dsl.exactSpot.noDelivery", "dsl.exactSpot.hereNow", "dsl.exactSpot.btn", "dsl.exactSpot.btnAria", "dsl.exactSpot.finding", "dsl.exactSpot.used"] as const) {
       expect(enDeclSell[k]).toBeTruthy();
       expect(esDeclSell[k]).not.toBe(enDeclSell[k]);
     }

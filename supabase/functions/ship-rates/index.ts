@@ -21,6 +21,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { requireFeature } from "../_shared/featureSwitch.ts";
+import { paidCheckoutLines } from "../_shared/paidCheckoutLines.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { stripeModeForParties, stripeModeRefusedResponse, StripeModeRefused } from "../_shared/stripeMode.ts";
 import {
@@ -78,13 +79,16 @@ serve(async (req) => {
     if (!shipTo.ok) return json({ error: shipTo.error }, 400);
 
     // The buyer's own in-cart lines from this seller: one parcel for all of them (decision 10).
-    const { data: lines, error: linesErr } = await admin
+    const { data: cartLines, error: linesErr } = await admin
       .from("declutter_cart_items")
-      .select("id, item_id, is_seed")
+      .select("id, item_id, is_seed, price_cents, source, checkout_by")
       .eq("buyer_id", user.id)
       .eq("seller_id", sellerId)
       .eq("status", "in_cart");
     if (linesErr) throw new Error(`cart read failed: ${linesErr.message}`);
+    // FTU-1761: the lines the paid checkout takes (a free claim beside a priced line has its own free card), so the
+    // saved cart_item_ids equal declutter_start_checkout's lines.
+    const lines = paidCheckoutLines(cartLines ?? []);
     if (!lines || lines.length === 0) return json({ error: "nothing_to_ship" }, 404);
     const itemIds = lines.map((l) => l.item_id as string);
 

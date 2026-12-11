@@ -3,6 +3,7 @@
  * PGlite proof for *_notice_switches_match_what_they_send (fix queue 1203 Q4-48: DEC-470, FTU-0488).
  *
  *   node src/test/pglite/noticeSwitchesMatch.pglite.mjs                    # GREEN, the migration applied 3x
+ *   NEW_MIGRATION=first node src/test/pglite/noticeSwitchesMatch.pglite.mjs # RED: only the first migration, not the sale-check follow-up
  *   NEW_MIGRATION=skip node src/test/pglite/noticeSwitchesMatch.pglite.mjs # RED: the chain before it
  *   MUTANT=<name> node src/test/pglite/noticeSwitchesMatch.pglite.mjs      # each must FAIL
  *
@@ -19,19 +20,26 @@ const FILE = readdirSync(new URL("../../../supabase/migrations/", import.meta.ur
 if (!FILE) throw new Error("migration *_notice_switches_match_what_they_send.sql not found");
 const VERSION = FILE.slice(0, 14);
 let FIX = readMigration(FILE);
+// The follow-up that adds "Your sale is waiting for a check" (restates the trigger again).
+const FILE2 = readdirSync(new URL("../../../supabase/migrations/", import.meta.url).pathname).find((f) => f.endsWith("_q4_48_sale_waiting_for_check_emailed.sql"));
+if (!FILE2) throw new Error("migration *_q4_48_sale_waiting_for_check_emailed.sql not found");
+let FIX2 = readMigration(FILE2);
 const MUTANTS = {
   // the listing branch is not there
   nolistings: ["       OR (NEW.type = 'declutter_listings'", "       OR (false"],
   // every listing notice is emailed, price tips and all
   alllistings: ["           AND NEW.title IN ('Your listing is waiting for a check', 'Your listing needs a change',", "           AND NEW.title NOT IN ('',"],
+  // the follow-up leaves the sale-check title out again
+  nosalecheck: ["'Your listing came down', 'Your listing was taken down',\n                             'Your sale is waiting for a check'", "'Your listing came down', 'Your listing was taken down'"],
   // info stays on Helpr's progress
   infowork: ["  ('info',    'system_alerts',", "  ('info',    'work_status',"],
 };
 const MODE = process.env.NEW_MIGRATION ?? "";
 for (const m of (process.env.MUTANT ?? "").split(",").filter(Boolean)) {
   const [from, to] = MUTANTS[m] ?? [];
-  if (!from || !FIX.includes(from)) throw new Error(`mutant ${m}: anchor not found`);
-  FIX = FIX.replace(from, to);
+  if (!from || !(FIX.includes(from) || FIX2.includes(from))) throw new Error(`mutant ${m}: anchor not found`);
+  if (FIX2.includes(from)) FIX2 = FIX2.replace(from, to);
+  else FIX = FIX.replace(from, to);
   console.log(`MUTANT=${m} (expect FAILs)`);
 }
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: the chain before the fix (expect FAILs)`);
@@ -75,6 +83,8 @@ if (MODE === "skip") {
   await db.exec(prior.slice(start, end));
 } else {
   for (let i = 0; i < 3; i++) await db.exec(FIX);
+  // NEW_MIGRATION=first: only the first migration (the chain before the follow-up).
+  if (MODE !== "first") for (let i = 0; i < 3; i++) await db.exec(FIX2);
 }
 
 const count = async () => Number((await q("select count(*)::int n from public.net_calls"))[0].n);
@@ -90,6 +100,16 @@ for (const title of ["Your listing is waiting for a check", "Your listing needs 
   check(`DEC-470: "${title}" goes under declutter_listings with its own words`,
     mail[0]?.body.type === "declutter_listings" && mail[0]?.body.title === title && mail[0]?.body.message === `about ${title}`,
     JSON.stringify(mail[0]?.body ?? {}));
+}
+// DEC-470 review: a paid sale held for a check is emailed once, with its own words.
+{
+  const title = "Your sale is waiting for a check";
+  const n0 = await count();
+  await notify(SELLER, "declutter_listings", title, `about ${title}`);
+  const mail = (await q("select body from public.net_calls order by id")).slice(n0);
+  check(`DEC-470: "${title}" is emailed once`, mail.length === 1, `${mail.length} call(s)`);
+  check(`DEC-470: "${title}" goes under declutter_listings with its own words`,
+    mail[0]?.body.type === "declutter_listings" && mail[0]?.body.title === title, JSON.stringify(mail[0]?.body ?? {}));
 }
 // Every other listing notice stays in the app.
 for (const title of ["Your listing is live", "Your listing goes back up soon", "Haul-away is open", "Back up for another 30 days", "Someone wants your free item"]) {

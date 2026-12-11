@@ -7,7 +7,7 @@
  *   #9: edit, post again and remove each check who is asking first, and a removed post leaves the list.
  *   #11: the client and the server allow the same characters.
  *
- * @mutate supabase/migrations/20261030221255_declutter_wanted_match_and_manage.sql |      AND to_tsvector('english', i.title \|\| ' ' \|\| i.description) @@ public.declutter_wanted_tsquery(w.what) |      AND to_tsvector('english', i.title \|\| ' ' \|\| i.description) @@ plainto_tsquery('english', w.what)
+ * @mutate supabase/migrations/20261211181500_q4_97_wanted_pairs_text_index.sql |    CROSS JOIN LATERAL (SELECT public.declutter_wanted_tsquery(w.what) AS tsq OFFSET 0) q |    CROSS JOIN LATERAL (SELECT plainto_tsquery('english', w.what) AS tsq OFFSET 0) q
  * @mutate supabase/migrations/20261030221255_declutter_wanted_match_and_manage.sql |       ON public.declutter_wanted_category_near(i.category) && public.declutter_wanted_category_near(w.category) |       ON i.category = w.category
  * @mutate supabase/migrations/20261030221255_declutter_wanted_match_and_manage.sql |     WHEN 'bikes' THEN ARRAY['outdoors', 'kids'] |     WHEN 'bikes' THEN ARRAY['kids']
  * @mutate supabase/migrations/20261210233051_q4_97_wanted_alerts_skip_free_and_answered.sql |       '/declutter?tab=wanted&answer=' \|\| w.id::text \|\| '&item=' \|\| i.id::text); |       '/declutter/item/' \|\| i.id::text);
@@ -34,6 +34,7 @@ describe("Wanted matching and managing a post (posting audit 10-30)", () => {
     const pairs = body("declutter_wanted_pairs");
     expect(pairs.length).toBeGreaterThan(800);
     expect(pairs).toContain("public.declutter_wanted_tsquery(w.what)");
+    expect(pairs).toContain("i.search_tsv @@ q.tsq");
     expect(pairs).not.toContain("plainto_tsquery('english', w.what)");
     expect(pairs).toMatch(/declutter_wanted_category_near\(i\.category\)\s*&&\s*public\.declutter_wanted_category_near\(w\.category\)/);
     expect(pairs).not.toMatch(/i\.category\s*=\s*w\.category/);

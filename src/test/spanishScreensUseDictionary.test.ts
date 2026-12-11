@@ -105,6 +105,7 @@ const CONVERTED = [
   "src/components/declutter/DeclutterFreeClaim.tsx",
   "src/components/declutter/FreeAskSheet.tsx",
   "src/components/declutter/DeclutterPorchPlaces.tsx",
+  "src/components/declutter/ConfirmPickupSpot.tsx",
   "src/components/declutter/DeclutterOfferRules.tsx",
   "src/components/declutter/DeclutterTradeRules.tsx",
   "src/components/declutter/ShipItRow.tsx",
@@ -119,6 +120,10 @@ const CONVERTED = [
   "src/components/declutter/DeclutterMineViews.tsx",
   "src/components/declutter/DeclutterBuyingViews.tsx",
   "src/components/declutter/DeclutterBunchView.tsx",
+  "src/components/declutter/DeclutterBunchIntake.tsx",
+  "src/components/declutter/DeclutterSellPhotos.tsx",
+  "src/components/declutter/SellProgress.tsx",
+  "src/components/declutter/DeclutterSellSteps.tsx",
   "src/components/declutter/DeclutterBunchRow.tsx",
   "src/components/declutter/TabletSellRow.tsx",
   "src/components/declutter/SellChooserEntry.tsx",
@@ -280,7 +285,7 @@ const CONVERTED = [
   "src/components/declutter/ListedForYouCard.tsx",
   "src/components/declutter/ManagerWaitingForOk.tsx",
   "src/components/SuggestCategory.tsx",
-  // Fix queue 1203 Q4-56 (FTU-1233): the "How having a Helpr list it works" sheet and the sell-for-me job's blanks;
+  // Fix queue 1203 Q4-56 (FTU-1233): the "How hiring a local Helpr works" sheet and the sell-for-me job's blanks;
   // DEC-314: the moving-sale banner on a seller's profile.
   "src/components/declutter/HelprListExplainSheet.tsx",
   "src/components/postjob/SellForMeBlanks.tsx",
@@ -300,6 +305,8 @@ const CONVERTED = [
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  // The time zone the clock formats in (a code, never shown).
+  "src/components/declutter/DeclutterSellSteps.tsx": ["America/Chicago"],
   // The keyboard key the suggestion box submits on, not words.
   "src/components/SuggestCategory.tsx": ["Enter"],
   // Round 2 (12-01): YES is the carrier keyword the phone texts back; it stays English in both languages (like STOP/HELP).

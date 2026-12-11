@@ -438,7 +438,7 @@ export const enDeclSell = {
   "dsc.more.move": "Moving sale",
   "dsc.more.moveLine": "List everything before your move date. Buyers see it as one sale.",
   "dsc.more.helprLine": "Hire a local Helpr to take the photos and list it. You set what you pay them.",
-  "dsc.more.friend": "Let a friend sell it",
+  "dsc.more.friend": "Ask a friend",
   "dsc.more.friendLine": "Someone you trust lists it for you and keeps the share you set.",
   "dsc.more.wantedLine": "Looking to buy instead? Tell sellers near you what you want.",
   // FTU-1277 (fix queue 12-03 Q3-43): what counts as a car or a truck, and why the truck photo (only the Helpr and admins read it: helpr_task_photo_access).
@@ -540,6 +540,11 @@ export const enDeclSell = {
   "dsu.sell": "Sell",
   "dsu.loadFailed": "We couldn't load your selling settings.",
   "dsu.loadFailedBody": "Check your connection and try again.",
+  "dsu.addressYours": "Your address",
+  "dsu.addressPrivateMeetup": "Private. Buyers only see your town. We use it to find meeting spots near you. If a buyer pays for Helpr delivery, the Helpr picks up here. Free items are still picked up at your porch, so the person you pick gets this address.",
+  "dsu.addressPrivateDeliver": "Private. Buyers only see your town. We use it to work out how far you can deliver. If a buyer pays for Helpr delivery, the Helpr picks up here. Free items are still picked up at your porch, so the person you pick gets this address.",
+  "dsu.addAddressOther": "Add your address.",
+  "dsu.deliveryFirst": "Save your delivery price and times above first. Buyers can't pick \"I'll deliver\" until then.",
   "dsu.noCity": "We couldn't tell the city from that address. Pick it from the list, or type it as street, city, ZIP.",
   "dad.used": "Got it. We'll use where you are now.",
   "dad.foundArea": "We found your area, but not your house on the map.",
@@ -587,8 +592,8 @@ export const enDeclSell = {
   "dsv.notSaved": "We couldn't save your listing on this device, so keep this page open until you've posted it.",
   "dsv.bunchNotSaved": "We couldn't save your work on this device, so keep this page open until you've listed your items.",
   // Fix queue 1203 Q4-56 (FTU-0849): the manager cards (ManagerPanel, ManagerActForSeller) and Meetup times.
-  "dsl.mgr.title": "Let a friend sell for you",
-  "dsl.mgr.askSomeone": "Ask someone",
+  "dsl.mgr.title": "Ask a friend",
+  "dsl.mgr.askSomeone": "Get help selling",
   "dsl.mgr.stepPick": "Pick who helps you",
   "dsl.mgr.stepChoose": "Choose what they handle and their share",
   "dsl.mgr.whatHandle": "What they handle",
@@ -678,7 +683,7 @@ export const enDeclSell = {
   "dsl.mt.title": "Police spot meetup times",
   "dsl.mt.loading": "Loading…",
   "dsl.mt.none": "None yet",
-  "dsl.mt.help": "When you can meet a buyer at a police safe exchange spot, or at one of your meet spots with no times of its own.",
+  "dsl.mt.help": "When you can meet a buyer at a police safe exchange spot, or at one of your safe meeting spots with no times of its own.",
   "dsl.mt.saving": "Saving…",
   "dsl.mt.save": "Save times",
   "dsl.mgr.yourManager": "your manager",
@@ -778,6 +783,15 @@ export const enDeclSell = {
   // Fix queue 12-03 Q4-95 DEC-247: a failed read says so, with Try again.
   "dpr.loadErr": "We couldn't load the problem report.",
   "dpr.photosErr": "We couldn't load the photos.",
+  // DEC-171 (Q4-78 review): the seller's card after the booked porch day.
+  "dsl.nx.dayPassed": "Your pickup day has passed.",
+  "dho.dayOverMove": "Pick another day with the buyer.",
+  "dho.dayOverTalk": "Message the buyer to sort out what happens next.",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "dsl.exactSpot.postNow": "You can post now. Before your first pickup we'll ask you to confirm the spot from home.",
+  "dsl.exactSpot.saveNow": "You can save it now. Before your first pickup we'll ask you to confirm the spot from home.",
+  "dsl.exactSpot.noDelivery": "Buyers can't get Helpr delivery until you confirm the spot.",
+  "dsl.exactSpot.hereNow": "At this address now? Use your location to set the spot today. The buyer who pays gets the address and this spot for directions. A delivery Helpr gets them when they take the job. Or check the address for a typo.",
 } as const;
 
 addEnglish(enDeclSell);

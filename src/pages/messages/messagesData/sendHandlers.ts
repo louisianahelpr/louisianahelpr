@@ -17,14 +17,14 @@ import {
   isLockoutRefusal,
 } from "@/lib/messagingLockout";
 import { fetchRecipientRestricted, recipientRestrictedToast } from "@/lib/recipientGate";
-import { OFF_JOB_TOAST, fetchOffJobState } from "@/lib/offJobGate";
+import { offJobToast, fetchOffJobState } from "@/lib/offJobGate";
 import { classifySendRefusal } from "@/lib/messageSendRefusal";
 import { ADMIN_SEND_TEAM_MESSAGE_CODES, isTeamThreadKey, normalizeMessageRow, teamUserIdFromKey } from "@/lib/teamThread";
 import { report } from "@/lib/errorLogger";
 import { codeNamedIn, loadAdminRpcErrorCopy, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import {
-  DELETED_ACCOUNT_NOTICE,
-  DELETED_ACCOUNT_TOAST,
+  deletedAccountNotice,
+  deletedAccountToast,
   fetchCounterpartyDeleted,
   flipToDeletedAccountThread,
 } from "@/lib/deletedCounterparty";
@@ -146,7 +146,7 @@ export function createSendHandlers({
         ),
       );
       hapticError();
-      toast.error(DELETED_ACCOUNT_NOTICE);
+      toast.error(deletedAccountNotice());
       return;
     }
     const teamUser = teamUserIdFromKey(optimistic.job_id);
@@ -250,7 +250,7 @@ export function createSendHandlers({
         (refusalCode === "42501" || refusalCode === "23503") &&
         (await fetchCounterpartyDeleted(optimistic.job_id, receiverId)) === true
       ) {
-        toast.error(DELETED_ACCOUNT_TOAST);
+        toast.error(deletedAccountToast());
         setActiveConvo?.((prev) => flipToDeletedAccountThread(prev, optimistic.job_id, receiverId));
         setMessages((prev) =>
           prev.map((m) =>
@@ -316,7 +316,7 @@ export function createSendHandlers({
         if (rlsRefusal) {
           const offJob = await fetchOffJobState(optimistic.job_id, receiverId);
           if (offJob) {
-            toast.error(OFF_JOB_TOAST);
+            toast.error(offJobToast());
             // Only the OPEN thread is flipped; reopening it asks the server again.
             setActiveConvo?.((prev) =>
               prev && prev.jobId === optimistic.job_id && prev.otherUserId === receiverId
@@ -461,7 +461,7 @@ export function createSendHandlers({
       // Q1883: final is read from the RPC's own codes, not from the copy, so a refusal stays final when the
       // admin copy chunk failed to load (copy null; loadAdminRpcErrorCopy reports that).
       const closed = copy !== null || (teamUser !== optimistic.sender_id && codeNamedIn(ADMIN_TEAM_SEND_CODES, error) !== null);
-      toast.error(refusal?.toast ?? copy ?? "Message didn't go through — tap it to try again.");
+      toast.error(refusal?.toast ?? copy ?? t("msg.sendFailedToast"));
       setMessages((prev) =>
         prev.map((m) =>
           m.clientId === optimistic.clientId
@@ -521,7 +521,7 @@ export function createSendHandlers({
           // from that RPC's own verdict (logViolation.ts), never from the
           // client's guess.
           toast.error(
-            "Remove contact details (phone number, email, payment app, etc.) to send this message.",
+            t("msg.contactBlocked"),
             { duration: 6000 }
           );
         }

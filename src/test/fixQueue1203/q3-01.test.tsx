@@ -157,7 +157,7 @@ describe("Q3-01 guest Jobs (/browse signed out)", () => {
     expect(guest).toContain('{!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />}');
     render(<GuestIntroLines at="jobs" />);
     expect(screen.getByText("Hire help, find work, or buy and sell in Louisiana.")).toBeTruthy();
-    expect(screen.getByText("Each price is what the job pays. Tap one for details.")).toBeTruthy();
+    expect(screen.getByText("Neighbors post these jobs. Each price is what the job pays, through Helpr.")).toBeTruthy();
   });
 
   it("FTU-0138 V-096: a guest who came to hire has + Post a job to /post-job, phone tab row and desktop count row", () => {

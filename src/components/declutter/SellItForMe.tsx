@@ -1,11 +1,11 @@
 /**
- * "Sell it for me" (owner order 2026-10-19 ~21Z; src/lib/declutter/sellForMe.ts).
- * A seller who doesn't want to photograph and list things picks who helps,
- * in one sheet:
+ * "Get help selling" (FTU-0843, owner 2026-12-11; first built 2026-10-19, src/lib/declutter/sellForMe.ts).
+ * A seller who wants a hand picks who helps, in one sheet, each choice with its money line:
  *   A. Hire a local Helpr: Post a Job, pre-filled as a Declutter Help job.
- *   B. Ask a local business: nearby shops in "Declutter and estate sale
+ *   B. Ask a friend: manager mode's setup (ManagerPanel), only while 'declutter_manager' is on for the viewer.
+ *   C. Ask a local business: nearby shops in "Declutter and estate sale
  *      services", on the Shops Browse card. Only while the 'shops' switch is
- *      on for the viewer; otherwise the sheet offers A alone.
+ *      on for the viewer.
  * "Request a quote" opens the member's chat with that business (Shops
  * messages, Q1947) on its shop page, the message box started with "I'd like a
  * quote to help sell my items: " for them to finish and send. The card itself
@@ -15,7 +15,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Camera, ChevronRight, UserRound } from "lucide-react";
+import { Camera, ChevronRight, UserRound, Users } from "lucide-react";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListRow } from "@/components/ui/ListRow";
@@ -32,91 +32,115 @@ import { categoryLabel } from "@/components/shops/shopsUi";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { focusSheetItself } from "./focusSheetItself";
 import { HelprListExplainSheet } from "./HelprListExplainSheet";
+import { ManagerPanelGate } from "./ManagerPanelGate";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
 
 /** At most this many businesses in the sheet, nearest first. */
 const MAX_SHOPS = 6;
 
-/** The two "who helps" rows wear the shared ListRow (Q2709, 11-05) in this card look: icon, text, chevron. */
+/** The "who helps" rows wear the shared ListRow (Q2709, 11-05) in this card look: icon, text, chevron. */
 const ROW = "gap-3 rounded-2xl border border-border bg-card px-4 py-3";
 
+/** The line under "Get help selling": it names only the choices this viewer's sheet really has. */
+export function useGetHelpLine(): string {
+  const { t } = useLanguage();
+  const shopsOn = useFeature("shops");
+  const friendOn = useFeature("declutter_manager");
+  if (friendOn) return shopsOn ? t("gh.sub") : t("gh.subFriend");
+  return shopsOn ? t("gh.subBusiness") : t("sf.sifm.sub");
+}
+
 /**
- * The way in: on the Sell an item page, for a new listing. Opens the sheet. (The Selling tab's "More ways to sell"
- * opens the sell chooser instead, whose "Have a Helpr list it for me" goes straight to Post a job: owner 2026-10-30.)
+ * The way in: one "Get help selling" row (FTU-0843), on the Sell an item page for a new listing, in the sell
+ * chooser and in Selling Tools. It opens the one sheet below; the three old offers are its choices.
  */
 export function SellItForMeEntry() {
   const { t } = useLanguage();
   const declutterOn = useFeature("declutter");
-  const shopsOn = useFeature("shops");
-  const { underAge, explain, gatedProps } = useAgeGate();
+  const line = useGetHelpLine();
   const [open, setOpen] = useState(false);
-  const [explaining, setExplaining] = useState(false);
-  // Audit 10-30 #21: with Shops off there is only one choice to make, so no sheet asks for it.
-  const tap = () => {
-    if (shopsOn) setOpen(true);
-    else if (underAge) explain("post");
-    else setExplaining(true);
-  };
   if (!declutterOn) return null;
   return (
     <>
-      <ListRow className={ROW} onClick={tap} data-testid="sell-it-for-me-entry" {...(shopsOn ? {} : gatedProps("post"))}>
+      <ListRow className={ROW} onClick={() => setOpen(true)} data-testid="sell-it-for-me-entry">
         {/* V-231: a camera says what the helper comes to do (photos and listings). */}
         <Camera className="h-5 w-5 shrink-0" aria-hidden />
         <span className="flex-1 min-w-0">
           <span className="block font-semibold text-sm">{t("sf.hl.title")}</span>
-          <span className="block text-xs text-muted-foreground">{t("sf.sifm.sub")}</span>
+          <span className="block text-xs text-muted-foreground">{line}</span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       </ListRow>
-      <SellItForMeSheet open={open} onOpenChange={setOpen} onHire={() => { setOpen(false); setExplaining(true); }} />
-      <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />
+      <GetHelpSellingSheet open={open} onOpenChange={setOpen} />
     </>
   );
 }
 
-function SellItForMeSheet({ open, onOpenChange, onHire }: { open: boolean; onOpenChange: (open: boolean) => void; onHire: () => void }) {
+/** One sheet, a choice per way of getting help, each with its money line. Friend only while 'declutter_manager' is on, businesses only while Shops is. */
+export function GetHelpSellingSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useLanguage();
   const shopsOn = useFeature("shops");
+  const friendOn = useFeature("declutter_manager");
   // Under 18 cannot post a job (Q1586): the choice is greyed and a tap says why.
   const { underAge, explain, gatedProps } = useAgeGate();
+  const [explaining, setExplaining] = useState(false);
+  const [friend, setFriend] = useState(false);
+  const close = (o: boolean) => { onOpenChange(o); if (!o) setFriend(false); };
   const hireHelpr = () => {
     if (underAge) {
       explain("post");
       return;
     }
-    onHire();
+    close(false);
+    setExplaining(true);
   };
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto">
-        <SheetHero title={t("sf.hl.title")} />
-        <div className="space-y-5" data-testid="sell-it-for-me-sheet">
-          <p className="text-sm text-muted-foreground">
-            {t("sf.sifm.pick")}
-          </p>
-          <ListRow className={ROW} onClick={hireHelpr} data-testid="sell-for-me-hire-helpr" {...gatedProps("post")}>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <UserRound className="h-5 w-5" aria-hidden />
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block font-semibold text-ds-15">{t("sf.sifm.hire")}</span>
-              <span className="block text-ds-13 text-muted-foreground">
-                {t("sf.hl.hireBody")}
-              </span>
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-          </ListRow>
-          {shopsOn && open && <LocalBusinesses />}
-        </div>
-      </SheetContent>
-    </Sheet>
+    <>
+      <Sheet open={open} onOpenChange={close}>
+        <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto">
+          <SheetHero title={t("sf.hl.title")} />
+          <div className="space-y-5" data-testid="sell-it-for-me-sheet">
+            {friend ? (
+              <ManagerPanelGate only="setup" startOpen onDone={() => close(false)} />
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">{t("sf.sifm.pick")}</p>
+                <ListRow className={ROW} onClick={hireHelpr} data-testid="sell-for-me-hire-helpr" {...gatedProps("post")}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <UserRound className="h-5 w-5" aria-hidden />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold text-ds-15">{t("gh.hire")}</span>
+                    <span className="block text-ds-13 text-muted-foreground">{t("gh.hireMoney")}</span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                </ListRow>
+                {friendOn && (
+                  <ListRow className={ROW} onClick={() => setFriend(true)} data-testid="get-help-friend">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Users className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block font-semibold text-ds-15">{t("gh.friend")}</span>
+                      <span className="block text-ds-13 text-muted-foreground">{t("gh.friendMoney")}</span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                  </ListRow>
+                )}
+                {shopsOn && open && <LocalBusinesses />}
+              </>
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
+      <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />
+    </>
   );
 }
 
 /**
- * Option B: nearby shops that sell things for people. With none nearby it only says so: "Hire a local Helpr" sits
+ * Option C: nearby shops that sell things for people. With none nearby it only says so: "Hire a local Helpr" sits
  * right above, and a second "Hire a Helpr instead" button did the same thing (deep audit #34, shot 107).
  */
 function LocalBusinesses() {
@@ -138,7 +162,7 @@ function LocalBusinesses() {
     mutationFn: (shopId: string) => openShopTalk(shopId),
     onSuccess: (talkId, shopId) => navigate(`/shops/${shopId}?talk=${talkId}&ask=quote`),
   });
-  // Audit 11-30 #86 (sell-forme-375-1.png): with no business offering this near the member, the heading "Or ask a local
+  // Audit 11-30 #86 (sell-forme-375-1.png): with no business offering this near the member, the heading "Ask a local
   // business" sat over an empty "none yet" card. Then the section is not drawn: the sheet's one choice is the Helpr.
   // A failed read still shows its error with Try again.
   if (!loading && !shops.isError && list.length === 0) return null;
@@ -147,7 +171,7 @@ function LocalBusinesses() {
     <section className="space-y-3" aria-labelledby="sell-for-me-businesses" data-testid="sell-for-me-businesses">
       <div>
         <h3 id="sell-for-me-businesses" className="font-semibold text-ds-15">{t("sf.sifm.orBusiness")}</h3>
-        <p className="text-ds-13 text-muted-foreground">{t("sf.sifm.orBusinessBody")}</p>
+        <p className="text-ds-13 text-muted-foreground">{t("sf.sifm.orBusinessBody")} {t("gh.businessMoney")}</p>
       </div>
       {shops.isError ? (
         <ErrorState variant="inline" title={t("sf.sifm.loadFailed")} body={shopsErrorMessage(shops.error)} onRetry={() => void shops.refetch()} />

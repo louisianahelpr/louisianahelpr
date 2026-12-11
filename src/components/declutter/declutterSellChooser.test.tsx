@@ -17,10 +17,10 @@
  *      card's line is at most 50 characters.
  *
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}><MoreText title={t("dsl.wh.post")} line={t("dsc.more.wantedLine")} /></Link> | <ChoiceCard data-sell-choice="wanted" to={WANTED_POST_PATH} title={t("dsl.wh.post")} line="Tell sellers what you're after." />
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={t("dsc.more.helprLine")} /></button> | <ChoiceCard data-sell-choice="helpr" onClick={() => setExplaining(true)} title="Have a Helpr list it for me" line="A Helpr photographs and lists it." />
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | <button type="button" data-sell-choice="helpr" onClick={() => setGettingHelp(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={helpLine} /></button> | <ChoiceCard data-sell-choice="helpr" onClick={() => setGettingHelp(true)} title="Have a Helpr list it for me" line="A Helpr photographs and lists it." />
  * @mutate src/components/ui/ChoiceCard.tsx | data-compact={compact ? "" : undefined} {...rest}>\n        {body}\n      </Link> | {...rest}>\n        {body}\n      </Link>
  * @mutate src/lib/i18n/enDeclSell.ts | "dsc.bunchLine": "Photos of everything; we write each one.", | "dsc.bunchLine": "Add photos of everything, and we write each one of the listings for you.",
- * @mutate src/components/declutter/DeclutterSellChooser.tsx |             <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />\n |
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx |             <GetHelpSellingSheet open={gettingHelp} onOpenChange={setGettingHelp} />\n | 
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <nav aria-label={t("dsc.moreWays")} data-sell-other="" | <nav aria-label={t("dsc.moreWays")} hidden data-sell-other=""
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {movingOut && <Link data-sell-choice="move" |               {true && <Link data-sell-choice="move"
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {wanted && <Link data-sell-choice="wanted" |               {true && <Link data-sell-choice="wanted"
@@ -191,13 +191,14 @@ describe("What do you want to sell?", () => {
     // A role query skips anything hidden, so the More ways row must really be on screen.
     expect(screen.getByRole("link", { name: WANTED }).getAttribute("data-sell-choice")).toBe("wanted");
     fireEvent.click(document.querySelector('[data-sell-choice="helpr"]')!);
-    const sheet = await screen.findByRole("dialog");
-    // FTU-1235: the chooser's words name the same thing as the sheet.
-    expect(document.querySelector('[data-sell-choice="helpr"]')!.textContent).toBe("Have a Helpr list it Hire a local Helpr to take the photos and list it. You set what you pay them.");
-    expect(within(sheet).getByText("How having a Helpr list it works")).toBeTruthy();
+    // FTU-0843: the one "Get help selling" row opens the choice sheet; Hire a local Helpr then explains itself.
+    expect(document.querySelector('[data-sell-choice="helpr"]')!.textContent).toBe("Get help selling A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.");
+    fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
+    const sheet = await screen.findByRole("dialog", { name: /How hiring a local Helpr works/ });
+    expect(within(sheet).getByText("How hiring a local Helpr works")).toBeTruthy();
     for (const t of ["Who helps", "What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell"]) expect(within(sheet).getByText(t)).toBeTruthy();
     expect(sheet.textContent).not.toContain("Claude");
-    fireEvent.click(within(sheet).getByRole("button", { name: "Continue" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Post the job" }));
     expect(await screen.findByText("job form")).toBeTruthy();
   });
 

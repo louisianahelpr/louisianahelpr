@@ -138,6 +138,9 @@ function baseReads(now: number): Record<string, unknown> {
     declutter_seller_delivery_offer: { available: true, reason: null, rate_cents: 800, base_rate_cents: 800, free_over_cents: null, items_cents: 4000, radius_miles: 10, dropoff_area: "Mid-City, Baton Rouge", slot_minutes: 60, slots: [hoursFrom(now, 26), hoursFrom(now, 28)], held_slot: null },
     declutter_order_place: [{ label: null, area: "Mid-City, Baton Rouge", address: "1234 Sample St, Baton Rouge, LA 70806", lat: 30.45, lng: -91.15, weekdays: WEEKDAYS }],
     declutter_item_address: [{ pickup_address: "1234 Sample St, Baton Rouge, LA 70806", pickup_lat: 30.45, pickup_lng: -91.15 }],
+    // FTU-0850: a house the map found, and nothing left to confirm.
+    declutter_item_spot_set_by_seller: false,
+    declutter_my_unconfirmed_spots: [],
     declutter_donation_partners_near: [{ id: "00000000-0000-4000-d000-000000000062", name: "St. Vincent de Paul (sample)", address: "220 St Vincent St, Baton Rouge", parish: "East Baton Rouge", takes: "Furniture, housewares", miles: 3.4, chosen: false }],
     declutter_seller_delivery_booking: null,
     helpr_task_view: null,

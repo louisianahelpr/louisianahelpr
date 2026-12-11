@@ -5,7 +5,7 @@
  * English line added to them later fails there too.
  *
  * @mutate src/components/declutter/ManagerPanel.tsx | aria-hidden>{t("dsl.mgr.memberName")}</p> | aria-hidden>Member's name</p>
- * @mutate src/components/declutter/ManagerPanel.tsx | onClick={() => setOpen(true)}>{t("dsl.mgr.askSomeone")}</Button> | onClick={() => setOpen(true)}>Ask someone</Button>
+ * @mutate src/components/declutter/ManagerPanel.tsx | onClick={() => setHelpOpen(true)}>{t("sf.hl.title")}</Button> | onClick={() => setHelpOpen(true)}>Get help selling</Button>
  * @mutate src/components/declutter/ManagerPanel.tsx | {offered ? t("dsl.mgr.askedToHelp", { name }) : t("dsl.mgr.managedBy", { name })} | {offered ? `Asked ${name} to help` : `Managed by ${name}`}
  * @mutate src/components/declutter/ManagerPanel.tsx | {t("dsl.mgr.youGet", { share: shareLine(g), seller: g.seller_first_name })} | You get {shareLine(g)}. {g.seller_first_name} approves each listing before it posts.
  * @mutate src/components/declutter/ManagerActForSeller.tsx | disabled={!text.trim() \|\| send.isPending}>{t("dsl.mgr.sendAnswer")}</Button> | disabled={!text.trim() \|\| send.isPending}>Send answer</Button>
@@ -23,6 +23,7 @@ const st = vi.hoisted(() => ({
   grants: [] as unknown[],
   shares: [] as unknown[],
 }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k !== "shops" }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useStripeConnectStatus", () => ({ useStripeConnectStatus: () => ({ payoutPrompt: { kind: "setup" }, refetchStatus: () => {} }) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
@@ -89,16 +90,19 @@ afterEach(() => {
 describe("Q4-56 FTU-0849: the manager cards and Meetup times read in Spanish", () => {
   it("FTU-0849: the ask-a-friend card and its form have no English line for a Spanish member", async () => {
     await spanish();
-    const { container } = wrap(<ManagerPanel />);
-    expect(screen.getByRole("heading", { name: es("dsl.mgr.title") })).toBeTruthy();
+    wrap(<ManagerPanel />);
+    // FTU-0843: the card is the one Get help selling button; the friend choice opens the form (in a sheet).
     fireEvent.click(screen.getByRole("button", { name: es("dsl.mgr.askSomeone") }));
+    fireEvent.click(screen.getByTestId("get-help-friend"));
+    expect(await screen.findByRole("heading", { name: es("dsl.mgr.title") })).toBeTruthy();
+    const container = document.body;
     for (const k of ["dsl.mgr.whatHandle", "dsl.mgr.memberName", "dsl.mgr.theirShare", "dsl.mgr.pctOption", "dsl.mgr.flatOption", "dsl.mgr.cancel", "dsl.mgr.stepPick"] as const) {
       expect(container.textContent?.toLowerCase(), k).toContain(es(k).toLowerCase());
     }
     expect(screen.getByPlaceholderText(es("dsl.mgr.searchByName"))).toBeTruthy();
     expect(screen.getByRole("radiogroup", { name: es("dsl.mgr.shareType") })).toBeTruthy();
     expect(container.textContent).toContain("Venta de $40 · $8 para esa persona · $32 para usted");
-    for (const w of ["Let a friend sell for you", "Ask someone", "What they handle", "Member's name", "Their share", "% of each sale", "$ per item", "Send offer", "Pick who helps you", " sale · ", "to you"]) {
+    for (const w of ["Let a friend sell for you", "Ask someone", "Get help selling", "Hire a local Helpr", "Ask a friend", "What they handle", "Member's name", "Their share", "% of each sale", "$ per item", "Send offer", "Pick who helps you", " sale · ", "to you"]) {
       expect(container.textContent, w).not.toContain(w);
     }
   });

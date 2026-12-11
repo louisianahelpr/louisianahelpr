@@ -5,6 +5,7 @@
  * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && ( | {!busy && sizePicked && (
  * @mutate src/components/declutter/SellSummaryCard.tsx | ${sizePicked ? "" : t("sf.sizeGuess")} | ${""}
  * @mutate src/components/declutter/useSellFlowState.ts |     if (urlItemId \|\| sizeKnown) return; |     return;
+ * @mutate src/components/declutter/useSellFlowState.ts | setSizePicked(back.sizePicked ?? back.sizeKnown === true); | setSizePicked(back.sizeKnown === true);
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | title={t("dsc.bunch")} line={t("dsc.bunchLine")} | title="Several at once" line={t("dsc.bunchLine")}
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | aria-label={t("dsc.title")}> | aria-label="Sell something">
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |                 {t("sf.ph.makeCover")} |                 Make cover
@@ -214,6 +215,24 @@ describe("Q4-56: listing an item", () => {
     expect(rowValue("size")).not.toContain("our guess");
   });
 
+  it("FTU-1769: a kept listing reopened still marks the AI's size as our guess; the seller's own pick is not", async () => {
+    h.user = { id: "u1" };
+    h.aiDraft = { title: "Dining chair", description: "One wooden chair.", category: "furniture", deliverySize: "large", conditionStars: 4, flagged: false, priceDollars: 15 };
+    const first = open();
+    await screen.findByRole("heading", { name: "Show it off" });
+    addPhotos("a.jpg");
+    await waitFor(() => expect(rowValue("title")).toBe("Dining chair"));
+    expect(rowValue("size")).toContain(", our guess");
+    await waitFor(() => expect(JSON.stringify([...h.disk.values()], (_k, v) => (v instanceof Blob ? "blob" : v))).toContain('"sizeKnown":true'));
+    first.unmount();
+    // The AI never answers on the reopened screen: only the kept work speaks.
+    h.aiDraft = null;
+    open();
+    await waitFor(() => expect(rowValue("title")).toBe("Dining chair"));
+    expect(rowValue("size")).toMatch(/^Large/);
+    expect(rowValue("size")).toContain(", our guess");
+  });
+
   it("DEC-313: with no AI answer the size follows the category as our guess, and never holds up Post", async () => {
     h.user = { id: "u1" };
     h.aiFails = true;
@@ -416,9 +435,9 @@ describe("Q4-56: the approval cards and review rows read in Spanish (FTU-1233)",
 
 describe("Q4-56: the Helpr-list-it sheet and the sell-for-me blanks read in Spanish (FTU-1233)", () => {
   const blanks = SELL_FOR_ME_BLANKS.map((b) => `${b.label}: ${b.placeholder}`).join("\n");
-  const english = ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell", "Not now", "Continue"];
+  const english = ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell", "Not now", "Post the job"];
 
-  it("FTU-1233: 'How having a Helpr list it works' has no English row or button for a Spanish member", async () => {
+  it("FTU-1233: 'How hiring a local Helpr works' has no English row or button for a Spanish member", async () => {
     setLang("es");
     await ensureLangLoaded();
     render(<MemoryRouter><HelprListExplainSheet open onClose={() => {}} /></MemoryRouter>);
@@ -427,7 +446,7 @@ describe("Q4-56: the Helpr-list-it sheet and the sell-for-me blanks read in Span
     expect(titles).toEqual(["sf.hl.whoTitle", "sf.hl.r1Title", "sf.hl.r2Title", "sf.hl.r3Title", "sf.hl.r4Title", "sf.hl.r5Title"].map((k) => esSellForm[k as keyof typeof esSellForm]));
     expect(sheet.textContent).toContain(esSellForm["sf.hl.r2Line"]);
     expect(screen.getByRole("button", { name: esSellForm["sf.hl.notNow"] })).toBeTruthy();
-    expect(screen.getByRole("button", { name: esSellForm["sf.hl.continue"] })).toBeTruthy();
+    expect(screen.getByRole("button", { name: esSellForm["sf.hl.postJob"] })).toBeTruthy();
     for (const w of english) expect(screen.queryByText(w), w).toBeNull();
     for (const r of HELPR_LIST_ROWS) expect(sheet.textContent, r.line).not.toContain(r.line);
   });

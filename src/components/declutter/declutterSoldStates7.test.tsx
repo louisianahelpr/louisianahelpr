@@ -13,6 +13,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.side === "seller" && <SellerDeliveryMoney itemsCents={items} problemOpen={!!problem} />} |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -58,7 +59,7 @@ vi.mock("./SellerDeliveryOrder", () => ({ SellerDeliveryOrderPanel: () => null }
 vi.mock("./DeclutterAddHelpr", () => ({ AddHelprPanel: () => null }));
 vi.mock("./DeclutterRefundRequest", () => ({ DeclutterRefundPanel: () => null }));
 vi.mock("./DeclutterOrderTalk", () => ({ OrderTalkButton: () => null }));
-vi.mock("./DeclutterPorchPlaces", () => ({ OrderPorchPlace: () => null }));
+vi.mock("./DeclutterPorchPlaces", () => ({ OrderPorchPlace: () => null, AfterSpotConfirmed: ({ children }: { children: ReactNode }) => <>{children}</> }));
 
 import { fetchMyCart } from "@/lib/declutter/api";
 import { PaidOrdersSection } from "./DeclutterHandoverViews";

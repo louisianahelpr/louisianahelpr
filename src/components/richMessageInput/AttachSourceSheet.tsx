@@ -51,7 +51,7 @@ export const AttachSourceSheet = ({
         side="top"
         sideOffset={8}
         collisionPadding={16}
-        aria-label="Attach"
+        aria-label={t("msg.attach")}
         className="w-[300px] max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto overscroll-contain p-4 rounded-ds-lg"
         // The premium gradient fades to 74% alpha, and this panel floats over
         // the open thread: painted as the `background` shorthand (which also

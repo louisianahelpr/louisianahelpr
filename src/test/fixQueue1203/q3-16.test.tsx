@@ -26,7 +26,7 @@
  * @mutate src/components/notificationPanel/NotificationListStates.tsx |         {isOnline() ? t("notif.loadFailedOurSide") : t("notif.loadFailedOffline")} |         {t("notif.loadFailedOurSide")}
  * @mutate src/pages/messages/useMessageSections.tsx |     else if (section === "declutter" && hasLiveListing) { |     else if (false) {
  * @mutate src/components/notificationPanel/notificationPanelHelpers.tsx | n.type === "job_match" && n.title === JOB_POSTED_BROADCAST_TITLE && | n.type === "job_match" &&
- * @mutate src/lib/i18n/enNotifPrefs.ts | "Warnings about payments and payouts, disputes, account holds and replies from our support team." | "Disputes, account holds, expired jobs and last-chance review reminders."
+ * @mutate src/lib/i18n/enNotifPrefs.ts | "Warnings about payments and payouts, disputes, account holds, application results and replies from our support team." | "Disputes, account holds, expired jobs and last-chance review reminders."
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -303,10 +303,10 @@ describe("Q3-16 Notification settings", () => {
 
   it("FTU-0489 review: Account and safety alerts names what that switch really sends, in both languages", () => {
     // FTU-0488 (Q4-48): info/success notices (support replies) moved here, so the line names them.
-    const en = "Warnings about payments and payouts, disputes, account holds and replies from our support team.";
+    const en = "Warnings about payments and payouts, disputes, account holds, application results and replies from our support team.";
     expect(rows.find((r) => r.key === "system_alerts")?.description).toBe(en);
     expect(enNotifPrefs["np.d.system_alerts"]).toBe(en);
-    expect(esNotifPrefs["np.d.system_alerts"]).toBe("Avisos sobre pagos y depósitos, disputas, suspensiones de cuenta y respuestas de nuestro equipo de ayuda.");
+    expect(esNotifPrefs["np.d.system_alerts"]).toBe("Avisos sobre pagos y depósitos, disputas, suspensiones de cuenta, resultados de solicitudes y respuestas de nuestro equipo de ayuda.");
     // Expired jobs go to Job updates and the last review reminder to Reviews (_shared/notificationTypes.ts), not here.
     const routes = src("supabase/functions/_shared/notificationTypes.ts");
     expect(routes).toMatch(/expired:\s*\{ prefCol: 'email_job_updates'/);

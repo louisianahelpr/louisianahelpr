@@ -130,7 +130,7 @@ describe("DEC-124: buyer notices say the one price the app shows", () => {
 // @mutate supabase/migrations/20261211050000_q4_112_seller_takes_back_a_counter_or_saver_offer.sql |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents + public.declutter_buyer_fee_cents(p_amount_cents) |                     to_char(CASE WHEN v_side = 'seller' THEN p_amount_cents
 // @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |              to_char((v_rules.floor_price_cents + public.declutter_buyer_fee_cents(v_rules.floor_price_cents)) / 100.0, 'FM999990.00'), |              to_char(v_rules.floor_price_cents / 100.0, 'FM999990.00'),
 // @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |                                 public.declutter_price_text(NEW.current_price_cents + public.declutter_buyer_fee_cents(NEW.current_price_cents))) END; |                                 public.declutter_price_text(NEW.current_price_cents)) END;
-// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |                   OR (c2.order_id = v_existing.id AND v_existing.stripe_checkout_session_id IS NOT NULL)) |                   OR false)
+// @mutate supabase/migrations/20261211060150_ftu1761_paid_checkout_leaves_free_claims_out.sql |                   OR (c2.order_id = v_existing.id AND v_existing.stripe_checkout_session_id IS NOT NULL)) |                   OR false)
 describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the buyer's price", () => {
   const FIX = "20261203181503";
   const fee = (x: string) => `${x} + public.declutter_buyer_fee_cents(${x})`;
@@ -181,7 +181,7 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
   });
 
   it("DEC-122: start_checkout lets a line on the open order with a page reach its idempotent return; my_cart says pay_until", () => {
-    expect(defs.get("declutter_start_checkout")?.file).toContain(FIX);
+    expect(defs.get("declutter_start_checkout")?.file).toContain("20261211060150"); // FTU-1761 restated it after DEC-122 (FIX), leaving free claims out of the paid checkout
     const start = def("declutter_start_checkout");
     expect(start.match(/OR \(c2?\.order_id = v_existing\.id AND v_existing\.stripe_checkout_session_id IS NOT NULL\)/g)?.length).toBe(2);
     // The BUY-1 window itself is kept for every other line.

@@ -3,7 +3,7 @@
  * refund panel (DeclutterRefundRequest.tsx) and nowhere else (src/test/declutterReturns.test.ts). Owner 2026-10-29:
  * only the two free ways, no paid Helpr trip. Every rule is the server's; this only shows them and sends choices.
  */
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -28,6 +28,8 @@ import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { t } from "@/lib/i18n/language";
 import { orderWhen } from "@/lib/declutter/timeLeft";
 import { ReturnDropPhotoSheet } from "./DeclutterReturnDropSheet";
+
+const ConfirmPickupSpot = lazy(() => import("./ConfirmPickupSpot").then((m) => ({ default: m.ConfirmPickupSpot })));
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclRefund";
 
@@ -202,7 +204,13 @@ export function DeclutterReturnSellerInfo({ v, who }: { v: RefundRequestView; wh
   if (r.return_way === "drop_off") {
     return r.return_dropped_off_at
       ? <p className="text-sm" data-return-dropped="">{t("drt.sellerDropped", { who: cap(who), when: at(r.return_dropped_off_at) })}</p>
-      : <p className="text-sm" data-return-drop-off="">{r.return_day ? t("drt.sellerBringsDay", { who: cap(who), day: returnDayWords(r.return_day) }) : t("drt.sellerBrings", { who: cap(who) })}</p>;
+      : (
+        <>
+          <p className="text-sm" data-return-drop-off="">{r.return_day ? t("drt.sellerBringsDay", { who: cap(who), day: returnDayWords(r.return_day) }) : t("drt.sellerBrings", { who: cap(who) })}</p>
+          {/* FTU-0850: a spot never confirmed can't be checked against the buyer's return photo. */}
+          <Suspense fallback={null}><ConfirmPickupSpot orderId={v.order_id} quiet returning /></Suspense>
+        </>
+      );
   }
   return (
     <div className="space-y-1" data-return-collect="">

@@ -5,7 +5,7 @@
  * (ROW: rounded-2xl, border, bg-card, px-4 py-3) and the age gate's props. The hand-made ratchet lost the file's entry
  * (2 buttons) in the same commit.
  *
- * @mutate src/components/declutter/SellItForMe.tsx | <ListRow className={ROW} onClick={tap} | <button type="button" className={ROW} onClick={tap}
+ * @mutate src/components/declutter/SellItForMe.tsx | <ListRow className={ROW} onClick={() => setOpen(true)} | <button type="button" className={ROW} onClick={() => setOpen(true)}
  * @mutate src/components/declutter/SellItForMe.tsx | <ListRow className={ROW} onClick={hireHelpr} data-testid="sell-for-me-hire-helpr" {...gatedProps("post")}> | <ListRow className={ROW} onClick={hireHelpr} data-testid="sell-for-me-hire-helpr">
  */
 import { describe, expect, it } from "vitest";
@@ -23,7 +23,7 @@ describe("Sell it for me's rows are the shared ListRow (Q2709)", () => {
     const hire = rows.find((t) => t.includes('data-testid="sell-for-me-hire-helpr"'));
     expect(entry, "the entry row is not a ListRow").toBeDefined();
     expect(hire, "the hire row is not a ListRow").toBeDefined();
-    expect(entry!).toContain('gatedProps("post")');
+    // FTU-0843: the entry only opens the sheet; the age gate sits on the sheet's Hire a local Helpr row.
     expect(hire!).toContain('{...gatedProps("post")}');
     expect(src).toContain('const ROW = "gap-3 rounded-2xl border border-border bg-card px-4 py-3";');
     expect(src).not.toMatch(/<button\b/);

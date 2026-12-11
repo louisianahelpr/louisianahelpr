@@ -292,7 +292,10 @@ export function useSellFlowState(urlItemId: string | null) {
   const problem = useMemo(() => formProblem(form), [form]);
   // Size is never guessed as chosen (audit single-free #15): the photo tool's answer, or the seller's own pick.
   const [sizePicked, setSizePicked] = useState(false);
-  const sizeKnown = sizePicked || ai.state.status === "done";
+  // FTU-1769: a kept listing's size answer (from the AI or the seller) is "answered" after a reload, but only the
+  // seller's own pick (sizePicked) drops the "our guess" label.
+  const [sizeRestored, setSizeRestored] = useState(false);
+  const sizeKnown = sizePicked || sizeRestored || ai.state.status === "done";
   // DEC-313: size is not one of the owner's six, so it never holds up Post. Until the photo tool or the seller answers
   // it, a new listing's size follows its category (furniture and appliances need a truck), shown as our guess.
   useEffect(() => {
@@ -327,7 +330,7 @@ export function useSellFlowState(urlItemId: string | null) {
   // Area 06 H1 (11-18): "Give away free" (?free=1) never silently opens a priced kept draft. A priced one waits for the
   // seller's answer: start a free listing, or continue the draft.
   const [freeOrDraft, setFreeOrDraft] = useState<BroughtBack | null>(null);
-  const keptWork = useSellSaved(urlItemId || answer ? undefined : (user?.id ?? (isGuest ? GUEST_SELLER : undefined)), { form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, aiMemory: ai.memory.current, sizeKnown, categoryKnown, conditionKnown, newItemId: newItemId.current }, held, (back) => {
+  const keptWork = useSellSaved(urlItemId || answer ? undefined : (user?.id ?? (isGuest ? GUEST_SELLER : undefined)), { form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, aiMemory: ai.memory.current, sizeKnown, sizePicked, categoryKnown, conditionKnown, newItemId: newItemId.current }, held, (back) => {
     if (!urlItemId && startsFree(params) && !back.form.free) {
       setFreeOrDraft(back);
       // Deep audit 11-22 #52: nothing saves until the seller answers, so leaving without an answer keeps the draft.
@@ -336,7 +339,9 @@ export function useSellFlowState(urlItemId: string | null) {
     bringBack(back);
   }, stagedPaths);
   function bringBack(back: BroughtBack) {
-    setSizePicked(back.sizeKnown === true);
+    // Kept before FTU-1769 (no sizePicked saved): an answered size counts as the seller's own, as it did.
+    setSizePicked(back.sizePicked ?? back.sizeKnown === true);
+    setSizeRestored(back.sizeKnown === true);
     // Kept before FTU-0839 (no flags saved): a category other than "Other" was chosen; the condition followed the size.
     setCategoryKnown(back.categoryKnown ?? back.form.category !== "other");
     setConditionKnown(back.conditionKnown ?? back.sizeKnown === true);
@@ -415,7 +420,7 @@ export function useSellFlowState(urlItemId: string | null) {
     }
     setSaving(true);
     try {
-      const c = await place.locate(form.pickupAddress);
+      const c = await place.locate(form.pickupAddress, { forPickup: true });
       const fields: DraftFields = {
         title: form.title.trim(),
         description: form.description.trim(),

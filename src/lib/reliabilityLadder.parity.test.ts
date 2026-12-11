@@ -7,6 +7,7 @@ import {
   CANCELLATION_LADDER_RUNGS,
 } from "./reliabilityLadder";
 import { readdirSync } from "../test/helpers/trackedFiles";
+import { enMessages } from "@/lib/i18n/enMessages";
 
 /**
  * Consequence-ladder ↔ copy parity.
@@ -337,11 +338,13 @@ describe("message-violation ladder — client copy ↔ apply_message_violation_c
     // the server never acts on — and into logViolation's read of the RPC's
     // own verdict, gated on `action === "warning"`. It now only shows once
     // the server has actually recorded a first strike.
+    // FTU-0473: the toast words live in enMessages (so a Spanish member reads them); logViolation shows them by key.
+    expect(LOG_VIOLATION).toContain('t("msg.strike1")');
     expect(
-      LOG_VIOLATION,
-      "logViolation's first-warning toast no longer says a second offence is a final warning — " +
+      enMessages["msg.strike1"],
+      "the first-warning toast no longer says a second offence is a final warning — " +
         `the RPC applies '${ladder[2]}' on strike 2`,
-    ).toContain("a second one is a final warning");
+    ).toContain("A second one is a final warning");
     expect(
       LOG_VIOLATION,
       `logViolation's first-warning toast must be gated on the RPC's own '${ladder[1]}' verdict`,
@@ -355,14 +358,16 @@ describe("message-violation ladder — client copy ↔ apply_message_violation_c
   });
 
   it("the final-warning toast quotes the same restriction length as the SQL", () => {
+    expect(LOG_VIOLATION).toContain('t("msg.strike2")');
+    expect(LOG_VIOLATION).toContain('t("msg.strike3")');
     expect(
-      LOG_VIOLATION,
-      `logViolation's final_warning toast must say "restricted for ${days} days" ` +
+      enMessages["msg.strike2"],
+      `the final_warning toast must say "restricted for ${days} days" ` +
         `(SQL: p_suspension_days => ${days})`,
     ).toContain(`restricted for ${days} days`);
     expect(
-      LOG_VIOLATION,
-      `logViolation's pending_ban_review toast must say "restricted for ${days} days"`,
+      enMessages["msg.strike3"],
+      `the pending_ban_review toast must say "restricted for ${days} days"`,
     ).toMatch(new RegExp(`account is restricted for ${days} days`));
     // Both toasts key off the RPC's own action strings — a rename in SQL that
     // isn't mirrored here silently shows the user nothing at all.
@@ -376,6 +381,7 @@ describe("message-violation ladder — client copy ↔ apply_message_violation_c
       ["logViolation.ts", LOG_VIOLATION],
     ] as const) {
       const toastCopy = [...text.matchAll(/"([^"]{40,})"/g)].map((m) => m[1]);
+      if (name === "logViolation.ts") toastCopy.push(enMessages["msg.strike1"], enMessages["msg.strike2"], enMessages["msg.strike3"]);
       for (const line of toastCopy) {
         expect(
           /permanently banned|permanent ban/i.test(line) && !/never|only ever|no automatic/i.test(line),

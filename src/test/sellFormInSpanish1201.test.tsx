@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/declutterUi.tsx | <label htmlFor={id} className="min-h-11 flex-1">{t("decl.taxFree.tick")}</label> | <label htmlFor={id} className="min-h-11 flex-1">All of this is true</label>
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx | {free ? t("sf.tipFree") : t("sf.tipSell")} | {free ? "Good photos" : "Photos that sell"}
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx | : t("sf.addPhotosTile")} | : "Add photos"}
- * @mutate src/components/declutter/SellItForMe.tsx | <span className="block text-xs text-muted-foreground">{t("sf.sifm.sub")}</span> | <span className="block text-xs text-muted-foreground">A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.</span>
+ * @mutate src/components/declutter/SellItForMe.tsx | return shopsOn ? t("gh.sub") : t("gh.subFriend"); | return "Hire a local Helpr, ask a friend, or ask a local business.";
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
@@ -53,8 +53,8 @@ const ENGLISH = [
   "Good photos",
   "Daylight, a plain background",
   "Add photos",
-  "Have a Helpr list it",
-  "A local Helpr comes over and helps take the photos",
+  "Get help selling",
+  "Hire a local Helpr, ask a friend, or ask a local business.",
 ];
 
 describe("the sell form's photo tile, tip, Sell it for me and tax promises follow the member's language (audit 12-1 #5)", () => {
@@ -92,7 +92,7 @@ describe("the sell form's photo tile, tip, Sell it for me and tax promises follo
     const { container } = show();
     const text = container.textContent ?? "";
     for (const w of ENGLISH) expect(text, w).not.toContain(w);
-    for (const w of ["Compré este artículo", "Todo esto es cierto para lo que estoy anunciando", "Esto es mío.", "Fotos que venden", "Buenas fotos", "Agregar fotos", "Que un Helpr lo publique"]) {
+    for (const w of ["Compré este artículo", "Todo esto es cierto para lo que estoy anunciando", "Esto es mío.", "Fotos que venden", "Buenas fotos", "Agregar fotos", "Pedir ayuda para vender"]) {
       expect(text, w).toContain(w);
     }
   });

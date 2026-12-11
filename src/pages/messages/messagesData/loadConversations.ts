@@ -418,6 +418,7 @@ export async function fetchConversations(
     lastMessageSenderId: last.sender_id,
     lastMessageAttachmentPath: last.attachment_url,
     lastMessageAttachmentMime: last.attachment_mime,
+    lastMessageIsSystem: last.is_system === true,
     // Pre-resolved by the batched createSignedUrls call above so each
     // ConversationRow can render its thumb without its own request.
     // `null` for non-image attachments (row will skip the thumb branch).

@@ -227,3 +227,25 @@ describe("Q4-97 DEC-417 DEC-418 Wanted alerts", () => {
     expect(body.indexOf("INSERT INTO public.declutter_wanted_matches")).toBeLessThan(body.indexOf("public.declutter_offers o"));
   });
 });
+
+// @mutate supabase/migrations/20261211181500_q4_97_wanted_pairs_text_index.sql |      AND i.search_tsv @@ q.tsq |      AND to_tsvector('english', i.title \|\| ' ' \|\| i.description) @@ public.declutter_wanted_tsquery(w.what)
+describe("Q4-97 DEC-432 Wanted matches use the listing text index", () => {
+  const defs = effectiveDefs(join(root, "supabase/migrations"));
+  const def = defs.get("declutter_wanted_pairs");
+  const body = blankSqlComments(def?.stmt ?? "");
+  const mig = blankSqlComments(readFileSync(join(root, "supabase/migrations/20261211181500_q4_97_wanted_pairs_text_index.sql"), "utf8"));
+
+  it("DEC-432: the newest pairs reads the stored search_tsv, builds the post's tsquery once and narrows by latitude first", () => {
+    expect(def?.file).toBe("20261211181500_q4_97_wanted_pairs_text_index.sql");
+    expect(body).toContain("i.search_tsv @@ q.tsq");
+    expect(body).toContain("OFFSET 0) q");
+    expect(body).not.toContain("to_tsvector(");
+    expect(body).toMatch(/i\.area_lat BETWEEN w\.area_lat - \(w\.radius_miles \/ 68\.0\)/);
+    expect(body).toContain("public.declutter_miles(w.area_lat, w.area_lng, i.area_lat, i.area_lng) <= w.radius_miles");
+  });
+
+  it("DEC-432: the listings get a generated search_tsv with a GIN index", () => {
+    expect(mig).toMatch(/ADD COLUMN IF NOT EXISTS search_tsv tsvector\s+GENERATED ALWAYS AS \(to_tsvector\('english'::regconfig/);
+    expect(mig).toMatch(/CREATE INDEX IF NOT EXISTS declutter_items_search_tsv_idx ON public\.declutter_items USING gin \(search_tsv\)/);
+  });
+});

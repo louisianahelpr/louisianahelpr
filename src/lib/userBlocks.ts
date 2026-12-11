@@ -2,6 +2,7 @@ import type { PostgrestError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { report } from "@/lib/errorLogger";
+import { t } from "@/lib/i18n/language";
 import { loadModule } from "@/lib/loadModule";
 // The refusal copy (about 100 KB raw) loads only when the server refuses, not with every screen that can ask
 // (AUD31-60/66, the /home cut). Guard: src/test/homeLoadsSectionReadsLazily.test.ts.
@@ -183,13 +184,14 @@ export async function blockUser(
 
   if (error) {
     report(error, { severity: "warning", tags: { source: "userBlocks.blockUserAndSettle" } });
+    await import("@/lib/i18n/enMessages");
     const message =
       isMissingRpcNamed(error, "block_user_and_settle")
-        ? "Blocking is briefly unavailable while an update finishes deploying. Please try again in a minute."
+        ? t("msg.blk.unavailable")
         // audit-1201 #193 (12-02): never the raw database text ("cannot execute INSERT in a read-only
         // transaction", a bare "not_authenticated"). An unmapped error gets the plain sentence; the raw
         // error is in report() above.
-        : ((await lifecycleErrors())?.rpcErrorMessage("block_user_and_settle", error) ?? "Couldn't block this person — try again?");
+        : ((await lifecycleErrors())?.rpcErrorMessage("block_user_and_settle", error) ?? t("msg.blk.failed"));
     return { ok: false, cancelledJobIds: [], settled: [], error: message };
   }
 

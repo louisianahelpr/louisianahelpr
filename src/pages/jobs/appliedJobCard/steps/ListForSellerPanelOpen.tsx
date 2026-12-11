@@ -35,6 +35,7 @@ import {
 import { NativeSelect } from "@/components/ui/select";
 import type { MsgKey } from "@/lib/i18n/en";
 import { t } from "@/lib/i18n/language";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enListForSeller";
 
@@ -201,7 +202,7 @@ export default function ListForSellerPanelOpen({ jobId, job, posterName }: Panel
   // FTU-0549 / DEC-548: Delete asks first; a deleted draft and its photos can't come back.
   const [asking, setAsking] = useState<HelprJobListing | null>(null);
   const key = ["declutter", "helpr-job-listings", jobId];
-  const { data: rows = [] } = useQuery({ queryKey: key, queryFn: () => fetchHelprJobListings(jobId) });
+  const { data: rows = [], isError: listFailed, isSuccess: listLoaded, refetch: refetchRows } = useQuery({ queryKey: key, queryFn: () => fetchHelprJobListings(jobId) });
   const refresh = () => void qc.invalidateQueries({ queryKey: key });
   const send = useMutation({
     mutationFn: () => helprSendListings(jobId),
@@ -229,6 +230,8 @@ export default function ListForSellerPanelOpen({ jobId, job, posterName }: Panel
       </p>
       {/* The two actions come first, above the list, so on a phone they are on screen without scrolling past every
           listing (b55's 375 check: below the fold, under the bottom bar). */}
+      {/* DEC-528: a failed read used to look like an empty list, so the Helpr added the same listings again. */}
+      {listFailed && <ErrorState variant="inline" title={t("lfs.loadFailed", { name: seller })} onRetry={() => void refetchRows()} />}
       {adding || editing
         ? <ListingForm key={editing?.item_id ?? "new"} jobId={jobId} helprId={user.id} seller={seller} town={job.location} editing={editing} onDone={close} onFailed={refresh} />
         : (
@@ -238,7 +241,7 @@ export default function ListForSellerPanelOpen({ jobId, job, posterName }: Panel
                 {drafts === 1 ? t("lfs.sendOne", { name: seller }) : t("lfs.sendAll", { count: drafts, name: seller })}
               </Button>
             )}
-            <Button variant="outline" className="w-full rounded-full" onClick={() => setAdding(true)}>{t("lfs.add", { name: seller })}</Button>
+            <Button variant="outline" className="w-full rounded-full" disabled={!listLoaded} onClick={() => setAdding(true)}>{t("lfs.add", { name: seller })}</Button>
           </div>
         )}
       {rows.length > 0 && (

@@ -699,16 +699,17 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   // DEC-383
   "dfc.buyer.open": "¿No puede ir? Cancele esta recogida",
   "dfc.buyer.title": "¿Cancelar su recogida gratis?",
-  "dfc.buyer.body": "Vuelve a estar disponible para los demás que lo pidieron. Sin falta, y no se cobró nada.",
+  "dfc.buyer.body": "Vuelve a estar disponible para los demás que lo pidieron. No recibe ninguna falta y no se cobró nada.",
   "dfc.buyer.go": "Cancelar recogida",
   "dfc.buyer.keep": "Mantener mi recogida",
   "dfc.seller.open": "Cancelar esta recogida",
   "dfc.seller.title": "¿Cancelar esta recogida gratis?",
-  "dfc.seller.body": "Le avisamos. Sin falta. Vuelva a publicarlo para que otra persona que lo pidió lo reciba, o quítelo si ya no lo tiene.",
+  "dfc.seller.body": "Le avisaremos a la otra persona. No recibe ninguna falta. Vuelva a publicarlo para que otra persona que lo pidió lo reciba, o quítelo si ya no lo tiene.",
   "dfc.seller.backUp": "Volver a publicarlo",
   "dfc.seller.gone": "Ya no lo tengo",
   "dfc.seller.keep": "Mantener la recogida",
   "dfc.done": "Recogida cancelada.",
+  "dfc.stayedDown": "Recogida cancelada. El artículo se quedó sin publicar porque ahora no puede publicar.",
   "dpf.useNoShow": "¿No se presentaron? Use \"No se presentó\" en su lugar. Tienen 24 horas para responder.",
   "dpf.useNotPutOut": "¿No estaba en el porche? Use \"No lo dejaron afuera\" en su lugar. El vendedor tiene 24 horas para responder.",
   // Fix queue 12-03 Q4-95 (DEC-185, DEC-241, DEC-247, FTU-0810, DEC-173).
@@ -729,4 +730,9 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dmt.chatPlace": "Elijan juntos un lugar público en el chat del pedido, como una tienda concurrida o el estacionamiento de la policía. No compartimos la dirección de nadie.",
   "dbuy.nx.chatMeet": "Escríbale al vendedor para acordar un lugar y una hora, y luego resérvela",
   "dpk.w.chatMeet": "Elija la hora que acordaron",
+  "dbk.remindFree": "Le recordaremos 1 hora antes. Si no llega, le damos una nueva hora. Si tampoco llega, el artículo vuelve a publicarse, usted recibe una falta y no puede pedir artículos gratis durante 30 días. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
+  "dbk.remindTrade": "Le recordaremos 1 hora antes. Si no llega, le damos una nueva hora. Si tampoco llega, se cancela el intercambio, usted recibe una falta y no puede pedir artículos gratis durante 30 días. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "dpd.routeSkips": "Una recogida que el mapa no encuentra por su dirección no está en esta ruta. Aparece arriba.",
+  "dpd.spotUnconfirmed": "El vendedor todavía tiene que confirmar el lugar exacto en el mapa. Las indicaciones aparecen aquí cuando lo haga.",
 };

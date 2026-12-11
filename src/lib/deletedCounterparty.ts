@@ -10,15 +10,21 @@
  * the PostgREST pair filter with `threadPairFilter`, which uses `is.null` for
  * the deleted side. Guard: src/test/messagesReceiverNullable.test.ts.
  */
+import { t } from "@/lib/i18n/language";
+import { enMessages } from "@/lib/i18n/enMessages";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import type { Conversation } from "@/components/messages/types";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
+/** The English source of the read-only notice. Show it with deletedAccountNotice(), which reads the member's language. */
+export const DELETED_ACCOUNT_NOTICE = enMessages["msg.notice.deleted"];
+
 /** Read-only notice that replaces the composer in that thread. Role-neutral. */
-export const DELETED_ACCOUNT_NOTICE =
-  "This account has been deleted. Your earlier messages are still here, but new messages can't be sent.";
+export function deletedAccountNotice(): string {
+  return t("msg.notice.deleted");
+}
 
 /**
  * The PostgREST `.or()` filter for one thread's messages between `me` and
@@ -34,7 +40,9 @@ export function threadPairFilter(me: string, other: string | null): string {
 }
 
 /** Toast when a send is refused because the other party has just deleted their account (Q334). */
-export const DELETED_ACCOUNT_TOAST = "This account has been deleted, so the message wasn't sent.";
+export function deletedAccountToast(): string {
+  return t("msg.toast.deleted");
+}
 
 /**
  * Q333/Q334: has the other party of this job thread deleted their account?

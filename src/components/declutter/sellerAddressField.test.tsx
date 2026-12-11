@@ -3,7 +3,7 @@
  * the city that's typed. It should also be set up like jobs: when I enter the address it should open from the populated
  * list and use that." Driven through the real AddressAutocomplete with a stand-in for Apple's search.
  *
- * @mutate src/components/declutter/SellPorchPlaces.tsx | const point = d.saved && d.saved.address.trim() === address ? d.saved : await place.locate(address); | const point = await place.locate(address);
+ * @mutate src/components/declutter/SellPorchPlaces.tsx | const point = d.saved && d.saved.address.trim() === address ? d.saved : await place.locate(address, { forPickup: true }); | const point = await place.locate(address);
  * @mutate src/components/declutter/SellerAddressField.tsx |             place.takePicked({ ...point, address });\n |
  * @mutate src/components/declutter/SellerAddressField.tsx | if (st && !/^(la\|louisiana)$/i.test(st)) { | if (false) {
  * @mutate src/components/declutter/SellerAddressField.tsx | onChange(address, city.trim() \|\| areaFromAddress(address)); | onChange(address, street);
@@ -32,10 +32,13 @@ const h = vi.hoisted(() => ({
   suggestions: [] as { displayLines: string[]; place: Record<string, unknown> }[],
   here: { lat: 30.4601, lng: -91.1601 },
   desktop: false,
+  /** FTU-0850: whether the server takes a street or town point as a marked one. */
+  marks: false,
 }));
 // The usual pickup times (fetchMyPickupWindows): none, so a new place starts at Sat 9-12 (LEAD-PLACE-TIMES).
 const noUsualTimes = { select: () => noUsualTimes, eq: () => noUsualTimes, order: () => Promise.resolve({ data: [], error: null }) };
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: h.rpc, from: () => noUsualTimes } }));
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), fetchUnconfirmedSpots: async () => [], markRoughPickupPoint: async () => h.marks }));
 vi.mock("@/lib/addressLookup", () => ({ lookUpAddress: h.lookup }));
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: vi.fn() }));
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => h.here }));
@@ -77,14 +80,14 @@ function open() {
 }
 async function newPlace() {
   open();
-  fireEvent.click(await screen.findByRole("button", { name: "Add a pickup place" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a pickup address" }));
   fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Camp" } });
   // LEAD-PLACE-TIMES: the hours editor already holds Sat 9-12 (no usual times), so Saturday is not tapped.
 }
 const addressBox = () => screen.getByLabelText("Address") as HTMLInputElement;
 const type = (v: string) => fireEvent.change(addressBox(), { target: { value: v } });
 const saved = () => h.rpc.mock.calls.filter(([n]) => n === "declutter_save_porch_place").map(([, a]) => a);
-const pressSave = () => fireEvent.click(screen.getByRole("button", { name: "Save place" }));
+const pressSave = () => fireEvent.click(screen.getByRole("button", { name: "Save address" }));
 
 afterEach(cleanup);
 afterEach(cleanup);
@@ -134,6 +137,20 @@ describe("a pickup place's address", () => {
     expect(saved()[0]).toMatchObject({ p_lat: h.here.lat, p_lng: h.here.lng });
   });
 
+  it("FTU-0850: a town-only place is saved with the town point once the server has marked it", async () => {
+    h.marks = true;
+    h.suggestions = [TOWN];
+    h.lookup.mockResolvedValue({ status: "approximate", lat: 30.45, lng: -91.15, precision: "town" });
+    await newPlace();
+    type("Baton");
+    fireEvent.click(await screen.findByText("Baton Rouge"));
+    await screen.findByText(/^You can save it now\. Before your first pickup/);
+    pressSave();
+    await waitFor(() => expect(saved()).toHaveLength(1));
+    h.marks = false;
+    expect(saved()[0]).toMatchObject({ p_lat: 30.45, p_lng: -91.15 });
+  });
+
   it("a pick with no point and the lookup down says the lookup is down, and saves nothing", async () => {
     h.suggestions = [{ ...HOUSE, place: { ...HOUSE.place, coordinate: undefined } }];
     h.lookup.mockResolvedValue({ status: "unavailable" });
@@ -168,7 +185,7 @@ describe("a pickup place's address", () => {
     fireEvent.click(await screen.findByText("9 Elm St"));
     await screen.findByText("Helpr works in Louisiana only. Pick a Louisiana address.");
     expect(addressBox().value).toBe("");
-    expect(screen.getByRole("button", { name: "Save place" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save address" })).toBeDisabled();
   });
 
   it.each(["missing-token", "error", "loading"])("MapKit %s: the same box takes a typed address, and the city typed is the area", async (status) => {

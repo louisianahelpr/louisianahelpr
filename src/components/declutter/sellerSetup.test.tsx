@@ -9,12 +9,12 @@
  * @mutate src/components/declutter/SellerSetup.tsx |   const [windows, setWindows] = useState<PickupWindow[]>(FIRST_SALE_WINDOWS); |   const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
  * Tester 5, 10-30: setup saved a town-only match as the exact point and called a lookup that was down "not found".
  * @mutate src/components/declutter/SellerSetup.tsx | locate: place.locate, | locate: (a: string) => place.locate(a, { allowApproximate: true }),
- * @mutate src/components/declutter/SellerSetup.tsx |             <AddressNeedsExactSpot typedAddress={address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} /> |
+ * @mutate src/components/declutter/SellerSetup.tsx |             <AddressNeedsExactSpot typedAddress={address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} saving /> |
  * @mutate src/components/declutter/SellerSetup.tsx |         address_lookup_unavailable: declutterErrorMessage({ message: "address_lookup_unavailable" }), |         address_lookup_unavailable: "We couldn't find that address. Check the street, city and ZIP.",
  * @mutate src/lib/declutter/sellerSetupSave.ts |     pickup: !s.hasPickup, |     pickup: false,
  * @mutate src/lib/declutter/sellerSetupSave.ts |     defaults: !s.hasSettings, |     defaults: false,
  * @mutate src/lib/declutter/sellerSetupSave.ts | export const anyNeeded = (n: SetupNeeds) => n.pickup \|\| n.times; | export const anyNeeded = (n: SetupNeeds) => n.pickup \|\| n.times \|\| n.defaults;
- * @mutate src/lib/declutter/sellerSetupSave.ts |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, acceptsTrades: false }; |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, freeAfterDays: 30, acceptsTrades: false };
+ * @mutate src/lib/declutter/sellerSetupSave.ts |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, handovers: handovers ?? SELLER_DEFAULTS.handovers, acceptsTrades: false }; |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, handovers: handovers ?? SELLER_DEFAULTS.handovers, freeAfterDays: 30, acceptsTrades: false };
  * @mutate src/pages/declutter/DeclutterSellPage.tsx |         <SellerSetupGate>\n          <Suspense fallback={<DeclutterSellSkeleton />}>\n            <BunchFlow moving={params.get("mode") === "moving"} />\n          </Suspense>\n        </SellerSetupGate> |         <BunchFlow moving={params.get("mode") === "moving"} />
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -37,6 +37,8 @@ const state = vi.hoisted(() => ({
   savedWindows: [] as unknown[],
   lookup: { status: "exact", lat: 30.45123, lng: -91.15456 } as unknown,
   here: { lat: 30.5001, lng: -92.1001 } as unknown,
+  marks: false,
+  setHere: [] as number[][],
 }));
 
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
@@ -49,6 +51,9 @@ vi.mock("@/lib/addressLookup", () => ({ lookUpAddress: async () => state.lookup 
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => state.here }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => state.last }));
+// FTU-0850: whether the server takes a street or town point as a marked one (false: before its migration).
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), markRoughPickupPoint: async () => state.marks,
+  markSellerSetPoint: async (lat: number, lng: number) => { state.setHere.push([lat, lng]); } }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
   ...(await orig<object>()),
   fetchMyPorchPlaces: async () => state.places,
@@ -89,6 +94,7 @@ function open() {
 }
 
 beforeEach(() => {
+  state.setHere = [];
   Object.assign(state, { places: [], savedPlaces: [], row: null, rows: [], last: null, windows: [], savedWindows: [], lookup: { status: "exact", lat: 30.45123, lng: -91.15456 }, here: { lat: 30.5001, lng: -92.1001 } });
 });
 afterEach(cleanup);
@@ -165,6 +171,8 @@ describe("one-time setup before posting", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await screen.findByText("the posting form");
     expect(state.savedPlaces[0]).toMatchObject({ address: "101 Sample Bayou Rd, Exampleville, LA 70000", area: "Exampleville", lat: 30.5001, lng: -92.1001 });
+    // FTU-0850: kept as a spot the seller set, so the buyer's Directions go to it (not before Save).
+    expect(state.setHere).toEqual([[30.5001, -92.1001]]);
   });
 
   it("a town-only match with times and settings still to save: nothing is written before the address is settled", async () => {
@@ -177,6 +185,20 @@ describe("one-time setup before posting", () => {
     await screen.findByRole("button", { name: /use my location/ });
     expect(state.rows).toHaveLength(0);
     expect(state.savedWindows).toHaveLength(0);
+  });
+
+  it("FTU-0850: leaving the typed address shows the note, and Save goes on with the marked town point", async () => {
+    Object.assign(state, { row: ROW, windows: [WINDOW], marks: true, lookup: { status: "approximate", lat: 30.5, lng: -92.1, precision: "town" } });
+    open();
+    const box = await screen.findByLabelText("Pickup address");
+    fireEvent.change(box, { target: { value: "101 Sample Bayou Rd, Exampleville, LA 70000" } });
+    fireEvent.blur(box);
+    await screen.findByText(/^You can save it now\. Before your first pickup/);
+    expect(state.savedPlaces).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    await screen.findByText("the posting form");
+    state.marks = false;
+    expect(state.savedPlaces[0]).toMatchObject({ lat: 30.5, lng: -92.1 });
   });
 
   it("the lookup being down is said apart from not found, and nothing is saved", async () => {

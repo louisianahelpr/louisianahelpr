@@ -83,6 +83,7 @@ const st = vi.hoisted(() => ({
 
 // TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
 vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k !== "shops" }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
@@ -152,6 +153,13 @@ beforeEach(() => {
   st.hits = [{ user_id: "d1", full_name: "Dana Rivers", avatar_url: null }, { user_id: "d2", full_name: "Dana Rivers", avatar_url: null }];
 });
 
+// FTU-0843: "Ask someone" is now the friend choice inside the one Get help selling sheet.
+async function openFriend() {
+  fireEvent.click(screen.getByRole("button", { name: "Get help selling" }));
+  fireEvent.click(screen.getByTestId("get-help-friend"));
+  await screen.findByText("Their share"); // the form is a lazy chunk
+}
+
 describe("Q1-03", () => {
   it("DEC-382: Pick asks first (who, when, everyone else turned away); nothing is given away until Give it to", async () => {
     const at = new Date(Date.now() + 26 * 3600e3).toISOString();
@@ -176,7 +184,7 @@ describe("Q1-03", () => {
 
   it("DEC-524: each member hit shows a photo, and the offer waits for a second look with the photo", async () => {
     mount(<ManagerPanel />);
-    fireEvent.click(screen.getByRole("button", { name: "Ask someone" }));
+    await openFriend();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search by name" }), { target: { value: "Da" } });
     const hits = await screen.findAllByRole("button", { name: "Dana R." });
     expect(hits.length).toBe(2);
@@ -310,9 +318,9 @@ describe("Q1-03", () => {
 
   it("FTU-1179: Let a friend sell offers only what a friend can do in the app, and promises no listing or pickups", async () => {
     mount(<ManagerPanel />);
+    await openFriend();
     expect(screen.getByText("Someone you trust answers offers and questions for you, and keeps a share of each sale.")).toBeTruthy();
     expect(screen.queryByText(/lists and answers/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Ask someone" }));
     fireEvent.change(screen.getByRole("searchbox", { name: "Search by name" }), { target: { value: "Da" } });
     fireEvent.click((await screen.findAllByRole("button", { name: "Dana R." }))[0]);
     const parts = document.querySelector("[data-manager-parts='setup']") as HTMLElement;

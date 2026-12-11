@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { markTalkRead } from "@/lib/declutter/talkRead";
 import { MY_ORDER_TALKS_KEY } from "@/lib/declutter/orderTalk";
+import { ORDER_TALKS_UNREAD_EVENT } from "@/lib/declutter/orderTalkUnread";
 
 export function useMarkTalkRead(kind: "order" | "handover", ref: string, messageCount: number | null) {
   const qc = useQueryClient();
@@ -18,6 +19,8 @@ export function useMarkTalkRead(kind: "order" | "handover", ref: string, message
     void (async () => {
       await markTalkRead(kind, ref);
       await qc.invalidateQueries({ queryKey: kind === "order" ? MY_ORDER_TALKS_KEY : ["declutter", "handover-talks"] });
+      // DEC-464: the Messages badge counts order chats too, so it reads again now that this one is read.
+      if (kind === "order") window.dispatchEvent(new CustomEvent(ORDER_TALKS_UNREAD_EVENT));
     })();
   }, [kind, ref, messageCount, qc]);
 }

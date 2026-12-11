@@ -171,13 +171,13 @@ describe("Q4-57", () => {
     expect(detailsBlocker({ title: p.title, description: answered, category: p.category })).toBeNull();
   });
 
-  it("DEC-546: the paid option is 'Have a Helpr list it' everywhere it is offered, and each row says how the money works", () => {
-    expect(en["sf.hl.title"]).toBe("Have a Helpr list it");
+  it("DEC-546: the help option is 'Get help selling' everywhere it is offered, and each row says how the money works", () => {
+    expect(en["sf.hl.title"]).toBe("Get help selling");
     expect(src("src/components/declutter/SellItForMe.tsx")).toMatch(/font-semibold text-sm">\{t\("sf\.hl\.title"\)\}/);
     expect(src("src/components/declutter/SellItForMe.tsx")).toMatch(/<SheetHero title=\{t\("sf\.hl\.title"\)\}/);
     expect(src("src/components/declutter/DeclutterSellChooser.tsx")).toMatch(/data-sell-choice="helpr"[^\n]*title=\{t\("sf\.hl\.title"\)\}/);
-    expect(en["dsc.more.helprLine"]).toMatch(/you set what you pay them/i);
-    expect(en["dsc.more.friendLine"]).toMatch(/keeps the share you set/);
+    expect(en["gh.hireMoney"]).toMatch(/pay for their time and keep every sale/i);
+    expect(en["gh.friendMoney"]).toMatch(/keep the share you set/);
     for (const old of ["A Helpr lists it", "How a Helpr helps you list"]) {
       expect(Object.values(en).some((v) => v === old), old).toBe(false);
     }
@@ -193,7 +193,7 @@ describe("Q4-57", () => {
     lfs.helprUpdateListing.mockResolvedValue(undefined);
     lfs.helprUploadListingPhoto.mockRejectedValueOnce(new Error("upload failed")).mockResolvedValue(undefined);
     const { container } = mount(<ListForSellerPanelOpen jobId="job-1" job={{ category: "declutter_help" }} posterName="Ann Guidry" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add listing for Ann" }));
+    fireEvent.click(await addEnabled());
     fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak chair" } });
     fireEvent.change(screen.getByLabelText("Price ($)"), { target: { value: "20" } });
@@ -215,14 +215,14 @@ describe("Q4-57", () => {
   it("FTU-0549: a new listing's town starts as the job's town (still editable); an edit never asks for it", async () => {
     lfs.fetchHelprJobListings.mockResolvedValue([]);
     mount(<ListForSellerPanelOpen jobId="job-1" job={{ category: "declutter_help", location: "Garden District, New Orleans, LA 70130" }} posterName="Ann Guidry" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add listing for Ann" }));
+    fireEvent.click(await addEnabled());
     const town = screen.getByLabelText("Neighborhood or town") as HTMLInputElement;
     expect(town.value).toBe("New Orleans");
     fireEvent.change(town, { target: { value: "Uptown" } });
     expect(town.value).toBe("Uptown");
     cleanup();
     mount(<ListForSellerPanelOpen jobId="job-1" job={{ category: "declutter_help", location: null }} posterName="Ann Guidry" />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add listing for Ann" }));
+    fireEvent.click(await addEnabled());
     expect((screen.getByLabelText("Neighborhood or town") as HTMLInputElement).value).toBe("");
   });
 
@@ -241,7 +241,7 @@ describe("Q4-57", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Delete" }).slice(-1)[0]!);
     await waitFor(() => expect(lfs.helprDeleteListing).toHaveBeenCalledWith("helpr-1", "item-1"));
     // The add form.
-    fireEvent.click(screen.getByRole("button", { name: "Add listing for Ann" }));
+    fireEvent.click(await addEnabled());
     const file = container.querySelector('input[type="file"]') as HTMLInputElement;
     expect(file.className).toBe("sr-only");
     expect(container.querySelector("[data-add-photos]")).toBeTruthy();
@@ -317,3 +317,10 @@ describe("Q4-57", () => {
     expect(home).toMatch(/<BulkHeading title=\{t\("decl\.sl\.yours"\)\} items=\{list\} bulk=\{bulk\} action=\{!searching && <SectionActionPill onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>\{sectionByKey\("declutter"\)\.add\.label\}<\/SectionActionPill>\} \/>/);
   });
 });
+
+
+async function addEnabled(): Promise<HTMLElement> {
+  const add = await screen.findByRole("button", { name: "Add listing for Ann" });
+  await waitFor(() => expect(add).not.toBeDisabled());
+  return add;
+}

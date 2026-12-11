@@ -83,6 +83,7 @@ import { buildRedirectUrl, isNativeRequest } from "../_shared/appUrl.ts";
 import { NONTAXABLE_TAX_CODE } from "../_shared/salesTax.ts";
 import { threeDSecureOptions } from "../_shared/threeDSecure.ts";
 import { requireFeature } from "../_shared/featureSwitch.ts";
+import { paidCheckoutLines } from "../_shared/paidCheckoutLines.ts";
 import { checkoutSurface, pageAnswer, pageServes, surfaceKeySuffix, surfaceRedirects } from "../_shared/embeddedCheckout.ts";
 import { geocodeDropoff, plausibleAddress, type AppleMapsAccess } from "../_shared/geocodeDropoff.ts";
 import { type RouteStore, routeInBackground, storeRoutedMiles } from "../_shared/appleRoutes.ts";
@@ -251,13 +252,15 @@ async function pickupTimeRefused(admin: Db, orderId: string, sellerId: string, h
 }
 
 async function porchRefused(admin: Db, buyerId: string, sellerId: string): Promise<boolean | null> {
-  const { data: lines, error: linesErr } = await admin.from("declutter_cart_items").select("item_id")
+  const { data: lines, error: linesErr } = await admin.from("declutter_cart_items").select("item_id, price_cents, source, checkout_by")
     .eq("buyer_id", buyerId).eq("seller_id", sellerId).eq("status", "in_cart");
   if (linesErr) {
     console.error(`[declutter-checkout] cart read failed: ${linesErr.message}`);
     return null;
   }
-  const ids = ((lines ?? []) as { item_id: string }[]).map((l) => l.item_id);
+  // FTU-1761: the lines the paid checkout takes (a free claim has its own free card).
+  const ids = paidCheckoutLines((lines ?? []) as { item_id: string; price_cents: number; source: string | null; checkout_by: string | null }[])
+    .map((l) => l.item_id);
   if (ids.length === 0) return false;
   const { data: off, error: offErr } = await admin.from("declutter_items").select("id").in("id", ids).eq("porch_ok", false).limit(1);
   if (offErr) {
@@ -277,13 +280,14 @@ async function handoverNotOffered(admin: Db, buyerId: string, sellerId: string, 
   // Shipping S3: 'ship' is not one of the ticked ways; the RPC checks every item has a parcel (ship_preset) instead.
   if (handover === "ship") return false;
   // The lines the RPC groups: in the cart and not past their checkout time (review nit 6).
-  const { data: lines, error: linesErr } = await admin.from("declutter_cart_items").select("item_id, price_cents")
+  const { data: lines, error: linesErr } = await admin.from("declutter_cart_items").select("item_id, price_cents, source, checkout_by")
     .eq("buyer_id", buyerId).eq("seller_id", sellerId).eq("status", "in_cart").gt("checkout_by", new Date().toISOString());
   if (linesErr) {
     console.error(`[declutter-checkout] cart read failed: ${linesErr.message}`);
     return null;
   }
-  const cart = (lines ?? []) as { item_id: string; price_cents: number }[];
+  // FTU-1761: the lines the paid checkout takes (a free claim has its own free card).
+  const cart = paidCheckoutLines((lines ?? []) as { item_id: string; price_cents: number; source: string | null; checkout_by: string | null }[]);
   const ids = cart.map((l) => l.item_id);
   if (ids.length === 0) return false;
   const { data: items, error: itemsErr } = await admin.from("declutter_items").select("id, handovers, porch_ok, price_cents").in("id", ids);

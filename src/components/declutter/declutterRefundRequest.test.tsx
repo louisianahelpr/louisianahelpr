@@ -62,6 +62,8 @@ vi.mock("@/lib/declutter/refundReturns", async (orig) => {
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 // D2-11: who made the handover (declutter_my_handover); the card's handover row.
 const handover = vi.hoisted(() => ({ row: { confirmed_by: "auto", picked_up_at: null } as { confirmed_by: string | null; picked_up_at: string | null } }));
+// FTU-0850: no pickup spot of this seller is waiting to be confirmed.
+vi.mock("@/lib/declutter/confirmSpot", () => ({ UNCONFIRMED_SPOTS_KEY: ["declutter", "unconfirmed-spots"], fetchUnconfirmedSpots: async () => [], confirmPickupSpot: async () => undefined }));
 vi.mock("@/lib/declutter/problemPhotos", () => ({
   PROBLEM_PHOTO_MAX: 3,
   PROBLEM_FORM_PHOTOS_READY: false,

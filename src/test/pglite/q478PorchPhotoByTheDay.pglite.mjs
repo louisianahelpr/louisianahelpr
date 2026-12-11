@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211004102_q4_78_porch_photo_by_the_day.sql (DEC-171, fix queue 1203 Q4-78, small call S5):
+ * PGlite proof for 20261211060050_q4_78_porch_photo_closed_after_the_day.sql (DEC-171, fix queue 1203 Q4-78 review; it
+ * restates 20261211004102_q4_78_porch_photo_by_the_day.sql, small call S5, with one change):
+ *   * a retake after the booked day, with the photo already in, is refused with porch_photo_closed ("so the porch photo
+ *     can't be changed now"), not porch_day_over's "Pick another day with the buyer" (declutter_book_porch_day refuses a move
+ *     once it is out);
+ * The rest, from 004102:
  *   * the seller's porch photo AFTER the buyer's booked Louisiana day is refused with porch_day_over (before it is still
  *     porch_day_not_yet, on it the photo is taken);
  *   * a retake swaps the photo but keeps the first set_out_at and does not tell the buyer again;
@@ -21,7 +26,7 @@ import { fileURLToPath } from "node:url";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = fileURLToPath(new URL("../../../supabase/migrations/", import.meta.url));
-const THIS = "20261211004102_q4_78_porch_photo_by_the_day.sql";
+const THIS = "20261211060050_q4_78_porch_photo_closed_after_the_day.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 const mig = readFileSync(process.env.MIGRATION_PATH ?? MIG_DIR + THIS, "utf8");
 
@@ -108,6 +113,10 @@ async function scenarios() {
   await reset();
   const late = await photo(SELLER, O(2), "late");
   const lateRow = await hand(O(2));
+  // The photo is already in (set by an earlier body or an earlier day), and the booked day is over: a retake.
+  await db.exec(`update public.declutter_handovers set set_out_photo_path = 'x/first.jpg', set_out_at = now() - interval '1 day' where order_id = '${O(2)}'`);
+  const lateRetake = await photo(SELLER, O(2), "lateRetake");
+  const lateRetakeRow = await hand(O(2));
   const early = await photo(SELLER, O(3), "early");
   const first = await photo(SELLER, O(1), "first");
   const at1 = (await hand(O(1))).a;
@@ -117,18 +126,21 @@ async function scenarios() {
   const notices = await notesFor();
   const got = await photo(BUYER, O(1), "got");
   const gotRow = await hand(O(1));
-  return { late, lateRow, early, first, at1, retake, after, notices, got, gotRow };
+  return { late, lateRow, lateRetake, lateRetakeRow, early, first, at1, retake, after, notices, got, gotRow };
 }
 
 const before = await scenarios();
-check(before.late?.result === "set_out", `[before] the old body takes a photo two days after the booked day: ${JSON.stringify(before.late)}`);
-check(before.after?.a?.getTime() !== before.at1?.getTime() && before.notices === 3, `[before] a retake moved set_out_at and told the buyer again (late, first, retake: (${before.notices} notices)`);
+check(/porch_day_over/.test(before.lateRetake?.error ?? "") && /Pick another day/.test(before.lateRetake?.hint ?? ""),
+  `[before] the old body tells a seller whose photo is in to "Pick another day": ${JSON.stringify(before.lateRetake)}`);
 for (let i = 0; i < (skip ? 0 : 3); i++) {
   try { await db.exec(mig); check(true, `the migration applies (run ${i + 1} of 3)`); } catch (e) { check(false, `the migration applies (run ${i + 1} of 3): ${e.message}`); }
 }
 const a = await scenarios();
 check(/porch_day_over/.test(a.late?.error ?? "") && a.late?.hint === "Your pickup day has passed. Pick another day with the buyer.",
   `[DEC-171] two days after the booked day: porch_day_over with its words: ${JSON.stringify(a.late)}`);
+check(/porch_photo_closed/.test(a.lateRetake?.error ?? "") && a.lateRetake?.hint === "Your pickup day has passed, so the porch photo can't be changed now.",
+  `[DEC-171 review] a retake after the day, photo already in: porch_photo_closed with its words: ${JSON.stringify(a.lateRetake)}`);
+check(a.lateRetakeRow?.p === "x/first.jpg", "[DEC-171 review] the refused late retake changed nothing");
 check(a.lateRow?.a === null && a.lateRow?.p === null, "[DEC-171] the refused late photo wrote nothing");
 check(/porch_day_not_yet/.test(a.early?.error ?? ""), `[same] before the day: porch_day_not_yet: ${JSON.stringify(a.early)}`);
 check(a.first?.result === "set_out" && a.first?.retake === undefined, `[same] on the day the first photo is taken: ${JSON.stringify(a.first)}`);

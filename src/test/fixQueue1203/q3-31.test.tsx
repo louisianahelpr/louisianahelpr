@@ -57,6 +57,8 @@ import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
+import { enDeclutter } from "@/lib/i18n/enDeclutter";
+import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import type { ManagedOverview, ManagerGrant } from "@/lib/declutter/managerMode";
 import { __resetLangForTests, ensureLangLoaded, setLang, t } from "@/lib/i18n/language";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
@@ -190,7 +192,7 @@ describe("Q3-31", () => {
 
   it("FTU-1235: one name, 'Have a Helpr list it', the sheet says who a Helpr is, and the hire line matches the flow", async () => {
     wrap(<HelprListExplainSheet open onClose={() => {}} />);
-    expect(screen.getByText("How having a Helpr list it works")).toBeTruthy();
+    expect(screen.getByText("How hiring a local Helpr works")).toBeTruthy();
     const dts = () => Array.from(document.querySelectorAll("[data-helpr-explain] dt")).map((d) => d.textContent);
     const dds = () => Array.from(document.querySelectorAll("[data-helpr-explain] dd")).map((d) => d.textContent);
     expect(dts()[0]).toBe("Who helps");
@@ -201,22 +203,45 @@ describe("Q3-31", () => {
     expect(screen.getByText(esSellForm["sf.hl.sheetTitle"])).toBeTruthy();
     expect(dts()[0]).toBe(esSellForm["sf.hl.whoTitle"]);
     expect(dds()[0]).toBe(esSellForm["sf.hl.whoLine"]);
-    expect(t("sf.hl.title")).toBe("Que un Helpr lo publique");
+    expect(t("sf.hl.title")).toBe("Pedir ayuda para vender");
     await act(async () => { __resetLangForTests(); });
     // One name everywhere: the chooser, the sell form's row and its sheet all read sf.hl.title.
-    expect(enSellForm["sf.hl.title"]).toBe("Have a Helpr list it");
+    expect(enSellForm["sf.hl.title"]).toBe("Get help selling");
     const chooser = blankComments(readFileSync(join(SRC, "components/declutter/DeclutterSellChooser.tsx"), "utf8"));
     expect(chooser).toContain('<MoreText title={t("sf.hl.title")}');
     expect(chooser).not.toContain("A Helpr lists it");
-    expect(chooser).not.toMatch(/>\s*Have a Helpr list it\s*</);
+    expect(chooser).not.toMatch(/>\s*Get help selling\s*</);
     const sifm = blankComments(readFileSync(join(SRC, "components/declutter/SellItForMe.tsx"), "utf8"));
-    expect(sifm.match(/t\("sf\.hl\.title"\)/g)).toHaveLength(2);
+    expect(sifm.match(/t\("sf\.hl\.title"\)/g)).toHaveLength(2); // FTU-0843: the entry row and the sheet's title
     expect(sifm).not.toContain('t("sf.sifm.title")');
     const sheetSrc = blankComments(readFileSync(join(SRC, "components/declutter/HelprListExplainSheet.tsx"), "utf8"));
-    expect(sheetSrc).not.toMatch(/"How having a Helpr list it works"|"Who helps"/);
-    expect(sifm).toContain('t("sf.hl.hireBody")');
+    expect(sheetSrc).not.toMatch(/"How hiring a local Helpr works"|"Who helps"/);
+    expect(sifm).toContain('t("gh.hireMoney")'); // FTU-0843: the hire line is the money line now
     expect(sifm).not.toContain('t("sf.sifm.hireBody")');
-    expect(enSellForm["sf.hl.hireBody"]).toBe("They come over, take the photos and write the listings in the app for you. You approve each one before it goes on sale. You set what you pay them.");
-    expect(esSellForm["sf.hl.hireBody" as keyof typeof esSellForm]).toMatch(/aprueba cada uno/);
+    expect(enSellForm["gh.hireMoney"]).toBe("You pay for their time and keep every sale.");
+    expect(esSellForm["gh.hireMoney" as keyof typeof esSellForm]).toMatch(/paga por su tiempo/);
+  });
+
+  it("FTU-1180: each manager hit shows the member's photo and Send offer asks first (also proved in q1-03 DEC-524)", () => {
+    const panel = readFileSync(join(process.cwd(), "src/components/declutter/ManagerPanel.tsx"), "utf8");
+    expect(panel).toContain("data-member-hit-photo");
+    expect(panel).toContain("src={m.avatar_url}");
+    expect(panel).toContain('testId="manager-confirm"');
+    expect(panel).toContain("onConfirm={() => send.mutate()}");
+  });
+
+  it("FTU-1696 (Help part only): Help says the lowest price starts at half the asking price and drops never go below it, in English and Spanish", () => {
+    const help = readFileSync(join(process.cwd(), "src/pages/info/helpCenter/helpCenterContent.ts"), "utf8");
+    expect(help).toContain("never goes below your lowest price, which starts at half your asking price");
+    expect(help).not.toContain("stopping above your lowest price");
+    const es = readFileSync(join(process.cwd(), "src/pages/info/helpCenter/helpCenterContentEs.ts"), "utf8");
+    expect(es).toContain("nunca baja de su precio mínimo, que empieza en la mitad de su precio");
+  });
+
+  it("FTU-1235: the Declutter home ways line ends in the one Get help selling name, Spanish matches", () => {
+    expect(enDeclutter["decl.hv.ways"]).toMatch(/or get help selling$/);
+    expect(enDeclutter["decl.hv.waysMoving"]).toMatch(/or get help selling$/);
+    expect(esDeclutter["decl.hv.ways"]).toMatch(/o pedir ayuda para vender$/);
+    expect(esDeclutter["decl.hv.waysMoving"]).toMatch(/o pedir ayuda para vender$/);
   });
 });

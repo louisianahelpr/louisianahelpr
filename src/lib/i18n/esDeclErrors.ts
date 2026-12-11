@@ -97,10 +97,10 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.invalid_handovers": "Marque al menos una forma en que los compradores pueden obtenerlo. Un artículo gratis se recoge en su porche.",
   "de.invalid_porch_choice": "Elija si los compradores pueden recoger este artículo en su porche.",
   "de.invalid_porch_days": "Elija días de porche de domingo a sábado.",
-  "de.invalid_porch_place": "Dele un nombre al lugar y su dirección completa.",
-  "de.porch_places_full": "Puede guardar hasta 5 lugares de recogida.",
+  "de.invalid_porch_place": "Póngale un nombre a la dirección de recogida y escríbala completa.",
+  "de.porch_places_full": "Puede guardar hasta 5 direcciones de recogida.",
   "de.invalid_place_hours": "Cada hora de recogida debe terminar al menos 30 minutos después de empezar.",
-  "de.porch_place_not_found": "No encontramos ese lugar de recogida. Puede que se haya quitado.",
+  "de.porch_place_not_found": "No encontramos esa dirección de recogida. Puede que se haya quitado.",
   "de.porch_place_unavailable": "Ese lugar de recogida no está disponible. Elija otro.",
   "de.porch_place_needed": "Elija cuál de los lugares de recogida del vendedor va a usar.",
   "de.invalid_drop_pct": "Elija una bajada de precio de 5, 10, 15 o 20 por ciento, o apague las bajadas de precio.",
@@ -326,4 +326,9 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.away_seller_out": "Ahora no puede vender en Declutter, así que sus anuncios siguen en pausa.",
   // DEC-361 (fix queue 1203 Q4-80).
   "de.listing_no_pickup_spot": "Este anuncio no tiene una dirección de recogida guardada. Quítelo y publíquelo otra vez para cambiar su precio.",
+  // DEC-171 (Q4-78 review): a retake after the booked day.
+  "de.porch_photo_closed": "Ya pasó su día de recogida, así que ya no se puede cambiar la foto del porche.",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "de.pickup_spot_needed": "Primero confirme su lugar de recogida. Cuando esté en la dirección, abra la venta y toque \"Estoy en esta dirección\".",
+  "de.spot_far_from_address": "Parece que está lejos de esta dirección. Inténtelo otra vez cuando esté ahí.",
 };

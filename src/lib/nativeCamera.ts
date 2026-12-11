@@ -10,6 +10,8 @@
  *
  * Dynamic import keeps the plugin chunk off the web critical-path bundle.
  */
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 
 async function photoToFile(
   path: string | undefined,
@@ -40,12 +42,12 @@ export function pickerFailure(err: unknown, kind: "photos" | "camera"): { copy: 
   if (CANCELLED.test(m)) return null; // NB-007 cancel is silent
   if (DENIED.test(m)) {
     return {
-      copy: `${kind === "camera" ? "Camera" : "Photo"} access is off. Turn it on in Settings, then try again.`, // NB-007 denied
+      copy: t(kind === "camera" ? "msg.cam.cameraOff" : "msg.cam.photosOff"), // NB-007 denied
       isError: false,
     };
   }
   return {
-    copy: kind === "camera" ? "Couldn't open the camera. Please try again." : "Couldn't open your photos. Please try again.",
+    copy: t(kind === "camera" ? "msg.cam.cameraFail" : "msg.cam.photosFail"),
     isError: true,
   };
 }

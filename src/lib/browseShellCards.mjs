@@ -444,7 +444,7 @@ export const SHELL_GUEST_TABS_HTML =
   `<div class="flex gap-5"><span class="${SHELL_TAB} text-foreground section-tab-selected">Jobs</span><span class="${SHELL_TAB} text-muted-foreground">Declutter</span></div>` +
   `<div class="shrink-0"><span class="inline-flex items-center justify-center whitespace-nowrap h-11 text-ds-14 rounded-full shadow-none ctl-tint-on-tint px-4 gap-1.5 font-semibold shrink-0" style="border:1px solid hsl(var(--bark)/.55);background-color:hsl(var(--bark)/.12);color:hsl(var(--bark))">${SHELL_PLUS_SVG}Post a job</span></div></div>` +
   `<div data-shell-guest-intro="" style="padding:.5rem 0"><p class="text-ds-13 font-semibold text-foreground" style="text-wrap:pretty">Hire help, find work, or buy and sell in Louisiana.</p>` +
-  `<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">Each price is what the job pays. Tap one for details.</p></div>`;
+  `<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">Neighbors post these jobs. Each price is what the job pays, through Helpr.</p></div>`;
 /** Review 12-03: over the empty state line 2 (prices, "tap one") points at nothing, so it is held invisible, as the page does. */
 const SHELL_PRICE_LINE = '<p class="text-ds-13 text-muted-foreground" style="text-wrap:pretty">';
 export const SHELL_GUEST_TABS_EMPTY_HTML = SHELL_GUEST_TABS_HTML.replace(SHELL_PRICE_LINE, '<p class="text-ds-13 text-muted-foreground invisible" style="text-wrap:pretty">');
@@ -455,7 +455,7 @@ export const SHELL_GUEST_TABS_EMPTY_HTML = SHELL_GUEST_TABS_HTML.replace(SHELL_P
  * replaces the overlay (design rule 10). From 900px only, like the page (no intro row on the desktop frame below it).
  */
 export const SHELL_GUEST_DESK_ROWS_HTML =
-  `<div class="${SHELL_DESKTOP_ONLY}"><p data-shell-guest-intro-desk="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Hire help, find work, or buy and sell in Louisiana.</span> Each price is what the job pays.</p>` +
+  `<div class="${SHELL_DESKTOP_ONLY}"><p data-shell-guest-intro-desk="" class="mb-3 text-ds-15 text-muted-foreground"><span class="font-semibold text-foreground">Hire help, find work, or buy and sell in Louisiana.</span> Neighbors post these jobs. Each price is what the job pays, through Helpr.</p>` +
   `<div class="mb-3 flex min-h-11 items-center invisible"></div></div>`;
 
 /**

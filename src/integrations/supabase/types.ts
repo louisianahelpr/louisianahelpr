@@ -3875,6 +3875,57 @@ export type Database = {
         }
         Relationships: []
       }
+      declutter_seller_set_points: {
+        Row: {
+          created_at: string
+          lat: number
+          lng: number
+          seller_id: string
+        }
+        Insert: {
+          created_at?: string
+          lat: number
+          lng: number
+          seller_id: string
+        }
+        Update: {
+          created_at?: string
+          lat?: number
+          lng?: number
+          seller_id?: string
+        }
+        Relationships: []
+      }
+      declutter_rough_pickup_points: {
+        Row: {
+          created_at: string
+          lat: number
+          lng: number
+          reminded_at: string | null
+          reminded_order: string | null
+          reminders: number
+          seller_id: string
+        }
+        Insert: {
+          created_at?: string
+          lat: number
+          lng: number
+          reminded_at?: string | null
+          reminded_order?: string | null
+          reminders?: number
+          seller_id: string
+        }
+        Update: {
+          created_at?: string
+          lat?: number
+          lng?: number
+          reminded_at?: string | null
+          reminded_order?: string | null
+          reminders?: number
+          seller_id?: string
+        }
+        Relationships: []
+      }
       declutter_porch_places: {
         Row: {
           address: string
@@ -4138,6 +4189,7 @@ export type Database = {
           return_lat: number | null
           return_lng: number | null
           return_photo_path: string | null
+          return_spot_unchecked: boolean
           return_way: string | null
           returned_at: string | null
           returned_photo_path: string | null
@@ -4173,6 +4225,7 @@ export type Database = {
           return_lat?: number | null
           return_lng?: number | null
           return_photo_path?: string | null
+          return_spot_unchecked?: boolean
           return_way?: string | null
           returned_at?: string | null
           returned_photo_path?: string | null
@@ -4207,6 +4260,7 @@ export type Database = {
           return_lat?: number | null
           return_lng?: number | null
           return_photo_path?: string | null
+          return_spot_unchecked?: boolean
           return_way?: string | null
           returned_at?: string | null
           returned_photo_path?: string | null
@@ -20130,6 +20184,14 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: { address: string; area: string; label: string; lat: number; lng: number; weekdays: number[] }[]
       }
+      declutter_mark_rough_pickup_point: { Args: { p_lat: number; p_lng: number }; Returns: undefined }
+      declutter_mark_seller_set_point: { Args: { p_lat: number; p_lng: number }; Returns: undefined }
+      declutter_item_spot_set_by_seller: { Args: { p_item_id: string }; Returns: boolean }
+      declutter_my_unconfirmed_spots: { Args: never; Returns: { address: string; order_ids: string[] }[] }
+      declutter_confirm_pickup_spot: { Args: { p_address: string; p_lat: number; p_lng: number }; Returns: number }
+      declutter_order_rough_spots: { Args: { p_order_id: string }; Returns: { address: string; lat: number; lng: number }[] }
+      declutter_confirm_spot_reminder_sweep: { Args: never; Returns: number }
+      declutter_refuse_rough_delivery: { Args: { p_buyer: string; p_lines: string[]; p_seller: string }; Returns: undefined }
       declutter_order_pickup_points: {
         Args: { p_order_id: string }
         Returns: { address: string; lat: number; lng: number }[]
@@ -20170,6 +20232,8 @@ export type Database = {
       }
       declutter_delivery_tip_open: { Args: { p_order_id: string }; Returns: boolean }
       declutter_order_items_named: { Args: { p_order_id: string }; Returns: string }
+      declutter_pair_items_named: { Args: { p_buyer: string; p_seller: string }; Returns: string }
+      declutter_talk_who: { Args: { p_recipient: string; p_sender: string; p_side: string }; Returns: string }
       declutter_paid_next_step: { Args: { p_order_id: string }; Returns: string }
       declutter_pickup_anchor: {
         Args: { p_pickup_day: string; p_slot_start: string }

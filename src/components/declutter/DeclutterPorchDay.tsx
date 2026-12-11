@@ -84,6 +84,19 @@ export function porchDayIsNow(day: string, now = new Date()): boolean {
 }
 
 /**
+ * DEC-171 (Q4-78 review): true once the Louisiana day of the seller's porch photo has passed. The server refuses the
+ * photo then (porch_day_over), and refuses a retake (porch_photo_closed), so the card stops offering either.
+ */
+export function porchDayPassed(day: string, now = new Date()): boolean {
+  return day < louisianaDayKey(now);
+}
+
+export function porchPhotoDayOver(booking: { pickup_day?: string | null; slot_start?: string | null }, now = new Date()): boolean {
+  const day = porchPhotoDay(booking);
+  return !!day && porchDayPassed(day, now);
+}
+
+/**
  * Q2626 (audit 1102c R1): the day the server first takes the seller's porch photo (declutter_porch_photo,
  * 20261030164712: COALESCE(pickup_day, the Louisiana date of slot_start)). A porch pickup booked for a TIME has no
  * pickup_day, so the card used to ask for the photo the evening before ("put it out and take one photo" with the
@@ -174,7 +187,7 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
       {booked ? (
         <p className="text-sm">
           {t("dpk.dayLabel")} <span className="font-medium">{porchDayWords(booked)}</span>.{" "}
-          {side === "seller" ? t("dpk.sellerDay") : t("dpk.buyerDay")}
+          {side === "seller" ? (porchPhotoDayOver({ pickup_day: booked }) && !putOut ? null : t("dpk.sellerDay")) : t("dpk.buyerDay")}
         </p>
       ) : null /* A3-49: the seller's waiting line is the card's next-step line, said once. */}
       {booked && !moving && !movedAlready && !putOut && (

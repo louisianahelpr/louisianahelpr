@@ -66,6 +66,21 @@ describe("Q4-54 DEC-383 cancel a booked free pickup", () => {
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("declutter_cancel_free_pickup", { p_order_id: "o3", p_back_up: true }));
   });
 
+  it("DEC-383: a giver who is out of Declutter is told the item stayed down, not that it is back up", async () => {
+    const { toast } = await import("sonner");
+    rpc.mockResolvedValueOnce({ data: { result: "cancelled", side: "seller", back_up: false }, error: null });
+    wrap(<CancelFreePickup orderId="o4" side="seller" booking={later} />);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel this pickup" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Put it back up" }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(enDeclBuy["dfc.stayedDown"]));
+  });
+
+  it("DEC-383: Spanish no-strike copy says no falta, not the idiom sin falta", () => {
+    expect(esDeclPanels["dfc.buyer.body"]).toContain("No recibe ninguna falta");
+    expect(esDeclPanels["dfc.seller.body"]).toContain("No recibe ninguna falta");
+    expect(esDeclPanels["dfc.buyer.body"] + esDeclPanels["dfc.seller.body"]).not.toMatch(/Sin falta/);
+  });
+
   it("DEC-383: once the pickup time has come, no cancel (a miss is a no-show then), as the server says", () => {
     const now = Date.parse("2026-12-10T18:00:00Z"); // noon in Louisiana
     expect(freePickupTimeCame({ slot_start: "2026-12-10T17:59:00Z", pickup_day: null }, now)).toBe(true);
@@ -105,7 +120,7 @@ describe("Q4-54 DEC-383 cancel a booked free pickup", () => {
     expect(DECLUTTER_ERROR_COPY.free_pickup_time_came).toBe(enDeclErrors["de.free_pickup_time_came"]);
     expect(esDeclErrors["de.free_pickup_time_came"]).toMatch(/no se puede cancelar/);
     const keys = Object.keys(enDeclBuy).filter((k) => k.startsWith("dfc.")) as (keyof typeof enDeclBuy)[];
-    expect(keys.length).toBe(12);
+    expect(keys.length).toBe(13);
     for (const k of keys) {
       expect(esDeclPanels[k], k).toBeTruthy();
       expect(esDeclPanels[k]).not.toBe(enDeclBuy[k]);

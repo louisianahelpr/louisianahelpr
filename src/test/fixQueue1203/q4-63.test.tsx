@@ -127,14 +127,11 @@ describe("Q4-63", () => {
 /**
  * DEC-607 (ratchet): Declutter screens that print English words straight from JSX, outside t(), stay English when a
  * member picks Español. 43 files on 12-03; 12 on 12-10 (the refund, problem and cancelled-order files of this packet
- * are clean); 2 measured 12-10 on fx/Q4-97-1205 (FTU-1311 took the Wanted cards and I have this sheet off; the other eight were already clean on train/ftux-1203). The list below is exact: a file that moves its words into the enDecl and esDecl dictionaries comes off it,
+ * are clean); 0 on 12-11 (ShipOrderPanel and ShipToMe moved their words to enDeclShip/esDeclShip); 2 measured 12-10 on fx/Q4-97-1205 (FTU-1311 took the Wanted cards and I have this sheet off; the other eight were already clean on train/ftux-1203). The list below is exact: a file that moves its words into the enDecl and esDecl dictionaries comes off it,
  * and a new file with English-only JSX text fails.
  */
 // @mutate src/components/declutter/CancelledOrderNote.tsx | return ( | return (<><span>This is plain English text</span></>) \|\| (
-const ENGLISH_JSX_FILES = [
-  "src/components/declutter/ShipOrderPanel.tsx",
-  "src/components/declutter/ShipToMe.tsx",
-];
+const ENGLISH_JSX_FILES: string[] = [];
 
 /** JSX text nodes of three or more words (parsed, so comments and strings inside {} do not count). */
 export function englishJsxText(source: string): string[] {
@@ -216,5 +213,29 @@ describe("Q4-63 DEC-250 review: the one tap's why on the open problem", () => {
     expect(blankSqlComments(ask?.stmt ?? "")).toContain("'. The buyer adds: ' || replace(v_note, ']', ')')");
     // The request's own words give way to the tag, so left(..., 1000) can't cut its closing bracket.
     expect(blankSqlComments(defs.get("declutter_refund_request_to_admin")?.stmt ?? "")).toContain("btrim(left(btrim(r.note), 1000 - char_length(v_tag))) || v_tag");
+  });
+});
+
+// DEC-607 (12-11): the last two English-only Declutter files, the shipped order's card and the "Ship it to me" picker.
+describe("Q4-63 DEC-607: shipping words follow the language", () => {
+  afterEach(() => { cleanup(); __resetLangForTests(); });
+
+  it("DEC-607: the seller's next-step line and the picker's labels read in Spanish, and every ship.* key has a Spanish twin", async () => {
+    const { enDeclShip } = await import("@/lib/i18n/enDeclShip");
+    const { esDeclShip } = await import("@/lib/i18n/esDeclShip");
+    expect(Object.keys(esDeclShip).sort()).toEqual(Object.keys(enDeclShip).sort());
+    expect(Object.keys(enDeclShip).length).toBeGreaterThan(30);
+    const { sellerShipNext } = await import("@/components/declutter/ShipOrderPanel");
+    const { ShipToMe } = await import("@/components/declutter/ShipToMe");
+    const label = { label_url: "https://x.test/l.pdf", label_state: "bought", service: "usps_ground_advantage", ship_by: null, packed_at: null, accepted_at: null, delivered_at: null, tracking_status: null } as never;
+    setLang("es");
+    await ensureLangLoaded();
+    expect(sellerShipNext(label)).toMatchObject({ text: "Imprima la etiqueta y empáquelo" });
+    expect(sellerShipNext({ ...(label as object), packed_at: "x" } as never)).toMatchObject({ text: "Déjelo en USPS" });
+    render(<QueryClientProvider client={new QueryClient()}><ShipToMe sellerId="s1" picked={null} onPick={() => {}} /></QueryClientProvider>);
+    expect(screen.getByText("Dirección")).toBeTruthy();
+    expect(screen.getByText("Ciudad")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ver precios" })).toBeTruthy();
+    expect(screen.queryByText("Street address")).toBeNull();
   });
 });

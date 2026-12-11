@@ -34,21 +34,23 @@ import {
   type ShipLabel,
 } from "@/lib/declutter/shipOrder";
 import { OrderSteps } from "./OrderSteps";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclShip";
 
 
 /** The seller's next-step line for a shipped order. Pure: tested apart from the screen. */
 export function sellerShipNext(l: Pick<ShipLabel, "label_url" | "label_state" | "service" | "ship_by" | "packed_at" | "accepted_at" | "delivered_at" | "tracking_status"> | null): NextStepValue {
-  if (!l) return { who: "info", text: "Loading the label." };
-  if (l.delivered_at) return { who: "info", text: "Delivered. You get paid 24 hours later if nothing's wrong." };
-  if (l.accepted_at) return { who: "info", text: `On its way. ${trackingStatusWords(l.tracking_status) ?? "In transit"}.` };
+  if (!l) return { who: "info", text: t("ship.loadingLabel") };
+  if (l.delivered_at) return { who: "info", text: t("ship.delivered") };
+  if (l.accepted_at) return { who: "info", text: t("ship.onItsWay", { status: trackingStatusWords(l.tracking_status) ?? t("ship.inTransit") }) };
   if (l.label_state === "void_requested" || l.label_state === "voided" || l.label_state === "void_rejected") {
-    return { who: "info", text: "This label was cancelled. Don't ship it." };
+    return { who: "info", text: t("ship.voided") };
   }
-  if (!l.label_url) return { who: "info", text: "Your shipping label is being made." };
+  if (!l.label_url) return { who: "info", text: t("ship.making") };
   const by = shipByWords(l.ship_by);
   return l.packed_at
-    ? { who: "you", text: `Drop it off at ${shipCarrier(l.service)}`, by: by ? `by ${by}` : null }
-    : { who: "you", text: "Print the label and pack it", by: by ? `Ship by ${by}` : null };
+    ? { who: "you", text: t("ship.dropOff", { carrier: shipCarrier(l.service) }), by: by ? t("ship.by", { day: by }) : null }
+    : { who: "you", text: t("ship.printPack"), by: by ? t("ship.shipBy", { day: by }) : null };
 }
 
 export function ShipOrderPanel({ orderId, side }: { orderId: string; side: "buyer" | "seller" }) {
@@ -61,14 +63,14 @@ function SellerShip({ orderId }: { orderId: string }) {
   const pack = useMutation({
     mutationFn: () => markPacked(orderId),
     onSuccess: () => {
-      toast("Marked packed.");
+      toast(t("ship.markedPacked"));
       void qc.invalidateQueries({ queryKey: shipLabelKey(orderId) });
     },
-    onError: (e) => toast.error(declutterErrorMessage(e)),
+    onError: (e) => toastr.error(declutterErrorMessage(e)),
   });
   if (label.isPending) return <HelprSpinner />;
   if (label.isError) {
-    return <ErrorState variant="inline" title="We couldn't load the label." body={declutterErrorMessage(label.error)} onRetry={() => void label.refetch()} />;
+    return <ErrorState variant="inline" title={t("ship.labelLoadFail")} body={declutterErrorMessage(label.error)} onRetry={() => void label.refetch()} />;
   }
   const l = label.data;
   const canPack = !!l.label_url && !l.packed_at && !l.accepted_at;
@@ -76,15 +78,15 @@ function SellerShip({ orderId }: { orderId: string }) {
     <div className="space-y-2" data-ship-panel="seller">
       <OrderSteps facts={{ handover: "ship", side: "seller", booked: false, packed: !!l.packed_at, pickedUp: !!l.accepted_at, delivered: !!l.delivered_at, done: l.order_status === "handed_over" }} />
       <NextStep value={sellerShipNext(l)} className="!text-ds-14" />
-      {l.tracking_code && <p className="text-ds-13 text-muted-foreground">Tracking <span className="font-mono">{l.tracking_code}</span></p>}
+      {l.tracking_code && <p className="text-ds-13 text-muted-foreground">{t("ship.tracking")} <span className="font-mono">{l.tracking_code}</span></p>}
       {l.label_url && !l.accepted_at && (
         <div className="flex flex-wrap items-center justify-end gap-3">
           <Button type="button" variant="outline" size="sm" onClick={() => void openExternalUrl(l.label_url as string)} data-print-label="">
-            Print label
+            {t("ship.printLabel")}
           </Button>
           {canPack && (
             <Button type="button" size="sm" disabled={pack.isPending} onClick={() => pack.mutate()} data-packed="">
-              Packed
+              {t("ship.packed")}
             </Button>
           )}
         </div>
@@ -95,18 +97,18 @@ function SellerShip({ orderId }: { orderId: string }) {
 
 function BuyerShip({ orderId }: { orderId: string }) {
   // The card head reads the same key (useBuyingTracker), so this is no second read.
-  const t = useQuery({ queryKey: shipTrackingKey(orderId), queryFn: () => fetchMyShipTracking(orderId) });
-  if (t.isPending) return null;
-  if (t.isError) {
-    return <ErrorState variant="inline" title="We couldn't load the tracking." body={declutterErrorMessage(t.error)} onRetry={() => void t.refetch()} />;
+  const tr = useQuery({ queryKey: shipTrackingKey(orderId), queryFn: () => fetchMyShipTracking(orderId) });
+  if (tr.isPending) return null;
+  if (tr.isError) {
+    return <ErrorState variant="inline" title={t("ship.trackLoadFail")} body={declutterErrorMessage(tr.error)} onRetry={() => void tr.refetch()} />;
   }
-  const code = t.data.tracking_code;
-  if (!code) return <p className="text-ds-13 text-muted-foreground" data-ship-panel="buyer">The tracking number shows here once the label is made.</p>;
+  const code = tr.data.tracking_code;
+  if (!code) return <p className="text-ds-13 text-muted-foreground" data-ship-panel="buyer">{t("ship.trackingLater")}</p>;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3" data-ship-panel="buyer">
-      <p className="text-ds-13 text-muted-foreground">{shipCarrier(t.data.service)} tracking <span className="font-mono">{code}</span></p>
-      <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => void openExternalUrl(trackingUrl(t.data.service, code))} data-track="">
-        Track
+      <p className="text-ds-13 text-muted-foreground">{t("ship.carrierTracking", { carrier: shipCarrier(tr.data.service) })} <span className="font-mono">{code}</span></p>
+      <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => void openExternalUrl(trackingUrl(tr.data.service, code))} data-track="">
+        {t("ship.track")}
       </Button>
     </div>
   );

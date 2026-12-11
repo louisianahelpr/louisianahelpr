@@ -19763,6 +19763,14 @@ export type Database = {
         Returns: undefined
       }
       declutter_is_porch_day: { Args: { p_dow: number; p_seller: string }; Returns: boolean }
+      declutter_my_watch_gone: {
+        Args: never
+        Returns: {
+          item_id: string
+          reason: string
+          title: string | null
+        }[]
+      }
       declutter_item_save_counts: {
         Args: { p_item_ids: string[] }
         Returns: {

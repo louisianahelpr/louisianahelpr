@@ -105,6 +105,11 @@ export const enItemPage = {
   // Fix queue 1203 Q5-01 (DEC-020): a way to clear saved items that are gone.
   "ip.goneClearOne": "Remove it",
   "ip.goneClearMany": "Remove them",
+  "ip.goneSold": "Sold",
+  "ip.goneOff": "No longer listed",
+  "ip.goneUntitled": "An item you saved",
+  "ip.goneClearAll": "Clear all",
+  "ip.unsave": "Remove from saved",
 } as const;
 
 addEnglish(enItemPage);

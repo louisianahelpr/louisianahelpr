@@ -69,7 +69,7 @@ export const enSearch = {
   "srch.ss.inApp": "In the app",
   "srch.ss.on": "On",
   "srch.ss.off": "Off",
-  "srch.ss.wantedOffLine": "Wanted matches are off, so this search won't send a notice. Turn them on in Settings › Notifications.",
+  "srch.ss.wantedOffLine": "Off. Wanted and saved searches is turned off in your notification settings.",
   "srch.ss.wantedOffGo": "Open notification settings",
   "srch.ss.email": "Email",
   "srch.ss.emailBody": "At most one a day, when something new matches",

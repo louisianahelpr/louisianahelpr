@@ -60,7 +60,7 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.ss.inApp": "En la app",
   "srch.ss.on": "Activado",
   "srch.ss.off": "Apagado",
-  "srch.ss.wantedOffLine": "Los avisos de Buscados están apagados, así que esta búsqueda no enviará aviso. Enciéndalos en Ajustes › Notificaciones.",
+  "srch.ss.wantedOffLine": "Apagado. Buscados y búsquedas guardadas está apagado en sus ajustes de notificaciones.",
   "srch.ss.wantedOffGo": "Abrir ajustes de notificaciones",
   "srch.ss.email": "Correo",
   "srch.ss.emailBody": "Uno al día como máximo, cuando aparezca algo nuevo",

@@ -23,6 +23,7 @@ vi.mock("@/lib/declutter/api", () => ({
   fetchWatching: async () => ["w1"],
   fetchWatchedItems: async () => [{ id: "w1", title: "Brass lamp", status: "live", current_price_cents: 2000, category: "home_decor" }],
   fetchMyCart: async () => [],
+  fetchWatchGone: async () => [],
   photoPublicUrl: (p: string) => `/photos/${p}`, photoCardUrl: (p: string) => `/photos/${p}`, CARD_PHOTO_PX: 480,
 }));
 

@@ -26,13 +26,13 @@ AS $function$
       FROM regexp_split_to_table(
              -- CHANGED 20261211190500: accents dropped first, as searchMatch.ts does.
              translate(lower(COALESCE(p_title, '') || ' ' || COALESCE(p_description, '') || ' ' || replace(COALESCE(p_category::text, ''), '_', ' ')),
-                       'áàâäãåéèêëíìîïóòôöõúùûüñç', 'aaaaaaeeeeiiiiooooouuuunc'),
+                       'áàâäãåéèêëíìîïóòôöõúùûüýÿñç', 'aaaaaaeeeeiiiiooooouuuuyync'),
              '[^a-z0-9]+') AS w
      WHERE w <> ''
   )
   SELECT NOT EXISTS (
     SELECT 1
-      FROM regexp_split_to_table(translate(lower(COALESCE(p_query, '')), 'áàâäãåéèêëíìîïóòôöõúùûüñç', 'aaaaaaeeeeiiiiooooouuuunc'), '[^a-z0-9]+') AS q, item
+      FROM regexp_split_to_table(translate(lower(COALESCE(p_query, '')), 'áàâäãåéèêëíìîïóòôöõúùûüýÿñç', 'aaaaaaeeeeiiiiooooouuuuyync'), '[^a-z0-9]+') AS q, item
      WHERE q <> ''
        AND strpos(item.words, public.declutter_search_stem(q)) = 0
   )

@@ -133,13 +133,14 @@ export function SaveSearchSheet({
               <span className="block font-sans font-semibold text-ds-15">{t("srch.ss.inApp")}</span>
               {/* Q2464: a Declutter search alerts as Wanted matches (deliver_saved_search_item_alerts); a Jobs search as New job alerts (FTU-0487 renamed the row).
                   DEC-035 / FTU-0209: the line says what happens and names the Settings row by its real name. */}
-              <span className="block font-sans text-ds-13 text-muted-foreground">
-                {section === "declutter" ? t("srch.ss.appDecl") : t("srch.ss.appJobs")}
-              </span>
-              {wantedOff && !paused && (
+              {wantedOff && !paused ? (
                 <span className="block font-sans text-ds-13 text-muted-foreground" data-testid="save-search-wanted-off-line">
                   {t("srch.ss.wantedOffLine")}{" "}
                   <button type="button" className="font-semibold underline underline-offset-2" data-testid="save-search-wanted-off-go" onClick={() => { onOpenChange(false); navigate("/profile?tab=notifications"); }}>{t("srch.ss.wantedOffGo")}</button>
+                </span>
+              ) : (
+                <span className="block font-sans text-ds-13 text-muted-foreground">
+                  {section === "declutter" ? t("srch.ss.appDecl") : t("srch.ss.appJobs")}
                 </span>
               )}
               {paused && <span className="block font-sans text-ds-13 text-muted-foreground" data-testid="save-search-paused-line">{t("srch.ss.pausedLine")}</span>}

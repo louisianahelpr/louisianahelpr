@@ -6,10 +6,13 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router-dom";
+import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { WatchingGoneRows } from "./DeclutterWatchingGone";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { fetchMyCart, fetchPhotos, fetchWatchedItems, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchMyCart, fetchPhotos, fetchWatchGone, fetchWatchedItems, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
 import { firstPhotos } from "./DeclutterItemCard";
 import { useWatchToggle } from "./useWatchToggle";
 import { ListingThumb } from "./ListingThumb";
@@ -50,6 +53,8 @@ export function WatchingList() {
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: !!user && list.length > 0 });
   // FTU-1058: each row shows its photo, like every other item list.
   const photos = useQuery({ queryKey: ["declutter", "photos", list.join(",")], queryFn: () => fetchPhotos(list), enabled: list.length > 0 });
+  // DEC-020: the gone hearts, named. Its key starts with "watching", so every heart write re-reads it.
+  const goneRows = useQuery({ queryKey: ["declutter", "watching", "gone", userId], queryFn: fetchWatchGone, enabled: !!user && list.length > 0 });
   const covers = firstPhotos(photos.data ?? []);
   // FTU-1058: the heart's "See it" opens Buying at #declutter-saved; once the list is in, scroll to it (it sits last).
   // My Declutter's Saved row links here too, so a Helpr already on Buying is scrolled when the address changes.
@@ -71,7 +76,15 @@ export function WatchingList() {
       />
     );
   }
-  if (list.length === 0 || !items.data) return null;
+  if (list.length === 0) return null;
+  // One placeholder row while the items load, so the list never pops in from nothing.
+  if (!items.data) {
+    return (
+      <section id="declutter-saved" className="scroll-mt-20 space-y-2" aria-hidden data-watching-loading="">
+        <Skeleton className="h-[72px] w-full rounded-[20px]" />
+      </section>
+    );
+  }
   // Live first, then on hold, then the rest; by title within each.
   const rank = (s: string) => (s === "live" ? 0 : s === "reserved" ? 1 : 2);
   const rows = [...items.data].sort((a, b) => rank(a.status) - rank(b.status) || a.title.localeCompare(b.title));
@@ -84,19 +97,24 @@ export function WatchingList() {
       {rows.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
           {rows.map((item) => (
-            <li key={item.id}>
-              <Link to={`/declutter/item/${item.id}`} className="flex min-h-11 items-center gap-3 px-4 py-3" data-watching-row="">
+            <li key={item.id} className="flex items-center">
+              <Link to={`/declutter/item/${item.id}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 py-3 pl-4" data-watching-row="">
                 <ListingThumb row path={covers.get(item.id)} category={item.category} />
                 <span className="min-w-0 flex-1">
                   <span className="block break-words text-ds-15 font-semibold">{item.title}</span>
                   <span className="block text-ds-13 text-muted-foreground">{watchedLine(item, !!myHoldOn(cart.data, item.id))}</span>
                 </span>
               </Link>
+              <button type="button" className="flex h-11 w-11 shrink-0 items-center justify-center" aria-label={wordInLang("ip.unsave", "Remove from saved")} data-watching-unsave="" onClick={() => toggleWatch({ id: item.id, on: false })}>
+                <Heart className="h-4 w-4 text-[hsl(var(--burnt-sienna))]" fill="currentColor" aria-hidden />
+              </button>
             </li>
           ))}
         </ul>
       )}
-      {gone && (
+      {goneRows.data && goneRows.data.length > 0 ? (
+        <WatchingGoneRows rows={goneRows.data.filter((g) => list.includes(g.item_id))} onRemove={(ids) => ids.forEach((id) => toggleWatch({ id, on: false }))} />
+      ) : gone && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-watching-gone="">
           <p className="text-ds-13 text-muted-foreground">{gone}</p>
           <Button type="button" variant="link" size="sm" className="px-1 text-ds-13 font-semibold" data-watching-gone-clear="" onClick={() => goneIds.forEach((id) => toggleWatch({ id, on: false }))}>

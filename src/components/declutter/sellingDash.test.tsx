@@ -198,6 +198,7 @@ vi.mock("@/lib/declutter/donate", () => ({
   oneDonationPartner: () => null,
 }));
 vi.mock("@/lib/declutter/api", () => ({
+  fetchWatchGone: async () => [],
   fetchLiveItems: async () => [],
   fetchMyFreePause: async () => null,
   fetchMapPins: async () => new Map(),

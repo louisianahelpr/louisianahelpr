@@ -29,7 +29,7 @@ import { closeSearch, matchesSearch, searchWords } from "@/lib/declutter/searchM
 import "@/lib/i18n/enSearch";
 import "@/lib/i18n/enAccount";
 
-const h = vi.hoisted(() => ({ wantedOff: false, unwatched: [] as string[] }));
+const h = vi.hoisted(() => ({ wantedOff: false, unwatched: [] as string[], hold: null as Promise<void> | null, gone: [] as { item_id: string; title: string | null; reason: "sold" | "gone" }[] }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "ready" }));
@@ -58,7 +58,8 @@ vi.mock("@/lib/savedSearches", async (orig) => ({
 vi.mock("@/lib/declutter/api", () => ({
   fetchPhotos: async () => [],
   fetchWatching: async () => ["live1", "gone1", "gone2"],
-  fetchWatchedItems: async () => [{ id: "live1", title: "Brass lamp", status: "live", current_price_cents: 2000, category: "home_decor" }],
+  fetchWatchGone: async () => h.gone,
+  fetchWatchedItems: async () => { await h.hold; return [{ id: "live1", title: "Brass lamp", status: "live", current_price_cents: 2000, category: "home_decor" }]; },
   fetchMyCart: async () => [],
   setWatch: async (id: string, on: boolean) => { if (!on) h.unwatched.push(id); return "ok"; },
   photoPublicUrl: (p: string) => `/photos/${p}`, photoCardUrl: (p: string) => `/photos/${p}`, CARD_PHOTO_PX: 480,
@@ -72,6 +73,7 @@ import { MapEmptyActions } from "@/components/declutter/DeclutterBrowseWanted";
 import DeclutterMap from "@/components/declutter/DeclutterMap";
 import { WatchingList } from "@/components/declutter/DeclutterWatching";
 import { SaveSearchSheet } from "@/components/savedSearches/SaveSearchSheet";
+import { rowSummary, type SavedSearch } from "@/lib/savedSearches";
 import { OLD_DECLUTTER_VIEWS } from "@/lib/declutter/tabs";
 
 const root = process.cwd();
@@ -86,7 +88,7 @@ const wrap = (el: React.ReactNode) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{el}</MemoryRouter></QueryClientProvider>
 );
 
-afterEach(() => { cleanup(); h.wantedOff = false; h.unwatched.length = 0; });
+afterEach(() => { cleanup(); h.wantedOff = false; h.unwatched.length = 0; h.gone = []; h.hold = null; });
 
 describe("DEC-026: notice links start their own tab's chunk", () => {
   it("DEC-026: sales starts Selling, bought starts Buying, cart starts both, like offers", async () => {
@@ -137,12 +139,45 @@ describe("DEC-027 / DEC-032: the map", () => {
 });
 
 describe("DEC-020: saved items that are gone", () => {
-  it("DEC-020: the 'no longer listed' line has a Remove button that unsaves each gone id", async () => {
+  it("DEC-020: with no named rows yet, the count line has a Remove button that unsaves each gone id", async () => {
     render(wrap(<WatchingList />));
     await screen.findByText("Brass lamp");
     expect(screen.getByText("2 items you saved are no longer listed.")).toBeTruthy();
     fireEvent.click(document.querySelector("[data-watching-gone-clear]")!);
     await waitFor(() => expect(h.unwatched.sort()).toEqual(["gone1", "gone2"]));
+  });
+
+  it("DEC-020: gone rows are greyed with title and reason, Remove takes one, Clear all takes both", async () => {
+    h.gone = [{ item_id: "gone1", title: "Oak chair", reason: "sold" }, { item_id: "gone2", title: null, reason: "gone" }];
+    render(wrap(<WatchingList />));
+    await screen.findByText("Oak chair");
+    expect(screen.getByText("Sold")).toBeTruthy();
+    expect(screen.getByText("An item you saved")).toBeTruthy();
+    expect(screen.getByText("No longer listed")).toBeTruthy();
+    expect(screen.queryByText(/no longer listed\./)).toBeNull();
+    fireEvent.click(document.querySelectorAll("[data-watching-gone-clear]")[0]);
+    await waitFor(() => expect(h.unwatched).toEqual(["gone1"]));
+    fireEvent.click(document.querySelector("[data-watching-gone-clear-all]")!);
+    await waitFor(() => expect(h.unwatched.sort()).toEqual(["gone1", "gone1", "gone2"]));
+  });
+
+  it("DEC-020: a single gone row has no Clear all", async () => {
+    h.gone = [{ item_id: "gone1", title: "Oak chair", reason: "sold" }];
+    render(wrap(<WatchingList />));
+    await screen.findByText("Oak chair");
+    expect(document.querySelector("[data-watching-gone-clear-all]")).toBeNull();
+  });
+
+  it("DEC-020: a live row has a heart that unsaves it, and a row skeleton shows while items load", async () => {
+    let release = () => {};
+    h.hold = new Promise<void>((r) => { release = r; });
+    render(wrap(<WatchingList />));
+    await waitFor(() => expect(document.querySelector("[data-watching-loading] [data-skeleton]")).toBeTruthy());
+    release();
+    await screen.findByText("Brass lamp");
+    expect(document.querySelector("[data-watching-loading]")).toBeNull();
+    fireEvent.click(document.querySelector("[data-watching-unsave]")!);
+    await waitFor(() => expect(h.unwatched).toEqual(["live1"]));
   });
 });
 
@@ -166,8 +201,18 @@ describe("DEC-030 / FTU-0230 / DEC-021: the save-search sheet", () => {
     h.wantedOff = true;
     sheet();
     await waitFor(() => expect(screen.getByTestId("save-search-app-state").textContent).toBe("Off"));
-    expect(screen.getByTestId("save-search-wanted-off-line").textContent).toContain("Wanted matches are off");
+    expect(screen.getByTestId("save-search-wanted-off-line").textContent).toContain("Wanted and saved searches is turned off in your notification settings.");
+    // The off line replaces the "Turn these off" line instead of sitting under it.
+    expect(screen.queryByText(/Turn these off/)).toBeNull();
     expect(screen.getByTestId("save-search-wanted-off-go")).toBeTruthy();
+  });
+
+  it("DEC-030: the Saved searches row says Off for a Declutter search when the switch is off", () => {
+    const base = { id: "s1", user_id: "u1", section: "declutter", name: "dresser", query: "dresser", category: null, min_budget: null, max_budget: null, radius_miles: null, notify_enabled: true, notify_email: true } as unknown as SavedSearch;
+    expect(rowSummary(base, false, true).startsWith("Off")).toBe(true);
+    expect(rowSummary(base, false, false).startsWith("Email")).toBe(true);
+    expect(rowSummary({ ...base, section: "jobs" } as SavedSearch, false, true).startsWith("Email")).toBe(true);
+    expect(rowSummary(base, true, true).startsWith("Paused")).toBe(true);
   });
 
   it("DEC-030: with them on, it still says On", async () => {

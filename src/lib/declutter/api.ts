@@ -699,6 +699,13 @@ export async function fetchWatchedItems(ids: readonly string[]): Promise<Declutt
   return (rows ?? []) as DeclutterItem[];
 }
 
+/** DEC-020: saved items the member can no longer open, with a title (when it is safe to show) and why. */
+export type GoneWatch = { item_id: string; title: string | null; reason: "sold" | "gone" };
+export async function fetchWatchGone(): Promise<GoneWatch[]> {
+  const rows = rpcData(await supabase.rpc("declutter_my_watch_gone"), (e) => rpcErrorMessage("declutter_my_watch_gone", e)) as GoneWatch[] | null;
+  return rows ?? [];
+}
+
 export async function setWatch(itemId: string, watch: boolean): Promise<string> {
   const r = rpcData(await supabase.rpc("declutter_set_watch", { p_item_id: itemId, p_watch: watch }), (e) => rpcErrorMessage("declutter_set_watch", e)) as string;
   track(AhaEvent.DeclutterSaved, { item_id: itemId, on: watch }); // flow audit 11-23 (A2)

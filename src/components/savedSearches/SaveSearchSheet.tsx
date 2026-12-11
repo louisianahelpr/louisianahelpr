@@ -9,7 +9,7 @@ import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSearch";
 import "@/lib/i18n/enAccount";
-import { createSavedSearch, extrasAsColumns, fetchPaused, fetchWantedAlertsOff, fetchSavedSearches, sameSearch, savedSearchSaveError, defaultName, filterWords, SECTION_LABEL, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
+import { createSavedSearch, extrasAsColumns, fetchPaused, fetchSavedSearches, sameSearch, savedSearchSaveError, defaultName, filterWords, SECTION_LABEL, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
 
 export const SAVED_SEARCHES_KEY = ["saved-searches"] as const;
 
@@ -47,8 +47,6 @@ export function SaveSearchSheet({
   // FTU-0209: "Pause all alerts" stops every saved search's alerts, so the sheet says Paused, not On. The Saved
   // searches tab's own read (one cache key).
   const paused = useQuery({ queryKey: [...SAVED_SEARCHES_KEY, "paused", userId], enabled: open && !!userId, queryFn: () => fetchPaused(userId) }).data === true;
-  // DEC-030: the app notice of a Declutter search follows the member's Wanted matches switch, so say Off when it is off.
-  const wantedOff = useQuery({ queryKey: [...SAVED_SEARCHES_KEY, "wanted-off", userId], enabled: open && !!userId && section === "declutter", queryFn: () => fetchWantedAlertsOff(userId) }).data === true && section === "declutter";
   useEffect(() => {
     if (open) {
       setSection(draft.section);
@@ -133,19 +131,12 @@ export function SaveSearchSheet({
               <span className="block font-sans font-semibold text-ds-15">{t("srch.ss.inApp")}</span>
               {/* Q2464: a Declutter search alerts as Wanted matches (deliver_saved_search_item_alerts); a Jobs search as New job alerts (FTU-0487 renamed the row).
                   DEC-035 / FTU-0209: the line says what happens and names the Settings row by its real name. */}
-              {wantedOff && !paused ? (
-                <span className="block font-sans text-ds-13 text-muted-foreground" data-testid="save-search-wanted-off-line">
-                  {t("srch.ss.wantedOffLine")}{" "}
-                  <button type="button" className="font-semibold underline underline-offset-2" data-testid="save-search-wanted-off-go" onClick={() => { onOpenChange(false); navigate("/profile?tab=notifications"); }}>{t("srch.ss.wantedOffGo")}</button>
-                </span>
-              ) : (
-                <span className="block font-sans text-ds-13 text-muted-foreground">
-                  {section === "declutter" ? t("srch.ss.appDecl") : t("srch.ss.appJobs")}
-                </span>
-              )}
+              <span className="block font-sans text-ds-13 text-muted-foreground">
+                {section === "declutter" ? t("srch.ss.appDecl") : t("srch.ss.appJobs")}
+              </span>
               {paused && <span className="block font-sans text-ds-13 text-muted-foreground" data-testid="save-search-paused-line">{t("srch.ss.pausedLine")}</span>}
             </span>
-            <span className="font-sans font-semibold text-ds-13 text-muted-foreground" data-testid="save-search-app-state">{paused ? t("srch.ss.paused") : wantedOff ? t("srch.ss.off") : t("srch.ss.on")}</span>
+            <span className="font-sans font-semibold text-ds-13 text-muted-foreground" data-testid="save-search-app-state">{paused ? t("srch.ss.paused") : t("srch.ss.on")}</span>
           </div>
           <div className="flex items-center gap-3 px-4 py-3 min-h-[56px]">
             <span className="flex-1 min-w-0">

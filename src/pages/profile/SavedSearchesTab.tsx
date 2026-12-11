@@ -27,7 +27,6 @@ import {
   deleteSavedSearch,
   fetchNewCounts,
   fetchPaused,
-  fetchWantedAlertsOff,
   fetchSavedSearches,
   markSeen,
   resultsPath,
@@ -157,7 +156,6 @@ export default function SavedSearchesTab({ onBack }: { onBack: () => void }) {
   const list = useQuery({ queryKey: [...SAVED_SEARCHES_KEY, "list", userId], enabled: !!userId, queryFn: () => fetchSavedSearches(userId) });
   const counts = useQuery({ queryKey: [...SAVED_SEARCHES_KEY, "counts", userId], enabled: !!userId, queryFn: fetchNewCounts, staleTime: 30_000 });
   const paused = useQuery({ queryKey: [...SAVED_SEARCHES_KEY, "paused", userId], enabled: !!userId, queryFn: () => fetchPaused(userId) });
-  const wantedOff = useQuery({ queryKey: [...SAVED_SEARCHES_KEY, "wanted-off", userId], enabled: !!userId, queryFn: () => fetchWantedAlertsOff(userId) });
   const pause = useMutation({
     mutationFn: (v: boolean) => setPaused(userId, v),
     onSuccess: () => void qc.invalidateQueries({ queryKey: [...SAVED_SEARCHES_KEY, "paused"] }),
@@ -229,7 +227,7 @@ export default function SavedSearchesTab({ onBack }: { onBack: () => void }) {
                         <span data-saved-search-name="" className="font-sans font-semibold text-ds-15 line-clamp-2 break-words" style={{ color: "hsl(var(--ink-deep))" }} title={s.name}>{s.name}</span>
                         <SavedSearchNewPill n={counts.data?.get(s.id) ?? 0} />
                       </span>
-                      <span className="block font-sans text-ds-13 text-muted-foreground truncate" title={rowSummary(s, !!paused.data, wantedOff.data === true)}>{rowSummary(s, !!paused.data, wantedOff.data === true)}</span>
+                      <span className="block font-sans text-ds-13 text-muted-foreground truncate" title={rowSummary(s, !!paused.data)}>{rowSummary(s, !!paused.data)}</span>
                     </span>
                   </ListRow>
                   {/* F468 (audit 11-10): a row that read "Alerts off" gave no way to turn that one search back on from

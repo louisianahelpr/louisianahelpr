@@ -1,9 +1,10 @@
 /**
- * DEC-022 (Q5-01 review): /search asks the database with an ilike filter, and ilike does not ignore accents. The
- * filter's patterns must still reach "Cuna de niño" for "nino" or "niño", and "Café table" for "cafe".
- * The mock database applies the filter the way ilike does: case-insensitive, `_` is any one character, accents differ.
+ * DEC-022 (Q5-01 review): /search asks the database with an filter, and the database does not ignore accents. The
+ * filter must still reach "Cuna de niño" for "nino" or "niño", and "Café table" for "cafe", WITHOUT matching everything:
+ * the page reads only the newest 20 rows, so 25 newer listings that do not match sit ahead of the real ones.
+ * The mock database applies the imatch regexes (case-insensitive, accents differ), newest first, 20 rows.
  *
- * @mutate src/lib/declutter/searchMatch.ts |     const loose = trimmed.replace(/[aeiouycn]/g, "_"); |     const loose = trimmed;
+ * @mutate src/lib/declutter/searchMatch.ts |     const loose = trimmed.replace(/[aeioucny]/g, (ch) => `[${ch}${ACCENTED[ch]}]`); |     const loose = trimmed.replace(/[aeioucny]/g, "_");
  */
 import { describe, it, expect } from "vitest";
 import { vi } from "vitest";
@@ -15,15 +16,16 @@ import { searchOrFilter } from "@/lib/declutter/searchMatch";
 
 const db = vi.hoisted(() => ({
   all: [
+    ...Array.from({ length: 25 }, (_, n) => ({ id: `junk${n}`, title: `Oak desk ${n}`, description: null, category: "home", current_price_cents: null, price_cents: 1000, area_label: null })),
     { id: "i1", title: "Cuna de niño", description: null, category: "baby", current_price_cents: null, price_cents: 4000, area_label: null },
     { id: "i2", title: "Café table", description: null, category: "home", current_price_cents: null, price_cents: 3000, area_label: null },
     { id: "i3", title: "Brass lamp", description: null, category: "home", current_price_cents: null, price_cents: 2000, area_label: null },
   ],
 }));
 
-/** One `or(title.ilike.*P*,description.ilike.*P*,category.ilike.*P*)` group per word, all required. */
+/** One `or(title.imatch.P,description.imatch.P,category.imatch.P)` group per word, all required. */
 function ilikeRows(filter: string) {
-  const pats = [...filter.matchAll(/or\(title\.ilike\.\*([^*]*)\*/g)].map((m) => new RegExp(m[1].replace(/_/g, "."), "i"));
+  const pats = [...filter.matchAll(/or\(title\.imatch\.([^,]*),/g)].map((m) => new RegExp(m[1], "i"));
   return db.all.filter((r) => pats.every((p) => p.test(r.title)));
 }
 
@@ -39,11 +41,14 @@ vi.mock("@/integrations/supabase/client", () => {
   const rows = (table: string) => {
     let filter = "";
     const b: Record<string, unknown> = {};
-    for (const m of ["select", "ilike", "not", "neq", "in", "order", "limit", "eq"]) b[m] = () => b;
+    let max = 1000;
+    for (const m of ["select", "ilike", "not", "neq", "in", "order", "eq"]) b[m] = () => b;
+    b.limit = (n: number) => { max = n; return b; };
     b.or = (f: string) => { filter = f; return b; };
     b.then = (res: (v: unknown) => unknown) => {
-      const data = table === "declutter_items" ? ilikeRows(filter) : [];
-      return Promise.resolve({ data, error: null, count: data.length }).then(res);
+      const all = table === "declutter_items" ? ilikeRows(filter) : [];
+      const data = all.slice(0, max);
+      return Promise.resolve({ data, error: null, count: all.length }).then(res);
     };
     return b;
   };

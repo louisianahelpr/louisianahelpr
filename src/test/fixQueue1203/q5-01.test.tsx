@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeclutterMap.tsx | retrySrc={photoPublicUrl(cover.get(selected.item.id)!)} width={THUMB_PHOTO_PX} | width={THUMB_PHOTO_PX}
  * @mutate src/components/declutter/DeclutterMap.tsx |             {emptyActions} |
  * @mutate src/components/declutter/DeclutterWatching.tsx | goneIds.forEach((id) => toggleWatch({ id, on: false })) | undefined
- * @mutate src/components/savedSearches/SaveSearchSheet.tsx | wantedOff ? t("srch.ss.off") : t("srch.ss.on") | t("srch.ss.on")
+ * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : t("srch.ss.on")} | {paused ? t("srch.ss.paused") : t("srch.ss.off")}
  * @mutate src/lib/declutter/searchMatch.ts |   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); |   return s.toLowerCase();
  * @mutate src/lib/declutter/searchMatch.ts | (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)) | false
  * @mutate supabase/migrations/20261211190500_q5_01_search_accents_and_test_saves.sql |               AND NOT public.is_test_member(w.user_id)), | ),
@@ -29,7 +29,7 @@ import { closeSearch, matchesSearch, searchWords } from "@/lib/declutter/searchM
 import "@/lib/i18n/enSearch";
 import "@/lib/i18n/enAccount";
 
-const h = vi.hoisted(() => ({ wantedOff: false, unwatched: [] as string[], hold: null as Promise<void> | null, gone: [] as { item_id: string; title: string | null; reason: "sold" | "gone" }[] }));
+const h = vi.hoisted(() => ({ unwatched: [] as string[], hold: null as Promise<void> | null, gone: [] as { item_id: string; title: string | null; reason: "sold" | "gone" }[] }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "ready" }));
@@ -53,7 +53,6 @@ vi.mock("@/components/browseMap/mapkitRuntime", () => ({
 vi.mock("@/lib/savedSearches", async (orig) => ({
   ...(await orig<object>()),
   fetchPaused: async () => false,
-  fetchWantedAlertsOff: async () => h.wantedOff,
 }));
 vi.mock("@/lib/declutter/api", () => ({
   fetchPhotos: async () => [],
@@ -88,7 +87,7 @@ const wrap = (el: React.ReactNode) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{el}</MemoryRouter></QueryClientProvider>
 );
 
-afterEach(() => { cleanup(); h.wantedOff = false; h.unwatched.length = 0; h.gone = []; h.hold = null; });
+afterEach(() => { cleanup(); h.unwatched.length = 0; h.gone = []; h.hold = null; });
 
 describe("DEC-026: notice links start their own tab's chunk", () => {
   it("DEC-026: sales starts Selling, bought starts Buying, cart starts both, like offers", async () => {
@@ -197,28 +196,18 @@ describe("DEC-030 / FTU-0230 / DEC-021: the save-search sheet", () => {
   const DRAFT = { section: "declutter" as const, query: "dresser", category: null, minDollars: null, maxDollars: null, radiusMiles: null };
   const sheet = () => render(wrap(<SaveSearchSheet open onOpenChange={() => {}} userId="u1" draft={DRAFT} />));
 
-  it("DEC-030: with Wanted matches off, In the app says Off and offers the way to turn them on", async () => {
-    h.wantedOff = true;
-    sheet();
-    await waitFor(() => expect(screen.getByTestId("save-search-app-state").textContent).toBe("Off"));
-    expect(screen.getByTestId("save-search-wanted-off-line").textContent).toContain("Wanted and saved searches is turned off in your notification settings.");
-    // The off line replaces the "Turn these off" line instead of sitting under it.
-    expect(screen.queryByText(/Turn these off/)).toBeNull();
-    expect(screen.getByTestId("save-search-wanted-off-go")).toBeTruthy();
-  });
-
-  it("DEC-030: the Saved searches row says Off for a Declutter search when the switch is off", () => {
-    const base = { id: "s1", user_id: "u1", section: "declutter", name: "dresser", query: "dresser", category: null, min_budget: null, max_budget: null, radius_miles: null, notify_enabled: true, notify_email: true } as unknown as SavedSearch;
-    expect(rowSummary(base, false, true).startsWith("Off")).toBe(true);
-    expect(rowSummary(base, false, false).startsWith("Email")).toBe(true);
-    expect(rowSummary({ ...base, section: "jobs" } as SavedSearch, false, true).startsWith("Email")).toBe(true);
-    expect(rowSummary(base, true, true).startsWith("Paused")).toBe(true);
-  });
-
-  it("DEC-030: with them on, it still says On", async () => {
+  it("DEC-030: Wanted matches only gates the phone alert (DEC-458), so the sheet never says Off or hides the email line", async () => {
     sheet();
     await waitFor(() => expect(screen.getByTestId("save-search-app-state").textContent).toBe("On"));
     expect(screen.queryByTestId("save-search-wanted-off-line")).toBeNull();
+    expect(screen.getByTestId("save-search-email")).toBeTruthy();
+  });
+
+  it("DEC-030: the Saved searches row names the channel the search really uses, never Off", () => {
+    const base = { id: "s1", user_id: "u1", section: "declutter", name: "dresser", query: "dresser", category: null, min_budget: null, max_budget: null, radius_miles: null, notify_enabled: true, notify_email: true } as unknown as SavedSearch;
+    expect(rowSummary(base).startsWith("Email")).toBe(true);
+    expect(rowSummary({ ...base, notify_email: false } as SavedSearch).startsWith("App only")).toBe(true);
+    expect(rowSummary(base, true).startsWith("Paused")).toBe(true);
   });
 
   it("FTU-0230: the email line says at most one a day, not 'Once a day', in both languages", async () => {

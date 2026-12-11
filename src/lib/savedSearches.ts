@@ -184,11 +184,10 @@ export function sameSearch(s: Pick<SavedSearch, "section" | "query" | "category"
 }
 
 /** A saved row's line under its name: `Email · within 25 mi · under $100`. */
-export function rowSummary(s: SavedSearch, paused = false, wantedOff = false): string {
+export function rowSummary(s: SavedSearch, paused = false): string {
   // "Pause all alerts" stops every search's alerts, so a row never claims a channel then.
   // Audit 12-1 #46: the row's words follow the member's language (enAccount "ss.*").
-  // DEC-030: a Declutter search's app notice follows the Wanted and saved searches switch, so the row says Off when it is off.
-  const channel = paused ? wordInLang("ss.paused", "Paused") : wantedOff && s.section === "declutter" ? wordInLang("srch.ss.off", "Off") : !s.notify_enabled ? wordInLang("ss.alertsOff", "Alerts off") : s.notify_email ? wordInLang("ss.email", "Email") : wordInLang("ss.appOnly", "App only");
+  const channel = paused ? wordInLang("ss.paused", "Paused") : !s.notify_enabled ? wordInLang("ss.alertsOff", "Alerts off") : s.notify_email ? wordInLang("ss.email", "Email") : wordInLang("ss.appOnly", "App only");
   // The name already says the category when it was named after it.
   const named = !s.query?.trim() && !!s.category;
   return [channel, ...filterWords(s, !named)].join(" · ");
@@ -341,14 +340,6 @@ export async function fetchPaused(userId: string): Promise<boolean> {
   // Not deployed yet (42703): nothing can be paused before the column exists.
   if (res.error?.code === "42703") return false;
   return !!unwrap(res)?.saved_searches_paused;
-}
-
-/** DEC-030: a Declutter search's app notice is gated on notification_preferences.declutter_wanted (null counts as on). */
-export async function fetchWantedAlertsOff(userId: string): Promise<boolean> {
-  const res = await supabase.from("notification_preferences").select("declutter_wanted").eq("user_id", userId).maybeSingle();
-  // Not deployed yet (42703): nothing can be switched off before the column exists.
-  if (res.error?.code === "42703") return false;
-  return unwrap(res)?.declutter_wanted === false;
 }
 
 export async function setPaused(userId: string, paused: boolean): Promise<void> {

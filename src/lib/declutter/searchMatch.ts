@@ -68,9 +68,14 @@ export function searchWordRank(query: string, text: string): 0 | 1 | 2 {
   return 2;
 }
 
+/** The accented forms of each letter that can carry one (the same table as translate() in the SQL twin). */
+const ACCENTED: Readonly<Record<string, string>> = {
+  a: "àáâãä", e: "èéêë", i: "ìíîï", o: "òóôõö", u: "ùúûü", c: "ç", n: "ñ", y: "ýÿ",
+};
+
 /**
  * The same rule as a PostgREST filter, for /search (SearchPage.tsx), which reads declutter_items straight from the
- * database: one `or=(and(or(title,description,category ilike word),...))` value, every word required. The database
+ * database: one `or=(and(or(title,description,category imatch word),...))` value (a case-insensitive regex match, accents folded by a character class), every word required. The database
  * sees the RAW text, so a word that ends in "y" drops it ("berry" must also find "berries", whose stem is "berry");
  * that makes the filter a little wider than matchesSearch, never narrower, and the caller keeps only the rows
  * matchesSearch accepts. Words are a-z0-9 only (searchWords splits on everything else), so nothing needs escaping.
@@ -82,9 +87,11 @@ export function searchOrFilter(query: string, columns: readonly [string, string,
   const [t, d, c] = columns;
   const any = (w: string) => {
     const trimmed = w.length >= 3 && w.endsWith("y") ? w.slice(0, -1) : w;
-    // ilike does not ignore accents and searchWords drops them: every letter that can carry one matches any character.
-    const loose = trimmed.replace(/[aeiouycn]/g, "_");
-    return `or(${t}.ilike.*${loose}*,${d}.ilike.*${loose}*,${c}.ilike.*${loose}*)`;
+    // DEC-022: ilike does not ignore accents and searchWords drops them, so only a letter that can carry an accent
+    // becomes a small character class in a regex match ("nino" -> ni[nñ]o): every other letter stays itself, so the
+    // database still narrows the read to real candidates.
+    const loose = trimmed.replace(/[aeioucny]/g, (ch) => `[${ch}${ACCENTED[ch]}]`);
+    return `or(${t}.imatch.${loose},${d}.imatch.${loose},${c}.imatch.${loose})`;
   };
   return `and(${words.map(any).join(",")})`;
 }

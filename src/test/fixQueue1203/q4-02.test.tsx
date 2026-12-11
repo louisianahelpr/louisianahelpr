@@ -15,10 +15,10 @@
  * @mutate src/lib/declutter/decideBy.ts |   const locale = lang === "es" ? "es-US" : "en-US"; |   const locale = "en-US";
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx | problem.reporter_side === side \|\| otherSideAdded ? "dpr.decideBy" | problem.reporter_side === side ? "dpr.decideBy"
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const otherSideAdded = !!problem && openProblemRow.data?.id === problem.id && !!(openProblemRow.data.other_side_at \|\| openProblemRow.data.other_side_note); |   const otherSideAdded = false;
- * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql | $%s for delivery comes back in full, and $%s for the item%s. | What you paid for delivery comes back in full, and most of the rest of your payment.%s%s%s
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | $%s for delivery comes back in full, and $%s for the item%s. | What you paid for delivery comes back in full, and most of the rest of your payment.%s%s%s
  * Behaviour (FTU-1164): src/test/pglite/declutterDeliveryFellThroughNamesAmounts.pglite.mjs (3x; NEW_MIGRATION=skip and MUTANT=always/order turn it red, measured 2026-12-03).
  * Behaviour (FTU-0820 joined refund): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (NEW_MIGRATION=skip-join turns its joined-refund [fix] check red, measured 2026-12-03).
- * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   const canMove = addHelpr && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move"); |   const canMove = !!setup.data;
+ * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   const canMove = addHelpr && !meet && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move"); |   const canMove = !!setup.data;
  * @mutate supabase/migrations/20261207034903_declutter_admin_redeliver_after_seller_no_show.sql |   PERFORM public.helpr_task_log(v_task.id, 'released', NULL, |   PERFORM public.helpr_task_log(v_task.id, 'released', v_uid,
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && ( |       {false && (
  * @mutate src/components/admin/settings/DeclutterRedeliver.tsx |   const allowed = fault === "seller" \|\| fault === "none"; |   const allowed = true;
@@ -274,7 +274,7 @@ describe("Q4-02 Declutter delivery", () => {
     expect(text).not.toMatch(/fee/i);
     expect(text).not.toContain("$2.13");
     // The waiting line says cancelling will be a choice too.
-    expect(enDeclSell["ddv.findingBuyer"]).toMatch(/you can pick it up at the seller's home or cancel the sale\.$/);
+    expect(enDeclSell["ddv.findingBuyer"]).toMatch(/you can pick it up or meet the seller, or cancel the sale\.$/);
   });
 
   it("DEC-208: unticking I'll deliver falls back to the seller's pickup way, never Helpr-delivery-only, and the toast says so", () => {
@@ -375,7 +375,7 @@ describe("Q4-02 Declutter delivery", () => {
   });
 
   it("FTU-1164: the 'Your delivery fell through' notice names the delivery refund and the item refund, less the card cost", () => {
-    const f = "supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql";
+    const f = "supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql";
     // It is the newest definition of the function that sends the notice.
     const newest = readdirSync(resolve(REPO, "supabase/migrations")).filter((x: string) => x.endsWith(".sql")).sort()
       .filter((x: string) => /FUNCTION public\.declutter_delivery_on_task_event\(/.test(readFileSync(resolve(REPO, "supabase/migrations", x), "utf8"))).pop();

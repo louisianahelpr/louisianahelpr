@@ -365,6 +365,8 @@ export const enDeclDeliver = {
   "ddw.hr.errAlready": "You already rated this delivery.",
   "ddw.hr.errNotYet": "You can rate the delivery once you tap I got it.",
   "ddw.hr.errClosed": "Ratings close 14 days after the delivery.",
+  // DEC-195 (owner 12-11): the fallback is a meetup when the seller only meets up.
+  "dnh.bodyMeet": "Your {delivery} for delivery is coming back the way you paid. You and the seller can meet up instead. Message them to agree on a public place and a time, then book that time by {date}. Or cancel the sale. Once you book a time, the sale goes ahead.",
 } as const;
 
 addEnglish(enDeclDeliver);

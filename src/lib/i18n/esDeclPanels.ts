@@ -258,7 +258,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.co.free": "Gratis",
   "dbuy.co.pricing": "Calculando…",
   "dbuy.co.getPrice": "Ver precio",
-  "dbuy.co.noHelprRefund": "Si ningún Helpr la toma en 48 horas, se le devuelve lo que pagó por la entrega. Entonces puede recogerlo usted, o cancelar y recibir un reembolso. Mientras espera, puede ofrecerle más al Helpr.",
+  "dbuy.co.noHelprRefund": "Si ningún Helpr la toma en 48 horas, se le devuelve lo que pagó por la entrega. Entonces puede recogerlo usted o verse con el vendedor, o cancelar y recibir un reembolso. Mientras espera, puede ofrecerle más al Helpr.",
   "dbuy.co.noPorch": "El vendedor pidió que los compradores lo recojan en su casa para este pedido, así que no se puede recoger en el porche.",
   "dbuy.co.sellerGets": "El vendedor recibe los {amount} completos.",
   "dbuy.co.sellerGetsSd": "El vendedor recibe los {amount} completos y los {rate} de la entrega.",
@@ -551,7 +551,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.pd.placeFailed": "No pudimos cargar el lugar. Está en el pedido de abajo.",
   "dbuy.co.payTimeOver": "Se acabó el tiempo para pagar esto, así que ya no puede pagar.",
   "dbuy.gift.setAside": "Su tarjeta de regalo de {amount} está apartada para este pedido. Toque Pagar para terminar, o elija Pagar solo con tarjeta.",
-  "dbuy.q4.dFindingBy": "Buscando un Helpr que se lo lleve. Si nadie la toma antes de {when}, le devolvemos lo que pagó por la entrega y usted lo recoge en casa del vendedor.",
+  "dbuy.q4.dFindingBy": "Buscando un Helpr que se lo lleve. Si nadie la toma antes de {when}, le devolvemos lo que pagó por la entrega y usted lo recoge o se ve con el vendedor.",
   "dbuy.q4.dTapGotItBy": "Toque Lo recibí cuando lo tenga. Si algo está mal, reporte un problema antes de {when}. Después de eso cuenta como recibido.",
   "dbuy.q4.dDamaged": "Louisiana Helpr determinó que el artículo se dañó en el camino. Lo que pasa con su dinero aparece en este pedido.",
   "dbuy.q4.helprIs": "Un Helpr es una persona de la zona que hace entregas por un pago.",
@@ -721,4 +721,8 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dns.missedKeep": "Ahora no",
   "dns.loadErr": "No pudimos cargar cómo va esta recogida.",
   "dns.sellerOut": "Este vendedor no puede vender por ahora. Si la recogida no se hace, le devolvemos su dinero y usted no recibe ninguna falta.",
+  // DEC-195 (owner 12-11).
+  "dmt.chatPlace": "Elijan juntos un lugar público en el chat del pedido, como una tienda concurrida o el estacionamiento de la policía. No compartimos la dirección de nadie.",
+  "dbuy.nx.chatMeet": "Escríbale al vendedor para acordar un lugar y una hora, y luego resérvela",
+  "dpk.w.chatMeet": "Elija la hora que acordaron",
 };

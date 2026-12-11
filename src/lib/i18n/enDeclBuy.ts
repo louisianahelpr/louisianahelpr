@@ -141,7 +141,7 @@ export const enDeclBuy = {
   "dbuy.co.free": "Free",
   "dbuy.co.pricing": "Pricing…",
   "dbuy.co.getPrice": "Get price",
-  "dbuy.co.noHelprRefund": "If no Helpr takes it within 48 hours, what you paid for delivery comes back. Then you pick it up instead, or cancel for a refund. You can offer the Helpr more while you wait.",
+  "dbuy.co.noHelprRefund": "If no Helpr takes it within 48 hours, what you paid for delivery comes back. Then you pick it up or meet the seller instead, or cancel for a refund. You can offer the Helpr more while you wait.",
   "dbuy.co.noPorch": "The seller asked buyers to meet at their home for this order, so porch pickup isn't available.",
   "dbuy.co.sellerGets": "The seller gets the full {amount}.",
   "dbuy.co.sellerGetsSd": "The seller gets the full {amount} and the {rate} delivery.",
@@ -427,7 +427,7 @@ export const enDeclBuy = {
   "dbuy.co.payTimeOver": "The time to pay for this ran out, so Pay is off.",
   // DEC-123: a gift card already set aside on this open order (its page charges what the gift left), offered picked.
   "dbuy.gift.setAside": "Your {amount} gift card is set aside for this order. Tap Pay to finish, or choose Pay by card only.",
-  "dbuy.q4.dFindingBy": "Finding a Helpr to bring it. If nobody takes it by {when}, what you paid for delivery comes back and you pick it up at the seller's home instead.",
+  "dbuy.q4.dFindingBy": "Finding a Helpr to bring it. If nobody takes it by {when}, what you paid for delivery comes back and you pick it up or meet the seller instead.",
   "dbuy.q4.dTapGotItBy": "Tap I got it once you have it. If something is wrong, report a problem before {when}. After that it counts as received.",
   "dbuy.q4.dDamaged": "Louisiana Helpr found this item was damaged on the way. What happens to your money shows on this order.",
   "dbuy.q4.helprIs": "A Helpr is a local person who delivers for pay.",
@@ -571,6 +571,10 @@ export const enDeclBuy = {
   "dns.missedKeep": "Not now",
   "dns.loadErr": "We couldn't load where this pickup stands.",
   "dns.sellerOut": "This seller can't sell right now. If the pickup doesn't happen, your money comes back and you get no strike.",
+  // DEC-195 (owner 12-11): no Helpr took the delivery and the seller only meets up, so the two set it up in their order chat.
+  "dmt.chatPlace": "Pick a public place together in your order chat, like a busy store or a police station lot. We don't share home addresses.",
+  "dbuy.nx.chatMeet": "Message the seller to agree on a place and a time, then book it",
+  "dpk.w.chatMeet": "Pick the time you two agreed on",
 } as const;
 
 addEnglish(enDeclBuy);

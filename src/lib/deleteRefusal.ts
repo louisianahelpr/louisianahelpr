@@ -16,7 +16,7 @@ export interface DeleteRefusal {
    */
   side: DeleteRefusalSide | null;
   /** DEC-508: which Declutter check blocked, for its own words. */
-  why: DeleteRefusalWhy | null;
+  why?: DeleteRefusalWhy | null;
   /** The server's own sentence, shown only when the code is unknown. */
   message: string;
 }

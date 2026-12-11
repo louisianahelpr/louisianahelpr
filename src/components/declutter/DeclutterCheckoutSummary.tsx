@@ -34,7 +34,7 @@ export const SUMMARY_TIPS = {
   serviceFeeSellerDelivery: "$0.70 plus 5% of the items and the seller's delivery, once per checkout. It pays for card processing and keeps Declutter running. The seller gets the full item price.",
   serviceFeeShip: "$0.70 plus 5% of the items and the shipping, once per checkout. It pays for card processing and keeps Declutter running. The seller gets the full item price.",
   pickup: "Picking it up yourself is always free.",
-  delivery: "A local Helpr picks it up and brings it to you. The price is set by road miles and size. If no Helpr takes it within 48 hours, what you paid for delivery comes back.",
+  delivery: "A local Helpr picks it up and brings it to you. It's $5, or $50 if any item is large, at any distance. If no Helpr takes it within 48 hours, what you paid for delivery comes back.",
   sellerDelivery: "The seller brings it to you at the time you picked.",
   ship: "The postage for the carrier you picked.",
   tax: "No sales tax is charged on Declutter items.",

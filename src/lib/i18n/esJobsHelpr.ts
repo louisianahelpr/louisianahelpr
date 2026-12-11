@@ -196,6 +196,15 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.ap.noDetails": "No pudimos cargar los detalles de este trabajo. Aun así puede postularse.",
   // V-102 (fix queue 12-03 Q4-35): the line above the Browse list.
   "jh.browseHowTo": "Abra un trabajo para ver los detalles y postularse.",
+  // OWN-6: the open deliveries on the Jobs list.
+  "jh.dlv.title": "Entregas que puede tomar",
+  "jh.dlv.kind": "Entrega",
+  "jh.dlv.route": "{from} a {to}",
+  "jh.dlv.sizeSmall": "Cabe en un carro",
+  "jh.dlv.sizeLarge": "Necesita camioneta",
+  "jh.dlv.sizeXl": "Necesita camioneta y dos personas",
+  "jh.dlv.pay": "Su pago",
+  "jh.dlv.seeAll": "Ver las {n} entregas",
   // JOB-003 (fix queue 12-03 Q4-35): the line while Browse reads the next page for a match.
   "jh.loadingMore": "Cargando más trabajos…",
   // V-101 (fix queue 12-03 Q4-35): the map key says what a numbered circle is.

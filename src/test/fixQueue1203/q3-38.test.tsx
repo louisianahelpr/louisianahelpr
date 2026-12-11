@@ -6,7 +6,8 @@
  *     words the next step by declutter_orders.handover, names a booked pickup or meetup slot, says the 24 hours
  *     (declutter_sale_final, 20261026155251), asks for payout setup when there is no ready account, and opens the sale.
  *     FTU-0814's card line (dsl.youGetAfter) says the 24 hours too.
- *   FTU-0988: the Deliver explainer says the miles are seller to buyer, that the drive to the pickup is unpaid, and
+ *   FTU-0988: the Deliver explainer says the pay is the same at any distance (it was "miles are seller to buyer" while
+ *     miles set the pay; flat since 2026-12-11), that the drive to the pickup is unpaid, and
  *     that location is needed for the photo checks.
  *   V-238: Set up selling with saved times shows them (read only, with Change), so "where and when" is both answered.
  *     Review: no hard-coded English heading over it (it had no Spanish and said the same thing twice).
@@ -29,7 +30,7 @@
  * @mutate src/components/declutter/SellerSetup.tsx | {!needs.times && savedWindows.length > 0 && ( | {false && (
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange; |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |           <RangeRow idBase="pw-first" w={firstRange} onChange={setFirstRange} /> |
- * @mutate src/lib/i18n/enDeclSell.ts | "ddv.payA": "A {miles}-mile trip (seller to buyer) pays you", | "ddv.payA": "A {miles}-mile trip pays you",
+ * @mutate src/lib/i18n/enDeclSell.ts | "if any item is large, at any distance. Tips | "for a 5-mile trip. Tips
  * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
  * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
@@ -213,9 +214,9 @@ describe("Q3-38 copy", () => {
     expect(esDeclSell["dsl.youGetAfter"]).toMatch(/24 horas después de la entrega/);
   });
 
-  it("FTU-0988: the Deliver explainer says seller to buyer, the unpaid drive and the location check, in both languages", () => {
-    expect(enDeclSell["ddv.payA"]).toBe("A {miles}-mile trip (seller to buyer) pays you");
-    expect(esDeclSell["ddv.payA"]).toMatch(/del vendedor al comprador/);
+  it("FTU-0988: the Deliver explainer says any distance, the unpaid drive and the location check, in both languages", () => {
+    expect(enDeclSell["ddv.payLarge"]).toMatch(/at any distance\./);
+    expect(esDeclSell["ddv.payLarge"]).toMatch(/a cualquier distancia\./);
     for (const body of [enDeclSell["ddv.howBody"], enDeliverId["ddv.q4.howBodyId"]]) {
       expect(body).toMatch(/Your drive to the pickup isn't paid\. Turn on location: the photos at pickup and drop-off are checked at the address\./);
       expect(body).not.toMatch(/—/);

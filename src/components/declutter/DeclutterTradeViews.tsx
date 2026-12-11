@@ -105,8 +105,8 @@ function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = nu
  * seller turned porch off, only pickup at the seller's home is offered (the server
  * refuses porch for such an order anyway, porch_unavailable). Helpr delivery
  * (rows 29-30) is offered while Declutter is open for the member: the buyer types
- * the drop-off address, the SERVER geocodes it and prices the trip ($5 near by, else
- * $6 + $1.50 per road mile + size), and the Pay button carries that price.
+ * the drop-off address, the SERVER geocodes it and prices the delivery ($5, or $50 with
+ * a large or extra large item, at any distance), and the Pay button carries that price.
  */
 function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null }: PayForSellerProps) {
   const { t } = useLanguage();
@@ -456,7 +456,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
               toast.error(meetingUp ? meetupErrorMessage(err) : declutterErrorMessage(err));
               // B110: a pickup time no longer open (or outside the hours): show the times again, ask for a new pick.
               if ((err as { message?: string } | null)?.message === "invalid_slot") setPickupPick(null);
-              // Q1930: the Helpr delivery price moved since the quote (routed road miles landed): price it again, so the
+              // Q1930: the Helpr delivery price moved since the quote: price it again, so the
               // screen shows the new price before the buyer taps Pay again.
               if (delivering && (err as { message?: string } | null)?.message === "delivery_rate_changed") priceIt.mutate(undefined);
             }

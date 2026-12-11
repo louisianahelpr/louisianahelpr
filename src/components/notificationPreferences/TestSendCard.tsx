@@ -15,15 +15,12 @@ export function TestSendCard({ loaded, sendingTest, sendTestPush, pushTokenCount
     {/* Test button — proves push + email + in-app end-to-end (see
         sendTestPush above). Zero registered push devices no longer
         disables the whole thing — email and the in-app bell still
-        fire, so the copy just narrows what to expect. Placed at the
-        BOTTOM of the list — it's a diagnostic action, not a
+        fire, so the copy just narrows what to expect. V-368: placed with the push
+        and text setup it tests, above the list — it's a diagnostic action, not a
         preference, so it shouldn't compete with the settings above it
         for the user's first glance. */}
     <div
       className="flex items-center justify-between px-3 min-[360px]:px-4 py-2.5 shrink-0"
-      style={{
-        borderTop: "0.5px solid hsl(var(--olivewood) / 0.08)",
-      }}
     >
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
         <span

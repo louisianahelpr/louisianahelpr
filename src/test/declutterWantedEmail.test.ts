@@ -13,7 +13,7 @@
 // @mutate supabase/migrations/20261210150000_notice_switches_match_what_they_send.sql |   WHEN ((NEW.type IN ('declutter_offers', 'declutter_sales', | WHEN ((NEW.type IN ('declutter_sales',
 // @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql | 'Offer on your Wanted post', v_message, '/declutter?tab=buying', v_uid); | 'Offer on your Wanted post', v_message, '/declutter?view=offers', v_uid);
 // @mutate supabase/migrations/20261030154707_declutter_wanted_email.sql | 'message', public.declutter_price_words(p_message) | 'message', p_message
-// @mutate src/components/notificationPreferences/constants.tsx | description: "Your Wanted posts and saved Declutter searches.", icon: <Search className="w-3.5 h-3.5" /> }, | description: "Your Wanted posts and saved Declutter searches.", icon: <Search className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
+// @mutate src/components/notificationPreferences/constants.tsx | description: "Matches for your Wanted posts and saved searches, and when someone near you wants an item like one you're selling.", icon: <Search className="w-3.5 h-3.5" /> }, | description: "Matches for your Wanted posts and saved searches, and when someone near you wants an item like one you're selling.", icon: <Search className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";

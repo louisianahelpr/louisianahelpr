@@ -1,0 +1,1 @@
+var e=[{title:`Post what you need`,desc:`Describe the job and set your price.`},{title:`Pick your Helpr`,desc:`Helprs are local neighbors who take jobs. See who applied and chat before you hire.`},{title:`Pay safely through Helpr`,desc:`You pay when you hire (by card) or when you post (by bank). Helpr holds the money until you approve the work.`}];export{e as t};

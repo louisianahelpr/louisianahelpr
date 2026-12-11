@@ -1,0 +1,1 @@
+import{Qn as e}from"./app-shared-IZ04LdFm.js";e({"ddv.q118.feeOpen":`After the one-time {fee} setup fee, taken from your first payout only.`,"ddv.q118.feeMine":`The one-time {fee} setup fee comes out of your first payout only.`,"ddv.q118.feeExample":`Your first delivery pays {fee} less, for the one-time setup fee.`});

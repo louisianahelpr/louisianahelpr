@@ -4,7 +4,7 @@
  *
  * @mutate src/lib/declutter/bunch.ts |   return [...items.filter((it) => bunchItemNeed(it)), ...items.filter((it) => !bunchItemNeed(it))]; |   return items;
  * @mutate src/components/declutter/DeclutterBunchView.tsx | onNeeds={firstUnready ? () => { setItems(unreadyFirst); jumpTo(firstUnready.key); } : null} | onNeeds={firstUnready ? () => { jumpTo(firstUnready.key); } : null}
- * @mutate src/components/declutter/BunchDraftsSection.tsx |           {!listStepShown && <TaxStatementsCheck | {<TaxStatementsCheck
+ * @mutate src/components/declutter/BunchDraftsSection.tsx | !listStepShown && <TaxStatementsCheck | <TaxStatementsCheck
  * @mutate src/components/declutter/DeclutterBunchListStep.tsx | free={items.every((it) => it.free) && !pricedDraftsOffered} | free={items.every((it) => it.free)}
  * @mutate src/lib/declutter/bunch.ts |   while (n < stay.length && it.photoKeys[n] === stay[n]) n += 1; |   n = stay.length;
  * @mutate src/components/declutter/DeclutterBunchPhotos.tsx |             <li key={k} draggable={canDrag} | <li key={k} draggable={false}
@@ -27,6 +27,8 @@ const state = vi.hoisted(() => ({
   published: [] as string[][],
 }));
 
+// TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
+vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
 // LEAD-BUNCH-34-SLOW: no early photo uploads here (they would reach prod storage); declutterBunchEarlyUpload.test.ts pins them.
 // FTU-1232: Sell a bunch records its sort and list steps; nothing is sent from a unit test.
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
@@ -173,8 +175,8 @@ describe("finding 14: one tick on the page", () => {
     const list = () => within(drafts).getByRole("button", { name: "List all my drafts" }) as HTMLButtonElement;
     await waitFor(() => expect(list().disabled).toBe(false));
     fireEvent.click(list());
-    expect(drafts.textContent).toContain("Tick the box");
-    expect(document.activeElement?.id).toBe("bunch-tax");
+    await waitFor(() => expect(drafts.textContent).toContain("Tick the box"));
+    await waitFor(() => expect(document.activeElement?.id).toBe("bunch-tax"));
     expect(state.published).toEqual([]);
 
     fireEvent.click(document.getElementById("bunch-tax")!);

@@ -111,6 +111,13 @@ export const OWNER_WAIVERS = {
       "e2e-real-backend last 3 runs to 11-30, journeys 11-24/26/27, press-every-control 11-23/25/28, a11y-prod 11-23/25/27; " +
       "test and write-contract stay enforced; OWNER-DECISIONS.md 11-30)",
   },
+  "1.0.7": {
+    checks: ["journeys", "a11y-prod", "press-every-control"],
+    decision:
+      'owner pop-up Thu 12-10 ~11:25 AM CST: "Waive for 1.0.7 (Recommended)" (1.0.7 App Store submit only; journeys red since 11-26, ' +
+      "a11y-prod red since 12-04 and cancelled on queue, press-every-control red/slow; test, write-contract and e2e-real-backend " +
+      "enforced and green on 76f1518eae)",
+  },
 };
 
 /** Throws unless every requested id is waivable for this version; returns the waived id set. */

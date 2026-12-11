@@ -3,7 +3,7 @@
  * confirmations. Owner 2026-11-20: no setup fee in Declutter, so nothing holds a priced draft back (the fee gate that
  * came first from 10-30 is gone; src/test/declutterNoIdNoSetupFee.test.ts).
  *
- * @mutate src/components/declutter/BunchDraftsSection.tsx |     if (!attested) { |     if (false) {
+ * @mutate src/components/declutter/BunchDraftsSection.tsx |     if (!(await tax.confirm())) { |     if (false) {
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -20,6 +20,8 @@ const h = vi.hoisted(() => ({
   publishMany: vi.fn(),
 }));
 
+// TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
+vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
 // FTU-1232: Sell a bunch records its sort and list steps; nothing is sent from a unit test.
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));

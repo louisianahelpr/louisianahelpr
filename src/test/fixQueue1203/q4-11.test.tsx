@@ -315,7 +315,7 @@ describe("Q4-11: Helpr delivery and seller delivers", () => {
   it("DEC-213: the seller waiting for a Helpr is told the deadline and what happens if nobody takes it", async () => {
     state.view = { ...VIEW, role: "pickup_contact", status: "open" };
     show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" />);
-    expect(await screen.findByText(/^Finding a Helpr\. You'll be told the pickup time\. If no Helpr takes it by .+, the buyer picks it up from you instead, or cancels and the item goes back on sale\.$/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Finding a Helpr\. You'll be told the pickup time\. If no Helpr takes it by .+, the buyer picks it up or meets you instead, or cancels and the item goes back on sale\.$/)).toBeInTheDocument();
   });
 
   it("DEC-205: 'Deliveries on the way' always answers: checking, none on the way, or an error with Retry", async () => {
@@ -435,7 +435,7 @@ describe("Q4-62: Helpr delivery and seller delivers (part 2)", () => {
     const tv = (over: Partial<TaskView>) => ({ ...VIEW, ...over }) as unknown as TaskView;
     expect(deliveryHeadStep(null)).toBeNull();
     const open = deliveryHeadStep(tv({ status: "open" }));
-    expect(open?.text).toMatch(/^Finding a Helpr to bring it\. If nobody takes it by .+, what you paid for delivery comes back and you pick it up at the seller's home instead\.$/);
+    expect(open?.text).toMatch(/^Finding a Helpr to bring it\. If nobody takes it by .+, what you paid for delivery comes back and you pick it up or meet the seller instead\.$/);
     const stuck = deliveryHeadStep(tv({ status: "picked_up", helpr_first_name: "Hank", stuck_stage: "waiting_fix", stuck_fix_by: "2099-10-20T15:00:00Z" } as Partial<TaskView>));
     expect(stuck).toMatchObject({ who: "you" });
     expect(stuck?.text).toMatch(/^Hank can't finish this delivery yet\. Fix it by /);

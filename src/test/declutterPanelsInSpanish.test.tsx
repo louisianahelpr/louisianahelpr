@@ -96,6 +96,6 @@ describe("Declutter panels follow the member's language (F260q)", () => {
     cleanup();
     render(<DeliveryPriceList quote={null} size="xl" />);
     expect(screen.getByText("Muy grande")).toBeTruthy();
-    expect(screen.getByText(/por milla$/)).toBeTruthy();
+    expect(screen.getByText(/por milla \+ \$40$/)).toBeTruthy();
   });
 });

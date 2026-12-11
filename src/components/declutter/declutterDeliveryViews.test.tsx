@@ -165,7 +165,7 @@ describe("OrderDeliveryPanel (the buyer's and the seller's card)", () => {
     state.view = VIEW;
     show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
     expect(await screen.findByText(/Finding a Helpr\. If nobody takes it by/)).toBeInTheDocument();
-    expect(screen.getByText(/what you paid for delivery comes back, and you can pick it up at the seller's home or cancel the sale/)).toBeInTheDocument();
+    expect(screen.getByText(/what you paid for delivery comes back, and you can pick it up or meet the seller, or cancel the sale/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "I got it" })).toBeNull();
   });
 

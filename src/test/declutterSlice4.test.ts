@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261018183715_declutter_handover_no_qr_no_code.sql |   IF NEW.confirmed_by = 'code' AND | IF false AND
  * @mutate supabase/migrations/20261211004103_q4_78_delivery_done_points_to_earnings.sql |   IF p_by IS NULL OR p_by NOT IN ('customer', 'auto', 'admin') THEN |   IF p_by IS NULL OR p_by NOT IN ('code', 'customer', 'auto', 'admin') THEN
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |   IF EXISTS (SELECT 1 FROM public.declutter_bookings b WHERE b.order_id = o.id AND b.slot_start > now()) THEN | IF false THEN
- * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql | They leave it at your door with a photo; | Have your 4-digit code ready;
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | They leave it at your door with a photo; | Have your 4-digit code ready;
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql |   order_id uuid NOT NULL UNIQUE REFERENCES public.declutter_orders(id) ON DELETE RESTRICT, |   order_id uuid NOT NULL REFERENCES public.declutter_orders(id) ON DELETE RESTRICT,
  * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql | IF p_by <> 'admin' AND EXISTS (SELECT 1 FROM public.declutter_problems p WHERE p.order_id = o.id AND p.status = 'open') THEN | IF false THEN
  * @mutate supabase/migrations/20261211001000_q4_64_payout_notices_say_you_money.sql |   v_debt := public.declutter_consume_fee_debt(o.seller_id, 'declutter_order_' \|\| o.id::text, o.items_cents + v_rate - v_share); |   v_debt := 0;
@@ -175,8 +175,9 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // Then audit 1c D3-5 (20261030031642: the notices name the item and open ?tab=buying; still no code).
     // Then LEAD-BUY44 (20261031140431: the seller is told Delivered too; still no code), then LEAD-NOHELPR-NOTICE (20261031170803: words only),
     // then DEC-212 (20261203215320: the seller's 'Picked up' payout words only; still no code),
-    // then FTU-1164 (20261205150000: the fell-through notice names its amounts; words only).
-    expect(DEFS.get("declutter_delivery_on_task_event")?.file).toBe("20261205150000_declutter_delivery_fell_through_names_amounts.sql");
+    // then FTU-1164 (20261205150000: the fell-through notice names its amounts; words only),
+    // then DEC-195 (20261211170000: a meetup when no Helpr took it and the seller only meets up).
+    expect(DEFS.get("declutter_delivery_on_task_event")?.file).toBe("20261211170000_declutter_no_helpr_becomes_a_meetup.sql");
     expect(flat(body("declutter_delivery_on_task_event"))).not.toMatch(/4-digit|drop-off code/);
     expect(flat(NO_QR)).toContain("CREATE TRIGGER trg_declutter_handovers_no_new_code BEFORE INSERT OR UPDATE OF confirmed_by ON public.declutter_handovers");
     expect(flat(body("declutter_no_new_code_confirmation"))).toContain("IF NEW.confirmed_by = 'code' AND (TG_OP = 'INSERT' OR OLD.confirmed_by IS DISTINCT FROM 'code') THEN");

@@ -217,11 +217,12 @@ describe("V-123: the card face's time is never clipped, and the town wins over t
     const tab = cat.querySelector(".job-cat-label") as HTMLElement;
     expect(tab.className).not.toMatch(/min-w-\[/);
     expect(tab.querySelector(".truncate")?.textContent).toBe("Furniture assembly");
-    // The DOM keeps category, town, day, time: the reading order a screen reader follows.
+    // The DOM keeps town, day, time, then the category: a category that wraps away leaves the rest one unbroken run, so
+    // the face link's name still holds the visible words (WCAG 2.5.3, axe on /jobs at 320, 12-11).
     const order = [...row.querySelectorAll("[data-meta-cat], [data-meta-place], [data-meta-day], [data-meta-time]")].map(
       (el) => [...el.attributes].find((a) => a.name.startsWith("data-meta-"))?.name,
     );
-    expect(order).toEqual(["data-meta-cat", "data-meta-place", "data-meta-day", "data-meta-time"]);
+    expect(order).toEqual(["data-meta-place", "data-meta-day", "data-meta-time", "data-meta-cat"]);
     // The 10px space after the category lives inside its clipped box, so a hidden category leaves no space behind.
     expect(cls(tab)).toContain("mr-2.5");
     expect(cls(row)).not.toContain("gap-x-2.5");
@@ -243,7 +244,7 @@ describe("V-123: the card face's time is never clipped, and the town wins over t
     expect(rule![1]).toMatch(/max-height: none;/);
     expect(rule![1]).toMatch(/flex-direction: row;/);
     expect(rule![1]).toMatch(/justify-content: flex-start;/);
-    expect(css).toMatch(/html\.senior-mode \[data-job-face-meta\] > \[data-meta-cat\],\s*html\.senior-mode \[data-job-face-meta\] > \[data-meta-where\] \{ order: 0; \}/);
+    expect(css).toMatch(/html\.senior-mode \[data-job-face-meta\] > \[data-meta-cat\] \{ order: 0; \}\s*html\.senior-mode \[data-job-face-meta\] > \[data-meta-where\] \{ order: 1; \}/);
   });
 
   it("V-123 iOS 15 to 16.3 (no lh unit) still clip the row to one line", () => {

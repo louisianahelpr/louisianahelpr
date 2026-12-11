@@ -27,6 +27,8 @@ export interface SellOneWork {
   aiMemory: AiMemory | null;
   /** The size came from the AI or the seller, so it isn't asked for again. */
   sizeKnown: boolean;
+  /** FTU-1769: the seller picked the size themselves (absent on work kept before), so "our guess" stays on the AI's. */
+  sizePicked?: boolean;
   /** FTU-0839: the category and condition came from the AI or the seller (absent on work kept before). */
   categoryKnown?: boolean;
   conditionKnown?: boolean;
@@ -80,7 +82,7 @@ export function useSellSaved(
     store,
     userId,
     snapshot: { ...work, staged, photos },
-    watch: [form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, work.sizeKnown, work.categoryKnown, work.conditionKnown, photos, work.newItemId, staged],
+    watch: [form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, work.sizeKnown, work.sizePicked, work.categoryKnown, work.conditionKnown, photos, work.newItemId, staged],
     plan: ({ photos: keep, ...rest }) => {
       const empty = keep.length === 0 && !rest.createdId && !rest.form.title.trim() && !rest.form.description.trim() && !rest.form.price.trim();
       return finished.current || empty ? null : { photos: keep, meta: rest };
@@ -114,6 +116,7 @@ export function useSellSaved(
         createdId: draftId,
         aiMemory: saved.aiMemory,
         sizeKnown: saved.sizeKnown,
+        sizePicked: saved.sizePicked,
         categoryKnown: saved.categoryKnown,
         conditionKnown: saved.conditionKnown,
         newItemId: saved.newItemId ?? null,

@@ -46,9 +46,9 @@ describe("the Deliver tab explains itself", () => {
     const pay = container.querySelector("[data-deliver-pay]")!.textContent ?? "";
     const small = formatPrice(helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["small"])));
     const large = formatPrice(helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["large"])));
-    // 5 road miles at $6 + $1.50 a mile (owner 11-01): $13.50 small -> $12 to the driver; $33.50 large -> $31
+    // 5 road miles: $5 small (owner 2026-12-11) -> $4 to the driver; $33.50 large ($6 + $1.50 a mile + $20) -> $31
     // (2026-10-28 rule: less 5% + 70c, rounded down).
-    expect([small, large]).toEqual(["$12", "$31"]);
+    expect([small, large]).toEqual(["$4", "$31"]);
     // Design audit 11-17 #18: two short lines up front; the steps and rules behind "How deliveries work".
     expect(pay).toBe(`A ${EXAMPLE_MILES}-mile trip (seller to buyer) pays you ${small}, or ${large} for a large item. Tips are all yours.`);
     expect(container.querySelector("[data-deliver-what]")?.textContent).toBe("Pick up from a neighbor, drop at the buyer's door.");

@@ -119,6 +119,10 @@ const CONVERTED = [
   "src/components/declutter/DeclutterMineViews.tsx",
   "src/components/declutter/DeclutterBuyingViews.tsx",
   "src/components/declutter/DeclutterBunchView.tsx",
+  "src/components/declutter/DeclutterBunchIntake.tsx",
+  "src/components/declutter/DeclutterSellPhotos.tsx",
+  "src/components/declutter/SellProgress.tsx",
+  "src/components/declutter/DeclutterSellSteps.tsx",
   "src/components/declutter/DeclutterBunchRow.tsx",
   "src/components/declutter/TabletSellRow.tsx",
   "src/components/declutter/SellChooserEntry.tsx",
@@ -301,7 +305,9 @@ const CONVERTED = [
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
   // Q4-48 review (FTU-0473): the sentences the job-status trigger STORES in English, matched whole to find their dictionary words (msg.sys.*); the member reads the dictionary words, not these.
-  "src/components/messages/chatView/SystemEventRow.tsx": ["Job awarded", "Work started", "Job completed", "Job cancelled", "Dispute opened", "No longer open"],
+  "src/components/messages/storedSystemLabel.ts": ["Job awarded", "Work started", "Job completed", "Job cancelled", "Dispute opened", "No longer open"],
+  // The time zone the clock formats in (a code, never shown).
+  "src/components/declutter/DeclutterSellSteps.tsx": ["America/Chicago"],
   // The keyboard key the suggestion box submits on, not words.
   "src/components/SuggestCategory.tsx": ["Enter"],
   // Round 2 (12-01): YES is the carrier keyword the phone texts back; it stays English in both languages (like STOP/HELP).

@@ -32,7 +32,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { FailedPayoutLink, PayoutLineText } from "./FailedPayoutLink";
 import { PAYOUT_TRIES } from "@/lib/declutter/payoutWords";
 import type { CartLine } from "@/lib/declutter/api";
-import { invalidate, isFreeClaim, isTradeOrder, liveSalesFirst, paidOrdersFromCart, type PaidOrder } from "./paidOrders";
+import { invalidate, isFreeClaim, isTradeOrder, liveSalesFirst, meetsFromChat, noHelprFallback, paidOrdersFromCart, type PaidOrder } from "./paidOrders";
 import { OrderCardHead } from "./OrderCardHead";
 import {
   confirmHandover,
@@ -349,7 +349,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {/* T9: while the seller has their 24 hours the time stands (the server refuses a move: no_show_waiting). */}
           {/* BUY-2 (owner 10-31): no Helpr took the delivery; the buyer may cancel instead (the buyer bears the card fee). A
               pickup order with a delivery fee is one (CartLine.delivery_cents is kept after the no-Helpr fallback). */}
-          {order.side === "buyer" && order.handover === "pickup_home" && order.lines.some((l) => (l.delivery_cents ?? 0) > 0) && !booking?.slot_start && !problem && <NoHelprChoice orderId={order.orderId} />}
+          {order.side === "buyer" && noHelprFallback(order) && !booking?.slot_start && !problem && <NoHelprChoice orderId={order.orderId} meet={meetsFromChat(order)} />}
           {problem ? null : noShowWaiting ? <BookingPanel order={order} booking={booking} frozen /> : order.handover === "porch" && booking?.pickup_day
             ? <PorchDayPanel orderId={order.orderId} side={order.side} booking={booking} fallback={<BookingPanel order={order} booking={booking} />}
                 noDays={<ProblemForm orderId={order.orderId} side={order.side} stage="waiting" />} />
@@ -466,8 +466,8 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
     return (
       <div className="space-y-2">
         {rule(t("dho.rule.now", { done }))}
-        <label htmlFor={fileId} className="block text-xs font-medium">{t("dho.photoLabel")}</label>
-        <PhotoPickButton id={fileId} picked={photo} disabled={pickedUp.isPending} onPick={setPhoto} />
+        {/* DEC-195: with no spot on the order the server can't place a photo (not_at_meetup), so none is asked for. */}
+        {!meetsFromChat(order) && <><label htmlFor={fileId} className="block text-xs font-medium">{t("dho.photoLabel")}</label><PhotoPickButton id={fileId} picked={photo} disabled={pickedUp.isPending} onPick={setPhoto} /></>}
         {/* Polish audit 11-27 #12: the seller's next step is the card's one full-width 48px filled button. */}
         <Button type="button" variant="primary" size="md" className="w-full" disabled={pickedUp.isPending} onClick={() => setAsking(true)} data-seller-next-button="">
           {done}

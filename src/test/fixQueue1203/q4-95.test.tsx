@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (handover.isError) { |   if (false) {
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |   if (problem.isError) return | if (false) return
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | sellerOut={!!handoverRow.data?.seller_out} | sellerOut={false}
- * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql |   v_open := v_side = 'seller' OR o.status = 'paid';\n |   v_open := v_side = 'seller' OR o.status IN ('paid', 'handed_over');\n
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |   v_open := v_side = 'seller' OR o.status = 'paid';\n |   v_open := v_side = 'seller' OR o.status IN ('paid', 'handed_over');\n
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -184,7 +184,8 @@ describe("Q4-95 Declutter: after payment, order status and handover", () => {
 
   it("DEC-169: the buyer's exact porch address ends at the handover", () => {
     const fn = newest("declutter_order_place");
-    expect(fn.file).toBe(MIG);
+    // DEC-195 (20261211170000) restated it verbatim plus: never to a delivery or meetup buyer.
+    expect(fn.file).toBe("20261211170000_declutter_no_helpr_becomes_a_meetup.sql");
     expect(fn.body).toContain("v_open := v_side = 'seller' OR o.status = 'paid';");
     expect(fn.body).not.toContain("'handed_over'");
   });

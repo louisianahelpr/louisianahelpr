@@ -33,7 +33,7 @@ import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
 import { ChipGroup, ReviewRow, StepHead, dropRunTime } from "./DeclutterSellSteps";
 import { KeepUpSwitch } from "./KeepUpRow";
 import { AutoFreeRow } from "./AutoFreeRow";
-import { CATEGORY_GROUPS, CATEGORY_LABEL, CONDITION_LABEL, DeclutterNotice, SIZE_LABEL } from "./declutterUi";
+import { CATEGORY_GROUPS, CATEGORY_LABEL, CONDITION_LABEL, DeclutterNotice, SIZE_LABEL, TaxByPosting } from "./declutterUi";
 import { CategoryDrillDown } from "./CategoryDrillDown";
 import { DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
 import { pickupWindowsProblem } from "./DeclutterPickupTimes";
@@ -232,7 +232,7 @@ function SellSteps({ itemId }: { itemId: string }) {
           <KeepUpSwitch keep={keepUp} as="div" rowClassName="flex items-center gap-3 rounded-[20px] border border-border bg-card p-4" />
           {/* OWN-FREE: "make it free after __ days", saved on the draft at once (a free listing has nothing to choose). */}
           {!form.free && <AutoFreeRow itemId={itemId} as="div" rowClassName="flex rounded-[20px] border border-border bg-card p-4" />}
-          <SellTaxBox s={s} />
+          {s.tax.askBox && <SellTaxBox s={s} />}
           {photoCount < DECLUTTER_MIN_PHOTOS && <p className="text-ds-14 text-muted-foreground">{tr(DECLUTTER_MIN_PHOTOS === 1 ? "sf.ds.addToListOne" : "sf.ds.addToList", { n: DECLUTTER_MIN_PHOTOS })}</p>}
         </section>
       )}
@@ -246,11 +246,12 @@ function SellSteps({ itemId }: { itemId: string }) {
           {step === 4 ? (saving ? tr("sf.ds.saving") : tr("sf.ds.saveContinue")) : tr("sf.ds.continue")}
         </Button>
       ) : (
-        photoCount >= DECLUTTER_MIN_PHOTOS && (
+        photoCount >= DECLUTTER_MIN_PHOTOS && (<>
+          {!s.tax.askBox && <TaxByPosting />}
           <Button type="button" className="w-full rounded-full" disabled={s.publishing} onClick={() => void s.onPublish()}>
             {s.publishing ? tr("sf.ds.listing") : tr("sf.ds.listIt")}
           </Button>
-        )
+        </>)
       )}
       </div>
     </AppPage>

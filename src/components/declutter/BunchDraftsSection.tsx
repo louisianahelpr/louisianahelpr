@@ -5,7 +5,7 @@
  * any more). Drafts still on the Check-each-item list stay with that list (exclude). Each is named
  * with a tick (audit 10-30, finding 14); one with no photos is linked, not listed: it would spend a photo check, then be refused.
  * The page has one set of statements: with items on the list they sit in its last step and count here too; only with no
- * list is the tick here.
+ * list is the tick here. TICK-1 (owner 12-11): only a seller who never confirmed them is asked (tax.askBox).
  */
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,11 +16,12 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchPhotos } from "@/lib/declutter/api";
 import { publishMany, type PublishOutcome } from "@/lib/declutter/moves";
 import { myItemsQuery } from "./myItemsQuery";
-import { TaxStatementsCheck } from "./declutterUi";
+import { TaxByPosting, TaxStatementsCheck } from "./declutterUi";
+import type { TaxTick } from "./useTaxTick";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
-export function BunchDraftsSection({ userId, exclude, busy, onBusy, attested, setAttested, listStepShown, onPricedOffered }: { userId: string; exclude: ReadonlySet<string>; busy: boolean; onBusy: (on: boolean) => void; attested: boolean; setAttested: (on: boolean) => void; listStepShown: boolean; onPricedOffered: (on: boolean) => void }) {
+export function BunchDraftsSection({ userId, exclude, busy, onBusy, tax, listStepShown, onPricedOffered }: { userId: string; exclude: ReadonlySet<string>; busy: boolean; onBusy: (on: boolean) => void; tax: TaxTick; listStepShown: boolean; onPricedOffered: (on: boolean) => void }) {
   const qc = useQueryClient();
   const mine = useQuery(myItemsQuery(userId));
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -40,9 +41,9 @@ export function BunchDraftsSection({ userId, exclude, busy, onBusy, attested, se
 
   async function listAll() {
     setProblem(null);
-    if (!attested) {
+    if (!(await tax.confirm())) {
       setProblem(listStepShown ? t("lp.dr.tickBelow") : t("lp.dr.tick"));
-      document.getElementById(listStepShown ? "bunch-tax" : "bunch-drafts-tax")?.focus();
+      requestAnimationFrame(() => document.getElementById(listStepShown ? "bunch-tax" : "bunch-drafts-tax")?.focus());
       return;
     }
     const titles = new Map(going.map((d) => [d.id, d.title]));
@@ -72,7 +73,7 @@ export function BunchDraftsSection({ userId, exclude, busy, onBusy, attested, se
         <>
           <p className="text-xs text-muted-foreground">
             {t(drafts.length === 1 ? "lp.dr.have1" : "lp.dr.haveN", { n: drafts.length })}{" "}
-            {t("lp.dr.together")} {t(listStepShown ? "lp.dr.oneTickBelow" : "lp.dr.oneTick")}
+            {t("lp.dr.together")}{tax.askBox && ` ${t(listStepShown ? "lp.dr.oneTickBelow" : "lp.dr.oneTick")}`}
           </p>
           <ul className="space-y-1" data-bunch-drafts-list="">
             {drafts.map((d) => (
@@ -91,7 +92,7 @@ export function BunchDraftsSection({ userId, exclude, busy, onBusy, attested, se
               </li>
             ))}
           </ul>
-          {!listStepShown && <TaxStatementsCheck id="bunch-drafts-tax" checked={attested} onChange={setAttested} />}
+          {!tax.askBox ? <TaxByPosting /> : !listStepShown && <TaxStatementsCheck id="bunch-drafts-tax" checked={tax.attested} onChange={tax.setAttested} />}
           {problem && <p className="text-sm text-destructive-ink" role="alert">{problem}</p>}
           <Button type="button" variant="outline" className="rounded-full" disabled={busy || going.length === 0} onClick={() => void listAll()}>
             {progress ? t("lp.dr.listing", { at: Math.min(progress.done + 1, progress.total), n: progress.total }) : going.length === drafts.length ? t("lp.dr.listAll") : going.length === 1 ? t("lp.dr.list1") : t("lp.dr.listN", { n: going.length })}

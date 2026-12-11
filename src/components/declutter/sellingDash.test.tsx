@@ -1123,7 +1123,7 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
       const list = await waitFor(() => container.querySelector("[data-free-asks-to-pick]") as HTMLElement);
       expect(list).not.toBeNull();
       const link = within(list).getByRole("link", { name: /Box of mason jars/ });
-      expect(link.getAttribute("href")).toBe("/declutter/item/f1");
+      expect(link.getAttribute("href")).toBe("/declutter/item/f1#free-requests");
       expect(link.textContent).toContain("Free · 2 asked");
       expect(link.textContent).toContain("Pick");
       expect(screen.queryByText("Nothing to answer right now.")).toBeNull();

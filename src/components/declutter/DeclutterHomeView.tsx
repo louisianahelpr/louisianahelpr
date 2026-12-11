@@ -254,7 +254,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
           // Audit 12-1 #54: a free listing's "Requests (n)" pill squeezed the title to "S…"; one-control rows give it its own line.
           const asks = item.status === "live" && item.current_price_cents === 0 ? (freeAsks.data?.get(item.id) ?? 0) : 0;
           const requestsPill = asks > 0 ? (
-            <Button asChild variant="outline" size="sm"><Link to={`/declutter/item/${item.id}`} data-free-request-count="">{t("decl.sl.requests", { n: asks })}</Link></Button>
+            <Button asChild variant="outline" size="sm"><Link to={`/declutter/item/${item.id}#free-requests`} data-free-request-count="">{t("decl.sl.requests", { n: asks })}</Link></Button>
           ) : null;
           return (
           <li key={item.id} className="space-y-2 px-4 py-3" data-listing-row="">

@@ -10,10 +10,10 @@
  */
 import { NextStep } from "@/components/ui/NextStep";
 import { PorchPlacePicker, useSellerPorchPlaces } from "./DeclutterPorchPlaces";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
@@ -257,6 +257,12 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   const qc = useQueryClient();
   const { t } = useLanguage();
   const asks = useQuery({ queryKey: ["declutter", "free-requests", item.id], queryFn: () => fetchFreeRequestsForItem(item.id) });
+  // DEC-409: the Pick links open /declutter/item/:id#free-requests; bring the list into view once it has rendered.
+  const { hash } = useLocation();
+  const listReady = !asks.isLoading && !asks.isError;
+  useEffect(() => {
+    if (hash === "#free-requests" && listReady) document.getElementById("free-requests")?.scrollIntoView?.({ block: "start" });
+  }, [hash, listReady]);
   // DEC-382 (fix queue 12-03): Pick gives the item away and turns everyone else away for good, so it asks first.
   const [picking, setPicking] = useState<{ request_id: string; display_name: string; pickup_at?: string | null } | null>(null);
   const pick = useMutation({
@@ -287,7 +293,7 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   const soonest = rows.map((r) => r.pickup_at).filter((p): p is string => !!p && new Date(p).getTime() > Date.now())
     .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0];
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-label={t("free.whoAskedAria")} data-free-requests="">
+    <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-label={t("free.whoAskedAria")} id="free-requests" data-free-requests="">
       <h2 className="text-base font-semibold">{rows.length > 0 ? t("free.whoAskedN", { n: rows.length }) : t("free.whoAsked")}</h2>
       {/* The shared next-step line (owner 11-01 12:02 PM): with asks in, picking one is the giver's move. */}
       {rows.length === 0 ? (

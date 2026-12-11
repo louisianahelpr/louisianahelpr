@@ -42,7 +42,6 @@ const SHARED: Readonly<Record<string, string>> = {
   declutter_setup_fee_due_cents: "the shared fee reader Shops and the delivery Helpr's payout use; no Declutter path calls it",
   declutter_setup_fee_from_payout_cents: "the shared from-payout fee reader the delivery Helpr's and Shops' payout takes use; no Declutter path calls it",
   declutter_delivery_tip_open: "a tip for the DELIVERY HELPR waits on the Helpr's ID (kept by the ruling)",
-  declutter_free_asks_reopen_on_back_up: "reads the identity_check switch only to decide whether other asks reopen when a free item comes back up; it asks nobody for an ID",
 };
 
 describe("Declutter asks for no ID check and no setup fee (owner 2026-11-20)", () => {

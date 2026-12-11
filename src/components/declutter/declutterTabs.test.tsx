@@ -695,7 +695,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     state.freeCounts = new Map([["i2", 2]]);
     at("/declutter?tab=selling");
     await screen.findAllByText("Free chair");
-    expect(await screen.findByRole("link", { name: "Requests (2)" })).toHaveAttribute("href", "/declutter/item/i2");
+    expect(await screen.findByRole("link", { name: "Requests (2)" })).toHaveAttribute("href", "/declutter/item/i2#free-requests");
     expect(screen.queryByRole("link", { name: /^Requests \(0\)/ })).toBeNull();
     expect(document.querySelectorAll("[data-free-request-count]").length).toBe(1);
     // Audit 12-1 #54: the pill has its own line under the title, never in the row's right-hand actions beside it.

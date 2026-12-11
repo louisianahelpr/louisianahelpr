@@ -1,6 +1,6 @@
 -- Q5-32: DEC-407 (a watcher's "Now free" alert says how to get the item and is never swallowed by the 5-a-day cap)
 -- and DEC-397 (free asks reopen on back-up without the identity_check gate, and only while the pickup can still happen).
--- Both restate the newest definitions (20261203181503 and 20261031211922); their triggers are unchanged.
+-- The price-drop alert restates 20261203181503; the reopen function restates 20261211210100 (DEC-398 swap_id count fix kept). Triggers are unchanged.
 
 -- DEC-407
 CREATE OR REPLACE FUNCTION public.declutter_price_drop_alert()
@@ -111,9 +111,9 @@ BEGIN
     -- The same 3 the ask itself counts.
     IF (SELECT count(*) FROM public.declutter_free_requests o WHERE o.requester_id = r.requester_id AND o.status = 'open')
        + (SELECT count(*) FROM public.declutter_cart_items c
-           WHERE c.buyer_id = r.requester_id AND c.price_cents = 0 AND c.status = 'in_cart' AND c.checkout_by > now())
+           WHERE c.buyer_id = r.requester_id AND c.price_cents = 0 AND c.swap_id IS NULL AND c.status = 'in_cart' AND c.checkout_by > now())
        + (SELECT count(*) FROM public.declutter_cart_items c JOIN public.declutter_orders o ON o.id = c.order_id
-           WHERE c.buyer_id = r.requester_id AND c.status = 'paid' AND o.status = 'paid' AND o.paid_with = 'free') >= v_limit THEN
+           WHERE c.buyer_id = r.requester_id AND c.status = 'paid' AND c.swap_id IS NULL AND o.status = 'paid' AND o.paid_with = 'free') >= v_limit THEN
       CONTINUE;
     END IF;
     UPDATE public.declutter_free_requests SET status = 'open', closed_at = NULL WHERE id = r.id;

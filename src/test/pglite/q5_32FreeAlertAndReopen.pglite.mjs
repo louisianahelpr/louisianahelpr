@@ -52,7 +52,7 @@ CREATE TABLE public.user_blocks (blocker_id uuid, blocked_id uuid);
 CREATE TABLE public.declutter_free_pauses (user_id uuid, free_blocked_until timestamptz);
 CREATE TABLE public.declutter_free_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), item_id uuid, requester_id uuid, status text,
   pickup_at timestamptz, closed_at timestamptz, created_at timestamptz DEFAULT now());
-CREATE TABLE public.declutter_cart_items (item_id uuid, buyer_id uuid, price_cents integer, status text, checkout_by timestamptz, order_id uuid);
+CREATE TABLE public.declutter_cart_items (item_id uuid, buyer_id uuid, price_cents integer, status text, checkout_by timestamptz, order_id uuid, swap_id uuid);
 CREATE TABLE public.declutter_orders (id uuid, status text, paid_with text);
 CREATE TABLE public.notes (user_id uuid, title text, body text, link text);
 CREATE FUNCTION public.are_users_blocked(a uuid, b uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;

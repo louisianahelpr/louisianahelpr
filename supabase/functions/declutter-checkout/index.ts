@@ -83,7 +83,7 @@ import { buildRedirectUrl, isNativeRequest } from "../_shared/appUrl.ts";
 import { NONTAXABLE_TAX_CODE } from "../_shared/salesTax.ts";
 import { threeDSecureOptions } from "../_shared/threeDSecure.ts";
 import { requireFeature } from "../_shared/featureSwitch.ts";
-import { paidCheckoutLines } from "../_shared/paidCheckoutLines.ts";
+import { insideStartWindow, paidCheckoutLines } from "../_shared/paidCheckoutLines.ts";
 import { checkoutSurface, pageAnswer, pageServes, surfaceKeySuffix, surfaceRedirects } from "../_shared/embeddedCheckout.ts";
 import { geocodeDropoff, plausibleAddress, type AppleMapsAccess } from "../_shared/geocodeDropoff.ts";
 import { type RouteStore, routeInBackground, storeRoutedMiles } from "../_shared/appleRoutes.ts";
@@ -260,7 +260,7 @@ async function pickupTimeRefused(admin: Db, orderId: string, sellerId: string, h
  */
 async function linesChangedSinceOrder(admin: Db, buyerId: string, sellerId: string, orderId: string): Promise<boolean | null> {
   const [now, onOrder] = await Promise.all([
-    admin.from("declutter_cart_items").select("id, item_id, price_cents, source, checkout_by")
+    admin.from("declutter_cart_items").select("id, item_id, price_cents, source, checkout_by, created_at, order_id")
       .eq("buyer_id", buyerId).eq("seller_id", sellerId).eq("status", "in_cart").gt("checkout_by", new Date().toISOString()),
     admin.from("declutter_cart_items").select("id").eq("order_id", orderId).eq("status", "in_cart"),
   ]);
@@ -268,8 +268,11 @@ async function linesChangedSinceOrder(admin: Db, buyerId: string, sellerId: stri
     console.error(`[declutter-checkout] cart lines read failed: ${(now.error ?? onOrder.error)!.message}`);
     return null;
   }
-  const current = paidCheckoutLines((now.data ?? []) as { id: string; item_id: string; price_cents: number; source: string | null; checkout_by: string | null }[])
-    .map((l) => l.id).sort();
+  // Same window rule as declutter_start_checkout's line list: a line off the order counts only inside its hold + 10 min.
+  const current = insideStartWindow(
+    paidCheckoutLines((now.data ?? []) as { id: string; item_id: string; price_cents: number; source: string | null; checkout_by: string | null; created_at: string; order_id: string | null }[]),
+    orderId,
+  ).map((l) => l.id).sort();
   const carried = ((onOrder.data ?? []) as { id: string }[]).map((l) => l.id).sort();
   return current.length !== carried.length || current.some((id, i) => id !== carried[i]);
 }

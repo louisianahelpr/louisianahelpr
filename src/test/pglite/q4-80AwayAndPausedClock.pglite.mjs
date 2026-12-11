@@ -68,6 +68,8 @@ await db.exec(`
   CREATE FUNCTION public.declutter_seller_out(p uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT EXISTS (SELECT 1 FROM public.out_sellers WHERE id = p) $$;
   CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
     RETURNS void LANGUAGE sql AS $$ INSERT INTO public.notices VALUES (p_user, p_type, p_title, p_message, p_link) $$;
+  CREATE FUNCTION public.declutter_notify_rollup(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_many_title text, p_many_message text, p_other uuid DEFAULT NULL, p_title_like text DEFAULT NULL)
+    RETURNS void LANGUAGE sql AS $$ INSERT INTO public.notices VALUES (p_user, p_type, p_title, p_message, p_link) $$;
   CREATE FUNCTION public.log_cron_defect(a text, b text, c text) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.defects VALUES (a, b, c) $$;
   CREATE FUNCTION public.log_cron_defect(a text, b text, c text, d jsonb) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.defects VALUES (a, b, c) $$;
   CREATE FUNCTION public.require_feature(k text) RETURNS void LANGUAGE sql AS $$ SELECT $$;
@@ -84,8 +86,8 @@ const lastDef = (file, fn) => {
   const end = sql.indexOf("$fn$;", sql.indexOf("$fn$", sql.indexOf("AS $fn$", at) + 7)) + 5;
   return sql.slice(at, end);
 };
-await db.exec(lastDef("20261209210000_q4_53_declutter_offers_bundles_recheck.sql", "declutter_auto_free_due"));
-await db.exec(lastDef("20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql", "declutter_price_nudge_sweep"));
+await db.exec(lastDef("20261211002000_q4_64_sweeps_send_one_summary_notice.sql", "declutter_auto_free_due"));
+await db.exec(lastDef("20261211002000_q4_64_sweeps_send_one_summary_notice.sql", "declutter_price_nudge_sweep"));
 if (process.env.NEW_MIGRATION !== "skip") for (let i = 0; i < 3; i++) await db.exec(MIGRATION);
 
 let pass = 0;

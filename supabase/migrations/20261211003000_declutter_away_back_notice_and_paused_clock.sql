@@ -164,7 +164,7 @@ REVOKE ALL ON FUNCTION public.declutter_come_back() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.declutter_come_back() TO authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
--- DEC-350: declutter_auto_free_due, restated from 20261209210000_q4_53_declutter_offers_bundles_recheck.sql; CHANGED: counts from live_at + paused_seconds.
+-- DEC-350: declutter_auto_free_due, restated from 20261211002000_q4_64_sweeps_send_one_summary_notice.sql (Q4-64 DEC-347 summary notices kept); CHANGED: counts from live_at + paused_seconds.
 CREATE OR REPLACE FUNCTION public.declutter_auto_free_due()
 RETURNS integer
 LANGUAGE plpgsql
@@ -234,11 +234,14 @@ BEGIN
           format('"%s" is now free, so your offer is closed. Nothing was charged. Open it to ask for it.', it.title),
           '/declutter/item/' || it.id::text, it.seller_id);
       END LOOP;
-      PERFORM public.declutter_notify(it.seller_id, 'info', 'Your item is now free',
+      -- CHANGED (Q4-64 DEC-347): one summary per seller per run, not one push per listing.
+      PERFORM public.declutter_notify_rollup(it.seller_id, 'info', 'Your item is now free',
         format('"%s" didn''t sell in %s days, so it is now free, as you asked.%s', it.title, v_days,
           -- HAUL-OPT-IN: the haul-away line only for a seller who asked to be offered one.
           CASE WHEN v_days <= 14 AND public.declutter_haul_away_opted_in(it.id) THEN ' One more chance before haul-away.' ELSE '' END),
-        '/declutter/item/' || it.id::text);
+        '/declutter/item/' || it.id::text,
+        'Your items are now free',
+        '%s of your items didn''t sell by the day you picked, so they are now free, as you asked.');
       v_n := v_n + 1;
     EXCEPTION WHEN OTHERS THEN
       RAISE WARNING 'declutter_auto_free_due: item % not made free: %', it.id, SQLERRM;
@@ -252,7 +255,7 @@ REVOKE ALL ON FUNCTION public.declutter_auto_free_due() FROM PUBLIC, anon, authe
 GRANT EXECUTE ON FUNCTION public.declutter_auto_free_due() TO service_role;
 
 -- ---------------------------------------------------------------------------
--- DEC-350: declutter_price_nudge_sweep, restated from 20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql; CHANGED: counts from live_at + paused_seconds.
+-- DEC-350: declutter_price_nudge_sweep, restated from 20261211002000_q4_64_sweeps_send_one_summary_notice.sql (Q4-64 DEC-347 summary notices kept); CHANGED: counts from live_at + paused_seconds.
 CREATE OR REPLACE FUNCTION public.declutter_price_nudge_sweep()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -305,10 +308,14 @@ BEGIN
         WHERE n.notified_at <= now() - interval '14 days'
         RETURNING n.item_id INTO v_claimed;
       CONTINUE WHEN v_claimed IS NULL;
-      PERFORM public.declutter_notify(r.seller_id, 'declutter_listings',
+      -- CHANGED (Q4-64 DEC-347): one summary per seller per run; a single listing keeps its manage=<id>&drop=1 link.
+      PERFORM public.declutter_notify_rollup(r.seller_id, 'declutter_listings',
         format('%s hasn''t sold yet. Drop the price?', r.title),
         format('Try $%s, about 15%% less. Nothing changes until you save it.', v_cents / 100),
-        '/declutter?tab=selling&manage=' || r.id::text || '&drop=1', r.seller_id);
+        '/declutter?tab=selling&manage=' || r.id::text || '&drop=1',
+        'Listings that haven''t sold',
+        '%s of your listings haven''t sold in 2 weeks. Open Selling to drop a price. Nothing changes until you save it.',
+        r.seller_id, '%hasn''t sold yet. Drop the price?');
       v_told := v_told + 1;
     EXCEPTION WHEN lock_not_available THEN
       v_locked := v_locked + 1;

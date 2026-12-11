@@ -5,6 +5,9 @@ import type { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { JobFeedCard, type JobCardCommonProps } from "@/components/dashboard/feedCards";
 import { QUIET_LINE, splitFartherAway } from "@/pages/home/fartherAwaySplit";
 
+/** The first screen on a phone stays jobs; the deliveries follow them. */
+const DELIVERIES_AFTER_JOBS = 4;
+
 // Moved out of BrowseTasksFeed.tsx unchanged (component-size ratchet, Q806).
 type PullToRefresh = ReturnType<typeof usePullToRefresh>;
 
@@ -31,6 +34,7 @@ export function MainFeedSection({
   containerRef,
   setHoveredJobId,
   footer,
+  deliveries,
   splitFarther = false,
 }: {
   jobs: EnrichedJob[];
@@ -40,6 +44,8 @@ export function MainFeedSection({
   setHoveredJobId?: Dispatch<SetStateAction<string | null>>;
   /** Under the last card, above the dock clearance (the Browse end card). */
   footer?: ReactNode;
+  /** OWN-6: the open deliveries, under the first few jobs near you (under the last job when there are fewer). */
+  deliveries?: ReactNode;
   /**
    * Board 6: move jobs beyond 25 mi under a "Farther away" divider, and when
    * it is quiet near you (fewer than 5 within 25 mi) list the 25-50 mi jobs
@@ -57,6 +63,8 @@ export function MainFeedSection({
         : { ordered: jobs, fartherFrom: null, label: null, quietFrom: null, distanceLabels: new Map<string, string>() },
     [jobs, splitFarther, userLat, userLng],
   );
+  // Never under "Farther away" or "Quiet near you": those lines are about the jobs below them.
+  const deliveriesAt = Math.min(DELIVERIES_AFTER_JOBS, split.fartherFrom ?? DELIVERIES_AFTER_JOBS, split.quietFrom ?? DELIVERIES_AFTER_JOBS);
   return (
     <div
       className="px-0 lg:px-4 pt-1 lg:pt-3"
@@ -76,9 +84,11 @@ export function MainFeedSection({
         // hero (row 0) is still a card with the --list-gap under it.
         estimateSize={88}
         renderItem={(job, i) => (
-          // Gap between cards — `space-y-*` can't apply once the
-          // virtualizer absolutely-positions rows, so the gap is bottom
-          // padding measured as part of the row height.
+          <>
+          {i === deliveriesAt && deliveries}
+          {/* Gap between cards — `space-y-*` can't apply once the
+              virtualizer absolutely-positions rows, so the gap is bottom
+              padding measured as part of the row height. */}
           <div
             className={i === 0 && job.photos?.[0] ? "pb-list" : undefined}
             onMouseEnter={() => setHoveredJobId?.(job.id)}
@@ -89,8 +99,10 @@ export function MainFeedSection({
             {split.distanceLabels.has(job.id) && <AwayLabel label={split.distanceLabels.get(job.id)!} />}
             <JobFeedCard job={job} index={i} hero={i === 0} recommended={job.id === recommendedBadgeId} common={common} />
           </div>
+          </>
         )}
       />
+      {split.ordered.length <= deliveriesAt && deliveries}
       {footer}
     </div>
   );

@@ -42,6 +42,7 @@
  * @mutate src/components/sections/GuestIntroLines.tsx | declutter: "Neighbors sell used things here. Buy now or make an offer, and pay in the app.", | declutter: "Used things for sale. Buy now or make an offer.",
  * @mutate src/components/sections/GuestIntroLines.tsx | jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.", | jobsDesk: "Each price is what the job pays.",
  * @mutate src/components/declutter/SellerSetup.tsx | tr(way === "porch" ? "dsu.address" : "dsu.addressYours")}</label> | tr("dsu.address")}</label>
+ * @mutate src/components/declutter/SellerSetup.tsx | ariaLabel={tr(way === "porch" ? "dsu.address" : "dsu.addressYours")} | ariaLabel={tr("dsu.address")}
  * @mutate src/lib/declutter/sellerSetupSave.ts | drops: drops ?? SELLER_DEFAULTS.drops, | drops: SELLER_DEFAULTS.drops,
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Your payout account needs help", "Su cuenta de pagos necesita ayuda"],\n |
  */
@@ -390,8 +391,12 @@ describe("Q3-38 Set up selling asks how buyers get the things", () => {
     state.places = [];
     await open();
     expect(screen.getByLabelText("Pickup address")).toBeTruthy();
+    expect(document.querySelector("label[for='setup-address']")?.textContent).toBe("Pickup address");
     fireEvent.click(document.querySelector("[data-setup-way='meetup']") as HTMLInputElement);
     expect(screen.getByLabelText("Your address")).toBeTruthy();
+    expect(document.querySelector("label[for='setup-address']")?.textContent).toBe("Your address");
+    expect(document.querySelector("[aria-label='Your address']")).toBeTruthy();
+    expect(document.querySelector("[aria-label='Pickup address']")).toBeNull();
     const note = document.querySelector("[data-setup-address-note]")?.textContent ?? "";
     expect(note).toMatch(/Buyers only see your town/);
     expect(note).toMatch(/meeting spots/);

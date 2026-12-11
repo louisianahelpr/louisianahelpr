@@ -2,7 +2,7 @@
  * Fix queue 1203, Q4-96 (Declutter: problems, refunds and returns; Wanted posts). One test per finding, named by its
  * id. Findings: Deep audits 1203/Declutter/findings.json (DEC-) and First-time user audit 1203/
  * full-audit-findings-from-journal.json (FTU-). The server halves of DEC-237 and DEC-421 run on a real database in
- * src/test/pglite/q496WantedOffersAndStrikeReasons.pglite.mjs (NEW_MIGRATION=skip turns 9 checks red).
+ * src/test/pglite/q496WantedOffersAndStrikeReasons.pglite.mjs (NEW_MIGRATION=skip turns 9 checks red, as committed 2026-12-10).
  *
  * @mutate src/components/declutter/DeclutterProblemForm.tsx |       invalidateProblemReads(qc, orderId); |       void 0;
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |     invalidateProblemReads(qc, orderId); |     void 0;

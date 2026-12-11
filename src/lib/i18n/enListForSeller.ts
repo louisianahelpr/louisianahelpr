@@ -72,6 +72,7 @@ export const enListForSeller = {
   // Fix queue 1203 Q4-56 (FTU-1233): the rest of the approval cards and the review rows, in both languages.
   "lfs.ap.notYet": "It couldn't go up yet. Open it to finish it.",
   "lfs.ap.approvedOne": "Approved. It's on sale now.",
+  "lfs.ap.approvedCheck": "Approved. We're giving the photos a quick check. It goes on sale right after.",
   "lfs.ap.approvedN": "Approved. {n} listings are on sale now.",
   "lfs.ap.removed": "Removed. It won't go on sale.",
   "lfs.ap.removeFailed": "We couldn't remove that. Try again.",

@@ -13,6 +13,7 @@ import { SectionHeading } from "./DeclutterTabParts";
 import { EndedSaleRows } from "./DeclutterEndedSales";
 import { ReopenListingButton } from "./DeclutterReopenListing";
 import "@/lib/i18n/enDeclutter";
+import "@/lib/i18n/enDeclSell";
 import { t } from "@/lib/i18n/language";
 
 const WHY_ON_PAGE: ReadonlySet<DeclutterItem["status"]> = new Set(["removed", "rejected"]);
@@ -37,7 +38,7 @@ export function TakenDownSection({ items, ended = [] }: { items: DeclutterItem[]
                 {/* Q4-65 FTU-1189: a rejected or removed row opens its item page, where the reason is. */}
                 <p className="line-clamp-2 break-words text-ds-15 font-semibold text-muted-foreground" title={item.title}>{WHY_ON_PAGE.has(item.status) ? <Link to={`/declutter/item/${item.id}`} className="underline underline-offset-2">{item.title}</Link> : item.title}</p>
                 <p className="line-clamp-2 text-ds-13 text-muted-foreground">
-                  {item.status === "sold_elsewhere" ? t("dsl.hist.soldElsewhere") : item.status === "removed" ? t("dsl.hist.removed") : item.status === "rejected" ? t("dsl.hist.rejected") : t("dsl.hist.takenDown")}
+                  {item.status === "ended" ? t("dsl.haul.hauled") : item.status === "sold_elsewhere" ? t("dsl.hist.soldElsewhere") : item.status === "removed" ? t("dsl.hist.removed") : item.status === "rejected" ? t("dsl.hist.rejected") : t("dsl.hist.takenDown")}
                 </p>
               </div>
               {/* Q2580 (audit 1102a): seven taken-down rows stacked seven full olive Relist buttons, each on its own line

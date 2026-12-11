@@ -153,7 +153,7 @@ export function BulkBar({ items, picked, onDone, onKeep }: { items: DeclutterIte
     // VERIFY 11-20 (low): on dark, bg-card with shadow-sm had no edge, so the list seemed to run under "2 selected". The
     // bar floats over the list, so it wears the elevated surface (--popover: the sheet tone, lifted on dark, the card
     // tone on light) and the sheet rung of the elevation ladder, with its border.
-    <div className="sticky bottom-2 z-10 space-y-2 rounded-[20px] border border-border bg-popover p-3 shadow-[var(--shadow-elevated)]" role="group" aria-label={chosen.length === 1 ? t("dt5.bulk.count1") : t("dt5.bulk.countN", { n: chosen.length })} data-bulk-bar="">
+    <div className="sticky bottom-safe-nav z-10 space-y-2 rounded-[20px] border border-border bg-popover p-3 shadow-[var(--shadow-elevated)]" role="group" aria-label={chosen.length === 1 ? t("dt5.bulk.count1") : t("dt5.bulk.countN", { n: chosen.length })} data-bulk-bar="">
       <HideSectionCreateFab />
       <p className="text-ds-13 font-semibold">{chosen.length === 1 ? t("dt5.bulk.count1") : t("dt5.bulk.countN", { n: chosen.length })}</p>
       <div className="flex flex-wrap gap-2">

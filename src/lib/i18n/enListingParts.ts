@@ -530,6 +530,7 @@ export const enListingParts = {
   "lp.ed.size": "Size",
   "lp.ed.saving": "Saving…",
   "lp.ed.save": "Save changes",
+  "lp.ed.leaveBody": "Your changes to this listing aren't saved yet.",
   "lp.or.floorFirst": "Set a lowest price below {price} first.",
   "lp.or.floorField": "Lowest price in dollars",
   "lp.or.floorSave": "Save",

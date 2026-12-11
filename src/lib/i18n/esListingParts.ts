@@ -522,6 +522,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.ed.size": "Tamaño",
   "lp.ed.saving": "Guardando…",
   "lp.ed.save": "Guardar cambios",
+  "lp.ed.leaveBody": "Sus cambios a este anuncio aún no se guardaron.",
   "lp.or.floorFirst": "Primero fije un precio más bajo que {price}.",
   "lp.or.floorField": "Precio más bajo en dólares",
   "lp.or.floorSave": "Guardar",

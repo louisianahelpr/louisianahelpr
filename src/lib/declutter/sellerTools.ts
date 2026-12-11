@@ -172,6 +172,22 @@ export async function fetchMyShopSale(sellerId: string): Promise<ShopSale | null
   return (unwrap(res) ?? null) as ShopSale | null;
 }
 
+/**
+ * DEC-369: is this listing priced by the seller's running sale (a row in declutter_shop_sale_items not yet put back)?
+ * Before the table exists (not deployed) it is not.
+ */
+export async function fetchItemInMySale(saleId: string, itemId: string): Promise<boolean> {
+  const res = await supabase
+    .from("declutter_shop_sale_items")
+    .select("item_id")
+    .eq("sale_id", saleId)
+    .eq("item_id", itemId)
+    .is("restored_at", null)
+    .maybeSingle();
+  if (res.error && /declutter_shop_sale_items/.test(res.error.message ?? "")) return false;
+  return !!unwrap(res);
+}
+
 export async function startShopSale(percent: number, startsAt: Date, endsAt: Date): Promise<string> {
   const res = await supabase.rpc("declutter_start_shop_sale", { p_percent_off: percent, p_starts_at: startsAt.toISOString(), p_ends_at: endsAt.toISOString() });
   if (res.error) throw Object.assign(new Error(res.error.message), { userMessage: rpcErrorMessage("declutter_start_shop_sale", res.error) ?? declutterErrorMessage(res.error) });

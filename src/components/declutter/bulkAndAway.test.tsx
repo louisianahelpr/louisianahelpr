@@ -46,7 +46,8 @@ describe("Declutter top 5 #5: bulk actions and away mode", () => {
   it("the newest definitions: bulk discount never below the lowest price; away pauses as Pause and returns only what it paused", () => {
     const bulk = flat(newestFunction("declutter_bulk_discount").body);
     expect(bulk).toContain("AND i.seller_id = v_uid AND i.status IN ('live', 'paused') AND i.current_price_cents >= 200");
-    expect(bulk).toContain("v_cents := greatest(100, COALESCE(r.floor_price_cents, 100),");
+    // Q5-09 DEC-368 (20261211200000): whole dollars, never under the lowest price (rounded up to the dollar).
+    expect(bulk).toContain("v_cents := greatest(100, (ceil(COALESCE(r.floor_price_cents, 100) / 100.0) * 100)::integer, (floor(r.current_price_cents * (100 - p_percent_off) / 10000.0) * 100)::integer);");
     const go = flat(newestFunction("declutter_go_away").body);
     expect(go).toContain("PERFORM public.declutter_pause_listing(r.id);");
     const ret = flat(newestFunction("declutter_away_return").body);

@@ -62,10 +62,12 @@ import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { DeclutterEditListing } from "./DeclutterEditListing";
 import "@/lib/i18n/enListingParts";
+import "@/lib/i18n/enDeclPanels";
 import { t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import { focusSheetItself } from "./focusSheetItself";
 import { ItemPageAutoLikerOfferRow } from "./SaverOffer";
-import { DropPctChips, PauseConfirm, PutBackOnSale, useDropChoice, useOnSaleSince } from "./ManageListingParts";
+import { DropPctChips, PauseConfirm, PutBackOnSale, ShopSaleNote, useDropChoice, useOnSaleSince } from "./ManageListingParts";
 
 type View = "menu" | "price" | "sold" | "delete" | "edit";
 
@@ -290,13 +292,14 @@ export function ManageListingSheet({
                 <ManageGroup title={t("lp.m.gUnsold")}>
               {/* Owner 2026-10-29: renews every 30 days until it sells (free listings run in the same rounds). */}
               <KeepUpRow itemId={item.id} rowClassName={ROW} />
-                {!free && (<>
-              {/* OWN-FREE: make it free after Never/7/14/21/30 days if unsold (only while it is live or paused and still priced). */}
+                {!free && (
+              /* OWN-FREE: make it free after Never/7/14/21/30 days if unsold (only while it is live or paused and still priced). */
               <AutoFreeRow itemId={item.id} rowClassName={ROW}
                 listing={{ title: item.title, startedAt: onSaleSince, priceCents: item.current_price_cents }} />
-              {/* Owner 2026-11-20: haul-away is offered only when the seller turns this on (off by default). */}
+                )}
+              {/* Owner 2026-11-20: haul-away is offered only when the seller turns this on (off by default).
+                  DEC-375: free items too; a free item nobody claims is the likeliest haul-away case. */}
               <HaulAwayOptInRow itemId={item.id} rowClassName={ROW} />
-                </>)}
                 </ManageGroup>
                 {!free && (
                 <ManageGroup title={t("lp.m.gWays")}>
@@ -350,9 +353,9 @@ export function ManageListingSheet({
                 {t("lp.pp.keep")}
               </SheetSecondaryAction>
               {view === "sold" ? (
-                <SheetPrimaryAction onClick={() => takeDown.mutate(undefined)} disabled={takeDown.isPending}>
+                <SheetDestructiveAction onClick={() => takeDown.mutate(undefined)} disabled={takeDown.isPending}>
                   {takeDown.isPending ? t("lp.m.working") : t("lp.m.markSold")}
-                </SheetPrimaryAction>
+                </SheetDestructiveAction>
               ) : (
                 <SheetDestructiveAction onClick={() => takeDown.mutate(undefined)} disabled={takeDown.isPending}>
                   {takeDown.isPending ? t("lp.m.deleting") : t("lp.m.delete")}
@@ -366,6 +369,15 @@ export function ManageListingSheet({
   );
 }
 
+const WAY_ORDER = ["porch", "meetup", "seller_delivery", "delivery"] as const;
+
+/** FTU-1212: the ways the seller ticked, in checkout's order and words ("Porch pickup", "Meet at a safe spot"). */
+function handoverWays(item: DeclutterItem): string[] {
+  const ways = WAY_ORDER.filter((w) => item.handovers?.includes(w));
+  if (ways.length) return ways.map((w) => t(`ho.title.${w}` as MsgKey));
+  return item.porch_ok !== false ? [t("ho.title.porch")] : [];
+}
+
 function ListingSummary({ item, coverUrl }: { item: DeclutterItem; coverUrl: string | null }) {
   return (
     <div className="flex items-center gap-3 rounded-[20px] border border-border bg-card px-4 py-3">
@@ -377,7 +389,7 @@ function ListingSummary({ item, coverUrl }: { item: DeclutterItem; coverUrl: str
       <span className="min-w-0 flex-1">
         <span className="block truncate text-ds-15 font-semibold">{item.title}</span>
         <span className="block truncate text-ds-13 text-muted-foreground">
-          {[item.area_label, item.porch_ok !== false ? t("lp.m.porchPickup") : null].filter(Boolean).join(" · ")}
+          {[item.area_label, ...handoverWays(item)].filter(Boolean).join(" · ")}
         </span>
       </span>
       <span className="shrink-0 text-ds-15 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{itemPriceLabel(item.current_price_cents)}</span>
@@ -463,6 +475,7 @@ function PriceEditor({
         </div>
         <p className="text-ds-13 text-muted-foreground">{t("lp.m.lowestNote")}</p>
       </div>
+      <ShopSaleNote item={item} enabled={!relist} />
       {raising && !problem && (
         <p className="text-ds-13 text-muted-foreground" data-raise-note="">{t("lp.m.pRaise", { price: formatPrice(item.price_cents) })}</p>
       )}
@@ -496,6 +509,9 @@ export function SellerListingPanel({ item, coverUrl, onDeleted }: { item: Declut
   const paused = item.status === "paused";
   // A free item (20261027170717) has no price and no drops (B106 found "Change the price, stop the drops" on one).
   const free = item.current_price_cents === 0;
+  // DEC-073: price drops are opt-in; the line only says "stop the drops" when they are on.
+  const drops = useQuery({ queryKey: ["declutter", "drop-state", item.id], queryFn: () => fetchItemDropState(item.id), enabled: !paused && !free });
+  const dropsOn = drops.data ? dropPctOf(drops.data) > 0 && drops.data.drops_stopped !== true : null;
   return (
     <section className="space-y-2" aria-label={t("lp.m.yours")} data-seller-panel={item.status}>
       <div className="rounded-[20px] border border-border bg-card px-4 py-4 space-y-3">
@@ -504,7 +520,7 @@ export function SellerListingPanel({ item, coverUrl, onDeleted }: { item: Declut
           <p className="text-ds-13 text-muted-foreground" data-seller-panel-line="">
             {paused
               ? free ? t("lp.m.hidFree") : t("lp.m.hidPaid")
-              : free ? t("lp.m.lineFree") : t("lp.m.linePaid")}
+              : free ? t("lp.m.lineFree") : dropsOn === null ? t("lp.m.linePlain") : dropsOn ? t("lp.m.linePaid") : t("lp.m.lineDropsOff")}
           </p>
         </div>
         {/* Owner 11-14 (Depop/Vinted audit item 9): the owner's own actions ride the item page's bottom bar on a phone
@@ -513,9 +529,11 @@ export function SellerListingPanel({ item, coverUrl, onDeleted }: { item: Declut
         <StickyActionBar label={t("lp.m.yours")} data-seller-bar="" spacer={false}>
           {paused ? (
             <>
+              {!free && (
               <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setOpen("price")} disabled={relist.isPending}>
                 {t("lp.m.relistNew")}
               </Button>
+              )}
               <Button type="button" size="sm" className="rounded-full" onClick={() => relist.mutate(undefined)} disabled={relist.isPending}>
                 {relist.isPending ? t("lp.m.relisting") : t("lp.m.relist")}
               </Button>
@@ -536,7 +554,7 @@ export function SellerListingPanel({ item, coverUrl, onDeleted }: { item: Declut
         )}
       </div>
       {paused && (
-        <p className="px-1 text-ds-13 text-muted-foreground">{t("lp.m.relistNote")}</p>
+        <p className="px-1 text-ds-13 text-muted-foreground">{t(free ? "lp.m.relistNoteFree" : "lp.m.relistNote")}</p>
       )}
       {open && (
         <ManageListingSheet

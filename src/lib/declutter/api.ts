@@ -1927,4 +1927,4 @@ export { fetchMyActiveStrikeEnds, fetchMyActiveStrikeReasons, fetchMyActiveStrik
  * Declutter top 5 (owner 11-19): Selling's seller-tool reads go through this module, the one every Selling test
  * stands in for, so a screen test never reaches the network for them. The code lives in sellerTools.ts.
  */
-export { fetchMyAway, fetchMyShopSale, fetchSaverOfferState, fetchSellerAwayUntil, fetchSellingHome } from "@/lib/declutter/sellerTools";
+export { fetchMyAway, fetchItemInMySale, fetchMyShopSale, fetchSaverOfferState, fetchSellerAwayUntil, fetchSellingHome } from "@/lib/declutter/sellerTools";

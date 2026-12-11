@@ -15,13 +15,13 @@ import { ChoicePill } from "@/components/ui/ChoicePill";
 import { SheetFooter, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { DROP_PCT_CHOICES } from "@/lib/declutter/priceDrop";
-import { fetchPausedSeconds, setDropPct, setListingDrops, setListingPrice, type DeclutterItem } from "@/lib/declutter/api";
+import { fetchItemInMySale, fetchMyShopSale, fetchPausedSeconds, setDropPct, setListingDrops, setListingPrice, type DeclutterItem } from "@/lib/declutter/api";
 import { SELLER_DEFAULTS, fetchSellerDefaults, floorFromPct } from "@/lib/declutter/sellerDefaults";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
 import "@/lib/i18n/enListingParts";
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
 
 /** DEC-364: the paused listing's primary, with what it does. */
 export function PutBackOnSale({ onClick, pending }: { onClick: () => void; pending: boolean }) {
@@ -135,4 +135,25 @@ export function onSaleSince(startedAt: string | null, pausedSeconds: number): st
   if (!startedAt) return null;
   const t0 = Date.parse(startedAt);
   return Number.isFinite(t0) ? new Date(t0 + pausedSeconds * 1000).toISOString() : startedAt;
+}
+
+/**
+ * DEC-369: the seller's running shop sale, when this listing is in it. Lowering the price is refused while it runs
+ * (sale_running) and a higher price takes the listing out of the sale for good, so the price editor says so up front.
+ */
+export function ShopSaleNote({ item, enabled }: { item: DeclutterItem; enabled: boolean }) {
+  const sale = useQuery({ queryKey: ["declutter", "my-shop-sale", item.seller_id], queryFn: () => fetchMyShopSale(item.seller_id), enabled });
+  const running = sale.data && sale.data.status === "on" ? sale.data : null;
+  const inSale = useQuery({
+    queryKey: ["declutter", "in-my-sale", running?.id, item.id],
+    queryFn: () => fetchItemInMySale(running!.id, item.id),
+    enabled: !!running,
+  });
+  if (!running || !inSale.data) return null;
+  const when = new Date(running.ends_at).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
+  return (
+    <p className="rounded-[14px] bg-muted/60 px-3 py-2 text-ds-13 text-muted-foreground" data-price-sale-note="">
+      {t("lp.m.inSaleNote", { pct: running.percent_off, when })}
+    </p>
+  );
 }

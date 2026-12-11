@@ -295,8 +295,8 @@ export function ItemDeliveryRow({ itemId, rowClassName }: { itemId: string; rowC
   return (
     <li className={rowClassName}>
       <span className="min-w-0 flex-1" id={`sd-item-${itemId}`}>
-        <span className="block text-sm font-semibold">{t("lp.dl.title")}</span>
-        <span className="block text-xs text-muted-foreground">{deliverable ? t("lp.dl.onLine") : t("lp.dl.offLine")}</span>
+        <span className="block text-ds-15 font-semibold">{t("lp.dl.title")}</span>
+        <span className="block text-ds-13 text-muted-foreground">{deliverable ? t("lp.dl.onLine") : t("lp.dl.offLine")}</span>
       </span>
       <Switch aria-labelledby={`sd-item-${itemId}`} checked={deliverable} disabled={set.isPending} onCheckedChange={(v) => set.mutate(v)} />
     </li>

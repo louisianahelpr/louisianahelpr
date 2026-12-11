@@ -62,8 +62,10 @@ import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { DeclutterEditListing } from "./DeclutterEditListing";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import "@/lib/i18n/enListingParts";
 import "@/lib/i18n/enDeclPanels";
+import "@/lib/i18n/enDeclSell";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import { focusSheetItself } from "./focusSheetItself";
@@ -138,6 +140,9 @@ export function ManageListingSheet({
   const [extras, setExtras] = useState(false);
   const extrasId = useId();
   const close = () => onOpenChange(false);
+  // DEC-376: typed edits and held photos in the edit view are not dropped without asking.
+  const [editDirty, setEditDirty] = useState(false);
+  const [leaveTo, setLeaveTo] = useState<"close" | "menu" | null>(null);
   // C2 (flow audit 11-23): phone Back / swipe-back closes this overlay, not the page under it.
   useCloseOnBack(open, () => { onOpenChange(false); setView(startOn); });
   const state = useManageState(item.id, open);
@@ -176,6 +181,7 @@ export function ManageListingSheet({
     <Sheet
       open={open}
       onOpenChange={(o) => {
+        if (!o && view === "edit" && editDirty) { setLeaveTo("close"); return; }
         onOpenChange(o);
         if (!o) setView(startOn);
       }}
@@ -315,7 +321,7 @@ export function ManageListingSheet({
               )}
           </div>
         )}
-        {view === "edit" && <DeclutterEditListing item={item} onDone={close} />}
+        {view === "edit" && <DeclutterEditListing item={item} onDone={close} onDirty={setEditDirty} onBack={() => (editDirty ? setLeaveTo("menu") : setView("menu"))} />}
         {view === "price" && !manage && (
           state.isError ? (
             <p role="alert" className="text-ds-13 text-[hsl(var(--alert,4_71%_41%))]">{declutterErrorMessage(state.error)}</p>
@@ -366,6 +372,10 @@ export function ManageListingSheet({
           </div>
         )}
       </SheetContent>
+      <ConfirmSheet open={leaveTo !== null} onClose={() => setLeaveTo(null)} title={t("dset.leaveQ")} confirmLabel={t("dset.leave")} cancelLabel={t("dset.keepEditing")} testId="leave-edit-listing" plain
+        onConfirm={() => { const to = leaveTo; setLeaveTo(null); setEditDirty(false); if (to === "menu") setView("menu"); else { onOpenChange(false); setView(startOn); } }}>
+        {t("lp.ed.leaveBody")}
+      </ConfirmSheet>
     </Sheet>
   );
 }

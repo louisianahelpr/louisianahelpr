@@ -83,7 +83,9 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
       const up = out.filter((r) => r.status);
       for (const r of up) void requestAiCheckWithRetry(r.item_id);
       const stuck = out.filter((r) => r.error);
-      if (up.length) toast(up.length === 1 ? t("lfs.ap.approvedOne") : t("lfs.ap.approvedN", { n: up.length }));
+      // DEC-561: an item the photo check holds is not "on sale now" yet.
+      const heldForCheck = up.length === 1 && up[0].status === "pending_review";
+      if (up.length) toast(heldForCheck ? t("lfs.ap.approvedCheck") : up.length === 1 ? t("lfs.ap.approvedOne") : t("lfs.ap.approvedN", { n: up.length }));
       setWhy(Object.fromEntries(stuck.map((r) => [r.item_id, waitingWhy(r)])));
       if (stuck.length) toast(stuck.length === 1 ? waitingWhy(stuck[0]) : t("lfs.ap.someWaiting", { n: stuck.length }));
       void qc.invalidateQueries({ queryKey: ["declutter"] });

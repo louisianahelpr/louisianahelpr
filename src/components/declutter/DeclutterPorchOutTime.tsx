@@ -36,7 +36,7 @@ export function PorchOutTime({ order, booking, posted }: { order: PaidOrder; boo
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" disabled={timing.isPending} onClick={() => timing.mutate({ mode: "all_day", iso: null })}>{t("dho.outAllDay")}</Button>
         <FoldedTimePicker id={`dcl-out-${orderId}`} openLabel={t("dho.outUntilOpen")} title={t("dho.outUntil")} fieldLabel={t("dho.outUntil")}
-          confirmLabel={t("dho.outUntilThen")} pending={timing.isPending} onConfirm={(iso) => timing.mutate({ mode: "until", iso })} />
+          confirmLabel={t("dho.outUntilThen")} pending={timing.isPending} onConfirm={(iso) => timing.mutateAsync({ mode: "until", iso })} />
       </div>
     </>
   );

@@ -160,7 +160,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.gu.photosSub": "Agregue hasta {max} fotos. Se quedan en este dispositivo hasta que publique.",
   "sf.gu.aiNote": "Por ahora, llene los detalles usted. Cuando tenga una cuenta, podemos escribirlos a partir de sus fotos.",
   "sf.gu.back": "Aquí está su anuncio, listo para publicar.",
-  "sf.continueBunch": "Siga con sus artículos de Vender varios",
+  "sf.continueBunch": "Siga con sus artículos de la vez pasada",
   "sf.addPhotosTile": "Agregar fotos",
   "sf.addingN": "Agregando {n}…",
   "sf.photoCount": "{n} de {max} fotos",

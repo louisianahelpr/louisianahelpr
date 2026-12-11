@@ -7,6 +7,7 @@
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | NEW.handover IN ('pickup_home', 'meetup') | NEW.handover = 'pickup_home'
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | NOT IN ('pickup_home', 'meetup') | NOT IN ('pickup_home')
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | OR COALESCE(o.handover, '') IN ('porch', 'pickup_home')); | OR true);
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | (o.seller_id, 'declutter_pickups', 'Set up a meetup | (o.seller_id, 'payment', 'Set up a meetup
  * @mutate src/components/declutter/paidOrders.ts | (order.handover === "pickup_home" \|\| order.handover === "meetup") && | order.handover === "pickup_home" &&
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx | t(meet ? "dnh.bodyMeet" : "dnh.body", { | t("dnh.body", {
  * @mutate src/components/declutter/DeclutterMeetup.tsx |   if (m === null) { |   if (false) {
@@ -61,7 +62,7 @@ describe("DEC-195: no Helpr took it and the seller only meets up", () => {
     expect(at).toBeGreaterThan(0);
     const meet = body.slice(at, body.indexOf("END IF;", at));
     expect(meet).toContain("SET handover = 'meetup', book_by = COALESCE(book_by, paid_at + interval '7 days')");
-    expect(meet).toContain("'Set up a meetup with the buyer'");
+    expect(meet).toContain("declutter_notify(o.seller_id, 'declutter_pickups', 'Set up a meetup with the buyer'");
     expect(meet).not.toMatch(/pick up at the seller's home|book a pickup at your home/);
     expect(body).toContain("i.handovers IS NOT NULL AND NOT (i.handovers && ARRAY['porch', 'pickup_home']::text[])");
     // The fee comes back before either branch, by the one refund path.

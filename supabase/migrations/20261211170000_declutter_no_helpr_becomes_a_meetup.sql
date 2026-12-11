@@ -155,7 +155,8 @@ BEGIN
           format('No Helpr took the delivery of %s. The $%s you paid for delivery is coming back to you. You and the seller can meet up instead. Message them to agree on a public place and a time, then book that time in Buying before your 7-day deadline. Or cancel the sale for a refund. Buying shows how much comes back before you choose.',
                  public.declutter_order_items_named(o.id), to_char(o.delivery_cents / 100.0, 'FM999990.00')),
           '/declutter?tab=buying', o.seller_id);
-        PERFORM public.declutter_notify(o.seller_id, 'payment', 'Set up a meetup with the buyer',
+        -- 'declutter_pickups', like the buyer's notice, so the seller's pickup switch covers it.
+        PERFORM public.declutter_notify(o.seller_id, 'declutter_pickups', 'Set up a meetup with the buyer',
           format('No Helpr took the delivery of %s, so you and the buyer can meet up instead. Message them to agree on a public place and a time. The buyer books the time, or cancels the sale. We don''t show them your home address. If they cancel, your item goes back on sale.',
                  public.declutter_order_items_named(o.id)),
           '/declutter?tab=selling', o.buyer_id);

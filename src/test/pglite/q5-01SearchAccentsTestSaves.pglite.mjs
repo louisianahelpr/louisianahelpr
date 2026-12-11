@@ -84,6 +84,8 @@ const CASES = [
   ["niño", "Cuna de unicorn", "", "other", false], // the old split matched the fragments "ni" and "o"
   ["lámpara", "lampara de mesa", "", "other", true],
   ["mug blue", "Blue coffee mug", "", "kitchen", true],
+  ["yoga", "Ýoga mat", "", "other", true],
+  ["ÿoga", "yoga mat", "", "other", true],
   ["teapot", "Blue coffee mug", "", "kitchen", false],
 ];
 for (const [q, ti, de, ca, want] of CASES) {
@@ -101,6 +103,30 @@ ok(counts === 2, `DEC-025 save counts (member): test and seed savers left out (g
 await db.exec(`select set_config('t.uid', '', false)`);
 const guest = (await db.query(`select saves from public.declutter_item_save_counts(array['${ITEM}']::uuid[])`)).rows[0]?.saves;
 ok(guest === 2, `DEC-025 save counts (guest): test and seed savers left out (got ${guest})`);
+
+// DEC-020: declutter_my_watch_gone lists only the caller's gone hearts, named when safe.
+const goneMig = readFileSync(MIG_DIR + "20261211191500_q5_01_declutter_my_watch_gone.sql", "utf8");
+await db.exec(`
+create table public.declutter_cart_items(item_id uuid, buyer_id uuid, status text);
+alter table public.declutter_items add column title text;
+create function public.declutter_my_block_partners() returns uuid[] language sql stable as $$ select '{}'::uuid[] $$;
+`.replace(/create function public.declutter_my_block_partners[^\n]*\n/, ""));
+const SOLD = "aaaaaaaa-0000-4000-8000-000000000002", OFF = "aaaaaaaa-0000-4000-8000-000000000003", HID = "aaaaaaaa-0000-4000-8000-000000000004";
+await db.exec(`
+update public.declutter_items set title = 'Live lamp' where id = '${ITEM}';
+insert into public.declutter_items (id, seller_id, status, title, seller_hidden) values
+  ('${SOLD}', '${S}', 'sold', 'Oak chair', false), ('${OFF}', '${S}', 'removed', 'Old rug', false), ('${HID}', '${S}', 'removed', 'Hidden thing', true);
+insert into public.declutter_watchlist (user_id, item_id) values ('${ME}', '${SOLD}'), ('${ME}', '${OFF}'), ('${ME}', '${HID}'), ('${REAL}', '${SOLD}');
+`);
+for (let i = 0; i < 2; i++) await db.exec(goneMig);
+await db.exec(`select set_config('t.uid', '${ME}', false)`);
+const gone = (await db.query(`select item_id, title, reason from public.declutter_my_watch_gone()`)).rows;
+ok(gone.length === 3 && !gone.some((r) => r.item_id === ITEM), `DEC-020 only the 3 gone hearts, not the live one (got ${gone.length})`);
+ok(gone.find((r) => r.item_id === SOLD)?.title === "Oak chair" && gone.find((r) => r.item_id === SOLD)?.reason === "sold", "DEC-020 sold item: title and reason sold");
+ok(gone.find((r) => r.item_id === OFF)?.reason === "gone" && gone.find((r) => r.item_id === OFF)?.title === "Old rug", "DEC-020 removed item: reason gone");
+ok(gone.find((r) => r.item_id === HID)?.title === null, "DEC-020 hidden seller's title is not shown");
+await db.exec(`select set_config('t.uid', '', false)`);
+ok((await db.query(`select 1 from public.declutter_my_watch_gone()`)).rows.length === 0, "DEC-020 a guest gets nothing");
 
 console.log(`\n${pass} PASS / ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

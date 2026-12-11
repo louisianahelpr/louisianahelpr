@@ -30,6 +30,7 @@ vi.mock("@/lib/declutter/api", () => ({
   fetchWatching: async () => state.ids,
   fetchWatchedItems: async () => state.items,
   fetchMyCart: async () => state.cart,
+  fetchWatchGone: async () => [],
   respondOffer: async () => undefined,
 }));
 

@@ -69,10 +69,11 @@ describe("Declutter search words (DA-1)", () => {
 
   it("/search asks the database for every word in title, description or category, then keeps only what the rule accepts", () => {
     expect(searchOrFilter("Blue MUGS")).toBe(
-      "and(or(title.ilike.*blue*,description.ilike.*blue*,category.ilike.*blue*),or(title.ilike.*mug*,description.ilike.*mug*,category.ilike.*mug*))",
+      "and(or(title.ilike.*bl__*,description.ilike.*bl__*,category.ilike.*bl__*),or(title.ilike.*m_g*,description.ilike.*m_g*,category.ilike.*m_g*))",
     );
+    // DEC-022: ilike ignores no accents, so every letter that can carry one (a e i o u y n c) is the wildcard _.
     // "berry" must still reach "berries" in the raw text: the database filter drops the trailing y.
-    expect(searchOrFilter("berries")).toBe("and(or(title.ilike.*berr*,description.ilike.*berr*,category.ilike.*berr*))");
+    expect(searchOrFilter("berries")).toBe("and(or(title.ilike.*b_rr*,description.ilike.*b_rr*,category.ilike.*b_rr*))");
     expect(searchOrFilter("  !! ")).toBeNull();
     const src = blankComments(readFileSync("src/pages/search/SearchPage.tsx", "utf8"));
     const hook = src.slice(src.indexOf("function useItemHits"), src.indexOf("function Thumb"));

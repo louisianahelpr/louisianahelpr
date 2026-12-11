@@ -91,4 +91,9 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.deliverTo": "Entregar en",
   "ip.goneClearOne": "Quitarlo",
   "ip.goneClearMany": "Quitarlos",
+  "ip.goneSold": "Vendido",
+  "ip.goneOff": "Ya no está publicado",
+  "ip.goneUntitled": "Un artículo que guardó",
+  "ip.goneClearAll": "Quitar todos",
+  "ip.unsave": "Quitar de guardados",
 };

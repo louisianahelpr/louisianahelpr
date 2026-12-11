@@ -81,7 +81,9 @@ export function searchOrFilter(query: string, columns: readonly [string, string,
   if (words.length === 0) return null;
   const [t, d, c] = columns;
   const any = (w: string) => {
-    const loose = w.length >= 3 && w.endsWith("y") ? w.slice(0, -1) : w;
+    const trimmed = w.length >= 3 && w.endsWith("y") ? w.slice(0, -1) : w;
+    // ilike does not ignore accents and searchWords drops them: every letter that can carry one matches any character.
+    const loose = trimmed.replace(/[aeiouycn]/g, "_");
     return `or(${t}.ilike.*${loose}*,${d}.ilike.*${loose}*,${c}.ilike.*${loose}*)`;
   };
   return `and(${words.map(any).join(",")})`;

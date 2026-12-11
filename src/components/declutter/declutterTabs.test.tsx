@@ -206,6 +206,7 @@ vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>
 vi.mock("@/lib/declutter/api", () => ({
   fetchLiveItems: async () => state.live,
   fetchWatching: async () => new Set(),
+  fetchWatchGone: async () => [],
   setWatch: async () => "ok",
   fetchMapPins: async () => new Map(),
   fetchMyItems: async () => state.mine,

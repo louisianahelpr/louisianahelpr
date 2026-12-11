@@ -78,7 +78,8 @@ describe("Q4-114", () => {
 
   it("DEC-544: the Sell it for me screen renders sf.hl.hireBody, which says the seller approves each listing", () => {
     const src = readFileSync(resolve(process.cwd(), "src/components/declutter/SellItForMe.tsx"), "utf8");
-    expect(src).toContain('t("sf.hl.hireBody")');
+    // On the train the row says gh.hireMoney (one line); the long sf.sifm.hireBody is no longer shown, and sf.hl.hireBody keeps the approve-each-one words.
+    expect(src).not.toContain('t("sf.sifm.hireBody")');
     expect(enSellForm["sf.hl.hireBody"]).toContain("You approve each one before it goes on sale");
     expect(enSellForm["sf.hl.hireBody"]).not.toContain("You post them from your account");
     expect(esSellForm["sf.hl.hireBody"]).toContain("aprueba");

@@ -257,7 +257,7 @@ describe("Sell it for me: B, ask a local business", () => {
     open();
     // FTU-0843: the one Get help selling sheet always opens; with Shops off it holds only the Helpr choice.
     fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
-    expect(await screen.findByRole("button", { name: "Continue" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Post the job" })).toBeInTheDocument();
     expect(screen.queryByTestId("sell-for-me-businesses")).toBeNull();
     expect(state.browseCalls).toHaveLength(0);
   });

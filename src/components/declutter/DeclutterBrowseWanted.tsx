@@ -11,6 +11,7 @@
  * too, or a guest is sent through sign-up to a tab they cannot see.
  */
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { EmptyStateActions } from "@/components/ui/EmptyStateActions";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
@@ -71,6 +72,34 @@ export function NothingForSaleActions({ guest }: { guest: boolean }) {
         secondary={guest ? { label: t("decl.postWanted"), to: viaSignup("/declutter?tab=wanted&post=1") } : wanted ? { label: t("decl.postWanted"), to: "/declutter?tab=wanted" } : null}
         secondaryIcon={Search}
       />
+    </div>
+  );
+}
+
+/**
+ * DEC-032: on a phone the map replaces the list, so a search or filter that matches nothing needs the list's own ways
+ * out beside "No items on the map here." (Show all, the near-spelling search, Wanted).
+ */
+export function MapEmptyActions({ query, category, guest, nearSearch, onNear, onShowAll }: {
+  query: string;
+  category: string | null;
+  guest: boolean;
+  nearSearch: string | null;
+  onNear: () => void;
+  onShowAll: () => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <div className="flex flex-col items-center gap-2" data-map-empty-actions="">
+      {nearSearch && (
+        <Button type="button" size="sm" className="rounded-full" data-near-search={nearSearch} onClick={onNear}>
+          {t("decl.searchInstead", { word: nearSearch })}
+        </Button>
+      )}
+      <Button type="button" variant="outline" size="sm" className="rounded-full" data-testid="declutter-map-show-all" onClick={onShowAll}>
+        {t("decl.showAll")}
+      </Button>
+      <WantedLink query={query} category={category} guest={guest} />
     </div>
   );
 }

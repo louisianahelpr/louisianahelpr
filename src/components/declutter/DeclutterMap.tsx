@@ -11,7 +11,7 @@
  * bottom edge; tapping the preview opens the item page.
  */
 import { Button } from "@/components/ui/button";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Loader2, MapPin, MapPinOff, X } from "lucide-react";
 import { useMapKitJs } from "@/hooks/useMapKitJs";
@@ -25,6 +25,7 @@ import { clusterElement, pinElement, PIN_HEIGHT } from "@/components/browseMap/m
 import { fitToPins, laRegion } from "@/components/browseMap/MapLayers";
 import { colorSchemeFor, getMapKit, regionFromBounds, type MKAnnotation, type MKMap } from "@/components/browseMap/mapkitRuntime";
 import { useMapFollowsTheme } from "@/components/browseMap/useMapLayersSync";
+import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
 import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
@@ -50,6 +51,7 @@ export default function DeclutterMap({
   cover,
   approximate,
   flush = false,
+  emptyActions,
 }: {
   /** What Browse lists right now (its filters and search applied). */
   rows: DeclutterMapRow[];
@@ -62,6 +64,8 @@ export default function DeclutterMap({
   approximate: boolean;
   /** The desktop column: edge to edge, no rounded border of its own (BrowseMap's `flush`). */
   flush?: boolean;
+  /** DEC-032: the ways out of a search that matches nothing, shown with "No items on the map here." */
+  emptyActions?: ReactNode;
 }) {
   const { t } = useLanguage(); // FTU-0732
 
@@ -214,6 +218,7 @@ export default function DeclutterMap({
           <div className="pointer-events-auto flex max-w-[280px] flex-col items-center gap-2 rounded-2xl border border-border bg-card/95 px-5 py-5 text-center">
             <MapPin className="h-6 w-6 text-[hsl(var(--bark))]" aria-hidden />
             <p className="text-ds-15 font-semibold text-foreground">{t("decl.map.none")}</p>
+            {emptyActions}
           </div>
         </div>
       )}
@@ -234,7 +239,7 @@ export default function DeclutterMap({
               <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-photo-empty">
                 {/* DA-15: the one missing-photo look, the category icon, under the photo as on every card. */}
                 <PhotoPlaceholder icon={categoryIcon(selected.item.category)} seed={selected.item.category} className="absolute inset-0 h-full w-full" iconClassName="h-6 w-6" />
-                {cover.get(selected.item.id) && <FallbackImg src={photoPublicUrl(cover.get(selected.item.id)!)} alt="" className="relative h-full w-full object-cover" />}
+                {cover.get(selected.item.id) && <FallbackImg src={squarePhotoUrl(photoPublicUrl(cover.get(selected.item.id)!), THUMB_PHOTO_PX) ?? photoPublicUrl(cover.get(selected.item.id)!)} retrySrc={photoPublicUrl(cover.get(selected.item.id)!)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt="" className="relative h-full w-full object-cover" />}
               </span>
               <span className="min-w-0 flex-1">
                 {/* Owner 11-27 (polish audit #2, "One price, fee included"): ONE price, the buyer's total with the fee in it. */}

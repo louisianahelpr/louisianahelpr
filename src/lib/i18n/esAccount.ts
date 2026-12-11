@@ -96,7 +96,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ss.alertsThis": "Avisos de esta búsqueda",
   "ss.alertsThisBody": "En la app cuando aparece algo nuevo",
   "ss.email": "Correo electrónico",
-  "ss.emailBody": "Una vez al día, solo si hay algo nuevo",
+  "ss.emailBody": "Uno al día como máximo, cuando aparezca algo nuevo",
   "ss.deleteAsk": "¿Borrar esta búsqueda? Sus avisos se detienen y no se puede recuperar.",
   "ss.keep": "Conservarla",
   "ss.yesDelete": "Sí, borrarla",

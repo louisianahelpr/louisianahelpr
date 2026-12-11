@@ -4,7 +4,7 @@
  * no-op. Nothing told the member the search was saved or where it went. It now goes through the bare toast(), which
  * renders, with a View action to the Saved searches tab (a real tab: resolveTab keeps it).
  *
- * @mutate src/components/savedSearches/SaveSearchSheet.tsx |     toast("Search saved", { |     toast.success("Search saved", {
+ * @mutate src/components/savedSearches/SaveSearchSheet.tsx |     toast(t("srch.ss.saved"), { |     toast.success(t("srch.ss.saved"), {
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | onClick: () => navigate("/profile?tab=saved_searches") | onClick: () => navigate("/profile?tab=saved-searches")
  */
 import { describe, expect, it } from "vitest";
@@ -23,14 +23,14 @@ describe("Saving a search says so, with a way to the list (SS-2)", () => {
 
   it("the confirmation goes through a toast that renders", () => {
     expect(src).not.toMatch(/\btoast\.(success|info|message)\(/);
-    expect(src).toMatch(/\btoast\("Search saved", \{/);
+    expect(src).toMatch(/\btoast\(t\("srch\.ss\.saved"\), \{/);
   });
 
   it("its View action opens the Saved searches tab, which the profile page resolves", () => {
     // BUY-54: the action is shared with "You already saved this search" (const toList).
-    const m = /const toList = \{ label: "View", onClick: \(\) => navigate\("\/profile\?tab=([a-z_]+)"\) \};/.exec(src);
+    const m = /const toList = \{ label: t\("srch\.ss\.view"\), onClick: \(\) => navigate\("\/profile\?tab=([a-z_]+)"\) \};/.exec(src);
     expect(m).not.toBeNull();
-    expect(src).toMatch(/toast\("Search saved", \{\s*description: [^}]*action: toList,/);
+    expect(src).toMatch(/toast\(t\("srch\.ss\.saved"\), \{\s*description: [^}]*action: toList,/);
     expect(resolveTab(m![1])).toBe("saved_searches");
   });
 });

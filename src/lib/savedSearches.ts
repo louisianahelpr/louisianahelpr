@@ -342,6 +342,14 @@ export async function fetchPaused(userId: string): Promise<boolean> {
   return !!unwrap(res)?.saved_searches_paused;
 }
 
+/** DEC-030: a Declutter search's app notice is gated on notification_preferences.declutter_wanted (null counts as on). */
+export async function fetchWantedAlertsOff(userId: string): Promise<boolean> {
+  const res = await supabase.from("notification_preferences").select("declutter_wanted").eq("user_id", userId).maybeSingle();
+  // Not deployed yet (42703): nothing can be switched off before the column exists.
+  if (res.error?.code === "42703") return false;
+  return unwrap(res)?.declutter_wanted === false;
+}
+
 export async function setPaused(userId: string, paused: boolean): Promise<void> {
   // notification_preferences always has a row per member (20260903012715).
   unwrapMutation(

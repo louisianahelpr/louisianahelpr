@@ -6,10 +6,12 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { fetchMyCart, fetchPhotos, fetchWatchedItems, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
 import { firstPhotos } from "./DeclutterItemCard";
+import { useWatchToggle } from "./useWatchToggle";
 import { ListingThumb } from "./ListingThumb";
 import { myHoldOn } from "./DeclutterYourOffer";
 import { buyerPriceLabel } from "./BuyerPrice";
@@ -36,6 +38,7 @@ export function goneLine(n: number): string | null {
 export function WatchingList() {
   const { user } = useCurrentUser();
   const userId = user?.id ?? "";
+  const { mutate: toggleWatch } = useWatchToggle(userId);
   const ids = useQuery({ queryKey: ["declutter", "watching", userId], queryFn: () => fetchWatching(userId), enabled: !!user });
   const list = [...(ids.data ?? [])].sort();
   const items = useQuery({
@@ -73,6 +76,8 @@ export function WatchingList() {
   const rank = (s: string) => (s === "live" ? 0 : s === "reserved" ? 1 : 2);
   const rows = [...items.data].sort((a, b) => rank(a.status) - rank(b.status) || a.title.localeCompare(b.title));
   const gone = goneLine(list.length - rows.length);
+  // DEC-020: hearts whose item the member can't read any more stay in the watchlist, so the line never cleared itself.
+  const goneIds = list.filter((id) => !rows.some((r) => r.id === id));
   return (
     <section id="declutter-saved" className="scroll-mt-20 space-y-2" aria-label={wordInLang("ip.saved", "Saved")} data-watching="">
       <h2 className="text-base font-semibold">{wordInLang("ip.saved", "Saved")}</h2>
@@ -91,7 +96,14 @@ export function WatchingList() {
           ))}
         </ul>
       )}
-      {gone && <p className="text-ds-13 text-muted-foreground">{gone}</p>}
+      {gone && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-watching-gone="">
+          <p className="text-ds-13 text-muted-foreground">{gone}</p>
+          <Button type="button" variant="link" size="sm" className="px-1 text-ds-13 font-semibold" data-watching-gone-clear="" onClick={() => goneIds.forEach((id) => toggleWatch({ id, on: false }))}>
+            {goneIds.length === 1 ? wordInLang("ip.goneClearOne", "Remove it") : wordInLang("ip.goneClearMany", "Remove them")}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

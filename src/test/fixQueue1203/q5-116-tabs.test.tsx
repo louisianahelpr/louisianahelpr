@@ -107,7 +107,10 @@ describe("Q5-116 FTU-0228: which tab /u/<handle> opens on", () => {
     const live = renderHook(() => useMemberHasMovingSale("eli-b", "viewer", false), { wrapper: wrap });
     expect(live.result.current).toBeNull();
     await waitFor(() => expect(live.result.current).toBe(true));
-    expect(renderHook(() => useMemberHasMovingSale("eli-b", null, false), { wrapper: wrap }).result.current).toBe(false);
+    // DEC-311: a guest's answer comes from the server's guest read (null while it asks, then no sale = false).
+    rpc.mockResolvedValue({ data: null, error: null });
+    const guest = renderHook(() => useMemberHasMovingSale("eli-b", null, false), { wrapper: wrap });
+    await waitFor(() => expect(guest.result.current).toBe(false));
     sale.featureOn = false;
     expect(renderHook(() => useMemberHasMovingSale("eli-b", "viewer", false), { wrapper: wrap }).result.current).toBe(false);
   });

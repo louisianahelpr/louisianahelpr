@@ -18667,6 +18667,7 @@ export type Database = {
         Returns: string
       }
       declutter_public_item_card: { Args: { p_item_id: string }; Returns: Json }
+      declutter_public_moving_sale: { Args: { p_handle: string }; Returns: Json }
       declutter_order_slot_in_windows: {
         Args: { p_order_id: string; p_seller: string; p_start: string }
         Returns: boolean

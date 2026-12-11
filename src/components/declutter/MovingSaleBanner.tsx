@@ -21,7 +21,7 @@ import { fetchPhotos, fetchWatching, photoPublicUrl, setWatch } from "@/lib/decl
 import { buyerPriceLabel } from "./BuyerPrice";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
-import { fetchSellerMovingSale, louisianaToday, movingSaleWhen } from "@/lib/declutter/movingSale";
+import { fetchPublicMovingSale, fetchSellerMovingSale, louisianaToday, movingSaleWhen } from "@/lib/declutter/movingSale";
 import { FallbackImg } from "./FallbackImg";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
 import { useLanguage } from "@/lib/i18n/language";
@@ -29,20 +29,29 @@ import { wordInLang } from "@/lib/i18n/inLang";
 
 const SHOWN = 6;
 
-export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
+/**
+ * DEC-311: `guestHandle` is a signed-out visitor's /u/<handle> page. The switches are off for a guest in the app, so the
+ * server's guest read (declutter_public_moving_sale) decides instead and "Share sale" shares that page's own link.
+ */
+export function MovingSaleBanner({ sellerId, guestHandle }: { sellerId?: string; guestHandle?: string }) {
   useLanguage();
   const declutter = useFeature("declutter");
   const moving = useFeature("declutter_moving_out");
-  const on = declutter && moving;
+  const guest = !!guestHandle;
+  const on = guest || (declutter && moving);
   const [all, setAll] = useState(false);
-  const sale = useQuery({ queryKey: ["declutter", "moving-sale", sellerId], queryFn: () => fetchSellerMovingSale(sellerId), enabled: on });
+  const sale = useQuery({
+    queryKey: guest ? ["declutter", "moving-sale", "guest", guestHandle] : ["declutter", "moving-sale", sellerId],
+    queryFn: () => (guestHandle ? fetchPublicMovingSale(guestHandle) : fetchSellerMovingSale(sellerId!)),
+    enabled: on,
+  });
   const ids = (sale.data?.items ?? []).map((i) => i.id);
   const photos = useQuery({ queryKey: ["declutter", "photos", ids.join(",")], queryFn: () => fetchPhotos(ids), enabled: on && ids.length > 0 });
   // Q2269 "Follow sale" = watch every item in the sale: watchers already get the price-drop alert
   // (declutter_price_drop_sweep), so no new notification. Not on your own sale, and only when signed in.
   const { user } = useCurrentUser();
   const qc = useQueryClient();
-  const canFollow = on && !!user && user.id !== sellerId;
+  const canFollow = on && !guest && !!user && user.id !== sellerId;
   const watching = useQuery({ queryKey: ["declutter", "watching", user?.id], queryFn: () => fetchWatching(user!.id), enabled: canFollow });
   const following = ids.length > 0 && ids.every((id) => watching.data?.has(id));
   const follow = useMutation({
@@ -140,7 +149,7 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => void shareNative({ title: wordInLang("dms.title", "Moving sale"), text: wordInLang("dms.shareText", "A moving sale on Louisiana Helpr"), url: `${getPublicOrigin()}${memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })}` })}
+          onClick={() => void shareNative({ title: wordInLang("dms.title", "Moving sale"), text: wordInLang("dms.shareText", "A moving sale on Louisiana Helpr"), url: `${getPublicOrigin()}${guestHandle ? `/u/${guestHandle}` : memberProfilePath(sellerId!, { from: PROFILE_FROM_DECLUTTER })}` })}
         >
           <Share2 className="h-4 w-4" aria-hidden />
           {wordInLang("dms.share", "Share sale")}

@@ -44,10 +44,7 @@ describe("the /u page draws the seller's moving sale (profile leftovers 11-05)",
     expect(hire).not.toHaveBeenCalled();
   });
 
-  it("a guest, or a refused lookup (a block): nothing", async () => {
-    const guest = show(null, false);
-    expect(guest.queryByTestId("banner")).toBeNull();
-    guest.unmount();
+  it("a refused lookup (a block): nothing; a guest gets the banner by handle (DEC-311, q4-79-sale.test.tsx)", async () => {
     hire.mockResolvedValueOnce({ error: "nope" });
     show("me-1", false);
     await waitFor(() => expect(hire).toHaveBeenCalled());

@@ -90,3 +90,22 @@ export async function fetchSellerMovingSale(sellerId: string): Promise<SellerMov
   if (rows.length === 0) return null;
   return { moveOutOn: sale.move_out_on, saleName: sale.sale_name ?? null, startsOn: sale.sale_starts_on ?? null, items: rows.slice(0, MOVING_SALE_READ_LIMIT), more: rows.length > MOVING_SALE_READ_LIMIT };
 }
+
+/**
+ * DEC-311: a moving sale for a GUEST, by the profile's handle (declutter_public_moving_sale, anon-callable, answers only
+ * while declutter and declutter_moving_out are open to everyone). The same shape the signed-in read gives; null when
+ * there is no sale to show. Never an address or the seller's id.
+ */
+export async function fetchPublicMovingSale(handle: string): Promise<SellerMovingSale | null> {
+  const data = unwrap(await supabase.rpc("declutter_public_moving_sale", { p_handle: handle })) as
+    | { move_out_on: string; sale_name: string | null; sale_starts_on: string | null; items: MoveItem[] }
+    | null;
+  if (!data || !Array.isArray(data.items) || data.items.length === 0) return null;
+  return {
+    moveOutOn: data.move_out_on,
+    saleName: data.sale_name ?? null,
+    startsOn: data.sale_starts_on ?? null,
+    items: data.items.slice(0, MOVING_SALE_READ_LIMIT),
+    more: data.items.length > MOVING_SALE_READ_LIMIT,
+  };
+}

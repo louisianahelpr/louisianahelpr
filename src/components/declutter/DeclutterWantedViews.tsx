@@ -73,6 +73,7 @@ import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { focusSheetItself } from "./focusSheetItself";
 import { Input } from "@/components/ui/input";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
+import "@/lib/i18n/enDeclPanels";
 
 const FORM_ID = "wanted-form";
 

@@ -435,7 +435,7 @@ describe("Q4-56: the approval cards and review rows read in Spanish (FTU-1233)",
 
 describe("Q4-56: the Helpr-list-it sheet and the sell-for-me blanks read in Spanish (FTU-1233)", () => {
   const blanks = SELL_FOR_ME_BLANKS.map((b) => `${b.label}: ${b.placeholder}`).join("\n");
-  const english = ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell", "Not now", "Continue"];
+  const english = ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell", "Not now", "Post the job"];
 
   it("FTU-1233: 'How hiring a local Helpr works' has no English row or button for a Spanish member", async () => {
     setLang("es");
@@ -446,7 +446,7 @@ describe("Q4-56: the Helpr-list-it sheet and the sell-for-me blanks read in Span
     expect(titles).toEqual(["sf.hl.whoTitle", "sf.hl.r1Title", "sf.hl.r2Title", "sf.hl.r3Title", "sf.hl.r4Title", "sf.hl.r5Title"].map((k) => esSellForm[k as keyof typeof esSellForm]));
     expect(sheet.textContent).toContain(esSellForm["sf.hl.r2Line"]);
     expect(screen.getByRole("button", { name: esSellForm["sf.hl.notNow"] })).toBeTruthy();
-    expect(screen.getByRole("button", { name: esSellForm["sf.hl.continue"] })).toBeTruthy();
+    expect(screen.getByRole("button", { name: esSellForm["sf.hl.postJob"] })).toBeTruthy();
     for (const w of english) expect(screen.queryByText(w), w).toBeNull();
     for (const r of HELPR_LIST_ROWS) expect(sheet.textContent, r.line).not.toContain(r.line);
   });

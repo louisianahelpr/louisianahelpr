@@ -20,6 +20,7 @@ import { CATEGORY_LABEL, CONDITION_LABEL, TaxByPosting } from "./declutterUi";
 import { useTaxTick } from "./useTaxTick";
 import { ApprovalStatements, focusApprovalStatements } from "./ApprovalStatements";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
@@ -63,6 +64,8 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
   const [why, setWhy] = useState<Record<string, string>>({});
   // FTU-1183: Approve stays tappable; tapped before the box is ticked, it says so and shows the box.
   const [need, setNeed] = useState(false);
+  // DEC-530: "Not this one" asks first; the listing and its photos are removed and the Helpr is told.
+  const [asking, setAsking] = useState<ListedForMe | null>(null);
   const listed = useQuery({ queryKey: KEY, queryFn: fetchListedForMe });
   const rows = listed.data ?? [];
   const times = useApprovePickupTimes(userId);
@@ -101,6 +104,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
   const decline = useMutation({
     mutationFn: (id: string) => declineListedForMe(id),
     onSuccess: () => { toast(t("lfs.ap.removed")); void qc.invalidateQueries({ queryKey: ["declutter"] }); },
+    onSettled: () => setAsking(null),
     onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? t("lfs.ap.removeFailed")),
   });
 
@@ -151,7 +155,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
                   <span className="mt-0.5 block text-ds-13 font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2">{t("lfs.ap.see")}</span>
                 </span>
               </Link>
-              <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => decline.mutate(r.item_id)}>
+              <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => setAsking(r)}>
                 {t("lfs.ap.notThis")}
               </Button>
               <Button variant="outline" className="rounded-full" disabled={busy} aria-label={t("lfs.ap.editAria", { title: r.title })}
@@ -172,6 +176,10 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
           {t("lfs.ap.approveAll", { n: rows.length })}
         </Button>
       )}
+      <ConfirmSheet open={!!asking} title={t("lfs.ap.removeQ", { title: asking?.title ?? "" })} confirmLabel={t("lfs.ap.removeConfirm")} pending={decline.isPending} destructive plain
+        testId="listed-decline" onConfirm={() => asking && decline.mutate(asking.item_id)} onClose={() => setAsking(null)}>
+        {t("lfs.ap.removeBody", { who })}
+      </ConfirmSheet>
     </section>
   );
 }

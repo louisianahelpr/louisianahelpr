@@ -168,7 +168,7 @@ describe("Sell it for me: A, hire a Helpr", () => {
     open();
     fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
     // Audit 10-30 #1: the explanation first, then the job.
-    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Post the job" }));
     expect(await screen.findByTestId("where")).toHaveTextContent("/post-job?sellForMe=1");
     expect(sellForMePostJobPath()).toBe("/post-job?sellForMe=1");
   });
@@ -238,7 +238,7 @@ describe("Sell it for me: B, ask a local business", () => {
     expect(screen.queryByText("Or ask a local business")).toBeNull();
     expect(within(sheet).getAllByRole("button", { name: /hire a( local)? helpr/i })).toHaveLength(1);
     fireEvent.click(screen.getByTestId("sell-for-me-hire-helpr"));
-    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Post the job" }));
     expect(await screen.findByTestId("where")).toHaveTextContent("/post-job?sellForMe=1");
   });
 

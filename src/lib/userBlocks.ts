@@ -3,7 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { report } from "@/lib/errorLogger";
 import { t } from "@/lib/i18n/language";
-import "@/lib/i18n/enMessages";
 import { loadModule } from "@/lib/loadModule";
 // The refusal copy (about 100 KB raw) loads only when the server refuses, not with every screen that can ask
 // (AUD31-60/66, the /home cut). Guard: src/test/homeLoadsSectionReadsLazily.test.ts.
@@ -185,6 +184,7 @@ export async function blockUser(
 
   if (error) {
     report(error, { severity: "warning", tags: { source: "userBlocks.blockUserAndSettle" } });
+    await import("@/lib/i18n/enMessages");
     const message =
       isMissingRpcNamed(error, "block_user_and_settle")
         ? t("msg.blk.unavailable")

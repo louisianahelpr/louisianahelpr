@@ -417,6 +417,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.empty.noneAnywhere": "Todavía no hay nada a la venta en Declutter.",
   "decl.lwn.another": "Publicar otro artículo",
   "decl.mine.saved": "Guardados ({n})",
+  "decl.mine.savedSearches": "Búsquedas guardadas",
   "decl.lwn.sellAnother": "Vender otro",
   "decl.ofa.allOnN": "Activar las ofertas en las {n} ahora",
   "decl.ofa.allOffN": "Desactivar las ofertas en las {n} ahora",

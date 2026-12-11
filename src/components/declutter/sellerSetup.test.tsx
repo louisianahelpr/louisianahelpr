@@ -38,6 +38,7 @@ const state = vi.hoisted(() => ({
   lookup: { status: "exact", lat: 30.45123, lng: -91.15456 } as unknown,
   here: { lat: 30.5001, lng: -92.1001 } as unknown,
   marks: false,
+  setHere: [] as number[][],
 }));
 
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
@@ -51,7 +52,8 @@ vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => state.
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => state.last }));
 // FTU-0850: whether the server takes a street or town point as a marked one (false: before its migration).
-vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), markRoughPickupPoint: async () => state.marks }));
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), markRoughPickupPoint: async () => state.marks,
+  markSellerSetPoint: async (lat: number, lng: number) => { state.setHere.push([lat, lng]); } }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
   ...(await orig<object>()),
   fetchMyPorchPlaces: async () => state.places,
@@ -92,6 +94,7 @@ function open() {
 }
 
 beforeEach(() => {
+  state.setHere = [];
   Object.assign(state, { places: [], savedPlaces: [], row: null, rows: [], last: null, windows: [], savedWindows: [], lookup: { status: "exact", lat: 30.45123, lng: -91.15456 }, here: { lat: 30.5001, lng: -92.1001 } });
 });
 afterEach(cleanup);
@@ -168,6 +171,8 @@ describe("one-time setup before posting", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await screen.findByText("the posting form");
     expect(state.savedPlaces[0]).toMatchObject({ address: "101 Sample Bayou Rd, Exampleville, LA 70000", area: "Exampleville", lat: 30.5001, lng: -92.1001 });
+    // FTU-0850: kept as a spot the seller set, so the buyer's Directions go to it (not before Save).
+    expect(state.setHere).toEqual([[30.5001, -92.1001]]);
   });
 
   it("a town-only match with times and settings still to save: nothing is written before the address is settled", async () => {

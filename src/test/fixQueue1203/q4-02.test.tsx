@@ -36,6 +36,7 @@ import { resolve } from "node:path";
 import type { ReactNode } from "react";
 import { readdirSync } from "@/test/helpers/trackedFiles";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+import { newestFunction } from "@/test/helpers/parityReaders";
 
 const h = vi.hoisted(() => ({
   paused: false,
@@ -375,12 +376,10 @@ describe("Q4-02 Declutter delivery", () => {
   });
 
   it("FTU-1164: the 'Your delivery fell through' notice names the delivery refund and the item refund, less the card cost", () => {
-    const f = "supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql";
-    // It is the newest definition of the function that sends the notice.
-    const newest = readdirSync(resolve(REPO, "supabase/migrations")).filter((x: string) => x.endsWith(".sql")).sort()
-      .filter((x: string) => /FUNCTION public\.declutter_delivery_on_task_event\(/.test(readFileSync(resolve(REPO, "supabase/migrations", x), "utf8"))).pop();
-    expect(newest).toBe(f.split("/").pop());
-    const sql = blankSqlComments(readFileSync(resolve(REPO, f), "utf8"));
+    // The newest definition of the function that sends the notice (FTU-0850 restated other functions of its file later).
+    const def = newestFunction("declutter_delivery_on_task_event");
+    expect(def.file).toBe("20261211170000_declutter_no_helpr_becomes_a_meetup.sql");
+    const sql = blankSqlComments(def.body);
     const at = sql.indexOf("'Your delivery fell through'");
     expect(at).toBeGreaterThan(0);
     const notice = sql.slice(at, sql.indexOf("'/declutter?tab=buying'", at));

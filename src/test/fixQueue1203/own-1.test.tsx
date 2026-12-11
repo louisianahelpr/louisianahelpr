@@ -6,7 +6,7 @@
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |       IF NOT v_home THEN |       IF false THEN
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | NEW.handover IN ('pickup_home', 'meetup') | NEW.handover = 'pickup_home'
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | NOT IN ('pickup_home', 'meetup') | NOT IN ('pickup_home')
- * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | OR COALESCE(o.handover, '') IN ('porch', 'pickup_home')); | OR true);
+ * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql | v_open AND (v_side = 'seller' OR COALESCE(o.handover, '') IN ('porch', 'pickup_home')); | v_open AND (v_side = 'seller' OR true);
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | (o.seller_id, 'declutter_pickups', 'Set up a meetup | (o.seller_id, 'payment', 'Set up a meetup
  * @mutate src/components/declutter/paidOrders.ts | (order.handover === "pickup_home" \|\| order.handover === "meetup") && | order.handover === "pickup_home" &&
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx | t(meet ? "dnh.bodyMeet" : "dnh.body", { | t("dnh.body", {

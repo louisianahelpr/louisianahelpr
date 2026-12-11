@@ -26,10 +26,10 @@
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |           OR (reported_type = 'declutter_wanted' AND reported_id = p_wanted_id AND status IN ('pending', 'new', 'investigating'))) |           OR false)
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |           OR (reported_type = 'declutter_review' AND reported_id = p_review_id AND status IN ('pending', 'new', 'investigating'))) |           OR false)
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql | AND reported_type IN ('declutter_answer', CASE WHEN p_part = 'question' THEN 'declutter_question' END))) | AND reported_type IN ('declutter_answer')))
- * @mutate supabase/migrations/20261211060000_q4_78_porch_photo_closed_after_the_day.sql |     IF (now() AT TIME ZONE 'America/Chicago')::date > v_day THEN |     IF false THEN
- * @mutate supabase/migrations/20261211060000_q4_78_porch_photo_closed_after_the_day.sql |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_distance_m = v_m |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_at = now(), set_out_distance_m = v_m
- * @mutate supabase/migrations/20261211060000_q4_78_porch_photo_closed_after_the_day.sql |       RETURN jsonb_build_object('result', 'set_out', 'distance_m', v_m, 'retake', true);\n |
- * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql | Set up payouts in You › Money to get your | Set up payouts in Settings to get your
+ * @mutate supabase/migrations/20261211060050_q4_78_porch_photo_closed_after_the_day.sql |     IF (now() AT TIME ZONE 'America/Chicago')::date > v_day THEN |     IF false THEN
+ * @mutate supabase/migrations/20261211060050_q4_78_porch_photo_closed_after_the_day.sql |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_distance_m = v_m |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_at = now(), set_out_distance_m = v_m
+ * @mutate supabase/migrations/20261211060050_q4_78_porch_photo_closed_after_the_day.sql |       RETURN jsonb_build_object('result', 'set_out', 'distance_m', v_m, 'retake', true);\n |
+ * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql | THEN format('"%s" is delivered. Set up payouts in You › Money to get your | THEN format('"%s" is delivered. Set up payouts in Settings to get your
  * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql |          THEN '/profile?tab=payment' ELSE | THEN '/declutter?tab=deliver' ELSE
  * @mutate src/lib/declutter/errors.ts |   porch_day_over: "Your pickup day has passed. Pick another day with the buyer.",\n |
  */

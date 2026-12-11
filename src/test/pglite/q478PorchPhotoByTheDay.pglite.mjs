@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211060000_q4_78_porch_photo_closed_after_the_day.sql (DEC-171, fix queue 1203 Q4-78 review; it
+ * PGlite proof for 20261211060050_q4_78_porch_photo_closed_after_the_day.sql (DEC-171, fix queue 1203 Q4-78 review; it
  * restates 20261211004102_q4_78_porch_photo_by_the_day.sql, small call S5, with one change):
  *   * a retake after the booked day, with the photo already in, is refused with porch_photo_closed ("so the porch photo
  *     can't be changed now"), not porch_day_over's "Pick another day with the buyer" (declutter_book_porch_day refuses a move
@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = fileURLToPath(new URL("../../../supabase/migrations/", import.meta.url));
-const THIS = "20261211060000_q4_78_porch_photo_closed_after_the_day.sql";
+const THIS = "20261211060050_q4_78_porch_photo_closed_after_the_day.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 const mig = readFileSync(process.env.MIGRATION_PATH ?? MIG_DIR + THIS, "utf8");
 

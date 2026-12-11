@@ -172,7 +172,7 @@ export const enSellForm = {
   "sf.gu.photosSub": "Add up to {max} photos. They stay on this device until you post.",
   "sf.gu.aiNote": "Fill in the details yourself for now. Once you have an account, we can write them from your photos.",
   "sf.gu.back": "Your listing is here, ready to post.",
-  "sf.continueBunch": "Continue your bunch",
+  "sf.continueBunch": "Continue your items from last time",
   // Audit 12-1 #5: the photo tile, the photo tip, Sell it for me and the sales-tax promises in the member's language.
   "sf.addPhotosTile": "Add photos",
   "sf.addingN": "Adding {n}…",

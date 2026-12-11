@@ -218,10 +218,10 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
             </div>
           )}
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="primary" size="sm" className="px-5 text-sm font-semibold"
+            {otherDays.length > 0 && <Button type="button" variant="primary" size="sm" className="px-5 text-sm font-semibold"
               disabled={!pick || book.isPending} onClick={() => { if (pick) book.mutate(pick); }}>
               {book.isPending ? t("dpk.saving") : booked ? t("dpk.moveTo") : t("dpk.book")}
-            </Button>
+            </Button>}
             {moving && <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={() => { setMoving(false); setPick(null); }}>{t("dpk.keep", { day: porchDayWords(booked ?? "") })}</Button>}
           </div>
           {side === "buyer" && (

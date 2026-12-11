@@ -11,10 +11,10 @@
  * DEC-159's booked notice names the door place (declutterBookedNoticeNamesDoorPlace); DEC-158 / FTU-1144's seller line.
  * Here: the live (newest) bodies keep those lines, and the screens say and show what the server now does.
  *
- * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |     IF h.set_out_at IS NULL THEN\n      RAISE EXCEPTION 'porch_photo_first' |     IF false THEN\n      RAISE EXCEPTION 'porch_photo_first'
- * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |              set_out_at = NULL, set_out_photo_path = NULL, set_out_note = NULL, set_out_distance_m = NULL |              set_out_note = NULL
+ * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql |     IF h.set_out_at IS NULL THEN\n      RAISE EXCEPTION 'porch_photo_first' |     IF false THEN\n      RAISE EXCEPTION 'porch_photo_first'
+ * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql |              set_out_at = NULL, set_out_photo_path = NULL, set_out_note = NULL, set_out_distance_m = NULL |              set_out_note = NULL
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |                               OR h.missed_set_out_photo_path = p_name)) | ))
- * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |     IF p_reason = 'buyer_no_show' AND o.buyer_id IS NOT NULL\n | IF false\n
+ * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql |     IF p_reason = 'buyer_no_show' AND o.buyer_id IS NOT NULL\n | IF false\n
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders; |
  * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |              ELSE format('The buyer comes for %s at %s %s, at %s. Have it ready at the door.', v_what, v_at, v_day, v_place) END, |              ELSE format('The buyer comes for %s at %s %s. Have it ready at the door.', v_what, v_at, v_day) END,
  * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false

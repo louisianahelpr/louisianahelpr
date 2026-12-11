@@ -20,7 +20,8 @@
  * @mutate src/components/declutter/DeclutterBunchPhotos.tsx | alt="" draggable={false} loading="lazy" decoding="async" className="aspect-square w-full bg-photo-empty object-cover" data-bunch-thumb="" | alt="" className="aspect-square w-full bg-photo-empty object-cover" data-bunch-thumb=""
  * @mutate src/components/declutter/useBunchThumbs.ts |         const url = URL.createObjectURL(await bunchThumbnail(p.file)); |         const url = URL.createObjectURL(p.file);
  * @mutate src/pages/declutter/DeclutterSellPage.tsx |       ) : wantsBunch(params) ? ( |       ) : false ? (
- * @mutate src/components/declutter/DeclutterBunchCard.tsx | groups={CATEGORY_PICKER_GROUPS} triggerClassName="min-h-11 border-input px-3" /> | groups={CATEGORY_PICKER_GROUPS} />
+ * DEC-331: the category is the one-item form's drill-down (its headings listed in the card), sized like its fields.
+ * @mutate src/components/declutter/DeclutterBunchCard.tsx | labelHidden groups={CATEGORY_GROUPS} value={item.category} | labelHidden groups={[]} value={item.category}
  * Tester 10-30: opening the category picker in half a row left an empty column under Price and pushed Condition down.
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | <div className="min-w-0 sm:col-span-2" data-bunch-category-row=""> | <div className="min-w-0" data-bunch-category-row="">
  */
@@ -96,6 +97,8 @@ vi.mock("@/lib/declutter/bunch", async (orig) => {
   };
 });
 
+// DEC-309 (Q4-79): the strikes gate in front of every sell route has its own test (src/test/fixQueue1203/q4-79.test.tsx).
+vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import DeclutterSellChooser from "./DeclutterSellChooser";
 import { BunchCard } from "./DeclutterBunchCard";
@@ -136,10 +139,11 @@ describe("Sell a bunch", () => {
     expect(cards[0].querySelector("[data-bunch-card]")).toBeNull();
     openRows();
     expect(cards[0].querySelector("[data-bunch-category-row]")!.className).toContain("sm:col-span-2");
-    // This card's fields are 44px: the picker's trigger is sized to match them.
-    const trigger = within(cards[0] as HTMLElement).getByRole("button", { name: "Category" }).className;
-    expect(trigger).toContain("min-h-11");
-    expect(trigger).toContain("border-input");
+    // DEC-331: the category is the one-item form's drill-down, its headings listed in the card, searchable in the card-look field.
+    const picker = within(cards[0] as HTMLElement).getByRole("group", { name: "Category" });
+    expect(picker.querySelectorAll("[data-category-heading]").length).toBeGreaterThan(2);
+    expect(within(picker).getByRole("searchbox").className).toContain("h-[52px]");
+    expect(within(cards[0] as HTMLElement).getByLabelText("Title").className).toContain("h-[52px]");
     // The tool answered the size, so it isn't asked.
     expect(within(cards[0] as HTMLElement).queryByLabelText("Size")).toBeNull();
     expect(cards[1].hasAttribute("data-flagged")).toBe(true);

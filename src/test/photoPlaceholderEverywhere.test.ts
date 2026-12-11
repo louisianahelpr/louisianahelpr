@@ -48,10 +48,8 @@ const CARD_FILES = [
  * matches fails), so the list cannot go stale.
  */
 // @two-way src/test/photoPlaceholderEverywhere.test.ts:every exemption still names a real null-fallback photo
-const EXEMPT: Record<string, string> = {
-  "src/components/shops/ShopProfile.tsx":
-    "the shop PAGE hero, not a Browse card: with no cover it shows its own olive-to-rust gradient band under the logo (SH2), never a grey box",
-};
+// V-440 (Q4-94): the shop page hero now wears PhotoPlaceholder too, so nothing is exempt.
+const EXEMPT: Record<string, string> = {};
 
 describe("a photo-less card shows its category on a tint, never a blank box", () => {
   it("no conditional photo falls back to nothing in Declutter, Shops or Homes", () => {

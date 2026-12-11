@@ -45,7 +45,7 @@ export const enDeclBrowse = {
   "decl.empty.filters": "Nothing matches these filters.",
   "decl.empty.none": "Nothing for sale near you yet.",
   "decl.empty.close": "Nothing for sale this close.",
-  "decl.emptyBody.zip": "Search looks at the words in a listing. Set where you are under Filters > Distance > Use my location.",
+  "decl.emptyBody.zip": "Search looks at the words in a listing. Use this ZIP code to see items near it.",
   "decl.emptyBody.search": "Try another word.",
   "decl.emptyBody.free": "Check back soon, or give something away yourself.",
   "decl.emptyBody.trades": "Check back soon, or open your own listings to trades.",
@@ -153,6 +153,11 @@ export const enDeclBrowse = {
   // FTU-0703 (fix queue 12-03 Q3-19): a new member's Browse says what Declutter is (first 3 visits).
   "decl.memberIntro": "Used things for sale from people near you in Louisiana. Pick it up, meet up, or get it delivered. You pay in the app.",
   "decl.memberIntroHow": "How it works",
+  // Fix queue 1203 Q4-93 (FTU-0717, DEC-018).
+  "decl.zipNear": "Show items near {zip}",
+  "decl.zipNotFound": "We couldn't find that ZIP code. Try another one.",
+  "decl.sortNow": "Sort: {sort}",
+  "decl.zipLookupFailed": "We couldn't look up that ZIP code just now. Try again in a minute.",
 } as const;
 
 addEnglish(enDeclBrowse);

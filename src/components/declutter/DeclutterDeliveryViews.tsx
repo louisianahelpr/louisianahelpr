@@ -36,6 +36,7 @@ import { StepTracker } from "@/components/tracker/StepTracker";
 import { DeliveryRaisePanel } from "./DeliveryRaisePanel";
 import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
 import { DeliveryTipPanel } from "./DeliveryTipPanel";
+import { HelprDeliveryReview } from "./HelprDeliveryReview";
 import { ProblemForm } from "./DeclutterProblemForm";
 import { fetchTipsOnMyDeliveries } from "@/lib/declutter/deliveryTip";
 import { DeliveryLiveMap } from "./DeliveryLiveMap";
@@ -57,7 +58,7 @@ import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclDeliver";
 import { VehicleForm } from "./DeliverVehicleForm";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
-import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
+import { markHelprReviewPrompt, markReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 import { myTaskEndLine } from "./deliveryEndLine";
@@ -117,6 +118,8 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
     onSettled: () => setAskGot(false),
     onSuccess: () => {
       markReviewPrompt(orderId);
+      // DEC-207: and the delivery Helpr's rating (HelprDeliveryReview on the done card).
+      markHelprReviewPrompt(taskId);
       toast(tl("ddw.v.done"));
       invalidateTasks(qc);
       void qc.invalidateQueries({ queryKey: ["declutter", "handover", orderId] });
@@ -130,7 +133,11 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
   }
   if (task.isLoading || !task.data) return tipOnly ? null : <p className="text-sm text-muted-foreground" role="status">{tr("ddw.v.loading")}</p>;
   const v = task.data;
-  if (tipOnly) return side === "buyer" && v.status === "confirmed" ? <DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} /> : null;
+  if (tipOnly) {
+    if (side !== "buyer" || v.status !== "confirmed") return null;
+    // DEC-207: the buyer rates the delivery Helpr here too, beside the tip.
+    return <><HelprDeliveryReview taskId={taskId} helprFirstName={v.helpr_first_name} /><DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} /></>;
+  }
   const who = v.helpr_first_name ?? tr("ddw.yourHelpr");
   let line: string;
   if (v.status === "open") {
@@ -217,6 +224,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       {/* Q1929 (row 40): the buyer may raise the pay while no Helpr has it; it also lists their raises. */}
       {side === "buyer" && <DeliveryRaisePanel orderId={orderId} />}
       {/* Q2453: once it is done, the buyer may tip the Helpr (the job tip's money, 100% to the Helpr). */}
+      {side === "buyer" && v.status === "confirmed" && <HelprDeliveryReview taskId={taskId} helprFirstName={v.helpr_first_name} />}
       {side === "buyer" && v.status === "confirmed" && <DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} />}
       {canConfirm && (
         <Button type="button" variant="primary" size="sm" disabled={gotIt.isPending} onClick={() => setAskGot(true)}>

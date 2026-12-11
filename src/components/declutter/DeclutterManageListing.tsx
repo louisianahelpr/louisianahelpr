@@ -34,7 +34,7 @@ import {
   SheetPrimaryAction,
   SheetSecondaryAction,
 } from "@/components/ui/sheet";
-import { dropPctOf } from "@/lib/declutter/priceDrop";
+import { DEFAULT_DROP_PCT, dropPctOf } from "@/lib/declutter/priceDrop";
 import { suggestedDropCents } from "@/lib/declutter/priceNudge";
 import {
   fetchItemDropState,
@@ -65,6 +65,7 @@ import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 import { focusSheetItself } from "./focusSheetItself";
 import { ItemPageAutoLikerOfferRow } from "./SaverOffer";
+import { DropPctChips, PauseConfirm, PutBackOnSale, useDropChoice, useOnSaleSince } from "./ManageListingParts";
 
 type View = "menu" | "price" | "sold" | "delete" | "edit";
 
@@ -150,14 +151,20 @@ export function ManageListingSheet({
   // Area 06 M9 (11-18): with no lowest price there is nothing to drop toward; it read "On… never below your lowest price".
   const noFloor = state.isSuccess && state.data === null;
   const drops = useListingAction((on: boolean) => setListingDrops(item.id, on), stopped ? t("lp.m.tDropsOn") : t("lp.m.tDropsOff", { price: formatPrice(item.current_price_cents) }));
-  const pause = useListingAction(() => pauseListing(item.id), t("lp.m.tPaused"), close);
+  // DEC-355: the drop step, and turning drops on where the lowest price sits at the price (asks for a lower one first).
+  const pct = useDropChoice(item, manage?.floor_price_cents ?? null, stopped);
+  // DEC-350: "free after N days" counts time on sale only (days paused left out), as the evening sweep does.
+  const onSaleSince = useOnSaleSince(item, open);
+  // DEC-379: Pause asks first (it closes buyers' open offers), as the bulk bar does.
+  const [pauseAsk, setPauseAsk] = useState(false);
+  const pause = useListingAction(() => pauseListing(item.id), t("lp.m.tPaused"), () => { setPauseAsk(false); close(); });
   const relist = useListingAction(() => relistListing(item.id), t("lp.m.tBack"), close);
   // A2-5: "Mark sold elsewhere" keeps the listing in the seller's history; Delete stays a withdraw.
   // F335: the toast names the listing and where it went (it stays under History in Selling, with Relist).
   const takeDown = useListingAction(() => (view === "sold" ? markSoldElsewhere(item.id) : withdrawItem(item.id)),
     view === "sold" ? t("lp.m.tSoldDone") : t("lp.m.tDeleted", { title: item.title }),
     () => { close(); if (view !== "sold") onDeleted?.(); });
-  const busy = drops.isPending || pause.isPending || relist.isPending || takeDown.isPending;
+  const busy = drops.isPending || pct.pending || pause.isPending || relist.isPending || takeDown.isPending;
   const paused = item.status === "paused";
   // A free item (20261027170717) has no price to change, no drops and no seller delivery: only pause, relist, take down.
   const free = item.current_price_cents === 0;
@@ -176,6 +183,8 @@ export function ManageListingSheet({
           <div className="space-y-3">
             <ListingSummary item={item} coverUrl={coverUrl} />
             {/* Audit 11-20 night #3: a paused listing has no Preview or Edit row; this says why and what to do. */}
+            {/* DEC-364: the paused listing's one main action sits right here, not under every setting. */}
+            {paused && deployed && <PutBackOnSale onClick={() => relist.mutate(undefined)} pending={relist.isPending} />}
             {paused && <p className="px-1 text-ds-13 text-muted-foreground" data-manage-paused-note="">{t("lp.m.pausedEdit")}</p>}
             {/* Audit 11-10 F336: 13 rows in one list; now grouped under Price, How it gets to buyers and Listing, with
                 Delete last. A group whose rows all render nothing (a setting not deployed, shipping off) hides itself. */}
@@ -226,24 +235,25 @@ export function ManageListingSheet({
                 <Switch
                   aria-labelledby="manage-drops"
                   checked={!stopped}
-                  disabled={!manage || busy || listedOff || atFloor}
-                  onCheckedChange={(on) => drops.mutate(on)}
+                  disabled={!manage || busy || (stopped && !pct.canDrop)}
+                  onCheckedChange={(on) => (on && (listedOff || atFloor) ? pct.choose(listedOff ? DEFAULT_DROP_PCT : dropPctOf(dropState.data ?? {})) : drops.mutate(on))}
                 />
               </li>
+              {manage && pct.canDrop && (
+              <li className={ROW}><div className="min-w-0 flex-1">
+                <DropPctChips value={pct.askPct ?? (stopped ? 0 : dropPctOf(dropState.data ?? {}))} disabled={busy} onChoose={pct.choose} />
+                {pct.floorAsk}
+              </div></li>
+              )}
               </ManageGroup>
               )}
               <ManageGroup title={t("lp.m.gListing")}>
-              {deployed && (
+              {deployed && !paused && (
               <li>
-                {paused ? (
-                  <ListRow variant="flush" onClick={() => relist.mutate(undefined)} disabled={busy} trailing={<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}>
-                    <RowText title={t("lp.m.relist")}>{t("lp.m.relistBody")}</RowText>
-                  </ListRow>
-                ) : (
-                  <ListRow variant="flush" onClick={() => pause.mutate(undefined)} disabled={busy} trailing={<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}>
-                    <RowText title={t("lp.m.pause")}>{t("lp.m.pauseBody")}</RowText>
-                  </ListRow>
-                )}
+                <ListRow variant="flush" onClick={() => setPauseAsk(true)} disabled={busy} trailing={<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}>
+                  <RowText title={t("lp.m.pause")}>{t("lp.m.pauseBody")}</RowText>
+                </ListRow>
+                <PauseConfirm open={pauseAsk} pending={pause.isPending} onConfirm={() => pause.mutate(undefined)} onClose={() => setPauseAsk(false)} />
               </li>
               )}
               <li>
@@ -283,7 +293,7 @@ export function ManageListingSheet({
                 {!free && (<>
               {/* OWN-FREE: make it free after Never/7/14/21/30 days if unsold (only while it is live or paused and still priced). */}
               <AutoFreeRow itemId={item.id} rowClassName={ROW}
-                listing={{ title: item.title, startedAt: item.live_at ?? item.created_at, priceCents: item.current_price_cents }} />
+                listing={{ title: item.title, startedAt: onSaleSince, priceCents: item.current_price_cents }} />
               {/* Owner 2026-11-20: haul-away is offered only when the seller turns this on (off by default). */}
               <HaulAwayOptInRow itemId={item.id} rowClassName={ROW} />
                 </>)}
@@ -305,6 +315,15 @@ export function ManageListingSheet({
         {view === "price" && !manage && (
           state.isError ? (
             <p role="alert" className="text-ds-13 text-[hsl(var(--alert,4_71%_41%))]">{declutterErrorMessage(state.error)}</p>
+          ) : noFloor ? (
+            // DEC-361: no lowest price saved: the editor opens with an empty lowest-price box, and saving sets one
+            // (declutter_set_listing_price makes the missing row, 20261211004000).
+            <div className="space-y-3" data-manage-no-floor="">
+              <p className="text-ds-15">{t("lp.m.noFloorPrice")}</p>
+              <PriceEditor item={item} floorCents={0} relist={paused && startOn === "price"}
+                onBack={() => (startOn === "price" ? close() : setView("menu"))}
+                onSaved={() => (startOn === "price" ? close() : setView("menu"))} />
+            </div>
           ) : (
             <Skeleton className="h-40 w-full rounded-[20px]" />
           )
@@ -391,23 +410,25 @@ function PriceEditor({
   onSaved: () => void;
 }) {
   const [price, setPrice] = useState(centsToDollars(initialCents ?? item.current_price_cents));
-  const [floor, setFloor] = useState(centsToDollars(floorCents));
+  // DEC-361: 0 = no lowest price saved yet; the box starts empty.
+  const [floor, setFloor] = useState(floorCents > 0 ? centsToDollars(floorCents) : "");
   const [touched, setTouched] = useState(false);
   const priceCents = dollarsToCents(price);
   const floorC = dollarsToCents(floor);
   const problem =
     priceCents == null || priceCents < 100 || priceCents > 100_000
       ? t("lp.m.pBetween")
-      : priceCents > item.price_cents
-        ? t("lp.m.pRaise", { price: formatPrice(item.price_cents) })
-        : floorC != null && floorC >= 100 && floorC > priceCents
+      : floorC != null && floorC >= 100 && floorC > priceCents
         ? t("lp.m.pUnder", { price: formatPrice(priceCents), floor: formatPrice(floorC) })
         : floorC == null || floorC < 100 || floorC > priceCents
         ? t("lp.m.pFloor")
         : null;
   // NIGHT-SELL-Sellinglist-6: a price typed under the lowest is said at once (not only on Save), with a one-tap fix,
   // so the seller isn't left to find the second box they never touched.
-  const underFloor = priceCents != null && priceCents >= 100 && priceCents <= item.price_cents && floorC != null && floorC >= 100 && floorC > priceCents;
+  const underFloor = priceCents != null && priceCents >= 100 && priceCents <= 100_000 && floorC != null && floorC >= 100 && floorC > priceCents;
+  // FTU-0854: a price above the listed one is sent; the server takes it as the new listed price while no buyer has
+  // acted on the listing (20261210230000), and refuses it with price_above_listed otherwise.
+  const raising = priceCents != null && priceCents > item.price_cents && priceCents <= 100_000;
   const save = useListingAction(
     async () => {
       await setListingPrice(item.id, priceCents!, floorC!);
@@ -442,6 +463,9 @@ function PriceEditor({
         </div>
         <p className="text-ds-13 text-muted-foreground">{t("lp.m.lowestNote")}</p>
       </div>
+      {raising && !problem && (
+        <p className="text-ds-13 text-muted-foreground" data-raise-note="">{t("lp.m.pRaise", { price: formatPrice(item.price_cents) })}</p>
+      )}
       {(touched || underFloor) && problem && (
         <p role="alert" className="text-ds-13 text-[hsl(var(--alert,4_71%_41%))]">{problem}</p>
       )}

@@ -437,6 +437,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} offered {amount} on "{q}". You answered automatically with your lowest price, {amount2}.', '{name} ofreció {amount} por "{q}". Usted respondió automáticamente con su precio más bajo, {amount2}.'],
   ["{name}'s {amount} offer on \"{q}\" was accepted automatically (at or above your lowest price).", 'La oferta de {amount} de {name} por "{q}" se aceptó automáticamente (igual o mayor que su precio más bajo).'],
   ['{name} took back their offer on "{q}".', '{name} retiró su oferta por "{q}".'],
+  ['The seller took back their {amount} price on "{q}". Nothing was charged.', 'El vendedor retiró su precio de {amount} por "{q}". No se cobró nada.'],
   ['{name} said no to your {amount} price on "{q}". Your listing is still up.', '{name} rechazó su precio de {amount} por "{q}". Su anuncio sigue publicado.'],
   ['{name} said no to your {amount} price on "{q}".', '{name} rechazó su precio de {amount} por "{q}".'],
   ['{name} wants {n} of your items ({amount} in all). Accept all or pick some within 48 hours.', '{name} quiere {n} de sus artículos ({amount} en total). Acepte todos o elija algunos en menos de 48 horas.'],
@@ -461,6 +462,18 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The handover of "{q}" is done. {amount} is on its way to your payout account.', 'La entrega de "{q}" está hecha. {amount} va en camino a su cuenta de pagos.'],
   ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} ({n}%) · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} ({n} %) · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso.'],
   ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso.'],
+  // DEC-496 part 2 (fix queue 12-03, Q4-34): the seller's Handover done asks for a review (20261209150000).
+  ['The handover of "{q}" is done. We send your {amount} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund. Leave the buyer a review.', 'La entrega de "{q}" está hecha. Le enviamos sus {amount} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso. Déjele una reseña al comprador.'],
+  ['The handover of "{q}" is done. Set up payouts in Settings to get your {amount}. We send it once the sale is final, 24 hours after the handover, unless the buyer asks for a refund. Leave the buyer a review.', 'La entrega de "{q}" está hecha. Configure sus pagos en Ajustes para recibir sus {amount}. Se los enviamos cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso. Déjele una reseña al comprador.'],
+  ['The handover of "{q}" is done. {amount} is on its way to your payout account. Leave the buyer a review.', 'La entrega de "{q}" está hecha. {amount} va en camino a su cuenta de pagos. Déjele una reseña al comprador.'],
+  ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} ({n}%) · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund. Leave the buyer a review.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} ({n} %) · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso. Déjele una reseña al comprador.'],
+  ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund. Leave the buyer a review.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso. Déjele una reseña al comprador.'],
+  ['Thank you for giving away "{q}". It has a new home. Leave them a review.', 'Gracias por regalar "{q}". Ya tiene un nuevo hogar. Déjele una reseña.'],
+  // DEC-496 part 2: the day-7 review ask (declutter_review_reminders).
+  ["How did the handover go?", "¿Cómo le fue con la entrega?"],
+  // DEC-496 review: with no name on file the {name} slot holds "the seller" / "the buyer"; NAME_WORDS and the "a el" -> "al"
+  // rule read it as "Déjele una reseña al vendedor/comprador por ..." (no literal twin needed).
+  ['Leave {name} a review for "{q}". Reviews close 14 days after the handover.', 'Déjele una reseña a {name} por "{q}". Las reseñas se cierran 14 días después de la entrega.'],
   // ── Shops orders (SHO-191, 12-03 review; 20261203155133 shop_mark_order_held + shop_order_sweep). {day} is
   // to_char(ready_date, 'FMMonth FMDD'), "December 10". The literal "The shop" shapes come before their {name} twin. ──
   ["Order could not go through", "El pedido no se pudo hacer"],
@@ -681,6 +694,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} added their side of the dispute on "{q}". Next: our team decides; nothing for you to do.', '{name} agregó su versión de la disputa sobre "{q}". Siguiente: nuestro equipo decide; usted no tiene que hacer nada.'],
   ['{name} added their side of the dispute on "{q}". Next: read it, then mark it resolved or ask our team to step in.', '{name} agregó su versión de la disputa sobre "{q}". Siguiente: léala y luego márquela como resuelta o pida que nuestro equipo intervenga.'],
   ['{name} marked the dispute on "{q}" resolved, and your pay is on its way to your payout account. Next: nothing for you to do; track it in Money.', '{name} marcó como resuelta la disputa sobre "{q}", y su pago va en camino a su cuenta de pagos. Siguiente: usted no tiene que hacer nada; sígalo en Dinero.'],
+  // Fix queue 12-03 Q4-23 (FTU-1279, 20261210202012): a paid raise pings online Helprs. The message is the same
+  // "{amount} for a {any}-mile trip · pickup in {place}" line as the first offer (Q5-154 above).
+  ["Delivery near you pays more", "Una entrega cerca de usted paga más"],
 ];
 
 const MONTHS: Record<string, string> = {

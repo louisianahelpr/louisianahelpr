@@ -7,7 +7,7 @@
  * @mutate src/lib/declutter/managerMode.ts | Math.floor((items * Math.max(0, Math.min(100, share.value))) / 100) | Math.round((items * Math.max(0, Math.min(100, share.value))) / 100)
  * @mutate src/components/declutter/ManagerPanel.tsx |   const shareValue = type === "percent" ? Math.round(num) : Math.round(num * 100); |   const shareValue = Math.round(num);
  * @mutate src/components/declutter/ManagerPanel.tsx | disabled={!picked \|\| !anyPart \|\| !valueOk \|\| send.isPending} | disabled={!picked \|\| !valueOk \|\| send.isPending}
- * @mutate src/components/declutter/ManagerPanel.tsx | onClick={() => answer.mutate(true)}>Accept | onClick={() => answer.mutate(false)}>Accept
+ * @mutate src/components/declutter/ManagerPanel.tsx | onClick={() => answer.mutate(true)}>{t("dsl.mgr.accept")} | onClick={() => answer.mutate(false)}>{t("dsl.mgr.accept")}
  * @mutate src/components/declutter/ManagerPanel.tsx |   if (payoutPrompt.kind !== "setup") return null;\n  if (block === "paused") return <PayoutSetupPausedNotice />; |   if (block === "paused") return <PayoutSetupPausedNotice />;
  * @mutate src/components/declutter/ManagerPanel.tsx |       {setup && !mineAsSeller && <GrantSetup />} |       {setup && <GrantSetup />}
  * @mutate src/components/declutter/DeclutterHomeView.tsx |       <ManagerPanelGate only="status" />\n |

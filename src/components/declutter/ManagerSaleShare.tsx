@@ -4,7 +4,10 @@
  * any refund), else the terms locked at paid over these items. Nothing shows for a sale with no manager share.
  * Loaded only while declutter_manager is on (ManagerSaleShareGate).
  */
-import { shareCentsOf, splitWords, useMyManagerGrants, useOrderManagerShares } from "@/lib/declutter/managerMode";
+import { shareCentsOf, useMyManagerGrants, useOrderManagerShares } from "@/lib/declutter/managerMode";
+import "@/lib/i18n/enDeclSell";
+import { t } from "@/lib/i18n/language";
+import { splitLine } from "./managerWords";
 
 export default function ManagerSaleShare({ orderId, itemsCents, itemCount }: { orderId: string; itemsCents: number; itemCount: number }) {
   const shares = useOrderManagerShares();
@@ -13,6 +16,6 @@ export default function ManagerSaleShare({ orderId, itemsCents, itemCount }: { o
   if (!s || itemsCents <= 0) return null;
   const cents = shareCentsOf(s, itemsCents, itemCount);
   if (cents <= 0) return null;
-  const name = (grants.data ?? []).find((g) => g.manager_id === s.manager_id)?.manager_first_name || "your manager";
-  return <p className="text-sm" data-manager-sale-share={orderId}>{splitWords(itemsCents, cents, name)}</p>;
+  const name = (grants.data ?? []).find((g) => g.manager_id === s.manager_id)?.manager_first_name || t("dsl.mgr.yourManager");
+  return <p className="text-sm" data-manager-sale-share={orderId}>{splitLine(itemsCents, cents, name)}</p>;
 }

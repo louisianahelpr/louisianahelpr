@@ -49,7 +49,7 @@ export function DeclutterFilterSheet({
   onOpenChange: (open: boolean) => void;
   sections: FilterSheetSection[];
   filterCount: number;
-  shown: number;
+  shown: number | null;
   onClearAll: () => void;
   anchorRef?: RefObject<HTMLElement | null>;
   view?: { value: "list" | "map"; set: (v: "list" | "map") => void };

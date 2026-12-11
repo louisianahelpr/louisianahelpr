@@ -36,13 +36,12 @@ import { browseShops, fetchMyShopId, fetchShop, SHOPS_BROWSE_PAGE, SHOPS_SEARCH_
 import { takeShopsFirstPage } from "@/lib/shops/bootPrefetch";
 import { shareShop } from "@/lib/shops/publicShop";
 import { DeclutterMilesFrom } from "@/components/declutter/DeclutterMilesFrom";
-import { browseParamsFrom, browseParamsWith, HowShopsWorks, ShopsBrowseEmpty } from "./ShopsBrowseParts";
+import { browseParamsFrom, browseParamsWith, HowShopsWorks, ShopsBrowseEmpty, ShopsBrowseEnd } from "./ShopsBrowseParts";
 import { Button } from "@/components/ui/button";
 import { ShopBrowseCard } from "./ShopBrowseCard";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useDeclutterOrigin } from "@/components/declutter/useDeclutterOrigin";
 import { categoryGroups, categoryLabel, shopCategoryWord, useShopCategories, useShopsPaused } from "./shopsUi";
-import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
@@ -292,8 +291,8 @@ function ShopsBrowse() {
           {shops.isFetchingNextPage ? t("shb.loadingMore") : t("shb.showMore")}
         </Button>
       )}
-      {/* No distance filter in Shops and no shop alerts yet: just the friendly end. */}
-      {!shops.isError && !loading && shown.length > 0 && !shops.hasNextPage && <BrowseEndCard />}
+      {/* No distance filter in Shops and no shop alerts yet. V-441: the end says Shops are new and where to go next. */}
+      {!shops.isError && !loading && shown.length > 0 && !shops.hasNextPage && <ShopsBrowseEnd hasShop={!noShop} />}
     </>
   );
 }

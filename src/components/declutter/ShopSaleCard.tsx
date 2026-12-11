@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Tag } from "lucide-react";
 import { fetchMyShopSale } from "@/lib/declutter/api";
-import { SHOP_SALE_PERCENTS, endShopSale, saleEnd, startShopSale } from "@/lib/declutter/sellerTools";
+import { SHOP_SALE_PERCENTS, endShopSale, fetchShopSaleReach, saleEnd, startShopSale } from "@/lib/declutter/sellerTools";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -75,7 +75,7 @@ export function ShopSaleCard({ userId, onlyIfSet = false }: { userId: string; on
           </Button>
         )}
       </div>
-      {open && <StartSaleSheet onClose={() => setOpen(false)} onDone={refresh} />}
+      {open && <StartSaleSheet userId={userId} onClose={() => setOpen(false)} onDone={refresh} />}
       {s && (
         <ConfirmSheet pair open={ending} plain title={s.status === "on" ? t("dt5.sale.endTitle") : t("dt5.sale.cancelTitle")}
           confirmLabel={s.status === "on" ? t("dt5.sale.end") : t("dt5.sale.cancel")} cancelLabel={t("dt5.sale.keep")}
@@ -87,7 +87,15 @@ export function ShopSaleCard({ userId, onlyIfSet = false }: { userId: string; on
   );
 }
 
-function StartSaleSheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+/** FTU-1193: the started sale's toast, from its reach (null when the read failed: the old plain words). */
+export function shopSaleStartedWords(pct: number, reach: { lowered: number; total: number } | null): string {
+  if (!reach) return t("dt5.sale.started");
+  if (reach.lowered === 0) return t("dt5.sale.startedNone");
+  if (reach.lowered >= reach.total) return t("dt5.sale.startedAll", { n: reach.lowered, pct });
+  return t("dt5.sale.startedSome", { n: reach.lowered, m: reach.total, pct });
+}
+
+function StartSaleSheet({ userId, onClose, onDone }: { userId: string; onClose: () => void; onDone: () => void }) {
   const [pct, setPct] = useState<number>(20);
   const [tomorrow, setTomorrow] = useState(false);
   const [days, setDays] = useState<number>(3);
@@ -97,7 +105,13 @@ function StartSaleSheet({ onClose, onDone }: { onClose: () => void; onDone: () =
       const from = tomorrow ? new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) : now;
       return startShopSale(pct, from, saleEnd(from, days)); // review 11-19 #5: clamped to 1-14 days
     },
-    onSuccess: () => { toast(tomorrow ? t("dt5.sale.set") : t("dt5.sale.started")); onDone(); onClose(); },
+    // FTU-1193: a started sale says how many listings went down; "Your sale is on." alone hid a sale that lowered none.
+    onSuccess: async (saleId) => {
+      const reach = tomorrow ? null : await fetchShopSaleReach(saleId, userId).catch(() => null); // the read failing keeps the plain words
+      toast(tomorrow ? t("dt5.sale.set") : shopSaleStartedWords(pct, reach));
+      onDone();
+      onClose();
+    },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const from = tomorrow ? new Date(Date.now() + 86_400_000) : new Date();

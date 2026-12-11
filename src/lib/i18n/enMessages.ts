@@ -334,7 +334,6 @@ export const enMessages = {
   "msg.restore": "Restore",
   "msg.restoredWith": "Restored conversation with {name}",
   "msg.restoreWith": "Restore conversation with {name}",
-  "msg.thisPerson": "this person",
   "msg.notSent": "Not sent",
   "msg.appliedWait": "Your application's in. The person who posted it will reach out here if they're interested. You can reply as soon as they do.",
   "msg.appliedOn": "Applied {date}",

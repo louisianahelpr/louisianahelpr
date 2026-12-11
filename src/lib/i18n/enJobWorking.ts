@@ -338,6 +338,20 @@ export const enJobWorking = {
   "jw.dispute.decidedByTeam": "From our team",
   "jw.dispute.decidedAfterDeadline": "From our team, after the deadline",
   "jw.dispute.helprLede": "This opens a dispute on the job. Tell us what went wrong. Nothing moves while this is open.",
+  // Q4-23 (FTU-0430 review): the tip button (tipPayLabel) names the card charge in the reader's language.
+  "jdn.tipPay": "Pay {amount}",
+  "jdn.tipBtn": "Tip",
+  "jw.page.setupLinkBooked": "Your Helpr job is posted",
+  "jw.page.setupLinkLater": "It isn't showing on your Declutter order yet. Find it in your posted jobs.",
+  "jw.page.tipOptional": "Tip (optional)",
+  "jw.page.tipGoesTo": "Tips are up to you. The whole tip goes to {name}.",
+  "jw.page.approxArea": "Approximate area",
+  "jw.page.tipFor": "Add a tip for {name} (optional)",
+  "jw.page.originHaul": "Hauling away:",
+  "jw.page.originPurchase": "From your Declutter purchase:",
+  "jw.page.originForPurchase": "For a Declutter purchase:",
+  "jw.page.originSeeOrder": "See the order",
+  "jw.page.seeDeclutterOrder": "See your Declutter order",
 } as const;
 
 addEnglish(enJobWorking);

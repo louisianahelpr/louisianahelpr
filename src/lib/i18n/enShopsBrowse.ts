@@ -653,6 +653,10 @@ export const enShopsBrowse = {
   "shb.set.tapSub": "What marking an order ready before its ready date does to the buyer's refund time. Buyers read it before they pay.",
   "shb.set.tapFailed": "We couldn't load this setting.",
   "shb.set.tapSaved": "Saved. New orders use it.",
+  // V-441: the end of a short Shops list gives a newcomer somewhere to go.
+  "shb.end.title": "Shops are new. More local makers are joining every week.",
+  "shb.end.open": "Open your own shop (free)",
+  "shb.end.declutter": "Browse Declutter for secondhand finds",
 } as const;
 
 addEnglish(enShopsBrowse);

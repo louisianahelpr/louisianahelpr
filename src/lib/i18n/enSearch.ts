@@ -60,6 +60,9 @@ export const enSearch = {
   // FTU-0209: when "Pause all alerts" is on, the sheet's In the app row says Paused and how to turn alerts back on.
   "srch.ss.paused": "Paused",
   "srch.ss.pausedLine": "Turn alerts back on in Saved searches.",
+  // Fix queue 1203 Q4-93 (DEC-018): the compact Save on a phone search's head row.
+  "srch.saveShort": "Save",
+  "srch.savedShort": "Saved",
 } as const;
 
 addEnglish(enSearch);

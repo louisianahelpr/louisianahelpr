@@ -90,7 +90,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.empty.filters": "Nada coincide con estos filtros.",
   "decl.empty.none": "Todavía no hay nada a la venta cerca de usted.",
   "decl.empty.close": "No hay nada a la venta tan cerca.",
-  "decl.emptyBody.zip": "La búsqueda mira las palabras del anuncio. Indique dónde está en Filtros > Distancia > Usar mi ubicación.",
+  "decl.emptyBody.zip": "La búsqueda mira las palabras del anuncio. Use este código postal para ver artículos cerca.",
   "decl.emptyBody.search": "Pruebe con otra palabra.",
   "decl.emptyBody.free": "Vuelva pronto, o regale algo usted.",
   "decl.emptyBody.trades": "Vuelva pronto, o abra sus propios anuncios a cambios.",
@@ -235,7 +235,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.help.pending_review": "Nuestra revisión automática marcó algo, o no terminó, así que alguien de Louisiana Helpr lo está revisando antes de que lo vean los compradores. Recibirá un aviso cuando termine.",
   "decl.help.rejected": "Este anuncio no fue aprobado. El motivo está abajo.",
   "decl.help.removed": "Louisiana Helpr retiró este anuncio después de un reporte. El motivo está abajo.",
-  "decl.help.paused": "Oculto para los compradores. Vuelva a publicarlo cuando quiera.",
+  "decl.help.paused": "Oculto para los compradores. Vuelva a ponerlo a la venta cuando quiera.",
   "decl.help.withdrawn": "Los compradores no lo ven. Vuelva a publicarlo para ponerlo de nuevo con fotos nuevas.",
   "decl.yourListing": "Su anuncio: {status}",
   "decl.line.pending_review": "En revisión. Le enviaremos un aviso cuando termine.",
@@ -494,4 +494,9 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   // Fix queue 1203 Q4-65 (FTU-1189).
   "dsl.hist.removed": "Retirado después de un reporte. Ábralo para ver por qué.",
   "dsl.hist.rejected": "No se aprobó. Ábralo para ver por qué.",
+  // Fix queue 1203 Q4-93 (FTU-0717, DEC-018).
+  "decl.zipNear": "Ver artículos cerca de {zip}",
+  "decl.zipNotFound": "No encontramos ese código postal. Pruebe otro.",
+  "decl.sortNow": "Ordenar: {sort}",
+  "decl.zipLookupFailed": "No pudimos buscar ese código postal ahora mismo. Inténtelo de nuevo en un minuto.",
 };

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import { report } from "@/lib/errorLogger";
 import { backgroundImport } from "@/lib/chunkReload";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { linkSetupJobOnceMore, takePendingSetupLink } from "@/lib/declutter/setupLinkPending";
 
 /**
@@ -22,8 +23,11 @@ export function useTellPendingSetupLink(jobId: string | null): void {
       // Told even if the buyer has left this screen: the toast is app-wide, and the record was taken once.
       if (result.ok) return;
       report(result.err, { severity: "warning", tags: { source: "PaymentSuccess.linkDeclutterSetup" }, context: { job_id: pending.jobId } });
-      toast.error("Your job posted, but it isn't showing on your Declutter purchase", {
-        description: result.why ?? "Find it under your posted jobs.",
+      // DEC-539 (fix queue 1203): the job is posted and paid by now; only the order link is missing, so say that
+      // first and where to find it, never a refusal that reads like the booking failed. A warning, not a red error:
+      // the job is booked, only the order link is missing (review of Q4-49).
+      toast.warning(wordInLang("jw.page.setupLinkBooked", "Your Helpr job is posted"), {
+        description: result.why ?? wordInLang("jw.page.setupLinkLater", "It isn't showing on your Declutter order yet. Find it in your posted jobs."),
         duration: 15000,
       });
     })();

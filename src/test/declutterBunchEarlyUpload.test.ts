@@ -16,7 +16,7 @@
  * @mutate src/lib/declutter/bunch.ts | await Promise.allSettled([sendPhotos(), settle(), keepUp(), offersOff(), autoFree(), tradesOn()]); | await Promise.all([sendPhotos(), settle(), keepUp(), offersOff(), autoFree(), tradesOn()]);
  * @mutate src/lib/declutter/bunch.ts |       if (failed) throw failed.reason; |       void failed;
  * @mutate src/lib/declutter/bunch.ts |   prepared.sort((a, b) => a.at - b.at); |   prepared.reverse();
- * @mutate src/lib/declutter/bunchStage.ts |         if (!this.staged.has(at)) this.staged.set(at, this.queued(id, file)); |         void at;
+ * @mutate src/lib/declutter/bunchStage.ts |         this.staged.set(at, this.queued(id, file).then((path) => { |         void this.staged.set(at, Promise.resolve(null).then((path) => {
  * @mutate src/lib/declutter/bunchStage.ts |     for (const [at] of gone) this.staged.delete(at); |     void gone;
  * @mutate src/lib/declutter/bunchStage.ts |     if (this.running >= this.atOnce) await | if (false) await
  * @mutate src/lib/declutter/bunchStage.ts |     this.staged.delete(slot(itemId, photoKey)); |     void itemId;

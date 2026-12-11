@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { reportProblem, setProblemWants, type ProblemReason, type ProblemWants } from "@/lib/declutter/handover";
-import { invalidate } from "./paidOrders";
+import { invalidate, invalidateProblemReads } from "./paidOrders";
 import { ProblemPhotoPicker, uploadProblemPhotos } from "./DeclutterProblemPhotos";
 import { PROBLEM_FORM_PHOTOS_READY } from "@/lib/declutter/problemPhotos";
 import { PROBLEM_REASONS, type ProblemStage } from "./problemReasons";
@@ -33,10 +33,13 @@ const PROBLEM_WANTS: readonly (readonly [ProblemWants, string])[] = [["refund", 
 const reasonWords = (r: string) => t(`dpf.r.${r}` as MsgKey);
 const wantWords = (w: string) => t(`dpf.w.${w}` as MsgKey);
 const WANTS_REASONS: readonly ProblemReason[] = ["damaged", "not_as_described", "other"];
+/** DEC-249: "The buyer didn't come" / "I didn't get it", the claim "They didn't show" already makes (with its 24 hours). */
+const NO_SHOW_REASONS: readonly ProblemReason[] = ["no_show", "not_received"];
 
 /** `trigger={false}`: the caller has its own "Report a problem" button (seller delivery), so this one shows only the open form (#51). */
 /** `triggerLabel`: owner 11-11 (F382), after a seller says no to a refund the same report reads "Ask Louisiana Helpr to look". */
-export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange, trigger = true, triggerLabel, quiet = false }: { orderId: string; side: "buyer" | "seller"; stage: ProblemStage; open?: boolean; onOpenChange?: (open: boolean) => void; trigger?: boolean; triggerLabel?: string; /** Polish audit 11-27 #12: the trigger is a 14px text button in the seller card's secondary row. */ quiet?: boolean }) {
+/** `noShow`: DEC-249 / FTU-0809, the card shows "They didn't show" ("show") or the porch buyer's "It wasn't put out" ("porch") right now, so the no-show reason is left out here and the form points to that button. */
+export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange, trigger = true, triggerLabel, quiet = false, noShow }: { orderId: string; side: "buyer" | "seller"; stage: ProblemStage; open?: boolean; onOpenChange?: (open: boolean) => void; trigger?: boolean; triggerLabel?: string; /** Polish audit 11-27 #12: the trigger is a 14px text button in the seller card's secondary row. */ quiet?: boolean; noShow?: "show" | "porch" }) {
   useLanguage();
   const qc = useQueryClient();
   const [openState, setOpenState] = useState(false);
@@ -46,9 +49,10 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
   const formRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (open && openProp) formRef.current?.scrollIntoView?.({ block: "center" }); }, [open, openProp]);
   const reasons = PROBLEM_REASONS[side][stage];
+  const shown = noShow ? reasons.filter(([r]) => !NO_SHOW_REASONS.includes(r)) : reasons;
   const [picked, setReason] = useState<ProblemReason | null>(null);
   // Q2627 (seller) and audit 11-10 F387 (buyer): nothing is preselected, so a rushed tap never sends the wrong reason.
-  const reason: ProblemReason | null = picked && reasons.some(([r]) => r === picked) ? picked : null;
+  const reason: ProblemReason | null = picked && shown.some(([r]) => r === picked) ? picked : null;
   const [note, setNote] = useState("");
   const [photos, setPhotos] = useState<File[]>([]); // D2-7: up to 3, uploaded on Send (once the server takes them)
   const [wantsPicked, setWants] = useState<ProblemWants | null>(null);
@@ -68,6 +72,8 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
       setNote("");
       setPhotos([]);
       invalidate(qc, orderId);
+      // DEC-240: the card's own problem read (both sides, Take back) and the refund panel move with the report too.
+      invalidateProblemReads(qc, orderId);
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
@@ -80,7 +86,8 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
       {/* BUY-35: the shared pick-one list, as Jobs' dispute and Declutter's refund use. */}
       <p className="text-xs font-medium" aria-hidden="true">{t("dpf.whatWrong")}</p>
       <RadioCardList label={t("dpf.whatWrong")} value={reason ?? ""} onChange={(r) => setReason(r as ProblemReason)}
-        options={reasons.map(([r]) => ({ value: r, label: reasonWords(r) }))} />
+        options={shown.map(([r]) => ({ value: r, label: reasonWords(r) }))} />
+      {noShow && <p className="text-ds-12 text-muted-foreground" data-problem-use-no-show="">{t(noShow === "porch" ? "dpf.useNotPutOut" : "dpf.useNoShow")}</p>}
       {reason === "safety" && <SafetyHelp orderId={orderId} />}
       {asksWants && (<>
         <p className="text-xs font-medium" aria-hidden="true">{t("dpf.makeRight")}</p>

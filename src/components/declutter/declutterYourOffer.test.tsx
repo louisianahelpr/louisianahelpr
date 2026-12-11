@@ -21,7 +21,7 @@
  * @mutate src/components/declutter/DeclutterYourOffer.tsx | onClick={() => setAsking(true)} | onClick={() => takeBack.mutate()}
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |   if (myAsk) { |   if (false) {
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | t("free.confirming") : t("free.confirmPick") | t("free.confirming") : t("free.askForIt")
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {freeAskLine(offered)} | {freeAskLine(["porch", "pickup_home"])}
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {freeRuleSteps(offered).map( | {freeRuleSteps(["porch", "pickup_home"]).map(
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | .filter((h) => wayAllowed(ways, h)); | ;
  *   DA-5 (Declutter audit 2026-10-30): the free ask line names only the ways the giver ticked, by the same rule
  *   (freeWaysOffered) as the free checkout.
@@ -92,6 +92,7 @@ vi.mock("@/lib/declutter/api", () => ({
   },
   fetchSellerCard: async () => ({ name: "Lexi Lombas" }),
   fetchMyFreeRequests: async () => state.asks,
+  fetchMyFreePause: async () => null,
   fetchFreeRequestsForItem: async () => state.giverAsks ?? [],
   pickFreeRequest: async () => undefined,
   withdrawFreeRequest: async (id: string) => {
@@ -588,5 +589,31 @@ describe("r2 #16: offer tiles, and the phone bar while the offer box is open", (
     fireEvent.click(screen.getByRole("button", { name: "Make offer" }));
     await screen.findByRole("button", { name: "Send offer" });
     expect(document.querySelector('[data-declutter-buybar][data-sticky-action-bar="inline"]')).not.toBeNull();
+  });
+});
+
+// V-216 (fix queue 12-03, packet Q4-17): the audit's signed-in phone shot showed Make offer / Buy now only under
+// "Similar near you", while the guest shot had it on the first screen. The signed-in bar is the same StickyActionBar as
+// the guest's (DeclutterGuest): on a phone it is fixed on the bottom edge, portaled to <body>, from the first render,
+// with no press first. (A full-page capture stretches the viewport, so a fixed bar lands at the image's foot.)
+// @mutate src/components/ui/StickyActionBar.tsx |   if (!phone) { |   if (true) {
+// @mutate src/components/ui/StickyActionBar.tsx | className="fixed inset-x-0 bottom-0 z-40 border-t | className="border-t
+describe("V-216: a signed-in buyer's Make offer / Buy now sit on the phone's bottom edge from the start", () => {
+  const realMatch = window.matchMedia;
+  afterEach(() => { window.matchMedia = realMatch; });
+
+  it("V-216: the bar is fixed on the bottom edge, outside the page, before anything is pressed", async () => {
+    window.matchMedia = ((q: string) => ({ matches: q === "(max-width: 639px)", media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    const r = show(<OfferPanel item={ITEM} userId="u1" />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Buy now" })).toBeEnabled());
+    const bar = document.querySelector("[data-declutter-buybar]") as HTMLElement;
+    expect(bar).not.toBeNull();
+    expect(bar.getAttribute("data-sticky-action-bar")).toBe("fixed");
+    expect(bar.className.split(/\s+/)).toEqual(expect.arrayContaining(["fixed", "inset-x-0", "bottom-0"]));
+    // Portaled to <body>: not in the page's own flow, so it never waits at the end of a long page.
+    expect(r.container.contains(bar)).toBe(false);
+    expect(bar.parentElement).toBe(document.body);
+    expect(within(bar).getByRole("button", { name: "Make offer" })).toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: "Buy now" })).toBeInTheDocument();
   });
 });

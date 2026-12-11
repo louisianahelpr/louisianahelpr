@@ -10,6 +10,8 @@ import "@/lib/i18n/enDeclSell";
 export const STRIKE_REASONS = [
   "missed_checkout", "not_picked_up", "seller_no_show", "item_gone_after_sale", "cancelled_after_offers", "not_as_described",
   "fake_offer", "false_report",
+  // DEC-237 (20261211000500): an admin decision that isn't a no-show or an item not as described.
+  "problem_decided",
 ] as const;
 
 type StrikeReason = (typeof STRIKE_REASONS)[number];

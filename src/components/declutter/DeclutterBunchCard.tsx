@@ -14,9 +14,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import type { DeliverySize } from "@/lib/declutter/api";
 import { bunchItemProblem, bunchItemTakesOffers, bunchItemTakesTrades, type BunchItem } from "@/lib/declutter/bunch";
-import { TwoStepCategoryPicker } from "@/components/ui/TwoStepCategoryPicker";
-import { CATEGORY_PICKER_GROUPS } from "@/lib/declutter/categoryIcons";
-import { SIZE_LABEL } from "./declutterUi";
+import { Input } from "@/components/ui/input";
+import { CATEGORY_GROUPS, SIZE_LABEL } from "./declutterUi";
+import { CategoryDrillDown } from "./CategoryDrillDown";
 import { NOT_ALLOWED_HELP_PATH } from "@/lib/declutter/notAllowed";
 import PriceHint from "./DeclutterPriceHint";
 import { BunchPhotos, type BunchOther } from "./DeclutterBunchPhotos";
@@ -28,8 +28,6 @@ import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
-
-const field = "h-11 w-full min-w-0 rounded-2xl border border-input glass-field px-3 text-ds-15";
 
 interface BunchCardProps {
   item: BunchItem;
@@ -126,18 +124,19 @@ export function BunchCard({ item, offersDefault, tradesDefault, index, others, u
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="min-w-0 sm:col-span-2">
           <label className="block text-ds-13 font-medium" htmlFor={`title-${id}`}>{t("lp.bc.title")}</label>
-          <input id={`title-${id}`} className={field} maxLength={80} value={item.title} onChange={(e) => onChange({ title: e.target.value })} placeholder={t("lp.bc.titlePh")} />
+          {/* DEC-331: the one-item form's own controls (SellSummaryCard): the card-look Input and the category drill-down. */}
+          <Input look="card" id={`title-${id}`} maxLength={80} value={item.title} onChange={(e) => onChange({ title: e.target.value })} placeholder={t("lp.bc.titlePh")} />
         </div>
         {/* Its own row at every width, so opening it never leaves an empty column under the field beside it. */}
         <div className="min-w-0 sm:col-span-2" data-bunch-category-row="">
-          <label className="block text-ds-13 font-medium" htmlFor={`cat-${id}`}>{t("lp.bc.category")}</label>
-          <TwoStepCategoryPicker id={`cat-${id}`} value={item.category} onChange={(category) => onChange({ category })} groups={CATEGORY_PICKER_GROUPS} triggerClassName="min-h-11 border-input px-3" />
+          <p className="mb-1 block text-ds-13 font-medium" id={`cat-${id}`}>{t("lp.bc.category")}</p>
+          <CategoryDrillDown label={t("lp.bc.category")} labelHidden groups={CATEGORY_GROUPS} value={item.category} onChange={(category) => onChange({ category })} />
         </div>
         <div className="min-w-0 space-y-2">
           {!item.free && (
             <div>
               <label className="block text-ds-13 font-medium" htmlFor={`price-${id}`}>{t("lp.bc.price")}</label>
-              <input id={`price-${id}`} className={field} inputMode="decimal" value={item.price} onChange={(e) => onChange({ price: e.target.value })} placeholder={t("lp.bc.pricePh")} />
+              <Input look="card" id={`price-${id}`} inputMode="decimal" value={item.price} onChange={(e) => onChange({ price: e.target.value })} placeholder={t("lp.bc.pricePh")} />
               {item.aiPrice && item.price === item.aiPrice && <p className="mt-1 text-ds-13 text-muted-foreground" data-bunch-price-suggested="">{t("lp.bc.ourSuggestion")}</p>}
             </div>
           )}

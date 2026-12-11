@@ -59,14 +59,7 @@ export interface ManagerGrant {
   ended_at: string | null;
 }
 
-/** The checklist's words, in the order the offer screen shows them. */
-export const MANAGER_PART_LABELS: Record<ManagerPart, string> = {
-  list: "Listing (create, edit, post)",
-  prices: "Prices",
-  offers: "Offers",
-  messages: "Messages",
-  pickups: "Pickups",
-};
+/* FTU-0849 (Q4-56): the parts' words live in the dictionary now (MANAGER_PART_WORDS, components/declutter/managerWords.ts). */
 
 /** The parts a grant has on. */
 export function grantParts(g: ManagerGrant): ManagerParts {

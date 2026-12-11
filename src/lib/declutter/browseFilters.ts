@@ -154,6 +154,11 @@ export function droppedQueryFromParams(p: URLSearchParams): { since: string; max
   return Number.isFinite(Date.parse(since)) && maxDollars !== null ? { since, maxDollars } : null;
 }
 
+/** DEC-029: whether the member has changed the search (words, filters, distance) since Browse opened with `start`. */
+export function browseMovedFrom(start: BrowseState, now: BrowseState): boolean {
+  return JSON.stringify(start) !== JSON.stringify(now);
+}
+
 /**
  * Audit item 4 / BUY-35: Back from an item lost the search, because Browse read the URL once and never wrote it (Jobs
  * keeps its search in the URL, useDashboardFilters). A copy of `current` with Browse's state in it; a default is left

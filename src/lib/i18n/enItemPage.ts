@@ -68,7 +68,7 @@ export const enItemPage = {
   "ip.gone.notFound": "We couldn't find that item.",
   "ip.gone.notFoundBody": "The link may be broken.",
   "ip.gone.title": "No longer available.",
-  "ip.gone.body": "It sold or is no longer on Declutter.",
+  "ip.gone.body": "It's not for sale right now. The seller may have sold it or taken it down.",
   "ip.gone.seeMore": "See more on Declutter",
   "ip.givenBy": "Given by",
   "ip.soldBy": "Sold by",
@@ -101,6 +101,7 @@ export const enItemPage = {
   "ip.paidCheckAgain": "Check again",
   "ip.mapRegion": "Map of items for sale",
   "ip.deliverTo": "Deliver to",
+  "ip.gone.offline": "You're offline. Check your connection, then try again.",
 } as const;
 
 addEnglish(enItemPage);

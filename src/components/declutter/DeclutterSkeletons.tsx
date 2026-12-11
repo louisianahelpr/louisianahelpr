@@ -40,7 +40,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * tabs any more. The bone for one stayed: the body started 43px lower than the page that replaced it
  * ("row 672px -> 715px", the header region 140px -> 97px).
  */
-export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } = {}) {
+export function DeclutterHomeSkeleton({ guestJoin, tab = "browse" }: { guestJoin?: ReactNode; tab?: string } = {}) {
   const desktop = useIsWebDesktop();
   // Review 12-03: on the web a guest's Declutter wears the site bar and has no tab row (DeclutterGuestHome, owner
   // 11-27), so no row bones there either, or the first photos jump up when Browse arrives. index.html's copy hides
@@ -91,7 +91,8 @@ export function DeclutterHomeSkeleton({ guestJoin }: { guestJoin?: ReactNode } =
           photos, and with the intro gone from Browse's top slot nothing above it takes that gap back, so the bones keep
           the same 16px under it (no jump when Browse arrives). */}
       {!guestJoin && desktop && !hasPersistedAuthToken() && <div aria-hidden data-skeleton-part="results-top" />}
-      <DeclutterBrowseBones map={map} full={desktop && !map} />
+      {/* DEC-039: a link to ?tab=selling or ?tab=buying never paints Browse's photo grid first. */}
+      {tab === "selling" ? <ListingsSkeleton /> : tab === "buying" ? <DeclutterTabBones /> : tab === "browse" ? <DeclutterBrowseBones map={map} full={desktop && !map} /> : <TabSkeleton />}
     </SectionScreen>
   );
 }
@@ -194,7 +195,7 @@ const MAX_FOLD_ROWS = 4;
  */
 export function declutterAboveFoldCount(full: boolean, width: number, height: number): number {
   // A phone card's photo: half the width less the 16px gutters and the 8px gap, 3:4 (owner 11-14).
-  const photo = width < 640 ? ((width - 40) / 2) * (4 / 3) : 250;
+  const photo = width < 640 ? ((width - 40) / 2) * (4 / 3) : width >= 1024 ? 250 * (5 / 4) : 250; // DEC-024: 4:5 from lg
   let rows = 1;
   while (rows < MAX_FOLD_ROWS && GRID_TOP_PX + rows * (photo + CARD_BELOW_PHOTO_PX) + photo / 2 < height) rows++;
   return declutterFirstRowCount(full, width) * rows;
@@ -211,7 +212,7 @@ export function DeclutterBrowseBones({ map = false, full = false }: { map?: bool
     <ul className={full ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} aria-hidden>
       {[0, 1, 2, 3].map((i) => (
         <li key={i} className="min-w-0">
-          <Skeleton className="aspect-[3/4] w-full rounded-2xl bg-photo-empty lg:aspect-square" />
+          <Skeleton className="aspect-[3/4] w-full rounded-2xl bg-photo-empty lg:aspect-[4/5]" />
           {/* The card's text block: two lines below lg (52px measured at 390, owner 11-14: title, price), 110px wider, so
               the second row lands where Browse's does (Q2705, 11-09). */}
           <div className="h-[52px] space-y-1.5 px-0.5 pt-2 lg:h-[110px]">
@@ -304,10 +305,10 @@ export function DeclutterItemUnavailable({ detail, more, top, notFound, onRetry 
           listing that was pulled or removed. */}
       {top}
       {onRetry ? (
-        <ErrorState variant="inline" title={wordInLang("ip.gone.loadFailed", "We couldn't load this item.")} body={wordInLang("ip.gone.loadFailedBody", "Something went wrong on our end. It may still be for sale, so try again in a moment.")} onRetry={onRetry} />
+        <ErrorState variant="inline" title={wordInLang("ip.gone.loadFailed", "We couldn't load this item.")} body={typeof navigator !== "undefined" && navigator.onLine === false ? wordInLang("ip.gone.offline", "You're offline. Check your connection, then try again.") : detail ?? wordInLang("ip.gone.loadFailedBody", "Something went wrong on our end. It may still be for sale, so try again in a moment.")} onRetry={onRetry} />
       ) : (
         <DeclutterNotice tone="warn" title={notFound ? wordInLang("ip.gone.notFound", "We couldn't find that item.") : wordInLang("ip.gone.title", "No longer available.")}>
-          {notFound ? wordInLang("ip.gone.notFoundBody", "The link may be broken.") : detail ?? wordInLang("ip.gone.body", "It sold or is no longer on Declutter.")}
+          {notFound ? wordInLang("ip.gone.notFoundBody", "The link may be broken.") : detail ?? wordInLang("ip.gone.body", "It's not for sale right now. The seller may have sold it or taken it down.")}
         </DeclutterNotice>
       )}
       <Button asChild variant={onRetry ? "outline" : "primary"} className="mt-4 w-full sm:w-auto" data-item-unavailable-onward="">

@@ -32,7 +32,7 @@ export const enFree = {
   "free.howHome": " to pick it up at their home",
   "free.howAgree": "; agree with them how you'll get it",
   "free.ifSet": "that time is already set and you'll get the address{how}",
-  "free.rulesLine": "{lead} When you ask, you pick a pickup time from the giver's times. The giver picks who gets it; if it's you, {ifYou}. You can ask for up to 3 free items at a time.",
+  "free.rulesLine": "{lead} When you ask, you pick a pickup time from the giver's times. The giver picks who gets it; if it's you, {ifYou}. If they haven't picked by your time, your ask ends. You can ask for up to 3 free items at a time. If you're picked and miss the pickup, free asks pause for 30 days.",
   "free.theGiver": "The giver",
   "free.picked": "Picked. We've told them.",
   "free.whoAskedFailed": "We couldn't load who asked.",
@@ -77,6 +77,34 @@ export const enFree = {
   // FTU-1334 (audit 12-03): the giver's list heading; the count only once someone asked (no "Requests (0)").
   "free.whoAsked": "Who asked",
   "free.whoAskedN": "Who asked ({n})",
+  // Q4-81 DEC-389 (fix queue 12-03): each ask ends at its pickup time if the giver hasn't picked by then.
+  "free.byTime": "by {time}",
+  "free.askEndsGiver": "Each ask ends at its pickup time if you haven't picked by then.",
+  "free.waitingOnBy": "Waiting on {name} to pick. If they haven't picked by {time}, your ask ends and you can ask again.",
+  "free.waitingOnGiverBy": "Waiting on the giver to pick. If they haven't picked by {time}, your ask ends and you can ask again.",
+  "free.giverPicksBy": "Pickup {time} if you're picked · ends then if not",
+  // Q4-81 DEC-392: How free items work, as numbered steps.
+  "free.step1": "Pick a pickup time from the giver's times and tap Ask for it. Free, nothing is charged.",
+  "free.step2": "The giver sees your name, your rating and how many pickups you've done, then picks one person.",
+  "free.step3": "If it's you, {ifSet}. If they haven't picked by your time, your ask ends.",
+  "free.step4": "Pick it up at your time. If you miss it, free asks pause for 30 days.",
+  "free.step5": "You can have up to 3 free items asked for or waiting. You can take back an ask any time.",
+  // Q4-81 DEC-388: said before the Ask sheet opens, not after a time is picked.
+  "free.atLimit": "You have 3 free items asked for or waiting.",
+  "free.atLimitBody": "Take back an ask or pick one up, then you can ask for this one.",
+  "free.seeBuying": "See them in Buying",
+  // FTU-1763 (fix queue 1203 Q4-80): the giver's own page after the pick.
+  "free.youPicked": "You picked {name}.",
+  "free.youPickedSomeone": "You picked someone for it.",
+  "free.pickedPickup": "Pickup {time}.",
+  "free.pickedNoTime": "No pickup time yet.",
+  "free.pickedThere": "Message them or cancel from the pickup.",
+  "free.pickedOpen": "Open the pickup",
+  // FTU-1763 review: picked with no booked time yet (the item is set aside, no order).
+  "free.pickedChooseBy": "{name} has until {time} to choose a pickup time.",
+  "free.pickedChooseBySomeone": "They have until {time} to choose a pickup time.",
+  "free.pickedWaitThere": "If plans change, you can cancel it from Selling.",
+  "free.pickedWaitOpen": "See it in Selling",
 } as const;
 
 addEnglish(enFree);

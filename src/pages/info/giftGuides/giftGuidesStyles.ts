@@ -154,6 +154,9 @@ color:var(--gg-ink)}
 .gg-mylist-icon{color:#8c3b3b}
 .gg-icon-dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#8c3b3b;box-shadow:0 0 0 2px hsl(var(--background))}
 .gg-icon-count{position:absolute;top:4px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#8c3b3b;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+/* V-026 (fix queue 1203 Q3-13): the toolbar icons wear a short word under them ("Search", "Share"), inside the same 44px target. */
+.gg-icon.gg-icon-lbl{flex-direction:column;gap:1px;width:auto;min-width:44px;height:auto;min-height:44px;padding:2px 4px;border-radius:12px}
+.gg-icon-word{font-size:11px;line-height:1.1;font-weight:500;white-space:nowrap}
 .gg-share-wrap{position:relative;display:inline-flex;align-items:center}
 .gg-share-menu{position:absolute;z-index:6;top:calc(100% + 6px);right:0;display:flex;flex-direction:column;min-width:200px;white-space:nowrap;background:hsl(var(--background));border:1px solid var(--gg-line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:4px}
 .gg-share-menu a,.gg-share-menu button:not(.gg-fchip){display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:13px;font-weight:600;color:var(--gg-ink);text-decoration:none;background:none;border:0;text-align:left;border-radius:8px}

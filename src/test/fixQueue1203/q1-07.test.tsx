@@ -1,7 +1,8 @@
 /**
  * Fix queue 12-03, packet Q1-07 (Declutter: Helpr delivery and seller delivers; reviews and strikes). One test per
  * finding, each named by its id. The SQL behaviour is proved red/green in PGlite:
- *   DEC-195, DEC-202, DEC-494: src/test/pglite/q107DeliveryAddressProfile.pglite.mjs (NEW_MIGRATION=skip -> 11 FAIL)
+ *   DEC-195, DEC-202, DEC-494: src/test/pglite/q107DeliveryAddressProfile.pglite.mjs (applied 3x, 31 PASS;
+ *     NEW_MIGRATION=skip -> 16 FAIL; the profile_page_hidden follow-up 20261210120000 alone left out -> 5 FAIL)
  *   FTU-0973 (the notice), FTU-1262 (helpr_my_delivery_strikes): src/test/pglite/q107CantFinishReasonStrikes.pglite.mjs
  *     (applied 3x, 18 PASS; NEW_MIGRATION=skip -> 9 FAIL)
  *   DEC-493 (Declutter reviews on /u): src/test/pglite/q107DeclutterProfileReviews.pglite.mjs (applied 3x, 22 PASS;
@@ -9,7 +10,8 @@
  * DEC-195 is PART fixed: part 2 (the no-Helpr fallback for a meetup-only seller) waits on Lexi (Fix queue 1203 HOLD).
  *
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | 'meetup', 'ship', 'delivery')) THEN 'paid_buyer' | 'meetup', 'ship')) THEN 'paid_buyer'
- * @mutate supabase/migrations/20261203235910_q4_15_seller_moved_pickup_in_task_view.sql | WHEN v_role IN ('helpr', 'customer', 'pickup_contact') THEN t.stuck_choice END | WHEN v_role IN ('helpr', 'customer') THEN t.stuck_choice END
+ * @mutate supabase/migrations/20261210120000_q1_07_profile_page_hidden_no_declutter_strikes.sql | AND NOT COALESCE(public.member_under_18(p_user_id), true) | AND NOT public.declutter_member_out(p_user_id) AND NOT COALESCE(public.member_under_18(p_user_id), true)
+ * @mutate supabase/migrations/20261209210500_task_view_end_reason.sql | WHEN v_role IN ('helpr', 'customer', 'pickup_contact') THEN t.stuck_choice END | WHEN v_role IN ('helpr', 'customer') THEN t.stuck_choice END
  * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |      OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN |      OR public.declutter_member_out(v_p.user_id)\n     OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |      AND p.anonymized_at IS NULL\n     AND NOT COALESCE(public.member_under_18(p.user_id), true) |      AND p.anonymized_at IS NULL\n     AND public.declutter_member_out(p.user_id) IS NOT TRUE\n     AND NOT COALESCE(public.member_under_18(p.user_id), true)
  * @mutate src/lib/i18n/enDeclSell.ts | and the third puts your whole account under review. Backing out | Backing out
@@ -89,8 +91,8 @@ describe("fix queue 12-03 Q1-07", () => {
     // ...and again by this packet's DEC-493 (Declutter reviews on /u), every earlier line kept.
     // Q4-34 (20261208040000) restates it with the refunded-in-full rule and DEC-499's "N sold" rules only.
     expect(defs.get("public_profile_by_handle")?.file).toBe("20261208040000_declutter_reviews_badges_close_and_notify.sql");
-    // helpr_task_view was restated after this packet by Q4-15 (seller_moved_pickup), every Q1-07 line kept.
-    expect(defs.get("helpr_task_view")?.file).toBe("20261203235910_q4_15_seller_moved_pickup_in_task_view.sql");
+    // helpr_task_view was restated after this packet by Q4-15 (seller_moved_pickup), every Q1-07 line kept. Q3-19 (FTU-1275 / FTU-0998, who is coming) restated it again, with the stuck_choice rule verbatim.
+    expect(defs.get("helpr_task_view")?.file).toBe("20261209210500_task_view_end_reason.sql");
     expect(defs.get("helpr_my_delivery_strikes")?.file).toBe("20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql");
     // helpr_task_cant_finish was restated after this packet by Q1-24 (SHO-252, the Shops branch), every Q1-07 line kept.
     expect(defs.get("helpr_task_cant_finish")?.file).toBe("20261207114242_shops_helpr_cant_finish_opens_shop_problem.sql");
@@ -161,6 +163,15 @@ describe("fix queue 12-03 Q1-07", () => {
       expect(body(fn)).toContain("p.ban_status IS DISTINCT FROM 'temp_banned'");
       expect(body(fn)).toContain("public.is_test_member(");
     }
+  });
+
+  it("DEC-494: profile_page_hidden (the work photos' page gate) agrees, so picked job photos stay on the page", () => {
+    const b = body("profile_page_hidden");
+    expect(b.length).toBeGreaterThan(200);
+    expect(b).not.toContain("declutter_member_out(");
+    expect(b).toContain("p.ban_status IS DISTINCT FROM 'temp_banned'");
+    expect(b).toContain("public.is_test_member(p_user_id)");
+    expect(b).toContain("public.member_under_18(p_user_id)");
   });
 
   it("FTU-0973: the 'Your Helpr can't get to you' notice says what the Helpr reported", () => {

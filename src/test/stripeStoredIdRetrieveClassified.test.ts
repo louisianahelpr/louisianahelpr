@@ -219,6 +219,7 @@ const EXEMPT: Record<string, string> = {
   // passes stripeOf(sessionId) (or the tip's pageStripe), the client of the mode the id's own cs_test_/cs_live_ prefix
   // names, and a failed read throws to the function's 5xx, never "paid".
   "declutter-checkout/index.ts::stripe.checkout.sessions.retrieve(sessionId)":"Phase W refused-expire re-read: the stripe client is always stripeOf(sessionId), picked by the id's own mode prefix, so a test-mode id never meets the live key; a failed read is a 5xx (try again), never 'paid'",
+  "declutter-checkout/index.ts::stripe.checkout.sessions.retrieve(sessionId)#2":"DEC-129 remove_line's refused-expire re-read: the stripe client is built with stripeSecretKeyFor(sessionIdMode(sessionId)), the id's own mode prefix, so a test-mode id never meets the live key; a failed read throws to the 5xx handler (nothing removed), never 'paid'",
   // Q2225: an id the ADMIN typed (never a stored one), read only to warn before "Mark settled by hand". A missing
   // id in the payee's mode is read once with the other key and reported as other_mode or not_found, so a test-mode
   // id under the live key is answered, not thrown.

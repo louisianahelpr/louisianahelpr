@@ -257,7 +257,7 @@ const TopicSection = ({
             const found = allItems ? allItems.findIndex((x) => x.q === item.q) : -1;
             const n = found >= 0 ? found : i;
             const anchor = helpQuestionAnchor(section.topic, n);
-            return <FaqRow key={n === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={anchor} defaultOpen={n === targetedQuestion} links={answerLinks(anchor)} />;
+            return <FaqRow key={`${item.q}${n === targetedQuestion ? "#target" : ""}${searching ? "#search" : ""}`} q={item.q} a={item.a} id={anchor} defaultOpen={n === targetedQuestion || searching} links={answerLinks(anchor, item.a)} />;
           })}
         </div>
       )}

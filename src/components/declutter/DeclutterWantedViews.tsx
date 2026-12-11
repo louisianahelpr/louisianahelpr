@@ -31,6 +31,9 @@ import { useAnswerLinkWithoutArea } from "./useWantedAnswerLink";
 import { DECLUTTER_OFFLINE_COPY, declutterErrorMessage } from "@/lib/declutter/errors";
 import { CONNECTION_TROUBLE_COPY } from "@/lib/networkFailure";
 import { formatPrice } from "@/lib/declutter/distance";
+// DEC-415 (owner 11-27, "One price, fee included"): the poster's card shows a seller's reply and a match at the buyer's
+// one fee-included figure, the same number Buying and the item page show. The budget ("up to") stays what they typed.
+import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { checkoutAmounts } from "@/lib/declutter/money";
@@ -68,9 +71,9 @@ import { CATEGORY_LABEL, DeclutterNotice } from "./declutterUi";
 import { Chip } from "./DeclutterFilterPanel";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { focusSheetItself } from "./focusSheetItself";
-import { EXPIRED_WORD } from "@/lib/dateUtils";
 import { Input } from "@/components/ui/input";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
+import "@/lib/i18n/enDeclPanels";
 
 const FORM_ID = "wanted-form";
 
@@ -277,8 +280,8 @@ const byWords = (iso: string) => new Date(iso).toLocaleString([], { weekday: "sh
 /** Where one reply stands, from the poster's side (the offer card in Buying is where it is answered). */
 function replyStatus(r: WantedReply): string {
   // A3-77: the seller's offer closes at respond_by; the poster's row says by when.
-  if (r.status === "open") return r.awaiting === "buyer" ? (r.respond_by ? `Answer by ${byWords(r.respond_by)}` : "Waiting for you") : "Waiting for the seller";
-  return { accepted: "Accepted", declined: "Declined", expired: EXPIRED_WORD, withdrawn: "Withdrawn", voided: "Ended" }[r.status];
+  if (r.status === "open") return r.awaiting === "buyer" ? (r.respond_by ? t("dsl.wv.answerBy", { time: byWords(r.respond_by) }) : t("dsl.wv.waitingYou")) : t("dsl.wv.waitingSeller");
+  return t({ accepted: "dsl.wv.accepted", declined: "dsl.wv.declined", expired: "dsl.wv.expired", withdrawn: "dsl.wv.withdrawn", voided: "dsl.wv.ended" }[r.status] as "dsl.wv.ended");
 }
 
 /** A3-62: the step names the offer and its deadline (the earliest reply with one that waits on the poster). */
@@ -289,12 +292,12 @@ function firstReplyToAnswer(replies: WantedReply[]): WantedReply | undefined {
 
 /** The sellers' replies to one of your posts: which listing, which seller (First L.), what price, where it stands. */
 function WantedReplies({ replies }: { replies: WantedReply[] }) {
-  if (replies.length === 0) return <p className="text-xs text-muted-foreground" data-wanted-replies="none">No replies from sellers yet.</p>;
+  if (replies.length === 0) return <p className="text-xs text-muted-foreground" data-wanted-replies="none">{t("dsl.wv.noOffers")}</p>;
   const yourTurn = replies.some((r) => r.status === "open" && r.awaiting === "buyer");
   const first = firstReplyToAnswer(replies);
   return (
     <div className="space-y-1" data-wanted-replies="">
-      <p className="text-xs font-medium">{replies.length === 1 ? "1 reply from a seller:" : `${replies.length} replies from sellers:`}</p>
+      <p className="text-xs font-medium">{replies.length === 1 ? t("dsl.wv.oneOffer") : t("dsl.wv.offers", { n: replies.length })}</p>
       <ul className="space-y-1">
         {replies.map((r) => (
           <li key={r.offer_id} className="flex min-w-0 items-center gap-2 text-sm" data-wanted-reply={r.offer_id}>
@@ -302,14 +305,14 @@ function WantedReplies({ replies }: { replies: WantedReply[] }) {
             {r.photo_path && <FallbackImg src={photoPublicUrl(r.photo_path)} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-photo-empty object-cover" data-wanted-reply-photo="" />}
             <span className="min-w-0 [overflow-wrap:anywhere]">
               <Link to={`/declutter/item/${r.item_id}`} className="link-standard inline-flex min-h-11 items-center">{r.item_title}</Link>
-              {" · "}{r.seller_name}{" · "}{formatPrice(r.amount_cents)}{" · "}
+              {" · "}{r.seller_name}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}
               <span className="text-muted-foreground">{replyStatus(r)}</span>
             </span>
           </li>
         ))}
       </ul>
-      {first && <NextStep className="!text-ds-14" value={{ who: "you", text: `Answer ${first.seller_name}'s ${formatPrice(first.amount_cents)} offer · by ${byWords(first.respond_by!)}` }} />}
-      {yourTurn && <Link to="/declutter?tab=buying" className="link-standard inline-flex min-h-11 items-center text-sm font-semibold">Answer in Buying</Link>}
+      {first && <NextStep className="!text-ds-14" value={{ who: "you", text: t("dsl.wv.answerOffer", { name: first.seller_name, price: oneItemTotalDollars(first.amount_cents), time: byWords(first.respond_by!) }) }} />}
+      {yourTurn && <Link to="/declutter?tab=buying" className="link-standard inline-flex min-h-11 items-center text-sm font-semibold">{t("dsl.wv.answerInBuying")}</Link>}
     </div>
   );
 }
@@ -318,7 +321,7 @@ function WantedReplies({ replies }: { replies: WantedReply[] }) {
 function postTimeLeft(expiresAt: string, now = Date.now()): string | null {
   const ms = Date.parse(expiresAt) - now;
   if (Number.isNaN(ms) || ms <= 0) return null;
-  return ms > 2 * 86_400_000 ? `${Math.floor(ms / 86_400_000)} days left` : timeLeft(expiresAt, now);
+  return ms > 2 * 86_400_000 ? t("dp.daysLeft", { n: Math.floor(ms / 86_400_000) }) : timeLeft(expiresAt, now);
 }
 
 /**
@@ -327,22 +330,22 @@ function postTimeLeft(expiresAt: string, now = Date.now()): string | null {
  * again); otherwise who it waits on (sellers near you) and how long it stays up.
  */
 function wantedNextStep(post: WantedPost, gotIt: boolean, payBy: string | null = null): NextStepValue {
-  if (post.status === "closed") return { who: "info", text: "Closed. No more alerts or answers." };
-  if (post.status === "expired") return { who: "you", text: "Post it again to keep looking" };
+  if (post.status === "closed") return { who: "info", text: t("dsl.wv.closed") };
+  if (post.status === "expired") return { who: "you", text: t("dsl.wv.postAgainStep") };
   const yours = post.replies.filter((r) => r.status === "open" && r.awaiting === "buyer").length;
-  if (yours > 0) return { who: "you", text: yours === 1 ? "Answer the seller's reply in Buying" : `Answer the ${yours} sellers' replies in Buying` };
+  if (yours > 0) return { who: "you", text: yours === 1 ? t("dsl.wv.answerOne") : t("dsl.wv.answerMany", { n: yours }) };
   // A3-77: an accepted answer still in the cart is "check out by <time>", never "close this post".
-  if (payBy) return { who: "you", text: `Check out by ${byWords(payBy)}: choose pickup or delivery and pay` };
-  if (gotIt) return { who: "you", text: "Close this post if you got what you needed" };
+  if (payBy) return { who: "you", text: t("dsl.wv.checkOutBy", { time: byWords(payBy) }) };
+  if (gotIt) return { who: "you", text: t("dsl.wv.closeIfGot") };
   // F349 (audit 11-10): the days left sit on the card's own line, so this line says only who it waits on.
-  return { who: "them", text: "Waiting on sellers near you to answer" };
+  return { who: "them", text: t("dsl.wv.waitingSellers") };
 }
 
 /** Your post's photos: each with Remove, and Add a photo while it is open and has fewer than 3. */
 /** Audit 10-30 #8: runs behind the screen, because the post is already up. The poster hears only about a held photo. */
 function checkPhotosInBackground(wantedId: string) {
   void checkWantedPhotos(wantedId).then((held) => {
-    if (held) toast("Your post is up. A photo is waiting for a quick look before sellers see it.");
+    if (held) toast(t("dsl.wv.photoHeld"));
   });
 }
 
@@ -356,12 +359,12 @@ function WantedPostPhotos({ post, userId }: { post: WantedPost; userId: string }
   if (post.photo_paths.length === 0 && !open) return null;
   const busy = add.isPending || remove.isPending;
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Photos" data-wanted-photos="">
+    <ul className="flex flex-wrap gap-2" aria-label={t("dsl.wr.photos")} data-wanted-photos="">
       {post.photo_paths.map((p, i) => (
         <li key={p} className="relative h-20 w-20">
-          <FallbackImg src={photoPublicUrl(p)} alt={`Photo ${i + 1} of ${post.what}`} className="h-full w-full rounded-xl bg-photo-empty object-cover" />
+          <FallbackImg src={photoPublicUrl(p)} alt={t("dsl.wv.photoOf", { n: i + 1, what: post.what })} className="h-full w-full rounded-xl bg-photo-empty object-cover" />
           {open && (
-            <Button type="button" variant="ghost" size="iconCompact" aria-label={`Remove photo ${i + 1}`} disabled={busy}
+            <Button type="button" variant="ghost" size="iconCompact" aria-label={t("dsl.wv.removePhoto", { n: i + 1 })} disabled={busy}
               className="absolute -right-2 -top-2 [&_svg]:size-4" onClick={() => remove.mutate(p)}>
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-foreground shadow" aria-hidden>
                 <X className="h-4 w-4" />
@@ -377,7 +380,7 @@ function WantedPostPhotos({ post, userId }: { post: WantedPost; userId: string }
           <AddPhotoTile disabled={busy} onClick={() => document.getElementById(inputId)?.click()}
             className="gap-1 text-ds-12 font-semibold text-[hsl(var(--bark))] dark:text-foreground">
             <Camera className="h-5 w-5" aria-hidden />
-            {add.isPending ? "Adding…" : "Add a photo"}
+            {add.isPending ? t("dsl.wv.adding") : t("dsl.wv.addPhoto")}
           </AddPhotoTile>
         </li>
       )}
@@ -387,15 +390,15 @@ function WantedPostPhotos({ post, userId }: { post: WantedPost; userId: string }
 
 /** Audit W2: where a new post is placed, from where the hub found you. */
 export function wantedWhereWords(source: "device" | "profile" | "zip" | "parish" | null): string {
-  if (source === "device") return "Measured from where you are now (a rough area, never your address).";
-  if (source === "parish") return "Measured from your parish (a rough area). Add your ZIP code in your profile to be closer.";
-  return "Measured from your ZIP code on file (a rough area, never your address).";
+  if (source === "device") return t("dsl.wv.whereDevice");
+  if (source === "parish") return t("dsl.wv.whereParish");
+  return t("dsl.wv.whereZip");
 }
 
-const STATUS_WORDS: Record<WantedPost["status"], string> = {
-  open: "Open",
-  closed: "Closed",
-  expired: EXPIRED_WORD,
+const STATUS_WORDS: Record<WantedPost["status"], "dsl.wv.open" | "dsl.wv.closedWord" | "dsl.wv.expired"> = {
+  open: "dsl.wv.open",
+  closed: "dsl.wv.closedWord",
+  expired: "dsl.wv.expired",
 };
 
 function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string | null; onEdit: (post: WantedPost) => void }) {
@@ -406,13 +409,13 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
   const refresh = () => void qc.invalidateQueries({ queryKey: ["declutter", "wanted"] });
   const again = useMutation({
     mutationFn: () => reopenWanted(post.id),
-    onSuccess: () => { toast("Posted again for another 30 days."); refresh(); },
+    onSuccess: () => { toast(t("dsl.wv.postedAgain")); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const { keepUp, endsSoon } = useWantedKeepUp(post, refresh); // DEC-429
   const remove = useMutation({
     mutationFn: () => removeWanted(post.id),
-    onSuccess: () => { toast("Removed."); setConfirmRemove(false); refresh(); },
+    onSuccess: () => { toast(t("dsl.wv.removed")); setConfirmRemove(false); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   // Audit 10-30 #16: buying from an answer doesn't close the post, so ask once one is accepted.
@@ -428,8 +431,8 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
     onSuccess: () => {
       // Audit W5: an answer already sent stays open in Buying; closing the post does not withdraw it, so say so.
       toast(openReplies > 0
-        ? `Closed. No more alerts or answers. ${openReplies === 1 ? "The answer you already have stays" : `The ${openReplies} answers you already have stay`} in Buying until you accept or decline.`
-        : "Closed. No more alerts or answers for this one.");
+        ? (openReplies === 1 ? t("dsl.wv.closedOne") : t("dsl.wv.closedMany", { n: openReplies }))
+        : t("dsl.wv.closedNone"));
       setConfirmStop(false);
       void qc.invalidateQueries({ queryKey: ["declutter", "wanted"] });
     },
@@ -446,14 +449,14 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
         <div className="min-w-0">
           <p className="font-semibold truncate" title={post.what}>{post.what}</p>
           <p className="text-sm text-muted-foreground">
-            {CATEGORY_LABEL[post.category] ?? "Other"} · up to {formatPrice(post.max_price_cents)} · within {post.radius_miles} mi
+            {CATEGORY_LABEL[post.category] ?? t("dsl.wv.other")} · {t("dsl.wv.upToWithin", { price: formatPrice(post.max_price_cents), miles: post.radius_miles })}
             {/* A3-62 / F349: the card said "Open", "Open until Dec 10" and "29 days left" at once; now one "29 days left" here. */}
             {post.status === "open" && post.expires_at && postTimeLeft(post.expires_at) && ` · ${postTimeLeft(post.expires_at)}`}
           </p>
         </div>
         {post.status !== "open" && (
           <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium" data-status={post.status}>
-            {STATUS_WORDS[post.status]}
+            {t(STATUS_WORDS[post.status])}
           </span>
         )}
       </div>
@@ -466,16 +469,16 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
         matches.length === 0 ? (
           // A3-62: a seller's reply under the price is a match, so the line can't say "nothing" next to it.
           <p className="text-xs text-muted-foreground" data-wanted-no-matches="">
-            {(post.replies ?? []).length > 0 ? "No other listings match yet." : "Nothing for sale matches at or under your price right now."}
+            {(post.replies ?? []).length > 0 ? t("dsl.wv.noOtherMatch") : t("dsl.wv.noMatch")}
           </p>
         ) : (
           <div className="space-y-1">
-            <p className="text-xs font-medium">For sale now at or under your price:</p>
+            <p className="text-xs font-medium">{t("dsl.wv.forSaleNow")}</p>
             <ul className="space-y-1">
               {matches.map((m) => (
                 <li key={m.id} className="min-w-0">
-                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-sm" title={`${m.title}, ${formatPrice(m.price_cents)}`}>
-                    {m.title} · {formatPrice(m.price_cents)}
+                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-sm" title={`${m.title}, ${buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}`}>
+                    {m.title} · {buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}
                   </Link>
                 </li>
               ))}
@@ -484,31 +487,31 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
         )
       )}
       {payBy && (
-        <Link to="/declutter?tab=buying" className="link-standard inline-flex min-h-11 items-center text-sm font-semibold" data-wanted-pay-by="">Check out</Link>
+        <Link to="/declutter?tab=buying" className="link-standard inline-flex min-h-11 items-center text-sm font-semibold" data-wanted-pay-by="">{t("dsl.wv.checkOut")}</Link>
       )}
       {post.status === "open" ? (
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => onEdit(post)}>Edit</Button>
+          <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => onEdit(post)}>{t("dsl.wv.edit")}</Button>
           {endsSoon && (
             <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={keepUp.isPending} onClick={() => keepUp.mutate()} data-wanted-keep-up="">
               {t("dsl.wanted.keepUp")}
             </Button>
           )}
           <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setConfirmStop(true)}>
-            Stop looking
+            {t("dsl.wv.stop")}
           </Button>
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={again.isPending} onClick={() => again.mutate()}>Post again</Button>
-          <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setConfirmRemove(true)}>Remove</Button>
+          <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={again.isPending} onClick={() => again.mutate()}>{t("dsl.wv.postAgain")}</Button>
+          <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setConfirmRemove(true)}>{t("dsl.wv.remove")}</Button>
         </div>
       )}
-      <ConfirmSheet open={confirmStop} title="Stop looking?" confirmLabel="Stop looking" pending={close.isPending} onConfirm={() => close.mutate()} onClose={() => setConfirmStop(false)} testId="wanted-stop">
-        Sellers near you stop seeing it and you get no more alerts. Any answer you already have stays in Buying.
+      <ConfirmSheet open={confirmStop} title={t("dsl.wv.stopTitle")} confirmLabel={t("dsl.wv.stop")} pending={close.isPending} onConfirm={() => close.mutate()} onClose={() => setConfirmStop(false)} testId="wanted-stop">
+        {t("dsl.wv.stopBody")}
       </ConfirmSheet>
-      <ConfirmSheet open={confirmRemove} title="Remove this post?" confirmLabel="Remove" pending={remove.isPending} onConfirm={() => remove.mutate()} onClose={() => setConfirmRemove(false)} testId="wanted-remove">
-        It comes off your list for good, with its photos. Any answer you already have stays in Buying.
+      <ConfirmSheet open={confirmRemove} title={t("dsl.wv.removeTitle")} confirmLabel={t("dsl.wv.remove")} pending={remove.isPending} onConfirm={() => remove.mutate()} onClose={() => setConfirmRemove(false)} testId="wanted-remove">
+        {t("dsl.wv.removeBody")}
       </ConfirmSheet>
     </li>
   );

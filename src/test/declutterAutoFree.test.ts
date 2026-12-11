@@ -10,11 +10,11 @@
  *   - the evening sweep runs it; the choice is the seller's own listing only, and only 7, 14, 21 or 30.
  * Backend proof, nine planted defects each RED, NEW_MIGRATION=skip RED: src/test/pglite/declutterAutoFreeDays.pglite.mjs.
  *
- * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |      WHERE p.auto_free_days IS NOT NULL\n       AND i.status = 'live' |      WHERE i.status = 'live'
- * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |        AND COALESCE(i.live_at, i.submitted_at, i.created_at) + make_interval(days => p.auto_free_days) <= now() |        AND true
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |      WHERE p.auto_free_days IS NOT NULL\n       AND i.status = 'live' |      WHERE i.status = 'live'
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |        AND COALESCE(i.live_at, i.submitted_at, i.created_at) + make_interval(secs => i.paused_seconds)\n           + make_interval(days => p.auto_free_days) <= now() |        AND true
  * @mutate supabase/migrations/20261120014036_declutter_shop_sale.sql |   v_n := v_n + public.declutter_auto_free_due();\n |
- * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |       AND NOT i.seller_hidden\n       AND i.current_price_cents > 0 |       AND NOT i.seller_hidden\n       AND i.sale_mode = 'offers'\n       AND i.current_price_cents > 0
- * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |       CONTINUE WHEN v_days IS NULL OR it.started + make_interval(days => v_days) > now(); |       CONTINUE WHEN v_days IS NULL;
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |       AND NOT i.seller_hidden\n       AND i.current_price_cents > 0 |       AND NOT i.seller_hidden\n       AND i.sale_mode = 'offers'\n       AND i.current_price_cents > 0
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |       CONTINUE WHEN v_days IS NULL OR it.started + make_interval(days => v_days) > now(); |       CONTINUE WHEN v_days IS NULL;
  * @mutate supabase/migrations/20261103124851_money_free_switch_handovers_shop_item_not_found_is_404.sql |   IF p_days IS NOT NULL AND p_days NOT IN (7, 14, 21, 30) THEN |   IF p_days IS NOT NULL AND p_days NOT IN (7, 12, 14, 21, 30) THEN
  */
 import { describe, expect, it } from "vitest";
@@ -36,7 +36,7 @@ describe("auto-free after the seller's day count (Q2430, OWN-FREE)", () => {
   });
 
   it("only a live, priced listing of any sale mode with a day count chosen, that many days after it went live", () => {
-    expect(due).toContain("WHERE p.auto_free_days IS NOT NULL AND i.status = 'live' AND NOT i.seller_hidden AND i.current_price_cents > 0 AND COALESCE(i.live_at, i.submitted_at, i.created_at) + make_interval(days => p.auto_free_days) <= now()");
+    expect(due).toContain("WHERE p.auto_free_days IS NOT NULL AND i.status = 'live' AND NOT i.seller_hidden AND i.current_price_cents > 0 AND COALESCE(i.live_at, i.submitted_at, i.created_at) + make_interval(secs => i.paused_seconds) + make_interval(days => p.auto_free_days) <= now()"); // Q4-80 DEC-350: paused days do not count
     expect(due).not.toContain("sale_mode");
     expect(due).not.toContain("interval '12 days'");
   });
@@ -49,7 +49,8 @@ describe("auto-free after the seller's day count (Q2430, OWN-FREE)", () => {
   it("it becomes free as a free listing is, its open offers close, the choice resets", () => {
     expect(due).toContain("SET floor_price_cents = 0, drop_stop_cents = NULL, auto_free_days = NULL");
     expect(due).toContain("SET price_cents = 0, current_price_cents = 0");
-    expect(due).toMatch(/UPDATE public\.declutter_offers SET status = 'voided', closed_at = now\(\), updated_at = now\(\) WHERE item_id = it\.id AND status = 'open'/);
+    // 20261209210000 (Q4-53 DEC-085): the closed offers say why (close_reason 'free').
+    expect(due).toMatch(/UPDATE public\.declutter_offers SET status = 'voided', close_reason = 'free', closed_at = now\(\), updated_at = now\(\) WHERE item_id = it\.id AND status = 'open'/);
   });
 
   it("the evening sweep runs it, and the choice is the seller's own listing only, 7, 14, 21 or 30 days", () => {

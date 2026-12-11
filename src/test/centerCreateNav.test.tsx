@@ -31,7 +31,7 @@
  * @mutate src/components/sections/SectionCreateFab.tsx |       {...(add ? {} : { "aria-haspopup": "dialog" as const, "aria-expanded": sheetOpen })} |       {...(add ? {} : { "aria-haspopup": "dialog" as const })}
  * @mutate src/components/create/CreateSheet.tsx |                 {on && ( |                 {true && (
  * @mutate src/components/create/CreateSheet.tsx |                         onClick={a.gated ? gate.gate("post", () => go(a.path)) : () => go(a.path)} |                         onClick={() => go(a.path)}
- * @mutate src/components/create/CreateSheet.tsx |       { label: t("cs.postWanted"), path: WANTED_POST_PATH },\n    ], |       { label: t("cs.postWanted"), path: WANTED_POST_PATH },\n      { label: "Moving out sale", path: "/declutter/sell?mode=move" },\n    ],
+ * @mutate src/components/create/CreateSheet.tsx |       ...(wantedOn ? [{ label: t("cs.postWanted"), path: WANTED_POST_PATH }] : []),\n    ], |       ...(wantedOn ? [{ label: t("cs.postWanted"), path: WANTED_POST_PATH }] : []),\n      { label: "Moving out sale", path: "/declutter/sell?mode=move" },\n    ],
  * @mutate src/components/create/CreateSheet.tsx | label: hasShop ? t("cs.addProduct") : t("cs.openShop") | label: t("cs.openShop")
  * @mutate src/components/create/CreateSheet.tsx |   return { isOn, isPreview, actions }; |   return { isOn, isPreview, actions: { ...actions, jobs: [...actions.jobs, { label: "or describe it", path: "/post-job?start=ai" }] } };
  * @mutate src/pages/post-job/usePostJobForm.ts |     searchParams.get("start") === "ai" ? "ai" : null, |     null,
@@ -138,7 +138,8 @@ const where = () => screen.getByTestId("where").textContent;
 
 beforeEach(() => {
   setCreateSheetOpen(false); // a module store: one test's open sheet never leaks into the next
-  switches.on = new Set(["declutter", "shops", "rentals"]);
+  // declutter_wanted: on for everyone on prod (read 12-03); FTU-0175's case turns it off.
+  switches.on = new Set(["declutter", "shops", "rentals", "declutter_wanted"]);
   toasts.length = 0;
   age.under = false;
   age.explained.length = 0;
@@ -271,7 +272,7 @@ describe("the create sheet (mock-up 20: one row per section)", () => {
   });
 
   it("lists one row per shown section in Customize order, each with its real actions", async () => {
-    switches.on = new Set(["declutter", "shops", "rentals", "declutter_moving_out"]);
+    switches.on = new Set(["declutter", "shops", "rentals", "declutter_moving_out", "declutter_wanted"]);
     renderDock();
     openSheet();
     expect([...document.querySelectorAll("[data-create-row]")].map((e) => e.getAttribute("data-create-row"))).toEqual(["jobs", "declutter", "shops", "homes"]);
@@ -285,6 +286,13 @@ describe("the create sheet (mock-up 20: one row per section)", () => {
     const sheet = screen.getByTestId("create-sheet").textContent ?? "";
     for (const gone of ["Moving out sale", "No shop yet", "or describe it"]) expect(sheet).not.toContain(gone);
     expect(screen.queryByTestId("create-describe")).toBeNull();
+  });
+
+  it("FTU-0175: with the Wanted switch off for the viewer, Declutter's row offers no 'Post a Wanted'", () => {
+    switches.on = new Set(["declutter", "shops", "rentals"]);
+    renderDock();
+    openSheet();
+    expect(actionLabels("declutter")).toEqual(["Sell an item", "Give away free"]);
   });
 
   it("a member with a shop gets 'Add a product or service'", async () => {

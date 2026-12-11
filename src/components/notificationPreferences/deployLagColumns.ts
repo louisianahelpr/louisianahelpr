@@ -19,6 +19,7 @@
  *   declutter_* and email_declutter_*  migration 20261028162048 (14 columns)
  *   remind_starting_soon, remind_finish_job, remind_payout_followups  migration 20261030031059 (Job reminders)
  *   remind_two_hours, remind_morning_of, remind_head_out  migration 20261030035326 (Q2483 start reminders)
+ *   remind_job_visit           migration 20261209235000 (owner 12-09, job visits)
  *   message_preview            migration 20261030150631 (Messages audit M6)
  *   declutter_questions, email_declutter_questions  migration 20261030170443 (Q2488)
  *   shops_* and email_shops_*  migration 20261108201153 (shops audit 11-08 #6, 6 columns)
@@ -41,6 +42,7 @@ const DEPLOY_LAG_COLUMNS = [
   ...DECLUTTER_KINDS.map((k) => `email_${k}` as const),
   "remind_starting_soon", "remind_finish_job", "remind_payout_followups",
   "remind_two_hours", "remind_morning_of", "remind_head_out",
+  "remind_job_visit",
   "message_preview",
   ...SHOPS_KINDS,
   ...SHOPS_KINDS.map((k) => `email_${k}` as const),

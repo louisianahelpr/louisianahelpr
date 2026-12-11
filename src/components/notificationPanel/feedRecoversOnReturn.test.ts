@@ -20,7 +20,7 @@ const calls = { lists: 0, fail: true };
 vi.mock("@/integrations/supabase/client", () => {
   const chain = () => {
     const q: Record<string, unknown> = {};
-    for (const k of ["select", "eq", "order"]) q[k] = () => q;
+    for (const k of ["select", "eq", "neq", "or", "order"]) q[k] = () => q;
     q.limit = async () => {
       calls.lists += 1;
       return calls.fail ? { data: null, error: { message: "notifications load timed out" } } : { data: [], error: null };

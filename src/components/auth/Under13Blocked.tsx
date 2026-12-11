@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import AuthShell from "@/components/auth/AuthShell";
+import AuthShell from "@/components/auth/AuthShellChrome";
 import { useSignOutAction } from "@/hooks/useSignOutAction";
 import { useLanguage } from "@/lib/i18n/language";
 // Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.u13.*`); English unchanged.

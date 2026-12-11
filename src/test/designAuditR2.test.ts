@@ -436,7 +436,7 @@ describe("design audit r2 #32: the price and when steps in Spanish", () => {
   });
   it("the price step and the price choice draw dictionary words", () => {
     const budget = blankComments(readFileSync("src/components/postjob/BudgetSection.tsx", "utf8"));
-    for (const k of ["budgetMin", "budgetSetTo", "budgetCap", "urgent", "urgentHelp", "urgentBonusRange", "customBonus", "giftPre", "giftPost", "budgetAria"]) {
+    for (const k of ["budgetMin", "budgetSetTo", "budgetCap", "urgentToggle", "urgentHelp", "urgentBonusRange", "customBonus", "giftPre", "giftPost", "budgetAria"]) {
       expect(budget).toContain(`tr("postJob.f.${k}"`);
       expect(es[`postJob.f.${k}` as keyof typeof es]).toBeTruthy();
     }

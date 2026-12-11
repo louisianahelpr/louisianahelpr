@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.pickup \|\| first.needs?.times)} | hidePickup={!!(first.needs?.pickup && first.needs?.times)}
  * @mutate src/components/declutter/SellOneScreen.tsx | hideHead={!!(first.needs && anyNeeded(first.needs))} | hideHead={false}
  * @mutate src/components/declutter/SellOneScreen.tsx |   const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored; |   const folded = false;
- * @mutate src/components/declutter/SellOneScreen.tsx |   if (!writing && !s.sizeKnown && member) out.push |   if (!writing && !s.sizeKnown) out.push
+ * @mutate src/components/declutter/SellOneScreen.tsx |   // DEC-313: the size is not one of the owner's six, so it never blocks Post. Until it is answered it follows the |   if (!s.sizeKnown) out.push({ message: tr("sf.sizeProblem"), at: "size" }); //
  * @mutate src/components/declutter/SellOneScreen.tsx |         {s.isGuest && !askSignup && <p | {false && <p
  * @mutate src/components/declutter/SellOneScreen.tsx |     track("declutter_sell_post_tapped", { guest: s.isGuest }); |     void 0;
  * @mutate src/components/declutter/useSellFlowState.ts |           setHeld((h) => [...h, f]);\n        } catch | void 0;\n        } catch
@@ -21,14 +21,14 @@
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |     IF public.declutter_active_strike_count(NEW.user_id) >= 3 THEN |     IF false THEN
  * @mutate supabase/migrations/20261204073355_declutter_free_no_times_tells_giver.sql |               WHERE public.declutter_seller_slot_open(it.seller_id, s.t)) THEN |               WHERE false) THEN
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |       {!date && <p | {false && <p
- * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |                               ELSE array_append(handovers, 'porch') END, |                               ELSE handovers END,
- * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql | Nothing was charged. Open it to ask for it.' | Nothing was charged. You can claim it.'
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |                               ELSE array_append(handovers, 'porch') END, |                               ELSE handovers END,
+ * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql | Nothing was charged. Open it to ask for it.' | Nothing was charged. You can claim it.'
  * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |        AND NOT public.declutter_member_out(r.requester_id)\n     ORDER BY r.created_at; |      ORDER BY r.created_at;
- * @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |        SET status = 'withdrawn', closed_at = now()\n     WHERE status = 'open'\n       AND ((requester_id = NEW.blocker_id |        SET status = 'withdrawn', closed_at = now()\n     WHERE false\n       AND ((requester_id = NEW.blocker_id
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |        SET status = 'withdrawn', closed_at = now()\n     WHERE status = 'open'\n       AND ((requester_id = NEW.blocker_id |        SET status = 'withdrawn', closed_at = now()\n     WHERE false\n       AND ((requester_id = NEW.blocker_id
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -82,7 +82,7 @@ vi.mock("@/components/declutter/DeclutterPriceHint", () => ({ default: () => nul
 vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => h.last }));
 vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<object>()), fetchSellerDefaults: async () => null, saveSellerDefaults: async () => true }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [], fetchItemPickupPlaces: async () => [] }));
-vi.mock("@/lib/declutter/handover", async (orig) => ({ ...(await orig<object>()), fetchItemPickupWindows: async () => [] }));
+vi.mock("@/lib/declutter/handover", async (orig) => ({ ...(await orig<object>()), fetchItemPickupWindows: async () => [], fetchFreeAskWeekdays: async () => null }));
 vi.mock("@/lib/declutter/porchDays", () => ({ fetchMyPorchDays: async () => null, saveMyPorchDays: async () => [], PORCH_DAYS_NOT_DEPLOYED: "not_deployed" }));
 vi.mock("@/lib/declutter/moves", async (orig) => ({ ...(await orig<object>()), fetchMyMoveOutDate: async () => null, fetchMyMoveItems: async () => [], fetchMyMovingSale: async () => null }));
 vi.mock("@/integrations/supabase/client", () => {
@@ -92,6 +92,8 @@ vi.mock("@/integrations/supabase/client", () => {
   });
   return { supabase: deep("supabase") };
 });
+// Q4-79 DEC-309: the strikes gate has its own test (q4-79.test.tsx); here it lets the sell screen through.
+vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
 vi.mock("@/lib/declutter/api", () => {
   const rec = <T,>(name: string, v: T) => async () => { h.calls.push(name); return v; };
   return {
@@ -119,6 +121,7 @@ import { SELL_ONE_KEY } from "@/lib/declutter/bunchSaved";
 import { GUEST_SELL_RESUME_PATH } from "@/lib/guestSellDraft";
 import { t } from "@/lib/i18n/language";
 import { enSellForm } from "@/lib/i18n/enSellForm";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esSellForm } from "@/lib/i18n/esSellForm";
 import { enDeclPayout } from "@/lib/i18n/enDeclPayout";
 import { esDeclPayout } from "@/lib/i18n/esDeclPayout";
@@ -308,8 +311,8 @@ describe("Q4-33: listing an item", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
     await screen.findByRole("heading", { name: "Create your free account to post" });
     expect(screen.queryByText(enSellForm["sf.sizeProblem"])).toBeNull();
-    // Control: signed in, the size is asked (on this same screen, with the Pickup box). The writer runs on the kept
-    // photos after sign-up (DEC-322); here it fails, so nothing answered the size.
+    // Signed in, the size no longer stops Post either (DEC-313, Q4-56): with nothing answering it (the writer runs on
+    // the kept photos after sign-up, DEC-322, and here it fails) it follows the category and says it is our guess.
     cleanup();
     h.user = { id: "u-new" };
     h.aiFails = true;
@@ -317,7 +320,9 @@ describe("Q4-33: listing an item", () => {
     await screen.findByText("Your listing is here, ready to post.");
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     const marked = await screen.findAllByTestId("sell-form-problem");
-    expect(marked.map((m) => m.getAttribute("data-problem-at"))).toContain("size");
+    expect(marked.length).toBeGreaterThan(0);
+    expect(marked.map((m) => m.getAttribute("data-problem-at"))).not.toContain("size");
+    expect(document.querySelector('[data-summary-row="size"] [data-summary-value]')?.textContent).toMatch(/, our guess$/);
   });
 
   it("FTU-1238: each photo shows as soon as it is ready, not after the slowest one in the pick", async () => {
@@ -375,7 +380,7 @@ describe("Q4-33: listing an item", () => {
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
     fireEvent.click(screen.getByRole("button", { name: "Add price" }));
     fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add size" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit size" }));
     fireEvent.click(await screen.findByRole("radio", { name: "Small (fits in a car)" }));
     pickCategoryAndCondition();
     fireEvent.click(document.getElementById("sell-tax")!);
@@ -446,8 +451,10 @@ describe("Q4-64: free items", () => {
     expect(enSellForm["sf.freeNote"]).toBe("People nearby ask for it and pick a pickup time from your times. You pick who gets it, and they pick it up from your porch. No offers, no price drops, nothing charged.");
     expect(enSellForm["sf.freeNote"]).not.toMatch(/claim/i);
     expect(esSellForm["sf.freeNote"]).toMatch(/Usted escoge quién/);
-    expect(read("src/components/declutter/DeclutterSellChooser.tsx")).toContain('line="Neighbors ask, you pick who gets it."');
-    expect(read("src/components/declutter/DeclutterSellChooser.tsx")).not.toContain("Someone nearby picks it up.");
+    // Q4-56 (DEC-314): the chooser's card line is the dsc.freeLine key now.
+    expect(read("src/components/declutter/DeclutterSellChooser.tsx")).toContain('title={t("dsc.free")} line={t("dsc.freeLine")}');
+    expect(enDeclSell["dsc.freeLine"]).toBe("Neighbors ask, you pick who gets it.");
+    expect(read("src/components/declutter/DeclutterSellChooser.tsx") + enDeclSell["dsc.freeLine"]).not.toContain("Someone nearby picks it up.");
     // The other give-away words that said "claim" (sf.ds.freeBody, lp.b.freeNote, decl.lwn.askFree), in both languages.
     expect(enSellForm["sf.ds.freeBody"]).toBe("Free: people ask, you pick who gets it. No offers or price drops.");
     expect(enListingParts["lp.b.freeNote"]).toBe("Free items: people nearby ask, you pick who gets it, and they pick it up from your porch. No offers, no price drops.");
@@ -461,11 +468,19 @@ describe("Q4-64: free items", () => {
 
 // Behaviour on real Postgres: src/test/pglite/declutterFreeItemsPorchAndBannedAskers.pglite.mjs (3x replay, 4 mutants
 // fail). This binds the NEWEST definitions (comments blanked) to the same rules, so a later restatement can't drop them.
+/** The newest migration whose text creates `marker` (a trigger or a one-time backfill, which no function restates). */
+function ddlMigration(marker: string): string {
+  const dir = join(process.cwd(), "supabase/migrations");
+  const hits = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort().filter((f) => readFileSync(join(dir, f), "utf8").includes(marker));
+  expect(hits.length, marker).toBeGreaterThan(0);
+  return readFileSync(join(dir, hits[hits.length - 1]), "utf8");
+}
 describe("Q4-64: free items on the server (20261204004921)", () => {
   const flat = (x: string) => x.replace(/\s+/g, " ");
   it("DEC-387: the auto-free sweep gives a listing with no porch way the porch, as a new free listing has", () => {
     const fn = newestFunction("declutter_auto_free_due");
-    expect(fn.file).toBe("20261204004921_declutter_free_items_porch_and_banned_askers.sql");
+    // Q4-53 DEC-085 restated it (close_reason 'free' only); Q4-80 DEC-350 restated it again (paused days don't count).
+    expect(fn.file).toBe("20261211003000_declutter_away_back_notice_and_paused_clock.sql");
     expect(flat(fn.body)).toContain("ELSE array_append(handovers, 'porch') END");
     expect(flat(fn.body)).toContain("porch_ok = CASE WHEN 'porch' = ANY (COALESCE(handovers, ARRAY['porch']::text[])) THEN porch_ok ELSE true END");
     expect(enListingParts["lp.afExplainer"]).toContain("you pick who gets it, and they pick it up from your porch");
@@ -482,12 +497,14 @@ describe("Q4-64: free items on the server (20261204004921)", () => {
     expect(flat(list.body)).toContain("AND NOT public.declutter_member_out(r.requester_id)");
     const close = newestFunction("declutter_close_free_asks_on_ban");
     expect(flat(close.body)).toContain("UPDATE public.declutter_free_requests SET status = 'expired', closed_at = now() WHERE requester_id = NEW.user_id AND status = 'open';");
-    const mig = read("supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql");
+    // The trigger and the backfills are DDL, not functions: read from the migration that wrote them, found by its
+    // content (Q4-53, 20261209210000, restated two other functions of that file, so the file is no longer theirs).
+    const mig = ddlMigration("CREATE TRIGGER declutter_close_free_asks_on_ban");
     expect(mig).toContain("AFTER UPDATE OF ban_status ON public.profiles");
   });
   it("DEC-385: a block closes the open free asks between the two, either way round, so every count agrees with the item page", () => {
     const fn = newestFunction("declutter_close_offers_across_block");
-    expect(fn.file).toBe("20261204004921_declutter_free_items_porch_and_banned_askers.sql");
+    expect(fn.file).toBe("20261209210000_q4_53_declutter_offers_bundles_recheck.sql"); // Q4-53 DEC-091 / DEC-085 restated it: bundle asks close too, offers say 'blocked'
     const body = flat(fn.body);
     expect(body).toContain("UPDATE public.declutter_free_requests SET status = 'withdrawn', closed_at = now() WHERE status = 'open' AND ((requester_id = NEW.blocker_id AND seller_id = NEW.blocked_id) OR (requester_id = NEW.blocked_id AND seller_id = NEW.blocker_id));");
     // The offers it closed before are still closed (restated, not replaced).
@@ -498,7 +515,7 @@ describe("Q4-64: free items on the server (20261204004921)", () => {
   it("DEC-384 / DEC-385 (review pass): the third strike closes asks, and backfills close the ones already out or blocked", () => {
     const strike = newestFunction("declutter_close_free_asks_on_strike");
     expect(flat(strike.body)).toContain("IF public.declutter_active_strike_count(NEW.user_id) >= 3 THEN UPDATE public.declutter_free_requests SET status = 'expired', closed_at = now() WHERE requester_id = NEW.user_id AND status = 'open';");
-    const mig = flat(blankSqlComments(read("supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql")));
+    const mig = flat(blankSqlComments(ddlMigration("CREATE TRIGGER declutter_close_free_asks_on_strike")));
     expect(mig).toContain("AFTER INSERT ON public.declutter_strikes FOR EACH ROW EXECUTE FUNCTION public.declutter_close_free_asks_on_strike();");
     expect(mig).toContain("UPDATE public.declutter_free_requests SET status = 'expired', closed_at = now() WHERE status = 'open' AND public.declutter_member_out(requester_id);");
     expect(mig).toContain("UPDATE public.declutter_free_requests r SET status = 'withdrawn', closed_at = now() WHERE r.status = 'open' AND EXISTS (SELECT 1 FROM public.user_blocks b WHERE (b.blocker_id = r.requester_id AND b.blocked_id = r.seller_id) OR (b.blocker_id = r.seller_id AND b.blocked_id = r.requester_id));");

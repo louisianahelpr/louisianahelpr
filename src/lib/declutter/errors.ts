@@ -42,6 +42,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   request_not_found: "That ask isn't open any more.",
   request_not_open: "That person took back their ask. Pick someone else.",
   request_time_passed: "Their pickup time has passed. Pick someone else.",
+  // DEC-383 (20261210180000): a free pickup is called off only before its time; after that, a miss is a no-show.
+  free_pickup_time_came: "The pickup time has come, so it can't be cancelled now. Message them on the order.",
   requester_unavailable: "That person can't take items right now. Pick someone else.",
   free_order: "These items are free. Choose a pickup and tap Confirm and pick a time.",
   not_free_order: "Some of these items have a price. Check out to pay for them.",
@@ -61,7 +63,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   pickup_windows_required: "Add at least one pickup time so buyers know when they can come.",
   invalid_pickup_windows: "Each pickup time needs a day, and a start time before its end time.",
   invalid_input: "Something in that request wasn't right. Try again.",
-  price_above_listed: "You can lower the price, or raise it back up to the price you listed it at.",
+  price_above_listed: "Someone already has an offer or a lower price on it, so it can't go above the price you listed it at. You can pause it instead.",
   invalid_price: "The price must be between $1 and $1,000.",
   invalid_floor_price: "Your lowest price must be at least $1 and no more than your asking price.",
   invalid_location: "We couldn't find that pickup address. Check it and try again.",
@@ -104,6 +106,10 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   // Declutter top 5 #5 (20261120015456): away mode.
   invalid_away_date: "Pick a day from tomorrow to 90 days out.",
   not_away: "Your listings aren't paused.",
+  // DEC-348 (fix queue 1203 Q4-80): I'm back refuses, keeping away mode, while the seller can't sell.
+  away_seller_out: "You can't sell on Declutter right now, so your listings stay paused.",
+  // DEC-361 (fix queue 1203 Q4-80, 20261211004000): an older listing with no lowest price and no pickup address saved.
+  listing_no_pickup_spot: "This listing has no pickup address saved. Take it down and post it again to change its price.",
   // Review 11-19 #3: no price cut on top of a running shop sale.
   sale_running: "End your sale to change prices.",
   invalid_action: "That can't be done to this offer.",
@@ -200,6 +206,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   photo_too_old: "That photo was taken more than 10 minutes ago. Take a new one now with your camera.",
   // Audit 1a #4 (20261029201542): the seller puts it out on the buyer's booked day, never before.
   porch_day_not_yet: "Put it out on the day the buyer picked. You can post the porch photo from that day.",
+  // DEC-171 (fix queue 1203 Q4-78, 20261211004102): and never after it.
+  porch_day_over: "Your pickup day has passed. Pick another day with the buyer.",
   already_picked_up: "The buyer already picked up this item.",
   seller_set_out: "The seller set the item out. If it isn't there, report a problem.",
   // Fix queue 12-03 Q1-06 (DEC-156, 20261203175522): the porch seller reports a missed pickup only after the porch photo.
@@ -361,6 +369,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   invalid_status: "That delivery can't be closed that way.",
   unknown_task_source: "That delivery's source isn't known.",
   // Haul-away (20261017070827): its words are in ./haulAwayErrors (loaded only with the haul-away code, Q178).
+  // DEC-093 (20261209210000): accept or counter while an edited listing is re-checked.
+  item_in_review: "This listing is being checked. Try again in a few minutes.",
 };
 
 /**

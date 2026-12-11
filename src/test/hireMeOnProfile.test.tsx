@@ -2,7 +2,8 @@
  * "Hire me" on a Helpr's public page /u/<handle> (owner 2026-11-04 8:31 AM, OWNER-DECISIONS: "'Hire me' on every
  * Helpr's page; link -> Hire me -> creates the listing offered to that Helpr; free for everyone; get rid of
  * memberships reference").
- *  - a guest's Hire me goes through signup and back to this page with ?hire=1;
+ *  - a guest's Hire me opens Post a job too (FTU-0201); only a server that still answers not_signed_in sends the
+ *    guest through signup and back to this page with ?hire=1;
  *  - a member's tap asks rpc_hire_target_by_handle for the id and opens Post a job with the direct offer set;
  *  - arriving back with ?hire=1 continues the tap ONCE; a refusal shows its words and goes nowhere;
  *  - never on your own page; nothing in the flow names a plan or membership;
@@ -62,6 +63,7 @@ const show = (path: string) =>
         <Routes>
           <Route path="/u/:handle" element={<><PublicProfilePage /><Where /></>} />
           <Route path="/post-job" element={<Where />} />
+          <Route path="/signup" element={<Where />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
@@ -80,12 +82,19 @@ beforeEach(() => {
 });
 
 describe("Hire me on /u/<handle>", () => {
-  it("a guest's Hire me goes through signup and back to this page to continue", async () => {
-    answer({});
+  it("a guest's Hire me opens Post a job with the offer set; sign-up comes at its last step (FTU-0201)", async () => {
+    answer({ data: HELPR });
     show("/u/eli-b");
-    const link = await screen.findByRole("link", { name: "Hire me" });
-    expect(link.getAttribute("href")).toBe(`/signup?redirect=${encodeURIComponent("/u/eli-b?hire=1")}`);
     expect(rpc).not.toHaveBeenCalledWith("rpc_hire_target_by_handle", expect.anything());
+    fireEvent.click(await screen.findByRole("button", { name: "Hire me" }));
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/post-job?offerTo=${HELPR}`));
+  });
+
+  it("a guest goes through signup and back to this page while the server still wants an account", async () => {
+    answer({ error: { message: "not_signed_in", code: "42501" } });
+    show("/u/eli-b");
+    fireEvent.click(await screen.findByRole("button", { name: "Hire me" }));
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe(`/signup?redirect=${encodeURIComponent("/u/eli-b?hire=1")}`));
   });
 
   it("a member's tap opens Post a job with the direct offer to that Helpr set", async () => {

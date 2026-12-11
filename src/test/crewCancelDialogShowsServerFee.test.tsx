@@ -44,7 +44,7 @@ describe("the crew dialog (Q2557)", () => {
     invoke.mockResolvedValue({ data: { can_cancel: true, fee_cents: 1234, fee_percent: 25, back_to_you_cents: null, unquoted_reason: "crew", charge_state: null }, error: null });
     rpc.mockResolvedValue({ data: { action: "none", cancellation_fee: 12.34 }, error: null });
     render(<CancellationDialog {...props} />);
-    const btn = await screen.findByRole("button", { name: /^cancel · pay \$12\.34$/i });
+    const btn = await screen.findByRole("button", { name: /^cancel job · \$12\.34 to your crew$/i });
     fireEvent.click(btn);
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("poster_cancel_job", expect.anything()));
     const args = rpc.mock.calls.find(([n]) => n === "poster_cancel_job")?.[1] as Record<string, unknown>;
@@ -54,7 +54,7 @@ describe("the crew dialog (Q2557)", () => {
   it("no server fee: the dialog's own crew estimate stays", async () => {
     invoke.mockResolvedValue({ data: { can_cancel: true, fee_cents: null, fee_percent: null, back_to_you_cents: null, unquoted_reason: "crew", charge_state: null }, error: null });
     render(<CancellationDialog {...props} />);
-    expect(await screen.findByRole("button", { name: /^cancel · pay \$/i })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^cancel job · \$\d.* to your crew$/i })).toBeTruthy();
     await waitFor(() => expect(invoke).toHaveBeenCalled());
     expect(screen.queryByRole("button", { name: /\$12\.34/ })).toBeNull();
   });

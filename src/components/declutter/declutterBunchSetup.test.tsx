@@ -176,7 +176,9 @@ describe("Sell a bunch: the photo step says what is sent", () => {
     renderFlow();
     const words = document.querySelector('[aria-labelledby="bunch-photos"]')!.textContent!;
     expect(words).toContain("Smaller copies, with location data removed, are sent to sort them and write your listings.");
-    expect(words).toContain("Nothing is saved or shown to buyers until you list.");
+    // DEC-328 / FTU-1239 (Q4-79): photos DO go up while sorting, so it says so; "Nothing is saved" was false.
+    expect(words).toContain("Your photos start uploading while you check them, so listing is quick. Buyers see nothing until you list.");
+    expect(words).not.toMatch(/nothing is saved/i);
     expect(words).not.toMatch(/nothing goes up/i);
     // Audit 11-10 F339: the privacy line sits under the Add photos button; the intro is one short line.
     const note = document.querySelector("[data-bunch-privacy]")!;

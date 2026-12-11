@@ -37,4 +37,8 @@ export const esGuest: Record<keyof typeof enGuest, string> = {
   "g.reservedFreeBody": "Si esa persona no elige una hora de recogida a tiempo, vuelve a estar gratis. Regístrese gratis para guardarlo y enterarse si pasa.",
   // V-052 (Q3-04)
   "g.giveawayShort": "25 días",
+  // V-204 (Q4-62)
+  "g.q462.wantedHead": "Lo que buscan sus vecinos",
+  "g.q462.wantedMembers": "Las publicaciones de lo que se busca son solo para miembros, así que necesita iniciar sesión para verlas.",
+  "g.q462.forSaleHead": "En venta cerca de usted",
 };

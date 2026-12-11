@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RouteWaitNotice } from "@/components/RouteWaitNotice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TITLE_TOP_ROW } from "@/components/sections/browseHeaderSpacing";
 import { PageScaffold } from "@/components/ui/PageScaffold";
@@ -132,6 +133,8 @@ function Frame({ children }: { children: ReactNode }) {
   const titleInBar = useHeaderInDesktopBar();
   return (
     <div role="status" aria-live="polite" aria-busy="true" data-testid="messages-route-skeleton">
+      {/* FTU-1128: the same slow / offline / too-long stages every route skeleton shows (RouteWaitNotice). */}
+      <RouteWaitNotice />
       {!titleInBar && <h1 className="sr-only">Inbox</h1>}
       <span className="sr-only">Loading messages…</span>
       {children}

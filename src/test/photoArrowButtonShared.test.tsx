@@ -36,9 +36,9 @@ describe("the Declutter gallery arrows are the shared PhotoArrowButton, class fo
     const tags = [...s.matchAll(/<PhotoArrowButton\b[\s\S]*?<Chevron/g)].map((m) => m[0]);
     expect(tags.length).toBeGreaterThan(1);
     expect(tags.length).toBe(2);
-    expect(tags[0]).toContain('aria-label="Previous photo"');
+    expect(tags[0]).toContain('aria-label={wordInLang("ip.prevPhoto", "Previous photo")}');
     expect(tags[0]).toContain('className="left-3"');
-    expect(tags[1]).toContain('aria-label="Next photo"');
+    expect(tags[1]).toContain('aria-label={wordInLang("ip.nextPhoto", "Next photo")}');
     expect(tags[1]).toContain('className="right-3"');
   });
 });

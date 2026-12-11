@@ -8,7 +8,7 @@ import { keptDraftInCategory } from "@/hooks/useDraftJob";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lookupParishByZip } from "@/lib/parishLookup";
+import { resolveParishByZip } from "@/lib/parishLookup";
 import { report } from "@/lib/errorLogger";
 import { JOB_READABLE_COLUMNS, readJobsAheadOfDb, readableJobRow } from "@/lib/jobColumns";
 import { fetchJobAccessNote } from "@/hooks/useJobAccessNote";
@@ -19,6 +19,8 @@ import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { recordBookingSourceFor } from "@/lib/bookMe";
 import { readMatchmakerLink } from "@/lib/matchmakerLink";
 import { loadModule, untilReload } from "@/lib/loadModule";
+import { finishSchedule, isFinishLink, prefillJobId, type FinishScheduleRow } from "./finishPostLink";
+import { markPrefilled } from "./prefillOnce";
 import { rebookExtras, type DraftExtras, type PostTaxKind, type RebookRow } from "./draftExtras";
 
 // Loaded alone, then called: work chained straight onto import() runs inside Vite's preload wrapper, where a
@@ -83,7 +85,14 @@ export interface UseJobFormEffectsParams {
   setRecurrenceInterval: (v: string) => void;
   /** Q768: an imported STR turnover pre-fills the checkout date. */
   setDateNeeded?: (v: string) => void;
+  /** FTU-0292: a finish link (finishPostLink.ts) keeps the unpaid job's time and window, then says it loaded. */
+  setStartTime?: (v: string) => void;
+  setIsFlexibleSchedule?: (v: boolean) => void;
+  setDateWindowEnd?: (v: string | null) => void;
+  onFinishLoaded?: () => void;
   setParish: (v: string | null) => void;
+  /** JOB-050: the 5-digit ZIP Louisiana has no parish for, or null (zipCheck.ts). */
+  setZipNotFound?: (zip: string | null) => void;
   setOfferToHelperId: (v: string | null) => void;
   setOfferToHelperName: (v: string) => void;
   /** JOB-046: a repost copies these too (optional: not every caller has them). */
@@ -102,6 +111,8 @@ export interface UseJobFormEffectsParams {
    *  (already booked / paying -> its job; not approved or unreadable -> a plain
    *  Post a Job), so the submit never links or pays twice (lh-money-escrow #3). */
   onMaintenanceUnusable?: (linkedJobId: string | null) => void;
+  /** JOB-063: this tab already filled the form from this link (prefillOnce.ts); the kept draft opens instead. */
+  skipPrefill?: boolean;
   // Autosave fields
   title: string;
   description: string;
@@ -163,7 +174,12 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     setIsRecurring,
     setRecurrenceInterval,
     setDateNeeded,
+    setStartTime,
+    setIsFlexibleSchedule,
+    setDateWindowEnd,
+    onFinishLoaded,
     setParish,
+    setZipNotFound,
     setOfferToHelperId,
     setOfferToHelperName,
     setTaxKind,
@@ -210,6 +226,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     recurrenceWeeks,
     seriesSplitOk,
     offerResponseHours,
+    skipPrefill = false,
   } = params;
 
   useEffect(() => {
@@ -294,14 +311,18 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
 
   // One-tap rebook: load from query params
   useEffect(() => {
-    const rebookId = searchParams.get("rebook");
+    if (skipPrefill) return; // JOB-063
+    // FTU-0292: a finish link loads the same row, plus its day and time (finishPostLink.ts).
+    const rebookId = prefillJobId(searchParams);
+    const finishing = isFinishLink(searchParams);
     if (rebookId) {
       // Named columns, not `*`: jobs.offered_to_helper_id is not selectable
       // (20260915045110), and a rebook never copies an offer anyway.
       // Q1461: + the materials note, through readJobsAheadOfDb (42703 on a
       // database behind this build: asked again without it).
       // JOB-046: + tax_kind (ahead of the database too), so a taxed repost keeps its answer.
-      void readJobsAheadOfDb(`${JOB_READABLE_COLUMNS}, materials_note, tax_kind`, (columns) =>
+      // FTU-0292: a finish link also reads the day window (ahead of the database too, so the retry drops it).
+      void readJobsAheadOfDb(`${finishing ? "date_window_end, " : ""}${JOB_READABLE_COLUMNS}, materials_note, tax_kind`, (columns) =>
         supabase.from("jobs").select(columns).eq("id", rebookId).single(),
       ).then(({ data: raw, error }) => {
         if (error || !raw) {
@@ -347,6 +368,14 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
           // The rebook still works without them; the poster can retype.
           (err) => report(err, { severity: "warning", tags: { source: "useJobFormEffects.rebookAccessNote" } }),
         );
+        if (finishing) {
+          // FTU-0292: the post they started keeps its day, time and window (set before the repeat, which reads the day).
+          const when = finishSchedule(data as unknown as FinishScheduleRow);
+          setDateNeeded?.(when.dateNeeded);
+          setStartTime?.(when.startTime);
+          setIsFlexibleSchedule?.(when.isFlexibleSchedule);
+          setDateWindowEnd?.(when.dateWindowEnd);
+        }
         setIsRecurring(data.is_recurring || false);
         setRecurrenceInterval(data.recurrence_interval || "weekly");
         // JOB-046: "Licensed only", the taxed-work answer, photo proof, the crew, urgent and the repeat days. Set
@@ -362,10 +391,12 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
         if (data.is_recurring && extra.recurrenceDays) setRecurrenceDays?.(extra.recurrenceDays);
         if (data.is_recurring && extra.recurrenceWeeks !== undefined) setRecurrenceWeeks?.(extra.recurrenceWeeks);
         setSeriesSplitOk?.(extra.seriesSplitOk);
+        markPrefilled(searchParams); // JOB-063
+        if (finishing) onFinishLoaded?.();
       });
       return;
     }
-  }, [searchParams]);
+  }, [searchParams, skipPrefill]);
 
   // Q768: an imported STR turnover (`?turnover=<event id>`, from the sync's
   // notice) pre-fills a cleaning job. The sync no longer creates an unpaid
@@ -373,6 +404,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
   useEffect(() => {
     const turnoverId = searchParams.get("turnover");
     if (!turnoverId) return;
+    if (skipPrefill) return; // JOB-063
     let live = true;
     fetchTurnoverPrefill(turnoverId).then(
       (p) => {
@@ -399,6 +431,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
         } else {
           setStreetAddress(p.location);
         }
+        markPrefilled(searchParams); // JOB-063
       },
       (err) => {
         report(err, { severity: "warning", tags: { source: "useJobFormEffects.turnoverPrefill" } });
@@ -407,7 +440,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     );
     return () => { live = false; };
     // The setters are stable useState setters; the param is the trigger.
-  }, [searchParams]);
+  }, [searchParams, skipPrefill]);
 
   // Declutter "Add a Helpr" (`?declutterOrder=<order id>&help=<kind>`, from
   // the paid order's card): pre-fill an assembly or handyman job for the
@@ -462,13 +495,15 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
   useEffect(() => {
     const raw = searchParams.get(MOVING_DAY_PARAM);
     if (!raw) return;
+    if (skipPrefill) return; // JOB-063
     const p = buildMovingDayPrefill(raw, todayYmd());
     setCategory(p.category);
     setTitle(p.title);
     setDescription(p.description);
     if (p.dateNeeded) setDateNeeded?.(p.dateNeeded);
+    markPrefilled(searchParams); // JOB-063
     // The setters are stable useState setters; the param is the trigger.
-  }, [searchParams]);
+  }, [searchParams, skipPrefill]);
 
   // Matchmaker link (B59, owner-approved growth item): `?mm=1&cat=...` from
   // Admin -> Growth links fills a normal, editable job. Every value is
@@ -476,14 +511,16 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
   useEffect(() => {
     const mm = readMatchmakerLink(searchParams);
     if (!mm) return;
+    if (skipPrefill) return; // JOB-063
     setCategory(mm.category);
     setTitle(mm.title);
     if (mm.description) setDescription(mm.description);
     if (mm.town) setCity(mm.town);
     if (mm.zip) setZipCode(mm.zip);
     if (mm.price !== null) setBudget(String(mm.price));
+    markPrefilled(searchParams); // JOB-063
     // The setters are stable useState setters; the params are the trigger.
-  }, [searchParams]);
+  }, [searchParams, skipPrefill]);
 
   // Rentals S1 (Q39): an approved maintenance request (`?maintenance=<id>`,
   // from the Rentals request screen) pre-fills a normal job; the landlord
@@ -491,6 +528,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
   useEffect(() => {
     const requestId = searchParams.get("maintenance");
     if (!requestId) return;
+    if (skipPrefill) return; // JOB-063
     let live = true;
     // Loaded only for a maintenance post: it reads the Rentals words, which stay off
     // Post a Job's first screen (check-deferred-vendors). A failed chunk load lands in the
@@ -523,6 +561,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
         } else {
           setStreetAddress(p.location);
         }
+        markPrefilled(searchParams); // JOB-063
       },
       (err) => {
         report(err, { severity: "warning", tags: { source: "useJobFormEffects.maintenancePrefill" } });
@@ -534,7 +573,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     );
     return () => { live = false; };
     // The setters are stable useState setters; the param is the trigger.
-  }, [searchParams]);
+  }, [searchParams, skipPrefill]);
 
   /*
    * `?budget=<dollars>` is DELIBERATELY NOT CONSUMED. It is not dead code we
@@ -563,7 +602,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
   // anything the user already typed or a loaded draft/rebook value.
   useEffect(() => {
     if (!profile) return;
-    if (searchParams.get("rebook")) return; // rebook fills its own location
+    if (prefillJobId(searchParams)) return; // rebook (and a finish link) fills its own location
     setAddrState((prev) => prev || "LA");
     const loc = (profile.location || "").trim();
     if (loc) setCity((prev) => prev || loc.split(",")[0].trim());
@@ -612,9 +651,14 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
   // Auto-lookup parish from zip (for Louisiana sales tax)
   useEffect(() => {
     const cleaned = zipCode.replace(/\D/g, "");
-    if (cleaned.length !== 5) { setParish(null); return; }
+    if (cleaned.length !== 5) { setParish(null); setZipNotFound?.(null); return; }
     let cancelled = false;
-    lookupParishByZip(cleaned).then((p) => { if (!cancelled) setParish(p); });
+    // JOB-050: the status, not just the parish: an unknown ZIP is told on the field (a failed lookup stays quiet).
+    resolveParishByZip(cleaned).then((r) => {
+      if (cancelled) return;
+      setParish(r.status === "resolved" ? r.parish : null);
+      setZipNotFound?.(r.status === "unknown-zip" ? r.zip : null);
+    });
     return () => { cancelled = true; };
   }, [zipCode]);
 

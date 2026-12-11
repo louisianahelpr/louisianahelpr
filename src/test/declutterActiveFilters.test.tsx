@@ -1,5 +1,5 @@
 // @mutate src/components/declutter/DeclutterActiveFilters.tsx |   if (f.porchOnly) out.push( |   if (f.porchOnly && f.ways.length === 0) out.push(
-// @mutate src/components/declutter/DeclutterBrowseView.tsx |         <DeclutterActiveFilters filters={filters} maxMiles={from ? maxMiles : null} onChange={(next) => { setFilters(next.filters); setMaxMiles(next.maxMiles); }} />\n |
+// @mutate src/components/declutter/DeclutterBrowseView.tsx |     const chips = <DeclutterActiveFilters filters={filters} maxMiles={from ? maxMiles : null} onChange={(next) => { setFilters(next.filters); setMaxMiles(next.maxMiles); }} />; |     const chips = null;
 /**
  * F055 (UI audit 11-09): after applying a filter only a tiny "1" on the filter icon said the list was filtered. Every
  * filter that is on now shows as a removable chip above the cards; the count on the icon and the chips agree.

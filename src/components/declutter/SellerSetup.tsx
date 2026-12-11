@@ -24,6 +24,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAgeGate } from "@/hooks/useAgeGate";
@@ -31,46 +33,54 @@ import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { anyNeeded, saveSellerSetup, setupNeeds, type SetupNeeds } from "@/lib/declutter/sellerSetupSave";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
-import { PickupTimesEditor, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
+import { FIRST_SALE_WINDOWS, PickupTimesEditor, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
 import { SellerAddressField } from "./SellerAddressField";
-import { NO_CITY_IN_ADDRESS } from "./sellForm";
+import { noCityInAddress } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { useSavedPickup } from "./useSavedPickup";
+import { SELLER_DEFAULTS } from "@/lib/declutter/sellerDefaults";
 import "@/lib/i18n/enSellForm";
-import { t as tr } from "@/lib/i18n/language";
+import "@/lib/i18n/enListingParts";
+import "@/lib/i18n/enDeclSell";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
 
-
-/** F124: what a first-timer gets without being asked, in plain words, with where to change it. */
-const SETUP_DEFAULTS_WORDS =
-  "We set the rest for you: porch pickup, the price lowers 5% each evening down to half your asking price, offers on, trades off, and it never turns free on its own.";
 
 function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: SetupNeeds; savedWindows: PickupWindow[] }) {
+  useLanguage();
   const qc = useQueryClient();
   const [address, setAddress] = useState("");
   const place = useExactAddressPoint();
   const [area, setArea] = useState("");
-  // No day is picked for them (audit single-free #16): a guessed pickup time would be a promise they never made.
-  const [windows, setWindows] = useState<PickupWindow[]>([]);
+  // FTU-1234 (fix queue 12-03): the times start at every day 5-8 PM, the same start the one-item screen uses
+  // (FirstSalePickup), SHOWN as one line with Change, never hidden (audit single-free #16), so a first-timer is not
+  // made to build a weekly schedule before any photo step.
+  const [windows, setWindows] = useState<PickupWindow[]>(FIRST_SALE_WINDOWS);
+  const [changing, setChanging] = useState(false);
+  // V-241: until the seller changes them, the starting times are a suggestion, said as "No pickup times yet".
+  const [picked, setPicked] = useState(false);
+  const pickTimes: typeof setWindows = (f) => { setPicked(true); setWindows(f); };
   const [problem, setProblem] = useState<string | null>(null);
+  // V-236 (fix queue 12-03, Q3-38): the price drops are a switch the seller sees, on as before (SELLER_DEFAULTS).
+  const [drops, setDrops] = useState(SELLER_DEFAULTS.drops);
 
   const save = useMutation({
     mutationFn: async () => {
       if (needs.pickup && address.trim().length < 5) throw new Error("setup_address");
       if (needs.times && pickupWindowsProblem(windows)) throw new Error("setup_times");
-      await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc });
+      await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops });
     },
     onError: (err) => {
       const code = err instanceof Error ? err.message : "";
       // The note under the address says what to do, with "I'm at this address".
       if (code === "address_not_exact") return;
       const said: Record<string, string> = {
-        setup_address: "Add your pickup address.",
+        setup_address: tr("dsu.addAddress"),
         setup_times: pickupWindowsProblem(windows) ?? "",
-        invalid_location: "We couldn't find that address. Check the street, city and ZIP.",
+        invalid_location: tr("dsu.notFound"),
         // The lookup itself is down: the address may be fine, so this never reads as "not found".
         address_lookup_unavailable: declutterErrorMessage({ message: "address_lookup_unavailable" }),
-        setup_area: NO_CITY_IN_ADDRESS,
+        setup_area: noCityInAddress(),
       };
       if (said[code]) setProblem(said[code]);
       else toast.error(declutterErrorMessage(err));
@@ -79,29 +89,38 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
   });
 
   return (
-    <AppPage title="Set up selling" backTo="/declutter?tab=selling" narrow>
+    <AppPage title={tr("dsu.title")} backTo="/declutter?tab=selling" narrow>
       {/* Q2582 (audit 1102a): the 576px column starts under the title. Deep audit 11-22 #47: both are one centered
           column (AppPage `narrow`), so it starts under the title AND leaves no empty band on one side. */}
       <div className="space-y-6" data-seller-setup="">
         <p className="text-ds-15 text-foreground">
-          Buyers need to know where and when they can get your things. Set this once and every listing uses it. You can change it any time in Settings.
+          {tr("dsu.intro")}
         </p>
         {needs.pickup && (
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-pickup="">
-            <label htmlFor="setup-address" className="block text-ds-15 font-semibold text-foreground">Pickup address</label>
-            <SellerAddressField id="setup-address" ariaLabel="Pickup address" value={address} place={place} onChange={(a, city) => { setAddress(a); setArea(city); setProblem(null); }} />
+            <label htmlFor="setup-address" className="block text-ds-15 font-semibold text-foreground">{tr("dsu.address")}</label>
+            <SellerAddressField id="setup-address" ariaLabel={tr("dsu.address")} value={address} place={place} onChange={(a, city) => { setAddress(a); setArea(city); setProblem(null); }} />
             <AddressNeedsExactSpot typedAddress={address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} />
-            <p className="text-ds-13 text-muted-foreground">Private. Only the buyer who pays gets it. Other buyers see your town.</p>
+            <p className="text-ds-13 text-muted-foreground">{tr("dsu.addressPrivate")}</p>
           </section>
         )}
         {needs.times && (
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-times="">
-            <h2 className="text-ds-15 font-semibold text-foreground">When buyers can come</h2>
+            <h2 className="text-ds-15 font-semibold text-foreground">{tr("dsu.when")}</h2>
             {/* V-241: with no day picked yet, it says so the same way Declutter settings and Sell do. */}
-            {windows.length === 0
-              ? <p className="text-ds-13 text-muted-foreground" data-setup-no-times="">{tr("sf.fs.setupNoTimes")}</p>
-              : <p className="text-ds-13 text-muted-foreground">Buyers pick one of these times.</p>}
-            <PickupTimesEditor windows={windows} setWindows={setWindows} />
+            {windows.length === 0 && <p className="text-ds-13 text-muted-foreground" data-setup-no-times="">{tr("sf.fs.setupNoTimes")}</p>}
+            {/* FTU-1234: one line, as on the one-item screen; the day chips only behind Change. */}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <p className="min-w-0 flex-1 text-ds-14 text-foreground [overflow-wrap:anywhere]">
+                <span className="font-semibold" data-setup-times-label="">{tr(picked ? "sf.fs.times" : "sf.fs.setupTimesNone")}</span>{" "}
+                <span data-setup-times-line="">{daysAndHours(windows)}</span>
+              </p>
+              <InlineTextButton className="text-ds-14 font-semibold text-[hsl(var(--sage-ink))]" aria-expanded={changing} data-setup-times-change=""
+                onClick={() => setChanging((c) => !c)}>
+                {changing ? tr("sf.fs.done") : tr("sf.fs.change")}
+              </InlineTextButton>
+            </div>
+            {changing && <PickupTimesEditor windows={windows} setWindows={pickTimes} />}
           </section>
         )}
         {/* V-238 (fix queue 12-03, Q3-38): the intro says "where and when", so a seller whose times are already saved
@@ -114,15 +133,28 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
             </p>
           </section>
         )}
+        {/* V-236: F124 still asks nothing here, but the drops a first-timer gets are a visible switch in normal text, not
+            in the fine print below, so no one is surprised to see their price lower. */}
+        {needs.defaults && (
+          <section className="flex items-start gap-3 rounded-[20px] border border-border bg-card p-4" data-setup-drops={drops ? "on" : "off"}>
+            <label htmlFor="setup-drops" className="min-w-0 flex-1">
+              <span className="block text-ds-15 font-semibold text-foreground">{tr("lp.dropsSwitch")}</span>
+              <span className="block text-ds-14 text-foreground" data-setup-drops-line="">
+                {drops ? tr("sf.fs.setupDropsOn", { pct: SELLER_DEFAULTS.dropPct }) : tr("lp.ld.dropsOff")}
+              </span>
+            </label>
+            <Switch id="setup-drops" checked={drops} onCheckedChange={(v) => setDrops(v === true)} />
+          </section>
+        )}
         {needs.defaults && (
           <p className="text-ds-13 text-muted-foreground" data-setup-defaults="">
-            {SETUP_DEFAULTS_WORDS}{" "}
-            <Link to="/declutter/settings" className="font-semibold text-foreground underline underline-offset-2">Change these in Declutter settings</Link>
+            {tr("sf.fs.setupDefaultsRest")}{" "}
+            <Link to="/declutter/settings" className="font-semibold text-foreground underline underline-offset-2">{tr("dsu.changeDefaults")}</Link>
           </p>
         )}
         {problem && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-setup-problem="">{problem}</p>}
         <Button type="button" className="w-full rounded-full" disabled={save.isPending} onClick={() => save.mutate()}>
-          {save.isPending ? "Saving…" : "Save and continue"}
+          {save.isPending ? tr("dsu.saving") : tr("dsu.save")}
         </Button>
       </div>
     </AppPage>
@@ -140,8 +172,8 @@ export function SellerSetupGate({ children }: { children: ReactNode }) {
   if (!userId || underAge) return <>{children}</>;
   if (setup.failed || windows.isError) {
     return (
-      <AppPage title="Sell" backTo="/declutter?tab=selling" narrow>
-        <ErrorState variant="inline" title="We couldn't load your selling settings." body="Check your connection and try again." onRetry={() => { setup.reload(); void windows.refetch(); }} />
+      <AppPage title={tr("dsu.sell")} backTo="/declutter?tab=selling" narrow>
+        <ErrorState variant="inline" title={tr("dsu.loadFailed")} body={tr("dsu.loadFailedBody")} onRetry={() => { setup.reload(); void windows.refetch(); }} />
       </AppPage>
     );
   }

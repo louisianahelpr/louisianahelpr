@@ -256,6 +256,8 @@ export interface MyHandover {
   /** The buyer's no-show report, and when the seller's 24 hours to answer end. */
   no_show_reported_at?: string | null;
   no_show_answer_by?: string | null;
+  /** DEC-173 (Q4-95): the buyer's read only; the seller can't sell right now (declutter_seller_out). Absent before 20261210231722. */
+  seller_out?: boolean;
 }
 
 export async function fetchMyHandover(orderId: string): Promise<MyHandover> {
@@ -296,8 +298,17 @@ export async function handoverPhotoUrl(path: string): Promise<string | null> {
 
 /** "They didn't show", 15 minutes after the booked time (row 94). */
 /** The seller's answer to a buyer's no-show report: a problem for Louisiana Helpr, with the money held. */
-export async function answerNoShow(orderId: string, note: string): Promise<void> {
-  rpcData(await supabase.rpc("declutter_answer_no_show", { p_order_id: orderId, p_note: note }), (e) => rpcErrorMessage("declutter_answer_no_show", e));
+/** DEC-241 (fix queue 12-03 Q4-95): the seller's answer carries up to 3 photos from their problem folder, as the server takes. */
+export async function answerNoShow(orderId: string, note: string, photoPaths: string[] = []): Promise<void> {
+  rpcData(await supabase.rpc("declutter_answer_no_show", { p_order_id: orderId, p_note: note, p_photo_paths: photoPaths }), (e) => rpcErrorMessage("declutter_answer_no_show", e));
+}
+
+/**
+ * FTU-0810 (fix queue 12-03 Q4-95, 20261210231722): the seller who really missed it says so. The order closes now the
+ * way an unanswered report closes at its 24 hours: the buyer gets everything back and the seller gets the strike.
+ */
+export async function sellerMissedIt(orderId: string): Promise<void> {
+  rpcData(await supabase.rpc("declutter_seller_missed_it", { p_order_id: orderId }), (e) => rpcErrorMessage("declutter_seller_missed_it", e));
 }
 
 export async function reportNoShow(orderId: string): Promise<{ result: string }> {
@@ -494,6 +505,15 @@ export async function fetchItemPickupWindows(itemId: string, guest = false): Pro
   return (rpcData(res, (e) => rpcErrorMessage("declutter_item_pickup_windows", e)) ?? []) as SellerWindow[];
 }
 
+/** DEC-386: the weekdays (0 = Sunday .. 6 = Saturday, Central) on which the giver's pick can book a free ask for this
+ *  item (declutter_free_ask_weekdays, 20261209211500; declutter_request_free_at refuses any other day). Null on an
+ *  older server (every day, as before). */
+export async function fetchFreeAskWeekdays(itemId: string): Promise<number[] | null> {
+  const res = await supabase.rpc("declutter_free_ask_weekdays", { p_item_id: itemId });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_free_ask_weekdays")) return null;
+  return (rpcData(res, (e) => rpcErrorMessage("declutter_free_ask_weekdays", e)) ?? []) as number[];
+}
+
 export async function fetchOrderPickupWindows(orderId: string): Promise<{ windows: SellerWindow[]; latestPickupAt: string | null } | null> {
   const res = await supabase.rpc("declutter_order_pickup_windows", { p_order_id: orderId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_order_pickup_windows")) return null;
@@ -608,6 +628,23 @@ export interface AdminProblemDetail {
    * clears set_out_photo_path for the rebooked pickup and keeps the old photo here as evidence. Absent before.
    */
   missed_set_out_photo_path?: string | null;
+  /** DEC-577 (20261209205500): the two people's ids (for their profiles and a message) and active Declutter strikes. */
+  buyer_id?: string | null;
+  seller_id?: string | null;
+  buyer_strikes?: number | null;
+  seller_strikes?: number | null;
+  /** DEC-257: what the buyer asked for on their report. Absent before 20261209205500. */
+  buyer_wants?: "refund" | "swap_fix" | null;
+  /** DEC-244: the refund request behind the problem (its words, photos, state, return proof, the seller's answer). */
+  refund_reason?: string | null;
+  refund_note?: string | null;
+  refund_photo_paths?: string[] | null;
+  refund_status?: string | null;
+  return_way?: string | null;
+  return_dropped_off_at?: string | null;
+  return_photo_path?: string | null;
+  returned_photo_path?: string | null;
+  refund_seller_note?: string | null;
 }
 export interface AdminProblem {
   id: string;
@@ -677,4 +714,16 @@ export async function fetchOpenProblemsForAdmin() {
       .order("created_at", { ascending: true }),
   );
   return rows ?? [];
+}
+
+/**
+ * DEC-383 (fix queue 12-03, small call S3): either side calls off a booked free pickup before its time, with no strike
+ * and no pause (declutter_cancel_free_pickup, 20261210180000). The giver chooses whether the item goes back up
+ * (`backUp`, so the others who asked can be picked) or stays down ("It's gone").
+ */
+export async function cancelFreePickup(orderId: string, backUp = true): Promise<{ result: "cancelled"; side: "buyer" | "seller"; back_up: boolean }> {
+  return rpcData(
+    await supabase.rpc("declutter_cancel_free_pickup", { p_order_id: orderId, p_back_up: backUp }),
+    (e) => rpcErrorMessage("declutter_cancel_free_pickup", e),
+  ) as unknown as { result: "cancelled"; side: "buyer" | "seller"; back_up: boolean };
 }

@@ -17,7 +17,7 @@ import { CARD_PHOTO_SMALL_PX, squarePhotoUrl } from "@/lib/declutter/photoSizes"
 import { FallbackImg } from "./FallbackImg";
 import { useHeldPhotoReorder } from "./heldPhotoReorder";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
-import { useLanguage } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
 
 export const MAX_PHOTOS = DECLUTTER_MAX_PHOTOS;
@@ -27,7 +27,7 @@ const MIN_PHOTOS = DECLUTTER_MIN_PHOTOS;
 function CoverChip() {
   return (
     <span data-cover-chip="" className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full bg-background/95 px-2 py-0.5 text-ds-12 font-semibold text-foreground">
-      Cover
+      {t("sf.ph.cover")}
     </span>
   );
 }
@@ -101,16 +101,16 @@ export function SellPhotos({
     </li>
   );
   return (
-    <div className="space-y-3" aria-label="Photos" role="group">
+    <div className="space-y-3" aria-label={t("sf.ph.group")} role="group">
       <HiddenFileInput id="sell-files" accept="image/*" multiple onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
       <ul className="grid grid-cols-3 sm:grid-cols-4 gap-2.5" data-sell-photos="">
         {uploaded.map((p, i) => (
           <li key={p.id} className="relative">
             {/* The 340 square (a 3-column tile is ~105 CSS px at 375), the original only if that fails (Q2707 raw tiles:
                 407,886-573,453 B raw, 17,128-28,794 B as the square, live seller photos 2026-11-05). */}
-            <FallbackImg src={squarePhotoUrl(photoPublicUrl(p.storage_path), CARD_PHOTO_SMALL_PX) ?? photoPublicUrl(p.storage_path)} retrySrc={photoPublicUrl(p.storage_path)} decoding="async" alt={`Photo ${i + 1}`} className="aspect-square w-full object-cover rounded-2xl bg-photo-empty" />
+            <FallbackImg src={squarePhotoUrl(photoPublicUrl(p.storage_path), CARD_PHOTO_SMALL_PX) ?? photoPublicUrl(p.storage_path)} retrySrc={photoPublicUrl(p.storage_path)} decoding="async" alt={t("sf.ph.photo", { n: i + 1 })} className="aspect-square w-full object-cover rounded-2xl bg-photo-empty" />
             {i === 0 && <CoverChip />}
-            <RemoveButton label={`Remove photo ${i + 1}`} onClick={() => onRemoveUploaded(p.id)} />
+            <RemoveButton label={t("sf.ph.remove", { n: i + 1 })} onClick={() => onRemoveUploaded(p.id)} />
           </li>
         ))}
         {previews.map((url, i) => (
@@ -120,20 +120,22 @@ export function SellPhotos({
             {...reorder.handlers(i)}>
             {/* The chips and X sit on the photo; Make cover sits under it, so its height never moves them. */}
             <div className={`relative rounded-2xl ${reorder.dragging === i ? "ring-2 ring-[hsl(var(--bark)/0.45)]" : reorder.dragging !== null && reorder.over === i ? "ring-2 ring-[hsl(var(--bark))]" : ""}`}>
-            {/* Only a local blob: preview is drawn (CodeQL js/xss-through-dom; the PhotoProof pattern). */}
+            {/* Only a local blob: preview is drawn, through FallbackImg, the shared photo <img> whose src passes
+                safePhotoSrc (CodeQL js/xss-through-dom #673, as the return drop-off preview does): no raw <img src>
+                sink for a picked file. */}
             {url.startsWith("blob:") && (
-              <img src={url} alt={`Photo ${uploaded.length + i + 1}`} draggable={false} className="aspect-square w-full select-none object-cover rounded-2xl bg-photo-empty [-webkit-touch-callout:none]" />
+              <FallbackImg src={url} alt={t("sf.ph.photo", { n: uploaded.length + i + 1 })} draggable={false} className="aspect-square w-full select-none object-cover rounded-2xl bg-photo-empty [-webkit-touch-callout:none]" />
             )}
             {heldFailed ? (
               <span data-photo-failed="" className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full bg-background/95 px-2 py-0.5 text-ds-12 font-semibold text-destructive-ink">
-                Didn't upload
+                {t("sf.ph.notUp")}
               </span>
             ) : uploaded.length === 0 && i === 0 && <CoverChip />}
-            <RemoveButton label={`Remove photo ${uploaded.length + i + 1}`} onClick={() => onRemoveHeld(i)} />
+            <RemoveButton label={t("sf.ph.remove", { n: uploaded.length + i + 1 })} onClick={() => onRemoveHeld(i)} />
             </div>
             {onMakeCover && !heldFailed && uploaded.length + i > 0 && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => onMakeCover(i)} aria-label={`Make photo ${uploaded.length + i + 1} the cover`} className="w-full px-0 text-center text-ds-12 font-semibold text-[hsl(var(--sage-ink))]">
-                Make cover
+              <Button type="button" variant="ghost" size="sm" onClick={() => onMakeCover(i)} aria-label={t("sf.ph.makeCoverAria", { n: uploaded.length + i + 1 })} className="w-full px-0 text-center text-ds-12 font-semibold text-[hsl(var(--sage-ink))]">
+                {t("sf.ph.makeCover")}
               </Button>
             )}
           </li>

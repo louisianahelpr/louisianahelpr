@@ -21,10 +21,10 @@
  * @mutate supabase/migrations/20261112080238_shops_custom_order_cottage_limit.sql |                           + p_add_cents >= c.cap_cents |                           + p_add_cents > c.cap_cents
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |          + v_home_food >= v_cottage_cap THEN |          + v_home_food > v_cottage_cap THEN
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 + v_pre_home_food > (SELECT c.cap_cents *
- * @mutate supabase/migrations/20261206193852_shops_order_reminders_before_quiet_hours.sql |      WHERE so.status = 'held' AND so.accept_by IS NOT NULL |      WHERE false AND so.accept_by IS NOT NULL *
- * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN false THEN 'needs_you'
- * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql | n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders') THEN | n.type IN ('declutter_offers', 'declutter_refunds') THEN
- * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql | WHERE so.id = s.ref_id AND so.status = 'held' AND so.accept_by = s.deadline | WHERE so.id = s.ref_id AND so.accept_by = s.deadline
+ * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |      WHERE so.status = 'held' AND so.accept_by IS NOT NULL |      WHERE false AND so.accept_by IS NOT NULL *
+ * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN false THEN 'needs_you'
+ * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders', 'declutter_pickups') THEN | n.type IN ('declutter_offers', 'declutter_refunds', 'declutter_pickups') THEN
+ * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | WHERE so.id = s.ref_id AND so.status = 'held' AND so.accept_by = s.deadline | WHERE so.id = s.ref_id AND so.accept_by = s.deadline
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     v_setup_fee := COALESCE(public.declutter_setup_fee_from_payout_cents(o.seller_id), 0); |     v_setup_fee := 0;
  * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql | (l.kind = 'service' OR COALESCE(l.at_buyer, false)) | (l.kind = 'service')
  * @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql | CASE WHEN o.policy IN ('full_shop_pays_fee', 'full_platform_absorbs') THEN o.setup_fee ELSE 0 END | o.setup_fee
@@ -94,7 +94,7 @@ describe("Shops audit 11-12 Mediums", () => {
     expect(kind).toContain("WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you'");
     expect(kind.indexOf("'Answer the new order'")).toBeLessThan(kind.indexOf("'New job offer'"));
     const claim = body("sms_claim_due");
-    expect(claim).toContain("n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders') THEN");
+    expect(claim).toContain("n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders', 'declutter_pickups') THEN"); // + DEC-242 (Q4-46)
     expect(claim).toContain("WHEN 'shop_order' THEN EXISTS ( SELECT 1 FROM public.shop_orders so WHERE so.id = s.ref_id AND so.status = 'held' AND so.accept_by = s.deadline AND so.seller_id = s.user_id)");
   });
   it("S011: the payout notice names what is really sent (no ID wait for Shops since 20261120203904)", () => {

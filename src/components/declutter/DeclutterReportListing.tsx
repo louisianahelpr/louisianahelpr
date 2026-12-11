@@ -6,6 +6,7 @@
 import { Button } from "@/components/ui/button";
 import { lazy, Suspense, useState } from "react";
 import { Flag } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
@@ -21,7 +22,7 @@ export function DeclutterReportListing({ itemId }: { itemId: string }) {
         onClick={() => setOpen(true)}
       >
         <Flag className="h-4 w-4" aria-hidden />
-        Report this listing
+        {wordInLang("ip.report", "Report this listing")}
       </Button>
       {open && (
         <Suspense fallback={null}>

@@ -47,7 +47,7 @@ export function RecentWorkSection({
             The TAG moved; `text-ds-13 font-semibold` still sets the size and
             weight, so nothing shifts on screen. */}
         <h2 className="text-ds-13 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
-          Recent work
+          {wordInLang("pef.recentWork", "Recent work")}
         </h2>
         {/* V-378 (fix queue 12-3 Q4-09): "0/6" alone never said what it counted. */}
         <span data-portfolio-limit="" className="text-ds-13 text-muted-foreground">{wordInLang("pef.upToPhotos", `Up to ${MAX_PORTFOLIO} photos`, { n: MAX_PORTFOLIO })}</span>
@@ -62,8 +62,8 @@ export function RecentWorkSection({
           line in ProfileEditForm). */}
       <p className="font-sans leading-snug -mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
         {/* Design audit area 09 M10: neighbors, not "applicants" (posters see these when choosing a Helpr). */}
-        Photos of work you've done, shown on your public profile.
-        {" "}<span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>Photos save automatically.</span>
+        {wordInLang("pef.recentWorkBody", "Photos of work you've done, shown on your public profile.")}
+        {" "}<span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("pef.photosAutoSave", "Photos save automatically.")}</span>
         {/* FTU-1408: the avatar's "Anyone can see this photo" has its twin here (they sit in a public bucket). */}
         {" "}{t("profile.recentWork.public")}
       </p>
@@ -76,13 +76,13 @@ export function RecentWorkSection({
               loading="lazy"
               decoding="async"
               src={url}
-              alt={`Work sample ${i + 1}`}
+              alt={wordInLang("pef.workSample", `Work sample ${i + 1}`, { n: i + 1 })}
               className="w-full h-full object-cover"
             />
             <RoundIconButton
               size="sm"
               onClick={() => setConfirmAt(i)}
-              aria-label="Remove this photo"
+              aria-label={wordInLang("pef.removePhotoAria", "Remove this photo")}
               className="absolute top-0.5 right-0.5"
               style={{
                 background: "hsla(0, 0%, 0%, 0.55)",

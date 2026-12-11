@@ -9,6 +9,8 @@ import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import type { MoveItem } from "@/lib/declutter/moves";
 import { daysBetween, formatMoveDate } from "@/lib/declutter/moveDates";
+import { getLang } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export { louisianaToday } from "@/lib/declutter/moveDates";
 
@@ -20,22 +22,30 @@ const MOVE_ITEM_COLUMNS = "id, status, title, current_price_cents, area_label, c
  * passed, so there is never a "moved out" line.
  */
 export function movingSaleLine(moveOutOn: string, count: number, today: string, more = false): string {
-  const items = more ? `${count}+ items for sale` : `${count} ${count === 1 ? "item" : "items"} for sale`;
+  const items = itemsForSale(count, more);
   const left = daysBetween(today, moveOutOn);
-  if (left <= 0) return `Moving out today. ${items}.`;
-  if (left === 1) return `Moving out tomorrow. ${items}.`;
-  return `Moving out ${formatMoveDate(moveOutOn)}. ${items}.`;
+  if (left <= 0) return wordInLang("dms.outToday", `Moving out today. ${items}.`, { items });
+  if (left === 1) return wordInLang("dms.outTomorrow", `Moving out tomorrow. ${items}.`, { items });
+  const spanish = getLang() === "es";
+  const date = formatMoveDate(moveOutOn, spanish);
+  return wordInLang("dms.outOn", `Moving out ${date}. ${items}.`, { date, items });
+}
+
+/** "12 items for sale" in the reader's language (DEC-314: a Spanish member got the English). */
+function itemsForSale(count: number, more: boolean): string {
+  if (more) return wordInLang("dms.itemsMore", `${count}+ items for sale`, { n: count });
+  return count === 1 ? wordInLang("dms.itemsOne", `${count} item for sale`, { n: count }) : wordInLang("dms.itemsN", `${count} items for sale`, { n: count });
 }
 
 /** "Oct 30 – Nov 1 · 2 items for sale" once the seller set a start date (Q2269); else movingSaleLine. */
 export function movingSaleWhen(startsOn: string | null, moveOutOn: string, count: number, today: string, more = false): string {
   if (!startsOn) return movingSaleLine(moveOutOn, count, today, more);
+  const locale = getLang() === "es" ? "es-US" : "en-US";
   const short = (d: string) => {
     const [y, m, day] = d.split("-").map(Number);
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, day)));
+    return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, day)));
   };
-  const items = more ? `${count}+ items for sale` : `${count} ${count === 1 ? "item" : "items"} for sale`;
-  return `${short(startsOn)} – ${short(moveOutOn)} · ${items}`;
+  return `${short(startsOn)} – ${short(moveOutOn)} · ${itemsForSale(count, more)}`;
 }
 
 /** Is this item in a moving sale? Signed-in members only: guests have no grant on the column (measured on prod 10-30). */

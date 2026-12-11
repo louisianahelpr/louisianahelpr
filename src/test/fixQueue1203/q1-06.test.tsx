@@ -11,14 +11,14 @@
  * DEC-159's booked notice names the door place (declutterBookedNoticeNamesDoorPlace); DEC-158 / FTU-1144's seller line.
  * Here: the live (newest) bodies keep those lines, and the screens say and show what the server now does.
  *
- * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |     IF h.set_out_at IS NULL THEN\n      RAISE EXCEPTION 'porch_photo_first' |     IF false THEN\n      RAISE EXCEPTION 'porch_photo_first'
- * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |              set_out_at = NULL, set_out_photo_path = NULL, set_out_note = NULL, set_out_distance_m = NULL |              set_out_note = NULL
+ * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql |     IF h.set_out_at IS NULL THEN\n      RAISE EXCEPTION 'porch_photo_first' |     IF false THEN\n      RAISE EXCEPTION 'porch_photo_first'
+ * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql |              set_out_at = NULL, set_out_photo_path = NULL, set_out_note = NULL, set_out_distance_m = NULL |              set_out_note = NULL
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |                               OR h.missed_set_out_photo_path = p_name)) | ))
- * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |     IF p_reason = 'buyer_no_show' AND o.buyer_id IS NOT NULL\n | IF false\n
+ * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql |     IF p_reason = 'buyer_no_show' AND o.buyer_id IS NOT NULL\n | IF false\n
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders; |
- * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |              ELSE format('The buyer comes for %s at %s %s, at %s. Have it ready at the door.', v_what, v_at, v_day, v_place) END, |              ELSE format('The buyer comes for %s at %s %s. Have it ready at the door.', v_what, v_at, v_day) END,
- * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false
- * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND o.is_seed IS NOT TRUE\n |
+ * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |              ELSE format('The buyer comes for %s at %s %s, at %s. Have it ready at the door.', v_what, v_at, v_day, v_place) END, |              ELSE format('The buyer comes for %s at %s %s. Have it ready at the door.', v_what, v_at, v_day) END,
+ * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false
+ * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |        AND o.is_seed IS NOT TRUE\n |
  * @mutate supabase/migrations/20261203191532_declutter_no_open_times_no_strike.sql |         IF public.declutter_order_had_open_slot(o.id) THEN |         IF true THEN
  * @mutate supabase/migrations/20261203222802_declutter_open_slot_counts_times_from_their_save.sql |        AND (v_live_from IS NULL OR s.t >= v_live_from)); |        );
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) { |   if (false) {
@@ -26,10 +26,10 @@
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |       : noTimes ? t("dbuy.time.noneOpen")\n | \n
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.handover === "pickup_home" && order.side === "seller" && <OrderPorchPlace | {false && <OrderPorchPlace
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx |       {door ? t("ppk.doorPlace") : t("ppk.orderPlace")} |       {t("ppk.orderPlace")}
- * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |       PERFORM public.declutter_notice_ref(q.id);\n |
- * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |         '/admin?view=declutter&order=' \|\| q.id::text); |         '/admin');
+ * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |       PERFORM public.declutter_notice_ref(q.id);\n |
+ * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |         '/admin?view=declutter&order=' \|\| q.id::text); |         '/admin');
  * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND h.seller_confirmed_at IS NULL AND h.no_show_reported_at IS NULL |        AND h.no_show_reported_at IS NULL
- * @mutate supabase/migrations/20261203201746_declutter_admin_problem_keeps_missed_porch_photo.sql |            h.missed_set_out_photo_path\n |            NULL::text\n
+ * @mutate supabase/migrations/20261209205500_q4_55_declutter_admin_problem_and_review_reads.sql |            h.missed_set_out_photo_path,\n |            NULL::text,\n
  * @mutate supabase/migrations/20261207174354_declutter_booked_notice_names_the_item.sql |            CASE WHEN v_place IS NULL THEN '' ELSE ', at ' \|\| v_place END, |            '',
  * @mutate src/components/admin/settings/DeclutterProblemCase.tsx |   if (d.missed_set_out_photo_path) { |   if (false) {
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx | return frozen ? null : <SellerNoOpenTimes orderId={order.orderId} porch={porch} />; | return null;
@@ -37,6 +37,7 @@
  * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterWaitingOrdersCard includeTest={showTest} />\n |
  */
 import { readFileSync } from "node:fs";
+import { readdirSync } from "@/test/helpers/trackedFiles";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -164,8 +165,16 @@ describe("fix queue 12-03 Q1-06", () => {
     expect(free).not.toContain("close_reason = 'buyer_no_show'");
     // The dead trigger and its function are gone.
     expect(DEFS.has("declutter_free_pause_on_no_show")).toBe(false);
-    const mig = readFileSync(join(process.cwd(), "supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql"), "utf8");
-    expect(blankSqlComments(mig)).toContain("DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders;");
+    // Q4-54: found by content, not pinned by name (20261209200500 restated declutter_report_no_show from that file).
+    // The newest migration that names the trigger ends by dropping it (no CREATE TRIGGER after the drop).
+    const migDir = join(process.cwd(), "supabase/migrations");
+    const trig = "trg_declutter_orders_free_pause_on_no_show";
+    const naming = readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort()
+      .map((f) => blankSqlComments(readFileSync(join(migDir, f), "utf8"))).filter((sql) => sql.includes(trig));
+    expect(naming.length).toBeGreaterThan(1);
+    const newest = naming[naming.length - 1];
+    expect(newest).toContain(`DROP TRIGGER IF EXISTS ${trig} ON public.declutter_orders;`);
+    expect(newest.lastIndexOf(`DROP TRIGGER IF EXISTS ${trig}`)).toBeGreaterThan(newest.lastIndexOf(`CREATE TRIGGER ${trig}`));
     // The first-miss notice to a free asker speaks of the giver and the pause, not a sale.
     const noShow = body("declutter_report_no_show");
     expect(noShow).toContain("IF o.paid_with = 'free' THEN");

@@ -73,6 +73,11 @@ export const enNewMember = {
   // FTU-0071 (Q3-05 review): the Get started card's footer links to /fees and /safety.
   "home.gs.fees": "How fees work",
   "home.gs.safety": "Staying safe",
+  // FTU-0107 (fix queue Q3-41): the email opt-in step.
+  "home.gs.emails": "Email me jobs and items near me",
+  "home.gs.emailsSub": "You can turn these off any time in Settings.",
+  "home.gs.emailsOn": "You're on the list. We'll email you what's near you.",
+  "home.gs.emailsFailed": "That didn't save. Try again.",
 } as const;
 
 addEnglish(enNewMember);

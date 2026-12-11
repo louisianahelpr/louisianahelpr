@@ -167,7 +167,8 @@ export function usePosterPageActions({
       {/* The card's own words above its buttons (a crew's Tip rows; why a Tip can't be sent yet). */}
       {cardSteps && <div ref={flows.setAskHost} data-card-ask="" className="empty:hidden" />}
       <JobPageActionRow tag="poster" lead={lead} leadIsStep={!!step} plainLead={!!step?.plain} extras={extras} cardCount={cardCount} cardInMenu={cardSteps && flows.loneSos}
-        cardLead={cardLead} setCardLeadHost={flows.setLeadHost} setCardSecondHost={flows.setSecondHost} setCardListHost={flows.setListHost} menuHost={opts.menuHost} />
+        cardLead={cardLead} setCardLeadHost={flows.setLeadHost} setCardSecondHost={flows.setSecondHost} setCardListHost={flows.setListHost}
+        setCardLeadAlone={flows.setLeadAlone} menuHost={opts.menuHost} />
       </>
     );
   };

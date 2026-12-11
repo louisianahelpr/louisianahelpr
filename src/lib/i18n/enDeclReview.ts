@@ -57,6 +57,11 @@ export const enDeclReview = {
   "dcr.profile.reviews": "{n} reviews",
   "dcr.profile.starsFrom": "stars from",
   "dcr.profile.noneYet": "No Declutter reviews yet",
+  // DEC-501 (Q4-34): the block sheet names each sale waiting at checkout between the two, and what the block does to it.
+  "dcr.block.sellerWaiting": "\"{title}\" is waiting for {name} to pay. Blocking cancels that sale, and it counts as a Declutter strike for you.",
+  "dcr.block.buyerWaiting": "\"{title}\" comes out of your cart. No strike.",
+  // DEC-501 review: a free claim is waiting to be picked up, not paid for, and it is not a sale.
+  "dcr.block.sellerWaitingFree": "\"{title}\" is waiting for {name} to pick it up. Blocking cancels it, and it counts as a Declutter strike for you.",
 } as const;
 
 addEnglish(enDeclReview);

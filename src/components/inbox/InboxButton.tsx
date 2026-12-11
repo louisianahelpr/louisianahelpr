@@ -35,7 +35,7 @@ export default function InboxButton({ className, showLabel = false }: { classNam
     // Once the browser is idle (never in the first paint's way): the chime's code is not needed to draw anything.
     const start = () => {
       void loadModule(() => import("./inboxArrivalAlerts")).then(
-        (m) => { if (live && m) release = m.holdArrivalAlerts(); },
+        (m) => { if (live && m) release = m.holdArrivalAlerts((path) => navigate(path)); },
         (err: unknown) => report(err, { severity: "warning", tags: { area: "chunk", op: "inboxArrivalAlerts" } }),
       );
     };

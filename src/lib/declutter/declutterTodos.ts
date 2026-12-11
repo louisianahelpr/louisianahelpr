@@ -91,7 +91,7 @@ export function declutterTodos(
         section: "declutter",
         title: w("dt.problemTitle", `Add your side: the seller reported a problem with ${l.item_title}`, { item: l.item_title }),
         meta: w("dt.problemMeta", "Buying · the seller reported a problem"),
-        to: "/declutter?tab=buying",
+        to: `/declutter?tab=buying&order=${p.order_id}`,
         action: w("dt.addSide", "Add your side"),
       },
     });
@@ -105,16 +105,21 @@ export function declutterTodos(
     if (ordersWithRow.has(r.order_id)) continue;
     const what = r.title ? (r.item_count > 1 ? w("dt.more", `${r.title} + ${r.item_count - 1} more`, { title: r.title, n: r.item_count - 1 }) : r.title) : w("dt.yourOrder", "your order");
     ordersWithRow.add(r.order_id);
+    // DEC-243: a return waiting on this side (the seller confirms or collects; the buyer drops off or sends the address).
+    const returning = r.status === "returning";
     out.push({
       due,
       waiting: true,
       item: {
         id: `dr-${r.request_id}`,
         section: "declutter",
-        title: seller ? w("dt.refundReq", "Answer a refund request") : w("dt.refundOffer", "Answer the seller's refund offer"),
+        title: returning
+          ? (seller ? w("dt.returnSeller", "Get the item back and confirm it") : w("dt.returnBuyer", "Finish your part of the return"))
+          : seller ? w("dt.refundReq", "Answer a refund request") : w("dt.refundOffer", "Answer the seller's refund offer"),
         meta: `${side(seller)} · ${what} · ${by(due)}`,
-        to: `/declutter?tab=${seller ? "selling" : "buying"}`,
-        action: seller ? w("dt.answerReq", "Answer request") : w("dt.answerOffer", "Answer offer"),
+        // DEC-466: straight to the order (useLinkedOrder opens and focuses it), not the whole tab.
+        to: `/declutter?tab=${seller ? "selling" : "buying"}&order=${r.order_id}`,
+        action: returning ? w("dt.openReturn", "Open return") : seller ? w("dt.answerReq", "Answer request") : w("dt.answerOffer", "Answer offer"),
       },
     });
   }
@@ -138,7 +143,8 @@ export function declutterTodos(
               w("dt.saverOffer", `Answer the seller's ${buyerDollars(o.amount_cents)} offer`, { amount: buyerDollars(o.amount_cents) })
             : w("dt.counter", `Answer the seller's ${buyerDollars(o.amount_cents)} counteroffer`, { amount: buyerDollars(o.amount_cents) }),
         meta: `${side(seller)} · ${o.item_title}${live ? ` · ${by(live)}` : ""}`,
-        to: `/declutter?tab=${seller ? "selling" : "buying"}`,
+        // DEC-466: straight to the offer (useLinkedOffer opens and focuses it).
+        to: `/declutter?tab=${seller ? "selling" : "buying"}&offer=${o.offer_id}`,
         action: w("dt.answerOffer", "Answer offer"),
       },
     });
@@ -150,6 +156,28 @@ export function declutterTodos(
     // (checkoutAmounts, the rule declutter_start_checkout freezes). With 2+ priced lines the seller's bundle discount
     // (a server preview) can lower it, and an all-free or trade checkout charges nothing, so those rows show no amount.
     const priced = lines.filter((l) => l.price_cents > 0).map((l) => l.price_cents);
+    // DEC-474: a free claim or a trade charges nothing, so its step is choosing the pickup, never "Check out".
+    if (priced.length === 0) {
+      const item = lines[0].item_title;
+      const trade = lines.every((l) => l.source === "swap");
+      out.push({
+        due,
+        waiting: true,
+        item: {
+          id: `dc-${k}`,
+          section: "declutter",
+          title: trade
+            ? w("dt.freePickTrade", `Choose a pickup for your trade: ${item}`, { item })
+            : lines.length === 1
+              ? w("dt.freePickOne", `Choose a pickup for ${item}`, { item })
+              : w("dt.freePickN", `Choose a pickup for ${lines.length} items`, { n: lines.length }),
+          meta: w("dt.freeMeta", `Buying · free · ${by(due)}`, { by: by(due) }),
+          to: "/declutter?tab=buying",
+          action: w("dt.freePick", "Choose pickup"),
+        },
+      });
+      continue;
+    }
     out.push({
       due,
       waiting: true,
@@ -174,15 +202,42 @@ export function declutterTodos(
   for (const [id, l] of orders) {
     if (ordersWithRow.has(id)) continue;
     const seller = l.my_side === "seller";
+    // DEC-475: a paid pickup with no time booked yet. The buyer's move is choosing the time (by book_by); the seller can
+    // do nothing until then, so it is not their to-do (their sale card still shows it). Unknown (null or an older
+    // server) keeps the rows below.
+    if (l.pickup_booked === false) {
+      if (seller) continue;
+      const bookBy = l.book_by ? Date.parse(l.book_by) : NaN;
+      const bookDue = Number.isFinite(bookBy) && bookBy >= now ? bookBy : null;
+      out.push({
+        due: bookDue,
+        waiting: true,
+        item: {
+          id: `dh-${id}`,
+          section: "declutter",
+          title: w("dt.bookTime", `Choose a pickup time for ${l.item_title}`, { item: l.item_title }),
+          meta: bookDue !== null ? w("dt.paidBy", `Buying · paid · ${by(bookDue)}`, { by: by(bookDue) }) : w("dt.paid", "Buying · paid"),
+          to: `/declutter?tab=buying&order=${id}`,
+          action: w("dt.bookTimeAction", "Choose time"),
+        },
+      });
+      continue;
+    }
+    // DEC-475: a booked pickup names its time as the "by".
+    const slot = l.pickup_booked === true && l.pickup_at ? Date.parse(l.pickup_at) : NaN;
+    const slotDue = Number.isFinite(slot) && slot >= now ? slot : null;
     out.push({
-      due: null,
+      due: slotDue,
       waiting: true,
       item: {
         id: `dh-${id}`,
         section: "declutter",
         title: seller ? w("dt.handOver", `Hand over ${l.item_title}`, { item: l.item_title }) : w("dt.pickUp", `Pick up ${l.item_title}`, { item: l.item_title }),
-        meta: seller ? w("dt.handOverMeta", "Selling · sold, waiting for the handover") : w("dt.pickUpMeta", "You paid · open the order for the pickup time and place"),
-        to: `/declutter?tab=${seller ? "selling" : "buying"}`,
+        meta: slotDue !== null
+          ? `${side(seller)} · ${by(slotDue)}`
+          : seller ? w("dt.handOverMeta", "Selling · sold, waiting for the handover") : w("dt.pickUpMeta", "You paid · open the order for the pickup time and place"),
+        // DEC-466: straight to the order.
+        to: `/declutter?tab=${seller ? "selling" : "buying"}&order=${id}`,
         action: seller ? w("dt.openSale", "Open sale") : w("dt.openOrder", "Open order"),
       },
     });

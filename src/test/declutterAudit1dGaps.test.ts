@@ -72,7 +72,7 @@ describe("D4-6: every Declutter link to Post a job is pre-filled", () => {
   it("Post a job reads the param: skips the start screen and fills the job", () => {
     expect(code("src/pages/post-job/usePostJobForm.ts")).toContain("searchParams.get(MATCHMAKER_PARAM) || searchParams.get(MOVING_DAY_PARAM));");
     const fx = code("src/pages/post-job/useJobFormEffects.ts");
-    expect(fx).toMatch(/const raw = searchParams\.get\(MOVING_DAY_PARAM\);\s*if \(!raw\) return;\s*const p = buildMovingDayPrefill\(raw, todayYmd\(\)\);\s*setCategory\(p\.category\);\s*setTitle\(p\.title\);\s*setDescription\(p\.description\);\s*if \(p\.dateNeeded\) setDateNeeded\?\.\(p\.dateNeeded\);/);
+    expect(fx).toMatch(/const raw = searchParams\.get\(MOVING_DAY_PARAM\);\s*if \(!raw\) return;\s*if \(skipPrefill\) return;[^\n]*\s*const p = buildMovingDayPrefill\(raw, todayYmd\(\)\);\s*setCategory\(p\.category\);\s*setTitle\(p\.title\);\s*setDescription\(p\.description\);\s*if \(p\.dateNeeded\) setDateNeeded\?\.\(p\.dateNeeded\);/);
   });
 });
 
@@ -97,7 +97,7 @@ describe("D4-7: the haul-away and moving-day links open at Details and say what 
 describe("D4-13: Sell a bunch never shows a number where no price was set, and the title wraps", () => {
   it("the price box's placeholder holds no digit; the item name is not cut", () => {
     const src = code("src/components/declutter/DeclutterBunchCard.tsx");
-    const price = src.split("\n").find((l) => l.includes("<input id={`price-${id}`}")) ?? "";
+    const price = src.split("\n").find((l) => l.includes('<Input look="card" id={`price-${id}`}')) ?? "";
     expect(price).not.toBe("");
     // F260q: the placeholder is a dictionary word (lp.bc.pricePh): neither language's words hold a digit.
     expect(price).toContain('placeholder={t("lp.bc.pricePh")}');

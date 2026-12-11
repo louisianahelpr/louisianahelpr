@@ -287,14 +287,20 @@ describe("hasViolation", () => {
 // ---------------------------------------------------------------------------
 
 describe("F-TRUST-01 — client-only phrases (no server fraud_flag)", () => {
-  it("flags 'my number' [CLIENT ONLY — intentionally absent from server to avoid false-positive auto-suspends]", () => {
-    const v = scanMessage("Here is my number for updates");
-    expect(v.some((x) => x.type === "direct_pay")).toBe(true);
+  // FTU-0461 (audit 12-03): on their own these are ordinary talk ("I didn't get
+  // my email confirmation"), so they warn only beside a phone number or email,
+  // as contact info, never as "Asking to pay outside Helpr".
+  it("'my number' warns beside a phone number, as contact info [CLIENT ONLY]", () => {
+    expect(scanMessage("Here is my number for updates")).toEqual([]);
+    const v = scanMessage("Here is my number 504-555-0100");
+    expect(v.some((x) => x.match === "my number" && x.type === "phone_number" && x.label === "Looks like contact info")).toBe(true);
+    expect(v.some((x) => x.type === "direct_pay")).toBe(false);
   });
 
-  it("flags 'my email' [CLIENT ONLY — intentionally absent from server]", () => {
-    const v = scanMessage("Send it to my email and I'll confirm");
-    expect(v.some((x) => x.type === "direct_pay")).toBe(true);
+  it("'my email' warns beside an email, as contact info [CLIENT ONLY]", () => {
+    expect(scanMessage("I didn't get my email confirmation")).toEqual([]);
+    const v = scanMessage("Send it to my email jane@example.com");
+    expect(v.some((x) => x.match === "my email" && x.type === "email")).toBe(true);
   });
 });
 
@@ -467,7 +473,8 @@ describe("scan_message_content() word-boundary guard (server-side, structural)",
     "btc", "eth",
     "pay me direct", "off the app", "outside the app", "skip the fee",
     "avoid the fee", "cash only", "in cash",
-    "whatsapp", "telegram", "dm me", "hit me up", "contact me at",
+    // FTU-0461 (12-03): "dm me" / "hit me up" left the server rule on purpose (ordinary talk on their own).
+    "whatsapp", "telegram", "contact me at",
     "reach me at", "send money to", "pay outside",
   ];
 
@@ -523,8 +530,9 @@ describe("M3: call me only beside a contact detail; Spanish", () => {
     expect(scanMessage("cinco cero cuatro cinco cinco cinco cero uno cero cero").some((x) => x.type === "phone_number")).toBe(true);
     expect(scanMessage("five oh four cinco cinco cinco cero one cero cero").some((x) => x.type === "phone_number")).toBe(true);
   });
-  it("warns on mi número / mi correo like my number / my email", () => {
-    expect(scanMessage("te paso mi número").some((x) => x.type === "direct_pay")).toBe(true);
-    expect(scanMessage("este es mi correo").some((x) => x.type === "direct_pay")).toBe(true);
+  it("warns on mi número / mi correo like my number / my email (FTU-0461: only beside the number or email)", () => {
+    expect(scanMessage("te paso mi número")).toEqual([]);
+    expect(scanMessage("te paso mi número 504-555-0100").some((x) => x.match === "mi número" && x.label === "Looks like contact info")).toBe(true);
+    expect(scanMessage("este es mi correo ana@example.com").some((x) => x.match === "mi correo" && x.type === "email")).toBe(true);
   });
 });

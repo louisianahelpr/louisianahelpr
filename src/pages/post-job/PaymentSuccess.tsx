@@ -12,7 +12,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { hapticSuccess, hapticLight } from "@/lib/haptics";
 import { PaymentStateMark } from "./PaymentStateMark";
 import { PaymentWhatsNext, usePostedJobApplicants } from "./PaymentWhatsNext";
-import AuthShell from "@/components/auth/AuthShell";
+import AuthShell from "@/components/auth/AuthShellChrome";
 import { supabase } from "@/integrations/supabase/client";
 import { track, AhaEvent } from "@/lib/analytics";
 import { ppoTrackingProps } from "@/lib/ppoAttribution";
@@ -46,6 +46,8 @@ import { optionalLazy } from "@/lib/optionalLazy";
 import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enPostJob";
+import { declutterOrderPath, useDeclutterOrderIdForJob } from "@/lib/declutter/jobOrigin";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * TRUTHFULNESS CONTRACT FOR THIS SCREEN
@@ -163,6 +165,7 @@ const PaymentSuccess = () => {
   // Board 56: "live" only while Helprs can find it (paymentReturnCopy.ts).
   const live = jobStatus === "open" && !alreadyReleased && !directOffer;
   const applicants = usePostedJobApplicants(resolvedJobId, isHeld && lifecycleStep === 0); // FTU-0282
+  const declutterOrderId = useDeclutterOrderIdForJob(resolvedJobId, isHeld); // DEC-534: back to the purchase
 
   usePageTitle(paymentPageTitle(confirmState, live));
   // Q1942: a Declutter "Add a Helpr" job whose order link failed at posting is linked again, and told here if not.
@@ -553,15 +556,15 @@ const PaymentSuccess = () => {
               </Button>
               {/* F141 (owner UI audit 11-09): opened with no job reference, this page cannot tell a job's checkout from
                   a Declutter one, so it offers both lists. */}
-              {!resolvedJobId && (
+              {(!resolvedJobId || declutterOrderId) && (
                 <Button
                   type="button"
                   variant="outline"
                   data-testid="payment-success-declutter-orders"
-                  onClick={() => navigate("/declutter?tab=buying")}
+                  onClick={() => navigate(declutterOrderId ? declutterOrderPath(declutterOrderId) : "/declutter?tab=buying")}
                   className="w-full rounded-full"
                 >
-                  {t("postJob.ret.boughtDeclutter")}
+                  {declutterOrderId ? wordInLang("jw.page.seeDeclutterOrder", "See your Declutter order") : t("postJob.ret.boughtDeclutter")}
                 </Button>
               )}
               {resolvedJobId && confirmState !== "not_held" && confirmState !== "bank_pending" && (

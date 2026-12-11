@@ -32,3 +32,22 @@ export function reviewPromptWaiting(orderId: string, now: number = Date.now()): 
 export function clearReviewPrompt(orderId: string): void {
   marked.delete(orderId);
 }
+
+/**
+ * DEC-207 (small call S9): "I got it" on a Helpr delivery also asks the buyer to rate the delivery Helpr. Same
+ * window and same rules as the seller's prompt, keyed by the delivery task (HelprDeliveryReview opens its stars).
+ */
+const helprKey = (taskId: string) => `helpr:${taskId}`;
+
+/** The buyer just confirmed a Helpr delivery: open the Helpr's rating when the done card appears. */
+export function markHelprReviewPrompt(taskId: string, now: number = Date.now()): void {
+  markReviewPrompt(helprKey(taskId), now);
+}
+
+export function helprReviewPromptWaiting(taskId: string, now: number = Date.now()): boolean {
+  return reviewPromptWaiting(helprKey(taskId), now);
+}
+
+export function clearHelprReviewPrompt(taskId: string): void {
+  clearReviewPrompt(helprKey(taskId));
+}

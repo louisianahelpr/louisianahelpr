@@ -14,8 +14,8 @@
  *
  * @mutate supabase/migrations/20261007073145_crew_block_fee_ledger.sql |                               - (SELECT count(*)::int FROM public.crew_block_fees b WHERE b.job_id = j.id)) |                               )
  * @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |      AND NOT EXISTS (SELECT 1 FROM public.crew_block_fees b WHERE b.job_id = v_job_id AND b.slot_no = s); |      AND true;
- * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |         ON CONFLICT (job_id, slot_no) DO NOTHING; |         ;
- * @mutate supabase/migrations/20261209061600_export_my_data_shop_side.sql |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('crew_block_fees', |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('crew_block_fees_x',
+ * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |         ON CONFLICT (job_id, slot_no) DO NOTHING; |         ;
+ * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('crew_block_fees', |   v_out := v_out \|\| v_t; v_t := jsonb_build_object('crew_block_fees_x',
  * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0)) | ) ELSE 0 END) > 0))
  * @mutate supabase/functions/void-cancelled-payments/index.ts | cancellationFeeCents: Math.round(cancellationFee * 100), blockFeeCents, | cancellationFeeCents: Math.round(cancellationFee * 100), blockFeeCents: 0,
  */
@@ -58,8 +58,9 @@ describe("a crew block fee is a ledger row and its spot stays closed (Q1390)", (
 
   it("block_user_and_settle writes the fee to the ledger (never twice), not the by-hand alert", () => {
     // Q1380 (20261012124103) restated it once more: the slotless hire-order fallback. 20261102131745 (Q2675/Q2692) restates it with the crew path unchanged.
-    // 20261206163412 (JOB-406) restates it with a waiver insert for a Helpr's block; the crew path is unchanged.
-    expect(EFFECTIVE.get("block_user_and_settle")?.file).toBe("20261206163412_helpr_block_waives_cancel_fee.sql");
+    // 20261206163412 (JOB-406) restated it with a waiver insert for a Helpr's block; 20261209162206 (JOB-413, Q4-70)
+    // gates the crew fee row and strike on the 24-hour rule and the ID / frozen waivers.
+    expect(EFFECTIVE.get("block_user_and_settle")?.file).toBe("20261209162206_q4_70_block_honours_cancel_waivers.sql");
     const b = body("block_user_and_settle");
     expect(b).toMatch(/IF v_member_fee > 0 AND v_crew\.slot_no IS NOT NULL THEN\s+INSERT INTO public\.crew_block_fees \(job_id, helper_id, slot_no, share_basis_cents, fee_percent, fee_cents\)[\s\S]{0,300}ON CONFLICT \(job_id, slot_no\) DO NOTHING;/);
     // The by-hand alert is left only for a slotless legacy row (Q1380).

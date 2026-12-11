@@ -111,7 +111,8 @@ describe("DeclutterProblemSides", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Take back my report" }));
     const sheet = await screen.findByRole("dialog");
     expect(sheet).toHaveTextContent("Take back your report?");
-    expect(sheet).toHaveTextContent("You can't report this sale again after taking it back.");
+    // DEC-252 (Q4-96): the buyer is told the refund request ends too.
+    expect(sheet).toHaveTextContent("If you asked for a refund, that request ends too. You can't report this sale or ask for a refund on it again.");
     expect(state.withdrawn).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Keep my report" }));
     await waitFor(() => {

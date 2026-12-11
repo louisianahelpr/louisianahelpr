@@ -153,7 +153,8 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     steps: [
       "Open the order under Declutter › Buying. Every pickup or delivery happens within 7 days of paying.",
       "If no Helpr takes a delivery within 48 hours, what you paid for delivery comes back, and you pick it up at the seller's door or cancel the sale for a refund.",
-      "If the seller doesn't show, report a problem from the order before the sale is final. The money stays held while we look at both sides, and a seller who doesn't show means everything back at the seller's cost.",
+      // FTU-0809: the no-show button is the quick way (24 hours, then the refund), not Report a problem.
+      "If the seller doesn't show, tap They didn't show on the order 15 minutes after the time. The seller has 24 hours to answer. If they don't, you get everything back.",
     ],
   },
   // FTU-1536 (first-time audit 12-3): every tile was for someone who paid. A Helpr's or seller's commonest problem,
@@ -233,7 +234,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       // FTU-1529: a newcomer who wants to earn, in the app's own steps (HelprPrice shows the take-home; PageApplySheet's Apply).
       {
         q: "How do I find work?",
-        a: `Sign up free, then open Jobs to see jobs near you. Each job shows your pay after fees, so you know what you take home before you apply. Tap Apply on one you want. The person who posted it chats with the people who applied and hires one. Once they approve the finished work, you're paid ${STANDARD_PAYOUT_PHRASE}.`,
+        a: `Sign up free, then open Jobs to see jobs near you. Each job shows the pay you take home, so you know what you get before you apply. Tap Apply on one you want. The person who posted it chats with the people who applied and hires one. Once they approve the finished work, you're paid ${STANDARD_PAYOUT_PHRASE}.`,
       },
       {
         q: "What is Declutter?",
@@ -254,7 +255,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "I came from a Facebook giveaway post. What is this site?",
-        a: "That post is our 25 Days of Louisiana Giveaways, run by the Louisiana Helpr Facebook page. This site is Louisiana Helpr, where Louisiana neighbors hire each other for local jobs and buy and sell used things on Declutter. How to enter is on the Facebook post. The giveaways and the local businesses giving prizes are at louisianahelpr.com/25days.",
+        a: "That post is our 25 Days of Louisiana Giveaways, run by the Louisiana Helpr Facebook page. This site is Louisiana Helpr, where Louisiana neighbors hire each other for local jobs and buy and sell used things on Declutter. How to enter is on the Facebook post. The giveaways and the local businesses giving prizes are on our 25 Days page (louisianahelpr.com/25days).",
       },
       {
         q: "Do I need an account to browse jobs?",
@@ -449,7 +450,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // unrounded, and the refund sentence left out the kept setup fee and
         // crew block fees (refundToPayerCents). The setup fee's amount is a live DB setting:
         // HelpCenter fills SETUP_FEE_PHRASE from it (withSetupFeeAmount, F236/F258).
-        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (auto and appliance repair). Your first paid job also carries ${SETUP_FEE_PHRASE}, charged once per account, unless you already paid it on a job you did. On Declutter, the buyer pays the item price plus a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price. When you do a job, every job shows exactly what you will take home before you apply. Job payouts are rounded down to the whole dollar (tips are paid in full). If a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
+        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (auto and appliance repair). Your first paid job also carries ${SETUP_FEE_PHRASE}, charged once per account, unless you already paid it on a job you did.\n\nOn Declutter, the buyer pays the item price plus a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. Job payouts are rounded down to the whole dollar (tips are paid in full).\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
       },
       {
         q: "What if there's a dispute?",
@@ -477,7 +478,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // refuses a dispute on a completed job too (job_already_completed,
         // 20260915025607), so the answer says done is final and sends no one
         // to Support about a finished job.
-        a: `Open a dispute from the job's card: Jobs > Working for a job you're doing, or Jobs > Posted for a job you posted. On a job you're doing, Report a Problem is there from On the way until the person who posted the job approves it, including during a revision. On a job you posted, ask for a change first and give the person doing it time to fix it; the dispute link appears once that time has run out. The person who posted the job has ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change. ${DONE_IS_FINAL} While a dispute is open, our team reviews both sides and can release the payment to either party or split it. Disputes have a 72-hour window: if it isn't settled or escalated in that time, our team decides it, and the payment stays on hold until we do.`,
+        a: `Open a dispute from the job's card: Jobs > Working for a job you're doing, or Jobs > Posted for a job you posted. On a job you're doing, Report a Problem is there from On the way until the person who posted the job approves it, including during a revision.\n\nOn a job you posted, ask for a change first and give the person doing it time to fix it; the dispute link appears once that time has run out. The person who posted the job has ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change. ${DONE_IS_FINAL}\n\nWhile a dispute is open, our team reviews both sides and can release the payment to either party or split it. Disputes have a 72-hour window: if it isn't settled or escalated in that time, our team decides it, and the payment stays on hold until we do.`,
       },
       // FTU-1549: the Terms "Gift cards" row (termsGiftCards.tsx), in plain words.
       {

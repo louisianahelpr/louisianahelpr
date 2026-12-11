@@ -6,7 +6,8 @@
  * read failed.
  *
  * @mutate src/components/reviewPanel/reviewLiveNow.ts |   return !Number.isNaN(at) && at < nowMs + DAY_MS; |   return !Number.isNaN(at);
- * @mutate src/components/reviewPanel/ReviewForm.tsx |       if (await reviewIsLiveNow(inserted[0].id)) { |       if (false) {
+ * @mutate src/components/reviewPanel/ReviewForm.tsx |       await sayReviewSent(inserted[0].id); |       void inserted;
+ * @mutate src/components/reviewPanel/reviewLiveNow.ts |     (await reviewIsLiveNow(reviewId)) |     (false)
  * @mutate src/components/reviewPanel/reviewLiveNow.ts |   if (error \|\| !data) return false; |   if (error \|\| !data) return true;
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -67,11 +68,16 @@ describe("reviewIsLiveNow reads the reviewer's own row once", () => {
 });
 
 describe("ReviewForm says which", () => {
+  // JOB-382 (fix queue 12-03 Q4-72): ReviewForm now says it through sayReviewSent, the same localized line as the
+  // Job done prompt, so the English-only held wording (with its em dash) is gone from the form.
   const src = blankComments(readFileSync(resolve(__dirname, "../components/reviewPanel/ReviewForm.tsx"), "utf8"));
+  const lib = blankComments(readFileSync(resolve(__dirname, "../components/reviewPanel/reviewLiveNow.ts"), "utf8"));
   it("asks after the insert, with the inserted id, and picks the toast from the answer", () => {
-    expect(src).toMatch(/if \(await reviewIsLiveNow\(inserted\[0\]\.id\)\) \{\s*confirmConsequential\("Your reviews are both live now\."\);\s*\} else \{\s*confirmConsequential\(\s*"Review posted\. It goes live once they review you too/);
+    expect(src).toContain("await sayReviewSent(inserted[0].id);");
+    expect(lib).toMatch(/\(await reviewIsLiveNow\(reviewId\)\)\s*\? wordInLang\("rv\.sentLive", "Your reviews are both live now\."\)\s*: wordInLang\("rv\.sentHeld",/);
   });
-  it("the held wording is said only in the else branch (one site)", () => {
-    expect(src.match(/It goes live once they review you too/g)).toHaveLength(1);
+  it("the held wording lives only in the shared helper, never as a literal in the form", () => {
+    expect(src).not.toMatch(/once they review you too/);
+    expect(lib.match(/once they review you too/g)).toHaveLength(1);
   });
 });

@@ -64,7 +64,7 @@ export default function DeclutterPage() {
       setParams((p) => { const n = new URLSearchParams(p); n.delete("card"); return n; }, { replace: true });
       return;
     }
-    navigate(afterCardPath(next.itemId), { replace: true, state: afterCardReturnState(cardReturn === "saved", next) });
+    navigate(afterCardPath(next.itemId, next), { replace: true, state: afterCardReturnState(cardReturn === "saved", next) });
   }, [cardReturn, navigate, setParams]);
   return (
     <>

@@ -249,7 +249,18 @@ describe("every pop-up title is sentence case", () => {
     // "Take back your report?" (tr("sho.withdraw.confirmTitle")).
     // 268 (fix queue 12-3 Q3-18 review, FTU-1146): +1 "Nothing on the porch?" (NoShowSheet's title for a porch buyer,
     // t("dhs.nothingOnPorch")).
-    expect(all.length).toBe(268);
+    // 269 (fix queue Q4-40 FTU-0290, 12-9): +1 "Add a pet now?" (PetPicker's BrandConfirmDialog, t("postJob.pet.leaveTitle")).
+    // 270 (train integrate 12-9): the train already counted 269 before Q4-40 landed (one title added without a bump),
+    // so Q4-40's +1 makes 270.
+    // 275 (fix queue 12-3 Q4-73, measured 12-9 on fx/Q4-73-1205): train/ftux-1203 reads 272 (two titles added on the
+    // train without a bump); +3 here: DisputeDialog's per-side title follows its chip ("Report a problem" / "Dispute
+    // this job", was "Something's not right"); the dispute timeline's "Under review" became "Dispute open" / "Our team
+    // is deciding"; and the Helpr's new escalate confirm, "Ask Helpr support to decide?" (useHelperEscalateDispute's
+    // BrandConfirmDialog, t("jw.dispute.askSupportTitle")).
+    // 276 (train integrate 12-9): train/ftux-1203 read 273 by the time Q4-73 landed (one more title added on the
+    // train without a bump), so Q4-73's +3 makes 276.
+    // 277 (land #5229, 12-09): job visits' "Cancel this visit?" (JobVisitPanel's BrandConfirmDialog).
+    expect(all.length).toBe(277);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

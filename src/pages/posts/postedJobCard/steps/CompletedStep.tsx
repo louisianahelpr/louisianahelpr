@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DollarSign, CheckCircle2, Star, RotateCcw, Image, CalendarPlus, Tag } from "lucide-react";
+import { DollarSign, CheckCircle2, Star, RotateCcw, Image, CalendarPlus, Tag, ShieldCheck } from "lucide-react";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
 import { PhotoProofDialog } from "@/components/PhotoProof";
@@ -9,8 +9,15 @@ import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { bookAgainLabel, bookAgainLink } from "@/lib/bookAgain";
 import { isSellForMeJob, SELL_FOR_ME_LISTINGS_PATH } from "@/lib/declutter/sellForMe";
+import { HaulAwayProbe } from "@/components/declutter/DeclutterJobOrigin";
 import { YourReviewDialog } from "./YourReviewDialog";
+import { askForFixPath, DoneCardGuaranteeLine, useDoneCardGuarantee } from "./DoneCardGuarantee";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
+
+/** wordInLang fills no {name} in the English it falls back to, so the name goes in here, once, in either language. */
+const withName = (line: string, name: string) => line.replace("{name}", name);
+const tipForLabel = (name: string) => withName(wordInLang("jw.page.tipFor", "Add a tip for {name} (optional)"), name);
 
 /**
  * POSTER STEP 4 — done.
@@ -97,6 +104,8 @@ export function CompletedStep({
   // A crew has no lead (Q407): the poster reviews each member, one at a time,
   // and the chip names the next one. `reviewed` means every member is done.
   const crew = job.is_group_job === true;
+  // DEC-534: a haul-away job is booked from its listings (/post-job?haulAway=), never copied as a plain moving job.
+  const [haulAway, setHaulAway] = useState(false);
   const nextCrewMember = crew ? meta?.crewToReview?.[0] : undefined;
   const reviewName = crew ? nextCrewMember?.name ?? "your crew" : helperName;
   // The Review button on a crew names the crew it belongs to, not only the next member (audit 2026-10-28 A2-C35:
@@ -118,6 +127,8 @@ export function CompletedStep({
   const takesTips = useHelprTakesTips(job.helper_id, tipOpen);
   const waitsOnId = useTipWaitsOnId(job.helper_id, tipOpen);
   const offerTip = tipOpen && takesTips !== false;
+  // JOB-461: the 48-hour Helpr Guarantee on the Done card too, not only on /jobs/:id (null: nothing to offer).
+  const guaranteeBy = useDoneCardGuarantee(job, userId);
 
   // Approving completion leaves the job at 'payout_pending' until the transfer
   // settles, so gating Review on 'released' hid it during exactly the window
@@ -147,13 +158,18 @@ export function CompletedStep({
               <JobStepPrimaryButton icon={Star} label="Review" ariaLabel={reviewAria} onClick={() => onReview(job)} />
             ) : null}
             {offerTip ? (
-              <JobStepPrimaryButton icon={DollarSign} label="Tip" ariaLabel={`Tip ${helperName}`} onClick={() => onTip(job.id, helperName)} />
+              // V-140 (fix queue 1203): on a paid, finished job a bare "Tip" read as money still owed; it says optional.
+              // V-139: alone on the job page it names who gets it ("Add a tip for Hallie (optional)").
+              <JobStepPrimaryButton icon={DollarSign} label={wordInLang("jw.page.tipOptional", "Tip (optional)")} aloneLabel={tipForLabel(helperName)} ariaLabel={`Tip ${helperName}`} onClick={() => onTip(job.id, helperName)} />
             ) : null}
           </>
         ) : undefined
       }
       ask={tipOpen && takesTips === false ? (
         <p className="text-ds-13 text-muted-foreground" data-testid="tips-not-ready">{tipsNotReadyLine(helperName, waitsOnId)}</p>
+      ) : offerTip ? (
+        // V-139 (fix queue 1203): say the tip is a choice and who gets it (the whole tip; card processing is on top).
+        <p className="text-ds-13 text-muted-foreground" data-tip-goes-to="">{withName(wordInLang("jw.page.tipGoesTo", "Tips are up to you. The whole tip goes to {name}."), helperName)}</p>
       ) : crewTips.length > 0 ? (
         <ul className="space-y-1.5" aria-label="Tip your crew" data-crew-tips>
           {crewTips.map((m) => (
@@ -161,6 +177,7 @@ export function CompletedStep({
           ))}
         </ul>
       ) : undefined}
+      notice={guaranteeBy ? <DoneCardGuaranteeLine by={guaranteeBy} /> : undefined}
       actions={[
         /* The before & after pictures, first in the row: the quietest control
            here and the only one that isn't a fresh decision — Tip, Review and
@@ -205,6 +222,17 @@ export function CompletedStep({
               />
             )
           : null,
+        /* JOB-461: "Not done right" opens the job page with the Helpr Guarantee form open. Quiet, in More. */
+        guaranteeBy ? (
+          <JobActionChip
+            key="guarantee"
+            icon={ShieldCheck}
+            label={wordInLang("gu.notDoneRight", "Not done right")}
+            ariaLabel={wordInLang("jp.notDoneRightAria", "Not done right: ask your Helpr to come back and fix it")}
+            tone="neutral"
+            onClick={() => navigate(askForFixPath(job.id))}
+          />
+        ) : null,
         /* POST-H3: a Helpr who helped list the poster's things: the job leads to those listings (what sold;
            Lower price, Give it away free and haul-away for what didn't). Quiet: not a fresh decision. */
         isSellForMeJob(job.category) ? (
@@ -222,6 +250,7 @@ export function CompletedStep({
            date) as a direct offer to this Helpr, opening at When and where; every field stays editable there, so a
            different job for the same Helpr starts here too. A crew job has no one Helpr: Re-Post.
            Guard: src/test/bookAgainOneTap.test.tsx ("one book-again"). */
+        haulAway ? null :
         job.helper_id && !crew ? (
           <JobActionChip
             key="again"
@@ -246,6 +275,7 @@ export function CompletedStep({
       ]}
       dialogs={
         <>
+          <HaulAwayProbe jobId={job.id} onChange={setHaulAway} />
           <PhotoProofDialog
             open={photosOpen}
             onOpenChange={setPhotosOpen}

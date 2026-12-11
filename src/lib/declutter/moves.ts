@@ -12,9 +12,10 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { daysBetween, formatMoveDate, louisianaToday } from "@/lib/declutter/moveDates";
-import { attestItem, publishItem, requestAiCheckWithRetry, type DeclutterStatus, type DeliverySize } from "@/lib/declutter/api";
+import { AlreadyPosted, attestItem, publishItem, readMyItem, requestAiCheckWithRetry, type DeclutterStatus, type DeliverySize } from "@/lib/declutter/api";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // The calendar helpers live in moveDates.ts (shared with the banner).
 export { daysBetween, formatMoveDate, louisianaToday };
@@ -46,11 +47,11 @@ export function moveDollarsToCents(v: string): number | null {
 
 /** What is wrong with one kept row, in plain words, or null. Mirrors declutter_create_item. */
 export function moveRowProblem(row: { title: string; price: string; floor: string }): string | null {
-  if (row.title.trim().length < 3) return "Give each item a name of at least 3 characters.";
+  if (row.title.trim().length < 3) return wordInLang("dms.rowName", "Give each item a name of at least 3 characters.");
   const price = moveDollarsToCents(row.price);
-  if (price === null || price < 100 || price > 100_000) return "Give each item a price between $1 and $1,000.";
+  if (price === null || price < 100 || price > 100_000) return wordInLang("dms.rowPrice", "Give each item a price between $1 and $1,000.");
   const floor = row.floor.trim() ? moveDollarsToCents(row.floor) : price;
-  if (floor === null || floor < 100 || floor > price) return "Each lowest price must be at least $1 and no more than its price.";
+  if (floor === null || floor < 100 || floor > price) return wordInLang("dms.rowFloor", "Each lowest price must be at least $1 and no more than its price.");
   return null;
 }
 
@@ -82,15 +83,21 @@ export interface MoveDraftFields {
 /**
  * One item's draft, in the seller's moving sale: the server makes it through declutter_create_item (every listing rule)
  * and stamps the date. It takes 1 to 15 items and caps open moving-sale drafts at 60; a bunch lists one item at a time.
+ *
+ * DEC-306 (Q4-56): `withId` is the id the item's photos went up under early (Sell a bunch's appId). The draft is made
+ * with it, so those photos are attached, not uploaded again; a try whose answer was lost asks again with the same id and
+ * the server reuses that draft (20261209143258). The id being the seller's posted listing is "Already posted"; an id
+ * that is anyone else's, or a server from before, gets a fresh id.
  */
-export async function createMoveDraft(moveOutOn: string, place: PickupPlace, f: MoveDraftFields): Promise<string> {
-  const { data, error } = await supabase.rpc("declutter_create_move_drafts", {
+export async function createMoveDraft(moveOutOn: string, place: PickupPlace, f: MoveDraftFields, withId?: string): Promise<string> {
+  const ask = (id?: string) => supabase.rpc("declutter_create_move_drafts", {
     p_move_out_on: moveOutOn,
     p_area_label: place.areaLabel,
     p_pickup_address: place.pickupAddress,
     p_pickup_lat: place.pickupLat,
     p_pickup_lng: place.pickupLng,
     p_items: [{
+      ...(id ? { id } : {}),
       title: f.title,
       description: f.description,
       category: f.category,
@@ -100,6 +107,11 @@ export async function createMoveDraft(moveOutOn: string, place: PickupPlace, f: 
       floor_price_cents: f.floorPriceCents,
     }],
   });
+  let { data, error } = await ask(withId);
+  if (withId && error && /item_id_taken/.test(error.message ?? "")) {
+    if (await readMyItem(withId)) throw new AlreadyPosted(withId);
+    ({ data, error } = await ask());
+  }
   if (error) rpcFail(error, rpcErrorMessage("declutter_create_move_drafts", error));
   const id = ((data ?? []) as string[])[0];
   if (!id) throw new Error("invalid_items");

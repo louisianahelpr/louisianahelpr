@@ -305,9 +305,14 @@ export function DealCard({ convo, userId, hasMessages = false, keyboardOpen = fa
   const canFold = hasMessages && !stage.waitingOnYou && !approveDue;
   const folded = canFold && !showProgress;
   const Icon = getCategoryIcon(job.category);
+  // FTU-0476 (audit 12-03): a poster chatting with a pending applicant goes straight to that person in the job's
+  // Applicants list (the list the job page's "See applicants" opens), not the whole job page to find them again.
+  const reviewApp = viewerIsPoster && job.status === "open" && application === "pending" && !!convo.otherUserId && !approveDue;
   const open = () =>
     navigate(
-      viewerIsPoster
+      reviewApp
+        ? `/posts?highlight=${job.id}&applicants=1#applicant-${convo.otherUserId}`
+        : viewerIsPoster
         // The job page holds the poster's actions now (LEAD-JOBPAGE-LAYOUT); there is no Manage job screen.
         ? `/jobs/${job.id}`
         // Working's `?highlight=` is an application id; `?job=` names the job and `open=1` opens its card (F10).
@@ -406,7 +411,10 @@ export function DealCard({ convo, userId, hasMessages = false, keyboardOpen = fa
         >
           {/* FTU-0458 (audit 12-03): the header's "View job" goes to the job page; the Helpr's card button goes to the
               job's card in Jobs > Working, so it says so. "Approve" only opened the job page; it now says what happens. */}
+          {reviewApp && (otherFirst ? t("msg.dc.reviewApp", { first: otherFirst }) : t("msg.dc.reviewTheirApp"))}
+          {!reviewApp && <>
           {approveDue ? t("msg.dc.approve") : viewerIsPoster ? t("msg.dc.openJob") : t("msg.dc.openInJobs")}
+          </>}
         </Button>
       </div>
     </section>

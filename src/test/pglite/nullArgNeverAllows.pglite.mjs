@@ -142,6 +142,11 @@ CREATE TABLE public.job_detail_change_answers (request_id uuid, helper_id uuid, 
 CREATE TABLE public.messages (job_id uuid, sender_id uuid, receiver_id uuid, created_at timestamptz DEFAULT now(), is_system boolean NOT NULL DEFAULT false);
 CREATE TABLE public.reviews (job_id uuid, reviewer_id uuid);
 CREATE TABLE public.user_blocks (blocker_id uuid, blocked_id uuid);
+-- Job visits (20261209235000): the newest can_message_in_job / can_send_message_to_in_job and job_visit_chat_open read
+-- an accepted visit on an open job; the class SQL's 'job_visit' fixture step inserts B's.
+CREATE TABLE public.job_visits (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), job_id uuid NOT NULL, helper_id uuid NOT NULL,
+  slots timestamptz[] NOT NULL, note text, status text NOT NULL DEFAULT 'requested', suggested_at timestamptz, visit_at timestamptz,
+  decided_at timestamptz, cancelled_by uuid, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE public.test_accounts (user_id uuid PRIMARY KEY);
 -- Rentals S1 (20261017205605): rentals_caller_is_active_tenant_of reads rental_tenancies; the class SQL's
 -- fixture inserts a property, a unit and an active tenancy (the columns it writes).
@@ -255,6 +260,8 @@ CREATE TABLE public.helpr_tasks (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), 
   started_at timestamptz);
 -- Free ask's confirmed time (20261101174857): declutter_seller_slot_open reads the seller's places first.
 CREATE TABLE public.declutter_porch_places (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), seller_id uuid, weekdays smallint[], windows jsonb);
+-- DEC-207 (20261210130000): helpr_task_review_open reads whether the delivery already has its review.
+CREATE TABLE public.helpr_task_reviews (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_id uuid UNIQUE);
 -- A3-8 / A2-18: declutter_delivery_tip_open reads whether a Helpr with no payout account still has pay waiting.
 CREATE TABLE public.helpr_task_payouts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_id uuid UNIQUE, helpr_id uuid, status text);
 -- Q1929: helpr_task_source_held (a deny helper the raise check calls) reads open problem reports.
@@ -299,10 +306,15 @@ CREATE TABLE public.shops (id uuid PRIMARY KEY, owner_id uuid NOT NULL UNIQUE, n
   -- SH2b (20261019042744): shop_link_visible also reads paused.
   paused boolean NOT NULL DEFAULT false,
   -- SHO-322 (20261203154755): shop_takes_custom reads the custom-orders switch; the 'shop' fixture step sets it.
-  custom_orders text NOT NULL DEFAULT 'off');
+  custom_orders text NOT NULL DEFAULT 'off',
+  -- A closed shop (newest shop_state_ok reads closed_at).
+  closed_at timestamptz);
 -- SHO-322: shop_takes_custom also needs a pickup address and an open day (columns the 'shop' fixture step writes).
 CREATE TABLE public.shop_pickup_addresses (shop_id uuid PRIMARY KEY, owner_id uuid NOT NULL, line1 text NOT NULL, city text NOT NULL,
   postal_code text NOT NULL);
+-- SHO-353: the newest shop_takes_orders also counts a shop whose live items are all done at the buyer's place.
+CREATE TABLE public.shop_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), shop_id uuid NOT NULL, status text NOT NULL DEFAULT 'live',
+  kind text NOT NULL DEFAULT 'good', at_buyer boolean);
 CREATE TABLE public.shop_hours (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), shop_id uuid NOT NULL, weekday smallint NOT NULL,
   opens_local time NOT NULL, closes_local time NOT NULL);
 CREATE FUNCTION public.declutter_active_strike_count(p_user_id uuid) RETURNS integer LANGUAGE sql STABLE AS $$ SELECT 0 $$;
@@ -320,7 +332,8 @@ CREATE TABLE public.shop_orders (id uuid PRIMARY KEY, buyer_id uuid, seller_id u
 -- problem arm the ready column).
 -- SHO-428 (20261204071406): shop_order_review_window_open also reads confirmed_at (a settled problem).
 CREATE TABLE public.shop_handovers (order_id uuid PRIMARY KEY, ready_at timestamptz, problem_at timestamptz, problem_photo_path text,
-  confirmed_at timestamptz);
+  -- SHO-255: the newest shop_problem_photo_unattached also reads the shop's side photo.
+  confirmed_at timestamptz, shop_side_photo_path text);
 CREATE TABLE public.shop_hand_refunds (stripe_refund_id text PRIMARY KEY, order_id uuid NOT NULL, failed_at timestamptz);
 CREATE TABLE public.shop_reviews (id uuid PRIMARY KEY, order_id uuid NOT NULL, shop_id uuid NOT NULL, reviewer_id uuid, reviewee_id uuid,
   reviewer_side text NOT NULL, stars smallint NOT NULL, is_seed boolean NOT NULL DEFAULT false, removed_at timestamptz);
@@ -407,6 +420,8 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   "instant_book_helper_free_on",
   // Free ask's confirmed time (20261101174857), after declutter_slot_in_windows which it calls; live position (20261101184555).
   "declutter_seller_slot_open", "helpr_task_position_viewer",
+  // DEC-207 (20261210130000): may the buyer review the delivery Helpr; after are_users_blocked (a HELPER), which it calls.
+  "helpr_task_review_open",
   // Shops H9 (20261105230819): may this shop review be shown (loaded after the stubs: see AFTER_STUBS).
   "shop_review_public",
   // Terms check (20261108154435): has this member accepted the current Terms; after its two helpers (HELPERS).
@@ -422,7 +437,9 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   // SHO-038 (20261204072422): does this shop have a pickup address (the order trigger's rule; shops_get_shop's takes_orders).
   "shop_takes_orders",
   // SHO-428 (20261204071406): may either side still review this Shops order (30 days, no open problem or chargeback).
-  "shop_order_review_window_open"];
+  "shop_order_review_window_open",
+  // Job visits (20261209235001): the caller's accepted visit on this open job opens the composer.
+  "job_visit_chat_open"];
 // Loaded after the stubs below: their SQL bodies call seed_jobs_hidden_publicly(), a stubbed noarg
 // (shop_visible_to calls shop_publicly_visible, which calls shop_state_ok, as does shop_link_visible:
 // each comes after its callee).

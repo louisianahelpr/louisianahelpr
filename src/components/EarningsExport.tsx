@@ -22,6 +22,9 @@ import { saveOrShareFile } from "@/lib/fileExport";
 import type jsPDFType from "jspdf";
 import { userFacingError } from "@/lib/userFacingError";
 import { SALES_TAX_NOTE } from "@/lib/taxWords";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enMoneyPages";
 
 // react-day-picker (the Calendar's dependency) only renders inside the
 // tap-to-open date popovers below — defer its chunk until one opens.
@@ -54,13 +57,19 @@ interface ExportRow {
   net_payout: number;
 }
 
-type RangeMode = "month" | "ytd" | "custom";
+type RangeMode = "lastYear" | "month" | "ytd" | "custom";
+
+/** JOB-343: from Jan 1 through Apr 15 (tax season) the export opens on last year, the year a Helpr is filing for. */
+function defaultRangeMode(now: Date = new Date()): RangeMode {
+  const m = now.getMonth();
+  return m < 3 || (m === 3 && now.getDate() <= 15) ? "lastYear" : "ytd";
+}
 
 type CSVValue = string | number | null | undefined;
 type JsPDFWithAutoTable = jsPDFType & { lastAutoTable?: { finalY?: number } };
 
 const getErrorMessage = (error: unknown) =>
-  userFacingError(error, "Couldn't export your earnings — try again?");
+  userFacingError(error, wordInLang("mny.x.exFailed", "Couldn't export your earnings. Try again?"));
 
 export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onOpenChange, hideTrigger }: EarningsExportProps) => {
   const [internalOpen, setInternalOpen] = useState(false);
@@ -69,7 +78,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     if (onOpenChange) onOpenChange(v);
     else setInternalOpen(v);
   };
-  const [mode, setMode] = useState<RangeMode>("ytd");
+  const [mode, setMode] = useState<RangeMode>(() => defaultRangeMode());
   const [month, setMonth] = useState<string>(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -77,6 +86,10 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
   const [customStart, setCustomStart] = useState<Date | undefined>();
   const [customEnd, setCustomEnd] = useState<Date | undefined>();
   const [busy, setBusy] = useState(false);
+  // FTU-1369: the dialog in the member's language. JOB-345 (Q4-71 review): the CSV and PDF too (enMoneyPages mny.x.csv*/pdf*).
+  const { lang, t } = useLanguage();
+  const locale = lang === "es" ? "es-US" : "en-US";
+  const shortDay = (d: Date) => d.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
 
   const monthOptions = (() => {
     const opts: { value: string; label: string }[] = [];
@@ -85,13 +98,14 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       opts.push({
         value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
-        label: d.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+        label: d.toLocaleDateString(locale, { month: "long", year: "numeric" }),
       });
     }
     return opts;
   })();
 
-  const resolveRange = (): { start: string; end: string; label: string } | null => {
+  /** `label` names the files (English, like their columns); `shown` is the same range in the member's words. */
+  const resolveRange = (): { start: string; end: string; label: string; shown: string } | null => {
     if (mode === "month") {
       const [y, m] = month.split("-").map(Number);
       const start = new Date(y, m - 1, 1);
@@ -100,25 +114,31 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         start: `${y}-${String(m).padStart(2, "0")}-01`,
         end: end.toISOString().slice(0, 10),
         label: start.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+        shown: start.toLocaleDateString(locale, { month: "long", year: "numeric" }),
       };
+    }
+    if (mode === "lastYear") {
+      const y = new Date().getFullYear() - 1;
+      return { start: `${y}-01-01`, end: `${y}-12-31`, label: `${y}`, shown: `${y}` };
     }
     if (mode === "ytd") {
       const y = new Date().getFullYear();
       const today = new Date().toISOString().slice(0, 10);
-      return { start: `${y}-01-01`, end: today, label: `${y} so far` };
+      return { start: `${y}-01-01`, end: today, label: `${y} so far`, shown: t("mny.x.exYtdLabel", { year: y }) };
     }
     if (!customStart || !customEnd) {
-      toast.error("Pick both a start and end date.");
+      toast.error(t("mny.x.exBothDates"));
       return null;
     }
     if (customStart > customEnd) {
-      toast.error("Your start date is after your end date — swap them and try again.");
+      toast.error(t("mny.x.exSwapped"));
       return null;
     }
     return {
       start: customStart.toISOString().slice(0, 10),
       end: customEnd.toISOString().slice(0, 10),
       label: `${format(customStart, "MMM d, yyyy")} – ${format(customEnd, "MMM d, yyyy")}`,
+      shown: `${shortDay(customStart)} – ${shortDay(customEnd)}`,
     };
   };
 
@@ -133,7 +153,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
       // yet (migrations don't auto-deploy). Surface a friendly message
       // instead of Postgres's cryptic "function not found" error.
       if (isMissingRpcNamed(error, "get_helper_earnings_export")) {
-        throw new Error("Earnings export isn't available just yet. Please try again soon.");
+        throw new Error(t("mny.x.exNotYet"));
       }
       throw error;
     }
@@ -149,11 +169,11 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
       if (!rows.length) {
         // Say why nothing downloaded — a silent return here read as a
         // broken export button.
-        toast(`No earnings found for ${range.label}.`);
+        toast(t("mny.x.exNone", { range: range.shown }));
         return;
       }
-      if (formatType === "csv") await downloadCSV(rows, range.label);
-      else await downloadPDF(rows, range.label);
+      if (formatType === "csv") await downloadCSV(rows, range.label, range.shown);
+      else await downloadPDF(rows, range.label, range.shown);
       setOpen(false);
     } catch (err: unknown) {
       toast.error(getErrorMessage(err));
@@ -162,15 +182,16 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     }
   };
 
-  const downloadCSV = async (rows: ExportRow[], label: string) => {
+  /** `label` names the file; `shown` is the period in the member's words, inside the file. */
+  const downloadCSV = async (rows: ExportRow[], label: string, shown: string) => {
     const escape = (v: CSVValue) => {
       const s = v == null ? "" : String(v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     const headers = [
-      "Date", "Job Title", "Category", "Parish", "Tax Status",
-      "Gross Earnings (USD)", "Parish Tax Collected (USD)", "Net Payout (USD)",
-    ];
+      t("mny.x.csvDate"), t("mny.x.csvJobTitle"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.csvTaxStatus"),
+      t("mny.x.csvGross"), t("mny.x.csvTax"), t("mny.x.csvNet"),
+    ].map(escape);
     const lines = [headers.join(",")];
     let totGross = 0, totTax = 0, totNet = 0;
     for (const r of rows) {
@@ -189,13 +210,14 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
       ].join(","));
     }
     lines.push("");
-    lines.push(`TOTAL,,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)}`);
+    lines.push(`${escape(t("mny.x.csvTotal"))},,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)}`);
     lines.push("");
-    lines.push(`Name,${escape(helperName)}`);
-    lines.push(`Period,${escape(label)}`);
-    lines.push(`Generated,${new Date().toISOString()}`);
-    // FTU-1340: one set of sales tax words for every export and Legal (src/lib/taxWords.ts).
-    lines.push(`Note,${escape(`${SALES_TAX_NOTE} Net payout does not include tips.`)}`);
+    lines.push(`${escape(t("mny.x.csvName"))},${escape(helperName)}`);
+    lines.push(`${escape(t("mny.x.csvPeriod"))},${escape(shown)}`);
+    lines.push(`${escape(t("mny.x.csvGenerated"))},${new Date().toISOString()}`);
+    // FTU-1340: one set of sales tax words for every export and Legal (src/lib/taxWords.ts). It stays the Legal
+    // page's English in both languages (legal wording is the owner's); the tips line is the member's language.
+    lines.push(`${escape(t("mny.x.csvNote"))},${escape(`${SALES_TAX_NOTE} ${t("mny.x.csvNoTips")}`)}`);
 
     // WAS `triggerDownload` (createObjectURL + <a download> + click), which is
     // a silent no-op in WKWebView — this button did nothing in the shipped app
@@ -205,11 +227,11 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     await saveOrShareFile({
       blob: new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }),
       filename: `helpr-earnings-${label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.csv`,
-      label: `${label} earnings CSV`,
+      label: t("mny.x.csvFileLabel", { period: shown }),
     });
   };
 
-  const downloadPDF = async (rows: ExportRow[], label: string) => {
+  const downloadPDF = async (rows: ExportRow[], label: string, shown: string) => {
     const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
       import("jspdf"),
       import("jspdf-autotable"),
@@ -227,16 +249,16 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     // Header
     doc.setFontSize(20);
     doc.setFont("helvetica", "bold");
-    doc.text("Louisiana Helpr earnings statement", 40, 50);
+    doc.text(t("mny.x.pdfTitle"), 40, 50);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    doc.text(`Name: ${helperName}`, 40, 70);
-    doc.text(`Period: ${label}`, 40, 85);
-    doc.text(`Generated: ${new Date().toLocaleDateString("en-US", { dateStyle: "long" })}`, 40, 100);
+    doc.text(t("mny.x.pdfName", { name: helperName }), 40, 70);
+    doc.text(t("mny.x.pdfPeriod", { period: shown }), 40, 85);
+    doc.text(t("mny.x.pdfGenerated", { date: new Date().toLocaleDateString(locale, { dateStyle: "long" }) }), 40, 100);
 
     autoTable(doc, {
       startY: 120,
-      head: [["Date", "Job", "Category", "Parish", "Tax", "Gross", "Parish Tax", "Net Payout"]],
+      head: [[t("mny.x.csvDate"), t("mny.x.pdfColJob"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.pdfColTax"), t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet")]],
       body: rows.map((r) => [
         r.date_completed,
         r.job_title.length > 28 ? r.job_title.slice(0, 26) + "…" : r.job_title,
@@ -248,7 +270,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         `$${Number(r.net_payout).toFixed(2)}`,
       ]),
       foot: [[
-        "", "", "", "", "TOTAL",
+        "", "", "", "", t("mny.x.csvTotal"),
         `$${totals.gross.toFixed(2)}`,
         `$${totals.tax.toFixed(2)}`,
         `$${totals.net.toFixed(2)}`,
@@ -265,7 +287,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     doc.setFontSize(8);
     doc.setTextColor(100);
     doc.text(
-      `${SALES_TAX_NOTE} Net payout shown before tips. Keep this statement for your taxes.`,
+      `${SALES_TAX_NOTE} ${t("mny.x.pdfKeep")}`,
       40,
       finalY + 24,
       { maxWidth: 720 }
@@ -278,7 +300,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     await saveOrShareFile({
       blob: doc.output("blob"),
       filename: `helpr-earnings-${label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`,
-      label: `${label} earnings statement`,
+      label: t("mny.x.pdfFileLabel", { period: shown }),
     });
   };
 
@@ -288,33 +310,34 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         <DialogTrigger asChild>
           <Button size="sm" variant="outline" className="h-8 text-ds-11 gap-1.5">
             <Receipt className="w-3.5 h-3.5" />
-            Tax export
+            {t("mny.x.exTrigger")}
           </Button>
         </DialogTrigger>
       )}
       <DialogContent>
         <DialogHero
-          title="Earnings export"
+          title={t("mny.x.exTitle")}
         />
 
         <div className="space-y-4 py-2">
           <div>
-            <label className="text-ds-11 font-semibold text-foreground mb-2 block">Date range</label>
+            <label className="text-ds-11 font-semibold text-foreground mb-2 block">{t("mny.x.exRange")}</label>
             <Select value={mode} onValueChange={(v) => setMode(v as RangeMode)}>
-              <SelectTrigger aria-label="Date range"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label={t("mny.x.exRange")}><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="ytd">This year so far</SelectItem>
-                <SelectItem value="month">One month</SelectItem>
-                <SelectItem value="custom">Custom dates</SelectItem>
+                <SelectItem value="lastYear">{t("mny.x.exLastYear", { year: new Date().getFullYear() - 1 })}</SelectItem>
+                <SelectItem value="ytd">{t("mny.x.exYtd")}</SelectItem>
+                <SelectItem value="month">{t("mny.x.exMonth")}</SelectItem>
+                <SelectItem value="custom">{t("mny.x.exCustom")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {mode === "month" && (
             <div>
-              <label className="text-ds-11 font-semibold text-foreground mb-2 block">Month</label>
+              <label className="text-ds-11 font-semibold text-foreground mb-2 block">{t("mny.r.monthShort")}</label>
               <Select value={month} onValueChange={setMonth}>
-                <SelectTrigger aria-label="Month"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={t("mny.r.monthShort")}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {monthOptions.map((m) => (
                     <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
@@ -327,15 +350,15 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
           {mode === "custom" && (
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-ds-11 font-semibold text-foreground mb-2 block">From</label>
+                <label className="text-ds-11 font-semibold text-foreground mb-2 block">{t("mny.x.exFrom")}</label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !customStart && "text-muted-foreground")}>
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {customStart ? format(customStart, "MMM d, yyyy") : "Start"}
+                      {customStart ? shortDay(customStart) : t("mny.x.exStart")}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start" aria-label="Choose a start date">
+                  <PopoverContent className="w-auto p-0" align="start" aria-label={t("mny.x.exPickStart")}>
                     <Suspense fallback={calendarFallback}>
                       <Calendar mode="single" selected={customStart} onSelect={setCustomStart} autoFocus className={cn("p-3 pointer-events-auto")} />
                     </Suspense>
@@ -343,15 +366,15 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
                 </Popover>
               </div>
               <div>
-                <label className="text-ds-11 font-semibold text-foreground mb-2 block">To</label>
+                <label className="text-ds-11 font-semibold text-foreground mb-2 block">{t("mny.x.exTo")}</label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !customEnd && "text-muted-foreground")}>
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {customEnd ? format(customEnd, "MMM d, yyyy") : "End"}
+                      {customEnd ? shortDay(customEnd) : t("mny.x.exEnd")}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="end" aria-label="Choose an end date">
+                  <PopoverContent className="w-auto p-0" align="end" aria-label={t("mny.x.exPickEnd")}>
                     <Suspense fallback={calendarFallback}>
                       <Calendar mode="single" selected={customEnd} onSelect={setCustomEnd} autoFocus className={cn("p-3 pointer-events-auto")} />
                     </Suspense>
@@ -364,18 +387,17 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
           <div className="grid grid-cols-2 gap-2 pt-2">
             <Button onClick={() => handleExport("csv")} disabled={busy} variant="outline" className="gap-2">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
-              Download CSV
+              {t("mny.x.exCsv")}
             </Button>
             <Button onClick={() => handleExport("pdf")} disabled={busy} className="gap-2">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
-              Download PDF
+              {t("mny.x.exPdf")}
             </Button>
           </div>
 
           <DialogBody>
             <p>
-              Includes date, job, category, parish, taxable/exempt status, gross budget, parish tax
-              collected, and net payout. Tips are tracked separately.
+              {t("mny.x.exIncludes")}
             </p>
           </DialogBody>
         </div>

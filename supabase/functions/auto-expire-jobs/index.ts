@@ -30,6 +30,7 @@ import { serve } from "../_shared/buildStamp.ts";
 import { louisianaToday } from "../_shared/louisianaDate.ts";
 import { isLiveSeriesParent } from "../_shared/seriesParent.ts";
 import { LISTED_PAYMENT_STATUSES } from "../_shared/listedPaymentStatus.ts";
+import { memberDisplayNameOf } from "../_shared/memberDisplayName.ts";
 
 /** Payment states in which a listing was live to Helprs (open_jobs_browse; Q2399: a held card included). */
 const FUNDED_STATUSES = new Set<string>(LISTED_PAYMENT_STATUSES);
@@ -194,10 +195,13 @@ serve(async (req) => {
         );
       }
 
+      // FTU-0243 (fix queue Q3-37): name the Helpr and say what to do next. Never across a block; a blank or
+      // unread name says "Your Helpr" (memberDisplayNameOf never throws).
+      const helprName = await memberDisplayNameOf(supabase, job.helper_id, job.customer_id, "Your Helpr");
       const { error: notifyErr } = await supabase.from("notifications").insert({
         user_id: job.customer_id,
         title: "Job re-opened",
-        message: `"${job.title}" was automatically re-opened because the Helpr didn't confirm they were still on by the deadline.`,
+        message: `${helprName} didn't confirm "${job.title}" in time, so it's open again. Pick another applicant or share it.`,
         // A change of status on the poster's own job — `job_updates`, the
         // category this event belongs to. `warning` routed it through
         // `system_alerts`, so muting platform alerts muted it.

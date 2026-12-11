@@ -116,6 +116,10 @@ function rpcAnswer(name: string, body: Record<string, unknown>, s: PreviewSample
       return s.offeredTo ? [{ job_id: s.jobId, offered_to_helper_id: s.offeredTo }] : [];
     case "instant_book_candidates":
       return s.viewer === "poster" ? s.candidates : [];
+    case "get_job_visits":
+      // Job visits (owner 12-09): no sample stage has a visit asked, so the open job's visit panel reads none (the
+      // Helpr's "Ask to see the job first" row, the poster's nothing).
+      return [];
     case "get_jobs_for_my_applications":
       return !s.party && s.applications.some((a) => a.helper_id === s.userId) ? [{ ...s.job }] : [];
     default:

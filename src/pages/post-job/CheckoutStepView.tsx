@@ -9,7 +9,7 @@ import { useContext, type ReactNode } from "react";
 import { QueryClientContext } from "@tanstack/react-query";
 import { petProfilesQueryKey } from "@/pages/profile/petProfiles/petProfilesQuery";
 import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
-import { postPromiseInLang } from "@/lib/postPromiseInLang";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { usePostJobForm } from "./usePostJobForm";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
@@ -101,8 +101,9 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
             // A post a gift card covers in full charges $0: no "pay" line then.
             : form.totalCharge > 0
             ? cardHoldOn
-              ? tr("postJob.m.checkJob", { rest: postPromiseInLang(CARD_HOLD_COPY.postPromise) })
-              : tr("postJob.m.checkChargedAtPost")
+              // FTU-0286 / JOB-114: when you're charged only; the hold is said once, by the pay card or the button's line.
+              ? tr("postJob.m.checkJob", { rest: wordInLang("postJob.m.postPromiseCharge", CARD_HOLD_COPY.postPromiseCharge) })
+              : tr("postJob.m.checkChargedAtPostReview")
             : tr("postJob.m.checkThenPost")
         }
       />
@@ -113,6 +114,10 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
           step 1, next to the fields it is judging — not above the total. The
           component and its usePostingQuality hook had no other callers, so both
           were deleted with it. */}
+      {/* FTU-0292: the "Finish posting your job" notice opens here with the post they started. */}
+      {form.isFinishing && (
+        <p className="font-sans text-ds-13 text-foreground" data-testid="finish-line">{tr("postJob.finishLine")}</p>
+      )}
       {/* JOB-049: back from Stripe's page without paying. */}
       {form.checkoutCancelled && (
         <p className="font-sans text-ds-13 text-foreground" role="status" data-testid="checkout-cancelled-note">{tr("postJob.leftCheckout")}</p>
@@ -164,6 +169,8 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
         petCount={form.selectedPetIds?.length ?? 0}
         petNames={petNames}
         onEditRow={(s) => { if (canPick(s)) pick(s); }}
+        offerToHelperName={form.offerToHelperId ? form.offerToHelperName : null}
+        offerResponseHours={form.offerResponseHours}
         recurrenceInterval={form.recurrenceInterval}
         recurrenceEndDate={form.recurrenceEndDate}
         recurrenceDays={form.recurrenceDays}

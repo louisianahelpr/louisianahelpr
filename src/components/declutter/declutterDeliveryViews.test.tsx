@@ -178,7 +178,8 @@ describe("OrderDeliveryPanel (the buyer's and the seller's card)", () => {
   });
 
   it("BUY-45: the buyer's failed or cancelled delivery says which, and where the money is", async () => {
-    state.view = { ...VIEW, status: "failed" };
+    // FTU-1274: the damage line is for a delivery decided as damaged (helpr_task_view end_reason).
+    state.view = { ...VIEW, status: "failed", end_reason: "damaged" };
     show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
     expect(await screen.findByText("Louisiana Helpr decided this delivery as damaged on the way. What happens to your money shows on this order.")).toBeInTheDocument();
   });
@@ -270,7 +271,7 @@ describe("OrderDeliveryPanel: a tip for the delivery Helpr (Q2453)", () => {
   });
 
   // Audit 2026-10-28 A3-1: the handed-over order card shows only the tip (the card already says "Handed over.").
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   if (tipOnly) return side === "buyer" && v.status === "confirmed" ? |   if (false) return side === "buyer" && v.status === "confirmed" ?
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     if (side !== "buyer" \|\| v.status !== "confirmed") return null; |     if (false) return null;
   it("tipOnly (the handed-over card): just the tip once confirmed, nothing before or for the seller (A3-1)", async () => {
     state.view = done;
     const a = show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" tipOnly />);

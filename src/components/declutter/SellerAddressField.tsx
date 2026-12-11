@@ -17,6 +17,8 @@ import { FieldError } from "@/components/ui/FieldError";
 import { AddressAutocomplete } from "@/components/postjob/AddressAutocomplete";
 import { areaFromAddress } from "./sellForm";
 import type { useExactAddressPoint } from "./useExactAddressPoint";
+import "@/lib/i18n/enDeclSell";
+import { t } from "@/lib/i18n/language";
 
 /** "123 Main St, Baton Rouge, LA 70808". A pick that is only a town doesn't say the town twice. */
 function wholeAddress(street: string, city: string, state: string, zip: string): string {
@@ -59,7 +61,7 @@ export function SellerAddressField({ id, ariaLabel, value, onChange, place, clas
         ariaLabel={ariaLabel}
         className={className}
         value={value}
-        placeholder="Start typing, then pick your address"
+        placeholder={t("dad.placeholder")}
         plainWithoutMapKit
         keepListInView
         onBlurred={onBlurred}
@@ -81,7 +83,7 @@ export function SellerAddressField({ id, ariaLabel, value, onChange, place, clas
           place.locate(address).catch((e: unknown) => console.warn("[address] lookup after a pick:", e instanceof Error ? e.message : "unknown"));
         }}
       />
-      {outOfState && <FieldError>Helpr works in Louisiana only. Pick a Louisiana address.</FieldError>}
+      {outOfState && <FieldError>{t("dad.laOnly")}</FieldError>}
     </div>
   );
 }

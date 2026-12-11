@@ -282,7 +282,7 @@ export const enDeclBuy = {
   "dhs.ns.secondPaid": "A second miss cancels the sale. {Who} gets the item price back, and your item goes back on sale.",
   "dhs.ns.againstBuyer": "Missed pickups count against the buyer, not you.",
   "dhs.ns.weTell": "We tell {who} now, and they have 24 hours to answer.",
-  "dhs.ns.ifNotFree": "If they don't, your claim is cancelled. Nothing was charged.",
+  "dhs.ns.ifNotFree": "If they don't, this pickup is cancelled. Nothing was charged.",
   "dhs.ns.ifNotPaid": "If they don't, the sale is cancelled and you get everything back.",
   "dhs.ns.bothSidesFree": "If they say they were there, we look at both sides.",
   "dhs.ns.bothSidesPaid": "If they say they were there, we look at both sides, and your money stays held until then.",
@@ -529,6 +529,48 @@ export const enDeclBuy = {
   "dhs.nothingOnPorch": "Nothing on the porch?",
   // FTU-1782 (Q5-143): a free claim picks from the giver's times, not a seller's.
   "dpk.w.giver": "The giver's pickup times",
+  // Q4-18 DEC-174: an ended paid sale says what comes back. DEC-164: the book-by line says what missing it means.
+  "dbuy.end.saleCancelledBack": "This sale was cancelled. {amount} is coming back to you the way you paid.",
+  "dbuy.end.saleCancelledByBack": "The seller cancelled this sale. {amount} is coming back to you the way you paid.",
+  "dbuy.end.saleCancelledBackStruck": "You missed the pickup, so this sale was cancelled. {amount} is coming back to you the way you paid. This counted as a strike.",
+  "dbuy.nx.byStrike": "If no time is booked by then, the order is cancelled and it counts as a strike.",
+  // Fix queue 12-03 Q4-54. DEC-166: meetup safety tips. FTU-1159: the line under the buyer's I got it. DEC-495: the done card's review button.
+  "dbk.meet.daylight": "Meet in daylight, where the spot's cameras or front door can see you.",
+  "dbk.meet.check": "Look the item over before you tap I got it.",
+  "dbk.meet.payInApp": "Never pay outside the app.",
+  "dbk.meet.takeInApp": "Never take payment outside the app.",
+  "dho.gotItAsks": "I got it asks you first. If something's wrong with it, say so there and nobody is paid.",
+  "dbuy.act.review": "Leave a review",
+  // DEC-383: call off a booked free pickup, with no strike.
+  "dfc.buyer.open": "Can't make it? Cancel this pickup",
+  "dfc.buyer.title": "Cancel your free pickup?",
+  "dfc.buyer.body": "It goes back up for the others who asked. No strike, and nothing was charged.",
+  "dfc.buyer.go": "Cancel pickup",
+  "dfc.buyer.keep": "Keep my pickup",
+  "dfc.seller.open": "Cancel this pickup",
+  "dfc.seller.title": "Cancel this free pickup?",
+  "dfc.seller.body": "We'll let them know. No strike. Put it back up so someone else who asked can get it, or take it down if it's gone.",
+  "dfc.seller.backUp": "Put it back up",
+  "dfc.seller.gone": "It's gone",
+  "dfc.seller.keep": "Keep the pickup",
+  "dfc.done": "Pickup cancelled.",
+  // DEC-249 / FTU-0809: Report a problem points to the no-show button while it is on the card.
+  "dpf.useNoShow": "Nobody showed up? Use \"They didn't show\" instead. They get 24 hours to answer.",
+  "dpf.useNotPutOut": "It wasn't on the porch? Use \"It wasn't put out\" instead. The seller gets 24 hours to answer.",
+  // Fix queue 12-03 Q4-95: the seller's no-show answer (DEC-185, DEC-241, DEC-247, FTU-0810) and the buyer of an out seller (DEC-173).
+  "dns.missedPaid": "Missed it? You don't have to answer. On {when} the buyer gets everything back and you get a strike. To keep the sale, message the buyer first.",
+  "dns.missedFree": "Missed it? You don't have to answer. On {when} this pickup is cancelled and you get a strike. To keep it going, message them first.",
+  "dns.missedBtnPaid": "I missed it, refund the buyer now",
+  "dns.missedBtnFree": "I missed it, cancel it now",
+  "dns.missedTitlePaid": "Refund the buyer now?",
+  "dns.missedTitleFree": "Cancel this pickup now?",
+  "dns.missedBodyPaid": "The buyer gets everything back now, and you get a Declutter strike.",
+  "dns.missedBodyFree": "The pickup is cancelled now, and you get a Declutter strike.",
+  "dns.missedConfirmPaid": "Refund the buyer",
+  "dns.missedConfirmFree": "Cancel the pickup",
+  "dns.missedKeep": "Not now",
+  "dns.loadErr": "We couldn't load where this pickup stands.",
+  "dns.sellerOut": "This seller can't sell right now. If the pickup doesn't happen, your money comes back and you get no strike.",
 } as const;
 
 addEnglish(enDeclBuy);

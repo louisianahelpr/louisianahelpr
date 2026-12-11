@@ -81,6 +81,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enItemPage";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // B67 (DECL-ITEM-SPEED): only the seller sees the manage panel, so its edit flow (sell steps, handover choices)
 // loads when it shows, not on every buyer's and guest's cold item page.
@@ -106,9 +107,8 @@ function FreeClaimPanel({ item }: { item: DeclutterItem }) {
 function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   return <Suspense fallback={null}><FreeRequestsForGiverLazy item={item} /></Suspense>;
 }
-
-/** What a pressed Buy or Offer says in the seller's own preview. */
-const PREVIEW_ACTION_NOTE = "This is your listing. Buyers can press this; you can't buy your own.";
+// FTU-1763: after the pick, who is coming and when (DeclutterFreeClaim's chunk, loaded only on the giver's own page).
+const FreeGiverPicked = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeGiverPicked })));
 
 export default function ItemView({ itemId }: { itemId: string }) {
   const { user } = useCurrentUser();
@@ -343,7 +343,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
               <nav aria-label={t("ip.breadcrumb")} data-item-breadcrumb="" className="mb-1 hidden flex-wrap items-center gap-x-1.5 text-ds-13 text-muted-foreground lg:flex">
                 <Link to="/declutter" data-item-breadcrumb-home="" className="inline-flex min-h-11 items-center gap-1 font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
                   <ArrowLeft className="h-4 w-4" aria-hidden />
-                  Declutter
+                  {wordInLang("nav.declutter", "Declutter")}
                 </Link>
                 <span aria-hidden>·</span>
                 <Link to={`/declutter?cat=${encodeURIComponent(it.category)}`} data-item-breadcrumb-category="" className="inline-flex min-h-11 items-center font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
@@ -465,13 +465,14 @@ export default function ItemView({ itemId }: { itemId: string }) {
 
           {/* The banner's note after a buyer action is pressed stays here, beside the actions it answers. */}
           {preview && previewPressed && (
-            <p role="status" className="text-ds-14 font-semibold text-foreground" data-preview-note="">{PREVIEW_ACTION_NOTE}</p>
+            <p role="status" className="text-ds-14 font-semibold text-foreground" data-preview-note="">{/* What a pressed Buy or Offer says in the seller's own preview. */}{wordInLang("ip.previewNote", "This is your listing. Buyers can press this; you can't buy your own.")}</p>
           )}
 
           {/* The Free change (Q2487): the giver sees who asked and picks one. */}
           {isSeller && it.status === "live" && free && <FreeRequestsForGiver item={it} />}
           {isSeller && (it.status === "live" || it.status === "paused") && <Suspense fallback={null}><SellerListingPanel item={it} coverUrl={urls[0] ?? null} onDeleted={() => navigate("/declutter?tab=selling")} /></Suspense>}
           {isSeller && user && it.status === "live" && it.accepts_trades === true && <Suspense fallback={null}><ItemTradeOffers itemId={it.id} userId={user.id} /></Suspense>}
+          {isSeller && user && free && (it.status === "sold" || it.status === "reserved") && <Suspense fallback={null}><FreeGiverPicked itemId={it.id} userId={user.id} waiting={it.status === "reserved"} /></Suspense>}
           {isSeller && it.status !== "live" && it.status !== "paused" && (
             <DeclutterNotice title={t("decl.yourListing", { status: sellerStatusLabel(it, tradedFor.get(it.id) ?? null) })}>
               {it.status === "pending_seller_approval" ? t("ip.helpPendingApproval") : statusHelp(it.status)}
@@ -562,7 +563,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             areaLabel={it.area_label}
             free={free}
             isSeller={isSeller}
-            showAddressNote={forSale && !boughtByMe}
+            showAddressNote={forSale && !boughtByMe && !(isSeller && free && it.status !== "live")}
             readTimes={forSale}
           />
 

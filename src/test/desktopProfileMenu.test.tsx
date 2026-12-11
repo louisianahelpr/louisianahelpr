@@ -42,7 +42,7 @@ describe("F086: the desktop top bar's photo opens Profile / Settings / Log out",
     mount();
     expect(screen.getByTestId("where").textContent).toBe("/home");
     await openMenu();
-    expect(screen.getAllByRole("menuitem").map((m) => m.textContent?.trim())).toEqual(["Profile", "Settings", "Holiday gift guides", "Log out"]); // owner 2026-11-18: the gift guides for signed-in members
+    expect(screen.getAllByRole("menuitem").map((m) => m.textContent?.trim())).toEqual(["You", "Settings", "Holiday gift guides", "Log out"]); // FTU-0171: one name for /profile, You // owner 2026-11-18: the gift guides for signed-in members
     expect(screen.getByTestId("where").textContent).toBe("/home");
   });
 
@@ -52,7 +52,7 @@ describe("F086: the desktop top bar's photo opens Profile / Settings / Log out",
     await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Settings" })); });
     expect(screen.getByTestId("where").textContent).toBe("/profile?tab=settings");
     await openMenu();
-    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Profile" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "You" })); });
     expect(screen.getByTestId("where").textContent).toBe("/profile");
     await openMenu();
     await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Log out" })); });
@@ -64,6 +64,6 @@ describe("F086: the desktop top bar's photo opens Profile / Settings / Log out",
     mount();
     const photo = screen.getByTestId("desktop-top-profile");
     expect(photo.textContent).toContain("TP");
-    expect(photo.getAttribute("aria-label")).toMatch(/Profile/);
+    expect(photo.getAttribute("aria-label")).toMatch(/^You, /); // FTU-0171
   });
 });

@@ -739,7 +739,7 @@ const CASES: Array<{
     render: () => wrap(<CompletedStep {...posterCtx(makeJob({ status: "completed", poster_completed_at: ago(1), helper_completed_at: ago(2), payment_status: "released" }))} />),
     minControls: 3,
     // Review and Tip are the primaries, right of More (owner, 2026-10-08).
-    primary: ["Review", "Tip"],
+    primary: ["Review", "Tip (optional)"],
   },
   {
     name: "Posts · Disputed (Close and release + Ask support · Timeline · Message · Contact admin)",

@@ -11,7 +11,7 @@
  * every path told once, 3x replay; RED before it and on 5 planted defects).
  */
 // @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |   PERFORM public.declutter_notify(o.buyer_id, 'payment', 'We reviewed your delivery problem', |   PERFORM public.declutter_notify(v_task.helpr_id, 'payment', 'We reviewed your delivery problem',
-// @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |     PERFORM public.declutter_notify(o.seller_id, 'payment',\n      CASE WHEN o.paid_with = 'free' AND p_decision = 'pay_seller' THEN 'The free handover stands' |     PERFORM public.declutter_notify(v_task.helpr_id, 'payment',\n      CASE WHEN o.paid_with = 'free' AND p_decision = 'pay_seller' THEN 'The free handover stands'
+// @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |     PERFORM public.declutter_notify(o.seller_id, 'payment',\n      CASE WHEN o.paid_with = 'free' AND p_decision = 'pay_seller' THEN 'The free handover stands' |     PERFORM public.declutter_notify(v_task.helpr_id, 'payment',\n      CASE WHEN o.paid_with = 'free' AND p_decision = 'pay_seller' THEN 'The free handover stands'
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

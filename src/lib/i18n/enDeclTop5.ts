@@ -20,6 +20,8 @@ export const enDeclTop5 = {
   "dt5.so.confirm": "Send offer",
   "dt5.so.toast1": "Offer sent to 1 person.",
   "dt5.so.toastN": "Offer sent to {n} people.",
+  // DEC-079: the listing's lowest price leaves no room for any of the discounts (most drops-off listings store lowest = price).
+  "dt5.so.noRoom": "Your lowest price is {floor}, so there's no room for a discount. To send an offer, lower your lowest price in Manage listing.",
   "dt5.so.cardTag": "The seller's offer",
   "dt5.so.cardWhy": "You saved this, so the seller sent you a lower price.",
   // Auto-offer new savers (owner 11-25, Depop-style, 20261126002822).
@@ -51,8 +53,8 @@ export const enDeclTop5 = {
   "dt5.home.bundlesN": "Answer {n} bundle requests",
   "dt5.home.free1": "Pick who gets 1 free item",
   "dt5.home.freeN": "Pick who gets {n} free items",
-  "dt5.home.relist1": "1 paused listing to put back up",
-  "dt5.home.relistN": "{n} paused listings to put back up",
+  "dt5.home.relist1": "1 paused listing: put it back on sale",
+  "dt5.home.relistN": "{n} paused listings: put them back on sale",
   "dt5.home.drops1": "1 listing hasn't sold in 2 weeks: try a lower price",
   "dt5.home.dropsN": "{n} listings haven't sold in 2 weeks: try a lower price",
   "dt5.home.savers1": "1 listing was saved: send those people an offer",
@@ -155,6 +157,18 @@ export const enDeclTop5 = {
   "dt5.bulk.skipUnderN": "{n} are under $2, too low to cut.",
   "dt5.bulk.skipLowest1": "1 is already at its lowest price.",
   "dt5.bulk.skipLowestN": "{n} are already at their lowest price.",
+  // DEC-354: the price nudge's link for a listing that is no longer for sale.
+  "dt5.nudge.gone": "That listing isn't for sale anymore.",
+  // DEC-354: the same link for a listing Away mode paused (it comes back, so not "anymore").
+  "dt5.nudge.paused": "That listing is paused right now.",
+  // FTU-1193: the sale's toast says how many listings went down, and why the rest didn't.
+  "dt5.sale.startedAll": "Your sale is on. {n} listings are {pct}% off.",
+  "dt5.sale.startedSome": "Your sale is on. {n} of {m} listings are {pct}% off. The rest are already at their lowest price.",
+  "dt5.sale.startedNone": "Your sale is on, but no prices went down. Your listings are already at their lowest price. You can lower that in Manage listing.",
+  // Fix queue 1203 Q4-80 (DEC-348): I'm back says what really came back.
+  "dt5.away.returnedNone": "Away mode is off. No listings needed to go back up.",
+  "dt5.away.returned1": "Welcome back. 1 listing is for sale again.",
+  "dt5.away.returnedN": "Welcome back. {n} listings are for sale again.",
 } as const;
 
 addEnglish(enDeclTop5);

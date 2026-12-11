@@ -10,7 +10,7 @@ import { resetFirstRowPhotoGate } from "./firstRowPhotoGate";
 // @mutate src/components/declutter/DeclutterItemCard.tsx | {...(firstRow ? FIRST_ROW_PHOTO : aboveFold ? ABOVE_FOLD_PHOTO : LATER_PHOTO)} | {...FIRST_ROW_PHOTO}
 // @mutate src/components/declutter/DeclutterItemCard.tsx | {...(firstRow ? FIRST_ROW_PHOTO : aboveFold ? ABOVE_FOLD_PHOTO : LATER_PHOTO)} | {...(firstRow ? FIRST_ROW_PHOTO : LATER_PHOTO)}
 // @mutate src/components/declutter/DeclutterItemCard.tsx |   const early = !!firstRow \|\| !!aboveFold; |   const early = !!firstRow;
-// @mutate src/components/declutter/DeclutterBrowseView.tsx | aboveFold={slot < declutterAboveFoldCount(fullGrid, window.innerWidth, window.innerHeight)} | aboveFold={false}
+// @mutate src/components/declutter/DeclutterBrowseView.tsx | aboveFold={slot < (inRow ? firstRowN : declutterAboveFoldCount(fullGrid, window.innerWidth, window.innerHeight))} | aboveFold={false}
 // @mutate src/components/declutter/DeclutterSkeletons.tsx |   while (rows < MAX_FOLD_ROWS && GRID_TOP_PX | while (rows < 1 && GRID_TOP_PX
 // @mutate src/components/declutter/DeclutterBrowseView.tsx | firstRow={slot < firstRowN} | firstRow={false}
 
@@ -73,7 +73,8 @@ describe("Declutter's card photos", () => {
     // Owner 11-21: one card renderer (cardOf) for the grid and the "New this week" row; `slot` is the card's place.
     expect(src).toContain("const firstRowN = declutterFirstRowCount(fullGrid, window.innerWidth);");
     expect(src).toContain("firstRow={slot < firstRowN}");
-    expect(src).toContain("aboveFold={slot < declutterAboveFoldCount(fullGrid, window.innerWidth, window.innerHeight)}");
+    // DEC-008 (Q4-93): a "New this week" card (inRow) is above the fold only in the first row; the scroller's rest is off to the right.
+    expect(src).toContain("aboveFold={slot < (inRow ? firstRowN : declutterAboveFoldCount(fullGrid, window.innerWidth, window.innerHeight))}");
     expect(src).toContain("{cardOf(item, miles, index + (showFresh ? firstRowN : 0))}");
   });
 });

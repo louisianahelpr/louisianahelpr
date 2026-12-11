@@ -63,7 +63,7 @@ import { getAppUrl, buildRedirectUrl, isNativeRequest } from "../_shared/appUrl.
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { formatExactDollars, payoutWithheldMetadata, roundPayoutDownCents } from "../_shared/money.ts";
 import { payoutPromiseSentence, readPromisedPayout } from "../_shared/payoutPromise.ts";
-import { posterFinishRefusalMessage } from "../_shared/posterFinish.ts";
+import { POSTER_RELEASE_BEFORE_HELPR_DONE, posterFinishRefusalMessage } from "../_shared/posterFinish.ts";
 import { helprFaultFeeCapCents, helprFaultFeeDeductedClause, ledgerHelprFaultFeeCents, restoreHelprFaultFee, takeHelprFaultFee } from "../_shared/helprFaultFee.ts";
 import { arrivalEstablished, arrivalGateMessage } from "../_shared/arrivalRule.ts";
 import { checkUnsettledDispute } from "../_shared/unsettledDispute.ts";
@@ -87,6 +87,7 @@ import { withWalletCustomer, StripeCustomerUnavailable } from "../_shared/stripe
 import { withSavedCardLimit, withoutSave, TooManySavedCards, isTooManySavedCardsError, TOO_MANY_SAVED_CARDS_COPY } from "../_shared/savedCardLimit.ts";
 import { clawBackReleasedPayout } from "../_shared/chargebackClawback.ts";
 import { loadBanReviewUsers } from "../_shared/banReview.ts";
+import { quoteJobPayRefusal } from "../_shared/quoteJobPayable.ts";
 import { paymentMethodFromCharge, refundNoticeProblem, sendRefundNotice, type RefundNoticeInput } from "../_shared/refundNotice.ts";
 import {
   giftCardStripeMode,
@@ -308,7 +309,7 @@ async function refuseQuoteJobPriceMismatch(
   budget: unknown,
   /** jobs.offered_to_helper_id: the quoter a quote-booked job is offered to. */
   offeredToHelperId?: string | null,
-): Promise<void> {
+): Promise<boolean> {
   const { data: links, error: linkErr } = await db
     .from("job_quote_requests").select("id").eq("job_id", jobId).limit(5);
   if (linkErr) {
@@ -316,7 +317,7 @@ async function refuseQuoteJobPriceMismatch(
     throw new PublicError("Could not check this job's agreed quote. Please try again in a moment.");
   }
   const ids = ((links ?? []) as Array<{ id: string }>).map((r) => r.id);
-  if (ids.length === 0) return;
+  if (ids.length === 0) return false;
   const { data: accepted, error: acceptedErr } = await db
     .from("job_quotes").select("price_cents").in("request_id", ids).eq("status", "accepted");
   if (acceptedErr) {
@@ -344,6 +345,8 @@ async function refuseQuoteJobPriceMismatch(
     console.error(`[create-payment] job ${jobId} budget ${budgetCents} != accepted quote price; refusing escrow`);
     throw new PublicError("This job's price doesn't match the quote you agreed, so it can't be paid for. Contact support.");
   }
+  // Q2116: true = a job linked to a quote request (the caller then checks the quoter's offer is still payable).
+  return true;
 }
 
 /**
@@ -643,7 +646,15 @@ serve(async (req) => {
       // future server path that writes jobs.budget: when an accepted quote is
       // linked to this job, round(budget * 100) must equal its price_cents.
       // FAIL CLOSED on an unreadable quote table, as the dispute read above.
-      await refuseQuoteJobPriceMismatch(supabaseAdmin, jobId, job.budget, job.offered_to_helper_id);
+      const quoteLinked = await refuseQuoteJobPriceMismatch(supabaseAdmin, jobId, job.budget, job.offered_to_helper_id);
+      // Q2116 (lh-money-escrow@28a5ed3d7#2): a job booked as a direct offer to its quoter is paid only while that
+      // offer can still be taken (job open, offer pending, start not passed). Paid after, nobody can be hired into it
+      // and the money would only come back by a cancel; refused here first, before any Stripe call.
+      const quotePayRefusal = quoteLinked ? quoteJobPayRefusal(job, Date.now()) : null;
+      if (quotePayRefusal) {
+        console.warn(`[create-payment] refusing escrow for quote job ${jobId}: status=${job.status} offer=${job.direct_offer_status}`);
+        throw new PublicError(quotePayRefusal);
+      }
 
       // ─── Where a cancelled checkout lands (Q1862) ───
       // Post a Job by default; the quote screens send their own request page.
@@ -1312,25 +1323,12 @@ serve(async (req) => {
       const helperFeePercent = isPosterFee ? 0 : HELPR_FLAT_FEE_PERCENT;
       const onboardingFeeCents = settings.onboarding_fee_cents; // NOT NULL DEFAULT 200 in schema
 
-      // Check if the poster owes the one-time onboarding fee (first job post).
-      // Owner, 2026-10-11: the poster's tier no longer prices anything at
-      // checkout (posters pay no platform percentage on any tier; the service
-      // fee is Stripe's card cost only, `posterCardCostFeeCents`), so the
-      // tier columns are not read here any more.
-      const { data: posterProfile, error: posterProfileErr } = await supabaseAdmin
-        .from("profiles")
-        .select("onboarding_fee_paid")
-        .eq("user_id", user.id)
-        .single();
-      if (posterProfileErr) {
-        // Don't fail the charge, but make the failure findable, never silent.
-        // Critically, only bill the one-time onboarding fee when we can PROVE
-        // it's unpaid: a read failure leaves posterProfile null, so guarding on
-        // `!!posterProfile` prevents re-charging onboarding to someone who
-        // already paid it.
-        console.error(`[create-payment] poster profile read failed — skipping onboarding charge:`, posterProfileErr);
-      }
-      const owesOnboardingFee = !!posterProfile && !posterProfile.onboarding_fee_paid && onboardingFeeCents > 0;
+      // Owner 2026-12-09 ~4:20 PM: "Posters don't pay a fee... the fee would come out of the helpr's payout."
+      // A poster's checkout is the job price (plus any sales tax) and nothing else: no service fee, no card fee and
+      // NO one-time setup fee. The $2 setup fee is taken from the Helpr's first payout (release-payout, on
+      // profiles.onboarding_fee_paid), never charged to a poster here. Before this, a first-time poster's checkout
+      // carried a "One-time account setup" line (6 jobs on prod, the last 2026-10-30; those rows are left as they are).
+      const owesOnboardingFee = false as boolean;
       // Stamped on the job (platform_fee_percent, the poster-side column) and
       // on the PaymentIntent metadata, so the row records which pricing it was
       // charged under: 0 = card cost only (owner, 2026-10-11).
@@ -1841,6 +1839,8 @@ serve(async (req) => {
       const stalledPay = forPoster && body.stalled === true;
       // Set below when the job's Stuck Jobs flag was already closed with Mark reviewed (it still pays; see there).
       let stalledFlagAlreadyReviewed = false;
+      // JOB-288: the poster's early stamp a stuck job carried when the admin paid it (null when it had none).
+      let stalledPosterStamp: string | null = null;
 
       const { data: firstRead, error: jobError } = await supabaseAdmin
         .from("jobs").select("*").eq("id", jobId).single();
@@ -1877,10 +1877,12 @@ serve(async (req) => {
           throw new PublicError("This pays one Helpr, and this job is a crew job or has no Helpr on it, so it can't be paid from here.");
         }
         // The sweep escalates only in_progress jobs with neither done (completionStalled, _shared/stalledCompletion.ts).
+        // JOB-288 (review follow-up): auto-release-payment also files a job the poster approved before the Helpr marked
+        // it done (the poster's stamp alone); it is paid here the same way. The Helpr's done means it is not stuck.
         if (job.status !== "in_progress") {
           throw new PublicError("This job isn't in progress anymore, so it can't be paid from the Stuck Jobs list. Refresh to see where it is.");
         }
-        if (job.helper_completed_at || job.poster_completed_at) {
+        if (job.helper_completed_at) {
           throw new PublicError("This job was already marked done, so it isn't stuck. Use the approval list instead.");
         }
         if (job.has_active_dispute === true) {
@@ -1900,6 +1902,7 @@ serve(async (req) => {
           throw new PublicError("This job isn't waiting on the Stuck Jobs list, so it can't be paid this way.");
         }
         stalledFlagAlreadyReviewed = nudge.resolved_at != null;
+        stalledPosterStamp = job.poster_completed_at ?? null;
       } else if (forPoster) {
         // JOB-566 (fix queue 12-03): an open request, or one an admin closed with Mark reviewed (resolution
         // 'reviewed', which moves no money). Mark reviewed used to end the admin's way to pay the Helpr, while
@@ -1948,12 +1951,23 @@ serve(async (req) => {
         }
         if (refusal) throw new PublicError(posterFinishRefusalMessage(String(refusal)));
       };
+      // JOB-288 (deep audit 12-03): the poster's plain Approve needs the Helpr's done first. Without it the release only
+      // stamped poster_completed_at, ran no gate, and auto-release-payment paid it 24 hours later. Checked on the first
+      // read and on every re-read below. An admin approving for the poster has its own rule (forPoster, above).
+      // deno-lint-ignore no-explicit-any
+      const posterApprovesBeforeHelprDone = (jobRow: any) => {
+        if (isPoster && !forPoster && !isHelper && !posterFinishes && !jobRow.helper_completed_at) {
+          throw new PublicError(POSTER_RELEASE_BEFORE_HELPR_DONE);
+        }
+      };
       // A duplicate release (double tap, two devices, a retry after a lost
       // response) answers cleanly BEFORE the status gate, which would otherwise
       // call an already-completed job "not in progress".
       const LIVE_RELEASE_STATUSES = ["in_progress", "revision_requested", "accepted"];
       const alreadyDone = (row: typeof job) => {
-        const mine = !!((isPoster && row.poster_completed_at) || (isHelper && row.helper_completed_at));
+        // JOB-288: an admin paying a stuck job is not the poster waiting on the Helpr; the poster's early stamp is
+        // never "you already confirmed" for them.
+        const mine = !stalledPay && !!((isPoster && row.poster_completed_at) || (isHelper && row.helper_completed_at));
         // A poster-finished job carries no Helpr stamp, so its replay counts as released too.
         const released = row.status === "completed" && !!row.poster_completed_at && (!!row.helper_completed_at || posterFinishes || stalledPay);
         // Both stamps on a still-live job is the stuck state the old race left
@@ -1984,7 +1998,7 @@ serve(async (req) => {
         throw new PublicError(
           job.status === "disputed"
             ? "This job is currently under dispute. Payment cannot be released until the dispute is resolved."
-            : "Job is not in progress",
+            : "This job has already moved on. Refresh to see where it stands.",
         );
       }
 
@@ -2061,6 +2075,7 @@ serve(async (req) => {
       };
       if (isHelper && !isPoster && !job.helper_completed_at) await newHelperCompletionGates(job);
       await posterFinishRefusal(job);
+      posterApprovesBeforeHelprDone(job);
 
       // 3. MINIMUM JOB TIME — 30 minutes measured from when work actually
       //    started. The anchor was `helper_confirmed_at || updated_at`, which
@@ -2133,7 +2148,7 @@ serve(async (req) => {
           if (rereadErr || !reread) throw new PublicError("Job not found");
           job = reread;
           // JOB-563: a done stamped while this ran means the job is no longer stuck; never answer "waiting" to an admin.
-          if (stalledPay && job.status !== "completed" && (job.helper_completed_at || job.poster_completed_at)) {
+          if (stalledPay && job.status !== "completed" && (job.helper_completed_at || (job.poster_completed_at ?? null) !== stalledPosterStamp)) {
             throw new PublicError("This job was marked done while you were paying it. Refresh to see where it is.");
           }
           const done = alreadyDone(job);
@@ -2142,11 +2157,12 @@ serve(async (req) => {
             throw new PublicError(
               job.status === "disputed"
                 ? "This job is currently under dispute. Payment cannot be released until the dispute is resolved."
-                : "Job is not in progress",
+                : "This job has already moved on. Refresh to see where it stands.",
             );
           }
           if (isHelper && !isPoster && !job.helper_completed_at) await newHelperCompletionGates(job);
           await posterFinishRefusal(job);
+          posterApprovesBeforeHelprDone(job);
         }
 
         updateFields = {};
@@ -2279,14 +2295,10 @@ serve(async (req) => {
           type: "info", link: `/jobs?job=${job.id}`,
         });
       }
-      if (isHelper && !posterDone) {
-        await insertNotifications(supabaseAdmin, {
-          user_id: job.customer_id,
-          title: "Helpr marked the job complete",
-          message: `The Helpr marked "${job.title}" done. Check the work and approve it.`,
-          type: "info", link: `/posts?job=${job.id}`,
-        });
-      }
+      // JOB-298 (deep audit 12-03): no second notice to the poster when the Helpr marks it done here. This write of
+      // helper_completed_at fires trg_notify_poster_on_status_change, which already tells the poster by the Helpr's
+      // name, with the photos and the approve-by time, and emails them. Also on a job still 'accepted' (this write moves
+      // it to in_progress too): since 20261209233500 the trigger checks the done before the in_progress branch.
 
       if (bothDone) {
         // A: the DAY the money is sent, never "payment has been captured" (owner 2026-10-23).
@@ -2486,10 +2498,14 @@ serve(async (req) => {
         throw new PublicError("No revision pending — this job has moved on. Refresh to see its current state.");
       }
 
+      // JOB-291 (deep audit 12-03): the notice names only controls the poster has now. Dispute shows only after the
+      // fix deadline, so it no longer says "or open a dispute"; Something's not right is on the job the whole time.
+      const fixHelprName = await firstNameForPage(supabaseAdmin, user.id, "Your Helpr");
       await insertNotifications(supabaseAdmin, {
         user_id: job.customer_id,
-        title: "Revision completed — review needed",
-        message: `The Helpr has fixed the revision for "${job.title}". You have 72 hours to approve it or open a dispute. If we don't hear from you by then, our team steps in. Your payment stays held until it's approved.`,
+        job_id: job.id,
+        title: `${fixHelprName} sent the fix`,
+        message: `${fixHelprName} sent the fix for "${job.title}". Check it, then tap Approve and release, or Something's not right if it still isn't right. If we don't hear from you in 72 hours, our team steps in. Your payment stays held until then.`,
         type: "warning", link: `/posts?job=${job.id}`,
       });
 
@@ -2699,6 +2715,8 @@ serve(async (req) => {
       // receive money. Not live-gated (lead 2026-10-23): the refusal is made
       // LOUD instead, a plain sentence for the poster and an ops alert
       // (error_logs) once a day (_shared/livePayoutHold.ts).
+      // JOB-386: the Helpr's first name for Stripe's line (null when there is none to show).
+      const tipHelprFirst = (await firstNameForPage(supabaseAdmin, helperId, "")) || null;
       let session;
       let tipPageOutcome: "paid" | "try_again" | null = null;
       try {
@@ -2713,7 +2731,8 @@ serve(async (req) => {
               // card-fee line. ONE line for the whole charge; the application
               // fee below still keeps exactly feeCents, so the Helpr's
               // transfer stays tipCents (money unchanged).
-              product_data: { name: `Tip — ${job.title}`, description: `Your Helpr receives your whole $${(tipQuote.tipCents / 100).toFixed(2)} tip.`, tax_code: NONTAXABLE_TAX_CODE },
+              // JOB-386 (deep audit 12-03): the line is the total, so it says so; the tip itself is in the description.
+              product_data: { name: `Your tip for ${tipHelprFirst ?? "your Helpr"} (total)`, description: `${tipHelprFirst ?? "Your Helpr"} receives your whole $${(tipQuote.tipCents / 100).toFixed(2)} tip, for "${job.title}".`, tax_code: NONTAXABLE_TAX_CODE },
               unit_amount: tipQuote.chargeCents,
             },
             quantity: 1,

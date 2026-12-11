@@ -322,6 +322,28 @@ export const enMessages = {
   "msg.shop.close": "Close",
   "msg.shop.sending": "Sending…",
   "msg.shop.send": "Send",
+  "msg.vd.l.contact": "Looks like contact info",
+  "msg.dc.reviewApp": "Review {first}'s application",
+  "msg.dc.reviewTheirApp": "Review their application",
+  "msg.nonePinnedPhone": "No pinned conversations. Press and hold one, then tap Pin. You can also swipe it right.",
+  "msg.noneHiddenPhone": "Nothing archived. Press and hold a conversation, then tap Archive, or swipe it left. You can restore it any time.",
+  // Fix queue Q4-48 (FTU-0473): Messages words that were English only.
+  "msg.agedOut1": "1 finished conversation is older than {days} days, so it's tucked away. It's still here. Search for the person or the job to open it.",
+  "msg.agedOutN": "{n} finished conversations are older than {days} days, so they're tucked away. They're still here. Search for the person or the job to open one.",
+  "msg.showAllN": "Show all {n} conversations",
+  "msg.restore": "Restore",
+  "msg.restoredWith": "Restored conversation with {name}",
+  "msg.restoreWith": "Restore conversation with {name}",
+  "msg.notSent": "Not sent",
+  "msg.appliedWait": "Your application's in. The person who posted it will reach out here if they're interested. You can reply as soon as they do.",
+  "msg.appliedOn": "Applied {date}",
+  "msg.att.camera": "Camera",
+  "msg.att.library": "Photo library",
+  "msg.att.files": "Files",
+  "msg.att.location": "Location",
+  "msg.att.voice": "Voice note",
+  "msg.att.voiceHint": "Records and sends an audio clip. The mic in the message box types out what you say instead.",
+  "msg.att.limit": "Photos and PDFs up to {mb}MB.",
 } as const;
 
 addEnglish(enMessages);

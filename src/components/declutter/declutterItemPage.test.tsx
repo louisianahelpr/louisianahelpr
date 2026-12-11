@@ -51,7 +51,7 @@
  * Audit 11-10 F359f: the owner's item page shows the open trade offer for it with Accept / Decline.
  * @mutate src/components/declutter/DeclutterItemView.tsx |           {isSeller && user && it.status === "live" && it.accepts_trades === true && <Suspense fallback={null}><ItemTradeOffers itemId={it.id} userId={user.id} /></Suspense>}\n |
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | (t) => t.status === "open" && t.item?.id === itemId | (t) => t.status === "open"
- * @mutate src/components/declutter/DeclutterItemView.tsx |   const noteOwnListing = () => setPreviewPressed(true); |   const noteOwnListing = () => toast.info(PREVIEW_ACTION_NOTE);
+ * @mutate src/components/declutter/DeclutterItemView.tsx |   const noteOwnListing = () => setPreviewPressed(true); |   const noteOwnListing = () => toast.info(wordInLang("ip.previewNote", "This is your listing. Buyers can press this; you can't buy your own."));
  * @mutate src/components/declutter/DeclutterItemView.tsx |               onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); noteOwnListing(); }} |               onClickCapture={() => noteOwnListing()}
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
@@ -145,6 +145,9 @@ vi.mock("@/integrations/supabase/client", () => ({
       calls.push(["rpc", [fn]]);
       return fn === "declutter_item_pickup_windows" || fn === "declutter_item_pickup_places" || fn === "declutter_bundle_applies"
         ? { data: [], error: null }
+        // Q4-81 DEC-388: the free Ask panel reads the member's free-ask pause; not paused here.
+        : fn === "declutter_my_free_pause"
+          ? { data: null, error: null }
         : fn === "declutter_guest_seller_first_name"
           ? { data: "Dana", error: null }
           : fn === "declutter_guest_seller_card"
@@ -180,6 +183,7 @@ vi.mock("@/lib/declutter/api", async () => {
     fetchSellerCard: async () => state.seller,
     fetchSellerReviewTags: async () => state.tags,
     fetchMyCard: async () => null,
+    fetchFreePickedForItem: async () => ({ first: "Eli", chooseBy: "2026-12-12T16:00:00Z" }),
     photoPublicUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, photoCardUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, CARD_PHOTO_PX: 480,
     setWatch: async () => "watching",
     askQuestion: async () => "q",
@@ -386,6 +390,22 @@ describe("the photo-first Declutter item page", () => {
     state.item = { ...ITEM, seller_id: "u1", price_cents: 0, current_price_cents: 0 };
     open();
     await waitFor(() => expect(document.querySelector("[data-item-address-note]")?.textContent).toBe("They'll see your exact address only once you pick them"));
+  });
+
+  // FTU-1763 review (fix queue 1203 Q4-80): once the giver picked someone (the item is 'reserved', no time booked yet),
+  // the page says who and until when they can choose a time, and drops "they'll see your exact address only once you
+  // pick them", which no longer fits.
+  // @mutate src/components/declutter/DeclutterItemView.tsx | showAddressNote={forSale && !boughtByMe && !(isSeller && free && it.status !== "live")} | showAddressNote={forSale && !boughtByMe}
+  // @mutate src/components/declutter/DeclutterItemView.tsx | (it.status === "sold" \|\| it.status === "reserved") && <Suspense | it.status === "sold" && <Suspense
+  it("FTU-1763: the giver's reserved free item names who they picked and hides the before-the-pick address note", async () => {
+    state.item = { ...ITEM, seller_id: "u1", price_cents: 0, current_price_cents: 0, status: "reserved" };
+    open();
+    expect(await screen.findByText("You picked Eli.")).toBeInTheDocument();
+    expect(document.querySelector("[data-free-picked-choose-by]")?.textContent).toMatch(/^Eli has until Sat,? 12\/12, 10 AM to choose a pickup time\.$/);
+    expect(screen.getByRole("link", { name: "See it in Selling" }).getAttribute("href")).toBe("/declutter?tab=selling&status=waiting");
+    await waitFor(() => expect(document.querySelector("[data-item-pickup-block] [data-pickup-ways] li")).not.toBeNull());
+    expect(document.querySelector("[data-item-address-note]")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/only once you pick them/);
   });
 
   // Deep audit #23: a free item is claimed, never offered on; its page must not end with "Make an offer".
@@ -1084,7 +1104,7 @@ describe("the photo-first Declutter item page", () => {
   });
 
   // F049 (UI audit 11-09): a free item said "Sold by Lexi" and "Exact address if the giver picks you".
-  // @mutate src/components/declutter/DeclutterGuest.tsx | {free ? "Given by" : "Sold by"} | {"Sold by"}
+  // @mutate src/components/declutter/DeclutterGuest.tsx | {free ? wordInLang("ip.givenBy", "Given by") : wordInLang("ip.soldBy", "Sold by")} | {wordInLang("ip.soldBy", "Sold by")}
   // @mutate src/components/declutter/ItemPickupBlock.tsx | t("pb.noteFree", { giver: giver ?? t("pb.theGiver") }) | "exact address if the giver picks you"
   it("F049: a guest on a free item reads 'Given by Dana R.' and 'You'll get the exact address if Dana picks you.'", async () => {
     guest.on = true;
@@ -1174,7 +1194,7 @@ describe("the photo-first Declutter item page", () => {
     });
 
     // #2: thumbnails under the photo from lg (each a small square crop), tapping one shows its photo; dots below lg.
-    // @mutate src/components/declutter/DeclutterGallery.tsx |             <PhotoThumbButton key={url} current={i === at} aria-label={`Show photo ${i + 1} of ${urls.length}`} onClick={() => go(i)}> |             <PhotoThumbButton key={url} current={i === at} aria-label={`Show photo ${i + 1} of ${urls.length}`}>
+    // @mutate src/components/declutter/DeclutterGallery.tsx |             <PhotoThumbButton key={url} current={i === at} aria-label={wordInLang("ip.showPhotoOf", `Show photo ${i + 1} of ${urls.length}`, { n: i + 1, total: urls.length })} onClick={() => go(i)}> |             <PhotoThumbButton key={url} current={i === at} aria-label={wordInLang("ip.showPhotoOf", `Show photo ${i + 1} of ${urls.length}`, { n: i + 1, total: urls.length })}>
     // @mutate src/components/declutter/DeclutterGallery.tsx | <div className={`flex justify-center ${item ? "lg:hidden" : ""}`} data-gallery-dots=""> | <div className="flex justify-center" data-gallery-dots="">
     it("#2: a row of thumbnails from lg replaces the dots; tapping one switches the photo", async () => {
       state.photos = [0, 1, 2].map((i) => ({ id: `p${i}`, item_id: ID, storage_path: `a/${i}.jpg`, position: i }));

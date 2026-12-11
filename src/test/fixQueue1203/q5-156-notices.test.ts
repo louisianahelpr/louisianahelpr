@@ -102,7 +102,10 @@ describe("Q5-156 notices", () => {
     expect(reply).not.toMatch(/A reply from Helpr support|message to Helpr support/);
     expect(reply).toContain("'A reply from the Louisiana Helpr team'");
     expect(code("src/components/DisputeTimelineDialog.tsx")).toContain('"re-opened by our team for a new decision"');
-    expect(code("src/components/admin/AdminReports.tsx")).toContain('title: "Message from our team"');
+    // DEC-583: AdminReports now messages the member through the shared AdminMessageUserDialog (a real DM), not a bell notice.
+    const reports = code("src/components/admin/AdminReports.tsx");
+    expect(reports).toContain("<AdminMessageUserDialog profile={messageTarget}");
+    expect(reports).not.toMatch(/createNotification|Message from Admin/);
     expect(code("src/pages/auth/AccountBanned.tsx")).not.toMatch(/access to Helpr/);
   });
 

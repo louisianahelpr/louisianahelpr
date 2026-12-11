@@ -85,7 +85,9 @@ describe("25 Days sponsors guide: no row links our own /25days (walk 12-1 #170, 
     expect(ours.length).toBeGreaterThan(3);
     expect(CHUNK.picks.find((p) => p.name === "Wanderlust by Abby")?.href).toBe("https://www.facebook.com/wanderlustbyabby");
     const c = renderSponsors();
-    expect(c.querySelectorAll('a[href*="/25days"]').length).toBe(0);
+    // The guide itself links no row to /25days. The site bar's own "25 Days" link (V-052, fix queue 12-3 Q3-04, Dec 1 to
+    // 25 from lg up, guarded by fixQueue1203/q3-04-hidden-giveaway) sits in the <nav>, outside the guide.
+    expect([...c.querySelectorAll('a[href*="/25days"]')].filter((a) => !a.closest("nav")).length).toBe(0);
     for (const p of ours) {
       const row = [...c.querySelectorAll<HTMLElement>("[data-gift-title-link]")].find((x) => x.querySelector(".gg-nm-name")?.textContent === p.name)!;
       expect(row, p.name).toBeTruthy();

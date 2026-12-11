@@ -373,7 +373,8 @@ describe("gift guides: the landing opens to the guides", () => {
     // Holiday audit 1121: the drawn lead (aria-hidden), then the h1, which reads "gifts for Mom" (its lead is sr-only).
     expect(wordsOf("/gift-guides/her")).toEqual(["gifts forgifts for Her"]);
     cleanup();
-    expect(renderAt("/gift-guides/her").container.querySelector("[data-gift-headrow] [data-gift-quick]")?.textContent).toBe("");
+    // V-026 (fix queue 12-3 Q3-13): each tool icon wears its one short word and nothing else.
+    expect(renderAt("/gift-guides/her").container.querySelector("[data-gift-headrow] [data-gift-quick]")?.textContent).toBe("SearchSortSavedShare");
     cleanup();
     let banners = 0;
     for (const slug of ["kids", "her", "him"]) { // owner 11-21: the live guides (store and budget pages retired)
@@ -677,6 +678,8 @@ describe("gift guides: links and disclosures on every view", () => {
           if (href === "/" && a.hasAttribute("data-gift-greet-about")) continue;
           // The menu's Louisiana Holiday Hub entry (owner 11-21: moved from the landing's card to the left panel), and only that.
           if (href === "/holidays" && a.hasAttribute("data-gift-side-holiday-hub")) continue;
+          // FTU-1506 (Q4-50): the menu's Holiday help entry under Holiday Hub, the holiday jobs page, and only that.
+          if (href === "/holidays/hire-a-helpr" && a.hasAttribute("data-gift-side-holiday-hire")) continue;
           // The menu's printables entries open one part of that page at its top (owner 11-21: "not the middle").
           if (/^\/gift-guides\/printables\?show=(tags|coloring|banners)$/.test(href) && a.hasAttribute("data-gift-side-printables")) continue;
           // 1120: a merged guide's section link carries its anchor ("/gift-guides/girls#girls-babies").
@@ -940,10 +943,11 @@ describe("gift guides: design audit round 2 UI fixes", () => {
       expect(controls.map((el) => el.getAttribute("aria-label")), url).toEqual(url === "/gift-guides/her" ? ["Search gift guides", "Sort", "My Wish List, 0 saved", "Share"] : ["Search gift guides", "My Wish List, 0 saved", "Share"]);
       expect(controls[0].className, url).toMatch(/\bgg-icon\b/);
       const share = controls[controls.length - 1];
-      // Icons only: 44px tap targets (RoundIconButton w-11 h-11; .gg-icon 44px), and no visible words.
+      // Icons: 44px tap targets (RoundIconButton w-11 h-11; .gg-icon 44px), each with only its V-026 word under it (fix
+      // queue 12-3 Q3-13).
       expect(share.className, url).toMatch(/\bw-11\b.*\bh-11\b/);
       expect(GIFT_GUIDES_CSS).toMatch(/\.gg-icon\{[^}]*width:44px;height:44px/);
-      expect(share.textContent, url).toBe("");
+      expect(share.textContent, url).toBe("Share");
       // The old pills are gone: no Text link, Codes button or Share pill outside the menu.
       expect(container.textContent, url).not.toMatch(/Text th(is|ese) guides?|\bCodes\b/);
       expect(container.querySelector("[data-gift-text]"), url).toBeNull();

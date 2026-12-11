@@ -7,8 +7,8 @@
  * Reads the EFFECTIVE definition (helpers/effectiveFunctionDefs). Backend proof on a real database:
  * src/test/pglite/declutterSellerCounterDeclinedWords.pglite.mjs (3x; 3 FAIL without the migration).
  */
-// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |       CASE WHEN v_side = 'buyer'\n        THEN | CASE WHEN false\n        THEN
-// @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql | CASE WHEN v_item.status = 'live' THEN ' Your listing is still up.' ELSE '' END | ' Your listing is still up.'
+// @mutate supabase/migrations/20261211050000_q4_112_seller_takes_back_a_counter_or_saver_offer.sql |       CASE WHEN v_side = 'buyer'\n        THEN | CASE WHEN false\n        THEN
+// @mutate supabase/migrations/20261211050000_q4_112_seller_takes_back_a_counter_or_saver_offer.sql | CASE WHEN v_item.status = 'live' THEN ' Your listing is still up.' ELSE '' END | ' Your listing is still up.'
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -22,7 +22,8 @@ describe("F359m: the seller's words when the buyer says no to their price", () =
     expect(flat.length).toBeGreaterThan(3000);
     // 20261112003050 (F356 follow-up) restates it with the buyer's name; the words below are unchanged in shape.
     // 20261203181503 (FTU-0767) restates it again: only the counter to the buyer adds the buyer fee.
-    expect(def?.file).toMatch(/20261203181503_declutter_pay_window_and_buyer_price_notices\.sql$/);
+    // 20261209210000 (Q4-53 DEC-093) restates it: a listing in its re-check says item_in_review; the words unchanged.
+    expect(def?.file).toMatch(/20261211050000_q4_112_seller_takes_back_a_counter_or_saver_offer\.sql$/); // Q4-112 restates it again, adding only the seller's take-back
   });
 
   it("a buyer's no tells the seller what happened; a seller's no keeps the buyer's words", () => {

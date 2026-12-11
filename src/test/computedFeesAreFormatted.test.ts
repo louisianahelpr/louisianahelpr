@@ -4,7 +4,7 @@
  * money formatter (formatPriceExact and friends), never straight into "$${...}".
  * Inventory: every .ts/.tsx under src/ outside tests.
  *
- * @mutate src/components/CancellationDialog.tsx | `Cancel · pay $${formatPrice(cancellationFee)}` | `Cancel · pay $${cancellationFee}`
+ * @mutate src/components/cancellationDialog/cancelDialogCopy.ts | const fee = `$${formatPriceExact(o.fee)}`; | const fee = `$${o.fee}`;
  */
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";

@@ -55,8 +55,10 @@ export const NOTIFICATION_TYPE_MAP: Record<string, { prefCol: string; category: 
   // and users need to mute it without muting real updates on their own jobs.
   job_match:         { prefCol: 'email_job_matches',      category: 'job_matches' },
   expired:           { prefCol: 'email_job_updates',      category: 'job_updates' },
-  info:              { prefCol: 'email_work_status',      category: 'work_status' },
-  success:           { prefCol: 'email_work_status',      category: 'work_status' },
+  // FTU-0488 (audit 12-03): info and success carry support replies, application results and "Payout account verified",
+  // not the Helpr's work, so they follow "Account and safety alerts" (20261210150000 moves the push side the same way).
+  info:              { prefCol: 'email_system_alerts',    category: 'system' },
+  success:           { prefCol: 'email_system_alerts',    category: 'system' },
   warning:           { prefCol: 'email_system_alerts',    category: 'system' },
   system_alert:      { prefCol: 'email_system_alerts',    category: 'system' },
   verified:          { prefCol: 'email_system_alerts',    category: 'system' },

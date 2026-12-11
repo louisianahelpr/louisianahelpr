@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import "@/lib/i18n/enMoneyPages";
 
 /**
@@ -28,12 +29,13 @@ export function MoneyNewMemberCard() {
           </p>
         </div>
       </div>
+      {/* The green primary on the right of the pair (buttonPairsPrimaryRight); Sell names the shared start path. */}
       <div className="mt-4 flex flex-wrap gap-2">
+        <Button asChild variant="outline" size="wrapSm">
+          <Link to={SELL_START_PATH}>{t("mny.new.sell")}</Link>
+        </Button>
         <Button asChild variant="primary" size="wrapSm">
           <Link to="/jobs?tab=browse">{t("mny.new.findWork")}</Link>
-        </Button>
-        <Button asChild variant="outline" size="wrapSm">
-          <Link to="/declutter/sell">{t("mny.new.sell")}</Link>
         </Button>
       </div>
       <Link to="/fees" className="link-standard tap-44 font-semibold text-ds-13 inline-block mt-3">

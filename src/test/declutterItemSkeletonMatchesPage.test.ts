@@ -8,8 +8,8 @@
  * shows one full-width square. Read from source: the class is "the skeleton's
  * AppPage header props and photo frame drift from the page's".
  *
- * @mutate src/components/declutter/DeclutterSkeletons.tsx | <AppPage title="Item" backTo="/declutter" desktopHidesHeader phoneHidesTitle hidesTitle stickyHeader phoneBleed> | <AppPage title="Item" backTo="/declutter" phoneBleed>
- * @mutate src/components/declutter/DeclutterSkeletons.tsx | <AppPage title="Item" backTo="/declutter" desktopHidesHeader phoneHidesTitle hidesTitle stickyHeader phoneBleed> | <AppPage title="Item" backTo="/declutter" desktopHidesHeader phoneHidesTitle hidesTitle phoneBleed>
+ * @mutate src/components/declutter/DeclutterSkeletons.tsx | <AppPage title={wordInLang("dck.sk.item", "Item")} backTo="/declutter" desktopHidesHeader phoneHidesTitle hidesTitle stickyHeader phoneBleed> | <AppPage title={wordInLang("dck.sk.item", "Item")} backTo="/declutter" phoneBleed>
+ * @mutate src/components/declutter/DeclutterSkeletons.tsx | <AppPage title={wordInLang("dck.sk.item", "Item")} backTo="/declutter" desktopHidesHeader phoneHidesTitle hidesTitle stickyHeader phoneBleed> | <AppPage title={wordInLang("dck.sk.item", "Item")} backTo="/declutter" desktopHidesHeader phoneHidesTitle hidesTitle phoneBleed>
  * @mutate src/components/declutter/DeclutterSkeletons.tsx |           <Skeleton className={`${ITEM_PHOTO_FRAME_BASE} ${ITEM_PHOTO_ASPECT.item}`} /> |           <Skeleton className="shrink-0 w-[80%] max-w-sm aspect-square rounded-2xl bg-photo-empty" />
  * @mutate scripts/audit/measure-loading-states.mjs | !e.closest("[data-sonner-toaster]") && !e.closest(".sticky-title-row")) | !e.closest("[data-sonner-toaster]"))
  * @mutate src/components/declutter/DeclutterSkeletons.tsx | <Skeleton className="h-52 w-full rounded-2xl" style={{ minHeight: reserve }} aria-hidden /> | <Skeleton className="h-52 w-full rounded-2xl" aria-hidden />

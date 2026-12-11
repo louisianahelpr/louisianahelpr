@@ -20,7 +20,8 @@ const SaveSearchSheet = lazy(() => loadSheet().then((m) => (m ? { default: m.Sav
  * The "Save this search" pill (board 91) and its sheet, for /search and the
  * section Browse screens. Renders nothing without a signed-in member.
  */
-export function SaveSearchButton({ draft, sections, userId }: { draft: SearchDraft; sections?: SavedSearchSection[]; userId: string | null | undefined }) {
+/** `compact` (DEC-018): the short words ("Save" / "Saved") for a results head row on a phone. */
+export function SaveSearchButton({ draft, sections, userId, compact = false }: { draft: SearchDraft; sections?: SavedSearchSection[]; userId: string | null | undefined; compact?: boolean }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   // BUY-54: once this search is saved (or found saved already), the pill says so and opens the list; other filters
@@ -41,11 +42,11 @@ export function SaveSearchButton({ draft, sections, userId }: { draft: SearchDra
       <Link
         to="/profile?tab=saved_searches"
         data-testid="search-saved"
-        className="inline-flex self-start items-center gap-1.5 rounded-full px-4 min-h-[44px] border border-border font-sans font-semibold text-ds-13"
+        className={`inline-flex self-start items-center gap-1.5 rounded-full min-h-[44px] border border-border font-sans font-semibold text-ds-13 ${compact ? "shrink-0 px-3" : "px-4"}`}
         style={{ background: "hsl(var(--card))", color: "hsl(var(--ink-deep))" }}
       >
         <Check className="w-4 h-4" aria-hidden />
-        {t("srch.savedPill")}
+        {compact ? t("srch.savedShort") : t("srch.savedPill")}
       </Link>
     );
   }
@@ -56,11 +57,11 @@ export function SaveSearchButton({ draft, sections, userId }: { draft: SearchDra
         onClick={() => { setAsked(true); setOpen(true); }}
         data-testid="save-search"
         // SS-8: self-start, so a flex column (Declutter Browse with no results) never stretches the pill full width.
-        className="self-start inline-flex items-center gap-1.5 rounded-full px-4 min-h-[44px] border border-border font-sans font-semibold text-ds-13"
+        className={`self-start inline-flex items-center gap-1.5 rounded-full min-h-[44px] border border-border font-sans font-semibold text-ds-13 ${compact ? "shrink-0 px-3" : "px-4"}`}
         style={{ background: "hsl(var(--card))", color: "hsl(var(--ink-deep))" }}
       >
         <Bell className="w-4 h-4" aria-hidden />
-        {t("srch.save")}
+        {compact ? t("srch.saveShort") : t("srch.save")}
       </button>
       {asked && <Suspense fallback={null}><SaveSearchSheet open={open} onOpenChange={setOpen} userId={userId} draft={draft} sections={sections} onSaved={setSaved} /></Suspense>}
     </>

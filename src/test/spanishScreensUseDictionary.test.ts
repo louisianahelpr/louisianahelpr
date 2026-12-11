@@ -33,6 +33,8 @@
  * @mutate src/components/declutter/DeclutterQuestions.tsx | text-muted-foreground">{t("dq.none")}</p> | text-muted-foreground">No questions yet.</p>
  * @mutate src/components/declutter/DeclutterOfferTrade.tsx | label={t("dp.tradeListLabel")} | label="Your listing to trade"
  * @mutate src/components/declutter/SellSummaryCard.tsx | placeholder={t("sell.detailsPlaceholder")} | placeholder="Anything else buyers should know (optional)"
+ * @mutate src/components/declutter/ManagerActForSeller.tsx | font-semibold">{t("dsl.mgr.draftsHead")}</h3> | font-semibold">Drafts</h3>
+ * @mutate src/components/declutter/MeetupTimesCard.tsx | {save.isPending ? t("dsl.mt.saving") : t("dsl.mt.save")} | {save.isPending ? "Saving…" : "Save times"}
  * @mutate src/components/messages/ConversationListBody.tsx |                 {t("msg.noneMatch")}\n |                 No conversations match\n
  */
 import { describe, it, expect } from "vitest";
@@ -235,17 +237,82 @@ const CONVERTED = [
   "src/components/shops/shopsUi.tsx",
   "src/pages/shops/ShopEditPage.tsx",
   "src/pages/shops/ShopsPage.tsx",
+  // FTU-0826 (fix queue Q3-43): the porch and delivery status lines, the porch photo captions and money notes, the
+  // handover sheets' Retake and porch photo, the order chat's photo parts, and the Updating pill.
+  "src/components/declutter/DeclutterPorchHandover.tsx",
+  "src/components/declutter/DeclutterHandoverSheets.tsx",
+  "src/components/declutter/OrderTalkPhotoParts.tsx",
+  "src/components/declutter/OrdersUpdating.tsx",
+  // JOB-345 (fix queue Q4-71): the rest of the money surfaces, the owed line, the 1099-K banner and the hire prompt.
+  "src/components/money/FeesOwedLine.tsx",
+  "src/components/profile/earningsTab/ThresholdBanner.tsx",
+  "src/components/profile/earningsTab/EarningsToolsMenu.tsx",
+  "src/components/payouts/HiredPayoutSetupDialog.tsx",
+  "src/components/payouts/PayoutSetupJobNotice.tsx",
+  "src/hooks/useStartPayoutSetup.ts",
+  // Q4-71 review (JOB-345): the tax export's dialog and files, and the payout account card.
+  "src/components/EarningsExport.tsx",
+  "src/components/PayoutSetupForm.tsx",
+  // FTU-0776 (fix queue Q3-43): the offer, hold, checkout and after-purchase screens.
+  "src/components/declutter/DeclutterYourOffer.tsx",
+  "src/components/declutter/OfferSuggestion.tsx",
+  "src/components/declutter/DeclutterItemRows.tsx",
+  "src/components/declutter/DeclutterBundleRow.tsx",
+  "src/components/declutter/DeclutterMovingSaleNote.tsx",
+  "src/components/declutter/DeclutterBundleRequests.tsx",
+  "src/components/declutter/DeclutterMeetup.tsx",
+  "src/components/declutter/SellerDeliveryChoice.tsx",
+  "src/components/declutter/DropoffAddressField.tsx",
+  "src/components/declutter/BoughtWhatNext.tsx",
+  "src/components/declutter/DeclutterPaySettling.tsx",
+  "src/components/declutter/DeclutterReportListing.tsx",
+  "src/components/declutter/DeclutterSkeletons.tsx",
+  "src/components/declutter/DeclutterGallery.tsx",
+  "src/components/declutter/DeclutterGuest.tsx",
+  "src/components/declutter/DeclutterItemView.tsx",
+  // Fix queue 1203 Q4-56 (DEC-314): the sell chooser, the selling setup screen, its address notes and the moving sale's details.
+  "src/components/declutter/DeclutterSellChooser.tsx",
+  "src/components/declutter/SellerSetup.tsx",
+  "src/components/declutter/AddressNeedsExactSpot.tsx",
+  "src/components/declutter/SellerAddressField.tsx",
+  "src/components/declutter/DeclutterMovingSaleDetails.tsx",
+  // FTU-1233: the cards a seller approves a Helpr's or a manager's listings on, and the suggest-a-category link.
+  "src/components/declutter/ListedForYouCard.tsx",
+  "src/components/declutter/ManagerWaitingForOk.tsx",
+  "src/components/SuggestCategory.tsx",
+  // Fix queue 1203 Q4-56 (FTU-1233): the "How having a Helpr list it works" sheet and the sell-for-me job's blanks;
+  // DEC-314: the moving-sale banner on a seller's profile.
+  "src/components/declutter/HelprListExplainSheet.tsx",
+  "src/components/postjob/SellForMeBlanks.tsx",
+  "src/components/declutter/MovingSaleBanner.tsx",
+  // Fix queue 1203 Q4-56 (FTU-0849): the manager cards (ask a friend, Managed by, the offer, Managing, acting for the
+  // seller, the sale's split), Meetup times, and the settings and Selling cards that were already worded through t().
+  "src/components/declutter/ManagerPanel.tsx",
+  "src/components/declutter/ManagerActForSeller.tsx",
+  "src/components/declutter/ManagerSaleShare.tsx",
+  "src/components/declutter/managerWords.ts",
+  "src/components/declutter/MeetupTimesCard.tsx",
+  "src/components/declutter/SellerDeliverySettings.tsx",
+  "src/components/declutter/DeclutterTradesPrompt.tsx",
+  "src/components/declutter/DeclutterPriceNudge.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  // The keyboard key the suggestion box submits on, not words.
+  "src/components/SuggestCategory.tsx": ["Enter"],
   // Round 2 (12-01): YES is the carrier keyword the phone texts back; it stays English in both languages (like STOP/HELP).
   "src/components/notificationPreferences/SmsAlertsCard.tsx": ["YES"],
   // Audit 11-30 High #8: the subject MoneyHelp sends the Help Center helper (so the answer is about money), never shown.
   "src/components/money/MoneyHelp.tsx": ["How does this work? (payments, payouts, fees and refunds)"],
   // The time zone the review dates are read in (Intl), not words.
   "src/components/shops/ShopReviews.tsx": ["America/Chicago"],
+  // FTU-0776 (Q3-43): the meeting time's time zone (Intl), not words.
+  "src/components/declutter/DeclutterMeetup.tsx": ["America/Chicago"],
+  // FTU-0776 (Q3-43): CORE_GUEST is enCore's g.logIn / g.signUp English, read through wordInLang (es.ts has both);
+  // q5-120 holds that line word for word, so the two words sit in a table instead of beside each call.
+  "src/components/declutter/DeclutterGuest.tsx": ["Log in", "Join free"],
   // A report tag (ReportErrorScreen source), never shown.
   "src/components/shops/PublicShopView.tsx": ["PublicShopView.load"],
   // Social pages (12-03, L2): the error report's source tag when the in-app browser sheet fails to open, never shown.
@@ -285,7 +352,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/shops/ShopOrderSheet.tsx": ["The shop has closed for today. Pick another day."],
   "src/components/declutter/ItemPickupBlock.tsx": ["Pickup times", "Pickup and meetup times", "Meetup times", "Pickup and meetup times"],
   // Q3-34: the error report's source tag, never shown.
-  "src/components/RouteErrorBoundary.tsx": ["RouteErrorBoundary"],
+  // FTU-1608 / FTU-1124: "Louisiana Helpr" is the signed-out card's bar naming the site; the brand reads the same in Spanish.
+  "src/components/RouteErrorBoundary.tsx": ["RouteErrorBoundary", "Louisiana Helpr"],
   "src/components/ErrorBoundary.tsx": ["ErrorBoundary"],
   "src/components/SectionBoundary.tsx": ["SectionBoundary"],
   // SHO-511: the brand name links home on a visitor's shop page; it reads the same in both languages.
@@ -294,6 +362,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/shops/ShopOrderRefundLine.tsx": ["America/Chicago"],
   // SHO-511: WEEKDAYS are list keys and indexes (each day shows as t("shb.day.N")); SHOPS_OPENS_SOON_BODY is the English
   // the tests compare (the screen shows t("shb.soonBody")).
+  // Q4-71 review: the error reports' source tags, never shown.
+  "src/components/PayoutSetupForm.tsx": ["PayoutSetupForm.onboard", "PayoutSetupForm.completedTrack"],
   "src/components/shops/shopsUi.tsx": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
     "Local shops open here soon. Until then, hire help in Jobs or buy and sell in Declutter."],
 };
@@ -373,7 +443,7 @@ describe("the detector itself", () => {
   it("passes wordInLang only for a real key with its Spanish and the dictionary's exact English (Q3-34)", () => {
     expect(findRawStrings(`<b>{wordInLang("crash.tryAgain", "Try again")}</b>`)).toEqual([]);
     expect(findRawStrings(`<b>{wl("crash.tryAgain", "Try again")}</b>`)).toEqual([]);
-    expect(findRawStrings(`<b>{wordInLang("sys.sect.couldntLoad", \`Couldn't load \${label}.\`, { label })}</b>`)).toEqual([]);
+    expect(findRawStrings(`<b>{wordInLang("sys.sect.couldntLoad", \`Couldn’t load \${label}.\`, { label })}</b>`)).toEqual([]);
     // English that drifted from the dictionary, or a key that does not exist, is still written-in words.
     expect(findRawStrings(`<b>{wordInLang("crash.tryAgain", "Try it again")}</b>`)).toEqual(["Try it again"]);
     expect(findRawStrings(`<b>{wordInLang("crash.noSuchKey", "Try again")}</b>`)).toEqual(["Try again"]);

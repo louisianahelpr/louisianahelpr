@@ -16,5 +16,6 @@ export function startsSpanish(doc: Document): boolean {
     // Storage blocked (Safari private mode): no saved choice, the browser's language decides, as in safeStorage.
   }
   if (saved === "en" || saved === "es") return saved === "es";
-  return (win?.navigator.language ?? "").toLowerCase().startsWith("es");
+  // Owner 2026-12-09: the app always opens in English; Spanish only after the member picks it (a saved "es").
+  return false;
 }

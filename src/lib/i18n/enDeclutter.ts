@@ -127,7 +127,7 @@ export const enDeclutter = {
   "decl.help.pending_review": "Our automatic check flagged something, or it didn't finish, so someone from Louisiana Helpr is looking at it before buyers see it. You'll get a notice when it's done.",
   "decl.help.rejected": "This listing wasn't approved. The reason is below.",
   "decl.help.removed": "Louisiana Helpr took this listing down after a report. The reason is below.",
-  "decl.help.paused": "Hidden from buyers. Relist it any time.",
+  "decl.help.paused": "Hidden from buyers. Put it back on sale any time.",
   "decl.help.withdrawn": "Buyers can't see it. Relist it to put it up again with new photos.",
   "decl.yourListing": "Your listing: {status}",
   "decl.line.pending_review": "Being checked. We'll send you a notice when it's done.",
@@ -233,7 +233,7 @@ export const enDeclutter = {
   "decl.sl.takeDownAria": "Take down {title}",
   "decl.sl.deleteQ": "Delete this unfinished listing?",
   "decl.sl.takeDownQ": "Take this item off sale?",
-  "decl.sl.draftWords": "Its photos are removed and it moves to your selling history.",
+  "decl.sl.draftWords": "Its photos and details are deleted for good. This can't be undone.",
   "decl.sl.takeDownWords": "Its photos are removed and open offers close. Nothing is charged. You can relist it from History, but you'll need new photos.",
   // Declutter selling boost (owner 11-20): sharing a live listing (DeclutterShareCard.tsx).
   "decl.share.title": "Share your listing",
@@ -359,6 +359,11 @@ export const enDeclutter = {
   "decl.sl.howTitle": "How selling works",
   "decl.guestDeliver.signUp": "Sign up to deliver",
   "decl.guestDeliver.logIn": "Log in",
+  // Q4-18 DEC-174: the seller's ended row says a card fee still owed for it.
+  "dsl.end.feeDebt": "Since the sale fell through on your side, {amount} comes out of your next Declutter payout.",
+  // Fix queue 1203 Q4-65 (FTU-1189): a rejected or reported listing sits in Selling history, with why one tap away.
+  "dsl.hist.removed": "Taken down after a report. Open it to see why.",
+  "dsl.hist.rejected": "Not approved. Open it to see why.",
 } as const;
 
 addEnglish(enDeclutter);

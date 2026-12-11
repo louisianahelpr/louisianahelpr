@@ -377,7 +377,7 @@ for (const rc of ROUTES) {
 // boot — stale HTML whose entry module graph is gone (index.html watchdog)
 // ───────────────────────────────────────────────────────────────────────────
 
-const BOOT_FAIL = /Helpr couldn't load\.|You're offline\./;
+const BOOT_FAIL = /Helpr didn’t load\.|You’re offline\./;
 
 /** Allow only the entry file itself; every static import it needs 404s. */
 async function breakEntryGraph(page: Page) {

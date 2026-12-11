@@ -48,6 +48,9 @@ const EXPECTED_CALLERS = [
   "accept_group_application",
   // Continue another day (20261101231015): the caller (auth.uid()) and the job's other party (poster or Helpr).
   "answer_job_continue_day",
+  // Job visits (20261209235000): (the job's poster, the visit's Helpr) only after the caller was proven one of the two
+  // (a stranger gets visit_not_found first).
+  "answer_job_visit",
   // Quotes on jobs (20261015091114): each sets v_uid := auth.uid() and passes
   // it, or a party it has just pinned to it, as one argument.
   // book_accepted_quote / get_quotes_for_request: v_uid is the poster (checked
@@ -162,8 +165,12 @@ const EXPECTED_CALLERS = [
   // Go online (20261027203030, Train D): the AFTER INSERT trigger on helpr_tasks passes (an online
   // Helpr, the new task's buyer / seller); neither is necessarily auth.uid()
   // and it gets the real answer through the pg_trigger_depth() > 0 arm.
+  // DEC-207 (20261210130000): the buyer's review of the delivery Helpr; v_uid := auth.uid() (the task's customer) is one
+  // argument, the task's helpr_id the other.
+  "helpr_task_leave_review",
   "helpr_task_offer_online",
   "helpr_task_pickup_windows", // 20261028232930: the Helpr's Accept picker; passes the caller (v_uid) as one side
+  "helpr_task_review_open", // DEC-207 (20261210130000): the same pair as helpr_task_leave_review, read before the stars show
   "helpr_task_same_pickup_slot", // 20261030152601: the same filter on the Accept card; passes the caller (v_uid) as one side
   "helpr_task_send_message", // 20261031231948 (BUY-36, the delivery chat): v_uid := auth.uid() is one argument, a party of the task the other
   // Delivery tips (Q2453, 20261028014848): v_uid := auth.uid() (the delivery's buyer) is one argument,
@@ -207,6 +214,8 @@ const EXPECTED_CALLERS = [
   "rentals_open_talk",
   "rentals_send_talk_message",
   "rentals_talk_view",
+  // Job visits (20261209235000): (the job's poster, v_uid := auth.uid()).
+  "request_job_visit",
   "respond_to_direct_offer",
   "respond_to_job_quote",
   // Shops M1 (20261018164442): each passes v_uid := auth.uid() as one

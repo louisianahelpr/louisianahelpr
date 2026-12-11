@@ -205,14 +205,17 @@ describe("SHO-046: an item being typed asks before any way out", () => {
     await clean();
   });
 
-  it("SHO-046 Save my shop stays and names the item while one is being typed", async () => {
+  // Q4-75 SHO-127: Edit is its own screen (#edit-item=<id>), so the shop's main Save is no longer beside a half-typed
+  // item. What this guarded (the item's edits never vanish without a question) is the back arrow asking there.
+  it("SHO-046 an item being typed on its Edit screen asks before the back arrow leaves, with no shop Save beside it", async () => {
     renderAt("/shops/mine");
     fireEvent.click(await button("Edit"));
     await typeTitle("Queen cake");
-    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Pies." } });
-    fireEvent.click(await button("Save my shop"));
-    expect((await screen.findByTestId("shop-still-unsaved")).textContent).toContain("Items");
-    expect(where()).toBe("/shops/mine");
+    expect(where()).toBe("/shops/mine#edit-item=i1");
+    expect(screen.queryByRole("button", { name: "Save shop details" })).toBeNull();
+    fireEvent.click(await button("Go back"));
+    expect(await screen.findByText(QUESTION)).toBeTruthy();
+    expect(where()).toBe("/shops/mine#edit-item=i1");
   });
 });
 

@@ -124,6 +124,20 @@ const rel = (f: string) => path.relative(ROOT, f);
 /** Filled once at module load; `columnProducers` reads it rather than re-walking. */
 let cachedSources: string[] | null = null;
 
+// Land #5225 (2026-12-09): CHECK 2 asks columnProducers about every gate column, and each call re-walked and re-read
+// all ~2,300 migrations (30 MB) and every product source: 23 s of disk reads against the 20 s test timeout. Each file
+// is read once per run now; the same files, the same regexes, the same answers.
+const textCache = new Map<string, string>();
+const readText = (f: string): string => {
+  let t = textCache.get(f);
+  if (t === undefined) {
+    t = fs.readFileSync(f, "utf8");
+    textCache.set(f, t);
+  }
+  return t;
+};
+let cachedSqlFiles: string[] | null = null;
+
 // ───────────────────────────────────────────────────────────────────────────
 // INVENTORY A — every label a control can actually paint
 // ───────────────────────────────────────────────────────────────────────────
@@ -161,15 +175,47 @@ export interface RenderedLabels {
   dynamicControlSites: string[];
 }
 
+/**
+ * Every top-level `const NAME = "literal"` in the product, by name. `wordInLang("fd.sms.phoneTitle",
+ * SMS_PHONE_PROMPT_TITLE)` renders that constant's words in English, so a label written that way is read through it.
+ */
+function stringConsts(files: string[]): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const file of files) {
+    const text = fs.readFileSync(file, "utf8");
+    if (!/\bconst\s+[A-Z][A-Z0-9_]*\s*=\s*["'`]/.test(text)) continue;
+    const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    for (const st of sf.statements) {
+      if (!ts.isVariableStatement(st)) continue;
+      for (const d of st.declarationList.declarations) {
+        if (!ts.isIdentifier(d.name) || !d.initializer) continue;
+        if (!ts.isStringLiteral(d.initializer) && !ts.isNoSubstitutionTemplateLiteral(d.initializer)) continue;
+        if (!out.has(d.name.text)) out.set(d.name.text, []);
+        out.get(d.name.text)!.push(d.initializer.text);
+      }
+    }
+  }
+  return out;
+}
+
 export function collectRenderedLabels(files: string[]): RenderedLabels {
   const byLabel = new Map<string, string[]>();
   const dynamicControlSites: string[] = [];
+  const consts = stringConsts(files);
 
   for (const file of files) {
     const text = fs.readFileSync(file, "utf8");
     if (!/[<{]/.test(text)) continue;
     const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const lineOf = (n: ts.Node) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
+    // The local names `wordInLang(key, english)` is imported under in this file (`import { wordInLang as wl }`).
+    const inLangNames = new Set<string>();
+    for (const st of sf.statements) {
+      if (!ts.isImportDeclaration(st) || !st.importClause?.namedBindings || !ts.isNamedImports(st.importClause.namedBindings)) continue;
+      for (const el of st.importClause.namedBindings.elements) {
+        if ((el.propertyName ?? el.name).text === "wordInLang") inLangNames.add(el.name.text);
+      }
+    }
 
     const add = (raw: string, n: ts.Node) => {
       const k = normaliseLabel(raw);
@@ -187,6 +233,13 @@ export function collectRenderedLabels(files: string[]): RenderedLabels {
       if (ts.isCallExpression(e) && ts.isIdentifier(e.expression) && /^(t|tr)$/.test(e.expression.text)) {
         const k = e.arguments[0];
         if (k && ts.isStringLiteral(k) && k.text in en) add(en[k.text as keyof typeof en], at);
+        return;
+      }
+      // `wordInLang(key, english)` renders its English argument in English (a literal, or a string constant).
+      if (ts.isCallExpression(e) && ts.isIdentifier(e.expression) && inLangNames.has(e.expression.text)) {
+        const english = e.arguments[1];
+        if (english && ts.isIdentifier(english)) for (const v of consts.get(english.text) ?? []) add(v, at);
+        else collectStrings(english, at);
         return;
       }
       if (ts.isConditionalExpression(e)) {
@@ -482,17 +535,28 @@ export function columnProducers(column: string): string[] {
   const dml = new RegExp(`(?:^|[\\s,(])${column}\\s*:?=`, "im");
   const insert = new RegExp(`insert\\s+into[\\s\\S]{0,600}?\\b${column}\\b`, "i");
   const projection = new RegExp(`(?:\\bAS\\s+${column}\\b|RETURNS\\s+TABLE\\s*\\([\\s\\S]{0,600}?\\b${column}\\b)`, "i");
-  for (const f of walkFiles(MIGRATIONS, /\.sql$/)) {
-    const t = fs.readFileSync(f, "utf8");
+  // An RPC that answers JSON projects a column as a json(b)_build_object key ('takes_orders', <expr>): shops_get_shop's
+  // takes_orders (public.shop_takes_orders, SHO-038/SHO-353) has no other writer, and is as real a projection as AS col.
+  // Looked for only when nothing else writes the column, so the other columns' scan costs nothing more.
+  const jsonKey = new RegExp(`\\bjsonb?_build_object\\s*\\([^;]{0,4000}?'${column}'\\s*,`, "i");
+  const sqlFiles = (cachedSqlFiles ??= walkFiles(MIGRATIONS, /\.sql$/));
+  for (const f of sqlFiles) {
+    const t = readText(f);
     if (!t.includes(column)) continue;
     if (dml.test(t) || insert.test(t) || projection.test(t)) hits.push(rel(f));
   }
   const tsProp = new RegExp(`(?:^|[\\s,{])${column}\\s*:`, "m");
   for (const f of cachedSources ?? productSources()) {
-    const t = fs.readFileSync(f, "utf8");
+    const t = readText(f);
     if (!t.includes(column)) continue;
     if (!/\.(?:update|insert|upsert)\(/.test(t)) continue;
     if (tsProp.test(t)) hits.push(rel(f));
+  }
+  if (hits.length === 0) {
+    for (const f of sqlFiles) {
+      const t = readText(f);
+      if (t.includes(`'${column}'`) && jsonKey.test(t)) hits.push(rel(f));
+    }
   }
   return hits;
 }

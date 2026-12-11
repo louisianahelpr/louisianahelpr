@@ -16,7 +16,7 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const near = useQuery( |   const near = { isError: false, isLoading: false, data: [] as WantedNear[], error: null, refetch: () => {} }; void useQuery(
  * Owner 2026-10-30: replies on your posts, and photos on the form, your post and the near-you cards (20261030064727).
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       <WantedReplies replies={post.replies} /> |       {null}
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | {(post.replies ?? []).length > 0 ? "No other listings match yet." : | {false ? "No other listings match yet." :
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | {(post.replies ?? []).length > 0 ? t("dsl.wv.noOtherMatch") : | {false ? t("dsl.wv.noOtherMatch") :
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (r.status === "open") return r.awaiting === "buyer" ? (r.respond_by |   if (r.status === "open") return false ? (r.respond_by
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       {yourTurn && <Link | {false && <Link
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       {userId && <WantedPostPhotos post={post} userId={userId} />} |       {null}
@@ -25,7 +25,7 @@
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |             {w.photo_path && ( |             {false && (
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | ${form.maxPrice ? "text-[hsl(var(--burnt-sienna))]" : "text-muted-foreground"} | text-[hsl(var(--burnt-sienna))]
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |         <p className="text-ds-13 text-muted-foreground" data-wanted-where="">{where}</p> |
- * @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (source === "device") return "Measured from where you are now (a rough area, never your address)."; |
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (source === "device") return t("dsl.wv.whereDevice"); |
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       toast(openReplies > 0 | toast(false
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty="">{tr("dsl.wh.nearNoneBody")}</DeclutterEmptyCard> | <p data-wanted-near-empty="" />
  * Q2568 (audit 1102a): both Wanted empties wear Selling's empty card, not a bare grey line.
@@ -45,7 +45,7 @@
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   useEffect(() => { if (!editing) saveWantedDraft(form); }, [form, editing]); |   useEffect(() => { saveWantedDraft(form); }, [form, editing]);
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const gotIt = !payBy && accepted.some((r) => r.paid === true \|\| r.paid === undefined); |   const gotIt = false;
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const payBy = accepted.find((r) => r.checkout_by && !r.paid); |   const payBy = undefined as WantedReply \| undefined;
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | r.respond_by ? `Answer by ${byWords(r.respond_by)}` : "Waiting for you" | "Waiting for you"
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | r.respond_by ? t("dsl.wv.answerBy", { time: byWords(r.respond_by) }) : t("dsl.wv.waitingYou") | t("dsl.wv.waitingYou")
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | {post.status === "open" && post.expires_at && postTimeLeft(post.expires_at) && | {false &&
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |   const matches = post.matches.filter((m) => !answered.has(m.id)); |   const matches = post.matches;
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | onConfirm={() => remove.mutate()} | onConfirm={() => {}}
@@ -160,9 +160,10 @@ describe("the Wanted hub", () => {
     open();
     const row = await screen.findByText("Red bike");
     const card = row.closest("li[data-wanted-post]")!;
-    expect(within(card as HTMLElement).getByText("2 replies from sellers:")).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText("2 offers from sellers:")).toBeInTheDocument();
     const first = card.querySelector('[data-wanted-reply="o1"]')!;
-    expect(first.textContent).toBe("Red bike · Sam G. · $25 · Waiting for you");
+    // DEC-415 (owner 12-09, one price): a $25 offer reads at the buyer's one fee-included price, $26.95.
+    expect(first.textContent).toBe("Red bike · Sam G. · $26.95 · Waiting for you");
     expect(within(first as HTMLElement).getByRole("link", { name: "Red bike" })).toHaveAttribute("href", "/declutter/item/i1");
     expect(card.querySelector('[data-wanted-reply="o2"]')!.textContent).toContain("Declined");
     expect(within(card as HTMLElement).getByRole("link", { name: "Answer in Buying" })).toHaveAttribute("href", "/declutter?tab=buying");
@@ -314,11 +315,11 @@ describe("the Wanted hub", () => {
     mine.rows = [{ ...POST, expires_at: in20, replies: [{ ...POST.replies[0], respond_by: due }] }];
     open();
     const card = (await screen.findByText("Red bike")).closest("li[data-wanted-post]") as HTMLElement;
-    expect(card.querySelector('[data-wanted-reply="o1"]')!.textContent).toBe(`Red bike · Sam G. · $25 · Answer by ${words}`);
-    expect(within(card).getByText(`Next: answer Sam G.'s $25 offer · by ${words}`)).toBeInTheDocument();
+    expect(card.querySelector('[data-wanted-reply="o1"]')!.textContent).toBe(`Red bike · Sam G. · $26.95 · Answer by ${words}`);
+    expect(within(card).getByText(`Next: answer Sam G.'s $26.95 offer · by ${words}`)).toBeInTheDocument();
     // Polish 12-2 #205: the step shows once, the specific line, not also "Next: answer the seller's reply in Buying".
     // @mutate src/components/declutter/DeclutterWantedViews.tsx |   const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies); |   const replyStepBelow = false;
-    expect([...card.querySelectorAll("[data-next-step]")].map((n) => n.textContent)).toEqual([`Next: answer Sam G.'s $25 offer · by ${words}`]);
+    expect([...card.querySelectorAll("[data-next-step]")].map((n) => n.textContent)).toEqual([`Next: answer Sam G.'s $26.95 offer · by ${words}`]);
     expect(card.textContent).not.toContain("answer the seller's reply in Buying");
     expect(card.textContent).toContain(" · 20 days left");
     cleanup();
@@ -347,8 +348,8 @@ describe("the Wanted hub", () => {
   // reply waiting on you, an accepted answer, a post that ran out) or who it waits on and how long it stays up.
   // @mutate src/components/declutter/DeclutterWantedViews.tsx | {!replyStepBelow && <NextStep value={wantedNextStep(post, gotIt, payBy?.checkout_by ?? null)} />} | {null}
   // @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (yours > 0) return { who: "you", |   if (yours < 0) return { who: "you",
-  // @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (post.status === "expired") return { who: "you", text: "Post it again to keep looking" }; |
-  // @mutate src/components/declutter/DeclutterWantedViews.tsx |   return ms > 2 * 86_400_000 ? `${Math.floor(ms / 86_400_000)} days left` : timeLeft(expiresAt, now); |   return timeLeft(expiresAt, now);
+  // @mutate src/components/declutter/DeclutterWantedViews.tsx |   if (post.status === "expired") return { who: "you", text: t("dsl.wv.postAgainStep") }; |
+  // @mutate src/components/declutter/DeclutterWantedViews.tsx |   return ms > 2 * 86_400_000 ? t("dp.daysLeft", { n: Math.floor(ms / 86_400_000) }) : timeLeft(expiresAt, now); |   return timeLeft(expiresAt, now);
   it("Next-step line: your move on each post, or who it waits on and the days left", async () => {
     const line = async (rows: WantedPost[]) => {
       cleanup();
@@ -367,14 +368,14 @@ describe("the Wanted hub", () => {
     expect(l.getAttribute("data-next-step")).toBe("info");
     const in12 = new Date(Date.now() + 12.5 * 86_400_000).toISOString();
     l = await line([{ ...POST, expires_at: in12, replies: [] }]);
-    expect(l.textContent).toBe("Waiting on sellers near you to answer");
+    expect(l.textContent).toBe("Waiting on sellers near you to send an offer");
     expect(l.getAttribute("data-next-step")).toBe("them");
   });
 
   it("a post with no replies says so", async () => {
     mine.rows = [{ ...POST, replies: [] }];
     open();
-    expect(await screen.findByText("No replies from sellers yet.")).toBeInTheDocument();
+    expect(await screen.findByText("No offers from sellers yet.")).toBeInTheDocument();
     expect(screen.getByText("Nothing for sale matches at or under your price right now.")).toBeInTheDocument();
   });
 

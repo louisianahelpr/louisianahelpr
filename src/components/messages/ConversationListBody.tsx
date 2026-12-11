@@ -24,6 +24,7 @@ import { inboxItemKey, mixInboxItems, visibleOrderTalks } from "./inboxItems";
 import { RestoreConversationButton } from "./RestoreConversationButton";
 import { SwipeableConversationRow } from "./SwipeableConversationRow";
 import { ConversationRowMenu } from "./ConversationRowMenu";
+import { ConversationRowLongPress } from "./ConversationRowLongPress";
 import { posterJobsWithManyThreads } from "./posterJobsWithManyThreads";
 import { HiddenUnreadBar } from "./HiddenUnreadBar";
 import { pinnedKey } from "@/lib/pinnedConversations";
@@ -83,6 +84,7 @@ export function ConversationListBody({
   toggleSelect,
   handleArchive,
   onDeleteForMe,
+  rowMute,
   handleTogglePin,
   setShowAllConvos,
   hasThreads,
@@ -235,8 +237,8 @@ export function ConversationListBody({
               style={{ color: "hsl(var(--olivewood) / 0.7)" }}
             >
               {agedOutCount === 1
-                ? `1 finished conversation is older than ${THREAD_AGE_OUT_DAYS} days and is tucked away. It's still here — search for the person or the job to open it.`
-                : `${agedOutCount} finished conversations are older than ${THREAD_AGE_OUT_DAYS} days and are tucked away. They're still here — search for the person or the job to open one.`}
+                ? t("msg.agedOut1", { days: THREAD_AGE_OUT_DAYS })
+                : t("msg.agedOutN", { n: agedOutCount, days: THREAD_AGE_OUT_DAYS })}
             </p>
           )}
           {/* ── THE HIDDEN-UNREAD BANNER ────────────────────────────────────
@@ -319,9 +321,9 @@ export function ConversationListBody({
                     and "Switch to All" without a number asks you to go and
                     check whether there is anything over there at all. */}
                 {inboxTab === "pinned"
-                  ? t("msg.nonePinned")
+                  ? (isWebDesktop ? t("msg.nonePinned") : t("msg.nonePinnedPhone"))
                   : inboxTab === "recentlyDeleted"
-                    ? t("msg.noneHidden")
+                    ? (isWebDesktop ? t("msg.noneHidden") : t("msg.noneHiddenPhone"))
                     : inboxTab === "active"
                       /* THE ACTIVE EMPTY STATE, and the one the Active
                          default made common: a user whose jobs have all
@@ -462,15 +464,18 @@ export function ConversationListBody({
                           onDeleteForMe={onDeleteForMe ? () => onDeleteForMe(c) : undefined}
                           onTogglePin={c.otherUserId === null ? undefined : () => handleTogglePin(c)}
                         >
-                          {row}
+                          {isWebDesktop ? row : (
+                            // FTU-0464: a long press on a phone opens Pin / Archive / Delete for me.
+                            <ConversationRowLongPress convo={c} isPinned={pinned} onTogglePin={c.otherUserId === null ? undefined : handleTogglePin} onArchive={handleArchive} onDeleteForMe={onDeleteForMe} mute={c.otherUserId === null ? undefined : rowMute}>
+                              {row}
+                            </ConversationRowLongPress>
+                          )}
                         </SwipeableConversationRow>
                       );
                     }}
                   />
                 );
               })()}
-              {/* F420: the chat sheet for a tapped order row (?order_talk=<order id>), over Messages; closing it takes the parameter off. */}
-              {orderTalks && <OrderTalkFromLink />}
               {!showAllConvos && items.length > CONVO_LIMIT && (
                 <div className="flex justify-center py-3">
                   {/* The shared Button (outline, sm; Q2709 11-05), bark ink. */}
@@ -481,7 +486,7 @@ export function ConversationListBody({
                     onClick={() => setShowAllConvos(true)}
                     className="text-ds-13 font-medium text-[hsl(var(--bark))]"
                   >
-                    Show all {items.length} conversations
+                    {t("msg.showAllN", { n: items.length })}
                   </Button>
                 </div>
               )}
@@ -490,6 +495,10 @@ export function ConversationListBody({
           </div>
           </PullToRefreshWrapper>
           )}
+          {/* F420: the chat sheet for a tapped order row (?order_talk=<order id>), over Messages; closing it takes the
+              parameter off. DEC-463: mounted once, outside the list/empty ternary, so the sheet stays open when a
+              reply turns the last unread row read (it returns null with no ?order_talk). */}
+          <OrderTalkFromLink />
 
           {/* Multi-select action bar.
               

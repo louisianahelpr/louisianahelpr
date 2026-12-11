@@ -11,7 +11,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
 
 export const MEMBER_INTRO_SEEN_KEY = "lh.declutter.memberIntroSeen";
-export const MEMBER_INTRO_SHOWS = 3;
+const MEMBER_INTRO_SHOWS = 3;
 
 function seenCount(): number {
   const n = Number.parseInt(safeStorage.getItem(MEMBER_INTRO_SEEN_KEY) ?? "0", 10);

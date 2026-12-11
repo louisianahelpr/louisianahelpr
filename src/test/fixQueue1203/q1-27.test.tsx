@@ -13,8 +13,8 @@
  * @mutate supabase/functions/_shared/purgeBuckets.ts |   "shop-digital",\n] as const; | ] as const;
  * @mutate scripts/lib/privacyJourney.mjs | "application-attachments", "shop-digital"]; | "application-attachments"];
  * @mutate supabase/migrations/20261206171832_shops_download_receipt_email.sql | 'Order cancelled by the shop',\n                       'Your download is ready') | 'Order cancelled by the shop')
- * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN p_type = 'new_offers' AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you'
- * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'shops_orders')) |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups'))
+ * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN p_type = 'new_offers' AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you'
+ * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'shops_orders', 'declutter_sales')) |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'declutter_sales'))
  * @mutate supabase/functions/_shared/smsPolicy.ts |   if (kind === "needs_you" && typeof link === "string" && SMS_FIXED_LINKS.has(link)) return link; |
  * @mutate supabase/functions/send-sms-notification/index.ts |       link: claim.link,\n |
  * @mutate supabase/migrations/20261206172033_shops_reviews_block_and_one_per_buyer.sql |     RAISE EXCEPTION 'review_blocked' USING ERRCODE = '42501', |     RAISE NOTICE 'review_blocked' USING ERRCODE = '42501',
@@ -129,8 +129,8 @@ describe("SHO-474 a shop's order reminders are texted", () => {
     expect(kind.indexOf("'Answer the new order'")).toBeLessThan(kind.indexOf("'New job offer'"));
     expect(kind.match(/'shops_orders'/g)?.length).toBe(1);
     const claim = body("sms_claim_due");
-    expect(claim).toMatch(/r\.kind = 'needs_you' AND n\.type IN \('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders'\)/);
-    expect(claim).toContain("'link', CASE WHEN r.kind = 'needs_you' AND n.link LIKE '/shops/dashboard%' THEN '/shops/dashboard' END");
+    expect(claim).toMatch(/r\.kind = 'needs_you' AND n\.type IN \('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders', 'declutter_pickups'\)/); // DEC-242 (Q4-46) adds the no-show answer's type
+    expect(claim).toContain("'link', CASE WHEN r.kind = 'needs_you' AND n.link LIKE '/shops/dashboard%' THEN '/shops/dashboard'");
   });
 
   it("SHO-474 the text links the shop's order list, and only that fixed path ever comes from the claim", () => {

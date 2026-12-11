@@ -12,6 +12,7 @@ import { FallbackImg } from "@/components/declutter/FallbackImg";
 import { openStatus } from "@/lib/shops/hours";
 import { shopGroupIcon } from "@/lib/shops/categoryIcons";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { ShopInitials, shopInitials } from "./ShopInitials";
 import { ShopBadgeList, ShopRating } from "./shopsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -65,7 +66,8 @@ export function ShopBrowseCard({ shop, category, group }: { shop: ShopCard; cate
   const reviewed = shop.review_count > 0 && shop.rating != null;
   const status = shop.paused ? { open: false, label: t("shb.card.paused") } : openStatus(shop.hours ?? []);
   const cover = shop.cover_ref ?? null;
-  const letter = shop.name.trim().charAt(0).toUpperCase() || <Store className="h-6 w-6 text-muted-foreground" />;
+  // V-440: the shop's own initials on a tint (a lone letter on white read as the site's "H" logo).
+  const letter = shopInitials(shop.name) ? <ShopInitials name={shop.name} /> : <Store className="h-6 w-6 text-muted-foreground" />;
   const placeholder = <PhotoPlaceholder icon={shopGroupIcon(group)} seed={group} className="h-full w-full" />;
   const logo = shop.logo_ref ?? null;
   const rowPhoto = logo ?? cover;

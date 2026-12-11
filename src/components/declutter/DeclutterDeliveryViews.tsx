@@ -36,10 +36,12 @@ import { StepTracker } from "@/components/tracker/StepTracker";
 import { DeliveryRaisePanel } from "./DeliveryRaisePanel";
 import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
 import { DeliveryTipPanel } from "./DeliveryTipPanel";
+import { HelprDeliveryReview } from "./HelprDeliveryReview";
 import { ProblemForm } from "./DeclutterProblemForm";
 import { fetchTipsOnMyDeliveries } from "@/lib/declutter/deliveryTip";
 import { DeliveryLiveMap } from "./DeliveryLiveMap";
 import { TaskPhotos } from "./DeliveryTaskPhotos";
+import { HelprComing } from "./HelprComing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -56,10 +58,11 @@ import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclDeliver";
 import { VehicleForm } from "./DeliverVehicleForm";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
-import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
+import { markHelprReviewPrompt, markReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 import { myTaskEndLine } from "./deliveryEndLine";
+import { customerEndLine } from "@/lib/declutter/deliveryCustomerEndLine";
 import {
   confirmReceived,
   fetchMyDeliveryStrikes,
@@ -115,6 +118,8 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
     onSettled: () => setAskGot(false),
     onSuccess: () => {
       markReviewPrompt(orderId);
+      // DEC-207: and the delivery Helpr's rating (HelprDeliveryReview on the done card).
+      markHelprReviewPrompt(taskId);
       toast(tl("ddw.v.done"));
       invalidateTasks(qc);
       void qc.invalidateQueries({ queryKey: ["declutter", "handover", orderId] });
@@ -128,7 +133,11 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
   }
   if (task.isLoading || !task.data) return tipOnly ? null : <p className="text-sm text-muted-foreground" role="status">{tr("ddw.v.loading")}</p>;
   const v = task.data;
-  if (tipOnly) return side === "buyer" && v.status === "confirmed" ? <DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} /> : null;
+  if (tipOnly) {
+    if (side !== "buyer" || v.status !== "confirmed") return null;
+    // DEC-207: the buyer rates the delivery Helpr here too, beside the tip.
+    return <><HelprDeliveryReview taskId={taskId} helprFirstName={v.helpr_first_name} /><DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} /></>;
+  }
   const who = v.helpr_first_name ?? tr("ddw.yourHelpr");
   let line: string;
   if (v.status === "open") {
@@ -160,7 +169,8 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
     line = tr("ddw.v.unfilled");
   } else if (v.status === "failed") {
     // BUY-45: the buyer read only "This delivery was closed" (declutter_admin_decide_delivery_damage: decided as damaged).
-    line = side === "buyer" ? tr("ddw.v.failedBuyer") : tr("ddw.v.failedSeller");
+    // FTU-1274: only a delivery decided as damaged says damaged (helpr_task_view end_reason).
+    line = customerEndLine(v, side, who, side === "buyer" ? tr("ddw.v.failedBuyer") : tr("ddw.v.failedSeller"));
   } else if (v.status === "cancelled") {
     line = side === "buyer" ? tr("ddw.v.cancelledBuyer") : tr("ddw.v.cancelledSeller");
   } else {
@@ -194,6 +204,8 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
           deadline, the can't-finish words and the self-confirm time), so no second tracker and no second line here. */}
       {at !== undefined && !inCard && <StepTracker steps={deliverySteps()} at={at} />}
       {!inCard && <p className="text-sm">{line}</p>}
+      {/* FTU-1275 / FTU-0998: who is coming to the door. */}
+      <HelprComing v={v} side={side} />
       {/* FTU-0983: inside the card too, the buyer is told whether they need to be home. */}
       {side === "buyer" && v.status === "accepted" && <p className="text-ds-13 text-muted-foreground" data-delivery-home-note="">{tl("ddv.q319.buyerHome")}</p>}
       {events.length > 0 && (
@@ -212,6 +224,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       {/* Q1929 (row 40): the buyer may raise the pay while no Helpr has it; it also lists their raises. */}
       {side === "buyer" && <DeliveryRaisePanel orderId={orderId} />}
       {/* Q2453: once it is done, the buyer may tip the Helpr (the job tip's money, 100% to the Helpr). */}
+      {side === "buyer" && v.status === "confirmed" && <HelprDeliveryReview taskId={taskId} helprFirstName={v.helpr_first_name} />}
       {side === "buyer" && v.status === "confirmed" && <DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} />}
       {canConfirm && (
         <Button type="button" variant="primary" size="sm" disabled={gotIt.isPending} onClick={() => setAskGot(true)}>

@@ -68,6 +68,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shops_admin_pending_items: "tags", // b62 (20261030015205) hides test items from the approved total; S007 (20261112194629) returns is_seed so the owner's card drops test rows; admin-only, gates no money
   shop_review_public: "hides", // Shops H9 (20261105230819): a test review never shows publicly or counts in the shop rating (seed_jobs_hidden_publicly)
   shops_leave_review: "tags", // Shops H9 (20261105230819): the review row copies its order's is_seed
+  declutter_admin_remove_question: "hides", // DEC-575 (Q4-55, 20261209205500): a test listing's question or answer tells nobody when an admin removes it; gates no money
+  declutter_admin_remove_review: "hides", // DEC-575 (Q4-55, 20261209205500): a test review tells nobody when an admin removes it; gates no money
   shops_notify_item_held: "hides", // SHO-112 (Q2-01, 20261206185508): an is_seed item, an item of an is_seed shop or a test subject's item gets no "held for review" notice; fails safe, gates no money
   is_test_member: "hides", // b62 (20261030015205): test data never counts in this total
   admin_sales_tax_adjustments: "hides", // Q1918 tax ledger (20261105021744): the admin export leaves seed and TEST rows out
@@ -125,6 +127,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_admin_record_ship_claim: "tags", // train 7 (20261103213005): the claim payout row copies the order's is_seed
   declutter_admin_request_return_label: "tags", // train 7 (20261103212046): the return-label row copies the order's is_seed
   declutter_ship_problem_scan: "alerts", // train 7 (20261103204805): the opened problem copies is_seed; a test order raises no admin alert
+  declutter_admin_item: "tags", // DEC-573 (20261210211000): the admin's read of one reported listing returns is_seed so the dialog says "a test listing"; admin-only, gates no money
   declutter_admin_pending_items: "hides",
   declutter_admin_reported_questions: "tags", // B48 (20261101021934): the admin's read returns is_seed so the queue drops test questions and answers
   declutter_admin_reported_reviews: "tags", // A3-75 (20261102040000): the admin's read returns is_seed so the queue drops test reviews
@@ -132,6 +135,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_block_wanted_poster: "hides", // posting audit #8: a test post reads as not found to a member
   declutter_wanted_hold_photos: "alerts", // posting audit #8: a test post's held photo files no report for admin
   report_message_party_and_copy: "hides", // posting audit #8: a member can't report a test post they can't see
+  report_declutter_item_copy: "hides", // DEC-573 (20261210211000): a member can't report a test listing they can't see (the question branch's rule)
   declutter_admin_reported_items: "tags", // B77 (20261030071816): the admin's reported-listings read returns is_seed so a test listing is labelled; admin-only, it hides nothing and gates no money
   shops_admin_reported_reviews: "tags", // Q1948 (20261112094500): the admin's reported shop reviews return is_seed (review, order or either person) so the queue drops test rows; admin-only, gates no money
   shops_check_sweep_claim: "hides", // S2-001 (20261112223654): the server photo-check sweep never claims a seed item, a test account's item or a hidden shop's; service_role only, gates no money
@@ -202,13 +206,17 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   helpr_task_sweep: "alerts", // 20261031014011: a test task or member never gets the still-not-delivered nudge
   helpr_task_cant_finish: "alerts", // 20261031231150 (BUY-36): a test task's or member's report reaches no admin; the report itself still works
   helpr_task_seller_return_answer: "alerts", // 20261031231150 (BUY-36): a test seller's "it didn't come back" reaches no admin; the problem still opens
+  helpr_task_view: "hides", // DEC-207 (20261209170000): the Helpr's "deliveries done" count on the task card leaves out seed tasks and test customers; display only, no money
   declutter_price_nudge_sweep: "alerts", // 20261030141656: a test listing or seller never gets the nudge
   declutter_item_demand: "hides", // 20261120012729 (Declutter top 5 #3): a test listing shows no demand to a member while test data is hidden, and test accounts' offers and views are never counted; display only
   declutter_send_saver_offer: "hides", // 20261120010630 (Declutter top 5 #1): a test listing's or test seller's offer reaches only test savers; no money moves here
   declutter_auto_offer_new_saver: "hides", // 20261126002822 (auto-offer new savers): a test listing's or test seller's auto-offer reaches only test savers; no money moves here
   identity_notify_posters_before_start: "alerts", // 20261031221530 (B49 051341 rebuilt): a seed job or a test poster or Helpr never gets the ID notice
   declutter_refund_cancels_setup_jobs: "alerts",
+  declutter_refund_tells_setup_booked: "alerts", // 20261209180500 (Q4-49 DEC-527): a seed refund's failed notice is logged under a '-seed' source that never pages
   declutter_refund_gave_up_check: "alerts",
+  declutter_offer_tells_manager: "hides", // 20261209235900 (Q4-49 DEC-533): a test offer never tells the seller's manager
+  declutter_question_tells_manager: "hides", // 20261209235900 (Q4-49 DEC-533): a question on a test listing never tells the seller's manager
   // board 141d (20261026155251): a refund request follows its order's is_seed
   declutter_refund_requests_seed: "tags",
   declutter_seller_delivery_seed: "tags",
@@ -271,6 +279,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   helper_award_block_reason: "money-gate",
   helpr_task_create: "tags",
   helpr_task_rows_seed: "tags",
+  helpr_task_reviews_seed: "tags", // DEC-207 (20261210130000): a review on a seed delivery task is seed at birth
   // Delivery tasks pay only between parties of one Stripe mode.
   helpr_task_same_stripe_mode: "money-gate",
   helpr_vehicles_seed: "tags",
@@ -309,6 +318,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   rentals_public_listing_visible: "hides",
   report_continue_day_missed: "alerts", // owner #4 (20261108214605): a seed job or seed/test party never alerts the admins
   report_stale_dispute_settlement_claim: "alerts",
+  request_job_visit: "hides", // job visits (20261209235000): a seed job takes no visit from a member seed_hidden_for hides it from (the apply gate's C6 rule)
   // Closes a TEST-mode dispute without Stripe: test accounts only.
   // Takes back the admin join notice when an account is marked a test account (owner 2026-10-27).
   retract_new_member_notice_for_test_account: "hides",

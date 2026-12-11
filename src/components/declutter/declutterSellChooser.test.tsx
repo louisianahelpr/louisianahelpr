@@ -19,24 +19,24 @@
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}><MoreText title={t("dsl.wh.post")} line={t("dsc.more.wantedLine")} /></Link> | <ChoiceCard data-sell-choice="wanted" to={WANTED_POST_PATH} title={t("dsl.wh.post")} line="Tell sellers what you're after." />
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={t("dsc.more.helprLine")} /></button> | <ChoiceCard data-sell-choice="helpr" onClick={() => setExplaining(true)} title="Have a Helpr list it for me" line="A Helpr photographs and lists it." />
  * @mutate src/components/ui/ChoiceCard.tsx | data-compact={compact ? "" : undefined} {...rest}>\n        {body}\n      </Link> | {...rest}>\n        {body}\n      </Link>
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | line="Photos of everything; we write each one." | line="Add photos of everything, and we write each one of the listings for you."
+ * @mutate src/lib/i18n/enDeclSell.ts | "dsc.bunchLine": "Photos of everything; we write each one.", | "dsc.bunchLine": "Add photos of everything, and we write each one of the listings for you.",
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |             <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />\n |
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | <nav aria-label="More ways" data-sell-other="" | <nav aria-label="More ways" hidden data-sell-other=""
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | <nav aria-label={t("dsc.moreWays")} data-sell-other="" | <nav aria-label={t("dsc.moreWays")} hidden data-sell-other=""
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {movingOut && <Link data-sell-choice="move" |               {true && <Link data-sell-choice="move"
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {wanted && <Link data-sell-choice="wanted" |               {true && <Link data-sell-choice="wanted"
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | to={SELL_FREE_PATH} | to={SELL_ONE_PATH}
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | line="Photos first; we write the listing." | line="Photos first; Claude writes the listing."
+ * @mutate src/lib/i18n/enDeclSell.ts | "dsc.oneLine": "Photos first; we write the listing.", | "dsc.oneLine": "Photos first; Claude writes the listing.",
  * @mutate src/lib/declutter/sellChooser.ts |   return mode === "bunch" \|\| mode === "moving"; |   return mode === "bunch";
  * @mutate src/pages/declutter/DeclutterMovePage.tsx |   return <Navigate to={SELL_MOVE_PATH} replace />; |   return <Navigate to="/declutter" replace />;
  * @mutate src/lib/declutter/sellChooser.ts |   return params.get("mode") === "choose"; |   return params.get("mode") !== "bunch";
  * @mutate src/components/sections/sectionsConfig.ts | add: { label: "Sell an item", path: SELL_START_PATH } | add: { label: "Sell an item", path: SELL_CHOOSER_PATH }
  * @mutate src/components/create/CreateSheet.tsx |       { label: t("cs.sellItem"), path: SELL_START_PATH }, |       { label: t("cs.sellItem"), path: "/declutter/sell" },
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | { label: t("decl.sellSomething"), to: SELL_START_PATH } | { label: t("decl.sellSomething"), to: "/declutter/sell" }
+ * @mutate src/components/declutter/DeclutterBrowseWanted.tsx | { label: t("decl.sellSomething"), to: SELL_START_PATH } | { label: t("decl.sellSomething"), to: "/declutter/sell" }
  * @mutate src/lib/declutter/sellChooser.ts | export const SELL_START_PATH = "/declutter/sell"; | export const SELL_START_PATH = "/declutter/sell?mode=choose";
  * @mutate src/components/declutter/SellChooserEntry.tsx |       to={SELL_CHOOSER_PATH} |       to="/declutter/sell"
  * @mutate src/components/mobileNav/mobileNavHelpers.ts | "/post-job", "/declutter/sell"]; | "/post-job"];
  * @mutate src/pages/post-job/EntryChoice.tsx |     <ChoiceCard key={key} icon={icon} title={title} line={line} onClick={onClick} extra={extra} /> |     <button key={key} type="button" onClick={onClick}>{title}{line}</button>
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | text-muted-foreground">What would you like to do?</p>} | text-muted-foreground">How many things?</p>}
+ * @mutate src/lib/i18n/enDeclSell.ts | "dsc.ask": "What would you like to do?", | "dsc.ask": "How many things?",
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 // FTU-1232: the sell screen records its steps; never sent from a unit test.
@@ -47,6 +47,7 @@ import { join } from "node:path";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { trackedFiles } from "@/test/helpers/trackedFiles";
 
 const state = vi.hoisted(() => ({ switches: {} as Record<string, boolean>, underAge: false }));
@@ -72,6 +73,8 @@ vi.mock("@/components/AppPage", () => ({
 vi.mock("@/components/declutter/DeclutterSellView", () => ({ default: () => <p>one item form</p> }));
 vi.mock("@/components/declutter/DeclutterBunchView", () => ({ default: () => <p>bunch form</p> }));
 
+// DEC-309 (Q4-79): the strikes gate in front of every sell route has its own test (src/test/fixQueue1203/q4-79.test.tsx).
+vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import DeclutterMovePage from "@/pages/declutter/DeclutterMovePage";
 import { sectionByKey } from "@/components/sections/sectionsConfig";
@@ -179,7 +182,7 @@ describe("What do you want to sell?", () => {
     await screen.findByRole("heading", { name: "Sell something" });
     // Q2576 (audit 1102a): Post a Wanted is no way to sell, so the row is "More ways", never "More ways to sell".
     // Polish audit 11-27 #64: a heading, no colon.
-    // @mutate src/components/declutter/DeclutterSellChooser.tsx | text-muted-foreground">More ways</span> | text-muted-foreground">More ways to sell:</span>
+    // @mutate src/lib/i18n/enDeclSell.ts | "dsc.moreWays": "More ways", | "dsc.moreWays": "More ways to sell:",
     expect(document.querySelector("[data-sell-other]")!.textContent).toMatch(/^More ways(?![: ])/);
     // FTU-1305: "Wanted post" or plain words, never the noun "a Wanted".
     // FTU-1236 (fix queue 12-03 Q3-43): each row's name, then its one line.
@@ -219,7 +222,9 @@ describe("What do you want to sell?", () => {
   });
 
   it("never says Claude (the owner: say \"we\")", () => {
-    const src = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/DeclutterSellChooser.tsx"), "utf8"));
+    // Q4-56 (DEC-314): the chooser's words live in enDeclSell's dsc.* keys now, so they are read there too.
+    const words = Object.entries(enDeclSell).filter(([k]) => k.startsWith("dsc.")).map(([, v]) => v).join("\n");
+    const src = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/DeclutterSellChooser.tsx"), "utf8")) + "\n" + words;
     expect(src).toMatch(/we write/);
     expect(src).not.toMatch(/Claude/);
   });
@@ -247,7 +252,7 @@ describe("every Sell button opens one item; the chooser is one tap away (ease ba
     expect(stale, "stale baseline entry in the bare-path list: remove it").toEqual([]);
     // The Sell buttons this guard was built for each name one item (SELL_START_PATH); the "More ways" rows name the
     // chooser. DeclutterHomeView's Sell buttons moved into SellChooserEntry (the phone card) and TabletSellRow (B77).
-    for (const f of ["src/components/create/CreateSheet.tsx", "src/components/declutter/DeclutterBrowseView.tsx", "src/components/sections/sectionsConfig.ts"]) {
+    for (const f of ["src/components/create/CreateSheet.tsx", "src/components/declutter/DeclutterBrowseWanted.tsx", "src/components/sections/sectionsConfig.ts"]) {
       expect(blankComments(readFileSync(join(process.cwd(), f), "utf8")), f).toMatch(/SELL_START_PATH/);
     }
     for (const f of ["src/components/declutter/SellChooserEntry.tsx", "src/components/declutter/TabletSellRow.tsx", "src/components/declutter/SellOneScreen.tsx"]) {

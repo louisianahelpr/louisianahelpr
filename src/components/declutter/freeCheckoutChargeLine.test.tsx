@@ -8,6 +8,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 
 const h = vi.hoisted(() => ({ paid: false as boolean | undefined, on: true }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -28,7 +29,10 @@ function show() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <FreeCheckoutForSeller sellerId="s1" porchOk onDone={() => undefined} />
+      {/* FTU-1777: Confirm links the new order (?order=), so the checkout reads the router like the cart around it. */}
+      <MemoryRouter>
+        <FreeCheckoutForSeller sellerId="s1" porchOk onDone={() => undefined} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }

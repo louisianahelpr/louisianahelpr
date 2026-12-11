@@ -6,6 +6,8 @@
  */
 import type { PosterCancelQuote } from "@/lib/posterCancelQuote";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 // formatPriceExact, not formatPrice: these show the fee arithmetic, and
 // whole-dollar rounding made the lines stop adding up.
 import { formatPriceExact as formatPrice } from "@/lib/format";
@@ -144,6 +146,19 @@ export function CancelBackToYou({ quote, quoteLoading, backToYouCents, quoteFail
               ? "A gift card paid toward this job, so your refund notice will show what goes back to your card and to your gift balance."
               : unquotedBackToYou(quote?.unquoted_reason ?? null)}
       </p>
+    </div>
+  );
+}
+
+/** JOB-425 (Q4-60): a card only held at posting was never charged; say so up front, in the "Back to you" row style. */
+export function CancelCardHeldRow() {
+  return (
+    <div className="border-b border-border py-3" data-testid="cancel-card-held" data-cancel-money-row="card-held">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-sans font-semibold text-ds-13 text-foreground">{wordInLang("jw.cx.yourCard", "Your card")}</p>
+        <p className="font-sans font-bold text-ds-15 text-foreground">{wordInLang("jw.cx.notCharged", "Not charged")}</p>
+      </div>
+      <p className="text-ds-12 text-muted-foreground mt-0.5">{wordInLang("jw.cx.holdLetGo", "The hold on it is let go within about 10 minutes.")}</p>
     </div>
   );
 }

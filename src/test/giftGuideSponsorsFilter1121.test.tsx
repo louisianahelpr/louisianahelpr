@@ -15,7 +15,7 @@
  * @mutate src/pages/info/GiftGuides.tsx |   const countRow = phone && Boolean(guide) && !deals; |   const countRow = (phone && Boolean(guide) && !deals) \|\| guide?.slug === "25-days-sponsors";
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {!filter && nav.length > 1 && ( |       {nav.length > 1 && (
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |       {filter && <GiftGuideFilter filter={filter} />} |       {null}
- * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |         <Icon d={SLIDERS} />\n        {active > 0 |         <Icon d="M4 5h16l-6 7.5V19l-4 1.5v-8L4 5z" />\n        {active > 0
+ * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |         <Icon d={SLIDERS} />\n        <IconWord text={G.toolWords.filter} /> |         <Icon d="M4 5h16l-6 7.5V19l-4 1.5v-8L4 5z" />\n        <IconWord text={G.toolWords.filter} />
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <Link to={p.path} {...current(p.path)} data-gift-side-printables={p.key}> | <Link to={`/gift-guides/printables#pr-${p.key}`} {...current(p.path)} data-gift-side-printables={p.key}>
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -118,7 +118,7 @@ describe("Shop Small left the menu (owner 11-21)", () => {
     expect(c.querySelector("[data-gift-side-shop-small], [data-gift-sidebar] a[href='/shop-small']")).toBeNull();
     expect(c.querySelector("[data-gift-sidebar]")?.textContent).not.toMatch(/Shop Small/);
     // A row's name, without its item count on the right (owner 11-22: "Number on the right"; giftGuideRailCounts1122).
-    expect([...c.querySelectorAll("[data-gift-side-more] a")].map((a) => a.textContent!.replace(a.querySelector(".gg-side-n")?.textContent ?? "", ""))).toEqual(["Holiday Hub", "25 Days of Giveaways: sponsors"]);
+    expect([...c.querySelectorAll("[data-gift-side-more] a")].map((a) => a.textContent!.replace(a.querySelector(".gg-side-n")?.textContent ?? "", ""))).toEqual(["Holiday Hub", "Holiday help (hire a Helpr)", "25 Days of Giveaways: sponsors"]);
   });
 });
 

@@ -167,6 +167,9 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   helpr_task_payouts: { by: ["helpr_id"] },
   // Q2453 (20261028014848): tips on deliveries, the tipper's and the Helpr's.
   helpr_task_tips: { by: ["tipper_id", "helpr_id"] },
+  // DEC-207 (20261210130000; exported by 20261211020100): the buyer's reviews of a delivery Helpr, and the Helpr's own
+  // once public (14 days after "I got it"), without the writer's id, as declutter_reviews is.
+  helpr_task_reviews: { by: ["reviewer_id", "reviewee_id"] },
   declutter_delivery_dropoffs: { by: ["buyer_id"] },
   // Declutter seller delivery (20261027153244, exported by 20261027153245): the seller's setting,
   // windows, days off and per-item switch; each delivery either side is on (a seller's copy drops
@@ -452,6 +455,7 @@ export const POSTER_SIDE_EXEMPT: Record<string, string> = {
   job_checkins: "a check-in is the Helpr's own location event, exported to them by user_id; never the poster's data",
   job_tracking: "the Helpr's live location trail, exported to them by helper_id; never the poster's data",
   job_missed_returns: "OWED (owner #4, 20261108214605): the missed continue day report (reporter_side, note, photos) the poster or Helpr filed on the job; added to export_my_data for both parties at its next restatement (lander 11-08, flagged to the lead), as shop_item_files and declutter_funnel_events are",
+  job_visits: "OWED (job visits, owner 12-09, 20261209235000): a Helpr's ask to see the job (times, short note, status) that the poster and that Helpr read; added to export_my_data for both parties at its next restatement (flagged to the lead), as job_missed_returns is",
 };
 
 /**
@@ -674,6 +678,8 @@ export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
   "shop_items.preorder_goal_by": { reason: "Shops preorders (20261108184654): a date (the goal's deadline), not a person; the item is the shop owner's and is exported with it" },
   "declutter_funnel_events.member_id": { reason: "Declutter buy funnel (20261108203450): the member's own analytics steps (item view, buy tap, checkout opened, back from Stripe; no content). OWED: added to export_my_data at its next restatement, as analytics_events and declutter_item_views are (lander 11-08, flagged to the lead)" },
   "job_missed_returns.reported_by": { reason: "Owner #4 (20261108214605): the member who reported a missed continue day (side, note, photos). OWED: added to export_my_data at its next restatement (lander 11-08, flagged to the lead), as shop_item_files and declutter_funnel_events are" },
+  "job_visits.helper_id": { reason: "Job visits (20261209235000, owner 12-09): the Helpr who asked to see the job (times, short note, status). OWED: added to export_my_data at its next restatement (flagged to the lead), as job_missed_returns is" },
+  "job_visits.cancelled_by": { reason: "Job visits (20261209235000): which of the two called the visit off, on the same row as job_visits.helper_id. OWED with it to export_my_data at its next restatement" },
   "job_missed_returns.resolved_by": { reason: "the staff member who closed a missed continue day report (20261108214605), like job_approval_escalations.resolved_by; the job is the parties', exported with their jobs" },
   "shops.sos_verified_by": { reason: "the staff member who checked a shop's Secretary of State number; the shop is the member's (exported by shops.owner_id, 20261017061157, with this staff id dropped)", stripped: true },
   "job_helpr_fault_rulings.admin_id": { reason: "the staff member who ruled the Helpr at fault (Q2082 (b)); the ruling is the Helpr's (exported by job_helpr_fault_rulings.helper_id, 20261019015302, with this staff id dropped)", stripped: true },

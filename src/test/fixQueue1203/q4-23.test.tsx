@@ -16,6 +16,13 @@
  * @mutate src/lib/declutter/bundleRequest.ts | t("dof.br.acceptedHead", { a: accepted, n }) | `The seller accepted ${accepted} of ${n}.`
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeliveryTalkButton taskId={t.task_id} side="helpr" />} | <DeliveryTalkButton taskId={t.task_id} />}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeliveryTalkButton taskId={taskId} side={side} />} | <DeliveryTalkButton taskId={taskId} />}
+ * @mutate src/lib/i18n/enDeclSell.ts | Buyers only see the address you typed after they pay, and a delivery Helpr sees it when they take the job. | Only your buyer sees the address you typed.
+ * @mutate src/components/declutter/AddressNeedsExactSpot.tsx | <p>{t("dsl.exactSpot.notThere")}</p> | <p>Not there right now? Check the address for a typo, or come back to this when you're home. No rush.</p>
+ * @mutate supabase/migrations/20261210202012_delivery_raise_pings_online_helprs.sql | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF raised_cents | CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF status
+ * @mutate supabase/migrations/20261210202012_delivery_raise_pings_online_helprs.sql |                                        AND n.created_at > now() - interval '1 hour')) |                                        AND false))
+ * @mutate src/components/TipCostBreakdown.tsx |   return wordInLang("jdn.tipPay", `Pay ${amount}`, { amount }); |   return `Pay ${amount}`;
+ * Behaviour of the raise ping in real Postgres: src/test/pglite/deliveryRaisePingsOnline.pglite.mjs (NEW_MIGRATION=skip
+ * and five planted defects red). The app's location refusal: src/components/declutter/deliveryRouteMapNative.test.tsx.
  * @mutate src/lib/i18n/enListingParts.ts | Items already posted keep what they have, unless a choice below says it changes all your listings. | You can change them any time. Items already posted won't change.
  */
 import { readFileSync } from "node:fs";
@@ -25,7 +32,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
-import { blankComments } from "@/test/helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+import { effectiveDefs, migrationFiles } from "@/test/helpers/effectiveFunctionDefs";
 import type { BundleRequest } from "@/lib/declutter/bundleRequest";
 import type { DeclutterItem } from "@/lib/declutter/api";
 
@@ -82,6 +90,9 @@ import { DeliveryTalkButton } from "@/components/declutter/DeliveryTalk";
 import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
 import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
+import { AddressNeedsExactSpot } from "@/components/declutter/AddressNeedsExactSpot";
+import { tipPayLabel } from "@/components/TipCostBreakdown";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const REPO = resolve(__dirname, "..", "..", "..");
 const src = (rel: string) => blankComments(readFileSync(resolve(REPO, rel), "utf8"));
@@ -180,6 +191,40 @@ describe("Q4-23 / Q4-53", () => {
   it("FTU-1279: the raise line no longer promises every Helpr sees it at once", async () => {
     wrap(<DeliveryRaisePanel orderId="o1" />);
     expect(await screen.findByText(/Helprs looking at deliveries see the new pay as soon as you pay\./)).toBeTruthy();
+  });
+
+  it("FTU-1279: a paid raise pings online Helprs in range who were not offered the delivery in the last hour", () => {
+    const dir = resolve(REPO, "supabase/migrations");
+    const fn = blankSqlComments(effectiveDefs(dir).get("helpr_task_offer_online")?.stmt ?? "").replace(/\s+/g, " ");
+    expect(fn.length).toBeGreaterThan(1500);
+    expect(fn).toContain("v_raise boolean := TG_OP = 'UPDATE';");
+    expect(fn).toContain("IF v_raise AND NEW.raised_cents <= OLD.raised_cents THEN RETURN NEW; END IF;");
+    // Same recipients as a new delivery (online now, in radius, could take it), minus anyone offered it in the last hour.
+    expect(fn).toContain("WHERE h.online_until > now() AND h.near_lat IS NOT NULL");
+    expect(fn).toContain("AND NOT (v_raise AND EXISTS (SELECT 1 FROM public.notifications n WHERE n.user_id = h.user_id AND n.declutter_ref = NEW.id AND n.created_at > now() - interval '1 hour'))");
+    // Each offer names the delivery, and the raise has its own title (not the buyer's 'Delivery pay raised' receipt).
+    expect(fn).toContain("PERFORM public.declutter_notice_ref(NEW.id); PERFORM public.declutter_notify(o.user_id, 'job_match', CASE WHEN v_raise THEN 'Delivery near you pays more' ELSE 'New delivery near you' END, format('$%s for a %s-mile trip · pickup in %s', (v_pay / 100)::text, NEW.trip_miles, NEW.pickup_area)");
+    // The newest statement about the raise trigger creates it, on raised_cents going up, running that function.
+    const stmts = migrationFiles(dir).flatMap((f) => blankSqlComments(readFileSync(resolve(dir, f), "utf8")).replace(/\s+/g, " ")
+      .split(";").filter((x) => /\btrg_helpr_tasks_offer_raise\b/.test(x)).map((x) => x.trim()));
+    expect(stmts.length).toBeGreaterThan(1);
+    expect(stmts[stmts.length - 1]).toBe("CREATE TRIGGER trg_helpr_tasks_offer_raise AFTER UPDATE OF raised_cents ON public.helpr_tasks FOR EACH ROW WHEN (NEW.raised_cents > OLD.raised_cents) EXECUTE FUNCTION public.helpr_task_offer_online()");
+    // The Helpr's notice reads in Spanish too.
+    expect(noticeInSpanish("Delivery near you pays more")).toBe("Una entrega cerca de usted paga más");
+    expect(noticeInSpanish("$28 for a 7-mile trip · pickup in Mid City")).toBe("$28 por un viaje de 7 millas · recogida en Mid City");
+  });
+
+  it("FTU-0430 (review): the tip button's charge reads in Spanish too", async () => {
+    expect(tipPayLabel(5)).toMatch(/^Pay \$\d+\.\d{2}$/);
+    expect(tipPayLabel(undefined)).toBe("Tip");
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      expect(tipPayLabel(5)).toMatch(/^Pagar \$\d+\.\d{2}$/);
+      expect(tipPayLabel(0)).toBe("Propina");
+    } finally {
+      __resetLangForTests();
+    }
   });
 
   it("FTU-0430 + FTU-1276 + FTU-0995 + FTU-0996: tip button names the charge; the route map says Start shares location with each seller and buyer and names no one maps app", () => {
@@ -364,5 +409,32 @@ describe("Q4-23 / Q4-53", () => {
     // The two rows inside the card that act on listings already up each say it.
     expect(enDeclutter["decl.bundle.applies"]).toContain("every listing you have, even ones already up");
     expect(enListingParts["lp.ld.deliverOff"]).toContain("Your listings stop offering delivery");
+  });
+
+  it("FTU-1242 (note part): the exact-spot note says when the buyer and the delivery Helpr see the typed address", () => {
+    render(<AddressNeedsExactSpot typedAddress="12 Bayou Rd" inexact={{ address: "12 Bayou Rd" }} locating={false} shareMyLocation={async () => null} />);
+    const box = document.querySelector("[data-address-needs-exact-spot]") as HTMLElement;
+    expect(box.textContent).toContain("Buyers only see the address you typed after they pay, and a delivery Helpr sees it when they take the job.");
+    expect(box.textContent).not.toMatch(/people still see|Only your buyer sees/i);
+    expect(esDeclSell["dsl.exactSpot.whoSees"]).toContain("Los compradores solo ven la dirección que escribió después de pagar, y un Helpr de entregas la ve cuando acepta el trabajo.");
+    expect(enDeclSell["dsl.exactSpot.whoSees"]).not.toMatch(/\u2014/);
+  });
+
+  it("FTU-1242 (review): in Spanish the whole exact-spot note is Spanish, heading, help line and button included", async () => {
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      render(<AddressNeedsExactSpot typedAddress="12 Bayou Rd" inexact={{ address: "12 Bayou Rd" }} locating={false} shareMyLocation={async () => null} />);
+      const box = document.querySelector("[data-address-needs-exact-spot]") as HTMLElement;
+      for (const k of ["dsl.exactSpot.head", "dsl.exactSpot.whoSees", "dsl.exactSpot.notThere", "dsl.exactSpot.btn"] as const) expect(box.textContent).toContain(esDeclSell[k]);
+      expect(screen.getByRole("button", { name: esDeclSell["dsl.exactSpot.btnAria"] })).toBeTruthy();
+      expect(box.textContent).not.toMatch(/We found|Not there|I'm at this address/);
+    } finally {
+      __resetLangForTests();
+    }
+    for (const k of ["dsl.exactSpot.head", "dsl.exactSpot.notThere", "dsl.exactSpot.btn", "dsl.exactSpot.btnAria", "dsl.exactSpot.finding", "dsl.exactSpot.used"] as const) {
+      expect(enDeclSell[k]).toBeTruthy();
+      expect(esDeclSell[k]).not.toBe(enDeclSell[k]);
+    }
   });
 });

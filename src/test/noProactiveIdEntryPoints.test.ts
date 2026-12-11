@@ -19,7 +19,7 @@
  *
  * @mutate src/components/profile/SettingsTab.tsx | sub={ID_ROW_SUB[identityView(profile.idv_status)]} right= | sub={ID_ROW_SUB[identityView(profile.idv_status)]} onClick={() => openIdentityCheckOrSay("general")} right=
  * @mutate src/lib/awardGate.ts |         href: "/profile?tab=payment", |         href: "/home?verify_id=1",
- * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |       : { key: "id", label: "Photo ID", done: false, state: "Checking" }, |       : { key: "id", label: "Photo ID", done: false, state: "Verify now", onClick: () => openIdentityCheckOrSay("general") },
+ * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |       : { key: "id", label: idLabel, done: false, state: wordInLang("pef.trustChecking", "Checking") }, |       : { key: "id", label: idLabel, done: false, state: "Verify now", onClick: () => openIdentityCheckOrSay("general") },
  * @mutate src/pages/auth/CompleteProfile.tsx | export default CompleteProfile; | export const startId = () => openIdentityCheck("general");\nexport default CompleteProfile;
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |     awardBlockReason === "helper_payout_setup_incomplete" && !payoutSetupPausedHere | awardBlockReason && awardBlockReason !== "helper_unknown" && !payoutSetupPausedHere
  * @mutate src/lib/helprTasks/errorCopy.ts | take this delivery. It takes about 2 minutes, and you only do it once.",\n    identity_required_to_deliver | take this delivery. You only do it once: You, then Settings, then ID.",\n    identity_required_to_deliver
@@ -44,13 +44,14 @@ const REQUIRED_MOMENTS: Readonly<Record<string, string>> = {
   "src/lib/identityCheck.ts": "defines openIdentityCheck / OrSay / offerIdentityCheckAfterConfirm",
   "src/components/identity/IdentityCheckSheet.tsx": "the sheet: the only caller of stripe-idv-start",
   "src/components/identity/IdentityCheckMount.tsx": "the host beside the routes: loads the sheet only once it is opened",
-  "src/components/identity/IdentityPromptCard.tsx": "the card's button; drawn only by HelperTrackerPanel (a hired Helpr)",
+  "src/components/identity/IdentityPromptCard.tsx": "the card's button; drawn only by HelperTrackerPanel and CrewMemberSection (a hired Helpr)",
   // Poster, when SENDING AN OFFER (owner 2026-11-20; never when posting): the one opener every offer path calls
   // (useJobSubmit's direct offer, quotes, useOfferHandlers, InstantBookPanel, seriesDates) on identity_required_to_offer.
   "src/lib/posterIdAtOffer.ts": "poster: the server's refusal of an unverified poster's offer (20261120205350)",
   // Helpr, when hired / heading out / at the first payout.
   "src/components/AwardGateDialog.tsx": "Helpr: the accept/hire gate",
   "src/pages/jobs/appliedJobCard/HelperTrackerPanel.tsx": "Helpr: the hired job's tracker card",
+  "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx": "Helpr on a crew: the hired member's card at set out / waiting for the crew, before heading out (FTU-0743)",
   "src/components/statusUpdate.ts": "Helpr: On the way / arrived refused (identity_required_to_start)",
   "src/lib/crewLifecycle.ts": "Helpr on a crew: heading out refused (identity_required_to_start)",
   "src/components/JobConfirmation.tsx": "Helpr: right after the hired Helpr's day-of confirm (never the poster)",
@@ -107,7 +108,9 @@ describe("nothing starts the ID check early or voluntarily", () => {
     expect(idRow).toContain("ID_ROW_SUB");
     expect(idRow).not.toMatch(/onClick/);
     const trust = code("src/components/profile/profileEditForm/TrustMarksCard.tsx");
-    expect(trust).toMatch(/\{ key: "id", label: "Photo ID", done: true, state: "Verified" \}/);
+    // FTU-0595 (Q3-28): the row's words come through wordInLang now; the row itself is unchanged.
+    expect(trust).toMatch(/\{ key: "id", label: idLabel, done: true, state: wordInLang\("pef\.trustVerified", "Verified"\) \}/);
+    expect(trust).toContain('const idLabel = wordInLang("pef.trustPhotoId", "Photo ID");');
     expect(trust.match(/\{ key: "id"[^}]*\}/g)?.join("\n") ?? "").not.toMatch(/onClick/);
   });
 

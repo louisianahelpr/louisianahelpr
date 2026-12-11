@@ -39,6 +39,8 @@ export interface OpenTask {
   take_home_cents: number;
   open_until: string;
   latest_pickup_at: string;
+  /** FTU-0979: the first item's first listing photo (public listing bucket), as the route's stop card shows; null for a shop delivery or a removed item. */
+  photo_path?: string | null;
 }
 
 /** A task as the caller may see it (helpr_task_view): fields the caller may not see are null. */
@@ -93,6 +95,17 @@ export interface TaskView {
   return_answer_by?: string | null;
   /** FTU-0982 (20261203235910): the seller already used their one move of this Helpr's pickup (seller only). */
   seller_moved_pickup?: boolean | null;
+  /** FTU-1275 / FTU-0998 (20261209105003): who is coming, for the buyer and the seller once a Helpr has it; null for the
+   *  Helpr and a candidate. helpr_id_verified is Stripe Identity's word, never assumed. Absent before that migration. */
+  helpr_avatar_url?: string | null;
+  helpr_id_verified?: boolean | null;
+  helpr_vehicle?: "truck" | "car" | null;
+  /** DEC-207 (20261209160000): deliveries this Helpr has finished (status confirmed), same readers and rule as above. */
+  helpr_deliveries_done?: number | null;
+  /** DEC-207 (20261209170000): the Helpr's public star rating (get_public_profile_stats), null with no public review. */
+  helpr_rating?: { avg: number; count: number } | null;
+  /** FTU-1274 (20261209210500): how a finished delivery ended (helpr_my_tasks' end_reason rule); absent before it. */
+  end_reason?: MyTask["end_reason"];
 }
 
 export type CantFinishReason = "wrong_address" | "cant_get_in" | "nobody_there" | "wont_fit" | "cant_finish" | "damaged" | "other";
@@ -413,6 +426,16 @@ export async function sellerReturnAnswer(taskId: string, back: boolean, note: st
 /** The customer's "I got it" after the Helpr has the item. */
 export async function confirmReceived(taskId: string): Promise<void> {
   data(await supabase.rpc("helpr_task_customer_confirm", { p_task_id: taskId }), (e) => rpcErrorMessage("helpr_task_customer_confirm", e));
+}
+
+/** DEC-207: may the buyer rate this delivery's Helpr now (confirmed under 14 days ago, not rated yet). */
+export async function fetchHelprReviewOpen(taskId: string): Promise<boolean> {
+  return data<boolean | null>(await supabase.rpc("helpr_task_review_open", { p_task_id: taskId }), (e) => rpcErrorMessage("helpr_task_review_open", e)) === true;
+}
+
+/** DEC-207: the buyer's 1 to 5 stars about the delivery Helpr, after "I got it" (stars only: no screen reads a note yet). */
+export async function leaveHelprReview(taskId: string, stars: number): Promise<void> {
+  data(await supabase.rpc("helpr_task_leave_review", { p_task_id: taskId, p_stars: stars, p_comment: null }), (e) => rpcErrorMessage("helpr_task_leave_review", e));
 }
 
 function nonce(): string {

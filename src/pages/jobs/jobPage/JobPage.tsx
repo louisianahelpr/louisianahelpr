@@ -26,11 +26,11 @@ import { DeclutterGallery } from "@/components/declutter/DeclutterGallery";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { getCity } from "@/lib/locationUtils";
 import { formatJobDate, hasJobStarted } from "@/lib/dateUtils";
-import { FactRow, whenLine } from "./jobFacts";
+import { FactRow, whenLine } from "./jobFacts"; import { OpenJobFacts, SaveJobControl } from "./openJobFacts";
 import { jobEyebrow } from "./jobEyebrow";
 import { useJobPage, useMyInstantBooking, useOfferedToMe, useOwesReview } from "./useJobPage";
 import { seriesSummary } from "@/lib/format";
-import { JobTracker, PosterPrice, PosterMoneyNotes, HelprPrice, HelprMoneyNotes, PostedBy, HiredHelpr, RevisionAsk, HiredPetCare } from "./JobPageParts";
+import { JobTracker, PosterPrice, PosterMoneyNotes, HelprPrice, HelprMoneyNotes, PostedBy, HiredHelpr, RevisionAsk, HiredPetCare, DeclutterJobOrigin } from "./JobPageParts";
 import { OnTheWayNow, showsNow } from "./OnTheWayNow";
 import { JobPageActionRow, type RowAction } from "./JobPageActionRow";
 import { useHelprSos } from "./useHelprSos";
@@ -55,10 +55,9 @@ import { HIDE_WHEN_BLANK } from "./blankCard";
 import { posterStatusLine } from "@/components/job-card/jobStatusLine";
 import type { Job } from "@/components/job-card/activityConstants";
 import { usePageConfirmArrival } from "./usePageConfirmArrival";
-import { usePageMarkFixDone } from "./usePageMarkFixDone";
+import { usePageMarkFixDone } from "./usePageMarkFixDone"; import { JobVisitSlot } from "./JobVisitSlot";
 import { hiredHelprFace } from "./hiredHelprFace";
 import { ApplyNextLine, HelprPayoutHeldNotice, useHelprPageMore } from "./hiredPageMore";
-
 import { HAS_HELPR, usePosterPageActions } from "./posterPageActions";
 import { usePosterPageFlows } from "./usePosterPageFlows";
 import { useContinueDayActions } from "./useContinueDayActions";
@@ -224,6 +223,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const hasVideo = !!safeScopeVideoUrl(job.scope_video_url);
   // A crew member is hired through the roster (helper_id is null on a crew job, A2-B8): street, tracker, Working card.
   const isHired = !isPoster && ((!!job.helper_id && job.helper_id === userId) || onCrew);
+  // FTU-1450 (owner 11-20): the street once accepted (or a confirmed crew seat); before that the town and when it comes.
+  const streetOpen = isHired && (onCrew ? crewConfirmed : !!job.helper_confirmed_at);
   const eyebrow = jobEyebrow(job.category);
   // The offered or hired Helpr (helper_id is set from the offer on): the street, as on their Working card.
   // The city here; the street once, on the Address line below for the offered or hired Helpr (F7, JOBS2-39: it was printed twice in a row).
@@ -401,7 +402,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     <AppPage
       title={job.title}
       backTo={isPoster ? "/posts" : "/jobs"}
-      titleActions={<>{share}{!isPoster && <ReportJobControl jobId={job.id} posterId={job.customer_id ?? null} posterFirst={posterFirst} hired={isHired} job={job} />}<span ref={setMenuHost} data-job-menu-host="" className="contents" /></>}
+      titleActions={<>{share}{!isPoster && !isHired && job.status === "open" && <SaveJobControl jobId={job.id} userId={userId} />}{!isPoster && <ReportJobControl jobId={job.id} posterId={job.customer_id ?? null} posterFirst={posterFirst} hired={isHired} job={job} />}<span ref={setMenuHost} data-job-menu-host="" className="contents" /></>}
     >
       <div data-job-page="" data-layout="v2" className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-x-6 lg:gap-y-5">
         {/* Audit 11-21 (G14): two real columns from 1024 up, head / Details / tracker / main LEFT, the side card RIGHT from
@@ -420,15 +421,13 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {when && <FactRow label={t("jobPage.whenRow")} data-job-meta="">{when}</FactRow>}
             {/* JA-20: the hired Helpr's street opens Maps; JA-25: not once the job is cancelled. The street once,
                 here, for the hired Helpr (F7, JOBS2-39); the town for everyone else. */}
-            {isHired && job.location && job.status !== "cancelled" ? (
+            {streetOpen && job.location && job.status !== "cancelled" ? (
               <FactRow label="Address" data-job-address="">
-                <a href={mapsSearchUrl(job.location)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-                  {job.location}
-                </a>
+                <a href={mapsSearchUrl(job.location)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{job.location}</a>
               </FactRow>
-            ) : town ? <FactRow label={t("jobPage.whereRow")} data-job-town="">{town}</FactRow> : null}
+            ) : town ? <FactRow label={t("jobPage.whereRow")} data-job-town="">{town}{isHired && !streetOpen && job.status !== "cancelled" && <span data-job-street-later="" className="block text-ds-13 text-muted-foreground">{t("jobPage.streetAfterAccept")}</span>}</FactRow> : null}
             {/* JOBS-18: every visit, before they apply or answer; the hired Helpr and the poster read it in HiredSeriesSection (A3-44). */}
-            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesSummary(job)}</FactRow>}
+            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesSummary(job)}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />}
           </dl>
         </section>
 
@@ -457,11 +456,11 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
         {!cardIsStatus && (
         <section aria-label={t("jobPage.where")} data-job-steps="" className={`${CARD} space-y-4 p-4 empty:hidden lg:col-start-1 lg:p-5`}>
           {/* Owner 2026-11-01: "Yusef is on the way · since 8:51 AM" and where he is, ABOVE the tracker. */}
-          {/* A continue day replaces the first day's "arrived" line: the next visit is what matters now. */}
+          {/* JOB-268: a SET continue day reads the new day (dayJob), "on the way back"; a proposed day hides the block. */}
           {/* G6: no "on the way since Mon, Nov 9" over a no-show; the next line is the card's sentence (continueStep). */}
-          {isPoster && !continueDay.row && !noShowLead && <OnTheWayNow job={job} helperFirst={helperFirst} trackingStatus={trackingStatus} />}
+          {isPoster && (!continueDay.row || continueDay.row.status === "set") && !noShowLead && <OnTheWayNow job={dayJob} helperFirst={helperFirst} trackingStatus={trackingStatus} back={!!continueDay.row} />}
           <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : dayJob} side={isPoster ? "poster" : isHired ? "helpr" : null} trackingStatus={trackingStatus}
-            hideNext={refundOpen || (isPoster && !continueDay.row && !noShowLead && showsNow(job, trackingStatus)) || (isPoster && open && applicants.isError)}
+            hideNext={refundOpen || (isPoster && (!continueDay.row || continueDay.row.status === "set") && !noShowLead && showsNow(dayJob, trackingStatus)) || (isPoster && open && applicants.isError)}
             otherFirst={isPoster ? helperFirst ?? noShowHelprFirst : posterFirst}
             pendingApplicants={isPoster && applicants.data ? pending : undefined}
             offerOut={offerOut} offerUntil={offerUntil} noShowRepostedOn={noShowRepostedOn} approveLeft={approveLeft} helprCancelled={helprCancelled}
@@ -478,7 +477,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
 
         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1">
           {(isPoster || isHired) && <RevisionAsk job={job} side={isPoster ? "poster" : "helpr"} posterFirst={posterFirst} />}
-          {isHired && <HiredPetCare job={job} userId={userId} />}
+          {isHired && <HiredPetCare job={job} userId={userId} />}{/* Owner 12-09: visits Helprs asked for, answered here (lazy). */}<JobVisitSlot show={isPoster && open} jobId={job.id} userId={userId} side="poster" />
           {/* The Helpr's photos, as soon as they're submitted: the job's two parties only, off the party read. Big, in the main column (mockup 4). */}
           {party && (isPoster || isHired) && ((job.proof_before_urls ?? []).some(Boolean) || (job.proof_after_urls ?? []).some(Boolean)) && (
             <section aria-label={t("jobPage.photos")} className={`${CARD} p-4 lg:p-5`}>
@@ -522,7 +521,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {!isPoster && instantUntil && <InstantBookingCard jobId={job.id} title={job.title} declineUntil={instantUntil} sticky />}
             {viewer.status && !(!isPoster && instantUntil) && <p data-viewer-status="" className="text-ds-14 font-semibold text-foreground">{viewer.status}</p>}
             {/* Owner 2026-11-01: the other person's card sits ABOVE the buttons. */}
-            {isPoster && job.helper_id && !job.is_group_job && HAS_HELPR.has(job.status ?? "") && <HiredHelpr helprId={job.helper_id} />}
+            {isPoster && job.helper_id && !job.is_group_job && HAS_HELPR.has(job.status ?? "") && <HiredHelpr helprId={job.helper_id} />}<DeclutterJobOrigin jobId={job.id} show={isPoster || isHired} />{/* DEC-534 */}
             {/* Q2599 (Jobs audit 1102b row 13): every Helpr, hired or not, sees the poster's card here. On Posted it sat
                 alone in the main column, so the page split in two at 1440 (a short card left, pay and Apply right)
                 while every other stage is one full-width card. */}
@@ -569,6 +568,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             )}
             {/* V-112: under Apply, that it is free and what happens next. */}
             {primary && viewer.action.kind === "apply" && canApply && <ApplyNextLine posterFirst={posterFirst} />}
+            {/* Owner 12-09: "Ask to see the job first", and the visit once asked (lazy, its own chunk). */}<JobVisitSlot show={!isPoster && !isHired && open && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer"} jobId={job.id} userId={userId} side="helpr" posterFirst={posterFirst} />
             {/* Not beside an instant booking's "You're booked" (B80), nor to a Helpr already offered it (JA-50). */}
             {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">{t("jw.page.addrLater")}</p>}
           </section>

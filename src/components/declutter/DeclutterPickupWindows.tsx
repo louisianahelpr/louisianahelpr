@@ -19,7 +19,6 @@ import { orderWhen } from "@/lib/declutter/timeLeft";
 import { Chip } from "./DeclutterFilterPanel";
 import { DateTimeField } from "@/components/DateTimeField";
 import { t, useLanguage } from "@/lib/i18n/language";
-import { getLang } from "@/lib/i18n/currentLang";
 import "@/lib/i18n/enDeclBuy";
 
 /**
@@ -189,7 +188,8 @@ export function TaskPickupTime({ taskId, by, value, onPick, enabled = true, acti
 }
 
 /** DEC-182: "Tue, Dec 8, 3:00 PM", the buyer's pickup deadline on the seller's move, in the member's language
- *  ("mar, 8 dic, 3:00 p. m."), the same en-US / es-US pick as pickupSlots.ts. */
+ *  ("mar, 8 de dic, 3:00 p.m."). DEC-177 (Q4-18): Central (orderWhen), like the slots beside it (pickupSlots.ts),
+ *  never the device's own zone. */
 export function formatDeadline(iso: string): string {
-  return new Date(iso).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return orderWhen(iso);
 }

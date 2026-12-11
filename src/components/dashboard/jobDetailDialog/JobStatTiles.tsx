@@ -1,21 +1,8 @@
 import { useState, type ElementType } from "react";
 import { MapPin, Calendar, Clock, Timer, Users } from "lucide-react";
 import { getCity } from "@/lib/locationUtils";
-import { EXPIRED_WORD, formatTimeLeft } from "@/lib/dateUtils";
-import { getLang } from "@/lib/i18n/language";
+import { timeLeftInLang } from "@/lib/timeLeftInLang";
 import { wordInLang } from "@/lib/i18n/inLang";
-
-/** formatTimeLeft in the reader's language: English as written; Spanish "en 6 días" (audit 11-30 High #4). */
-function timeLeftInLang(expiry: Date, now: Date = new Date()): string {
-  const english = formatTimeLeft(expiry, now);
-  if (getLang() !== "es" || english === EXPIRED_WORD) return english;
-  const mins = Math.floor((expiry.getTime() - now.getTime()) / 60_000);
-  if (mins < 1) return wordInLang("jh.dl.underMinute", english);
-  const days = Math.floor(mins / 1440);
-  const hours = Math.floor(mins / 60);
-  const [n, one, many] = days >= 1 ? [days, "jh.dl.day", "jh.dl.days"] : hours >= 1 ? [hours, "jh.dl.hour", "jh.dl.hours"] : [mins, "jh.dl.minute", "jh.dl.minutes"];
-  return n === 1 ? wordInLang(one as string, english) : wordInLang(many as string, english, { n });
-}
 import { differenceInHours } from "date-fns";
 import { jobDateMs, jobStartTimeLabel } from "@/lib/jobDate";
 import type { EnrichedJob } from "../types";
@@ -24,11 +11,16 @@ import { calendarEventUrl } from "@/lib/calendarLink";
 import { openCrewSpots } from "@/components/job-card/JobHelprsChip";
 import { listingDeadline } from "@/lib/listingDeadline";
 import { jobDayLabel } from "@/lib/jobDateWindow";
+import "@/lib/i18n/enJobWorking";
 
 interface JobStatTilesProps {
   job: EnrichedJob;
   distMilesForDriving: number | null;
   drivingLabel: string | null;
+  /** FTU-0351: who is reading. Not the poster and not the hired Helpr = they see the town, not the street. */
+  viewerUserId?: string | null;
+  /** FTU-0351: the reader already joined this crew job (their own group_job_helpers row), so they have the street. */
+  viewerOnCrew?: boolean;
 }
 
 /* Stat strip — sits ABOVE the payout pill so the helpr scans the
@@ -52,8 +44,12 @@ interface JobStatTilesProps {
    appears on the feed card, so they are new information that earns the
    space. The row stays >=44pt tall so Where/Date remain HIG-legal tap
    targets. */
-export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStatTilesProps) => {
+export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUserId, viewerOnCrew = false }: JobStatTilesProps) => {
   const [showMap, setShowMap] = useState(false);
+  // FTU-0351 (fix queue 12-03 Q4-49): the sheet showed a town and a half-mile circle and said nothing about the
+  // street. Anyone who is not the poster and not the hired Helpr is told when the street address comes.
+  // A crew member who already joined (not helper_id on a crew job) has it too (review of Q4-49).
+  const addressHidden = !!job.location && !viewerOnCrew && (!viewerUserId || (viewerUserId !== job.customer_id && viewerUserId !== job.helper_id));
   // auto-rows-fr + the last-child span keeps the final tile from sitting as a
   // lone full-width slab. With an ODD tile count (5 here: Where, Date, Time,
   // Estimated, Closes) a plain 2-col grid strands the last one; spanning it
@@ -306,7 +302,20 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStat
             {compactRow}
             {/* Replaces the old external-maps link — tapping "Where" reveals
                 the pin IN this sheet instead of leaving the page. */}
-            {showMap && job.location ? <JobLocationPreview address={job.location} /> : null}
+            {showMap && job.location ? (
+              <div className="flex flex-col gap-1">
+                <JobLocationPreview address={job.location} />
+                {/* FTU-0351: the circle is never the exact spot (JobLocationPreview masks it for everyone). */}
+                <p className="font-sans text-ds-12 text-muted-foreground" data-approx-area="">
+                  {wordInLang("jw.page.approxArea", "Approximate area")}
+                </p>
+              </div>
+            ) : null}
+            {addressHidden ? (
+              <p className="font-sans text-ds-12 text-muted-foreground" data-addr-later="">
+                {wordInLang("jw.page.addrLater", "You'll get the street address after you accept the job.")}
+              </p>
+            ) : null}
             {tileGrid}
           </>
         );

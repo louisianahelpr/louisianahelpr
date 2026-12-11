@@ -8,10 +8,10 @@
  * @mutate src/components/declutter/DeclutterManageListing.tsx |         {view === "edit" && <DeclutterEditListing item={item} onDone={close} />} |
  *
  * @mutate src/components/declutter/DeclutterManageListing.tsx |   const deployed = state.data !== "not_deployed"; |   const deployed = true;
- * @mutate src/components/declutter/DeclutterManageListing.tsx |                   onCheckedChange={(on) => drops.mutate(on)} |                   onCheckedChange={(on) => drops.mutate(!on)}
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | : drops.mutate(on))} | : drops.mutate(!on))}
  * @mutate src/components/declutter/DeclutterManageListing.tsx |       if (relist) await relistListing(item.id); |
  * @mutate src/components/declutter/DeclutterManageListing.tsx |         if (!problem) save.mutate(undefined); |         save.mutate(undefined);
- * @mutate src/components/declutter/DeclutterManageListing.tsx |       : priceCents > item.price_cents | : false
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | const raising = priceCents != null && priceCents > item.price_cents && priceCents <= 100_000; | const raising = false;
  * @mutate src/lib/i18n/enListingParts.ts |   "lp.m.pauseBody": "Hide it without losing it. Open offers close.", |   "lp.m.pauseBody": "Hide it without losing it.",
  * OWN-FREE "make it free after __ days" (AutoFreeRow, replacing Q2430's "Free on day 12"; backend proof
  * src/test/pglite/declutterAutoFreeDays.pglite.mjs).
@@ -166,7 +166,7 @@ describe("Manage a listing (board 158)", () => {
   it("shows only the rows the server can do, with the real price and lowest price", async () => {
     sheet();
     expect(await screen.findByText("Now $38 · lowest $30")).toBeTruthy();
-    for (const t of ["Change price or lowest price", "Lower the price over time", "Pause listing", "Mark sold elsewhere", "Delete listing"]) {
+    for (const t of ["Change price or lowest price", "Lower the price over time", "Pause listing", "Mark sold elsewhere", "Take down"]) {
       expect(screen.getByText(t)).toBeTruthy();
     }
     expect(screen.getByText("Hide it without losing it. Open offers close.")).toBeTruthy();
@@ -193,10 +193,10 @@ describe("Manage a listing (board 158)", () => {
     const price = screen.getByRole("region", { name: "Price" });
     const listing = screen.getByRole("region", { name: "Listing" });
     for (const t of ["Change price or lowest price", "Lower the price over time"]) expect(within(price).getByText(t)).toBeTruthy();
-    for (const t of ["Pause listing", "Mark sold elsewhere", "Delete listing"]) expect(within(listing).getByText(t)).toBeTruthy();
+    for (const t of ["Pause listing", "Mark sold elsewhere", "Take down"]) expect(within(listing).getByText(t)).toBeTruthy();
     const rows = listing.querySelectorAll("li");
     expect(rows.length).toBeGreaterThan(2);
-    expect(rows[rows.length - 1].textContent).toBe("Delete listing");
+    expect(rows[rows.length - 1].textContent).toBe("Take downOff Declutter now. It stays in your Selling history.");
   });
 
   it("D1-1: a live listing offers Edit listing, which opens the edit form; a paused one does not", async () => {
@@ -206,10 +206,10 @@ describe("Manage a listing (board 158)", () => {
     expect(screen.getByLabelText("Title")).toHaveValue("Mid-century lamp");
     v.unmount();
     sheet({ status: "paused" });
-    await screen.findByText("Relist");
+    await screen.findByText("Put back on sale");
     expect(screen.queryByText("Edit listing")).toBeNull();
     // Audit 11-20 night #3: the sheet says why Edit and Preview are missing.
-    expect(screen.getByText("Relist it first to edit or preview it.")).toBeTruthy();
+    expect(screen.getByText("Put it back on sale first to edit or preview it.")).toBeTruthy();
   });
 
   it("before the migration reaches prod, only taking it down is offered", async () => {
@@ -222,7 +222,7 @@ describe("Manage a listing (board 158)", () => {
     expect(screen.queryByText("Change price or lowest price")).toBeNull();
     expect(screen.queryByText("Lower the price over time")).toBeNull();
     expect(screen.queryByText("Pause listing")).toBeNull();
-    expect(screen.getByText("Delete listing")).toBeTruthy();
+    expect(screen.getByText("Take down")).toBeTruthy();
   });
 
   // Audit 2 SE2-3 (A2-10): with a day count chosen, the row says it wins over a stopped price; Never says nothing of it.
@@ -357,34 +357,36 @@ describe("Manage a listing (board 158)", () => {
 
   // Owner 2026-10-28 (money review #3): listed with drops off (drop_pct 0) reads as off, and cannot be "turned back on" here.
   // @mutate src/components/declutter/DeclutterManageListing.tsx |   const stopped = (manage?.drops_stopped ?? false) \|\| listedOff \|\| atFloor; |   const stopped = (manage?.drops_stopped ?? false) \|\| atFloor;
-  it("a listing put up without price drops shows them off and the switch is not offered", async () => {
+  // DEC-355 (fix queue 1203 Q4-80): it reads off, and turning it on now asks for a lowest price first (src/test/fixQueue1203/q4-80.test.tsx).
+  it("a listing put up without price drops shows them off, never claiming they are on", async () => {
     dropPct.value = 0;
     sheet();
     expect(await screen.findByText("Off: you listed it without price drops")).toBeTruthy();
     const sw = screen.getByRole("switch", { name: "Lower the price over time" });
     expect(sw).toHaveAttribute("aria-checked", "false");
-    expect((sw as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("pause calls pause; a paused listing offers Relist instead", async () => {
+  it("pause asks first, then calls pause; a paused listing offers Put back on sale instead", async () => {
     sheet();
     fireEvent.click(await screen.findByText("Pause listing"));
+    expect(calls).toEqual([]); // DEC-379: it asks first
+    fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
     await waitFor(() => expect(calls).toContainEqual(["pause", "i1"]));
     calls.length = 0;
+    cleanup();
     sheet({ status: "paused" });
-    expect(screen.queryAllByText("Pause listing").length).toBeGreaterThan(0); // the first sheet is still mounted
-    fireEvent.click(screen.getAllByText("Relist")[0]);
+    fireEvent.click(screen.getAllByText("Put back on sale")[0]);
     await waitFor(() => expect(calls).toContainEqual(["relist", "i1"]));
   });
 
   it("delete and sold-elsewhere ask first, then take it down", async () => {
     sheet();
-    fireEvent.click(await screen.findByText("Delete listing"));
+    fireEvent.click(await screen.findByText("Take down"));
     expect(calls).toEqual([]);
     // Sellinglist-1: Relist is in History, so never "can't be undone"; the photos are said to go.
     expect(screen.getByText("Its photos are removed and open offers close. Nothing is charged. You can relist it from History, but you'll need new photos.")).toBeTruthy();
     expect(screen.queryByText(/can't be undone/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Delete listing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Take down" }));
     await waitFor(() => expect(calls).toContainEqual(["withdraw", "i1"]));
   });
 
@@ -432,29 +434,32 @@ describe("Manage a listing (board 158)", () => {
   });
 });
 
-describe("Never above the listed price (authz/money review, 2026-10-20)", () => {
-  it("a price above the one it was listed at is refused before any call (no fake 'was' price)", async () => {
+describe("Above the listed price (authz/money review 2026-10-20; FTU-0854 fix queue 1203 Q4-65)", () => {
+  // FTU-0854: a price listed too low can go up. The server (20261210230000) takes it as the new listed price while
+  // no buyer has acted on the listing, so there is still no fake "was" price, and refuses it otherwise.
+  it("a price above the one it was listed at says so, is not an error, and is sent to the server", async () => {
     sheet();
     fireEvent.click(await screen.findByText("Change price or lowest price"));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "45" } });
+    expect(screen.getByText("This is more than the $40 you listed it at. If no one has made an offer yet, it becomes the new price.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Save price" }));
-    expect((await screen.findByRole("alert")).textContent).toMatch(/raise it back up to \$40/);
-    expect(calls).toEqual([]);
+    expect(screen.queryByRole("alert")).toBeNull();
+    await waitFor(() => expect(calls).toContainEqual(["price", "i1", 4500, 3000]));
   });
 });
 
 describe("Paused card (board 158)", () => {
-  it("Relist puts it back; Relist at a new price saves the price THEN relists", async () => {
+  it("Put back on sale puts it back; at a new price saves the price THEN puts it back", async () => {
     wrap(<SellerListingPanel item={item({ status: "paused" }) as never} coverUrl={null} />);
     expect(screen.getByText("Paused")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Relist" }));
+    fireEvent.click(screen.getByRole("button", { name: "Put back on sale" }));
     await waitFor(() => expect(calls).toContainEqual(["relist", "i1"]));
     calls.length = 0;
-    fireEvent.click(screen.getByRole("button", { name: "Relist at a new price" }));
+    fireEvent.click(screen.getByRole("button", { name: "Put back on sale at a new price" }));
     const price = await screen.findByLabelText("Price");
     await waitFor(() => expect((screen.getByLabelText("Lowest you'll take") as HTMLInputElement).value).toBe("30"));
     fireEvent.change(price, { target: { value: "35" } });
-    fireEvent.click(screen.getByRole("button", { name: "Relist at this price" }));
+    fireEvent.click(screen.getByRole("button", { name: "Put back on sale at this price" }));
     await waitFor(() => expect(calls).toEqual([["price", "i1", 3500, 3000], ["relist", "i1"]]));
   });
 

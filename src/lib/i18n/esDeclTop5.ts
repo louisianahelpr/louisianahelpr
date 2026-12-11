@@ -15,6 +15,7 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.so.confirm": "Enviar oferta",
   "dt5.so.toast1": "Oferta enviada a 1 persona.",
   "dt5.so.toastN": "Oferta enviada a {n} personas.",
+  "dt5.so.noRoom": "Tu precio más bajo es {floor}, así que no queda espacio para un descuento. Para enviar una oferta, baja tu precio más bajo en Administrar anuncio.",
   "dt5.so.cardTag": "Oferta del vendedor",
   "dt5.so.cardWhy": "Usted guardó esto, así que el vendedor le envió un precio más bajo.",
   "dt5.ao.off": "Mandar una oferta más baja a quien lo guarde: apagado.",
@@ -44,8 +45,8 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.home.bundlesN": "Responder {n} pedidos de paquete",
   "dt5.home.free1": "Elegir quién recibe 1 artículo gratis",
   "dt5.home.freeN": "Elegir quién recibe {n} artículos gratis",
-  "dt5.home.relist1": "1 anuncio en pausa para volver a publicar",
-  "dt5.home.relistN": "{n} anuncios en pausa para volver a publicar",
+  "dt5.home.relist1": "1 anuncio en pausa: vuelva a ponerlo a la venta",
+  "dt5.home.relistN": "{n} anuncios en pausa: vuelva a ponerlos a la venta",
   "dt5.home.drops1": "1 anuncio no se ha vendido en 2 semanas: pruebe un precio más bajo",
   "dt5.home.dropsN": "{n} anuncios no se han vendido en 2 semanas: pruebe un precio más bajo",
   "dt5.home.savers1": "1 anuncio fue guardado: envíe una oferta a esas personas",
@@ -147,4 +148,15 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.bulk.skipUnderN": "{n} cuestan menos de $2, muy poco para bajarlos.",
   "dt5.bulk.skipLowest1": "1 ya está en su precio más bajo.",
   "dt5.bulk.skipLowestN": "{n} ya están en su precio más bajo.",
+  // DEC-354: the price nudge's link for a listing that is no longer for sale.
+  "dt5.nudge.gone": "Ese anuncio ya no está a la venta.",
+  // DEC-354: the same link for a listing Away mode paused (it comes back, so not "anymore").
+  "dt5.nudge.paused": "Ese anuncio está en pausa ahora.",
+  "dt5.sale.startedAll": "Su oferta empezó. {n} anuncios tienen {pct}% de descuento.",
+  "dt5.sale.startedSome": "Su oferta empezó. {n} de {m} anuncios tienen {pct}% de descuento. Los demás ya están en su precio más bajo.",
+  "dt5.sale.startedNone": "Su oferta empezó, pero ningún precio bajó. Sus anuncios ya están en su precio más bajo. Puede bajarlo en Administrar anuncio.",
+  // Fix queue 1203 Q4-80 (DEC-348).
+  "dt5.away.returnedNone": "El modo ausente está apagado. Ningún anuncio tenía que volver.",
+  "dt5.away.returned1": "Bienvenido de vuelta. 1 anuncio está a la venta otra vez.",
+  "dt5.away.returnedN": "Bienvenido de vuelta. {n} anuncios están a la venta otra vez.",
 };

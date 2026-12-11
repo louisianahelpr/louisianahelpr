@@ -8,6 +8,9 @@ import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import { NextStep } from "@/components/ui/NextStep";
 import { jobPayoutNextStep, payoutAccountReady, SET_UP_PAYOUTS_LABEL } from "@/lib/payoutAfterHire";
+import { PayoutBusinessFields } from "@/components/payouts/PayoutBusinessFields";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enMoneyPages";
 
 /**
  * "Next: finish payout setup · your $X is held until then" (A3-29, audit 11-01: the shared next-step line, with no
@@ -24,8 +27,15 @@ export function PayoutSetupJobNotice({ amountLabel }: { amountLabel: string | nu
   const on = usePayoutAfterHireOn();
   const { profile } = useCurrentUser();
   const setupPaused = usePayoutSetupPaused();
-  const { start, loading } = useStartPayoutSetup("job_card");
+  const { start, loading, business } = useStartPayoutSetup("job_card");
   if (!on || !profile || payoutAccountReady(profile)) return null;
+  // JOB-345: the next step in the member's language.
+  const step = jobPayoutNextStep(amountLabel);
+  const shown = {
+    ...step,
+    text: wordInLang("mny.hp.finish", step.text),
+    by: wordInLang("mny.hp.heldUntil", step.by, { amount: amountLabel ?? wordInLang("mny.hp.pay", "pay") }),
+  };
   return (
     <div role="status" data-payout-setup-job="" className="space-y-2">
       <div
@@ -33,9 +43,11 @@ export function PayoutSetupJobNotice({ amountLabel }: { amountLabel: string | nu
         // Inline, not `bg-card` (PaymentProblemNotice's reason: the T2 card rule).
         style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}
       >
-        <NextStep value={jobPayoutNextStep(amountLabel)} />
+        <NextStep value={shown} />
         {!setupPaused && (
-          <div className="mt-3">
+          <div className="mt-3 space-y-3">
+            {/* JOB-340 / FTU-0683: the LLC choice, as on the Money page, while no payout account exists yet. */}
+            {business && !profile.stripe_account_id && <PayoutBusinessFields {...business} />}
             {/* FTU-0534: an outlined chip, not a second glossy primary under the step row's own (one primary per card). */}
             <Button
               type="button"
@@ -48,7 +60,7 @@ export function PayoutSetupJobNotice({ amountLabel }: { amountLabel: string | nu
               disabled={loading}
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <BadgeDollarSign className="w-4 h-4" />}
-              <span className={JOB_ROW_LABEL_CLASS}>{SET_UP_PAYOUTS_LABEL}</span>
+              <span className={JOB_ROW_LABEL_CLASS}>{wordInLang("mny.hp.setUp", SET_UP_PAYOUTS_LABEL)}</span>
             </Button>
           </div>
         )}

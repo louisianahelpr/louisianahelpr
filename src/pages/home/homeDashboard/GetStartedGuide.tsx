@@ -26,6 +26,9 @@ import { ListRow } from "@/components/ui/ListRow";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { useStartPicks, type StartPick } from "@/components/tour/startPicks";
 import { ChecklistProgress } from "./ChecklistProgress";
+import { optInToEmails } from "./emailsOptIn";
+import { toast } from "sonner";
+import { report } from "@/lib/errorLogger";
 import { JOB_ALERTS_PATH, SKILLS_FOCUS_PATH, useJobsNearYou } from "./FirstJobHome";
 import { readTourSeen, TOUR_SEEN_EVENT } from "@/components/tour/tourSeen";
 import "@/lib/i18n/enHome";
@@ -36,23 +39,28 @@ import type { MsgKey } from "@/lib/i18n/en";
 // FTU-0095: the saved state lives in getStartedState.ts so Customize can bring a hidden guide back.
 export { getStartedKey } from "./getStartedState";
 
-type GuideStepKey = "tour" | "apply" | "skills" | "post" | "list" | "shop" | "save" | "photo" | "town" | "alerts";
-interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; bought: boolean; photo: boolean; town: boolean; alertsOn: boolean; skills: boolean; tourSeen: boolean }
+type GuideStepKey = "tour" | "apply" | "skills" | "post" | "list" | "shop" | "save" | "photo" | "town" | "alerts" | "emails";
+interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; bought: boolean; photo: boolean; town: boolean; alertsOn: boolean; skills: boolean; tourSeen: boolean; emailsOn: boolean }
 /** Fix queue Q3-05: `tour` puts "Take a quick tour" first (FTU-0106); `shop` adds "Find a deal on Declutter" (FTU-0070),
  *  led with when `fewJobs` (fewer than 3 open jobs) and the member made no start picks. */
-export interface GuideOpts { tour?: boolean; shop?: boolean; fewJobs?: boolean }
+/** FTU-0107 (Q3-41): `emails` adds "Email me jobs and items near me" for a member who never opted in to email. */
+/** FTU-0104: `jobsOpen` false (the member hid Jobs in Customize) drops the apply, post and alerts steps. */
+export interface GuideOpts { tour?: boolean; shop?: boolean; fewJobs?: boolean; emails?: boolean; jobsOpen?: boolean }
 /** FTU-0068 / V-084: the plain line under a step, so "apply" (earn), "list" (sell) and "post" (hire) read apart. */
-const SUB: Partial<Record<GuideStepKey, MsgKey>> = { tour: "home.gs.tourSub", apply: "home.gs.applySub", skills: "home.gs.skillsSub", list: "home.gs.listSub", shop: "home.gs.shopSub", post: "home.gs.postSub" };
+const SUB: Partial<Record<GuideStepKey, MsgKey>> = { tour: "home.gs.tourSub", apply: "home.gs.applySub", skills: "home.gs.skillsSub", list: "home.gs.listSub", shop: "home.gs.shopSub", post: "home.gs.postSub", emails: "home.gs.emailsSub" };
 /** The fewest open jobs (statewide read) for jobs to lead Get started; under it the buying step leads (FTU-0070). */
 const FEW_JOBS = 3;
 
 /** The steps for these picks, in order: the picked ones first (in the picker's order), then photo and alerts. */
 export function guideSteps(picks: StartPick[], declutterOpen: boolean, alertsOff: boolean | null = null, noTown = false, opts: GuideOpts = {}): GuideStepKey[] {
   const by: Record<StartPick, GuideStepKey> = { earn: "apply", hire: "post", sell: "list", deal: "save" };
+  // FTU-0104: a section the member hid ("Hidden sections leave Home") gives no steps, the same as a closed one.
+  const jobsOpen = opts.jobsOpen !== false;
   const chosen = (picks.length ? picks : (["earn", "sell", "hire"] as StartPick[]))
     .filter((p) => declutterOpen || (p !== "sell" && p !== "deal"))
+    .filter((p) => jobsOpen || (p !== "earn" && p !== "hire"))
     .map((p) => by[p]);
-  let out: GuideStepKey[] = chosen.length ? chosen : ["apply", "post"];
+  let out: GuideStepKey[] = chosen.length ? chosen : jobsOpen ? ["apply", "post"] : declutterOpen ? ["list"] : [];
   // FTU-0070 (fix queue Q3-05): buyers had no step. With almost no open jobs, a member with no picks starts where the
   // real supply is: shop, list, then apply and post.
   if (opts.shop && declutterOpen && !out.includes("save")) {
@@ -74,7 +82,10 @@ export function guideSteps(picks: StartPick[], declutterOpen: boolean, alertsOff
   // Job alerts help whoever came to find work (or picked nothing): they tell them about new jobs near them.
   // FTU-0073 (audit 12-03): alerts are on by default (20260911201653), so the step is only for a member who turned
   // them off. Listing it for everyone opened the card on a struck-through chore the member never did ("1 of 5").
-  if (alertsOff === true && (picks.length === 0 || picks.includes("earn"))) out.push("alerts");
+  if (jobsOpen && alertsOff === true && (picks.length === 0 || picks.includes("earn"))) out.push("alerts");
+  // FTU-0107 (fix queue Q3-41): Apple/Google sign-ups never see sign-up's email box, so this is their one way to the
+  // welcome and tips emails (they need profiles.marketing_consent, Q2299).
+  if (opts.emails) out.push("emails");
   // FTU-0106 (fix queue Q3-05): the tour was only behind Help's "Take the tour again"; a new member meets it first here.
   if (opts.tour) out.unshift("tour");
   return out;
@@ -91,6 +102,7 @@ const DONE: Record<GuideStepKey, (f: GuideFacts) => boolean> = {
   photo: (f) => f.photo,
   town: (f) => f.town,
   alerts: (f) => f.alertsOn,
+  emails: (f) => f.emailsOn,
 };
 
 /** The member's real rows behind each tick: head counts only (RLS: a member reads their own). */
@@ -124,7 +136,9 @@ function useFirstJobReadFailed(userId: string | undefined): boolean {
   );
 }
 
-export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoSrc, hasSkills = false, alertsOff, noTown = false, tour = false, shop = false }: {
+export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoSrc, hasSkills = false, alertsOff, noTown = false, tour = false, shop = false, emailsOff = false, jobsOpen = true }: {
+  /** FTU-0104: false when the member hid Jobs in Customize: no apply, post or alerts steps. */
+  jobsOpen?: boolean;
   /** FTU-0106: "Take a quick tour" leads the list (Home passes it). */
   tour?: boolean;
   /** FTU-0070: the buying step, ordered by how many open jobs there are (Home passes it). */
@@ -142,6 +156,8 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   alertsOff: boolean | null;
   /** FTU-1692: the profile is read and has no town and no ZIP. */
   noTown?: boolean;
+  /** FTU-0107: the profile is read and marketing_consent is not true. */
+  emailsOff?: boolean;
 }) {
   const navigate = useNavigate();
   const gate = useAgeGate();
@@ -184,7 +200,10 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   const firstJobFailed = useFirstJobReadFailed(userId);
   const photoShows = useAvatarShowsPhoto(photoSrc);
   const alertsKnown = alertsOff !== null || firstJobFailed;
-  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown, { tour, shop, fewJobs }), [picks, declutterOpen, alertsOff, noTown, tour, shop, fewJobs]);
+  // FTU-0107: after the tap the step stays and ticks, even once the refreshed profile says consent is on.
+  const [optedIn, setOptedIn] = useState(false);
+  const emails = emailsOff || optedIn;
+  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown, { tour, shop, fewJobs, emails, jobsOpen }), [picks, declutterOpen, alertsOff, noTown, tour, shop, fewJobs, emails, jobsOpen]);
   // FTU-0095 (fix queue 12-03): an accidental Hide can be taken back on the spot.
   const [justHid, setJustHid] = useState(false);
 
@@ -211,7 +230,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   }
   // A failed count read draws the checklist anyway, that step not done yet (FTU-0078): never a blank box with no words.
   const read = facts.data ?? { applied: false, posted: false, listed: false, saved: false, bought: false };
-  const f: GuideFacts = { ...read, tourSeen, photo: hasPhoto && (photoSrc === undefined || photoShows), town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills };
+  const f: GuideFacts = { ...read, tourSeen, photo: hasPhoto && (photoSrc === undefined || photoShows), town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills, emailsOn: optedIn || !emailsOff };
   const go: Record<GuideStepKey, () => void> = {
     tour: () => navigate("/home?tour=1"), // TourReplayHost opens the coach marks
     shop: () => navigate("/declutter"),
@@ -223,6 +242,14 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
     photo: () => navigate("/profile?tab=profile"),
     town: () => navigate("/profile?tab=profile"),
     alerts: () => navigate(JOB_ALERTS_PATH), // FTU-0487: opens at the New job alerts row
+    emails: () => {
+      if (optedIn) return;
+      optInToEmails(userId!).then(
+        // The step ticking is the confirmation: a toast.success with no action is a no-op app-wide (applyToastPolicy).
+        () => setOptedIn(true),
+        (err: unknown) => { report(err, { tags: { source: "GetStarted.emailsOptIn" } }); toast.error(t("home.gs.emailsFailed")); },
+      );
+    },
   };
   const steps = keys.map((k) => ({ key: k, label: t(`home.gs.${k}`), done: DONE[k](f), go: go[k] }));
   if (steps.every((s) => s.done)) return null;

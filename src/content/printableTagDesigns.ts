@@ -75,7 +75,7 @@ export const OWNER_TAGS: OverlayDesign[] = [
   },
   {
     id: "holiday-gift-tag-cream-stripes",
-    name: "Happy holidays stripes",
+    name: "Holiday stripes",
     image: "/printables/tags/holiday-gift-tag-cream-stripes.jpg",
     thumb: "/printables/tags/holiday-gift-tag-cream-stripes.webp",
     size: { w: 2.5, h: 2.5 },
@@ -87,7 +87,7 @@ export const OWNER_TAGS: OverlayDesign[] = [
   },
   {
     id: "red-simple-retro-festive-ribbon",
-    name: "Ribbon and mistletoe",
+    name: "Mistletoe",
     image: "/printables/tags/red-simple-retro-festive-ribbon.jpg",
     thumb: "/printables/tags/red-simple-retro-festive-ribbon.webp",
     size: { w: 3.5, h: 2.0 },

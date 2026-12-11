@@ -8,10 +8,14 @@ import { orderWhen } from "@/lib/declutter/timeLeft";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { answerNoShow, fetchMyHandover, reportNoShow } from "@/lib/declutter/handover";
+import { answerNoShow, fetchMyHandover, reportNoShow, sellerMissedIt, type MyBooking, type MyHandover } from "@/lib/declutter/handover";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { ProblemPhotoPicker, uploadProblemPhotos } from "./DeclutterProblemPhotos";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { toast } from "sonner";
 import { NoShowSheet } from "./DeclutterHandoverSheets";
 import { invalidate, type PaidOrder } from "./paidOrders";
+import { noShowFrom } from "./DeclutterPorchDay";
 import { Textarea } from "@/components/ui/textarea";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
@@ -26,8 +30,10 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
   const handover = useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId) });
   const [note, setNote] = useState("");
   const [failed, setFailed] = useState<string | null>(null);
+  // DEC-241 (fix queue 12-03 Q4-95): up to 3 photos with the answer (declutter_answer_no_show takes p_photo_paths).
+  const [photos, setPhotos] = useState<File[]>([]);
   const answer = useMutation({
-    mutationFn: () => answerNoShow(orderId, note.trim()),
+    mutationFn: async () => answerNoShow(orderId, note.trim(), photos.length ? await uploadProblemPhotos(orderId, photos) : []),
     onSuccess: () => {
       setFailed(null);
       void qc.invalidateQueries({ queryKey: ["declutter"] });
@@ -35,6 +41,17 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
     // On the card, beside the button: it is a deadline with a strike behind it.
     onError: (err) => setFailed(declutterErrorMessage(err)),
   });
+  // FTU-0810 (Q4-95): a seller who really missed it closes it now, as the 24 hours would (declutter_seller_missed_it).
+  const [admitting, setAdmitting] = useState(false);
+  const missed = useMutation({
+    mutationFn: () => sellerMissedIt(orderId),
+    onSuccess: () => { setAdmitting(false); setFailed(null); void qc.invalidateQueries({ queryKey: ["declutter"] }); },
+    onError: (err) => { setAdmitting(false); setFailed(declutterErrorMessage(err)); },
+  });
+  // DEC-247 (Q4-95): a failed read hid the answer box with no word, and after 24 hours the seller got a strike. It says so.
+  if (handover.isError) {
+    return <ErrorState variant="inline" title={t("dns.loadErr")} body={declutterErrorMessage(handover.error)} onRetry={() => void handover.refetch()} />;
+  }
   const by = handover.data?.no_show_answer_by;
   if (!by) return null;
   if (side === "buyer") {
@@ -54,16 +71,51 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
         {t("dns.answerBy", { when: when(by) })} {t(free ? "dns.sellerIfFree" : "dns.sellerIfPaid")}
         {" "}{t(free ? "dns.reviewFree" : "dns.reviewPaid")}
       </p>
+      {/* DEC-185 (Q4-95, small call S7): saying nothing is the honest choice for a seller who missed it. */}
+      <p className="text-ds-13 text-muted-foreground" data-no-show-missed="">{t(free ? "dns.missedFree" : "dns.missedPaid", { when: when(by) })}</p>
       <label htmlFor={noteId} className="block text-xs font-medium">{t("dns.whatHappened")}</label>
       <Textarea id={noteId} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15" />
+      <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={answer.isPending} />
       {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
       {/* DEC-254: a dark answer button says why. */}
       {!note.trim() && <p className="text-ds-12 text-muted-foreground" data-no-show-why="">{t("drr.sayWhatHappened")}</p>}
       <Button type="button" className="rounded-full" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
         {t(delivery ? "dns.delivered" : "dns.wasThere")}
       </Button>
+      <div>
+        <Button type="button" variant="link" size="sm" className="px-0 text-ds-14 font-semibold" disabled={missed.isPending || answer.isPending} onClick={() => setAdmitting(true)} data-no-show-missed-button="">
+          {t(free ? "dns.missedBtnFree" : "dns.missedBtnPaid")}
+        </Button>
+      </div>
+      <ConfirmSheet open={admitting} title={t(free ? "dns.missedTitleFree" : "dns.missedTitlePaid")} confirmLabel={t(free ? "dns.missedConfirmFree" : "dns.missedConfirmPaid")}
+        cancelLabel={t("dns.missedKeep")} pending={missed.isPending} onConfirm={() => missed.mutate()} onClose={() => setAdmitting(false)} testId="no-show-missed-it">
+        {t(free ? "dns.missedBodyFree" : "dns.missedBodyPaid")}
+      </ConfirmSheet>
     </div>
   );
+}
+
+/**
+ * DEC-249 / FTU-0809 (deep audit 12-03): whether "They didn't show" (or a porch buyer's "It wasn't put out") is on
+ * screen for this viewer, the same rules NoShowButton follows. The order card reads it so "Report a problem" leaves out
+ * its own no-show reason while this button is there: one claim, one way to make it.
+ */
+type NoShowRow = Pick<MyHandover, "no_show_reported_at" | "seller_confirmed_at" | "set_out_at">;
+export function noShowButtonShows(order: Pick<PaidOrder, "side" | "handover">, slotStart: string, row: Partial<NoShowRow> | null | undefined, now: number): boolean {
+  // Row 94: from 15 minutes after the booked time. The server checks again.
+  if (now < new Date(slotStart).getTime() + 15 * 60_000) return false;
+  // One report at a time; after the seller's "Picked up" it is a problem report (seller_confirmed).
+  if (row?.no_show_reported_at || row?.seller_confirmed_at) return false;
+  // DEC-156: a porch seller waits for the porch photo. FTU-1146: a porch buyer can't once it is up.
+  if (order.handover === "porch" && (order.side === "seller" ? !row?.set_out_at : !!row?.set_out_at)) return false;
+  return true;
+}
+
+/** What Report a problem is told on the order card: which no-show button is on screen now ("porch": the porch buyer's "It wasn't put out"), or none. */
+export function noShowKind(order: Pick<PaidOrder, "side" | "handover">, booking: MyBooking | null, porchSeller: boolean, row: Partial<NoShowRow> | null | undefined, problemOpen: boolean): "show" | "porch" | undefined {
+  const slot = booking?.slot_start && !problemOpen ? noShowFrom(booking, porchSeller) ?? booking.slot_start : null;
+  if (!slot || !noShowButtonShows(order, slot, row, Date.now())) return undefined;
+  return order.side === "buyer" && order.handover === "porch" ? "porch" : "show";
 }
 
 /** `quiet` (polish audit 11-27 #12): a 14px text button in the seller card's one row of secondary actions. */

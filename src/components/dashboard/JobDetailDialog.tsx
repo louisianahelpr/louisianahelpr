@@ -29,6 +29,8 @@ export interface JobDetailDialogProps {
   effectiveFee: number;
   /** The helpr's currently-filtered job list — used for swipe navigation. */
   allJobs?: EnrichedJob[];
+  /** FTU-0353: this job's feed card wears the "Recommended" pill (BrowseTasksFeed's recommendedBadgeId). */
+  recommended?: boolean;
   /** Save state + toggle — when omitted, the bookmark button hides. */
   isSaved?: boolean;
   onToggleSave?: (jobId: string, saved: boolean) => void;
@@ -70,7 +72,7 @@ export interface JobDetailDialogProps {
 export { cornerIconLaneReservePx, CROWDED_RAIL_RESERVE_PX };
 
 const JobDetailDialog = ({
-  job, effectiveFee, allJobs: _allJobs, isSaved, onToggleSave, userLat, userLng, onClose, onApply, onReport, onSelect: _onSelect, guest = false, applyForm,
+  job, effectiveFee, allJobs: _allJobs, recommended = false, isSaved, onToggleSave, userLat, userLng, onClose, onApply, onReport, onSelect: _onSelect, guest = false, applyForm,
 }: JobDetailDialogProps) => {
   const navigate = useNavigate();
   const swipeHandlers = useSheetSwipe(job, _allJobs, _onSelect);
@@ -93,6 +95,7 @@ const JobDetailDialog = ({
     viewerAppPosition,
     viewerApp,
     viewerUserId,
+    viewerOnCrew,
     repeatJobs,
     viewerTier,
     distMilesForDriving,
@@ -102,12 +105,10 @@ const JobDetailDialog = ({
   if (!job) return null;
 
   const photos = job.photos || [];
-  // Mirrors JobCard's `recommended={i === 0}` — that prop is purely
-  // positional (the first card of whatever list is currently showing), not
-  // a field on the job row, so the dialog derives the same thing from the
-  // same list it already gets for swipe navigation (owner: "if a job is
-  // recommended it should carry over" into this dialog too).
-  const isRecommended = !!_allJobs && _allJobs[0]?.id === job.id;
+  // Owner: "if a job is recommended it should carry over" into this dialog. FTU-0353 (audit 12-03): it used to be
+  // positional (first of `allJobs`, the raw page read), so the sheet and the card disagreed; the feed now says which
+  // card wears the pill (recommendedBadgeId) and the sheet shows it exactly then.
+  const isRecommended = recommended;
 
   const helpers = job.is_group_job && job.helpers_needed ? job.helpers_needed : 1;
   // Viewer fee only — the same resolver the Browse card and apply sheet use (open_jobs_browse
@@ -516,7 +517,7 @@ const JobDetailDialog = ({
             estimate a drive nobody drives. So the Where tile reads "~1634 mi"
             with no ETA — true, and not pretending to be a commute. */}
         <JobDetailNotes job={job} guest={guest} viewerUserId={viewerUserId} />
-        <JobStatTiles job={job} distMilesForDriving={distMilesForDriving} drivingLabel={drivingLabel} />
+        <JobStatTiles job={job} distMilesForDriving={distMilesForDriving} drivingLabel={drivingLabel} viewerUserId={viewerUserId} viewerOnCrew={viewerOnCrew} />
         </div>
         {/* Posted-by — always visible now, no toggle (owner: "remove
             details and put posted by info here"). Poster card is

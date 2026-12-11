@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RouteWaitNotice } from "@/components/RouteWaitNotice";
 import { SectionAddButton } from "@/components/sections/AppTopBar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JOBS_TOOLBAR_ROW } from "@/components/sections/jobsToolbar";
@@ -211,6 +212,8 @@ const JobsSectionSkeleton = () => {
   const titleInBar = useHeaderInDesktopBar();
   return (
     <div role="status" aria-live="polite" aria-busy="true" data-testid="jobs-route-skeleton">
+      {/* FTU-1128: the same slow / offline / too-long stages every route skeleton shows (RouteWaitNotice). */}
+      <RouteWaitNotice />
       {/* The screen's one <h1> while pending on a phone (the chips row there has no visible title). */}
       {!titleInBar && <h1 className="sr-only">Jobs</h1>}
       <span className="sr-only">Loading Jobs…</span>

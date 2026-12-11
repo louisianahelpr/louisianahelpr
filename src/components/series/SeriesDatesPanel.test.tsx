@@ -20,7 +20,7 @@
  * @mutate src/lib/seriesDates.ts |     .map((v) => ({ date: v.date_needed as string, helper_id: (v.helper_id as string \| null) ?? null })); |     .map((v) => ({ date: v.date_needed as string, helper_id: null }));
  * @mutate src/components/series/SeriesDatesPanel.tsx |               <ul>{mine.map((d) => row(d, !d.booked))}</ul> |               <ul>{mine.map((d) => row(d, true))}</ul>
  * @mutate src/components/series/SeriesDatesPanel.tsx |     {step && <NextStep value={step} className="!text-ds-14 mb-1" />} |
- * @mutate src/components/series/SeriesDatesPanel.tsx |   const step: NextStepValue \| null = !nextStep |   const step: NextStepValue \| null = true
+ * @mutate src/components/series/SeriesDatesPanel.tsx |     : !nextStep |     : true
  * A3-44 (audit 11-01): on the job page (nextStep), the open dates are a next step: the Helpr "Next: pick the dates
  * you'll take · 2 open", the poster "Next: find a Helpr for the open visits · 2 still need a Helpr". Never on a card,
  * which has its own next-step line.

@@ -118,6 +118,11 @@ export interface BunchItem {
   appId?: string;
   /** Photos already on that draft: photo key -> the server's photo id, so one moved off the item can be taken off it. */
   uploaded?: Record<string, string>;
+  /**
+   * DEC-305 (fix queue 12-03): photo key -> its early copy already up in this item's folder (BunchStager), kept with the
+   * work so a reopened screen attaches that copy instead of sending another one into the same folder.
+   */
+  staged?: Record<string, string>;
   /** Photos waiting to be sorted, kept together with why: not an item yet, so it can't be listed. The screen offers Sort again. */
   notSorted?: boolean;
   /** The photo that was out of tries when listing stopped: the card marks it and offers Try again. Nothing after it went, so the order holds. */
@@ -678,7 +683,8 @@ export function listingProgressLine(done: number, total: number, names: readonly
 export type BunchOutcome =
   /** `offersFailed`: listed, but taking offers although the seller turned them off (they can, from Manage listing). */
   /** `keepUpFailed`: it is listed, but "Keep it up" could not be turned on (the seller can, from Manage listing). `id`: its listing. */
-  | { key: string; title: string; status: "live" | "pending_review"; keepUpFailed?: boolean; offersFailed?: boolean; tradesFailed?: boolean; id?: string }
+  /** `flagged` (DEC-308): Claude said it may not be allowed; the photo check takes it down, so it is not offered for sharing. */
+  | { key: string; title: string; status: "live" | "pending_review"; keepUpFailed?: boolean; offersFailed?: boolean; tradesFailed?: boolean; flagged?: boolean; id?: string }
   /**
    * `draftId` set: the draft was made but a later step failed. `stays`: it failed getting ready (an upload, the phone
    * locking), so it stays on the list with its photos to try again; otherwise it is finished under Selling.
@@ -924,8 +930,9 @@ export async function listBunch(
       }
       if (status === undefined) {
         // Its draft is gone (taken down under Selling). The seller still has it on the list, so it gets a new one.
-        it = { ...it, draftId: undefined, uploaded: undefined };
-        onStep(it.key, { draftId: undefined, uploaded: undefined });
+        // DEC-305: its kept early copies went with that draft's photos, so none is handed out again.
+        it = { ...it, draftId: undefined, uploaded: undefined, staged: undefined };
+        onStep(it.key, { draftId: undefined, uploaded: undefined, staged: undefined });
       } else if (status !== "draft") {
         out.set(it.key, { key: it.key, title: it.title, error: new Error("item_not_a_draft"), draftId: it.draftId });
         onStep(it.key, null);
@@ -966,7 +973,7 @@ export async function listBunch(
         if (!it.appId) onStep(it.key, { appId });
         try {
           id = choices.moveOutOn
-            ? await deps.createMoveDraft(choices.moveOutOn, place, fields)
+            ? await deps.createMoveDraft(choices.moveOutOn, place, fields, appId)
             : await deps.createDraft(fields, appId);
         } catch (err) {
           // LEAD-RESUME-REPOSTS: that id is already the seller's posted listing. Never a second copy: it leaves the list.
@@ -1010,7 +1017,11 @@ export async function listBunch(
             } catch (err) {
               // A try that failed may have removed that copy: the next try uploads the photo afresh.
               early?.used(draftId, k);
-              onStep(it.key, { failedPhoto: k });
+              // DEC-305: nor is that copy kept on the item, so a screen opened again doesn't hand it out either.
+              const stillStaged = Object.entries(it.staged ?? {}).filter(([pk]) => pk !== k);
+              onStep(it.key, uploadedPath && it.staged && k in it.staged
+                ? { failedPhoto: k, staged: stillStaged.length > 0 ? Object.fromEntries(stillStaged) : undefined }
+                : { failedPhoto: k });
               throw err;
             }
             onStep(it.key, { uploaded: { ...uploaded }, ...(it.failedPhoto ? { failedPhoto: undefined } : {}) });
@@ -1124,7 +1135,7 @@ export async function listBunch(
           offersFailed = true;
         }
       }
-      out.set(p.key, { key: p.key, title: p.title, status: r.status, id: p.id, ...(p.keepUpFailed ? { keepUpFailed: true } : {}), ...(offersFailed ? { offersFailed: true } : {}), ...(p.tradesFailed ? { tradesFailed: true } : {}) });
+      out.set(p.key, { key: p.key, title: p.title, status: r.status, id: p.id, ...(p.keepUpFailed ? { keepUpFailed: true } : {}), ...(offersFailed ? { offersFailed: true } : {}), ...(items[p.at]?.flagged ? { flagged: true } : {}), ...(p.tradesFailed ? { tradesFailed: true } : {}) });
     }
   }
   onProgress(total, total);

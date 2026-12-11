@@ -16,6 +16,7 @@ import { report } from "@/lib/errorLogger";
 import "@/lib/i18n/enIdentity";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+import { idvMissLine } from "./idvMissLine";
 import {
   closeIdentityCheck,
   identityReviewIsStale,
@@ -55,6 +56,9 @@ const STALE_REVIEW: Words = { title: "idv.stale.title", body: "idv.stale.body" }
 
 /** The server will not start a fresh check (Stripe is still on it, or a person has to finish it). */
 const REVIEW_ONLY: Words = { title: "idv.reviewOnly.title", body: "idv.reviewOnly.body" };
+/** FTU-0746: how often and how long the open sheet re-reads a check Stripe is still processing (3 s, one minute). */
+const IDV_POLL_MS = 3_000;
+const IDV_POLL_TICKS = 20;
 
 /**
  * THE Identity sheet (spec v2 §3: a bottom sheet on phone, a centred 480px
@@ -84,6 +88,11 @@ export function IdentityCheckHost() {
   // has said a fresh check cannot start from here.
   const [reviewSince, setReviewSince] = useState<string | null>(null);
   const [restartOff, setRestartOff] = useState(false);
+  /** FTU-0746 / FTU-1458: opened by Stripe's return (?idv=complete); a 'pending' profile then means the webhook is late. */
+  const [backFromStripe, setBackFromStripe] = useState(false);
+  useEffect(() => {
+    if (!open) setBackFromStripe(false);
+  }, [open]);
 
   // Entry by link: the notice (?verify_id=1) and Stripe's return (?idv=complete).
   useEffect(() => {
@@ -103,7 +112,10 @@ export function IdentityCheckHost() {
     next.delete("verify_reason");
     next.delete("idv");
     setParams(next, { replace: true });
-    if (back) void refresh();
+    if (back) {
+      setBackFromStripe(true);
+      void refresh();
+    }
     // The switch is published in the effect above; open with its answer
     // directly so the order of the two effects does not matter.
     if (idOn) {
@@ -121,7 +133,20 @@ export function IdentityCheckHost() {
     }
   }, [open, refresh]);
 
-  const view: IdentityView = override ?? identityView(profile?.idv_status);
+  // FTU-0746 / FTU-1458: just back from Stripe, 'pending' is a check Stripe already has, not one to finish.
+  const view: IdentityView = override ?? (backFromStripe && profile?.idv_status === "pending" ? "checking" : identityView(profile?.idv_status));
+  // FTU-0746: while Stripe is checking and the sheet is open, re-read every 3 s for up to a minute, so it turns to
+  // done (or with our team) without the member closing and reopening it.
+  useEffect(() => {
+    if (!open || view !== "checking") return;
+    let ticks = 0;
+    const timer = setInterval(() => {
+      ticks += 1;
+      void refresh();
+      if (ticks >= IDV_POLL_TICKS) clearInterval(timer);
+    }, IDV_POLL_MS);
+    return () => clearInterval(timer);
+  }, [open, view, refresh]);
   // FTU-0755: our team asked for new photos (admin_idv_request_reupload sets
   // not_started plus the note; it resets idv_attempt_count, so that can't tell).
   const retakeNote = profile?.idv_status === "not_started"
@@ -144,6 +169,10 @@ export function IdentityCheckHost() {
 
   const canRestart = view === "with_team" && !restartOff;
   const staleReview = canRestart && identityReviewIsStale(reviewSince);
+  // FTU-1443: a photo Stripe could not use is a retake, so its line shows and "Try again with Stripe" leads.
+  const missKey = canRestart ? idvMissLine((profile as { idv_failure_code?: string | null } | null)?.idv_failure_code) : null;
+  const retryLeads = staleReview || missKey !== null;
+  const waitLine = canRestart && !staleReview;
   const copy =
     view === "start" ? null
     : view === "with_team" ? (restartOff ? REVIEW_ONLY : staleReview ? STALE_REVIEW : COPY.with_team)
@@ -190,6 +219,15 @@ export function IdentityCheckHost() {
           return;
         }
         throw new Error(await functionErrorMessage(error, t("idv.err.startShort")));
+      }
+      // FTU-0746: Stripe already has this check (the webhook is late): show that, never a second session. No
+      // override: the view follows the profile ('pending' reads as checking while backFromStripe), so the 3 s
+      // re-read turns it to verified the moment the webhook lands.
+      if (data?.processing) {
+        setOverride(null);
+        setBackFromStripe(true);
+        void refresh();
+        return;
       }
       if (data?.alreadyVerified) {
         setOverride("verified");
@@ -244,10 +282,12 @@ export function IdentityCheckHost() {
             <span className="mt-0.5 shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-primary/10 text-primary" aria-hidden>
               {view === "verified" ? <ShieldCheck className="w-5 h-5" /> : view === "failed" ? <UserRound className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
             </span>
-            <p className="text-ds-15 text-foreground">{t(copy!.body)}</p>
+            <p className="text-ds-15 text-foreground">
+              {missKey ? `${t(missKey)} ` : ""}{t(copy!.body)}{waitLine ? ` ${t("idv.with_team.wait")}` : ""}
+            </p>
           </div>
         )}
-        {canRestart && !staleReview ? (
+        {canRestart && !retryLeads ? (
           // Under 48 h: "with our team" leads, and a fresh check is offered second.
           <SheetFooter className="pt-5">
             <SheetSecondaryAction onClick={start} disabled={loading} data-testid="identity-check-restart">
@@ -259,7 +299,7 @@ export function IdentityCheckHost() {
             </SheetPrimaryAction>
           </SheetFooter>
         ) : canRestart ? (
-          // Stale (over 48 h, no decision): the fresh check leads.
+          // Stale (over 48 h, no decision), or a photo Stripe could not use (FTU-1443): the fresh check leads.
           <SheetFooter className="pt-5">
             <SheetSecondaryAction onClick={closeIdentityCheck} disabled={loading}>
               {t("idv.btn.notNow")}

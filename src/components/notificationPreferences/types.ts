@@ -118,6 +118,8 @@ export interface Prefs {
   remind_two_hours: boolean;
   remind_morning_of: boolean;
   remind_head_out: boolean;
+  /** Owner 12-09 (20261209235000): 2 hours before a visit to see a job. */
+  remind_job_visit: boolean;
   /** Local-time `HH:MM` start of the quiet-hours window. NULL when
       quiet hours are disabled. Wired in migration
       `20260609120000_notification_quiet_hours.sql`. */

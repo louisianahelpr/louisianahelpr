@@ -41,7 +41,8 @@ export function AwayCard({ userId }: { userId: string }) {
   const [open, setOpen] = useState(false);
   const back = useMutation({
     mutationFn: () => comeBack(),
-    onSuccess: () => { toast(t("dt5.away.returned")); void qc.invalidateQueries({ queryKey: ["declutter"] }); },
+    // DEC-348: the toast says what really came back (it said "up again" even when nothing did).
+    onSuccess: (n) => { toast(n === 0 ? t("dt5.away.returnedNone") : n === 1 ? t("dt5.away.returned1") : t("dt5.away.returnedN", { n })); void qc.invalidateQueries({ queryKey: ["declutter"] }); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   if (away.isPending) return <ShopToolBones name="away" />;

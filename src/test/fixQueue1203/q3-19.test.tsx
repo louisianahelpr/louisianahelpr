@@ -20,6 +20,12 @@
  * @mutate src/components/declutter/DeclutterMemberIntro.tsx | seenCount() < MEMBER_INTRO_SHOWS | true
  * @mutate src/components/declutter/DeclutterMemberIntro.tsx |     if (show) safeStorage.setItem( |     if (false) safeStorage.setItem(
  * @mutate src/components/declutter/DeclutterHomeView.tsx | const tabDefs = withTabHints(lists.map( | const tabDefs = ((x: unknown[]) => x)(lists.map(
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       <HelprComing v={v} side={side} />\n |
+ * @mutate src/components/declutter/HelprComing.tsx |         {v.helpr_id_verified === true && ( |         {(v.helpr_id_verified ?? true) && (
+ * @mutate src/components/declutter/HelprComing.tsx | (side === "buyer" && v.status === "picked_up") | v.status === "picked_up"
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | 'free', 'paid', 0) | 'free', 'awaiting_payment', 0)
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           {t.photo_path && <FallbackImg |           {false && <FallbackImg
+ * @mutate supabase/migrations/20261210200000_helpr_open_deliveries_item_photo.sql |          (public.helpr_task_items(t.source_kind, t.source_id) -> 0 ->> 'photo_path') |          NULL::text
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -60,7 +66,8 @@ vi.mock("@/components/DateTimeField", () => ({
 }));
 vi.mock("@/integrations/supabase/client", () => {
   const profileRead = { select: () => profileRead, eq: () => profileRead, maybeSingle: async () => ({ data: { idv_status: null, is_seed: false }, error: null }) };
-  return { supabase: { rpc: async () => ({ data: null, error: null }), auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) }, from: () => profileRead } };
+  const storage = { from: () => ({ getPublicUrl: (path: string) => ({ data: { publicUrl: `/storage/v1/object/public/declutter/${path}` } }) }) };
+  return { supabase: { storage, rpc: async () => ({ data: null, error: null }), auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) }, from: () => profileRead } };
 });
 vi.mock("@/lib/helprTasks/api", async () => {
   const real = await vi.importActual<typeof import("@/lib/helprTasks/api")>("@/lib/helprTasks/api");
@@ -101,6 +108,7 @@ import type { DeclutterItem } from "@/lib/declutter/api";
 import type { OpenTask } from "@/lib/helprTasks/api";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE } from "@/components/profile/IdVerifiedPill";
 import { enCore } from "@/lib/i18n/enCore";
 import { es } from "@/lib/i18n/es";
 import { enGuest } from "@/lib/i18n/enGuest";
@@ -108,6 +116,8 @@ import { enCreateSheets } from "@/lib/i18n/enCreateSheets";
 import { esCreateSheets } from "@/lib/i18n/esCreateSheets";
 import { enNewMember } from "@/lib/i18n/enNewMember";
 import { esNewMember } from "@/lib/i18n/esNewMember";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "@/test/helpers/blankNonCode";
 
 function show(el: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -167,6 +177,66 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(enDeclSell["ddv.q319.buyerHome"]).not.toMatch(/—/);
   });
 
+  it("FTU-1275 / FTU-0998: the seller and the buyer see who is coming: photo, name, ID verified only when true, truck or car", async () => {
+    state.view = { ...VIEW, role: "pickup_contact", helpr_avatar_url: null, helpr_id_verified: true, helpr_vehicle: "truck" };
+    const seller = show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" inCard />);
+    const row = await waitFor(() => { const el = document.querySelector("[data-helpr-coming]"); expect(el).not.toBeNull(); return el as HTMLElement; });
+    expect(row.textContent).toContain("Yusef");
+    expect(row.querySelector("[data-helpr-id-verified]")?.textContent).toBe("ID verified");
+    // Q987: the one ID-verified form, the gold pill with its shield; its English word is ID_VERIFIED_LABEL itself.
+    expect(enDeclSell["ddv.q319.idVerified"]).toBe(ID_VERIFIED_LABEL);
+    expect((row.querySelector("[data-helpr-id-verified]") as HTMLElement).style.background).toBe(ID_VERIFIED_PILL_STYLE.background);
+    expect(row.querySelector("[data-helpr-vehicle]")?.textContent).toBe("· Truck");
+    expect(row.querySelector("[data-helpr-check-who]")?.textContent).toBe("Check it's Yusef before you hand it over.");
+    seller.unmount();
+    // Not verified (or an older server with no key): no chip, never assumed. The buyer gets no hand-over line.
+    state.view = { ...VIEW, helpr_id_verified: false, helpr_vehicle: "car" };
+    const buyer = show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
+    const row2 = await waitFor(() => { const el = document.querySelector("[data-helpr-coming]"); expect(el).not.toBeNull(); return el as HTMLElement; });
+    expect(row2.querySelector("[data-helpr-id-verified]")).toBeNull();
+    expect(row2.querySelector("[data-helpr-vehicle]")?.textContent).toBe("· Car");
+    expect(row2.querySelector("[data-helpr-check-who]")).toBeNull();
+    buyer.unmount();
+    // A truck owner on a small item: the server sends no vehicle, so no vehicle word (never a guessed one).
+    state.view = { ...VIEW, role: "pickup_contact", helpr_id_verified: true, helpr_vehicle: null };
+    const unknown = show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" inCard />);
+    const rowU = await waitFor(() => { const el = document.querySelector("[data-helpr-coming]"); expect(el).not.toBeNull(); return el as HTMLElement; });
+    expect(rowU.querySelector("[data-helpr-vehicle]")).toBeNull();
+    expect(rowU.textContent).not.toMatch(/Car|Truck/);
+    unknown.unmount();
+    // Once it's picked up: still on its way to the buyer, already gone from the seller's door.
+    state.view = { ...VIEW, status: "picked_up", picked_up_at: "2099-10-20T15:10:00Z", helpr_vehicle: "car" };
+    const onWay = show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
+    await waitFor(() => expect(document.querySelector("[data-helpr-coming]")).not.toBeNull());
+    onWay.unmount();
+    state.view = { ...VIEW, role: "pickup_contact", status: "picked_up", picked_up_at: "2099-10-20T15:10:00Z", helpr_vehicle: "car" };
+    const gone = show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" />);
+    await screen.findByText(/./, { selector: "[data-delivery-route]" });
+    expect(document.querySelector("[data-helpr-coming]")).toBeNull();
+    gone.unmount();
+    state.view = { ...VIEW };
+    const older = show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
+    const row3 = await waitFor(() => { const el = document.querySelector("[data-helpr-coming]"); expect(el).not.toBeNull(); return el as HTMLElement; });
+    expect(row3.querySelector("[data-helpr-id-verified]")).toBeNull();
+    older.unmount();
+    // Nobody has it yet: nothing about a Helpr.
+    state.view = { ...VIEW, status: "open", helpr_first_name: null, accepted_at: null };
+    show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
+    await screen.findByText(/./, { selector: "[data-delivery-route]" });
+    expect(document.querySelector("[data-helpr-coming]")).toBeNull();
+    for (const k of ["ddv.q319.idVerified", "ddv.q319.truck", "ddv.q319.car", "ddv.q319.checkWho"] as const) expect(esDeclSell[k]).toBeTruthy();
+    // The read carries the three keys for the customer and the seller only.
+    const def = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("helpr_task_view");
+    const body = blankSqlComments(def?.stmt ?? "");
+    expect(body).toMatch(/'helpr_id_verified', CASE WHEN v_role IN \('customer', 'pickup_contact'\) AND t\.helpr_id IS NOT NULL\s+AND NOT public\.are_users_blocked\(v_uid, t\.helpr_id\) THEN\s+public\.is_identity_verified\(t\.helpr_id\)/);
+    expect(body).toMatch(/'helpr_vehicle', CASE WHEN v_role IN \('customer', 'pickup_contact'\)/);
+    // Every truck owner also has has_car (a truck is a car), so 'car' only for a car and no truck; a truck owner on a
+    // small item reads no vehicle word rather than the wrong one.
+    expect(body).toMatch(/WHEN t\.size IN \('large', 'xl'\) AND hv\.has_truck THEN 'truck' WHEN hv\.has_car AND NOT hv\.has_truck THEN 'car' END/);
+    expect(body).not.toMatch(/WHEN hv\.has_car THEN 'car'/);
+    expect(body).toMatch(/'helpr_avatar_url', CASE WHEN v_role IN \('customer', 'pickup_contact'\)/);
+  });
+
   it("FTU-1287: the Helpr's card shows the pickup time once (in the next step), and the Pickup line only when there is no next step", async () => {
     state.mine = [MINE];
     state.view = { ...VIEW, role: "helpr", pickup_address: "1 Oak St", dropoff_address: "2 Elm St" };
@@ -191,6 +261,24 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(document.querySelector("[data-open-task-source]")?.textContent).toBe("Shop order");
   });
 
+  it("FTU-0979: an open delivery card shows the item's photo before it is taken; the list read returns it", () => {
+    const one = show(<OpenTaskRow t={{ ...OPEN, photo_path: "items/lamp-front.jpg" }} />);
+    const img = document.querySelector<HTMLImageElement>("img[data-open-task-photo]");
+    expect(img?.getAttribute("src")).toBe("/storage/v1/object/public/declutter/items/lamp-front.jpg");
+    expect(img?.getAttribute("alt")).toBe("Lamp");
+    expect(img?.closest("[data-open-task-thumb]")?.className).toMatch(/\bh-16 w-16\b/);
+    one.unmount();
+    // No photo (a shop delivery, or the item was removed): the tinted placeholder tile, never a blank box.
+    show(<OpenTaskRow t={{ ...OPEN, photo_path: null }} />);
+    expect(document.querySelector("[data-open-task-photo]")).toBeNull();
+    expect(document.querySelector("[data-open-task-thumb]")?.children.length).toBe(1);
+    // The list read (newest helpr_tasks_open_near) returns the first item's first listing photo, as the route's stop card.
+    const def = blankSqlComments(effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("helpr_tasks_open_near")?.stmt ?? "");
+    expect(def.length).toBeGreaterThan(400);
+    expect(def).toMatch(/latest_pickup_at timestamptz, photo_path text\)/);
+    expect(def).toMatch(/\(public\.helpr_task_items\(t\.source_kind, t\.source_id\) -> 0 ->> 'photo_path'\)/);
+  });
+
   it("FTU-1271 / FTU-1462: after a take, the payout prompt stays open though the taken card leaves the list", async () => {
     state.open = [OPEN];
     // The take succeeds and the open list now comes back without it, so the row unmounts.
@@ -200,7 +288,11 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     fireEvent.change(await screen.findByLabelText(/Pickup time \(inside/), { target: { value: "2099-10-20T10:00" } });
     fireEvent.click(screen.getByRole("button", { name: "Accept delivery" }));
     await waitFor(() => expect(state.calls[0]?.[0]).toBe("accept"));
-    await waitFor(() => expect(screen.queryByText("Lamp")).toBeNull());
+    // Waits for BOTH: the taken row has left the list and the payout prompt is up (an absence alone passes on poll #1).
+    await waitFor(() => {
+      expect(screen.queryByText("Lamp")).toBeNull();
+      expect(document.querySelector("[data-hired-payout-setup]")).not.toBeNull();
+    });
     expect(document.querySelector("[data-hired-payout-setup]")?.getAttribute("data-hired-payout-setup")).toBe("delivery");
     // The delivery words (DEC-210), not "You're hired".
     const en = src("src/lib/i18n/enDeclPayout.ts");
@@ -294,6 +386,10 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(esCreateSheets["cz.howTo"]).toBe("Use las flechas para cambiar el orden. Las secciones ocultas salen de Inicio, de la barra de abajo y de Publicar o vender. No se borra nada.");
     expect(enNewMember["home.gs.tourSub"]).toBe("See where Jobs, Declutter, Post or sell and your messages are.");
     expect(esNewMember["home.gs.tourSub"]).toBe("Vea dónde están Trabajos, Declutter, Publicar o vender y sus mensajes.");
+    // The phone's round "+" is not wordless: it says its word under the "+" (FTU-1061), and its name stays on aria-label.
+    const fab = src("src/components/sections/SectionCreateFab.tsx");
+    expect(fab).toMatch(/\{round \? <span aria-hidden className="text-ds-11 font-semibold leading-none" data-fab-word="">\{text\}<\/span>/);
+    expect(fab).toMatch(/aria-label=\{add \? add\.label : text\}/);
   });
 
   it("V-205: the signed-out Wanted line is plain words, styled as a link (already fixed by FTU-1305)", () => {
@@ -325,5 +421,29 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(esDeclutter["decl.memberIntro"]).toBeTruthy();
     expect(esDeclutter["decl.memberIntroHow"]).toBe("Cómo funciona");
     localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
+  });
+
+  // FTU-1761, measured on prod (read-only, 12-09): free ask 5e3ad8be was picked while the asker had a card checkout
+  // with the same giver on its payment page, so the asked time was thrown away and the claim went to the cart.
+  // Proof with the DB rules: src/test/pglite/freePickBesidePendingCheckout.pglite.mjs (MUTANT=awaiting, insertawaiting).
+  it("FTU-1761: the giver's pick books the asked time even when the asker has a checkout with them waiting on its payment page", () => {
+    const def = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("declutter_pick_free_request");
+    // Restated by Q4-53 (20261209210000, DEC-085): only close_reason on the offers it closes.
+    expect(def?.file).toMatch(/_q4_53_declutter_offers_bundles_recheck\.sql$/);
+    const body = blankSqlComments(def?.stmt ?? "");
+    // The confirmed-time path is still there and still books the time.
+    expect(body).toMatch(/INSERT INTO public\.declutter_bookings/);
+    // No "a checkout of theirs is awaiting payment" condition in front of it.
+    expect(body).not.toMatch(/o\.status\s*=\s*'awaiting_payment'/);
+    // The free order is made already paid, so it never meets declutter_orders_one_awaiting beside that checkout.
+    const insert = body.match(/INSERT INTO public\.declutter_orders\s*\(([^)]*)\)\s*VALUES\s*\(([\s\S]*?)\)\s*RETURNING/);
+    expect(insert).not.toBeNull();
+    const cols = (insert?.[1] ?? "").split(",").map((c) => c.trim());
+    const vals = (insert?.[2] ?? "").split(",").map((v) => v.trim());
+    expect(cols.length).toBe(vals.length);
+    expect(vals[cols.indexOf("status")]).toBe("'paid'");
+    expect(vals[cols.indexOf("paid_with")]).toBe("'free'");
+    // paid_at is set by its own UPDATE after the hours check, so the admin bell's "Order paid" still fires.
+    expect(body).toMatch(/UPDATE public\.declutter_orders SET paid_at = now\(\) WHERE id = v_order AND paid_at IS NULL;/);
   });
 });

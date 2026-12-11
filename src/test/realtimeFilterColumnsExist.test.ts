@@ -1,4 +1,4 @@
-// @mutate src/lib/userRealtimeBus.ts | filter: `user_id=eq.${userId}` | filter: `customer_id=eq.${userId}`
+// @mutate src/lib/userRealtimeBus.ts | { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` } | { event: "INSERT", schema: "public", table: "notifications", filter: `customer_id=eq.${userId}` }
 /**
  * EVERY realtime `filter:` NAMES A COLUMN THE TABLE HAS (Q55b).
  *

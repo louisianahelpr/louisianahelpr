@@ -26,7 +26,7 @@
  *
  * @mutate supabase/migrations/20261021135832_promotions_not_chosen_until_set.sql | ALTER COLUMN email_promotions SET DEFAULT NULL; | ALTER COLUMN email_promotions SET DEFAULT false;
  * @mutate supabase/migrations/20261021135832_promotions_not_chosen_until_set.sql |    AND updated_at = created_at; |    AND true;
- * @mutate supabase/migrations/20261021135832_promotions_not_chosen_until_set.sql | np.email_promotions IS FALSE OR | np.email_promotions IS NOT TRUE OR
+ * @mutate supabase/migrations/20261209141742_come_back_claim_promotions_on_is_consent.sql | np.email_promotions IS FALSE OR | np.email_promotions IS NOT TRUE OR
  * @mutate supabase/functions/engagement-automations/index.ts |         .filter((p) => p.email_promotions === false \|\| p.email_enabled === false) |         .filter((p) => p.email_promotions !== true \|\| p.email_enabled === false)
  * @mutate supabase/functions/send-marketing-blast/index.ts |           .filter((p) => p.email_promotions === false \|\| p.email_enabled === false) |           .filter((p) => p.email_promotions !== true \|\| p.email_enabled === false)
  * @mutate supabase/migrations/20261103091013_shops_promotions_team_message_not_found_is_404.sql | SET email_promotions = CASE WHEN (v_saved ->> 'email_promotions')::boolean THEN true END | SET email_promotions = true

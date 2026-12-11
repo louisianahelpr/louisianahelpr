@@ -62,7 +62,7 @@ export default function ShopFaqsEditor({ shopId, lockedNote = null }: { shopId: 
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-labelledby="shop-faqs-heading" data-testid="shop-faqs-editor">
       <div className="space-y-1">
         <h2 id="shop-faqs-heading" className="text-base font-semibold">{t("sed.faq.title")}</h2>
-        <p className="text-ds-13 text-muted-foreground">{t("sed.faq.help")}</p>
+        <p className="text-ds-13 text-muted-foreground">{t("sed.faq.helpRules")}</p>
       </div>
       {current.isError && !current.data ? (
         <ErrorState variant="inline" title={t("sed.faq.loadFailed")} body={shopsErrorMessage(current.error)} onRetry={() => void current.refetch()} />

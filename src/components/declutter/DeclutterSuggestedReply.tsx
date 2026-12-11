@@ -16,6 +16,7 @@ import { requestSuggestedReply, suggestedReplyErrorMessage } from "@/lib/declutt
 import { isYesNoQuestion } from "@/lib/declutter/yesNoQuestion";
 // enQuestions (dq.ai.*) is registered by DeclutterQuestions, the only screen this renders in (a panel dictionary has one importer).
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export function DeclutterSuggestedReply({
   questionId,
@@ -45,7 +46,7 @@ export function DeclutterSuggestedReply({
   if (s.isPending) {
     return (
       <div className="rounded-xl border border-dashed p-3 text-ds-13 text-muted-foreground" data-suggested-reply="loading" role="status">
-        Writing a suggested reply from your listing…
+        {wordInLang("ip.ai.writing", "Writing a suggested reply from your listing…")}
       </div>
     );
   }
@@ -54,7 +55,7 @@ export function DeclutterSuggestedReply({
     return (
       <div className="flex flex-wrap items-center gap-2" data-suggested-reply="error">
         <p className="min-w-0 flex-1 text-ds-13 text-muted-foreground">{suggestedReplyErrorMessage(s.error)}</p>
-        <Button type="button" size="sm" variant="outline" disabled={s.isFetching} onClick={() => void s.refetch()}>Try again</Button>
+        <Button type="button" size="sm" variant="outline" disabled={s.isFetching} onClick={() => void s.refetch()}>{wordInLang("ip.tryAgain", "Try again")}</Button>
       </div>
     );
   }
@@ -64,21 +65,21 @@ export function DeclutterSuggestedReply({
     <div className="space-y-2 rounded-xl border bg-[hsl(var(--primary)/0.04)] p-3" data-suggested-reply="ready">
       <p className="flex items-center gap-1.5 text-ds-13 font-semibold">
         <Sparkles className="h-4 w-4" aria-hidden="true" />
-        Suggested reply
+        {wordInLang("ip.ai.title", "Suggested reply")}
       </p>
       <p className="text-ds-15 [overflow-wrap:anywhere]">{reply}</p>
       <p className="text-ds-13 text-muted-foreground">
-        {needsSeller ? "Your listing doesn't say this. Fill in the blank before you post." : sellerSays ? t("dq.ai.fromChoice") : "Written from your listing. Check it before you send."}
+        {needsSeller ? wordInLang("ip.ai.needsSeller", "Your listing doesn't say this. Fill in the blank before you post.") : sellerSays ? t("dq.ai.fromChoice") : wordInLang("ip.ai.fromListing", "Written from your listing. Check it before you post.")}
       </p>
       <div className="flex gap-2">
         {/* AUD31-29: the same verb as the sheet's "Post answer" (it was "Send"): both post publicly at once. */}
         {!needsSeller && (
           <Button type="button" size="sm" disabled={sending} onClick={() => onSend(reply)}>
-            Post this answer
+            {wordInLang("ip.ai.post", "Post this answer")}
           </Button>
         )}
         <Button type="button" size="sm" variant="outline" onClick={() => onEdit(reply)}>
-          Edit
+          {wordInLang("ip.ai.edit", "Edit")}
         </Button>
       </div>
       {askYesNo && (

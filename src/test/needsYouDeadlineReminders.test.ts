@@ -50,10 +50,10 @@ function newestScheduling(job: string): string {
 }
 
 describe("needs-you deadline reminders (A3-85)", () => {
-  // @mutate supabase/migrations/20261206193852_shops_order_reminders_before_quiet_hours.sql |      WHERE o.status = 'open' AND o.awaiting IN ('seller', 'buyer') |      WHERE o.awaiting IN ('seller', 'buyer')
-  // @mutate supabase/migrations/20261206193852_shops_order_reminders_before_quiet_hours.sql |        AND ((q.status = 'open' AND q.answer_by > p_now | AND ((q.answer_by > p_now
-  // @mutate supabase/migrations/20261206193852_shops_order_reminders_before_quiet_hours.sql |                       AND s.sent_at >= v_day_start) >= 2; |                       AND s.sent_at >= v_day_start) >= 3;
-  // @mutate supabase/migrations/20261206193852_shops_order_reminders_before_quiet_hours.sql |   IF public.needs_you_reminder_quiet(p_now) THEN\n    RETURN 0; |   IF false THEN\n    RETURN 0;
+  // @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |      WHERE o.status = 'open' AND o.awaiting IN ('seller', 'buyer') |      WHERE o.awaiting IN ('seller', 'buyer')
+  // @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |        AND ((q.status = 'open' AND q.answer_by > p_now | AND ((q.answer_by > p_now
+  // @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |                       AND s.sent_at >= v_day_start) >= 2; |                       AND s.sent_at >= v_day_start) >= 3;
+  // @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |   IF public.needs_you_reminder_quiet(p_now) THEN\n    RETURN 0; |   IF false THEN\n    RETURN 0;
   it("the sweep reminds only while the step is open and before its deadline, 2 a day per item, never in quiet hours", () => {
     const body = newestFunctionBody("sweep_needs_you_reminders");
     expect(body.length).toBeGreaterThan(2000);
@@ -70,20 +70,21 @@ describe("needs-you deadline reminders (A3-85)", () => {
     expect(quiet).toContain("< time '08:00'");
   });
 
-  // @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |     WHEN p_type = 'payment' AND p_title IN ('Check out within 24 hours', '2 hours left to check out') THEN 'needs_you' |     WHEN p_type = 'payment' AND p_title IN ('Check out within 24 hours') THEN 'needs_you'
-  // @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'needs_you' |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'job_update'
-  // @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'shops_orders')) |                      'declutter_refunds', 'declutter_pickups', 'shops_orders'))
-  // @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |       OR (r.kind = 'needs_you' AND n.created_at < v_now - interval '1 hour') |       OR false
+  // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |                                                                   'Choose a pickup within 24 hours', '2 hours left to choose a pickup') THEN 'needs_you' |                                                                   'Choose a pickup within 24 hours') THEN 'needs_you'
+  // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'needs_you' |     WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'job_update'
+  // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'shops_orders', 'declutter_sales')) |                      'declutter_refunds', 'declutter_pickups', 'shops_orders', 'declutter_sales'))
+  // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |       OR (r.kind = 'needs_you' AND n.created_at < v_now - interval '1 hour') |       OR false
   it("every needs-you notice is texted as 'needs_you', the trigger wakes for its types, and a late text is dropped", () => {
     const kind = newestFunctionBody("sms_kind_for");
     expect(kind).toContain("WHEN p_type IN ('warning', 'work_status') AND p_title = 'Please review the work' THEN 'needs_you'");
-    expect(kind).toContain("WHEN p_type = 'payment' AND p_title IN ('Check out within 24 hours', '2 hours left to check out') THEN 'needs_you'");
+    // Q4-98 DEC-456: the checkout reminders are stored as 'declutter_sales' (declutter_notice_type); the free pickup ones too.
+    expect(kind).toContain("WHEN p_type IN ('payment', 'declutter_sales') AND p_title IN ('Check out within 24 hours', '2 hours left to check out', 'Choose a pickup within 24 hours', '2 hours left to choose a pickup') THEN 'needs_you'");
     expect(kind).toContain("p_title IN ('Porch pickup in 1 hour', 'Pickup in 1 hour') OR p_title LIKE 'Porch pickup at %' OR p_title LIKE 'Pickup at %') THEN 'needs_you'");
     expect(kind).toContain("WHEN p_type = 'declutter_offers' AND p_title IN ('Answer the offer', 'Offer closes soon') THEN 'needs_you'");
     // Every title the sweep writes is one the classifier texts.
     const sweep = newestFunctionBody("sweep_needs_you_reminders");
     const titles = [...sweep.matchAll(/THEN '([A-Z][^']+)' ELSE '([A-Z][^']+)' END;/g)].flatMap((m) => [m[1], m[2]]);
-    expect(titles.length).toBe(8);
+    expect(titles.length).toBe(18); // 8, plus DEC-242 (Q4-46): 4 return and 1 no-show-answer pairs
     for (const t of titles) expect(kind, t).toContain(`'${t}'`);
     const trg = newestTrigger("notifications_fan_out_to_sms");
     for (const t of ["declutter_offers", "declutter_refunds", "declutter_pickups", "payment", "warning"]) expect(trg).toContain(`'${t}'`);
@@ -94,9 +95,9 @@ describe("needs-you deadline reminders (A3-85)", () => {
   // 20261102034632 (B137): a needs-you text whose step was done while it waited is dropped at claim time ('step_done'),
   // matched to its reminder's claim row; behaviour (6 scenarios, planted defects) is
   // src/test/pglite/smsNeedsYouStepDone.pglite.mjs. These are the rule's anchors in the newest sms_claim_due.
-  // @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |         v_reason := 'step_done'; |         v_reason := NULL;
-  // @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql | o.status = 'open' AND o.respond_by = s.deadline | o.status = 'open'
-  // @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql | q.status = 'offered' AND q.offer_answer_by = s.deadline | q.status = 'open' AND q.offer_answer_by = s.deadline
+  // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | END) THEN\n        v_reason := 'step_done'; | END) THEN\n        v_reason := NULL;
+  // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | o.status = 'open' AND o.respond_by = s.deadline | o.status = 'open'
+  // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql | q.status = 'offered' AND q.offer_answer_by = s.deadline | q.status = 'open' AND q.offer_answer_by = s.deadline
   it("a needs-you text whose step is already done is dropped at claim time, matched to its own claim", () => {
     const claim = newestFunctionBody("sms_claim_due").replace(/\s+/g, " ");
     expect(claim).toContain("v_reason := 'step_done';");
@@ -107,8 +108,8 @@ describe("needs-you deadline reminders (A3-85)", () => {
     // Every title the sweep writes maps to its step here.
     const sweep = newestFunctionBody("sweep_needs_you_reminders");
     const titles = [...sweep.matchAll(/THEN '([A-Z][^']+)' ELSE '([A-Z][^']+)' END;/g)].flatMap((m) => [m[1], m[2]]);
-    expect(titles.length).toBe(8);
-    for (const t of titles) expect(claim, t).toMatch(new RegExp(`WHEN '${t}' THEN '(offer|refund_answer|refund_offer|shop_order)'`));
+    expect(titles.length).toBe(18); // 8, plus DEC-242 (Q4-46): 4 return and 1 no-show-answer pairs
+    for (const t of titles) expect(claim, t).toMatch(new RegExp(`WHEN '${t}' THEN '(offer|refund_answer|refund_offer|shop_order|refund_return|no_show_answer)'`));
   });
 
   // @mutate supabase/functions/_shared/smsPolicy.ts |   if (kind === "needs_you") return "/declutter"; |   if (kind === "needs_you") return "/jobs";

@@ -106,13 +106,14 @@ export function AutoRestrictedRail({ onReview, onChange }: AutoRestrictedRailPro
     // no UPDATE on these columns). It reports a zero-row write as a rejection:
     // a reversal that matched nothing used to return error === null, and the
     // row disappeared from this rail while the user stayed restricted.
+    let liftedReview: boolean;
     try {
-      await setProfileBanStatus({
+      ({ liftedReview } = await setProfileBanStatus({
         userId,
         banStatus: "active",
         suspendedUntil: null,
         rejectedMessage: "The restriction wasn't reversed — this account is unchanged. Check your admin permissions and try again.",
-      });
+      }));
     } catch (err) {
       toast.error(mutationErrorMessage(err, "Couldn't reverse that restriction — try again."));
       setReversing(null);
@@ -121,7 +122,9 @@ export function AutoRestrictedRail({ onReview, onChange }: AutoRestrictedRailPro
     await logAdminAction("reverse_auto_ban", "profile", userId, {
       reason: "admin reversed auto-restrict",
     });
-    await createNotification({
+    // FTU-1648: a reversal that closed a ban settlement review already got
+    // its notice from the server; no second one.
+    if (!liftedReview) await createNotification({
       user_id: userId,
       // FTU-1649: the one shared "account open again" notice (title, body tail, link).
       title: ACCOUNT_REOPENED_TITLE,

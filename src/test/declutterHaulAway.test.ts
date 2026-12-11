@@ -11,12 +11,12 @@
  * It refuses to run (exit 2) when supabase/migrations holds a file on neither
  * origin/main nor the Declutter stack (shown with a planted file, 2026-10-17).
  *
- * @mutate supabase/migrations/20261103224955_q2390_move_drafts_haul_away_free_pick_ai_check_checkout_not_found_is_404.sql |   PERFORM public.require_feature('declutter_haul_away');\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';\n  END IF;\n  SELECT COALESCE | IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';\n  END IF;\n  SELECT COALESCE
- * @mutate supabase/migrations/20261103224955_q2390_move_drafts_haul_away_free_pick_ai_check_checkout_not_found_is_404.sql |      WHERE i.id = v_id AND i.seller_id = v_uid FOR UPDATE; |      WHERE i.id = v_id AND i.seller_id = v_uid;
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   PERFORM public.require_feature('declutter_haul_away');\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';\n  END IF;\n  SELECT COALESCE | IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';\n  END IF;\n  SELECT COALESCE
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |      WHERE i.id = v_id AND i.seller_id = v_uid FOR UPDATE; |      WHERE i.id = v_id AND i.seller_id = v_uid;
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |   RETURN 'booked';\nEND; |   RETURN 'none';\nEND;
  * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |                  THEN CASE WHEN j.stripe_session_id IS NOT NULL AND COALESCE(j.payment_status, 'unpaid') <> 'abandoned' THEN 'paying' |                  THEN CASE WHEN false THEN 'paying'
- * @mutate supabase/migrations/20261103224955_q2390_move_drafts_haul_away_free_pick_ai_check_checkout_not_found_is_404.sql |     RETURN cardinality(v_ids);\n  END IF;\n\n  -- The caller's own OPEN |     NULL;\n  END IF;\n\n  -- The caller's own OPEN
- * @mutate supabase/migrations/20261103224955_q2390_move_drafts_haul_away_free_pick_ai_check_checkout_not_found_is_404.sql |            WHERE h.item_id = ANY (v_ids) AND h.job_id = p_job_id) = cardinality(v_ids) |            WHERE h.item_id = ANY (v_ids)) = cardinality(v_ids)
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |     RETURN cardinality(v_ids);\n  END IF;\n\n  -- The caller's own OPEN |     NULL;\n  END IF;\n\n  -- The caller's own OPEN
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |            WHERE h.item_id = ANY (v_ids) AND h.job_id = p_job_id) = cardinality(v_ids) |            WHERE h.item_id = ANY (v_ids)) = cardinality(v_ids)
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |                 WHEN v_pay = 'failed' THEN 'job_stuck'\n |
  * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql | WHEN j.payment_status = 'failed' THEN 'job_stuck' |
  * @mutate src/test/pglite/declutterHaulAway.pglite.mjs | if (foreign.length > 0) { | if (false) {
@@ -28,12 +28,12 @@
  * @mutate src/lib/declutter/errors.ts |   // Haul-away (20261017070827): its words |   haul_away_too_many: "One haul-away can take up to 10 items.",\n  // Haul-away (20261017070827): its words
  * @mutate docs/archive/OPEN-done-2026-10.md |  CONDITION FOR GOING LIVE: the declutter_haul_away switch stays testers-only until the put-back-on-sale sweep below is live on prod |
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | REVOKE ALL ON FUNCTION public.declutter_link_haul_away(uuid[], uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_link_haul_away(uuid[], uuid) FROM PUBLIC;
- * @mutate supabase/migrations/20261103224955_q2390_move_drafts_haul_away_free_pick_ai_check_checkout_not_found_is_404.sql |       IF COALESCE(v_item.live_at, v_item.submitted_at, v_item.created_at) + interval '14 days' > now() THEN | IF false THEN
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |       IF COALESCE(v_item.live_at, v_item.submitted_at, v_item.created_at) + interval '14 days' > now() THEN | IF false THEN
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | VALUES ('declutter_haul_away', 'testers', | VALUES ('declutter_haul_away', 'everyone',
- * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |   WHEN (NEW.payment_status = 'refunded' AND NEW.status IN ('completed', 'disputed', 'cancelled') |   WHEN (NEW.payment_status = 'chargeback' AND NEW.status IN ('completed', 'disputed', 'cancelled')
- * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |   EXCEPTION WHEN OTHERS THEN\n    -- The refund must land |   EXCEPTION WHEN division_by_zero THEN\n    -- The refund must land
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.payment_status::text IN ('refunded', 'cancelled') AND NEW.status::text IN ('completed', 'disputed', 'cancelled') |   WHEN (NEW.payment_status::text IN ('chargeback') AND NEW.status::text IN ('completed', 'disputed', 'cancelled')
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   EXCEPTION WHEN OTHERS THEN\n    -- The refund must land |   EXCEPTION WHEN division_by_zero THEN\n    -- The refund must land
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql |   IF v_pay = 'refunded' AND v_status IN ('completed', 'disputed') THEN\n    RETURN 'none'; |   IF false THEN\n    RETURN 'none';
- * @mutate supabase/migrations/20261203155736_haul_away_puts_back_with_one_photo.sql |       DELETE FROM public.declutter_haul_aways WHERE item_id = r.item_id AND job_id = NEW.id; |       PERFORM 1;
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |       DELETE FROM public.declutter_haul_aways WHERE item_id = r.item_id AND job_id = NEW.id; |       PERFORM 1;
  * @mutate supabase/migrations/20261017070827_declutter_haul_away.sql | REVOKE ALL ON TABLE public.declutter_haul_aways FROM PUBLIC, anon, authenticated; | REVOKE ALL ON TABLE public.declutter_haul_aways FROM PUBLIC, anon;\nGRANT SELECT ON TABLE public.declutter_haul_aways TO authenticated;
  */
 import { describe, expect, it } from "vitest";
@@ -88,7 +88,8 @@ describe("Declutter haul-away (20261017070827)", () => {
     expect(b).toContain("+ interval '14 days' > now() THEN RAISE EXCEPTION 'haul_away_too_soon'");
     expect(b).toContain("RAISE EXCEPTION 'haul_away_addresses_differ'");
     expect(b).toContain("UPDATE public.declutter_items SET status = 'ended'");
-    expect(b).toContain("SET status = 'voided', closed_at = now(), updated_at = now() WHERE item_id = v_item.id AND status = 'open'");
+    // 20261209210000 (Q4-53 DEC-085): the closed offers say why.
+    expect(b).toContain("SET status = 'voided', close_reason = 'taken_down', closed_at = now(), updated_at = now() WHERE item_id = v_item.id AND status = 'open'");
   });
 
   it("money in flight (reviews 2026-10-16): one fail-closed hold rule; move/undo only when the job holds nothing", () => {
@@ -122,6 +123,8 @@ describe("Declutter haul-away (20261017070827)", () => {
     expect(trg).not.toBe("");
     // Fires on the full-refund state of a job that is over (a live job stays fail-closed 'booked').
     expect(flat(MIG)).toContain("CREATE TRIGGER trg_declutter_haul_away_job_refunded AFTER UPDATE OF payment_status, status ON public.jobs FOR EACH ROW WHEN (NEW.payment_status = 'refunded' AND NEW.status IN ('completed', 'disputed', 'cancelled') AND (OLD.payment_status IS DISTINCT FROM NEW.payment_status OR OLD.status IS DISTINCT FROM NEW.status)) EXECUTE FUNCTION public.declutter_haul_away_job_refunded();");
+    // Q4-49 DEC-535 (20261209180500, the newest CREATE TRIGGER): a voided hold ('cancelled') on a job that is over too.
+    expect(flat(blankSqlComments(readFileSync(join(MIG_DIR, "20261209180500_declutter_addons_q4_49.sql"), "utf8")))).toContain("CREATE TRIGGER trg_declutter_haul_away_job_refunded AFTER UPDATE OF payment_status, status ON public.jobs FOR EACH ROW WHEN (NEW.payment_status::text IN ('refunded', 'cancelled') AND NEW.status::text IN ('completed', 'disputed', 'cancelled') AND (OLD.payment_status IS DISTINCT FROM NEW.payment_status OR OLD.status IS DISTINCT FROM NEW.status)) EXECUTE FUNCTION public.declutter_haul_away_job_refunded();");
     // The same undo as declutter_cancel_haul_away: the link goes; back to 'live' only from 'live' with 1-12 photos (DEC-518).
     expect(trg).toContain("DELETE FROM public.declutter_haul_aways WHERE item_id = r.item_id AND job_id = NEW.id;");
     expect(trg).toContain("IF v_status = 'ended' AND r.prior_status = 'live' AND (SELECT count(*) FROM public.declutter_item_photos ph WHERE ph.item_id = r.item_id) BETWEEN 1 AND 12 THEN UPDATE public.declutter_items SET status = 'live'");

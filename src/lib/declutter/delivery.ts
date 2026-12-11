@@ -3,36 +3,23 @@
  * 30, 38, 40-43): the price shown before checkout and the buyer's quote call.
  *
  * The SERVER prices every delivery (declutter_helpr_delivery_cents in
- * 20261211164915, over declutter_delivery_price_cents, and declutter_road_miles): the drop-off address is geocoded
+ * 20261211182617): the drop-off address is geocoded
  * by the declutter-checkout edge function and the fee is frozen on the order
  * at checkout. This file only mirrors the formula to explain it, and must
- * agree with the SQL (src/lib/helprTasks/api.test.ts, src/test/pglite/declutterDelivery5Near.pglite.mjs).
+ * agree with the SQL (src/lib/helprTasks/api.test.ts, src/test/pglite/declutterDeliveryFlat.pglite.mjs).
  */
 import { supabase } from "@/integrations/supabase/client";
 import type { DeliverySize } from "@/lib/declutter/api";
 import { roundPayoutDownCents } from "../../../supabase/functions/_shared/money";
 
-/** $5 flat per checkout, to one door, when every item is small or medium and it is near (owner 2026-12-11). */
-export const DELIVERY_NEAR_CENTS = 500;
-/** "Near": this many road miles or less. */
-export const DELIVERY_NEAR_MILES = 5;
-/** Past that, or with a large or extra large item: $6 base per checkout (owner 2026-11-01; row 29 was $10). */
-export const DELIVERY_BASE_CENTS = 600;
-/** $1.50 per road mile, no limit (owner 2026-11-01; row 29 was $2). */
-export const DELIVERY_PER_MILE_CENTS = 150;
-/** Row 29: the size add-on per item: small $0, large $20, extra large (two people) $40. */
-export const DELIVERY_SIZE_CENTS: Record<DeliverySize, number> = { small: 0, large: 2000, xl: 4000 };
+/**
+ * The delivery fee for one checkout, to one door, at any distance (owner 2026-12-11): $5, or $50 when any item is large
+ * or extra large. Never an add-on per item or per mile.
+ */
+export const DELIVERY_PRICE_CENTS: Record<DeliverySize, number> = { small: 500, large: 5000, xl: 5000 };
 
-/** The delivery fee for one checkout: $5 near by, else row 38's one base + miles, size add-ons per item. */
-export function deliveryPriceCents(roadMiles: number, sizes: readonly DeliverySize[]): number {
-  const miles = Math.max(1, Math.ceil(Number.isFinite(roadMiles) ? roadMiles : 1));
-  if (miles <= DELIVERY_NEAR_MILES && sizes.every((s) => s === "small")) return DELIVERY_NEAR_CENTS;
-  return DELIVERY_BASE_CENTS + DELIVERY_PER_MILE_CENTS * miles + sizes.reduce((sum, s) => sum + (DELIVERY_SIZE_CENTS[s] ?? 0), 0);
-}
-
-/** Road miles from straight-line miles, as declutter_road_miles estimates them (times 1.3, rounded up, at least 1). */
-export function estimatedRoadMiles(straightMiles: number): number {
-  return Math.max(1, Math.ceil(straightMiles * 1.3));
+export function deliveryPriceCents(sizes: readonly DeliverySize[]): number {
+  return Math.max(DELIVERY_PRICE_CENTS.small, ...sizes.map((s) => DELIVERY_PRICE_CENTS[s] ?? 0));
 }
 
 /**

@@ -126,7 +126,7 @@ function BuyNowLabel({ priceCents, way, size }: { priceCents: number; way: NoDel
   // Owner pick 2 (11-08, one price story): the item's price right above (fee included, owner 11-27) is the price; the button says
   // "Buy now" and names no second figure.
   // Audit BUY-3 stays: on an item the seller offers only delivered (way "none"), the pickup price is a figure nobody can
-  // pay, so the label names the least it costs delivered (the least a Helpr delivery can cost, one road mile).
+  // pay, so the label names the least it costs delivered (a Helpr delivery of this item alone).
   if (way !== "none") return <span className="whitespace-nowrap font-semibold" data-buy-label="">{t("decl.buy.now")}</span>;
   return (
     <span className="whitespace-nowrap font-semibold" data-buy-label="">
@@ -135,7 +135,7 @@ function BuyNowLabel({ priceCents, way, size }: { priceCents: number; way: NoDel
       {t("decl.buy.from")}{" "}
       <BuyerTotal
         priceCents={priceCents}
-        addCents={deliveryPriceCents(1, [size])}
+        addCents={deliveryPriceCents([size])}
         suffix={<>{" "}<span className="sr-only">{t("decl.buy.delivered")}</span></>}
       />
     </span>

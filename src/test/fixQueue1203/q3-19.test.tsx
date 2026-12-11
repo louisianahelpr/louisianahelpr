@@ -491,7 +491,7 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(free?.textContent).not.toMatch(/Reserved for you, not paid yet/);
     // The paid card keeps them.
     expect(paid?.textContent).toMatch(/Check out by/);
-    // The server matches the screen: the paid checkout leaves the free claim out (20261211060100).
+    // The server matches the screen: the paid checkout leaves the free claim out (20261211060150).
     const sql = blankSqlComments(readdirSync(resolve(process.cwd(), "supabase/migrations")).filter((f) => /_ftu1761_paid_checkout_leaves_free_claims_out\.sql$/.test(f)).map((f) => src(`supabase/migrations/${f}`)).join("\n"));
     expect(sql.match(/\(c2?\.price_cents > 0 OR c2?\.source = 'swap' OR NOT v_has_paid\)/g)).toHaveLength(2);
   });

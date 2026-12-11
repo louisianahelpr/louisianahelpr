@@ -1870,7 +1870,7 @@ export async function fetchItemsCanShip(itemIds: string[], sellerId: string): Pr
 /** Check out one seller's cart lines (row 38): the Stripe page's URL, or paid=true when it already went through. */
 export async function startCheckoutPayment(sellerId: string, handover: Handover, slotStart?: string | null, handoff?: "leave" | "hand" | null,
   expectedDeliveryCents?: number | null, quoteId?: string | null, giftCardId?: string | null,
-  embedded = false): Promise<{ page: CheckoutPage | null; paid: boolean; giftCents: number }> {
+  embedded = false): Promise<{ page: CheckoutPage | null; paid: boolean; giftCents: number; orderId?: string | null }> {
   // A seller delivery carries the picked time (held while the payment page is open), the buyer's door choice
   // and the delivery price the screen showed ("Free" = 0): a different frozen price stops before Stripe.
   track(AhaEvent.DeclutterCheckoutStarted, { kind: "pay", handover }); // flow audit 11-23 (A2)
@@ -1900,7 +1900,7 @@ export async function startCheckoutPayment(sellerId: string, handover: Handover,
   // H3 (audit 11-08): Stripe's page is about to open for this order.
   if (page) trackFunnel("checkout_opened", { orderId: typeof data.order_id === "string" ? data.order_id : null });
   if (data.paid === true) track(AhaEvent.DeclutterCheckoutCompleted, { via: "gift_card" });
-  return { page, paid: data.paid === true,
+  return { page, paid: data.paid === true, orderId: typeof data.order_id === "string" ? data.order_id : null,
     giftCents: typeof data.gift_cents === "number" && Number.isInteger(data.gift_cents) ? data.gift_cents : 0 };
 }
 

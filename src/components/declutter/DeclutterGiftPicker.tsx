@@ -113,7 +113,7 @@ export function giftSplitWords(split: GiftSplit | null): string {
   return `${t("dbuy.gift.split", { gift: formatPrice(split.fromGiftCents), card: formatPrice(split.onCardCents) })}${kept}`;
 }
 
-export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error, setAside = null }: {
+export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, split, error, setAside = null, holding = false }: {
   /** giftsForCheckout(...): the picker is not drawn without one. */
   gifts: SpendableGift[];
   /** Gifts the server refused in this checkout, with its words: shown unavailable, never picked again. */
@@ -127,8 +127,11 @@ export function DeclutterGiftPicker({ gifts, refused = {}, value, onChange, spli
   error: string | null;
   /** DEC-123: the gift already set aside on this buyer's open order (offered first, picked); null with none. */
   setAside?: SpendableGift | null;
+  /** DEC-147: the spendable read is pending and a gift is cached; keep the picker's place so Pay does not jump. */
+  holding?: boolean;
 }) {
   useLanguage();
+  if (holding && gifts.length === 0) return <div className="h-[88px] animate-pulse rounded-2xl border border-border bg-muted" data-gift-loading="" aria-hidden="true" />;
   if (gifts.length === 0 && !error) return null;
   const usable = gifts.filter((g) => !(g.id in refused));
   const retired = gifts.filter((g) => g.id in refused);

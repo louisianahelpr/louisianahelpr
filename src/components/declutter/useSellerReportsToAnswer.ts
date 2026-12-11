@@ -1,5 +1,6 @@
-import { useQueries, useQuery } from "@tanstack/react-query";
-import { fetchMyCart } from "@/lib/declutter/api";
+import { useQueries, useQuery, type QueryClient } from "@tanstack/react-query";
+import { CORE_STALE } from "@/hooks/useActivityData";
+import { fetchMyCart, type CartLine } from "@/lib/declutter/api";
 import { fetchMyHandover, fetchOrderProblem, type MyHandover, type OrderProblem } from "@/lib/declutter/handover";
 import { fetchRefundRequestView, type RefundRequestView } from "@/lib/declutter/refundRequests";
 import { useFeature } from "@/hooks/useFeature";
@@ -62,4 +63,29 @@ export function useSellerReportsToAnswer(): Set<string> {
   open.forEach((id, i) => { if (noShowAwaitsSeller(handovers[i]?.data)) out.add(id); });
   (refundsOn ? handed : []).forEach((id, i) => { if (refundAwaitsSeller(refunds[i]?.data)) out.add(id); });
   return out;
+}
+
+/**
+ * DEC-465: the same set as the hook above, read without a hook for the nav badge (useNeedsYouTodos, on every signed-in
+ * page, loads this module only after the cart is in, and only for a member who has paid sales). It reads the same keys
+ * as the sale cards, so a card that opens reads nothing again. Order ids, sorted.
+ */
+export async function fetchSellerReportOrderIds(qc: QueryClient, cart: readonly CartLine[], refundsOn: boolean): Promise<string[]> {
+  const lines = cart.filter((l) => l.my_side === "seller" && l.status === "paid" && l.order_id);
+  const ids = [...new Set(lines.map((l) => l.order_id as string))].sort();
+  if (!ids.length) return [];
+  const out = new Set<string>();
+  const problems = await qc.fetchQuery({ queryKey: ["declutter", "problems", ids.join(",")], queryFn: () => fetchOpenProblems(ids), staleTime: CORE_STALE });
+  const withProblem = ids.filter((id) => problems.some((p) => p.order_id === id));
+  const details = await Promise.all(withProblem.map((id) => qc.fetchQuery({ queryKey: ["declutter", "problem", id], queryFn: () => fetchOrderProblem(id), staleTime: CORE_STALE })));
+  withProblem.forEach((id, i) => { if (problemAwaitsSeller(details[i] ?? null)) out.add(id); });
+  const open = [...new Set(lines.filter((l) => l.order_status === "paid").map((l) => l.order_id as string))];
+  const handed = refundsOn ? [...new Set(lines.filter((l) => l.order_status === "handed_over").map((l) => l.order_id as string))] : [];
+  const [handovers, refunds] = await Promise.all([
+    Promise.all(open.map((id) => qc.fetchQuery({ queryKey: ["declutter", "handover", id], queryFn: () => fetchMyHandover(id), staleTime: CORE_STALE }))),
+    Promise.all(handed.map((id) => qc.fetchQuery({ queryKey: ["declutter", "refund-request", id], queryFn: () => fetchRefundRequestView(id), staleTime: CORE_STALE }))),
+  ]);
+  open.forEach((id, i) => { if (noShowAwaitsSeller(handovers[i])) out.add(id); });
+  handed.forEach((id, i) => { if (refundAwaitsSeller(refunds[i])) out.add(id); });
+  return [...out].sort();
 }

@@ -7,6 +7,8 @@ import { backoutNoticesKey, useBackoutNotices } from "@/lib/backoutNotices";
 import type { ShopOrder } from "@/lib/shops/orders";
 import type { CartLine, FreeAskToPick, MyOffer } from "@/lib/declutter/api";
 import type { MyRefundTodo } from "@/lib/declutter/refundRequests";
+import type { SellerAsk } from "@/lib/declutter/declutterTodos";
+import type { SellerAskRow } from "@/lib/declutter/sellerAsksRead";
 import { queryKeys } from "@/lib/queryKeys";
 import { subscribeUserRealtime } from "@/lib/userRealtimeBus";
 import { useFeatureStatus } from "@/hooks/useFeature";
@@ -60,9 +62,9 @@ const declutterApi = () => loadModule(() => import("@/lib/declutter/api"));
 // F363 (owner 11-11): open problems on my purchases (the Buying tab's own read and key, useOpenProblems).
 const declutterProblemsApi = () => loadModule(() => import("@/lib/declutter/handover"));
 // Blockers 7: the badge's ONE read for six sections (src/lib/badgeReads.ts, my_badge_reads).
-// DEC-465: the seller's trade offers and bundle requests (the same keys and reads as Selling's sections).
-const tradesApi = () => loadModule(() => import("@/lib/declutter/trades"));
-const bundlesApi = () => loadModule(() => import("@/lib/declutter/bundleRequest"));
+const sellerAsksApi = () => loadModule(() => import("@/lib/declutter/sellerAsksRead"));
+// DEC-465: a buyer's report waiting on the seller's side (the same set Selling's "To answer" counts), read lazily.
+const sellerReportsApi = () => loadModule(() => import("@/components/declutter/useSellerReportsToAnswer"));
 const badgeReadsApi = () => loadModule(() => import("@/lib/badgeReads"));
 
 /** Run a to-do: leave its step request (if any), then go (Home's Next up button and its See all rows). */
@@ -83,7 +85,7 @@ const EMPTY_OFFERS: MyOffer[] = [];
 const EMPTY_REFUNDS: MyRefundTodo[] = [];
 const EMPTY_FREE_ASKS: FreeAskToPick[] = [];
 const EMPTY_PROBLEMS: import("@/lib/declutter/declutterTodos").TodoProblem[] = [];
-const EMPTY_ASKS: import("@/lib/declutter/declutterTodos").SellerAsk[] = [];
+const EMPTY_ASKS: SellerAsk[] = [];
 const EMPTY_TODOS: TodoItem[] = [];
 const EMPTY_NAMES: Record<string, string> = {};
 
@@ -118,7 +120,7 @@ export function useNeedsYouTodos(
   // whose switch is on, so a switched-off section is never read and the read is not made twice.
   const switchesSettled = shopsSwitch.settled && declutterSwitch.settled && refundsSwitch.settled;
   const sections: BadgeSection[] = ["backout"];
-  if (declutterOn) sections.push("cart", "offers", "free_asks");
+  if (declutterOn) sections.push("cart", "offers", "free_asks", "seller_asks");
   if (declutterOn && refundsOn) sections.push("refund_todos");
   // SHO-004: my shop's orders are read with Shops off too. Shops can be paused with orders still open (they finish,
   // L91), and a held order has 24 hours for an answer; the read only ever returns the member's own shop's orders.
@@ -156,31 +158,13 @@ export function useNeedsYouTodos(
   // A3-81: refund requests waiting on the member (one member-wide read) and the giver's free asks, in the same wave.
   const dRefunds = useQuery({ queryKey: ["declutter", "my-refund-todos"], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyRefundTodos() : untilReload())), enabled: !!uid && declutterOn && refundsOn && fallback("refund_todos"), staleTime: CORE_STALE });
   const dFreeAsks = useQuery({ queryKey: ["declutter", "free-asks-to-pick", uid], queryFn: () => declutterApi().then((m) => (m ? m.fetchFreeAsksToPick(uid) : untilReload())), enabled: !!uid && declutterOn && fallback("free_asks"), staleTime: CORE_STALE });
-  // DEC-465: what Selling's "To answer" counts beyond offers, refunds and free asks, on the tab's own keys (one read serves both).
-  const dTrades = useQuery({ queryKey: ["declutter", "trades", "seller", uid], queryFn: () => tradesApi().then((m) => (m ? m.fetchMyTrades("seller", uid) : untilReload())), enabled: !!uid && declutterOn, staleTime: CORE_STALE });
-  const dBundles = useQuery({ queryKey: ["declutter", "bundle-requests", "seller", uid], queryFn: () => bundlesApi().then((m) => (m ? m.fetchBundleRequests("seller", uid) : untilReload())), enabled: !!uid && declutterOn, staleTime: CORE_STALE });
-  const dMine = useQuery({ queryKey: ["declutter", "mine", uid], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyItems(uid) : untilReload())), enabled: !!uid && declutterOn, staleTime: CORE_STALE });
-  const askable = useMemo(() => (dMine.data ?? []).filter((i) => i.status === "live" || i.status === "paused"), [dMine.data]);
-  const askIds = askable.map((i) => i.id).sort().join(",");
-  const dQuestions = useQuery({
-    queryKey: ["declutter", "unanswered-questions", uid, askIds],
-    queryFn: () => declutterApi().then((m) => (m ? m.fetchUnansweredQuestions(askIds.split(",")) : untilReload())),
-    enabled: !!uid && declutterOn && askIds.length > 0,
-    staleTime: CORE_STALE,
-  });
-  const askRows = useMemo(() => {
-    if (!declutterOn) return EMPTY_ASKS;
-    const titles = new Map(askable.map((i) => [i.id, i.title]));
-    const out: import("@/lib/declutter/declutterTodos").SellerAsk[] = [];
-    for (const q of dQuestions.data ?? []) if (titles.has(q.item_id)) out.push({ kind: "question", id: q.id, itemId: q.item_id, title: titles.get(q.item_id) ?? null, due: null });
-    for (const t of dTrades.data ?? []) if (t.status === "open") out.push({ kind: "trade", id: t.id, title: t.item?.title ?? null, due: t.respond_by });
-    for (const b of dBundles.data ?? []) out.push({ kind: "bundle", id: b.id, title: null, due: b.respond_by, count: b.items.length });
-    return out.length ? out : EMPTY_ASKS;
-  }, [declutterOn, askable, dQuestions.data, dTrades.data, dBundles.data]);
+  // DEC-465: what buyers asked this seller (a question, a trade offer, a bundle request): one more section of the badge's
+  // one read; its four old reads (listings, questions, trades, bundle requests) are made only on the fallback.
+  const dAsks = useQuery({ queryKey: ["declutter", "seller-asks", uid], queryFn: () => sellerAsksApi().then((m) => (m ? m.fetchSellerAsksOld(uid) : untilReload())), enabled: !!uid && declutterOn && fallback("seller_asks"), staleTime: CORE_STALE });
   const backout = useBackoutNotices(uid || null, { enabled: fallback("backout") });
   // The sections on their old call right now: the live refresh refetches those keys itself (see refresh below).
   const onOldCall = useRef(new Set<BadgeSection>());
-  onOldCall.current = new Set((["cart", "offers", "refund_todos", "free_asks", "backout", "shop_orders"] as BadgeSection[]).filter(fallback));
+  onOldCall.current = new Set((["cart", "offers", "refund_todos", "free_asks", "seller_asks", "backout", "shop_orders"] as BadgeSection[]).filter(fallback));
 
   const live = !!opts.live;
   useEffect(() => {
@@ -206,10 +190,10 @@ export function useNeedsYouTodos(
       queryClient.invalidateQueries({ queryKey: ["declutter", "my-offers"], ...how("offers") });
       queryClient.invalidateQueries({ queryKey: ["declutter", "my-refund-todos"], ...how("refund_todos") });
       queryClient.invalidateQueries({ queryKey: ["declutter", "free-asks-to-pick", uid], ...how("free_asks") });
-      queryClient.invalidateQueries({ queryKey: ["declutter", "trades", "seller", uid] });
-      queryClient.invalidateQueries({ queryKey: ["declutter", "bundle-requests", "seller", uid] });
-      queryClient.invalidateQueries({ queryKey: ["declutter", "mine", uid] });
-      queryClient.invalidateQueries({ queryKey: ["declutter", "unanswered-questions", uid] });
+      queryClient.invalidateQueries({ queryKey: ["declutter", "seller-asks", uid], ...how("seller_asks") });
+      queryClient.invalidateQueries({ queryKey: ["declutter", "seller-reports", uid] });
+      // The reports read reuses the sale cards' keys within their fresh window: mark them stale (no refetch of their own).
+      for (const k of ["problems", "problem", "handover", "refund-request"]) queryClient.invalidateQueries({ queryKey: ["declutter", k], refetchType: "none" });
     };
     const schedule = () => {
       if (hidden()) {
@@ -251,7 +235,7 @@ export function useNeedsYouTodos(
   useEffect(() => {
     if (!live || !uid) return;
     const isSection = (key: readonly unknown[]) =>
-      (key[0] === "declutter" && (key[1] === "my-cart" || key[1] === "my-offers" || key[1] === "my-refund-todos" || key[1] === "free-asks-to-pick")) ||
+      (key[0] === "declutter" && (key[1] === "my-cart" || key[1] === "my-offers" || key[1] === "my-refund-todos" || key[1] === "free-asks-to-pick" || key[1] === "seller-asks" || key[1] === "unanswered-questions" || key[1] === "trades" || key[1] === "bundle-requests")) ||
       (key[0] === "shops" && key[1] === "shop-orders") ||
       (key[0] === "activity" && key[1] === "backout");
     return queryClient.getQueryCache().subscribe((event) => {
@@ -295,6 +279,24 @@ export function useNeedsYouTodos(
     () => (awaitingKey ? awaitingKey.split(",").map((order_id) => ({ order_id, reporter_side: "seller", awaits_buyer: true })) : EMPTY_PROBLEMS),
     [awaitingKey],
   );
+  // DEC-465: a buyer's report waiting on the seller's side (Selling's "To answer" counts it). Read only for a member with
+  // paid sales, after the cart is in, on the sale cards' own keys (fetchSellerReportOrderIds).
+  const sellerPaid = useMemo(() => cartLines.filter((l) => l.my_side === "seller" && l.status === "paid" && !!l.order_id), [cartLines]);
+  const reportKey = sellerPaid.map((l) => `${l.order_id}:${l.order_status}`).sort().join(",");
+  const dReports = useQuery({
+    queryKey: ["declutter", "seller-reports", uid, reportKey, refundsOn],
+    queryFn: () => sellerReportsApi().then((m) => (m ? m.fetchSellerReportOrderIds(queryClient, sellerPaid, refundsOn) : untilReload())),
+    enabled: !!uid && declutterOn && sellerPaid.length > 0,
+    staleTime: CORE_STALE,
+  });
+  const askRows = useMemo(() => {
+    if (!declutterOn) return EMPTY_ASKS;
+    const out: SellerAsk[] = [];
+    for (const r of (dAsks.data ?? []) as SellerAskRow[]) out.push({ kind: r.kind, id: r.id, itemId: r.item_id ?? undefined, title: r.title, due: r.due, count: r.count ?? undefined });
+    const titleOf = new Map(sellerPaid.map((l) => [l.order_id as string, l.item_title]));
+    for (const id of dReports.data ?? []) out.push({ kind: "report", id, title: titleOf.get(id) ?? null, due: null });
+    return out.length ? out : EMPTY_ASKS;
+  }, [declutterOn, dAsks.data, dReports.data, sellerPaid]);
   const continueDays = useContinueDays(inProgressJobIds([...postedJobs, ...apps.map((a) => a.job)]));
   const derive = useHomeDerive();
   const helperNames = opts.helperNames ?? EMPTY_NAMES;

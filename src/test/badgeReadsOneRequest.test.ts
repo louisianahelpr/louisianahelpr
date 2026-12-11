@@ -4,6 +4,7 @@
  * public.my_badge_reads(p_keys) answers cart, offers, refund todos, free asks, back-out notices and shop orders in one
  * request (src/lib/badgeReads.ts seeds each into the key its screens read). This drives the real useNeedsYouTodos
  * against a fake client that counts every call:
+ *   (seven sections since DEC-465: seller_asks, the buyer questions, trade offers and bundle requests waiting on the seller)
  *   1. the RPC answers every section: ONE request, no old call, and the to-dos still come from the seeded rows;
  *   2. one section comes back null: ONLY that section makes its old call, and its to-do still shows;
  *   3. the RPC is not deployed (PGRST202): all six old calls, as before;
@@ -37,7 +38,7 @@ const FREE = [
   { item_id: "f1", created_at: "2026-11-01T11:00:00Z", declutter_items: { title: "Patio chairs" } },
 ];
 const ORDER = { id: "so1", status: "held", accept_by: "2099-01-01T00:00:00Z", total_cents: 1240, shop_order_lines: [{ title: "Pecan pralines" }] };
-const ALL_SECTIONS = { cart: [], offers: [], refund_todos: [REFUND()], free_asks: FREE, backout: [], shop_orders: [ORDER] };
+const ALL_SECTIONS = { cart: [], offers: [], refund_todos: [REFUND()], free_asks: FREE, backout: [], shop_orders: [ORDER], seller_asks: [] };
 
 vi.mock("@/hooks/useActivityData", () => ({
   CORE_STALE: 60_000,
@@ -54,7 +55,7 @@ vi.mock("@/integrations/supabase/client", () => {
   const table = (name: string) => {
     const rows = name === "declutter_free_requests" ? FREE : name === "shop_orders" ? [ORDER] : [];
     const q: Record<string, unknown> = {};
-    for (const m of ["select", "eq", "is", "not", "or", "order", "limit", "in"]) q[m] = () => q;
+    for (const m of ["select", "eq", "is", "not", "or", "order", "limit", "in", "gt"]) q[m] = () => q;
     q.then = (res: (v: unknown) => unknown) => {
       rig.calls.push(`from:${name}`);
       return Promise.resolve({ data: rows, error: null }).then(res);
@@ -78,11 +79,10 @@ vi.mock("@/integrations/supabase/client", () => {
   };
 });
 
-// DEC-465: Selling's questions, trade offers and bundle requests are read on the tab's own keys (not in my_badge_reads),
-// whatever the badge read answers: the listings (declutter_items) and the trade offers (declutter_swap_offers);
-// the bundle-request read stops at this mock, which has no gt.
-const ASK_CALLS = ["from:declutter_items", "from:declutter_swap_offers"];
-const OLD_CALLS = ["rpc:declutter_my_cart", "rpc:declutter_my_offers", "rpc:declutter_my_refund_todos", "from:declutter_free_requests", "from:backout_notices", "from:shop_orders"];
+// DEC-465: the old calls behind the 'seller_asks' section (listings, trade offers, bundle requests and their buyer names),
+// made only when the section falls back; no unanswered-questions read here (the mock has no listings).
+const ASK_OLD_CALLS = ["from:declutter_items", "from:declutter_swap_offers", "from:declutter_bundle_requests", "rpc:declutter_my_bundle_buyer_names"];
+const OLD_CALLS = ["rpc:declutter_my_cart", "rpc:declutter_my_offers", "rpc:declutter_my_refund_todos", "from:declutter_free_requests", "from:backout_notices", "from:shop_orders", ...ASK_OLD_CALLS];
 const WANT_TODOS = ["Answer a refund request", "Pick who gets Patio chairs"];
 
 function run(opts: { appRetry?: boolean } = {}) {
@@ -108,10 +108,8 @@ describe("the To-do badge's one read (my_badge_reads)", () => {
     await waitFor(() => expect(titles(result)).toEqual(expect.arrayContaining(WANT_TODOS)));
     expect(titles(result).some((t) => /Pecan pralines/.test(t))).toBe(true);
     await settle();
-    expect(rig.keys).toEqual([["backout", "cart", "delivery_online", "free_asks", "offers", "refund_todos", "shop_orders"]]);
-    // Not one old call: no other rpc and no backout or free-ask table read (the DEC-465 ask reads are counted apart).
-    expect(rig.calls.filter((c) => c.startsWith("rpc:"))).toEqual(["rpc:my_badge_reads"]);
-    expect(rig.calls.filter((c) => c === "from:backout_notices" || c === "from:declutter_free_requests")).toEqual([]);
+    expect(rig.keys).toEqual([["backout", "cart", "delivery_online", "free_asks", "offers", "refund_todos", "seller_asks", "shop_orders"]]);
+    expect(rig.calls).toEqual(["rpc:my_badge_reads"]);
     // Inventory floor: the read covers all six sections this guard counts.
     expect(rig.keys[0].length).toBeGreaterThan(5);
   });
@@ -121,7 +119,7 @@ describe("the To-do badge's one read (my_badge_reads)", () => {
     const { result } = run();
     await waitFor(() => expect(titles(result)).toEqual(expect.arrayContaining(WANT_TODOS)));
     await settle();
-    expect(rig.calls.filter((c) => !ASK_CALLS.includes(c)).sort()).toEqual(["rpc:declutter_my_refund_todos", "rpc:my_badge_reads"]);
+    expect(rig.calls.sort()).toEqual(["rpc:declutter_my_refund_todos", "rpc:my_badge_reads"]);
   });
 
   it("not deployed yet (PGRST202): every old call, as before", async () => {
@@ -129,7 +127,7 @@ describe("the To-do badge's one read (my_badge_reads)", () => {
     const { result } = run();
     await waitFor(() => expect(titles(result)).toEqual(expect.arrayContaining(WANT_TODOS)));
     await settle();
-    expect(rig.calls.filter((c) => c !== "rpc:my_badge_reads").sort()).toEqual([...OLD_CALLS, ...ASK_CALLS].sort());
+    expect(rig.calls.filter((c) => c !== "rpc:my_badge_reads").sort()).toEqual([...OLD_CALLS].sort());
   });
 
   it("any other failure: every old call, so the badge never goes blank", async () => {
@@ -137,7 +135,7 @@ describe("the To-do badge's one read (my_badge_reads)", () => {
     const { result } = run();
     await waitFor(() => expect(titles(result)).toEqual(expect.arrayContaining(WANT_TODOS)));
     await settle();
-    expect(rig.calls.filter((c) => c !== "rpc:my_badge_reads").sort()).toEqual([...OLD_CALLS, ...ASK_CALLS].sort());
+    expect(rig.calls.filter((c) => c !== "rpc:my_badge_reads").sort()).toEqual([...OLD_CALLS].sort());
   });
 
   it("does not retry a failed read: under the app's default retries the fallback still starts at once", async () => {

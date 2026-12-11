@@ -20,11 +20,16 @@
  * @mutate src/lib/declutter/declutterTodos.ts |   for (const a of asks) { |   for (const a of []) {
  * @mutate src/pages/home/homeDashboard/needsYouTodos.ts | i.declutterProblems ?? [], i.declutterAsks ?? [] | i.declutterProblems ?? [], []
  * @mutate src/pages/home/homeDashboard/useNeedsYouTodos.ts | declutterAsks: askRows, | declutterAsks: EMPTY_ASKS,
+ * @mutate src/lib/declutter/declutterTodos.ts | a.kind === "report" | a.kind === "none"
+ * @mutate src/pages/home/homeDashboard/useNeedsYouTodos.ts | for (const id of dReports.data ?? []) | for (const id of [])
+ * @mutate src/pages/home/homeDashboard/useNeedsYouTodos.ts | if (declutterOn) sections.push("cart", "offers", "free_asks", "seller_asks"); | if (declutterOn) sections.push("cart", "offers", "free_asks");
+ * @mutate supabase/migrations/20261211190000_q4_98_badge_reads_seller_asks.sql | AND q.answer IS NULL AND q.removed_at IS NULL | AND q.removed_at IS NULL
  * @mutate supabase/functions/_shared/smsPolicy.ts | "/declutter?tab=buying", "/declutter?tab=selling"]); | ]);
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { declutterTodos, type SellerAsk } from "@/lib/declutter/declutterTodos";
+import { isDeclutterBuyingTodo } from "@/lib/declutter/buyingTodo";
 import type { CartLine, MyOffer } from "@/lib/declutter/api";
 import type { MyRefundTodo } from "@/lib/declutter/refundRequests";
 import { buildSmsBody, smsLinkPath } from "../../../supabase/functions/_shared/smsPolicy";
@@ -138,17 +143,46 @@ describe("Q4-98 DEC-465: the seller's questions, trade offers and bundle request
     expect(withAsks([ask({ kind: "trade", due: inHours(-1) })])).toEqual([]);
     expect(withAsks([])).toEqual([]);
   });
-  it("DEC-465 the hook reads the three asks on Selling's own keys and hands them to the derive", () => {
+  it("DEC-465 the hook takes the asks from the badge's one read; the old reads are the fallback only", () => {
     const hook = readFileSync("src/pages/home/homeDashboard/useNeedsYouTodos.ts", "utf8");
-    expect(hook).toContain('["declutter", "trades", "seller", uid]');
-    expect(hook).toContain('["declutter", "bundle-requests", "seller", uid]');
-    expect(hook).toContain('"unanswered-questions", uid');
+    expect(hook).toContain('sections.push("cart", "offers", "free_asks", "seller_asks")');
+    expect(hook).toContain('enabled: !!uid && declutterOn && fallback("seller_asks")');
+    expect(hook).toContain('...how("seller_asks")');
+    // A buyer's report on a sale is read on the sale cards' own keys and becomes a "report" row.
+    expect(hook).toContain("for (const id of dReports.data ?? []) out.push({ kind: \"report\"");
+    expect(hook).toContain("m.fetchSellerReportOrderIds(queryClient, sellerPaid, refundsOn)");
+    expect(hook).not.toContain("fetchMyTrades");
+    expect(hook).not.toContain("fetchUnansweredQuestions");
+    expect(readFileSync("src/lib/badgeReads.ts", "utf8")).toContain('["declutter", "seller-asks", uid]');
     expect(readFileSync("src/pages/home/homeDashboard/needsYouTodos.ts", "utf8")).toContain("i.declutterAsks ?? []");
+  });
+  it("DEC-465 the newest my_badge_reads returns seller_asks: questions on live or paused listings, open trades and bundle requests before respond_by", () => {
+    const sql = readFileSync(MIG + newest(/FUNCTION\s+public\.my_badge_reads/), "utf8");
+    expect(sql).toContain("'seller_asks' = ANY (p_keys)");
+    expect(sql).toMatch(/i\.status IN \('live', 'paused'\) AND q\.answer IS NULL AND q\.removed_at IS NULL/);
+    expect(sql).toMatch(/t\.status = 'open' AND t\.respond_by > now\(\)/);
+    expect(sql).toMatch(/b\.status = 'open' AND b\.respond_by > now\(\)/);
+  });
+  it("DEC-465 the Selling count equals the To answer chip for one question, one trade, one bundle and one buyer report", () => {
+    const asks = [
+      ask({}),
+      ask({ kind: "trade", id: "t1", due: inHours(40) }),
+      ask({ kind: "bundle", id: "b1", title: null, count: 3, due: inHours(30) }),
+      ask({ kind: "report", id: "o9", itemId: undefined, title: "Brass lamp" }),
+    ];
+    const rows = withAsks(asks).map((r) => r.item);
+    // NeedsYouBridge: declutterSelling = declutter - the buying-tab ones. The chip: questions + trades + bundles + reports.
+    const selling = rows.length - rows.filter(isDeclutterBuyingTodo).length;
+    const chip = { questions: 1, trades: 1, bundles: 1, reports: 1 };
+    expect(selling).toBe(chip.questions + chip.trades + chip.bundles + chip.reports);
+    const report = rows.find((r) => r.id === "da-report-o9");
+    expect(report?.title).toBe("Answer a problem report on Brass lamp");
+    expect(report?.to).toBe("/declutter?tab=selling&order=o9");
   });
   it("DEC-465 every new row string exists in English and Spanish", () => {
     const en = readFileSync("src/lib/i18n/enDeclTodos.ts", "utf8");
     const es = readFileSync("src/lib/i18n/esDeclTodos.ts", "utf8");
-    for (const k of ["dt.yourItem", "dt.askQuestion", "dt.askQuestionAction", "dt.askTrade", "dt.askTradeAction", "dt.askBundle", "dt.askBundleAction"]) {
+    for (const k of ["dt.yourItem", "dt.askQuestion", "dt.askQuestionAction", "dt.askTrade", "dt.askTradeAction", "dt.askBundle", "dt.askBundleAction", "dt.askReport", "dt.askReportAction"]) {
       expect(en).toContain(`"${k}"`);
       expect(es).toContain(`"${k}"`);
     }

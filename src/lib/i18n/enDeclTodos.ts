@@ -53,4 +53,6 @@ export const enDeclTodos = {
   "dt.askTradeAction": "Answer offer",
   "dt.askBundle": "Answer a bundle request for {n} items",
   "dt.askBundleAction": "Answer request",
+  "dt.askReport": "Answer a problem report on {item}",
+  "dt.askReportAction": "Answer report",
 } as const;

@@ -48,4 +48,6 @@ export const esDeclTodos: Record<keyof typeof enDeclTodos, string> = {
   "dt.askTradeAction": "Responder oferta",
   "dt.askBundle": "Responda una solicitud de paquete de {n} artículos",
   "dt.askBundleAction": "Responder solicitud",
+  "dt.askReport": "Responda un reporte de problema sobre {item}",
+  "dt.askReportAction": "Responder reporte",
 } as const;

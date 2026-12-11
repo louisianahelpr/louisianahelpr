@@ -24,7 +24,7 @@ import { groupFreeAsks } from "@/lib/declutter/freeAsks";
 import { handOnlineFromBadge } from "@/lib/helprTasks/onlineHandoff";
 import type { OnlineStatus } from "@/lib/helprTasks/online";
 
-export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders";
+export type BadgeSection = "cart" | "offers" | "refund_todos" | "free_asks" | "backout" | "shop_orders" | "seller_asks";
 
 /** The React Query key each section is seeded into: the key its screens and the old single call use. */
 export function badgeSectionKey(section: BadgeSection, uid: string): readonly unknown[] {
@@ -41,6 +41,9 @@ export function badgeSectionKey(section: BadgeSection, uid: string): readonly un
       return backoutNoticesKey(uid);
     case "shop_orders":
       return ["shops", "shop-orders", uid];
+    case "seller_asks":
+      // DEC-465: what buyers asked this seller (questions, trade offers, bundle requests), SellerAskRow[].
+      return ["declutter", "seller-asks", uid];
   }
 }
 

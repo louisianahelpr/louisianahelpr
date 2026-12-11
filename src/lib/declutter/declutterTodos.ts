@@ -12,10 +12,11 @@ export interface TodoProblem {
 }
 /**
  * DEC-465: what a buyer asked the seller that is still waiting on the seller (the same three things Selling's "To answer"
- * chip counts besides offers, reports and free asks): a question, an open trade offer, an open bundle request.
+ * chip counts besides offers and free asks): a question, an open trade offer, an open bundle request, and a buyer's
+ * report on a sale (kind "report": id = the order id, which the row opens).
  */
 export interface SellerAsk {
-  kind: "question" | "trade" | "bundle";
+  kind: "question" | "trade" | "bundle" | "report";
   id: string;
   /** The listing's title (a bundle has none: its item count is in `count`). */
   title: string | null;
@@ -268,6 +269,8 @@ export function declutterTodos(
     const n = a.count ?? 0;
     const row = a.kind === "question"
       ? { title: w("dt.askQuestion", `Answer a question about ${title}`, { item: title }), to: `/declutter/item/${a.itemId ?? a.id}`, action: w("dt.askQuestionAction", "Answer") }
+      : a.kind === "report"
+        ? { title: w("dt.askReport", `Answer a problem report on ${title}`, { item: title }), to: `/declutter?tab=selling&order=${a.id}`, action: w("dt.askReportAction", "Answer report") }
       : a.kind === "trade"
         ? { title: w("dt.askTrade", `Answer a trade offer for ${title}`, { item: title }), to: "/declutter?tab=selling", action: w("dt.askTradeAction", "Answer offer") }
         : { title: w("dt.askBundle", `Answer a bundle request for ${n} items`, { n }), to: "/declutter?tab=selling", action: w("dt.askBundleAction", "Answer request") };

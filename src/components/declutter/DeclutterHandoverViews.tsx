@@ -373,7 +373,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
             // D2-9 (owner 2026-10-29): no "Report a problem" button until the booked pickup is over (pickupTimeOver). D2-2: none while a problem is open.
             const report = !problem ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
               onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> : null;
-            const answer = booking?.slot_start && !problem ? <NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} free={order.lines.every((l) => l.price_cents === 0)} /> : null;
+            const answer = booking?.slot_start && !problem ? <NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} porch={order.handover === "porch"} free={order.lines.every((l) => l.price_cents === 0)} /> : null;
             return sellerNextFirst
               ? <>{answer}<SellerAfterActions order={order} booking={booking} itemsCents={items} problemOpen={!!problem} refunded={fullRefund}>{noShow}{report}</SellerAfterActions></>
               : <>{noShow}{answer}{report}</>;
@@ -451,7 +451,7 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
     // Q2632 (audit 1102c R7): at a safe meeting spot the seller hands it over: "Handed over", "from the meeting time".
     const meet = order.handover === "meetup";
     const done = meet ? t("dho.handedOver") : t("dho.pickedUp");
-    const from = meet ? t("dho.meetingTime") : t("dho.pickupTime");
+    const from = orderWhen(slotStart); // DEC-190: the clock time, not "the pickup time"
     // A buyer's no-show report: the card's answer is the seller's way forward (the server refuses Picked up: no_show_reported).
     if (handoverRow.data?.no_show_reported_at) return null;
     // Owner 10-30: the seller's word waits for the buyer. Said once; toasts for a confirmation show nothing (toastPolicy).
@@ -497,7 +497,7 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
   // Audit 1028 D1-12: its own block, so "I got it" never sits edge to edge with "Report a problem" below it.
   return (
     <div>
-      <Button type="button" variant="primary" size={porchBuyer ? "md" : "sm"} className={porchBuyer ? "w-full" : undefined} disabled={confirm.isPending} onClick={() => setAsking(true)} data-got-it-button="">
+      <Button type="button" variant="primary" size="md" className="w-full" disabled={confirm.isPending} onClick={() => setAsking(true)} data-got-it-button="">
         {t("dho.gotIt")}
       </Button>
       {waitsForSlot && !free && <p className="mt-1 text-ds-13 text-muted-foreground" data-got-it-asks="">{t("dho.gotItAsks") /* FTU-1159 */}</p>}
@@ -578,7 +578,7 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
       {/* The shops' handover pattern (ShopHandoverActions): a hidden camera input opened by a real button. */}
       <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1} disabled={photo.isPending}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) setPreview(f); e.target.value = ""; }} />
-      <Button type="button" variant={posted ? "outline" : "primary"} size="sm" disabled={photo.isPending} onClick={() => document.getElementById(fileId)?.click()}>
+      <Button type="button" variant={posted ? "outline" : "primary"} size="md" className="w-full" disabled={photo.isPending} onClick={() => document.getElementById(fileId)?.click()}>
         {photo.isPending ? t("dho.saving") : posted ? t("dho.retake") : t("dho.takePorch")}
       </Button>
       {!posted && (

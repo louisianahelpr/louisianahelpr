@@ -345,9 +345,9 @@ describe("Q3-18 the porch pickup moment", () => {
     const src = code(CARD);
     expect(src).toContain('const porchOutBuyer = order.handover === "porch" && order.side === "buyer" && !!handoverRow.data?.set_out_at;');
     expect(src).toContain("trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)}");
-    expect(src).toContain('size={porchBuyer ? "md" : "sm"} className={porchBuyer ? "w-full" : undefined}');
+    expect(src).toContain('size="md" className="w-full"');
     // The porch panel on the card is the seller's only: no buyer PorchPanel, and it has no pickup photo button.
-    expect(src).toContain('{booking?.slot_start && order.handover === "porch" && order.side === "seller" && <PorchPanel');
+    expect(src).toContain('{booking?.slot_start && order.handover === "porch" && order.side === "seller" && <AfterSpotConfirmed orderId={order.orderId}><PorchPanel');
     expect(src).not.toMatch(/order\.side === "buyer" && <PorchPanel/);
     expect(src).not.toContain("data-pickup-photo-button");
     expect(src).not.toContain("dho.addPickupPhoto");

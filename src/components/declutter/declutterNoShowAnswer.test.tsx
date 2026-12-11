@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx | disabled={answer.isPending \|\| !note.trim()} | disabled={answer.isPending}
  * Audit 12-1 #6: both cards and the "They didn't show" button were English in Spanish mode.
  * @mutate src/lib/i18n/esDeclPanels.ts |   "dns.answerBy": "Responda antes del {when}.", |   "dns.answerBy": "Answer by {when}.",
- * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |         {t(delivery ? "dns.toldNotDelivered" : "dns.toldNoShow", { when: when(by) })} |         You told us the seller didn't show. The seller has until {when(by)} to answer.
+ * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |         {delivery && <>{t("dns.toldNotDelivered", { when: when(by) })}{" "}</>} |         You told us the seller didn't show. The seller has until {when(by)} to answer. 
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -52,7 +52,7 @@ describe("a buyer's no-show report on the order card", () => {
     state.handover = reported;
     show("buyer");
     const told = await screen.findByRole("status");
-    expect(told.textContent).toMatch(/The seller has until .* to answer/);
+    expect(told.textContent).not.toMatch(/to answer/);
     expect(told.textContent).toContain("If they don't, you get everything back and they get a strike.");
     expect(screen.queryByRole("button")).toBeNull();
   });
@@ -100,7 +100,7 @@ describe("audit 12-1 #6: the no-show cards in Spanish", () => {
     state.handover = reported;
     show("buyer");
     const told = await screen.findByRole("status");
-    expect(told.textContent).toMatch(/^Nos dijo que el vendedor no se presentó\. El vendedor tiene hasta el .+ para responder\. Si el vendedor no responde, usted recibe todo de vuelta/);
+    expect(told.textContent).toMatch(/^Si el vendedor no responde, usted recibe todo de vuelta/);
     expect(told.textContent).not.toMatch(/You told|If they|decides/);
     cleanup();
     show("seller", true);

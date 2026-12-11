@@ -238,10 +238,10 @@ describe("Q3-31", () => {
     expect(es).toContain("nunca baja de su precio mínimo, que empieza en la mitad de su precio");
   });
 
-  it("FTU-1235: the Declutter home ways line ends in have a Helpr list it, Spanish matches", () => {
-    expect(enDeclutter["decl.hv.ways"]).toMatch(/or have a Helpr list it$/);
-    expect(enDeclutter["decl.hv.waysMoving"]).toMatch(/or have a Helpr list it$/);
-    expect(esDeclutter["decl.hv.ways"]).toMatch(/o que un Helpr lo publique$/);
-    expect(esDeclutter["decl.hv.waysMoving"]).toMatch(/o que un Helpr lo publique$/);
+  it("FTU-1235: the Declutter home ways line ends in the one Get help selling name, Spanish matches", () => {
+    expect(enDeclutter["decl.hv.ways"]).toMatch(/or get help selling$/);
+    expect(enDeclutter["decl.hv.waysMoving"]).toMatch(/or get help selling$/);
+    expect(esDeclutter["decl.hv.ways"]).toMatch(/o pedir ayuda para vender$/);
+    expect(esDeclutter["decl.hv.waysMoving"]).toMatch(/o pedir ayuda para vender$/);
   });
 });

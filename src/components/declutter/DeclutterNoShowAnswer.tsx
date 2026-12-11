@@ -119,7 +119,7 @@ export function noShowKind(order: Pick<PaidOrder, "side" | "handover">, booking:
 }
 
 /** `quiet` (polish audit 11-27 #12): a 14px text button in the seller card's one row of secondary actions. */
-export function NoShowButton({ order, slotStart, who, quiet = false }: { order: PaidOrder; slotStart: string; who: string; quiet?: boolean }) {
+export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOver = false }: { order: PaidOrder; slotStart: string; who: string; quiet?: boolean; photoDayOver?: boolean }) {
   useLanguage();
   const qc = useQueryClient();
   const [asking, setAsking] = useState(false);
@@ -137,6 +137,9 @@ export function NoShowButton({ order, slotStart, who, quiet = false }: { order: 
   // DEC-156 (12-03): the porch buyer can't pick it up before the porch photo is in, so the seller can't say they missed
   // it until then (porch_photo_first on the server). Nothing is said while the row loads.
   if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) {
+    // DEC-171 (Q4-78 review): once the photo day is over the server takes no photo any more, so "post the porch photo" is
+    // not something the seller can do; the card's own line says the day has passed.
+    if (photoDayOver) return null;
     return handover.data ? <p className="text-sm text-muted-foreground" data-porch-photo-first="">{t("dns.porchPhotoFirst")}</p> : null;
   }
   // FTU-1146 (fix queue 12-03): once the porch photo is up the server refuses a buyer's no-show (seller_set_out), so the

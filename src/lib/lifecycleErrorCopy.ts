@@ -864,6 +864,8 @@ export const RPC_ERROR_COPY = {
     porch_day_not_yet: DC.porch_day_not_yet,
     // DEC-171 (20261211004102): the seller's photo after the booked day.
     porch_day_over: DC.porch_day_over,
+    // DEC-171 (Q4-78 review, 20261211060000): a retake after the booked day.
+    porch_photo_closed: DC.porch_photo_closed,
     // BUY-17 (20261103202118): the buyer's pickup photo waits for the seller's porch photo.
     porch_photo_not_in: "The seller hasn't posted the porch photo yet. You can take your pickup photo once it's in.",
     problem_open: DC.problem_open,

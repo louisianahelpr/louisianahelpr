@@ -10,11 +10,13 @@
  * on the same target (20261211004101). PGlite proof: src/test/pglite/q478ReportsResolveTogether.pglite.mjs.
  *
  * DEC-171 (small call S5): the seller's porch photo after the booked day is refused (porch_day_over), and a retake keeps
- * the first set_out_at and does not tell the buyer again (20261211004102). PGlite proof:
+ * the first set_out_at and does not tell the buyer again (20261211004102). The Q4-78 review (20261211060000) adds
+ * porch_photo_closed for a retake after the day, and the seller card stops offering the photo and the retake then. PGlite proof:
  * src/test/pglite/q478PorchPhotoByTheDay.pglite.mjs.
  *
- * FTU-0978: the Helpr's "Delivery done" with no payout account says "Set up payouts in Earnings" and opens
- * /profile?tab=payment (20261211004103). PGlite proof: src/test/pglite/q478DeliveryDoneSaysEarnings.pglite.mjs.
+ * FTU-0978: the Helpr's "Delivery done" with no payout account says "Set up payouts in You › Money" and opens
+ * /profile?tab=payment (20261211060100; first Earnings in 20261211004103, then renamed: the screen is called Money).
+ * PGlite proof: src/test/pglite/q478DeliveryDoneSaysEarnings.pglite.mjs. Spanish: noticeInSpanish has all three notices.
  *
  * @mutate src/components/admin/AdminReports.tsx |       <AdminMessageUserDialog profile={messageTarget} initialText={messageTarget?.opener} onClose={() => setMessageTarget(null)} /> |
  * @mutate src/components/admin/AdminReports.tsx | initialText={messageTarget?.opener} |
@@ -24,11 +26,11 @@
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |           OR (reported_type = 'declutter_wanted' AND reported_id = p_wanted_id AND status IN ('pending', 'new', 'investigating'))) |           OR false)
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql |           OR (reported_type = 'declutter_review' AND reported_id = p_review_id AND status IN ('pending', 'new', 'investigating'))) |           OR false)
  * @mutate supabase/migrations/20261211004101_q4_78_reports_resolve_together.sql | AND reported_type IN ('declutter_answer', CASE WHEN p_part = 'question' THEN 'declutter_question' END))) | AND reported_type IN ('declutter_answer')))
- * @mutate supabase/migrations/20261211004102_q4_78_porch_photo_by_the_day.sql |     IF (now() AT TIME ZONE 'America/Chicago')::date > v_day THEN |     IF false THEN
- * @mutate supabase/migrations/20261211004102_q4_78_porch_photo_by_the_day.sql |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_distance_m = v_m |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_at = now(), set_out_distance_m = v_m
- * @mutate supabase/migrations/20261211004102_q4_78_porch_photo_by_the_day.sql |       RETURN jsonb_build_object('result', 'set_out', 'distance_m', v_m, 'retake', true);\n |
- * @mutate supabase/migrations/20261211004103_q4_78_delivery_done_points_to_earnings.sql | Set up payouts in Earnings to get your | Set up payouts in Settings to get your
- * @mutate supabase/migrations/20261211004103_q4_78_delivery_done_points_to_earnings.sql |          THEN '/profile?tab=payment' ELSE | THEN '/declutter?tab=deliver' ELSE
+ * @mutate supabase/migrations/20261211060000_q4_78_porch_photo_closed_after_the_day.sql |     IF (now() AT TIME ZONE 'America/Chicago')::date > v_day THEN |     IF false THEN
+ * @mutate supabase/migrations/20261211060000_q4_78_porch_photo_closed_after_the_day.sql |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_distance_m = v_m |       UPDATE public.declutter_handovers SET set_out_photo_path = p_photo_path, set_out_at = now(), set_out_distance_m = v_m
+ * @mutate supabase/migrations/20261211060000_q4_78_porch_photo_closed_after_the_day.sql |       RETURN jsonb_build_object('result', 'set_out', 'distance_m', v_m, 'retake', true);\n |
+ * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql | Set up payouts in You › Money to get your | Set up payouts in Settings to get your
+ * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql |          THEN '/profile?tab=payment' ELSE | THEN '/declutter?tab=deliver' ELSE
  * @mutate src/lib/declutter/errors.ts |   porch_day_over: "Your pickup day has passed. Pick another day with the buyer.",\n |
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -41,6 +43,7 @@ import { blankSqlComments } from "@/test/helpers/blankNonCode";
 import { DECLUTTER_ERROR_COPY } from "@/lib/declutter/errors";
 import { enDeclErrors } from "@/lib/i18n/enDeclErrors";
 import { esDeclErrors } from "@/lib/i18n/esDeclErrors";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const db = vi.hoisted(() => ({
   tables: {} as Record<string, unknown[]>,
@@ -207,7 +210,7 @@ describe("Q4-78 DEC-574: an admin action resolves every open report on the same 
 describe("Q4-78 DEC-171: the porch photo is by the booked day, and a retake keeps the clock", () => {
   it("DEC-171: the seller's photo after the booked day is refused with porch_day_over, before anything is written", () => {
     const b = body("declutter_porch_photo");
-    const gate = b.indexOf("IF (now() AT TIME ZONE 'America/Chicago')::date > v_day THEN RAISE EXCEPTION 'porch_day_over'");
+    const gate = b.indexOf("IF (now() AT TIME ZONE 'America/Chicago')::date > v_day THEN IF EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o.id AND h.set_out_at IS NOT NULL) THEN RAISE EXCEPTION 'porch_photo_closed' USING ERRCODE = '55000', HINT = 'Your pickup day has passed, so the porch photo can''t be changed now.'; END IF; RAISE EXCEPTION 'porch_day_over'");
     expect(gate).toBeGreaterThan(-1);
     expect(gate).toBeLessThan(b.indexOf("UPDATE public.declutter_handovers"));
     expect(b.indexOf("IF v_side = 'seller' THEN SELECT COALESCE(b.pickup_day")).toBeLessThan(gate);
@@ -226,11 +229,18 @@ describe("Q4-78 DEC-171: the porch photo is by the booked day, and a retake keep
   });
 });
 
-describe("Q4-78 FTU-0978: Delivery done points to Earnings", () => {
-  it("FTU-0978: no payout account says Earnings and opens /profile?tab=payment; paid keeps Deliver", () => {
+describe("Q4-78 FTU-0978: Delivery done points to You › Money", () => {
+  it("FTU-0978: no payout account says You › Money and opens /profile?tab=payment; paid keeps Deliver", () => {
     const b = body("helpr_task_confirm");
-    expect(b).toContain(`format('"%s" is delivered. Set up payouts in Earnings to get your $%s. We send it as soon as you do.',`);
+    expect(b).toContain(`format('"%s" is delivered. Set up payouts in You › Money to get your $%s. We send it as soon as you do.',`);
+    expect(b).not.toContain("Set up payouts in Earnings");
     expect(b).not.toContain("Set up payouts in Settings");
     expect(b).toContain("CASE WHEN NOT EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.user_id = t.helpr_id AND pr.stripe_account_id IS NOT NULL) THEN '/profile?tab=payment' ELSE '/declutter?tab=deliver' END, t.customer_id);");
+  });
+
+  it("FTU-0978: the title and both messages of Delivery done have Spanish", () => {
+    expect(noticeInSpanish("Delivery done")).toBe("Entrega terminada");
+    expect(noticeInSpanish('"Lamp" is delivered. Set up payouts in You › Money to get your $12.00. We send it as soon as you do.')).toContain("Perfil › Dinero");
+    expect(noticeInSpanish('"Lamp" is delivered. $12.00 is on its way to your payout account.')).toContain("se entregó");
   });
 });

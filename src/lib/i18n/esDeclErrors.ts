@@ -326,4 +326,6 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.away_seller_out": "Ahora no puede vender en Declutter, así que sus anuncios siguen en pausa.",
   // DEC-361 (fix queue 1203 Q4-80).
   "de.listing_no_pickup_spot": "Este anuncio no tiene una dirección de recogida guardada. Quítelo y publíquelo otra vez para cambiar su precio.",
+  // DEC-171 (Q4-78 review): a retake after the booked day.
+  "de.porch_photo_closed": "Ya pasó su día de recogida, así que ya no se puede cambiar la foto del porche.",
 };

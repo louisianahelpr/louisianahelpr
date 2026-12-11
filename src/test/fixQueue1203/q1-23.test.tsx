@@ -7,7 +7,7 @@
  * The tests here pin the migrations' text and the client halves.
  *
  * @mutate supabase/migrations/20261209162206_q4_70_block_honours_cancel_waivers.sql |     IF v_helpr_blocks THEN\n      INSERT INTO public.job_cancel_id_waivers | IF false THEN\n      INSERT INTO public.job_cancel_id_waivers
- * @mutate supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
+ * @mutate supabase/migrations/20261211190000_q4_128_no_show_notice_says_how_to_dispute.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     !arrivalEstablished(job) && |     !job.helper_arrived_at &&
  * @mutate supabase/migrations/20261206163414_no_show_alert_reaches_hired_helpr.sql |       AND j.status IN ('accepted', 'in_progress') |       AND j.status = 'accepted'
  * @mutate src/components/notificationPanel/quickActions.ts |     return { label: seeApplicantsLabel, href: destinationOf(n) ?? "/posts" }; |     return { label: postAgainLabel, href: "/post-job" };
@@ -18,7 +18,7 @@
  * @mutate src/components/profile/WarningsTab.tsx | {typeLabel(v.violation_type)} | {v.violation_type.replace(/_/g, " ")}
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -232,19 +232,19 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
   });
 
   it("JOB-254: a bare I've arrived claim no longer takes away the poster's No-show or Cancel", () => {
-    const m = sql("supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql");
-    const started = m.slice(m.indexOf("CREATE OR REPLACE FUNCTION public.job_work_started"), m.indexOf("CREATE OR REPLACE FUNCTION public.report_helper_no_show"));
+    const started = effectiveDefs("supabase/migrations").get("job_work_started")?.stmt ?? ""; // the newest job_work_started
     expect(started).toContain("j.helper_arrival_verified_at IS NOT NULL");
     expect(started).not.toContain("poster_confirmed_arrival_at"); // Q423: the poster's own tap is never evidence in their cancel
     expect(started).not.toContain("helper_arrived_at");
     expect(started).toContain("t.status IN ('working', 'done')");
-    const report = m.slice(m.indexOf("CREATE OR REPLACE FUNCTION public.report_helper_no_show"));
+    const newest = sql("supabase/migrations/20261211190000_q4_128_no_show_notice_says_how_to_dispute.sql"); // the newest report_helper_no_show
+    const report = newest.slice(newest.indexOf("CREATE OR REPLACE FUNCTION public.report_helper_no_show"));
     expect(report).toContain("IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN");
     expect(report).not.toMatch(/IF v_arrived_at IS NOT NULL OR/);
     // GUARD 0b is kept.
     expect(report).toContain("IF v_near_miss_at IS NOT NULL AND v_near_miss_at > now() - interval '12 hours' THEN");
-    expect(m).toContain("REVOKE ALL ON FUNCTION public.job_work_started(uuid) FROM PUBLIC, anon, authenticated;");
-    expect(m).toContain("REVOKE ALL ON FUNCTION public.report_helper_no_show(uuid) FROM PUBLIC, anon;");
+    expect(readdirSync(resolve(ROOT, "supabase/migrations")).filter((f) => f.endsWith(".sql")).some((f) => sql(`supabase/migrations/${f}`).includes("REVOKE ALL ON FUNCTION public.job_work_started(uuid) FROM PUBLIC, anon, authenticated;"))).toBe(true);
+    expect(newest).toContain("REVOKE ALL ON FUNCTION public.report_helper_no_show(uuid) FROM PUBLIC, anon;");
     // The app's No-show chip reads the same rule.
     const step = code("src/pages/posts/postedJobCard/steps/InProgressStep.tsx");
     const chip = step.slice(step.indexOf("const showNoShow ="), step.indexOf("const showSos"));

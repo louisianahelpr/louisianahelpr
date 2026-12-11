@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211180000_q4_97_wanted_pairs_text_index.sql (fix queue, packet Q4-97, DEC-432).
+ * PGlite proof for 20261211181500_q4_97_wanted_pairs_text_index.sql (fix queue, packet Q4-97, DEC-432).
  *
  *   node src/test/pglite/q497WantedPairsIndex.pglite.mjs                     # GREEN: new pairs
  *   NEW_MIGRATION=skip node src/test/pglite/q497WantedPairsIndex.pglite.mjs  # RED: old pairs (no search_tsv, no GIN)
@@ -15,7 +15,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIGDIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW = readFileSync(MIGDIR + "20261211180000_q4_97_wanted_pairs_text_index.sql", "utf8");
+const NEW = readFileSync(MIGDIR + "20261211181500_q4_97_wanted_pairs_text_index.sql", "utf8");
 const OLD = readFileSync(MIGDIR + "20261030221255_declutter_wanted_match_and_manage.sql", "utf8");
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;

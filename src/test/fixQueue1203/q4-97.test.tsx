@@ -227,15 +227,15 @@ describe("Q4-97 DEC-417 DEC-418 Wanted alerts", () => {
   });
 });
 
-// @mutate supabase/migrations/20261211180000_q4_97_wanted_pairs_text_index.sql |      AND i.search_tsv @@ q.tsq |      AND to_tsvector('english', i.title \|\| ' ' \|\| i.description) @@ public.declutter_wanted_tsquery(w.what)
+// @mutate supabase/migrations/20261211181500_q4_97_wanted_pairs_text_index.sql |      AND i.search_tsv @@ q.tsq |      AND to_tsvector('english', i.title \|\| ' ' \|\| i.description) @@ public.declutter_wanted_tsquery(w.what)
 describe("Q4-97 DEC-432 Wanted matches use the listing text index", () => {
   const defs = effectiveDefs(join(root, "supabase/migrations"));
   const def = defs.get("declutter_wanted_pairs");
   const body = blankSqlComments(def?.stmt ?? "");
-  const mig = blankSqlComments(readFileSync(join(root, "supabase/migrations/20261211180000_q4_97_wanted_pairs_text_index.sql"), "utf8"));
+  const mig = blankSqlComments(readFileSync(join(root, "supabase/migrations/20261211181500_q4_97_wanted_pairs_text_index.sql"), "utf8"));
 
   it("DEC-432: the newest pairs reads the stored search_tsv, builds the post's tsquery once and narrows by latitude first", () => {
-    expect(def?.file).toBe("20261211180000_q4_97_wanted_pairs_text_index.sql");
+    expect(def?.file).toBe("20261211181500_q4_97_wanted_pairs_text_index.sql");
     expect(body).toContain("i.search_tsv @@ q.tsq");
     expect(body).toContain("OFFSET 0) q");
     expect(body).not.toContain("to_tsvector(");

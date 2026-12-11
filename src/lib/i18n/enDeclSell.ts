@@ -603,7 +603,7 @@ export const enDeclSell = {
   "ddv.v.photoWhy": "Large items go only to Helprs with a truck, so we ask for a photo. Only you and Louisiana Helpr's team can see it.",
   "ddv.q11.stillInHand": "{who} picked it up {at} and hasn't marked it delivered. If you have it, tap \"I got it\". If not, report a problem. Your money stays held until then.",
   "ddv.q11.soon": "soon",
-  "ddv.q11.nobodysFault": "You'd get back what you paid, less what the delivery cost, which pays the Helpr for the trip, and less the small part the card network kept for the payment, which it doesn't give back.",
+  "ddv.q11.nobodysFault": "You get back what you paid, less what the delivery cost, which pays the Helpr for the trip, and less the small part the card network kept for the payment, which it doesn't give back.",
   "ddv.q11.cfFixBuyer": "{who} can't finish this delivery yet. Fix it by {by} and they try once more. If it isn't fixed, it goes back to the seller and the sale is cancelled. {refund}",
   "ddv.q11.cfFixSeller": "{who} can't finish this delivery yet. The buyer has until {by} to fix it.",
   "ddv.q11.cfRetry": "{who} is trying the delivery once more.",

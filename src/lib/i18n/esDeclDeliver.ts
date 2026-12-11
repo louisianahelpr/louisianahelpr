@@ -146,8 +146,8 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.v.sellerDelivered": "{who} lo dejó en la dirección del comprador. {rule}",
   "ddw.v.delivered": "Entregada.",
   "ddw.v.unfilled": "Ningún Helpr tomó esta entrega. Se le devolvió lo que pagó por la entrega.",
-  "ddw.v.failedBuyer": "Louisiana Helpr decidió que esta entrega se dañó en el camino. Lo que pasa con su dinero aparece en este pedido.",
-  "ddw.v.failedSeller": "Louisiana Helpr decidió que esta entrega se dañó en el camino.",
+  "ddw.v.failedBuyer": "Nuestro equipo vio que el artículo se dañó durante la entrega. Lo que pasa con su dinero aparece en este pedido.",
+  "ddw.v.failedSeller": "Nuestro equipo vio que el artículo se dañó durante la entrega.",
   "ddw.v.cancelledBuyer": "Esta entrega se canceló. Lo que pasa con su dinero aparece en este pedido.",
   "ddw.v.cancelledSeller": "Esta entrega se canceló.",
   "ddw.v.closed": "Esta entrega se cerró.",
@@ -352,6 +352,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.q518.endClosedNoPay": "Cerrada. Sin pago.",
   "ddw.q518.payCheck": "Revisar pagos",
   "ddw.q518.noneBusy": "Ninguna que pueda tomar ahora. Las zonas ocupadas de abajo muestran dónde hay entregas esperando. Algunas necesitan una camioneta o quedan más lejos. Conéctese arriba y le avisamos cuando reserven una cerca de usted.",
+  "ddw.q518.noneBusyFar": "Ninguna que pueda tomar ahora. Las zonas ocupadas de abajo muestran dónde hay entregas esperando. Algunas quedan más lejos. Conéctese arriba y le avisamos cuando reserven una cerca de usted.",
   "ddw.q518.toVehicle": "Ir a Su vehículo",
   "dnh.bodyMeet": "Le devolvemos los {delivery} de la entrega por donde pagó. Usted y el vendedor pueden verse en un lugar público. Escríbale para acordar el lugar y la hora, y reserve esa hora antes del {date}. O cancele la venta. Cuando reserve una hora, la venta sigue adelante.",
 };

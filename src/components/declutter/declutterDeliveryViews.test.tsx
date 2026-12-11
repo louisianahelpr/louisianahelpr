@@ -181,7 +181,7 @@ describe("OrderDeliveryPanel (the buyer's and the seller's card)", () => {
     // FTU-1274: the damage line is for a delivery decided as damaged (helpr_task_view end_reason).
     state.view = { ...VIEW, status: "failed", end_reason: "damaged" };
     show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
-    expect(await screen.findByText("Louisiana Helpr decided this delivery as damaged on the way. What happens to your money shows on this order.")).toBeInTheDocument();
+    expect(await screen.findByText("Our team found the item was damaged during delivery. What happens to your money shows on this order.")).toBeInTheDocument();
   });
 
   it("BUY-45: a cancelled delivery says so", async () => {

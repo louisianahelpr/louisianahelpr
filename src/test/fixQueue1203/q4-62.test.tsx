@@ -61,8 +61,8 @@ function show(el: React.ReactNode) {
   return render(<QueryClientProvider client={qc}>{el}</QueryClientProvider>);
 }
 
-const DAMAGED_BUYER = "Louisiana Helpr decided this delivery as damaged on the way. What happens to your money shows on this order.";
-const DAMAGED_SELLER = "Louisiana Helpr decided this delivery as damaged on the way.";
+const DAMAGED_BUYER = "Our team found the item was damaged during delivery. What happens to your money shows on this order.";
+const DAMAGED_SELLER = "Our team found the item was damaged during delivery.";
 
 beforeEach(() => { state.view = null; });
 afterEach(cleanup);

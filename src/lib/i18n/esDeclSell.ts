@@ -581,7 +581,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.v.photoWhy": "Las cosas grandes van solo a Helprs con camioneta, por eso pedimos una foto. Solo usted y el equipo de Louisiana Helpr pueden verla.",
   "ddv.q11.stillInHand": "{who} lo recogió el {at} y no lo ha marcado como entregado. Si ya lo tiene, toque \"Lo recibí\". Si no, reporte un problema. Su dinero sigue guardado hasta entonces.",
   "ddv.q11.soon": "pronto",
-  "ddv.q11.nobodysFault": "Se le devolvería lo que pagó, menos lo que costó la entrega, que le paga el viaje al Helpr, y menos la pequeña parte que la red de tarjetas se quedó por el pago, que no devuelve.",
+  "ddv.q11.nobodysFault": "Recibe de vuelta lo que pagó, menos lo que costó la entrega, que le paga el viaje al Helpr, y menos la pequeña parte que la red de tarjetas se quedó por el pago, que no devuelve.",
   "ddv.q11.cfFixBuyer": "{who} todavía no puede terminar esta entrega. Arréglelo antes del {by} y lo intenta una vez más. Si no se arregla, vuelve al vendedor y la venta se cancela. {refund}",
   "ddv.q11.cfFixSeller": "{who} todavía no puede terminar esta entrega. El comprador tiene hasta el {by} para arreglarlo.",
   "ddv.q11.cfRetry": "{who} está intentando la entrega una vez más.",

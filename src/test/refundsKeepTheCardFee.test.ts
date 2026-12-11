@@ -978,7 +978,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       declutter_problem_add_side: "20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql f0e68e7879372488",
       // Returns (20261030071818, builder 80; restated 20261030164712, Q2486: the distance reads the order's pickup points): names declutter_refunds only as its notice kind; records no refund and moves no money (the drop-off photo and time only).
       // Q2390 p35 (20261103220428): restated with its not-found as PT404 only (ERRCODE only, lead PASS); no refund logic changed.
-      declutter_return_dropped_off: "20261103220428_q2390_publish_manager_takedown_return_problem_free_request_not_found_is_404.sql 18906e3403526f4a",
+      // FTU-0850 (20261211171158): within 40 km while the seller's spot is unconfirmed, marked return_spot_unchecked, and the seller's
+      // notice says the spot wasn't checked; still records no refund and moves no money.
+      declutter_return_dropped_off: "20261211171158_declutter_rough_pickup_spot.sql 2e42489b4f108f84",
       // Returns (20261030071818, builder 80): names declutter_refunds only as its notice kind; records no refund and moves no money (the collect address only).
       declutter_set_return_address: "20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql dba08d6d41188c3e",
       declutter_refund_answer: "20261015042253_declutter_slice4_handover_payout.sql bf344cb7353cb326",

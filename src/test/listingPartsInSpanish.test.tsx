@@ -127,7 +127,7 @@ describe("the listing-setting parts follow the member's language (F260q)", () =>
     expect(screen.getAllByText(/La primera bajada llega cuando lleva 12 horas publicado\. Nunca baja de \$20/).length).toBeGreaterThan(0);
     expect(screen.getByText("Bajar el precio con el tiempo")).toBeTruthy();
     expect(screen.getByText("Mantenerlo publicado hasta que se venda")).toBeTruthy();
-    expect(screen.getByText(esListingParts["lp.keepUpExplainer"])).toBeTruthy();
+    expect(screen.getByText(esListingParts["lp.keepUpOff"])).toBeTruthy();
     expect(screen.getByText("Marque cada forma que le sirva")).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "Recoger en el porche" })).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.way.meetup.words"])).toBeTruthy();

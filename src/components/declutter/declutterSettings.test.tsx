@@ -64,6 +64,7 @@ vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({
   },
   saveSellerDefaults: async (_u: string, d: SellerDefaults) => {
     state.saves.push(d);
+    if (state.saveResult) state.saved = d;
     return state.saveResult;
   },
 }));

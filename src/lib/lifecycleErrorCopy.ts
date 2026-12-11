@@ -1074,7 +1074,7 @@ export const RPC_ERROR_COPY = {
   // F360a (20261111204024): the reporting buyer saves "Refund me" or "Swap / fix it" on an OPEN problem.
   declutter_problem_set_wants: {
     account_restricted: DC.account_restricted,
-    invalid_choice: "Pick Refund me or Swap / fix it.",
+    invalid_choice: "Pick Refund me or Fix it or swap it.",
     // A problem that is not the caller's own buyer report reads as gone (the RPC's own not-found).
     item_not_found: DC.item_not_found,
     not_authenticated: DC.not_authenticated,

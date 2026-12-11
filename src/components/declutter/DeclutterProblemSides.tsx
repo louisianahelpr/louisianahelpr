@@ -109,6 +109,11 @@ function splitRefundNote(note: string): { words: string; why: string | null } {
 function refundWhyWords(why: string, t: typeof tNow): string {
   if (why === "the seller did not answer in 24 hours") return t("dpr.why.noAnswer");
   if (why === "the seller agreed to a full refund but did not confirm getting the item back within 3 days") return t("dpr.why.noReturn");
+  // DEC-260: the words declutter_refund_request_sweep writes now.
+  if (why === "the seller agreed to a full refund but did not confirm getting the item back in time") return t("dpr.why.noReturnTime");
+  if (why === "the buyer dropped the item off with a photo but the seller did not confirm getting it back") return t("dpr.why.droppedNoConfirm");
+  const unanswered = /^the seller offered (\$[\d.,]+) back and the buyer did not answer in 24 hours$/.exec(why);
+  if (unanswered) return t("dpr.why.offerUnanswered", { amount: unanswered[1] });
   const offered = /^the seller offered (\$[\d.,]+) back and the buyer asked Louisiana Helpr to decide$/.exec(why);
   if (offered) return t("dpr.why.offered", { amount: offered[1] });
   // DEC-250 review (Q4-63): the one tap after the seller's no (declutter_refund_ask_admin), with the buyer's own note
@@ -206,9 +211,10 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
           {(p.other_side_photo_paths ?? []).length > 0 && <p className="text-ds-12 text-muted-foreground">{t("dpr.newPhotos")}</p>}
           {/* DEC-254: a dark Send says why. */}
           {!note.trim() && <p className="text-ds-12 text-muted-foreground" data-side-why="">{t("drr.writeSide")}</p>}
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>{t("dpr.notNow")}</Button>
-            <Button type="button" variant="primary" size="sm" disabled={send.isPending || !note.trim()} onClick={() => send.mutate(p)}>{t("dpr.send")}</Button>
+          {/* DEC-267 / DEC-268: the F388 layout (one main button, quiet "Not now" under it); Sending… while photos upload. */}
+          <div className="flex flex-col items-start gap-1">
+            <Button type="button" variant="primary" size="sm" className="w-full sm:w-auto" disabled={send.isPending || !note.trim()} onClick={() => send.mutate(p)}>{t(send.isPending ? "dpr.sending" : "dpr.send")}</Button>
+            <Button type="button" variant="link" size="sm" className="px-0" onClick={() => setOpen(false)}>{t("dpr.notNow")}</Button>
           </div>
         </div>
       )}

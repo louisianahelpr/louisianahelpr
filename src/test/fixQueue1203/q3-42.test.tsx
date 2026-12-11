@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/BuyerCheckWindow.tsx | <p className="text-ds-12 text-muted-foreground">{t("drf.check.final")}</p> | <p className="text-ds-12 text-muted-foreground">After that the sale is final and the seller is paid.</p>
  * @mutate src/components/declutter/ReturnLabelPanel.tsx | <p className="text-ds-14 font-semibold">{t("drt.label.sendBack")}</p> | <p className="text-ds-14 font-semibold">Send the item back</p>
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | label: t("drf.full"), | label: "Refund in full",
- * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : wantedOff ? t("srch.ss.off") : t("srch.ss.on")} | {"On"}
+ * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : t("srch.ss.on")} | {"On"}
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterAddZip ask={ask} maxMiles={maxMiles} /> |
  * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "none" \|\| origin.zipOnFile \|\| ask.guest \|\| maxMiles !== null) return null; |   return null;
  * @mutate src/lib/declutter/refundReturns.ts | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleDateString([], {
@@ -51,7 +51,7 @@ vi.mock("@/lib/declutter/handover", () => ({
 }));
 vi.mock("@/lib/savedSearches", async (orig) => {
   const real = await orig<typeof import("@/lib/savedSearches")>();
-  return { ...real, fetchPaused: async () => state.paused, fetchWantedAlertsOff: async () => false };
+  return { ...real, fetchPaused: async () => state.paused };
 });
 vi.mock("@/lib/declutter/refundRequests", async (orig) => {
   const real = await orig<typeof import("@/lib/declutter/refundRequests")>();

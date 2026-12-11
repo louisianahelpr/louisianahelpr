@@ -102,8 +102,8 @@ describe("Q2725: /search finds Shops once the switch is on", () => {
 
   it("searchOrFilter asks the columns it is given", () => {
     const f = searchOrFilter("cake", ["name", "about", "category"]);
-    expect(f).toContain("name.ilike.*__k_*");
-    expect(f).toContain("about.ilike.*__k_*");
+    expect(f).toContain("name.imatch.[cç][aàáâãä]k[eèéêë]");
+    expect(f).toContain("about.imatch.[cç][aàáâãä]k[eèéêë]");
     expect(f).not.toContain("title.ilike");
   });
 

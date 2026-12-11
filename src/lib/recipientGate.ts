@@ -38,7 +38,7 @@
  * on the server's own answer, with its own one-line reason.
  */
 import { t } from "@/lib/i18n/language";
-import "@/lib/i18n/enMessages";
+import { enMessages } from "@/lib/i18n/enMessages";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,12 +51,11 @@ export const RECIPIENT_RESTRICTED_NOTICE =
   "Only the person who posted this job can start chats with applicants. You can still read everything here.";
 
 /** The poster's version: the person in the thread is no longer on this job. */
-export const RECIPIENT_NOT_ON_JOB_NOTICE =
-  "You can't send messages in this conversation: this person hasn't applied, been offered or been hired for this job. You can still read everything here.";
+export const RECIPIENT_NOT_ON_JOB_NOTICE = enMessages["msg.notice.notOnJob"];
 
 /** The one-line reason the composer shows, for the poster or anyone else. */
 export function recipientRestrictedNotice(viewerIsPoster: boolean): string {
-  return viewerIsPoster ? RECIPIENT_NOT_ON_JOB_NOTICE : wordInLang("msg.recipientRestricted", RECIPIENT_RESTRICTED_NOTICE);
+  return viewerIsPoster ? t("msg.notice.notOnJob") : wordInLang("msg.recipientRestricted", RECIPIENT_RESTRICTED_NOTICE);
 }
 /** The toast a refused send shows, for the poster or anyone else. */
 export function recipientRestrictedToast(viewerIsPoster: boolean): string {

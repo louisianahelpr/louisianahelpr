@@ -23,7 +23,7 @@ import { ADMIN_SEND_TEAM_MESSAGE_CODES, isTeamThreadKey, normalizeMessageRow, te
 import { report } from "@/lib/errorLogger";
 import { codeNamedIn, loadAdminRpcErrorCopy, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import {
-  DELETED_ACCOUNT_NOTICE,
+  deletedAccountNotice,
   deletedAccountToast,
   fetchCounterpartyDeleted,
   flipToDeletedAccountThread,
@@ -146,7 +146,7 @@ export function createSendHandlers({
         ),
       );
       hapticError();
-      toast.error(DELETED_ACCOUNT_NOTICE);
+      toast.error(deletedAccountNotice());
       return;
     }
     const teamUser = teamUserIdFromKey(optimistic.job_id);

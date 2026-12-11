@@ -440,7 +440,7 @@ export function useConversationListState({
   const toggleSelect = (c: Conversation) => {
     // Selection exists to hide threads, and a team thread cannot be hidden.
     if (c.teamThread) {
-      toast("Louisiana Helpr Team conversations can't be hidden.");
+      toast(t("msg.teamNoHide"));
       return;
     }
     const key = convoKey(c);

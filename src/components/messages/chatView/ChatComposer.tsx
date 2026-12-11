@@ -13,7 +13,7 @@ import { hoursUntilThreadCloses, threadClosedCopy } from "@/lib/messagingLockout
 import { expiredCopyFor } from "@/lib/expiredListingInThread";
 import { recipientRestrictedNotice } from "@/lib/recipientGate";
 import { offJobNotice, type OffJobState } from "@/lib/offJobGate";
-import { DELETED_ACCOUNT_NOTICE } from "@/lib/deletedCounterparty";
+import { deletedAccountNotice } from "@/lib/deletedCounterparty";
 import type { Conversation, Message } from "../types";
 
 /**
@@ -186,7 +186,7 @@ export function ChatComposer({
         >
           <Lock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true" />
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-            {DELETED_ACCOUNT_NOTICE}
+            {deletedAccountNotice()}
           </p>
         </div>
       </div>

@@ -11,16 +11,20 @@
  * the deleted side. Guard: src/test/messagesReceiverNullable.test.ts.
  */
 import { t } from "@/lib/i18n/language";
-import "@/lib/i18n/enMessages";
+import { enMessages } from "@/lib/i18n/enMessages";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import type { Conversation } from "@/components/messages/types";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
+/** The English source of the read-only notice. Show it with deletedAccountNotice(), which reads the member's language. */
+export const DELETED_ACCOUNT_NOTICE = enMessages["msg.notice.deleted"];
+
 /** Read-only notice that replaces the composer in that thread. Role-neutral. */
-export const DELETED_ACCOUNT_NOTICE =
-  "This account has been deleted. Your earlier messages are still here, but new messages can't be sent.";
+export function deletedAccountNotice(): string {
+  return t("msg.notice.deleted");
+}
 
 /**
  * The PostgREST `.or()` filter for one thread's messages between `me` and

@@ -30,7 +30,7 @@ export const TypingIndicator = () => (
       <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50 motion-safe:animate-bounce" style={{ animationDelay: "150ms" }} />
       <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50 motion-safe:animate-bounce" style={{ animationDelay: "300ms" }} />
     </span>
-    typing…
+    {t("msg.typing")}
   </div>
 );
 

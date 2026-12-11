@@ -402,6 +402,17 @@ describe("FTU-0473: Messages words reach Spanish members", () => {
     "src/lib/recipientGate.ts": ["RECIPIENT_RESTRICTED_TOAST", "RECIPIENT_NOT_ON_JOB_TOAST", "so the message wasn't sent"],
     "src/lib/messagingLockout.ts": ["THREAD_CLOSED_TOAST", "THREAD_CANCELLED_TOAST", "so the message wasn't sent"],
     "src/components/richMessageInput/AttachSourceSheet.tsx": ['"Camera"', '"Photo library"', '"Files"', '"Location"', '"Voice note"', "Records and sends", "Photos and PDFs up to"],
+    // Review round 2: the closed, deleted, off-job and expired notices, dictation and camera errors, and the small labels.
+    "src/lib/deletedCounterparty.ts#2": ["This account has been deleted"],
+    "src/lib/messagingLockout.ts#2": ["the job was cancelled", "This chat closed 24 hours"],
+    "src/lib/recipientGate.ts#2": ["hasn't applied"],
+    "src/lib/expiredListingInThread.ts": ["expired with no Helpr hired", "no longer open", '"Expired"', '"Closed"'],
+    "src/hooks/useVoiceDictation.ts": ["Microphone access is off", "Speech recognition is off", "Dictation stopped", "Couldn't start dictation", "Dictation didn't pick"],
+    "src/lib/nativeCamera.ts": ["access is off", "Couldn't open"],
+    "src/components/ChatPresence.tsx#2": ["typing…"],
+    "src/components/messages/useConversationListState.ts": ["can't be hidden"],
+    "src/components/richMessageInput/AttachSourceSheet.tsx#2": ['aria-label="Attach"'],
+    "src/components/messages/PinnedChip.tsx": ['aria-label="Pinned"'],
   };
   it("FTU-0473: the list, swipe, restore, edited mark, composer, application card and attach menu use t() words", () => {
     let n = 0;
@@ -437,5 +448,93 @@ describe("FTU-0473: Messages words reach Spanish members", () => {
     }
     expect(esMessages["msg.showAllN"]).toContain("{n}");
     expect(esMessages["msg.appliedOn"]).toContain("{date}");
+  });
+});
+
+describe("FTU-0473 review: the notices on a refused send read Spanish, notice and toast together", () => {
+  it("the deleted, cancelled, closed, off-job and expired notices and toasts come out in Spanish", async () => {
+    const { setLang, ensureLangLoaded } = await import("@/lib/i18n/language");
+    const { deletedAccountNotice, deletedAccountToast } = await import("@/lib/deletedCounterparty");
+    const { threadClosedCopy } = await import("@/lib/messagingLockout");
+    const { recipientRestrictedNotice, recipientRestrictedToast } = await import("@/lib/recipientGate");
+    const { expiredCopyFor, threadJobChipLabel } = await import("@/lib/expiredListingInThread");
+    const { pickerFailure } = await import("@/lib/nativeCamera");
+    const { normalizeStoredSystemMessage } = await import("@/components/messages/chatView/SystemEventRow");
+    const es = esMessages as Record<string, string>;
+    const read = () => ({
+      deleted: [deletedAccountNotice(), deletedAccountToast()],
+      cancelled: [threadClosedCopy("cancelled").notice, threadClosedCopy("cancelled").toast],
+      closed: [threadClosedCopy("completed").notice, threadClosedCopy("completed").toast],
+      notOnJob: [recipientRestrictedNotice(true), recipientRestrictedToast(true)],
+      restricted: [recipientRestrictedNotice(false), recipientRestrictedToast(false)],
+      poster: [expiredCopyFor({ jobExpired: true, viewerIsPoster: true })!, threadJobChipLabel("cancelled", { jobExpired: true, viewerIsPoster: true })],
+      other: [expiredCopyFor({ jobExpired: true, viewerIsPoster: false })!, threadJobChipLabel("cancelled", { jobExpired: true, viewerIsPoster: false })],
+      camera: pickerFailure(new Error("User denied access to camera"), "camera")!.copy,
+      photos: pickerFailure(new Error("boom"), "photos")!.copy,
+      stored: [normalizeStoredSystemMessage("\u2713 Hired").label, normalizeStoredSystemMessage("\u2715 Job cancelled").label, normalizeStoredSystemMessage("\u25B6 Work started: \"Paint a fence\"").label],
+    });
+    setLang("en");
+    const en = read();
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      const sp = read();
+      expect(sp.deleted).toEqual([es["msg.notice.deleted"], es["msg.toast.deleted"]]);
+      expect(sp.cancelled).toEqual([es["msg.notice.cancelled"], es["msg.toast.threadCancelled"]]);
+      expect(sp.closed).toEqual([es["msg.closed.notice"], es["msg.toast.threadClosed"]]);
+      expect(sp.notOnJob).toEqual([es["msg.notice.notOnJob"], es["msg.toast.notOnJob"]]);
+      expect(sp.restricted).toEqual([es["msg.recipientRestricted"], es["msg.toast.recipientRestricted"]]);
+      for (const who of ["poster", "other"] as const) {
+        const [copy, chip] = sp[who] as [NonNullable<ReturnType<typeof expiredCopyFor>>, string];
+        expect([copy.chip, copy.event, copy.notice, copy.toast]).toEqual(["chip", "event", "notice", "toast"].map((k) => es[`msg.exp.${who}.${k}`]));
+        expect(chip).toBe(es[`msg.exp.${who}.chip`]);
+      }
+      expect(sp.camera).toBe(es["msg.cam.cameraOff"]);
+      expect(sp.photos).toBe(es["msg.cam.photosFail"]);
+      expect(sp.stored).toEqual([es["msg.sys.hired"], es["msg.sys.cancelled"], 'Trabajo iniciado: "Paint a fence"']);
+      // Spanish is never the English text, so a notice left on a literal would fail here.
+      for (const k of ["deleted", "cancelled", "closed", "notOnJob", "restricted"] as const) {
+        expect(sp[k][0], k).not.toBe(en[k][0]);
+        expect(sp[k][1], k).not.toBe(en[k][1]);
+      }
+      expect(sp.camera).not.toBe(en.camera);
+    } finally {
+      setLang("en");
+    }
+  });
+  it("the new words have Spanish and no em dash", () => {
+    const keys = Object.keys(enMessages).filter((k) => /^msg\.(notice|exp|dict|cam|sys)\./.test(k) || ["msg.typing", "msg.teamNoHide", "msg.attach", "msg.pinnedOne"].includes(k));
+    expect(keys.length).toBeGreaterThan(30);
+    for (const k of keys) {
+      const en = (enMessages as Record<string, string>)[k];
+      const es = (esMessages as Record<string, string>)[k];
+      expect(es, k).toBeTruthy();
+      expect(es, k).not.toBe(en);
+      expect(`${en} ${es}`, k).not.toMatch(/\u2014/);
+    }
+  });
+  it("ChatComposer and sendHandlers show the deleted-account words through the function", () => {
+    for (const f of ["src/components/messages/chatView/ChatComposer.tsx", "src/pages/messages/messagesData/sendHandlers.ts"]) {
+      const code = src(f);
+      expect(code, f).toMatch(/deletedAccountNotice\(\)/);
+      expect(code, f).not.toMatch(/DELETED_ACCOUNT_NOTICE/);
+    }
+  });
+});
+
+describe("DEC-470 review: the emailed listing notices have Spanish", () => {
+  it("the four titles and their bodies come out in Spanish", async () => {
+    const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
+    for (const title of ["Your sale is waiting for a check", "Your listing needs a change", "Your listing came down", "Your listing was taken down"]) {
+      const out = noticeInSpanish(title);
+      expect(out, title).not.toBe(title);
+      expect(out, title).not.toMatch(/\u2014/);
+    }
+    expect(noticeInSpanish('Our automatic check flagged "Oak table" (Mentions a brand). Our team will look at it before you\'re paid.'))
+      .toBe('Nuestra revisión automática marcó "Oak table" (Mentions a brand). Nuestro equipo lo revisará antes de que le paguen.');
+    expect(noticeInSpanish('"Oak table" wasn\'t approved: the photo is too dark')).toBe('"Oak table" no fue aprobado: the photo is too dark');
+    expect(noticeInSpanish('"Oak table" was taken down: it broke a rule')).toBe('"Oak table" fue retirado: it broke a rule');
+    expect(noticeInSpanish('"Oak table" was up four times without a buyer, so it\'s off sale now.'))
+      .toBe('"Oak table" estuvo publicado cuatro veces sin comprador, así que ya no está a la venta.');
   });
 });

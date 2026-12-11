@@ -440,7 +440,7 @@ describe("Q3-38 Sell a bunch tells the seller buyers can't pick \"I'll deliver\"
           savedSetup={{ hasSettings: true, pickup: { areaLabel: "Lafayette" } } as never}
           savedWindows={{ isSuccess: true, isError: false, data: [] } as never} savedWays={savedWays as never}
           windows={[{ weekday: 6, starts: "09:00", ends: "12:00" }]} setWindows={() => {}} choices={choices as never}
-          ways={savedWays as never} setWays={() => {}} sellerDeliveryOpen={open} attested={false} setAttested={() => {}}
+          ways={savedWays as never} setWays={() => {}} sellerDeliveryOpen={open} tax={{ attested: false, setAttested: () => {}, askBox: true, checking: false, confirm: async () => false }}
           problem={null} blocked={false} listing={false} photoProgress={null} onList={() => {}} />
       </MemoryRouter></QueryClientProvider>,
     );

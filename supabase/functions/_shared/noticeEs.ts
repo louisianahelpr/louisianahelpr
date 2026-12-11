@@ -437,6 +437,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} offered {amount} on "{q}". You answered automatically with your lowest price, {amount2}.', '{name} ofreció {amount} por "{q}". Usted respondió automáticamente con su precio más bajo, {amount2}.'],
   ["{name}'s {amount} offer on \"{q}\" was accepted automatically (at or above your lowest price).", 'La oferta de {amount} de {name} por "{q}" se aceptó automáticamente (igual o mayor que su precio más bajo).'],
   ['{name} took back their offer on "{q}".', '{name} retiró su oferta por "{q}".'],
+  ['The seller took back their {amount} price on "{q}". Nothing was charged.', 'El vendedor retiró su precio de {amount} por "{q}". No se cobró nada.'],
   ['{name} said no to your {amount} price on "{q}". Your listing is still up.', '{name} rechazó su precio de {amount} por "{q}". Su anuncio sigue publicado.'],
   ['{name} said no to your {amount} price on "{q}".', '{name} rechazó su precio de {amount} por "{q}".'],
   ['{name} wants {n} of your items ({amount} in all). Accept all or pick some within 48 hours.', '{name} quiere {n} de sus artículos ({amount} en total). Acepte todos o elija algunos en menos de 48 horas.'],

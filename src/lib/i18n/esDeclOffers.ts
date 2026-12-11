@@ -52,6 +52,18 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.yourPriceLabel": "Su precio",
   "dof.send": "Enviar",
   "dof.takeBack": "Retirar mi oferta",
+  // Q4-112 (DEC-089, DEC-098): el vendedor retira una contraoferta, una respuesta a un pedido o una oferta a quienes guardaron.
+  "dof.sellerTakeBack": "Retirar mi precio",
+  "dof.swdTitle": "¿Retirar su precio?",
+  "dof.swdBody": "\"{title}\": su precio de {amount} termina y se le avisa al comprador. No se cobra nada.",
+  "dof.swdConfirm": "Retirarlo",
+  "dof.swdKeep": "Mantener mi precio",
+  "dof.saverCancel": "Cancelar esta oferta",
+  "dof.scTitle": "¿Cancelar esta oferta?",
+  "dof.scBody": "\"{title}\": el precio de {amount} termina para todos los que lo recibieron, y a cada uno se le avisa. No se cobra nada.",
+  "dof.scConfirm": "Cancelar oferta",
+  "dof.scKeep": "Mantener la oferta",
+  "dof.scDone": "Oferta cancelada.",
   "dof.notNow": "Ahora no",
 
   "dof.sellFor": "¿Venderlo por {price}?",

@@ -1587,6 +1587,17 @@ export async function respondOffer(offerId: string, action: OfferAction, amountC
   ) as string;
 }
 
+/**
+ * Q4-112 (DEC-089, DEC-098): the seller ends their own open offers to savers on one item at one price (20261211050000).
+ * Each saver is told once. Returns how many ended.
+ */
+export async function cancelSaverOffer(itemId: string, amountCents: number): Promise<number> {
+  return rpcData(
+    await supabase.rpc("declutter_cancel_saver_offer", { p_item_id: itemId, p_amount_cents: amountCents }),
+    (e) => rpcErrorMessage("declutter_cancel_saver_offer", e),
+  ) as number;
+}
+
 /** Buy at the price the member SAW; the server refuses if it is higher now. */
 /**
  * The Free change (Q2487, owner 2026-10-29): ASK for a free item. The item stays up; the giver picks who gets it,

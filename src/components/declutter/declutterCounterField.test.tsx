@@ -218,7 +218,7 @@ describe("the counter box says its range and refuses a price outside it (NIGHT-S
 
 // BUY-10 (buying audit 10-30 #10): "Take back my offer" ended the offer in one tap.
 // @mutate src/components/declutter/DeclutterOffersSection.tsx | disabled={act.isPending} onClick={() => setWithdrawing(true)}> | disabled={act.isPending} onClick={() => act.mutate({ action: "withdraw" })}>
-// @mutate src/components/declutter/DeclutterOffersSection.tsx |         {t("dof.wdBody", { title: o.item_title, amount: shownFor(o.my_side, o.amount_cents) })} |         {""}
+// @mutate src/components/declutter/DeclutterOffersSection.tsx |         {t(o.my_side === "seller" ? "dof.swdBody" : "dof.wdBody", { title: o.item_title, amount: shownFor(o.my_side, o.amount_cents) })} |         {""}
 describe("Take back my offer asks first (BUY-10)", () => {
   beforeEach(() => {
     state.offers = [{ ...OFFER, my_side: "buyer", awaiting: "seller" }];

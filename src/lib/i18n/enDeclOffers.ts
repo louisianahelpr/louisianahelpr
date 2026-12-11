@@ -56,6 +56,18 @@ export const enDeclOffers = {
   "dof.yourPriceLabel": "Your price",
   "dof.send": "Send",
   "dof.takeBack": "Take back my offer",
+  // Q4-112 (DEC-089, DEC-098): the seller takes back a counter, a Wanted reply or an offer to savers.
+  "dof.sellerTakeBack": "Take back my price",
+  "dof.swdTitle": "Take back your price?",
+  "dof.swdBody": "\"{title}\": your price of {amount} ends and the buyer is told. Nothing is charged.",
+  "dof.swdConfirm": "Take it back",
+  "dof.swdKeep": "Keep my price",
+  "dof.saverCancel": "Cancel this offer",
+  "dof.scTitle": "Cancel this offer?",
+  "dof.scBody": "\"{title}\": the {amount} price ends for everyone who got it, and each of them is told. Nothing is charged.",
+  "dof.scConfirm": "Cancel offer",
+  "dof.scKeep": "Keep the offer",
+  "dof.scDone": "Offer cancelled.",
   "dof.notNow": "Not now",
 
   "dof.sellFor": "Sell it for {price}?",

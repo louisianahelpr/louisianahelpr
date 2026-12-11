@@ -21010,6 +21010,10 @@ export type Database = {
         Args: { p_at: string; p_day: string; p_request_id: string; p_way: string }
         Returns: Json
       }
+      declutter_cancel_saver_offer: {
+        Args: { p_amount_cents: number; p_item_id: string }
+        Returns: number
+      }
       declutter_return_backstop_at: {
         Args: {
           r: Database["public"]["Tables"]["declutter_refund_requests"]["Row"]

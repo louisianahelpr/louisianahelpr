@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { noDeliveryWay, totalPhrase } from "@/lib/declutter/pickupWords";
-import { fetchItemHandovers, fetchMyCart, fetchMyOffers, respondOffer, type CartLine, type MyOffer } from "@/lib/declutter/api";
+import { cancelSaverOffer, fetchItemHandovers, fetchMyCart, fetchMyOffers, respondOffer, type CartLine, type MyOffer } from "@/lib/declutter/api";
 import { offerBucket, underChip } from "@/lib/declutter/buyingBucket";
 import type { OrderBucket } from "./OrderSteps";
 import { closeWanted } from "@/lib/declutter/wanted";
@@ -386,6 +386,13 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           {t("dof.takeBack")}
         </InlineTextButton>
       )}
+      {/* Q4-112 (DEC-089, DEC-098): the seller can take back their own price while it waits on the buyer (a counter, a
+          Wanted reply, or one offer to a single saver). A send to several savers is one card with its own Cancel. */}
+      {o.status === "open" && o.my_side === "seller" && o.awaiting === "buyer" && (
+        <InlineTextButton className="text-sm underline underline-offset-2" disabled={act.isPending} onClick={() => setWithdrawing(true)} data-seller-take-back="">
+          {t("dof.sellerTakeBack")}
+        </InlineTextButton>
+      )}
       <ConfirmSheet open={accepting} pending={act.isPending} onConfirm={() => act.mutate({ action: "accept" })} onClose={() => setAccepting(false)}
         // NIGHT-SELL-offers,sale-1: accepting sells at the lower of the offer and today's price (declutter_respond_offer,
         // B28: least(amount, current_price)), so the title names that figure, never an offer above a dropped price.
@@ -396,8 +403,9 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           : <>{t("dof.buyA", { title: o.item_title })}<BuyerTotal priceCents={takeCents} />{t("dof.buyB", { phrase: totalPhrase(noDeliveryWay(ways.data)) })}</>}
       </ConfirmSheet>
       <ConfirmSheet open={withdrawing} pending={act.isPending} onConfirm={() => act.mutate({ action: "withdraw" })} onClose={() => setWithdrawing(false)}
-        title={t("dof.wdTitle")} confirmLabel={t("dof.wdConfirm")} cancelLabel={t("dof.wdKeep")} testId="withdraw-offer">
-        {t("dof.wdBody", { title: o.item_title, amount: shownFor(o.my_side, o.amount_cents) })}
+        title={o.my_side === "seller" ? t("dof.swdTitle") : t("dof.wdTitle")} confirmLabel={o.my_side === "seller" ? t("dof.swdConfirm") : t("dof.wdConfirm")}
+        cancelLabel={o.my_side === "seller" ? t("dof.swdKeep") : t("dof.wdKeep")} testId="withdraw-offer">
+        {t(o.my_side === "seller" ? "dof.swdBody" : "dof.wdBody", { title: o.item_title, amount: shownFor(o.my_side, o.amount_cents) })}
       </ConfirmSheet>
       {wantedId && (
         <ConfirmSheet open={askClose} pending={close.isPending} onConfirm={() => close.mutate(wantedId)} onClose={() => setAskClose(false)}
@@ -433,6 +441,15 @@ function SaverOfferGroup({ rows, saidNo }: { rows: MyOffer[]; saidNo: number }) 
   const first = rows[0];
   const soonest = rows.reduce((a, b) => (Date.parse(b.respond_by) < Date.parse(a.respond_by) ? b : a), first);
   const names = rows.map((o) => o.buyer_display).filter((n): n is string => !!n);
+  // Q4-112 (DEC-089): end the whole send, so a 50%-off offer sent by mistake does not stay acceptable for 48 hours.
+  const qc = useQueryClient();
+  const [cancelling, setCancelling] = useState(false);
+  const cancel = useMutation({
+    mutationFn: () => cancelSaverOffer(first.item_id, first.amount_cents),
+    onSettled: () => setCancelling(false),
+    onSuccess: () => { toast(t("dof.scDone")); invalidateTrades(qc); },
+    onError: (err) => toast.error(declutterErrorMessage(err)),
+  });
   return (
     <li className="scroll-mt-3 rounded-[20px] border border-border p-4 space-y-2.5 bg-card" data-saver-offer-group="" data-saver-offer-count={rows.length}>
       <div className="flex items-start justify-between gap-3 min-w-0">
@@ -454,6 +471,13 @@ function SaverOfferGroup({ rows, saidNo }: { rows: MyOffer[]; saidNo: number }) 
           <p className="text-foreground">{names.join(", ")}</p>
         </details>
       )}
+      <InlineTextButton className="text-sm underline underline-offset-2" disabled={cancel.isPending} onClick={() => setCancelling(true)} data-saver-cancel="">
+        {t("dof.saverCancel")}
+      </InlineTextButton>
+      <ConfirmSheet open={cancelling} pending={cancel.isPending} onConfirm={() => cancel.mutate()} onClose={() => setCancelling(false)}
+        title={t("dof.scTitle")} confirmLabel={t("dof.scConfirm")} cancelLabel={t("dof.scKeep")} testId="cancel-saver-offer">
+        {t("dof.scBody", { title: first.item_title, amount: shownFor("seller", first.amount_cents) })}
+      </ConfirmSheet>
     </li>
   );
 }

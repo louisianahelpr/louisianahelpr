@@ -289,7 +289,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.co.cartFailed": "No pudimos cargar su carrito.",
   "dbuy.co.cartLoading": "Cargando su carrito…",
   "dbuy.co.cartEmpty": "Su carrito está vacío.",
-  "dbuy.co.cartEmptyBody": "Cuando un vendedor acepta su oferta, o usted toca Comprar, el artículo llega aquí. Comprar ahora lo aparta 30 minutos; una oferta aceptada le da 24 horas para pagar.",
+  "dbuy.co.cartEmptyBody": "Cuando un vendedor acepta su oferta, o usted toca Comprar ahora, el artículo llega aquí. Comprar ahora lo aparta 30 minutos; una oferta aceptada le da 24 horas para pagar.",
   "dbuy.co.checkoutN": "Pago {n}",
   "dbuy.co.trade": "Intercambio",
   "dbuy.rm.remove": "Quitar",

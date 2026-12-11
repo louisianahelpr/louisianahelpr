@@ -59,7 +59,9 @@ export function useTaskSteps(taskId: string, userId: string, onDelivered?: () =>
           : t("ddw.step.left")
         : t("ddw.step.beingPaid"));
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => toast.error(err instanceof Error && err.message === "location_required"
+      ? t("ddw.step.locDropoff")
+      : declutterErrorMessage(err)),
   });
   return { pickedUp, delivered, done };
 }

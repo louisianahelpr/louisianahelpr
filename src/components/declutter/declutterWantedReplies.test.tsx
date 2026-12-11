@@ -6,11 +6,11 @@
  *
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const tooHigh = cents !== null && limit !== null && cents > limit; |   const tooHigh = false;
  * A3-80 (audit 2026-11-01): before Send, the sheet says the buyer has 48 hours and the listing stays up meanwhile.
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx | Your listing stays up at {formatPrice(item.current_price_cents)}; | Your listing stays up;
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx | t("dsl.wr.meanwhile", { has: whoHas(who), price: formatPrice(item.current_price_cents) }) | t("dsl.wr.meanwhile", { has: whoHas(who) })
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     if (post && it) setPrice(String(Math.min(post.max_price_cents, it.current_price_cents) / 100)); |     if (post && it) setPrice(String(it.current_price_cents / 100));
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |     mutationFn: () => replyToWanted(post!.id, itemId!, cents!), |     mutationFn: () => replyToWanted(post!.id, itemId!, limit!),
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |             {w.replied ? ( |             {false ? (
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx |                 <Link to={quickListHref(post)}> |                 <Link to="/declutter/sell">
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx |   const listNow = () => { if (post) { clearPick(); navigate(quickListHref(post)); } }; |   const listNow = () => { if (post) { clearPick(); navigate("/declutter/sell"); } };
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |               <div className="min-w-0 space-y-2"> |               <div className="space-y-2">
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |       clearPick();\n      void qc.invalidateQueries({ queryKey: ["declutter"] }); |       void qc.invalidateQueries({ queryKey: ["declutter"] });
  * @mutate src/lib/declutter/wanted.ts |   return item.current_price_cents >= 100; |   return true;
@@ -26,7 +26,7 @@
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const state = {
@@ -65,7 +65,7 @@ const POST = { id: "w1", what: "Kids bike, 16 inch", category: "baby_kids", max_
 
 function renderIt(url = "/declutter?tab=wanted") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[url]}><Where /><WantedNearSection at={{ lat: 30, lng: -92 }} userId="s1" /></MemoryRouter></QueryClientProvider>);
+  return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[url]}><Where /><Routes><Route path="/declutter/sell" element={null} /><Route path="*" element={<WantedNearSection at={{ lat: 30, lng: -92 }} userId="s1" />} /></Routes></MemoryRouter></QueryClientProvider>);
 }
 
 beforeEach(() => {
@@ -117,8 +117,9 @@ describe("board 117: Wanted near you and I have this", () => {
     state.listings = [];
     renderIt();
     fireEvent.click(await screen.findByRole("button", { name: "I have this" }));
-    expect(await screen.findByRole("link", { name: "List it now" })).toHaveAttribute("href", "/declutter/sell?answer=w1&max=3000&what=Kids+bike%2C+16+inch&who=Lexi+L.");
-    expect(screen.getByText(/it answers Lexi as soon as it's live/)).toBeInTheDocument();
+    // DEC-427: "List it now" is the footer's main button now (it was an outline link beside a dead Send).
+    fireEvent.click(await screen.findByRole("button", { name: "List it now" }));
+    expect(screen.getByTestId("where").textContent).toBe("?answer=w1&max=3000&what=Kids+bike%2C+16+inch&who=Lexi+L.");
   });
 
   // Audit 10-30 #6: the next post starts clean, so one tap on Send can never offer a bike to someone wanting a crib.
@@ -155,7 +156,7 @@ describe("board 117: Wanted near you and I have this", () => {
     renderIt();
     fireEvent.click((await screen.findAllByRole("button", { name: "I have this" }))[0]);
     const sheet = await screen.findByRole("dialog");
-    expect(await within(sheet).findByRole("link", { name: "List it now" })).toBeInTheDocument();
+    expect(await within(sheet).findByRole("button", { name: "List it now" })).toBeInTheDocument();
     expect(within(sheet).queryAllByRole("radio")).toHaveLength(0);
     expect(within(sheet).getByText(/Free listings can't answer a Wanted post/)).toBeInTheDocument();
   });

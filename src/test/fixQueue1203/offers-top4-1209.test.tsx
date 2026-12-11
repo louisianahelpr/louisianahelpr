@@ -15,7 +15,7 @@
  *
  * DEC-415: the poster's Wanted card printed bare item prices for replies and matches.
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | {" · "}{r.seller_name}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "} | {" · "}{r.seller_name}{" · "}{formatPrice(r.amount_cents)}{" · "}
- * @mutate src/components/declutter/DeclutterWantedViews.tsx |                     {m.title} · {buyerPriceLabel(m.price_cents)} |                     {m.title} · {formatPrice(m.price_cents)}
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx |                     {m.title} · {buyerPriceLabel(m.price_cents, t("dsl.wv.free"))} |                     {m.title} · {formatPrice(m.price_cents)}
  *
  * Q2116: behaviour on a database is src/test/pglite/quoteHireFailsRefunds.pglite.mjs (22 PASS applied 3x, measured 2026-12-09;
  * NEW_MIGRATION=skip 15 FAIL; 6 planted mutants each red). This file pins the newest definitions and the pure parts.
@@ -153,8 +153,9 @@ describe("DEC-415: the poster's Wanted card shows the one fee-included price", (
   it("replies, the Next line and matches use the buyer price helpers, never a bare formatPrice", () => {
     const src = blankComments(readSource(join(REPO, "src/components/declutter/DeclutterWantedViews.tsx")) ?? "");
     expect(src).toContain("{oneItemTotalDollars(r.amount_cents)}");
-    expect(src).toContain("${oneItemTotalDollars(first.amount_cents)} offer");
-    expect(src).toContain("{buyerPriceLabel(m.price_cents)}");
+    // Q4-97 FTU-1311: the Next line is t("dsl.wv.answerOffer", { price: ... }) now, and a free match reads the reader's "Free".
+    expect(src).toContain("price: oneItemTotalDollars(first.amount_cents)");
+    expect(src).toContain('{buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}');
     expect(src.match(/formatPrice\(\w+\.(?:amount_cents|price_cents)\)/g) ?? []).toEqual([]);
   });
 });

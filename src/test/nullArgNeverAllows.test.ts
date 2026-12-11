@@ -221,7 +221,9 @@ describe("a NULL argument never makes an allow check say yes (Q140)", () => {
       expect(plpgsqlAllow.map((x) => x.fn).sort()).toEqual(["credential_document_path_ok", "declutter_handover_photo_access", "declutter_order_slot_in_windows", "declutter_seller_slot_open", "helper_credential_document_ok",
         "helpr_task_photo_access", "helpr_task_photo_ok", "helpr_task_source_slot_ok", "rentals_listing_photo_access", "sell_for_me_listings_sent", "shop_extras_readable", "shop_handover_photo_access",
         // SHO-428 (20261204071406).
-        "shop_order_review_window_open"]);
+        "shop_order_review_window_open",
+        // DEC-207 (20261210130000).
+        "helpr_task_review_open"].sort());
       for (const { fn, d } of plpgsqlAllow) {
         const first = d.body.match(/^(?:DECLARE .*?)?BEGIN IF (.+?) THEN RETURN false; END IF;/);
         expect(first, `${fn}: first statement is not IF ... THEN RETURN false`).not.toBeNull();

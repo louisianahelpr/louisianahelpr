@@ -5,10 +5,10 @@
  * NEW_MIGRATION=skip RED; a planted body without the block check 6 FAIL). This file pins the rules that matter in the
  * NEWEST definition, so a later restatement cannot drop them silently, and the client's sums and card label.
  *
- * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |        AND NOT public.are_users_blocked(w.user_id, v_uid)\n |
- * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF v_last IS NOT NULL AND v_last > now() - interval '24 hours' THEN | IF false THEN
- * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |        AND (NOT v_test_seller\n | AND (true\n
- * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |   IF v_floor IS NOT NULL AND v_amount < v_floor THEN\n    RAISE EXCEPTION 'below_your_lowest' | IF false THEN\n    RAISE EXCEPTION 'below_your_lowest'
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |        AND NOT public.are_users_blocked(w.user_id, v_uid)\n |
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   IF v_last IS NOT NULL AND v_last > now() - interval '24 hours' THEN | IF false THEN
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |        AND (NOT v_test_seller\n | AND (true\n
+ * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |   IF v_floor IS NOT NULL AND v_amount < v_floor THEN\n    RAISE EXCEPTION 'below_your_lowest' | IF false THEN\n    RAISE EXCEPTION 'below_your_lowest'
  * @mutate src/lib/declutter/sellerTools.ts |   return o.my_side === "buyer" && o.awaiting === "buyer" && o.counter_count === 0 && o.from_wanted !== true; |   return o.my_side === "buyer" && o.awaiting === "buyer";
  */
 import { describe, expect, it } from "vitest";
@@ -34,7 +34,8 @@ describe("Declutter top 5 #1: offer to savers (server)", () => {
 
   it("reads the newest definition (this migration)", () => {
     // Restated by 20261203181503 (FTU-0767): the saver's notice says item + buyer fee; nothing else changed.
-    expect(newestFunction("declutter_send_saver_offer").file).toContain("20261203181503");
+    // Then by 20261209210000 (Q4-53 DEC-087): one owner bell for the send, credited to the seller.
+    expect(newestFunction("declutter_send_saver_offer").file).toContain("20261209210000");
   });
 
   it("only the seller's own live visible listing, by a member who is not banned", () => {

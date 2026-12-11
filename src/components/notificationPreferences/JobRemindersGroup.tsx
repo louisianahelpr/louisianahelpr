@@ -2,7 +2,7 @@ import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifPrefs";
 import { jobReminderWords } from "@/lib/i18n/notifPrefWords";
 import { useEffect, useState } from "react";
-import { BellRing } from "lucide-react";
+import { BellRing, Lock } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,7 @@ import { report } from "@/lib/errorLogger";
 import { SwitchSlot } from "./SwitchSlot";
 import { useShowFollowScroll } from "./useShowFollowScroll";
 import { NotificationGroupSection } from "./NotificationGroupSection";
+import { NOTIF_ROW_DESC, NOTIF_ROW_GRID, NOTIF_ROW_SWITCHES } from "./rowLayout";
 import type { Prefs } from "./types";
 
 /**
@@ -116,13 +117,24 @@ export function JobRemindersGroup({
           />
         </div>
       ) : (
-        (types ?? []).map((r) => {
+        <>
+        {/* V-359 (visual audit 12-03): this group's own column head, over its switches, so one switch per reminder
+            reads as every channel, not the Email column. */}
+        <div className="flex justify-end px-3 min-[360px]:px-4 pt-1.5" data-reminder-column-head="">
+          <span
+            className="w-[114px] min-[360px]:w-[126px] text-right font-sans uppercase text-ds-10"
+            style={{ color: "hsl(var(--muted-foreground))", letterSpacing: "0.08em" }}
+          >
+            {t("np.jr.colHead")}
+          </span>
+        </div>
+        {(types ?? []).map((r) => {
           const key = isReminderKey(r.pref_column) ? r.pref_column : null;
           if (!r.always_on && !key) return null;
           return (
             <div
               key={r.kind}
-              className="flex items-center justify-between px-3 min-[360px]:px-4 py-2.5 shrink-0"
+              className={`${NOTIF_ROW_GRID} px-3 min-[360px]:px-4 py-2.5 shrink-0`}
               style={{ borderTop: "0.5px solid hsl(var(--olivewood) / 0.08)" }}
               data-testid={`job-reminder-${r.kind}`}
             >
@@ -137,14 +149,12 @@ export function JobRemindersGroup({
                   <Label className="font-sans font-semibold block text-ds-14 mb-0" style={{ color: "hsl(var(--ink-deep))" }}>
                     {jobReminderWords(r.kind, "l", r.label)}
                   </Label>
-                  <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                    {jobReminderWords(r.kind, "d", r.description)}
-                  </p>
                 </div>
               </div>
-              {/* A3-104 (audit 11-01): one switch per reminder, for every channel, so it sits centred across the App and
-                  Email columns (51 + gap + 51 px, CategoryRow's widths), never under Email alone. */}
-              <div className="shrink-0 ml-1.5 min-[360px]:ml-2 flex justify-center w-[114px] min-[360px]:w-[126px]" data-reminder-switch-cell="">
+              {/* A3-104 (audit 11-01): one switch per reminder, for every channel, in a cell as wide as App and Email
+                  (51 + gap + 51 px, CategoryRow's widths). V-359: it lines up on the right edge with every other row's
+                  Email switch, under this group's own "App + email + text" head. */}
+              <div className={`shrink-0 ml-1.5 min-[360px]:ml-2 flex justify-end w-[114px] min-[360px]:w-[126px] ${NOTIF_ROW_SWITCHES}`} data-reminder-switch-cell="">
                 {key ? (
                   <SwitchSlot
                     loaded={loaded}
@@ -156,14 +166,25 @@ export function JobRemindersGroup({
                     savingId={key}
                   />
                 ) : (
-                  <span className="font-sans font-semibold text-ds-12 whitespace-nowrap" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+                  // V-359: a small grey pill with a lock, so it reads as a setting that can't change, not leftover text.
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-sans font-semibold text-ds-11 whitespace-nowrap"
+                    style={{ background: "hsl(var(--olivewood) / 0.10)", color: "hsl(var(--olivewood) / 0.85)" }}
+                    data-always-on-pill=""
+                  >
+                    <Lock className="w-3 h-3 shrink-0" aria-hidden />
                     {t("np.jr.alwaysOn")}
                   </span>
                 )}
               </div>
+              {/* V-364: full width under the title and switch on a phone (rowLayout.ts). */}
+              <p className={`font-sans mt-0.5 text-ds-11 ${NOTIF_ROW_DESC}`} style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+                {jobReminderWords(r.kind, "d", r.description)}
+              </p>
             </div>
           );
-        })
+        })}
+        </>
       )}
     </NotificationGroupSection>
   );

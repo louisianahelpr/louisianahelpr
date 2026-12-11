@@ -33,7 +33,15 @@
  * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
  * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
- * @mutate src/components/declutter/SellerSetup.tsx | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops }); | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc });
+ * @mutate src/components/declutter/SellerSetup.tsx | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops, handovers: [way] }); | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops });
+ * @mutate src/components/declutter/SellerSetup.tsx | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, drops, handovers: [way] }); | await saveSellerSetup({ userId, needs, address, area, locate: place.locate, windows, savedWindows, qc, handovers: [way] });
+ * @mutate src/lib/declutter/sellerSetupSave.ts | handovers: handovers ?? SELLER_DEFAULTS.handovers, | handovers: SELLER_DEFAULTS.handovers,
+ * @mutate src/components/declutter/SellerSetupWays.tsx | w.way !== "seller_delivery" \|\| sellerDeliveryOpen | true
+ * @mutate src/components/declutter/SellerSetup.tsx | !delivery.data?.enabled \|\| delivery.data.rate_cents == null | false
+ * @mutate src/components/declutter/DeclutterBunchListStep.tsx | {sellerDeliveryOpen && savedWays.includes("seller_delivery") && <SellDeliveryOffNotice ticked />} | {null}
+ * @mutate src/components/sections/GuestIntroLines.tsx | declutter: "Neighbors sell used things here. Buy now or make an offer, and pay in the app.", | declutter: "Used things for sale. Buy now or make an offer.",
+ * @mutate src/components/sections/GuestIntroLines.tsx | jobsDesk: "Neighbors post these jobs. Each price is what the job pays, through Helpr.", | jobsDesk: "Each price is what the job pays.",
+ * @mutate src/components/declutter/SellerSetup.tsx | tr(way === "porch" ? "dsu.address" : "dsu.addressYours")}</label> | tr("dsu.address")}</label>
  * @mutate src/lib/declutter/sellerSetupSave.ts | drops: drops ?? SELLER_DEFAULTS.drops, | drops: SELLER_DEFAULTS.drops,
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Your payout account needs help", "Su cuenta de pagos necesita ayuda"],\n |
  */
@@ -54,6 +62,7 @@ import { enDeliverId } from "@/lib/i18n/enDeliverId";
 import { esDeliverId } from "@/lib/i18n/esDeliverId";
 import type { PickupWindow } from "@/lib/declutter/api";
 import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
@@ -65,7 +74,9 @@ const state = vi.hoisted(() => ({
 }));
 const saveDefaults = vi.hoisted(() => vi.fn(async (_u: string, _d: unknown) => undefined));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
-vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));
+const flags = vi.hoisted(() => ({ sellerDelivery: true, delivery: { enabled: false, rate_cents: null as number | null, free_over_cents: null, radius_miles: 10, windows: [], days_off: [], items_off: [] } as Record<string, unknown> }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => (k === "declutter_seller_delivery" ? flags.sellerDelivery : true), useFeatureStatus: () => ({ on: true, settled: true }) }));
+vi.mock("@/lib/declutter/sellerDelivery", async (orig) => ({ ...(await orig<object>()), fetchMySellerDelivery: async () => flags.delivery }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false }) }));
 vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title: string; children: React.ReactNode }) => (<main><h1>{title}</h1>{children}</main>) }));
@@ -78,6 +89,11 @@ import { SellerSetupGate } from "@/components/declutter/SellerSetup";
 import { enSellForm } from "@/lib/i18n/enSellForm";
 import { esSellForm } from "@/lib/i18n/esSellForm";
 import { PickupTimesEditor } from "@/components/declutter/DeclutterPickupTimes";
+import { BunchListStep } from "@/components/declutter/DeclutterBunchListStep";
+import { GuestIntroLines, GUEST_INTRO_EN } from "@/components/sections/GuestIntroLines";
+import { enPublic } from "@/lib/i18n/enPublic";
+import { esPublic } from "@/lib/i18n/esPublic";
+import { blankItem } from "@/lib/declutter/bunch";
 
 const BUYER = "0000003e-0000-4000-8000-000000000001";
 const SELLER = "0000003e-0000-4000-8000-000000000002";
@@ -289,14 +305,13 @@ describe("Q3-38 Set up selling's price drops", () => {
   it("V-236: what the switch says is what is saved (off saves drops off; left on saves them on)", async () => {
     await open();
     fireEvent.click(screen.getByRole("switch", { name: /Lower the price over time/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
+    // FTU-1234: the times start at the shown every day 5-8 PM, so no day needs picking first.
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
     expect(saveDefaults.mock.calls[0][1]).toMatchObject({ drops: false, dropPct: 5, floorPct: 50, acceptsTrades: false });
     cleanup();
     saveDefaults.mockClear();
     await open();
-    fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
     expect(saveDefaults.mock.calls[0][1]).toMatchObject({ drops: true });
@@ -323,22 +338,70 @@ describe("Q3-38 Set up selling asks how buyers get the things", () => {
     expect(screen.getByText("How should buyers get your things?")).toBeTruthy();
     expect(enSellForm["sf.fs.wayHome"]).toMatch(/address stays private until they pay/);
     expect(enSellForm["sf.fs.wayMeetup"]).toMatch(/police station lobby/);
-    for (const k of ["sf.fs.waysTitle", "sf.fs.wayHome", "sf.fs.wayMeetup", "sf.fs.wayDeliver", "sf.fs.addrNoteOther", "sf.fs.setupDefaultsRestOther"] as const) {
+    for (const k of ["sf.fs.waysTitle", "sf.fs.wayHome", "sf.fs.wayMeetup", "sf.fs.wayDeliver", "sf.fs.setupDefaultsRestOther"] as const) {
       expect(esSellForm[k]).toBeTruthy();
       expect(enSellForm[k]).not.toMatch(/—/);
     }
   });
 
-  it("V-237: what is picked is what is saved (meetup saves meetup, deliver saves seller_delivery, untouched saves porch)", async () => {
-    for (const [way, saved] of [["meetup", ["meetup"]], ["seller_delivery", ["seller_delivery"]], ["porch", ["porch"]]] as const) {
+  it("V-237: what is picked is what is saved (meetup saves meetup, untouched saves porch)", async () => {
+    for (const [way, saved] of [["meetup", ["meetup"]], ["porch", ["porch"]]] as const) {
       saveDefaults.mockClear();
       await open();
       fireEvent.click(document.querySelector(`[data-setup-way='${way}']`) as HTMLInputElement);
-      fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
       fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
       await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
       expect(saveDefaults.mock.calls[0][1]).toMatchObject({ handovers: saved });
       cleanup();
+    }
+  });
+
+  it("V-237: with the delivery switch off for this member, \"I'll deliver\" is not offered", async () => {
+    flags.sellerDelivery = false;
+    try {
+      await open();
+      const radios = [...document.querySelectorAll("[data-setup-way]")].map((r) => r.getAttribute("data-setup-way"));
+      expect(radios).toEqual(["porch", "meetup"]);
+    } finally { flags.sellerDelivery = true; }
+  });
+
+  it("V-237: \"I'll deliver\" shows the delivery price and times, and Save waits until delivery is on with a price", async () => {
+    flags.delivery = { ...flags.delivery, enabled: false, rate_cents: null };
+    await open();
+    expect(document.querySelector("[data-seller-delivery-details]")).toBeNull();
+    fireEvent.click(document.querySelector("[data-setup-way='seller_delivery']") as HTMLInputElement);
+    await vi.waitFor(() => expect(document.querySelector("[data-seller-delivery-details]")).toBeTruthy());
+    expect(screen.getByRole("heading", { name: "When you can deliver" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    await vi.waitFor(() => expect(document.querySelector("[data-setup-problem]")?.textContent).toMatch(/Save your delivery price and times/));
+    expect(saveDefaults).not.toHaveBeenCalled();
+    cleanup();
+    flags.delivery = { ...flags.delivery, enabled: true, rate_cents: 1000 };
+    await open();
+    fireEvent.click(document.querySelector("[data-setup-way='seller_delivery']") as HTMLInputElement);
+    await vi.waitFor(() => expect(document.querySelector("[data-seller-delivery-details]")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
+    expect(saveDefaults.mock.calls[0][1]).toMatchObject({ handovers: ["seller_delivery"] });
+    flags.delivery = { ...flags.delivery, enabled: false, rate_cents: null };
+  });
+
+  it("V-237: away from home pickup the address says who sees it and why, in both languages, and the label follows", async () => {
+    state.places = [];
+    await open();
+    expect(screen.getByLabelText("Pickup address")).toBeTruthy();
+    fireEvent.click(document.querySelector("[data-setup-way='meetup']") as HTMLInputElement);
+    expect(screen.getByLabelText("Your address")).toBeTruthy();
+    const note = document.querySelector("[data-setup-address-note]")?.textContent ?? "";
+    expect(note).toMatch(/Buyers only see your town/);
+    expect(note).toMatch(/meeting spots/);
+    expect(note).toMatch(/Helpr delivery, the Helpr picks up here/);
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    await vi.waitFor(() => expect(document.querySelector("[data-setup-problem]")?.textContent).toBe("Add your address."));
+    for (const k of ["dsu.addressYours", "dsu.addressPrivateMeetup", "dsu.addressPrivateDeliver", "dsu.addAddressOther", "dsu.whenDeliver", "dsu.deliveryFirst"] as const) {
+      expect(esDeclSell[k]).toBeTruthy();
+      expect(esDeclSell[k]).not.toBe(enDeclSell[k]);
+      expect(enDeclSell[k]).not.toMatch(/—/);
     }
   });
 
@@ -347,6 +410,66 @@ describe("Q3-38 Set up selling asks how buyers get the things", () => {
     expect(document.querySelector("[data-setup-defaults]")?.textContent).toContain("porch pickup");
     fireEvent.click(document.querySelector("[data-setup-way='meetup']") as HTMLInputElement);
     expect(document.querySelector("[data-setup-defaults]")?.textContent).not.toContain("porch");
+  });
+});
+
+describe("Q3-38 Sell a bunch tells the seller buyers can't pick \"I'll deliver\" yet", () => {
+  afterEach(cleanup);
+  const bunch = (savedWays: string[], open = true) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const item = { ...blankItem(["k"]), key: "i1", title: "Oak chair", price: "40", free: false };
+    const choices = { choices: { keepUp: true, drops: false, dropPct: 5, floorPct: 50, freeAfterDays: null }, set: () => {}, remember: async () => {} };
+    render(
+      <QueryClientProvider client={qc}><MemoryRouter>
+        <BunchListStep step={3} items={[item]} pricedDraftsOffered={false} readyCount={1}
+          savedSetup={{ hasSettings: true, pickup: { areaLabel: "Lafayette" } } as never}
+          savedWindows={{ isSuccess: true, isError: false, data: [] } as never} savedWays={savedWays as never}
+          windows={[{ weekday: 6, starts: "09:00", ends: "12:00" }]} setWindows={() => {}} choices={choices as never}
+          ways={savedWays as never} setWays={() => {}} sellerDeliveryOpen={open} attested={false} setAttested={() => {}}
+          problem={null} blocked={false} listing={false} photoProgress={null} onList={() => {}} />
+      </MemoryRouter></QueryClientProvider>,
+    );
+  };
+
+  it("V-237: saved ways with seller delivery and \"I can deliver\" off show the notice beside the saved rows; porch only shows none", async () => {
+    flags.delivery = { ...flags.delivery, enabled: false, rate_cents: null };
+    bunch(["seller_delivery"]);
+    expect(document.querySelector("[data-bunch-list-saved]")).toBeTruthy();
+    await vi.waitFor(() => expect(document.querySelector("[data-seller-delivery-off]")).toBeTruthy());
+    cleanup();
+    bunch(["porch"]);
+    expect(document.querySelector("[data-bunch-list-saved]")).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(document.querySelector("[data-seller-delivery-off]")).toBeNull();
+  });
+});
+
+describe("Q3-38 guests are told who posts and how pay works in the intro they already see", () => {
+  afterEach(cleanup);
+  it("FTU-1688: phone and desktop intro lines, both pages, no \"Sign up\", Spanish too", () => {
+    for (const [at, desktop, line] of [["jobs", false, GUEST_INTRO_EN.jobs], ["jobs", true, GUEST_INTRO_EN.jobsDesk], ["declutter", false, GUEST_INTRO_EN.declutter], ["declutter", true, GUEST_INTRO_EN.declutter]] as const) {
+      const { container, unmount } = render(<GuestIntroLines at={at} desktop={desktop} />);
+      expect(container.textContent).toContain(line);
+      unmount();
+    }
+    expect(GUEST_INTRO_EN.jobs).toMatch(/Neighbors post these jobs/);
+    expect(GUEST_INTRO_EN.jobs).toMatch(/through Helpr/);
+    expect(GUEST_INTRO_EN.declutter).toMatch(/Neighbors sell used things/);
+    expect(GUEST_INTRO_EN.declutter).toMatch(/pay in the app/);
+    for (const l of [GUEST_INTRO_EN.jobs, GUEST_INTRO_EN.jobsDesk, GUEST_INTRO_EN.declutter]) expect(l).not.toMatch(/sign up|—/i);
+    expect(enPublic["pub.guest.intro.jobs"]).toBe(GUEST_INTRO_EN.jobs);
+    expect(enPublic["pub.guest.intro.jobsDesk"]).toBe(GUEST_INTRO_EN.jobsDesk);
+    expect(enPublic["pub.guest.intro.declutter"]).toBe(GUEST_INTRO_EN.declutter);
+    for (const k of ["pub.guest.intro.jobs", "pub.guest.intro.jobsDesk", "pub.guest.intro.declutter"] as const) {
+      expect(esPublic[k]).toMatch(/Vecinos/);
+      expect(esPublic[k]).not.toMatch(/reg[ií]strese/i);
+    }
+  });
+  it("FTU-1688: no second line is added (the guest branch of SectionNewcomerLine and its cz.guest words are gone)", () => {
+    const root = resolve(__dirname, "../../..");
+    expect(readFileSync(resolve(root, "src/components/sections/SectionNewcomerLine.tsx"), "utf8")).not.toContain("data-section-guest-line");
+    expect(readFileSync(resolve(root, "src/components/declutter/DeclutterBrowseView.tsx"), "utf8")).toContain("const newcomer = member ? <SectionNewcomerSubtitle");
+    expect(readFileSync(resolve(root, "src/lib/i18n/enCreateSheets.ts"), "utf8")).not.toContain("cz.guest.");
   });
 });
 

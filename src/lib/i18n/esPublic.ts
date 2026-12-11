@@ -114,9 +114,9 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   // First launch 12-03 (GuestIntro, GuestHowItWorks).
   "pub.guest.intro.lead": "Contrate ayuda, encuentre trabajo o compre y venda en Luisiana.",
   "pub.guest.intro.leadJobsOnly": "Contrate ayuda o encuentre trabajo en Luisiana.",
-  "pub.guest.intro.jobs": "Cada precio es lo que paga el trabajo. Toque uno para ver más.",
-  "pub.guest.intro.jobsDesk": "Cada precio es lo que paga el trabajo.",
-  "pub.guest.intro.declutter": "Cosas usadas a la venta. Compre ya o haga una oferta.",
+  "pub.guest.intro.jobs": "Vecinos publican estos trabajos. Cada precio es lo que paga el trabajo, por medio de Helpr.",
+  "pub.guest.intro.jobsDesk": "Vecinos publican estos trabajos. Cada precio es lo que paga el trabajo, por medio de Helpr.",
+  "pub.guest.intro.declutter": "Vecinos venden cosas usadas aquí. Compre ya o haga una oferta, y pague en la app.",
   "pub.guest.postShort": "Publicar",
   "pub.how.sellSide": "Compre o venda en Declutter",
   "pub.how.helpr": "Un Helpr es el vecino que hace el trabajo.",

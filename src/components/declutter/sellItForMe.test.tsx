@@ -358,7 +358,7 @@ describe("Post a job reads ?sellForMe=1", () => {
 // Audit 11-10 F325 (High): the explain sheet said "post the listings from your own account. A Helpr never gets into
 // your account" while the job it prefills says the Helpr writes them "on my account" for the seller to approve (owner
 // POST-H3). Both now say the same true thing.
-// @mutate src/components/declutter/HelprListExplainSheet.tsx | line: "Be there, and approve each listing before it goes on sale. | line: "Be there, and post the listings from your own account. A Helpr never gets into your account. Approve each listing before it goes on sale.
+// @mutate src/lib/i18n/enSellForm.ts | "sf.hl.r2Line": "Be there, and approve each listing before it goes on sale. | "sf.hl.r2Line": "Be there, and post the listings from your own account. A Helpr never gets into your account. Approve each listing before it goes on sale.
 describe("F325: the explain sheet and the prefilled job agree on who writes the listings", () => {
   it("the sheet says the seller approves what the Helpr writes, never that the seller posts them alone", () => {
     const youDo = HELPR_LIST_ROWS.find((r) => r.title === "What you do")?.line ?? "";

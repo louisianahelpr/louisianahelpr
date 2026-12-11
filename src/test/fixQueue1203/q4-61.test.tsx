@@ -13,7 +13,7 @@
  * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |        AND n.read = false\n |
  * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |     AND NEW.team_thread_user_id IS NOT NULL; |     AND true;
  * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |        AND NOT public.is_off_job(m.job_id, m.receiver_id)\n |
- * @mutate supabase/migrations/20261209214118_q4_61_texts_follow_job_reminder_switches.sql |       IF v_rem_kind IS NOT NULL AND v_rem_always IS TRUE THEN |       IF false THEN
+ * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |       IF v_rem_kind IS NOT NULL AND v_rem_always IS TRUE THEN |       IF false THEN
  * @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql | 'job_updates', 'Running late', NULL, 15) | 'job_updates', 'Running later', NULL, 15)
  * @mutate src/components/job-card/RunningLateSheet.tsx |       const { error } = await supabase.rpc("helper_running_late", { p_job_id: jobId, p_minutes: minutes }); |       const error = { code: "PGRST202" };
  * @mutate src/components/notificationPanel/arrivalGate.ts |   if (!prefs \|\| !prefs.push_enabled) return false; |   if (!prefs) return false;
@@ -152,7 +152,7 @@ describe("JOB-541 / JOB-542 / JOB-606: message alerts follow the chat", () => {
 describe("JOB-609: texts follow the Job reminders switches", () => {
   it("JOB-609: sms_claim_due reads job_reminder_kind before the category, like the push", () => {
     const fn = newest("sms_claim_due");
-    expect(fn.file).toBe(migration("_q4_61_texts_follow_job_reminder_switches.sql"));
+    expect(fn.file).toBe(migration("_q4_98_declutter_checkout_texts_open_the_step.sql")); // Q4-98 restated it verbatim plus the link, over Q4-61's switches
     const reminder = fn.body.indexOf("FROM public.job_reminder_kind(n.type, n.title, n.message) k");
     const category = fn.body.indexOf("FROM public.notification_type_pref_map WHERE type = n.type");
     expect(reminder).toBeGreaterThan(0);

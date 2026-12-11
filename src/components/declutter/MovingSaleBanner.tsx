@@ -24,10 +24,13 @@ import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { fetchSellerMovingSale, louisianaToday, movingSaleWhen } from "@/lib/declutter/movingSale";
 import { FallbackImg } from "./FallbackImg";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const SHOWN = 6;
 
 export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
+  useLanguage();
   const declutter = useFeature("declutter");
   const moving = useFeature("declutter_moving_out");
   const on = declutter && moving;
@@ -62,9 +65,9 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
       return { done: todo.length - skipped, total: todo.length };
     },
     onSuccess: ({ done, total }, next) => {
-      if (!next) toast("Stopped watching the items in this sale.");
-      else if (done < total) toast(`Following ${done} of ${total} items. The others aren't for sale anymore.`);
-      else toast("Following. We'll tell you if their prices drop.");
+      if (!next) toast(wordInLang("dms.stopped", "Stopped watching the items in this sale."));
+      else if (done < total) toast(wordInLang("dms.followingSome", `Following ${done} of ${total} items. The others aren't for sale anymore.`, { done, total }));
+      else toast(wordInLang("dms.followingAll", "Following. We'll tell you if their prices drop."));
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
     onSettled: () => {
@@ -86,7 +89,7 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
       <div className="flex items-start gap-3">
         <Truck className="h-5 w-5 shrink-0 mt-1" aria-hidden />
         <div className="min-w-0">
-          <h2 id="moving-sale-title" className="text-ds-22 font-bold leading-snug [overflow-wrap:anywhere]">{sale.data.saleName ?? "Moving sale"}</h2>
+          <h2 id="moving-sale-title" className="text-ds-22 font-bold leading-snug [overflow-wrap:anywhere]">{sale.data.saleName ?? wordInLang("dms.title", "Moving sale")}</h2>
           <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">
             {area ? `${area} · ` : ""}{movingSaleWhen(sale.data.startsOn, sale.data.moveOutOn, sale.data.items.length, louisianaToday(), sale.data.more)}
           </p>
@@ -119,7 +122,7 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
       <div className="flex flex-wrap items-center gap-2">
         {sale.data.items.length > SHOWN && (
           <Button type="button" variant="link" size="sm" className="px-2 text-sm font-semibold underline decoration-current text-[color:inherit]" onClick={() => setAll((v) => !v)}>
-            {all ? "Show fewer" : `Show all ${sale.data.items.length}`}
+            {all ? wordInLang("dms.showFewer", "Show fewer") : wordInLang("dms.showAll", `Show all ${sale.data.items.length}`, { n: sale.data.items.length })}
           </Button>
         )}
         {canFollow && (
@@ -130,22 +133,24 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
             disabled={follow.isPending || watching.isLoading}
             onClick={() => follow.mutate(!following)}
           >
-            {following ? "Following" : "Follow sale"}
+            {following ? wordInLang("dms.following", "Following") : wordInLang("dms.follow", "Follow sale")}
           </Button>
         )}
         {/* Board 164's "Share sale": the seller's profile, where this sale lives. */}
         <Button
           type="button"
           variant="outline"
-          onClick={() => void shareNative({ title: "Moving sale", text: "A moving sale on Louisiana Helpr", url: `${getPublicOrigin()}${memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })}` })}
+          onClick={() => void shareNative({ title: wordInLang("dms.title", "Moving sale"), text: wordInLang("dms.shareText", "A moving sale on Louisiana Helpr"), url: `${getPublicOrigin()}${memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })}` })}
         >
           <Share2 className="h-4 w-4" aria-hidden />
-          Share sale
+          {wordInLang("dms.share", "Share sale")}
         </Button>
       </div>
       {canFollow && (
         <p className="text-ds-13 text-muted-foreground" data-follow-note="">
-          Following watches the {sale.data.items.length === 1 ? "item" : `${sale.data.items.length} items`} here, so you're told if their prices drop. Items added later aren't included.
+          {sale.data.items.length === 1
+            ? wordInLang("dms.followNoteOne", "Following watches the item here, so you're told if their prices drop. Items added later aren't included.")
+            : wordInLang("dms.followNoteN", `Following watches the ${sale.data.items.length} items here, so you're told if their prices drop. Items added later aren't included.`, { n: sale.data.items.length })}
         </p>
       )}
     </section>

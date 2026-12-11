@@ -123,19 +123,20 @@ describe("Q5-143 Declutter seller copy", () => {
   });
 
   // @mutate src/components/declutter/DeclutterHaulAway.tsx | {row.job_id ? ( | {false ? (
+  // Q4-81 DEC-540 (fix queue 12-03) reworded the line to name the job, and the link reads Finish paying.
   it("FTU-1010: the open haul-away payment line links to the job when there is one", () => {
     const src = code("src/components/declutter/DeclutterHaulAway.tsx");
     const start = src.indexOf('data-haul-state="paying"');
     expect(start).toBeGreaterThan(0);
     const block = src.slice(start, src.indexOf("</p>", start));
-    expect(block).toContain('t("dsl.haul.paying")');
+    expect(block).toContain('t("dsl.haul.payingOpen")');
     expect(block).toMatch(/row\.job_id \? \(\s*<Link to=\{`\/jobs\/\$\{row\.job_id\}`\}/);
-    expect(block).toContain('t("dsl.haul.seeJob")');
+    expect(block).toContain('t("dsl.haul.finishPaying")');
     const row: HaulAwayRow = { item_id: "i1", title: "Oak rocking chair", description: "", delivery_size: "large", item_status: "live",
       state: "paying", eligible_at: null, job_id: "j9", pickup_group: "g", photo_paths: [], job_hold: null };
     render(<MemoryRouter><HaulAwayItemLine row={row} /></MemoryRouter>);
-    expect(screen.getByText(/You started paying for this haul-away/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "See the job" }).getAttribute("href")).toBe("/jobs/j9");
+    expect(screen.getByText(/Your haul-away checkout is still open\. Finish paying on the job/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Finish paying" }).getAttribute("href")).toBe("/jobs/j9");
     cleanup();
     render(<MemoryRouter><HaulAwayItemLine row={{ ...row, job_id: null }} /></MemoryRouter>);
     expect(screen.queryByRole("link")).toBeNull();
@@ -289,12 +290,12 @@ describe("Q5-143 Declutter seller copy", () => {
   });
 
   // Behaviour runs verbatim in src/test/pglite/fixQueueQ5143.pglite.mjs (ALL PASS; 3 FAILED with NEW_MIGRATION=skip).
-  // @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql | IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN | IF false THEN
+  // @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql | IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN | IF false THEN
   it("FTU-1335: the giver's own fallback pick sends the giver nothing and tells the asker why they choose again", () => {
     const dir = path.join(ROOT, "supabase/migrations");
     const newest = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /CREATE OR REPLACE FUNCTION public\.declutter_take_item\(/i.test(fs.readFileSync(path.join(dir, f), "utf8"))).pop()!;
-    expect(newest).toMatch(/_declutter_test_accounts_off_real_items\.sql$/); // Q4-10 DEC-127 restated it verbatim plus one refusal
+    expect(newest).toMatch(/_q4_94_declutter_saver_expiry_own_offer_buyer_out\.sql$/); // Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason
     const sql = blankSqlComments(fs.readFileSync(path.join(dir, newest), "utf8"));
     const free = sql.slice(sql.indexOf("IF p_price = 0 THEN"), sql.indexOf("ELSIF p_source = 'buy' THEN"));
     expect(free.length).toBeGreaterThan(200);

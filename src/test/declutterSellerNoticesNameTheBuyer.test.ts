@@ -6,9 +6,9 @@
  * Reads the EFFECTIVE definitions. Backend proof: src/test/pglite/declutterSellerNoticesNameTheBuyer.pglite.mjs (3x;
  * 6 FAIL without the migration).
  */
-// @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql | CASE WHEN o.wanted_id IS NULL AND NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT | CASE WHEN NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT
-// @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |     IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL))\n | IF true\n
-// @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql |           COALESCE(v_buyer, 'A buyer'), cardinality(v_ids) |           v_buyer, cardinality(v_ids)
+// @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql | CASE WHEN o.wanted_id IS NULL AND NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT | CASE WHEN NOT public.declutter_names_hidden(o.buyer_id, o.seller_id)\n           THEN (SELECT
+// @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |     IF (p_offer_id IS NULL OR NOT EXISTS (SELECT 1 FROM public.declutter_offers wo WHERE wo.id = p_offer_id AND wo.wanted_id IS NOT NULL))\n | IF true\n
+// @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql |           COALESCE(v_buyer, 'A buyer'), cardinality(v_ids) |           v_buyer, cardinality(v_ids)
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -23,12 +23,17 @@ describe("F356 follow-up part 2: more seller notices name the buyer", () => {
       expect(flat(fn).length).toBeGreaterThan(2000);
     }
     // Restated without the ID gate by 20261120184430 (owner 2026-11-20, #4820), the buyer-naming notice verbatim.
-    expect(defs.get("declutter_request_bundle")?.file).toMatch(/20261120184430_declutter_no_id_no_setup_fee\.sql$/);
+    // Restated by Q4-53 (DEC-091): one notice_ref line so the seller's notice retires when the ask closes; the words verbatim.
+    expect(defs.get("declutter_request_bundle")?.file).toMatch(/20261209210000_q4_53_declutter_offers_bundles_recheck\.sql$/);
     // Fix queue 1203 Q1-05 (DEC-124) restated it with the buyer price.
     // Fix queue 1203 Q4-10 (DEC-127) restated it verbatim, adding only the test-vs-real refusal.
-    expect(defs.get("declutter_take_item")?.file).toMatch(/20261208001000_declutter_test_accounts_off_real_items\.sql$/);
+    // Fix queue 1203 Q4-53 (DEC-085) restated it verbatim, adding only close_reason = 'hold' on the offers a hold closes.
+    // Q4-94 (DEC-086/DEC-088) restated it, adding only its CHANGED lines.
+    expect(defs.get("declutter_take_item")?.file).toMatch(/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out\.sql$/);
     // Restated with the block/ban rule (20261112010100).
-    expect(defs.get("declutter_deadline_sweep")?.file).toMatch(/20261112010100_declutter_names_hidden_across_block_or_ban\.sql$/);
+    // Then Q4-34 DEC-501 / DEC-496 (20261209150000), restated with the buyer-blocked branch and the review asks.
+    // Then Q4-94 DEC-086 / DEC-500 (20261210233000): the saver-offer expiry and the buyer-out branch.
+    expect(defs.get("declutter_deadline_sweep")?.file).toMatch(/20261211040000_q4_99_checkout_reminders_retire_when_paid\.sql$/); // Q4-99 DEC-472 restated it after Q4-94
   });
 
   it("bundle request", () => {

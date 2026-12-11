@@ -33,7 +33,7 @@ describe("S2-043: compact row on phones", () => {
     expect(cls).toContain("sm:block");
     const rowLogo = link.querySelector("[data-shop-logo-row]") as HTMLElement;
     expect(rowLogo.className.split(/\s+/)).toContain("sm:hidden");
-    expect(rowLogo.textContent).toBe("T");
+    expect(rowLogo.textContent).toBe("TB"); // V-440 (Q4-94): the shop's initials, not one bare letter
     const cover = (link.querySelector("[data-shop-logo]") as HTMLElement).parentElement as HTMLElement;
     expect(cover.className.split(/\s+/)).toEqual(expect.arrayContaining(["hidden", "sm:block"]));
     expect(screen.getByText("ID checked").closest(".hidden")).not.toBeNull();

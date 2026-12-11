@@ -4,13 +4,17 @@
  * that 404s (seen on the live queue 2026-09-07: "Deleted job, Spam or scam" offered "View Profile"). So it routes by
  * subject and is disabled when the subject is gone. A review or message report carries that row's id, not a person's,
  * so it has no profile to open. A Wanted report opens its poster: the post itself reads in WantedReportPanel.
+ * DEC-573: "View Listing" opens the listing as an admin sees it (AdminListingDialog), whatever its status; the member
+ * item page read a paused, held, hidden or taken-down listing as not found.
  */
+import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LISTING_REPORT } from "./reportedListings";
 import type { Report } from "./reportType";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { AdminListingDialog } from "./AdminListingDialog";
 
 export function ReportSubjectButton({ report }: { report: Report }) {
   const navigate = useNavigate();
@@ -27,13 +31,7 @@ export function ReportSubjectButton({ report }: { report: Report }) {
       </Button>
     );
   }
-  if (report.reported_type === LISTING_REPORT) {
-    return (
-      <Button size="sm" variant="outline" onClick={() => navigate(`/declutter/item/${report.reported_id}`)}>
-        <ExternalLink className="w-3.5 h-3.5 mr-1" /> View Listing
-      </Button>
-    );
-  }
+  if (report.reported_type === LISTING_REPORT) return <ViewListingButton itemId={report.reported_id} />;
   if (report.reported_type === "review" || report.reported_type === "message") return null;
   // A deleted poster or an unreadable post leaves no person to open, and reported_id is a post id, never a profile.
   if (report.reported_type === "declutter_wanted" && !report.subject_user_id) return null;
@@ -47,5 +45,17 @@ export function ReportSubjectButton({ report }: { report: Report }) {
     >
       <ExternalLink className="w-3.5 h-3.5 mr-1" /> View Profile
     </Button>
+  );
+}
+
+function ViewListingButton({ itemId }: { itemId: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <ExternalLink className="w-3.5 h-3.5 mr-1" /> View Listing
+      </Button>
+      <AdminListingDialog itemId={itemId} open={open} onOpenChange={setOpen} />
+    </>
   );
 }

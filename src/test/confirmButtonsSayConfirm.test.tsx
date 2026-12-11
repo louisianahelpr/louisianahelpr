@@ -7,7 +7,7 @@
  * @mutate src/components/ui/pairLabel.ts |   return CONFIRM_FULL.test(label) ? "Confirm" : label; |   return label;
  * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |   const shown = pair ? pairLabel(a.label) : buttonLabel(a.label); |   const shown = pair ? pairLabel(a.label) : a.label;
  * @mutate src/components/job-card/JobActionRow.tsx |   const shown = buttonLabel(label); |   const shown = label;
- * @mutate src/components/job-card/jobStepMenu.tsx |     const shown = pair ? pairLabel(p.label) : buttonLabel(p.label); |     const shown = pair ? pairLabel(p.label) : p.label;
+ * @mutate src/components/job-card/jobStepMenu.tsx |     const shown = pair ? pairLabel(p.label) : buttonLabel(full); |     const shown = pair ? pairLabel(p.label) : full;
  * @mutate src/components/ui/pairLabel.ts | const CONFIRM_FULL = /^Confirm (they've arrived\|it's still on\|you'll be at the job\|I'll be there\|new day)$/; | const CONFIRM_FULL = /^Confirm (they've arrived\|it's still on\|you'll be at the job)$/;
  * @mutate src/lib/lifecycleErrorCopy.ts |     helper_not_dayof_confirmed: "Tap Confirm first, then you can head out.", |     helper_not_dayof_confirmed: "Tap \"Confirm you'll be at the job\" first, then you can head out.",
  */

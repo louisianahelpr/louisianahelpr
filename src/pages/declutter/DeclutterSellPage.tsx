@@ -5,6 +5,7 @@ import { DeclutterSellSkeleton } from "@/components/declutter/DeclutterSkeletons
 import SellFlow from "@/components/declutter/DeclutterSellView";
 import SellChooser from "@/components/declutter/DeclutterSellChooser";
 import { SellerSetupGate } from "@/components/declutter/SellerSetup";
+import { SellStrikesGate } from "@/components/declutter/SellStrikesGate";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { wantsBunch, wantsSellChooser } from "@/lib/declutter/sellChooser";
 import { guestCanSell } from "@/lib/guestSellDraft";
@@ -21,6 +22,7 @@ const BunchFlow = lazy(() => import("@/components/declutter/DeclutterBunchView")
  * (?mode=bunch, ?mode=moving, ?item=, ?answer=, ?free=1, or none) opens its flow straight away.
  * Owner 11-21 (src/lib/guestSellDraft.ts): a guest opens the one-item screen and fills it before signing up; every
  * other way to sell still asks them to log in first (guestCanSell).
+ * DEC-309 (Q4-79): a seller at 3 or more strikes sees the paused notice instead of any sell flow (SellStrikesGate).
  */
 export default function DeclutterSellPage() {
   const [params] = useSearchParams();
@@ -31,6 +33,7 @@ export default function DeclutterSellPage() {
   }
   return (
     <DeclutterGate skeleton={<DeclutterSellSkeleton />}>
+      <SellStrikesGate skeleton={<DeclutterSellSkeleton />}>
       {wantsSellChooser(params) ? (
         <SellChooser />
       ) : wantsBunch(params) ? (
@@ -44,6 +47,7 @@ export default function DeclutterSellPage() {
         // 11-20). A new listing asks a missing address inline and shows its starting pickup times (FirstSalePickup).
         <SellFlow />
       )}
+      </SellStrikesGate>
     </DeclutterGate>
   );
 }

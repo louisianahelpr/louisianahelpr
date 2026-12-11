@@ -32,4 +32,13 @@ export const esDeclTodos: Record<keyof typeof enDeclTodos, string> = {
   "dt.returnSeller": "Recupere el artículo y confírmelo",
   "dt.returnBuyer": "Haga su parte de la devolución",
   "dt.openReturn": "Abrir devolución",
+  "dt.freePickOne": "Elija cómo recoger {item}",
+  "dt.freePickN": "Elija cómo recoger {n} artículos",
+  "dt.freePickTrade": "Elija cómo recoger su intercambio: {item}",
+  "dt.freeMeta": "Comprando · gratis · {by}",
+  "dt.freePick": "Elegir recogida",
+  "dt.bookTime": "Elija la hora para recoger {item}",
+  "dt.bookTimeAction": "Elegir hora",
+  "dt.paidBy": "Comprando · pagado · {by}",
+  "dt.paid": "Comprando · pagado",
 } as const;

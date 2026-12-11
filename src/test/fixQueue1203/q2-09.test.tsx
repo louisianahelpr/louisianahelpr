@@ -160,7 +160,7 @@ describe("SHO-016: a Browse card asks for card-sized photos", () => {
     const row = container.querySelector("[data-shop-logo-row]") as HTMLElement;
     fireEvent.error(row.querySelector("img")!);
     expect(row.querySelector("img")).toBeNull();
-    expect(row.textContent).toBe("T");
+    expect(row.textContent).toBe("TB"); // V-440 (Q4-94): the shop's initials
     expect(container.innerHTML).not.toContain(ME);
     expect(container.innerHTML).not.toContain("/storage/v1/");
   });

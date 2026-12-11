@@ -178,6 +178,21 @@ export async function startShopSale(percent: number, startsAt: Date, endsAt: Dat
   return res.data as string;
 }
 
+/**
+ * FTU-1193: how far a sale that just started reached. `lowered` is its rows in declutter_shop_sale_items; `total` adds
+ * the seller's live listings at $2 or more that it left alone (already at their lowest price), the ones the sale could
+ * have lowered (declutter_shop_sale_apply skips under $2).
+ */
+export async function fetchShopSaleReach(saleId: string, sellerId: string): Promise<{ lowered: number; total: number }> {
+  const [rows, live] = await Promise.all([
+    supabase.from("declutter_shop_sale_items").select("item_id").eq("sale_id", saleId),
+    supabase.from("declutter_items").select("id").eq("seller_id", sellerId).eq("status", "live").gte("current_price_cents", 200),
+  ]);
+  const lowered = new Set((unwrap(rows) ?? []).map((r) => r.item_id));
+  const left = (unwrap(live) ?? []).filter((r) => !lowered.has(r.id)).length;
+  return { lowered: lowered.size, total: lowered.size + left };
+}
+
 export async function endShopSale(): Promise<string> {
   const res = await supabase.rpc("declutter_end_shop_sale");
   if (res.error) throw Object.assign(new Error(res.error.message), { userMessage: rpcErrorMessage("declutter_end_shop_sale", res.error) ?? declutterErrorMessage(res.error) });

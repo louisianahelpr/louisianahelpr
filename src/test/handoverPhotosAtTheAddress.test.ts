@@ -10,7 +10,7 @@
  */
 // @mutate supabase/migrations/20261103215645_q2390_landlord_id_handover_talk_delivery_time_no_show_delivered_not_found_is_404.sql |     v_m := public.helpr_task_distance_m(p_lat, p_lng, d.dropoff_lat, d.dropoff_lng); |     v_m := 0;
 // @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |       SELECT public.helpr_task_distance_m(p_lat, p_lng, m.spot_lat, m.spot_lng) INTO v_m |       SELECT 0 INTO v_m
-// @mutate supabase/migrations/20261203232757_declutter_porch_notice_names_the_item.sql |   END IF;\n  IF p_photo_path IS NULL\n     OR split_part(p_photo_path, '/', 1) |   END IF;\n  IF v_side = 'seller' THEN RETURN jsonb_build_object('result', 'set_out'); END IF;\n  IF p_photo_path IS NULL\n     OR split_part(p_photo_path, '/', 1)
+// @mutate supabase/migrations/20261211004102_q4_78_porch_photo_by_the_day.sql |   END IF;\n  IF p_photo_path IS NULL\n     OR split_part(p_photo_path, '/', 1) |   END IF;\n  IF v_side = 'seller' THEN RETURN jsonb_build_object('result', 'set_out'); END IF;\n  IF p_photo_path IS NULL\n     OR split_part(p_photo_path, '/', 1)
 // @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | CREATE OR REPLACE FUNCTION public.declutter_seller_picked_up(p_order_id uuid, p_photo_path text,\n  p_lat numeric DEFAULT NULL, p_lng numeric DEFAULT NULL) | CREATE OR REPLACE FUNCTION public.declutter_seller_picked_up(p_order_id uuid, p_photo_path text)
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
@@ -83,7 +83,8 @@ describe("every Declutter handover photo is taken at the right address", () => {
     const body = flat(DEFS.get("declutter_porch_photo")?.stmt ?? "");
     const placed = body.indexOf("RAISE EXCEPTION 'not_at_pickup'");
     // The seller's WRITE branch (20261029201542 added an earlier seller-side refusal before the photo checks: no write).
-    const seller = body.indexOf("IF v_side = 'seller' THEN UPDATE public.declutter_handovers SET set_out_photo_path");
+    // Q4-78 DEC-171 (20261211004102): the branch opens with the retake check, so this is the FIRST set-out write.
+    const seller = body.indexOf("UPDATE public.declutter_handovers SET set_out_photo_path");
     expect(placed).toBeGreaterThan(0);
     expect(seller).toBeGreaterThan(placed);
     // And no seller answer of any kind ("set_out") comes before the check (an early seller return skipped it unseen).

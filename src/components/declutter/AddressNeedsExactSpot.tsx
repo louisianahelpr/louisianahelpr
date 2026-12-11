@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import "@/lib/i18n/enDeclSell";
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
 
 export function AddressNeedsExactSpot({ typedAddress, inexact, locating, shareMyLocation }: {
   typedAddress: string;
@@ -12,20 +12,21 @@ export function AddressNeedsExactSpot({ typedAddress, inexact, locating, shareMy
   locating: boolean;
   shareMyLocation: () => Promise<unknown>;
 }) {
+  useLanguage();
   // Said on the page: toast.success renders nothing (src/lib/toastPolicy.ts). Only for the address it was pressed on.
   const [usedFor, setUsedFor] = useState<string | null>(null);
   const typed = typedAddress.trim();
-  if (usedFor === typed && !inexact) return <p role="status" className="text-ds-13 font-semibold text-foreground" data-address-spot-used="">Got it. We'll use where you are now.</p>;
+  if (usedFor === typed && !inexact) return <p role="status" className="text-ds-13 font-semibold text-foreground" data-address-spot-used="">{t("dsl.exactSpot.used")}</p>;
   // Editing the address hides this: the next lookup is about the new text.
   if (!inexact || inexact.address !== typed) return null;
   return (
     <div className="space-y-2 rounded-2xl border border-border bg-muted/40 p-3 text-ds-13 text-foreground" role="status" data-address-needs-exact-spot="">
-      <p className="font-semibold">We found your area, but not your house on the map.</p>
+      <p className="font-semibold">{t("dsl.exactSpot.head")}</p>
       <p>{t("dsl.exactSpot.whoSees")}</p>
-      <p>Not there right now? Check the address for a typo, or come back to this when you're home. No rush.</p>
-      <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={locating} aria-label={locating ? undefined : "I'm at this address, use my location"}
+      <p>{t("dsl.exactSpot.notThere")}</p>
+      <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={locating} aria-label={locating ? undefined : t("dsl.exactSpot.btnAria")}
         onClick={() => { shareMyLocation().then(() => setUsedFor(inexact.address), (err: unknown) => toast.error(declutterErrorMessage(err))); }}>
-        {locating ? "Finding you…" : "I'm at this address"}
+        {locating ? t("dsl.exactSpot.finding") : t("dsl.exactSpot.btn")}
       </Button>
     </div>
   );

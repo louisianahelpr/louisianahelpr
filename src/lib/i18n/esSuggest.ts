@@ -10,4 +10,6 @@ export const esSuggest: Record<keyof typeof enSuggest, string> = {
   "sug.max": "Hasta {n} caracteres.",
   "sug.cancel": "Cancelar",
   "sug.send": "Enviar sugerencia",
+  // Fix queue 1203 Q4-56 (FTU-1233).
+  "sug.thanks": "Gracias, revisaremos su sugerencia. Por ahora elija “Otra cosa”.",
 };

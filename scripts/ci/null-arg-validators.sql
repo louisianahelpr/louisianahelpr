@@ -129,6 +129,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('declutter_pair_needs_talk',     'allow',    'TRUE = this buyer and seller have an agreed sale whose shared ways leave out every way that always works, so a handover chat may open and the missed-checkout strike waits (Q2462, 20261028235249); a NULL side matches no cart line and COALESCE makes it FALSE'),
   ('declutter_in_agreed_sale',      'allow',    'TRUE = this member is a side of an agreed sale (in a cart or paid) on this item: may read its pickup details (20261015042253)'),
   ('declutter_seller_slot_open',    'allow',    'TRUE = this pickup time fits one of the seller''s places'' windows (or, with no places, their pickup windows): the free ask''s time can be confirmed (20261101174857)'),
+  ('helpr_task_review_open',        'allow',    'DEC-207 (20261210130000): TRUE = the caller, the buyer of this confirmed delivery, may review its Helpr now (under 14 days, not blocked, not reviewed yet); helpr_task_leave_review checks again'),
   ('helpr_task_position_viewer',    'allow',    'TRUE = the caller may see the Helpr''s live position on this started delivery (the seller before pickup, the buyer on the road; 20261101184555)'),
   ('unread_reminder_quiet',         'classify', 'TRUE = this moment is in the 9 PM to 8 AM quiet hours for unread-message reminders; no access decision (20261101183017)'),
   ('needs_you_reminder_quiet',      'classify', 'TRUE = this moment is in the quiet hours (8:50 PM to 8 AM) for offer and refund deadline reminders; no access decision (20261102002011)'),
@@ -162,6 +163,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('declutter_set_keep_up',         'action',   'VOLATILE: the seller turns "keep it up until it sells" on/off on their own listing and gets the stored value back; a NULL choice raises invalid_choice, a NULL item item_not_found (20261029154323)'),
   ('declutter_i_reviewed',          'classify', 'TRUE = the CALLER''s own side of this order already left its review (hides Leave a review); FALSE for no order, not a party or NULL; no access decision (A3-76; 20261102015451)'),
   ('declutter_both_reviewed',       'classify', 'TRUE = the CALLER''s side reviewed this order (not removed) AND the other side did too, so both show now (the card says "Your review is up"); FALSE for no order, not a party, NULL or before the caller reviewed; no access decision (Q4-34 DEC-505; 20261208035019)'),
+  ('declutter_end_line_across_block', 'action', 'VOLATILE (service_role only, 20261209150000): ends one in-cart line between a blocked pair (Q4-34 DEC-501); TRUE = it ended the line, FALSE for NULL, no such line, not in the cart, a trade line, an open payment page or no block; no access decision'),
   ('declutter_keep_up_state',       'classify', 'reads the seller''s own "keep it up until it sells" switch for one own listing; a NULL item raises item_not_found (20261029154323)'),
   ('declutter_item_free_pickup_ok', 'absent',   'trades #9 (20261108195151): can this item be picked up free (porch or the seller''s home); NULL handovers = an older item that recorded no ticks, which allows every way (the checkout''s and Browse''s same rule), and NULL porch_ok reads as the column''s default (on); declutter_swap_items_ok calls it on the row''s own columns'),
   ('declutter_end_swap',            'action',   'VOLATILE (service_role only, 20261108195151): ends an accepted trade (releases its lines, reopens offers, tells both sides) and reports whether it did; a NULL trade finds no accepted row and returns false without writing'),
@@ -198,7 +200,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('helpr_task_source_held',        'deny',     'TRUE = the source holds the money (an open problem): no confirm or payout (20261017055505)'),
   ('helpr_task_source_slot_ok',     'allow',    'TRUE = the task''s source accepts this pickup time (20261017055505)'),
   ('helpr_task_vehicle_fits',       'allow',    'TRUE = this Helpr''s vehicle can carry this size (row 41; 20261017055505)'),
-  ('declutter_link_setup_job',      'action',   'VOLATILE: links the caller''s own open, not-yet-paid job (any category) to their own paid Declutter order and reports whether it did; a NULL job matches no job and raises not your open job, a NULL order matches no order and answers FALSE ("Add a Helpr"; 20261017073146)'),
+  ('declutter_link_setup_job',      'action',   'VOLATILE: links the caller''s own open job that is not paid yet or was paid in the last 2 hours (any category) to their own paid Declutter order and reports whether it did; a NULL job matches no job and raises not your open job, a NULL order matches no order and answers FALSE ("Add a Helpr"; 20261017073146)'),
   ('declutter_seller_out',          'deny',     'TRUE = the seller cannot sell now (out, under 18, business-like): refused (20261014210518)'),
   ('shop_order_is_service',         'classify', 'S017 (20261112081213): TRUE = the order has a service or at-home line, so its notices say done instead of handed over / picked up; a NULL order matches no line (FALSE: the goods words)'),
   ('shop_cottage_would_reach',      'deny',     'S033 follow-up (20261112080238): TRUE = this amount would bring the owner''s home-food year to the limit, so the custom price or order is refused; a NULL owner or amount is TRUE (fails safe)'),
@@ -408,6 +410,8 @@ INSERT INTO q140_case (fn, sub, args, null_at) VALUES
   ('declutter_payout_unsent',       NULL, ARRAY['''00000000-0000-4000-8140-000000000502''::uuid'], ARRAY[1]),
   -- T (the 'tip' step): B's handed-over delivery from A, its task confirmed, Helpr D with a payout account.
   ('declutter_delivery_tip_open',   NULL, ARRAY['''00000000-0000-4000-8140-000000000503''::uuid'], ARRAY[1]),
+  -- Task 601 (the 'tip' step): confirmed just now, B its customer, D its Helpr, no review, so TRUE for B (DEC-207).
+  ('helpr_task_review_open',        '00000000-0000-4000-8140-00000000000b', ARRAY['''00000000-0000-4000-8140-000000000601''::uuid'], ARRAY[1]),
   ('declutter_problem_window_open', NULL, ARRAY['''00000000-0000-4000-8140-000000000502''::uuid'], ARRAY[1]),
   ('declutter_sale_final',          NULL, ARRAY['''00000000-0000-4000-8140-000000000501''::uuid'], ARRAY[1]),
   -- Instant book: B marked a week from today as a free day (the 'availability' step).

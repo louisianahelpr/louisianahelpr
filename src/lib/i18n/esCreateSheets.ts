@@ -30,7 +30,5 @@ export const esCreateSheets: Record<keyof typeof enCreateSheets, string> = {
   "cz.inv.jobs": "Contrate ayuda local, o gane dinero ayudando",
   "cz.inv.declutter": "Compre y venda cosas usadas con sus vecinos",
   "cz.inv.shops": "Compre local o abra una tienda",
-  "cz.guest.jobs": "Trabajos pagados que publican vecinos de Luisiana. Regístrese gratis para aplicar. Le pagan por Helpr cuando se aprueba el trabajo.",
-  "cz.guest.declutter": "Cosas usadas que venden vecinos de Luisiana. Pague en la app y recoja en el porche o encuéntrense.",
   "cz.inv.homes": "Encuentre un lugar o publique uno",
 } as const;

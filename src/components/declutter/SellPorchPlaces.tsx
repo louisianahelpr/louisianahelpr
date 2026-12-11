@@ -24,7 +24,7 @@ import { fetchLastSetup } from "@/lib/declutter/lastSetup";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { PickupTimesEditor, pickupWindowsProblem, placeHoursLine } from "./DeclutterPickupTimes";
 import { SellerAddressField } from "./SellerAddressField";
-import { NO_CITY_IN_ADDRESS } from "./sellForm";
+import { noCityInAddress } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
@@ -101,7 +101,7 @@ function PlaceForm({ initial, onDone, free }: { initial: Draft; onDone: () => vo
       const code = err instanceof Error ? err.message : "";
       // The note under the address says what to do, with "I'm at this address".
       if (code === "address_not_exact") return;
-      setProblem(code === "no_city_in_address" ? NO_CITY_IN_ADDRESS : declutterErrorMessage(err));
+      setProblem(code === "no_city_in_address" ? noCityInAddress() : declutterErrorMessage(err));
     },
   });
   const hoursProblem = pickupWindowsProblem(d.windows);

@@ -24,9 +24,11 @@ export default function DeclutterSortMenu({ sorts, sort, onSort, defaultOpen }: 
   return (
     <DropdownMenu defaultOpen={defaultOpen}>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="sm" className="flex-1 gap-2 font-semibold" data-results-sort="" data-sort-ready="">
+        <Button type="button" variant="ghost" size="sm" className="flex-1 gap-2 font-semibold" data-results-sort="" data-sort-ready=""
+          aria-label={t("decl.sortNow", { sort: t(`decl.sort.${sort}` as MsgKey) })}>
           <ArrowUpDown className="h-4 w-4" aria-hidden />
-          {t("decl.sheet.sort")}
+          {/* DEC-018: the button names the order the list is in now (the icon says it is Sort). */}
+          {t(`decl.sort.${sort}` as MsgKey)}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[12rem]">

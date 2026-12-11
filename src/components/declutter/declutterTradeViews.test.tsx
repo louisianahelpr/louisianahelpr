@@ -21,7 +21,7 @@
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |     if (item.status === "live" && !underAge) { |     if (false) {
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx | useState<AfterCardAction \| null>(() => afterCardFromState(location.state)); | useState<AfterCardAction \| null>(() => null);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |     refetchInterval: resume ? CARD_POLL_MS : false, |     refetchInterval: false,
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setNeedCard(resume === "offer" ? resume : null);\n      showPanel();\n    }, CARD_WAIT_MS); |       showPanel();\n    }, CARD_WAIT_MS);
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setNeedCard(resume === "offer" ? resume : null);\n      showPanel();\n    }, resume === "offer" ? CARD_WAIT_MS : CARD_SLOW_MS); |       showPanel();\n    }, resume === "offer" ? CARD_WAIT_MS : CARD_SLOW_MS);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |   useEffect(() => { if (resume) showPanel(); }, [resume]); |   useEffect(() => {}, [resume]);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setNeedCard(resume === "offer" ? resume : null);\n      showPanel(); |       setNeedCard(resume === "offer" ? resume : null);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |         setCardSaved(true); |         setCardSaved(false);
@@ -563,7 +563,7 @@ describe("Declutter slice 3 screens", () => {
       show(<OfferPanel item={ITEM} userId="u1" />, { pathname: "/declutter/item/i1", state: { afterCard: "offer" } });
       expect(await screen.findByText("Checking for your card…")).toBeInTheDocument();
       await act(async () => {
-        vi.advanceTimersByTime(10_001);
+        vi.advanceTimersByTime(60_001);
       });
       expect(await screen.findByText(/Then you send your offer\./)).toBeInTheDocument();
       expect(screen.queryByText("Checking for your card…")).toBeNull();
@@ -655,7 +655,7 @@ describe("Declutter slice 3 screens", () => {
       await waitFor(() => expect(seen).toContain(panelEl));
       const before = seen.filter((e) => e === panelEl).length;
       await act(async () => {
-        vi.advanceTimersByTime(10_001);
+        vi.advanceTimersByTime(60_001);
       });
       expect(await screen.findByRole("button", { name: "Add a card" })).toBeInTheDocument();
       expect(seen.filter((e) => e === panelEl).length).toBeGreaterThan(before);
@@ -737,9 +737,9 @@ describe("Declutter slice 3 screens", () => {
     // Half of $25 is a $12.50 item price: $12.50 + 63c + 70c = $13.83 with the fee.
     expect(input.placeholder).toBe("Custom amount, at least $13.83");
     // The 10% tile says $24.33 and fills $24.33 (a $22.50 offer).
-    fireEvent.click(screen.getByRole("radio", { name: /^10% off/ }));
+    fireEvent.click(screen.getByRole("radio", { name: "An offer of $24.33" }));
     expect(input.value).toBe("24.33");
-    expect(screen.getByRole("radio", { name: /^10% off/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "An offer of $24.33" })).toHaveAttribute("aria-checked", "true");
     // The page's own price is not an offer.
     fireEvent.change(input, { target: { value: "26.95" } });
     expect(screen.getByText("Offer less than the price. To pay the price, tap Buy now.")).toBeInTheDocument();

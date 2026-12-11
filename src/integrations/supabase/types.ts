@@ -1450,6 +1450,7 @@ export type Database = {
           created_at: string
           id: string
           is_seed: boolean
+          reminded_at: string | null
           respond_by: string
           seller_id: string
           status: string
@@ -1461,6 +1462,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_seed?: boolean
+          reminded_at?: string | null
           respond_by: string
           seller_id: string
           status?: string
@@ -1472,6 +1474,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_seed?: boolean
+          reminded_at?: string | null
           respond_by?: string
           seller_id?: string
           status?: string
@@ -2892,6 +2895,7 @@ export type Database = {
           id: string
           is_seed: boolean
           item_id: string
+          reminded_at: string | null
           respond_by: string
           saver_offer_id: string | null
           auto_liker: boolean
@@ -2911,6 +2915,7 @@ export type Database = {
           id?: string
           is_seed?: boolean
           item_id: string
+          reminded_at?: string | null
           respond_by: string
           saver_offer_id?: string | null
           auto_liker?: boolean
@@ -2930,6 +2935,7 @@ export type Database = {
           id?: string
           is_seed?: boolean
           item_id?: string
+          reminded_at?: string | null
           respond_by?: string
           saver_offer_id?: string | null
           auto_liker?: boolean
@@ -19863,6 +19869,7 @@ export type Database = {
         Returns: number
       }
       declutter_bundle_sweep: { Args: never; Returns: number }
+      declutter_answer_reminders: { Args: never; Returns: number }
       declutter_request_bundle: {
         Args: { p_item_ids: string[] }
         Returns: string

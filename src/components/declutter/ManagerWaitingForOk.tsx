@@ -15,7 +15,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatPrice } from "@/lib/declutter/distance";
 import { userFacingError } from "@/lib/userFacingError";
 import { approveManagerDraft, fetchWaitingDrafts, sendManagerDraftBack, useMyManagerGrants } from "@/lib/declutter/managerMode";
-import { ApprovalStatements } from "./ApprovalStatements";
+import { ApprovalStatements, focusApprovalStatements } from "./ApprovalStatements";
+import { TaxByPosting } from "./declutterUi";
+import { useTaxTick } from "./useTaxTick";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ApprovePickupTimesRow, useApprovePickupTimes } from "./ApprovePickupTimes";
 import { t } from "@/lib/i18n/language";
@@ -26,11 +28,13 @@ const WAITING_DRAFTS_KEY = ["declutter", "manager-waiting"] as const;
 
 export default function ManagerWaitingForOk({ userId }: { userId: string }) {
   const qc = useQueryClient();
-  const [ticked, setTicked] = useState(false);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const waiting = useQuery({ queryKey: [...WAITING_DRAFTS_KEY, userId], queryFn: () => fetchWaitingDrafts(userId) });
   const rows = waiting.data ?? [];
+  // TICK-1 (owner 12-11): the statements are asked only of a seller who never confirmed them on an earlier listing.
+  const tax = useTaxTick(rows.length > 0 ? userId : undefined);
+  const mustTick = tax.askBox && !tax.attested;
   const grants = useMyManagerGrants();
   const manager = (grants.data ?? []).find((g) => g.role === "seller" && g.status === "active")?.manager_first_name || t("lfs.mw.yourManager");
 
@@ -54,7 +58,11 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
   // DEC-537: a failed read used to hide the card silently.
   if (waiting.isError) return <ErrorState variant="inline" title={t("lfs.ap.loadFailed")} onRetry={() => void waiting.refetch()} />;
   if (rows.length === 0) return null;
-  const busy = approve.isPending || sendBack.isPending;
+  const busy = approve.isPending || sendBack.isPending || tax.checking;
+  const tryApprove = async (id: string) => {
+    if (await tax.confirm()) approve.mutate(id);
+    else requestAnimationFrame(() => focusApprovalStatements("manager-waiting-tax"));
+  };
 
   return (
     <section aria-labelledby="manager-waiting-title" data-manager-waiting="" className="rounded-[20px] border border-border bg-card p-4">
@@ -62,10 +70,12 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
       {/* NextStep: what the seller does now. */}
       <p className="mt-1 text-ds-13 text-muted-foreground" data-next-step="">
         {rows.length === 1 ? t("dsl.mgr.sentOne", { manager }) : t("dsl.mgr.sentMany", { manager, n: rows.length })}{" "}
-        {t(ticked ? (rows.length === 1 ? "lfs.mw.next" : "lfs.mw.nextN") : (rows.length === 1 ? "lfs.mw.nextTick" : "lfs.mw.nextTickN"))}
+        {t(!mustTick ? (rows.length === 1 ? "lfs.mw.next" : "lfs.mw.nextN") : (rows.length === 1 ? "lfs.mw.nextTick" : "lfs.mw.nextTickN"))}
       </p>
       {/* DEC-537: the same statements block as ListedForYouCard, above the rows. */}
-      <ApprovalStatements id="manager-waiting-tax" checked={ticked} onChange={setTicked} free={rows.every((r) => r.price_cents === 0)} />
+      {tax.askBox
+        ? <ApprovalStatements id="manager-waiting-tax" checked={tax.attested} onChange={tax.setAttested} free={rows.every((r) => r.price_cents === 0)} />
+        : <div className="mt-3"><TaxByPosting /></div>}
       <ul className="mt-3 divide-y divide-border">
         {rows.map((r) => (
           <li key={r.item_id} className="py-3" data-waiting-draft={r.item_id}>
@@ -78,7 +88,7 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
               <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => { setNoteFor(noteFor === r.item_id ? null : r.item_id); setNote(""); }}>
                 {t("lfs.mw.sendBack")}
               </Button>
-              <Button className="rounded-full" disabled={busy || !ticked || !times.ready || !!times.problem} onClick={() => approve.mutate(r.item_id)}>
+              <Button className="rounded-full" disabled={busy || mustTick || !times.ready || !!times.problem} onClick={() => void tryApprove(r.item_id)}>
                 {t("lfs.ap.approve")}
               </Button>
             </div>

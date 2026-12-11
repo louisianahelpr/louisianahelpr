@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Sofa } from "lucide-react";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
@@ -108,10 +109,24 @@ export function porchTagTellsApart(items: Pick<FreshItem, "porch_ok">[]): boolea
 export default function FreshDeclutterStrip({ items, shell = DECLUTTER_SHELL }: { items: FreshItem[]; shell?: BrowseShellCopy }) {
   const shown = items.slice(0, FRESH_DECLUTTER_LIMIT);
   const showPorch = porchTagTellsApart(shown);
+  const listRef = useRef<HTMLUListElement>(null);
+  // PD-009 (12-10): Chromium keeps an <img> whose photo is still downloading alive after it leaves the page, and
+  // through it the whole old landing (measured: 435 detached nodes, 6 photos pending, on a slow photo response). On
+  // leaving, a photo still on its way is called off. A LAYOUT effect, so it runs while the image is still in the page:
+  // the same call on an image already taken out of the page keeps it for good (Chromium re-registers it with the
+  // document's viewport listeners; measured on a scratch page, 12-10).
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    return () => {
+      list?.querySelectorAll("img").forEach((img) => {
+        if (!img.complete) img.removeAttribute("src");
+      });
+    };
+  }, []);
   return (
     // Owner 11-09 (10:35 PM): the same frame as the Jobs view (LandingBrowseShell), so the two modes look alike.
     <LandingBrowseShell testId="landing-fresh-declutter" titleId="landing-fresh-declutter-title" {...shell}>
-      <ul className={FRESH_GRID} data-testid="landing-fresh-declutter-list">
+      <ul ref={listRef} className={FRESH_GRID} data-testid="landing-fresh-declutter-list">
         {shown.map((it, i) => (
           <li key={it.id} className="min-w-0">
             <FreshCard it={it} showPorch={showPorch} firstRow={i < FIRST_ROW} />

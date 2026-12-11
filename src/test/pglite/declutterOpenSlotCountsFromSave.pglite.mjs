@@ -83,6 +83,8 @@ async function order(handover, savedAt, { placeWindows = null, sellerWindows = e
   for (const w of sellerWindows) {
     await q(`INSERT INTO public.declutter_pickup_windows VALUES ($1, $2, $3, $4, $5)`, [seller, w.weekday, w.starts, w.ends, savedAt.toISOString()]);
   }
+  // A meetup chosen at checkout always has its spot row; without one it is the no-Helpr fallback (DEC-195), open any day.
+  if (handover === "meetup") await q(`INSERT INTO public.declutter_order_meetups VALUES ($1, NULL)`, [oid]);
   if (placeWindows) await q(`INSERT INTO public.declutter_order_porch_places VALUES ($1, $2)`, [oid, JSON.stringify(placeWindows)]);
   return oid;
 }

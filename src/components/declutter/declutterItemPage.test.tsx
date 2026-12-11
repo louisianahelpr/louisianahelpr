@@ -332,12 +332,13 @@ describe("the photo-first Declutter item page", () => {
     expect(q.className.split(/\s+/)).not.toContain("uppercase");
   });
 
-  it("A3-48 (owner 11-01 11:49 AM): Helpr delivery priced BY SIZE, this item's size marked, never an all-in total; never on a free item or your own", async () => {
+  it("A3-48 + V-215 (owner 2026-12-11): one line with this item's delivery price, the list behind a link with its size marked, never an all-in total; never on a free item or your own", async () => {
     // @mutate src/components/declutter/DeclutterItemView.tsx | askSignal={offerAsk} footer={deliveredLine} /> | askSignal={offerAsk} />
     // @mutate src/components/declutter/DeclutterOfferPanel.tsx |       {footer}\n |
-    // @mutate src/components/declutter/DeclutterItemView.tsx |       <DeliveryPriceList quote={null} size={it.delivery_size} /> |       <DeliveryPriceList quote={null} />
-    // @mutate src/components/declutter/DeliveryPriceList.tsx |           const mine = (quote?.size ?? size) === r.size; |           const mine = quote?.size === r.size;
-    // A $40 large chair: the list says "Large +$20" marked, not "$70.20" (which was Buy now plus the delivery floor).
+    // @mutate src/components/declutter/DeliveryEstimateLine.tsx |         <DeliveryPriceList quote={null} size={size} miles={road} /> |         <DeliveryPriceList quote={null} miles={road} />
+    // @mutate src/components/declutter/DeliveryPriceList.tsx |           const mine = (quote?.size ?? size) === r.size && |           const mine = quote?.size === r.size &&
+    // A $40 large chair with no distance known: "from $27.50" (its own starting price), not "$70.20" (which was Buy now
+    // plus the delivery floor).
     const first = open();
     const line = await waitFor(() => {
       const el = document.querySelector("[data-item-delivered]");
@@ -345,9 +346,14 @@ describe("the photo-first Declutter item page", () => {
       return el as HTMLElement;
     });
     // Owner mockup 11-01: the line sits under the two buttons, inside their card.
-    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local Helpr can bring it, priced by size:");
+    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local driver can bring it to you, from $27.50.");
     const rows = [...line.querySelectorAll("[data-delivery-size]")].map((r) => r.textContent);
-    expect(rows).toEqual(["Small or medium$6 + $1.50 a mile", "Large+$20", "Extra large+$40"]);
+    expect(rows).toEqual([
+      "Small or medium, up to 5 miles$5",
+      "Small or medium, over 5 miles$6 + $1.50 a mile",
+      "Large$6 + $1.50 a mile + $20",
+      "Extra large$6 + $1.50 a mile + $40",
+    ]);
     expect(line.querySelector("[aria-current='true']")?.getAttribute("data-delivery-size")).toBe("large");
     expect(line.textContent).not.toContain("$70.20");
     expect(line.closest("[aria-label='Buy or make an offer']")).not.toBeNull();
@@ -1338,7 +1344,7 @@ describe("fix queue Q1-16: the item page for guests and buyers", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local Helpr can bring it, priced by size:");
+    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local driver can bring it to you, from $27.50.");
     expect(line.querySelector("[aria-current='true']")?.getAttribute("data-delivery-size")).toBe("large");
     first.unmount();
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0, live_at: new Date(Date.now() - 60_000).toISOString() };

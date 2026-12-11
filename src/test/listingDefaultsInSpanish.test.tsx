@@ -55,7 +55,7 @@ const stepProps = (): StepProps => ({
   savedSetup: { hasSettings: false, pickup: null } as unknown as StepProps["savedSetup"],
   savedWindows: { isSuccess: true, isError: false } as unknown as StepProps["savedWindows"], savedWays: [],
   windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }], setWindows: vi.fn(), choices, ways: ["porch"], setWays: vi.fn(),
-  sellerDeliveryOpen: false, attested: false, setAttested: vi.fn(), problem: null, blocked: false, listing: false, photoProgress: null, onList: vi.fn(),
+  sellerDeliveryOpen: false, tax: { attested: false, setAttested: () => {}, askBox: true, checking: false, confirm: async () => false }, problem: null, blocked: false, listing: false, photoProgress: null, onList: vi.fn(),
 });
 
 const show = () => render(

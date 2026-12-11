@@ -21,6 +21,10 @@
 - 2026-12-01 ~1:58 PM (owner, pop-up): the four calls above are her earlier calls kept as they were; audit round-2 findings #71, #27, #22 and #4 are closed as owner-declined (record only, no code change).
 - 2026-12-01 ~1:58 PM (owner, pop-up): Q2869 YES. The signed-out Fees, Safety, SMS opt-in, Contact support and 404 pages wear the in-app look on phone web, the same as the app, as Q2836 did for Legal, Help, Support and /browse; the wide desktop browser keeps the marketing header and footer. The gift guides and Holiday Hub were not part of this call and keep their current shell. Guard src/test/oneLookPhoneAndApp1129.test.tsx.
 
+## iOS 1.0.7 App Store submit (2026-12-10, owner pop-ups)
+- 2026-12-09 (owner, pop-up): "Both" — the new 1.0.7 build goes to TestFlight and to App Review; released automatically on approval (standing rule). What's New: "Bug fixes and improvements."
+- 2026-12-10 ~11:25 AM CST (owner, pop-up): "Waive for 1.0.7 (Recommended)" — journeys, a11y-prod and press-every-control are waived for version 1.0.7 only (scripts/release-gate.mjs OWNER_WAIVERS["1.0.7"]); test, write-contract and e2e-real-backend stay enforced (green on 76f1518eae); later versions are gated again.
+
 ## iOS 1.0.6 App Store submit (2026-11-30, owner pop-ups)
 - 2026-11-29 ~11:45 PM (owner, pop-up): "We will need to submit a new apple build also" — 1.0.6 goes to App Review with the approved What's New text; released automatically on approval (standing rule).
 - 2026-11-30 ~4:35 AM (owner, pop-up): "Waive for 1.0.6" — the four red robot checks (e2e-real-backend, journeys, press-every-control, a11y-prod) are waived for version 1.0.6 only (scripts/release-gate.mjs OWNER_WAIVERS["1.0.6"]); test and write-contract stay enforced; later versions are gated again.

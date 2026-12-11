@@ -242,7 +242,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
   // Owner 2026-11-20: a free claimer never has an ID check or a setup fee, so a first-timer reads exactly what everyone
   // reads: nothing is charged, and the asked time is set (it said "a one-time ID check first" from 11-07).
   // @mutate src/components/declutter/FreeAskSheet.tsx |           {t("fask.noteLead", { name: giverFirstName })} |           {"Asking is free. "}{t("fask.noteLead", { name: giverFirstName })}
-  it("owner 11-20: a first-timer's ask sheet and How it works say nothing is charged and the time is set", async () => {
+  it("owner 11-20: a first-timer's How it works says nothing is charged and the ask sheet says the time is set", async () => {
     state.profile = { onboarding_fee_paid: false };
     state.ticks = ["porch"];
     show(<FreeClaimPanel item={{ ...ITEM, current_price_cents: 0, price_cents: 0 }} />);

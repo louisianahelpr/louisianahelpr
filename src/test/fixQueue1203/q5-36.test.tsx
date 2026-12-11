@@ -53,7 +53,7 @@ describe("Q5-36", () => {
   });
 
   it("FTU-0863 the AI cap message does not promise a few minutes", () => {
-    expect(msg("ai_rate_limited")).toBe("The photo tool needs a break. Try again in about an hour, or fill these in yourself.");
+    expect(msg("ai_rate_limited")).toBe("The photo tool needs a break. Try again a little later, or fill these in yourself.");
   });
 
   it("FTU-1000 FTU-1280 location off at the drop-off names the drop-off address, and the return names the seller's", async () => {

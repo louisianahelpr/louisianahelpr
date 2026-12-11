@@ -55,7 +55,7 @@ BEGIN
   PERFORM public.declutter_wanted_notify(w.user_id, 'Your Wanted post was taken down',
     -- FTU-1305: "Wanted post", never the bare noun "Your Wanted".
     -- DEC-448: the post vanishes from the poster's list, so the notice says what to do next.
-    format('Your Wanted post for "%s" was taken down: %s You can post a new Wanted that follows the rules from the Wanted tab.', w.what, v_note), '/declutter?tab=wanted');
+    format('Your Wanted post for "%s" was taken down: %s. You can make a new Wanted post that follows the rules from the Wanted tab.', w.what, rtrim(v_note, '.!? ')), '/declutter?tab=wanted');
   RETURN 'removed';
 END;
 $function$;

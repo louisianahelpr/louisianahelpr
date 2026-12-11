@@ -191,7 +191,8 @@ describe("Q3-15", () => {
     expect(sweep).toContain("'Your Wanted post for \"' || e.what || '\" ends '");
     expect(sweep).toContain("'. Tap to keep it up 30 more days.'");
     const down = fn("declutter_admin_take_down_wanted");
-    expect(down).toContain("format('Your Wanted post for \"%s\" was taken down: %s', w.what, v_note)");
+    // Q5-36 DEC-448 restated the take-down function and added the next-step sentence after the note.
+    expect(down).toContain("format('Your Wanted post for \"%s\" was taken down: %s");
     for (const body of [sweep, down]) expect(body).not.toMatch(/'Your Wanted (?!post)/);
     expect(DEFS.get("declutter_wanted_sweep")?.file).toBe("20261210230500_declutter_alerts_wait_for_photo_check.sql"); // Q4-79 DEC-307 restated it verbatim plus the check gate
   });

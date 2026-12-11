@@ -4,6 +4,7 @@ import type { enListingParts } from "./enListingParts";
 export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.keepUpTitle": "Mantenerlo publicado hasta que se venda",
   "lp.keepUpExplainer": "Se renueva cada 30 días hasta que alguien lo compre. Puede apagar esto cuando quiera.",
+  "lp.keepUpRound": "Esta ronda termina el {date} (ronda {n} de 4).",
   "lp.keepUpOn": "Lo volvemos a publicar cada 30 días hasta que alguien lo compre, para que usted no tenga que hacerlo.",
   "lp.keepUpOff": "Está publicado 30 días a la vez, hasta 4 veces (unos 4 meses). Le avisaremos antes de que termine cada ronda.",
   "lp.keepUpToastOn": "Se renueva cada 30 días hasta que se venda.",

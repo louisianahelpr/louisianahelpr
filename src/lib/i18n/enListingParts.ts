@@ -11,6 +11,7 @@ import { addEnglish } from "./enRegistry";
 export const enListingParts = {
   "lp.keepUpTitle": "Keep it up until it sells",
   "lp.keepUpExplainer": "It renews every 30 days until someone buys it. You can turn this off anytime.",
+  "lp.keepUpRound": "This round ends {date} (round {n} of 4).",
   "lp.keepUpOn": "We put it back up every 30 days until someone buys it, so you don't have to.",
   "lp.keepUpOff": "It's up for 30 days at a time, up to 4 times (about 4 months). We'll remind you before each round ends.",
   "lp.keepUpToastOn": "It renews every 30 days until it sells.",

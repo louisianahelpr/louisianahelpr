@@ -44,7 +44,8 @@ export function ShipItRow({ itemId, small, category, rowClassName }: { itemId: s
   if (state.isError) {
     return <li className={rowClassName}><ErrorState variant="inline" title={t("lp.sh.loadFail")} body={declutterErrorMessage(state.error)} onRetry={() => void state.refetch()} /></li>;
   }
-  if (state.isLoading || !state.data) return null;
+  if (state.isLoading) return <li className={`${rowClassName} h-[60px] rounded bg-muted/60`} aria-hidden data-row-skeleton="" />;
+  if (!state.data) return null;
   const cur = state.data;
   const confirmed = cur.preset !== null || ticked;
   const pick = (value: string) => {

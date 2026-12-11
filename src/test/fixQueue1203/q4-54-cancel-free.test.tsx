@@ -6,8 +6,8 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | {order.status === "paid" && !problem && !noShowWaiting && isFreeClaim(order) && <CancelFreePickup | {false && <CancelFreePickup
  * @mutate src/components/declutter/DeclutterCancelFreePickup.tsx |   if (freePickupTimeCame(booking)) return null; |
  * @mutate src/components/declutter/DeclutterCancelFreePickup.tsx |             onClick={() => cancel.mutate(false)} data-cancel-free-gone=""> |             onClick={() => cancel.mutate(true)} data-cancel-free-gone="">
- * @mutate supabase/migrations/20261210180000_q4_54_cancel_free_pickup.sql |   WHEN (OLD.status IN ('reserved', 'sold', 'withdrawn') AND | WHEN (OLD.status IN ('reserved') AND
- * @mutate supabase/migrations/20261211060000_q4_54_cancel_free_pickup_review_fixes.sql |     CASE WHEN v_side = 'seller' THEN 'seller_backed_out' ELSE 'buyer_cancelled' END, NULL, NULL, NULL); |     CASE WHEN v_side = 'seller' THEN 'seller_backed_out' ELSE 'buyer_cancelled' END, v_side, 'cancelled', NULL);
+ * @mutate supabase/migrations/20261211180000_q4_54_cancel_free_pickup_review_fixes.sql |   WHEN (OLD.status IN ('reserved', 'sold', 'withdrawn') AND | WHEN (OLD.status IN ('reserved') AND
+ * @mutate supabase/migrations/20261211180000_q4_54_cancel_free_pickup_review_fixes.sql |     CASE WHEN v_side = 'seller' THEN 'seller_backed_out' ELSE 'buyer_cancelled' END, NULL, NULL, NULL); |     CASE WHEN v_side = 'seller' THEN 'seller_backed_out' ELSE 'buyer_cancelled' END, v_side, 'cancelled', NULL);
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -98,7 +98,7 @@ describe("Q4-54 DEC-383 cancel a booked free pickup", () => {
     expect(views).toContain('{order.status === "paid" && !problem && !noShowWaiting && isFreeClaim(order) && <CancelFreePickup orderId={order.orderId} side={order.side} booking={booking} />');
     const defs = effectiveDefs(join(root, "supabase/migrations"));
     const def = defs.get("declutter_cancel_free_pickup");
-    expect(def?.file).toBe("20261211060000_q4_54_cancel_free_pickup_review_fixes.sql");
+    expect(def?.file).toBe("20261211180000_q4_54_cancel_free_pickup_review_fixes.sql");
     const body = blankSqlComments(def?.stmt ?? "");
     // No strike side and no strike reason: nobody gets a strike or a pause.
     expect(body).toMatch(/declutter_close_paid_order\(o\.id,\s*CASE WHEN v_side = 'seller' THEN 'seller_backed_out' ELSE 'buyer_cancelled' END, NULL, NULL, NULL\)/);
@@ -111,7 +111,7 @@ describe("Q4-54 DEC-383 cancel a booked free pickup", () => {
     expect(body).toContain("NOT public.declutter_seller_out(o.seller_id)");
     expect(body).toContain("RAISE EXCEPTION 'free_pickup_time_came'");
     // The others who asked reopen when a booked free item comes back up (sold or withdrawn -> live), not only reserved.
-    const mig = blankSqlComments(readFileSync(join(root, "supabase/migrations/20261210180000_q4_54_cancel_free_pickup.sql"), "utf8"));
+    const mig = blankSqlComments(readFileSync(join(root, "supabase/migrations/20261211180000_q4_54_cancel_free_pickup_review_fixes.sql"), "utf8"));
     expect(mig).toMatch(/WHEN \(OLD\.status IN \('reserved', 'sold', 'withdrawn'\) AND NEW\.status = 'live' AND NEW\.current_price_cents = 0\)/);
     // Words for every refusal, in both languages.
     expect(RPC_ERROR_COPY.declutter_cancel_free_pickup).toMatchObject({ free_pickup_time_came: DECLUTTER_ERROR_COPY.free_pickup_time_came,

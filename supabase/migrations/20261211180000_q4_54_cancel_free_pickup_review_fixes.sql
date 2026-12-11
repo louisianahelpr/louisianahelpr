@@ -6,7 +6,7 @@
 --   * an accepted trade (a cart line with source 'swap') is not a free pickup and is refused (item_not_found);
 --   * the order is locked through declutter_lock_order (items first, then the order) so a cancel running beside a
 --     booking, a no-show report or a problem report cannot deadlock.
--- The reopen trigger from 20261210180000 is unchanged.
+-- The reopen trigger from 20261210180000 is restated unchanged at the end, so this file holds the newest definition of both.
 
 CREATE OR REPLACE FUNCTION public.declutter_cancel_free_pickup(p_order_id uuid, p_back_up boolean DEFAULT true)
 RETURNS jsonb
@@ -72,3 +72,11 @@ END;
 $fn$;
 REVOKE ALL ON FUNCTION public.declutter_cancel_free_pickup(uuid, boolean) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.declutter_cancel_free_pickup(uuid, boolean) TO authenticated, service_role;
+
+-- The others who asked come back when the item does (restated unchanged).
+DROP TRIGGER IF EXISTS declutter_free_asks_reopen_on_back_up ON public.declutter_items;
+CREATE TRIGGER declutter_free_asks_reopen_on_back_up
+  AFTER UPDATE OF status ON public.declutter_items
+  FOR EACH ROW
+  WHEN (OLD.status IN ('reserved', 'sold', 'withdrawn') AND NEW.status = 'live' AND NEW.current_price_cents = 0)
+  EXECUTE FUNCTION public.declutter_free_asks_reopen_on_back_up();

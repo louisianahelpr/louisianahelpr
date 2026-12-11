@@ -952,7 +952,7 @@ export const RPC_ERROR_COPY = {
     no_show_waiting: DC.no_show_waiting,
     not_authenticated: DC.not_authenticated,
     order_not_paid: DC.order_not_paid,
-    // An open report on the order: the admin decides it first (20261211060000).
+    // An open report on the order: the admin decides it first (20261211180000).
     problem_open: DC.problem_open,
     // From the close (declutter_close_paid_order): a free order takes its own branch and returns before the payout,
     // refund and Helpr-task steps, so these are not reached (problem_open is raised by this function itself, above); if one is, the order is not one this cancel can close.

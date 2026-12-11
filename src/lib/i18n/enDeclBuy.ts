@@ -575,7 +575,7 @@ export const enDeclBuy = {
   "dmt.chatPlace": "Pick a public place together in your order chat, like a busy store or a police station lot. We don't share home addresses.",
   "dbuy.nx.chatMeet": "Message the seller to agree on a place and a time, then book it",
   "dpk.w.chatMeet": "Pick the time you two agreed on",
-  "dbk.remindFree": "We'll remind you 1 hour before. If you miss it, you get one new time. Miss that too and it goes back up, you get a strike, and you can't ask for free items for 30 days. 3 strikes pause Declutter for you, and each one goes away after a year.",
+  "dbk.remindFree": "We'll remind you 1 hour before. If you miss it, you get one new time. Miss that too and the item goes back up for others, you get a strike, and you can't ask for free items for 30 days. 3 strikes pause Declutter for you, and each one goes away after a year.",
   "dbk.remindTrade": "We'll remind you 1 hour before. If you miss it, you get one new time. Miss that too and the trade is cancelled, you get a strike, and you can't ask for free items for 30 days. 3 strikes pause Declutter for you, and each one goes away after a year.",
 } as const;
 

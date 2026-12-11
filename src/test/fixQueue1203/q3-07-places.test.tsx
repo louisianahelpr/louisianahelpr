@@ -141,4 +141,17 @@ describe("Q3-07 V-242: one name per idea on Declutter settings", () => {
     expect(await screen.findByText("Iberia Sheriff Safe Zone")).toBeTruthy();
     cleanup();
   });
+
+  it("V-242: seller-side error and times copy say 'pickup address', not 'place'", () => {
+    const en = [enSellForm["sf.wy.timesFreePlaces"], DECLUTTER_ERROR_COPY.invalid_porch_place, DECLUTTER_ERROR_COPY.porch_place_not_found, enDeclErrors["de.invalid_porch_place"], enDeclErrors["de.porch_place_not_found"]];
+    for (const t of en) {
+      expect(t).toMatch(/pickup address/);
+      expect(t).not.toMatch(/\bplace\b/i);
+    }
+    const es = [esSellForm["sf.wy.timesFreePlaces"], esDeclErrors["de.invalid_porch_place"], esDeclErrors["de.porch_place_not_found"]];
+    for (const t of es) {
+      expect(t).toMatch(/dirección de recogida/);
+      expect(t).not.toMatch(/\blugar\b/i);
+    }
+  });
 });

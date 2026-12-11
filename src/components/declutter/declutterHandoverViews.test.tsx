@@ -533,6 +533,37 @@ describe("Declutter slice 4: paid-order cards", () => {
     expect(screen.queryByRole("button", { name: "Take the porch photo" })).toBeNull();
     expect(document.querySelector("[data-porch-day-over]")).toBeNull();
   });
+  it("DEC-171: the day after, a no-show report waiting: no day-over line", async () => {
+    state.porchDays = [jobLocalDateISO(2)];
+    state.bookings = [{ ...slot(60 * 24), pickup_day: jobLocalDateISO(-1), buyer_reschedules: 0, seller_reschedules: 0 }];
+    state.handover = { side: "seller", no_show_reported_at: new Date(Date.now() - 3_600_000).toISOString() };
+    show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
+    await screen.findByRole("button", { name: "Message the buyer" });
+    await new Promise((r) => setTimeout(r, 100)); // the handover row has loaded by now
+    expect(document.querySelector("[data-porch-day-over]")).toBeNull();
+    expect(screen.queryByText(/Pick another day/)).toBeNull();
+  });
+  it("DEC-171: the day after, a problem open: no day-over line", async () => {
+    state.porchDays = [jobLocalDateISO(2)];
+    state.bookings = [{ ...slot(60 * 24), pickup_day: jobLocalDateISO(-1), buyer_reschedules: 0, seller_reschedules: 0 }];
+    state.handover = { side: "seller" };
+    state.problems = [{ id: "p9", order_id: "o1", reporter_side: "buyer", reason: "damaged" }];
+    try {
+      show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
+      await screen.findAllByText(/problem/i);
+      await new Promise((r) => setTimeout(r, 100));
+      expect(document.querySelector("[data-porch-day-over]")).toBeNull();
+      expect(screen.queryByText(/Pick another day/)).toBeNull();
+    } finally { state.problems = []; }
+  });
+  it("DEC-171: the day after a timed booking (no pickup day): Message the buyer, never Pick another day", async () => {
+    state.porchDays = [jobLocalDateISO(2)];
+    state.bookings = [{ ...slot(60 * 30), buyer_reschedules: 0, seller_reschedules: 0 }];
+    state.handover = { side: "seller" };
+    show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
+    expect(await screen.findByText("Your pickup day has passed. Message the buyer to sort out what happens next.")).toBeInTheDocument();
+    expect(screen.queryByText(/Pick another day/)).toBeNull();
+  });
   it("DEC-171: on the booked day itself the photo button is still there", async () => {
     state.porchDays = [jobLocalDateISO(2)];
     state.bookings = [{ ...slot(60), pickup_day: jobLocalDateISO(0), buyer_reschedules: 0, seller_reschedules: 0 }];

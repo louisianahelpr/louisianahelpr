@@ -566,7 +566,7 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
       {!booking.pickup_day && <PorchOutTime order={order} booking={booking} posted={posted} />}
       {dayOver ? (
         // DEC-171: photo in = nothing left; none = move the day while the one move is there, else talk to the buyer.
-        posted ? null : <p className="text-sm" data-porch-day-over="">{t((booking.seller_reschedules ?? 0) >= 1 ? "dho.dayOverTalk" : "dho.dayOverMove")}</p>
+        (held || !handoverRow.data || posted || handoverRow.data.no_show_reported_at) ? null : <p className="text-sm" data-porch-day-over="">{t(booking.pickup_day && (booking.seller_reschedules ?? 0) < 1 ? "dho.dayOverMove" : "dho.dayOverTalk")}</p>
       ) : notYet ? (
         // Night audit sold states #3: the card's status line already says "Put it out <day> and post the porch photo";
         // this one says only what is not there yet.

@@ -187,7 +187,7 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
       {booked ? (
         <p className="text-sm">
           {t("dpk.dayLabel")} <span className="font-medium">{porchDayWords(booked)}</span>.{" "}
-          {side === "seller" ? t("dpk.sellerDay") : t("dpk.buyerDay")}
+          {side === "seller" ? (porchPhotoDayOver({ pickup_day: booked }) && !putOut ? null : t("dpk.sellerDay")) : t("dpk.buyerDay")}
         </p>
       ) : null /* A3-49: the seller's waiting line is the card's next-step line, said once. */}
       {booked && !moving && !movedAlready && !putOut && (

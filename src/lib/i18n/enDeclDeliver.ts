@@ -365,6 +365,9 @@ export const enDeclDeliver = {
   "ddw.hr.errAlready": "You already rated this delivery.",
   "ddw.hr.errNotYet": "You can rate the delivery once you tap I got it.",
   "ddw.hr.errClosed": "Ratings close 14 days after the delivery.",
+  // FTU-1000 / FTU-1280: location is off at the drop-off, or on the way back to the seller.
+  "ddw.step.locDropoff": "Turn on location so we can confirm you're at the drop-off address.",
+  "ddw.step.locSeller": "Turn on location so we can confirm you're at the seller's address.",
   // DEC-195 (owner 12-11): the fallback is a meetup when the seller only meets up.
   // Q5-18 (fix queue 12-11): FTU-1285 / FTU-1286 / FTU-1293 / FTU-1001.
   "ddw.q518.endCancelled": "Cancelled. The sale was cancelled, so you don't need to go, and there's no pay.",

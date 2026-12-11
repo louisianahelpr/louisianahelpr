@@ -32,7 +32,7 @@ export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount:
   const jobReviews = p.helpr.reviews.length + (p.poster?.reviews.length ?? 0);
   const work = (p.portfolio_urls?.length ?? 0) + (p.helpr.jobs_done ?? 0) + jobReviews + opts.skillCount;
   if (work > 0 || opts.isMe) tabs.push({ key: "work", label: jobReviews > 0 ? wordInLang("pub.pp.tabWorkReviews", "Work and reviews") : wordInLang("pub.pp.tabWork", "Work") });
-  if (p.wanted.length > 0) tabs.push({ key: "wanted", label: "Looking for", count: p.wanted.length });
+  if (p.wanted.length > 0) tabs.push({ key: "wanted", label: "Wanted", count: p.wanted.length });
   return tabs;
 }
 

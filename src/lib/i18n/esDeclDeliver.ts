@@ -346,6 +346,8 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.hr.errAlready": "Ya calificó esta entrega.",
   "ddw.hr.errNotYet": "Puede calificar la entrega cuando toque Lo recibí.",
   "ddw.hr.errClosed": "Las calificaciones cierran 14 días después de la entrega.",
+  "ddw.step.locDropoff": "Active la ubicación para que podamos confirmar que está en la dirección de entrega.",
+  "ddw.step.locSeller": "Active la ubicación para que podamos confirmar que está en la dirección del vendedor.",
   // DEC-195 (owner 12-11).
   // Q5-18 (fix queue 12-11).
   "ddw.q518.endCancelled": "Cancelada. Se canceló la venta, así que no tiene que ir y no hay pago.",

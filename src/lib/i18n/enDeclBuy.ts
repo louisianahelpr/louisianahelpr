@@ -171,7 +171,7 @@ export const enDeclBuy = {
   "dbuy.co.cartFailed": "We couldn't load your cart.",
   "dbuy.co.cartLoading": "Loading your cart…",
   "dbuy.co.cartEmpty": "Your cart is empty.",
-  "dbuy.co.cartEmptyBody": "When a seller accepts your offer, or you tap Buy, the item comes here. Buy now holds it 30 minutes; an accepted offer gives you 24 hours to check out.",
+  "dbuy.co.cartEmptyBody": "When a seller accepts your offer, or you tap Buy now, the item comes here. Buy now holds it 30 minutes; an accepted offer gives you 24 hours to check out.",
   "dbuy.co.checkoutN": "Checkout {n}",
   "dbuy.co.trade": "Trade",
   "dbuy.rm.remove": "Remove",

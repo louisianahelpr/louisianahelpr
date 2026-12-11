@@ -300,9 +300,9 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   invalid_category: "Pick a category.",
   invalid_max_price: "Set your highest price in whole dollars, $1 to $1,000.",
   invalid_radius: "Pick how far you'd go: 5, 10, 25 or 50 miles.",
-  wanted_rate_limited: "You can post up to 5 wanted items a day. Try again tomorrow.",
-  wanted_open_limit: "You have 10 wanted posts open. Close one to post another.",
-  wanted_not_found: "That wanted post isn't available.",
+  wanted_rate_limited: "You can post up to 5 Wanted posts a day. Try again tomorrow.",
+  wanted_open_limit: "You have 10 Wanted posts open. Close one to post another.",
+  wanted_not_found: "That Wanted post isn't available.",
   // Audit 10-30 #8: a block from a Wanted post never cancels a job (declutter_block_wanted_poster).
   wanted_block_shared_job: "You have a job with this person, so nothing changed. To block them, open that job. You'll see any fee first.",
   own_post: "This is your own post, so you can't act on it here.",
@@ -310,8 +310,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   report_not_for_post: "That report isn't about this post.",
   report_target_not_found: "We couldn't find that post. It may have been removed.",
   // Wanted photos (20261030064727).
-  wanted_not_open: "That wanted post is closed. Post a new one to add photos.",
-  wanted_too_many_photos: "A wanted post can have up to 3 photos.",
+  wanted_not_open: "That Wanted post has ended. Tap Post again on it, then add photos.",
+  wanted_too_many_photos: "A Wanted post can have up to 3 photos.",
   // "I have this" (audit W6, 20261030064727): the listing itself must be inside the post's distance.
   listing_too_far: "That listing is farther away than this buyer will travel. Answer with a listing closer to them.",
   wanted_area_unknown: "We couldn't work out your area. Use your location, or add your ZIP code in your profile.",
@@ -412,7 +412,7 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   drop_pct_unavailable: "Choosing how much the price drops isn't ready yet. Pick 5% for now, or turn price drops off.",
   // declutter-ai-draft draft mode for a NEW listing (photos in the request, owner 2026-10-28).
   item_photos_invalid: "We couldn't read those photos. Use photos you took, not screenshots, or fill in the details yourself.",
-  ai_rate_limited: "The photo tool needs a break. Wait a few minutes, then try again.",
+  ai_rate_limited: "The photo tool needs a break. Try again in about an hour, or fill these in yourself.",
   // DEC-128: declutter-checkout's Stripe mode refusals (code stripe_mode_refused, keyed by reason), its 429, and
   // shipping_test_only, in Declutter words (they fell to "check your connection" before).
   stripe_mode_mixed_parties: "This item belongs to a real member and you're on a test account, so it can't be bought. Nothing was charged.",

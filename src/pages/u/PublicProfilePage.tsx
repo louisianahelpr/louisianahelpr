@@ -437,7 +437,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       {p.wanted.length > 0 && (
         <Pane hidden={hide("wanted")}>
-          <Section id="pp-wanted" title="Looking for" icon={Search}>
+          <Section id="pp-wanted" title="Wanted" icon={Search}>
             <ul className="flex flex-col gap-2">
               {p.wanted.map((w) => (
                 <li key={w.id} className="flex items-center gap-3 rounded-xl border border-border bg-background p-3">

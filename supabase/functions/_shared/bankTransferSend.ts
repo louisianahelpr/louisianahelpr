@@ -174,9 +174,12 @@ export async function sendToBank(deps: SendDeps, args: SendArgs): Promise<SendOu
       const unknown = info?.type === "StripeConnectionError" || info?.type === "StripeAPIError" ||
         (typeof info?.statusCode === "number" && info.statusCode >= 500);
       const msg = caughtMessage(feeErr);
-      await update({ status: "failed", fee_state: unknown ? "attempting" : "not_taken", error_message: `fee not taken: ${msg}`.slice(0, 500) });
-      let fee: FeeOutcome | "pending" | "none" = "none";
-      if (unknown) fee = await giveFeeBack(deps, row, stripeAccount, quote.feeCents, null, msg, helperId);
+      const marked = await update({ status: "failed", fee_state: unknown ? "attempting" : "not_taken", error_message: `fee not taken: ${msg}`.slice(0, 500) });
+      if (!marked.ok) console.error(`[bank-transfer] could not mark ${row.id} failed after the fee error: ${marked.error}`);
+      // Review (lh-money-escrow on 07d587b408 #1): an unknown result is NOT looked up now. Stripe may not list a
+      // transfer it made a moment ago, and a lookup that finds nothing records "not_taken" for good, which could keep a
+      // fee with no payout. The row stays "attempting"; the hourly run (redriveInstantFeeReturns) returns it.
+      const fee: "pending" | "none" = unknown ? "pending" : "none";
       return { ok: false, status: 502, code: "send_failed", quote, fee };
     }
   }
@@ -221,7 +224,8 @@ export async function sendToBank(deps: SendDeps, args: SendArgs): Promise<SendOu
     // Not swallowed: the failure is written on the row, logged, the fee goes back, and the caller tells the member.
     const msg = caughtMessage(payoutErr);
     console.error("[bank-transfer] payout failed:", msg);
-    await update({ status: "failed", error_message: `payout failed: ${msg}`.slice(0, 500), fee_transfer_id: feeTransferId });
+    const marked = await update({ status: "failed", error_message: `payout failed: ${msg}`.slice(0, 500), fee_transfer_id: feeTransferId });
+    if (!marked.ok) console.error(`[bank-transfer] could not mark ${row.id} failed after the payout error: ${marked.error}`);
     const fee = quote.feeCents > 0
       ? await giveFeeBack(deps, row, stripeAccount, quote.feeCents, feeTransferId, msg, helperId)
       : "none";

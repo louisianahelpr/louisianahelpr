@@ -16,6 +16,7 @@
 // @mutate supabase/functions/_shared/bankTransferSend.ts | { stripeAccount, idempotencyKey: `bank-transfer-fee-${row.id}` }, | { stripeAccount },
 // @mutate supabase/functions/_shared/bankTransferSend.ts |       ? await giveFeeBack(deps, row, stripeAccount, quote.feeCents, feeTransferId, msg, helperId)\n      : "none"; |       ? "none"\n      : "none";
 // @mutate supabase/functions/_shared/bankTransferSend.ts |   if (args.confirmedGrossCents !== null && args.confirmedGrossCents !== quote.grossCents) { |   if (false) {
+// @mutate supabase/functions/_shared/bankTransferSend.ts | unknown ? "pending" : "none"; | unknown ? await giveFeeBack(deps, row, stripeAccount, quote.feeCents, null, msg, helperId) : "none";
 // @mutate supabase/functions/send-to-bank/index.ts |     if (!(await featureEnabledForUser(supabaseAdmin, BANK_TRANSFER_FEE_SWITCH, user))) { |     if (false) {
 // @mutate supabase/functions/send-to-bank/index.ts |     const staleTerms = await refuseStaleTerms(supabaseAdmin, user, corsHeaders); |     const staleTerms = null;
 // @mutate supabase/functions/_shared/bankTransferSend.ts |         method: "standard", |         method: "instant",
@@ -171,6 +172,18 @@ describe("a send", () => {
     expect(res.status).toBe(502);
     expect(stripeMock.payouts.create).not.toHaveBeenCalled();
     expect(rows().some((w) => (w.payload as Record<string, unknown>).fee_state === "not_taken")).toBe(true);
+  });
+
+  it("the fee call's result is unknown: nothing is sent, nothing is looked up now, the hourly run returns it", async () => {
+    balance(4_000);
+    stripeMock.transfers.create.mockRejectedValue(Object.assign(new Error("socket hang up"), { type: "StripeConnectionError" }));
+    const res = await call({ action: "send", gross_cents: 4_000 });
+    expect(res.status).toBe(502);
+    expect(res.body).toMatchObject({ code: "send_failed", fee: "pending" });
+    expect(stripeMock.payouts.create).not.toHaveBeenCalled();
+    expect(stripeMock.transfers.list).not.toHaveBeenCalled();
+    expect(rows().some((w) => (w.payload as Record<string, unknown>).fee_state === "not_taken")).toBe(false);
+    expect(rows().some((w) => (w.payload as Record<string, unknown>).fee_state === "attempting" && (w.payload as Record<string, unknown>).status === "failed")).toBe(true);
   });
 
   it("a second send while one is pending: refused by the database, no fee", async () => {

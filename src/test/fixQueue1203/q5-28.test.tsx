@@ -35,7 +35,7 @@ afterEach(cleanup);
 describe("Q5-28 copy", () => {
   it("DEC-342 + FTU-1249: the settings rows say what they mean, in English and Spanish", () => {
     expect(enListingParts["lp.sr.free"]).toBe("If it doesn't sell");
-    expect(enListingParts["lp.sr.never"]).toBe("Stays at its price");
+    expect(enListingParts["lp.sr.never"]).toBe("Never goes free");
     expect(enListingParts["lp.sr.after"]).toBe("Free after {n} days");
     expect(enListingParts["lp.sr.dropsFloor"]).toBe("Lowers {pct}% each evening until it sells, never below {floor}");
     expect(esListingParts["lp.sr.free"]).toBe("Si no se vende");

@@ -195,12 +195,12 @@ describe("Sell a bunch: listing choices", () => {
     // @mutate src/components/declutter/DeclutterBunchListStep.tsx |                 drops={anyPriced ? bunchDropsValue(choices.choices) : null} |                 drops={null}
     const card = await waitFor(() => { const el = document.querySelector("[data-bunch-list-saved]") as HTMLElement; expect(el).not.toBeNull(); return el; });
     const value = (id: string) => card.querySelector(`[data-settings-row="${id}"] [data-settings-value]`)?.textContent;
-    expect([...card.querySelectorAll("[data-settings-row] > div > div > p:first-child")].map((p) => p.textContent)).toEqual(["Pickup", "Price drops", "Make it free"]);
+    expect([...card.querySelectorAll("[data-settings-row] > div > div > p:first-child")].map((p) => p.textContent)).toEqual(["Pickup", "Price drops", "If it doesn't sell"]);
     expect(value("pickup")).toBe("Safe meeting spot · Saturdays 9:00 AM–12:00 PM");
     expect(value("drops")).toBe("Off");
     // DEC-303 (fix queue 12-03 Q1-26): the run sets the saved "make it free after" days on every priced item, so the
     // row says so (it used to say Off while the listing went free after 14 days).
-    expect(value("free")).toBe("After 14 days"); // design audit 11-17 #21
+    expect(value("free")).toBe("Free after 14 days"); // design audit 11-17 #21
     expect(within(card).getAllByRole("link").map((l) => [l.textContent, l.getAttribute("href")])).toEqual([["Change", "/declutter/settings"]]);
     expect(card.textContent).not.toMatch(/Uses your settings|Price drops: |Pickup at /);
     expect(screen.queryByText(/Tick every way that works for you/)).toBeNull();

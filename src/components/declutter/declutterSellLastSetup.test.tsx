@@ -183,7 +183,7 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
     const labels = [...card.querySelectorAll("[data-settings-row] > div > div > p:first-child")].map((p) => p.textContent);
     expect(labels).toEqual(["Pickup", "Stays up", "Price drops", "If it doesn't sell"]);
     expect(settingsValue("drops")).toBe("Lowers 5% each evening until it sells, never below $23");
-    expect(settingsValue("free")).toBe("Stays at its price"); // design audit 11-17 #21
+    expect(settingsValue("free")).toBe("Never goes free"); // design audit 11-17 #21
     const change = within(card).getAllByRole("link");
     expect(change.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([["Change", "/declutter/settings?from=sell"]]);
     const text = document.body.textContent ?? "";
@@ -200,7 +200,7 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
     expect(screen.queryByLabelText("Pickup address")).toBeNull();
     expect(document.querySelector("[data-auto-free]")).toBeNull();
     await waitFor(() => expect(settingsValue("drops")).toBe("Lowers 5% each evening until it sells, never below $23"));
-    expect(settingsValue("free")).toBe("Stays at its price"); // design audit 11-17 #21
+    expect(settingsValue("free")).toBe("Never goes free"); // design audit 11-17 #21
     // FTU-1229: Change carries ?from=sell so Settings' Back returns to the listing.
     expect(screen.getByRole("link", { name: "Change your selling settings" }).getAttribute("href")).toBe("/declutter/settings?from=sell");
     expect(document.getElementById("sell-tax")).not.toBeNull();

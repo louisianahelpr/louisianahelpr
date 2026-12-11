@@ -81,11 +81,7 @@ export const enMoneyPages = {
   "mny.w.afterSetup": "goes to your bank once payout setup is done",
   "mny.w.onWay": "sent to your bank · arrives {day}",
   "mny.w.usually": "goes to your bank on its own · usually by {day}",
-  "mny.w.owed": "{amount} owed from your last instant payout's fee — it comes out of your next payment",
-  "mny.w.instant": "Instant cash out",
-  "mny.w.cashOut": "Cash out",
-  "mny.w.subscribe": "Subscribe to unlock instant payouts",
-  "mny.w.belowMin": "Instant unlocks at {min} — smaller balances pay out free on the standard schedule",
+  "mny.w.owed": "Your balance is short {amount}. It comes out of your next payment.",
   "mny.w.notEnabled": "Payouts not yet enabled — finish setup to start receiving funds.",
   // Spent half (SpentSection)
   "mny.s.sub": "on jobs you posted and Declutter",

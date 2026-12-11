@@ -228,7 +228,6 @@ const NO_SEED_SUBJECT: Record<string, string> = {
   "ts:supabase/functions/str-ical-sync/index.ts#1": "own calendar's checkout ready to post (Q768): the host's own STR connection, no job exists yet",
   "ts:supabase/functions/cash-out-credits/index.ts#1": "own referral-credit cash-out",
   "ts:supabase/functions/expire-subscriptions/index.ts#1": "own subscription expired",
-  "ts:supabase/functions/instant-payout/index.ts#1": "own instant payout",
   "ts:supabase/functions/stripe-connect/index.ts#1": "own payout account cleared while own sale money or job pay waits (DEC-285, JOB-325); seed members skipped (!isSeed)",
   "ts:supabase/functions/stripe-connect/index.ts#2": "own payout account replaced after Stripe rejected it (owner 2026-10-25, freshIfRejected)",
   "ts:supabase/functions/stripe-connect/index.ts#3": "own payout method removed",

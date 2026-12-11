@@ -1,10 +1,12 @@
 // Jobs audit 54a: the fee of a failed instant cash-out goes back to the Helpr.
 //
-// instant-payout moves its fee out of the Helpr's Connect balance BEFORE the
-// payout. When no payout follows, that fee is owed back (the rule its alert and
-// row note always stated: "reverse transfer to Helpr's Connect account"). This
-// does the reversal, and a Helpr with a fee still owed starts no new attempt, so
-// a retry can never charge a second one.
+// Instant cash-out ended 2026-12-11 (owner: every payout goes to the bank).
+// No new fee is ever taken; this stays so a PAST attempt's fee can still go back.
+//
+// instant-payout used to move its fee out of the Helpr's Connect balance BEFORE
+// the payout. When no payout followed, that fee is owed back (the rule its alert
+// and row note always stated: "reverse transfer to Helpr's Connect account").
+// This does the reversal.
 //
 // Stripe, not the row, decides whether money moved (the rule of heldTipRepay.ts):
 //   - a row can say failed while its payout went out (the reaper does not know;
@@ -22,7 +24,7 @@ import { caughtMessage } from "../_shared/caughtMessage.ts";
 // deno-lint-ignore no-explicit-any
 type Db = { from: (t: string) => any };
 
-export interface InstantFeeRow {
+interface InstantFeeRow {
   id: string;
   created_at: string;
   fee_amount: number | string;
@@ -31,7 +33,7 @@ export interface InstantFeeRow {
   error_message: string | null;
 }
 
-export type FeeOutcome =
+type FeeOutcome =
   /** The reversal is done: the money is back in the Helpr's balance. */
   | "returned"
   /** The payout really went out; the fee was earned. */
@@ -57,7 +59,7 @@ async function recordOutcome(db: Db, row: InstantFeeRow, patch: Record<string, u
 }
 
 /** Works out and carries out what this attempt's fee is owed. Throws when it cannot. */
-export async function returnInstantFee(
+async function returnInstantFee(
   stripe: Stripe,
   db: Db,
   row: InstantFeeRow,
@@ -116,9 +118,9 @@ export async function returnInstantFee(
 }
 
 /**
- * Before a quote or an attempt: return every fee this Helpr is owed from an
- * attempt that has ended. `owed` means at least one could not be returned yet,
- * and the caller refuses: no new attempt, so no second fee.
+ * Return every fee this Helpr is owed from a past attempt that has ended.
+ * `owed` means at least one could not be returned yet (feeCents 0: the rows
+ * could not be read). The hourly run tries again.
  */
 export async function settleUnreturnedInstantFees(
   /** Made only when a fee is owed (review of 9c498193ff #1: this runs before every gate). */
@@ -154,7 +156,7 @@ export async function settleUnreturnedInstantFees(
         kind: "money_at_risk",
         severity: "critical",
         title: "Instant-payout fee could not be returned",
-        message: "A failed instant payout's fee is still owed back and the automatic return failed. Instant cash-out stays refused for this Helpr until it is returned, so no second fee can be taken. Each cash-out they open tries the return again.",
+        message: "A failed instant payout's fee is still owed back and the automatic return failed. The hourly payout run tries again; reverse it by hand if it stays owed.",
         fields: { "Instant payout ID": row.id, "Helper ID": helperId, Error: msg.slice(0, 200) },
         oncePerDayKey: `instant_fee_return:${row.id}`,
         // Review of 9c498193ff #4: a test account's fee (Stripe TEST) never pages the owner.
@@ -179,8 +181,8 @@ export interface FeeRedriveResult {
 /**
  * Review of 9c498193ff #1: the hourly half (process-scheduled-payouts). A fee
  * owed back from an attempt that ended goes back even when its Helpr never opens
- * cash-out again (instant cash-out is off while memberships are off). The same
- * returnInstantFee, so a run and a cash-out at once never reverse twice.
+ * cash-out again (nobody can: instant cash-out ended 2026-12-11). The same
+ * returnInstantFee, so a run and an old build's call at once never reverse twice.
  */
 export async function redriveInstantFeeReturns(
   db: Db,

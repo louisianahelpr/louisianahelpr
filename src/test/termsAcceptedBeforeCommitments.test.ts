@@ -61,7 +61,6 @@ const EDGE_GATES: Record<string, string[] | null> = {
   "create-payment": ["escrow", "capture_hold", "tip", "recurring_visit"],
   "declutter-checkout": ["pay", "raise_pay", "delivery_tip"],
   "shop-checkout": ["order", "accept"],
-  "instant-payout": ["execute"],
   "cash-out-credits": null,
 };
 
@@ -127,7 +126,7 @@ describe("the database refuses a commitment from a member behind on the Terms", 
 
 describe("edge functions that write as the service role check the verified caller", () => {
   it("each commitment action calls refuseStaleTerms before it does anything", () => {
-    expect(Object.keys(EDGE_GATES).length).toBeGreaterThan(4);
+    expect(Object.keys(EDGE_GATES).length).toBeGreaterThan(3); // 4: instant-payout commits to nothing since 2026-12-11
     for (const [fn, actions] of Object.entries(EDGE_GATES)) {
       const src = blankComments(read(`supabase/functions/${fn}/index.ts`));
       expect(src, fn).toMatch(/import \{ refuseStaleTerms \} from "\.\.\/_shared\/requireCurrentTerms\.ts";/);
@@ -139,8 +138,6 @@ describe("edge functions that write as the service role check the verified calle
         expect(src).toMatch(/if \(TERMS_GATED_ACTIONS\.has\(action\)\) \{\s*const staleTerms/);
         // Before the first action branch runs.
         expect(src.indexOf("TERMS_GATED_ACTIONS.has(action)")).toBeLessThan(src.indexOf('if (action === "escrow")'));
-      } else if (fn === "instant-payout") {
-        expect(src).toMatch(/if \(action === "execute"\) \{\s*const staleTerms/);
       } else {
         const cond = /\n\s*if \(([^)]*)\) \{\s*const staleTerms/.exec(src)?.[1] ?? "";
         const named = [...cond.matchAll(/body\.action === "([a-z_]+)"/g)].map((m) => m[1]);

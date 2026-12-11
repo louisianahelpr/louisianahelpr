@@ -55,7 +55,7 @@ describe("payout.failed: recorded and the member is told (board 143a)", () => {
 
   // Jobs audit 54b: a bank-returned instant payout owes its fee back. Only a row
   // whose fee was earned moves (`kept`), and the money itself moves at the next
-  // cash-out (instant-payout-one-fee.test.ts), never in this handler.
+  // call (instant-payout-bank-only.test.ts) or the hourly run, never in this handler.
   // @mutate supabase/functions/stripe-webhook/handlers/payoutFailed.ts |     .eq("fee_state", "kept") |     .eq("fee_state", "none")
   it("a bank-returned instant payout marks its fee as owed back and pages", async () => {
     const fn = await load();

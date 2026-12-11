@@ -170,7 +170,6 @@ const ABSENT =
   "swallow-to-absent by design: an unreadable prior object is replaced by a fresh one; no money moves on it";
 const EVENT =
   "an id taken from a Stripe webhook event, and stripe-webhook/index.ts hands each handler the client of the event's own mode (a live-endpoint event of the other mode is refused; a test-endpoint event runs on the test key, 2026-10-12), so it is of this key's mode";
-const PLATFORM = "reads the platform's own account/balance, not a stored id";
 /** Boards 66/172 slice 2: cancel_quote only shows a number; its local catch answers "unreadable" (no number), and the cancel's money moves later in void-cancelled-payments, whose retrieves are classified above. */
 const READ_ONLY_QUOTE =
   "a read-only cancel quote: a test-mode id under the live key throws into the quote's own catch, which answers unreadable (no number shown); no money moves here (the cancel's refund runs in void-cancelled-payments, classified above)";
@@ -190,7 +189,6 @@ const CONNECT_CLASSIFIED = [
   // execute-dispute-split's read moved into _shared/livePayoutGate.ts (lead
   // 2026-10-23), which classifies it (CLASSIFIED: a sandbox id under the live
   // key is logged, then answered "unusable", as execute-dispute-split did).
-  "instant-payout/index.ts::stripe.balance.retrieve({ stripeAccount: profile.stripe_account_id })",
   "release-payout/index.ts::stripe.accounts.retrieve(helper.stripe_account_id)",
   "stripe-connect/index.ts::stripe.accounts.retrieve(accountId)",
   "stripe-connect/index.ts::stripe.accounts.retrieve(created.id)",
@@ -301,8 +299,6 @@ const EXEMPT: Record<string, string> = {
   "create-payment/index.ts::stripe.paymentIntents.retrieve(priorPi.id)": REREAD,
   "execute-dispute-split/index.ts::stripe.charges.retrieve(charge)": REREAD,
   "execute-dispute-split/index.ts::stripe.paymentIntents.retrieve(paymentIntentId)#2": REREAD,
-  "instant-payout/index.ts::stripe.accounts.retrieve()": PLATFORM,
-  "instant-payout/index.ts::stripe.balance.retrieve({ stripeAccount: profile.stripe_account_id })#2": REREAD,
   "process-scheduled-payouts/index.ts::stripe.paymentIntents.retrieve(paymentIntentId)#2": REREAD,
   // Q1390: the crew block-fee charge link, read after the main loop has
   // already retrieved and classified this job's PaymentIntent.
@@ -393,7 +389,6 @@ describe("every stored-id Stripe retrieve is classified for a test-mode id under
   });
 
   // @mutate supabase/functions/release-payout/index.ts |     if (isUnusableConnectAccountError(e)) { |     if (false) {
-  // @mutate supabase/functions/instant-payout/index.ts |       if (!isUnusableConnectAccountError(balanceErr)) throw balanceErr; |       throw balanceErr;
   it("every stored Connect account read goes through the Connect classifier (Q1251), exact both ways", () => {
     const local = sites.filter((s) => !s.classified && s.connectClassified).map((s) => s.key).sort();
     expect(local).toEqual([...CONNECT_CLASSIFIED].sort());

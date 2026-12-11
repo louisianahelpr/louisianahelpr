@@ -104,10 +104,6 @@ const PATHS: Record<string, Protection> = {
   "supabase/functions/void-cancelled-payments/index.ts": { kind: "unsettled-check" },
   "supabase/functions/execute-dispute-split/index.ts": { kind: "split-owner" },
   "supabase/functions/create-payment/index.ts": { kind: "per-action" },
-  "supabase/functions/instant-payout/index.ts": {
-    kind: "not-job-escrow",
-    why: "pays out the Helpr's connected-account balance (money already transferred) and its fee",
-  },
   "supabase/functions/_shared/instantPayoutFeeReturn.ts": {
     kind: "not-job-escrow",
     why: "Jobs audit 54a: reverses only an instant cash-out's own fee transfer (metadata.instant_payout_id), money that left the Helpr's connected balance, never a job's escrow",

@@ -77,7 +77,7 @@
  *     allowance read from MONTHLY_FREE_BOOSTS.
  *
  * BASIC positioning: entry paid tier ($5/mo) for helpers testing the
- * marketplace who want the utility perks (Instant Payouts, 5-min Early
+ * marketplace who want the utility perks (5-min Early
  * Access, Helpr Badge, 20% off boosts) without the full Pro spend.
  * Everything Pro has, Basic has too PLUS Pro adds priority placement,
  * portfolio showcase, and 10-min early access (vs Basic's 5-min).
@@ -106,8 +106,8 @@ import {
 // below is populated from it, and `tierNames.parity.test.ts` pins the two
 // together. Re-exported so UI code has one import for tier naming.
 import { TIER_DISPLAY_NAMES, tierDisplayName } from "../../supabase/functions/_shared/tierNames";
-// The perk BOOLEANS live on the edge side too — instant-payout and
-// create-boost-payment gate on them and cannot import this module. See the
+// The perk BOOLEANS live on the edge side too — create-boost-payment gates
+// on them and cannot import this module. See the
 // TierPerks interface comment below and _shared/tierPerks.ts's header (CC-019).
 import {
   MONTHLY_FREE_BOOSTS,
@@ -227,11 +227,10 @@ export const TIER_PERKS: Record<SubscriptionTier, TierPerks> = {
     // `earlyAccess: true` here just signals "gets some tier of early access";
     // the concrete minute count (5) lives in earlyAccess.ts's tier switch.
     ...TIER_PERK_MATRIX.basic,
-    tagline: "Faster payouts",
+    tagline: "A head start on new jobs",
     ctaLabel: "Upgrade",
     featureBullets: [
       "Helpr Badge",
-      "Instant Payouts",
       `${earlyAccessHeadStartMinutes("basic")}-min early access`,
       `${BOOST_DISCOUNT_PCT}% off Job Boosts`,
     ],

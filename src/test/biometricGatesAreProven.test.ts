@@ -81,7 +81,7 @@ function testsThatRefuse(): { file: string; body: string }[] {
  * that component's own guard so the assertion is shown able to fail:
  *
  *   EditEmailDialog (login email), AdminPayoutBatches (single AND bulk payout),
- *   InstantPayoutDialog (instant cash-out), AdminJobs (refund), AdminSettings
+ *   AdminJobs (refund), AdminSettings
  *   (grant AND remove admin), BanDialog (ban), AppLockGate (app unlock),
  *   PayoutSetupForm (onboard, dashboard, remove method, reset — four),
  *   ReferralSection (referral cash-out), AdminDisputes (quick release/refund,

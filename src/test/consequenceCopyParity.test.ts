@@ -539,29 +539,21 @@ describe("review-turnaround promises come from reviewSla", () => {
   });
 
   it("the two payout-window sentences state the SAME window", () => {
-    // FINDING: "Standard payouts are free and take 1–2 business days"
-    // (InstantPayoutDialog) vs "Payouts land within 2 business days of a
-    // completed job" (PayoutHistory). Same fact, two sentences, no constant.
-    // Neither is derived from anything, so nothing keeps them together.
-    // FIXED: both now interpolate STANDARD_PAYOUT_WINDOW from
-    // src/lib/payoutTiming.ts, so the assertion changed shape with them — it
-    // asserts DERIVATION rather than scanning for matching literals, because a
-    // literal scan cannot tell "both say 2" from "both stopped saying it".
-    const a = repoFile("src/components/InstantPayoutDialog.tsx");
-    // PayoutHistory, the second sentence, was removed with the "Sent to your
-    // bank" list (owner, 2026-10-08); the dialog keeps the derivation.
-    for (const [name, src] of [["InstantPayoutDialog", a]] as const) {
+    // FINDING: "Standard payouts are free and take 1–2 business days" (the old
+    // cash-out dialog) vs "Payouts land within 2 business days of a completed
+    // job" (PayoutHistory). Same fact, two sentences, no constant. Both screens
+    // are gone (2026-10-08, and bank only 2026-12-11); the Help Center and the
+    // "Payment sent" summary state the window now, so THEY must derive it.
+    const literal = /\d\s*(?:[–-]\s*\d\s*)?business days/;
+    for (const name of ["src/pages/info/helpCenter/helpCenterContent.ts", "src/components/jobDone/JobDoneSummary.tsx"]) {
+      const src = stripComments(repoFile(name));
       expect(
         src,
-        `${name} states the standard payout window without importing it. Both screens ` +
-          `describe one fact and used to give two different answers ("1–2 business days" ` +
-          `vs "within 2 business days"); STANDARD_PAYOUT_WINDOW exists so they cannot ` +
-          `drift again. Interpolate it rather than retyping the number.`,
-      ).toMatch(/STANDARD_PAYOUT_WINDOW/);
+        `${name} states the standard payout window without STANDARD_PAYOUT_WINDOW ` +
+          `(src/lib/payoutTiming.ts). Interpolate it rather than retyping the number.`,
+      ).toMatch(/\$\{STANDARD_PAYOUT_WINDOW\}|\{STANDARD_PAYOUT_WINDOW\}/);
+      expect(literal.test(src), `${name}: a hand-typed business-day count is back`).toBe(false);
     }
-    // And no hand-typed "N business days" may creep back into either file.
-    const literal = /\d\s*(?:[–-]\s*\d\s*)?business days/;
-    expect(literal.test(a), "a hand-typed business-day count is back").toBe(false);
   });
 
   it("REVIEW_SLA is still the only place its number is written", () => {

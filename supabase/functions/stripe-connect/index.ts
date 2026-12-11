@@ -463,13 +463,14 @@ serve(async (req) => {
             transfers: { requested: true },
           },
           // `daily`, not `manual`. `manual` left every free-tier helper with
-          // no path from their Connect balance to their bank at all — the
-          // only payout call anywhere in this codebase is Instant Payout,
-          // which is gated to paid tiers, so a free helper's earnings just
-          // sat in their Stripe balance forever. `daily` gives everyone an
-          // automatic sweep, and it does not conflict with Instant Payout:
-          // that call still pays out on demand from whatever balance has
-          // already cleared, ahead of the next automatic cycle. Matches what
+          // no path from their Connect balance to their bank at all, so a
+          // helper's earnings just sat in their Stripe balance forever.
+          // `daily` gives everyone an automatic sweep, and since the owner
+          // ended instant cash-out (2026-12-11) it is the ONLY way out: no
+          // code here creates a payout. Whether a member may add a debit card
+          // instead of a bank is a Stripe setting (Connect > Payouts >
+          // External accounts > "Allow debit cards?"), not a parameter of this
+          // call or of accountLinks. Matches what
           // the Help Center already tells every helper ("transfers to your
           // bank within 2 business days... every standard payout after that
           // is free") — that copy described a schedule that never existed.

@@ -192,7 +192,7 @@ serve(async (req) => {
     // ACTIVE. This read `: false`, i.e. the opposite — so a comped/lifetime
     // Elite row with no expiry lost its included boost and was sent to Stripe
     // to pay for it. The convention is documented once, in _shared/tierPerks.ts,
-    // and every other gate (instant-payout, EarningsTab, the fee resolvers)
+    // and every other gate (EarningsTab, the fee resolvers)
     // already used it; this endpoint was the outlier.
     const subExp = posterProfile?.subscription_expires_at
       ? new Date(posterProfile.subscription_expires_at)

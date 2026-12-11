@@ -4,7 +4,7 @@
  *
  * @mutate src/components/declutter/SellSummaryCard.tsx | font-moment text-ds-20 font-semibold | font-moment text-ds-24 font-semibold
  * @mutate src/components/declutter/DeclutterSellView.tsx | <BuyerPreviewCard src | <p data-x src
- * @mutate src/components/declutter/SellAiDraft.tsx | !GROUNDED_REASON.test(draft.priceReason) | true
+ * @mutate src/components/declutter/SellAiDraft.tsx | !(hideGroundedReason && GROUNDED_REASON.test(draft.priceReason)) | true
  * @mutate src/components/declutter/DeclutterSellView.tsx | if (item.isLoading \|\| s.priv.isLoading) return <DeclutterSellSkeleton />; | 
  */
 import { describe, it, expect, vi } from "vitest";
@@ -92,7 +92,9 @@ describe("Q5-26", () => {
   it("DEC-336: the server's range sentence is not drawn beside PriceHint's own", () => {
     const s = src("components/declutter/SellAiDraft.tsx");
     expect(s).toMatch(/GROUNDED_REASON = \/\^Items like this sold for /);
-    expect(s).toContain("!GROUNDED_REASON.test(draft.priceReason)");
+    expect(s).toContain("!(hideGroundedReason && GROUNDED_REASON.test(draft.priceReason))");
+    expect(src("components/declutter/SellSummaryCard.tsx")).toContain("<AiPriceLine draft={draft} hideGroundedReason />");
+    expect(src("pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx")).toContain("<AiPriceLine draft={ai.state.draft} />");
   });
 
   it("DEC-338 FTU-1255: Your listing is 20px like StepHead; the pickup head matches the tax head", () => {

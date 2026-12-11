@@ -90,7 +90,7 @@ describe("listing settings rows, Sell a bunch and Listing defaults follow the me
     expect(screen.getByText("10% each evening, lowest 50% of each price")).toBeTruthy();
     expect(screen.getByText("After 14 days")).toBeTruthy();
     expect(screen.getAllByText("Each priced item stays at its price.").length).toBeGreaterThan(0);
-    expect(screen.getByText("3. List 2 items")).toBeTruthy();
+    expect(screen.getByText("3. Post 2 items")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Post 2 items" })).toBeTruthy();
     expect(screen.getByText("Takes about 1 minute. Keep this page open.")).toBeTruthy();
     expect(await screen.findByText("Open to trades")).toBeTruthy();

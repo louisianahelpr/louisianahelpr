@@ -83,7 +83,7 @@ describe("a saved draft does not re-ask the pickup setup a seller already saved 
     mount();
     expect(progress()).toContain("1 of 4");
     await continueTimes(3);
-    expect(screen.getByText("Ready to list?")).toBeTruthy();
+    expect(screen.getByText("Ready to post?")).toBeTruthy();
     expect(screen.queryByTestId("ways-step")).toBeNull();
     expect(progress()).toContain("4 of 4");
     expect(state.saveDetails).toHaveBeenCalledTimes(1);

@@ -96,7 +96,7 @@ export const enSellForm = {
   "sf.ds.priceSub": "You keep the whole price.",
   "sf.ds.waysQ": "How can buyers get it?",
   "sf.ds.waysSub": "Choose the ways you're happy with. Buyers only see these.",
-  "sf.ds.readyQ": "Ready to list?",
+  "sf.ds.readyQ": "Ready to post?",
   "sf.ds.readySub": "This is your listing.",
   "sf.ds.howGet": "How buyers get it",
   "sf.ds.freeBody": "Free: people ask, you pick who gets it. No offers or price drops.",

@@ -146,7 +146,6 @@ describe("FTU-1362: the cash-out errors name the real screen", () => {
 
   it("FTU-1362: release-payout and instant-payout no longer name Payment settings", () => {
     expect(fnSource("release-payout")).toContain("must be set up again in You › Money. Nothing was moved.");
-    expect(fnSource("instant-payout")).toContain("Your payout account needs to be set up again. Open You › Money to set it up.");
     for (const f of ["cash-out-credits", "release-payout", "instant-payout"]) expect(fnSource(f)).not.toMatch(/Payment settings|Go to your Profile/);
   });
 });

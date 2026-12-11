@@ -588,13 +588,8 @@ function rewriteExternalImports(src: string): string {
   );
 
   // Q255: the auth-401 class guard loads EVERY function that verifies a JWT,
-  // and three of them could not load at all. `_shared/instantPayoutFee.ts` has
-  // ZERO imports; `_shared/accountPurge.ts` imports only `./jobMedia.ts`, which
-  // has none, so both point at the REAL modules.
-  out = out.replace(
-    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/instantPayoutFee\.ts["'];?/g,
-    `import {$1} from "../../../supabase/functions/_shared/instantPayoutFee.ts";`,
-  );
+  // and some of them could not load at all. `_shared/accountPurge.ts` imports
+  // only `./jobMedia.ts`, which has none, so it points at the REAL module.
   out = out.replace(
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/accountPurge\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/accountPurge.ts";`,
@@ -750,7 +745,7 @@ function rewriteExternalImports(src: string): string {
   // Tier PERKS: `_shared/tierPerks.ts` has ZERO imports and is a plain truth
   // table plus its resolvers, so the generated file points at the REAL module.
   // Pointing a MOCK at it would defeat the purpose — the entitlement gates in
-  // instant-payout and create-boost-payment are exactly
+  // create-boost-payment are exactly
   // what these tests exist to hold, and they are only meaningful against the
   // same matrix the app renders from (CC-019).
   out = out.replace(

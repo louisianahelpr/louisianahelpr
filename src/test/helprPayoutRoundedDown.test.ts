@@ -20,7 +20,8 @@
  *     Job checkout's exact-cents pins live in displayedMoneyMatchesReality.
  *  6. The floor is for Helpr payouts ONLY: a poster refund, a restored gift or
  *     a referral cash-out shows exact cents (`formatExactDollars`). Every
- *     `formatPayoutDollars(`/`formatPayoutCents(` argument is inventoried.
+ *     `formatPayoutDollars(` argument is inventoried (its cents sibling left with
+ *     instant cash-out, 2026-12-11).
  */
 // @mutate supabase/functions/release-payout/index.ts | let payoutCents = roundPayoutDownCents(unroundedPayoutCents); | let payoutCents = unroundedPayoutCents;
 // @mutate supabase/functions/release-payout/index.ts |       payoutCents = roundPayoutDownCents(unroundedPayoutCents - onboardingFeeCents); |       payoutCents = unroundedPayoutCents - onboardingFeeCents;
@@ -64,8 +65,6 @@ const HELPR_PAYOUT_SITES: Record<string, PayoutSite> = {
 
 /** Transfers that are not a Helpr's job payout, with the reason. */
 const NOT_A_JOB_PAYOUT: Record<string, string> = {
-  "supabase/functions/instant-payout/index.ts":
-    "moves the instant-payout fee from the Helpr's own connected balance to the platform",
   "supabase/functions/cash-out-credits/index.ts":
     "cashes out referral/credit balance the user already holds, at its exact value",
   "supabase/functions/_shared/chargebackClawback.ts":
@@ -82,7 +81,6 @@ const EXPECTED_TRANSFER_CALLS: Record<string, number> = {
   "supabase/functions/create-payment/index.ts": 1,
   "supabase/functions/declutter-money/index.ts": 5, // + Shops M2 shop payouts (20261018211820); + the Declutter manager's share (20261101230509, owner 11-01 manager mode); + the rest leg of a Shops 50% deposit order paid in two charges (20261107162454)
   "supabase/functions/execute-dispute-split/index.ts": 1,
-  "supabase/functions/instant-payout/index.ts": 1,
   "supabase/functions/process-scheduled-payouts/index.ts": 1,
   "supabase/functions/release-payout/index.ts": 1,
   "supabase/functions/_shared/chargebackClawback.ts": 1,
@@ -92,7 +90,7 @@ const EXPECTED_TRANSFER_CALLS: Record<string, number> = {
 };
 
 /** Every argument handed to the payout floor, per file. Each one is a Helpr's
- *  own payout (instant-payout's `netCents` is the Helpr's cash-out net). A
+ *  own payout. A
  *  refund, gift or credit figure appearing here is the bug. */
 const PAYOUT_FORMAT_ARGS: Record<string, string[]> = {
   // The approval notices of auto-release-payment and create-payment now quote what the payout will really send.
@@ -100,7 +98,6 @@ const PAYOUT_FORMAT_ARGS: Record<string, string[]> = {
   "supabase/functions/_shared/payoutPromise.ts": ["promised.cents / 100"],
   "supabase/functions/_shared/crewBlockFees.ts": ["payoutCents / 100"],
   "supabase/functions/execute-dispute-split/index.ts": ["helperDollars"],
-  "supabase/functions/instant-payout/index.ts": ["netCents"],
   "supabase/functions/process-scheduled-payouts/index.ts": ["helperPayout", "helperPayout", "helperPayout"],
   "supabase/functions/void-cancelled-payments/index.ts": ["helperPayout", "memberPayout"],
   "supabase/functions/weekly-helper-report/index.ts": ["weeklyEarnings"],
@@ -123,7 +120,7 @@ describe("Helpr payouts are whole dollars, rounded down (Q236)", () => {
       if (n > 0) found[f] = n;
     }
     expect(found).toEqual(EXPECTED_TRANSFER_CALLS);
-    expect(Object.values(found).reduce((a, b) => a + b, 0)).toBe(16); // 16: + the rest leg of a Shops deposit order paid in two charges (20261107162454); 15: + the Declutter manager's share (20261101230509)
+    expect(Object.values(found).reduce((a, b) => a + b, 0)).toBe(15); // 15: instant-payout moves no fee any more (bank only, owner 2026-12-11); 16: + the rest leg of a Shops deposit order paid in two charges (20261107162454); 15: + the Declutter manager's share (20261101230509)
     // Every file is classified exactly once.
     for (const f of Object.keys(found)) {
       const classes = [f in HELPR_PAYOUT_SITES, f in NOT_A_JOB_PAYOUT].filter(Boolean).length;

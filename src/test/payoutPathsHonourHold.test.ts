@@ -42,7 +42,6 @@
  * @mutate supabase/functions/create-payment/index.ts | const hold = await checkPayoutHold(supabaseAdmin, helperId); | const hold = { kind: "clear" } as { kind: string; message?: string };
  * @mutate supabase/functions/auto-tip-charge/index.ts | const tipHold = await checkPayoutHold(supabase, c.helper_id as string); | const tipHold = { kind: "clear" } as { kind: string; message?: string };
  * @mutate supabase/functions/cash-out-credits/index.ts | const hold = await checkPayoutHold(supabase, userId); | const hold = { kind: "clear" } as { kind: string; message?: string };
- * @mutate supabase/functions/instant-payout/index.ts | const hold = await checkPayoutHold(supabaseAdmin, user.id); | const hold = { kind: "clear" } as { kind: string; message?: string };
  * @mutate supabase/functions/execute-dispute-split/index.ts | const hold = await checkPayoutHold(supabaseAdmin, job.helper_id); | const hold = { kind: "clear" } as { kind: string; message?: string };
  * @mutate supabase/functions/void-cancelled-payments/index.ts | const feeHold = await checkPayoutHold(supabaseAdmin, helperId); | const feeHold = { kind: "clear" } as { kind: string; message?: string };
  * @mutate supabase/functions/void-cancelled-payments/index.ts | const shareHold = await checkPayoutHold(supabaseAdmin, share.helper_id); | const shareHold = { kind: "clear" } as { kind: string; message?: string };
@@ -78,8 +77,6 @@ const PAYOUT_PATHS: Record<string, number> = {
   "supabase/functions/create-payment/index.ts": 2,
   "supabase/functions/auto-tip-charge/index.ts": 1,
   "supabase/functions/cash-out-credits/index.ts": 1,
-  // payouts.create to the bank + the fee transfer from the Connect account
-  "supabase/functions/instant-payout/index.ts": 2,
   "supabase/functions/execute-dispute-split/index.ts": 1,
   // single-Helpr cancellation fee + per-member crew shares
   "supabase/functions/void-cancelled-payments/index.ts": 2,
@@ -107,6 +104,8 @@ const READ_ONLY_HOLD_READERS: Record<string, string> = {
     "payout_pending_stranded skips a job a hold keeps in payout_pending (reported in payout_pending_held); an unreadable hold exempts nothing",
   "supabase/functions/auto-resolve-disputes/index.ts":
     "the stuck-split sweep sets aside a split execute-dispute-split refused for a hold (PAYOUT_HOLD_SPLIT_ERROR) while the hold stands",
+  "supabase/functions/instant-payout/index.ts":
+    "bank only (owner 2026-12-11): it moves nothing and refuses every call; a held member reads why they are held instead",
   // Q2459: stripe-webhook's declutterCheckout.ts no longer reads the hold itself; a paid delivery tip goes
   // through heldTipRepay.holdBackPaidTip (a PAYOUT_PATHS file), as a job tip does.
 };

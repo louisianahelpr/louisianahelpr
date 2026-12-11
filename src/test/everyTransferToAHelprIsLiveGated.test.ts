@@ -49,11 +49,6 @@ const SENDERS: Record<string, Entry> = {
     gated: false,
     why: "its own live gate before every transfer (_shared/connectReadiness.ts readConnectReadiness: transfers capability active, else deferred)",
   },
-  "supabase/functions/instant-payout/index.ts": {
-    sites: 1,
-    gated: false,
-    why: "sends the instant-payout FEE from the Helpr's own account to the platform (stripeAccount header): money leaves the Helpr, never goes to them",
-  },
 };
 
 /**

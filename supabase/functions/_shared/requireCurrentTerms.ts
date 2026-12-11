@@ -19,7 +19,7 @@
  * so the action is refused (fail closed) with a try-again message.
  *
  * Called by: create-payment (escrow, capture_hold, tip, recurring_visit),
- * declutter-checkout, shop-checkout, instant-payout, cash-out-credits.
+ * declutter-checkout, shop-checkout, cash-out-credits.
  * Guard: src/test/termsAcceptedBeforeCommitments.test.ts.
  */
 import { caughtMessage } from "./caughtMessage.ts";

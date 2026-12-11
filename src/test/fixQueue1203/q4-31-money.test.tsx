@@ -28,7 +28,6 @@ vi.mock("@/components/profile/HelperStreakBadge", () => ({
   streakShows: () => false,
 }));
 vi.mock("@/components/EarningsExport", () => ({ EarningsExport: () => null }));
-vi.mock("@/components/InstantPayoutDialog", () => ({ default: () => null }));
 vi.mock("@/components/wallet/PayoutCelebration", () => ({ PayoutCelebration: () => null }));
 vi.mock("@/components/profile/EarningsBreakdownCharts", () => ({ EarningsBreakdownCharts: () => null }));
 vi.mock("@/components/profile/earningsTab/SpentSection", () => ({ SpentSection: () => <p>spent section</p> }));

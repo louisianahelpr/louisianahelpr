@@ -260,7 +260,9 @@ describe("every pop-up title is sentence case", () => {
     // 276 (train integrate 12-9): train/ftux-1203 read 273 by the time Q4-73 landed (one more title added on the
     // train without a bump), so Q4-73's +3 makes 276.
     // 277 (land #5229, 12-09): job visits' "Cancel this visit?" (JobVisitPanel's BrandConfirmDialog).
-    expect(all.length).toBe(277);
+    // 275 (bank only, owner 2026-12-11, OWN-7): -2, InstantPayoutDialog deleted with its "Cash out didn't finish" and
+    // "Cash out instantly" titles.
+    expect(all.length).toBe(275);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

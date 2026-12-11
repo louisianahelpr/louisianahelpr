@@ -68,7 +68,6 @@ vi.mock("@/components/profile/HelperStreakBadge", () => ({
   streakShows: () => false,
 }));
 vi.mock("@/components/EarningsExport", () => ({ EarningsExport: () => null }));
-vi.mock("@/components/InstantPayoutDialog", () => ({ default: () => null }));
 vi.mock("@/components/wallet/PayoutCelebration", () => ({ PayoutCelebration: () => null }));
 vi.mock("@/components/profile/EarningsBreakdownCharts", () => ({ EarningsBreakdownCharts: () => null }));
 // PaymentTab's own figures are pinned by PaymentTab.onePage.test.tsx; here it

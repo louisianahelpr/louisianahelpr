@@ -43,7 +43,7 @@
   },
   "instant-payout": {
     "observable": "instant_payouts",
-    "why": "One row per instant payout requested",
+    "why": "History only since 2026-12-11 (bank only): the function refuses every call and adds no row",
     "status": "BARELY-1-ROW"
   },
   "cash-out-credits": {

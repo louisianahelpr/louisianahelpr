@@ -194,14 +194,14 @@ describe("resolvers", () => {
   it("resolves unknown, null, empty and legacy ids to free", () => {
     for (const raw of [null, undefined, "", "business", "enterprise", "constructor", "__proto__"]) {
       expect(normalizeTier(raw), `${String(raw)} should resolve to free`).toBe("free");
-      expect(hasPerk(raw, "instantPayout")).toBe(false);
+      expect(hasPerk(raw, "earlyAccess")).toBe(false);
       expect(tierRank(raw)).toBe(0);
     }
   });
 
   it("normalizes case", () => {
     expect(normalizeTier("PRO")).toBe("pro");
-    expect(hasPerk("Plus", "instantPayout")).toBe(true);
+    expect(hasPerk("Plus", "earlyAccess")).toBe(true);
   });
 
   it("ranks the ladder in order", () => {
@@ -224,21 +224,21 @@ describe("resolvers", () => {
     // perks depended on which endpoint they hit.
     const past = new Date(Date.now() - 86_400_000).toISOString();
     const future = new Date(Date.now() + 86_400_000).toISOString();
-    expect(profileHasPerk("pro", null, "instantPayout")).toBe(true);
-    expect(profileHasPerk("pro", undefined, "instantPayout")).toBe(true);
-    expect(profileHasPerk("pro", future, "instantPayout")).toBe(true);
-    expect(profileHasPerk("pro", past, "instantPayout")).toBe(false);
+    expect(profileHasPerk("pro", null, "earlyAccess")).toBe(true);
+    expect(profileHasPerk("pro", undefined, "earlyAccess")).toBe(true);
+    expect(profileHasPerk("pro", future, "earlyAccess")).toBe(true);
+    expect(profileHasPerk("pro", past, "earlyAccess")).toBe(false);
   });
 
   it("does not strip perks on an unparseable expiry", () => {
-    expect(profileHasPerk("pro", "not-a-date", "instantPayout")).toBe(true);
+    expect(profileHasPerk("pro", "not-a-date", "earlyAccess")).toBe(true);
   });
 });
 
 describe("upgrade copy is derived from the same gate it explains", () => {
   it("names exactly the tiers that grant the perk", () => {
-    expect(tiersGrantingPerk("instantPayout")).toEqual(["basic", "pro", "plus", "elite"]);
-    expect(tiersGrantingPerkSentence("instantPayout", tierDisplayName))
+    expect(tiersGrantingPerk("earlyAccess")).toEqual(["basic", "pro", "plus", "elite"]);
+    expect(tiersGrantingPerkSentence("earlyAccess", tierDisplayName))
       .toBe("Basic, Pro, Plus or Elite");
   });
 
@@ -324,7 +324,7 @@ describe("no gate re-lists the tiers", () => {
 });
 
 // THE paid-perk gate. Without this line a lapsed or never-active subscription
-// keeps every perk its old tier bought — Instant Payout, free boosts, the lot.
+// keeps every perk its old tier bought: early access, free boosts, the lot.
 // @mutate supabase/functions/_shared/tierPerks.ts | if (!active) return false; |
 // And the fallback that stops an unrecognised `subscription_tier` string
 // indexing a row it never paid for.

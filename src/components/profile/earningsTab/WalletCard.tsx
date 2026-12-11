@@ -16,8 +16,8 @@ import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
  * payouts.schedule.interval "daily"), so an available balance goes to the bank on its own. The line says when:
  *   - a payout already on its way (Stripe's own pending / in_transit payout): its arrival date, exactly;
  *   - otherwise: "usually by" two business days from today (Stripe's standard US arrival for a daily payout).
- * FTU-1376: memberships are retired (owner 11-04), so the instant cash-out tile, its plan chip and its upgrade tap are
- * gone; every payout goes on the standard schedule.
+ * Bank only (owner 2026-12-11): there is no instant cash-out, for anyone; every payout goes to the bank on the
+ * standard schedule. src/test/noInstantCashOut.test.ts.
  */
 const dayWords = (d: Date) => d.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
 export function twoBusinessDaysFrom(now: Date): Date {
@@ -112,11 +112,11 @@ export function WalletCard({
           </p>
           {/* A NEGATIVE Stripe balance is a real state, and it used to render
               verbatim as "-$2.07 · ready to pay out" — money the helper does
-              not have, described as money they can withdraw. It happens after
-              an Instant Payout: the payout drains the balance to zero and
-              Stripe then debits its own instant-payout fee against it, so the
-              connected account goes short by that fee and (payouts are on a
-              manual schedule) stays there until the next job pays in.
+              not have, described as money they can withdraw. It happens when
+              Stripe takes money back after the balance was already paid out
+              (a reversed transfer, or the fee on an instant payout from before
+              they ended, owner 2026-12-11), and it stays there until the next
+              job pays in. So the line names no cause.
               Show nothing available, and SAY what the shortfall is — clamping
               it away silently would leave the next payment mysteriously light. */}
           {availableTotal < 0 ? (

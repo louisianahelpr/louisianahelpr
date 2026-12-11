@@ -241,7 +241,6 @@
     // src/test/payoutAfterHire.test.ts reads the reminder words (owner 2026-10-25).
     "supabase/functions/_shared/payoutSetupReminder.ts",
     "supabase/functions/_shared/stripeMode.ts",
-    "supabase/functions/_shared/instantPayoutFee.ts",
     "supabase/functions/_shared/stripeFees.ts",
     "supabase/functions/_shared/posterFees.ts",
     "supabase/functions/_shared/refundNotice.ts",

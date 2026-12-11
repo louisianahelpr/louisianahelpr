@@ -10,9 +10,10 @@
  * the real declutter_bundle_targets discounts exactly the returned items at 5% and 50%; RED before it and on 7
  * planted defects).
  */
-// @mutate supabase/migrations/20261028214524_declutter_bundle_applies.sql | AND i.current_price_cents > GREATEST(100, COALESCE(p.floor_price_cents, 100)) | AND i.current_price_cents > 100
-// @mutate supabase/migrations/20261028214524_declutter_bundle_applies.sql |        AND i.status = 'live'\n |
-// @mutate supabase/migrations/20261028214524_declutter_bundle_applies.sql |   PERFORM public.require_feature('declutter');\n |
+// @mutate supabase/migrations/20261211210000_q5_11_bundle_applies_needs_rule.sql | AND i.current_price_cents > GREATEST(100, COALESCE(p.floor_price_cents, 100)) | AND i.current_price_cents > 100
+// @mutate supabase/migrations/20261211210000_q5_11_bundle_applies_needs_rule.sql |        AND i.status = 'live'\n |
+// @mutate supabase/migrations/20261211210000_q5_11_bundle_applies_needs_rule.sql |   PERFORM public.require_feature('declutter');\n |
+// @mutate supabase/migrations/20261211210000_q5_11_bundle_applies_needs_rule.sql |       JOIN public.declutter_bundle_rules r ON r.seller_id = i.seller_id\n |
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -39,6 +40,8 @@ describe("the bundle badge shows only where checkout can apply it", () => {
   });
 
   it("live items only, ids only, signed in with the switch on, anon revoked", () => {
+    // DEC-112: only a seller with a bundle rule can be told about; the private lowest price of any other is not leaked.
+    expect(applies).toContain("JOIN public.declutter_bundle_rules r ON r.seller_id = i.seller_id");
     expect(applies).toContain("RETURNS uuid[]");
     expect(applies).toContain("AND i.status = 'live'");
     expect(applies).toContain("AND NOT (i.is_seed AND public.seed_hidden_for(v_uid))");

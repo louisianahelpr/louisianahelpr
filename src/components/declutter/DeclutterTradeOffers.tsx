@@ -16,6 +16,7 @@ import { ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { sellerErrorMessage } from "@/lib/declutter/sellerErrors";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyTrades } from "./useMyTrades";
 import { itemPriceLabel } from "@/lib/declutter/distance";
@@ -87,7 +88,7 @@ function TradeCard({ t }: { t: MyTrade }) {
   const qc = useQueryClient();
   const open = t.status === "open" && new Date(t.respond_by).getTime() > Date.now();
   // Walk 3 DS3-2: the seller's two answers ask first, as a cash offer's do (DeclutterOffersSection's sheets).
-  const [asking, setAsking] = useState<"accept" | "decline" | null>(null);
+  const [asking, setAsking] = useState<"accept" | "decline" | "withdraw" | null>(null);
   const act = useMutation({
     mutationFn: (a: SwapAction) => respondSwap(t.id, a),
     onSettled: () => setAsking(null),
@@ -95,7 +96,7 @@ function TradeCard({ t }: { t: MyTrade }) {
       toast(a === "accept" ? tr("dsl.tr.accepted") : a === "decline" ? tr("dsl.tr.declined") : tr("dsl.tr.takenBack"));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
+    onError: (err) => toast.error(t.my_side === "seller" ? sellerErrorMessage(err) : declutterErrorMessage(err)),
   });
   return (
     <li data-trade-card={t.id} data-trade-status={t.status} className="space-y-3 rounded-2xl border border-border bg-card p-4">
@@ -132,7 +133,14 @@ function TradeCard({ t }: { t: MyTrade }) {
         </>
       )}
       {open && t.my_side === "buyer" && (
-        <Button type="button" variant="outline" data-trade-withdraw="" disabled={act.isPending} onClick={() => act.mutate("withdraw")}>{tr("dsl.tr.takeBack")}</Button>
+        <Button type="button" variant="outline" data-trade-withdraw="" disabled={act.isPending} onClick={() => setAsking("withdraw")}>{tr("dsl.tr.takeBack")}</Button>
+      )}
+      {/* DEC-110: a trade offer asks before it is taken back, as a cash offer does. */}
+      {open && t.my_side === "buyer" && (
+        <ConfirmSheet open={asking === "withdraw"} pending={act.isPending} onConfirm={() => act.mutate("withdraw")} onClose={() => setAsking(null)}
+          title={tr("dsl.tr.takeBackQ")} confirmLabel={tr("dsl.tr.takeBack")} cancelLabel={tr("dsl.tr.keepIt")} testId="withdraw-trade" plain>
+          {tr("dsl.tr.takeBackBody")}
+        </ConfirmSheet>
       )}
       {/* Only while this member's own $0 line still waits for its pickup choice (checked out: the order card has it). */}
       {/* Audit 11-10 F360c: the accepted trade is also the cart's trade checkout, which holds the one pickup step. This

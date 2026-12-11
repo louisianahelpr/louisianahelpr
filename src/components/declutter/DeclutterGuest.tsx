@@ -157,6 +157,8 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
   const loginShown = barShown || publicFrame;
   const label = free ? gw("g.askItem") : offers ? gw("g.buyOrOffer") : gw("g.buyItem");
   const signup = `/signup?redirect=${here(location)}`;
+  // DEC-109: Make offer comes back from sign-up with the offer box open (DeclutterItemView reads ?do=offer once).
+  const signupOffer = `/signup?redirect=${encodeURIComponent(`${location.pathname}${location.search}${location.search ? "&" : "?"}do=offer`)}`;
   // DEC-054 (fix queue 1203, Q4-44): someone is checking out. A member reads "Someone is buying this item." (OfferPanel),
   // so a guest does too, with no Buy or Offer button that would send them through sign-up for an item they can't buy.
   // A free item the giver already picked someone for reads like the members' free.pickedSomeone words, not "buying".
@@ -175,7 +177,7 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
       <StickyActionBar label={label} spacer={false} data-guest-buttons="" pinWide>
         {!free && offers && (
           <Button asChild variant="outline" size="wrap" className="rounded-full px-3 font-semibold">
-            <Link to={signup} data-guest-offer="" onClick={() => track(AhaEvent.DeclutterGuestTap, { action: "offer" })}>{gw("g.makeOffer")}</Link>
+            <Link to={signupOffer} data-guest-offer="" onClick={() => track(AhaEvent.DeclutterGuestTap, { action: "offer" })}>{gw("g.makeOffer")}</Link>
           </Button>
         )}
         <Button asChild size="wrap" className="rounded-full px-3">

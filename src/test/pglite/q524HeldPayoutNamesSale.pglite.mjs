@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211210000_q5_24_held_payouts_name_the_sale (DEC-301): admin_payouts_held_for_review returns
+ * PGlite proof for 20261211220200_q5_24_held_payouts_name_the_sale (DEC-301): admin_payouts_held_for_review returns
  * order_id and items for a held 'declutter' payout and a held 'declutter_manager' share, and neither key for other kinds.
  *
  *   node src/test/pglite/q524HeldPayoutNamesSale.pglite.mjs                       # all PASS
@@ -15,7 +15,7 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const PREV = "20261203162815_shops_gave_up_payouts_settle_by_hand.sql";
-const THIS = "20261211210000_q5_24_held_payouts_name_the_sale.sql";
+const THIS = "20261211220200_q5_24_held_payouts_name_the_sale.sql";
 const fnOnly = (sql) => sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.admin_payouts_held_for_review()"), sql.indexOf("GRANT EXECUTE ON FUNCTION public.admin_payouts_held_for_review()"));
 const sql = process.env.NEW_MIGRATION === "skip" ? readFileSync(MIG_DIR + PREV, "utf8") : readFileSync(MIG_DIR + THIS, "utf8");
 

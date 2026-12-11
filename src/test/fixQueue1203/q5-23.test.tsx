@@ -58,7 +58,7 @@ describe("Q5-23 DEC-298: the payout sent notice", () => {
     expect((before.stdout.match(/^FAIL/gm) ?? []).length).toBeGreaterThan(2);
   });
   it("DEC-298: the migration calls declutter_notify in both payout functions", () => {
-    const sql = readFileSync(resolve(root, "supabase/migrations/20261211210000_q5_23_payout_sent_rings_the_bell.sql"), "utf8");
+    const sql = readFileSync(resolve(root, "supabase/migrations/20261211220000_q5_23_payout_sent_rings_the_bell.sql"), "utf8");
     expect((sql.match(/PERFORM public\.declutter_notify\(/g) ?? []).length).toBe(2);
     expect(sql).toContain("'Your payout is on its way'");
   });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211210000_q5_23_payout_sent_rings_the_bell (fix queue 12-5, DEC-298): recording a successful
+ * PGlite proof for 20261211220000_q5_23_payout_sent_rings_the_bell (fix queue 12-5, DEC-298): recording a successful
  * seller (or manager) transfer writes one "Your payout is on its way" bell notice to the payee; a failure, a repeated
  * success and a payout with no payee write none; the payout result itself is unchanged.
  *
@@ -15,7 +15,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW_FILE = "20261211210000_q5_23_payout_sent_rings_the_bell.sql";
+const NEW_FILE = "20261211220000_q5_23_payout_sent_rings_the_bell.sql";
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the bodies before it (expect FAILs)`);
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211210100_q5_23_my_fee_debts_name_the_sale (DEC-299): declutter_my_fee_debts() returns only the
+ * PGlite proof for 20261211220100_q5_23_my_fee_debts_name_the_sale (DEC-299): declutter_my_fee_debts() returns only the
  * caller's open debts, a refund debt with the named items of its order, a shipping debt with no items.
  *   node src/test/pglite/myFeeDebtsNameTheSale.pglite.mjs                       # AFTER
  *   NEW_MIGRATION=skip node src/test/pglite/myFeeDebtsNameTheSale.pglite.mjs    # RED: function absent
@@ -10,7 +10,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW_FILE = "20261211210100_q5_23_my_fee_debts_name_the_sale.sql";
+const NEW_FILE = "20261211220100_q5_23_my_fee_debts_name_the_sale.sql";
 const MODE = process.env.NEW_MIGRATION ?? "";
 let failures = 0;
 const check = (name, ok, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`); if (!ok) failures++; };

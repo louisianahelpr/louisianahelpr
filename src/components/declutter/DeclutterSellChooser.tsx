@@ -7,7 +7,8 @@
  *   2. Sell a bunch: /declutter/sell?mode=bunch.
  *   3. Moving out sale: Sell a bunch with a move-out date, only while 'declutter_moving_out' is on for the viewer.
  *   4. Give it away free: the one-screen Sell flow with Free on (?free=1).
- *   5. Have a Helpr list it for me: what that means (HelprListExplainSheet), then Post a job, pre-filled (?sellForMe=1).
+ *   5. Get help selling (FTU-0843): one sheet with Hire a local Helpr (what that means, then Post a job, pre-filled
+ *      ?sellForMe=1), Ask a friend and Ask a local business.
  *   6. Post what you're looking for (FTU-1305): the Wanted form, only while 'declutter_wanted' is on for the viewer.
  * Under 18 sees the same notice as the Sell flow (the server refuses selling and buying anyway).
  * Guard: src/components/declutter/declutterSellChooser.test.tsx.
@@ -20,14 +21,12 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { savedSellWork } from "@/lib/declutter/bunchSaved";
 import AppPage from "@/components/AppPage";
 import { ChoiceCard } from "@/components/ui/ChoiceCard";
-import { ListRow } from "@/components/ui/ListRow";
 import { SPACE } from "@/components/ui/designScale";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useFeature } from "@/hooks/useFeature";
 import { SELL_BUNCH_PATH, SELL_FREE_PATH, SELL_MOVE_PATH, SELL_ONE_PATH, WANTED_POST_PATH } from "@/lib/declutter/sellChooser";
 import { DeclutterNotice } from "./declutterUi";
-import { HelprListExplainSheet } from "./HelprListExplainSheet";
-import { ManagerPanelGate } from "./ManagerPanelGate";
+import { GetHelpSellingSheet, useGetHelpLine } from "./SellItForMe";
 import { focusSheetItself } from "./focusSheetItself";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetSecondaryAction } from "@/components/ui/sheet";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -78,10 +77,8 @@ export default function DeclutterSellChooser() {
   const { underAge } = useAgeGate();
   const movingOut = useFeature("declutter_moving_out");
   const wanted = useFeature("declutter_wanted");
-  // FTU-1260: the friend option (a share of each sale) sat only under Selling tools; it is offered here too.
-  const manager = useFeature("declutter_manager");
-  const [friend, setFriend] = useState(false);
-  const [explaining, setExplaining] = useState(false);
+  const helpLine = useGetHelpLine();
+  const [gettingHelp, setGettingHelp] = useState(false);
   // LEAD-BUNCH-DRAFT-KEEP (owner 10-31): work kept on this device is offered first, so leaving never feels like losing it.
   const { user } = useCurrentUser();
   const kept = useQuery({ queryKey: ["declutter", "saved-sell-work", user?.id], queryFn: () => savedSellWork(user!.id), enabled: !!user?.id, staleTime: 0 });
@@ -122,16 +119,10 @@ export default function DeclutterSellChooser() {
               <span className="w-full px-4 pb-1 pt-3 text-ds-13 font-semibold text-muted-foreground">{t("dsc.moreWays")}</span>
               {/* FTU-1236 (fix queue 12-03 Q3-43): each row has a line saying what it is; the Wanted row says it's for buying. */}
               {movingOut && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}><MoreText title={t("dsc.more.move")} line={t("dsc.more.moveLine")} /></Link>}
-              <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={t("dsc.more.helprLine")} /></button>
-              {manager && (
-                <ListRow variant="flush" data-sell-choice="friend" aria-expanded={friend} onClick={() => setFriend((o) => !o)} className={MORE_LINK}>
-                  <MoreText title={t("dsc.more.friend")} line={t("dsc.more.friendLine")} />
-                </ListRow>
-              )}
+              <button type="button" data-sell-choice="helpr" onClick={() => setGettingHelp(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={helpLine} /></button>
               {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}><MoreText title={t("dsl.wh.post")} line={t("dsc.more.wantedLine")} /></Link>}
             </nav>
-            {manager && friend && <ManagerPanelGate only="setup" />}
-            <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />
+            <GetHelpSellingSheet open={gettingHelp} onOpenChange={setGettingHelp} />
             <KeptWorkSheet open={choosingKept} onClose={() => setChoosingKept(false)} bunchTo={bunchTo} bunchLine={bunchLine} />
           </section>
         )}

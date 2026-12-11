@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/ManagerPanel.tsx | disabled={!picked \|\| !anyPart \|\| !valueOk \|\| send.isPending} | disabled={!picked \|\| !valueOk \|\| send.isPending}
  * @mutate src/components/declutter/ManagerPanel.tsx | onClick={() => answer.mutate(true)}>{t("dsl.mgr.accept")} | onClick={() => answer.mutate(false)}>{t("dsl.mgr.accept")}
  * @mutate src/components/declutter/ManagerPanel.tsx |   if (payoutPrompt.kind !== "setup") return null;\n  if (block === "paused") return <PayoutSetupPausedNotice />; |   if (block === "paused") return <PayoutSetupPausedNotice />;
- * @mutate src/components/declutter/ManagerPanel.tsx |       {setup && !mineAsSeller && <GrantSetup />} |       {setup && <GrantSetup />}
+ * @mutate src/components/declutter/ManagerPanel.tsx |       {setup && !mineAsSeller && <GrantSetup startOpen={startOpen} onDone={onDone} />} |       {setup && <GrantSetup />}
  * @mutate src/components/declutter/DeclutterHomeView.tsx |       <ManagerPanelGate only="status" />\n |
  * @mutate src/lib/declutter/managerMode.ts |   if (s.paid_cents != null) return s.paid_cents;\n |
  * @mutate src/lib/declutter/managerMode.ts | (s.share_cents ?? 0) * Math.max(1, itemCount) | (s.share_cents ?? 0)
@@ -43,6 +43,7 @@ const st = vi.hoisted(() => ({
   overview: null as unknown,
   managed: [] as unknown[],
 }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k !== "shops" }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useStripeConnectStatus", () => ({ useStripeConnectStatus: () => ({ payoutPrompt: { kind: st.prompt }, refetchStatus: () => {} }) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
@@ -89,6 +90,13 @@ beforeEach(() => {
   st.overview = null; st.managed = [];
 });
 
+// FTU-0843: "Ask someone" is now the friend choice inside the one Get help selling sheet.
+async function openFriend() {
+  fireEvent.click(screen.getByRole("button", { name: "Get help selling" }));
+  fireEvent.click(screen.getByTestId("get-help-friend"));
+  await screen.findByText("Their share"); // the form is a lazy chunk
+}
+
 describe("the split preview matches the server's lock (20261101230509)", () => {
   it("percent rounds down; flat is capped at the item money", () => {
     expect(splitOf(4000, { type: "percent", value: 20 })).toEqual({ manager: 800, seller: 3200 });
@@ -101,7 +109,7 @@ describe("the split preview matches the server's lock (20261101230509)", () => {
 describe("the seller's grant setup", () => {
   it("search picks a member; parts, a flat $ share in cents, the preview; Send offer on the right", async () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Ask someone" }));
+    await openFriend();
     expect(screen.getByText("Next: pick who helps you")).toBeTruthy();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search by name" }), { target: { value: "Da" } });
     fireEvent.click(await screen.findByRole("button", { name: "Dana R." }));
@@ -121,7 +129,7 @@ describe("the seller's grant setup", () => {
 
   it("no part on: Send offer stays off", async () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Ask someone" }));
+    await openFriend();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search by name" }), { target: { value: "Da" } });
     fireEvent.click(await screen.findByRole("button", { name: "Dana R." }));
     const boxes = screen.getAllByRole("checkbox");
@@ -137,7 +145,7 @@ describe("the seller's Managed by card", () => {
     st.grants = [grant({})];
     mount();
     expect(screen.getByText("Managed by Dana")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Ask someone" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Get help selling" })).toBeNull();
     expect(screen.getByText(/20% of each sale · Send your drafts to you for an OK, Messages/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Change parts" }));
     fireEvent.click(screen.getByLabelText("Offers"));
@@ -239,7 +247,7 @@ describe("the manager's side", () => {
 describe("F399: the panel's two places on Selling", () => {
   it("the top (status) half has no setup ask, and with nothing live it draws nothing", () => {
     const { container } = mount("status");
-    expect(screen.queryByRole("button", { name: "Ask someone" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Get help selling" })).toBeNull();
     expect(container.querySelector("[data-manager-panel]")).toBeNull();
   });
   it("the top half keeps what is live: an offer to answer and the seller's Managed by", () => {
@@ -251,7 +259,7 @@ describe("F399: the panel's two places on Selling", () => {
   it("the lower (setup) half is only the ask, and nothing once someone manages", () => {
     st.grants = [grant({ id: "g2", role: "manager", status: "offered", seller_id: "k2" })];
     mount("setup");
-    const ask = screen.getByRole("button", { name: "Ask someone" });
+    const ask = screen.getByRole("button", { name: "Get help selling" });
     // Walk 3 DS3-7: outlined and 44px (sm), not the 56px filled default that outweighed "Sell an item" above it.
     expect(ask.className).toContain("h-11");
     expect(ask.className).not.toContain("h-14");

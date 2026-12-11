@@ -181,12 +181,12 @@ export const enSellForm = {
   "sf.tipSell": "Photos that sell",
   "sf.tipFree": "Good photos",
   "sf.tipBody": "Daylight, a plain background, and one close-up of any wear. Take your own. Location data is removed from every photo before it’s uploaded.",
-  "sf.sifm.title": "Sell it for me",
+  "sf.sifm.title": "Get help selling",
   "sf.sifm.sub": "A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.",
-  "sf.sifm.pick": "Pick who helps. It's your choice.",
+  "sf.sifm.pick": "Pick who helps you sell. It's your choice.",
   "sf.sifm.hire": "Hire a local Helpr",
   "sf.sifm.hireBody": "They come over, take the photos and write the listings with you. You post them from your account. You set the price.",
-  "sf.sifm.orBusiness": "Or ask a local business",
+  "sf.sifm.orBusiness": "Ask a local business",
   "sf.sifm.orBusinessBody": "Consignment, estate sale and cleanout businesses near you.",
   "sf.sifm.loadFailed": "We couldn't load businesses.",
   "sf.sifm.loading": "Loading businesses",
@@ -234,8 +234,8 @@ export const enSellForm = {
   "sf.fs.safeSpotAsk": "Rather meet in a public place?",
   "sf.fs.safeSpotLink": "Choose a safe meeting spot",
   "sf.hl.hireBody": "They come over, take the photos and write the listings in the app for you. You approve each one before it goes on sale. You set what you pay them.",
-  "sf.hl.title": "Have a Helpr list it",
-  "sf.hl.sheetTitle": "How having a Helpr list it works",
+  "sf.hl.title": "Get help selling",
+  "sf.hl.sheetTitle": "How hiring a local Helpr works",
   "sf.hl.whoTitle": "Who helps",
   "sf.hl.whoLine": "A local Helpr: someone near you that you hire and pay through Louisiana Helpr, like any job.",
   "sf.fs.porchMeansShort": "Porch pickup: you leave it outside at this address and the buyer picks it up.",
@@ -276,7 +276,7 @@ export const enSellForm = {
   // V-236 (fix queue 12-03, Q3-38): Set up selling shows the price drops as a switch, in normal text, not in the fine print.
   "sf.fs.setupDropsOn": "Lowers {pct}% each evening, never below half your asking price. Turn it off to keep your price.",
   "sf.fs.setupDefaultsRest": "We set the rest for you: porch pickup, offers on, trades off, and it never turns free on its own.",
-  // FTU-1233 (fix queue 12-03, Q4-56): the "How having a Helpr list it works" sheet's rows and buttons, and the
+  // FTU-1233 (fix queue 12-03, Q4-56): the "How hiring a local Helpr works" sheet's rows and buttons, and the
   // "Have a Helpr list it for me" job's blanks and price suggestion, in both languages.
   "sf.hl.r1Title": "What the Helpr does",
   "sf.hl.r1Line": "Comes to you and helps take the photos and write the listings.",
@@ -304,6 +304,16 @@ export const enSellForm = {
   "sf.bl.use": "Use ${n}",
   // FTU-1234 (fix queue 12-03): Set up selling starts at the same shown times as the one-item screen.
   "sf.fs.setupTimesNone": "No pickup times yet. If you save now, buyers can come:",
+  // FTU-0843 (fix queue 12-11): one "Get help selling" sheet in place of three offers; each choice says the money.
+  "gh.hire": "Hire a local Helpr",
+  "gh.hireMoney": "You pay for their time and keep every sale.",
+  "gh.friend": "Ask a friend",
+  "gh.friendMoney": "They keep the share you set.",
+  "gh.sub": "Hire a local Helpr, ask a friend, or ask a local business.",
+  "gh.subFriend": "Hire a local Helpr or ask a friend.",
+  "gh.subBusiness": "Hire a local Helpr or ask a local business.",
+  "gh.businessMoney": "Each one sets its own price, so ask for a quote first.",
+  "gh.friendLoadFailed": "We couldn't load this.",
 } as const;
 
 addEnglish(enSellForm);

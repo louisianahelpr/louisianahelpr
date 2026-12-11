@@ -11,10 +11,10 @@
  *   2. no function links a retired Declutter address (?view=cart, ?view=deliver) beyond the exact list below, which
  *      only shrinks (a function fixed later must leave the list in the same commit; a new one may never join it).
  *
- * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql | format('The Helpr couldn''t pick up %s from the seller. Louisiana Helpr will look at it and decide; you''ll be told.',\n             public.declutter_order_items_named(o.id)), | 'The Helpr couldn''t pick up your item from the seller. Louisiana Helpr will look at it and decide; you''ll be told.',
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | format('The Helpr couldn''t pick up %s from the seller. Louisiana Helpr will look at it and decide; you''ll be told.',\n             public.declutter_order_items_named(o.id)), | 'The Helpr couldn''t pick up your item from the seller. Louisiana Helpr will look at it and decide; you''ll be told.',
  * @mutate supabase/migrations/20261211004103_q4_78_delivery_done_points_to_earnings.sql |          THEN '/profile?tab=payment' ELSE '/declutter?tab=deliver' END, t.customer_id); |          THEN '/profile?tab=payment' ELSE '/declutter?view=deliver' END, t.customer_id);
  * @mutate supabase/migrations/20261211004103_q4_78_delivery_done_points_to_earnings.sql |          THEN '/profile?tab=payment' ELSE | THEN '/settings' ELSE
- * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql | 'Your Helpr can''t make it. The delivery of %s is back up for another Helpr.', public.declutter_order_items_named(o.id)),\n      '/declutter?tab=buying', NULL); | 'Your Helpr can''t make it. The delivery of %s is back up for another Helpr.', public.declutter_order_items_named(o.id)),\n      '/declutter?view=cart', NULL);
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | 'Your Helpr can''t make it. The delivery of %s is back up for another Helpr.', public.declutter_order_items_named(o.id)),\n      '/declutter?tab=buying', NULL); | 'Your Helpr can''t make it. The delivery of %s is back up for another Helpr.', public.declutter_order_items_named(o.id)),\n      '/declutter?view=cart', NULL);
  */
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";

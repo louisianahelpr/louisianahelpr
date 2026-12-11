@@ -5,6 +5,7 @@
  * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && ( | {!busy && sizePicked && (
  * @mutate src/components/declutter/SellSummaryCard.tsx | ${sizePicked ? "" : t("sf.sizeGuess")} | ${""}
  * @mutate src/components/declutter/useSellFlowState.ts |     if (urlItemId \|\| sizeKnown) return; |     return;
+ * @mutate src/components/declutter/useSellFlowState.ts | setSizePicked(back.sizePicked ?? back.sizeKnown === true); | setSizePicked(back.sizeKnown === true);
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | title={t("dsc.bunch")} line={t("dsc.bunchLine")} | title="Several at once" line={t("dsc.bunchLine")}
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | aria-label={t("dsc.title")}> | aria-label="Sell something">
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |                 {t("sf.ph.makeCover")} |                 Make cover
@@ -212,6 +213,24 @@ describe("Q4-56: listing an item", () => {
     // The seller's own pick is no longer a guess.
     await waitFor(() => expect(rowValue("size")).toMatch(/^Small/));
     expect(rowValue("size")).not.toContain("our guess");
+  });
+
+  it("FTU-1769: a kept listing reopened still marks the AI's size as our guess; the seller's own pick is not", async () => {
+    h.user = { id: "u1" };
+    h.aiDraft = { title: "Dining chair", description: "One wooden chair.", category: "furniture", deliverySize: "large", conditionStars: 4, flagged: false, priceDollars: 15 };
+    const first = open();
+    await screen.findByRole("heading", { name: "Show it off" });
+    addPhotos("a.jpg");
+    await waitFor(() => expect(rowValue("title")).toBe("Dining chair"));
+    expect(rowValue("size")).toContain(", our guess");
+    await waitFor(() => expect(JSON.stringify([...h.disk.values()], (_k, v) => (v instanceof Blob ? "blob" : v))).toContain('"sizeKnown":true'));
+    first.unmount();
+    // The AI never answers on the reopened screen: only the kept work speaks.
+    h.aiDraft = null;
+    open();
+    await waitFor(() => expect(rowValue("title")).toBe("Dining chair"));
+    expect(rowValue("size")).toMatch(/^Large/);
+    expect(rowValue("size")).toContain(", our guess");
   });
 
   it("DEC-313: with no AI answer the size follows the category as our guess, and never holds up Post", async () => {

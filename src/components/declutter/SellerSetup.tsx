@@ -39,6 +39,7 @@ import { SellerSetupWays, type SetupWay } from "./SellerSetupWays";
 import { SellerDeliveryDetails, MY_SELLER_DELIVERY_KEY } from "./SellerDeliverySettings";
 import { fetchMySellerDelivery } from "@/lib/declutter/sellerDelivery";
 import { SellerAddressField } from "./SellerAddressField";
+import { SellHowPaid } from "./SellFormParts";
 import { noCityInAddress } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { useSavedPickup } from "./useSavedPickup";
@@ -108,6 +109,8 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
         <p className="text-ds-15 text-foreground">
           {tr("dsu.intro")}
         </p>
+        {/* V-226: the same free-to-list, how-and-when-paid line the sell screens carry. */}
+        <SellHowPaid />
         {needs.defaults && <SellerSetupWays value={way} onChange={setWay} />}
         {needs.defaults && way === "seller_delivery" && <SellerDeliveryDetails />}
         {needs.pickup && (

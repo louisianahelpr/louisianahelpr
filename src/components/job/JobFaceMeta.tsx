@@ -39,14 +39,10 @@ export function JobFaceMeta({ category, place, day, time, className = "" }: {
     // category takes what is left. It truncates, and when not even "Fu…" fits it drops out whole rather than drawing a
     // cut letter. How: the row may wrap but is one line tall (max-h 1lh) and clips; the category is LAST in flex order
     // (order-2) so it is the part that wraps away, and flex-row-reverse + justify-end still draw it first, at the left.
-    // The DOM keeps category, town, day, time, so a screen reader reads them in that order. Senior text: index.css.
+    // The category is also last in the DOM and in the face link's name (words, below): a name that said it between the
+    // price and the town no longer held the visible text once the category dropped out (axe label-content-name-mismatch,
+    // WCAG 2.5.3, /jobs at 320). Last, the name holds the visible words in both states. Senior text: index.css.
     <span data-job-face-meta="" className={`flex max-h-[1lh] flex-row-reverse flex-wrap items-center justify-end overflow-hidden ${className}`}>
-      {category && (
-        <span data-meta-cat="" className="order-2 flex min-w-[2.25rem] max-w-max shrink-0 grow basis-[2.25rem] overflow-hidden">
-      {category && <JobCategoryTab category={category} icon={false} tinted className="mr-2.5" />}
-        </span>
-      )}
-      {category && (place || day || time) && " "}
       <span data-meta-where="" className="job-meta-row flex flex-nowrap items-center order-1 min-w-0 overflow-hidden">
         {place && (
           <span data-meta-place="" className="inline-flex min-w-[3.25rem] items-center gap-1 overflow-hidden">
@@ -59,6 +55,12 @@ export function JobFaceMeta({ category, place, day, time, className = "" }: {
         {time && " "}
         {time && <span data-meta-time="" className={`${CHUNK}${timeLead}`}><Clock className={ICON} aria-hidden />{time}</span>}
       </span>
+      {category && (place || day || time) && " "}
+      {category && (
+        <span data-meta-cat="" className="order-2 flex min-w-[2.25rem] max-w-max shrink-0 grow basis-[2.25rem] overflow-hidden">
+      {category && <JobCategoryTab category={category} icon={false} tinted className="mr-2.5" />}
+        </span>
+      )}
     </span>
   );
 }
@@ -78,7 +80,7 @@ export function jobFaceRow(job: Parameters<typeof jobFaceMetaParts>[0] & { categ
   const catWord = category ? wordInLang(`jc.${category}`, categoryLabels[category] || formatCategory(category)) : null;
   return {
     meta: <JobFaceMeta category={category} place={place} day={day} time={time} />,
-    words: [catWord, place, day, time].filter(Boolean).join(", "),
+    words: [place, day, time, catWord].filter(Boolean).join(", "),
   };
 }
 

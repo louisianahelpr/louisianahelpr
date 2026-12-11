@@ -67,7 +67,7 @@ describe("the sell form's photo tile, tip, Sell it for me and tax promises follo
     const sf = (Object.keys(enSellForm) as (keyof typeof enSellForm)[]).filter((k) => /^sf\.(addPhotosTile|addingN|photoCount|dragReorder|coverPicked|undo|tip|sifm\.|hl\.)/.test(k));
     const dt = (Object.keys(enDeclutter) as (keyof typeof enDeclutter)[]).filter((k) => /^decl\.tax(Free)?\./.test(k));
     expect(sf.length).toBeGreaterThan(15);
-    expect(dt.length).toBe(10);
+    expect(dt.length).toBe(11); // 11 since TICK-1: the one line by Post (decl.tax.byPosting)
     for (const k of sf) {
       expect(es[k], k).toBe(esSellForm[k]);
       expect(esSellForm[k], `${k} still English`).not.toBe(enSellForm[k]);

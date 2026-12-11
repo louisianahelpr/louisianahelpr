@@ -65,7 +65,10 @@ if (skip) {
   for (let i = 0; i < 3; i++) {
     try { await db.exec(MIGRATION); ok(true, `the migration applies (run ${i + 1} of 3)`); } catch (e) { ok(false, `the migration applies (run ${i + 1}): ${e.message}`); }
   }
-  ok(newestFunction("declutter_order_pickup_windows").file === "20261203233507_declutter_order_pickup_windows_meetup_spot.sql", "the read proved here is the newest definition");
+  // DEC-195 (20261211170000) restated it: the hours of a meetup with no spot. The newest body is the one proved below.
+  const newest = newestFunction("declutter_order_pickup_windows");
+  await db.exec(newest.stmt);
+  ok(newest.file === "20261211170000_declutter_no_helpr_becomes_a_meetup.sql", "the read proved here is the newest definition");
 }
 
 const BUYER = "00000000-0000-4000-8000-0000000000b1";

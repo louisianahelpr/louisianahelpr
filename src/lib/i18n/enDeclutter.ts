@@ -202,7 +202,7 @@ export const enDeclutter = {
   "decl.hv.deliver": "Deliver for pay",
   "decl.hv.deliverSub": "Carry Declutter items for buyers near you",
   "decl.hv.settings": "Declutter settings",
-  "decl.hv.settingsSub": "Listing defaults, pickup places, pickup times, delivery, bundle discount, notifications",
+  "decl.hv.settingsSub": "Listing defaults, pickup addresses, pickup times, delivery, bundle discount, notifications",
   "decl.hv.view": "Declutter view",
   "decl.hv.sell": "Sell",
   "decl.sl.backOnSale": "Back on sale.",
@@ -344,7 +344,9 @@ export const enDeclutter = {
   // Fix queue 12-03 Q3-48 FTU-1149 / FTU-1078: Buying's never-bought empty card says how buying works.
   "decl.mv.noneBoughtHow": "Buy from neighbors near you. You pay in the app, then pick it up or have it brought to you. The seller is paid after the handover.",
   // FTU-1053 (fix queue 1203, Q4-44): on a phone the buy buttons are a bar at the bottom, so this line reads on its own.
-  "decl.item.deliveredAlone": "Want it delivered? A local Helpr can bring it, priced by size:",
+  "decl.item.deliveredAlone": "Want it delivered? A local driver can bring it to you, from {price}.",
+  // V-215 (owner 2026-12-11): the same line once we know how far the item is.
+  "decl.item.deliveredAbout": "Want it delivered? A local driver can bring it to you for about {price}.",
   "decl.item.heldListPrice": "List price ", // DEC-051 (Q4-44): read before the struck list price beside the held offer price
   "decl.cap.buying": "What you're buying",
   "decl.cap.selling": "Your listings and offers",
@@ -364,6 +366,8 @@ export const enDeclutter = {
   // Fix queue 1203 Q4-65 (FTU-1189): a rejected or reported listing sits in Selling history, with why one tap away.
   "dsl.hist.removed": "Taken down after a report. Open it to see why.",
   "dsl.hist.rejected": "Not approved. Open it to see why.",
+  // TICK-1 (owner 12-11): shown by Post / Save instead of the four statements once the seller has confirmed them before.
+  "decl.tax.byPosting": "By posting, you're saying it's yours from your own household, you don't sell as a business, and you'll keep it until it's handed over.",
 } as const;
 
 addEnglish(enDeclutter);

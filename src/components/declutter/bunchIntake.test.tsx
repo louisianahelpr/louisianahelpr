@@ -1,23 +1,30 @@
 /**
  * LEAD-BUNCH-34-SLOW: the photos just picked show at once with "Adding N of M…" while they are made ready; before,
  * nothing showed until the first batch was sorted ("like it's not even accepting the pictures").
- * @mutate src/components/declutter/DeclutterBunchIntake.tsx |   if (total <= 0 \|\| ready >= total) return null; |   return null;
+ * @mutate src/components/declutter/DeclutterBunchIntake.tsx | aria-label={t("sf.pg.photosSorting")} | aria-label="Photos being sorted"
  * @mutate src/components/declutter/DeclutterBunchIntake.tsx |                 {url && <FallbackImg | {false && <FallbackImg
  * @mutate src/components/declutter/DeclutterBunchView.tsx |         {sorting && (\n          <BunchIntake |         {false && (\n          <BunchIntake
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
-import { addingLine, BunchIntake } from "./DeclutterBunchIntake";
+import { cleanup, render, screen } from "@testing-library/react";
+import { BunchIntake } from "./DeclutterBunchIntake";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 
 describe("LEAD-BUNCH-34-SLOW: the photos being added show at once", () => {
-  it("says Adding N of M until every photo is ready", () => {
-    expect(addingLine(12, 34)).toBe("Adding 12 of 34 photos…");
-    expect(addingLine(0, 1)).toBe("Adding 0 of 1 photo…");
-    expect(addingLine(34, 34)).toBeNull();
-    expect(addingLine(0, 0)).toBeNull();
+  afterEach(() => {
+    cleanup();
+    __resetLangForTests();
+  });
+
+  it("FTU-0849: the photo list is labelled in Spanish for a Spanish member", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    render(<BunchIntake keys={["a"]} urls={new Map()} ready={0} total={1} />);
+    expect(screen.getByRole("list", { name: "Fotos que se están separando" })).toBeTruthy();
+    expect(screen.queryByLabelText("Photos being sorted")).toBeNull();
   });
 
   it("shows a square per photo, with its picture as soon as it has one", () => {

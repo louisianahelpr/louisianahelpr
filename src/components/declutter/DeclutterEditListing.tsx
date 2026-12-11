@@ -11,8 +11,8 @@
  * condition and size use the sell form's own editors (the input style, ChipGroup), not native selects; the category uses
  * the sell form's CategoryDrillDown and the description is called "Details", as on the sell form (audit 1122 #54).
  * Every field saves with the one Save button.
- * The tax checkbox is ticked again on every edit (owner 2026-10-29; the server refuses without it). Price stays under
- * "Change price".
+ * The four tax confirmations go with every edit (the server refuses without them). TICK-1 (owner 2026-12-11): a seller
+ * who already confirmed them is not asked to tick again; one line by Save says it. Price stays under "Change price".
  */
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -28,7 +28,8 @@ import {
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { report } from "@/lib/errorLogger";
 import { FULL_LISTING_COPY, DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
-import { CATEGORY_GROUPS, CONDITION_LABEL, SIZE_LABEL, TaxStatementsCheck } from "./declutterUi";
+import { CATEGORY_GROUPS, CONDITION_LABEL, SIZE_LABEL, TaxByPosting, TaxStatementsCheck } from "./declutterUi";
+import { useTaxTick } from "./useTaxTick";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { ChipGroup } from "./DeclutterSellSteps";
 import { CategoryDrillDown } from "./CategoryDrillDown";
@@ -73,7 +74,8 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
   // DEC-352: start from the ways the listing already carries (fetchMyItems reads them), not just porch, so a Save
   // before the ways read lands can never drop meetup or seller delivery from a live listing.
   const [ways, setWays] = useState<SellerHandover[]>(item.handovers?.length ? item.handovers : item.porch_ok ? ["porch"] : []);
-  const [attested, setAttested] = useState(false);
+  const tax = useTaxTick(user?.id);
+  const mustTick = tax.askBox && !tax.attested;
   const [asked, setAsked] = useState(false);
   // DC-8: photo changes wait on the device until Save.
   const [held, setHeld] = useState<File[]>([]);
@@ -122,15 +124,19 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
       }
     },
   });
-  const ready = attested && title.trim().length >= 3 && sentWays.length > 0 && photoTotal >= DECLUTTER_MIN_PHOTOS && !!user && !photos.isLoading && !saved.isLoading && !saved.isError && !save.isPending;
+  const ready = !mustTick && !tax.checking && title.trim().length >= 3 && sentWays.length > 0 && photoTotal >= DECLUTTER_MIN_PHOTOS && !!user && !photos.isLoading && !saved.isLoading && !saved.isError && !save.isPending;
   // Audit 11-20 night #2: Save was greyed out with no reason. It stays tappable and a tap says the first missing thing.
   const missing = photoTotal < DECLUTTER_MIN_PHOTOS ? (DECLUTTER_MIN_PHOTOS === 1 ? t("lp.ed.keepOne") : t("lp.ed.keepN", { n: DECLUTTER_MIN_PHOTOS }))
     : title.trim().length < 3 ? t("lp.ed.needTitle")
     : sentWays.length === 0 ? t("lp.ed.needWay")
-    : !attested ? t("lp.ed.needTick")
+    : mustTick ? t("lp.ed.needTick")
     : null;
+  const trySave = async () => {
+    if (ready && (await tax.confirm())) save.mutate();
+    else setAsked(true);
+  };
   return (
-    <form className="space-y-5" data-edit-listing="" onSubmit={(e) => { e.preventDefault(); if (ready) save.mutate(); else setAsked(true); }}>
+    <form className="space-y-5" data-edit-listing="" onSubmit={(e) => { e.preventDefault(); void trySave(); }}>
       <div className="space-y-2" data-edit-photos="">
         <p className="text-ds-14 font-semibold text-foreground">{t("lp.ed.photos")}</p>
         <SellPhotos
@@ -167,9 +173,9 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
       <p className="text-ds-13 text-muted-foreground" data-edit-review={big ? "yes" : "no"} aria-live="polite">
         {big ? t("lp.ed.rule.checked") : t("lp.ed.rule.instant")}
       </p>
-      <TaxStatementsCheck id="edit-tax" checked={attested} onChange={setAttested} free={free} />
+      {tax.askBox ? <TaxStatementsCheck id="edit-tax" checked={tax.attested} onChange={tax.setAttested} free={free} /> : <TaxByPosting />}
       {asked && missing && <p className="text-ds-13 font-semibold text-destructive-ink" role="alert" data-edit-missing="">{missing}</p>}
-      <Button type="submit" variant="primary" className="w-full rounded-full font-semibold" disabled={!user || photos.isLoading || saved.isLoading || saved.isError || save.isPending}>
+      <Button type="submit" variant="primary" className="w-full rounded-full font-semibold" disabled={!user || photos.isLoading || saved.isLoading || saved.isError || save.isPending || tax.checking}>
         {save.isPending ? t("lp.ed.saving") : t("lp.ed.save")}
       </Button>
     </form>

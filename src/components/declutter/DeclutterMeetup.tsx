@@ -91,7 +91,16 @@ export function MeetupPanel({ orderId, side, slotStart }: { orderId: string; sid
   // An error with a retry (audit 2026-10-28: "Pull to refresh" with no button, and a desktop page cannot be pulled).
   if (meetup.isError) return <ErrorState variant="inline" title={t("dmt.loadErr")} body={meetupErrorMessage(meetup.error)} onRetry={() => void meetup.refetch()} />;
   const m = meetup.data;
-  if (!m) return null;
+  if (m === undefined) return null;
+  // DEC-195 (owner 12-11): no spot on the order: no Helpr took the delivery, so the two pick the place in their order chat.
+  if (m === null) {
+    return (
+      <section className="space-y-2 border-t border-border pt-3" data-meetup-in-chat="" aria-label={t("dmt.aria")}>
+        <p className="flex items-center gap-2 text-ds-14 font-semibold"><MapPin className="h-4 w-4 text-primary" aria-hidden />{wordInLang("decl.meetWhere", "Where you'll meet")}</p>
+        <p className="text-ds-14">{t("dmt.chatPlace")}</p>
+      </section>
+    );
+  }
   const mine = side === "buyer" ? m.buyer_here_at : m.seller_here_at;
   const theirs = side === "buyer" ? m.seller_here_at : m.buyer_here_at;
   const open = !!slotStart && Date.now() >= new Date(slotStart).getTime() - 60 * 60_000;

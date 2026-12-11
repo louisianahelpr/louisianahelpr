@@ -14,7 +14,8 @@ import { BunchSection } from "./DeclutterBunchSection";
 import { PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { SellHandoverChoices } from "./SellHandoverChoices";
 import { SellDeliveryOffNotice } from "./SellDeliveryOffNotice";
-import { TaxStatementsCheck } from "./declutterUi";
+import { TaxByPosting, TaxStatementsCheck } from "./declutterUi";
+import type { TaxTick } from "./useTaxTick";
 import type { useSavedPickup } from "./useSavedPickup";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
@@ -26,7 +27,7 @@ function bunchTimeLine(count: number): string {
   return t("lp.b.takes", { time });
 }
 
-export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, savedSetup, savedWindows, savedWays, windows, setWindows, choices, ways, setWays, sellerDeliveryOpen, attested, setAttested, problem, blocked, listing, photoProgress, listingProgress = null, runNames = [], onList }: {
+export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, savedSetup, savedWindows, savedWays, windows, setWindows, choices, ways, setWays, sellerDeliveryOpen, tax, problem, blocked, listing, photoProgress, listingProgress = null, runNames = [], onList }: {
   step: number;
   items: BunchItem[];
   /** The one tick also covers the saved drafts, so a priced one on offer means the four statements, even if every item here is free. */
@@ -41,8 +42,7 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
   ways: SellerHandover[];
   setWays: Dispatch<SetStateAction<SellerHandover[]>>;
   sellerDeliveryOpen: boolean;
-  attested: boolean;
-  setAttested: (on: boolean) => void;
+  tax: TaxTick;
   problem: string | null;
   blocked: boolean;
   listing: boolean;
@@ -91,9 +91,12 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
           <SellHandoverChoices ways={ways} setWays={setWays} free={false} sellerDeliveryOpen={sellerDeliveryOpen} pickupDays={windows.map((w) => w.weekday)} />
           </>)}
           {items.some((it) => it.free) && <p className="text-xs text-muted-foreground" data-bunch-free-note="">{t("lp.b.freeNote")}</p>}
-          <h3 className="pt-2 text-sm font-semibold">{t("lp.b.confirmHead")}</h3>
-          <p className="text-xs text-muted-foreground">{t("lp.b.taxNote")}</p>
-          <TaxStatementsCheck id="bunch-tax" checked={attested} onChange={setAttested} free={items.every((it) => it.free) && !pricedDraftsOffered} />
+          {/* TICK-1 (owner 12-11): asked on a seller's first listing only; after that, the one line by List. */}
+          {tax.askBox ? (<>
+            <h3 className="pt-2 text-sm font-semibold">{t("lp.b.confirmHead")}</h3>
+            <p className="text-xs text-muted-foreground">{t("lp.b.taxNote")}</p>
+            <TaxStatementsCheck id="bunch-tax" checked={tax.attested} onChange={tax.setAttested} free={items.every((it) => it.free) && !pricedDraftsOffered} />
+          </>) : <TaxByPosting />}
           {problem && <p className="text-sm text-destructive-ink" role="alert" data-bunch-problem-list="">{problem}</p>}
           {/* Owner 2026-11-01: each item's progress while the run works (Uploading photos -> Checking -> Live). */}
           {listing && listingProgress && (

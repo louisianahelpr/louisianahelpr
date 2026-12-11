@@ -11,8 +11,8 @@
  * @mutate src/components/MobileNav.tsx | useOrderTalksInBadge(user); | void user;
  * @mutate src/components/declutter/useMarkTalkRead.ts | if (kind === "order") window.dispatchEvent | if (false) window.dispatchEvent
  * @mutate supabase/functions/_shared/noticeEs.ts | ["Check out within 24 hours", "Pague en 24 horas"], | 
- * @mutate supabase/migrations/20261211190000_q4_99_chat_alerts_name_the_item_and_person.sql | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind IS NULL AND t.source_kind
- * @mutate supabase/migrations/20261211190000_q4_99_chat_alerts_name_the_item_and_person.sql | || '. Open the chat to answer.', | || '. Next: open the message and reply.',
+ * @mutate supabase/migrations/20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind | '/declutter?tab=buying' \|\| CASE WHEN t.source_kind IS NULL AND t.source_kind
+ * @mutate supabase/migrations/20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql | || '. Open the chat to answer.', | || '. Next: open the message and reply.',
  */
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -135,7 +135,7 @@ describe("Q4-99 DEC-467 / DEC-473: Declutter notices in Spanish", () => {
     const hand = newest("declutter_send_handover_message");
     const order = newest("declutter_send_order_message");
     for (const w of [sweep, hand, order]) {
-      expect(w.f).toBe("20261211190000_q4_99_chat_alerts_name_the_item_and_person.sql");
+      expect(w.f).toBe("20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql");
       expect(w.body).toContain("declutter_talk_who(");
     }
     expect(sweep.body).toContain("declutter_order_items_named(r.order_id)");
@@ -153,7 +153,7 @@ describe("Q4-99 DEC-467 / DEC-473: Declutter notices in Spanish", () => {
   it("DEC-469 the delivery chat alert opens the buyer's and the seller's order, not the bare tab", () => {
     const dir = "supabase/migrations/";
     const f = readdirSync(dir).filter((x) => x.endsWith(".sql") && readFileSync(dir + x, "utf8").includes("FUNCTION public.helpr_task_send_message(")).sort().pop()!;
-    expect(f).toBe("20261211190000_q4_99_chat_alerts_name_the_item_and_person.sql");
+    expect(f).toBe("20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql");
     const t = blankSqlComments(readFileSync(dir + f, "utf8"));
     const body = t.slice(t.lastIndexOf("CREATE OR REPLACE FUNCTION public.helpr_task_send_message("));
     expect(body).toContain("'/declutter?tab=buying' || CASE WHEN t.source_kind = 'declutter_delivery' THEN '&order=' || t.source_id::text ELSE '' END");

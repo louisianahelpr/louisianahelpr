@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211190000_q4_99_chat_alerts_name_the_item_and_person.sql (DEC-473, fix queue Q4-99): the unread-chat
+ * PGlite proof for 20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql (DEC-473, fix queue Q4-99): the unread-chat
  * reminder names who waits and which item, for an order chat and for a handover chat; a block between the two (or no
  * name) falls back to "The buyer" / "The seller"; two orders give two different messages.
  *
@@ -155,7 +155,7 @@ if (!skip) {
     ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS ban_status text; ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS auto_suspended_until timestamptz;`);
   await db.exec(take("20261112010100_declutter_names_hidden_across_block_or_ban.sql", "declutter_names_hidden"));
   await db.exec(take("20261028210552_declutter_sale_notices_name_inline.sql", "declutter_order_items_named"));
-  const sql = readFileSync(process.env.MIGRATION_PATH ?? `${MIG_DIR}20261211190000_q4_99_chat_alerts_name_the_item_and_person.sql`, "utf8");
+  const sql = readFileSync(process.env.MIGRATION_PATH ?? `${MIG_DIR}20261211190100_q4_99_chat_alerts_name_the_item_and_person.sql`, "utf8");
   for (let i = 0; i < 3; i++) {
     const r = await run(sql);
     ok(!r?.error, `the migration applies (run ${i + 1} of 3)${r?.error ? `: ${r.error}` : ""}`);

@@ -29,6 +29,7 @@ await db.exec(`
     price_cents integer not null, handovers text[], porch_ok boolean, updated_at timestamptz default now());
   create table public.declutter_listed_for_seller (item_id uuid primary key, seller_id uuid not null, decided_at timestamptz);
   create table public.declutter_seller_defaults (member_id uuid primary key, handovers text[] not null default array['porch']);
+  create table public.declutter_manager_payouts (id uuid primary key default gen_random_uuid(), attempts integer not null default 0);
   create table public.published_with (item_id uuid, handovers text[]);
   create function public.require_feature(text) returns void language sql as $f$ select $f$;
   create function public.is_caller_banned() returns boolean language sql as $f$ select false $f$;

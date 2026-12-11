@@ -90,4 +90,6 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.mapRegion": "Mapa de artículos a la venta",
   "ip.deliverTo": "Entregar en",
   "ip.gone.offline": "Sin conexión. Revise su conexión e intente de nuevo.",
+  "ip.goneClearOne": "Quitarlo",
+  "ip.goneClearMany": "Quitarlos",
 };

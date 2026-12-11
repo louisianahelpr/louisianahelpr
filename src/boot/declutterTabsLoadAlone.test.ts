@@ -86,7 +86,9 @@ describe("each /declutter tab downloads only its own code", () => {
     ["", "DeclutterBrowseView"],
     ["?tab=selling", "DeclutterMineViews"],
     ["?tab=buying", "DeclutterBuyingViews"],
-    ["?view=cart", "DeclutterBuyingViews"],
+    ["?view=cart", "DeclutterMineViews+DeclutterBuyingViews"], // DEC-026: cart may open Selling, so both start, as offers does
+    ["?view=sales", "DeclutterMineViews"],
+    ["?view=bought", "DeclutterBuyingViews"],
     ["?view=mine", "DeclutterMineViews"],
     ["?view=offers", "DeclutterMineViews+DeclutterBuyingViews"],
     ["?tab=free", "DeclutterFreeView"],

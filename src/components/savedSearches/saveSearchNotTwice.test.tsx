@@ -23,6 +23,7 @@ vi.mock("@/lib/savedSearches", async (orig) => ({
   createSavedSearch: async (_u: string, d: unknown) => { h.created.push(d); return "s-new"; },
   // FTU-0209: the open sheet reads "Pause all alerts" to say On or Paused.
   fetchPaused: async () => false,
+  fetchWantedAlertsOff: async () => false,
 }));
 
 import { SaveSearchButton } from "./SaveSearchButton";

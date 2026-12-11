@@ -51,9 +51,11 @@ export function declutterTabChunkFor(search: string): (() => Promise<unknown>) |
   // offer waiting (oldDeclutterView, decided once the badge reads answer), so it starts both, as the one chunk did.
   if (tab === "buying") return () => import("@/components/declutter/DeclutterBuyingViews");
   if (tab === "selling") return () => import("@/components/declutter/DeclutterMineViews");
-  if (["buying", "cart"].includes(view ?? "")) return () => import("@/components/declutter/DeclutterBuyingViews");
-  if (["selling", "mine"].includes(view ?? "")) return () => import("@/components/declutter/DeclutterMineViews");
-  if (view === "offers") {
+  // DEC-026: ?view=bought is the Buying side and ?view=sales the Selling side (notices write both); ?view=cart can open
+  // Selling too (oldDeclutterView), so it starts both, as offers does.
+  if (["buying", "bought"].includes(view ?? "")) return () => import("@/components/declutter/DeclutterBuyingViews");
+  if (["selling", "mine", "sales"].includes(view ?? "")) return () => import("@/components/declutter/DeclutterMineViews");
+  if (view === "offers" || view === "cart") {
     return () => Promise.all([import("@/components/declutter/DeclutterMineViews"), import("@/components/declutter/DeclutterBuyingViews")]);
   }
   return () => import("@/components/declutter/DeclutterBrowseView");

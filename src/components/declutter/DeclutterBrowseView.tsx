@@ -58,7 +58,7 @@ import { releaseDeclutterShellForCards } from "./declutterShell";
 import { fetchBundleSellers } from "@/lib/declutter/bundle";
 import { guestSaveHref } from "@/lib/declutter/guestSave";
 import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
-import { NothingForSaleActions, WantedLink } from "./DeclutterBrowseWanted";
+import { MapEmptyActions, NothingForSaleActions, WantedLink } from "./DeclutterBrowseWanted";
 import { placeForZip, withTypedZip, type TypedZipPlace } from "./declutterZipOrigin";
 import { toast } from "sonner";
 import { previewIsTopOfList, readFirstScreenPreview, type FirstScreenAnswer } from "@/lib/declutter/bootPrefetch";
@@ -418,6 +418,11 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     />
   );
 
+  // DEC-032: on a phone the map replaces the list, so a search that finds nothing gets the list's ways out beside it.
+  const mapEmptyActions: ReactNode = rows.length === 0 && searched && !desktop ? (
+    <MapEmptyActions query={query} category={filters.category} guest={!member} nearSearch={nearFinds ? nearSearch : null}
+      onNear={() => setQuery(nearSearch!)} onShowAll={() => { setQuery(""); clearAll(); }} />
+  ) : undefined;
   const map = (flush: boolean) => (
     <Suspense fallback={<Skeleton className="h-full w-full rounded-2xl" />}>
       <DeclutterMap
@@ -429,6 +434,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         cover={cover}
         approximate={origin.status === "ready" && origin.approximate}
         flush={flush}
+        emptyActions={mapEmptyActions}
       />
     </Suspense>
   );

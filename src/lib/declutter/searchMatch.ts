@@ -5,7 +5,7 @@
  * The rule, ONE rule for Browse (browseFilters.ts) and the saved-search alerts and counts on the server
  * (public.declutter_search_matches, the same steps in SQL; src/test/pglite/declutterSearchMatchParity.pglite.mjs
  * runs both over one table of cases):
- *   1. lower-case; split the query and the item into words on anything that is not a-z or 0-9;
+ *   1. lower-case with accents dropped (DEC-022: "café" is "cafe"); split the query and the item into words on anything that is not a-z or 0-9;
  *   2. each word loses a simple plural ending: "ies" -> "y" ("berries" -> "berry"), "es" after s/x/z/ch/sh
  *      ("dishes" -> "dish", "boxes" -> "box"), else one "s" when the word is longer than 3 and does not end in "ss"
  *      ("mugs" -> "mug", "glass" stays);
@@ -17,6 +17,11 @@
 
 const SPLIT = /[^a-z0-9]+/;
 
+/** DEC-022: lower-case with accents dropped ("Café" -> "cafe", "niño" -> "nino"), so both spellings are one word. */
+function fold(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 /** One word without a simple plural ending (step 2). */
 export function stemWord(w: string): string {
   if (w.length > 4 && w.endsWith("ies")) return `${w.slice(0, -3)}y`;
@@ -27,13 +32,13 @@ export function stemWord(w: string): string {
 
 /** The query's words, stemmed; empty when the query has no letters or digits. */
 export function searchWords(query: string): string[] {
-  return query.toLowerCase().split(SPLIT).filter(Boolean).map(stemWord);
+  return fold(query).split(SPLIT).filter(Boolean).map(stemWord);
 }
 
 /** The item's words (step 3), stemmed and joined by single spaces. */
 function itemText(title: string, description: string | null | undefined, category: string | null | undefined): string {
   return [title, description ?? "", (category ?? "").replace(/_/g, " ")]
-    .join(" ").toLowerCase().split(SPLIT).filter(Boolean).map(stemWord).join(" ");
+    .map(fold).join(" ").split(SPLIT).filter(Boolean).map(stemWord).join(" ");
 }
 
 /** Whether an item matches a search (step 4). */
@@ -57,7 +62,7 @@ export function matchesSearch(
 export function searchWordRank(query: string, text: string): 0 | 1 | 2 {
   const words = searchWords(query);
   if (words.length === 0) return 0;
-  const itemWords = text.toLowerCase().split(SPLIT).filter(Boolean).map(stemWord);
+  const itemWords = fold(text).split(SPLIT).filter(Boolean).map(stemWord);
   if (words.every((w) => itemWords.includes(w))) return 0;
   if (words.every((w) => itemWords.some((iw) => iw.startsWith(w)))) return 1;
   return 2;
@@ -87,7 +92,8 @@ function oneEditApart(a: string, b: string): boolean {
   if (a === b || Math.abs(a.length - b.length) > 1) return false;
   let i = 0;
   while (i < a.length && i < b.length && a[i] === b[i]) i++;
-  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+  // DEC-038: two neighbouring letters swapped ("chiar" for "chair") is the commonest phone typo.
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
   return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
 }
 
@@ -111,7 +117,7 @@ export function closeSearch(
   query: string,
   items: readonly { title: string; description?: string | null; category?: string | null }[],
 ): string | null {
-  const words = searchWords(query.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+  const words = searchWords(query);
   if (words.length === 0) return null;
   const texts = items.map((it) => itemText(it.title, it.description, it.category));
   const vocab = new Set(texts.flatMap((t) => t.split(" ")));

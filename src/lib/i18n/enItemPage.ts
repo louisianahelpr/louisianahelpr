@@ -102,6 +102,9 @@ export const enItemPage = {
   "ip.mapRegion": "Map of items for sale",
   "ip.deliverTo": "Deliver to",
   "ip.gone.offline": "You're offline. Check your connection, then try again.",
+  // Fix queue 1203 Q5-01 (DEC-020): a way to clear saved items that are gone.
+  "ip.goneClearOne": "Remove it",
+  "ip.goneClearMany": "Remove them",
 } as const;
 
 addEnglish(enItemPage);

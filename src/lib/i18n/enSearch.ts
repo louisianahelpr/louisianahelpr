@@ -63,6 +63,23 @@ export const enSearch = {
   // Fix queue 1203 Q4-93 (DEC-018): the compact Save on a phone search's head row.
   "srch.saveShort": "Save",
   "srch.savedShort": "Saved",
+  // Fix queue 1203 Q5-01 (FTU-0230, DEC-030, DEC-021): the save-search sheet's own words.
+  "srch.ss.title": "Save this search",
+  "srch.ss.tellMe": "Tell me about new matches by",
+  "srch.ss.inApp": "In the app",
+  "srch.ss.on": "On",
+  "srch.ss.off": "Off",
+  "srch.ss.wantedOffLine": "Wanted matches are off, so this search won't send a notice. Turn them on in Settings › Notifications.",
+  "srch.ss.wantedOffGo": "Open notification settings",
+  "srch.ss.email": "Email",
+  "srch.ss.emailBody": "At most one a day, when something new matches",
+  "srch.ss.save": "Save search",
+  "srch.ss.whichSection": "Which section",
+  "srch.ss.already": "You already saved this search",
+  "srch.ss.findIt": "Find it in You › Settings › Saved searches.",
+  "srch.ss.view": "View",
+  "srch.ss.saveFailed": "We couldn't save your search. Please try again.",
+  "srch.ss.saved": "Search saved",
 } as const;
 
 addEnglish(enSearch);

@@ -111,7 +111,7 @@ export const enAccount = {
   "ss.alertsThis": "Alerts for this search",
   "ss.alertsThisBody": "In the app when something new matches",
   "ss.email": "Email",
-  "ss.emailBody": "Once a day, only if there's something new",
+  "ss.emailBody": "At most one a day, when something new matches",
   "ss.deleteAsk": "Delete this search? Its alerts stop, and it can't be brought back.",
   "ss.keep": "Keep it",
   "ss.yesDelete": "Yes, delete it",

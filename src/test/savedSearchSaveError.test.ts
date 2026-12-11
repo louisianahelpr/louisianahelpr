@@ -4,7 +4,7 @@
  * it with "You can save up to 10 searches. Delete one to add another." Both save screens now say the limit.
  *
  * @mutate src/lib/savedSearches.ts |   if (/save up to 10 searches/i.test(message)) return SAVED_SEARCH_CAP_COPY; |   if (false) return SAVED_SEARCH_CAP_COPY;
- * @mutate src/components/savedSearches/SaveSearchSheet.tsx | toast.error(savedSearchSaveError(err, "We couldn't save your search. Please try again.")); | toast.error("We couldn't save your search. Please try again.");
+ * @mutate src/components/savedSearches/SaveSearchSheet.tsx | toast.error(savedSearchSaveError(err, t("srch.ss.saveFailed"))); | toast.error("We couldn't save your search. Please try again.");
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -30,7 +30,7 @@ describe("the saved-search limit is said, not 'try again' (SS-3)", () => {
   // The fallback may ride the Spanish switch (wordInLang("jh.ss.saveErr", ...), walk 12-1); the English words stay the same.
   it("both save screens use it", () => {
     for (const f of ["src/components/savedSearches/SaveSearchSheet.tsx", "src/components/SavedSearches.tsx"]) {
-      expect(readFileSync(resolve(ROOT, f), "utf8"), f).toMatch(/toast\.error\(savedSearchSaveError\(err, (?:wordInLang\("jh\.ss\.saveErr", )?"We couldn't save your search/);
+      expect(readFileSync(resolve(ROOT, f), "utf8"), f).toMatch(/toast\.error\(savedSearchSaveError\(err, (?:(?:wordInLang\("jh\.ss\.saveErr", )?"We couldn't save your search|t\("srch\.ss\.saveFailed"\))/);
     }
   });
 });

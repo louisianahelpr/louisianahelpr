@@ -1,7 +1,7 @@
 /**
  * Fix queue 1203, packet Q5-05 (Declutter item page: share card, questions).
  * SQL behaviour (DEC-070, FTU-1081, DEC-064): src/test/pglite/q505ItemCardPickupBlockedSold.pglite.mjs
- * (red with NEW_MIGRATION=skip, green with 20261211190100 applied 3x). Link previews run the REAL api/share.ts.
+ * (red with NEW_MIGRATION=skip, green with 20261211190300 applied 3x). Link previews run the REAL api/share.ts.
  *
  * @mutate api/share.ts |     ? `From a neighbor${from}. Pay safely on Louisiana Helpr, then pick it up.` |     ? `From a neighbor${from} on Louisiana Helpr. Pick it up nearby.`
  * @mutate api/share.ts |     title: "Not found — Helpr", |     title: "Page not found — Louisiana Helpr",
@@ -10,7 +10,7 @@
  * @mutate src/components/declutter/SellerQuestionsToAnswer.tsx | new Set(["live", "paused", "reserved"]) | new Set(["live", "paused"])
  * @mutate src/components/declutter/DeclutterQuestions.tsx | questions.isLoading ? t("dq.headingPlain") : t("dq.heading", { n: list.length }) | t("dq.heading", { n: questions.isLoading ? 0 : list.length })
  * @mutate src/components/declutter/DeclutterQuestions.tsx | isSeller && !listingDown && !closed ? | isSeller && !listingDown ?
- * @mutate supabase/migrations/20261211190100_q5_05_item_card_pickup_and_blocked_sold.sql |          AND ((SELECT auth.uid()) IS NULL OR NOT public.are_users_blocked(i.seller_id, (SELECT auth.uid())))\n |
+ * @mutate supabase/migrations/20261211190300_q5_05_item_card_pickup_and_blocked_sold.sql |          AND ((SELECT auth.uid()) IS NULL OR NOT public.are_users_blocked(i.seller_id, (SELECT auth.uid())))\n |
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -186,11 +186,11 @@ describe("Q5-05 link previews (api/share.ts)", () => {
 describe("Q5-05 migration (DEC-070, DEC-064)", () => {
   const body = (name: string) => blankSqlComments(newestFunction(name).body).replace(/\s+/g, " ");
   it("DEC-070: the item card says whether it can be picked up, from the handover ways", () => {
-    expect(newestFunction("declutter_public_item_card").file).toContain("20261211190100");
+    expect(newestFunction("declutter_public_item_card").file).toContain("20261211190300");
     expect(body("declutter_public_item_card")).toContain("'pickup', (v_i.handovers IS NULL OR v_i.handovers && ARRAY['porch','meetup']::text[])");
   });
   it("DEC-064: the sold rule hides a sold item from a member blocked with its seller", () => {
-    expect(newestFunction("declutter_item_sold_visible").file).toContain("20261211190100");
+    expect(newestFunction("declutter_item_sold_visible").file).toContain("20261211190300");
     const rule = body("declutter_item_sold_visible");
     expect(rule).toContain("p_item_id IS NOT NULL");
     expect(rule).toContain("AND ((SELECT auth.uid()) IS NULL OR NOT public.are_users_blocked(i.seller_id, (SELECT auth.uid())))");

@@ -7,7 +7,7 @@
  * Client: the sheet (NoShowDialog) says "You can report a no-show from 9:30 AM." and keeps Confirm off until then,
  * from the same instant (src/lib/noShowOpens.ts).
  *
- * @mutate supabase/migrations/20261211190000_q4_128_no_show_notice_says_how_to_dispute.sql | ELSE interval '30 minutes' END; | ELSE interval '0 minutes' END;
+ * @mutate supabase/migrations/20261211190200_q4_128_no_show_notice_says_how_to_dispute.sql | ELSE interval '30 minutes' END; | ELSE interval '0 minutes' END;
  * @mutate src/lib/noShowOpens.ts | export const NO_SHOW_WAIT_MINUTES = 30; | export const NO_SHOW_WAIT_MINUTES = 0;
  * @mutate src/components/job-card/NoShowDialog.tsx | disabled={reporting \|\| !open} | disabled={reporting}
  * @mutate src/components/job-card/NoShowDialog.tsx | {waitLine && <p data-testid="no-show-opens-line"> | {false && <p data-testid="no-show-opens-line">
@@ -33,7 +33,7 @@ describe("F284: a no-show report opens 30 minutes after the start", () => {
   it("the server's newest report_helper_no_show refuses a timed job until start + 30 minutes", () => {
     expect(defs.size).toBeGreaterThan(100);
     // 20261206163413 (JOB-254) changes only GUARD 0; GUARD 2 below is unchanged.
-    expect(defs.get("report_helper_no_show")?.file).toBe("20261211190000_q4_128_no_show_notice_says_how_to_dispute.sql");
+    expect(defs.get("report_helper_no_show")?.file).toBe("20261211190200_q4_128_no_show_notice_says_how_to_dispute.sql");
     const b = body("report_helper_no_show");
     expect(b).toContain("v_opens_at := v_starts_at + CASE WHEN v_start_time IS NULL THEN interval '0 minutes' ELSE interval '30 minutes' END;");
     expect(b).toContain("IF v_starts_at IS NULL OR now() < v_opens_at THEN RAISE EXCEPTION 'job_not_started'");

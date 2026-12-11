@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211190100_q5_05_item_card_pickup_and_blocked_sold (Q5-05: DEC-070, FTU-1081, DEC-064).
+ * PGlite proof for 20261211190300_q5_05_item_card_pickup_and_blocked_sold (Q5-05: DEC-070, FTU-1081, DEC-064).
  *
  *   node src/test/pglite/q505ItemCardPickupBlockedSold.pglite.mjs                      # all PASS
  *   NEW_MIGRATION=skip node src/test/pglite/q505ItemCardPickupBlockedSold.pglite.mjs   # RED: the migration absent
@@ -11,7 +11,7 @@ import { setupStatements, liveItemSql, USERS } from "../../../scripts/declutter/
 
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const BASE_FILES = ["20261027194426_declutter_share_card.sql", "20261109194234_declutter_sold_item_card.sql"];
-const NEW_FILE = "20261211190100_q5_05_item_card_pickup_and_blocked_sold.sql";
+const NEW_FILE = "20261211190300_q5_05_item_card_pickup_and_blocked_sold.sql";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const { SELLER, BUYER, OUTSIDER } = USERS;

@@ -219,4 +219,12 @@ describe("Q3-31", () => {
     expect(enSellForm["gh.hireMoney"]).toBe("You pay for their time and keep every sale.");
     expect(esSellForm["gh.hireMoney" as keyof typeof esSellForm]).toMatch(/paga por su tiempo/);
   });
+
+  it("FTU-1180: each manager hit shows the member's photo and Send offer asks first (also proved in q1-03 DEC-524)", () => {
+    const panel = readFileSync(join(process.cwd(), "src/components/declutter/ManagerPanel.tsx"), "utf8");
+    expect(panel).toContain("data-member-hit-photo");
+    expect(panel).toContain("src={m.avatar_url}");
+    expect(panel).toContain('testId="manager-confirm"');
+    expect(panel).toContain("onConfirm={() => send.mutate()}");
+  });
 });

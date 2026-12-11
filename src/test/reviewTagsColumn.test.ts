@@ -15,7 +15,7 @@
  * @mutate src/components/reviewPanel/ReviewForm.tsx | insertReviewWithTags(feedback, (fields) => | ((fields) =>
  * @mutate src/hooks/useProfileTabData.ts | .select("id, rating, feedback, tags, created_at, reviewer_id, job_id, response_text, jobs!inner(status)") | .select("id, rating, feedback, created_at, reviewer_id, job_id, response_text, jobs!inner(status)")
  * @mutate src/hooks/useProfileTabData.ts | feedback: reviewText(r.feedback, r.tags), | feedback: r.feedback,
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | public.review_text(rv.feedback, rv.tags) AS feedback | rv.feedback
+ * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | public.review_text(rv.feedback, rv.tags) AS feedback | rv.feedback
  */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";

@@ -12,7 +12,7 @@
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | 'meetup', 'ship', 'delivery')) THEN 'paid_buyer' | 'meetup', 'ship')) THEN 'paid_buyer'
  * @mutate supabase/migrations/20261210120000_q1_07_profile_page_hidden_no_declutter_strikes.sql | AND NOT COALESCE(public.member_under_18(p_user_id), true) | AND NOT public.declutter_member_out(p_user_id) AND NOT COALESCE(public.member_under_18(p_user_id), true)
  * @mutate supabase/migrations/20261209210500_task_view_end_reason.sql | WHEN v_role IN ('helpr', 'customer', 'pickup_contact') THEN t.stuck_choice END | WHEN v_role IN ('helpr', 'customer') THEN t.stuck_choice END
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |      OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN |      OR public.declutter_member_out(v_p.user_id)\n     OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN
+ * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql |      OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN |      OR public.declutter_member_out(v_p.user_id)\n     OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |      AND p.anonymized_at IS NULL\n     AND NOT COALESCE(public.member_under_18(p.user_id), true) |      AND p.anonymized_at IS NULL\n     AND public.declutter_member_out(p.user_id) IS NOT TRUE\n     AND NOT COALESCE(public.member_under_18(p.user_id), true)
  * @mutate src/lib/i18n/enDeclSell.ts | and the third puts your whole account under review. Backing out | Backing out
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late ? tr("ddv.strikeLadder") : tr("ddv.backOutWeekly"), |           late ? null : tr("ddv.backOutWeekly"),
@@ -29,8 +29,8 @@
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |         {v.stuck_note?.trim() && | {false &&
  * @mutate src/pages/user/ReviewsSection.tsx |           {!hasActiveFilter && canReadReviewText && declutterReviewCount > 0 ? ( |           {false ? (
  * @mutate src/pages/user/UserProfile.tsx | declutterReviews={declutterReviewCount} | declutterReviews={0}
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)\n       -- CHANGED (DEC-498): get_public_profile_stats' new rule | AND true\n       -- CHANGED (DEC-498): get_public_profile_stats' new rule
- * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |     'declutter', jsonb_build_object( |     'declutter_off', jsonb_build_object(
+ * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)\n       -- CHANGED (DEC-498): get_public_profile_stats' new rule | AND true\n       -- CHANGED (DEC-498): get_public_profile_stats' new rule
+ * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql |     'declutter', jsonb_build_object( |     'declutter_off', jsonb_build_object(
  * @mutate src/components/profile/publicProfile/PublicProfileTabs.tsx |   if (dcReviews > 0) tabs.push( |   if (false) tabs.push(
  * @mutate src/components/profile/publicProfile/PublicProfileDeclutterReviews.tsx |                 {signedIn && ( |                 {true && (
  * @mutate src/pages/u/PublicProfilePage.tsx |   if (dc) parts.push(dc); |
@@ -90,7 +90,8 @@ describe("fix queue 12-03 Q1-07", () => {
     // public_profile_by_handle was restated after this packet by Q4-30 (review side, job price, blocked_by_me), every Q1-07 line kept.
     // ...and again by this packet's DEC-493 (Declutter reviews on /u), every earlier line kept.
     // Q4-34 (20261208040000) restates it with the refunded-in-full rule and DEC-499's "N sold" rules only.
-    expect(defs.get("public_profile_by_handle")?.file).toBe("20261208040000_declutter_reviews_badges_close_and_notify.sql");
+    // Owner 12-10 (20261210225145) restates it to add sold-elsewhere items to "N sold" only.
+    expect(defs.get("public_profile_by_handle")?.file).toBe("20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql");
     // helpr_task_view was restated after this packet by Q4-15 (seller_moved_pickup), every Q1-07 line kept. Q3-19 (FTU-1275 / FTU-0998, who is coming) restated it again, with the stuck_choice rule verbatim.
     expect(defs.get("helpr_task_view")?.file).toBe("20261209210500_task_view_end_reason.sql");
     expect(defs.get("helpr_my_delivery_strikes")?.file).toBe("20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql");

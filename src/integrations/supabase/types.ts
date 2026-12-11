@@ -20265,6 +20265,16 @@ export type Database = {
         Returns: number
       }
       declutter_seller_sold_count: { Args: { p_seller_id: string }; Returns: number }
+      declutter_seller_sold_items: {
+        Args: { p_seller_id: string; p_limit?: number }
+        Returns: {
+          item_id: string
+          title: string
+          price_cents: number
+          sold_at: string
+          cover_path: string
+        }[]
+      }
       declutter_seller_on_time_handovers: { Args: { p_seller_id: string }; Returns: boolean }
       declutter_notice_link: { Args: { p_link: string }; Returns: string }
       declutter_notice_order_link: {

@@ -55,4 +55,8 @@ export const esDeclReview: Record<keyof typeof enDeclReview, string> = {
   "dcr.block.sellerWaiting": "\"{title}\" está esperando a que {name} pague. Bloquear cancela esa venta y cuenta como una falta de Declutter para usted.",
   "dcr.block.buyerWaiting": "\"{title}\" sale de su carrito. Sin falta.",
   "dcr.block.sellerWaitingFree": "\"{title}\" está esperando a que {name} lo recoja. Bloquear lo cancela y cuenta como una falta de Declutter para usted.",
+  "dcr.profile.soldTitle": "Vendidos",
+  "dcr.profile.soldOn": "Vendido {date}",
+  "dcr.profile.soldAll": "Ver todos",
+  "dcr.profile.soldFewer": "Ver menos",
 };

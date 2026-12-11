@@ -56,7 +56,7 @@ export function VehicleForm({ userId }: { userId: string }) {
   }
   const photoId = `helpr-vehicle-photo-${userId}`;
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 space-y-2" aria-label={t("ddv.v.title")}>
+    <section id="your-vehicle" className="scroll-mt-20 rounded-2xl border border-border bg-card p-4 space-y-2" aria-label={t("ddv.v.title")}>
       <h2 className="text-base font-semibold">{t("ddv.v.title")}</h2>
       {/* Deep audit #38: say what THIS Helpr can take, never "need a truck" to someone whose truck is saved. */}
       <p className="text-sm text-muted-foreground" data-vehicle-reach="">

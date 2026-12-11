@@ -95,7 +95,8 @@ describe("audit 11-30 #41: the Deliver tab in Spanish", () => {
       const { container } = wrap(<DeliverView />);
       expect(await screen.findByText("Entregas que puede tomar")).toBeTruthy();
       expect(await screen.findByText("Agregue su carro en Su vehículo para hacer entregas.")).toBeTruthy();
-      expect(await screen.findByText("Todavía no ha tomado ninguna entrega")).toBeTruthy();
+      // FTU-1293: no empty "Your deliveries" box for a Helpr with none.
+      expect(screen.queryByText("Todavía no ha tomado ninguna entrega")).toBeNull();
       expect(container.textContent).not.toMatch(ENGLISH);
     });
   });

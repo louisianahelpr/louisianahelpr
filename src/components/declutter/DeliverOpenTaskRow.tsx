@@ -150,7 +150,7 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
           <p className="block text-ds-13 font-semibold">{tl("ddw.open.pickupTime")}</p>
           {/* FTU-1272: Accept shows only where a time can be picked (none under "Can't be booked"). */}
           <TaskPickupTime taskId={t.task_id} by={when(t.latest_pickup_at)} value={chosen} onPick={setChosen} enabled={!taken} actions={<>
-            <Button type="button" variant="primary" size="md" className="w-full" disabled={take.isPending || !chosen}
+            <Button type="button" variant="primary" size="md" className="w-full sm:w-auto" disabled={take.isPending || !chosen}
               onClick={() => { if (chosen) take.mutate(chosen); }}>
               {tl("ddw.open.accept")}
             </Button>
@@ -158,7 +158,7 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
           </>} />
         </div>
       ) : (
-        <Button type="button" variant="outline" size="md" className="w-full" onClick={() => setPicking(true)} data-choose-pickup-time="">
+        <Button type="button" variant="outline" size="md" className="w-full sm:w-auto" onClick={() => setPicking(true)} data-choose-pickup-time="">
           {tl("ddv.q4.chooseTime")}
         </Button>
       )}

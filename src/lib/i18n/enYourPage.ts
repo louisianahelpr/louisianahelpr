@@ -70,6 +70,8 @@ export const enYourPage = {
   // Audit 11-30 High #8: the gift guides way in on Home and You (GiftGuidesPromo, YouMenu). The guides page itself is English.
   "yp.giftGuides": "Holiday gift guides",
   "yp.giftGuidesLine": "Gifts, deals and codes",
+  "yp.giftGuidesAsk": "Shopping for gifts?",
+  "yp.giftGuidesAskLine": "See our holiday gift guides",
   // FTU-0083 (fix queue 1203): Home's 25 Days strip for members who joined in December (GiftGuidesPromo kind="giveaway").
   "yp.giveawayStrip": "25 Days of Louisiana Giveaways",
   "yp.giveawayStripLine": "See today's giveaway",

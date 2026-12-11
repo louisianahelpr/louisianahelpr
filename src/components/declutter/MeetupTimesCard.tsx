@@ -19,12 +19,13 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchMyPickupWindows, setPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchSellerDefaults } from "@/lib/declutter/sellerDefaults";
-import { PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
+import { FIRST_SALE_WINDOWS, PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { weekHoursLine } from "@/lib/declutter/pickupSlots";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 
-const START: PickupWindow = { weekday: 6, starts: "09:00", ends: "12:00" };
+// FTU-0865: the same start as the one-item screen and Set up selling (every day 5-8 PM).
+const START: PickupWindow[] = FIRST_SALE_WINDOWS;
 const toWindows = (rows: { weekday: number; starts_local: string; ends_local: string }[]) =>
   rows.map((r) => ({ weekday: r.weekday, starts: r.starts_local.slice(0, 5), ends: r.ends_local.slice(0, 5) }));
 
@@ -34,7 +35,7 @@ export function MeetupTimesCard({ userId }: { userId: string }) {
   const defaults = useQuery({ queryKey: ["declutter", "seller-defaults", userId], queryFn: () => fetchSellerDefaults(userId) });
   const saved = useQuery({ queryKey: ["declutter", "windows", userId], queryFn: () => fetchMyPickupWindows(userId) });
   const [open, setOpen] = useState(false);
-  const [windows, setWindows] = useState<PickupWindow[]>([START]);
+  const [windows, setWindows] = useState<PickupWindow[]>(START);
   const save = useMutation({
     mutationFn: () => setPickupWindows(windows),
     onSuccess: () => {
@@ -49,7 +50,7 @@ export function MeetupTimesCard({ userId }: { userId: string }) {
   const rows = saved.data ?? [];
   const problem = pickupWindowsProblem(windows);
   const toggle = () => {
-    if (!open) setWindows(rows.length ? toWindows(rows) : [START]);
+    if (!open) setWindows(rows.length ? toWindows(rows) : START);
     setOpen((o) => !o);
   };
   return (

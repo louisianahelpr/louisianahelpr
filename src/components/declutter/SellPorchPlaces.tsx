@@ -23,7 +23,7 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { fetchLastSetup } from "@/lib/declutter/lastSetup";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { PickupTimesEditor, pickupWindowsProblem, placeHoursLine } from "./DeclutterPickupTimes";
+import { FIRST_SALE_WINDOWS, PickupTimesEditor, pickupWindowsProblem, placeHoursLine } from "./DeclutterPickupTimes";
 import { SellerAddressField } from "./SellerAddressField";
 import { noCityInAddress } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
@@ -37,9 +37,10 @@ import { t } from "@/lib/i18n/language";
  */
 type Draft = { id: string | null; label: string; address: string; area: string; windows: PickupWindow[]; saved?: { address: string; lat: number; lng: number } };
 
-const FALLBACK_HOURS: PickupWindow[] = [{ weekday: 6, starts: "09:00", ends: "12:00" }];
+// FTU-0865: the same start as the one-item screen and Set up selling (every day 5-8 PM), not a Saturday of its own.
+const FALLBACK_HOURS: PickupWindow[] = FIRST_SALE_WINDOWS;
 
-/** A new place starts from the seller's usual pickup times (the owner's: 7 AM to 9 PM every day), else Sat 9-12. */
+/** A new place starts from the seller's usual pickup times (the owner's: 7 AM to 9 PM every day), else every day 5-8 PM. */
 function usualHours(rows: { weekday: number; starts_local: string; ends_local: string }[] | undefined): PickupWindow[] {
   const ws = (rows ?? []).map((r) => ({ weekday: r.weekday, starts: r.starts_local.slice(0, 5), ends: r.ends_local.slice(0, 5) }));
   return ws.length ? ws : FALLBACK_HOURS;

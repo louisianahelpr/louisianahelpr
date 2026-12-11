@@ -166,7 +166,7 @@ export const enMoneyPages = {
   "mny.ph.eachLine": "Each line opens the job or sale with its own breakdown.",
   // Payout account status read failed (PayoutSetupForm)
   "mny.ps.pt1": "Your bank login or routing and account number",
-  "mny.ps.pt2": "Handled by our payments partner. Helpr never sees your login",
+  "mny.ps.pt2": "Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login",
   "mny.ps.pt3": "Paid 3 days after the job is approved. Your bank shows it within 2 business days.",
   "mny.ps.refreshing": "Refreshing…",
   "mny.ps.refresh": "Refresh status",
@@ -319,11 +319,13 @@ export const enMoneyPages = {
   // Q3-24 review (V-309): howPaid2 read as if the money went to the bank, came back here, then went to the bank.
   "mny.w.howPaid3": "How you get paid: approved job pay first shows under \"Heading to your bank\" at the top. {n} days after approval it moves here, then goes to your bank on its own, usually within {bankDays} business days.",
   // FTU-1369 (fix queue 12-3 Q3-24): the Money page's last English-only words.
-  "mny.x.owedTitle": "You owe Helpr",
+  "mny.x.owedTitle": "You owe Louisiana Helpr",
   "mny.x.owedFaultWhen": "Comes out of your next job payout",
-  "mny.x.owedSeller": "Amount owed from a sale that was refunded",
-  "mny.x.owedSellerWhen": "Comes out of your next sale payout",
-  "mny.x.owedNothing": "Nothing to do.",
+  "mny.x.owedSeller": "Amount owed from a refunded sale",
+  "mny.x.owedRefundOn": "From the refund on {items}",
+  "mny.x.owedShipLabel": "Shipping label cost",
+  "mny.x.owedSellerWhen": "Comes out of your next sale's payout",
+  "mny.x.owedNothing": "Nothing to do now.",
   "mny.x.thTitle": "You've crossed the {amount} mark for {year}.",
   "mny.x.thBody": "With {n}+ transactions you may get a 1099-K tax form from Stripe, our payment company. Download a payout statement now so you're ready in April.",
   "mny.x.thCta": "Download tax statement",

@@ -108,12 +108,12 @@ describe("the seller's pickup places", () => {
     expect(save).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: " Camp " } });
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "99 Camp Road, New Orleans" } });
-    // LEAD-PLACE-TIMES: a new place starts from the usual pickup times (none read here: Sat 9-12), set with the hours editor.
+    // LEAD-PLACE-TIMES: a new place starts from the usual pickup times (none read here: every day 5-8 PM, FTU-0865), set with the hours editor.
     expect(screen.getByRole("group", { name: "Days and hours at this address" })).toBeInTheDocument();
     fireEvent.click(save);
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith("declutter_save_porch_place", expect.objectContaining({
-      p_place_id: null, p_label: "Camp", p_address: "99 Camp Road, New Orleans", p_area: "New Orleans", p_lat: 29.95, p_lng: -90.07, p_weekdays: [6],
-      p_windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }],
+      p_place_id: null, p_label: "Camp", p_address: "99 Camp Road, New Orleans", p_area: "New Orleans", p_lat: 29.95, p_lng: -90.07, p_weekdays: [0, 1, 2, 3, 4, 5, 6],
+      p_windows: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts: "17:00", ends: "20:00" })),
     })));
   });
 

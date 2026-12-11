@@ -6,7 +6,7 @@ import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { payoutStatusWords } from "@/lib/declutter/payoutWords";
 import { formatCents } from "./earningsTabHelpers";
-import { saleOpensOnSelling, salePayoutWords, type SalePayout } from "@/lib/declutter/salePayouts";
+import { saleOpensOnSelling, salePayoutCents, salePayoutWords, type SalePayout } from "@/lib/declutter/salePayouts";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
@@ -61,7 +61,7 @@ export function DeclutterSalesEarned({ rows, failed, onRetry, onSetUp, payoutChe
               </span>
             )}
             <span className="tabular-nums text-ds-13" style={{ color: r.status === "failed" ? "hsl(var(--burnt-sienna))" : "hsl(var(--olivewood) / 0.9)" }}>
-              {formatCents(r.amount_cents)} · {salePayoutWords(r)}
+              {formatCents(salePayoutCents(r))} · {salePayoutWords(r)}
             </span>
             {/* The why is the sale card's own payout words (payoutStatusWords, bound to the SQL), never a guessed cause;
                 a pending payout with no ready payout account waits for it (20261019070737). Setup links hide while

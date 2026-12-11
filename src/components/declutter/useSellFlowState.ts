@@ -23,6 +23,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useFeature } from "@/hooks/useFeature";
 import { useExactAddressPoint } from "./useExactAddressPoint";
+import { FIRST_SALE_WINDOWS } from "./DeclutterPickupTimes";
 import {
   addPhotoSteadily,
   attachStagedPhotos,
@@ -118,7 +119,7 @@ export function useSellFlowState(urlItemId: string | null) {
   // A listing brought back from this device (useSellSaved): the prefills below never overwrite it, and Claude isn't
   // asked again for what it already wrote.
   const [broughtBack, setBroughtBack] = useState<"no" | "unwritten" | "written">("no");
-  const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
+  const [windows, setWindows] = useState<PickupWindow[]>(FIRST_SALE_WINDOWS);
   // One tick for the four tax facts (owner 2026-10-28), asked on a first listing only (TICK-1); attestItem still records all four.
   const tax = useTaxTick(user?.id);
   const { attested, setAttested } = tax;

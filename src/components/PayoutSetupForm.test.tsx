@@ -436,7 +436,7 @@ describe("PayoutSetupForm, board 87's four states", () => {
     renderForm();
     await screen.findByText("Where should we send your money?");
     expect(text()).toContain("Add a bank once. Every payout from Jobs goes there.");
-    expect(text()).toContain("Handled by our payments partner. Helpr never sees your login");
+    expect(text()).toContain("Handled by Stripe, our payments partner. Louisiana Helpr never sees your bank login");
     expect(screen.getByRole("button", { name: /Add your bank \(with Stripe\)/ })).toBeInTheDocument();
   });
 

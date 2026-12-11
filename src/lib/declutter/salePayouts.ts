@@ -116,6 +116,15 @@ export async function fetchMyEarnedSalePayouts(userId: string): Promise<SalePayo
   return [...own, ...shares].sort((a, b) => Date.parse(b.executed_at ?? "9999") - Date.parse(a.executed_at ?? "9999"));
 }
 
+/**
+ * DEC-297: the figure a payout row prints, the same one salesEarnedIn adds: what staff paid by hand when the row was
+ * settled that way (it can differ from amount_cents, Q2837), else the payout's own amount.
+ */
+export function salePayoutCents(r: SalePayout): number {
+  const byHand = (r.status === "succeeded" || r.status === "settled_by_hand") && typeof r.settled_by_hand_cents === "number";
+  return byHand ? (r.settled_by_hand_cents as number) : r.amount_cents;
+}
+
 /** The sales Earned counts for a range: payouts sent on or after `sinceMs` (null = all time). */
 export function salesEarnedIn(rows: SalePayout[], sinceMs: number | null): { cents: number; count: number } {
   const inRange = (r: SalePayout) => Boolean(r.executed_at) && (sinceMs === null || Date.parse(r.executed_at as string) >= sinceMs);

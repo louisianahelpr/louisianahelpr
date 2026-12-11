@@ -20245,6 +20245,10 @@ export type Database = {
         Returns: string
       }
       declutter_delivery_tip_open: { Args: { p_order_id: string }; Returns: boolean }
+      declutter_my_fee_debts: {
+        Args: never
+        Returns: { id: string; remaining_cents: number; source_kind: string | null; items: string | null }[]
+      }
       declutter_order_items_named: { Args: { p_order_id: string }; Returns: string }
       declutter_pair_items_named: { Args: { p_buyer: string; p_seller: string }; Returns: string }
       declutter_talk_who: { Args: { p_recipient: string; p_sender: string; p_side: string }; Returns: string }

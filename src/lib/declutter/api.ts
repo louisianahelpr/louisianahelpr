@@ -1120,6 +1120,13 @@ export async function fetchKeepUp(itemId: string): Promise<boolean | "not_deploy
   return rpcData(r, (e) => rpcErrorMessage("declutter_keep_up_state", e)) as boolean;
 }
 
+/** DEC-372: when the listing's current round ends and which round it is (relist_count counts the rounds already used). */
+export async function fetchKeepUpRound(itemId: string): Promise<{ listedUntil: string; round: number } | null> {
+  const r = await supabase.from("declutter_items").select("listed_until, relist_count").eq("id", itemId).maybeSingle();
+  if (r.error || !r.data?.listed_until) return null;
+  return { listedUntil: r.data.listed_until, round: Math.min(4, (r.data.relist_count ?? 0) + 1) };
+}
+
 export async function setKeepUp(itemId: string, on: boolean): Promise<boolean> {
   return rpcData(await supabase.rpc("declutter_set_keep_up", { p_item_id: itemId, p_on: on }), (e) => rpcErrorMessage("declutter_set_keep_up", e)) as boolean;
 }

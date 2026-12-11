@@ -291,7 +291,7 @@ export function ManageListingSheet({
                 <ManageGroup title={t("lp.m.gOffers")}>
               {autoOffer && <li className={ROW} data-manage-auto-offer="">{autoOffer}</li>}
               {/* Smart offers (owner 2026-10-29): Accept offers, Lowest you'll take (with Claude's suggestion), auto answers. */}
-              <DeclutterOfferRules itemId={item.id} priceCents={item.current_price_cents} acceptsOffers={item.accepts_offers} floorCents={manage?.floor_price_cents ?? null} rowClassName={ROW} />
+              <DeclutterOfferRules itemId={item.id} priceCents={item.current_price_cents} acceptsOffers={item.accepts_offers} floorCents={manage?.floor_price_cents ?? null} floorReady={state.isSuccess} rowClassName={ROW} />
               {/* Declutter trades (owner 10-31): this listing's own "Open to trades", beside Accept offers. */}
               <DeclutterTradeRules itemId={item.id} rowClassName={ROW} />
                 </ManageGroup>

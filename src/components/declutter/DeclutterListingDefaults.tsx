@@ -143,7 +143,8 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
         return;
       }
       toast(stopped ? t(stopped === 1 ? "lp.ld.savedStop1" : "lp.ld.savedStopN", { n: stopped }) : t("lp.ld.saved"));
-      qc.setQueryData(["declutter", "seller-defaults", userId], draft);
+      // DEC-371: read the stored row back instead of trusting the draft.
+      void qc.invalidateQueries({ queryKey: ["declutter", "seller-defaults", userId] });
       setEdits({});
       if (bundleDirty) {
         qc.setQueryData(bundleRuleKey(userId), bundlePick ?? null);

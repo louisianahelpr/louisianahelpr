@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { fetchKeepUp, setKeepUp } from "@/lib/declutter/api";
+import { fetchKeepUp, fetchKeepUpRound, setKeepUp } from "@/lib/declutter/api";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
@@ -40,17 +40,20 @@ export function useKeepUp(itemId: string | null) {
     onSuccess: (on) => {
       toast(on ? t("lp.keepUpToastOn") : t("lp.keepUpToastOff"));
       void qc.invalidateQueries({ queryKey: key });
+      void qc.invalidateQueries({ queryKey: ["declutter", "keep-up-round", itemId] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
-  return { itemId, state, flip, on: state.data === true };
+  // DEC-372: with it off the round ends and the listing comes down, so say when (only read while it is off).
+  const round = useQuery({ queryKey: ["declutter", "keep-up-round", itemId], queryFn: () => fetchKeepUpRound(itemId!), enabled: !!itemId && state.data === false });
+  return { itemId, state, flip, on: state.data === true, round: round.data ?? null };
 }
 
 export type KeepUp = ReturnType<typeof useKeepUp>;
 
 /** The row itself: an <li> in Manage listing's list, or a card on the sell flow's last step. */
 export function KeepUpSwitch({ keep, rowClassName, as = "li" }: { keep: KeepUp; rowClassName: string; as?: "li" | "div" }) {
-  const { itemId, state, flip, on } = keep;
+  const { itemId, state, flip, on, round } = keep;
   const Row = as;
   if (!itemId || state.data === "not_deployed") return null;
   if (state.isError) return <Row className={rowClassName}><ErrorState variant="inline" title={t("lp.loadFailed")} body={declutterErrorMessage(state.error)} onRetry={() => void state.refetch()} /></Row>;
@@ -58,7 +61,9 @@ export function KeepUpSwitch({ keep, rowClassName, as = "li" }: { keep: KeepUp; 
     <Row className={rowClassName} data-keep-up={on ? "on" : "off"}>
       <span className="flex-1 min-w-0">
         <span id={`keep-up-${itemId}`} className="block text-ds-15 font-semibold">{t("lp.keepUpTitle")}</span>
-        <span className="block text-ds-13 text-muted-foreground">{t("lp.keepUpExplainer")}</span>
+        <span className="block text-ds-13 text-muted-foreground">{keepUpSettingLine(on)}
+          {!on && round && <> {t("lp.keepUpRound", { date: new Date(round.listedUntil).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), n: round.round })}</>}
+        </span>
       </span>
       <Switch aria-labelledby={`keep-up-${itemId}`} checked={on} disabled={state.isLoading || flip.isPending} onCheckedChange={(v) => flip.mutate(v)} />
     </Row>

@@ -75,7 +75,7 @@ export function AutoFreeRow({ itemId, rowClassName, as = "li", listing }: { item
   if (state.isError) {
     return <Row className={rowClassName}><ErrorState variant="inline" title={t("lp.loadFailed")} body={declutterErrorMessage(state.error)} onRetry={() => void state.refetch()} /></Row>;
   }
-  if (state.isLoading) return null;
+  if (state.isLoading) return <Row className={`${rowClassName} h-[60px] rounded bg-muted/60`} aria-hidden data-row-skeleton="" />;
   const days = pick.isPending ? (pick.variables ?? null) : (state.data ?? null);
   return (
     <Row className={rowClassName}>

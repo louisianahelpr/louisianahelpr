@@ -110,7 +110,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   const [selfFill, setSelfFill] = useState(false);
   const offerWriter = s.isGuest && s.photoTotal > 0 && !form.title.trim() && !selfFill;
   // One heading for both the folded card and the open one (only one renders), so the id is written once.
-  const heading = <h2 id="sell-summary-head" className="font-display font-moment text-ds-24 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>;
+  const heading = <h2 id="sell-summary-head" className="font-display font-moment text-ds-20 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>;
   if (fold) {
     return (
       <section className="space-y-2" aria-labelledby="sell-summary-head" data-sell-summary-folded="">

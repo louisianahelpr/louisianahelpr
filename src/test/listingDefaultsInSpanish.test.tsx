@@ -91,7 +91,7 @@ describe("listing settings rows, Sell a bunch and Listing defaults follow the me
     expect(screen.getByText("After 14 days")).toBeTruthy();
     expect(screen.getAllByText("Each priced item stays at its price.").length).toBeGreaterThan(0);
     expect(screen.getByText("3. List 2 items")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "List 2 items" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Post 2 items" })).toBeTruthy();
     expect(screen.getByText("Takes about 1 minute. Keep this page open.")).toBeTruthy();
     expect(await screen.findByText("Open to trades")).toBeTruthy();
     expect(screen.getByText(/^These are filled in for you on each new item\. Items already posted keep what they have, unless a choice below says it changes all your listings\./)).toBeTruthy();
@@ -124,7 +124,7 @@ describe("listing settings rows, Sell a bunch and Listing defaults follow the me
     expect(screen.getByText(esListingParts["lp.ld.intro"])).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.ld.waysHead"])).toBeTruthy();
     expect(SELLER_DEFAULTS).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/From your settings|Price drops|Make it free|each evening|Keep it up|List 2 items|Takes about|usual pickup times|Free items are claimed|Accept offers|Open to trades|Your next listing|How buyers can get/);
+    expect(document.body.textContent).not.toMatch(/From your settings|Price drops|Make it free|each evening|Keep it up|Post 2 items|Takes about|usual pickup times|Free items are claimed|Accept offers|Open to trades|Your next listing|How buyers can get/);
   });
 
   it("the shared confirm sheet's default way out is Spanish too (core.notNow, boot words)", async () => {

@@ -131,7 +131,7 @@ describe("a resumed draft", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     // The seller's own title stays; the empty details and the "Other" category are Claude's.
     expect(await screen.findByLabelText("Title")).toHaveValue("Oak rocking chair");
-    expect(screen.getByLabelText(/Anything else/)).toHaveValue(DRAFT.description);
+    expect(screen.getByLabelText(/Details/)).toHaveValue(DRAFT.description);
     // The category picker is a drill-down (b2 vinted-category-drilldown): its top level names the chosen leaf on its heading.
     expect(screen.getByText("Chosen: Furniture")).toBeInTheDocument();
     // The saved price is the seller's: Claude's suggestion never replaces it.
@@ -146,7 +146,7 @@ describe("a resumed draft", () => {
     await waitFor(() => expect(api.requestAiDraft).toHaveBeenCalledTimes(1), { timeout: 5_000 });
     await screen.findByText("We wrote your listing. Check it before you post");
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByLabelText(/Anything else/)).toHaveValue(DRAFT.description);
+    expect(await screen.findByLabelText(/Details/)).toHaveValue(DRAFT.description);
     // The category picker is a drill-down (b2 vinted-category-drilldown): its top level names the chosen leaf on its heading.
     expect(screen.getByText("Chosen: Kitchen")).toBeInTheDocument();
   });

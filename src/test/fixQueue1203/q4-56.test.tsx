@@ -265,7 +265,7 @@ describe("Q4-56: listing an item", () => {
     setLang("es");
     await ensureLangLoaded();
     const { container } = open("/declutter/sell?mode=choose");
-    await screen.findByText("Varios a la vez");
+    await screen.findByText("Vender varios");
     expect(container.querySelector('[data-sell-chooser] section')?.getAttribute("aria-label")).toBe("Vender algo");
     for (const w of ["¿Qué le gustaría hacer?", "Un artículo", "Primero las fotos; nosotros escribimos el anuncio.", "Regalarlo", "Más formas"]) {
       expect(container.textContent, w).toContain(w);

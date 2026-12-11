@@ -24,12 +24,13 @@
  */
 import { useState } from "react";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
+import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { photoPublicUrl, type DeliverySize } from "@/lib/declutter/api";
-import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
+import { formatPrice } from "@/lib/declutter/distance";
 import { ChipGroup, ReviewRow, StepHead, dropRunTime } from "./DeclutterSellSteps";
 import { KeepUpSwitch } from "./KeepUpRow";
 import { AutoFreeRow } from "./AutoFreeRow";
@@ -39,6 +40,7 @@ import { DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
 import { pickupWindowsProblem } from "./DeclutterPickupTimes";
 import PriceHint from "./DeclutterPriceHint";
 import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
+import { BuyerPreviewCard } from "./BuyerPreviewCard";
 import { SellAiDraftPanel } from "./SellAiDraft";
 import { handoverSummary, wayTitle } from "./SellHandoverChoices";
 import { priceCanPost, sellStepProblem } from "./sellForm";
@@ -93,11 +95,24 @@ function SellSteps({ itemId }: { itemId: string }) {
       </AppPage>
     );
   }
-  if (itemId && item.data && item.data.status !== "draft") {
+  // DEC-325: no empty form while the draft loads, and no form at all for a draft that is gone or isn't this seller's.
+  if (item.isLoading || s.priv.isLoading) return <DeclutterSellSkeleton />;
+  if ((item.isSuccess && !item.data) || (s.priv.isSuccess && !s.priv.data)) {
     return (
       <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?view=selling" narrow>
-        <DeclutterNotice title={tr("sf.ds.alreadyListed")}>
-          <Link to={`/declutter/item/${itemId}`} className="underline">{tr("sf.ds.seeListing")}</Link>
+        <DeclutterNotice title={tr("sf.ds.draftGone")}>
+          <Link to="/declutter?tab=selling" className="underline">{tr("sf.ds.draftGoneLink")}</Link>
+        </DeclutterNotice>
+      </AppPage>
+    );
+  }
+  if (itemId && item.data && item.data.status !== "draft") {
+    // DEC-325: "already listed" only for a listing that is up or was sold; a withdrawn or rejected one was taken down.
+    const takenDown = item.data.status === "withdrawn" || item.data.status === "rejected";
+    return (
+      <AppPage title={tr("sf.sellAnItem")} backTo="/declutter?view=selling" narrow>
+        <DeclutterNotice title={tr(takenDown ? "sf.ds.takenDown" : "sf.ds.alreadyListed")}>
+          {!takenDown && <Link to={`/declutter/item/${itemId}`} className="underline">{tr("sf.ds.seeListing")}</Link>}
         </DeclutterNotice>
       </AppPage>
     );
@@ -127,7 +142,7 @@ function SellSteps({ itemId }: { itemId: string }) {
   const shownStep = skipWays && step === 5 ? 4 : step;
   return (
     // Design audit r2 #12: the phone app bar names the page ("Sell an item"); only "Show it off" read as a title.
-    <AppPage title={tr("sf.sellAnItem")} onBack={back} narrow>
+    <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} onBack={back} narrow>
       {/* Board 31a/48/31b/49/158: one question per step, "n of 5" progress (spec §3 "Step-by-step flows"). */}
       <div className="space-y-5">
       <div className="flex items-center gap-3" data-sell-progress={step}>
@@ -204,14 +219,9 @@ function SellSteps({ itemId }: { itemId: string }) {
       {step === 5 && (
         <section className="space-y-4" aria-labelledby="sell-step">
           <StepHead title={tr("sf.ds.readyQ")} sub={tr("sf.ds.readySub")} />
-          <div className="rounded-[20px] border border-border bg-card p-4 space-y-2" data-sell-preview="">
-            {photos.data?.[0] && (
-              <img src={photoPublicUrl(photos.data[0].storage_path)} alt="" className="aspect-[16/10] w-full rounded-2xl object-cover bg-photo-empty" />
-            )}
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="min-w-0 truncate text-ds-17 font-bold text-foreground">{form.title.trim()}</p>
-              {(form.free || priceCents) && <p className="shrink-0 text-ds-17 font-bold text-[hsl(var(--burnt-sienna))]">{itemPriceLabel(form.free ? 0 : (priceCents as number))}</p>}
-            </div>
+          <div className="space-y-2">
+            {/* DEC-324: the buyer's one price, fee included, the same card the one screen shows. */}
+            <BuyerPreviewCard src={photos.data?.[0] ? photoPublicUrl(photos.data[0].storage_path) : null} title={form.title.trim()} cents={form.free ? 0 : priceCents} category={form.category} />
             <p className="text-ds-13 text-muted-foreground">
               {[CONDITION_LABEL[form.conditionStars] ? tr(`decl.cond.${form.conditionStars}` as MsgKey) : "", CATEGORY_LABEL[form.category] ? tr(`decl.cat.${form.category}` as MsgKey) : "", form.areaLabel.trim()].filter(Boolean).join(" · ")}
             </p>

@@ -67,6 +67,7 @@ describe("Q5-22", () => {
     expect(sendAnswerWhy("part", 4000, false, true, 4000)).toBe("Offer less than $40. To give it all back, choose Refund in full.");
     expect(sendAnswerWhy("part", 5000, false, true, 4000)).toMatch(/^Offer less than/);
     expect(sendAnswerWhy("part", 3999, false, true, 4000)).toBeNull();
+    expect(es["drr.offerBelow"]).toContain(es["drf.full"]);
   });
 
   it("DEC-272: the collect time must be between now and 7 days out, and an out of range pick is not sent", () => {

@@ -133,11 +133,13 @@ export function defaultName(d: Pick<SearchDraft, "section" | "query" | "category
   return `“${words}…”${where}`;
 }
 
-/** `5 stars` / `4 or 5 stars` / `3, 4 or 5 stars`. */
+/** DEC-036: the condition words Filters uses, best first: `Like new or Lightly used`. */
 function starWords(c: number[]): string {
-  if (c.length === 1) return c[0] === 1 ? "1 star" : `${c[0]} stars`;
-  return `${c.slice(0, -1).join(", ")} or ${c[c.length - 1]} stars`;
+  const words = [...c].sort((a, b) => b - a).map((n) => wordInLang(`decl.cond.${n}`, DEFAULT_COND[n] ?? `${n}`));
+  if (words.length === 1) return words[0];
+  return `${words.slice(0, -1).join(", ")} ${wordInLang("ss.or", "or")} ${words[words.length - 1]}`;
 }
+const DEFAULT_COND: Record<number, string> = { 1: "For parts or repair", 2: "Heavy wear or a fault", 3: "Used, some wear", 4: "Lightly used", 5: "Like new" };
 
 /** The filters in plain words: `Within 25 mi · under $100 · Furniture · free · porch pickup`. */
 export function filterWords(s: { section: string; category: string | null; min_budget: number | null; max_budget: number | null; radius_miles: number | null } & Partial<Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions" | "trades_only" | "ways">>, withCategory = true): string[] {
@@ -190,7 +192,9 @@ export function rowSummary(s: SavedSearch, paused = false): string {
   const channel = paused ? wordInLang("ss.paused", "Paused") : !s.notify_enabled ? wordInLang("ss.alertsOff", "Alerts off") : s.notify_email ? wordInLang("ss.email", "Email") : wordInLang("ss.appOnly", "App only");
   // The name already says the category when it was named after it.
   const named = !s.query?.trim() && !!s.category;
-  return [channel, ...filterWords(s, !named)].join(" · ");
+  // FTU-0234: a name typed by hand may not say where it searches, so the row says it.
+  const section = new RegExp(` in (${Object.values(SECTION_LABEL).join("|")})$`).test(s.name ?? "") ? [] : [wordInLang(`nav.${s.section}`, sectionWord(s.section))];
+  return [...section, channel, ...filterWords(s, !named)].join(" · ");
 }
 
 /** Where tapping a saved search goes: that section's Browse with the filters on. */

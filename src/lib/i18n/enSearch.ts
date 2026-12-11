@@ -33,6 +33,7 @@ export const enSearch = {
   "srch.and": "and",
   "srch.everySection": "Find jobs and items for sale across Louisiana.",
   "srch.recent": "Recent searches",
+  "srch.recentClear": "Clear",
   "srch.saved": "Your saved searches",
   "srch.byCategory": "Browse by category",
   "srch.save": "Save this search",

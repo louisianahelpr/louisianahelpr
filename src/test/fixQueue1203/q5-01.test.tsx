@@ -204,7 +204,7 @@ describe("DEC-030 / FTU-0230 / DEC-021: the save-search sheet", () => {
   });
 
   it("DEC-030: the Saved searches row names the channel the search really uses, never Off", () => {
-    const base = { id: "s1", user_id: "u1", section: "declutter", name: "dresser", query: "dresser", category: null, min_budget: null, max_budget: null, radius_miles: null, notify_enabled: true, notify_email: true } as unknown as SavedSearch;
+    const base = { id: "s1", user_id: "u1", section: "declutter", name: "dresser in Declutter", query: "dresser", category: null, min_budget: null, max_budget: null, radius_miles: null, notify_enabled: true, notify_email: true } as unknown as SavedSearch;
     expect(rowSummary(base).startsWith("Email")).toBe(true);
     expect(rowSummary({ ...base, notify_email: false } as SavedSearch).startsWith("App only")).toBe(true);
     expect(rowSummary(base, true).startsWith("Paused")).toBe(true);

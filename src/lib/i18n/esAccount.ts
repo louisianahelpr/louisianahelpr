@@ -108,6 +108,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ss.alertsOff": "Alertas apagadas",
   "ss.appOnly": "Solo en la app",
   "ss.within": "a menos de {n} mi",
+  "ss.or": "o",
   "ss.range": "de ${min} a ${max}",
   "ss.under": "menos de ${max}",
   "ss.andUp": "${min} o más",

@@ -112,7 +112,7 @@ describe("the buying audit's small findings", () => {
   });
 
   it("BUY-53: a paused row says Paused; delete asks first", () => {
-    const s = { name: "Chairs", section: "declutter", notify_enabled: true, notify_email: true, query: null, category: null } as unknown as SavedSearch;
+    const s = { name: "Chairs in Declutter", section: "declutter", notify_enabled: true, notify_email: true, query: null, category: null } as unknown as SavedSearch;
     expect(rowSummary(s).startsWith("Email")).toBe(true);
     expect(rowSummary(s, true).startsWith("Paused")).toBe(true);
     const tab = code("src/pages/profile/SavedSearchesTab.tsx");

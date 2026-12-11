@@ -17,7 +17,7 @@
  * @mutate src/lib/declutter/api.ts |   for (let attempt = 1; attempt <= tries; attempt++) { |   for (let attempt = 1; attempt <= 1; attempt++) {
  * @mutate src/components/declutter/useSellFlowState.ts |       void requestAiCheckWithRetry(id); |       void id;
  * @mutate src/components/declutter/DeclutterEditListing.tsx |       await requestAiCheckWithRetry(item.id, { tries: 2 }); |       void item.id;
- * @mutate src/components/declutter/DeclutterItemView.tsx |           {!ownListing && user && <DeclutterReportListing itemId={itemId} />} |           {null}
+ * @mutate src/components/declutter/DeclutterItemView.tsx |           {!ownListing && user && (boughtByMe ? <ItemOrderProblemLink /> : <DeclutterReportListing itemId={itemId} />)} |           {null}
  * @mutate src/lib/i18n/enDeclutter.ts | "Our automatic check flagged something, or it didn't finish, | "Someone from Louisiana Helpr checks a new seller's first 3 listings, and
  * @mutate src/pages/info/legal/TermsSection.tsx | a listing goes live when you post it. | your first 3 listings wait for a Louisiana Helpr admin.
  */
@@ -122,7 +122,7 @@ describe("item B: a listing goes live when posted; only a failed automatic check
   });
 
   it("the item page offers 'Report this listing' to everyone but the seller; the seller's copy has no 'first 3'", () => {
-    expect(code("src/components/declutter/DeclutterItemView.tsx")).toContain("{!ownListing && user && <DeclutterReportListing itemId={itemId} />}");
+    expect(code("src/components/declutter/DeclutterItemView.tsx")).toContain("{!ownListing && user && (boughtByMe ? <ItemOrderProblemLink /> : <DeclutterReportListing itemId={itemId} />)}");
     expect(code("src/components/declutter/DeclutterReportListing.tsx")).toContain('reportedType="declutter_item"');
     // AUD31-59: the Terms still said "your first 3 listings ... wait for a Louisiana Helpr admin".
     for (const p of ["src/lib/i18n/enDeclutter.ts", "src/components/admin/settings/DeclutterReviewCard.tsx", "src/pages/info/legal/TermsSection.tsx"]) {

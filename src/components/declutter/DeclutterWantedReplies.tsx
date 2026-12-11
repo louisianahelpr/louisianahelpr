@@ -258,10 +258,11 @@ export function WantedIntro() {
   );
 }
 
-export function WantedNearSection({ at, userId }: { at: { lat: number; lng: number }; userId: string }) {
+/** DEC-431: with no known area only the seller's alert link works (it uses the listing's own area); the list needs `at`. */
+export function WantedNearSection({ at, userId }: { at: { lat: number; lng: number } | null; userId: string }) {
   // Audit 11-30 #41: the section's head, loading, error and empty card in the member's language (enDeclSell dsl.wh.*).
   const { t: tr } = useLanguage();
-  const near = useQuery({ queryKey: ["declutter", "wanted-near", at.lat, at.lng], queryFn: () => fetchWantedNear(at) });
+  const near = useQuery({ queryKey: ["declutter", "wanted-near", at?.lat, at?.lng], queryFn: () => fetchWantedNear(at!), enabled: !!at });
   const [replying, setReplying] = useState<WantedNear | null>(null);
   // Audit 10-30 #5: the seller's alert opens I have this on that post, with their listing picked.
   const [params, setParams] = useSearchParams();
@@ -290,8 +291,9 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
     setParams(next, { replace: true });
   }, [answerId, answerItem, fromAlert.isLoading, fromAlert.data, fromAlert.isError, fromAlert.error, params, setParams]);
   // Fix queue 1203 FTU-1325: ?answer with no ?item (a profile's I have this) opens the sheet with nothing picked.
-  useWantedAnswerLink(near, setReplying, { gone: tr("dsl.wh.answerGone"), alreadyAnswered: tr("dsl.wh.alreadyAnswered") });
+  useWantedAnswerLink(at ? near : { data: undefined, isLoading: true, isError: false }, setReplying, { gone: tr("dsl.wh.answerGone"), alreadyAnswered: tr("dsl.wh.alreadyAnswered") });
   // The Wanted tab is a hub (owner 2026-10-30): this section always stands, with its own empty state and error.
+  if (!at) return <IHaveThisSheet post={replying} userId={userId} startItemId={startItemId} onClose={() => { setReplying(null); setStartItemId(null); }} />;
   return (
     <section className="space-y-2" aria-labelledby="wanted-near-title" data-wanted-near="">
       <h2 id="wanted-near-title" className="text-base font-semibold">{tr("dsl.wh.near")}</h2>
@@ -301,7 +303,11 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
       ) : near.isLoading ? (
         <p className="text-sm text-muted-foreground" role="status">{tr("dsl.wh.nearLoading")}</p>
       ) : (near.data ?? []).length === 0 ? (
-        <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty="">{tr("dsl.wh.nearNoneBody")}</DeclutterEmptyCard>
+        <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty=""
+          // V-222: an empty list is not a dead end; the way on is what is already for sale.
+          action={<Link to="/declutter" className="link-standard inline-flex min-h-11 items-center text-sm font-semibold" data-wanted-browse-link="">{tr("dsl.wh.browseMeanwhile")} →</Link>}>
+          {tr("dsl.wh.nearNoneBody")}
+        </DeclutterEmptyCard>
       ) : (
       <ul className="space-y-2">
         {(near.data ?? []).map((w) => (

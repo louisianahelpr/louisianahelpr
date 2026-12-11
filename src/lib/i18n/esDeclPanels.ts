@@ -580,6 +580,10 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "pb.words.pickup_home": "Usted lo recoge en la puerta del vendedor.",
   "pb.waysError": "No pudimos cargar cómo puede recibirlo.",
   "pb.deliveryPriced": "Precio según el tamaño y las millas por carretera.",
+  "dp.how": "Cómo se calcula el precio de la entrega",
+  "dp.smallNear": "Pequeño o mediano, hasta {n} millas",
+  "dp.smallFar": "Pequeño o mediano, más de {n} millas",
+  "dp.note": "Se paga una vez por compra, a una sola puerta. Las millas son por carretera. Cada artículo grande suma {large} y cada uno muy grande suma {xl}.",
   // FTU-0825 (fix queue 12-03 Q3-43)
   "dpd.onWaySent": "El vendedor sabe que va en camino.",
   "dpd.onWay": "Voy en camino",

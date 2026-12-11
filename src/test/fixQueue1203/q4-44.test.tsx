@@ -225,8 +225,10 @@ describe("Q4-44", () => {
     expect(document.querySelectorAll('[data-pickup-way="delivery"]').length).toBe(1);
     const view = code("src/components/declutter/DeclutterItemView.tsx");
     expect(view).toContain("deliveryAlways={canAct && !free}");
-    expect(view).toContain('t("decl.item.deliveredAlone")');
-    expect(enDeclutter["decl.item.deliveredAlone"]).toBe("Want it delivered? A local Helpr can bring it, priced by size:");
+    // V-215 (2026-12-11): the line and its price are DeliveryEstimateLine's now.
+    expect(view).toContain("<DeliveryEstimateLine ");
+    expect(code("src/components/declutter/DeliveryEstimateLine.tsx")).toContain('"decl.item.deliveredAlone"');
+    expect(enDeclutter["decl.item.deliveredAlone"]).toBe("Want it delivered? A local driver can bring it to you, from {price}.");
     expect(esDeclutter["decl.item.deliveredAlone"]).toBeTruthy();
     expect(esDeclPanels["pb.deliveryPriced"]).toBeTruthy();
   });

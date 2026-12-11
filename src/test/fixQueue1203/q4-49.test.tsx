@@ -27,7 +27,9 @@
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |       ) : offerTip ? ( |       ) : false ? (
  * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |     IF NOT FOUND OR o.status <> 'open' OR o.awaiting <> 'seller' OR o.is_seed THEN |     IF NOT FOUND THEN
  * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |   IF v_manager IS NULL OR v_manager = p_other THEN |   IF v_manager IS NULL THEN
- * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |   DEFERRABLE INITIALLY DEFERRED\n |   DEFERRABLE INITIALLY IMMEDIATE\n
+ * @mutate supabase/migrations/20261211060000_q4_49_declutter_manager_told_only_when_new.sql |   AFTER UPDATE ON public.declutter_offers\n   DEFERRABLE INITIALLY DEFERRED |   AFTER UPDATE ON public.declutter_offers\n   DEFERRABLE INITIALLY IMMEDIATE
+ * @mutate supabase/migrations/20261211060000_q4_49_declutter_manager_told_only_when_new.sql |     AND (OLD.status IS DISTINCT FROM NEW.status OR |     AND (true OR
+ * @mutate supabase/migrations/20261211060000_q4_49_declutter_manager_told_only_when_new.sql |   WHEN (NEW.status = 'paid' AND NOT NEW.is_seed)\n  EXECUTE | 
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -116,8 +118,17 @@ describe("Q4-49 server fixes (newest definitions)", () => {
     expect(helper).toMatch(/WHEN 'pickups' THEN g\.can_pickups/);
     expect(helper).toContain("v_manager = p_other"); // the manager's own offer or question tells nobody
     // Offers are read at commit, so an offer the seller's rules answered in the same transaction tells nobody.
-    const offerTrg = newest(/CREATE\s+CONSTRAINT\s+TRIGGER\s+trg_declutter_offer_tells_manager\b/gi, false).text;
-    expect(offerTrg).toMatch(/AFTER INSERT OR UPDATE ON public\.declutter_offers\s+DEFERRABLE INITIALLY DEFERRED/);
+    // Follow-up (20261211060000): two deferred triggers, so a respond_by/updated_at-only update tells nobody.
+    const offerIns = newest(/CREATE\s+CONSTRAINT\s+TRIGGER\s+trg_declutter_offer_tells_manager_insert\b/gi, false).text;
+    expect(offerIns).toMatch(/AFTER INSERT ON public\.declutter_offers\s+DEFERRABLE INITIALLY DEFERRED/);
+    const offerUpd = newest(/CREATE\s+CONSTRAINT\s+TRIGGER\s+trg_declutter_offer_tells_manager_update\b/gi, false).text;
+    expect(offerUpd).toMatch(/AFTER UPDATE ON public\.declutter_offers\s+DEFERRABLE INITIALLY DEFERRED/);
+    for (const col of ["status", "awaiting", "amount_cents", "counter_count"]) {
+      expect(offerUpd).toContain(`OLD.${col} IS DISTINCT FROM NEW.${col}`);
+    }
+    // The free-pick path inserts the order as 'paid': the notice fires on insert too.
+    expect(trigger("trg_declutter_order_paid_tells_manager_insert").text).toMatch(/AFTER INSERT ON public\.declutter_orders\s+FOR EACH ROW\s+WHEN \(NEW\.status = 'paid' AND NOT NEW\.is_seed\)/);
+    expect(fn("declutter_order_paid_tells_manager").text).toContain("g.manager_id = auth.uid()");
     const offer = fn("declutter_offer_tells_manager").text;
     expect(offer).toContain("o.status <> 'open' OR o.awaiting <> 'seller' OR o.is_seed");
     expect(offer).toContain("declutter_notify_manager(o.seller_id, 'offers'");

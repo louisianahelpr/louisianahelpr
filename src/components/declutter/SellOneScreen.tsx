@@ -21,7 +21,7 @@ import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { SellItForMeEntry } from "./SellItForMe";
 import { SellAiDraftPanel } from "./SellAiDraft";
-import { DeclutterNotice } from "./declutterUi";
+import { DeclutterNotice, TaxByPosting } from "./declutterUi";
 import { formProblemCode, formProblemWords, problemRow } from "./sellForm";
 import { dropsValue, makeFreeValue, SellingSettingsRows, usePickupLines } from "./SellingSettingsRows";
 import { SellFreeNote, SellOffersToggle, SellTaxBox } from "./SellFormParts";
@@ -91,7 +91,7 @@ function postProblems(s: SellFlow, first: FirstSale): { message: string; at: Whe
   if (member && s.savedWays.length === 0 && !out.some((p) => p.at === "settings")) out.push({ message: tr("sf.chooseWay"), at: "settings" });
   // DEC-313: the size is not one of the owner's six, so it never blocks Post. Until it is answered it follows the
   // category and its row says it is our guess (useSellFlowState, SellSummaryCard).
-  if (member && !s.attested) out.push({ message: tr("sf.tickBox"), at: "tax" });
+  if (member && s.tax.askBox && !s.attested) out.push({ message: tr("sf.tickBox"), at: "tax" });
   return out;
 }
 
@@ -190,7 +190,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   useEffect(() => {
     if (resumed.current || !resuming || !s.keptWork.restored || !first.settled) return;
     resumed.current = true;
-    requestAnimationFrame(() => (document.querySelector('[data-sell-row="pickup"]') ?? document.querySelector('[data-sell-row="tax"]'))?.scrollIntoView?.({ block: "center" }));
+    requestAnimationFrame(() => (document.querySelector('[data-sell-row="pickup"]') ?? document.querySelector('[data-sell-row="tax"]') ?? document.querySelector("[data-tax-by-posting]"))?.scrollIntoView?.({ block: "center" }));
   }, [resuming, s.keptWork.restored, first.settled]);
 
   if (!user && !s.isGuest) return null;
@@ -246,6 +246,12 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     if (writing) {
       setTried(false);
       setPostWhenWritten(ai.state.status === "busy" ? "ai" : "setup");
+      return;
+    }
+    // TICK-1: tapped before the server said if they confirmed the statements before. A first listing is asked now.
+    if (!(await s.tax.confirm())) {
+      setTried(true);
+      requestAnimationFrame(() => document.querySelector('[data-sell-row="tax"]')?.scrollIntoView?.({ block: "center" }));
       return;
     }
     // A first sale: its address, times and settings are saved first (the setup screen's saveSellerSetup), then it posts.
@@ -379,7 +385,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
             problem={<>{problemAt("pickup")}{setupNote && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-first-sale-problem="">{setupNote}</p>}</>} />
         )}
 
-        {!s.isGuest && !folded && <div className="space-y-2" data-sell-row="tax"><SellTaxBox s={s} />{problemAt("tax")}</div>}
+        {!s.isGuest && !folded && s.tax.askBox && <div className="space-y-2" data-sell-row="tax"><SellTaxBox s={s} />{problemAt("tax")}</div>}
 
         <BuyerPreview s={s} />
         {s.failedHeld > 0 && (
@@ -412,8 +418,9 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
         {/* The sign-up step takes the button's place once asked for: one next step on screen, not two. */}
         {/* V-227: a guest is told, before the button, that what they typed is kept through sign-up. */}
         {s.isGuest && !askSignup && <p className="text-ds-14 text-muted-foreground" data-sell-guest-kept="">{tr("sf.gu.keepNote")}</p>}
+        {!s.isGuest && !s.tax.askBox && <TaxByPosting />}
         {s.isGuest && askSignup ? <SellGuestSignup onCreate={s.finishAsGuest} /> : (
-        <Button type="button" className="w-full rounded-full" disabled={s.publishing || s.saving || !!postWhenWritten || settingUp} onClick={() => void post()}>
+        <Button type="button" className="w-full rounded-full" disabled={s.publishing || s.saving || !!postWhenWritten || settingUp || s.tax.checking} onClick={() => void post()}>
           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : tr("sf.postIt")}
         </Button>
         )}

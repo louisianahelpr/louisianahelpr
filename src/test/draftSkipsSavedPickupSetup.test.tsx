@@ -32,7 +32,7 @@ vi.mock("@/components/declutter/useSellFlowState", () => ({
     set: vi.fn(), saving: false, uploading: false, held: [], setHeld: vi.fn(), aiAsk: null, ai: { state: { status: "idle" }, run: vi.fn() },
     keepUp: { on: true, set: vi.fn(), busy: false }, savedWays: ["porch"], windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }],
     photoCount: 1, photoTotal: 1, priceCents: 2000, floorCents: null, hintAt: null,
-    saveDetails: state.saveDetails, onPublish: vi.fn(), publishing: false, setWindows: vi.fn(),
+    saveDetails: state.saveDetails, onPublish: vi.fn(), publishing: false, setWindows: vi.fn(), tax: { askBox: false },
   }),
 }));
 vi.mock("@/components/declutter/FirstSalePickup", () => ({

@@ -19,6 +19,8 @@ import type { LastSetup } from "@/lib/declutter/lastSetup";
 
 const state = vi.hoisted(() => ({ last: null as LastSetup | null, gate: null as Promise<void> | null, geocodes: [] as string[], places: [] as unknown[] }));
 
+// TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
+vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
 // FTU-1232: Sell a bunch records its sort and list steps; nothing is sent from a unit test.
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));

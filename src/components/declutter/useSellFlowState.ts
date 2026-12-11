@@ -65,6 +65,7 @@ import { coverFirst, useSellAiDraft, withCoverFile } from "./SellAiDraft";
 import { moveTo } from "./heldPhotoReorder";
 import { useLastListingSetup } from "./SellLastSetup";
 import { useSavedPickup } from "./useSavedPickup";
+import { useTaxTick } from "./useTaxTick";
 import { FULL_LISTING_COPY } from "@/lib/declutter/photoRules";
 import { useSellerDefaultsPrefill } from "./useSellerDefaultsPrefill";
 import { useSellSaved, type BroughtBack } from "./useSellSaved";
@@ -118,8 +119,9 @@ export function useSellFlowState(urlItemId: string | null) {
   // asked again for what it already wrote.
   const [broughtBack, setBroughtBack] = useState<"no" | "unwritten" | "written">("no");
   const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
-  // One tick for the four tax facts (owner 2026-10-28); attestItem still records all four.
-  const [attested, setAttested] = useState(false);
+  // One tick for the four tax facts (owner 2026-10-28), asked on a first listing only (TICK-1); attestItem still records all four.
+  const tax = useTaxTick(user?.id);
+  const { attested, setAttested } = tax;
   const [publishing, setPublishing] = useState(false);
   // Row 101: porch pickup is the default; the seller turns it off per item.
   // Owner 2026-10-28: the ways the seller ticks (porch pickup by default; pickup at the door is gone).
@@ -643,14 +645,14 @@ export function useSellFlowState(urlItemId: string | null) {
   async function onPublish({ withoutFailed = false }: { withoutFailed?: boolean } = {}) {
     // A guest never writes: Post asks them to sign up first (SellOneScreen's SellGuestSignup).
     if (!user) return;
-    if (!attested) {
-      toast.error(tr("sf.tickBox"));
-      return;
-    }
     setPublishing(true);
     setPostStep({ key: "sf.ps.saving" });
     failedPhotos.current = 0;
     try {
+      if (!(await tax.confirm())) {
+        toast.error(tr("sf.tickBox"));
+        return;
+      }
       if (withoutFailed) {
         setHeld([]);
         setPhotoFailure(null);
@@ -769,7 +771,7 @@ export function useSellFlowState(urlItemId: string | null) {
   const postStage = postStepOf(postStepAt?.key ?? null);
   return {
     saved, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown, user, isGuest, finishAsGuest, underAge, itemId, item, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
-    attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
+    tax, attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
     aiAsk, ai, usedLastSetup, problem, keepUp, keepUpWanted, setKeepUpWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, autoFreeWanted, setAutoFreeWanted, photoCount, photoTotal, priceCents,
     floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, onFiles, onRemovePhoto, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,
   };

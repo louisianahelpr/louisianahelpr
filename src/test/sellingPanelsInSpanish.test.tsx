@@ -5,7 +5,7 @@
  *
  * @mutate src/components/declutter/TabletSellRow.tsx | <Link to={SELL_ONE_PATH}>{t("decl.hv.sellOne")}</Link> | <Link to={SELL_ONE_PATH}>Sell an item</Link>
  * @mutate src/components/declutter/TabletSellRow.tsx | underline-offset-2">{t("decl.hv.otherWays")}</Link> | underline-offset-2">Free, a bunch, or moving out?</Link>
- * @mutate src/components/declutter/SellChooserEntry.tsx | const ways = movingOutOn ? t("decl.hv.waysMoving") : t("decl.hv.ways"); | const ways = movingOutOn ? "A bunch at once, a moving out sale, free, or a Helpr lists it" : t("decl.hv.ways");
+ * @mutate src/components/declutter/SellChooserEntry.tsx | const ways = movingOutOn ? t("decl.hv.waysMoving") : t("decl.hv.ways"); | const ways = movingOutOn ? "A bunch at once, a moving out sale, free, or have a Helpr list it" : t("decl.hv.ways");
  * @mutate src/components/declutter/SellChooserEntry.tsx | font-semibold">{t("decl.hv.moreWays")}</span> | font-semibold">More ways to sell</span>
  * @mutate src/components/declutter/DeclutterDeliverEntry.tsx | text-ds-14">{t("decl.hv.deliver")}</span> | text-ds-14">Deliver for pay</span>
  * @mutate src/components/declutter/DeclutterDeliverEntry.tsx | muted-foreground">{t("decl.hv.deliverSub")}</span> | muted-foreground">Carry Declutter items for buyers near you</span>
@@ -56,16 +56,16 @@ describe("Selling's small panels and Buying's chips follow the member's language
 
   it("English: the old words", () => {
     const en = text();
-    for (const w of ["Sell an item", "Free, a bunch, or moving out?", "More ways to sell", "A bunch at once, free, or a Helpr lists it", "Deliver for pay", "Carry Declutter items for buyers near you"]) expect(en).toContain(w);
-    expect(text(true)).toContain("A bunch at once, a moving out sale, free, or a Helpr lists it");
+    for (const w of ["Sell an item", "Free, a bunch, or moving out?", "More ways to sell", "A bunch at once, free, or have a Helpr list it", "Deliver for pay", "Carry Declutter items for buyers near you"]) expect(en).toContain(w);
+    expect(text(true)).toContain("A bunch at once, a moving out sale, free, or have a Helpr list it");
   });
 
   it("Spanish: every panel's words change", async () => {
     setLang("es");
     await ensureLangLoaded();
     const sp = text();
-    for (const w of ["Vender un artículo", "¿Gratis, varios o por mudanza?", "Más formas de vender", "Varios a la vez, gratis, o un Helpr lo publica", "Entregar por pago", "Lleve artículos de Declutter a compradores cerca de usted"]) expect(sp).toContain(w);
+    for (const w of ["Vender un artículo", "¿Gratis, varios o por mudanza?", "Más formas de vender", "Varios a la vez, gratis, o que un Helpr lo publique", "Entregar por pago", "Lleve artículos de Declutter a compradores cerca de usted"]) expect(sp).toContain(w);
     expect(sp).not.toContain("Sell an item");
-    expect(text(true)).toContain("Varios a la vez, venta por mudanza, gratis, o un Helpr lo publica");
+    expect(text(true)).toContain("Varios a la vez, venta por mudanza, gratis, o que un Helpr lo publique");
   });
 });

@@ -8,7 +8,9 @@
  * @mutate supabase/functions/_shared/shipReturnLabel.ts |   if (on.ok) return (await p.recordBought(r.id, on.label)) === "already" ? "return_already" : "return_bought"; |   if (false) return "return_bought";
  * @mutate supabase/functions/_shared/shipReturnLabel.ts |   return q && q.rateCents <= capCents ? | return q ?
  * @mutate supabase/functions/_shared/shipReturnLabel.ts |     if (!(await p.saveReturnShipment(r.id, madeId))) return "return_skipped"; |     await p.saveReturnShipment(r.id, madeId);
- * @mutate supabase/functions/_shared/shipReturnLabel.ts |   if (r.label_mode !== "test") { |   if (false) {
+ * @mutate supabase/functions/_shared/shipReturnLabel.ts |   if (r.label_mode !== "test" && r.label_mode !== "live") { |   if (false) {
+ * @mutate supabase/functions/_shared/shipReturnLabel.ts |   const expect = { shipmentId, mode, quotedCents: r.cap_cents }; |   const expect = { shipmentId, mode: "test" as const, quotedCents: r.cap_cents };
+ * @mutate supabase/functions/_shared/shipLabelRun.ts |     const key = isMode(mode) ? easypostKey(mode) : null; |     const key = easypostKey("test");
  * @mutate supabase/functions/_shared/shipLabelRun.ts |   await runReturns(admin, record, counts); |
  * @mutate supabase/functions/_shared/shipLabelRun.ts |             .eq("id", id).eq("state", "requested").is("provider_shipment_id", null).select("id"); |             .eq("id", id).select("id");
  */
@@ -108,10 +110,20 @@ describe("runShipReturn", () => {
     expect(await runShipReturn(row({ provider_shipment_id: RET }), p)).toBe("return_retry");
     expect(calls.slice(-1)[0]).toBe("retry:1:buy answered no_label");
   });
-  it("a live row or a live / foreign return shipment is failed, never bought", async () => {
+  it("OWN-10 live: a live row buys a live return label; a test-mode answer for it is never bought on", async () => {
+    const live = (b: Record<string, unknown>) => ({ ...b, mode: "live" });
+    const a = ports({ get: { [OUT]: outbound({ mode: "live" }) }, create: live(created()), buy: live(withLabel()) });
+    expect(await runShipReturn(row({ label_mode: "live" }), a.p)).toBe("return_bought");
+    expect(a.calls.at(-1)).toBe("bought:650:9400RET");
+    // A live row whose outbound reads back in TEST mode (a mis-pasted key) is failed, never bought.
+    const w = ports({ get: { [OUT]: outbound() } });
+    expect(await runShipReturn(row({ label_mode: "live" }), w.p)).toBe("return_failed");
+    expect(w.calls.some((c) => c.startsWith("create") || c.startsWith("buy"))).toBe(false);
+  });
+  it("an unknown-mode row or a foreign-mode return shipment is failed, never bought", async () => {
     const a = ports();
-    expect(await runShipReturn(row({ label_mode: "live" }), a.p)).toBe("return_failed");
-    expect(a.calls).toEqual(["failed:live return labels are not supported"]);
+    expect(await runShipReturn(row({ label_mode: "production" }), a.p)).toBe("return_failed");
+    expect(a.calls).toEqual(["failed:return label in an unknown mode (production)"]);
     const b = ports({ get: { [RET]: { ...withLabel(), mode: "production" } } });
     expect(await runShipReturn(row({ provider_shipment_id: RET }), b.p)).toBe("return_failed");
     expect(b.calls.some((c) => c.startsWith("buy") || c.startsWith("bought"))).toBe(false);
@@ -126,7 +138,8 @@ describe("the declutter-money run drives the return labels", () => {
       '.eq("id", id).eq("state", "requested").is("provider_shipment_id", null).select("id");',
       'admin.rpc("declutter_ship_return_label_bought"',
       'admin.rpc("declutter_ship_return_label_failed"',
-      'Deno.env.get(easypostKeyName("test"))',
+      "Deno.env.get(easypostKeyName(mode))",
+      "const key = isMode(mode) ? easypostKey(mode) : null;",
     ];
     for (const m of must) expect(run, m).toContain(m);
     expect(must.length).toBeGreaterThan(4);

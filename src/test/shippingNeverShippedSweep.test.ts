@@ -3,10 +3,10 @@
  * its ship-by (label bought, no acceptance scan, no open problem) as a seller-fault cancel, and asks to void a TEST label
  * only. Behaviour proven in PGlite: src/test/pglite/shippingNeverShippedSweep.pglite.mjs (57/57; 8 planted defects RED).
  *
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |        AND s.label_state = 'bought' AND s.accepted_at IS NULL\n       AND now() >= public.declutter_ship_by(o2.paid_at) |        AND s.label_state = 'bought'\n       AND now() >= public.declutter_ship_by(o2.paid_at)
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |        AND now() >= public.declutter_ship_by(o2.paid_at)\n |
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | declutter_close_paid_order(o.id, 'seller_backed_out', 'seller', 'item_gone_after_sale', | declutter_close_paid_order(o.id, 'buyer_cancelled', NULL, NULL,
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |         IF v_mode = 'test' THEN | IF true THEN
+ * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql |        AND s.label_state = 'bought' AND s.accepted_at IS NULL\n       AND now() >= public.declutter_ship_by(o2.paid_at) |        AND s.label_state = 'bought'\n       AND now() >= public.declutter_ship_by(o2.paid_at)
+ * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql |        AND now() >= public.declutter_ship_by(o2.paid_at)\n |
+ * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql | declutter_close_paid_order(o.id, 'seller_backed_out', 'seller', 'item_gone_after_sale', | declutter_close_paid_order(o.id, 'buyer_cancelled', NULL, NULL,
+ * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql |         IF v_mode IN ('test', 'live') THEN | IF v_mode = 'test' THEN
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -44,9 +44,10 @@ describe("a shipped order never handed to USPS by its ship-by is cancelled on th
     ]) expect(loop, cond).toContain(cond);
   });
 
-  it("closes as the seller's fault, with a strike, and voids only a test label", () => {
+  it("closes as the seller's fault, with a strike, and voids a test or live label (OWN-10 live)", () => {
     expect(body).toContain("PERFORM public.declutter_close_paid_order(o.id, 'seller_backed_out', 'seller', 'item_gone_after_sale',");
-    expect(body).toMatch(/IF v_mode = 'test' THEN UPDATE public\.shipments SET label_state = 'void_requested'/);
-    expect(body).toContain("'declutter_ship_sweep-live-void'");
+    expect(body).toMatch(/IF v_mode IN \('test', 'live'\) THEN UPDATE public\.shipments SET label_state = 'void_requested'/);
+    expect(body).toContain("'declutter_ship_sweep-unknown-mode-void'");
+    expect(body).not.toContain("'declutter_ship_sweep-live-void'");
   });
 });

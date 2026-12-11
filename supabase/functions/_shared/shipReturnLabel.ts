@@ -2,8 +2,8 @@
  * Shipping S6: the return label an admin asked for on a damaged / not-as-described parcel (docs/specs/shipping-draft.md
  * 5.3: "a return label if the admin wants the item back = seller debt"; Q2259; migration 20261103212046). The
  * declutter-money run (shipLabelRun.ts) drives 'requested' rows of shipping_return_labels through here.
- * TEST MODE ONLY: the table cannot hold a live row, and a live row is refused here too.
- *
+ * CHANGED (OWN-10 live, 2026-12-11): a row runs in its own label_mode (test or live; the table CHECK admits both since
+ * 20261211212901), with the key of that mode; an EasyPost answer in the other mode is refused.
  * Steps, ONE label per return row, never bought twice:
  *   1. No return shipment yet: read the OUTBOUND shipment back from EasyPost and create the return shipment with its
  *      two addresses swapped and the same parcel, by EasyPost object id (to = the outbound's from_address, from = the
@@ -69,11 +69,11 @@ const idOf = (v: unknown, prefix: string): string | null => {
 
 /**
  * POST /v2/shipments body for the return: the outbound's addresses swapped and its parcel, by EasyPost id only.
- * null when the outbound shipment is not in test mode, is another shipment, or lacks any of the three ids.
+ * null when the outbound shipment is not in the row's mode (OWN-10 live: test or live), is another shipment, or lacks any of the three ids.
  */
-export function returnShipmentBody(outbound: unknown, expectId: string): { shipment: Record<string, { id: string }> } | null {
+export function returnShipmentBody(outbound: unknown, expectId: string, mode: "test" | "live" = "test"): { shipment: Record<string, { id: string }> } | null {
   const o = outbound && typeof outbound === "object" ? (outbound as Record<string, unknown>) : {};
-  if (o.mode !== "test" || o.id !== expectId) return null;
+  if (o.mode !== mode || o.id !== expectId) return null;
   const buyerAdr = idOf(o.to_address, "adr_");
   const sellerAdr = idOf(o.from_address, "adr_");
   const parcel = idOf(o.parcel, "prcl_");
@@ -82,19 +82,21 @@ export function returnShipmentBody(outbound: unknown, expectId: string): { shipm
 }
 
 /** The cheapest USPS Ground Advantage rate on THIS shipment at or below the cap, or null. */
-export function returnRate(shipment: unknown, shipmentId: string, capCents: number): { id: string; cents: number } | null {
+export function returnRate(shipment: unknown, shipmentId: string, capCents: number, mode: "test" | "live" = "test"): { id: string; cents: number } | null {
   const s = shipment && typeof shipment === "object" ? (shipment as { rates?: unknown; mode?: unknown }) : {};
-  if (s.mode !== "test") return null;
+  if (s.mode !== mode) return null;
   const q = allowedQuotes((Array.isArray(s.rates) ? s.rates : []) as Parameters<typeof allowedQuotes>[0])
     .find((r) => r.service === "usps_ground_advantage" && r.providerShipmentId === shipmentId);
   return q && q.rateCents <= capCents ? { id: q.providerRateId, cents: q.rateCents } : null;
 }
 
 export async function runShipReturn(r: ReturnRow, p: ReturnPorts): Promise<ReturnOutcome> {
-  if (r.label_mode !== "test") {
-    await p.recordFailed(r.id, "live return labels are not supported");
+  // CHANGED (OWN-10 live, 2026-12-11): a live row runs on the live key (was "live return labels are not supported").
+  if (r.label_mode !== "test" && r.label_mode !== "live") {
+    await p.recordFailed(r.id, `return label in an unknown mode (${String(r.label_mode).slice(0, 20)})`);
     return "return_failed";
   }
+  const mode = r.label_mode as "test" | "live";
   const retry = async (why: string): Promise<ReturnOutcome> => {
     const n = r.attempts + 1;
     if (n >= MAX_ATTEMPTS) {
@@ -110,7 +112,7 @@ export async function runShipReturn(r: ReturnRow, p: ReturnPorts): Promise<Retur
   if (!shipmentId) {
     const out = await p.getShipment(r.outbound_shipment_id);
     if (!out.ok) return retry(`outbound read ${out.status}`);
-    const body = returnShipmentBody(out.body, r.outbound_shipment_id);
+    const body = returnShipmentBody(out.body, r.outbound_shipment_id, mode);
     if (!body) {
       await p.recordFailed(r.id, "the outbound shipment could not be read for a return");
       return "return_failed";
@@ -118,7 +120,7 @@ export async function runShipReturn(r: ReturnRow, p: ReturnPorts): Promise<Retur
     const made = await p.createShipment(body);
     if (!made.ok) return retry(`create ${made.status}`);
     const madeId = idOf(made.body, "shp_");
-    if (!madeId || (made.body as { mode?: unknown }).mode !== "test") return retry("create answered no test shipment");
+    if (!madeId || (made.body as { mode?: unknown }).mode !== mode) return retry(`create answered no ${mode} shipment`);
     if (!(await p.saveReturnShipment(r.id, madeId))) return "return_skipped";
     shipmentId = madeId;
     shipment = made.body;
@@ -128,14 +130,14 @@ export async function runShipReturn(r: ReturnRow, p: ReturnPorts): Promise<Retur
     shipment = read.body;
   }
 
-  const expect = { shipmentId, mode: "test" as const, quotedCents: r.cap_cents };
+  const expect = { shipmentId, mode, quotedCents: r.cap_cents };
   const on = labelOnShipment(shipment, expect);
   if (on.ok) return (await p.recordBought(r.id, on.label)) === "already" ? "return_already" : "return_bought";
   if (on.reason === "mode_mismatch" || on.reason === "wrong_shipment") {
     await p.recordFailed(r.id, `return shipment ${on.reason}`);
     return "return_failed";
   }
-  const rate = returnRate(shipment, shipmentId, r.cap_cents);
+  const rate = returnRate(shipment, shipmentId, r.cap_cents, mode);
   if (!rate) {
     await p.recordFailed(r.id, `no USPS Ground Advantage rate at or below ${r.cap_cents} cents`);
     return "return_failed";

@@ -6,8 +6,8 @@
  * Behaviour proven in PGlite: src/test/pglite/shippingReturnLabel.pglite.mjs (93/93; NEW_MIGRATION=skip 38 FAIL;
  * 11 planted defects RED).
  *
- * @mutate supabase/migrations/20261103212046_shipping_return_label.sql | AND d.reason = 'not_as_described') THEN | AND d.reason IS NOT NULL) THEN
- * @mutate supabase/migrations/20261103212046_shipping_return_label.sql |   IF s.label_mode IS DISTINCT FROM 'test' THEN |   IF false THEN
+ * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql | AND d.reason = 'not_as_described') THEN | AND d.reason IS NOT NULL) THEN
+ * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql |   IF s.label_mode IS NULL OR s.label_mode NOT IN ('test', 'live') THEN |   IF s.label_mode IS DISTINCT FROM 'test' THEN
  * @mutate supabase/migrations/20261103212046_shipping_return_label.sql | label_mode text NOT NULL CHECK (label_mode = 'test'), | label_mode text NOT NULL CHECK (label_mode IN ('test', 'live')),
  * @mutate supabase/migrations/20261103212046_shipping_return_label.sql | AND v_uid IS NOT NULL AND o.buyer_id = v_uid; | AND v_uid IS NOT NULL;
  */
@@ -55,7 +55,9 @@ describe("an admin can ask for a damaged item back; the return label is the sell
       "o := public.declutter_lock_order(p_order_id);",
       "WHERE d.order_id = o.id AND d.reason = 'not_as_described') THEN",
       "IF s.id IS NULL OR s.label_state <> 'bought' OR s.delivered_at IS NULL THEN",
-      "IF s.label_mode IS DISTINCT FROM 'test' THEN RAISE EXCEPTION 'return_label_test_only'",
+      // OWN-10 live (20261211212901): a live outbound gets a live return label; only an unknown mode is refused.
+      "IF s.label_mode IS NULL OR s.label_mode NOT IN ('test', 'live') THEN RAISE EXCEPTION 'return_label_unknown_mode'",
+      "VALUES (o.id, s.id, s.label_mode, v_note, COALESCE(o.is_seed, false))",
       "INSERT INTO public.admin_audit_log",
     ];
     for (const s of must) expect(fn.body, s).toContain(s);

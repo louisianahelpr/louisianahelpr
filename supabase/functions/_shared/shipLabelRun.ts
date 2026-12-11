@@ -1,6 +1,7 @@
 /**
  * Shipping S3: the declutter-money step that runs the label worker (shipLabelWorker.ts) over the claimed shipments
- * that are due, with the real ports: EasyPost (TEST key only), Stripe (test mode) and the service-role database.
+ * that are due, with the real ports: EasyPost and Stripe in each row's own label_mode (OWN-10 live, 2026-12-11: test
+ * rows on the test key and test Stripe, live rows on the live key and live Stripe) and the service-role database.
  * At most 10 a run; each row is one order's one label (idempotency key per order, money review fix 7).
  */
 import type Stripe from "https://esm.sh/stripe@18.5.0";
@@ -13,19 +14,27 @@ import { caughtMessage } from "./caughtMessage.ts";
 
 // deno-lint-ignore no-explicit-any
 type Db = any;
+type Mode = "test" | "live";
+/** The Stripe client for a mode (declutter-money: modes.clientFor). Made only when a row of that mode is due. */
+export type StripeOf = (mode: Mode) => Stripe;
+/** The EasyPost key for a mode, or null (EASYPOST_TEST_API_KEY / EASYPOST_API_KEY; never the other mode's key). */
+function easypostKey(mode: Mode): string | null {
+  return Deno.env.get(easypostKeyName(mode)) ?? null;
+}
+const isMode = (m: unknown): m is Mode => m === "test" || m === "live";
 const EASYPOST = "https://api.easypost.com/v2/shipments";
 const TIMEOUT_MS = 20_000;
 /** A void that EasyPost has not settled (or did not answer) is asked again 30 min later. */
 const VOID_RETRY_MS = 30 * 60_000;
 
 /** The capture port, shared by the label worker and the crash reconcile (same amount, same per-order key). */
-function captureWith(testStripe: Stripe) {
+function captureWith(stripe: Stripe) {
   return async (pi: string, orderId: string, amountCents: number): Promise<"captured" | "hold_lost"> => {
     try {
       // amount_to_capture: a setup fee the account already paid elsewhere stays on the card (released with the
       // rest of the hold), never captured then refunded. The same amount on every retry (the RPC's answer is
       // stable), so the per-order idempotency key never sees different parameters.
-      const r = await testStripe.paymentIntents.capture(pi, { amount_to_capture: amountCents },
+      const r = await stripe.paymentIntents.capture(pi, { amount_to_capture: amountCents },
         { idempotencyKey: `declutter-ship-capture-${orderId}` });
       return r.status === "succeeded" ? "captured" : "hold_lost";
     } catch (e) {
@@ -85,17 +94,17 @@ function easypostCaller(key: string) {
 function pageWith(shipmentId: string, labelMode: string) {
   return (title: string, message: string, fields: Record<string, string>) => postSlackOpsAlert({
     kind: "money_at_risk", severity: "warning", title, message, fields, oncePerDayKey: `ship-label-${shipmentId}-${title}`,
-    // A test-mode label (the worker never touches a live one yet) is test data: digest only, never a page.
+    // A test-mode label is test data: digest only, never a page. A live label pages (real postage, real money).
     seed: labelMode === "test",
   }).then(() => undefined);
 }
 
 type Counts = Partial<Record<LabelOutcome | ReconcileOutcome | VoidOutcome | ReturnOutcome, number>>;
 
-export async function runShipLabels(admin: Db, testStripeOf: () => Stripe, record: (defect: string) => void): Promise<Counts> {
+export async function runShipLabels(admin: Db, stripeOf: StripeOf, record: (defect: string) => void): Promise<Counts> {
   const counts: Counts = {};
-  await runClaimedLabels(admin, testStripeOf, record, counts);
-  await reconcileCaptures(admin, testStripeOf, record, counts);
+  await runClaimedLabels(admin, stripeOf, record, counts);
+  await reconcileCaptures(admin, stripeOf, record, counts);
   await runVoids(admin, record, counts);
   await runReturns(admin, record, counts);
   return counts;
@@ -103,7 +112,7 @@ export async function runShipLabels(admin: Db, testStripeOf: () => Stripe, recor
 
 /**
  * Shipping S6 return labels (shipReturnLabel.ts runShipReturn; spec 5.3; 20261103212046): 'requested' rows an admin
- * asked for that are due, at most 5 a run, TEST key only (the table holds test rows only).
+ * asked for that are due, at most 5 a run, each on the key of its own label_mode (OWN-10 live).
  */
 async function runReturns(admin: Db, record: (defect: string) => void, counts: Counts): Promise<void> {
   const { data: rows, error } = await admin.from("shipping_return_labels")
@@ -116,13 +125,15 @@ async function runReturns(admin: Db, record: (defect: string) => void, counts: C
     return;
   }
   if (!rows || rows.length === 0) return;
-  const key = Deno.env.get(easypostKeyName("test"));
-  if (!key) {
-    record("ship returns: the EasyPost test key is not set");
-    return;
-  }
-  const call = easypostCaller(key);
   for (const raw of rows as (Omit<ReturnRow, "outbound_shipment_id" | "cap_cents"> & { outbound: { provider_shipment_id: string | null; quoted_cents: number } | null })[]) {
+    const mode = raw.label_mode;
+    const key = isMode(mode) ? easypostKey(mode) : null;
+    if (isMode(mode) && !key) {
+      record(`ship returns: the EasyPost ${mode} key is not set`);
+      continue;
+    }
+    // An unknown mode reaches runShipReturn with no key, which fails the row before any call.
+    const call = easypostCaller(key ?? "");
     const out = raw.outbound;
     if (!out?.provider_shipment_id) {
       record(`ship return ${raw.id}: its outbound shipment has no EasyPost id`);
@@ -184,13 +195,14 @@ async function runVoids(admin: Db, record: (defect: string) => void, counts: Cou
     return;
   }
   if (!rows || rows.length === 0) return;
-  const key = Deno.env.get(easypostKeyName("test"));
-  if (!key) {
-    record("ship voids: the EasyPost test key is not set");
-    return;
-  }
-  const call = easypostCaller(key);
   for (const s of rows as VoidableShipment[]) {
+    const key = isMode(s.label_mode) ? easypostKey(s.label_mode) : null;
+    if (isMode(s.label_mode) && !key) {
+      record(`ship voids: the EasyPost ${s.label_mode} key is not set`);
+      continue;
+    }
+    // An unknown mode reaches runShipVoid with no key, which skips it before any call.
+    const call = easypostCaller(key ?? "");
     try {
       const outcome = await runShipVoid(s, {
         getShipment: (_m, id) => call(`${EASYPOST}/${id}`, { method: "GET" }),
@@ -226,7 +238,7 @@ async function runVoids(admin: Db, record: (defect: string) => void, counts: Cou
  * 10 a run. Runs after the label pass in the same declutter-money call, so a label this run bought and captured is
  * already 'captured' and is not read here.
  */
-async function reconcileCaptures(admin: Db, testStripeOf: () => Stripe, record: (defect: string) => void,
+async function reconcileCaptures(admin: Db, stripeOf: StripeOf, record: (defect: string) => void,
   counts: Counts): Promise<void> {
   const { data: orders, error } = await admin.from("declutter_orders")
     .select("id, status, ship_capture, stripe_payment_intent_id")
@@ -246,20 +258,23 @@ async function reconcileCaptures(admin: Db, testStripeOf: () => Stripe, record: 
     return;
   }
   if (!rows || rows.length === 0) return;
-  let testStripe: Stripe;
-  try {
-    testStripe = testStripeOf();
-  } catch (e) {
-    // Not silent: record() puts it in the run's defect list, which pages ops; nothing else can run without the client.
-    record(`ship capture reconcile: no test-mode Stripe client: ${caughtMessage(e)}`);
-    return;
-  }
   for (const s of rows as Pick<ClaimedShipment, "id" | "declutter_order_id" | "label_mode" | "provider_shipment_id">[]) {
+    let stripe: Stripe | null = null;
+    if (isMode(s.label_mode)) {
+      try {
+        stripe = stripeOf(s.label_mode);
+      } catch (e) {
+        // Not silent: record() puts it in the run's defect list, which pages ops; the next order still runs.
+        record(`ship capture reconcile: no ${s.label_mode}-mode Stripe client: ${caughtMessage(e)}`);
+        continue;
+      }
+    }
     try {
+      // An unknown mode is answered 'skipped_unknown_mode' before any port runs.
       const outcome = await reconcileShipCapture(s, byId.get(s.declutter_order_id) ?? null, {
-        intentStatus: async (pi) => (await testStripe.paymentIntents.retrieve(pi)).status,
+        intentStatus: async (pi) => (await stripe!.paymentIntents.retrieve(pi)).status,
         captureAmount: captureAmountWith(admin),
-        capture: captureWith(testStripe),
+        capture: (pi, orderId, amount) => captureWith(stripe!)(pi, orderId, amount),
         setCapture: setCaptureWith(admin),
         page: pageWith(s.id, s.label_mode),
         requestVoid: requestVoidWith(admin),
@@ -272,7 +287,7 @@ async function reconcileCaptures(admin: Db, testStripeOf: () => Stripe, record: 
   }
 }
 
-async function runClaimedLabels(admin: Db, testStripeOf: () => Stripe, record: (defect: string) => void,
+async function runClaimedLabels(admin: Db, stripeOf: StripeOf, record: (defect: string) => void,
   counts: Counts): Promise<void> {
   const { data: rows, error } = await admin.from("shipments")
     .select("id, declutter_order_id, label_mode, provider_shipment_id, provider_rate_id, quoted_cents, attempts")
@@ -285,23 +300,28 @@ async function runClaimedLabels(admin: Db, testStripeOf: () => Stripe, record: (
     return;
   }
   if (!rows || rows.length === 0) return;
-  const key = Deno.env.get(easypostKeyName("test"));
-  // Made only when a label is due, so a missing test key never stops the rest of the money run.
-  let testStripe: Stripe;
-  try {
-    testStripe = testStripeOf();
-  } catch (e) {
-    // Not silent: record() puts it in the run's defect list, which pages ops; nothing else can run without the client.
-    record(`ship labels: no test-mode Stripe client: ${caughtMessage(e)}`);
-    return;
-  }
   for (const s of (rows ?? []) as ClaimedShipment[]) {
-    if (!key) {
-      record("ship labels: the EasyPost test key is not set");
-      break;
+    // OWN-10 live: each row on its own mode's key and Stripe client, made only when a row of that mode is due, so a
+    // missing key or client for one mode never stops the other mode's rows or the rest of the money run.
+    let stripe: Stripe | null = null;
+    let key: string | null = null;
+    if (isMode(s.label_mode)) {
+      key = easypostKey(s.label_mode);
+      if (!key) {
+        record(`ship labels: the EasyPost ${s.label_mode} key is not set`);
+        continue;
+      }
+      try {
+        stripe = stripeOf(s.label_mode);
+      } catch (e) {
+        // Not silent: record() puts it in the run's defect list, which pages ops; the next label still runs.
+        record(`ship labels: no ${s.label_mode}-mode Stripe client: ${caughtMessage(e)}`);
+        continue;
+      }
     }
     // A timeout or network failure is a retry (an unanswered buy is read back first next time).
-    const call = easypostCaller(key);
+    // An unknown mode is answered 'skipped_unknown_mode' by runShipLabel before any port runs.
+    const call = easypostCaller(key ?? "");
     const { data: order, error: orderErr } = await admin.from("declutter_orders")
       .select("status, ship_capture, stripe_payment_intent_id").eq("id", s.declutter_order_id).maybeSingle();
     if (orderErr) {
@@ -338,10 +358,10 @@ async function runClaimedLabels(admin: Db, testStripeOf: () => Stripe, record: (
           if (e) throw new Error(`label retry record failed: ${e.message}`);
         },
         captureAmount: captureAmountWith(admin),
-        capture: captureWith(testStripe),
+        capture: (pi, orderId, amount) => captureWith(stripe!)(pi, orderId, amount),
         release: async (pi) => {
-          const cur = await testStripe.paymentIntents.retrieve(pi);
-          if (cur.status === "requires_capture") await testStripe.paymentIntents.cancel(pi);
+          const cur = await stripe!.paymentIntents.retrieve(pi);
+          if (cur.status === "requires_capture") await stripe!.paymentIntents.cancel(pi);
         },
         setCapture: setCaptureWith(admin),
         closeReleased: async (orderId) => {

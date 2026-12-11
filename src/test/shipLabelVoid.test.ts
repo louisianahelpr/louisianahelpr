@@ -2,11 +2,14 @@
  * Shipping S6 part 1 (supabase/functions/_shared/shipLabelVoid.ts; docs/specs/shipping-draft.md 5.3; Q2259): a label
  * that will never be used is voided BEFORE pickup, and its refund is followed after. Read back first (a void already
  * asked is never asked twice); 'submitted' waits; 'refunded' -> voided; 'rejected' -> void_rejected + ops page; a
- * provider error is kept and retried; live mode is never touched; a scanned label is never voided. The worker and the
+ * provider error is kept and retried; a live label is voided on the live key (OWN-10 live, 2026-12-11; it was never
+ * touched) and an answer in the other mode is never trusted; a scanned label is never voided. The worker and the
  * crash reconcile request the void when the hold is lost after the label was bought, and the run asks EasyPost.
  *
  * @mutate supabase/functions/_shared/shipLabelVoid.ts |   const already = await settle(labelStateAfterVoid(read.body, expect));\n  if (already) return already; |   const already = null;
- * @mutate supabase/functions/_shared/shipLabelVoid.ts |   if (s.label_mode !== "test") return "skipped_live";\n  const expect | const expect
+ * @mutate supabase/functions/_shared/shipLabelVoid.ts |   if (s.label_mode !== "test" && s.label_mode !== "live") return "skipped_unknown_mode";\n  const expect | const expect
+ * @mutate supabase/functions/_shared/shipLabelVoid.ts |   const read = await p.getShipment(s.label_mode, s.provider_shipment_id); |   const read = await p.getShipment("test", s.provider_shipment_id);
+ * @mutate supabase/functions/_shared/shipLabelVoid.ts |   const expect = { shipmentId: s.provider_shipment_id, mode: s.label_mode }; |   const expect = { shipmentId: s.provider_shipment_id, mode: "test" as const };
  * @mutate supabase/functions/_shared/shipLabelVoid.ts |   return s.accepted_at === null && (s.tracking_status === null \|\| s.tracking_status === "pre_transit"); |   return true;
  * @mutate supabase/functions/_shared/shipLabelVoid.ts |       await p.recordVoid(s.id, "void_rejected");\n      await p.page( |       await p.recordVoid(s.id, "void_rejected");\n      void (
  * @mutate supabase/functions/_shared/shipLabelVoid.ts |     await p.recordVoidError(s.id, `void ${asked.status}`);\n    return "void_retry"; |     await p.recordVoid(s.id, "void_rejected");\n    return "void_rejected";
@@ -107,9 +110,24 @@ describe("runShipVoid: a 'void_requested' label", () => {
     expect(await runShipVoid(row(), odd.p)).toBe("void_retry");
     expect(odd.calls).toEqual(["get", "refund", "error:void answer unreadable"]);
   });
-  it("a live label is never touched", async () => {
+  it("OWN-10 live: a live label is voided on the live key; a test-mode answer for it is never trusted", async () => {
+    const modes: string[] = [];
+    const live = (refund_status: string | null) => shipment(refund_status, { mode: "live" });
+    const { p, calls } = ports(live(null), live("refunded"), {
+      getShipment: async (m) => { modes.push(`get:${m}`); calls.push("get"); return { ok: true, status: 200, body: live(null) }; },
+      refundShipment: async (m) => { modes.push(`refund:${m}`); calls.push("refund"); return { ok: true, status: 200, body: live("refunded") }; },
+    });
+    expect(await runShipVoid(row({ label_mode: "live" }), p)).toBe("voided");
+    expect(modes).toEqual(["get:live", "refund:live"]);
+    expect(calls).toEqual(["get", "refund", "record:voided", "close:o1"]);
+    // The same live row answered in TEST mode (a mis-pasted key): never recorded as voided.
+    const wrong = ports(shipment(null), shipment("refunded"));
+    expect(await runShipVoid(row({ label_mode: "live" }), wrong.p)).toBe("void_retry");
+    expect(wrong.calls).toEqual(["get", "refund", "error:void answer unreadable"]);
+  });
+  it("a label in an unknown mode is never touched", async () => {
     const { p, calls } = ports(shipment(null), shipment("refunded"));
-    expect(await runShipVoid(row({ label_mode: "live" }), p)).toBe("skipped_live");
+    expect(await runShipVoid(row({ label_mode: "other" as never }), p)).toBe("skipped_unknown_mode");
     expect(calls).toEqual([]);
   });
 });
@@ -130,7 +148,7 @@ describe("requestShipVoid: only before pickup", () => {
     expect(await requestShipVoid(row({ tracking_status: "in_transit" }), p)).toBe("void_too_late");
     expect(calls).toEqual(["page"]);
     expect(await requestShipVoid(row(), p)).toBe("skipped");
-    expect(await requestShipVoid(row({ label_mode: "live" }), p)).toBe("skipped_live");
+    expect(await requestShipVoid(row({ label_mode: "other" as never }), p)).toBe("skipped_unknown_mode");
   });
 });
 

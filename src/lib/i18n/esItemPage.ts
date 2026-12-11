@@ -45,8 +45,8 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.totalPickup": "Ese es el total si lo recoge. La entrega cuesta aparte.",
   "ip.rows.newest": "Nuevo en Declutter",
   "ip.rows.moreFromSeller": "Más de este vendedor",
-  "ip.rows.similarNear": "Parecidos cerca de usted",
-  "ip.rows.similar": "Artículos parecidos",
+  "ip.rows.similarNear": "Más de esta categoría cerca de usted",
+  "ip.rows.similar": "Más de esta categoría",
   "ip.rows.loading": "Cargando más artículos",
   "ip.sold": "Vendido",
   "ip.soldLabel": "{title}, vendido",
@@ -97,4 +97,7 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.goneUntitled": "Un artículo que guardó",
   "ip.goneClearAll": "Quitar todos",
   "ip.unsave": "Quitar de guardados",
+  "ip.youPaid": "Usted pagó {price}",
+  "ip.pickedUp": "Ya lo recogió.",
+  "ip.orderProblem": "¿Problema con su pedido? Repórtelo en Comprando",
 };

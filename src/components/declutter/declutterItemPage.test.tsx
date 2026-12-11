@@ -652,13 +652,13 @@ describe("the photo-first Declutter item page", () => {
       if (cls.includes("snap-x")) expect(cls).toEqual(expect.arrayContaining(["px-3", "scroll-px-3"]));
     }
     expect(document.querySelectorAll("[data-item-row-scroller]").length).toBeGreaterThan(1);
-    const similar = screen.getByRole("region", { name: "Similar items" });
+    const similar = screen.getByRole("region", { name: "More from this category" });
     expect(within(similar).getByText("Thing 3")).toBeInTheDocument();
     expect(screen.queryByText("My own lamp")).toBeNull();
     unmount();
     state.more = [];
     open();
-    await screen.findByRole("region", { name: "Similar items" });
+    await screen.findByRole("region", { name: "More from this category" });
     expect(screen.queryByRole("region", { name: "More from this seller" })).toBeNull();
   });
 

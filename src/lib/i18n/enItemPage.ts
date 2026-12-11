@@ -57,8 +57,8 @@ export const enItemPage = {
   // drawing files pass the English to wordInLang, so they load no word table for it.
   "ip.rows.newest": "New on Declutter",
   "ip.rows.moreFromSeller": "More from this seller",
-  "ip.rows.similarNear": "Similar near you",
-  "ip.rows.similar": "Similar items",
+  "ip.rows.similarNear": "More from this category near you",
+  "ip.rows.similar": "More from this category",
   "ip.rows.loading": "Loading more items",
   "ip.sold": "Sold",
   "ip.soldLabel": "{title}, sold",
@@ -110,6 +110,9 @@ export const enItemPage = {
   "ip.goneUntitled": "An item you saved",
   "ip.goneClearAll": "Clear all",
   "ip.unsave": "Remove from saved",
+  "ip.youPaid": "You paid {price}",
+  "ip.pickedUp": "Picked up.",
+  "ip.orderProblem": "Problem with your order? Report it in Buying",
 } as const;
 
 addEnglish(enItemPage);

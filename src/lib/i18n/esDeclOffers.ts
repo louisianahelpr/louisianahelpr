@@ -79,7 +79,7 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.cwTitle": "¿Cerrar su publicación de Se busca?",
   "dof.cwConfirm": "Cerrarla",
   "dof.cwKeep": "Dejarla abierta",
-  "dof.cwBody": "Va a recibir \"{title}\". Al cerrar su publicación de Se busca ya no llegan coincidencias ni respuestas nuevas. Puede publicarla de nuevo cuando quiera desde Se busca.",
+  "dof.cwBody": "Va a recibir \"{title}\". Es más seguro cerrarla cuando haya pagado. Si no paga a tiempo, el artículo vuelve a estar a la venta. Puede publicarla de nuevo cuando quiera desde Se busca.",
   "dof.noTitle": "¿Decir que no a {amount}?",
   "dof.noSeller": "\"{title}\": esta oferta termina y se le avisa al comprador que dijo que no.",
   "dof.noReply": "\"{title}\": esta respuesta termina y se le avisa al vendedor que dijo que no. No se cobra nada.",
@@ -229,4 +229,9 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.bq.chipGone": "Ya no está a la venta",
   "dof.st.voided.own_hold": "Usted se lo lleva",
   "dof.st.voidedSeller.own_hold": "Esa persona lo está comprando",
+  "dof.st.letGo.buyer": "Usted lo dejó ir. No se cobró nada.",
+  "dof.st.letGo.seller": "Esa persona lo dejó ir. No se cobró nada.",
+  "dof.st.tookDown.buyer": "El vendedor lo quitó. No se cobró nada.",
+  "dof.st.tookDown.seller": "Usted lo quitó. No se cobró nada.",
+  "dof.keepBundle": ", o menos si esa persona también le compra más (su descuento del {n}% por varios artículos).",
 };

@@ -1515,6 +1515,9 @@ export interface MyOffer {
   buyer_display?: string | null;
   /** DEC-085 (20261209210000): why a voided offer closed; null for older rows and before that migration is on prod. */
   close_reason?: "hold" | "own_hold" | "sold" | "paused" | "taken_down" | "came_down" | "blocked" | "free" | null;
+  /** DEC-101 (20261211120000): the item's offers switch. False = the seller turned offers off, so the buyer's card hides
+   *  "Answer with a price". Absent before that migration is on prod (read as on). */
+  accepts_offers?: boolean;
 }
 
 export interface CartLine {

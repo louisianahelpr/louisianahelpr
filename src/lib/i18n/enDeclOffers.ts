@@ -83,7 +83,7 @@ export const enDeclOffers = {
   "dof.cwTitle": "Close your Wanted post?",
   "dof.cwConfirm": "Close it",
   "dof.cwKeep": "Keep it open",
-  "dof.cwBody": "You're getting \"{title}\". Closing your Wanted post stops new matches and replies. You can post it again any time from Wanted.",
+  "dof.cwBody": "You're getting \"{title}\". It's safer to close it once you've paid. If you don't check out in time, the item goes back up for sale. You can post it again any time from Wanted.",
   "dof.noTitle": "Say no to {amount}?",
   "dof.noSeller": "\"{title}\": this offer ends, and the buyer is told you said no.",
   "dof.noReply": "\"{title}\": this reply ends, and the seller is told you said no. Nothing is charged.",
@@ -244,6 +244,13 @@ export const enDeclOffers = {
   // DEC-088: the offer closed because its own buyer took the item (Buy now, a bundle or a trade).
   "dof.st.voided.own_hold": "You're getting this one",
   "dof.st.voidedSeller.own_hold": "They're buying it",
+  // DEC-121 / FTU-1779: an accepted offer that was never paid, said as what happened. Nothing is charged until checkout.
+  "dof.st.letGo.buyer": "You let it go. Nothing charged.",
+  "dof.st.letGo.seller": "They let it go. Nothing charged.",
+  "dof.st.tookDown.buyer": "Seller took it down. Nothing charged.",
+  "dof.st.tookDown.seller": "You took it down. Nothing charged.",
+  // DEC-107: a bundle discount can stack on the accepted price, so the keep line says "or less".
+  "dof.keepBundle": ", or less if they also buy more from you (your {n}% bundle discount).",
 } as const;
 
 addEnglish(enDeclOffers);

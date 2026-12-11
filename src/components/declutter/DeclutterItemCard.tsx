@@ -200,7 +200,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
         {(condition || place) && (
           // "Like new · 16 mi" on ONE line. #45 (deep audit 2026-10-28): the distance always shows whole (it never
           // shrinks); the condition gives way first. A town name ("Like new · Lafayette") may truncate.
-          <span data-card-place="" className="hidden min-w-0 text-ds-11 text-muted-foreground lg:flex" title={[condition, place].filter(Boolean).join(" · ")}>
+          <span data-card-place="" className="hidden min-w-0 text-ds-13 text-foreground/80 lg:flex" title={[condition, place].filter(Boolean).join(" · ")}>
             {condition && <span data-card-condition={item.condition_stars} title={condition} className="min-w-0 truncate">{condition}</span>}
             {condition && place && <span data-card-sep="" className="shrink-0 whitespace-pre"> · </span>}
             {away && <span data-card-away className="shrink-0 whitespace-nowrap">{away}</span>}

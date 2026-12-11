@@ -320,7 +320,7 @@ describe("DeliverView: a finished delivery that paid nothing promises no pay (AU
       { ...row, task_id: "t3", status: "confirmed", title: "Chair", payout_status: "succeeded" },
     ];
     show(<DeliverView />);
-    expect(await screen.findByText("Closed.")).toBeInTheDocument();
+    expect(await screen.findByText(/^Cancelled\. The sale was cancelled/)).toBeInTheDocument();
     expect(screen.getByText("Decided as damaged in delivery. Not paid.")).toBeInTheDocument();
     expect(screen.getByText("Delivered and paid.")).toBeInTheDocument();
     expect(screen.getAllByText(/\$21 for you/)).toHaveLength(1);
@@ -337,7 +337,7 @@ describe("DeliverView: a finished delivery that paid nothing promises no pay (AU
       { ...row, task_id: "t3", status: "confirmed", title: "Chair", payout_status: "succeeded", ended_at: "2026-10-30T04:30:00Z" },
     ];
     const { container } = show(<DeliverView />);
-    await screen.findByText(/^Closed\./);
+    await screen.findByText(/^Cancelled\./);
     const days = Array.from(container.querySelectorAll("[data-task-ended]")).map((e) => e.textContent?.trim());
     expect(days).toEqual(["Tue, Oct 27", "Wed, Oct 28", "Thu, Oct 29"]);
   });

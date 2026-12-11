@@ -332,6 +332,8 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
         <p className="text-sm">
           {/* DEC-201: each ending in its own words (helpr_my_tasks end_reason), never "damaged" for all four. */}
           {myTaskEndLine(t, confirmedPayLine)}
+          {/* FTU-1286: a pay that did not go through says where to fix it (as DeliveryPayoutHeld does). */}
+          {t.status === "confirmed" && t.payout_status === "failed" && <>{" "}<Link to="/profile?tab=payment" className="underline font-semibold" data-pay-failed-link="">{tr("ddw.q518.payCheck")}</Link></>}
           {/* AUD31-27: every finished row says the day it ended (when the server sends it). */}
           {t.ended_at && <span className="text-muted-foreground" data-task-ended=""> {ENDED_DAY.format(new Date(t.ended_at))}</span>}
         </p>
@@ -478,8 +480,11 @@ function DeliverViewBody() {
   const noCar = vehicle.isSuccess && !vehicle.data?.has_car;
   // Where "Your vehicle" sits is decided once, from the first read, so saving the first car never moves (remounts) it.
   const [vehicleFirst, setVehicleFirst] = useState<boolean | null>(null);
+  // FTU-1292: the explainer folds (or not) from the first read only, so saving the first car never shifts the page.
+  const [explainerFolded, setExplainerFolded] = useState<boolean | null>(null);
   // FTU-1278: a failed read shows the form first too, with its own error and Retry (it never showed before).
   if (vehicleFirst === null && (vehicle.isSuccess || vehicle.isError)) setVehicleFirst(vehicle.isError ? true : !vehicle.data?.has_car);
+  if (explainerFolded === null && (vehicle.isSuccess || vehicle.isError)) setExplainerFolded(vehicle.isSuccess && !!vehicle.data?.has_car);
   // Q2453: tips on the Helpr's deliveries (a failed read only hides the tip line).
   const tips = useQuery({ queryKey: ["helpr-tasks", "tips", userId], queryFn: () => fetchTipsOnMyDeliveries(userId), enabled: !!userId });
   const open = useQuery({ queryKey: ["helpr-tasks", "open", where?.lat ?? null, where?.lng ?? null], queryFn: () => fetchOpenTasks(where), enabled: !!userId });
@@ -517,6 +522,11 @@ function DeliverViewBody() {
   const openList = open.data ?? [];
   const busyRows = counts.data ?? openList;
   const waiting = (counts.data ?? []).reduce((n, r) => n + r.open_count, 0);
+  // FTU-1001: "Your vehicle" is the last block for a returning Helpr, so the hints that name it carry a way to it.
+  const toVehicle = () => document.getElementById("your-vehicle")?.scrollIntoView({ block: "start" });
+  const toVehicleLink = <> <InlineTextButton className="text-ds-13 font-semibold underline" data-to-vehicle="" onClick={toVehicle}>{tr("ddw.q518.toVehicle")}</InlineTextButton></>;
+  // FTU-1293: no empty box for deliveries the Helpr has not taken (a failed or loading read still shows).
+  const showMine = mine.isError || mine.isLoading || myList.length > 0;
   const yourDeliveries = (
     <section className="space-y-3" aria-label={tr("ddv.mine")} data-your-deliveries="">
       <h2 className="text-base font-semibold">{tr("ddv.mine")}</h2>
@@ -537,13 +547,13 @@ function DeliverViewBody() {
   );
   return (
     <div className="space-y-6">
-      {setUp ? <DeliverExplainer collapsed /> : intro}
+      {explainerFolded === true ? <DeliverExplainer collapsed /> : intro}
       {vehicleFirst === true && <VehicleForm userId={userId} />}
       {/* Audit 1122 #145: the switch that brings deliveries to you sits above both lists (under a just-saved first car, which never moves). */}
       {setUp && !notYet && <GoOnlineCard userId={userId} where={where} />}
       {myList.some((t) => t.status === "accepted" || t.status === "picked_up") && <DeliveryRoute userId={userId} where={where} />}
       {/* DEC-214 / FTU-1273: with work in hand, the Helpr's own deliveries sit right under the route, above the open list. */}
-      {inHand && yourDeliveries}
+      {inHand && showMine && yourDeliveries}
       <section className="space-y-3" aria-label={tr("ddv.nearAria")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{tr("ddv.canTake")}</h2>
@@ -559,18 +569,18 @@ function DeliverViewBody() {
         {notYet ? (
           <DeliverNotYetNotice code={notYet} />
         ) : noCar ? (
-          <p className="text-sm text-muted-foreground" role="status">{tr("ddv.addCar")}</p>
+          <p className="text-sm text-muted-foreground" role="status">{tr("ddv.addCar")}{toVehicleLink}</p>
         ) : open.isError ? (
           <ErrorState variant="inline" title={tr("ddv.loadErr")} body={declutterErrorMessage(open.error)} onRetry={() => void open.refetch()} />
         ) : open.isLoading ? (
           <p className="text-sm text-muted-foreground" role="status">{tr("ddv.loading")}</p>
         ) : openList.length === 0 ? (
-          <DeclutterEmptyCard icon={Truck} title={tr("ddv.noneTitle")} data-deliver-open-empty="">{vehicle.data?.has_truck ? tr("ddv.noneTruck") : tr("ddv.noneCar")}</DeclutterEmptyCard>
+          <DeclutterEmptyCard icon={Truck} title={tr("ddv.noneTitle")} data-deliver-open-empty="">{busyRows.length > 0 ? tr("ddw.q518.noneBusy") : vehicle.data?.has_truck ? tr("ddv.noneTruck") : <>{tr("ddv.noneCar")}{toVehicleLink}</>}</DeclutterEmptyCard>
         ) : (
-          <ul className="space-y-3">{openList.map((t) => <OpenTaskRow key={t.task_id} t={t} />)}</ul>
+          <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3" data-open-list="">{openList.map((t) => <OpenTaskRow key={t.task_id} t={t} />)}</ul>
         )}
       </section>
-      {!inHand && yourDeliveries}
+      {!inHand && showMine && yourDeliveries}
       {/* Q2435, narrowed by audit DD D2: where open deliveries wait, by parish (counts only); shown only when one does. */}
       {busyRows.length > 0 && <BusyAreasCard deliveries={busyRows} />}
       {vehicleFirst === false && <VehicleForm userId={userId} />}

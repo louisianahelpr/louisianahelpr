@@ -153,7 +153,7 @@ export const enDeclDeliver = {
   "ddw.v.buyerAccepted": "{who} picks it up from the seller {when}.",
   "ddw.v.sellerAccepted": "{who} picks it up {when}. Have it ready.",
   "ddw.v.onTheWay": "{who} has your item and is on the way.",
-  "ddw.v.buyerDelivered": "{who} left it at your drop-off address {when}. Tap \"I got it\". If something is wrong, report a problem before it confirms itself {by}.",
+  "ddw.v.buyerDelivered": "{who} left it at your drop-off address {when}. Tap \"I got it\". If something is wrong, report a problem by {by}. After that the sale finishes on its own.",
   "ddw.v.sellerDelivered": "{who} left it at the buyer's address. {rule}",
   "ddw.v.delivered": "Delivered.",
   "ddw.v.unfilled": "No Helpr took this delivery. What you paid for delivery was refunded.",
@@ -366,6 +366,12 @@ export const enDeclDeliver = {
   "ddw.hr.errNotYet": "You can rate the delivery once you tap I got it.",
   "ddw.hr.errClosed": "Ratings close 14 days after the delivery.",
   // DEC-195 (owner 12-11): the fallback is a meetup when the seller only meets up.
+  // Q5-18 (fix queue 12-11): FTU-1285 / FTU-1286 / FTU-1293 / FTU-1001.
+  "ddw.q518.endCancelled": "Cancelled. The sale was cancelled, so you don't need to go, and there's no pay.",
+  "ddw.q518.endClosedNoPay": "Closed. No pay.",
+  "ddw.q518.payCheck": "Check payouts",
+  "ddw.q518.noneBusy": "None you can take right now. Busy areas below show where deliveries are waiting. Some need a truck or are farther away. Go online above and we'll tell you when one near you is booked.",
+  "ddw.q518.toVehicle": "Go to Your vehicle",
   "dnh.bodyMeet": "Your {delivery} for delivery is coming back the way you paid. You and the seller can meet up instead. Message them to agree on a public place and a time, then book that time by {date}. Or cancel the sale. Once you book a time, the sale goes ahead.",
 } as const;
 

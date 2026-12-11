@@ -203,7 +203,9 @@ describe("DEC-201: a finished delivery says how it really ended", () => {
     expect(line({ end_reason: null })).toBe("Closed. Not paid.");
     expect(line({ status: "confirmed", end_reason: "returned_paid", payout_status: "pending" })).toBe("Taken back to the seller. You're paid for the trip.");
     expect(line({ status: "confirmed", end_reason: null, payout_status: "succeeded" })).toBe(confirmedPayLine("succeeded"));
-    expect(line({ status: "cancelled" })).toBe("Closed.");
+    // FTU-1285 (Q5-18): a cancelled delivery says so; any other end says no pay.
+    expect(line({ status: "cancelled" })).toBe("Cancelled. The sale was cancelled, so you don't need to go, and there's no pay.");
+    expect(line({ status: "unfilled" })).toBe("Closed. No pay.");
     for (const k of ["endDamaged", "endHelprFault", "endBuyerCollected", "endBackWithSeller", "endReturnedPaid", "endClosedUnpaid"] as const) {
       expect(esDeclSell[`ddv.q118.${k}`]).toBeTruthy();
     }

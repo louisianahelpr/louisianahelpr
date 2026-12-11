@@ -138,7 +138,7 @@ describe("Declutter delivery: only a Helpr whose vehicle fits meets the delivery
     expect(view).toContain("const noCar = vehicle.isSuccess && !vehicle.data?.has_car;");
     // Audit 11-30 #41: the sentence lives in enDeclSell (ddv.addCar), with a Spanish twin.
     // DEC-198 (Q1-18): a "may not deliver yet" notice comes first in that list's place, then the no-car line.
-    expect(view).toMatch(/[{:] noCar \? \(\s*<p[^>]*>\{tr\("ddv\.addCar"\)\}<\/p>/);
+    expect(view).toMatch(/[{:] noCar \? \(\s*<p[^>]*>\{tr\("ddv\.addCar"\)\}(\{toVehicleLink\})?<\/p>/);
     expect(blankComments(readFileSync(join(REPO, "src/lib/i18n/enDeclSell.ts"), "utf8"))).toContain(`"ddv.addCar": "${sentence}",`);
     // "Your vehicle" lives in its own file since audit DD D1 (DeliverVehicleForm.tsx), rendered by the view.
     expect(view).toContain('import { VehicleForm } from "./DeliverVehicleForm";');

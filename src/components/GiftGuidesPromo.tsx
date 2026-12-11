@@ -29,8 +29,10 @@ export default function GiftGuidesPromo({ where, now = new Date(), kind = "guide
   const giveaway = kind === "giveaway";
   const [closed, setClosed] = useState(giveaway ? giveawayPromoClosedBefore : giftPromoClosedBefore);
   // Audit 11-30 High #8: the tile in the member's language (the guides page it opens is English).
-  const GIFT_PROMO_TITLE = giveaway ? wordInLang("yp.giveawayStrip", GIVEAWAY_PROMO_TITLE_EN) : wordInLang("yp.giftGuides", GIFT_PROMO_TITLE_EN);
-  const GIFT_PROMO_LINE = giveaway ? wordInLang("yp.giveawayStripLine", GIVEAWAY_PROMO_LINE_EN) : wordInLang("yp.giftGuidesLine", GIFT_PROMO_LINE_EN);
+  // V-208: on the buy-and-sell list the banner says why it is there, instead of an unrelated "Gifts, deals and codes".
+  const onList = where === "declutter" && !giveaway;
+  const GIFT_PROMO_TITLE = giveaway ? wordInLang("yp.giveawayStrip", GIVEAWAY_PROMO_TITLE_EN) : onList ? wordInLang("yp.giftGuidesAsk", "Shopping for gifts?") : wordInLang("yp.giftGuides", GIFT_PROMO_TITLE_EN);
+  const GIFT_PROMO_LINE = giveaway ? wordInLang("yp.giveawayStripLine", GIVEAWAY_PROMO_LINE_EN) : onList ? wordInLang("yp.giftGuidesAskLine", "See our holiday gift guides") : wordInLang("yp.giftGuidesLine", GIFT_PROMO_LINE_EN);
   if (closed || giftPromoOver(now)) return null;
   const close = () => {
     setClosed(true);

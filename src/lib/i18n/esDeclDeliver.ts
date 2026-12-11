@@ -142,7 +142,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.v.buyerAccepted": "{who} lo recoge donde el vendedor el {when}.",
   "ddw.v.sellerAccepted": "{who} lo recoge el {when}. Téngalo listo.",
   "ddw.v.onTheWay": "{who} tiene su artículo y va en camino.",
-  "ddw.v.buyerDelivered": "{who} lo dejó en su dirección de entrega el {when}. Toque \"Lo recibí\". Si algo está mal, reporte un problema antes de que se confirme solo el {by}.",
+  "ddw.v.buyerDelivered": "{who} lo dejó en su dirección de entrega el {when}. Toque \"Lo recibí\". Si algo está mal, reporte un problema antes del {by}. Después la venta termina sola.",
   "ddw.v.sellerDelivered": "{who} lo dejó en la dirección del comprador. {rule}",
   "ddw.v.delivered": "Entregada.",
   "ddw.v.unfilled": "Ningún Helpr tomó esta entrega. Se le devolvió lo que pagó por la entrega.",
@@ -347,5 +347,11 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.hr.errNotYet": "Puede calificar la entrega cuando toque Lo recibí.",
   "ddw.hr.errClosed": "Las calificaciones cierran 14 días después de la entrega.",
   // DEC-195 (owner 12-11).
+  // Q5-18 (fix queue 12-11).
+  "ddw.q518.endCancelled": "Cancelada. Se canceló la venta, así que no tiene que ir y no hay pago.",
+  "ddw.q518.endClosedNoPay": "Cerrada. Sin pago.",
+  "ddw.q518.payCheck": "Revisar pagos",
+  "ddw.q518.noneBusy": "Ninguna que pueda tomar ahora. Las zonas ocupadas de abajo muestran dónde hay entregas esperando. Algunas necesitan una camioneta o quedan más lejos. Conéctese arriba y le avisamos cuando reserven una cerca de usted.",
+  "ddw.q518.toVehicle": "Ir a Su vehículo",
   "dnh.bodyMeet": "Le devolvemos los {delivery} de la entrega por donde pagó. Usted y el vendedor pueden verse en un lugar público. Escríbale para acordar el lugar y la hora, y reserve esa hora antes del {date}. O cancele la venta. Cuando reserve una hora, la venta sigue adelante.",
 };

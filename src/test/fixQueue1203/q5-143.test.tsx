@@ -295,7 +295,7 @@ describe("Q5-143 Declutter seller copy", () => {
     const dir = path.join(ROOT, "supabase/migrations");
     const newest = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /CREATE OR REPLACE FUNCTION public\.declutter_take_item\(/i.test(fs.readFileSync(path.join(dir, f), "utf8"))).pop()!;
-    expect(newest).toMatch(/_q4_94_declutter_saver_expiry_own_offer_buyer_out\.sql$/); // Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason
+    expect(newest).toMatch(/_q5_10_dec099_auto_accept_one_seller_notice\.sql$/); // Q4-10 DEC-127 restated it verbatim plus one refusal; Q4-53 DEC-085 plus close_reason
     const sql = blankSqlComments(fs.readFileSync(path.join(dir, newest), "utf8"));
     const free = sql.slice(sql.indexOf("IF p_price = 0 THEN"), sql.indexOf("ELSIF p_source = 'buy' THEN"));
     expect(free.length).toBeGreaterThan(200);

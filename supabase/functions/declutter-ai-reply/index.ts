@@ -304,7 +304,7 @@ async function suggestOffer(req: Request, anon: Db, admin: Db, userId: string, b
     const timer = setTimeout(() => ctl.abort(), 25_000);
     try {
       return await claudeFetch(ANTHROPIC_API_KEY, {
-        system: `${OFFER_SYSTEM_PROMPT}\n\nAnswer only with JSON in the required shape.`,
+        system: `${OFFER_SYSTEM_PROMPT}${body.lang === "es" ? "\nWrite the reason in Spanish." : ""}\n\nAnswer only with JSON in the required shape.`,
         turns: [{ role: "user", content: userText, images: [] }],
         schema: OFFER_SCHEMA,
         maxTokens: 512,

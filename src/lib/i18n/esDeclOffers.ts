@@ -161,7 +161,7 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.bq.noneLeft": "Esos artículos ya no están disponibles, así que no se aceptó nada. Le avisamos al comprador.",
   "dof.bq.acceptedN": "Aceptó {n}. El comprador tiene 24 horas para pagar.",
   "dof.bq.buyerWants": "Un comprador quiere {n} de sus artículos",
-  "dof.bq.inAll": "({total} en total). Responda antes de {when}.",
+  "dof.bq.inAll": "({total} en total). Responda · {when}.",
   "dof.bq.acceptAll": "Aceptar todos",
   "dof.bq.pickSome": "Elija algunos",
   "dof.bq.acceptPicked": "Aceptar {n} elegidos",

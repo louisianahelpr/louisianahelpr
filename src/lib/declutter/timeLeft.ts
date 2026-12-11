@@ -44,6 +44,15 @@ export function orderWhen(iso: string): string {
   return new Date(iso).toLocaleString(locale(), { timeZone: CENTRAL, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
+/**
+ * DEC-115: one deadline line for offer, bundle and trade cards: "47 hours left (by Wed, Dec 4, 3:15 PM)". A deadline that
+ * has passed says only "time is up".
+ */
+export function deadlineWords(iso: string, now = Date.now()): string {
+  if (new Date(iso).getTime() <= now) return timeLeft(iso, now);
+  return `${timeLeft(iso, now)} ${t("dp.deadlineBy", { when: orderWhen(iso) })}`;
+}
+
 /** FTU-0832: a clock time alone ("3:00 PM"), Central like orderWhen, so one card never shows two different clocks. */
 export function orderClock(iso: string): string {
   return new Date(iso).toLocaleTimeString(locale(), { timeZone: CENTRAL, hour: "numeric", minute: "2-digit" });

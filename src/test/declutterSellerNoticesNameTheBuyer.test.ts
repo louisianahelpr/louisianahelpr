@@ -29,7 +29,7 @@ describe("F356 follow-up part 2: more seller notices name the buyer", () => {
     // Fix queue 1203 Q4-10 (DEC-127) restated it verbatim, adding only the test-vs-real refusal.
     // Fix queue 1203 Q4-53 (DEC-085) restated it verbatim, adding only close_reason = 'hold' on the offers a hold closes.
     // Q4-94 (DEC-086/DEC-088) restated it, adding only its CHANGED lines.
-    expect(defs.get("declutter_take_item")?.file).toMatch(/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out\.sql$/);
+    expect(defs.get("declutter_take_item")?.file).toMatch(/20261211200000_q5_10_dec099_auto_accept_one_seller_notice\.sql$/);
     // Restated with the block/ban rule (20261112010100).
     // Then Q4-34 DEC-501 / DEC-496 (20261209150000), restated with the buyer-blocked branch and the review asks.
     // Then Q4-94 DEC-086 / DEC-500 (20261210233000): the saver-offer expiry and the buyer-out branch.

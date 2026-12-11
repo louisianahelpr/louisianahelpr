@@ -168,7 +168,7 @@ export const enDeclOffers = {
   "dof.bq.noneLeft": "Those items are no longer available, so nothing was accepted. The buyer is told.",
   "dof.bq.acceptedN": "Accepted {n}. The buyer has 24 hours to pay.",
   "dof.bq.buyerWants": "A buyer wants {n} of your items",
-  "dof.bq.inAll": "({total} in all). Answer by {when}.",
+  "dof.bq.inAll": "({total} in all). Answer · {when}.",
   "dof.bq.acceptAll": "Accept all",
   "dof.bq.pickSome": "Pick some",
   "dof.bq.acceptPicked": "Accept {n} picked",

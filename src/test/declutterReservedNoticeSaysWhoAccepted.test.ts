@@ -26,7 +26,7 @@ describe("take_item: each side reads who accepted", () => {
     // Fix queue 1203 Q4-10 (DEC-127) restated it verbatim, adding only the test-vs-real refusal.
     // Fix queue 1203 Q4-53 (DEC-085) restated it verbatim, adding only close_reason = 'hold' on the offers a hold closes.
     // Q4-94 (DEC-086/DEC-088) restated it, adding only its CHANGED lines.
-    expect(defs.get("declutter_take_item")?.file).toMatch(/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out\.sql$/);
+    expect(defs.get("declutter_take_item")?.file).toMatch(/20261211200000_q5_10_dec099_auto_accept_one_seller_notice\.sql$/);
   });
 
   it("who accepted comes from the offer's accept event", () => {

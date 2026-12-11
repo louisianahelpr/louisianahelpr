@@ -20,6 +20,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclOffers";
+import { deadlineWords } from "@/lib/declutter/timeLeft";
 import { oneItemTotalDollars } from "./BuyerPrice";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { fetchMyCard, type DeclutterItem } from "@/lib/declutter/api";
@@ -38,7 +39,6 @@ import {
   buyerStatusWords,
   fetchBundleRequests,
   requestBundle,
-  whenWords,
   withdrawBundle,
   type BundleRequest,
 } from "@/lib/declutter/bundleRequest";
@@ -250,7 +250,7 @@ function SellerRequest({ r }: { r: BundleRequest }) {
         <span className="font-semibold">
           {r.buyer_display ? t("dof.bq.namedWants", { name: r.buyer_display, n: r.items.length }) : t("dof.bq.buyerWants", { n: r.items.length })}
         </span>{" "}
-        {t("dof.bq.inAll", { total: itemPriceLabel(bundleTotalCents(r.items)), when: whenWords(r.respond_by) })}
+        {t("dof.bq.inAll", { total: itemPriceLabel(bundleTotalCents(r.items)), when: deadlineWords(r.respond_by) })}
       </p>
       <ItemLines r={r} pick={pick} onPick={onPick} />
       {/* DEC-092: with every item ticked there is nothing to "pick"; say how instead of a disabled button. */}

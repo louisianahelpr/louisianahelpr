@@ -136,7 +136,7 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   const ships = shippingOn && !free && !!ship.data?.box;
   const shipOnly = ships && ship.data?.shipOnly === true;
   if (shipOnly) rows.splice(0, rows.length);
-  if (ships) rows.push({ way: "ship", title: t("decl.canShip"), hours: shipOnly ? t("pb.shipOnly") : "" });
+  if (ships) rows.push({ way: "ship", title: t("pb.canShip"), hours: shipOnly ? t("pb.shipOnly") : "" });
   // Said once, last, and only for a way that goes to the seller's place (never under delivery: A3-55).
   const note = showAddressNote && rows.some((r) => r.way === "porch" || r.way === "pickup_home") ? addressNote(free, isSeller, giver) : "";
   const cap = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
@@ -160,7 +160,7 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
 
   return (
     <section className="space-y-0.5" aria-labelledby="declutter-pickup" data-item-pickup-block="">
-      <h2 id="declutter-pickup" className="text-base font-semibold">{shipOnly ? t("decl.canShip") : heading}</h2>
+      <h2 id="declutter-pickup" className="text-base font-semibold">{shipOnly ? t("pb.canShip") : heading}</h2>
       {noWays ? (
         <p className="text-sm" data-pickup-ways="">{t("pb.noWays")}</p>
       ) : (

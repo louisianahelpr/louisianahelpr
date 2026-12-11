@@ -118,6 +118,7 @@ export const enDeclPanels = {
   "pb.words.porch": "The seller leaves it on their porch or another safe place. No need to meet.",
   // FTUD-3: shipping on the item page.
   "pb.words.ship": "Mailed to your address. You see the postage at checkout.",
+  "pb.canShip": "Can ship",
   "pb.shipOnly": "This seller is outside Louisiana, so it can only be shipped.",
   "pb.words.pickup_home": "You pick it up at the seller's door.",
   // Fix queue 1203, Q4-44: DEC-060 (the ways read failed) and FTU-1053 (Helpr delivery on every paid item).

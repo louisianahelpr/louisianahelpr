@@ -582,6 +582,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.nx.wasThere": "Yo sí fui",
   "pb.words.porch": "El vendedor lo deja en su porche u otro lugar seguro. No hace falta verse.",
   "pb.words.ship": "Se envía por correo a su dirección. Verá el costo del envío al pagar.",
+  "pb.canShip": "Se puede enviar",
   "pb.shipOnly": "Este vendedor está fuera de Louisiana, así que solo se puede enviar.",
   "pb.words.pickup_home": "Usted lo recoge en la puerta del vendedor.",
   "pb.waysError": "No pudimos cargar cómo puede recibirlo.",

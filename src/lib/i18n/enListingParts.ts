@@ -201,6 +201,13 @@ export const enListingParts = {
   "lp.ld.intro": "These are filled in for you on each new item. Items already posted keep what they have, unless a choice below says it changes all your listings.",
   "lp.ld.waysHead": "How buyers can get it",
   "lp.ld.deliverOff": "Your listings stop offering delivery; orders already placed are kept.",
+  // FTUD-28: what delivery-only listings become when "I'll deliver" goes off.
+  "lp.ld.offQ1": "This listing is delivery only. How should buyers get it now?",
+  "lp.ld.offQN": "These {n} listings are delivery only. How should buyers get them now?",
+  "lp.ld.offTakeDown": "Take them down",
+  "lp.ld.offPick": "Pick how buyers get your delivery-only listings, then Save.",
+  "lp.ld.offLoadFail": "We couldn't check which listings offer only your delivery.",
+  "lp.ld.offMeetupSoon": "A safe meeting spot can't be picked here yet. Pick porch pickup or take them down.",
   "lp.ld.save": "Save",
   "lp.ld.noWay": "Tick at least one way buyers can get it.",
   "lp.ld.unsaved": "Not saved yet. Tap Save to keep these.",

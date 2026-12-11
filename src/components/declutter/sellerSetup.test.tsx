@@ -15,7 +15,8 @@
  * @mutate src/lib/declutter/sellerSetupSave.ts |     defaults: !s.hasSettings, |     defaults: false,
  * @mutate src/lib/declutter/sellerSetupSave.ts | export const anyNeeded = (n: SetupNeeds) => n.pickup \|\| n.times; | export const anyNeeded = (n: SetupNeeds) => n.pickup \|\| n.times \|\| n.defaults;
  * @mutate src/lib/declutter/sellerSetupSave.ts |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, handovers: handovers ?? SELLER_DEFAULTS.handovers, acceptsTrades: false }; |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, handovers: handovers ?? SELLER_DEFAULTS.handovers, freeAfterDays: 30, acceptsTrades: false };
- * @mutate src/pages/declutter/DeclutterSellPage.tsx |         <SellerSetupGate>\n          <Suspense fallback={<DeclutterSellSkeleton />}>\n            <BunchFlow moving={params.get("mode") === "moving"} />\n          </Suspense>\n        </SellerSetupGate> |         <BunchFlow moving={params.get("mode") === "moving"} />
+ * FTUD-18 (12-11): no flow is behind the gate any more; Sell a bunch and the moving sale ask the address in step 1.
+ * @mutate src/pages/declutter/DeclutterSellPage.tsx |         <Suspense fallback={<DeclutterSellSkeleton />}>\n          <BunchFlow moving={params.get("mode") === "moving"} />\n        </Suspense> |         <SellerSetupGate><Suspense fallback={<DeclutterSellSkeleton />}>\n          <BunchFlow moving={params.get("mode") === "moving"} />\n        </Suspense></SellerSetupGate>
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // FTU-1232: the sell screen records its steps; never sent from a unit test.
@@ -257,12 +258,14 @@ describe("one-time setup before posting", () => {
     expect(setupNeeds({ hasPickup: true, hasWindows: true, hasSettings: true })).toEqual({ pickup: false, times: false, defaults: false });
   });
 
-  it("the bunch flows are behind the gate; one item and a saved draft are not (ease batch 11-20)", () => {
+  it("FTUD-18: no sell flow is behind the gate; one item, a saved draft, Sell a bunch and the moving sale open at once", () => {
     const sell = blankComments(readFileSync(join(process.cwd(), "src/pages/declutter/DeclutterSellPage.tsx"), "utf8"));
-    expect((sell.match(/<SellerSetupGate/g) ?? []).length).toBe(1);
+    expect((sell.match(/<SellerSetupGate/g) ?? []).length).toBe(0);
     // One item (and ?free=1, ?answer=, ?item=) opens the one Sell screen straight away: its setup is asked inline there.
     expect(sell).toMatch(/\) : \(\s*<SellFlow \/>\s*\)\}/);
-    // The moving sale is the bunch flow, behind the same gate; /declutter/move only redirects to it.
-    expect(sell).toMatch(/<SellerSetupGate>\s*<Suspense[\s\S]{0,60}?<BunchFlow moving=/);
+    // The moving sale is the bunch flow; /declutter/move only redirects to it. It asks the address in its own step 1.
+    expect(sell).toMatch(/wantsBunch\(params\) \? \(\s*<Suspense[\s\S]{0,60}?<BunchFlow moving=/);
+    const bunch = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/DeclutterBunchView.tsx"), "utf8"));
+    expect(bunch).toMatch(/<SellerAddressField id="bunch-address"/);
   });
 });

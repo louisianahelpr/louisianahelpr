@@ -504,7 +504,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   });
 
   // A3-99 (audit 7, 11-01): the link under an empty search carries the words into the open Wanted form.
-  // @mutate src/components/declutter/DeclutterBrowseWanted.tsx |   const to = what \|\| category ? wantedAskHref(what, category) : "/declutter?tab=wanted"; |   const to = "/declutter?tab=wanted";
+  // @mutate src/components/declutter/DeclutterBrowseWanted.tsx |   const to = what \|\| category ? wantedAskHref(what, category) : WANTED_POST_PATH; // DEC-451 |   const to = "/declutter?tab=wanted";
   // @mutate src/components/declutter/DeclutterBrowseWanted.tsx | {what ? t("decl.askFor", { what }) : t("decl.postWanted")} | Post what you're looking for
   // @mutate src/components/declutter/DeclutterBrowseView.tsx |                 <WantedLink query={query} category={filters.category} guest={!member} />\n |                 <WantedLink guest={!member} />\n
   it("A3-99: under a search that found nothing, the link reads Ask for “treadmill” and opens the form with the words", async () => {
@@ -534,7 +534,8 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     fireEvent.click(link);
     expect(await screen.findByRole("heading", { name: "Your Wanted posts" })).toBeInTheDocument();
     expect(tab(/^Wanted/)).toHaveAttribute("aria-selected", "true");
-    expect(where).toBe("/declutter?tab=wanted");
+    // DEC-451: the link opens the form (post=1); the tab then drops the flag once the form is open.
+    await waitFor(() => expect(where).toBe("/declutter?tab=wanted"));
     // The way back: the Browse tab, right there in the same row.
     fireEvent.click(tab(/^Browse/));
     expect(await screen.findByText("Brass Floor Lamp")).toBeInTheDocument();

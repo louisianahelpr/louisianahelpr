@@ -43,7 +43,7 @@ const row = (over: Partial<GiftRow> = {}): GiftRow => ({
   parent_credit_id: null,
   restored_from_job_id: null,
   redeemed_at: null,
-  expires_at: IN_90,
+  expires_at: null,
   ...over,
 });
 
@@ -58,6 +58,7 @@ function eachCaught(check: (r: GiftRow) => string[], right: GiftRow, wrongs: Rec
 
 describe("gift card journey ledger checks catch a wrong row", () => {
   // @mutate e2e/giftCardLedger.ts | if (row.payment_status !== "pending") | if (false)
+  // @mutate e2e/giftCardLedger.ts | if (row.expires_at !== null) out.push | if (false) out.push
   it("pre-registration", () => {
     const e = { donorId: DONOR, recipientEmail: "Poster@Example.com", faceCents: 3456, sessionId: "cs_test_1", now: NOW };
     eachCaught((r) => checkPreRegistered(r, e), row(), {
@@ -68,7 +69,7 @@ describe("gift card journey ledger checks catch a wrong row", () => {
       "wrong donor": { donor_id: "someone" },
       "wrong session": { stripe_session_id: "cs_test_2" },
       "email not lowercased": { recipient_email: "Poster@Example.com" },
-      "no expiry": { expires_at: null },
+      "the old 90-day expiry": { expires_at: IN_90 },
       "30-day expiry": { expires_at: new Date(NOW + 30 * 86_400_000).toISOString() },
     });
   });

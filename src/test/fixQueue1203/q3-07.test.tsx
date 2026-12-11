@@ -38,7 +38,7 @@ vi.mock("@/components/declutter/useSellFlowState", () => ({
     form: { title: "SEED oak rocking chair", description: "", category: "other", conditionStars: 3, deliverySize: "small", price: "20", floor: "", drops: false, dropPct: 5, free: false, areaLabel: "Lafayette", pickupAddress: "12 Oak St, Lafayette, LA" },
     set: () => {}, setForm: () => {}, priceCents: 2000, floorCents: null, hintAt: null,
     aiAsk: null, ai: { state: st.ai === "done" ? { status: "done", draft: null } : { status: st.ai }, run: () => {} },
-    savedWays: ["porch"], windows: [], autoFreeWanted: null, keepUpWanted: true, attested: true, setAttested: () => {},
+    savedWays: ["porch"], windows: [], autoFreeWanted: null, keepUpWanted: true, attested: true, setAttested: () => {}, tax: { attested: true, setAttested: () => {}, askBox: true, checking: false, confirm: async () => true },
     sizeKnown: true, sizePicked: false, setSizePicked: () => {},
     categoryKnown: st.categoryKnown, setCategoryKnown: () => {}, conditionKnown: st.conditionKnown, setConditionKnown: () => {},
     keptWork: { restored: false, nothingKept: false, note: null, finish: async () => {}, saveNow: async () => {} },
@@ -190,7 +190,7 @@ describe("Q3-07 selling settings", () => {
 
   it("V-243 V-245 V-246: plain pickup note, bundle discount says it differs from the defaults, delivery says where its price is set", () => {
     expect(enListingParts["lp.pp.nowEach"]).toBe("Right now, buyers pick up at the address on each listing, {hours}.");
-    expect(enListingParts["lp.pp.addToChange"]).toBe("Add a pickup place to set other days or hours.");
+    expect(enListingParts["lp.pp.addToChange"]).toBe("Add a pickup address to set other days or hours.");
     expect(esListingParts["lp.pp.nowEach"]).toMatch(/^Por ahora/);
     const places = src("src/components/declutter/SellPorchPlaces.tsx");
     const note = places.match(/<p className="([^"]*)" data-pickup-now="">/)?.[1] ?? "";

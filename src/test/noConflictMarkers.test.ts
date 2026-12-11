@@ -18,7 +18,7 @@ const SELF = "src/test/noConflictMarkers.test.ts";
 const MARKER = /^(<{7}|>{7})( |$)/m;
 
 describe("no merge-conflict markers are committed", () => {
-  const files = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" })
+  const files = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 })
     .split("\n")
     .filter((f) => f && f !== SELF && /\.(md|json|ts|tsx|mjs|js|sql|ya?ml|css|html|sh|toml)$/.test(f));
 

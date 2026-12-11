@@ -124,7 +124,7 @@ describe("Q75 secret-scan gate", () => {
   });
 
   it("every allowlist entry still matches something in the repo (two-way)", () => {
-    const files = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" }).split("\0").filter(Boolean);
+    const files = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\0").filter(Boolean);
     const texts: string[] = [];
     for (const f of files) {
       let t: string;

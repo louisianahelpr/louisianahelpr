@@ -13,7 +13,7 @@
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <Button onClick={() => setAsk("refund_buyer")} | <Button onClick={() => decide.mutate("refund_buyer")}
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | onClick={() => setAsk("stuck_helpr")} | onClick={() => stuck.mutate("helpr")}
  * @mutate src/components/admin/settings/DeclutterProblemConfirm.tsx |       if (f.fault === "seller") lines.push(`The buyer gets ${all} back to their card.`, | if (f.fault === "seller") lines.push(
- * @mutate src/components/declutter/ListedForYouCard.tsx |     if (!ticked) { setNeed(true); focusApprovalStatements("listed-for-you-tax"); return; } |
+ * @mutate src/components/declutter/ListedForYouCard.tsx |     if (!(await tax.confirm())) { |     if (false) {
  * @mutate src/components/declutter/ListedForYouCard.tsx | {t("lfs.ap.title")}</h2> | Waiting for your approval</h2>
  * @mutate src/components/declutter/ListedForYouCard.tsx |   if (listed.isError) return | if (false) return
  * @mutate src/components/declutter/DeclutterFreeView.tsx |       action={<><HideSectionCreateFab /> |       footnote={<><HideSectionCreateFab />
@@ -45,6 +45,8 @@ const st = vi.hoisted(() => ({
   confirmed: [] as string[],
 }));
 
+// TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
+vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));
 vi.mock("@/lib/biometricGate", () => ({ requireBiometric: vi.fn(async () => true) }));
@@ -198,7 +200,7 @@ describe("Q3-37 DEC-537 / FTU-1183 / FTU-1240: one Waiting for your OK step, the
     st.listed = [listedRow()];
     mount(<ListedForYouCard userId="s1" />);
     expect(await screen.findByRole("heading", { name: "Waiting for your OK" })).toBeTruthy();
-    const box = document.querySelector("[data-approval-statements]") as HTMLElement;
+    const box = await waitFor(() => { const el = document.querySelector("[data-approval-statements]"); if (!el) throw new Error("no box yet"); return el as HTMLElement; });
     const list = document.querySelector("[data-listed-row]") as HTMLElement;
     expect(within(box).getByText("Before anything goes on sale")).toBeTruthy();
     expect(box.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -225,7 +227,7 @@ describe("Q3-37 DEC-537 / FTU-1183 / FTU-1240: one Waiting for your OK step, the
     st.listed = [listedRow({ price_cents: 0, floor_price_cents: 0 })];
     mount(<ListedForYouCard userId="s1" />);
     await screen.findByText("Oak dresser");
-    expect(document.querySelector('[data-tax-statements="free"]')).not.toBeNull();
+    await waitFor(() => expect(document.querySelector('[data-tax-statements="free"]')).not.toBeNull());
   });
 
   it("DEC-537: a failed read shows an error with Try again, not nothing", async () => {

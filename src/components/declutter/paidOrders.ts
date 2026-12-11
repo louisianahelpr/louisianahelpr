@@ -27,6 +27,17 @@ export function isFreeClaim(order: Pick<PaidOrder, "lines">): boolean {
   return order.lines.length > 0 && !isTradeOrder(order) && order.lines.every((l) => l.price_cents === 0);
 }
 
+/**
+ * DEC-195 (owner 12-11): no Helpr took this order's delivery, so it became a pickup or (the seller only meets up) a
+ * meetup. The line keeps its delivery_cents after the fallback, and no other pickup or meetup has any.
+ */
+export function noHelprFallback(order: { handover: string | null; lines: Partial<Pick<CartLine, "delivery_cents">>[] }): boolean {
+  return (order.handover === "pickup_home" || order.handover === "meetup") && order.lines.some((l) => (l.delivery_cents ?? 0) > 0);
+}
+
+/** The meetup one: no spot on the order, so the place and time are agreed in the order chat. */
+export const meetsFromChat = (order: Parameters<typeof noHelprFallback>[0]): boolean => order.handover === "meetup" && noHelprFallback(order);
+
 /** Group the cart's paid lines into orders. */
 export function paidOrdersFromCart(cart: CartLine[]): PaidOrder[] {
   const byOrder = new Map<string, PaidOrder>();

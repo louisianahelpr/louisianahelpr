@@ -65,6 +65,7 @@ import { coverFirst, useSellAiDraft, withCoverFile } from "./SellAiDraft";
 import { moveTo } from "./heldPhotoReorder";
 import { useLastListingSetup } from "./SellLastSetup";
 import { useSavedPickup } from "./useSavedPickup";
+import { useTaxTick } from "./useTaxTick";
 import { FULL_LISTING_COPY } from "@/lib/declutter/photoRules";
 import { useSellerDefaultsPrefill } from "./useSellerDefaultsPrefill";
 import { useSellSaved, type BroughtBack } from "./useSellSaved";
@@ -118,8 +119,9 @@ export function useSellFlowState(urlItemId: string | null) {
   // asked again for what it already wrote.
   const [broughtBack, setBroughtBack] = useState<"no" | "unwritten" | "written">("no");
   const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
-  // One tick for the four tax facts (owner 2026-10-28); attestItem still records all four.
-  const [attested, setAttested] = useState(false);
+  // One tick for the four tax facts (owner 2026-10-28), asked on a first listing only (TICK-1); attestItem still records all four.
+  const tax = useTaxTick(user?.id);
+  const { attested, setAttested } = tax;
   const [publishing, setPublishing] = useState(false);
   // Row 101: porch pickup is the default; the seller turns it off per item.
   // Owner 2026-10-28: the ways the seller ticks (porch pickup by default; pickup at the door is gone).
@@ -290,7 +292,10 @@ export function useSellFlowState(urlItemId: string | null) {
   const problem = useMemo(() => formProblem(form), [form]);
   // Size is never guessed as chosen (audit single-free #15): the photo tool's answer, or the seller's own pick.
   const [sizePicked, setSizePicked] = useState(false);
-  const sizeKnown = sizePicked || ai.state.status === "done";
+  // FTU-1769: a kept listing's size answer (from the AI or the seller) is "answered" after a reload, but only the
+  // seller's own pick (sizePicked) drops the "our guess" label.
+  const [sizeRestored, setSizeRestored] = useState(false);
+  const sizeKnown = sizePicked || sizeRestored || ai.state.status === "done";
   // DEC-313: size is not one of the owner's six, so it never holds up Post. Until the photo tool or the seller answers
   // it, a new listing's size follows its category (furniture and appliances need a truck), shown as our guess.
   useEffect(() => {
@@ -325,7 +330,7 @@ export function useSellFlowState(urlItemId: string | null) {
   // Area 06 H1 (11-18): "Give away free" (?free=1) never silently opens a priced kept draft. A priced one waits for the
   // seller's answer: start a free listing, or continue the draft.
   const [freeOrDraft, setFreeOrDraft] = useState<BroughtBack | null>(null);
-  const keptWork = useSellSaved(urlItemId || answer ? undefined : (user?.id ?? (isGuest ? GUEST_SELLER : undefined)), { form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, aiMemory: ai.memory.current, sizeKnown, categoryKnown, conditionKnown, newItemId: newItemId.current }, held, (back) => {
+  const keptWork = useSellSaved(urlItemId || answer ? undefined : (user?.id ?? (isGuest ? GUEST_SELLER : undefined)), { form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, aiMemory: ai.memory.current, sizeKnown, sizePicked, categoryKnown, conditionKnown, newItemId: newItemId.current }, held, (back) => {
     if (!urlItemId && startsFree(params) && !back.form.free) {
       setFreeOrDraft(back);
       // Deep audit 11-22 #52: nothing saves until the seller answers, so leaving without an answer keeps the draft.
@@ -334,7 +339,9 @@ export function useSellFlowState(urlItemId: string | null) {
     bringBack(back);
   }, stagedPaths);
   function bringBack(back: BroughtBack) {
-    setSizePicked(back.sizeKnown === true);
+    // Kept before FTU-1769 (no sizePicked saved): an answered size counts as the seller's own, as it did.
+    setSizePicked(back.sizePicked ?? back.sizeKnown === true);
+    setSizeRestored(back.sizeKnown === true);
     // Kept before FTU-0839 (no flags saved): a category other than "Other" was chosen; the condition followed the size.
     setCategoryKnown(back.categoryKnown ?? back.form.category !== "other");
     setConditionKnown(back.conditionKnown ?? back.sizeKnown === true);
@@ -643,14 +650,14 @@ export function useSellFlowState(urlItemId: string | null) {
   async function onPublish({ withoutFailed = false }: { withoutFailed?: boolean } = {}) {
     // A guest never writes: Post asks them to sign up first (SellOneScreen's SellGuestSignup).
     if (!user) return;
-    if (!attested) {
-      toast.error(tr("sf.tickBox"));
-      return;
-    }
     setPublishing(true);
     setPostStep({ key: "sf.ps.saving" });
     failedPhotos.current = 0;
     try {
+      if (!(await tax.confirm())) {
+        toast.error(tr("sf.tickBox"));
+        return;
+      }
       if (withoutFailed) {
         setHeld([]);
         setPhotoFailure(null);
@@ -769,7 +776,7 @@ export function useSellFlowState(urlItemId: string | null) {
   const postStage = postStepOf(postStepAt?.key ?? null);
   return {
     saved, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown, user, isGuest, finishAsGuest, underAge, itemId, item, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
-    attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
+    tax, attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
     aiAsk, ai, usedLastSetup, problem, keepUp, keepUpWanted, setKeepUpWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, autoFreeWanted, setAutoFreeWanted, photoCount, photoTotal, priceCents,
     floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, onFiles, onRemovePhoto, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,
   };

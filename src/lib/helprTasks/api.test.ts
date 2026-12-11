@@ -93,6 +93,8 @@ import {
 } from "./api";
 import {
   DELIVERY_BASE_CENTS,
+  DELIVERY_NEAR_CENTS,
+  DELIVERY_NEAR_MILES,
   DELIVERY_PER_MILE_CENTS,
   DELIVERY_SIZE_CENTS,
   deliveryPriceCents,
@@ -107,6 +109,7 @@ const refused = (message: string): Result => ({ data: null, error: { message } }
 // The NEWEST definition of each priced function, never one migration by name
 // (src/test/guardsReadTheNewestMigration.test.ts): a later restatement must be graded.
 const PRICE_SQL = newestFunction("declutter_delivery_price_cents").body;
+const NEAR_SQL = newestFunction("declutter_helpr_delivery_cents").body;
 const FEE_SQL = newestFunction("helpr_task_fee_cents").body;
 
 beforeEach(() => {
@@ -127,12 +130,19 @@ describe("delivery price mirror (row 29) agrees with the SQL", () => {
     expect(DELIVERY_SIZE_CENTS).toEqual({ small: 0, large: 2000, xl: 4000 });
   });
 
+  it("uses the near price declutter_helpr_delivery_cents charges (owner 2026-12-11)", () => {
+    expect(NEAR_SQL).toContain(`greatest(COALESCE(p_miles, 1), 1) <= ${DELIVERY_NEAR_MILES}`);
+    expect(NEAR_SQL).toContain("&& ARRAY['large', 'xl']");
+    expect(NEAR_SQL).toContain(`THEN ${DELIVERY_NEAR_CENTS}`);
+    expect(NEAR_SQL).toContain("ELSE public.declutter_delivery_price_cents(p_miles, p_sizes) END;");
+  });
+
   it("prices one checkout: one base + miles, a size add-on per item", () => {
-    expect(deliveryPriceCents(1, ["small"])).toBe(750);
+    expect(deliveryPriceCents(1, ["small"])).toBe(500); // owner 2026-12-11: $5 near by
     expect(deliveryPriceCents(10, ["small", "large", "xl"])).toBe(600 + 1500 + 6000);
-    expect(deliveryPriceCents(0, ["small"])).toBe(750);
+    expect(deliveryPriceCents(0, ["small"])).toBe(500);
     expect(deliveryPriceCents(4.2, ["large"])).toBe(600 + 750 + 2000);
-    expect(deliveryPriceCents(Number.NaN, [])).toBe(750);
+    expect(deliveryPriceCents(Number.NaN, [])).toBe(500);
   });
 
   it("the Helpr keeps the fee minus jobs' flat 5% + 70c (same as helpr_task_fee_cents), rounded down to the dollar", () => {

@@ -1,0 +1,1 @@
+import{r as e,t}from"./Footer-RCWQdpxo.js";import{t as n}from"./AuthShell-CYcBIXPL.js";import{r}from"./react-vendor-DBuF32qy.js";var i=r(),a={Navbar:e,Footer:t};function o(e){return(0,i.jsx)(n,{...e,webChrome:a})}export{o as t};

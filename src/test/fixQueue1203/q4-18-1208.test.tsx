@@ -7,8 +7,8 @@
  *   DEC-172                    src/test/pglite/declutterOrderOtherFirstName.pglite.mjs (skip -> 11 FAIL)
  * Here: the newest bodies keep those lines, and the screens say and show what the server now does.
  *
- * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |        AND o.handover IN ('pickup_home', 'porch', 'meetup') |        AND o.handover IN ('pickup_home', 'porch')
- * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |     PERFORM public.declutter_notice_about(r.order_id);\n |
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |        AND o.handover IN ('pickup_home', 'porch', 'meetup') |        AND o.handover IN ('pickup_home', 'porch')
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |     PERFORM public.declutter_notice_about(r.order_id);\n |
  * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql | 'type', 'declutter_pickups', 'link', public.declutter_notice_order_link(p_user, p_other, public.declutter_notice_link(p_link))) | 'type', 'declutter_pickups', 'link', public.declutter_notice_link(p_link))
  * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql | and it counts as a strike on your account. | .
  * @mutate supabase/migrations/20261208010100_declutter_admin_problem_talk_photo.sql |                om.id, om.photo_path |                om.id, NULL::text

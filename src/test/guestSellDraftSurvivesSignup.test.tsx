@@ -19,7 +19,7 @@
  * @mutate src/components/declutter/useSellFlowState.ts | (user?.id ?? (isGuest ? GUEST_SELLER : undefined)) | (user?.id)
  * @mutate src/lib/declutter/bunchSaved.ts | const claimed = saved.userId === GUEST_SELLER; | const claimed = false;
  * @mutate src/components/declutter/SellOneScreen.tsx |     if (s.isGuest) {\n      setTried(false);\n      setAskSignup(true); |     if (false) {\n      setTried(false);\n      setAskSignup(true);
- * @mutate src/components/declutter/SellOneScreen.tsx |   if (member && !s.attested) out.push |   if (!s.attested) out.push
+ * @mutate src/components/declutter/SellOneScreen.tsx |   if (member && s.tax.askBox && !s.attested) out.push |   if (!s.attested) out.push
  * @mutate src/lib/guestSellDraft.ts | export const GUEST_SELL_RESUME_PATH = "/declutter/sell?resume=draft"; | export const GUEST_SELL_RESUME_PATH = "/declutter/sell";
  * @mutate src/pages/declutter/DeclutterSellPage.tsx | if (isReady && !user && !guestCanSell(params)) { | if (false) {
  * @mutate src/App.tsx | <ProtectedRoute fullProfile allowGuest><DeclutterSellPage /></ProtectedRoute> | <ProtectedRoute fullProfile><DeclutterSellPage /></ProtectedRoute>

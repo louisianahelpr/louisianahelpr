@@ -19582,6 +19582,7 @@ export type Database = {
       declutter_delivery_refund_executed: { Args: { p_error: string; p_id: string; p_stripe_refund_id: string; p_succeeded: boolean }; Returns: string }
       declutter_delivery_refund_reversed: { Args: { p_id: string; p_stripe_refund_id: string; p_why: string }; Returns: string }
       declutter_delivery_refunds_due: { Args: { p_limit: number }; Returns: unknown }
+      declutter_helpr_delivery_cents: { Args: { p_miles: number; p_sizes: string[] }; Returns: number }
       declutter_refund_notice_names_gift: { Args: { p_refund_id: string; p_text: string }; Returns: string }
       declutter_delivery_reserved_cents: { Args: { p_order_id: string }; Returns: number }
       declutter_delivery_slot_ok: { Args: { p_order_id: string; p_start: string }; Returns: boolean }

@@ -2,11 +2,11 @@
  * Manager mode (owner 11-01, 5:05 PM): a draft the manager sends waits on the seller's Selling page for her OK.
  * Approve needs her own tax statements and posts it as hers; Send back takes a note. Nothing shows when nothing waits.
  *
- * @mutate src/components/declutter/ManagerWaitingForOk.tsx | disabled={busy \|\| !ticked \|\| !times.ready \|\| !!times.problem} onClick={() => approve.mutate(r.item_id)} | disabled={busy \|\| !times.ready \|\| !!times.problem} onClick={() => approve.mutate(r.item_id)}
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | disabled={busy \|\| mustTick \|\| !times.ready \|\| !!times.problem} onClick={() => void tryApprove(r.item_id)} | disabled={busy \|\| !times.ready \|\| !!times.problem} onClick={() => void tryApprove(r.item_id)}
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | sendBack.mutate({ id: r.item_id, note: note.trim() }) | sendBack.mutate({ id: r.item_id, note: "" })
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx |   if (rows.length === 0) return null; |
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | (rows.length === 1 ? "lfs.mw.nextTick" : "lfs.mw.nextTickN") | ("lfs.mw.nextTick")
- * @mutate src/components/declutter/ManagerWaitingForOk.tsx | {t(ticked ? ( | {t(true ? (
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | {t(!mustTick ? ( | {t(true ? (
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | flex flex-wrap items-center justify-end gap-x-3 | flex flex-wrap items-center gap-x-3
  * @mutate src/components/declutter/DeclutterHomeView.tsx |       <ManagerWaitingForOkGate userId={userId} />\n |
  * @mutate src/components/declutter/ManagerWaitingForOkGate.tsx |   if (!on) return null;\n  return <Suspense | return <Suspense
@@ -22,6 +22,8 @@ const st = vi.hoisted(() => ({
   approved: [] as unknown[],
   sentBack: [] as unknown[],
 }));
+// TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
+vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/declutter/managerMode", () => ({
   fetchWaitingDrafts: async () => st.rows,
@@ -53,7 +55,7 @@ describe("manager mode: Waiting for your OK", () => {
     mount();
     expect(await screen.findByText("Oak rocking chair")).toBeTruthy();
     // Lead 11-01: the grey Approve is never a dead end; the line names the box first.
-    expect(screen.getByText(/Dana sent this listing for your OK\. Next: tick the statements above, then approve to put it on sale, or send it back with a note\./)).toBeTruthy();
+    expect(await screen.findByText(/Dana sent this listing for your OK\. Next: tick the statements above, then approve to put it on sale, or send it back with a note\./)).toBeTruthy();
     const approve = screen.getByRole("button", { name: "Approve" });
     expect((approve as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(approve);

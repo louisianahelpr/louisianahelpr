@@ -28,6 +28,7 @@ const SAMPLE: Record<string, string> = {
   day: "December 10", // SHO-191: a Shops ready date, to_char(d, 'FMMonth FMDD')
   ref: "1a2b3c4d", // Q1-06 review (DEC-160): an order's short id in an admin notice
   wd: "Thu", time2: "8:00 PM", // Q4-08 review: a deadline, to_char(.., 'FMDy FMHH12:MI AM')
+  longdate: "Saturday, Dec 12", // Q5-31 review: the listing-rounds sweep day, to_char(d, 'FMDay, Mon FMDD')
   win: "Sat 12/5, 3–5 PM", // Q3-22 review (FTU-0813): a porch window as declutter_pickup_when writes it
 };
 const fill = (tpl: string, vals: Record<string, string>) => tpl.replace(/\{([a-z0-9]+)\}/g, (_, k: string) => vals[k]);
@@ -48,7 +49,7 @@ describe("F260q: server-written notices in Spanish", () => {
   it("every shape is reachable (no earlier shape swallows it) and leaves no token behind", () => {
     expect(NOTICE_SHAPES.length).toBeGreaterThan(150);
     for (const [english, spanish] of NOTICE_SHAPES) {
-      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", wd: "jue", win: "sáb 12/5, 3–5 PM" });
+      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", wd: "jue", longdate: "sábado 12 dic", win: "sáb 12/5, 3–5 PM" });
       expect(noticeInSpanish(fill(english, SAMPLE)), english).toBe(want);
       expect(want, english).not.toMatch(/\{[a-z0-9]+\}/);
     }

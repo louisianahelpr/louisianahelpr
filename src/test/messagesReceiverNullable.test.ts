@@ -162,7 +162,7 @@ describe("messages.receiver_id may be a deleted account (Q262)", () => {
 
   it("a thread with nobody to receive is read-only: the composer shows the notice and the send path refuses", () => {
     const composer = blankComments(read("src/components/messages/chatView/ChatComposer.tsx"));
-    expect(composer).toMatch(/if \(activeConvo\.otherUserId === null\) \{[\s\S]{0,1200}DELETED_ACCOUNT_NOTICE/);
+    expect(composer).toMatch(/if \(activeConvo\.otherUserId === null\) \{[\s\S]{0,1200}deletedAccountNotice\(\)/);
     const send = blankComments(read("src/pages/messages/messagesData/sendHandlers.ts"));
     expect(send).toMatch(/if \(receiverId === null\) \{[\s\S]{0,400}sendStatus: "refused"[\s\S]{0,200}return;/);
     expect(send).toMatch(/if \(activeConvo\.otherUserId === null\) return false;/);

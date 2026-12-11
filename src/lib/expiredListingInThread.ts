@@ -16,6 +16,7 @@
  * (B44 handoff). Guard: src/test/expiredListingInMessages.test.ts.
  */
 import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 import { enChatParts } from "@/lib/i18n/enChatParts";
 import { jobStatusLabel } from "@/lib/statusLabels";
 
@@ -37,20 +38,17 @@ export function jobIsExpiredListing(job: {
   );
 }
 
-export const EXPIRED_IN_THREAD = {
-  poster: {
-    chip: "Expired",
-    event: "Your listing expired with no Helpr hired.",
-    notice: "This conversation is closed — your listing expired with no Helpr hired. You can still read everything here.",
-    toast: "Your listing expired, so the conversation is closed and the message wasn't sent.",
-  },
-  other: {
-    chip: "Closed",
-    event: "This job is no longer open.",
-    notice: "This conversation is closed — the job is no longer open. You can still read everything here.",
-    toast: "This job is no longer open, so the conversation is closed and the message wasn't sent.",
-  },
-} as const;
+/** One viewer's words for an expired listing, read in the app language each time they are used. */
+function expiredWords(who: "poster" | "other") {
+  return {
+    get chip() { return t(`msg.exp.${who}.chip`); },
+    get event() { return t(`msg.exp.${who}.event`); },
+    get notice() { return t(`msg.exp.${who}.notice`); },
+    get toast() { return t(`msg.exp.${who}.toast`); },
+  };
+}
+
+export const EXPIRED_IN_THREAD = { poster: expiredWords("poster"), other: expiredWords("other") };
 
 export type ExpiredView = { jobExpired?: boolean | null; viewerIsPoster?: boolean | null };
 

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 
 /**
  * useVoiceDictation — thin React wrapper over the browser SpeechRecognition
@@ -48,20 +50,20 @@ export interface UseVoiceDictationOptions {
 function dictationErrorMessage(code: string | undefined): string {
   switch (code) {
     case "not-allowed":
-      return "Microphone access is off for Helpr. Turn it on in Settings to dictate.";
+      return t("msg.dict.notAllowed");
     case "service-not-allowed":
-      return "Speech recognition is off for Helpr. Turn it on in Settings \u203a Helpr.";
+      return t("msg.dict.serviceNotAllowed");
     case "no-speech":
-      return "Didn't catch that — try again a bit closer to the mic.";
+      return t("msg.dict.noSpeech");
     case "audio-capture":
-      return "No microphone found on this device.";
+      return t("msg.dict.noMic");
     case "network":
-      return "Dictation needs a connection — you're offline.";
+      return t("msg.dict.network");
     case "aborted":
       // User-initiated stop. Not a failure; callers should stay silent.
       return "";
     default:
-      return "Dictation stopped unexpectedly. Try again.";
+      return t("msg.dict.stopped");
   }
 }
 
@@ -198,7 +200,7 @@ export function useVoiceDictation({
       // nothing here is what made this read as "the mic button is dead".
       if (!gotResultRef.current && !sawErrorRef.current) {
         onErrorRef.current?.(
-          "Dictation didn't pick anything up. If this keeps happening, check Settings \u203a Helpr \u203a Microphone and Speech Recognition.",
+          t("msg.dict.nothing"),
         );
       }
       setInterimText("");
@@ -214,7 +216,7 @@ export function useVoiceDictation({
       // Some engines throw if start is called twice in quick succession —
       // and some (WKWebView) throw outright because the API is a stub.
       setIsListening(false);
-      onErrorRef.current?.("Couldn't start dictation on this device.");
+      onErrorRef.current?.(t("msg.dict.noStart"));
     }
   }, [isListening, lang]);
 

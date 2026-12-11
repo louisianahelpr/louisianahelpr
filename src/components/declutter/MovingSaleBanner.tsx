@@ -149,7 +149,7 @@ export function MovingSaleBanner({ sellerId, guestHandle }: { sellerId?: string;
         <Button
           type="button"
           variant="outline"
-          onClick={() => void shareNative({ title: wordInLang("dms.title", "Moving sale"), text: wordInLang("dms.shareText", "A moving sale on Louisiana Helpr"), url: `${getPublicOrigin()}${guestHandle ? `/u/${guestHandle}` : memberProfilePath(sellerId!, { from: PROFILE_FROM_DECLUTTER })}` })}
+          onClick={() => void shareNative({ title: wordInLang("dms.title", "Moving sale"), text: wordInLang("dms.shareText", "A moving sale on Louisiana Helpr"), url: `${getPublicOrigin()}${guestHandle ? `/u/${guestHandle}` : sellerId ? memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER }) : ""}` })}
         >
           <Share2 className="h-4 w-4" aria-hidden />
           {wordInLang("dms.share", "Share sale")}

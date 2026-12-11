@@ -305,7 +305,7 @@ describe("DEC-230 / FTU-0824: the refund and return panels follow the member's l
     await ensureLangLoaded();
     state.view = { ...BASE, side: "buyer", request: REQ };
     wrap(<DeclutterRefundPanel orderId="o1" who="Nikki" />);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Cancelar mi pedido de reembolso" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Retirar mi pedido" })).toBeTruthy());
     expect(document.body.textContent).toContain("Si Nikki no contesta para entonces, Louisiana Helpr decide.");
     expect(REFUNDED_IN_FULL.buyer).toBe("Reembolsado completo. Vuelve por donde pagó.");
     expect(REFUNDED_IN_FULL.seller).toBe("Reembolsado completo al comprador. Usted no recibe pago por esta venta.");

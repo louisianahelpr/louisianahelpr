@@ -101,6 +101,7 @@ export const enDeclPanels = {
   "drr.pickReason": "Pick what's wrong.",
   "drr.writeNote": "Write a few words so {who} knows what's wrong.",
   "drr.pickAnswer": "Pick your answer.",
+  "drr.offerBelow": "Offer less than {price}. To give it all back, choose Refund in full.",
   "drr.enterAmount": "Enter an amount below {price}.",
   "drr.pickWayBack": "Pick how it comes back and when.",
   "drr.writeSide": "Write your side to send it.",

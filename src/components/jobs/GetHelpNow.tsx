@@ -33,6 +33,7 @@ export function SafetyHelp({ orderId }: { orderId: string }) {
       <p className="text-sm font-semibold text-foreground">
         {t("dpr.danger")} <a href="tel:911" className="underline underline-offset-2" data-problem-call-911="">{t("dpr.call911")}</a>.
       </p>
+      <p className="text-ds-13 text-muted-foreground" data-problem-send-first="">{t("dpr.sendFirst")}</p>
       <GetHelpButton subject={helpOrderSubject({ id: orderId })} />
     </div>
   );

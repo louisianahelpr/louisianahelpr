@@ -64,7 +64,19 @@ export function emptyReturnPick(canDropOff = true): ReturnPick {
 export function returnPickArgs(p: ReturnPick): { day: string | null; atIso: string | null } | null {
   if (p.way === "drop_off") return p.day ? { day: p.day, atIso: null } : null;
   const t = p.local ? new Date(p.local) : null;
-  return t && !Number.isNaN(t.getTime()) ? { day: null, atIso: t.toISOString() } : null;
+  return t && !Number.isNaN(t.getTime()) && !collectOutOfRange(p.local) ? { day: null, atIso: t.toISOString() } : null;
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const localInput = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+/** DEC-272: the collect time is from now to 7 days out, as local datetime-local strings. */
+export function collectWindow(now: Date = new Date()): { min: string; max: string } {
+  return { min: localInput(now), max: localInput(new Date(now.getTime() + 7 * 86_400_000)) };
+}
+export function collectOutOfRange(local: string, now: Date = new Date()): boolean {
+  if (!local) return false;
+  const w = collectWindow(now);
+  return local < w.min || local > w.max;
 }
 
 /** The seller picks how the item comes back (shown under "Refund in full"). */
@@ -101,7 +113,8 @@ export function DeclutterReturnWayPicker({ id, who, canDropOff, value, onChange 
       ) : (
         <div>
           <label htmlFor={`${id}-at`} className="block text-xs font-medium">{t("drt.whenCome")}</label>
-          <input id={`${id}-at`} type="datetime-local" className={`${input} min-w-0`} value={value.local} onChange={(e) => onChange({ ...value, local: e.target.value })} />
+          <input id={`${id}-at`} type="datetime-local" className={`${input} min-w-0`} value={value.local} {...collectWindow()} onChange={(e) => onChange({ ...value, local: e.target.value })} />
+          {collectOutOfRange(value.local) && <p className="text-ds-12 text-destructive-ink" role="alert" data-collect-range="">{t("drt.pickInWeek")}</p>}
         </div>
       )}
     </fieldset>

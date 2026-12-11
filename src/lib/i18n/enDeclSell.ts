@@ -338,6 +338,7 @@ export const enDeclSell = {
   "dpr.dec.delivery_damage.buyer": "It was damaged in delivery. A separate notice says what comes back to you.",
   "dpr.dec.delivery_damage.seller": "It was damaged in delivery.",
   "dpr.getHelpNow": "Get help now",
+  "dpr.sendFirst": "Send your report first so the money stays held, then tap Get help now.",
   "dpr.replyPromise": "We usually answer within a few hours.",
   "dpr.danger": "If you're in danger right now,",
   "dpr.call911": "call 911",

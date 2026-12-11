@@ -332,6 +332,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dpr.dec.delivery_damage.buyer": "Se dañó en la entrega. Un aviso aparte dice qué se le devuelve.",
   "dpr.dec.delivery_damage.seller": "Se dañó en la entrega.",
   "dpr.getHelpNow": "Obtener ayuda ahora",
+  "dpr.sendFirst": "Envíe primero su reporte para que el dinero siga retenido, y luego toque Obtener ayuda ahora.",
   "dpr.replyPromise": "Por lo general respondemos en unas pocas horas.",
   "dpr.danger": "Si está en peligro ahora mismo,",
   "dpr.call911": "llame al 911",

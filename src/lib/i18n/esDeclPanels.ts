@@ -721,4 +721,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dns.missedKeep": "Ahora no",
   "dns.loadErr": "No pudimos cargar cómo va esta recogida.",
   "dns.sellerOut": "Este vendedor no puede vender por ahora. Si la recogida no se hace, le devolvemos su dinero y usted no recibe ninguna falta.",
+  "dbk.remindFree": "Le recordaremos 1 hora antes. Si no llega, le damos una nueva hora. Si tampoco llega, el artículo vuelve a publicarse, usted recibe una falta y no puede pedir artículos gratis durante 30 días. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
+  "dbk.remindTrade": "Le recordaremos 1 hora antes. Si no llega, le damos una nueva hora. Si tampoco llega, se cancela el intercambio, usted recibe una falta y no puede pedir artículos gratis durante 30 días. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
 };

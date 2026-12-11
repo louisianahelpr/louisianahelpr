@@ -308,7 +308,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.hv.deliver": "Entregar por pago",
   "decl.hv.deliverSub": "Lleve artículos de Declutter a compradores cerca de usted",
   "decl.hv.settings": "Ajustes de Declutter",
-  "decl.hv.settingsSub": "Valores iniciales de publicación, lugares de recogida, horarios de recogida, entrega, descuento por paquete, avisos",
+  "decl.hv.settingsSub": "Valores iniciales de publicación, direcciones de recogida, horarios de recogida, entrega, descuento por paquete, avisos",
   "decl.hv.view": "Vista de Declutter",
   "decl.hv.sell": "Vender",
   "decl.sl.backOnSale": "De nuevo a la venta.",

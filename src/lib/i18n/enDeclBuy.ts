@@ -571,6 +571,8 @@ export const enDeclBuy = {
   "dns.missedKeep": "Not now",
   "dns.loadErr": "We couldn't load where this pickup stands.",
   "dns.sellerOut": "This seller can't sell right now. If the pickup doesn't happen, your money comes back and you get no strike.",
+  "dbk.remindFree": "We'll remind you 1 hour before. If you miss it, you get one new time. Miss that too and it goes back up, you get a strike, and you can't ask for free items for 30 days. 3 strikes pause Declutter for you, and each one goes away after a year.",
+  "dbk.remindTrade": "We'll remind you 1 hour before. If you miss it, you get one new time. Miss that too and the trade is cancelled, you get a strike, and you can't ask for free items for 30 days. 3 strikes pause Declutter for you, and each one goes away after a year.",
 } as const;
 
 addEnglish(enDeclBuy);

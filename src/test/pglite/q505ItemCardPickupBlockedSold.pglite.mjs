@@ -63,14 +63,15 @@ if (!skip) {
 
 const I = (n) => `99999999-0000-0000-0000-${String(n).padStart(12, "0")}`;
 // seed-policy: not prod (throwaway PGlite only)
-for (const n of [1, 2, 3, 4, 5, 6]) {
+for (const n of [1, 2, 3, 4, 5, 6, 7]) {
   await db.exec(liveItemSql({ id: I(n), seller: SELLER, title: `Q505 item ${n}`, price: 2500, floor: 100 }));
 }
 await db.exec(`
   UPDATE public.declutter_items SET handovers = NULL WHERE id = '${I(1)}';
   UPDATE public.declutter_items SET handovers = ARRAY['porch'] WHERE id = '${I(2)}';
-  UPDATE public.declutter_items SET handovers = ARRAY['meetup','helpr_delivery'] WHERE id = '${I(3)}';
-  UPDATE public.declutter_items SET handovers = ARRAY['helpr_delivery'] WHERE id = '${I(4)}';
+  UPDATE public.declutter_items SET handovers = ARRAY['meetup','delivery'] WHERE id = '${I(3)}';
+  UPDATE public.declutter_items SET handovers = ARRAY['delivery'] WHERE id = '${I(4)}';
+  UPDATE public.declutter_items SET handovers = ARRAY['seller_delivery'] WHERE id = '${I(7)}';
   UPDATE public.declutter_items SET status = 'sold' WHERE id = '${I(5)}';
   UPDATE public.declutter_items SET status = 'sold' WHERE id = '${I(6)}';
   INSERT INTO public.user_blocks (blocker_id, blocked_id) VALUES ('${BUYER}', '${SELLER}');
@@ -90,6 +91,7 @@ ok((await card(1))?.pickup === true, "DEC-070: an older item (no ways ticked) is
 ok((await card(2))?.pickup === true, "DEC-070: porch ticked is pickup: true");
 ok((await card(3))?.pickup === true, "DEC-070: meetup plus delivery is pickup: true");
 ok((await card(4))?.pickup === false, "DEC-070: delivery only is pickup: false");
+ok((await card(7))?.pickup === false, "DEC-070: seller_delivery only is pickup: false");
 {
   const c = await card(1);
   ok(c && Object.keys(c).sort().join(",") === "area_label,photo_id,pickup,price_cents,title", "the card carries exactly title, price_cents, area_label, pickup, photo_id");

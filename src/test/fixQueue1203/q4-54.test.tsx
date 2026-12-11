@@ -234,7 +234,7 @@ describe("Q4-54 Declutter free items and donations", () => {
 
   it("FTU-1160: the seller's first no-show report tells the buyer how to say they were there (paid and free), in Spanish too", () => {
     const def = effectiveDefs(join(root, "supabase/migrations")).get("declutter_report_no_show");
-    expect(def?.file).toBe("20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql");
+    expect(def?.file).toBe("20261210231722_q4_95_no_show_and_handover.sql");
     const body = def?.stmt ?? "";
     expect(body.match(/If you were there, report it on your order\./g)?.length).toBe(2);
     const paid = "The seller says you did not show up. You can book one new time before your 7-day pickup deadline. Miss again and the sale is cancelled with a strike. If you were there, report it on your order.";

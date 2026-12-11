@@ -19,7 +19,9 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIGDIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW = readFileSync(MIGDIR + "20261210180000_q4_54_cancel_free_pickup.sql", "utf8");
+const FIRST = readFileSync(MIGDIR + "20261210180000_q4_54_cancel_free_pickup.sql", "utf8");
+const NEW = readFileSync(MIGDIR + "20261211180000_q4_54_cancel_free_pickup_review_fixes.sql", "utf8");
+const LOCK = readFileSync(MIGDIR + "20261103072510_declutter_checkout_reach_not_found_is_404.sql", "utf8");
 const CLOSE = readFileSync(MIGDIR + "20261203175522_declutter_porch_no_show_and_free_pause.sql", "utf8");
 const REOPEN = readFileSync(MIGDIR + "20261031211922_free_claim_fee_then_id_restated.sql", "utf8");
 const skip = process.env.NEW_MIGRATION === "skip";
@@ -60,13 +62,19 @@ CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY, buyer_id uuid, seller
 CREATE TABLE public.declutter_items (id uuid PRIMARY KEY, seller_id uuid, title text, status text, current_price_cents integer,
   updated_at timestamptz);
 CREATE TABLE public.declutter_cart_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, buyer_id uuid, item_id uuid,
-  status text, price_cents integer DEFAULT 0, checkout_by timestamptz, closed_at timestamptz);
+  status text, source text, price_cents integer DEFAULT 0, checkout_by timestamptz, closed_at timestamptz);
 CREATE TABLE public.declutter_bookings (order_id uuid PRIMARY KEY, slot_start timestamptz, pickup_day date, buyer_missed_at timestamptz);
 CREATE TABLE public.declutter_handovers (order_id uuid PRIMARY KEY, confirmed_at timestamptz, picked_up_at timestamptz,
   no_show_reported_at timestamptz);
 CREATE TABLE public.declutter_free_pauses (user_id uuid PRIMARY KEY, free_blocked_until timestamptz, order_id uuid);
 CREATE TABLE public.declutter_free_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), item_id uuid, requester_id uuid,
   status text, closed_at timestamptz, created_at timestamptz DEFAULT now());
+CREATE TABLE public.declutter_problems (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, status text);
+CREATE TABLE public.banned_users (user_id uuid PRIMARY KEY);
+CREATE TABLE public.out_sellers (user_id uuid PRIMARY KEY);
+CREATE FUNCTION public.is_caller_banned() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT EXISTS (SELECT 1 FROM public.banned_users WHERE user_id = auth.uid()) $$;
+CREATE FUNCTION public.declutter_seller_out(s uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT EXISTS (SELECT 1 FROM public.out_sellers WHERE user_id = s) $$;
+CREATE FUNCTION public.declutter_notice_about(o uuid) RETURNS void LANGUAGE sql AS $$ SELECT 1 $$;
 CREATE TABLE public.user_blocks (blocker_id uuid, blocked_id uuid);
 CREATE TABLE public.strikes (user_id uuid);
 CREATE TABLE public.helpr_tasks (id uuid PRIMARY KEY, status text);
@@ -81,16 +89,19 @@ CREATE FUNCTION public.declutter_notify(u uuid, k text, title text, body text, l
   LANGUAGE sql AS $$ INSERT INTO public.notes VALUES (u, title, body) $$;
 `);
 await db.exec(fnBody(CLOSE, "declutter_close_paid_order"));
+await db.exec(fnBody(LOCK, "declutter_lock_order"));
 await db.exec(fnBody(REOPEN, "declutter_free_asks_reopen_on_back_up"));
 await db.exec(oldTriggerStmt);
+// RED mode keeps the first migration (no review fixes); GREEN applies both, the second one 3x.
+await db.exec(FIRST);
 if (!skip) for (let i = 0; i < 3; i++) await db.exec(NEW);
 
 /** A booked free pickup: order n, item n, its picked asker, and one other asker who was not picked. */
-async function booked(n, { paidWith = "free", slot = "now() + interval '1 day'", day = "NULL", handover = "" } = {}) {
+async function booked(n, { paidWith = "free", slot = "now() + interval '1 day'", day = "NULL", handover = "", source = "NULL" } = {}) {
   await db.exec(`
     INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, paid_with) VALUES ('${O(n)}', '${ASKER}', '${GIVER}', 'paid', '${paidWith}');
     INSERT INTO public.declutter_items VALUES ('${I(n)}', '${GIVER}', 'Lamp ${n}', 'sold', 0, now());
-    INSERT INTO public.declutter_cart_items (order_id, buyer_id, item_id, status) VALUES ('${O(n)}', '${ASKER}', '${I(n)}', 'paid');
+    INSERT INTO public.declutter_cart_items (order_id, buyer_id, item_id, status, source) VALUES ('${O(n)}', '${ASKER}', '${I(n)}', 'paid', ${source});
     INSERT INTO public.declutter_bookings (order_id, slot_start, pickup_day) VALUES ('${O(n)}', ${slot}, ${day});
     INSERT INTO public.declutter_handovers (order_id${handover ? ", " + handover : ""}) VALUES ('${O(n)}'${handover ? ", now()" : ""});
     INSERT INTO public.declutter_free_requests (item_id, requester_id, status) VALUES ('${I(n)}', '${ASKER}', 'picked'), ('${I(n)}', '${OTHER}', 'not_picked');
@@ -111,10 +122,11 @@ const state = async (n) => (await db.query(`SELECT o.status AS order, i.status A
 const strikes = async () => (await db.query(`SELECT count(*)::int AS n FROM public.strikes`)).rows[0].n;
 const pauses = async () => (await db.query(`SELECT count(*)::int AS n FROM public.declutter_free_pauses`)).rows[0].n;
 
-for (let n = 1; n <= 9; n++) {
+for (let n = 1; n <= 13; n++) {
   await booked(n, n === 4 ? { paidWith: "card" } : n === 5 ? { slot: "now() - interval '1 minute'" }
     : n === 6 ? { slot: "NULL", day: "(now() AT TIME ZONE 'America/Chicago')::date" } : n === 7 ? { handover: "no_show_reported_at" }
-    : n === 9 ? { slot: "NULL", day: "(now() AT TIME ZONE 'America/Chicago')::date + 2" } : {});
+    : n === 9 ? { slot: "NULL", day: "(now() AT TIME ZONE 'America/Chicago')::date + 2" }
+    : n === 11 ? { source: "'swap'" } : {});
 }
 
 // 1: the asker can't make it.
@@ -146,15 +158,48 @@ const r9 = await cancel(ASKER, 9);
 check("a porch day still to come can be cancelled", r9.v?.result === "cancelled", JSON.stringify(r9));
 const s4 = await state(4);
 check("refusals change nothing", s4.order === "paid" && s4.item === "sold", JSON.stringify(s4));
+// DEC-383 review fixes: an open problem, a banned giver, a trade order, and the lock order.
+await db.exec(`INSERT INTO public.declutter_problems (order_id, status) VALUES ('${O(12)}', 'open');`);
+for (const [who, label] of [[ASKER, "asker"], [GIVER, "giver"]]) {
+  check(`refused: an open problem report (${label}) -> problem_open`, String((await cancel(who, 12)).error).includes("problem_open"));
+}
+const s12 = await state(12);
+const asks12 = (await db.query(`SELECT count(*)::int AS n FROM public.declutter_free_requests WHERE item_id = '${I(12)}' AND status = 'picked'`)).rows[0].n;
+check("an open problem changes nothing (order paid, item sold, picked ask kept)", s12.order === "paid" && s12.item === "sold" && s12.other_ask === "not_picked" && asks12 === 1, JSON.stringify(s12));
+await db.exec(`UPDATE public.declutter_problems SET status = 'resolved' WHERE order_id = '${O(12)}'`);
+check("a closed problem no longer blocks the cancel", (await cancel(ASKER, 12)).v?.result === "cancelled");
+await db.exec(`INSERT INTO public.banned_users VALUES ('${GIVER}')`);
+const r13 = await cancel(GIVER, 13, true);
+check("refused: a banned giver (account_restricted)", String(r13.error).includes("account_restricted"), JSON.stringify(r13));
+const s13 = await state(13);
+check("a banned giver changes nothing (no item back up, no asks reopened)", s13.order === "paid" && s13.item === "sold" && s13.other_ask === "not_picked", JSON.stringify(s13));
+await db.exec(`DELETE FROM public.banned_users`);
+const r11a = await cancel(ASKER, 11);
+const r11b = await cancel(GIVER, 11);
+check("refused: a trade order, either side (item_not_found)", String(r11a.error).includes("item_not_found") && String(r11b.error).includes("item_not_found"), JSON.stringify([r11a, r11b]));
+const s11 = await state(11);
+check("a trade order changes nothing", s11.order === "paid" && s11.item === "sold" && s11.other_ask === "not_picked", JSON.stringify(s11));
+check("a missing order is item_not_found (through the lock)", String((await as(ASKER, `SELECT public.declutter_cancel_free_pickup('${O(99)}'::uuid) AS v`)).error).includes("item_not_found"));
+// A giver who is out of Declutter cannot put it back up; the item stays down and the real back_up is returned.
+await db.exec(`INSERT INTO public.out_sellers VALUES ('${GIVER}')`);
+await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, paid_with) VALUES ('${O(14)}', '${ASKER}', '${GIVER}', 'paid', 'free');
+  INSERT INTO public.declutter_items VALUES ('${I(14)}', '${GIVER}', 'Lamp 14', 'sold', 0, now());
+  INSERT INTO public.declutter_cart_items (order_id, buyer_id, item_id, status) VALUES ('${O(14)}', '${ASKER}', '${I(14)}', 'paid');
+  INSERT INTO public.declutter_bookings (order_id, slot_start) VALUES ('${O(14)}', now() + interval '1 day');
+  INSERT INTO public.declutter_handovers (order_id) VALUES ('${O(14)}');`);
+const r14 = await cancel(GIVER, 14, true);
+const s14 = await state(14);
+check("a giver who is out of Declutter cannot put it back up", r14.v?.back_up === false && s14.item === "withdrawn", JSON.stringify([r14, s14]));
+await db.exec(`DELETE FROM public.out_sellers`);
 // A missed free pickup (the no-show close) now reopens the others' asks too (its notice says it went back up for others).
-await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, paid_with) VALUES ('${O(10)}', '${ASKER}', '${GIVER}', 'paid', 'free');
-  INSERT INTO public.declutter_items VALUES ('${I(10)}', '${GIVER}', 'Lamp 10', 'sold', 0, now());
-  INSERT INTO public.declutter_cart_items (order_id, buyer_id, item_id, status) VALUES ('${O(10)}', '${ASKER}', '${I(10)}', 'paid');
-  INSERT INTO public.declutter_free_requests (item_id, requester_id, status) VALUES ('${I(10)}', '${OTHER}', 'not_picked');
+await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, paid_with) VALUES ('${O(20)}', '${ASKER}', '${GIVER}', 'paid', 'free');
+  INSERT INTO public.declutter_items VALUES ('${I(20)}', '${GIVER}', 'Lamp 20', 'sold', 0, now());
+  INSERT INTO public.declutter_cart_items (order_id, buyer_id, item_id, status) VALUES ('${O(20)}', '${ASKER}', '${I(20)}', 'paid');
+  INSERT INTO public.declutter_free_requests (item_id, requester_id, status) VALUES ('${I(20)}', '${OTHER}', 'not_picked');
   -- OTHER already has 3 open asks from the cancels above (the max): free one so this ask can reopen.
   UPDATE public.declutter_free_requests SET status = 'withdrawn' WHERE requester_id = '${OTHER}' AND status = 'open';`);
-await db.query(`SELECT public.declutter_close_paid_order('${O(10)}'::uuid, 'buyer_no_show', 'buyer', 'no_show', NULL)`);
-check("a missed free pickup puts the others' asks back open", (await state(10)).other_ask === "open", JSON.stringify(await state(10)));
+await db.query(`SELECT public.declutter_close_paid_order('${O(20)}'::uuid, 'buyer_no_show', 'buyer', 'no_show', NULL)`);
+check("a missed free pickup puts the others' asks back open", (await state(20)).other_ask === "open", JSON.stringify(await state(20)));
 
 console.log(failures ? `\n${failures} FAIL` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

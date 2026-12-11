@@ -33,10 +33,11 @@ export function CancelFreePickup({ orderId, side, booking }: { orderId: string; 
   const qc = useQueryClient();
   const [asking, setAsking] = useState(false);
   const cancel = useMutation({
-    mutationFn: (backUp: boolean) => cancelFreePickup(orderId, backUp),
-    onSuccess: () => {
+    mutationFn: async (backUp: boolean) => ({ backUp, res: await cancelFreePickup(orderId, backUp) }),
+    onSuccess: ({ backUp, res }) => {
       setAsking(false);
-      toast(t("dfc.done"));
+      // The giver asked to put it back up but is out of Declutter right now: say the item stayed down.
+      toast(t(side === "seller" && backUp && !res.back_up ? "dfc.stayedDown" : "dfc.done"));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),

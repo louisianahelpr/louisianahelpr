@@ -63,6 +63,8 @@ vi.mock("@/lib/declutter/adminProblemCase", async (orig) => ({
   fetchProblemCase: async () => null,
   fetchWaitingOrders: async () => fx.waiting,
 }));
+// FTU-0850: no pickup spot is waiting to be confirmed here (src/test/fixQueue1203/own-3.test.tsx covers one that is).
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), fetchUnconfirmedSpots: async () => [] }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/porchPlaces")>()),
   fetchOrderPorchPlace: async () => fx.place,

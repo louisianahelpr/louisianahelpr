@@ -575,6 +575,8 @@ export const enDeclBuy = {
   "dmt.chatPlace": "Pick a public place together in your order chat, like a busy store or a police station lot. We don't share home addresses.",
   "dbuy.nx.chatMeet": "Message the seller to agree on a place and a time, then book it",
   "dpk.w.chatMeet": "Pick the time you two agreed on",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "dpd.spotUnconfirmed": "The seller still has to confirm the exact spot on the map. Directions show here once they do.",
 } as const;
 
 addEnglish(enDeclBuy);

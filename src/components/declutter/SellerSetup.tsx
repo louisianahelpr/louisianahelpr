@@ -100,7 +100,7 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-pickup="">
             <label htmlFor="setup-address" className="block text-ds-15 font-semibold text-foreground">{tr("dsu.address")}</label>
             <SellerAddressField id="setup-address" ariaLabel={tr("dsu.address")} value={address} place={place} onChange={(a, city) => { setAddress(a); setArea(city); setProblem(null); }} />
-            <AddressNeedsExactSpot typedAddress={address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} />
+            <AddressNeedsExactSpot typedAddress={address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} saving />
             <p className="text-ds-13 text-muted-foreground">{tr("dsu.addressPrivate")}</p>
           </section>
         )}

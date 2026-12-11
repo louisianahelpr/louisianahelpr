@@ -11,6 +11,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const sellerNextFirst = !view && order.side === "seller" && !done | const sellerNextFirst = false && !done
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -60,7 +61,7 @@ vi.mock("./SellerDeliveryOrder", () => ({ SellerDeliveryOrderPanel: () => null }
 vi.mock("./DeclutterAddHelpr", () => ({ AddHelprPanel: () => null }));
 vi.mock("./DeclutterRefundRequest", () => ({ DeclutterRefundPanel: () => null }));
 vi.mock("./DeclutterOrderTalk", () => ({ OrderTalkButton: () => <button type="button" data-talk="">Message the buyer</button> }));
-vi.mock("./DeclutterPorchPlaces", () => ({ OrderPorchPlace: () => null }));
+vi.mock("./DeclutterPorchPlaces", () => ({ OrderPorchPlace: () => null, AfterSpotConfirmed: ({ children }: { children: ReactNode }) => <>{children}</> }));
 
 import { fetchMyCart } from "@/lib/declutter/api";
 import { PaidOrdersSection } from "./DeclutterHandoverViews";

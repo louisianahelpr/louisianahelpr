@@ -109,6 +109,8 @@ const PROVEN: Record<string, string> = {
   check_stale_dispute_settlement_claims: "staleDisputeClaimsClock.pglite.mjs",
   reap_stranded_instant_payouts: "reapInstantPayoutsClock.pglite.mjs",
   detect_stuck_payments: "detectStuckPaymentsClock.pglite.mjs",
+  // FTU-0850, 12-11: once a day to the minute; MUTANT=daily red.
+  declutter_confirm_spot_reminder_sweep: "declutterRoughPickupSpot.pglite.mjs",
 };
 
 /** function -> why it has no fixed-clock probe yet. Each is open work under docs/OPEN.md Q1424. */

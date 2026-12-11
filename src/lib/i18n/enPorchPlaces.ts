@@ -17,6 +17,14 @@ export const enPorchPlaces = {
   "ppk.orderPlace": "Pickup place:",
   // Fix queue 12-03 Q1-06 (DEC-159): a door-pickup seller with more than one place sees the one the buyer picked.
   "ppk.doorPlace": "The buyer comes to:",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "ppk.spot.head": "Confirm your pickup spot",
+  "ppk.spot.sale": "The map couldn't find {address}. When you're there, tap the button so your buyer gets the right spot. You can mark the item ready after that.",
+  "ppk.spot.place": "The map couldn't find this house. When you're there, tap the button so your buyers get the right spot.",
+  "ppk.spot.btn": "I'm at this address",
+  "ppk.spot.btnAria": "I'm at this address, use my location",
+  "ppk.spot.finding": "Finding you…",
+  "ppk.spot.done": "Got it. Your pickup spot is confirmed.",
 } as const;
 
 addEnglish(enPorchPlaces);

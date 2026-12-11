@@ -18,6 +18,7 @@ import {
   saveMyPorchPlace, type MyPorchPlace,
 } from "@/lib/declutter/porchPlaces";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
+import { ConfirmPickupSpot } from "./ConfirmPickupSpot";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { fetchLastSetup } from "@/lib/declutter/lastSetup";
@@ -86,9 +87,9 @@ function PlaceForm({ initial, onDone, free }: { initial: Draft; onDone: () => vo
   const save = useMutation({
     mutationFn: async () => {
       const address = d.address.trim();
-      // A place whose address didn't change keeps its point and area. Anything else needs an exact point: a pick from
-      // the list, an exact lookup, or "I'm at this address". A town or street match stops at the note under the box.
-      const point = d.saved && d.saved.address.trim() === address ? d.saved : await place.locate(address);
+      // A place whose address didn't change keeps its point and area. Anything else is looked up; a town or street match
+      // is saved marked as rough, and the place's row asks to confirm it (FTU-0850, ConfirmPickupSpot).
+      const point = d.saved && d.saved.address.trim() === address ? d.saved : await place.locate(address, { forPickup: true });
       if (!d.area.trim()) throw new Error("no_city_in_address");
       return saveMyPorchPlace({ id: d.id, label: d.label.trim(), address, area: d.area.trim(), lat: point.lat, lng: point.lng, weekdays, windows: d.windows });
     },
@@ -119,7 +120,7 @@ function PlaceForm({ initial, onDone, free }: { initial: Draft; onDone: () => vo
         <label htmlFor={`${uid}-address`} className="block text-ds-14 font-semibold text-foreground">{t("lp.f.address")}</label>
         <SellerAddressField id={`${uid}-address`} ariaLabel={t("lp.f.address")} value={d.address} place={place}
           onChange={(address, area) => { set({ address, area: d.saved && d.saved.address.trim() === address.trim() ? initial.area : area }); setProblem(null); }} />
-        <AddressNeedsExactSpot typedAddress={d.address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} />
+        <AddressNeedsExactSpot typedAddress={d.address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} saving />
         <p className="text-ds-13 text-muted-foreground">{free ? t("lp.pp.privateFree") : t("lp.pp.privatePaid")}</p>
       </div>
       <div className="space-y-1.5" role="group" aria-label={t("lp.pp.hoursHead")} data-place-hours="">
@@ -171,6 +172,7 @@ function PlaceRow({ place, onEdit }: { place: MyPorchPlace; onEdit: () => void }
           </Button>
         </div>
       </div>
+      <ConfirmPickupSpot address={place.address} quiet />
       <ConfirmSheet open={asking} onClose={() => setAsking(false)} title={t("lp.pp.removeQ", { name: place.label })}
         confirmLabel={remove.isPending ? t("lp.pp.removing") : t("lp.pp.removeBtn")} cancelLabel={t("lp.pp.keep")} pending={remove.isPending}
         onConfirm={() => remove.mutate()}>

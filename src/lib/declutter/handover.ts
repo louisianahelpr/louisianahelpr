@@ -521,13 +521,13 @@ export async function fetchOrderPickupWindows(orderId: string): Promise<{ window
   return { windows: rows.map(({ weekday, starts, ends }) => ({ weekday, starts, ends })), latestPickupAt: rows[0]?.latest_pickup_at ?? null };
 }
 
-/** The exact pickup address: the paid buyer and the seller only (rows 27, 98). */
-export async function fetchItemAddress(itemId: string): Promise<{ pickup_address: string; pickup_lat: number; pickup_lng: number } | null> {
+/** The exact pickup address: the paid buyer and the seller only (rows 27, 98). No point for the buyer until the seller confirms it (FTU-0850). */
+export async function fetchItemAddress(itemId: string): Promise<{ pickup_address: string; pickup_lat: number | null; pickup_lng: number | null } | null> {
   const rows = rpcData(
     await supabase.rpc("declutter_item_address", { p_item_id: itemId }),
     (e) => rpcErrorMessage("declutter_item_address", e),
   );
-  return (rows?.[0] ?? null) as { pickup_address: string; pickup_lat: number; pickup_lng: number } | null;
+  return (rows?.[0] ?? null) as { pickup_address: string; pickup_lat: number | null; pickup_lng: number | null } | null;
 }
 
 /**

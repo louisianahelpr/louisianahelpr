@@ -1,10 +1,12 @@
 /**
- * The point for a typed address, shared by the sell form, the bunch and move lists and the return address. A pickup
- * takes only an exact match or the member's own position at the address (lead 2026-10-30): the handover checks refuse
- * anyone 200 m from a stored point, so a street or town point would strand a real seller, buyer or Helpr after the
- * sale. The return address alone may ask for allowApproximate. The lookup module is import()ed here, so it only loads when a lookup is made.
+ * The point for a typed address, shared by the sell form, the bunch and move lists and the return address. An exact
+ * match or the member's own position at the address is the point: the handover checks refuse anyone 200 m from it.
+ * FTU-0850 (owner 2026-12-11): a seller whose house the map can't find may post anyway. `forPickup` (Post and Save only)
+ * gives the street or town point AFTER the server has marked it as rough; until the seller confirms the spot from home
+ * the buyer gets no map point, Helpr delivery isn't priced and the pickup can't be marked ready (20261211171158).
+ * Any other lookup still refuses it. The return address alone may ask for allowApproximate. The lookup module is import()ed here, so it only loads when a lookup is made.
  */
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { metresBetween } from "../../../supabase/functions/_shared/addressMatch";
 import { track } from "@/lib/analytics";
 
@@ -29,11 +31,14 @@ export function useExactAddressPoint(notFoundCode: "invalid_location" | "address
   const [point, setPoint] = useState<AddressPoint | null>(null);
   const [inexact, setInexact] = useState<InexactAddress | null>(null);
   const [locating, setLocating] = useState(false);
+  /** The rough point already marked for this address: one Post asks for it more than once. */
+  const rough = useRef<AddressPoint | null>(null);
 
   /** The saved point for this address, or throws Error(<code>) for declutterErrorMessage. */
-  const locate = useCallback(async (raw: string, opts?: { allowApproximate?: boolean }): Promise<AddressPoint & { approximate?: boolean }> => {
+  const locate = useCallback(async (raw: string, opts?: { allowApproximate?: boolean; forPickup?: boolean }): Promise<AddressPoint & { approximate?: boolean }> => {
     const address = raw.trim();
     if (point && point.address === address) return point;
+    if (opts?.forPickup && rough.current?.address === address) return { ...rough.current, approximate: true };
     const { lookUpAddress } = await import("@/lib/addressLookup");
     const found = await lookUpAddress(address);
     if (found.status === "exact") {
@@ -46,6 +51,14 @@ export function useExactAddressPoint(notFoundCode: "invalid_location" | "address
     if (found.status === "approximate" && opts?.allowApproximate) return { lat: found.lat, lng: found.lng, address, approximate: true };
     if (found.status === "approximate") {
       setInexact({ address, near: { lat: found.lat, lng: found.lng } });
+      if (opts?.forPickup) {
+        // Marked first: a rough point the server doesn't know about would be given to the buyer as the house.
+        const { markRoughPickupPoint } = await import("@/lib/declutter/confirmSpot");
+        if (await markRoughPickupPoint(found.lat, found.lng)) {
+          rough.current = { lat: found.lat, lng: found.lng, address };
+          return { ...rough.current, approximate: true };
+        }
+      }
       throw refused("address_not_exact");
     }
     setInexact(null);

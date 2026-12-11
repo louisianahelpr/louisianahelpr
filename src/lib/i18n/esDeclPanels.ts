@@ -729,4 +729,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dmt.chatPlace": "Elijan juntos un lugar público en el chat del pedido, como una tienda concurrida o el estacionamiento de la policía. No compartimos la dirección de nadie.",
   "dbuy.nx.chatMeet": "Escríbale al vendedor para acordar un lugar y una hora, y luego resérvela",
   "dpk.w.chatMeet": "Elija la hora que acordaron",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "dpd.spotUnconfirmed": "El vendedor todavía tiene que confirmar el lugar exacto en el mapa. Las indicaciones aparecen aquí cuando lo haga.",
 };

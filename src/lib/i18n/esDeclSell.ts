@@ -949,4 +949,9 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   // Fix queue 12-03 Q4-95 DEC-247.
   "dpr.loadErr": "No pudimos cargar el reporte del problema.",
   "dpr.photosErr": "No pudimos cargar las fotos.",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "dsl.exactSpot.postNow": "Puede publicar ahora. Antes de su primera recogida le pediremos que confirme el lugar desde su casa.",
+  "dsl.exactSpot.saveNow": "Puede guardarla ahora. Antes de su primera recogida le pediremos que confirme el lugar desde su casa.",
+  "dsl.exactSpot.noDelivery": "La entrega con Helpr no se ofrece hasta que confirme el lugar.",
+  "dsl.exactSpot.hereNow": "¿Está en esta dirección ahora? Use su ubicación para marcar el lugar hoy. Solo lo marca en nuestro mapa. Los compradores solo ven la dirección que escribió después de pagar, y un Helpr de entregas la ve cuando acepta el trabajo. O revise que la dirección no tenga un error.",
 };

@@ -3872,6 +3872,36 @@ export type Database = {
         }
         Relationships: []
       }
+      declutter_rough_pickup_points: {
+        Row: {
+          created_at: string
+          lat: number
+          lng: number
+          reminded_at: string | null
+          reminded_order: string | null
+          reminders: number
+          seller_id: string
+        }
+        Insert: {
+          created_at?: string
+          lat: number
+          lng: number
+          reminded_at?: string | null
+          reminded_order?: string | null
+          reminders?: number
+          seller_id: string
+        }
+        Update: {
+          created_at?: string
+          lat?: number
+          lng?: number
+          reminded_at?: string | null
+          reminded_order?: string | null
+          reminders?: number
+          seller_id?: string
+        }
+        Relationships: []
+      }
       declutter_porch_places: {
         Row: {
           address: string
@@ -20127,6 +20157,12 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: { address: string; area: string; label: string; lat: number; lng: number; weekdays: number[] }[]
       }
+      declutter_mark_rough_pickup_point: { Args: { p_lat: number; p_lng: number }; Returns: undefined }
+      declutter_my_unconfirmed_spots: { Args: never; Returns: { address: string; order_ids: string[] }[] }
+      declutter_confirm_pickup_spot: { Args: { p_address: string; p_lat: number; p_lng: number }; Returns: number }
+      declutter_order_rough_spots: { Args: { p_order_id: string }; Returns: { address: string; lat: number; lng: number }[] }
+      declutter_confirm_spot_reminder_sweep: { Args: never; Returns: number }
+      declutter_refuse_rough_delivery: { Args: { p_buyer: string; p_lines: string[]; p_seller: string }; Returns: undefined }
       declutter_order_pickup_points: {
         Args: { p_order_id: string }
         Returns: { address: string; lat: number; lng: number }[]

@@ -80,6 +80,8 @@ vi.mock("@/lib/declutter/meetup", async (orig) => ({ ...(await orig<typeof impor
 // F344: the last listing's area, the one a new listing uses while no place is saved (useSavedPickup's read).
 vi.mock("@/lib/declutter/lastSetup", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/lastSetup")>()), fetchLastSetup: async () => lastSetup.value }));
 const lastSetup = { value: null as unknown };
+// FTU-0850: no pickup spot is waiting to be confirmed here (src/test/fixQueue1203/own-3.test.tsx covers one that is).
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), fetchUnconfirmedSpots: async () => [] }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/porchPlaces")>()), fetchMyPorchPlaces: async () => state.places }));
 
 function open() {

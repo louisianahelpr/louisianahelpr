@@ -178,7 +178,7 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
       )}
       <ConfirmSheet open={!!asking} title={t("lfs.ap.removeQ", { title: asking?.title ?? "" })} confirmLabel={t("lfs.ap.removeConfirm")} pending={decline.isPending} destructive plain
         testId="listed-decline" onConfirm={() => asking && decline.mutate(asking.item_id)} onClose={() => setAsking(null)}>
-        {t("lfs.ap.removeBody", { who })}
+        {t("lfs.ap.removeBody", { who: asking?.helpr_first_name || who })}
       </ConfirmSheet>
     </section>
   );

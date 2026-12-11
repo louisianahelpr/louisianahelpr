@@ -487,7 +487,7 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
     // (buyer_restarted_checkout keeps the card fee). Owner 2026-11-20: a Declutter checkout never carries the fee
     // (declutter_start_checkout freezes 0), so only an open order made before that, with a fee, is replaced.
     const feeChanged = page.status === "open" && Number(open.setup_fee_cents ?? 0) !== 0;
-    if (page.status === "open" && (open.handover !== handover || slotChanged || spotChanged || bundleChanged || linesChanged || pickupChanged || feeChanged || quoteChanged || deliveryChanged)) {
+    if (page.status === "open" && (linesChanged || open.handover !== handover || slotChanged || spotChanged || bundleChanged || pickupChanged || feeChanged || quoteChanged || deliveryChanged)) {
       // Owner 2026-10-28: a way the seller did not tick must not cost the buyer their open page either
       // (declutter_start_checkout refuses it: handover_not_offered; the RPC stays the protection).
       const notOffered = await handoverNotOffered(admin, user.id, sellerId, handover);

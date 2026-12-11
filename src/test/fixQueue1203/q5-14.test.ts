@@ -7,7 +7,9 @@
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | soonestUsableGift(gifts, giftRefused, payCents)?.id | undefined
  * @mutate src/components/declutter/DeclutterTradeViews.tsx |               navigate(`/declutter?view=cart&paid=1 | 
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | data-ways-loading="" | 
- * @mutate supabase/functions/declutter-checkout/index.ts | slotChanged || spotChanged || bundleChanged || linesChanged | slotChanged || spotChanged || bundleChanged
+ * @mutate supabase/functions/declutter-checkout/index.ts | (linesChanged || open.handover !== handover | (open.handover !== handover
+ * @mutate src/components/declutter/DeclutterGiftPicker.tsx | if (holding && gifts.length === 0) | if (false && gifts.length === 0)
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx | i > 0 ? " max-lg:border-t | i > 99 ? " max-lg:border-t
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -57,8 +59,17 @@ describe("Q5-14", () => {
 
   it("DEC-141: a changed set of cart lines closes the open page before the order is replaced", () => {
     expect(edge).toContain("async function linesChangedSinceOrder(");
-    expect(edge).toContain("slotChanged || spotChanged || bundleChanged || linesChanged");
+    expect(edge).toContain("(linesChanged || open.handover !== handover");
     expect(edge).toMatch(/\.eq\("order_id", orderId\)\.eq\("status", "in_cart"\)/);
     expect(edge.indexOf("linesChanged = changed")).toBeLessThan(edge.indexOf("const feeChanged"));
+  });
+
+  it("DEC-147: a pulse block holds the gift picker's place while the spendable read is pending and a gift is cached", () => {
+    expect(giftPicker).toMatch(/if \(holding && gifts\.length === 0\) return <div className="h-\[88px\] animate-pulse rounded-2xl[^"]*"[^>]*aria-hidden="true"/);
+    expect(viewCode).toContain('holding={!spendable.settled && qc.getQueriesData<unknown>({ queryKey: ["gift-cards-received"');
+  });
+
+  it("DEC-145: on a phone, checkouts after the first get a top rule so two sellers do not run together", () => {
+    expect(viewCode).toContain('i > 0 ? " max-lg:border-t max-lg:border-border max-lg:pt-4" : ""');
   });
 });

@@ -345,7 +345,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
         checkout (choices included), not only within the summary's own height. */}
     <div className="min-w-0 space-y-3 max-lg:contents lg:sticky lg:top-4" data-checkout-summary="">
       <DeclutterGiftPicker gifts={gifts} refused={giftRefused} value={gift?.id ?? null} split={split} error={giftError}
-        setAside={setAside && !(setAside.id in giftRefused) ? setAside : null}
+        setAside={setAside && !(setAside.id in giftRefused) ? setAside : null} holding={!spendable.settled && qc.getQueriesData<unknown>({ queryKey: ["gift-cards-received", spendable.userId] }).some(([, d]) => Array.isArray(d) && d.length > 0)}
         onChange={(id) => { setGiftPick(id); setGiftError(null); }} />
       {/* BUY-34: the notes sit beside the <dl>; a <p> inside one fails axe's definition-list rule. */}
       {/* Q2637 (measured 11-02 at 1440): with bg-card the T2 rule (index.css :where(.bg-card)) made the border
@@ -560,7 +560,7 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
           // The Free section (20261027170717): an all-free group never reaches a payment page.
           const allFree = lines.every((l) => l.price_cents === 0);
           return (
-            <section key={key} className="rounded-2xl border border-border bg-card p-4 space-y-3 scroll-mt-4 max-lg:border-0 max-lg:bg-transparent max-lg:p-0" aria-label={t("dbuy.co.checkoutN", { n: i + 1 })} data-checkout-seller={sellerId} data-checkout-kind={trade ? "trade" : "paid"}>
+            <section key={key} className={`rounded-2xl border border-border bg-card p-4 space-y-3 scroll-mt-4 max-lg:border-0 max-lg:bg-transparent max-lg:p-0${i > 0 ? " max-lg:border-t max-lg:border-border max-lg:pt-4" : ""}`} aria-label={t("dbuy.co.checkoutN", { n: i + 1 })} data-checkout-seller={sellerId} data-checkout-kind={trade ? "trade" : "paid"}>
               {/* Board 161: several items from one seller are one checkout, one pickup and ONE buyer fee on the total. */}
               {/* Said once (lead 2026-10-28: the card read "From one seller · one checkout" then "One checkout, one pickup,
                   one payment."): the heading names the checkout, the line under it (2+ items) what they share. */}

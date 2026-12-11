@@ -15,9 +15,24 @@ export interface DeleteRefusal {
    * "job" and "series": poster (they posted it) or worker (they are the Helpr).
    */
   side: DeleteRefusalSide | null;
+  /** DEC-508: which Declutter check blocked, for its own words. */
+  why: DeleteRefusalWhy | null;
   /** The server's own sentence, shown only when the code is unknown. */
   message: string;
 }
+
+type DeleteRefusalWhy = "cart_buyer" | "cart_seller" | "payout" | "problem" | "refund" | "refund_declined";
+
+const WHYS: readonly DeleteRefusalWhy[] = ["cart_buyer", "cart_seller", "payout", "problem", "refund", "refund_declined"];
+
+const WHY_BODY: Readonly<Record<DeleteRefusalWhy, MsgKey>> = {
+  cart_buyer: "deleteRefusal.declutterCartBuyer",
+  cart_seller: "deleteRefusal.declutterCartSeller",
+  payout: "deleteRefusal.declutterPayout",
+  problem: "deleteRefusal.declutterProblem",
+  refund: "deleteRefusal.declutterRefund",
+  refund_declined: "deleteRefusal.declutterRefundDeclined",
+};
 
 type DeleteRefusalSide = "buyer" | "seller" | "poster" | "worker";
 
@@ -32,7 +47,8 @@ export function readDeleteRefusal(err: unknown, body: Record<string, unknown> | 
   if (status !== 409) return null;
   const code = typeof body?.code === "string" && (CODES as readonly string[]).includes(body.code) ? (body.code as DeleteRefusalCode) : null;
   const side = typeof body?.side === "string" && (SIDES as readonly string[]).includes(body.side) ? (body.side as DeleteRefusalSide) : null;
-  return { code, side, message };
+  const why = typeof body?.why === "string" && (WHYS as readonly string[]).includes(body.why) ? (body.why as DeleteRefusalWhy) : null;
+  return { code, side, why, message };
 }
 
 /** A Helpr's job (or held series dates) is on Working; the poster's, or an older deploy with no side, on Posted. */
@@ -55,6 +71,10 @@ export function deleteRefusalView(r: DeleteRefusal): { body: MsgKey | null; acti
       return { body: "deleteRefusal.job", action: { label: "deleteRefusal.openMyJobs", to: jobsTab(r.side) } };
     case "declutter":
       // A Declutter sale not held yet, or a Helpr delivery (task, pay, a pay raise) still running: not a job.
+      if (r.why) {
+        const tab = r.why === "cart_buyer" ? "buying" : r.why === "payout" ? null : "selling";
+        return { body: WHY_BODY[r.why], action: { label: "deleteRefusal.openDeclutter", to: tab ? `/declutter?tab=${tab}` : "/declutter" } };
+      }
       return { body: "deleteRefusal.declutter", action: { label: "deleteRefusal.openDeclutter", to: "/declutter" } };
     case "declutter_held":
       return { body: "deleteRefusal.declutterHeld", action: { label: "deleteRefusal.openDeclutter", to: r.side === "seller" ? "/declutter?tab=selling" : "/declutter?tab=buying" } };

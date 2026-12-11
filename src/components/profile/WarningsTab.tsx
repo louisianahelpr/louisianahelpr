@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { declutterReopensOn, fetchMyActiveStrikeEnds } from "@/lib/declutter/strikes";
 import { strikeNoteForMember } from "@/components/profile/strikeNote";
+import { StrikeReasons } from "@/components/declutter/DeclutterTabHeads";
 import { ApplicationsPausedRow } from "@/components/profile/ApplicationsPausedRow";
 
 type Violation = {
@@ -201,8 +202,9 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
                         {Array.from({ length: segments }, (_, i) => (
                           <span
                             key={i}
-                            className={`h-1.5 w-10 rounded-full transition-colors ${
-                              i < filled ? palette.fill : "bg-[hsl(var(--olivewood)/0.15)]"
+                            className={`h-2 w-10 rounded-full transition-colors ${
+                              /* V-419: an empty segment is an outlined pill, not a bare gray bar that reads as a loading skeleton. */
+                              i < filled ? `${palette.fill} border border-transparent` : "bg-transparent border border-[hsl(var(--olivewood)/0.45)]"
                             }`}
                           />
                         ))}
@@ -235,7 +237,7 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
             // FTU-1391 (Q3-03): no "0 of 3 strikes" meter for a member in good standing.
             // FTU-0587 (Q3-03 review 2): a row no ladder counts (low ratings, a dismissed or forgiven case) still shows
             // below, so "No warnings or violations on record" is only for an empty history.
-            return renderHero(CheckCircle2, "primary", t("acct.good"), violations.length > 0 && declutterStrikeEnds.length === 0 ? t("acct.goodBodyHasHistory")
+            return renderHero(CheckCircle2, "primary", declutterStrikeEnds.length >= 3 ? t("acct.goodDeclutterPaused") : t("acct.good"), violations.length > 0 && declutterStrikeEnds.length === 0 ? t("acct.goodBodyHasHistory")
               : declutterStrikeEnds.length > 0 ? t("acct.goodBodyDeclutter") : t("acct.goodBody"), false);
           })()}
 
@@ -271,12 +273,17 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
               <p className="font-sans font-semibold text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>
                 {declutterStrikeEnds.length > 3 ? t("acct.declutterStrikesMany", { n: declutterStrikeEnds.length }) : t("acct.declutterStrikes", { n: declutterStrikeEnds.length })}
               </p>
+              {/* DEC-507: each strike's reason and the day it goes away, the same list Declutter shows. */}
+              {user?.id && <StrikeReasons userId={user.id} />}
               <p className="font-sans leading-relaxed text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                 {/* DEC-506 (Q4-34): at 3 or more, the day Declutter opens again, not the next strike's day. */}
                 {declutterStrikeEnds.length >= 3
                   ? t("acct.declutterOpensOn", { day: formatShortDate(declutterReopensOn(declutterStrikeEnds) ?? declutterStrikeEnds[0]) })
                   : t("acct.declutterStrikeEnds", { day: formatShortDate(declutterStrikeEnds[0]) })}
               </p>
+              <Link to="/declutter?tab=selling" data-declutter-strikes-link="" className="inline-block font-sans text-ds-13 font-semibold underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
+                {t("acct.declutterSeeThem")}
+              </Link>
             </div>
           )}
 
@@ -309,6 +316,15 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
                       {v.created_at ? formatTimestamp(v.created_at) : "—"}
                     </span>
                   </div>
+                  {/* FTU-0588: a way to say it was wrong, on the card itself. */}
+                  <Link
+                    to={`/support?topic=message&subject=${encodeURIComponent(t("acct.disputeSubject", { date: v.created_at ? formatShortDate(v.created_at) : "", type: typeLabel(v.violation_type) }))}`}
+                    data-warning-dispute=""
+                    className="inline-block font-sans text-ds-13 font-semibold underline underline-offset-2"
+                    style={{ color: "hsl(var(--bark))" }}
+                  >
+                    {t("acct.disputeLink")}
+                  </Link>
                   {memberNote(v) && (
                     <p className="font-sans leading-relaxed text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
                       {memberNote(v)}

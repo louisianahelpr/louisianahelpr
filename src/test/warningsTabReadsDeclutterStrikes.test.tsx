@@ -10,7 +10,7 @@
  *      src/lib/declutter/strikes.ts, Declutter's count (fetchMyActiveStrikes) is derived from the same reader the
  *      Warnings tab uses (fetchMyActiveStrikeEnds), and the Warnings tab imports it.
  *   2. Rendered: with one live Declutter strike and no account violations, the Warnings tab shows
- *      "Declutter: 1 of 3 strikes" with the day it goes away, and never "No warnings or violations on record".
+ *      "Declutter: 1 of 3 strikes (buying and selling)" with the day it goes away, and never "No warnings or violations on record".
  */
 // @mutate src/components/profile/WarningsTab.tsx |           {declutterStrikeEnds.length > 0 && ( |           {false && (
 // @mutate src/components/profile/WarningsTab.tsx | declutterStrikeEnds.length > 0 ? t("acct.goodBodyDeclutter") : t("acct.goodBody") | t("acct.goodBody")
@@ -62,7 +62,7 @@ describe("the Warnings tab and Declutter read one strikes source (deep audit 112
   it("one live Declutter strike shows on the Warnings tab, and the all-clear sentence does not", async () => {
     ends.value = ["2027-06-01T12:00:00Z"];
     renderTab();
-    expect(await screen.findByText("Declutter: 1 of 3 strikes")).toBeTruthy();
+    expect(await screen.findByText("Declutter: 1 of 3 strikes (buying and selling)")).toBeTruthy();
     expect(screen.getByText(/The next one goes away Jun 1, 2027\./)).toBeTruthy();
     expect(screen.queryByText("No warnings or violations on record.")).toBeNull();
   });

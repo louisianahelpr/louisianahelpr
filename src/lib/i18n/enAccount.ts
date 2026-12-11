@@ -37,8 +37,8 @@ export const enAccount = {
   "acct.strikeN": "Strike {n} of 3",
   "acct.good": "Good standing",
   "acct.goodBody": "No warnings or violations on record.",
-  "acct.goodBodyDeclutter": "No account warnings. Your Declutter strikes are below.",
-  "acct.declutterStrikes": "Declutter: {n} of 3 strikes",
+  "acct.goodBodyDeclutter": "Account: 0 of 3 strikes (jobs and messages). Your Declutter strikes are below.",
+  "acct.declutterStrikes": "Declutter: {n} of 3 strikes (buying and selling)",
   "acct.declutterStrikeEnds": "The next one goes away {day}. At 3 strikes you can't buy or sell on Declutter until one goes away.",
   "acct.strikesOf3": "{n} of 3 strikes",
   "acct.strikesOf3Label": "{n} of 3 strikes on the 3-strike system",
@@ -604,7 +604,7 @@ export const enAccount = {
   "gc.rp.since": "since {date}",
   "gc.rp.checkPerson": "Check it's the right person before you pay.",
   // DEC-506 (Q4-34): at 3 or more Declutter strikes, the day Declutter opens again (not the next strike's day).
-  "acct.declutterStrikesMany": "Declutter: {n} strikes",
+  "acct.declutterStrikesMany": "Declutter: {n} strikes (buying and selling)",
   "acct.declutterOpensOn": "Declutter opens again for you on {day}, when you're back under 3 strikes.",
   "sh.saved.howHiring": "How hiring works",
   "acct.workRecordWhat": "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.",
@@ -684,6 +684,11 @@ export const enAccount = {
   // FTU-1658 (Q3-36): an admin's "Restrict applications", on Warnings and strikes (ApplicationsPausedRow).
   "acct.appsPausedUntil": "Applications paused until {when}",
   "acct.appsPausedBody": "Our team paused your job applications. It ends on its own at that time. Questions? Message our team from Help.",
+  // DEC-507 / FTU-0588 (Q4-128).
+  "acct.goodDeclutterPaused": "Good standing, Declutter paused",
+  "acct.declutterSeeThem": "See them in Declutter",
+  "acct.disputeLink": "Think this is a mistake? Tell us",
+  "acct.disputeSubject": "Warning on {date}: {type}",
 } as const;
 
 addEnglish(enAccount);

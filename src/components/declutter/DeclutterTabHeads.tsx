@@ -92,7 +92,7 @@ export function StrikeCount({ userId, full = true, pausedOnly = false }: { userI
 }
 
 /** Each active strike's reason and the day it goes away (deep audit 11-22 #40). */
-function StrikeReasons({ userId }: { userId: string }) {
+export function StrikeReasons({ userId }: { userId: string }) {
   const rows = useQuery({ queryKey: ["declutter", "strikes", userId, "reasons"], queryFn: () => fetchMyActiveStrikeReasons(userId) });
   if (rows.isError) return <ErrorState variant="inline" title={t("dsl.strike.whyFailed")} onRetry={() => void rows.refetch()} />;
   if (!rows.data?.length) return null;

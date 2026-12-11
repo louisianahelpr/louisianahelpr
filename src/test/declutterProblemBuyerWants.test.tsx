@@ -1,5 +1,5 @@
 /**
- * F360a (whole-app audit 11-10; owner pop-up 11-11 ~2:10 PM): "Report a problem adds 'Refund me' vs 'Swap / fix it'
+ * F360a (whole-app audit 11-10; owner pop-up 11-11 ~2:10 PM): "Report a problem adds 'Refund me' vs 'Fix it or swap it'
  * choice; refund rules unchanged." A first-timer did not know whether to ask for money back or a swap.
  *
  * The buyer's item report (damaged, not as described, something else) asks "What would make it right?"; the choice is
@@ -39,14 +39,14 @@ const wrap = (ui: React.ReactNode) => render(<MemoryRouter><QueryClientProvider 
 
 beforeEach(() => { calls.report = []; calls.wants = []; });
 
-describe("F360a: Refund me or Swap / fix it", () => {
+describe("F360a: Refund me or Fix it or swap it", () => {
   it("the buyer's item report asks, and the choice is saved on the report after it is sent", async () => {
     wrap(<ProblemForm orderId="o1" side="buyer" stage="handover" open onOpenChange={() => undefined} />);
     expect(screen.queryByRole("radiogroup", { name: "What would make it right?" })).toBeNull(); // not before a reason
     fireEvent.click(screen.getByRole("radio", { name: "It's damaged" }));
     const group = screen.getByRole("radiogroup", { name: "What would make it right?" });
-    expect([...group.querySelectorAll('[role="radio"]')].map((r) => r.textContent)).toEqual(["Refund me", "Swap / fix it"]);
-    fireEvent.click(screen.getByRole("radio", { name: "Swap / fix it" }));
+    expect([...group.querySelectorAll('[role="radio"]')].map((r) => r.textContent)).toEqual(["Refund me", "Fix it or swap it"]);
+    fireEvent.click(screen.getByRole("radio", { name: "Fix it or swap it" }));
     fireEvent.change(screen.getByLabelText("Tell us what happened"), { target: { value: "The leg is cracked through." } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await waitFor(() => expect(calls.wants).toEqual([["p1", "swap_fix"]]));

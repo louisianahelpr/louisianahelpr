@@ -96,7 +96,7 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
       </>)}
       <label htmlFor={`dcl-note-${orderId}`} className="block text-xs font-medium">{t("dpf.tellUs")}</label>
       <Textarea id={`dcl-note-${orderId}`} className={input} maxLength={1000} rows={3} value={note} onChange={(e) => setNote(e.target.value)}
-        placeholder={t("dpf.placeholder")} />
+        placeholder={t(side === "seller" ? "dpf.placeholder.seller" : "dpf.placeholder")} />
       {/* BUY-35: one letter isn't a report; the same floor as Jobs' dispute (and said, so Send isn't dark for no reason). */}
       {note.trim().length > 0 && note.trim().length < DISPUTE_DETAILS_MIN && (
         <p className="text-ds-12 text-muted-foreground" data-problem-note-short="">{t("dpf.more", { n: DISPUTE_DETAILS_MIN - note.trim().length })}</p>
@@ -107,7 +107,7 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
       <p className="text-ds-12 text-muted-foreground" data-problem-after="">{t("dpf.after")}</p>
       {/* F388: one main button; "Not now" is the quiet way out, not a second button the same size. */}
       <div className="flex flex-col items-start gap-1">
-        <Button type="button" variant="primary" size="sm" className="w-full text-sm font-semibold sm:w-auto" disabled={send.isPending || !reason || note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>{t("dpf.send")}</Button>
+        <Button type="button" variant="primary" size="sm" className="w-full text-sm font-semibold sm:w-auto" disabled={send.isPending || !reason || note.trim().length < DISPUTE_DETAILS_MIN} onClick={() => send.mutate()}>{t(send.isPending ? "dpf.sending" : "dpf.send")}</Button>
         <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold" onClick={() => setOpen(false)}>{t("dpf.notNow")}</Button>
       </div>
     </div>

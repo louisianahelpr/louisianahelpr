@@ -5,3 +5,7 @@ import type { OrderTalkListRow } from "./orderTalk";
 export function unreadOrderTalks<T extends Pick<OrderTalkListRow, "unread">>(rows: readonly T[]): T[] {
   return rows.filter((r) => r.unread === true);
 }
+
+/** DEC-464: the Messages badge (useOrderTalksInBadge) listens for this window event. Messages sends it with
+ *  detail { unread } when its own order chat read answers; reading a chat sends it bare, and the badge reads again. */
+export const ORDER_TALKS_UNREAD_EVENT = "lh-order-talks-unread";

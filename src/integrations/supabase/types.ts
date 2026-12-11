@@ -20229,6 +20229,8 @@ export type Database = {
       }
       declutter_delivery_tip_open: { Args: { p_order_id: string }; Returns: boolean }
       declutter_order_items_named: { Args: { p_order_id: string }; Returns: string }
+      declutter_pair_items_named: { Args: { p_buyer: string; p_seller: string }; Returns: string }
+      declutter_talk_who: { Args: { p_recipient: string; p_sender: string; p_side: string }; Returns: string }
       declutter_paid_next_step: { Args: { p_order_id: string }; Returns: string }
       declutter_pickup_anchor: {
         Args: { p_pickup_day: string; p_slot_start: string }

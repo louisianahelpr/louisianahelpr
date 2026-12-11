@@ -335,6 +335,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.bv.cantReadN": "No pudimos leer estas {n} fotos. Toque Ordenar de nuevo para intentarlo otra vez.",
   "lp.bv.notSorted1": "1 foto aún no está ordenada: {why} Se guarda abajo. Toque Ordenar de nuevo.",
   "lp.bv.notSortedN": "{n} fotos aún no están ordenadas: {why} Se guardan juntas abajo. Toque Ordenar de nuevo.",
+  "lp.bv.thatItem": "ese artículo",
   "lp.bv.alreadyListed": "\"{name}\" ya estaba publicado, así que sigue publicado. Puede retirarlo en Vendiendo.",
   "lp.bv.draftNotRemoved": "No pudimos quitar el borrador de \"{name}\": {why} Puede retirarlo en Vendiendo.",
   "lp.bv.cantWrite": "No pudimos escribir \"{name}\": {why}",

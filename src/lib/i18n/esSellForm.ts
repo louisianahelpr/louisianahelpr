@@ -251,6 +251,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.pg.adding": "Agregando fotos ({n} de {total})",
   "sf.pg.sortingFound": "Separando en artículos ({n} encontrados hasta ahora)",
   "sf.pg.sorting": "Separando en artículos",
+  "sf.pg.photosSorting": "Fotos que se están separando",
   "sf.pg.writing": "Escribiendo cada anuncio",
   "sf.pg.reading": "Leyendo sus fotos",
   "sf.pg.readingNow": "Leyendo sus fotos…",

@@ -278,7 +278,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
 
   function nameOf(key: string): string {
     const i = items.findIndex((it) => it.key === key);
-    return i < 0 ? "that item" : bunchItemName(items[i], i);
+    return i < 0 ? t("lp.bv.thatItem") : bunchItemName(items[i], i);
   }
 
   /** Open a row and go to the field it needs. */
@@ -312,7 +312,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   }
 
   async function takeDownDraft(id: string, item: BunchItem) {
-    const name = item.title.trim() || "that item";
+    const name = item.title.trim() || t("lp.bv.thatItem");
     try {
       const done = await removeBunchDraft(id);
       // Undo must not bring back an item that is already up.

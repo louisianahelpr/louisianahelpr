@@ -412,7 +412,7 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   drop_pct_unavailable: "Choosing how much the price drops isn't ready yet. Pick 5% for now, or turn price drops off.",
   // declutter-ai-draft draft mode for a NEW listing (photos in the request, owner 2026-10-28).
   item_photos_invalid: "We couldn't read those photos. Use photos you took, not screenshots, or fill in the details yourself.",
-  ai_rate_limited: "The photo tool needs a break. Try again in about an hour, or fill these in yourself.",
+  ai_rate_limited: "The photo tool needs a break. Try again a little later, or fill these in yourself.",
   // DEC-128: declutter-checkout's Stripe mode refusals (code stripe_mode_refused, keyed by reason), its 429, and
   // shipping_test_only, in Declutter words (they fell to "check your connection" before).
   stripe_mode_mixed_parties: "This item belongs to a real member and you're on a test account, so it can't be bought. Nothing was charged.",

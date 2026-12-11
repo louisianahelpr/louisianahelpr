@@ -287,7 +287,7 @@ export const enDeclErrors = {
   "de.room_photos_invalid": "Add 1 to 4 room photos. Use photos you took, not screenshots.",
   "de.drop_pct_unavailable": "Choosing how much the price drops isn't ready yet. Pick 5% for now, or turn price drops off.",
   "de.item_photos_invalid": "We couldn't read those photos. Use photos you took, not screenshots, or fill in the details yourself.",
-  "de.ai_rate_limited": "The photo tool needs a break. Try again in about an hour, or fill these in yourself.",
+  "de.ai_rate_limited": "The photo tool needs a break. Try again a little later, or fill these in yourself.",
   "de.geocode_unavailable": "We couldn't look up addresses just now. Try again in a minute.",
   "de.photo_unavailable": "That photo couldn't load. Try again.",
   "de.raise_unavailable": "Raising the pay isn't available yet. Nothing was charged.",

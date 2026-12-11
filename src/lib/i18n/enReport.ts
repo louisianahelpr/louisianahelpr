@@ -55,7 +55,7 @@ export const enReport = {
   "rep.title.declutter_item": "Report listing",
   "rep.q.declutter_item": "What's wrong with this listing?",
   "rep.noun.declutter_item": "listing",
-  "rep.title.declutter_wanted": "Report wanted post",
+  "rep.title.declutter_wanted": "Report Wanted post",
   "rep.q.declutter_wanted": "What's wrong with this Wanted post?",
   "rep.noun.declutter_wanted": "Wanted post",
   "rep.title.declutter_question": "Report question",

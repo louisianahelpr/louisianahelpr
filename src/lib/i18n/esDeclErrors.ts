@@ -285,7 +285,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.room_photos_invalid": "Agregue de 1 a 4 fotos del cuarto. Use fotos que usted tomó, no capturas de pantalla.",
   "de.drop_pct_unavailable": "Elegir cuánto baja el precio aún no está listo. Elija 5% por ahora, o apague las bajadas de precio.",
   "de.item_photos_invalid": "No pudimos leer esas fotos. Use fotos que usted tomó, no capturas de pantalla, o llene los detalles usted mismo.",
-  "de.ai_rate_limited": "La herramienta de fotos necesita un descanso. Vuelva a intentarlo en más o menos una hora, o llene los datos usted.",
+  "de.ai_rate_limited": "La herramienta de fotos necesita un descanso. Vuelva a intentarlo un poco más tarde, o llene los datos usted.",
   "de.geocode_unavailable": "No pudimos buscar direcciones ahora. Vuelva a intentarlo en un minuto.",
   "de.photo_unavailable": "Esa foto no pudo cargar. Vuelva a intentarlo.",
   "de.raise_unavailable": "Subir el pago aún no está disponible. No se cobró nada.",

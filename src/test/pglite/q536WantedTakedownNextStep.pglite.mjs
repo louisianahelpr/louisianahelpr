@@ -73,7 +73,7 @@ await q(`INSERT INTO public.declutter_wanted (id, user_id, what, expires_at) VAL
 await q(`INSERT INTO public._who VALUES ($1)`, [ADMIN]);
 const r = await q(`SELECT public.declutter_admin_take_down_wanted($1, 'Selling, not asking.') AS r`, [BAD]);
 const down = await q(`SELECT title, body FROM public.notes`);
-ok(Array.isArray(down) && down.length === 1 && down[0].body === `Your Wanted post for "stroller" was taken down: Selling, not asking. You can post a new Wanted that follows the rules from the Wanted tab.`,
+ok(Array.isArray(down) && down.length === 1 && down[0].body === `Your Wanted post for "stroller" was taken down: Selling, not asking. You can make a new Wanted post that follows the rules from the Wanted tab.`,
   `DEC-448 the take-down notice ends with the next step (${JSON.stringify({ r, down })})`);
 const gone = await q(`SELECT status, removed_at IS NOT NULL AS removed FROM public.declutter_wanted WHERE id = $1`, [BAD]);
 ok(Array.isArray(gone) && gone[0]?.status === "closed" && gone[0]?.removed === true, "the take-down still closes and removes the post");

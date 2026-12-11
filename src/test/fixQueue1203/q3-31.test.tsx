@@ -219,4 +219,12 @@ describe("Q3-31", () => {
     expect(enSellForm["sf.hl.hireBody"]).toBe("They come over, take the photos and write the listings in the app for you. You approve each one before it goes on sale. You set what you pay them.");
     expect(esSellForm["sf.hl.hireBody" as keyof typeof esSellForm]).toMatch(/aprueba cada uno/);
   });
+
+  it("FTU-1180: each manager hit shows the member's photo and Send offer asks first (also proved in q1-03 DEC-524)", () => {
+    const panel = readFileSync(join(process.cwd(), "src/components/declutter/ManagerPanel.tsx"), "utf8");
+    expect(panel).toContain("data-member-hit-photo");
+    expect(panel).toContain("src={m.avatar_url}");
+    expect(panel).toContain('testId="manager-confirm"');
+    expect(panel).toContain("onConfirm={() => send.mutate()}");
+  });
 });

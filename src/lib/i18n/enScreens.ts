@@ -346,6 +346,13 @@ export const enScreens = {
   // Q2-04 review: a shop still owed a payout, and a Declutter sale or delivery still running, get their own words.
   "deleteRefusal.shopPayout": "Your shop is still owed a payout for an order. You can delete your account once it's paid.",
   "deleteRefusal.declutter": "You have a Declutter sale or delivery still in progress. Let it finish, or cancel it from the order. Then you can delete your account.",
+  // DEC-508: each Declutter block on deleting an account says its own thing, not the jobs sentence.
+  "deleteRefusal.declutterCartBuyer": "You have a Declutter item waiting for checkout. Pay for it or take it out of your cart in Declutter > Buying, then try again.",
+  "deleteRefusal.declutterCartSeller": "Someone has your Declutter item in their cart. Once they pay or it goes back up (within 24 hours), you can delete your account.",
+  "deleteRefusal.declutterPayout": "We still owe you money from a Declutter sale. Once it's paid out (set up payouts in Settings if you haven't), you can delete your account.",
+  "deleteRefusal.declutterProblem": "A problem on one of your Declutter sales is still being decided. You can delete your account once Louisiana Helpr decides.",
+  "deleteRefusal.declutterRefund": "A refund request on one of your Declutter sales is still open. You can delete your account once it's settled.",
+  "deleteRefusal.declutterRefundDeclined": "A refund request on one of your Declutter sales was declined less than 24 hours ago. You can delete your account after 24 hours have passed.",
   // FTU-0019: inside Facebook's or Instagram's browser, how to leave it (SocialAuthButtons InAppWayOut). The menu item is
   // Facebook's, not ours, so it is named unquoted (controlReachability's quoted names must be labels this app renders).
   "auth.inAppWayOut": "You’re in the Facebook or Instagram browser. For the smoothest sign-up, tap ••• and choose Open in external browser.",

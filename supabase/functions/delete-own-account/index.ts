@@ -2,7 +2,7 @@ import { serve } from "../_shared/buildStamp.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeadersFull as corsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
-import { closeUnpaidShopPages, DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE, describeDeleteError, findActiveWork, findFeeDebtOwed, purgeAccount, FEE_DEBT_BLOCKS_DELETION_MESSAGE, MONEY_OWED_BLOCKS_DELETION_MESSAGE, SERIES_BLOCKS_DELETION_MESSAGE, SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE, SHOPS_BLOCKS_DELETION_MESSAGE } from "../_shared/accountPurge.ts";
+import { closeUnpaidShopPages, DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE, DECLUTTER_WHY_MESSAGES, describeDeleteError, findActiveWork, findFeeDebtOwed, purgeAccount, FEE_DEBT_BLOCKS_DELETION_MESSAGE, MONEY_OWED_BLOCKS_DELETION_MESSAGE, SERIES_BLOCKS_DELETION_MESSAGE, SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE, SHOPS_BLOCKS_DELETION_MESSAGE } from "../_shared/accountPurge.ts";
 import { publicErrorMessage } from "../_shared/publicError.ts";
 import { REAUTH_REQUIRED_CODE, REAUTH_REQUIRED_MESSAGE, REAUTH_WINDOW_SECONDS, signedInWithin } from "../_shared/recentSignIn.ts";
 
@@ -122,10 +122,13 @@ serve(async (req) => {
             ? MONEY_OWED_BLOCKS_DELETION_MESSAGE
             : active.reason === "declutter_held"
             ? DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE
+            : active.reason === "declutter" && active.why
+            ? DECLUTTER_WHY_MESSAGES[active.why]
             : "You have an open job or money held for a job. Finish or cancel it and let the payment settle before you delete your account.",
           // SHO-478: what blocked it, so the dialog says it in the member's language with a button to the right screen.
           code: active.reason ?? "job",
           ...(active.side ? { side: active.side } : {}),
+          ...(active.why ? { why: active.why } : {}),
         }),
         { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );

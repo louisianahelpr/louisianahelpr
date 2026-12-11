@@ -953,6 +953,13 @@ export const es: Record<MsgKey, string> = {
   // Q2-04 review.
   "deleteRefusal.shopPayout": "Todavía se le debe un pago a su tienda por un pedido. Podrá eliminar su cuenta cuando se pague.",
   "deleteRefusal.declutter": "Tiene una venta o una entrega de Declutter en curso. Deje que termine, o cancélela desde el pedido. Después podrá eliminar su cuenta.",
+  // DEC-508.
+  "deleteRefusal.declutterCartBuyer": "Tiene un artículo de Declutter esperando el pago. Pague o sáquelo de su carrito en Declutter > Compras, y vuelva a intentar.",
+  "deleteRefusal.declutterCartSeller": "Alguien tiene su artículo de Declutter en su carrito. Cuando pague o el artículo vuelva a estar disponible (en un máximo de 24 horas), podrá eliminar su cuenta.",
+  "deleteRefusal.declutterPayout": "Todavía le debemos dinero de una venta de Declutter. Cuando se le pague (configure los pagos en Ajustes si no lo ha hecho), podrá eliminar su cuenta.",
+  "deleteRefusal.declutterProblem": "Un problema en una de sus ventas de Declutter todavía se está decidiendo. Podrá eliminar su cuenta cuando Louisiana Helpr decida.",
+  "deleteRefusal.declutterRefund": "Una solicitud de reembolso en una de sus ventas de Declutter sigue abierta. Podrá eliminar su cuenta cuando se resuelva.",
+  "deleteRefusal.declutterRefundDeclined": "Una solicitud de reembolso en una de sus ventas de Declutter se rechazó hace menos de 24 horas. Podrá eliminar su cuenta cuando pasen 24 horas.",
   // FTU-0019.
   "auth.inAppWayOut": "Está en el navegador de Facebook o Instagram. Para registrarse sin problemas, toque ••• y elija Abrir en el navegador.",
   "auth.inAppCopy": "Copiar enlace",

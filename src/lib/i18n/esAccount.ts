@@ -28,8 +28,8 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.strikeN": "Falta {n} de 3",
   "acct.good": "Cuenta en regla",
   "acct.goodBody": "No hay advertencias ni faltas registradas.",
-  "acct.goodBodyDeclutter": "No hay advertencias en la cuenta. Sus faltas de Declutter están abajo.",
-  "acct.declutterStrikes": "Declutter: {n} de 3 faltas",
+  "acct.goodBodyDeclutter": "Cuenta: 0 de 3 faltas (trabajos y mensajes). Sus faltas de Declutter están abajo.",
+  "acct.declutterStrikes": "Declutter: {n} de 3 faltas (compras y ventas)",
   "acct.declutterStrikeEnds": "La próxima desaparece el {day}. Con 3 faltas no puede comprar ni vender en Declutter hasta que desaparezca una.",
   "acct.strikesOf3": "{n} de 3 faltas",
   "acct.strikesOf3Label": "{n} de 3 faltas en el sistema de 3 faltas",
@@ -564,7 +564,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   // Fix queue 1203 FTU-0679 / FTU-1370: the gift recipient search tells two people with one name apart.
   "gc.rp.since": "desde {date}",
   "gc.rp.checkPerson": "Revise que sea la persona correcta antes de pagar.",
-  "acct.declutterStrikesMany": "Declutter: {n} faltas",
+  "acct.declutterStrikesMany": "Declutter: {n} faltas (compras y ventas)",
   "acct.declutterOpensOn": "Declutter se vuelve a abrir para usted el {day}, cuando tenga menos de 3 faltas.",
   "sh.saved.howHiring": "Cómo funciona contratar",
   "acct.workRecordWhat": "Un resumen de los trabajos pagados que ha hecho por Louisiana Helpr. Puede compartirlo como prueba de su trabajo y sus ganancias, por ejemplo con un arrendador o un futuro empleador.",
@@ -642,4 +642,9 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   // FTU-1658 (Q3-36): an admin's "Restrict applications", on Warnings and strikes (ApplicationsPausedRow).
   "acct.appsPausedUntil": "Solicitudes en pausa hasta el {when}",
   "acct.appsPausedBody": "Nuestro equipo pausó sus solicitudes de trabajo. La pausa termina sola a esa hora. ¿Preguntas? Escríbanos desde Ayuda.",
+  // DEC-507 / FTU-0588 (Q4-128).
+  "acct.goodDeclutterPaused": "Cuenta en regla, Declutter en pausa",
+  "acct.declutterSeeThem": "Véalas en Declutter",
+  "acct.disputeLink": "¿Cree que es un error? Cuéntenos",
+  "acct.disputeSubject": "Advertencia del {date}: {type}",
 };

@@ -176,7 +176,11 @@ export interface ActiveWorkResult {
    * job's Helpr, or dates held on a series).
    */
   side?: "buyer" | "seller" | "poster" | "worker";
+  /** DEC-508: which Declutter check blocked (reason "declutter"), so the dialog says that one's words, not the jobs ones. */
+  why?: DeclutterWhy;
 }
+
+export type DeclutterWhy = "cart_buyer" | "cart_seller" | "payout" | "problem" | "refund" | "refund_declined";
 
 /** What the person is told when a running series blocks deleting their account. */
 export const SERIES_BLOCKS_DELETION_MESSAGE =
@@ -434,6 +438,16 @@ export const SHOP_ORDER_OPEN_STATUSES = ["awaiting_hold", "held", "accepted"];
 /** Owner 10-30: a paid Declutter sale nobody has confirmed holds the account too, and the member is told what ends it. */
 export const DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE =
   "You have a Declutter sale with money held, because the handover hasn't been confirmed yet. Ask the other person to confirm it, or report a problem on the order in Buying or Selling. You can delete your account once it's settled.";
+
+/** DEC-508: what the member is told for each Declutter check that blocks, instead of the jobs sentence. */
+export const DECLUTTER_WHY_MESSAGES: Readonly<Record<DeclutterWhy, string>> = {
+  cart_buyer: "You have a Declutter item waiting for checkout. Pay for it or take it out of your cart in Declutter > Buying, then try again.",
+  cart_seller: "Someone has your Declutter item in their cart. Once they pay or it goes back up (within 24 hours), you can delete your account.",
+  payout: "We still owe you money from a Declutter sale. Once it's paid out (set up payouts in Settings if you haven't), you can delete your account.",
+  problem: "A problem on one of your Declutter sales is still being decided. You can delete your account once Louisiana Helpr decides.",
+  refund: "A refund request on one of your Declutter sales is still open. You can delete your account once it's settled.",
+  refund_declined: "A refund request on one of your Declutter sales was declined less than 24 hours ago. You can delete your account after 24 hours have passed.",
+};
 
 /** SHO-478: a shop still owed a payout for an order (shop_payouts pending, failed or held for review). */
 export const SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE =
@@ -796,9 +810,9 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
   // only while its ORDER still holds the money (order status 'paid', before handover or refund). Counting every paid
   // line blocked a buyer or seller from ever deleting their account after their first sale (Q2307, 2026-10-21).
   // Once settled, the order and its lines outlive the account with the party SET NULL (20261021204947).
-  const checks: Array<{ label: string; build: () => PromiseLike<PostgrestLike<{ id: string; buyer_id?: string | null }[]>> }> = [
+  const checks: Array<{ label: string; why?: DeclutterWhy; build: () => PromiseLike<PostgrestLike<{ id: string; buyer_id?: string | null }[]>> }> = [
     { label: "waiting for checkout", build: () => admin
-      .from("declutter_cart_items").select("id")
+      .from("declutter_cart_items").select("id, buyer_id")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
       .eq("status", "in_cart").limit(1) },
     { label: HELD_LABEL, build: () => admin
@@ -806,25 +820,25 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
       .eq("status", "paid").eq("declutter_orders.status", "paid").limit(1) },
     // The seller's own payout still to go: it can only be sent to their account (seller_id is SET NULL with it).
-    { label: "seller payout owed", build: () => admin
+    { label: "seller payout owed", why: "payout", build: () => admin
       .from("declutter_payouts").select("id")
       .eq("seller_id", userId)
       .in("status", ["pending", "failed", "held_for_review"]).limit(1) },
     // A problem still open on one of their sales: an admin's decision refunds, pays or strikes a party, which needs
     // both parties to still exist (a strike's user_id is NOT NULL).
-    { label: "problem being decided", build: () => admin
+    { label: "problem being decided", why: "problem", build: () => admin
       .from("declutter_problems").select("id, declutter_orders!inner(buyer_id, seller_id)")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`, { referencedTable: "declutter_orders" })
       .eq("status", "open").limit(1) },
     // Board 141 (20261026155251): a refund request after the handover still waiting for an answer moves money
     // when it is answered (the seller's payout is held until then), which needs both parties to still exist.
-    { label: "refund request waiting", build: () => admin
+    { label: "refund request waiting", why: "refund", build: () => admin
       .from("declutter_refund_requests").select("id, declutter_orders!inner(buyer_id, seller_id)")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`, { referencedTable: "declutter_orders" })
       .in("status", ["open", "offered", "returning"]).limit(1) },
     // After the seller's "no" the buyer may still report a problem for 24 hours, and an admin's decision may strike
     // either party (lh-authz-rls review of 141d, should-fix 2).
-    { label: "refund request declined, report window open", build: () => admin
+    { label: "refund request declined, report window open", why: "refund_declined", build: () => admin
       .from("declutter_refund_requests").select("id, declutter_orders!inner(buyer_id, seller_id)")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`, { referencedTable: "declutter_orders" })
       .eq("status", "declined").gt("declined_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()).limit(1) },
@@ -843,7 +857,11 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
         // FTU-0609: the buyer waits on Buying, the seller on Selling.
         return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: "declutter_held", side: lines.data[0].buyer_id === userId ? "buyer" : "seller" };
       }
-      return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: "declutter" };
+      // DEC-508: the cart check says which side the member is on; every other check names itself.
+      const why: DeclutterWhy | undefined = c.label === "waiting for checkout"
+        ? (lines.data[0].buyer_id === userId ? "cart_buyer" : "cart_seller")
+        : c.why;
+      return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: "declutter", ...(why ? { why } : {}) };
     }
   }
   // Slice 5, Helpr delivery (20261017055505): a Helpr who has taken a delivery

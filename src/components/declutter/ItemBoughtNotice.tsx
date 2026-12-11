@@ -10,7 +10,6 @@ import { formatPrice } from "@/lib/declutter/formatPrice";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enItemPage";
-import "@/lib/i18n/enDeclBuy";
 import { DeclutterNotice } from "./declutterUi";
 import { useMyPaidCents } from "./useMyPaidCents";
 
@@ -30,7 +29,7 @@ export function ItemBoughtNotice({ itemId, free }: { itemId: string; free: boole
       <DeclutterNotice title={free ? t("decl.item.claimed") : t("decl.item.bought")}>
         {!free && paidCents !== null && <span data-item-you-paid="" className="block font-semibold text-foreground">{t("ip.youPaid", { price: formatPrice(paidCents) })}</span>}
         {pickedUp ? (
-          <span data-item-picked-up="">{t("ip.pickedUp")}{" "}<Link to={buying} className={LINK}>{t("dbuy.act.review")}</Link></span>
+          <span data-item-picked-up="">{t("ip.pickedUp")}{" "}<Link to={`${buying}&review=1`} className={LINK}>{t("ip.leaveReview")}</Link></span>
         ) : (
           <>
             {free ? t("decl.item.pickupIn") : t("ip.paidPickupIn")}{" "}

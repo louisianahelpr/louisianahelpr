@@ -10,6 +10,7 @@
  * within ~one screen of view (ROWS_NEAR_MARGIN); until then the same bones hold the space, so nothing moves.
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { DeclutterRowArrows } from "./DeclutterRowArrows";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -33,13 +34,14 @@ const ROW_CARD = "w-[42%] min-w-[132px] shrink-0 snap-start sm:w-[28%] lg:w-[cal
 
 /** A sideways row of Browse's card (the item page's rows; Browse's "New this week" row draws the grid's own card since owner 11-21). */
 function Row({ title, items, cover, from }: { title: string; items: DeclutterItem[]; cover: Map<string, string>; from: From }) {
+  const scroller = useRef<HTMLUListElement>(null);
   return (
-    <section className="scroll-mt-20 space-y-2" aria-label={title} data-item-row="">
+    <section className="relative scroll-mt-20 space-y-2" aria-label={title} data-item-row="">
       <h2 className="text-base font-semibold">{title}</h2>
       {/* Q2572 (audit 1102a): the cards snap to their start, and a snap point is measured from the scroller's edge
           less its scroll-padding, not its padding, so with px-3 alone the first card snapped 12px off the page
           gutter (x 8 at 375). scroll-px-3 makes the snap line the gutter the heading sits on. */}
-      <ul className="-mx-3 flex snap-x scroll-px-3 gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-item-row-scroller="">
+      <ul className="-mx-3 flex snap-x scroll-px-3 gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-item-row-scroller="" ref={scroller}>
         {items.map((it) => (
           <li key={it.id} className={ROW_CARD}>
             <ItemCard
@@ -52,6 +54,7 @@ function Row({ title, items, cover, from }: { title: string; items: DeclutterIte
           </li>
         ))}
       </ul>
+      <DeclutterRowArrows scroller={scroller} />
     </section>
   );
 }

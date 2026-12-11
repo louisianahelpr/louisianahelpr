@@ -15,6 +15,7 @@ import { offerBucket, underChip } from "@/lib/declutter/buyingBucket";
 import type { OrderBucket } from "./OrderSteps";
 import { closeWanted } from "@/lib/declutter/wanted";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { sellerErrorMessage } from "@/lib/declutter/sellerErrors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { dollarsInputToCents, offerCentsFromBuyerTotal } from "@/lib/declutter/money";
 import { oneItemTotalCents, oneItemTotalDollars } from "./BuyerPrice";
@@ -228,7 +229,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
         setNeedCard("ask");
         return;
       }
-      toast.error(declutterErrorMessage(err));
+      toast.error(o.my_side === "seller" ? sellerErrorMessage(err) : declutterErrorMessage(err));
     },
   });
   const myTurn = o.status === "open" && o.awaiting === o.my_side;

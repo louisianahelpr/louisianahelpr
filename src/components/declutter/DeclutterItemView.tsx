@@ -138,13 +138,22 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // "See what buyers see" (owner 2026-10-30, ?preview=buyer): the seller's own listing as a buyer reads it. The seller's
   // panels and private reads are off, as for anyone else; actions show but only say this is their listing. Only the
   // seller gets it: the same link for anyone else is the ordinary page. No server read changes.
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const preview = ownListing && params.get("preview") === "buyer";
   const [previewPressed, setPreviewPressed] = useState(false);
   // Owner 11-20 #5: "Buyer protection" in the meta row opens the protection words under it (no popover library).
   const [protectionOpen, setProtectionOpen] = useState(false);
   // AUD31-15: the Questions hint's "Make an offer" opens the offer box (OfferPanel's askSignal).
   const [offerAsk, setOfferAsk] = useState(0);
+  // DEC-109: a guest's Make offer comes back from sign-up as ?do=offer; the offer box opens once and the param is dropped.
+  const wantsOffer = params.get("do") === "offer";
+  useEffect(() => {
+    if (!wantsOffer || !user || !item.data) return;
+    setOfferAsk((n) => n + 1);
+    const next = new URLSearchParams(params);
+    next.delete("do");
+    setParams(next, { replace: true });
+  }, [wantsOffer, !!user, !!item.data]);
   const isSeller = ownListing && !preview;
   // Audit 1110 F359e: the owner's listing in an accepted trade said "Someone is buying it"; it says what it is traded
   // for, as the Selling row does (lead 11-08). Read only for the owner of a reserved or sold listing.

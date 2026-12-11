@@ -74,6 +74,12 @@ function useBundleRequests(side: "buyer" | "seller", userId: string | null) {
   });
 }
 
+/** DEC-111: how many bundle asks the buyer has (same read and key the Buying section uses: no extra request); null while it loads. */
+export function useBuyerBundleAskCount(userId: string | null): number | null {
+  const q = useBundleRequests("buyer", userId);
+  return q.isLoading ? null : (q.data?.length ?? 0);
+}
+
 /** Selling's "To answer" chip counts the open asks too (the same read and key the section uses: no extra request). */
 export function useBundleAsksToAnswer(userId: string | null): number {
   return useBundleRequests("seller", userId).data?.length ?? 0;
@@ -305,8 +311,10 @@ function BuyerRequest({ r, userId }: { r: BundleRequest; userId: string | null }
   const live = r.status === "open" && new Date(r.respond_by).getTime() > Date.now();
   // FTU-0769: the "Save a card to get your bundle" notice links here; an open ask with no card on file can save one.
   const card = useNoCard(live ? userId : null, false);
+  const [askingBack, setAskingBack] = useState(false);
   const back = useMutation({
     mutationFn: () => withdrawBundle(r.id),
+    onSettled: () => setAskingBack(false),
     onSuccess: () => { toast(t("dof.bq.takenBack")); void qc.invalidateQueries({ queryKey: KEY }); },
     onError: (err) => toast.error(bundleErrorMessage(err)),
   });
@@ -316,9 +324,16 @@ function BuyerRequest({ r, userId }: { r: BundleRequest; userId: string | null }
       <ItemLines r={r} />
       {live && card.none && <BundleCardStep body={t("dof.bq.cardToGet")} onReturned={card.refetch} />}
       {live && (
-        <Button type="button" variant="outline" data-bundle-withdraw="" disabled={back.isPending} onClick={() => back.mutate()}>
+        <Button type="button" variant="outline" data-bundle-withdraw="" disabled={back.isPending} onClick={() => setAskingBack(true)}>
           {t("dof.bq.takeBack")}
         </Button>
+      )}
+      {/* DEC-110: a bundle request asks before it is taken back, as a cash offer does. */}
+      {live && (
+        <ConfirmSheet open={askingBack} plain pending={back.isPending} testId="bundle-take-back-confirm" onClose={() => setAskingBack(false)} onConfirm={() => back.mutate()}
+          title={t("dof.bq.takeBackQ", { n: r.items.length })} confirmLabel={t("dof.bq.takeBack")} cancelLabel={t("dof.bq.keepIt")}>
+          {t("dof.bq.takeBackBody")}
+        </ConfirmSheet>
       )}
     </li>
   );

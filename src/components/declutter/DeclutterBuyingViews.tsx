@@ -26,7 +26,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { FreePauseLine, MyFreeAsks, useMyFreeAsks } from "./DeclutterFreeClaim";
 import { WatchingList } from "./DeclutterWatching";
-import { BundleRequestsSection } from "./DeclutterBundleRequests";
+import { BundleRequestsSection, useBuyerBundleAskCount } from "./DeclutterBundleRequests";
 import { TradeOffersSection } from "./DeclutterTradeOffers";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMyTrades } from "./useMyTrades";
@@ -78,6 +78,8 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
   const freeAsks = useMyFreeAsks();
   const { user } = useCurrentUser();
   const buyerTrades = useMyTrades("buyer", user?.id ?? null);
+  // DEC-111: never "Nothing bought yet." above the buyer's own bundle request either.
+  const bundleAsks = useBuyerBundleAskCount(user?.id ?? null);
   // FTU-1175: the ran-out lines whose miss gave a strike (read only while one is listed). DEC-174: and a paid order
   // closed as the buyer's no-show (its 'not_picked_up' strike), so its line says the fee and the strike.
   const missedLines = ended.filter((l) => l.status === "missed").map((l) => l.line_id).sort();
@@ -109,7 +111,7 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
           repeating All; the chips show once there are two groups to choose between. */}
       {chips.length > 1 && <StatusBoxes boxes={chips} value={only} onToggle={toggle} allCount={chips.reduce((n, c) => n + c.count, 0)} />}
       {/* Lead 11-08: never "Nothing bought yet." above the buyer's own trade offers. */}
-      {trk.ready && !orders && offers.has === false && !settling.settling && freeAsks.data?.length === 0 && !buyerTrades.isLoading && !buyerTrades.data?.length && (
+      {trk.ready && !orders && offers.has === false && !settling.settling && freeAsks.data?.length === 0 && !buyerTrades.isLoading && !buyerTrades.data?.length && bundleAsks === 0 && (
         // FTU-1149 / FTU-1078 (fix queue 12-03 Q3-48): the same iconed card as Selling's empty, how buying works, and
         // the one way on: Browse (it was a notice card with no button).
         <DeclutterEmptyCard icon={ShoppingBag} title={t("decl.mv.noneBought")} data-buying-empty=""

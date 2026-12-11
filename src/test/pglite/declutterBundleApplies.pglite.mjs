@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261028214524_declutter_bundle_applies.sql (deep audit 2026-10-28, #36): declutter_bundle_applies(ids) returns exactly the
+ * PGlite proof  (deep audit 2026-10-28, #36): declutter_bundle_applies(ids) returns exactly the
  * live items whose "Buy 2+, get N% off" checkout can actually apply, and nothing else.
  *
  *   node src/test/pglite/declutterBundleApplies.pglite.mjs                  # applied 3x, then checked
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = fileURLToPath(new URL("../../../supabase/migrations/", import.meta.url));
-const THIS = "20261028214524_declutter_bundle_applies.sql";
+const THIS = process.env.OLD_DEF ? "20261028214524_declutter_bundle_applies.sql" : "20261211210000_q5_11_bundle_applies_needs_rule.sql";
 const BUNDLE = "20261027211754_declutter_bundle_discount.sql";
 const MUTANT = process.env.MUTANT ?? "";
 const MUTANTS = {
@@ -36,6 +36,8 @@ const MUTANTS = {
   noswitch: ["  PERFORM public.require_feature('declutter');\n", ""],
   // Test listings shown to everyone.
   seed: ["       AND NOT (i.is_seed AND public.seed_hidden_for(v_uid))\n", ""],
+  // DEC-112: the rule check dropped (any seller's room below the price is told).
+  norule: ["      JOIN public.declutter_bundle_rules r ON r.seller_id = i.seller_id\n", ""],
   // anon left able to call it.
   anon: ["REVOKE ALL ON FUNCTION public.declutter_bundle_applies(uuid[]) FROM PUBLIC, anon;", "REVOKE ALL ON FUNCTION public.declutter_bundle_applies(uuid[]) FROM PUBLIC;"],
 };
@@ -69,7 +71,7 @@ let failures = 0;
 const check = (ok, name) => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}`); if (!ok) failures++; };
 const U = (n) => `11111111-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const I = (n) => `55555555-0000-0000-0000-${String(n).padStart(12, "0")}`;
-const SELLER = U(1), MEMBER = U(2), OFF = U(3), TESTER = U(4);
+const SELLER = U(1), MEMBER = U(2), OFF = U(3), TESTER = U(4), NORULE = U(5);
 
 const db = new PGlite();
 await db.exec(`
@@ -112,11 +114,17 @@ const FIX = [
   [9, "live", 4000, 3999, false],   // a cent above its floor: applies
   [10, "live", 5000, 1000, true],   // a test listing
 ];
+// DEC-112: a seller with NO bundle rule. Its item sits above its private lowest price, and the read must not say so.
+const NORULE_ITEM = I(60);
+
 for (const [n, status, price, floor, seed] of FIX) {
   await db.query(`insert into public.declutter_items values ($1, $2, $3, 'Item', $4, $4, $5)`, [I(n), SELLER, status, price, seed]);
   if (floor !== null) await db.query(`insert into public.declutter_item_private values ($1, $2)`, [I(n), floor]);
 }
-const ids = `ARRAY[${FIX.map(([n]) => `'${I(n)}'`).join(", ")}, '${I(99)}']::uuid[]`;
+await db.exec(`insert into public.declutter_bundle_rules values ('${SELLER}', 10);`);
+await db.query(`insert into public.declutter_items values ($1, $2, 'live', 'Item', 5000, 5000, false)`, [NORULE_ITEM, NORULE]);
+await db.query(`insert into public.declutter_item_private values ($1, 1000)`, [NORULE_ITEM]);
+const ids = `ARRAY['${NORULE_ITEM}', ${FIX.map(([n]) => `'${I(n)}'`).join(", ")}, '${I(99)}']::uuid[]`;
 async function as(uid, sql) {
   try {
     await db.exec(uid ? `set request.jwt.claim.sub = '${uid}'; set role authenticated;` : `set role anon;`);
@@ -143,6 +151,7 @@ const off = await applies(OFF);
 check(off.error?.includes("feature_disabled"), `[switch] Declutter off for the caller: refused (${off.error ?? JSON.stringify(off)})`);
 const signedOut = await as(null, `select public.declutter_bundle_applies(${ids}) a`);
 check(!!signedOut.error, `[anon] signed out: refused (${signedOut.error ?? "answered"})`);
+check(!member.includes(NORULE_ITEM), "[DEC-112] an item of a seller with no bundle rule is never returned, whatever its floor");
 const r = await db.query(`select p is not null e, p is not null and has_function_privilege('anon', p, 'execute') a,
   p is not null and has_function_privilege('authenticated', p, 'execute') b from (select to_regprocedure('public.declutter_bundle_applies(uuid[])')::oid p) x`);
 check(r.rows[0].e && !r.rows[0].a && r.rows[0].b, "[grants] anon cannot call it; signed-in members can");

@@ -17719,6 +17719,10 @@ export type Database = {
         Args: { p_item_ids: string[]; p_percent_off: number }
         Returns: number
       }
+      declutter_cancel_saver_offer: {
+        Args: { p_amount_cents: number; p_item_id: string }
+        Returns: number
+      }
       declutter_come_back: { Args: never; Returns: number }
       declutter_end_shop_sale: { Args: never; Returns: string }
       declutter_go_away: { Args: { p_back_on: string }; Returns: number }
@@ -21009,10 +21013,6 @@ export type Database = {
       declutter_accept_refund_with_return: {
         Args: { p_at: string; p_day: string; p_request_id: string; p_way: string }
         Returns: Json
-      }
-      declutter_cancel_saver_offer: {
-        Args: { p_amount_cents: number; p_item_id: string }
-        Returns: number
       }
       declutter_return_backstop_at: {
         Args: {

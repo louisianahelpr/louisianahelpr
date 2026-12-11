@@ -20,7 +20,7 @@ export function PriceDropBanner({ lowestCents, at, pct = 5, mine = false }: { lo
   return (
     <div
       data-price-drop=""
-      className="flex items-start gap-3 rounded-[20px] bg-[hsl(var(--burnt-sienna)/0.10)] px-4 py-3 text-[hsl(var(--burnt-sienna))]"
+      className="flex items-start gap-3 rounded-[20px] bg-[hsl(var(--burnt-sienna)/0.10)] px-4 py-3 text-[hsl(var(--sienna-ink))]"
     >
       <ArrowDown className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
       <div className="min-w-0">

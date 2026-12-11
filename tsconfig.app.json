@@ -184,6 +184,8 @@
     "supabase/functions/_shared/jobCheckout.ts",
     // Card hold (Q2399): the pure halves the app and its tests import.
     "supabase/functions/_shared/cardHoldPlan.ts",
+    // OWN-8: the bank transfer rule (pure), read by src/lib/bankTransferFee.ts and its test.
+    "supabase/functions/_shared/bankTransferFee.ts",
     "supabase/functions/_shared/cardHoldCopy.ts",
     "supabase/functions/_shared/listedPaymentStatus.ts",
     "supabase/functions/_shared/payoutClaim.ts",

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { MsgKey } from "@/lib/i18n/en";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { functionErrorBody } from "@/lib/supabaseResult";
@@ -17,7 +18,7 @@ interface Quote {
 }
 
 /** The member's words for each refusal code (the server's English is the fallback). */
-const REFUSAL_KEYS: Record<string, string> = {
+const REFUSAL_KEYS: Record<string, MsgKey> = {
   balance_changed: "mny.bt.changed",
   already_sending: "mny.bt.already",
   fee_unresolved: "mny.bt.feeBack",

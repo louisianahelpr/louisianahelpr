@@ -82,7 +82,7 @@ async function showFeed(f = filters(), over: Record<string, unknown> = {}) {
     expandedCardId: null, setExpandedCardId: noop, savedJobIds: new Set(), setReportJobId: noop, setDetailJob: noop, containerRef: { current: null },
     pullDistance: 0, refreshing: false, isPulling: false, loadMoreRef: { current: null }, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: noop, ...over,
   };
-  render(<QueryClientProvider client={qc}><MemoryRouter><BrowseTasksFeed {...(props as never)} /></MemoryRouter></QueryClientProvider>);
+  render(<QueryClientProvider client={qc}><MemoryRouter><BrowseTasksFeed {...(props as unknown as Parameters<typeof BrowseTasksFeed>[0])} /></MemoryRouter></QueryClientProvider>);
   return qc;
 }
 const group = () => document.querySelector("[data-jobs-deliveries]");

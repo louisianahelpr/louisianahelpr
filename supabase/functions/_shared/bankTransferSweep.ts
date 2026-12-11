@@ -26,7 +26,7 @@ import type Stripe from "https://esm.sh/stripe@18.5.0";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { featureEnabledForUser, type FeatureSwitchClient } from "../_shared/featureSwitch.ts";
 import { BANK_TRANSFER_FEE_SWITCH } from "../_shared/bankTransferFee.ts";
-import { sendToBank } from "../_shared/bankTransferSend.ts";
+import { sendToBank, type SendDeps } from "../_shared/bankTransferSend.ts";
 
 // deno-lint-ignore no-explicit-any
 type Db = { from: (t: string) => any } & FeatureSwitchClient;
@@ -115,7 +115,7 @@ export async function sweepBankTransfers(
       }
 
       // sendToBank checks the payout and ID holds itself (a held member is sent nothing).
-      const sent = await sendToBank({ stripe: c.stripe, db, seed: c.seed }, {
+      const sent = await sendToBank({ stripe: c.stripe, db: db as unknown as SendDeps["db"], seed: c.seed }, {
         helperId: p.user_id,
         stripeAccount: p.stripe_account_id,
         confirmedGrossCents: null,

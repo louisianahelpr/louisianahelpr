@@ -74,7 +74,7 @@ const MIGRATIONS = readdirSync(MIG)
 function newest(re: RegExp, dollarBody: boolean): { file: string; text: string } {
   let hit: { file: string; text: string } | null = null;
   for (const { file, sql } of MIGRATIONS) {
-    const m = [...sql.matchAll(re)].at(-1);
+    const m = [...sql.matchAll(re)].slice(-1)[0];
     if (!m) continue;
     const rest = sql.slice(m.index);
     const tag = dollarBody ? /\bAS\s+(\$\w*\$)/i.exec(rest) : null;

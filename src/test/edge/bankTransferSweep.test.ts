@@ -10,7 +10,12 @@
 // @mutate supabase/functions/_shared/bankTransferSweep.ts |         onlyIfFree: true, |         onlyIfFree: false,
 // @mutate supabase/functions/_shared/bankTransferSweep.ts |       if (!wasChanged && !frozenNow) { |       if (!wasChanged) {
 import { describe, it, expect, vi } from "vitest";
-import { sweepBankTransfers } from "../../../supabase/functions/_shared/bankTransferSweep";
+// Loaded at run time, not by the app's typecheck: the module pulls in Deno-only edge files (slack alerts, Stripe from
+// esm.sh) that the app project cannot type. Vitest resolves it as the other edge tests do.
+const SWEEP = "../../../supabase/functions/_shared/bankTransferSweep";
+const { sweepBankTransfers } = (await import(/* @vite-ignore */ SWEEP)) as {
+  sweepBankTransfers: (db: never, clientFor: (helperId: string) => Promise<{ stripe: never; seed: boolean }>) => Promise<{ sent: number; setManual: number; setDaily: number; defects: string[]; seedDefects: string[] }>;
+};
 
 type Row = Record<string, unknown>;
 
@@ -79,11 +84,11 @@ describe("the hourly bank transfer sweep", () => {
     const stripe = fakeStripe(15_000);
     const out = await sweepBankTransfers(db as never, async () => ({ stripe: stripe as never, seed: false }));
     expect(out.setManual).toBe(1);
-    expect(stripe.accounts.update.mock.calls[0][1]).toEqual({ settings: { payouts: { schedule: { interval: "manual" } } } });
+    expect((stripe.accounts.update.mock.calls[0] as unknown[])[1]).toEqual({ settings: { payouts: { schedule: { interval: "manual" } } } });
     expect(db.writes.find((w) => w.table === "bank_transfer_schedules")?.op).toBe("upsert");
     expect(out.sent).toBe(1);
     expect(stripe.transfers.create).not.toHaveBeenCalled();
-    expect(stripe.payouts.create.mock.calls[0][0]).toMatchObject({ amount: 15_000, method: "standard" });
+    expect((stripe.payouts.create.mock.calls[0] as unknown[])[0]).toMatchObject({ amount: 15_000, method: "standard" });
   });
 
   it("on, under $100: it waits; nothing is sent and no fee is taken", async () => {
@@ -113,8 +118,8 @@ describe("the hourly bank transfer sweep", () => {
     const out = await sweepBankTransfers(db as never, async () => ({ stripe: stripe as never, seed: false }));
     expect(out.setDaily).toBe(1);
     expect(stripe.accounts.update).toHaveBeenCalledTimes(1);
-    expect(stripe.accounts.update.mock.calls[0][0]).toBe("acct_m1");
-    expect(stripe.accounts.update.mock.calls[0][1]).toEqual({ settings: { payouts: { schedule: { interval: "daily" } } } });
+    expect((stripe.accounts.update.mock.calls[0] as unknown[])[0]).toBe("acct_m1");
+    expect((stripe.accounts.update.mock.calls[0] as unknown[])[1]).toEqual({ settings: { payouts: { schedule: { interval: "daily" } } } });
     expect(stripe.payouts.create).not.toHaveBeenCalled();
   });
 });

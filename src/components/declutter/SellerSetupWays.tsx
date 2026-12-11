@@ -2,11 +2,12 @@ import { useFeature } from "@/hooks/useFeature";
 import { t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
 import type { SellerHandover } from "@/lib/declutter/api";
+import type { MsgKey } from "@/lib/i18n/en";
 
 /** V-237 (fix queue 12-03, Q3-38): how buyers get a first seller's things, asked before the address. */
 export type SetupWay = Extract<SellerHandover, "porch" | "meetup" | "seller_delivery">;
 
-const WAYS: readonly { way: SetupWay; key: string }[] = [
+const WAYS: readonly { way: SetupWay; key: MsgKey }[] = [
   { way: "porch", key: "sf.fs.wayHome" },
   { way: "meetup", key: "sf.fs.wayMeetup" },
   { way: "seller_delivery", key: "sf.fs.wayDeliver" },

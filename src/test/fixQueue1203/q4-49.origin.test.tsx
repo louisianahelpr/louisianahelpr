@@ -58,7 +58,7 @@ function newestFn(name: string): string {
   const re = new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${name}\\s*\\(`, "gi");
   for (const f of readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort()) {
     const sql = blankSqlComments(readFileSync(join(MIG, f), "utf8"));
-    const m = [...sql.matchAll(re)].at(-1);
+    const m = [...sql.matchAll(re)].slice(-1)[0];
     if (!m) continue;
     const rest = sql.slice(m.index);
     const tag = /\bAS\s+(\$\w*\$)/i.exec(rest)!;

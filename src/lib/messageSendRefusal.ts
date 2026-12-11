@@ -17,6 +17,7 @@
  */
 
 import { t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enMessages";
 
 export type SendRefusalKind = "rate_limited" | "blocked" | "account_restricted" | "email_unconfirmed";
@@ -32,7 +33,7 @@ export interface SendRefusal {
 /** Raised by public.enforce_message_rate (P0001). */
 const RATE_LIMIT_RAISE = /You are sending messages too quickly/i;
 
-const RULES: { kind: SendRefusalKind; match: (msg: string) => boolean; retryable: boolean; toastKey: string }[] = [
+const RULES: { kind: SendRefusalKind; match: (msg: string) => boolean; retryable: boolean; toastKey: MsgKey }[] = [
   { kind: "rate_limited", match: (m) => RATE_LIMIT_RAISE.test(m), retryable: true, toastKey: "msg.refuse.rate.toast" },
   // public.enforce_block_on_message_insert (42501).
   {

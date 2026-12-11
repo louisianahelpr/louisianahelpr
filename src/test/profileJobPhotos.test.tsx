@@ -65,7 +65,7 @@ describe("job photos on the shareable profile (owner 11-05, H4)", () => {
     const FNS = ["job_photos_withheld", "profile_page_hidden", "helpr_job_after_photos", "my_job_photos", "set_job_photo_shown",
       "profile_job_photo_visible", "public_profile_work_photos", "profile_work_photo_object"];
     const fileSql = (f: string) => blankSqlComments(readFileSync(join(ROOT, "supabase/migrations", f), "utf8"));
-    const last = (sql: string, re: RegExp) => [...sql.matchAll(re)].at(-1)?.[1];
+    const last = (sql: string, re: RegExp) => [...sql.matchAll(re)].slice(-1)[0]?.[1];
     const anonGrants: string[] = [];
     const revokes: { fn: string; from: string | undefined }[] = [];
     for (const fn of FNS) {

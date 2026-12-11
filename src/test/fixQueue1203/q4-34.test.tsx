@@ -413,10 +413,11 @@ describe("Q4-34 part 2: the seller is asked for a review, and a block ends a wai
   });
 
   it("DEC-501: the block sheet says what the block does to each waiting sale, in English and Spanish", async () => {
-    const rpc = vi.spyOn(supabase, "rpc").mockImplementation(((fn: string) =>
+    // Typed loosely: the spy of the typed rpc overload set trips TS2589 (instantiation too deep) when stored.
+    const rpc = vi.spyOn(supabase as unknown as { rpc: (fn: string, args?: unknown) => unknown }, "rpc").mockImplementation(((fn: string) =>
       Promise.resolve(fn === "declutter_block_preview"
         ? { data: [{ title: "Oak desk", my_side: "seller" }, { title: "Lamp", my_side: "buyer" }], error: null }
-        : { data: null, error: null })) as unknown as typeof supabase.rpc);
+        : { data: null, error: null })) as (fn: string, args?: unknown) => unknown);
     vi.spyOn(supabase.auth, "getUser").mockResolvedValue({ data: { user: null }, error: null } as unknown as Awaited<ReturnType<typeof supabase.auth.getUser>>);
     render(<BlockUserDialog open onClose={() => {}} blockedUserId="u2" blockedUserName="Lexi L." />);
     const seller = await screen.findByText('"Oak desk" is waiting for Lexi L. to pay. Blocking cancels that sale, and it counts as a Declutter strike for you.');
@@ -439,10 +440,10 @@ describe("Q4-34 part 2: the seller is asked for a review, and a block ends a wai
   });
 
   it("DEC-501 review: a giver blocking someone who claimed a free item is told it waits to be picked up, not paid for", async () => {
-    vi.spyOn(supabase, "rpc").mockImplementation(((fn: string) =>
+    vi.spyOn(supabase as unknown as { rpc: (fn: string, args?: unknown) => unknown }, "rpc").mockImplementation(((fn: string) =>
       Promise.resolve(fn === "declutter_block_preview"
         ? { data: [{ title: "Lamp", my_side: "seller", is_free: true }, { title: "Oak desk", my_side: "seller", is_free: false }], error: null }
-        : { data: null, error: null })) as unknown as typeof supabase.rpc);
+        : { data: null, error: null })) as (fn: string, args?: unknown) => unknown);
     vi.spyOn(supabase.auth, "getUser").mockResolvedValue({ data: { user: null }, error: null } as unknown as Awaited<ReturnType<typeof supabase.auth.getUser>>);
     render(<BlockUserDialog open onClose={() => {}} blockedUserId="u2" blockedUserName="Lexi L." />);
     const free = await screen.findByText('"Lamp" is waiting for Lexi L. to pick it up. Blocking cancels it, and it counts as a Declutter strike for you.');

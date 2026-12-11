@@ -60,7 +60,7 @@ beforeEach(() => {
 });
 
 describe("the page never brings back an item that is already posted", () => {
-  const snapshot = { areaLabel: "", pickupAddress: "", coords: null, moveDate: "", photos: [], items: [], sorting: false, finished: false };
+  const snapshot = { areaLabel: "", pickupAddress: "", coords: null, moveDate: "", byHand: false, photos: [], items: [], sorting: false, finished: false };
 
   it("kept work whose items are all posted offers nothing and is forgotten", async () => {
     keepOnDisk([bag("navy", { draftId: "c87b7de4" }), bag("red", { appId: "019dd0b3" })]);

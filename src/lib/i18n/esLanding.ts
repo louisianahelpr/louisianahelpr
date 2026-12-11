@@ -83,4 +83,9 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.faq.costQ": "¿Cuánto cuesta?",
   "landing.faq.costA": "Mirar es gratis, y también publicar un trabajo o anunciar un artículo. Cualquier cargo se muestra antes de pagar, y los Helprs ven su pago antes de postularse.",
   "landing.faq.more": "Más respuestas en el Centro de ayuda",
+  "landing.declutterFailed": "No pudimos cargar los artículos de Declutter en este momento.",
+  "landing.porchPickup": "Recoger en el porche",
+  "landing.free": "Gratis",
+  "landing.priceDropped": "Bajó de precio, antes",
+  "landing.appleFailed": "No se completó el inicio de sesión con Apple. Inténtelo de nuevo, o cree una cuenta con su correo.",
 };

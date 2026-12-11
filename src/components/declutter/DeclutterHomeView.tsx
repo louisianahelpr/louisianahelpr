@@ -24,7 +24,7 @@ import { BoughtWhatNext, ListedWhatNext } from "./whatNextOnDemand";
 import { YourPageLink } from "@/components/profile/YourPageLink";
 import { ManagerWaitingForOkGate } from "./ManagerWaitingForOkGate";
 import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, fetchWatching, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
-import { DECLUTTER_MINE_LABELS, DECLUTTER_TAB_CAPTIONS, declutterMineItems } from "./declutterMineItems";
+import { DECLUTTER_MINE_LABELS, DECLUTTER_TAB_CAPTIONS, declutterMineItems, withSavedSearchesRow } from "./declutterMineItems";
 import { SellingHowSteps } from "./SellingHowSteps";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { useSoldPayouts } from "./useSoldPayouts";
@@ -551,7 +551,7 @@ function DeclutterMemberHome() {
     ),
   } : {
     search: browse?.search ?? <SectionSearchBar noun="Declutter" home="/declutter" />,
-    mine,
+    mine: withSavedSearchesRow(mine, tr("decl.mine.savedSearches")),
     // F153 (owner UI audit 11-09: "Buying / Selling / Deliver / Wanted / Free tabs aren't visible. Show them (scrollable)
     // under the search bar"): the section's tabs, one sideways row under the search, then Browse's category chips.
     // The row is the desktop's SectionTabs (it scrolls and never cuts a word); the gear stays in My Declutter.

@@ -314,6 +314,8 @@ export const enDeclutter = {
   "decl.end.addPhoto": "Add a photo, then post it.",
   "decl.lwn.another": "List another item",
   "decl.mine.saved": "Saved ({n})",
+  // DEC-034: the way into your saved searches from My Declutter.
+  "decl.mine.savedSearches": "Saved searches",
   "decl.lwn.sellAnother": "Sell another",
   "decl.ofa.allOnN": "Turn offers on for all {n} now",
   "decl.ofa.allOffN": "Turn offers off for all {n} now",

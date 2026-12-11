@@ -7,6 +7,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("./SaveSearchSheet", () => ({ SaveSearchSheet: () => null }));
 
@@ -15,9 +16,11 @@ import { SaveSearchButton } from "./SaveSearchButton";
 describe("the Save this search pill keeps one shape", () => {
   it("never stretches in a flex column", () => {
     render(
-      <div className="flex flex-col">
-        <SaveSearchButton userId="u1" draft={{ section: "declutter", query: "chair", category: null, minDollars: null, maxDollars: null, radiusMiles: null }} />
-      </div>,
+      <QueryClientProvider client={new QueryClient()}>
+        <div className="flex flex-col">
+          <SaveSearchButton userId="u1" draft={{ section: "declutter", query: "chair", category: null, minDollars: null, maxDollars: null, radiusMiles: null }} />
+        </div>
+      </QueryClientProvider>,
     );
     const pill = screen.getByTestId("save-search");
     expect(pill.className.split(/\s+/)).toContain("self-start");

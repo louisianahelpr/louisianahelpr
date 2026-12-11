@@ -85,7 +85,7 @@ const HeroSection = () => {
               action="/search"
               method="get"
               role="search"
-              aria-label="Search Helpr"
+              aria-label={es ? es.searchLabel : "Search Helpr"}
               className="landing-search mt-8 lg:mt-10 w-full max-w-xl lg:max-w-[640px] text-left flex items-center gap-1.5 p-1.5"
               data-testid="landing-search"
             >

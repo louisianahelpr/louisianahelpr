@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bell, Check } from "lucide-react";
-import { extrasAsColumns, sameSearch, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
+import { useQuery } from "@tanstack/react-query";
+import { extrasAsColumns, fetchSavedSearches, sameSearch, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { whenPageSettled } from "@/lib/routePrefetch";
 import "@/lib/i18n/enSearch";
@@ -28,15 +29,23 @@ export function SaveSearchButton({ draft, sections, userId, compact = false }: {
   // make it "Save this search" again.
   const [saved, setSaved] = useState<SearchDraft | null>(null);
   const [asked, setAsked] = useState(false);
+  // DEC-034: a search saved on an earlier visit shows "Saved" too. The read waits for the page to settle, like the
+  // sheet's warm-up, and shares the saved-searches list's cache key, so a member who already opened the list pays nothing.
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (!userId) return;
-    return whenPageSettled(() => void loadSheet().catch(() => {
-      // A failed warm-up is not an error: the sheet's own lazy load tries again, and reports, on the tap.
-    }));
+    return whenPageSettled(() => {
+      setSettled(true);
+      void loadSheet().catch(() => {
+        // A failed warm-up is not an error: the sheet's own lazy load tries again, and reports, on the tap.
+      });
+    });
   }, [userId]);
+  const list = useQuery({ queryKey: ["saved-searches", "list", userId ?? ""], enabled: !!userId && settled, queryFn: () => fetchSavedSearches(userId ?? ""), staleTime: 30_000 });
+  const alreadySaved = (list.data ?? []).some((r) => (sections ? sections.includes(r.section) : true) && sameSearch(r, sections ? { ...draft, section: r.section } : draft));
   if (!userId) return null;
-  const isSaved = !!saved && sameSearch({ section: saved.section, query: saved.query, category: saved.category, min_budget: saved.minDollars,
-    max_budget: saved.maxDollars, radius_miles: saved.radiusMiles, ...extrasAsColumns(saved.extras) }, sections ? { ...draft, section: saved.section } : draft);
+  const isSaved = alreadySaved || (!!saved && sameSearch({ section: saved.section, query: saved.query, category: saved.category, min_budget: saved.minDollars,
+    max_budget: saved.maxDollars, radius_miles: saved.radiusMiles, ...extrasAsColumns(saved.extras) }, sections ? { ...draft, section: saved.section } : draft));
   if (isSaved) {
     return (
       <Link

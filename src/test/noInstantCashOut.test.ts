@@ -7,8 +7,8 @@
  *     blanked) names an instant payout, in English or Spanish, or calls the
  *     instant-payout function. The only exceptions are HISTORY, exact both ways:
  *     how a PAST instant payout and its fee are shown and settled.
- *  2. SERVER: no edge function creates a payout at all. Stripe's own daily
- *     schedule (stripe-connect) is the only way money leaves for the bank.
+ *  2. SERVER: nothing asks Stripe for an instant payout. The only payout the
+ *     app creates is a standard one to the bank (OWN-8, bankTransferSend.ts).
  *  3. PLANS: the perk is not in the matrix and no plan's bullets or tagline
  *     sell getting paid sooner.
  *  4. Where payout timing is explained, the words say the bank and never that
@@ -17,6 +17,7 @@
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |       {/* FTU-0672: the payout card's words | <button type="button">Instant cash out</button>{/* FTU-0672: the payout card's words
  * @mutate src/lib/i18n/esMoneyPages.ts |   "mny.w.notEnabled": | "mny.w.x": "Pagos instantáneos", "mny.w.notEnabled":
  * @mutate src/lib/subscriptionTiers.ts |     tagline: "A head start on new jobs", |     tagline: "Faster payouts",
+ * @mutate supabase/functions/_shared/bankTransferSend.ts |         method: "standard", |         method: "instant",
  * @mutate supabase/functions/cash-out-credits/index.ts | transfer = await stripe.transfers.create( | await stripe.payouts.create({ amount: 1, currency: "usd" });\n      transfer = await stripe.transfers.create(
  * @mutate src/lib/i18n/enMoneyPages.ts | Your bank shows it within 2 business days.", | Your bank shows it within 2 business days. Sending it to your bank is free.",
  * @mutate src/lib/i18n/esMoneyPages.ts | Su banco lo muestra en un plazo de 2 días hábiles.", | Su banco lo muestra en un plazo de 2 días hábiles. Sin costo.",
@@ -87,10 +88,14 @@ describe("instant cash-out is gone from every member screen", () => {
 describe("no server code can send money early, or offers to", () => {
   const files = tracked("supabase/functions").filter((f) => isSource(f) && f.endsWith(".ts"));
 
-  it("no edge function creates a payout", () => {
+  it("one module creates a payout, a STANDARD one to the bank; nothing asks for an instant one", () => {
     expect(files.length).toBeGreaterThan(150);
-    const makers = files.filter((f) => /\.payouts\s*\.create\s*\(|method:\s*["']instant["']/.test(code(f)));
-    expect(makers).toEqual([]);
+    // OWN-8 (owner 2026-12-11): the bank transfer (send-to-bank and the hourly free sweep) is the only payout the
+    // app creates; Stripe's own schedule pays everything else. Exact, both ways.
+    const makers = files.filter((f) => /\.payouts\s*\.create\s*\(/.test(code(f)));
+    expect(makers).toEqual(["supabase/functions/_shared/bankTransferSend.ts"]);
+    expect(code(makers[0])).toMatch(/method:\s*"standard"/);
+    expect(files.filter((f) => /method:\s*["']instant["']/.test(code(f)))).toEqual([]);
   });
 
   it("no email template, notice or support answer promises it", () => {

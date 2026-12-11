@@ -44,6 +44,11 @@ const SENDERS: Record<string, Entry> = {
     gated: false,
     why: "its own live accounts.retrieve right before the transfer, on the same three facts as the shared gate (payouts and charges enabled, transfers capability active, not rejected) plus a rejected platform (409 codes auto-release-payment reads as held)",
   },
+  "supabase/functions/_shared/bankTransferSend.ts": {
+    sites: 1,
+    gated: false,
+    why: "OWN-8: the $2.25 bank transfer fee goes FROM the member's own Connect account TO the platform (stripeAccount header, destination = the platform); no money goes to a Helpr",
+  },
   "supabase/functions/declutter-money/index.ts": {
     sites: 5, // + manager mode phase 2b: the manager's share, same live gate (payeeReadyNow); + 11-07 a two-charge Shops order's rest leg (same payeeReadyNow before both legs)
     gated: false,

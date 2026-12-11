@@ -1338,6 +1338,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/categorySkillMatch.ts";`,
   );
 
+  // OWN-8: `_shared/bankTransferFee.ts` has ZERO imports, so the REAL rule serves
+  // send-to-bank and the hourly sweep (bankTransferSend/Sweep are walked, above).
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/bankTransferFee\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/bankTransferFee.ts";`,
+  );
   // Same-day matching (Q2438): `_shared/sameDayMatch.ts` imports only the pure louisianaDate.ts, so
   // the REAL module serves and instant-job-match's same-day boost is tested as is.
   out = out.replace(
@@ -1365,7 +1371,7 @@ const serve = (h) => __hReg(h);
  * harness mocks (slack-alerts). Q1223 moved the chargeback clawback here from
  * stripe-webhook/handlers so process-scheduled-payouts can call it.
  */
-const SHARED_WALKED = ["/_shared/instantPayoutFeeReturn.ts", "/_shared/chargebackClawback.ts", "/_shared/heldTipRepay.ts", "/_shared/connectGateSync.ts", "/_shared/crewBlockFees.ts", "/_shared/shopHolds.ts", "/_shared/connectReadiness.ts", "/_shared/shopRefunds.ts", "/_shared/shopBalance.ts", "/_shared/livePayoutGate.ts", "/_shared/cardHold.ts", "/_shared/livePayoutHold.ts", "/_shared/declutterSellerEmail.ts", "/_shared/shipLabelRun.ts", "/_shared/shopPhotoHolds.ts"];
+const SHARED_WALKED = ["/_shared/instantPayoutFeeReturn.ts", "/_shared/chargebackClawback.ts", "/_shared/heldTipRepay.ts", "/_shared/connectGateSync.ts", "/_shared/crewBlockFees.ts", "/_shared/shopHolds.ts", "/_shared/connectReadiness.ts", "/_shared/shopRefunds.ts", "/_shared/shopBalance.ts", "/_shared/livePayoutGate.ts", "/_shared/cardHold.ts", "/_shared/livePayoutHold.ts", "/_shared/declutterSellerEmail.ts", "/_shared/shipLabelRun.ts", "/_shared/shopPhotoHolds.ts", "/_shared/bankTransferSend.ts", "/_shared/bankTransferSweep.ts"];
 
 function isLocalModuleSpecifier(spec: string): boolean {
   return (

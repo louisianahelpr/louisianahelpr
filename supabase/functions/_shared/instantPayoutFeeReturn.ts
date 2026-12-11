@@ -24,7 +24,7 @@ import { caughtMessage } from "../_shared/caughtMessage.ts";
 // deno-lint-ignore no-explicit-any
 type Db = { from: (t: string) => any };
 
-interface InstantFeeRow {
+export interface InstantFeeRow {
   id: string;
   created_at: string;
   fee_amount: number | string;
@@ -33,7 +33,7 @@ interface InstantFeeRow {
   error_message: string | null;
 }
 
-type FeeOutcome =
+export type FeeOutcome =
   /** The reversal is done: the money is back in the Helpr's balance. */
   | "returned"
   /** The payout really went out; the fee was earned. */
@@ -59,7 +59,7 @@ async function recordOutcome(db: Db, row: InstantFeeRow, patch: Record<string, u
 }
 
 /** Works out and carries out what this attempt's fee is owed. Throws when it cannot. */
-async function returnInstantFee(
+export async function returnInstantFee(
   stripe: Stripe,
   db: Db,
   row: InstantFeeRow,

@@ -489,6 +489,24 @@ export type Database = {
         }
         Relationships: []
       }
+      bank_transfer_schedules: {
+        Row: {
+          created_at: string
+          stripe_account_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          stripe_account_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          stripe_account_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       booking_sources: {
         Row: {
           created_at: string
@@ -7115,6 +7133,7 @@ export type Database = {
           gross_amount: number
           helper_id: string
           id: string
+          kind: string
           net_amount: number
           status: string
           stripe_payout_id: string | null
@@ -7130,6 +7149,7 @@ export type Database = {
           gross_amount: number
           helper_id: string
           id?: string
+          kind?: string
           net_amount: number
           status?: string
           stripe_payout_id?: string | null
@@ -7145,6 +7165,7 @@ export type Database = {
           gross_amount?: number
           helper_id?: string
           id?: string
+          kind?: string
           net_amount?: number
           status?: string
           stripe_payout_id?: string | null

@@ -29,6 +29,7 @@ import { checkIdentityHold, checkJobPayoutHold, checkPayoutHold, isPayoutHeldRef
 import { redriveHeldClawbackRepays } from "../_shared/chargebackClawback.ts";
 import { redriveHeldTips } from "../_shared/heldTipRepay.ts";
 import { redriveInstantFeeReturns } from "../_shared/instantPayoutFeeReturn.ts";
+import { sweepBankTransfers } from "../_shared/bankTransferSweep.ts";
 import { payCrewBlockFees } from "../_shared/crewBlockFees.ts";
 import { readCrewBlockFees, crewBlockFeeCents } from "../_shared/crewBlockFeeRead.ts";
 import { refundNoticeProblem, sendRefundNotice } from "../_shared/refundNotice.ts";
@@ -2472,6 +2473,16 @@ serve(async (req) => {
     });
     for (const d of feeRedrive.defects) defects.record(d);
     seedDefects.push(...feeRedrive.seedDefects);
+    // OWN-8 (owner 2026-12-11): behind bank_transfer_fee (OFF): a balance of $100 or
+    // more goes to the bank free, and a member's account is on manual payouts while
+    // the switch is on for them. With the switch off for everyone and nothing ever
+    // changed, this reads two tables and returns (_shared/bankTransferSweep.ts).
+    const bankSweep = await sweepBankTransfers(supabaseAdmin, async (helperId) => {
+      const c = await stripes.clientForParties([helperId], "payout");
+      return { stripe: c.stripe, seed: c.mode === "test" };
+    });
+    for (const d of bankSweep.defects) defects.record(d);
+    seedDefects.push(...bankSweep.seedDefects);
     const heldRedrive = {
       instant_fees_returned: feeRedrive.returned,
       instant_fees_kept: feeRedrive.kept,
@@ -2482,6 +2493,9 @@ serve(async (req) => {
       tips_repaid: tipRedrive.repaid,
       tips_kept: tipRedrive.kept,
       tips_waiting: tipRedrive.waiting,
+      bank_transfers_sent: bankSweep.sent,
+      bank_schedules_manual: bankSweep.setManual,
+      bank_schedules_daily: bankSweep.setDaily,
     };
 
     // Seed jobs' defects: reported in the body and to the digest, never paged

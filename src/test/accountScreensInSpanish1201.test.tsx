@@ -28,7 +28,7 @@ import { esAccount } from "@/lib/i18n/esAccount";
 const src = (f: string) => blankComments(readFileSync(resolve(__dirname, "..", "..", f), "utf8"));
 const ph = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
 const saved = {
-  section: "jobs", query: "", category: null, min_budget: null, max_budget: 400, radius_miles: 25,
+  name: "Everything in Jobs", section: "jobs", query: "", category: null, min_budget: null, max_budget: 400, radius_miles: 25,
   notify_enabled: false, notify_email: false, free_only: false, porch_only: false, drops_only: false, conditions: [],
 } as unknown as SavedSearch;
 

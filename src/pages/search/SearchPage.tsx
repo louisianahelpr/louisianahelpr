@@ -116,22 +116,25 @@ function useJobHits(q: string, userId: string | null) {
   });
 }
 
-function useItemHits(q: string, on: boolean) {
+function useItemHits(q: string, on: boolean, userId: string | null) {
   return useQuery({
-    queryKey: ["search", "declutter", q],
+    queryKey: ["search", "declutter", q, userId],
     enabled: on && q.length > 0,
     staleTime: 30_000,
     queryFn: async () => {
       // Every word, in the title, description or category, plurals folded: the one Declutter rule (DA-1,
       // searchMatch.ts). The database filter is a little wider than the rule, so the rows are re-checked here;
       // when every candidate came back the count is the re-checked count, else the database's.
-      const read = (filter: string) => supabase
-        .from("declutter_items")
-        .select("id,title,description,category,current_price_cents,price_cents,area_label,status", { count: "exact" })
-        .in("status", ["live", "reserved"])
-        .or(filter)
-        .order("live_at", { ascending: false })
-        .limit(MAX_ROWS);
+      // DEC-028: Browse leaves your own listings out, so a search does too.
+      const read = (filter: string) => {
+        let query = supabase
+          .from("declutter_items")
+          .select("id,title,description,category,current_price_cents,price_cents,area_label,status", { count: "exact" })
+          .in("status", ["live", "reserved"])
+          .or(filter);
+        if (userId) query = query.neq("seller_id", userId);
+        return query.order("live_at", { ascending: false }).limit(MAX_ROWS);
+      };
       // Audit 11-21 (P15): "clean" found 70 items and the newest 20 were mostly description hits (a duck lamp, zip
       // pouches), so the title-first sort below had few title hits to lift. A title-only read runs beside the wide
       // one, so the title hits lead even when they are older than the newest 20.
@@ -316,7 +319,7 @@ export default function SearchPage() {
   const declutterOn = declutter.on;
   const switchesSettled = declutter.settled && shops.settled && homes.settled;
   const jobs = useJobHits(q, user?.id ?? null);
-  const items = useItemHits(q, declutterOn);
+  const items = useItemHits(q, declutterOn, user?.id ?? null);
   // Q2725: a guest's Shops switch can be open to everyone, but anon cannot read shops, so only members search it.
   const shopsOn = shops.on && !!user;
   const shopHits = useShopHits(q, shopsOn);
@@ -415,7 +418,11 @@ export default function SearchPage() {
     <AppPage title={t("srch.title")} onBack={() => (hasInAppHistory() ? navigate(-1) : navigate("/", { replace: true }))}>
       {/* Audit 11-21 (P15): at 1440 a row ran 1152px with its price far right. The results keep a 768px reading column
           (max-w-3xl), left-aligned under the title. */}
-      <div className="space-y-4 pb-6 max-w-3xl" data-testid="search-page">
+      <div
+        className="space-y-4 pb-6 max-w-3xl mx-auto" data-testid="search-page"
+        // FTU-0215: tapping a result remembers the words, since most people never press Enter.
+        onClick={(e) => { if (q && (e.target as HTMLElement).closest?.("a")) pushRecentSearch(q); }}
+      >
         <form role="search" aria-label={t("srch.formAria")} onSubmit={submit} className="flex items-center gap-2 h-12 pl-4 pr-1 rounded-full border border-border focus-within:ring-2 focus-within:ring-ring" style={{ background: "hsl(var(--card))" }}>
           <Search className="w-4 h-4 shrink-0 text-muted-foreground" aria-hidden />
           <input

@@ -124,6 +124,7 @@ export const enAccount = {
   "ss.alertsOff": "Alerts off",
   "ss.appOnly": "App only",
   "ss.within": "within {n} mi",
+  "ss.or": "or",
   "ss.range": "${min} to ${max}",
   "ss.under": "under ${max}",
   "ss.andUp": "${min} and up",

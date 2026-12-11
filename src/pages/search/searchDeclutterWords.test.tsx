@@ -25,7 +25,7 @@ vi.mock("@/lib/declutter/api", () => ({ fetchPhotos: async () => [], photoPublic
 vi.mock("@/integrations/supabase/client", () => {
   const rows = (table: string) => {
     const b: Record<string, unknown> = {};
-    for (const m of ["select", "ilike", "not", "in", "or", "order", "limit", "eq"]) b[m] = () => b;
+    for (const m of ["select", "ilike", "not", "in", "or", "order", "limit", "eq", "neq"]) b[m] = () => b;
     const out = table === "declutter_items" ? { data: state.items, error: null, count: state.count } : { data: [], error: null, count: 0 };
     b.then = (res: (v: unknown) => unknown) => Promise.resolve(out).then(res);
     return b;

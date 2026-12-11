@@ -29,6 +29,7 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.and": "y",
   "srch.everySection": "Encuentre trabajos y artículos a la venta en Louisiana.",
   "srch.recent": "Búsquedas recientes",
+  "srch.recentClear": "Borrar",
   "srch.saved": "Sus búsquedas guardadas",
   "srch.byCategory": "Ver por categoría",
   "srch.save": "Guardar esta búsqueda",

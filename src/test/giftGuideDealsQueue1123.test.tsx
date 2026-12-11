@@ -62,7 +62,7 @@ describe("deals queue 1123: the incoming Black Friday / Cyber Monday deals are o
   it("the cards show each added deal with its end day in words", () => {
     // Nov 28: every added deal is on (TAKE20 from Nov 27, On's 30% from Nov 26, Club Recess's sale from Nov 24).
     // Perk Energy's gifts (to Nov 27) end first: checked on Nov 24 (Black Friday's page lists the codes working Nov 27).
-    const textOn = (today: string) => pageCodes(today).map(({ codes }) => render(<MemoryRouter><CodeCards codes={codes} /></MemoryRouter>).container.textContent ?? "").join("\n");
+    const textOn = (today: string) => pageCodes(today).map(({ codes }) => render(<MemoryRouter><CodeCards codes={codes} today={today} /></MemoryRouter>).container.textContent ?? "").join("\n");
     const days = new Map<string, string>();
     for (const a of ADDED) {
       const on = a.on ?? "2026-11-28";

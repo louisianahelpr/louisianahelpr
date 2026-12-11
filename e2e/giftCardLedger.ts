@@ -45,17 +45,12 @@ export const GIFT_COLUMNS =
 /** Money is compared in integer cents; PostgREST returns numeric as number or string. */
 export const cents = (amount: number | string | null | undefined): number => Math.round(Number(amount ?? NaN) * 100);
 
-const DAY_MS = 86_400_000;
-
-function expiresRoughly90DaysOut(row: GiftRow, now: number, out: string[]) {
-  // Column default `now() + interval '90 days'` (20260612310000), stamped when
-  // create-gift-card-checkout pre-registers the row.
-  if (!row.expires_at) {
-    out.push("expires_at is null — the 90-day column default did not apply");
-    return;
-  }
-  const days = (Date.parse(row.expires_at) - now) / DAY_MS;
-  if (!(days > 89 && days < 91)) out.push(`expires_at is ${days.toFixed(2)} days out, expected ~90`);
+function neverExpires(row: GiftRow, out: string[]) {
+  // Gift cards never expire (MON-1123-01, 20261123090716_gift_cards_never_expire.sql: the 90-day column default
+  // is dropped and trg_gift_cards_never_expire sets NEW.expires_at := NULL; La. R.S. 51:1423, 12 CFR 1005.20(e)).
+  // This check demanded the old ~90-day stamp until 2026-12-10, when it turned the release gate red
+  // (e2e-real-backend 48617446780) on a row prod had written correctly.
+  if (row.expires_at !== null) out.push(`expires_at is ${row.expires_at}: gift cards never expire, it must be null`);
 }
 
 /** create-gift-card-checkout's pre-registration, before the donor has paid. */
@@ -74,7 +69,7 @@ export function checkPreRegistered(
   if (row.claim_token !== null) out.push("claim_token set before payment — a claim link could exist for an unpaid gift");
   if (row.recipient_id !== null) out.push("recipient_id bound before payment");
   if (row.stripe_payment_intent_id !== null) out.push("stripe_payment_intent_id set before payment");
-  expiresRoughly90DaysOut(row, e.now, out);
+  neverExpires(row, out);
   return out;
 }
 
@@ -96,7 +91,7 @@ export function checkMinted(
   if (row.recipient_id !== null && row.recipient_id !== e.recipientId)
     out.push(`recipient_id ${row.recipient_id} is neither unbound nor the named recipient ${e.recipientId}`);
   if (row.job_id !== null || row.redeemed_at !== null) out.push("a freshly minted gift already carries a job or a redemption");
-  expiresRoughly90DaysOut(row, e.now, out);
+  neverExpires(row, out);
   return out;
 }
 

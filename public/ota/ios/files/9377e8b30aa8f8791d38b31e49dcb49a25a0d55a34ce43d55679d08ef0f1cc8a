@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{i as t}from"./react-vendor-DBuF32qy.js";import{i as n}from"./useSectionsOpen-Cl03gKxz.js";var r=e(t(),1);function i({onOpen:e}){let{open:t}=n(!0),i=!!t?.has(`shops`);return(0,r.useEffect)(()=>{i&&e()},[i,e]),null}export{i as default};

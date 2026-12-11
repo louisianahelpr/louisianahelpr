@@ -1,0 +1,1 @@
+import{t as e}from"./ProtectedRoute-CfCC6BkT.js";import{Tr as t}from"./app-shared-IZ04LdFm.js";import{t as n}from"./rentalsUi-DaOBQrCO.js";import{r}from"./react-vendor-DBuF32qy.js";var i=r();function a({children:r}){let{user:a,isReady:o}=t();return!o||a?(0,i.jsx)(e,{children:r}):(0,i.jsx)(n,{})}export{a as default};

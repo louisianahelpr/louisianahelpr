@@ -388,7 +388,7 @@ $fn$;
 REVOKE ALL ON FUNCTION public.declutter_item_spot_set_by_seller(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.declutter_item_spot_set_by_seller(uuid) TO authenticated, service_role;
 
--- declutter_order_place, from 20261210231722_q4_95_no_show_and_handover.sql
+-- declutter_order_place, from 20261211170000_declutter_no_helpr_becomes_a_meetup.sql
 CREATE OR REPLACE FUNCTION public.declutter_order_place(p_order_id uuid)
  RETURNS TABLE(label text, area text, address text, lat numeric, lng numeric, weekdays smallint[])
  LANGUAGE plpgsql
@@ -415,8 +415,8 @@ BEGIN
   -- and declutter_held_address_closed only ever closes a PAID order, so a handed-over buyer kept it with no end date.
   v_open := v_side = 'seller' OR o.status = 'paid';
   v_open := v_open AND (v_side = 'seller' OR NOT public.declutter_held_address_closed(o.id));
-  -- As 20261211170000 (DEC-195 part 2, built beside this one) closes it: the buyer's only while they come to the seller.
-  -- Kept here too so that neither file undoes the other, whichever is read last.
+  -- CHANGED (DEC-195): the buyer's only while they come to the seller. Checkout freezes a place on every Helpr delivery too
+  -- (where the Helpr picks up), and this read handed it to the buyer, during the delivery and after it became a meetup.
   v_open := v_open AND (v_side = 'seller' OR COALESCE(o.handover, '') IN ('porch', 'pickup_home'));
   RETURN QUERY
     SELECT CASE WHEN v_side = 'seller' THEN pp.label END, pp.area,

@@ -233,7 +233,7 @@ export const enListingParts = {
   "lp.m.soldElsewhere": "Mark sold elsewhere",
   "lp.m.soldBody": "Takes it down and keeps it in your history; no fees",
   "lp.m.delete": "Take down",
-  "lp.m.soldWords": "We'll take it off sale and keep it in your selling history. There's no fee, and anyone with an open offer is told it's gone.",
+  "lp.m.soldWords": "We'll take it off sale and keep it in your selling history. There's no fee, and anyone with an open offer is told it's gone. This can't be undone.",
   "lp.m.working": "Working…",
   "lp.m.markSold": "Mark sold",
   "lp.m.deleting": "Taking it down…",
@@ -262,7 +262,10 @@ export const enListingParts = {
   "lp.m.hidFree": "Hidden from neighbors. Its photos are kept.",
   "lp.m.hidPaid": "Hidden from buyers. Its photos and price are kept.",
   "lp.m.lineFree": "Pause it or take it down.",
-  "lp.m.linePaid": "Change the price, stop the drops, pause it or take it down.",
+  "lp.m.linePaid": "Change the price, stop the price drops, pause it or take it down.",
+  // Q5-09 DEC-073 / FTU-1211: drops are opt-in, so the line only says "stop" when they are on.
+  "lp.m.lineDropsOff": "Change the price, turn on nightly price drops, pause it or take it down.",
+  "lp.m.linePlain": "Change the price, pause it or take it down.",
   "lp.m.relisting": "Putting it back…",
   "lp.m.relistNew": "Put back on sale at a new price",
   "lp.m.fb": "Post it in your local Facebook groups.",
@@ -270,6 +273,7 @@ export const enListingParts = {
   "lp.m.fbPaid": "The link shows its photo, price and town.",
   "lp.m.pausedEdit": "Put it back on sale first to edit or preview it.",
   "lp.m.relistNote": "Putting it back on sale brings back its photos and price.",
+  "lp.m.relistNoteFree": "Putting it back on sale brings back its photos.",
   "lp.m.yours": "Your listing",
   "lp.or.offersOn": "Offers are on.",
   "lp.or.offersOff": "Offers are off. Buyers can still buy it.",
@@ -629,6 +633,8 @@ export const enListingParts = {
   "lp.m.floorSave": "Save and turn on",
   "lp.m.tDropPct": "It drops {pct}% each evening now.",
   "lp.m.noFloorPrice": "Set a lowest price to change this listing's price.",
+  // Q5-09 DEC-369
+  "lp.m.inSaleNote": "In your {pct}% sale until {when}. End the sale to lower it. A higher price takes it out of the sale.",
 } as const;
 
 addEnglish(enListingParts);

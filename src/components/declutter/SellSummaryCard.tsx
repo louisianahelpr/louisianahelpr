@@ -150,7 +150,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
           empty={!form.free && !priceCents}
           instead={form.free ? { label: t("sell.chargeForIt"), onClick: () => { set("free", false); setOpen(() => "price"); } } : undefined}
           extra={<>
-            {draft && !form.free && <AiPriceLine draft={draft} />}
+            {draft && !form.free && <AiPriceLine draft={draft} hideGroundedReason />}
             {!form.free && priceCanPost(priceCents) && <SellYouGet priceCents={priceCents} />}
             {/* FTU-0845 / V-226: every priced listing says it is free to list and how the money comes (worded true for sellers who already have a bank). */}
             {!form.free && <SellHowPaid />}

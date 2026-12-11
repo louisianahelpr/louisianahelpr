@@ -91,7 +91,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.ds.priceSub": "Usted se queda con todo el precio.",
   "sf.ds.waysQ": "¿Cómo pueden recibirlo los compradores?",
   "sf.ds.waysSub": "Elija las formas que le convienen. Los compradores solo ven estas.",
-  "sf.ds.readyQ": "¿Listo para anunciar?",
+  "sf.ds.readyQ": "¿Listo para publicar?",
   "sf.ds.readySub": "Este es su anuncio.",
   "sf.ds.howGet": "Cómo lo reciben los compradores",
   "sf.ds.freeBody": "Gratis: la gente lo pide y usted escoge quién se lo lleva. Sin ofertas ni bajadas de precio.",

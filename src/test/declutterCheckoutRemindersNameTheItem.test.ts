@@ -14,10 +14,10 @@
  * Backend proof on a real database: src/test/pglite/declutterCheckoutReminders.pglite.mjs (3x; red without the
  * migration and on its planted defects).
  */
-// @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql | ELSE format('"%s" is waiting in your cart. Check out within 24 hours or you get a strike.', r.title) END, | ELSE 'You have an item waiting in your cart. Check out within 24 hours or you get a strike.' END,
-// @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql | ELSE format('Check out "%s" in the next 2 hours or you get a strike and it goes back up for sale.', r.title) END,\n      '/declutter?tab=buying'); | ELSE format('Check out "%s" in the next 2 hours or you get a strike and it goes back up for sale.', r.title) END,\n      '/declutter?view=cart');
-// @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql | can''t be sold right now, so the sale is cancelled. You were not charged and you get no strike.', v_line.title),\n          '/declutter?tab=buying'); | can''t be sold right now, so the sale is cancelled. You were not charged and you get no strike.', v_line.title),\n          '/declutter?view=cart');
-// @mutate supabase/migrations/20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql |   v_talked integer := 0;\n | \n
+// @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql | ELSE format('"%s" is waiting in your cart. Check out within 24 hours or you get a strike.', r.title) END, | ELSE 'You have an item waiting in your cart. Check out within 24 hours or you get a strike.' END,
+// @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql | ELSE format('Check out "%s" in the next 2 hours or you get a strike and it goes back up for sale.', r.title) END,\n      '/declutter?tab=buying'); | ELSE format('Check out "%s" in the next 2 hours or you get a strike and it goes back up for sale.', r.title) END,\n      '/declutter?view=cart');
+// @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql | can''t be sold right now, so the sale is cancelled. You were not charged and you get no strike.', v_line.title),\n          '/declutter?tab=buying'); | can''t be sold right now, so the sale is cancelled. You were not charged and you get no strike.', v_line.title),\n          '/declutter?view=cart');
+// @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |   v_talked integer := 0;\n | \n
 import { describe, it, expect } from "vitest";
 import { readdirSync } from "./helpers/trackedFiles";
 import { resolve } from "node:path";

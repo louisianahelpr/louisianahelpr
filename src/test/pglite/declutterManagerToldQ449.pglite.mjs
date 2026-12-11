@@ -82,7 +82,8 @@ CREATE TABLE public.declutter_offers (id uuid PRIMARY KEY DEFAULT gen_random_uui
 CREATE TABLE public.declutter_questions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), item_id uuid NOT NULL, asker_id uuid NOT NULL,
   question text NOT NULL, removed_at timestamptz);
 CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), buyer_id uuid NOT NULL, seller_id uuid NOT NULL,
-  status text NOT NULL DEFAULT 'awaiting_payment', is_seed boolean NOT NULL DEFAULT false);
+  status text NOT NULL DEFAULT 'awaiting_payment', is_seed boolean NOT NULL DEFAULT false, paid_with text);
+CREATE TABLE public.declutter_cart_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid, swap_id uuid);
 CREATE TABLE public.bell (user_id uuid, type text, title text, message text, link text, other uuid);
 CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid DEFAULT NULL)
   RETURNS void LANGUAGE sql AS $$ INSERT INTO public.bell VALUES (p_user, p_type, p_title, p_message, p_link, p_other) $$;
@@ -182,6 +183,19 @@ await reset();
 await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status) VALUES ('${id(33)}', '${BEN}', '${KACI}', 'paid')`);
 b = await bell(LEXI);
 check("an order inserted as 'paid' tells a manager with Pickups on", b.length === 1 && b[0].title === "New sale for Kaci", JSON.stringify(b));
+await reset();
+await reset();
+await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, paid_with) VALUES ('${id(36)}', '${BEN}', '${KACI}', 'paid', 'free')`);
+b = await bell(LEXI);
+check("a free item picked by the giver says free pickup, not sale or paid",
+  b.length === 1 && b[0].title === "Free item pickup for Kaci" && !/sale|paid/i.test(b[0].title + b[0].message), JSON.stringify(b));
+await reset();
+await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, paid_with) VALUES ('${id(37)}', '${BEN}', '${KACI}', 'awaiting_payment', 'free');
+  INSERT INTO public.declutter_cart_items (order_id, swap_id) VALUES ('${id(37)}', '${id(38)}');
+  UPDATE public.declutter_orders SET status = 'paid' WHERE id = '${id(37)}'`);
+b = await bell(LEXI);
+check("a $0 trade says trade pickup, not sale or paid",
+  b.length === 1 && b[0].title === "Trade pickup for Kaci" && !/sale|paid/i.test(b[0].title + b[0].message), JSON.stringify(b));
 await reset();
 await db.exec(`INSERT INTO public.declutter_orders (id, buyer_id, seller_id, status, is_seed) VALUES ('${id(34)}', '${BEN}', '${KACI}', 'paid', true)`);
 check("a test order inserted as 'paid' tells nobody", (await bell(LEXI)).length === 0);

@@ -27,7 +27,7 @@
  * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |       ) : offerTip ? ( |       ) : false ? (
  * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |     IF NOT FOUND OR o.status <> 'open' OR o.awaiting <> 'seller' OR o.is_seed THEN |     IF NOT FOUND THEN
  * @mutate supabase/migrations/20261209235900_declutter_manager_told_of_offers_questions.sql |   IF v_manager IS NULL OR v_manager = p_other THEN |   IF v_manager IS NULL THEN
- * @mutate supabase/migrations/20261211060000_q4_49_declutter_manager_told_only_when_new.sql |   AFTER UPDATE ON public.declutter_offers\n   DEFERRABLE INITIALLY DEFERRED |   AFTER UPDATE ON public.declutter_offers\n   DEFERRABLE INITIALLY IMMEDIATE
+ * @mutate supabase/migrations/20261211060000_q4_49_declutter_manager_told_only_when_new.sql |   AFTER UPDATE ON public.declutter_offers\n  DEFERRABLE INITIALLY DEFERRED |   AFTER UPDATE ON public.declutter_offers\n  DEFERRABLE INITIALLY IMMEDIATE
  * @mutate supabase/migrations/20261211060000_q4_49_declutter_manager_told_only_when_new.sql |     AND (OLD.status IS DISTINCT FROM NEW.status OR |     AND (true OR
  * @mutate supabase/migrations/20261211060000_q4_49_declutter_manager_told_only_when_new.sql |   WHEN (NEW.status = 'paid' AND NOT NEW.is_seed)\n  EXECUTE | 
  */
@@ -66,16 +66,20 @@ const ROOT = join(__dirname, "../../..");
 const MIG = join(ROOT, "supabase/migrations");
 
 /** The newest CREATE matching `re` (a function: to its dollar-quote close; a trigger: to its `;`) across every migration, comments blanked. */
+const MIGRATIONS = readdirSync(MIG)
+  .filter((x) => x.endsWith(".sql"))
+  .sort()
+  .map((file) => ({ file, sql: blankSqlComments(readFileSync(join(MIG, file), "utf8")) }));
+
 function newest(re: RegExp, dollarBody: boolean): { file: string; text: string } {
   let hit: { file: string; text: string } | null = null;
-  for (const f of readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort()) {
-    const sql = blankSqlComments(readFileSync(join(MIG, f), "utf8"));
+  for (const { file, sql } of MIGRATIONS) {
     const m = [...sql.matchAll(re)].at(-1);
     if (!m) continue;
     const rest = sql.slice(m.index);
     const tag = dollarBody ? /\bAS\s+(\$\w*\$)/i.exec(rest) : null;
     const end = tag ? rest.indexOf(tag[1], tag.index + tag[0].length) : 0;
-    hit = { file: f, text: rest.slice(0, rest.indexOf(";", end) + 1) };
+    hit = { file, text: rest.slice(0, rest.indexOf(";", end) + 1) };
   }
   if (!hit) throw new Error(`no migration matches ${re}`);
   return hit;
@@ -129,6 +133,13 @@ describe("Q4-49 server fixes (newest definitions)", () => {
     // The free-pick path inserts the order as 'paid': the notice fires on insert too.
     expect(trigger("trg_declutter_order_paid_tells_manager_insert").text).toMatch(/AFTER INSERT ON public\.declutter_orders\s+FOR EACH ROW\s+WHEN \(NEW\.status = 'paid' AND NOT NEW\.is_seed\)/);
     expect(fn("declutter_order_paid_tells_manager").text).toContain("g.manager_id = auth.uid()");
+    // A free item or $0 trade is not a sale: its own words, no "sale" or "paid".
+    const paidFn = fn("declutter_order_paid_tells_manager").text;
+    expect(paidFn).toContain("NEW.paid_with IS NOT DISTINCT FROM 'free'");
+    expect(paidFn).toContain("'Free item pickup for ' || v_seller");
+    expect(paidFn).toContain("'Trade pickup for ' || v_seller");
+    const freeBranch = paidFn.slice(paidFn.indexOf("'Trade pickup for '"), paidFn.indexOf("ELSE\n      PERFORM"));
+    expect(freeBranch).not.toMatch(/sale|paid order/i);
     const offer = fn("declutter_offer_tells_manager").text;
     expect(offer).toContain("o.status <> 'open' OR o.awaiting <> 'seller' OR o.is_seed");
     expect(offer).toContain("declutter_notify_manager(o.seller_id, 'offers'");

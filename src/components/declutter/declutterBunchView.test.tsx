@@ -160,7 +160,7 @@ describe("Sell a bunch", () => {
     expect(screen.getByRole("heading", { name: "3. Check each item (2 of 2 ready)" })).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
-    const list = await screen.findByRole("button", { name: "List 2 items" });
+    const list = await screen.findByRole("button", { name: "Post 2 items" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(list);
     expect(await screen.findByText("Tick the box under the four statements before you list these items.")).toBeTruthy();
@@ -233,8 +233,8 @@ describe("Sell a bunch", () => {
     // LEAD-BUNCH-DRAFT-KEEP: the chooser reads the work kept on this device (a query), so it needs a client.
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(<QueryClientProvider client={qc}><MemoryRouter><DeclutterSellChooser /></MemoryRouter></QueryClientProvider>);
-    // Owner pick 5 (11-08): the bunch flow's card reads "Several at once".
-    expect(screen.getByRole("link", { name: /Several at once/ }).getAttribute("href")).toBe("/declutter/sell?mode=bunch");
+    // Owner pick 5 (11-08): the bunch flow's card reads "Sell a bunch".
+    expect(screen.getByRole("link", { name: /Sell a bunch/ }).getAttribute("href")).toBe("/declutter/sell?mode=bunch");
   });
 });
 

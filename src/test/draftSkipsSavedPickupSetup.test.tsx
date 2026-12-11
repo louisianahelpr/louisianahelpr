@@ -27,7 +27,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@/components/declutter/useSellFlowState", () => ({
   useSellFlowState: () => ({
     user: { id: "seller-1" }, underAge: false,
-    item: { data: { status: "draft" } }, photos: { data: [] },
+    item: { data: { status: "draft" }, isLoading: false, isSuccess: true }, priv: { data: {}, isLoading: false, isSuccess: true }, photos: { data: [] },
     form: { title: "SEED lamp", description: "", category: "home", conditionStars: 4, deliverySize: "small", price: "20", floor: "", drops: false, dropPct: 5, free: false, areaLabel: "Lafayette", pickupAddress: state.address },
     set: vi.fn(), saving: false, uploading: false, held: [], setHeld: vi.fn(), aiAsk: null, ai: { state: { status: "idle" }, run: vi.fn() },
     keepUp: { on: true, set: vi.fn(), busy: false }, savedWays: ["porch"], windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }],

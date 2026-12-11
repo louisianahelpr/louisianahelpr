@@ -776,7 +776,7 @@ export function useSellFlowState(urlItemId: string | null) {
   const postStep = postStepAt ? tr(postStepAt.key, { n: postStepAt.n ?? 0, total: postStepAt.total ?? 0 }) : null;
   const postStage = postStepOf(postStepAt?.key ?? null);
   return {
-    saved, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown, user, isGuest, finishAsGuest, underAge, itemId, item, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
+    saved, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown, user, isGuest, finishAsGuest, underAge, itemId, item, priv, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
     tax, attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
     aiAsk, ai, usedLastSetup, problem, keepUp, keepUpWanted, setKeepUpWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, autoFreeWanted, setAutoFreeWanted, photoCount, photoTotal, priceCents,
     floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, onFiles, onRemovePhoto, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,

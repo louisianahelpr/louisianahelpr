@@ -578,7 +578,7 @@ describe("Declutter controls are the shared ones", () => {
     state.photos = [1, 2, 3].map((n) => ({ id: `p${n}`, item_id: "i1", storage_path: `u1/declutter/i1/${n}.jpg`, position: n }));
     const sell = at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
     await toStep5();
-    await screen.findByRole("button", { name: "List it" });
+    await screen.findByRole("button", { name: "Post it" });
     check();
     sell.unmount();
     // A buyer's Ask, and the seller's Answer.
@@ -623,11 +623,11 @@ describe("Declutter controls are the shared ones", () => {
       expect(name).toMatch(fact);
     }
     // Untick: List it refuses and lists nothing; one tick lists, attesting all four.
-    fireEvent.click(screen.getByRole("button", { name: "List it" }));
+    fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await screen.findByRole("heading", { name: "Ready to list?" });
     expect(api.attestItem).not.toHaveBeenCalled();
     fireEvent.click(boxes[0]);
-    fireEvent.click(screen.getByRole("button", { name: "List it" }));
+    fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(api.attestItem).toHaveBeenCalledWith("i1"));
     await waitFor(() => expect(api.publishItem).toHaveBeenCalledWith("i1"));
   });
@@ -684,7 +684,7 @@ describe("Declutter controls are the shared ones", () => {
       await screen.findByRole("heading", { name: "¿Listo para anunciar?" });
       expect(document.querySelector('[data-review-row="Fotos"]')!.textContent).toMatch(/1 foto · la primera es la portada/);
       expect(document.querySelector('[data-review-row="Cuánto tiempo sigue anunciado"]')!.textContent).toMatch(/30 días\. Si no se ha vendido/);
-      expect(screen.getByRole("button", { name: "Anunciarlo" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Publicarlo" })).toBeInTheDocument();
       expect(document.body.textContent).not.toMatch(/Ready to list|of 5|Save and continue|the first is the cover/);
     } finally {
       __resetLangForTests();

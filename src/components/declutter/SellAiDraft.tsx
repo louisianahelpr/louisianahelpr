@@ -210,6 +210,9 @@ export function useSellAiDraft<F extends AiFields>({
   return { state, run: () => run(false), memory, remember };
 }
 
+/** DEC-336: the server's range sentence ("Items like this sold for $5-$30 ...") is what PriceHint right below already says, so it is not drawn twice. */
+const GROUNDED_REASON = /^Items like this sold for /;
+
 /** Claude's suggested price and its one-line reason (owner 2026-10-29); nothing when there is none. */
 export function AiPriceLine({ draft }: { draft: AiDraft }) {
   // F326: an answer with no item seen suggests no price either (its "$5" was advice, not a price).
@@ -217,7 +220,7 @@ export function AiPriceLine({ draft }: { draft: AiDraft }) {
   return (
     <p className="text-ds-14 text-foreground [overflow-wrap:anywhere]" data-ai-price="">
       <span className="font-semibold">{t("aid.price", { amount: draft.priceDollars })}</span>
-      {draft.priceReason ? <span className="text-muted-foreground"> · {draft.priceReason}</span> : null}
+      {draft.priceReason && !GROUNDED_REASON.test(draft.priceReason) ? <span className="text-muted-foreground"> · {draft.priceReason}</span> : null}
     </p>
   );
 }

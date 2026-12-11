@@ -126,7 +126,7 @@ export const enSellForm = {
   "sf.wy.priv": "Private. Only the buyer who pays sees it.",
   "sf.wy.timesHead": "Your usual pickup times",
   "sf.wy.timesPlaces": "Safe meeting spots and Helpr delivery pickups use these times. They apply to all your listings.",
-  "sf.wy.timesFreePlaces": "A free item is picked up on the place's days, so these times are for your other listings.",
+  "sf.wy.timesFreePlaces": "A free item is picked up on your pickup address's own days, so these times are for your other listings.",
   "sf.wy.times": "Buyers pick one of these times. They apply to all your listings.",
   "sf.ps.adding": "Adding photo {n} of {total}",
   "sf.ps.uploading": "Uploading photo {n} of {total}",

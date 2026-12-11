@@ -39,7 +39,7 @@ const NO_HIRE_REFUND_ES =
 const DONE_IS_FINAL_ES = `Una vez que la persona que publicó el trabajo lo aprueba, ya no se puede disputar, pero un trabajo de un solo Helpr sigue cubierto por la Garantía Helpr durante ${GUARANTEE_RULES.claimWindowHours} horas después de terminado.`;
 
 /** DECLUTTER_BUYER_FEE_WORDS (src/lib/declutter/money.ts), built from the same numbers. */
-const DECLUTTER_BUYER_FEE_WORDS_ES = `${DECLUTTER_BUYER_FEE_PERCENT}% del precio del artículo más ${
+const DECLUTTER_BUYER_FEE_WORDS_ES = `${DECLUTTER_BUYER_FEE_PERCENT}% del precio del artículo y de cualquier envío o cargo de entrega del vendedor, más ${
   DECLUTTER_BUYER_FEE_FIXED_CENTS < 100
     ? `${DECLUTTER_BUYER_FEE_FIXED_CENTS} centavos`
     : `$${(DECLUTTER_BUYER_FEE_FIXED_CENTS / 100).toFixed(2)}`

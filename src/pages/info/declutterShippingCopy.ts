@@ -12,12 +12,12 @@
 
 /** Replaces "Shipping isn't offered." in Help's "How do I get the item?" (ship_preset needs delivery_size 'small',
  *  20261030012052; OWN-10 2026-12-11: any of the 50 states or DC, checked by ship-rates; the seller ships from Louisiana).
- *  The TERMS_ strings below still say "a Louisiana address": the Terms are changed only with the owner's OK (OWN-10). */
+ *  The Terms say the same since the owner's OK on 2026-12-11 5:20 PM ("Fix them to match"). */
 export const HELP_SHIPPING_GET_ITEM = "Small items can also be shipped to an address anywhere in the US.";
 
 /** Replaces "Shipping is not offered." in the Terms' "What Declutter is" card. */
 export const TERMS_SHIPPING_GET_ITEM =
-  "Small items can also be shipped to a Louisiana address when the seller turns shipping on; the Shipping rules are below.";
+  "Small items can also be shipped to an address anywhere in the US when the seller turns shipping on; the Shipping rules are below.";
 
 export const HELP_SHIPPING_ITEMS: { q: string; a: string }[] = [
   {
@@ -47,7 +47,7 @@ export const HELP_SHIPPING_ITEMS: { q: string; a: string }[] = [
 
 /** The Terms' "Shipping" row (spec 5.3 and 7; same facts as the Help answers above). */
 export const TERMS_SHIPPING_PARAGRAPHS: string[] = [
-  "Shipping is for small items, to a Louisiana address. The seller turns it on for a listing and confirms nothing in it is on the USPS restricted list; electronics and appliances are pickup only. At checkout you see up to three postage choices, cheapest first, and you pay the postage shown, as its own line in your total.",
+  "Shipping is for small items, to an address anywhere in the US (any of the 50 states or DC). The seller turns it on for a listing and confirms nothing in it is on the USPS restricted list; electronics and appliances are pickup only. At checkout you see up to three postage choices, cheapest first, and you pay the postage shown, as its own line in your total.",
   "Your card is held, not charged, until the label is bought. If the label can't be bought, the hold is released and you are never charged. The seller hands the package to the carrier within 3 business days; if they don't, the sale is cancelled, you get everything back, and the seller gets a Declutter strike.",
   "After delivery you have 2 days to report a problem; the seller is paid only after that. If it arrived broken or isn't as described and you report it in those 2 days, Louisiana Helpr checks it and you get everything back. If it is never delivered 10 days after the carrier took it, you get everything back. If the carrier returns it or can't deliver it, the money stays held until Louisiana Helpr decides.",
   "A parcel lost or broken in the mail is the seller's cost, never the buyer's: the spent label comes out of the seller's next payouts. After the 2 days the sale is final.",

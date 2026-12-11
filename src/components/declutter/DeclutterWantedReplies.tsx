@@ -24,6 +24,8 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, itemPriceLabel } from "@/lib/declutter/distance";
 import { PhotoLightbox } from "@/components/dashboard/PhotoLightbox";
 import { blockWantedPoster, canAnswerWanted, dollarsToCents, fetchMyReplyListings, fetchWantedFromAlert, fetchWantedNear, quickListHref, replyToWanted, type WantedNear } from "@/lib/declutter/wanted";
+import { useCloseOnBack } from "@/hooks/useCloseOnBack";
+import { Skeleton } from "@/components/ui/skeleton";
 import { focusSheetItself } from "./focusSheetItself";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { MapPin } from "lucide-react";
@@ -136,6 +138,7 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
   // DEC-427 / FTU-1308: with nothing that can answer (and a read that worked), the footer's main button is "List it now".
   const listFirst = !!post && mine.isSuccess && listings.length === 0;
   const listNow = () => { if (post) { clearPick(); navigate(quickListHref(post)); } };
+  useCloseOnBack(!!post, () => { if (!send.isPending) { clearPick(); onClose(); } }); // FTU-1326: phone Back closes the sheet
   return (
     <Sheet open={!!post} onOpenChange={(o) => { if (!o && !send.isPending) { clearPick(); onClose(); } }}>
       <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto" data-i-have-this="">
@@ -301,7 +304,12 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
       {near.isError ? (
         <ErrorState variant="inline" title={tr("dsl.wh.nearErr")} body={declutterErrorMessage(near.error)} onRetry={() => void near.refetch()} />
       ) : near.isLoading ? (
-        <p className="text-sm text-muted-foreground" role="status">{tr("dsl.wh.nearLoading")}</p>
+        // DEC-443: two card-height rows hold the place, not a text line the list then pushes down.
+        <div className="space-y-2" role="status" aria-busy="true" data-wanted-near-bones="">
+          <span className="sr-only">{tr("dsl.wh.nearLoading")}</span>
+          <Skeleton className="h-20 w-full rounded-2xl" aria-hidden />
+          <Skeleton className="h-20 w-full rounded-2xl" aria-hidden />
+        </div>
       ) : (near.data ?? []).length === 0 ? (
         <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty=""
           // V-222: an empty list is not a dead end; the way on is what is already for sale.

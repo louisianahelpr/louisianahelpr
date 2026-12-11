@@ -16,7 +16,7 @@
  *
  * The owner's UI audit 11-09, F076: its line said "pay in the app" on a website where a visitor can buy; it says "From
  * a neighbor in <town> on Louisiana Helpr. Pick it up nearby." (Q5-05, DEC-070 / FTU-1081: now "Pay securely on
- * Louisiana Helpr, then pick it up.", or "a local Helpr delivers it" on a delivery-only item; src/test/fixQueue1203/q5-05.test.ts)
+ * Louisiana Helpr, then pick it up.", or "get it delivered" on a delivery-only item; src/test/fixQueue1203/q5-05.test.ts)
  * Owner 11-20 (site polish E): product:price:amount / currency; the title in the item page's smart title case ("Vintage Duck Touch
  * Lamp", titleCase.mjs); and its ONE og:image is api/og-item.ts's safe-crop card (src/test/declutterOgItemCard.test.ts).
  * Owner 11-30 3:15 PM (audit 11-30 #42, supersedes 11-20's seller's price): the card's price is the buyer's ONE price,
@@ -132,7 +132,7 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
     expect(html).toContain('<meta property="og:title" content="Oak Rocking Chair · $26.95"');
     expect(html).toContain('<meta property="product:price:amount" content="26.95" />');
     expect(html).toContain('<meta property="product:price:currency" content="USD" />');
-    expect(html).toContain('<meta property="og:description" content="From a neighbor in Mid-City, Baton Rouge on Louisiana Helpr. Pay securely on Louisiana Helpr, then pick it up."');
+    expect(html).toContain('<meta property="og:description" content="From a neighbor in Mid-City, Baton Rouge. Pay safely on Louisiana Helpr, then pick it up."');
     expect(html).not.toMatch(/pay in the app/i);
     expect(html).toContain('<meta name="robots" content="noindex, follow"');
     expect(html).toContain(`<meta property="og:url" content="https://www.louisianahelpr.com/declutter/item/${ITEM}"`);
@@ -161,7 +161,7 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
     html = await (await page(ITEM)).text();
     expect(html).toContain('<meta property="og:title" content="Vintage Duck Touch Lamp · $13.83"');
     expect(html).toContain('<meta property="product:price:amount" content="13.83" />');
-    expect(html).toContain('<meta property="og:description" content="From a neighbor on Louisiana Helpr. Pay securely on Louisiana Helpr, then pick it up."');
+    expect(html).toContain('<meta property="og:description" content="From a neighbor. Pay safely on Louisiana Helpr, then pick it up."');
   });
 
   it("the fee-included price (owner 11-30, #42) and the title case rules (owner 11-20)", () => {

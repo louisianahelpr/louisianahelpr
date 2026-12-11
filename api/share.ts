@@ -671,11 +671,11 @@ function itemCardDescription(town: string, priceCents: number, pickup: boolean):
   if (priceCents === 0) {
     return pickup
       ? `Free from a neighbor${from} on Louisiana Helpr. Ask for it, then pick it up.`
-      : `Free from a neighbor${from} on Louisiana Helpr. Ask for it and a local Helpr delivers it.`;
+      : `Free from a neighbor${from} on Louisiana Helpr. Ask for it and get it delivered.`;
   }
   return pickup
-    ? `From a neighbor${from} on Louisiana Helpr. Pay securely on Louisiana Helpr, then pick it up.`
-    : `From a neighbor${from} on Louisiana Helpr. Pay securely on Louisiana Helpr and a local Helpr delivers it.`;
+    ? `From a neighbor${from}. Pay safely on Louisiana Helpr, then pick it up.`
+    : `From a neighbor${from}. Pay safely on Louisiana Helpr and get it delivered.`;
 }
 
 async function metaForDeclutterItem(id: string, url: string): Promise<Meta | null> {

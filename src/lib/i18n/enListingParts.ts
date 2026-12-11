@@ -147,7 +147,7 @@ export const enListingParts = {
   "lp.sr.dropsNoFloor": "{pct}% each evening. Set the lowest you'll take.",
   "lp.sr.dropsFloor": "Lowers {pct}% each evening until it sells, never below {floor}",
   "lp.sr.bunchDrops": "{pct}% each evening, lowest {floor}% of each price",
-  "lp.sr.never": "Stays at its price",
+  "lp.sr.never": "Never goes free",
   "lp.sr.after": "Free after {n} days",
   "lp.sr.everyDay": "Every day",
   "lp.sr.list": "{first} and {last}",

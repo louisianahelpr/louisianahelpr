@@ -140,7 +140,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sr.dropsNoFloor": "{pct}% cada tarde. Fije lo más bajo que aceptaría.",
   "lp.sr.dropsFloor": "Baja {pct}% cada tarde hasta que se venda, nunca menos de {floor}",
   "lp.sr.bunchDrops": "{pct}% cada tarde, mínimo {floor}% de cada precio",
-  "lp.sr.never": "Se queda en su precio",
+  "lp.sr.never": "Nunca pasa a gratis",
   "lp.sr.after": "Gratis después de {n} días",
   "lp.sr.everyDay": "Todos los días",
   "lp.sr.list": "{first} y {last}",

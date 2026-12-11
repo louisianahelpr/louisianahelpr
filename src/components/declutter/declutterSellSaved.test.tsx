@@ -353,7 +353,7 @@ describe("a new listing is kept on this device", () => {
   it("LEAD-BUNCH-DROPS-IGNORED: a kept listing posts with the drops choice in Settings now, not the one it was kept with", async () => {
     h.defaults = { keepUp: true, drops: true, dropPct: 5, floorPct: 78, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };
     await startAndEdit();
-    await waitFor(() => expect(settingsValue("drops")).toMatch(/^5% each evening, lowest \$\d+$/));
+    await waitFor(() => expect(settingsValue("drops")).toMatch(/^Lowers 5% each evening until it sells, never below \$\d+$/));
     cleanup();
     // Settings: drops off. Then back to the kept listing.
     h.defaults = { keepUp: true, drops: false, dropPct: 5, floorPct: 78, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true };

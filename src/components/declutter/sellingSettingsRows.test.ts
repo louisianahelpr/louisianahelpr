@@ -46,7 +46,7 @@ describe("the settings rows say it in full words", () => {
     expect(dropsValue({ ...f, price: "" })).toBeNull();
     expect(bunchDropsValue({ drops: true, dropPct: 5, floorPct: 50 })).toBe("5% each evening, lowest 50% of each price");
     expect(bunchDropsValue({ drops: false, dropPct: 5, floorPct: 50 })).toBe("Off");
-    expect(makeFreeValue(null)).toBe("Stays at its price"); // design audit 11-17 #21
+    expect(makeFreeValue(null)).toBe("Never goes free"); // design audit 11-17 #21
     expect(makeFreeValue(14)).toBe("Free after 14 days");
   });
 });

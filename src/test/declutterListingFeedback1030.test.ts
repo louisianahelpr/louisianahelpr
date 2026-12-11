@@ -50,7 +50,7 @@ describe("the form can't be misread as never-drop", () => {
   it("names the switch plainly and says what will be saved", () => {
     expect(DROPS_SWITCH_LABEL).toBe("Lower the price over time");
     // The Price drops row before Post (owner 2026-11-01: "5% each evening, lowest $8", or "Off").
-    expect(dropsValue(form({}))).toBe("5% each evening, lowest $35");
+    expect(dropsValue(form({}))).toBe("Lowers 5% each evening until it sells, never below $35");
     expect(dropsValue(form({ drops: false }))).toBe("Off");
     expect(dropsValue(form({ floor: "45" }))).toBe("Off");
     expect(dropsValue(form({ price: "1", floor: "" }))).toBe("Off");
@@ -65,8 +65,8 @@ describe("the form can't be misread as never-drop", () => {
     // V-250 (12-3): no line under "Never make it free" at all; the toast after saving still says it.
     expect(autoFreeExplainer(null)).toBe("");
     expect(autoFreeSaved(null)).toBe("It won't become free on its own.");
-    expect(makeFreeValue(null)).toBe("Off"); // design audit 11-17 #21
-    expect(makeFreeValue(14)).toBe("After 14 days");
+    expect(makeFreeValue(null)).toBe("Never goes free"); // design audit 11-17 #21
+    expect(makeFreeValue(14)).toBe("Free after 14 days");
   });
 });
 

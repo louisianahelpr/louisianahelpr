@@ -95,7 +95,7 @@ describe("Q1-26: Declutter selling and Wanted posts", () => {
   it("DEC-303 + FTU-0872: Sell a bunch's Make it free row reads the saved days the run applies", () => {
     expect(renderBunchList(14)()).toBe("Free after 14 days");
     cleanup();
-    expect(renderBunchList(null)()).toBe("Stays at its price");
+    expect(renderBunchList(null)()).toBe("Never goes free");
   });
 
   /** A kept new listing (userId undefined, keptFor set) with its own form state, as useSellFlowState holds it. */

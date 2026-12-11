@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useFeature } from "@/hooks/useFeature";
 import { unwrap } from "@/lib/supabaseResult";
 import { userFacingError } from "@/lib/userFacingError";
+import { searchDeclutterOrders } from "@/lib/declutter/adminOrders";
 import { offerCentsFromInput } from "@/lib/declutter/refundRequests";
 import { formatPrice } from "@/lib/declutter/distance";
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
@@ -31,6 +32,23 @@ import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 type ClaimDue = { claim_id: string; order_id: string; seller_id: string; claim_ref: string; seller_due_cents: number; created_at: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SHORT_ORDER_ID = /^(?:HLP-)?([0-9a-f]{8})$/i;
+const ORDER_ID_HELP = "Paste the order id, or the first 8 characters of it. Find an order shows it, with Copy order id.";
+const looksLikeOrderId = (raw: string) => UUID.test(raw.trim()) || SHORT_ORDER_ID.test(raw.trim());
+
+/**
+ * DEC-603: the forms took only the full id, but every admin screen shows 8 characters. A full id passes through; the
+ * 8-character reference is looked up (admin read) and used only when it matches exactly one order. Null = no single match.
+ */
+export async function resolveOrderId(raw: string): Promise<string | null> {
+  const id = raw.trim();
+  if (UUID.test(id)) return id;
+  const short = SHORT_ORDER_ID.exec(id)?.[1]?.toLowerCase();
+  if (!short) return null;
+  const rows = (await searchDeclutterOrders(short, true)) ?? [];
+  const hits = rows.filter((r) => r.order_id.toLowerCase().startsWith(short));
+  return hits.length === 1 ? hits[0].order_id : null;
+}
 const DUE_KEY = ["admin", "declutter-ship-claims-due"] as const;
 
 async function fetchClaimsDue(): Promise<{ rows: ClaimDue[]; names: Record<string, string> }> {
@@ -152,13 +170,17 @@ function RecordClaim() {
   const [saving, setSaving] = useState(false);
 
   const record = async () => {
-    const id = orderId.trim();
     const cents = offerCentsFromInput(amount);
-    if (!UUID.test(id)) return void toast.error("Paste the full order id. Find an order shows it, with Copy order id.");
+    if (!looksLikeOrderId(orderId)) return void toast.error(ORDER_ID_HELP);
     if (!claimRef.trim()) return void toast.error("Enter the claim number from EasyPost or the carrier.");
     if (cents == null) return void toast.error("Enter the amount the claim paid, above $0.");
     if (!note.trim()) return void toast.error("Say what the claim was for.");
     setSaving(true);
+    const id = await resolveOrderId(orderId).catch(() => null);
+    if (!id) {
+      setSaving(false);
+      return void toast.error("No single order starts with that. Check it in Find an order.");
+    }
     const { data, error } = await supabase.rpc("declutter_admin_record_ship_claim", { p_order_id: id, p_claim_ref: claimRef.trim(), p_amount_cents: cents, p_note: note.trim() });
     setSaving(false);
     if (error) {
@@ -201,10 +223,14 @@ function ReturnLabelRequest() {
   const [saving, setSaving] = useState(false);
 
   const ask = async () => {
-    const id = orderId.trim();
-    if (!UUID.test(id)) return void toast.error("Paste the full order id. Find an order shows it, with Copy order id.");
+    if (!looksLikeOrderId(orderId)) return void toast.error(ORDER_ID_HELP);
     if (!note.trim()) return void toast.error("Say why the item should come back.");
     setSaving(true);
+    const id = await resolveOrderId(orderId).catch(() => null);
+    if (!id) {
+      setSaving(false);
+      return void toast.error("No single order starts with that. Check it in Find an order.");
+    }
     const { data, error } = await supabase.rpc("declutter_admin_request_return_label", { p_order_id: id, p_note: note.trim() });
     setSaving(false);
     if (error) {

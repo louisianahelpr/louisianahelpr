@@ -44,3 +44,43 @@ export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
 export function previewBlockedWords(what: string, kind: "write" | "read"): string {
   return kind === "read" ? `Preview: not loaded (${what}).` : `Preview: this would ${what}.`;
 }
+
+/**
+ * DEC-602: plain words for the common writes ("respond offer" read as machine text). The key is what the backend
+ * passes: the RPC name without "declutter_", underscores as spaces. Any other write says "nothing was saved".
+ */
+const WRITE_PHRASES: Readonly<Record<string, string>> = {
+  "respond offer": "answer the offer",
+  "answer refund offer": "answer the refund offer",
+  "make offer": "send the offer",
+  "manager offer": "send the offer",
+  "offer swap": "offer the swap",
+  "cancel saver offer": "take the offer back",
+  "book pickup": "book the pickup",
+  "book porch day": "book the porch pickup",
+  "checkout free": "check out the free item",
+  "confirm handover": "confirm the handover",
+  "confirm pickup spot": "confirm the pickup spot",
+  "add handover": "add the handover",
+  "answer question": "answer the question",
+  "ask question": "send the question",
+  "ask refund": "ask for the refund",
+  "answer refund": "answer the refund request",
+  "accept refund with return": "accept the refund",
+  "leave review": "post the review",
+  "order problem": "report the problem",
+  "withdraw item": "take the item down",
+  "withdraw refund": "take the refund request back",
+  "withdraw problem": "take the problem back",
+  "publish item": "post the item",
+  "set listing price": "change the price",
+  "set watch": "save the watch",
+  "mark talk read": "mark the chat read",
+};
+
+/** DEC-602: the note for a request answered without being sent; the one place the toast words come from. */
+export function previewNote(what: string, kind: "write" | "read"): string {
+  if (kind === "read") return previewBlockedWords(what, kind);
+  const phrase = WRITE_PHRASES[what];
+  return phrase ? `Preview: this would ${phrase}.` : "Preview: nothing was saved.";
+}

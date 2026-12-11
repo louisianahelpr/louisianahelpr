@@ -34,6 +34,7 @@ import { formatPriceExact } from "@/lib/format";
 import { rpcErrorMessage } from "@/components/admin/adminRpcErrorCopy";
 import { adminSettleHeldShopRefund } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { copyToClipboard } from "@/lib/nativeShare";
 import { HELD_FOR_REVIEW_ID, heldReasonWords } from "./heldReason";
 
 export type HeldRow = {
@@ -48,6 +49,9 @@ export type HeldRow = {
   sibling_refs?: Array<{ kind: string; id: string; ref: string; amount_cents: number }> | null;
   /** Q1931: a Declutter delivery row that used its 12 tries (still 'failed'): settled by hand only, never released. */
   gave_up?: boolean;
+  /** DEC-301: the sale a held Declutter payout belongs to (declutter and declutter_manager rows only). */
+  order_id?: string | null;
+  items?: string | null;
 };
 
 const KIND_LABEL: Record<HeldRow["kind"], string> = {
@@ -89,6 +93,31 @@ async function fetchPayeeNames(ids: string[]): Promise<Record<string, string>> {
 
 const money = (cents: number) => `$${formatPriceExact(cents / 100)}`;
 
+/** DEC-301: "Oak chair · order 1a2b3c4d…" with a link to the admin order view; null when the row names no sale. */
+function SaleLine({ row }: { row: HeldRow }) {
+  if (!row.order_id) return null;
+  return (
+    <p className="text-ds-11 text-muted-foreground break-words" data-testid="held-sale">
+      {row.items ? `${row.items} · ` : ""}
+      <a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">order {row.order_id.slice(0, 8)}…</a>
+    </p>
+  );
+}
+
+/** DEC-601: the payee's name links to their admin page; the raw id sits behind a copy button. */
+function PayeeLine({ row, name, loading }: { row: HeldRow; name: string | undefined; loading: boolean }) {
+  if (!row.payee_id) return <p className="text-ds-11 text-muted-foreground">Payee deleted · payout account {row.payee_account ?? "none"}</p>;
+  const id = row.payee_id;
+  const shown = name ?? (loading ? "Loading name…" : "Name not on file");
+  return (
+    <p className="text-ds-11 text-muted-foreground">
+      Payee <a href={`/admin?view=people&user=${encodeURIComponent(id)}`} className="link-standard">{shown}</a>
+      {" "}<button type="button" className="link-standard" onClick={async () => { toast((await copyToClipboard(id)) ? "Payee id copied." : "Couldn't copy. Try again."); }}>Copy id</button>
+      {" "}· payout account {row.payee_account ?? "none"}
+    </p>
+  );
+}
+
 type Draft = { row: HeldRow; action: "release" | "settle"; note: string; ref: string; amount: string; confirmed: boolean };
 
 /** Q2225: what admin-settle-ref-lookup answered for the id typed (null until asked). */
@@ -116,7 +145,7 @@ export function HeldForReview() {
     }
   }, [isLoading]);
   const payeeIds = Array.from(new Set((rows ?? []).map((r) => r.payee_id).filter((v): v is string => !!v))).sort();
-  const { data: names } = useQuery({
+  const { data: names, isLoading: namesLoading } = useQuery({
     queryKey: ["admin", "payouts-held-for-review", "payee-names", payeeIds],
     queryFn: () => fetchPayeeNames(payeeIds),
     enabled: payeeIds.length > 0,
@@ -181,24 +210,20 @@ export function HeldForReview() {
     : !!d.ref.trim() && (toCents(d.amount) ?? 0) > 0 && d.confirmed);
 
   return (
-    <AdminCard id={HELD_FOR_REVIEW_ID}>
-      <h3 className="text-ds-13 font-semibold">Held for review</h3>
-      <p className="text-ds-11 text-muted-foreground">
-        These won't pay themselves. Check Stripe first. Release one once the cause is fixed, or pay it by hand and mark it settled.
-      </p>
+    <AdminCard id={HELD_FOR_REVIEW_ID} title="Held for review"
+      subtitle="These won't pay themselves. Check Stripe first. Release one once the cause is fixed, or pay it by hand and mark it settled.">
       {isLoading && <p className="text-ds-11 text-muted-foreground" data-testid="held-loading">Loading…</p>}
       {error && <p className="text-ds-11 text-destructive-ink" role="alert">{(error as { userMessage?: string }).userMessage ?? "Couldn't load the held payouts."}</p>}
       {!isLoading && !error && (rows ?? []).length === 0 && <p className="text-ds-11 text-muted-foreground">Nothing is held for review.</p>}
       <ul className="mt-2 space-y-2">
         {(rows ?? []).map((r) => (
-          <li key={`${r.kind}-${r.id}`} className="rounded border p-2 text-ds-13" data-testid="held-row">
+          <li key={`${r.kind}-${r.id}`} className="rounded-xl border border-border p-3 text-ds-13" data-testid="held-row">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>{KIND_LABEL[r.kind]} · {money(r.amount_cents)}</span>
               <span className="text-ds-11 text-muted-foreground">{r.stripe_group ?? "no Stripe group"}</span>
             </div>
-            <p className="text-ds-11 text-muted-foreground">
-              Payee {r.payee_id ? `${names?.[r.payee_id] ?? "name not loaded"} (${r.payee_id})` : "deleted"} · payout account {r.payee_account ?? "none"}
-            </p>
+            <SaleLine row={r} />
+            <PayeeLine row={r} name={r.payee_id ? names?.[r.payee_id] : undefined} loading={namesLoading} />
             <p className="text-ds-11 text-muted-foreground break-words">{heldReasonWords(r.reason)}</p>
             {(r.sibling_refs ?? []).length > 0 && (
               <p className="text-ds-11" data-testid="held-siblings">

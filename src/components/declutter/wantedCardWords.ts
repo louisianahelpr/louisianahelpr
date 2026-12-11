@@ -5,14 +5,28 @@
  *            what happened, the card's next step says the deal fell through, and the item is a match again.
  *   DEC-423  each photo says whether sellers can see it yet ("Checking" or "Hidden for a quick look").
  */
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import type { NextStepValue } from "@/components/ui/NextStep";
 import type { WantedMatch, WantedPost, WantedReply } from "@/lib/declutter/wanted";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enFreeAsk";
 
-/** "Mon 2:00 PM": a reply's answer-by and an accepted reply's pay-by (A3-77). */
-export const byWords = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+const ZONE = "America/Chicago";
+
+/**
+ * FTU-0728 / FTU-1317: a reply's answer-by and an accepted reply's pay-by, in Central time (the server's clock) the way
+ * Free words its times: "Today 3 PM", "Tomorrow 3 PM", else "Mon 2 PM" (no ":00"), in the reader's language.
+ */
+export function byWords(iso: string, nowMs = Date.now()): string {
+  const locale = getLang() === "es" ? "es-US" : "en-US";
+  const d = new Date(iso);
+  const day = (x: Date) => new Intl.DateTimeFormat("en-US", { timeZone: ZONE, year: "numeric", month: "numeric", day: "numeric" }).format(x);
+  const time = new Intl.DateTimeFormat(locale, { timeZone: ZONE, hour: "numeric", minute: "2-digit" }).format(d).replace(":00", "");
+  if (day(d) === day(new Date(nowMs))) return t("fask.todayAt", { time });
+  if (day(d) === day(new Date(nowMs + 86_400_000))) return t("fask.tomorrowAt", { time });
+  return `${new Intl.DateTimeFormat(locale, { timeZone: ZONE, weekday: "short" }).format(d)} ${time}`;
+}
 
 /** The cart line states that end an accepted reply without a sale (declutter_my_wanted 'deal'). */
 const FELL_THROUGH = new Set(["missed", "cancelled_by_seller", "removed"]);

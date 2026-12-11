@@ -728,7 +728,7 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
       product_data: { name: purchaseName, tax_code: NONTAXABLE_TAX_CODE } } },
   ];
   if (deliveryCents > 0) {
-    // Row 29: $10 + $2 per road mile + size add-ons, computed and frozen in SQL.
+    // $5, or $50 with a large item, at any distance (owner 2026-12-11): computed and frozen in SQL.
     // Seller delivery: the seller's flat rate, frozen in SQL (20261027153244).
     lineItems.push({ quantity: 1, price_data: { currency: "usd", unit_amount: deliveryCents,
       product_data: { name: handover === "seller_delivery" ? "Seller delivery" : "Helpr delivery", tax_code: NONTAXABLE_TAX_CODE } } });

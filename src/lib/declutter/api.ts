@@ -1549,6 +1549,15 @@ export interface CartLine {
    * + 10 min, or the hold if that ends first); null once it left the cart. Absent before that deploy: read checkout_by.
    */
   pay_until?: string | null;
+  /**
+   * DEC-475 (20261211030100): a paid pickup, porch or meetup order has its time booked. Null for any other line (no
+   * paid order, or a delivery or shipped one); absent before that deploy (read as unknown: the old to-do).
+   */
+  pickup_booked?: boolean | null;
+  /** DEC-475: the time the buyer must book the pickup by (declutter_orders.book_by); same lines as pickup_booked. */
+  book_by?: string | null;
+  /** DEC-475: the booked pickup time (declutter_bookings.slot_start); same lines as pickup_booked. */
+  pickup_at?: string | null;
 }
 
 export async function makeOffer(itemId: string, amountCents: number): Promise<string> {

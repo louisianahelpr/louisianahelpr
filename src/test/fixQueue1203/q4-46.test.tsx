@@ -137,8 +137,9 @@ describe("Q4-46 to-dos", () => {
     ];
     const out = declutterTodos([], [], now, rows).map((x) => x.item);
     expect(out.map((i) => [i.title, i.action, i.to])).toEqual([
-      ["Get the item back and confirm it", "Open return", "/declutter?tab=selling"],
-      ["Finish your part of the return", "Open return", "/declutter?tab=buying"],
+      // Q4-98 DEC-466: each opens its order.
+      ["Get the item back and confirm it", "Open return", "/declutter?tab=selling&order=o1"],
+      ["Finish your part of the return", "Open return", "/declutter?tab=buying&order=o2"],
     ]);
     const req = (over: Record<string, unknown>) => ({ request: { ...view().request!, ...over } }) as Pick<RefundRequestView, "request">;
     const soon = new Date(now + 6 * 3_600_000).toISOString();

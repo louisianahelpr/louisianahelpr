@@ -19984,6 +19984,9 @@ export type Database = {
           order_status: string | null
           pay_until: string | null
           photo_path: string | null
+          pickup_at: string | null
+          pickup_booked: boolean | null
+          book_by: string | null
           porch_ok: boolean
           handovers: string[] | null
           premium_cents: number | null

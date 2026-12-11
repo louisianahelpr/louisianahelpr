@@ -16,6 +16,7 @@ import { Share2, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { shareNative } from "@/lib/nativeShare";
 import { getPublicOrigin } from "@/lib/authRedirects";
+import { signupUrlFor } from "@/lib/jobIntent";
 import { useFeature } from "@/hooks/useFeature";
 import { fetchPhotos, fetchWatching, photoPublicUrl, setWatch } from "@/lib/declutter/api";
 import { buyerPriceLabel } from "./BuyerPrice";
@@ -143,6 +144,11 @@ export function MovingSaleBanner({ sellerId, guestHandle }: { sellerId?: string;
             onClick={() => follow.mutate(!following)}
           >
             {following ? wordInLang("dms.following", "Following") : wordInLang("dms.follow", "Follow sale")}
+          </Button>
+        )}
+        {on && guest && (
+          <Button asChild variant="default">
+            <Link to={signupUrlFor(`/u/${guestHandle}`)}>{wordInLang("dms.follow", "Follow sale")}</Link>
           </Button>
         )}
         {/* Board 164's "Share sale": the seller's profile, where this sale lives. */}

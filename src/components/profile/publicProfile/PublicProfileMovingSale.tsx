@@ -19,7 +19,7 @@ import { fetchPublicMovingSale, fetchSellerMovingSale } from "@/lib/declutter/mo
  * answer is not in yet. The same reads the banner makes (same query keys, so no second request). A phone opens such a
  * page on For sale, where the sale sits, even from an old share link without ?from=declutter.
  */
-export function useMemberHasMovingSale(handle: string, currentUserId: string | null, isMe: boolean): boolean | null {
+export function useMemberHasMovingSale(handle: string, currentUserId: string | null, isMe: boolean, authReady = true): boolean | null {
   const declutter = useFeatureStatus("declutter");
   const moving = useFeatureStatus("declutter_moving_out");
   const id = useQuery({
@@ -29,9 +29,10 @@ export function useMemberHasMovingSale(handle: string, currentUserId: string | n
     staleTime: 5 * 60_000,
   });
   const sellerId = isMe ? currentUserId : id.data?.id ?? null;
-  const guest = useQuery({ queryKey: ["declutter", "moving-sale", "guest", handle], queryFn: () => fetchPublicMovingSale(handle), enabled: !currentUserId, staleTime: 60_000 });
+  const guest = useQuery({ queryKey: ["declutter", "moving-sale", "guest", handle], queryFn: () => fetchPublicMovingSale(handle), enabled: authReady && !currentUserId, staleTime: 60_000 });
   const on = declutter.on && moving.on;
   const sale = useQuery({ queryKey: ["declutter", "moving-sale", sellerId], queryFn: () => fetchSellerMovingSale(sellerId!), enabled: on && !!sellerId });
+  if (!authReady) return null;
   if (!currentUserId) return guest.isPending ? null : !!guest.data;
   if (!declutter.settled || !moving.settled) return null;
   if (!on) return false;
@@ -41,7 +42,7 @@ export function useMemberHasMovingSale(handle: string, currentUserId: string | n
   return !!sale.data;
 }
 
-export function PublicProfileMovingSale({ handle, currentUserId, isMe }: { handle: string; currentUserId: string | null; isMe: boolean }) {
+export function PublicProfileMovingSale({ handle, currentUserId, isMe, authReady = true }: { handle: string; currentUserId: string | null; isMe: boolean; authReady?: boolean }) {
   const q = useQuery({
     queryKey: ["public-profile-member-id", handle, currentUserId],
     queryFn: () => hireTargetByHandle(handle),
@@ -49,6 +50,7 @@ export function PublicProfileMovingSale({ handle, currentUserId, isMe }: { handl
     staleTime: 5 * 60_000,
   });
   const sellerId = isMe ? currentUserId : q.data?.id ?? null;
+  if (!authReady) return null;
   if (!currentUserId) {
     return (
       <div id="moving-sale" data-testid="pp-moving-sale" className="empty:hidden">

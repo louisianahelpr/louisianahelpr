@@ -198,7 +198,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const tabs = profileTabs(p, { isMe: ctaReady && isMe, skillCount: skills.length });
   const [chosen, setChosen] = useState<ProfileTabKey | null>(null);
   const [search] = useSearchParams();
-  const hasMovingSale = useMemberHasMovingSale(p.handle, viewerId, isMe);
+  const hasMovingSale = useMemberHasMovingSale(p.handle, viewerId, isMe, ctaReady);
   const active = activeTab(tabs, chosen, preferredProfileTab(p, search.get("from"), hasMovingSale));
   const hide = (key: ProfileTabKey) => paneHiddenClass(tabs, active, key);
   return (
@@ -326,7 +326,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
       ))}
 
       {/* Profile leftovers 11-05: "See the whole sale" lands here now; the same moving-sale banner /user draws. */}
-      <Pane hidden={hide("sale")}><PublicProfileMovingSale handle={p.handle} currentUserId={viewerId} isMe={isMe} /></Pane>
+      <Pane hidden={hide("sale")}><PublicProfileMovingSale handle={p.handle} currentUserId={viewerId} isMe={isMe} authReady={ctaReady} /></Pane>
 
       {p.listings.length > 0 && (
         <Pane hidden={hide("sale")}>

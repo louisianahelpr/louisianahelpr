@@ -44,7 +44,8 @@ describe("DEC-311: a guest sees the moving sale on /u/<handle>", () => {
     expect(await screen.findByText("Eli's moving sale")).toBeInTheDocument();
     expect(screen.getByText("Couch")).toBeInTheDocument();
     expect(rpc).toHaveBeenCalledWith("declutter_public_moving_sale", { p_handle: "eli-b" });
-    expect(screen.queryByText("Follow sale")).toBeNull();
+    // A guest's Follow sale goes to sign-up and comes back to this page.
+    expect(screen.getByRole("link", { name: "Follow sale" })).toHaveAttribute("href", "/signup?redirect=%2Fu%2Feli-b");
   });
 
   it("DEC-311: Share sale from a guest's view shares the profile's own /u/<handle> link", async () => {
@@ -53,6 +54,18 @@ describe("DEC-311: a guest sees the moving sale on /u/<handle>", () => {
     (await screen.findByRole("button", { name: /Share sale/ })).click();
     await waitFor(() => expect(shareNative).toHaveBeenCalled());
     expect((shareNative.mock.calls[0][0] as { url: string }).url).toMatch(/\/u\/eli-b$/);
+  });
+
+  it("DEC-311: while sign-in is still settling, no guest read and no guest banner", async () => {
+    rpc.mockResolvedValue({ data: SALE, error: null });
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter><PublicProfileMovingSale handle="eli-b" currentUserId={null} isMe={false} authReady={false} /></MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await new Promise((r) => setTimeout(r, 20));
+    expect(rpc).not.toHaveBeenCalled();
+    expect(screen.queryByText("Eli's moving sale")).toBeNull();
   });
 
   it("DEC-311: no sale (the server answers null): the guest sees nothing", async () => {

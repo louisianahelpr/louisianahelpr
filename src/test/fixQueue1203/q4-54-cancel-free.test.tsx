@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterCancelFreePickup.tsx |   if (freePickupTimeCame(booking)) return null; |
  * @mutate src/components/declutter/DeclutterCancelFreePickup.tsx |             onClick={() => cancel.mutate(false)} data-cancel-free-gone=""> |             onClick={() => cancel.mutate(true)} data-cancel-free-gone="">
  * @mutate supabase/migrations/20261210180000_q4_54_cancel_free_pickup.sql |   WHEN (OLD.status IN ('reserved', 'sold', 'withdrawn') AND | WHEN (OLD.status IN ('reserved') AND
- * @mutate supabase/migrations/20261210180000_q4_54_cancel_free_pickup.sql |     CASE WHEN v_side = 'seller' THEN 'seller_backed_out' ELSE 'buyer_cancelled' END, NULL, NULL, NULL); |     CASE WHEN v_side = 'seller' THEN 'seller_backed_out' ELSE 'buyer_cancelled' END, v_side, 'cancelled', NULL);
+ * @mutate supabase/migrations/20261211060000_q4_54_cancel_free_pickup_review_fixes.sql |     CASE WHEN v_side = 'seller' THEN 'seller_backed_out' ELSE 'buyer_cancelled' END, NULL, NULL, NULL); |     CASE WHEN v_side = 'seller' THEN 'seller_backed_out' ELSE 'buyer_cancelled' END, v_side, 'cancelled', NULL);
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

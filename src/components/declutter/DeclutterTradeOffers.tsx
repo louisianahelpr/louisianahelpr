@@ -19,7 +19,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyTrades } from "./useMyTrades";
 import { itemPriceLabel } from "@/lib/declutter/distance";
-import { orderWhen } from "@/lib/declutter/timeLeft";
+import { deadlineWords, orderWhen } from "@/lib/declutter/timeLeft";
 import { respondSwap, tradeStatusWords, type MyTrade, type SwapAction } from "@/lib/declutter/trades";
 import { tradeBucket, underChip } from "@/lib/declutter/buyingBucket";
 import type { OrderBucket } from "./OrderSteps";
@@ -104,7 +104,7 @@ function TradeCard({ t }: { t: MyTrade }) {
         <span>
           <span className="font-semibold">{t.my_side === "seller" ? tr("dsl.tr.offer") : tr("dsl.tr.yourOffer")}</span>
           {/* Audit 11-10 F401: a sentence with the deadline, not "Answer: 119 hours left" (a label with no value). */}
-          {" "}{open ? tr(t.my_side === "seller" ? "dsl.tr.answerBy" : "dsl.tr.waitingUntil", { when: orderWhen(t.respond_by) }) : tradeStatusWords(t)}
+          {" "}{open ? tr(t.my_side === "seller" ? "dsl.tr.answerBy" : "dsl.tr.waitingUntil", { when: t.my_side === "seller" ? deadlineWords(t.respond_by) : orderWhen(t.respond_by) }) : tradeStatusWords(t)}
         </span>
       </p>
       {/* F356 follow-up (owner 11-11): the seller sees who offered the trade, first name + last initial only, no link. */}

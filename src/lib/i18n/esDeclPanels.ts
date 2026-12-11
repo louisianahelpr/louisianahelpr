@@ -13,6 +13,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dp.minuteLeft": "queda 1 minuto",
   "dp.minutesLeft": "quedan {n} minutos",
   "dp.byTime": "antes de {time}",
+  "dp.deadlineBy": "(antes del {when})",
 
   "dp.dropThisEvening": "esta tarde a las {time}",
   "dp.dropTomorrow": "mañana a las {time}",

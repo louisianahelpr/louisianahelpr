@@ -13,6 +13,7 @@ export const enDeclPanels = {
   "dp.minuteLeft": "1 minute left",
   "dp.minutesLeft": "{n} minutes left",
   "dp.byTime": "by {time}",
+  "dp.deadlineBy": "(by {when})",
 
   "dp.dropThisEvening": "this evening at {time}",
   "dp.dropTomorrow": "tomorrow at {time}",

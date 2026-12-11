@@ -91,9 +91,9 @@ export interface SuggestedOffer {
 }
 
 /** Throws Error(<code>) like requestSuggestedReply. */
-export async function requestSuggestedOffer(itemId: string): Promise<SuggestedOffer> {
+export async function requestSuggestedOffer(itemId: string, lang: "en" | "es" = "en"): Promise<SuggestedOffer> {
   const { data, error } = await supabase.functions.invoke("declutter-ai-reply", {
-    body: { mode: "offer", itemId },
+    body: { mode: "offer", itemId, lang },
     timeout: REPLY_TIMEOUT_MS,
   });
   if (error) throw await replyFailure(error);

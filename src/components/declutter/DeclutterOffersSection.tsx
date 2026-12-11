@@ -35,7 +35,7 @@ import { BuyerTotal } from "./BuyerTotal";
 import { NoSellerOffers, SectionHeading } from "./DeclutterTabParts";
 import { ChevronDown } from "lucide-react";
 import { GOOD_NEWS_NOTE } from "./goodNews";
-import { orderWhen, timeLeft } from "@/lib/declutter/timeLeft";
+import { deadlineWords, orderWhen, timeLeft } from "@/lib/declutter/timeLeft";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { invalidateTrades } from "./declutterLightActions";
 import { useLinkedOffer, useScrollToLinkedOrder } from "./useLinkedOrder";
@@ -303,7 +303,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
         <NextStep
           className="!text-ds-13"
           value={myTurn
-            ? { who: "you", text: t("dof.answerOffer"), by: timeLeft(o.respond_by) }
+            ? { who: "you", text: t("dof.answerOffer"), by: deadlineWords(o.respond_by) }
             : { who: "them", text: o.my_side === "buyer" ? t("dof.waitSeller") : t("dof.waitBuyer"), by: timeLeft(o.respond_by) }}
         />
       )}

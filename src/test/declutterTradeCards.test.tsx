@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |       {t.talk_order_id && t.my_line_status !== "paid" && <TradeTalkButton orderId={t.talk_order_id} />}\n |
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | {t.talk_order_id && t.my_line_status !== "paid" && | {t.talk_order_id &&
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx |     next.set("order_talk", orderId); |     next.set("talk", orderId);
- * @mutate src/lib/i18n/enDeclSell.ts | "dsl.tr.answerBy": "Answer by | "dsl.tr.answerBy": "Answer:
+ * @mutate src/lib/i18n/enDeclSell.ts | "dsl.tr.answerBy": "Answer · | "dsl.tr.answerBy": "Answer:
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | variant="outline" size="sm" data-trade-decline="" | variant="ghost" size="sm" data-trade-decline=""
  * Walk 3 DS3-2 (12-01): the seller's two answers ask first in the cash offer's sheet, with its words and 44px height.
  * @mutate src/components/declutter/DeclutterTradeOffers.tsx | disabled={act.isPending} onClick={() => setAsking("accept")}>{tr("dsl.tr.accept")} | disabled={act.isPending} onClick={() => act.mutate("accept")}>{tr("dsl.tr.accept")}
@@ -33,7 +33,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
 import type { MyTrade } from "@/lib/declutter/trades";
-import { orderWhen } from "@/lib/declutter/timeLeft";
+import { deadlineWords } from "@/lib/declutter/timeLeft";
 
 const later = new Date(Date.now() + 10 * 3_600_000).toISOString();
 const lamp = { id: "lamp", title: "Lamp", current_price_cents: 2000 };
@@ -126,7 +126,7 @@ describe("Declutter trade cards (slice 3)", () => {
       expect(document.querySelector('[data-confirm-sheet="accept-trade"]')).toBeNull();
     });
     // Audit 11-10 F401: a sentence with the deadline, not "Answer: 119 hours left"; the no is an outlined button.
-    expect(screen.getByText(`Answer by ${orderWhen(later)}. No money changes hands.`)).toBeTruthy();
+    expect(screen.getByText(`Answer · ${deadlineWords(later)}. No money changes hands.`)).toBeTruthy();
     expect(screen.queryByText(/Answer:/)).toBeNull();
     const decline = screen.getByRole("button", { name: "Say no" });
     expect(decline.className).toContain("border");

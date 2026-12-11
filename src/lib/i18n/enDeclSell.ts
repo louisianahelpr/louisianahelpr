@@ -82,7 +82,7 @@ export const enDeclSell = {
   "dsl.tr.takenBack": "Taken back. The seller won't see it anymore.",
   "dsl.tr.offer": "Trade offer",
   "dsl.tr.yourOffer": "Your trade offer",
-  "dsl.tr.answerBy": "Answer by {when}. No money changes hands.",
+  "dsl.tr.answerBy": "Answer · {when}. No money changes hands.",
   "dsl.tr.waitingUntil": "Waiting on the seller until {when}. No money changes hands.",
   "dsl.tr.from": "From {name}",
   "dsl.tr.decline": "Say no",

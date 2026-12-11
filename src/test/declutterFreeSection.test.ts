@@ -57,7 +57,7 @@ describe("the Declutter Free section", () => {
     // 12-08 (20261208001000, fix queue 1203 Q4-10 DEC-127): restated so a test account never takes a real member's item; the free claim is kept.
     // 12-09 (20261209210000, fix queue 1203 Q4-53 DEC-085): restated so the offers a hold closes say why ('hold'); the free claim is kept.
     // 12-10 (20261210233000, fix queue 1203 Q4-94 DEC-088): restated so the taker's own offer gets no "on hold for another buyer"; the free claim is kept.
-    expect(newestFunction("declutter_take_item").file).toContain("20261210233000_q4_94_declutter_saver_expiry_own_offer_buyer_out.sql");
+    expect(newestFunction("declutter_take_item").file).toContain("20261211200000_q5_10_dec099_auto_accept_one_seller_notice.sql");
     // declutter_checkout_free: restated by #26 (20261028204431, its notice line), #37 (20261028223036, its seller link)
     // and the ways the giver ticked (20261028235247_declutter_handover_choices.sql: handover_not_offered).
     // Then D-NEW14 porch places (20261030164712: porch_place_needed and the frozen place, insertion only).

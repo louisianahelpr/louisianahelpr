@@ -77,7 +77,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.tr.takenBack": "Retirado. El vendedor ya no lo verá.",
   "dsl.tr.offer": "Oferta de intercambio",
   "dsl.tr.yourOffer": "Su oferta de intercambio",
-  "dsl.tr.answerBy": "Responda antes del {when}. No se cambia dinero.",
+  "dsl.tr.answerBy": "Responda · {when}. No se cambia dinero.",
   "dsl.tr.waitingUntil": "Esperando al vendedor hasta el {when}. No se cambia dinero.",
   "dsl.tr.from": "De {name}",
   "dsl.tr.decline": "Decir que no",

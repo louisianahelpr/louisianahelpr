@@ -25,7 +25,8 @@ import { blankComments } from "./helpers/blankNonCode";
 import { offerBoundsCents, offerUserText, sanitizeOffer } from "../../supabase/functions/declutter-ai-reply/reply";
 
 const requestSuggestedOffer = vi.fn();
-vi.mock("@/lib/declutter/aiReply", () => ({ requestSuggestedOffer: (id: string) => requestSuggestedOffer(id) }));
+vi.mock("@/lib/declutter/aiReply", () => ({ requestSuggestedOffer: (id: string, lang?: string) => requestSuggestedOffer(id, lang) }));
+import { oneItemTotalDollars } from "@/components/declutter/BuyerPrice";
 import { OfferSuggestion } from "@/components/declutter/OfferSuggestion";
 
 const ROOT = join(__dirname, "..", "..");
@@ -95,22 +96,24 @@ describe("OfferSuggestion", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Suggested offer: \$35\.35/ }));
     expect(onUse).toHaveBeenCalledWith(3300);
     expect(screen.getByText("Similar lamps sold for $30 to $35 near you.")).toBeTruthy();
-    expect(requestSuggestedOffer).toHaveBeenCalledWith("item-1");
+    expect(requestSuggestedOffer).toHaveBeenCalledWith("item-1", "en");
   });
   it("a failed suggestion shows nothing", async () => {
     requestSuggestedOffer.mockRejectedValueOnce(new Error("ai_unavailable"));
     const { container } = renderIt(vi.fn());
     await vi.waitFor(() => {
-      expect(requestSuggestedOffer).toHaveBeenCalledWith("item-1");
+      expect(requestSuggestedOffer).toHaveBeenCalledWith("item-1", "en");
       expect(container.querySelector("[data-offer-suggestion-loading]")).toBeNull();
     });
     expect(container.textContent).toBe("");
   });
   // F118 (UI audit 11-09): $11 on the $15 item is under the 20%-off chip ($12) and was called "a bit under the $15 ask".
-  it("a suggestion under the lowest quick chip says it is a strong offer, never the model's 'a bit under'", async () => {
+  // DEC-119: the pick is raised to the chip ($12) instead of being shown with a warning against itself.
+  it("a suggestion under the lowest quick chip is raised to that chip, with no warning and not the model's 'a bit under'", async () => {
     requestSuggestedOffer.mockResolvedValueOnce({ offerCents: 1100, reason: "A bit under the $15 ask." });
     renderIt(vi.fn(), 1500);
-    expect(await screen.findByText("$12.25 is a strong offer and may be declined.")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: `Suggested offer: ${oneItemTotalDollars(1200)}` })).toBeTruthy();
+    expect(screen.queryByText(/strong offer/)).toBeNull();
     expect(screen.queryByText("A bit under the $15 ask.")).toBeNull();
   });
   it("a suggestion between the chips keeps the model's reason", async () => {

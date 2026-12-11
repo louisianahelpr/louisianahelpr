@@ -11,15 +11,15 @@
  * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |           PERFORM public.helpr_task_give_job_strike(t.helpr_id, 'delivery_no_show', t.id,\n            'The seller said | PERFORM public.helpr_task_log(t.id, 'helpr_no_show', t.helpr_id,\n            'The seller said
  * @mutate supabase/migrations/20261103222939_q2390_helpr_answer_take_item_report_problem_answer_no_show_fault_report_copy_not_found_is_404.sql | VALUES (o.id, v_uid, 'helpr', 'no_show', btrim(p_note), | VALUES (o.id, v_uid, 'seller', 'no_show', btrim(p_note),
  * LEAD-BUY44 (20261031140431): the seller is told Delivered. Behaviour: src/test/pglite/helprDeliverySellerToldDelivered.pglite.mjs.
- * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql |     PERFORM public.declutter_notify(o.seller_id, 'payment', 'Delivered', |     PERFORM public.declutter_notify(o.buyer_id, 'payment', 'Delivered',
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |     PERFORM public.declutter_notify(o.seller_id, 'payment', 'Delivered', |     PERFORM public.declutter_notify(o.buyer_id, 'payment', 'Delivered',
  * LEAD-NOHELPR-NOTICE (20261031170803): the two no-Helpr notices name BUY-2's cancel. Behaviour:
  *   src/test/pglite/declutterNoHelprNoticeOffersRefund.pglite.mjs (3x; NEW_MIGRATION=skip red, 2 mutants red). No fee is
  *   named anywhere (membersSeeNoFeeWords): the Buying card shows the amount that comes back.
- * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql |  or cancel the sale for a refund. Buying shows how much comes back before you choose.', | .',
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |  or cancel the sale for a refund. Buying shows how much comes back before you choose.', | .',
  * AUD31-24 part: the Terms and the checkout's delivery line say the same.
  * @mutate src/pages/info/legal/TermsSection.tsx | , or cancel the sale for a refund. Buying shows how much comes back before you choose.</p> | .</p>
  * @mutate src/lib/i18n/enDeclBuy.ts | , or cancel for a refund. You can offer the Helpr more while you wait.", | . You can offer the Helpr more while you wait.",
- * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql | The buyer can book a pickup at your home or cancel the sale. If they cancel, your item goes back on sale.' | The buyer will book a pickup at your home.'
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | The buyer can book a pickup at your home or cancel the sale. If they cancel, your item goes back on sale.' | The buyer will book a pickup at your home.'
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -33,8 +33,9 @@ describe("BUY-2: the buyer's cancel after no Helpr", () => {
     // declutter_cancel_after_no_helpr is read from whichever file restates it last (Q2390 p28 restated it ERRCODE-only),
     // so only the two helpers still pin BUY-2's file; the cancel's body is asserted below.
     for (const n of ["declutter_no_helpr_refusal", "declutter_no_helpr_choice", "declutter_cancel_after_no_helpr"]) {
-      // Q?giftclose (20261118002340) restated declutter_no_helpr_refusal verbatim plus the gift-only order.
-      if (n === "declutter_no_helpr_refusal") expect(newestFunction(n).file, n).toContain("20261118002340");
+      // Q?giftclose (20261118002340) restated declutter_no_helpr_refusal verbatim plus the gift-only order; DEC-195
+      // (20261211170000) restated that verbatim but the meetup fallback, which the buyer can cancel from too.
+      if (n === "declutter_no_helpr_refusal") expect(newestFunction(n).file, n).toContain("20261211170000");
       else if (n !== "declutter_cancel_after_no_helpr") expect(newestFunction(n).file, n).toContain("20261031133938");
       expect(flat(n).length, n).toBeGreaterThan(600);
     }
@@ -78,8 +79,9 @@ describe("soldstates-5: the seller's 'The Helpr didn't come'", () => {
 describe("LEAD-BUY44: the seller hears a Helpr delivery was delivered", () => {
   it("the 'delivered' step tells the seller, naming the item, opening Selling", () => {
     // DEC-212 (20261203215320) restated it verbatim but the seller's 'Picked up' payout words; FTU-1164 (fix queue Q4-02,
-    // 20261205150000) restated that verbatim but the fell-through notice, which names its amounts.
-    expect(newestFunction("declutter_delivery_on_task_event").file).toContain("20261205150000");
+    // 20261205150000) restated that verbatim but the fell-through notice, which names its amounts; DEC-195
+    // (20261211170000) restated that verbatim but the meetup a no-Helpr order becomes when the seller only meets up.
+    expect(newestFunction("declutter_delivery_on_task_event").file).toContain("20261211170000");
     expect(flat("declutter_delivery_on_task_event")).toContain(
       "PERFORM public.declutter_notify(o.seller_id, 'payment', 'Delivered', format('The Helpr left %s at the buyer''s address.");
   });
@@ -107,6 +109,6 @@ describe("AUD31-24 part: the Terms and checkout say the buyer may cancel after n
     // Audit 12-1 #6: the line reads the dictionary now (dbuy.co.noHelprRefund), the same English words.
     expect(src("src/components/declutter/DeclutterTradeViews.tsx")).toContain('{t("dbuy.co.noHelprRefund")}</p>');
     expect(src("src/lib/i18n/enDeclBuy.ts")).toContain(
-      "what you paid for delivery comes back. Then you pick it up instead, or cancel for a refund. You can offer the Helpr more while you wait.\",");
+      "what you paid for delivery comes back. Then you pick it up or meet the seller instead, or cancel for a refund. You can offer the Helpr more while you wait.\",");
   });
 });

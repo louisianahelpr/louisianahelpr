@@ -12,7 +12,7 @@ import { bookPickup, type MyBooking } from "@/lib/declutter/handover";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { BookedTimeLine, usePorchWindowWords } from "./DeclutterBookedTimeLine";
 import { PickupSlotPicker, SellerNoOpenTimes, formatDeadline } from "./DeclutterPickupWindows";
-import { invalidate, isFreeClaim, localInputToIso, type PaidOrder } from "./paidOrders";
+import { invalidate, isFreeClaim, localInputToIso, meetsFromChat, type PaidOrder } from "./paidOrders";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
 
@@ -94,7 +94,7 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
         {/* Deep audit 11-22 #48: a first booking's Book rides in the picker's `actions`, so no dead "Book" shows when no
             times are open. A move keeps its row outside: its Cancel is the way out of the picker even with no times. */}
         <PickupSlotPicker orderId={order.orderId} value={slot} onPick={setSlot} noTimes={booked ? null : noTimes} porch={porch}
-          own={order.side === "seller"} free={isFreeClaim(order)} current={order.side === "seller" ? booked ?? null : null}
+          own={order.side === "seller"} free={isFreeClaim(order)} chatMeet={meetsFromChat(order)} current={order.side === "seller" ? booked ?? null : null}
           fallback={<DateTimeField id={id} label={booked ? t("dbk.newPickupTime") : t("dbk.pickupTime")} value={value} onChange={setValue} />}
           actions={booked ? null : buttons} />
         {booked && buttons}

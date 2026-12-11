@@ -346,4 +346,6 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.hr.errAlready": "Ya calificó esta entrega.",
   "ddw.hr.errNotYet": "Puede calificar la entrega cuando toque Lo recibí.",
   "ddw.hr.errClosed": "Las calificaciones cierran 14 días después de la entrega.",
+  // DEC-195 (owner 12-11).
+  "dnh.bodyMeet": "Le devolvemos los {delivery} de la entrega por donde pagó. Usted y el vendedor pueden verse en un lugar público. Escríbale para acordar el lugar y la hora, y reserve esa hora antes del {date}. O cancele la venta. Cuando reserve una hora, la venta sigue adelante.",
 };

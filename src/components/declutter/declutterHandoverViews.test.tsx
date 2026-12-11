@@ -206,7 +206,7 @@ const slot = (minsAgo: number) => ({
 
 describe("the seller's order card, I'm on my way (D-NEW11)", () => {
   // Waiting for this line proves the booking has loaded, so the "not shown" checks below are not vacuous.
-  const bookingShown = () => screen.findByText(/You can tap "I'm here" from an hour before the meeting time/);
+  const bookingShown = () => screen.findByText(/"I'm here" opens .+, an hour before you meet\./);
   const said = () => document.querySelector("[data-buyer-on-way]");
   beforeEach(() => {
     state.refundRequest = null;
@@ -268,7 +268,7 @@ describe("Q2425: a safe-spot meetup order", () => {
   it("more than an hour before: no I'm here button yet; the seller can mark it Picked up once the time comes", async () => {
     state.bookings = [slot(-180)];
     show([line({ handover: "meetup", my_side: "seller" })]);
-    expect(await screen.findByText(/You can tap "I'm here" from an hour before the meeting time/)).toBeInTheDocument();
+    expect(await screen.findByText(/"I'm here" opens .+, an hour before you meet\./)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "I'm here" })).toBeNull();
   });
 
@@ -301,13 +301,13 @@ describe("Q2425: a safe-spot meetup order", () => {
     // Before the meeting: the move and the wait say meeting.
     state.bookings = [slot(-120)];
     v = show([line({ handover: "meetup", my_side: "seller" })]);
-    expect(await screen.findByText('You can tap "Handed over" from the meeting time.')).toBeInTheDocument();
+    expect(await screen.findByText(/^You can tap "Handed over" from .+\d.+\.$/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Move the meeting" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Move the pickup" })).toBeNull();
     v.unmount();
     // The door: unchanged.
     v = show([line({ handover: "pickup_home", my_side: "seller" })]);
-    expect(await screen.findByText('You can tap "Picked up" from the pickup time.')).toBeInTheDocument();
+    expect(await screen.findByText(/^You can tap "Picked up" from .+\d.+\.$/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Move the pickup" })).toBeInTheDocument();
     v.unmount();
   });
@@ -660,7 +660,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   it("door pickup: the seller's \"Picked up\" appears only from the booked time (lh-money-escrow review #1)", async () => {
     state.bookings = [slot(-60)];
     show([line({ my_side: "seller" })]);
-    expect(await screen.findByText(/^You can tap "Picked up" from the pickup time\.$/)).toBeInTheDocument();
+    expect(await screen.findByText(/^You can tap "Picked up" from .+\d.+\.$/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Picked up" })).toBeNull();
   });
 
@@ -1917,7 +1917,7 @@ describe("DB-2: no I got it while a problem is open", () => {
     state.handover = { no_show_reported_at: "2026-10-30T12:00:00Z", no_show_answer_by: "2026-10-31T12:00:00Z" };
     for (const my_side of ["buyer", "seller"] as const) {
       const r = show([line({ my_side })]);
-      await screen.findByText(/has until|^Answer by/);
+      await screen.findByText(/^If they don't, you get|^Answer by/);
       expect(screen.getByText(/^Pickup:/)).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Move the pickup" })).toBeNull();
       expect(screen.queryByTestId("declutter-no-show-warning")).toBeNull();
@@ -1937,7 +1937,7 @@ describe("DB-2: no I got it while a problem is open", () => {
     state.handover = { no_show_reported_at: "2026-10-30T12:00:00Z", no_show_answer_by: "2026-10-31T12:00:00Z" };
     for (const my_side of ["buyer", "seller"] as const) {
       const r = show([line({ my_side })]);
-      await screen.findByText(/has until|^Answer by/);
+      await screen.findByText(/^If they don't, you get|^Answer by/);
       expect(screen.queryByText("Before you meet")).toBeNull();
       expect(screen.queryByText(/Bring someone with you|Have someone home with you/)).toBeNull();
       r.unmount();

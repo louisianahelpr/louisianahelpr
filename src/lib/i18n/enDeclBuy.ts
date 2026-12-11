@@ -581,6 +581,9 @@ export const enDeclBuy = {
   // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
   "dpd.routeSkips": "A pickup the map can't find by its address isn't in this route. It's listed above.",
   "dpd.spotUnconfirmed": "The seller still has to confirm the exact spot on the map. Directions show here once they do.",
+  "dmt.fromHourWhen": "\"I'm here\" opens {when}, an hour before you meet.",
+  "dns.saysNotOut": "The buyer says it wasn't out.",
+  "dns.putItOut": "I put it out",
 } as const;
 
 addEnglish(enDeclBuy);

@@ -24,7 +24,7 @@ import "@/lib/i18n/enDeclPanels";
 
 const when = orderWhen; // F367: date and Central time
 
-export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: string; side: "buyer" | "seller"; delivery: boolean; free: boolean }) {
+export function NoShowAnswer({ orderId, side, delivery, free, porch = false }: { orderId: string; side: "buyer" | "seller"; delivery: boolean; free: boolean; porch?: boolean }) {
   useLanguage();
   const qc = useQueryClient();
   const handover = useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId) });
@@ -57,8 +57,9 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
   if (side === "buyer") {
     return (
       <p role="status" className="border-t border-border pt-3 text-ds-13" data-no-show-told="">
-        {t(delivery ? "dns.toldNotDelivered" : "dns.toldNoShow", { when: when(by) })}
-        {" "}{t(free ? "dns.buyerIfFree" : "dns.buyerIfPaid")}
+        {/* DEC-192: the card head already says "You reported the seller didn't show. They have until ..."; this adds only what is new. */}
+        {delivery && <>{t("dns.toldNotDelivered", { when: when(by) })}{" "}</>}
+        {t(free ? "dns.buyerIfFree" : "dns.buyerIfPaid")}
         {" "}{t("dns.buyerOtherwise")}
       </p>
     );
@@ -66,7 +67,7 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
   const noteId = `no-show-answer-${orderId}`;
   return (
     <div className="space-y-2 border-t border-border pt-3" data-no-show-answer="">
-      <p className="text-ds-14 font-semibold">{t(delivery ? "dns.saysNotDelivered" : "dns.saysNoShow")}</p>
+      <p className="text-ds-14 font-semibold">{t(delivery ? "dns.saysNotDelivered" : porch ? "dns.saysNotOut" : "dns.saysNoShow")}</p>
       <p className="text-ds-13 text-muted-foreground">
         {t("dns.answerBy", { when: when(by) })} {t(free ? "dns.sellerIfFree" : "dns.sellerIfPaid")}
         {" "}{t(free ? "dns.reviewFree" : "dns.reviewPaid")}
@@ -79,8 +80,8 @@ export function NoShowAnswer({ orderId, side, delivery, free }: { orderId: strin
       {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
       {/* DEC-254: a dark answer button says why. */}
       {!note.trim() && <p className="text-ds-12 text-muted-foreground" data-no-show-why="">{t("drr.sayWhatHappened")}</p>}
-      <Button type="button" className="rounded-full" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
-        {t(delivery ? "dns.delivered" : "dns.wasThere")}
+      <Button type="button" size="md" className="w-full rounded-full" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
+        {t(delivery ? "dns.delivered" : porch ? "dns.putItOut" : "dns.wasThere")}
       </Button>
       <div>
         <Button type="button" variant="link" size="sm" className="px-0 text-ds-14 font-semibold" disabled={missed.isPending || answer.isPending} onClick={() => setAdmitting(true)} data-no-show-missed-button="">

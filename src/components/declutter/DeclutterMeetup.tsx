@@ -19,6 +19,8 @@ import {
 import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Button } from "@/components/ui/button";
+import { orderWhen } from "@/lib/declutter/timeLeft";
+import { gotItOpensAt } from "./OrderSteps";
 import { NativeRadio } from "@/components/ui/NativeRadio";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { t, useLanguage } from "@/lib/i18n/language";
@@ -127,7 +129,7 @@ export function MeetupPanel({ orderId, side, slotStart }: { orderId: string; sid
           </Button>
         ) : (
           // Audit 1028 D1-13: only the buyer books the meeting time, so the seller is never told to book it.
-          <p className="text-ds-13 text-muted-foreground">{slotStart ? t("dmt.fromHour") : side === "buyer" ? t("dmt.bookFirst") : t("dmt.buyerBooks")}</p>
+          <p className="text-ds-13 text-muted-foreground">{slotStart ? t("dmt.fromHourWhen", { when: orderWhen(gotItOpensAt(slotStart)) }) : side === "buyer" ? t("dmt.bookFirst") : t("dmt.buyerBooks")}</p>
         )
       )}
     </section>

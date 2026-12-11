@@ -570,7 +570,7 @@ describe("Declutter location ask", () => {
   });
 
   it("DA-16: a different way to get it (the trades tag) shows at every width; owner 11-14: the condition · distance line shows from lg only", async () => {
-    // @mutate src/components/declutter/DeclutterItemCard.tsx | <span data-card-place="" className="hidden min-w-0 text-ds-11 text-muted-foreground lg:flex" | <span data-card-place="" className="hidden min-w-0 text-ds-11 text-muted-foreground"
+    // @mutate src/components/declutter/DeclutterItemCard.tsx | <span data-card-place="" className="hidden min-w-0 text-ds-13 text-foreground/80 lg:flex" | <span data-card-place="" className="hidden min-w-0 text-ds-13 text-foreground/80"
     // @mutate src/components/declutter/DeclutterItemCard.tsx | {photoTag === "trades" && <PhotoTag data-card-trades="">{t("decl.card.trades")}</PhotoTag>} | {null}
     const { ItemCard } = await import("./DeclutterItemCard");
     const item = {

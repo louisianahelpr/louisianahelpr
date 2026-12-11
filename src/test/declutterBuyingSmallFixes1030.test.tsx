@@ -18,7 +18,7 @@
  * BUY-29: accepting a Wanted reply or a counter says what missing the 48 hours costs (declutter_deadline_sweep: source 'offer').
  * @mutate src/lib/i18n/enDeclOffers.ts | check out and pay, or you get a strike. Nothing is charged until you do. | check out and pay; nothing is charged until you do.
  * BUY-45: a truck owner isn't told to add a truck; there is no medium size; a failed payout isn't "on its way".
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {busyRows.length > 0 ? tr("ddw.q518.noneBusy") : vehicle.data?.has_truck ? tr("ddv.noneTruck") : <>{tr("ddv.noneCar")}{toVehicleLink}</>} | {tr("ddv.noneCar")}
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | vehicle.data?.has_truck ? tr("ddv.noneTruck") : <>{tr("ddv.noneCar")}{toVehicleLink}</>} | tr("ddv.noneCar")}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     case "failed":\n      return tl("ddw.v.payFailed"); |     case "failed":\n      return tl("ddw.v.payComing");
  * @mutate src/lib/i18n/enDeclSell.ts | With a truck you can take small and large items. | With a truck you can take small, medium and large items.
  * BUY-47: declutter_payouts_due stops at 12 attempts, so nothing promises it keeps trying.

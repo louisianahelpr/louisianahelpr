@@ -40,6 +40,7 @@ import {
   type ManagerGrant, type ManagerPart, type ManagerParts, type MemberHit, type ShareType,
 } from "@/lib/declutter/managerMode";
 import { MANAGER_PART_WORDS, shareLine, splitLine } from "./managerWords";
+import { MyShares, OwedShares, owedBySeller } from "./ManagerShares";
 
 /**
  * FTU-1179 / DEC-516 (fix queue 12-03): the parts a new grant can offer. Prices and Pickups have no screen for the
@@ -302,33 +303,6 @@ function ManagerPayoutPrompt() {
   );
 }
 
-const PAYOUT_WORDS = {
-  pending: () => t("dsl.mgr.pay.pending"), succeeded: () => t("dsl.mgr.pay.succeeded"),
-  failed: () => t("dsl.mgr.pay.failed"), nothing_due: () => t("dsl.mgr.pay.nothingDue"),
-} as const;
-
-/** The manager's payout screen: their share of each of the seller's sales. */
-function MyShares({ g }: { g: ManagerGrant }) {
-  const { data } = useOrderManagerShares();
-  const mine = (data ?? []).filter((s) => s.manager_id === g.manager_id && s.seller_id === g.seller_id);
-  return (
-    <div className="mt-2" data-manager-shares="">
-      <p className="text-ds-14 text-muted-foreground">{t("dsl.mgr.yourShareOf", { seller: g.seller_first_name, share: shareLine(g) })}</p>
-      {mine.length > 0 && (
-        <ul className="mt-2 divide-y divide-border">
-          {mine.map((s) => (
-            <li key={s.order_id} className="py-2 text-ds-14" data-manager-share={s.order_id}>
-              {s.paid_cents != null && s.payout_status
-                ? `${formatPrice(s.paid_cents)} · ${PAYOUT_WORDS[s.payout_status]()}`
-                : t("dsl.mgr.soldNotFinal")}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 /** The manager's switcher: their own Selling, or the seller's. */
 function Managing({ g }: { g: ManagerGrant }) {
   const [view, setView] = useState<"mine" | "theirs">("mine");
@@ -338,6 +312,14 @@ function Managing({ g }: { g: ManagerGrant }) {
     enabled: view === "theirs",
   });
   const o = ov.data;
+  // DEC-531: the manager can step down (declutter_manager_end takes the manager as caller).
+  const qc = useQueryClient();
+  const [stopping, setStopping] = useState(false);
+  const stop = useMutation({
+    mutationFn: () => endManaging(g.id),
+    onSuccess: () => { toast(t("dsl.mgr.stopped", { seller: g.seller_first_name })); setStopping(false); void qc.invalidateQueries({ queryKey: GRANTS_KEY }); },
+    onError: (e: unknown) => toast(userFacingError(e, t("dsl.mgr.doFailed"))),
+  });
   const waitingOffers = o?.offers.filter((x) => x.awaiting === "seller").length ?? 0;
   const openQuestions = o?.questions.filter((x) => !x.answer).length ?? 0;
   return (
@@ -377,6 +359,14 @@ function Managing({ g }: { g: ManagerGrant }) {
         </div>
       )}
       <ManagerPayoutPrompt />
+      <div className="mt-3 flex justify-end">
+        <Button variant="outline" className="rounded-full" data-manager-stop="" onClick={() => setStopping(true)}>{t("dsl.mgr.stop")}</Button>
+      </div>
+      <ConfirmSheet open={stopping} pending={stop.isPending} onConfirm={() => stop.mutate()} onClose={() => setStopping(false)}
+        title={t("dsl.mgr.stopTitle", { seller: g.seller_first_name })} confirmLabel={t("dsl.mgr.stop")} cancelLabel={t("dsl.mgr.confirmBack")}
+        testId="manager-stop-confirm" plain>
+        {t("dsl.mgr.stopBody")}
+      </ConfirmSheet>
     </section>
   );
 }
@@ -390,6 +380,9 @@ function Managing({ g }: { g: ManagerGrant }) {
  */
 export default function ManagerPanel({ only, startOpen, onDone }: { only?: "status" | "setup"; startOpen?: boolean; onDone?: () => void }) {
   const { data: grants, isError, refetch } = useMyManagerGrants();
+  // DEC-532: shares are read only for a member who has a manager grant that is over (no request for everyone else).
+  const endedAsManager = (grants ?? []).some((g) => g.role === "manager" && g.status !== "active" && g.status !== "offered");
+  const shares = useOrderManagerShares(endedAsManager);
   if (!grants) {
     if (!startOpen) return null;
     return isError
@@ -401,14 +394,17 @@ export default function ManagerPanel({ only, startOpen, onDone }: { only?: "stat
   const offers = open.filter((g) => g.role === "manager" && g.status === "offered");
   const managing = open.filter((g) => g.role === "manager" && g.status === "active");
   const status = only !== "setup";
+  // DEC-532: shares still owed to a manager whose grant is over.
+  const owed = status ? owedBySeller(grants, shares.data) : [];
   const managedBy = mineAsSeller && (status || startOpen) ? mineAsSeller : null;
   const setup = only !== "status";
   // Nothing at all rather than an empty box (Selling's column is a flex gap, so an empty child still takes a gap).
-  if (!(setup && !mineAsSeller) && !managedBy && !(status && (offers.length || managing.length))) return null;
+  if (!(setup && !mineAsSeller) && !managedBy && !(status && (offers.length || managing.length || owed.length))) return null;
   return (
     <div className="space-y-4" data-manager-panel={only ?? ""}>
       {status && offers.map((g) => <OfferCard key={g.id} g={g} />)}
       {status && managing.map((g) => <Managing key={g.id} g={g} />)}
+      {owed.length > 0 && <OwedShares groups={owed} footer={<ManagerPayoutPrompt />} />}
       {managedBy && <ManagedBy g={managedBy} />}
       {setup && !mineAsSeller && <GrantSetup startOpen={startOpen} onDone={onDone} />}
     </div>

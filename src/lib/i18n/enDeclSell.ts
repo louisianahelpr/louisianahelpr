@@ -980,6 +980,10 @@ export const enDeclSell = {
   // Fix queue 12-03 Q4-95 DEC-247: a failed read says so, with Try again.
   "dpr.loadErr": "We couldn't load the problem report.",
   "dpr.photosErr": "We couldn't load the photos.",
+  // DEC-171 (Q4-78 review): the seller's card after the booked porch day.
+  "dsl.nx.dayPassed": "Your pickup day has passed.",
+  "dho.dayOverMove": "Your pickup day has passed. Pick another day with the buyer.",
+  "dho.dayOverTalk": "Your pickup day has passed. Message the buyer to sort out what happens next.",
 } as const;
 
 addEnglish(enDeclSell);

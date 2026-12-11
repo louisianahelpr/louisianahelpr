@@ -498,6 +498,49 @@ describe("Declutter slice 4: paid-order cards", () => {
     expect(screen.getByText("Next: put it out tomorrow and post the porch photo")).toBeInTheDocument();
   });
 
+  // DEC-171 (Q4-78 review): the server refuses the seller's porch photo and retake after the booked day, so the card stops
+  // offering them. The day after, no photo: the day has passed, no "Take the porch photo", no "Put it out" line.
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const dayOver = porchPhotoDayOver(booking); |   const dayOver = false;
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | if (side === "seller" && times.photoDay && porchDayPassed(times.photoDay)) return info(t("dsl.nx.dayPassed")); | if (false) return info(t("dsl.nx.dayPassed"));
+  // @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |     if (photoDayOver) return null; |     if (false) return null;
+  it("DEC-171: the day after the booked porch day, no photo: the card says the day has passed, with no photo button", async () => {
+    const yesterday = jobLocalDateISO(-1);
+    state.porchDays = [jobLocalDateISO(2)];
+    state.bookings = [{ ...slot(60 * 24), pickup_day: yesterday, buyer_reschedules: 0, seller_reschedules: 0 }];
+    state.handover = { side: "seller" };
+    show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
+    expect(await screen.findByText("Your pickup day has passed. Pick another day with the buyer.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Take the porch photo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Retake the porch photo" })).toBeNull();
+    expect(screen.getByText("Your pickup day has passed.")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/put it out|post the porch photo/i);
+    expect(document.querySelector("[data-porch-photo-first]")).toBeNull();
+  });
+  it("DEC-171: with the one move already used, the card points to Message the buyer", async () => {
+    state.porchDays = [jobLocalDateISO(2)];
+    state.bookings = [{ ...slot(60 * 24), pickup_day: jobLocalDateISO(-1), buyer_reschedules: 0, seller_reschedules: 1 }];
+    state.handover = { side: "seller" };
+    show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
+    expect(await screen.findByText("Your pickup day has passed. Message the buyer to sort out what happens next.")).toBeInTheDocument();
+  });
+  it("DEC-171: the day after, photo already in: no Retake and no day-over line in its place", async () => {
+    state.porchDays = [jobLocalDateISO(2)];
+    state.bookings = [{ ...slot(60 * 24), pickup_day: jobLocalDateISO(-1), buyer_reschedules: 0, seller_reschedules: 0 }];
+    state.handover = { side: "seller", set_out_at: new Date(Date.now() - 20 * 3_600_000).toISOString(), set_out_photo_path: "s1/declutter/handover/o1/out.jpg" };
+    show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
+    expect(await screen.findByText(/You put it out/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retake the porch photo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Take the porch photo" })).toBeNull();
+    expect(document.querySelector("[data-porch-day-over]")).toBeNull();
+  });
+  it("DEC-171: on the booked day itself the photo button is still there", async () => {
+    state.porchDays = [jobLocalDateISO(2)];
+    state.bookings = [{ ...slot(60), pickup_day: jobLocalDateISO(0), buyer_reschedules: 0, seller_reschedules: 0 }];
+    state.handover = { side: "seller" };
+    show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
+    expect(await screen.findByRole("button", { name: "Take the porch photo" })).toBeInTheDocument();
+  });
+
   // Deep audit #32 (44-seller-sold-p2/p3-390): a booked porch card stacked two full date-and-time pickers and 5 buttons (audit 2026-10-28).
   // @mutate src/components/declutter/DeclutterFoldedTime.tsx |   const [open, setOpen] = useState(false); |   const [open, setOpen] = useState(true);
   it("#32: a booked porch card shows no picker until one is asked for; Out until a time opens one and sends it", async () => {

@@ -65,7 +65,7 @@ import { REVIEW_ACTION, useReviewAction } from "./useReviewAction";
 import { GotItSheet, GotItWaitsForPorchPhoto, PickedUpSheet, PutItOutSheet } from "./DeclutterHandoverSheets";
 import { GotItPickupPhoto } from "./GotItPickupPhoto";
 import { MeetupPanel } from "./DeclutterMeetup";
-import { noShowFrom, pickupTimeOver, porchDayIsNow, PorchDayPanel, porchPhotoDay } from "./DeclutterPorchDay";
+import { noShowFrom, pickupTimeOver, porchDayIsNow, PorchDayPanel, porchPhotoDay, porchPhotoDayOver } from "./DeclutterPorchDay";
 import { OrderPorchPlace } from "./DeclutterPorchPlaces";
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
 import { BuyerOrderHead, byBucket, refundStanding, type BuyerOrderView } from "./BuyingOrders";
@@ -369,7 +369,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
               buyer in ONE row of text buttons (SellerAfterActions), each with its own rules unchanged. */}
           {(() => {
             const noShow = booking?.slot_start && !problem
-              ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} who={who} quiet={sellerNextFirst} /> : null;
+              ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} who={who} quiet={sellerNextFirst} photoDayOver={order.handover === "porch" && porchPhotoDayOver(booking)} /> : null;
             // D2-9 (owner 2026-10-29): no "Report a problem" button until the booked pickup is over (pickupTimeOver). D2-2: none while a problem is open.
             const report = !problem ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
               onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> : null;
@@ -522,18 +522,15 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
   const free = order.lines.every((l) => l.price_cents === 0); // #6: no pay words on a free claim
   // LEAD-PORCH-SR: while a problem holds the money, the photo pays nobody; its label and hint stop saying it does.
   const payWords = !free && !held;
-  // Board 159: the seller checks the porch photo in "Put it out" before sending it.
   const [preview, setPreview] = useState<File | null>(null);
-  // Audit 1028 D1-5: once the seller's porch photo is in, the card stops asking for it (a retake stays possible).
-  // D1-4: before the booked day the server refuses the photo (porch_day_not_yet), so the card says the day instead.
-  // The same handover row and key PorchOutPhoto reads.
-  // FTU-1146 (Q3-18 review): the seller's only. A porch buyer's pickup photo sits inside the "I got it" sheet
-  // (GotItPickupPhoto), so "I got it" is the buyer card's one way to finish the sale.
+  // D1-5: once the porch photo is in the card stops asking (a retake stays possible); D1-4: before the booked day it says the day.
+  // FTU-1146: the seller's only (the buyer's pickup photo sits inside the "I got it" sheet).
   const handoverRow = useQuery({ queryKey: ["declutter", "handover", order.orderId], queryFn: () => fetchMyHandover(order.orderId) });
   const posted = !!handoverRow.data?.set_out_at;
   // Q2626: a porch TIME counts too: its day is the slot's (porchPhotoDay, the server's rule).
   const photoDay = porchPhotoDay(booking);
   const notYet = !posted && !!photoDay && !porchDayIsNow(photoDay);
+  const dayOver = porchPhotoDayOver(booking); // DEC-171: after the booked day the server takes no photo and no retake
   const photo = useMutation({
     mutationFn: async ({ file, note }: { file: File; note?: string }) => {
       // The seller's porch photo is taken at the address (since 20261028235709).
@@ -567,7 +564,10 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
     <div className="space-y-2">
       {/* A porch DAY is out all that day: no "out until" (owner 2026-10-28). A time booked before keeps it. */}
       {!booking.pickup_day && <PorchOutTime order={order} booking={booking} posted={posted} />}
-      {notYet ? (
+      {dayOver ? (
+        // DEC-171: photo in = nothing left; none = move the day while the one move is there, else talk to the buyer.
+        posted ? null : <p className="text-sm" data-porch-day-over="">{t((booking.seller_reschedules ?? 0) >= 1 ? "dho.dayOverTalk" : "dho.dayOverMove")}</p>
+      ) : notYet ? (
         // Night audit sold states #3: the card's status line already says "Put it out <day> and post the porch photo";
         // this one says only what is not there yet.
         <p className="text-sm" data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p>

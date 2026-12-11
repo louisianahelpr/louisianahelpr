@@ -329,6 +329,8 @@ export const enDeclErrors = {
   "de.away_seller_out": "You can't sell on Declutter right now, so your listings stay paused.",
   // DEC-361 (fix queue 1203 Q4-80).
   "de.listing_no_pickup_spot": "This listing has no pickup address saved. Take it down and post it again to change its price.",
+  // DEC-171 (Q4-78 review): a retake after the booked day.
+  "de.porch_photo_closed": "Your pickup day has passed, so the porch photo can't be changed now.",
 } as const;
 
 addEnglish(enDeclErrors);

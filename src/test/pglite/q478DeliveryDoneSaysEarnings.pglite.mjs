@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211004103_q4_78_delivery_done_points_to_earnings.sql (FTU-0978, fix queue 1203 Q4-78): the
- * delivery Helpr's "Delivery done" notice with no payout account says "Set up payouts in Earnings" and opens
- * /profile?tab=payment (payout setup), not "Settings" and the Deliver tab. A Helpr with a payout account gets the same
+ * PGlite proof for 20261211060100_q4_78_delivery_done_says_you_money.sql (FTU-0978, fix queue 1203 Q4-78 review): the
+ * delivery Helpr's "Delivery done" notice with no payout account says "Set up payouts in You › Money" (the screen's real
+ * name, as DEC-286 says it; the first fix said "Earnings") and opens /profile?tab=payment (payout setup). A Helpr with a payout account gets the same
  * words and link as before. The payout row, amount and status are unchanged.
  *
  *   node src/test/pglite/q478DeliveryDoneSaysEarnings.pglite.mjs                  # BEFORE (old body) then AFTER (3x)
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = fileURLToPath(new URL("../../../supabase/migrations/", import.meta.url));
-const THIS = "20261211004103_q4_78_delivery_done_points_to_earnings.sql";
+const THIS = "20261211060100_q4_78_delivery_done_says_you_money.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 const mig = readFileSync(process.env.MIGRATION_PATH ?? MIG_DIR + THIS, "utf8");
 
@@ -81,15 +81,15 @@ async function scenarios() {
 }
 
 const before = await scenarios();
-check(/Set up payouts in Settings/.test(before.notes[1]?.message ?? "") && before.notes[1]?.link === "/declutter?tab=deliver",
-  `[before] no payout account: "Settings" and the Deliver tab: ${before.notes[1]?.message} ${before.notes[1]?.link}`);
+check(/Set up payouts in Earnings/.test(before.notes[1]?.message ?? "") && before.notes[1]?.link === "/profile?tab=payment",
+  `[before] no payout account: "Earnings", a screen the app does not have: ${before.notes[1]?.message} ${before.notes[1]?.link}`);
 for (let i = 0; i < (skip ? 0 : 3); i++) {
   try { await db.exec(mig); check(true, `the migration applies (run ${i + 1} of 3)`); } catch (e) { check(false, `the migration applies (run ${i + 1} of 3): ${e.message}`); }
 }
 const a = await scenarios();
 const [paid, setup] = a.notes;
-check(setup?.user_id === HELPR2 && setup?.message === `"Oak chair" is delivered. Set up payouts in Earnings to get your $16.00. We send it as soon as you do.`,
-  `[FTU-0978] no payout account: says Earnings: ${setup?.message}`);
+check(setup?.user_id === HELPR2 && setup?.message === `"Oak chair" is delivered. Set up payouts in You › Money to get your $16.00. We send it as soon as you do.`,
+  `[FTU-0978] no payout account: says You › Money: ${setup?.message}`);
 check(setup?.link === "/profile?tab=payment", `[FTU-0978] no payout account: opens payout setup: ${setup?.link}`);
 check(JSON.stringify(paid) === JSON.stringify(before.notes[0]) && paid?.link === "/declutter?tab=deliver",
   `[same] a Helpr with a payout account: the same words and Deliver link: ${paid?.message} ${paid?.link}`);

@@ -269,6 +269,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{amount} from your sale is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.", "Le esperan {amount} de su venta. Agregue su banco con Stripe en Perfil › Dinero (unos 5 minutos) y se los enviamos en más o menos una hora."],
   ["{amount} is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.", "Le esperan {amount}. Agregue su banco con Stripe en Perfil › Dinero (unos 5 minutos) y se los enviamos en más o menos una hora."],
   ["{amount} is waiting for you. Finish the last Stripe step in You › Money and we send it within about an hour.", "Le esperan {amount}. Termine el último paso de Stripe en Perfil › Dinero y se los enviamos en más o menos una hora."],
+  // Q4-78 review (FTU-0978): helpr_task_confirm's "Delivery done" (newest 20261211060100): the title and its two messages.
+  ["Delivery done", "Entrega terminada"],
+  ['"{q}" is delivered. Set up payouts in You › Money to get your {amount}. We send it as soon as you do.', '"{q}" se entregó. Configure sus pagos en Perfil › Dinero para recibir sus {amount}. Se los enviamos en cuanto lo haga.'],
+  ['"{q}" is delivered. {amount} is on its way to your payout account.', '"{q}" se entregó. {amount} van en camino a su cuenta de pagos.'],
   ["{name} sent you a {amount} gift card to use on any job. Tap to claim it.", "{name} le envió una tarjeta de regalo de {amount} para usar en cualquier trabajo. Toque para reclamarla."],
   ["{n} new jobs posted in the last 24 hours — {amount} to {amount2}. Tap to browse.", "{n} trabajos nuevos en las últimas 24 horas: de {amount} a {amount2}. Toque para verlos."],
   ["1 new job posted in the last 24 hours — {amount}. Tap to browse.", "1 trabajo nuevo en las últimas 24 horas: {amount}. Toque para verlo."],

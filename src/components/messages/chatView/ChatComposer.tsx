@@ -395,7 +395,7 @@ export function ChatComposer({
         >
           <div className="min-w-0 flex-1">
             <p className="text-ds-10 font-sans font-semibold" style={{ color: "hsl(var(--bark))" }}>
-              Replying to {replyTo.sender_id === userId ? "yourself" : (activeConvo?.otherUserName ?? "them")}
+              {replyTo.sender_id === userId ? t("msg.replyingSelf") : activeConvo?.otherUserName ? t("msg.replyingTo", { name: activeConvo.otherUserName }) : t("msg.replyingThem")}
             </p>
             <p className="text-ds-11 truncate font-sans" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
               {replyTo.content?.trim() || t("msg.dc.attachment")}

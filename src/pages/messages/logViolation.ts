@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { toast } from "sonner";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 /**
@@ -66,17 +68,17 @@ export const logViolation = async (
       // ladder (apply_message_violation_consequence, 20260825183000) runs
       // warning → final warning → 7-day restriction + admin review, and a
       // permanent ban only ever comes from a person confirming it.
-      "Sharing contact info or taking business off-platform isn't allowed. This is your first warning — a second one is a final warning.",
+      t("msg.strike1"),
       { duration: 8000 },
     );
   } else if (action === "final_warning") {
     toast.error(
-      "Final warning — that's your second blocked message. One more and your account is restricted for 7 days while an admin reviews it.",
+      t("msg.strike2"),
       { duration: 9000 },
     );
   } else if (action === "pending_ban_review") {
     toast.error(
-      "Your account is restricted for 7 days while an admin reviews it. If you think this was a mistake, email admin@louisianahelpr.com.",
+      t("msg.strike3"),
       { duration: 10000 },
     );
   }

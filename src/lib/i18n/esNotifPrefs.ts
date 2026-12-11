@@ -176,7 +176,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.d.job_applications": "Cuando alguien se postula a un trabajo que usted publicó, o retira su postulación.",
   "np.d.job_updates": "Horarios nuevos, cancelaciones, publicaciones por vencer y otros cambios en trabajos que publicó o en los que lo contrataron.",
   "np.d.reviews": "Cuando alguien le deja una reseña, y recordatorios para dejar la suya.",
-  "np.d.system_alerts": "Avisos sobre pagos y depósitos, disputas, suspensiones de cuenta y respuestas de nuestro equipo de ayuda.",
+  "np.d.system_alerts": "Avisos sobre pagos y depósitos, disputas, suspensiones de cuenta, resultados de solicitudes y respuestas de nuestro equipo de ayuda.",
   "np.d.promotions": "Noticias y ofertas de Louisiana Helpr. Apagarlo nunca detiene las novedades de trabajos o ventas.",
   "np.intro": "Todo aparece siempre en su Buzón. Elija qué más le llega como alerta push o correo. Las alertas por texto se activan aparte, más abajo.",
   "np.summary.allOn": "Ya está listo. No tiene que cambiar nada abajo.",

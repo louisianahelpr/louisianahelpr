@@ -20,14 +20,14 @@
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { report } from "@/lib/errorLogger";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 
 export const MESSAGING_LOCKOUT_HOURS = 24;
 
 /** Copy for the read-only notice and for a send refused at the boundary. */
 export const THREAD_CLOSED_NOTICE =
   "This chat closed 24 hours after the job was finished. You can still read everything here. Need help with this job? Open the job and tap the help icon at the top.";
-const THREAD_CLOSED_TOAST =
-  "This conversation closed 24 hours after the job was completed, so the message wasn't sent.";
 
 /**
  * The CANCELLED variants (owner, 2026-09-19: a cancelled job's thread closes
@@ -47,8 +47,6 @@ const THREAD_CLOSED_TOAST =
  */
 export const THREAD_CANCELLED_NOTICE =
   "This conversation is closed — the job was cancelled. You can still read everything here.";
-const THREAD_CANCELLED_TOAST =
-  "This job was cancelled, so the conversation is closed and the message wasn't sent.";
 
 /**
  * Pick the honest pair for a thread. `jobStatus` is the job's status as the
@@ -60,8 +58,8 @@ export function threadClosedCopy(jobStatus: string | null | undefined): {
   toast: string;
 } {
   return jobStatus === "cancelled"
-    ? { notice: THREAD_CANCELLED_NOTICE, toast: THREAD_CANCELLED_TOAST }
-    : { notice: THREAD_CLOSED_NOTICE, toast: THREAD_CLOSED_TOAST };
+    ? { notice: THREAD_CANCELLED_NOTICE, toast: t("msg.toast.threadCancelled") }
+    : { notice: THREAD_CLOSED_NOTICE, toast: t("msg.toast.threadClosed") };
 }
 
 /**

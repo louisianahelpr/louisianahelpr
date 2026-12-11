@@ -264,7 +264,7 @@ export const enListingParts = {
   "lp.m.lineFree": "Pause it or take it down.",
   "lp.m.linePaid": "Change the price, stop the price drops, pause it or take it down.",
   // Q5-09 DEC-073 / FTU-1211: drops are opt-in, so the line only says "stop" when they are on.
-  "lp.m.lineDropsOff": "Change the price, turn on nightly price drops, pause it or take it down.",
+  "lp.m.lineDropsOff": "Change the price, turn on evening price drops, pause it or take it down.",
   "lp.m.linePlain": "Change the price, pause it or take it down.",
   "lp.m.relisting": "Putting it back…",
   "lp.m.relistNew": "Put back on sale at a new price",

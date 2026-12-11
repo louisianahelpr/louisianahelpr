@@ -7,6 +7,7 @@
  *   FTU-1212            the sheet's summary lists the ways the seller ticked, not "porch pickup" for all
  *   DEC-368             bulk % off and shop sale write whole dollars (SQL proof: src/test/pglite/declutterWholeDollarSales.pglite.mjs)
  *
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | enabled: item.handovers === undefined }); | enabled: false });
  * @mutate src/components/declutter/DeclutterManageListing.tsx | dropsOn ? t("lp.m.linePaid") : t("lp.m.lineDropsOff") | t("lp.m.linePaid")
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <HaulAwayOptInRow itemId={item.id} rowClassName={ROW} /> | {!free && <HaulAwayOptInRow itemId={item.id} rowClassName={ROW} />}
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <SheetDestructiveAction onClick={() => takeDown.mutate(undefined)} disabled={takeDown.isPending}>\n                  {takeDown.isPending ? t("lp.m.working") | <SheetPrimaryAction onClick={() => takeDown.mutate(undefined)} disabled={takeDown.isPending}>\n                  {takeDown.isPending ? t("lp.m.working")
@@ -17,7 +18,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const drop = vi.hoisted(() => ({ pct: 0 }));
+const drop = vi.hoisted(() => ({ pct: 0, ways: ["porch"] as string[] }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [], fetchSellerPorchPlaces: async () => [], fetchOrderPorchPlace: async () => null }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/declutter/trades", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/trades")>()), fetchAcceptsTrades: async () => false }));
@@ -33,7 +34,7 @@ vi.mock("@/lib/declutter/api", () => ({
   setHaulAwayOptIn: vi.fn(),
   fetchMyItemPrivate: async () => ({ floor_price_cents: 3000, pickup_address: "x", pickup_lat: 0, pickup_lng: 0, auto_offers: false }),
   setOfferRules: vi.fn(), editListing: vi.fn(),
-  fetchItemHandovers: async () => ["porch"],
+  fetchItemHandovers: async () => drop.ways,
   fetchSaverOfferState: async () => ({ saves: null, sends: new Map(), auto: new Map() }),
   fetchMyShopSale: async () => ({ id: "s1", percent_off: 20, starts_at: "2026-12-01T00:00:00Z", ends_at: "2026-12-13T18:00:00Z", status: "on" }),
   fetchItemInMySale: async () => true,
@@ -58,7 +59,7 @@ describe("Q5-09 Manage listing and the seller panel", () => {
   it("DEC-073 FTU-1211: with drops off the panel says turn them on; with drops on it says stop them", async () => {
     drop.pct = 0;
     const off = wrap(<SellerListingPanel item={base as never} coverUrl={null} />);
-    expect(await screen.findByText("Change the price, turn on nightly price drops, pause it or take it down.")).toBeTruthy();
+    expect(await screen.findByText("Change the price, turn on evening price drops, pause it or take it down.")).toBeTruthy();
     expect(screen.queryByText(/stop the (price )?drops/)).toBeNull();
     off.unmount();
     drop.pct = 5;
@@ -115,6 +116,14 @@ describe("Q5-09 Manage listing and the seller panel", () => {
   it("FTU-1212: an older listing with no ways ticked still reads Porch pickup", async () => {
     sheet(base);
     expect(await screen.findByText("Mid-City · Porch pickup")).toBeTruthy();
+  });
+
+  it("FTU-1212: the item page's read carries no ways, so the summary reads them and lists porch and meetup", async () => {
+    drop.ways = ["porch", "meetup"];
+    try {
+      sheet(base);
+      expect(await screen.findByText("Mid-City · Porch pickup · Meet at a safe spot")).toBeTruthy();
+    } finally { drop.ways = ["porch"]; }
   });
 
   it("DEC-368: the new migration floors both sale cuts to whole dollars and keeps the lowest price", () => {

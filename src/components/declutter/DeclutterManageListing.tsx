@@ -38,6 +38,7 @@ import { DEFAULT_DROP_PCT, dropPctOf } from "@/lib/declutter/priceDrop";
 import { suggestedDropCents } from "@/lib/declutter/priceNudge";
 import {
   fetchItemDropState,
+  fetchItemHandovers,
   fetchManageState,
   pauseListing,
   relistListing,
@@ -372,13 +373,16 @@ export function ManageListingSheet({
 const WAY_ORDER = ["porch", "meetup", "seller_delivery", "delivery"] as const;
 
 /** FTU-1212: the ways the seller ticked, in checkout's order and words ("Porch pickup", "Meet at a safe spot"). */
-function handoverWays(item: DeclutterItem): string[] {
-  const ways = WAY_ORDER.filter((w) => item.handovers?.includes(w));
+function handoverWays(item: DeclutterItem, read?: readonly string[] | null): string[] {
+  const have = item.handovers ?? read;
+  const ways = WAY_ORDER.filter((w) => have?.includes(w));
   if (ways.length) return ways.map((w) => t(`ho.title.${w}` as MsgKey));
   return item.porch_ok !== false ? [t("ho.title.porch")] : [];
 }
 
 function ListingSummary({ item, coverUrl }: { item: DeclutterItem; coverUrl: string | null }) {
+  // The item page's read has no handovers column; read the ways the seller ticked when the row doesn't carry them.
+  const read = useQuery({ queryKey: ["declutter", "handovers", item.id], queryFn: () => fetchItemHandovers(item.id), enabled: item.handovers === undefined });
   return (
     <div className="flex items-center gap-3 rounded-[20px] border border-border bg-card px-4 py-3">
       <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-photo-empty">
@@ -389,7 +393,7 @@ function ListingSummary({ item, coverUrl }: { item: DeclutterItem; coverUrl: str
       <span className="min-w-0 flex-1">
         <span className="block truncate text-ds-15 font-semibold">{item.title}</span>
         <span className="block truncate text-ds-13 text-muted-foreground">
-          {[item.area_label, ...handoverWays(item)].filter(Boolean).join(" · ")}
+          {[item.area_label, ...handoverWays(item, read.data)].filter(Boolean).join(" · ")}
         </span>
       </span>
       <span className="shrink-0 text-ds-15 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{itemPriceLabel(item.current_price_cents)}</span>

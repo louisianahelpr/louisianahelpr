@@ -159,7 +159,9 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
         toast.error(t("lp.ld.saveFail"));
         return;
       }
-      toast(stopped ? t(stopped === 1 ? "lp.ld.savedStop1" : "lp.ld.savedStopN", { n: stopped }) : t("lp.ld.saved"));
+      // FTUD-28: with delivery-only listings, the toast says what the seller picked for them, not "now pickup".
+      const chosen = stopped && affectedList.length > 0 && offChoice ? t(`lp.ld.savedOff.${offChoice}`) : null;
+      toast(chosen ?? (stopped ? t(stopped === 1 ? "lp.ld.savedStop1" : "lp.ld.savedStopN", { n: stopped }) : t("lp.ld.saved")));
       qc.setQueryData(["declutter", "seller-defaults", userId], draft);
       setEdits({});
       if (bundleDirty) {

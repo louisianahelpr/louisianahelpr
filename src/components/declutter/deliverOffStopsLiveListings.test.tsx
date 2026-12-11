@@ -5,8 +5,10 @@
  * placed are kept". Ticking it again only saves the default for new listings (no call).
  * Lead review 2026-10-31: the stop runs FIRST and saves the default off in the same transaction (PGlite proof above),
  * so a stop that fails saves nothing, and a save that fails after it leaves nothing half done.
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       const stopped = deliverOff ? await stopMySellerDelivery() : null; |       const stopped = null;
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       const stopped = deliverOff ? await stopMySellerDelivery() : null;\n      const done = await saveSellerDefaults(userId, draft); |       const done = await saveSellerDefaults(userId, draft);\n      const stopped = deliverOff ? await stopMySellerDelivery() : null;
+ * FTUD-28 (12-11): the stop now carries the seller's choice for delivery-only listings (stopMySellerDeliveryAs; none
+ * here, so porch as before). Its own tests: src/test/fixQueue1203/ftud-h1.test.tsx.
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       const stopped = deliverOff ? await stopMySellerDeliveryAs(offChoice ?? "porch", affectedList) : null; |       const stopped = null;
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx |       const done = await saveSellerDefaults(userId, draft); |       const done = await saveSellerDefaults(userId, draft);\n      const stopped = deliverOff ? await stopMySellerDeliveryAs(offChoice ?? "porch", affectedList) : null;
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |         {deliverOff && <p role="note" | {false && <p role="note"
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,7 +30,8 @@ vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({
 vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyItems: async () => [] }));
 vi.mock("./SellerDeliverySettings", async (orig) => ({ ...(await orig<object>()), SellerDeliveryDetails: () => null }));
 vi.mock("@/lib/declutter/stopSellerDelivery", () => ({
-  stopMySellerDelivery: async () => {
+  fetchDeliveryOnlyListings: async () => [],
+  stopMySellerDeliveryAs: async () => {
     h.stops += 1;
     if (h.stopFails) throw Object.assign(new Error("server_error"), { userMessage: "We couldn't stop delivery on your listings. Please try again." });
     return 2;
@@ -88,6 +91,6 @@ describe("LEAD-DELIVER-OFF-ALL: I'll deliver off stops it on live listings", () 
 
   it("the card still holds the call (inventory floor)", () => {
     const src = readFileSync("src/components/declutter/DeclutterListingDefaults.tsx", "utf8");
-    expect(src.split("stopMySellerDelivery()").length - 1).toBeGreaterThan(0);
+    expect(src.split("stopMySellerDeliveryAs(").length - 1).toBeGreaterThan(0);
   });
 });

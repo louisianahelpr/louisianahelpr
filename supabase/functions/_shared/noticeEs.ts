@@ -697,6 +697,17 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // Fix queue 12-03 Q4-23 (FTU-1279, 20261210202012): a paid raise pings online Helprs. The message is the same
   // "{amount} for a {any}-mile trip · pickup in {place}" line as the first offer (Q5-154 above).
   ["Delivery near you pays more", "Una entrega cerca de usted paga más"],
+  // Q4-49 review (DEC-533): what a manager is told about the seller's Declutter (20261209235900, 20261211060000).
+  ["New offer for {name}", "Nueva oferta para {name}"],
+  ["New question for {name}", "Nueva pregunta para {name}"],
+  ["New sale for {name}", "Nueva venta de {name}"],
+  ["Free item pickup for {name}", "Recogida de un artículo gratis de {name}"],
+  ["Trade pickup for {name}", "Recogida de un intercambio de {name}"],
+  ["{amount} offer on {name}'s \"{q}\". You're handling {name}'s offers, so this one is yours to answer within 48 hours.", "Oferta de {amount} por \"{q}\" de {name}. Usted maneja las ofertas de {name}, así que le toca contestar esta en menos de 48 horas."],
+  ["Someone asked about {name}'s \"{q}\": \"{q2}\"", "Alguien preguntó por \"{q}\" de {name}: \"{q2}\""],
+  ["{name} has a new paid order. You're handling {name}'s pickups, so check the pickup time and get it handed over.", "{name} tiene un pedido nuevo pagado. Usted maneja las recogidas de {name}, así que revise la hora de recogida y haga la entrega."],
+  ["{name} is giving away a free item. You're handling {name}'s pickups, so check the pickup time and get it handed over.", "{name} está regalando un artículo gratis. Usted maneja las recogidas de {name}, así que revise la hora de recogida y haga la entrega."],
+  ["{name} agreed to a trade. You're handling {name}'s pickups, so check the pickup time and get it handed over.", "{name} aceptó un intercambio. Usted maneja las recogidas de {name}, así que revise la hora de recogida y haga la entrega."],
 ];
 
 const MONTHS: Record<string, string> = {

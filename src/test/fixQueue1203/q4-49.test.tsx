@@ -281,3 +281,26 @@ describe("V-139 the job page's lone Tip fills the bar and names the Helpr", () =
     expect(host.querySelector("button")?.getAttribute("aria-label")).toMatch(/^Add a tip for Hallie \(optional\)/);
   });
 });
+
+describe("DEC-533 manager notices speak Spanish (all 10 texts)", () => {
+  const cases: [string, string][] = [
+    ["New offer for Kaci", "Nueva oferta para Kaci"],
+    ["New question for Kaci", "Nueva pregunta para Kaci"],
+    ["New sale for Kaci", "Nueva venta de Kaci"],
+    ["Free item pickup for Kaci", "Recogida de un artículo gratis de Kaci"],
+    ["Trade pickup for Kaci", "Recogida de un intercambio de Kaci"],
+    [`$25 offer on Kaci's "Oak table". You're handling Kaci's offers, so this one is yours to answer within 48 hours.`,
+      `Oferta de $25 por "Oak table" de Kaci. Usted maneja las ofertas de Kaci, así que le toca contestar esta en menos de 48 horas.`],
+    [`Someone asked about Kaci's "Oak table": "Is it still here?"`, `Alguien preguntó por "Oak table" de Kaci: "Is it still here?"`],
+    [`Kaci has a new paid order. You're handling Kaci's pickups, so check the pickup time and get it handed over.`,
+      `Kaci tiene un pedido nuevo pagado. Usted maneja las recogidas de Kaci, así que revise la hora de recogida y haga la entrega.`],
+    [`Kaci is giving away a free item. You're handling Kaci's pickups, so check the pickup time and get it handed over.`,
+      `Kaci está regalando un artículo gratis. Usted maneja las recogidas de Kaci, así que revise la hora de recogida y haga la entrega.`],
+    [`Kaci agreed to a trade. You're handling Kaci's pickups, so check the pickup time and get it handed over.`,
+      `Kaci aceptó un intercambio. Usted maneja las recogidas de Kaci, así que revise la hora de recogida y haga la entrega.`],
+  ];
+  it.each(cases)("DEC-533 %s", async (en, es) => {
+    const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
+    expect(noticeInSpanish(en)).toBe(es);
+  });
+});

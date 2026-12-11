@@ -54,7 +54,7 @@ BEGIN
       IF v_trade THEN
         PERFORM public.declutter_notify_manager(NEW.seller_id, 'pickups',
           'Trade pickup for ' || v_seller,
-          v_seller || ' has a trade set. You''re handling ' || v_seller
+          v_seller || ' agreed to a trade. You''re handling ' || v_seller
             || '''s pickups, so check the pickup time and get it handed over.',
           '/declutter?tab=selling', NEW.buyer_id);
       ELSE

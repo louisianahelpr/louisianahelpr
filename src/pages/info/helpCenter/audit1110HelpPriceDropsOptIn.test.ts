@@ -6,7 +6,7 @@
  * drops start on at 5%, and that the seller can pick a bigger step (up to the largest DROP_PCT_CHOICES) or turn them
  * off in Declutter settings.
  *
- * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Price drops start on: an unsold item's price drops each evening by 5%, stopping above your lowest price. You can pick a bigger step (up to 20%) or turn drops off in Declutter settings. | Price drops are off unless you turn them on; then an unsold item's price drops each evening by the step you pick (5% to 20%), stopping above your lowest price.
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Price drops start on: an unsold item's price drops each evening by 5%, and never goes below your lowest price, which starts at half your asking price. You can pick a bigger step (up to 20%) or turn drops off in Declutter settings. | Price drops are off unless you turn them on; then an unsold item's price drops each evening by the step you pick (5% to 20%), stopping above your lowest price.
  * @mutate src/lib/declutter/sellerDefaults.ts | keepUp: true, drops: true, dropPct: 5, | keepUp: true, drops: false, dropPct: 5,
  */
 import { describe, expect, it } from "vitest";
@@ -35,5 +35,7 @@ describe("Help describes Declutter price drops as they start for a new seller", 
     expect(sell!.a).toContain(`Price drops start on: an unsold item's price drops each evening by ${DEFAULT_DROP_PCT}%`);
     expect(sell!.a).toContain(`(up to ${DROP_PCT_CHOICES[DROP_PCT_CHOICES.length - 1]}%)`);
     expect(sell!.a).toContain("turn drops off in Declutter settings");
+    expect(sell!.a).toContain("never goes below your lowest price, which starts at half your asking price");
+    expect(sell!.a).not.toContain("stopping above");
   });
 });

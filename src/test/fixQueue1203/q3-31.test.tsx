@@ -57,6 +57,8 @@ import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
+import { enDeclutter } from "@/lib/i18n/enDeclutter";
+import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import type { ManagedOverview, ManagerGrant } from "@/lib/declutter/managerMode";
 import { __resetLangForTests, ensureLangLoaded, setLang, t } from "@/lib/i18n/language";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
@@ -226,5 +228,18 @@ describe("Q3-31", () => {
     expect(panel).toContain("src={m.avatar_url}");
     expect(panel).toContain('testId="manager-confirm"');
     expect(panel).toContain("onConfirm={() => send.mutate()}");
+  });
+
+  it("FTU-1696: Help says the lowest price starts at half the asking price and drops never go below it; the collapsed More options row is not built", () => {
+    const help = readFileSync(join(process.cwd(), "src/pages/info/helpCenter/helpCenterContent.ts"), "utf8");
+    expect(help).toContain("never goes below your lowest price, which starts at half your asking price");
+    expect(help).not.toContain("stopping above your lowest price");
+  });
+
+  it("FTU-1235: the Declutter home ways line ends in have a Helpr list it, Spanish matches", () => {
+    expect(enDeclutter["decl.hv.ways"]).toMatch(/or have a Helpr list it$/);
+    expect(enDeclutter["decl.hv.waysMoving"]).toMatch(/or have a Helpr list it$/);
+    expect(esDeclutter["decl.hv.ways"]).toMatch(/o que un Helpr lo publique$/);
+    expect(esDeclutter["decl.hv.waysMoving"]).toMatch(/o que un Helpr lo publique$/);
   });
 });

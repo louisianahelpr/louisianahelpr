@@ -24,6 +24,7 @@ import { partitionBrowseFeed } from "@/pages/home/browseFeedSections";
 import { BrowseMap } from "@/components/dashboard/lazyBrowseMap";
 import { CompactFeedCard, type CompactCardCommonProps, type JobCardCommonProps } from "@/components/dashboard/feedCards";
 import { MainFeedSection } from "@/components/dashboard/MainFeedSection";
+import { JobsDeliveriesSlot } from "@/components/dashboard/JobsDeliveriesSlot";
 import { JobsEndCard } from "@/components/dashboard/JobsEndCard";
 import { EmptyFeedActions } from "@/components/dashboard/EmptyFeedActions";
 import { OwnOpenJobsNote } from "@/components/dashboard/OwnOpenJobsNote";
@@ -265,6 +266,12 @@ export function BrowseTasksFeed({
     setHoveredJobId,
   };
 
+  // OWN-6: the Deliver tab's open deliveries, a small group on the list (never a job: no count, pin or apply here).
+  const deliveries = (
+    <JobsDeliveriesSlot userId={user?.id} savedOnly={savedOnly} filters={filters} refreshKey={mapRefreshKey}
+      where={userLat !== null && userLng !== null ? { lat: userLat, lng: userLng } : null} />
+  );
+
   return (
     <>
       {/* Visually hidden aria-live region — announces newly loaded page
@@ -381,7 +388,9 @@ export function BrowseTasksFeed({
         const groupTitle = browseGroupEmptyTitle({ groupLabel: !chipGroup ? null : chipGroup.id === "other" ? "other" : groupTileLabel(chipGroup), groupId: chipGroup?.id, activeFilterCount: filters.activeFilterCount, searchQuery: filters.searchQuery });
         const narrowed = filters.hasFilters && !groupTitle;
         return (
-      // The shared Browse empty state (owner, 2026-10-19: Homes' style, in the same place as every section's).
+      <>
+      <div className="px-0 lg:px-4 empty:hidden">{deliveries}</div>
+      {/* The shared Browse empty state (owner, 2026-10-19: Homes' style, in the same place as every section's). */}
       <div className={BROWSE_EMPTY_SLOT} data-browse-empty-slot="">
         <BrowseEmptyState
           icon={Search}
@@ -437,6 +446,7 @@ export function BrowseTasksFeed({
           }
         />
       </div>
+      </>
         );
       })() : (() => {
         // While the feed's first page is still resolving and we don't yet know whether any of the ALREADY-rendered
@@ -516,6 +526,7 @@ export function BrowseTasksFeed({
                 {combinedVisible.map((job) => (
                   <CompactFeedCard key={job.id} job={job} recommended={job.id === recommendedBadgeId} common={compactCardCommon} />
                 ))}
+                <li className="px-0 lg:px-4 empty:hidden">{deliveries}</li>
                 {endCard && <li className="px-0 lg:px-4">{endCard}</li>}
               </ul>
             ) : (
@@ -526,6 +537,7 @@ export function BrowseTasksFeed({
                 containerRef={containerRef}
                 setHoveredJobId={setHoveredJobId}
                 footer={endCard}
+                deliveries={deliveries}
                 splitFarther={filters.sortBy === "smart" && filters.nearbyMiles === null}
               />
             )}

@@ -289,7 +289,8 @@ export function DeclutterGuestBrowseJoin() {
         <h2 className="text-base font-semibold">{gw("g.q462.wantedHead")}</h2>
         <p className="text-ds-15 text-muted-foreground">{gw("g.q462.wantedMembers")}</p>
         <p data-guest-join="wanted" className="text-ds-15">
-          <Link to={`/login?redirect=${here(location)}`} className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }}>
+          {/* FTU-0731: a newcomer has no account to log in with; sign-up links to Log in. */}
+          <Link to={`/signup?redirect=${encodeURIComponent("/declutter?tab=wanted&post=1")}`} data-guest-wanted-signup="" className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }}>
             {gw("g.want.wantedPost")}
           </Link>
         </p>
@@ -341,7 +342,7 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
       </span>
       <span className="min-w-0 flex-1">
         {/* F049 (UI audit 11-09): a giveaway is given, not sold. */}
-        <span className="block text-xs text-muted-foreground">{free ? wordInLang("ip.givenBy", "Given by") : wordInLang("ip.soldBy", "Sold by")}</span>
+        <span className="block text-xs text-muted-foreground">{free ? wordInLang("ip.givenBy", "Given by") : gw("g.sellerLabel")}</span>
         <span className="block truncate font-semibold">{c.name}</span>
         {c.avg !== null && c.count > 0 && (
           <span data-guest-seller-rating="" className="flex items-center gap-1 text-xs text-foreground">

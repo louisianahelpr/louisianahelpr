@@ -3,7 +3,7 @@
  * reminder, the list button, what was listed) in the member's language. Words in enListingParts (lp.dr.*).
  *
  * @mutate src/components/declutter/BunchDraftsSection.tsx | className="text-base font-semibold">{t("lp.dr.head")}</h2> | className="text-base font-semibold">Your saved drafts</h2>
- * @mutate src/components/declutter/BunchDraftsSection.tsx | {t("lp.dr.together")} {t(listStepShown | List them together, or finish each one under Selling. {t(listStepShown
+ * @mutate src/components/declutter/BunchDraftsSection.tsx | {t("lp.dr.together")}{tax.askBox | List them together, or finish each one under Selling.{tax.askBox
  * @mutate src/components/declutter/BunchDraftsSection.tsx | going.length === drafts.length ? t("lp.dr.listAll") : | going.length === drafts.length ? "List all my drafts" :
  * @mutate src/components/declutter/BunchDraftsSection.tsx | setProblem(listStepShown ? t("lp.dr.tickBelow") : t("lp.dr.tick")); | setProblem(listStepShown ? t("lp.dr.tickBelow") : "Tick the box under the four statements before you list your drafts.");
  */
@@ -30,7 +30,7 @@ const show = () => {
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter>
-        <BunchDraftsSection userId="u1" exclude={new Set()} busy={false} onBusy={() => {}} attested={false} setAttested={() => {}} listStepShown={false} onPricedOffered={() => {}} />
+        <BunchDraftsSection userId="u1" exclude={new Set()} busy={false} onBusy={() => {}} tax={{ attested: false, setAttested: () => {}, askBox: true, checking: false, confirm: async () => false }} listStepShown={false} onPricedOffered={() => {}} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -58,7 +58,7 @@ describe("Sell a bunch's saved drafts card follows the member's language (F260q)
     expect(container.textContent).toContain("Your saved drafts");
     expect(container.textContent).toContain("You have 2 unfinished listings. List them together, or finish each one under Selling. One tick counts for every draft you list now.");
     fireEvent.click(button);
-    expect(screen.getByRole("alert").textContent).toBe("Tick the box under the four statements before you list your drafts.");
+    expect((await screen.findByRole("alert")).textContent).toBe("Tick the box under the four statements before you list your drafts.");
   });
 
   it("Spanish: the card, the button and the tick reminder", async () => {
@@ -69,7 +69,7 @@ describe("Sell a bunch's saved drafts card follows the member's language (F260q)
     expect(container.textContent).toContain("Sus borradores guardados");
     expect(container.textContent).toContain("Tiene 2 publicaciones sin terminar. Publíquelas juntas, o termine cada una en Vendiendo.");
     fireEvent.click(button);
-    expect(screen.getByRole("alert").textContent).toBe("Marque la casilla debajo de las cuatro declaraciones antes de publicar sus borradores.");
+    expect((await screen.findByRole("alert")).textContent).toBe("Marque la casilla debajo de las cuatro declaraciones antes de publicar sus borradores.");
     expect(container.textContent).not.toMatch(/saved drafts|unfinished|List them|Tick the box/);
   });
 });

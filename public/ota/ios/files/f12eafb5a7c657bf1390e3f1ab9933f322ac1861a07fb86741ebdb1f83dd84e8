@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-DSbTIk0t.js"])))=>i.map(i=>d[i]);
+import{Gi as e}from"./app-shared-IZ04LdFm.js";import{c as t}from"./preload-helper-DodJttzY.js";var n=e(`Network`,{web:()=>t(()=>import(`./web-DSbTIk0t.js`).then(e=>new e.NetworkWeb),__vite__mapDeps([0]))});export{n as Network};

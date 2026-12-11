@@ -63,6 +63,7 @@ import { BunchSection } from "./DeclutterBunchSection";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useSortingThumbs } from "./useBunchThumbs";
 import { useBunchStager } from "./useBunchStager";
+import { useTaxTick } from "./useTaxTick";
 import { BunchIntake } from "./DeclutterBunchIntake";
 import { ReadingPhotos } from "./SellProgress";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
@@ -107,8 +108,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const [rewriteNote, setRewriteNote] = useState<{ key: string; text: string } | null>(null);
   const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
   const [ways, setWays] = useState<SellerHandover[]>(["porch"]);
-  // One tick for the four statements covers the whole run (owner 2026-10-30); attestItem still records all four per item.
-  const [attested, setAttested] = useState(false);
+  // One tick covers the whole run (owner 2026-10-30), asked on a first listing only (TICK-1); attestItem still records all four per item.
+  const tax = useTaxTick(user?.id);
   const [listing, setListing] = useState<{ done: number; total: number } | null>(null);
   const [photoProgress, setPhotoProgress] = useState<PhotoProgress | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -173,7 +174,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   // F337 (audit 11-10): a pile of photos not sorted yet is not an item; "0 of 1 ready" with no item shown read as a contradiction.
   const sortedCount = items.filter((it) => !it.notSorted).length;
   const savedWays = ways.filter((w) => w !== "delivery" && (w !== "seller_delivery" || sellerDeliveryOpen));
-  const busy = !!sorting || !!listing || listingDrafts;
+  const busy = !!sorting || !!listing || listingDrafts || tax.checking;
   const blocked = busy;
 
   /** Where the price suggestions look: the located address, or none. A failed lookup never stops the photos. */
@@ -277,7 +278,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
 
   function nameOf(key: string): string {
     const i = items.findIndex((it) => it.key === key);
-    return i < 0 ? "that item" : bunchItemName(items[i], i);
+    return i < 0 ? t("lp.bv.thatItem") : bunchItemName(items[i], i);
   }
 
   /** Open a row and go to the field it needs. */
@@ -311,7 +312,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   }
 
   async function takeDownDraft(id: string, item: BunchItem) {
-    const name = item.title.trim() || "that item";
+    const name = item.title.trim() || t("lp.bv.thatItem");
     try {
       const done = await removeBunchDraft(id);
       // Undo must not bring back an item that is already up.
@@ -378,14 +379,15 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     const p = placeProblem
       ?? (savedWays.length === 0 ? t("lp.bv.tickWay") : null)
       ?? (moveDate ? moveDateProblem(moveDate, today) : null)
-      ?? (!attested ? t("lp.bv.tickBox") : null)
+      ?? (!(await tax.confirm()) ? t("lp.bv.tickBox") : null)
       ?? (only ? bunchItemProblem(only) : null)
       ?? (toList.length === 0 ? t("lp.bv.noneReady") : null);
     if (p) {
       setProblem(p);
       // Beside the thing it's about, so the seller isn't left hunting up the page.
-      const at = p === placeProblem ? "bunch-address" : !attested ? "bunch-tax" : moveDate && p === moveDateProblem(moveDate, today) ? "bunch-move-date" : null;
-      if (at) document.getElementById(at)?.focus();
+      const at = p === placeProblem ? "bunch-address" : p === t("lp.bv.tickBox") ? "bunch-tax" : moveDate && p === moveDateProblem(moveDate, today) ? "bunch-move-date" : null;
+      const show = () => (at ? document.getElementById(at) : null);
+      if (show()) show()!.focus(); else requestAnimationFrame(() => show()?.focus()); // the tax box may only now be drawn
       return;
     }
     setUndo(null);
@@ -578,12 +580,12 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       )}
 
       {/* FTU-0880: saved drafts after the photo and check steps, so Add photos is what opens the page. */}
-      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} attested={attested} setAttested={setAttested} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
+      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} tax={tax} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
 
       {items.length > 0 && (
         <BunchListStep
           step={firstStep + 2} items={items} pricedDraftsOffered={pricedDraftsOffered} readyCount={ready.length} savedSetup={savedSetup} savedWindows={savedWindows} savedWays={savedWays} windows={windows} setWindows={setWindows}
-          choices={choices} ways={ways} setWays={setWays} sellerDeliveryOpen={sellerDeliveryOpen} attested={attested} setAttested={setAttested} problem={problem} blocked={blocked} listing={!!listing} photoProgress={photoProgress} listingProgress={listing} runNames={runNames.current} onList={() => void onListAll()}
+          choices={choices} ways={ways} setWays={setWays} sellerDeliveryOpen={sellerDeliveryOpen} tax={tax} problem={problem} blocked={blocked} listing={!!listing} photoProgress={photoProgress} listingProgress={listing} runNames={runNames.current} onList={() => void onListAll()}
         />
       )}
 

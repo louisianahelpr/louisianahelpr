@@ -104,8 +104,8 @@ function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = nu
  * seller turned porch off, only pickup at the seller's home is offered (the server
  * refuses porch for such an order anyway, porch_unavailable). Helpr delivery
  * (rows 29-30) is offered while Declutter is open for the member: the buyer types
- * the drop-off address, the SERVER geocodes it and prices the trip ($6 + $1.50 per
- * road mile + size), and the Pay button carries that price.
+ * the drop-off address, the SERVER geocodes it and prices the trip ($5 near by, else
+ * $6 + $1.50 per road mile + size), and the Pay button carries that price.
  */
 function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents, porchOk, onBack, itemCount = 1, held = false, ways = null, itemId = null, itemIds = [], tradeFirst = null, payUntil = null, openOrderId = null }: PayForSellerProps) {
   const { t } = useLanguage();

@@ -27,7 +27,7 @@
  * @mutate src/components/declutter/SellPorchPlaces.tsx |       <div className="flex items-start gap-2"> |       <div className="space-y-2">
  * @mutate src/components/declutter/SellHandoverChoices.tsx | on ? "!border-[hsl(var(--bark))]" : `border-border ${PLACE_CARD_EDGE}` | on ? "border-[hsl(var(--bark))]" : "border-border"
  * @mutate src/components/declutter/SellPorchPlaces.tsx | {placesWords(places.length, free, helprOnly, card)} | {placesWords(places.length, free, helprOnly)}
- * @mutate src/lib/i18n/enDeclutter.ts | Listing defaults, pickup places, pickup times, delivery | Listing defaults, pickup times, delivery
+ * @mutate src/lib/i18n/enDeclutter.ts | Listing defaults, pickup addresses, pickup times, delivery | Listing defaults, pickup times, delivery
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx | {side === "seller" && place.address ? <> ({place.address})</> : null} | {place.address ? <> ({place.address})</> : null}
  * @mutate src/components/declutter/SellPorchPlaces.tsx | lat: point.lat, lng: point.lng | lat: 0, lng: 0
  * @mutate src/components/declutter/SellPorchPlaces.tsx | : places.length < MAX_PORCH_PLACES && ( | : (
@@ -103,13 +103,13 @@ describe("the seller's pickup places", () => {
     answers({ declutter_my_porch_places: [], declutter_save_porch_place: "new-id" });
     h.lookup.mockResolvedValue({ status: "exact", lat: 29.95, lng: -90.07 });
     wrap(<SellPorchPlaces />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add a pickup place" }));
-    const save = screen.getByRole("button", { name: "Save place" });
+    fireEvent.click(await screen.findByRole("button", { name: "Add a pickup address" }));
+    const save = screen.getByRole("button", { name: "Save address" });
     expect(save).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: " Camp " } });
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "99 Camp Road, New Orleans" } });
     // LEAD-PLACE-TIMES: a new place starts from the usual pickup times (none read here: Sat 9-12), set with the hours editor.
-    expect(screen.getByRole("group", { name: "Days and hours at this place" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Days and hours at this address" })).toBeInTheDocument();
     fireEvent.click(save);
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith("declutter_save_porch_place", expect.objectContaining({
       p_place_id: null, p_label: "Camp", p_address: "99 Camp Road, New Orleans", p_area: "New Orleans", p_lat: 29.95, p_lng: -90.07, p_weekdays: [6],
@@ -117,19 +117,19 @@ describe("the seller's pickup places", () => {
     })));
   });
 
-  // F410b (audit 11-10): Save place was grey with no reason beside it. The first thing missing is said, and the
+  // F410b (audit 11-10): Save address was grey with no reason beside it. The first thing missing is said, and the
   // button points at it; once everything is in, the line goes.
   // @mutate src/components/declutter/SellPorchPlaces.tsx | {!ready && notReady && <p id= | {false && <p id=
   // @mutate src/components/declutter/SellPorchPlaces.tsx | const notReady = d.label.trim().length === 0 ? t("lp.pp.needName") | const notReady = d.label.trim().length === 0 ? null
-  it("a grey Save place says what is missing (F410b)", async () => {
+  it("a grey Save address says what is missing (F410b)", async () => {
     answers({ declutter_my_porch_places: [] });
     wrap(<SellPorchPlaces />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add a pickup place" }));
-    const save = screen.getByRole("button", { name: "Save place" });
+    fireEvent.click(await screen.findByRole("button", { name: "Add a pickup address" }));
+    const save = screen.getByRole("button", { name: "Save address" });
     expect(save).toBeDisabled();
-    expect(save).toHaveAccessibleDescription("Add a name to save this place.");
+    expect(save).toHaveAccessibleDescription("Add a name to save this address.");
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Camp" } });
-    expect(save).toHaveAccessibleDescription("Add the address to save this place.");
+    expect(save).toHaveAccessibleDescription("Add the address to save it.");
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "99 Camp Road, New Orleans" } });
     expect(save).not.toBeDisabled();
     expect(document.querySelector("[data-place-not-ready]")).toBeNull();
@@ -139,10 +139,10 @@ describe("the seller's pickup places", () => {
     answers({ declutter_my_porch_places: [] });
     h.lookup.mockResolvedValue({ status: "not_found" });
     wrap(<SellPorchPlaces />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add a pickup place" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add a pickup address" }));
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Camp" } });
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "nowhere at all" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save place" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save address" }));
     await waitFor(() => expect(h.lookup).toHaveBeenCalled());
     expect(h.rpc).not.toHaveBeenCalledWith("declutter_save_porch_place", expect.anything());
   });
@@ -151,7 +151,7 @@ describe("the seller's pickup places", () => {
     answers({ declutter_my_porch_places: [0, 1, 2, 3, 4].map(place) });
     wrap(<SellPorchPlaces />);
     expect(await screen.findByText("Place 4")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add a pickup place" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add a pickup address" })).toBeNull();
     expect(await fetchMyPorchPlaces()).toHaveLength(5); // inventory floor: the fixture really holds the cap
   });
 
@@ -185,7 +185,7 @@ describe("the seller's pickup places", () => {
     wrap(<SellPorchPlaces />);
     expect(await screen.findByText("We couldn't load your usual pickup times.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /try again|retry/i })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add a pickup place" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add a pickup address" })).toBeNull();
   });
 
   // Q2190: 20261031145652 is live (prod pg_proc 2026-11-02: only the 8-argument declutter_save_porch_place), so a
@@ -199,10 +199,10 @@ describe("the seller's pickup places", () => {
         : name === "declutter_save_porch_place" && "p_windows" in args ? { data: null, error: { code: "PGRST202", message: "Could not find the function public.declutter_save_porch_place(p_address, p_area) in the schema cache" } }
           : { data: "new-id", error: null })));
     wrap(<SellPorchPlaces />);
-    fireEvent.click(await screen.findByRole("button", { name: "Add a pickup place" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add a pickup address" }));
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Camp" } });
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "99 Camp Road, New Orleans" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save place" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save address" }));
     await waitFor(() => expect(document.querySelector("[data-place-problem]")).not.toBeNull());
     const saves = h.rpc.mock.calls.filter(([n]) => n === "declutter_save_porch_place");
     expect(saves).toHaveLength(1);
@@ -223,7 +223,7 @@ describe("the seller's pickup places", () => {
     wrap(<SellPorchPlaces />);
     fireEvent.click(await screen.findByRole("button", { name: "Remove Home" }));
     expect(h.rpc).not.toHaveBeenCalledWith("declutter_delete_porch_place", expect.anything());
-    fireEvent.click(await screen.findByRole("button", { name: "Remove place" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remove address" }));
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith("declutter_delete_porch_place", { p_place_id: "p1" }));
   });
 
@@ -491,8 +491,8 @@ describe("the sell form says which address wins", () => {
     answers({ declutter_my_porch_days: null, declutter_my_porch_places: [HOME] });
     const { container } = wrap(<SellWaysFields s={flow(false)} />);
     const first = await waitFor(() => { const el = container.querySelector("[data-saved-places-first]"); expect(el).not.toBeNull(); return el!; });
-    expect(first.textContent).toBe("You have saved pickup places. A buyer choosing porch pickup or Helpr delivery picks one and gets that address, not the one below.");
-    expect(note(container)).toBe("Private. Only used when a buyer gets it another way, or if you remove your saved places.");
+    expect(first.textContent).toBe("You have saved pickup addresses. A buyer choosing porch pickup or Helpr delivery picks one and gets that address, not the one below.");
+    expect(note(container)).toBe("Private. Only used when a buyer gets it another way, or if you remove your saved pickup addresses.");
     // It sits between the saved places and the address it is about.
     expect(first.compareDocumentPosition(screen.getByLabelText("Pickup address")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.querySelector("[data-porch-places]")!.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -502,8 +502,8 @@ describe("the sell form says which address wins", () => {
     answers({ declutter_my_porch_days: null, declutter_my_porch_places: [HOME] });
     const { container } = wrap(<SellWaysFields s={flow(true)} />);
     await waitFor(() => expect(container.querySelector("[data-saved-places-first]")).not.toBeNull());
-    expect(container.querySelector("[data-saved-places-first]")!.textContent).toBe("You have saved pickup places, so the person who gets this picks one and gets that address, not the one below.");
-    expect(note(container)).toBe("Private. Only used if you remove your saved places.");
+    expect(container.querySelector("[data-saved-places-first]")!.textContent).toBe("You have saved pickup addresses, so the person who gets this picks one and gets that address, not the one below.");
+    expect(note(container)).toBe("Private. Only used if you remove your saved pickup addresses.");
   });
 
   it("with none saved, the form reads as it always did", async () => {
@@ -530,10 +530,10 @@ describe("the places editor follows the server's rule, not the porch tick", () =
   it("porch ticked reads as it did; a free item says no paying", async () => {
     answers({ declutter_my_porch_days: null, declutter_my_porch_places: [HOME] });
     const paid = wrap(choices(["porch"], false));
-    await waitFor(() => expect(paid.container.querySelector("[data-porch-places]")?.textContent).toContain("Buyers pick one of these. They only get its address after paying."));
+    await waitFor(() => expect(paid.container.querySelector("[data-porch-places]")?.textContent).toContain("Buyers pick one of these addresses. They only see the full address after paying."));
     paid.unmount();
     const free = wrap(choices(["porch"], true));
-    await waitFor(() => expect(free.container.querySelector("[data-porch-places]")?.textContent).toContain("sees its address once they confirm"));
+    await waitFor(() => expect(free.container.querySelector("[data-porch-places]")?.textContent).toContain("and sees it once they confirm"));
     expect(free.container.querySelector("[data-porch-places]")?.textContent).not.toMatch(/paying/);
   });
 });
@@ -554,7 +554,7 @@ describe("a place's days and the usual pickup times say which is which", () => {
   it("with places: porch uses the place's days, the times are for the other ways", async () => {
     answers({ declutter_my_porch_days: null, declutter_my_porch_places: [HOME] });
     const { container } = wrap(<SellWaysFields s={flow} />);
-    await waitFor(() => expect(container.querySelector("[data-place-days-rule]")?.textContent).toBe("Buyers come on each place's own days and hours."));
+    await waitFor(() => expect(container.querySelector("[data-place-days-rule]")?.textContent).toBe("Buyers come on each address's own days and hours."));
     expect(container.textContent).toContain("Safe meeting spots and Helpr delivery pickups use these times.");
     expect(container.textContent).not.toContain("Buyers pick one of these times.");
   });
@@ -572,7 +572,7 @@ describe("finding places, and their edges in dark", () => {
   const PAGE = () => blankComments(readFileSync(join(process.cwd(), "src/pages/declutter/DeclutterSettingsPage.tsx"), "utf8"));
 
   it("the Selling row names them and they come first in settings", () => {
-    expect(readFileSync("src/lib/i18n/enDeclutter.ts", "utf8")).toContain("Listing defaults, pickup places, pickup times, delivery, bundle discount, notifications");
+    expect(readFileSync("src/lib/i18n/enDeclutter.ts", "utf8")).toContain("Listing defaults, pickup addresses, pickup times, delivery, bundle discount, notifications");
     expect(PAGE().indexOf("<SellPorchPlaces card />")).toBeGreaterThan(0);
     expect(PAGE().indexOf("<SellPorchPlaces card />")).toBeLessThan(PAGE().indexOf("<ListingDefaultsCard"));
   });
@@ -587,7 +587,7 @@ describe("finding places, and their edges in dark", () => {
     // Q2495: light mode too, so the edge is forced in both themes (a dark: class left light transparent).
     expect(container.querySelector('[data-handover-tile="porch"]')!.className.split(/\s+/)).toContain("!border-[hsl(var(--bark))]");
     expect(container.querySelector('[data-handover-tile="meetup"]')!.className).toContain("dark:!border-border");
-    fireEvent.click(screen.getByRole("button", { name: "Add a pickup place" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add a pickup address" }));
     expect(container.querySelector("[data-porch-place-form]")!.className).toContain("dark:!border-border");
   });
 });

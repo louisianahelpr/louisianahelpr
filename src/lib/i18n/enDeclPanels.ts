@@ -120,6 +120,11 @@ export const enDeclPanels = {
   // Fix queue 1203, Q4-44: DEC-060 (the ways read failed) and FTU-1053 (Helpr delivery on every paid item).
   "pb.waysError": "We couldn't load how you can get it.",
   "pb.deliveryPriced": "Priced by size and road miles.",
+  // V-215 (owner 2026-12-11): the delivery price list, every row a whole price.
+  "dp.how": "How delivery pricing works",
+  "dp.smallNear": "Small or medium, up to {n} miles",
+  "dp.smallFar": "Small or medium, over {n} miles",
+  "dp.note": "You pay once per checkout, to one door. Miles are by road. Each large item adds its own {large}, and each extra large one adds {xl}.",
 } as const;
 
 addEnglish(enDeclPanels);

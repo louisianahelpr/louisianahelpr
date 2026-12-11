@@ -3,7 +3,7 @@
  * of a booked pickup opens their OWN pickup times as chips, with the buyer's 7-day deadline, stays open until the
  * server answers, and a refused time gets the seller's sentence, not the buyer's.
  *
- * @mutate src/components/declutter/DeclutterBookingPanel.tsx |           own={order.side === "seller"} free={isFreeClaim(order)} current={order.side === "seller" ? booked ?? null : null} |           own={false} free={isFreeClaim(order)} current={null}
+ * @mutate src/components/declutter/DeclutterBookingPanel.tsx |           own={order.side === "seller"} free={isFreeClaim(order)} chatMeet={meetsFromChat(order)} current={order.side === "seller" ? booked ?? null : null} |           own={false} free={isFreeClaim(order)} chatMeet={meetsFromChat(order)} current={null}
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx |       if (order.side === "seller" && (err as { message?: unknown } \| null)?.message === "invalid_slot") { |       if (false) {
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |         {own && !taskId && q.data?.latestPickupAt ? | {false && q.data?.latestPickupAt ?
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |         {actions}\n      </div>\n    );\n  } |         {fallback}{actions}\n      </div>\n    );\n  }

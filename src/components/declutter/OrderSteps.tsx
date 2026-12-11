@@ -65,6 +65,8 @@ export type OrderFacts = {
   /** DEC-165, door pickup or meetup: the seller tapped Picked up / Handed over (seller_confirmed_at) and the buyer has not
    *  tapped I got it yet. "I got it" is then the buyer's move, whatever the clock says. */
   sellerConfirmed?: boolean;
+  /** DEC-195: a meetup with no spot: no Helpr took the delivery, so the two agree the place and time in chat. */
+  chatMeet?: boolean;
   /** DEC-179: the seller reported the buyer missed the pickup and nothing is booked again yet (buyer_missed_at). */
   rebook?: boolean;
 };

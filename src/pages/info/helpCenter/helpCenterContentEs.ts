@@ -136,7 +136,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     title: "Algo que compré nunca llegó",
     steps: [
       "Abra el pedido en Declutter › Comprando. Toda recogida o entrega se hace dentro de los 7 días después de pagar.",
-      "Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge en la puerta del vendedor o cancela la venta con reembolso.",
+      "Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge o se ve con el vendedor en un lugar público, o cancela la venta con reembolso.",
       "Si el vendedor no se presenta, toque No se presentó en el pedido 15 minutos después de la hora. El vendedor tiene 24 horas para responder. Si no responde, se le devuelve todo.",
     ],
   },
@@ -253,7 +253,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cómo recibo el artículo?",
-        a: "Cada publicación dice cuáles de estas opciones ofrece, con los mismos nombres que los Filtros: Recoger en el porche (el vendedor lo deja afuera y publica una foto), En un lugar seguro (un lugar público, sin compartir la dirección de la casa), Entrega con Helpr, o El vendedor lo entrega cuando el vendedor lo ofrece. No se ofrece envío. Toda recogida o entrega se hace dentro de los 7 días después de pagar, y si la recogida es en casa del vendedor, recibe la dirección exacta justo después de pagar. Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge en la puerta del vendedor o cancela la venta con reembolso.",
+        a: "Cada publicación dice cuáles de estas opciones ofrece, con los mismos nombres que los Filtros: Recoger en el porche (el vendedor lo deja afuera y publica una foto), En un lugar seguro (un lugar público, sin compartir la dirección de la casa), Entrega con Helpr, o El vendedor lo entrega cuando el vendedor lo ofrece. No se ofrece envío. Toda recogida o entrega se hace dentro de los 7 días después de pagar, y si la recogida es en casa del vendedor, recibe la dirección exacta justo después de pagar. Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge o se ve con el vendedor en un lugar público, o cancela la venta con reembolso.",
       },
       {
         q: "¿Y si algo está mal con mi artículo?",

@@ -4,6 +4,7 @@
  */
 import type { CartLine } from "@/lib/declutter/api";
 import { openCheckouts as countCheckouts } from "@/lib/declutter/tabs";
+export { meetsFromChat } from "./paidOrders";
 
 /** The buyer's paid orders in cart order (the same order, and so the same bookings key, as PaidOrdersSection). */
 export function buyerPaidOrders(cart: CartLine[]) {

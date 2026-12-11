@@ -38,7 +38,7 @@ import { getLang, t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 import type { MsgKey } from "@/lib/i18n/en";
-import { buyerPaidOrders, endedLines, finishesByItself, openCheckouts } from "./buyingCart";
+import { buyerPaidOrders, endedLines, finishesByItself, meetsFromChat, openCheckouts } from "./buyingCart";
 import { ORDER_BUCKETS, OrderSteps, gotItOpen, orderBucket, orderStepAt, orderWaitsOnYou, type OrderBucket, type OrderFacts, type OrderHandover } from "./OrderSteps";
 
 // The tracker's pure cart reads and finishesByItself (DEC-165) live in ./buyingCart (split out 12-03, size ratchet).
@@ -78,7 +78,7 @@ const kindOf = (h: string | null): OrderHandover => (KINDS as readonly string[])
 
 /** What the order's rows say, per handover kind. Pure: the rule is tested apart from the screen. */
 export function buyerOrderFacts(
-  order: { handover: string | null; status: string | null; lines: Pick<CartLine, "price_cents" | "source">[] },
+  order: { handover: string | null; status: string | null; lines: (Pick<CartLine, "price_cents" | "source"> & Partial<Pick<CartLine, "delivery_cents">>)[] },
   rows: { slotStart?: string | null; missedAt?: string | null; handover?: Pick<MyHandover, "set_out_at" | "picked_up_at" | "confirmed_at"> & Partial<Pick<MyHandover, "seller_confirmed_at">> | null;
     sellerDelivery?: Pick<SellerDeliveryBooking, "status" | "slot_start" | "delivered_at">
       & Partial<Pick<SellerDeliveryBooking, "proposed_start" | "proposed_by" | "not_delivered_from">> | null;
@@ -91,7 +91,7 @@ export function buyerOrderFacts(
     handover,
     side: "buyer",
     free: order.lines.length > 0 && order.lines.every((l) => l.price_cents === 0),
-    trade: order.lines.some((l) => l.source === "swap"),
+    trade: order.lines.some((l) => l.source === "swap"), ...(meetsFromChat(order) ? { chatMeet: true } : {}), // DEC-195
     booked: false, rebook: !!rows.missedAt && !rows.slotStart, // DEC-179
     done: order.status === "handed_over",
     // A paid order that was refunded in full (declutter_orders.status 'refunded') did not go ahead.
@@ -187,7 +187,7 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
       if (at === 1 && chosen && !f.gotItOpen) return info(t("dbuy.nx.doorChosenHome", { chosen }));
       if (at === 1) return f.gotItOpen ? you(t("dbuy.nx.doorPick"), when ? t("dbuy.nx.bookedFor", { when }) : null) : info(when ? t("dbuy.nx.pickupBookedFor", { when }) : t("dbuy.nx.pickupBooked"));
       return info(t("dbuy.nx.pickedUp"));
-    case "meetup":
+    case "meetup": if (at === 0 && f.chatMeet) return you(t("dbuy.nx.chatMeet"), by); // DEC-195
       if (at === 0) return you(t("dbuy.nx.bookMeet"), by);
       if (at === 1 && f.sellerConfirmed) return sellerSays();
       if (at === 1 && chosen && !f.gotItOpen) return info(t("dbuy.nx.meetChosen", { chosen }));

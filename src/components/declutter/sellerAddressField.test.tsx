@@ -77,14 +77,14 @@ function open() {
 }
 async function newPlace() {
   open();
-  fireEvent.click(await screen.findByRole("button", { name: "Add a pickup place" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a pickup address" }));
   fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Camp" } });
   // LEAD-PLACE-TIMES: the hours editor already holds Sat 9-12 (no usual times), so Saturday is not tapped.
 }
 const addressBox = () => screen.getByLabelText("Address") as HTMLInputElement;
 const type = (v: string) => fireEvent.change(addressBox(), { target: { value: v } });
 const saved = () => h.rpc.mock.calls.filter(([n]) => n === "declutter_save_porch_place").map(([, a]) => a);
-const pressSave = () => fireEvent.click(screen.getByRole("button", { name: "Save place" }));
+const pressSave = () => fireEvent.click(screen.getByRole("button", { name: "Save address" }));
 
 afterEach(cleanup);
 afterEach(cleanup);
@@ -168,7 +168,7 @@ describe("a pickup place's address", () => {
     fireEvent.click(await screen.findByText("9 Elm St"));
     await screen.findByText("Helpr works in Louisiana only. Pick a Louisiana address.");
     expect(addressBox().value).toBe("");
-    expect(screen.getByRole("button", { name: "Save place" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save address" })).toBeDisabled();
   });
 
   it.each(["missing-token", "error", "loading"])("MapKit %s: the same box takes a typed address, and the city typed is the area", async (status) => {

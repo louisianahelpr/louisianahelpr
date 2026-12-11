@@ -112,6 +112,27 @@ describe("write contract against the prod schema snapshot", () => {
       expect(codesFor(s).has("rpc_missing")).toBe(true);
     });
 
+    /**
+     * ANON_ONLY_RPCS are checked as anon alone. Two-way: each entry must still be anon-only in prod (anon EXECUTE, no
+     * authenticated EXECUTE) and still be called from src, and losing anon EXECUTE is still a reject.
+     * @mutate scripts/audit/write-contract.mjs | roles: ANON_ONLY_RPCS[name] ? ["anon"] : role, | roles: role,
+     */
+    it("anon-only RPCs are checked as anon, stay anon-only in prod, and still reject without anon EXECUTE", () => {
+      const names = Object.keys(contract.ANON_ONLY_RPCS);
+      expect(names.length).toBeGreaterThan(2);
+      for (const name of names) {
+        const overloads = snapshot.functions[name];
+        expect(overloads?.length, name).toBeGreaterThan(0);
+        expect(overloads.some((o: any) => o.anon) && !overloads.some((o: any) => o.authenticated), `${name} is anon-only`).toBe(true);
+        const calls = report.writes.filter((w: any) => w.kind === "rpc" && w.target === name);
+        expect(calls.length, `${name} is still called from src`).toBeGreaterThan(0);
+        for (const w of calls) expect(w.roles).toEqual(["anon"]);
+      }
+      const s = clone();
+      for (const o of s.functions[names[0]]) o.anon = false;
+      expect(codesFor(s).has("rpc_no_execute")).toBe(true);
+    });
+
     it("check constraint IN-list", () => {
       expect(contract.parseCheck("CHECK ((status = ANY (ARRAY['draft'::text, 'scheduled'::text])))")).toEqual({
         column: "status",

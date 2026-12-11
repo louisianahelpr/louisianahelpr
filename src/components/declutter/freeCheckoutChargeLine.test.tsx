@@ -1,5 +1,5 @@
 /**
- * The line under "Confirm and pick a time" (Tester 11, 10-30). Owner 2026-11-20: a free claim never has an ID check or
+ * The line under "Confirm pickup" (Tester 11, 10-30). Owner 2026-11-20: a free claim never has an ID check or
  * a setup fee, so every member, first-timer or not, ID switch on or off, reads that nothing is charged (it told a
  * first-timer about "a one-time ID check next" from 10-30).
  *

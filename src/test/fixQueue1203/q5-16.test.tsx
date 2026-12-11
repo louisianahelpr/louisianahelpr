@@ -9,7 +9,7 @@
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |     d.items_cents != null && `items ${formatPrice(d.items_cents)}${d.bundle_discount_cents ? ` (after a ${formatPrice(d.bundle_discount_cents)} bundle discount)` : ""}`, |     d.items_cents != null && `items ${formatPrice(d.items_cents)}`,
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | const when = problemWhen; | const when = (iso: string \| null) => (iso ? new Date(iso).toLocaleString() : null);
  * @mutate src/lib/declutter/adminProblemWords.ts |   return `HLP-${orderId.replace(/-/g, "").slice(0, 8).toUpperCase()}`; |   return orderId.slice(0, 8);
- * @mutate supabase/migrations/20261211200200_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |         CASE WHEN v_strikes > 0 THEN 'Your strike was removed' ELSE 'Your payment is coming back' END, |         'Your strike was removed',
+ * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |         CASE WHEN v_strikes > 0 THEN 'Your strike was removed' ELSE 'Your payment is coming back' END, |         'Your strike was removed',
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -99,7 +99,7 @@ describe("Q5-16 Declutter problems card", () => {
 
 const DEFS = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
 const flat = (name: string) => blankSqlComments(DEFS.get(name)?.stmt ?? "").replace(/\s+/g, " ");
-const MIG = readFileSync(resolve(__dirname, "../../../supabase/migrations/20261211200200_q5_16_declutter_admin_links_free_count_late_pay_notice.sql"), "utf8");
+const MIG = readFileSync(resolve(__dirname, "../../../supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql"), "utf8");
 
 describe("Q5-16 SQL", () => {
   const ADMIN_ALERT_FUNCTIONS = [

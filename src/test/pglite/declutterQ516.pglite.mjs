@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211200200_q5_16_declutter_admin_links_free_count_late_pay_notice (fix queue Q5-16).
+ * PGlite proof for 20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice (fix queue Q5-16).
  *   DEC-398  trades ($0 lines with swap_id) do not count toward "up to 3 free items": declutter_request_free and the
  *            reopen trigger's count.
  *   DEC-587  a Declutter problem alert opens '/admin?view=declutter' (declutter_withdraw_problem, run for real).
@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const NEW_FILE = "20261211200200_q5_16_declutter_admin_links_free_count_late_pay_notice.sql";
+const NEW_FILE = "20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql";
 const mig = readFileSync(process.env.MIGRATION_PATH ?? `${MIG_DIR}${NEW_FILE}`, "utf8");
 const fnFrom = (file, name) => {
   const src = readFileSync(`${MIG_DIR}${file}`, "utf8");

@@ -362,6 +362,8 @@ type Answer = "full" | "part" | "decline";
 export function sendAnswerWhy(choice: Answer | null, offerCents: number | null, neverGotIt: boolean, picked: boolean, itemsCents: number): string | null {
   if (!choice) return t("drr.pickAnswer");
   if (choice === "part" && offerCents === null) return t("drr.enterAmount", { price: refundDollars(itemsCents) });
+  // DEC-261: the server refuses an offer at or above the item price (invalid_amount); say so before Send.
+  if (choice === "part" && offerCents !== null && offerCents >= itemsCents) return t("drr.offerBelow", { price: refundDollars(itemsCents) });
   if (choice === "full" && !neverGotIt && !picked) return t("drr.pickWayBack");
   return null;
 }
@@ -438,7 +440,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
   if (r.status === "offered") return <p className="text-sm">{t("drf.youOffered", { amount: refundDollars(r.offer_cents ?? 0), who })}</p>;
   if (r.status === "declined" && r.admin_decided) return <p className="text-sm" data-refund-admin-decided="">{t("drf.adminYou")}</p>;
   // Audit 12-1 #143 (Low): the "we" voice the rest of Declutter uses (#34), not "ask Louisiana Helpr".
-  if (r.status === "declined") return <p className="text-sm">{t("drf.youSaidNo", { who: cap(who) })}</p>;
+  if (r.status === "declined") return <p className="text-sm">{r.report_until ? t("drf.youSaidNoUntil", { who: cap(who), when: at(r.report_until) }) : t("drf.youSaidNo", { who: cap(who) })}</p>;
   if (r.status === "to_admin") return <p className="text-sm" data-refund-to-admin="">{/* Audit 11-30 #34: "we", not "Louisiana Helpr" twice beside "we". */}{t("drf.toAdminSeller")}{decidesBy(r.decide_by)}</p>;
   if (r.status === "withdrawn") return <p className="text-sm text-muted-foreground">{t("drf.theyWithdrew", { who: cap(who) })}</p>;
   const id = `dcl-answer-${r.id}`;
@@ -483,7 +485,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
       {!send.isPending && sendAnswerWhy(choice, offerCents, neverGotIt, !!pickArgs, v.items_cents) && (
         <p className="text-ds-12 text-muted-foreground" data-refund-answer-why="">{sendAnswerWhy(choice, offerCents, neverGotIt, !!pickArgs, v.items_cents)}</p>
       )}
-      <Button type="button" variant="primary" size="sm" disabled={send.isPending || !choice || (choice === "part" && offerCents === null) || (choice === "full" && !neverGotIt && !pickArgs)} onClick={() => setAskingSend(true)}>
+      <Button type="button" variant="primary" size="sm" disabled={send.isPending || !choice || (choice === "part" && (offerCents === null || offerCents >= v.items_cents)) || (choice === "full" && !neverGotIt && !pickArgs)} onClick={() => setAskingSend(true)}>
         {t("drf.sendAnswer")}
       </Button>
       <ConfirmSheet

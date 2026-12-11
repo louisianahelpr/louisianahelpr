@@ -171,7 +171,7 @@ describe("DeclutterRefundPanel: answering a part refund asks first (BUY-10)", ()
 describe("DeclutterRefundPanel: taking a refund request back asks first (DB-11)", () => {
   it("Take it back opens a sheet that says what follows; Keep my request sends nothing; the sheet's button withdraws", async () => {
     show({ ...BASE, can_ask: false, request: REQ });
-    fireEvent.click(await screen.findByRole("button", { name: "Cancel my refund request" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Take back my request" }));
     const sheet = await screen.findByRole("dialog");
     expect(sheet).toHaveTextContent("Take back your refund request?");
     expect(sheet).toHaveTextContent("Nikki is told, and is paid once the sale is final. You can't ask for a refund on this sale again.");
@@ -179,7 +179,7 @@ describe("DeclutterRefundPanel: taking a refund request back asks first (DB-11)"
     fireEvent.click(within(sheet).getByRole("button", { name: "Keep my request" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(state.withdrawn).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "Cancel my refund request" }));
+    fireEvent.click(screen.getByRole("button", { name: "Take back my request" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Take it back" }));
     await waitFor(() => expect(state.withdrawn).toEqual([["r1"]]));
   });
@@ -358,9 +358,12 @@ describe("DeclutterRefundPanel", () => {
     fireEvent.click(await screen.findByText("Refund in full"));
     fireEvent.click(await screen.findByText("I'll pick it up"));
     expect(screen.getByRole("button", { name: "Send answer" })).toBeDisabled();
-    fireEvent.change(screen.getByLabelText(/When will you come\?/), { target: { value: "2030-01-02T15:00" } });
+    // DEC-272: the time must be within the next 7 days, so the picked time is two days from now.
+    const d = new Date(Date.now() + 2 * 86_400_000);
+    const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T15:00`;
+    fireEvent.change(screen.getByLabelText(/When will you come\?/), { target: { value: local } });
     await sendAnswer();
-    await waitFor(() => expect(state.accepted).toEqual([["r1", "collect", null, new Date("2030-01-02T15:00").toISOString()]]));
+    await waitFor(() => expect(state.accepted).toEqual([["r1", "collect", null, new Date(local).toISOString()]]));
   });
 
   // Audit BUY-32: "Bring the item back to The seller's pickup address".
@@ -407,10 +410,10 @@ describe("DeclutterRefundPanel", () => {
   });
 
   // Audit 12-1 #143: the seller's declined card speaks as "we".
-  // @mutate src/lib/i18n/enDeclRefund.ts | {who} can still ask us to decide.", | {who} can still ask Louisiana Helpr to decide.",
+  // @mutate src/lib/i18n/enDeclRefund.ts | {who} can still ask us to decide until | {who} can still ask Louisiana Helpr to decide until
   it("seller: after saying no, the card says the buyer can still ask us to decide (audit 12-1 #143)", async () => {
     show({ ...BASE, side: "seller", can_ask: false, can_report: false, request: { ...REQ, status: "declined", declined_at: "2026-10-23T19:00:00Z", report_until: "2026-10-24T19:00:00Z" } });
-    expect(await screen.findByText("You said no to the refund. Nikki can still ask us to decide.")).toBeTruthy();
+    expect(await screen.findByText(/^You said no to the refund\. Nikki can still ask us to decide until .+\. Your payout waits until then\.$/)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/can still ask Louisiana Helpr to decide/);
   });
 

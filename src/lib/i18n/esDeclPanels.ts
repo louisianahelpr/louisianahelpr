@@ -538,6 +538,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "drr.pickReason": "Elija qué está mal.",
   "drr.writeNote": "Escriba unas palabras para que {who} sepa qué está mal.",
   "drr.pickAnswer": "Elija su respuesta.",
+  "drr.offerBelow": "Ofrezca menos de {price}. Para devolver todo, elija Reembolso completo.",
   "drr.enterAmount": "Escriba una cantidad menor de {price}.",
   "drr.pickWayBack": "Elija cómo vuelve y cuándo.",
   "drr.writeSide": "Escriba su versión para enviarla.",

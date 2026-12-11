@@ -1951,6 +1951,15 @@ export const RPC_ERROR_COPY = {
     other_side_unavailable: DC.other_side_unavailable,
     under_18: DC.under_18,
   },
+  // Q4-112 (DEC-089, 20261211050000): the seller ends their own offer to savers on one item.
+  declutter_cancel_saver_offer: {
+    account_restricted: DC.account_restricted,
+    feature_disabled: DC.feature_disabled,
+    invalid_action: DC.invalid_action,
+    not_authenticated: DC.not_authenticated,
+    offer_not_found: DC.offer_not_found,
+    under_18: DC.under_18,
+  },
   declutter_my_handover: {
     item_not_found: DC.item_not_found,
   },

@@ -179,11 +179,11 @@ export function FreeClaimPanel({ item }: { item: DeclutterItem }) {
         {/* The shared next-step line (owner 11-01 12:02 PM): nothing is the asker's to do; it waits on the giver. */}
         {/* DEC-389 (fix queue 12-03): the ask ends at its pickup time if the giver hasn't picked by then (A3-57). */}
         {myAsk.pickup_at ? (
-          <NextStep className="!text-sm" value={{ who: "them", text: giverFirstName
+          <NextStep className="!text-ds-13" value={{ who: "them", text: giverFirstName
             ? t("free.waitingOnBy", { name: giverFirstName, time: pickedTimeLabel(myAsk.pickup_at) })
             : t("free.waitingOnGiverBy", { time: pickedTimeLabel(myAsk.pickup_at) }) }} />
         ) : (
-          <NextStep className="!text-sm" value={{ who: "them", text: giverFirstName ? t("free.waitingOn", { name: giverFirstName }) : t("free.waitingOnGiver") }} />
+          <NextStep className="!text-ds-13" value={{ who: "them", text: giverFirstName ? t("free.waitingOn", { name: giverFirstName }) : t("free.waitingOnGiver") }} />
         )}
         <Button type="button" variant="outline" size="wrap" className="w-full rounded-full" disabled={takeBack.isPending}
           onClick={() => setTakingBack(true)}>
@@ -297,12 +297,12 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
       <h2 className="text-base font-semibold">{rows.length > 0 ? t("free.whoAskedN", { n: rows.length }) : t("free.whoAsked")}</h2>
       {/* The shared next-step line (owner 11-01 12:02 PM): with asks in, picking one is the giver's move. */}
       {rows.length === 0 ? (
-        <NextStep className="!text-sm" value={{ who: "info", text: t("free.nobodyYet") }} />
+        <NextStep className="!text-ds-13" value={{ who: "info", text: t("free.nobodyYet") }} />
       ) : soonest ? (
-        <NextStep className="!text-sm" value={{ who: "you", text: t("free.pickWho"), by: t("free.byTime", { time: pickedTimeLabel(soonest) }), body: t("free.askEndsGiver") }} />
+        <NextStep className="!text-ds-13" value={{ who: "you", text: t("free.pickWho"), by: t("free.byTime", { time: pickedTimeLabel(soonest) }), body: t("free.askEndsGiver") }} />
       ) : (
         // A3-25 (audit 11-01): with how many asked. Asks with no pickup time (an older app build) have no "by".
-        <NextStep className="!text-sm" value={{ who: "you", text: t("free.pickWho"), by: t("free.nAsked", { n: rows.length }) }} />
+        <NextStep className="!text-ds-13" value={{ who: "you", text: t("free.pickWho"), by: t("free.nAsked", { n: rows.length }) }} />
       )}
       {rows.length === 0 ? null : (
         <ul className="space-y-2">
@@ -320,11 +320,11 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
                     {t("free.pickup", { time: pickedTimeLabel(r.pickup_at) })}{passed ? t("free.timePassed") : ""}
                   </span>
                 )}
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-ds-11 text-muted-foreground">
                   {r.review_count ? t(r.review_count === 1 ? "free.starsOne" : "free.stars", { rating: Number(r.avg_rating ?? 0).toFixed(1), n: r.review_count }) : t("free.noReviews")}
                 </span>
                 {/* F359d: the asker's completed pickups, a count only (like the seller card); none shown at 0. */}
-                {(r.pickup_count ?? 0) > 0 && <span data-free-ask-pickups="" className="block text-xs text-foreground">{pickupsLabel(r.pickup_count ?? 0)}</span>}
+                {(r.pickup_count ?? 0) > 0 && <span data-free-ask-pickups="" className="block text-ds-11 text-foreground">{pickupsLabel(r.pickup_count ?? 0)}</span>}
               </span>
               {passed ? null : (
                 <Button type="button" size="sm" className="shrink-0 rounded-full" disabled={pick.isPending} onClick={() => setPicking(r)}>
@@ -527,7 +527,7 @@ export function FreeCheckoutForSeller({ sellerId, porchOk, ways = null, onDone, 
   return (
     <div className="space-y-3" data-free-checkout="">
       <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">{t("free.howGet")}</legend>
+        <legend className="text-ds-13 font-semibold">{t("free.howGet")}</legend>
         {offered.map((h) => (
           <label key={h} className={cn("flex min-h-11 cursor-pointer items-start gap-3 rounded-[20px] border px-4 py-3 text-ds-14", chosen === h ? "border-2 border-primary" : "border-border")}>
             <NativeRadio className="mt-1" name={`free-handover-${sellerId}`} value={h}
@@ -538,7 +538,7 @@ export function FreeCheckoutForSeller({ sellerId, porchOk, ways = null, onDone, 
             </span>
           </label>
         ))}
-        {!porchOk && ways === null && <p className="text-xs text-muted-foreground">{t("free.homeOnly")}</p>}
+        {!porchOk && ways === null && <p className="text-ds-11 text-muted-foreground">{t("free.homeOnly")}</p>}
         {offered.length === 0 && <Suspense fallback={null}><NoWayWorks sellerId={sellerId} who="giver" /></Suspense>}
       </fieldset>
       {atPlace && <PorchPlacePicker sellerId={sellerId} cartKey={0} places={porchPlaces.places} free refused={porchPlaces.refused} loadError={porchPlaces.query.error}
@@ -546,7 +546,7 @@ export function FreeCheckoutForSeller({ sellerId, porchOk, ways = null, onDone, 
       <Button type="button" size="wrap" className="w-full" disabled={confirm.isPending || offered.length === 0 || !placeReady} onClick={() => confirm.mutate()}>
         {confirm.isPending ? t("free.confirming") : t("free.confirmPick")}
       </Button>
-      <p className="text-xs text-muted-foreground">{t(trade ? TRADE_CHECKOUT_LINE : FREE_CHECKOUT_LINE)}</p>
+      <p className="text-ds-11 text-muted-foreground">{t(trade ? TRADE_CHECKOUT_LINE : FREE_CHECKOUT_LINE)}</p>
     </div>
   );
 }

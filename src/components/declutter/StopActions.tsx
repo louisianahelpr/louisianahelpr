@@ -72,7 +72,7 @@ function SellerAwayStep({ taskId, userId, slotStart, label, onReported, shop = f
   if (!slotStart || now < new Date(slotStart).getTime() + SELLER_AWAY_MIN_AFTER * 60_000) return null;
   return (
     <>
-      <label htmlFor={`${id}-away`} className="block text-xs font-medium">
+      <label htmlFor={`${id}-away`} className="block text-ds-11 font-medium">
         {t(shop ? "ddv.stop.awayLabelShop" : "ddv.stop.awayLabel")}{label ? <span className="sr-only"> ({label})</span> : null}
       </label>
       <PhotoPickButton id={`${id}-away`} disabled={report.isPending} onPick={setFile} />
@@ -109,7 +109,7 @@ export function StopActions({ stop, userId }: { stop: RouteStop; userId: string 
         {opensAt && <PickupWindowNote opensAt={opensAt} />}
         <PhotoPickButton id={`${id}-pick`} picked={pickPhoto} disabled={pickedUp.isPending || (opensAt !== null && stop.handed_over_at === null)} onPick={setPickPhoto} />
         {pickPhoto && (
-          <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={pickedUp.isPending} onClick={() => pickedUp.mutate(pickPhoto)}>
+          <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={pickedUp.isPending} onClick={() => pickedUp.mutate(pickPhoto)}>
             {t("ddv.stop.pickedUp")}
           </Button>
         )}
@@ -128,7 +128,7 @@ export function StopActions({ stop, userId }: { stop: RouteStop; userId: string 
       {/* Deep audit #41: on a route every stop had the same label; the hidden words tell a screen reader which stop. */}
       <label htmlFor={`${id}-drop`} className="block text-ds-13 font-semibold">{t("ddv.stop.dropLabel")}<span className="sr-only"> ({t("ddv.stop.which", { title: stop.title, n: stop.seq })})</span></label>
       <PhotoPickButton id={`${id}-drop`} picked={dropPhoto} onPick={setDropPhoto} />
-      <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={delivered.isPending || !dropPhoto} onClick={() => delivered.mutate(dropPhoto)}>
+      <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={delivered.isPending || !dropPhoto} onClick={() => delivered.mutate(dropPhoto)}>
         {t("ddv.stop.leftAtDoor")}
       </Button>
       <HelprCantFinish taskId={stop.task_id} userId={userId} />

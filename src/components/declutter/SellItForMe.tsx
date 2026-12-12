@@ -67,8 +67,8 @@ export function SellItForMeEntry() {
         {/* V-231: a camera says what the helper comes to do (photos and listings). */}
         <Camera className="h-5 w-5 shrink-0" aria-hidden />
         <span className="flex-1 min-w-0">
-          <span className="block font-semibold text-sm">{t("sf.hl.title")}</span>
-          <span className="block text-xs text-muted-foreground">{line}</span>
+          <span className="block font-semibold text-ds-13">{t("sf.hl.title")}</span>
+          <span className="block text-ds-11 text-muted-foreground">{line}</span>
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       </ListRow>
@@ -105,7 +105,7 @@ export function GetHelpSellingSheet({ open, onOpenChange }: { open: boolean; onO
               <ManagerPanelGate only="setup" startOpen onDone={() => close(false)} />
             ) : (
               <>
-                <p className="text-sm text-muted-foreground">{t("sf.sifm.pick")}</p>
+                <p className="text-ds-13 text-muted-foreground">{t("sf.sifm.pick")}</p>
                 <ListRow className={ROW} onClick={hireHelpr} data-testid="sell-for-me-hire-helpr" {...gatedProps("post")}>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <UserRound className="h-5 w-5" aria-hidden />

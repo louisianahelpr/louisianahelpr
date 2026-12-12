@@ -82,8 +82,8 @@ beforeEach(() => {
 
 describe("the Helpr's card after the drop-off (deep audit #40)", () => {
   // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {t.status === "delivered" && ( |       {false && (
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |             <NextStep className="!text-sm" value={{ who: "you", text: v.source_kind === "shop_delivery" ? tl("ddv.shop.pickItUp") : tr("ddw.v.pickFromSeller"), by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} /> |             null
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |             <NextStep className="!text-sm" value={{ who: "you", text: tr("ddw.v.takeToBuyer") }} /> |             null
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |             <NextStep className="!text-ds-13" value={{ who: "you", text: v.source_kind === "shop_delivery" ? tl("ddv.shop.pickItUp") : tr("ddw.v.pickFromSeller"), by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} /> |             null
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |             <NextStep className="!text-ds-13" value={{ who: "you", text: tr("ddw.v.takeToBuyer") }} /> |             null
   it("the Helpr's next step on a taken delivery, then on the road (owner 11-01)", async () => {
     state.mine = [{ ...TASK, status: "accepted" }];
     state.view = { ...VIEW, status: "accepted", pickup_slot_start: "2037-10-20T15:00:00Z" };

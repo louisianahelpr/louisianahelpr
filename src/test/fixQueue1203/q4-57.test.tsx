@@ -5,7 +5,7 @@
  *
  * @mutate src/components/declutter/useHaulRowActions.ts |       const ids = finishBookingIds(row, rows); |       const ids = [row.item_id];
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |   if (!job.lead) return | if (false) return
- * @mutate src/components/declutter/DeclutterAddHelpr.tsx | {!bookedOnly && <h3 className="text-sm font-semibold"> | {!bookedOnly && <p className="text-sm font-semibold">
+ * @mutate src/components/declutter/DeclutterAddHelpr.tsx | {!bookedOnly && <h3 className="text-ds-13 font-semibold"> | {!bookedOnly && <p className="text-ds-13 font-semibold">
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | open: "ddw.add.st.waiting", | open: "ddw.add.posted",
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx |   pending_approval: "ddw.add.st.check", |   pending_approval: "ddw.add.posted",
  * @mutate src/components/declutter/DeclutterAddHelpr.tsx | disputed: "ddw.add.st.problem", | disputed: "ddw.add.posted",
@@ -173,7 +173,7 @@ describe("Q4-57", () => {
 
   it("DEC-546: the help option is 'Get help selling' everywhere it is offered, and each row says how the money works", () => {
     expect(en["sf.hl.title"]).toBe("Get help selling");
-    expect(src("src/components/declutter/SellItForMe.tsx")).toMatch(/font-semibold text-sm">\{t\("sf\.hl\.title"\)\}/);
+    expect(src("src/components/declutter/SellItForMe.tsx")).toMatch(/font-semibold text-ds-13">\{t\("sf\.hl\.title"\)\}/);
     expect(src("src/components/declutter/SellItForMe.tsx")).toMatch(/<SheetHero title=\{t\("sf\.hl\.title"\)\}/);
     expect(src("src/components/declutter/DeclutterSellChooser.tsx")).toMatch(/data-sell-choice="helpr"[^\n]*title=\{t\("sf\.hl\.title"\)\}/);
     expect(en["gh.hireMoney"]).toMatch(/pay for their time and keep every sale/i);

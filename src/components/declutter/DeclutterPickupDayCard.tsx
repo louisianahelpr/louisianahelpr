@@ -56,7 +56,7 @@ function OnMyWayButton({ orderId, sent }: { orderId: string; sent: boolean }) {
   });
   if (sent || go.isSuccess) return <p className="text-ds-13 font-semibold text-[hsl(var(--sage-ink))]" role="status">{t("dpd.onWaySent")}</p>;
   return (
-    <Button type="button" size="sm" className="py-2 text-sm font-semibold tracking-normal shadow-none" disabled={go.isPending} onClick={() => go.mutate()}>
+    <Button type="button" size="sm" className="py-2 text-ds-13 font-semibold tracking-normal shadow-none" disabled={go.isPending} onClick={() => go.mutate()}>
       {t("dpd.onWay")}
     </Button>
   );

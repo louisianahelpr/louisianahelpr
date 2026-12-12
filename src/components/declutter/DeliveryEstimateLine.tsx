@@ -19,7 +19,7 @@ export function DeliveryEstimateLine({ size, miles }: { size: DeliverySize; mile
   const price = formatPrice(deliveryPriceCents(road ?? 1, [size]));
   return (
     <div data-item-delivered="">
-      <p className="text-sm text-muted-foreground">{t(road === null ? "decl.item.deliveredAlone" : "decl.item.deliveredAbout", { price })}</p>
+      <p className="text-ds-13 text-muted-foreground">{t(road === null ? "decl.item.deliveredAlone" : "decl.item.deliveredAbout", { price })}</p>
       <details className="group" data-delivery-how="">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-ds-13 font-semibold text-[hsl(var(--olivewood))] [&::-webkit-details-marker]:hidden">
           {t("dp.how")}

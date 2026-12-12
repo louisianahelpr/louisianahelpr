@@ -4,7 +4,7 @@
  * empty cards and notices. They read enDeclSell ddv.* now, with Spanish twins in esDeclSell.
  *
  * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx |   const title = t("ddv.title"); |   const title = "Deliver Declutter items and get paid";
- * @mutate src/components/declutter/DeliverVehicleForm.tsx | text-sm">{t("ddv.v.truck")}</label> | text-sm">I have a truck</label>
+ * @mutate src/components/declutter/DeliverVehicleForm.tsx | text-ds-13">{t("ddv.v.truck")}</label> | text-ds-13">I have a truck</label>
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           <h2 className="text-base font-semibold">{tr("ddv.canTake")}</h2> |           <h2 className="text-base font-semibold">Deliveries you can take</h2>
  * @mutate src/lib/i18n/esDeclSell.ts |   "ddv.v.reachNone": "Necesita un carro para hacer entregas. Los artículos grandes y extra grandes necesitan una camioneta.", |   "ddv.v.reachNone": "You need a car to take deliveries. Large and extra large items need a truck.",
  */

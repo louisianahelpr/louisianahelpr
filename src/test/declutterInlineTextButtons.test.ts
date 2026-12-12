@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterPriceNudge.tsx | <InlineTextButton className="font-semibold underline underline-offset-2" onClick={() => onOpen(due[0].id)}> | <button type="button" className="font-semibold underline underline-offset-2" onClick={() => onOpen(due[0].id)}>
  * @mutate src/components/declutter/DeclutterQuestions.tsx | <InlineTextButton className="font-semibold text-foreground underline underline-offset-2" onClick={onMakeOffer} | <InlineTextButton className="font-semibold text-foreground" onClick={onMakeOffer}
  * @mutate src/components/declutter/DeclutterManageListing.tsx | <InlineTextButton className="text-ds-14 font-semibold underline underline-offset-2" onClick={() => setFloor(price)}> | <button type="button" className="min-h-11 text-ds-14 font-semibold underline underline-offset-2" onClick={() => setFloor(price)}>
- * @mutate src/components/declutter/DeclutterTabParts.tsx | <InlineTextButton className="text-sm font-medium underline underline-offset-2" aria-expanded={showDone} | <span className="text-sm font-medium underline underline-offset-2" aria-expanded={showDone}
+ * @mutate src/components/declutter/DeclutterTabParts.tsx | <InlineTextButton className="text-ds-13 font-medium underline underline-offset-2" aria-expanded={showDone} | <span className="text-ds-13 font-medium underline underline-offset-2" aria-expanded={showDone}
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

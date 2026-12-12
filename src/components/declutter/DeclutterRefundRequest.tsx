@@ -58,7 +58,7 @@ import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
 import { ProblemForm } from "./DeclutterProblemForm";
 import { invalidateProblemReads } from "./paidOrders";
 
-const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
 /** Audit 1028 part 2, D2-15: the amount is a few digits; a full-width box read as a text field. */
 const amountInput = `${input} max-w-[12rem]`;
 
@@ -136,7 +136,7 @@ export function settledRefundWords(side: "buyer" | "seller", r: { refund_cents: 
 function DeclutterRefundSettled({ v }: { v: RefundRequestView }) {
   const r = v.request;
   if (!r || r.refund_cents == null) return null;
-  return <p className="text-sm" data-refund-settled="">{settledRefundWords(v.side, { ...r, refund_cents: r.refund_cents })}</p>;
+  return <p className="text-ds-13" data-refund-settled="">{settledRefundWords(v.side, { ...r, refund_cents: r.refund_cents })}</p>;
 }
 
 function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; who: string; problemOpen: boolean }) {
@@ -203,10 +203,10 @@ function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; w
     const id = `dcl-refund-${v.order_id}`;
     return (
       <fieldset className="space-y-2 rounded-xl border border-border p-3" data-refund-ask="" data-refund-ask-for={v.order_id}>
-        <legend className="px-1 text-sm font-semibold">{t("drf.ask")}</legend>
+        <legend className="px-1 text-ds-13 font-semibold">{t("drf.ask")}</legend>
         {/* D2-15: the app's one "pick one reason" list, not browser radios. DEC-258: its question is on screen too
             (the list's own label is for screen readers only), as the problem form shows its own. */}
-        <p className="text-xs font-medium" aria-hidden="true" data-refund-ask-question="">{t("drr.whatsWrong")}</p>
+        <p className="text-ds-11 font-medium" aria-hidden="true" data-refund-ask-question="">{t("drr.whatsWrong")}</p>
         <RadioCardList
           label={t("drr.whatsWrong")}
           required
@@ -214,7 +214,7 @@ function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; w
           value={reason ?? ""}
           onChange={(k, via) => { if (via === "click") hapticLight(); setReason(k as RefundReason); }}
         />
-        <label htmlFor={`${id}-note`} className="block text-xs font-medium">{t("drr.tellNeeded", { who })}</label>
+        <label htmlFor={`${id}-note`} className="block text-ds-11 font-medium">{t("drr.tellNeeded", { who })}</label>
         <Textarea id={`${id}-note`} className={input} maxLength={1000} rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("drr.notePlaceholder")} />
         {REFUND_FORM_PHOTOS_READY && <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={ask.isPending} />}
         {/* DEC-258: the key facts as three short lines, not one 12px paragraph; the 24 hours and "we decide" are said
@@ -264,7 +264,7 @@ function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; w
       return (
         <div className="space-y-2" data-refund-offer="">
           <NextStep value={{ who: "you", text: t("drf.offerStep"), by: r.offer_answer_by ? at(r.offer_answer_by) : null }} />
-          <p className="text-sm">{t("drf.offered", { who: cap(who), amount: refundDollars(r.offer_cents ?? 0) })}</p>
+          <p className="text-ds-13">{t("drf.offered", { who: cap(who), amount: refundDollars(r.offer_cents ?? 0) })}</p>
           <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} />
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" size="sm" disabled={offer.isPending} onClick={() => setAnswering("ask")}>{t("drf.askAdmin")}</Button>
@@ -293,7 +293,7 @@ function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; w
       return (
         <div className="space-y-2" data-refund-returning="">
           <NextStep value={returnStep(r, who)} />
-          <p className="text-sm">
+          <p className="text-ds-13">
             {t("drf.agreedYou", { who: cap(who), amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span>
             {r.return_way ? "" : ` ${t("drf.giveBackMsg", { who })}`} {t("drf.sentWhenConfirmed", { who })}
           </p>
@@ -305,10 +305,10 @@ function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; w
       return <DeclutterRefundSettled v={v} />;
     case "declined":
       // D2-5: Louisiana Helpr decided for the seller; the seller never said no.
-      if (r.admin_decided) return <p className="text-sm" data-refund-admin-decided="">{t("drf.adminSeller", { who })}</p>;
+      if (r.admin_decided) return <p className="text-ds-13" data-refund-admin-decided="">{t("drf.adminSeller", { who })}</p>;
       return (
         <div className="space-y-2">
-          <p className="text-sm">
+          <p className="text-ds-13">
             {t("drf.saidNo", { who: cap(who) })}{v.can_report && r.report_until ? ` ${t("drf.reportBy", { when: at(r.report_until) })}` : ""}
           </p>
           <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} />
@@ -317,9 +317,9 @@ function DeclutterRefundBuyer({ v, who, problemOpen }: { v: RefundRequestView; w
         </div>
       );
     case "to_admin":
-      return <p className="text-sm" data-refund-to-admin="">{t("drf.toAdmin")}{decidesBy(r.decide_by)}</p>;
+      return <p className="text-ds-13" data-refund-to-admin="">{t("drf.toAdmin")}{decidesBy(r.decide_by)}</p>;
     case "withdrawn":
-      return <div className="space-y-1"><p className="text-sm text-muted-foreground">{t("drf.youWithdrew")}</p>{reportOther}</div>;
+      return <div className="space-y-1"><p className="text-ds-13 text-muted-foreground">{t("drf.youWithdrew")}</p>{reportOther}</div>;
   }
 }
 
@@ -415,7 +415,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
     return (
       <div className="space-y-2" data-refund-returning="">
         <NextStep value={sellerReturnStep(r, who)} />
-        <p className="text-sm">{t("drf.sellerReturning", { who })}</p>
+        <p className="text-ds-13">{t("drf.sellerReturning", { who })}</p>
         <DeclutterReturnSellerInfo v={v} who={who} />
         {r.return_way && <DeclutterReturnPhotoPick orderId={v.order_id} file={backPhoto} onFile={setBackPhoto} />}
         <Button type="button" variant="primary" size="sm" disabled={back.isPending} onClick={() => setConfirmBack(true)}>{t("drf.gotBack")}</Button>
@@ -437,18 +437,18 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
       </div>
     );
   }
-  if (r.status === "offered") return <p className="text-sm">{t("drf.youOffered", { amount: refundDollars(r.offer_cents ?? 0), who })}</p>;
-  if (r.status === "declined" && r.admin_decided) return <p className="text-sm" data-refund-admin-decided="">{t("drf.adminYou")}</p>;
+  if (r.status === "offered") return <p className="text-ds-13">{t("drf.youOffered", { amount: refundDollars(r.offer_cents ?? 0), who })}</p>;
+  if (r.status === "declined" && r.admin_decided) return <p className="text-ds-13" data-refund-admin-decided="">{t("drf.adminYou")}</p>;
   // Audit 12-1 #143 (Low): the "we" voice the rest of Declutter uses (#34), not "ask Louisiana Helpr".
-  if (r.status === "declined") return <p className="text-sm">{r.report_until ? t("drf.youSaidNoUntil", { who: cap(who), when: at(r.report_until) }) : t("drf.youSaidNo", { who: cap(who) })}</p>;
-  if (r.status === "to_admin") return <p className="text-sm" data-refund-to-admin="">{/* Audit 11-30 #34: "we", not "Louisiana Helpr" twice beside "we". */}{t("drf.toAdminSeller")}{decidesBy(r.decide_by)}</p>;
-  if (r.status === "withdrawn") return <p className="text-sm text-muted-foreground">{t("drf.theyWithdrew", { who: cap(who) })}</p>;
+  if (r.status === "declined") return <p className="text-ds-13">{r.report_until ? t("drf.youSaidNoUntil", { who: cap(who), when: at(r.report_until) }) : t("drf.youSaidNo", { who: cap(who) })}</p>;
+  if (r.status === "to_admin") return <p className="text-ds-13" data-refund-to-admin="">{/* Audit 11-30 #34: "we", not "Louisiana Helpr" twice beside "we". */}{t("drf.toAdminSeller")}{decidesBy(r.decide_by)}</p>;
+  if (r.status === "withdrawn") return <p className="text-ds-13 text-muted-foreground">{t("drf.theyWithdrew", { who: cap(who) })}</p>;
   const id = `dcl-answer-${r.id}`;
   return (
     <fieldset className="space-y-2 rounded-xl border border-border p-3" data-refund-answer="">
-      <legend className="px-1 text-sm font-semibold">{t("drf.legendSeller")}</legend>
+      <legend className="px-1 text-ds-13 font-semibold">{t("drf.legendSeller")}</legend>
       <NextStep value={{ who: "you", text: t("drf.answerStep"), by: at(r.answer_by) }} />
-      <p className="text-sm">
+      <p className="text-ds-13">
         <span className="font-medium">{reasonWords(r.reason)}.</span> {t("drf.says", { who: cap(who), note: r.note })}
       </p>
       <ProblemPhotos paths={r.photo_paths ?? []} />
@@ -474,7 +474,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
       {choice === "full" && !neverGotIt && <DeclutterReturnWayPicker id={id} who={who} canDropOff={canDropOff} value={pick} onChange={setPick} />}
       {choice === "part" && (
         <div>
-          <label htmlFor={`${id}-amount`} className="block text-xs font-medium">{t("drf.howMuch", { amount: refundDollars(v.items_cents) })}</label>
+          <label htmlFor={`${id}-amount`} className="block text-ds-11 font-medium">{t("drf.howMuch", { amount: refundDollars(v.items_cents) })}</label>
           <input id={`${id}-amount`} className={amountInput} inputMode="decimal" value={amount} placeholder="$" onChange={(e) => setAmount(e.target.value)} />
         </div>
       )}

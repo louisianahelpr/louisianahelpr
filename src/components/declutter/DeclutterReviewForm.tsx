@@ -147,16 +147,16 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
 
   // DEC-511: the other person deleted their account (the read has answered and found nobody): nobody would read it.
   if (!sent && !closed && loaded && !otherId) {
-    return <p className="text-sm text-muted-foreground" data-review-gone="">{t("dcr.gone")}</p>;
+    return <p className="text-ds-13 text-muted-foreground" data-review-gone="">{t("dcr.gone")}</p>;
   }
   if (sent) {
     const words = closed || both.data === true ? t("dcr.up") : showsOn ? t("dcr.sent", { date: dayWords(showsOn), who }) : t("dcr.sentNoDate", { who });
-    return <p className="text-sm text-muted-foreground" data-review-sent="">{words}</p>;
+    return <p className="text-ds-13 text-muted-foreground" data-review-sent="">{words}</p>;
   }
   // NIGHT-SELL-soldstates-7: a sale refunded in full was undone, so the card asks for no review.
   if (problemOpen || refundStillOpen(refund.data) || refundHoldsTheItem(refund.data?.request?.status) || refundedInFull(refund.data)) return null;
   // DEC-497: the window closed with the handover's 14 days; the card says so in place of the button.
-  if (closed) return <p className="text-sm text-muted-foreground" data-review-closed="">{t("dcr.closed")}</p>;
+  if (closed) return <p className="text-ds-13 text-muted-foreground" data-review-closed="">{t("dcr.closed")}</p>;
   // DEC-504: until when this buyer can still ask for their money back (the refund panel's own read, else the 24-hour
   // check when the refund switch is off). A free item (no refund panel while the switch is on) has nothing to ask.
   const refundUntil = side !== "buyer" ? null

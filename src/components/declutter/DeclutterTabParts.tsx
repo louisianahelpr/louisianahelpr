@@ -115,7 +115,7 @@ export function PaidOrders({ side, views, show: showProp, scope, ended = false, 
       <section className="space-y-2" aria-label={buyer ? t("dsl.purchases") : t("dsl.soldTitle")}>
         <SectionHeading title={buyer ? t("dsl.purchases") : t("dsl.soldTitle")} />
         {buyer ? (
-          <p className="text-sm text-muted-foreground">{t("dsl.nothingBought")}</p>
+          <p className="text-ds-13 text-muted-foreground">{t("dsl.nothingBought")}</p>
         ) : (
           <SellerEmpty icon={PackageCheck} title={t("dsl.nothingSold")}>
             {t("dsl.nothingSoldBody")}
@@ -142,7 +142,7 @@ export function PaidOrders({ side, views, show: showProp, scope, ended = false, 
   const doneCounts = [finishedDone > 0 ? t("dsl.fold.finished", { n: finishedDone }) : null, refundedDone > 0 ? t("dsl.fold.refunded", { n: refundedDone }) : null].filter(Boolean).join(t("dsl.fold.and"));
   const doneKinds = [finishedDone > 0 ? t("dsl.fold.finishedKind") : null, refundedDone > 0 ? t("dsl.fold.refundedKind") : null].filter(Boolean).join(t("dsl.fold.and"));
   const doneToggle = done.size > 0 && (
-    <InlineTextButton className="text-sm font-medium underline underline-offset-2" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)} data-done-sales-toggle="">
+    <InlineTextButton className="text-ds-13 font-medium underline underline-offset-2" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)} data-done-sales-toggle="">
       {showDone ? t("dsl.fold.hide", { kinds: doneKinds }) : t(done.size === 1 ? "dsl.fold.showOne" : "dsl.fold.showMany", { counts: doneCounts })}
     </InlineTextButton>
   );

@@ -145,8 +145,8 @@ export function declutterFilterSections({
             </Row>
           )}
           {words && <p className="text-ds-13 text-muted-foreground">{words}</p>}
-          {ask.asking && <p className="text-xs text-muted-foreground" role="status">{t("decl.sheet.finding")}</p>}
-          {ask.deviceNote && <p className="text-xs text-muted-foreground" role="status">{ask.deviceNote}</p>}
+          {ask.asking && <p className="text-ds-11 text-muted-foreground" role="status">{t("decl.sheet.finding")}</p>}
+          {ask.deviceNote && <p className="text-ds-11 text-muted-foreground" role="status">{ask.deviceNote}</p>}
           {offerAsk(ask) && (
             <Button type="button" variant="outline" size="sm" onClick={ask.askDevice}>
               {ask.asked ? t("decl.sheet.tryAgain") : t("decl.sheet.useLocation")}

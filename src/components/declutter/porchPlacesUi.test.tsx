@@ -463,7 +463,7 @@ describe("the buyer's pick", () => {
 
   // A3-55 (audit 11-01): under Helpr delivery the buyer never goes to the seller, so the picker says where the Helpr
   // picks it up, with no address line and no days.
-  // @mutate src/components/declutter/DeclutterPorchPlaces.tsx |       {!forDelivery && <p className="text-xs text-muted-foreground">{free ? |       {true && <p className="text-xs text-muted-foreground">{free ?
+  // @mutate src/components/declutter/DeclutterPorchPlaces.tsx |       {!forDelivery && <p className="text-ds-11 text-muted-foreground">{free ? |       {true && <p className="text-ds-11 text-muted-foreground">{free ?
   // @mutate src/components/declutter/DeclutterTradeViews.tsx |                   forDelivery={h === "delivery"} onRetry |                   onRetry
   it("under Helpr delivery: 'Where the Helpr picks it up', no address line, no days (A3-55)", () => {
     answers({});

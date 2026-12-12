@@ -130,7 +130,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
   if (!viewerId || viewerId === item.seller_id || missing || mine.data === null || choices.length < BUNDLE_MIN_ITEMS || !askable(item)) return null;
   if (openAsk) {
     return (
-      <p data-bundle-ask-open="" className="rounded-2xl border border-border bg-card p-3 text-sm">
+      <p data-bundle-ask-open="" className="rounded-2xl border border-border bg-card p-3 text-ds-13">
         <span className="font-semibold">{t("dof.bq.askedSeller", { n: openAsk.items.length })}</span>{" "}
         {buyerStatusWords(openAsk)} {t("dof.bq.seeInBuying")}
       </p>
@@ -140,14 +140,14 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
     return (
       <div className="space-y-2">
         {/* FTU-0778: with no "Bundle and save" box above (no seller discount), the simple rule: Buy now on each. */}
-        {!saveBoxShown && <p className="text-sm text-muted-foreground" data-bundle-tap-each="">{t("dof.ba.tapEach")}</p>}
+        {!saveBoxShown && <p className="text-ds-13 text-muted-foreground" data-bundle-tap-each="">{t("dof.ba.tapEach")}</p>}
         <Button
           type="button"
           variant="ghost"
           size="wrap"
           data-bundle-ask-start=""
           onClick={() => setOpen(true)}
-          className="w-full justify-start gap-3 border border-dashed border-border px-4 py-3 text-left text-sm font-normal"
+          className="w-full justify-start gap-3 border border-dashed border-border px-4 py-3 text-left text-ds-13 font-normal"
         >
           <Layers className="text-primary" aria-hidden />
           {/* FTU-0778: say how the ask differs from Buy now (it holds items for later; nothing is charged yet). */}
@@ -163,12 +163,12 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
       <div className="space-y-1">
         <h2 id="bundle-ask-title" className="text-base font-semibold">{t("dof.bq.title")}</h2>
         {/* DEC-084: a missed checkout after the seller accepts is a strike, said before the ask is sent. */}
-        <p className="text-sm text-muted-foreground">{t("dof.ba.intro")}</p>
+        <p className="text-ds-13 text-muted-foreground">{t("dof.ba.intro")}</p>
       </div>
       <ul className="divide-y divide-border">
         {choices.map((c) => (
           <li key={c.id}>
-            <label className="flex min-h-11 items-center gap-3 py-2 text-sm">
+            <label className="flex min-h-11 items-center gap-3 py-2 text-ds-13">
               <Checkbox checked={picked.has(c.id)} onCheckedChange={(v) => toggle(c.id, v === true)} aria-label={c.title} />
               <span className="min-w-0 flex-1 line-clamp-2 break-words">{c.title}</span>
               {/* DEC-092: the buyer's one price, fee included, as on the item's own page and card (owner 11-27). */}
@@ -209,13 +209,13 @@ function ItemLines({ r, pick, onPick }: { r: BundleRequest; pick?: Set<string>; 
     <ul className="divide-y divide-border">
       {r.items.map((i) => (
         <li key={i.item_id} data-bundle-request-item="">
-          <label className="flex min-h-11 items-center gap-3 py-2 text-sm">
+          <label className="flex min-h-11 items-center gap-3 py-2 text-ds-13">
             {pick && onPick && (
               <Checkbox checked={pick.has(i.item_id)} onCheckedChange={(v) => onPick(i.item_id, v === true)} aria-label={i.title ?? t("dof.bq.anItem")} />
             )}
             <span className="min-w-0 flex-1 line-clamp-2 break-words">{i.title ?? t("dof.bq.anItem")}</span>
             {!pick && i.outcome && (
-              <span className="shrink-0 text-xs text-muted-foreground">{bundleItemChip(i)}</span>
+              <span className="shrink-0 text-ds-11 text-muted-foreground">{bundleItemChip(i)}</span>
             )}
             {/* DEC-092: the buyer's own list shows what they pay (fee in), like the item's page; the seller sees their price. */}
             <span className="shrink-0 font-semibold tabular-nums">{pick ? itemPriceLabel(i.price_cents) : oneItemTotalDollars(i.price_cents)}</span>
@@ -251,7 +251,7 @@ function SellerRequest({ r }: { r: BundleRequest }) {
   const [sayNo, setSayNo] = useState(false);
   return (
     <li data-bundle-request-seller={r.id} className="space-y-3 rounded-2xl border border-border bg-card p-4">
-      <p className="text-sm">
+      <p className="text-ds-13">
         {/* DEC-092: the buyer by name ("Ann S."), as the notice names them; none across a block or ban. */}
         <span className="font-semibold">
           {r.buyer_display ? t("dof.bq.namedWants", { name: r.buyer_display, n: r.items.length }) : t("dof.bq.buyerWants", { n: r.items.length })}
@@ -260,7 +260,7 @@ function SellerRequest({ r }: { r: BundleRequest }) {
       </p>
       <ItemLines r={r} pick={pick} onPick={onPick} />
       {/* DEC-092: with every item ticked there is nothing to "pick"; say how instead of a disabled button. */}
-      {all && <p className="text-sm text-muted-foreground" data-bundle-untick-hint="">{t("dof.bq.untickHint")}</p>}
+      {all && <p className="text-ds-13 text-muted-foreground" data-bundle-untick-hint="">{t("dof.bq.untickHint")}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" data-bundle-accept-all="" className="btn-grad-primary" disabled={answer.isPending} onClick={() => setConfirm(null)}>
           {t("dof.bq.acceptAll")}
@@ -320,7 +320,7 @@ function BuyerRequest({ r, userId }: { r: BundleRequest; userId: string | null }
   });
   return (
     <li data-bundle-request-buyer={r.id} data-bundle-status={r.status} className="space-y-2 rounded-2xl border border-border bg-card p-4">
-      <p className="text-sm"><span className="font-semibold">{t("dof.bq.askedFor", { n: r.items.length })}</span> {buyerStatusWords(r)}</p>
+      <p className="text-ds-13"><span className="font-semibold">{t("dof.bq.askedFor", { n: r.items.length })}</span> {buyerStatusWords(r)}</p>
       <ItemLines r={r} />
       {live && card.none && <BundleCardStep body={t("dof.bq.cardToGet")} onReturned={card.refetch} />}
       {live && (

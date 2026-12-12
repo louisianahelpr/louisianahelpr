@@ -11,7 +11,7 @@ function TaskPhoto({ path, label }: { path: string; label: string }) {
   const url = useQuery({ queryKey: ["helpr-tasks", "photo", path], queryFn: () => taskPhotoUrl(path), staleTime: 5 * 60_000 });
   if (url.isError) {
     return (
-      <p className="text-xs" role="alert">
+      <p className="text-ds-11" role="alert">
         {t("ddw.photo.loadErr", { label })}{" "}
         <Button type="button" variant="link" size="sm" className="h-auto p-0 align-baseline underline" onClick={() => void url.refetch()}>{t("ddw.tryAgain")}</Button>
       </p>
@@ -21,7 +21,7 @@ function TaskPhoto({ path, label }: { path: string; label: string }) {
   return (
     <figure className="space-y-1">
       <img loading="lazy" src={url.data} alt={label} className="h-32 w-32 rounded-lg bg-photo-empty object-cover" />
-      <figcaption className="text-xs text-muted-foreground">{label}</figcaption>
+      <figcaption className="text-ds-11 text-muted-foreground">{label}</figcaption>
     </figure>
   );
 }

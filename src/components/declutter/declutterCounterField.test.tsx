@@ -107,8 +107,8 @@ describe("counter-offer field: a shown label and a $ (deep audit #47)", () => {
     expect(document.querySelector("[data-accepted-next]")).toBeNull();
   });
 
-  // @mutate src/components/declutter/DeclutterOffersSection.tsx | <label className="block text-sm font-semibold" htmlFor={`counter-${o.offer_id}`}>{t("dof.yourPriceLabel")}</label> | <label className="sr-only" htmlFor={`counter-${o.offer_id}`}>{t("dof.yourPriceLabel")}</label>
-  // @mutate src/components/declutter/DeclutterOffersSection.tsx | <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground">$</span> | <span aria-hidden className="sr-only"></span>
+  // @mutate src/components/declutter/DeclutterOffersSection.tsx | <label className="block text-ds-13 font-semibold" htmlFor={`counter-${o.offer_id}`}>{t("dof.yourPriceLabel")}</label> | <label className="sr-only" htmlFor={`counter-${o.offer_id}`}>{t("dof.yourPriceLabel")}</label>
+  // @mutate src/components/declutter/DeclutterOffersSection.tsx | <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ds-13 font-semibold text-muted-foreground">$</span> | <span aria-hidden className="sr-only"></span>
   it("the field is named on screen, shows a $ inside it, and sends the dollars typed as cents", async () => {
     show();
     fireEvent.click(await screen.findByRole("button", { name: "Answer with a price" }));

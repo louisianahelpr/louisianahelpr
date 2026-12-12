@@ -335,7 +335,7 @@ export function GotItWaitsForPorchPhoto({ orderId }: { orderId: string }) {
   return (
     <div className="space-y-1">
       <Button type="button" size="sm" className="rounded-full" disabled aria-describedby={`dcl-got-it-wait-${orderId}`}>{t("dhs.gotIt")}</Button>
-      <p id={`dcl-got-it-wait-${orderId}`} className="text-sm text-muted-foreground" data-got-it-wait="">{t("dhs.waitPorchPhoto")}</p>
+      <p id={`dcl-got-it-wait-${orderId}`} className="text-ds-13 text-muted-foreground" data-got-it-wait="">{t("dhs.waitPorchPhoto")}</p>
     </div>
   );
 }

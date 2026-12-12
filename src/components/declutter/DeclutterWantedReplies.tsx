@@ -334,7 +334,7 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
       ) : (near.data ?? []).length === 0 ? (
         <DeclutterEmptyCard icon={MapPin} title={tr("dsl.wh.nearNone")} data-wanted-near-empty=""
           // V-222: an empty list is not a dead end; the way on is what is already for sale.
-          action={<Link to="/declutter" className="link-standard inline-flex min-h-11 items-center text-sm font-semibold" data-wanted-browse-link="">{tr("dsl.wh.browseMeanwhile")} →</Link>}>
+          action={<Link to="/declutter" className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold" data-wanted-browse-link="">{tr("dsl.wh.browseMeanwhile")} →</Link>}>
           {tr("dsl.wh.nearNoneBody")}
         </DeclutterEmptyCard>
       ) : (

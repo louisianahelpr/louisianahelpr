@@ -26,7 +26,7 @@
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       setNeedCard(resume === "offer" ? resume : null);\n      showPanel(); |       setNeedCard(resume === "offer" ? resume : null);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |         setCardSaved(true); |         setCardSaved(false);
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |       navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null }); |       void navigate;
- * @mutate src/components/declutter/DeclutterOfferPanel.tsx | {offersOff && !myOffer && <p | <p className="text-xs">You're only charged when you buy.</p>{offersOff && !myOffer && <p
+ * @mutate src/components/declutter/DeclutterOfferPanel.tsx | {offersOff && !myOffer && <p | <p className="text-ds-11">You're only charged when you buy.</p>{offersOff && !myOffer && <p
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |   if (underAge) { |   if (false) {
  * DB-5 (owner 2026-10-30): Buy now goes straight to that seller's checkout: no reserve sheet, never window.confirm.
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |     if (!buy.isPending) buy.mutate(); |     if (window.confirm("Buy?")) buy.mutate();
@@ -392,7 +392,7 @@ describe("Declutter slice 3 screens", () => {
     const buy = await screen.findByRole("button", { name: "Buy now" });
     expect(screen.getByRole("button", { name: "Make offer" })).toBeInTheDocument();
     // LEAD-ITEM-PAGE-LAYOUT (owner 2026-10-31): neither line under the buttons, and no box in their place.
-    // @mutate src/components/declutter/DeclutterOfferPanel.tsx | {myOffer && <div data-your-offer=""><YourOfferBox offer={myOffer} onChange={() => setOpen(true)} /></div>} | {myOffer && <div data-your-offer=""><YourOfferBox offer={myOffer} onChange={() => setOpen(true)} /></div>}<p className="text-xs text-muted-foreground">You see one total before you pay. The seller keeps the whole price.</p>
+    // @mutate src/components/declutter/DeclutterOfferPanel.tsx | {myOffer && <div data-your-offer=""><YourOfferBox offer={myOffer} onChange={() => setOpen(true)} /></div>} | {myOffer && <div data-your-offer=""><YourOfferBox offer={myOffer} onChange={() => setOpen(true)} /></div>}<p className="text-ds-11 text-muted-foreground">You see one total before you pay. The seller keeps the whole price.</p>
     expect(screen.queryByText("You're only charged when you buy.")).toBeNull();
     expect(screen.queryByText("You see one total before you pay. The seller keeps the whole price.")).toBeNull();
     expect(screen.queryByText("Save a card to buy or make offers.")).toBeNull();

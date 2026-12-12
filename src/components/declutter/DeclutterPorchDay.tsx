@@ -175,7 +175,7 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
   if (days.isError) {
     return <ErrorState variant="inline" title={t("dpk.loadErr")} body={declutterErrorMessage(days.error)} onRetry={() => void days.refetch()} />;
   }
-  if (days.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dpk.loading")}</p>;
+  if (days.isLoading) return <p className="text-ds-13 text-muted-foreground" role="status">{t("dpk.loading")}</p>;
   // The server does not know porch days yet: the time picker, as before.
   if (days.data === null) return <>{fallback}</>;
   const movedAlready = side === "buyer" ? (booking?.buyer_reschedules ?? 0) >= 1 : (booking?.seller_reschedules ?? 0) >= 1;
@@ -185,23 +185,23 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
   return (
     <div className="space-y-2" data-porch-day={booked ?? ""}>
       {booked ? (
-        <p className="text-sm">
+        <p className="text-ds-13">
           {t("dpk.dayLabel")} <span className="font-medium">{porchDayWords(booked)}</span>.{" "}
           {side === "seller" ? (porchPhotoDayOver({ pickup_day: booked }) && !putOut ? null : t("dpk.sellerDay")) : t("dpk.buyerDay")}
         </p>
       ) : null /* A3-49: the seller's waiting line is the card's next-step line, said once. */}
       {booked && !moving && !movedAlready && !putOut && (
-        <InlineTextButton className="text-sm font-semibold underline underline-offset-2" data-porch-day-move="" onClick={() => setMoving(true)}>
+        <InlineTextButton className="text-ds-13 font-semibold underline underline-offset-2" data-porch-day-move="" onClick={() => setMoving(true)}>
           {t("dpk.moveOnce")}
         </InlineTextButton>
       )}
       {choosing && (
         <fieldset className="space-y-2">
-          <legend className="text-xs font-medium">{booked ? t("dpk.pickAnother") : t("dpk.pickDay")}</legend>
+          <legend className="text-ds-11 font-medium">{booked ? t("dpk.pickAnother") : t("dpk.pickDay")}</legend>
           {otherDays.length === 0 ? (
             <div className="space-y-2">
               {/* Night audit sold states #8: the seller read the buyer's line about "the seller". */}
-              <p className="text-sm text-muted-foreground">
+              <p className="text-ds-13 text-muted-foreground">
                 {side === "seller"
                   ? t("dpk.noneSeller")
                   : t("dpk.noneBuyer")}
@@ -218,14 +218,14 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
             </div>
           )}
           <div className="flex flex-wrap items-center gap-3">
-            {otherDays.length > 0 && <Button type="button" variant="primary" size="sm" className="px-5 text-sm font-semibold"
+            {otherDays.length > 0 && <Button type="button" variant="primary" size="sm" className="px-5 text-ds-13 font-semibold"
               disabled={!pick || book.isPending} onClick={() => { if (pick) book.mutate(pick); }}>
               {book.isPending ? t("dpk.saving") : booked ? t("dpk.moveTo") : t("dpk.book")}
             </Button>}
-            {moving && <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={() => { setMoving(false); setPick(null); }}>{t("dpk.keep", { day: porchDayWords(booked ?? "") })}</Button>}
+            {moving && <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={() => { setMoving(false); setPick(null); }}>{t("dpk.keep", { day: porchDayWords(booked ?? "") })}</Button>}
           </div>
           {side === "buyer" && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-ds-11 text-muted-foreground">
               {t("dpk.dontGo")}
             </p>
           )}

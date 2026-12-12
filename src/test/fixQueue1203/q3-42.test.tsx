@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "ready" \|\| origin.source === "device" \|\| ask.fromSavedSearch === true) return null; |   return null;
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterMilesOrigin ask={ask} onChange={() => setFiltersOpen(true)} /> |
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {section === "declutter" ? t("srch.ss.appDecl") : t("srch.ss.appJobs")} | {section === "declutter" ? "Follows Wanted matches in your notification settings" : "Follows New job alerts in your notification settings"}
- * @mutate src/components/declutter/DeclutterRefundSellerSide.tsx | className="block text-xs font-medium">{t("drf.side.why")}</label> | className="block text-xs font-medium">Why? (optional)</label>
+ * @mutate src/components/declutter/DeclutterRefundSellerSide.tsx | className="block text-ds-11 font-medium">{t("drf.side.why")}</label> | className="block text-ds-11 font-medium">Why? (optional)</label>
  * @mutate src/components/declutter/BuyerCheckWindow.tsx | <p className="text-ds-12 text-muted-foreground">{t("drf.check.final")}</p> | <p className="text-ds-12 text-muted-foreground">After that the sale is final and the seller is paid.</p>
  * @mutate src/components/declutter/ReturnLabelPanel.tsx | <p className="text-ds-14 font-semibold">{t("drt.label.sendBack")}</p> | <p className="text-ds-14 font-semibold">Send the item back</p>
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | label: t("drf.full"), | label: "Refund in full",

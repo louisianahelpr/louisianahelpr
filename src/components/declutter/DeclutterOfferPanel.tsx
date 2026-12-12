@@ -64,11 +64,11 @@ function AddCardStep({ action, itemId, offerAmount, onReturned, onCancel, note }
   const { t } = useLanguage();
   return (
     <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-2" role="group" aria-label={t("offer.addCard")}>
-      {note && <p className="text-sm text-foreground" role="status" data-card-not-saved="">{note}</p>}
+      {note && <p className="text-ds-13 text-foreground" role="status" data-card-not-saved="">{note}</p>}
       {/* Q2573 (audit 1102a): "Add a card to finish." on the first tap, before anything had started. */}
       {/* Owner 11-07: only an offer asks for a card first (Buy now's one pay page saves it), so the step names the offer. */}
-      <p className="text-sm font-semibold" data-card-step-title="">{t("offer.cardStepTitle")}</p>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-ds-13 font-semibold" data-card-step-title="">{t("offer.cardStepTitle")}</p>
+      <p className="text-ds-11 text-muted-foreground">
         {t("offer.cardStepBody")}
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -453,9 +453,9 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
             sendOffer();
           }}
         >
-          {cardSaved && <p role="status" className="text-sm font-medium" data-card-saved="">{t("offer.cardSaved")}</p>}
+          {cardSaved && <p role="status" className="text-ds-13 font-medium" data-card-saved="">{t("offer.cardSaved")}</p>}
           <div className="flex items-center justify-between gap-3" data-offer-head="">
-            <label htmlFor="declutter-offer" className="text-sm font-medium">{t("decl.buy.yourOffer")}</label>
+            <label htmlFor="declutter-offer" className="text-ds-13 font-medium">{t("decl.buy.yourOffer")}</label>
             <Button type="button" variant="link" size="sm" className="-my-3 shrink-0 px-2 text-ds-14 font-semibold text-[hsl(var(--sage-ink))]"
               data-offer-close="" onClick={() => setOpen(false)}>
               {t("offer.close")}
@@ -488,7 +488,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
           <OfferSuggestion itemId={item.id} priceCents={item.current_price_cents} onUse={(c) => setAmount(buyerTotalInputDollars(c))} />
           {/* Area 05 #12 (11-18): a "$" in the field, as the counter box has, and a wrong amount marked invalid. */}
           <div className="relative min-w-0" data-offer-field="">
-            <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground">$</span>
+            <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ds-13 font-semibold text-muted-foreground">$</span>
             <Input
               id="declutter-offer"
               ref={offerBox}
@@ -515,7 +515,7 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
               <p className="text-ds-12 text-muted-foreground">{t("offer.atMost", { phrase: totalPhrase(way) })}</p>
             </dl>
           )}
-          <p id="declutter-offer-help" className={`text-xs ${amount.trim() && offerProblem ? "font-medium text-[hsl(var(--destructive-ink))]" : "text-muted-foreground"}`} data-offer-help="">
+          <p id="declutter-offer-help" className={`text-ds-11 ${amount.trim() && offerProblem ? "font-medium text-[hsl(var(--destructive-ink))]" : "text-muted-foreground"}`} data-offer-help="">
             {amount.trim() && offerProblem
               ? offerProblem
               : t("offer.help")}
@@ -536,13 +536,13 @@ export function OfferPanel({ item, userId, askSignal = 0, footer = null }: {
       </div>
       {footer}
       {myOffer && <div data-your-offer=""><YourOfferBox offer={myOffer} onChange={() => setOpen(true)} /></div>}
-      {offersOff && !myOffer && <p className="text-xs text-muted-foreground" data-offers-off="">{t("decl.buy.offersOff")}</p>}
+      {offersOff && !myOffer && <p className="text-ds-11 text-muted-foreground" data-offers-off="">{t("decl.buy.offersOff")}</p>}
       {/* LEAD-ITEM-PAGE-LAYOUT (owner 2026-10-31): no reassurance lines under the buttons; the card step says when the card is charged. */}
       {card.isError && (
         <ErrorState variant="inline" title={t("offer.cardCheckFailed")} body={declutterErrorMessage(card.error)} onRetry={() => void card.refetch()} />
       )}
       {checkingCard && (
-        <p role="status" className="text-sm text-muted-foreground">{slowCard ? t("offer.stillConfirming") : t("offer.checkingCard")}</p>
+        <p role="status" className="text-ds-13 text-muted-foreground">{slowCard ? t("offer.stillConfirming") : t("offer.checkingCard")}</p>
       )}
       <OfferSentWhatNext way={way} cents={sentCents} returnFocusTo={panel} outcome={sentOutcome}
         onClose={() => setSentCents(null)}

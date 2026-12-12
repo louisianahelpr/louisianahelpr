@@ -139,7 +139,7 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
   const handoff = useMutation(act((h: DeliveryHandoff) => setDeliveryHandoff(orderId, h), () => t("dso.handoffSaved")));
   const answer = useMutation(act((accept: boolean) => answerDeliveryTime(orderId, accept),
     (r) => (r === "moved" ? t("dso.timeChanged") : r === "slot_taken" ? t("dso.slotTaken") : t("dso.keepsTime"))));
-  if (booking.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dso.loading")}</p>;
+  if (booking.isLoading) return <p className="text-ds-13 text-muted-foreground" role="status">{t("dso.loading")}</p>;
   // A failed read is an error with a retry, like every Declutter list (audit 2026-10-28: it was a grey line with no way to try again).
   if (booking.isError || !b) {
     return <ErrorState variant="inline" title={t("dso.loadFailed")} body={sellerDeliveryErrorMessage(booking.error)} onRetry={() => void booking.refetch()} />;
@@ -153,7 +153,7 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
   const handoffChips = can.changeHandoff && !noShowWaiting;
   return (
     <div className="space-y-3" data-seller-delivery-order="">
-      <div className="rounded-xl bg-muted/50 px-3 py-2 text-sm space-y-1">
+      <div className="rounded-xl bg-muted/50 px-3 py-2 text-ds-13 space-y-1">
         <p className="font-semibold">
           {b.status === "needs_time" ? t("dso.pickNew")
             : b.slot_start ? t("dso.deliveryAt", { when: slotLabel(b.slot_start) }) : t("dso.delivery")}
@@ -178,14 +178,14 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
       {b.delivered_at && b.delivered_photo_path && <DeliveredPhoto path={b.delivered_photo_path} hand={b.handoff === "hand"} at={b.delivered_at} mine={b.side === "seller"} />}
       {handoffChips && (
         <div role="radiogroup" aria-labelledby={`sd-handoff-${orderId}`} className="flex flex-wrap items-center gap-2">
-          <p id={`sd-handoff-${orderId}`} className="w-full text-sm font-medium">{t("dso.whenArrives")}</p>
+          <p id={`sd-handoff-${orderId}`} className="w-full text-ds-13 font-medium">{t("dso.whenArrives")}</p>
           {(["leave", "hand"] as const).map((h) => (
             <ChoicePill key={h} selected={b.handoff === h} disabled={busy} onClick={() => b.handoff !== h && handoff.mutate(h)}>{t(HANDOFF_TITLE[h])}</ChoicePill>
           ))}
         </div>
       )}
       {b.proposed_start && (
-        <div className="rounded-xl border border-border px-3 py-2 text-sm space-y-2" role="status">
+        <div className="rounded-xl border border-border px-3 py-2 text-ds-13 space-y-2" role="status">
           <p>{t(b.proposed_by === b.side ? "dso.youAsked" : b.proposed_by === "seller" ? "dso.sellerAsked" : "dso.buyerAsked", { when: slotLabel(b.proposed_start) })}</p>
           <div className="flex flex-wrap gap-2">
             {can.answerProposal && !noShowWaiting && <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => answer.mutate(true)}>{t("dso.accept")}</Button>}
@@ -195,7 +195,7 @@ export function SellerDeliveryOrderPanel({ orderId, userId, onProblem, problemOp
       )}
       {can.markDelivered && !noShowWaiting && (
         <div className="space-y-2">
-          <label htmlFor={fileId} className="block text-xs font-medium">
+          <label htmlFor={fileId} className="block text-ds-11 font-medium">
             {t(b.handoff === "leave" ? "dso.photoLeave" : "dso.photoHand")}
           </label>
           <PhotoPickButton id={fileId} picked={photo} disabled={busy} onPick={setPhoto} />
@@ -245,7 +245,7 @@ function DeliveredPhoto({ path, hand, at, mine }: { path: string; hand: boolean;
       <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-photo-empty">
         {url.data && <FallbackImg src={url.data} alt={label} className="h-full w-full object-cover" />}
       </div>
-      {url.isSuccess && !url.data && <p className="text-xs" role="alert">{t("dso.ph.failed")}</p>}
+      {url.isSuccess && !url.data && <p className="text-ds-11" role="alert">{t("dso.ph.failed")}</p>}
       <figcaption className="text-ds-13 text-muted-foreground">{t("dso.ph.taken", { label, when: orderWhen(at) })}</figcaption>
     </figure>
   );
@@ -263,13 +263,13 @@ function NewTimePicker({ orderId, current, onDone, trade = false }: { orderId: s
     onSuccess: (r) => { toast(r === "booked" ? t("dso.booked") : t("dso.asked")); onDone(); },
     onError: (err) => toast.error(sellerDeliveryErrorMessage(err)),
   });
-  if (times.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dso.loadingTimes")}</p>;
+  if (times.isLoading) return <p className="text-ds-13 text-muted-foreground" role="status">{t("dso.loadingTimes")}</p>;
   if (times.isError) return <ErrorState variant="inline" title={t("dso.timesFailed")} body={sellerDeliveryErrorMessage(times.error)} onRetry={() => void times.refetch()} />;
   // A3-72: a buyer who must pick a time and finds none is told what to do (Report a problem stays on the panel).
   if (!shown && current.status === "needs_time" && current.side === "buyer") {
     return (
       <div className="space-y-2" role="status" data-no-open-times="">
-        <p className="text-sm">{t("dso.noTimesBuyer")}</p>
+        <p className="text-ds-13">{t("dso.noTimesBuyer")}</p>
         <OrderTalkButton orderId={orderId} side="buyer" trade={trade} />
       </div>
     );
@@ -279,17 +279,17 @@ function NewTimePicker({ orderId, current, onDone, trade = false }: { orderId: s
   if (!shown && current.side === "seller") {
     return (
       <div className="space-y-2" role="status" data-no-open-times="seller">
-        <p className="text-sm">{t("dso.noTimesSeller")} {inRouter && <Link to="/declutter/settings" className="link-standard underline font-semibold" data-add-delivery-times="">{t("dso.addTimes")}</Link>}</p>
+        <p className="text-ds-13">{t("dso.noTimesSeller")} {inRouter && <Link to="/declutter/settings" className="link-standard underline font-semibold" data-add-delivery-times="">{t("dso.addTimes")}</Link>}</p>
         <OrderTalkButton orderId={orderId} side="seller" trade={trade} />
       </div>
     );
   }
-  if (!shown) return <p className="text-sm text-muted-foreground" role="status">{t("dso.noOtherTimes")}</p>;
+  if (!shown) return <p className="text-ds-13 text-muted-foreground" role="status">{t("dso.noOtherTimes")}</p>;
   return (
     <div className="space-y-2 rounded-xl border border-border p-3">
       {/* DEC-216 (audit 12-03): each side can move a booked delivery once (rules.proposals_per_side 1). */}
       {!(current.status === "needs_time" && current.side === "buyer") && (
-        <p className="text-xs text-muted-foreground" data-move-once="">{t("dso.moveOnce")}</p>
+        <p className="text-ds-11 text-muted-foreground" data-move-once="">{t("dso.moveOnce")}</p>
       )}
       <div role="radiogroup" aria-label={t("dso.newDay")} className="flex flex-wrap gap-2">
         {days.map((d) => <ChoicePill key={d.day} selected={d.day === shown.day} onClick={() => { setDay(d.day); setSlot(null); }}>{d.label}</ChoicePill>)}

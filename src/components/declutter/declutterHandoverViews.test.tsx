@@ -1355,7 +1355,7 @@ describe("boards 159 + 160: handover sheets", () => {
 // pick it up"), and the handover words promised a refund window and a payout on $0.
 // @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const money = free ? null |   const money = false ? null
 // @mutate src/components/declutter/DeclutterPorchHandover.tsx |     handover, side, free, booked: !!slot, |     handover, side, free: false, booked: !!slot,
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | free ? <p className="text-sm text-muted-foreground">{words}</p> : null; | <p className="text-sm text-muted-foreground">{"You're paid 24 hours after the handover. "}{words}</p>;
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx | free ? <p className="text-ds-13 text-muted-foreground">{words}</p> : null; | <p className="text-ds-13 text-muted-foreground">{"You're paid 24 hours after the handover. "}{words}</p>;
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |         porch={order.handover === "porch"} free={free} |         porch={order.handover === "porch"}
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} free={free} pending={pickedUp.isPending} | who={who} pending={pickedUp.isPending}
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {refundRequests && items > 0 && ( |           {refundRequests && (

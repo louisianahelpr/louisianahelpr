@@ -558,7 +558,7 @@ describe("DeliverView (the Helpr's screen)", () => {
   // FTU-1262 / DEC-199 (fix queue 12-03 Q1-07): the Deliver tab says the Helpr's strike count, and a late back-out says
   // which strike it would be.
   // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late && strikes.isSuccess ? nextStrikeLine(strikes.data) : null, |           null,
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {strikes.isSuccess && <p className="text-sm" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>} |
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {strikes.isSuccess && <p className="text-ds-13" data-delivery-strikes={strikes.data}>{strikeCountLine(strikes.data)}</p>} |
   it("FTU-1262: the strike count on Deliver and in a late Back out sheet", async () => {
     state.strikes = 1;
     state.mine = [{ task_id: "t1", status: "accepted", size: "small", title: "Lamp", pickup_area: "Mid-City", dropoff_area: "Baker, LA",

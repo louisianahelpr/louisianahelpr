@@ -43,7 +43,7 @@ export function DeliveryPriceList({ quote, size = null, miles = null }: { quote:
           );
         })}
       </ul>
-      <p className="px-2 text-xs text-muted-foreground" data-delivery-price-note="">
+      <p className="px-2 text-ds-11 text-muted-foreground" data-delivery-price-note="">
         {t("dp.note", { large: money(DELIVERY_SIZE_CENTS.large), xl: money(DELIVERY_SIZE_CENTS.xl) })}
       </p>
       {quote && (

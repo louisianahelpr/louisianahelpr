@@ -144,7 +144,7 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
         data-free-ask-sheet=""
       >
         <SheetHero title={change ? t("fask.changeTitle") : t("fask.title")} />
-        <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+        <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">
           {item.title} · <span className="font-semibold text-[hsl(var(--burnt-sienna))]">{t("fask.free")}</span>
         </p>
         <section className="mt-4 space-y-2" aria-labelledby="free-ask-when">
@@ -154,10 +154,10 @@ export default function FreeAskSheet({ item, giverFirstName, open, onClose, chan
             <ErrorState variant="inline" title={t("fask.loadFailed")} body={declutterErrorMessage(failed)}
               onRetry={() => { void places.refetch(); void usual.refetch(); void bookable.refetch(); }} />
           ) : loading ? (
-            <p className="text-sm text-muted-foreground" role="status">{t("fask.loading")}</p>
+            <p className="text-ds-13 text-muted-foreground" role="status">{t("fask.loading")}</p>
           ) : days.length === 0 || !day ? (
             <>
-              <p className="text-sm text-muted-foreground" data-free-ask-no-times="">
+              <p className="text-ds-13 text-muted-foreground" data-free-ask-no-times="">
                 {t("fask.noTimes", { name: giverFirstName })}
               </p>
               {/* DEC-394: not a dead end. The item page's questions box (the same one "Ask the seller" opens). */}

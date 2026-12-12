@@ -288,7 +288,7 @@ export function DeclutterQuestions({
         <ErrorState variant="inline" title={t("dq.loadFailed")} body={declutterErrorMessage(questions.error)} onRetry={() => void questions.refetch()} />
       ) : questions.isLoading ? null : list.length === 0 ? (
         // Owner mockup 11-01: the one-line box says it already; "No questions yet" only where nobody can ask here.
-        canAsk ? null : <p className="text-sm text-muted-foreground">{t("dq.none")}</p>
+        canAsk ? null : <p className="text-ds-13 text-muted-foreground">{t("dq.none")}</p>
       ) : (
         <ul className="space-y-2">
           {list.map((q) => (

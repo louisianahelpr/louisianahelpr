@@ -153,19 +153,19 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
     <section className="space-y-0.5" aria-labelledby="declutter-pickup" data-item-pickup-block="">
       <h2 id="declutter-pickup" className="text-base font-semibold">{heading}</h2>
       {noWays ? (
-        <p className="text-sm" data-pickup-ways="">{t("pb.noWays")}</p>
+        <p className="text-ds-13" data-pickup-ways="">{t("pb.noWays")}</p>
       ) : (
         <ul className="space-y-1.5" data-pickup-ways="">
           {rows.map((r) => (
             <li key={r.way} data-pickup-way={r.way}>
               <p className="text-ds-15 [overflow-wrap:anywhere]">{r.title}</p>
-              {showWords && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]" data-item-pickup-words={r.way}>{wayWords(r.way)}</p>}
-              {r.hours && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]" data-item-pickup-hours={r.way}>{cap(r.hours)}</p>}
+              {showWords && <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]" data-item-pickup-words={r.way}>{wayWords(r.way)}</p>}
+              {r.hours && <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]" data-item-pickup-hours={r.way}>{cap(r.hours)}</p>}
             </li>
           ))}
         </ul>
       )}
-      {note && <p className="pt-1 text-sm text-muted-foreground" data-item-address-note="">{cap(note)}</p>}
+      {note && <p className="pt-1 text-ds-13 text-muted-foreground" data-item-address-note="">{cap(note)}</p>}
       {readTimes && places.isError && (
         <ErrorState variant="inline" title={t("pb.placesError")} body={declutterErrorMessage(places.error)} onRetry={() => void places.refetch()} />
       )}

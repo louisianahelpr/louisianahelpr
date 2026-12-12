@@ -61,7 +61,7 @@ function SuggestionRow({ s, onTaken }: { s: RouteSuggestion; onTaken: () => void
         <p className="text-ds-12 text-muted-foreground" data-suggestion-setup-fee="">{t("ddv.q118.feeOpen", { fee: formatPrice(feeCents) })}</p>
       )}
       <p className="text-ds-13">{t("ddw.sug.pickup", { when: when(s.pickup_slot_start) })}</p>
-      <Button type="button" size="sm" className="py-2 text-sm font-semibold tracking-normal shadow-none"
+      <Button type="button" size="sm" className="py-2 text-ds-13 font-semibold tracking-normal shadow-none"
         disabled={take.isPending} onClick={() => take.mutate()}>
         {take.isPending ? t("ddw.sug.adding") : t("ddw.sug.add")}
       </Button>

@@ -228,7 +228,7 @@ describe("seller-delivery order: the money moments ask in the app", () => {
 
   // Audit 2026-10-30 DB-8: the notice said the seller took a photo; neither side's card showed it.
   // @mutate src/components/declutter/SellerDeliveryOrder.tsx |       {b.delivered_at && b.delivered_photo_path && <DeliveredPhoto | {false && b.delivered_photo_path && <DeliveredPhoto
-  // @mutate src/components/declutter/SellerDeliveryOrder.tsx |       {url.isSuccess && !url.data && <p className="text-xs" role="alert"> |       {false && <p className="text-xs" role="alert">
+  // @mutate src/components/declutter/SellerDeliveryOrder.tsx |       {url.isSuccess && !url.data && <p className="text-ds-11" role="alert"> |       {false && <p className="text-ds-11" role="alert">
   // @mutate src/components/declutter/SellerDeliveryOrder.tsx | mine={b.side === "seller"} /> | mine={false} />
   it("DB-8: once delivered, both sides see the seller's photo from the buyer's door, and a link that fails says so", async () => {
     // AUD31-5: the seller's own card says "Your photo"; the buyer's names the seller.

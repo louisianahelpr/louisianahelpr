@@ -145,14 +145,14 @@ export function PaySettlingNotice({ s, holdBy }: { s: PaySettling; /** The check
   if (!s.settling && s.back) {
     // DEC-153: Back from Stripe's page without paying: say it plainly, and how long the hold lasts.
     return (
-      <div role="status" data-pay-back="" className="rounded-2xl border border-border bg-card p-4 text-sm">
+      <div role="status" data-pay-back="" className="rounded-2xl border border-border bg-card p-4 text-ds-13">
         <p className="font-semibold">{holdBy ? t("dbuy.back.held", { by: orderWhen(holdBy) }) : t("dbuy.back.plain")}</p>
       </div>
     );
   }
   if (!s.settling) return null;
   return (
-    <div role="status" data-pay-settling={s.slow ? "slow" : ""} className="rounded-2xl border border-border bg-card p-4 text-sm">
+    <div role="status" data-pay-settling={s.slow ? "slow" : ""} className="rounded-2xl border border-border bg-card p-4 text-ds-13">
       <p className="font-semibold">{wordInLang("ip.paid", "Payment received.")}</p>
       <p className="mt-1 text-muted-foreground">
         {s.slow
@@ -161,7 +161,7 @@ export function PaySettlingNotice({ s, holdBy }: { s: PaySettling; /** The check
       </p>
       {/* Not an error screen (nothing failed; the card was charged): a plain notice with a way to look again. */}
       {s.slow && (
-        <Button type="button" variant="outline" size="sm" onClick={s.check} className="mt-3 text-sm font-semibold">
+        <Button type="button" variant="outline" size="sm" onClick={s.check} className="mt-3 text-ds-13 font-semibold">
           {wordInLang("ip.paidCheckAgain", "Check again")}
         </Button>
       )}

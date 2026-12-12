@@ -53,22 +53,22 @@ export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean })
       <CollapsibleContent className="space-y-2">
       {/* Design audit 11-17 #18: three dense paragraphs (~110 words) opened the tab. Two short lines now; the steps and
           the rules sit behind "How deliveries work". */}
-      <p className="text-sm text-muted-foreground" data-deliver-what="">{t("ddv.what")}</p>
-      <p className="text-sm text-foreground" data-deliver-pay="">
+      <p className="text-ds-13 text-muted-foreground" data-deliver-what="">{t("ddv.what")}</p>
+      <p className="text-ds-13 text-foreground" data-deliver-pay="">
         {t("ddv.payA", { miles: EXAMPLE_MILES })} <span className="font-semibold tabular-nums">{formatPrice(small)}</span>, {t("ddv.payOr")}{" "}
         <span className="font-semibold tabular-nums">{formatPrice(large)}</span> {t("ddv.payLarge")}
         {feeLine && <> <span data-deliver-pay-fee="">{t("ddv.q118.feeExample", { fee: formatPrice(feeCents) })}</span></>}
       </p>
       <details className="group" data-deliver-how="">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-semibold text-[hsl(var(--olivewood))] [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-ds-13 font-semibold text-[hsl(var(--olivewood))] [&::-webkit-details-marker]:hidden">
           {t("ddv.how")}
           <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <div className="space-y-2 pb-1">
           {/* FTU-0754: while the ID check is on, the steps also say a delivery Helpr shows a photo ID once (Stripe). */}
-          <p className="text-sm text-muted-foreground" data-deliver-how-body="">{t(howBodyKey)}</p>
+          <p className="text-ds-13 text-muted-foreground" data-deliver-how-body="">{t(howBodyKey)}</p>
           {/* BUY-45: the rules helpr_task_accept and helpr_task_sweep apply (20261031102758, 20261031014011). */}
-          <p className="text-sm text-muted-foreground" data-deliver-rules="">{t("ddv.rules")}</p>
+          <p className="text-ds-13 text-muted-foreground" data-deliver-rules="">{t("ddv.rules")}</p>
         </div>
       </details>
       </CollapsibleContent>

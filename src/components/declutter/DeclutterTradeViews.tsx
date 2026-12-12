@@ -269,7 +269,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
       {/* Board 30: "How you'll get it" as radio cards; each price from the real rule (pickups are free; delivery is
           the server's quote, or "Get a price" until there is one). */}
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-sm font-semibold">{t("dbuy.co.howGet")}</legend>
+        <legend className="mb-2 text-ds-13 font-semibold">{t("dbuy.co.howGet")}</legend>
         {offered.map((h) => (
           <div key={h} className="space-y-2" data-handover-option={h}>
           <label
@@ -324,7 +324,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
                   </Button>
                   {/* Owner 2026-11-01: the price by size up front, this checkout's size marked, then the total once priced. */}
                   <DeliveryPriceList quote={liveQuote} size={checkoutSize.data ?? null} />
-                  <p className="text-xs text-muted-foreground">{t("dbuy.co.noHelprRefund")}</p>
+                  <p className="text-ds-11 text-muted-foreground">{t("dbuy.co.noHelprRefund")}</p>
                 </div>
               )}
             </div>
@@ -336,7 +336,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           <div className="h-[76px] animate-pulse rounded-2xl border border-border bg-muted" data-ways-loading="" aria-hidden="true" />
         )}
         {!porchOk && ways === null && (
-          <p className="text-xs text-muted-foreground">{t("dbuy.co.noPorch")}</p>
+          <p className="text-ds-11 text-muted-foreground">{t("dbuy.co.noPorch")}</p>
         )}
         {offered.length === 0 && <NoWayWorks sellerId={sellerId} />}
       </fieldset>
@@ -530,7 +530,7 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
   if (cart.isError) {
     return <ErrorState variant="inline" title={t("dbuy.co.cartFailed")} body={declutterErrorMessage(cart.error)} onRetry={() => void cart.refetch()} />;
   }
-  if (cart.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dbuy.co.cartLoading")}</p>;
+  if (cart.isLoading) return <p className="text-ds-13 text-muted-foreground" role="status">{t("dbuy.co.cartLoading")}</p>;
   const mine = (cart.data ?? []).filter((l) => l.my_side === "buyer");
   // Only lines still inside their hold: checkout drops expired ones (money review #10).
   const now = Date.now();
@@ -567,7 +567,7 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
               <CheckoutCardHead allFree={allFree} count={lines.length} trade={trade} />
               <ul className="space-y-2">
                 {lines.map((l) => (
-                  <li key={l.line_id} className="flex items-center justify-between gap-3 text-sm min-w-0" data-cart-line="" data-cart-item={l.item_id ?? undefined}>
+                  <li key={l.line_id} className="flex items-center justify-between gap-3 text-ds-13 min-w-0" data-cart-line="" data-cart-item={l.item_id ?? undefined}>
                     <CartThumb path={l.item_id ? cover.get(l.item_id) : undefined} />
                     {l.item_id ? (
                       // NIGHT-BUYINGpresse-3: the title link was 20 px tall on a phone; it is now a 44 px tap.

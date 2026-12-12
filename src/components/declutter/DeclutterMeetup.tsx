@@ -49,8 +49,8 @@ export function MeetupSpotPicker({ sellerId, spots, onChosen }: { sellerId: stri
   });
   return (
     <fieldset className="space-y-2 rounded-xl border border-border p-3" data-meetup-picker="">
-      <legend className="px-1 text-xs font-medium">{t("dmt.pick")}</legend>
-      <p className="text-xs text-muted-foreground">{spots.every((s) => s.kind !== "seller")
+      <legend className="px-1 text-ds-11 font-medium">{t("dmt.pick")}</legend>
+      <p className="text-ds-11 text-muted-foreground">{spots.every((s) => s.kind !== "seller")
         ? t("dmt.checked")
         : t("dmt.public")}</p>
       {spots.map((s) => (

@@ -34,10 +34,10 @@ export function PickupAddresses({ lines }: { lines: CartLine[] }) {
   if (byAddress.size === 0) return null;
   if (byAddress.size === 1) {
     const [only] = byAddress.keys();
-    return <p className="text-sm">{t("dbk.address")} <span className="font-medium">{only}</span></p>;
+    return <p className="text-ds-13">{t("dbk.address")} <span className="font-medium">{only}</span></p>;
   }
   return (
-    <div className="text-sm">
+    <div className="text-ds-13">
       <p>{t("dbk.differentAddresses")}</p>
       <ul className="mt-1 list-disc space-y-1 pl-5">
         {[...byAddress.entries()].map(([a, titles]) => (

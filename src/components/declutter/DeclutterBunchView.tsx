@@ -456,13 +456,13 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     <AppPage title={pageTitle} backTo="/declutter?view=selling" narrow>
       {/* A3-69: once all is listed the result is the page; List more (or a failed item) brings the intro back. */}
       {!allListed && (
-      <p className="text-sm text-muted-foreground">{bunchIntro(moving)}</p>
+      <p className="text-ds-13 text-muted-foreground">{bunchIntro(moving)}</p>
       )}
       {results && <BunchResults results={results} userId={user.id} inSale={!!moveDate} onFix={jumpTo} onListMore={() => { setResults(null); focusBunchFilesNextPaint(); }} />}
 
-      {saved.note && <p className="text-sm text-foreground" role="alert" data-bunch-not-saved="">{saved.note}</p>}
+      {saved.note && <p className="text-ds-13 text-foreground" role="alert" data-bunch-not-saved="">{saved.note}</p>}
       {saved.restoredCount > 0 && items.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-4 text-sm" role="status" data-bunch-restored="">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-4 text-ds-13" role="status" data-bunch-restored="">
           <p className="min-w-0 flex-1">{t(items.some((it) => it.price.trim() !== "") ? (saved.restoredCount === 1 ? "lp.bv.keptPrices1" : "lp.bv.keptPricesN") : (saved.restoredCount === 1 ? "lp.bv.kept1" : "lp.bv.keptN"), { n: saved.restoredCount })}</p>
           <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={busy} onClick={() => setAskingStartOver(true)}>{t("lp.bv.startOver")}</Button>
         </div>
@@ -478,7 +478,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       <BunchSection id="bunch-where" title={t("lp.bv.whereHead")}>
         {/* Q2492: the same rule and words as the one-item form; the server's rule is the same (declutter_start_checkout). */}
         <PlacesComeFirstLine />
-        <label className="block text-sm font-medium" htmlFor="bunch-address">{t("lp.bv.address")}</label>
+        <label className="block text-ds-13 font-medium" htmlFor="bunch-address">{t("lp.bv.address")}</label>
         <SellerAddressField id="bunch-address" ariaLabel={t("lp.bv.address")} className={input} value={pickupAddress} place={place}
           onChange={(a, city) => { setPickupAddress(a); setAreaLabel(city); }} onBlurred={() => {
             if (pickupAddress.trim().length < 5) return;
@@ -486,7 +486,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
             place.locate(pickupAddress).catch((e: unknown) => console.warn("[bunch] address check on blur:", e instanceof Error ? e.message : "unknown"));
           }} />
         <AddressNeedsExactSpot typedAddress={pickupAddress} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} />
-        <p className="text-xs text-muted-foreground">{t("lp.bv.sameForAll")}</p>
+        <p className="text-ds-11 text-muted-foreground">{t("lp.bv.sameForAll")}</p>
       </BunchSection>
       )}
 
@@ -494,7 +494,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           steps after it do (the address step or the items to check). */}
       {!allListed && (
       <BunchSection id="bunch-photos" title={firstStep === 1 && items.length === 0 ? t("lp.bv.addPhotos") : t("lp.bv.photosHead", { step: firstStep })}>
-        <p className="text-xs text-muted-foreground">{t("lp.bv.pickAll", { max: BUNCH_MAX_PHOTOS })}</p>
+        <p className="text-ds-11 text-muted-foreground">{t("lp.bv.pickAll", { max: BUNCH_MAX_PHOTOS })}</p>
         <HiddenFileInput ref={fileRef} accept="image/*" multiple id="bunch-files" aria-label={t("lp.bv.addPhotos")} disabled={blocked} onChange={(e) => void onPhotos(e.target.files)} />
         {blocked ? (
           <Button type="button" variant="outline" size="sm" disabled>{t("lp.bv.addPhotos")}</Button>
@@ -505,13 +505,13 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           </Button>
         )}
         {/* F339: what is sent, in small grey under the button, not before the seller has done anything. */}
-        <p className="text-xs text-muted-foreground" data-bunch-privacy="">{t("lp.bv.privacy")}</p>
+        <p className="text-ds-11 text-muted-foreground" data-bunch-privacy="">{t("lp.bv.privacy")}</p>
         {sorting && <ReadingPhotos adding={adding} sorting={sorting} found={found} />}
         {sorting && (
           <BunchIntake keys={photos.filter((p) => !items.some((it) => it.photoKeys.includes(p.key))).map((p) => p.key)} urls={thumbs}
             ready={adding?.ready ?? 0} total={adding?.total ?? 0} />
         )}
-        {sortNote && <p className="text-sm text-foreground" role="alert" data-bunch-note="">{sortNote}</p>}
+        {sortNote && <p className="text-ds-13 text-foreground" role="alert" data-bunch-note="">{sortNote}</p>}
       </BunchSection>
       )}
       {/* Area 06b L9: moving-day help after the photo step, not before step 1. */}
@@ -519,7 +519,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
 
       {items.length > 0 && (
         <BunchSection id="bunch-check" title={sortedCount > 0 ? t("lp.bv.checkHeadN", { step: firstStep + 1, ready: ready.length, total: sortedCount }) : t("lp.bv.checkHead", { step: firstStep + 1 })}>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-ds-11 text-muted-foreground">
             {t("lp.bv.fixIt")}
           </p>
           {/* Nothing on a card can change while a run works on it: a draft dropped mid-run would be listed or lost. */}

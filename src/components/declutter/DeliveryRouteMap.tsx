@@ -292,7 +292,7 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
               : nav?.line ? nav.line
               : here ? tr("ddw.map.arriving", { n: current.seq }) : tr("ddw.map.finding")}
           </p>
-          <Button type="button" variant="outline" size="sm" className="text-sm font-semibold"
+          <Button type="button" variant="outline" size="sm" className="text-ds-13 font-semibold"
             onClick={() => setTracking((t) => !t)} aria-pressed={tracking}>
             {tracking ? tr("ddv.map.stop") : tr("ddv.map.start")}
           </Button>

@@ -40,7 +40,7 @@ export function FoldedTimePicker({ id, openLabel, title, fieldLabel, confirmLabe
   };
   if (!open) {
     return (
-      <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" aria-expanded={false} disabled={pending} onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" size="sm" className="text-ds-13 font-semibold" aria-expanded={false} disabled={pending} onClick={() => setOpen(true)}>
         {openLabel}
       </Button>
     );
@@ -59,13 +59,13 @@ export function FoldedTimePicker({ id, openLabel, title, fieldLabel, confirmLabe
   };
   return (
     <div className="basis-full space-y-2" data-folded-time="">
-      <label htmlFor={id} className="block text-xs font-medium">{title}</label>
+      <label htmlFor={id} className="block text-ds-11 font-medium">{title}</label>
       <DateTimeField id={id} label={fieldLabel} value={value} onChange={setValue} />
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" disabled={pending || sending || !iso} onClick={() => { if (iso) void confirm(iso); }}>
+        <Button type="button" variant="outline" size="sm" className="text-ds-13 font-semibold" disabled={pending || sending || !iso} onClick={() => { if (iso) void confirm(iso); }}>
           {confirmLabel}
         </Button>
-        <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" onClick={close}>{t("dho.foldedCancel")}</Button>
+        <Button type="button" variant="outline" size="sm" className="text-ds-13 font-semibold" onClick={close}>{t("dho.foldedCancel")}</Button>
       </div>
     </div>
   );

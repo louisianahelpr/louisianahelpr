@@ -116,7 +116,7 @@ describe("tips on Declutter deliveries (Q2453)", () => {
   it("the Helpr sees the buyer's tip on that delivery, and the notice opens Deliver for pay where it shows", () => {
     const view = src("src/components/declutter/DeclutterDeliveryViews.tsx");
     expect(view).toContain("tipCents={tips.data?.get(t.task_id) ?? 0}");
-    expect(view).toContain('{tipCents > 0 && <p className="text-sm">{tr("ddw.v.tipped", { tip: formatPrice(tipCents) })}</p>}');
+    expect(view).toContain('{tipCents > 0 && <p className="text-ds-13">{tr("ddw.v.tipped", { tip: formatPrice(tipCents) })}</p>}');
     expect(src("src/lib/i18n/enDeclDeliver.ts")).toContain('"ddw.v.tipped": "The buyer tipped you {tip}.",');
     expect(flat("helpr_task_tip_paid")).toContain("'/declutter?view=deliver', r.tipper_id);");
     expect(src("src/lib/declutter/deliveryTip.ts")).toContain('.eq("helpr_id", userId).eq("payment_status", "paid")');

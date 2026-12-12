@@ -138,7 +138,7 @@ export function DeclutterGallery({ urls, display, category, title, icon, shape =
         </div>
         {urls.length > 1 && (
           <>
-            <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold tabular-nums text-white" aria-live="polite">
+            <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-ds-11 font-semibold tabular-nums text-white" aria-live="polite">
               <span className="sr-only">{wordInLang("ip.photo", "Photo")} </span>{at + 1}/{urls.length}
             </span>
             {/* Arrows for a mouse (no swipe on a desktop); a phone swipes. */}

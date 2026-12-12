@@ -33,7 +33,7 @@ import { t as tNow, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclPanels";
 
-const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-ds-13";
 
 export function ProblemPhotos({ paths }: { paths: string[] }) {
   const urls = useQuery({
@@ -93,7 +93,7 @@ export function DeclutterProblemDecided({ orderId, side, errorShownBelow = false
   if (!words) return null;
   const back = refundDecision && side === "buyer" ? refunded.data?.get(orderId) ?? 0 : 0;
   const line = back > 0 ? t("dpr.dec.refundAmt.buyer", { amount: formatPrice(back) }) : t(words);
-  return <p className="text-sm" data-problem-decided=""><span className="font-semibold">{t("dpr.decidedLabel")}</span> {line}</p>;
+  return <p className="text-ds-13" data-problem-decided=""><span className="font-semibold">{t("dpr.decidedLabel")}</span> {line}</p>;
 }
 
 /**
@@ -176,14 +176,14 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
   const reportNote = splitRefundNote(p.note ?? "");
   return (
     <section className="space-y-2 rounded-xl border border-border p-3" data-problem-sides="">
-      <p className="text-sm">
+      <p className="text-ds-13">
         <span className="font-semibold">{t(whose)}</span> "{reportNote.words}"
       </p>
       {reportNote.why && <p className="text-ds-13 text-muted-foreground" data-problem-refund-why="">{refundWhyLine(reportNote.why, t)}</p>}
       <ProblemPhotos paths={p.photo_paths ?? []} />
       {p.other_side_note && (
         <div className="space-y-1" data-problem-other-side="">
-          <p className="text-sm"><span className="font-semibold">{t(noShow ? (mine ? (`dpr.answered.${other}` as const) : "dpr.youAnswered") : mine ? (`dpr.otherSide.${other}` as const) : "dpr.yourSide")}</span> "{p.other_side_note}"</p>
+          <p className="text-ds-13"><span className="font-semibold">{t(noShow ? (mine ? (`dpr.answered.${other}` as const) : "dpr.youAnswered") : mine ? (`dpr.otherSide.${other}` as const) : "dpr.yourSide")}</span> "{p.other_side_note}"</p>
           <ProblemPhotos paths={p.other_side_photo_paths ?? []} />
         </div>
       )}
@@ -205,7 +205,7 @@ export function DeclutterProblemSides({ orderId, side }: { orderId: string; side
       )}
       {!mine && open && (
         <div className="space-y-2">
-          <label htmlFor={`dcl-side-${orderId}`} className="block text-xs font-medium">{t("dpr.sideLabel")}</label>
+          <label htmlFor={`dcl-side-${orderId}`} className="block text-ds-11 font-medium">{t("dpr.sideLabel")}</label>
           <Textarea id={`dcl-side-${orderId}`} className={input} maxLength={1000} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           <ProblemPhotoPicker files={photos} onChange={setPhotos} disabled={send.isPending} />
           {(p.other_side_photo_paths ?? []).length > 0 && <p className="text-ds-12 text-muted-foreground">{t("dpr.newPhotos")}</p>}

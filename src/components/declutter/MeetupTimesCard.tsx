@@ -59,7 +59,7 @@ export function MeetupTimesCard({ userId }: { userId: string }) {
         summary={saved.isLoading ? t("dsl.mt.loading") : rows.length ? weekHoursLine(toWindows(rows)) : t("dsl.mt.none")} />
       {open && (
         <div className="space-y-3 border-t border-border px-4 py-3">
-          <p className="text-xs text-muted-foreground">{t("dsl.mt.help")}</p>
+          <p className="text-ds-11 text-muted-foreground">{t("dsl.mt.help")}</p>
           <PickupTimesEditor windows={windows} setWindows={setWindows} />
           <div className="flex justify-end">
             <Button type="button" size="sm" disabled={save.isPending || !!problem} onClick={() => save.mutate()}>

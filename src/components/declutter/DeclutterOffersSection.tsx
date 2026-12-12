@@ -164,7 +164,7 @@ function OfferStatusChip({ o }: { o: MyOffer }) {
       : offerPastDue(o) ? tr("dof.st.expired")
         : offerChipWords(o);
   return (
-    <span className={`inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium${lapsed || ended || offerPastDue(o) ? " text-muted-foreground" : ""}`} data-offer-lapsed={lapsed ? "" : undefined} data-offer-ended-accept={ended ? outcome : undefined}>
+    <span className={`inline-flex rounded-full bg-muted px-2.5 py-1 text-ds-11 font-medium${lapsed || ended || offerPastDue(o) ? " text-muted-foreground" : ""}`} data-offer-lapsed={lapsed ? "" : undefined} data-offer-ended-accept={ended ? outcome : undefined}>
       {words}
     </span>
   );
@@ -297,7 +297,7 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           <Link to={`/declutter/item/${o.item_id}`} className="font-semibold text-foreground underline underline-offset-2">{t("dof.seeItem")}</Link>
         </p>
       )}
-      {underFloor && <p className="text-xs text-amber-700 dark:text-amber-300">{t("dof.underFloor", { price: formatPrice(o.floor_price_cents as number) })}</p>}
+      {underFloor && <p className="text-ds-11 text-amber-700 dark:text-amber-300">{t("dof.underFloor", { price: formatPrice(o.floor_price_cents as number) })}</p>}
       {o.status === "open" && !pastDue && (
         // The shared next-step line (owner 11-01 12:02 PM, "Next: <what> · <deadline>"; replaces lead 10-28's "Your turn to
         // answer. 3 hours left."): the viewer's move, or who it waits on, with the time left.
@@ -370,10 +370,10 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
           }}
         >
           {/* A shown label and a "$" in the field (deep audit #47: no "$" and no label). */}
-          <label className="block text-sm font-semibold" htmlFor={`counter-${o.offer_id}`}>{t("dof.yourPriceLabel")}</label>
+          <label className="block text-ds-13 font-semibold" htmlFor={`counter-${o.offer_id}`}>{t("dof.yourPriceLabel")}</label>
           <div className="flex gap-2">
             <div className="relative min-w-0 flex-1" data-counter-field="">
-              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground">$</span>
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ds-13 font-semibold text-muted-foreground">$</span>
               <Input
                 id={`counter-${o.offer_id}`}
                 inputMode="decimal"
@@ -401,14 +401,14 @@ function OfferRow({ o, linked = false, closed = false }: { o: MyOffer; linked?: 
       {/* Audit 1110 F357: while a counter waits on the buyer, Say no already ends the offer, so Take back shows only
           while the seller has the turn (which also keeps it off a Wanted reply, D4-3). */}
       {o.status === "open" && o.my_side === "buyer" && o.awaiting === "seller" && (
-        <InlineTextButton className="text-sm underline underline-offset-2" disabled={act.isPending} onClick={() => setWithdrawing(true)}>
+        <InlineTextButton className="text-ds-13 underline underline-offset-2" disabled={act.isPending} onClick={() => setWithdrawing(true)}>
           {t("dof.takeBack")}
         </InlineTextButton>
       )}
       {/* Q4-112 (DEC-089, DEC-098): the seller can take back their own price while it waits on the buyer (a counter, a
           Wanted reply, or one offer to a single saver). A send to several savers is one card with its own Cancel. */}
       {o.status === "open" && o.my_side === "seller" && o.awaiting === "buyer" && (
-        <InlineTextButton className="text-sm underline underline-offset-2" disabled={act.isPending} onClick={() => setWithdrawing(true)} data-seller-take-back="">
+        <InlineTextButton className="text-ds-13 underline underline-offset-2" disabled={act.isPending} onClick={() => setWithdrawing(true)} data-seller-take-back="">
           {t("dof.sellerTakeBack")}
         </InlineTextButton>
       )}
@@ -490,7 +490,7 @@ function SaverOfferGroup({ rows, saidNo }: { rows: MyOffer[]; saidNo: number }) 
           <p className="text-foreground">{names.join(", ")}</p>
         </details>
       )}
-      <InlineTextButton className="text-sm underline underline-offset-2" disabled={cancel.isPending} onClick={() => setCancelling(true)} data-saver-cancel="">
+      <InlineTextButton className="text-ds-13 underline underline-offset-2" disabled={cancel.isPending} onClick={() => setCancelling(true)} data-saver-cancel="">
         {t("dof.saverCancel")}
       </InlineTextButton>
       <ConfirmSheet open={cancelling} pending={cancel.isPending} onConfirm={() => cancel.mutate()} onClose={() => setCancelling(false)}
@@ -521,7 +521,7 @@ export function OffersSection({ side, onlyMyTurn = false, only = null, quietWhen
   if (offers.isError) {
     return <ErrorState variant="inline" title={t("dof.loadError")} body={declutterErrorMessage(offers.error)} onRetry={() => void offers.refetch()} />;
   }
-  if (offers.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dof.loading")}</p>;
+  if (offers.isLoading) return <p className="text-ds-13 text-muted-foreground" role="status">{t("dof.loading")}</p>;
   const mine = underChip((offers.data ?? []).filter((o) => o.my_side === side), only, (o) => offerBucket(o, side));
   if ((only || quietWhenEmpty) && mine.length === 0) return null;
   const myTurn = (o: MyOffer) => offerLive(o) && o.awaiting === side;
@@ -552,10 +552,10 @@ export function OffersSection({ side, onlyMyTurn = false, only = null, quietWhen
     <section className="space-y-2" aria-label={title}>
       <SectionHeading title={title} todo={toAnswer} todoWords={t("dof.toAnswer")} />
       {mine.length === 0 ? (
-        seller ? <NoSellerOffers /> : <p className="text-sm text-muted-foreground">{t("dof.noneMade")}</p>
+        seller ? <NoSellerOffers /> : <p className="text-ds-13 text-muted-foreground">{t("dof.noneMade")}</p>
       ) : shown.length === 0 ? (
         // Design audit 11-17 #19: with closed offers to show, the link row below is the whole answer.
-        !closed.length && <p className="text-sm text-muted-foreground">{t("dof.noneOpen")}</p>
+        !closed.length && <p className="text-ds-13 text-muted-foreground">{t("dof.noneOpen")}</p>
       ) : (
         <ul className="space-y-3">
           {shown.map((o) => {
@@ -571,7 +571,7 @@ export function OffersSection({ side, onlyMyTurn = false, only = null, quietWhen
       {closed.length > 0 && (
         <>
           {/* Design audit 11-17 #19: it read as body text; olive, semibold, with a chevron, it reads as the link it is. */}
-          <InlineTextButton className="inline-flex min-h-11 items-center gap-0.5 text-sm font-semibold text-[hsl(var(--olivewood))]" aria-expanded={closedOpen}
+          <InlineTextButton className="inline-flex min-h-11 items-center gap-0.5 text-ds-13 font-semibold text-[hsl(var(--olivewood))]" aria-expanded={closedOpen}
             onClick={() => setShowClosed(!closedOpen)} data-closed-offers-toggle="">
             {closedOpen ? t("dof.hideClosed") : closed.length === 1 ? t("dof.showClosed1", { n: 1 }) : t("dof.showClosedN", { n: closed.length })}
             <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 transition-transform ${closedOpen ? "rotate-180" : ""}`} />

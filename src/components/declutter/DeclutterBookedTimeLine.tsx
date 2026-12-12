@@ -25,6 +25,6 @@ export function usePorchWindowWords(order: PaidOrder, booked: string | null | un
 
 export function BookedTimeLine({ order, booked, label, windowWords }: { order: PaidOrder; booked: string; label: string; windowWords: string | null }) {
   return windowWords
-    ? <p className="text-sm" data-testid="declutter-porch-window">{order.side === "seller" ? t("dbk.leaveOut") : t("dbk.pickup")}: <span className="font-medium">{windowWords}</span></p>
-    : <p className="text-sm">{label}: <span className="font-medium">{when(booked)}</span> {t("dbk.thirtyMin")}</p>;
+    ? <p className="text-ds-13" data-testid="declutter-porch-window">{order.side === "seller" ? t("dbk.leaveOut") : t("dbk.pickup")}: <span className="font-medium">{windowWords}</span></p>
+    : <p className="text-ds-13">{label}: <span className="font-medium">{when(booked)}</span> {t("dbk.thirtyMin")}</p>;
 }

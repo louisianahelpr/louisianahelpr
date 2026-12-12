@@ -135,30 +135,30 @@ export function SellerDeliveryPicker({ sellerId, offer, state, slot, onSlot, onO
           {check.isPending ? wordInLang("dof.yo.checking", "Checking…") : wordInLang("dck.sd.check", "Check")}
         </Button>
         {failed ? (
-          <p id={errorId} role="alert" className="rounded-lg px-3 py-2 text-sm text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.10)" }}
+          <p id={errorId} role="alert" className="rounded-lg px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.10)" }}
             data-sd-check-failed="">
             {failed} {wordInLang("dck.sd.failedTail", "Delivery can't be booked until the address checks out. Try again, or choose another way to get it.")}
           </p>
         ) : checked !== null && state === "pick" ? (
-          <p className="rounded-lg bg-muted px-3 py-2 text-sm" data-sd-deliver-to="">
+          <p className="rounded-lg bg-muted px-3 py-2 text-ds-13" data-sd-deliver-to="">
             {wordInLang("dck.sd.deliveringTo", "Delivering to")} <span className="font-semibold">{checked}</span>. {wordInLang("dck.sd.seesAfterPay", "The seller sees this address only after you pay.")}
           </p>
         ) : (
-          <p className="text-xs text-muted-foreground" data-sd-address-needed="">{wordInLang("dck.sd.addressNeeded", "Type the full address and tap Check to see the delivery times. The seller sees it only after you pay.")}</p>
+          <p className="text-ds-11 text-muted-foreground" data-sd-address-needed="">{wordInLang("dck.sd.addressNeeded", "Type the full address and tap Check to see the delivery times. The seller sees it only after you pay.")}</p>
         )}
       </div>
       {state === "out_of_range" && (
-        <p className="rounded-lg bg-muted px-3 py-2 text-sm" role="status">{wordInLang("dck.sd.outOfRange", "The seller doesn't deliver that far. Choose another way to get it, or try another address.")}</p>
+        <p className="rounded-lg bg-muted px-3 py-2 text-ds-13" role="status">{wordInLang("dck.sd.outOfRange", "The seller doesn't deliver that far. Choose another way to get it, or try another address.")}</p>
       )}
       {state === "no_times" && (
-        <p className="rounded-lg bg-muted px-3 py-2 text-sm" role="status">{wordInLang("dck.sd.noTimes", "No delivery times are open in the next two weeks. Choose another way to get it.")}</p>
+        <p className="rounded-lg bg-muted px-3 py-2 text-ds-13" role="status">{wordInLang("dck.sd.noTimes", "No delivery times are open in the next two weeks. Choose another way to get it.")}</p>
       )}
       {state === "pick" && !failed && sellerDeliveryTermsLine(offer) && (
-        <p className="text-sm font-medium" data-sd-terms="">{sellerDeliveryTermsLine(offer)}</p>
+        <p className="text-ds-13 font-medium" data-sd-terms="">{sellerDeliveryTermsLine(offer)}</p>
       )}
       {state === "pick" && shownDay && checked !== null && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wordInLang("dck.sd.pickDay", "Pick a day")}</p>
+          <p className="text-ds-11 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wordInLang("dck.sd.pickDay", "Pick a day")}</p>
           <div role="radiogroup" aria-label={wordInLang("dck.sd.dayAria", "Delivery day")} className="flex flex-wrap gap-2">
             {days.map((d) => (
               <ChoicePill key={d.day} selected={d.day === shownDay.day} onClick={() => { setDay(d.day); if (!d.slots.some((s) => sameSlot(s, slot))) onSlot(null); }}>
@@ -166,7 +166,7 @@ export function SellerDeliveryPicker({ sellerId, offer, state, slot, onSlot, onO
               </ChoicePill>
             ))}
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wordInLang("dck.sd.pickTime", "Pick a time")}</p>
+          <p className="text-ds-11 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wordInLang("dck.sd.pickTime", "Pick a time")}</p>
           <div role="radiogroup" aria-label={wordInLang("dck.sd.timeAria", "Delivery time")} className="flex flex-wrap gap-2">
             {shownDay.slots.map((s) => (
               <ChoicePill key={s} selected={sameSlot(s, slot)} onClick={() => onSlot(s)}>
@@ -174,10 +174,10 @@ export function SellerDeliveryPicker({ sellerId, offer, state, slot, onSlot, onO
               </ChoicePill>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground" role="status">
+          <p className="text-ds-11 text-muted-foreground" role="status">
             {slot ? wordInLang("dck.sd.slotHeld", `Delivery ${slotLabel(slot, offer?.slot_minutes)}. We hold this time while you pay.`, { slot: slotLabel(slot, offer?.slot_minutes) }) : wordInLang("dck.sd.laTime", "Times are Louisiana time.")}
           </p>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wordInLang("dso.whenArrives", "When the seller arrives")}</p>
+          <p className="text-ds-11 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wordInLang("dso.whenArrives", "When the seller arrives")}</p>
           <div role="radiogroup" aria-label={wordInLang("dso.whenArrives", "When the seller arrives")} className="grid gap-2 sm:grid-cols-2">
             {(["leave", "hand"] as const).map((h) => (
               <ChoicePill key={h} selected={handoff === h} onClick={() => onHandoff(h)}

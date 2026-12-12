@@ -102,14 +102,14 @@ export function SalesWaiting({ emptyNotice = false }: { emptyNotice?: boolean } 
                   {/* A3-24 (audit 11-01): the shared next-step line with the hold's end (30 minutes for Buy now, 24 hours
                       after an accepted offer, the line's checkout_by); the button below is the way out.
                       DEC-151: a paid sale says the end in the buyer's own format (orderWhen, Central), once, in the sentence. */}
-                  <NextStep className="!text-sm" value={kind === "paid"
+                  <NextStep className="!text-ds-13" value={kind === "paid"
                     ? { who: "them", text: t("dsl.sw.paid.line", { by: orderWhen(l.checkout_by) }) }
                     : { who: "them", text: WORDS[kind].line, by: timeLeft(l.checkout_by) }} />
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="rounded-full text-sm font-semibold tracking-normal disabled:opacity-100"
+                    className="rounded-full text-ds-13 font-semibold tracking-normal disabled:opacity-100"
                     disabled={cancel.isPending || !l.item_id}
                     onClick={() => l.item_id && setAsking({ itemId: l.item_id, kind })}
                   >

@@ -119,7 +119,7 @@ export function DeliveryRoute({ userId, where }: { userId: string; where: { lat:
   if (route.isError) {
     return <ErrorState variant="inline" title={t("ddw.route.loadErr")} body={declutterErrorMessage(route.error)} onRetry={() => void route.refetch()} />;
   }
-  if (route.isLoading || !route.data) return <p className="text-sm text-muted-foreground" role="status">{t("ddw.route.loading")}</p>;
+  if (route.isLoading || !route.data) return <p className="text-ds-13 text-muted-foreground" role="status">{t("ddw.route.loading")}</p>;
   const { stops, miles, drive_minutes } = route.data;
   if (stops.length === 0) return null;
   const maps = routeMapsUrl(stops);

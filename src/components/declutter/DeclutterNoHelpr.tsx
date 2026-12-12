@@ -61,12 +61,12 @@ export function NoHelprChoice({ orderId, meet = false }: { orderId: string; meet
         {t(meet ? "dnh.bodyMeet" : "dnh.body", { delivery: formatPrice(c.delivery_refunded_cents), date: when(c.pickup_by) })}
       </p>
       {canMove && (
-        <Link to={`/post-job?declutterOrder=${encodeURIComponent(orderId)}&help=move`} className="link-standard text-sm font-semibold underline underline-offset-2" data-no-helpr-move=""
+        <Link to={`/post-job?declutterOrder=${encodeURIComponent(orderId)}&help=move`} className="link-standard text-ds-13 font-semibold underline underline-offset-2" data-no-helpr-move=""
           onClick={(e) => { if (underAge) { e.preventDefault(); explain("post"); } }} {...gatedProps("post")}>
           {t("dnh.noTruck")}
         </Link>
       )}
-      <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" disabled={cancel.isPending} onClick={() => setAsking(true)}>
+      <Button type="button" variant="outline" size="sm" className="text-ds-13 font-semibold" disabled={cancel.isPending} onClick={() => setAsking(true)}>
         {t("dnh.cancelBtn", { refund: formatPrice(c.refund_cents) })}
       </Button>
       <ConfirmSheet open={asking} title={t("dnh.sheetTitle")} confirmLabel={t("dnh.sheetConfirm")} cancelLabel={t("dnh.sheetKeep")} pending={cancel.isPending}
@@ -107,7 +107,7 @@ export function HelprNoShowReportButton({ orderId, taskId, slotStart, who, quiet
   if (now < new Date(slotStart).getTime() + 15 * 60_000) return null;
   return (
     <div>
-      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={send.isPending} onClick={() => setAsking(true)}>
+      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-ds-13 font-semibold"} disabled={send.isPending} onClick={() => setAsking(true)}>
         {t("ddw.nh.btn")}
       </Button>
       <ConfirmSheet open={asking} title={t("ddw.nh.q")} confirmLabel={t("ddw.nh.tellThem")} pending={send.isPending}
@@ -143,7 +143,7 @@ export function HelprNoShowAnswer({ taskId, sourceKind, userId }: { taskId: stri
   const r = report.data;
   if (!r || r.settled_at) return null;
   if (r.answered_at) {
-    return <p role="status" className="text-sm" data-helpr-no-show-answered="">{t("ddw.nh.youAnswered")}</p>;
+    return <p role="status" className="text-ds-13" data-helpr-no-show-answered="">{t("ddw.nh.youAnswered")}</p>;
   }
   const noteId = `helpr-no-show-answer-${taskId}`;
   return (
@@ -152,16 +152,16 @@ export function HelprNoShowAnswer({ taskId, sourceKind, userId }: { taskId: stri
       <p className="text-ds-13 text-muted-foreground">
         {t("ddw.nh.answerBy", { when: when(r.answer_by) })}
       </p>
-      <label htmlFor={noteId} className="block text-xs font-medium">{t("ddw.nh.whatHappened")}</label>
+      <label htmlFor={noteId} className="block text-ds-11 font-medium">{t("ddw.nh.whatHappened")}</label>
       <Textarea id={noteId} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15" />
       {userId && (
         <>
-          <label htmlFor={photoId} className="block text-xs font-medium">{t("ddw.nh.photo")}</label>
+          <label htmlFor={photoId} className="block text-ds-11 font-medium">{t("ddw.nh.photo")}</label>
           <PhotoPickButton id={photoId} picked={photo} disabled={answer.isPending} onPick={setPhoto} />
         </>
       )}
-      {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
-      <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
+      {failed && <p role="alert" className="text-ds-13 text-destructive-ink">{failed}</p>}
+      <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
         {t("ddw.nh.wasThere")}
       </Button>
       {/* FTU-1003: a Helpr who really missed it has an answer too. */}

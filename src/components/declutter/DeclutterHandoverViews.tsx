@@ -293,7 +293,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {order.handover === "delivery" && !view && <DeliveryDoneStatus free={items === 0} refunded={fullRefund} />}
           {/* An unsent payout's day waits on every hold read: the open problems and the refund request
               (declutter_payouts_due holds on an open problem or a running request; a declined one moves the day). */}
-          {order.side === "seller" && payout && items > 0 && !((holdUnknown || (refundRequests && !refund.isSuccess) || lastProblem.isLoading) && (payout.status === "pending" || payout.status === "failed")) && <p className="text-sm"><PayoutLineText line={payoutLine(payout, !!problem, {
+          {order.side === "seller" && payout && items > 0 && !((holdUnknown || (refundRequests && !refund.isSuccess) || lastProblem.isLoading) && (payout.status === "pending" || payout.status === "failed")) && <p className="text-ds-13"><PayoutLineText line={payoutLine(payout, !!problem, {
             handedOverAt: handoverRow.data?.confirmed_at ?? null, refundOpen: refundIsOpen(refundStatus), payoutReady, setupPaused, payoutChecking,
             declinedAt: refundStatus === "declined" ? refund.data?.request?.declined_at ?? null : null,
             refundAgreed: refundStatus === "agreed" ? refund.data?.request?.refund_status ?? "unknown" : null, saleDecided, })} />
@@ -328,7 +328,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {order.side === "seller" && <SellerDeliveryMoney itemsCents={items} problemOpen={!!problem} />}
           {order.deliveryTaskId
             ? <Suspense fallback={<HelprSpinner />}><OrderDeliveryPanel taskId={order.deliveryTaskId} side={order.side} orderId={order.orderId} askGot={askGot} problemForm={!problem} inCard={!!view} /></Suspense>
-            : <p className="text-sm text-muted-foreground">{t("dho.findingHelpr")}</p>}
+            : <p className="text-ds-13 text-muted-foreground">{t("dho.findingHelpr")}</p>}
           {/* BUY-22 / D2-9: the panel holds "Report a problem" until a Helpr has it or their pickup time is over
               (deliveryProblemTimeCame); still finding a Helpr, none. */}
         </>
@@ -336,7 +336,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
         <>
           {/* D-NEW11: the seller's side of "I'm on my way". The notice can be missed; the card says it too. */}
           {order.side === "seller" && !problem && buyerOnWayToday(booking) && (
-            <p className="text-sm font-semibold text-[hsl(var(--sage-ink))]" role="status" data-buyer-on-way="">{t("dho.buyerOnWay")}</p>
+            <p className="text-ds-13 font-semibold text-[hsl(var(--sage-ink))]" role="status" data-buyer-on-way="">{t("dho.buyerOnWay")}</p>
           )}
           {/* Q2425: a safe-spot meetup shows the public place, never the seller's home address. */}
           {order.side === "buyer" && order.handover !== "meetup" && <PickupAddresses lines={order.lines} />}
@@ -409,7 +409,7 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
   // LEAD-DOOR-PAYLINE: when the seller is paid is said once, in the sale card's money note (sellerPayoutRule, owner
   // 10-30 "Declutter handover money"). This line said it again and read as "paid 24 hours after Picked up". A free
   // claim has no money note, so it says what finishes the handover.
-  const rule = (words: string) => free ? <p className="text-sm text-muted-foreground">{words}</p> : null;
+  const rule = (words: string) => free ? <p className="text-ds-13 text-muted-foreground">{words}</p> : null;
   const [photo, setPhoto] = useState<File | null>(null);
   const [asking, setAsking] = useState(false);
   // The same checks as the button below: only when "I got it" would show (a meetup or door pickup waits for its time).
@@ -456,18 +456,18 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
     if (handoverRow.data?.no_show_reported_at) return null;
     // Owner 10-30: the seller's word waits for the buyer. Said once; toasts for a confirmation show nothing (toastPolicy).
     if (handoverRow.data?.seller_confirmed_at && !free) {
-      return <p role="status" className="text-sm text-foreground" data-seller-confirmed="">{t(meet ? "dho.saidHanded" : "dho.saidPicked")}</p>;
+      return <p role="status" className="text-ds-13 text-foreground" data-seller-confirmed="">{t(meet ? "dho.saidHanded" : "dho.saidPicked")}</p>;
     }
     // From the booked time only (the server checks again: before_pickup_time).
     if (Date.now() < new Date(slotStart).getTime()) {
       return free ? rule(t("dho.rule.from", { done, from }))
-        : <p className="text-sm text-muted-foreground">{t("dho.canTapFrom", { done, from })}</p>;
+        : <p className="text-ds-13 text-muted-foreground">{t("dho.canTapFrom", { done, from })}</p>;
     }
     return (
       <div className="space-y-2">
         {rule(t("dho.rule.now", { done }))}
         {/* DEC-195: with no spot on the order the server can't place a photo (not_at_meetup), so none is asked for. */}
-        {!meetsFromChat(order) && <><label htmlFor={fileId} className="block text-xs font-medium">{t("dho.photoLabel")}</label><PhotoPickButton id={fileId} picked={photo} disabled={pickedUp.isPending} onPick={setPhoto} /></>}
+        {!meetsFromChat(order) && <><label htmlFor={fileId} className="block text-ds-11 font-medium">{t("dho.photoLabel")}</label><PhotoPickButton id={fileId} picked={photo} disabled={pickedUp.isPending} onPick={setPhoto} /></>}
         {/* Polish audit 11-27 #12: the seller's next step is the card's one full-width 48px filled button. */}
         <Button type="button" variant="primary" size="md" className="w-full" disabled={pickedUp.isPending} onClick={() => setAsking(true)} data-seller-next-button="">
           {done}
@@ -492,7 +492,7 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
   // here_from_minutes_before).
   if ((order.handover === "meetup" || order.handover === "pickup_home") && !gotItOpen(slotStart)) {
     // Audit 11-10 F384: say WHEN the button appears, not only "an hour before".
-    return <p className="text-sm text-muted-foreground" data-got-it-wait="">{t(order.handover === "meetup" ? "dho.appearsMeet" : "dho.appearsPickup", { when: orderWhen(gotItOpensAt(slotStart)) })}</p>;
+    return <p className="text-ds-13 text-muted-foreground" data-got-it-wait="">{t(order.handover === "meetup" ? "dho.appearsMeet" : "dho.appearsPickup", { when: orderWhen(gotItOpensAt(slotStart)) })}</p>;
   }
   // Audit 1028 D1-12: its own block, so "I got it" never sits edge to edge with "Report a problem" below it.
   return (
@@ -566,11 +566,11 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
       {!booking.pickup_day && <PorchOutTime order={order} booking={booking} posted={posted} />}
       {dayOver ? (
         // DEC-171: photo in = nothing left; none = move the day while the one move is there, else talk to the buyer.
-        (held || !handoverRow.data || posted || handoverRow.data.no_show_reported_at) ? null : <p className="text-sm" data-porch-day-over="">{t(booking.pickup_day && (booking.seller_reschedules ?? 0) < 1 ? "dho.dayOverMove" : "dho.dayOverTalk")}</p>
+        (held || !handoverRow.data || posted || handoverRow.data.no_show_reported_at) ? null : <p className="text-ds-13" data-porch-day-over="">{t(booking.pickup_day && (booking.seller_reschedules ?? 0) < 1 ? "dho.dayOverMove" : "dho.dayOverTalk")}</p>
       ) : notYet ? (
         // Night audit sold states #3: the card's status line already says "Put it out <day> and post the porch photo";
         // this one says only what is not there yet.
-        <p className="text-sm" data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p>
+        <p className="text-ds-13" data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p>
       ) : (<>
       <label htmlFor={fileId} className="sr-only">
         {t(payWords ? "dho.sr.sellerPay" : "dho.sr.seller")}

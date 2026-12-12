@@ -153,14 +153,14 @@ export function HaulAwayItemLine({ row, itemId, itemStatus, optedIn = false }: {
     if (itemStatus === "ended" && itemId) return <ul><HaulAwayOptInRow itemId={itemId} rowClassName="flex items-center gap-3 pl-[68px] pt-2" /></ul>;
     if (itemStatus !== "paused" || !optedIn) return null;
     return (
-      <p className="text-xs text-muted-foreground" data-haul-state="paused">
+      <p className="text-ds-11 text-muted-foreground" data-haul-state="paused">
         {PAUSED_HAUL_AWAY_ITEM_LINE()}
       </p>
     );
   }
   if (row.state === "hauled") {
     return (
-      <p className="text-xs text-muted-foreground" data-haul-state="hauled">
+      <p className="text-ds-11 text-muted-foreground" data-haul-state="hauled">
         {t("dsl.haul.hauled")}{" "}
         {row.job_id && (
           <Link to={`/jobs/${row.job_id}`} className="font-medium text-foreground underline underline-offset-2">
@@ -172,7 +172,7 @@ export function HaulAwayItemLine({ row, itemId, itemStatus, optedIn = false }: {
   }
   if (row.state === "booked") {
     return (
-      <p className="text-xs text-muted-foreground" data-haul-state="booked">
+      <p className="text-ds-11 text-muted-foreground" data-haul-state="booked">
         {t("dsl.haul.booked")}{" "}
         {row.job_id && (
           <Link to={`/jobs/${row.job_id}`} className="font-medium text-foreground underline underline-offset-2">
@@ -184,7 +184,7 @@ export function HaulAwayItemLine({ row, itemId, itemStatus, optedIn = false }: {
   }
   if (row.state === "paying") {
     return (
-      <p className="text-xs text-muted-foreground" data-haul-state="paying">
+      <p className="text-ds-11 text-muted-foreground" data-haul-state="paying">
         {/* DEC-540 (fix queue 12-03): the line names the job and links there to finish paying (it has Pay to post). */}
         {row.job_id ? t("dsl.haul.payingOpen") : t("dsl.haul.payingWait")}{" "}
         {row.job_id ? (
@@ -197,7 +197,7 @@ export function HaulAwayItemLine({ row, itemId, itemStatus, optedIn = false }: {
   }
   if (row.state === "unpaid") {
     return (
-      <p className="text-xs text-muted-foreground" data-haul-state="unpaid">
+      <p className="text-ds-11 text-muted-foreground" data-haul-state="unpaid">
         {t("dsl.haul.unpaid")}
       </p>
     );
@@ -217,7 +217,7 @@ export function HaulAwayTooSoonTip({ rows, isFree }: { rows: HaulAwayRow[]; isFr
   const days = t(d === 1 ? "dsl.haul.day" : "dsl.haul.days", { n: d });
   const allFree = waiting.every((r) => isFree(r.item_id));
   return (
-    <p className="text-xs text-muted-foreground" data-haul-tip="too_soon">
+    <p className="text-ds-11 text-muted-foreground" data-haul-tip="too_soon">
       {allFree ? t("dsl.haul.tipFree", { days }) : t("dsl.haul.tipSell", { days })}
     </p>
   );

@@ -2,7 +2,7 @@
  * Q5-32 (Declutter: Free items and donations). DEC-400, FTU-0721, DEC-402 and DEC-411 were already fixed on the train
  * (checked below so they stay fixed); this packet fixes FTU-0719, FTU-1330, DEC-409, FTU-0735, DEC-407 and DEC-397.
  */
-// @mutate supabase/migrations/20261211210250_q5_32_free_alert_and_reopen.sql | AND (v_free OR (SELECT count(*) | AND ((SELECT count(*)
+// @mutate supabase/migrations/20261212100000_ftud_free_notices_no_strike_cap_porch.sql | AND (v_free OR (SELECT count(*) | AND ((SELECT count(*)
 // @mutate supabase/migrations/20261211210250_q5_32_free_alert_and_reopen.sql | AND (q.pickup_at IS NULL OR q.pickup_at > now() + interval '30 minutes') | AND true
 // @mutate src/components/declutter/FreeAsksToPick.tsx | #free-requests` | `
 import { describe, it, expect, vi } from "vitest";
@@ -83,7 +83,7 @@ describe("Q5-32", () => {
 
   it("DEC-409 + FTU-0719: the Requests pill and the giver's notice open #free-requests; Spanish names the Vendiendo tab", () => {
     expect(read("src/components/declutter/DeclutterHomeView.tsx")).toContain("`/declutter/item/${item.id}#free-requests`} data-free-request-count");
-    expect(read("supabase/migrations/20261211210250_q5_32_free_alert_and_reopen.sql")).toContain("NEW.id::text || '#free-requests'");
+    expect(body("declutter_free_asks_reopen_on_back_up")).toContain("NEW.id::text || '#free-requests'");
     const es = read("src/lib/i18n/esDeclutter.ts");
     expect(es).toContain("se lo da en Vendiendo.");
     expect(es).toContain("se los da en Vendiendo.");

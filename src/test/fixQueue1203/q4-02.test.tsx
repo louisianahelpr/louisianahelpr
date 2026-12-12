@@ -22,6 +22,7 @@
  * @mutate supabase/migrations/20261207034903_declutter_admin_redeliver_after_seller_no_show.sql |   PERFORM public.helpr_task_log(v_task.id, 'released', NULL, |   PERFORM public.helpr_task_log(v_task.id, 'released', v_uid,
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && ( |       {false && (
  * @mutate src/components/admin/settings/DeclutterRedeliver.tsx |   const allowed = fault === "seller" \|\| fault === "none"; |   const allowed = true;
+ * @mutate src/components/admin/settings/DeclutterRedeliver.tsx | onClick={() => setAsking(true)} | onClick={() => redeliver.mutate()}
  * Behaviour (DEC-204): src/test/pglite/declutterAdminRedeliverAfterSellerNoShow.pglite.mjs (3x; NEW_MIGRATION=skip is red with 19 failures,
  * MUTANT=anyProblem/noDeadline/noReopen each red, measured 2026-12-07; review fix: with the earlier helpr_task_reopen
  * build restored it is red with 5 failures (buyer 2 and seller 2 notices incl. "can't make it", admin as actor), and
@@ -139,8 +140,9 @@ describe("Q4-02 Declutter delivery", () => {
     expect(words).toMatch(/told the day once a Helpr takes it/);
     expect(HANDOVER_WORDS.delivery).toBe(words);
     expect(esDeclPanels["ho.words.delivery"]).toMatch(/puerta con una foto/);
-    expect(enDeclBuy["dbuy.co.noHelprRefund"]).toMatch(/You can offer the Helpr more while you wait\.$/);
-    expect(esDeclPanels["dbuy.co.noHelprRefund"]).toMatch(/ofrecerle más al Helpr\.$/);
+    // FTUD-110: checkout's fine print is one short line now; "offer more pay" lives on the waiting order (ddv.raise.open).
+    expect(enDeclBuy["dbuy.co.noHelprRefund"]).toBe("If no Helpr takes it in 2 days, what you paid for delivery comes back.");
+    expect(enDeclSell["ddv.raise.open"]).toBe("No Helpr yet? Offer more pay");
   });
 
   it("DEC-217: the empty open-deliveries state points to Go online above", () => {
@@ -270,7 +272,7 @@ describe("Q4-02 Declutter delivery", () => {
     wrap(<NoHelprChoice orderId="o1" />);
     expect(await screen.findByText(/Once you book a time, the sale goes ahead\./)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cancel and get $42.87 back" }));
-    expect(await screen.findByText(/You get \$42\.87 back: what you paid for the item, less the card cost\. The \$18 you paid for delivery is already on its way back\. No strike\./)).toBeTruthy();
+    expect(await screen.findByText(/You get \$42\.87 back: the \$45 you paid for the item, less the card cost, which we don't get back when a sale is cancelled\. The \$18 you paid for delivery is already on its way back\. No strike\./)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Keep the sale" })).toBeTruthy();
     // membersSeeNoFeeWords (owner 2026-10-25): no fee named, no fee number.
     const text = document.body.textContent ?? "";
@@ -455,6 +457,10 @@ describe("Q4-02 Declutter delivery", () => {
     off.unmount();
     wrap(<DeclutterRedeliver problemId="p9" fault="seller" strike note="late" busy={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Send it to another Helpr" }));
+    // FTUD-216: nothing is sent before the confirm, which says the seller gets a strike.
+    expect(h.redeliver).toEqual([]);
+    expect(await screen.findByText(/The seller gets a strike\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Yes, send it" }));
     await vi.waitFor(() => expect(h.redeliver).toEqual([["p9", "seller", true, "late"]]));
     cleanup();
     // Buyer and seller read what was decided on the order card, in English and Spanish.

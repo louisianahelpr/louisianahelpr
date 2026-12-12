@@ -26,7 +26,7 @@ export const enFreeAsk = {
   "fask.timeAria": "Pickup time on {day}",
   "fask.noteLead": "{name} picks who gets it. If it's you, ",
   "fask.theTimeYouPick": "the time you pick",
-  "fask.noteTail": " is already set, and you'll get the address. If you miss it, free asks pause for 30 days.",
+  "fask.noteTail": " is already set, and you'll get the address. If you miss it, you get one new time. Miss again and free asks pause for 30 days.",
   "fask.changeTo": "Change to {time}",
   "fask.askAt": "Ask for it · {time}",
   "fask.pickNew": "Pick a new time",

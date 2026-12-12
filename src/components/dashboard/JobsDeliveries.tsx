@@ -19,7 +19,7 @@ import { fetchOpenTasks, type OpenTask } from "@/lib/helprTasks/api";
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { deliveriesForJobs, type JobsBoardFilters } from "@/lib/helprTasks/jobsBoard";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { useLanguage } from "@/lib/i18n/language";
+import { getLang, useLanguage } from "@/lib/i18n/language";
 
 /** The jobs stay the list's subject: this many deliveries, then a link to the rest on the Deliver tab. */
 const JOBS_DELIVERIES_SHOWN = 3;
@@ -29,6 +29,12 @@ const sizeWord = (size: OpenTask["size"]) =>
   size === "xl" ? wordInLang("jh.dlv.sizeXl", "Needs a truck and two people")
     : size === "large" ? wordInLang("jh.dlv.sizeLarge", "Needs a truck")
       : wordInLang("jh.dlv.sizeSmall", "Fits in a car");
+
+/** FTUD-114: "Pick up by Sun · 7 mi", the pickup deadline's day in Central time and the trip's miles, before a tap. */
+export function pickupByLine(latestPickupAt: string, tripMiles: number): string {
+  const day = new Date(latestPickupAt).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", timeZone: "America/Chicago" });
+  return wordInLang("jh.dlv.by", `Pick up by ${day} · ${tripMiles} mi`, { day, mi: tripMiles });
+}
 
 export interface JobsDeliveriesProps {
   userId: string;
@@ -69,6 +75,7 @@ export default function JobsDeliveries({ userId, where, filters, refreshKey }: J
                     {wordInLang("jh.dlv.route", `${t.pickup_area} to ${t.dropoff_area}`, { from: t.pickup_area, to: t.dropoff_area })}
                     {" · "}{sizeWord(t.size)}
                   </span>
+                  <span className="block text-ds-12 text-muted-foreground" data-jobs-delivery-by="">{pickupByLine(t.latest_pickup_at, t.trip_miles)}</span>
                 </span>
                 {/* The Deliver card's own figure: what this Helpr takes home, not shown until the setup fee is known. */}
                 {feeKnown && (

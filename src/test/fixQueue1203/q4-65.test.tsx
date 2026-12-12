@@ -63,9 +63,9 @@ describe("Q4-65 Selling tab and seller tools", () => {
 
   it("DEC-358 FTU-1187: Manage says Take down, not Delete, for what is a take-down kept in history", () => {
     expect(enListingParts["lp.m.delete"]).toBe("Take down");
-    expect(enListingParts["lp.m.takeDownBody"]).toBe("Off Declutter now. It stays in your Selling history.");
+    expect(enListingParts["lp.m.takeDownBody"]).toBe("Photos deleted, can't be undone. Pausing keeps everything."); // FTUD-122
     expect(enListingParts["lp.m.tDelete"]).toBe("Take this listing down?");
-    expect(enListingParts["lp.m.tDeleted"]).toBe("Taken down. {title} is under History in Selling if you want it back.");
+    expect(enListingParts["lp.m.tDeleted"]).toBe("Taken down. {title} is under History in Selling. To sell it again, you'll add new photos."); // FTUD-122
     // FTU-0854 (this packet, later): a price listed too low is raised in place, so lp.m.pRaise no longer sends the
     // seller to take it down; the loop below still holds it to no "Delete".
     for (const k of ["lp.m.delete", "lp.m.tDelete", "lp.m.tDeleted", "lp.m.deleting", "lp.m.pRaise"] as const) {

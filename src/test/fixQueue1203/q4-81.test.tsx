@@ -165,7 +165,7 @@ describe("Q4-81 free items", () => {
     const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" }).format(new Date(soon)).replace(":00", "");
     expect(line?.textContent).toContain("Next: pick who gets it · by ");
     expect(line?.textContent).toContain(when);
-    expect(line?.querySelector("[data-next-step-body]")?.textContent).toBe("Each ask ends at its pickup time if you haven't picked by then.");
+    expect(line?.querySelector("[data-next-step-body]")?.textContent).toBe("Pick by then or the first ask ends. Each ask ends at its own pickup time if you haven't picked.");
     // FTUD-308: Al M.'s pickup time has passed, so the ask can't be picked and is hidden (no grey row); two remain.
     expect(screen.getByRole("heading", { name: "Who asked (2)" })).toBeTruthy();
     expect(screen.queryByText("Al M.")).toBeNull();
@@ -198,7 +198,7 @@ describe("Q4-81 free items", () => {
     expect(steps[0]).toMatch(/nothing is charged/);
     expect(steps[1]).toMatch(/sees your name, your rating and how many pickups/);
     expect(steps[2]).toMatch(/If they haven't picked by your time, your ask ends\./);
-    expect(steps[3]).toMatch(/If you miss it, free asks pause for 30 days\./);
+    expect(steps[3]).toMatch(/Miss it and you get one new time\. Miss again and free asks pause for 30 days\./);
     expect(steps[4]).toMatch(/take back an ask any time/);
   });
 
@@ -312,8 +312,8 @@ describe("Q4-81 Selling's free items to give", () => {
     show(<FreeAsksToPick rows={[{ item_id: "i1", title: "Crib", asked: 2, first_at: "2026-12-01T00:00:00Z", first_pickup_at: soon }]} />);
     const sub = document.querySelector("[data-free-ask-sub]") as HTMLElement;
     expect(sub.textContent).toBe(`Free · 2 asked · ${firstPickupWords(soon)}`);
-    // DEC-405 (Q5-31, 26d1be4937): one date style everywhere, "Tue, Dec 8, 3 PM" (was "Tue, 12/8, 3 PM").
-    expect(firstPickupWords(soon)).toMatch(/^first pickup (today \d{1,2}(:\d{2})?\s[AP]M|\w{3}, \w{3} \d{1,2}, \d{1,2}(:\d{2})?\s[AP]M)$/);
+    // DEC-405 (Q5-31): one date style everywhere; FTUD (M10) words it as when to pick by.
+    expect(firstPickupWords(soon)).toMatch(/^pick by (today \d{1,2}(:\d{2})?\s[AP]M|\w{3}, \w{3} \d{1,2}, \d{1,2}(:\d{2})?\s[AP]M) or the first ask ends$/);
     cleanup();
     // No pickup time on file (an older ask): the line as before.
     show(<FreeAsksToPick rows={[{ item_id: "i1", title: "Crib", asked: 1, first_at: "2026-12-01T00:00:00Z" }]} />);

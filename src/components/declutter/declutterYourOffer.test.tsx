@@ -222,12 +222,12 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     // Owner 11-01 (Mockup 3): the button opens the sheet; the asker picks a time, and the ask carries it.
     // @mutate src/components/declutter/FreeAskSheet.tsx |     mutationFn: (iso: string) => requestFreeAt(item.id, iso), |     mutationFn: (iso: string) => requestFreeAt(item.id, new Date().toISOString()),
-    // @mutate src/lib/i18n/enFreeAsk.ts |   "fask.noteTail": " is already set, and you'll get the address. If you miss it, free asks pause for 30 days.", |   "fask.noteTail": ". If it's you, you'll confirm the pickup and get the address.",
+    // @mutate src/lib/i18n/enFreeAsk.ts |   "fask.noteTail": " is already set, and you'll get the address. If you miss it, you get one new time. Miss again and free asks pause for 30 days.", |   "fask.noteTail": ". If it's you, you'll confirm the pickup and get the address.",
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     const firstTime = within(times).getAllByRole("button")[0];
     fireEvent.click(firstTime);
     const note = document.querySelector("[data-sheet-note]")!;
-    expect(note.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If you miss it, free asks pause for 30 days\.$/);
+    expect(note.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If you miss it, you get one new time\. Miss again and free asks pause for 30 days\.$/);
     expect(state.claimed).toBe(0);
     const send = screen.getByRole("button", { name: /^Ask for it · / });
     expect(send.textContent).toContain(note.querySelector("strong")!.textContent!);
@@ -260,7 +260,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(within(times).getAllByRole("button")[0]);
-    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If you miss it, free asks pause for 30 days\.$/);
+    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If you miss it, you get one new time\. Miss again and free asks pause for 30 days\.$/);
     fireEvent.click(screen.getByRole("button", { name: /^Ask for it · / }));
     await waitFor(() => expect(state.claimed).toBe(1));
   });
@@ -273,7 +273,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
     fireEvent.click(ask);
     const times = await screen.findByRole("group", { name: /^Pickup time on / });
     fireEvent.click(within(times).getAllByRole("button")[0]);
-    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If you miss it, free asks pause for 30 days\.$/);
+    expect(document.querySelector("[data-sheet-note]")!.textContent).toMatch(/^Lexi picks who gets it\. If it's you, .+ is already set, and you'll get the address\. If you miss it, you get one new time\. Miss again and free asks pause for 30 days\.$/);
   });
 
   // B106 (item page shots 11-01): the note under Ask for it had a tall gap between its two lines (noteH 60 for two

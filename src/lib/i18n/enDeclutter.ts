@@ -55,6 +55,8 @@ export const enDeclutter = {
   "decl.item.about": "About this item",
   "decl.item.category": "Category",
   "decl.item.size": "Delivery size",
+  // FTUD-127: a paused listing's preview says buyers see it once it's back on sale.
+  "decl.item.previewPaused": "Paused. Buyers see this once it's back on sale",
   "decl.item.previewTitle": "This is what buyers see",
   "decl.item.previewBack": "Back to your listing",
   "decl.item.conditionSr": "Condition: ",
@@ -126,6 +128,13 @@ export const enDeclutter = {
   "decl.st.claimedWaiting": "Claimed · waiting for pickup",
   "decl.help.draft": "Finish the listing to put it up for sale.",
   "decl.help.pending_review": "Our automatic check flagged something, or it didn't finish, so someone from Louisiana Helpr is looking at it before buyers see it. You'll get a notice when it's done.",
+  // FTUD-169: why a held listing is held, how long, and what she can do meanwhile.
+  "decl.held.flagged": "Our photo check thought this might not be allowed. Someone looks at it, usually within a day. Nothing is deleted.",
+  "decl.held.unfinished": "Our photo check didn't finish, so someone looks at it instead, usually within a day.",
+  "decl.held.change": "Want to change something? Take it down, then relist it with your changes.",
+  "decl.held.takeDown": "Take it down",
+  "decl.held.takingDown": "Taking it down…",
+  "decl.held.takenDown": "Taken down. Buyers never saw it.",
   "decl.help.rejected": "This listing wasn't approved. The reason is below. Fix it and send it again.",
   "decl.help.removed": "Taken down by Louisiana Helpr. The reason is below. A removed listing can't come back.",
   "decl.help.paused": "Hidden from buyers. Put it back on sale any time.",

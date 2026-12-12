@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { relistListing, reopenListing } from "@/lib/declutter/api";
+import { relistListing, reopenListing, withdrawItem } from "@/lib/declutter/api";
 import { fetchMyEndedPutBack } from "@/lib/declutter/endedPutBack";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import "@/lib/i18n/enDeclutter";
@@ -46,6 +46,27 @@ export function ReopenListingButton({ itemId, quiet = false, kind = "relist" }: 
     <Button type="button" size="sm" variant={quiet ? "outline" : undefined} className={quiet ? "rounded-full" : undefined} disabled={reopen.isPending}
       onClick={() => reopen.mutate(itemId)} data-reopen-kind={kind}>
       {reopen.isPending ? t(words.pending) : t(words.label)}
+    </Button>
+  );
+}
+
+/**
+ * FTUD-169: take down a listing the photo check is holding (declutter_withdraw_item allows pending_review). It becomes
+ * 'withdrawn', which offers Relist, so she can change it and put it up again.
+ */
+export function HeldTakeDownButton({ itemId }: { itemId: string }) {
+  const qc = useQueryClient();
+  const down = useMutation({
+    mutationFn: () => withdrawItem(itemId),
+    onSuccess: () => {
+      toast(t("decl.held.takenDown"));
+      void qc.invalidateQueries({ queryKey: ["declutter"] });
+    },
+    onError: (err) => toast.error(declutterErrorMessage(err)),
+  });
+  return (
+    <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={down.isPending} onClick={() => down.mutate()} data-held-take-down={itemId}>
+      {down.isPending ? t("decl.held.takingDown") : t("decl.held.takeDown")}
     </Button>
   );
 }

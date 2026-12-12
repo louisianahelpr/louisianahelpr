@@ -14,7 +14,7 @@
  * @mutate supabase/migrations/20261209210500_task_view_end_reason.sql | WHEN v_role IN ('helpr', 'customer', 'pickup_contact') THEN t.stuck_choice END | WHEN v_role IN ('helpr', 'customer') THEN t.stuck_choice END
  * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql |      OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN |      OR public.declutter_member_out(v_p.user_id)\n     OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |      AND p.anonymized_at IS NULL\n     AND NOT COALESCE(public.member_under_18(p.user_id), true) |      AND p.anonymized_at IS NULL\n     AND public.declutter_member_out(p.user_id) IS NOT TRUE\n     AND NOT COALESCE(public.member_under_18(p.user_id), true)
- * @mutate src/lib/i18n/enDeclSell.ts | and the third puts your whole account under review. Backing out | Backing out
+ * @mutate src/lib/i18n/enDeclSell.ts | and the third puts your whole account under review. Strikes don't go away | Strikes don't go away
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late ? tr("ddv.strikeLadder") : tr("ddv.backOutWeekly"), |           late ? null : tr("ddv.backOutWeekly"),
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |                 picked.value === "cant_finish" ? t("ddv.strikeLadder") : null, |                 null,
  * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | format('Your Helpr says %s. This is about %s. | format('%sAbout %s.
@@ -104,12 +104,16 @@ describe("fix queue 12-03 Q1-07", () => {
   });
 
   it("DEC-199: the Deliver rules, the Back out sheet and 'I can't finish' say what a delivery strike leads to", () => {
-    const rules = enDeclSell["ddv.rules"];
+    const rules = [enDeclSell["ddv.rule.warn"], enDeclSell["ddv.rule.when"], enDeclSell["ddv.rule.limits"]].join(" ");
+    // FTUD-116: the bullets lead with the first strike being only a warning.
+    expect(enDeclSell["ddv.rule.warn"]).toMatch(/^Your first delivery strike is just a warning/);
     for (const words of ["Strikes don't go away", "the second is a final warning", "the third puts your whole account under review",
-      "can't finish a delivery you picked up", "3 deliveries in 7 days"]) {
+      "unable to finish a delivery you picked up", "3 deliveries in 7 days",
+      // FTUD-170 (M10): a delivery strike is a separate count from Declutter strikes.
+      "separate from Declutter strikes"]) {
       expect(rules).toContain(words);
     }
-    expect(esDeclSell["ddv.rules"]).toContain("toda su cuenta en revisión");
+    expect(esDeclSell["ddv.rule.warn"]).toContain("toda su cuenta en revisión");
     expect(enDeclSell["ddv.strikeLadder"]).toContain("the third puts your whole account under review");
     expect(code("src/components/declutter/DeclutterDeliveryViews.tsx")).toContain('late ? tr("ddv.strikeLadder") : tr("ddv.backOutWeekly"),');
     expect(code("src/components/declutter/DeliveryCantFinish.tsx")).toContain('picked.value === "cant_finish" ? t("ddv.strikeLadder") : null,');

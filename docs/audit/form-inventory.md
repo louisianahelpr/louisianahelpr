@@ -42,6 +42,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/AdminAuditLog.tsx` | checkbox/switch/radio×1 |  |  | audit-show-test |
 | `src/components/admin/AdminBanReview.tsx` | textarea×2 |  |  | ban-review-member-reason · Dismissal note |
 | `src/components/admin/AdminCredentialQueue.tsx` | input×2, textarea×1 | checkbox |  | Credential rejection reason · e.g. The photo is blurry · Open credential document |
+| `src/components/admin/AdminDeclutter.tsx` | checkbox/switch/radio×1 |  |  | dcl-page-show-test · dcl-problems · dcl-flagged · dcl-waiting · dcl-review · dcl-find |
 | `src/components/admin/adminDisputes/DisputeCard.tsx` | input×1, textarea×4 | range | 500, 1000 | e.g. the job was never paid for · admin-dispute-party · Helpr |
 | `src/components/admin/AdminExceptionQueue.tsx` | input×1, textarea×2 | checkbox |  | Resolution note |
 | `src/components/admin/AdminFraudDashboard.tsx` | select×1 |  |  | Flag type |
@@ -87,13 +88,12 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/settings/AbuseLimitsCard.tsx` | input×1 | number |  | No limit |
 | `src/components/admin/settings/AdminUserSearchField.tsx` | input×1 | search |  | Clear search |
 | `src/components/admin/settings/CategorySuggestionsCard.tsx` | input×1 | text | 300 | Approved, not added yet |
-| `src/components/admin/settings/DeclutterProblemPeople.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/admin/settings/DeclutterProblemsCard.tsx` | input×5, textarea×1 | radio, checkbox, text | 1000 | 0.00 |
 | `src/components/admin/settings/DeclutterReviewCard.tsx` | input×1, checkbox/switch/radio×1 | text | 500 | dcl-show-test |
-| `src/components/admin/settings/DeclutterShippingClaimsCard.tsx` | input×5, textarea×2 | text | 200, 500 | ship-claims-due · Transfer id or check number · ship-claimable-orders · ship-claim-record · Order id · Claim number · Amount the claim paid · Amount paid, like 24.50 |
-| `src/components/admin/settings/DonationPartnersCard.tsx` | input×7 | text, checkbox | 60, 80, 200, 300 | East Baton Rouge · Goodwill Mid-City · 30.4515 · -91.1871 |
+| `src/components/admin/settings/DeclutterShippingClaimsCard.tsx` | input×5, textarea×2 | text | 200, 500 | ship-claims-due · Transfer id or check number · ship-claimable-orders · ship-claim-record · dcl-claim-order · Order id or its first 8 characters · dcl-claim-ref · From the carrier |
+| `src/components/admin/settings/DonationPartnersCard.tsx` | input×6 | text, checkbox | 60, 80, 300 | East Baton Rouge · Goodwill Mid-City · 30.4515 · -91.1871 |
 | `src/components/admin/settings/HomesListingsCard.tsx` | input×2 | text | 100 | homes-open-listing · Reason (the owner sees it) · homes-taken-down · Why it is lifted (kept in the audit log) · Link code, headline or ZIP |
-| `src/components/admin/settings/MeetupSpotsCard.tsx` | input×7 | text, checkbox | 60, 80, 200, 300 | East Baton Rouge · BRPD Safe Exchange Zone · 30.4515 · -91.1871 · Lit lot, cameras, open 24 hours |
+| `src/components/admin/settings/MeetupSpotsCard.tsx` | input×6 | text, checkbox | 60, 80, 300 | East Baton Rouge · BRPD Safe Exchange Zone · 30.4515 · -91.1871 · Lit lot, cameras, open 24 hours |
 | `src/components/admin/settings/MinSupportedBuildCard.tsx` | input×1 | number |  | minBuild |
 | `src/components/admin/settings/RentalsOwnershipCard.tsx` | input×2 | text |  | ID note (required to reject) · takedown-address-match · Note (required to reject) · landlord-review-group |
 | `src/components/admin/settings/ShopItemsReviewCard.tsx` | input×1 | text | 500 | shop-item-review-options |
@@ -103,6 +103,12 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/userDetail/DeclutterManagers.tsx` | textarea×1 |  | 500 | declutter-managers · Why you |
 | `src/components/admin/userDetail/JobsTab.tsx` | select×1 |  |  | Job role filter |
 | `src/components/admin/userDetail/UserAuditLog.tsx` | textarea×1, checkbox/switch/radio×1 |  |  | Reason for reversing this strike |
+
+## /admin, /declutter, /declutter/sell, /declutter/settings
+
+| File | Controls | input types | maxLength | hints |
+|---|---|---|---|---|
+| `src/components/postjob/AddressAutocomplete.tsx` | input×1 | text | 200 |  |
 
 ## /admin, /declutter/item/:id
 
@@ -230,12 +236,6 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/DeliveryTalk.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/declutter/paidOrders.ts` | input×1, date/calendar×1 | datetime-local |  |  |
 
-## /declutter, /declutter/sell, /declutter/settings
-
-| File | Controls | input types | maxLength | hints |
-|---|---|---|---|---|
-| `src/components/postjob/AddressAutocomplete.tsx` | input×1 | text | 200 |  |
-
 ## /declutter, /declutter/sell, /declutter/settings, /declutter/item/:id
 
 | File | Controls | input types | maxLength | hints |
@@ -246,7 +246,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/declutter/ShipToMe.tsx` | input×3 | text | 10 |  |
+| `src/components/declutter/ShipToMe.tsx` | input×4 | text | 100, 10 |  |
 
 ## /declutter/item/:id
 

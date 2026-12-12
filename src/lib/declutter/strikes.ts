@@ -34,17 +34,23 @@ export async function fetchMyActiveStrikes(userId: string): Promise<number> {
 }
 
 /** Deep audit 11-22 #40: why each active strike was given and when it goes away (read only when "Why?" is tapped). */
-export async function fetchMyActiveStrikeReasons(userId: string): Promise<{ reason: string; expires_at: string }[]> {
+export type StrikeReasonRow = { reason: string; expires_at: string; item_title: string | null };
+/** FTUD-168: each reason also names its item (declutter_strikes.item_id -> declutter_items.title); null when unreadable. */
+export async function fetchMyActiveStrikeReasons(userId: string): Promise<StrikeReasonRow[]> {
   const rows = unwrap(
     await supabase
       .from("declutter_strikes")
-      .select("reason, expires_at")
+      .select("reason, expires_at, item:declutter_items(title)")
       .eq("user_id", userId)
       .is("removed_at", null)
       .gt("expires_at", new Date().toISOString())
       .order("given_at", { ascending: true }),
   );
-  return (rows ?? []) as { reason: string; expires_at: string }[];
+  type Row = { reason: string; expires_at: string; item?: { title: string | null } | { title: string | null }[] | null };
+  return ((rows ?? []) as Row[]).map((r) => {
+    const item = Array.isArray(r.item) ? r.item[0] : r.item;
+    return { reason: r.reason, expires_at: r.expires_at, item_title: item?.title?.trim() || null };
+  });
 }
 
 /**
@@ -108,3 +114,20 @@ export async function fetchMyEndedLineStrikes(userId: string, lines: readonly En
  * helpQuestionAnchor("Declutter", 8); src/test/ftudFreeModerationCopy.test.tsx checks it still points there).
  */
 export const DECLUTTER_STRIKES_HELP_HREF = "/help#faq-declutter-q9";
+
+/**
+ * FTUD-172: whether any of this seller's live or reserved listings is hidden from buyers by the server
+ * (declutter_items.seller_hidden, which the seller can read on their own rows; 20261021142959).
+ */
+export async function fetchMyListingsHidden(userId: string): Promise<boolean> {
+  const rows = unwrap(
+    await supabase
+      .from("declutter_items")
+      .select("id")
+      .eq("seller_id", userId)
+      .eq("seller_hidden", true)
+      .in("status", ["live", "reserved"])
+      .limit(1),
+  ) as { id: string }[] | null;
+  return (rows ?? []).length > 0;
+}

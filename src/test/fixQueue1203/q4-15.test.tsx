@@ -129,7 +129,7 @@ describe("FTU-0862 FTU-1230: what can't be sold, and what a flag really does", (
   });
 
   it("FTU-1230: the flag says the listing goes up now and comes down only if the check flags it", () => {
-    const words = "This item may not be allowed. You can still post it. It goes up now, and if our automatic check flags it, we take it down and someone from Louisiana Helpr looks at it.";
+    const words = "This might not be allowed. You can still list it, and it goes up now. If our check agrees, it's hidden until someone from Louisiana Helpr looks. Nothing is deleted.";
     expect(enAiDraft["aid.flagged"]).toBe(words);
     expect(enListingParts["lp.bc.flagged"].startsWith(words)).toBe(true);
     for (const w of [enAiDraft["aid.flagged"], enListingParts["lp.bc.flagged"], esAiDraft["aid.flagged"], esListingParts["lp.bc.flagged"]]) {

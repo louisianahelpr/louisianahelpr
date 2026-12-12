@@ -34,7 +34,7 @@
  * @mutate src/components/admin/settings/DeclutterProblemCase.tsx |   if (d.missed_set_out_photo_path) { |   if (false) {
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx | return frozen ? null : <SellerNoOpenTimes orderId={order.orderId} porch={porch} />; | return null;
  * @mutate src/components/admin/settings/DeclutterWaitingOrdersCard.tsx | linked={o.order_id === linked} | linked={false}
- * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterWaitingOrdersCard includeTest={showTest} />\n |
+ * @mutate src/components/admin/AdminDeclutter.tsx | <div id="dcl-waiting"><DeclutterWaitingOrdersCard includeTest={showTest} /></div> |
  */
 import { readFileSync } from "node:fs";
 import { readdirSync } from "@/test/helpers/trackedFiles";

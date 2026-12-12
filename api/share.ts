@@ -258,6 +258,18 @@ function setMetaContent(
   return html.replace(re, (_match, head: string, tail: string) => head + escapeAttr(value) + tail);
 }
 
+/** FTUD-203: helpr:///<path> for a page URL (query and hash dropped: they can carry tokens), helpr:// for the home page. */
+export function appArgumentFor(url: string): string {
+  try {
+    const path = new URL(url).pathname.replace(/\/+$/, "");
+    return path ? `helpr://${path}` : "helpr://";
+  } catch {
+    // meta.url is built by this file from SITE_ORIGIN, so this never fires; if it did, the home-screen argument the
+    // shell already carries is the right answer (the banner still opens the app).
+    return "helpr://";
+  }
+}
+
 function applyMeta(html: string, meta: Meta): string {
   let out = html;
   out = out.replace(
@@ -276,6 +288,12 @@ function applyMeta(html: string, meta: Meta): string {
   out = setMetaContent(out, "name", "twitter:title", meta.ogTitle);
   out = setMetaContent(out, "name", "twitter:description", meta.ogDescription ?? meta.description);
   if (meta.robots) out = setMetaContent(out, "name", "robots", meta.robots);
+  // FTUD-203: the Smart App Banner opens (or, after install, the banner's Open) the app on THIS page, not the home
+  // screen: app-argument is the page's path on the app's own scheme, which deepLinkRoute.ts passes through.
+  out = out.replace(
+    /(<meta name="apple-itunes-app" content="app-id=\d+, app-argument=)[^"]*(")/,
+    (_m, head: string, tail: string) => head + escapeAttr(appArgumentFor(meta.url)) + tail,
+  );
   if (meta.image) {
     out = setMetaContent(out, "property", "og:image", meta.image.url);
     out = setMetaContent(out, "property", "og:image:type", meta.image.type);
@@ -679,9 +697,17 @@ function itemCardDescription(town: string, priceCents: number, pickup: boolean):
       ? `Free from a neighbor${from} on Louisiana Helpr. Ask for it, then pick it up.`
       : `Free from a neighbor${from} on Louisiana Helpr. Ask for it and get it delivered.`;
   }
+  // FTUD-201: a paid item can be picked up OR brought by a Helpr (flat $5 small, owner 12-11), so the card says both.
   return pickup
-    ? `From a neighbor${from}. Pay safely on Louisiana Helpr, then pick it up.`
+    ? `From a neighbor${from}. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr.`
     : `From a neighbor${from}. Pay safely on Louisiana Helpr and get it delivered.`;
+}
+
+/** FTUD-201: Facebook cuts a long bold title, so the price leads and the whole line stays near 45 characters. */
+const ITEM_OG_TITLE_MAX = 45;
+function itemOgTitle(title: string, price: string): string {
+  const head = `${price} · `;
+  return `${head}${clean(title, Math.max(12, ITEM_OG_TITLE_MAX - head.length))}`;
 }
 
 async function metaForDeclutterItem(id: string, url: string): Promise<Meta | null> {
@@ -701,8 +727,8 @@ async function metaForDeclutterItem(id: string, url: string): Promise<Meta | nul
   return {
     productPrice: amount ? { amount, currency: "USD" } : undefined,
     title: `${title} — Helpr`,
-    // Facebook shows og:title in bold on the card: the price rides on it so it is seen at a glance.
-    ogTitle: clean(`${title} · ${price}`, 100),
+    // Facebook shows og:title in bold on the card: the price leads it so it is seen at a glance (FTUD-201).
+    ogTitle: itemOgTitle(title, price),
     // No "pay in the app" (F076): on the website a visitor can buy too. DEC-070 / FTU-1081: no "pick it up" on a
     // delivery-only item, and a free item is asked for, not paid for.
     description: clean(itemCardDescription(town, item.price_cents, item.pickup !== false), 200),

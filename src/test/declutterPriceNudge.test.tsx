@@ -32,10 +32,10 @@ const item = (over: Partial<DeclutterItem> = {}) => ({
 const code = (f: string) => blankComments(readFileSync(f, "utf8"));
 
 describe("CMP-5: the suggested price", () => {
-  it("about 15% lower, whole dollars, never below the lowest price or $1; null when it cannot go lower", () => {
+  it("about 15% lower, whole dollars, never below the lowest price or $1 (a lowest price at the price counts as none, FTUD-130); null when it cannot go lower", () => {
     const cases: [number, number | null, number | null][] = [
       [4000, null, 3400], [4000, 3000, 3400], [4000, 3500, 3500], [4000, 3550, 3600], [1000, null, 800],
-      [2599, null, 2200], [150, null, 100], [100, null, null], [4000, 4000, null], [4000, 4500, null], [0, null, null],
+      [2599, null, 2200], [150, null, 100], [100, null, null], [4000, 4000, 3400], [4000, 4500, 3400], [0, null, null],
     ];
     expect(cases.length).toBeGreaterThan(8);
     for (const [cur, floor, want] of cases) expect(suggestedDropCents(cur, floor), `${cur} floor ${floor}`).toBe(want);

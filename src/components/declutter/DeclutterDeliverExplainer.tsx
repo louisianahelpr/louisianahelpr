@@ -56,6 +56,8 @@ export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean })
         <span className="font-semibold tabular-nums">{formatPrice(large)}</span> {t("ddv.payLarge")}
         {feeLine && <> <span data-deliver-pay-fee="">{t("ddv.q118.feeExample", { fee: formatPrice(feeCents) })}</span></>}
       </p>
+      {/* FTUD-115: the pay is flat (OWN-5), so a short trip pays best; the unpaid drive to the pickup is said up front. */}
+      <p className="text-sm text-muted-foreground" data-deliver-pay-flat="">{t("ddv.payFlat")}</p>
       <details className="group" data-deliver-how="">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-ds-13 font-semibold text-[hsl(var(--olivewood))] [&::-webkit-details-marker]:hidden">
           {t("ddv.how")}
@@ -65,7 +67,10 @@ export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean })
           {/* FTU-0754: while the ID check is on, the steps also say a delivery Helpr shows a photo ID once (Stripe). */}
           <p className="text-ds-13 text-muted-foreground" data-deliver-how-body="">{t(howBodyKey)}</p>
           {/* BUY-45: the rules helpr_task_accept and helpr_task_sweep apply (20261031102758, 20261031014011). */}
-          <p className="text-ds-13 text-muted-foreground" data-deliver-rules="">{t("ddv.rules")}</p>
+          {/* FTUD-116: short bullets that lead with "the first one is just a warning", not one long penalty paragraph. */}
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground" data-deliver-rules="">
+            {(["ddv.rule.warn", "ddv.rule.when", "ddv.rule.limits"] as const).map((k) => <li key={k}>{t(k)}</li>)}
+          </ul>
         </div>
       </details>
       </CollapsibleContent>

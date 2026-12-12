@@ -9,7 +9,6 @@
  * @mutate src/lib/declutter/freePickupTime.ts | weekday: "short", month: "short", day: "numeric" | weekday: "short", month: "numeric", day: "numeric"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { render, screen, waitFor, within, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -42,6 +41,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
 }));
 
 import FreeAskSheet from "@/components/declutter/FreeAskSheet";
+import { newestFunction } from "../helpers/parityReaders";
 import { pickupTimeLabel } from "@/lib/declutter/freePickupTime";
 import { enFreeAsk } from "@/lib/i18n/enFreeAsk";
 import { esFreeAsk } from "@/lib/i18n/esFreeAsk";
@@ -53,13 +53,11 @@ function show() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={qc}><MemoryRouter><FreeAskSheet item={ITEM} giverFirstName="Ann" open onClose={() => undefined} /></MemoryRouter></QueryClientProvider>);
 }
-/** One function's text: its NEWEST definition (FTUD H7, 20261212050000, restated declutter_pick_free_request and
- *  declutter_notice_type after Q5-31), so the guard grades what the database runs. */
-const DEFS = effectiveDefs("supabase/migrations");
+/** One function's text, from the migration that defines it NOW (FTUD-133 restated the rounds sweep, 20261212013600). */
 function fnText(name: string): string {
-  const d = DEFS.get(name);
-  expect(d, name).toBeTruthy();
-  return d!.stmt;
+  const t = newestFunction(name).body;
+  expect(t.length, name).toBeGreaterThan(100);
+  return t;
 }
 
 beforeEach(() => {

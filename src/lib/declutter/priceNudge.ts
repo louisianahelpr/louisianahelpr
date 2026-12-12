@@ -14,13 +14,16 @@ const PRICE_NUDGE_PCT = 15;
 const MIN_PRICE_CENTS = 100;
 
 /**
- * The price to suggest: about 15% below now, in whole dollars, never below the lowest price (or $1). Null when it
- * cannot go lower than it is (already at the lowest price, or a whole-dollar step would not lower it).
+ * The price to suggest: about 15% below now, in whole dollars, never below the lowest price (or $1). A lowest price
+ * equal to the price counts as none (FTUD-130). Null when a whole-dollar step would not lower it.
  */
 export function suggestedDropCents(currentCents: number, floorCents: number | null | undefined): number | null {
   if (!Number.isFinite(currentCents) || currentCents <= MIN_PRICE_CENTS) return null;
   const target = Math.floor((currentCents * (100 - PRICE_NUDGE_PCT)) / 100 / 100) * 100;
-  const lowest = Math.max(MIN_PRICE_CENTS, Math.ceil(Math.max(floorCents ?? 0, 0) / 100) * 100);
+  // FTUD-130: a lowest price at (or over) the price is how a listing put up with drops off is saved, not a floor the
+  // seller chose, so the nudge ignores it (it almost never fired). Migration 20261212013600 does the same server side.
+  const floor = floorCents != null && floorCents < currentCents ? floorCents : 0;
+  const lowest = Math.max(MIN_PRICE_CENTS, Math.ceil(Math.max(floor, 0) / 100) * 100);
   const cents = Math.max(target, lowest);
   return cents < currentCents ? cents : null;
 }

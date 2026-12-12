@@ -204,6 +204,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.dlv.sizeLarge": "Necesita camioneta",
   "jh.dlv.sizeXl": "Necesita camioneta y dos personas",
   "jh.dlv.pay": "Su pago",
+  "jh.dlv.by": "Recoger antes del {day} · {mi} mi",
   "jh.dlv.seeAll": "Ver las {n} entregas",
   // JOB-003 (fix queue 12-03 Q4-35): the line while Browse reads the next page for a match.
   "jh.loadingMore": "Cargando más trabajos…",

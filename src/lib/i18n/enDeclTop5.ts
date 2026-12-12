@@ -192,6 +192,8 @@ export const enDeclTop5 = {
   "dt5.away.returnedNone": "Away mode is off. No listings needed to go back up.",
   "dt5.away.returned1": "Welcome back. 1 listing is for sale again.",
   "dt5.away.returnedN": "Welcome back. {n} listings are for sale again.",
+  // FTUD-132: what a running sale locks.
+  "dt5.sale.locks": "While it runs, you can't lower prices, new listings join the sale, and evening price drops wait until it ends.",
 } as const;
 
 addEnglish(enDeclTop5);

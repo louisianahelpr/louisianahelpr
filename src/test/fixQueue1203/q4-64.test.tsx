@@ -120,11 +120,12 @@ describe("Q4-64: free items", () => {
   it("DEC-347: the listing-rounds, price-nudge and auto-free sweeps roll a run's notices into one summary per seller", () => {
     const flat = (name: string) => blankSqlComments(newestFunction(name).body).replace(/\s+/g, " ");
     const rounds = flat("declutter_listing_rounds_sweep");
-    for (const title of ["'Your listing renews soon'", "'Back up for another 30 days'", "'Your listing came down'"]) {
+    // FTUD-133 (20261212013600): a renewal sends nothing, so "Back up for another 30 days" is gone.
+    for (const title of ["'Your listing renews soon'", "'Your listing came down'"]) {
       expect(rounds, title).toMatch(new RegExp(`declutter_notify_rollup\\([a-z_.]+, 'info', (CASE WHEN v_left > 0 THEN )?${title}`));
     }
     expect(rounds).not.toMatch(/PERFORM public\.declutter_notify\(/);
-    expect(rounds).toContain("'Listings back up for 30 more days', '%s of your listings are up again for 30 more days.'");
+    expect(rounds).not.toContain("Back up for another 30 days");
     const nudge = flat("declutter_price_nudge_sweep");
     expect(nudge).not.toMatch(/PERFORM public\.declutter_notify\(/);
     // A single nudge keeps its own manage=<id>&drop=1 link; the summary is matched by the nudge title.

@@ -14,8 +14,9 @@ import { useQuery } from "@tanstack/react-query";
 import AppPage from "@/components/AppPage";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { fetchMyActiveStrikes } from "@/lib/declutter/api";
-import { StrikeCount } from "./DeclutterTabHeads";
+import { SellerHiddenNotice, StrikeCount } from "./DeclutterTabHeads";
 import "@/lib/i18n/enDeclSellTabs";
+import "@/lib/i18n/enDeclSell";
 import { t } from "@/lib/i18n/language";
 
 export function SellStrikesGate({ children, skeleton }: { children: ReactNode; skeleton: ReactNode }) {
@@ -30,6 +31,7 @@ export function SellStrikesGate({ children, skeleton }: { children: ReactNode; s
       <div className="space-y-4" data-sell-paused="">
         <p className="text-ds-15 text-foreground">{t("dsl.strike.cantSell")}</p>
         <StrikeCount userId={userId} />
+        <SellerHiddenNotice userId={userId} />
         <Link to="/declutter?tab=selling" className="inline-block text-ds-14 font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-sell-paused-back="">
           {t("dsl.strike.toSelling")}
         </Link>

@@ -7,7 +7,8 @@
  * Read only. Rows come from declutter_admin_orders (admin only, 20261207103238).
  * Guard: src/test/fixQueue1203/q1-05.orderLookup.test.tsx.
  */
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { FIND_ORDER_EVENT } from "./DeclutterOrderFindLink";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -124,6 +125,17 @@ export function DeclutterOrderLookupCard({ includeTest = false }: { includeTest?
     enabled: query.length >= 2,
   });
   const extras = useOrderExtras((q.data ?? []).map((o) => o.order_id));
+  // FTUD-214: an order link elsewhere on the page fills this in, with no reload.
+  useEffect(() => {
+    const take = (e: Event) => {
+      const id = String((e as CustomEvent<string>).detail ?? "").trim();
+      if (!id) return;
+      setText(id);
+      setQuery(id);
+    };
+    window.addEventListener(FIND_ORDER_EVENT, take);
+    return () => window.removeEventListener(FIND_ORDER_EVENT, take);
+  }, []);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setQuery(text.trim());

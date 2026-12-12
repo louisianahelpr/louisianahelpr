@@ -139,7 +139,8 @@ export function closeSearch(
       return english;
     }
     if (w.length < 4) return w;
-    const near = [...vocab].find((v) => v.length >= 4 && oneEditApart(w, v));
+    const near = [...vocab].find((v) => v.length >= 4 && oneEditApart(w, v))
+      ?? (w.length >= 6 ? [...vocab].find((v) => twoEditsApart(w, v)) : undefined);
     if (!near) return w;
     changed = true;
     return near;
@@ -147,4 +148,100 @@ export function closeSearch(
   if (!changed) return null;
   const next = fixed.join(" ");
   return items.some((it) => matchesSearch(next, it)) ? next : null;
+}
+
+/**
+ * FTUD-141: everyday words a listing may say differently. Each group is one meaning; a Browse search for any word of a
+ * group also finds the others ("sofa" finds "Couch"). Stemmed and accent-free, one word each.
+ */
+const SYNONYM_GROUPS: readonly (readonly string[])[] = [
+  ["sofa", "couch", "loveseat", "settee"],
+  ["tv", "television"],
+  ["fridge", "refrigerator"],
+  ["bike", "bicycle"],
+  ["stroller", "pram"],
+  ["dresser", "bureau"],
+  ["rug", "carpet"],
+  ["nightstand", "bedside"],
+  ["sneaker", "trainer"],
+  ["pc", "computer", "desktop"],
+];
+
+/**
+ * FTUD-141: the forms one query word may take in a listing: itself, its synonyms, and for a "ves" plural the "f" and
+ * "fe" singular ("shelves" stems to "shelve", which is never inside "shelf"; "knives" -> "knife").
+ */
+export function wordVariants(w: string): string[] {
+  const out = new Set<string>([w]);
+  for (const g of SYNONYM_GROUPS) if (g.includes(w)) g.forEach((s) => out.add(s));
+  if (w.length >= 5 && w.endsWith("ve")) {
+    out.add(`${w.slice(0, -2)}f`);
+    out.add(`${w.slice(0, -2)}fe`);
+  }
+  return [...out];
+}
+
+/** FTUD-143: words that mean "free" in a search; they turn the Free filter on instead of being matched as text. */
+const FREE_WORDS: ReadonlySet<string> = new Set(["free", "gratis", "gratuito", "regalo"]);
+
+/**
+ * FTUD-143: "free couch" means free couches, not listings that say "free". Splits the free words off the query:
+ * `free` is true when one was there, `query` is the rest (empty when the search was only "free").
+ */
+export function splitFreeWords(query: string): { query: string; free: boolean } {
+  const parts = query.trim().split(/\s+/).filter(Boolean);
+  const kept = parts.filter((p) => !FREE_WORDS.has(fold(p).replace(/[^a-z0-9]/g, "")));
+  return { query: kept.join(" "), free: kept.length !== parts.length };
+}
+
+/**
+ * FTUD-141/142: how Browse matches an item. Like matchesSearch, but each word may also be one of its variants
+ * (wordVariants). Returns 0 for no match, 1 when some word is only INSIDE another word ("art" in "party"), 2 when every
+ * word of 3+ letters is a whole word or the start of one ("art" -> "Art print", "lam" -> "Lamp"). Browse shows the 2s
+ * and falls back to the 1s only when there are no 2s (FTUD-142). Words under 3 letters ("tv") count as whole-ish.
+ */
+export function browseMatchStrength(
+  query: string,
+  item: { title: string; description?: string | null; category?: string | null },
+): 0 | 1 | 2 {
+  const words = searchWords(query);
+  if (words.length === 0) return 2;
+  const text = itemText(item.title, item.description, item.category);
+  const itemWords = text.split(" ");
+  let strong = true;
+  for (const w of words) {
+    const vs = wordVariants(w);
+    if (!vs.some((v) => text.includes(v))) return 0;
+    if (w.length >= 3 && !vs.some((v) => itemWords.some((iw) => iw.startsWith(v)))) strong = false;
+  }
+  return strong ? 2 : 1;
+}
+
+/** Edit distance where swapped neighbours count as one edit (optimal string alignment), capped at cap+1. */
+function editDistance(a: string, b: string, cap: number): number {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let prev2: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
+      best = Math.min(best, cur[j]);
+    }
+    if (best > cap) return cap + 1;
+    prev2 = prev;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/**
+ * FTUD-141: a word of 6+ letters may carry two typos ("refrigerater" -> "refrigerator", "tlevision" with a swap);
+ * swapped neighbours already count as one (oneEditApart). Used by closeSearch after the one-typo try.
+ */
+export function twoEditsApart(a: string, b: string): boolean {
+  if (a.length < 6 || b.length < 6 || a === b) return false;
+  return editDistance(a, b, 2) <= 2;
 }

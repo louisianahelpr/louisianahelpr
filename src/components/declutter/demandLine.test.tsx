@@ -38,7 +38,7 @@ const draw = () => render(
 describe("Declutter top 5 #3: in demand", () => {
   it("the newest declutter_item_demand: save counts' visibility, test people never counted, numbers only", () => {
     const d = newestFunction("declutter_item_demand");
-    expect(d.file).toContain("20261122134941"); // restated by the shop sale (#4), the uuid views fix (42804), then #56
+    expect(d.file).toContain("20261212021000"); // restated by the shop sale (#4), the uuid views fix (42804), #56, DEC-025, then FTUD-131
     const b = flat(d.body);
     for (const part of [
       "IF NOT public.declutter_open_to_guests() THEN RETURN;",

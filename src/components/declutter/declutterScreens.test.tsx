@@ -436,10 +436,11 @@ describe("Declutter screens", () => {
     // Owner mockup 11-01 / A3-47: one line per way, the town on the porch line only.
     const cases: [string[] | null, string[]][] = [
       // FTU-1053 (Q4-44): a buyer's block also lists Helpr delivery, which checkout always offers on a paid item.
-      [["porch", "meetup"], ["Porch pickup", "Meet at a safe spot", "Helpr delivery"]],
-      [["meetup", "seller_delivery", "delivery"], ["Meet at a safe spot", "Seller delivers", "Helpr delivery"]],
+      // FTUD-65: its line says the flat price.
+      [["porch", "meetup"], ["Porch pickup", "Meet at a safe spot", "Helpr delivery: $5 to your door ($50 for large items)"]],
+      [["meetup", "seller_delivery", "delivery"], ["Meet at a safe spot", "Seller delivers", "Helpr delivery: $5 to your door ($50 for large items)"]],
       // An older item with no ticks keeps its porch line.
-      [null, ["Porch pickup", "Helpr delivery"]],
+      [null, ["Porch pickup", "Helpr delivery: $5 to your door ($50 for large items)"]],
     ];
     for (const [ways, want] of cases) {
       state.itemHandovers = ways;
@@ -453,7 +454,8 @@ describe("Declutter screens", () => {
   // Audit 1030 DB-4: an item the seller offers only by delivery still said "Pickup", "Pickup in ..." and "Pickup times",
   // and checkout then had no pickup. The block follows the ways the seller ticked; an older item keeps "Pickup".
   // Owner mockup 11-01: the block's first line names the ways (a delivery-only item never says pickup), the second the times.
-  // @mutate src/components/declutter/ItemPickupBlock.tsx |   const heading = t(way === "none" ? "pb.delivery" : way === "meetup" ? "pb.meetup" : "pb.pickup"); |   const heading = t("pb.pickup");
+  // FTUD-65: a paid item always lists Helpr delivery, so the block is headed "Ways to get it" and never says pickup alone.
+  // @mutate src/components/declutter/ItemPickupBlock.tsx |   const heading = rows.some((r) => r.way === "delivery" \|\| r.way === "ship") ? t("pb.waysToGet") : plainHeading; |   const heading = t("pb.pickup");
   // @mutate src/components/declutter/ItemPickupBlock.tsx |   const porch = ticked === null ? porchOk : ticked.includes("porch"); |   const porch = porchOk;
   // @mutate src/components/declutter/ItemPickupBlock.tsx |   const note = showAddressNote && rows.some((r) => r.way === "porch" \|\| r.way === "pickup_home") ? addressNote(free, isSeller, giver) : ""; |   const note = showAddressNote ? addressNote(free, isSeller, giver) : "";
   // @mutate src/components/declutter/ItemHandoverTimes.tsx |   if (!meetup) return { places, usual: !hasPlaces && ways === null ? "Pickup times" : null }; |   if (!meetup) return { places, usual: !hasPlaces ? "Pickup times" : null };
@@ -461,15 +463,16 @@ describe("Declutter screens", () => {
     state.item = { ...ITEM, seller_id: "u2", status: "live" };
     state.itemWindows = [1, 2, 3, 4, 5].map((weekday) => ({ weekday, starts: "17:00:00", ends: "20:00:00" }));
     // [ways, heading, the way lines, where the Mon–Fri hours show (or null)]
+    const HD = "Helpr delivery: $5 to your door ($50 for large items)";
     const cases: [string[] | null, string, string[], string | null][] = [
-      [["seller_delivery", "delivery"], "Delivery", ["Seller delivers", "Helpr delivery"], null],
+      [["seller_delivery", "delivery"], "Ways to get it", ["Seller delivers", HD], null],
       // Lead's call 2026-10-31: the usual times are the Meetup times (no pickup place saved in this world).
-      [["meetup", "delivery"], "Meetup", ["Meet at a safe spot", "Helpr delivery"], "meetup"],
+      [["meetup", "delivery"], "Ways to get it", ["Meet at a safe spot", HD], "meetup"],
       // BUY-18: porch only is a whole DAY, so no hours; porch with a meeting spot keeps them, under the meetup line.
       // FTU-1053 (Q4-44): Helpr delivery is listed for a buyer on every paid item.
-      [["porch"], "Pickup", ["Porch pickup", "Helpr delivery"], null],
-      [["porch", "meetup"], "Pickup", ["Porch pickup", "Meet at a safe spot", "Helpr delivery"], "meetup"],
-      [null, "Pickup", ["Porch pickup", "Helpr delivery"], "porch"],
+      [["porch"], "Ways to get it", ["Porch pickup", HD], null],
+      [["porch", "meetup"], "Ways to get it", ["Porch pickup", "Meet at a safe spot", HD], "meetup"],
+      [null, "Ways to get it", ["Porch pickup", HD], "porch"],
     ];
     for (const [ways, heading, lines, times] of cases) {
       state.itemHandovers = ways;
@@ -643,7 +646,7 @@ describe("Declutter controls are the shared ones", () => {
     await toStep5();
     const row = document.querySelector('[data-review-row="How long it stays up"]');
     expect(row).not.toBeNull();
-    expect(row!.textContent).toMatch(/30 days\. If it hasn't sold, it goes back up by itself up to 3 more times/);
+    expect(row!.textContent).toMatch(/30 days\. If it hasn't sold, it stays up by itself up to 3 more times/);
     // Not editable: the seller has no length to choose.
     expect(row!.querySelector("button")).toBeNull();
   });
@@ -700,7 +703,8 @@ describe("Declutter controls are the shared ones", () => {
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
     await toStep5();
     const sw = await screen.findByRole("switch", { name: "Keep it up until it sells" });
-    expect(screen.getByText("It renews every 30 days until someone buys it. You can turn this off anytime.")).toBeInTheDocument();
+    // FTUD-129: the off switch's line says what off does, never "renews every 30 days".
+    expect(screen.getByText(/It comes down after about 4 months if it hasn't sold\./)).toBeInTheDocument();
     await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     await waitFor(() => expect(api.setKeepUp).toHaveBeenCalledWith("i1", true));

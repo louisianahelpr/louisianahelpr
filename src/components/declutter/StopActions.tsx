@@ -57,6 +57,8 @@ function SellerAwayStep({ taskId, userId, slotStart, label, onReported, shop = f
   const id = useId();
   const now = useNow();
   const [file, setFile] = useState<File | null>(null);
+  // FTUD-117: a second "Take a photo" sat right under "Picked up"; this one now waits behind a quiet link.
+  const [asked, setAsked] = useState(false);
   const uploaded = useRef<{ file: File; path: string } | null>(null);
   const report = useMutation({
     mutationFn: async (f: File) => {
@@ -70,8 +72,17 @@ function SellerAwayStep({ taskId, userId, slotStart, label, onReported, shop = f
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   if (!slotStart || now < new Date(slotStart).getTime() + SELLER_AWAY_MIN_AFTER * 60_000) return null;
+  if (!asked) {
+    return (
+      <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold underline decoration-current text-[color:inherit]"
+        onClick={() => setAsked(true)} data-seller-away-link="">
+        {t(shop ? "ddv.stop.awayLinkShop" : "ddv.stop.awayLink")}{label ? <span className="sr-only"> ({label})</span> : null}
+      </Button>
+    );
+  }
   return (
     <>
+      <p className="text-ds-13 text-muted-foreground" data-seller-away-porch="">{t("ddv.stop.awayPorch")}</p>
       <label htmlFor={`${id}-away`} className="block text-ds-11 font-medium">
         {t(shop ? "ddv.stop.awayLabelShop" : "ddv.stop.awayLabel")}{label ? <span className="sr-only"> ({label})</span> : null}
       </label>

@@ -600,7 +600,7 @@ describe("Selling tab (owner 2026-10-28: make this more polished)", () => {
 
   // Deep audit 11-22 #49: Shop sale, Away, Trades, Let a friend sell and the settings row are ONE Tools group, after
   // the lists, not five blocks down the tab.
-  // @mutate src/components/declutter/DeclutterMineViews.tsx |           {settings}\n        </section>\n      )} |         </section>\n      )}\n      {only === null && settings}
+  // @mutate src/components/declutter/DeclutterMineViews.tsx |           {settings}\n        </section>\n  ) : null; |         </section>\n  ) : null;\n  const looseSettings = only === null ? settings : null;
   // @mutate src/components/declutter/DeclutterMineViews.tsx |           <SectionHeading title={t("decl.mv.tools")} />\n |
   it("#49: the seller's tools are one Tools group after the lists", async () => {
     state.mine = [ITEM];

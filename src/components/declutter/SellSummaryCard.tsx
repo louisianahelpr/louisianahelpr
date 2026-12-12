@@ -7,6 +7,7 @@
  * dead-ends.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useFeature } from "@/hooks/useFeature";
 import type { DeliverySize } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { SuggestCategory } from "@/components/SuggestCategory";
@@ -108,6 +109,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   const draft = ai.state.status === "done" ? ai.state.draft : null;
   // FTU-0840: a guest with a photo and no title yet is offered the writer (an account) before typing anything.
   const [selfFill, setSelfFill] = useState(false);
+  const suggestOn = useFeature("suggest_category");
   const offerWriter = s.isGuest && s.photoTotal > 0 && !form.title.trim() && !selfFill;
   // One heading for both the folded card and the open one (only one renders), so the id is written once.
   const heading = <h2 id="sell-summary-head" className="font-display font-moment text-ds-20 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>;
@@ -162,7 +164,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
         </Row>
         <Row {...row("category")} title={t("sell.category")} value={CATEGORY_LABEL[form.category] ? t(`decl.cat.${form.category}` as MsgKey) : form.category} empty={!categoryKnown}>
           {/* FTU-0839 / V-230: "Other" is a starting value, so the row reads "Add a category" until the AI or the seller answers. */}
-          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} labelHidden value={form.category} onChange={(v) => { set("category", v); setCategoryKnown(true); setOpen(() => null); }} />
+          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} labelHidden value={form.category} onChange={(v) => { set("category", v); setCategoryKnown(true); setOpen(() => null); }} />
           {/* I1 (Q1836 a): "Other" always works; this sends a missing category to the admin queue (hidden switch suggest_category). */}
           <SuggestCategory area="declutter" />
         </Row>

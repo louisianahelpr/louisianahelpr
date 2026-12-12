@@ -23,6 +23,7 @@
  * blocks, never as dead buttons; the server refuses both anyway.
  */
 import { useState } from "react";
+import { useFeature } from "@/hooks/useFeature";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -69,6 +70,7 @@ function SellSteps({ itemId }: { itemId: string }) {
   const navigate = useNavigate();
   useLanguage(); // re-render in the member's language when it changes or loads (F260q)
   const s = useSellFlowState(itemId);
+  const suggestOn = useFeature("suggest_category");
   const { user, underAge, item, photos, form, set, saving, uploading, held, setHeld, aiAsk, ai, keepUp, savedWays, windows, photoCount, priceCents, floorCents, hintAt } = s;
   // Audit #45: Continue is always a live button, so what a step still needs is said once it is tapped, beside it,
   // not printed in advance under a button that looks ready (it read as a disabled future step).
@@ -180,7 +182,7 @@ function SellSteps({ itemId }: { itemId: string }) {
             <FieldLabel htmlFor="sell-title" text={tr("sf.ds.title")} />
             <Input look="card" id="sell-title" maxLength={80} value={form.title} onChange={(e) => set("title", e.target.value)} placeholder={tr("sf.ds.titlePh")} />
           </div>
-          <CategoryDrillDown label={tr("sf.ds.category")} groups={CATEGORY_GROUPS} value={form.category} onChange={(v) => set("category", v)} />
+          <CategoryDrillDown label={tr("sf.ds.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} value={form.category} onChange={(v) => set("category", v)} />
           {/* I1 (Q1836 a): same link as the one-screen form (SellSummaryCard). */}
           <SuggestCategory area="declutter" />
           <ChipGroup label={tr("sf.ds.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: tr(`decl.cond.${n}` as MsgKey) }))} value={String(form.conditionStars)} onChange={(v) => set("conditionStars", Number(v))} />

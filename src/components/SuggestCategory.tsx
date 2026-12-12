@@ -53,7 +53,7 @@ export function SuggestCategory({ area }: { area: SuggestionArea }) {
     setSending(true);
     try {
       await suggestCategory(area, text);
-      toast.success(tr("sug.thanks"));
+      toast(tr(area === "declutter" ? "sug.thanksDeclutter" : "sug.thanks"));
       setOpen(false);
       setText("");
       setTouched(false);
@@ -82,7 +82,7 @@ export function SuggestCategory({ area }: { area: SuggestionArea }) {
         <DialogContent>
           <DialogHero title={tr("sug.title")} />
           <DialogBody>
-            <p>{tr("sug.body")}</p>
+            <p>{tr(area === "declutter" ? "sug.bodyDeclutter" : "sug.body")}</p>
           </DialogBody>
           <div className="space-y-1.5 mt-2">
             <label htmlFor="suggest-category-input" className="text-ds-12 font-sans font-semibold block">
@@ -92,7 +92,7 @@ export function SuggestCategory({ area }: { area: SuggestionArea }) {
               id="suggest-category-input"
               value={text}
               maxLength={SUGGESTION_MAX + 10}
-              placeholder={tr("sug.placeholder")}
+              placeholder={tr(area === "declutter" ? "sug.placeholderDeclutter" : "sug.placeholder")}
               autoComplete="off"
               onChange={(e) => setText(e.target.value)}
               onBlur={() => setTouched(true)}

@@ -69,6 +69,7 @@ export function DeclutterEditListing({ item, onDone, onBack, onDirty }: {
   onDirty?: (dirty: boolean) => void;
 }) {
   const qc = useQueryClient();
+  const suggestOn = useFeature("suggest_category");
   const { user } = useCurrentUser();
   const sellerDeliveryOpen = useFeature("declutter_seller_delivery");
   const saved = useQuery({ queryKey: ["declutter", "handovers", item.id], queryFn: () => fetchItemHandovers(item.id) });
@@ -173,7 +174,7 @@ export function DeclutterEditListing({ item, onDone, onBack, onDirty }: {
         <Textarea id="edit-description" className={`${SELL_INPUT} h-auto py-3`} rows={4} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
       {/* Audit 1122 #54: the sell form's own category picker (search, headings, then the category), not a wall of chips. */}
-      <CategoryDrillDown label={t("lp.ed.category")} groups={CATEGORY_GROUPS} value={category} onChange={setCategory} />
+      <CategoryDrillDown label={t("lp.ed.category")} groups={CATEGORY_GROUPS} suggestBelow={suggestOn} value={category} onChange={setCategory} />
       {/* I1 (Q1836 a): same link as the sell forms. */}
       <SuggestCategory area="declutter" />
       <ChipGroup label={t("lp.ed.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: CONDITION_LABEL[n] ? t(`decl.cond.${n}` as MsgKey) : String(n) }))} value={String(condition)} onChange={(v) => setCondition(Number(v))} />

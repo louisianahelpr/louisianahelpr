@@ -248,7 +248,7 @@ describe("photo-first selling, one screen", () => {
     // Once the photo tool answers, the size row stays in sight as our guess (DEC-321 / FTU-1769, Q4-56: it was hidden
     // and a chair posted as "needs a truck"), since it sets the delivery price.
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     expect([...document.querySelectorAll("[data-summary-row]")].map((r) => r.getAttribute("data-summary-row"))).toEqual(["title", "price", "category", "condition", "size", "description"]);
     expect(rowValue("size")).toMatch(/, our guess$/);
   });
@@ -275,7 +275,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "b.jpg", "c.jpg");
-    expect(await screen.findByText("We wrote your listing. Check it before you post")).toBeInTheDocument();
+    expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
     const offers = await screen.findByRole("switch", { name: /Accept offers/ });
@@ -294,7 +294,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "b.jpg", "c.jpg");
-    expect(await screen.findByText("We wrote your listing. Check it before you post")).toBeInTheDocument();
+    expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
     const offers = await screen.findByRole("switch", { name: /Accept offers/ });
@@ -320,7 +320,7 @@ describe("photo-first selling, one screen", () => {
     const covers = document.querySelectorAll("[data-cover-chip]");
     expect(covers).toHaveLength(1);
     expect(covers[0].closest("[data-held-photo]")).toBe(document.querySelectorAll("[data-held-photo]")[0]);
-    expect(await screen.findByText("We wrote your listing. Check it before you post")).toBeInTheDocument();
+    expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     expect(calls).toEqual([]); // no draft yet: the photos go up into the folder of the id Post will create
 
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
@@ -350,7 +350,7 @@ describe("photo-first selling, one screen", () => {
     addPhotos("a.jpg", "b.jpg");
     await waitFor(() => expect(early.staged).toEqual([`${NEW_ID}:a.jpg`, `${NEW_ID}:b.jpg`]));
     expect(calls).toEqual([]);
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
     fillWaysAndTax();
@@ -370,7 +370,7 @@ describe("photo-first selling, one screen", () => {
     addPhotos("a.jpg", "b.jpg");
     await waitFor(() => expect(early.staged).toHaveLength(2));
     fireEvent.click(await screen.findByRole("button", { name: "Remove photo 1" }));
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
     fillWaysAndTax();
@@ -398,7 +398,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     const landed = await screen.findByTestId("landed");
@@ -416,7 +416,7 @@ describe("photo-first selling, one screen", () => {
       open();
       await screen.findByRole("heading", { name: "Show it off" });
       addPhotos("a.jpg", "b.jpg", "c.jpg", "d.jpg");
-      await screen.findByText("We wrote your listing. Check it before you post");
+      await screen.findByText("We wrote your listing. Check it before you post.");
       fillWaysAndTax();
       fireEvent.click(screen.getByRole("button", { name: "Post it" }));
       return screen.findByText(/2 photos didn't upload/);
@@ -452,7 +452,7 @@ describe("photo-first selling, one screen", () => {
       open();
       await screen.findByRole("heading", { name: "Show it off" });
       addPhotos("a.jpg");
-      await screen.findByText("We wrote your listing. Check it before you post");
+      await screen.findByText("We wrote your listing. Check it before you post.");
       fillWaysAndTax();
       fireEvent.click(screen.getByRole("button", { name: "Post it" }));
       await screen.findByText(/1 photo didn't upload/);
@@ -466,7 +466,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.click(screen.getByRole("button", { name: "Edit title" }));
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "My grandmother's dresser" } });
     fireEvent.click(screen.getByRole("button", { name: "Done title" }));
@@ -495,7 +495,7 @@ describe("photo-first selling, one screen", () => {
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "15" } });
     fireEvent.click(screen.getByRole("button", { name: "Done price" }));
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     expect(rowValue("title")).toBe("TEST - please ignore");
     expect(rowValue("price")).toBe("$15");
     expect(rowValue("description")).toBe(DRAFT.description);
@@ -516,14 +516,14 @@ describe("photo-first selling, one screen", () => {
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
     await screen.findByText("We couldn't see an item in this photo. Try another photo in good light.");
-    expect(screen.queryByText("We wrote your listing. Check it before you post")).toBeNull();
+    expect(screen.queryByText("We wrote your listing. Check it before you post.")).toBeNull();
     expect(document.querySelector('[data-summary-row="title"]')!.textContent).not.toMatch(/unclear|No item seen/);
     expect(document.querySelector('[data-summary-row="price"]')!.textContent).not.toMatch(/\$5\b|\$1\b/);
     expect(document.querySelector('[data-summary-row="description"]')!.textContent).not.toMatch(/uniform gray/);
     // The next photo is read again, and a real item fills the form.
     aiAnswer.extra = {};
     addPhotos("b.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     expect(rowValue("title")).toBe(DRAFT.title);
   });
 
@@ -562,7 +562,7 @@ describe("photo-first selling, one screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     fireEvent.click(await screen.findByRole("button", { name: "Don't post yet" }));
     aiAnswer.release!();
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     expect(calls).not.toContain("publish");
   });
 
@@ -620,7 +620,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.click(screen.getByRole("button", { name: "Edit title" }));
     expect(document.activeElement).toBe(screen.getByLabelText("Title"));
     fireEvent.click(screen.getByRole("button", { name: "Done title" }));
@@ -643,7 +643,7 @@ describe("photo-first selling, one screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Make photo 3 the cover" }));
     fireEvent.click(screen.getByRole("button", { name: "Write it again" }));
     await waitFor(() => expect(aiCalls).toHaveLength(2));
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     expect(screen.queryByText("We picked the best photo for the cover.")).toBeNull();
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -680,7 +680,7 @@ describe("photo-first selling, one screen", () => {
     expect(screen.queryByText("We picked the best photo for the cover.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Write it again" }));
     await waitFor(() => expect(aiCalls).toHaveLength(2));
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     expect(screen.queryByText("We picked the best photo for the cover.")).toBeNull();
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -727,7 +727,7 @@ describe("photo-first selling, one screen", () => {
     expect(tips.className).not.toMatch(/\bborder\b|\bbg-card\b/);
     expect(tips.textContent).toMatch(/^Good photos: Daylight/);
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     expect(document.querySelector("[data-ai-price]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Edit price" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Charge for it" }));
@@ -765,7 +765,7 @@ describe("photo-first selling, one screen", () => {
     await screen.findByRole("heading", { name: "Show it off" });
     expect(document.querySelector("[data-sell-preview]")).toBeNull();
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     const preview = document.querySelector("[data-sell-preview]")!;
     expect(preview.textContent).toContain(DRAFT.title);
     // Audit 12-1 #35: the buyer's one price, fee included ($45 item), never the seller's "$45".
@@ -783,7 +783,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "bad.heic");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     expect(document.querySelector("[data-photo-count]")?.textContent).toContain("1 of 12");
     expect(document.querySelector("[data-photo-refused]")?.textContent).toMatch(/bad\.heic/);
     expect(aiCalls).toEqual([["a.jpg"]]);
@@ -797,7 +797,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "b.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     // Already up since they were added (LEAD-POST-SLOW (a)): Post only attaches them.
@@ -818,7 +818,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "b.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     expect(await screen.findByRole("button", { name: "Uploading photo 1 of 2" })).toBeDisabled();
@@ -831,7 +831,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
     await waitFor(() => expect(settingsValue("drops")).toBe("Off"));
@@ -861,7 +861,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "0" } });
@@ -883,7 +883,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     expect(screen.getByRole("alert").closest('[data-sell-row="pickup"]')).not.toBeNull();
@@ -956,7 +956,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "b.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     // FTU-1250 (fix queue 12-03): the title and the summary line say it; no third "check it" line on the one screen.
     expect(screen.queryByText("Check it below and change anything.")).toBeNull();
     // Design audit r2 #15: the count line is "2 of 12 photos" (plus the drag hint, area 06 L13), nothing about when they go up.
@@ -995,7 +995,7 @@ describe("photo-first selling, one screen", () => {
     expect(aiCalls).toEqual([["a.jpg", "b.jpg"]]);
     expect(calls).toEqual([]); // nothing created or uploaded for it
     aiAnswer.release!();
-    expect(await screen.findByText("We wrote your listing. Check it before you post")).toBeInTheDocument();
+    expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     // Audit posting 1030 #17: said once, in the rows below, not twice.
     // @mutate src/components/declutter/SellAiDraft.tsx |         {!oneScreen && <div className="space-y-1"> |         {<div className="space-y-1">
     expect(document.querySelector("[data-ai-title]")).toBeNull();
@@ -1007,11 +1007,11 @@ describe("photo-first selling, one screen", () => {
     addPhotos("c.jpg");
     await screen.findByText(/^3 of 12/);
     await waitFor(() => expect(aiCalls).toEqual([["a.jpg", "b.jpg"], ["a.jpg", "b.jpg", "c.jpg"]]));
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     // Past what the AI reads (4 photos), it isn't asked again.
     addPhotos("d.jpg");
     await waitFor(() => expect(aiCalls).toHaveLength(3));
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     addPhotos("e.jpg");
     await screen.findByText(/^5 of 12/);
     expect(aiCalls).toHaveLength(3);
@@ -1040,7 +1040,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg", "b.jpg", "c.jpg");
-    expect(await screen.findByText("We wrote your listing. Check it before you post")).toBeInTheDocument();
+    expect(await screen.findByText("We wrote your listing. Check it before you post.")).toBeInTheDocument();
     expect(document.querySelector("[data-ai-photo-tip]")).toHaveTextContent("One more photo would help: A photo of the label");
     // b.jpg is the cover now, marked as such.
     const held = () => [...document.querySelectorAll("[data-held-photo] img")].map((i) => i.getAttribute("src"));
@@ -1075,7 +1075,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
     // None usable: it will not post, and says where to fix it.
     await waitFor(() => expect(document.querySelector("[data-selling-settings]")).not.toBeNull());
@@ -1087,7 +1087,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
     await waitFor(() => expect(settingsValue("pickup")).toContain("Safe meeting spot"));
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -1111,7 +1111,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await screen.findByTestId("landed");
@@ -1127,7 +1127,7 @@ describe("photo-first selling, one screen", () => {
     open();
     await screen.findByRole("heading", { name: "Show it off" });
     addPhotos("a.jpg");
-    await screen.findByText("We wrote your listing. Check it before you post");
+    await screen.findByText("We wrote your listing. Check it before you post.");
     // Everything but the tax tick.
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     expect(screen.getByTestId("sell-form-pointer")).toHaveTextContent("Not posted yet: Tick the box about this item before you list it.");

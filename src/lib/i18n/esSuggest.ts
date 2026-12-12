@@ -12,4 +12,7 @@ export const esSuggest: Record<keyof typeof enSuggest, string> = {
   "sug.send": "Enviar sugerencia",
   // Fix queue 1203 Q4-56 (FTU-1233).
   "sug.thanks": "Gracias, revisaremos su sugerencia. Por ahora elija “Otra cosa”.",
+  "sug.bodyDeclutter": "Díganos qué falta y veremos cómo agregarla para todos. Puede elegir Otro y publicar ahora mismo.",
+  "sug.placeholderDeclutter": "p. ej., Equipo de pesca",
+  "sug.thanksDeclutter": "Gracias, revisaremos su sugerencia. Por ahora elija Otro.",
 };

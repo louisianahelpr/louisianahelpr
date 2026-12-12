@@ -134,7 +134,7 @@ async function startAndEdit() {
   open();
   await screen.findByRole("heading", { name: "Show it off" });
   addPhotos("a.jpg", "b.jpg");
-  await screen.findByText("We wrote your listing. Check it before you post");
+  await screen.findByText("We wrote your listing. Check it before you post.");
   fireEvent.click(screen.getByRole("button", { name: "Edit title" }));
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Grandma's dresser" } });
   await waitFor(() => expect(savedMeta()?.form.title).toBe("Grandma's dresser"));

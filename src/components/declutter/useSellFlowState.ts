@@ -76,7 +76,7 @@ import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { offersOffAfterPublish, offersOffOnDraft } from "@/lib/declutter/offersOnPost";
 import { tradesOnIfChosen } from "@/lib/declutter/tradesOnPost";
 import { DEFAULT_DROP_PCT, dropPctOf } from "@/lib/declutter/priceDrop";
-import { EMPTY, formProblem, priceChoiceToSave, sizeFromCategory, type FormState } from "./sellForm";
+import { EMPTY, formProblem, priceChoiceToSave, sizeFromCategory, titleIsSellers, type FormState } from "./sellForm";
 
 /** The seller's saved pickup times as the form's rows. */
 const windowsFromRows = (rows: readonly { weekday: number; starts_local: string; ends_local: string }[]): PickupWindow[] =>
@@ -290,7 +290,7 @@ export function useSellFlowState(urlItemId: string | null) {
     setForm((f) => ({ ...f, areaLabel: p.areaLabel, pickupAddress: p.address }));
     setCoords({ lat: p.lat, lng: p.lng, address: p.address });
   });
-  const problem = useMemo(() => formProblem(form), [form]);
+  const problem = useMemo(() => formProblem(form, titleIsSellers(form.title, ai.memory.current?.base.title)), [form, ai.memory]);
   // Size is never guessed as chosen (audit single-free #15): the photo tool's answer, or the seller's own pick.
   const [sizePicked, setSizePicked] = useState(false);
   // FTU-1769: a kept listing's size answer (from the AI or the seller) is "answered" after a reload, but only the

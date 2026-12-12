@@ -4,7 +4,7 @@
  * declutterBunchKeepOpen.test.tsx (the list run) and declutterSellPhotos.test.tsx (Post it).
  *
  * @mutate src/components/declutter/SellProgress.tsx |     if (done >= n + i + 1) return "live"; |     if (done >= n + i + 2) return "live";
- * @mutate src/components/declutter/SellProgress.tsx |   if (key === "sf.ps.puttingUp") return "live"; |   if (key === "sf.ps.puttingUp") return "checking";
+ * @mutate src/components/declutter/SellProgress.tsx | return "photos";\n  return "checking"; | return "photos";\n  return "live";
  */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -16,7 +16,8 @@ describe("each listing's step while it goes up", () => {
     expect(postStepOf("sf.ps.adding")).toBe("photos");
     expect(postStepOf("sf.ps.retrying")).toBe("photos");
     expect(postStepOf("sf.ps.saving")).toBe("checking");
-    expect(postStepOf("sf.ps.puttingUp")).toBe("live");
+    // DEC-337: "Putting it up" is still checking; Live is shown only once the listing is up.
+    expect(postStepOf("sf.ps.puttingUp")).toBe("checking");
     expect(postStepOf(null)).toBe("photos");
   });
 

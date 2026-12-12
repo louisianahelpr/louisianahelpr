@@ -110,6 +110,9 @@ const LETTER = "A-Za-zÀ-ÖØ-öø-ÿĀ-ſ";
 const WANTED_ALLOWED_CHAR = new RegExp(`[${LETTER}0-9 .,'’&()/#+"“”-]`);
 const WANTED_LINK = new RegExp(`[${LETTER}]\\.[${LETTER}]`);
 
+/** Words the server's search ignores (plainto_tsquery drops them), so a post made only of these has no searchable word. */
+const WANTED_STOP_WORDS = new Set(["the", "and", "one", "a", "an", "of", "for", "my", "some", "any"]);
+
 function wantedWordsProblem(raw: string): string | null {
   const what = raw.trim().replace(/\s+/g, " ");
   if (what.length < 3 || what.length > 60) return "Say what you want in 3 to 60 letters, like \"crib\" or \"oak dresser\".";
@@ -119,6 +122,10 @@ function wantedWordsProblem(raw: string): string | null {
   if (WANTED_LINK.test(what)) return "Leave out web addresses, or put a space after the dot.";
   if (what.replace(/[^0-9]/g, "").length >= 7 || /(\b(zero|oh|one|two|three|four|five|six|seven|eight|nine)\b[^a-z0-9]*){4,}/i.test(what)) {
     return "Leave out phone numbers.";
+  }
+  // DEC-436: the server refuses a post with no searchable word ("the one", "and the"); said here, under the field.
+  if (!what.toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/).some((w) => w.length > 0 && !WANTED_STOP_WORDS.has(w))) {
+    return "Name the item, like \"crib\" or \"oak dresser\".";
   }
   return null;
 }

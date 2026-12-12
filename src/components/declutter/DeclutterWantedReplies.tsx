@@ -28,7 +28,9 @@ import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { Skeleton } from "@/components/ui/skeleton";
 import { focusSheetItself } from "./focusSheetItself";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
-import { MapPin } from "lucide-react";
+import { MapPin, MoreHorizontal } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { useWantedAnswerLink } from "./useWantedAnswerLink";
@@ -53,7 +55,7 @@ const money = "font-semibold tabular-nums text-[hsl(var(--burnt-sienna))]";
  * Audit 10-30 #8: Report and Block on a post. A report reaches an admin. A block never cancels a job from here: when the
  * two of you share one, the server refuses and nothing changes (declutter_block_wanted_poster).
  */
-function WantedPostSafety({ post, onBlocked }: { post: WantedNear; onBlocked?: () => void }) {
+function WantedPostSafety({ post, onBlocked, menu = false }: { post: WantedNear; onBlocked?: () => void; menu?: boolean }) {
   const qc = useQueryClient();
   const [reporting, setReporting] = useState(false);
   const [blocking, setBlocking] = useState(false);
@@ -69,9 +71,26 @@ function WantedPostSafety({ post, onBlocked }: { post: WantedNear; onBlocked?: (
   });
   const quiet = "px-0 text-ds-13 font-medium text-muted-foreground underline decoration-current underline-offset-2";
   return (
-    <div className="flex gap-4" data-wanted-safety="">
-      <Button type="button" variant="link" size="sm" className={quiet} onClick={() => setReporting(true)}>{t("dsl.wr.report")}</Button>
-      <Button type="button" variant="link" size="sm" className={quiet} onClick={() => setBlocking(true)}>{t("dsl.wr.block")}</Button>
+    <div className={menu ? "shrink-0" : "flex gap-4"} data-wanted-safety="">
+      {menu ? (
+        // DEC-446 / FTU-0725 / FTU-1323: on a list card the two safety actions live behind one 44px more button.
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="ghost" size="iconCompact" className="shrink-0 text-muted-foreground" aria-label={t("dsl.wr.moreAria")} data-wanted-more="">
+              <MoreHorizontal className="h-5 w-5" aria-hidden />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => setReporting(true)}>{t("dsl.wr.reportPost")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setBlocking(true)}>{t("dsl.wr.blockPerson")}</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        <>
+          <Button type="button" variant="link" size="sm" className={quiet} onClick={() => setReporting(true)}>{t("dsl.wr.report")}</Button>
+          <Button type="button" variant="link" size="sm" className={quiet} onClick={() => setBlocking(true)}>{t("dsl.wr.block")}</Button>
+        </>
+      )}
       {reporting && (
         <Suspense fallback={null}>
           <ReportDialog open={reporting} onClose={() => setReporting(false)} reportedType="declutter_wanted" reportedId={post.id} />
@@ -88,6 +107,7 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
   useLanguage(); // FTU-1311: every word below in the reader's language
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const webDesktop = useIsWebDesktop(); // FTU-0724: the same desktop dialog as the other Wanted and Free sheets
   // Any listing of yours for sale now can answer (audit W7); the server also checks it is inside the post's distance.
   const mine = useQuery({ queryKey: ["declutter", "reply-listings", userId, post?.id ?? null], queryFn: () => fetchMyReplyListings(userId, post!.id), enabled: !!post });
   // Audit 10-30 #12: only what Send would take is a choice; the sheet says why the others aren't.
@@ -141,8 +161,9 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
   useCloseOnBack(!!post, () => { if (!send.isPending) { clearPick(); onClose(); } }); // FTU-1326: phone Back closes the sheet
   return (
     <Sheet open={!!post} onOpenChange={(o) => { if (!o && !send.isPending) { clearPick(); onClose(); } }}>
-      <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto" data-i-have-this="">
-        <SheetHero title={t("dsl.wr.title")} />
+      <SheetContent side="bottom" floor={!webDesktop} onOpenAutoFocus={focusSheetItself}
+        className={`bg-premium-page max-h-[90dvh] overflow-y-auto ${webDesktop ? "sm:max-w-[520px]" : ""}`} data-i-have-this="">
+        <SheetHero title={t("dsl.wr.sheetTitle")} />
         {post && (
           <div className="space-y-4">
             <div className="rounded-2xl border border-border bg-card px-4 py-3">
@@ -317,15 +338,15 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
           {tr("dsl.wh.nearNoneBody")}
         </DeclutterEmptyCard>
       ) : (
-      <ul className="space-y-2">
+      <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3" data-wanted-near-list="">
         {(near.data ?? []).map((w) => (
-          <li key={w.id} className="flex flex-wrap items-center gap-x-3 rounded-2xl border border-border bg-card px-4 py-3">
+          <li key={w.id} className="flex items-center gap-x-3 rounded-2xl border border-border bg-card px-4 py-3">
             {/* Owner 2026-10-30: the post's first photo of what they're looking for (20261030064727). */}
             {w.photo_path && (
               <FallbackImg src={photoPublicUrl(w.photo_path)} alt={w.what} className="h-14 w-14 shrink-0 rounded-xl bg-photo-empty object-cover" data-wanted-near-photo="" />
             )}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-ds-15 font-semibold" title={w.what}>{w.what}</p>
+              <p className="line-clamp-2 break-words text-ds-15 font-semibold" title={w.what}>{w.what}</p>
               <p className="text-ds-13 text-muted-foreground">
                 {tr("dsl.wr.upToCap")} <span className={money}>{formatPrice(w.max_price_cents)}</span> · {formatName(w.poster_name === "A neighbor" ? null : w.poster_name)} · {tr("dsl.wr.mi", { miles: w.miles })}
               </p>
@@ -335,7 +356,7 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
             ) : (
               <Button type="button" size="sm" className="shrink-0" onClick={() => setReplying(w)}>{tr("dsl.wr.title")}</Button>
             )}
-            <div className="w-full"><WantedPostSafety post={w} /></div>
+            <WantedPostSafety post={w} menu />
           </li>
         ))}
       </ul>

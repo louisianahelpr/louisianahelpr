@@ -200,11 +200,13 @@ describe("board 117: Wanted near you and I have this", () => {
     state.near = [POST];
     renderIt();
     const card = (await screen.findByRole("button", { name: "I have this" })).closest("li")!;
-    expect(within(card).getByRole("button", { name: "Report" })).toBeInTheDocument();
-    fireEvent.click(within(card).getByRole("button", { name: "Block" }));
+    // DEC-446: on the card, Report and Block sit behind one more button.
+    fireEvent.keyDown(within(card).getByRole("button", { name: "More for this post" }), { key: "Enter" });
+    expect(await screen.findByRole("menuitem", { name: "Report this post" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Block this person" }));
     const confirm = await screen.findByRole("dialog");
     expect(state.blocked).toEqual([]);
-    expect(confirm.textContent).toContain("If you have a job together, this stops and nothing changes");
+    expect(confirm.textContent).toContain("If you two have a Helpr job going, we can't block from here");
     expect(confirm.textContent).not.toContain("cancelled");
     fireEvent.click(within(confirm).getByRole("button", { name: "Block" }));
     await waitFor(() => expect(state.blocked).toEqual(["w1"]));
@@ -215,7 +217,8 @@ describe("board 117: Wanted near you and I have this", () => {
     state.blockFails = true;
     renderIt();
     const card = (await screen.findByRole("button", { name: "I have this" })).closest("li")!;
-    fireEvent.click(within(card).getByRole("button", { name: "Block" }));
+    fireEvent.keyDown(within(card).getByRole("button", { name: "More for this post" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Block this person" }));
     const confirm = await screen.findByRole("dialog");
     fireEvent.click(within(confirm).getByRole("button", { name: "Block" }));
     await waitFor(() => expect(state.blockTries).toBe(1));

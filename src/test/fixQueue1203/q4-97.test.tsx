@@ -169,7 +169,7 @@ describe("Q4-97 FTU-1311 Wanted and free asks in Spanish", () => {
   it("FTU-1311: the Wanted card and I have this sheet read Spanish", async () => {
     await inSpanish(async () => {
       const sheet = await openSheet();
-      expect(within(sheet).getByRole("heading", { name: "Lo tengo" })).toBeInTheDocument();
+      expect(within(sheet).getByRole("heading", { name: "Ofrézcales su artículo" })).toBeInTheDocument();
       expect(await within(sheet).findByText("¿Cuál de sus anuncios?")).toBeInTheDocument();
       expect(within(sheet).getByRole("button", { name: "Reportar" })).toBeInTheDocument();
       expect(within(sheet).getByRole("button", { name: "Bloquear" })).toBeInTheDocument();
@@ -208,7 +208,7 @@ describe("Q4-97 DEC-417 DEC-418 Wanted alerts", () => {
   const body = blankSqlComments(def?.stmt ?? "");
 
   it("DEC-417: a free listing never alerts its seller, and the poster reads 'free', never '$0'", () => {
-    expect(def?.file).toBe("20261210233051_q4_97_wanted_alerts_skip_free_and_answered.sql");
+    expect(def?.file).toBe("20261212000000_q5_35_wanted_seller_alert_next_step.sql"); // Q5-35 restated it (DEC-447); the DEC-417/418 lines below still hold
     expect(body).toMatch(/v_floor <= w\.max_price_cents\s+AND i\.current_price_cents >= 100/);
     expect(body).toContain(`CASE WHEN i.current_price_cents = 0 THEN '"' || i.title || '" is free near you.'`);
   });

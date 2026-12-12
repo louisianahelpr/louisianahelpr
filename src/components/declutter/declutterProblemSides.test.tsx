@@ -18,6 +18,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { OrderProblem } from "@/lib/declutter/handover";
 
@@ -154,7 +155,7 @@ describe("DeclutterProblemSides", () => {
 function decided(side: "buyer" | "seller", problem: OrderProblem | null) {
   state.problem = problem;
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><DeclutterProblemDecided orderId="o1" side={side} /></QueryClientProvider>);
+  return render(<MemoryRouter><QueryClientProvider client={qc}><DeclutterProblemDecided orderId="o1" side={side} /></QueryClientProvider></MemoryRouter>);
 }
 const line = async () => (await screen.findByText("Louisiana Helpr decided:")).closest("p")?.textContent;
 

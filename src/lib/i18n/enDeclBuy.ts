@@ -535,6 +535,8 @@ export const enDeclBuy = {
   "dhs.wrongWithIt": "Something's wrong with it",
   "dhs.gotItFree2": "Tap I got it once you have it. If something is wrong, tap Something's wrong with it first.",
   "dns.notPutOut": "It wasn't put out",
+  // FTUD-72: before the porch window ends, the buyer sees how long the seller has instead of the button.
+  "dns.porchSellerUntil": "The seller has until {when} to put it out.",
   // Fix queue Q3-18 review: FTU-1165 (the Details link says what it opens), FTU-1148 (the line names the button), FTU-1146 (porch title).
   "dbuy.order.pickupDetails": "Pickup details",
   "dbuy.order.orderDetails": "Order details",

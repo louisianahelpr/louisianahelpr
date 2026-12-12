@@ -65,7 +65,7 @@ import { REVIEW_ACTION, useReviewAction } from "./useReviewAction";
 import { GotItSheet, GotItWaitsForPorchPhoto, PickedUpSheet, PutItOutSheet } from "./DeclutterHandoverSheets";
 import { GotItPickupPhoto } from "./GotItPickupPhoto";
 import { MeetupPanel } from "./DeclutterMeetup";
-import { noShowFrom, pickupTimeOver, porchDayIsNow, PorchDayPanel, porchPhotoDay, porchPhotoDayOver } from "./DeclutterPorchDay";
+import { noShowFrom, pickupTimeOver, porchBuyerWindowEnd, porchDayIsNow, PorchDayPanel, porchPhotoDay, porchPhotoDayOver } from "./DeclutterPorchDay";
 import { AfterSpotConfirmed, OrderPorchPlace } from "./DeclutterPorchPlaces";
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
 import { BuyerOrderHead, byBucket, refundStanding, type BuyerOrderView } from "./BuyingOrders";
@@ -202,6 +202,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
     enabled: order.status === "paid" || (order.status === "handed_over" && order.side === "seller" && !!payout) });
   const noShowWaiting = !!handoverRow.data?.no_show_reported_at;
   const porchOutBuyer = order.handover === "porch" && order.side === "buyer" && !!handoverRow.data?.set_out_at; // FTU-1146: the porch photo's Report a problem is the buyer's only one
+  const porchBuyerCard = order.handover === "porch" && order.side === "buyer"; // FTUD-72: its no-show waits for the porch window's end too.
   const porchSeller = order.handover === "porch" && order.side === "seller"; // Q2627: its no-show and Report a problem wait for the porch window's end (noShowFrom).
   const [problemOpen, setProblemOpen] = useState(false);
   const [atHandover, setAtHandover] = useState(false); // opened from the "I got it" sheet (D2-11)
@@ -369,10 +370,10 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
               buyer in ONE row of text buttons (SellerAfterActions), each with its own rules unchanged. */}
           {(() => {
             const noShow = booking?.slot_start && !problem
-              ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} who={who} quiet={sellerNextFirst} photoDayOver={order.handover === "porch" && porchPhotoDayOver(booking)} /> : null;
+              ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller, porchBuyerCard) ?? booking.slot_start} who={who} quiet={sellerNextFirst} photoDayOver={order.handover === "porch" && porchPhotoDayOver(booking)} porchWindowEnd={porchBuyerCard ? porchBuyerWindowEnd(booking) : null} /> : null;
             // D2-9 (owner 2026-10-29): no "Report a problem" button until the booked pickup is over (pickupTimeOver). D2-2: none while a problem is open.
             const report = !problem ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
-              onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> : null;
+              onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet={sellerNextFirst} /> : null;
             const answer = booking?.slot_start && !problem ? <NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} porch={order.handover === "porch"} free={order.lines.every((l) => l.price_cents === 0)} /> : null;
             return sellerNextFirst
               ? <>{answer}<SellerAfterActions order={order} booking={booking} itemsCents={items} problemOpen={!!problem} refunded={fullRefund}>{noShow}{report}</SellerAfterActions></>

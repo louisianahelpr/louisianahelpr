@@ -19,6 +19,8 @@ export const enDeclRefund = {
   "drf.withdrawnToast": "Refund request taken back.",
   "drf.ask": "Ask for a refund",
   "drf.askUntil": "Something wrong with it? You can ask until {when}.",
+  // FTUD-76: when refund money arrives, said before the buyer sends the request.
+  "drf.whenBack": "Card refunds show in 5-10 business days. Gift card money comes back at once.",
   "drf.fullIs": "A full refund is {amount}.",
   "drf.fullIsKept": "A full refund is {amount} (the delivery stays paid: the Helpr made the trip).",
   "drf.neverGotSent": "Since you never got it, there's nothing to give back: if {who} agrees, it is sent right away.",

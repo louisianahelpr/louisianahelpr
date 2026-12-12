@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.side === "seller" && !problem && buyerOnWayToday(booking) && ( |           {false && (
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.side === "seller" && !problem && buyerOnWayToday(booking) && ( |           {!problem && buyerOnWayToday(booking) && (
  * @mutate src/lib/declutter/pickupDay.ts |   return !!booking?.buyer_on_way_at && ymd(new Date(booking.buyer_on_way_at)) === ymd(now); |   return !!booking?.buyer_on_way_at;
- * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) return null; |
+ * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) { | if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {booking?.slot_start && <HandoverPanel order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />} |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (order.handover !== "pickup_home" && order.handover !== "meetup") { |     if (true) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (Date.now() < new Date(slotStart).getTime()) { |     if (false) {
@@ -1168,7 +1168,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return them(wl("dho.nx.notOutYetGo", "Not out yet. We'll tell you when it's on the porch. Don't go before then.")); |       return them("Booked. Pick it up on your day.");
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return porchDayIsNow(day) ? you(wl("dho.nx.pickUpToday", "Pick it up today")) | return porchDayIsNow(day) ? you("Pick it up at your pickup time")
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | {!booking.pickup_day && <PorchOutTime | {true && <PorchOutTime
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} | slotStart={booking.slot_start}
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={noShowFrom(booking, porchSeller, porchBuyerCard) ?? booking.slot_start} | slotStart={booking.slot_start}
   it("owner 10-28 / 10-31: a new porch pickup books a time; a day already booked: told not to go until it's out, then 'Pick it up today'", async () => {
     // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
     const tomorrow = jobLocalDateISO(1);
@@ -1544,7 +1544,7 @@ describe("#2: the buyer books from the seller's pickup times", () => {
 // order waits for pickup. Its button shows once the booked pickup is over (the "They didn't show" moment: 15 minutes
 // after a booked time, the end of a porch day). The one exception: the place has no pickup times left (LEAD-PLACE-TIMES; was: no pickup days
 // left), so the buyer cannot book at all. The "I got it" sheet's "Something's not right" (the handover itself) still opens the form (159).
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx |  if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> |  if (!o) setAtHandover(false); }} quiet={sellerNextFirst} />
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx |  if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet={sellerNextFirst} /> |  if (!o) setAtHandover(false); }} quiet={sellerNextFirst} />
 // @mutate src/components/declutter/DeclutterPorchDay.tsx |   return !!from && now >= new Date(from).getTime() + 15 * 60_000; |   return !!from && now >= new Date(from).getTime();
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? <ProblemForm | noTimes={false ? <ProblemForm
 describe("D2-9: no Report a problem while the order waits for pickup", () => {
@@ -1571,12 +1571,14 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
     const todayNow = key(new Date());
     const slotDayOver = key(new Date(Date.now() - 16 * 60_000)) !== todayNow;
     const slot5DayOver = key(new Date(Date.now() - 5 * 60_000)) !== todayNow;
-    const cases: { name: string; handover: string; booking: unknown; offered: boolean; sellerOffered?: boolean }[] = [];
+    const cases: { name: string; handover: string; booking: unknown; offered: boolean; sellerOffered?: boolean; buyerOffered?: boolean }[] = [];
     for (const handover of ["pickup_home", "porch"]) {
       cases.push({ name: `${handover}, not booked`, handover, booking: null, offered: false });
       cases.push({ name: `${handover}, booked time 5 min in`, handover, booking: slot(5), offered: false, sellerOffered: handover === "porch" ? slot5DayOver : false });
       cases.push({ name: `${handover}, booked time in an hour`, handover, booking: slot(-60), offered: false });
-      cases.push({ name: `${handover}, booked time 16 min in`, handover, booking: slot(16), offered: true, sellerOffered: handover === "porch" ? slotDayOver : true });
+      // FTUD-72: the porch BUYER waits for the 30-minute window's end too (16 min in: not yet; 31 min in: over).
+      cases.push({ name: `${handover}, booked time 16 min in`, handover, booking: slot(16), offered: true, sellerOffered: handover === "porch" ? slotDayOver : true, buyerOffered: handover !== "porch" });
+      if (handover === "porch") cases.push({ name: "porch, booked time 31 min in", handover, booking: slot(31), offered: true, sellerOffered: key(new Date(Date.now() - 31 * 60_000)) !== todayNow });
     }
     // slot(0), not slot(60): the porch seller's moment is the end of the slot's day (Q2627), so a slot that began an
     // hour ago fell on yesterday from 00:00 to 01:00 local and the seller was offered the button.
@@ -1595,7 +1597,7 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
         const dayCard = c.handover === "porch" && !!c.booking && "pickup_day" in (c.booking as object);
         if (dayCard) expect((await screen.findAllByText(/pick a pickup day|Pickup day:/i)).length).toBeGreaterThan(0);
         const offered = !!screen.queryByRole("button", { name: "Report a problem" });
-        const want = side === "seller" && c.sellerOffered !== undefined ? c.sellerOffered : c.offered;
+        const want = side === "seller" && c.sellerOffered !== undefined ? c.sellerOffered : side === "buyer" && c.buyerOffered !== undefined ? c.buyerOffered : c.offered;
         expect(`${c.name} (${side}): ${offered}`).toBe(`${c.name} (${side}): ${want}`);
         if (!offered) hidden++;
         unmount();
@@ -1608,7 +1610,7 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
   // no "Report a problem" (the server refuses the no-show until porch_until: declutter_report_no_show); after it, both.
   // @mutate src/components/declutter/DeclutterPorchDay.tsx |   if (porchSeller) { |   if (false) {
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const porchSeller = order.handover === "porch" && order.side === "seller"; |   const porchSeller = false;
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet= | trigger={!porchOutBuyer && pickupTimeOver(booking)} quiet=
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet= | trigger={!porchOutBuyer && pickupTimeOver(booking)} quiet=
   // @mutate src/components/declutter/DeclutterPorchDay.tsx | const until = booking.porch_until ? new Date(booking.porch_until) : | const until = false ? new Date(booking.porch_until ?? "") :
   // @mutate src/components/declutter/DeclutterPorchOutTime.tsx | {!(booking.porch_until && booking.porch_mode !== "all_day" && !posted) && <p | {<p
   it("Q2627: porch out until a time: the seller's They didn't show and Report a problem wait until it is over", async () => {

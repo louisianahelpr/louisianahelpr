@@ -338,6 +338,9 @@ export const enDeclSell = {
   "dpr.sentToast": "Sent. Louisiana Helpr reads both sides before it decides.",
   "dpr.takenBackToast": "Report taken back. Nothing is held for it now.",
   "dpr.decidedLabel": "Louisiana Helpr decided:",
+  // FTUD-77: the next step after the team's decision, with the order filled in on the support form.
+  "dpr.decidedQuestions": "Questions about this? Write to us",
+  "dpr.decidedSubject": "Question about order {ref}",
   "dpr.dec.pay_seller.buyer": "The seller keeps the payment, and the sale is final.",
   "dpr.dec.pay_seller.seller": "You keep the payment.",
   "dpr.dec.refund_buyer.buyer": "We are refunding you. A separate notice says how much.",

@@ -10,6 +10,7 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund | keyof typeof enRef
   "drf.fullWhy": "Es todo lo que pagó, menos la pequeña parte que la red de la tarjeta se quedó por el pago y no devuelve.",
   "drf.fullWhyItem": "Es lo que pagó por el artículo, menos la pequeña parte que la red de la tarjeta se quedó por el pago y no devuelve.",
   "drf.loadErr": "No pudimos cargar los detalles del reembolso.",
+  "drf.whenBack": "Los reembolsos a la tarjeta aparecen en 5 a 10 días hábiles. El dinero de la tarjeta de regalo vuelve al instante.",
   "drf.sentToast": "Enviado. {who} contesta en 24 horas.",
   "drf.offerDone": "Listo. Su reembolso va en camino.",
   "drf.offerToAdmin": "Enviado a Louisiana Helpr para que decida.",

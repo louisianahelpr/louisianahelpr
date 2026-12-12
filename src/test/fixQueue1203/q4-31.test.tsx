@@ -174,7 +174,7 @@ describe("fix queue 12-03 Q4-31", () => {
     st.cart = [SOLD];
     wrap(<SellerPayoutPrompt />);
     expect(await screen.findByText("You sold Oak chair. Add your bank to get your $40.")).toBeInTheDocument();
-    expect(screen.getByText(/Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank\. It takes about 5 minutes\. We send it once the sale is final\./)).toBeInTheDocument();
+    expect(screen.getByText(/Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number, your phone and your bank\. The law requires this, and it goes to Stripe, not us\. It takes about 5 minutes, once\. We send it once the sale is final\./)).toBeInTheDocument();
     // Q4-31 review: no clock in this sentence (a bank-only wait pays within about an hour, a Helpr delivery 24 hours after "I got it").
     expect(enDeclPayout["dpo.whatSetupAsks"]).not.toMatch(/24 hours/);
     expect(esDeclPayout["dpo.whatSetupAsks"]).toMatch(/Se lo enviamos cuando la venta sea definitiva\.$/);

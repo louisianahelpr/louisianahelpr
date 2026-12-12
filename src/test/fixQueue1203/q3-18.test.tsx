@@ -344,7 +344,7 @@ describe("Q3-18 the porch pickup moment", () => {
   it("FTU-1146: one Report a problem, I got it first and full width; the card has no pickup photo of its own", () => {
     const src = code(CARD);
     expect(src).toContain('const porchOutBuyer = order.handover === "porch" && order.side === "buyer" && !!handoverRow.data?.set_out_at;');
-    expect(src).toContain("trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)}");
+    expect(src).toContain("trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)}");
     expect(src).toContain('size="md" className="w-full"');
     // The porch panel on the card is the seller's only: no buyer PorchPanel, and it has no pickup photo button.
     expect(src).toContain('{booking?.slot_start && order.handover === "porch" && order.side === "seller" && <AfterSpotConfirmed orderId={order.orderId}><PorchPanel');

@@ -114,13 +114,16 @@ export function noShowButtonShows(order: Pick<PaidOrder, "side" | "handover">, s
 
 /** What Report a problem is told on the order card: which no-show button is on screen now ("porch": the porch buyer's "It wasn't put out"), or none. */
 export function noShowKind(order: Pick<PaidOrder, "side" | "handover">, booking: MyBooking | null, porchSeller: boolean, row: Partial<NoShowRow> | null | undefined, problemOpen: boolean): "show" | "porch" | undefined {
-  const slot = booking?.slot_start && !problemOpen ? noShowFrom(booking, porchSeller) ?? booking.slot_start : null;
+  const porchBuyer = order.side === "buyer" && order.handover === "porch";
+  const slot = booking?.slot_start && !problemOpen ? noShowFrom(booking, porchSeller, porchBuyer) ?? booking.slot_start : null;
   if (!slot || !noShowButtonShows(order, slot, row, Date.now())) return undefined;
   return order.side === "buyer" && order.handover === "porch" ? "porch" : "show";
 }
 
 /** `quiet` (polish audit 11-27 #12): a 14px text button in the seller card's one row of secondary actions. */
-export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOver = false }: { order: PaidOrder; slotStart: string; who: string; quiet?: boolean; photoDayOver?: boolean }) {
+export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOver = false, porchWindowEnd = null }: { order: PaidOrder; slotStart: string; who: string; quiet?: boolean; photoDayOver?: boolean;
+  /** FTUD-72: the porch buyer's window end (porchBuyerWindowEnd); until then the seller still has time to put it out. */
+  porchWindowEnd?: string | null }) {
   useLanguage();
   const qc = useQueryClient();
   const [asking, setAsking] = useState(false);
@@ -131,8 +134,13 @@ export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOve
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const handover = useQuery({ queryKey: ["declutter", "handover", order.orderId], queryFn: () => fetchMyHandover(order.orderId) });
-  // Row 94: from 15 minutes after the booked time. The server checks again.
-  if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) return null;
+  const porchBuyer = order.side === "buyer" && order.handover === "porch";
+  // Row 94: from 15 minutes after the booked time. The server checks again. FTUD-72: a porch buyer's slotStart is the
+  // window's end less 15 minutes (noShowFrom), and until then the card says how long the seller has to put it out.
+  if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) {
+    const waitLine = porchBuyer && porchWindowEnd && handover.data && !handover.data.set_out_at && !handover.data.no_show_reported_at && !handover.data.seller_confirmed_at;
+    return waitLine ? <p className="text-sm text-muted-foreground" data-porch-window-wait="">{t("dns.porchSellerUntil", { when: orderWhen(porchWindowEnd) })}</p> : null;
+  }
   // One report at a time; after the seller's "Picked up" it is a problem report (seller_confirmed).
   if (handover.data?.no_show_reported_at || handover.data?.seller_confirmed_at) return null;
   // DEC-156 (12-03): the porch buyer can't pick it up before the porch photo is in, so the seller can't say they missed
@@ -145,7 +153,6 @@ export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOve
   }
   // FTU-1146 (fix queue 12-03): once the porch photo is up the server refuses a buyer's no-show (seller_set_out), so the
   // button goes; before it, nobody meets on a porch pickup, so it says what went wrong: it wasn't put out.
-  const porchBuyer = order.side === "buyer" && order.handover === "porch";
   if (porchBuyer && handover.data?.set_out_at) return null;
   return (
     <div>

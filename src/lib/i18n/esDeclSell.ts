@@ -332,6 +332,8 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dpr.sentToast": "Enviado. Louisiana Helpr lee ambas versiones antes de decidir.",
   "dpr.takenBackToast": "Reporte retirado. Ya no se retiene nada por él.",
   "dpr.decidedLabel": "Louisiana Helpr decidió:",
+  "dpr.decidedQuestions": "¿Preguntas sobre esto? Escríbanos",
+  "dpr.decidedSubject": "Pregunta sobre el pedido {ref}",
   "dpr.dec.pay_seller.buyer": "El vendedor se queda con el pago y la venta es definitiva.",
   "dpr.dec.pay_seller.seller": "Usted se queda con el pago.",
   "dpr.dec.refund_buyer.buyer": "Le estamos reembolsando. Un aviso aparte dice cuánto.",

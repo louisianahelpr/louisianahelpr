@@ -1,1 +1,0 @@
-import{Ui as e}from"./app-shared-IZ04LdFm.js";var t=class extends e{async show(e){}async hide(e){}};export{t as SplashScreenWeb};

@@ -13,7 +13,7 @@ import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 
 const ROOT = resolve(__dirname, "../..");
-const src = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterTradeViews.tsx"), "utf8"));
+const src = blankComments([readFileSync(resolve(ROOT, "src/components/declutter/DeclutterTradeViews.tsx"), "utf8"), readFileSync(resolve(ROOT, "src/components/declutter/DeclutterPayForSeller.tsx"), "utf8")].join("\n"));
 
 describe("Cart Pay on an already-paid order says so where the buyer can see it", () => {
   it("reads the real cart source (the Pay handler is there)", () => {

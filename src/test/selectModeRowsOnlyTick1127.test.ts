@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { blankComments } from "./helpers/blankNonCode";
 
-const view = blankComments(readFileSync("src/components/declutter/DeclutterHomeView.tsx", "utf8"));
+const view = blankComments([readFileSync("src/components/declutter/DeclutterHomeView.tsx", "utf8"), readFileSync("src/components/declutter/DeclutterMyListingsView.tsx", "utf8")].join("\n"));
 
 describe("Select mode: a tickable row shows only the tick and the listing (#129)", () => {
   const row = view.slice(view.indexOf('data-listing-row=""'), view.indexOf("</li>", view.indexOf('data-listing-row=""')));

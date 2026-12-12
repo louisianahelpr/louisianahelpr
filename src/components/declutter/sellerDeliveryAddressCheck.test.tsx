@@ -130,7 +130,7 @@ describe("BUY-9: the Deliver to address is typed once per checkout", () => {
   });
 
   it("the cart hands the one typed address to the seller-delivery box and takes its typing back (source)", () => {
-    const cart = blankComments(readFileSync(resolve(__dirname, "DeclutterTradeViews.tsx"), "utf8"));
+    const cart = blankComments([readFileSync(resolve(__dirname, "DeclutterTradeViews.tsx"), "utf8"), readFileSync(resolve(__dirname, "DeclutterPayForSeller.tsx"), "utf8")].join("\n"));
     expect(cart).toContain("typed={address} onTyped={(a) => { setAddressTouched(true); setAddress(a); setQuote(null); }}");
   });
 });

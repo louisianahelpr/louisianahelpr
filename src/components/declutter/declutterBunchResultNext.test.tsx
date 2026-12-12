@@ -45,10 +45,12 @@ describe("Sell a bunch result: next step and one primary (A3-69, A3-70)", () => 
   });
 
   it("the page hides the intro, the pickup step and the photo step once everything is listed", () => {
-    const src = blankComments(readFileSync("src/components/declutter/DeclutterBunchView.tsx", "utf8")).replace(/\s+/g, " ");
+    const src = blankComments([readFileSync("src/components/declutter/DeclutterBunchView.tsx", "utf8"), readFileSync("src/components/declutter/DeclutterBunchPhotosStep.tsx", "utf8")].join("\n")).replace(/\s+/g, " ");
     expect(src).toContain("const allListed = !!results && items.length === 0;");
     expect(src).toContain("{!allListed && ( <p className=\"text-ds-13 text-muted-foreground\">{bunchIntro(moving)}</p>");
     expect(src).toContain("{whereFolded || allListed ? null : (");
-    expect(src).toContain("{!allListed && ( <BunchSection id=\"bunch-photos\"");
+    // 12-12: the photo step moved to DeclutterBunchPhotosStep.tsx; the view mounts it under !allListed.
+    expect(src).toContain("{!allListed && ( <BunchPhotosStep ");
+    expect(src).toContain("<BunchSection id=\"bunch-photos\"");
   });
 });

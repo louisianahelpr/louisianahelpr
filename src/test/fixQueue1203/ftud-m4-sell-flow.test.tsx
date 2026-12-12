@@ -117,7 +117,7 @@ describe("FTUD-91: the moving sale date is required, one line, name folded", () 
     const mv = code("src/components/declutter/DeclutterBunchMovingSale.tsx");
     expect(mv).not.toMatch(/lp\.mv\.optional|lp\.mv\.noDate|lp\.mv\.how"/);
     expect(mv).toMatch(/lp\.mv\.addName/);
-    expect(code("src/components/declutter/DeclutterBunchView.tsx")).toMatch(/const dateAsked = !!moveDate \|\| \(moving && movingOpen\);/);
+    expect([code("src/components/declutter/DeclutterBunchView.tsx"), code("src/components/declutter/DeclutterBunchPhotosStep.tsx")].join("\n")).toMatch(/const dateAsked = !!moveDate \|\| \(moving && movingOpen\);/);
     expect(enT["lp.mv.after"]).toMatch(/unsold items stay listed, and we'll remind you/);
     expect(esT["lp.mv.after"]).toBeTruthy();
   });
@@ -140,7 +140,7 @@ describe("FTUD-93: a sorting failure is said once", () => {
     expect(document.querySelector("[data-bunch-not-sorted-reason]")).toBeTruthy();
   });
   it("the top note has Sort them all again", () => {
-    expect(code("src/components/declutter/DeclutterBunchView.tsx")).toMatch(/data-bunch-sort-all="" onClick=\{\(\) => void onSortAllAgain\(\)\}/);
+    expect([code("src/components/declutter/DeclutterBunchView.tsx"), code("src/components/declutter/DeclutterBunchPhotosStep.tsx")].join("\n")).toMatch(/data-bunch-sort-all="" onClick=\{\(\) => void onSortAllAgain\(\)\}/);
   });
 });
 

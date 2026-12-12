@@ -137,10 +137,10 @@ describe("Area 05 Mediums (source reads; the screens' own tests render them)", (
     const porch = code("src/components/declutter/DeclutterPorchPlaces.tsx");
     expect(porch.match(/\{free \? t\("ppk\.afterConfirm"\) : t\("ppk\.afterPay"\)\}/g)?.length).toBe(2);
     expect(porch).toContain('data-porch-one-address="">{free ? t("ppk.afterConfirm") : t("ppk.afterPay")}</p>}');
-    expect(code("src/components/declutter/DeclutterTradeViews.tsx")).toContain("free={itemsTotalCents === 0} forDelivery");
+    expect([code("src/components/declutter/DeclutterTradeViews.tsx"), code("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n")).toContain("free={itemsTotalCents === 0} forDelivery");
   });
   it("#9: Browse's no-results state hides the floating + Sell", () => {
-    expect(code("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/data-browse-empty-slot="">\s*(?:\{\s*\}\s*)?<HideSectionCreateFab \/>\s*<BrowseEmptyState/);
+    expect([code("src/components/declutter/DeclutterBrowseView.tsx"), code("src/components/declutter/declutterBrowseParts.ts")].join("\n")).toMatch(/data-browse-empty-slot="">\s*(?:\{\s*\}\s*)?<HideSectionCreateFab \/>\s*<BrowseEmptyState/);
   });
   it("#10: a free ask's title wraps to two lines", () => {
     expect(code("src/components/declutter/DeclutterFreeClaim.tsx")).toContain('className="line-clamp-2 break-words text-ds-15 font-semibold" data-free-ask-title=""');

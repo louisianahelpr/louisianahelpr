@@ -132,7 +132,7 @@ describe("Q5-139 Declutter", () => {
     expect(key("lp.bc.writeForMe")).toBe("Write my listing");
     expect(esKey("lp.bc.description")).toBe(esKey("lp.ed.description"));
     expect(esKey("lp.bc.writeForMe")).toBe(esKey("aid.write"));
-    expect(code("src/components/declutter/DeclutterBunchView.tsx")).toContain('<AppPage title={pageTitle} backTo="/declutter?view=selling" narrow>');
+    expect([code("src/components/declutter/DeclutterBunchView.tsx"), code("src/components/declutter/DeclutterBunchPhotosStep.tsx")].join("\n")).toContain('<AppPage title={pageTitle} backTo="/declutter?view=selling" narrow>');
     const card = code("src/components/declutter/DeclutterBunchCard.tsx");
     expect(card).toContain('<ChipGroup label={t("lp.bc.condition")}');
     expect(card).not.toContain("id={`cond-${id}`}");
@@ -147,7 +147,7 @@ describe("Q5-139 Declutter", () => {
   });
 
   it("FTU-1246: Add photos leads the page, the list step never says 'List 0 items', and a good result isn't 'What happened'", async () => {
-    const view = code("src/components/declutter/DeclutterBunchView.tsx");
+    const view = [code("src/components/declutter/DeclutterBunchView.tsx"), code("src/components/declutter/DeclutterBunchPhotosStep.tsx")].join("\n");
     expect(view).toContain('variant={photos.length > 0 ? "outline" : "default"}');
     expect(code("src/components/declutter/DeclutterBunchListStep.tsx")).toContain('readyCount === 0 ? "lp.b.titleNone"');
     // FTUD-232: the heading leads with the live count; nothing live is "Almost there: being checked" or "These didn't list".
@@ -163,9 +163,12 @@ describe("Q5-139 Declutter", () => {
   });
 
   it("FTU-0880: saved drafts sit after the photo and check steps, with an outline button", () => {
+    // 12-12: the photo step (id="bunch-photos") is DeclutterBunchPhotosStep, mounted in the view as <BunchPhotosStep.
+    expect(code("src/components/declutter/DeclutterBunchPhotosStep.tsx")).toContain('<BunchSection id="bunch-photos"');
     const view = code("src/components/declutter/DeclutterBunchView.tsx");
     const drafts = view.indexOf("<BunchDraftsSection");
-    expect(drafts).toBeGreaterThan(view.indexOf('id="bunch-photos"'));
+    expect(view.indexOf("<BunchPhotosStep ")).toBeGreaterThan(-1);
+    expect(drafts).toBeGreaterThan(view.indexOf("<BunchPhotosStep "));
     expect(drafts).toBeGreaterThan(view.indexOf('id="bunch-check"'));
     // FTUD-231: and under the final List step, headed "Also list your saved drafts" once that step shows.
     expect(drafts).toBeGreaterThan(view.indexOf("<BunchListStep"));
@@ -178,7 +181,7 @@ describe("Q5-139 Declutter", () => {
   it("FTU-0795: 'See Marie's items' has a target before the seller's rows load", () => {
     // DEC-042 (Q1-16) moved the target up to the item page's rows wrapper, drawn from the first paint for every
     // non-seller (before afterPaint too), with the waiting skeleton inside it; one id on the page.
-    const view = code("src/components/declutter/DeclutterItemView.tsx");
+    const view = [code("src/components/declutter/DeclutterItemView.tsx"), code("src/components/declutter/declutterItemLazy.tsx"), code("src/components/declutter/useItemSellerReads.ts")].join("\n");
     const wrap = view.indexOf('<div id="declutter-more-from-seller"');
     expect(wrap).toBeGreaterThan(-1);
     expect(view.indexOf("<DeclutterItemRows", wrap)).toBeGreaterThan(wrap);

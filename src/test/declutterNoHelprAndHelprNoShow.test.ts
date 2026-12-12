@@ -110,7 +110,7 @@ describe("AUD31-24 part: the Terms and checkout say the buyer may cancel after n
   });
   it("the checkout's Helpr delivery line", () => {
     // Audit 12-1 #6: the line reads the dictionary now (dbuy.co.noHelprRefund), the same English words.
-    expect(src("src/components/declutter/DeclutterTradeViews.tsx")).toContain('{t("dbuy.co.noHelprRefund")}</p>');
+    expect([src("src/components/declutter/DeclutterTradeViews.tsx"), src("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n")).toContain('{t("dbuy.co.noHelprRefund")}</p>');
     expect(src("src/lib/i18n/enDeclBuy.ts")).toContain(
       "\"dbuy.co.noHelprRefund\": \"If no Helpr takes it in 2 days, what you paid for delivery comes back.\",");
     expect(src("src/lib/i18n/enDeclDeliver.ts")).toContain("by {date}, or cancel the sale. Once you book a time");

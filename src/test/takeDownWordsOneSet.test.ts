@@ -36,7 +36,7 @@ describe("Sellinglist-1: Delete and Take down say the same thing", () => {
   });
 
   it("both sheets show them", () => {
-    const home = code("src/components/declutter/DeclutterHomeView.tsx");
+    const home = [code("src/components/declutter/DeclutterHomeView.tsx"), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n");
     const manage = code("src/components/declutter/DeclutterManageListing.tsx");
     expect(home).toMatch(/testId="declutter-take-down"[\s\S]{0,400}: t\("decl\.sl\.takeDownWords"\)\}/);
     expect(manage).toMatch(/view === "sold"\s+\? t\("lp\.m\.soldWords"\)\s+: t\("lp\.m\.takeDownWords"\)\}/);

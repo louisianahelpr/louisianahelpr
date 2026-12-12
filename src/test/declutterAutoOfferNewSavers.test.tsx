@@ -143,7 +143,7 @@ describe("Auto-offer new savers (Manage sheet row)", () => {
     wrap(<SaverOfferLine item={ITEM} saves={0} lastSend={undefined} />);
     wrap(<SaverOfferLine item={{ ...ITEM, current_price_cents: 0 }} saves={0} lastSend={undefined} />);
     expect(document.querySelectorAll("[data-auto-liker-offer]")).toHaveLength(0);
-    const home = blankComments(readFileSync("src/components/declutter/DeclutterHomeView.tsx", "utf8"));
+    const home = blankComments([readFileSync("src/components/declutter/DeclutterHomeView.tsx", "utf8"), readFileSync("src/components/declutter/DeclutterMyListingsView.tsx", "utf8")].join("\n"));
     expect(home).toMatch(/autoOffer=\{managing\.status === "live" && managing\.current_price_cents >= 200\s*\?\s*<AutoLikerOfferRow item=\{managing\}/);
     const sheet = blankComments(readFileSync("src/components/declutter/DeclutterManageListing.tsx", "utf8"));
     expect(sheet).toContain('{autoOffer && <li className={ROW} data-manage-auto-offer="">{autoOffer}</li>}');

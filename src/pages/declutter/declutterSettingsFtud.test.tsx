@@ -130,7 +130,7 @@ describe("FTUD-188 / FTUD-189: Away mode row, and the bundle discount apart", ()
   });
 
   it("the phone's tab row ends in the settings gear", () => {
-    const src = readFileSync(join(__dirname, "..", "..", "components", "declutter", "DeclutterHomeView.tsx"), "utf8");
+    const src = [readFileSync(join(__dirname, "..", "..", "components", "declutter", "DeclutterHomeView.tsx"), "utf8"), readFileSync(join(__dirname, "..", "..", "components", "declutter", "DeclutterMyListingsView.tsx"), "utf8")].join("\n");
     const phoneTabs = src.split("\n").filter((l) => l.trim().startsWith("tabs: <SectionTabs"));
     expect(phoneTabs.length).toBe(1);
     expect(phoneTabs[0]).toContain("end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />}");
@@ -151,7 +151,7 @@ describe("FTUD-190 / FTUD-191: the tab row", () => {
     expect(screen.getByTestId("tab-todo-dot").textContent).toBe("2");
   });
   it("Your listings' heading carries the for-sale count", () => {
-    const src = readFileSync(join(__dirname, "..", "..", "components", "declutter", "DeclutterHomeView.tsx"), "utf8");
+    const src = [readFileSync(join(__dirname, "..", "..", "components", "declutter", "DeclutterHomeView.tsx"), "utf8"), readFileSync(join(__dirname, "..", "..", "components", "declutter", "DeclutterMyListingsView.tsx"), "utf8")].join("\n");
     expect(src).toContain('t("decl.sl.yoursN", { n: liveListingCount(all) })');
   });
 });

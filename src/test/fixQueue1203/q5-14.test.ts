@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 import { blankComments } from "../helpers/blankNonCode";
 import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
 
-const view = readFileSync("src/components/declutter/DeclutterTradeViews.tsx", "utf8");
+const view = [readFileSync("src/components/declutter/DeclutterTradeViews.tsx", "utf8"), readFileSync("src/components/declutter/DeclutterPayForSeller.tsx", "utf8")].join("\n");
 const viewCode = blankComments(view);
 const giftPicker = blankComments(readFileSync("src/components/declutter/DeclutterGiftPicker.tsx", "utf8"));
 const edge = blankComments(readFileSync("supabase/functions/declutter-checkout/index.ts", "utf8"));

@@ -207,7 +207,7 @@ describe("FTUD-105: donation receipts are easy to find", () => {
   it("the picker names the Selling tab, and a search keeps the receipts on screen", () => {
     expect(enDeclSell["dsl.don.receipt"]).toBe("You get a receipt on your Selling tab");
     expect(esDeclSell["dsl.don.receipt"]).toContain("Vendiendo");
-    const home = src("src/components/declutter/DeclutterHomeView.tsx");
+    const home = [src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n");
     expect(home).toContain("{haulOn && searching && <DonationReceipts />}");
   });
 });

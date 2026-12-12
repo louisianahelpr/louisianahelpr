@@ -161,7 +161,7 @@ describe("FTUD-12 / FTUD-4: Louisiana, the same rule in the app and on the serve
   });
 
   it("FTUD-4: checkout says Helpr delivery is Louisiana only, and warns on a long trip", () => {
-    const co = src("src/components/declutter/DeclutterTradeViews.tsx");
+    const co = [src("src/components/declutter/DeclutterTradeViews.tsx"), src("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n");
     expect(co).toMatch(/data-delivery-la-only="">\{t\("dbuy\.co\.laOnly"\)\}/);
     expect(co).toMatch(/liveQuote && liveQuote\.road_miles > LONG_TRIP_MILES && \(/);
   });
@@ -273,7 +273,7 @@ describe("FTUD-3: shipping is visible (behind declutter_shipping)", () => {
     expect(src("src/components/declutter/useSellFlowState.ts")).toMatch(/!urlItemId && shipChosen && shipBox \? notBlocking\(\(\) => setShipOptions\(id, shipBox, true\), "ship"\)/);
     expect(src("src/components/declutter/SellOneScreen.tsx")).toMatch(/<SellShipAsk s=\{s\} \/>/);
     expect(src("src/components/declutter/DeclutterItemCard.tsx")).toMatch(/\{ships && item\.current_price_cents > 0 && <span data-card-ships=""/);
-    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/ships=\{itemShips\.data\?\.has\(item\.id\) \?\? false\}/);
+    expect([src("src/components/declutter/DeclutterBrowseView.tsx"), src("src/components/declutter/declutterBrowseParts.ts")].join("\n")).toMatch(/ships=\{itemShips\.data\?\.has\(item\.id\) \?\? false\}/);
     expect(src("src/components/declutter/ItemPickupBlock.tsx")).toMatch(/if \(ships\) rows\.push\(\{ way: "ship", title: t\("pb\.canShip"\)/);
   });
 });

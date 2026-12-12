@@ -119,12 +119,12 @@ describe("Bundle and save", () => {
 });
 
 describe("the item page wiring", () => {
-  const src = blankComments(readFileSync("src/components/declutter/DeclutterItemView.tsx", "utf8"));
+  const src = blankComments([readFileSync("src/components/declutter/DeclutterItemView.tsx", "utf8"), readFileSync("src/components/declutter/declutterItemLazy.tsx", "utf8"), readFileSync("src/components/declutter/useItemSellerReads.ts", "utf8")].join("\n"));
   it("reads below-the-fold only after the item and photos paint; guests see the rows", () => {
     expect(src).toMatch(/const afterPaint = useAfterPaint\(!!item\.data && !photos\.isLoading\);/);
     // DEC-042 (fix queue Q1-16): the rows' mount (the bundle box's scroll target) is drawn from the first paint; the rows
     // themselves still mount only after it.
-    expect(src).toMatch(/\{!isSeller && \(\s*<div id="declutter-more-from-seller"[^>]*>\s*\{afterPaint \? \(\s*<DeclutterItemRows item=\{it\} viewerId=\{user\?\.id \?\? null\}/);
+    expect(src).toMatch(/\{!isSeller && \(\s*<div id="declutter-more-from-seller"[^>]*>\s*\{afterPaint \? \(\s*<Suspense fallback=\{<div className="min-h-48" aria-hidden="true" \/>\}>\s*<DeclutterItemRows item=\{it\} viewerId=\{user\?\.id \?\? null\}/);
     expect(src).toMatch(/<SellerTrustBadges sellerId=\{it\.seller_id\} itemId=\{it\.id\} after=\{afterPaint\} \/>/);
   });
   // Design audit 11-17 #17 put "Listed 1 week ago" in the grey where-line; owner 11-20 #5 made that ONE icon row under the

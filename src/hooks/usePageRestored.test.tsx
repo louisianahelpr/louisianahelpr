@@ -31,7 +31,7 @@ describe("Back from Stripe's page recovers the Pay button (M2)", () => {
   });
 
   it("the checkout's Pay clears Opening… and re-reads the order on that restore", () => {
-    const src = blankComments(readFileSync("src/components/declutter/DeclutterTradeViews.tsx", "utf8"));
+    const src = blankComments([readFileSync("src/components/declutter/DeclutterTradeViews.tsx", "utf8"), readFileSync("src/components/declutter/DeclutterPayForSeller.tsx", "utf8")].join("\n"));
     expect(src).toMatch(/usePageRestored\(\(\) => \{ setOpening\(false\); invalidateTrades\(qc\);/);
   });
 });

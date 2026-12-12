@@ -111,7 +111,7 @@ describe("CMP-5: Selling's nudge and the link", () => {
     const sheet = code("src/components/declutter/DeclutterManageListing.tsx");
     expect(sheet).toContain("initialCents={suggestDrop ? suggestedDropCents(item.current_price_cents, manage.floor_price_cents) : null}");
     expect(sheet).toContain("const [price, setPrice] = useState(centsToDollars(initialCents ?? item.current_price_cents));");
-    const home = code("src/components/declutter/DeclutterHomeView.tsx");
+    const home = [code("src/components/declutter/DeclutterHomeView.tsx"), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n");
     expect(home).toContain('startOn={suggestDrop ? "price" : "menu"}');
     expect(home).toContain("usePriceNudgeLink(mine.data, openNudge);");
     expect(home).toContain("{!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data, nudge.ids)} onOpen={openNudge} hidden={nudge.onWholeTab} />}");

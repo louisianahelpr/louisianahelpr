@@ -192,7 +192,7 @@ describe("Q3-18 Selling and the guest Deliver link", () => {
     }
     // Q3-18 review: the strip speaks to usted with commands, this last sentence too.
     expect(esDeclutter["decl.sl.how3"]).toBe("Entréguelo. Su dinero se envía 24 horas después. Configure sus pagos en su primera venta.");
-    const src = code(HOME);
+    const src = [code(HOME), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n"); // MyListingsView moved out of HomeView (12-12)
     expect(src).toContain("{!returning && <SellingHowSteps />}");
     expect(src).toContain("{!searching && !anySold && <SellingHowSteps />}");
   });
@@ -438,7 +438,7 @@ describe("Q3-18 the item page", () => {
     expect(enItemPage["ip.totalPickup"]).toBe("That's the total if you pick it up. Delivery costs extra.");
     expect(esItemPage["ip.totalPickup"]).toBeTruthy();
     plain(enItemPage["ip.totalPickup"]);
-    const item = code("src/components/declutter/DeclutterItemView.tsx");
+    const item = [code("src/components/declutter/DeclutterItemView.tsx"), code("src/components/declutter/declutterItemLazy.tsx"), code("src/components/declutter/useItemSellerReads.ts")].join("\n");
     expect(item).toContain("{it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <ItemTotalPickupNote itemId={itemId} />}");
   });
 

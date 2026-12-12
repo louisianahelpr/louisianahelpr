@@ -171,7 +171,7 @@ describe("My listings offers a haul-away only for opted-in listings (offeredHaul
   });
 
   it("My listings filters through it and passes the choice to the paused line and count", () => {
-    const src = blankComments(readFileSync(join(ROOT, "src/components/declutter/DeclutterHomeView.tsx"), "utf8"));
+    const src = blankComments([readFileSync(join(ROOT, "src/components/declutter/DeclutterHomeView.tsx"), "utf8"), readFileSync(join(ROOT, "src/components/declutter/DeclutterMyListingsView.tsx"), "utf8")].join("\n"));
     expect(src).toContain("const rows = lib.offeredHaulAwayRows(all, optedIn);");
     expect(src).toContain("trip: lib.oneTripGroup(rows)");
     expect(src).toContain("optedIn={!!haul.data?.optedIn.has(item.id)}");

@@ -76,7 +76,7 @@ describe("design tweaks (owner 2026-10-18)", () => {
 
   it("T5: skeleton bones are a clear grey, and My Listings loads as a skeleton", () => {
     expect(rule("[data-skeleton]")).toMatch(/background-color:\s*hsl\(220 12% 91%\)/);
-    expect(code("src/components/declutter/DeclutterHomeView.tsx")).toMatch(/if \(mine\.isLoading\) return <ListingsSkeleton \/>;/);
+    expect([code("src/components/declutter/DeclutterHomeView.tsx"), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toMatch(/if \(mine\.isLoading\) return <ListingsSkeleton \/>;/);
   });
 
   // LEAD-SHEET-X-ONLY (owner 10-31): no grab handle on any sheet; the X (or a tap outside) closes it.
@@ -99,7 +99,7 @@ describe("design tweaks (owner 2026-10-18)", () => {
     // The fade marks only a row that really continues (Messages chips, 2026-10-28): .chip-row[data-more].
     expect(rule(".chip-row[data-more]")).toMatch(/mask-image:\s*linear-gradient/);
     // Declutter's distance chips moved into the slide-up filter sheet; its search and filters end the tabs row (owner 10-30).
-    expect(code("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/<InlineListSearch[^>]*label=\{t\("decl\.searchItems"\)\}/);
+    expect([code("src/components/declutter/DeclutterBrowseView.tsx"), code("src/components/declutter/declutterBrowseParts.ts")].join("\n")).toMatch(/<InlineListSearch[^>]*label=\{t\("decl\.searchItems"\)\}/);
   });
 
   it("T8: cards and buttons dip under the finger, never under Reduce Motion", () => {
@@ -118,7 +118,7 @@ describe("design tweaks (owner 2026-10-18)", () => {
 
   it("owner 10-19/11-06: Declutter opens on Any distance, the phone's ONE + is the floating create pill's (never in the dock, never a 'Post a new job' shortcut), and each section's add action is the shared pill", () => {
     // Any distance unless the URL (a saved search, Q2275) names one.
-    expect(code("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/useState<number \| null>\(start\.maxMiles\)/);
+    expect([code("src/components/declutter/DeclutterBrowseView.tsx"), code("src/components/declutter/declutterBrowseParts.ts")].join("\n")).toMatch(/useState<number \| null>\(start\.maxMiles\)/);
     expect(code("src/lib/declutter/browseFilters.ts")).toMatch(/maxMiles: positive\(p\.get\("mi"\)\),/);
     const nav = code("src/components/MobileNav.tsx");
     // The bottom bar has no "+" (owner 2026-11-06); since F148 (owner audit 11-09) the top bar has none either: the
@@ -136,7 +136,7 @@ describe("design tweaks (owner 2026-10-18)", () => {
     expect(bar).not.toMatch(/Post a new job/);
     const pills: Array<[string, RegExp]> = [
       // Declutter's add action is its own pill (no section "+" in the header since owner 2026-10-28).
-      ["src/components/declutter/DeclutterHomeView.tsx", /<SectionActionPill className="mt-3" onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>/],
+      ["src/components/declutter/DeclutterMyListingsView.tsx", /<SectionActionPill className="mt-3" onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>/],
       ["src/components/shops/ShopDashboardView.tsx", /<SectionActionPill[\s\S]{0,200}shb\.openShop/],
       ["src/components/rentals/RentalsHomeView.tsx", /<SectionActionPill[\s\S]{0,120}?Add a property/],
       // Jobs' add action is the desktop rail's "+ Create" (owner 2026-10-28: "do we need the post a job since the

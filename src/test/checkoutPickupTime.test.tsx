@@ -104,7 +104,7 @@ describe("the checkout sends the pick", () => {
     expect(lastBody()).not.toHaveProperty("slot_start");
   });
   it("Pay waits on the pick, and each way's details sit inside its option", () => {
-    const s = read("src/components/declutter/DeclutterTradeViews.tsx");
+    const s = [read("src/components/declutter/DeclutterTradeViews.tsx"), read("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n");
     expect(s).toContain("const pickupTimeReady = !timedPickup || pickupChoices.length === 0 || pickupStart !== null;");
     expect(s).toMatch(/!placeReady \|\| !pickupTimeReady(\}| \|\|)/);
     const nest = s.indexOf("data-details-under={h}");

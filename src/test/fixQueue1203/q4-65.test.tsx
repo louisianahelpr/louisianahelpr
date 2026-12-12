@@ -80,7 +80,7 @@ describe("Q4-65 Selling tab and seller tools", () => {
     expect(enDeclutter["decl.sl.draftWords"]).toBe("Its photos and details are deleted for good. This can't be undone.");
     expect(enDeclutter["decl.sl.draftWords"]).not.toMatch(/history/i);
     expect(esDeclutter["decl.sl.draftWords"]).not.toMatch(/historial/i);
-    expect(src("src/components/declutter/DeclutterHomeView.tsx")).toMatch(/testId="declutter-take-down" destructive=\{asking\?\.status === "draft"\}/);
+    expect([src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toMatch(/testId="declutter-take-down" destructive=\{asking\?\.status === "draft"\}/);
   });
 
   it("FTU-1190: the lowest price note and Answer offers for me say lower offers get countered at it", () => {

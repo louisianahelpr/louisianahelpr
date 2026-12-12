@@ -99,13 +99,13 @@ describe("FTUD-49 / FTUD-50: ended and rejected listings have a way back", () =>
     expect(st.reopened).toEqual(["r1"]);
   });
   it("Selling's ended row gets List it again, Take down and a why line; history and the item page get Fix", () => {
-    const home = src("src/components/declutter/DeclutterHomeView.tsx");
+    const home = [src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n");
     expect(home).toContain("{endedRoundsDone(item) && (");
     expect(home).toContain('<ReopenListingButton itemId={item.id} quiet kind="again" />');
     expect(home).toContain("data-ended-take-down");
     expect(home).toContain('t(endedRoundsDone(item) ? "decl.end.whyRounds" : "decl.end.whyOther")');
     expect(src("src/components/declutter/DeclutterTakenDown.tsx")).toContain('{item.status === "rejected" && <ReopenListingButton itemId={item.id} quiet kind="fix" />}');
-    expect(src("src/components/declutter/DeclutterItemView.tsx")).toContain('{it.status === "rejected" && <div className="mt-3"><ReopenListingButton itemId={it.id} kind="fix" /></div>}');
+    expect([src("src/components/declutter/DeclutterItemView.tsx"), src("src/components/declutter/declutterItemLazy.tsx"), src("src/components/declutter/useItemSellerReads.ts")].join("\n")).toContain('{it.status === "rejected" && <div className="mt-3"><ReopenListingButton itemId={it.id} kind="fix" /></div>}');
     for (const k of ["decl.fix.button", "decl.again.button", "decl.again.done", "decl.end.whyRounds", "decl.end.whyOther"]) expect(ES[k], k).toBeTruthy();
     expect(EN["decl.help.removed"]).toMatch(/can't come back/);
     expect(EN["decl.help.rejected"]).toMatch(/Fix it and send it again/);
@@ -135,7 +135,7 @@ describe("FTUD-53 / FTUD-55: the referral words say where the $5 goes and that a
   it("bank only after a sale or a hire, up front, in both languages", () => {
     expect(EN["ref.ruleC"]).toContain("It goes to your bank once you've sold something or been hired.");
     expect(EN["ref.step4"]).toBe("The $5 goes to your bank once you've sold something or been hired");
-    expect(EN["signup.referralHelp"]).toContain("The $5 goes to your bank once you've sold something or been hired.");
+    expect(EN["signup.referralHelp"]).toContain("The $5 goes to your bank once you’ve sold something or been hired.");
     expect(ES["ref.ruleC"]).toContain("cuando haya vendido algo o lo hayan contratado");
     expect(ES["signup.referralHelp"]).toContain("cuando haya vendido algo o lo hayan contratado");
   });

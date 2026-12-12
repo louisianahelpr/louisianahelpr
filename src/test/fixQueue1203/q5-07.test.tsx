@@ -62,7 +62,7 @@ describe("Q5-07", () => {
   });
 
   it("DEC-590: the item page shows the admin action only to an admin who is not the seller", () => {
-    const s = src("src/components/declutter/DeclutterItemView.tsx");
+    const s = [src("src/components/declutter/DeclutterItemView.tsx"), src("src/components/declutter/declutterItemLazy.tsx"), src("src/components/declutter/useItemSellerReads.ts")].join("\n");
     expect(s).toContain('{isAdmin && !ownListing && it.status === "live" && ');
     expect(s).toContain("AdminItemTakeDown");
   });
@@ -70,11 +70,11 @@ describe("Q5-07", () => {
   it("FTU-0788: a bought item points to Buying instead of the moderation report", () => {
     wrap(<ItemOrderProblemLink />);
     expect(screen.getByRole("link", { name: "Problem with your order? Report it in Buying" }).getAttribute("href")).toBe("/declutter?tab=buying");
-    expect(src("src/components/declutter/DeclutterItemView.tsx")).toContain("boughtByMe ? <Suspense fallback={null}><ItemOrderProblemLink /></Suspense> : <DeclutterReportListing");
+    expect([src("src/components/declutter/DeclutterItemView.tsx"), src("src/components/declutter/declutterItemLazy.tsx"), src("src/components/declutter/useItemSellerReads.ts")].join("\n")).toContain("boughtByMe ? <Suspense fallback={null}><ItemOrderProblemLink /></Suspense> : <DeclutterReportListing");
   });
 
   it("FTU-0796: the bundle line and box are read only for a live item", () => {
-    const s = src("src/components/declutter/DeclutterItemView.tsx");
+    const s = [src("src/components/declutter/DeclutterItemView.tsx"), src("src/components/declutter/declutterItemLazy.tsx"), src("src/components/declutter/useItemSellerReads.ts")].join("\n");
     expect(s).toMatch(/useBundleSummary\([^]*?&& item\.data\.status === "live"\);/);
   });
 

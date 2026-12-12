@@ -415,9 +415,9 @@ describe("Q1-03", () => {
     expect(newestFunction("declutter_my_ended_put_back").file).toContain("20261203171627_ended_listing_put_back_on_sale.sql");
     // Both screens draw the button for an ended row the server lists.
     const src = (f: string) => blankComments(readFileSync(resolve(__dirname, "../../components/declutter", f), "utf8"));
-    expect(src("DeclutterHomeView.tsx")).toContain(`{item.status === "ended" && !haulById.get(item.id) && endedPutBack.data?.has(item.id) && (`);
-    expect(src("DeclutterHomeView.tsx")).toContain("<PutBackOnSaleButton itemId={item.id} quiet />");
-    expect(src("DeclutterItemView.tsx")).toContain(`{it.status === "ended" && endedPutBack.data?.has(it.id) && <div className="mt-3"><PutBackOnSaleButton itemId={it.id} /></div>}`);
+    expect([src("DeclutterHomeView.tsx"), src("DeclutterMyListingsView.tsx")].join("\n")).toContain(`{item.status === "ended" && !haulById.get(item.id) && endedPutBack.data?.has(item.id) && (`);
+    expect([src("DeclutterHomeView.tsx"), src("DeclutterMyListingsView.tsx")].join("\n")).toContain("<PutBackOnSaleButton itemId={item.id} quiet />");
+    expect([src("DeclutterItemView.tsx"), src("declutterItemLazy.tsx"), src("useItemSellerReads.ts")].join("\n")).toContain(`{it.status === "ended" && endedPutBack.data?.has(it.id) && <div className="mt-3"><PutBackOnSaleButton itemId={it.id} /></div>}`);
     // App: with a photo it goes live; with none it opens the sell form on her draft.
     const Where = () => <p data-where="">{useLocation().pathname + useLocation().search}</p>;
     const put = (entry: string) => {

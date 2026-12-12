@@ -42,7 +42,7 @@ describe("DC-4: Helpr delivery is always a buyer's choice for what they buy", ()
     expect(wayAllowed(["porch"], "delivery", true)).toBe(true);
     expect(wayAllowed(["porch"], "delivery")).toBe(false);
     expect(wayAllowed(["porch"], "meetup", true)).toBe(false);
-    expect(code("src/components/declutter/DeclutterTradeViews.tsx")).toContain('deliveryOpen && wayAllowed(ways, "delivery", true)');
+    expect([code("src/components/declutter/DeclutterTradeViews.tsx"), code("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n")).toContain('deliveryOpen && wayAllowed(ways, "delivery", true)');
   });
 
   it("the sell form never offers it as a tick, and says plainly that buyers can choose it", () => {

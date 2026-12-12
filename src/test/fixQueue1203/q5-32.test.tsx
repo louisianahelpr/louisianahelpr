@@ -82,7 +82,7 @@ describe("Q5-32", () => {
   });
 
   it("DEC-409 + FTU-0719: the Requests pill and the giver's notice open #free-requests; Spanish names the Vendiendo tab", () => {
-    expect(read("src/components/declutter/DeclutterHomeView.tsx")).toContain("`/declutter/item/${item.id}#free-requests`} data-free-request-count");
+    expect([read("src/components/declutter/DeclutterHomeView.tsx"), read("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toContain("`/declutter/item/${item.id}#free-requests`} data-free-request-count");
     expect(body("declutter_free_asks_reopen_on_back_up")).toContain("NEW.id::text || '#free-requests'");
     const es = read("src/lib/i18n/esDeclutter.ts");
     expect(es).toContain("se lo da en Vendiendo.");

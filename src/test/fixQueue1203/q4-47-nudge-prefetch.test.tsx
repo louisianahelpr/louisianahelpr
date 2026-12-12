@@ -101,7 +101,7 @@ describe("DEC-354: the price nudge only points at listings that can go lower", (
   });
 
   it("DEC-354: Selling's summary and To do's Drop prices both use the server's list", () => {
-    const view = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterHomeView.tsx"), "utf8"));
+    const view = blankComments([readFileSync(resolve(ROOT, "src/components/declutter/DeclutterHomeView.tsx"), "utf8"), readFileSync(resolve(ROOT, "src/components/declutter/DeclutterMyListingsView.tsx"), "utf8")].join("\n"));
     expect(view).toContain("priceNudgeItems(list, myDrops.data, nudge.ids)");
     const nudge = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterPriceNudge.tsx"), "utf8"));
     expect(nudge).toContain("home.data?.todo.price_drop_ids ?? null");

@@ -69,7 +69,7 @@ describe("FTUD-M3 checkout, bundles and offers", () => {
     expect(bundleDiscountWait(3, false, true)).toBe("failed");
     expect(bundleDiscountWait(2, false, false)).toBeNull();
     expect(bundleDiscountWait(1, true, true)).toBeNull();
-    const views = blankComments(readFileSync("src/components/declutter/DeclutterTradeViews.tsx", "utf8"));
+    const views = blankComments([readFileSync("src/components/declutter/DeclutterTradeViews.tsx", "utf8"), readFileSync("src/components/declutter/DeclutterPayForSeller.tsx", "utf8")].join("\n"));
     expect(views).toContain("disabled={held || opening || !!tradeFirst || !!discountWait ||");
     expect(views).toContain("discountWait={b.wait} onDiscountRetry={b.retry}");
     expect(enDeclBuy["dbuy.co.waitBundle"]).toBe("Checking your bundle discount…");

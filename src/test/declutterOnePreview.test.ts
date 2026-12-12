@@ -40,7 +40,7 @@ describe("LEAD-ONE-PREVIEW: one Preview for the seller", () => {
     expect(read("ListedWhatNext.tsx")).toMatch(/: \{ label: t\("decl\.lwn\.preview"\), onClick: \(\) => navigate\(`\/declutter\/item\/\$\{it\.id\}\?preview=buyer`\) \}\}/);
     // Polish audit 11-27 #11: a live or paused Selling row has no Preview icon of its own (Manage holds Preview); only a
     // listing in review, which has no Manage sheet, keeps one.
-    const home = read("DeclutterHomeView.tsx");
+    const home = [read("DeclutterHomeView.tsx"), read("DeclutterMyListingsView.tsx")].join("\n");
     expect(home.match(/\?preview=buyer/g)).toHaveLength(1);
     expect(home).toMatch(/\{item\.status === "pending_review" && \(\s*<Button asChild[^>]*data-listing-preview="">\s*<Link to=\{`\/declutter\/item\/\$\{item\.id\}\?preview=buyer`\}/);
   });

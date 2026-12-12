@@ -113,7 +113,7 @@ describe("Q4-57", () => {
     expect(haulJobLead(rows[1], rows, new Set(["b", "c"]))).toEqual({ lead: true, n: 3 });
     expect(haulJobLead(rows[2], rows, new Set(["b", "c"]))).toEqual({ lead: false, n: 3 });
     expect(haulJobLead(rows[1], rows)).toEqual({ lead: false, n: 3 });
-    expect(src("src/components/declutter/DeclutterHomeView.tsx")).toMatch(/<HaulAwayItemActions\s+row=\{haulById\.get\(item\.id\)\} rows=\{haul\.data\?\.rows\} shown=\{list\}/);
+    expect([src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toMatch(/<HaulAwayItemActions\s+row=\{haulById\.get\(item\.id\)\} rows=\{haul\.data\?\.rows\} shown=\{list\}/);
     // Put back acts on one item, so a job with more items says "this one"; a single-item job keeps the plain words.
     cleanup();
     mount(<HaulAwayItemActions row={rows[0]} rows={rows} onFinishBooking={noop} onPutBack={noop} pending={false} />);
@@ -277,7 +277,7 @@ describe("Q4-57", () => {
     fireEvent.click(await screen.findByRole("button", { name: "End the moving sale" }));
     await waitFor(() => expect(moves.setMoveOutDate).toHaveBeenCalledWith(null));
     // Wired into Selling (above SellingDash's to-dos), only while the moving-out switch is on.
-    const home = src("src/components/declutter/DeclutterHomeView.tsx");
+    const home = [src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n");
     const at = home.indexOf("<YourMovingSaleCard userId={userId} />");
     expect(at).toBeGreaterThan(-1);
     expect(home.slice(at - 80, at)).toMatch(/movingOutOn && <Suspense/);
@@ -317,7 +317,7 @@ describe("Q4-57", () => {
     const bulk = { selecting: false, start: () => {}, stop: () => {} } as unknown as Parameters<typeof BulkHeading>[0]["bulk"];
     mount(<BulkHeading title="Your listings" items={[]} bulk={bulk} action={<button type="button">Sell an item</button>} />);
     expect(screen.getByRole("button", { name: "Sell an item" })).toBeTruthy();
-    const home = src("src/components/declutter/DeclutterHomeView.tsx");
+    const home = [src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n");
     expect(home).toMatch(/<BulkHeading title=\{searching \? t\("decl\.sl\.yours"\) : t\("decl\.sl\.yoursN", \{ n: liveListingCount\(all\) \}\)\} items=\{list\} bulk=\{bulk\} action=\{!searching && <SectionActionPill onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>\{t\("decl\.hv\.sellOne"\)\}<\/SectionActionPill>\} \/>/); // FTUD-192: the words in the reader's language
   });
 });

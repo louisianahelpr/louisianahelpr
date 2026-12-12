@@ -35,14 +35,14 @@ describe("FTUD L3: buy, checkout and cart polish", () => {
     expect(enDeclBuy["dbuy.co.paidPorch"]).toMatch(/about a day after your pickup time and the porch photo\.$/);
     expect(enDeclBuy["dbuy.co.paidPorch"]).not.toMatch(/48 hours/);
     expect(esDeclPanels["dbuy.co.paidPorch"]).toMatch(/un día después de su hora de recogida y la foto del porche\.$/);
-    expect(src("src/components/declutter/DeclutterTradeViews.tsx")).toContain(': chosen === "porch" ? t("dbuy.co.paidPorch")');
+    expect([src("src/components/declutter/DeclutterTradeViews.tsx"), src("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n")).toContain(': chosen === "porch" ? t("dbuy.co.paidPorch")');
   });
 
   it("315: the cart's price column is labeled: one item with its fee, or the seller's prices (EN + ES)", () => {
     expect(cartPriceColumnLabel(1)).toBe("Price with fee");
     expect(cartPriceColumnLabel(2)).toBe("Seller's price");
     expect(esDeclPanels["dbuy.cart.colSeller"]).toBe("Precio del vendedor");
-    expect(src("src/components/declutter/DeclutterTradeViews.tsx")).toContain("data-cart-price-col=\"\">{cartPriceColumnLabel(lines.length)}");
+    expect([src("src/components/declutter/DeclutterTradeViews.tsx"), src("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n")).toContain("data-cart-price-col=\"\">{cartPriceColumnLabel(lines.length)}");
   });
 
   it("316: the item and service fee tips say the seller keeps the price after any bundle discount (EN + ES)", () => {

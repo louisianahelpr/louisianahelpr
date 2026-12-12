@@ -116,7 +116,7 @@ describe("FTUD-172: hidden sellers are told", () => {
     expect(container.querySelector("[data-seller-hidden]")).toBeNull();
   });
   it("is on Selling, Sell and the paused Sell page", () => {
-    expect(src("src/components/declutter/DeclutterHomeView.tsx")).toContain('{view === "selling" && <SellerHiddenNotice userId={user.id} />}');
+    expect([src("src/components/declutter/DeclutterHomeView.tsx"), src("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toContain('{view === "selling" && <SellerHiddenNotice userId={user.id} />}');
     expect(src("src/components/declutter/DeclutterSellChooser.tsx")).toContain("<SellerHiddenNotice userId={user.id} />");
     expect(src("src/components/declutter/SellStrikesGate.tsx")).toContain("<SellerHiddenNotice userId={userId} />");
   });
@@ -155,7 +155,7 @@ describe("FTUD-170: the flag names its reason", () => {
 
 describe("FTUD-169 / 171: held listings and the not-allowed link", () => {
   it("a held listing says why and how long, and can be taken down", () => {
-    const view = src("src/components/declutter/DeclutterItemView.tsx");
+    const view = [src("src/components/declutter/DeclutterItemView.tsx"), src("src/components/declutter/declutterItemLazy.tsx"), src("src/components/declutter/useItemSellerReads.ts")].join("\n");
     expect(view).toContain('item.data?.status === "pending_review"),');
     expect(view).toContain('t(review.data.ai_flagged ? "decl.held.flagged" : "decl.held.unfinished")');
     expect(view).toContain("<HeldTakeDownButton itemId={it.id} />");

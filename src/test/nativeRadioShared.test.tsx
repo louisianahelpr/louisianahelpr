@@ -23,7 +23,7 @@ const FILES: Record<string, string> = {
   "src/components/declutter/DeclutterFreeClaim.tsx": "mt-1",
   "src/components/declutter/DeclutterMeetup.tsx": "mt-1",
   "src/components/declutter/DeclutterPorchPlaces.tsx": "mt-1",
-  "src/components/declutter/DeclutterTradeViews.tsx": "mt-1",
+  "src/components/declutter/DeclutterPayForSeller.tsx": "mt-1", // moved out of DeclutterTradeViews (12-12)
   "src/components/declutter/DeliveryCantFinish.tsx": "",
 };
 

@@ -324,8 +324,8 @@ describe("the buyer's pick", () => {
     // @mutate src/components/declutter/DeclutterPayForSeller.tsx |             await porchPlaces.whenPicked();\n            const res = await startCheckoutPayment( |             const res = await startCheckoutPayment(
     // @mutate src/components/declutter/DeclutterFreeClaim.tsx |       await porchPlaces.whenPicked();\n |
     it("paid checkout, a delivery price and the free claim wait for that pick before they call the server", () => {
-      expect(SRC("DeclutterTradeViews.tsx")).toMatch(/await porchPlaces\.whenPicked\(\);\s+const res = await startCheckoutPayment/);
-      expect(SRC("DeclutterTradeViews.tsx")).toMatch(/await porchPlaces\.whenPicked\(\);\s+return fetchDeliveryQuote/);
+      expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/await porchPlaces\.whenPicked\(\);\s+const res = await startCheckoutPayment/);
+      expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/await porchPlaces\.whenPicked\(\);\s+return fetchDeliveryQuote/);
       expect(SRC("DeclutterFreeClaim.tsx")).toMatch(/await porchPlaces\.whenPicked\(\);\s+return checkoutFree/);
     });
   });
@@ -444,10 +444,10 @@ describe("the buyer's pick", () => {
   });
 
   it("every refused checkout goes through the new read", () => {
-    expect(SRC("DeclutterTradeViews.tsx")).toMatch(/if \(needsPlace\) void porchPlaces\.reread\(err\);/);
-    expect(SRC("DeclutterTradeViews.tsx")).toMatch(/toast\.error\(declutterErrorMessage\(err\)\); void porchPlaces\.reread\(err\);/);
+    expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/if \(needsPlace\) void porchPlaces\.reread\(err\);/);
+    expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/toast\.error\(declutterErrorMessage\(err\)\); void porchPlaces\.reread\(err\);/);
     expect(SRC("DeclutterFreeClaim.tsx")).toMatch(/if \(atPlace\) void porchPlaces\.reread\(err\);/);
-    for (const f of ["DeclutterTradeViews.tsx", "DeclutterFreeClaim.tsx"]) expect(SRC(f)).not.toMatch(/porchPlaces\.query\.refetch/);
+    for (const f of ["DeclutterTradeViews.tsx", "DeclutterPayForSeller.tsx", "DeclutterFreeClaim.tsx"]) expect(SRC(f)).not.toMatch(/porchPlaces\.query\.refetch/);
   });
 
   it("a free claim never talks about paying", async () => {
@@ -471,12 +471,12 @@ describe("the buyer's pick", () => {
     expect(container.querySelector("legend")?.textContent).toBe("Where the Helpr picks it up");
     expect(container.textContent).not.toMatch(/exact address|Mon|Tue|Wed|Thu|Fri|Sat|Sun/);
     unmount();
-    expect(SRC("DeclutterTradeViews.tsx")).toMatch(/forDelivery=\{h === "delivery"\}/);
+    expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/forDelivery=\{h === "delivery"\}/);
   });
 
   it("paid checkout and the free claim both wait on the pick", () => {
-    expect(SRC("DeclutterTradeViews.tsx")).toMatch(/!meetupReady \|\| !placeReady \|\| !pickupTimeReady(\}| \|\|)/);
-    expect(SRC("DeclutterTradeViews.tsx")).toMatch(/address\.trim\(\)\.length < 5 \|\| !placeReady/);
+    expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/!meetupReady \|\| !placeReady \|\| !pickupTimeReady(\}| \|\|)/);
+    expect([SRC("DeclutterTradeViews.tsx"), SRC("DeclutterPayForSeller.tsx")].join("\n")).toMatch(/address\.trim\(\)\.length < 5 \|\| !placeReady/);
     expect(SRC("DeclutterFreeClaim.tsx")).toMatch(/offered\.length === 0 \|\| !placeReady\}/);
   });
 });

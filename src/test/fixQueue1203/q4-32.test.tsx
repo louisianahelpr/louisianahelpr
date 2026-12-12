@@ -276,7 +276,7 @@ describe("DEC-277: Selling's payout words", () => {
     hooks.paused = true;
     const paused = renderHook(() => useSoldPayouts("u1", items, sales, true), { wrapper: wrap });
     expect(paused.result.current.waitOf("i-wait").needsBank).toBe(false);
-    expect(code("src/components/declutter/DeclutterHomeView.tsx")).toMatch(/listingNextStep\(item, [^;]*waitOf\(item\.id\)\);/);
+    expect([code("src/components/declutter/DeclutterHomeView.tsx"), code("src/components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toMatch(/listingNextStep\(item, [^;]*waitOf\(item\.id\)\);/);
     expect(code("src/components/declutter/listingStatusLine.ts")).toMatch(/soldPayoutWords\(item\.status, saleCents, payout, undefined, problemOpen, wait\)/);
   });
 });

@@ -84,7 +84,7 @@ describe("Q5-148", () => {
     expect(src("components/sections/sectionPageTitle.ts")).not.toContain('"Dashboard"');
     const head = readFileSync(resolve(__dirname, "../../lib/publicPageMeta.mjs"), "utf8").match(/"\/declutter": \{\s*title: "([^"]+)"/)?.[1];
     expect(head).toBe("Declutter: used things for sale near you — Helpr");
-    expect(src("components/declutter/DeclutterBrowseView.tsx")).toContain(`usePageTitle("${head}");`);
+    expect([src("components/declutter/DeclutterBrowseView.tsx"), src("components/declutter/declutterBrowseParts.ts")].join("\n")).toContain(`usePageTitle("${head}");`);
   });
 
   it("FTU-1082: one full name for Sell, the desktop bar's", () => {
@@ -293,7 +293,7 @@ describe("Q5-140", () => {
       expect(enDeclTop5["dt5.nudge.drop1"]).toBe("Drop the price");
       expect(esDeclTop5["dt5.nudge.many"]).toContain("{n}");
       expect(src("components/declutter/DeclutterPriceNudge.tsx")).not.toMatch(/listings haven't|"Drop prices"/);
-      expect(src("components/declutter/DeclutterHomeView.tsx")).toContain("onOpen={openNudge} hidden={nudge.onWholeTab} />");
+      expect([src("components/declutter/DeclutterHomeView.tsx"), src("components/declutter/DeclutterMyListingsView.tsx")].join("\n")).toContain("onOpen={openNudge} hidden={nudge.onWholeTab} />");
     });
 
     it("the To do drops row opens Change price for the first listing due (manage=first), not the Listings chip", () => {

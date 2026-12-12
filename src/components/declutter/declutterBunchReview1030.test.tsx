@@ -39,7 +39,7 @@
  * @mutate src/lib/declutter/bunch.ts |           id = choices.moveOutOn\n            ? await deps.createMoveDraft(choices.moveOutOn, place, fields, appId)\n            : await deps.createDraft(fields, appId); |           id = await deps.createDraft(fields, appId);
  * @mutate src/components/declutter/DeclutterBunchView.tsx | { ...choices.choices, moveOutOn: moveDate \|\| null }, | choices.choices,
  * @mutate src/components/declutter/DeclutterBunchView.tsx |   const showMove = movingOpen && (moving \|\| !!moveDate); |   const showMove = false;
- * @mutate src/components/declutter/DeclutterBunchView.tsx |       ?? (moveDate ? moveDateProblem(moveDate, today) : null)\n |
+ * @mutate src/components/declutter/DeclutterBunchView.tsx |       ?? (dateAsked ? moveDateProblem(moveDate, today) : null)\n |
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -520,13 +520,16 @@ describe("the moving sale is this page with an optional date", () => {
     expect(deps.createMoveDraft).not.toHaveBeenCalled();
   });
 
-  it("the date is on the moving page only, is optional, reaches the listing, and a past one stops it beside the field", async () => {
+  it("the date is on the moving page only, is required there (FTUD-91), reaches the listing, and a past one stops it beside the field", async () => {
     await open(true);
     expect(screen.getByRole("heading", { level: 1, name: "Moving sale" })).toBeTruthy();
     expect(document.querySelector("[data-bunch-move]")).toBeTruthy();
+    // FTUD-91: no "(optional)"; a blank date stops Post beside the field instead of quietly posting regular listings.
+    expect(document.querySelector("label[for=bunch-move-date]")!.textContent).not.toMatch(/optional/i);
     await listNow();
-    await waitFor(() => expect(state.listed).toHaveLength(1));
-    expect(state.listed[0].choices?.moveOutOn).toBeNull();
+    expect(await screen.findByText(/Pick your move-out date/, { selector: "[data-bunch-problem-list]" })).toBeTruthy();
+    expect(document.activeElement).toBe(document.getElementById("bunch-move-date"));
+    expect(state.listed).toEqual([]);
     cleanup();
 
     await open(true);

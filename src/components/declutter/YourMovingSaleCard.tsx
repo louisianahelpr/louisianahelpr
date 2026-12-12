@@ -5,14 +5,15 @@
  * Share your sale, Edit details (Sell a bunch's moving sale) and End the sale (the same confirm and call as there).
  * Loaded on its own (DeclutterHomeView's lazy import), so the moving-out code stays off the Declutter first screen.
  */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getPublicOrigin } from "@/lib/authRedirects";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { fetchMyMoveOutDate, formatMoveDate, setMoveOutDate } from "@/lib/declutter/moves";
+import { fetchMyMoveItems, fetchMyMoveOutDate, formatMoveDate, setMoveOutDate } from "@/lib/declutter/moves";
+import { haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
 import { fetchSellerMovingSale } from "@/lib/declutter/movingSale";
 import { movingDayPostJobPath } from "@/lib/declutter/movingDayJob";
 import { SELL_MOVE_PATH } from "@/lib/declutter/sellChooser";
@@ -31,6 +32,10 @@ export default function YourMovingSaleCard({ userId }: { userId: string }) {
   const myDate = useQuery({ queryKey: ["declutter", "my-move-date", userId], queryFn: fetchMyMoveOutDate });
   const date = myDate.data ?? null;
   const sale = useQuery({ queryKey: ["declutter", "moving-sale", userId], queryFn: () => fetchSellerMovingSale(userId), enabled: !!date });
+  // FTUD-95: "Haul away what's left" here too, pre-filled with the sale's unsold items (the same read and key as the
+  // moving sale page's BunchMovingDayHelp); shown only when there is something left to haul.
+  const moveItems = useQuery({ queryKey: ["declutter", "move-items", userId], queryFn: () => fetchMyMoveItems(userId), enabled: !!date });
+  const haulIds = useMemo(() => (moveItems.data ?? []).filter((i) => i.status === "live" || i.status === "paused").map((i) => i.id), [moveItems.data]);
   const [askEnd, setAskEnd] = useState(false);
   const [ending, setEnding] = useState(false);
   if (!date) return null;
@@ -61,6 +66,9 @@ export default function YourMovingSaleCard({ userId }: { userId: string }) {
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={share}>{t("lp.rs.shareSale")}</Button>
         <Button asChild variant="outline" size="sm" className="rounded-full"><Link to={SELL_MOVE_PATH}>{t("lp.mv.editDetails")}</Link></Button>
+        {haulIds.length > 0 && (
+          <Button asChild variant="outline" size="sm" className="rounded-full"><Link to={haulAwayPostJobPath(haulIds)} data-your-moving-sale-haul="">{t("lp.mv.haul")}</Link></Button>
+        )}
         <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={ending} onClick={() => setAskEnd(true)}>{t("lp.mv.endShort")}</Button>
       </div>
       <p className="text-ds-13">

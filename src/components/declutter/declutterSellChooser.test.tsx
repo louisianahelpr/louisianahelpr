@@ -22,7 +22,7 @@
  * @mutate src/lib/i18n/enDeclSell.ts | "dsc.bunchLine": "Photos of everything; we write each one.", | "dsc.bunchLine": "Add photos of everything, and we write each one of the listings for you.",
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |             <GetHelpSellingSheet open={gettingHelp} onOpenChange={setGettingHelp} />\n | 
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <nav aria-label={t("dsc.moreWays")} data-sell-other="" | <nav aria-label={t("dsc.moreWays")} hidden data-sell-other=""
- * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {movingOut && <Link data-sell-choice="move" |               {true && <Link data-sell-choice="move"
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {(movingOut \|\| !user) && <Link data-sell-choice="move" |               {true && <Link data-sell-choice="move"
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |               {wanted && <Link data-sell-choice="wanted" |               {true && <Link data-sell-choice="wanted"
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | to={SELL_FREE_PATH} | to={SELL_ONE_PATH}
  * @mutate src/lib/i18n/enDeclSell.ts | "dsc.oneLine": "Photos first; we write the listing.", | "dsc.oneLine": "Photos first; Claude writes the listing.",

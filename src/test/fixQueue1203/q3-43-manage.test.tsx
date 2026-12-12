@@ -50,7 +50,7 @@ const group = (title: string) => document.querySelector(`[data-manage-group="${t
 describe("Manage listing regrouped (FTU-0853 FTU-1195 FTU-1776)", () => {
   it("FTU-1776: Edit, Price, Pause, Mark sold elsewhere and Take down show first; the rest wait under Selling extras", async () => {
     sheet();
-    expect(await screen.findByText("Lower the price over time")).toBeTruthy();
+    expect(await screen.findByText("Lower the price each night if it doesn't sell")).toBeTruthy();
     // The Delete row reads "Take down" since fix queue Q4-65 (it takes the listing down).
     for (const name of ["Edit listing", "Change price or lowest price", "Pause listing", "Mark sold elsewhere", "Take down"]) {
       expect(screen.getAllByText(new RegExp(`^${name}`)).length).toBeGreaterThan(0);
@@ -67,12 +67,12 @@ describe("Manage listing regrouped (FTU-0853 FTU-1195 FTU-1776)", () => {
 
   it("FTU-0853 FTU-1195: Price holds only price rows; offers and trades, if it doesn't sell, and delivery each have their own group", async () => {
     sheet();
-    await screen.findByText("Lower the price over time");
+    await screen.findByText("Lower the price each night if it doesn't sell");
     fireEvent.click(screen.getByRole("button", { name: /^Selling extras/ }));
     await screen.findByRole("switch", { name: "Accept offers" });
     const price = group("Price")!;
     expect(price.textContent).toMatch(/Change price/);
-    expect(price.textContent).toMatch(/Lower the price over time/);
+    expect(price.textContent).toMatch(/Lower the price each night if it doesn't sell/);
     expect(price.textContent).not.toMatch(/Accept offers|trades|make it free|haul-away|auto row/i);
     const offers = group("Offers and trades")!;
     expect(within(offers).getByRole("switch", { name: "Accept offers" })).toBeTruthy();

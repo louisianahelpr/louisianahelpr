@@ -8,8 +8,10 @@ import { addEnglish } from "./enRegistry";
 
 export const enAiDraft = {
   "aid.busy": "We're writing your listing…",
-  "aid.busyBody": "It looks at your photos for the name, details, category, size, condition and a fair price. This takes a few seconds.",
-  "aid.busyBodyFree": "It looks at your photos for the name, details, category, size and condition. This takes a few seconds.",
+  "aid.busyBody": "It looks at your photos for the name, details, category, size, condition and a fair price. This usually takes under 20 seconds.",
+  "aid.busyBodyFree": "It looks at your photos for the name, details, category, size and condition. This usually takes under 20 seconds.",
+  "aid.slow": "Taking longer than usual. You can post it now and fill in the rest yourself.",
+  "aid.skip": "Skip, I'll fill it in",
   "aid.tryAgain": "Try again",
   "aid.errTitle": "We couldn't write your listing",
   "aid.noItem": "We couldn't see an item in this photo. Try another photo in good light.",

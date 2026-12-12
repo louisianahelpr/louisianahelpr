@@ -17,15 +17,17 @@ interface BunchPileCardProps {
   onSortAgain: () => void;
   onOneItem: () => void;
   onDrop: () => void;
+  /** FTUD-93: false while the page's top note already says why (it was said up to three times). */
+  showReason?: boolean;
 }
 
-export function BunchPileCard({ item, urls, busy, onSortAgain, onOneItem, onDrop }: BunchPileCardProps) {
+export function BunchPileCard({ item, urls, busy, onSortAgain, onOneItem, onDrop, showReason = true }: BunchPileCardProps) {
   const n = item.photoKeys.length;
   const heading = n === 1 ? t("lp.bp.pile1") : t("lp.bp.pileN", { n });
   return (
     <li className="space-y-3 rounded-[20px] border border-border bg-card p-4" data-bunch-item="" data-bunch-not-sorted="">
       <h3 className="min-w-0 break-words text-ds-15 font-semibold">{heading}</h3>
-      <p className="text-ds-13 text-foreground" role="alert" data-bunch-not-sorted-reason="">{item.sortReason}</p>
+      {showReason && <p className="text-ds-13 text-foreground" role="alert" data-bunch-not-sorted-reason="">{item.sortReason}</p>}
       <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
         {item.photoKeys.map((k, i) => {
           const url = urls.get(k);

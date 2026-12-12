@@ -14,6 +14,9 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { shareNative } from "@/lib/nativeShare";
+import { getPublicSiteUrl } from "@/lib/authRedirects";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -166,6 +169,14 @@ function GrantSetup({ startOpen = false, onDone }: { startOpen?: boolean; onDone
             {hits.data && hits.data.length === 0 && query.trim().length >= 2 && (
               <p className="mt-2 text-ds-13 text-muted-foreground">{t("dsl.mgr.noMember")}</p>
             )}
+            {/* FTUD-97: a friend who isn't a member yet is not a dead end: send them the sign-up link, then pick them. */}
+            <p className="mt-2 text-ds-13 text-foreground" data-manager-invite="">
+              {t("dsl.mgr.notMember")}{" "}
+              <InlineTextButton className="text-ds-13 font-semibold text-[hsl(var(--sage-ink))]" data-manager-invite-send=""
+                onClick={() => void shareNative({ title: t("dsl.mgr.inviteTitle"), text: t("dsl.mgr.inviteText"), url: `${getPublicSiteUrl()}/signup` })}>
+                {t("dsl.mgr.invite")}
+              </InlineTextButton>
+            </p>
           </div>
         )}
         <PartsPicker id="setup" value={parts} onChange={setParts} />

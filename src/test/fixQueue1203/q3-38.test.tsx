@@ -15,7 +15,7 @@
  *     20261207234000) says the 24 hours too, in English and Spanish. Backend proof:
  *     src/test/pglite/q338PaidNotice24Hours.pglite.mjs (3x replay, RED with NEW_MIGRATION=skip).
  *   V-239: the times picker shows the hours before a day is picked; the first day picked takes them.
- *   V-236: Set up selling shows the price drops a first-timer gets as a switch in normal text (on, as SELLER_DEFAULTS),
+ *   V-236: Set up selling shows the price drops a first-timer gets as a switch in normal text (off since FTUD-85, as SELLER_DEFAULTS),
  *     and what the switch says is what is saved; the fine print no longer carries the drops.
  *   FTU-1734: payout_payee_wait_seen's reminder (English fixed by DEC-290, 20261203231748: "You › Money") had no Spanish
  *     shapes, so a Spanish member got it in English. Every title and message it can write now reads in Spanish.
@@ -283,11 +283,14 @@ describe("Q3-38 Set up selling's price drops", () => {
     await screen.findByRole("heading", { name: "Set up selling" });
   };
 
-  it("V-236: the drops are a visible switch in normal text, on, and the fine print no longer carries them", async () => {
+  // FTUD-85 (12-11): the switch starts OFF (owner's first-listing default); turning it on shows the drop line.
+  it("V-236: the drops are a visible switch in normal text, off to start, and the fine print no longer carries them", async () => {
     await open();
     const row = document.querySelector("[data-setup-drops]");
-    expect(row?.getAttribute("data-setup-drops")).toBe("on");
-    const sw = screen.getByRole("switch", { name: /Lower the price over time/ });
+    expect(row?.getAttribute("data-setup-drops")).toBe("off");
+    const sw = screen.getByRole("switch", { name: /Lower the price each night if it doesn't sell/ });
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(sw);
     expect(sw.getAttribute("aria-checked")).toBe("true");
     const line = row?.querySelector("[data-setup-drops-line]");
     expect(line?.textContent).toBe("Lowers 5% each evening, never below half your asking price. Turn it off to keep your price.");
@@ -305,9 +308,8 @@ describe("Q3-38 Set up selling's price drops", () => {
     expect(enSellForm["sf.fs.setupDefaultsRest"]).not.toMatch(/—/);
   });
 
-  it("V-236: what the switch says is what is saved (off saves drops off; left on saves them on)", async () => {
+  it("V-236: what the switch says is what is saved (left off saves drops off; turned on saves them on)", async () => {
     await open();
-    fireEvent.click(screen.getByRole("switch", { name: /Lower the price over time/ }));
     // FTU-1234: the times start at the shown every day 5-8 PM, so no day needs picking first.
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
@@ -315,6 +317,7 @@ describe("Q3-38 Set up selling's price drops", () => {
     cleanup();
     saveDefaults.mockClear();
     await open();
+    fireEvent.click(screen.getByRole("switch", { name: /Lower the price each night if it doesn't sell/ }));
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await vi.waitFor(() => expect(saveDefaults).toHaveBeenCalledTimes(1));
     expect(saveDefaults.mock.calls[0][1]).toMatchObject({ drops: true });

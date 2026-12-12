@@ -51,6 +51,12 @@ function shortMoveDate(d: string): string {
   return new Intl.DateTimeFormat(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, day)));
 }
 
+/** FTUD-96: the tag on an item in a moving sale, "Moving sale · ends Dec 12", in the reader's language. */
+export function movingSaleEndsTag(moveOutOn: string): string {
+  const date = shortMoveDate(moveOutOn);
+  return wordInLang("ip.movingSaleEnds", `Moving sale · ends ${date}`, { date });
+}
+
 /** DEC-564: what "Share sale" says: the sale's own name, then when it ends. */
 export function movingSaleShareText(saleName: string | null, moveOutOn: string): string {
   const name = saleName ?? wordInLang("dms.title", "Moving sale");

@@ -7,8 +7,8 @@
  * The harness is q3-15-guest.test.tsx's (real DeclutterSellPage, SellOneScreen, useSellFlowState, useSellSaved).
  *
  * @mutate src/components/declutter/SellOneScreen.tsx |   if (s.isGuest && s.photoTotal >= 1) return out; |   void 0;
- * @mutate src/components/declutter/SellOneScreen.tsx | const guestCta = s.photoTotal >= 1 && !form.title.trim() ? "sf.gu.ctaWrite" : "sf.gu.cta"; | const guestCta = "sf.gu.cta";
- * @mutate src/components/declutter/SellSummaryCard.tsx | {s.isGuest ? t("sf.gu.aiNote2") | {s.isGuest ? t("sf.gu.aiNote")
+ * @mutate src/components/declutter/SellOneScreen.tsx | const guestCta = s.photoTotal >= 1 && !form.title.trim() && !guestSelfFill ? "sf.gu.ctaWrite" : "sf.gu.cta"; | const guestCta = "sf.gu.cta";
+ * @mutate src/components/declutter/SellSummaryCard.tsx | {s.isGuest ? t(selfFill ? "sf.gu.selfNote" : "sf.gu.aiNote2") | {s.isGuest ? t(selfFill ? "sf.gu.selfNote" : "sf.gu.aiNote")
  * @mutate src/components/declutter/useSellFlowState.ts | setBroughtBack(back.form.title.trim() && !(wantsDraftResume(params) && !back.aiMemory) ? "written" : "unwritten"); | setBroughtBack(back.form.title.trim() ? "written" : "unwritten");
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -178,10 +178,10 @@ describe("Q4-33 DEC-322", () => {
     addPhotos("a.jpg");
     await waitFor(() => expect(offer()).not.toBeNull());
     expect(screen.queryByText(/Fill in the details yourself/)).toBeNull();
-    // Even after "Fill it in myself" opens the rows, the note matches "Sign up and we'll write it".
+    // FTUD-88 (12-11): once the guest picks "Fill it in myself", the note says that, not "we'll write it".
     fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     expect(screen.queryByText(/Fill in the details yourself/)).toBeNull();
-    expect(screen.getByText("Add your photos and sign up. We'll write the rest from them, and you can change anything before it posts.")).toBeInTheDocument();
+    expect(screen.getByText("Fill in each line. You can post after a quick sign-up.")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak chair" } });
     expect(screen.queryByText(/Fill in the details yourself/)).toBeNull();
     expect(h.calls).toEqual([]);

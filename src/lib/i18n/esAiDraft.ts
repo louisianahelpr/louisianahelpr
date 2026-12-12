@@ -3,8 +3,10 @@ import type { enAiDraft } from "./enAiDraft";
 
 export const esAiDraft: Record<keyof typeof enAiDraft, string> = {
   "aid.busy": "Estamos escribiendo su anuncio…",
-  "aid.busyBody": "Mira sus fotos para el nombre, los detalles, la categoría, el tamaño, el estado y un precio justo. Toma unos segundos.",
-  "aid.busyBodyFree": "Mira sus fotos para el nombre, los detalles, la categoría, el tamaño y el estado. Toma unos segundos.",
+  "aid.busyBody": "Mira sus fotos para el nombre, los detalles, la categoría, el tamaño, el estado y un precio justo. Normalmente toma menos de 20 segundos.",
+  "aid.busyBodyFree": "Mira sus fotos para el nombre, los detalles, la categoría, el tamaño y el estado. Normalmente toma menos de 20 segundos.",
+  "aid.slow": "Está tardando más de lo normal. Puede publicarlo ahora y llenar el resto usted mismo.",
+  "aid.skip": "Omitir, yo lo lleno",
   "aid.tryAgain": "Intentar de nuevo",
   "aid.errTitle": "No pudimos escribir su anuncio",
   "aid.noItem": "No pudimos ver un artículo en esta foto. Pruebe otra foto con buena luz.",

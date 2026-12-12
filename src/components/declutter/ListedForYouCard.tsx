@@ -147,6 +147,8 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
       {tax.askBox
         ? <ApprovalStatements id="listed-for-you-tax" checked={tax.attested} onChange={tax.setAttested} need={need} free={rows.every((r) => r.price_cents === 0)} />
         : <div className="mt-3"><TaxByPosting /></div>}
+      {/* FTUD-86: the pickup times sit at the top, before anything goes on sale, not below every Approve button. */}
+      <ApprovePickupTimesRow p={times} id="listed-for-you" />
       <ul className="mt-3 divide-y divide-border">
         {rows.map((r) => (
           <li key={r.item_id} className="py-3" data-listed-row={r.item_id}>
@@ -193,7 +195,6 @@ export function ListedForYouCard({ userId }: { userId?: string }) {
           </li>
         ))}
       </ul>
-      <ApprovePickupTimesRow p={times} id="listed-for-you" />
       {rows.length > 1 && (
         <Button className="mt-3 w-full rounded-full" disabled={busy || !canApprove} onClick={() => void tryApprove(rows.map((r) => r.item_id))}>
           {t("lfs.ap.approveAll", { n: rows.length })}

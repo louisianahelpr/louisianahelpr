@@ -28,7 +28,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const NEW_ID = "0f0e0d0c-0b0a-4908-8706-0504030201aa";
 const PLACE = { id: "pl", position: 1, label: "Home", address: "100 Main Street, Baton Rouge, LA 70802", area: "Baton Rouge", lat: 30.45, lng: -91.15, weekdays: [6] };
-const ROW = { keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true, acceptsTrades: false };
+// FTUD-85: a first-timer's saved settings start with drops off.
+const ROW = { keepUp: true, drops: false, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true, acceptsTrades: false };
 const WINDOW = { weekday: 6, starts_local: "09:00:00", ends_local: "12:00:00" };
 
 const state = vi.hoisted(() => ({
@@ -278,6 +279,6 @@ describe("listing one item is one screen (ease batch 11-20)", () => {
     open("/declutter/sell");
     await screen.findByRole("heading", { name: "Show it off" });
     expect(document.querySelector("[data-sell-more-ways]")!.getAttribute("href")).toBe("/declutter/sell?mode=choose");
-    expect(document.querySelector("[data-sell-more-ways]")!.textContent).toBe("Several things, or giving it away? More ways to sell");
+    expect(document.querySelector("[data-sell-more-ways]")!.textContent).toBe("Moving out, several things, or free? More ways to sell");
   });
 });

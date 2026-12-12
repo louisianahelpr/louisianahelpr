@@ -325,9 +325,12 @@ describe("photo-first selling, one screen", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
     fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
-    // Owner 2026-10-30 (via the lead): drops are ON by default, with the lowest price at half the asking price.
-    // @mutate src/lib/declutter/sellerDefaults.ts | { keepUp: true, drops: true, dropPct: 5, | { keepUp: true, drops: false, dropPct: 5,
-    // FTU-1778: no saved row here, so the drops read as a starting choice, spelled out.
+    // FTUD-85 (owner fix list 12-11): a first listing starts with drops OFF (was ON from 2026-10-30); the seller turns
+    // them on with a plain yes/no.
+    // @mutate src/lib/declutter/sellerDefaults.ts | { keepUp: true, drops: false, dropPct: 5, | { keepUp: true, drops: true, dropPct: 5,
+    await waitFor(() => expect(settingsValue("drops")).toBe("Off"));
+    // The seller says yes: then the lowest price starts at half the asking price, and the step is what's stored.
+    fireEvent.click(screen.getByRole("switch", { name: "Lower the price each night if it doesn't sell" }));
     await waitFor(() => expect(settingsValue("drops")).toBe("Your price drops 5% each evening it doesn't sell, never below $20"));
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
@@ -948,7 +951,7 @@ describe("photo-first selling, one screen", () => {
 
   // Audit DC-1: the one-screen form still said "these go up when you save on step 4" and "change anything on the
   // next steps" (there are no steps). The class: nothing on the one screen talks about steps.
-  // @mutate src/components/declutter/SellOneScreen.tsx | <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} /> | <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} free={form.free} />
+  // @mutate src/components/declutter/SellOneScreen.tsx | <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} oneScreen free={form.free} onSkip={ai.skip} /> | <SellAiDraftPanel state={ai.state} onRun={() => void ai.run()} free={form.free} onSkip={ai.skip} />
   // @mutate src/lib/i18n/enSellForm.ts | "sf.photoCount": "{n} of {max} photos", | "sf.photoCount": "{n} of {max} photos · these go up when you save on step 4",
   // Area 06 L13 (11-18): "2 of 12 photos. Hold and drag to reorder."
   // @mutate src/lib/i18n/enSellForm.ts | "sf.dragReorder": ". Hold and drag to reorder.", | "sf.dragReorder": ". Hold and drag to reorder on step 2.",

@@ -125,7 +125,8 @@ describe("one-time setup before posting", () => {
     expect(screen.queryByText("How buyers can get your things")).toBeNull();
     // V-236 (fix queue 12-03, Q3-38): the price drops moved out of this fine print into a visible switch (q3-38.test.tsx).
     expect(document.querySelector("[data-setup-defaults]")!.textContent).toContain("We set the rest for you: porch pickup, offers on, trades off, and it never turns free on its own.");
-    expect(document.querySelector("[data-setup-drops]")!.textContent).toContain("Lowers 5% each evening, never below half your asking price.");
+    // FTUD-85: drops start off, said in plain words.
+    expect(document.querySelector("[data-setup-drops]")!.textContent).toContain("It stays at your price until you change it.");
     expect(screen.getByRole("link", { name: "Change these in Declutter settings" }).getAttribute("href")).toBe("/declutter/settings");
     expect(screen.queryByText("the posting form")).toBeNull();
     // FTU-1234: the times are on screen (audit single-free #16: never hidden), not a blank week; no "Area buyers see" box.
@@ -144,8 +145,8 @@ describe("one-time setup before posting", () => {
     // The area comes from the address; the point is the lookup's own, exactly.
     expect(state.savedPlaces[0]).toMatchObject({ label: "Home", area: "Baton Rouge", address: "1 Main St, Baton Rouge, LA", lat: 30.45123, lng: -91.15456, weekdays: [6] });
     expect(state.rows).toHaveLength(1);
-    // The defaults the owner set (F124): porch pickup, 5% drops to a 50% floor, kept up, offers on, trades off, never free.
-    expect(state.rows[0]).toEqual({ keepUp: true, drops: true, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true, acceptsTrades: false });
+    // The defaults the owner set (F124): porch pickup, drops off (FTUD-85), kept up, offers on, trades off, never free.
+    expect(state.rows[0]).toEqual({ keepUp: true, drops: false, dropPct: 5, floorPct: 50, freeAfterDays: null, handovers: ["porch"], acceptsOffers: true, acceptsTrades: false });
     expect(state.savedWindows).toHaveLength(1);
   });
 

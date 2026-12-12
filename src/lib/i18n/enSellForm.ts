@@ -35,6 +35,7 @@ export const enSellForm = {
   "sf.notPosted": "Not posted yet: {problem} Fix what's marked above, then post.",
   "sf.stillWriting": "Still writing your listing. Check it when it's done, then post.",
   "sf.dontPostYet": "Don't post yet",
+  "sf.postItNow": "Post it now",
   "sf.posting": "Posting your listing…",
   "sf.yourItem": "Your item",
   "sf.keepOpen": "Keep this page open.",
@@ -160,7 +161,7 @@ export const enSellForm = {
   "sf.fs.saving": "Saving your pickup…",
   "sf.fs.loadFailed": "We couldn't load your selling settings.",
   "sf.fs.loadFailedBody": "Check your connection and try again.",
-  "sf.moreWays": "Several things, or giving it away? More ways to sell",
+  "sf.moreWays": "Moving out, several things, or free? More ways to sell",
   // Audit 12-1 #146: the give-away screen (?free=1) never asks "giving it away?".
   "sf.moreWaysFree": "Several things? More ways to give away",
   // Owner 11-21: a guest fills the listing first and signs up at Post (src/lib/guestSellDraft.ts).
@@ -251,6 +252,7 @@ export const enSellForm = {
   // Fix queue 12-03 Q4-33 (DEC-322): a guest with photos and nothing typed signs up and the writer fills it in
   "sf.gu.ctaWrite": "Sign up and we'll write it",
   // Q4-33 review (DEC-322): the guest note no longer says to fill it in by hand; it matches "Sign up and we'll write it"
+  "sf.gu.selfNote": "Fill in each line. You can post after a quick sign-up.",
   "sf.gu.aiNote2": "Add your photos and sign up. We'll write the rest from them, and you can change anything before it posts.",
   // V-229 (audit 12-03): the link that shows the sales-tax line under the sell form's statements.
   "sf.taxWhy": "Why we ask",

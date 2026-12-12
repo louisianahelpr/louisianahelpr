@@ -76,6 +76,7 @@ export const enItemPage = {
   "ip.soldBy": "Sold by",
   "ip.report": "Report this listing",
   "ip.movingSale": "Part of a moving sale.",
+  "ip.movingSaleEnds": "Moving sale · ends {date}",
   "ip.movingSaleSee": "See the whole sale",
   "ip.ai.writing": "Writing a suggested reply from your listing…",
   "ip.ai.title": "Suggested reply",

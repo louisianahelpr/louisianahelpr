@@ -5,6 +5,7 @@
  * @mutate src/components/declutter/DeclutterMovingSaleNote.tsx |   if (!on \|\| !inSale.data) return null; |   if (!on) return null;
  * @mutate src/components/declutter/DeclutterMovingSaleNote.tsx | queryFn: () => fetchItemInMovingSale(itemId), enabled: on }); | queryFn: () => fetchItemInMovingSale(itemId) });
  * @mutate src/components/declutter/DeclutterItemView.tsx |           {!isSeller && user && <DeclutterMovingSaleNote itemId={it.id} sellerId={it.seller_id} />}\n |
+ * @mutate src/components/declutter/DeclutterMovingSaleNote.tsx | title={ends ? movingSaleEndsTag(ends) : | title={ends ? wordInLang("ip.movingSale", "Part of a moving sale.") :
  * @mutate src/components/declutter/SellingNowRow.tsx |   const rest = (items.data ?? []).filter((i) => !inSale.has(i.id)); |   const rest = items.data ?? [];
  * @mutate src/components/declutter/SellingNowRow.tsx | queryFn: () => fetchSellerMovingSale(sellerId), enabled: on && moving }); | queryFn: () => fetchSellerMovingSale(sellerId), enabled: false });
  */
@@ -20,13 +21,15 @@ const state = vi.hoisted(() => ({
   inSale: true,
   noteReads: 0,
   saleItems: [] as { id: string }[],
+  moveOutOn: undefined as string | undefined,
   sellerItems: [] as Record<string, unknown>[],
 }));
 
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => state.features.includes(k) }));
-vi.mock("@/lib/declutter/movingSale", () => ({
+vi.mock("@/lib/declutter/movingSale", async (orig) => ({
+  movingSaleEndsTag: (await orig<typeof import("@/lib/declutter/movingSale")>()).movingSaleEndsTag,
   fetchItemInMovingSale: async () => { state.noteReads++; return state.inSale; },
-  fetchSellerMovingSale: async () => (state.saleItems.length ? { items: state.saleItems } : null),
+  fetchSellerMovingSale: async () => (state.saleItems.length || state.moveOutOn ? { items: state.saleItems, moveOutOn: state.moveOutOn } : null),
 }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
@@ -49,12 +52,21 @@ beforeEach(() => {
   state.noteReads = 0;
   state.saleItems = [];
   state.sellerItems = [];
+  state.moveOutOn = undefined;
 });
 
 describe("BUY-33: the item page says it's in a moving sale", () => {
   it("in a sale: says so, and links to the seller's profile, where the sale is", async () => {
     wrap(<DeclutterMovingSaleNote itemId="i1" sellerId="s1" />);
     expect(await screen.findByText("Part of a moving sale.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See the whole sale" })).toHaveAttribute("href", "/user/s1?from=declutter");
+  });
+
+  it("FTUD-96: says when the sale ends, Moving sale · ends {date}, and still links to the sale", async () => {
+    state.moveOutOn = "2026-12-19";
+    wrap(<DeclutterMovingSaleNote itemId="i1" sellerId="s1" />);
+    expect(await screen.findByText("Moving sale · ends Dec 19")).toBeInTheDocument();
+    expect(screen.queryByText("Part of a moving sale.")).toBeNull();
     expect(screen.getByRole("link", { name: "See the whole sale" })).toHaveAttribute("href", "/user/s1?from=declutter");
   });
 

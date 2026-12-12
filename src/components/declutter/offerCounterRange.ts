@@ -2,6 +2,7 @@ import type { MyOffer } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { t as tr } from "@/lib/i18n/language";
 import { oneItemTotalCents, oneItemTotalDollars } from "./BuyerPrice";
+import "@/lib/i18n/enOfferCards";
 
 /**
  * NIGHT-SELL-offers,sale-4: the counter box took any number ($1 and $99 on a $45 item) and said nothing. The range is

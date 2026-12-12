@@ -50,6 +50,7 @@ import { useSpendableGiftCards } from "@/hooks/useSpendableGiftCards";
 import { DeclutterGiftPicker, giftPayErrorMessage, giftSplit, giftsForCheckout, payButtonCents, invalidateGiftBalances, refusalRetiresGift, soonestUsableGift } from "./DeclutterGiftPicker";
 import { NativeRadio } from "@/components/ui/NativeRadio";
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclBuy";
 
 /** Q2427: the seller's bundle discount on these lines (useBundleDiscount), then the ordinary checkout panel. */
 export function PayWithBundle({ sellerId, lines, porchOk, onBack, held, tradeFirst = null, payUntil }: { sellerId: string; lines: CartLine[]; porchOk: boolean; onBack: () => void; held: boolean; tradeFirst?: string | null; payUntil: string }) {

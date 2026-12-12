@@ -42,6 +42,7 @@ import { untilReload } from "@/lib/loadModule";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { ListingPrice, matchesListingSearch, SOLD } from "./declutterSellingParts";
 import { ListRow } from "@/components/ui/ListRow";
+import "@/lib/i18n/enDeclutter";
 
 // Opened from a listing's Manage button (or a price-drop notice), never part of the first screen.
 const ManageListingSheet = lazy(() => import("./DeclutterManageListing").then((m) => ({ default: m.ManageListingSheet })));

@@ -1,6 +1,7 @@
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+import "@/lib/i18n/enDeclPanels";
 
 const WAY_ORDER = ["porch", "meetup", "seller_delivery", "delivery"] as const;
 

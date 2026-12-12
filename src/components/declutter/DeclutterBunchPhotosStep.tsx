@@ -7,6 +7,7 @@ import { ReadingPhotos } from "./SellProgress";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { t } from "@/lib/i18n/language";
 import type { RefObject } from "react";
+import "@/lib/i18n/enListingParts";
 
 /**
  * Sell a bunch's photos step (add photos, by hand or sorted, the sorting progress and its one failure line), moved

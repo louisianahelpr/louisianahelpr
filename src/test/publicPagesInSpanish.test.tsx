@@ -106,7 +106,9 @@ describe("F260q: /fees and /safety in Spanish", () => {
     const fees = container.querySelector("[data-fees-body]")!.textContent!;
     // Design audit areas 11-18 #9: Declutter's line follows the Jobs sentences, its fee from money.ts.
     const declutterEs = esPublic["fees.declutter"].replace("{pct}", "5").replace("{cents}", "70");
-    expect(fees).toBe([esPublic["fees.postFree"], esPublic["fees.setupFee"], esPublic["fees.shownFirst"], esPublic["fees.helprsSeePay"], "Todos los detalles están en nuestros Términos.", declutterEs].join(""));
+    expect(fees).toBe([esPublic["fees.postFree"], esPublic["fees.setupFee"], esPublic["fees.shownFirst"], esPublic["fees.helprsSeePay"], "Todos los detalles están en nuestros Términos."].join(""));
+    // FTUD-236: Declutter's line is its own group, under its heading.
+    expect(container.querySelector("[data-fees-declutter]")?.textContent).toBe(declutterEs);
     // Owner 12-7 (exec review H1): the Terms line's link is the Spanish word, to /terms.
     expect([...container.querySelectorAll("[data-fees-terms] a")].map((a) => [a.getAttribute("href"), a.textContent])).toEqual([["/terms", "Términos"]]);
     const safety = [...container.querySelectorAll("[data-safety-body] li")].map((li) => li.textContent);

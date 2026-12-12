@@ -70,9 +70,11 @@ export function CartHold({ sellerId, checkoutBy, allFree, lines, timeLeft }: {
             : t("dbuy.checkOutBy", { by })}
         {/* BUY-12 (audit 10-30): the hint had no way to do it from the cart; the seller's profile lists what else they
             have for sale (SellingNowRow on /user/:id). */}
-        {!allFree && rule.data ? (
+        {/* FTUD-313: the hint says the deal and what is missing, and hides once it applies (2+ paid lines, the
+            server's rule: lib/declutter/bundle.ts). */}
+        {!allFree && rule.data && lines.filter((l) => l.price_cents > 0 && l.source !== "swap").length < 2 ? (
           <>
-            {t("dbuy.bundleHint")}
+            {t("dbuy.bundleHint", { pct: rule.data })}
             <Link to={memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })} data-cart-bundle-more="" className="link-standard font-semibold text-foreground">
               {t("dbuy.seeOther")}
             </Link>

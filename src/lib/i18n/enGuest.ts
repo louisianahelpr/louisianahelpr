@@ -19,6 +19,7 @@ export const enGuest = {
   "g.trades": "Log in and list an item to offer a trade.",
   "g.want.offer": "Log in to see your offer",
   "g.want.order": "Log in to see your order",
+  "g.want.buying": "Log in to see what you're buying", // FTUD-237: the Buying tab
   "g.want.sales": "Log in to see your sales",
   "g.want.post": "Log in to post what you want",
   "g.want.wanted": "Log in to see your Wanted posts",

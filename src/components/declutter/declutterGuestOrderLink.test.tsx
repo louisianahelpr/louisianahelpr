@@ -19,6 +19,7 @@ import { MemoryRouter } from "react-router-dom";
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 
 import { DeclutterGuestBrowseJoin } from "./DeclutterGuest";
+import { esGuest } from "@/lib/i18n/esGuest";
 
 afterEach(cleanup);
 
@@ -45,6 +46,13 @@ describe("F402: a guest's order link says the order is behind a log in", () => {
     cleanup();
     show("/declutter?tab=selling");
     expect(screen.getByText("Log in to see your sales")).toBeInTheDocument();
+  });
+
+  it("FTUD-237: the plain Buying tab says what you're buying (EN + ES)", () => {
+    show("/declutter?tab=buying");
+    expect(screen.getByText("Log in to see what you're buying")).toBeInTheDocument();
+    expect(screen.queryByText("Log in to see your order")).toBeNull();
+    expect(esGuest["g.want.buying"]).toBe("Inicie sesión para ver lo que está comprando");
   });
 
   it("F359k: ?tab=wanted&post=1 says log in to post; ?tab=wanted is one 'Looking for something? Join free to post what you want' sign-up link", () => {

@@ -1,0 +1,1 @@
+import{h as e}from"./home-shared-db-MgwU0MQw.js";function t(t){return e.from(`tips`).select(`id, amount, created_at, tipper_id, helper_id`).eq(`job_id`,t).eq(`payment_status`,`paid`)}function n(t){return e.from(`gift_cards`).select(`id`).eq(`job_id`,t).limit(1)}export{t as n,n as t};

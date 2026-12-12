@@ -1,0 +1,1 @@
+import{yi as e}from"./app-shared-B4oT4BGu.js";import{R as t}from"./home-shared-DTWW7-je.js";import{r as n}from"./react-vendor-DBuF32qy.js";var r=n();function i(){return(0,r.jsx)(e,{to:t,replace:!0})}export{i as default};

@@ -15,6 +15,12 @@
  * @mutate src/components/declutter/ShipItRow.tsx | label: t(`lp.sh.p.${p.key}` as MsgKey) | label: p.key
  * @mutate src/lib/i18n/esListingParts.ts |   "lp.sh.p.small_box": "Caja pequeña, hasta 1 lb",\n |
  *
+ * @mutate src/components/declutter/ShipItRow.tsx | <p className="text-ds-13 text-muted-foreground" data-ship-who-pays="">{t("lp.sh.whoPays")}</p> | 
+ *
+ * VD-11 (owner 2026-12-11): one plain line says who pays the label, matching the code: the buyer's checkout carries
+ * the postage as its own "Shipping" line (declutter-checkout, shipping_cents in total_cents) and the label is bought at
+ * exactly that quoted rate (shipLabelWorker); the seller's payout is items only (declutter_payouts.amount_cents).
+ *
  * F260q: the box words come from the dictionary by key (lp.sh.p.<key>), so a Spanish seller reads them in Spanish.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -113,5 +119,19 @@ describe("Ship it in Manage listing", () => {
     expect(state.sent).toHaveLength(1);
     fireEvent.click(await screen.findByRole("radio", { name: "Off" }));
     await waitFor(() => expect(state.sent[state.sent.length - 1]).toEqual({ preset: null, nothingRestricted: false }));
+  });
+
+  it("says in one plain line that the buyer pays shipping at checkout, in English and Spanish (VD-11)", async () => {
+    show();
+    await screen.findByRole("radiogroup", { name: "Ship it" });
+    expect(document.querySelector("[data-ship-who-pays]")?.textContent).toBe("The buyer pays shipping at checkout.");
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      document.body.innerHTML = "";
+      show();
+      await screen.findByRole("radiogroup");
+      expect(document.querySelector("[data-ship-who-pays]")?.textContent).toBe("El comprador paga el envío al pagar.");
+    } finally { __resetLangForTests(); }
   });
 });

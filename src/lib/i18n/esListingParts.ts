@@ -507,6 +507,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.dr.listed": "{n} publicados.",
   "lp.m.takeDownWords": "Sus fotos se borran y las ofertas abiertas se cierran. No se cobra nada. Puede volver a publicarlo desde Historial, pero necesitará fotos nuevas.",
   "lp.sh.line": "Los compradores en Luisiana pueden pedir que se lo envíen por correo. Elija la caja en la que cabe. Menos de 4 oz es lo más barato.",
+  "lp.sh.whoPays": "El comprador paga el envío al pagar.",
   "lp.ed.saved.saved": "Guardado.",
   "lp.ed.saved.live_again": "Guardado. Ya está publicado con sus cambios.",
   "lp.ed.saved.held": "Guardado. Alguien de Louisiana Helpr revisará sus cambios antes de que los compradores lo vuelvan a ver.",

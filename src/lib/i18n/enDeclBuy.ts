@@ -84,7 +84,7 @@ export const enDeclBuy = {
   "dbuy.tip.serviceFeeSellerDelivery": "$0.70 plus 5% of the items and the seller's delivery, once per checkout. It pays for card processing and keeps Declutter running. The seller gets the full item price.",
   "dbuy.tip.serviceFeeShip": "$0.70 plus 5% of the items and the shipping, once per checkout. It pays for card processing and keeps Declutter running. The seller gets the full item price.",
   "dbuy.tip.pickup": "Picking it up yourself is always free.",
-  "dbuy.tip.delivery": "A local Helpr picks it up and brings it to you. The price is set by road miles and size. If no Helpr takes it within 48 hours, what you paid for delivery comes back.",
+  "dbuy.tip.delivery": "A local Helpr picks it up and brings it to you. It's $5, or $50 if any item is large, at any distance. If no Helpr takes it within 48 hours, what you paid for delivery comes back.",
   "dbuy.tip.sellerDelivery": "The seller brings it to you at the time you picked.",
   "dbuy.tip.ship": "The postage for the carrier you picked.",
   "dbuy.tip.setupFee": "Charged once per account, on your first purchase.",

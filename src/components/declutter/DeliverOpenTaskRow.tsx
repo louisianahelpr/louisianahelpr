@@ -3,7 +3,7 @@
  * of DeclutterDeliveryViews to keep it under the component size threshold.
  */
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RouteSuggestions } from "./RouteSuggestions";
 import { FallbackImg } from "./FallbackImg";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
@@ -93,9 +93,13 @@ export function OpenTaskRow({ t, blocked = false }: { t: OpenTask; blocked?: boo
         : undefined);
     },
   });
+  // OWN-6: a delivery tapped on the Jobs list (?task=) opens on its own card here.
+  const fromJobs = useCallback((el: HTMLLIElement | null) => {
+    if (el && new URLSearchParams(window.location.search).get("task") === t.task_id) el.scrollIntoView?.({ block: "start" });
+  }, [t.task_id]);
   const miles = (n: number) => (n === 1 ? tl("ddw.open.mile") : tl("ddw.open.miles", { n }));
   return (
-    <li className="rounded-2xl border border-border bg-card p-4 space-y-4">
+    <li ref={fromJobs} className="scroll-mt-24 rounded-2xl border border-border bg-card p-4 space-y-4">
       <div className="flex items-start gap-3">
         {/* FTU-0979: the item's photo, so a Helpr can judge the size and the trip before taking it (as the route's stop card). */}
         {/* No photo (a shop delivery, a removed item) or a failed one: the tinted placeholder shows, never a blank box (DA-15). */}

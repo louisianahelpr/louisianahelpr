@@ -14,23 +14,23 @@ reports coverage against THIS file, not against the route list.
 
 | Surface class | Unit | Count |
 |---|---|---:|
-| Routes (non-redirect) | route | 80 |
+| Routes (non-redirect) | route | 81 |
 | Redirect-only routes | route | 10 |
 | `?tab=` variants | variant | 35 |
 | `?view=` variants | variant | 30 |
 | Overlay surfaces | **instance** | 283 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
-| Toast messages | **call site** | 1383 (across 413 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
-| Multi-step flows — confirmed | flow | 68 |
+| Toast messages | **call site** | 1384 (across 414 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
+| Multi-step flows — confirmed | flow | 70 |
 | Multi-step flows — probable | flow | 42 |
 | Back/next navigation only | flow | 73 |
 | Forms (submittable) | form | 161 |
 | Admin components (components/admin + pages/admin/Admin*) | **file** | 218 |
 | Email templates | **exported template** | 29 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
-| **Navigable surfaces** (places a person can stand) | mixed | **1000** |
-| **Copy surfaces** (strings a person may read) | mixed | **1444** |
-| **Total auditable surface** | mixed | **2444** |
+| **Navigable surfaces** (places a person can stand) | mixed | **1003** |
+| **Copy surfaces** (strings a person may read) | mixed | **1445** |
+| **Total auditable surface** | mixed | **2448** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -67,12 +67,12 @@ they differ, the reason is understood:
 
 | Class | This script | Independent agent | Status |
 |---|---|---|---|
-| Real routes | 80 | 34 | agree |
+| Real routes | 81 | 34 | agree |
 | Redirect-only routes | 10 | 14 | agree |
 | Admin `?view=` | 30 | 24 | agree |
 | Overlay surfaces | 283 | 130 | agree within method (script counts every menu instance) |
 | Forms | 161 | ~38 | agree |
-| Confirmed multi-step flows | 68 | 9 | agree; the agent excluded section routers this script still counts |
+| Confirmed multi-step flows | 70 | 9 | agree; the agent excluded section routers this script still counts |
 | Toast messages | 517 | "21 files, not itemised" | **script wins** — the agent undercounted by ~6x |
 
 **The remaining known floor is notification types** — the count below is from
@@ -110,6 +110,7 @@ database and `lh-notifications` must correct it from there.
 - [ ] `/declutter`
 - [ ] `/declutter/sell`
 - [ ] `/declutter/move`
+- [ ] `/declutter/how-it-works`
 - [ ] `/declutter/settings`
 - [ ] `/declutter/item/:id`
 - [ ] `/quotes/request/:id`
@@ -541,6 +542,7 @@ A strong signal fired (switch on a step variable, an explicit step comparison, a
 | `src/content/sponsorPage.ts` | step-array |
 | `src/lib/awardGate.ts` | step-array |
 | `src/lib/crewLifecycle.ts` | compare |
+| `src/lib/declutter/orderTalkUnread.ts` | compare |
 | `src/lib/feedPhase.ts` | compare |
 | `src/pages/admin/Admin.tsx` | switch |
 | `src/pages/admin/preview/declutterPreviewSamples.ts` | switch, compare |
@@ -550,6 +552,7 @@ A strong signal fired (switch on a step variable, an explicit step comparison, a
 | `src/pages/admin/preview/messagesPreviewSamples.ts` | compare |
 | `src/pages/admin/preview/OnboardingPreviewPage.tsx` | compare |
 | `src/pages/auth/Unsubscribe.tsx` | compare, nav-handler |
+| `src/pages/declutter/DeclutterHowItWorks.tsx` | step-array |
 | `src/pages/helprs/FindHelprs.tsx` | compare, nav-handler |
 | `src/pages/home/DashboardGuest.tsx` | compare, nav-handler |
 | `src/pages/home/homeDashboard/PosterFirstJobCard.tsx` | step-array |

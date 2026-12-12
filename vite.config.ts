@@ -1552,18 +1552,22 @@ export default defineConfig(({ mode, command }) => ({
             // page downloads. These are leaves of a few hundred bytes the bundler had given a chunk each: seven that the
             // Declutter item page and the Buying tab both load, and seven with no imports of their own (landingShell, fieldSurface and focusSheetItself
             // stay apart: /home and the item page load them, and this group put all ten there: +0.7 KB gz on /home, on the item page).
-            // + lib/declutter/orderTalkUnread.ts (12-11): useMarkTalkRead (item page, Buying) reads its event name; in
+            // lib/declutter/orderTalkUnread.ts (12-11): useMarkTalkRead (item page, Buying) reads its event name; in
             // signed-in-dock it put the dock's whole chunk (~4 KB gz) on /declutter/item/:id and /declutter?tab=buying.
+            // It is in tiny-leaves (no imports), NEVER decl-leaves: decl-leaves imports decl-item-first, which imports
+            // declutter-item-pages (useMarkTalkRead's chunk), so a chunk cycle. Entered from My Posts, decl-item-first
+            // then ran before declutter-item-pages and threw "reading 'set'" (addDesignedKeys' map), the import resolved
+            // undefined, and chunkReload reloaded /jobs?tab=posted in a loop (#5251 smoke, fa947daac5).
             {
               name: "decl-leaves",
-              test: /[\\/]src[\\/](components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|itemPhotoFrame\.ts)|lib[\\/]declutter[\\/]orderTalkUnread\.ts)$/,
+              test: /[\\/]src[\\/]components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|itemPhotoFrame\.ts)$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false
             },
             {
               name: "tiny-leaves",
-              test: /[\\/]src[\\/](components[\\/](profile[\\/]strikeNote|landing[\\/](heroSearch|hireSteps)|ui[\\/]chromeIcon|admin[\\/]adminEmptyState)|pages[\\/]info[\\/]shortInfoCard)\.ts$/,
+              test: /[\\/]src[\\/](components[\\/](profile[\\/]strikeNote|landing[\\/](heroSearch|hireSteps)|ui[\\/]chromeIcon|admin[\\/]adminEmptyState)|pages[\\/]info[\\/]shortInfoCard|lib[\\/]declutter[\\/]orderTalkUnread)\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false

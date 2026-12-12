@@ -1,6 +1,6 @@
 /**
  * CMP-5 (lead decision 2026-10-30 05:00Z), the server half: once per listing per 14 days, a priced listing live 14
- * days unsold with price drops off gets "<item> hasn't sold yet. Drop the price?" linking to Selling's Manage with
+ * days unsold with price drops off gets the title "Drop the price?" (DEC-479, Q5-38) and the item named in the message, linking to Selling's Manage with
  * about 15% off filled in. Never a free item, drops on, an is_seed listing, a test account's or a seed profile's
  * listing (owner rule: test stuff never shows).
  *
@@ -29,7 +29,7 @@ const flat = (s: string) => blankSqlComments(s).replace(/\s+/g, " ");
 describe("CMP-5: the price nudge sweep", () => {
   it("reads the newest definitions", () => {
     expect(newestFunction("declutter_price_nudge_cents").file).toContain("20261030141656");
-    expect(newestFunction("declutter_price_nudge_sweep").file).toContain("20261211003000"); // Q4-80 DEC-350: paused days do not count
+    expect(newestFunction("declutter_price_nudge_sweep").file).toContain("_q5_38_declutter_notices_push_and_emails"); // Q5-38 DEC-479 restated it
   });
 
   it("who is told: live 14+ days, priced, drops off, no sale or accepted offer, never test data", () => {
@@ -51,7 +51,7 @@ describe("CMP-5: the price nudge sweep", () => {
   it("claims before telling (once per 14 days even with two runs), and links where the screen reads it", () => {
     const b = flat(newestFunction("declutter_price_nudge_sweep").body);
     expect(b).toContain("ON CONFLICT (item_id) DO UPDATE SET notified_at = now() WHERE n.notified_at <= now() - interval '14 days' RETURNING n.item_id INTO v_claimed; CONTINUE WHEN v_claimed IS NULL;");
-    expect(b).toContain("format('%s hasn''t sold yet. Drop the price?', r.title)");
+    expect(b).toContain("'Drop the price?', format('\"%s\" hasn''t sold yet. Try $%s, about 15%% less. Nothing changes until you save it.', r.title, v_cents / 100)");
     expect(b).toContain("'/declutter?tab=selling&manage=' || r.id::text || '&drop=1'");
     const link = priceNudgePath("a0000000-0000-4000-8000-000000000001");
     expect(link).toBe("/declutter?tab=selling&manage=a0000000-0000-4000-8000-000000000001&drop=1");

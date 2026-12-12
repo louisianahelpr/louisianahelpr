@@ -102,7 +102,7 @@ export const enNotifPrefs = {
   "np.qr.pushWith": "Push comes with Job offers",
   "np.qr.aria": "Quote reminders email",
   "np.dc.title": "Declutter",
-  "np.dc.body": "Buy and sell used things with neighbors. A dash means we don't email that one. Everything still lands in your Inbox.",
+  "np.dc.body": "Buy and sell used things with neighbors. Everything still lands in your Inbox.",
   "np.noEmail": "In the app only, no email for this",
   "np.noEmailFor": "{label}: In the app only, no email for this",
   "np.sms.title": "Text alerts",
@@ -174,7 +174,7 @@ export const enNotifPrefs = {
   "np.sms.turnOnHint": "Enter your number and tick the box to turn on.",
   // JOB-543: the push card's button on the website names the browser, not a phone.
   "np.push.ctaWeb": "Turn on alerts in this browser",
-  "np.shops.body": "Your shop and what you order from shops. Everything still lands in your Inbox.",
+  "np.shops.body": "Your shop and what you order from shops. A dash means we don't email that one. Everything still lands in your Inbox.",
   "np.shops.row": "Notifications",
   "np.shops.rowHint": "Choose how you hear about orders, messages and shop updates.",
   "np.d.job_matches": "Every new job posted in Louisiana, plus your saved job searches. Turn off if you're not looking for work.", // FTU-0487

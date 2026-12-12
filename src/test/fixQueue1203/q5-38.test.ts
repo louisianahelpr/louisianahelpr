@@ -78,17 +78,19 @@ describe("Q5-38 emails", () => {
 });
 
 describe("Q5-38 notices and settings", () => {
-  it("DEC-487: the Declutter group explains the dash in words, both languages", () => {
-    expect(enNotifPrefs["np.dc.body"]).toContain("A dash means we don't email that one.");
-    expect(esNotifPrefs["np.dc.body"]).toContain("Una raya significa que no enviamos correo de eso.");
-    expect(enNotifPrefs["np.dc.body"]).not.toMatch(/—/);
+  it("DEC-487: the dash is explained in words on the Shops group (it has dashes), not on Declutter (it has none)", () => {
+    expect(enNotifPrefs["np.shops.body"]).toContain("A dash means we don't email that one.");
+    expect(esNotifPrefs["np.shops.body"]).toContain("Una raya significa que no enviamos correo de eso.");
+    expect(enNotifPrefs["np.shops.body"]).not.toMatch(/—/);
+    expect(enNotifPrefs["np.dc.body"]).not.toMatch(/dash/);
+    expect(esNotifPrefs["np.dc.body"]).not.toMatch(/raya/);
   });
 
   it("DEC-488: Declutter chat and hold notices do not wear the money tint; payments still do", () => {
-    for (const title of ["New message about your order", "Unread message", "Someone's buying your item", "Reserved: check out within 30 minutes", "Reserved for you: check out in 24 hours"]) {
+    for (const title of ["New message about your order", "Unread message", "Someone's buying your item", "Reserved: check out within 30 minutes", "Reserved for you: check out in 24 hours", "Check out within 24 hours", "2 hours left to check out", "It's yours: pick a pickup time", "Free item claimed", "Checkout closed", "Buyer did not check out", "Handover done", "Enjoy your item", "Bundle accepted: waiting on payment"]) {
       expect(isDeclutterChatOrHoldNotice({ type: "declutter_sales", title }), title).toBe(true);
     }
-    for (const title of ["Payment received", "Buyer paid", "Your payout for Lamp", "Card saved"]) {
+    for (const title of ["Payment received", "Buyer paid", "Your payout for Lamp", "Card saved", "Amount owed: $4", "Setup fee coming back", "Delivery pay raised", "Your raise is coming back", "Your payout was sent"]) {
       expect(isDeclutterChatOrHoldNotice({ type: "declutter_sales", title }), title).toBe(false);
     }
     expect(isDeclutterChatOrHoldNotice({ type: "declutter_refunds", title: "Refund on its way" })).toBe(false);

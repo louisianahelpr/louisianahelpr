@@ -327,4 +327,16 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.page.originForPurchase": "Para una compra en Declutter:",
   "jw.page.originSeeOrder": "Ver el pedido",
   "jw.page.seeDeclutterOrder": "Ver su pedido de Declutter",
+  // FTU-0427: the Job done, review and tip dialogs' own words.
+  "jdn.tipTitleNoName": "¿Dejar una propina?",
+  "jdn.noTip": "Sin propina",
+  "jdn.ok": "De acuerdo",
+  "jdn.openingCheckout": "Abriendo el pago…",
+  "jdn.jobDone": "Trabajo terminado",
+  "jdn.notNow": "Ahora no",
+  "jdn.sending": "Enviando…",
+  "jdn.sendReview": "Enviar reseña",
+  "jdn.tipWent": "Su propina se envió.",
+  "jdn.validAmount": "Escriba una cantidad válida.",
+  "jdn.pickRating": "Elija una calificación.",
 };

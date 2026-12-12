@@ -25,6 +25,7 @@ import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/us
 import { t } from "@/lib/i18n/language";
 import { tipRecentAskLine } from "@/lib/tipRecentAsk";
 import "@/lib/i18n/enJobPoster";
+import "@/lib/i18n/enJobWorking";
 
 interface TipDialogProps {
   jobId: string;
@@ -59,7 +60,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
 
   const handleSend = async (rawTip: number, confirmAnother = false) => {
     if (isNaN(rawTip) || rawTip <= 0) {
-      toast.error("Enter a valid amount.");
+      toast.error(wordInLang("jdn.validAmount", "Enter a valid amount."));
       return;
     }
     /*
@@ -105,7 +106,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
       // JOB-366: a tip for this Helpr went through minutes ago and nothing was charged now. Ask, never "went through".
       if (data?.recent === true && !confirmAnother) { setRecentAsk(true); return; }
       // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
-      if (data?.paid === true) { hapticSuccess(); toast("Your tip went through."); onClose(); return; }
+      if (data?.paid === true) { hapticSuccess(); toast(wordInLang("jdn.tipWent", "Your tip went through.")); onClose(); return; }
       const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
       if (!page) throw new Error("Couldn't start checkout. Please try again.");
       await checkoutPage.open(page, () => onClose());
@@ -129,12 +130,12 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
     <Dialog open={open} onOpenChange={onClose}>
       {/* Area 03 L11 (design audit 11-18): the tip sheet has its close X, like every other sheet with a choice in it. */}
       <DialogContent keepClose>
-        <DialogHero moment title={takesTips === false ? wordInLang("mny.tip.notOpen", `Tips aren't open for ${first || "this Helpr"} yet`, { name: first || wordInLang("mny.tip.thisHelpr", "this Helpr") }) : first ? `Add a tip for ${first}?` : "Add a tip?"} />
+        <DialogHero moment title={takesTips === false ? wordInLang("mny.tip.notOpen", `Tips aren't open for ${first || "this Helpr"} yet`, { name: first || wordInLang("mny.tip.thisHelpr", "this Helpr") }) : first ? wordInLang("jdn.tipTitle", `Add a tip for ${first}?`, { name: first }) : wordInLang("jdn.tipTitleNoName", "Add a tip?")} />
         {takesTips === false ? (
           <>
             <p className="font-sans text-ds-13 text-foreground" data-testid="tips-not-ready">{tipsNotReadyLine(helperName, waitsOnId)}</p>
             <DialogFooter>
-              <DialogPrimaryAction onClick={onClose}>OK</DialogPrimaryAction>
+              <DialogPrimaryAction onClick={onClose}>{wordInLang("jdn.ok", "OK")}</DialogPrimaryAction>
             </DialogFooter>
           </>
         ) : (
@@ -150,9 +151,9 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
           )}
         </div>
         <DialogFooter>
-          <DialogSecondaryAction onClick={onClose}>No tip</DialogSecondaryAction>
+          <DialogSecondaryAction onClick={onClose}>{wordInLang("jdn.noTip", "No tip")}</DialogSecondaryAction>
           <DialogPrimaryAction onClick={() => handleSend(amount ?? 0, recentAsk)} disabled={sending || !tipValid}>
-            {sending ? "Opening checkout…" : recentAsk ? t("jp.tipSendAnother") : tipPayLabel(amount)}
+            {sending ? wordInLang("jdn.openingCheckout", "Opening checkout…") : recentAsk ? t("jp.tipSendAnother") : tipPayLabel(amount)}
           </DialogPrimaryAction>
         </DialogFooter>
         </>

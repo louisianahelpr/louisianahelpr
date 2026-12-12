@@ -521,7 +521,9 @@ export default function PublicProfilePage() {
       icon={UserX}
       // Polish 12-02 #185: in the reader's language, like the own-hidden branch above (English unchanged).
       title={wordInLang("pub.profileGone.title", "This profile isn't available")}
-      body={wordInLang("pub.profileGone.body", "The link may be old, or this profile isn't public right now.")}
+      body={user
+        ? wordInLang("pub.profileGone.bodyMember", "This person's page isn't public right now. You can still message them from your job.")
+        : wordInLang("pub.profileGone.body", "The link may be old, or this profile isn't public right now.")}
       action={<ProfileGoneActions signedIn={!!user} />}
     />
   );

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { DeclutterOrderLine } from "./DeclutterOrderLine";
 import { LogisticsSection } from "@/components/postjob/LogisticsSection";
 import { BudgetSection } from "@/components/postjob/BudgetSection";
 import { budgetQuestionKey } from "@/components/postjob/BudgetUnitLine";
@@ -36,11 +37,7 @@ import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy
 import { postPromiseInLang } from "@/lib/postPromiseInLang";
 import { todayYmd } from "@/lib/jobDate";
 import type { MsgKey } from "@/lib/i18n/en";
-import {
-  PriceModeChoice,
-  QuoteRequestSection,
-  type PriceMode,
-} from "@/components/quotes/PostJobQuoteChoice";
+import { PriceModeChoice, QuoteRequestSection, type PriceMode } from "@/components/quotes/PostJobQuoteChoice";
 
 interface FormStepProps {
   form: ReturnType<typeof usePostJobForm>;
@@ -335,6 +332,7 @@ export function FormStep({ form }: FormStepProps) {
               Haul-away for {form.haulAwayItemIds.length} {form.haulAwayItemIds.length === 1 ? "item" : "items"} from your Declutter listings. Check the details, then set the pay.
             </p>
           )}
+          {form.declutterOrderId && !form.haulAwayItemIds?.length && <DeclutterOrderLine />}
           {/* POST-H15: the Helpr-list-it job's three blanks, each its own field (they write into the description). */}
           {isSellForMeJob(form.category) && <SellForMeBlanks description={form.description} setDescription={form.setDescription} refused={placeholdersRefused} />}
           <DetailsSection

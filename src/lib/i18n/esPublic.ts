@@ -52,6 +52,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.goHome": "Ir al inicio",
   "pub.goBack": "Volver",
   "pub.profileGone.title": "Este perfil no está disponible",
+  "pub.profileGone.bodyMember": "La página de esta persona no es pública ahora. Todavía puedes escribirle desde tu trabajo.",
   "pub.profileGone.body": "Puede que el enlace sea viejo, o que este perfil no sea público ahora.",
   "pub.helprGone.title": "Este Helpr no está disponible",
   "pub.helprGone.bodyPostJob": "Puede que el enlace sea viejo, o que este perfil no sea público ahora. Aun así puede publicar un trabajo para cualquier persona cercana.",

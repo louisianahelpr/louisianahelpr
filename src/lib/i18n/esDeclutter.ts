@@ -312,7 +312,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.hv.view": "Vista de Declutter",
   "decl.hv.sell": "Vender",
   "decl.sl.backOnSale": "De nuevo a la venta.",
-  "decl.sl.haulCancelled": "Recogida para donar cancelada. El artículo ya no está a la venta.",
+  "decl.sl.haulCancelled": "Recogida para donar cancelada. Sigue fuera de venta hasta que tenga una foto.",
   "decl.sl.takenDown": "Retirado.",
   "decl.sl.loadFail": "No pudimos cargar sus publicaciones.",
   "decl.sl.yours": "Sus publicaciones",
@@ -511,4 +511,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.own.linkOne": "Véalo en Vendiendo.",
   "decl.own.link": "Véalos en Vendiendo.",
   "decl.empty.withinN": "No hay nada a la venta a menos de {miles} mi.",
+  "decl.addHelpr.postLine": "Para tu compra en Declutter. Revisa los detalles y pon el pago. Pon tu dirección en Cuándo y dónde; la dirección del vendedor nunca se comparte.",
+  "decl.addHelpr.postLineMove": "Para tu compra en Declutter. Revisa los detalles y pon el pago. Pon a dónde va en Cuándo y dónde; la dirección del vendedor nunca se comparte.",
 };

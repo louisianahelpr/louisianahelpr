@@ -206,7 +206,7 @@ export const enDeclutter = {
   "decl.hv.view": "Declutter view",
   "decl.hv.sell": "Sell",
   "decl.sl.backOnSale": "Back on sale.",
-  "decl.sl.haulCancelled": "Haul-away cancelled. The item is off sale.",
+  "decl.sl.haulCancelled": "Haul-away cancelled. It stays off sale until it has a photo.",
   "decl.sl.takenDown": "Taken down.",
   "decl.sl.loadFail": "We couldn't load your listings.",
   "decl.sl.yours": "Your listings",
@@ -371,6 +371,8 @@ export const enDeclutter = {
   // TICK-1 (owner 12-11): shown by Post / Save instead of the four statements once the seller has confirmed them before.
   "decl.buy.offerOnHold": "Your {amount} offer is on hold. If they don't check out in time, it opens again.",
   "decl.tax.byPosting": "By posting, you're saying it's yours from your own household, you don't sell as a business, and you'll keep it until it's handed over.",
+  "decl.addHelpr.postLine": "For your Declutter purchase. Check the details, then set the pay. Add your own address on When and where; the seller's address is never shared.",
+  "decl.addHelpr.postLineMove": "For your Declutter purchase. Check the details, then set the pay. Add where it's going on When and where; the seller's address is never shared.",
 } as const;
 
 addEnglish(enDeclutter);

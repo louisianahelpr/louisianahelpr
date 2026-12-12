@@ -73,6 +73,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('declutter_delivery_raise_open', 'allow',    'may the buyer still raise this delivery''s pay (Q1929, 20261021185418)'),
   ('declutter_delivery_tip_open',   'allow',    'A3-8 / A2-18 (20261028210552): TRUE = the buyer of this order can tip its delivery Helpr now, so "Enjoy your item" says so (the notice only; helpr_task_tip_start checks again)'),
   ('declutter_meetup_spot_near_lines','allow', 'is this meetup spot near every one of these cart lines (Q2425, 20261027204500): TRUE lets checkout freeze the spot; B110 20261101194608: a seller''s own spot only for that seller''s lines'),
+  ('declutter_in_louisiana',        'absent',   'FTUD Louisiana checks (20261212040000): NULL lat/lng means no geocode yet, so the place is not refused on position (only a non-NULL point outside the outline is); NULL address skips the ZIP/state test. A non-NULL ZIP or state outside Louisiana is still false'),
   ('declutter_meetup_windows_ok',   'absent',   'B110 (20261101194608): NULL days-and-times means the seller set none (the spot uses their usual pickup times), valid by design; only a non-NULL list is checked'),
   ('declutter_remove_my_meetup_spot','action',  'B110 (20261101194608): the seller switches off their own meet spot; reports success'),
   ('declutter_is_porch_day',        'allow',    'porch days (20261029161347): TRUE = this weekday is one of the seller''s porch days (picked days, else pickup-time weekdays), so porch_days offers it and book_porch_day accepts it'),

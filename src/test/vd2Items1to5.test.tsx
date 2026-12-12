@@ -24,7 +24,7 @@ import { readFileSync } from "node:fs";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { enDeclVd2 } from "@/lib/i18n/enDeclVd2";
-import { esDeclOffers } from "@/lib/i18n/esDeclOffers";
+import { esItemPage } from "@/lib/i18n/esItemPage";
 import { esDeclVd2 } from "@/lib/i18n/esDeclVd2";
 import { es } from "@/lib/i18n/es";
 import { en } from "@/lib/i18n/en";
@@ -137,7 +137,7 @@ describe("item 3: the offer sheet says the daily limit up front", () => {
     const src = read("src/components/declutter/DeclutterOfferPanel.tsx");
     expect(src).toContain('t("vd2.offer.dailyLimit", { n: OFFERS_PER_ITEM_PER_DAY })');
     expect((en as Record<string, string>)["vd2.offer.dailyLimit"].replace("{n}", "3")).toBe("You can make 3 offers a day on this item.");
-    expect(esDeclOffers["vd2.offer.dailyLimit"]).toContain("{n}");
+    expect(esItemPage["vd2.offer.dailyLimit"]).toContain("{n}"); // in the item page's strings, off enDeclOffers (Q178)
   });
 });
 

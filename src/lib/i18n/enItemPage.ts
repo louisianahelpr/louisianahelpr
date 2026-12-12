@@ -106,6 +106,8 @@ export const enItemPage = {
   "ip.check.email": "Email checked",
   "ip.check.phone": "Phone checked",
   "ip.checksLabel": "Account checks",
+  // VD2 item 3 (owner 12-12): the offer sheet's daily limit. Here so the item page loads no extra string file (Q178).
+  "vd2.offer.dailyLimit": "You can make {n} offers a day on this item.",
 } as const;
 
 addEnglish(enItemPage);

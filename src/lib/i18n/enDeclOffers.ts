@@ -149,8 +149,6 @@ export const enDeclOffers = {
   "dof.bq.sayNoBody": "The buyer is told. Nothing is charged, and your items stay up.",
   "dof.bq.untickHint": "Untick any you want to keep, then accept the rest.",
   "dof.bq.chipGone": "No longer for sale",
-  // VD2 item 3 (owner 12-12), kept here so the item page loads no extra string file (bundle budget).
-  "vd2.offer.dailyLimit": "You can make {n} offers a day on this item.",
 } as const;
 
 addEnglish(enDeclOffers);

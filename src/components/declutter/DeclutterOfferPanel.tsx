@@ -39,7 +39,7 @@ import { ChoicePill } from "@/components/ui/ChoicePill";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enOffer";
 import "@/lib/i18n/enDeclutter";
-import "@/lib/i18n/enDeclOffers";
+import "@/lib/i18n/enItemPage";
 
 /**
  * Row 36, as the step INSIDE an offer (owner, 2026-10-19; owner 11-07: offers

@@ -1,3 +1,4 @@
+import { NativeRadio } from "@/components/ui/NativeRadio";
 import { useFeature } from "@/hooks/useFeature";
 import { t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
@@ -22,7 +23,7 @@ export function SellerSetupWays({ value, onChange }: { value: SetupWay; onChange
       <legend className="px-1 text-ds-15 font-semibold text-foreground">{tr("sf.fs.waysTitle")}</legend>
       {shown.map(({ way, key }) => (
         <label key={way} className="flex min-h-[44px] items-start gap-3 text-ds-15 text-foreground">
-          <input type="radio" name="setup-way" className="mt-1 h-5 w-5 shrink-0" checked={value === way} onChange={() => onChange(way)} data-setup-way={way} />
+          <NativeRadio name="setup-way" className="mt-1" checked={value === way} onChange={() => onChange(way)} data-setup-way={way} />
           <span>{tr(key)}</span>
         </label>
       ))}

@@ -9,6 +9,8 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { PhotoTileButton } from "@/components/ui/PhotoTileButton";
 import { DECLUTTER_MAX_PHOTOS } from "@/lib/declutter/photoRules";
 import type { BunchItem } from "@/lib/declutter/bunch";
 import "@/lib/i18n/enListingParts";
@@ -25,7 +27,7 @@ export function BunchByHandChoice({ on, disabled, onChange }: { on: boolean; dis
   return (
     <>
       <label className="flex min-h-11 items-center gap-3 text-ds-15 font-medium" data-bunch-by-hand="">
-        <input type="checkbox" className="h-5 w-5 shrink-0 accent-[hsl(var(--bark))]" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+        <Checkbox checked={on} disabled={disabled} onCheckedChange={(v) => onChange(v === true)} />
         {t("sf.fillMyself")}
       </label>
       <p className="text-xs text-muted-foreground" data-bunch-privacy="">{t(on ? "lp.bv.byHandPrivacy" : "lp.bv.privacy")}</p>
@@ -63,10 +65,10 @@ export function BunchPileCard({ item, urls, busy, onSortAgain, onOneItem, onPick
             <li key={k} className="relative block aspect-square w-full overflow-hidden rounded-xl bg-photo-empty">
               {url?.startsWith("blob:") && <img loading="lazy" src={url} alt={onPick ? "" : t("lp.bp.pileAlt", { n: i + 1 })} decoding="async" className="aspect-square w-full bg-photo-empty object-cover" data-bunch-thumb="" />}
               {onPick && (
-                <button type="button" className={`absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${picked.includes(k) ? "ring-[3px] ring-inset ring-primary" : ""}`}
+                <PhotoTileButton className={`absolute inset-0 rounded-xl bg-transparent ${picked.includes(k) ? "ring-[3px] ring-inset ring-primary" : ""}`}
                   aria-pressed={picked.includes(k)} aria-label={t("lp.bp.chooseAlt", { n: i + 1 })} disabled={busy} onClick={() => toggle(k)} data-bunch-pick={k}>
                   {picked.includes(k) && <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check aria-hidden className="h-3.5 w-3.5" /></span>}
-                </button>
+                </PhotoTileButton>
               )}
             </li>
           );

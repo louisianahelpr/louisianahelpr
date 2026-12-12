@@ -47,6 +47,7 @@ vi.mock("@/components/mobileNav/useDockMotion", async (orig) => ({ ...(await ori
 vi.mock("@/components/mobileNav/useRecentConversationsPreview", () => ({ useRecentConversationsPreview: () => ({ data: [] }) }));
 vi.mock("@/hooks/useStoredSessionHint", () => ({ useStoredSessionHint: () => true }));
 vi.mock("@/lib/shops/api", () => ({ fetchMyShopId: async () => null }));
+vi.mock("@/lib/declutter/orderTalk", async (orig) => ({ ...(await orig<object>()), fetchMyOrderTalks: async () => [] })); // the dock badge's order-chat read (DEC-464)
 
 import MobileNav from "@/components/MobileNav";
 

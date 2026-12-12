@@ -938,7 +938,7 @@ BEGIN
       work_visibility = EXCLUDED.work_visibility, work_exempt_reason = EXCLUDED.work_exempt_reason;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
-    PERFORM cron.schedule('declutter-confirm-spot-reminders', '8-59/15 * * * *',
+    PERFORM cron.schedule('declutter-confirm-spot-reminders', '10,25,40,55 * * * *',
       $c$SELECT public.cron_record_work('declutter-confirm-spot-reminders', to_jsonb(public.declutter_confirm_spot_reminder_sweep()));$c$);
   END IF;
 END

@@ -44,6 +44,7 @@ vi.mock("@/lib/declutter/sellerDefaults", async (orig) => {
   return { ...real, fetchSellerDefaults: async () => ({ ...real.SELLER_DEFAULTS, handovers: ["porch", "meetup"] }) };
 });
 vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => ({ areaLabel: "" }) }));
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), fetchUnconfirmedSpots: async () => [] }));
 vi.mock("@/lib/declutter/porchDays", async (orig) => ({ ...(await orig<object>()), fetchMyPorchDays: async () => null }));
 vi.mock("@/lib/declutter/sellerDelivery", async (orig) => ({ ...(await orig<object>()), fetchMySellerDelivery: async () => ({ enabled: false }) }));
 vi.mock("@/lib/declutter/meetup", async (orig) => ({

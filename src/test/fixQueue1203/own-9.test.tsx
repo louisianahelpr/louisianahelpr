@@ -147,7 +147,7 @@ describe("OWN-9: Sell a bunch by hand", () => {
     await waitFor(() => expect((h.disk.get("lh-bunch-v1") as { byHand?: boolean } | undefined)?.byHand).toBe(true), { timeout: 3000 });
     cleanup();
     show();
-    await waitFor(() => expect((screen.getByRole("checkbox", { name: "Fill it in myself" }) as HTMLInputElement).checked).toBe(true));
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: "Fill it in myself" }).getAttribute("aria-checked")).toBe("true"));
     await waitFor(() => expect(pile()).toBeTruthy());
     expect(within(pile()!).queryByRole("button", { name: "Sort again" })).toBeNull();
     addPhotos(["c"]);

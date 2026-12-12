@@ -1548,17 +1548,20 @@ export default defineConfig(({ mode, command }) => ({
             },
             // Q178 (12-11): every chunk of its own is one more hashed name in main's and index's preload maps, which every
             // page downloads. These are leaves of a few hundred bytes the bundler had given a chunk each: seven that the
-            // Declutter item page and the Buying tab both load, and nine with no imports of their own.
+            // Declutter item page and the Buying tab both load, and seven with no imports of their own (landingShell, fieldSurface and focusSheetItself
+            // stay apart: /home and the item page load them, and this group put all ten there: +0.7 KB gz on /home, on the item page).
+            // + lib/declutter/orderTalkUnread.ts (12-11): useMarkTalkRead (item page, Buying) reads its event name; in
+            // signed-in-dock it put the dock's whole chunk (~4 KB gz) on /declutter/item/:id and /declutter?tab=buying.
             {
               name: "decl-leaves",
-              test: /[\\/]src[\\/]components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|itemPhotoFrame\.ts)$/,
+              test: /[\\/]src[\\/](components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|itemPhotoFrame\.ts)|lib[\\/]declutter[\\/]orderTalkUnread\.ts)$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false
             },
             {
               name: "tiny-leaves",
-              test: /[\\/]src[\\/](components[\\/](declutter[\\/]focusSheetItself|profile[\\/]strikeNote|landing[\\/](heroSearch|landingShell|hireSteps)|ui[\\/](chromeIcon|fieldSurface)|admin[\\/]adminEmptyState)|pages[\\/]info[\\/]shortInfoCard)\.ts$/,
+              test: /[\\/]src[\\/](components[\\/](profile[\\/]strikeNote|landing[\\/](heroSearch|hireSteps)|ui[\\/]chromeIcon|admin[\\/]adminEmptyState)|pages[\\/]info[\\/]shortInfoCard)\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false

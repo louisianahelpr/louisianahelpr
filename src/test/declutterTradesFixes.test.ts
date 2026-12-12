@@ -5,11 +5,11 @@
  * the lines that proof exercises, plus the two restated bodies the proof cannot run in its small world
  * (declutter_deadline_sweep's free branch and declutter_my_cart's source).
  *
- * @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql |           IF v_line.swap_id IS NOT NULL THEN\n            PERFORM public.declutter_end_swap(v_line.swap_id, NULL); |           IF false THEN\n            PERFORM 1;
- * @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql |           v_reopened := v_reopened + public.declutter_reopen_voided_offers(v_line.id);\n          -- CHANGED (trades #2) |           -- CHANGED (trades #2)
+ * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |           IF v_line.swap_id IS NOT NULL THEN\n            PERFORM public.declutter_end_swap(v_line.swap_id, NULL); |           IF false THEN\n            PERFORM 1;
+ * @mutate supabase/migrations/20261211040000_q4_99_checkout_reminders_retire_when_paid.sql |           v_reopened := v_reopened + public.declutter_reopen_voided_offers(v_line.id);\n          -- CHANGED (trades #2) |           -- CHANGED (trades #2)
  * @mutate supabase/migrations/20261108195151_declutter_trades_fixes.sql |     PERFORM public.declutter_end_swap(v_line.swap_id, v_uid);\n    RETURN public.declutter_active_strike_count(v_uid); |     RETURN public.declutter_give_strike(v_uid, 'seller', 'cancelled_after_offers', p_item_id, 'x', v_line.id);
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql |   UPDATE public.declutter_cart_items SET swap_id = p_swap_id WHERE id IN (v_buyer_line, v_seller_line); |   NULL;
- * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql |          CASE WHEN c.swap_id IS NOT NULL THEN 'swap' ELSE c.source END,  -- DB-5; | c.source,  -- DB-5;
+ * @mutate supabase/migrations/20261211030100_q4_98_declutter_my_cart_pickup_booked.sql |          CASE WHEN c.swap_id IS NOT NULL THEN 'swap' ELSE c.source END,  -- DB-5; | c.source,  -- DB-5;
  * @mutate supabase/migrations/20261108195151_declutter_trades_fixes.sql |   PERFORM public.send_notice_email(NEW.user_id, NEW.title, NEW.message, NEW.type, NEW.link, NULL);\n  RETURN NULL; |   RETURN NULL;
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql |                           'Trade cancelled', 'Trade ended, no strike')) |                           'Trade ended, no strike'))
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql |   AFTER INSERT ON public.notifications\n  FOR EACH ROW\n  WHEN (COALESCE(NEW.link, '') LIKE '/declutter%' |   AFTER INSERT ON public.notifications\n  FOR EACH ROW\n  WHEN (true
@@ -41,7 +41,7 @@ describe("Declutter trades fixes (audit 11-08)", () => {
   it("#1 (owner 2026-11-20) a free or trade checkout asks for no ID check and no setup fee", () => {
     const b = body("declutter_checkout_free");
     expect(b).not.toMatch(/declutter_identity_gate|declutter_free_claim_gate|setup_fee_due/i);
-    expect(b).toMatch(/total_cents, setup_fee_cents, paid_with\)\s+VALUES \(v_uid, p_seller_id, p_handover, 0, 0, 0, 0, 0, 0, 'free'\)/i);
+    expect(b).toMatch(/total_cents, setup_fee_cents, paid_with, status, card_fee_cents\)\s+VALUES \(v_uid, p_seller_id, p_handover, 0, 0, 0, 0, 0, 0, 'free',/i); // FTU-1761 added status + card_fee_cents; all zeros and paid_with 'free' kept
   });
 
   it("#2 accept marks both lines, and the cart read says 'swap' for them", () => {

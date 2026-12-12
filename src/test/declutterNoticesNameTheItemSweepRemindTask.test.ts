@@ -21,7 +21,7 @@
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |            public.declutter_order_items_named(o.id)),\n    '/declutter?tab=deliver', NULL); |            public.declutter_order_items_named(o.id)),\n    '/declutter?view=deliver', NULL);
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |     format('Louisiana Helpr decided %s was damaged during your delivery. You are not paid for this delivery.',\n           public.declutter_order_items_named(o.id)), |     format('Louisiana Helpr decided %s was damaged during your delivery. You are not paid for this delivery.',\n           'the item'),
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |            public.declutter_order_items_named(o.id)),\n    '/declutter?tab=selling', v_uid); |            public.declutter_order_items_named(o.id)),\n    '/declutter?tab=selling', NULL);
- * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |   o := public.declutter_lock_order(v_order);\n  IF v_uid IN (o.buyer_id, o.seller_id) THEN\n    -- Another admin decides | \n  SELECT * INTO o FROM public.declutter_orders WHERE id = v_order;\n  IF v_uid IN (o.buyer_id, o.seller_id) THEN\n    -- Another admin decides
+ * @mutate supabase/migrations/20261211000500_q4_96_wanted_offers_switch_and_strike_reasons.sql |   o := public.declutter_lock_order(v_order);\n  IF v_uid IN (o.buyer_id, o.seller_id) THEN\n    -- Another admin decides | \n  SELECT * INTO o FROM public.declutter_orders WHERE id = v_order;\n  IF v_uid IN (o.buyer_id, o.seller_id) THEN\n    -- Another admin decides
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql | '/declutter?tab=buying', o.seller_id);  -- AUD31-34 | '/declutter?tab=buying', NULL);  -- AUD31-34
  * @mutate supabase/migrations/20261209120008_wanted_reply_notice_says_offer.sql |     WHEN p_type IN ('payment', 'financial_alerts') THEN 'declutter_sales' |     WHEN p_type IN ('financial_alerts') THEN 'declutter_sales'
  */
@@ -150,13 +150,20 @@ describe("Declutter notices name the item: the sweep, the pickup email, the Help
     const runTime: string[] = [];
     for (const [fn, def] of DEFS) {
       if (fn === "declutter_notify" || fn === "declutter_notify_strict" || fn === "declutter_pickup_remind") continue;
+      // declutter_notify_rollup (Q4-64) only hands its caller's kind on, so its callers are read here like any other sender's.
+      if (fn === "declutter_notify_rollup") continue;
       const body = blankSqlComments(def.stmt);
-      for (const m of body.matchAll(/public\.declutter_notify(?:_strict)?\(/g)) {
+      for (const m of body.matchAll(/public\.declutter_notify(?:_strict|_rollup)?\(/g)) {
         const [, kindArg = "", title = ""] = topArgs(body, m.index! + m[0].length - 1);
         if (/^'(?:[^']|'')*'$/.test(title)) continue;
-        const kind = kindArg.replace(/^'|'$/g, "");
-        runTime.push(`${fn}: ${kind}`);
-        expect(kind.startsWith("declutter_") || kind === "job_match" || mapped.has(kind), `${fn} sends kind ${kindArg} with a run-time title`).toBe(true);
+        // A kind picked by a CASE (declutter_notify_manager, Q4-49) is checked answer by answer, the ELSE included.
+        const picked = /^CASE\b/i.test(kindArg) ? [...kindArg.matchAll(/\b(?:THEN|ELSE)\s+('\w+'|\S+)/gi)].map((x) => x[1]) : [kindArg];
+        expect(picked.length, `${fn}: no kind read from ${kindArg}`).toBeGreaterThan(0);
+        for (const one of picked) {
+          const kind = one.replace(/^'|'$/g, "");
+          runTime.push(`${fn}: ${kind}`);
+          expect(kind.startsWith("declutter_") || kind === "job_match" || mapped.has(kind), `${fn} sends kind ${one} with a run-time title`).toBe(true);
+        }
       }
     }
     expect(runTime.length).toBeGreaterThan(5);

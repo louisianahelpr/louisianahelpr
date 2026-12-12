@@ -129,7 +129,7 @@ const NOTIFICATION_GROUPS = [
   },
   {
     label: "Payments & Tips",
-    description: "Tip received, payout sent, instant payout",
+    description: "Tip received, payout sent",
     icon: Receipt,
     pushKey: "financial_alerts" as const,
     emailKey: "email_financial_alerts" as const,

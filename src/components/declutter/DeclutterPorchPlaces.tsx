@@ -4,7 +4,7 @@
  * The pick is required by the server for porch pickup and Helpr delivery from a seller with places
  * (porch_place_needed), and frozen on the order at checkout. Afterwards the order shows the frozen place.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -18,6 +18,9 @@ import { shortDays } from "@/lib/declutter/pickupTimesText";
 import { NativeRadio } from "@/components/ui/NativeRadio";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPorchPlaces";
+import { useUnconfirmedSpot } from "./useUnconfirmedSpot";
+
+const ConfirmPickupSpot = lazy(() => import("./ConfirmPickupSpot").then((m) => ({ default: m.ConfirmPickupSpot })));
 
 const placesKey = (sellerId: string, cartKey: number) => ["declutter", "seller-porch-places", sellerId, cartKey] as const;
 
@@ -167,7 +170,22 @@ export function PorchPlacePicker({ sellerId, cartKey, places, loadError, onRetry
  * so here they get the place's name. An order with no place shows nothing.
  */
 /** `door` (DEC-159): a door pickup's seller reads "The buyer comes to:" before the place. */
-export function OrderPorchPlace({ orderId, side, door }: { orderId: string; side: "buyer" | "seller"; door?: boolean }) {
+export function OrderPorchPlace(props: { orderId: string; side: "buyer" | "seller"; door?: boolean }) {
+  return (
+    <>
+      <OrderPlaceLine {...props} />
+      {/* FTU-0850: a seller the map couldn't place confirms the spot here, before the buyer comes. */}
+      {props.side === "seller" && <Suspense fallback={null}><ConfirmPickupSpot orderId={props.orderId} quiet={props.door} /></Suspense>}
+    </>
+  );
+}
+
+/** FTU-0850: the seller's porch photo step waits for the spot (the server refuses it too: pickup_spot_needed). */
+export function AfterSpotConfirmed({ orderId, children }: { orderId: string; children: ReactNode }) {
+  return useUnconfirmedSpot({ orderId }) ? null : <>{children}</>;
+}
+
+function OrderPlaceLine({ orderId, side, door }: { orderId: string; side: "buyer" | "seller"; door?: boolean }) {
   const q = useQuery({ queryKey: ["declutter", "order-porch-place", orderId], queryFn: () => fetchOrderPorchPlace(orderId) });
   useLanguage();
   if (q.isError) return <ErrorState variant="inline" title={t("ppk.loadOneErr")} body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;

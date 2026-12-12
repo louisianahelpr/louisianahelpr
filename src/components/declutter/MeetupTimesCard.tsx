@@ -21,6 +21,8 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchSellerDefaults } from "@/lib/declutter/sellerDefaults";
 import { PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { weekHoursLine } from "@/lib/declutter/pickupSlots";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 const START: PickupWindow = { weekday: 6, starts: "09:00", ends: "12:00" };
 const toWindows = (rows: { weekday: number; starts_local: string; ends_local: string }[]) =>
@@ -36,14 +38,14 @@ export function MeetupTimesCard({ userId }: { userId: string }) {
   const save = useMutation({
     mutationFn: () => setPickupWindows(windows),
     onSuccess: () => {
-      toast("Meetup times saved.");
+      toast(t("dsl.mt.saved"));
       void qc.invalidateQueries({ queryKey: ["declutter", "windows"] });
       setOpen(false);
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   if (!defaults.data?.handovers.includes("meetup")) return null;
-  if (saved.isError) return <ErrorState variant="inline" title="We couldn't load your meetup times." body={declutterErrorMessage(saved.error)} onRetry={() => void saved.refetch()} />;
+  if (saved.isError) return <ErrorState variant="inline" title={t("dsl.mt.loadFailed")} body={declutterErrorMessage(saved.error)} onRetry={() => void saved.refetch()} />;
   const rows = saved.data ?? [];
   const problem = pickupWindowsProblem(windows);
   const toggle = () => {
@@ -51,16 +53,16 @@ export function MeetupTimesCard({ userId }: { userId: string }) {
     setOpen((o) => !o);
   };
   return (
-    <section className="rounded-2xl border border-border bg-card" aria-label="Police spot meetup times" data-meetup-times-card="">
-      <CardDisclosureHeader icon={Clock} title="Police spot meetup times" open={open} onToggle={toggle} disabled={saved.isLoading}
-        summary={saved.isLoading ? "Loading…" : rows.length ? weekHoursLine(toWindows(rows)) : "None yet"} />
+    <section className="rounded-2xl border border-border bg-card" aria-label={t("dsl.mt.title")} data-meetup-times-card="">
+      <CardDisclosureHeader icon={Clock} title={t("dsl.mt.title")} open={open} onToggle={toggle} disabled={saved.isLoading}
+        summary={saved.isLoading ? t("dsl.mt.loading") : rows.length ? weekHoursLine(toWindows(rows)) : t("dsl.mt.none")} />
       {open && (
         <div className="space-y-3 border-t border-border px-4 py-3">
-          <p className="text-xs text-muted-foreground">When you can meet a buyer at a police safe exchange spot, or at one of your meet spots with no times of its own.</p>
+          <p className="text-xs text-muted-foreground">{t("dsl.mt.help")}</p>
           <PickupTimesEditor windows={windows} setWindows={setWindows} />
           <div className="flex justify-end">
             <Button type="button" size="sm" disabled={save.isPending || !!problem} onClick={() => save.mutate()}>
-              {save.isPending ? "Saving…" : "Save times"}
+              {save.isPending ? t("dsl.mt.saving") : t("dsl.mt.save")}
             </Button>
           </div>
         </div>

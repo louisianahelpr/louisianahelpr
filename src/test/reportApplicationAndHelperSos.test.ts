@@ -91,6 +91,6 @@ describe("Q366: report or block an applicant", () => {
     expect(src).toContain('const isUserSubject = (r: Report) => r.reported_type !== "job" && r.reported_type !== "application" && r.reported_type !== LISTING_REPORT && r.reported_type !== WANTED_REPORT && !isQuestionReport(r.reported_type) && !isShopReport(r.reported_type) && r.reported_type !== HOME_LISTING_REPORT && r.reported_type !== HOME_TALK_MESSAGE_REPORT && !isJobWordsReport(r.reported_type);');
     expect(src).toContain('r.reported_type === "application" ? appHelper.get(r.reported_id) ?? null');
     expect(src).toContain("navigate(memberProfilePath(report.subject_user_id ?? report.reported_id))");
-    expect(src).toContain("userId: report.subject_user_id ?? report.reported_id");
+    expect(src).toContain("user_id: report.subject_user_id ?? report.reported_id");
   });
 });

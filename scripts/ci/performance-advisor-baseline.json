@@ -215,6 +215,8 @@
     "public.helpr_delivery_online.helpr_delivery_online_until_idx",
     "public.declutter_donation_partners.declutter_donation_partners_active_idx",
     "public.declutter_donations.declutter_donations_job_idx",
+    "public.helpr_task_reviews.helpr_task_reviews_reviewee_idx",
+    "public.helpr_task_reviews.helpr_task_reviews_reviewer_idx",
     "public.helpr_task_tips.helpr_task_tips_helpr_idx",
     "public.helpr_task_tips.helpr_task_tips_tipper_idx",
     "public.feature_switch_members.feature_switch_members_user_id_idx",
@@ -331,6 +333,7 @@
     "public.shop_talk_reminder_sends.shop_talk_reminder_sends_message_id_idx",
     "public.shop_talk_reminder_sends.shop_talk_reminder_sends_talk_id_idx",
     "public.job_visits.job_visits_accepted_at",
-    "public.job_visits.job_visits_helper"
+    "public.job_visits.job_visits_helper",
+    "public.declutter_items.declutter_items_search_tsv_idx"
   ]
 }

@@ -19,6 +19,8 @@
  * The copy names what happened, never a role: every account posts and does
  * jobs, so it must read correctly whichever side the viewer is on.
  */
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
@@ -36,7 +38,9 @@ export function offJobNotice(state: OffJobState): string {
     : wordInLang("msg.offJob.other", "They're no longer on this job, so this chat is closed. You can still read it.");
 }
 
-export const OFF_JOB_TOAST = "This conversation is closed, so the message wasn't sent.";
+export function offJobToast(): string {
+  return t("msg.toast.offJob");
+}
 
 /**
  * The server's answer, or null when there is nothing to say or it could not

@@ -27,6 +27,17 @@ export function isFreeClaim(order: Pick<PaidOrder, "lines">): boolean {
   return order.lines.length > 0 && !isTradeOrder(order) && order.lines.every((l) => l.price_cents === 0);
 }
 
+/**
+ * DEC-195 (owner 12-11): no Helpr took this order's delivery, so it became a pickup or (the seller only meets up) a
+ * meetup. The line keeps its delivery_cents after the fallback, and no other pickup or meetup has any.
+ */
+export function noHelprFallback(order: { handover: string | null; lines: Partial<Pick<CartLine, "delivery_cents">>[] }): boolean {
+  return (order.handover === "pickup_home" || order.handover === "meetup") && order.lines.some((l) => (l.delivery_cents ?? 0) > 0);
+}
+
+/** The meetup one: no spot on the order, so the place and time are agreed in the order chat. */
+export const meetsFromChat = (order: Parameters<typeof noHelprFallback>[0]): boolean => order.handover === "meetup" && noHelprFallback(order);
+
 /** Group the cart's paid lines into orders. */
 export function paidOrdersFromCart(cart: CartLine[]): PaidOrder[] {
   const byOrder = new Map<string, PaidOrder>();
@@ -60,6 +71,18 @@ export function localInputToIso(v: string): string | null {
   if (!v) return null;
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+/**
+ * DEC-240 (deep audit 12-03): after a problem report or "Ask Louisiana Helpr to decide", the order's own problem read
+ * (both sides, "Take back my report"), its refund request and Home's refund to-dos change too. The global staleTime is
+ * 60 s, so without this the card kept the old refund words and no sides box until it remounted.
+ */
+export function invalidateProblemReads(qc: QueryClient, orderId: string) {
+  void qc.invalidateQueries({ queryKey: ["declutter", "problem", orderId] });
+  void qc.invalidateQueries({ queryKey: ["declutter", "problems"] });
+  void qc.invalidateQueries({ queryKey: ["declutter", "refund-request", orderId] });
+  void qc.invalidateQueries({ queryKey: ["declutter", "my-refund-todos"] });
 }
 
 export function invalidate(qc: QueryClient, orderId: string) {

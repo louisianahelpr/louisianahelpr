@@ -18,10 +18,10 @@
  *
  * @mutate supabase/migrations/20261101054401_declutter_places_city_only_for_buyers.sql | SELECT CASE WHEN v_seller = v_uid THEN pl.label END, pl.area, | SELECT pl.label, pl.area,
  * @mutate supabase/migrations/20261101054401_declutter_places_city_only_for_buyers.sql | SELECT pl.id, CASE WHEN pl.seller_id = v_uid THEN pl.label END, pl.area, | SELECT pl.id, pl.label, pl.area,
- * @mutate supabase/migrations/20261103050349_declutter_orders_talk_admin_not_found_is_404.sql | SELECT CASE WHEN v_side = 'seller' THEN pp.label END, pp.area, | SELECT pp.label, pp.area,
- * @mutate supabase/migrations/20261103050349_declutter_orders_talk_admin_not_found_is_404.sql | SELECT CASE WHEN v_side = 'seller' THEN pp.label END, pp.area, | SELECT CASE WHEN true THEN pp.label END, pp.area,
- * @mutate supabase/migrations/20261209061600_export_my_data_shop_side.sql | - 'seller_id' - 'label' END), '[]'::jsonb) FROM public.declutter_order_porch_places t | - 'seller_id' END), '[]'::jsonb) FROM public.declutter_order_porch_places t
- * @mutate supabase/migrations/20261209061600_export_my_data_shop_side.sql | FROM public.declutter_porch_places t\n      WHERE t.seller_id = v_uid)); | FROM public.declutter_porch_places t\n      WHERE true));
+ * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql | SELECT CASE WHEN v_side = 'seller' THEN pp.label END, pp.area, | SELECT pp.label, pp.area,
+ * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql | SELECT CASE WHEN v_side = 'seller' THEN pp.label END, pp.area, | SELECT CASE WHEN true THEN pp.label END, pp.area,
+ * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql | - 'seller_id' - 'label' END), '[]'::jsonb) FROM public.declutter_order_porch_places t | - 'seller_id' END), '[]'::jsonb) FROM public.declutter_order_porch_places t
+ * @mutate supabase/migrations/20261211020100_export_my_data_helpr_task_reviews.sql | FROM public.declutter_porch_places t\n      WHERE t.seller_id = v_uid)); | FROM public.declutter_porch_places t\n      WHERE true));
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";

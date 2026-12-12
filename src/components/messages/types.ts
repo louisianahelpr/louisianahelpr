@@ -142,6 +142,8 @@ export type Conversation = {
   /** MIME of the last-message attachment. Used with `isImageMime` to
       decide whether to render a thumbnail preview vs treat as a file. */
   lastMessageAttachmentMime?: string | null;
+  /** True when the last row is a stored job-status line (is_system), so the list translates it. */
+  lastMessageIsSystem?: boolean;
   /** Pre-resolved signed URL for the last-message image thumbnail, when
       `lastMessageAttachmentPath` points at an image attachment. Batched
       with `createSignedUrls` in `loadConversations` so the inbox doesn't

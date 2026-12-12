@@ -35,7 +35,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { OrderSteps, orderStepAt, type OrderFacts } from "./OrderSteps";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { useMyPaidCents } from "./useMyPaidCents";
-import { pickupTimeOver, porchDayIsNow, porchDayNear, porchDayWords, porchPhotoDay } from "./DeclutterPorchDay";
+import { pickupTimeOver, porchDayIsNow, porchDayNear, porchDayPassed, porchDayWords, porchPhotoDay } from "./DeclutterPorchDay";
 import { problemOnHold } from "./DeclutterProblemOpen";
 import { GOOD_NEWS_NOTE } from "./goodNews";
 import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
@@ -60,6 +60,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 type Pickup = "porch" | "pickup_home" | "meetup";
 
@@ -108,6 +109,8 @@ export function standing(handover: Pickup, side: "buyer" | "seller", at: number,
     // LEAD-PLACE-TIMES: a porch pickup is booked for a time inside the place's hours (a day booked before stays a day).
     if (at === 0) return side === "buyer" ? you(wl("dho.nx.pickPorchTime", "Pick a time to collect it from the porch"), by) : waiting("dsl.nx.waitPickTime");
     if (at === 1) {
+      // DEC-171 (Q4-78 review): the seller's photo day is over and none is in; the server takes none now.
+      if (side === "seller" && times.photoDay && porchDayPassed(times.photoDay)) return info(t("dsl.nx.dayPassed"));
       // Q2626 (audit 1102c R1): booked for tomorrow, "put it out" read as tonight. Before the photo day, the day.
       const early = side === "seller" && !day && times.photoDay && !porchDayIsNow(times.photoDay) ? times.photoDay : null;
       if (side === "seller" && chosen) return you(early ? t("dsl.nx.putOutThenPhoto", { day: onDay(early) }) : t("dsl.nx.putOutPhoto"), t("dsl.nx.pickupAt", { when: chosen }));

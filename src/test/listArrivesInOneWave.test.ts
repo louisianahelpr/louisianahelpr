@@ -55,7 +55,8 @@
 // @mutate src/components/declutter/DeclutterHomeView.tsx | useArrivalGate(true, wanted.settled && haulAway.settled && movingOut.settled && todoSettled && questions.settled) | useArrivalGate(true, true)
 // @mutate src/components/declutter/DeclutterHomeView.tsx |   if (!tabsReady) return <DeclutterHomeSkeleton />;\n |
 // @mutate src/components/declutter/DeclutterBrowseView.tsx |   } else if (listLoading) { |   } else if (false) {
-// @mutate src/components/declutter/DeclutterBrowseView.tsx |  \|\| origin.status === "pending"; | ;
+// @mutate src/components/declutter/DeclutterBrowseView.tsx |  \|\| origin.status === "pending" \|\| (needWays | \|\| (needWays
+// @mutate src/components/declutter/DeclutterBrowseView.tsx |  \|\| (needWays && itemWays.isLoading); // DEC-016 | ; // DEC-016
 // @mutate src/components/declutter/DeclutterBrowseView.tsx | drops.isLoading \|\| watching.isLoading \|\| origin | drops.isLoading \|\| origin
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
@@ -245,7 +246,7 @@ describe("each measured page waits in ONE placeholder and lands once (Q169)", ()
     // Browse (its own file since it lays out like Jobs' Browse, owner 2026-10-28): one gate for where-you-are AND
     // the items; no half-painted list. The cards' hearts (the watchlist read, 2026-10-19) join the same gate.
     const browse = read("components/declutter/DeclutterBrowseView.tsx");
-    expect(browse).toMatch(/const listLoading = \(\(items\.isLoading \|\| fullListWaiting\) && \(!preview \|\| others\.length === 0\)\) \|\| photos\.isLoading \|\| drops\.isLoading \|\| watching\.isLoading \|\| origin\.status === "pending";/);
+    expect(browse).toMatch(/const listLoading = \(\(items\.isLoading \|\| fullListWaiting\) && \(!preview \|\| others\.length === 0\)\) \|\| photos\.isLoading \|\| drops\.isLoading \|\| watching\.isLoading \|\| origin\.status === "pending" \|\| \(needWays && itemWays\.isLoading\);/);
     expect(browse).toMatch(/\n {2}\} else if \(listLoading\) \{\n[^\n]*\n {4}body = <DeclutterBrowseBones map=\{desktop && mapVisible\} full=\{desktop && !mapVisible\} \/>;/);
     expect(browse).not.toContain("Loading items…");
   });

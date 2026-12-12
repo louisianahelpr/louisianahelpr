@@ -13,7 +13,9 @@ import { SellProgress, bunchItemSteps } from "./SellProgress";
 import { BunchSection } from "./DeclutterBunchSection";
 import { PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { SellHandoverChoices } from "./SellHandoverChoices";
-import { TaxStatementsCheck } from "./declutterUi";
+import { SellDeliveryOffNotice } from "./SellDeliveryOffNotice";
+import { TaxByPosting, TaxStatementsCheck } from "./declutterUi";
+import type { TaxTick } from "./useTaxTick";
 import type { useSavedPickup } from "./useSavedPickup";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
@@ -25,7 +27,7 @@ function bunchTimeLine(count: number): string {
   return t("lp.b.takes", { time });
 }
 
-export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, savedSetup, savedWindows, savedWays, windows, setWindows, choices, ways, setWays, sellerDeliveryOpen, attested, setAttested, problem, blocked, listing, photoProgress, listingProgress = null, runNames = [], onList }: {
+export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, savedSetup, savedWindows, savedWays, windows, setWindows, choices, ways, setWays, sellerDeliveryOpen, tax, problem, blocked, listing, photoProgress, listingProgress = null, runNames = [], onList }: {
   step: number;
   items: BunchItem[];
   /** The one tick also covers the saved drafts, so a priced one on offer means the four statements, even if every item here is free. */
@@ -40,8 +42,7 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
   ways: SellerHandover[];
   setWays: Dispatch<SetStateAction<SellerHandover[]>>;
   sellerDeliveryOpen: boolean;
-  attested: boolean;
-  setAttested: (on: boolean) => void;
+  tax: TaxTick;
   problem: string | null;
   blocked: boolean;
   listing: boolean;
@@ -57,10 +58,10 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
     <>
       <span id="bunch-list-step" tabIndex={-1} className="block focus:outline-none" />
       <BunchSection id="bunch-list" title={t(readyCount === 0 ? "lp.b.titleNone" : readyCount === 1 ? "lp.b.title1" : "lp.b.titleN", { step, n: readyCount })}>
-          {savedSetup.hasSettings && savedWindows.isSuccess && savedWays.length > 0 && !pickupWindowsProblem(windows) ? (
-            // The seller's settings as the summary's rows, the same as Sell one's (owner 2026-11-01), with ONE Change (to
-            // Settings). LEAD-BUNCH-PCT-LABEL (owner 2026-10-31): price drops can still be switched for this bunch alone,
-            // by the switch in its row (remembered, as every choice made here).
+          {savedSetup.hasSettings && savedWindows.isSuccess && savedWays.length > 0 && !pickupWindowsProblem(windows) ? (<>
+            {/* The seller's settings as the summary's rows, the same as Sell one's (owner 2026-11-01), with ONE Change (to
+                Settings). LEAD-BUNCH-PCT-LABEL (owner 2026-10-31): price drops can still be switched for this bunch alone,
+                by the switch in its row (remembered, as every choice made here). */}
             <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" data-bunch-list-saved="">
               <SellingSettingsRows
                 pickup={pickup}
@@ -72,6 +73,9 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
                 ) : undefined}
               />
             </ul>
+            {/* V-237: set up saved "I'll deliver" as a way, but buyers don't see it until "I can deliver" is on with a price. */}
+            {sellerDeliveryOpen && savedWays.includes("seller_delivery") && <SellDeliveryOffNotice ticked />}
+            </>
           ) : (<>
           <h3 className="text-sm font-semibold">{t("lp.b.usualHead")}</h3>
           <p className="text-xs text-muted-foreground">{t("lp.b.usualBody")}</p>
@@ -87,9 +91,12 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
           <SellHandoverChoices ways={ways} setWays={setWays} free={false} sellerDeliveryOpen={sellerDeliveryOpen} pickupDays={windows.map((w) => w.weekday)} />
           </>)}
           {items.some((it) => it.free) && <p className="text-xs text-muted-foreground" data-bunch-free-note="">{t("lp.b.freeNote")}</p>}
-          <h3 className="pt-2 text-sm font-semibold">{t("lp.b.confirmHead")}</h3>
-          <p className="text-xs text-muted-foreground">{t("lp.b.taxNote")}</p>
-          <TaxStatementsCheck id="bunch-tax" checked={attested} onChange={setAttested} free={items.every((it) => it.free) && !pricedDraftsOffered} />
+          {/* TICK-1 (owner 12-11): asked on a seller's first listing only; after that, the one line by List. */}
+          {tax.askBox ? (<>
+            <h3 className="pt-2 text-sm font-semibold">{t("lp.b.confirmHead")}</h3>
+            <p className="text-xs text-muted-foreground">{t("lp.b.taxNote")}</p>
+            <TaxStatementsCheck id="bunch-tax" checked={tax.attested} onChange={tax.setAttested} free={items.every((it) => it.free) && !pricedDraftsOffered} />
+          </>) : <TaxByPosting />}
           {problem && <p className="text-sm text-destructive-ink" role="alert" data-bunch-problem-list="">{problem}</p>}
           {/* Owner 2026-11-01: each item's progress while the run works (Uploading photos -> Checking -> Live). */}
           {listing && listingProgress && (

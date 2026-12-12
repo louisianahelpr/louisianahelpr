@@ -80,6 +80,8 @@ vi.mock("@/lib/declutter/meetup", async (orig) => ({ ...(await orig<typeof impor
 // F344: the last listing's area, the one a new listing uses while no place is saved (useSavedPickup's read).
 vi.mock("@/lib/declutter/lastSetup", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/lastSetup")>()), fetchLastSetup: async () => lastSetup.value }));
 const lastSetup = { value: null as unknown };
+// FTU-0850: no pickup spot is waiting to be confirmed here (src/test/fixQueue1203/own-3.test.tsx covers one that is).
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), fetchUnconfirmedSpots: async () => [] }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/porchPlaces")>()), fetchMyPorchPlaces: async () => state.places }));
 
 function open() {
@@ -230,19 +232,19 @@ describe("Declutter settings", () => {
   // @mutate src/pages/declutter/DeclutterSettingsPage.tsx | { "Meet spots": '[data-testid="sell-meetup-spots"]', "Pickup places": "[data-porch-places-card]" } | { "Pickup places": "[data-porch-places-card]" }
   it("Q2574: the seller setup is headed Selling and points a buyer to the notifications", async () => {
     open();
-    await screen.findByRole("button", { name: "Add a pickup place" });
+    await screen.findByRole("button", { name: "Add a pickup address" });
     const selling = screen.getByRole("region", { name: "Selling" });
     expect(within(selling).getByRole("heading", { level: 2, name: "Selling" })).toBeInTheDocument();
     expect(screen.queryByText("Notifications for buying and selling are at the end.")).toBeNull();
     const index = within(selling).getByRole("navigation", { name: "On this page" });
     const scrolled: Element[] = [];
     const spy = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) { scrolled.push(this); });
-    for (const name of ["Porch pickup places", "Safe meeting spots", "Listing defaults", "Notifications"]) {
+    for (const name of ["Your pickup addresses", "Safe meeting spots", "Listing defaults", "Notifications"]) {
       fireEvent.click(within(index).getByRole("button", { name }));
       expect(scrolled[scrolled.length - 1]).toBe(screen.getByRole("region", { name }));
     }
     spy.mockRestore();
-    for (const name of ["Porch pickup places", "Listing defaults"]) expect(within(selling).getByRole("region", { name })).toBeInTheDocument();
+    for (const name of ["Your pickup addresses", "Listing defaults"]) expect(within(selling).getByRole("region", { name })).toBeInTheDocument();
     expect(selling.contains(screen.getByRole("region", { name: "Notifications" }))).toBe(false);
   });
 
@@ -262,7 +264,7 @@ describe("Declutter settings", () => {
       const index = within(selling).getByRole("navigation", { name: "En esta página" });
       expect(within(index).queryByRole("button", { name: "Notifications" })).toBeNull();
       const targets: Array<[string, () => Element | null]> = [
-        ["Lugares para recoger en el porche", () => document.querySelector("[data-porch-places-card]")],
+        ["Sus direcciones de recogida", () => document.querySelector("[data-porch-places-card]")],
         ["Lugares de encuentro seguros", () => document.querySelector('[data-testid="sell-meetup-spots"]')],
         ["Valores iniciales de publicación", () => screen.getByRole("region", { name: "Valores iniciales de publicación" })],
         ["Notificaciones", () => screen.getByRole("region", { name: "Notificaciones" })],
@@ -287,8 +289,8 @@ describe("Declutter settings", () => {
 
   it("pickup places have their own card, first on the page so a seller finds them", async () => {
     open();
-    await screen.findByRole("button", { name: "Add a pickup place" });
-    const card = screen.getByRole("region", { name: "Porch pickup places" });
+    await screen.findByRole("button", { name: "Add a pickup address" });
+    const card = screen.getByRole("region", { name: "Your pickup addresses" });
     expect(card.previousElementSibling).toBeNull();
     // B110: the seller's own meet spots come next, then the listing defaults.
     expect(card.nextElementSibling).toBe(await screen.findByRole("region", { name: "Safe meeting spots" }));
@@ -305,15 +307,15 @@ describe("Declutter settings", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    expect(now.textContent).toBe("Your listings use Lafayette, Sat 9:00 AM–12:00 PM (from your last listing). Add a pickup place to set other days or hours.");
+    expect(now.textContent).toBe("Your listings use Lafayette, Sat 9:00 AM–12:00 PM (from your last listing). Add a pickup address to set other days or hours.");
     first.unmount();
     lastSetup.value = null;
     const second = open();
-    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Right now, buyers pick up at the address on each listing, Sat 9:00 AM–12:00 PM. Add a pickup place to set other days or hours."));
+    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Right now, buyers pick up at the address on each listing, Sat 9:00 AM–12:00 PM. Add a pickup address to set other days or hours."));
     second.unmount();
     state.windows = [];
     const third = open();
-    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("No pickup times yet. You pick them on your first listing, or add a pickup place below."));
+    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("No pickup times yet. You pick them on your first listing, or add a pickup address below."));
     third.unmount();
     state.places = [{ id: "p1", label: "Porch", address: "1 Main St, Lafayette, LA", area: "Lafayette", lat: 30.2, lng: -92, weekdays: [6], windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }], position: 0 }];
     open();
@@ -327,15 +329,15 @@ describe("Declutter settings", () => {
     open();
     await screen.findByText("Loading your settings");
     expect(screen.queryByRole("region", { name: "Safe meeting spots" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Porch pickup places" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Your pickup addresses" })).toBeNull();
     // The card on its own still brings its row while it reads.
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SellPorchPlaces card />
       </QueryClientProvider>,
     );
-    const card = await screen.findByRole("region", { name: "Porch pickup places" });
-    expect(card.textContent).toBe("Porch pickup placesLoading…");
+    const card = await screen.findByRole("region", { name: "Your pickup addresses" });
+    expect(card.textContent).toBe("Your pickup addressesLoading…");
   });
 
   it("no card at all before the places are on the server", async () => {
@@ -343,7 +345,7 @@ describe("Declutter settings", () => {
     open();
     await save();
     await screen.findByRole("group", { name: "Bundle discount" });
-    expect(screen.queryByRole("region", { name: "Porch pickup places" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Your pickup addresses" })).toBeNull();
   });
 
   it("a stored Helpr delivery tick is dropped, and I'll deliver is not offered while its switch is off", async () => {

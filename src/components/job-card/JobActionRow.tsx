@@ -392,6 +392,9 @@ export function JobStepPrimaryButton({
 }: {
   icon: LucideIcon;
   label: string;
+  /** V-139: the words it wears where it stands alone on the job page (its lone lead, the More options sheet); the
+   *  card's own row keeps `label`. Read by jobStepMenu's MenuAction, not drawn here. */
+  aloneLabel?: string;
   onClick: (e: React.MouseEvent) => void;
   disabled?: boolean;
   /** Appended to the visible label, never substituted — see composeAccessibleName. */

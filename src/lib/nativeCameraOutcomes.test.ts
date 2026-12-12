@@ -7,7 +7,7 @@
  * pickerFailure.
  *
  * @mutate src/lib/nativeCamera.ts | if (CANCELLED.test(m)) return null; // NB-007 cancel is silent | // NB-007 cancel is silent
- * @mutate src/lib/nativeCamera.ts | copy: `${kind === "camera" ? "Camera" : "Photo"} access is off. Turn it on in Settings, then try again.`, // NB-007 denied | copy: "Couldn't open your photos. Please try again.",
+ * @mutate src/lib/nativeCamera.ts | copy: t(kind === "camera" ? "msg.cam.cameraOff" : "msg.cam.photosOff"), // NB-007 denied | copy: t(kind === "camera" ? "msg.cam.cameraFail" : "msg.cam.photosFail"),
  * @mutate src/components/PhotoProof.tsx | const failure = pickerFailure(err, "photos"); | const failure = { copy: "Couldn't open your photos. Please try again.", isError: true };
  */
 import { readFileSync, statSync } from "node:fs";

@@ -11,12 +11,14 @@
  *
  * `onChange(address, city)`: the city is what buyers see. Empty when the address has none.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { FieldError } from "@/components/ui/FieldError";
 import { AddressAutocomplete } from "@/components/postjob/AddressAutocomplete";
 import { areaFromAddress } from "./sellForm";
 import type { useExactAddressPoint } from "./useExactAddressPoint";
+import "@/lib/i18n/enDeclSell";
+import { t } from "@/lib/i18n/language";
 
 /** "123 Main St, Baton Rouge, LA 70808". A pick that is only a town doesn't say the town twice. */
 function wholeAddress(street: string, city: string, state: string, zip: string): string {
@@ -38,6 +40,22 @@ export function SellerAddressField({ id, ariaLabel, value, onChange, place, clas
   const [outOfState, setOutOfState] = useState(false);
   const desktop = useIsWebDesktop();
   const boxRef = useRef<HTMLDivElement>(null);
+  // FTU-0850: a typed address is looked up when the box is left, so the note about the map shows before Post or Save.
+  // Only once it was changed (a saved address keeps its point), and not while a pick from the list is landing.
+  const given = useRef(value);
+  const latest = useRef(value);
+  latest.current = value;
+  const wait = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(wait.current), []);
+  const lookUpTyped = () => {
+    const typed = value.trim();
+    clearTimeout(wait.current);
+    if (typed.length < 5 || typed === given.current.trim()) return;
+    wait.current = setTimeout(() => {
+      if (latest.current.trim() !== typed) return;
+      place.locate(typed).catch((e: unknown) => console.warn("[address] lookup of a typed address:", e instanceof Error ? e.message : "unknown"));
+    }, 400);
+  };
   const bringUp = () => {
     if (desktop) return;
     // Optional-called: jsdom has no scrollIntoView.
@@ -59,10 +77,10 @@ export function SellerAddressField({ id, ariaLabel, value, onChange, place, clas
         ariaLabel={ariaLabel}
         className={className}
         value={value}
-        placeholder="Start typing, then pick your address"
+        placeholder={t("dad.placeholder")}
         plainWithoutMapKit
         keepListInView
-        onBlurred={onBlurred}
+        onBlurred={onBlurred ?? lookUpTyped}
         onChange={(typed) => { setOutOfState(false); onChange(typed, areaFromAddress(typed)); }}
         onPick={({ street, city, state, zipCode, point }) => {
           const st = state.trim();
@@ -81,7 +99,7 @@ export function SellerAddressField({ id, ariaLabel, value, onChange, place, clas
           place.locate(address).catch((e: unknown) => console.warn("[address] lookup after a pick:", e instanceof Error ? e.message : "unknown"));
         }}
       />
-      {outOfState && <FieldError>Helpr works in Louisiana only. Pick a Louisiana address.</FieldError>}
+      {outOfState && <FieldError>{t("dad.laOnly")}</FieldError>}
     </div>
   );
 }

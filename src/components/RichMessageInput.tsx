@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens";
+import "@/lib/i18n/enMessages";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ComposerField } from "@/components/richMessageInput/ComposerField";
@@ -101,7 +102,7 @@ export const RichMessageInput = ({
   });
   const toggleVoice = () => {
     if (!voice.supported) {
-      toast.error("Voice dictation isn't available on this device.");
+      toast.error(t("msg.dictateOff"));
       return;
     }
     if (voice.isListening) {
@@ -126,7 +127,7 @@ export const RichMessageInput = ({
     if (recorder.state === "stopped") {
       // Send the completed note
       if (!recorder.blob || !jobId || !senderId) {
-        toast.error("Couldn't start a voice note — try reopening the chat.");
+        toast.error(t("msg.voiceStartFail"));
         recorder.discard();
         return;
       }
@@ -154,7 +155,7 @@ export const RichMessageInput = ({
 
   const stageFile = (file: File): boolean => {
     if (file.size > MESSAGE_ATTACHMENT_MAX_BYTES) {
-      toast.error(`That file's too large — keep attachments under ${Math.round(MESSAGE_ATTACHMENT_MAX_BYTES / 1024 / 1024)} MB.`);
+      toast.error(t("msg.fileTooBig", { mb: Math.round(MESSAGE_ATTACHMENT_MAX_BYTES / 1024 / 1024) }));
       return false;
     }
     setStagedFile(file);
@@ -221,7 +222,7 @@ export const RichMessageInput = ({
   const uploadStaged = async (): Promise<SendAttachment | null> => {
     if (!stagedFile) return null;
     if (!jobId || !senderId) {
-      toast.error("Couldn't upload that — try reopening the chat.");
+      toast.error(t("msg.uploadFail"));
       return null;
     }
     setUploading(true);
@@ -244,7 +245,7 @@ export const RichMessageInput = ({
     // Read-only impersonation: admins viewing as another user cannot send.
     if (!assertWritable()) return;
     if (!isNativePlatform && !navigator.geolocation) {
-      toast.error("This device can't share location.");
+      toast.error(t("msg.noLocation"));
       return;
     }
     // Soft pre-prompt before triggering the OS permission dialog.
@@ -269,7 +270,7 @@ export const RichMessageInput = ({
           // 2026-09-14/15). 6 decimals is ~0.1 m.
           onSend(`📍 Location: ${latitude.toFixed(6)},${longitude.toFixed(6)}`, undefined, { isLocationShare: true });
         } catch {
-          toast.error("Location access denied — allow it in Settings to share your location.");
+          toast.error(t("msg.locationDenied"));
         }
         return;
       }
@@ -281,7 +282,7 @@ export const RichMessageInput = ({
             resolve();
           },
           () => {
-            toast.error("Location access denied — allow it in Settings to share your location.");
+            toast.error(t("msg.locationDenied"));
             resolve();
           },
         );
@@ -400,8 +401,8 @@ export const RichMessageInput = ({
             style={{ color: "hsl(var(--ink-deep))" }}
           >
             {recorder.state === "recording"
-              ? `Recording… ${recorder.elapsed}s / 60s`
-              : `Voice note — ${recorder.duration}s`}
+              ? t("msg.recording", { n: recorder.elapsed })
+              : t("msg.voiceNoteLen", { n: recorder.duration })}
           </span>
           {/* Discard */}
           <RoundIconButton
@@ -500,8 +501,8 @@ export const RichMessageInput = ({
             aria-label={voice.isListening ? t("chat.stopDictate") : t("chat.dictate")}
             title={
               voice.isListening
-                ? "Stop dictating"
-                : "Types what you say into the message (the attach menu's Voice note instead records and sends an audio clip)"
+                ? t("msg.dictateStopTitle")
+                : t("msg.dictateTitle")
             }
           >
             {voice.isListening ? (

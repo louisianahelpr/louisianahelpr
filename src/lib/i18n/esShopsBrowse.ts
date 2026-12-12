@@ -614,4 +614,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.set.tapSub": "Lo que pasa con el tiempo de devolución del comprador si marca un pedido listo antes de su fecha. Los compradores lo leen antes de pagar.",
   "shb.set.tapFailed": "No pudimos cargar esta opción.",
   "shb.set.tapSaved": "Guardado. Los pedidos nuevos lo usan.",
+  "shb.end.title": "Las tiendas son nuevas. Cada semana se unen más artesanos de la zona.",
+  "shb.end.open": "Abra su propia tienda (gratis)",
+  "shb.end.declutter": "Vea Declutter para cosas de segunda mano",
 };

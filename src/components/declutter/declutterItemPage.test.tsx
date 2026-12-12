@@ -145,6 +145,9 @@ vi.mock("@/integrations/supabase/client", () => ({
       calls.push(["rpc", [fn]]);
       return fn === "declutter_item_pickup_windows" || fn === "declutter_item_pickup_places" || fn === "declutter_bundle_applies"
         ? { data: [], error: null }
+        // Q4-81 DEC-388: the free Ask panel reads the member's free-ask pause; not paused here.
+        : fn === "declutter_my_free_pause"
+          ? { data: null, error: null }
         : fn === "declutter_guest_seller_first_name"
           ? { data: "Dana", error: null }
           : fn === "declutter_guest_seller_card"
@@ -180,6 +183,7 @@ vi.mock("@/lib/declutter/api", async () => {
     fetchSellerCard: async () => state.seller,
     fetchSellerReviewTags: async () => state.tags,
     fetchMyCard: async () => null,
+    fetchFreePickedForItem: async () => ({ first: "Eli", chooseBy: "2026-12-12T16:00:00Z" }),
     photoPublicUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, photoCardUrl: (p: string) => `https://unit-test.invalid/storage/v1/object/public/job-photos/${p}`, CARD_PHOTO_PX: 480,
     setWatch: async () => "watching",
     askQuestion: async () => "q",
@@ -328,12 +332,13 @@ describe("the photo-first Declutter item page", () => {
     expect(q.className.split(/\s+/)).not.toContain("uppercase");
   });
 
-  it("A3-48 (owner 11-01 11:49 AM): Helpr delivery priced BY SIZE, this item's size marked, never an all-in total; never on a free item or your own", async () => {
+  it("A3-48 + V-215 (owner 2026-12-11): one line with this item's delivery price, the list behind a link with its size marked, never an all-in total; never on a free item or your own", async () => {
     // @mutate src/components/declutter/DeclutterItemView.tsx | askSignal={offerAsk} footer={deliveredLine} /> | askSignal={offerAsk} />
     // @mutate src/components/declutter/DeclutterOfferPanel.tsx |       {footer}\n |
-    // @mutate src/components/declutter/DeclutterItemView.tsx |       <DeliveryPriceList quote={null} size={it.delivery_size} /> |       <DeliveryPriceList quote={null} />
+    // @mutate src/components/declutter/DeliveryEstimateLine.tsx |         <DeliveryPriceList quote={null} size={size} /> |         <DeliveryPriceList quote={null} />
     // @mutate src/components/declutter/DeliveryPriceList.tsx |           const mine = (quote?.size ?? size) === r.size; |           const mine = quote?.size === r.size;
-    // A $40 large chair: the list says "Large +$20" marked, not "$70.20" (which was Buy now plus the delivery floor).
+    // A $40 large chair: "for $50" (its own delivery price), not "$70.20" (which was Buy now
+    // plus the delivery floor).
     const first = open();
     const line = await waitFor(() => {
       const el = document.querySelector("[data-item-delivered]");
@@ -341,9 +346,13 @@ describe("the photo-first Declutter item page", () => {
       return el as HTMLElement;
     });
     // Owner mockup 11-01: the line sits under the two buttons, inside their card.
-    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local Helpr can bring it, priced by size:");
+    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local driver can bring it to you for $50.");
     const rows = [...line.querySelectorAll("[data-delivery-size]")].map((r) => r.textContent);
-    expect(rows).toEqual(["Small or medium$6 + $1.50 a mile", "Large+$20", "Extra large+$40"]);
+    expect(rows).toEqual([
+      "Small or medium$5",
+      "Large$50",
+      "Extra large$50",
+    ]);
     expect(line.querySelector("[aria-current='true']")?.getAttribute("data-delivery-size")).toBe("large");
     expect(line.textContent).not.toContain("$70.20");
     expect(line.closest("[aria-label='Buy or make an offer']")).not.toBeNull();
@@ -386,6 +395,22 @@ describe("the photo-first Declutter item page", () => {
     state.item = { ...ITEM, seller_id: "u1", price_cents: 0, current_price_cents: 0 };
     open();
     await waitFor(() => expect(document.querySelector("[data-item-address-note]")?.textContent).toBe("They'll see your exact address only once you pick them"));
+  });
+
+  // FTU-1763 review (fix queue 1203 Q4-80): once the giver picked someone (the item is 'reserved', no time booked yet),
+  // the page says who and until when they can choose a time, and drops "they'll see your exact address only once you
+  // pick them", which no longer fits.
+  // @mutate src/components/declutter/DeclutterItemView.tsx | showAddressNote={forSale && !boughtByMe && !(isSeller && free && it.status !== "live")} | showAddressNote={forSale && !boughtByMe}
+  // @mutate src/components/declutter/DeclutterItemView.tsx | (it.status === "sold" \|\| it.status === "reserved") && <Suspense | it.status === "sold" && <Suspense
+  it("FTU-1763: the giver's reserved free item names who they picked and hides the before-the-pick address note", async () => {
+    state.item = { ...ITEM, seller_id: "u1", price_cents: 0, current_price_cents: 0, status: "reserved" };
+    open();
+    expect(await screen.findByText("You picked Eli.")).toBeInTheDocument();
+    expect(document.querySelector("[data-free-picked-choose-by]")?.textContent).toMatch(/^Eli has until Sat,? 12\/12, 10 AM to choose a pickup time\.$/);
+    expect(screen.getByRole("link", { name: "See it in Selling" }).getAttribute("href")).toBe("/declutter?tab=selling&status=waiting");
+    await waitFor(() => expect(document.querySelector("[data-item-pickup-block] [data-pickup-ways] li")).not.toBeNull());
+    expect(document.querySelector("[data-item-address-note]")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/only once you pick them/);
   });
 
   // Deep audit #23: a free item is claimed, never offered on; its page must not end with "Make an offer".
@@ -912,13 +937,13 @@ describe("the photo-first Declutter item page", () => {
   // Audit BUY-3: on an item the seller offers only delivered, "Buy now · $42.70 total" was a figure nobody can pay
   // (the line above said "Or from $X delivered") and the bundle row promised "one pickup".
   // @mutate src/components/declutter/DeclutterOfferPanel.tsx |   if (way !== "none") return | if (true) return
-  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |         addCents={deliveryPriceCents(1, [size])} |         addCents={0}
+  // @mutate src/components/declutter/DeclutterOfferPanel.tsx |         addCents={deliveryPriceCents([size])} |         addCents={0}
   // @mutate src/components/declutter/DeclutterBundleRow.tsx |   const pickup = noDeliveryWay(ways.data) !== "none"; |   const pickup = true;
   it("BUY-3: a delivery-only item's Buy now names the least it costs delivered, and the bundle row promises no pickup", async () => {
     const { buyNowTotalCents } = await import("@/lib/declutter/money");
     const { deliveryPriceCents } = await import("@/lib/declutter/delivery");
     const { formatPrice } = await import("@/lib/declutter/distance");
-    const delivered = formatPrice(buyNowTotalCents(4000) + deliveryPriceCents(1, ["large"]));
+    const delivered = formatPrice(buyNowTotalCents(4000) + deliveryPriceCents(["large"]));
     expect(delivered).not.toBe("$42.70");
     state.item = { ...ITEM, live_at: new Date(Date.now() - 60_000).toISOString() };
     state.more = [{ ...ITEM, id: "a1", title: "Side table", status: "live" }];
@@ -1318,7 +1343,7 @@ describe("fix queue Q1-16: the item page for guests and buyers", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local Helpr can bring it, priced by size:");
+    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local driver can bring it to you for $50.");
     expect(line.querySelector("[aria-current='true']")?.getAttribute("data-delivery-size")).toBe("large");
     first.unmount();
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0, live_at: new Date(Date.now() - 60_000).toISOString() };

@@ -6,7 +6,7 @@
  * ship_label debt. Behaviour proven in PGlite: src/test/pglite/shippingLostSweep.pglite.mjs (57/57; 8 planted defects RED).
  *
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | PERFORM public.declutter_close_paid_order(o.id, 'ship_lost', NULL, NULL, | PERFORM public.declutter_close_paid_order(o.id, 'ship_lost', 'seller', 'item_gone_after_sale',
- * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | v_seller_fault boolean := p_reason IN ('seller_no_show', 'not_as_described', 'seller_backed_out', 'ship_lost'); | v_seller_fault boolean := p_reason IN ('seller_no_show', 'not_as_described', 'seller_backed_out');
+ * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql | v_seller_fault boolean := p_reason IN ('seller_no_show', 'not_as_described', 'seller_backed_out', 'ship_lost'); | v_seller_fault boolean := p_reason IN ('seller_no_show', 'not_as_described', 'seller_backed_out');
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |        AND s.tracking_status IS DISTINCT FROM 'available_for_pickup'\n       AND NOT EXISTS |        AND NOT EXISTS
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | AND s.accepted_at IS NOT NULL AND s.accepted_at + interval '10 days' <= now()\n       AND s.delivered_at IS NULL | AND s.accepted_at IS NOT NULL AND s.accepted_at + interval '1 day' <= now()\n       AND s.delivered_at IS NULL
  */

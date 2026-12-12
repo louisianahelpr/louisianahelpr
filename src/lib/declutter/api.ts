@@ -14,7 +14,7 @@ import { loadAdminRpcErrorCopy, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { wordInLang } from "@/lib/i18n/inLang";
 import type { ShipOptions, ShipPreset } from "@/lib/declutter/shipOptions";
-import { blobToBase64, cleanListingPhoto, listingPhotoPath, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
+import { blobToBase64, cleanListingPhoto, listingPhotoPath, LISTING_PHOTO_UPLOAD_TYPES, stagedPhotoNonce } from "@/lib/declutter/photos";
 import { AI_DRAFT_PHOTOS } from "@/lib/declutter/photoRules";
 import { LANDING_CARD_PHOTO } from "@/lib/declutter/landingCardPhoto";
 import { CARD_PHOTO_SMALL_PX, squarePhotoUrl } from "@/lib/declutter/photoSizes";
@@ -771,7 +771,7 @@ async function createDraftRow(f: DraftFields, withId?: string): Promise<string> 
  * "Already posted" and opens it (itemId).
  */
 export class AlreadyPosted extends Error {
-  readonly userMessage = "Already posted. It's under Selling.";
+  readonly userMessage = wordInLang("dsv.alreadyPosted", "Already posted. It's under Selling.");
   constructor(readonly itemId: string) {
     super("already_posted");
   }
@@ -932,7 +932,8 @@ const photoNonce = () => (typeof crypto !== "undefined" && "randomUUID" in crypt
 export async function stageListingPhoto(sellerId: string, itemId: string, cleaned: File): Promise<string | null> {
   try {
     if (!LISTING_PHOTO_UPLOAD_TYPES.includes(cleaned.type)) return null;
-    const path = listingPhotoPath(sellerId, itemId, photoNonce());
+    // DEC-305: the name carries when it went up, so a copy kept on the device is reused only while it is still there.
+    const path = listingPhotoPath(sellerId, itemId, stagedPhotoNonce());
     const { error } = await supabase.storage
       .from(DECLUTTER_PHOTO_BUCKET)
       .upload(path, cleaned, { contentType: "image/jpeg", upsert: false, cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL });
@@ -1046,6 +1047,18 @@ export async function setListingPrice(itemId: string, priceCents: number, floorC
     await supabase.rpc("declutter_set_listing_price", { p_item_id: itemId, p_price_cents: priceCents, p_floor_price_cents: floorCents }),
     (e) => rpcErrorMessage("declutter_set_listing_price", e),
   ) as number;
+}
+
+/**
+ * DEC-350 (fix queue 1203 Q4-80, 20261211003000): seconds the seller's listing spent paused since it went live.
+ * declutter_auto_free_due counts "free after N days" from live_at plus this, so the Manage sheet counts the same.
+ * 0 before that migration reaches prod (42703: no such column).
+ */
+export async function fetchPausedSeconds(itemId: string): Promise<number> {
+  const r = await supabase.from("declutter_items").select("paused_seconds").eq("id", itemId).maybeSingle();
+  if (r.error?.code === "42703") return 0;
+  const row = unwrap(r) as { paused_seconds: number | null } | null;
+  return row?.paused_seconds ?? 0;
 }
 
 /** Board 158: stop (false) or restart (true) the nightly price drops. */
@@ -1493,6 +1506,8 @@ export interface MyOffer {
   /** F356 (20261111223500, owner 11-11): on the SELLER's row, the buyer as first name + last initial ("Ann S.").
    *  Null on the buyer's own row and on a reply to a Wanted post; absent before that migration is on prod. */
   buyer_display?: string | null;
+  /** DEC-085 (20261209210000): why a voided offer closed; null for older rows and before that migration is on prod. */
+  close_reason?: "hold" | "own_hold" | "sold" | "paused" | "taken_down" | "came_down" | "blocked" | "free" | null;
 }
 
 export interface CartLine {
@@ -1534,6 +1549,15 @@ export interface CartLine {
    * + 10 min, or the hold if that ends first); null once it left the cart. Absent before that deploy: read checkout_by.
    */
   pay_until?: string | null;
+  /**
+   * DEC-475 (20261211030100): a paid pickup, porch or meetup order has its time booked. Null for any other line (no
+   * paid order, or a delivery or shipped one); absent before that deploy (read as unknown: the old to-do).
+   */
+  pickup_booked?: boolean | null;
+  /** DEC-475: the time the buyer must book the pickup by (declutter_orders.book_by); same lines as pickup_booked. */
+  book_by?: string | null;
+  /** DEC-475: the booked pickup time (declutter_bookings.slot_start); same lines as pickup_booked. */
+  pickup_at?: string | null;
 }
 
 export async function makeOffer(itemId: string, amountCents: number): Promise<string> {
@@ -1561,6 +1585,17 @@ export async function respondOffer(offerId: string, action: OfferAction, amountC
     await supabase.rpc("declutter_respond_offer", { p_offer_id: offerId, p_action: action, p_amount_cents: amountCents }),
     (e) => rpcErrorMessage("declutter_respond_offer", e),
   ) as string;
+}
+
+/**
+ * Q4-112 (DEC-089, DEC-098): the seller ends their own open offers to savers on one item at one price (20261211050000).
+ * Each saver is told once. Returns how many ended.
+ */
+export async function cancelSaverOffer(itemId: string, amountCents: number): Promise<number> {
+  return rpcData(
+    await supabase.rpc("declutter_cancel_saver_offer", { p_item_id: itemId, p_amount_cents: amountCents }),
+    (e) => rpcErrorMessage("declutter_cancel_saver_offer", e),
+  ) as number;
 }
 
 /** Buy at the price the member SAW; the server refuses if it is higher now. */
@@ -1656,7 +1691,11 @@ export async function fetchOpenFreeRequestCounts(userId: string): Promise<Map<st
 }
 
 /** A3-81: one of the giver's free listings with people waiting on their pick (title, how many asked, the first ask). */
-export type FreeAskToPick = { item_id: string; title: string; asked: number; first_at: string };
+export type FreeAskToPick = {
+  item_id: string; title: string; asked: number; first_at: string;
+  /** FTU-1300: the soonest pickup time still ahead among the open asks (an ask ends at its pickup time); absent if none. */
+  first_pickup_at?: string;
+};
 
 /**
  * A3-81: the giver's free listings that people asked for, for Home's "Pick who gets <item>" (RLS lets the giver read
@@ -1664,7 +1703,7 @@ export type FreeAskToPick = { item_id: string; title: string; asked: number; fir
  */
 export async function fetchFreeAsksToPick(userId: string): Promise<FreeAskToPick[]> {
   const rows = (unwrap(
-    await supabase.from("declutter_free_requests").select("item_id, created_at, declutter_items!inner(title)")
+    await supabase.from("declutter_free_requests").select("item_id, created_at, pickup_at, declutter_items!inner(title)")
       .eq("seller_id", userId).eq("status", "open").order("created_at", { ascending: true }),
   ) ?? []) as unknown as FreeAskRow[];
   return groupFreeAsks(rows);
@@ -1686,6 +1725,20 @@ export async function fetchFreeRequestsForItem(itemId: string): Promise<FreeRequ
     await supabase.rpc("declutter_free_requests_for_item", { p_item_id: itemId }),
     (e) => rpcErrorMessage("declutter_free_requests_for_item", e),
   ) ?? []) as FreeRequester[];
+}
+
+/**
+ * FTU-1763 (fix queue 1203 Q4-80 review): the giver's own free item, 'reserved' after a pick with no booked time: the
+ * picked person's first name (null across a block or a ban, or for a gone account) and when their 48 hours to choose a
+ * pickup end (declutter_free_picked_for_item, 20261211005000). Null when nobody is waiting, and before the read is on
+ * the server (PGRST202). A failed read throws.
+ */
+export async function fetchFreePickedForItem(itemId: string): Promise<{ first: string | null; chooseBy: string } | null> {
+  const res = await supabase.rpc("declutter_free_picked_for_item", { p_item_id: itemId });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_free_picked_for_item")) return null;
+  const row = ((unwrap(res) ?? []) as { first_name: string | null; choose_by: string }[])[0];
+  if (!row) return null;
+  return { first: typeof row.first_name === "string" && row.first_name.trim() !== "" ? row.first_name.trim() : null, chooseBy: row.choose_by };
 }
 
 /** The giver picks one person; everyone else who asked is told. Returns the picked person's cart line id. */

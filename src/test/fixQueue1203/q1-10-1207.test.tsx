@@ -111,7 +111,7 @@ describe("Q1-10 (12-07)", () => {
     });
     expect(now.textContent).toBe(enListingParts["lp.pp.noTimes"]);
     expect(now.textContent).not.toMatch(/Sat|9:00 AM|Every day/);
-    expect(enListingParts["lp.pp.noTimes"]).toBe("No pickup times yet. You pick them on your first listing, or add a pickup place below.");
+    expect(enListingParts["lp.pp.noTimes"]).toBe("No pickup times yet. You pick them on your first listing, or add a pickup address below.");
     expect((esListingParts as Record<string, string>)["lp.pp.noTimes"]).toMatch(/^Todavía no tiene horarios de recogida/);
   });
 
@@ -146,17 +146,21 @@ describe("Q1-10 (12-07)", () => {
     expect(label.textContent).toBe("Buyers can come:");
   });
 
-  it("V-241: with no pickup times saved, Set up selling says so above the day chips and picks no day", async () => {
+  it("V-241 FTU-1234: with no pickup times saved, Set up selling says so and says Save will keep every day 5-8 PM", async () => {
     wrap(<SellerSetupGate><p>form</p></SellerSetupGate>);
-    const none = await waitFor(() => {
-      const el = document.querySelector("[data-setup-no-times]");
+    const label = await waitFor(() => {
+      const el = document.querySelector("[data-setup-times-label]");
       expect(el).not.toBeNull();
       return el!;
     });
-    expect(none.textContent).toBe("No pickup times yet.");
-    expect(document.querySelectorAll("[data-day-chip][aria-pressed='true']").length).toBe(0);
+    expect(label.textContent).toBe("No pickup times yet. If you save now, buyers can come:");
+    expect(document.querySelector("[data-setup-times-line]")!.textContent).toBe("Every day 5:00 PM–8:00 PM");
+    // Once the seller changes them, they are the seller's times; with every day off, "No pickup times yet." again.
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
     fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
-    expect(document.querySelector("[data-setup-no-times]")).toBeNull();
+    expect(label.textContent).toBe("Buyers can come:");
+    for (const day of ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) fireEvent.click(screen.getByRole("button", { name: day }));
+    expect(document.querySelector("[data-setup-no-times]")!.textContent).toBe("No pickup times yet.");
   });
 
   it("V-241: all three screens open with the same 'No pickup times yet', in English and Spanish", () => {

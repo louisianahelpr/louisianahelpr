@@ -6,14 +6,15 @@
  * Hidden unless the 'declutter_haul_away' switch is on for the member; the
  * server refuses without it too.
  */
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { daysUntil, haulAwayPostJobPath, haulJobLead } from "@/lib/declutter/haulAwayLink";
+import { daysUntil, haulAwayPostJobPath, haulAwaySuggestedPay, haulJobLead } from "@/lib/declutter/haulAwayLink";
 import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
 import { DonatePicker, DonationReceipts } from "./DeclutterDonate";
 import { t } from "@/lib/i18n/language";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 /** "Dresser, 2 chairs, boxes": the first few titles, then how many more. */
 export function leftoversLine(titles: string[], shown = 3): string {
@@ -38,9 +39,16 @@ const PAUSED_HAUL_AWAY_ITEM_LINE = () => t("dsl.haul.pausedItem");
  * pre-filled. The day and the price are set there, like any job.
  */
 export function HaulAwayCard({ group, pausedCount = 0 }: { group: HaulAwayRow[]; pausedCount?: number }) {
+  // DEC-390 (fix queue 12-03): where it goes is ONE choice (the Helpr's pick, or a charity with a receipt) with ONE
+  // button: a charity picked in DonatePicker turns the button into the donation job, so no job skips the charity.
+  const [donatePath, setDonatePath] = useState<string | null>(null);
+  // DEC-390 review: with charities near, the choice list IS "where it goes", so the fixed "The Helpr's pick" line goes.
+  const [hasPartners, setHasPartners] = useState(false);
   // Q2428: the seller's donation receipts sit with the haul-away (they come from it), shown even when nothing is left to haul.
   if (group.length === 0) return <DonationReceipts />;
   const n = group.length;
+  // DEC-542: the pay Post a Job will suggest, said on the card.
+  const pay = haulAwaySuggestedPay(group.map((r) => r.delivery_size));
   return (
     <>
     <DonationReceipts />
@@ -55,7 +63,7 @@ export function HaulAwayCard({ group, pausedCount = 0 }: { group: HaulAwayRow[];
         </span>
         <div className="min-w-0">
           <h2 id="haul-away-title" className="text-base font-semibold">{t("dsl.haul.title")}</h2>
-          <p className="text-ds-13 text-muted-foreground">{t("dsl.haul.sub")}</p>
+          <p className="text-ds-13 text-muted-foreground">{t("dsl.haul.subJob")}</p>
         </div>
       </div>
       <dl className="divide-y divide-border rounded-2xl border border-border">
@@ -63,15 +71,18 @@ export function HaulAwayCard({ group, pausedCount = 0 }: { group: HaulAwayRow[];
           <dt className="text-ds-15 font-semibold">{n === 1 ? t("dsl.haul.notSoldOne") : t("dsl.haul.notSoldMany", { n })}</dt>
           <dd className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">{leftoversLine(group.map((r) => r.title))}</dd>
         </div>
-        <div className="px-4 py-3 min-w-0">
-          <dt className="text-ds-15 font-semibold">{t("dsl.haul.where")}</dt>
-          <dd className="text-ds-13 text-muted-foreground">
-            {n === 1 ? t("dsl.haul.whereOne") : t("dsl.haul.whereMany")}
-          </dd>
-        </div>
+        {!hasPartners && (
+          <div className="px-4 py-3 min-w-0" data-haul-where="">
+            <dt className="text-ds-15 font-semibold">{t("dsl.haul.where")}</dt>
+            <dd className="text-ds-13 text-muted-foreground">
+              {n === 1 ? t("dsl.haul.whereOne") : t("dsl.haul.whereMany")}
+            </dd>
+          </div>
+        )}
       </dl>
+      <DonatePicker itemIds={group.map((r) => r.item_id)} onPostPath={setDonatePath} onHasPartners={setHasPartners} />
       <p className="text-ds-13 text-muted-foreground">
-        {n === 1 ? t("dsl.haul.postedOne") : t("dsl.haul.postedMany")}
+        {n === 1 ? t("dsl.haul.jobOne", { n: pay }) : t("dsl.haul.jobMany", { n: pay })}
       </p>
       {pausedCount > 0 && (
         <p className="text-ds-13 text-muted-foreground" data-haul-paused="">
@@ -79,12 +90,17 @@ export function HaulAwayCard({ group, pausedCount = 0 }: { group: HaulAwayRow[];
         </p>
       )}
       {/* Q2638 (audit 1102c R13): secondary, so it does not compete with the listing's own next step (Drop the price?). */}
+      {donatePath ? (
+        <Button asChild variant="outline" className="w-full sm:w-auto" data-haul-away-post="donate">
+          <Link to={donatePath}>{t("dsl.don.post")}</Link>
+        </Button>
+      ) : (
       <Button asChild variant="outline" className="w-full sm:w-auto" data-haul-away-post="">
         <Link to={haulAwayPostJobPath(group.map((r) => r.item_id))}>
           {n === 1 ? t("dsl.haul.postOne") : t("dsl.haul.postMany", { n })}
         </Link>
       </Button>
-      <DonatePicker itemIds={group.map((r) => r.item_id)} />
+      )}
     </section>
     </>
   );
@@ -166,11 +182,11 @@ export function HaulAwayItemLine({ row, itemStatus, optedIn = false }: { row: Ha
   if (row.state === "paying") {
     return (
       <p className="text-xs text-muted-foreground" data-haul-state="paying">
-        {t("dsl.haul.paying")}{" "}
-        {/* FTU-1010: "that payment page" names a place; when the job exists, link to it. */}
+        {/* DEC-540 (fix queue 12-03): the line names the job and links there to finish paying (it has Pay to post). */}
+        {row.job_id ? t("dsl.haul.payingOpen") : t("dsl.haul.payingWait")}{" "}
         {row.job_id ? (
-          <Link to={`/jobs/${row.job_id}`} className="font-medium text-foreground underline underline-offset-2">
-            {t("dsl.haul.seeJob")}
+          <Link to={`/jobs/${row.job_id}`} className="font-medium text-foreground underline underline-offset-2" data-haul-finish-paying="">
+            {t("dsl.haul.finishPaying")}
           </Link>
         ) : null}
       </p>

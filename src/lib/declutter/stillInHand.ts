@@ -1,6 +1,6 @@
 /** helpr_task_sweep's first "still not delivered" nudge (20261031014011): 24 hours after Picked up. */
 import { t } from "@/lib/i18n/language";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 const STILL_IN_HAND_MS = 24 * 3_600_000;
 

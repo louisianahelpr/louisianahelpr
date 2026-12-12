@@ -44,12 +44,12 @@ import { useBunchRunWatcher, useSavedBunchWindows } from "./useBunchRun";
 import { track } from "@/lib/analytics";
 import { DeclutterNotice } from "./declutterUi";
 import { SellerAddressField } from "./SellerAddressField";
-import { AREA_ADDRESS_RE, NO_CITY_IN_ADDRESS } from "./sellForm";
+import { AREA_ADDRESS_RE, noCityInAddress } from "./sellForm";
 import { useWhereFolded } from "./bunchWhereFold";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { BunchCard, bunchItemName } from "./DeclutterBunchCard";
 import { bunchOthers, bunchRowStartsOpen, focusBunchFilesNextPaint, focusBunchListStep } from "./bunchFlowHelpers";
-import { BunchPileCard } from "./DeclutterBunchPile";
+import { BunchByHandChoice, BunchPileCard, itemFromPile, useBunchByHand } from "./DeclutterBunchPile";
 import { bunchIntro, BunchMovingDayHelp, BunchMovingSale } from "./DeclutterBunchMovingSale";
 import { BunchResults } from "./DeclutterBunchResults";
 import { BunchRow } from "./DeclutterBunchRow";
@@ -63,6 +63,7 @@ import { BunchSection } from "./DeclutterBunchSection";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useSortingThumbs } from "./useBunchThumbs";
 import { useBunchStager } from "./useBunchStager";
+import { useTaxTick } from "./useTaxTick";
 import { BunchIntake } from "./DeclutterBunchIntake";
 import { ReadingPhotos } from "./SellProgress";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
@@ -103,12 +104,13 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const [items, setItems] = useState<BunchItem[]>([]);
   const [sorting, setSorting] = useState<{ done: number; total: number; retrying?: boolean } | null>(null);
   const [sortNote, setSortNote] = useState<string | null>(null);
+  const { byHand, setByHand, pileByHand } = useBunchByHand(setPhotos, setItems, setSortNote); // OWN-9: "Fill it in myself"
   const [rewriting, setRewriting] = useState<string | null>(null);
   const [rewriteNote, setRewriteNote] = useState<{ key: string; text: string } | null>(null);
   const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
   const [ways, setWays] = useState<SellerHandover[]>(["porch"]);
-  // One tick for the four statements covers the whole run (owner 2026-10-30); attestItem still records all four per item.
-  const [attested, setAttested] = useState(false);
+  // One tick covers the whole run (owner 2026-10-30), asked on a first listing only (TICK-1); attestItem still records all four per item.
+  const tax = useTaxTick(user?.id);
   const [listing, setListing] = useState<{ done: number; total: number } | null>(null);
   const [photoProgress, setPhotoProgress] = useState<PhotoProgress | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -128,13 +130,14 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   useScreenAwake(!!sorting || !!listing || listingDrafts);
   const saved = useBunchSaved(
     user?.id,
-    { areaLabel, pickupAddress, coords, moveDate, photos, items, sorting: !!sorting, finished: !!results && items.length === 0 },
+    { areaLabel, pickupAddress, coords, moveDate, byHand, photos, items, sorting: !!sorting, finished: !!results && items.length === 0 },
     setItems,
     (back) => {
       setAreaLabel(back.areaLabel);
       setPickupAddress(back.pickupAddress);
       place.setPoint(back.coords);
       setMoveDate(back.moveDate);
+      setByHand(back.byHand);
       setPhotos(back.photos);
       setItems(back.items);
       setSortNote(unusablePhotosNote(back.unusable));
@@ -164,7 +167,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   }
 
   const placeProblem = pickupAddress.trim().length < 5 ? t("lp.bv.addAddress")
-      : areaLabel.trim().length < 2 || AREA_ADDRESS_RE.test(areaLabel) ? NO_CITY_IN_ADDRESS
+      : areaLabel.trim().length < 2 || AREA_ADDRESS_RE.test(areaLabel) ? noCityInAddress()
         : null;
   // A3-69: a finished bunch (results shown, nothing left on the list) shows only its result until List more.
   const allListed = !!results && items.length === 0;
@@ -173,7 +176,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   // F337 (audit 11-10): a pile of photos not sorted yet is not an item; "0 of 1 ready" with no item shown read as a contradiction.
   const sortedCount = items.filter((it) => !it.notSorted).length;
   const savedWays = ways.filter((w) => w !== "delivery" && (w !== "seller_delivery" || sellerDeliveryOpen));
-  const busy = !!sorting || !!listing || listingDrafts;
+  const busy = !!sorting || !!listing || listingDrafts || tax.checking;
   const blocked = busy;
 
   /** Where the price suggestions look: the located address, or none. A failed lookup never stops the photos. */
@@ -198,8 +201,9 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       return;
     }
     const added = picked.slice(0, room).map((file) => ({ key: `ph${Date.now().toString(36)}_${++photoSeq}`, file }));
-    setPhotos((ps) => [...ps, ...added]);
-    setSortNote(picked.length > room ? t("lp.bv.onlyFirst", { room, max: BUNCH_MAX_PHOTOS }) : null);
+    const note = picked.length > room ? t("lp.bv.onlyFirst", { room, max: BUNCH_MAX_PHOTOS }) : null;
+    if (byHand) return void (await pileByHand(added, note)); // OWN-9: no photo tool
+    setPhotos((ps) => [...ps, ...added]); setSortNote(note);
     await sortPhotos(added);
   }
 
@@ -277,7 +281,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
 
   function nameOf(key: string): string {
     const i = items.findIndex((it) => it.key === key);
-    return i < 0 ? "that item" : bunchItemName(items[i], i);
+    return i < 0 ? t("lp.bv.thatItem") : bunchItemName(items[i], i);
   }
 
   /** Open a row and go to the field it needs. */
@@ -311,7 +315,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   }
 
   async function takeDownDraft(id: string, item: BunchItem) {
-    const name = item.title.trim() || "that item";
+    const name = item.title.trim() || t("lp.bv.thatItem");
     try {
       const done = await removeBunchDraft(id);
       // Undo must not bring back an item that is already up.
@@ -360,7 +364,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     const made = next.find((x) => !had.has(x.key));
     if (made) {
       setOpenRows((m) => new Map(m).set(made.key, true));
-      void writeItem(made, t("lp.b.item", { n: next.indexOf(made) + 1 }), true);
+      if (!byHand) void writeItem(made, t("lp.b.item", { n: next.indexOf(made) + 1 }), true);
     }
   }
 
@@ -378,14 +382,15 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     const p = placeProblem
       ?? (savedWays.length === 0 ? t("lp.bv.tickWay") : null)
       ?? (moveDate ? moveDateProblem(moveDate, today) : null)
-      ?? (!attested ? t("lp.bv.tickBox") : null)
+      ?? (!(await tax.confirm()) ? t("lp.bv.tickBox") : null)
       ?? (only ? bunchItemProblem(only) : null)
       ?? (toList.length === 0 ? t("lp.bv.noneReady") : null);
     if (p) {
       setProblem(p);
       // Beside the thing it's about, so the seller isn't left hunting up the page.
-      const at = p === placeProblem ? "bunch-address" : !attested ? "bunch-tax" : moveDate && p === moveDateProblem(moveDate, today) ? "bunch-move-date" : null;
-      if (at) document.getElementById(at)?.focus();
+      const at = p === placeProblem ? "bunch-address" : p === t("lp.bv.tickBox") ? "bunch-tax" : moveDate && p === moveDateProblem(moveDate, today) ? "bunch-move-date" : null;
+      const show = () => (at ? document.getElementById(at) : null);
+      if (show()) show()!.focus(); else requestAnimationFrame(() => show()?.focus()); // the tax box may only now be drawn
       return;
     }
     setUndo(null);
@@ -393,7 +398,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     const total = toList.length * 2;
     setListing({ done: 0, total });
     const started = startBunchRun(user!.id, watcher, total, async (onProgress, onStep, onPhoto) => {
-      const c = await place.locate(pickupAddress);
+      const c = await place.locate(pickupAddress, { forPickup: true });
       // Only a change is saved: the times on screen may be older than the seller's saved ones (another tab, Settings).
       if (!samePickupWindows(windows, savedWindows.data ?? [])) await setPickupWindows(windows);
       const saleDate = await moveRunningSale(qc, user!.id, moveDate); // DEC-327: one sale, one date
@@ -503,7 +508,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           </Button>
         )}
         {/* F339: what is sent, in small grey under the button, not before the seller has done anything. */}
-        <p className="text-xs text-muted-foreground" data-bunch-privacy="">{t("lp.bv.privacy")}</p>
+        <BunchByHandChoice on={byHand} disabled={blocked} onChange={setByHand} />
         {sorting && <ReadingPhotos adding={adding} sorting={sorting} found={found} />}
         {sorting && (
           <BunchIntake keys={photos.filter((p) => !items.some((it) => it.photoKeys.includes(p.key))).map((p) => p.key)} urls={thumbs}
@@ -529,7 +534,7 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
                 item={it}
                 urls={thumbs}
                 busy={busy}
-                onSortAgain={() => void onSortAgain(it.key)}
+                {...(byHand ? { onPick: (keys: string[]) => { setUndo(null); setItems((its) => itemFromPile(its, it.key, keys)); } } : { onSortAgain: () => void onSortAgain(it.key) })}
                 onOneItem={() => { setOpenRows((m) => new Map(m).set(it.key, true)); setItems((its) => editBunchItem(its, it.key, { notSorted: false, sortReason: undefined })); }}
                 onDrop={() => regroup((its) => dropItem(its, it.key), t(it.photoKeys.length === 1 ? "lp.bv.removedPhotos1" : "lp.bv.removedPhotosN", { n: it.photoKeys.length }))}
               />
@@ -578,12 +583,12 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       )}
 
       {/* FTU-0880: saved drafts after the photo and check steps, so Add photos is what opens the page. */}
-      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} attested={attested} setAttested={setAttested} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
+      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} tax={tax} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
 
       {items.length > 0 && (
         <BunchListStep
           step={firstStep + 2} items={items} pricedDraftsOffered={pricedDraftsOffered} readyCount={ready.length} savedSetup={savedSetup} savedWindows={savedWindows} savedWays={savedWays} windows={windows} setWindows={setWindows}
-          choices={choices} ways={ways} setWays={setWays} sellerDeliveryOpen={sellerDeliveryOpen} attested={attested} setAttested={setAttested} problem={problem} blocked={blocked} listing={!!listing} photoProgress={photoProgress} listingProgress={listing} runNames={runNames.current} onList={() => void onListAll()}
+          choices={choices} ways={ways} setWays={setWays} sellerDeliveryOpen={sellerDeliveryOpen} tax={tax} problem={problem} blocked={blocked} listing={!!listing} photoProgress={photoProgress} listingProgress={listing} runNames={runNames.current} onList={() => void onListAll()}
         />
       )}
 

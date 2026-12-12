@@ -5,7 +5,7 @@
 // @mutate src/lib/jobIntent.ts |   if (reason === SAVE_ITEM_REASON) return t("signup.saveItemSubtitle"); |
 // @mutate src/components/declutter/DeclutterItemCard.tsx |             alt={photoLoaded ? item.title : ""} |             alt=""
 // @mutate src/lib/i18n/enDeclutter.ts | "decl.mv.pickups": "To hand over", | "decl.mv.pickups": "Hand over",
-// @mutate src/components/declutter/ManagerPanel.tsx |       <h2 id="manager-setup-title" className="text-base font-semibold">Let a friend sell for you</h2> |       <h2 id="manager-setup-title" className="text-base font-semibold">Get help selling</h2>
+// @mutate src/components/declutter/ManagerPanel.tsx |       <h2 id="manager-setup-title" className="text-base font-semibold">{t("dsl.mgr.title")}</h2> |       <h2 id="manager-setup-title" className="text-base font-semibold">Get help selling</h2>
 // @mutate src/App.tsx | <Route path="/declutter/wanted/new" element={<Navigate to="/declutter?tab=wanted&post=1" replace />} /> |
 // @mutate src/components/declutter/DeclutterListingDefaults.tsx | t("lp.ld.dropsOn", { pct: draft.dropPct }) | `It drops ${draft.dropPct}% each evening, to a whole dollar, never below your lowest price.`
 // @mutate src/components/declutter/DeclutterListingDefaults.tsx | <ChipGroup label={t("lp.ld.lowest")} | <ChipGroup label="Lowest you'll take"
@@ -96,13 +96,15 @@ describe("F056: every card photo's alt text is the item's title", () => {
 describe("F128: Selling's unclear phrases are plain words", () => {
   // Deep audit 11-22 #50: "Pickups to do" opened deliveries and finished sales too; the chip now lists exactly the
   // sales to hand over (salesToHandOverIds) and says so, in the heading's own words.
-  it("the sales to hand over are 'To hand over'; the helper is 'Let a friend sell for you' (they keep a share)", () => {
+  it("the sales to hand over are 'To hand over'; the friend choice is 'Ask a friend' (they keep a share)", () => {
     // Audit 11-10 F323: "Have someone sell for you" read like "How a Helpr helps you list" (paid by the hour, no share).
     const mine = blankComments(readFileSync(join(SRC, "components/declutter/DeclutterMineViews.tsx"), "utf8"));
     const mgr = blankComments(readFileSync(join(SRC, "components/declutter/ManagerPanel.tsx"), "utf8"));
     expect(mine).toContain('{ key: "sold", label: t("decl.mv.pickups"), count: handOver ?? todo?.salesOpen ?? 0, hot: true },'); // 11-20 #6: the shared hand-over count (useSalesToHandOver)
     expect(readFileSync(join(SRC, "lib/i18n/enDeclutter.ts"), "utf8")).toContain('"decl.mv.pickups": "To hand over",');
-    expect((mgr.match(/>Let a friend sell for you</g) ?? []).length).toBe(2);
+    // FTU-0849 (Q4-56): both headings read the dictionary now; the English is the key's word.
+    expect((mgr.match(/>\{t\("dsl\.mgr\.title"\)\}</g) ?? []).length).toBe(1);
+    expect(readFileSync(join(SRC, "lib/i18n/enDeclSell.ts"), "utf8")).toContain('"dsl.mgr.title": "Ask a friend",');
     expect(mgr).not.toMatch(/Get help selling|Have someone sell for you|, for a share\./);
     // FTU-1179 (fix queue 12-03): the line is an i18n key now, in both languages.
     expect(mgr).toContain('{t("dsl.mgr.promoLine")}');

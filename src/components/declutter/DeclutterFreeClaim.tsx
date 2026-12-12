@@ -13,7 +13,7 @@ import { PorchPlacePicker, useSellerPorchPlaces } from "./DeclutterPorchPlaces";
 import { lazy, Suspense, useState } from "react";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
@@ -22,8 +22,10 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import {
   checkoutFree, fetchFreeRequestsForItem, fetchSellerCard, fetchItemHandovers, fetchMyCart, fetchMyFreePause, fetchMyFreeRequests, fetchPhotos, pickFreeRequest,
-  pickupsLabel, withdrawFreeRequest, type DeclutterItem, type Handover, type MyFreeRequest,
+  pickupsLabel, withdrawFreeRequest, fetchMySales, fetchFreePickedForItem, type CartLine, type DeclutterItem, type Handover, type MyFreeRequest,
 } from "@/lib/declutter/api";
+import { fetchMyBookings } from "@/lib/declutter/handover";
+import { fetchOrderOtherFirstName } from "@/lib/declutter/reviews";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListingThumb } from "./ListingThumb";
@@ -36,7 +38,8 @@ import { HoldChecking, myHoldOn, ReservedForYou } from "./DeclutterYourOffer";
 import { cn, formatName } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { NativeRadio } from "@/components/ui/NativeRadio";
-import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
+import { pickupTimeLabel } from "@/lib/declutter/freePickupTime";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enFree";
 
@@ -48,14 +51,7 @@ const NoWayWorks = lazy(() => import("./DeclutterHandoverTalk").then((m) => ({ d
 
 /** "Today 3 PM" for a time the asker picked (the sheet's own words), without loading the sheet. */
 function pickedTimeLabel(iso: string): string {
-  const zone = "America/Chicago";
-  // F260q: day and clock words in the viewer's language.
-  const locale = getLang() === "es" ? "es-US" : "en-US";
-  const d = new Date(iso);
-  const day = (x: Date) => new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" }).format(x);
-  const time = new Intl.DateTimeFormat(locale, { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(d).replace(":00", "");
-  if (day(d) === day(new Date())) return tr("free.today", { time });
-  return `${new Intl.DateTimeFormat(locale, { timeZone: zone, weekday: "short", month: "numeric", day: "numeric" }).format(d)}, ${time}`;
+  return pickupTimeLabel(iso, (time) => tr("free.today", { time }));
 }
 
 
@@ -71,8 +67,10 @@ function freeWaysOffered(porchOk: boolean, ways: Handover[] | null): FreeHandove
 /**
  * DA-5 (Declutter audit 2026-10-30): the ask line named "their home or from their porch" whatever the giver ticked.
  * It now names only the ways this item offers (undefined = still loading: no way named yet).
+ * DEC-392 (fix queue 12-03): How it works is a numbered list, with the rules a newcomer needs (the ask ends at its
+ * time, a missed pickup pauses free asks, an ask can be taken back, what the giver sees).
  */
-function freeAskLine(offered: FreeHandover[] | undefined): string {
+function freeRuleSteps(offered: FreeHandover[] | undefined): string[] {
   const how = offered === undefined ? ""
     : offered.length === 2 ? tr("free.howBoth")
     : offered[0] === "porch" ? tr("free.howPorch")
@@ -81,12 +79,30 @@ function freeAskLine(offered: FreeHandover[] | undefined): string {
   // Owner 11-01 (Mockup 3): the asker picks the pickup time when they ask, and the giver's pick books it
   // (declutter_pick_free_request). Owner 2026-11-20: no ID check and no setup fee for a free claimer, so the pick
   // books that time for everyone and nothing is charged.
-  return tr("free.rulesLine", { lead: tr("free.freeNothing"), ifYou: tr("free.ifSet", { how }) });
+  return [tr("free.step1"), tr("free.step2"), tr("free.step3", { ifSet: tr("free.ifSet", { how }) }), tr("free.step4"), tr("free.step5")];
+}
+
+/** The server's cap on free asks plus free items waiting (declutter_free_rules max_open_claims). */
+const FREE_OPEN_MAX = 3;
+
+/**
+ * DEC-388 (fix queue 12-03): the free items the member has waiting, counted as declutter_request_free counts them:
+ * free lines still in the cart, and free pickups not done yet. The server still decides; this only warns early.
+ */
+export function freeWaitingCount(cart: readonly CartLine[] | undefined, now = Date.now()): number {
+  return (cart ?? []).filter((l) => l.my_side === "buyer" && l.price_cents === 0 && (
+    (l.status === "in_cart" && new Date(l.checkout_by).getTime() > now)
+    || (l.status === "paid" && l.order_status === "paid" && l.source !== "swap"))).length;
+}
+
+/** "December 20": the day free asks open again, in the member's language (FreePauseLine and the Ask panel). */
+function pauseDay(iso: string, lang: string): string {
+  return new Date(iso).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long", day: "numeric", timeZone: "America/Chicago" });
 }
 
 export function FreeClaimPanel({ item }: { item: DeclutterItem }) {
   const qc = useQueryClient();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   // Same query (and cache) as the item page's "You can get it by" lines (ItemPickupWays). A failed read keeps the
   // older behaviour (null: every free way), as there.
   const ticks = useQuery({ queryKey: ["declutter", "item-handovers", item.id], queryFn: () => fetchItemHandovers(item.id) });
@@ -94,7 +110,8 @@ export function FreeClaimPanel({ item }: { item: DeclutterItem }) {
   const { user } = useCurrentUser();
   const { underAge } = useAgeGate();
   // Deep audit #3: a free item the member was picked for says so, with the way to choose a pickup.
-  const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: item.status === "reserved" });
+  // DEC-388: on a live item the cart is read too, to count the free items already waiting (the 3-at-a-time cap).
+  const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: item.status === "reserved" || (!!user && item.status === "live") });
   const myHold = myHoldOn(cart.data, item.id);
   // The Free change (Q2487): the member's own open ask on this item, if any.
   const asks = useQuery({
@@ -103,6 +120,9 @@ export function FreeClaimPanel({ item }: { item: DeclutterItem }) {
     enabled: !!user && item.status === "live",
   });
   const myAsk = (asks.data ?? []).find((r) => r.item_id === item.id) ?? null;
+  // DEC-388 (fix queue 12-03): a paused member, or one at the cap, is told before the Ask sheet, not by a toast after it.
+  const pause = useQuery({ queryKey: ["declutter", "my-free-pause"], queryFn: fetchMyFreePause, enabled: !!user && item.status === "live" });
+  const atLimit = !!asks.data && (asks.data.length + freeWaitingCount(cart.data)) >= FREE_OPEN_MAX;
   const [asking, setAsking] = useState(false);
   // Audit 1110 F359c: "Change time" on the asker's own open ask (the same sheet; the server moves its pickup_at).
   const [changing, setChanging] = useState(false);
@@ -157,7 +177,14 @@ export function FreeClaimPanel({ item }: { item: DeclutterItem }) {
           </Suspense>
         )}
         {/* The shared next-step line (owner 11-01 12:02 PM): nothing is the asker's to do; it waits on the giver. */}
-        <NextStep className="!text-sm" value={{ who: "them", text: giverFirstName ? t("free.waitingOn", { name: giverFirstName }) : t("free.waitingOnGiver") }} />
+        {/* DEC-389 (fix queue 12-03): the ask ends at its pickup time if the giver hasn't picked by then (A3-57). */}
+        {myAsk.pickup_at ? (
+          <NextStep className="!text-sm" value={{ who: "them", text: giverFirstName
+            ? t("free.waitingOnBy", { name: giverFirstName, time: pickedTimeLabel(myAsk.pickup_at) })
+            : t("free.waitingOnGiverBy", { time: pickedTimeLabel(myAsk.pickup_at) }) }} />
+        ) : (
+          <NextStep className="!text-sm" value={{ who: "them", text: giverFirstName ? t("free.waitingOn", { name: giverFirstName }) : t("free.waitingOnGiver") }} />
+        )}
         <Button type="button" variant="outline" size="wrap" className="w-full rounded-full" disabled={takeBack.isPending}
           onClick={() => setTakingBack(true)}>
           {t("free.takeBack")}
@@ -169,20 +196,36 @@ export function FreeClaimPanel({ item }: { item: DeclutterItem }) {
       </section>
     );
   }
+  if (pause.data) {
+    return (
+      <DeclutterNotice tone="warn" title={t("free.pausedUntil", { date: pauseDay(pause.data, lang) })}>
+        {t("free.pausedBody")}
+      </DeclutterNotice>
+    );
+  }
+  if (atLimit) {
+    return (
+      <DeclutterNotice tone="warn" title={t("free.atLimit")}>
+        {t("free.atLimitBody")}{" "}
+        <Link to="/declutter?tab=buying" className="font-semibold text-foreground underline underline-offset-2">{t("free.seeBuying")}</Link>
+      </DeclutterNotice>
+    );
+  }
   return (
     <section className="rounded-2xl border border-border bg-card p-4 space-y-2" aria-label={t("free.askAria")} data-free-claim="">
       {/* Owner mockup 11-01: ONE button; the asker picks the pickup time in the sheet it opens (Mockup 3). M3: drawn
           once, in the shared bar (the paid item's data-declutter-buybar, with one button). */}
       <StickyActionBar label={t("free.askAria")} data-declutter-askbar="" spacer={false}>
-        <Button type="button" size="wrapBar" className="rounded-full px-3 font-semibold" disabled={asks.isLoading} onClick={() => setAsking(true)}>
+        <Button type="button" size="wrapBar" className="rounded-full px-3 font-semibold" disabled={asks.isLoading || pause.isLoading || cart.isLoading} onClick={() => setAsking(true)}>
           {t("free.askForIt")}
         </Button>
       </StickyActionBar>
-      <p className="text-xs text-muted-foreground" data-free-ask-note="">
+      {/* DEC-392: the note reads at the page's small size (was 12px). */}
+      <p className="text-ds-13 text-muted-foreground" data-free-ask-note="">
         {t("free.freeNothing")} {t("free.pickWhenAsk")}{" "}
         {/* A text link inside the sentence (B106: as a <Button> it kept the global 44px button box, so the note's two
             lines sat 30px apart). InlineTextButton (the shared text link) gives it the 44px tap area as an overlay on a touch screen instead. */}
-        <InlineTextButton className="text-xs font-semibold text-foreground underline underline-offset-2" onClick={() => setRules(true)} data-free-how="">
+        <InlineTextButton className="text-ds-13 font-semibold text-foreground underline underline-offset-2" onClick={() => setRules(true)} data-free-how="">
           {t("free.howItWorks")}
         </InlineTextButton>
       </p>
@@ -195,7 +238,9 @@ export function FreeClaimPanel({ item }: { item: DeclutterItem }) {
       <Sheet open={rules} onOpenChange={setRules}>
         <SheetContent side="bottom" className="bg-premium-page max-h-[90dvh] overflow-y-auto" data-free-rules="">
           <SheetHero title={t("free.howTitle")} />
-          <p className="mt-2 text-ds-14 text-foreground">{freeAskLine(offered)}</p>
+          <ol className="mt-2 list-decimal space-y-2 pl-5 text-ds-14 text-foreground" data-free-rule-steps="">
+            {freeRuleSteps(offered).map((step) => <li key={step}>{step}</li>)}
+          </ol>
         </SheetContent>
       </Sheet>
     </section>
@@ -233,14 +278,19 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   // FTU-1334 (audit 12-03): a box the panel's height holds the place while the asks load, so nothing below it jumps.
   if (asks.isLoading) return <Skeleton className="h-[72px] w-full rounded-2xl" aria-hidden data-free-requests-loading="" />;
   const rows = asks.data ?? [];
+  // DEC-389 (fix queue 12-03): each ask ends at its pickup time (A3-57), so the giver's step is due by the soonest one.
+  const soonest = rows.map((r) => r.pickup_at).filter((p): p is string => !!p && new Date(p).getTime() > Date.now())
+    .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0];
   return (
     <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-label={t("free.whoAskedAria")} data-free-requests="">
       <h2 className="text-base font-semibold">{rows.length > 0 ? t("free.whoAskedN", { n: rows.length }) : t("free.whoAsked")}</h2>
       {/* The shared next-step line (owner 11-01 12:02 PM): with asks in, picking one is the giver's move. */}
       {rows.length === 0 ? (
         <NextStep className="!text-sm" value={{ who: "info", text: t("free.nobodyYet") }} />
+      ) : soonest ? (
+        <NextStep className="!text-sm" value={{ who: "you", text: t("free.pickWho"), by: t("free.byTime", { time: pickedTimeLabel(soonest) }), body: t("free.askEndsGiver") }} />
       ) : (
-        // A3-25 (audit 11-01): with how many asked. The server sets the giver no deadline, so no "by".
+        // A3-25 (audit 11-01): with how many asked. Asks with no pickup time (an older app build) have no "by".
         <NextStep className="!text-sm" value={{ who: "you", text: t("free.pickWho"), by: t("free.nAsked", { n: rows.length }) }} />
       )}
       {rows.length === 0 ? null : (
@@ -282,6 +332,56 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
           ? t("free.giveBodyAt", { name: picking.display_name, time: pickedTimeLabel(picking.pickup_at) })
           : t("free.giveBody48", { name: picking?.display_name ?? "" })}
       </ConfirmSheet>
+    </section>
+  );
+}
+
+/**
+ * FTU-1763 (fix queue 1203 Q4-80): after the pick, the giver's own page said only "Your listing: Claimed". It now says
+ * who they picked and the pickup time, with the way to the pickup (Message and Cancel are there). Same reads as the
+ * Selling tab: the paid cart line's order, its booking, and the other side's first name.
+ */
+export function FreeGiverPicked({ itemId, userId, waiting = false }: { itemId: string; userId: string; waiting?: boolean }) {
+  const { t } = useLanguage();
+  const sales = useQuery({ queryKey: ["declutter", "sales", userId], queryFn: () => fetchMySales(userId), enabled: !waiting });
+  const orderId = sales.data?.get(itemId)?.orderId ?? null;
+  // FTU-1763 review: picked with no booked time (declutter_take_item's path), the item is 'reserved' and there is no
+  // order yet; the waiting line says who and until when they can choose a pickup time.
+  const picked = useQuery({ queryKey: ["declutter", "free-picked", itemId], queryFn: () => fetchFreePickedForItem(itemId), enabled: waiting });
+  const name = useQuery({ queryKey: ["declutter", "order-other-name", orderId], queryFn: () => fetchOrderOtherFirstName(orderId as string), enabled: !!orderId });
+  const booking = useQuery({ queryKey: ["declutter", "bookings", orderId ?? ""], queryFn: () => fetchMyBookings([orderId as string]), enabled: !!orderId });
+  if (waiting) return picked.data ? <FreeGiverWaiting first={picked.data.first} chooseBy={picked.data.chooseBy} /> : null;
+  if (!orderId) return null;
+  const first = name.data?.first ?? null;
+  const slot = booking.data?.[0]?.slot_start ?? null;
+  return (
+    <section className="space-y-2 rounded-2xl border border-border bg-card p-4" data-free-picked="">
+      <p className="text-ds-15 font-semibold text-foreground">{first ? t("free.youPicked", { name: first }) : t("free.youPickedSomeone")}</p>
+      {booking.isSuccess && (
+        <p className="text-ds-14 text-foreground" data-free-picked-time="">{slot ? t("free.pickedPickup", { time: pickedTimeLabel(slot) }) : t("free.pickedNoTime")}</p>
+      )}
+      <p className="text-ds-13 text-muted-foreground">{t("free.pickedThere")}</p>
+      <Button asChild variant="outline" size="sm" className="rounded-full">
+        <Link to={`/declutter?tab=selling&order=${encodeURIComponent(orderId)}`} data-free-picked-open="">{t("free.pickedOpen")}</Link>
+      </Button>
+    </section>
+  );
+}
+
+/** FTU-1763 review: the giver's page while the person they picked has not chosen a pickup time yet. */
+function FreeGiverWaiting({ first, chooseBy }: { first: string | null; chooseBy: string }) {
+  const { t } = useLanguage();
+  const time = pickedTimeLabel(chooseBy);
+  return (
+    <section className="space-y-2 rounded-2xl border border-border bg-card p-4" data-free-picked="" data-free-picked-waiting="">
+      <p className="text-ds-15 font-semibold text-foreground">{first ? t("free.youPicked", { name: first }) : t("free.youPickedSomeone")}</p>
+      <p className="text-ds-14 text-foreground" data-free-picked-choose-by="">
+        {first ? t("free.pickedChooseBy", { name: first, time }) : t("free.pickedChooseBySomeone", { time })}
+      </p>
+      <p className="text-ds-13 text-muted-foreground">{t("free.pickedWaitThere")}</p>
+      <Button asChild variant="outline" size="sm" className="rounded-full">
+        <Link to="/declutter?tab=selling&status=waiting" data-free-picked-open="">{t("free.pickedWaitOpen")}</Link>
+      </Button>
     </section>
   );
 }
@@ -329,7 +429,7 @@ function MyFreeAskRows({ rows }: { rows: MyFreeRequest[] }) {
             <Link to={`/declutter/item/${r.item_id}`} className="block px-4 py-3 min-h-11">
               {/* Area 05 #10 (11-18): the item's name wraps to two lines instead of cutting off. */}
               <span className="line-clamp-2 break-words text-ds-15 font-semibold" data-free-ask-title="" title={t("free.youAskedFor", { title: r.declutter_items?.title ?? t("free.aFreeItem") })}>{t("free.youAskedFor", { title: r.declutter_items?.title ?? t("free.aFreeItem") })}</span>
-              <span className="block text-ds-13 text-muted-foreground">{t("free.giverPicks")}</span>
+              <span className="block text-ds-13 text-muted-foreground">{r.pickup_at ? t("free.giverPicksBy", { time: pickedTimeLabel(r.pickup_at) }) : t("free.giverPicks")}</span>
             </Link>
           </li>
         ))}
@@ -343,7 +443,7 @@ export function FreePauseLine() {
   const pause = useQuery({ queryKey: ["declutter", "my-free-pause"], queryFn: fetchMyFreePause });
   const { lang, t } = useLanguage();
   if (!pause.data) return null;
-  const on = new Date(pause.data).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "long", day: "numeric", timeZone: "America/Chicago" });
+  const on = pauseDay(pause.data, lang);
   return (
     <DeclutterNotice tone="warn" title={t("free.pausedUntil", { date: on })}>
       {t("free.pausedBody")}
@@ -391,14 +491,20 @@ export function FreeCheckoutForSeller({ sellerId, porchOk, ways = null, onDone, 
   const atPlace = chosen === "porch" || chosen === "pickup_home";
   const porchPlaces = useSellerPorchPlaces(sellerId, 0, atPlace);
   const placeReady = !atPlace || porchPlaces.ready;
+  const [, setParams] = useSearchParams();
+  // FTU-1777: the new order opens in Buying (?order=, the notice link's scroll and open), not under a dozen older
+  // ones. Set after the cart is read again so the order is on the list ("We couldn't find that order" otherwise).
+  const showNewOrder = (orderId: string) =>
+    setParams((p) => { const n = new URLSearchParams(p); n.delete("paid"); n.set("tab", "buying"); n.set("order", orderId); return n; }, { replace: true });
   const confirm = useMutation({
     mutationFn: async () => {
       await porchPlaces.whenPicked();
       return checkoutFree(sellerId, chosen);
     },
-    onSuccess: () => {
+    onSuccess: async (orderId) => {
       toast(t("free.setNext"));
-      void qc.invalidateQueries({ queryKey: ["declutter"] });
+      await qc.invalidateQueries({ queryKey: ["declutter"] });
+      showNewOrder(orderId);
       onDone();
     },
     onError: (err) => {

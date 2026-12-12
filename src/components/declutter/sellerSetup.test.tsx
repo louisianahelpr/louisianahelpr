@@ -2,18 +2,19 @@
  * Owner 2026-10-30: "Make them set up location, pick up info and that kind of stuff before listing so it's not asked
  * every time they post." A seller missing something sees only that, once, with the reason; a returning seller never
  * sees it (ease batch 11-20: this screen is now in front of Sell a bunch and the moving sale only; one item asks inline,
- * sellOneQuickList.test.tsx); nothing is guessed here: no pickup time is preselected, the area comes from the address, an address with no
+ * sellOneQuickList.test.tsx); nothing is hidden here: the pickup times start at the one-item screen's shown every day 5-8 PM
+ * (FTU-1234), the area comes from the address, an address with no
  * point is asked again, and a saved place with no exact point sends the seller here.
  *
- * @mutate src/components/declutter/SellerSetup.tsx |   const [windows, setWindows] = useState<PickupWindow[]>([]); |   const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
+ * @mutate src/components/declutter/SellerSetup.tsx |   const [windows, setWindows] = useState<PickupWindow[]>(FIRST_SALE_WINDOWS); |   const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
  * Tester 5, 10-30: setup saved a town-only match as the exact point and called a lookup that was down "not found".
  * @mutate src/components/declutter/SellerSetup.tsx | locate: place.locate, | locate: (a: string) => place.locate(a, { allowApproximate: true }),
- * @mutate src/components/declutter/SellerSetup.tsx |             <AddressNeedsExactSpot typedAddress={address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} /> |
+ * @mutate src/components/declutter/SellerSetup.tsx |             <AddressNeedsExactSpot typedAddress={address} inexact={place.inexact} locating={place.locating} shareMyLocation={place.shareMyLocation} saving /> |
  * @mutate src/components/declutter/SellerSetup.tsx |         address_lookup_unavailable: declutterErrorMessage({ message: "address_lookup_unavailable" }), |         address_lookup_unavailable: "We couldn't find that address. Check the street, city and ZIP.",
  * @mutate src/lib/declutter/sellerSetupSave.ts |     pickup: !s.hasPickup, |     pickup: false,
  * @mutate src/lib/declutter/sellerSetupSave.ts |     defaults: !s.hasSettings, |     defaults: false,
  * @mutate src/lib/declutter/sellerSetupSave.ts | export const anyNeeded = (n: SetupNeeds) => n.pickup \|\| n.times; | export const anyNeeded = (n: SetupNeeds) => n.pickup \|\| n.times \|\| n.defaults;
- * @mutate src/lib/declutter/sellerSetupSave.ts |     const defaults: SellerDefaults = { ...SELLER_DEFAULTS, acceptsTrades: false }; |     const defaults: SellerDefaults = { ...SELLER_DEFAULTS, freeAfterDays: 30, acceptsTrades: false };
+ * @mutate src/lib/declutter/sellerSetupSave.ts |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, handovers: handovers ?? SELLER_DEFAULTS.handovers, acceptsTrades: false }; |           const defaults: SellerDefaults = { ...SELLER_DEFAULTS, drops: drops ?? SELLER_DEFAULTS.drops, handovers: handovers ?? SELLER_DEFAULTS.handovers, freeAfterDays: 30, acceptsTrades: false };
  * @mutate src/pages/declutter/DeclutterSellPage.tsx |         <SellerSetupGate>\n          <Suspense fallback={<DeclutterSellSkeleton />}>\n            <BunchFlow moving={params.get("mode") === "moving"} />\n          </Suspense>\n        </SellerSetupGate> |         <BunchFlow moving={params.get("mode") === "moving"} />
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,6 +37,8 @@ const state = vi.hoisted(() => ({
   savedWindows: [] as unknown[],
   lookup: { status: "exact", lat: 30.45123, lng: -91.15456 } as unknown,
   here: { lat: 30.5001, lng: -92.1001 } as unknown,
+  marks: false,
+  setHere: [] as number[][],
 }));
 
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
@@ -48,6 +51,9 @@ vi.mock("@/lib/addressLookup", () => ({ lookUpAddress: async () => state.lookup 
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => state.here }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => state.last }));
+// FTU-0850: whether the server takes a street or town point as a marked one (false: before its migration).
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), markRoughPickupPoint: async () => state.marks,
+  markSellerSetPoint: async (lat: number, lng: number) => { state.setHere.push([lat, lng]); } }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
   ...(await orig<object>()),
   fetchMyPorchPlaces: async () => state.places,
@@ -88,6 +94,7 @@ function open() {
 }
 
 beforeEach(() => {
+  state.setHere = [];
   Object.assign(state, { places: [], savedPlaces: [], row: null, rows: [], last: null, windows: [], savedWindows: [], lookup: { status: "exact", lat: 30.45123, lng: -91.15456 }, here: { lat: 30.5001, lng: -92.1001 } });
 });
 afterEach(cleanup);
@@ -100,13 +107,13 @@ describe("one-time setup before posting", () => {
     expect(document.querySelector("[data-seller-setup]")).toBeNull();
   });
 
-  it("a first-timer is asked only the address and days, says why, and nothing is preselected; then the form opens", async () => {
+  it("a first-timer is asked only the address and days, says why, and the times are the shown every day 5-8 PM; then the form opens", async () => {
     open();
     await screen.findByRole("heading", { name: "Set up selling" });
     expect(screen.getByText(/Buyers need to know where and when/)).toBeTruthy();
     // Q2582 (audit 1102a): the column starts under the page title. Deep audit 11-22 #47: title and column are one centered
     // column (AppPage narrow), not a column of its own centred away from a left-hand title.
-    // @mutate src/components/declutter/SellerSetup.tsx | <AppPage title="Set up selling" backTo="/declutter?tab=selling" narrow> | <AppPage title="Set up selling" backTo="/declutter?tab=selling">
+    // @mutate src/components/declutter/SellerSetup.tsx | <AppPage title={tr("dsu.title")} backTo="/declutter?tab=selling" narrow> | <AppPage title={tr("dsu.title")} backTo="/declutter?tab=selling">
     // @mutate src/components/declutter/SellerSetup.tsx | <div className="space-y-6" data-seller-setup=""> | <div className="mx-auto w-full max-w-xl space-y-6" data-seller-setup="">
     const setupCol = document.querySelector("[data-seller-setup]") as HTMLElement;
     expect(setupCol.className.split(/\s+/)).not.toContain("mx-auto");
@@ -116,12 +123,18 @@ describe("one-time setup before posting", () => {
     expect(document.querySelector("[data-way-tiles]")).toBeNull();
     expect(screen.queryByText("If it doesn't sell right away")).toBeNull();
     expect(screen.queryByText("How buyers can get your things")).toBeNull();
-    expect(document.querySelector("[data-setup-defaults]")!.textContent).toContain("5% each evening down to half your asking price, offers on, trades off");
+    // V-236 (fix queue 12-03, Q3-38): the price drops moved out of this fine print into a visible switch (q3-38.test.tsx).
+    expect(document.querySelector("[data-setup-defaults]")!.textContent).toContain("We set the rest for you: porch pickup, offers on, trades off, and it never turns free on its own.");
+    expect(document.querySelector("[data-setup-drops]")!.textContent).toContain("Lowers 5% each evening, never below half your asking price.");
     expect(screen.getByRole("link", { name: "Change these in Declutter settings" }).getAttribute("href")).toBe("/declutter/settings");
     expect(screen.queryByText("the posting form")).toBeNull();
-    // Audit single-free #16: no day chosen for them, and no "Area buyers see" box.
+    // FTU-1234: the times are on screen (audit single-free #16: never hidden), not a blank week; no "Area buyers see" box.
+    expect(document.querySelector("[data-setup-times-line]")!.textContent).toBe("Every day 5:00 PM–8:00 PM");
     expect(screen.queryByLabelText("Area buyers see")).toBeNull();
     fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge, LA" } });
+    // Every day taken off under Change: Save says so and saves nothing.
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    for (const day of ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]) fireEvent.click(screen.getByRole("button", { name: day }));
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     expect(await screen.findByText("Pick at least one day and time buyers can come.")).toBeTruthy();
     expect(state.savedPlaces).toHaveLength(0);
@@ -158,17 +171,34 @@ describe("one-time setup before posting", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await screen.findByText("the posting form");
     expect(state.savedPlaces[0]).toMatchObject({ address: "101 Sample Bayou Rd, Exampleville, LA 70000", area: "Exampleville", lat: 30.5001, lng: -92.1001 });
+    // FTU-0850: kept as a spot the seller set, so the buyer's Directions go to it (not before Save).
+    expect(state.setHere).toEqual([[30.5001, -92.1001]]);
   });
 
   it("a town-only match with times and settings still to save: nothing is written before the address is settled", async () => {
     state.lookup = { status: "approximate", lat: 30.5, lng: -92.1, precision: "town" };
     open();
     fireEvent.change(await screen.findByLabelText("Pickup address"), { target: { value: "101 Sample Bayou Rd, Exampleville, LA 70000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
     fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     await screen.findByRole("button", { name: /use my location/ });
     expect(state.rows).toHaveLength(0);
     expect(state.savedWindows).toHaveLength(0);
+  });
+
+  it("FTU-0850: leaving the typed address shows the note, and Save goes on with the marked town point", async () => {
+    Object.assign(state, { row: ROW, windows: [WINDOW], marks: true, lookup: { status: "approximate", lat: 30.5, lng: -92.1, precision: "town" } });
+    open();
+    const box = await screen.findByLabelText("Pickup address");
+    fireEvent.change(box, { target: { value: "101 Sample Bayou Rd, Exampleville, LA 70000" } });
+    fireEvent.blur(box);
+    await screen.findByText(/^You can save it now\. Before your first pickup/);
+    expect(state.savedPlaces).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    await screen.findByText("the posting form");
+    state.marks = false;
+    expect(state.savedPlaces[0]).toMatchObject({ lat: 30.5, lng: -92.1 });
   });
 
   it("the lookup being down is said apart from not found, and nothing is saved", async () => {

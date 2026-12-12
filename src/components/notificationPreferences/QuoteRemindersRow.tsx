@@ -2,6 +2,7 @@ import { Clock } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { useFeature } from "@/hooks/useFeature";
 import { SwitchSlot } from "./SwitchSlot";
+import { NOTIF_ROW_DESC, NOTIF_ROW_GRID, NOTIF_ROW_SWITCHES } from "./rowLayout";
 import "@/lib/i18n/enNotifPrefs";
 import { t } from "@/lib/i18n/language";
 
@@ -33,7 +34,7 @@ export function QuoteRemindersRow({
   if (!quotesOn) return null;
   return (
     <div
-      className={`flex items-center justify-between px-3 min-[360px]:px-4 py-2.5 shrink-0 transition-opacity ${dimmed ? "opacity-85" : ""} ${saving ? "opacity-80 cursor-wait" : ""}`}
+      className={`${NOTIF_ROW_GRID} px-3 min-[360px]:px-4 py-2.5 shrink-0 transition-opacity ${dimmed ? "opacity-85" : ""} ${saving ? "opacity-80 cursor-wait" : ""}`}
       style={{ borderTop: "0.5px solid hsl(var(--olivewood) / 0.08)" }}
     >
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -50,12 +51,9 @@ export function QuoteRemindersRow({
           >
             {t("np.qr.title")}
           </Label>
-          <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            {t("np.qr.body")}
-          </p>
         </div>
       </div>
-      <div className="flex items-center gap-3 min-[360px]:gap-6 shrink-0 ml-1.5 min-[360px]:ml-2">
+      <div className={`flex items-center gap-3 min-[360px]:gap-6 shrink-0 ml-1.5 min-[360px]:ml-2 ${NOTIF_ROW_SWITCHES}`}>
         {/* Email-only: the push for these rides the "Job offers" switch. */}
         <div className="w-[51px] flex justify-center" title={t("np.qr.pushWith")}>
           <span className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden>
@@ -73,6 +71,10 @@ export function QuoteRemindersRow({
           savingId="email_quote_reminders"
         />
       </div>
+      {/* V-364: full width under the title and switches on a phone (rowLayout.ts). */}
+      <p className={`font-sans mt-0.5 text-ds-11 ${NOTIF_ROW_DESC}`} style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {t("np.qr.body")}
+      </p>
     </div>
   );
 }

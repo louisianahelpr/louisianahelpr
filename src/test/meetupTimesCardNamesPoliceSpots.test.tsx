@@ -4,9 +4,9 @@
  * These usual times apply to the police safe spots (and an own spot with no times of its own), so the card is named
  * for that and lists the hours themselves.
  *
- * @mutate src/components/declutter/MeetupTimesCard.tsx | <CardDisclosureHeader icon={Clock} title="Police spot meetup times" | <CardDisclosureHeader icon={Clock} title="Meetup times"
- * @mutate src/components/declutter/MeetupTimesCard.tsx | rows.length ? weekHoursLine(toWindows(rows)) : "None yet" | rows.length ? `${rows.length} pickup times` : "None yet"
- * @mutate src/components/declutter/MeetupTimesCard.tsx | When you can meet a buyer at a police safe exchange spot, or at one of your meet spots with no times of its own. | When you can meet a buyer at a safe meeting spot.
+ * @mutate src/components/declutter/MeetupTimesCard.tsx | <CardDisclosureHeader icon={Clock} title={t("dsl.mt.title")} | <CardDisclosureHeader icon={Clock} title="Meetup times"
+ * @mutate src/components/declutter/MeetupTimesCard.tsx | rows.length ? weekHoursLine(toWindows(rows)) : t("dsl.mt.none") | rows.length ? `${rows.length} pickup times` : t("dsl.mt.none")
+ * @mutate src/lib/i18n/enDeclSell.ts | "dsl.mt.help": "When you can meet a buyer at a police safe exchange spot, or at one of your safe meeting spots with no times of its own.", | "dsl.mt.help": "When you can meet a buyer at a safe meeting spot.",
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -38,7 +38,7 @@ describe("A3-64: the meetup times card says which meetups it is for", () => {
     expect(card.textContent).toMatch(/Sun 1–5 PM/);
     expect(card.textContent).not.toMatch(/pickup times/i);
     fireEvent.click(screen.getByRole("button", { name: /Police spot meetup times/ }));
-    expect(card.textContent).toMatch(/police safe exchange spot, or at one of your meet spots with no times of its own/);
+    expect(card.textContent).toMatch(/police safe exchange spot, or at one of your safe meeting spots with no times of its own/);
     expect(screen.getByRole("button", { name: "Save times" })).toBeTruthy();
   });
 });

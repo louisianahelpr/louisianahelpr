@@ -347,7 +347,8 @@ describe("Q3-18 the porch pickup moment", () => {
     expect(src).toContain("trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)}");
     expect(src).toContain('size={porchBuyer ? "md" : "sm"} className={porchBuyer ? "w-full" : undefined}');
     // The porch panel on the card is the seller's only: no buyer PorchPanel, and it has no pickup photo button.
-    expect(src).toContain('{booking?.slot_start && order.handover === "porch" && order.side === "seller" && <PorchPanel');
+    // OWN-3 (FTU-0850): the seller's porch panel waits for the confirmed pickup spot (AfterSpotConfirmed).
+    expect(src).toContain('{booking?.slot_start && order.handover === "porch" && order.side === "seller" && <AfterSpotConfirmed orderId={order.orderId}><PorchPanel');
     expect(src).not.toMatch(/order\.side === "buyer" && <PorchPanel/);
     expect(src).not.toContain("data-pickup-photo-button");
     expect(src).not.toContain("dho.addPickupPhoto");

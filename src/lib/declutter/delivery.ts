@@ -2,27 +2,24 @@
  * Declutter slice 5, Helpr delivery (docs/specs/declutter-auctions.md rows 29,
  * 30, 38, 40-43): the price shown before checkout and the buyer's quote call.
  *
- * The SERVER prices every delivery (declutter_delivery_price_cents and
- * declutter_road_miles in 20261017055505): the drop-off address is geocoded
+ * The SERVER prices every delivery (declutter_helpr_delivery_cents in
+ * 20261211182617): the drop-off address is geocoded
  * by the declutter-checkout edge function and the fee is frozen on the order
  * at checkout. This file only mirrors the formula to explain it, and must
- * agree with the SQL (src/lib/helprTasks/api.test.ts, src/test/pglite/declutterDelivery.pglite.mjs).
+ * agree with the SQL (src/lib/helprTasks/api.test.ts, src/test/pglite/declutterDeliveryFlat.pglite.mjs).
  */
 import { supabase } from "@/integrations/supabase/client";
 import type { DeliverySize } from "@/lib/declutter/api";
 import { roundPayoutDownCents } from "../../../supabase/functions/_shared/money";
 
-/** $6 base per checkout (owner 2026-11-01; row 29 was $10). */
-export const DELIVERY_BASE_CENTS = 600;
-/** $1.50 per road mile, no limit (owner 2026-11-01; row 29 was $2). */
-export const DELIVERY_PER_MILE_CENTS = 150;
-/** Row 29: the size add-on per item: small $0, large $20, extra large (two people) $40. */
-export const DELIVERY_SIZE_CENTS: Record<DeliverySize, number> = { small: 0, large: 2000, xl: 4000 };
+/**
+ * The delivery fee for one checkout, to one door, at any distance (owner 2026-12-11): $5, or $50 when any item is large
+ * or extra large. Never an add-on per item or per mile.
+ */
+export const DELIVERY_PRICE_CENTS: Record<DeliverySize, number> = { small: 500, large: 5000, xl: 5000 };
 
-/** The delivery fee for one checkout (row 38: one base + miles, size add-ons per item). */
-export function deliveryPriceCents(roadMiles: number, sizes: readonly DeliverySize[]): number {
-  const miles = Math.max(1, Math.ceil(Number.isFinite(roadMiles) ? roadMiles : 1));
-  return DELIVERY_BASE_CENTS + DELIVERY_PER_MILE_CENTS * miles + sizes.reduce((sum, s) => sum + (DELIVERY_SIZE_CENTS[s] ?? 0), 0);
+export function deliveryPriceCents(sizes: readonly DeliverySize[]): number {
+  return Math.max(DELIVERY_PRICE_CENTS.small, ...sizes.map((s) => DELIVERY_PRICE_CENTS[s] ?? 0));
 }
 
 /**

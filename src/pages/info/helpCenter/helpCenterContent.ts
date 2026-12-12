@@ -152,8 +152,9 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     title: "Something I bought never arrived", // V-642
     steps: [
       "Open the order under Declutter › Buying. Every pickup or delivery happens within 7 days of paying.",
-      "If no Helpr takes a delivery within 48 hours, what you paid for delivery comes back, and you pick it up at the seller's door or cancel the sale for a refund.",
-      "If the seller doesn't show, report a problem from the order before the sale is final. The money stays held while we look at both sides, and a seller who doesn't show means everything back at the seller's cost.",
+      "If no Helpr takes a delivery within 48 hours, what you paid for delivery comes back, and you pick it up or meet the seller at a public place, or cancel the sale for a refund.",
+      // FTU-0809: the no-show button is the quick way (24 hours, then the refund), not Report a problem.
+      "If the seller doesn't show, tap They didn't show on the order 15 minutes after the time. The seller has 24 hours to answer. If they don't, you get everything back.",
     ],
   },
   // FTU-1536 (first-time audit 12-3): every tile was for someone who paid. A Helpr's or seller's commonest problem,
@@ -298,7 +299,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "How do I sell?",
-        a: `List your own used household things with 1 to 12 photos you took, a price from $1 to $1,000 and a private lowest price you'll accept. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start on: an unsold item's price drops each evening by 5%, stopping above your lowest price. You can pick a bigger step (up to 20%) or turn drops off in Declutter settings. You set up payouts with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
+        a: `List your own used household things with 1 to 12 photos you took, a price from $1 to $1,000 and a private lowest price you'll accept. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start on: an unsold item's price drops each evening by 5%, and never goes below your lowest price, which starts at half your asking price. You can pick a bigger step (up to 20%) or turn drops off in Declutter settings. You set up payouts with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
       },
       {
         // FTU-0862: the not-allowed list, findable before a listing is flagged (the Terms row's list, notAllowed.ts).
@@ -307,7 +308,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "How do I get the item?",
-        a: "Each listing says which of these it offers, with the same names as the Filters: Porch pickup (the seller leaves it out and posts a photo), Meet at a safe spot (a public place, no home address shared), Helpr delivery, or Seller delivers when the seller offers it. Shipping isn't offered. Every pickup or delivery happens within 7 days of paying, and for a pickup at the seller's place you get the exact address right after you pay. If no Helpr takes a delivery within 48 hours, what you paid for delivery comes back, and you pick it up at the seller's door or cancel the sale for a refund.",
+        a: "Each listing says which of these it offers, with the same names as the Filters: Porch pickup (the seller leaves it out and posts a photo), Meet at a safe spot (a public place, no home address shared), Helpr delivery, or Seller delivers when the seller offers it. Shipping isn't offered. Every pickup or delivery happens within 7 days of paying, and for a pickup at the seller's place you get the exact address right after you pay. If no Helpr takes a delivery within 48 hours, what you paid for delivery comes back, and you pick it up or meet the seller at a public place, or cancel the sale for a refund.",
       },
       {
         q: "What if something's wrong with my item?",
@@ -394,14 +395,9 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "When do I get paid?",
-        // WAS: "Same-day transfer to your bank if your payout account is set
-        // up." Instant Payout is a PAID membership feature — enforced
-        // server-side to Basic/Pro/Elite in
-        // supabase/functions/instant-payout/index.ts (`entitled`, 403
-        // `membership_required`) — and it charges a fee. A free Helpr reading
-        // the old sentence expected same-day money that does not exist for
-        // them, which is the worst possible thing to be wrong about on the
-        // "When do I get paid?" question.
+        // Bank only (owner 2026-12-11): every payout goes to the bank and takes a
+        // few business days; nobody is sold a faster way, and no line calls it
+        // free (src/test/noInstantCashOut.test.ts).
         // "standard payouts are always free" was false for the FIRST one:
         // `process-scheduled-payouts/index.ts:103-111` deducts a one-time
         // onboarding fee (`platform_settings.onboarding_fee_cents`) from a
@@ -409,8 +405,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // DB setting, so any figure typed into this file would be a hardcode
         // that can silently go stale, which is the whole defect class this
         // file's guards exist to stop. "The standard schedule" is now named:
-        // STANDARD_PAYOUT_WINDOW, the same constant InstantPayoutDialog and
-        // PayoutHistory interpolate.
+        // STANDARD_PAYOUT_WINDOW (src/lib/payoutTiming.ts).
         a: `You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after the person who posted the job approves it. Your bank shows it ${STANDARD_PAYOUT_WINDOW}. ${SETUP_FEE_PHRASE.charAt(0).toUpperCase()}${SETUP_FEE_PHRASE.slice(1)} comes out of your first payout, unless you already paid it on a job you posted.`,
       },
       {

@@ -42,9 +42,9 @@ export const enNotifPrefs = {
   "np.d.messages": "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts. A job chat is emailed with the first reminder.",
   "np.d.transit_updates": "As your Helpr heads your way. Email is off unless you turn it on.",
   "np.d.work_status": "When the work starts and when it's marked done.",
-  "np.d.payments": "Finished jobs, refunds and saved cards.",
-  "np.d.financial_alerts": "Money held for a job, payout setup, payouts and tips.",
-  "np.d.declutter_listings": "When a listing waits for a check or is taken down.",
+  "np.d.payments": "Job receipts and refunds.",
+  "np.d.financial_alerts": "The hold and charge on your card for a job you post, payout setup, payouts and tips.",
+  "np.d.declutter_listings": "When your listing goes live, renews, comes down or needs a check. Also price tips, haul-away and \"still available?\" checks on your free items. Emails only come when a listing needs a check or comes down.",
   "np.d.declutter_offers": "Offers and counteroffers, asks for your free items, and changes to items you offered on.",
   "np.d.declutter_questions": "Questions on your listings, and sellers' answers to yours.",
   "np.d.declutter_sales": "Both sides: checkout deadlines when you buy, items sold and order messages. Sale and payout receipts are always emailed.",
@@ -184,7 +184,7 @@ export const enNotifPrefs = {
   "np.d.job_applications": "When someone applies to a job you posted, or withdraws.",
   "np.d.job_updates": "New times, cancellations, expiring posts and other changes to jobs you posted or are booked on.",
   "np.d.reviews": "When someone reviews you, and reminders to leave yours.",
-  "np.d.system_alerts": "Warnings about payments and payouts, disputes and account holds.",
+  "np.d.system_alerts": "Warnings about payments and payouts, disputes, account holds, application results and replies from our support team.",
   "np.d.promotions": "News and offers from Louisiana Helpr. Turning this off never stops job or sale updates.",
   // V-358 / FTU-0491 (fix queue Q3-16): the page's intro and one-line summary.
   "np.intro": "Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below.",
@@ -241,6 +241,10 @@ export const enNotifPrefs = {
   // JOB-611 (fix queue 12-03 Q4-61): why the test push was held back.
   "np.tr.pushOff": "the Push switch on the All notifications row is off",
   "np.tr.quietHours": "quiet hours are on until {time}",
+  // Fix queue Q4-48: V-359 the Job reminders column head; V-360 the phone box's hint and example.
+  "np.jr.colHead": "App + email + text",
+  "np.sms.phonePlaceholder": "Your mobile number",
+  "np.sms.phoneExample": "Example: (225) 555-0123",
 } as const;
 
 addEnglish(enNotifPrefs);

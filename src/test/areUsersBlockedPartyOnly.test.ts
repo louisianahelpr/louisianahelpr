@@ -117,6 +117,7 @@ const EXPECTED_CALLERS = [
   // prices as service_role) and it gets the real answer through the pg_trigger_depth() > 0 arm.
   "declutter_price_drop_alert",
     "declutter_question_notice",
+    "declutter_question_tells_manager",
   // The Free change (Q2487, 20261030064021): the caller (declutter_assert_member() / auth.uid()) and the seller or asker.
   "declutter_request_free",
   "declutter_respond_offer",
@@ -165,8 +166,12 @@ const EXPECTED_CALLERS = [
   // Go online (20261027203030, Train D): the AFTER INSERT trigger on helpr_tasks passes (an online
   // Helpr, the new task's buyer / seller); neither is necessarily auth.uid()
   // and it gets the real answer through the pg_trigger_depth() > 0 arm.
+  // DEC-207 (20261210130000): the buyer's review of the delivery Helpr; v_uid := auth.uid() (the task's customer) is one
+  // argument, the task's helpr_id the other.
+  "helpr_task_leave_review",
   "helpr_task_offer_online",
   "helpr_task_pickup_windows", // 20261028232930: the Helpr's Accept picker; passes the caller (v_uid) as one side
+  "helpr_task_review_open", // DEC-207 (20261210130000): the same pair as helpr_task_leave_review, read before the stars show
   "helpr_task_same_pickup_slot", // 20261030152601: the same filter on the Accept card; passes the caller (v_uid) as one side
   "helpr_task_send_message", // 20261031231948 (BUY-36, the delivery chat): v_uid := auth.uid() is one argument, a party of the task the other
   // Delivery tips (Q2453, 20261028014848): v_uid := auth.uid() (the delivery's buyer) is one argument,

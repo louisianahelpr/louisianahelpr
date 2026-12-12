@@ -104,7 +104,7 @@ describe("the photo draft and price suggestion (lead 11-01: the same as Sell one
       conditionStars: 4, priceDollars: 25, priceReason: "Garage-sale price for a used oak chair", flagged: false,
     });
     const { container } = mount();
-    fireEvent.click(await screen.findByRole("button", { name: "Add listing for Ann" }));
+    fireEvent.click(await addEnabled());
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(["x"], "chair.jpg", { type: "image/jpeg" })] } });
     await waitFor(() => expect(aiLib.requestAiDraftFromPhotos).toHaveBeenCalledTimes(1));
@@ -113,3 +113,10 @@ describe("the photo draft and price suggestion (lead 11-01: the same as Sell one
     expect(screen.getByText("Suggested price: $25")).toBeTruthy();
   });
 });
+
+
+async function addEnabled(): Promise<HTMLElement> {
+  const add = await screen.findByRole("button", { name: "Add listing for Ann" });
+  await waitFor(() => expect(add).not.toBeDisabled());
+  return add;
+}

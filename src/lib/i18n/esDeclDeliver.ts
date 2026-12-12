@@ -334,4 +334,18 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.q462.endClosedSeller": "Esta entrega se cerró antes de llegar al comprador.",
   // Fix queue 12-03 Q4-54 DEC-526.
   "ddw.add.stillBooked": "Sigue reservado. Cancélelo en sus trabajos si ya no lo necesita.",
+  // DEC-207 (fix queue 1203, Q4-11).
+  "ddw.hr.q": "¿Qué tal la entrega de {who}?",
+  "ddw.hr.open": "Califique la entrega de {who}",
+  "ddw.hr.note": "Opcional. Qué salió bien o qué podría mejorar.",
+  "ddw.hr.noteLabel": "Unas palabras (opcional)",
+  "ddw.hr.send": "Enviar calificación",
+  "ddw.hr.sending": "Enviando...",
+  "ddw.hr.thanks": "Gracias. Su calificación de {who} quedó guardada.",
+  "ddw.hr.shows": "Gracias por calificar a {who}. Cuenta en sus estrellas 14 días después de la entrega.",
+  "ddw.hr.errAlready": "Ya calificó esta entrega.",
+  "ddw.hr.errNotYet": "Puede calificar la entrega cuando toque Lo recibí.",
+  "ddw.hr.errClosed": "Las calificaciones cierran 14 días después de la entrega.",
+  // DEC-195 (owner 12-11).
+  "dnh.bodyMeet": "Le devolvemos los {delivery} de la entrega por donde pagó. Usted y el vendedor pueden verse en un lugar público. Escríbale para acordar el lugar y la hora, y reserve esa hora antes del {date}. O cancele la venta. Cuando reserve una hora, la venta sigue adelante.",
 };

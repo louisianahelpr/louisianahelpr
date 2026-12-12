@@ -10,7 +10,7 @@
  * @mutate src/hooks/useImpersonation.ts | safeStorage.removeItem(IMPERSONATION_KEY);\n |
  * @mutate src/components/notificationPreferences/CategoryRow.tsx | item.key === "job_matches" ? "job-alerts" : null | null
  * @mutate src/components/notificationPreferences/useShowFollowScroll.ts |     setHighlighted(true);\n |
- * @mutate supabase/migrations/20261206145639_declutter_question_emails.sql | 'declutter_refunds', 'declutter_questions') | 'declutter_refunds')
+ * @mutate supabase/migrations/20261211190000_q4_48_sale_waiting_for_check_emailed.sql | 'declutter_refunds', 'declutter_questions') | 'declutter_refunds')
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => (card.none ? setNeedCard(true) : ask.mutate())} | onClick={() => ask.mutate()}
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx |       {live && card.none && <BundleCardStep | {false && <BundleCardStep
  * @mutate src/lib/declutter/afterCard.ts |     return { afterBundle: saved ? "saved" : "cancelled", ...(ids ? { afterBundleIds: ids } : {}) }; |     return null;

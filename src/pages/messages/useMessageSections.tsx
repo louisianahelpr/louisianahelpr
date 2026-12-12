@@ -18,7 +18,7 @@ import type { SectionEmpty } from "@/components/messages/SectionInboxEmpty";
 import { deepLinkPersonLead } from "@/components/messages/DeepLinkPersonNotice";
 import type { DeepLinkPerson } from "@/pages/messages/messagesData/personOnlyLink";
 import { fetchMyOrderTalks, MY_ORDER_TALKS_KEY } from "@/lib/declutter/orderTalk";
-import { unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
+import { ORDER_TALKS_UNREAD_EVENT, unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
 import { fetchShopTalkSummary, SHOP_TALKS_SUMMARY_KEY, SHOP_TALKS_UNREAD_EVENT } from "@/lib/shops/talkUnread";
 import {
   coerceInboxFilter,
@@ -119,6 +119,11 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   useEffect(() => {
     if (typeof freshShopUnread === "number") window.dispatchEvent(new CustomEvent(SHOP_TALKS_UNREAD_EVENT, { detail: { unread: freshShopUnread } }));
   }, [freshShopUnread, shopSummary.dataUpdatedAt]);
+  // DEC-464: the badge takes this fresh count of unread order chats too, so it agrees with the Unread chip.
+  const freshOrderUnread = orderTalks.data ? unreadOrderTalks(orderTalks.data).length : undefined;
+  useEffect(() => {
+    if (typeof freshOrderUnread === "number") window.dispatchEvent(new CustomEvent(ORDER_TALKS_UNREAD_EVENT, { detail: { unread: freshOrderUnread } }));
+  }, [freshOrderUnread, orderTalks.dataUpdatedAt]);
   // Owner 2026-10-21: no chip for a section that isn't open yet (Declutter / Shops / Homes while their switch is
   // off), unless the member already has threads there, so no thread is ever unreachable by its chip.
   const tabs = messageSectionTabs(visible.map((s) => s.key), prefs.order, jobThreads).filter(

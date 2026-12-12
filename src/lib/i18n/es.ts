@@ -24,11 +24,13 @@ import { esMoneyTiles } from "./esMoneyTiles";
 import { esChatEvents } from "./esChatEvents";
 import { esSellForm } from "./esSellForm";
 import { esDeclOffers } from "./esDeclOffers";
+import { esOfferCards } from "./esOfferCards";
 import { esDeclSell } from "./esDeclSell";
 import { esDeliverId } from "./esDeliverId";
 import { esDeliverFee } from "./esDeliverFee";
 import { esDeclPayout } from "./esDeclPayout";
 import { esDeclTop5 } from "./esDeclTop5";
+import { esDeclShip } from "./esDeclShip";
 import { esTodos } from "./esTodos";
 import { esListingParts } from "./esListingParts";
 import { esTracker } from "./esTracker";
@@ -96,11 +98,13 @@ export const es: Record<MsgKey, string> = {
   ...esChatEvents,
   ...esSellForm,
   ...esDeclOffers,
+  ...esOfferCards,
   ...esDeclSell,
   ...esDeliverId,
   ...esDeliverFee,
   ...esDeclPayout,
   ...esDeclTop5,
+  ...esDeclShip,
   ...esTodos,
   ...esListingParts,
   ...esTracker,

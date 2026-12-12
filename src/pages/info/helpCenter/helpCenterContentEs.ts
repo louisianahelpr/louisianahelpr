@@ -136,8 +136,8 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     title: "Algo que compré nunca llegó",
     steps: [
       "Abra el pedido en Declutter › Comprando. Toda recogida o entrega se hace dentro de los 7 días después de pagar.",
-      "Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge en la puerta del vendedor o cancela la venta con reembolso.",
-      "Si el vendedor no se presenta, reporte un problema desde el pedido antes de que la venta sea definitiva. El dinero sigue retenido mientras revisamos las dos partes, y si el vendedor no se presenta, se le devuelve todo a costa del vendedor.",
+      "Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge o se ve con el vendedor en un lugar público, o cancela la venta con reembolso.",
+      "Si el vendedor no se presenta, toque No se presentó en el pedido 15 minutos después de la hora. El vendedor tiene 24 horas para responder. Si no responde, se le devuelve todo.",
     ],
   },
   {
@@ -245,7 +245,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cómo vendo?",
-        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó, un precio de $1 a $1,000 y un precio mínimo privado que esté dispuesto a aceptar. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan activadas: el precio de un artículo sin vender baja cada tarde un 5%, y se detiene antes de llegar a su precio mínimo. Puede escoger una rebaja más grande (hasta 20%) o desactivar las rebajas en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
+        a: `Publique sus propias cosas usadas de la casa con 1 a 12 fotos que usted tomó, un precio de $1 a $1,000 y un precio mínimo privado que esté dispuesto a aceptar. La publicación sale en cuanto la publica. Los compradores ven el nombre de su zona, nunca su dirección. Las rebajas de precio empiezan activadas: el precio de un artículo sin vender baja cada tarde un 5%, y nunca baja de su precio mínimo, que empieza en la mitad de su precio. Puede escoger una rebaja más grande (hasta 20%) o desactivar las rebajas en Ajustes de Declutter. Configura los pagos con Stripe en su primera venta pagada, y recibe el precio completo del artículo: el comprador paga encima un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra.`,
       },
       {
         q: "¿Qué no puedo vender?",
@@ -253,7 +253,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cómo recibo el artículo?",
-        a: "Cada publicación dice cuáles de estas opciones ofrece, con los mismos nombres que los Filtros: Recoger en el porche (el vendedor lo deja afuera y publica una foto), En un lugar seguro (un lugar público, sin compartir la dirección de la casa), Entrega con Helpr, o El vendedor lo entrega cuando el vendedor lo ofrece. No se ofrece envío. Toda recogida o entrega se hace dentro de los 7 días después de pagar, y si la recogida es en casa del vendedor, recibe la dirección exacta justo después de pagar. Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge en la puerta del vendedor o cancela la venta con reembolso.",
+        a: "Cada publicación dice cuáles de estas opciones ofrece, con los mismos nombres que los Filtros: Recoger en el porche (el vendedor lo deja afuera y publica una foto), En un lugar seguro (un lugar público, sin compartir la dirección de la casa), Entrega con Helpr, o El vendedor lo entrega cuando el vendedor lo ofrece. No se ofrece envío. Toda recogida o entrega se hace dentro de los 7 días después de pagar, y si la recogida es en casa del vendedor, recibe la dirección exacta justo después de pagar. Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge o se ve con el vendedor en un lugar público, o cancela la venta con reembolso.",
       },
       {
         q: "¿Y si algo está mal con mi artículo?",

@@ -1,4 +1,6 @@
 import { useEffect, useId, useState } from "react";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 // A plain Dialog, NOT a confirm — no `role="alertdialog"`. A confirm's
 // buttons auto-close it (see MaybeClose in dialog.tsx); this one collects a
 // free-text reason first, so its Cancel is wrapped in <DialogClose> and its
@@ -29,6 +31,7 @@ import { blockUser } from "@/lib/userBlocks";
 // charged, so it is read, never restated.
 import { computeCancellationFee } from "../../supabase/functions/_shared/cancellationFee";
 import { formatPriceExact } from "@/lib/format";
+import { BlockBuyerWaitingSales, BlockSellerWaitingNotice, useBlockWaitingSales } from "@/components/declutter/BlockWaitingSales";
 
 /** Who the sheet is about. `muteInstead` is set where a thread exists to mute (the chat), see F428. */
 export type BlockTarget = { id: string; name: string; muteInstead?: () => void };
@@ -144,19 +147,19 @@ export function BlockUserDialog({
     };
   }, [open, blockedUserId]);
 
-  // Resolves `true` only when the block landed — "Block and report" keys
+  // Resolves `true` only when the block landed — t("msg.blk.blockReport") keys
   // off this so a failed block never proceeds into the report flow.
   const handleBlock = async (): Promise<boolean> => {
     setSubmitting(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        toast.error("Sign in to continue.");
+        toast.error(t("msg.blk.signIn"));
         return false;
       }
       const result = await blockUser(user.id, blockedUserId, reason.trim() || undefined);
       if (!result.ok) {
-        toast.error(result.error || "Couldn't block this person — try again?");
+        toast.error(result.error || t("msg.blk.failed"));
         return false;
       }
 
@@ -175,13 +178,15 @@ export function BlockUserDialog({
   };
 
   const hasJobs = activeJobCount !== null && activeJobCount > 0;
+  // DEC-501: the Declutter sales waiting at checkout between you (one read, shown in two places below).
+  const waitingSales = useBlockWaitingSales(open, blockedUserId);
   const lateTitle = jobs.find((j) => j.late)?.title;
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !submitting && onClose()}>
       <DialogContent>
         <DialogHero
-          title={<>Block {blockedUserName}?</>}
+          title={t("msg.blk.title", { name: blockedUserName })}
         />
         <div className="space-y-3 mt-2">
               <DialogBody>
@@ -195,41 +200,45 @@ export function BlockUserDialog({
                   // 13px body text above the bullets). Display only: the words and the numbers are unchanged.
                   <div role="alert" data-block-cost-notice="" className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/40">
                   <p className="not-italic font-sans font-semibold text-ds-15 leading-snug text-foreground">
-                    Blocking {blockedUserName} also cancels {activeJobCount} job{activeJobCount === 1 ? "" : "s"}.
+                    {activeJobCount === 1 ? t("msg.blk.cancels1", { name: blockedUserName }) : t("msg.blk.cancelsN", { name: blockedUserName, n: activeJobCount ?? 0 })}
                     {isPosterOnAny && (estimatedFee > 0 ? (
                       <>
-                        {" "}You will pay about{" "}
-                        <span className="tabular-nums" style={{ color: "hsl(var(--sienna-ink))" }}>${formatPriceExact(estimatedFee)}</span> for the Helpr&rsquo;s time and it counts as a strike against you.
+                        {" "}{t("msg.blk.pay1")}{" "}
+                        <span className="tabular-nums" style={{ color: "hsl(var(--sienna-ink))" }}>${formatPriceExact(estimatedFee)}</span> {t("msg.blk.pay2")}
                       </>
                     ) : (
-                      <> Nothing is kept for the Helpr&rsquo;s time and it isn&rsquo;t a strike.</>
+                      <> {t("msg.blk.noFee")}</>
                     ))}
                     {isHelprOnAny && (
-                      <> A job you were hired for that starts within 24 hours counts as a strike, the same as cancelling.</>
+                      <> {t("msg.blk.hiredStrike")}</>
                     )}
                   </p>
                   </div>
                 )}
+                {/* DEC-501 review: a seller's waiting sale is a strike, so it reads in the amber notice too. */}
+                <BlockSellerWaitingNotice rows={waitingSales} otherName={blockedUserName} />
                 <ul className="space-y-1 list-disc pl-5">
-                <li>You won&apos;t see their messages, applications, or profile.</li>
+                <li>{t("msg.blk.li1")}</li>
                 {/* Q2676 (audit 1102e row 9): both seats, never only the poster's ("apply to your jobs"). */}
-                <li>They can&apos;t apply to your jobs, offer you a job, or message you.</li>
-                <li>They won&apos;t be notified that you blocked them.</li>
+                <li>{t("msg.blk.li2")}</li>
+                <li>{t("msg.blk.li3")}</li>
                 {/* Owner 11-11 (F359h): what a block does to Declutter, as the server does it (migration 20261111195156
                     closes the open offers and trade offers between you; a paid order is not touched). */}
-                <li data-block-declutter="">Open Declutter offers and trades between you close. Paid orders still finish.</li>
+                <li data-block-declutter="">{t("msg.blk.li4")}</li>
+                {/* DEC-501: each sale you are buying that waits at checkout comes out of your cart, no strike. */}
+                <BlockBuyerWaitingSales rows={waitingSales} />
                 {hasJobs && jobs.length > 0 && (
                   // F428: the titles are a nested list, never a run-on. F260i: three show, late ones first and marked.
                   <li>
-                    Jobs cancelled:
-                    <ul className="list-[circle] pl-5" aria-label="Jobs that will be cancelled">
+                    {t("msg.blk.jobsCancelled")}
+                    <ul className="list-[circle] pl-5" aria-label={t("msg.blk.jobsAria")}>
                       {(showAllJobs ? jobs : jobs.slice(0, 3)).map((j, i) => (
-                        <li key={i}>&ldquo;{j.title}&rdquo;{j.late && <> (starts within 24 hours)</>}</li>
+                        <li key={i}>&ldquo;{j.title}&rdquo;{j.late && <> {t("msg.blk.late")}</>}</li>
                       ))}
                     </ul>
                     {!showAllJobs && jobs.length > 3 && (
                       <Button type="button" variant="ghost" size="sm" className="-ml-2 mt-1" onClick={() => setShowAllJobs(true)}>
-                        Show all {jobs.length} jobs
+                        {t("msg.blk.showAll", { n: jobs.length })}
                       </Button>
                     )}
                   </li>
@@ -238,10 +247,10 @@ export function BlockUserDialog({
                   // F260i: say WHICH job the amount is for; "(it starts within 24 hours)" never named one.
                   <li>
                     {lateCount === 1 && lateTitle ? (
-                      <>That covers &ldquo;{lateTitle}&rdquo;, which starts within 24 hours.</>
+                      <>{t("msg.blk.coversOne", { title: lateTitle })}</>
                     ) : (
-                      <>That covers {lateCount} job{lateCount === 1 ? " that starts" : "s that start"} within 24 hours.</>
-                    )}{" "}You get most of the rest back.
+                      <>{lateCount === 1 ? t("msg.blk.covers1") : t("msg.blk.coversN", { n: lateCount })}</>
+                    )}{" "}{t("msg.blk.restBack")}
                   </li>
                 )}
                 </ul>
@@ -251,15 +260,15 @@ export function BlockUserDialog({
               {onMuteInstead && (
                 <Button type="button" variant="outline" size="sm" className="w-full" disabled={submitting}
                   onClick={() => { onClose(); onMuteInstead(); }}>
-                  Mute instead
+                  {t("msg.blk.mute")}
                 </Button>
               )}
               <div className="space-y-1.5">
                 <label className="text-ds-13 font-sans font-medium text-muted-foreground block">
-                  Reason (optional, only our team sees it)
+                  {t("msg.blk.reason")}
                 </label>
                 <Textarea
-                  aria-label="Block reason (optional, admin-only)"
+                  aria-label={t("msg.blk.reasonAria")}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   rows={2}
@@ -279,7 +288,7 @@ export function BlockUserDialog({
                     className="mt-0.5"
                   />
                   <span id={`${reportId}-text`} className="text-ds-14 font-sans text-foreground">
-                    Also report {blockedUserName} to our team
+                    {t("msg.blk.alsoReport", { name: blockedUserName })}
                   </span>
                 </label>
               )}
@@ -298,7 +307,7 @@ export function BlockUserDialog({
             block", for the "Also report" box above). */}
         <DialogFooter>
           <DialogClose asChild>
-            <DialogSecondaryAction disabled={submitting}>Cancel</DialogSecondaryAction>
+            <DialogSecondaryAction disabled={submitting}>{t("msg.cancel")}</DialogSecondaryAction>
           </DialogClose>
           {/* ONE COMMIT (Q2682). Blocking is punitive and the blocker cannot undo it from this screen, so it takes the
               same `destructive` red as "Confirm No-Show". With "Also report" ticked the same button blocks, then opens
@@ -315,12 +324,12 @@ export function BlockUserDialog({
             {submitting ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Blocking…
+                {t("msg.blk.blocking")}
               </>
             ) : alsoReport && onReportAndBlock ? (
-              "Block and report"
+              t("msg.blk.blockReport")
             ) : (
-              "Block"
+              t("msg.blk.block")
             )}
           </DialogDestructiveAction>
         </DialogFooter>

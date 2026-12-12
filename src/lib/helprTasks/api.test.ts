@@ -8,8 +8,8 @@
  * real Postgres in src/test/pglite/declutterDelivery.pglite.mjs, and the price
  * formula is held to the SQL text below.
  *
- * @mutate src/lib/declutter/delivery.ts | export const DELIVERY_PER_MILE_CENTS = 150; | export const DELIVERY_PER_MILE_CENTS = 200;
- * @mutate src/lib/declutter/delivery.ts |   const miles = Math.max(1, Math.ceil(Number.isFinite(roadMiles) ? roadMiles : 1)); |   const miles = Math.max(0, Math.floor(Number.isFinite(roadMiles) ? roadMiles : 0));
+ * @mutate src/lib/declutter/delivery.ts | = { small: 500, large: 5000, xl: 5000 }; | = { small: 500, large: 2750, xl: 5000 };
+ * @mutate src/lib/declutter/delivery.ts | Math.max(DELIVERY_PRICE_CENTS.small, ...sizes | Math.max(0, ...sizes
  * @mutate src/lib/declutter/delivery.ts |   return roundPayoutDownCents(pay - Math.min(pay, Math.round((pay * 5) / 100) + 70)); |   return roundPayoutDownCents(pay - Math.round((pay * 5) / 100));
  * @mutate src/lib/declutter/delivery.ts |   return roundPayoutDownCents(pay - Math.min(pay, Math.round((pay * 5) / 100) + 70)); |   return pay - Math.min(pay, Math.round((pay * 5) / 100) + 70);
  * @mutate src/lib/helprTasks/api.ts |   if (!result.error) return result.data as T; |   return result.data as T;
@@ -92,21 +92,20 @@ import {
   uploadVehiclePhoto,
 } from "./api";
 import {
-  DELIVERY_BASE_CENTS,
-  DELIVERY_PER_MILE_CENTS,
-  DELIVERY_SIZE_CENTS,
+  DELIVERY_PRICE_CENTS,
   deliveryPriceCents,
   fetchDeliveryQuote,
   helprTakeHomeCents,
 } from "@/lib/declutter/delivery";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { newestFunction } from "@/test/helpers/parityReaders";
+import { blankSqlComments } from "@/test/helpers/blankNonCode";
 
 const ok = (data: unknown): Result => ({ data, error: null });
 const refused = (message: string): Result => ({ data: null, error: { message } });
 // The NEWEST definition of each priced function, never one migration by name
 // (src/test/guardsReadTheNewestMigration.test.ts): a later restatement must be graded.
-const PRICE_SQL = newestFunction("declutter_delivery_price_cents").body;
+const PRICE_SQL = newestFunction("declutter_helpr_delivery_cents").body;
 const FEE_SQL = newestFunction("helpr_task_fee_cents").body;
 
 beforeEach(() => {
@@ -119,20 +118,20 @@ beforeEach(() => {
 });
 
 describe("delivery price mirror (row 29) agrees with the SQL", () => {
-  it("uses the same constants as declutter_delivery_price_cents", () => {
-    expect(PRICE_SQL.length).toBeGreaterThan(50); // the body was read, not an empty match
-    expect(PRICE_SQL).toContain("SELECT 600 + 150 * greatest(COALESCE(p_miles, 1), 1)");
-    expect(PRICE_SQL).toContain("CASE s WHEN 'large' THEN 2000 WHEN 'xl' THEN 4000 ELSE 0 END");
-    expect([DELIVERY_BASE_CENTS, DELIVERY_PER_MILE_CENTS]).toEqual([600, 150]); // owner 2026-11-01: $6 + $1.50 a mile
-    expect(DELIVERY_SIZE_CENTS).toEqual({ small: 0, large: 2000, xl: 4000 });
+  it("uses the two flat prices declutter_helpr_delivery_cents charges (owner 2026-12-11)", () => {
+    expect(PRICE_SQL).toContain("SELECT CASE WHEN COALESCE(p_sizes, '{}'::text[]) && ARRAY['large', 'xl'] " +
+      `THEN ${DELIVERY_PRICE_CENTS.large} ELSE ${DELIVERY_PRICE_CENTS.small} END;`);
+    expect(DELIVERY_PRICE_CENTS).toEqual({ small: 500, large: 5000, xl: 5000 });
+    // No miles in it: the parameter is only in the signature.
+    expect(blankSqlComments(PRICE_SQL)).not.toContain("p_miles");
   });
 
-  it("prices one checkout: one base + miles, a size add-on per item", () => {
-    expect(deliveryPriceCents(1, ["small"])).toBe(750);
-    expect(deliveryPriceCents(10, ["small", "large", "xl"])).toBe(600 + 1500 + 6000);
-    expect(deliveryPriceCents(0, ["small"])).toBe(750);
-    expect(deliveryPriceCents(4.2, ["large"])).toBe(600 + 750 + 2000);
-    expect(deliveryPriceCents(Number.NaN, [])).toBe(750);
+  it("prices one checkout once: $5, or $50 when any item is large or extra large", () => {
+    expect(deliveryPriceCents(["small"])).toBe(500);
+    expect(deliveryPriceCents(["small", "small", "small"])).toBe(500);
+    expect(deliveryPriceCents(["small", "large", "xl"])).toBe(5000);
+    expect(deliveryPriceCents(["large", "large"])).toBe(5000);
+    expect(deliveryPriceCents([])).toBe(500);
   });
 
   it("the Helpr keeps the fee minus jobs' flat 5% + 70c (same as helpr_task_fee_cents), rounded down to the dollar", () => {

@@ -29,10 +29,9 @@ vi.mock("@/lib/haptics", () => ({ hapticError: vi.fn() }));
 
 import {
   RECIPIENT_NOT_ON_JOB_NOTICE,
-  RECIPIENT_NOT_ON_JOB_TOAST,
   RECIPIENT_RESTRICTED_NOTICE,
-  RECIPIENT_RESTRICTED_TOAST,
   fetchRecipientRestricted,
+  recipientRestrictedToast,
   useRecipientRestricted,
 } from "./recipientGate";
 import { ChatComposer } from "@/components/messages/chatView/ChatComposer";
@@ -219,7 +218,7 @@ describe("a send refused by the receiver gate", () => {
     await s.handlers.dispatchMessage(s.optimistic);
     expect(s.get().messages[0].sendStatus).toBe("refused");
     expect(s.get().active?.recipientRestricted).toBe(true);
-    expect(toastError).toHaveBeenCalledWith(RECIPIENT_RESTRICTED_TOAST);
+    expect(toastError).toHaveBeenCalledWith(recipientRestrictedToast(false));
   });
   it("stays retryable when the gate says the receiver is reachable", async () => {
     routeGate({ [APPLICANT]: true, [POSTER]: true });
@@ -235,7 +234,7 @@ describe("a send refused by the receiver gate", () => {
     const s = setup();
     await s.handlers.dispatchMessage(s.optimistic);
     expect(s.get().messages[0].sendStatus).toBe("failed");
-    expect(toastError).not.toHaveBeenCalledWith(RECIPIENT_RESTRICTED_TOAST);
+    expect(toastError).not.toHaveBeenCalledWith(recipientRestrictedToast(false));
   });
   it("a POSTER refused by the gate gets no retry and is told why, not 'only the poster can' (A3-B3)", async () => {
     routeGate({ [APPLICANT]: false, [POSTER]: true });
@@ -244,8 +243,8 @@ describe("a send refused by the receiver gate", () => {
     await s.handlers.dispatchMessage(s.optimistic);
     expect(s.get().messages[0].sendStatus).toBe("refused");
     expect(s.get().active?.recipientRestricted).toBe(true);
-    expect(toastError).toHaveBeenCalledWith(RECIPIENT_NOT_ON_JOB_TOAST);
-    expect(toastError).not.toHaveBeenCalledWith(RECIPIENT_RESTRICTED_TOAST);
+    expect(toastError).toHaveBeenCalledWith(recipientRestrictedToast(true));
+    expect(toastError).not.toHaveBeenCalledWith(recipientRestrictedToast(false));
   });
   it("a poster at the hourly cap keeps the retry (the gate refuses the poster too)", async () => {
     routeGate({ [APPLICANT]: false, [POSTER]: false });

@@ -20,6 +20,7 @@ import { openExternalUrl } from "@/lib/openExternalUrl";
 import { getPublicReturnUrl } from "@/lib/authRedirects";
 import { queryKeys } from "@/lib/queryKeys";
 import { useAuthReady } from "@/hooks/useAuthReady";
+import { useFeature } from "@/hooks/useFeature";
 import {
   fetchPayoutMethods,
   fetchPayoutStatus,
@@ -45,6 +46,7 @@ export function PayoutSetupForm({ onSettled }: {
 } = {}) {
   const qc = useQueryClient();
   const { user } = useAuthReady();
+  const bankTransfers = useFeature("bank_transfer_fee"); // OWN-8: on, Stripe no longer pays out daily; the line says what happens.
   const userId = user?.id;
   const [onboarding, setOnboarding] = useState(false);
   // Why the last "Set up payouts" press did not start, in the server's own words, shown under the
@@ -573,7 +575,8 @@ export function PayoutSetupForm({ onSettled }: {
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--bark))" }} />
               <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                {wordInLang("mny.ps.autoRun", "Job pay goes to your Stripe balance 3 days after the job is approved. Declutter sales and deliveries go there once they're done. Stripe then sends it to your default bank within 2 business days. Nothing to press.")}
+                {bankTransfers ? wordInLang("mny.ps.autoRunBank", "Job pay goes to your Stripe balance 3 days after the job is approved. Declutter sales and deliveries go there once they're done. When your balance reaches $100, it goes to your bank on its own and reaches it in a few business days.")
+                  : wordInLang("mny.ps.autoRun", "Job pay goes to your Stripe balance 3 days after the job is approved. Declutter sales and deliveries go there once they're done. Stripe then sends it to your default bank within 2 business days. Nothing to press.")}
               </p>
             </div>
           </div>}

@@ -1,4 +1,6 @@
 import { Pin } from "lucide-react";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 
 /**
  * A pinned thread's chip, beside the row's timestamp. It used to overlay the
@@ -10,7 +12,7 @@ export function PinnedChip() {
   return (
     <span
       role="img"
-      aria-label="Pinned"
+      aria-label={t("msg.pinnedOne")}
       data-testid="pinned-chip"
       className="inline-flex items-center justify-center w-4 h-4 rounded-full shrink-0"
       style={{

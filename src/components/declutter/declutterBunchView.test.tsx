@@ -1,5 +1,5 @@
 /**
- * @mutate src/components/declutter/DeclutterBunchView.tsx |       const c = await place.locate(pickupAddress);\n      // Only a change is saved | const c = { lat: 0, lng: 0 };\n      // Only a change is saved
+ * @mutate src/components/declutter/DeclutterBunchView.tsx |       const c = await place.locate(pickupAddress, { forPickup: true });\n      // Only a change is saved | const c = { lat: 0, lng: 0 };\n      // Only a change is saved
  * "Sell a bunch" screen (owner 2026-10-29: "upload all pictures for everything
  * they want to sell, ai does the forms and they review all at once before
  * submission"). /declutter/sell?mode=bunch:
@@ -12,7 +12,7 @@
  *   - "A bunch of things" is a choice in "What do you want to sell?" (DeclutterSellChooser, owner 2026-10-30).
  *
  * @mutate src/lib/declutter/bunch.ts |   return items.filter((it) => !bunchItemProblem(it)); |   return items;
- * @mutate src/components/declutter/DeclutterBunchView.tsx |       ?? (!attested ? t("lp.bv.tickBox") : null) |       ?? null
+ * @mutate src/components/declutter/DeclutterBunchView.tsx |       ?? (!(await tax.confirm()) ? t("lp.bv.tickBox") : null) |       ?? null
  * @mutate src/components/declutter/DeclutterBunchCard.tsx |       {item.flagged && ( |       {false && (
  * @mutate src/components/declutter/DeclutterBunchView.tsx |         setItems((its) => addSorted(its, made)); |         void made;
  * @mutate src/components/declutter/DeclutterBunchView.tsx |     if (!sorting) setPhotos((ps) => photosInItems(ps, items)); |     void photosInItems;
@@ -20,7 +20,8 @@
  * @mutate src/components/declutter/DeclutterBunchPhotos.tsx | alt="" draggable={false} loading="lazy" decoding="async" className="aspect-square w-full bg-photo-empty object-cover" data-bunch-thumb="" | alt="" className="aspect-square w-full bg-photo-empty object-cover" data-bunch-thumb=""
  * @mutate src/components/declutter/useBunchThumbs.ts |         const url = URL.createObjectURL(await bunchThumbnail(p.file)); |         const url = URL.createObjectURL(p.file);
  * @mutate src/pages/declutter/DeclutterSellPage.tsx |       ) : wantsBunch(params) ? ( |       ) : false ? (
- * @mutate src/components/declutter/DeclutterBunchCard.tsx | groups={CATEGORY_PICKER_GROUPS} triggerClassName="min-h-11 border-input px-3" /> | groups={CATEGORY_PICKER_GROUPS} />
+ * DEC-331: the category is the one-item form's drill-down (its headings listed in the card), sized like its fields.
+ * @mutate src/components/declutter/DeclutterBunchCard.tsx | labelHidden groups={CATEGORY_GROUPS} value={item.category} | labelHidden groups={[]} value={item.category}
  * Tester 10-30: opening the category picker in half a row left an empty column under Price and pushed Condition down.
  * @mutate src/components/declutter/DeclutterBunchCard.tsx | <div className="min-w-0 sm:col-span-2" data-bunch-category-row=""> | <div className="min-w-0" data-bunch-category-row="">
  */
@@ -28,6 +29,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+// TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
+vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
 // FTU-1232: the sell screen records its steps; never sent from a unit test.
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -42,6 +45,8 @@ const calls = { listed: [] as string[][] };
 // The one-time setup in front of posting is proved in sellerSetup.test.tsx; here, the form behind it.
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/components/declutter/SellerSetup", () => ({ SellerSetupGate: ({ children }: { children: React.ReactNode }) => children }));
+// FTU-0850: the server here can't mark a street or town point yet, so nothing may list on one (own-3.test.tsx: it can).
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), markRoughPickupPoint: async () => false }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => [], fetchSellerPorchPlaces: async () => [], fetchOrderPorchPlace: async () => null }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
@@ -96,6 +101,8 @@ vi.mock("@/lib/declutter/bunch", async (orig) => {
   };
 });
 
+// DEC-309 (Q4-79): the strikes gate in front of every sell route has its own test (src/test/fixQueue1203/q4-79.test.tsx).
+vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import DeclutterSellChooser from "./DeclutterSellChooser";
 import { BunchCard } from "./DeclutterBunchCard";
@@ -136,10 +143,11 @@ describe("Sell a bunch", () => {
     expect(cards[0].querySelector("[data-bunch-card]")).toBeNull();
     openRows();
     expect(cards[0].querySelector("[data-bunch-category-row]")!.className).toContain("sm:col-span-2");
-    // This card's fields are 44px: the picker's trigger is sized to match them.
-    const trigger = within(cards[0] as HTMLElement).getByRole("button", { name: "Category" }).className;
-    expect(trigger).toContain("min-h-11");
-    expect(trigger).toContain("border-input");
+    // DEC-331: the category is the one-item form's drill-down, its headings listed in the card, searchable in the card-look field.
+    const picker = within(cards[0] as HTMLElement).getByRole("group", { name: "Category" });
+    expect(picker.querySelectorAll("[data-category-heading]").length).toBeGreaterThan(2);
+    expect(within(picker).getByRole("searchbox").className).toContain("h-[52px]");
+    expect(within(cards[0] as HTMLElement).getByLabelText("Title").className).toContain("h-[52px]");
     // The tool answered the size, so it isn't asked.
     expect(within(cards[0] as HTMLElement).queryByLabelText("Size")).toBeNull();
     expect(cards[1].hasAttribute("data-flagged")).toBe(true);

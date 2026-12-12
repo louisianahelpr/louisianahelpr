@@ -32,7 +32,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { FailedPayoutLink, PayoutLineText } from "./FailedPayoutLink";
 import { PAYOUT_TRIES } from "@/lib/declutter/payoutWords";
 import type { CartLine } from "@/lib/declutter/api";
-import { invalidate, isFreeClaim, isTradeOrder, liveSalesFirst, paidOrdersFromCart, type PaidOrder } from "./paidOrders";
+import { invalidate, isFreeClaim, isTradeOrder, liveSalesFirst, meetsFromChat, noHelprFallback, paidOrdersFromCart, type PaidOrder } from "./paidOrders";
 import { OrderCardHead } from "./OrderCardHead";
 import {
   confirmHandover,
@@ -65,14 +65,14 @@ import { REVIEW_ACTION, useReviewAction } from "./useReviewAction";
 import { GotItSheet, GotItWaitsForPorchPhoto, PickedUpSheet, PutItOutSheet } from "./DeclutterHandoverSheets";
 import { GotItPickupPhoto } from "./GotItPickupPhoto";
 import { MeetupPanel } from "./DeclutterMeetup";
-import { noShowFrom, pickupTimeOver, porchDayIsNow, PorchDayPanel, porchPhotoDay } from "./DeclutterPorchDay";
-import { OrderPorchPlace } from "./DeclutterPorchPlaces";
+import { noShowFrom, pickupTimeOver, porchDayIsNow, PorchDayPanel, porchPhotoDay, porchPhotoDayOver } from "./DeclutterPorchDay";
+import { AfterSpotConfirmed, OrderPorchPlace } from "./DeclutterPorchPlaces";
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
 import { BuyerOrderHead, byBucket, refundStanding, type BuyerOrderView } from "./BuyingOrders";
 import { fetchRefundRequestView, refundedInFull, refundHoldsTheItem, refundTookItBack } from "@/lib/declutter/refundRequests";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { orderWhen } from "@/lib/declutter/timeLeft";
-import { DoorPickupTips, MeetupTips, PickupAddresses, SellerAfterActions } from "./DeclutterOrderBits";
+import { CancelFreePickup, DoorPickupTips, MeetupTips, PickupAddresses, SellerAfterActions } from "./DeclutterOrderBits";
 import { currentPosition } from "@/lib/declutter/position";
 import { useLinkedOrder, useScrollToLinkedOrder } from "./useLinkedOrder";
 // The delivery screens load on their own (Q178, 2026-10-17): imported statically from two Declutter screens, the shared
@@ -85,7 +85,7 @@ import { BookingPanel } from "./DeclutterBookingPanel";
 import { DeclutterProblemDecided, DeclutterProblemSides, DeclutterRefundPanel, OrderDeliveryPanel, ReturnLabelPanel, SellerDeliveryOrderPanel, ShipOrderPanel } from "./handoverLazyPanels";
 import type { CardAsk } from "./SellerDeliveryOrder";
 // Seller delivery (20261027153244) loads with its own orders only (Q178).
-import { NoShowAnswer, NoShowButton } from "./DeclutterNoShowAnswer";
+import { NoShowAnswer, NoShowButton, noShowKind } from "./DeclutterNoShowAnswer";
 import { NoHelprChoice } from "./DeclutterNoHelpr";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { useOrderControlScroll } from "./orderControlScroll";
@@ -245,7 +245,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   useScrollToLinkedOrder(cardRef, linked, () => setOpen(true));
   return (
     <article ref={cardRef} tabIndex={linked ? -1 : undefined} data-linked-order={linked ? "" : undefined} className="scroll-mt-3 rounded-[20px] border border-border bg-card p-4 space-y-3">
-      <OrderCardHead order={order} userId={userId} paidCents={view?.paidCents} />
+      <OrderCardHead order={order} userId={userId} paidCents={view?.paidCents} sellerOut={!!handoverRow.data?.seller_out} />
       {/* Boards 71/72: one tracker, where it stands and the money note, from the real handover row
           (delivery has its own, in OrderDeliveryPanel). */}
       {view && <BuyerOrderHead view={reviewNext ? { ...view, action: REVIEW_ACTION } : view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}
@@ -259,7 +259,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
         }} />}
       {problem && view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} otherSideAdded={otherSideAdded} />}
       {/* DEC-251: when we decided a refund request, the open refund panel already says so; the decision is said once. */}
-      {done && !problem && !(body && refundRequests && items > 0 && refund.data?.request?.admin_decided) && <Suspense fallback={null}><DeclutterProblemDecided orderId={order.orderId} side={order.side} /></Suspense>}
+      {done && !problem && !(body && refundRequests && items > 0 && refund.data?.request?.admin_decided) && <Suspense fallback={null}><DeclutterProblemDecided orderId={order.orderId} side={order.side} errorShownBelow={body} /></Suspense>}
       {/* Outside the folded body: the buyer's notice says "Print it from your order". */}
       {order.side === "buyer" && order.handover === "ship" && (order.status === "handed_over" || order.status === "refunded") && <Suspense fallback={null}><ReturnLabelPanel orderId={order.orderId} /></Suspense>}
       {done && order.side === "buyer" && order.handover === "delivery" && order.deliveryTaskId && <Suspense fallback={null}><OrderDeliveryPanel taskId={order.deliveryTaskId} side="buyer" orderId={order.orderId} tipOnly /></Suspense>}
@@ -349,7 +349,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {/* T9: while the seller has their 24 hours the time stands (the server refuses a move: no_show_waiting). */}
           {/* BUY-2 (owner 10-31): no Helpr took the delivery; the buyer may cancel instead (the buyer bears the card fee). A
               pickup order with a delivery fee is one (CartLine.delivery_cents is kept after the no-Helpr fallback). */}
-          {order.side === "buyer" && order.handover === "pickup_home" && order.lines.some((l) => (l.delivery_cents ?? 0) > 0) && !booking?.slot_start && !problem && <NoHelprChoice orderId={order.orderId} />}
+          {order.side === "buyer" && noHelprFallback(order) && !booking?.slot_start && !problem && <NoHelprChoice orderId={order.orderId} meet={meetsFromChat(order)} />}
           {problem ? null : noShowWaiting ? <BookingPanel order={order} booking={booking} frozen /> : order.handover === "porch" && booking?.pickup_day
             ? <PorchDayPanel orderId={order.orderId} side={order.side} booking={booking} fallback={<BookingPanel order={order} booking={booking} />}
                 noDays={<ProblemForm orderId={order.orderId} side={order.side} stage="waiting" />} />
@@ -363,21 +363,22 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {order.handover === "meetup" && !problem && !noShowWaiting && <MeetupTips side={order.side} /> /* DEC-166: the meetup's own tips */}
           {/* F378: the buyer's "Report it before you tap I got it" has its button; it opens the card's form below. */}
           {order.handover === "porch" && <PorchOutPhoto orderId={order.orderId} side={order.side} onProblem={problem ? undefined : () => { setAtHandover(true); setProblemOpen(true); }} />}
-          {booking?.slot_start && order.handover === "porch" && order.side === "seller" && <PorchPanel order={order} userId={userId} booking={booking} who={who} held={!!problem} />}
+          {booking?.slot_start && order.handover === "porch" && order.side === "seller" && <AfterSpotConfirmed orderId={order.orderId}><PorchPanel order={order} userId={userId} booking={booking} who={who} held={!!problem} /></AfterSpotConfirmed>}
           {booking?.slot_start && <HandoverPanel order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />}
           {/* Polish audit 11-27 #12: on the seller's open pickup sale, They didn't show and Report a problem join Message the
               buyer in ONE row of text buttons (SellerAfterActions), each with its own rules unchanged. */}
           {(() => {
             const noShow = booking?.slot_start && !problem
-              ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} who={who} quiet={sellerNextFirst} /> : null;
+              ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} who={who} quiet={sellerNextFirst} photoDayOver={order.handover === "porch" && porchPhotoDayOver(booking)} /> : null;
             // D2-9 (owner 2026-10-29): no "Report a problem" button until the booked pickup is over (pickupTimeOver). D2-2: none while a problem is open.
-            const report = !problem ? <ProblemForm orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
+            const report = !problem ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
               onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> : null;
             const answer = booking?.slot_start && !problem ? <NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} free={order.lines.every((l) => l.price_cents === 0)} /> : null;
             return sellerNextFirst
               ? <>{answer}<SellerAfterActions order={order} booking={booking} itemsCents={items} problemOpen={!!problem} refunded={fullRefund}>{noShow}{report}</SellerAfterActions></>
               : <>{noShow}{answer}{report}</>;
           })()}
+          {order.status === "paid" && !problem && !noShowWaiting && isFreeClaim(order) && <CancelFreePickup orderId={order.orderId} side={order.side} booking={booking} /> /* DEC-383 */}
         </>
       )}
       {/* Area 05 #2 (design audit 11-18): a refunded or cancelled order has nothing to move, so no "Need help moving it?"
@@ -465,8 +466,8 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
     return (
       <div className="space-y-2">
         {rule(t("dho.rule.now", { done }))}
-        <label htmlFor={fileId} className="block text-xs font-medium">{t("dho.photoLabel")}</label>
-        <PhotoPickButton id={fileId} picked={photo} disabled={pickedUp.isPending} onPick={setPhoto} />
+        {/* DEC-195: with no spot on the order the server can't place a photo (not_at_meetup), so none is asked for. */}
+        {!meetsFromChat(order) && <><label htmlFor={fileId} className="block text-xs font-medium">{t("dho.photoLabel")}</label><PhotoPickButton id={fileId} picked={photo} disabled={pickedUp.isPending} onPick={setPhoto} /></>}
         {/* Polish audit 11-27 #12: the seller's next step is the card's one full-width 48px filled button. */}
         <Button type="button" variant="primary" size="md" className="w-full" disabled={pickedUp.isPending} onClick={() => setAsking(true)} data-seller-next-button="">
           {done}
@@ -521,18 +522,15 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
   const free = order.lines.every((l) => l.price_cents === 0); // #6: no pay words on a free claim
   // LEAD-PORCH-SR: while a problem holds the money, the photo pays nobody; its label and hint stop saying it does.
   const payWords = !free && !held;
-  // Board 159: the seller checks the porch photo in "Put it out" before sending it.
   const [preview, setPreview] = useState<File | null>(null);
-  // Audit 1028 D1-5: once the seller's porch photo is in, the card stops asking for it (a retake stays possible).
-  // D1-4: before the booked day the server refuses the photo (porch_day_not_yet), so the card says the day instead.
-  // The same handover row and key PorchOutPhoto reads.
-  // FTU-1146 (Q3-18 review): the seller's only. A porch buyer's pickup photo sits inside the "I got it" sheet
-  // (GotItPickupPhoto), so "I got it" is the buyer card's one way to finish the sale.
+  // D1-5: once the porch photo is in the card stops asking (a retake stays possible); D1-4: before the booked day it says the day.
+  // FTU-1146: the seller's only (the buyer's pickup photo sits inside the "I got it" sheet).
   const handoverRow = useQuery({ queryKey: ["declutter", "handover", order.orderId], queryFn: () => fetchMyHandover(order.orderId) });
   const posted = !!handoverRow.data?.set_out_at;
   // Q2626: a porch TIME counts too: its day is the slot's (porchPhotoDay, the server's rule).
   const photoDay = porchPhotoDay(booking);
   const notYet = !posted && !!photoDay && !porchDayIsNow(photoDay);
+  const dayOver = porchPhotoDayOver(booking); // DEC-171: after the booked day the server takes no photo and no retake
   const photo = useMutation({
     mutationFn: async ({ file, note }: { file: File; note?: string }) => {
       // The seller's porch photo is taken at the address (since 20261028235709).
@@ -566,7 +564,10 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
     <div className="space-y-2">
       {/* A porch DAY is out all that day: no "out until" (owner 2026-10-28). A time booked before keeps it. */}
       {!booking.pickup_day && <PorchOutTime order={order} booking={booking} posted={posted} />}
-      {notYet ? (
+      {dayOver ? (
+        // DEC-171: photo in = nothing left; none = move the day while the one move is there, else talk to the buyer.
+        (held || !handoverRow.data || posted || handoverRow.data.no_show_reported_at) ? null : <p className="text-sm" data-porch-day-over="">{t(booking.pickup_day && (booking.seller_reschedules ?? 0) < 1 ? "dho.dayOverMove" : "dho.dayOverTalk")}</p>
+      ) : notYet ? (
         // Night audit sold states #3: the card's status line already says "Put it out <day> and post the porch photo";
         // this one says only what is not there yet.
         <p className="text-sm" data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p>

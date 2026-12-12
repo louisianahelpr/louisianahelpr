@@ -521,9 +521,10 @@ storm this matters more than at any other time — see §5.
 
 **5. Money claims.** Payment is held securely and released on confirmation. That
 is the whole permitted story. Do not describe fees, commission, payout timing,
-tax handling or instant payout in marketing without the owner confirming the
-current numbers, because those change in code and a stale fee claim in a live
-post is a pricing misrepresentation.
+tax handling in marketing without the owner confirming the current numbers,
+because those change in code and a stale fee claim in a live post is a pricing
+misrepresentation. Never mention instant payout or early cash-out: it does not
+exist (owner, 2026-12-11; every payout goes to the bank).
 
 **Fee claims drift in one direction, every time: toward "free."** Observed three
 times in a single session on 2026-09-03, each by a different agent acting in good

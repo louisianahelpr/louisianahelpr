@@ -23,8 +23,7 @@
  * @mutate src/components/declutter/SellItForMe.tsx | navigate(`/shops/${shopId}?talk=${talkId}&ask=quote`) | navigate(`/shops/${shopId}?talk=${talkId}`)
  * @mutate src/components/declutter/SellItForMe.tsx |   if (!loading && !shops.isError && list.length === 0) return null; |   if (!loading && !shops.isError && list.length === 0) return <button type="button">Hire a Helpr instead</button>;
  * @mutate src/components/declutter/SellItForMe.tsx |     if (underAge) {\n      explain("post");\n      return;\n    } | 
- * @mutate src/components/declutter/SellItForMe.tsx |     onHire();\n |     onOpenChange(false);\n
- * @mutate src/components/declutter/SellItForMe.tsx |     if (shopsOn) setOpen(true); |     setOpen(true);
+ * @mutate src/components/declutter/SellItForMe.tsx |     close(false);\n    setExplaining(true);\n |     close(false);\n
  * @mutate src/components/declutter/HelprListExplainSheet.tsx | navigate(sellForMePostJobPath()); | navigate("/post-job");
  * @mutate src/components/declutter/DeclutterHomeView.tsx |                 <SellChooserEntry movingOutOn={movingOutOn} />\n | \n
  * @mutate src/pages/post-job/useJobFormEffects.ts |     setCategory(p.category);\n    setTitle(kept?.title \|\| p.title); |     setTitle(kept?.title \|\| p.title);
@@ -121,8 +120,8 @@ describe("Sell it for me: the entry", () => {
   it("shows the plain-words entry while Declutter is on", () => {
     show();
     const entry = screen.getByTestId("sell-it-for-me-entry");
-    expect(entry).toHaveTextContent("Have a Helpr list it");
-    expect(entry).toHaveTextContent("A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.");
+    expect(entry).toHaveTextContent("Get help selling");
+    expect(entry).toHaveTextContent("Hire a local Helpr or ask a local business.");
   });
 
   it("is not there when the declutter switch is off for the viewer", () => {
@@ -169,7 +168,7 @@ describe("Sell it for me: A, hire a Helpr", () => {
     open();
     fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
     // Audit 10-30 #1: the explanation first, then the job.
-    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Post the job" }));
     expect(await screen.findByTestId("where")).toHaveTextContent("/post-job?sellForMe=1");
     expect(sellForMePostJobPath()).toBe("/post-job?sellForMe=1");
   });
@@ -236,10 +235,10 @@ describe("Sell it for me: B, ask a local business", () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(screen.queryByRole("status", { name: "Loading businesses" })).toBeNull();
     expect(screen.queryByTestId("sell-for-me-businesses")).toBeNull();
-    expect(screen.queryByText("Or ask a local business")).toBeNull();
+    expect(screen.queryByText("Ask a local business")).toBeNull();
     expect(within(sheet).getAllByRole("button", { name: /hire a( local)? helpr/i })).toHaveLength(1);
     fireEvent.click(screen.getByTestId("sell-for-me-hire-helpr"));
-    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Post the job" }));
     expect(await screen.findByTestId("where")).toHaveTextContent("/post-job?sellForMe=1");
   });
 
@@ -256,9 +255,9 @@ describe("Sell it for me: B, ask a local business", () => {
     state.shops = [shop("s1", "Bayou Consignment")];
     show();
     open();
-    // Audit 10-30 #21: one choice needs no sheet, so the explanation opens at once.
-    expect(await screen.findByRole("button", { name: "Continue" })).toBeInTheDocument();
-    expect(screen.queryByTestId("sell-for-me-hire-helpr")).toBeNull();
+    // FTU-0843: the one Get help selling sheet always opens; with Shops off it holds only the Helpr choice.
+    fireEvent.click(await screen.findByTestId("sell-for-me-hire-helpr"));
+    expect(await screen.findByRole("button", { name: "Post the job" })).toBeInTheDocument();
     expect(screen.queryByTestId("sell-for-me-businesses")).toBeNull();
     expect(state.browseCalls).toHaveLength(0);
   });
@@ -358,7 +357,7 @@ describe("Post a job reads ?sellForMe=1", () => {
 // Audit 11-10 F325 (High): the explain sheet said "post the listings from your own account. A Helpr never gets into
 // your account" while the job it prefills says the Helpr writes them "on my account" for the seller to approve (owner
 // POST-H3). Both now say the same true thing.
-// @mutate src/components/declutter/HelprListExplainSheet.tsx | line: "Be there, and approve each listing before it goes on sale. | line: "Be there, and post the listings from your own account. A Helpr never gets into your account. Approve each listing before it goes on sale.
+// @mutate src/lib/i18n/enSellForm.ts | "sf.hl.r2Line": "Be there, and approve each listing before it goes on sale. | "sf.hl.r2Line": "Be there, and post the listings from your own account. A Helpr never gets into your account. Approve each listing before it goes on sale.
 describe("F325: the explain sheet and the prefilled job agree on who writes the listings", () => {
   it("the sheet says the seller approves what the Helpr writes, never that the seller posts them alone", () => {
     const youDo = HELPR_LIST_ROWS.find((r) => r.title === "What you do")?.line ?? "";

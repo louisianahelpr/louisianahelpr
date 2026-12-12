@@ -19,6 +19,8 @@ import type { JobSystemEventKind } from "@/lib/jobSystemEvents";
    drift there is a row that renders "Job cancelled" beside an open composer. */
 import { stripSystemGlyphs } from "../jobStatusAnnouncement";
 import { getLang, useLanguage } from "@/lib/i18n/language";
+import { storedLabelInLang } from "../storedSystemLabel";
+import "@/lib/i18n/enMessages";
 
 /**
  * ONE treatment for every "the app is speaking" row in a thread.
@@ -80,7 +82,7 @@ export function normalizeStoredSystemMessage(content: string | null | undefined)
 } {
   const label = stripSystemGlyphs(content);
   const rule = STORED_ICON_RULES.find((r) => r.matches.test(label));
-  return { label, icon: rule?.icon ?? Info };
+  return { label: storedLabelInLang(label), icon: rule?.icon ?? Info };
 }
 
 export function SystemEventRow({

@@ -1,5 +1,5 @@
 /**
- * BUY-2 (owner 10-31): no Helpr took the delivery, so the sale became a pickup at the seller's home. The buyer chooses:
+ * BUY-2 (owner 10-31): no Helpr took the delivery, so the sale became a pickup at the seller's home (or a meetup, DEC-195). The buyer chooses:
  * book a pickup (the panel below), or cancel for a refund in which the BUYER bears the card fee. The sums are the
  * server's (declutter_no_helpr_choice, the same ones the refund records).
  *
@@ -27,7 +27,8 @@ import "@/lib/i18n/enDeclDeliver";
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** The buyer's choice after no Helpr took the delivery. Nothing for any other order. */
-export function NoHelprChoice({ orderId }: { orderId: string }) {
+/** `meet` (DEC-195, owner 12-11): the seller only meets up, so the fallback is a meetup set up in chat, never their home. */
+export function NoHelprChoice({ orderId, meet = false }: { orderId: string; meet?: boolean }) {
   const qc = useQueryClient();
   const choice = useQuery({ queryKey: ["declutter", "no-helpr", orderId], queryFn: () => fetchNoHelprChoice(orderId) });
   const [asking, setAsking] = useState(false);
@@ -43,8 +44,8 @@ export function NoHelprChoice({ orderId }: { orderId: string }) {
   // FTU-0985 (audit 12-03): a buyer who chose Helpr delivery often has no truck. The same rule as AddHelprPanel (its
   // switch, and "move" among the item's set-up kinds for a home pickup) decides the "No truck?" link; same query key.
   const addHelpr = useFeature("declutter_add_helpr");
-  const setup = useQuery({ queryKey: ["declutter", "setup-helpr", orderId], queryFn: () => fetchSetupHelpr(orderId), enabled: addHelpr && !!choice.data });
-  const canMove = addHelpr && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move");
+  const setup = useQuery({ queryKey: ["declutter", "setup-helpr", orderId], queryFn: () => fetchSetupHelpr(orderId), enabled: addHelpr && !meet && !!choice.data });
+  const canMove = addHelpr && !meet && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move");
   // Under 18 cannot post a job (Q1586(c)): the "No truck?" link to Post a job is greyed and a tap says why.
   const { underAge, explain, gatedProps } = useAgeGate();
   const c = choice.data;
@@ -56,7 +57,7 @@ export function NoHelprChoice({ orderId }: { orderId: string }) {
     <div className="space-y-2 rounded-xl border border-border px-3 py-2" data-no-helpr-choice="">
       <p className="text-ds-14 font-semibold">{t("dnh.title")}</p>
       <p className="text-ds-13">
-        {t("dnh.body", { delivery: formatPrice(c.delivery_refunded_cents), date: when(c.pickup_by) })}
+        {t(meet ? "dnh.bodyMeet" : "dnh.body", { delivery: formatPrice(c.delivery_refunded_cents), date: when(c.pickup_by) })}
       </p>
       {canMove && (
         <Link to={`/post-job?declutterOrder=${encodeURIComponent(orderId)}&help=move`} className="link-standard text-sm font-semibold underline underline-offset-2" data-no-helpr-move=""

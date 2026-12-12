@@ -9,9 +9,9 @@
  * @mutate src/components/declutter/SellPorchPlaces.tsx |   if (card) return count > 0 ? `${t("lp.pp.bothKinds")} ${all}` : `${more} ${t("lp.pp.bothKinds")}`; |   if (card) return count > 0 ? `${PLACES_BOTH_KINDS} This applies to all your listings.` : `${more} ${t("lp.pp.bothKinds")}`;
  * @mutate src/components/declutter/SellPorchPlaces.tsx | <p className="text-ds-14 font-semibold text-foreground">{t("lp.pp.title")}</p> | <p className="text-ds-14 font-semibold text-foreground">Pickup places</p>
  * @mutate src/components/declutter/SellPorchPlaces.tsx | aria-label={t("lp.pp.edit", { name: place.label })} | aria-label={`Edit ${place.label}`}
- * @mutate src/components/declutter/SellPorchPlaces.tsx | {usualRead.isLoading ? t("lp.pp.loadingTimes") : t("lp.pp.add")} | {usualRead.isLoading ? t("lp.pp.loadingTimes") : "Add a pickup place"}
+ * @mutate src/components/declutter/SellPorchPlaces.tsx | {usualRead.isLoading ? t("lp.pp.loadingTimes") : t("lp.pp.add")} | {usualRead.isLoading ? t("lp.pp.loadingTimes") : "Add a pickup address"}
  * @mutate src/components/declutter/SellPorchPlaces.tsx |             : t("lp.pp.nowEach", { hours: placeHoursLine(usual, null) })}{" "} |             : `Right now, buyers pick up at the address on each listing, ${placeHoursLine(usual, null)}.`}{" "}
- * @mutate src/components/declutter/SellPorchPlaces.tsx | {save.isPending ? t("lp.f.saving") : t("lp.pp.save")} | {save.isPending ? t("lp.f.saving") : "Save place"}
+ * @mutate src/components/declutter/SellPorchPlaces.tsx | {save.isPending ? t("lp.f.saving") : t("lp.pp.save")} | {save.isPending ? t("lp.f.saving") : "Save address"}
  * @mutate src/components/declutter/SellPorchDays.tsx | text-foreground">{t("lp.pd.onlyQ")}</label> | text-foreground">Porch only on some of these days?</label>
  * @mutate src/components/declutter/SellPorchDays.tsx | text-muted-foreground">{t("lp.pd.any")}</p> | text-muted-foreground">Buyers can pick any of your pickup days for porch pickup.</p>
  * @mutate src/components/declutter/SellDeliveryOffNotice.tsx |         {t("lp.do.note")}\n |         Buyers won't see "I'll deliver" until you turn on "I can deliver".\n
@@ -44,6 +44,7 @@ vi.mock("@/lib/declutter/sellerDefaults", async (orig) => {
   return { ...real, fetchSellerDefaults: async () => ({ ...real.SELLER_DEFAULTS, handovers: ["porch", "meetup"] }) };
 });
 vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => ({ areaLabel: "" }) }));
+vi.mock("@/lib/declutter/confirmSpot", async (orig) => ({ ...(await orig<object>()), fetchUnconfirmedSpots: async () => [] }));
 vi.mock("@/lib/declutter/porchDays", async (orig) => ({ ...(await orig<object>()), fetchMyPorchDays: async () => null }));
 vi.mock("@/lib/declutter/sellerDelivery", async (orig) => ({ ...(await orig<object>()), fetchMySellerDelivery: async () => ({ enabled: false }) }));
 vi.mock("@/lib/declutter/meetup", async (orig) => ({
@@ -77,7 +78,7 @@ describe("the draft form's pickup cards follow the member's language (F260q)", (
   it("English reads the old words, word for word", async () => {
     show();
     expect(await screen.findByText(/Right now, buyers pick up at the address on each listing, Every day 7:00 AM–9:00 PM\./)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Add a pickup place" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add a pickup address" })).toBeTruthy();
     expect(await screen.findByText("Porch only on some of these days?")).toBeTruthy();
     expect(screen.getByText("Buyers can pick any of your pickup days for porch pickup.")).toBeTruthy();
     expect(await screen.findByText(`Buyers won't see "I'll deliver" until you turn on "I can deliver" and set your delivery price.`)).toBeTruthy();
@@ -91,11 +92,11 @@ describe("the draft form's pickup cards follow the member's language (F260q)", (
     await ensureLangLoaded();
     show();
     expect(await screen.findByText(/Por ahora, los compradores recogen en la dirección de cada publicación, Todos los días 7:00 AM–9:00 PM\./)).toBeTruthy();
-    expect(screen.getByText(/Agregue un lugar de recogida para poner otros días u horas\./)).toBeTruthy();
-    expect(screen.getByText(/^¿Guarda cosas en más de un lugar\? Guarde hasta 5, cada uno con sus propios días y horas\. Los compradores eligen uno/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Agregar un lugar de recogida" }));
-    expect(screen.getByRole("button", { name: "Guardar lugar" })).toBeTruthy();
-    expect(screen.getByText("Agregue un nombre para guardar este lugar.")).toBeTruthy();
+    expect(screen.getByText(/Agregue una dirección de recogida para poner otros días u horas\./)).toBeTruthy();
+    expect(screen.getByText(/^¿Guarda cosas en más de una dirección\? Guarde hasta 5, cada una con sus propios días y horas\. Los compradores eligen una/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Agregar una dirección de recogida" }));
+    expect(screen.getByRole("button", { name: "Guardar dirección" })).toBeTruthy();
+    expect(screen.getByText("Agregue un nombre para guardar esta dirección.")).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.pp.hoursHead"])).toBeTruthy();
     expect(await screen.findByText(esListingParts["lp.pd.onlyQ"])).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.pd.any"])).toBeTruthy();
@@ -105,7 +106,7 @@ describe("the draft form's pickup cards follow the member's language (F260q)", (
     expect(screen.getByText(esListingParts["lp.ms.body"])).toBeTruthy();
     expect(await screen.findByText(esListingParts["lp.ms.police"])).toBeTruthy();
     expect(placeHoursLine([{ weekday: 6, starts: "09:00", ends: "12:00" }], null)).toBe("sáb 9:00 AM–12:00 PM");
-    expect(document.body.textContent).not.toMatch(/Pickup places|Your listings use|Add a pickup place|Save place|Porch only|Buyers can pick any|Buyers won't see|Meet spots|police safe exchange|Every day|Days and hours/);
+    expect(document.body.textContent).not.toMatch(/Pickup places|Your listings use|Add a pickup address|Save address|Porch only|Buyers can pick any|Buyers won't see|Meet spots|police safe exchange|Every day|Days and hours/);
   });
 
   it("Spanish: a saved place's row, its words and its edit/remove names", async () => {
@@ -115,7 +116,7 @@ describe("the draft form's pickup cards follow the member's language (F260q)", (
     show();
     expect(await screen.findByText(`${esListingParts["lp.pp.bothKinds"]} ${esListingParts["lp.pp.allListings"]}`)).toBeTruthy();
     expect(screen.getByText(esListingParts["lp.pp.daysRule"])).toBeTruthy();
-    expect(screen.getByText("Lugares para recoger en el porche")).toBeTruthy();
+    expect(screen.getByText("Sus direcciones de recogida")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Editar Casa" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Quitar Casa" })).toBeTruthy();
     expect(screen.getByText("sáb 9:00 AM–12:00 PM")).toBeTruthy();

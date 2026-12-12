@@ -85,7 +85,7 @@ describe("Q1-26: Declutter selling and Wanted posts", () => {
           savedSetup={{ hasSettings: true, pickup: { areaLabel: "Lafayette" } } as never}
           savedWindows={{ isSuccess: true, isError: false, data: [] } as never} savedWays={["porch"]}
           windows={[{ weekday: 6, starts: "09:00", ends: "12:00" }]} setWindows={() => {}} choices={choices as never}
-          ways={["porch"]} setWays={() => {}} sellerDeliveryOpen={false} attested={false} setAttested={() => {}}
+          ways={["porch"]} setWays={() => {}} sellerDeliveryOpen={false} tax={{ attested: false, setAttested: () => {}, askBox: true, checking: false, confirm: async () => false }}
           problem={null} blocked={false} listing={false} photoProgress={null} onList={() => {}} />
       </Wrap>,
     );

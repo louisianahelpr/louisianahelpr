@@ -1,0 +1,46 @@
+/**
+ * Declutter shipping words (ship.*): the shipped order's card (seller steps, buyer tracking) and the buyer's "Ship it
+ * to me" picker. Importing this file registers them with t() (enRegistry.ts). Spanish: esDeclShip.ts. (DEC-607: these
+ * two files were the last Declutter screens that printed English words from JSX in Spanish too.)
+ */
+import { addEnglish } from "./enRegistry";
+
+export const enDeclShip = {
+  "ship.loadingLabel": "Loading the label.",
+  "ship.delivered": "Delivered. You get paid 24 hours later if nothing's wrong.",
+  "ship.onItsWay": "On its way. {status}.",
+  "ship.inTransit": "In transit",
+  "ship.voided": "This label was cancelled. Don't ship it.",
+  "ship.making": "Your shipping label is being made.",
+  "ship.dropOff": "Drop it off at {carrier}",
+  "ship.by": "by {day}",
+  "ship.printPack": "Print the label and pack it",
+  "ship.shipBy": "Ship by {day}",
+  "ship.markedPacked": "Marked packed.",
+  "ship.labelLoadFail": "We couldn't load the label.",
+  "ship.tracking": "Tracking",
+  "ship.printLabel": "Print label",
+  "ship.packed": "Packed",
+  "ship.trackLoadFail": "We couldn't load the tracking.",
+  "ship.trackingLater": "The tracking number shows here once the label is made.",
+  "ship.carrierTracking": "{carrier} tracking",
+  "ship.track": "Track",
+  "ship.err.address_incomplete": "Fill in the street, city and ZIP.",
+  "ship.err.louisiana_only": "Shipping is for Louisiana addresses only.",
+  "ship.err.not_shippable": "One of these items can't be shipped. Pick another way to get it.",
+  "ship.err.parcel_too_big": "These items are too big to ship together. Pick another way to get it.",
+  "ship.err.seller_zip_missing": "The seller hasn't set where it ships from yet. Pick another way to get it.",
+  "ship.err.no_rates": "No shipping options for this address. Check it, or pick another way to get it.",
+  "ship.err.nothing_to_ship": "Nothing from this seller is waiting for checkout.",
+  "ship.day1": "about 1 day",
+  "ship.dayN": "about {n} days",
+  "ship.street": "Street address",
+  "ship.city": "City",
+  "ship.zip": "ZIP",
+  "ship.gettingPrices": "Getting prices…",
+  "ship.getPrices": "Get prices",
+  "ship.shipping": "Shipping",
+  "ship.holdsThirty": "Prices hold for 30 minutes.",
+} as const;
+
+addEnglish(enDeclShip);

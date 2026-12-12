@@ -33,7 +33,7 @@ import {
 import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, milesBetween, milesLabel } from "@/lib/declutter/distance";
-import { DeliveryPriceList } from "./DeliveryPriceList";
+import { DeliveryEstimateLine } from "./DeliveryEstimateLine";
 import {
   CATEGORY_LABEL,
   ConditionChip,
@@ -107,6 +107,8 @@ function FreeClaimPanel({ item }: { item: DeclutterItem }) {
 function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   return <Suspense fallback={null}><FreeRequestsForGiverLazy item={item} /></Suspense>;
 }
+// FTU-1763: after the pick, who is coming and when (DeclutterFreeClaim's chunk, loaded only on the giver's own page).
+const FreeGiverPicked = lazy(() => import("./DeclutterFreeClaim").then((m) => ({ default: m.FreeGiverPicked })));
 
 export default function ItemView({ itemId }: { itemId: string }) {
   const { user } = useCurrentUser();
@@ -235,14 +237,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
   const drop = planned && !(sellerState && sellerStateStopsDrops(sellerState, it.current_price_cents)) ? planned : null;
   // Owner mockup 11-01: the delivery line sits under Make an offer / Buy now, inside their card.
   // Helpr delivery is offered on every bought item while Declutter is open (the cart's own rule); a free item is
-  // claimed, never bought. A3-48 (owner 11-01 11:49 AM): the delivery price BY SIZE up front, this item's size marked,
-  // never an all-in total a member reads as the delivery charge ("from $70.20" on a $40 chair).
-  const deliveredLine = canAct && !free ? (
-    <div data-item-delivered="" className="space-y-1">
-      <p className="text-sm text-muted-foreground">{t("decl.item.deliveredAlone")}</p>
-      <DeliveryPriceList quote={null} size={it.delivery_size} />
-    </div>
-  ) : null;
+  // claimed, never bought. V-215 (owner 2026-12-11): one line with what delivering THIS item costs; never an all-in total a member reads as the delivery charge ("from $70.20" on a $40 chair, A3-48).
+  const deliveredLine = canAct && !free ? <DeliveryEstimateLine size={it.delivery_size} /> : null;
   const actions = (<>
     {/* Owner mockup 11-01: Make an offer (left) and Buy now (right) sit right under the price and place. */}
     {/* The Free section (20261027170717): a free item is claimed, never bought or offered on, and has no price hint. */}
@@ -470,6 +466,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
           {isSeller && it.status === "live" && free && <FreeRequestsForGiver item={it} />}
           {isSeller && (it.status === "live" || it.status === "paused") && <Suspense fallback={null}><SellerListingPanel item={it} coverUrl={urls[0] ?? null} onDeleted={() => navigate("/declutter?tab=selling")} /></Suspense>}
           {isSeller && user && it.status === "live" && it.accepts_trades === true && <Suspense fallback={null}><ItemTradeOffers itemId={it.id} userId={user.id} /></Suspense>}
+          {isSeller && user && free && (it.status === "sold" || it.status === "reserved") && <Suspense fallback={null}><FreeGiverPicked itemId={it.id} userId={user.id} waiting={it.status === "reserved"} /></Suspense>}
           {isSeller && it.status !== "live" && it.status !== "paused" && (
             <DeclutterNotice title={t("decl.yourListing", { status: sellerStatusLabel(it, tradedFor.get(it.id) ?? null) })}>
               {it.status === "pending_seller_approval" ? t("ip.helpPendingApproval") : statusHelp(it.status)}
@@ -560,7 +557,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             areaLabel={it.area_label}
             free={free}
             isSeller={isSeller}
-            showAddressNote={forSale && !boughtByMe}
+            showAddressNote={forSale && !boughtByMe && !(isSeller && free && it.status !== "live")}
             readTimes={forSale}
           />
 

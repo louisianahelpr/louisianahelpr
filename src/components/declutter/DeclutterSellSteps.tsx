@@ -9,6 +9,7 @@ import { ChoicePill } from "@/components/ui/ChoicePill";
 import { PRICE_DROP_RUN_UTC, dropStepCents } from "@/lib/declutter/priceDrop";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enListForSeller";
 
 /**
  * A step's Bodoni question and its one-line helper (spec §1.2, §3 "Step-by-step flows"). 20px, one size under the
@@ -86,8 +87,8 @@ export function ReviewRow({ title, body, onEdit }: { title: string; body: string
         <span className="block text-ds-13 text-muted-foreground">{body}</span>
       </span>
       {onEdit && (
-        <Button type="button" variant="ghost" size="sm" onClick={onEdit} aria-label={`Edit ${title.toLowerCase()}`} className="px-2 tracking-normal text-[hsl(var(--sage-ink))]">
-          Edit
+        <Button type="button" variant="ghost" size="sm" onClick={onEdit} aria-label={t("lfs.rv.editAria", { what: title.toLowerCase() })} className="px-2 tracking-normal text-[hsl(var(--sage-ink))]">
+          {t("lfs.rv.edit")}
         </Button>
       )}
     </li>

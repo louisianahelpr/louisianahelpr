@@ -6,8 +6,8 @@
  * "the Helpr's time" (never "your Helpr's"), and "Mute instead" as the FIRST button wherever a thread can be muted.
  * @mutate src/components/BlockUserDialog.tsx |               {onMuteInstead && ( |               {false && (
  * @mutate src/components/BlockUserDialog.tsx |                   onClick={() => { onClose(); onMuteInstead(); }}> |                   onClick={() => { onMuteInstead(); }}>
- * @mutate src/components/BlockUserDialog.tsx | )}{" "}You get most of the rest back. | )}
- * @mutate src/components/BlockUserDialog.tsx | for the Helpr&rsquo;s time and it counts | for your Helpr&rsquo;s time and it counts
+ * @mutate src/components/BlockUserDialog.tsx | )}{" "}{t("msg.blk.restBack")} | )}
+ * @mutate src/lib/i18n/enMessages.ts | for the Helpr’s time and it counts | for your Helpr’s time and it counts
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
@@ -78,7 +78,7 @@ describe("F428: the block sheet is a short list, with Mute instead first", () =>
   });
 
   // Owner 11-11 F359h: the sheet says what a block does to Declutter (20261111195156 closes open offers and trades).
-  // @mutate src/components/BlockUserDialog.tsx | <li data-block-declutter="">Open Declutter offers and trades between you close. Paid orders still finish.</li> | <li data-block-declutter="" />
+  // @mutate src/components/BlockUserDialog.tsx | <li data-block-declutter="">{t("msg.blk.li4")}</li> | <li data-block-declutter="" />
   it("F359h: the sheet says open Declutter offers and trades close and paid orders finish", async () => {
     const dialog = open();
     expect(await within(dialog).findByText("Open Declutter offers and trades between you close. Paid orders still finish.")).toBeTruthy();

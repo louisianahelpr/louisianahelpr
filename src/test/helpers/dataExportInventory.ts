@@ -167,6 +167,9 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   helpr_task_payouts: { by: ["helpr_id"] },
   // Q2453 (20261028014848): tips on deliveries, the tipper's and the Helpr's.
   helpr_task_tips: { by: ["tipper_id", "helpr_id"] },
+  // DEC-207 (20261210130000; exported by 20261211020100): the buyer's reviews of a delivery Helpr, and the Helpr's own
+  // once public (14 days after "I got it"), without the writer's id, as declutter_reviews is.
+  helpr_task_reviews: { by: ["reviewer_id", "reviewee_id"] },
   declutter_delivery_dropoffs: { by: ["buyer_id"] },
   // Declutter seller delivery (20261027153244, exported by 20261027153245): the seller's setting,
   // windows, days off and per-item switch; each delivery either side is on (a seller's copy drops
@@ -675,6 +678,8 @@ export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
   "shop_items.preorder_goal_by": { reason: "Shops preorders (20261108184654): a date (the goal's deadline), not a person; the item is the shop owner's and is exported with it" },
   "declutter_funnel_events.member_id": { reason: "Declutter buy funnel (20261108203450): the member's own analytics steps (item view, buy tap, checkout opened, back from Stripe; no content). OWED: added to export_my_data at its next restatement, as analytics_events and declutter_item_views are (lander 11-08, flagged to the lead)" },
   "job_missed_returns.reported_by": { reason: "Owner #4 (20261108214605): the member who reported a missed continue day (side, note, photos). OWED: added to export_my_data at its next restatement (lander 11-08, flagged to the lead), as shop_item_files and declutter_funnel_events are" },
+  "declutter_seller_set_points.seller_id": { reason: "FTU-0850 (20261211171158): a marker that one of the seller's own pickup points was set with \"I'm at this address\". The address and the point themselves are in the export already (declutter_porch_places, declutter_item_private); this adds no fact about the person beyond that" },
+  "declutter_rough_pickup_points.seller_id": { reason: "FTU-0850 (20261211171158): a marker that one of the seller's own pickup points is only the street or town, plus when they were reminded. The address and the point themselves are in the export already (declutter_porch_places, declutter_item_private); this adds no fact about the person beyond that" },
   "job_visits.helper_id": { reason: "Job visits (20261209235000, owner 12-09): the Helpr who asked to see the job (times, short note, status). OWED: added to export_my_data at its next restatement (flagged to the lead), as job_missed_returns is" },
   "job_visits.cancelled_by": { reason: "Job visits (20261209235000): which of the two called the visit off, on the same row as job_visits.helper_id. OWED with it to export_my_data at its next restatement" },
   "job_missed_returns.resolved_by": { reason: "the staff member who closed a missed continue day report (20261108214605), like job_approval_escalations.resolved_by; the job is the parties', exported with their jobs" },
@@ -790,6 +795,7 @@ export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
   "ban_evasion_matches.user_id": { reason: "Q1324: ABOUT another person: the banned account a card, bank or name match points at, with that account's ban reason and date (GDPR Art. 15(4)); admin-only so a person cannot learn whether a name or card belongs to a banned account" },
   "ban_settlement_queue.user_id": { reason: "Q1324: the staff queue for an automatic ban's jobs; the ban itself is exported via user_bans and the profile" },
   "ban_settlement_queue.decided_by": { reason: "Q1324: the staff member who confirmed or lifted the ban" },
+  "bank_transfer_schedules.user_id": { reason: "OWN-8 (20261211192358): the server's list of Stripe accounts the hourly bank-transfer sweep set to manual payouts, so only those are set back to daily; server only (RLS on, no member grant), and the schedule is the person's own Stripe setting, shown in their Stripe dashboard" },
   "payout_schedule_freezes.helper_id": { reason: "Q1221: the server's queue of Stripe payout-schedule changes a payout hold makes; the hold itself is exported in payout_holds, and the schedule is the person's own Stripe setting, shown in their Stripe dashboard" },
   "payout_schedule_freezes.requested_by": { reason: "Q1221: the staff member who placed or released the hold" },
   "job_match_queue.send_email": { reason: "a boolean (send the parish email or not), not a person: matched by name only" },

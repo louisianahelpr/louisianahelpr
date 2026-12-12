@@ -11,7 +11,7 @@
  * defects RED).
  */
 // @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | format('You paid %s for %s. %s', public.declutter_price_text(p_amount_cents + o.gift_cents), public.declutter_order_items_named(p_order_id),\n           public.declutter_paid_next_step(p_order_id)), | format('You paid %s for %s. Next: pick up your items at the time you chose.', public.declutter_price_text(p_amount_cents + o.gift_cents), public.declutter_order_items_named(p_order_id)),
-// @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql | 'Your free item is set. Next: choose when to pick it up. Nothing was charged.', | 'Your free item is set. Next: pick it up at the time you chose. Nothing was charged.',
+// @mutate supabase/migrations/20261211060200_ftu1761_free_card_checkout_and_pricing.sql | 'Your free item is set. Next: choose when to pick it up. Nothing was charged.', | 'Your free item is set. Next: pick it up at the time you chose. Nothing was charged.',
 // @mutate supabase/migrations/20261207235812_declutter_porch_paid_wait_for_out.sql |     WHEN EXISTS (SELECT 1 FROM public.declutter_bookings b WHERE b.order_id = o.id AND b.slot_start IS NOT NULL) THEN |     WHEN EXISTS (SELECT 1 FROM public.declutter_bookings b WHERE b.order_id = o.id) THEN
 // @mutate supabase/migrations/20261207235812_declutter_porch_paid_wait_for_out.sql | WHERE d.order_id = o.id AND d.status = 'booked' AND d.slot_start IS NOT NULL) | WHERE d.order_id = o.id)
 import { describe, it, expect } from "vitest";

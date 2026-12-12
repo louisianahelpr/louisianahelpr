@@ -10,6 +10,13 @@ import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/FieldError";
 import { Button } from "@/components/ui/button";
 import { SELL_FOR_ME_BLANKS, fillSellForMeBlank, sellForMeBlankValue, sellForMeItemCount, sellForMePriceRange } from "@/lib/declutter/sellForMe";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enSellForm";
+
+// FTU-1233 (fix queue 12-03, Q4-56): what the member reads comes from the dictionary. The answers written into the
+// description stay the English choices (fillSellForMeBlank matches the description's English lines).
+const BLANK_LABEL = { count: "sf.bl.countLabel", size: "sf.bl.sizeLabel" } as const;
+const SIZE_CHOICE = ["sf.bl.small", "sf.bl.furniture", "sf.bl.mix"] as const;
 
 export function SellForMeBlanks({ description, setDescription, refused = false }: {
   description: string;
@@ -17,6 +24,7 @@ export function SellForMeBlanks({ description, setDescription, refused = false }
   /** Continue was pressed with a blank left (POST-H15): each unanswered one says so in red, by the field itself. */
   refused?: boolean;
 }) {
+  useLanguage();
   const values = SELL_FOR_ME_BLANKS.map((b) => sellForMeBlankValue(description, b));
   if (values.some((v) => v === null)) return null;
   return (
@@ -24,14 +32,14 @@ export function SellForMeBlanks({ description, setDescription, refused = false }
       {SELL_FOR_ME_BLANKS.map((b, i) => {
         const value = values[i] ?? "";
         const id = `sell-for-me-${b.key}`;
-        const missing = refused && value === "" ? <FieldError id={`${id}-missing`}>Answer this to continue.</FieldError> : null;
+        const missing = refused && value === "" ? <FieldError id={`${id}-missing`}>{t("sf.bl.missing")}</FieldError> : null;
         if (!("choices" in b)) {
           return (
             <div key={b.key} className="space-y-1.5" data-blank={b.key}>
               {/* Screen check b18 10-31 (375): the form's own Input, so this box matches Job title's below it; asked as a
                   question like the two chip rows. */}
-              <label htmlFor={id} className="block text-ds-15 font-semibold">{b.label}?</label>
-              <Input id={id} inputMode="numeric" maxLength={40} placeholder="About how many?" value={value}
+              <label htmlFor={id} className="block text-ds-15 font-semibold">{t(BLANK_LABEL[b.key])}</label>
+              <Input id={id} inputMode="numeric" maxLength={40} placeholder={t("sf.bl.howMany")} value={value}
                 aria-invalid={missing ? true : undefined} aria-describedby={missing ? `${id}-missing` : undefined}
                 onChange={(e) => setDescription(fillSellForMeBlank(description, b, e.target.value))} />
               {missing}
@@ -40,14 +48,14 @@ export function SellForMeBlanks({ description, setDescription, refused = false }
         }
         return (
           <fieldset key={b.key} className="space-y-1.5" data-blank={b.key}>
-            <legend className="text-ds-15 font-semibold">{b.label}?</legend>
+            <legend className="text-ds-15 font-semibold">{t(BLANK_LABEL[b.key])}</legend>
             <div className="flex flex-wrap gap-2">
-              {b.choices.map((c) => {
+              {b.choices.map((c, j) => {
                 const on = value === c;
                 return (
                   <ChoiceChip key={c} pressed={on}
                     onClick={() => setDescription(fillSellForMeBlank(description, b, on ? "" : c))}>
-                    {c}
+                    {SIZE_CHOICE[j] ? t(SIZE_CHOICE[j]) : c}
                   </ChoiceChip>
                 );
               })}
@@ -70,21 +78,22 @@ export function SellForMePriceSuggestion({ description, budget, onUse }: {
   budget: number;
   onUse: (dollars: number) => void;
 }) {
+  useLanguage();
   const count = sellForMeItemCount(sellForMeBlankValue(description, SELL_FOR_ME_BLANKS[0]));
   const range = sellForMePriceRange(count);
   if (!range || count == null) return null;
   return (
-    <section aria-label="Suggested price" className="rounded-2xl border border-border bg-card p-4" data-sell-for-me-price="">
+    <section aria-label={t("sf.bl.suggestedAria")} className="rounded-2xl border border-border bg-card p-4" data-sell-for-me-price="">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-semibold text-foreground">Suggested for about {count} {count === 1 ? "item" : "items"}</p>
+        <p className="font-semibold text-foreground">{count === 1 ? t("sf.bl.suggestedOne") : t("sf.bl.suggestedN", { n: count })}</p>
         <p className="shrink-0 whitespace-nowrap font-semibold tabular-nums" style={{ color: "hsl(var(--burnt-sienna))" }}>
           ${range.low}–${range.high}
         </p>
       </div>
-      <p className="mt-1 text-ds-13 text-muted-foreground">About 10 minutes an item to photograph and list. You can set any price.</p>
+      <p className="mt-1 text-ds-13 text-muted-foreground">{t("sf.bl.perItem")}</p>
       {budget !== range.pick && (
         <Button type="button" size="sm" className="btn-grad-primary mt-3" onClick={() => onUse(range.pick)}>
-          Use ${range.pick}
+          {t("sf.bl.use", { n: range.pick })}
         </Button>
       )}
     </section>

@@ -34,7 +34,7 @@ export const enDeclErrors = {
   "de.pickup_windows_required": "Add at least one pickup time so buyers know when they can come.",
   "de.invalid_pickup_windows": "Each pickup time needs a day, and a start time before its end time.",
   "de.invalid_input": "Something in that request wasn't right. Try again.",
-  "de.price_above_listed": "You can lower the price, or raise it back up to the price you listed it at.",
+  "de.price_above_listed": "Someone already has an offer or a lower price on it, so it can't go above the price you listed it at. You can pause it instead.",
   "de.invalid_price": "The price must be between $1 and $1,000.",
   "de.invalid_floor_price": "Your lowest price must be at least $1 and no more than your asking price.",
   "de.invalid_location": "We couldn't find that pickup address. Check it and try again.",
@@ -99,10 +99,10 @@ export const enDeclErrors = {
   "de.invalid_handovers": "Tick at least one way buyers can get it. A free item is picked up from your porch.",
   "de.invalid_porch_choice": "Choose whether buyers can pick this item up from your porch.",
   "de.invalid_porch_days": "Pick porch days from Sunday to Saturday.",
-  "de.invalid_porch_place": "Give the place a name and its full address.",
-  "de.porch_places_full": "You can save up to 5 pickup places.",
+  "de.invalid_porch_place": "Give the pickup address a name and fill in the full address.",
+  "de.porch_places_full": "You can save up to 5 pickup addresses.",
   "de.invalid_place_hours": "Each pickup time must end at least 30 minutes after it starts.",
-  "de.porch_place_not_found": "We couldn't find that pickup place. It may have been removed.",
+  "de.porch_place_not_found": "We couldn't find that pickup address. It may have been removed.",
   "de.porch_place_unavailable": "That pickup place isn't available. Pick another.",
   "de.porch_place_needed": "Pick which of the seller's pickup places you'll use.",
   "de.invalid_drop_pct": "Pick a price drop of 5, 10, 15 or 20 percent, or turn price drops off.",
@@ -322,6 +322,18 @@ export const enDeclErrors = {
   "de.card_page_unavailable": "The card page isn't available right now. Try again in a minute. Nothing was charged.",
   "de.review_window_closed": "Reviews close 14 days after the handover.",
   "de.sale_refunded": "This sale was refunded in full, so it can't be reviewed.",
+  "de.item_in_review": "This listing is being checked. Try again in a few minutes.",
+  "de.free_pickup_time_came": "The pickup time has come, so it can't be cancelled now. Message them on the order.",
+  "de.porch_day_over": "Your pickup day has passed. Pick another day with the buyer.",
+  // DEC-348 (fix queue 1203 Q4-80).
+  "de.away_seller_out": "You can't sell on Declutter right now, so your listings stay paused.",
+  // DEC-361 (fix queue 1203 Q4-80).
+  "de.listing_no_pickup_spot": "This listing has no pickup address saved. Take it down and post it again to change its price.",
+  // DEC-171 (Q4-78 review): a retake after the booked day.
+  "de.porch_photo_closed": "Your pickup day has passed, so the porch photo can't be changed now.",
+  // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.
+  "de.pickup_spot_needed": "Confirm your pickup spot first. When you're at the address, open the sale and tap \"I'm at this address\".",
+  "de.spot_far_from_address": "You look far from this address. Try again when you're there.",
 } as const;
 
 addEnglish(enDeclErrors);

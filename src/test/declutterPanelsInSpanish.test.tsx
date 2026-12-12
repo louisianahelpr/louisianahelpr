@@ -11,7 +11,7 @@
  * @mutate src/components/declutter/DeclutterPriceDrop.tsx |           {t(mine ? "dp.dropRuleMine" : "dp.dropRuleBuyer", { pct })} |           {`Each evening it can drop ${pct}%.`}
  * @mutate src/components/declutter/handoverCopy.ts | export const handoverTitle = (h: Handover): string => t(`ho.title.${h}`); | export const handoverTitle = (h: Handover): string => HANDOVER_TITLE[h];
  * @mutate src/components/declutter/ItemPickupBlock.tsx |   return cities.some(same) ? ` · ${t("pb.also")} | return cities.some(same) ? ` · also
- * @mutate src/components/declutter/DeliveryPriceList.tsx |     { size: "xl", label: t("dp.sizeXl"), | { size: "xl", label: "Extra large",
+ * @mutate src/components/declutter/DeliveryPriceList.tsx |     { size: "xl", label: t("dp.sizeXl") }, |     { size: "xl", label: "Extra large" },
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -96,6 +96,6 @@ describe("Declutter panels follow the member's language (F260q)", () => {
     cleanup();
     render(<DeliveryPriceList quote={null} size="xl" />);
     expect(screen.getByText("Muy grande")).toBeTruthy();
-    expect(screen.getByText(/por milla$/)).toBeTruthy();
+    expect(screen.getByText(esDeclPanels["dp.note"])).toBeTruthy();
   });
 });

@@ -78,6 +78,7 @@ vi.mock("@/components/mobileNav/useRecentConversationsPreview", () => ({ useRece
 vi.mock("@/hooks/useStoredSessionHint", () => ({ useStoredSessionHint: () => true }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: () => {}, gate: (_k: string, f: () => void) => f, gatedProps: () => ({}) }) }));
 vi.mock("@/lib/shops/api", () => ({ fetchMyShopId: async () => null }));
+vi.mock("@/lib/declutter/orderTalk", async (orig) => ({ ...(await orig<object>()), fetchMyOrderTalks: async () => [] })); // the Messages badge's order-chat count (DEC-464)
 
 import MobileNav from "@/components/MobileNav";
 import { AppTopBar } from "@/components/sections/AppTopBar";

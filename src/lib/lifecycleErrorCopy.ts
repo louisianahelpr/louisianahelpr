@@ -860,8 +860,13 @@ export const RPC_ERROR_COPY = {
     order_not_paid: DC.order_not_paid,
     photo_not_uploaded: DC.photo_not_uploaded,
     photo_too_old: DC.photo_too_old,
+    pickup_spot_needed: DC.pickup_spot_needed,
     // Audit 1a #4 (20261029201542): the seller's photo before the buyer's booked day.
     porch_day_not_yet: DC.porch_day_not_yet,
+    // DEC-171 (20261211004102): the seller's photo after the booked day.
+    porch_day_over: DC.porch_day_over,
+    // DEC-171 (Q4-78 review, 20261211060000): a retake after the booked day.
+    porch_photo_closed: DC.porch_photo_closed,
     // BUY-17 (20261103202118): the buyer's pickup photo waits for the seller's porch photo.
     porch_photo_not_in: "The seller hasn't posted the porch photo yet. You can take your pickup photo once it's in.",
     problem_open: DC.problem_open,
@@ -895,6 +900,7 @@ export const RPC_ERROR_COPY = {
     order_not_paid: DC.order_not_paid,
     photo_not_uploaded: DC.photo_not_uploaded,
     photo_too_old: DC.photo_too_old,
+    pickup_spot_needed: DC.pickup_spot_needed,
     problem_open: DC.problem_open,
     wrong_side: DC.wrong_side,
   },
@@ -909,6 +915,23 @@ export const RPC_ERROR_COPY = {
     no_show_not_reported: DC.no_show_not_reported,
     not_authenticated: DC.not_authenticated,
     order_not_paid: DC.order_not_paid,
+    wrong_side: DC.wrong_side,
+  },
+  // FTU-0810 (fix queue 12-03 Q4-95): the seller's "I missed it" (20261210231722), and what declutter_close_paid_order raises.
+  declutter_seller_missed_it: {
+    account_restricted: DC.account_restricted,
+    already_paid_out: DC.already_paid_out,
+    delivery_not_done: DC.delivery_not_done,
+    invalid_method: DC.invalid_method,
+    invalid_payout: DC.invalid_payout,
+    invalid_status: DC.invalid_status,
+    refund_amount_unknown: DC.refund_amount_unknown,
+    refund_payment_unknown: DC.refund_payment_unknown,
+    item_not_found: DC.item_not_found,
+    no_show_not_reported: DC.no_show_not_reported,
+    not_authenticated: DC.not_authenticated,
+    order_not_paid: DC.order_not_paid,
+    problem_open: DC.problem_open,
     wrong_side: DC.wrong_side,
   },
   declutter_cancel_after_no_helpr: {
@@ -930,6 +953,26 @@ export const RPC_ERROR_COPY = {
     pickup_booked: DC.pickup_booked,
     problem_open: DC.problem_open,
     wrong_side: "Only the buyer can cancel this sale.",
+  },
+  // DEC-383 (20261210180000): either side calls off a booked free pickup before its time.
+  declutter_cancel_free_pickup: {
+    account_restricted: DC.account_restricted,
+    free_pickup_time_came: DC.free_pickup_time_came,
+    item_not_found: DC.item_not_found,
+    no_show_waiting: DC.no_show_waiting,
+    not_authenticated: DC.not_authenticated,
+    order_not_paid: DC.order_not_paid,
+    // An open report on the order: the admin decides it first (20261211180000).
+    problem_open: DC.problem_open,
+    // From the close (declutter_close_paid_order): a free order takes its own branch and returns before the payout,
+    // refund and Helpr-task steps, so these are not reached (problem_open is raised by this function itself, above); if one is, the order is not one this cancel can close.
+    already_paid_out: DC.already_paid_out,
+    delivery_not_done: DC.order_not_paid,
+    invalid_method: DC.order_not_paid,
+    invalid_payout: DC.invalid_payout,
+    invalid_status: DC.order_not_paid,
+    refund_amount_unknown: DC.refund_amount_unknown,
+    refund_payment_unknown: DC.refund_payment_unknown,
   },
   declutter_report_helpr_no_show: {
     account_restricted: DC.account_restricted,
@@ -1806,9 +1849,11 @@ export const RPC_ERROR_COPY = {
     invalid_price: DC.invalid_price,
     invalid_status: DC.invalid_status,
     item_id_taken: "That listing already exists. Refresh and try again.",
+    item_in_review: DC.item_in_review,
     item_not_available: DC.item_not_available,
     item_not_editable: DC.item_not_editable,
     item_not_found: DC.item_not_found,
+    listing_no_pickup_spot: DC.listing_no_pickup_spot,
     message_rate_limited: DC.message_rate_limited,
     no_delivery_fee: DC.no_delivery_fee,
     not_authenticated: DC.not_authenticated,
@@ -1907,6 +1952,7 @@ export const RPC_ERROR_COPY = {
     feature_disabled: DC.feature_disabled,
     invalid_action: DC.invalid_action,
     invalid_offer_amount: DC.invalid_offer_amount,
+    item_in_review: DC.item_in_review,
     item_not_available: DC.item_not_available,
     item_not_found: DC.item_not_found,
     not_authenticated: DC.not_authenticated,
@@ -1916,6 +1962,16 @@ export const RPC_ERROR_COPY = {
     offer_not_open: DC.offer_not_open,
     offer_too_low: DC.offer_too_low,
     other_side_unavailable: DC.other_side_unavailable,
+    under_18: DC.under_18,
+  },
+  // Q4-112 (DEC-089, 20261211050000): the seller ends their own offer to savers on one item.
+  declutter_cancel_saver_offer: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_action: DC.invalid_action,
+    not_authenticated: DC.not_authenticated,
+    offer_not_found: DC.offer_not_found,
     under_18: DC.under_18,
   },
   declutter_my_handover: {
@@ -2114,6 +2170,9 @@ export const RPC_ERROR_COPY = {
     feature_disabled: DC.feature_disabled,
     not_authenticated: DC.not_authenticated,
     not_away: DC.not_away,
+    // DEC-348 (20261211003000): I'm back keeps away mode on and says why.
+    pickup_windows_required: DC.pickup_windows_required,
+    away_seller_out: DC.away_seller_out,
   },
   // Declutter top 5 #2 (20261120012050): the Selling home's read, members only.
   declutter_selling_home: {
@@ -2129,6 +2188,8 @@ export const RPC_ERROR_COPY = {
     item_not_editable: DC.item_not_editable,
     price_above_listed: DC.price_above_listed,
     item_not_found: DC.item_not_found,
+    // DEC-361 (20261211004000): no private row and no saved pickup address for this spot.
+    listing_no_pickup_spot: DC.listing_no_pickup_spot,
     not_authenticated: DC.not_authenticated,
     under_18: DC.under_18,
   },
@@ -2216,6 +2277,36 @@ export const RPC_ERROR_COPY = {
     porch_place_not_found: DC.porch_place_not_found,
     porch_places_full: DC.porch_places_full,
     under_18: DC.under_18,
+  },
+  // FTU-0850 (20261211171158): a pickup spot the map couldn't find, posted as rough and confirmed from home.
+  declutter_mark_rough_pickup_point: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_location: DC.invalid_location,
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
+  declutter_mark_seller_set_point: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_location: DC.invalid_location,
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
+  declutter_item_spot_set_by_seller: {
+    feature_disabled: DC.feature_disabled,
+    item_not_found: DC.item_not_found,
+  },
+  declutter_my_unconfirmed_spots: {
+    not_authenticated: DC.not_authenticated,
+  },
+  declutter_confirm_pickup_spot: {
+    account_restricted: DC.account_restricted,
+    location_required: "Turn on location so we can set the spot.",
+    not_authenticated: DC.not_authenticated,
+    spot_far_from_address: DC.spot_far_from_address,
   },
   declutter_delete_porch_place: {
     account_restricted: DC.account_restricted,

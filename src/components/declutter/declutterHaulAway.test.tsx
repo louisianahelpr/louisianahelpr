@@ -9,8 +9,8 @@
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |       <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => onPutBack(row)}> |       <Button type="button" size="sm" variant="outline" disabled={pending}>
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |   if (row.state === "paying") { |   if (false) {
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |   if (row?.state !== "unpaid") return null; |   if (!row) return null;
- * @mutate src/lib/i18n/enDeclSell.ts | "dsl.haul.finish": "Finish booking", | "dsl.haul.finish": "Book it again",
- * @mutate src/lib/i18n/enDeclSell.ts | Finish booking, or put the item back on sale. | Book it again, or put the item back on sale.
+ * @mutate src/lib/i18n/enDeclSellTabs.ts | "dsl.haul.finish": "Finish booking", | "dsl.haul.finish": "Book it again",
+ * @mutate src/lib/i18n/enDeclSellTabs.ts | Finish booking, or put the item back on sale. | Book it again, or put the item back on sale.
  * @mutate src/components/declutter/DeclutterHaulAway.tsx |   return more > 0 ? t("dsl.haul.andMore", { head, n: more }) : head; |   return head;
  */
 import { describe, expect, it, vi } from "vitest";
@@ -103,7 +103,7 @@ describe("HaulAwayItemLine", () => {
         <HaulAwayItemActions row={row({ state: "paying" })} onFinishBooking={vi.fn()} onPutBack={vi.fn()} pending={false} />
       </>,
     );
-    expect(screen.getByText(/You started paying for this haul-away/)).toBeTruthy();
+    expect(screen.getByText(/Your haul-away checkout is still open/)).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
   it("hauled: says so and links the job", () => {

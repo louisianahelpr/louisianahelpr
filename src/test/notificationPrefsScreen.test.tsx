@@ -144,7 +144,8 @@ describe("the Declutter group", () => {
       }
     }
     // FTU-0561 (20261206145639): Questions is emailed now too.
-    expect(declutterRows.filter((r) => !r.noEmailSwitch).map((r) => r.key).sort()).toEqual(["declutter_offers", "declutter_pickups", "declutter_price_drops", "declutter_questions", "declutter_refunds", "declutter_sales", "declutter_wanted"]);
+    // DEC-470 (20261210150000): Listings too (held, needs-a-change and came-down notices).
+    expect(declutterRows.filter((r) => !r.noEmailSwitch).map((r) => r.key).sort()).toEqual(["declutter_listings", "declutter_offers", "declutter_pickups", "declutter_price_drops", "declutter_questions", "declutter_refunds", "declutter_sales", "declutter_wanted"]);
   });
 
   // NIGHT-SET-Declutterse-3 (night audit 10-30, settings #3): the Sales row said "In the app only, no email for this",

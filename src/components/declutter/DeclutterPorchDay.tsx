@@ -20,7 +20,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { getLang } from "@/lib/i18n/currentLang";
 import "@/lib/i18n/enDeclBuy";
-import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 /** "2026-10-29" -> a local date (never shifted by the device's time zone). */
 function localDay(day: string): Date {
@@ -81,6 +81,19 @@ export function porchDayWords(day: string, now = new Date()): string {
 export function porchDayIsNow(day: string, now = new Date()): boolean {
   // FTU-0832: Louisiana's today, as porchDayWords says it, whatever the device's zone.
   return day <= louisianaDayKey(now);
+}
+
+/**
+ * DEC-171 (Q4-78 review): true once the Louisiana day of the seller's porch photo has passed. The server refuses the
+ * photo then (porch_day_over), and refuses a retake (porch_photo_closed), so the card stops offering either.
+ */
+export function porchDayPassed(day: string, now = new Date()): boolean {
+  return day < louisianaDayKey(now);
+}
+
+export function porchPhotoDayOver(booking: { pickup_day?: string | null; slot_start?: string | null }, now = new Date()): boolean {
+  const day = porchPhotoDay(booking);
+  return !!day && porchDayPassed(day, now);
 }
 
 /**
@@ -174,7 +187,7 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
       {booked ? (
         <p className="text-sm">
           {t("dpk.dayLabel")} <span className="font-medium">{porchDayWords(booked)}</span>.{" "}
-          {side === "seller" ? t("dpk.sellerDay") : t("dpk.buyerDay")}
+          {side === "seller" ? (porchPhotoDayOver({ pickup_day: booked }) && !putOut ? null : t("dpk.sellerDay")) : t("dpk.buyerDay")}
         </p>
       ) : null /* A3-49: the seller's waiting line is the card's next-step line, said once. */}
       {booked && !moving && !movedAlready && !putOut && (

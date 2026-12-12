@@ -343,6 +343,6 @@ describe("Q5-144", () => {
     }
     // Control: the files read are the live ones (the wallet still mounts and still draws its balance line).
     expect(tab).toContain("<WalletCard");
-    expect(wallet).toContain("availableLine(stripeData, new Date(), openPayoutFailure)"); // Q3-20 FTU-1344 added the failure flag
+    expect(wallet).toContain("availableLine(stripeData, new Date(), openPayoutFailure, bankTransfers)"); // Q3-20 FTU-1344 added the failure flag
   });
 });

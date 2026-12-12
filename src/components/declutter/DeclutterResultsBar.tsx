@@ -12,6 +12,7 @@ import { loadModule, untilReload } from "@/lib/loadModule";
 import { TYPE } from "@/components/ui/designScale";
 import type { DeclutterSort } from "@/lib/declutter/browseFilters";
 import { useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
 
@@ -62,9 +63,10 @@ export function DeclutterResultsBar({ filterCount, onFilters, sorts, sort, onSor
       {/* The menu's chunk is fetched as the bar mounts; until it is in, the same button stands in and a tap on it opens
           the menu once it arrives. */}
       <Suspense fallback={
-        <Button type="button" variant="ghost" size="sm" className="flex-1 gap-2 font-semibold" data-results-sort="" onClick={() => setWantOpen(true)}>
+        <Button type="button" variant="ghost" size="sm" className="flex-1 gap-2 font-semibold" data-results-sort="" onClick={() => setWantOpen(true)}
+          aria-label={t("decl.sortNow", { sort: t(`decl.sort.${sort}` as MsgKey) })}>
           <ArrowUpDown className="h-4 w-4" aria-hidden />
-          {t("decl.sheet.sort")}
+          {t(`decl.sort.${sort}` as MsgKey)}
         </Button>
       }>
         <DeclutterSortMenu sorts={sorts} sort={sort} onSort={onSort} defaultOpen={wantOpen} />

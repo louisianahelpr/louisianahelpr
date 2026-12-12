@@ -127,7 +127,7 @@ export const enDeclutter = {
   "decl.help.pending_review": "Our automatic check flagged something, or it didn't finish, so someone from Louisiana Helpr is looking at it before buyers see it. You'll get a notice when it's done.",
   "decl.help.rejected": "This listing wasn't approved. The reason is below.",
   "decl.help.removed": "Louisiana Helpr took this listing down after a report. The reason is below.",
-  "decl.help.paused": "Hidden from buyers. Relist it any time.",
+  "decl.help.paused": "Hidden from buyers. Put it back on sale any time.",
   "decl.help.withdrawn": "Buyers can't see it. Relist it to put it up again with new photos.",
   "decl.yourListing": "Your listing: {status}",
   "decl.line.pending_review": "Being checked. We'll send you a notice when it's done.",
@@ -197,12 +197,12 @@ export const enDeclutter = {
   "decl.hv.moreWays": "More ways to sell",
   "decl.hv.sellOne": "Sell an item",
   "decl.hv.otherWays": "Free, a bunch, or moving out?",
-  "decl.hv.ways": "A bunch at once, free, or a Helpr lists it",
-  "decl.hv.waysMoving": "A bunch at once, a moving out sale, free, or a Helpr lists it",
+  "decl.hv.ways": "A bunch at once, free, or get help selling",
+  "decl.hv.waysMoving": "A bunch at once, a moving out sale, free, or get help selling",
   "decl.hv.deliver": "Deliver for pay",
   "decl.hv.deliverSub": "Carry Declutter items for buyers near you",
   "decl.hv.settings": "Declutter settings",
-  "decl.hv.settingsSub": "Listing defaults, pickup places, pickup times, delivery, bundle discount, notifications",
+  "decl.hv.settingsSub": "Listing defaults, pickup addresses, pickup times, delivery, bundle discount, notifications",
   "decl.hv.view": "Declutter view",
   "decl.hv.sell": "Sell",
   "decl.sl.backOnSale": "Back on sale.",
@@ -344,7 +344,7 @@ export const enDeclutter = {
   // Fix queue 12-03 Q3-48 FTU-1149 / FTU-1078: Buying's never-bought empty card says how buying works.
   "decl.mv.noneBoughtHow": "Buy from neighbors near you. You pay in the app, then pick it up or have it brought to you. The seller is paid after the handover.",
   // FTU-1053 (fix queue 1203, Q4-44): on a phone the buy buttons are a bar at the bottom, so this line reads on its own.
-  "decl.item.deliveredAlone": "Want it delivered? A local Helpr can bring it, priced by size:",
+  "decl.item.deliveredAlone": "Want it delivered? A local driver can bring it to you for {price}.",
   "decl.item.heldListPrice": "List price ", // DEC-051 (Q4-44): read before the struck list price beside the held offer price
   "decl.cap.buying": "What you're buying",
   "decl.cap.selling": "Your listings and offers",
@@ -364,6 +364,8 @@ export const enDeclutter = {
   // Fix queue 1203 Q4-65 (FTU-1189): a rejected or reported listing sits in Selling history, with why one tap away.
   "dsl.hist.removed": "Taken down after a report. Open it to see why.",
   "dsl.hist.rejected": "Not approved. Open it to see why.",
+  // TICK-1 (owner 12-11): shown by Post / Save instead of the four statements once the seller has confirmed them before.
+  "decl.tax.byPosting": "By posting, you're saying it's yours from your own household, you don't sell as a business, and you'll keep it until it's handed over.",
 } as const;
 
 addEnglish(enDeclutter);

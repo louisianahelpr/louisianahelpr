@@ -13,7 +13,7 @@ import { hoursUntilThreadCloses, threadClosedCopy } from "@/lib/messagingLockout
 import { expiredCopyFor } from "@/lib/expiredListingInThread";
 import { recipientRestrictedNotice } from "@/lib/recipientGate";
 import { offJobNotice, type OffJobState } from "@/lib/offJobGate";
-import { DELETED_ACCOUNT_NOTICE } from "@/lib/deletedCounterparty";
+import { deletedAccountNotice } from "@/lib/deletedCounterparty";
 import type { Conversation, Message } from "../types";
 
 /**
@@ -99,7 +99,7 @@ function UnsentDraft({ draft }: { draft: string }) {
         className="font-sans text-ds-11 uppercase tracking-wide mb-1"
         style={{ color: "hsl(var(--olivewood) / 0.7)" }}
       >
-        Not sent
+        {t("msg.notSent")}
       </p>
       <p
         className="font-sans text-ds-13 leading-relaxed whitespace-pre-wrap break-words select-text"
@@ -186,7 +186,7 @@ export function ChatComposer({
         >
           <Lock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true" />
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-            {DELETED_ACCOUNT_NOTICE}
+            {deletedAccountNotice()}
           </p>
         </div>
       </div>
@@ -314,7 +314,7 @@ export function ChatComposer({
         >
           <Lock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood))" }} aria-hidden="true" />
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-            Your application's in. The person who posted it will reach out here if they're interested — you'll be able to reply as soon as they do.
+            {t("msg.appliedWait")}
           </p>
         </div>
       </div>
@@ -395,7 +395,7 @@ export function ChatComposer({
         >
           <div className="min-w-0 flex-1">
             <p className="text-ds-10 font-sans font-semibold" style={{ color: "hsl(var(--bark))" }}>
-              Replying to {replyTo.sender_id === userId ? "yourself" : (activeConvo?.otherUserName ?? "them")}
+              {replyTo.sender_id === userId ? t("msg.replyingSelf") : activeConvo?.otherUserName ? t("msg.replyingTo", { name: activeConvo.otherUserName }) : t("msg.replyingThem")}
             </p>
             <p className="text-ds-11 truncate font-sans" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
               {replyTo.content?.trim() || t("msg.dc.attachment")}

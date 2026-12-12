@@ -10,9 +10,14 @@
  * Never in the way: a photo that could not go up early (or a draft that got another id, before that migration is on
  * prod) is uploaded at listing exactly as before. A photo moved to another item, or an item dropped, has its early
  * copy removed again, best effort.
+ *
+ * DEC-305 (fix queue 12-03): each copy that lands is handed back (onStaged) and kept on its item (BunchItem.staged),
+ * so a screen that opens again (reload, the phone restarting the page, Continue where you left off) attaches that copy
+ * instead of sending the same photo into the same folder again under a new name, which nothing ever deleted.
  */
 import type { BunchItem } from "@/lib/declutter/bunch";
 import { dropStagedPhotos, stageBunchPhoto } from "@/lib/declutter/api";
+import { keptCopyFresh } from "@/lib/declutter/photos";
 
 /** What listBunch asks of the early uploads. */
 export interface EarlyUploads {
@@ -37,6 +42,8 @@ export class BunchStager implements EarlyUploads {
   private readonly staged = new Map<string, Promise<string | null>>();
   private readonly waiting: (() => void)[] = [];
   private running = 0;
+  /** DEC-305: a photo's early copy is up (item key, photo key, path), for the screen to keep on the item. */
+  onStaged?: (itemKey: string, photoKey: string, path: string) => void;
 
   constructor(
     private readonly sellerId: string,
@@ -81,7 +88,19 @@ export class BunchStager implements EarlyUploads {
         if (!file) continue;
         const at = slot(id, k);
         wanted.add(at);
-        if (!this.staged.has(at)) this.staged.set(at, this.queued(id, file));
+        if (this.staged.has(at)) continue;
+        // DEC-305: already up in this folder from before the screen opened again: that copy, not a new one. A copy past
+        // keptCopyFresh's age may be gone (the server sweep), so that photo goes up again.
+        const kept = it.staged?.[k];
+        if (kept && kept.split("/")[2] === id && keptCopyFresh(kept)) {
+          this.staged.set(at, Promise.resolve(kept));
+          continue;
+        }
+        const itemKey = it.key;
+        this.staged.set(at, this.queued(id, file).then((path) => {
+          if (path && this.staged.has(at)) this.onStaged?.(itemKey, k, path);
+          return path;
+        }));
       }
     }
     const gone = [...this.staged.entries()].filter(([at]) => !wanted.has(at));

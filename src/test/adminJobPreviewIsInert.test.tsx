@@ -142,9 +142,10 @@ describe("admin job-page preview", () => {
 
   // Q2684 (audit 1102e row 11): the Tip stage offers the poster's Tip; Tip sent (a paid tips row) takes it away.
   it("Tip offers the poster's Tip; Tip sent has none, and Review is what is left", async () => {
-    const tipButtons = () => screen.queryAllByRole("button").filter((b) => /^(Tip|Send a tip|Tip Eli)\b/i.test((b.textContent ?? "").trim()));
+    const tipButtons = () => screen.queryAllByRole("button").filter((b) => /^(Tip|Send a tip|Tip Eli|Add a tip)\b/i.test((b.textContent ?? "").trim()));
     renderPreview("tip", "poster");
     await screen.findAllByText(previewSample("tip", "poster").job.title, undefined, { timeout: 10000 });
+    // V-139 (Q4-49): alone in the bar it reads "Add a tip for Eli (optional)".
     // Owner pick 11-08 (JP2): Tip is one of the bar's actions: its secondary, or in its "..." menu (open it to look).
     await waitFor(() => {
       if (tipButtons().length === 0) {

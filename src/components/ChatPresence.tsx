@@ -30,7 +30,7 @@ export const TypingIndicator = () => (
       <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50 motion-safe:animate-bounce" style={{ animationDelay: "150ms" }} />
       <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50 motion-safe:animate-bounce" style={{ animationDelay: "300ms" }} />
     </span>
-    typing…
+    {t("msg.typing")}
   </div>
 );
 
@@ -76,9 +76,9 @@ export const ReadReceipt = ({
         onClick={() => setRevealed((v) => !v)}
         // ReceiptToggleButton's -my-[14px] absorbs the global 44px button floor (index.css) so the compact
         // message-meta row stays visually tight while the hit box meets the tap-target floor.
-        aria-label="Delivered"
+        aria-label={t("msg.delivered")}
         pressed={revealed}
-        title="Delivered"
+        title={t("msg.delivered")}
       >
         {/* FULL BARK on both, no alpha. At 0.55 the tick and its label measured
             2.26:1 against a 4.5:1 AA floor — the worst text contrast in the
@@ -98,7 +98,7 @@ export const ReadReceipt = ({
         </span>
         {revealed && (
           <span className="text-ds-9 font-sans" style={{ color: "hsl(var(--bark))" }}>
-            Delivered
+            {t("msg.delivered")}
           </span>
         )}
       </ReceiptToggleButton>
@@ -115,12 +115,12 @@ export const ReadReceipt = ({
       // Named by content, not aria-label (WCAG 2.5.3, axe 4.14 label-content-name-mismatch, lead 11-04): the drawn
       // initials and "Read 12:00 PM" are aria-hidden; the sr-only line below is the name.
       pressed={revealed}
-      title={readAtLabel ? `Read ${readAtLabel}` : "Read"}
+      title={readAtLabel ? t("msg.readAt", { time: readAtLabel }) : t("msg.read")}
     >
       <span className="sr-only">
         {recipientName
-          ? `Read by ${recipientName}${readAtLabel ? ` at ${readAtLabel}` : ""}`
-          : `Read${readAtLabel ? ` at ${readAtLabel}` : ""}`}
+          ? readAtLabel ? t("msg.readByAt", { name: recipientName, time: readAtLabel }) : t("msg.readBy", { name: recipientName })
+          : readAtLabel ? t("msg.readAtSr", { time: readAtLabel }) : t("msg.read")}
       </span>
       <span
         aria-hidden="true"
@@ -150,7 +150,7 @@ export const ReadReceipt = ({
           matches the initials rendered two lines up. 5.44:1 / 5.82:1. */}
       {revealed && (
         <span aria-hidden="true" className="text-ds-9 font-sans" style={{ color: "hsl(var(--bark))" }}>
-          {readAtLabel ? `Read ${readAtLabel}` : "Read"}
+          {readAtLabel ? t("msg.readAt", { time: readAtLabel }) : t("msg.read")}
         </span>
       )}
     </ReceiptToggleButton>

@@ -68,6 +68,11 @@ const INTENDED_LINK_CHANGES = new Set([
   // words. Proof: src/test/pglite/declutterCheckAlertsOpenAdminDeclutter.pglite.mjs.
   "20261207110215_declutter_check_alerts_open_admin_declutter.sql::declutter_hold_unchecked_listings",
   "20261207110215_declutter_check_alerts_open_admin_declutter.sql::declutter_record_ai_check",
+  // DEC-351 (fix queue 12-03 Q4-53): an edit's re-check keeps free asks open, so a FLAGGED re-check now closes them
+  // itself with a new notice to each asker ('"X" was taken down for a check, so your ask is closed.'), linking their
+  // Buying tab ('/declutter?tab=buying'; the item page is hidden while it waits for an admin). The other links are
+  // unchanged. Proof: src/test/pglite/fixQueueQ453.pglite.mjs.
+  "20261209210000_q4_53_declutter_offers_bundles_recheck.sql::declutter_record_ai_check",
   // JOB-603 (fix queue 12-03 Q1-22): an 'objectionable' hide no longer runs the contact ladder; the sender gets one new
   // "Message not delivered" notice whose link opens that chat ('/messages?jobId=<job>&userId=<reader>', or '/messages'
   // without a job). The ladder branch below it is unchanged. Proof: src/test/pglite/jobTalkNotObjectionable.pglite.mjs.

@@ -124,6 +124,31 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
     return () => { cancelled = true; };
   }, [guest, job?.id, viewerUserId]);
 
+  // FTU-0351 (review of Q4-49): a crew job has no one helper_id, so a crew member who already joined is read from
+  // their own roster row (the job page's onCrew, useJobPage fetchOnCrew). They have the street address already.
+  const [viewerOnCrew, setViewerOnCrew] = useState(false);
+  useEffect(() => {
+    setViewerOnCrew(false);
+    if (guest || !job?.id || !job.is_group_job || !viewerUserId || viewerUserId === job.customer_id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("group_job_helpers")
+          .select("id")
+          .eq("job_id", job.id)
+          .eq("helper_id", viewerUserId)
+          .maybeSingle();
+        if (error) report(error, { tags: { source: "JobDetailDialog.viewerOnCrew" } });
+        if (!cancelled) setViewerOnCrew(!!data);
+      } catch (e) {
+        // Non-critical: the sheet keeps the "street address comes after you accept" line.
+        report(e, { tags: { source: "JobDetailDialog.viewerOnCrew" } });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [guest, job?.id, job?.is_group_job, job?.customer_id, viewerUserId]);
+
   // Fetch how many completed jobs the current helper has done for this
   // poster. Drives the repeat-customer badge in the poster card —
   // emotional rebooking signal when the relationship has history.
@@ -182,6 +207,7 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
     viewerAppPosition,
     viewerApp,
     viewerUserId,
+    viewerOnCrew,
     repeatJobs,
     viewerTier,
     distMilesForDriving,

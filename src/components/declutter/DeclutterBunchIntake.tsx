@@ -5,12 +5,8 @@
  * the first batch had been read, cleaned and sorted.
  */
 import { FallbackImg } from "./FallbackImg";
-
-/** "Adding 12 of 34…" while photos are being made ready; null once they all are. */
-export function addingLine(ready: number, total: number): string | null {
-  if (total <= 0 || ready >= total) return null;
-  return `Adding ${ready} of ${total} ${total === 1 ? "photo" : "photos"}…`;
-}
+import "@/lib/i18n/enSellForm";
+import { t } from "@/lib/i18n/language";
 
 export function BunchIntake({ keys, urls }: { keys: readonly string[]; urls: ReadonlyMap<string, string>; ready: number; total: number }) {
   // FTU-0879 / FTU-1245: no "Adding n of m" line here. ReadingPhotos, right above, already says it; the squares stay.
@@ -18,7 +14,7 @@ export function BunchIntake({ keys, urls }: { keys: readonly string[]; urls: Rea
   return (
     <div className="space-y-2" data-bunch-intake="">
       {keys.length > 0 && (
-        <ul className="grid grid-cols-5 gap-1.5 sm:grid-cols-8" aria-label="Photos being sorted">
+        <ul className="grid grid-cols-5 gap-1.5 sm:grid-cols-8" aria-label={t("sf.pg.photosSorting")}>
           {keys.map((k) => {
             const url = urls.get(k);
             return (

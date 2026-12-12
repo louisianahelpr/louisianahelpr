@@ -30,6 +30,7 @@ const unread = vi.hoisted(() => ({ n: 0 }));
 const todo = vi.hoisted(() => ({ total: 0, jobs: 0, shops: 0, declutter: 0 }));
 const native = vi.hoisted(() => ({ on: false }));
 
+vi.mock("@/lib/declutter/orderTalk", async (orig) => ({ ...(await orig<object>()), fetchMyOrderTalks: async () => [] })); // the Messages badge's order-chat count (DEC-464)
 vi.mock("@/integrations/supabase/client", async () => (await import("./helpers/emptySupabaseClient")).emptySupabaseModule());
 // The store app is native.on; sectionListedHere is the real rule read through the same answer.
 vi.mock("@/lib/hideUnopenedInApp", () => ({

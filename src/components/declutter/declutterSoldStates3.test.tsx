@@ -11,6 +11,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const sellerNextFirst = !view && order.side === "seller" && !done | const sellerNextFirst = false && !done
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -41,6 +42,8 @@ vi.mock("@/lib/declutter/handover", () => ({
   fetchMyBookings: async () => state.bookings,
   fetchMyPayouts: async () => [],
   fetchOpenProblems: async () => [],
+  // Q4-95 DEC-247: a failed problem read now says so (DeclutterProblemSides); the card has no problem.
+  fetchOrderProblem: async () => null,
   fetchMyHandover: async (orderId: string) => state.handover(orderId),
   handoverPhotoUrl: async () => "",
   fetchItemAddress: async () => null,
@@ -58,7 +61,7 @@ vi.mock("./SellerDeliveryOrder", () => ({ SellerDeliveryOrderPanel: () => null }
 vi.mock("./DeclutterAddHelpr", () => ({ AddHelprPanel: () => null }));
 vi.mock("./DeclutterRefundRequest", () => ({ DeclutterRefundPanel: () => null }));
 vi.mock("./DeclutterOrderTalk", () => ({ OrderTalkButton: () => <button type="button" data-talk="">Message the buyer</button> }));
-vi.mock("./DeclutterPorchPlaces", () => ({ OrderPorchPlace: () => null }));
+vi.mock("./DeclutterPorchPlaces", () => ({ OrderPorchPlace: () => null, AfterSpotConfirmed: ({ children }: { children: ReactNode }) => <>{children}</> }));
 
 import { fetchMyCart } from "@/lib/declutter/api";
 import { PaidOrdersSection } from "./DeclutterHandoverViews";
@@ -149,7 +152,7 @@ describe("NIGHT-SELL-soldstates-3: the seller's open sale leads with the next ac
   // ("Picked up") is the card's ONE full-width 48px filled button; Message the buyer, They didn't show and Report a
   // problem are one row of 14px text buttons (each keeps its own rules for when it shows); the date is said once.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | variant="primary" size="md" className="w-full" disabled={pickedUp.isPending} | variant="primary" size="sm" disabled={pickedUp.isPending}
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} quiet={sellerNextFirst} /> : null; | who={who} /> : null;
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} quiet={sellerNextFirst} photoDayOver= | who={who} photoDayOver=
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | porchSeller)} quiet={sellerNextFirst} /> : null; | porchSeller)} /> : null;
   // @mutate src/components/declutter/DeclutterOrderBits.tsx |         {children}\n |
   it("polish #12: a door pickup past its time has one full-width Picked up and one row of text buttons", async () => {

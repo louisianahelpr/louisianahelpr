@@ -58,6 +58,7 @@ import { blankComments } from "./helpers/blankNonCode";
 
 const switches = vi.hoisted(() => ({ on: new Set<string>() }));
 // Backstop: any read no module mock above covers answers "nothing" and never reaches prod (B84's /home cut; see the helper).
+vi.mock("@/lib/declutter/orderTalk", async (orig) => ({ ...(await orig<object>()), fetchMyOrderTalks: async () => [] })); // the Messages badge's order-chat count (DEC-464)
 vi.mock("@/integrations/supabase/client", async () => (await import("./helpers/emptySupabaseClient")).emptySupabaseModule());
 const noTodos = vi.hoisted(() => ({ on: false }));
 // Q2706 (B98): holds the to-do reads (posted + applied cores) unanswered, as on a slow phone.

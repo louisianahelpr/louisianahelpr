@@ -25,7 +25,7 @@ describe("the Declutter item page's order (owner 2026-10-31)", () => {
   });
 
   it("price lines, then Make an offer / Buy now (delivery line inside), then the seller, About, Pickup, Questions, Report", () => {
-    const delivered = at("data-item-delivered");
+    const delivered = at("<DeliveryEstimateLine ");
     const actions = at(") : actions}");
     const seller = at("<DeclutterSellerCard");
     const guestSeller = at("<DeclutterGuestSeller");

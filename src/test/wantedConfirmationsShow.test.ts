@@ -3,8 +3,8 @@
  * reads as if it does (Builder 45 found the same on Buy now in preview). The Wanted screens and their admin panel say what
  * happened with the bare toast(), which always renders.
  *
- * @mutate src/components/declutter/DeclutterWantedReplies.tsx |       toast("Blocked. You won't see each other's Wanted posts."); |       toast.success("Blocked. You won't see each other's Wanted posts.");
- * @mutate src/components/declutter/DeclutterWantedViews.tsx |     if (held) toast("Your post is up. | if (held) toast.info("Your post is up.
+ * @mutate src/components/declutter/DeclutterWantedReplies.tsx |       toast(t("dsl.wr.blocked")); |       toast.success(t("dsl.wr.blocked"));
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx |     if (held) toast(t("dsl.wv.photoHeld")); | if (held) toast.info(t("dsl.wv.photoHeld"));
  * @mutate src/components/admin/adminReports/WantedReportPanel.tsx |       toast(done); |       toast.success(done);
  */
 import { describe, expect, it } from "vitest";

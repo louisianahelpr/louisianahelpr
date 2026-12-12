@@ -11,9 +11,10 @@
  *   2. no function links a retired Declutter address (?view=cart, ?view=deliver) beyond the exact list below, which
  *      only shrinks (a function fixed later must leave the list in the same commit; a new one may never join it).
  *
- * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql | format('The Helpr couldn''t pick up %s from the seller. Louisiana Helpr will look at it and decide; you''ll be told.',\n             public.declutter_order_items_named(o.id)), | 'The Helpr couldn''t pick up your item from the seller. Louisiana Helpr will look at it and decide; you''ll be told.',
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | 'FM999990.00')) END,\n    '/declutter?tab=deliver', t.customer_id); | 'FM999990.00')) END,\n    '/declutter?view=deliver', t.customer_id);
- * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql | 'Your Helpr can''t make it. The delivery of %s is back up for another Helpr.', public.declutter_order_items_named(o.id)),\n      '/declutter?tab=buying', NULL); | 'Your Helpr can''t make it. The delivery of %s is back up for another Helpr.', public.declutter_order_items_named(o.id)),\n      '/declutter?view=cart', NULL);
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | format('The Helpr couldn''t pick up %s from the seller. Louisiana Helpr will look at it and decide; you''ll be told.',\n             public.declutter_order_items_named(o.id)), | 'The Helpr couldn''t pick up your item from the seller. Louisiana Helpr will look at it and decide; you''ll be told.',
+ * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql |          THEN '/profile?tab=payment' ELSE '/declutter?tab=deliver' END, t.customer_id); |          THEN '/profile?tab=payment' ELSE '/declutter?view=deliver' END, t.customer_id);
+ * @mutate supabase/migrations/20261211060100_q4_78_delivery_done_says_you_money.sql |          THEN '/profile?tab=payment' ELSE | THEN '/settings' ELSE
+ * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | 'Your Helpr can''t make it. The delivery of %s is back up for another Helpr.', public.declutter_order_items_named(o.id)),\n      '/declutter?tab=buying', NULL); | 'Your Helpr can''t make it. The delivery of %s is back up for another Helpr.', public.declutter_order_items_named(o.id)),\n      '/declutter?view=cart', NULL);
  */
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
@@ -76,7 +77,16 @@ describe("Helpr delivery notices name the item and open the right tab (audit 1c 
     expect(all.length).toBeGreaterThan(12);
     const unnamed = all.filter((n) => !/declutter_order_items_named\s*\(\s*o\.id\s*\)|\bt\.title\b/.test(n.message ?? "")).map((n) => `${n.fn}: ${n.title}`);
     expect(unnamed, "notices that name no item").toEqual([]);
-    const oldLinks = all.filter((n) => !/^'\/declutter\?tab=(buying|selling|deliver)'$/.test(n.link ?? "")).map((n) => `${n.fn}: ${n.title} -> ${n.link}`);
+    // FTU-0978 (Q4-78, 20261211004103): the Helpr's "Delivery done" with no payout account opens payout setup
+    // (/profile?tab=payment); its paid branch still opens Deliver. Only that notice may branch, and every branch is checked.
+    const linkOk = (n: { fn: string; title?: string; link?: string }) => {
+      const link = n.link ?? "";
+      if (/^'\/declutter\?tab=(buying|selling|deliver)'$/.test(link)) return true;
+      if (n.fn !== "helpr_task_confirm" || n.title !== "'Delivery done'" || !/^CASE\b[\s\S]*\bEND$/.test(link)) return false;
+      const lits = link.match(/'\/[^']*'/g) ?? [];
+      return lits.length === 2 && lits[0] === "'/profile?tab=payment'" && lits[1] === "'/declutter?tab=deliver'";
+    };
+    const oldLinks = all.filter((n) => !linkOk(n)).map((n) => `${n.fn}: ${n.title} -> ${n.link}`);
     expect(oldLinks, "notices not opening the recipient's tab").toEqual([]);
   });
 

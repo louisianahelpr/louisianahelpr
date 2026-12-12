@@ -358,11 +358,17 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel-national"
-                placeholder="(225) 555-0123"
+                placeholder={t("np.sms.phonePlaceholder")}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 aria-invalid={phone.length > 0 && !validPhone}
+                aria-describedby={`${phoneId}-example`}
               />
+              {/* V-360 (visual audit 12-03): a sample number inside the box read as one already saved, maybe someone
+                  else's. The box asks for theirs in the shared grey; the sample sits under it, marked as one. */}
+              <p id={`${phoneId}-example`} className="text-ds-12 text-muted-foreground" data-sms-phone-example="">
+                {t("np.sms.phoneExample")}
+              </p>
             </div>
             <div className="flex items-start gap-3">
               <Checkbox

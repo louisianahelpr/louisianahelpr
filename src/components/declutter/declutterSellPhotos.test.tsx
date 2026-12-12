@@ -13,6 +13,8 @@
  */
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { describe, expect, it, vi, beforeEach } from "vitest";
+// TICK-1: a seller who never confirmed the statements, so the box is asked (once: src/test/fixQueue1203/tick-1.test.tsx).
+vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: string) => ["declutter", "seller-attested", u], fetchSellerAttested: async () => false }));
 // FTU-1232: the sell screen records its steps; never sent from a unit test.
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -147,6 +149,8 @@ vi.mock("@/lib/declutter/api", () => ({
   setOfferRules: async (id: string, accepts: boolean, auto: boolean) => { calls.push(`offers:${id}:${accepts}:${auto}`); },
 }));
 
+// DEC-309 (Q4-79): the strikes gate in front of every sell route has its own test (src/test/fixQueue1203/q4-79.test.tsx).
+vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import * as api from "@/lib/declutter/api";
 import { featureSwitchBatchKey } from "@/lib/featureSwitchQuery";

@@ -5,7 +5,7 @@
  *     (deliveryPriceCents then helprTakeHomeCents), and shows no fee number;
  *   - the "Busy right now" map frames Louisiana's land, never a coastal parish zoomed out to Houston and the Gulf.
  *
- * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx |   const large = helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["large"])); |   const large = deliveryPriceCents(EXAMPLE_MILES, ["large"]);
+ * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx |   const large = helprTakeHomeCents(deliveryPriceCents(["large"])); |   const large = deliveryPriceCents(["large"]);
  * @mutate src/lib/i18n/enDeclSell.ts | don't pick it up within 2 hours of the pickup time | don't pick it up within 9 hours of the pickup time
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const intro = <DeliverExplainer />; |   const intro = <p>Deliver Declutter items near you.</p>;
  * @mutate src/components/busyAreas/BusyAreasCard.tsx |   [29.0, -94.05], // SW: Sabine Pass |   [28.5, -94.6], // SW: Sabine Pass
@@ -18,7 +18,7 @@ import { render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
-import { DeliverExplainer, EXAMPLE_MILES } from "@/components/declutter/DeclutterDeliverExplainer";
+import { DeliverExplainer } from "@/components/declutter/DeclutterDeliverExplainer";
 import { BusyAreasCard, LOUISIANA_LAND } from "@/components/busyAreas/BusyAreasCard";
 import { deliveryPriceCents, helprTakeHomeCents } from "@/lib/declutter/delivery";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -44,13 +44,12 @@ describe("the Deliver tab explains itself", () => {
     expect(card.querySelector("h2")?.textContent).toBe("Deliver Declutter items and get paid");
     expect(card.textContent).toMatch(/You need a car, and a truck for large items\./);
     const pay = container.querySelector("[data-deliver-pay]")!.textContent ?? "";
-    const small = formatPrice(helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["small"])));
-    const large = formatPrice(helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["large"])));
-    // 5 road miles at $6 + $1.50 a mile (owner 11-01): $13.50 small -> $12 to the driver; $33.50 large -> $31
-    // (2026-10-28 rule: less 5% + 70c, rounded down).
-    expect([small, large]).toEqual(["$12", "$31"]);
+    const small = formatPrice(helprTakeHomeCents(deliveryPriceCents(["small"])));
+    const large = formatPrice(helprTakeHomeCents(deliveryPriceCents(["large"])));
+    // $5 small -> $4 to the driver; $50 large -> $46, at any distance (owner 2026-12-11; 2026-10-28 rule: less 5% + 70c, rounded down).
+    expect([small, large]).toEqual(["$4", "$46"]);
     // Design audit 11-17 #18: two short lines up front; the steps and rules behind "How deliveries work".
-    expect(pay).toBe(`A ${EXAMPLE_MILES}-mile trip (seller to buyer) pays you ${small}, or ${large} for a large item. Tips are all yours.`);
+    expect(pay).toBe(`A Declutter delivery pays you ${small}, or ${large} if any item is large, at any distance. Tips are all yours.`);
     expect(container.querySelector("[data-deliver-what]")?.textContent).toBe("Pick up from a neighbor, drop at the buyer's door.");
     const how = container.querySelector("details[data-deliver-how]")!;
     expect(how.querySelector("summary")?.textContent).toBe("How deliveries work");

@@ -19,7 +19,7 @@ import {
 import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { PickupTimesEditor, pickupWindowsProblem, placeHoursLine } from "./DeclutterPickupTimes";
 import { SellerAddressField } from "./SellerAddressField";
-import { NO_CITY_IN_ADDRESS } from "./sellForm";
+import { noCityInAddress } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { PLACE_CARD_EDGE } from "./SellPorchPlaces";
 import "@/lib/i18n/enListingParts";
@@ -52,7 +52,7 @@ function SpotForm({ initial, onDone }: { initial: Draft; onDone: () => void }) {
     onError: (err) => {
       const code = err instanceof Error ? err.message : "";
       if (code === "address_not_exact") return;
-      setProblem(code === "no_city_in_address" ? NO_CITY_IN_ADDRESS : meetupErrorMessage(err));
+      setProblem(code === "no_city_in_address" ? noCityInAddress() : meetupErrorMessage(err));
     },
   });
   const hoursProblem = pickupWindowsProblem(d.windows);

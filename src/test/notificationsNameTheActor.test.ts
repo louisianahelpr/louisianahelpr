@@ -40,6 +40,8 @@ const SQL_SOMEONE_OK: Record<string, string> = {
     "HINT 'Someone else got this item first.': the caller's own error when the item left live under the lock (as declutter_take_item's); a refusal, not a notice, and no person is named (20261101181129)",
   declutter_question_notice:
     "'Someone asked about ...': who asked a Declutter question is never shown to the seller (Q2278, src/test/declutterQuestionAskerHidden.test.ts; the item page says \"Asked by a neighbor\")",
+  declutter_question_tells_manager:
+    "'Someone asked about <seller>'s ...': the same question told to the seller's manager, who answers in the seller's place; the asker is hidden from them too (Q2278; Q4-49 DEC-533, 20261209235900)",
   declutter_take_item:
     "HINT 'Someone else got this item first.': an error to the member trying to take an item, not a notice; the member who got it first is a stranger the app never names to them",
   rentals_send_talk_message:

@@ -53,7 +53,7 @@ import {
 } from "@/lib/declutter/api";
 import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
-import { cleanListingPhoto, unusablePhotosNote } from "@/lib/declutter/photos";
+import { cleanListingPhoto, keptCopyFresh, unusablePhotosNote } from "@/lib/declutter/photos";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { answerAfterListing, readWantedAnswer, replyToWanted } from "@/lib/declutter/wanted";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -65,9 +65,10 @@ import { coverFirst, useSellAiDraft, withCoverFile } from "./SellAiDraft";
 import { moveTo } from "./heldPhotoReorder";
 import { useLastListingSetup } from "./SellLastSetup";
 import { useSavedPickup } from "./useSavedPickup";
+import { useTaxTick } from "./useTaxTick";
 import { FULL_LISTING_COPY } from "@/lib/declutter/photoRules";
 import { useSellerDefaultsPrefill } from "./useSellerDefaultsPrefill";
-import { useSellSaved, type SellOneWork } from "./useSellSaved";
+import { useSellSaved, type BroughtBack } from "./useSellSaved";
 import { GUEST_SELLER } from "@/lib/declutter/bunchSaved";
 import { guestSellSignupUrl } from "@/lib/guestSellDraft";
 import { wantsDraftResume } from "@/lib/guestPostDraft";
@@ -99,7 +100,7 @@ export function useSellFlowState(urlItemId: string | null) {
   const answerBlank = useMemo<FormState>(() => (answer?.what.trim() ? { ...EMPTY, title: answer.what.trim() } : EMPTY), [answer?.what]);
   const [form, setForm] = useState<FormState>(() => (!urlItemId && startsFree(params) ? { ...EMPTY, free: true } : answerBlank));
   // DEC-413: once a listing made from a Wanted post is live, the offer waits for the seller to see its price and say Send.
-  const [answerOffer, setAnswerOffer] = useState<{ itemId: string; status: "live"; limitCents: number; floorCents: number | null } | null>(null);
+  const [answerOffer, setAnswerOffer] = useState<{ itemId: string; status: "live"; limitCents: number; floorCents: number | null; flagged: boolean } | null>(null);
   const [answerSending, setAnswerSending] = useState(false);
   const place = useExactAddressPoint();
   const coords = place.point;
@@ -118,8 +119,9 @@ export function useSellFlowState(urlItemId: string | null) {
   // asked again for what it already wrote.
   const [broughtBack, setBroughtBack] = useState<"no" | "unwritten" | "written">("no");
   const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
-  // One tick for the four tax facts (owner 2026-10-28); attestItem still records all four.
-  const [attested, setAttested] = useState(false);
+  // One tick for the four tax facts (owner 2026-10-28), asked on a first listing only (TICK-1); attestItem still records all four.
+  const tax = useTaxTick(user?.id);
+  const { attested, setAttested } = tax;
   const [publishing, setPublishing] = useState(false);
   // Row 101: porch pickup is the default; the seller turns it off per item.
   // Owner 2026-10-28: the ways the seller ticks (porch pickup by default; pickup at the door is gone).
@@ -134,6 +136,10 @@ export function useSellFlowState(urlItemId: string | null) {
   // into that item's folder (the stored path, or null when it must go up at Post).
   const newItemId = useRef<string | null>(null);
   const staged = useRef(new Map<File, Promise<string | null>>());
+  // DEC-305: each early copy's path once it is up, kept with the work (useSellSaved), so a reopened screen attaches it
+  // instead of sending the photo again (every send was a new public copy that nothing deleted).
+  const [stagedPaths, setStagedPaths] = useState<ReadonlyMap<File, string>>(() => new Map());
+  const keepStaged = (f: File, path: string) => setStagedPaths((m) => (m.get(f) === path ? m : new Map(m).set(f, path)));
   const stage = (pairs: readonly (readonly [File, File])[]) => {
     if (!user || urlItemId || createdId || pairs.length === 0) return;
     newItemId.current ??= crypto.randomUUID();
@@ -146,6 +152,9 @@ export function useSellFlowState(urlItemId: string | null) {
           return null;
         });
       staged.current.set(original, early);
+      void early.then((path) => {
+        if (path && staged.current.get(original) === early) keepStaged(original, path);
+      });
     }
   };
   // The AI's cover pick moves a photo first and says so, with Undo; once the seller has chosen, it never moves it again
@@ -283,7 +292,10 @@ export function useSellFlowState(urlItemId: string | null) {
   const problem = useMemo(() => formProblem(form), [form]);
   // Size is never guessed as chosen (audit single-free #15): the photo tool's answer, or the seller's own pick.
   const [sizePicked, setSizePicked] = useState(false);
-  const sizeKnown = sizePicked || ai.state.status === "done";
+  // FTU-1769: a kept listing's size answer (from the AI or the seller) is "answered" after a reload, but only the
+  // seller's own pick (sizePicked) drops the "our guess" label.
+  const [sizeRestored, setSizeRestored] = useState(false);
+  const sizeKnown = sizePicked || sizeRestored || ai.state.status === "done";
   // DEC-313: size is not one of the owner's six, so it never holds up Post. Until the photo tool or the seller answers
   // it, a new listing's size follows its category (furniture and appliances need a truck), shown as our guess.
   useEffect(() => {
@@ -317,17 +329,19 @@ export function useSellFlowState(urlItemId: string | null) {
   // (it belongs to that answer).
   // Area 06 H1 (11-18): "Give away free" (?free=1) never silently opens a priced kept draft. A priced one waits for the
   // seller's answer: start a free listing, or continue the draft.
-  const [freeOrDraft, setFreeOrDraft] = useState<(SellOneWork & { held: File[] }) | null>(null);
-  const keptWork = useSellSaved(urlItemId || answer ? undefined : (user?.id ?? (isGuest ? GUEST_SELLER : undefined)), { form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, aiMemory: ai.memory.current, sizeKnown, categoryKnown, conditionKnown }, held, (back) => {
+  const [freeOrDraft, setFreeOrDraft] = useState<BroughtBack | null>(null);
+  const keptWork = useSellSaved(urlItemId || answer ? undefined : (user?.id ?? (isGuest ? GUEST_SELLER : undefined)), { form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, aiMemory: ai.memory.current, sizeKnown, sizePicked, categoryKnown, conditionKnown, newItemId: newItemId.current }, held, (back) => {
     if (!urlItemId && startsFree(params) && !back.form.free) {
       setFreeOrDraft(back);
       // Deep audit 11-22 #52: nothing saves until the seller answers, so leaving without an answer keeps the draft.
       return "hold";
     }
     bringBack(back);
-  });
-  function bringBack(back: SellOneWork & { held: File[] }) {
-    setSizePicked(back.sizeKnown === true);
+  }, stagedPaths);
+  function bringBack(back: BroughtBack) {
+    // Kept before FTU-1769 (no sizePicked saved): an answered size counts as the seller's own, as it did.
+    setSizePicked(back.sizePicked ?? back.sizeKnown === true);
+    setSizeRestored(back.sizeKnown === true);
     // Kept before FTU-0839 (no flags saved): a category other than "Other" was chosen; the condition followed the size.
     setCategoryKnown(back.categoryKnown ?? back.form.category !== "other");
     setConditionKnown(back.conditionKnown ?? back.sizeKnown === true);
@@ -346,8 +360,23 @@ export function useSellFlowState(urlItemId: string | null) {
     setHeld((h) => [...back.held, ...h]);
     // Brought-back photos go up now as well, cleaned again off the main path (one that can't be is uploaded at Post).
     if (!back.createdId) {
+      // DEC-305: a copy already up under the kept id is attached at Post, never sent again. A copy in another folder
+      // (another id was picked first) can't be attached there, and one past keptCopyFresh's age may be gone (the server
+      // sweep removes unattached copies after 24 h), so that photo goes up again.
+      const keptId = back.newItemId && (newItemId.current ?? back.newItemId) === back.newItemId ? back.newItemId : null;
+      if (keptId) newItemId.current = keptId;
+      const keptPath = (f: File) => {
+        const path = keptId ? back.stagedFiles?.get(f) : undefined;
+        return path && path.split("/")[2] === keptId && keptCopyFresh(path) ? path : undefined;
+      };
+      for (const f of back.held) {
+        const path = keptPath(f);
+        if (!path) continue;
+        staged.current.set(f, Promise.resolve(path));
+        keepStaged(f, path);
+      }
       void Promise.all(
-        back.held.map((f) =>
+        back.held.filter((f) => !keptPath(f)).map((f) =>
           cleanListingPhoto(f)
             .then((c) => [f, c] as const)
             // Said at Post if it still can't be prepared (uploadHeld's own refusal words).
@@ -391,7 +420,7 @@ export function useSellFlowState(urlItemId: string | null) {
     }
     setSaving(true);
     try {
-      const c = await place.locate(form.pickupAddress);
+      const c = await place.locate(form.pickupAddress, { forPickup: true });
       const fields: DraftFields = {
         title: form.title.trim(),
         description: form.description.trim(),
@@ -621,14 +650,14 @@ export function useSellFlowState(urlItemId: string | null) {
   async function onPublish({ withoutFailed = false }: { withoutFailed?: boolean } = {}) {
     // A guest never writes: Post asks them to sign up first (SellOneScreen's SellGuestSignup).
     if (!user) return;
-    if (!attested) {
-      toast.error(tr("sf.tickBox"));
-      return;
-    }
     setPublishing(true);
     setPostStep({ key: "sf.ps.saving" });
     failedPhotos.current = 0;
     try {
+      if (!(await tax.confirm())) {
+        toast.error(tr("sf.tickBox"));
+        return;
+      }
       if (withoutFailed) {
         setHeld([]);
         setPhotoFailure(null);
@@ -638,6 +667,9 @@ export function useSellFlowState(urlItemId: string | null) {
       // A photo didn't go up: nothing goes live until the seller says what to do (data-photo-trouble in SellOneScreen).
       if (failedPhotos.current > 0) return;
       setPostStep({ key: "sf.ps.puttingUp" });
+      // DEC-308: Claude's draft said it may not be allowed. It still goes up (LEAD-POST-SLOW) and the photo check takes
+      // it down in seconds, so the What next sheet never offers to share it.
+      const flaggedAtPost = ai.state.status === "done" && ai.state.draft.flagged === true;
       offersAfter.current = false;
       // LEAD-POST-SLOW (owner 2026-10-31: "nothing slow for users, under 2 s"; 20261031152545): the listing goes up at
       // once and the automatic photo check runs right after it. A flag takes it down and tells the seller why; a
@@ -681,7 +713,7 @@ export function useSellFlowState(urlItemId: string | null) {
         if (out.kind === "ask") {
           // The lowest price the listing was saved with, when its price drops (with drops off it is the price itself).
           const choice = priceChoiceToSave(form);
-          setAnswerOffer({ itemId: id, status: "live", limitCents: out.cents, floorCents: choice && choice.dropPct > 0 ? choice.floorCents : null });
+          setAnswerOffer({ itemId: id, status: "live", limitCents: out.cents, floorCents: choice && choice.dropPct > 0 ? choice.floorCents : null, flagged: flaggedAtPost });
           return;
         }
         toast(out.kind === "checking"
@@ -689,6 +721,11 @@ export function useSellFlowState(urlItemId: string | null) {
           : tr("sf.t.freeNoWanted"));
       }
       // Board 80: the Selling tab opens the "What next" sheet (ListedWhatNext) instead of a toast.
+      if (flaggedAtPost) {
+        const sellingTab = "/declutter?tab=selling";
+        navigate(sellingTab, { state: { justListed: { itemId: id, status, flagged: true } } });
+        return;
+      }
       navigate("/declutter?tab=selling", { state: { justListed: { itemId: id, status } } });
     } catch (err) {
       toast.error(declutterErrorMessage(err));
@@ -717,7 +754,7 @@ export function useSellFlowState(urlItemId: string | null) {
   /** DEC-413: "Don't send": the listing stays up and nothing goes to the poster. */
   function skipAnswer(): void {
     if (!answerOffer) return;
-    const justListed = { itemId: answerOffer.itemId, status: answerOffer.status };
+    const justListed = { itemId: answerOffer.itemId, status: answerOffer.status, ...(answerOffer.flagged ? { flagged: true } : {}) };
     setAnswerOffer(null);
     // Board 80: the Selling tab's "What next" sheet, as after any Post.
     const sellingTab = "/declutter?tab=selling";
@@ -739,7 +776,7 @@ export function useSellFlowState(urlItemId: string | null) {
   const postStage = postStepOf(postStepAt?.key ?? null);
   return {
     saved, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown, user, isGuest, finishAsGuest, underAge, itemId, item, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
-    attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
+    tax, attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
     aiAsk, ai, usedLastSetup, problem, keepUp, keepUpWanted, setKeepUpWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, autoFreeWanted, setAutoFreeWanted, photoCount, photoTotal, priceCents,
     floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, onFiles, onRemovePhoto, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,
   };

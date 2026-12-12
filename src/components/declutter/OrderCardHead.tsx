@@ -21,6 +21,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclSellTabs";
 
 function howItComes(order: Pick<PaidOrder, "handover" | "side">): string {
   switch (order.handover) {
@@ -56,7 +57,13 @@ function headPrice(order: PaidOrder, items: number, paidCents: number | null | u
   return paidCents != null ? formatPrice(paidCents) : oneItemTotalDollars(items);
 }
 
-export function OrderCardHead({ order, userId, paidCents }: { order: PaidOrder; userId: string; paidCents?: number | null }) {
+export function OrderCardHead({ order, userId, paidCents, sellerOut = false }: { order: PaidOrder; userId: string; paidCents?: number | null;
+  /**
+   * DEC-173 (fix queue 12-03 Q4-95, small call S1): the seller can't sell right now (banned, paused:
+   * declutter_my_handover.seller_out, the card's own handover read). The buyer of a paid pickup hears it ends with their
+   * money back and no strike.
+   */
+  sellerOut?: boolean }) {
   useLanguage();
   const title = order.lines.map((l) => l.item_title).join(", ");
   const items = order.lines.reduce((sum, l) => sum + l.price_cents, 0);
@@ -72,6 +79,7 @@ export function OrderCardHead({ order, userId, paidCents }: { order: PaidOrder; 
         <p className="text-ds-13 text-muted-foreground">
           {howItComes(order)}{trade ? "" : order.side === "seller" && items === 0 ? t("dsl.giving") : ""}
         </p>
+        {order.side === "buyer" && order.status === "paid" && items > 0 && ["porch", "pickup_home", "meetup"].includes(order.handover ?? "") && sellerOut && <p role="status" className="text-ds-13 font-semibold text-foreground" data-seller-out="">{t("dns.sellerOut")}</p>}
         {tradeGets && <p data-order-trade="" className="break-words text-ds-13 font-semibold text-foreground" title={tradeGets}>{t("dsl.yourTrade", { title: tradeGets })}</p>}
       </div>
       {/* FTU-0833: a refunded order's price is struck through and muted, so it never reads as a live order. */}

@@ -3,6 +3,8 @@ import { Camera, Image as ImageIcon, FilePlus2, MapPin, AudioLines } from "lucid
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { MESSAGE_ATTACHMENT_MAX_BYTES } from "@/lib/messageAttachments";
 import { ListRow } from "@/components/ui/ListRow";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 
 interface AttachSourceSheetProps {
   open: boolean;
@@ -49,7 +51,7 @@ export const AttachSourceSheet = ({
         side="top"
         sideOffset={8}
         collisionPadding={16}
-        aria-label="Attach"
+        aria-label={t("msg.attach")}
         className="w-[300px] max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto overscroll-contain p-4 rounded-ds-lg"
         // The premium gradient fades to 74% alpha, and this panel floats over
         // the open thread: painted as the `background` shorthand (which also
@@ -86,11 +88,11 @@ export const AttachSourceSheet = ({
           style={{ background: "var(--surface-premium)", border: "0.5px solid hsl(var(--olivewood) / 0.14)" }}
         >
           {([
-            { key: "camera", label: "Camera", Icon: Camera, onPick: onPickCamera, tint: "bark" },
-            { key: "library", label: "Photo library", Icon: ImageIcon, onPick: onPickLibrary, tint: "sienna" },
-            { key: "files", label: "Files", Icon: FilePlus2, onPick: onPickFiles, tint: "sienna" },
-            { key: "location", label: "Location", Icon: MapPin, onPick: onShareLocation, tint: "bark" },
-            { key: "voice", label: "Voice note", Icon: AudioLines, onPick: onRecordVoiceNote, tint: "bark", disabled: voiceNoteDisabled },
+            { key: "camera", label: t("msg.att.camera"), Icon: Camera, onPick: onPickCamera, tint: "bark" },
+            { key: "library", label: t("msg.att.library"), Icon: ImageIcon, onPick: onPickLibrary, tint: "sienna" },
+            { key: "files", label: t("msg.att.files"), Icon: FilePlus2, onPick: onPickFiles, tint: "sienna" },
+            { key: "location", label: t("msg.att.location"), Icon: MapPin, onPick: onShareLocation, tint: "bark" },
+            { key: "voice", label: t("msg.att.voice"), Icon: AudioLines, onPick: onRecordVoiceNote, tint: "bark", disabled: voiceNoteDisabled },
           ] as const).map((row, i) => {
             const tintFg = row.tint === "bark" ? "hsl(var(--bark))" : "hsl(var(--burnt-sienna))";
             const tintBg = row.tint === "bark" ? "hsl(var(--bark) / 0.10)" : "hsl(var(--burnt-sienna) / 0.14)";
@@ -109,7 +111,7 @@ export const AttachSourceSheet = ({
                 // that button in RichMessageInput.tsx). One-line hint here
                 // since this menu is the more likely place to wonder "wait,
                 // isn't there already a mic icon?"
-                title={row.key === "voice" ? "Records and sends an audio clip (the mic icon in the composer instead types out what you say)" : undefined}
+                title={row.key === "voice" ? t("msg.att.voiceHint") : undefined}
                 className="min-h-[56px] py-0 disabled:opacity-40 disabled:pointer-events-none"
                 style={i > 0 ? { borderTop: "0.5px solid hsl(var(--olivewood) / 0.12)" } : undefined}
               >
@@ -135,7 +137,7 @@ export const AttachSourceSheet = ({
           className="mt-3 font-sans text-ds-12 leading-relaxed text-center"
           style={{ color: "hsl(var(--olivewood) / 0.8)" }}
         >
-          Photos and PDFs up to {Math.round(MESSAGE_ATTACHMENT_MAX_BYTES / 1024 / 1024)}MB.
+          {t("msg.att.limit", { mb: Math.round(MESSAGE_ATTACHMENT_MAX_BYTES / 1024 / 1024) })}
         </p>
       </PopoverContent>
     </Popover>

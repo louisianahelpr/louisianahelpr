@@ -9,7 +9,7 @@
  * is live (quickListHref / answerAfterListing, owner 2026-10-30).
  */
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { formatName } from "@/lib/utils";
@@ -37,6 +37,14 @@ const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
 
 const firstName = (posterName: string) => (posterName === "A neighbor" ? "them" : posterName.split(" ")[0]);
+// FTU-1311: the poster in the reader's language ("them" stays the code-side marker for "no name").
+const whoWords = (who: string) => (who === "them" ? t("dsl.wr.them") : who);
+const whoHas = (who: string) => (who === "them" ? t("dsl.wr.theyHave") : t("dsl.wr.nameHas", { who }));
+/** DEC-419: the post closed (or its poster blocked you) while the sheet was opening. */
+const postGone = (err: unknown) => {
+  const e = err as { message?: unknown; designedCode?: unknown } | null;
+  return e?.designedCode === "wanted_not_found" || (typeof e?.message === "string" && e.message.trim() === "wanted_not_found");
+};
 const money = "font-semibold tabular-nums text-[hsl(var(--burnt-sienna))]";
 
 /**
@@ -50,7 +58,7 @@ function WantedPostSafety({ post, onBlocked }: { post: WantedNear; onBlocked?: (
   const block = useMutation({
     mutationFn: () => blockWantedPoster(post.id),
     onSuccess: () => {
-      toast("Blocked. You won't see each other's Wanted posts.");
+      toast(t("dsl.wr.blocked"));
       setBlocking(false);
       onBlocked?.();
       void qc.invalidateQueries({ queryKey: ["declutter"] });
@@ -60,22 +68,24 @@ function WantedPostSafety({ post, onBlocked }: { post: WantedNear; onBlocked?: (
   const quiet = "px-0 text-ds-13 font-medium text-muted-foreground underline decoration-current underline-offset-2";
   return (
     <div className="flex gap-4" data-wanted-safety="">
-      <Button type="button" variant="link" size="sm" className={quiet} onClick={() => setReporting(true)}>Report</Button>
-      <Button type="button" variant="link" size="sm" className={quiet} onClick={() => setBlocking(true)}>Block</Button>
+      <Button type="button" variant="link" size="sm" className={quiet} onClick={() => setReporting(true)}>{t("dsl.wr.report")}</Button>
+      <Button type="button" variant="link" size="sm" className={quiet} onClick={() => setBlocking(true)}>{t("dsl.wr.block")}</Button>
       {reporting && (
         <Suspense fallback={null}>
           <ReportDialog open={reporting} onClose={() => setReporting(false)} reportedType="declutter_wanted" reportedId={post.id} />
         </Suspense>
       )}
-      <ConfirmSheet open={blocking} title="Block this person?" confirmLabel="Block" pending={block.isPending} onConfirm={() => block.mutate()} onClose={() => setBlocking(false)} testId="wanted-block">
-        You won't see each other's Wanted posts, and you can't buy from or message each other. If you have a job together, this stops and nothing changes: block them from that job, where you see any fee first.
+      <ConfirmSheet open={blocking} title={t("dsl.wr.blockTitle")} confirmLabel={t("dsl.wr.block")} pending={block.isPending} onConfirm={() => block.mutate()} onClose={() => setBlocking(false)} testId="wanted-block">
+        {t("dsl.wr.blockBody")}
       </ConfirmSheet>
     </div>
   );
 }
 
 function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: WantedNear | null; userId: string; onClose: () => void; startItemId?: string | null }) {
+  useLanguage(); // FTU-1311: every word below in the reader's language
   const qc = useQueryClient();
+  const navigate = useNavigate();
   // Any listing of yours for sale now can answer (audit W7); the server also checks it is inside the post's distance.
   const mine = useQuery({ queryKey: ["declutter", "reply-listings", userId, post?.id ?? null], queryFn: () => fetchMyReplyListings(userId, post!.id), enabled: !!post });
   // Audit 10-30 #12: only what Send would take is a choice; the sheet says why the others aren't.
@@ -97,7 +107,7 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
   const send = useMutation({
     mutationFn: () => replyToWanted(post!.id, itemId!, cents!),
     onSuccess: () => {
-      toast(`Sent. ${who === "them" ? "They have" : `${who} has`} 48 hours to accept.`);
+      toast(t("dsl.wr.sent", { has: whoHas(who) }));
       clearPick();
       void qc.invalidateQueries({ queryKey: ["declutter"] });
       onClose();
@@ -115,25 +125,36 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
     if (startAt) pick(startAt);
     // pick is rebuilt each render; the listing it was asked for is the trigger.
   }, [startAt]);
+  // DEC-419: a post that closed while the sheet opened says so and the sheet closes; no "List it now" for a gone post.
+  const gone = mine.isError && postGone(mine.error);
+  useEffect(() => {
+    if (!gone) return;
+    toast(t("dsl.wr.closed"));
+    onClose();
+    // onClose is the parent's setter pair; the read failing as gone is the trigger.
+  }, [gone]);
+  // DEC-427 / FTU-1308: with nothing that can answer (and a read that worked), the footer's main button is "List it now".
+  const listFirst = !!post && mine.isSuccess && listings.length === 0;
+  const listNow = () => { if (post) { clearPick(); navigate(quickListHref(post)); } };
   return (
     <Sheet open={!!post} onOpenChange={(o) => { if (!o && !send.isPending) { clearPick(); onClose(); } }}>
       <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto" data-i-have-this="">
-        <SheetHero title="I have this" />
+        <SheetHero title={t("dsl.wr.title")} />
         {post && (
           <div className="space-y-4">
             <div className="rounded-2xl border border-border bg-card px-4 py-3">
-              <p className="text-ds-12 font-semibold uppercase tracking-wide text-[hsl(var(--sage-ink))]">Wanted</p>
+              <p className="text-ds-12 font-semibold uppercase tracking-wide text-[hsl(var(--sage-ink))]">{t("dsl.wr.wanted")}</p>
               <p className="text-ds-15 font-semibold [overflow-wrap:anywhere]">{post.what}</p>
               <p className="text-ds-13 text-muted-foreground">
                 {/* The server already shortens (member_display_name); its own "A neighbor" fallback is a label: formatName keeps it as is. */}
-                {formatName(post.poster_name === "A neighbor" ? null : post.poster_name)} · up to <span className={money}>{formatPrice(post.max_price_cents)}</span> · about {post.miles} mi away
+                {formatName(post.poster_name === "A neighbor" ? null : post.poster_name)} · {t("dsl.wr.upTo")} <span className={money}>{formatPrice(post.max_price_cents)}</span> · {t("dsl.wr.aboutMi", { miles: post.miles })}
               </p>
               {/* Audit 10-30 #19: every photo the poster added, each tap opens the shared full-screen viewer. */}
               {photos.length > 0 && (
-                <ul className="mt-2 flex flex-wrap gap-2" aria-label="Photos" data-wanted-sheet-photos="">
+                <ul className="mt-2 flex flex-wrap gap-2" aria-label={t("dsl.wr.photos")} data-wanted-sheet-photos="">
                   {photos.map((p, i) => (
                     <li key={p}>
-                      <PhotoTileButton className="block h-20 w-20 rounded-xl" aria-label={`See photo ${i + 1} of ${post.what}`} onClick={() => setBigPhoto(i)}>
+                      <PhotoTileButton className="block h-20 w-20 rounded-xl" aria-label={t("dsl.wr.seePhoto", { n: i + 1, what: post.what })} onClick={() => setBigPhoto(i)}>
                         <FallbackImg src={photoPublicUrl(p)} alt="" className="h-full w-full bg-photo-empty object-cover" />
                       </PhotoTileButton>
                     </li>
@@ -143,44 +164,36 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
               <PhotoLightbox photos={photos.map((p) => photoPublicUrl(p))} lightboxIndex={bigPhoto} setLightboxIndex={setBigPhoto} />
               <WantedPostSafety post={post} onBlocked={() => { clearPick(); onClose(); }} />
             </div>
-            {mine.isLoading ? null : listings.length === 0 ? (
-              <p className="text-ds-14">Nothing listed yet? List it now: add photos and a price, and it answers {who} as soon as it's live.</p>
+            {mine.isError ? (
+              // DEC-419 / FTU-1308: a failed read is an error with Retry, never "Nothing listed yet?".
+              <ErrorState variant="inline" title={t("dsl.wr.loadErr")} body={declutterErrorMessage(mine.error)} onRetry={() => void mine.refetch()} />
+            ) : mine.isLoading ? (
+              <p className="text-ds-14 text-muted-foreground" role="status" data-wanted-reply-loading="">{t("dsl.wr.loading")}</p>
+            ) : listings.length === 0 ? (
+              // DEC-419 (folded): listings that can't answer this one are not "nothing listed".
+              <p className="text-ds-14" data-wanted-reply-none="">{t((mine.data ?? []).length > 0 ? "dsl.wr.noneFit" : "dsl.wr.noneListed", { who: whoWords(who) })}</p>
             ) : (
               // Audit W1: the shared radio cards (labels wrap, nothing wider than the sheet), not hand-built rows.
               <div className="min-w-0 space-y-2">
-                <p className="text-ds-15 font-semibold" id="wanted-reply-pick">Which of your listings?</p>
+                <p className="text-ds-15 font-semibold" id="wanted-reply-pick">{t("dsl.wr.which")}</p>
                 <RadioCardList
-                  label="Which of your listings?"
+                  label={t("dsl.wr.which")}
                   value={itemId ?? ""}
                   onChange={(v) => pick(v)}
                   options={listings.map((it) => ({ value: it.id, label: it.title, sub: <span className={money}>{itemPriceLabel(it.current_price_cents)}</span> }))}
                 />
               </div>
             )}
-            {!mine.isLoading && freeLeftOut && (
-              <p className="text-ds-13 text-muted-foreground" data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>
-            )}
-            {tooFar.length > 0 && (
-              <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]" data-wanted-too-far="">Too far for this post: {tooFar.map((i) => i.title).join(", ")}.</p>
-            )}
-            {hasOffer.length > 0 && (
-              <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]" data-wanted-has-offer="">Has an open offer, so it can answer once that closes: {hasOffer.map((i) => i.title).join(", ")}.</p>
-            )}
-            {!mine.isLoading && (
-              <Button asChild variant="outline" className="w-full" data-quick-list="">
-                <Link to={quickListHref(post)}>{listings.length === 0 ? "List it now" : "List something new for this"}</Link>
-              </Button>
-            )}
             {item && (
               <div className="space-y-1">
-                <label htmlFor="wanted-reply-price" className="block text-ds-15 font-semibold">Your price</label>
+                <label htmlFor="wanted-reply-price" className="block text-ds-15 font-semibold">{t("dsl.wr.yourPrice")}</label>
                 <div className="flex h-12 items-center gap-1 rounded-2xl border border-input glass-field px-4 focus-within:ring-2 focus-within:ring-ring">
                   <span aria-hidden className={money}>$</span>
                   <input id="wanted-reply-price" inputMode="decimal" className={`w-full min-w-0 bg-transparent outline-none focus-visible:outline-none focus-visible:ring-0 ${money}`}
                     value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} />
                 </div>
                 <p className={`text-ds-13 ${tooHigh ? "text-destructive-ink" : "text-muted-foreground"}`} role={tooHigh ? "alert" : undefined}>
-                  Up to {formatPrice(limit!)}, the lower of their Wanted price and your listing's price.
+                  {t("dsl.wr.limit", { price: formatPrice(limit!) })}
                 </p>
                 {/* DEC-413: said before Send when the offer is under this listing's own lowest price (price drops on). */}
                 {cents !== null && !tooHigh && item.floor_price_cents != null && cents < item.floor_price_cents && (
@@ -191,23 +204,43 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
                 {cents !== null && !tooHigh && (
                   // Sellers keep the whole price; the buyer pays the buyer's fee (spec v2 §9.11). No pronouns.
                   <p className="rounded-xl px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-reply-note="">
-                    You keep the whole <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">{formatPrice(cents)}</strong>. If {who} accepts, {who === "them" ? "they pay" : `${who} pays`} and you're paid after the handover.
+                    {t("dsl.wr.keep")} <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">{formatPrice(cents)}</strong>. {who === "them" ? t("dsl.wr.ifAcceptsThem") : t("dsl.wr.ifAccepts", { who })}
                   </p>
                 )}
                 {/* A3-80: before Send, how long the buyer has and what happens to the listing meanwhile. The reply is an
                     offer with 48 hours to answer (declutter_reply_to_wanted); anyone taking the item voids every open
                     offer on it (declutter_take_item). */}
                 <p className="text-ds-13 text-muted-foreground" data-reply-meanwhile="">
-                  {who === "them" ? "They have" : `${who} has`} 48 hours to accept. Your listing stays up at {formatPrice(item.current_price_cents)}; if someone else buys it first, this answer ends.
+                  {t("dsl.wr.meanwhile", { has: whoHas(who), price: formatPrice(item.current_price_cents) })}
                 </p>
               </div>
+            )}
+            {mine.isSuccess && freeLeftOut && (
+              <p className="text-ds-13 text-muted-foreground" data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>
+            )}
+            {tooFar.length > 0 && (
+              <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]" data-wanted-too-far="">{t("dsl.wr.tooFar", { list: tooFar.map((i) => i.title).join(", ") })}</p>
+            )}
+            {hasOffer.length > 0 && (
+              <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]" data-wanted-has-offer="">{t("dsl.wr.hasOffer", { list: hasOffer.map((i) => i.title).join(", ") })}</p>
+            )}
+            {/* DEC-427: with listings to pick, a new listing is the quiet way out, last in the body. */}
+            {mine.isSuccess && listings.length > 0 && (
+              <Link to={quickListHref(post)} className="link-standard inline-flex min-h-11 items-center text-ds-14 font-semibold" data-quick-list="">
+                {t("dsl.wr.listNew")}
+              </Link>
             )}
           </div>
         )}
         <SheetFooter>
-          <SheetPrimaryAction disabled={!item || cents === null || cents < 100 || tooHigh || send.isPending} onClick={() => send.mutate()}>
-            {cents !== null && item && !tooHigh ? `Send to ${who === "them" ? "the buyer" : who} · ${formatPrice(cents)}` : "Send"}
-          </SheetPrimaryAction>
+          {listFirst ? (
+            // DEC-427 / FTU-1308: the real next step is the main button; no "Send" that can never be pressed.
+            <SheetPrimaryAction onClick={listNow} data-quick-list="">{t("dsl.wr.listNow")}</SheetPrimaryAction>
+          ) : (
+            <SheetPrimaryAction disabled={!item || cents === null || cents < 100 || tooHigh || send.isPending} onClick={() => send.mutate()}>
+              {cents !== null && item && !tooHigh ? t("dsl.wr.sendTo", { who: who === "them" ? t("dsl.wr.theBuyer") : who, price: formatPrice(cents) }) : t("dsl.wr.send")}
+            </SheetPrimaryAction>
+          )}
         </SheetFooter>
       </SheetContent>
     </Sheet>
@@ -246,9 +279,9 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
       setStartItemId(answerItem);
       setReplying(fromAlert.data);
     } else if (fromAlert.data?.replied) {
-      toast("You already answered this post.");
+      toast(tr("dsl.wh.alreadyAnswered"));
     } else {
-      toast.error(fromAlert.isError ? declutterErrorMessage(fromAlert.error) : "That post has closed, or your listing is no longer close enough to answer it.");
+      toast.error(fromAlert.isError ? declutterErrorMessage(fromAlert.error) : tr("dsl.wr.alertGone"));
     }
     // Used up once read, so Back or a reload doesn't open it again.
     const next = new URLSearchParams(params);
@@ -280,13 +313,13 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
             <div className="min-w-0 flex-1">
               <p className="truncate text-ds-15 font-semibold" title={w.what}>{w.what}</p>
               <p className="text-ds-13 text-muted-foreground">
-                Up to <span className={money}>{formatPrice(w.max_price_cents)}</span> · {formatName(w.poster_name === "A neighbor" ? null : w.poster_name)} · {w.miles} mi
+                {tr("dsl.wr.upToCap")} <span className={money}>{formatPrice(w.max_price_cents)}</span> · {formatName(w.poster_name === "A neighbor" ? null : w.poster_name)} · {tr("dsl.wr.mi", { miles: w.miles })}
               </p>
             </div>
             {w.replied ? (
-              <span className="shrink-0 text-ds-13 text-muted-foreground">Answered</span>
+              <span className="shrink-0 text-ds-13 text-muted-foreground">{tr("dsl.wr.answered")}</span>
             ) : (
-              <Button type="button" size="sm" className="shrink-0" onClick={() => setReplying(w)}>I have this</Button>
+              <Button type="button" size="sm" className="shrink-0" onClick={() => setReplying(w)}>{tr("dsl.wr.title")}</Button>
             )}
             <div className="w-full"><WantedPostSafety post={w} /></div>
           </li>

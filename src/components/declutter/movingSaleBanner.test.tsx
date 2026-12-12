@@ -5,7 +5,7 @@
  *
  * @mutate src/components/declutter/MovingSaleBanner.tsx | url: `${getPublicOrigin()}${memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })}` | url: getPublicOrigin()
  * Q2269: the seller's sale name and dates; "Follow sale" watches every item (the price-drop alert), never on your own sale.
- * @mutate src/components/declutter/MovingSaleBanner.tsx | {sale.data.saleName ?? "Moving sale"} | Moving sale
+ * @mutate src/components/declutter/MovingSaleBanner.tsx | {sale.data.saleName ?? wordInLang("dms.title", "Moving sale")} | Moving sale
  * @mutate src/components/declutter/MovingSaleBanner.tsx |   const canFollow = on && !!user && user.id !== sellerId; |   const canFollow = on && !!user;
  * @mutate src/components/declutter/MovingSaleBanner.tsx |       const todo = ids.filter((id) => (watching.data?.has(id) ?? false) !== next); |       const todo = ids.slice(0, 1);
  * @mutate src/components/declutter/MovingSaleBanner.tsx |             if (code !== "item_not_found" && code !== "own_item" && code !== "item_not_available") throw err; |             throw err;

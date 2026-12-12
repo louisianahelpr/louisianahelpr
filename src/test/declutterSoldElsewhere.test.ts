@@ -16,12 +16,12 @@
  * (nothing queued for declutter-photo-purge) and hands the app no path to delete. "photos kept" above is no longer a
  * defect; Delete (declutter_withdraw_item) still detaches the photos. Behaviour: src/test/pglite/declutterSoldElsewhereKeepsPhotos.pglite.mjs.
  */
-// @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql |   DELETE FROM public.declutter_watchlist WHERE item_id = p_item_id;\n  UPDATE public.declutter_items SET status = 'sold_elsewhere' |   DELETE FROM public.declutter_item_photos WHERE item_id = p_item_id;\n  DELETE FROM public.declutter_watchlist WHERE item_id = p_item_id;\n  UPDATE public.declutter_items SET status = 'sold_elsewhere'
-// @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql |   RETURN ARRAY[]::text[];\nEND; |   RETURN (SELECT array_agg(storage_path) FROM public.declutter_item_photos WHERE item_id = p_item_id);\nEND;
-// @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql |   UPDATE public.declutter_items SET status = 'sold_elsewhere', updated_at = now() WHERE id = p_item_id; |   UPDATE public.declutter_items SET status = 'withdrawn', updated_at = now() WHERE id = p_item_id;
+// @mutate supabase/migrations/20261211213518_declutter_sold_elsewhere_reconcile_after_train.sql |   DELETE FROM public.declutter_watchlist WHERE item_id = p_item_id;\n  UPDATE public.declutter_items SET status = 'sold_elsewhere' |   DELETE FROM public.declutter_item_photos WHERE item_id = p_item_id;\n  DELETE FROM public.declutter_watchlist WHERE item_id = p_item_id;\n  UPDATE public.declutter_items SET status = 'sold_elsewhere'
+// @mutate supabase/migrations/20261211213518_declutter_sold_elsewhere_reconcile_after_train.sql |   RETURN ARRAY[]::text[];\nEND; |   RETURN (SELECT array_agg(storage_path) FROM public.declutter_item_photos WHERE item_id = p_item_id);\nEND;
+// @mutate supabase/migrations/20261211213518_declutter_sold_elsewhere_reconcile_after_train.sql |   UPDATE public.declutter_items SET status = 'sold_elsewhere', updated_at = now() WHERE id = p_item_id; |   UPDATE public.declutter_items SET status = 'withdrawn', updated_at = now() WHERE id = p_item_id;
 // @mutate supabase/migrations/20261101034159_declutter_list_for_seller.sql |   'ended', 'withdrawn', 'rejected', 'removed', 'sold_elsewhere' |   'ended', 'withdrawn', 'rejected', 'removed'
-// @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql |   PERFORM public.require_feature('declutter');\n  IF public.is_caller_banned() THEN |   IF public.is_caller_banned() THEN
-// @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | IF v_item.status NOT IN ('pending_review', 'live', 'paused', 'ended') THEN | IF v_item.status NOT IN ('draft', 'pending_review', 'live', 'paused', 'ended', 'reserved') THEN
+// @mutate supabase/migrations/20261211213518_declutter_sold_elsewhere_reconcile_after_train.sql |   PERFORM public.require_feature('declutter');\n  IF public.is_caller_banned() THEN |   IF public.is_caller_banned() THEN
+// @mutate supabase/migrations/20261211213518_declutter_sold_elsewhere_reconcile_after_train.sql | IF v_item.status NOT IN ('pending_review', 'live', 'paused', 'ended') THEN | IF v_item.status NOT IN ('draft', 'pending_review', 'live', 'paused', 'ended', 'reserved') THEN
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";

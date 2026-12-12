@@ -239,8 +239,8 @@ serve(async (req) => {
     // Q1844 (roadmap F4a, owner 2026-10-15): a membership tier is a paid perk,
     // and every paid perk is off while the memberships switch is off for that
     // Helpr. So the tier tie-break below counts a tier only for a Helpr the
-    // switch is on for, asked the same way create-boost-payment and
-    // instant-payout ask it (fail closed: an error counts as off). Filled
+    // switch is on for, asked the same way create-boost-payment
+    // asks it (fail closed: an error counts as off). Filled
     // below for the Helprs who scored and hold a tier (prod 2026-10-15: 0 of 94).
     const tierCounts = new Set<string>();
     const tierRankOf = (h: { user_id: string; subscription_tier?: string | null }): number => {

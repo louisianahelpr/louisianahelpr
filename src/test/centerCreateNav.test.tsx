@@ -53,6 +53,7 @@ import { blankComments } from "./helpers/blankNonCode";
 
 const switches = vi.hoisted(() => ({ on: new Set<string>() }));
 // Backstop: any read no module mock above covers answers "nothing" and never reaches prod (B84's /home cut; see the helper).
+vi.mock("@/lib/declutter/orderTalk", async (orig) => ({ ...(await orig<object>()), fetchMyOrderTalks: async () => [] })); // the Messages badge's order-chat count (DEC-464)
 vi.mock("@/integrations/supabase/client", async () => (await import("./helpers/emptySupabaseClient")).emptySupabaseModule());
 const toasts = vi.hoisted(() => [] as string[]);
 const age = vi.hoisted(() => ({ under: false, explained: [] as string[] }));

@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n/language";
+import { storedSystemPreview } from "./storedSystemLabel";
 import "@/lib/i18n/enMessages";
 import { memo } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
@@ -193,7 +194,9 @@ const ConversationRowBase = ({
   const hasUnreadFromOther = c.unread > 0;
   const previewBody = lastIsImage
     ? t("msg.photo")
-    : (c.lastMessage || "—");
+    : c.lastMessageIsSystem
+      ? storedSystemPreview(c.lastMessage) || "—"
+      : (c.lastMessage || "—");
 
   // F421/F437/F439 (owner 11-11): TITLE FIRST. The job is the headline with its photo, the other person's
   // name is line 2, and the "Active today" presence label is gone (it read the same on every row).

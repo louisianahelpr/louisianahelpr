@@ -19,7 +19,7 @@
  *
  * @mutate supabase/migrations/20261104143451_memberships_retired_off.sql |    SET audience = 'off', |    SET audience = 'testers',
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |           AND public.feature_enabled_for_user('memberships', p_helper)) |           AND true)
- * @mutate supabase/functions/instant-payout/index.ts | const membershipsOn = await featureEnabledForUser(supabaseAdmin, "memberships", user); | const membershipsOn = true;
+ * @mutate supabase/functions/instant-job-match/index.ts |         if (await featureEnabledForUser(supabase, "memberships", { id })) tierCounts.add(id); |         tierCounts.add(id);
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

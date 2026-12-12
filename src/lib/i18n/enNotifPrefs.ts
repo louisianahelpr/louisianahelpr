@@ -26,7 +26,7 @@ export const enNotifPrefs = {
   "np.l.system_alerts": "Account and safety alerts",
   "np.l.promotions": "Promotions",
   "np.l.declutter_listings": "Listings",
-  "np.l.declutter_offers": "Offers",
+  "np.l.declutter_offers": "Offers and free asks",
   "np.l.declutter_questions": "Questions",
   "np.l.declutter_sales": "Buying & selling",
   "np.l.declutter_pickups": "Pickups",

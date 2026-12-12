@@ -330,6 +330,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "Can I trade on Declutter?",
         a: 'Yes, when the seller marks a listing "Open to trades". Offer one of your own live listings for it, item for item: no money changes hands and no fee is charged. The seller has 48 hours to accept or say no. Once accepted, each of you sets up the pickup of the other\'s item within 48 hours, from the porch or at the door, whichever that listing offers. If either side runs out of time or backs out before a pickup is booked, the trade ends and nobody gets a strike. Free items can\'t be traded.',
       },
+      // FTUD-326 (12-11): strikes and "Not approved" had no answer. Linked from the strike card and the paused notice
+      // (DECLUTTER_STRIKES_HELP_HREF, src/lib/declutter/strikes.ts: keep it the 9th Declutter question).
+      {
+        q: 'What is a Declutter strike, and what does "Not approved" mean?',
+        a: 'A strike is a mark for breaking a Declutter rule, like not paying in time for an item you were buying, not picking up an item you bought, missing a handover you agreed to (pickup, meetup or delivery), or selling an item that wasn\'t as described. Tap Why? next to your strike count to see each one and the day it goes away. Each strike goes away 1 year after you got it. At 3 strikes you can\'t buy or sell on Declutter until one goes away, and your jobs aren\'t affected. "Being checked" means someone from Louisiana Helpr is looking at a listing before buyers see it. "Not approved" means it can\'t go up, and "Taken down by Louisiana Helpr" means a live listing came down. Either way the reason is on the listing. If you think we got it wrong, message Support.',
+      },
     ],
   },
   {

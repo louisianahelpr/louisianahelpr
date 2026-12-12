@@ -107,7 +107,7 @@ export const enDeclutter = {
   "decl.cat.other": "Other",
   // A seller's own listing: status words, help, the Selling row's line and its payout words (F260q).
   "decl.st.draft": "Not listed yet",
-  "decl.st.pending_review": "Waiting for a review",
+  "decl.st.pending_review": "Being checked",
   "decl.st.live": "For sale",
   "decl.st.paused": "Paused",
   "decl.st.reservedSeller": "Waiting for the buyer to pay",
@@ -126,7 +126,7 @@ export const enDeclutter = {
   "decl.help.draft": "Finish the listing to put it up for sale.",
   "decl.help.pending_review": "Our automatic check flagged something, or it didn't finish, so someone from Louisiana Helpr is looking at it before buyers see it. You'll get a notice when it's done.",
   "decl.help.rejected": "This listing wasn't approved. The reason is below.",
-  "decl.help.removed": "Louisiana Helpr took this listing down after a report. The reason is below.",
+  "decl.help.removed": "Taken down by Louisiana Helpr. The reason is below.",
   "decl.help.paused": "Hidden from buyers. Put it back on sale any time.",
   "decl.help.withdrawn": "Buyers can't see it. Relist it to put it up again with new photos.",
   "decl.yourListing": "Your listing: {status}",
@@ -165,7 +165,7 @@ export const enDeclutter = {
   "decl.lwn.whenClaimed": "When it's claimed",
   "decl.lwn.whenSells": "When it sells",
   "decl.lwn.handOff": "We show you how to hand it off",
-  "decl.lwn.sent": "Sent for a review",
+  "decl.lwn.sent": "Being checked",
   "decl.lwn.checks": "Someone from Louisiana Helpr checks it",
   "decl.lwn.upFree": "We'll let you know when it's up",
   "decl.lwn.upPaid": "We'll let you know when it's up for sale",
@@ -375,7 +375,7 @@ export const enDeclutter = {
   // Q4-18 DEC-174: the seller's ended row says a card fee still owed for it.
   "dsl.end.feeDebt": "Since the sale fell through on your side, {amount} comes out of your next Declutter payout.",
   // Fix queue 1203 Q4-65 (FTU-1189): a rejected or reported listing sits in Selling history, with why one tap away.
-  "dsl.hist.removed": "Taken down after a report. Open it to see why.",
+  "dsl.hist.removed": "Taken down by Louisiana Helpr. Open it to see why.",
   "dsl.hist.rejected": "Not approved. Open it to see why.",
   // TICK-1 (owner 12-11): shown by Post / Save instead of the four statements once the seller has confirmed them before.
   "decl.buy.offerOnHold": "Your {amount} offer is on hold. If they don't check out in time, it opens again.",

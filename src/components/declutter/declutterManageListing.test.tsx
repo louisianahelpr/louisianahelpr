@@ -270,7 +270,7 @@ describe("Manage a listing (board 158)", () => {
     const a = sheetAll();
     const pick = await screen.findByRole("combobox", { name: "If it doesn't sell, make it free after" });
     const options = Array.from((pick as HTMLSelectElement).options).map((c) => c.textContent);
-    expect(options).toEqual(["Never make it free", "7 days", "14 days", "21 days", "30 days"]);
+    expect(options).toEqual(["Never", "7 days", "14 days", "21 days", "30 days"]);
     expect((pick as HTMLSelectElement).value).toBe("never");
     expect(screen.queryByText("Free on day 12")).toBeNull();
     fireEvent.change(pick, { target: { value: "21" } });

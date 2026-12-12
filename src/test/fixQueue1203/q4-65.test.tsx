@@ -50,7 +50,7 @@ describe("Q4-65 Selling tab and seller tools", () => {
       expect(isListingsRow({ status: s })).toBe(false);
     }
     render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><TakenDownSection items={[item("r1", "removed"), item("r2", "rejected"), item("w1", "withdrawn")]} /></MemoryRouter></QueryClientProvider>);
-    expect(screen.getByText("Taken down after a report. Open it to see why.")).toBeTruthy();
+    expect(screen.getByText("Taken down by Louisiana Helpr. Open it to see why.")).toBeTruthy();
     expect(screen.getByText("Not approved. Open it to see why.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Lamp r1" }).getAttribute("href")).toBe("/declutter/item/r1");
     expect(screen.getByRole("link", { name: "Lamp r2" }).getAttribute("href")).toBe("/declutter/item/r2");

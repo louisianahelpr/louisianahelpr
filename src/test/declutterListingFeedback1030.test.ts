@@ -58,7 +58,7 @@ describe("the form can't be misread as never-drop", () => {
   });
 
   it("Never under make-it-free is about free, never about the price", () => {
-    expect(AUTO_FREE_OPTIONS[0].label).toBe("Never make it free");
+    expect(AUTO_FREE_OPTIONS[0].label).toBe("Never");
     // The owner's listing: this line said "It stays at your price" while its drops were on.
     expect(autoFreeExplainer(null)).not.toMatch(/stays at your price/i);
     // F125 (UI audit 11-09): the extra "nothing to do with price drops" sentence confused more than it helped.

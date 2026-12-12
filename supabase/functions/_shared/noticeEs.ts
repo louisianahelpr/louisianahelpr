@@ -579,6 +579,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['"{q}" hasn\'t sold in 2 weeks. You can book a Helpr to take it to donation or the dump from the Selling tab.', '"{q}" no se ha vendido en 2 semanas. Puede contratar a un Helpr para llevarlo a donar o a la basura desde la pestaña Vendiendo.'],
   // Q5-31 review (DEC-399 DEC-410 DEC-486 DEC-566 FTU-1214 FTU-1004): the bodies this packet wrote or reworded.
   ['{name} moved their pickup for "{q}" to {date}, {any}.', '{name} cambió su recogida de "{q}" para el {date} a las {any}.'],
+  // FTUD-309 (20261211235500): the picked asker's "It's yours" names porch or door and says Buying.
+  ['"{q}" is yours. Porch pickup is {date}, {any}; the address is in Buying. Nothing is charged.', '"{q}" es suyo. La recogida en el porche es el {date}, {any}; la dirección está en Comprando. No se cobra nada.'],
+  ['"{q}" is yours. Pickup at their door is {date}, {any}; the address is in Buying. Nothing is charged.', '"{q}" es suyo. La recogida en la puerta de su casa es el {date}, {any}; la dirección está en Comprando. No se cobra nada.'],
   ['"{q}" went to someone else. Thanks for asking. Here are other free things near you.', '"{q}" se lo llevó otra persona. Gracias por preguntar. Aquí hay otras cosas gratis cerca de usted.'],
   ['"{q}" hasn\'t sold yet. On {longdate} it renews for another 30 days on its own ({n} more renewal after this). A lower price can help it sell.', '"{q}" todavía no se ha vendido. El {longdate} se renueva solo por otros 30 días ({n} renovación más después). Un precio más bajo puede ayudar a venderlo.'],
   ['"{q}" hasn\'t sold yet. On {longdate} it renews for another 30 days on its own ({n} more renewals after this). A lower price can help it sell.', '"{q}" todavía no se ha vendido. El {longdate} se renueva solo por otros 30 días ({n} renovaciones más después). Un precio más bajo puede ayudar a venderlo.'],

@@ -102,3 +102,9 @@ export async function fetchMyEndedLineStrikes(userId: string, lines: readonly En
   for (const l of missed) if (paidClosed(l) && noShowOrders.has(l.order_id as string)) struck.add(l.line_id);
   return struck;
 }
+
+/**
+ * FTUD-326: the Help answer on Declutter strikes and "Not approved" (the 9th Declutter question,
+ * helpQuestionAnchor("Declutter", 8); src/test/ftudFreeModerationCopy.test.tsx checks it still points there).
+ */
+export const DECLUTTER_STRIKES_HELP_HREF = "/help#faq-declutter-q9";

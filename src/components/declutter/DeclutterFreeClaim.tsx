@@ -288,7 +288,9 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   }
   // FTU-1334 (audit 12-03): a box the panel's height holds the place while the asks load, so nothing below it jumps.
   if (asks.isLoading) return <Skeleton className="h-[72px] w-full rounded-2xl" aria-hidden data-free-requests-loading="" />;
-  const rows = asks.data ?? [];
+  // FTUD-308: an ask whose pickup time passed can't be picked (the server refuses it, request_time_passed, A3-57) and
+  // closes at the next sweep with a notice to the asker, so it is hidden here instead of sitting as a grey row.
+  const rows = (asks.data ?? []).filter((r) => !(r.pickup_at && new Date(r.pickup_at).getTime() <= Date.now()));
   // DEC-389 (fix queue 12-03): each ask ends at its pickup time (A3-57), so the giver's step is due by the soonest one.
   const soonest = rows.map((r) => r.pickup_at).filter((p): p is string => !!p && new Date(p).getTime() > Date.now())
     .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0];
@@ -304,20 +306,25 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
         // A3-25 (audit 11-01): with how many asked. Asks with no pickup time (an older app build) have no "by".
         <NextStep className="!text-sm" value={{ who: "you", text: t("free.pickWho"), by: t("free.nAsked", { n: rows.length }) }} />
       )}
+      {/* FTUD-307: the list is oldest first (the RPC orders by created_at), so the giver has something to choose by. */}
+      {rows.length > 1 && <p className="text-ds-13 text-muted-foreground" data-free-ask-order="">{t("free.orderAsked")}</p>}
       {rows.length === 0 ? null : (
         <ul className="space-y-2">
           {rows.map((r) => {
-            // A3-57: an ask whose time has passed can't be picked (the server refuses it, request_time_passed) and
-            // closes at the next sweep with a notice to the asker; until then it says so instead of offering Pick.
-            const passed = !!r.pickup_at && new Date(r.pickup_at).getTime() <= Date.now();
             return (
-            <li key={r.request_id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3" data-free-ask-passed={passed ? "" : undefined}>
+            <li key={r.request_id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
               <span className="min-w-0">
                 <span className="block font-semibold truncate">{r.display_name}</span>
                 {/* Owner 11-01: each asker's chosen pickup time (null for an ask made before times were asked). */}
                 {r.pickup_at && (
-                  <span className={cn("block text-ds-13 font-semibold", passed ? "text-muted-foreground" : "text-foreground")} data-free-ask-time="">
-                    {t("free.pickup", { time: pickedTimeLabel(r.pickup_at) })}{passed ? t("free.timePassed") : ""}
+                  <span className="block text-ds-13 font-semibold text-foreground" data-free-ask-time="">
+                    {t("free.pickup", { time: pickedTimeLabel(r.pickup_at) })}
+                  </span>
+                )}
+                {/* FTUD-307: when each person asked. */}
+                {r.created_at && (
+                  <span className="block text-xs text-muted-foreground" data-free-ask-asked="">
+                    {t("free.askedAt", { time: pickupTimeLabel(r.created_at, (time) => tr("free.today", { time })) })}
                   </span>
                 )}
                 <span className="block text-xs text-muted-foreground">
@@ -326,11 +333,9 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
                 {/* F359d: the asker's completed pickups, a count only (like the seller card); none shown at 0. */}
                 {(r.pickup_count ?? 0) > 0 && <span data-free-ask-pickups="" className="block text-xs text-foreground">{pickupsLabel(r.pickup_count ?? 0)}</span>}
               </span>
-              {passed ? null : (
-                <Button type="button" size="sm" className="shrink-0 rounded-full" disabled={pick.isPending} onClick={() => setPicking(r)}>
-                  {t("free.pick")}
-                </Button>
-              )}
+              <Button type="button" size="sm" className="shrink-0 rounded-full" disabled={pick.isPending} onClick={() => setPicking(r)}>
+                {t("free.pick")}
+              </Button>
             </li>
             );
           })}

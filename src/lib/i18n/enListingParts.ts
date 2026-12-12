@@ -22,7 +22,7 @@ export const enListingParts = {
   "lp.haulOptToastOff": "No haul-away offer for this item.",
   "lp.loadFailed": "We couldn't load this setting.",
   "lp.afLabel": "If it doesn't sell, make it free after",
-  "lp.afNeverOption": "Never make it free",
+  "lp.afNeverOption": "Never",
   "lp.afDays": "{n} days",
   "lp.afNever": "It won't become free on its own.",
   "lp.afExplainer": "If it hasn't sold by day {n}, it becomes free: people nearby ask for it, you pick who gets it, and they pick it up from your porch. Already past day {n}? It becomes free tonight.",
@@ -547,7 +547,7 @@ export const enListingParts = {
   "lp.rs.headUp1": "1 listing is up",
   "lp.rs.headChecking": "Almost there: being checked",
   "lp.afNowTitle": "Make \"{title}\" free tonight?",
-  "lp.afNowBody": "It has been up {age} days, so it becomes free this evening and anyone nearby can claim it. Your {price} price is gone.",
+  "lp.afNowBody": "It has been up {age} days, so it becomes free this evening. People nearby can ask for it, and you pick who gets it. Your {price} price is gone.",
   "lp.afNowConfirm": "Make it free tonight",
   "lp.afNowKeep": "Keep my price",
   // Fix queue 1203 Q4-33.

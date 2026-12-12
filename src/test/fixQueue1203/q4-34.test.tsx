@@ -322,7 +322,7 @@ describe("Q4-34 strike notice", () => {
     state.strikes = 4;
     state.ends = ["2027-01-10T12:00:00Z", "2027-02-10T12:00:00Z", "2027-03-10T12:00:00Z", "2027-04-10T12:00:00Z"];
     wrap(<StrikeCount userId="me" />);
-    expect(await screen.findByText("You have 4 strikes.")).toBeTruthy();
+    expect(await screen.findByText("You have 4 Declutter strikes.")).toBeTruthy();
     expect(screen.queryByText(/4 of 3/)).toBeNull();
     expect(await screen.findByText(/Declutter opens again for you on Feb 10, 2027, when you're back under 3 strikes\./)).toBeTruthy();
     expect(screen.queryByText(/until one of them goes away/)).toBeNull();
@@ -332,7 +332,7 @@ describe("Q4-34 strike notice", () => {
     state.strikes = 3;
     state.ends = ["2027-01-10T12:00:00Z", "2027-02-10T12:00:00Z", "2027-03-10T12:00:00Z"];
     wrap(<StrikeCount userId="me" />);
-    expect(await screen.findByText("You have 3 of 3 strikes.")).toBeTruthy();
+    expect(await screen.findByText("You have 3 of 3 Declutter strikes.")).toBeTruthy();
     expect(await screen.findByText(/Declutter opens again for you on Jan 10, 2027/)).toBeTruthy();
   });
 });

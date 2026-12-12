@@ -82,7 +82,7 @@ describe("#40: strikes say why, and only where they come from", () => {
 
   it("the one line is not announced, and Why? opens the reason, the day it goes away and what happens at 3", async () => {
     const { container } = show(<StrikeCount userId="u1" full={false} />);
-    expect(await screen.findByText("You have 1 of 3 strikes.")).toBeInTheDocument();
+    expect(await screen.findByText("You have 1 of 3 Declutter strikes.")).toBeInTheDocument();
     expect(container.querySelector('[role="status"], [aria-live]')).toBeNull();
     expect(screen.queryByText(/didn't pay in time/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Why?" }));

@@ -31,7 +31,7 @@ export const enFreeAsk = {
   "fask.askAt": "Ask for it · {time}",
   "fask.pickNew": "Pick a new time",
   "fask.pickToAsk": "Pick a time to ask",
-  "fask.upTo3": "You can ask for up to 3 free items at a time. If you're picked and miss the pickup, free asks pause for 30 days.",
+  "fask.upTo3": "You can ask for up to 3 free items at a time. If you're picked and miss the pickup, you get one new time. Miss again and free asks pause for 30 days.",
   // Fix queue 1203 Q4-33 (DEC-394).
   "fask.askQuestion": "Ask {name} a question",
   "fask.askQuestionGiver": "Ask the giver a question",

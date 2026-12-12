@@ -326,6 +326,9 @@ export const enMoneyPages = {
   "mny.x.owedShipLabel": "Shipping label cost",
   "mny.x.owedSellerWhen": "Comes out of your next sale's payout",
   "mny.x.owedNothing": "Nothing to do now.",
+  // FTUD-175: what happens with no more sales (accountPurge.findFeeDebtOwed keeps the account), and a way to question it.
+  "mny.x.owedNoSale": "If you don't sell again, it stays on your account, and your account can't be deleted while you owe it.",
+  "mny.x.owedQuestion": "Question this?",
   "mny.x.thTitle": "You've crossed the {amount} mark for {year}.",
   "mny.x.thBody": "With {n}+ transactions you may get a 1099-K tax form from Stripe, our payment company. Download a payout statement now so you're ready in April.",
   "mny.x.thCta": "Download tax statement",

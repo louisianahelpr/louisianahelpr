@@ -280,6 +280,7 @@ export function SellAiDraftPanel({ state, onRun, oneScreen = false, free = false
           <p className="text-ds-13 font-semibold text-foreground" data-ai-flagged="">
             <span>{t("aid.flagged")}</span>{" "}
             <a href={NOT_ALLOWED_HELP_PATH} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" data-not-allowed-link="">{t("aid.notAllowed")}</a>
+            {d.flagReason && <span className="block font-normal" data-ai-flag-reason="">{t("aid.flagWhy", { reason: d.flagReason })}</span>}
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">

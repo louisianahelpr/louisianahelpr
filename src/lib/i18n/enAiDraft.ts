@@ -16,7 +16,9 @@ export const enAiDraft = {
   "aid.done": "We wrote your listing. Check it before you post.",
   "aid.photoTip": "One more photo would help:",
   "aid.price": "Suggested price: ${amount}",
-  "aid.flagged": "This item may not be allowed. You can still post it. It goes up now, and if our automatic check flags it, we take it down and someone from Louisiana Helpr looks at it.",
+  "aid.flagged": "This might not be allowed. You can still list it, and it goes up now. If our check agrees, it's hidden until someone from Louisiana Helpr looks. Nothing is deleted.",
+  // FTUD-170: the photo tool's own short reason (declutter-ai-draft flagReason).
+  "aid.flagWhy": "What our check saw: {reason}",
   "aid.hintOne": "Check it below and change anything.",
   "aid.hintSteps": "Check it and change anything on the next steps.",
   "aid.again": "Write it again",

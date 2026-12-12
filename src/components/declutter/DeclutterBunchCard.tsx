@@ -104,6 +104,7 @@ export function BunchCard({ item, offersDefault, tradesDefault, index, others, u
         <p className="rounded-xl border border-border bg-muted/40 p-3 text-ds-13 font-semibold text-foreground" data-bunch-flag="">
           <span>{t("lp.bc.flagged")}</span>{" "}
           <a href={NOT_ALLOWED_HELP_PATH} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" data-not-allowed-link="">{t("lp.bc.notAllowed")}</a>
+          {item.flagReason && <span className="block font-normal" data-bunch-flag-reason="">{t("lp.bc.flagWhy", { reason: item.flagReason })}</span>}
         </p>
       )}
 

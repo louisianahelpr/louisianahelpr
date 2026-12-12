@@ -98,6 +98,8 @@ export interface BunchItem {
   conditionStars: number;
   /** The photo tool thinks it may be a banned item: marked. It can still be listed; the photo check at listing decides. */
   flagged: boolean;
+  /** FTUD-170: the photo tool's short reason for the flag, when it gave one. */
+  flagReason?: string | null;
   /** Dollars as typed. */
   price: string;
   /** The photo tool's suggestion when it filled `price`: a later rewrite may replace that, never one the seller typed. */
@@ -139,7 +141,7 @@ export interface BunchItem {
 
 /** What the server's 'group' mode answers for one batch (indexes into the photos sent). */
 export interface GroupAnswer {
-  items: { photos: number[]; title: string; description: string; category: string; deliverySize: DeliverySize; conditionStars: number; flagged: boolean; priceDollars?: number | null }[];
+  items: { photos: number[]; title: string; description: string; category: string; deliverySize: DeliverySize; conditionStars: number; flagged: boolean; flagReason?: string | null; priceDollars?: number | null }[];
   leftover: number[];
 }
 
@@ -198,7 +200,7 @@ export function itemsFromAnswer(answer: GroupAnswer, batch: BunchPhoto[]): Bunch
     }
     if (photoKeys.length === 0) continue;
     const price = suggestedPrice(it.priceDollars);
-    out.push({ ...blankItem(photoKeys), title: it.title, description: it.description, category: it.category, deliverySize: it.deliverySize, conditionStars: it.conditionStars, flagged: it.flagged !== false, price, aiPrice: price || undefined, sizeUnknown: false });
+    out.push({ ...blankItem(photoKeys), title: it.title, description: it.description, category: it.category, deliverySize: it.deliverySize, conditionStars: it.conditionStars, flagged: it.flagged !== false, flagReason: it.flagged !== false ? it.flagReason ?? null : null, price, aiPrice: price || undefined, sizeUnknown: false });
   }
   const unplaced = batch.filter((_, i) => !placed.has(i)).map((p) => p.key);
   if (unplaced.length > 0) out.push(notSortedPile(unplaced, pileNotPlaced()));
@@ -245,7 +247,7 @@ export function mightBeSameThing(a: BunchItem, b: BunchItem): boolean {
 /** `from`'s photos joined onto the item `intoKey`, whose words stay. If the seller dropped that item meanwhile, `from` stays itself. */
 export function joinSorted(items: BunchItem[], intoKey: string, from: BunchItem): BunchItem[] {
   if (!items.some((it) => it.key === intoKey)) return [...items, from];
-  return items.map((it) => (it.key === intoKey ? { ...it, photoKeys: [...it.photoKeys, ...from.photoKeys], flagged: it.flagged || from.flagged } : it));
+  return items.map((it) => (it.key === intoKey ? { ...it, photoKeys: [...it.photoKeys, ...from.photoKeys], flagged: it.flagged || from.flagged, flagReason: it.flagReason || from.flagReason || null } : it));
 }
 
 /** What a sort also takes, besides its calls; every one has a real default. */
@@ -449,6 +451,7 @@ export function mergeItems(items: BunchItem[], fromKey: string, intoKey: string)
         ...it,
         photoKeys: [...it.photoKeys, ...from.photoKeys],
         flagged: it.flagged || from.flagged,
+        flagReason: it.flagReason || from.flagReason || null,
         title: theirWords || !it.title.trim() ? from.title : it.title,
         description: from.description.trim().length > it.description.trim().length ? from.description : it.description,
         category: theirWords ? from.category : it.category,
@@ -521,7 +524,7 @@ export function splitItem(items: BunchItem[], itemKey: string, photoKeys: string
   const take = src.photoKeys.filter((k) => photoKeys.includes(k));
   const keep = src.photoKeys.filter((k) => !photoKeys.includes(k));
   if (take.length === 0 || keep.length === 0) return items;
-  const next = { ...blankItem(take), flagged: src.flagged };
+  const next = { ...blankItem(take), flagged: src.flagged, flagReason: src.flagReason ?? null };
   return [...items.slice(0, at), { ...src, photoKeys: keep }, next, ...items.slice(at + 1)];
 }
 
@@ -556,7 +559,7 @@ export async function removeBunchDraft(id: string, deps: Pick<ListDeps, "itemSta
 export function editBunchItem(items: BunchItem[], itemKey: string, patch: Partial<BunchItem>): BunchItem[] {
   const reworded = "title" in patch || "description" in patch;
   const sized = "deliverySize" in patch ? { sizeUnknown: false } : null;
-  return items.map((it) => (it.key === itemKey ? { ...it, ...patch, ...sized, flagged: reworded ? false : it.flagged, edited: reworded || it.edited } : it));
+  return items.map((it) => (it.key === itemKey ? { ...it, ...patch, ...sized, flagged: reworded ? false : it.flagged, flagReason: reworded ? null : it.flagReason, edited: reworded || it.edited } : it));
 }
 
 /** The photos some item still holds. Listed and dropped items' photos leave, so they stop counting toward the cap. */

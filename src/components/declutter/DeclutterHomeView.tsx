@@ -37,7 +37,7 @@ import { firstPhotos } from "./DeclutterItemCard";
 import { PriceNudgeSummary, priceNudgeItems, usePriceNudgeLink, useSellingNudge } from "./DeclutterPriceNudge";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyDropsTonight } from "./useMyDropsTonight";
-import { SectionHeading, StrikeCount, useDeclutterTodo } from "./DeclutterTabHeads";
+import { SectionHeading, SellerHiddenNotice, StrikeCount, useDeclutterTodo } from "./DeclutterTabHeads";
 import { BuyingDash, SellingDash, useWarmMineViews, YourMovingSaleCard } from "./DeclutterMineLazy";
 import { OrdersUpdating } from "./OrdersUpdating";
 import { useUnansweredQuestions } from "./SellerQuestionsToAnswer";
@@ -586,6 +586,7 @@ function DeclutterMemberHome() {
       {/* Q2562 (lead 11-02): pt-3 = Browse's first line, 12px into its 44px Miles-from row; guard declutterTabs.test.tsx. */}
       <div data-declutter-tab-body="" className="flex flex-1 flex-col gap-4 pt-3">
       <StrikeCount userId={user.id} full={view === "selling"} pausedOnly={view !== "selling" && view !== "buying"} />
+      {view === "selling" && <SellerHiddenNotice userId={user.id} />}
       {(view === "buying" || view === "selling") && <OrdersUpdating />}
       <Suspense fallback={<TabSkeleton />}>
       {view === "buying" ? <><BoughtWhatNext /><Suspense fallback={<DeclutterTabBones />}><BuyingDash todo={todo} /></Suspense></>

@@ -1264,6 +1264,8 @@ export interface AiDraft {
   deliverySize: DeliverySize;
   conditionStars: number;
   flagged: boolean;
+  /** FTUD-170: why the photo tool flagged it, in a few words (null or absent when not flagged, or from an older function). */
+  flagReason?: string | null;
   /**
    * Owner 2026-10-29: Claude's suggested starting price in whole dollars, clamped to our own sold
    * prices when the fair-price hint has a range; null (or absent, from an older function) = none.

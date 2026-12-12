@@ -101,7 +101,7 @@ describe("Q4-52", () => {
   });
 
   it("FTU-0713: the 30-day pause is told before asking, in How it works and under the Ask button", () => {
-    const rule = "If you're picked and miss the pickup, free asks pause for 30 days.";
+    const rule = "If you're picked and miss the pickup, you get one new time. Miss again and free asks pause for 30 days.";
     expect(enFreeAsk["fask.upTo3"]).toBe(`You can ask for up to 3 free items at a time. ${rule}`);
     expect(enFree["free.rulesLine"].endsWith(`You can ask for up to 3 free items at a time. ${rule}`)).toBe(true);
     expect(esFreeAsk["fask.upTo3"]).toMatch(/30 días\.$/);

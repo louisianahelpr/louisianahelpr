@@ -55,7 +55,8 @@ describe("Watching under Buying (SS-5)", () => {
     show();
     const section = await screen.findByRole("region", { name: "Saved" });
     expect(within(section).getByRole("heading", { name: "Saved" })).toBeInTheDocument();
-    const rows = within(section).getAllByRole("link");
+    // VD2 item 2 (owner 12-12): the "See similar" links are not rows; the rows are the item links.
+    const rows = within(section).getAllByRole("link").filter((a) => a.hasAttribute("data-watching-row"));
     expect(rows.length).toBeGreaterThan(2);
     expect(rows.map((r) => r.getAttribute("href"))).toEqual(["/declutter/item/a", "/declutter/item/c", "/declutter/item/b"]);
     // Owner 11-27 ("One price, fee included"): $19.99 shows as the buyer total, $21.69.

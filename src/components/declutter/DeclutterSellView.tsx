@@ -23,6 +23,7 @@
  * blocks, never as dead buttons; the server refuses both anyway.
  */
 import { useState } from "react";
+import { ConditionMeanings } from "./ConditionMeanings";
 import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AppPage from "@/components/AppPage";
@@ -169,6 +170,7 @@ function SellSteps({ itemId }: { itemId: string }) {
           {/* I1 (Q1836 a): same link as the one-screen form (SellSummaryCard). */}
           <SuggestCategory area="declutter" />
           <ChipGroup label={tr("sf.ds.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: tr(`decl.cond.${n}` as MsgKey) }))} value={String(form.conditionStars)} onChange={(v) => set("conditionStars", Number(v))} />
+          <ConditionMeanings />{/* VD2 item 1 (owner 12-12): what each condition means. */}
           <ChipGroup label={tr("sf.ds.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: tr(`decl.size.${k}`) }))} value={form.deliverySize} onChange={(v) => set("deliverySize", v as DeliverySize)} />
           <div className="space-y-2">
             <FieldLabel htmlFor="sell-desc" text={tr("sf.ds.anythingElse")} extra={tr("sf.ds.optional")} />

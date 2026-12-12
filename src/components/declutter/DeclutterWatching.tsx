@@ -15,6 +15,22 @@ import { myHoldOn } from "./DeclutterYourOffer";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclVd2";
+
+/**
+ * VD2 item 2 (owner 12-12): a saved item that sold keeps its row (photo, title) with a Sold band and "See similar",
+ * as Vinted does, instead of only a grey "No longer for sale". null = still for sale or on hold (no band).
+ */
+export function savedEndKind(status: string): "sold" | "ended" | null {
+  if (status === "live" || status === "reserved") return null;
+  return status === "sold" || status === "completed" || status === "sold_elsewhere" ? "sold" : "ended";
+}
+
+/** "See similar": Browse filtered to the item's category (browseFilters.ts reads ?cat=), or all of Browse. */
+export function seeSimilarHref(category: string | null | undefined): string {
+  return category ? `/declutter?cat=${encodeURIComponent(category)}` : "/declutter";
+}
 
 /** What a watched item's row says under its title. */
 export function watchedLine(item: Pick<DeclutterItem, "status" | "current_price_cents">, heldByMe = false): string {
@@ -34,6 +50,7 @@ export function goneLine(n: number): string | null {
 
 
 export function WatchingList() {
+  const { t } = useLanguage();
   const { user } = useCurrentUser();
   const userId = user?.id ?? "";
   const ids = useQuery({ queryKey: ["declutter", "watching", userId], queryFn: () => fetchWatching(userId), enabled: !!user });
@@ -78,20 +95,41 @@ export function WatchingList() {
       <h2 className="text-base font-semibold">{wordInLang("ip.saved", "Saved")}</h2>
       {rows.length > 0 && (
         <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card">
-          {rows.map((item) => (
-            <li key={item.id}>
-              <Link to={`/declutter/item/${item.id}`} className="flex min-h-11 items-center gap-3 px-4 py-3" data-watching-row="">
-                <ListingThumb row path={covers.get(item.id)} category={item.category} />
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words text-ds-15 font-semibold">{item.title}</span>
-                  <span className="block text-ds-13 text-muted-foreground">{watchedLine(item, !!myHoldOn(cart.data, item.id))}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
+          {rows.map((item) => {
+            const end = savedEndKind(item.status);
+            return (
+              <li key={item.id} className="flex items-center" data-watching-end={end ?? undefined}>
+                <Link to={`/declutter/item/${item.id}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-3" data-watching-row="">
+                  <span className="relative shrink-0 overflow-hidden rounded-xl">
+                    <ListingThumb row path={covers.get(item.id)} category={item.category} />
+                    {end && (
+                      <span className={`absolute inset-x-0 bottom-0 px-1 py-0.5 text-center text-ds-11 font-semibold ${end === "sold" ? "bg-foreground text-background" : "bg-muted text-foreground"}`} data-watching-band={end}>
+                        {t(end === "sold" ? "vd2.saved.sold" : "vd2.saved.ended")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words text-ds-15 font-semibold">{item.title}</span>
+                    {!end && <span className="block text-ds-13 text-muted-foreground">{watchedLine(item, !!myHoldOn(cart.data, item.id))}</span>}
+                  </span>
+                </Link>
+                {end && (
+                  <Link to={seeSimilarHref(item.category)} className="link-standard mr-4 inline-flex min-h-11 shrink-0 items-center text-ds-14 font-semibold"
+                    aria-label={t("vd2.saved.seeSimilarAria", { title: item.title })} data-watching-similar="">
+                    {t("vd2.saved.seeSimilar")}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
-      {gone && <p className="text-ds-13 text-muted-foreground">{gone}</p>}
+      {gone && (
+        <p className="text-ds-13 text-muted-foreground">
+          {gone}{" "}
+          <Link to={seeSimilarHref(null)} className="link-standard font-semibold" data-watching-gone-similar="">{t("vd2.saved.seeSimilar")}</Link>
+        </p>
+      )}
     </section>
   );
 }

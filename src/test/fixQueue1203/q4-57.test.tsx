@@ -137,9 +137,9 @@ describe("Q4-57", () => {
     const panel = screen.getByRole("region", { name: "Add a Helpr" });
     expect(panel.textContent).toContain("Move Dresser · Waiting for a Helpr to say yes");
     expect(panel.textContent).toContain("Put together Dresser · Helpr booked");
-    expect(panel.textContent).toContain(en["ddw.add.moveBody2"]);
+    expect(panel.textContent).toContain(en["ddw.add.moveBody3"]);
     expect(panel.textContent).not.toMatch(/like any job|· Open/);
-    expect(en["ddw.add.moveBody2"]).toMatch(/name your price on the next screen/);
+    expect(en["ddw.add.moveBody3"]).toMatch(/held until the job is done/);
   });
 
   it("DEC-538: a paid job waiting on the buyer, being fixed, or in a dispute says so instead of Posted", async () => {

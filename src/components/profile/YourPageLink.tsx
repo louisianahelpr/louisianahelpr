@@ -79,7 +79,7 @@ export function YourPageLink({ name, className = "", forSale = 0, knownHandle, s
     return (
       <p data-your-page-link="" data-your-page-slim="" data-your-page-line={line ? "" : undefined} className={`flex min-w-0 flex-wrap items-center gap-x-1.5 text-ds-13 text-muted-foreground ${className}`}>
         {line && <span>{t("yp.lineLead")}</span>}
-        <Link to={`/u/${encodeURIComponent(handle)}`} className={`link-standard font-semibold text-foreground${line ? " min-w-0 break-all" : ""}`} aria-label={t("yp.pageAt", { link: profileLinkLabel(handle) })}>
+        <Link to={`/u/${encodeURIComponent(handle)}`} className={`link-standard font-semibold text-foreground${line ? " min-w-0 break-all" : ""}`} aria-label={!line && forSale > 0 ? undefined : t("yp.pageAt", { link: profileLinkLabel(handle) })}>
           {line ? profileLinkLabel(handle) : forSale > 0 ? (forSale === 1 ? t("yp.slimLead1") : t("yp.slimLeadN", { n: forSale })) : t("yp.page")}
         </Link>
         <span aria-hidden>·</span>

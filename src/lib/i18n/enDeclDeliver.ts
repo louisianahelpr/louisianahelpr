@@ -378,6 +378,9 @@ export const enDeclDeliver = {
   "ddw.q518.noneBusyFar": "None you can take right now. Busy areas below show where deliveries are waiting. Some are farther away. Go online above and we'll tell you when one near you is booked.",
   "ddw.q518.toVehicle": "Go to Your vehicle",
   "dnh.bodyMeet": "Your {delivery} for delivery is coming back the way you paid. You and the seller can meet up instead. Message them to agree on a public place and a time, then book that time by {date}. Or cancel the sale. Once you book a time, the sale goes ahead.",
+  // FTU-0994 / FTU-1167: it posts a job, so say that; Helprs offer and the buyer picks one.
+  "ddw.add.moveBody3": "Post a quick job. Local Helprs offer to haul it home or set it up, and you pick one. You set the price on the next screen.",
+  "ddw.add.handBody3": "Post a quick job. Local Helprs offer to come help, and you pick one. You set the price on the next screen.",
 } as const;
 
 addEnglish(enDeclDeliver);

@@ -13,6 +13,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { fetchSetupHelpr, isBookedSetupJob, setupKindsFor } from "@/lib/declutter/setupHelpr";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { t, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -24,8 +25,6 @@ const BOOKED_WORDS: Record<string, MsgKey> = {
   pending_approval: "ddw.add.st.check", revision_requested: "ddw.add.st.redo", disputed: "ddw.add.st.problem",
   cancelled: "ddw.add.st.cancelled",
 };
-
-const btn = "inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-sm font-semibold";
 
 export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false }: {
   orderId: string;
@@ -75,20 +74,20 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
         <>
         <p className="text-sm text-muted-foreground">
           {kinds.includes("move")
-            ? t("ddw.add.moveBody2")
-            : t("ddw.add.handBody2")}
+            ? t("ddw.add.moveBody3")
+            : t("ddw.add.handBody3")}
         </p>
         <div className="flex flex-wrap gap-2">
           {kinds.map((k) => (
-            <Link
-              key={k}
-              to={`/post-job?declutterOrder=${encodeURIComponent(orderId)}&help=${k}`}
-              className={btn}
-              {...gatedProps("post")}
-              onClick={(e) => { if (underAge) { e.preventDefault(); explain("post"); } }}
-            >
-              {t(`ddw.add.k.${k}`)}
-            </Link>
+            <Button asChild key={k} variant="outline" size="sm" className="rounded-full">
+              <Link
+                to={`/post-job?declutterOrder=${encodeURIComponent(orderId)}&help=${k}`}
+                {...gatedProps("post")}
+                onClick={(e) => { if (underAge) { e.preventDefault(); explain("post"); } }}
+              >
+                {t(`ddw.add.k.${k}`)}
+              </Link>
+            </Button>
           ))}
         </div>
         </>

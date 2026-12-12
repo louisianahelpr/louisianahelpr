@@ -14,7 +14,8 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Link, useNavigate } from "react-router-dom";
 import { Camera, ChevronRight, UserRound, Users } from "lucide-react";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,7 +38,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
 
 /** At most this many businesses in the sheet, nearest first. */
-const MAX_SHOPS = 6;
+const MAX_SHOPS = 3;
 
 /** The "who helps" rows wear the shared ListRow (Q2709, 11-05) in this card look: icon, text, chevron. */
 const ROW = "gap-3 rounded-2xl border border-border bg-card px-4 py-3";
@@ -194,7 +195,7 @@ function LocalBusinesses() {
                   onClick={() => ask.mutate(s.id)}
                   data-testid="sell-for-me-request-quote"
                 >
-                  {t("sf.sifm.quote")}
+                  {ask.isPending && ask.variables === s.id ? t("sf.sifm.opening") : t("sf.sifm.quote")}
                 </SectionActionPill>
               </div>
               {ask.isError && ask.variables === s.id && (
@@ -205,6 +206,9 @@ function LocalBusinesses() {
             </li>
           ))}
         </ul>
+      )}
+      {!loading && !shops.isError && (shops.data?.length ?? 0) > MAX_SHOPS && (
+        <Button asChild variant="link" size="sm" className="h-auto p-0"><Link to="/shops" data-testid="sell-for-me-see-all">{t("sf.sifm.seeAll")}</Link></Button>
       )}
     </section>
   );

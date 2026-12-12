@@ -92,4 +92,6 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.you.cap.settingsLook": "Letra más grande, modo oscuro, cuenta",
   "yp.own.previewNote": "Esto es lo que ven los demás miembros.",
   "yp.own.fillIn": "Toque Editar para agregar una foto, una presentación corta y con qué puede ayudar.",
+  "yp.slimLead1": "Su página muestra lo que vende",
+  "yp.slimLeadN": "Su página muestra las {n} cosas que vende",
 };

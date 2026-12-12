@@ -372,7 +372,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
  * handover, payout), under SellingDash's status boxes.
  */
 // Board 80: opens once after a publish (router state from DeclutterSellView).
-function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch }: { userId: string; haulOn: boolean; movingOutOn: boolean; todo: DeclutterTodo | null; search: string; onClearSearch: () => void }) {
+function SellingView({ userId, forSale, haulOn, movingOutOn, todo, search, onClearSearch }: { userId: string; forSale?: number; haulOn: boolean; movingOutOn: boolean; todo: DeclutterTodo | null; search: string; onClearSearch: () => void }) {
   const searching = search.trim().length > 0;
   return (
     // Q2562: a flex gap, not space-y-6 (space-y gave the child after the display:none Sell row a 24px margin).
@@ -382,7 +382,7 @@ function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch 
           ("Your page · Copy · Share"), not a third full card; Home and You keep the card. */}
       {/* Deep audit 11-22 #53: while the seller searches their listings, only the matches show. */}
       {!searching && <>
-        <YourPageLink slim />
+        {forSale != null && forSale >= 1 && <YourPageLink slim forSale={forSale} />}
         <ListedWhatNext />
         <ListedForYouCard userId={userId} />
         <ManagerWaitingForOkGate userId={userId} />
@@ -550,7 +550,7 @@ function DeclutterMemberHome() {
       />
     ),
   } : {
-    search: browse?.search ?? <SectionSearchBar noun="Declutter" home="/declutter" />,
+    search: browse?.search ?? <SectionSearchBar noun="Declutter" home={view === "free" ? "/declutter?free=1" : "/declutter"} />,
     mine: withSavedSearchesRow(mine, tr("decl.mine.savedSearches")),
     // F153 (owner UI audit 11-09: "Buying / Selling / Deliver / Wanted / Free tabs aren't visible. Show them (scrollable)
     // under the search bar"): the section's tabs, one sideways row under the search, then Browse's category chips.
@@ -568,7 +568,7 @@ function DeclutterMemberHome() {
   // an offer"); and on Browse it is the round "+" from the start, so it never covers a card's price line.
   const ownMainButton = view === "wanted" || view === "deliver" || view === "buying" || view === "selling";
   // DEC-391 / FTU-1304: on Free the pill gives something away (Sell's flow with Free on), not "+ Sell".
-  const fab = desktop || ownMainButton ? undefined : <SectionCreateFab section="declutter" text={view === "free" ? undefined : t("decl.hv.sell")} add={view === "free" ? { label: t("decl.fv.giveAwayFab"), path: SELL_FREE_PATH } : undefined} round={view === "browse"} />;
+  const fab = desktop || ownMainButton ? undefined : <SectionCreateFab section="declutter" text={view === "free" ? undefined : t("decl.hv.sell")} add={view === "free" ? { label: t("decl.fv.giveAwayFab"), path: SELL_FREE_PATH } : undefined} round={view === "browse" || view === "free"} />;
   // Browse draws its own section screen, so its header can carry its search, filters, chips, map toggle and count.
   if (view === "browse") return <Suspense fallback={<DeclutterHomeSkeleton />}><DeclutterBrowse userId={user.id} chrome={chrome} top={<><DeclutterMemberIntro /><StrikeCount userId={user.id} full={false} pausedOnly /></>} fab={fab} /></Suspense>;
   // Owner 11-13: Selling's bar is a field over the seller's own listings (desktop: the same field before the gear).
@@ -589,7 +589,7 @@ function DeclutterMemberHome() {
       {(view === "buying" || view === "selling") && <OrdersUpdating />}
       <Suspense fallback={<TabSkeleton />}>
       {view === "buying" ? <><BoughtWhatNext /><Suspense fallback={<DeclutterTabBones />}><BuyingDash todo={todo} /></Suspense></>
-          : view === "selling" ? <SellingView userId={user.id} haulOn={haulAway.on} movingOutOn={movingOut.on} todo={todo} search={sellingQ} onClearSearch={() => setSellingQ("")} />
+          : view === "selling" ? <SellingView userId={user.id} forSale={forSale} haulOn={haulAway.on} movingOutOn={movingOut.on} todo={todo} search={sellingQ} onClearSearch={() => setSellingQ("")} />
             : view === "deliver" ? <Suspense fallback={<HelprSpinner />}><DeliverView /></Suspense>
               : view === "free" ? <FreeView userId={user.id} />
                 : <WantedView />}

@@ -305,4 +305,6 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "gh.friendLoadFailed": "No pudimos cargar esto.",
   "sf.fs.helprMay": "Un comprador también puede enviar a un Helpr local a recogerlo y entregarlo.",
   "sf.catNoMatchPlain": "Ninguna categoría coincide con \"{q}\". Elija Otro en Más.",
+  "sf.sifm.seeAll": "Ver todos en Tiendas",
+  "sf.sifm.opening": "Abriendo…",
 };

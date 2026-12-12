@@ -327,6 +327,8 @@ export const enSellForm = {
   // Fix queue 1203 Q5-25 (DEC-339, FTU-0860).
   "sf.fs.helprMay": "A buyer can also send a local Helpr to pick it up and deliver it.",
   "sf.catNoMatchPlain": "No category matches \"{q}\". Choose Other under More.",
+  "sf.sifm.seeAll": "See all on Shops",
+  "sf.sifm.opening": "Opening…",
 } as const;
 
 addEnglish(enSellForm);

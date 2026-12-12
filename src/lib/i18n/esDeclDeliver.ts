@@ -358,4 +358,6 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.q518.noneBusyFar": "Ninguna que pueda tomar ahora. Las zonas ocupadas de abajo muestran dónde hay entregas esperando. Algunas quedan más lejos. Conéctese arriba y le avisamos cuando reserven una cerca de usted.",
   "ddw.q518.toVehicle": "Ir a Su vehículo",
   "dnh.bodyMeet": "Le devolvemos los {delivery} de la entrega por donde pagó. Usted y el vendedor pueden verse en un lugar público. Escríbale para acordar el lugar y la hora, y reserve esa hora antes del {date}. O cancele la venta. Cuando reserve una hora, la venta sigue adelante.",
+  "ddw.add.moveBody3": "Publique un trabajo rápido. Helprs de la zona ofrecen llevarlo a su casa o armarlo, y usted elige a uno. Usted pone el precio en la siguiente pantalla.",
+  "ddw.add.handBody3": "Publique un trabajo rápido. Helprs de la zona ofrecen ir a ayudarle, y usted elige a uno. Usted pone el precio en la siguiente pantalla.",
 };

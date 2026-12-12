@@ -103,6 +103,9 @@ export const enYourPage = {
   // V-194 (fix queue 1203 Q3-28): your own public page says what it is and where to fill it in.
   "yp.own.previewNote": "This is what other members see.",
   "yp.own.fillIn": "Tap Edit to add a photo, a short intro and what you can help with.",
+  // FTU-1220: Selling's slim line says why it is there, and only shows once something is for sale.
+  "yp.slimLead1": "Your page shows the thing you sell",
+  "yp.slimLeadN": "Your page shows all {n} things you sell",
 } as const;
 
 addEnglish(enYourPage);

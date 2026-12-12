@@ -13,8 +13,8 @@
 // @mutate src/lib/declutter/managerMode.ts | minute: "2-digit", timeZone: "America/Chicago" }) | minute: "2-digit" })
 // @mutate src/components/declutter/ManagerShares.tsx | const top = [what, shareDay(s)].filter(Boolean).join(" · "); | const top = "";
 // @mutate src/components/declutter/ListedForYouCard.tsx | onConfirm={() => declineAll.mutate(rows.map((r) => r.item_id))} | onConfirm={() => undefined}
-// @mutate supabase/migrations/20261211230400_q5_41_helpr_listing_cap_and_share_sales.sql | AND i.status IN ('draft', 'pending_seller_approval')) >= 100 | AND i.status IN ('draft', 'pending_seller_approval')) >= 1000
-// @mutate supabase/migrations/20261211230400_q5_41_helpr_listing_cap_and_share_sales.sql | AND (s.seller_id = v_uid OR s.manager_id = v_uid) | AND true
+// @mutate supabase/migrations/20261211230500_q5_41_helpr_listing_cap_and_share_sales.sql | AND i.status IN ('draft', 'pending_seller_approval')) >= 100 | AND i.status IN ('draft', 'pending_seller_approval')) >= 1000
+// @mutate supabase/migrations/20261211230500_q5_41_helpr_listing_cap_and_share_sales.sql | AND (s.seller_id = v_uid OR s.manager_id = v_uid) | AND true
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";

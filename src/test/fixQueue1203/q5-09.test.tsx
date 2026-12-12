@@ -105,7 +105,7 @@ describe("Q5-09 Manage listing and the seller panel", () => {
     sheet(base);
     fireEvent.click(await screen.findByText("Mark sold elsewhere"));
     // FTUD-121/122 (64985c8177) reworded it: "it can't be put back on sale" is the can't-be-undone line now.
-    expect(await screen.findByText(/it can't be put back on sale\./)).toBeTruthy();
+    expect(await screen.findByText(/It can't be put back on sale\./)).toBeTruthy();
     const go = screen.getByRole("button", { name: t("lp.m.markSold") });
     expect(go.className).toMatch(/destructive/);
   });

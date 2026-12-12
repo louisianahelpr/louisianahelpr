@@ -9,7 +9,7 @@ export const esDeclReview: Record<keyof typeof enDeclReview, string> = {
   "dcr.howGetting": "¿Cómo fue recibir esto de {who}?",
   "dcr.howGiving": "¿Cómo fue darle esto a {who}?",
   "dcr.profile.tagCount": "{n} dijeron {tag}",
-  "dcr.profile.seeAll": "Ver las {n} reseñas",
+  "dcr.profile.tagCount1": "1 dijo {tag}",
   "dcr.profile.seeMore": "Ver más",
   "dcr.theSeller": "el vendedor",
   "dcr.theBuyer": "el comprador",

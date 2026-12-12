@@ -46,7 +46,7 @@ export const enChatParts = {
   "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.",
   "cp.ot.openUntil": " It's open until {when}.",
   "cp.ot.endedAt": "This chat ended {when}, 48 hours after the handover.",
-  "cp.ot.shutBooked": "This chat is closed. Your pickup still goes ahead as booked.",
+  "cp.ot.shutBooked": "This chat is closed. Your order still goes ahead as booked.",
   "cp.ot.ended": "This chat has ended.",
   "cp.ot.stillRead": " You can still read it. Something still wrong with this order?",
   "cp.ot.none": "No messages yet.",

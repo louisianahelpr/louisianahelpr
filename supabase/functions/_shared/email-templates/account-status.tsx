@@ -85,8 +85,8 @@ export const AccountStatusEmail = ({
         </Text>
       ) : (
         <Text className="e-text" style={textStyle}>
-          Your ID check is <Accent>done</Accent>, so you&apos;re all set to post jobs, take jobs, and buy and sell on
-          Declutter.
+          Your ID check is <Accent>done</Accent>. You can send offers, head out on jobs you&apos;re hired for, and take
+          deliveries. You won&apos;t be asked again.
         </Text>
       )}
 

@@ -8,7 +8,7 @@
  * Red before: each test was run against origin/train/ftux-1203 with this branch's source changes reverted.
  *
  * @mutate src/components/ReferralSection.tsx | money: totalCredits > 0 }, | money: true },
- * @mutate src/components/notificationPanel/NotificationLeading.tsx |   const money = moneyKind \|\| isShopsMoneyNotice(n); |   const money = moneyKind;
+ * @mutate src/components/notificationPanel/NotificationLeading.tsx |   const money = moneyKind \|\| isShopsMoneyNotice(n) \|\| isDeclutterMoneyNotice(n); |   const money = moneyKind \|\| isDeclutterMoneyNotice(n);
  * @mutate supabase/functions/_shared/email-templates/notificationAction.ts |   "New order": "Answer the order", |
  * @mutate src/components/profile/DeleteAccountReauth.tsx |           {hasPasswordSignIn(user) && ( |           {true && (
  * @mutate api/og-profile.ts | fontWeight: 600, whiteSpace: "nowrap" }, "Louisiana Helpr") | fontWeight: 600 }, "Louisiana Helpr")

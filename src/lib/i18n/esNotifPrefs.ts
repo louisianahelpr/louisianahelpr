@@ -171,7 +171,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.g.News": "Novedades",
   "np.sms.turnOnHint": "Escriba su número y marque la casilla para activarlos.",
   "np.push.ctaWeb": "Activar alertas en este navegador",
-  "np.shops.body": "Su tienda y lo que pide a las tiendas. Todo sigue llegando a su Buzón.",
+  "np.shops.body": "Su tienda y lo que pide a las tiendas. Una raya significa que no enviamos correo de eso. Todo sigue llegando a su Buzón.",
   "np.shops.row": "Notificaciones",
   "np.shops.rowHint": "Elija cómo se entera de pedidos, mensajes y novedades de su tienda.",
   "np.d.job_matches": "Cada trabajo nuevo que se publica en Luisiana, y sus búsquedas de trabajos guardadas. Apáguelo si no está buscando trabajo.",

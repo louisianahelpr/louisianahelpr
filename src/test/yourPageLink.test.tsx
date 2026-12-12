@@ -9,7 +9,9 @@
  *  - the migration's insert trigger, backfill and grants as the newest definitions.
  *
  * @mutate src/components/profile/ProfileLanding.tsx | <YourPageLink name={displayName?.trim().split(/\s+/)[0] ?? null} knownHandle={profile?.handle} /> | {null}
- * @mutate src/components/declutter/DeclutterHomeView.tsx |       <YourPageLink slim /> |       <YourPageLink forSale={1} />
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | {(forSale ?? 0) > 0 && <YourPageLink slim forSale={forSale} />} | {(forSale ?? 0) > 0 && <YourPageLink forSale={forSale} />}
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | {(forSale ?? 0) > 0 && <YourPageLink slim forSale={forSale} />} | <YourPageLink slim forSale={forSale} />
+ * @mutate src/components/profile/YourPageLink.tsx | : forSale > 0 ? t(forSale === 1 | : forSale < 0 ? t(forSale === 1
  * @mutate src/components/profile/YourPageLink.tsx |   if (slim \|\| line) { |   if ((slim \|\| line) && forSale < 0) {
  * @mutate src/components/profile/YourPageLink.tsx |         {line && <span>{t("yp.lineLead")}</span>} | {null}
  * @mutate src/components/profile/YourPageLink.tsx | if (await copyToClipboard(profileLinkUrl(handle))) | if (await copyToClipboard(handle))
@@ -189,7 +191,21 @@ describe("Your page link (made at sign-up, easy to find)", () => {
     const home = code("src/components/declutter/DeclutterHomeView.tsx");
     const selling = home.slice(home.indexOf("function SellingView"), home.indexOf("<SellingDash", home.indexOf("function SellingView")));
     // F127 (UI audit 11-09; owner 11-05 placements; lead 11-09): Selling's is the slim one-line link.
-    expect(selling).toContain("<YourPageLink slim />");
+    // FTU-1220: only once something is for sale (an empty page has nothing to share).
+    expect(selling).toContain("{(forSale ?? 0) > 0 && <YourPageLink slim forSale={forSale} />}");
+  });
+
+  it("FTU-1220: with listings the slim line says what the profile shows", async () => {
+    rpc.mockResolvedValue({ data: "eli-b", error: null });
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <YourPageLink name="Eli" slim forSale={3} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(container.querySelector("[data-your-page-slim]")).not.toBeNull());
+    expect(container.querySelector("[data-your-page-slim]")?.textContent).toBe("Your profile shows your 3 items for sale· Copy· Share");
   });
 
   it("F127: the slim line is 'Your page · Copy · Share' with the same two actions, never a card", async () => {

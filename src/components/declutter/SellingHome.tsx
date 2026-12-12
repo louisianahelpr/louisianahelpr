@@ -27,8 +27,11 @@ import type { MsgKey } from "@/lib/i18n/en";
 type Group = "offers" | "listings" | "sold";
 type TodoRow = { key: string; n: number; one: MsgKey; many: MsgKey; group: Group };
 
-/** The rows a seller who is away is not asked to do: their listings are paused on purpose until they come back. */
-const NOT_WHILE_AWAY = new Set(["savers", "drops", "relist"]);
+/**
+ * The rows a seller who is away is not asked to do: their listings are paused on purpose until they come back.
+ * DEC-367: a trade offer on a paused listing can't be accepted (accept needs it live), so it isn't a to-do either.
+ */
+const NOT_WHILE_AWAY = new Set(["savers", "drops", "relist", "trades"]);
 
 /**
  * The to-do rows, in the order a seller should do them; a row with nothing to do is left out, and while away the

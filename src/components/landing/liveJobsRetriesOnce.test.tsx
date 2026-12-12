@@ -5,9 +5,12 @@
  *
  * @mutate src/components/landing/LiveJobsSection.tsx |         if (attempt === 0) { |         if (false) {
  * @mutate src/components/landing/LiveJobsSection.tsx |             report(err, { tags: { source: "LiveJobsSection.load" } }); |             void report;
+ *
+ * FTU-0056: the failed state has a "Try again" button that starts the read over.
+ * @mutate src/components/landing/LiveJobsSection.tsx |   }, [tries]); |   }, []);
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
@@ -54,5 +57,14 @@ describe("the landing's newest jobs survive one failed read", () => {
     expect(reads.calls).toBe(2);
     // The cause, once (ReportErrorScreen also logs that the failed state was shown).
     await vi.waitFor(() => expect(reported.filter((e) => String(e).includes("Load failed"))).toHaveLength(1));
+  });
+
+  it("FTU-0056: Try again on the failed state reads again and the jobs show", async () => {
+    reads.fails = 2;
+    render(<MemoryRouter><LiveJobsSection /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }, { timeout: 4000 }));
+    expect(await screen.findByTestId("landing-live-jobs-list", {}, { timeout: 4000 })).toBeTruthy();
+    expect(reads.calls).toBe(3);
+    expect(screen.queryByTestId("landing-live-jobs-failed")).toBeNull();
   });
 });

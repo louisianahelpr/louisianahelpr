@@ -34,14 +34,15 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "fees.helprsSeePay": "Los Helprs ven su pago antes de postularse.",
   "fees.termsLead": "Todos los detalles están en nuestros",
   "fees.termsLink": "Términos",
-  "fees.declutter": "En Declutter, el comprador paga el precio del artículo más un cargo de comprador del {pct}% del precio del artículo y de cualquier envío o cargo de entrega del vendedor, más {cents} centavos, una vez por compra. Si se envía, el comprador también paga el envío. El vendedor recibe el precio completo del artículo.",
+  "fees.declutter": "En Declutter, el comprador paga el precio del artículo más un cargo por servicio del {pct}% del precio del artículo y de cualquier envío o cargo de entrega del vendedor, más {cents} centavos, una vez por compra. Si se envía, el comprador también paga el envío. El vendedor recibe el precio completo del artículo.",
+  "fees.declutterExample": "Por ejemplo, un artículo de {price} le cuesta {total} al comprador, y el vendedor recibe {price}.",
 
   "safety.title": "Seguridad",
-  "safety.idChecked": "Se verifica la identidad de cada miembro que contrata o hace trabajos: una identificación con foto, una sola vez por cuenta, antes de enviar su primera oferta o ser contratado por primera vez.",
+  "safety.idChecked": "Se verifica una sola vez la identificación con foto de cada persona que contrata, trabaja o hace entregas: quien publica, antes de su primera oferta; un Helpr, la primera vez que lo contratan; un repartidor, antes de su primera entrega.",
   "safety.moneyHeld": "Cuando usted paga, Stripe, nuestra empresa de pagos, guarda su dinero hasta que usted apruebe el trabajo. Luego se le paga a su Helpr.",
   "safety.notCovered": "No hacemos verificaciones de antecedentes ni aseguramos los trabajos. En una emergencia, llame primero al 911.",
   "safety.report": "¿Algo anda mal en un trabajo? Mientras está en curso, toque Reportar un problema. Cuando lo marquen como terminado, toque Algo no está bien antes de aprobar.",
-  "safety.declutter": "En Declutter usted paga en la app. Después de recoger el artículo tiene 24 horas para pedirle un reembolso al vendedor, y puede reportar un problema hasta que la venta sea final.",
+  "safety.declutter": "En Declutter usted paga en la app. Después de recoger el artículo tiene 24 horas para pedirle un reembolso al vendedor, y puede reportar un problema hasta que la venta sea final. Comprar y vender en Declutter nunca necesita identificación.",
 
   "legal.tab.terms": "Términos",
   "legal.tab.community": "Reglas",

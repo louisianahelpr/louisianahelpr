@@ -71,7 +71,13 @@ function SellerAwayStep({ taskId, userId, slotStart, label, onReported, shop = f
     onSuccess: () => onReported(t("ddv.stop.reported")),
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
-  if (!slotStart || now < new Date(slotStart).getTime() + SELLER_AWAY_MIN_AFTER * 60_000) return null;
+  if (!slotStart) return null;
+  const awayFrom = new Date(slotStart).getTime() + SELLER_AWAY_MIN_AFTER * 60_000;
+  if (now < awayFrom) {
+    // FTU-1289: once the pickup is near, say what to do if nobody answers, before the report itself opens.
+    if (now < new Date(slotStart).getTime() - PICKUP_OPENS_MIN_BEFORE * 60_000) return null;
+    return <p className="text-ds-13 text-muted-foreground" data-seller-away-wait="">{t("ddv.stop.awayWait", { when: orderWhen(new Date(awayFrom).toISOString()) })}</p>;
+  }
   if (!asked) {
     return (
       <Button type="button" variant="link" size="sm" className="px-0 text-ds-13 font-semibold underline decoration-current text-[color:inherit]"
@@ -119,11 +125,10 @@ export function StopActions({ stop, userId }: { stop: RouteStop; userId: string 
         <label htmlFor={`${id}-pick`} className="block text-ds-13 font-semibold">{t("ddv.stop.pickLabel")}<span className="sr-only"> ({t("ddv.stop.which", { title: stop.title, n: stop.seq })})</span></label>
         {opensAt && <PickupWindowNote opensAt={opensAt} />}
         <PhotoPickButton id={`${id}-pick`} picked={pickPhoto} disabled={pickedUp.isPending || (opensAt !== null && stop.handed_over_at === null)} onPick={setPickPhoto} />
-        {pickPhoto && (
-          <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={pickedUp.isPending} onClick={() => pickedUp.mutate(pickPhoto)}>
-            {t("ddv.stop.pickedUp")}
-          </Button>
-        )}
+        {/* FTU-1289: the same pattern as the drop-off: the button is always there, on once a photo is picked. */}
+        <Button type="button" variant="primary" size="sm" className="text-ds-13 font-semibold" disabled={pickedUp.isPending || !pickPhoto} onClick={() => { if (pickPhoto) pickedUp.mutate(pickPhoto); }}>
+          {t("ddv.stop.pickedUp")}
+        </Button>
         {/* SHO-288: the route stop has no source kind; the task view (enabled above for pickups, shared with the task card's
             cache) says whether it is a shop. */}
         <SellerAwayStep taskId={stop.task_id} userId={userId} slotStart={stop.slot_start} label={t("ddv.stop.which", { title: stop.title, n: stop.seq })} onReported={done} shop={view.data?.source_kind === "shop_delivery"} />

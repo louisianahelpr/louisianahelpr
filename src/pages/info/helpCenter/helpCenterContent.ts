@@ -140,7 +140,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     title: "I was charged too much",
     steps: [
       `Open You › Money › Receipts and find the charge. A job charge is the job price (plus any urgent bonus you added), Louisiana sales tax on the labor for taxable job types, and, on your first paid job, ${SETUP_FEE_PHRASE}.`,
-      `On Declutter, the buyer pays the item price plus a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout.`,
+      `On Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout.`,
       // FTU-1539: /support takes no attachment, so ask for the receipt's date and amount instead of the receipt.
       "If the receipt doesn't match what you were told, contact support below and tell us the receipt's date and amount. If the mistake was ours, you get everything back.",
     ],
@@ -299,7 +299,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "How do I sell?",
-        a: `List your own used household things with 1 to 12 photos you took, a price from $1 to $1,000 and a private lowest price you'll accept. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start off. Turn them on and an unsold item's price drops each evening by 5%, and never goes below your lowest price, which starts at half your asking price. You can pick a bigger step (up to 20%) or turn drops off again in Declutter settings. You set up payouts with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
+        a: `List your own used household things with 1 to 12 photos you took, a price from $1 to $1,000 and a private lowest price you'll accept. The listing goes live when you post it. Buyers see your area name, never your address. Price drops start off. Turn them on and an unsold item's price drops each evening by 5%, and never goes below your lowest price, which starts at half your asking price. You can pick a bigger step (up to 20%) or turn drops off again in Declutter settings. You set up payouts with Stripe at your first paid sale, and you receive the whole item price: the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS} on top, once per checkout.`,
       },
       {
         // FTU-0862: the not-allowed list, findable before a listing is flagged (the Terms row's list, notAllowed.ts).
@@ -316,7 +316,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "Can I deliver Declutter items?",
-        a: "Yes, if you're 18 or older, not banned, have fewer than 3 Declutter strikes and aren't the buyer or seller. You see your take-home pay before you take a delivery, pick the pickup time, take a photo at pickup and at the door. Large items need a truck; extra-large items a truck and a second person. You set up payouts after you take your first delivery.",
+        a: "Yes, if you aren't banned, have fewer than 3 Declutter strikes and aren't the buyer or seller. You see your take-home pay before you take a delivery, pick the pickup time, take a photo at pickup and at the door. Large items need a truck; extra-large items a truck and a second person. You set up payouts after you take your first delivery.",
+      },
+      {
+        // FTU-0941 / V-639 (owner 2026-11-20): Declutter never asks for an ID.
+        q: "Do I need an ID to buy or sell on Declutter?",
+        a: "No. Buying, selling and free items on Declutter never ask for an ID. To stay safe, pick Porch pickup or meet in a busy public place.",
       },
       // FTU-1529: giveaways and trades moved here from Getting started (Declutter features, not first questions).
       // Audit S-H2 (11-23): a new free item is picked up from the porch only (useSellFlowState savedWays; the server's
@@ -450,7 +455,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // unrounded, and the refund sentence left out the kept setup fee and
         // crew block fees (refundToPayerCents). The setup fee's amount is a live DB setting:
         // HelpCenter fills SETUP_FEE_PHRASE from it (withSetupFeeAmount, F236/F258).
-        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (auto and appliance repair). Your first paid job also carries ${SETUP_FEE_PHRASE}, charged once per account, unless you already paid it on a job you did.\n\nOn Declutter, the buyer pays the item price plus a buyer's fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. Job payouts are rounded down to the whole dollar (tips are paid in full).\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
+        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (auto and appliance repair). Your first paid job also carries ${SETUP_FEE_PHRASE}, charged once per account, unless you already paid it on a job you did.\n\nOn Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. Job payouts are rounded down to the whole dollar (tips are paid in full).\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
       },
       {
         q: "What if there's a dispute?",
@@ -521,7 +526,10 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // 2026-10-23: ID verification is off (switch `identity_check`, owner:
         //       "just remove the verify id entirely"), so the answer no longer
         //       says an ID check is required. Licenses and insurance are unchanged.
-        a: `Helprs can upload trade licenses and insurance, and verified badges show on their profile. On trade jobs (${CREDENTIAL_CATEGORY_PHRASE}) you also choose who may apply: open to anyone, licensed pros only, or licensed and insured. Only Helprs who meet your choice can apply. Other categories are open to any Helpr.`,
+        // FTU-0941 (owner 2026-11-20): the ID rule, only while the identity_check switch is on.
+        get a() {
+          return `${identityCheckOn() ? "Every Helpr shows a photo ID once, when they're first hired, and a delivery Helpr before their first delivery. " : ""}Helprs can upload trade licenses and insurance, and verified badges show on their profile. On trade jobs (${CREDENTIAL_CATEGORY_PHRASE}) you also choose who may apply: open to anyone, licensed pros only, or licensed and insured. Only Helprs who meet your choice can apply. Other categories are open to any Helpr.`;
+        },
       },
       {
         // F411 (audit 11-10): the question said what it is, not where it shows or what it means for the reader.

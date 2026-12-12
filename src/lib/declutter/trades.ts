@@ -84,6 +84,8 @@ type TradeItem = {
   id: string;
   title: string;
   current_price_cents: number;
+  /** DEC-367: the seller's own listing paused keeps its trade offers open, but Accept needs it live. */
+  status?: string | null;
   condition_stars?: number | null;
   area_label?: string | null;
   area_lat?: number | null;
@@ -121,7 +123,7 @@ export interface MyTrade {
 }
 
 const TRADE_COLUMNS =
-  "id, status, respond_by, created_at, item:declutter_items!declutter_swap_offers_item_id_fkey(id, title, current_price_cents, area_lat, area_lng), offered:declutter_items!declutter_swap_offers_offered_item_id_fkey(id, title, current_price_cents, condition_stars, area_label, area_lat, area_lng, photos:declutter_item_photos(storage_path, position)), buyer_line:declutter_cart_items!declutter_swap_offers_buyer_line_id_fkey(status, order_id), seller_line:declutter_cart_items!declutter_swap_offers_seller_line_id_fkey(status, order_id)";
+  "id, status, respond_by, created_at, item:declutter_items!declutter_swap_offers_item_id_fkey(id, title, current_price_cents, status, area_lat, area_lng), offered:declutter_items!declutter_swap_offers_offered_item_id_fkey(id, title, current_price_cents, condition_stars, area_label, area_lat, area_lng, photos:declutter_item_photos(storage_path, position)), buyer_line:declutter_cart_items!declutter_swap_offers_buyer_line_id_fkey(status, order_id), seller_line:declutter_cart_items!declutter_swap_offers_seller_line_id_fkey(status, order_id)";
 
 type TradeRow = Omit<MyTrade, "my_side" | "my_line_status" | "talk_order_id" | "buyer_display"> & { buyer_line: TradeLine; seller_line: TradeLine };
 

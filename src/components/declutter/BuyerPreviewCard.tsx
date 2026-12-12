@@ -1,5 +1,6 @@
 /** What buyers will see, on the single form and on each item of a bunch: the cover, the title and the price. */
 import { buyerPriceLabel } from "./BuyerPrice";
+import { formatPrice } from "@/lib/declutter/distance";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
 import { FallbackImg } from "./FallbackImg";
@@ -21,7 +22,11 @@ export function BuyerPreviewCard({ src, title, cents, category = null }: { src: 
         {/* Audit 12-1 #35: the buyer's one price, fee included (owner 11-27), the figure on every card; never the seller's price.
             Still one figure, no "incl. fee" line (F328). */}
         {cents != null && <p className="text-ds-15 font-bold text-[hsl(var(--burnt-sienna))]">{buyerPriceLabel(cents, t("sf.buyersSeeFree"))}</p>}
-        {/* F328 (owner 11-11 ~2:10 PM): the sell form shows "You get $Y" only, so no buyers-pay ("incl. fee") line here. */}
+        {/* F328 (owner 11-11 ~2:10 PM): no "incl. fee" figure here. DEC-318 / FTU-0846 / FTU-1770: one muted line says why
+            the figure is higher than the price they typed, naming no fee, and that they still get their price. */}
+        {cents != null && cents > 0 && (
+          <p className="text-ds-13 text-muted-foreground" data-sell-preview-why="">{t("sf.buyersSeeYouGet", { price: formatPrice(cents) })}</p>
+        )}
       </div>
     </div>
   );

@@ -17,12 +17,20 @@ export const DECLUTTER_CATEGORIES = [
   "moving_supplies", "other",
 ] as const;
 
+/** VD-1: how many category choices the seller sees at most (the best guess plus two more). */
+const MAX_CATEGORY_CHOICES = 3;
+
 export const DELIVERY_SIZES = ["small", "large", "xl"] as const;
 
 export interface DeclutterDraft {
   title: string;
   description: string;
   category: (typeof DECLUTTER_CATEGORIES)[number];
+  /**
+   * VD-1 (owner 12-11): the 2-3 categories the seller is asked to confirm, best first. Always starts with `category`;
+   * the rest are the model's other_categories that are real keys, distinct, and never "other". At most 3.
+   */
+  categories: (typeof DECLUTTER_CATEGORIES)[number][];
   deliverySize: (typeof DELIVERY_SIZES)[number];
   conditionStars: number;
   flagged: boolean;
@@ -88,6 +96,12 @@ export function sanitizeDraft(raw: unknown, photoCount?: number): DeclutterDraft
   const category = (DECLUTTER_CATEGORIES as readonly string[]).includes(r.category as string)
     ? (r.category as DeclutterDraft["category"])
     : "other";
+  const categories: DeclutterDraft["category"][] = [category];
+  for (const c of Array.isArray(r.other_categories) ? r.other_categories : []) {
+    if (categories.length >= MAX_CATEGORY_CHOICES) break;
+    if (typeof c !== "string" || c === "other" || !(DECLUTTER_CATEGORIES as readonly string[]).includes(c)) continue;
+    if (!categories.includes(c as DeclutterDraft["category"])) categories.push(c as DeclutterDraft["category"]);
+  }
   const deliverySize = (DELIVERY_SIZES as readonly string[]).includes(r.delivery_size as string)
     ? (r.delivery_size as DeclutterDraft["deliverySize"])
     : "large";
@@ -106,7 +120,7 @@ export function sanitizeDraft(raw: unknown, photoCount?: number): DeclutterDraft
   const tipRaw = typeof r.photo_tip === "string" ? oneLine(r.photo_tip).slice(0, 120) : "";
   const photoTip = tipRaw.length >= 3 ? tipRaw : null;
   const noItem = r.no_item === true;
-  return { title, description, category, deliverySize, conditionStars, flagged, flagReason, priceDollars, priceReason, coverPhoto, photoTip, noItem };
+  return { title, description, category, categories, deliverySize, conditionStars, flagged, flagReason, priceDollars, priceReason, coverPhoto, photoTip, noItem };
 }
 
 /** What declutter_price_hint answers: the middle of OUR past sales of the same category and condition nearby. */

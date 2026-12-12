@@ -44,7 +44,7 @@ describe("Declutter nearest first (rows 5, 27)", () => {
   // whichever read it came from, so the full list replacing that answer moves no card.
   // @mutate src/lib/declutter/distance.ts | (x.miles as number) - (y.miles as number) \|\| tie(x.item, y.item) | (x.miles as number) - (y.miles as number)
   // @mutate src/lib/declutter/distance.ts |     return rx - ry; |     return 0;
-  // @mutate src/components/declutter/DeclutterBrowseView.tsx | nearestFirst(others, from, from ? maxMiles : null, firstOrder) | nearestFirst(others, from, from ? maxMiles : null)
+  // @mutate src/components/declutter/DeclutterBrowseView.tsx | nearestFirst(withBumps(others, bumps.data), from, from ? maxMiles : null, firstOrder) | nearestFirst(withBumps(others, bumps.data), from, from ? maxMiles : null)
   it("a tie at one spot is newest first, then in the first answer's order, whatever order the read returned", () => {
     const at = "2026-11-08T17:28:13.691+00:00";
     const spot = { area_lat: 30.21, area_lng: -92.03 };
@@ -73,7 +73,7 @@ describe("Declutter nearest first (rows 5, 27)", () => {
   it("Browse hands nearestFirst the first answer's order (the preview it shows while the full list loads)", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../../components/declutter/DeclutterBrowseView.tsx"), "utf8"));
     expect(src).toContain("new Map(capped.items.map((it, n) => [String(it.id), n]))");
-    expect(src).toContain("nearestFirst(others, from, from ? maxMiles : null, firstOrder)");
+    expect(src).toContain("nearestFirst(withBumps(others, bumps.data), from, from ? maxMiles : null, firstOrder)");
   });
 
   it("labels and prices in plain words", () => {

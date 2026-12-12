@@ -334,6 +334,8 @@
     "public.shop_talk_reminder_sends.shop_talk_reminder_sends_talk_id_idx",
     "public.job_visits.job_visits_accepted_at",
     "public.job_visits.job_visits_helper",
-    "public.declutter_items.declutter_items_search_tsv_idx"
+    "public.declutter_items.declutter_items_search_tsv_idx",
+    "public.declutter_bumps.declutter_bumps_item_idx",
+    "public.declutter_bumps.declutter_bumps_seller_idx"
   ]
 }

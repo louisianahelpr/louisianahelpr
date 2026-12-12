@@ -61,10 +61,11 @@ const cardOnly = sessions.filter(({ call }) => /\bpayment_method_types:\s*\[\s*"
 
 describe("card-only Declutter Stripe pages hide Link (audit 2026-10-28 #22)", () => {
   it("finds the card-saving page, the pay page and the raise page", () => {
-    // FLOOR: declutter-card (setup) + declutter-checkout order and raise sessions.
+    // FLOOR: declutter-card (setup) + declutter-checkout order, raise and Bump (VD-10) sessions.
     expect(cardOnly.length).toBeGreaterThan(2);
     expect(cardOnly.map((s) => s.file).sort()).toEqual([
       "supabase/functions/declutter-card/index.ts",
+      "supabase/functions/declutter-checkout/index.ts",
       "supabase/functions/declutter-checkout/index.ts",
       "supabase/functions/declutter-checkout/index.ts",
     ]);

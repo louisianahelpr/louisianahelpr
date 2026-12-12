@@ -54,6 +54,7 @@ import { ItemDeliveryRow } from "./SellerDeliverySettings";
 import { AutoFreeRow } from "./AutoFreeRow";
 import { HaulAwayOptInRow } from "./HaulAwayOptInRow";
 import { ShipItRow } from "./ShipItRow";
+import { BumpRow } from "./BumpRow";
 import { DeclutterOfferRules } from "./DeclutterOfferRules";
 import { DeclutterTradeRules } from "./DeclutterTradeRules";
 import { KeepUpRow } from "./KeepUpRow";
@@ -205,6 +206,8 @@ export function ManageListingSheet({
                 </ListRow>
               </li>
               )}
+              {/* VD-10 (owner 2026-12-11): pay $1 for 1 day or $5 for 7 days to show first in Browse and search. */}
+              <BumpRow item={item} rowClassName={ROW} />
               {/* Audit 1028 D1-1: a live listing can be edited (declutter_edit_listing; the owner's review rule). */}
               {item.status === "live" && (
               <li>

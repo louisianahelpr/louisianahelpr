@@ -17,12 +17,23 @@ export const DECLUTTER_CATEGORIES = [
   "moving_supplies", "other",
 ] as const;
 
+/** VD-1: how many category choices the seller sees at most (the best guess plus two more). */
+const MAX_CATEGORY_CHOICES = 3;
+
 export const DELIVERY_SIZES = ["small", "large", "xl"] as const;
+
+/** VD-4: the boxes ship-rates quotes (src/lib/declutter/shipOptions.ts SHIP_PRESETS). */
+const SHIP_BOXES = ["envelope", "small_box", "medium_box", "large_box"] as const;
 
 export interface DeclutterDraft {
   title: string;
   description: string;
   category: (typeof DECLUTTER_CATEGORIES)[number];
+  /**
+   * VD-1 (owner 12-11): the 2-3 categories the seller is asked to confirm, best first. Always starts with `category`;
+   * the rest are the model's other_categories that are real keys, distinct, and never "other". At most 3.
+   */
+  categories: (typeof DECLUTTER_CATEGORIES)[number][];
   deliverySize: (typeof DELIVERY_SIZES)[number];
   conditionStars: number;
   flagged: boolean;
@@ -44,6 +55,9 @@ export interface DeclutterDraft {
    * fills nothing from such an answer and says so by the photos. Only an explicit `true` counts.
    */
   noItem: boolean;
+  /** VD-4 (owner 12-11): the mailing box the item would fit in (null = none named), and how many pieces it is. */
+  shipBox?: "envelope" | "small_box" | "medium_box" | "large_box" | null;
+  pieces?: number | null;
 }
 
 /** Brand / model / size / measurements read from labels, as one line added to the details (never invented: blank when not readable). */
@@ -88,6 +102,12 @@ export function sanitizeDraft(raw: unknown, photoCount?: number): DeclutterDraft
   const category = (DECLUTTER_CATEGORIES as readonly string[]).includes(r.category as string)
     ? (r.category as DeclutterDraft["category"])
     : "other";
+  const categories: DeclutterDraft["category"][] = [category];
+  for (const c of Array.isArray(r.other_categories) ? r.other_categories : []) {
+    if (categories.length >= MAX_CATEGORY_CHOICES) break;
+    if (typeof c !== "string" || c === "other" || !(DECLUTTER_CATEGORIES as readonly string[]).includes(c)) continue;
+    if (!categories.includes(c as DeclutterDraft["category"])) categories.push(c as DeclutterDraft["category"]);
+  }
   const deliverySize = (DELIVERY_SIZES as readonly string[]).includes(r.delivery_size as string)
     ? (r.delivery_size as DeclutterDraft["deliverySize"])
     : "large";
@@ -106,7 +126,10 @@ export function sanitizeDraft(raw: unknown, photoCount?: number): DeclutterDraft
   const tipRaw = typeof r.photo_tip === "string" ? oneLine(r.photo_tip).slice(0, 120) : "";
   const photoTip = tipRaw.length >= 3 ? tipRaw : null;
   const noItem = r.no_item === true;
-  return { title, description, category, deliverySize, conditionStars, flagged, flagReason, priceDollars, priceReason, coverPhoto, photoTip, noItem };
+  const shipBox = typeof r.ship_box === "string" && SHIP_BOXES.includes(r.ship_box as never) ? r.ship_box as DeclutterDraft["shipBox"] : null;
+  const piecesN = Number(r.pieces);
+  const pieces = Number.isInteger(piecesN) && piecesN >= 1 && piecesN <= 99 ? piecesN : null;
+  return { title, description, category, categories, deliverySize, conditionStars, flagged, flagReason, priceDollars, priceReason, coverPhoto, photoTip, noItem, shipBox, pieces };
 }
 
 /** What declutter_price_hint answers: the middle of OUR past sales of the same category and condition nearby. */

@@ -1,0 +1,76 @@
+/**
+ * VD-10 "Bump to the top" in Manage listing (owner OK 2026-12-11, "$1 a day or $5 for 7 days"; on for everyone, no
+ * switch). A live listing only. The seller picks 1 day for $1 or 7 days for $5 and pays on Stripe's page (the same
+ * useCheckoutPage the delivery tip uses); while bumped it says "Bumped until <date>" and still offers more time (a
+ * new bump stacks on the running one, declutter_bump_paid). The amount is SQL's; the webhook is the only "paid".
+ */
+import { useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
+import { asksForEmbeddedCheckout } from "@/lib/payments/checkoutPage";
+import { useFeature } from "@/hooks/useFeature";
+import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { BUMP_CHOICES, bumpUntilText, fetchBumpedUntil, isBumped, startBump, type BumpDays } from "@/lib/declutter/bump";
+import "@/lib/i18n/enListingParts";
+import { t, useLanguage } from "@/lib/i18n/language";
+
+export function BumpRow({ item, rowClassName }: { item: { id: string; status: string }; rowClassName: string }) {
+  useLanguage();
+  const qc = useQueryClient();
+  // This listing's running bump, its own read (the Selling list reads leave bumped_until out).
+  const bump = useQuery({ queryKey: ["declutter", "bumped", item.id], queryFn: () => fetchBumpedUntil({ itemId: item.id }), enabled: item.status === "live" });
+  const until = bump.data?.get(item.id) ?? null;
+  const embeddedOn = useFeature("embedded_checkout");
+  const checkoutPage = useCheckoutPage();
+  const [opening, setOpening] = useState(false);
+  // One id per tap of a choice: a retry of the same tap is one page, a new tap a new one.
+  const attempt = useRef<{ days: BumpDays; id: string } | null>(null);
+  const send = useMutation({
+    mutationFn: (days: BumpDays) => {
+      if (attempt.current?.days !== days) attempt.current = { days, id: crypto.randomUUID() };
+      return startBump(item.id, days, attempt.current.id, asksForEmbeddedCheckout(embeddedOn));
+    },
+    onSuccess: async (page) => {
+      setOpening(true);
+      try {
+        await checkoutPage.open(page, () => {
+          setOpening(false);
+          attempt.current = null;
+          void qc.invalidateQueries({ queryKey: ["declutter"] });
+        });
+      } catch (err) {
+        setOpening(false);
+        throw err;
+      }
+    },
+    onError: (err) => {
+      if ((err as { message?: unknown } | null)?.message === "bump_page_closed") attempt.current = null;
+      toast.error(declutterErrorMessage(err));
+    },
+  });
+  if (item.status !== "live") return null;
+  const bumped = isBumped({ bumped_until: until });
+  const busy = send.isPending || opening;
+  return (
+    <li className={`${rowClassName} flex-col items-stretch`} data-bump-row="">
+      <div className="space-y-2">
+        <span className="block text-ds-15 font-semibold">{t("lp.bump.title")}</span>
+        {bumped
+          ? <p className="text-ds-13 font-semibold" data-bump-until="">{t("lp.bump.until", { date: bumpUntilText(until!) })}</p>
+          : null}
+        <p className="text-ds-13 text-muted-foreground" data-bump-help="">{bumped ? t("lp.bump.more") : t("lp.bump.help")}</p>
+        <div className="flex gap-2" role="group" aria-label={t("lp.bump.group")}>
+          {BUMP_CHOICES.map((c) => (
+            <Button key={c.days} type="button" size="sm" variant="outline" className="flex-1" disabled={busy}
+              data-bump-days={c.days} onClick={() => send.mutate(c.days)}>
+              {busy && attempt.current?.days === c.days ? t("lp.bump.opening") : t(c.days === 1 ? "lp.bump.day1" : "lp.bump.day7")}
+            </Button>
+          ))}
+        </div>
+      </div>
+      {checkoutPage.sheet}
+    </li>
+  );
+}

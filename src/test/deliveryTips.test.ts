@@ -91,7 +91,7 @@ describe("tips on Declutter deliveries (Q2453)", () => {
 
   it("the webhook routes the tip page and marks it paid only when Stripe says paid", () => {
     const hook = src("supabase/functions/stripe-webhook/handlers/declutterCheckout.ts");
-    expect(hook).toContain('"declutter_delivery_tip"]);');
+    expect(hook).toMatch(/const DECLUTTER_KINDS = new Set\(\[[^\]]*"declutter_delivery_tip"/);
     expect(hook).toMatch(/if \(meta\.kind === "declutter_delivery_tip"\) return settleDeliveryTip\(session, meta, ctx\);/);
     expect(hook).toMatch(/async function settleDeliveryTip[\s\S]*?if \(session\.payment_status !== "paid"\) \{[\s\S]*?return;[\s\S]*?supabase\.rpc\("helpr_task_tip_paid"/);
     // Test accounts tip on the test key: the kind is a routed test checkout.

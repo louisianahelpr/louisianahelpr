@@ -59,7 +59,7 @@ const GUARDED_INSERTS = [
 /** Edge function -> the commitment actions it refuses for stale Terms (null = the whole function). */
 const EDGE_GATES: Record<string, string[] | null> = {
   "create-payment": ["escrow", "capture_hold", "tip", "recurring_visit"],
-  "declutter-checkout": ["pay", "raise_pay", "delivery_tip"],
+  "declutter-checkout": ["pay", "raise_pay", "delivery_tip", "bump"], // bump: VD-10, the seller pays $1/$5 to bump
   "shop-checkout": ["order", "accept"],
   "cash-out-credits": null,
 };

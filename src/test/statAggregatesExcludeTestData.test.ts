@@ -260,6 +260,15 @@ const ALLOWED: Record<string, string> = {
   // DEC-569 (fix queue 12-03 Q1-05, 20261207102543): admin "Looks fine" counts ONE seller's other flagged sales still
   // waiting, to decide whether the check's payout hold on that seller may lift; a gate on one payout hold, not a stat.
   declutter_admin_flagged_sale_looks_fine: "counts one seller's own other flagged sales still waiting (i.seller_id = the item's seller) to decide whether that seller's check hold lifts; payout-hold logic for one member, never a number anyone reads",
+  // DEC-554 (20261211230500): caps ONE job's waiting drafts (100) and ONE Helpr's listings in the last hour (30);
+  // a rate limit on the caller's own rows, not a stat. Leaving test rows out would only let a test account past the cap.
+  declutter_helpr_create_listing: "rate limits one job's waiting drafts and the calling Helpr's own listings in the last hour; a cap on the caller's own rows, never a number anyone reads",
+  // DEC-557 (20261211230500): for each of the caller's OWN manager-share orders, how many items that one order held and
+  // its first title, for the words of that share line; one order's own lines, not a stat over members.
+  declutter_manager_share_sales: "counts the cart lines of each of the caller's own manager-share orders for the words of that share line (\"3 items: Brass lamp\"), one order at a time, not a stat over members",
+  // FTUD-280/281 (20261212001030): counts ONE order's reviews (are both sides in?) to decide whether a reply may show;
+  // a gate on one order, not a stat.
+  declutter_reply_to_review: "counts one order's own reviews (both sides in, or not) to decide whether a reply may be posted; a gate on one order, never a number anyone reads",
 };
 
 /** Restated by 20261030015205: must call the helper itself (is_seed alone is not enough). */

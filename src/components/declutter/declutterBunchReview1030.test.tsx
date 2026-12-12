@@ -172,7 +172,6 @@ const undo = () => fireEvent.click(within(undoBar()!).getByRole("button", { name
 async function listNow() {
   fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
   fireEvent.change(row("i2").querySelector("input[aria-label='Price ($)']")!, { target: { value: "15" } });
-  fireEvent.click(document.getElementById("bunch-tax")!);
   const list = await screen.findByRole("button", { name: "Post 3 items" });
   await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(list);
@@ -401,7 +400,6 @@ describe("finding 14: saved drafts are named, and one with no photos is linked, 
     const link = await screen.findByRole("link", { name: "Add photos to No pictures" });
     expect(link.getAttribute("href")).toBe("/declutter/sell?item=d3");
     fireEvent.click(within(document.querySelector("[data-bunch-drafts-list]") as HTMLElement).getByRole("checkbox", { name: "Old rug" }));
-    fireEvent.click(document.getElementById("bunch-drafts-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "List 1 draft" }));
     await waitFor(() => expect(state.published).toEqual([["d1"]]));
   });

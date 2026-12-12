@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useFeature } from "@/hooks/useFeature";
+import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { unwrap } from "@/lib/supabaseResult";
 import { endSentence } from "@/lib/utils";
 import { userFacingError } from "@/lib/userFacingError";
@@ -145,6 +146,8 @@ export function DeclutterShippingClaimsCard({ includeTest = false }: { includeTe
 }
 
 function ClaimsDue({ includeTest }: { includeTest: boolean }) {
+  // While payout setup is paused (switch payout_setup) no seller can add a bank, so "message them to add a bank" can't happen.
+  const setupPaused = usePayoutSetupPaused();
   const due = useQuery({ queryKey: [...DUE_KEY, includeTest ? "with-test" : "real-only"], queryFn: () => fetchClaimsDue(includeTest) });
   const qc = useQueryClient();
   const [marking, setMarking] = useState<string | null>(null);
@@ -209,7 +212,9 @@ function ClaimsDue({ includeTest }: { includeTest: boolean }) {
                         {due.data.names[c.seller_id]}'s Stripe account
                       </a>
                     ) : (
-                      <span>search Stripe Connect for {endSentence(due.data.names[c.seller_id])} They haven't set up payouts yet, so message them to add a bank first.</span>
+                      <span>search Stripe Connect for {endSentence(due.data.names[c.seller_id])} {setupPaused
+                        ? "They haven't set up payouts yet, and payout setup is paused for everyone, so this can't be sent until it opens again."
+                        : "They haven't set up payouts yet, so message them to add a bank first."}</span>
                     )}
                   </li>
                   <li>Send a transfer of {formatPrice(c.seller_due_cents)} to that account from the Louisiana Helpr balance.</li>

@@ -21,7 +21,7 @@ export const HANDOVER_WORDS: Record<Handover, string> = {
   delivery: "A local Helpr picks it up and leaves it at your door with a photo. You don't need to be home. You're told the day once a Helpr takes it, usually within 2 days.",
   // A3-52: a seller's own spot is not checked; only the police safe exchange spots are.
   meetup: "Meet at a public place: the seller's own spot, or a police safe exchange spot Louisiana Helpr checked. No home address is shared.",
-  ship: "The seller mails it to your Louisiana address. You pay the postage shown.",
+  ship: "The seller mails it to your address anywhere in the US. You pay the postage shown.",
 };
 /** F260q: a way's title / line in the member's language (ho.* in enDeclPanels.ts; English is the tables above). */
 export const handoverTitle = (h: Handover): string => t(`ho.title.${h}`);

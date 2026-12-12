@@ -1777,3 +1777,77 @@ describe("declutter-card", () => {
     expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
   });
 });
+
+// OWN-10 live (2026-12-11): a shipped order is paid in the Stripe mode its ship-rates quote was priced in, never the
+// other one. The label worker buys on that mode's EasyPost key and captures on that mode's Stripe client, so a test
+// quote riding a live payment (or the reverse) would buy a label nobody pays for. The money review's note was that
+// this refusal had a source test only (shipLabelWorker.test.ts); these drive the real function.
+// @mutate supabase/functions/declutter-checkout/index.ts |     if (q && (q as { label_mode?: unknown }).label_mode !== mode) return json({ error: "shipping_quote_mode_changed" }, 409); |
+// @mutate supabase/functions/declutter-checkout/index.ts |       .eq("id", quoteId).eq("buyer_id", user.id).maybeSingle(); |       .eq("id", quoteId).maybeSingle();
+describe("declutter-checkout: pay, shipped order, quote mode", () => {
+  const QUOTE = "0000000a-0000-4000-8000-0000000000cc";
+  async function load() {
+    env();
+    scenario.authUser = { id: BUYER, email: "buyer@test.dev" };
+    scenario.reads.declutter_orders ??= { rows: [{ setup_fee_cents: 0 }] };
+    return loadEdgeFunction("declutter-checkout");
+  }
+  const shipReq = (fn: EdgeHarness) => fn.request({
+    headers: { Authorization: "Bearer buyer-jwt" },
+    body: { action: "pay", seller_id: SELLER, handover: "ship", quote_id: QUOTE },
+  });
+  const quote = (labelMode: string, buyer = BUYER) => ({ rows: [{ id: QUOTE, buyer_id: buyer, label_mode: labelMode }] });
+
+  it("real members (live) with a quote priced in TEST mode: refused before any order is frozen or page made", async () => {
+    const fn = await load();
+    scenario.reads.shipping_quotes = quote("test");
+    const res = await fn.fetch(shipReq(fn));
+    expect(res.status).toBe(409);
+    expect((await json(res)).error).toBe("shipping_quote_mode_changed");
+    expect(rpcs("declutter_start_checkout")).toHaveLength(0);
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it("test accounts (test mode) with a quote priced in LIVE mode: refused the same way", async () => {
+    const fn = await load();
+    // A test account is enrolled in test_accounts AND is_seed (classifyParties).
+    scenario.reads.test_accounts = { rows: [{ user_id: BUYER }, { user_id: SELLER }] };
+    scenario.reads.profiles = { rows: [{ user_id: BUYER, is_seed: true, email: null }, { user_id: SELLER, is_seed: true, email: null }] };
+    scenario.reads.shipping_quotes = quote("live");
+    const res = await fn.fetch(shipReq(fn));
+    expect(res.status).toBe(409);
+    expect((await json(res)).error).toBe("shipping_quote_mode_changed");
+    expect(rpcs("declutter_start_checkout")).toHaveLength(0);
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it("a quote in the order's own mode goes on to freeze the order with that quote (live pair, live quote)", async () => {
+    const fn = await load();
+    scenario.reads.shipping_quotes = quote("live");
+    scenario.rpc.declutter_start_checkout = null;
+    const res = await fn.fetch(shipReq(fn));
+    expect((await json(res)).error).not.toBe("shipping_quote_mode_changed");
+    expect(rpcs("declutter_start_checkout")[0]?.args).toMatchObject({ p_seller_id: SELLER, p_handover: "ship", p_quote_id: QUOTE });
+  });
+
+  it("the quote is read by its id AND this buyer's id (another buyer's quote is left to the RPC, which refuses it)", async () => {
+    const fn = await load();
+    scenario.reads.shipping_quotes = quote("live");
+    scenario.rpc.declutter_start_checkout = null;
+    await fn.fetch(shipReq(fn));
+    const read = (scenario.readQueries ?? []).find((q) => q.table === "shipping_quotes");
+    expect(read?.filters).toEqual(expect.arrayContaining([
+      expect.objectContaining({ op: "eq", column: "id", value: QUOTE }),
+      expect.objectContaining({ op: "eq", column: "buyer_id", value: BUYER }),
+    ]));
+  });
+
+  it("a quote mode read that fails is a try-again (503), never a page in a guessed mode", async () => {
+    const fn = await load();
+    scenario.reads.shipping_quotes = { error: { message: "boom" } };
+    const res = await fn.fetch(shipReq(fn));
+    expect(res.status).toBe(503);
+    expect(rpcs("declutter_start_checkout")).toHaveLength(0);
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+});

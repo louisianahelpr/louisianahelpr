@@ -67,7 +67,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "ho.words.seller_delivery": "El vendedor se lo lleva a la hora que usted elija.",
   "ho.words.delivery": "Un Helpr local lo recoge y lo deja en su puerta con una foto. No tiene que estar en casa. Le avisamos el día cuando un Helpr la tome, por lo general en 2 días.",
   "ho.words.meetup": "Encuéntrense en un lugar público: el lugar del vendedor o un punto de intercambio seguro de la policía que Louisiana Helpr verificó. No se comparte ninguna dirección de casa.",
-  "ho.words.ship": "El vendedor lo envía por correo a su dirección en Luisiana. Usted paga el envío indicado.",
+  "ho.words.ship": "El vendedor lo envía por correo a su dirección en cualquier parte de EE. UU. Usted paga el envío indicado.",
 
   "pb.delivery": "Entrega",
   "pb.meetup": "Encuentro",

@@ -156,14 +156,14 @@ describe("DeclutterShippingClaimsCard", () => {
   });
 
   it("a return label refusal reads in words", async () => {
-    state.answers.declutter_admin_request_return_label = { data: null, error: { code: "55000", message: "return_label_test_only" } };
+    state.answers.declutter_admin_request_return_label = { data: null, error: { code: "55000", message: "return_label_unknown_mode" } };
     renderIt();
     await screen.findByText(/Nothing to send/);
     fireEvent.change(screen.getByLabelText("Order id for the return"), { target: { value: ORDER } });
     fireEvent.change(screen.getByLabelText("Why the item should come back"), { target: { value: "Broken" } });
     fireEvent.click(screen.getByRole("button", { name: "Request a return label" }));
     fireEvent.click(await screen.findByRole("button", { name: "Yes, ask for the label" }));
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Return labels are test-only until shipping goes live. Arrange this return by hand."));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("The outbound label has no known mode. Arrange this return by hand."));
   });
 
   it("FTUD-213: Record claim shows the order and the dollars first, and saves nothing until confirmed", async () => {

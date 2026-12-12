@@ -103,6 +103,7 @@ vi.mock("@/lib/declutter/bunch", async (orig) => {
 
 // DEC-309 (Q4-79): the strikes gate in front of every sell route has its own test (src/test/fixQueue1203/q4-79.test.tsx).
 vi.mock("@/components/declutter/SellStrikesGate", () => ({ SellStrikesGate: ({ children }: { children?: unknown }) => children }));
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyListingsHidden: async () => false })); // FTUD-172: the chooser's seller-hidden notice read
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import DeclutterSellChooser from "./DeclutterSellChooser";
 import { BunchCard } from "./DeclutterBunchCard";
@@ -127,7 +128,7 @@ function renderPage() {
 }
 
 describe("Sell a bunch", () => {
-  it("photos become editable item cards; a flagged one is marked and not ready; listing needs the confirmations once", async () => {
+  it("photos become editable item cards; a flagged one is marked and not ready; listing needs no tick box", async () => {
     calls.listed = [];
     renderPage();
     expect(await pageHeading()).toBeTruthy();
@@ -162,11 +163,10 @@ describe("Sell a bunch", () => {
     fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
     const list = await screen.findByRole("button", { name: "Post 2 items" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(list);
-    expect(await screen.findByText("Tick the box under the four statements before you list these items.")).toBeTruthy();
-    expect(calls.listed).toEqual([]);
+    // Owner 2026-12-11: no tick box on a bunch, even for a first-time seller (fetchSellerAttested is false here).
+    expect(document.getElementById("bunch-tax")).toBeNull();
+    expect(document.querySelector("[data-tax-by-posting]")).not.toBeNull();
 
-    fireEvent.click(document.getElementById("bunch-tax")!);
     // The map knows the area but not the house: nothing lists on the area's point, and the note says what to do.
     lookupAnswer.value = { status: "approximate", lat: 30.5, lng: -92.1, precision: "town" };
     fireEvent.click(list);
@@ -220,7 +220,8 @@ describe("Sell a bunch", () => {
     await screen.findByText(/77 photos weren't added \(3\.jpg, 4\.jpg, 5\.jpg, 6\.jpg, 7\.jpg and 72 more\)/);
     await waitFor(() => expect((document.getElementById("bunch-files") as HTMLInputElement).disabled).toBe(false));
     // LEAD-BUNCH-34-SLOW: the photos that couldn't be read are kept together, said, and can be tried again.
-    expect(await screen.findByText(/We couldn't read these 77 photos\. Tap Sort again to try once more\./)).toBeInTheDocument();
+    // FTUD-93: said ONCE, by the page's top note above (the pile no longer repeats its own reason under it).
+    expect(screen.queryByText(/We couldn't read these 77 photos/)).toBeNull();
     expect(screen.getByRole("button", { name: "Sort again" })).toBeInTheDocument();
     // Not selling them frees their room: 80 picked, 3 held, so another go has room instead of the cap's refusal.
     fireEvent.click(screen.getByRole("button", { name: "Don't sell these" }));

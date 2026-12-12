@@ -144,6 +144,8 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   // Shipping S3 (declutter_start_checkout, restated in 20261203181503): the buyer's shipping price.
   shipping_quote_needed: "Get a shipping price for your address first.",
   shipping_quote_stale: "That shipping price ran out. Get a new one for your address.",
+  // OWN-10 live: declutter-checkout refuses a quote priced in the other payment mode.
+  shipping_quote_mode_changed: "That shipping price needs a refresh. Get a new one for your address. Nothing was charged.",
   // Row 101 porch default (20261017055504).
   porch_unavailable: "The seller asked to meet at their home for this item, so porch pickup isn't available. Choose pickup at the seller's home.",
   // 20261028235247 (owner 2026-10-28): the ways the seller ticks for each item.
@@ -475,7 +477,7 @@ const GENERIC = "That didn't work on our end. Try again in a minute.";
  */
 const CHECK_COPY: ReadonlyArray<readonly [RegExp, string, string]> = [
   [/_title_check$/, "check_title", "Check the title. It needs 3 to 80 characters."],
-  [/^declutter_item_private_floor_cap$/, "check_floor", "Check the lowest price. It needs to be $1 to $1,000."],
+  [/_floor_cap$/, "check_floor", "Check the lowest price. It needs to be $1 to $1,000."],
   [/_price_cap$|_price_cents_check$/, "check_price", "Check the price. It needs to be $1 to $1,000."],
   [/_description_check$/, "check_description", "Check the description. It can be up to 2,000 characters."],
   [/_category_check$/, "check_category", "Pick a category for the item."],

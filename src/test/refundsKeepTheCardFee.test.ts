@@ -96,7 +96,7 @@
  * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | 'duplicate_payment', p_amount_cents, p_card_fee_cents)); | 'order_closed', p_amount_cents, 0));
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_fee := least(v_fee, p_paid_cents - 1); |     v_fee := least(v_fee, p_paid_cents - 1);\n    IF p_reason = 'admin_no_fault' THEN v_fee := 0; END IF;
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_kept := v_order.premium_cents; |     v_kept := v_order.premium_cents;\n    v_kept := 1;
- * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    public.declutter_card_fee_left(o.card_fee_cents, o.total_cents, v_reserved)); | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    0);
+ * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    public.declutter_card_fee_left(o.card_fee_cents, o.total_cents, v_reserved)); | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    0);
  * @mutate supabase/migrations/20261014224914_declutter_slice3b_payments.sql | round(greatest(p_amount_cents, 0) * 0.029)::integer + 30 | 0
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql | r.refund_cents - r.gift_refund_cents, r.attempts, | r.paid_cents - r.gift_refund_cents, r.attempts,
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql | ALTER TABLE public.declutter_refunds ADD COLUMN IF NOT EXISTS payment_livemode boolean; | UPDATE public.declutter_refunds SET card_fee_cents = 0, refund_cents = paid_cents WHERE fee_policy = 'keep_card_fee';\nALTER TABLE public.declutter_refunds ADD COLUMN IF NOT EXISTS payment_livemode boolean;
@@ -680,7 +680,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Fix queue 12-03 Q1-06 (20261203175522, DEC-381): verbatim; only the FREE branch (which records no refund) writes
       // the 30-day free pause and its notice on a missed booked free pickup (a free claim never booked gets none). The
       // paid path, reasons, amounts and fees are unchanged. Was 20261118002340 f24e03784deb8cc2.
-      declutter_close_paid_order: "20261210231722_q4_95_no_show_and_handover.sql 5acce78f108f0731", // Q4-95 DEC-173: only the buyer strike changed; every refund it records is unchanged
+      declutter_close_paid_order: "20261211212901_declutter_shipping_live_labels.sql d83331fb1e2cf772", // OWN-10 live (2026-12-11): only the live label now goes to the void pass; every refund it records is unchanged (reviewed: diff vs 20261210231722)
       // Q2106 S3b step 5 (20261105052751): reads one refund row's gift share and total to word the buyer notice; it
       // records no refund, changes no amount, card fee or policy, and moves no money.
       declutter_refund_notice_names_gift: "20261105052751_declutter_gift_delivery_refunds.sql e2a84c5dc0583fe1",
@@ -738,7 +738,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q2259 lost sweep (20261103203204, lead PASS 11-03): verbatim (prod md5 01518c41); it also acts on ship_lost.
       // Q2259 seller-fault label debt (20261103211330, for verdict): verbatim; it also acts on not_as_described,
       // seller_no_show, seller_backed_out and seller_out (spec 5.3: a spent label is the seller's). Same reads and writes.
-      declutter_ship_no_fault_label: "20261103211330_shipping_seller_fault_label_debt.sql d882488d3b079b5a",
+      declutter_ship_no_fault_label: "20261211212901_declutter_shipping_live_labels.sql 42f5bf5cec8afa52",
       // Q2259 claim payout (20261103210119, lead PASS 11-03 lh-money-escrow): an admin records a carrier claim on a REFUNDED
       // ship order; it READS declutter_refunds only to find that order's card-cost debts and pays the order's open seller
       // debts from the claim. It records no refund and changes no refund amount, card fee or policy.
@@ -751,7 +751,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Owner 11-03 (claim rest sent by an admin by hand; 20261103214253, for verdict): marks a seller_due claim
       // seller_paid once; it records no refund and changes no refund amount, card fee or policy, and moves no money.
       declutter_admin_mark_ship_claim_sent: "20261103214253_shipping_claim_sent_by_hand.sql fea0a84d96e69772",
-      declutter_admin_request_return_label: "20261103212046_shipping_return_label.sql bac4b30d7a02abca",
+      declutter_admin_request_return_label: "20261211212901_declutter_shipping_live_labels.sql 8cd19fb35fd8b1b0",
       declutter_ship_return_label_bought: "20261103212046_shipping_return_label.sql cad5519a0e8d1f81",
       // Q2259 S6 2d (20261102051521, shipping, testers only; for verdict): the shipping a buyer-fault close held back goes
       // back once the label is VOIDED: one declutter_delivery_refunds row ('ship_void_refunded', refund_cents = the order's

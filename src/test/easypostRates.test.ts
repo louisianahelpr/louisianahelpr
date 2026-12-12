@@ -21,7 +21,7 @@
  * @mutate supabase/functions/_shared/easypostRates.ts |   if (weightOz > CUSTOM_BOX.weightOz) return null; |
  * @mutate supabase/functions/_shared/easypostRates.ts |   return zips.length ? zips[zips.length - 1] : null; |   return zips.length ? zips[0] : null;
  * @mutate supabase/functions/_shared/easypostRates.ts | const LA_ZIP = /^(70[013-8]\|71[0-4])[0-9]{2}$/; | const LA_ZIP = /^(70[0-8]\|71[0-4])[0-9]{2}$/;
- * @mutate supabase/functions/_shared/easypostRates.ts |   if (state !== "LA" \|\| !/^[0-9]{5} |   if (!/^[0-9]{5}
+ * @mutate supabase/functions/_shared/easypostRates.ts |   if (!US_SHIP_STATES.has(state)) return { ok: false, error: "us_only" }; |
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -184,14 +184,17 @@ describe("ship-rates inputs: parcel, seller ZIP and the buyer's address", () => 
     expect(disagree).toBe(0);
   });
 
-  it("the buyer's address: a Louisiana street address only, trimmed and length-capped, nothing else kept", () => {
+  it("the buyer's address: a US street address (50 states + DC; OWN-10), trimmed and length-capped, nothing else kept", () => {
     expect(shipToFromBody({ street1: " 1 Main St ", city: "New Orleans", state: "la", zip: "70112", email: "x@y.z", phone: "5" })).toEqual(
       { ok: true, address: { street1: "1 Main St", city: "New Orleans", state: "LA", zip: "70112" } });
     expect(shipToFromBody({ street1: "1 Main St", street2: "Apt 2", city: "Metairie", state: "LA", zip: "70001-1234" })).toEqual(
       { ok: true, address: { street1: "1 Main St", street2: "Apt 2", city: "Metairie", state: "LA", zip: "70001-1234" } });
-    expect(shipToFromBody({ street1: "1 Main St", city: "Dallas", state: "TX", zip: "75001" })).toEqual({ ok: false, error: "louisiana_only" });
-    expect(shipToFromBody({ street1: "1 Main St", city: "Dallas", state: "LA", zip: "75001" })).toEqual({ ok: false, error: "louisiana_only" });
-    expect(shipToFromBody({ street1: "1 Main St", city: "Houston", state: "TX", zip: "70112" })).toEqual({ ok: false, error: "louisiana_only" });
+    expect(shipToFromBody({ street1: "1 Main St", city: "Dallas", state: "tx", zip: "75001" })).toEqual(
+      { ok: true, address: { street1: "1 Main St", city: "Dallas", state: "TX", zip: "75001" } });
+    expect(shipToFromBody({ street1: "1 Main St", city: "San Juan", state: "PR", zip: "00901" })).toEqual({ ok: false, error: "us_only" });
+    expect(shipToFromBody({ street1: "1 Main St", city: "X", state: "ZZ", zip: "75001" })).toEqual({ ok: false, error: "us_only" });
+    expect(shipToFromBody({ street1: "1 Main St", city: "Dallas", state: "TX", zip: "7500" })).toEqual({ ok: false, error: "address_incomplete" });
+    expect(shipToFromBody({ street1: "1 Main St", city: "Dallas", state: "TX", zip: "00000" })).toEqual({ ok: false, error: "address_incomplete" });
     expect(shipToFromBody({ street1: "", city: "New Orleans", state: "LA", zip: "70112" })).toEqual({ ok: false, error: "address_incomplete" });
     expect(shipToFromBody({ street1: "x".repeat(101), city: "New Orleans", state: "LA", zip: "70112" })).toEqual({ ok: false, error: "address_incomplete" });
     expect(shipToFromBody(null)).toEqual({ ok: false, error: "address_incomplete" });

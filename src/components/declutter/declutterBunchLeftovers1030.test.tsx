@@ -1,7 +1,9 @@
 /**
  * Sell a bunch, the leftovers of the 10-30 bulk audit: unready items come first (15), one tick for the drafts and the
  * list (14), photos dragged at desktop width with a keyboard way too, and each item's buyer card (22).
+ * Owner 2026-12-11 5:25 PM: no tick at all on a bunch or a moving sale; listing confirms it (the Terms say so).
  *
+ * @mutate src/components/declutter/DeclutterBunchView.tsx | const tax = TAX_BY_LISTING; | const tax = { ...TAX_BY_LISTING, askBox: true, attested: false, confirm: async () => false };
  * @mutate src/lib/declutter/bunch.ts |   return [...items.filter((it) => bunchItemNeed(it)), ...items.filter((it) => !bunchItemNeed(it))]; |   return items;
  * @mutate src/components/declutter/DeclutterBunchView.tsx | onNeeds={firstUnready ? () => { setItems(unreadyFirst); jumpTo(firstUnready.key); } : null} | onNeeds={firstUnready ? () => { jumpTo(firstUnready.key); } : null}
  * @mutate src/components/declutter/BunchDraftsSection.tsx | !listStepShown && <TaxStatementsCheck | <TaxStatementsCheck
@@ -165,33 +167,34 @@ describe("finding 14: one tick on the page", () => {
     return s!;
   });
 
-  it("with items on the list there's one tick set, in the last step, and it covers the drafts too", async () => {
+  // Owner 2026-12-11 5:25 PM: no tick on a bunch or a moving sale ("They don't need to check this just add it to the
+  // terms"). fetchSellerAttested is mocked false here (a first-time seller), who was the one still asked before.
+  it("with items on the list there's no tick anywhere, and List all my drafts lists on the first tap", async () => {
     twoDrafts();
     await open();
     const drafts = await section();
     expect(document.getElementById("bunch-drafts-tax")).toBeNull();
-    expect(document.querySelectorAll("[data-tax-statements]")).toHaveLength(1);
+    expect(document.getElementById("bunch-tax")).toBeNull();
+    expect(document.querySelectorAll("[data-tax-statements]")).toHaveLength(0);
+    expect(document.querySelector("[data-tax-by-posting]")).not.toBeNull();
 
     const list = () => within(drafts).getByRole("button", { name: "List all my drafts" }) as HTMLButtonElement;
     await waitFor(() => expect(list().disabled).toBe(false));
     fireEvent.click(list());
-    await waitFor(() => expect(drafts.textContent).toContain("Tick the box"));
-    await waitFor(() => expect(document.activeElement?.id).toBe("bunch-tax"));
-    expect(state.published).toEqual([]);
-
-    fireEvent.click(document.getElementById("bunch-tax")!);
-    fireEvent.click(list());
     await waitFor(() => expect(state.published).toEqual([["d1", "d2"]]));
+    expect(drafts.textContent).not.toContain("Tick the box");
   });
 
-  it("with no items on the list, the drafts carry the tick themselves", async () => {
+  it("with no items on the list, the drafts carry no tick either", async () => {
     twoDrafts();
     renderFlow();
-    await waitFor(() => expect(document.getElementById("bunch-drafts-tax")).toBeTruthy());
-    expect(document.querySelectorAll("[data-tax-statements]")).toHaveLength(1);
+    await section();
+    expect(document.getElementById("bunch-drafts-tax")).toBeNull();
+    expect(document.querySelectorAll("[data-tax-statements]")).toHaveLength(0);
+    expect(document.querySelector("[data-tax-by-posting]")).not.toBeNull();
   });
 
-  it("all free items but a priced draft on offer: the four statements show, not the free wording", async () => {
+  it("all free items with a priced draft on offer: still no statements or box", async () => {
     twoDrafts();
     await open();
     await section();
@@ -199,8 +202,8 @@ describe("finding 14: one tick on the page", () => {
       openRow(key!);
       fireEvent.click(within(row(key!)).getByRole("checkbox", { name: /^Give .* away free$/ }));
     }
-    await waitFor(() => expect(document.querySelector("[data-tax-statements='']")).toBeTruthy());
-    expect(document.querySelector("[data-tax-statements='free']")).toBeNull();
+    await waitFor(() => expect(document.querySelector("[data-bunch-free-note]")).toBeTruthy());
+    expect(document.querySelectorAll("[data-tax-statements]")).toHaveLength(0);
   });
 });
 

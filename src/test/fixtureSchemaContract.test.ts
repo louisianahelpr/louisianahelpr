@@ -457,6 +457,10 @@ describe("every fixture literal could be inserted", () => {
     // poster_/helpr_guarantee_claims, each request a row of its own with a request status.
     { file: "src/test/fixQueue1203/q3-27.test.tsx", keys: ["posted_jobs", "poster_guarantee_claims"] },
     { file: "src/test/fixQueue1203/q3-27.test.tsx", keys: ["my_applications", "helpr_guarantee_claims"] },
+    // Fix queue 12-03 Q4-98 (DEC-466): a buyer's cart line as the to-do list reads it (`{ status: "in_cart", order_id,
+    // order_status, handover, total_cents }`); 'in_cart' is the declutter_cart_items status and the order's own status
+    // is `order_status`. Not a declutter_orders row, though `handover` and `total_cents` are distinctive there.
+    { file: "src/test/fixQueue1203/q4-98.test.ts", keys: ["status", "order_id", "order_status", "handover", "total_cents"] },
   ];
   type Graded = { file: string; table: string; violations: Violation[] };
   const graded: Graded[] = [];

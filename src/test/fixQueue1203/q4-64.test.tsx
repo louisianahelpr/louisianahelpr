@@ -11,7 +11,7 @@
  *
  * @mutate supabase/migrations/20261212013600_ftud_m6_nudge_ignores_floor_at_price_rounds_stay_up.sql |         PERFORM public.declutter_notify_rollup(r.seller_id, 'info', 'Your listing came down', |         PERFORM public.declutter_notify(r.seller_id, 'info', 'Your listing came down',
  * @mutate supabase/migrations/20261211002000_q4_64_sweeps_send_one_summary_notice.sql |        AND n.read = false | AND true
- * DEC-347 behaviour on real Postgres: src/test/pglite/q464SweepsOneSummaryNotice.pglite.mjs (three due in one run give one row).
+ * DEC-347 behaviour on real Postgres: src/test/pglite/q464SweepsOneSummaryNotice.pglite.mjs (3 due in one run -> 1 row, as committed 2026-12-10).
  * DEC-286 behaviour on real Postgres: src/test/pglite/q464PayoutNoticesSayYouMoney.pglite.mjs (3x replay; SKIP mode red).
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

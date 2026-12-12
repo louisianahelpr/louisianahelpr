@@ -15,7 +15,7 @@ import { DECLUTTER_BUYER_FEE_PERCENT, DECLUTTER_BUYER_FEE_FIXED_CENTS } from "@/
  */
 export const COURTESY_NOTE_ES = "Traducción de cortesía. La versión en inglés de los Términos es la que rige.";
 
-const buyerFeeEs = `${DECLUTTER_BUYER_FEE_PERCENT}% del precio del artículo más ${
+const buyerFeeEs = `${DECLUTTER_BUYER_FEE_PERCENT}% del precio del artículo y de cualquier envío o cargo de entrega del vendedor, más ${
   DECLUTTER_BUYER_FEE_FIXED_CENTS < 100 ? `${DECLUTTER_BUYER_FEE_FIXED_CENTS} centavos` : `$${(DECLUTTER_BUYER_FEE_FIXED_CENTS / 100).toFixed(2)}`
 }`;
 

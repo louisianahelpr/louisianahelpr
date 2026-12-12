@@ -94,7 +94,7 @@ describe("Q5-29", () => {
     expect(isHauledAway({ id: "h2", status: "ended" }, hauled)).toBe(false);
     expect(isHauledAway({ id: "h1", status: "live" }, hauled)).toBe(false);
     expect(isListingsRow({ status: "ended" })).toBe(true);
-    expect(src("src/components/declutter/DeclutterHomeView.tsx")).toContain('!(i.status === "ended" && haulById.get(i.id)?.state === "hauled")');
+    expect(src("src/components/declutter/DeclutterMyListingsView.tsx")).toContain('!(i.status === "ended" && haulById.get(i.id)?.state === "hauled")'); // the Your listings list moved out of DeclutterHomeView
     expect(src("src/components/declutter/DeclutterMineViews.tsx")).toContain("isHauledAway(i, hauledIds)");
     render(wrap(<TakenDownSection items={[{ ...ITEM, id: "h1", status: "ended", title: "Old couch" } as never]} />));
     expect(screen.getByText("A Helpr hauled this away.")).toBeTruthy();

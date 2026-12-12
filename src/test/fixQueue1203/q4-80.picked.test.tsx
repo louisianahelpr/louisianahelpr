@@ -46,10 +46,12 @@ const show = (waiting = false) =>
     </MemoryRouter>,
   );
 
-// The slot is Sat Dec 12: pin "today" so it never reads "Tomorrow" on Fri Dec 11 (the label says Today/Tomorrow, DEC-405).
+// The fixtures name a fixed day (Sat 12/12), and the page words a time relative to now ("Today 10 AM" on that day,
+// a past time after it). So the clock is pinned to a fixed instant days before it: red on CI from 2026-12-12 00:00
+// Central on (run 48939656658), green again only by accident. Only Date is faked; timers stay real for findBy.
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-12-08T18:00:00Z"));
+  vi.setSystemTime(new Date("2026-12-03T18:00:00Z"));
   cleanup();
   st.order = "o1";
   st.first = "Eli";
@@ -57,6 +59,10 @@ beforeEach(() => {
   st.picked = { first: "Eli", chooseBy: "2026-12-12T16:00:00Z" };
 });afterEach(() => { vi.useRealTimers(); });
 
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("Q4-80 FTU-1763 the giver's page after the pick", () => {
   it("FTU-1763: names who was picked and the pickup time, and links to that pickup", async () => {

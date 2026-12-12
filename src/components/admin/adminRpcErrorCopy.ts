@@ -288,7 +288,8 @@ export const ADMIN_RPC_ERROR_COPY = {
     not_a_shipped_order: "A return label is only for an order that was shipped.",
     return_not_allowed: "A return label is only for an order refunded as damaged or not as described.",
     not_delivered: "The package was never delivered, so there is nothing to send back.",
-    return_label_test_only: "Return labels are test-only until shipping goes live. Arrange this return by hand.",
+    // OWN-10 live (20261211212901): return_label_test_only is retired; a label with no known mode is refused instead.
+    return_label_unknown_mode: "The outbound label has no known mode. Arrange this return by hand.",
     item_not_found: "There's no order with that id. Check the order id.",
   },
   // Q2428 partner charities (20261027222743).

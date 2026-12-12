@@ -989,6 +989,7 @@ export const es: Record<MsgKey, string> = {
   "deleteRefusal.declutterCartBuyer": "Tiene un artículo de Declutter esperando el pago. Pague o sáquelo de su carrito en Declutter > Compras, y vuelva a intentar.",
   "deleteRefusal.declutterCartSeller": "Alguien tiene su artículo de Declutter en su carrito. Cuando pague o el artículo vuelva a estar disponible (en un máximo de 24 horas), podrá eliminar su cuenta.",
   "deleteRefusal.declutterPayout": "Todavía le debemos dinero de una venta de Declutter. Cuando se le pague (configure los pagos en Ajustes si no lo ha hecho), podrá eliminar su cuenta.",
+  "deleteRefusal.declutterPayoutPaused": "Todavía le debemos dinero de una venta de Declutter. Cuando se le pague, podrá eliminar su cuenta.",
   "deleteRefusal.declutterProblem": "Un problema en una de sus ventas de Declutter todavía se está decidiendo. Podrá eliminar su cuenta cuando Louisiana Helpr decida.",
   "deleteRefusal.declutterRefund": "Una solicitud de reembolso en una de sus ventas de Declutter sigue abierta. Podrá eliminar su cuenta cuando se resuelva.",
   "deleteRefusal.declutterPayoutFailed": "Su pago por una venta en Declutter no se pudo enviar. Corrija los datos de su banco en Ganancias para que podamos enviarlo. Después puede eliminar su cuenta.",

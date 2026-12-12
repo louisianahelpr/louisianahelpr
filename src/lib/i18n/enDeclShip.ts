@@ -7,7 +7,7 @@ import { addEnglish } from "./enRegistry";
 
 export const enDeclShip = {
   "ship.loadingLabel": "Loading the label.",
-  "ship.delivered": "Delivered. You get paid 24 hours later if nothing's wrong.",
+  "ship.delivered": "Delivered. You get paid about 2 days later if nothing's wrong.",
   "ship.onItsWay": "On its way. {status}.",
   "ship.inTransit": "In transit",
   "ship.voided": "This sale was cancelled and the label no longer works. Don't ship it. Keep the item; the buyer gets their money back.",
@@ -27,7 +27,8 @@ export const enDeclShip = {
   "ship.carrierTracking": "{carrier} tracking",
   "ship.track": "Track",
   "ship.err.address_incomplete": "Fill in the street, city and ZIP.",
-  "ship.err.louisiana_only": "Shipping is for Louisiana addresses only.",
+  "ship.err.us_only": "Shipping is for US addresses (the 50 states and DC).",
+  "ship.err.zip5": "Enter a 5-digit ZIP.",
   "ship.err.not_shippable": "One of these items can't be shipped. Pick another way to get it.",
   "ship.err.parcel_too_big": "These items are too big to ship together. Pick another way to get it.",
   "ship.err.seller_zip_missing": "The seller hasn't set where it ships from yet. Pick another way to get it.",
@@ -39,6 +40,7 @@ export const enDeclShip = {
   "ship.street2": "Apt, suite (optional)",
   "ship.city": "City",
   "ship.zip": "ZIP",
+  "ship.state": "State",
   "ship.gettingPrices": "Getting prices…",
   "ship.getPrices": "Get prices",
   "ship.shipping": "Shipping",

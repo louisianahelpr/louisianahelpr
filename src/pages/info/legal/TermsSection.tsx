@@ -290,7 +290,7 @@ export const TermsContent = () => {
         title="Listing an item"
         body={
           <>
-            <p><strong className="text-foreground">Only your own personal things.</strong> When you list, you confirm that you bought the item for your own personal or household use, that you’re not in the business of selling items like it, that you don’t sell things often, and that you’ll keep the item until you hand it over. We keep your answers.</p>
+            <p><strong className="text-foreground">Only your own personal things.</strong> By listing, you confirm that you’re selling your own personal or household things and that you’re not running a regular business selling items like them. Clearing out a lot at once, like for a move or a big clean-out, is fine. You also agree to keep each item until you hand it over. Listing the item is your confirmation, and we keep a record of it for each listing.</p>
             <p><strong className="text-foreground">Photos:</strong> at least 1 and at most 12 photos you took of the actual item. The app removes location data from them.</p>
             <p><strong className="text-foreground">Be honest.</strong> The title, description, category, size and condition must describe the item accurately, including any damage or missing parts. The app can draft these from your photos; you must read and correct the draft, and you are responsible for every word of your listing.</p>
             <p><strong className="text-foreground">Review:</strong> a listing goes live when you post it. One our automatic check flags, or can’t finish checking, waits for a Louisiana Helpr admin first. We may remove any listing that breaks these terms.</p>
@@ -353,7 +353,7 @@ export const TermsContent = () => {
         title="Helpr delivery"
         body={
           <>
-            <p><strong className="text-foreground">Price:</strong> $6, plus $1.50 for each road mile, plus $20 for each large item and $40 for each extra-large item. Road miles are estimated from the straight-line distance (times 1.3, rounded up, at least 1 mile). There is no distance limit. Delivery is offered when every item is at one pickup address.</p>
+            <p><strong className="text-foreground">Price:</strong> one flat price per checkout, at any distance: $5 when every item is small, or $50 when any item is large or extra large. There is no charge per mile and no distance limit. Delivery is offered when every item is at one pickup address.</p>
             <p>A Helpr takes the delivery, picks the pickup time within the seller’s times and the 7 days, takes a photo at pickup and leaves the item at your door with a photo. Then you tap &ldquo;I got it&rdquo;, or it counts as done 24 hours after the drop-off.</p>
             <p><strong className="text-foreground">No Helpr in 48 hours:</strong> everything you paid for delivery comes back to you. Then you pick it up at the seller’s door, or cancel the sale for a refund. Buying shows how much comes back before you choose.</p>
             <p><strong className="text-foreground">Raising the pay:</strong> while you wait, you may raise the delivery pay, at least $5 at a time in whole dollars, at most $150 in total for one delivery, and not in the last hour of the 48 hours. You see what the raise costs before you pay, and the Helpr gets the whole raise. A refunded raise comes back in full, unless you cancel for your own reason, when most of it comes back; if the seller’s fault cancels a raised delivery, it comes back in full at the seller’s cost.</p>

@@ -257,6 +257,7 @@ describe("the photo-first Declutter item page", () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
   // Owner 11-11 F229: a protection line under a paid price, naming porch pickup only where the listing offers it.
@@ -406,6 +407,10 @@ describe("the photo-first Declutter item page", () => {
   // @mutate src/components/declutter/DeclutterItemView.tsx | showAddressNote={forSale && !boughtByMe && !(isSeller && free && it.status !== "live")} | showAddressNote={forSale && !boughtByMe}
   // @mutate src/components/declutter/DeclutterItemView.tsx | (it.status === "sold" \|\| it.status === "reserved") && <Suspense | it.status === "sold" && <Suspense
   it("FTU-1763: the giver's reserved free item names who they picked and hides the before-the-pick address note", async () => {
+    // The choose-by time is fixed (Sat 12/12 10 AM CT); pin "now" two days before it so the line keeps its date form
+    // instead of turning into "Today" at midnight on 12/12. Only Date is faked: findBy/waitFor keep real timers.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T18:00:00Z"));
     state.item = { ...ITEM, seller_id: "u1", price_cents: 0, current_price_cents: 0, status: "reserved" };
     // The time is Sat Dec 12: pin "today" so the label never reads "Tomorrow" on Fri Dec 11 (DEC-405 one style).
     vi.useFakeTimers({ toFake: ["Date"] });

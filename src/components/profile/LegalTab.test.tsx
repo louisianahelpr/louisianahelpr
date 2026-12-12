@@ -108,7 +108,11 @@ describe("Legal & policies — data rights (inside the Privacy Policy)", () => {
     expect(createdBlobs[0].type).toBe("application/json");
     const payload = JSON.parse(await createdBlobs[0].text());
     expect(supabase.functions.invoke).toHaveBeenCalledWith("export-my-data");
-    expect(payload).toEqual(EXPORT);
+    // FTUD (L12): a plain read_me summary leads the file; every section the function returned follows unchanged.
+    const { read_me: readMe, ...rest } = payload;
+    expect(Object.keys(payload)[0]).toBe("read_me");
+    expect(readMe.what_is_inside).toEqual({ profile: "included", jobs: "1 record", messages: "1 record", reports: "1 record", storage_objects: "1 record" });
+    expect(rest).toEqual(EXPORT);
     // `saveOrShareFile` defers the revoke by ~1s (nativeShare.ts) — revoking
     // on the same tick can abort the download in Safari. Still asserted: an
     // un-revoked blob URL pins the whole export in memory for the session.

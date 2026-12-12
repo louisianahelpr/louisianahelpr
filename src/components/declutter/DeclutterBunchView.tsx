@@ -62,7 +62,7 @@ import { BunchPhotosStep } from "./DeclutterBunchPhotosStep";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useSortingThumbs } from "./useBunchThumbs";
 import { useBunchStager } from "./useBunchStager";
-import { useTaxTick } from "./useTaxTick";
+import { TAX_BY_LISTING } from "./useTaxTick";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
@@ -105,8 +105,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const [rewriteNote, setRewriteNote] = useState<{ key: string; text: string } | null>(null);
   const [windows, setWindows] = useState<PickupWindow[]>([{ weekday: 6, starts: "09:00", ends: "12:00" }]);
   const [ways, setWays] = useState<SellerHandover[]>(["porch"]);
-  // One tick covers the whole run (owner 2026-10-30), asked on a first listing only (TICK-1); attestItem still records all four per item.
-  const tax = useTaxTick(user?.id);
+  // No tick on a bunch or moving sale (owner 2026-12-11): listing confirms it; attestItem still records all four per item.
+  const tax = TAX_BY_LISTING;
   const [listing, setListing] = useState<{ done: number; total: number } | null>(null);
   const [photoProgress, setPhotoProgress] = useState<PhotoProgress | null>(null);
   const [problem, setProblem] = useState<string | null>(null);

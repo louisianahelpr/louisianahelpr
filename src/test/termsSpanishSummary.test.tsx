@@ -72,7 +72,7 @@ describe("F260r: the Terms carry a Spanish courtesy summary", () => {
     renderTerms();
     const text = summary()!.textContent ?? "";
     expect(text).toContain("Cargo único de configuración de la cuenta: $2");
-    expect(text).toMatch(/\d+% del precio del artículo más \d+ centavos/);
+    expect(text).toMatch(/\d+% del precio del artículo y de cualquier envío o cargo de entrega del vendedor, más \d+ centavos/);
     // The ID sentence is there exactly when the English short version says it (the same idOn).
     const english = screen.getByText("The short version").closest("div.rounded-\\[20px\\]") as HTMLElement;
     const enSaysId = (english.querySelector("li")?.textContent ?? "").includes("You also verify");

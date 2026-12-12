@@ -44,7 +44,7 @@ export const enPublic = {
   // Design audit areas 11-18 #9: /fees said nothing about Declutter. {pct} and {cents} are DECLUTTER_BUYER_FEE_PERCENT
   // and DECLUTTER_BUYER_FEE_FIXED_CENTS (money.ts), the numbers checkout charges, never retyped (owner 11-07: Declutter
   // shows its fee).
-  "fees.declutter": "On Declutter, the buyer pays the item price plus a buyer's fee of {pct}% of the item price plus {cents} cents, once per checkout. The seller receives the whole item price.",
+  "fees.declutter": "On Declutter, the buyer pays the item price plus a buyer's fee of {pct}% of the item price and of any shipping or seller delivery charge, plus {cents} cents, once per checkout. If it's shipped, the buyer also pays the postage. The seller receives the whole item price.",
 
   "safety.title": "Safety",
   "safety.idChecked": "Every member who hires or does jobs is ID checked: a photo ID, once per account, before they first send an offer or get hired.",

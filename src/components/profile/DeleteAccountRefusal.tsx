@@ -2,6 +2,7 @@ import { Link, useInRouterContext, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language";
 import { deleteRefusalView, type DeleteRefusal } from "@/lib/deleteRefusal";
+import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import "@/lib/i18n/enScreens"; // registers the deleteRefusal.* words
 
 /**
@@ -12,7 +13,10 @@ import "@/lib/i18n/enScreens"; // registers the deleteRefusal.* words
 export function DeleteAccountRefusal({ refusal, onLeave }: { refusal: DeleteRefusal; onLeave: () => void }) {
   const { t } = useLanguage();
   const inRouter = useInRouterContext();
+  const setupPaused = usePayoutSetupPaused();
   const view = deleteRefusalView(refusal);
+  // While payout setup is paused the payout line doesn't tell anyone to set up payouts (they can't).
+  const body = setupPaused && view.body === "deleteRefusal.declutterPayout" ? "deleteRefusal.declutterPayoutPaused" : view.body;
   return (
     <div
       role="alert"
@@ -22,7 +26,7 @@ export function DeleteAccountRefusal({ refusal, onLeave }: { refusal: DeleteRefu
       style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}
     >
       <p className="font-semibold" style={{ color: "hsl(var(--alert-ink))" }}>{t("deleteRefusal.title")}</p>
-      <p>{view.body ? t(view.body) : refusal.message}</p>
+      <p>{body ? t(body) : refusal.message}</p>
       {view.action && inRouter && <RefusalAction to={view.action.to} label={t(view.action.label)} onLeave={onLeave} />}
     </div>
   );

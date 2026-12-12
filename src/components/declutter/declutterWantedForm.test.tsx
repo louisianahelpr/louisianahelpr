@@ -191,7 +191,7 @@ describe("the Wanted hub", () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "Close post" }));
     await waitFor(() => expect(closed).toEqual(["w9"]));
     await waitFor(() => expect(vi.mocked(toast)).toHaveBeenCalledWith(
-      "Closed. No more alerts or answers. The answer you already have stays in Buying until you accept or decline."));
+      "Closed. No more alerts or offers. The offer you already have stays in Buying until you accept or decline."));
   });
 
   // Audit W2: the form says where the post is measured from; W8: the "$" is grey until a price is typed.

@@ -339,7 +339,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.sl.haulFail": "No pudimos revisar sus recogidas para donar.",
   "decl.sl.finish": "Terminar anuncio",
   "decl.sl.finishAria": "Terminar anuncio de {title}",
-  "decl.sl.requests": "Solicitudes ({n})",
+  "decl.sl.requests": "Quién lo pidió ({n})",
   "decl.sl.preview": "Vista previa",
   "decl.sl.previewAria": "Vista previa de {title}",
   "decl.sl.manage": "Administrar",

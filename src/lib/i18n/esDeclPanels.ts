@@ -29,9 +29,9 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dp.hintInArea": "La mayoría de los artículos como este se vendieron por {range} en esta zona",
   "dp.hintBasis": "Según {n}+ ventas en Declutter de artículos de la misma categoría y estado, a unas 25 millas, en el último año.",
 
-  "dp.sizeSmall": "Pequeño o mediano",
-  "dp.sizeLarge": "Grande",
-  "dp.sizeXl": "Muy grande",
+  "dp.sizeSmall": "Pequeño o mediano (cabe en un carro)",
+  "dp.sizeLarge": "Grande (necesita una camioneta)",
+  "dp.sizeXl": "Extra grande (camioneta y dos personas)",
   "dp.total": "Entrega: {price}",
 
   "dp.tradeSent": "Oferta de intercambio enviada. El vendedor tiene 48 horas para responder.",
@@ -87,7 +87,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "sell.yourListing": "Su artículo",
   "sell.writing": "Lo estamos escribiendo a partir de sus fotos.",
   "sell.wrote": "Toque Editar en cualquier línea para cambiarla.",
-  "sell.addPhotos": "Agregue fotos y lo escribimos por usted, o llénelo usted mismo.",
+  "sell.addPhotos": "¿Todavía no tiene fotos? Puede llenarlo usted mismo.",
   "sell.filling": "Lo estamos llenando…",
   "sell.done": "Listo",
   "sell.add": "Agregar",

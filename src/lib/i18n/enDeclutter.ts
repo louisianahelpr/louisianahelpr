@@ -234,7 +234,7 @@ export const enDeclutter = {
   "decl.sl.haulFail": "We couldn't check your haul-aways.",
   "decl.sl.finish": "Finish listing",
   "decl.sl.finishAria": "Finish listing {title}",
-  "decl.sl.requests": "Requests ({n})",
+  "decl.sl.requests": "Who asked ({n})",
   "decl.sl.preview": "Preview",
   "decl.sl.previewAria": "Preview {title}",
   "decl.sl.manage": "Manage",

@@ -53,6 +53,22 @@ export function DeclutterGuestFreeHow({ itemId }: { itemId: string }) {
 }
 
 /**
+ * DEC-056 (deep audit 12-03): most item views are guests, and a paid item said nothing about how buying works: offer or
+ * Buy now, paying in the app, when the seller is paid, and the refund window. Three short rows, guests only.
+ */
+export function DeclutterGuestBuyHow({ offers }: { offers: boolean }) {
+  const rows = [gw(offers ? "g.buyHow.offer" : "g.buyHow.buy"), gw("g.buyHow.pay"), gw("g.buyHow.wrong")];
+  return (
+    <section data-guest-buy-how="" aria-labelledby="guest-buy-how" className="space-y-1">
+      <h2 id="guest-buy-how" className="text-base font-semibold">{gw("g.buyHow.head")}</h2>
+      <ul className="list-disc space-y-0.5 pl-5 text-ds-13 text-muted-foreground">
+        {rows.map((r) => <li key={r}>{r}</li>)}
+      </ul>
+    </section>
+  );
+}
+
+/**
  * F359o (audit 11-10): the seller was reading their OWN listing when the session ended (sign-out elsewhere, token
  * expiry). The page quietly turned into the guest view ("Signing up is free..."), as if they had never had an
  * account. Remember that this viewer owned the listing earlier in this page view; once signed out, say so instead.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261211230000_q5_38_declutter_notices_push_and_emails.sql (fix queue 1203 Q5-38).
+ * PGlite proof for 20261211230100_q5_38_declutter_notices_push_and_emails.sql (fix queue 1203 Q5-38).
  *
  *   node src/test/pglite/q5-38.pglite.mjs                      # GREEN, the migration applied 3x
  *   NEW_MIGRATION=skip node src/test/pglite/q5-38.pglite.mjs   # RED: the chain before the migration

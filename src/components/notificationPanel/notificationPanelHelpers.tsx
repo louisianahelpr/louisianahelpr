@@ -105,7 +105,7 @@ export const MONEY_TYPES: ReadonlySet<string> = new Set(["payment", "financial_a
  * DEC-488: MONEY_TYPES takes every declutter_sales notice, but chats, holds, check-out windows and handovers are not
  * money. Allow-list: only these money titles keep the rust tint; every other declutter_sales row wears the plain tint.
  */
-const DECLUTTER_MONEY_TITLE = /^(Payment received|Buyer paid|Card saved|Amount owed|An amount owed|Setup fee coming back|Delivery pay raised|Your raise is coming back|Your payout was sent|Your payout for )/;
+const DECLUTTER_MONEY_TITLE = /^(Payment received|Buyer paid|Card saved|Amount owed|An amount owed|Setup fee coming back|One-time setup fee put back|One-time setup fee taken|Delivery pay raised|Your raise is coming back|Your payout was sent|Your payout is on its way|You earned a share|Your payout for )/;
 
 export const isDeclutterChatOrHoldNotice = (n: Pick<Notification, "type" | "title">): boolean =>
   n.type === "declutter_sales" && !DECLUTTER_MONEY_TITLE.test((n.title ?? "").trim());

@@ -90,7 +90,7 @@ describe("Q5-38 notices and settings", () => {
     for (const title of ["New message about your order", "Unread message", "Someone's buying your item", "Reserved: check out within 30 minutes", "Reserved for you: check out in 24 hours", "Check out within 24 hours", "2 hours left to check out", "It's yours: pick a pickup time", "Free item claimed", "Checkout closed", "Buyer did not check out", "Handover done", "Enjoy your item", "Bundle accepted: waiting on payment"]) {
       expect(isDeclutterChatOrHoldNotice({ type: "declutter_sales", title }), title).toBe(true);
     }
-    for (const title of ["Payment received", "Buyer paid", "Your payout for Lamp", "Card saved", "Amount owed: $4", "Setup fee coming back", "Delivery pay raised", "Your raise is coming back", "Your payout was sent"]) {
+    for (const title of ["Payment received", "Buyer paid", "Your payout for Lamp", "Card saved", "Amount owed: $4", "Setup fee coming back", "Delivery pay raised", "Your raise is coming back", "Your payout was sent", "Your payout is on its way", "You earned a share", "One-time setup fee put back", "One-time setup fee taken"]) {
       expect(isDeclutterChatOrHoldNotice({ type: "declutter_sales", title }), title).toBe(false);
     }
     expect(isDeclutterChatOrHoldNotice({ type: "declutter_refunds", title: "Refund on its way" })).toBe(false);

@@ -1607,11 +1607,11 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
   // @mutate src/components/declutter/DeclutterPorchDay.tsx | const until = booking.porch_until ? new Date(booking.porch_until) : | const until = false ? new Date(booking.porch_until ?? "") :
   // @mutate src/components/declutter/DeclutterPorchOutTime.tsx | {!(booking.porch_until && booking.porch_mode !== "all_day" && !posted) && <p | {<p
   it("Q2627: porch out until a time: the seller's They didn't show and Report a problem wait until it is over", async () => {
-    // The slot starts two hours before "now": run between midnight and 2 AM Central and it falls on the day before, the
-    // porch photo day is over (porchPhotoDayOver) and the "post the porch photo" line rightly hides (red in CI at 1:17 AM
-    // CST, 12-12). A fixed 3 PM Central keeps the slot on today.
+    // The slot started 2 hours before now; the pickup reads its LOUISIANA day against now, so from 00:00 to 02:00 Central
+    // the slot fell on yesterday and the porch-photo line never came (red on CI, run 48941823860, 2026-12-12 07:07 UTC).
+    // "now" is pinned to a Central midday, Wed 2026-03-04 12 PM CST. Only Date is faked: findBy keeps real timers.
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-12-10T21:00:00Z"));
+    vi.setSystemTime(new Date("2026-03-04T18:00:00Z"));
     onTestFinished(() => { vi.useRealTimers(); });
     const outUntil = (minsFromNow: number) => ({ ...slot(120), porch_mode: "until", porch_until: new Date(Date.now() + minsFromNow * 60_000).toISOString() });
     let checked = 0;

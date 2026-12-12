@@ -222,9 +222,20 @@ export function louisianaZipIn(line: string | null | undefined): string | null {
   return zips.length ? zips[zips.length - 1] : null;
 }
 
-type ShipToResult = { ok: true; address: RateAddress } | { ok: false; error: "address_incomplete" | "louisiana_only" };
+/**
+ * Where a buyer may have a Declutter item shipped (OWN-10, 2026-12-11): the 50 states and DC. Same set as
+ * src/lib/shipping/policy.ts US_SHIP_STATES (src/test/shipAnyUsAddress.test.ts keeps them equal) and the ship_to CHECKs
+ * (20261211210741_declutter_ship_to_any_us_state.sql). The seller still ships from Louisiana (louisianaZipIn).
+ */
+export const US_SHIP_STATES: ReadonlySet<string> = new Set([
+  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME",
+  "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI",
+  "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+]);
 
-/** The buyer's ship-to from the request body: a Louisiana street address, trimmed and capped; nothing else is kept. */
+type ShipToResult = { ok: true; address: RateAddress } | { ok: false; error: "address_incomplete" | "us_only" };
+
+/** The buyer's ship-to from the request body: a US street address (any state above), trimmed and capped; nothing else is kept. */
 export function shipToFromBody(body: unknown): ShipToResult {
   const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
   const text = (v: unknown, max: number) => (typeof v === "string" && v.trim().length > 0 && v.trim().length <= max ? v.trim() : null);
@@ -234,6 +245,7 @@ export function shipToFromBody(body: unknown): ShipToResult {
   const state = text(b.state, 2)?.toUpperCase() ?? null;
   const zip = text(b.zip, 10);
   if (!street1 || street2 === null || !city || !state || !zip) return { ok: false, error: "address_incomplete" };
-  if (state !== "LA" || !/^[0-9]{5}(-[0-9]{4})?$/.test(zip) || !LA_ZIP.test(zip.slice(0, 5))) return { ok: false, error: "louisiana_only" };
+  if (!/^[0-9]{5}(-[0-9]{4})?$/.test(zip) || zip.startsWith("00000")) return { ok: false, error: "address_incomplete" };
+  if (!US_SHIP_STATES.has(state)) return { ok: false, error: "us_only" };
   return { ok: true, address: { street1, ...(street2 ? { street2 } : {}), city, state, zip } };
 }

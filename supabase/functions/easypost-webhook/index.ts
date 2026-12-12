@@ -18,8 +18,8 @@
  *      a concurrent event that moved the row first leaves zero rows, answered 409 so EasyPost sends it again and it is
  *      re-decided against the new state.
  * It never touches money: the 48-hour window and payout after a delivered scan are S5 (declutter-money's ship sweep).
- * Only shipments rows exist for testers while declutter_shipping is testers-only, so this needs no user switch check
- * (EasyPost is the caller, there is no user).
+ * It needs no user switch check (EasyPost is the caller, there is no user); a shipment of either mode (OWN-10 live:
+ * test or live) is matched only by an event in its own mode (easypostTracking mode_mismatch).
  */
 import { serve } from "../_shared/buildStamp.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";

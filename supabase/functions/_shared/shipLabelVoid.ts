@@ -15,7 +15,7 @@
  *   3. (B134) once a void is settled (voided or void_rejected) the order is closed by declutter_ship_hold_released
  *      (20261102030530): an order whose hold is gone closes at no charge, items back on sale, both sides told; an order
  *      whose money was taken answers 'not_held' and is left alone. Any other answer or a failure pages ops.
- * TEST MODE ONLY until the owner turns shipping on (lead 2026-10-30): a live-mode label is never touched.
+ * CHANGED (OWN-10 live, 2026-12-11): a label is voided in its own label_mode (test or live), with that mode's key.
  * The ports are injected so vitest drives every branch (src/test/shipLabelVoid.test.ts); shipLabelRun.ts wires
  * EasyPost and the service-role database.
  */
@@ -29,19 +29,40 @@ export type VoidableShipment = {
   provider_shipment_id: string;
   tracking_status: string | null;
   accepted_at: string | null;
+  /** When the label row was made (bought). Ages a waiting void; missing = treated as old (the slow cadence). */
+  created_at?: string | null;
 };
+
+/*
+ * OWN-10 live (2026-12-11, money review note): a LIVE void can sit 'submitted' at EasyPost for two weeks or more
+ * (USPS refunds settle late). A waiting void was left due, so every run read it again (every 30 min), and ten waiting
+ * rows filled the void pass's limit(10) for good: a newer void was never asked. A wait now moves the row's
+ * next_attempt_at forward: every 30 minutes while the label is under a day old, then every 6 hours.
+ */
+export const VOID_WAIT_FRESH_MS = 30 * 60_000;
+export const VOID_WAIT_OLD_MS = 6 * 60 * 60_000;
+const VOID_WAIT_SLOW_AFTER_MS = 24 * 60 * 60_000;
+
+/** When a waiting void is read again: 30 min for a label under a day old, else 6 h (also for an unknown age). */
+export function nextVoidCheckAt(createdAt: string | null | undefined, nowMs: number): string {
+  const made = createdAt ? Date.parse(createdAt) : NaN;
+  const young = Number.isFinite(made) && nowMs - made < VOID_WAIT_SLOW_AFTER_MS;
+  return new Date(nowMs + (young ? VOID_WAIT_FRESH_MS : VOID_WAIT_OLD_MS)).toISOString();
+}
 
 type Answer = { ok: boolean; status: number; body: unknown };
 
 export interface VoidPorts {
   /** GET /v2/shipments/:id */
-  getShipment(mode: "test", shipmentId: string): Promise<Answer>;
+  getShipment(mode: "test" | "live", shipmentId: string): Promise<Answer>;
   /** POST /v2/shipments/:id/refund */
-  refundShipment(mode: "test", shipmentId: string): Promise<Answer>;
+  refundShipment(mode: "test" | "live", shipmentId: string): Promise<Answer>;
   /** void_requested -> voided | void_rejected (compare-and-set on void_requested). */
   recordVoid(id: string, state: "voided" | "void_rejected"): Promise<void>;
   /** Keeps the provider's error on the row (never the buyer's address); the row stays void_requested. */
   recordVoidError(id: string, error: string): Promise<void>;
+  /** The void is still 'submitted': the row stays void_requested and is next read at nextAttemptAt (nextVoidCheckAt). */
+  recordVoidWait(id: string, nextAttemptAt: string): Promise<void>;
   page(title: string, message: string, fields: Record<string, string>): Promise<void>;
   /**
    * B134: declutter_ship_hold_released (20261102030530) once the void is settled: an order whose hold is gone closes
@@ -59,14 +80,14 @@ export function beforePickup(s: Pick<VoidableShipment, "tracking_status" | "acce
   return s.accepted_at === null && (s.tracking_status === null || s.tracking_status === "pre_transit");
 }
 
-export type RequestVoidOutcome = "void_requested" | "void_too_late" | "skipped_live" | "skipped";
+export type RequestVoidOutcome = "void_requested" | "void_too_late" | "skipped_unknown_mode" | "skipped";
 
 /** Step 1. markVoidRequested is the database compare-and-set (bought + before pickup -> void_requested). */
 export async function requestShipVoid(
   s: VoidableShipment,
   p: { markVoidRequested(id: string): Promise<boolean>; page: VoidPorts["page"] },
 ): Promise<RequestVoidOutcome> {
-  if (s.label_mode !== "test") return "skipped_live";
+  if (s.label_mode !== "test" && s.label_mode !== "live") return "skipped_unknown_mode";
   if (!beforePickup(s)) {
     await p.page("Shipped order: label already with the carrier, cannot be voided",
       "A label that should be voided already has a carrier scan. It is spent postage (seller debt, Shipping S6 part 2).",
@@ -76,12 +97,12 @@ export async function requestShipVoid(
   return (await p.markVoidRequested(s.id)) ? "void_requested" : "skipped";
 }
 
-export type VoidOutcome = "voided" | "void_rejected" | "void_wait" | "void_retry" | "skipped_live";
+export type VoidOutcome = "voided" | "void_rejected" | "void_wait" | "void_retry" | "skipped_unknown_mode";
 
 /** Step 2, one 'void_requested' row. */
-export async function runShipVoid(s: VoidableShipment, p: VoidPorts): Promise<VoidOutcome> {
-  if (s.label_mode !== "test") return "skipped_live";
-  const expect = { shipmentId: s.provider_shipment_id, mode: "test" as const };
+export async function runShipVoid(s: VoidableShipment, p: VoidPorts, nowMs: number = Date.now()): Promise<VoidOutcome> {
+  if (s.label_mode !== "test" && s.label_mode !== "live") return "skipped_unknown_mode";
+  const expect = { shipmentId: s.provider_shipment_id, mode: s.label_mode };
   // B134: the void is settled (the row has left void_requested, so this pass never sees it again): close the order now.
   // A close that fails or answers something unexpected is paged, never thrown (it would not be retried).
   const close = async () => {
@@ -112,12 +133,15 @@ export async function runShipVoid(s: VoidableShipment, p: VoidPorts): Promise<Vo
       await close();
       return "void_rejected";
     }
-    if (state === "void_requested") return "void_wait";
+    if (state === "void_requested") {
+      await p.recordVoidWait(s.id, nextVoidCheckAt(s.created_at, nowMs));
+      return "void_wait";
+    }
     return null;
   };
 
   // Read back first: a void already asked is never asked twice.
-  const read = await p.getShipment("test", s.provider_shipment_id);
+  const read = await p.getShipment(s.label_mode, s.provider_shipment_id);
   if (!read.ok) {
     await p.recordVoidError(s.id, `void read ${read.status}`);
     return "void_retry";
@@ -125,7 +149,7 @@ export async function runShipVoid(s: VoidableShipment, p: VoidPorts): Promise<Vo
   const already = await settle(labelStateAfterVoid(read.body, expect));
   if (already) return already;
 
-  const asked = await p.refundShipment("test", s.provider_shipment_id);
+  const asked = await p.refundShipment(s.label_mode, s.provider_shipment_id);
   if (!asked.ok) {
     await p.recordVoidError(s.id, `void ${asked.status}`);
     return "void_retry";

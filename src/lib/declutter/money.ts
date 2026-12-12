@@ -18,8 +18,12 @@ const BUYER_FEE_FIXED_CENTS = 70;
  */
 export const DECLUTTER_BUYER_FEE_PERCENT = Math.round(BUYER_FEE_RATE * 100);
 export const DECLUTTER_BUYER_FEE_FIXED_CENTS = BUYER_FEE_FIXED_CENTS;
-/** "5% of the item price plus 70 cents". */
-export const DECLUTTER_BUYER_FEE_WORDS = `${DECLUTTER_BUYER_FEE_PERCENT}% of the item price plus ${
+/**
+ * "5% of the item price and of any shipping or seller delivery charge, plus 70 cents" (owner 2026-12-11 5:20 PM, "Fix
+ * them to match": the fee is figured on the postage of a shipped order and on a seller delivery charge too, as
+ * declutter_buyer_fee_cents_seller_delivery and the shipping checkout charge it; a Helpr delivery is not in it).
+ */
+export const DECLUTTER_BUYER_FEE_WORDS = `${DECLUTTER_BUYER_FEE_PERCENT}% of the item price and of any shipping or seller delivery charge, plus ${
   DECLUTTER_BUYER_FEE_FIXED_CENTS < 100 ? `${DECLUTTER_BUYER_FEE_FIXED_CENTS} cents` : `$${(DECLUTTER_BUYER_FEE_FIXED_CENTS / 100).toFixed(2)}`
 }`;
 

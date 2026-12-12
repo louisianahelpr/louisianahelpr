@@ -127,7 +127,6 @@ async function openMoving() {
 async function listWithDate(date: string) {
   fireEvent.change(document.getElementById("bunch-move-date")!, { target: { value: date } });
   fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
-  fireEvent.click(document.getElementById("bunch-tax")!);
   const list = await screen.findByRole("button", { name: "List 2 items" });
   await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(list);
@@ -177,7 +176,6 @@ describe("Q4-33 DEC-327: one moving sale, one date", () => {
     const name = await waitFor(() => document.getElementById("move-sale-name") as HTMLInputElement);
     fireEvent.change(name, { target: { value: "Moving to Lafayette" } });
     fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
-    fireEvent.click(document.getElementById("bunch-tax")!);
     const list = await screen.findByRole("button", { name: "List 2 items" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(list);

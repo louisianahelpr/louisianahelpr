@@ -11,7 +11,7 @@
  * Behaviour (real Postgres, double cancel included): src/test/pglite/declutterGiftOnlyClose.pglite.mjs (25 PASS;
  * 20 FAIL with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261210231722_q4_95_no_show_and_handover.sql | (o.stripe_payment_intent_id IS NULL AND COALESCE(o.gift_cents, 0) <= 0) THEN\n    RAISE EXCEPTION 'order_not_paid' | o.stripe_payment_intent_id IS NULL THEN\n    RAISE EXCEPTION 'order_not_paid'
+ * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql | (o.stripe_payment_intent_id IS NULL AND COALESCE(o.gift_cents, 0) <= 0) THEN\n    RAISE EXCEPTION 'order_not_paid' | o.stripe_payment_intent_id IS NULL THEN\n    RAISE EXCEPTION 'order_not_paid'
  * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql | (o.stripe_payment_intent_id IS NULL AND COALESCE(o.gift_cents, 0) <= 0) THEN\n    RETURN 'order_not_paid' | o.stripe_payment_intent_id IS NULL THEN\n    RETURN 'order_not_paid'
  * @mutate supabase/migrations/20261118002340_declutter_gift_only_close_and_refund.sql | (o.stripe_payment_intent_id IS NULL AND COALESCE(o.gift_cents, 0) <= 0) THEN\n    RAISE EXCEPTION 'order_not_handed_over' | o.stripe_payment_intent_id IS NULL THEN\n    RAISE EXCEPTION 'order_not_handed_over'
  * @mutate supabase/migrations/20261118002340_declutter_gift_only_close_and_refund.sql |                  OR (o.stripe_payment_intent_id IS NULL AND r.stripe_payment_intent_id IS NULL AND r.order_id = o.id)) THEN | ) THEN
@@ -69,7 +69,8 @@ describe("Q?giftclose: a gift-only Declutter order can be cancelled and refunded
     // Fix queue 12-03 Q1-06 (DEC-381) restated declutter_close_paid_order verbatim plus the free branch's 30-day pause;
     // the gift guard below is unchanged.
     // Q4-95 (DEC-173) restated it verbatim but the out seller's buyer strike; the gift guard below is unchanged.
-    expect(defs.get("declutter_close_paid_order")?.file).toMatch(/20261210231722_q4_95_no_show_and_handover\.sql$/);
+    // OWN-10 live (20261211212901) restated it verbatim but the live label's void; the gift guard below is unchanged.
+    expect(defs.get("declutter_close_paid_order")?.file).toMatch(/20261211212901_declutter_shipping_live_labels\.sql$/);
     expect(flat("declutter_close_paid_order")).toContain(
       "IF o.status IS DISTINCT FROM 'paid' OR (o.stripe_payment_intent_id IS NULL AND COALESCE(o.gift_cents, 0) <= 0) THEN RAISE EXCEPTION 'order_not_paid'",
     );

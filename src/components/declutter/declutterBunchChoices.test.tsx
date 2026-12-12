@@ -114,7 +114,6 @@ const KEEP = /Keep it up/;
 
 async function listIt() {
   fireEvent.change(screen.getByLabelText("Pickup address"), { target: { value: "1 Main St, Baton Rouge" } });
-  fireEvent.click(document.getElementById("bunch-tax")!);
   const list = await screen.findByRole("button", { name: "List 1 item" });
   await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(list);
@@ -231,7 +230,6 @@ describe("Sell a bunch: listing choices", () => {
     expect(screen.queryByRole("heading", { name: /Where buyers pick up/ })).toBeNull();
     expect(screen.queryByLabelText("Pickup address")).toBeNull();
     fireEvent.change(screen.getByLabelText("Price ($)"), { target: { value: "40" } });
-    fireEvent.click(document.getElementById("bunch-tax")!);
     const list = await screen.findByRole("button", { name: "List 1 item" });
     await waitFor(() => expect((list as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(list);

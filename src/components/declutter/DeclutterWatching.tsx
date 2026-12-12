@@ -20,6 +20,7 @@ import { myHoldOn } from "./DeclutterYourOffer";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { RoundIconButton } from "@/components/ui/RoundIconButton";
 
 /** What a watched item's row says under its title. */
 export function watchedLine(item: Pick<DeclutterItem, "status" | "current_price_cents">, heldByMe = false): string {
@@ -105,9 +106,9 @@ export function WatchingList() {
                   <span className="block text-ds-13 text-muted-foreground">{watchedLine(item, !!myHoldOn(cart.data, item.id))}</span>
                 </span>
               </Link>
-              <button type="button" className="flex h-11 w-11 shrink-0 items-center justify-center" aria-label={wordInLang("ip.unsave", "Remove from saved")} data-watching-unsave="" onClick={() => toggleWatch({ id: item.id, on: false })}>
+              <RoundIconButton aria-label={wordInLang("ip.unsave", "Remove from saved")} data-watching-unsave="" onClick={() => toggleWatch({ id: item.id, on: false })}>
                 <Heart className="h-4 w-4 text-[hsl(var(--burnt-sienna))]" fill="currentColor" aria-hidden />
-              </button>
+              </RoundIconButton>
             </li>
           ))}
         </ul>

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { offerAsk, type OriginAsk } from "./DeclutterBrowseBar";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
+import { Input } from "@/components/ui/input";
 
 /** Where the miles on the cards are counted from, in a few words (or why there are none). */
 function milesFromWords(ask: OriginAsk, useLocText?: string): string {
@@ -120,7 +121,7 @@ export function DeclutterPlaceBox({ onPlace }: { onPlace: (text: string) => void
       }}
     >
       <label htmlFor={`${id}-place`} className="sr-only">{t("decl.place.label")}</label>
-      <input
+      <Input
         id={`${id}-place`}
         type="text"
         autoComplete="postal-code"
@@ -129,7 +130,7 @@ export function DeclutterPlaceBox({ onPlace }: { onPlace: (text: string) => void
         placeholder={t("decl.place.placeholder")}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="h-11 w-36 min-w-0 rounded-full border border-input bg-background px-3 text-ds-15 text-foreground placeholder:text-muted-foreground"
+        className="h-11 w-36 min-w-0 rounded-full px-3"
       />
       <Button type="submit" variant="outline" size="sm" className="shrink-0 rounded-full" disabled={!text.trim()}>
         {t("decl.place.go")}

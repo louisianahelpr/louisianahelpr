@@ -36,6 +36,7 @@ import { adminSettleHeldShopRefund } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { copyToClipboard } from "@/lib/nativeShare";
 import { HELD_FOR_REVIEW_ID, heldReasonWords } from "./heldReason";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 
 export type HeldRow = {
   kind: "declutter" | "helpr_task" | "shop" | "declutter_refund" | "delivery_refund" | "shop_refund" | "raise_refund" | "declutter_manager";
@@ -112,7 +113,7 @@ function PayeeLine({ row, name, loading }: { row: HeldRow; name: string | undefi
   return (
     <p className="text-ds-11 text-muted-foreground">
       Payee <a href={`/admin?view=people&user=${encodeURIComponent(id)}`} className="link-standard">{shown}</a>
-      {" "}<button type="button" className="link-standard" onClick={async () => { toast((await copyToClipboard(id)) ? "Payee id copied." : "Couldn't copy. Try again."); }}>Copy id</button>
+      {" "}<InlineTextButton onClick={async () => { toast((await copyToClipboard(id)) ? "Payee id copied." : "Couldn't copy. Try again."); }}>Copy id</InlineTextButton>
       {" "}· payout account {row.payee_account ?? "none"}
     </p>
   );

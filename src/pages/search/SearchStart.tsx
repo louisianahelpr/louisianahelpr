@@ -18,6 +18,7 @@ import "@/lib/i18n/enDeclutter";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import type { MsgKey } from "@/lib/i18n/en";
+import { Button } from "@/components/ui/button";
 
 /** How many saved searches the first screen lists; the rest stay in You › Settings › Saved searches. */
 const START_SAVED_MAX = 5;
@@ -92,7 +93,7 @@ export function SearchStart({ userId, declutterOn, signedIn = true }: { userId: 
         <section aria-label={t("srch.recent")} className="space-y-2">
           <div className="flex items-center justify-between px-1">
             <h2 className="font-sans font-bold text-ds-15" style={{ color: "hsl(var(--ink-deep))" }}>{t("srch.recent")}</h2>
-            <button type="button" data-clear-recent="" onClick={() => { clearRecentSearches(); setRecent([]); }} className="font-sans text-ds-13 font-semibold min-h-[44px] px-2 -my-2" style={{ color: "hsl(var(--burnt-sienna))" }}>{t("srch.recentClear")}</button>
+            <Button type="button" variant="ghost" size="inlineTap" data-clear-recent="" onClick={() => { clearRecentSearches(); setRecent([]); }} className="-my-2 px-2 font-sans text-ds-13 font-semibold" style={{ color: "hsl(var(--burnt-sienna))" }}>{t("srch.recentClear")}</Button>
           </div>
           <div className="rounded-2xl overflow-hidden" style={{ background: "hsl(var(--card))" }}>
             {recent.map((r) => (

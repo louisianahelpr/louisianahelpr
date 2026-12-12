@@ -8,6 +8,7 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { useFeature } from "@/hooks/useFeature";
 import { AdminCard } from "../AdminViewShell";
+import { Button } from "@/components/ui/button";
 
 const ROWS = [
   { key: "admin-problems", anchor: "dcl-problems", one: "problem to decide", many: "problems to decide" },
@@ -47,10 +48,9 @@ export function DeclutterNeedsYou({ includeTest = false }: { includeTest?: boole
             if (!n) return null;
             return (
               <li key={r.key}>
-                <button type="button" onClick={() => go(r.anchor)}
-                  className="ctl-tint rounded-full border border-border px-3 py-1.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Button type="button" variant="outline" size="sm" onClick={() => go(r.anchor)} className="font-medium">
                   {n} {n === 1 ? r.one : r.many}
-                </button>
+                </Button>
               </li>
             );
           })}

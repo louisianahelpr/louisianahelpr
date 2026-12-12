@@ -86,7 +86,9 @@ describe("Q5-07", () => {
     const rows = src("src/components/declutter/DeclutterItemRows.tsx");
     expect(rows).toContain("<DeclutterRowArrows scroller={scroller} />");
     const arrows = src("src/components/declutter/DeclutterRowArrows.tsx");
-    expect(arrows).toContain("hidden h-9 w-9");
+    // noNewHandMadeControls (12-12): the arrows are the shared RoundIconButton at its 36px size (w-9 h-9).
+    expect(arrows).toContain('<RoundIconButton size="sm"');
+    expect(arrows).toContain("z-10 hidden");
     expect(arrows).toContain("lg:flex");
     expect(arrows).toContain("scrollBy");
     expect(esItemPage["ip.rows.next"]).toBeTruthy();

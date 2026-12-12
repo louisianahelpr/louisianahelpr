@@ -16,6 +16,7 @@ import { oneItemTotalDollars } from "./BuyerPrice";
 import { dropWhenLabel } from "@/lib/declutter/priceDrop";
 import "@/lib/i18n/enDeclPanels";
 import { useLanguage } from "@/lib/i18n/language";
+import { Button } from "@/components/ui/button";
 
 export function PriceDropBanner({ lowestCents, at, pct = 5, mine = false, onMakeOffer }: { lowestCents: number; at: Date; pct?: number; mine?: boolean; onMakeOffer?: () => void }) {
   const { t } = useLanguage();
@@ -35,10 +36,10 @@ export function PriceDropBanner({ lowestCents, at, pct = 5, mine = false, onMake
           {t(mine ? "dp.dropRuleMine" : "dp.dropRuleBuyer", { pct })}
         </p>
         {!mine && onMakeOffer && (
-          <button type="button" onClick={onMakeOffer} data-price-drop-offer=""
-            className="mt-1 inline-flex min-h-11 items-center text-ds-14 font-semibold underline underline-offset-2">
+          <Button type="button" variant="ghost" size="inlineTap" onClick={onMakeOffer} data-price-drop-offer=""
+            className="mt-1 text-ds-14 font-semibold underline underline-offset-2">
             {t("dp.orOffer")}
-          </button>
+          </Button>
         )}
       </div>
     </div>

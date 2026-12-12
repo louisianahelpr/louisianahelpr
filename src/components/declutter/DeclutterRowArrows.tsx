@@ -5,8 +5,9 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { RoundIconButton } from "@/components/ui/RoundIconButton";
 
-const BTN = "absolute top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm lg:flex";
+const BTN = "absolute top-1/2 z-10 hidden -translate-y-1/2 border border-border bg-card text-foreground shadow-sm lg:flex";
 
 export function DeclutterRowArrows({ scroller }: { scroller: RefObject<HTMLElement> }) {
   const [edge, setEdge] = useState({ prev: false, next: false });
@@ -35,14 +36,14 @@ export function DeclutterRowArrows({ scroller }: { scroller: RefObject<HTMLEleme
   return (
     <>
       {edge.prev && (
-        <button type="button" data-row-prev="" className={`${BTN} left-0`} aria-label={wordInLang("ip.rows.prev", "Previous items")} onClick={() => go(-1)}>
+        <RoundIconButton size="sm" data-row-prev="" className={`${BTN} left-0`} aria-label={wordInLang("ip.rows.prev", "Previous items")} onClick={() => go(-1)}>
           <ChevronLeft className="h-5 w-5" aria-hidden />
-        </button>
+        </RoundIconButton>
       )}
       {edge.next && (
-        <button type="button" data-row-next="" className={`${BTN} right-0`} aria-label={wordInLang("ip.rows.next", "Next items")} onClick={() => go(1)}>
+        <RoundIconButton size="sm" data-row-next="" className={`${BTN} right-0`} aria-label={wordInLang("ip.rows.next", "Next items")} onClick={() => go(1)}>
           <ChevronRight className="h-5 w-5" aria-hidden />
-        </button>
+        </RoundIconButton>
       )}
     </>
   );

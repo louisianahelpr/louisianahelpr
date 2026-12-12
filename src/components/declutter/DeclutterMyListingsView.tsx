@@ -41,6 +41,7 @@ import { PutBackOnSaleButton, ReopenListingButton, useEndedPutBack } from "./Dec
 import { untilReload } from "@/lib/loadModule";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { ListingPrice, matchesListingSearch, SOLD } from "./declutterSellingParts";
+import { ListRow } from "@/components/ui/ListRow";
 
 // Opened from a listing's Manage button (or a price-drop notice), never part of the first screen.
 const ManageListingSheet = lazy(() => import("./DeclutterManageListing").then((m) => ({ default: m.ManageListingSheet })));
@@ -51,7 +52,7 @@ const ManageListingSheet = lazy(() => import("./DeclutterManageListing").then((m
 function RowOpen({ manage, to, children }: { manage: (() => void) | null; to: string; children: ReactNode }) {
   const cls = "flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   if (manage) {
-    return <button type="button" className={`${cls} text-left`} onClick={manage} data-listing-open="manage">{children}</button>;
+    return <ListRow className={`${cls} w-auto justify-start p-0`} onClick={manage} data-listing-open="manage">{children}</ListRow>;
   }
   return <Link to={to} className={cls} data-listing-open="">{children}</Link>;
 }

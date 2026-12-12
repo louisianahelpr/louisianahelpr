@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | const noShow = booking?.slot_start && !problem && !tookBack | const noShow = booking?.slot_start && !problem
  * @mutate src/components/declutter/useOrderProblemRow.ts |   const tookBack = !problem && row?.status === "withdrawn" && row.reporter_side === side; |   const tookBack = !problem && row?.status === "withdrawn";
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const canReport = v.can_report && !tookBack; |   const canReport = v.can_report;
- * @mutate src/lib/declutter/conditionLabels.ts |   return /\b(used|worn| |   return /\b(xused|worn|
+ * @mutate src/lib/declutter/conditionLabels.ts |   return /\b(used\|worn\| |   return /\b(xused\|worn\|
  * @mutate src/components/declutter/SellSummaryCard.tsx | {conditionKnown && form.conditionStars === 5 && titleSaysWorn(form.title) && | {false && titleSaysWorn(form.title) &&
  */
 import { readFileSync } from "node:fs";

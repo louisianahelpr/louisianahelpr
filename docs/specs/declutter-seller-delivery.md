@@ -37,12 +37,12 @@ Helpr delivery.
 - The seller is paid items + rate together: when the buyer taps "I got it", or 24 hours after the seller's mark
   ("Delivered" with a photo when left at the door; "Handed over" when handed to the buyer) unless a problem is
   reported. Exact cents (the whole-dollar rule covers Helpr payouts only).
-- Refunds:
-  - the seller cancels, or the delivery doesn't happen ("It wasn't delivered", from 15 minutes after the hour ends):
-    everything back, delivery included; the seller gets a strike and pays the card fee;
-  - the buyer cancels for their own reason until 24 hours before the slot: everything back (items + rate) except
-    the card fee; no strike; the slot frees and the items go back on sale. After that, Report a problem only;
-  - "Hand it to me" and nobody answers: Report a problem; Louisiana Helpr decides;
+- Refunds (owner Q2477, 2026-10-30, migration 20261030002630: "once they pay it can only be rescheduled once. never
+  cancelled."):
+  - After payment nobody cancels. declutter_buyer_cancel_delivery and declutter_seller_cancel_delivery both raise
+    paid_order_not_cancellable. Either side can ask for one new time; anything else goes through Report a problem and
+    Louisiana Helpr decides;
+  - "It wasn't delivered" and "Hand it to me" with nobody answering are Report a problem too;
   - the rate is never refunded on its own.
 - A payment that lands after its held time went to someone else (rare: the hold had run out) keeps the sale; the
   buyer picks a new time. No money moves on its own. While the buyer re-picks, a seller cancel is Report a problem.
@@ -52,5 +52,5 @@ Helpr delivery.
   seller delivers to.
 - Both sides see the booked time and the buyer's door choice (the buyer can change it until the seller marks it, and
   the seller can message the buyer about it); reminders 24 h and 1 h before.
-- Either side asks for a new time from the seller's open times, the other accepts; up to 3 asks per side.
+- Either side asks for a new time from the seller's open times, the other accepts; one new-time ask per side (declutter_seller_delivery_rules() proposals_per_side = 1, owner Q2477).
 - Messages stay in the app.

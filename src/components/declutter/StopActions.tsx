@@ -1,4 +1,5 @@
 /** "Picked up" / "Left at the door" for one stop of My route (the list and the map's current stop). */
+import { useNow } from "@/hooks/useNow";
 import { useId, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -54,6 +55,7 @@ function SellerAwayStep({ taskId, userId, slotStart, label, onReported, shop = f
   onReported: (msg: string) => void;
 }) {
   const id = useId();
+  const now = useNow();
   const [file, setFile] = useState<File | null>(null);
   const uploaded = useRef<{ file: File; path: string } | null>(null);
   const report = useMutation({
@@ -67,7 +69,7 @@ function SellerAwayStep({ taskId, userId, slotStart, label, onReported, shop = f
     onSuccess: () => onReported(t("ddv.stop.reported")),
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
-  if (!slotStart || Date.now() < new Date(slotStart).getTime() + SELLER_AWAY_MIN_AFTER * 60_000) return null;
+  if (!slotStart || now < new Date(slotStart).getTime() + SELLER_AWAY_MIN_AFTER * 60_000) return null;
   return (
     <>
       <label htmlFor={`${id}-away`} className="block text-xs font-medium">
@@ -95,11 +97,12 @@ export function StopActions({ stop, userId }: { stop: RouteStop; userId: string 
   const handedOver = !!stop.handed_over_at || !!view.data?.handed_over_at;
   const { pickedUp, delivered, done } = useTaskSteps(stop.task_id, userId, () => setDropPhoto(null), handedOver);
   const id = useId();
+  const now = useNow();
   const onHold = !!view.data?.stuck_stage && view.data.stuck_stage !== "retrying";
   if (stop.kind === "pickup") {
     // Audit 1c #1: Picked up opens 30 minutes before the pickup, or at once after the seller's "Handed over". Only a server
     // that says "not handed over" (null) can close the button; before that migration the server's own refusal answers.
-    const opensAt = stop.handed_over_at ? null : pickupOpensAt(stop.slot_start);
+    const opensAt = stop.handed_over_at ? null : pickupOpensAt(stop.slot_start, now);
     return (
       <div className="space-y-1">
         <label htmlFor={`${id}-pick`} className="block text-ds-13 font-semibold">{t("ddv.stop.pickLabel")}<span className="sr-only"> ({t("ddv.stop.which", { title: stop.title, n: stop.seq })})</span></label>

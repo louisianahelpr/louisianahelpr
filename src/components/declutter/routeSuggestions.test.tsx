@@ -119,7 +119,7 @@ describe("On your way", () => {
   it("paused for back-outs: says so, the same rule the accept applies", async () => {
     state.answer = { suggestions: [], reason: "too_many_releases" };
     show({ withTaskId: "t1" });
-    expect(await screen.findByText(/You backed out of 3 deliveries this week/)).toBeInTheDocument();
+    expect(await screen.findByText(/You backed out of or missed 3 deliveries this week/)).toBeInTheDocument();
   });
 
   it("nothing near, or a failure: shows nothing (the route and the list still work)", async () => {

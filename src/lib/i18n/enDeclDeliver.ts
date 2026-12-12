@@ -99,7 +99,7 @@ export const enDeclDeliver = {
   "ddw.sug.adding": "Adding…",
   "ddw.sug.add": "Add to my route",
   "ddw.sug.tooMany": "Pick up one of your deliveries to see more on your way.",
-  "ddw.sug.tooManyReleases": "You backed out of 3 deliveries this week. You can take new ones again in a few days.",
+  "ddw.sug.tooManyReleases": "You backed out of or missed 3 deliveries this week. You can take new ones again in a few days.",
   "ddw.q519.tooManyTaken": "Pick up one of your deliveries before you take another.",
   "ddw.sug.title": "On your way",
   "ddw.addresses": "The pickup address shows when you accept. The drop-off shows 2 hours before the pickup time, or at once after your first finished delivery.",
@@ -142,8 +142,8 @@ export const enDeclDeliver = {
   "ddw.open.paidWhen": "Paid when the buyer confirms it arrived, or 24 hours after you leave it. Take a photo at the pickup and at the drop-off.",
   "ddw.open.pickupTime": "Pickup time",
   "ddw.open.accept": "Accept delivery",
-  "ddw.open.hideWays": "Hide deliveries on the way",
-  "ddw.open.ways": "Deliveries on the way",
+  "ddw.open.hideWays": "Hide more on your way",
+  "ddw.open.ways": "Show more on your way",
   "ddw.step.booked": "Booked",
   "ddw.step.picked": "Picked up",
   "ddw.step.delivered": "Delivered",
@@ -377,6 +377,7 @@ export const enDeclDeliver = {
   "ddw.q518.noneBusy": "None you can take right now. Busy areas below show where deliveries are waiting. Some need a truck or are farther away. Go online above and we'll tell you when one near you is booked.",
   "ddw.q518.noneBusyFar": "None you can take right now. Busy areas below show where deliveries are waiting. Some are farther away. Go online above and we'll tell you when one near you is booked.",
   "ddw.q518.toVehicle": "Go to Your vehicle",
+  "ddw.nh.missedIt": "Didn't make it? Tap Back out above: another Helpr can take it, and it counts as a strike.",
   "dnh.bodyMeet": "Your {delivery} for delivery is coming back the way you paid. You and the seller can meet up instead. Message them to agree on a public place and a time, then book that time by {date}. Or cancel the sale. Once you book a time, the sale goes ahead.",
 } as const;
 

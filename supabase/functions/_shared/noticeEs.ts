@@ -1158,6 +1158,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your refund request goes to Louisiana Helpr. We look at both sides and decide. The seller isn't paid until then.", "Su solicitud de reembolso pasa a Louisiana Helpr. Revisamos las dos partes y decidimos. Al vendedor no se le paga hasta entonces."],
   ["Your sale ended. Prices are back.", "Su rebaja terminó. Los precios volvieron a la normalidad."],
   ["Your trade pickup is set. Next: choose when to pick it up. No money changes hands.", "La recogida de su intercambio está fijada. Siguiente: elija cuándo recogerlo. No se paga dinero."],
+  // DEC-437: the Wanted poster's match alert (declutter_wanted_record_match), including the price-drop replay.
+  ["A match for what you want", "Algo que coincide con lo que busca"],
+  ['"{q}" dropped to {amount} near you.', '"{q}" bajó a {amount} cerca de usted.'],
+  ['"{q}" is free near you now.', '"{q}" ahora está gratis cerca de usted.'],
+  ['"{q}" is free near you.', '"{q}" está gratis cerca de usted.'],
+  ['"{q}" was just listed near you for {amount}.', '"{q}" se acaba de publicar cerca de usted por {amount}.'],
 ];
 
 const MONTHS: Record<string, string> = {
